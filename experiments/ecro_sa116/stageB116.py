@@ -97,6 +97,7 @@ def streams(root, only=None):
             os.replace(tmp, d / f'stream_{tag}_{j}.npz')
             print('STREAMB', tag, j, round(time.perf_counter() - t0, 1), flush=True)
         del ctx, reps, Ft
+        import gc; gc.collect(); T.dr.flush_malloc_cache()             # execution fix: release Dr.Jit memory between geometries (VRAM)
 
 
 # ---------------------------------------------------------------------------------------------------- table-level analyses

@@ -7,7 +7,7 @@ set -u
 mkdir -p "$1" && ROOT="$(cd "$1" && (pwd -W 2>/dev/null || pwd))"
 HERE="$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))"
 REPO="$(cd "$HERE/../.." && pwd)"
-PY="$REPO/external/8dna26/.venv-cu128/Scripts/python.exe"
+PY="${WL116_PY:-$REPO/external/8dna26/.venv-cu128/Scripts/python.exe}"
 export PYTHONUTF8=1 OMP_NUM_THREADS=4
 STATUS="$ROOT/status.txt"; mkdir -p "$ROOT/logs"
 say() { echo "$(date '+%F %T') $*" >> "$STATUS"; }

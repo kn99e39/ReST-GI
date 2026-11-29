@@ -2,7 +2,7 @@
 # WL116 Stage B (called by chain116.sh). Usage: bash chainB116.sh <run_root>. Resumable.
 set -u
 ROOT="$1"; HERE="$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))"; REPO="$(cd "$HERE/../.." && pwd)"
-PY="$REPO/external/8dna26/.venv-cu128/Scripts/python.exe"; export PYTHONUTF8=1 OMP_NUM_THREADS=4
+PY="${WL116_PY:-$REPO/external/8dna26/.venv-cu128/Scripts/python.exe}"; export PYTHONUTF8=1 OMP_NUM_THREADS=4
 STATUS="$ROOT/status.txt"
 say() { echo "$(date '+%F %T') $*" >> "$STATUS"; }
 fail() { say "FAILED $*"; exit 1; }
