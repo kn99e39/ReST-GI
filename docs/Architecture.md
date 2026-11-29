@@ -129,6 +129,11 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
     - whether to adopt full-depth HIGH ownership;
     - whether to run LR3 Stages B–E on LabServer69. On LR3 an effectively full-depth target needs K ≥ 48–64; the ECRO Mitsuba 3.5.1 stack cannot load LR3 on the local RTX 5080.
 
+  WL114A ran the LR3 learned stages locally on a Mitsuba 3.6.4 adapter port.
+  - The frozen H1-LR3 verdict is NOT EVALUABLE: the D6 arm collapsed in both seeds.
+  - The trained full-depth arm (K* = 96) matches its oracle and Ref-65 closely (0.0157 GI LDR RMSE). This is descriptive only.
+  - **Owner decision:** whether to investigate the early-training collapse.
+
   WL115 measured the spatial question (experimental CAR-16 / ECRO-CAR; nothing adopted; gate NOT_RESOLVED).
   - Contact-adaptive spatial refinement removes most of the localised error and the dynamic tracking overshoot. This holds for the oracle and for learned ECRO.
   - The remaining error is the angular (direction-bin) measure on the contact patches.

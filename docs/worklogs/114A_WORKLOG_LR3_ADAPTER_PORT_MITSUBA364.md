@@ -95,3 +95,70 @@ The ECRO model / training (`model86`, `train102`) are torch-only and unchanged.
 - Deep-field throughput: 2.7 s per light at 64 spp, to event 96.
 - Training: about 0.165 s per step with two arms in parallel.
 - A numpy-2 scalar conversion in the copied `encoder_rows` (Mitsuba 3.6 returns 1-element arrays) was fixed. It does not change semantics.
+
+## 6. Execution record of the LR3 learned stages (appended 2026-11-29)
+
+**Start.** The watcher (`watch114a.sh`) stopped logging at 2026-11-27 00:47, before WL115 finished. It never launched the chain. After WL115's final report was committed (`2af5ad6`), the owner instructed the start. `chain114a.sh` was launched manually at 2026-11-27 15:52. It was unchanged from the freeze `f7eca99`: the same command, and the root `results/ecro_lr3_114a/primary`.
+
+**Execution change (GPU utilisation; no scientific change; `fdc7a56`).**
+- The frozen data step ran one generator process at about 10–37 % GPU.
+- Two helper processes (`gen114a_par.py`) generated, beside it:
+  - the val and test splits;
+  - the train split in reverse order.
+- They used gen114a's own functions and per-item seeds and skipped existing items. The frozen process then skipped the items the helpers had written.
+- Data step: 15:52–16:10 (128 train / 16 val / 1 test items). GPU log: `logs/gpu_util.csv`.
+
+**Training.**
+- Matched pair A (D6) / B (full, K* = 96), unchanged train102 recipe, 24,000 steps, two arms in parallel.
+- Speed about 0.165 s/step, GPU 98–100 %, about 4.2 GB per arm.
+
+| Seed | A (D6) val whole rel L1 | B (full) val whole rel L1 | Note |
+|---|---|---|---|
+| 10202 | 1.0000 (collapsed) | 1.0000 (collapsed) | Predeclared rerun of both arms |
+| 10203 | 1.0000 (collapsed again) | **0.110** | |
+
+**The collapse happens early.**
+- A at seed 10202: a loss spike at step 1000 (whole OWN 4.9e5), then a plateau at whole OWN ≈ 0.69 with zero-like outputs. The validation numbers of the two collapsed A runs are identical to 1e-9.
+- A at seed 10203 and B at seed 10202: the same plateau from step 1000.
+- B at seed 10203 descends normally: 0.17 at step 3000.
+- The timing, at the end of the 500-step warm-up and peak learning rate 1e-3, points to an optimisation instability (dead outputs), not a representation limit. This is not investigated further: the frozen protocol does not allow a rescue.
+
+## 7. Results (frozen evaluation; scene area light; converged 2 × 512 spp; `analysis/lr3_metrics.json`, `evaluation/114A/`)
+
+GI vs the qualified full-depth reference Ref-65 (LDR RMSE, full frame):
+
+| Image | LDR RMSE | Note |
+|---|---|---|
+| Learned B (full depth, seed 10203) | **0.0157** | HDR bias −1.9 % |
+| Its own full-depth oracle table | 0.0152 | |
+| Learned B vs its own oracle (learned error) | 0.0030 | |
+| Local physical render to 96 events | 0.0141 | |
+| D6 oracle table | 0.0998 | |
+| Ref-7 (6-event reference) | 0.0963 | The truncation |
+| Learned A (D6, collapsed) | 0.3376 | Zero-like HIGH |
+| Learned B at the 4-spp operating point | 0.1166 | |
+| TransGI (WL102), context only, not matched | 0.0775 | |
+
+Region LDR RMSE of B vs Ref-65: rug 0.004, floor 0.010, walls 0.013, paint 0.016, cushions 0.020, sofa 0.025. The oracle F values are within 0.001 of these.
+
+**Frozen H1-LR3 verdict: NOT EVALUABLE (collapse).** The criteria are computed but do not apply: B RMSE ≤ 0.5 × A, |bias| ≤ 5 % and learned error ≤ 1.5 × A + 0.005 would all hold, and no-collapse fails. The matched D6 arm collapsed in both seeds, so the predeclared comparison does not exist.
+
+Descriptive, not a verdict:
+- The full-depth arm that trained (B, seed 10203) reproduces its own full-depth oracle on LR3 (learned error 0.003).
+- It is close to the 96-event physical render and removes the D6 truncation (0.0998 → 0.0157).
+- One trained seed does not establish learnability; the A collapse means the D6-vs-full comparison is untested.
+
+## 8. Status (appended)
+
+- **WL114A LR3 learned stages: completed, verdict NOT EVALUABLE (collapse).**
+- Not done, and an owner decision:
+  - any investigation of the early-training collapse (warm-up / learning rate / initialisation);
+  - any further seed or recipe change.
+- Dynamic LR3 edits remain NOT_RUN.
+- Nothing is adopted.
+- Reproducibility:
+  - freeze `f7eca99`;
+  - execution helper `fdc7a56`;
+  - chain log `results/ecro_lr3_114a/primary/logs/chain_progress.log`;
+  - checkpoints `model_A`, `model_B` (seed 10203) and `model_*_s10202`;
+  - figures and manifest in `evaluation/114A/`.

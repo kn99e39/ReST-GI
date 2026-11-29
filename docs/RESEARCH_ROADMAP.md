@@ -55,6 +55,9 @@ The sequence below defines **questions, dependencies, controls and exit decision
     - lifted-state (30–100 mm) dense-oracle over-brightness (+2.5 to +4.9 %);
     - a smaller learned excess at lifted / new positions (≤ about +2 %).
   - **Living Room 3:** the full-depth reference is qualified (Ref-65). The learned LR3 stages were not run (execution-stack constraint).
+  - *Update 2026-11-29 (WL114A, LR3 learned stages run locally after the Mitsuba 3.6.4 adapter port):*
+    - **Frozen verdict: NOT EVALUABLE (collapse).** The matched D6 arm collapsed in both seeds (early training instability).
+    - **Descriptive:** the one full-depth arm that trained (K* = 96) reproduces its own oracle (learned error 0.003 LDR RMSE) and reaches GI LDR RMSE 0.0157 vs Ref-65. For comparison, the D6 oracle is 0.0998 and the 96-event physical render is 0.0141.
 - *Update 2026-11-27 (WL115; gate still NOT_RESOLVED; R3 and R9 not run):*
   - **Spatial.** A geometry-adaptive refinement (CAR-16: 16×16 on about 5 % of cells near other objects) removes most of the localised near-contact error. This holds in the oracle and in learned ECRO on independent and fresh configurations: R1L windows −64 to −82 %, innermost ring and lifted bias about −40 %. Dynamic R7 tracking now passes.
   - **Not resolved.** A broad +2–2.6 % near over-brightness remains under the uniform measure at any spatial resolution. It is the within-bin angular measure on the contact patches, so the approved 3 % contract still fails. The learned candidate's frozen H2 is INCONCLUSIVE.
