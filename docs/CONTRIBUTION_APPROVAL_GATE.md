@@ -84,7 +84,7 @@ Comparator for every row: path tracing + OptiX AI denoiser (strongest valid; Tra
 | W1 SSS cfg0 V0 | 10 ms | 0.0191 | E ≤ 0.0201 at ≤ 8.0 ms | E ≤ 0.0153 at ≤ 10.5 ms | 0.097 at 8 ms; 0.085 at 10.5 ms | 4.8× / 5.5× error | FAIL |
 | | 15 ms | 0.0155 | E ≤ 0.0163 at ≤ 12.0 ms | E ≤ 0.0124 at ≤ 15.75 ms | 0.080 / 0.070 | 4.9× / 5.6× | FAIL |
 | | 20 ms | 0.0134 | E ≤ 0.0140 at ≤ 16.0 ms | E ≤ 0.0107 at ≤ 21.0 ms | 0.070 / 0.061 | 5.0× / 5.7× | FAIL |
-| W1 held-out H1 / H2 | 15 ms | 0.0152 / 0.0155 | E ≤ 0.0159 / 0.0163 at ≤ 12 ms | E ≤ 0.0121 / 0.0124 at ≤ 15.75 ms | 0.080 / 0.070 (both views) | ≈ 5× | FAIL |
+| W1 held-out H1 / H2 (**corrected 2026-11-30**, see note) | 15 ms | not re-derived (WL110 values 0.0152 / 0.0155 were V0-camera renders) | — | — | ECRO 16 spp E 0.164 / 0.147 (WL110 reported 0.082; V0 0.082) | larger than at V0 (ECRO error ≈ 2× V0's) | FAIL |
 | W3 after rigid edit (static at T1) | 15 ms | 0.0148 | E ≤ 0.0155 at ≤ 12 ms | E ≤ 0.0118 at ≤ 15.75 ms | 0.083 / 0.073 | 5.4× / 6.2× | FAIL |
 | W5 after light change (static) | 15 ms | 0.0398 | E ≤ 0.0418 at ≤ 12 ms | E ≤ 0.0318 at ≤ 15.75 ms | 0.149 / 0.131 | 3.6× / 4.1× | FAIL |
 | W3 edit → first frame (1 spp) | 15 ms | comparator first frame: E 0.027 at 5.24 ms | first frame E ≤ 1.05 · T_15 within 12 ms | — | E 0.334 at 6.71 ms (selective) | 12× error | DEFERRED (dynamic judgment; recorded only) |
@@ -92,6 +92,8 @@ Comparator for every row: path tracing + OptiX AI denoiser (strongest valid; Tra
 | W4 LR3 static V0 (GI LDR RMSE) | 10 ms | 0.0329 | ≤ 0.0346 at ≤ 8.0 ms | ≤ 0.0264 at ≤ 10.5 ms | 0.170 at 27.7 ms (WL102, RTX 3090, 4 spp); converged 0.102 | ≥ 5× | FAIL |
 | | 15 ms | 0.0252 | ≤ 0.0264 at ≤ 12 ms | ≤ 0.0201 at ≤ 15.75 ms | as above | ≥ 6.7× | FAIL |
 | | 20 ms | 0.0226 (envelope: 16 spp at 17.7 ms) | ≤ 0.0237 at ≤ 16 ms | ≤ 0.0181 at ≤ 21 ms | as above | ≥ 7.5× | FAIL |
+
+**Note (2026-11-30, W1 held-out H1 / H2).** WL110's H1 / H2 images were V0-camera renders (frozen-program cache without the camera; found and corrected as an owner-requested addition in [WL111A](worklogs/111A_WORKLOG_CTAK_COLD_FRAME_RECONSTRUCTION_REFINEMENT.md), `evaluation/111A/wl110_correction/`). The corrected ECRO error at H1 / H2 is about twice V0's, so the row stays FAIL with a larger gap. The comparator tier values for H1 / H2 are not re-derived: the corrected PT + OptiX runs used a different driver (550 vs 610), and the OptiX denoiser's output is driver-specific (V0 control: PT and ECRO identical, PTDN up to 36 % different).
 
 **Evidence required for PASS** (each row): ≥ 8 (fixtures) / ≥ 16 (LR3) independent replicate frames at the claimed operating point, scored against the qualified full-depth reference; exclusive-window timing on the benchmark host; the whole 95 % interval inside the target; the frozen frontier re-measured in the same batch if the stack changes.
 

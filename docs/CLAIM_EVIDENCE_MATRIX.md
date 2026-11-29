@@ -67,7 +67,7 @@
 
 ### K6 — SSS near-contact correctness (mandatory, cannot be compensated)
 
-Owned by the [SSS near-contact gate](SSS_NEAR_CONTACT_GATE.md). Existing support: none. The canonical HIGH carries a persistent contact overbrightness (+32 % HIGH, WL101C; reproduced in WL103). WL110 measured it against a full-depth reference and in held-out views: near +10 % / contrast +23 % at V0; contrast +6 % / +14 % at H1 / H2; +20 % / +28 % after a light change. Unchanged from 1 to 4,096 spp. The only fixes measured so far are camera-conditioned (WL101F) and are not deployable.
+Owned by the [SSS near-contact gate](SSS_NEAR_CONTACT_GATE.md). Existing support: none. The canonical HIGH carries a persistent contact overbrightness (+32 % HIGH, WL101C; reproduced in WL103). WL110 measured it against a full-depth reference and in held-out views: near +10 % / contrast +23 % at V0; near +10.8 % / +9.8 %, contrast +25 % / +24 % at H1 / H2 (corrected 2026-11-30 in WL111A: WL110's H1 / H2 values, contrast +6 % / +14 %, were V0-camera renders); +20 % / +28 % after a light change. Unchanged from 1 to 4,096 spp. The only fixes measured so far are camera-conditioned (WL101F) and are not deployable.
 
 ## What novelty cannot rest on
 

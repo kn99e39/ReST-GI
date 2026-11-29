@@ -1,0 +1,130 @@
+{
+ "E_cfg1": {
+  "total_change": 0.04294240024152454,
+  "indirect_change": 0.05474247245355408,
+  "noise_total": 0.0005396834235523381,
+  "pixels": 222641,
+  "reference_key": "Q3_cfg1_l0",
+  "ref_precision": {
+   "primary": 0.00045923672501514267,
+   "sss_interior": 0.0016584930289052769,
+   "silhouette": 0.0007351997773672716,
+   "material_boundary": 0.000759001259735672,
+   "control": 0.00036254699935845563,
+   "contact": 0.002124818181459351,
+   "full": 0.000459733916337112
+  }
+ },
+ "E_cfg2": {
+  "total_change": 0.04284358053313813,
+  "indirect_change": 0.04689300656320288,
+  "noise_total": 0.000531570340173894,
+  "pixels": 232616,
+  "reference_key": "Q3_cfg2_l0",
+  "ref_precision": {
+   "primary": 0.00045086632354271884,
+   "sss_interior": 0.0016336229426276068,
+   "silhouette": 0.0007192032796340216,
+   "material_boundary": 0.0006767136328891263,
+   "control": 0.000352942972957273,
+   "contact": 0.0020908601144126256,
+   "full": 0.0004513870578724493
+  }
+ },
+ "E_l1": {
+  "total_change": 0.5075872417231795,
+  "indirect_change": 0.16605140853907985,
+  "noise_total": 0.0006686884809973825,
+  "pixels": 234380,
+  "reference_key": "Q5_cfg0_l1",
+  "ref_precision": {
+   "primary": 0.0009157788751580209,
+   "sss_interior": 0.0015676432295044563,
+   "silhouette": 0.0009765145370989199,
+   "material_boundary": 0.0009786394890229243,
+   "control": 0.000920775023221503,
+   "contact": 0.0022946178346945427,
+   "full": 0.0009166832490157067
+  }
+ },
+ "E_a08": {
+  "total_change": 0.04261049824356296,
+  "indirect_change": 0.04512099478595556,
+  "noise_total": 0.0009281081795306729,
+  "pixels": 233085,
+  "reference_key": "Q4_anim08",
+  "ref_precision": {
+   "primary": 0.0009014710493422748,
+   "sss_interior": 0.0032721326686630525,
+   "silhouette": 0.0014326558780881323,
+   "material_boundary": 0.0013364887385399918,
+   "control": 0.0007089331819872422,
+   "contact": 0.0041798827432017035,
+   "full": 0.0009025046846939587
+  }
+ },
+ "E_a16": {
+  "total_change": 0.042303382542670576,
+  "indirect_change": 0.04394589309235198,
+  "noise_total": 0.0009320659366616722,
+  "pixels": 233561,
+  "reference_key": "Q4_anim16",
+  "ref_precision": {
+   "primary": 0.000903366392644145,
+   "sss_interior": 0.00327768601261151,
+   "silhouette": 0.0014283051141061494,
+   "material_boundary": 0.001380984049441881,
+   "control": 0.0007121298426824262,
+   "contact": 0.004183574982151892,
+   "full": 0.000904392295075054
+  }
+ },
+ "E_a24": {
+  "total_change": 0.04221222824139222,
+  "indirect_change": 0.044091327774286974,
+  "noise_total": 0.0009377529069671578,
+  "pixels": 233285,
+  "reference_key": "Q4_anim24",
+  "ref_precision": {
+   "primary": 0.0009066307007973485,
+   "sss_interior": 0.003297860378621996,
+   "silhouette": 0.0014445497993160984,
+   "material_boundary": 0.00141312701652315,
+   "control": 0.0007129899856820791,
+   "contact": 0.004217800018345432,
+   "full": 0.0009076581445689216
+  }
+ },
+ "E_a32": {
+  "total_change": 0.04217013105736623,
+  "indirect_change": 0.04613434306339891,
+  "noise_total": 0.0009419184062686213,
+  "pixels": 229312,
+  "reference_key": "Q4_anim32",
+  "ref_precision": {
+   "primary": 0.0009111189113023784,
+   "sss_interior": 0.0033031776529940508,
+   "silhouette": 0.0014511622067336404,
+   "material_boundary": 0.0014351347599485863,
+   "control": 0.0007189854273259653,
+   "contact": 0.004211609309982748,
+   "full": 0.0009121272565094546
+  }
+ },
+ "E_a40": {
+  "total_change": 0.04225267246891723,
+  "indirect_change": 0.049682704900152724,
+  "noise_total": 0.0009418641681018922,
+  "pixels": 225639,
+  "reference_key": "Q4_anim40",
+  "ref_precision": {
+   "primary": 0.0009113308693010093,
+   "sss_interior": 0.003315709130589987,
+   "silhouette": 0.0014589687703904276,
+   "material_boundary": 0.0014554472338275304,
+   "control": 0.0007164879539572239,
+   "contact": 0.004206284639307997,
+   "full": 0.0009123265462735154
+  }
+ }
+}

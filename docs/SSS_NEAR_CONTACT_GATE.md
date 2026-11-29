@@ -76,27 +76,28 @@ This is the first measurement of the contact artifact against a full-depth refer
 | View / state | R1 near bias (ECRO 16 spp) | R1 converged | R2 excess / near ref (16 spp) | R5 silhouette bias | Off-target bias | PT + OptiX 16 spp: near / excess |
 |---|---|---|---|---|---|---|
 | S0 V0 | +10.1 % [+9.9, +10.4] | +10.1 % | +23.5 % [+23.1, +23.9] | −2.7 % | −1.7 % | −0.2 % / −0.2 % |
-| S0 H1 (held-out) | −6.2 % [−6.6, −5.9] | −6.6 % | +6.5 % [+6.1, +6.9] | −1.7 % | −1.9 % | −0.0 % / +0.4 % |
-| S0 H2 (held-out) | +1.3 % [+1.1, +1.6] | +1.2 % | +13.9 % [+13.6, +14.1] | −1.5 % | −2.0 % | +0.4 % / +0.6 % |
+| S0 H1 (held-out; corrected 2026-11-30 †) | +10.8 % [+10.5, +11.1] | +10.9 % | +25.1 % [+24.7, +25.5] | −3.4 % | −2.9 % | +0.1 % / +0.8 % ‡ |
+| S0 H2 (held-out; corrected 2026-11-30 †) | +9.8 % [+9.6, +10.0] | +9.8 % | +24.3 % [+24.1, +24.6] | −3.1 % | −2.6 % | −0.9 % / +0.4 % ‡ |
 | S1 V0 (after box edit) | +8.5 % [+8.2, +8.8] | +8.3 % | +21.7 % [+21.2, +22.1] | −2.8 % | −1.7 % | −0.5 % / −0.4 % |
 | SL V0 (after light change) | +19.6 % [+19.3, +20.0] | +20.0 % | +28.4 % [+27.8, +29.1] | −2.7 % | −2.1 % | −0.2 % / −0.6 % |
 
+- † **Correction (2026-11-30, WL111A owner-requested addition).** WL110's H1 / H2 rows were V0-camera renders scored in H1 / H2 masks: the frozen runtime and the WL110 adapter cache frame programs without the camera. As originally reported they were H1 −6.2 % [−6.6, −5.9] / converged −6.6 % / c +6.5 %, and H2 +1.3 % / +1.2 % / +13.9 %; those values are withdrawn. The corrected re-render (LabServer70 RTX 3080 Ti, same seeds; the V0 control is equal to ≤ 1.5e-6 for ECRO / PT) is in [WL111A](worklogs/111A_WORKLOG_CTAK_COLD_FRAME_RECONSTRUCTION_REFINEMENT.md) and `evaluation/111A/wl110_correction/`. ‡ PT + OptiX on driver 550 (WL110: driver 610); OptiX denoiser output is driver-specific.
 - **The bias is the representation, not sampling.** ECRO's values do not change between 1 spp and 4,096 spp. The radial profile has the same shape in every view: +10…+15 % within 0.18 m, then −4…−7 % at 0.2–0.45 m. The outer deficit matches the D = 6 truncation; the D6 reference alone is −13 % in the near ROI.
-- **The artifact transfers.** Every view and both dynamic states fail R2, and V0, H1, S1 and SL fail R1. H2's near mean happens to fall inside 3 %, but its contrast fails. This is expected from a camera-independent table carrying the error to every view.
+- **The artifact transfers.** Every view and both dynamic states fail R1 and R2 (corrected 2026-11-30: H2 no longer falls inside 3 %). The over-brightness has the same sign and nearly the same size in all three cameras (b_near +9.8 … +10.9 %, c +23.5 … +25.1 %). This is expected from a camera-independent table carrying the error to every view.
 - **The practical comparator meets the proposed bands at ≥ 16 spp on every view.**
   - At 4 spp it meets them except SL: near +2.4 % [+0.8, +3.8], UNRESOLVED.
   - At 1 spp it has its own contact bias (+5 … +8 % near) and a silhouette bias (−5.5 % at V0). So denoised path tracing also fails this gate at its cheapest point; the gate binds any method, not only ReST-GI.
 
 | Requirement | Canonical ReST-GI status |
 |---|---|
-| R1 regional near bias | **FAIL** (V0, H1, S1, SL) |
+| R1 regional near bias | **FAIL** (V0, H1, H2, S1, SL; H2 corrected 2026-11-30) |
 | R1L localized artifact | not evaluated with the window test in WL110. The radial profile shows a resolved +12…+15 % excess within 0.18 m at V0 (likely FAIL) |
 | R2 near-minus-flank contrast | **FAIL** (all five) |
-| R3 local contact-region error | **FAIL** (contact-disk E at ≈ 11–12 ms: ECRO 16 spp 0.315 vs PT + OptiX 4 spp 0.073; converged bias +1.4 % V0, −5.4 % H1, −4.2 % H2, +6.1 % SL) |
+| R3 local contact-region error | **FAIL** (contact-disk E at ≈ 11–12 ms: ECRO 16 spp 0.315 vs PT + OptiX 4 spp 0.073; converged bias +1.4 % V0, +1.3 % H1, +0.2 % H2, +6.1 % SL; H1 / H2 corrected 2026-11-30) |
 | R4 radial profile | **FAIL** (systematic +/− pattern in every view) |
 | R5a / R5b silhouette / off-target | silhouette bias −1.5 … −2.8 %, off-target bias −1.7 … −2.1 % (truncation); both inside 3 %. The non-regression parts apply to a changed method and have nothing to compare yet. These values are the pre-change baseline |
 | R6 independent cameras | **FAIL** (V0, H1, H2 measured; H3, H4 NOT_RUN) |
-| R6b cross-view consistency | **FAIL** (b_near spans −6.6 … +10.1 %, a resolved sign change between V0 and H1; c spans +6 … +23 %) |
+| R6b cross-view consistency | **NOT PASSED: within band on the measured views, incomplete** (corrected 2026-11-30: b_near spans +9.8 … +10.9 % (spread 1.0 %), c +23.5 … +25.1 % (1.6 %), no sign change, on V0 / H1 / H2; H3 / H4 NOT_RUN. WL110's "sign change between V0 and H1" was the camera-cache defect. Consistency here means a consistently wrong bias; R1 / R2 fail in every view) |
 | R7 translation / separation | **NOT_RUN** (sphere fixed in the fixture family) |
 | R8 contact formation / removal | **NOT_RUN** |
 | R9 repeated configurations | **NOT_RUN** |

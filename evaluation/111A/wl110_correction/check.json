@@ -1,0 +1,23 @@
+{
+  "cache_clears": 6,
+  "H1_vs_V0_full_corr": 0.7819723298824001,
+  "H2_vs_V0_full_corr": 0.35552631370748244,
+  "V0_ecro_conv_vs_WL105_target": {
+    "rel_rmse": 0.0033327018470574927,
+    "corr": 0.9999889910233418
+  },
+  "H1_ecro_conv_vs_WL105_target": {
+    "rel_rmse": 0.0068329028426719046,
+    "corr": 0.999957924052513
+  },
+  "H2_ecro_conv_vs_WL105_target": {
+    "rel_rmse": 0.006902300619777883,
+    "corr": 0.9999459489526746
+  },
+  "masks_equal_wl110": {
+    "V0": true,
+    "H1_pixel_counts": true,
+    "H2_pixel_counts": true
+  },
+  "camera_check_pass": true
+}

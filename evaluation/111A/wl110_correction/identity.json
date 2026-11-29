@@ -1,0 +1,42 @@
+{
+  "frozen_sources_sha256": {
+    "ecro_dyn101/rt101.py": "417fd6c041603b6760aa72179bb383ac44ca1e3d031715f8b76fe0bb419eedf6",
+    "ecro_material100/pt100.py": "0e96ea6f59ea08dcd695407cdc5db14ac80300937cb8bd2647c58cbd26f37715",
+    "ecro_material100/common100.py": "5157927ca5ce54d61a9c486624d817571b01cac1a541f48535a02a1f15a96d4e",
+    "ecro86/pt86.py": "e2a1a2f33f62aff3e91ce779278d04f23fd93450228a7eabe449f1ec91c28a31",
+    "ecro86/model86.py": "9cb89be656cf581897dc127fb01c1ec38292d3be9c0204ad92bb6ae51cf3eead",
+    "ecro86/scene86.py": "e9116629b94c88244783f69c2f06207f40030212ec00b22183181f21cb252d0b"
+  },
+  "checkpoint_sss_sha256": "2d9cb5805ecff8a6aae6639ddca7a3bcd0c84b0eaa9b2a3282fe127df9284f42",
+  "versions": {
+    "python": "3.10.21",
+    "numpy": "1.26.4",
+    "platform": "Linux-3.10.0-862.el7.x86_64-x86_64-with-glibc2.36",
+    "host": "lab70-wl111a",
+    "mitsuba": "3.8.0",
+    "variant": "cuda_ad_rgb",
+    "drjit": "1.3.1",
+    "torch": "2.3.1+cu121",
+    "cuda": "12.1",
+    "gpu": "NVIDIA GeForce RTX 3080 Ti"
+  },
+  "snapshot": {
+    "query": "NVIDIA GeForce RTX 3080 Ti, 550.54.15, 0 %, 289 MiB, 1710 MHz, 2160 MHz, 47, 108.58 W",
+    "foreign_compute_pids": [
+      5911
+    ],
+    "t": 1795965846.275887
+  },
+  "protocol110_sha256": "0cc17d1bdde91ef62201bc14211afd057b30cfc791374f93494a08cd9113ec2d",
+  "frozen_sources_eol_form_matching_wl110": {
+    "ecro_dyn101/rt101.py": "raw",
+    "ecro_material100/pt100.py": "lf",
+    "ecro_material100/common100.py": "lf",
+    "ecro86/pt86.py": "lf",
+    "ecro86/model86.py": "lf",
+    "ecro86/scene86.py": "lf"
+  },
+  "frozen_sources_match_wl110": true,
+  "checkpoint_match_wl110": true,
+  "protocol_match_wl110": true
+}

@@ -1,0 +1,316 @@
+{
+ "views": {
+  "N1": {
+   "origin": [
+    0.3390416089701016,
+    0.1531479478811546,
+    0.7877702588388691
+   ],
+   "target": [
+    1.4959726200458947,
+    0.5593351256108896,
+    0.24400093485057167
+   ],
+   "fov_deg": 49.25894370434379
+  },
+  "N2": {
+   "origin": [
+    1.393662531647557,
+    -0.4478222525242479,
+    1.184263219478756
+   ],
+   "target": [
+    0.5550277665683936,
+    1.4143512346642548,
+    0.5455296331420769
+   ],
+   "fov_deg": 35.645063012787936
+  },
+  "N3": {
+   "origin": [
+    0.5578874650477611,
+    0.5379385799277788,
+    1.44273713747973
+   ],
+   "target": [
+    1.487636583542592,
+    0.1604916513252152,
+    0.30170338793843177
+   ],
+   "fov_deg": 40.459197858098264
+  },
+  "N4": {
+   "origin": [
+    1.7988791614671633,
+    1.676833724126141,
+    1.0818026517553334
+   ],
+   "target": [
+    0.3007363840706172,
+    0.8501286784653785,
+    0.053543992644734695
+   ],
+   "fov_deg": 32.98031251581355
+  },
+  "N5": {
+   "origin": [
+    -0.8416535248583148,
+    -1.6225992516244852,
+    2.0838146359387473
+   ],
+   "target": [
+    -0.30337310403107876,
+    -0.0781368510361371,
+    1.2842094296878495
+   ],
+   "fov_deg": 43.789671700634386
+  },
+  "N6": {
+   "origin": [
+    0.03867405192869344,
+    1.550243713232637,
+    1.9207145532616536
+   ],
+   "target": [
+    0.6528689406326771,
+    0.3192235914634881,
+    0.2815149834200452
+   ],
+   "fov_deg": 38.707843380305654
+  }
+ },
+ "candidates_examined": [
+  {
+   "index": 0,
+   "camera": {
+    "origin": [
+     0.3390416089701016,
+     0.1531479478811546,
+     0.7877702588388691
+    ],
+    "target": [
+     1.4959726200458947,
+     0.5593351256108896,
+     0.24400093485057167
+    ],
+    "fov_deg": 49.25894370434379
+   },
+   "valid_fraction_2x2": 1.0,
+   "sphere_full_pixels": 245508,
+   "accepted": true
+  },
+  {
+   "index": 1,
+   "camera": {
+    "origin": [
+     1.393662531647557,
+     -0.4478222525242479,
+     1.184263219478756
+    ],
+    "target": [
+     0.5550277665683936,
+     1.4143512346642548,
+     0.5455296331420769
+    ],
+    "fov_deg": 35.645063012787936
+   },
+   "valid_fraction_2x2": 1.0,
+   "sphere_full_pixels": 79485,
+   "accepted": true
+  },
+  {
+   "index": 2,
+   "camera": {
+    "origin": [
+     0.5578874650477611,
+     0.5379385799277788,
+     1.44273713747973
+    ],
+    "target": [
+     1.487636583542592,
+     0.1604916513252152,
+     0.30170338793843177
+    ],
+    "fov_deg": 40.459197858098264
+   },
+   "valid_fraction_2x2": 1.0,
+   "sphere_full_pixels": 102496,
+   "accepted": true
+  },
+  {
+   "index": 3,
+   "camera": {
+    "origin": [
+     0.33340024059595286,
+     -0.6451470388494446,
+     1.4836344785107112
+    ],
+    "target": [
+     1.624217698594332,
+     -0.39378225875293116,
+     0.516911891586642
+    ],
+    "fov_deg": 39.5090944549272
+   },
+   "valid_fraction_2x2": 1.0,
+   "sphere_full_pixels": 0,
+   "accepted": false
+  },
+  {
+   "index": 4,
+   "camera": {
+    "origin": [
+     1.7988791614671633,
+     1.676833724126141,
+     1.0818026517553334
+    ],
+    "target": [
+     0.3007363840706172,
+     0.8501286784653785,
+     0.053543992644734695
+    ],
+    "fov_deg": 32.98031251581355
+   },
+   "valid_fraction_2x2": 1.0,
+   "sphere_full_pixels": 22404,
+   "accepted": true
+  },
+  {
+   "index": 5,
+   "camera": {
+    "origin": [
+     -0.8416535248583148,
+     -1.6225992516244852,
+     2.0838146359387473
+    ],
+    "target": [
+     -0.30337310403107876,
+     -0.0781368510361371,
+     1.2842094296878495
+    ],
+    "fov_deg": 43.789671700634386
+   },
+   "valid_fraction_2x2": 1.0,
+   "sphere_full_pixels": 19408,
+   "accepted": true
+  },
+  {
+   "index": 6,
+   "camera": {
+    "origin": [
+     0.3263834297684342,
+     1.6135489502390492,
+     1.520504129526643
+    ],
+    "target": [
+     0.5781795564202579,
+     0.2989197330908549,
+     0.6581746429039868
+    ],
+    "fov_deg": 28.690102237618923
+   },
+   "valid_fraction_2x2": 0.8633852005004883,
+   "sphere_full_pixels": 90159,
+   "accepted": false
+  },
+  {
+   "index": 7,
+   "camera": {
+    "origin": [
+     -0.32772941967024366,
+     1.4672583517851696,
+     1.9482611812260713
+    ],
+    "target": [
+     -0.00989405470840854,
+     -0.543112757698958,
+     0.238117456706627
+    ],
+    "fov_deg": 46.213482985624495
+   },
+   "valid_fraction_2x2": 0.7574930191040039,
+   "sphere_full_pixels": 9308,
+   "accepted": false
+  },
+  {
+   "index": 8,
+   "camera": {
+    "origin": [
+     0.03867405192869344,
+     1.550243713232637,
+     1.9207145532616536
+    ],
+    "target": [
+     0.6528689406326771,
+     0.3192235914634881,
+     0.2815149834200452
+    ],
+    "fov_deg": 38.707843380305654
+   },
+   "valid_fraction_2x2": 1.0,
+   "sphere_full_pixels": 64587,
+   "accepted": true
+  }
+ ],
+ "admission": {
+  "scene_sha256": "a18c76efd49245dfb3f50d6d215e50d1b70e87854bac943126b60b09a50b71cb",
+  "checkpoint_sha256": "2d9cb5805ecff8a6aae6639ddca7a3bcd0c84b0eaa9b2a3282fe127df9284f42",
+  "cfg_sha256": "fd2fa6760b2c130dad928ed5068034dfbd719c947e1ad2555bfb884d8447d3cd",
+  "learned_table_sha256": "d7e40954304bfc2b03f679af0ef6a39876f21ffc21d3a07fe3dfc3de7bd18543",
+  "input_sha256": {
+   "REF_0_0.npz": "797f22a8f52a288f09250e805b4334008253766f806d6df197f8ef0e40449377",
+   "REF_0_1.npz": "8145d022e682fc8ba7ec1c08248ee4e483d85b1d7b1c70eb6143c9081d343105",
+   "PRED_A_0.npz": "87f020840044880a681bf6ebefb5ec60f3ca134b4ce3d6adef89aa4cc0adce4b",
+   "PRED_B_0.npz": "fb43bb808a48f8ad5293603d4b4404c7275d2d2e6e5d085ec2778b4635eb143a",
+   "MAP_0.npz": "8c269050c351027ceae4a06cc63ca3a401ba64c37d341a90c345830089393fbc"
+  },
+  "renderer_sources_sha256": {
+   "experiments/ecro_dyn101/rt101.py": "417fd6c041603b6760aa72179bb383ac44ca1e3d031715f8b76fe0bb419eedf6",
+   "experiments/ecro_dyn101/seq101.py": "b85e9a0f4b79a5c589f57d3d0a4fbd1b99f0375030955183e339bacffe4784bf",
+   "experiments/ecro_dyn101/protocol/dyn101.json": "91f225db1e6f3f2739ddc2e149694fe86e76e2a418cefb1ecb3433c5963453fa",
+   "experiments/ecro_material100/protocol.json": "f00c6e78780aa55693dcef5f6db72a0f2792c8ab366c6197a3a3a87c3b8443dc",
+   "results/ecro_material100/configs.json": "fd2fa6760b2c130dad928ed5068034dfbd719c947e1ad2555bfb884d8447d3cd",
+   "results/ecro_material100/sss/model.pt": "2d9cb5805ecff8a6aae6639ddca7a3bcd0c84b0eaa9b2a3282fe127df9284f42",
+   "experiments/ecro86/pt86.py": "e2a1a2f33f62aff3e91ce779278d04f23fd93450228a7eabe449f1ec91c28a31",
+   "experiments/ecro86/ecro86.py": "3900bc2af6b23c7394dcbccd663ad6f34220d2a1ccb51339ec19faafe1f00042",
+   "experiments/ecro86/model86.py": "9cb89be656cf581897dc127fb01c1ec38292d3be9c0204ad92bb6ae51cf3eead",
+   "experiments/ecro86/scene86.py": "e9116629b94c88244783f69c2f06207f40030212ec00b22183181f21cb252d0b",
+   "experiments/ecro_material100/pt100.py": "0e96ea6f59ea08dcd695407cdc5db14ac80300937cb8bd2647c58cbd26f37715",
+   "experiments/ecro_material100/common100.py": "5157927ca5ce54d61a9c486624d817571b01cac1a541f48535a02a1f15a96d4e",
+   "experiments/fnto_compiled83/closure83_dr.py": "0132f3d94a372a289a2aa0ccc29c170389a6583f6a0a814b82dfec2c29a7f292"
+  },
+  "G0b_table": {
+   "exact_hash": true,
+   "relative_l1_vs_archived_PRED_B_0": 0.0,
+   "tolerance": 1e-06,
+   "table_sha256": "d7e40954304bfc2b03f679af0ef6a39876f21ffc21d3a07fe3dfc3de7bd18543"
+  },
+  "G0c_replay_relative_l1": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "environment": {
+   "mitsuba": "3.8.0",
+   "drjit": "1.3.1",
+   "torch": "2.3.1+cu121",
+   "triton": "2.3.1",
+   "numpy": "1.26.4",
+   "python": "3.10.21",
+   "gpu": "NVIDIA GeForce RTX 3080 Ti",
+   "nvidia_smi": "NVIDIA GeForce RTX 3080 Ti, 550.54.15, 99 %, 1747 MiB, 2025 MHz, 60",
+   "variant": "cuda_ad_rgb",
+   "freeze": true,
+   "host": "lab70-wl111a",
+   "os": "Linux-3.10.0-862.el7.x86_64-x86_64-with-glibc2.36",
+   "cudnn": 8902,
+   "allow_tf32": {
+    "cudnn": true,
+    "matmul": false
+   }
+  }
+ }
+}

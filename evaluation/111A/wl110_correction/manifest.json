@@ -1,0 +1,126 @@
+{
+ "batch": "WL111A owner-requested addition (2026-11-30): WL110 S0 H1 / H2 camera-cache correction",
+ "code_commits": [
+  "9369d79",
+  "c313e89"
+ ],
+ "host": "LabServer70 RTX 3080 Ti, Mitsuba 3.8.0 / Dr.Jit 1.3.1, driver 550 (WL110: Main RTX 5080, Mitsuba 3.9.1, driver 610)",
+ "created": "2026-11-30 01:54:34",
+ "items": [
+  {
+   "file": "check.json",
+   "sha256": "211d41d968a6093603511b5c5ae666badc83dff0c8a0b7c39a13437041879122",
+   "source": "results/ecro_recon111a/wl110fix/check.json (wl110fix_r111a.py)"
+  },
+  {
+   "file": "compare111A.json",
+   "sha256": "36b1b2735cf84103bd4cd1c619d0689073b4551f013528e359fcc45abe17420c",
+   "source": "wl110cmp_r111a.py"
+  },
+  {
+   "file": "contact_crop_S0_V0.png",
+   "sha256": "f36462261a8e1af02137fbf45c49760b706a38d3b5b0686577822c85f87b1d6f",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "dynamic_edit_latency.png",
+   "sha256": "6faa0e37d0aaaa219da6ed63e2cc40318fbd12b71cf36b9ee4ed14ecd003ab29",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "frontier_LR3.png",
+   "sha256": "131c3f0d27f6b5837a3efbbc728cf06cb85e074a7357b766ae57e0d468e713d0",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "frontier_N0_V0.png",
+   "sha256": "bab50ed7ebacb1fff4e2ca3ded3a60b7f2470d81c79b184aa212046ed49c8339",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "frontier_S0_H1.png",
+   "sha256": "eaacc711fa50a105f55af4f93b05625ee3b26110c13056cc3ff0ca3919972a37",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "frontier_S0_H2.png",
+   "sha256": "89745fb80c6a430d48ac71f23e6f995e42645266f6ee60cdf6350d923880a3f6",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "frontier_S0_V0.png",
+   "sha256": "3e7cebb9091c09dc7522fc034971df634b4de39f9a75448c8d15b86684c72934",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "frontier_S1_V0.png",
+   "sha256": "4da00e4082dfb5d1155d31d68df716a479ce31905710021cf9224193448366cf",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "frontier_SL_V0.png",
+   "sha256": "4a22f58f9cb19fdfc6640478ea6bf85d31179a9522340a37758d34e5f92c0a15",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "frontier_fixtures.png",
+   "sha256": "5e360bc09b7f2f2c8ec4404d7d3e5130635c5fbb87c84085d3fd1912af48b9b8",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "identity.json",
+   "sha256": "91d049e7125221cc87d9800e6d77ffc20a49d7fede909a9fd9fa53ed32cf5d28",
+   "source": "results/ecro_recon111a/wl110fix/identity.json"
+  },
+  {
+   "file": "images_LR3.png",
+   "sha256": "1cc008ba5c0e7c48a66b1f582ae656002bb8da3bd8c7ab9d55c6f72f5e5d8d95",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "images_N0_V0.png",
+   "sha256": "38670a73fb30bec299ca51affed83e163eb048aa514a850b34c653e1ba465d5d",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "images_S0_H1.png",
+   "sha256": "001c96a3f1818446e82d4badf6f6bd4f9472e11902dcbb3db37b4eead0ab379a",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "images_S0_H2.png",
+   "sha256": "f0f750d08857c2568ef4a512db202bc8c2a9f92c5e237a3e34e964395a4823af",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "images_S0_V0.png",
+   "sha256": "9c8c298c8ce1061f6e36435b5f861011065549c9256272d88c4be62164358f36",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "images_S1_V0.png",
+   "sha256": "5582945ee755c4b1adf3ead51027f21253f83c0b1e395897e4874decf89eb859",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "images_SL_V0.png",
+   "sha256": "7ad3002a672083b0fb2b96e566a76a0d933fb09c63549a374a3d5f2716e1ae4e",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "sss_gate_S0_111A.json",
+   "sha256": "9bdd6d5946090c70aa1ed4ce1b8ae025b50343a4dd523bcaf6fd3a0fffe00963",
+   "source": "SSS gate values recomputed from the quality rows (original and corrected; formula reproduces WL110's V0 values)"
+  },
+  {
+   "file": "sss_radial_profile.png",
+   "sha256": "5a84180dbfccd0efeabdb3c146e288dd98b68ad975c27e4ee62bef50c7c024f0",
+   "source": "experiments/bench111/figs111.py (unchanged), corrected evidence"
+  },
+  {
+   "file": "summary111.json",
+   "sha256": "965533ee904b4faf9662b5558e3bf9855042fe2a88a2cb71d7a33785919bb497",
+   "source": "experiments/bench111/analyze111.py (unchanged) on WL110 evidence with S0_H1 / S0_H2 replaced by the corrected run"
+  }
+ ]
+}

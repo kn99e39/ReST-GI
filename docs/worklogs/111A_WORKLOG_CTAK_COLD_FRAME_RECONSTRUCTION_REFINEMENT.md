@@ -458,3 +458,312 @@ verdict mapping NOT_SUPPORTED). The interpretation is given in the final report.
     camera (2 × 4096 spp, independent call path). Rule: correlation ≥ 0.99.
   - The corrected H1 / H2 references must not correlate with V0 like noise copies (< 0.99).
   - The masks must equal WL110's: bitwise for V0, per-mask pixel counts for H1 / H2.
+
+### Owner-requested addition: execution and result (2026-11-30)
+
+- **Execution.**
+  - `chainW` (LabServer70 RTX 3080 Ti, one guarded process): smoke at 00:24, full run 00:24–01:26. One false start
+    stopped at the identity assert: LabServer70's deployed WL101 copies are CRLF. The identity check now compares
+    content up to line endings and records the form that matched (rt101 raw, the other five sources LF).
+  - `chainW2`: H1 / H2 T_PHYSICAL replay (`physfix_r111a.py`), then WL110 re-analysis on the host CPU
+    (`lab70/w110analysis_r111a.sh`, with WL110's `analyze111.py` / `figs111.py` unchanged), then the WL111A figures.
+    It finished at 01:35.
+  - Source commits: 9369d79, c313e89.
+- **Identity.**
+  - Frozen sources: same content as WL110.
+  - SSS checkpoint and WL110 protocol: equal.
+  - Environment: Mitsuba 3.8.0 / Dr.Jit 1.3.1 / driver 550, against WL110's Mitsuba 3.9.1 / Dr.Jit 1.5.0 / driver 610.
+- **Camera check: PASS** (`evaluation/111A/wl110_correction/check.json`).
+  - Cache clears: 6.
+  - Corrected ECRO_CONV (4096 spp) vs the WL105 frozen-ECRO target of the same camera:
+
+    | view | corr | rel RMSE |
+    |---|---|---|
+    | V0 | 0.99999 | 0.33 % |
+    | H1 | 0.99996 | 0.68 % |
+    | H2 | 0.99995 | 0.69 % |
+
+  - The corrected REF_FULL of H1 / H2 correlates 0.78 / 0.36 with V0. Before the correction it was 0.99999.
+  - Masks are equal to WL110's: V0 bitwise, H1 / H2 by per-mask pixel counts.
+- **Reproduction.** WL110's `analyze111.py` on the original evidence reproduces the committed `summary111.json` exactly
+  (`REPRODUCED`).
+- **V0 environment control** (same seeds and code path, other GPU / Mitsuba / driver):
+  - ECRO, ECRO_CONV, PT and both references: equal to ≤ 1.5e-6 relative. The median relative change of every
+    full-image RMSE is 4e-7.
+  - Only PTDN (OptiX AI denoiser) differs, by up to 36 %. For example, PTDN 16 spp full E is 0.0107 on Main and 0.0145
+    here. The OptiX denoiser ships with the driver (610 vs 550), so PTDN numbers are driver-specific.
+  - The corrected H1 / H2 PTDN rows come from driver 550 and are not comparable with WL110's V0 PTDN.
+  - ECRO and PT results are environment-equivalent.
+- **Corrected WL110 S0 held-out results** (ECRO; "+" means too bright; source
+  `evaluation/111A/wl110_correction/sss_gate_S0_111A.json` and `compare111A.json`):
+
+  | View | ECRO 16 spp full E | near bias, 16 spp [95 %] | converged near | contrast c, 16 spp [95 %] | silhouette / off-target bias | converged contact-disk bias |
+  |---|---|---|---|---|---|---|
+  | V0 (unchanged) | 0.082 | +10.1 % | +10.1 % | +23.5 % | −2.7 / −1.7 % | +1.4 % |
+  | H1, WL110 as reported (invalid) | 0.082 | −6.2 % | −6.6 % | +6.5 % | −1.7 / −1.8 % | −5.4 % |
+  | **H1 corrected** | **0.164** | **+10.8 % [+10.5, +11.1]** | +10.9 % | **+25.1 % [+24.7, +25.5]** | −3.4 / −2.9 % | +1.3 % |
+  | H2, WL110 as reported (invalid) | 0.082 | +1.3 % | +1.2 % | +13.9 % | −1.5 / −2.0 % | −4.2 % |
+  | **H2 corrected** | **0.147** | **+9.8 % [+9.6, +10.0]** | +9.8 % | **+24.3 % [+24.1, +24.6]** | −3.1 / −2.6 % | +0.2 % |
+
+  - Corrected reference self-consistency:
+    - half vs half: 0.71 % (H1), 0.66 % (H2);
+    - D6 vs FULL: 3.6 % / 3.3 %;
+    - D6 near bias: −11.9 % at both views.
+  - PT + OptiX at 16 spp (driver 550): near +0.1 % / −0.9 %, contrast +0.8 % / +0.4 %.
+- **Interpretation.**
+  - The near-contact over-brightness has the same sign and nearly the same size in all three cameras: b_near
+    +9.8 … +10.9 %, c +23.5 … +25.1 %.
+  - WL110's "resolved sign change between V0 and H1" and "H2 inside 3 %" were products of the defect. They scored
+    V0-camera images inside H1 / H2 masks.
+  - The camera-independent table therefore carries a consistent, view-stable bias. This strengthens "the bias is the
+    representation".
+  - The full-image ECRO error at the held-out views is about twice V0's (0.164 / 0.147 vs 0.082 at 16 spp). WL110's
+    "H1 / H2 within ±1 % of V0" is withdrawn.
+- **Effect on the SSS near-contact gate.** The overall result stays FAIL.
+  - R1: now FAIL at V0, H1, H2, S1 and SL.
+  - R2: FAIL everywhere.
+  - R3 converged disk bias: +1.3 % (H1), +0.2 % (H2).
+  - R6b cross-view consistency on the measured views V0 / H1 / H2: spread 1.0 % (b_near) and 1.6 % (c), no sign
+    change. This is within the R6b band. The requirement still cannot pass because H3 / H4 were never run and every
+    view fails R1 and R2.
+- **Effect on the contribution gate.** W1 H1 / H2 stays FAIL, with a larger gap. ReST-GI's error is about twice
+  WL110's stated value, about 10× the comparator. The H1 / H2 comparator tier values in WL110 were V0 renders and are
+  not re-derived here, because the corrected PTDN runs on another driver.
+- **WL111A T_PHYSICAL for H1 / H2** (`physical_corrected111A.json`; descriptive only, enters no decision).
+  - Replay of all 14 H1 / H2 items with the stored seeds reproduces every stored T_ECRO metric exactly
+    (`replay_exact` = true).
+  - Against the corrected references:
+
+    | view | \|T_PHYSICAL − T_ECRO\| primary | signed | ref precision |
+    |---|---|---|---|
+    | H1 | 2.54 % | +3.2 % | 0.24 % |
+    | H2 | 2.60 % | +3.1 % | 0.25 % |
+
+    The values in the frozen `analysis.json` (139 % / 164 %) are invalid and preserved as such.
+  - At 4 spp, rel. RMSE vs T_PHYSICAL:
+
+    | view | R0 | R3 | S111 r0 / r1 | S111A r0 / r1 |
+    |---|---|---|---|---|
+    | H1 | 0.216 | 0.0318 | 0.0336 / 0.0327 | 0.0322 / 0.0316 |
+    | H2 | 0.215 | 0.0305 | 0.0313 / 0.0314 | 0.0308 / 0.0313 |
+
+- **Scope and limits.**
+  - Only S0 H1 / H2 are affected in WL110. S1, SL and N0 render V0 only.
+  - WL110's worklog, evidence and evaluation/110 are unchanged. The corrected figures and tables are in
+    `evaluation/111A/wl110_correction/`.
+  - The latent camera-cache behaviour of the frozen rt101 runtime is unchanged, because the renderer is frozen. Any
+    future multi-camera use of `rt101.RT.frame` / `render_hq` / `pt111` on one runtime must clear `rt._frames` per
+    camera, or call `_frame_prog` with the camera.
+  - The quick scan of other rt101 users was not an exhaustive audit.
+
+# WL111A Final Report (2026-11-30)
+
+**Verdict: NOT_SUPPORTED** (frozen protocol mapping, `evaluation/111A/analysis111A.json`).
+
+- **Static current-frame:** no route for both realizations, and the mechanism criterion is missed for both.
+- **Edited-state:** not qualified. 3 / 8 states qualify, and ≥ 4 are required.
+
+## Implementation Fact
+
+- **Changed.** Only the CT-AK predictor's full-resolution fusion. WL111's 1 × 1 fuse became
+  `3×3 (48→32) + ReLU + 3×3 (32→32)` (`recon_r111a.FullResNet`).
+  - Parameters went from 194,102 to 215,638.
+  - Unchanged: the inputs, the sub-4 online guides, the trunk / head, the 3 × 5 × 5 à-trous operator with fused
+    filtering, the S-mode CUDA graph and its GPU-resident buffers, and WL111's training contract (data, mixed ages,
+    spp mix, loss, schedule).
+  - New seeds: 17950021 / 17950022. Final weights were used, with no selection.
+- **Frozen and unchanged.**
+  - ECRO (admission G0 table d7e40954…; LOW = E1 + E2, HIGH = HL), the renderer and geometry / transport update.
+  - R3 (d51b6919…) and S111 r0 / r1 (088b9936… / 7166e236…).
+  - No temporal history, C1 or SVGF in any arm.
+- **Control.** S111 r0 / r1 differs from S111A only in the predictor layer and the training seeds.
+- **Integrity checks.**
+  - 182 items × 8 replicates, 1,456 unique seeds.
+  - Graph vs eager TOTAL rel. L1 = 0 for R3 and every CT-AK arm.
+  - Device: RTX 3080 Ti for quality and timing.
+
+## Measurement
+
+**Reference qualification: PASS.** All 12 decision views qualify (ref SE / R3 4-spp RMSE 0.039–0.092;
+ref SE / smallest arm RMSE 0.053–0.151).
+
+**Cost** (RTX 3080 Ti, static timing, 30 interleaved rounds, exclusivity recorded, no throttle flags):
+
+- Static E2E at 4 spp:
+
+  | R0 | R3 | S111 | S111A |
+  |---|---|---|---|
+  | 10.87 ms | 21.20 ms | 12.67 ms | 12.93 ms |
+
+  - S111A reconstruction overhead: 2.07 ms, +0.26 ms over S111.
+- Per-frame spans at 4 spp, edited frames:
+
+  | arm | geometry update | ECRO frame | guides | reconstruction |
+  |---|---|---|---|---|
+  | S111A | 13.4 ms | 11.0 ms | 1.51 ms | 2.39 ms |
+  | R3 | 13.4 ms | 11.0 ms | 3.66 ms | 10.45 ms |
+
+  - Camera-form subsystem (guides + reconstruction): S111A 3.90 ms vs R3 14.11 ms (0.28×). The cost-futility rule
+    (≥ 0.70× or > 4 ms) passed.
+- Edited-frame E2E at 4 spp (includes the 13.4 ms geometry update): R0 24.40, R3 37.82, S111 27.23, S111A 27.42 ms.
+- The frozen renderer alone (ECRO frame plus geometry update) exceeds a real-time budget; this is not attributed to
+  reconstruction.
+
+**Quality, decision set** (K1–K6 + N1–N6, debiased primary relative HDR RMSE, mean over views):
+
+| spp | R3 | S111 r0 / r1 | S111A r0 / r1 |
+|---|---|---|---|
+| 1 | 2.51 % | 2.68 / 2.57 % | 2.48 / 2.47 % |
+| 4 | 1.48 % | 1.74 / 1.65 % | 1.61 / 1.54 % |
+| 12 | 1.04 % | 1.24 / 1.19 % | 1.19 / 1.09 % |
+
+**Mechanism: S111A / S111 of the same index, GM primary RMSE ratio [95 %]** (criterion: upper bound < 1.0 at 4 spp):
+
+| | r0 | r1 |
+|---|---|---|
+| primary, 4 spp | 0.920 [0.833, **1.003**] | 0.945 [0.891, **1.002**] |
+| silhouette | 0.857 [0.784, 0.947] | 0.897 [0.821, 0.965] |
+| material boundary | 0.861 [0.755, 0.961] | 0.804 [0.712, 0.909] |
+| SSS interior | 0.96 [0.89, 1.03] | 1.01 [0.97, 1.05] |
+| control | 1.00 | 0.93 [0.73, 1.03] |
+
+- Primary misses the criterion in both realizations, by 0.003 and 0.002.
+- Silhouette and material boundary improve in both realizations.
+- Other spp: r0 is resolved at 1–3 spp and r1 at 6–12 spp.
+- Qualifying edited states (descriptive): 0.940 [0.923, 0.956] for r0 and 0.842 [0.828, 0.858] for r1.
+
+**Routes vs R3 at 4 spp (static).**
+
+- S111A r1 **passes route A** at 6 spp: RMSE ratio 0.903 [0.837, 0.967], E2E 17.91 vs 21.20 ms = 0.845 (limit 0.85),
+  decision ROIs noninferior.
+- S111A r0 fails:
+  - route A: at 6 spp the RMSE upper bound is 1.091, and at 8 spp the E2E ratio is 1.08.
+  - route B: at 6 spp D = 0.043 [lower −0.091].
+- S111 r0 / r1 pass no route (ROI rule).
+- Historical set (reported only): no S111A route. The route-A point at 6 spp misses the ROI rule (silhouette).
+
+**Contract C** (routed point, else 4 spp):
+
+- r0 at 4 spp **FAILS**: boundary RMSE vs R3 upper95 is 1.151 (silhouette) / 1.187 (material boundary), above 1.05.
+  - Signed biases are within 1 %: silhouette +0.97 %, the closest.
+  - Silhouette gradient ratio 0.94.
+- r1 at 6 spp **PASSES**: biases within 1 % (silhouette +0.90 %), gradient ratio 0.97, boundary upper95 0.968 / 0.961.
+
+**Bias / variance at 4 spp** (decision set; relative bias RMS / stochastic std):
+
+| | R3 | S111 r0 / r1 | S111A r0 / r1 |
+|---|---|---|---|
+| primary bias RMS | 0.84 % | 1.24 / 1.07 % | 1.09 / 0.93 % |
+| primary std | 1.20 % | 1.17 / 1.20 % | 1.12 / 1.19 % |
+| silhouette bias | 5.4 % | 7.5 / 6.5 % | 6.2 / 5.1 % |
+| material boundary bias | 5.1 % | 7.0 / 6.8 % | 6.0 / 5.1 % |
+
+- LOW material-boundary RMSE vs R3: S111 1.26×, S111A 1.09× (r0) and 0.985× (r1).
+- HIGH silhouette error stays 1.27–1.34× R3 for S111A.
+- Contact region (descriptive): S111A RMSE vs R3 1.28× (r0) / 1.07× (r1). Signed bias +6.2 % (r0) / +2.8 % (r1) vs R3
+  +2.0 %.
+
+**Edited states.**
+
+- Qualification: E_cfg1, E_cfg2 and E_l1 qualify (stationary change 4.3 / 4.3 / 51 %, ≥ 10× noise, ref SE
+  ≤ 0.1 × R3).
+- The five Q4 animation states fail reference precision (64 × 1024 spp: SE 0.09 % > 0.1 × R3 0.85 %).
+- 3 < 4 states, so no edited-state claim. The edited-route rows are reported but not interpretable as a claim.
+
+**R3 out-of-distribution anchors** (1 / 2 spp, primary vs R3 at the same spp): S111A 0.99 / 0.98 (1 spp) and
+1.04 / 1.03 (2 spp). Intervals include 1.
+
+**T_PHYSICAL** (descriptive): |T_PHYSICAL − T_ECRO| on primary:
+
+| view | value | signed |
+|---|---|---|
+| V0 | 1.45 % | +1.9 % |
+| E_cfg1 | 1.45 % | +1.9 % |
+| E_l1 | 1.84 % | +2.2 % |
+| H1 (corrected) | 2.54 % | +3.2 % |
+| H2 (corrected) | 2.60 % | +3.1 % |
+
+- Against T_PHYSICAL at 4 spp every reconstruction arm is within 1.6–3.6 %, and the arm differences are smaller than
+  the transport-depth difference. For example at V0: R3 1.66 %, S111A r1 1.72 %, S111A r0 1.82 %.
+
+## Observation
+
+- **Silhouette.** S111's systematic dark / bright ring at sphere silhouettes is visibly reduced by S111A, most in r1
+  (`crops_*`).
+- **Box edge.** S111 r0's bright streak on box edges is gone in S111A.
+- **Residual.** Expectation error remains concentrated on one-pixel boundary bands and box edges. R3 also shows it
+  there, but weaker.
+- **Interiors.** SSS interiors and control regions are smooth and unbiased in every arm. CT-AK stays slightly better
+  than R3 in the SSS interior (0.92–0.93× at 4 spp).
+- **Contact disk.** It remains the worst region for r0 (+6 % bias).
+
+## Interpretation
+
+- **Bottleneck.** Stage B supported H3: the compact predictor's information flow at full resolution. The H3 control was
+  the only actionable effect, and an operator witness showed that CT-AK's operator can match R3's boundary bias.
+  - The final candidate reduces exactly the error H3 predicted: systematic boundary error, mostly in LOW, with variance
+    unchanged.
+  - The mechanism is therefore supported directionally, but its full-image effect is smaller than the development
+    estimate (0.92 / 0.945 vs about 0.84–0.89 in RMSE). It does not meet the predeclared 4-spp criterion in either
+    realization.
+- **Cost advantage.** It is preserved: +0.26 ms, 0.28× R3's camera-form subsystem.
+- **Frontier.**
+  - One realization (r1) reaches a narrow quality-equivalent speedup over R3 at 6 spp (0.845 time ratio against the
+    0.85 limit) and satisfies contract C.
+  - The other (r0) does not. The predeclared both-realization rule therefore fails.
+  - Seed-to-seed spread (r0 vs r1: 0.03–0.06 in ratio) is as large as the mechanism effect. This is the main limit of
+    the attribution.
+- **Where the remaining gap lives.**
+  - The remaining 4-spp gap to R3 (1.04–1.08×) sits in boundary bias. In HIGH, CT-AK's silhouette error is 1.3× R3's.
+  - It also sits in the contact region, which the intervention did not address.
+- **Attribution limits.**
+  - The attribution used 7 development views of one scene.
+  - The H1 / H2 / H4 factorial was not actionable. The operator witness is a capacity certificate only for the
+    cropped / fitted case.
+  - No second mechanism was implemented after this result.
+
+## Unresolved Question
+
+- **Realizations.** Why r0 and r1 differ this much under an identical contract: optimization variance vs a fragile
+  boundary solution.
+- **HIGH silhouette.** Whether HIGH-component silhouette error requires information the sub-4 guides lack.
+  Stage B H1 was not actionable at the full-image level, but it was not tested per component.
+- **Contact.** Contact-region bias.
+- **Edited states.** Not qualified. Q4 references would need about 4× more samples to qualify.
+- **Absolute quality.** No arm meets an absolute production quality contract beyond C. T_PHYSICAL shows a 1.5–2.6 %
+  ECRO transport-depth gap that no reconstructor can remove.
+- **Generalization.** One scene family, cold frames only; no temporal claim.
+
+## Architecture Verdict
+
+**NOT_SUPPORTED.** The selected intervention (H3: full-resolution predictor fusion) improves CT-AK's boundary quality in
+both realizations at the cost CT-AK already had. It does not meet the frozen mechanism criterion in either realization,
+and it does not establish a both-realization frontier gain over R3. Static and edited-state results are reported
+separately. The edited-state set is not qualified, so no dynamic claim is made. WL111's NOT_SUPPORTED verdict is
+preserved. No successor, adoption or merge is authorised.
+
+## Reproducibility
+
+- **Commits.**
+  - Stage A–C: ad18a78, 5bbd62b.
+  - Stage D: 8898264.
+  - Guard / monitor: 48ae90f.
+  - **Protocol freeze: 5b65297.** `protocol/recon111a.json` sha256 b340f55a4e023136cf7b1dfece5ecea914480192ad81cc8086e604a9017957ec.
+  - Reviewer-artifact code: 7e22239.
+  - Owner-requested addition: 9369d79, c313e89.
+- **Weights.** S111A r0 f4cf6b7f…, r1 be92b7e2…; R3 d51b6919…; S111 088b9936… / 7166e236….
+- **Inputs.**
+  - New sealed views N1–N6: `sealed_new111A.json`.
+  - Seed families: eval_static 32M, eval_edit 33M, ref_new 34M, timing 35M.
+- **Commands.**
+  - Main chain: `lab70/chainF_r111a.sh` (seal → timing → quality → analysis).
+  - Figures and package: `figs_r111a.py OUT/final OUT/final/figs <commit>`.
+  - WL110 correction: `chainW_r111a.sh`, `chainW2_r111a.sh`.
+- **Environment.** LabServer70 RTX 3080 Ti; container python 3.10, Mitsuba 3.8.0 / Dr.Jit 1.3.1, torch 2.3.1+cu121.
+  Clock, power and temperature are recorded per timing block (`timing/*.json`).
+- **Artifacts.**
+  - `evaluation/111A/`: figures, `tables.md`, analysis, futility, sealed views, states, corrected physical, and
+    `manifest111A.json` with hashes of 211 evidence files.
+  - `evaluation/111A/wl110_correction/`.
+- **Raw evidence.** `results/ecro_recon111a/final/` on LabServer70; JSON copies are local under
+  `results/ecro_recon111a/`.
