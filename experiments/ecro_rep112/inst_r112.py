@@ -85,7 +85,7 @@ class InstEngine(E.Engine):
         return acc[:9], acc[9:]
 
     # ---------------------------------------------------------------- guide tap
-    def _pack_prog_inst(self, scene, tab, ca, Bd, sub):
+    def _pack_prog_inst(self, scene, tab, ca, Bd, sub, Bqd=None):
         """engine_r111.Engine._pack_prog(with_centre=False) statements + the R1 tap."""
         rt = self.rt
         rt._bind(tab)
@@ -126,20 +126,26 @@ class InstEngine(E.Engine):
         wi = si.to_local(-ray.d)
         act = ok & (wi.z > 1e-6)
         i = (pid * NB + bn) * 3
-        for c in range(3):
-            r_ = dr.zeros(F, n)
-            dr.scatter_reduce(dr.ReduceOp.Add, r_, dr.gather(F, Bd, i + c, act), pix, act)
-            bufs.append(r_)
+        for tb in ((Bd,) if Bqd is None else (Bd, Bqd)):       # second table: the same lookup (one pass, no new rays)
+            for c in range(3):
+                r_ = dr.zeros(F, n)
+                dr.scatter_reduce(dr.ReduceOp.Add, r_, dr.gather(F, tb, i + c, act), pix, act)
+                bufs.append(r_)
         return bufs
 
-    def readout(self, cam, sub=4, table=None):
-        """-> guides dict (identical to Engine.guides) + 'R1' [3,H,W] (mean over sub-samples of table[pid, bin(view)]).
-        table: Dr.Jit flat table (default: the current B, self.Bd)."""
-        key = ("pack_inst", sub)
+    def readout(self, cam, sub=4, table=None, table_q=None):
+        """-> guides dict (identical to Engine.guides) + 'R1' [3,H,W] (mean over sub-samples of table[pid, bin(view)]) and,
+        with table_q, 'Rq' [3,H,W] from the same lookups in the same pass. table: Dr.Jit flat table (default self.Bd)."""
+        two = table_q is not None
+        key = ("pack_inst", sub, two)
         if key not in self._f:
-            self._f[key] = R.maybe_freeze(lambda scene, tab, ca, Bd: self._pack_prog_inst(scene, tab, ca, Bd, sub))
+            if two:
+                self._f[key] = R.maybe_freeze(lambda scene, tab, ca, Bd, Bq: self._pack_prog_inst(scene, tab, ca, Bd, sub, Bq))
+            else:
+                self._f[key] = R.maybe_freeze(lambda scene, tab, ca, Bd: self._pack_prog_inst(scene, tab, ca, Bd, sub))
         rt = self.rt
-        out = self._f[key](rt.scene, rt.tabs(), E.cam_array(cam), self.Bd if table is None else table)
+        args = (rt.scene, rt.tabs(), E.cam_array(cam), self.Bd if table is None else table) + ((table_q,) if two else ())
+        out = self._f[key](*args)
         dr.eval(out)
         ss = float(sub * sub)
         cover = out[0].torch().view(9, RES, RES) / ss
@@ -148,7 +154,33 @@ class InstEngine(E.Engine):
         g = {"cover": cover, "normal": torch.stack([out[1 + q].torch().view(RES, RES) for q in range(3)]) / w,
              "depth": out[4].torch().view(RES, RES) / w, "valid_frac": cnt / ss, "pure": cover.amax(0) >= 1.0,
              "R1": torch.stack([out[6 + c].torch().view(RES, RES) for c in range(3)]) / ss}
+        if two:
+            g["Rq"] = torch.stack([out[9 + c].torch().view(RES, RES) for c in range(3)]) / ss
         return g
+
+    # ---------------------------------------------------------------- transport update keeping its intermediates
+    def set_state(self, geom, light, timing=None, keep_bq=False):
+        """Engine.set_state statements; with keep_bq the source field and factors that respond() computes are kept and
+        Bq = a . (c . s) is formed from them (model86.apply's first two statements): no second source / factor pass."""
+        if not keep_bq:
+            return super().set_state(geom, light, timing)
+        rt = self.rt
+        changed = self.state is None or self.state != (geom, light)
+        moved, old = rt.set_geom(geom)
+        rt.update_state(old, moved)
+        rt.set_light(light)
+        s = rt.source()
+        B, f = rt.respond(s)
+        self.B = B
+        self.Bd = R.t2d(B.view(-1))
+        with torch.no_grad():
+            u = torch.einsum("nmcr,lnmc->lncr", f["c"], s)
+            self.Bq = torch.einsum("ndcr,lncr->lndc", f["a"], u)[0].contiguous()
+        self.Bqd = R.t2d(self.Bq.view(-1))
+        if changed:
+            self.revision += 1
+        self.state = (geom, light)
+        return moved
 
     # ---------------------------------------------------------------- Bq (diagnostic)
     @torch.no_grad()
