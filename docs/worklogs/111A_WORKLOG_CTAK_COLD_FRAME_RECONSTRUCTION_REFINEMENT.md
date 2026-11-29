@@ -408,3 +408,53 @@ addition made after the Stage B results were seen.
   - `figs_r111a.py` was added to make the figures, tables and the `evaluation/111A` package. It was tested on the smoke
     output.
 - **Evidence chain** started at 16:53, beginning with the seal step.
+
+## Final chain completed (2026-11-27 19:00); the final report follows below after the owner-requested addition
+
+The chain ran: seal (18:20), timing and futility (pass), quality (182 items × 8 replicates; 18:57) and analysis (19:00,
+verdict mapping NOT_SUPPORTED). The interpretation is given in the final report.
+
+## Owner-requested addition (2026-11-30): WL110 S0 H1 / H2 camera-cache correction
+
+- **Owner decision.** While reviewing the WL111A results the assistant found a WL110 defect. The owner approved
+  correcting it as an addition to WL111A, not as a separate WL110A batch. WL110's worklog, evidence and evaluation/110
+  stay unchanged. The corrected evidence and its interpretation are recorded here.
+- **How the defect was found.** WL111A's T_PHYSICAL comparison gave |T_PHYSICAL − T_ECRO| = 139 % at H1 and 164 % at
+  H2, against 1.45 % at V0. The WL110 `S0_H1` / `S0_H2` FULL references correlate 0.99999 with `S0_V0`, and their
+  difference is MC noise (0.27 % mean abs). The WL110 quality rows for H1 / H2 have the same `mean_ref` as V0 (3.8909).
+- **Cause.** Four functions cache their frozen frame program per runtime under a key without the camera, and capture
+  the camera by closure on the first call:
+  - frozen WL101 `rt101.RT.frame`, key `(res, spp)`;
+  - `rt101.render_hq`, key `('hq', res, b)`;
+  - WL110 `pt111.PT111.pt_frame`, key `('pt', res, spp, kmax, rr)`;
+  - `pt111.pt_hq`, key `('pthq', res, b, kmax, rr)`.
+
+  WL110 `run111` rendered S0 V0 first on one runtime. Every S0 H1 / H2 image was therefore rendered from the V0
+  camera: REF_FULL, REF_D6, ECRO, ECRO_CONV, PT and PTDN. The masks come from uncached gbuffer and explicit rays, so
+  they are the true H1 / H2 masks. The H1 / H2 rows thus scored V0 images inside H1 / H2 masks. The JSON records show
+  the requested camera.
+- **Consequence for WL110.** The "held-out view" results for H1 / H2 are not held-out evidence. This covers H1 / H2
+  quality, the near-contact signed bias (−6.6 % at H1, +1.2 % at H2), "H1 / H2 within ±1 % of V0", and every
+  cross-view SSS statement derived from them.
+- **Not affected.**
+  - All other WL110 states (S1, SL, N0) are V0-only per runtime.
+  - The WL111 / WL111A ECRO data are not affected. `engine_r111` passes the camera to its frozen programs as an
+    argument. The WL111A quality ROI assert passed, and the WL111A H1 T_ECRO reference mean is 5.01, different from
+    V0's 11.46.
+  - The WL105 data generation called `rt._frame_prog` with the camera directly.
+  - A quick scan found that the other `rt101` users render one camera per runtime or manage `_frames` themselves.
+    This scan was not an exhaustive audit.
+- **Correction method** (`experiments/ecro_recon111a/wl110fix_r111a.py`, chain `lab70/chainW_r111a.sh`). The frozen
+  rt101, WL110 `pt111` / `run111` and the WL110 protocol are unchanged.
+  - WL110's own `stage_refs` and `stage_quality` run for state S0 (V0, H1, H2). `run111.camera` is wrapped so that
+    every camera change clears the runtime's frame-program cache, and programs are rebuilt per camera.
+  - The seeds are WL110's (`seed_of`).
+  - V0 is re-run as an environment control.
+- **Host.** The owner chose LabServer70's RTX 3080 Ti: one process, guarded. WL110 ran on Main (RTX 5080,
+  Mitsuba 3.9.1, Dr.Jit 1.5.0). The container here uses Mitsuba 3.8.0 / Dr.Jit 1.3.1. The frozen source,
+  checkpoint and protocol hashes are asserted equal to the WL110 manifest.
+- **Checks.**
+  - Each corrected ECRO_CONV (4096 spp) image is compared with the WL105 frozen-ECRO evaluation target of the same
+    camera (2 × 4096 spp, independent call path). Rule: correlation ≥ 0.99.
+  - The corrected H1 / H2 references must not correlate with V0 like noise copies (< 0.99).
+  - The masks must equal WL110's: bitwise for V0, per-mask pixel counts for H1 / H2.
