@@ -1,0 +1,12 @@
+{
+ "batch": "WL114B",
+ "class": "suffix batch: dependent follow-up of WL114A (attribute the early-training collapse of ECRO on the LR3 dataset); diagnostic only, no architecture decision, nothing adopted, WL114A's frozen NOT EVALUABLE verdict preserved",
+ "date": "2026-11-29",
+ "owner_instruction": "investigate the cause of the collapse; use LabServer69",
+ "machine": "LabServer69 RTX 3090 24 GB, ~/NeuralShaderDemo/external/8dna26/.venv (torch 2.3.1+cu121); the WL114A dataset (results/ecro_lr3_114a/primary/data, train + val + geometry) copied from the PC",
+ "facts_before_runs": "local (torch 2.7.1) diag114b V0 reproduces WL114A A seed 10202 bit-exactly (500-step mean losses identical). The collapse starts at steps 50-100 of the warm-up (lr <= 2e-4): prediction / target 1.05 (step 1) -> 7.8e-4 (step 100); all four softplus heads' pre-activations fall (c -2 -> -14, Q / P -6 -> -14 / -12.5); 49 % of c outputs < 1e-6 at step 100, 93 % at step 500. 35 % of (light, patch) pairs and 45 % of (patch, bin) cells of LR3 have exactly zero full-target HIGH with valid probe counts (2,864 of 8,051 patches zero in every bin: structurally dark); positive targets span p1 5e-6 to max 7. Zero-target cells carry 74-85 % of the OWN loss during steps 1-60 (V0).",
+ "runs": "variants V0 (original), VEPS (Adam eps 1e-16), VLR (peak lr 3e-4), VWU (warm-up 2,000), VDEN (OWN denominator global floor 0.5), VZERO (exactly-zero-target cells excluded from the loss means); each x depth D6 / F x seeds 10202-10207; 2,000 steps; train102 recipe otherwise identical (diag114b.py)",
+ "collapse_definition": "final validation whole rel L1 >= 0.99 (the WL114A rule) ; also reported: minimum prediction / target over steps 1-1,000 and its value at step 2,000",
+ "readings": "a variant is said to prevent the collapse if it collapses in clearly fewer of the 12 (depth, seed) runs than V0 (descriptive; 12 runs per variant); the mechanism is read from the per-step factor, gradient and loss-decomposition logs of V0 (which head dies first; the loss share of zero / low-target cells; gradient stall vs continued descent); no single run is promoted to a fix",
+ "do_not": "change WL114A's verdict, adopt any variant as a recipe, start a new LR3 learned evaluation, edit frozen WL114A / WL102 code"
+}
