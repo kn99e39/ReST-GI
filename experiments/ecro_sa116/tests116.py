@@ -177,6 +177,10 @@ def tD(root):
     sha = lambda ps: hashlib.sha256(b''.join(p.detach().cpu().numpy().tobytes() for p in ps)).hexdigest()
     torch.manual_seed(11330001); ref = MC.ECROCAR(); r_sha = sha(ref.parameters())
     torch.manual_seed(11330001); mdl = MM.ECROCARM(rung)
+    ifile = root / 'stageD' / 'init' / f'init_CAM1_{rung}.pt'
+    if ifile.exists():                                     # initialisation written by the controls' torch build (execution fix)
+        man = json.loads((root / 'stageD' / 'init' / 'init_manifest.json').read_text())[f'CAM1_{rung}']
+        mdl.load_state_dict(torch.load(ifile, map_location='cpu')); r_sha = man['car_ref_sha256']
     car = [p for n_, p in mdl.named_parameters() if not n_.startswith('head_m')]
     shared = [p for n_, p in mdl.named_parameters() if not (n_.startswith('head_r') or n_ == 'child_emb' or n_.startswith('head_m'))]
     bref = json.loads((C.WL114_ROOT / 'stageC' / 'B1' / 'training.json').read_text())['init_param_sha256']

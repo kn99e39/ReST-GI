@@ -108,7 +108,15 @@ def main(root, arm, steps=None):
     ref = MC.ECROCAR()
     ref_sha = param_sha(ref.parameters()); del ref
     torch.manual_seed(P['seed']); np.random.seed(P['seed'])
-    model = MM.ECROCARM(rung).to(DEV)
+    model = MM.ECROCARM(rung)
+    init_file = root / 'stageD' / 'init' / f'init_{arm}_{rung}.pt'          # execution fix: initialisation written by the controls' torch
+    if init_file.exists():
+        man = json.loads((root / 'stageD' / 'init' / 'init_manifest.json').read_text())[f'{arm}_{rung}']
+        assert C.sha(init_file) == man['sha256'], 'STOP_INIT_FILE_HASH'
+        model.load_state_dict(torch.load(init_file, map_location='cpu'))
+        ref_sha = man['car_ref_sha256']
+        print('INIT_FROM_FILE', init_file.name, man['sha256'][:12], flush=True)
+    model = model.to(DEV)
     car_params = [p for n_, p in model.named_parameters() if not n_.startswith('head_m')]
     init_match = param_sha(car_params) == ref_sha
     shared = [p for n_, p in model.named_parameters() if not (n_.startswith('head_r') or n_ == 'child_emb' or n_.startswith('head_m'))]
