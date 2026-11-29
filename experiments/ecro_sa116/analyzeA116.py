@@ -28,12 +28,20 @@ REQS = ('R1', 'R1L', 'R2', 'R3_bias', 'R4', 'R5a_bias', 'R5b_bias', 'R5a_rmse', 
 
 def view_metrics(root, tag, v, stream_dir, arms_wanted, ctrl_arm='PC4'):
     """Gate quantities of every arm present in the streams of one view (+ near HIGH residual for R7)."""
-    vv = dict(v, cls='HELD_SEEN') if v.get('cls') in (None, 'SELECTION', 'HELD_SEEN') else v
-    st, gb = AB.load_refs(root, tag, vv)
+    vv = dict(v, cls='HELD_SEEN') if v.get('cls') in (None, 'SELECTION', 'HELD_SEEN') else dict(v, cls='FRESH')
+    st, gb = AB.load_refs(v.get('ref_root') or root, tag, vv)                 # FRESH: WL115 refs; FRESH2: this batch's refs
     ex = []
+    dirs = stream_dir if isinstance(stream_dir, (list, tuple)) else [stream_dir]
     for j in range(2):
-        with np.load(stream_dir / f'stream_{tag}_{j}.npz') as z:
-            ex.append({k: z[k] for k in z.files if k.startswith('hl|') or k.startswith('ro_')})
+        e = {}
+        for sdir in dirs:
+            with np.load(sdir / f'stream_{tag}_{j}.npz') as z:
+                if e:
+                    assert np.abs(z['ro_e1'] - e['ro_e1']).max() <= 1e-4 * max(np.abs(e['ro_e1']).max(), 1e-9) + 1e-6, 'LOW pairing across stream files'
+                    e.update({k: z[k] for k in z.files if k.startswith('hl|')})
+                else:
+                    e = {k: z[k] for k in z.files if k.startswith('hl|') or k.startswith('ro_')}
+        ex.append(e)
     arms = [a for a in arms_wanted if f'hl|{a}' in ex[0]]
     out, g3, reg, Rf, Mc, kap = AB.view_gate(st, gb, v, arms, ex)
     h = [st[j]['phys_h'].astype(np.float64) + st[j]['phys_c7_12'] + st[j]['phys_c13_24'] for j in range(2)]

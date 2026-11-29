@@ -105,14 +105,22 @@ def lum(x):
 
 
 def qw_rel_l1(pred, truth, q):
-    """query-weighted relative L1 of luminance tables [P,256,NB,NA(,3)] with weights q [P,256,NB,NA]."""
-    a, b = (lum(pred) if pred.shape[-1] == 3 else pred), (lum(truth) if truth.shape[-1] == 3 else truth)
+    """query-weighted relative L1 of luminance tables (already luminance, or RGB in the last axis) with weights q of the same shape."""
+    a = lum(pred) if pred.shape[-1] == 3 and pred.ndim == q.ndim + 1 else pred
+    b = lum(truth) if truth.shape[-1] == 3 and truth.ndim == q.ndim + 1 else truth
     return float((q * np.abs(a - b)).sum() / max((q * np.abs(b)).sum(), 1e-30))
 
 
 def ka4(x8):
     """pool a Ka = 8 sub-bin table (means) to Ka = 4 means."""
     return A2.pool_ang(x8, 8, 4) / 4.0
+
+
+def q8_from_q4(q4):
+    """Ka = 4 query weights spread uniformly over their 2 x 2 Ka = 8 sub-bins: [P,256,NB,16] -> [P,256,NB,64]."""
+    P_, K2, nb, _ = q4.shape
+    q = q4.reshape(P_, K2, nb, 4, 1, 4, 1) / 4.0
+    return np.broadcast_to(q, (P_, K2, nb, 4, 2, 4, 2)).reshape(P_, K2, nb, 64).astype(np.float32)
 
 
 def capture_weights(root, tag):
@@ -124,13 +132,15 @@ def tables_light(root, dg, sub, parity=None):
     d = SA.jdir(root, dg, sub)
     W, Sm, meta = SA.load_j(d)
     w, L = T6.jsums(np.asarray(W), np.asarray(Sm), parity)
-    return {'T8': T6.tables_ka(w, L, 16, 8, 8), 'T1': T6.tables_ka(w, L, 16, 1, 8)[:, :, :, 0, :], 'w4': np.load(d / 'w4.npy'),
-            'pids': np.asarray(meta['pids'], np.int64)}
+    T8 = T6.tables_ka(w, L, 16, 8, 8); T1 = T6.tables_ka(w, L, 16, 1, 8)[:, :, :, 0, :]
+    return {'T8': T8, 'T1': T1, 'L8': lum(T8).astype(np.float32), 'w4': np.load(d / 'w4.npy'), 'pids': np.asarray(meta['pids'], np.int64)}
 
 
-def rung_error(g, name, T1, T8, q4):
-    mod8 = T6.modulated_subbins(g, name, 8) * T1[:, :, :, None, :]
-    return qw_rel_l1(ka4(mod8), ka4(T8), q4)
+def rung_error(g, name, T1, L8, q8):
+    """query-weighted relative L1 (Ka = 8 sub-bins, luminance) of the child-level modulated table T1 x M vs the truth L8."""
+    M = T6.modulated_subbins(g, name, 8)                                      # [P,256,NB,64,3]
+    pred = (M * (T1 * LUMW).astype(np.float32)[:, :, :, None, :]).sum(-1)     # luminance of T1_c M_c
+    return qw_rel_l1(pred, L8, q8)
 
 
 def tensor(root):
@@ -140,6 +150,9 @@ def tensor(root):
     out = {'spectra': {}, 'separability': {}, 'position': {}, 'rows': {}, 'rung_errors': {}, 's5': {}, 'source_dependence': {}, 'geometry_dependence': {}}
     for i, key, dg, g, l, pls in probe_geoms():
         tag = capkey[key]
+        if not ((root / 'stageA' / 'capture' / f'capj_{tag}.npz').exists() and all((root / 'stageB' / 'probeJ' / f'{dg}_L{k + 1}' / 'DONE').exists() for k in range(len(pls)))):
+            print('TENSOR skip (inputs missing)', key, flush=True)
+            continue
         q4, qp = capture_weights(root, tag)
         L0 = tables_light(root, dg, 'stageA/conJ')
         assert np.array_equal(qp, L0['pids'])
@@ -154,8 +167,8 @@ def tensor(root):
             sp.append(dict(rk, sphere=bool(sph[p]), contact=bool(wmax[p] >= 0.5), queries=float(q4[p].sum())))
         out['spectra'][key] = sp
         # within-bin separability (8 x 8 fz x fp) and bin-row breakdown, query-weighted (Ka = 4 weights broadcast to Ka = 8)
-        q8 = np.repeat(np.repeat(q4.reshape(*q4.shape[:3], 4, 1, 4, 1), 2, 4), 2, 6).reshape(*q4.shape[:3], 64) / 4.0
-        prof = lum(L0['T8']) / np.maximum(lum(L0['T1'])[..., None], 1e-30)
+        q8 = q8_from_q4(q4)
+        prof = L0['L8'] / np.maximum(lum(L0['T1'])[..., None], 1e-30)
         M = prof.reshape(*prof.shape[:3], 8, 8)
         s = np.linalg.svd(M, compute_uv=False)
         r1 = s[..., 0] ** 2 / np.maximum((s ** 2).sum(-1), 1e-30)
@@ -173,16 +186,16 @@ def tensor(root):
         for c in range(16):
             par[:, cm[c]] = prof[:, cm[c]].mean(1, keepdims=True)
         out['position'][key] = {'child_vs_parent_profile_rel_l1_qw': float((np.abs(prof - par) * q8).sum() / max((prof * q8).sum(), 1e-30)),
-                                'noise_half_profiles_rel_l1_qw': float(0.5 * (np.abs(lum(h0['T8']) / np.maximum(lum(h0['T1'])[..., None], 1e-30) -
-                                                                                     lum(h1['T8']) / np.maximum(lum(h1['T1'])[..., None], 1e-30)) * q8).sum() /
+                                'noise_half_profiles_rel_l1_qw': float(0.5 * (np.abs(h0['L8'] / np.maximum(lum(h0['T1'])[..., None], 1e-30) -
+                                                                                     h1['L8'] / np.maximum(lum(h1['T1'])[..., None], 1e-30)) * q8).sum() /
                                                                        max((prof * q8).sum(), 1e-30))}
         # rung errors (same light) and s5 transfer
-        e_noise = 0.5 * qw_rel_l1(ka4(h0['T8']), ka4(h1['T8']), q4)
+        e_noise = 0.5 * qw_rel_l1(h0['L8'], h1['L8'], q8)
         re = {}
         G0 = {name: T6.fit_modulation(L0['T8'], L0['T1'], name) for name in T6.LADDER}
         for name in T6.LADDER:
-            re[name] = rung_error(G0[name], name, L0['T1'], L0['T8'], q4)
-        re['CAR_no_modulation'] = qw_rel_l1(ka4(np.broadcast_to(L0['T1'][:, :, :, None, :], L0['T8'].shape)), ka4(L0['T8']), q4)
+            re[name] = rung_error(G0[name], name, L0['T1'], L0['L8'], q8)
+        re['CAR_no_modulation'] = qw_rel_l1(np.broadcast_to(lum(L0['T1'])[..., None], L0['L8'].shape), L0['L8'], q8)
         re['truth_half_noise'] = e_noise
         out['rung_errors'][key] = re
         s5 = {}; sd = {}
@@ -191,20 +204,22 @@ def tensor(root):
             W, Sm, meta = SA.load_j(dk)
             assert np.array_equal(np.asarray(meta['pids']), L0['pids']), 'probe support differs'
             wk, Lsum = T6.jsums(np.asarray(W), np.asarray(Sm))
-            T8k = T6.tables_ka(wk, Lsum, 16, 8, 8); T1k = T6.tables_ka(wk, Lsum, 16, 1, 8)[:, :, :, 0, :]
-            wa, La = T6.jsums(np.asarray(W), np.asarray(Sm), 0); wb, Lb = T6.jsums(np.asarray(W), np.asarray(Sm), 1)
-            en = 0.5 * qw_rel_l1(ka4(T6.tables_ka(wa, La, 16, 8, 8)), ka4(T6.tables_ka(wb, Lb, 16, 8, 8)), q4)
-            pk = lum(T8k) / np.maximum(lum(T1k)[..., None], 1e-30)
+            T8k = T6.tables_ka(wk, Lsum, 16, 8, 8); T1k = T6.tables_ka(wk, Lsum, 16, 1, 8)[:, :, :, 0, :]; L8k = lum(T8k).astype(np.float32)
+            del wk, Lsum
+            wa, La = T6.jsums(np.asarray(W), np.asarray(Sm), 0); La8 = lum(T6.tables_ka(wa, La, 16, 8, 8)); del wa, La
+            wb, Lb = T6.jsums(np.asarray(W), np.asarray(Sm), 1); Lb8 = lum(T6.tables_ka(wb, Lb, 16, 8, 8)); del wb, Lb
+            en = 0.5 * qw_rel_l1(La8, Lb8, q8); del La8, Lb8
+            pk = L8k / np.maximum(lum(T1k)[..., None], 1e-30)
             sd[f'L{k + 1}'] = {'profile_rel_l1_vs_fixture_light_qw': float((np.abs(pk - prof) * q8).sum() / max((prof * q8).sum(), 1e-30)),
                                'profile_half_noise_qw': out['position'][key]['noise_half_profiles_rel_l1_qw']}
             per = {}
             for name in T6.LADDER:
                 gk = T6.fit_modulation(T8k, T1k, name)
-                e_same = rung_error(gk, name, T1k, T8k, q4)
-                e_trans = rung_error(G0[name], name, T1k, T8k, q4)
+                e_same = rung_error(gk, name, T1k, L8k, q8)
+                e_trans = rung_error(G0[name], name, T1k, L8k, q8)
                 per[name] = {'e_same': e_same, 'e_trans': e_trans, 'e_noise': en, 'ratio': e_trans / max(e_same, en, 1e-30)}
             s5[f'L{k + 1}'] = per
-            del W, Sm, wk, Lsum, T8k, T1k
+            del W, Sm, T8k, T1k, L8k
         out['s5'][key] = s5; out['source_dependence'][key] = sd
         print('TENSOR', key, {n: round(re[n], 4) for n in re}, flush=True)
         del L0, h0, h1, G0
@@ -217,7 +232,7 @@ def tensor(root):
         if not (d / 'DONE').exists():
             continue
         Lt = tables_light(root, dgt, 'stageA/conJ')
-        pr = lum(Lt['T8']) / np.maximum(lum(Lt['T1'])[..., None], 1e-30)
+        pr = Lt['L8'] / np.maximum(lum(Lt['T1'])[..., None], 1e-30)
         if base is None:
             base = (Lt['pids'], pr, t)
             continue

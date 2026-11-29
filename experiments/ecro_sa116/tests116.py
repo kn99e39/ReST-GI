@@ -11,6 +11,15 @@ T5 'pca' with Ka = 1 == 'pc' hybrid lookup.
 T6 basis / fit: partition of unity (identity coefficients -> M = 1); an exactly representable hat profile is recovered (sub-bin error
    <= 1e-5); a non-representable step is NOT (error reported > 0); pcs4 reproduces a step on its own sub-bin boundary exactly.
 T7 capture_j pooled over sub-bins == tracer115 deep_capture at the same seed (statement identity; counts exact, images <= 1e-6 rel).
+
+  python tests116.py D ROOT    Stage D learned-representation tests (selected rung) -> ROOT/tests/tests116_D.json
+D1 ECRO-CARM initialisation: every ECRO-CAR parameter equals a fresh ECRO-CAR with the same seed; shared parameters equal WL114 B1's
+   recorded init hash (seed 11330001).
+D2 modulation normalisation: within-bin uniform mean of M = sum_j g~_j E[h_j] = 1 for every (child, bin, colour).
+D3 learned table linear in the source and source-independent state (random-init model): T(L_a + L_b) = T(L_a) + T(L_b), T(2 L_a) =
+   2 T(L_a) (<= 1e-5 rel), factors (incl. g) bit-identical across sources.
+D4 identity modulation: the 'mod' readout with M = 1 equals the WL115 CAR readout (candidate115.rep) of the same tables.
+D5 predicted moments with M = 1 equal T16 x E[h_j]; D116 moments of a sub-bin-constant field sum (over j) to its mean.
 """
 import json, math, os, sys
 from pathlib import Path
@@ -153,9 +162,76 @@ def tA(root):
     return out
 
 
+def tD(root):
+    import torch
+    sys.path.insert(0, str(HERE.parent / 'ecro_sss113')); sys.path.insert(0, str(HERE.parent / 'ecro86')); sys.path.insert(0, str(HERE.parent / 'ecro_material100'))
+    import model115 as MC
+    import model116 as MM
+    import model86 as M
+    import stageC116 as SC
+    import data116 as DD
+    import geomdesc115 as GD
+    import hashlib
+    out = {}
+    rung = SC.selection()
+    sha = lambda ps: hashlib.sha256(b''.join(p.detach().cpu().numpy().tobytes() for p in ps)).hexdigest()
+    torch.manual_seed(11330001); ref = MC.ECROCAR(); r_sha = sha(ref.parameters())
+    torch.manual_seed(11330001); mdl = MM.ECROCARM(rung)
+    car = [p for n_, p in mdl.named_parameters() if not n_.startswith('head_m')]
+    shared = [p for n_, p in mdl.named_parameters() if not (n_.startswith('head_r') or n_ == 'child_emb' or n_.startswith('head_m'))]
+    bref = json.loads((C.WL114_ROOT / 'stageC' / 'B1' / 'training.json').read_text())['init_param_sha256']
+    out['D1_init'] = entry(sha(car) == r_sha and sha(shared) == bref, car_equal=sha(car) == r_sha, shared_equal_B1=sha(shared) == bref)
+    mdl = mdl.cuda(); mdl.mat_states = torch.as_tensor(T.C100.materials('sss'), device='cuda'); mdl.eval()
+    key, dg, g, l = SA5.geoms()[0]
+    ctx = T6.Ctx116(g, 'C')
+    hit, bn, _ = ctx.state_rays(); gs = M.GeoState(ctx.G, hit, bn, torch.device('cuda'))
+    gs.sup = torch.arange(1270, device='cuda'); gs.desc = torch.as_tensor(ctx.vhs(), device='cuda')
+    w, pids, m = CA.support(ctx)
+    cd = np.concatenate([GD.vhs_k(ctx, 16, pids), GD.prox_other(ctx, 16, pids=pids, ells=(CA.ELL,))], -1)
+    loc = -np.ones(1270, np.int64); loc[pids] = np.arange(len(pids)); ap, asub = np.nonzero(w > 0)
+    gs.act_pid = torch.as_tensor(ap, device='cuda'); gs.act_sub = torch.as_tensor(asub, device='cuda')
+    gs.cdesc = torch.as_tensor(cd[loc[ap][:, None], CA.child_index_maps()[asub]], device='cuda')
+    lb = C.probe_lights(g, 1, 999)[0]
+    srcs = {'a': l, 'b': lb, 'ab': l + lb, '2a': [dict(x, rgb=[2 * c for c in x['rgb']]) for x in l]}
+    res = {}; facs = {}
+    with torch.no_grad():
+        for k, L in srcs.items():
+            s_ = torch.as_tensor(ctx.source(PT.Lights(L)), device='cuda').unsqueeze(0)
+            f = mdl.factors(gs); B, Bs, Bc = mdl.outputs_car(f, gs, s_)
+            res[k] = (Bs[0].double().cpu().numpy(), Bc[0].double().cpu().numpy()); facs[k] = {n_: hashlib.sha256(v.cpu().numpy().tobytes()).hexdigest() for n_, v in f.items()}
+        gnorm = float((f['g_ch'] * mdl.gmean).sum(-1).sub(1).abs().max())
+    rel = lambda x, y: float(np.abs(x - y).max() / max(np.abs(y).max(), 1e-30))
+    add = max(rel(res['ab'][i], res['a'][i] + res['b'][i]) for i in (0, 1)); hom = max(rel(res['2a'][i], 2 * res['a'][i]) for i in (0, 1))
+    same = all(facs[k] == facs['a'] for k in facs)
+    out['D2_modulation_mean_one'] = entry(gnorm <= 1e-5, max_abs_mean_minus_1=gnorm)
+    out['D3_source_linear_state_independent'] = entry(add <= 1e-5 and hom <= 1e-5 and same, additivity=add, homogeneity=hom, factors_identical=same)
+    # D4: identity modulation readout == CAR readout
+    T4 = res['a'][0].astype(np.float32); T16 = T.upsample(T4[pids], 4, 16).copy()
+    for a_, (p, s_) in enumerate(zip(ap, asub)):
+        T16[loc[p], CA.child_index_maps()[s_]] = res['a'][1][a_]
+    A_, Gm, gm = T6.subbin_design(rung, 8)
+    ident = np.linalg.lstsq(A_, np.ones(A_.shape[0]), rcond=None)[0].astype(np.float32)
+    Gi = np.broadcast_to(ident, (len(pids), 256, NB, 3, T6.nbasis(rung))).copy()
+    rng = np.random.default_rng(1160002)
+    cap, _ = random_queries(ctx, pids, 20000, rng)
+    v_mod = np.stack([np.asarray(x) for x in ctx.lookup(T6.mod_rep(T4, T16, w[pids], pids, Gi, rung), cap)], -1)
+    v_car = np.stack([np.asarray(x) for x in ctx.lookup(CA.rep(T4, T16, w, pids), cap)], -1)
+    out['D4_identity_modulation_equals_CAR'] = entry(np.abs(v_mod - v_car).max() <= 1e-5 * max(np.abs(v_car).max(), 1e-12), max_rel=float(np.abs(v_mod - v_car).max() / max(np.abs(v_car).max(), 1e-12)))
+    # D5
+    Bc = torch.rand(1, 3, 16, NB, 3); gid = torch.as_tensor(np.broadcast_to(ident, (3, 16, NB, 3, len(ident))).copy()).float()
+    pm = mdl.cpu().moments(Bc, gid / (gid * mdl.gmean.cpu()).sum(-1, keepdim=True))
+    e5a = float((pm - Bc.unsqueeze(-1) * mdl.gmean.cpu()).abs().max())
+    A4, _, _ = T6.subbin_design(rung, 4)
+    Wt = np.full((1, 1, 1, 16, 2), 1, np.uint8); St = np.zeros((1, 1, 1, 16, 3, 2), np.float32); St[..., 0] = rng.random((1, 1, 1, 16, 3))
+    mm, cnt = DD.moments(Wt, St, A4)
+    e5b = float(np.abs(mm.sum(-1) - St.sum(-1).sum(3) / 2 / 16).max())
+    out['D5_moments'] = entry(e5a <= 1e-5 and e5b <= 1e-6, model_identity_err=e5a, data_partition_err=e5b)
+    return out
+
+
 def main(mode, root):
     root = Path(root); d = root / 'tests'; d.mkdir(parents=True, exist_ok=True)
-    res = {'A': tA}[mode](root)
+    res = {'A': tA, 'D': tD}[mode](root)
     res = {'tests': res, 'all_pass': all(v['pass'] for v in res.values())}
     C.jd(res, d / f'tests116_{mode}.json')
     print(json.dumps({k: v['pass'] for k, v in res['tests'].items()}), 'ALL', res['all_pass'], flush=True)

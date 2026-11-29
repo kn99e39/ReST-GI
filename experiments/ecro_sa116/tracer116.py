@@ -225,9 +225,12 @@ class Ctx116(A2.CtxA2):
         nz, np_ = rep['nz'], rep['np']
         J = nz * np_
         fz, fp = self.within_bin(pid, cap['w'], bn)
+        pcs = rep.get('btype', 'hat') == 'pcs'
         def nodes(f, n):
             if n == 1:
                 return [(U(0), F(1.))]
+            if pcs:                                                    # piecewise-constant sub-bins: one node
+                return [(U(dr.clamp(dr.floor(f * n), 0, n - 1)), F(1.))]
             x = f * (n - 1)
             i0 = U(dr.clamp(dr.floor(x), 0, n - 2)); t = x - F(i0)
             return [(i0, 1.0 - t), (i0 + 1, t)]
@@ -274,33 +277,36 @@ def child_w(w4, Kf=16):
 def fit_modulation(T8, Tm, name, Ka=8):
     """Least-squares fit of the within-bin modulation coefficients g [P,K2,NB,3,J] to the relative sub-bin profile T8 / Tm
     (T8 [P,K2,NB,Ka^2,3] U means, Tm [P,K2,NB,3] the (child, bin) U mean); projected to g >= 0 (geometry-only, before any source).
-    Slots with Tm <= 0 get the identity modulation."""
+    Slots with Tm <= 0 get the identity modulation. (float32 BLAS form of g = pinv(A) . profile.)"""
     A, _, gm = subbin_design(name, Ka)
-    pinv = np.linalg.pinv(A)                                                  # [J, Ka^2]
-    prof = np.where(Tm[..., None, :] > 0, T8 / np.maximum(Tm[..., None, :], 1e-30), 1.0)   # [P,K2,NB,NA,3]
-    g = np.einsum('js,pkbsc->pkbcj', pinv, prof)
-    g = np.maximum(g, 0.0)
-    ident = np.linalg.lstsq(A, np.ones(A.shape[0]), rcond=None)[0]
-    g = np.where((Tm > 0)[..., None], g, ident.reshape((1,) * 4 + (-1,)))
+    pinv = np.linalg.pinv(A).astype(np.float32)                              # [J, Ka^2]
+    ok = Tm > 0
+    prof = np.where(ok[..., None, :], T8 / np.where(ok, Tm, 1.0)[..., None, :], 1.0).astype(np.float32)   # [P,K2,NB,NA,3]
+    sh = prof.shape
+    g = np.swapaxes(prof, -1, -2).reshape(-1, sh[3]) @ pinv.T                 # [(P K2 NB 3), J]
+    g = np.maximum(g.reshape(sh[0], sh[1], sh[2], 3, -1), 0.0)
+    ident = np.linalg.lstsq(A, np.ones(A.shape[0]), rcond=None)[0].astype(np.float32)
+    g = np.where(ok[..., None], g, ident)
     return g.astype(np.float32)
 
 
 def modulated_subbins(g, name, Ka=8):
     """Sub-bin means of the modulation [P,K2,NB,Ka^2,3] (for tensor-level errors)."""
     A, _, _ = subbin_design(name, Ka)
-    return np.einsum('sj,pkbcj->pkbsc', A, g)
+    sh = g.shape
+    out = g.reshape(-1, sh[-1]) @ A.T.astype(np.float32)                    # [(P K2 NB 3), Ka^2]
+    return np.swapaxes(out.reshape(sh[0], sh[1], sh[2], 3, -1), -1, -2)
 
 
 def mod_rep(T4, Tb16, w4_sup, pids, g, name, N=1270):
     """'mod' readout representation: base = CAR blend at 16 x 16 (Ka = 1) on pids, dense 4 x 4 elsewhere; modulation g on pids."""
     kind, nz, np_ = BASES[name]
-    assert kind == 'hat'
     pids = np.asarray(pids, np.int64)
     fine = blend_fine(T4[pids], Tb16[:, :, :, None, :], w4_sup)[:, :, :, 0, :]
     base = T.pc_hybrid(T4, 4, fine, 16, pids)
     coff = np.full(N, 2 ** 31, np.uint32); coff[np.asarray(pids)] = (np.arange(len(pids)) * 256).astype(np.uint32)
     wch = child_w(w4_sup).reshape(-1).astype(np.float32)
-    return {'kind': 'mod', 'base': base, 'coff': U(coff), 'wch': F(np.ascontiguousarray(wch)), 'nz': nz, 'np': np_,
+    return {'kind': 'mod', 'btype': kind, 'base': base, 'coff': U(coff), 'wch': F(np.ascontiguousarray(wch)), 'nz': nz, 'np': np_,
             'G': F(np.ascontiguousarray(np.asarray(g, np.float32).reshape(-1)))}
 
 
