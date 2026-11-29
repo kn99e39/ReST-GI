@@ -186,7 +186,11 @@ def images(final, out):
             axs[0, j].imshow(ldr(img))
             axs[0, j].set_title("T_ECRO reference" if a == "ref" else LAB[a], fontsize=8)
             if a == "ref":
-                if "phys" in z.files:
+                pc = final / "physical_corrected" / f"{f.stem.split('_spp')[0]}_phys.npz"
+                if pc.exists():                      # H1 / H2: corrected WL110 reference (owner-requested addition)
+                    axs[1, j].imshow(ldr(np.load(pc)["phys"].astype(np.float64)))
+                    axs[1, j].set_title("T_PHYSICAL (corrected WL110 ref)", fontsize=7)
+                elif "phys" in z.files:
                     axs[1, j].imshow(ldr(z["phys"].astype(np.float64)))
                     axs[1, j].set_title("T_PHYSICAL (descriptive)", fontsize=7)
                 axs[2, j].imshow(prim, cmap="gray")
@@ -298,7 +302,16 @@ def tables(an, data, out):
         L.append(f"Futility: camera-form ratio S111A / R3 {fmt(fu['S111A_over_R3_camera_form'], 3)}, static overhead "
                  f"{fmt(fu['S111A_static_overhead_ms'], 2)} ms, stop {fu['stop']}")
     L += ["", "## T_PHYSICAL (descriptive), 4 spp primary relative RMSE vs T_PHYSICAL; transport-depth difference", ""]
+    pcs = an["_root"] / "physical_corrected" / "summary.json"
+    pc = C.read(pcs) if pcs.exists() else None
     for k, p in an["physical"].items():
+        if pc and k in pc["views"]:
+            c = pc["views"][k]
+            L.append(f"- {k}: frozen analysis value INVALID (WL110 S0_{k} reference was a V0-camera render; camera-cache defect). "
+                     f"Corrected WL110 reference: |T_PHYSICAL - T_ECRO| primary {fmt(c['phys_minus_ecro']['primary'])} (signed "
+                     f"{fmt(c['phys_minus_ecro_signed']['primary'])}); " + ", ".join(f"{a} {fmt(c['spp']['4'][a]['primary'])}" for a in AF.ARMS)
+                     + f"; replay of the T_ECRO metrics exact: {pc['replay_exact']}")
+            continue
         L.append(f"- {k}: |T_PHYSICAL - T_ECRO| primary {fmt(p['phys_minus_ecro_rel']['primary'])} (signed "
                  f"{fmt(p['phys_minus_ecro_signed']['primary'])}); " + ", ".join(f"{a} {fmt(p['vs_T_PHYSICAL_4spp'][a]['primary'])}" for a in AF.ARMS))
     (out / "tables.md").write_text("\n".join(L) + "\n", encoding="utf-8")
@@ -312,7 +325,8 @@ def package(final, figs, dest, commit):
         if f.suffix in (".png", ".md"):
             shutil.copy2(f, dest / f.name)
             man["files"][f.name] = {"sha256": C.sha(dest / f.name), "generator": "figs_r111a.py"}
-    for name, src in (("analysis111A.json", final / "analysis.json"), ("sealed_new111A.json", final / "sealed_new.json"),
+    for name, src in (("analysis111A.json", final / "analysis.json"),
+                      ("physical_corrected111A.json", final / "physical_corrected" / "summary.json"), ("sealed_new111A.json", final / "sealed_new.json"),
                       ("states111A.json", final / "states.json"), ("futility111A.json", final / "timing" / "futility.json")):
         if src.exists():
             shutil.copy2(src, dest / name)
