@@ -44,6 +44,15 @@ class Item:
         return [torch.as_tensor(x, device=DEV) for x in (self.s, self.f2, g)]
 
 
+class ValF:
+    """validation item with the full-depth global target (train102.evaluate interface)."""
+    def __init__(self, it):
+        self.s, self.f2, self.fh = it.s, it.f2, it.fhF
+
+    def tensors(self):
+        return [torch.as_tensor(x, device=DEV) for x in (self.s, self.f2, self.fh)]
+
+
 def run(gs, rows, train, val, depth, seed, variant, steps, out):
     TR = dict(T.TR, seed=seed)
     if variant == 'VLR':
@@ -131,14 +140,12 @@ def main():
     t0 = time.perf_counter()
     train = [Item(f) for f in sorted((data / 'train').glob('g*.npz'))]
     val = [T.Item(f) for f in sorted((data / 'val').glob('g*.npz'))]
+    valF = [ValF(Item(f)) for f in sorted((data / 'val').glob('g*.npz'))]
     print('LOADED', len(train), len(val), round(time.perf_counter() - t0, 1), flush=True)
     for depth, seed, variant, steps in runs:
         if (out / f'result_{depth}_{seed}_{variant}.json').exists():
             continue
-        vv = val
-        if depth == 'F':
-            vv = [type('V', (), {'tensors': (lambda it=it: [torch.as_tensor(x, device=DEV) for x in (it.s, it.f2, it.fhF)])})() for it in
-                  [Item(f) for f in sorted((data / 'val').glob('g*.npz'))]]
+        vv = val if depth == 'D6' else valF
         run(gs, rows, train, vv, depth, int(seed), variant, int(steps), out)
 
 
