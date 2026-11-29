@@ -37,7 +37,7 @@ ROOT = REPO / 'results' / 'ecro_sa116' / ('dev' if DEV else 'primary')
 K_FINE = 16              # spatial children per patch side on the support (CAR-16 resolution; Q16R ~ Q32R in WL115 Stage A)
 KA_FINE = 8              # angular sub-bins per bin side: the ONE predeclared further level beyond the WL115 A2 4 x 4 (Ka = 8)
 N_J = dv(64, 2)          # proposals per (child, bin, sub-bin) slot at Ka = 8 (= 4,096 per (child, bin), 256 per Ka = 4 sub-bin)
-CHUNK = dv(16, 16)        # support patches per construction launch group (full-scale probe: 16 patches, b = 2 -> ~6 GB, 34 s)
+CHUNK = dv(8, 16)         # support patches per construction launch group (full-scale probe: 8 patches, b = 2 -> peak 7.6 GB, 84 patches in 223 s; 16 patches -> 13.6 GB, WDDM paging)
 CON_B = dv(2, 1)          # proposals per slot per launch
 
 # ------------------------------------------------------------------------------------------------ seeds (fixed before any evidence)
