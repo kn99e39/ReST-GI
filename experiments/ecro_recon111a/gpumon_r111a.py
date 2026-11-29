@@ -1,7 +1,7 @@
 """WL111A host GPU-activity monitor (owner request 2026-11-27; imports no GPU library, holds no device memory).
 
 Every POLL seconds it lists compute processes on one GPU (nvidia-smi) and classifies them: own = host PIDs of running
-containers named recon111a_* (docker top); foreign = every other PID, counted only if seen in two consecutive polls and still
+containers named recon111a_* or rep112_* (docker top); foreign = every other PID, counted only if seen in two consecutive polls and still
 present in /proc (as guard_r111 execution fix 1). It atomically rewrites STATE_JSON with
   {"t": now, "uuid": ..., "started": monitor start, "last_foreign": last time a foreign PID was present, "foreign_now": [...]}
 The monitor's start time counts as foreign activity (history before it is unknown), so the first fast start needs FREE s
@@ -33,7 +33,7 @@ def own_pids():
     r = subprocess.run(["docker", "ps", "--format", "{{.Names}}"], capture_output=True, text=True, timeout=30)
     pids = set()
     for name in r.stdout.split():
-        if name.startswith("recon111a_"):
+        if name.startswith(("recon111a_", "rep112_")):          # WL112 (2026-11-30): its containers are this session's too
             t = subprocess.run(["docker", "top", name, "-eo", "pid"], capture_output=True, text=True, timeout=30)
             pids |= {int(p) for p in t.stdout.split() if p.strip().isdigit()}
     return pids
