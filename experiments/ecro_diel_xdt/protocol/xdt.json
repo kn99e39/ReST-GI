@@ -1,0 +1,25 @@
+{
+ "batch": "XDT: Dielectric Transmission Compatibility and Feasibility Preflight (non-numbered independent research batch, owner brief 2026-11-30)",
+ "branch": "ecro_lr3_adapter (no new branch / worktree)",
+ "machine": "vislab70 RTX 3090 (GPU-ab3bc073...) only, through lab70/ctr_xdt.sh (glibc container, host venv ~/NeuralShaderDemo/external/8dna26/.venv); the RTX 3080 Ti (another session's rep112 job) is not touched",
+ "frozen_before": "Stage A reference renders (this file + fixtures_xdt.py committed first)",
+ "audit_facts_before_evidence": {
+  "no_dielectric_in_ECRO_tracers": "pt86 / pt100 / tracer112-116 / pt102 / pt114a implement no refractive boundary; the only medium is an index-matched null-interface sphere (WL100); LR3 runs with glass removed",
+  "address_domain": "HIGH table B[patch, 64 bins, RGB] on the patch-local FRONT hemisphere; back-face hits end the path; HIGH read at camera vertex x2 as throughput(x1) * B[patch(x2), bin(x2 -> x1)]",
+  "LOW_estimator": "LOW = NEE at x1 (e1) + NEE at x2 (e2); no emission at hit points; shadow rays treat every surface as opaque; the HIGH targets are built by the same NEE-only probe estimator",
+  "consequence_to_test": "light paths whose light-side end passes a delta (refractive) boundary (transmitted light / caustics on receivers, shadows of glass) are unreachable by the NEE-only ECRO estimator, in LOW and in the HIGH targets alike (WL93E family)"
+ },
+ "fixtures": "fixtures_xdt.py: A glass slab before a checkerboard; B glass sphere r 0.25 above a grey plane (camera oblique); C sphere with the light straight above and the camera on the caustic; variants diel (smooth, int_ior 1.5 / ext 1.0), match (ior 1.0), opaque (diffuse 0.5), rough (GGX alpha 0.1, secondary), moved (diel +0.15 m x, held-out rigid displacement); light: sphere area emitter r 0.10 radiance 60 (full transport) or a point light of equal intensity (NEE-reachable families only)",
+ "stage_A": {
+  "references": "Mitsuba native BSDFs; 'path' (max_depth 64, rr_depth 64) 2 x 16,384 spp independent halves per (fixture, variant) with the area light; 'ptracer' 2 x 16,384 spp (diel) as an independent estimator; spp ladder 256 / 1,024 / 4,096; point-light 'path' 2 x 4,096 spp",
+  "reference_qualification": "per ROI (transmitted background, dielectric object, stationary receiver / caustic): half-to-half relative noise of the ROI mean <= 1 %, and |path - ptracer| ROI mean difference <= 3 % + 2 sigma; a family failing this is CAUSTIC_REFERENCE_UNQUALIFIED (no new integrator is written)",
+  "analytic_tests": "Mitsuba dielectric BSDF: Snell direction (<= 1e-4 rad), R + T = 1 per incidence (<= 1e-4, smooth), Fresnel R vs the closed form (<= 1e-4), TIR above the critical angle (T = 0), transport-mode eta^2 radiance scaling, index-matched (ior 1) = pass-through",
+  "ownership_audit": "path-family decomposition with an experiment-local Dr.Jit tracer on the fixtures under two ownership rules: R0 every delta interaction is one event (current counting); R1 one entry-to-exit excursion through the dielectric is one optical-domain interaction (WL100 SSS precedent); per ROI: energy share of e1, e2, HIGH (>= 3) and of families unreachable by NEE-only estimation"
+ },
+ "stage_B": "physical HIGH oracle on a fixture patch layout with the ECRO 4 x 16 front-hemisphere bins and the ECRO readout (throughput(x1) * B[patch(x2), bin(x2 -> x1)]); compare the readout with the per-path HIGH contribution; separate LOW failure, target construction, address-domain mismatch, spatial / angular averaging, readout throughput; the moved variant tests rigid displacement (stale vs rebuilt HIGH)",
+ "stage_C": "only if A and B are interpretable: fixed-geometry factor fit with several source positions",
+ "stage_D": "learned smoke test: NOT started without an explicit owner go (owner instruction 2026-11-30: report before any additional training)",
+ "tolerances_declared": "descriptive feasibility metrics per ROI (relative L1 of ROI mean, relative RMSE, signed bias); no SSS 3 % gate; a representation is called adequate for a ROI only if its oracle readout error <= max(5 %, 2 x reference noise) relative RMSE",
+ "budget": "Stage A renders <= 2 GPU-h; Stage B oracle <= 2 GPU-h; whole batch <= 6 GPU-h on the 3090; vislab70 disk: outputs <= 5 GB (33 GB free)",
+ "do_not": "change shared modules, ECRO capacity / resolution / gates; write a caustics integrator; train without owner approval; touch the 3080 Ti or other projects' jobs"
+}
