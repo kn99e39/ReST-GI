@@ -49,7 +49,10 @@ class LR3:
         self.mode, self.graph = mode, (graph and mode == 'B3')
         self.T = timings if timings is not None else {}
         self.syncs = 0
-        t = now(); self.scene = P.load_scene(xml, res); E.sync(); self.T['init_scene_load_ms'] = 1e3 * (now() - t)
+        # Mitsuba >= 3.7 merges same-BSDF meshes by default (LR3: 25 -> 13 shapes); 3.6.4 (WL114A / C) kept the 25 XML shapes, whose
+        # order defines the patch ids. optimize=False reproduces them (adapter compatibility; checked by T1).
+        kw = {'optimize': False} if tuple(int(x) for x in mi.__version__.split('.')[:2]) >= (3, 7) else {}
+        t = now(); self.scene = P.load_scene(xml, res, **kw); E.sync(); self.T['init_scene_load_ms'] = 1e3 * (now() - t)
         t = now(); self.ctx = P.Ctx(self.scene); E.sync(); self.T['init_patch_tables_host_ms'] = 1e3 * (now() - t)
         self.N = self.ctx.N
         self.L = P.SceneLights(64)
