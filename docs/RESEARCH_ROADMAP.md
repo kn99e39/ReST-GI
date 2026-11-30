@@ -66,6 +66,10 @@ The sequence below defines **questions, dependencies, controls and exit decision
   - **Spatial.** A geometry-adaptive refinement (CAR-16: 16×16 on about 5 % of cells near other objects) removes most of the localised near-contact error. This holds in the oracle and in learned ECRO on independent and fresh configurations: R1L windows −64 to −82 %, innermost ring and lifted bias about −40 %. Dynamic R7 tracking now passes.
   - **Not resolved.** A broad +2–2.6 % near over-brightness remains under the uniform measure at any spatial resolution. It is the within-bin angular measure on the contact patches, so the approved 3 % contract still fails. The learned candidate's frozen H2 is INCONCLUSIVE.
   - **Remaining blocker:** directional (bin) resolution on the contact patches. It is outside the spatial scope and needs an owner decision.
+- *Update 2026-11-30 (WL116; gate still NOT_RESOLVED; stopped at Stage A):*
+  - **Angular information.** Within-bin angular sub-bins on the CAR-16 support remove most of the remaining bias (near +0.46 %, ring 1.5 %, lifted 0.44 %, R4 45 / 48 at 8×8 sub-bins), with R7 passing.
+  - **Not adequate under the frozen rule.** The 8×8 oracle passes 0 / 48 views (silhouette RMSE, R1L); post hoc these failures behave as table estimator noise (half / full RMSE ratio 1.40). Whether a camera-independent table can meet the full contract is undetermined.
+  - **Not run:** the compact representation (CAR × geometry-only within-bin modulation), its learned version, independent / dynamic / source-response validation and cost. Any continuation (e.g. a larger per-slot sample budget) is an owner decision.
 
 Do not treat historical failures of the earlier intrinsic-K line as observed defects of the learned ER baseline. They are possible failure mechanisms and diagnostic controls. Do not convert the local ER success into a full-K, global-interreflection, dynamic-reuse or end-to-end superiority claim. GM2–GM4 are directional commitments, not automatically approved work.
 

@@ -1,0 +1,54 @@
+{
+ "figures": [
+  {
+   "file": "stageA_selection_views_gate_summary_by_physical_oracle_arm_bar.png",
+   "caption": "Approved 3 % gate quantities of every physical oracle arm over the contact-valid SELECTION views: full-gate pass count, total R1L failing windows, mean near-floor bias (dashed = +-3 %) and innermost-ring |bias|. J{K}_{Ka}: support patches at K x K cells with Ka x Ka sub-bins; CAR / CARA{Ka}: the WL115 CAR blend (with sub-bins)."
+  },
+  {
+   "file": "stageA_capture_views_uniform_vs_camera_conditioned_measure_bar.png",
+   "caption": "Projection-measure attribution on the 8 capture views: J16_Ka (uniform U measure) vs Q16_Ka (camera-conditioned query-weighted measure, a diagnostic upper bound that depends on the camera); J16_8h0 / J16_8h1 read out the two independent half tables (estimator noise)."
+  },
+  {
+   "file": "stageA_spatial_angular_joint_interaction_decomposition_Ka4_bar.png",
+   "caption": "Change of each gate quantity relative to J4_1 (support patches at the nested 4 x 4 resolution without angular sub-bins), split into the spatial-only, angular-only and joint changes and their interaction (joint - spatial - angular), angular level Ka4. Percent units for biases; counts otherwise."
+  },
+  {
+   "file": "stageA_spatial_angular_joint_interaction_decomposition_Ka8_bar.png",
+   "caption": "Change of each gate quantity relative to J4_1 (support patches at the nested 4 x 4 resolution without angular sub-bins), split into the spatial-only, angular-only and joint changes and their interaction (joint - spatial - angular), angular level Ka8. Percent units for biases; counts otherwise."
+  },
+  {
+   "file": "stageA_event2_query_distribution_on_sphere_support_by_bin_row_and_within_bin_fz_line.png",
+   "caption": "Event-2 query distribution on the sphere support patches at the 8 capture views (camera-conditioned capture counts; light independent): share per bin z-row and per within-bin fz quarter, and the query-weighted relative difference between the camera-conditioned and the uniform-measure 16 x 16 x 4 x 4 tables per fz quarter."
+  },
+  {
+   "file": "stageA_R7_tracking_slopes_by_oracle_arm_dots.png",
+   "caption": "R7 slope per tracked SELECTION sequence and view for every physical oracle arm; green band = the approved 1 +- 0.1."
+  },
+  {
+   "file": "stageA_F0_V0_reference_and_predictions_with_absolute_residual_maps.png",
+   "caption": "F0_V0: tone-mapped full-depth physical reference and method frames (LOW e1 + e2 paired with the reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams) and their absolute luminance residuals on one absolute scale shared by every residual map of this worklog (max 0.252), sqrt colour map."
+  },
+  {
+   "file": "stageA_SEQ_A_lift_3_V0_reference_and_predictions_with_absolute_residual_maps.png",
+   "caption": "SEQ_A_lift_3_V0: tone-mapped full-depth physical reference and method frames (LOW e1 + e2 paired with the reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams) and their absolute luminance residuals on one absolute scale shared by every residual map of this worklog (max 0.252), sqrt colour map."
+  },
+  {
+   "file": "stageA_SEQ_C_independent_1_W0_reference_and_predictions_with_absolute_residual_maps.png",
+   "caption": "SEQ_C_independent_1_W0: tone-mapped full-depth physical reference and method frames (LOW e1 + e2 paired with the reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams) and their absolute luminance residuals on one absolute scale shared by every residual map of this worklog (max 0.252), sqrt colour map."
+  },
+  {
+   "file": "stageA_posthoc_silhouette_rmse_and_R1L_pooled_vs_half_sample_8x8_tables_bar.png",
+   "caption": "POST HOC: silhouette relative RMSE (R5a) and R1L failing windows of the joint 16 x 16 x 8 x 8 table (J16_8, n = 64 per slot) and of its two independent half tables (n = 32), with the dense 4 x 4 (PC4) and the 16 x 16 x 4 x 4 (J16_4, n = 256 per slot) references, at the 8 capture views. RMSE scaling ~sqrt(2) between half and pooled tables with ~zero bias indicates table (estimator) noise."
+  }
+ ],
+ "skipped": [
+  "stageB tensor",
+  "images N9_W0: FileNotFoundError(2, 'No such file or directory')",
+  "images N10_W1: FileNotFoundError(2, 'No such file or directory')",
+  "images N12_W0: FileNotFoundError(2, 'No such file or directory')",
+  "images N13_W2: FileNotFoundError(2, 'No such file or directory')",
+  "images N5_W0: no streams",
+  "images N3_W0: no streams"
+ ],
+ "residual_scale": 0.2520020664930347
+}

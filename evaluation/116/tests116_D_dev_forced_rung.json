@@ -1,0 +1,29 @@
+{
+ "tests": {
+  "D1_init": {
+   "pass": true,
+   "car_equal": true,
+   "shared_equal_B1": true
+  },
+  "D2_modulation_mean_one": {
+   "pass": true,
+   "max_abs_mean_minus_1": 1.1920928955078125e-07
+  },
+  "D3_source_linear_state_independent": {
+   "pass": true,
+   "additivity": 2.537285924112011e-07,
+   "homogeneity": 0.0,
+   "factors_identical": true
+  },
+  "D4_identity_modulation_equals_CAR": {
+   "pass": true,
+   "max_rel": 0.0
+  },
+  "D5_moments": {
+   "pass": true,
+   "model_identity_err": 0.0,
+   "data_partition_err": 1.5133991837501526e-08
+  }
+ },
+ "all_pass": true
+}

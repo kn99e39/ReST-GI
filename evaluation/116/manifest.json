@@ -1,0 +1,229 @@
+{
+ "batch": "WL116",
+ "machine": "vislab70 RTX 3090 (GPU 0) for the evidence run; local RTX 5080 for development, the partial first run and analysis/figures",
+ "protocol_commit": "58bef2cb",
+ "evidence_code_commit": "351bd7d8",
+ "raw_root": "results/ecro_sa116/vislab70",
+ "raw_sha256": {
+  "analysis/posthoc_stageA_table_noise.json": "66f6205a543be25e6f50936a43884108492916e3028efae07949818c43477053",
+  "analysis/stageA_decision.json": "1c9b8103ea5a7c3e16614933fcbd924fadbbe155aa11d2a73ccc3386b381123d",
+  "analysis/stageA_metrics.json": "99180890e521f41c2340a9cffb7575fe102ace2226c11d6ab9e763bf783e7f07",
+  "analysis/stageA_queries.json": "57a6b124dde43b314120b477fa4d2084da5333bc8a02d9ae477a2908eeec39c3",
+  "cross_machine_conJ_check.json": "4d4b92c8686f4371c32514de3386d896832995c44b5a6021ce1ab175942ba7f5",
+  "local_conJ_digest.json": "060957847c71967f5ece0e9ae9f3712590fa3b20a9eef228f9e772024d706261",
+  "logs/analyzeA.log": "f0307a812b6314c75c7b8fbcc897d2acb2c4ba705c07ea64577d23aaa8d49178",
+  "logs/captureA.log": "735fed880076e9772126260c7870d9a5d65c49f9d5e1531286402d50d5ef14ff",
+  "logs/conA.log": "b17492564ce6b0ca80120084810ab5d8d4794c453b7154e6352620b2ecc51c4b",
+  "logs/gpu_util.csv": "1003ec99cf47d6403431611e5c367e8c935910302ce49832814cc808020db9c3",
+  "logs/streamsA.log": "7cbfe40ee9e3e042100bd8dd0584d12d7aaf62ff233838e826fa9ac2e8737a08",
+  "logs/testsA.log": "e68424e0991a5f16229e9d48cde832c5a12f5ab06f6c69b8fc10ca4c3ef0dd7e",
+  "server_conJ_digest.json": "060957847c71967f5ece0e9ae9f3712590fa3b20a9eef228f9e772024d706261",
+  "stageA/captureA.done": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stageA/conA.done": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stageA/streams/stream_F0_H1_0.npz": "a8b95e2bc8746e84edc4d035fddb0541349a132e5374a1061afcb674b8db737f",
+  "stageA/streams/stream_F0_H1_1.npz": "1e3f85759f106ff00f03101a562481552eed4549d434ad0c716c1c5563579e2e",
+  "stageA/streams/stream_F0_H2_0.npz": "5f5c38831dda6141ce2b8f1e348de43e68f6bbddc38e6302cf912bbebdd75490",
+  "stageA/streams/stream_F0_H2_1.npz": "980f3767c49c60d34af178b99ac121154f8b1c7ce82b0fee81a760eeb60598ac",
+  "stageA/streams/stream_F0_H3_0.npz": "7eefaa03a8c3259737e230f8aa7f89071dc1847a3b6b0a85bce098a37c9e469d",
+  "stageA/streams/stream_F0_H3_1.npz": "3fb84ea6a0d44af2007b9a8af97eb5504d480545d8d8768ace2d89e92703de6b",
+  "stageA/streams/stream_F0_H4_0.npz": "12dfb9872237f607f5e33e034ecf280dbe7f062b47371a93a6c1e1ec545e6269",
+  "stageA/streams/stream_F0_H4_1.npz": "5092731477709de1816995626a6075d10b4eb589c4f56a30a7f94911f8c128a6",
+  "stageA/streams/stream_F0_H5_0.npz": "0f8871cf46a71c97531a3da6728ebacef0d1f160056975be5a15e4fd5da5088d",
+  "stageA/streams/stream_F0_H5_1.npz": "6cedcf79852351044c8b1110a7630a5f48d3e058a816810b5d2b31666bea9988",
+  "stageA/streams/stream_F0_V0_0.npz": "46d5da65460d598168a13f818de25afa586e48384a82bef0f38a3f9dcd8a6936",
+  "stageA/streams/stream_F0_V0_1.npz": "3eafd80d30b69a413d787893163c1ac8ff7bfb75c9594b3645aa9b87ac64ce0a",
+  "stageA/streams/stream_F1_W0_0.npz": "16a7ff351a62d10130f6d94c7f18d68265d68610ea7fd19a78e5ed342d1219c2",
+  "stageA/streams/stream_F1_W0_1.npz": "9029aa047695e453a0bad54b956a8e5b2a3006fb9136234aafe5817c0e0165d7",
+  "stageA/streams/stream_F1_W1_0.npz": "8628e72314040060fb4e79b7bdac0db9b3023cadd377dd55da8b1a336ba15802",
+  "stageA/streams/stream_F1_W1_1.npz": "cbc535e7c74bf358f18ef842f2a1d8668ec752a2f05e22325ada03741ed1459d",
+  "stageA/streams/stream_F1_W2_0.npz": "a785e625137c657261784e368a9c9140f4e9a86b0826602be1b444dd1411a8aa",
+  "stageA/streams/stream_F1_W2_1.npz": "40642ff0a21af619378815253ac0156536cdc34dbc920289012142a6bfcf0b67",
+  "stageA/streams/stream_F2_W0_0.npz": "7e415013e41a00521294df53d7ca233998c84e1c993c3b9d52b67ae9029a7411",
+  "stageA/streams/stream_F2_W0_1.npz": "32ac6cb2d1b9954846309e1c22daa247c1121f3b84652467231e87638936da39",
+  "stageA/streams/stream_F2_W1_0.npz": "bfb58b978922f11f0d7a520b6b399a52ec8a735841990d7386fe879996c49531",
+  "stageA/streams/stream_F2_W1_1.npz": "7d5a8f3bbf6cf3b52e25a33e3c932ffe369ba944e0f36ee32fe09e35182cef10",
+  "stageA/streams/stream_F2_W2_0.npz": "2eef4c8a99d8126b7e333b515135e0bad90c8dbf46334b736f6e51e2341d3d7a",
+  "stageA/streams/stream_F2_W2_1.npz": "0ae9a13eb8b7033e556fb36964adab87addef4276d08c3e82219dff9f26579e0",
+  "stageA/streams/stream_F3_W0_0.npz": "64bb9a53c35cdc0e864f8b6113b7d168b077c6cbd753a35e433b9583feb03173",
+  "stageA/streams/stream_F3_W0_1.npz": "087cbd750e025a224de07f8ed9913cecb3f0e35655cc9fcce9402889cbf20430",
+  "stageA/streams/stream_F3_W1_0.npz": "ce057ce2e3152155c969fa853eee5a68c1ec5834f4a46d23212a358a07c3c59b",
+  "stageA/streams/stream_F3_W1_1.npz": "97bc1b359d0816d33eaa09dc3a34f2c71dce592c6a26d12bf969ae2d0cd258c8",
+  "stageA/streams/stream_F3_W2_0.npz": "4d786259dc9b18a785a38203609e3e0dbc67301e5370d09780cb216f1b314b46",
+  "stageA/streams/stream_F3_W2_1.npz": "6033de14142a64e2db13df6df4c68264f9aa8f0cdcba01b4c40e789f2b3afe35",
+  "stageA/streams/stream_SEQ_A_lift_0_H2_0.npz": "cb49b0b071c6f7bb9230363a64c048566053ccfe32ee5d4eaafdc4109e9351d7",
+  "stageA/streams/stream_SEQ_A_lift_0_H2_1.npz": "4b07356e5b35f328e3a11f561acf6100b431a6577125a2ac8c1205bf352ad907",
+  "stageA/streams/stream_SEQ_A_lift_0_V0_0.npz": "45e2fb82ec13d2c6c25973fe9419d868bc4cf989b36ff27ae179a711251a3692",
+  "stageA/streams/stream_SEQ_A_lift_0_V0_1.npz": "a147821092dc621b22fa4602fc164528b5c96e7b788e78b250a0ef1f8ce02d8b",
+  "stageA/streams/stream_SEQ_A_lift_1_H2_0.npz": "bb709c1e1ec2445a6359ceb33b3902c620de4c01d4dafaf2ab4bc73c84b2264f",
+  "stageA/streams/stream_SEQ_A_lift_1_H2_1.npz": "f054538be92c4c75ab1d68fdbd2ac98556b423fc081b64bd2bd3004f6254410e",
+  "stageA/streams/stream_SEQ_A_lift_1_V0_0.npz": "4118712d21d5098c3b4ea3e891c6bf7302fc4ae4ef19d4151ca3231b2d05526a",
+  "stageA/streams/stream_SEQ_A_lift_1_V0_1.npz": "69f02e7353f02119d1758d878f6acd53eb9ea879b1b131845822c844efb90c69",
+  "stageA/streams/stream_SEQ_A_lift_2_H2_0.npz": "5bc1d4fabc9424d788e8662b7ec04f89f0f6acda1e370dfe145c213d4a5bbf2f",
+  "stageA/streams/stream_SEQ_A_lift_2_H2_1.npz": "9cb68ad221ec8c86b152f5c8729cfebd6ce686a680e48769727c70d6d2b3aca1",
+  "stageA/streams/stream_SEQ_A_lift_2_V0_0.npz": "12899ac4f312a2e7d46b0a38c9c86805ceae120833395436a336ca282e788154",
+  "stageA/streams/stream_SEQ_A_lift_2_V0_1.npz": "ad3336edc0edf37f97f09d2215787e6571ac25f3a6a64d2f7166bae04e29702a",
+  "stageA/streams/stream_SEQ_A_lift_3_H2_0.npz": "6ad5c69b3666774b08c5bf947f906cd1ef2a9b5dc4ccf3be04e9b34e80e88278",
+  "stageA/streams/stream_SEQ_A_lift_3_H2_1.npz": "8365d4c280622977ee630bf98587c714ff707615dc9c27f965362460cfd6293b",
+  "stageA/streams/stream_SEQ_A_lift_3_V0_0.npz": "7082e25e83c8d90cb2edf1c489982b7b8138fc353d942fccc47e84dfa1ebf6ab",
+  "stageA/streams/stream_SEQ_A_lift_3_V0_1.npz": "e2fb321ce4ced8c4e26d5b655ef807a66e68a64f7f89079d8903a7a713de7c43",
+  "stageA/streams/stream_SEQ_A_lift_4_H2_0.npz": "847e6fb419e8978b531e96544c08697abc34d0287ad669097656c46ab0d46a65",
+  "stageA/streams/stream_SEQ_A_lift_4_H2_1.npz": "94494952bf3d3522362538d81a044633bef72b41c7f852909ace03cd902f8506",
+  "stageA/streams/stream_SEQ_A_lift_4_V0_0.npz": "c07db8ce19e88b1444040ffbece954b477da1faebe5f1ca8649004ae4f92ecdd",
+  "stageA/streams/stream_SEQ_A_lift_4_V0_1.npz": "94e51be3ba9a327f156df61570428683a3e93fb89f4e2f166c48dc6befe31de2",
+  "stageA/streams/stream_SEQ_A_lift_5_H2_0.npz": "c433358c6b81faac4606a9f3d61d3bb108d70c685d6b3c31cd4c3c1f324bc79e",
+  "stageA/streams/stream_SEQ_A_lift_5_H2_1.npz": "3109a47db0ca7ec9421e859e791ad27210a011042dba2bca527a00789a67f7e8",
+  "stageA/streams/stream_SEQ_A_lift_5_V0_0.npz": "6c533d29d3dccfacb283bfbed03d951810a97dad9e14968c21e915378d44dff6",
+  "stageA/streams/stream_SEQ_A_lift_5_V0_1.npz": "97a56a26a3085732d005c945a5543c7125eb27f33d334b8157ecfd023ab2f7aa",
+  "stageA/streams/stream_SEQ_A_lift_6_H2_0.npz": "c121e12042a0cd404aed9b8c9a0d2682a6754a68a8384fd77d109856bfe46d25",
+  "stageA/streams/stream_SEQ_A_lift_6_H2_1.npz": "509385426d004f3b16b0df006feab3e55e1a59224a13d654b2ba78353ae812d7",
+  "stageA/streams/stream_SEQ_A_lift_6_V0_0.npz": "35d405045c4efb95352daae571bf2c89e1c1fee4391ee2635e4b34310cd4e23b",
+  "stageA/streams/stream_SEQ_A_lift_6_V0_1.npz": "1fe17bc557b1926746e0c40054fd6d7b356fd335df7ac0e0d5caa7b50ef9fa4c",
+  "stageA/streams/stream_SEQ_B_slide_0_H1_0.npz": "22a96d9a768da42dc001aed1176c385b179d9127352fff7a53a4182ab6af1d15",
+  "stageA/streams/stream_SEQ_B_slide_0_H1_1.npz": "e3cf4487d778cd8834cac3488b15beb14ec3594973ea49bc27d10607333a2cfb",
+  "stageA/streams/stream_SEQ_B_slide_0_V0_0.npz": "252e89173806abd35da2d8cd7fbfef8a5420ef45a1878f4303f4a38957fa3f9c",
+  "stageA/streams/stream_SEQ_B_slide_0_V0_1.npz": "d521759b0b6ed1856c55902e057eaa638155e77aeb59d92d03253fda75111137",
+  "stageA/streams/stream_SEQ_B_slide_1_H1_0.npz": "532d2d8857d1cc9667621b5d20bb5826e56c0e72f0338e23dd9d9de66b2f9920",
+  "stageA/streams/stream_SEQ_B_slide_1_H1_1.npz": "2ad4ae52e5cb486688083c5ba98dd81dd0f92868897aa6bee4ee2875cce7699e",
+  "stageA/streams/stream_SEQ_B_slide_1_V0_0.npz": "7fc19574be0b6facfcaf9bb31eec7371ad525522163d7a003862de2687ae7dee",
+  "stageA/streams/stream_SEQ_B_slide_1_V0_1.npz": "2f8558498e326d3db04b6b17f9633466844f5e0cde49ea46acab86f78d7a1475",
+  "stageA/streams/stream_SEQ_B_slide_2_H1_0.npz": "4b532d384e1867f97b8cef2bb5b701cd2356bd3abb196e9baac4f728d7fb7a3d",
+  "stageA/streams/stream_SEQ_B_slide_2_H1_1.npz": "473734bda41f484180a7a5388c49cf7b7cbe2ae1589e3f26cf3fa609f2bc82f0",
+  "stageA/streams/stream_SEQ_B_slide_2_V0_0.npz": "683ceaf9f5d27e54db455d8a74565a2ac5258f30ac17f8f64f8fa07c5d4d80db",
+  "stageA/streams/stream_SEQ_B_slide_2_V0_1.npz": "bb094b0ab33fcd92c47af1ebecf61362a3d35b19c8ce96cf9c96dc928d113f16",
+  "stageA/streams/stream_SEQ_B_slide_3_H1_0.npz": "84057f8be20171939bd06f4fa0850df42a023dddd594b803582fa42e7a5a0347",
+  "stageA/streams/stream_SEQ_B_slide_3_H1_1.npz": "491c22fd09dd5b95496f694b33251084892f221dcf12a30f42ab76be4d59dafa",
+  "stageA/streams/stream_SEQ_B_slide_3_V0_0.npz": "d07eb16b1160e1e65a68dbde9b91c7717490e5282211371ca9fc2677888c0d7b",
+  "stageA/streams/stream_SEQ_B_slide_3_V0_1.npz": "39cbff32a3489bb0cb01bd7b2b284fb32a1f808400a7066c746d3cd3b229eaa1",
+  "stageA/streams/stream_SEQ_B_slide_4_H1_0.npz": "ab9c1086a5b109715fa1cc18c6ac57cd9fe36de3e46489263c8a67da6a883554",
+  "stageA/streams/stream_SEQ_B_slide_4_H1_1.npz": "5f547f3b4c1d0f6a08d2d8ac62cd51c8ee237b11e60e088ef606e60fe2754039",
+  "stageA/streams/stream_SEQ_B_slide_4_V0_0.npz": "64bb717b94c5d3937f1a803867f7dc6f6f4e5de335cacf9c8419251caf6e6d6b",
+  "stageA/streams/stream_SEQ_B_slide_4_V0_1.npz": "2759b28158b3295de6c850b6b99cb7542e0ed171fc90788e34a0cacf502663b8",
+  "stageA/streams/stream_SEQ_C_independent_0_W0_0.npz": "702d1c7ae2b42feebf9669bb2bf8534420aec5120c8365e8a70e2e20e34dda54",
+  "stageA/streams/stream_SEQ_C_independent_0_W0_1.npz": "8b4392b0ce133ea570966718a34a74612b9ceb1ff9375a1a28d1720cdde61a23",
+  "stageA/streams/stream_SEQ_C_independent_0_W2_0.npz": "b6b60c08c66893c47b17148971333af5a55ecf4b52ab9922938e12094355c3dd",
+  "stageA/streams/stream_SEQ_C_independent_0_W2_1.npz": "2b2e5d76b82e709162c6126db614a4a56f051bc71877f85e63f1398ed3edcab5",
+  "stageA/streams/stream_SEQ_C_independent_1_W0_0.npz": "28beedc231c7cb6b12238abf7ee23f07bff1b2cbd6631bbdbafb515c95b11f80",
+  "stageA/streams/stream_SEQ_C_independent_1_W0_1.npz": "73d4cf8207b59aa252a3dcbe1b826ed5b5f1977f50f978d02ebe3743180f5977",
+  "stageA/streams/stream_SEQ_C_independent_1_W2_0.npz": "72f90dd70355814e041f7de4b1085b942db2e53761c171c89df92c93cdc87972",
+  "stageA/streams/stream_SEQ_C_independent_1_W2_1.npz": "29ed9ec5811fd5b67af32ebefe1776733d9c6bda52a083d47387146a3ec8a627",
+  "stageA/streams/stream_SEQ_C_independent_2_W0_0.npz": "78b96ab7fd0c0383378b41f6edd6ca521d2788aa6fd3594cf10f5e5f18cfe402",
+  "stageA/streams/stream_SEQ_C_independent_2_W0_1.npz": "9e2d5f0df318418a78e792b3434bb4fb9ce7428b5014935b233f050de24e241d",
+  "stageA/streams/stream_SEQ_C_independent_2_W2_0.npz": "e2c8f142a00f82943159c6e0bacb2736454e2f70f5142a3f4671a7942be542df",
+  "stageA/streams/stream_SEQ_C_independent_2_W2_1.npz": "92ffd5eae9729958fb00cce61e227103dd8fb47aa4240a948c73288898734bc4",
+  "stageA/streams/stream_SEQ_C_independent_3_W0_0.npz": "1688cce034ac057f369908c8918b3d9b6b77b267b26250006e184a80b713ff67",
+  "stageA/streams/stream_SEQ_C_independent_3_W0_1.npz": "c72586cdea4c7c912d02896b0a692e324bb093dd2f20f7d872660c378147aae6",
+  "stageA/streams/stream_SEQ_C_independent_3_W2_0.npz": "e3935663d869f36c37e7ff649e25175992bd752f71a4c78a48b1254981c2c645",
+  "stageA/streams/stream_SEQ_C_independent_3_W2_1.npz": "b3b7591539c041a02501966cb797d22aa9aac96a60d4e7b8c7dac14fab460ad9",
+  "stageA/streams/stream_SEQ_C_independent_4_W0_0.npz": "1909d91421e04a93560f2f07249ec9054ac8dee45355ab25632cdc2bb0e03536",
+  "stageA/streams/stream_SEQ_C_independent_4_W0_1.npz": "928c96a5575da957575b546d602883eb17d35bda92a6d88c55498187bddaad4a",
+  "stageA/streams/stream_SEQ_C_independent_4_W2_0.npz": "54ed3f3ea51812e1dbd193e5669dc6bbd6dd10cb9c569070d5bffc15f89b5509",
+  "stageA/streams/stream_SEQ_C_independent_4_W2_1.npz": "ef8203e5657d71c9d89710c33f1f302da330c5691f8c636037d4b0d462ea2674",
+  "stageA/streamsA.done": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "status.txt": "ab1125278c4b41d560849ff8ea5c8d9ed2d7e3b7ddb1e3becc32820917cfdf0d",
+  "tests/tests116_A.json": "f930d2bc7b3a248d9712cae38b721d55c768c33cac031054845413c6649967dd"
+ },
+ "review_copies": [
+  {
+   "file": "stageA_decision.json",
+   "from": "results/ecro_sa116/vislab70/analysis/stageA_decision.json",
+   "sha256": "1c9b8103ea5a7c3e16614933fcbd924fadbbe155aa11d2a73ccc3386b381123d"
+  },
+  {
+   "file": "stageA_metrics_per_view_and_arm.json",
+   "from": "results/ecro_sa116/vislab70/analysis/stageA_metrics.json",
+   "sha256": "99180890e521f41c2340a9cffb7575fe102ace2226c11d6ab9e763bf783e7f07"
+  },
+  {
+   "file": "stageA_event2_query_distribution.json",
+   "from": "results/ecro_sa116/vislab70/analysis/stageA_queries.json",
+   "sha256": "57a6b124dde43b314120b477fa4d2084da5333bc8a02d9ae477a2908eeec39c3"
+  },
+  {
+   "file": "posthoc_stageA_table_noise.json",
+   "from": "results/ecro_sa116/vislab70/analysis/posthoc_stageA_table_noise.json",
+   "sha256": "66f6205a543be25e6f50936a43884108492916e3028efae07949818c43477053"
+  },
+  {
+   "file": "cross_machine_joint_construction_check.json",
+   "from": "results/ecro_sa116/vislab70/cross_machine_conJ_check.json",
+   "sha256": "4d4b92c8686f4371c32514de3386d896832995c44b5a6021ce1ab175942ba7f5"
+  },
+  {
+   "file": "tests116_A_server.json",
+   "from": "results/ecro_sa116/vislab70/tests/tests116_A.json",
+   "sha256": "f930d2bc7b3a248d9712cae38b721d55c768c33cac031054845413c6649967dd"
+  },
+  {
+   "file": "chain_status_vislab70.txt",
+   "from": "results/ecro_sa116/vislab70/status.txt",
+   "sha256": "ab1125278c4b41d560849ff8ea5c8d9ed2d7e3b7ddb1e3becc32820917cfdf0d"
+  },
+  {
+   "file": "tests116_D_dev_forced_rung.json",
+   "from": "results/ecro_sa116/dev/tests/tests116_D.json",
+   "sha256": "863855d0f5562b7f837b6c7f0f3b985e84939ee9d290edb5340f062ba5a283b8"
+  }
+ ],
+ "figures": [
+  {
+   "file": "stageA_selection_views_gate_summary_by_physical_oracle_arm_bar.png",
+   "caption": "Approved 3 % gate quantities of every physical oracle arm over the contact-valid SELECTION views: full-gate pass count, total R1L failing windows, mean near-floor bias (dashed = +-3 %) and innermost-ring |bias|. J{K}_{Ka}: support patches at K x K cells with Ka x Ka sub-bins; CAR / CARA{Ka}: the WL115 CAR blend (with sub-bins).",
+   "sha256": "c29103b2d3188697ab6114a152cd4386a52342fa29bcd48c8183f9d3f6d68047"
+  },
+  {
+   "file": "stageA_capture_views_uniform_vs_camera_conditioned_measure_bar.png",
+   "caption": "Projection-measure attribution on the 8 capture views: J16_Ka (uniform U measure) vs Q16_Ka (camera-conditioned query-weighted measure, a diagnostic upper bound that depends on the camera); J16_8h0 / J16_8h1 read out the two independent half tables (estimator noise).",
+   "sha256": "e90037f10b11efb940930ce8a5bbeb93c70658e491355d6518789db5bfe3165f"
+  },
+  {
+   "file": "stageA_spatial_angular_joint_interaction_decomposition_Ka4_bar.png",
+   "caption": "Change of each gate quantity relative to J4_1 (support patches at the nested 4 x 4 resolution without angular sub-bins), split into the spatial-only, angular-only and joint changes and their interaction (joint - spatial - angular), angular level Ka4. Percent units for biases; counts otherwise.",
+   "sha256": "fb1f907466244178967ba7d3b2df411f1834c05fb3c7b4014800eae2b26bf097"
+  },
+  {
+   "file": "stageA_spatial_angular_joint_interaction_decomposition_Ka8_bar.png",
+   "caption": "Change of each gate quantity relative to J4_1 (support patches at the nested 4 x 4 resolution without angular sub-bins), split into the spatial-only, angular-only and joint changes and their interaction (joint - spatial - angular), angular level Ka8. Percent units for biases; counts otherwise.",
+   "sha256": "92f3895b10b11b64f91187d0887e11cb7b1340f35e86724b96c50d13bc43a2b9"
+  },
+  {
+   "file": "stageA_event2_query_distribution_on_sphere_support_by_bin_row_and_within_bin_fz_line.png",
+   "caption": "Event-2 query distribution on the sphere support patches at the 8 capture views (camera-conditioned capture counts; light independent): share per bin z-row and per within-bin fz quarter, and the query-weighted relative difference between the camera-conditioned and the uniform-measure 16 x 16 x 4 x 4 tables per fz quarter.",
+   "sha256": "e1044d446bd9c35dfacb2d1045e2b3accb3514eb09ae36144845c79835f5feac"
+  },
+  {
+   "file": "stageA_R7_tracking_slopes_by_oracle_arm_dots.png",
+   "caption": "R7 slope per tracked SELECTION sequence and view for every physical oracle arm; green band = the approved 1 +- 0.1.",
+   "sha256": "1e1dc59793243f1210469e208a6be5dcfac8db04dfe7b6caaf97c810926b1e0c"
+  },
+  {
+   "file": "stageA_F0_V0_reference_and_predictions_with_absolute_residual_maps.png",
+   "caption": "F0_V0: tone-mapped full-depth physical reference and method frames (LOW e1 + e2 paired with the reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams) and their absolute luminance residuals on one absolute scale shared by every residual map of this worklog (max 0.252), sqrt colour map.",
+   "sha256": "791448d26ea71b5d90dd30ee6e434e74a8cc3d2e9316bb511982e49c4e8c8e85"
+  },
+  {
+   "file": "stageA_SEQ_A_lift_3_V0_reference_and_predictions_with_absolute_residual_maps.png",
+   "caption": "SEQ_A_lift_3_V0: tone-mapped full-depth physical reference and method frames (LOW e1 + e2 paired with the reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams) and their absolute luminance residuals on one absolute scale shared by every residual map of this worklog (max 0.252), sqrt colour map.",
+   "sha256": "b2b30489d60ab325f81093e8bad72e7094dbce448057fb9df4f014b1048bc695"
+  },
+  {
+   "file": "stageA_SEQ_C_independent_1_W0_reference_and_predictions_with_absolute_residual_maps.png",
+   "caption": "SEQ_C_independent_1_W0: tone-mapped full-depth physical reference and method frames (LOW e1 + e2 paired with the reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams) and their absolute luminance residuals on one absolute scale shared by every residual map of this worklog (max 0.252), sqrt colour map.",
+   "sha256": "c1f07cb88183f3ec2be43d6519ec742934700e4ae8c8b0dd4a6154f7d729e108"
+  },
+  {
+   "file": "stageA_posthoc_silhouette_rmse_and_R1L_pooled_vs_half_sample_8x8_tables_bar.png",
+   "caption": "POST HOC: silhouette relative RMSE (R5a) and R1L failing windows of the joint 16 x 16 x 8 x 8 table (J16_8, n = 64 per slot) and of its two independent half tables (n = 32), with the dense 4 x 4 (PC4) and the 16 x 16 x 4 x 4 (J16_4, n = 256 per slot) references, at the 8 capture views. RMSE scaling ~sqrt(2) between half and pooled tables with ~zero bias indicates table (estimator) noise.",
+   "sha256": "ea7222b8274445df12ae3c63b60e94b3ef05a6413018ee86685e5e6d00b16c54"
+  }
+ ],
+ "skipped_figures": [
+  "stageB tensor",
+  "images N9_W0: FileNotFoundError(2, 'No such file or directory')",
+  "images N10_W1: FileNotFoundError(2, 'No such file or directory')",
+  "images N12_W0: FileNotFoundError(2, 'No such file or directory')",
+  "images N13_W2: FileNotFoundError(2, 'No such file or directory')",
+  "images N5_W0: no streams",
+  "images N3_W0: no streams"
+ ],
+ "note": "Stage A only: the frozen Stage A decision stopped the batch (STAGE_A_NOT_ADEQUATE); Stages B-H were not run. posthoc_* is post hoc and descriptive. The joint constructions (30 GB) and captures (5 GB) remain on vislab70 (~/rest_sa116/repo/results/ecro_sa116/primary); the constructions are also bit-identical locally in results/ecro_sa116/primary."
+}
