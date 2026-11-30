@@ -1,0 +1,18 @@
+{
+ "values": {
+  "static_overhead_ms": 2.305112488102168,
+  "changing_subsystem_ms": 4.353004973381758,
+  "descriptor_increment_ms": 0.7631580228917301
+ },
+ "limits": {
+  "static_overhead_ms": 3.5,
+  "changing_subsystem_ms": 6.0,
+  "descriptor_increment_ms": 1.5
+ },
+ "stop": false,
+ "by": {
+  "static_overhead_ms": false,
+  "changing_subsystem_ms": false,
+  "descriptor_increment_ms": false
+ }
+}

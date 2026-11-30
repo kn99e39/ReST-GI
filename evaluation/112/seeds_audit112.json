@@ -1,0 +1,145 @@
+{
+ "rule": [
+  "Main-stream frame seeds of every batch since WL111 are launch_seed(s, k) = splitmix64((s << 16) + k) with launch index",
+  "k < 2^16. splitmix64 is a bijection and (s, k) -> (s << 16) + k is injective for k < 2^16, so two launches share a",
+  "random stream exactly when they share the structured seed s AND the launch index k. The audit therefore compares",
+  "structured seeds (and, where they coincide, launch-index ranges), and confirms the claim numerically on the"
+ ],
+ "wl112_frame_sets": {
+  "eval_static": {
+   "n": 1568,
+   "min": 42000000,
+   "max": 42396007,
+   "launch_k": 1
+  },
+  "eval_edit": {
+   "n": 504,
+   "min": 43400000,
+   "max": 43486007,
+   "launch_k": 1
+  },
+  "ref_new": {
+   "n": 768,
+   "min": 44000000,
+   "max": 44900047,
+   "launch_k": 256
+  },
+  "timing": {
+   "n": 563,
+   "min": 45000000,
+   "max": 45300034,
+   "launch_k": 1
+  },
+  "devset": {
+   "n": 1792,
+   "min": 41000000,
+   "max": 41703063,
+   "launch_k": 1
+  },
+  "test": {
+   "n": 1248,
+   "min": 48000000,
+   "max": 48512015,
+   "launch_k": 2
+  }
+ },
+ "within_wl112_structured_overlaps": {
+  "eval_static|eval_edit": 0,
+  "eval_static|ref_new": 0,
+  "eval_static|timing": 0,
+  "eval_static|devset": 0,
+  "eval_static|test": 0,
+  "eval_edit|ref_new": 0,
+  "eval_edit|timing": 0,
+  "eval_edit|devset": 0,
+  "eval_edit|test": 0,
+  "ref_new|timing": 0,
+  "ref_new|devset": 0,
+  "ref_new|test": 0,
+  "timing|devset": 0,
+  "timing|test": 0,
+  "devset|test": 0
+ },
+ "within_wl112_launch_values": {
+  "n": 203531,
+  "duplicates": 0
+ },
+ "quality_recorded": {
+  "files": 259,
+  "seeds": 2072,
+  "layout_seeds": 2072,
+  "recorded_not_in_layout": [],
+  "equal": true
+ },
+ "prior_batches": {
+  "WL111": {
+   "json_files": 2675,
+   "recorded_seed_values": 1174,
+   "overlap_with_wl112_frame_seeds": 0,
+   "examples": []
+  },
+  "WL111A": {
+   "json_files": 323,
+   "recorded_seed_values": 1482,
+   "overlap_with_wl112_frame_seeds": 0,
+   "examples": []
+  },
+  "family_ranges": {
+   "wl112_frame_seed_span": [
+    41000000,
+    48512015
+   ],
+   "wl111_ranges_intersecting": [],
+   "wl111a_ranges_intersecting": []
+  }
+ },
+ "training_ladder": {
+  "source": "WL111 ladder (reused by design)",
+  "json_files": 48,
+  "seeds": 1152,
+  "overlap_with_wl112_evaluation_or_references": 0,
+  "overlap_with_wl112_devset": 0
+ },
+ "other_domains": {
+  "seeds": {
+   "torch_training_final": [
+    41900011,
+    41900012,
+    41900013
+   ],
+   "torch_training_development": [
+    41800001,
+    41800002
+   ],
+   "torch_training_wl111": [
+    17950001,
+    17950002
+   ],
+   "torch_training_wl111a_S111A": [
+    17950021,
+    17950022
+   ],
+   "numpy_patch_permutation": [
+    41990001
+   ],
+   "numpy_bootstrap_wl112": [
+    17990112
+   ],
+   "numpy_bootstrap_wl111a": [
+    17990111
+   ],
+   "numpy_bootstrap_wl111": [
+    17990001
+   ],
+   "python_timing_order_wl112": [
+    45900000,
+    45901000,
+    45902000
+   ]
+  },
+  "final_vs_development_training_distinct": true,
+  "values_reused_across_entries": [],
+  "numeric_coincidence_with_wl112_frame_seeds": []
+ },
+ "frame_stream_overlap_found": false
+}

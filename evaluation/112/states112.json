@@ -1,0 +1,143 @@
+{
+ "cfg1_V0": {
+  "total_change": 0.04294240024152454,
+  "indirect_change": 0.05474247245355408,
+  "noise_total": 0.0005396834235523381,
+  "pixels": 222641,
+  "reference": "/home/nd/rest_sss101a/results/ecro_recon111/evidence/refs/Q3_cfg1_l0.npz",
+  "ref_precision": {
+   "primary": 0.00045923672501514267,
+   "sss_interior": 0.0016584930289052769,
+   "silhouette": 0.0007351997773672716,
+   "material_boundary": 0.000759001259735672,
+   "control": 0.00036254699935845563,
+   "contact": 0.002124818181459351,
+   "full": 0.000459733916337112
+  }
+ },
+ "cfg2_V0": {
+  "total_change": 0.04284358053313813,
+  "indirect_change": 0.04689300656320288,
+  "noise_total": 0.000531570340173894,
+  "pixels": 232616,
+  "reference": "/home/nd/rest_sss101a/results/ecro_recon111/evidence/refs/Q3_cfg2_l0.npz",
+  "ref_precision": {
+   "primary": 0.00045086632354271884,
+   "sss_interior": 0.0016336229426276068,
+   "silhouette": 0.0007192032796340216,
+   "material_boundary": 0.0006767136328891263,
+   "control": 0.000352942972957273,
+   "contact": 0.0020908601144126256,
+   "full": 0.0004513870578724493
+  }
+ },
+ "l1_V0": {
+  "total_change": 0.5075872417231795,
+  "indirect_change": 0.16605140853907985,
+  "noise_total": 0.0006686884809973825,
+  "pixels": 234380,
+  "reference": "/home/nd/rest_sss101a/results/ecro_recon111/evidence/refs/Q5_cfg0_l1.npz",
+  "ref_precision": {
+   "primary": 0.0009157788751580209,
+   "sss_interior": 0.0015676432295044563,
+   "silhouette": 0.0009765145370989199,
+   "material_boundary": 0.0009786394890229243,
+   "control": 0.000920775023221503,
+   "contact": 0.0022946178346945427,
+   "full": 0.0009166832490157067
+  }
+ },
+ "cfg1_M1": {
+  "total_change": 0.11314411726328144,
+  "indirect_change": 0.08036435916579554,
+  "noise_total": 0.0009318708564389398,
+  "pixels": 142854,
+  "reference": "/home/nd/rest_sss101a/results/ecro_rep112/final/refs/cfg1_M1.npz",
+  "ref_precision": {
+   "primary": 0.0006920974448006614,
+   "sss_interior": 0.0008358492040445924,
+   "silhouette": 0.0010049784866118948,
+   "material_boundary": 0.0007662795391166771,
+   "contact": 0.0011477952414465206,
+   "full": 0.0006935808088515246
+  }
+ },
+ "cfg2_M1": {
+  "total_change": 0.10191515840918937,
+  "indirect_change": 0.06069845059357948,
+  "noise_total": 0.001018482403767979,
+  "pixels": 226588,
+  "reference": "/home/nd/rest_sss101a/results/ecro_rep112/final/refs/cfg2_M1.npz",
+  "ref_precision": {
+   "primary": 0.0006930581472273482,
+   "sss_interior": 0.0009344645149863492,
+   "silhouette": 0.0009110294375939082,
+   "material_boundary": 0.0006840960609155383,
+   "contact": 0.0012822081217601891,
+   "full": 0.0006954187793696234
+  }
+ },
+ "l1_M1": {
+  "total_change": 0.39338814847510334,
+  "indirect_change": 0.26072843746153523,
+  "noise_total": 0.0009608022289545325,
+  "pixels": 226588,
+  "reference": "/home/nd/rest_sss101a/results/ecro_rep112/final/refs/l1_M1.npz",
+  "ref_precision": {
+   "primary": 0.0005021190704650438,
+   "sss_interior": 0.0009250017459323954,
+   "silhouette": 0.0009066568222866039,
+   "material_boundary": 0.0007799942144680261,
+   "contact": 0.001549944085513927,
+   "full": 0.0005033398349617377
+  }
+ },
+ "cfg1_M2": {
+  "total_change": 0.06326306464899269,
+  "indirect_change": 0.06620016351709299,
+  "noise_total": 0.0006170237784411017,
+  "pixels": 198573,
+  "reference": "/home/nd/rest_sss101a/results/ecro_rep112/final/refs/cfg1_M2.npz",
+  "ref_precision": {
+   "primary": 0.00045258504595958887,
+   "sss_interior": 0.0011292927627654266,
+   "silhouette": 0.0007417658978939296,
+   "material_boundary": 0.0008255166356485092,
+   "control": 0.00027655288256278723,
+   "contact": 0.0018857887856281637,
+   "full": 0.00045277422306813354
+  }
+ },
+ "cfg2_M2": {
+  "total_change": 0.05079417235004717,
+  "indirect_change": 0.04289457036352913,
+  "noise_total": 0.0006048744717185919,
+  "pixels": 197132,
+  "reference": "/home/nd/rest_sss101a/results/ecro_rep112/final/refs/cfg2_M2.npz",
+  "ref_precision": {
+   "primary": 0.0004365314201873993,
+   "sss_interior": 0.001100451712649296,
+   "silhouette": 0.0007310234441197783,
+   "material_boundary": 0.0007856474465779304,
+   "control": 0.0002628101213510129,
+   "contact": 0.0018047374332968251,
+   "full": 0.00043672733606110747
+  }
+ },
+ "l1_M2": {
+  "total_change": 0.6551829593833678,
+  "indirect_change": 0.15958225070369675,
+  "noise_total": 0.000679586158363262,
+  "pixels": 207955,
+  "reference": "/home/nd/rest_sss101a/results/ecro_rep112/final/refs/l1_M2.npz",
+  "ref_precision": {
+   "primary": 0.000503361903125324,
+   "sss_interior": 0.0012615755277265335,
+   "silhouette": 0.0009105463532922478,
+   "material_boundary": 0.0008372764340994581,
+   "control": 0.0007933723676761675,
+   "contact": 0.0018767337016267211,
+   "full": 0.0005034624610898226
+  }
+ }
+}

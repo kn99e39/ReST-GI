@@ -23,8 +23,9 @@ branch-local rule: `ecro_lr3_adapter` has its own unrelated WL112–WL115. Cite 
   historical verdict.
 - **Not authorised.** C1, temporal history, table modification or smoothing, renderer optimisation, capacity sweeps,
   post hoc seed or ROI selection, adoption, and a successor batch.
-- **Host.** LabServer70 RTX 3080 Ti, as assigned by the owner in WL111A. One process at a time. Guarded steps use
-  `guard_r111a --idle-file`.
+- **Host.** LabServer70 RTX 3080 Ti, as assigned by the owner in WL111A. Guarded steps use
+  `guard_r111a --idle-file`. The owner revoked the earlier one-process-at-a-time instruction on 2026-11-30; see the
+  execution record.
 
 ## Sources read
 
@@ -352,3 +353,135 @@ The final protocol is `experiments/ecro_rep112/protocol/rep112.json`. It is froz
   - T8: the single-pass R1 + Rq readout equals separate passes bitwise; the `keep_bq` update equals the plain update
     (B) and the Bq replica, bitwise.
   - T9: graph and eager are identical for every development arm. A constant field is preserved to within 5.4e-7.
+
+## Stage D and final evidence: execution record (2026-11-30)
+
+Times are the LabServer70 clock, which runs about 13 min behind the workstation clock.
+
+- **Training (12:54–16:31).** `chainF`, 12 runs: f0 / f1 / f2 × A, B, C2, D.
+  - Seeds 41,900,011–13. 20k steps each, 945–982 s per run. Every run ended with rc 0 and no OOM retry.
+  - Within each triplet, the four arms share initial weights and data stream. Final weights; nothing was selected.
+- **Smoke (16:31–16:37).** Timing and quality smoke passed.
+- **Final timing (16:37–16:41).** One process, guarded, exclusive. Cost futility did not trigger (table below).
+- **Quality, first attempt (16:41–16:44): crash before any evidence.**
+  - `ref_path` built the V0 edited-state reference path as `Path / name + ".npz"`. Operator precedence makes that a
+    TypeError.
+  - It failed in `state_stats` before the first quality record. No quality file existed. The smoke run had not
+    exercised the V0 edited states.
+  - Fix: a one-line parenthesisation in commit ef8797df. No protocol, metric or other code change. Restarted at 16:45.
+- **Quality, parallel execution (owner decision, 17:20–17:55).**
+  - The single process was CPU-bound: per-arm numpy metrics, GPU at 1–14 %, about 2 of 16 cores busy, 46 s per
+    (key, spp) cell.
+  - At the owner's request, 52 cells were kept. The process was stopped between cells, and the remaining 30 keys were
+    split into two disjoint `--only` lists. Two workers ran concurrently on the RTX 3080 Ti
+    (`lab70/par_r112.sh`, commit 237fee13).
+  - Each worker computes the per-arm metric records in a 6-thread pool. The metric statements are unchanged.
+  - Each worker's first replicate was also computed sequentially and asserted identical; both passed.
+  - Each record stores its worker and thread count (52 single / 102 w1 / 105 w2).
+  - Cells then took about 18 s per worker.
+  - The owner also revoked the earlier "one process at a time on the 3080 Ti" instruction. It is not a WL112
+    constraint. Timing exclusivity remains a measurement requirement.
+- **Analysis (17:55–18:03).** `analyzeF_r112.py`.
+- **Integrity.**
+  - 259 / 259 items with 8 replicates, 2,072 unique seeds, one device (RTX 3080 Ti).
+  - Graph = eager (max rel L1 0.0).
+  - Camera identity asserted for every reference.
+- **Seed-overlap audit** (`seeds_r112.py`, CPU only):
+  - no duplicate among 203,531 WL112 launch values;
+  - no overlap with the 1,174 / 1,482 seed values recorded by WL111 / WL111A, and no family-range intersection;
+  - the training ladder reused from WL111 by design never reaches a WL112 evaluation, reference or development seed;
+  - recorded quality seeds equal the frozen layout (2,072 = 2,072);
+  - the torch, numpy and Python RNG seeds are distinct within their domains.
+- **Qualification.**
+  - All 10 decision views qualify (reference SE / minimum RMSE 0.046–0.086).
+  - All 9 edited states qualify (total change 0.043–0.655), so an edited claim is allowed.
+
+**Cost futility, final timing at 4 spp:**
+
+| quantity | value | limit |
+|---|---|---|
+| static overhead over R0 | 2.31 ms | 3.5 ms |
+| changing subsystem | 4.35 ms | 6.0 ms |
+| descriptor increment | 0.76 ms | 1.5 ms |
+
+## Final result (protocol `rep112.json`, frozen at 0eda8a08): **NOT_SUPPORTED**
+
+Verdict inputs:
+- satisfied: decision views 10 / 10, integrity, camera identity, timing exclusivity;
+- every triplet-wide criterion false: mechanism, generic, semantic attribution, static route, frontier vs B,
+  contract C;
+- no common localized pass.
+
+**Matched comparisons at 4 spp.** Values are the GM debiased MSE ratio over M1–M10, with paired two-level bootstrap
+95 % intervals over views and replicate seeds:
+
+| triplet | C2 / B (mechanism) | B / A (generic) | C2 / A | C2 / D (semantic) | D / B | mechanism |
+|---|---|---|---|---|---|---|
+| f0 | 0.993 [0.86, 1.20] | 0.969 [0.92, 1.02] | 0.962 [0.82, 1.18] | 1.095 [0.97, 1.30] | 0.907 [0.85, 0.96] | no |
+| f1 | **0.798 [0.74, 0.87]** | 1.045 [0.98, 1.12] | 0.834 [0.75, 0.92] | 0.923 [0.86, 0.995] | 0.865 [0.81, 0.91] | **yes** |
+| f2 | 0.973 [0.93, 1.03] | 0.814 [0.74, 0.88] | 0.792 [0.73, 0.85] | 0.907 [0.83, 0.97] | 1.073 [0.99, 1.17] | no |
+
+- **Development effect reproduces in one of three triplets.** Only f1 reproduces the development C2 / B (0.878 / 0.880).
+  - In f1, C2 passes both the ≤ 0.90 criterion and semantic attribution, at every spp (0.79–0.83).
+  - f0 and f2 are near 1.
+- **Arm differences are as large as training-seed differences.** Matched-arm ratios swing across triplets by as much as
+  the effect under test:
+  - B / A runs 0.81–1.05;
+  - D / B runs 0.86–1.07;
+  - mean primary RMSE at 4 spp per arm: A 0.0157–0.0169, B 0.0151–0.0161, C2 0.0145–0.0157, D 0.0147–0.0158.
+
+  Each triplet's interval covers views and replicate seeds only, not training seeds. The disagreement between triplets
+  is the training-seed variance the interval cannot show.
+- **Patterns common to all three triplets (descriptive only; no common localized pass):**
+  - C2 / B is below 1 at silhouettes (0.81 / 0.85 / 0.91).
+  - C2 / B is below 1 at material boundaries (0.83 / 0.71 / 0.93).
+  - C2 / B is below 1 in the HIGH primary component (0.97 / 0.82 / 0.88).
+  - `comp:high_primary` passes the localized rule in f1 and f2 only.
+  - In f0 and f2, C2 / B rises with spp: 0.95 → 1.08 and 0.93 → 1.03 from 1 to 12 spp. The readout helps most where
+    noise is largest.
+- **C2 / B on edited states:** 1.03 / 0.88 / 1.05, so no edited gain outside f1. Historical views: 0.97 / 0.81 / 0.90.
+- **Against R3 (WL111 routes, unchanged).** No arm of any triplet passes a static route. R3 at 4 spp
+  (21.4 ms static) is still the lowest-error point at 4 spp. Mean primary RMSE: R3 0.0138 vs best C2 0.0145.
+  - At about R3's time (8 spp, time ratio 1.09), the learned arms reach RMSE ratios of C2 0.86–0.93, B 0.90–0.96 and
+    A 0.93–1.02. The image-space arm A lands in the same band, so this is not a representation effect.
+  - Historical route B passes for f1_C2 and f2_C2 at 6 spp, and edited route B for f0_B. Neither is a criterion of
+    this protocol.
+- **Frontier vs B.** C2 at 4 spp against B at 6 spp: 1.28 / 1.01 / 1.23. It fails everywhere: two extra spp of B are
+  worth more than the descriptor.
+- **Contract C** fails in every triplet:
+  - material-boundary RMSE vs R3 is 1.18 / 1.11 / 1.17 (upper95 > 1.05);
+  - f0 has a +1.6 % material-boundary signed bias;
+  - silhouette gradient ratio 0.89–0.94.
+
+## Interpretation and limits
+
+1. **ECRO-native information is not established as an incremental reconstruction input.**
+   - The mechanism criterion fails in two of three triplets.
+   - The semantic control is not separated from C2 consistently: C2 / D upper95 is < 1 in f1 and f2, but C2 is worse
+     than D in f0.
+   - The development reading (about 12 % in both development seeds) was optimistic. Two seeds could not show the
+     training-seed variance.
+2. **Generic G1 is also not established** (B / A in f2 only).
+3. **What the evidence does support.** The primary-vertex readout pushes the reconstructor toward lower error at
+   silhouettes, material boundaries and HIGH more often than not. That is consistent with the Stage A contract, but it
+   is a direction, not a measured effect at the frozen criterion.
+4. **Methodological finding that binds future reconstruction batches.**
+   - With this training contract (20k steps, one network per arm), arm-to-arm differences of about 10 % sit inside the
+     spread from training seeds.
+   - A mechanism of that size cannot be decided from per-triplet intervals over views and frames.
+   - It needs inference at the level of training seeds: more triplets with a triplet-level interval, or a training
+     contract with a lower seed spread.
+   - WL111A's r0 / r1 spread pointed the same way.
+5. **Limits.**
+   - One scene family and one ECRO checkpoint.
+   - The 25 cm patch discretisation of the readout.
+   - Cold frames only.
+   - D keeps the patch structure, so attribution against it is strict.
+   - No temporal history, by design.
+
+Nothing is adopted. No successor, tuning or rescue is authorised. WL111 / WL111A and every historical verdict are
+unchanged.
+
+**Reviewer package.** `evaluation/112/` (README, `manifest112.json` with the hashes of 296 evidence files and of every
+generated file, `tables.md`, figures, frozen JSON copies). Raw evidence:
+`LabServer70:~/rest_sss101a/results/ecro_rep112/final/`.
