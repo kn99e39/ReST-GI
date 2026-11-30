@@ -21,6 +21,27 @@ import stageA116 as SA  # noqa: E402
 import stageA116b as SX  # noqa: E402
 
 
+def resolve_source(root, sub, dg, m):
+    """portable source path (constructions may be moved between Windows and Linux machines): source_rel, else the label mapping."""
+    cands = []
+    if m.get('source_rel'):
+        cands.append(C.REPO / m['source_rel'])
+    lab = m.get('source_label', '')
+    if lab == 'WL116 n64':
+        cands.append(SX.WL116_CONJ / dg)
+    elif lab == 'WL116A n1024':
+        cands.append(SX.WL116A_ROOT / 'stageA' / 'conJ_n1024' / dg)
+    elif lab.startswith('WL116B stageC n'):
+        cands.append(root / 'stageC' / f'conJ_n{lab.split("n")[-1]}' / dg)
+    elif lab.startswith('WL116B n'):
+        cands.append(root / 'stageA' / f'conJ_n{lab.split("n")[-1]}' / dg)
+    cands.append(Path(m['source']))
+    for c in cands:
+        if (c / 'DONE').exists():
+            return c
+    raise FileNotFoundError(f'source construction of {dg} not found: {lab}')
+
+
 def chunk_seeds(p, n_chunks):
     return {p['seed'] * 16 + c for c in range(n_chunks)}
 
@@ -45,7 +66,7 @@ def main(root, stage, N):
             all_new[key] = {m['seed'] * 16 + c for c in range(int(np.ceil(len(m['pids']) / C.CHUNK)))}
             print(key, res[key], flush=True); del W, S
             continue
-        src = Path(m['source']); Ws, Ss, ms = SA.load_j(src, mmap=False)
+        src = resolve_source(root, sub, dg, m); Ws, Ss, ms = SA.load_j(src, mmap=False)
         new = [p for p in m['pieces'] if p.get('family') == 'WL116B' and p not in (ms.get('pieces') or [])]
         dW = W.astype(np.int64) - Ws.astype(np.int64)
         y1 = bool(dW.min() >= 0 and dW.max() <= N - ms['n'] and abs(dW.sum() - sum(p['counted'] for p in new)) < 0.5 and

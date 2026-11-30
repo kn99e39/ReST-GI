@@ -60,10 +60,19 @@ def extend_geometry(i, key, dg, g, l, N, root, stage):
     if (d / 'DONE').exists():
         return None
     src, label = source_dir(root, dg, N, stage)
-    W, S, m0 = SA.load_j(src, mmap=False)
-    W = W.astype(np.uint16); S = S.astype(np.float32)
-    n_have = int(m0['n'])
-    pieces = list(m0.get('pieces') or [{'source': label, 'n': n_have, 'seed': m0['seed']}])
+    part = root / sub / f'conJ_n{N}' / f'{dg}.partial'           # execution only: piece-level resume (handover / interruption)
+    cur = part / 'CURRENT'
+    if cur.exists() and json.loads(cur.read_text())['source_label'] == label:
+        c_ = json.loads(cur.read_text())
+        m0 = json.loads((src / 'meta.json').read_text())
+        W = np.load(part / f'W_{c_["n"]}.npy').astype(np.uint16); S = np.load(part / f'S_{c_["n"]}.npy').astype(np.float32)
+        n_have = int(c_['n']); pieces = c_['pieces']
+        print('  resume', key, 'from partial n =', n_have, flush=True)
+    else:
+        W, S, m0 = SA.load_j(src, mmap=False)
+        W = W.astype(np.uint16); S = S.astype(np.float32)
+        n_have = int(m0['n'])
+        pieces = list(m0.get('pieces') or [{'source': label, 'n': n_have, 'seed': m0['seed']}])
     m_b = sum(1 for p in pieces if p.get('family') == 'WL116B')
     pids = np.asarray(m0['pids'], np.int64)
     ctx = T6.Ctx116(g, 'C'); light = PT.Lights(l)
@@ -82,12 +91,23 @@ def extend_geometry(i, key, dg, g, l, N, root, stage):
                        'n_chunks': len(dga['chunks'])})
         n_have += n_add; m_b += 1
         del Wa, Sa; _free()
+        if n_have < N:                                            # versioned partial state; CURRENT is replaced atomically last
+            part.mkdir(parents=True, exist_ok=True)
+            np.save(part / f'W_{n_have}.npy', W); np.save(part / f'S_{n_have}.npy', S)
+            tmp = part / 'CURRENT.tmp'; tmp.write_text(json.dumps({'n': n_have, 'pieces': pieces, 'source_label': label}))
+            os.replace(tmp, cur)
+            for f in part.glob('*.npy'):
+                if not f.stem.endswith(f'_{n_have}'):
+                    f.unlink()
         print('  piece', key, n_have, round(time.perf_counter() - t0, 1), flush=True)
     d.mkdir(parents=True, exist_ok=True)
     np.save(d / 'w4.npy', np.load(src / 'w4.npy')); np.save(d / 'm.npy', np.load(src / 'm.npy'))
-    meta = dict(m0, n=N, pieces=pieces, source=str(src), source_label=label, seconds_added=time.perf_counter() - t0, chunk=CHUNK_X, b=B_X,
+    meta = dict(m0, n=N, pieces=pieces, source=str(src), source_rel=os.path.relpath(src, C.REPO).replace(os.sep, '/'), source_label=label,
+                seconds_added=time.perf_counter() - t0, chunk=CHUNK_X, b=B_X,
                 note='source sums copied unchanged + independent WL116B samples (seed family %d + 100 i + 4 m)' % fam)
     SA.save_j(d, W, S, meta)
+    if part.exists():
+        import shutil; shutil.rmtree(part, ignore_errors=True)
     del ctx
     return meta
 
