@@ -1,0 +1,49 @@
+{
+ "figures": [
+  {
+   "file": "reference_renders_all_fixtures_glass_and_controls.png",
+   "caption": "Qualified references (Stage A) for fixtures A / B / C: glass, index-matched, opaque, rough and moved variants; one exposure."
+  },
+  {
+   "file": "fixture_A_reference_vs_physical_low_high_and_missing_light_through_glass_maps.png",
+   "caption": "fixture A (glass slab before a checkerboard): reference vs the NEE-only decomposition (R1), the missing light-side-delta family, glass-minus-matched, point-light completeness."
+  },
+  {
+   "file": "fixture_B_reference_vs_physical_low_high_and_missing_light_through_glass_maps.png",
+   "caption": "fixture B (glass sphere over a grey floor): reference vs the NEE-only decomposition (R1), the missing light-side-delta family, glass-minus-matched, point-light completeness."
+  },
+  {
+   "file": "fixture_C_reference_vs_physical_low_high_and_missing_light_through_glass_maps.png",
+   "caption": "fixture C (glass sphere, light above, caustic on the floor): reference vs the NEE-only decomposition (R1), the missing light-side-delta family, glass-minus-matched, point-light completeness."
+  },
+  {
+   "file": "fixture_B_higher_order_oracle_table_readout_vs_true_coarse_and_refined.png",
+   "caption": "fixture B (glass sphere over a grey floor): Stage B readout vs true NEE-reachable HIGH, coarse and refined, with the missing-family HIGH."
+  },
+  {
+   "file": "fixture_C_higher_order_oracle_table_readout_vs_true_coarse_and_refined.png",
+   "caption": "fixture C (glass sphere, light above, caustic on the floor): Stage B readout vs true NEE-reachable HIGH, coarse and refined, with the missing-family HIGH."
+  },
+  {
+   "file": "fixture_B_opaque_control_higher_order_coarse_readout_vs_true.png",
+   "caption": "Opaque control for Stage B (no dielectric)."
+  },
+  {
+   "file": "fixture_C_glass_moved_stale_vs_rebuilt_higher_order_table.png",
+   "caption": "Rigid displacement: reference change, stale vs rebuilt HIGH table readout."
+  },
+  {
+   "file": "summary_missing_transport_share_and_higher_order_readout_error_bars.png",
+   "caption": "Missing-family shares (Stage A) and Stage B readout errors with noise floors and the post hoc table-noise estimate."
+  }
+ ],
+ "display": {
+  "render_exposure_radiance": 3.626808005541971,
+  "render_exposure_HIGH": 164.84058334386026,
+  "M_radiance_maps": 5.265850814186152,
+  "M_HIGH_readout_error_block_maps": 0.0006169852401095947,
+  "M_missing_family_HIGH_maps": 0.029296882450580597,
+  "mapping": "sqrt(|x| / M), clipped; colourbar in real units (mean RGB radiance)",
+  "M_rule": "radiance and missing-family maps: 99.9th percentile of |x| over all maps of the class; HIGH readout error: max |8x8 block mean| over all Stage B maps; one value per class for the whole batch"
+ }
+}
