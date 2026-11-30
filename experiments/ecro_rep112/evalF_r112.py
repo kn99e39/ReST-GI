@@ -179,7 +179,7 @@ def main(smoke, only):
     eng.state, eng.revision = None, eng0.revision
     perm = torch.as_tensor(L.permutation(eng.rt), device="cuda")
     C.write(root / "admission_quality.json", audit)
-    tags = ["smoke"] if smoke else P["training"]["tags"]
+    tags = P["training"]["tags"][:1] if smoke else P["training"]["tags"]
     arms = Arms(tags)
     sealed = C.read(root / "sealed_views.json")["views"]
     if not smoke and not (root / "states.json").exists():

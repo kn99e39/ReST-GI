@@ -145,3 +145,210 @@ reconstruction:  LOW, HIGH, guides (+ G1) (+ R1) ─► predictor ─► 3 × 5�
 - **Not in any runtime descriptor:** references, targets, extra rays beyond the existing guide pass.
 EOF
 echo ok
+## Instrumentation tests (2026-11-30 02:15–02:18)
+
+The tests ran on LabServer70 RTX 3080 Ti, through `test_r112.py` (commit ca35845). Output is in
+`results/ecro_rep112/tests/tests.json`. All 7 tests pass.
+
+- **T1 frame equivalence.** `frame_inst` radiance equals `Engine.frame` bitwise: V0 / H1 / Q00 at 1 / 4 / 8 spp, and
+  the 64-spp `blocks`.
+- **T2 determinism.** Repeated frame, m2 and R1 are bitwise equal.
+- **T3 guide equivalence.** The guides from `readout` (sub 4 and 8) equal `Engine.guides` bitwise.
+- **T4 camera cycling.** Sequence V0 → H1 → Q00 → K1 → V0 → H1.
+  - Every return equals its first capture: R1 and cover.
+  - Every capture equals a fresh `Engine.guides` of its own camera.
+  - R1 differs between cameras.
+- **T5 edit.** Going cfg0 → cfg1 changes B and R1. Going back to cfg0 restores B, R1 and a seeded frame bitwise.
+- **T6 G1.** At 1 spp the second moment equals the squared mean. At 4 spp the variance is ≥ 0.
+- **T7 lookup.** R1 at pixel centres equals a host recomputation, B[patch_bin of the hit], on a ≥ 95 % exact sample.
+  The rest are float32 vs float64 ray differences at patch borders.
+
+## Stage B (1): information analysis, development views only (02:18–02:21)
+
+`info_r112.py` covers Q00–Q07 without the empty Q05, against the WL111A development references (64 × 1024 spp).
+No training is involved. The table gives means over the 7 views, on luminance.
+
+| Descriptor vs reference | ROI | corr | slope | rel. RMS err | explained var. |
+|---|---|---|---|---|---|
+| R1 vs E2 + HIGH | primary | **0.980** | 1.04 | 8.4 % | 0.96 |
+| R1 vs E2 + HIGH | material boundary | 0.985 | 1.03 | 6.3 % | 0.97 |
+| R1 vs E2 + HIGH | silhouette | 0.934 | 1.11 | 17.9 % | 0.87 |
+| R1 vs E2 + HIGH | SSS interior | 0.880 | 0.96 | 19.3 % | 0.76 |
+| R1 vs E2 + HIGH | contact | 0.479 | 0.91 | 31.9 % | −0.32 |
+| R1 vs HIGH alone | primary | 0.887 | 0.54 | 87 % | 0.65 |
+| Rq vs E1 | primary | **0.945** | 1.07 | 24.5 % | 0.89 |
+| Rq vs E1 | material boundary | 0.931 | 1.03 | 23.5 % | 0.86 |
+| Rq vs E1 | contact | −0.08 | — | — | — |
+| R1 through the patch-permuted table vs E2 + HIGH | primary | 0.162 | — | 62.9 % | −2.8 |
+
+**Boundary jumps.** The pixel's value minus the mean of its four neighbours, correlated against the reference's
+E2 + HIGH jump:
+
+| ROI | R1 | permuted table |
+|---|---|---|
+| material boundary | **0.944** | 0.055 |
+| silhouette | **0.580** | −0.047 |
+
+**Reading.**
+- The primary-vertex readout of ECRO's own table predicts the expected indirect component of a pixel: 96 % of its
+  spatial variance, slope ≈ 1.
+  - It reproduces real indirect jumps at material boundaries, and to a lesser degree at silhouettes.
+  - The patch-permuted control loses this almost completely. The signal is in the patch-to-value correspondence, not
+    in the channel layout or the patch structure.
+- R1 is a prediction of E2 + HIGH, not of HIGH alone (slope 0.54).
+- **Unexpected finding.** Bq is never directly supervised, yet its readout predicts LOW's direct component E1 with
+  corr 0.945 and slope 1.07. At material boundaries the corr is 0.93.
+  - Bq is the operator's internal once-scattered outgoing radiance. It reads the representation's own direct-light
+    state, which is directly relevant to WL111A's dominant LOW boundary deficit.
+  - It fails at the contact disk (shadowed direct light below patch resolution) and is weaker in the SSS interior.
+- These are information statements only. Whether a reconstructor can use them beyond the generic control is the
+  Stage B (2) question.
+
+**Mechanism framing (decided before any training).** One mechanism: the primary-vertex representation readout. It is
+ECRO's own patch × bin prediction of the visible point's outgoing radiance toward the camera. It comes in two
+decomposition-aligned parts:
+- Rq, the learned once-scattered part, aligned with E1;
+- R1, the learned events-2..5 part, aligned with E2 + HIGH.
+
+Development compares two variants against matched controls:
+
+| arm | inputs |
+|---|---|
+| C1 | G1 + R1 |
+| C2 | G1 + R1 + Rq |
+| A | image-space control |
+| B | generic: G1, the per-pixel sample std of LOW / HIGH from the same samples |
+| D | G1 + R1 / Rq read through patch-permuted tables |
+
+All arms use one 28-channel interface (20 WL111 + 8 descriptor slots, absent slots zero) on the S111A backbone. They
+share seeds, initial weights and data stream.
+
+- Development seeds: 41,800,001 / 41,800,002.
+- Development evaluation: `devB_r112.py` on Q00–Q07, 32 cold frames per (view, spp) at 1 / 2 / 4 / 8 spp.
+
+## Training data recapture (02:23–02:47)
+
+- **Equivalence with WL111.** `ladder_r112.py` re-rendered all 48 WL105 training and validation views through the frame
+  tap, using WL111's own ladder seeds (12 levels × 2 replicates). The means equal WL111's stored fp16 ladder bitwise
+  in every level and replicate of all 48 views: max diff 0. The guides equal WL111's sub-4 guides.
+  - The radiance observations of every matched arm are therefore exactly WL111 / WL111A's training observations.
+  - G1 (per-level sample std) comes from those same samples.
+  - The WL111 ladder was captured on the RTX 3090, so the equality also holds across devices.
+- **Readouts.** `rq_r112.py` stored R1, Rq and the patch-permuted R1p, Rqp per view. The permutation (seed 41,990,001)
+  is fixed within each shape id.
+
+## Stage B (2): matched development training and evaluation (02:55–06:01)
+
+- **Arms.** A, B, C1, C2 and D were each trained with development seeds 41,800,001 (dev0) and 41,800,002 (dev1).
+  - The training contract is WL111A's: 20k steps, about 18 min each on the RTX 3080 Ti.
+  - Within a seed, every arm shares initial weights and the data stream.
+- **Evaluation.** `devB_r112.py` covers Q00–Q07 without Q05, with 32 cold frames per (view, spp).
+
+**Debiased MSE ratio** (geometric mean over the 7 development views), primary ROI:
+
+| spp | seed | B / A | C1 / B | **C2 / B** | D / B | C2 / D |
+|---|---|---|---|---|---|---|
+| 1 | dev0 / dev1 | 1.05 / 1.11 | 0.93 / 0.85 | 0.86 / 0.85 | 0.89 / 0.94 | 0.98 / 0.91 |
+| 2 | dev0 / dev1 | 1.03 / 1.06 | 0.95 / 0.88 | 0.87 / 0.87 | 0.88 / 0.97 | 0.99 / 0.90 |
+| **4** | dev0 / dev1 | 1.04 / 1.03 | 0.96 / 0.89 | **0.878 / 0.880** | **0.859** / 0.983 | 1.02 / 0.90 |
+| 8 | dev0 / dev1 | 1.05 / 1.02 | 0.97 / 0.90 | 0.90 / 0.89 | 0.85 / 0.98 | 1.05 / 0.90 |
+
+- **Per-view range.** C2 / B at 4 spp is 0.76–0.93 (dev0) and 0.81–0.96 (dev1). Every view improves.
+- **C2 / B at 4 spp, by ROI and component (dev0 / dev1):**
+
+  | | total | LOW | HIGH |
+  |---|---|---|---|
+  | material boundary | 0.80 / 0.80 | 0.81 / 0.83 | 0.74 / 0.80 |
+  | silhouette | 0.87 / 0.94 | | 0.998 / 0.906 |
+  | SSS interior | 1.03 / 0.96 | | |
+  | contact | 0.82 / 1.14 | | |
+
+- **Bias / variance at 4 spp** (relative bias RMS / relative std over 32 frames, primary):
+
+  | | R3 | B | C2 | D |
+  |---|---|---|---|---|
+  | dev0 | 0.86 / 1.28 % | 1.06 / 1.25 % | 1.00 / 1.15 % | 0.94 / 1.19 % |
+  | dev1 | | 0.98 / 1.26 % | 0.97 / 1.14 % | 1.05 / 1.18 % |
+
+- **Against R3 at 4 spp** (MSE ratio): C2 0.994 / 0.958, S111A 1.13 / 1.12, B 1.13 / 1.09.
+
+**Development reading.**
+1. **Generic G1 does not help.** B / A is 1.02–1.11 at every spp in both seeds.
+2. **C2 improves on B by about 12 % at 4 spp in both seeds.** Every development view improves. The gain is largest at
+   material boundaries (0.80, in both LOW and HIGH) and silhouettes.
+3. **The gain is mainly variance.** Relative std falls by 8–10 %, while bias RMS falls only 0–6 %. So the readout
+   mostly helps the reconstructor average noise more aggressively where it can trust the predicted level, rather than
+   remove systematic error.
+4. **C1 (R1 only) is inconsistent.** Its 4-spp ratio is 0.96 / 0.89. Rq, which aligns with LOW's direct E1, carries
+   part of the effect.
+5. **Attribution is not settled in development.** In dev0, the patch-permuted control D improves on B as much as C2
+   does (0.859). In dev1 it does not (0.983, C2 / D 0.895). The permuted readout still carries the patch structure and
+   each shape's set of values, which can act as a boundary and level cue. Two seeds cannot separate this. It is the
+   decisive attribution test of the final evidence.
+
+## Stage C declaration (2026-11-30, before final training)
+
+The final protocol is `experiments/ecro_rep112/protocol/rep112.json`. It is frozen by the commit that adds this section.
+
+- **Selected representation-information contract.**
+  - **What it is.** The primary-vertex representation readout: ECRO's own patch × bin prediction of the visible point's
+    outgoing radiance toward the camera. It has two decomposition-aligned parts:
+    - Rq = Bq[pid, bin], the learned once-scattered part, aligned with E1;
+    - R1 = B[pid, bin], the learned events-2..5 part, aligned with E2 + HIGH.
+  - **How it is acquired.** One guide pass with the existing sub-4 rays; the table lookups are the trace's own
+    vertex-1 statements.
+  - **Lifetime.** Camera × transport revision. Bq is formed from the factors and source that the transport update
+    already computes.
+- **Mechanism (C2).** The readouts (log1p) enter the predictor through descriptor slots of a common 28-channel
+  interface, together with G1. The à-trous operator and execution are unchanged.
+- **Why it is not another geometry guide.** The values are radiance predictions of the current transport state, not
+  geometry. Their jumps follow real indirect and direct radiance jumps, and they change with light and geometry edits
+  at fixed geometry. Information analysis: corr 0.98 / 0.945, permuted 0.16.
+- **Expected effect.** Material-boundary and silhouette error, LOW and HIGH. Mostly a variance reduction (development).
+  No contact or SSS-interior gain is expected.
+- **Matched controls.** All four arms are trained in three triplets: f0 / f1 / f2, seeds 41,900,011–13.
+  - A: image-space.
+  - B: + G1, generic.
+  - D: G1 + the same readouts through patch-permuted tables. This is a semantic control that keeps channels, patch
+    structure and per-shape value sets.
+- **Remaining confounds.**
+  - D keeps the patch structure, so the semantic test is strict. A D-level gain would attribute the effect to
+    structure, not values.
+  - Seed sensitivity: two development seeds disagreed on D.
+  - One scene family.
+  - The 25 cm patch discretisation.
+  - Variance-dominant gains.
+- **Primary criterion.** In each of the 3 triplets, on the qualifying sealed views M1–M10 (at least 8 required),
+  using a paired two-level bootstrap:
+  - C2 / B debiased MSE ratio at 4 spp ≤ 0.90 with upper95 < 1.0, **and**
+  - C2 / D upper95 < 1.0 (semantic attribution).
+- **Further rules:**
+  - generic B / A ≤ 0.90 (reported, and used in the verdict mapping);
+  - localized: a ROI or component that passes both rules in all triplets;
+  - WL111 routes vs R3 at 4 spp, unchanged;
+  - frontier vs B, bracketed;
+  - contract C;
+  - the verdict mapping as in the protocol.
+- **Cost futility** (from the development probe). Stop before quality evidence if any of the following holds at 4 spp
+  on the timing device:
+
+  | quantity | limit | development value |
+  |---|---|---|
+  | static overhead over R0 | > 3.5 ms | ≈ 2.4 ms |
+  | changing-guide + descriptor subsystem | > 6.0 ms | 4.34 ms |
+  | descriptor acquisition increment over B | > 1.5 ms | 0.71 ms |
+
+- **Development cost probe** (dev0 weights, RTX 3080 Ti, 12 rounds, 4 spp):
+
+  | item | value |
+  |---|---|
+  | frame tap | 0.0 ms |
+  | readout over plain sub-4 guides | +0.51 ms |
+  | Bq in the update | +0.20 ms |
+  | reconstruction graph (A / B / C2) | 2.33–2.38 ms |
+  | edited E2E R0 / R3 / S111A / A / B / C2 | 23.8 / 37.2 / 26.9 / 27.1 / 27.0 / 27.8 ms |
+
+- **Tests** (`test_r112.py`, 9 / 9 pass):
+  - T8: the single-pass R1 + Rq readout equals separate passes bitwise; the `keep_bq` update equals the plain update
+    (B) and the Bq replica, bitwise.
+  - T9: graph and eager are identical for every development arm. A constant field is preserved to within 5.4e-7.

@@ -190,6 +190,24 @@
    "NOT_SUPPORTED": "otherwise",
    "edited": "edited-state results reported separately (mechanism and routes on qualifying states); no edited claim with fewer than 5 qualifying states"
   },
-  "cost_futility": "PENDING_DEV_PROBE"
- }
+  "cost_futility": {
+   "informed_by": "development probe (dev0 weights, 4 spp, 12 rounds; OUT/stageB/timing_dev0): static C2 reconstruction 2.38 ms; descriptor acquisition increment over B 0.71 ms (readout +0.51, keep_bq +0.20, frame tap 0.0); changing-guide + descriptor subsystem 4.34 ms; edited E2E C2 27.84 vs B 26.99 ms",
+   "stop_if_any": {
+    "static_overhead_ms": {
+     "definition": "median static E2E(C2, 4 spp) - median static E2E(R0, 4 spp)",
+     "max": 3.5
+    },
+    "changing_subsystem_ms": {
+     "definition": "components median acquire + recon of C2 at 4 spp",
+     "max": 6.0
+    },
+    "descriptor_increment_ms": {
+     "definition": "(readout - guides4) + (update_keep_bq - update_plain) + max(frame_inst - frame, 0), component tap medians",
+     "max": 1.5
+    }
+   },
+   "action": "stop before quality evidence (timingF writes futility.json and exits 3)"
+  }
+ },
+ "smoke": "smoke runs use the f0 networks on V0 / M1 / cfg1_M1 at 1 / 4 spp x 2 replicates into final_smoke (pipeline check only)"
 }

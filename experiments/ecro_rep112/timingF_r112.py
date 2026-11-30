@@ -61,7 +61,7 @@ def main(smoke, tag_override=None, out_override=None):
     s1 = (rows[1]["geom"], rows[0]["lights"][0])
     eng.set_state(*s0, keep_bq=True)
     C.write(out / "admission_timing.json", audit)
-    tag = tag_override or ("smoke" if smoke else P["training"]["tags"][0])
+    tag = tag_override or P["training"]["tags"][0]
     r3g = AR.R3Graph(r3_r111.load_r3())
     s111a = RC.GraphCandidate(RA.load_candidate(A.OUT / "models" / "S111A_r0.pt", "fullres"), W * W, False)
     rep = {a: RP.GraphRep(RP.load(K.OUT / "models" / f"{tag}_{a}.pt", a), W * W) for a in ("A", "B", cand)}
@@ -215,6 +215,21 @@ def main(smoke, tag_override=None, out_override=None):
         C.write(f, {"times_ms" if name != "components" else "components": r, "exclusivity": ex, "conditions": {"pre": pre, "post": post},
                     "environment": E.versions(), "device": torch.cuda.get_device_name(0), "candidate": cand})
         log("timing", name, "done", pre["nvidia_smi"], "|", post["nvidia_smi"])
+    if tag_override is None:
+        fu = P["decision"]["cost_futility"]["stop_if_any"]
+        st = C.read(out / "static.json")["times_ms"]
+        cj = C.read(out / "components.json")["components"]
+        tp, md = cj["taps_median_ms"], cj["median_ms"][cand]
+        vals = {"static_overhead_ms": float(np.median(st[f"{cand}_4"]) - np.median(st["R0_4"])),
+                "changing_subsystem_ms": md["acquire"] + md["recon"],
+                "descriptor_increment_ms": (tp["readout"] - tp["guides4"]) + (tp["update_keep_bq"] - tp["update_plain"])
+                + max(tp["frame_inst"] - tp["frame"], 0.0)}
+        stop = {k: bool(v > fu[k]["max"]) for k, v in vals.items()}
+        C.write(out / "futility.json", {"values": vals, "limits": {k: fu[k]["max"] for k in fu}, "stop": any(stop.values()), "by": stop})
+        log("FUTILITY", vals, stop)
+        if any(stop.values()) and not smoke:
+            print("FUTILITY_STOP", flush=True)
+            raise SystemExit(3)
     print("TIMINGF112_COMPLETE", flush=True)
 
 
