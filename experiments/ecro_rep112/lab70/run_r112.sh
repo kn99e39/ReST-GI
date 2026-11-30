@@ -7,4 +7,5 @@ R=$HOME/rest_sss101a
 py=$HOME/NeuralShaderDemo/external/8dna26/.venv/bin/python
 cd "$R/experiments/ecro_rep112"
 exec "$R/experiments/ecro_recon111a/lab70/ctr_r111a.sh" "rep112_$name" env REP112_OUT="${REP112_OUT:-$R/results/ecro_rep112}" \
-  RECON111A_OUT="$R/results/ecro_recon111a" REP112_ITERS="${REP112_ITERS:-20000}" "$py" "$@"
+  RECON111A_OUT="$R/results/ecro_recon111a" REP112_ITERS="${REP112_ITERS:-20000}" \
+  REP112_WORKER="${REP112_WORKER:-single}" REP112_METRIC_THREADS="${REP112_METRIC_THREADS:-1}" "$py" "$@"

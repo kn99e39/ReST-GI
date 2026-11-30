@@ -14,8 +14,11 @@ records rel. L1(graph, eager); camera identity: the stored reference's ROI input
 python evalF_r112.py [--smoke] [--only KEY ...]     -> OUT/final/quality/<key>_spp<k>.json, OUT/final/maps/*.npz
 """
 import argparse
+import json
 import math
+import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
@@ -43,6 +46,37 @@ MAP_SPP = (1, 4)
 
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+# Execution change (2026-11-30, owner request; no metric statement changed): the per-arm metric records are pure numpy
+# functions of host copies, computed by a thread pool (REP112_METRIC_THREADS, default 1 = the original sequential loop).
+# The first replicate of each process is also computed sequentially and must be identical (asserted).
+NTH = int(os.environ.get("REP112_METRIC_THREADS", "1"))
+POOL = ThreadPoolExecutor(NTH) if NTH > 1 else None
+_CHECKED = [False]
+
+
+def arm_metrics(y, lo, hi, ref, var, masks, phys):
+    m_ = {"total": C.frame_metrics(y, ref["total"], var["total"], masks),
+          "low": EF.comp_metrics(lo, ref["low"], var.get("low"), masks),
+          "high": EF.comp_metrics(hi, ref["high"], var.get("high"), masks)}
+    if phys is not None:
+        m_["physical"] = C.frame_metrics(y, phys[0], phys[1], masks)
+    return m_
+
+
+def all_arm_metrics(host, ref, var, masks, phys):
+    """host: {arm: (y, lo, hi)} numpy -> {arm: metric record} in arm order."""
+    if POOL is None:
+        return {a: arm_metrics(*h, ref, var, masks, phys) for a, h in host.items()}
+    futs = {a: POOL.submit(arm_metrics, *h, ref, var, masks, phys) for a, h in host.items()}
+    res = {a: f.result() for a, f in futs.items()}
+    if not _CHECKED[0]:
+        seq = {a: arm_metrics(*h, ref, var, masks, phys) for a, h in host.items()}
+        assert json.dumps(seq, sort_keys=True) == json.dumps(res, sort_keys=True), "threaded metrics differ from sequential"
+        _CHECKED[0] = True
+        log("metric threads", NTH, "identical to the sequential computation")
+    return res
 
 
 def states():
@@ -217,7 +251,8 @@ def main(smoke, only):
             pi = P["quality"]["spp_grid"].index(spp) if not smoke else si
             rec = {"key": key, "kind": kind, "state": st, "camera_name": cam_name, "camera": cam, "spp": spp, "reference": src,
                    "camera_identity": ident, "ref_precision": EF.ref_precision(ref["total"], var["total"], masks),
-                   "component_var_available": "low" in var, "device": torch.cuda.get_device_name(0), "reps": []}
+                   "component_var_available": "low" in var, "device": torch.cuda.get_device_name(0), "reps": [],
+                   "execution": {"metric_threads": NTH, "worker": os.environ.get("REP112_WORKER", "single")}}
             mom, keep = {}, {}
             for rep in range(nrep):
                 fam = "smoke" if smoke else ("eval_edit" if kind == "edit" else "eval_static")
@@ -226,15 +261,12 @@ def main(smoke, only):
                 g1 = DB.g1_of(comps, m2, spp)
                 outs = arms.eager(comps, spp, g4, g8, g1, rd)
                 r = {"seed": sd}
+                host = {arm: (EF.np3(lo + hi), EF.np3(lo), EF.np3(hi)) for arm, (lo, hi) in outs.items()}
+                met = all_arm_metrics(host, ref, var, masks, phys)
                 for arm, (lo, hi) in outs.items():
                     tot = lo + hi
-                    y = EF.np3(tot)
-                    m_ = {"total": C.frame_metrics(y, ref["total"], var["total"], masks),
-                          "low": EF.comp_metrics(EF.np3(lo), ref["low"], var.get("low"), masks),
-                          "high": EF.comp_metrics(EF.np3(hi), ref["high"], var.get("high"), masks)}
-                    if phys is not None:
-                        m_["physical"] = C.frame_metrics(y, phys[0], phys[1], masks)
-                    r[arm] = m_
+                    y = host[arm][0]
+                    r[arm] = met[arm]
                     for c, t in (("low", lo), ("high", hi), ("total", tot)):
                         if (arm, c) not in mom:
                             mom[(arm, c)] = A.Moments((3, W, W), torch)
