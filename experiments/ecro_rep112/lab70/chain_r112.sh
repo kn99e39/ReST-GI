@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# WL112 generic step chain: RTX 3080 Ti (owner), one process at a time, guard_r111a --idle-file, CUDA OOM retried after
+# WL112 generic step chain: RTX 3080 Ti (owner), sequential steps, guard_r111a --idle-file, CUDA OOM retried after
 # 120 s up to 3 times. usage: chain_r112.sh STATE_NAME "STEP_NAME SCRIPT ARGS..." ...   (each quoted step runs in order;
 # a step whose name starts with smoke_ failing stops the chain)
 set -eu -o pipefail
