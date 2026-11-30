@@ -1,0 +1,327 @@
+{
+ "regime": "Cycles; full = B4 hist targets (clamp d20/i5, 2x2048 spp); first = WL41 first-event refs (1 intrinsic event, clamp d20, 1024 spp); PC-rendered (both)",
+ "views": 16,
+ "results": {
+  "A_changed": {
+   "pixels": 286947,
+   "first_event_share": 0.8102421190070006,
+   "rms_ratio_first_over_full": 0.8517644152730912,
+   "change_energy": 24938.707284206357
+  },
+  "A_changed/Black": {
+   "pixels": 9417,
+   "first_event_share": 0.293436771539284,
+   "rms_ratio_first_over_full": 1.8031123446993207,
+   "change_energy": 2.266726013197939,
+   "fraction_of_A_changed_energy": 9.089188093696633e-05
+  },
+  "A_changed/Brown": {
+   "pixels": 13266,
+   "first_event_share": 0.7193261151854238,
+   "rms_ratio_first_over_full": 0.9426422760969551,
+   "change_energy": 16.24271945597124,
+   "fraction_of_A_changed_energy": 0.0006513055897752057
+  },
+  "A_changed/Gray": {
+   "pixels": 14765,
+   "first_event_share": 0.893328644503868,
+   "rms_ratio_first_over_full": 0.9263883087435107,
+   "change_energy": 660.1229539000642,
+   "fraction_of_A_changed_energy": 0.02646981442851767
+  },
+  "A_changed/Light_brown": {
+   "pixels": 12987,
+   "first_event_share": 0.8312702121178421,
+   "rms_ratio_first_over_full": 0.8903043092679963,
+   "change_energy": 116.63219519694782,
+   "fraction_of_A_changed_energy": 0.004676753845649842
+  },
+  "A_changed/Sand": {
+   "pixels": 207114,
+   "first_event_share": 0.8290366427278201,
+   "rms_ratio_first_over_full": 0.8682930507150558,
+   "change_energy": 21689.546976324,
+   "fraction_of_A_changed_energy": 0.8697141647778974
+  },
+  "A_changed/Yellow": {
+   "pixels": 28455,
+   "first_event_share": 0.6218706323611449,
+   "rms_ratio_first_over_full": 0.657209141316278,
+   "change_energy": 2453.810413956937,
+   "fraction_of_A_changed_energy": 0.09839364911712689
+  },
+  "A_changed/lit_T1": {
+   "pixels": 67981,
+   "first_event_share": 0.8352448731686755,
+   "rms_ratio_first_over_full": 0.8684975373948881,
+   "change_energy": 11534.35326568871,
+   "fraction_of_A_changed_energy": 0.4625080656443406
+  },
+  "A_changed/shadow_T1": {
+   "pixels": 218966,
+   "first_event_share": 0.7887274232061046,
+   "rms_ratio_first_over_full": 0.8370979769913643,
+   "change_energy": 13404.354018517648,
+   "fraction_of_A_changed_energy": 0.5374919343556593
+  },
+  "A_changed/transparent": {
+   "pixels": 943,
+   "first_event_share": 0.007357449955829098,
+   "rms_ratio_first_over_full": 0.38124555056935666,
+   "change_energy": 0.08529935924417487,
+   "fraction_of_A_changed_energy": 3.4203600961383755e-06
+  },
+  "A_unchanged": {
+   "pixels": 3201493,
+   "first_event_share": 0.09906006026008694,
+   "rms_ratio_first_over_full": 0.7764721025192387,
+   "change_energy": 300.1532179819502
+  },
+  "A_unchanged/Black": {
+   "pixels": 411831,
+   "first_event_share": 0.11395571445022169,
+   "rms_ratio_first_over_full": 6.519362888122869,
+   "change_energy": 0.14961009615730614
+  },
+  "A_unchanged/Brown": {
+   "pixels": 197000,
+   "first_event_share": -0.0010540099282718182,
+   "rms_ratio_first_over_full": 2.50597351455802,
+   "change_energy": 0.45089134982822543
+  },
+  "A_unchanged/Gray": {
+   "pixels": 359837,
+   "first_event_share": -0.003038794919502069,
+   "rms_ratio_first_over_full": 2.4991636522062217,
+   "change_energy": 1.9937524279326118
+  },
+  "A_unchanged/Light_brown": {
+   "pixels": 156787,
+   "first_event_share": 0.004790680933352651,
+   "rms_ratio_first_over_full": 1.0742663542010114,
+   "change_energy": 0.9292284171495906
+  },
+  "A_unchanged/Red_Glass": {
+   "pixels": 15581,
+   "first_event_share": 0.0009533616234024027,
+   "rms_ratio_first_over_full": 0.08932276270798015,
+   "change_energy": 0.05800392175699276
+  },
+  "A_unchanged/Sand": {
+   "pixels": 527531,
+   "first_event_share": 0.008843597364946148,
+   "rms_ratio_first_over_full": 0.6805748383751467,
+   "change_energy": 25.398784596308133
+  },
+  "A_unchanged/Yellow": {
+   "pixels": 1526302,
+   "first_event_share": 0.10887690952505513,
+   "rms_ratio_first_over_full": 0.7338983664526989,
+   "change_energy": 270.84071658825997
+  },
+  "A_unchanged/lit_T1": {
+   "pixels": 1577509,
+   "first_event_share": 0.09960959024563985,
+   "rms_ratio_first_over_full": 0.6902455745979212,
+   "change_energy": 154.28927493271763
+  },
+  "A_unchanged/shadow_T1": {
+   "pixels": 1623984,
+   "first_event_share": 0.09847878855405517,
+   "rms_ratio_first_over_full": 0.8583029792772011,
+   "change_energy": 145.86394304923257
+  },
+  "A_unchanged/transparent": {
+   "pixels": 6624,
+   "first_event_share": 0.015823432047547364,
+   "rms_ratio_first_over_full": 1.3532249499328342,
+   "change_energy": 0.3322305845573563
+  },
+  "A_vis_changed": {
+   "pixels": 57882,
+   "first_event_share": 0.8336592011956924,
+   "rms_ratio_first_over_full": 0.8613406007700041,
+   "change_energy": 23518.364118004567
+  },
+  "A_vis_changed/Black": {
+   "pixels": 2242,
+   "first_event_share": 0.3070182288055736,
+   "rms_ratio_first_over_full": 1.192487738283069,
+   "change_energy": 1.983184462578759
+  },
+  "A_vis_changed/Brown": {
+   "pixels": 1358,
+   "first_event_share": 0.8683608409340947,
+   "rms_ratio_first_over_full": 0.9529912905280155,
+   "change_energy": 13.461479118301266
+  },
+  "A_vis_changed/Gray": {
+   "pixels": 1951,
+   "first_event_share": 0.9014201528381153,
+   "rms_ratio_first_over_full": 0.9229609158814523,
+   "change_energy": 652.8727276108515
+  },
+  "A_vis_changed/Light_brown": {
+   "pixels": 2240,
+   "first_event_share": 0.8682541286734482,
+   "rms_ratio_first_over_full": 0.9053048119040404,
+   "change_energy": 111.62042386503977
+  },
+  "A_vis_changed/Sand": {
+   "pixels": 47112,
+   "first_event_share": 0.8430074798454831,
+   "rms_ratio_first_over_full": 0.8698460168640321,
+   "change_energy": 21278.24389684408
+  },
+  "A_vis_changed/Yellow": {
+   "pixels": 2979,
+   "first_event_share": 0.6648868347477597,
+   "rms_ratio_first_over_full": 0.6854078465753577,
+   "change_energy": 1460.1824061037173
+  },
+  "A_vis_changed/lit_T1": {
+   "pixels": 23337,
+   "first_event_share": 0.8489263708859384,
+   "rms_ratio_first_over_full": 0.8731382717316792,
+   "change_energy": 11227.808477564256
+  },
+  "A_vis_changed/shadow_T1": {
+   "pixels": 34545,
+   "first_event_share": 0.8197121623236229,
+   "rms_ratio_first_over_full": 0.8504200198535511,
+   "change_energy": 12290.55564044031
+  },
+  "A_weak": {
+   "pixels": 144251,
+   "first_event_share": 0.2601031599905689,
+   "rms_ratio_first_over_full": 0.6543670867364472,
+   "change_energy": 94.38135038921527
+  },
+  "A_weak/Black": {
+   "pixels": 10652,
+   "first_event_share": 0.09466566263639123,
+   "rms_ratio_first_over_full": 2.646176135400815,
+   "change_energy": 0.14598869526512726
+  },
+  "A_weak/Brown": {
+   "pixels": 9688,
+   "first_event_share": 0.024276685852698685,
+   "rms_ratio_first_over_full": 1.3835719409685576,
+   "change_energy": 0.381008122597434
+  },
+  "A_weak/Gray": {
+   "pixels": 8937,
+   "first_event_share": -0.03330591471485415,
+   "rms_ratio_first_over_full": 1.57608168745476,
+   "change_energy": 0.6587478680026733
+  },
+  "A_weak/Light_brown": {
+   "pixels": 9608,
+   "first_event_share": 1.2281412542568828e-05,
+   "rms_ratio_first_over_full": 0.05410349208296057,
+   "change_energy": 0.8822092952111245
+  },
+  "A_weak/Red_Glass": {
+   "pixels": 1,
+   "first_event_share": 0.003948567708333333,
+   "rms_ratio_first_over_full": 0.004066060791310822,
+   "change_energy": 2.0954757928848267e-05
+  },
+  "A_weak/Sand": {
+   "pixels": 54493,
+   "first_event_share": 0.01411662208397832,
+   "rms_ratio_first_over_full": 0.518317602652506,
+   "change_energy": 26.402656361879764
+  },
+  "A_weak/Yellow": {
+   "pixels": 49059,
+   "first_event_share": 0.3673648204619807,
+   "rms_ratio_first_over_full": 0.6742306156036982,
+   "change_energy": 65.80572642576703
+  },
+  "A_weak/lit_T1": {
+   "pixels": 34790,
+   "first_event_share": 0.23793007198113345,
+   "rms_ratio_first_over_full": 0.5606643590292506,
+   "change_energy": 54.36192679043408
+  },
+  "A_weak/shadow_T1": {
+   "pixels": 109461,
+   "first_event_share": 0.2902228288586506,
+   "rms_ratio_first_over_full": 0.7634469283128372,
+   "change_energy": 40.019423598781174
+  },
+  "A_weak/transparent": {
+   "pixels": 1813,
+   "first_event_share": 0.0030653234890751736,
+   "rms_ratio_first_over_full": 0.38581177052500526,
+   "change_energy": 0.10499266573417376
+  },
+  "all_stationary": {
+   "pixels": 3632691,
+   "first_event_share": 0.7997663005980511,
+   "rms_ratio_first_over_full": 0.8502602322719546,
+   "change_energy": 25333.24185257752
+  },
+  "all_stationary/Black": {
+   "pixels": 431900,
+   "first_event_share": 0.27163215373521016,
+   "rms_ratio_first_over_full": 2.3993179030787815,
+   "change_energy": 2.5623248046203724
+  },
+  "all_stationary/Brown": {
+   "pixels": 219954,
+   "first_event_share": 0.6847934179898338,
+   "rms_ratio_first_over_full": 1.02656299406461,
+   "change_energy": 17.0746189283969
+  },
+  "all_stationary/Gray": {
+   "pixels": 383539,
+   "first_event_share": 0.8897112001887618,
+   "rms_ratio_first_over_full": 0.9359584582785805,
+   "change_energy": 662.7754541959996
+  },
+  "all_stationary/Light_brown": {
+   "pixels": 179382,
+   "first_event_share": 0.8185947165856775,
+   "rms_ratio_first_over_full": 0.8885916073201462,
+   "change_energy": 118.44363290930855
+  },
+  "all_stationary/Red_Glass": {
+   "pixels": 15582,
+   "first_event_share": 0.0009544432942688733,
+   "rms_ratio_first_over_full": 0.08930666593397288,
+   "change_energy": 0.05802487651492161
+  },
+  "all_stationary/Sand": {
+   "pixels": 789138,
+   "first_event_share": 0.8270888353084619,
+   "rms_ratio_first_over_full": 0.8677579368000453,
+   "change_energy": 21741.348417282188
+  },
+  "all_stationary/Yellow": {
+   "pixels": 1603816,
+   "first_event_share": 0.5660777872071767,
+   "rms_ratio_first_over_full": 0.6654418937694161,
+   "change_energy": 2790.456856970964
+  },
+  "all_stationary/lit_T1": {
+   "pixels": 1680280,
+   "first_event_share": 0.8228143390310784,
+   "rms_ratio_first_over_full": 0.8652171585169002,
+   "change_energy": 11743.004467411862
+  },
+  "all_stationary/shadow_T1": {
+   "pixels": 1952411,
+   "first_event_share": 0.7798510327029112,
+   "rms_ratio_first_over_full": 0.8371211119161149,
+   "change_energy": 13590.237385165663
+  },
+  "all_stationary/transparent": {
+   "pixels": 9380,
+   "first_event_share": 0.011877859860904363,
+   "rms_ratio_first_over_full": 1.1036133353761926,
+   "change_energy": 0.522522609535705
+  }
+ }
+}

@@ -1,0 +1,7403 @@
+{
+ "run_id": "v1_3060f1d",
+ "rows": [
+  {
+   "condition": "orig_bounce_low_spp064_pon",
+   "variant": "original",
+   "spp": 64,
+   "bounce": "low",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.023295400000279187,
+   "cold_frame_s": 1.1905063999997765,
+   "cold_setup_s": 0.36097,
+   "cold_sync_s": 0.149807,
+   "cold_device_update_s": 0.18711999999999998,
+   "steady_n": 10,
+   "frame_median_s": 0.7365389500000674,
+   "frame_p25_s": 0.7323628499999586,
+   "frame_p75_s": 0.7403847749999386,
+   "frame_min_s": 0.7319809000000532,
+   "frame_max_s": 0.7405825999999252,
+   "C_depsgraph_s": 0.00010334999979022541,
+   "D_sync_s": 0.0002973,
+   "E_device_update_s": 0.0017518999999999656,
+   "F_path_trace_s": 0.7208395000000001,
+   "cycles_total_s": 0.735418,
+   "blender_overhead_s": 0.0010572000001978776,
+   "static_frame_median_s": 0.7394340999999258,
+   "effective_fps": 1.3577014494615776,
+   "gap_30fps": 22.096168500002022,
+   "gap_60fps": 44.192337000004045,
+   "fps_cycles_only": 1.3597709057977911,
+   "fps_path_trace_only": 1.3872713690079412,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1807,
+   "gpu_mem_baseline_mib": 2264,
+   "peak_working_set_mb": 1011.4765625,
+   "gpu_temp_max_c": 58,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "orig_bounce_medium_spp064_pon",
+   "variant": "original",
+   "spp": 64,
+   "bounce": "medium",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.02383819999977277,
+   "cold_frame_s": 1.195552200000293,
+   "cold_setup_s": 0.3554820000000001,
+   "cold_sync_s": 0.149243,
+   "cold_device_update_s": 0.18238200000000007,
+   "steady_n": 10,
+   "frame_median_s": 0.7454312999998365,
+   "frame_p25_s": 0.741207999999915,
+   "frame_p75_s": 0.7455548000000363,
+   "frame_min_s": 0.739865699999882,
+   "frame_max_s": 0.7494181000001845,
+   "C_depsgraph_s": 0.0001174500000615808,
+   "D_sync_s": 0.0002986,
+   "E_device_update_s": 0.0016979499999999997,
+   "F_path_trace_s": 0.7302715,
+   "cycles_total_s": 0.7442415,
+   "blender_overhead_s": 0.0011090000003133316,
+   "static_frame_median_s": 0.7442786999999953,
+   "effective_fps": 1.3415052466943893,
+   "gap_30fps": 22.362938999995094,
+   "gap_60fps": 44.72587799999019,
+   "fps_cycles_only": 1.3436498770896275,
+   "fps_path_trace_only": 1.3693537266619333,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1812,
+   "gpu_mem_baseline_mib": 2258,
+   "peak_working_set_mb": 1010.4765625,
+   "gpu_temp_max_c": 58,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "orig_bounce_original_spp064_pon",
+   "variant": "original",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.023392000000058033,
+   "cold_frame_s": 1.2240782999997464,
+   "cold_setup_s": 0.3671849999999999,
+   "cold_sync_s": 0.154304,
+   "cold_device_update_s": 0.1889329999999999,
+   "steady_n": 10,
+   "frame_median_s": 0.7552298500002053,
+   "frame_p25_s": 0.7524965749998955,
+   "frame_p75_s": 0.7581638750000366,
+   "frame_min_s": 0.752089099999921,
+   "frame_max_s": 0.7591317999999774,
+   "C_depsgraph_s": 0.00010160000010728254,
+   "D_sync_s": 0.0002983,
+   "E_device_update_s": 0.0017529999999999879,
+   "F_path_trace_s": 0.7399345,
+   "cycles_total_s": 0.754112,
+   "blender_overhead_s": 0.0010634999997663486,
+   "static_frame_median_s": 0.757854099999804,
+   "effective_fps": 1.3241002060494937,
+   "gap_30fps": 22.656895500006158,
+   "gap_60fps": 45.313791000012316,
+   "fps_cycles_only": 1.326062972078418,
+   "fps_path_trace_only": 1.3514709747957419,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1806,
+   "gpu_mem_baseline_mib": 2252,
+   "peak_working_set_mb": 1010.609375,
+   "gpu_temp_max_c": 58,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "orig_composite_on_spp064_pon",
+   "variant": "original",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.023613700000169047,
+   "cold_frame_s": 1.349765799999659,
+   "cold_setup_s": 0.36099100000000006,
+   "cold_sync_s": 0.156212,
+   "cold_device_update_s": 0.17956300000000006,
+   "steady_n": 10,
+   "frame_median_s": 0.8329380000002402,
+   "frame_p25_s": 0.8302823750002517,
+   "frame_p75_s": 0.8353502999998454,
+   "frame_min_s": 0.8280972000002293,
+   "frame_max_s": 0.8356191999996554,
+   "C_depsgraph_s": 0.00013929999977335683,
+   "D_sync_s": 0.0003089,
+   "E_device_update_s": 0.0017517000000000043,
+   "F_path_trace_s": 0.74153,
+   "cycles_total_s": 0.755961,
+   "blender_overhead_s": 0.07688535000024627,
+   "static_frame_median_s": 0.8341223999996146,
+   "effective_fps": 1.2005695501942661,
+   "gap_30fps": 24.988140000007206,
+   "gap_60fps": 49.97628000001441,
+   "fps_cycles_only": 1.3228195634430877,
+   "fps_path_trace_only": 1.3485631060105456,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1813,
+   "gpu_mem_baseline_mib": 2245,
+   "peak_working_set_mb": 1161.21484375,
+   "gpu_temp_max_c": 58,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "orig_spp001_poff",
+   "variant": "original",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.023689899999681074,
+   "cold_frame_s": 0.5203150000002097,
+   "cold_setup_s": 0.452129,
+   "cold_sync_s": 0.149018,
+   "cold_device_update_s": 0.2788085,
+   "steady_n": 5,
+   "frame_median_s": 0.4872303000001921,
+   "frame_p25_s": 0.4840312000001177,
+   "frame_p75_s": 0.4906879000000117,
+   "frame_min_s": 0.4792585999998664,
+   "frame_max_s": 0.49549370000022464,
+   "C_depsgraph_s": 0.00010410000004412723,
+   "D_sync_s": 0.137295,
+   "E_device_update_s": 0.2511027,
+   "F_path_trace_s": 0.023663,
+   "cycles_total_s": 0.437656,
+   "blender_overhead_s": 0.04624120000022863,
+   "static_frame_median_s": 0.4850707999999031,
+   "effective_fps": 2.0524175118000785,
+   "gap_30fps": 14.61690900000576,
+   "gap_60fps": 29.23381800001152,
+   "fps_cycles_only": 2.2848995558155263,
+   "fps_path_trace_only": 42.26006846131091,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1815,
+   "gpu_mem_baseline_mib": 2248,
+   "peak_working_set_mb": 1128.60546875,
+   "gpu_temp_max_c": 55,
+   "gpu_sm_clock_median_mhz": 2662,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "orig_spp001_pon",
+   "variant": "original",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.022750900000119145,
+   "cold_frame_s": 0.48218869999982417,
+   "cold_setup_s": 0.35223299999999996,
+   "cold_sync_s": 0.148622,
+   "cold_device_update_s": 0.1803736,
+   "steady_n": 10,
+   "frame_median_s": 0.038253750000194486,
+   "frame_p25_s": 0.03803777500013439,
+   "frame_p75_s": 0.038484750000066015,
+   "frame_min_s": 0.03740639999978157,
+   "frame_max_s": 0.03915489999963029,
+   "C_depsgraph_s": 0.00010304999977961415,
+   "D_sync_s": 0.000297,
+   "E_device_update_s": 0.001625700000000001,
+   "F_path_trace_s": 0.023307,
+   "cycles_total_s": 0.03707465,
+   "blender_overhead_s": 0.001055049999909078,
+   "static_frame_median_s": 0.03765930000008666,
+   "effective_fps": 26.141227984051653,
+   "gap_30fps": 1.1476125000058346,
+   "gap_60fps": 2.295225000011669,
+   "fps_cycles_only": 26.97260796797812,
+   "fps_path_trace_only": 42.90556485176127,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1807,
+   "gpu_mem_baseline_mib": 2347,
+   "peak_working_set_mb": 1012.45703125,
+   "gpu_temp_max_c": 46,
+   "gpu_sm_clock_median_mhz": 2212,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "orig_spp004_poff",
+   "variant": "original",
+   "spp": 4,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.023479200000110723,
+   "cold_frame_s": 0.5695293999997375,
+   "cold_setup_s": 0.449026,
+   "cold_sync_s": 0.147935,
+   "cold_device_update_s": 0.27619189999999993,
+   "steady_n": 5,
+   "frame_median_s": 0.5297885999998471,
+   "frame_p25_s": 0.5284916000000521,
+   "frame_p75_s": 0.5336850999997296,
+   "frame_min_s": 0.5239111999999295,
+   "frame_max_s": 0.5429861000002347,
+   "C_depsgraph_s": 0.000105000000075961,
+   "D_sync_s": 0.138427,
+   "E_device_update_s": 0.25167350000000005,
+   "F_path_trace_s": 0.068803,
+   "cycles_total_s": 0.483844,
+   "blender_overhead_s": 0.047689700000281,
+   "static_frame_median_s": 0.5288682000000335,
+   "effective_fps": 1.8875453341206072,
+   "gap_30fps": 15.89365799999541,
+   "gap_60fps": 31.78731599999082,
+   "fps_cycles_only": 2.066781855308736,
+   "fps_path_trace_only": 14.534249960030811,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1821,
+   "gpu_mem_baseline_mib": 2243,
+   "peak_working_set_mb": 1119.22265625,
+   "gpu_temp_max_c": 51,
+   "gpu_sm_clock_median_mhz": 2677,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "orig_spp004_pon",
+   "variant": "original",
+   "spp": 4,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.023264599999947677,
+   "cold_frame_s": 0.5350339000001441,
+   "cold_setup_s": 0.36544,
+   "cold_sync_s": 0.154404,
+   "cold_device_update_s": 0.1854988,
+   "steady_n": 10,
+   "frame_median_s": 0.08470499999998538,
+   "frame_p25_s": 0.08448944999963715,
+   "frame_p75_s": 0.0852684499999441,
+   "frame_min_s": 0.08343209999975443,
+   "frame_max_s": 0.08669410000038624,
+   "C_depsgraph_s": 9.929999987434712e-05,
+   "D_sync_s": 0.0002949,
+   "E_device_update_s": 0.0017486500000000028,
+   "F_path_trace_s": 0.0697395,
+   "cycles_total_s": 0.08353265,
+   "blender_overhead_s": 0.001042499999821811,
+   "static_frame_median_s": 0.08338810000032026,
+   "effective_fps": 11.805678531375628,
+   "gap_30fps": 2.5411499999995613,
+   "gap_60fps": 5.0822999999991225,
+   "fps_cycles_only": 11.97136688468521,
+   "fps_path_trace_only": 14.339076133324731,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1807,
+   "gpu_mem_baseline_mib": 2328,
+   "peak_working_set_mb": 1010.53125,
+   "gpu_temp_max_c": 50,
+   "gpu_sm_clock_median_mhz": 2910,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "orig_spp016_poff",
+   "variant": "original",
+   "spp": 16,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.023915600000236736,
+   "cold_frame_s": 0.7183588999996573,
+   "cold_setup_s": 0.46607,
+   "cold_sync_s": 0.157112,
+   "cold_device_update_s": 0.284077,
+   "steady_n": 5,
+   "frame_median_s": 0.6636476000003313,
+   "frame_p25_s": 0.6635995999999977,
+   "frame_p75_s": 0.6756692000003568,
+   "frame_min_s": 0.6580767999998898,
+   "frame_max_s": 0.6759766000000127,
+   "C_depsgraph_s": 0.00011150000000270666,
+   "D_sync_s": 0.137798,
+   "E_device_update_s": 0.25585699999999995,
+   "F_path_trace_s": 0.202993,
+   "cycles_total_s": 0.61868,
+   "blender_overhead_s": 0.047464000000340234,
+   "static_frame_median_s": 0.6682103999996798,
+   "effective_fps": 1.506823802270212,
+   "gap_30fps": 19.90942800000994,
+   "gap_60fps": 39.81885600001988,
+   "fps_cycles_only": 1.6163444753345833,
+   "fps_path_trace_only": 4.926278246047893,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1816,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1129.03515625,
+   "gpu_temp_max_c": 52,
+   "gpu_sm_clock_median_mhz": 2902,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "orig_spp016_pon",
+   "variant": "original",
+   "spp": 16,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.02368109999997614,
+   "cold_frame_s": 0.662854900000184,
+   "cold_setup_s": 0.34943100000000005,
+   "cold_sync_s": 0.148274,
+   "cold_device_update_s": 0.17720500000000003,
+   "steady_n": 10,
+   "frame_median_s": 0.21884339999996882,
+   "frame_p25_s": 0.21701342500000464,
+   "frame_p75_s": 0.2201066500001616,
+   "frame_min_s": 0.2162543000004007,
+   "frame_max_s": 0.22034819999998945,
+   "C_depsgraph_s": 0.00010665000013432291,
+   "D_sync_s": 0.0003031,
+   "E_device_update_s": 0.0016459499999999989,
+   "F_path_trace_s": 0.203613,
+   "cycles_total_s": 0.21758149999999998,
+   "blender_overhead_s": 0.0010550000001867538,
+   "static_frame_median_s": 0.220198800000162,
+   "effective_fps": 4.569477535078245,
+   "gap_30fps": 6.565301999999064,
+   "gap_60fps": 13.130603999998128,
+   "fps_cycles_only": 4.595978977992155,
+   "fps_path_trace_only": 4.911277767136676,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1806,
+   "gpu_mem_baseline_mib": 2262,
+   "peak_working_set_mb": 1014.40625,
+   "gpu_temp_max_c": 54,
+   "gpu_sm_clock_median_mhz": 2895,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "orig_spp064_poff",
+   "variant": "original",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.02341919999980746,
+   "cold_frame_s": 1.2776386000000457,
+   "cold_setup_s": 0.47737000000000007,
+   "cold_sync_s": 0.158161,
+   "cold_device_update_s": 0.295064,
+   "steady_n": 5,
+   "frame_median_s": 1.1991689999999835,
+   "frame_p25_s": 1.1976015000000189,
+   "frame_p75_s": 1.2100001999997403,
+   "frame_min_s": 1.1884353999998893,
+   "frame_max_s": 1.2261263000000326,
+   "C_depsgraph_s": 0.00010519999977987027,
+   "D_sync_s": 0.137641,
+   "E_device_update_s": 0.24596099999999999,
+   "F_path_trace_s": 0.746565,
+   "cycles_total_s": 1.15223,
+   "blender_overhead_s": 0.0480552999997339,
+   "static_frame_median_s": 1.2055750999998054,
+   "effective_fps": 0.8339108165738222,
+   "gap_30fps": 35.975069999999505,
+   "gap_60fps": 71.95013999999901,
+   "fps_cycles_only": 0.8678822804474801,
+   "fps_path_trace_only": 1.3394680972185944,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1814,
+   "gpu_mem_baseline_mib": 2250,
+   "peak_working_set_mb": 1126.5703125,
+   "gpu_temp_max_c": 55,
+   "gpu_sm_clock_median_mhz": 2895,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "orig_spp064_pon",
+   "variant": "original",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.023824299999887444,
+   "cold_frame_s": 1.211170999999922,
+   "cold_setup_s": 0.36032,
+   "cold_sync_s": 0.152912,
+   "cold_device_update_s": 0.1838039999999999,
+   "steady_n": 10,
+   "frame_median_s": 0.7629731000001811,
+   "frame_p25_s": 0.7591625000001159,
+   "frame_p75_s": 0.7650136249998241,
+   "frame_min_s": 0.7555883999998514,
+   "frame_max_s": 0.771306800000275,
+   "C_depsgraph_s": 0.00010820000011335651,
+   "D_sync_s": 0.00030325,
+   "E_device_update_s": 0.0017284000000000318,
+   "F_path_trace_s": 0.7478525,
+   "cycles_total_s": 0.761748,
+   "blender_overhead_s": 0.0009985500000354586,
+   "static_frame_median_s": 0.7645606999999472,
+   "effective_fps": 1.3106621976577715,
+   "gap_30fps": 22.889193000005434,
+   "gap_60fps": 45.77838600001087,
+   "fps_cycles_only": 1.3127701024485787,
+   "fps_path_trace_only": 1.337162074072093,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1820,
+   "gpu_mem_baseline_mib": 2244,
+   "peak_working_set_mb": 1011.37109375,
+   "gpu_temp_max_c": 58,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "orig_spp256_poff",
+   "variant": "original",
+   "spp": 256,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.02336650000006557,
+   "cold_frame_s": 3.48663949999991,
+   "cold_setup_s": 0.45291400000000026,
+   "cold_sync_s": 0.156983,
+   "cold_device_update_s": 0.2724670000000001,
+   "steady_n": 5,
+   "frame_median_s": 3.4247706999999536,
+   "frame_p25_s": 3.4154538000002503,
+   "frame_p75_s": 3.4458653000001505,
+   "frame_min_s": 3.4142108000000917,
+   "frame_max_s": 3.453026099999988,
+   "C_depsgraph_s": 0.00010269999984302558,
+   "D_sync_s": 0.137082,
+   "E_device_update_s": 0.25392,
+   "F_path_trace_s": 2.959831,
+   "cycles_total_s": 3.37435,
+   "blender_overhead_s": 0.04949810000024879,
+   "static_frame_median_s": 3.418864599999779,
+   "effective_fps": 0.29199035135403767,
+   "gap_30fps": 102.7431209999986,
+   "gap_60fps": 205.4862419999972,
+   "fps_cycles_only": 0.2963533717604872,
+   "fps_path_trace_only": 0.3378571276535721,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1894,
+   "gpu_mem_baseline_mib": 2248,
+   "peak_working_set_mb": 1128.87890625,
+   "gpu_temp_max_c": 57,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "orig_spp256_pon",
+   "variant": "original",
+   "spp": 256,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.023082200000317243,
+   "cold_frame_s": 3.4406730999999127,
+   "cold_setup_s": 0.35267599999999977,
+   "cold_sync_s": 0.148946,
+   "cold_device_update_s": 0.17995399999999998,
+   "steady_n": 10,
+   "frame_median_s": 2.977432350000072,
+   "frame_p25_s": 2.964826975000051,
+   "frame_p75_s": 2.991319499999804,
+   "frame_min_s": 2.9590621999996074,
+   "frame_max_s": 2.9949649000000136,
+   "C_depsgraph_s": 0.00012965000018994033,
+   "D_sync_s": 0.00030004999999999995,
+   "E_device_update_s": 0.0017678499999999836,
+   "F_path_trace_s": 2.9618495,
+   "cycles_total_s": 2.97612,
+   "blender_overhead_s": 0.0011307999999916607,
+   "static_frame_median_s": 2.991900600000008,
+   "effective_fps": 0.3358598558922677,
+   "gap_30fps": 89.32297050000216,
+   "gap_60fps": 178.6459410000043,
+   "fps_cycles_only": 0.33600795666841393,
+   "fps_path_trace_only": 0.3376268780706109,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 53,
+   "materials_used": 23,
+   "images_used": 6,
+   "emit_panels": 1,
+   "file_size_mb": 3.0030479431152344,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1893,
+   "gpu_mem_baseline_mib": 2243,
+   "peak_working_set_mb": 1010.296875,
+   "gpu_temp_max_c": 59,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl01_instanced_spp001_poff",
+   "variant": "xl_1x1_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.010528900000281283,
+   "cold_frame_s": 0.5229813000000831,
+   "cold_setup_s": 0.455755,
+   "cold_sync_s": 0.148918,
+   "cold_device_update_s": 0.2829007,
+   "steady_n": 5,
+   "frame_median_s": 0.472178200000144,
+   "frame_p25_s": 0.46598909999966054,
+   "frame_p75_s": 0.47369920000028287,
+   "frame_min_s": 0.46538330000021233,
+   "frame_max_s": 0.4765090999999302,
+   "C_depsgraph_s": 0.00010270000029777293,
+   "D_sync_s": 0.135749,
+   "E_device_update_s": 0.24381789999999998,
+   "F_path_trace_s": 0.019098,
+   "cycles_total_s": 0.422122,
+   "blender_overhead_s": 0.04668170000007971,
+   "static_frame_median_s": 0.47803990000011254,
+   "effective_fps": 2.1178444917611507,
+   "gap_30fps": 14.165346000004318,
+   "gap_60fps": 28.330692000008636,
+   "fps_cycles_only": 2.368983374474678,
+   "fps_path_trace_only": 52.36150382238978,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 54,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 1,
+   "file_size_mb": 5.435161590576172,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1809,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1121.34375,
+   "gpu_temp_max_c": 54,
+   "gpu_sm_clock_median_mhz": 2655,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl01_instanced_spp001_pon",
+   "variant": "xl_1x1_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.01101520000020173,
+   "cold_frame_s": 0.5138118999998369,
+   "cold_setup_s": 0.365141,
+   "cold_sync_s": 0.157021,
+   "cold_device_update_s": 0.1849452,
+   "steady_n": 10,
+   "frame_median_s": 0.033599599999888596,
+   "frame_p25_s": 0.03348512499997014,
+   "frame_p75_s": 0.03379980000022442,
+   "frame_min_s": 0.033355699999901844,
+   "frame_max_s": 0.034675699999752396,
+   "C_depsgraph_s": 0.0001158499999291962,
+   "D_sync_s": 0.0002954,
+   "E_device_update_s": 0.0017528500000000033,
+   "F_path_trace_s": 0.0185735,
+   "cycles_total_s": 0.032442200000000004,
+   "blender_overhead_s": 0.0010161999999342627,
+   "static_frame_median_s": 0.03242360000012923,
+   "effective_fps": 29.76225907461147,
+   "gap_30fps": 1.007987999996658,
+   "gap_60fps": 2.015975999993316,
+   "fps_cycles_only": 30.824050156894412,
+   "fps_path_trace_only": 53.84014859881013,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 54,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 1,
+   "file_size_mb": 5.435161590576172,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1805,
+   "gpu_mem_baseline_mib": 2332,
+   "peak_working_set_mb": 1012.72265625,
+   "gpu_temp_max_c": 43,
+   "gpu_sm_clock_median_mhz": 1522,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl01_instanced_spp064_poff",
+   "variant": "xl_1x1_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.01035470000033456,
+   "cold_frame_s": 1.1066157999998723,
+   "cold_setup_s": 0.45258999999999994,
+   "cold_sync_s": 0.152844,
+   "cold_device_update_s": 0.2759949999999999,
+   "steady_n": 5,
+   "frame_median_s": 1.0577197000002343,
+   "frame_p25_s": 1.0532094999998662,
+   "frame_p75_s": 1.0587906000000658,
+   "frame_min_s": 1.0529993000000104,
+   "frame_max_s": 1.0668543000001591,
+   "C_depsgraph_s": 0.00010860000020329608,
+   "D_sync_s": 0.132323,
+   "E_device_update_s": 0.2444920000000001,
+   "F_path_trace_s": 0.607432,
+   "cycles_total_s": 1.00985,
+   "blender_overhead_s": 0.04723770000002658,
+   "static_frame_median_s": 1.0560296999997263,
+   "effective_fps": 0.9454300605347319,
+   "gap_30fps": 31.731591000007025,
+   "gap_60fps": 63.46318200001405,
+   "fps_cycles_only": 0.9902460761499233,
+   "fps_path_trace_only": 1.646274809361377,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 54,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 1,
+   "file_size_mb": 5.435161590576172,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1809,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1119.5234375,
+   "gpu_temp_max_c": 55,
+   "gpu_sm_clock_median_mhz": 2895,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl01_instanced_spp064_pon",
+   "variant": "xl_1x1_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.01019689999975526,
+   "cold_frame_s": 1.0742994000002,
+   "cold_setup_s": 0.35885500000000004,
+   "cold_sync_s": 0.148377,
+   "cold_device_update_s": 0.18685899999999997,
+   "steady_n": 10,
+   "frame_median_s": 0.624253150000186,
+   "frame_p25_s": 0.623912525000037,
+   "frame_p75_s": 0.62433835000013,
+   "frame_min_s": 0.6233053999999356,
+   "frame_max_s": 0.6297540000000481,
+   "C_depsgraph_s": 0.00010260000021844462,
+   "D_sync_s": 0.00029245,
+   "E_device_update_s": 0.001755900000000029,
+   "F_path_trace_s": 0.6089895000000001,
+   "cycles_total_s": 0.6230195000000001,
+   "blender_overhead_s": 0.0010305000000592757,
+   "static_frame_median_s": 0.6218781000002309,
+   "effective_fps": 1.6019142234199413,
+   "gap_30fps": 18.72759450000558,
+   "gap_60fps": 37.45518900001116,
+   "fps_cycles_only": 1.6050861971415018,
+   "fps_path_trace_only": 1.6420644362505428,
+   "logical_triangles": 699800,
+   "unique_triangles": 228316,
+   "mesh_instances": 104,
+   "unique_evaluated_meshes": 35,
+   "objects": 54,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 1,
+   "file_size_mb": 5.435161590576172,
+   "cycles_mem_peak_mb": 824.0,
+   "gpu_mem_peak_delta_mib": 1799,
+   "gpu_mem_baseline_mib": 2328,
+   "peak_working_set_mb": 1009.26171875,
+   "gpu_temp_max_c": 54,
+   "gpu_sm_clock_median_mhz": 2895,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl02_instanced_spp001_poff",
+   "variant": "xl_2x2_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.010307099999863567,
+   "cold_frame_s": 0.5098211999998057,
+   "cold_setup_s": 0.443622,
+   "cold_sync_s": 0.148112,
+   "cold_device_update_s": 0.2717109,
+   "steady_n": 5,
+   "frame_median_s": 0.47332079999978305,
+   "frame_p25_s": 0.4728156000001036,
+   "frame_p75_s": 0.47977860000037253,
+   "frame_min_s": 0.46775979999983974,
+   "frame_max_s": 0.48343690000001516,
+   "C_depsgraph_s": 0.0001133000000663742,
+   "D_sync_s": 0.137664,
+   "E_device_update_s": 0.2445257,
+   "F_path_trace_s": 0.019509,
+   "cycles_total_s": 0.424742,
+   "blender_overhead_s": 0.047960300000037204,
+   "static_frame_median_s": 0.475271000000248,
+   "effective_fps": 2.1127319991017894,
+   "gap_30fps": 14.19962399999349,
+   "gap_60fps": 28.39924799998698,
+   "fps_cycles_only": 2.354370417806574,
+   "fps_path_trace_only": 51.25839356194577,
+   "logical_triangles": 2799134,
+   "unique_triangles": 228316,
+   "mesh_instances": 413,
+   "unique_evaluated_meshes": 35,
+   "objects": 63,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 4,
+   "file_size_mb": 5.451964378356934,
+   "cycles_mem_peak_mb": 826.0,
+   "gpu_mem_peak_delta_mib": 1809,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1114.1015625,
+   "gpu_temp_max_c": 52,
+   "gpu_sm_clock_median_mhz": 2662,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl02_instanced_spp001_pon",
+   "variant": "xl_2x2_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.010397999999895546,
+   "cold_frame_s": 0.4792176000000836,
+   "cold_setup_s": 0.3541,
+   "cold_sync_s": 0.147093,
+   "cold_device_update_s": 0.1832911,
+   "steady_n": 10,
+   "frame_median_s": 0.03653404999977283,
+   "frame_p25_s": 0.03642452500014315,
+   "frame_p75_s": 0.0371362500000032,
+   "frame_min_s": 0.035746300000027986,
+   "frame_max_s": 0.04057150000016918,
+   "C_depsgraph_s": 0.00010975000009239011,
+   "D_sync_s": 0.0007275000000000001,
+   "E_device_update_s": 0.0032772999999999986,
+   "F_path_trace_s": 0.019693000000000002,
+   "cycles_total_s": 0.03548055,
+   "blender_overhead_s": 0.0010275499999996933,
+   "static_frame_median_s": 0.03357670000013968,
+   "effective_fps": 27.371725828541262,
+   "gap_30fps": 1.096021499993185,
+   "gap_60fps": 2.19204299998637,
+   "fps_cycles_only": 28.184455990676582,
+   "fps_path_trace_only": 50.77946478444117,
+   "logical_triangles": 2799134,
+   "unique_triangles": 228316,
+   "mesh_instances": 413,
+   "unique_evaluated_meshes": 35,
+   "objects": 63,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 4,
+   "file_size_mb": 5.451964378356934,
+   "cycles_mem_peak_mb": 826.0,
+   "gpu_mem_peak_delta_mib": 1816,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1014.21875,
+   "gpu_temp_max_c": 52,
+   "gpu_sm_clock_median_mhz": 2910,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl02_instanced_spp064_poff",
+   "variant": "xl_2x2_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.010633799999595794,
+   "cold_frame_s": 1.129109100000278,
+   "cold_setup_s": 0.459773,
+   "cold_sync_s": 0.152563,
+   "cold_device_update_s": 0.283567,
+   "steady_n": 5,
+   "frame_median_s": 1.0741689000001315,
+   "frame_p25_s": 1.0723131999998259,
+   "frame_p75_s": 1.0760378999998466,
+   "frame_min_s": 1.0709160999999767,
+   "frame_max_s": 1.0818636000003607,
+   "C_depsgraph_s": 0.0001405000002705492,
+   "D_sync_s": 0.134114,
+   "E_device_update_s": 0.24610700000000005,
+   "F_path_trace_s": 0.619958,
+   "cycles_total_s": 1.02398,
+   "blender_overhead_s": 0.04822590000017146,
+   "static_frame_median_s": 1.075359699999808,
+   "effective_fps": 0.9309522925117991,
+   "gap_30fps": 32.225067000003946,
+   "gap_60fps": 64.45013400000789,
+   "fps_cycles_only": 0.9765815738588646,
+   "fps_path_trace_only": 1.6130124943947814,
+   "logical_triangles": 2799134,
+   "unique_triangles": 228316,
+   "mesh_instances": 413,
+   "unique_evaluated_meshes": 35,
+   "objects": 63,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 4,
+   "file_size_mb": 5.451964378356934,
+   "cycles_mem_peak_mb": 826.0,
+   "gpu_mem_peak_delta_mib": 1811,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1132.1484375,
+   "gpu_temp_max_c": 56,
+   "gpu_sm_clock_median_mhz": 2895,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl02_instanced_spp064_pon",
+   "variant": "xl_2x2_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.010579199999938282,
+   "cold_frame_s": 1.0977435999998306,
+   "cold_setup_s": 0.353646,
+   "cold_sync_s": 0.149834,
+   "cold_device_update_s": 0.18049099999999998,
+   "steady_n": 10,
+   "frame_median_s": 0.639760749999823,
+   "frame_p25_s": 0.6394038000003093,
+   "frame_p75_s": 0.6403238499997315,
+   "frame_min_s": 0.6390345999998317,
+   "frame_max_s": 0.6407404999999926,
+   "C_depsgraph_s": 0.00010789999987537158,
+   "D_sync_s": 0.0007223500000000001,
+   "E_device_update_s": 0.0032326499999999984,
+   "F_path_trace_s": 0.6226375,
+   "cycles_total_s": 0.63855,
+   "blender_overhead_s": 0.0010462499999158714,
+   "static_frame_median_s": 0.6358218000000306,
+   "effective_fps": 1.5630843248828201,
+   "gap_30fps": 19.19282249999469,
+   "gap_60fps": 38.38564499998938,
+   "fps_cycles_only": 1.5660480776759849,
+   "fps_path_trace_only": 1.6060709481841362,
+   "logical_triangles": 2799134,
+   "unique_triangles": 228316,
+   "mesh_instances": 413,
+   "unique_evaluated_meshes": 35,
+   "objects": 63,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 4,
+   "file_size_mb": 5.451964378356934,
+   "cycles_mem_peak_mb": 826.0,
+   "gpu_mem_peak_delta_mib": 1810,
+   "gpu_mem_baseline_mib": 2248,
+   "peak_working_set_mb": 1013.515625,
+   "gpu_temp_max_c": 59,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl02_realized_spp001_poff",
+   "variant": "xl_2x2_realized",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.021657799999957206,
+   "cold_frame_s": 2.9977050000002237,
+   "cold_setup_s": 2.902651,
+   "cold_sync_s": 2.32325,
+   "cold_device_update_s": 0.5558157000000001,
+   "steady_n": 5,
+   "frame_median_s": 2.8031057999996847,
+   "frame_p25_s": 2.789725499999804,
+   "frame_p75_s": 2.803153100000145,
+   "frame_min_s": 2.782282699999996,
+   "frame_max_s": 2.806132400000024,
+   "C_depsgraph_s": 0.00032820000024003093,
+   "D_sync_s": 2.15718,
+   "E_device_update_s": 0.5241742999999999,
+   "F_path_trace_s": 0.020597,
+   "cycles_total_s": 2.73319,
+   "blender_overhead_s": 0.0691554999996784,
+   "static_frame_median_s": 2.8046469000000798,
+   "effective_fps": 0.35674714810982605,
+   "gap_30fps": 84.09317399999054,
+   "gap_60fps": 168.18634799998108,
+   "fps_cycles_only": 0.3658728445516045,
+   "fps_path_trace_only": 48.550759819391175,
+   "logical_triangles": 2799134,
+   "unique_triangles": 1846912,
+   "mesh_instances": 413,
+   "unique_evaluated_meshes": 281,
+   "objects": 423,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 4,
+   "file_size_mb": 6.510680198669434,
+   "cycles_mem_peak_mb": 1108.0,
+   "gpu_mem_peak_delta_mib": 2187,
+   "gpu_mem_baseline_mib": 2257,
+   "peak_working_set_mb": 2921.83203125,
+   "gpu_temp_max_c": 44,
+   "gpu_sm_clock_median_mhz": 2625,
+   "bvh_tasks_steady": [
+    306
+   ]
+  },
+  {
+   "condition": "xl02_realized_spp001_pon",
+   "variant": "xl_2x2_realized",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.022198100000423437,
+   "cold_frame_s": 2.9125871999999617,
+   "cold_setup_s": 2.7767779999999997,
+   "cold_sync_s": 2.32171,
+   "cold_device_update_s": 0.4313926000000001,
+   "steady_n": 10,
+   "frame_median_s": 0.0380731499999456,
+   "frame_p25_s": 0.03789740000001984,
+   "frame_p75_s": 0.0382472000000007,
+   "frame_min_s": 0.037271099999998114,
+   "frame_max_s": 0.03879400000005262,
+   "C_depsgraph_s": 0.00030469999978777196,
+   "D_sync_s": 0.0010746,
+   "E_device_update_s": 0.0032829499999999985,
+   "F_path_trace_s": 0.0198515,
+   "cycles_total_s": 0.036442699999999995,
+   "blender_overhead_s": 0.0013337999999433643,
+   "static_frame_median_s": 0.0348466999998891,
+   "effective_fps": 26.26522890807377,
+   "gap_30fps": 1.142194499998368,
+   "gap_60fps": 2.284388999996736,
+   "fps_cycles_only": 27.440337845439558,
+   "fps_path_trace_only": 50.37402715160063,
+   "logical_triangles": 2799134,
+   "unique_triangles": 1846912,
+   "mesh_instances": 413,
+   "unique_evaluated_meshes": 281,
+   "objects": 423,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 4,
+   "file_size_mb": 6.510680198669434,
+   "cycles_mem_peak_mb": 1108.0,
+   "gpu_mem_peak_delta_mib": 2185,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 3964.625,
+   "gpu_temp_max_c": 46,
+   "gpu_sm_clock_median_mhz": 2857,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl02_realized_spp064_poff",
+   "variant": "xl_2x2_realized",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.021933200000148645,
+   "cold_frame_s": 3.577904899999794,
+   "cold_setup_s": 2.884811,
+   "cold_sync_s": 2.30491,
+   "cold_device_update_s": 0.5564490000000002,
+   "steady_n": 5,
+   "frame_median_s": 3.3948278000002574,
+   "frame_p25_s": 3.3946820000001026,
+   "frame_p75_s": 3.4095870999999534,
+   "frame_min_s": 3.3814320000001317,
+   "frame_max_s": 3.4158346999997775,
+   "C_depsgraph_s": 0.0003179999998792482,
+   "D_sync_s": 2.15097,
+   "E_device_update_s": 0.5282400000000003,
+   "F_path_trace_s": 0.622547,
+   "cycles_total_s": 3.32242,
+   "blender_overhead_s": 0.07208980000037801,
+   "static_frame_median_s": 3.398067600000104,
+   "effective_fps": 0.29456575087547127,
+   "gap_30fps": 101.84483400000771,
+   "gap_60fps": 203.68966800001542,
+   "fps_cycles_only": 0.3009854262856592,
+   "fps_path_trace_only": 1.6063044236017523,
+   "logical_triangles": 2799134,
+   "unique_triangles": 1846912,
+   "mesh_instances": 413,
+   "unique_evaluated_meshes": 281,
+   "objects": 423,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 4,
+   "file_size_mb": 6.510680198669434,
+   "cycles_mem_peak_mb": 1108.0,
+   "gpu_mem_peak_delta_mib": 2107,
+   "gpu_mem_baseline_mib": 2251,
+   "peak_working_set_mb": 2914.76171875,
+   "gpu_temp_max_c": 48,
+   "gpu_sm_clock_median_mhz": 2902,
+   "bvh_tasks_steady": [
+    306
+   ]
+  },
+  {
+   "condition": "xl02_realized_spp064_pon",
+   "variant": "xl_2x2_realized",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.023223699999562086,
+   "cold_frame_s": 3.5287194000002273,
+   "cold_setup_s": 2.7750009999999996,
+   "cold_sync_s": 2.32192,
+   "cold_device_update_s": 0.4296089999999997,
+   "steady_n": 10,
+   "frame_median_s": 0.6404931500001112,
+   "frame_p25_s": 0.6396113500001093,
+   "frame_p75_s": 0.6414359499998454,
+   "frame_min_s": 0.6394193999999516,
+   "frame_max_s": 0.6422976999997445,
+   "C_depsgraph_s": 0.0003169500000694825,
+   "D_sync_s": 0.0010709,
+   "E_device_update_s": 0.003271300000000029,
+   "F_path_trace_s": 0.6223825000000001,
+   "cycles_total_s": 0.6387935,
+   "blender_overhead_s": 0.0012985499999366157,
+   "static_frame_median_s": 0.6383708000003026,
+   "effective_fps": 1.5612969475158733,
+   "gap_30fps": 19.214794500003336,
+   "gap_60fps": 38.42958900000667,
+   "fps_cycles_only": 1.5654511199628676,
+   "fps_path_trace_only": 1.606728980972312,
+   "logical_triangles": 2799134,
+   "unique_triangles": 1846912,
+   "mesh_instances": 413,
+   "unique_evaluated_meshes": 281,
+   "objects": 423,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 4,
+   "file_size_mb": 6.510680198669434,
+   "cycles_mem_peak_mb": 1108.0,
+   "gpu_mem_peak_delta_mib": 2047,
+   "gpu_mem_baseline_mib": 2331,
+   "peak_working_set_mb": 3965.3203125,
+   "gpu_temp_max_c": 52,
+   "gpu_sm_clock_median_mhz": 2895,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl04_instanced_spp001_poff",
+   "variant": "xl_4x4_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.010956000000078348,
+   "cold_frame_s": 0.541997899999842,
+   "cold_setup_s": 0.47097500000000003,
+   "cold_sync_s": 0.149327,
+   "cold_device_update_s": 0.29790030000000006,
+   "steady_n": 5,
+   "frame_median_s": 0.4801136000000952,
+   "frame_p25_s": 0.48002130000031684,
+   "frame_p75_s": 0.4860822000000553,
+   "frame_min_s": 0.47591879999981757,
+   "frame_max_s": 0.49577050000016243,
+   "C_depsgraph_s": 0.00013540000009015785,
+   "D_sync_s": 0.138983,
+   "E_device_update_s": 0.2510198,
+   "F_path_trace_s": 0.020799,
+   "cycles_total_s": 0.434802,
+   "blender_overhead_s": 0.04802769999970258,
+   "static_frame_median_s": 0.48925240000016856,
+   "effective_fps": 2.0828403944395695,
+   "gap_30fps": 14.403408000002853,
+   "gap_60fps": 28.806816000005707,
+   "fps_cycles_only": 2.299897424574864,
+   "fps_path_trace_only": 48.079234578585506,
+   "logical_triangles": 11196470,
+   "unique_triangles": 228316,
+   "mesh_instances": 1649,
+   "unique_evaluated_meshes": 35,
+   "objects": 99,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 16,
+   "file_size_mb": 5.5191755294799805,
+   "cycles_mem_peak_mb": 831.0,
+   "gpu_mem_peak_delta_mib": 1817,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1129.0859375,
+   "gpu_temp_max_c": 52,
+   "gpu_sm_clock_median_mhz": 2662,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl04_instanced_spp001_pon",
+   "variant": "xl_4x4_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.011297999999897002,
+   "cold_frame_s": 0.48927450000019235,
+   "cold_setup_s": 0.35625999999999997,
+   "cold_sync_s": 0.150755,
+   "cold_device_update_s": 0.1817538,
+   "steady_n": 10,
+   "frame_median_s": 0.04344935000017358,
+   "frame_p25_s": 0.043003174999967086,
+   "frame_p75_s": 0.04381577500021194,
+   "frame_min_s": 0.041652500000054715,
+   "frame_max_s": 0.04541130000006888,
+   "C_depsgraph_s": 0.00013650000005327456,
+   "D_sync_s": 0.00191695,
+   "E_device_update_s": 0.0074496000000000015,
+   "F_path_trace_s": 0.020278499999999998,
+   "cycles_total_s": 0.0422263,
+   "blender_overhead_s": 0.0010948499999782688,
+   "static_frame_median_s": 0.0359267999997428,
+   "effective_fps": 23.015304026320415,
+   "gap_30fps": 1.3034805000052074,
+   "gap_60fps": 2.606961000010415,
+   "fps_cycles_only": 23.68192335108688,
+   "fps_path_trace_only": 49.31331212860912,
+   "logical_triangles": 11196470,
+   "unique_triangles": 228316,
+   "mesh_instances": 1649,
+   "unique_evaluated_meshes": 35,
+   "objects": 99,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 16,
+   "file_size_mb": 5.5191755294799805,
+   "cycles_mem_peak_mb": 831.0,
+   "gpu_mem_peak_delta_mib": 1813,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1019.79296875,
+   "gpu_temp_max_c": 51,
+   "gpu_sm_clock_median_mhz": 2910,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl04_instanced_spp064_poff",
+   "variant": "xl_4x4_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.011442500000157452,
+   "cold_frame_s": 1.0936117999999624,
+   "cold_setup_s": 0.4663330000000001,
+   "cold_sync_s": 0.153204,
+   "cold_device_update_s": 0.2892140000000001,
+   "steady_n": 5,
+   "frame_median_s": 1.0390363999999863,
+   "frame_p25_s": 1.0365399000002071,
+   "frame_p75_s": 1.0423974000000271,
+   "frame_min_s": 1.0348942999999053,
+   "frame_max_s": 1.0463509000001068,
+   "C_depsgraph_s": 0.0001262999999198655,
+   "D_sync_s": 0.138506,
+   "E_device_update_s": 0.250446,
+   "F_path_trace_s": 0.580435,
+   "cycles_total_s": 0.990667,
+   "blender_overhead_s": 0.048244699999971496,
+   "static_frame_median_s": 1.0380088000001706,
+   "effective_fps": 0.9624301901261719,
+   "gap_30fps": 31.171091999999586,
+   "gap_60fps": 62.34218399999917,
+   "fps_cycles_only": 1.0094209254976698,
+   "fps_path_trace_only": 1.7228457966869675,
+   "logical_triangles": 11196470,
+   "unique_triangles": 228316,
+   "mesh_instances": 1649,
+   "unique_evaluated_meshes": 35,
+   "objects": 99,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 16,
+   "file_size_mb": 5.5191755294799805,
+   "cycles_mem_peak_mb": 831.0,
+   "gpu_mem_peak_delta_mib": 1817,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1130.2890625,
+   "gpu_temp_max_c": 54,
+   "gpu_sm_clock_median_mhz": 2895,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl04_instanced_spp064_pon",
+   "variant": "xl_4x4_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.011040499999580788,
+   "cold_frame_s": 1.0616688000000067,
+   "cold_setup_s": 0.35985599999999995,
+   "cold_sync_s": 0.153628,
+   "cold_device_update_s": 0.18226299999999995,
+   "steady_n": 10,
+   "frame_median_s": 0.6037299500001154,
+   "frame_p25_s": 0.6034449749997748,
+   "frame_p75_s": 0.6045179749999079,
+   "frame_min_s": 0.6026433000001816,
+   "frame_max_s": 0.6049729000001207,
+   "C_depsgraph_s": 0.0001338999998097279,
+   "D_sync_s": 0.00191655,
+   "E_device_update_s": 0.00714155000000001,
+   "F_path_trace_s": 0.5813765,
+   "cycles_total_s": 0.6025134999999999,
+   "blender_overhead_s": 0.0011308000001780671,
+   "static_frame_median_s": 0.5970996999999443,
+   "effective_fps": 1.6563697063559772,
+   "gap_30fps": 18.111898500003463,
+   "gap_60fps": 36.223797000006925,
+   "fps_cycles_only": 1.6597138487353398,
+   "fps_path_trace_only": 1.7200557642078758,
+   "logical_triangles": 11196470,
+   "unique_triangles": 228316,
+   "mesh_instances": 1649,
+   "unique_evaluated_meshes": 35,
+   "objects": 99,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 16,
+   "file_size_mb": 5.5191755294799805,
+   "cycles_mem_peak_mb": 831.0,
+   "gpu_mem_peak_delta_mib": 1821,
+   "gpu_mem_baseline_mib": 2243,
+   "peak_working_set_mb": 1020.9453125,
+   "gpu_temp_max_c": 57,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl04_realized_spp001_poff",
+   "variant": "xl_4x4_realized",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.1400405999997929,
+   "cold_frame_s": 13.200789200000145,
+   "cold_setup_s": 12.951486,
+   "cold_sync_s": 11.1391,
+   "cold_device_update_s": 1.7888070000000003,
+   "steady_n": 5,
+   "frame_median_s": 12.878360100000009,
+   "frame_p25_s": 12.769949200000156,
+   "frame_p75_s": 12.914610799999991,
+   "frame_min_s": 12.686716299999716,
+   "frame_max_s": 13.077691699999832,
+   "C_depsgraph_s": 0.001533600000129809,
+   "D_sync_s": 10.7386,
+   "E_device_update_s": 1.8228065999999998,
+   "F_path_trace_s": 0.022712,
+   "cycles_total_s": 12.6243,
+   "blender_overhead_s": 0.2483365000001072,
+   "static_frame_median_s": 12.970917400000417,
+   "effective_fps": 0.07764963801563518,
+   "gap_30fps": 386.35080300000027,
+   "gap_60fps": 772.7016060000005,
+   "fps_cycles_only": 0.0792123127618957,
+   "fps_path_trace_only": 44.02958788305742,
+   "logical_triangles": 11196470,
+   "unique_triangles": 8321296,
+   "mesh_instances": 1649,
+   "unique_evaluated_meshes": 1265,
+   "objects": 1899,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 16,
+   "file_size_mb": 10.81275463104248,
+   "cycles_mem_peak_mb": 2232.0,
+   "gpu_mem_peak_delta_mib": 3297,
+   "gpu_mem_baseline_mib": 2619,
+   "peak_working_set_mb": 11216.01953125,
+   "gpu_temp_max_c": 47,
+   "gpu_sm_clock_median_mhz": 2670,
+   "bvh_tasks_steady": [
+    1386
+   ]
+  },
+  {
+   "condition": "xl04_realized_spp001_pon",
+   "variant": "xl_4x4_realized",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.07706069999994725,
+   "cold_frame_s": 12.85677749999968,
+   "cold_setup_s": 12.626437,
+   "cold_sync_s": 11.046,
+   "cold_device_update_s": 1.5570319000000001,
+   "steady_n": 10,
+   "frame_median_s": 0.04828234999990855,
+   "frame_p25_s": 0.048101575000032426,
+   "frame_p75_s": 0.048654974999749356,
+   "frame_min_s": 0.047583400000348774,
+   "frame_max_s": 0.04899329999989277,
+   "C_depsgraph_s": 0.001459500000009939,
+   "D_sync_s": 0.00361015,
+   "E_device_update_s": 0.008073650000000002,
+   "F_path_trace_s": 0.020409,
+   "cycles_total_s": 0.0442525,
+   "blender_overhead_s": 0.0025980999999519923,
+   "static_frame_median_s": 0.04061469999987821,
+   "effective_fps": 20.711502236363685,
+   "gap_30fps": 1.4484704999972564,
+   "gap_60fps": 2.896940999994513,
+   "fps_cycles_only": 22.597593356307552,
+   "fps_path_trace_only": 48.99799108236562,
+   "logical_triangles": 11196470,
+   "unique_triangles": 8321296,
+   "mesh_instances": 1649,
+   "unique_evaluated_meshes": 1265,
+   "objects": 1899,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 16,
+   "file_size_mb": 10.81275463104248,
+   "cycles_mem_peak_mb": 2232.0,
+   "gpu_mem_peak_delta_mib": 3335,
+   "gpu_mem_baseline_mib": 2247,
+   "peak_working_set_mb": 15518.265625,
+   "gpu_temp_max_c": 41,
+   "gpu_sm_clock_median_mhz": 2610,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl04_realized_spp064_poff",
+   "variant": "xl_4x4_realized",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.1023630999998204,
+   "cold_frame_s": 13.828027499999735,
+   "cold_setup_s": 12.966279,
+   "cold_sync_s": 11.1681,
+   "cold_device_update_s": 1.7744730000000004,
+   "steady_n": 5,
+   "frame_median_s": 13.192866400000185,
+   "frame_p25_s": 13.157274499999858,
+   "frame_p75_s": 13.194399099999828,
+   "frame_min_s": 13.129420899999786,
+   "frame_max_s": 13.236734199999773,
+   "C_depsgraph_s": 0.0016147999999702733,
+   "D_sync_s": 10.5928,
+   "E_device_update_s": 1.762235999999998,
+   "F_path_trace_s": 0.618148,
+   "cycles_total_s": 12.9809,
+   "blender_overhead_s": 0.21030239999983813,
+   "static_frame_median_s": 13.262703000000329,
+   "effective_fps": 0.07579853912565855,
+   "gap_30fps": 395.78599200000554,
+   "gap_60fps": 791.5719840000111,
+   "fps_cycles_only": 0.07703626096803766,
+   "fps_path_trace_only": 1.6177355584746693,
+   "logical_triangles": 11196470,
+   "unique_triangles": 8321296,
+   "mesh_instances": 1649,
+   "unique_evaluated_meshes": 1265,
+   "objects": 1899,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 16,
+   "file_size_mb": 10.81275463104248,
+   "cycles_mem_peak_mb": 2232.0,
+   "gpu_mem_peak_delta_mib": 3313,
+   "gpu_mem_baseline_mib": 2544,
+   "peak_working_set_mb": 11218.09765625,
+   "gpu_temp_max_c": 56,
+   "gpu_sm_clock_median_mhz": 2670,
+   "bvh_tasks_steady": [
+    1386
+   ]
+  },
+  {
+   "condition": "xl04_realized_spp064_pon",
+   "variant": "xl_4x4_realized",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.09405769999966651,
+   "cold_frame_s": 13.740384100000028,
+   "cold_setup_s": 12.880584,
+   "cold_sync_s": 11.3214,
+   "cold_device_update_s": 1.536601000000001,
+   "steady_n": 10,
+   "frame_median_s": 0.6686836500000481,
+   "frame_p25_s": 0.6638668500000904,
+   "frame_p75_s": 0.677549200000044,
+   "frame_min_s": 0.6370428000000175,
+   "frame_max_s": 0.6872714000000997,
+   "C_depsgraph_s": 0.0013522499998543935,
+   "D_sync_s": 0.00359855,
+   "E_device_update_s": 0.008416999999999945,
+   "F_path_trace_s": 0.6408,
+   "cycles_total_s": 0.6648514999999999,
+   "blender_overhead_s": 0.0025033000000437844,
+   "static_frame_median_s": 0.6856394000001274,
+   "effective_fps": 1.495475476333133,
+   "gap_30fps": 20.060509500001444,
+   "gap_60fps": 40.12101900000289,
+   "fps_cycles_only": 1.5040952754111259,
+   "fps_path_trace_only": 1.560549313358302,
+   "logical_triangles": 11196470,
+   "unique_triangles": 8321296,
+   "mesh_instances": 1649,
+   "unique_evaluated_meshes": 1265,
+   "objects": 1899,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 16,
+   "file_size_mb": 10.81275463104248,
+   "cycles_mem_peak_mb": 2232.0,
+   "gpu_mem_peak_delta_mib": 3552,
+   "gpu_mem_baseline_mib": 2364,
+   "peak_working_set_mb": 15515.95703125,
+   "gpu_temp_max_c": 50,
+   "gpu_sm_clock_median_mhz": 2685,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl08_instanced_spp001_poff",
+   "variant": "xl_8x8_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.014048099999854458,
+   "cold_frame_s": 0.5594931999999062,
+   "cold_setup_s": 0.488456,
+   "cold_sync_s": 0.156222,
+   "cold_device_update_s": 0.30827079999999996,
+   "steady_n": 5,
+   "frame_median_s": 0.5129274999999325,
+   "frame_p25_s": 0.5091938000000482,
+   "frame_p75_s": 0.5139815000002272,
+   "frame_min_s": 0.5084277000000839,
+   "frame_max_s": 0.5144564000001992,
+   "C_depsgraph_s": 0.00020930000027874485,
+   "D_sync_s": 0.14512,
+   "E_device_update_s": 0.27313810000000005,
+   "F_path_trace_s": 0.017535,
+   "cycles_total_s": 0.460216,
+   "blender_overhead_s": 0.0517651999999485,
+   "static_frame_median_s": 0.5116714999999203,
+   "effective_fps": 1.9495932661051154,
+   "gap_30fps": 15.387824999997973,
+   "gap_60fps": 30.775649999995945,
+   "fps_cycles_only": 2.1728927286317727,
+   "fps_path_trace_only": 57.02879954376961,
+   "logical_triangles": 44785814,
+   "unique_triangles": 228316,
+   "mesh_instances": 6593,
+   "unique_evaluated_meshes": 35,
+   "objects": 243,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 64,
+   "file_size_mb": 5.788020133972168,
+   "cycles_mem_peak_mb": 852.0,
+   "gpu_mem_peak_delta_mib": 1835,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1158.75,
+   "gpu_temp_max_c": 55,
+   "gpu_sm_clock_median_mhz": 2707,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl08_instanced_spp001_pon",
+   "variant": "xl_8x8_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.014653900000212161,
+   "cold_frame_s": 0.5213171999998849,
+   "cold_setup_s": 0.385354,
+   "cold_sync_s": 0.158402,
+   "cold_device_update_s": 0.2033891,
+   "steady_n": 10,
+   "frame_median_s": 0.06224789999987479,
+   "frame_p25_s": 0.06148967499996161,
+   "frame_p75_s": 0.06261582499996621,
+   "frame_min_s": 0.06127909999986514,
+   "frame_max_s": 0.06624830000009752,
+   "C_depsgraph_s": 0.0001990000000660075,
+   "D_sync_s": 0.00656315,
+   "E_device_update_s": 0.02457255,
+   "F_path_trace_s": 0.0171725,
+   "cycles_total_s": 0.06100975,
+   "blender_overhead_s": 0.0011371999998592737,
+   "static_frame_median_s": 0.03815279999980703,
+   "effective_fps": 16.064798973170365,
+   "gap_30fps": 1.8674369999962435,
+   "gap_60fps": 3.734873999992487,
+   "fps_cycles_only": 16.390822778326413,
+   "fps_path_trace_only": 58.23263939438055,
+   "logical_triangles": 44785814,
+   "unique_triangles": 228316,
+   "mesh_instances": 6593,
+   "unique_evaluated_meshes": 35,
+   "objects": 243,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 64,
+   "file_size_mb": 5.788020133972168,
+   "cycles_mem_peak_mb": 852.0,
+   "gpu_mem_peak_delta_mib": 1835,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1050.77734375,
+   "gpu_temp_max_c": 48,
+   "gpu_sm_clock_median_mhz": 2910,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl08_instanced_spp064_poff",
+   "variant": "xl_8x8_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.014159099999687896,
+   "cold_frame_s": 1.0095746000001782,
+   "cold_setup_s": 0.502394,
+   "cold_sync_s": 0.156264,
+   "cold_device_update_s": 0.322137,
+   "steady_n": 5,
+   "frame_median_s": 0.9477508999998463,
+   "frame_p25_s": 0.9475068000001556,
+   "frame_p75_s": 0.9528448999999455,
+   "frame_min_s": 0.9452224999999999,
+   "frame_max_s": 0.9538468999999168,
+   "C_depsgraph_s": 0.0002028000003519992,
+   "D_sync_s": 0.143612,
+   "E_device_update_s": 0.27549499999999993,
+   "F_path_trace_s": 0.454173,
+   "cycles_total_s": 0.898592,
+   "blender_overhead_s": 0.0501289999999639,
+   "static_frame_median_s": 0.9448663000002853,
+   "effective_fps": 1.0551295704389858,
+   "gap_30fps": 28.432526999995385,
+   "gap_60fps": 56.86505399999077,
+   "fps_cycles_only": 1.1128521064064671,
+   "fps_path_trace_only": 2.2018041583273336,
+   "logical_triangles": 44785814,
+   "unique_triangles": 228316,
+   "mesh_instances": 6593,
+   "unique_evaluated_meshes": 35,
+   "objects": 243,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 64,
+   "file_size_mb": 5.788020133972168,
+   "cycles_mem_peak_mb": 852.0,
+   "gpu_mem_peak_delta_mib": 1837,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1158.453125,
+   "gpu_temp_max_c": 53,
+   "gpu_sm_clock_median_mhz": 2902,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl08_instanced_spp064_pon",
+   "variant": "xl_8x8_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.01432040000008783,
+   "cold_frame_s": 0.9554121999999552,
+   "cold_setup_s": 0.389955,
+   "cold_sync_s": 0.160948,
+   "cold_device_update_s": 0.20491799999999996,
+   "steady_n": 10,
+   "frame_median_s": 0.4994782999997369,
+   "frame_p25_s": 0.4992910999999367,
+   "frame_p75_s": 0.49950347500021053,
+   "frame_min_s": 0.4989863000000696,
+   "frame_max_s": 0.5002227999998468,
+   "C_depsgraph_s": 0.0001829499999530526,
+   "D_sync_s": 0.0065269,
+   "E_device_update_s": 0.02448035000000001,
+   "F_path_trace_s": 0.455175,
+   "cycles_total_s": 0.4980965,
+   "blender_overhead_s": 0.0011708999998513159,
+   "static_frame_median_s": 0.47549579999986236,
+   "effective_fps": 2.002088979642412,
+   "gap_30fps": 14.984348999992106,
+   "gap_60fps": 29.96869799998421,
+   "fps_cycles_only": 2.0076430972713117,
+   "fps_path_trace_only": 2.1969572142582523,
+   "logical_triangles": 44785814,
+   "unique_triangles": 228316,
+   "mesh_instances": 6593,
+   "unique_evaluated_meshes": 35,
+   "objects": 243,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 64,
+   "file_size_mb": 5.788020133972168,
+   "cycles_mem_peak_mb": 852.0,
+   "gpu_mem_peak_delta_mib": 1836,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1049.5546875,
+   "gpu_temp_max_c": 55,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl08_realized_spp001_poff",
+   "variant": "xl_8x8_realized",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.3799228000002586,
+   "cold_frame_s": 56.4032943000002,
+   "cold_setup_s": 54.918586,
+   "cold_sync_s": 47.2029,
+   "cold_device_update_s": 7.692523599999994,
+   "steady_n": 5,
+   "frame_median_s": 54.12121939999997,
+   "frame_p25_s": 54.022847100000035,
+   "frame_p75_s": 54.31325079999988,
+   "frame_min_s": 53.91174850000061,
+   "frame_max_s": 54.72250940000049,
+   "C_depsgraph_s": 0.008635899999717367,
+   "D_sync_s": 45.6686,
+   "E_device_update_s": 6.957166599999994,
+   "F_path_trace_s": 0.019725,
+   "cycles_total_s": 52.7661,
+   "blender_overhead_s": 1.3464835000002537,
+   "static_frame_median_s": 53.871852900000704,
+   "effective_fps": 0.01847704118802616,
+   "gap_30fps": 1623.636581999999,
+   "gap_60fps": 3247.273163999998,
+   "fps_cycles_only": 0.01895156170344217,
+   "fps_path_trace_only": 50.69708491761724,
+   "logical_triangles": 44785814,
+   "unique_triangles": 34218832,
+   "mesh_instances": 6593,
+   "unique_evaluated_meshes": 5201,
+   "objects": 7803,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 64,
+   "file_size_mb": 28.021052360534668,
+   "cycles_mem_peak_mb": 6697.0,
+   "gpu_mem_peak_delta_mib": 7673,
+   "gpu_mem_baseline_mib": 2628,
+   "peak_working_set_mb": 43925.6484375,
+   "gpu_temp_max_c": 50,
+   "gpu_sm_clock_median_mhz": 840,
+   "bvh_tasks_steady": [
+    5706
+   ]
+  },
+  {
+   "condition": "xl08_realized_spp001_pon",
+   "variant": "xl_8x8_realized",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.3908618000000388,
+   "cold_frame_s": 54.696409499999845,
+   "cold_setup_s": 54.057296,
+   "cold_sync_s": 47.2531,
+   "cold_device_update_s": 6.744087199999996,
+   "steady_n": 10,
+   "frame_median_s": 0.08849269999996068,
+   "frame_p25_s": 0.08736817499993776,
+   "frame_p75_s": 0.08962575000009565,
+   "frame_min_s": 0.08649450000029901,
+   "frame_max_s": 0.10148639999988518,
+   "C_depsgraph_s": 0.005541650000168374,
+   "D_sync_s": 0.014851550000000002,
+   "E_device_update_s": 0.028778050000000003,
+   "F_path_trace_s": 0.019477500000000002,
+   "cycles_total_s": 0.07520695,
+   "blender_overhead_s": 0.006993600000021735,
+   "static_frame_median_s": 0.05981000000019776,
+   "effective_fps": 11.30036714893369,
+   "gap_30fps": 2.6547809999988203,
+   "gap_60fps": 5.309561999997641,
+   "fps_cycles_only": 13.296643461807719,
+   "fps_path_trace_only": 51.341291233474514,
+   "logical_triangles": 44785814,
+   "unique_triangles": 34218832,
+   "mesh_instances": 6593,
+   "unique_evaluated_meshes": 5201,
+   "objects": 7803,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 64,
+   "file_size_mb": 28.021052360534668,
+   "cycles_mem_peak_mb": 6697.0,
+   "gpu_mem_peak_delta_mib": 7787,
+   "gpu_mem_baseline_mib": 2326,
+   "peak_working_set_mb": 51284.96875,
+   "gpu_temp_max_c": 49,
+   "gpu_sm_clock_median_mhz": 1245,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl08_realized_spp064_poff",
+   "variant": "xl_8x8_realized",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.3594464000007065,
+   "cold_frame_s": 54.497475699999995,
+   "cold_setup_s": 52.6883,
+   "cold_sync_s": 45.9311,
+   "cold_device_update_s": 6.733238,
+   "steady_n": 5,
+   "frame_median_s": 54.076362800000425,
+   "frame_p25_s": 54.0292730000001,
+   "frame_p75_s": 54.1758260000006,
+   "frame_min_s": 53.744419599999674,
+   "frame_max_s": 54.37892290000036,
+   "C_depsgraph_s": 0.010527100000217615,
+   "D_sync_s": 45.3299,
+   "E_device_update_s": 6.743992999999996,
+   "F_path_trace_s": 0.482772,
+   "cycles_total_s": 52.6563,
+   "blender_overhead_s": 1.3624458999998836,
+   "static_frame_median_s": 54.37648950000039,
+   "effective_fps": 0.018492367981523938,
+   "gap_30fps": 1622.2908840000125,
+   "gap_60fps": 3244.581768000025,
+   "fps_cycles_only": 0.01899107988977577,
+   "fps_path_trace_only": 2.0713711648562882,
+   "logical_triangles": 44785814,
+   "unique_triangles": 34218832,
+   "mesh_instances": 6593,
+   "unique_evaluated_meshes": 5201,
+   "objects": 7803,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 64,
+   "file_size_mb": 28.021052360534668,
+   "cycles_mem_peak_mb": 6697.0,
+   "gpu_mem_peak_delta_mib": 7737,
+   "gpu_mem_baseline_mib": 2460,
+   "peak_working_set_mb": 44017.90625,
+   "gpu_temp_max_c": 53,
+   "gpu_sm_clock_median_mhz": 802,
+   "bvh_tasks_steady": [
+    5706
+   ]
+  },
+  {
+   "condition": "xl08_realized_spp064_pon",
+   "variant": "xl_8x8_realized",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.3818269999997028,
+   "cold_frame_s": 56.63444179999988,
+   "cold_setup_s": 55.405667,
+   "cold_sync_s": 48.9016,
+   "cold_device_update_s": 6.463724999999997,
+   "steady_n": 10,
+   "frame_median_s": 0.5631537000001572,
+   "frame_p25_s": 0.5611533999999665,
+   "frame_p75_s": 0.565959650000309,
+   "frame_min_s": 0.5593625999999858,
+   "frame_max_s": 0.5700335999999879,
+   "C_depsgraph_s": 0.005453550000083851,
+   "D_sync_s": 0.014933450000000001,
+   "E_device_update_s": 0.028782050000000017,
+   "F_path_trace_s": 0.4938005,
+   "cycles_total_s": 0.5501645,
+   "blender_overhead_s": 0.006941200000248338,
+   "static_frame_median_s": 0.536908399999902,
+   "effective_fps": 1.7757141611601253,
+   "gap_30fps": 16.894611000004716,
+   "gap_60fps": 33.78922200000943,
+   "fps_cycles_only": 1.8176381791264251,
+   "fps_path_trace_only": 2.025109330589985,
+   "logical_triangles": 44785814,
+   "unique_triangles": 34218832,
+   "mesh_instances": 6593,
+   "unique_evaluated_meshes": 5201,
+   "objects": 7803,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 64,
+   "file_size_mb": 28.021052360534668,
+   "cycles_mem_peak_mb": 6697.0,
+   "gpu_mem_peak_delta_mib": 7734,
+   "gpu_mem_baseline_mib": 2393,
+   "peak_working_set_mb": 54366.140625,
+   "gpu_temp_max_c": 57,
+   "gpu_sm_clock_median_mhz": 1282,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl12_realized_spp001_poff",
+   "variant": "xl_12x12_realized",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.8932635999999547,
+   "cold_frame_s": 198.39027370000076,
+   "cold_setup_s": 193.26380899999998,
+   "cold_sync_s": 127.411,
+   "cold_device_update_s": 65.8073115,
+   "steady_n": 5,
+   "frame_median_s": 198.23539960000016,
+   "frame_p25_s": 196.84837640000023,
+   "frame_p75_s": 203.97100940000018,
+   "frame_min_s": 196.40033829999993,
+   "frame_max_s": 204.26270329999988,
+   "C_depsgraph_s": 0.16141610000067885,
+   "D_sync_s": 129.314,
+   "E_device_update_s": 63.88855960000001,
+   "F_path_trace_s": 0.020339,
+   "cycles_total_s": 193.182,
+   "blender_overhead_s": 4.601922199999251,
+   "static_frame_median_s": 194.76102360000004,
+   "effective_fps": 0.005044507701539696,
+   "gap_30fps": 5947.061988000005,
+   "gap_60fps": 11894.12397600001,
+   "fps_cycles_only": 0.005176465716267562,
+   "fps_path_trace_only": 49.16662569447859,
+   "logical_triangles": 100768054,
+   "unique_triangles": 77381392,
+   "mesh_instances": 14833,
+   "unique_evaluated_meshes": 11761,
+   "objects": 17643,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 144,
+   "file_size_mb": 56.70154857635498,
+   "cycles_mem_peak_mb": 14108.0,
+   "gpu_mem_peak_delta_mib": 13486,
+   "gpu_mem_baseline_mib": 2345,
+   "peak_working_set_mb": 57778.640625,
+   "gpu_temp_max_c": 44,
+   "gpu_sm_clock_median_mhz": 180,
+   "bvh_tasks_steady": [
+    12906
+   ]
+  },
+  {
+   "condition": "xl12_realized_spp001_pon",
+   "variant": "xl_12x12_realized",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.9773054000006596,
+   "cold_frame_s": 150.47001499999988,
+   "cold_setup_s": 148.637099,
+   "cold_sync_s": 119.895,
+   "cold_device_update_s": 28.70061170000001,
+   "steady_n": 10,
+   "frame_median_s": 0.16994084999987535,
+   "frame_p25_s": 0.16889125000011518,
+   "frame_p75_s": 0.1711755999997422,
+   "frame_min_s": 0.16721849999976257,
+   "frame_max_s": 0.17246609999983775,
+   "C_depsgraph_s": 0.015130349999708415,
+   "D_sync_s": 0.03737225,
+   "E_device_update_s": 0.06346765,
+   "F_path_trace_s": 0.021608000000000002,
+   "cycles_total_s": 0.13475199999999998,
+   "blender_overhead_s": 0.01976690000006083,
+   "static_frame_median_s": 0.10951959999965766,
+   "effective_fps": 5.884400366367083,
+   "gap_30fps": 5.098225499996261,
+   "gap_60fps": 10.196450999992521,
+   "fps_cycles_only": 7.42104013298504,
+   "fps_path_trace_only": 46.27915586819696,
+   "logical_triangles": 100768054,
+   "unique_triangles": 77381392,
+   "mesh_instances": 14833,
+   "unique_evaluated_meshes": 11761,
+   "objects": 17643,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 144,
+   "file_size_mb": 56.70154857635498,
+   "cycles_mem_peak_mb": 14108.0,
+   "gpu_mem_peak_delta_mib": 12326,
+   "gpu_mem_baseline_mib": 2459,
+   "peak_working_set_mb": 56781.8359375,
+   "gpu_temp_max_c": 44,
+   "gpu_sm_clock_median_mhz": 202,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl12_realized_spp064_poff",
+   "variant": "xl_12x12_realized",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.8216274999995221,
+   "cold_frame_s": 197.87121910000042,
+   "cold_setup_s": 192.441853,
+   "cold_sync_s": 132.09,
+   "cold_device_update_s": 60.291691000000014,
+   "steady_n": 5,
+   "frame_median_s": 183.17511150000064,
+   "frame_p25_s": 182.9261420999992,
+   "frame_p75_s": 187.08833520000007,
+   "frame_min_s": 175.48240140000053,
+   "frame_max_s": 192.31990000000042,
+   "C_depsgraph_s": 0.12232740000035847,
+   "D_sync_s": 119.808,
+   "E_device_update_s": 59.044163999999995,
+   "F_path_trace_s": 0.484635,
+   "cycles_total_s": 178.946,
+   "blender_overhead_s": 4.055007799999714,
+   "static_frame_median_s": 187.45275539999966,
+   "effective_fps": 0.0054592569471426065,
+   "gap_30fps": 5495.253345000019,
+   "gap_60fps": 10990.506690000038,
+   "fps_cycles_only": 0.005588278028008449,
+   "fps_path_trace_only": 2.063408544574783,
+   "logical_triangles": 100768054,
+   "unique_triangles": 77381392,
+   "mesh_instances": 14833,
+   "unique_evaluated_meshes": 11761,
+   "objects": 17643,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 144,
+   "file_size_mb": 56.70154857635498,
+   "cycles_mem_peak_mb": 14108.0,
+   "gpu_mem_peak_delta_mib": 14790,
+   "gpu_mem_baseline_mib": 1088,
+   "peak_working_set_mb": 58045.73046875,
+   "gpu_temp_max_c": 48,
+   "gpu_sm_clock_median_mhz": 180,
+   "bvh_tasks_steady": [
+    12906
+   ]
+  },
+  {
+   "condition": "xl12_realized_spp064_pon",
+   "variant": "xl_12x12_realized",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.9090840999997454,
+   "cold_frame_s": 158.59154110000054,
+   "cold_setup_s": 156.054483,
+   "cold_sync_s": 124.071,
+   "cold_device_update_s": 31.933152000000007,
+   "steady_n": 10,
+   "frame_median_s": 0.6231267000002845,
+   "frame_p25_s": 0.6214095249997627,
+   "frame_p75_s": 0.6295828500003608,
+   "frame_min_s": 0.6191607000000658,
+   "frame_max_s": 0.6416786999998294,
+   "C_depsgraph_s": 0.013616649999676156,
+   "D_sync_s": 0.0339844,
+   "E_device_update_s": 0.06162130000000002,
+   "F_path_trace_s": 0.4836645,
+   "cycles_total_s": 0.590974,
+   "blender_overhead_s": 0.018039050000077606,
+   "static_frame_median_s": 0.5610384000001432,
+   "effective_fps": 1.604810065111226,
+   "gap_30fps": 18.693801000008534,
+   "gap_60fps": 37.38760200001707,
+   "fps_cycles_only": 1.6921218192340104,
+   "fps_path_trace_only": 2.067548889777935,
+   "logical_triangles": 100768054,
+   "unique_triangles": 77381392,
+   "mesh_instances": 14833,
+   "unique_evaluated_meshes": 11761,
+   "objects": 17643,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 144,
+   "file_size_mb": 56.70154857635498,
+   "cycles_mem_peak_mb": 14108.0,
+   "gpu_mem_peak_delta_mib": 12279,
+   "gpu_mem_baseline_mib": 2425,
+   "peak_working_set_mb": 57313.3671875,
+   "gpu_temp_max_c": 52,
+   "gpu_sm_clock_median_mhz": 187,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl16_instanced_spp001_poff",
+   "variant": "xl_16x16_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.028435799999897426,
+   "cold_frame_s": 0.6837519999999131,
+   "cold_setup_s": 0.58791,
+   "cold_sync_s": 0.184266,
+   "cold_device_update_s": 0.38026859999999996,
+   "steady_n": 5,
+   "frame_median_s": 0.6212774000000536,
+   "frame_p25_s": 0.6176666999999725,
+   "frame_p75_s": 0.6255761999996139,
+   "frame_min_s": 0.6167155000002822,
+   "frame_max_s": 0.6318802000000687,
+   "C_depsgraph_s": 0.0004810999998881016,
+   "D_sync_s": 0.168068,
+   "E_device_update_s": 0.3471714,
+   "F_path_trace_s": 0.016844,
+   "cycles_total_s": 0.556632,
+   "blender_overhead_s": 0.06543980000024652,
+   "static_frame_median_s": 0.6273361999997178,
+   "effective_fps": 1.6095869574523614,
+   "gap_30fps": 18.638322000001608,
+   "gap_60fps": 37.276644000003216,
+   "fps_cycles_only": 1.7965190646603142,
+   "fps_path_trace_only": 59.36832106388031,
+   "logical_triangles": 179143190,
+   "unique_triangles": 228316,
+   "mesh_instances": 26369,
+   "unique_evaluated_meshes": 35,
+   "objects": 819,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 256,
+   "file_size_mb": 6.863398551940918,
+   "cycles_mem_peak_mb": 934.0,
+   "gpu_mem_peak_delta_mib": 1923,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1274.90234375,
+   "gpu_temp_max_c": 47,
+   "gpu_sm_clock_median_mhz": 2662,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl16_instanced_spp001_pon",
+   "variant": "xl_16x16_instanced",
+   "spp": 1,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.02918550000003961,
+   "cold_frame_s": 0.634524699999929,
+   "cold_setup_s": 0.488367,
+   "cold_sync_s": 0.185463,
+   "cold_device_update_s": 0.27959459999999997,
+   "steady_n": 10,
+   "frame_median_s": 0.15813600000001315,
+   "frame_p25_s": 0.1570833250002579,
+   "frame_p75_s": 0.15920850000009068,
+   "frame_min_s": 0.1550028999999995,
+   "frame_max_s": 0.16715380000005098,
+   "C_depsgraph_s": 0.000497750000022279,
+   "D_sync_s": 0.026722,
+   "E_device_update_s": 0.09975640000000001,
+   "F_path_trace_s": 0.016194,
+   "cycles_total_s": 0.1559795,
+   "blender_overhead_s": 0.001639949999856477,
+   "static_frame_median_s": 0.05819359999986773,
+   "effective_fps": 6.323670764404796,
+   "gap_30fps": 4.744080000000395,
+   "gap_60fps": 9.48816000000079,
+   "fps_cycles_only": 6.411098894405996,
+   "fps_path_trace_only": 61.75126590095097,
+   "logical_triangles": 179143190,
+   "unique_triangles": 228316,
+   "mesh_instances": 26369,
+   "unique_evaluated_meshes": 35,
+   "objects": 819,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 256,
+   "file_size_mb": 6.863398551940918,
+   "cycles_mem_peak_mb": 934.0,
+   "gpu_mem_peak_delta_mib": 1921,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1178.17578125,
+   "gpu_temp_max_c": 53,
+   "gpu_sm_clock_median_mhz": 2752,
+   "bvh_tasks_steady": [
+    0
+   ]
+  },
+  {
+   "condition": "xl16_instanced_spp064_poff",
+   "variant": "xl_16x16_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": false,
+   "status": "ok",
+   "load_s": 0.028823300000112795,
+   "cold_frame_s": 1.0218223000001672,
+   "cold_setup_s": 0.574775,
+   "cold_sync_s": 0.184438,
+   "cold_device_update_s": 0.36691600000000013,
+   "steady_n": 5,
+   "frame_median_s": 0.9801971999995658,
+   "frame_p25_s": 0.972137499999917,
+   "frame_p75_s": 0.980966399999943,
+   "frame_min_s": 0.9669204000001628,
+   "frame_max_s": 0.9820309000001544,
+   "C_depsgraph_s": 0.00045600000021295273,
+   "D_sync_s": 0.16749,
+   "E_device_update_s": 0.3509730000000001,
+   "F_path_trace_s": 0.364318,
+   "cycles_total_s": 0.912193,
+   "blender_overhead_s": 0.06594689999973635,
+   "static_frame_median_s": 0.9740099000000555,
+   "effective_fps": 1.0202028734630573,
+   "gap_30fps": 29.40591599998697,
+   "gap_60fps": 58.81183199997394,
+   "fps_cycles_only": 1.0962592346137274,
+   "fps_path_trace_only": 2.7448547697341334,
+   "logical_triangles": 179143190,
+   "unique_triangles": 228316,
+   "mesh_instances": 26369,
+   "unique_evaluated_meshes": 35,
+   "objects": 819,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 256,
+   "file_size_mb": 6.863398551940918,
+   "cycles_mem_peak_mb": 934.0,
+   "gpu_mem_peak_delta_mib": 1923,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1292.9375,
+   "gpu_temp_max_c": 51,
+   "gpu_sm_clock_median_mhz": 2902,
+   "bvh_tasks_steady": [
+    36
+   ]
+  },
+  {
+   "condition": "xl16_instanced_spp064_pon",
+   "variant": "xl_16x16_instanced",
+   "spp": 64,
+   "bounce": "original",
+   "persistent": true,
+   "status": "ok",
+   "load_s": 0.028737200000250596,
+   "cold_frame_s": 0.9969811999999365,
+   "cold_setup_s": 0.489234,
+   "cold_sync_s": 0.184462,
+   "cold_device_update_s": 0.28113,
+   "steady_n": 10,
+   "frame_median_s": 0.5044312499996977,
+   "frame_p25_s": 0.5040298750000147,
+   "frame_p75_s": 0.5065715250000267,
+   "frame_min_s": 0.5036310999998932,
+   "frame_max_s": 0.5078414999998131,
+   "C_depsgraph_s": 0.0005192500000248401,
+   "D_sync_s": 0.026440850000000002,
+   "E_device_update_s": 0.09854250000000003,
+   "F_path_trace_s": 0.36549299999999996,
+   "cycles_total_s": 0.5022960000000001,
+   "blender_overhead_s": 0.0016403499997911242,
+   "static_frame_median_s": 0.40737110000009125,
+   "effective_fps": 1.9824307078528527,
+   "gap_30fps": 15.132937499990929,
+   "gap_60fps": 30.265874999981857,
+   "fps_cycles_only": 1.9908579801551274,
+   "fps_path_trace_only": 2.7360305122122726,
+   "logical_triangles": 179143190,
+   "unique_triangles": 228316,
+   "mesh_instances": 26369,
+   "unique_evaluated_meshes": 35,
+   "objects": 819,
+   "materials_used": 23,
+   "images_used": 5,
+   "emit_panels": 256,
+   "file_size_mb": 6.863398551940918,
+   "cycles_mem_peak_mb": 934.0,
+   "gpu_mem_peak_delta_mib": 1926,
+   "gpu_mem_baseline_mib": 2249,
+   "peak_working_set_mb": 1171.28125,
+   "gpu_temp_max_c": 53,
+   "gpu_sm_clock_median_mhz": 2887,
+   "bvh_tasks_steady": [
+    0
+   ]
+  }
+ ],
+ "evidence": {
+  "pixels": 2073600,
+  "stationary_pixels": 1798022,
+  "stationary_fraction": 0.8671016589506173,
+  "first_hit_changed_pixels": 275578,
+  "stationary_mean_abs_change": 0.0012331683884072883,
+  "stationary_mean_abs_noise_seed": 0.010975897836296078,
+  "stationary_change_to_noise": 0.1123523931071349,
+  "stationary_box9_mean_abs_change": 0.0011851999041318315,
+  "stationary_box9_mean_abs_noise": 0.001379499860540174,
+  "stationary_box9_change_to_noise": 0.8591518839789806,
+  "stationary_box9_frac_change_gt_3x_noise_p99": 0.0021657132115179903,
+  "stationary_box9_frac_change_gt_3x_local_noise": 0.11051533296033085,
+  "stationary_box9_pixels_change_gt_3x_local_noise": 198709,
+  "stationary_box9_mean_change_where_gt_3x_local_noise": 0.009882146722581028,
+  "stationary_box9_mean_noise_where_gt_3x_local_noise": 0.00033601479149049173,
+  "stationary_mean_luminance": 0.1623609941928643,
+  "note": "luminance of linear Combined; stationary = depth equal in G0 and G1 (same seed, relative 1e-4)",
+  "change_map_scale_box9_luminance": 0.03149264927614484
+ },
+ "xl_manifests": {
+  "bmw_garage_xl_01x01_instanced.manifest.json": {
+   "variant": "xl_1x1_instanced",
+   "cars": 2,
+   "bays": 1,
+   "floor_scale_xy": 1.0,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -14.863388061523438,
+     -5.101059913635254,
+     12.192742347717285
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 22.985485076904297,
+    "fstop": 0.75,
+    "clip_end": 100.0
+   },
+   "visibility": {
+    "cars": 2,
+    "cars_center_in_frame": 2,
+    "cars_visible": 2,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 299.65625,
+    "peak_working_set_mb": 301.17578125,
+    "private_mb": 419.10546875,
+    "peak_private_mb": 422.53125
+   },
+   "out_sha256": "8113acb957678e2f2957d8d8dbfa1ccc90a13063bee01a3ae3d11d544cb0a156"
+  },
+  "bmw_garage_xl_02x02_instanced.manifest.json": {
+   "variant": "xl_2x2_instanced",
+   "cars": 8,
+   "bays": 4,
+   "floor_scale_xy": 1.2459326342475536,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -28.193870544433594,
+     -8.460150718688965,
+     24.978797912597656
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 48.557594299316406,
+    "fstop": 0.75,
+    "clip_end": 194.23037719726562
+   },
+   "visibility": {
+    "cars": 8,
+    "cars_center_in_frame": 8,
+    "cars_visible": 8,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ],
+     [
+      "bay01_front",
+      8
+     ],
+     [
+      "bay01_rear",
+      6
+     ],
+     [
+      "bay10_front",
+      9
+     ],
+     [
+      "bay10_rear",
+      6
+     ],
+     [
+      "bay11_front",
+      8
+     ],
+     [
+      "bay11_rear",
+      6
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 299.20703125,
+    "peak_working_set_mb": 301.16796875,
+    "private_mb": 418.21875,
+    "peak_private_mb": 420.91015625
+   },
+   "out_sha256": "32f4d710b221ba87df2fd4a0b4fc5707b1d0c9fe6a2c51a78d9ca471deaf4aef"
+  },
+  "bmw_garage_xl_02x02_realized.manifest.json": {
+   "variant": "xl_2x2_realized",
+   "cars": 8,
+   "bays": 4,
+   "floor_scale_xy": 1.2459326342475536,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -28.193870544433594,
+     -8.460150718688965,
+     24.978797912597656
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 48.557594299316406,
+    "fstop": 0.75,
+    "clip_end": 194.23037719726562
+   },
+   "visibility": {
+    "cars": 8,
+    "cars_center_in_frame": 8,
+    "cars_visible": 8,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ],
+     [
+      "bay01_front",
+      8
+     ],
+     [
+      "bay01_rear",
+      6
+     ],
+     [
+      "bay10_front",
+      9
+     ],
+     [
+      "bay10_rear",
+      6
+     ],
+     [
+      "bay11_front",
+      8
+     ],
+     [
+      "bay11_rear",
+      6
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 1098.5390625,
+    "peak_working_set_mb": 1098.5390625,
+    "private_mb": 1207.625,
+    "peak_private_mb": 1209.6796875
+   },
+   "out_sha256": "cde798b49afd6ff7f48f640c3a826d2887123bf5b5dc6446158eb2925d7a9d7b"
+  },
+  "bmw_garage_xl_04x04_instanced.manifest.json": {
+   "variant": "xl_4x4_instanced",
+   "cars": 32,
+   "bays": 16,
+   "floor_scale_xy": 1.7377979749087082,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -54.854827880859375,
+     -15.178327560424805,
+     50.5509033203125
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 99.7018051147461,
+    "fstop": 0.75,
+    "clip_end": 398.8072204589844
+   },
+   "visibility": {
+    "cars": 32,
+    "cars_center_in_frame": 32,
+    "cars_visible": 32,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ],
+     [
+      "bay01_front",
+      9
+     ],
+     [
+      "bay01_rear",
+      6
+     ],
+     [
+      "bay02_front",
+      8
+     ],
+     [
+      "bay02_rear",
+      6
+     ],
+     [
+      "bay03_front",
+      8
+     ],
+     [
+      "bay03_rear",
+      6
+     ],
+     [
+      "bay10_front",
+      9
+     ],
+     [
+      "bay10_rear",
+      6
+     ],
+     [
+      "bay11_front",
+      9
+     ],
+     [
+      "bay11_rear",
+      6
+     ],
+     [
+      "bay12_front",
+      8
+     ],
+     [
+      "bay12_rear",
+      6
+     ],
+     [
+      "bay13_front",
+      8
+     ],
+     [
+      "bay13_rear",
+      6
+     ],
+     [
+      "bay20_front",
+      9
+     ],
+     [
+      "bay20_rear",
+      6
+     ],
+     [
+      "bay21_front",
+      9
+     ],
+     [
+      "bay21_rear",
+      6
+     ],
+     [
+      "bay22_front",
+      8
+     ],
+     [
+      "bay22_rear",
+      6
+     ],
+     [
+      "bay23_front",
+      8
+     ],
+     [
+      "bay23_rear",
+      6
+     ],
+     [
+      "bay30_front",
+      9
+     ],
+     [
+      "bay30_rear",
+      6
+     ],
+     [
+      "bay31_front",
+      9
+     ],
+     [
+      "bay31_rear",
+      6
+     ],
+     [
+      "bay32_front",
+      8
+     ],
+     [
+      "bay32_rear",
+      6
+     ],
+     [
+      "bay33_front",
+      8
+     ],
+     [
+      "bay33_rear",
+      6
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 300.47265625,
+    "peak_working_set_mb": 302.4296875,
+    "private_mb": 386.3125,
+    "peak_private_mb": 389.00390625
+   },
+   "out_sha256": "6080f1e8ad33dd5f13f5f1fd3b2cfdf4c922663d3626e48f05846b2a4de049ff"
+  },
+  "bmw_garage_xl_04x04_realized.manifest.json": {
+   "variant": "xl_4x4_realized",
+   "cars": 32,
+   "bays": 16,
+   "floor_scale_xy": 1.7377979749087082,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -54.854827880859375,
+     -15.178327560424805,
+     50.5509033203125
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 99.7018051147461,
+    "fstop": 0.75,
+    "clip_end": 398.8072204589844
+   },
+   "visibility": {
+    "cars": 32,
+    "cars_center_in_frame": 32,
+    "cars_visible": 32,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ],
+     [
+      "bay01_front",
+      9
+     ],
+     [
+      "bay01_rear",
+      6
+     ],
+     [
+      "bay02_front",
+      8
+     ],
+     [
+      "bay02_rear",
+      6
+     ],
+     [
+      "bay03_front",
+      8
+     ],
+     [
+      "bay03_rear",
+      6
+     ],
+     [
+      "bay10_front",
+      9
+     ],
+     [
+      "bay10_rear",
+      6
+     ],
+     [
+      "bay11_front",
+      9
+     ],
+     [
+      "bay11_rear",
+      6
+     ],
+     [
+      "bay12_front",
+      8
+     ],
+     [
+      "bay12_rear",
+      6
+     ],
+     [
+      "bay13_front",
+      8
+     ],
+     [
+      "bay13_rear",
+      6
+     ],
+     [
+      "bay20_front",
+      9
+     ],
+     [
+      "bay20_rear",
+      6
+     ],
+     [
+      "bay21_front",
+      9
+     ],
+     [
+      "bay21_rear",
+      6
+     ],
+     [
+      "bay22_front",
+      8
+     ],
+     [
+      "bay22_rear",
+      6
+     ],
+     [
+      "bay23_front",
+      8
+     ],
+     [
+      "bay23_rear",
+      6
+     ],
+     [
+      "bay30_front",
+      9
+     ],
+     [
+      "bay30_rear",
+      6
+     ],
+     [
+      "bay31_front",
+      9
+     ],
+     [
+      "bay31_rear",
+      6
+     ],
+     [
+      "bay32_front",
+      8
+     ],
+     [
+      "bay32_rear",
+      6
+     ],
+     [
+      "bay33_front",
+      8
+     ],
+     [
+      "bay33_rear",
+      6
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 4205.37109375,
+    "peak_working_set_mb": 4205.37109375,
+    "private_mb": 4393.90625,
+    "peak_private_mb": 4395.9609375
+   },
+   "out_sha256": "5b01fb3b0059e9047e7895f62304e1e66ec379ce40f668ec9d64a9ab85f87fdc"
+  },
+  "bmw_garage_xl_08x08_instanced.manifest.json": {
+   "variant": "xl_8x8_instanced",
+   "cars": 128,
+   "bays": 64,
+   "floor_scale_xy": 2.7215285840649703,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -108.17671966552734,
+     -28.614669799804688,
+     101.6950912475586
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 201.9901885986328,
+    "fstop": 0.75,
+    "clip_end": 807.9607543945312
+   },
+   "visibility": {
+    "cars": 128,
+    "cars_center_in_frame": 128,
+    "cars_visible": 128,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ],
+     [
+      "bay01_front",
+      9
+     ],
+     [
+      "bay01_rear",
+      6
+     ],
+     [
+      "bay02_front",
+      9
+     ],
+     [
+      "bay02_rear",
+      6
+     ],
+     [
+      "bay03_front",
+      8
+     ],
+     [
+      "bay03_rear",
+      6
+     ],
+     [
+      "bay04_front",
+      8
+     ],
+     [
+      "bay04_rear",
+      6
+     ],
+     [
+      "bay05_front",
+      8
+     ],
+     [
+      "bay05_rear",
+      6
+     ],
+     [
+      "bay06_front",
+      8
+     ],
+     [
+      "bay06_rear",
+      6
+     ],
+     [
+      "bay07_front",
+      8
+     ],
+     [
+      "bay07_rear",
+      6
+     ],
+     [
+      "bay10_front",
+      9
+     ],
+     [
+      "bay10_rear",
+      6
+     ],
+     [
+      "bay11_front",
+      9
+     ],
+     [
+      "bay11_rear",
+      6
+     ],
+     [
+      "bay12_front",
+      9
+     ],
+     [
+      "bay12_rear",
+      6
+     ],
+     [
+      "bay13_front",
+      9
+     ],
+     [
+      "bay13_rear",
+      6
+     ],
+     [
+      "bay14_front",
+      8
+     ],
+     [
+      "bay14_rear",
+      6
+     ],
+     [
+      "bay15_front",
+      8
+     ],
+     [
+      "bay15_rear",
+      6
+     ],
+     [
+      "bay16_front",
+      8
+     ],
+     [
+      "bay16_rear",
+      6
+     ],
+     [
+      "bay17_front",
+      8
+     ],
+     [
+      "bay17_rear",
+      6
+     ],
+     [
+      "bay20_front",
+      9
+     ],
+     [
+      "bay20_rear",
+      6
+     ],
+     [
+      "bay21_front",
+      9
+     ],
+     [
+      "bay21_rear",
+      6
+     ],
+     [
+      "bay22_front",
+      9
+     ],
+     [
+      "bay22_rear",
+      6
+     ],
+     [
+      "bay23_front",
+      9
+     ],
+     [
+      "bay23_rear",
+      6
+     ],
+     [
+      "bay24_front",
+      8
+     ],
+     [
+      "bay24_rear",
+      6
+     ],
+     [
+      "bay25_front",
+      8
+     ],
+     [
+      "bay25_rear",
+      6
+     ],
+     [
+      "bay26_front",
+      8
+     ],
+     [
+      "bay26_rear",
+      6
+     ],
+     [
+      "bay27_front",
+      8
+     ],
+     [
+      "bay27_rear",
+      6
+     ],
+     [
+      "bay30_front",
+      9
+     ],
+     [
+      "bay30_rear",
+      6
+     ],
+     [
+      "bay31_front",
+      9
+     ],
+     [
+      "bay31_rear",
+      6
+     ],
+     [
+      "bay32_front",
+      9
+     ],
+     [
+      "bay32_rear",
+      6
+     ],
+     [
+      "bay33_front",
+      9
+     ],
+     [
+      "bay33_rear",
+      6
+     ],
+     [
+      "bay34_front",
+      8
+     ],
+     [
+      "bay34_rear",
+      6
+     ],
+     [
+      "bay35_front",
+      8
+     ],
+     [
+      "bay35_rear",
+      6
+     ],
+     [
+      "bay36_front",
+      8
+     ],
+     [
+      "bay36_rear",
+      6
+     ],
+     [
+      "bay37_front",
+      8
+     ],
+     [
+      "bay37_rear",
+      6
+     ],
+     [
+      "bay40_front",
+      9
+     ],
+     [
+      "bay40_rear",
+      6
+     ],
+     [
+      "bay41_front",
+      9
+     ],
+     [
+      "bay41_rear",
+      6
+     ],
+     [
+      "bay42_front",
+      9
+     ],
+     [
+      "bay42_rear",
+      6
+     ],
+     [
+      "bay43_front",
+      9
+     ],
+     [
+      "bay43_rear",
+      6
+     ],
+     [
+      "bay44_front",
+      8
+     ],
+     [
+      "bay44_rear",
+      6
+     ],
+     [
+      "bay45_front",
+      8
+     ],
+     [
+      "bay45_rear",
+      6
+     ],
+     [
+      "bay46_front",
+      8
+     ],
+     [
+      "bay46_rear",
+      6
+     ],
+     [
+      "bay47_front",
+      8
+     ],
+     [
+      "bay47_rear",
+      6
+     ],
+     [
+      "bay50_front",
+      9
+     ],
+     [
+      "bay50_rear",
+      6
+     ],
+     [
+      "bay51_front",
+      9
+     ],
+     [
+      "bay51_rear",
+      6
+     ],
+     [
+      "bay52_front",
+      9
+     ],
+     [
+      "bay52_rear",
+      6
+     ],
+     [
+      "bay53_front",
+      9
+     ],
+     [
+      "bay53_rear",
+      6
+     ],
+     [
+      "bay54_front",
+      8
+     ],
+     [
+      "bay54_rear",
+      6
+     ],
+     [
+      "bay55_front",
+      8
+     ],
+     [
+      "bay55_rear",
+      6
+     ],
+     [
+      "bay56_front",
+      8
+     ],
+     [
+      "bay56_rear",
+      6
+     ],
+     [
+      "bay57_front",
+      8
+     ],
+     [
+      "bay57_rear",
+      6
+     ],
+     [
+      "bay60_front",
+      9
+     ],
+     [
+      "bay60_rear",
+      6
+     ],
+     [
+      "bay61_front",
+      9
+     ],
+     [
+      "bay61_rear",
+      6
+     ],
+     [
+      "bay62_front",
+      9
+     ],
+     [
+      "bay62_rear",
+      6
+     ],
+     [
+      "bay63_front",
+      9
+     ],
+     [
+      "bay63_rear",
+      6
+     ],
+     [
+      "bay64_front",
+      8
+     ],
+     [
+      "bay64_rear",
+      6
+     ],
+     [
+      "bay65_front",
+      8
+     ],
+     [
+      "bay65_rear",
+      6
+     ],
+     [
+      "bay66_front",
+      8
+     ],
+     [
+      "bay66_rear",
+      6
+     ],
+     [
+      "bay67_front",
+      8
+     ],
+     [
+      "bay67_rear",
+      6
+     ],
+     [
+      "bay70_front",
+      9
+     ],
+     [
+      "bay70_rear",
+      6
+     ],
+     [
+      "bay71_front",
+      9
+     ],
+     [
+      "bay71_rear",
+      6
+     ],
+     [
+      "bay72_front",
+      9
+     ],
+     [
+      "bay72_rear",
+      6
+     ],
+     [
+      "bay73_front",
+      9
+     ],
+     [
+      "bay73_rear",
+      6
+     ],
+     [
+      "bay74_front",
+      8
+     ],
+     [
+      "bay74_rear",
+      6
+     ],
+     [
+      "bay75_front",
+      8
+     ],
+     [
+      "bay75_rear",
+      6
+     ],
+     [
+      "bay76_front",
+      8
+     ],
+     [
+      "bay76_rear",
+      6
+     ],
+     [
+      "bay77_front",
+      8
+     ],
+     [
+      "bay77_rear",
+      6
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 305.31640625,
+    "peak_working_set_mb": 307.27734375,
+    "private_mb": 418.00390625,
+    "peak_private_mb": 420.68359375
+   },
+   "out_sha256": "25813b0a18d1f9e0266ce448249c9d5adc9fa4ec02e62b8a9d56fbc46b9baf37"
+  },
+  "bmw_garage_xl_08x08_realized.manifest.json": {
+   "variant": "xl_8x8_realized",
+   "cars": 128,
+   "bays": 64,
+   "floor_scale_xy": 2.7215285840649703,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -108.17671966552734,
+     -28.614669799804688,
+     101.6950912475586
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 201.9901885986328,
+    "fstop": 0.75,
+    "clip_end": 807.9607543945312
+   },
+   "visibility": {
+    "cars": 128,
+    "cars_center_in_frame": 128,
+    "cars_visible": 128,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ],
+     [
+      "bay01_front",
+      9
+     ],
+     [
+      "bay01_rear",
+      6
+     ],
+     [
+      "bay02_front",
+      9
+     ],
+     [
+      "bay02_rear",
+      6
+     ],
+     [
+      "bay03_front",
+      8
+     ],
+     [
+      "bay03_rear",
+      6
+     ],
+     [
+      "bay04_front",
+      8
+     ],
+     [
+      "bay04_rear",
+      6
+     ],
+     [
+      "bay05_front",
+      8
+     ],
+     [
+      "bay05_rear",
+      6
+     ],
+     [
+      "bay06_front",
+      8
+     ],
+     [
+      "bay06_rear",
+      6
+     ],
+     [
+      "bay07_front",
+      8
+     ],
+     [
+      "bay07_rear",
+      6
+     ],
+     [
+      "bay10_front",
+      9
+     ],
+     [
+      "bay10_rear",
+      6
+     ],
+     [
+      "bay11_front",
+      9
+     ],
+     [
+      "bay11_rear",
+      6
+     ],
+     [
+      "bay12_front",
+      9
+     ],
+     [
+      "bay12_rear",
+      6
+     ],
+     [
+      "bay13_front",
+      9
+     ],
+     [
+      "bay13_rear",
+      6
+     ],
+     [
+      "bay14_front",
+      8
+     ],
+     [
+      "bay14_rear",
+      6
+     ],
+     [
+      "bay15_front",
+      8
+     ],
+     [
+      "bay15_rear",
+      6
+     ],
+     [
+      "bay16_front",
+      8
+     ],
+     [
+      "bay16_rear",
+      6
+     ],
+     [
+      "bay17_front",
+      8
+     ],
+     [
+      "bay17_rear",
+      6
+     ],
+     [
+      "bay20_front",
+      9
+     ],
+     [
+      "bay20_rear",
+      6
+     ],
+     [
+      "bay21_front",
+      9
+     ],
+     [
+      "bay21_rear",
+      6
+     ],
+     [
+      "bay22_front",
+      9
+     ],
+     [
+      "bay22_rear",
+      6
+     ],
+     [
+      "bay23_front",
+      9
+     ],
+     [
+      "bay23_rear",
+      6
+     ],
+     [
+      "bay24_front",
+      8
+     ],
+     [
+      "bay24_rear",
+      6
+     ],
+     [
+      "bay25_front",
+      8
+     ],
+     [
+      "bay25_rear",
+      6
+     ],
+     [
+      "bay26_front",
+      8
+     ],
+     [
+      "bay26_rear",
+      6
+     ],
+     [
+      "bay27_front",
+      8
+     ],
+     [
+      "bay27_rear",
+      6
+     ],
+     [
+      "bay30_front",
+      9
+     ],
+     [
+      "bay30_rear",
+      6
+     ],
+     [
+      "bay31_front",
+      9
+     ],
+     [
+      "bay31_rear",
+      6
+     ],
+     [
+      "bay32_front",
+      9
+     ],
+     [
+      "bay32_rear",
+      6
+     ],
+     [
+      "bay33_front",
+      9
+     ],
+     [
+      "bay33_rear",
+      6
+     ],
+     [
+      "bay34_front",
+      8
+     ],
+     [
+      "bay34_rear",
+      6
+     ],
+     [
+      "bay35_front",
+      8
+     ],
+     [
+      "bay35_rear",
+      6
+     ],
+     [
+      "bay36_front",
+      8
+     ],
+     [
+      "bay36_rear",
+      6
+     ],
+     [
+      "bay37_front",
+      8
+     ],
+     [
+      "bay37_rear",
+      6
+     ],
+     [
+      "bay40_front",
+      9
+     ],
+     [
+      "bay40_rear",
+      6
+     ],
+     [
+      "bay41_front",
+      9
+     ],
+     [
+      "bay41_rear",
+      6
+     ],
+     [
+      "bay42_front",
+      9
+     ],
+     [
+      "bay42_rear",
+      6
+     ],
+     [
+      "bay43_front",
+      9
+     ],
+     [
+      "bay43_rear",
+      6
+     ],
+     [
+      "bay44_front",
+      8
+     ],
+     [
+      "bay44_rear",
+      6
+     ],
+     [
+      "bay45_front",
+      8
+     ],
+     [
+      "bay45_rear",
+      6
+     ],
+     [
+      "bay46_front",
+      8
+     ],
+     [
+      "bay46_rear",
+      6
+     ],
+     [
+      "bay47_front",
+      8
+     ],
+     [
+      "bay47_rear",
+      6
+     ],
+     [
+      "bay50_front",
+      9
+     ],
+     [
+      "bay50_rear",
+      6
+     ],
+     [
+      "bay51_front",
+      9
+     ],
+     [
+      "bay51_rear",
+      6
+     ],
+     [
+      "bay52_front",
+      9
+     ],
+     [
+      "bay52_rear",
+      6
+     ],
+     [
+      "bay53_front",
+      9
+     ],
+     [
+      "bay53_rear",
+      6
+     ],
+     [
+      "bay54_front",
+      8
+     ],
+     [
+      "bay54_rear",
+      6
+     ],
+     [
+      "bay55_front",
+      8
+     ],
+     [
+      "bay55_rear",
+      6
+     ],
+     [
+      "bay56_front",
+      8
+     ],
+     [
+      "bay56_rear",
+      6
+     ],
+     [
+      "bay57_front",
+      8
+     ],
+     [
+      "bay57_rear",
+      6
+     ],
+     [
+      "bay60_front",
+      9
+     ],
+     [
+      "bay60_rear",
+      6
+     ],
+     [
+      "bay61_front",
+      9
+     ],
+     [
+      "bay61_rear",
+      6
+     ],
+     [
+      "bay62_front",
+      9
+     ],
+     [
+      "bay62_rear",
+      6
+     ],
+     [
+      "bay63_front",
+      9
+     ],
+     [
+      "bay63_rear",
+      6
+     ],
+     [
+      "bay64_front",
+      8
+     ],
+     [
+      "bay64_rear",
+      6
+     ],
+     [
+      "bay65_front",
+      8
+     ],
+     [
+      "bay65_rear",
+      6
+     ],
+     [
+      "bay66_front",
+      8
+     ],
+     [
+      "bay66_rear",
+      6
+     ],
+     [
+      "bay67_front",
+      8
+     ],
+     [
+      "bay67_rear",
+      6
+     ],
+     [
+      "bay70_front",
+      9
+     ],
+     [
+      "bay70_rear",
+      6
+     ],
+     [
+      "bay71_front",
+      9
+     ],
+     [
+      "bay71_rear",
+      6
+     ],
+     [
+      "bay72_front",
+      9
+     ],
+     [
+      "bay72_rear",
+      6
+     ],
+     [
+      "bay73_front",
+      9
+     ],
+     [
+      "bay73_rear",
+      6
+     ],
+     [
+      "bay74_front",
+      8
+     ],
+     [
+      "bay74_rear",
+      6
+     ],
+     [
+      "bay75_front",
+      8
+     ],
+     [
+      "bay75_rear",
+      6
+     ],
+     [
+      "bay76_front",
+      8
+     ],
+     [
+      "bay76_rear",
+      6
+     ],
+     [
+      "bay77_front",
+      8
+     ],
+     [
+      "bay77_rear",
+      6
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 16563.5703125,
+    "peak_working_set_mb": 16567.390625,
+    "private_mb": 17018.5,
+    "peak_private_mb": 17024.625
+   },
+   "out_sha256": "0daa4bb76ef3b8bf3b4af848fe58ef8c0b1a3a17729c26c3449ae5594ae6c5bb"
+  },
+  "bmw_garage_xl_12x12_realized.manifest.json": {
+   "variant": "xl_12x12_realized",
+   "cars": 288,
+   "bays": 144,
+   "floor_scale_xy": 3.705259193221232,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -161.4986572265625,
+     -42.05104064941406,
+     152.83932495117188
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 304.2786560058594,
+    "fstop": 0.75,
+    "clip_end": 1217.1146240234375
+   },
+   "visibility": {
+    "cars": 288,
+    "cars_center_in_frame": 288,
+    "cars_visible": 288,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ],
+     [
+      "bay01_front",
+      9
+     ],
+     [
+      "bay01_rear",
+      6
+     ],
+     [
+      "bay02_front",
+      9
+     ],
+     [
+      "bay02_rear",
+      6
+     ],
+     [
+      "bay03_front",
+      9
+     ],
+     [
+      "bay03_rear",
+      6
+     ],
+     [
+      "bay04_front",
+      9
+     ],
+     [
+      "bay04_rear",
+      6
+     ],
+     [
+      "bay05_front",
+      8
+     ],
+     [
+      "bay05_rear",
+      6
+     ],
+     [
+      "bay06_front",
+      8
+     ],
+     [
+      "bay06_rear",
+      6
+     ],
+     [
+      "bay07_front",
+      8
+     ],
+     [
+      "bay07_rear",
+      6
+     ],
+     [
+      "bay08_front",
+      8
+     ],
+     [
+      "bay08_rear",
+      6
+     ],
+     [
+      "bay09_front",
+      8
+     ],
+     [
+      "bay09_rear",
+      6
+     ],
+     [
+      "bay010_front",
+      8
+     ],
+     [
+      "bay010_rear",
+      6
+     ],
+     [
+      "bay011_front",
+      8
+     ],
+     [
+      "bay011_rear",
+      6
+     ],
+     [
+      "bay10_front",
+      9
+     ],
+     [
+      "bay10_rear",
+      6
+     ],
+     [
+      "bay11_front",
+      9
+     ],
+     [
+      "bay11_rear",
+      6
+     ],
+     [
+      "bay12_front",
+      9
+     ],
+     [
+      "bay12_rear",
+      6
+     ],
+     [
+      "bay13_front",
+      9
+     ],
+     [
+      "bay13_rear",
+      6
+     ],
+     [
+      "bay14_front",
+      9
+     ],
+     [
+      "bay14_rear",
+      6
+     ],
+     [
+      "bay15_front",
+      8
+     ],
+     [
+      "bay15_rear",
+      6
+     ],
+     [
+      "bay16_front",
+      8
+     ],
+     [
+      "bay16_rear",
+      6
+     ],
+     [
+      "bay17_front",
+      8
+     ],
+     [
+      "bay17_rear",
+      6
+     ],
+     [
+      "bay18_front",
+      8
+     ],
+     [
+      "bay18_rear",
+      6
+     ],
+     [
+      "bay19_front",
+      8
+     ],
+     [
+      "bay19_rear",
+      6
+     ],
+     [
+      "bay110_front",
+      8
+     ],
+     [
+      "bay110_rear",
+      6
+     ],
+     [
+      "bay111_front",
+      8
+     ],
+     [
+      "bay111_rear",
+      6
+     ],
+     [
+      "bay20_front",
+      9
+     ],
+     [
+      "bay20_rear",
+      6
+     ],
+     [
+      "bay21_front",
+      9
+     ],
+     [
+      "bay21_rear",
+      6
+     ],
+     [
+      "bay22_front",
+      9
+     ],
+     [
+      "bay22_rear",
+      6
+     ],
+     [
+      "bay23_front",
+      9
+     ],
+     [
+      "bay23_rear",
+      6
+     ],
+     [
+      "bay24_front",
+      9
+     ],
+     [
+      "bay24_rear",
+      6
+     ],
+     [
+      "bay25_front",
+      8
+     ],
+     [
+      "bay25_rear",
+      6
+     ],
+     [
+      "bay26_front",
+      8
+     ],
+     [
+      "bay26_rear",
+      6
+     ],
+     [
+      "bay27_front",
+      8
+     ],
+     [
+      "bay27_rear",
+      6
+     ],
+     [
+      "bay28_front",
+      8
+     ],
+     [
+      "bay28_rear",
+      6
+     ],
+     [
+      "bay29_front",
+      8
+     ],
+     [
+      "bay29_rear",
+      6
+     ],
+     [
+      "bay210_front",
+      8
+     ],
+     [
+      "bay210_rear",
+      6
+     ],
+     [
+      "bay211_front",
+      8
+     ],
+     [
+      "bay211_rear",
+      6
+     ],
+     [
+      "bay30_front",
+      9
+     ],
+     [
+      "bay30_rear",
+      6
+     ],
+     [
+      "bay31_front",
+      9
+     ],
+     [
+      "bay31_rear",
+      6
+     ],
+     [
+      "bay32_front",
+      9
+     ],
+     [
+      "bay32_rear",
+      6
+     ],
+     [
+      "bay33_front",
+      9
+     ],
+     [
+      "bay33_rear",
+      6
+     ],
+     [
+      "bay34_front",
+      9
+     ],
+     [
+      "bay34_rear",
+      6
+     ],
+     [
+      "bay35_front",
+      8
+     ],
+     [
+      "bay35_rear",
+      6
+     ],
+     [
+      "bay36_front",
+      8
+     ],
+     [
+      "bay36_rear",
+      6
+     ],
+     [
+      "bay37_front",
+      8
+     ],
+     [
+      "bay37_rear",
+      6
+     ],
+     [
+      "bay38_front",
+      8
+     ],
+     [
+      "bay38_rear",
+      6
+     ],
+     [
+      "bay39_front",
+      8
+     ],
+     [
+      "bay39_rear",
+      6
+     ],
+     [
+      "bay310_front",
+      8
+     ],
+     [
+      "bay310_rear",
+      6
+     ],
+     [
+      "bay311_front",
+      8
+     ],
+     [
+      "bay311_rear",
+      6
+     ],
+     [
+      "bay40_front",
+      9
+     ],
+     [
+      "bay40_rear",
+      6
+     ],
+     [
+      "bay41_front",
+      9
+     ],
+     [
+      "bay41_rear",
+      6
+     ],
+     [
+      "bay42_front",
+      9
+     ],
+     [
+      "bay42_rear",
+      6
+     ],
+     [
+      "bay43_front",
+      9
+     ],
+     [
+      "bay43_rear",
+      6
+     ],
+     [
+      "bay44_front",
+      9
+     ],
+     [
+      "bay44_rear",
+      6
+     ],
+     [
+      "bay45_front",
+      8
+     ],
+     [
+      "bay45_rear",
+      6
+     ],
+     [
+      "bay46_front",
+      8
+     ],
+     [
+      "bay46_rear",
+      6
+     ],
+     [
+      "bay47_front",
+      8
+     ],
+     [
+      "bay47_rear",
+      6
+     ],
+     [
+      "bay48_front",
+      8
+     ],
+     [
+      "bay48_rear",
+      6
+     ],
+     [
+      "bay49_front",
+      8
+     ],
+     [
+      "bay49_rear",
+      6
+     ],
+     [
+      "bay410_front",
+      8
+     ],
+     [
+      "bay410_rear",
+      6
+     ],
+     [
+      "bay411_front",
+      8
+     ],
+     [
+      "bay411_rear",
+      6
+     ],
+     [
+      "bay50_front",
+      9
+     ],
+     [
+      "bay50_rear",
+      6
+     ],
+     [
+      "bay51_front",
+      9
+     ],
+     [
+      "bay51_rear",
+      6
+     ],
+     [
+      "bay52_front",
+      9
+     ],
+     [
+      "bay52_rear",
+      6
+     ],
+     [
+      "bay53_front",
+      9
+     ],
+     [
+      "bay53_rear",
+      6
+     ],
+     [
+      "bay54_front",
+      9
+     ],
+     [
+      "bay54_rear",
+      6
+     ],
+     [
+      "bay55_front",
+      8
+     ],
+     [
+      "bay55_rear",
+      6
+     ],
+     [
+      "bay56_front",
+      8
+     ],
+     [
+      "bay56_rear",
+      6
+     ],
+     [
+      "bay57_front",
+      8
+     ],
+     [
+      "bay57_rear",
+      6
+     ],
+     [
+      "bay58_front",
+      8
+     ],
+     [
+      "bay58_rear",
+      6
+     ],
+     [
+      "bay59_front",
+      8
+     ],
+     [
+      "bay59_rear",
+      6
+     ],
+     [
+      "bay510_front",
+      8
+     ],
+     [
+      "bay510_rear",
+      6
+     ],
+     [
+      "bay511_front",
+      8
+     ],
+     [
+      "bay511_rear",
+      6
+     ],
+     [
+      "bay60_front",
+      9
+     ],
+     [
+      "bay60_rear",
+      6
+     ],
+     [
+      "bay61_front",
+      9
+     ],
+     [
+      "bay61_rear",
+      6
+     ],
+     [
+      "bay62_front",
+      9
+     ],
+     [
+      "bay62_rear",
+      6
+     ],
+     [
+      "bay63_front",
+      9
+     ],
+     [
+      "bay63_rear",
+      6
+     ],
+     [
+      "bay64_front",
+      9
+     ],
+     [
+      "bay64_rear",
+      6
+     ],
+     [
+      "bay65_front",
+      8
+     ],
+     [
+      "bay65_rear",
+      6
+     ],
+     [
+      "bay66_front",
+      8
+     ],
+     [
+      "bay66_rear",
+      6
+     ],
+     [
+      "bay67_front",
+      8
+     ],
+     [
+      "bay67_rear",
+      6
+     ],
+     [
+      "bay68_front",
+      8
+     ],
+     [
+      "bay68_rear",
+      6
+     ],
+     [
+      "bay69_front",
+      8
+     ],
+     [
+      "bay69_rear",
+      6
+     ],
+     [
+      "bay610_front",
+      8
+     ],
+     [
+      "bay610_rear",
+      6
+     ],
+     [
+      "bay611_front",
+      8
+     ],
+     [
+      "bay611_rear",
+      6
+     ],
+     [
+      "bay70_front",
+      9
+     ],
+     [
+      "bay70_rear",
+      6
+     ],
+     [
+      "bay71_front",
+      9
+     ],
+     [
+      "bay71_rear",
+      6
+     ],
+     [
+      "bay72_front",
+      9
+     ],
+     [
+      "bay72_rear",
+      6
+     ],
+     [
+      "bay73_front",
+      9
+     ],
+     [
+      "bay73_rear",
+      6
+     ],
+     [
+      "bay74_front",
+      9
+     ],
+     [
+      "bay74_rear",
+      6
+     ],
+     [
+      "bay75_front",
+      9
+     ],
+     [
+      "bay75_rear",
+      6
+     ],
+     [
+      "bay76_front",
+      8
+     ],
+     [
+      "bay76_rear",
+      6
+     ],
+     [
+      "bay77_front",
+      8
+     ],
+     [
+      "bay77_rear",
+      6
+     ],
+     [
+      "bay78_front",
+      8
+     ],
+     [
+      "bay78_rear",
+      6
+     ],
+     [
+      "bay79_front",
+      8
+     ],
+     [
+      "bay79_rear",
+      6
+     ],
+     [
+      "bay710_front",
+      8
+     ],
+     [
+      "bay710_rear",
+      6
+     ],
+     [
+      "bay711_front",
+      8
+     ],
+     [
+      "bay711_rear",
+      6
+     ],
+     [
+      "bay80_front",
+      9
+     ],
+     [
+      "bay80_rear",
+      6
+     ],
+     [
+      "bay81_front",
+      9
+     ],
+     [
+      "bay81_rear",
+      6
+     ],
+     [
+      "bay82_front",
+      9
+     ],
+     [
+      "bay82_rear",
+      6
+     ],
+     [
+      "bay83_front",
+      9
+     ],
+     [
+      "bay83_rear",
+      6
+     ],
+     [
+      "bay84_front",
+      9
+     ],
+     [
+      "bay84_rear",
+      6
+     ],
+     [
+      "bay85_front",
+      9
+     ],
+     [
+      "bay85_rear",
+      6
+     ],
+     [
+      "bay86_front",
+      8
+     ],
+     [
+      "bay86_rear",
+      6
+     ],
+     [
+      "bay87_front",
+      8
+     ],
+     [
+      "bay87_rear",
+      6
+     ],
+     [
+      "bay88_front",
+      8
+     ],
+     [
+      "bay88_rear",
+      6
+     ],
+     [
+      "bay89_front",
+      8
+     ],
+     [
+      "bay89_rear",
+      6
+     ],
+     [
+      "bay810_front",
+      8
+     ],
+     [
+      "bay810_rear",
+      6
+     ],
+     [
+      "bay811_front",
+      8
+     ],
+     [
+      "bay811_rear",
+      6
+     ],
+     [
+      "bay90_front",
+      9
+     ],
+     [
+      "bay90_rear",
+      6
+     ],
+     [
+      "bay91_front",
+      9
+     ],
+     [
+      "bay91_rear",
+      6
+     ],
+     [
+      "bay92_front",
+      9
+     ],
+     [
+      "bay92_rear",
+      6
+     ],
+     [
+      "bay93_front",
+      9
+     ],
+     [
+      "bay93_rear",
+      6
+     ],
+     [
+      "bay94_front",
+      9
+     ],
+     [
+      "bay94_rear",
+      6
+     ],
+     [
+      "bay95_front",
+      9
+     ],
+     [
+      "bay95_rear",
+      6
+     ],
+     [
+      "bay96_front",
+      8
+     ],
+     [
+      "bay96_rear",
+      6
+     ],
+     [
+      "bay97_front",
+      8
+     ],
+     [
+      "bay97_rear",
+      6
+     ],
+     [
+      "bay98_front",
+      8
+     ],
+     [
+      "bay98_rear",
+      6
+     ],
+     [
+      "bay99_front",
+      8
+     ],
+     [
+      "bay99_rear",
+      6
+     ],
+     [
+      "bay910_front",
+      8
+     ],
+     [
+      "bay910_rear",
+      6
+     ],
+     [
+      "bay911_front",
+      8
+     ],
+     [
+      "bay911_rear",
+      6
+     ],
+     [
+      "bay100_front",
+      9
+     ],
+     [
+      "bay100_rear",
+      6
+     ],
+     [
+      "bay101_front",
+      9
+     ],
+     [
+      "bay101_rear",
+      6
+     ],
+     [
+      "bay102_front",
+      9
+     ],
+     [
+      "bay102_rear",
+      6
+     ],
+     [
+      "bay103_front",
+      9
+     ],
+     [
+      "bay103_rear",
+      6
+     ],
+     [
+      "bay104_front",
+      9
+     ],
+     [
+      "bay104_rear",
+      6
+     ],
+     [
+      "bay105_front",
+      9
+     ],
+     [
+      "bay105_rear",
+      6
+     ],
+     [
+      "bay106_front",
+      8
+     ],
+     [
+      "bay106_rear",
+      6
+     ],
+     [
+      "bay107_front",
+      8
+     ],
+     [
+      "bay107_rear",
+      6
+     ],
+     [
+      "bay108_front",
+      8
+     ],
+     [
+      "bay108_rear",
+      6
+     ],
+     [
+      "bay109_front",
+      8
+     ],
+     [
+      "bay109_rear",
+      6
+     ],
+     [
+      "bay1010_front",
+      8
+     ],
+     [
+      "bay1010_rear",
+      6
+     ],
+     [
+      "bay1011_front",
+      8
+     ],
+     [
+      "bay1011_rear",
+      6
+     ],
+     [
+      "bay110_front",
+      9
+     ],
+     [
+      "bay110_rear",
+      6
+     ],
+     [
+      "bay111_front",
+      9
+     ],
+     [
+      "bay111_rear",
+      6
+     ],
+     [
+      "bay112_front",
+      9
+     ],
+     [
+      "bay112_rear",
+      6
+     ],
+     [
+      "bay113_front",
+      9
+     ],
+     [
+      "bay113_rear",
+      6
+     ],
+     [
+      "bay114_front",
+      9
+     ],
+     [
+      "bay114_rear",
+      6
+     ],
+     [
+      "bay115_front",
+      9
+     ],
+     [
+      "bay115_rear",
+      6
+     ],
+     [
+      "bay116_front",
+      8
+     ],
+     [
+      "bay116_rear",
+      6
+     ],
+     [
+      "bay117_front",
+      8
+     ],
+     [
+      "bay117_rear",
+      6
+     ],
+     [
+      "bay118_front",
+      8
+     ],
+     [
+      "bay118_rear",
+      6
+     ],
+     [
+      "bay119_front",
+      8
+     ],
+     [
+      "bay119_rear",
+      6
+     ],
+     [
+      "bay1110_front",
+      8
+     ],
+     [
+      "bay1110_rear",
+      6
+     ],
+     [
+      "bay1111_front",
+      8
+     ],
+     [
+      "bay1111_rear",
+      6
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 37145.8984375,
+    "peak_working_set_mb": 37159.7265625,
+    "private_mb": 38111.55078125,
+    "peak_private_mb": 38129.640625
+   },
+   "out_sha256": "4ba040cb53ef40907b0173615be65fd66f003bdbe3c4e27eb7a4a04df96b873c"
+  },
+  "bmw_garage_xl_16x16_instanced.manifest.json": {
+   "variant": "xl_16x16_instanced",
+   "cars": 512,
+   "bays": 256,
+   "floor_scale_xy": 4.688989802377494,
+   "camera": {
+    "name": "XLCamera",
+    "location": [
+     -214.820556640625,
+     -55.487388610839844,
+     203.9835205078125
+    ],
+    "rotation_euler": [
+     1.0471975803375244,
+     2.6474403114207234e-08,
+     -1.1094166040420532
+    ],
+    "lens": 35.0,
+    "focus_distance": 406.5670471191406,
+    "fstop": 0.75,
+    "clip_end": 1626.2681884765625
+   },
+   "visibility": {
+    "cars": 512,
+    "cars_center_in_frame": 512,
+    "cars_visible": 512,
+    "probe_hits_per_car": [
+     [
+      "bay0_front",
+      9
+     ],
+     [
+      "bay0_rear",
+      6
+     ],
+     [
+      "bay01_front",
+      9
+     ],
+     [
+      "bay01_rear",
+      6
+     ],
+     [
+      "bay02_front",
+      9
+     ],
+     [
+      "bay02_rear",
+      6
+     ],
+     [
+      "bay03_front",
+      9
+     ],
+     [
+      "bay03_rear",
+      6
+     ],
+     [
+      "bay04_front",
+      9
+     ],
+     [
+      "bay04_rear",
+      6
+     ],
+     [
+      "bay05_front",
+      9
+     ],
+     [
+      "bay05_rear",
+      6
+     ],
+     [
+      "bay06_front",
+      9
+     ],
+     [
+      "bay06_rear",
+      6
+     ],
+     [
+      "bay07_front",
+      8
+     ],
+     [
+      "bay07_rear",
+      6
+     ],
+     [
+      "bay08_front",
+      8
+     ],
+     [
+      "bay08_rear",
+      6
+     ],
+     [
+      "bay09_front",
+      8
+     ],
+     [
+      "bay09_rear",
+      6
+     ],
+     [
+      "bay010_front",
+      8
+     ],
+     [
+      "bay010_rear",
+      6
+     ],
+     [
+      "bay011_front",
+      8
+     ],
+     [
+      "bay011_rear",
+      6
+     ],
+     [
+      "bay012_front",
+      8
+     ],
+     [
+      "bay012_rear",
+      6
+     ],
+     [
+      "bay013_front",
+      8
+     ],
+     [
+      "bay013_rear",
+      6
+     ],
+     [
+      "bay014_front",
+      8
+     ],
+     [
+      "bay014_rear",
+      6
+     ],
+     [
+      "bay015_front",
+      8
+     ],
+     [
+      "bay015_rear",
+      8
+     ],
+     [
+      "bay10_front",
+      9
+     ],
+     [
+      "bay10_rear",
+      6
+     ],
+     [
+      "bay11_front",
+      9
+     ],
+     [
+      "bay11_rear",
+      6
+     ],
+     [
+      "bay12_front",
+      9
+     ],
+     [
+      "bay12_rear",
+      6
+     ],
+     [
+      "bay13_front",
+      9
+     ],
+     [
+      "bay13_rear",
+      6
+     ],
+     [
+      "bay14_front",
+      9
+     ],
+     [
+      "bay14_rear",
+      6
+     ],
+     [
+      "bay15_front",
+      9
+     ],
+     [
+      "bay15_rear",
+      6
+     ],
+     [
+      "bay16_front",
+      9
+     ],
+     [
+      "bay16_rear",
+      6
+     ],
+     [
+      "bay17_front",
+      8
+     ],
+     [
+      "bay17_rear",
+      6
+     ],
+     [
+      "bay18_front",
+      8
+     ],
+     [
+      "bay18_rear",
+      6
+     ],
+     [
+      "bay19_front",
+      8
+     ],
+     [
+      "bay19_rear",
+      6
+     ],
+     [
+      "bay110_front",
+      8
+     ],
+     [
+      "bay110_rear",
+      6
+     ],
+     [
+      "bay111_front",
+      8
+     ],
+     [
+      "bay111_rear",
+      6
+     ],
+     [
+      "bay112_front",
+      8
+     ],
+     [
+      "bay112_rear",
+      6
+     ],
+     [
+      "bay113_front",
+      8
+     ],
+     [
+      "bay113_rear",
+      6
+     ],
+     [
+      "bay114_front",
+      8
+     ],
+     [
+      "bay114_rear",
+      6
+     ],
+     [
+      "bay115_front",
+      8
+     ],
+     [
+      "bay115_rear",
+      8
+     ],
+     [
+      "bay20_front",
+      9
+     ],
+     [
+      "bay20_rear",
+      6
+     ],
+     [
+      "bay21_front",
+      9
+     ],
+     [
+      "bay21_rear",
+      6
+     ],
+     [
+      "bay22_front",
+      9
+     ],
+     [
+      "bay22_rear",
+      6
+     ],
+     [
+      "bay23_front",
+      9
+     ],
+     [
+      "bay23_rear",
+      6
+     ],
+     [
+      "bay24_front",
+      9
+     ],
+     [
+      "bay24_rear",
+      6
+     ],
+     [
+      "bay25_front",
+      9
+     ],
+     [
+      "bay25_rear",
+      6
+     ],
+     [
+      "bay26_front",
+      9
+     ],
+     [
+      "bay26_rear",
+      6
+     ],
+     [
+      "bay27_front",
+      8
+     ],
+     [
+      "bay27_rear",
+      6
+     ],
+     [
+      "bay28_front",
+      8
+     ],
+     [
+      "bay28_rear",
+      6
+     ],
+     [
+      "bay29_front",
+      8
+     ],
+     [
+      "bay29_rear",
+      6
+     ],
+     [
+      "bay210_front",
+      8
+     ],
+     [
+      "bay210_rear",
+      6
+     ],
+     [
+      "bay211_front",
+      8
+     ],
+     [
+      "bay211_rear",
+      6
+     ],
+     [
+      "bay212_front",
+      8
+     ],
+     [
+      "bay212_rear",
+      6
+     ],
+     [
+      "bay213_front",
+      8
+     ],
+     [
+      "bay213_rear",
+      6
+     ],
+     [
+      "bay214_front",
+      8
+     ],
+     [
+      "bay214_rear",
+      6
+     ],
+     [
+      "bay215_front",
+      8
+     ],
+     [
+      "bay215_rear",
+      8
+     ],
+     [
+      "bay30_front",
+      9
+     ],
+     [
+      "bay30_rear",
+      6
+     ],
+     [
+      "bay31_front",
+      9
+     ],
+     [
+      "bay31_rear",
+      6
+     ],
+     [
+      "bay32_front",
+      9
+     ],
+     [
+      "bay32_rear",
+      6
+     ],
+     [
+      "bay33_front",
+      9
+     ],
+     [
+      "bay33_rear",
+      6
+     ],
+     [
+      "bay34_front",
+      9
+     ],
+     [
+      "bay34_rear",
+      6
+     ],
+     [
+      "bay35_front",
+      9
+     ],
+     [
+      "bay35_rear",
+      6
+     ],
+     [
+      "bay36_front",
+      9
+     ],
+     [
+      "bay36_rear",
+      6
+     ],
+     [
+      "bay37_front",
+      8
+     ],
+     [
+      "bay37_rear",
+      6
+     ],
+     [
+      "bay38_front",
+      8
+     ],
+     [
+      "bay38_rear",
+      6
+     ],
+     [
+      "bay39_front",
+      8
+     ],
+     [
+      "bay39_rear",
+      6
+     ],
+     [
+      "bay310_front",
+      8
+     ],
+     [
+      "bay310_rear",
+      6
+     ],
+     [
+      "bay311_front",
+      8
+     ],
+     [
+      "bay311_rear",
+      6
+     ],
+     [
+      "bay312_front",
+      8
+     ],
+     [
+      "bay312_rear",
+      6
+     ],
+     [
+      "bay313_front",
+      8
+     ],
+     [
+      "bay313_rear",
+      6
+     ],
+     [
+      "bay314_front",
+      8
+     ],
+     [
+      "bay314_rear",
+      6
+     ],
+     [
+      "bay315_front",
+      8
+     ],
+     [
+      "bay315_rear",
+      8
+     ],
+     [
+      "bay40_front",
+      9
+     ],
+     [
+      "bay40_rear",
+      6
+     ],
+     [
+      "bay41_front",
+      9
+     ],
+     [
+      "bay41_rear",
+      6
+     ],
+     [
+      "bay42_front",
+      9
+     ],
+     [
+      "bay42_rear",
+      6
+     ],
+     [
+      "bay43_front",
+      9
+     ],
+     [
+      "bay43_rear",
+      6
+     ],
+     [
+      "bay44_front",
+      9
+     ],
+     [
+      "bay44_rear",
+      6
+     ],
+     [
+      "bay45_front",
+      9
+     ],
+     [
+      "bay45_rear",
+      6
+     ],
+     [
+      "bay46_front",
+      9
+     ],
+     [
+      "bay46_rear",
+      6
+     ],
+     [
+      "bay47_front",
+      8
+     ],
+     [
+      "bay47_rear",
+      6
+     ],
+     [
+      "bay48_front",
+      8
+     ],
+     [
+      "bay48_rear",
+      6
+     ],
+     [
+      "bay49_front",
+      8
+     ],
+     [
+      "bay49_rear",
+      6
+     ],
+     [
+      "bay410_front",
+      8
+     ],
+     [
+      "bay410_rear",
+      6
+     ],
+     [
+      "bay411_front",
+      8
+     ],
+     [
+      "bay411_rear",
+      6
+     ],
+     [
+      "bay412_front",
+      8
+     ],
+     [
+      "bay412_rear",
+      6
+     ],
+     [
+      "bay413_front",
+      8
+     ],
+     [
+      "bay413_rear",
+      6
+     ],
+     [
+      "bay414_front",
+      8
+     ],
+     [
+      "bay414_rear",
+      6
+     ],
+     [
+      "bay415_front",
+      8
+     ],
+     [
+      "bay415_rear",
+      8
+     ],
+     [
+      "bay50_front",
+      9
+     ],
+     [
+      "bay50_rear",
+      6
+     ],
+     [
+      "bay51_front",
+      9
+     ],
+     [
+      "bay51_rear",
+      6
+     ],
+     [
+      "bay52_front",
+      9
+     ],
+     [
+      "bay52_rear",
+      6
+     ],
+     [
+      "bay53_front",
+      9
+     ],
+     [
+      "bay53_rear",
+      6
+     ],
+     [
+      "bay54_front",
+      9
+     ],
+     [
+      "bay54_rear",
+      6
+     ],
+     [
+      "bay55_front",
+      9
+     ],
+     [
+      "bay55_rear",
+      6
+     ],
+     [
+      "bay56_front",
+      9
+     ],
+     [
+      "bay56_rear",
+      6
+     ],
+     [
+      "bay57_front",
+      8
+     ],
+     [
+      "bay57_rear",
+      6
+     ],
+     [
+      "bay58_front",
+      8
+     ],
+     [
+      "bay58_rear",
+      6
+     ],
+     [
+      "bay59_front",
+      8
+     ],
+     [
+      "bay59_rear",
+      6
+     ],
+     [
+      "bay510_front",
+      8
+     ],
+     [
+      "bay510_rear",
+      6
+     ],
+     [
+      "bay511_front",
+      8
+     ],
+     [
+      "bay511_rear",
+      6
+     ],
+     [
+      "bay512_front",
+      8
+     ],
+     [
+      "bay512_rear",
+      6
+     ],
+     [
+      "bay513_front",
+      8
+     ],
+     [
+      "bay513_rear",
+      6
+     ],
+     [
+      "bay514_front",
+      8
+     ],
+     [
+      "bay514_rear",
+      6
+     ],
+     [
+      "bay515_front",
+      8
+     ],
+     [
+      "bay515_rear",
+      8
+     ],
+     [
+      "bay60_front",
+      9
+     ],
+     [
+      "bay60_rear",
+      6
+     ],
+     [
+      "bay61_front",
+      9
+     ],
+     [
+      "bay61_rear",
+      6
+     ],
+     [
+      "bay62_front",
+      9
+     ],
+     [
+      "bay62_rear",
+      6
+     ],
+     [
+      "bay63_front",
+      9
+     ],
+     [
+      "bay63_rear",
+      6
+     ],
+     [
+      "bay64_front",
+      9
+     ],
+     [
+      "bay64_rear",
+      6
+     ],
+     [
+      "bay65_front",
+      9
+     ],
+     [
+      "bay65_rear",
+      6
+     ],
+     [
+      "bay66_front",
+      9
+     ],
+     [
+      "bay66_rear",
+      6
+     ],
+     [
+      "bay67_front",
+      8
+     ],
+     [
+      "bay67_rear",
+      6
+     ],
+     [
+      "bay68_front",
+      8
+     ],
+     [
+      "bay68_rear",
+      6
+     ],
+     [
+      "bay69_front",
+      8
+     ],
+     [
+      "bay69_rear",
+      6
+     ],
+     [
+      "bay610_front",
+      8
+     ],
+     [
+      "bay610_rear",
+      6
+     ],
+     [
+      "bay611_front",
+      8
+     ],
+     [
+      "bay611_rear",
+      6
+     ],
+     [
+      "bay612_front",
+      8
+     ],
+     [
+      "bay612_rear",
+      6
+     ],
+     [
+      "bay613_front",
+      8
+     ],
+     [
+      "bay613_rear",
+      6
+     ],
+     [
+      "bay614_front",
+      8
+     ],
+     [
+      "bay614_rear",
+      6
+     ],
+     [
+      "bay615_front",
+      8
+     ],
+     [
+      "bay615_rear",
+      8
+     ],
+     [
+      "bay70_front",
+      9
+     ],
+     [
+      "bay70_rear",
+      6
+     ],
+     [
+      "bay71_front",
+      9
+     ],
+     [
+      "bay71_rear",
+      6
+     ],
+     [
+      "bay72_front",
+      9
+     ],
+     [
+      "bay72_rear",
+      6
+     ],
+     [
+      "bay73_front",
+      9
+     ],
+     [
+      "bay73_rear",
+      6
+     ],
+     [
+      "bay74_front",
+      9
+     ],
+     [
+      "bay74_rear",
+      6
+     ],
+     [
+      "bay75_front",
+      9
+     ],
+     [
+      "bay75_rear",
+      6
+     ],
+     [
+      "bay76_front",
+      9
+     ],
+     [
+      "bay76_rear",
+      6
+     ],
+     [
+      "bay77_front",
+      8
+     ],
+     [
+      "bay77_rear",
+      6
+     ],
+     [
+      "bay78_front",
+      8
+     ],
+     [
+      "bay78_rear",
+      6
+     ],
+     [
+      "bay79_front",
+      8
+     ],
+     [
+      "bay79_rear",
+      6
+     ],
+     [
+      "bay710_front",
+      8
+     ],
+     [
+      "bay710_rear",
+      6
+     ],
+     [
+      "bay711_front",
+      8
+     ],
+     [
+      "bay711_rear",
+      6
+     ],
+     [
+      "bay712_front",
+      8
+     ],
+     [
+      "bay712_rear",
+      6
+     ],
+     [
+      "bay713_front",
+      8
+     ],
+     [
+      "bay713_rear",
+      6
+     ],
+     [
+      "bay714_front",
+      8
+     ],
+     [
+      "bay714_rear",
+      6
+     ],
+     [
+      "bay715_front",
+      8
+     ],
+     [
+      "bay715_rear",
+      8
+     ],
+     [
+      "bay80_front",
+      9
+     ],
+     [
+      "bay80_rear",
+      6
+     ],
+     [
+      "bay81_front",
+      9
+     ],
+     [
+      "bay81_rear",
+      6
+     ],
+     [
+      "bay82_front",
+      9
+     ],
+     [
+      "bay82_rear",
+      6
+     ],
+     [
+      "bay83_front",
+      9
+     ],
+     [
+      "bay83_rear",
+      6
+     ],
+     [
+      "bay84_front",
+      9
+     ],
+     [
+      "bay84_rear",
+      6
+     ],
+     [
+      "bay85_front",
+      9
+     ],
+     [
+      "bay85_rear",
+      6
+     ],
+     [
+      "bay86_front",
+      9
+     ],
+     [
+      "bay86_rear",
+      6
+     ],
+     [
+      "bay87_front",
+      8
+     ],
+     [
+      "bay87_rear",
+      6
+     ],
+     [
+      "bay88_front",
+      8
+     ],
+     [
+      "bay88_rear",
+      6
+     ],
+     [
+      "bay89_front",
+      8
+     ],
+     [
+      "bay89_rear",
+      6
+     ],
+     [
+      "bay810_front",
+      8
+     ],
+     [
+      "bay810_rear",
+      6
+     ],
+     [
+      "bay811_front",
+      8
+     ],
+     [
+      "bay811_rear",
+      6
+     ],
+     [
+      "bay812_front",
+      8
+     ],
+     [
+      "bay812_rear",
+      6
+     ],
+     [
+      "bay813_front",
+      8
+     ],
+     [
+      "bay813_rear",
+      6
+     ],
+     [
+      "bay814_front",
+      8
+     ],
+     [
+      "bay814_rear",
+      6
+     ],
+     [
+      "bay815_front",
+      8
+     ],
+     [
+      "bay815_rear",
+      8
+     ],
+     [
+      "bay90_front",
+      9
+     ],
+     [
+      "bay90_rear",
+      6
+     ],
+     [
+      "bay91_front",
+      9
+     ],
+     [
+      "bay91_rear",
+      6
+     ],
+     [
+      "bay92_front",
+      9
+     ],
+     [
+      "bay92_rear",
+      6
+     ],
+     [
+      "bay93_front",
+      9
+     ],
+     [
+      "bay93_rear",
+      6
+     ],
+     [
+      "bay94_front",
+      9
+     ],
+     [
+      "bay94_rear",
+      6
+     ],
+     [
+      "bay95_front",
+      9
+     ],
+     [
+      "bay95_rear",
+      6
+     ],
+     [
+      "bay96_front",
+      9
+     ],
+     [
+      "bay96_rear",
+      6
+     ],
+     [
+      "bay97_front",
+      8
+     ],
+     [
+      "bay97_rear",
+      6
+     ],
+     [
+      "bay98_front",
+      8
+     ],
+     [
+      "bay98_rear",
+      6
+     ],
+     [
+      "bay99_front",
+      8
+     ],
+     [
+      "bay99_rear",
+      6
+     ],
+     [
+      "bay910_front",
+      8
+     ],
+     [
+      "bay910_rear",
+      6
+     ],
+     [
+      "bay911_front",
+      8
+     ],
+     [
+      "bay911_rear",
+      6
+     ],
+     [
+      "bay912_front",
+      8
+     ],
+     [
+      "bay912_rear",
+      6
+     ],
+     [
+      "bay913_front",
+      8
+     ],
+     [
+      "bay913_rear",
+      6
+     ],
+     [
+      "bay914_front",
+      8
+     ],
+     [
+      "bay914_rear",
+      6
+     ],
+     [
+      "bay915_front",
+      8
+     ],
+     [
+      "bay915_rear",
+      8
+     ],
+     [
+      "bay100_front",
+      9
+     ],
+     [
+      "bay100_rear",
+      6
+     ],
+     [
+      "bay101_front",
+      9
+     ],
+     [
+      "bay101_rear",
+      6
+     ],
+     [
+      "bay102_front",
+      9
+     ],
+     [
+      "bay102_rear",
+      6
+     ],
+     [
+      "bay103_front",
+      9
+     ],
+     [
+      "bay103_rear",
+      6
+     ],
+     [
+      "bay104_front",
+      9
+     ],
+     [
+      "bay104_rear",
+      6
+     ],
+     [
+      "bay105_front",
+      9
+     ],
+     [
+      "bay105_rear",
+      6
+     ],
+     [
+      "bay106_front",
+      9
+     ],
+     [
+      "bay106_rear",
+      6
+     ],
+     [
+      "bay107_front",
+      8
+     ],
+     [
+      "bay107_rear",
+      6
+     ],
+     [
+      "bay108_front",
+      8
+     ],
+     [
+      "bay108_rear",
+      6
+     ],
+     [
+      "bay109_front",
+      8
+     ],
+     [
+      "bay109_rear",
+      6
+     ],
+     [
+      "bay1010_front",
+      8
+     ],
+     [
+      "bay1010_rear",
+      6
+     ],
+     [
+      "bay1011_front",
+      8
+     ],
+     [
+      "bay1011_rear",
+      6
+     ],
+     [
+      "bay1012_front",
+      8
+     ],
+     [
+      "bay1012_rear",
+      6
+     ],
+     [
+      "bay1013_front",
+      8
+     ],
+     [
+      "bay1013_rear",
+      6
+     ],
+     [
+      "bay1014_front",
+      8
+     ],
+     [
+      "bay1014_rear",
+      6
+     ],
+     [
+      "bay1015_front",
+      8
+     ],
+     [
+      "bay1015_rear",
+      8
+     ],
+     [
+      "bay110_front",
+      9
+     ],
+     [
+      "bay110_rear",
+      6
+     ],
+     [
+      "bay111_front",
+      9
+     ],
+     [
+      "bay111_rear",
+      6
+     ],
+     [
+      "bay112_front",
+      9
+     ],
+     [
+      "bay112_rear",
+      6
+     ],
+     [
+      "bay113_front",
+      9
+     ],
+     [
+      "bay113_rear",
+      6
+     ],
+     [
+      "bay114_front",
+      9
+     ],
+     [
+      "bay114_rear",
+      6
+     ],
+     [
+      "bay115_front",
+      9
+     ],
+     [
+      "bay115_rear",
+      6
+     ],
+     [
+      "bay116_front",
+      9
+     ],
+     [
+      "bay116_rear",
+      6
+     ],
+     [
+      "bay117_front",
+      8
+     ],
+     [
+      "bay117_rear",
+      6
+     ],
+     [
+      "bay118_front",
+      8
+     ],
+     [
+      "bay118_rear",
+      6
+     ],
+     [
+      "bay119_front",
+      8
+     ],
+     [
+      "bay119_rear",
+      6
+     ],
+     [
+      "bay1110_front",
+      8
+     ],
+     [
+      "bay1110_rear",
+      6
+     ],
+     [
+      "bay1111_front",
+      8
+     ],
+     [
+      "bay1111_rear",
+      6
+     ],
+     [
+      "bay1112_front",
+      8
+     ],
+     [
+      "bay1112_rear",
+      6
+     ],
+     [
+      "bay1113_front",
+      8
+     ],
+     [
+      "bay1113_rear",
+      6
+     ],
+     [
+      "bay1114_front",
+      8
+     ],
+     [
+      "bay1114_rear",
+      6
+     ],
+     [
+      "bay1115_front",
+      8
+     ],
+     [
+      "bay1115_rear",
+      8
+     ],
+     [
+      "bay120_front",
+      9
+     ],
+     [
+      "bay120_rear",
+      6
+     ],
+     [
+      "bay121_front",
+      9
+     ],
+     [
+      "bay121_rear",
+      6
+     ],
+     [
+      "bay122_front",
+      9
+     ],
+     [
+      "bay122_rear",
+      6
+     ],
+     [
+      "bay123_front",
+      9
+     ],
+     [
+      "bay123_rear",
+      6
+     ],
+     [
+      "bay124_front",
+      9
+     ],
+     [
+      "bay124_rear",
+      6
+     ],
+     [
+      "bay125_front",
+      9
+     ],
+     [
+      "bay125_rear",
+      6
+     ],
+     [
+      "bay126_front",
+      9
+     ],
+     [
+      "bay126_rear",
+      6
+     ],
+     [
+      "bay127_front",
+      8
+     ],
+     [
+      "bay127_rear",
+      6
+     ],
+     [
+      "bay128_front",
+      8
+     ],
+     [
+      "bay128_rear",
+      6
+     ],
+     [
+      "bay129_front",
+      8
+     ],
+     [
+      "bay129_rear",
+      6
+     ],
+     [
+      "bay1210_front",
+      8
+     ],
+     [
+      "bay1210_rear",
+      6
+     ],
+     [
+      "bay1211_front",
+      8
+     ],
+     [
+      "bay1211_rear",
+      6
+     ],
+     [
+      "bay1212_front",
+      8
+     ],
+     [
+      "bay1212_rear",
+      6
+     ],
+     [
+      "bay1213_front",
+      8
+     ],
+     [
+      "bay1213_rear",
+      6
+     ],
+     [
+      "bay1214_front",
+      8
+     ],
+     [
+      "bay1214_rear",
+      6
+     ],
+     [
+      "bay1215_front",
+      8
+     ],
+     [
+      "bay1215_rear",
+      8
+     ],
+     [
+      "bay130_front",
+      9
+     ],
+     [
+      "bay130_rear",
+      6
+     ],
+     [
+      "bay131_front",
+      9
+     ],
+     [
+      "bay131_rear",
+      6
+     ],
+     [
+      "bay132_front",
+      9
+     ],
+     [
+      "bay132_rear",
+      6
+     ],
+     [
+      "bay133_front",
+      9
+     ],
+     [
+      "bay133_rear",
+      6
+     ],
+     [
+      "bay134_front",
+      9
+     ],
+     [
+      "bay134_rear",
+      6
+     ],
+     [
+      "bay135_front",
+      9
+     ],
+     [
+      "bay135_rear",
+      6
+     ],
+     [
+      "bay136_front",
+      9
+     ],
+     [
+      "bay136_rear",
+      6
+     ],
+     [
+      "bay137_front",
+      8
+     ],
+     [
+      "bay137_rear",
+      6
+     ],
+     [
+      "bay138_front",
+      8
+     ],
+     [
+      "bay138_rear",
+      6
+     ],
+     [
+      "bay139_front",
+      8
+     ],
+     [
+      "bay139_rear",
+      6
+     ],
+     [
+      "bay1310_front",
+      8
+     ],
+     [
+      "bay1310_rear",
+      6
+     ],
+     [
+      "bay1311_front",
+      8
+     ],
+     [
+      "bay1311_rear",
+      6
+     ],
+     [
+      "bay1312_front",
+      8
+     ],
+     [
+      "bay1312_rear",
+      6
+     ],
+     [
+      "bay1313_front",
+      8
+     ],
+     [
+      "bay1313_rear",
+      6
+     ],
+     [
+      "bay1314_front",
+      8
+     ],
+     [
+      "bay1314_rear",
+      6
+     ],
+     [
+      "bay1315_front",
+      8
+     ],
+     [
+      "bay1315_rear",
+      8
+     ],
+     [
+      "bay140_front",
+      9
+     ],
+     [
+      "bay140_rear",
+      6
+     ],
+     [
+      "bay141_front",
+      9
+     ],
+     [
+      "bay141_rear",
+      6
+     ],
+     [
+      "bay142_front",
+      9
+     ],
+     [
+      "bay142_rear",
+      6
+     ],
+     [
+      "bay143_front",
+      9
+     ],
+     [
+      "bay143_rear",
+      6
+     ],
+     [
+      "bay144_front",
+      9
+     ],
+     [
+      "bay144_rear",
+      6
+     ],
+     [
+      "bay145_front",
+      9
+     ],
+     [
+      "bay145_rear",
+      6
+     ],
+     [
+      "bay146_front",
+      9
+     ],
+     [
+      "bay146_rear",
+      6
+     ],
+     [
+      "bay147_front",
+      9
+     ],
+     [
+      "bay147_rear",
+      6
+     ],
+     [
+      "bay148_front",
+      8
+     ],
+     [
+      "bay148_rear",
+      6
+     ],
+     [
+      "bay149_front",
+      8
+     ],
+     [
+      "bay149_rear",
+      6
+     ],
+     [
+      "bay1410_front",
+      8
+     ],
+     [
+      "bay1410_rear",
+      6
+     ],
+     [
+      "bay1411_front",
+      8
+     ],
+     [
+      "bay1411_rear",
+      6
+     ],
+     [
+      "bay1412_front",
+      8
+     ],
+     [
+      "bay1412_rear",
+      6
+     ],
+     [
+      "bay1413_front",
+      8
+     ],
+     [
+      "bay1413_rear",
+      6
+     ],
+     [
+      "bay1414_front",
+      8
+     ],
+     [
+      "bay1414_rear",
+      6
+     ],
+     [
+      "bay1415_front",
+      8
+     ],
+     [
+      "bay1415_rear",
+      8
+     ],
+     [
+      "bay150_front",
+      9
+     ],
+     [
+      "bay150_rear",
+      6
+     ],
+     [
+      "bay151_front",
+      9
+     ],
+     [
+      "bay151_rear",
+      6
+     ],
+     [
+      "bay152_front",
+      9
+     ],
+     [
+      "bay152_rear",
+      6
+     ],
+     [
+      "bay153_front",
+      9
+     ],
+     [
+      "bay153_rear",
+      6
+     ],
+     [
+      "bay154_front",
+      9
+     ],
+     [
+      "bay154_rear",
+      6
+     ],
+     [
+      "bay155_front",
+      9
+     ],
+     [
+      "bay155_rear",
+      6
+     ],
+     [
+      "bay156_front",
+      9
+     ],
+     [
+      "bay156_rear",
+      6
+     ],
+     [
+      "bay157_front",
+      9
+     ],
+     [
+      "bay157_rear",
+      6
+     ],
+     [
+      "bay158_front",
+      8
+     ],
+     [
+      "bay158_rear",
+      6
+     ],
+     [
+      "bay159_front",
+      8
+     ],
+     [
+      "bay159_rear",
+      6
+     ],
+     [
+      "bay1510_front",
+      8
+     ],
+     [
+      "bay1510_rear",
+      6
+     ],
+     [
+      "bay1511_front",
+      8
+     ],
+     [
+      "bay1511_rear",
+      6
+     ],
+     [
+      "bay1512_front",
+      8
+     ],
+     [
+      "bay1512_rear",
+      6
+     ],
+     [
+      "bay1513_front",
+      8
+     ],
+     [
+      "bay1513_rear",
+      6
+     ],
+     [
+      "bay1514_front",
+      8
+     ],
+     [
+      "bay1514_rear",
+      6
+     ],
+     [
+      "bay1515_front",
+      8
+     ],
+     [
+      "bay1515_rear",
+      8
+     ]
+    ]
+   },
+   "build_memory": {
+    "working_set_mb": 330.1171875,
+    "peak_working_set_mb": 330.1171875,
+    "private_mb": 425.55859375,
+    "peak_private_mb": 426.92578125
+   },
+   "out_sha256": "865e3562df49d8e1860a428fccc6c90252686d2e7f22d8aecda94380c7341ec0"
+  }
+ },
+ "run_manifests": {
+  "run_manifest_all.json": {
+   "stage": "all",
+   "started": "2026-10-06T10:10:33",
+   "git": {
+    "commit": "3060f1d44e56add313c0c23c9c6c8a3b998959c0",
+    "dirty_paths": []
+   },
+   "environment": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "os_caption": "Microsoft Windows 11 Pro 10.0.26200",
+    "cpu": "AMD Ryzen 9 9950X3D 16-Core Processor",
+    "ram_gb": 63.61,
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "gpu_driver": "596.49",
+    "gpu_memory_total_mib": 16303,
+    "host_python": "3.11.9"
+   },
+   "protocol_id": "bmw_full_recompute_v1"
+  },
+  "run_manifest_xl.json": {
+   "stage": "xl",
+   "started": "2026-10-06T11:35:14",
+   "git": {
+    "commit": "93e04af61f3d2ebc5d1df56d576c974d78068ee6",
+    "dirty_paths": []
+   },
+   "environment": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "os_caption": "Microsoft Windows 11 Pro 10.0.26200",
+    "cpu": "AMD Ryzen 9 9950X3D 16-Core Processor",
+    "ram_gb": 63.61,
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "gpu_driver": "596.49",
+    "gpu_memory_total_mib": 16303,
+    "host_python": "3.11.9"
+   },
+   "protocol_id": "bmw_full_recompute_v1",
+   "finished": "2026-10-06T12:10:43"
+  }
+ }
+}

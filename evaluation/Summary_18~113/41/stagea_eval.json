@@ -1,0 +1,139 @@
+{
+ "holdout": {
+  "pooled_psnr": 23.70865821838379,
+  "view_mean_psnr": 24.51210331916809,
+  "logl1": 0.017374193505809526,
+  "psnr_A": 23.633875256323588,
+  "psnr_B": 29.341448210680667,
+  "images": 120,
+  "material_mse": {
+   "Yellow": 0.006866664044452092,
+   "Gray": 0.007323770585171113,
+   "transparent": 0.01601694360475125,
+   "Black": 0.005938708765922348,
+   "Red_Glass": 0.009016335733741014,
+   "Light_brown": 0.0023925260452856848,
+   "Sand": 0.0016547436458149074,
+   "Brown": 0.0019005660498734457,
+   "B": 0.0011637379081768792
+  },
+  "material_px": {
+   "Yellow": 2582986,
+   "Gray": 654232,
+   "transparent": 16220,
+   "Black": 629947,
+   "Red_Glass": 23956,
+   "Light_brown": 235685,
+   "Sand": 3182211,
+   "Brown": 348485,
+   "B": 183414
+  },
+  "shadowed_mse": 0.004954778691804981,
+  "lit_mse": 0.002384973958880421,
+  "yellow_shadowed_mse": 0.008033532958564918,
+  "yellow_shadowed_px": 1986586
+ },
+ "superpose": {
+  "triples": [
+   {
+    "triple": 0,
+    "px": 77086,
+    "renderer_superposition_rel_L1": 0.12049461156129837,
+    "operator_superposition_max_rel": 1.2950512484621868e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.21627959609031677,
+    "prediction_display_psnr": 23.148472116054673
+   },
+   {
+    "triple": 1,
+    "px": 79576,
+    "renderer_superposition_rel_L1": 0.0006016524857841432,
+    "operator_superposition_max_rel": 1.4870590803184314e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.007113256491720676,
+    "prediction_display_psnr": 33.42965451824503
+   },
+   {
+    "triple": 2,
+    "px": 75680,
+    "renderer_superposition_rel_L1": 0.04348822683095932,
+    "operator_superposition_max_rel": 7.446596583804421e-08,
+    "prediction_rel_L1_vs_two_sun_render": 0.8637753129005432,
+    "prediction_display_psnr": 30.83046271640796
+   },
+   {
+    "triple": 3,
+    "px": 68476,
+    "renderer_superposition_rel_L1": 0.20118552446365356,
+    "operator_superposition_max_rel": 1.1829203572233382e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.40456077456474304,
+    "prediction_display_psnr": 22.152137939066996
+   },
+   {
+    "triple": 4,
+    "px": 80353,
+    "renderer_superposition_rel_L1": 0.07211120426654816,
+    "operator_superposition_max_rel": 1.56002101903141e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.146151602268219,
+    "prediction_display_psnr": 24.498375033803107
+   },
+   {
+    "triple": 5,
+    "px": 76153,
+    "renderer_superposition_rel_L1": 0.0026099125389009714,
+    "operator_superposition_max_rel": 1.0310442632999184e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.011123799718916416,
+    "prediction_display_psnr": 33.89228240010907
+   },
+   {
+    "triple": 6,
+    "px": 74535,
+    "renderer_superposition_rel_L1": 0.06406253576278687,
+    "operator_superposition_max_rel": 1.7655777639902226e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.1332431137561798,
+    "prediction_display_psnr": 24.839252551307467
+   },
+   {
+    "triple": 7,
+    "px": 68090,
+    "renderer_superposition_rel_L1": 0.07999881356954575,
+    "operator_superposition_max_rel": 1.6162765348326502e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.18520450592041016,
+    "prediction_display_psnr": 22.347168554921183
+   },
+   {
+    "triple": 8,
+    "px": 67863,
+    "renderer_superposition_rel_L1": 0.07552814483642578,
+    "operator_superposition_max_rel": 7.751919639531479e-08,
+    "prediction_rel_L1_vs_two_sun_render": 0.15922947227954865,
+    "prediction_display_psnr": 28.253636506723545
+   },
+   {
+    "triple": 9,
+    "px": 72818,
+    "renderer_superposition_rel_L1": 0.12752167880535126,
+    "operator_superposition_max_rel": 9.547715507096655e-08,
+    "prediction_rel_L1_vs_two_sun_render": 0.2731053829193115,
+    "prediction_display_psnr": 21.065400400407555
+   },
+   {
+    "triple": 10,
+    "px": 42533,
+    "renderer_superposition_rel_L1": 0.1311855912208557,
+    "operator_superposition_max_rel": 1.210808022733545e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.21674686670303345,
+    "prediction_display_psnr": 23.610445470256174
+   },
+   {
+    "triple": 11,
+    "px": 74129,
+    "renderer_superposition_rel_L1": 0.0990208238363266,
+    "operator_superposition_max_rel": 1.3330453896287509e-07,
+    "prediction_rel_L1_vs_two_sun_render": 0.18759126961231232,
+    "prediction_display_psnr": 23.644497999856412
+   }
+  ],
+  "renderer_superposition_rel_L1_mean": 0.08481739334820304,
+  "operator_superposition_max": 1.7655777639902226e-07,
+  "prediction_display_psnr_mean": 25.975982183929933
+ }
+}

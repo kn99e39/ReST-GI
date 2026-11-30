@@ -1,0 +1,47 @@
+{
+  "worklog": "29",
+  "run": "results/radiometric_relation_state_prototype/v1_c28845e",
+  "project_commit": "c28845e9a9aedea1a37771d09e0226cae7a79ac0",
+  "worklog28_run": "results/relational_residual_prototype/v1_237bb45",
+  "display": "clamp(x^(1/2.2),0,1)",
+  "sources": {
+    "frozen": "results/8dna_replication/rna_teaset/frozen/<state>_canonical.npy",
+    "references": "results/8dna_replication/frozen/teaset_common_light_8dna/<state>/gt_A|gt_B.exr",
+    "A_geometric": "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s<seed>.npz",
+    "B/C/D/oracle": "results/radiometric_relation_state_prototype/v1_c28845e/models/pred_<variant>_s<seed>.npz"
+  },
+  "files": {
+    "01_T3_signed_change_maps.png": {
+      "note": "interaction ROI (grey outside); signed display change T0->T3, RdBu +-0.1; row 2 |branch change - GT change|",
+      "sha256": "417b945109e0c87ae9c05a03a11b00d976d08063fff11f50ae5de6ab19e1a60a"
+    },
+    "02_T3_change_maps_all_seeds.png": {
+      "note": "signed display change T0->T3, RdBu +-0.1, interaction ROI",
+      "sha256": "e656cf3249c74452ea10eb1068e3f994a346bb5cc60ffda69acce630d91f35c4"
+    },
+    "03_T3_absolute_error_correction.png": {
+      "note": "row 1 full frame, row 2 crop, row 3 |display diff| vs GT (inferno 0..0.2), row 4 signed correction vs frozen (RdBu +-0.1)",
+      "sha256": "a5f2d2ca263977a361d455b3979ecccd0157a55904ca081c7206b74473af8796"
+    },
+    "04_T1_change_and_correction.png": {
+      "note": "T1 ROI; row 1 signed display change T0->T1 (T1 pixels paired to T0 by idx0), row 2 signed correction vs frozen at T1",
+      "sha256": "5f09315678999dd84792576c81a1b43003abf31327d9b878ab00ff3f11635394"
+    },
+    "05_rrs_eval.json": {
+      "note": "machine-readable metrics, success test, diagnostics, cost",
+      "sha256": "780dc6c4c293401c6f51b36525509f252938d8c041b3cc6cd0183988a09ac7a7"
+    },
+    "06_protocol_rrs_v1.json": {
+      "note": "protocol",
+      "sha256": "20c758f368e43cec0e23b2d1d419b56466ba8d2ee89ec5aa0e0a6b54c91866dc"
+    },
+    "07_results_table.md": {
+      "note": "from 05_rrs_eval.json",
+      "sha256": "f11175ac26caf6235008b674a13334f2b820052e6564ef7edfbabe9356f3e055"
+    },
+    "08_cost_table.md": {
+      "note": "from 05_rrs_eval.json",
+      "sha256": "a625c5c479710af5ebdad591b43015655477bd5b109cc70aef8488377ccbe01a"
+    }
+  }
+}

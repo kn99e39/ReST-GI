@@ -1,0 +1,63 @@
+{
+ "r1": {
+  "r1_coarse": {
+   "fields": 1000,
+   "basis_dim": 8980,
+   "effective_rank_90_99_999": [
+    323,
+    587,
+    795
+   ],
+   "basis_elements_never_excited": 1025,
+   "indirect_one_bounce_energy_outside_span_rank99": 0.3141705618217029,
+   "indirect_one_bounce_energy_outside_full_span": 0.24223608545252975,
+   "direct_sun_same_view_energy_outside_span_rank99": 0.02263436235774876,
+   "direct_sun_same_view_energy_outside_full_span": 0.010036094532581107,
+   "holdout_fields_energy_outside_span_rank99_median_q90": [
+    0.13250680258843994,
+    0.6843258403078256
+   ],
+   "holdout_fields_energy_outside_full_span_median_q90": [
+    0.07613982653317167,
+    0.48267669580057004
+   ]
+  },
+  "common": {
+   "fields": 1000,
+   "basis_dim": 5438,
+   "effective_rank_90_99_999": [
+    317,
+    580,
+    788
+   ],
+   "basis_elements_never_excited": 192,
+   "indirect_one_bounce_energy_outside_span_rank99": 0.29191628394723657,
+   "indirect_one_bounce_energy_outside_full_span": 0.2158319086071747,
+   "direct_sun_same_view_energy_outside_span_rank99": 0.021139283197909763,
+   "direct_sun_same_view_energy_outside_full_span": 0.008289680828646938,
+   "holdout_fields_energy_outside_span_rank99_median_q90": [
+    0.12677618881316804,
+    0.6367992935543516
+   ],
+   "holdout_fields_energy_outside_full_span_median_q90": [
+    0.07460892761087246,
+    0.40957217668152335
+   ]
+  }
+ },
+ "batch6_common": {
+  "fields": 1400,
+  "basis_dim": 5438,
+  "effective_rank_90_99_999": [
+   13,
+   254,
+   756
+  ],
+  "basis_elements_never_excited": 257,
+  "indirect_one_bounce_energy_outside_span_rank99": 0.5200811963169941,
+  "indirect_one_bounce_energy_outside_full_span": 0.27763476088152605,
+  "direct_sun_same_view_energy_outside_span_rank99": 0.009414274085477382,
+  "direct_sun_same_view_energy_outside_full_span": 0.0021268509360382274
+ },
+ "gate2c_pass": false
+}

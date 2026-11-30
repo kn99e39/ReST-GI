@@ -1,0 +1,137 @@
+{
+  "worklog": "24",
+  "project_commit": "17c57c9a07fba7e5e0f1792026a30708d07d4e92",
+  "display": "clamp(x^(1/2.2),0,1)",
+  "content": "reference-only transport decomposition of the teaset interaction ROI; no neural renders",
+  "component_images": "diagnostic estimator, 1024 spp, seed A (decomposition_exports.py)",
+  "files": {
+    "common_light_01_components_full.png": {
+      "sha256": "1ba6b55f5bf410213269aeb511e2c5ccfe8c13cb9cbb4f833a82524795d0de4c",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/common_light/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/common_light/image_T3.npz"
+      ]
+    },
+    "common_light_02_components_interaction_crop.png": {
+      "sha256": "dc8b25001338baa78766451809d7aeb5b7783a83c2bf15ac3919a5ea84847ccf",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/common_light/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/common_light/image_T3.npz"
+      ]
+    },
+    "common_light_03_flicker_total.gif": {
+      "sha256": "5ce06b83322b4630a3e6cbc89b5839811d690917ed7029caad077c221c1edbaf",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/common_light/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/common_light/image_T3.npz"
+      ]
+    },
+    "common_light_03_flicker_mover_mediated.gif": {
+      "sha256": "0cb1900ffc8fcaddf4b693ed04d1c95a937bc93913cf9ff4ef866b2dbb24597b",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/common_light/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/common_light/image_T3.npz"
+      ]
+    },
+    "common_light_03_flicker_stationary_single.gif": {
+      "sha256": "8dbbd34a05841a1f6188b2f123313581812edd65d8d924babc7400504b2713aa",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/common_light/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/common_light/image_T3.npz"
+      ]
+    },
+    "common_light_04_interaction_roi_on_T0.png": {
+      "sha256": "c4d4529f1c7fe6d55bca33d95cd89639fb736425fb6b86a5cd35100a815540f8",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/common_light/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/common_light/image_T3.npz",
+        "results/8dna_replication/gt_design/common_light/rois_T0.npz"
+      ]
+    },
+    "w21_envmap_01_components_full.png": {
+      "sha256": "bbe93b8d4b8256b766b859ced29c35e488dfeec5e99524d4bb20dd7798692b3d",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T3.npz"
+      ]
+    },
+    "w21_envmap_02_components_interaction_crop.png": {
+      "sha256": "eed5a684141f5b8d78b6a9afdca3c31b3dc18164ffbe46cb10f8966fa4ce5599",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T3.npz"
+      ]
+    },
+    "w21_envmap_03_flicker_total.gif": {
+      "sha256": "56b36e95b3a53f000f87069b326c88870bed08b1434debcf074979c47f77eb3e",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T3.npz"
+      ]
+    },
+    "w21_envmap_03_flicker_mover_mediated.gif": {
+      "sha256": "793a49da5c6465f53499e176b35f6b06b64ba7a3f363e19abf9aaf2e749a7ad7",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T3.npz"
+      ]
+    },
+    "w21_envmap_03_flicker_stationary_single.gif": {
+      "sha256": "213a9d6c63b0cfb148f9793d8a946dceb2f35b0c0ee81a067c9908e05f09e5cd",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T3.npz"
+      ]
+    },
+    "w21_envmap_04_interaction_roi_on_T0.png": {
+      "sha256": "438ac637bcdff4913e7af695fd71c62b61d8d2fc40f044dbde465a66ca8f2577",
+      "sources": [
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T0.npz",
+        "results/8dna_replication/transport_decomposition/w21_envmap/image_T3.npz",
+        "results/8dna_replication/gt_design/v2/rois_T0.npz"
+      ]
+    }
+  },
+  "common_light": {
+    "batch_answer": "D (stationary_single, mover_single)",
+    "decision": {
+      "T1b": {
+        "label": "D (stationary_single, mover_single)",
+        "validity_pass": true,
+        "share_stability_pass": true
+      },
+      "T2": {
+        "label": "D (stationary_single, mover_single)",
+        "validity_pass": true,
+        "share_stability_pass": true
+      },
+      "T3": {
+        "label": "D (stationary_single, mover_single)",
+        "validity_pass": true,
+        "share_stability_pass": true
+      }
+    },
+    "difference_scale_linear": 2.510472243258694
+  },
+  "w21_envmap": {
+    "batch_answer": "D (stationary_single, mover_single)",
+    "decision": {
+      "T1b": {
+        "label": "D (mover_single, stationary_single)",
+        "validity_pass": true,
+        "share_stability_pass": true
+      },
+      "T2": {
+        "label": "D (stationary_single, mover_single)",
+        "validity_pass": true,
+        "share_stability_pass": true
+      },
+      "T3": {
+        "label": "D (stationary_single, mover_single)",
+        "validity_pass": true,
+        "share_stability_pass": true
+      }
+    },
+    "difference_scale_linear": 1.3434059297045071
+  }
+}

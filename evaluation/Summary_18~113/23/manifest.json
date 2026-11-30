@@ -1,0 +1,98 @@
+{
+  "worklog": "23",
+  "project_commit": "5790ae3e411f76dbe1ae4ec0e79b78c512fc00ab",
+  "display": "clamp(x^(1/2.2),0,1)",
+  "regime": "teaset_cross_backbone_common_light (15-degree area light); single shared GT; post-hoc area-trained RNA sensitivity",
+  "files": {
+    "01_GT_RNA_locked_vs_area_trained.png": {
+      "sha256": "dc16e628f3ab0d5b96c9d212639a0812a3bec79714deca7f4deef421a309e493",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen_area_trained/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen_area_trained/T3_canonical.npy"
+      ]
+    },
+    "02_interaction_crops.png": {
+      "sha256": "841f88be69501a1bc2c338bd9078f442e1c58967a03660a2010615bcf3e2c205",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1b/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1b/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T1b_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen_area_trained/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen_area_trained/T1b_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen_area_trained/T3_canonical.npy"
+      ]
+    },
+    "03_interaction_crop_flicker_GT.gif": {
+      "sha256": "ea6386c27c098bdae4f1b28bb6eebb3bd6eba72e57ce212d475e9057be1b3fba",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr"
+      ]
+    },
+    "03_interaction_crop_flicker_RNA_locked.gif": {
+      "sha256": "f8dd0906a6c18ddf608c67be99e764d7c0b5a999e5e3429f28287ec34b6bf8f2",
+      "sources": [
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy"
+      ]
+    },
+    "03_interaction_crop_flicker_RNA_area_trained.gif": {
+      "sha256": "96f638586ba98f340baf045c438eef3e953c310c83810757e9534d1826b5c398",
+      "sources": [
+        "results/8dna_replication/rna_teaset/frozen_area_trained/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen_area_trained/T3_canonical.npy"
+      ]
+    },
+    "04_training_targets_delta_vs_area.png": {
+      "sha256": "f1680eda8c4e8c6e3abbdbcb0bf0b0e2a5f3f52a3abf01f825828e1ea0b0d315",
+      "sources": [
+        "results/8dna_replication/rna_teaset/datasets/teaset_T0_val.h5",
+        "results/8dna_replication/rna_teaset/datasets_area_trained/teaset_T0_val.h5"
+      ]
+    }
+  },
+  "target_tail_stats": {
+    "delta_trained": {
+      "top_0p1pct_energy_share": {
+        "median": 0.3140539675951004,
+        "p90": 0.6536838948726654
+      },
+      "speckle": {
+        "median": 0.439949631690979,
+        "p90": 0.8673099398612978
+      },
+      "max": {
+        "median": 110.91666793823242,
+        "p90": 171.23750457763677
+      }
+    },
+    "area_trained": {
+      "top_0p1pct_energy_share": {
+        "median": 0.06660054996609688,
+        "p90": 0.13493382483720784
+      },
+      "speckle": {
+        "median": 0.21507372707128525,
+        "p90": 0.33082634806633
+      },
+      "max": {
+        "median": 13.147135734558105,
+        "p90": 14.933072948455811
+      }
+    }
+  }
+}

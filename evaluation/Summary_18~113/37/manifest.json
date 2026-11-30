@@ -1,0 +1,49 @@
+{
+ "worklog": "docs/worklogs/37_WORKLOG_ORACLE_SELECTIVE_RECONSTRUCTION_DIFFUSE_LEGO.md",
+ "protocol": "experiments/rna_selective_reconstruction_lego/protocol/b4_v1.json",
+ "display": "code tonemap (x/(1+x))^(1/2.2) of 4096-spp references and predictions; error scale 0-0.08 for every arm",
+ "view_choice": "oracle views 0-3 (fixed); held-out views with the most physically changed A pixels (references only)",
+ "files": [
+  {
+   "file": "01_oracle_units.png",
+   "sha256_16": "84aa47258ffc4b93"
+  },
+  {
+   "file": "02_oracle_views.png",
+   "sha256_16": "b79dc03f69a464f4"
+  },
+  {
+   "file": "03_arms_view6.png",
+   "sha256_16": "8b9cef2a195c880f"
+  },
+  {
+   "file": "03_arms_view15.png",
+   "sha256_16": "893227f575ddba52"
+  },
+  {
+   "file": "04_crops.png",
+   "sha256_16": "f210e3dbaf7bc308"
+  },
+  {
+   "file": "verdict.json",
+   "sha256_16": "a790a1701dd8e201",
+   "script": "experiments/rna_selective_reconstruction_lego/b4_verdict.py",
+   "note": "outcome rules of b4_v1 applied mechanically; attribution/post_hoc sections are descriptive"
+  }
+ ],
+ "sources": [
+  {
+   "file": "results/rna_selective_reconstruction_lego/oracle/oracle.json",
+   "sha256_16": "31d1a21942eb8119"
+  },
+  {
+   "file": "results/rna_selective_reconstruction_lego/eval/eval.json",
+   "sha256_16": "4a9b7f97c58b7252"
+  }
+ ],
+ "heldout_views_shown": [
+  6,
+  15
+ ],
+ "smoke_meeting": "results/evaluation/37/smoke_meeting/ (lab-meeting smoke, protocol b4_smoke_meeting_v1; separate regime)"
+}

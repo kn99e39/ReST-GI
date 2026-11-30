@@ -1,0 +1,445 @@
+{
+  "run": "results/neural_recompute_cost/v1_d2d6432",
+  "project_commit": "d2d6432cfede520599676c63a6017025dc23e551",
+  "smoke": false,
+  "tracks": {
+    "8dna_envmap_primary": {
+      "time_to_first_recovery_s": 2333.239313238493,
+      "first_recovered_epoch": 10,
+      "time_to_historical_selection_s": 6353.011885881424,
+      "historical_selection_recovers": true,
+      "total_schedule_s": 6353.959268093109,
+      "total_schedule_excl_instrumentation_s": 6353.820937493128,
+      "budget": {
+        "time_to_first_recovery": {
+          "seconds": 2333.239313238493,
+          "category": "C",
+          "x_30fps_33.3ms": 69997.1793971548,
+          "x_60fps_16.7ms": 139994.3587943096
+        },
+        "time_to_historical_selection": {
+          "seconds": 6353.011885881424,
+          "category": "C",
+          "x_30fps_33.3ms": 190590.35657644272,
+          "x_60fps_16.7ms": 381180.71315288544
+        },
+        "total_schedule": {
+          "seconds": 6353.959268093109,
+          "category": "C",
+          "x_30fps_33.3ms": 190618.77804279327,
+          "x_60fps_16.7ms": 381237.55608558655
+        }
+      },
+      "phases_s": {
+        "spawn": 0.0074939727783203125,
+        "process_setup": 2.9659841060638428,
+        "model_init": 0.00825529999929131,
+        "dataset_init": 0.13699750000159838,
+        "sanity_validation": 0.9740689999998722,
+        "path_generation": 406.4554670000034,
+        "resample": 227.88474630000928,
+        "optimization": 5679.474967900016,
+        "validation": 20.253349999999045,
+        "checkpoint_write": 0.6458825999870896,
+        "snapshot_write": 0.13833059998069075,
+        "export": 0.02645480000137468,
+        "other": 14.987269014269259
+      }
+    },
+    "8dna_common_light_secondary": {
+      "time_to_first_recovery_s": 3811.980138653151,
+      "first_recovered_epoch": 17,
+      "time_to_historical_selection_s": 6353.011885881424,
+      "historical_selection_recovers": false,
+      "total_schedule_s": 6353.959268093109,
+      "total_schedule_excl_instrumentation_s": 6353.820937493128,
+      "budget": {
+        "time_to_first_recovery": {
+          "seconds": 3811.980138653151,
+          "category": "C",
+          "x_30fps_33.3ms": 114359.40415959453,
+          "x_60fps_16.7ms": 228718.80831918906
+        },
+        "time_to_historical_selection": {
+          "seconds": 6353.011885881424,
+          "category": "C",
+          "x_30fps_33.3ms": 190590.35657644272,
+          "x_60fps_16.7ms": 381180.71315288544
+        },
+        "total_schedule": {
+          "seconds": 6353.959268093109,
+          "category": "C",
+          "x_30fps_33.3ms": 190618.77804279327,
+          "x_60fps_16.7ms": 381237.55608558655
+        }
+      },
+      "phases_s": {
+        "spawn": 0.0074939727783203125,
+        "process_setup": 2.9659841060638428,
+        "model_init": 0.00825529999929131,
+        "dataset_init": 0.13699750000159838,
+        "sanity_validation": 0.9740689999998722,
+        "path_generation": 406.4554670000034,
+        "resample": 227.88474630000928,
+        "optimization": 5679.474967900016,
+        "validation": 20.253349999999045,
+        "checkpoint_write": 0.6458825999870896,
+        "snapshot_write": 0.13833059998069075,
+        "export": 0.02645480000137468,
+        "other": 14.987269014269259
+      }
+    },
+    "rna_common_light": {
+      "time_to_first_recovery_s": null,
+      "first_recovered_epoch": null,
+      "time_to_historical_selection_s": 11646.159583806992,
+      "historical_selection_recovers": false,
+      "total_schedule_s": 11648.344456195831,
+      "total_schedule_excl_instrumentation_s": 11647.19586743683,
+      "budget": {
+        "time_to_first_recovery": null,
+        "time_to_historical_selection": {
+          "seconds": 11646.159583806992,
+          "category": "C",
+          "x_30fps_33.3ms": 349384.78751420975,
+          "x_60fps_16.7ms": 698769.5750284195
+        },
+        "total_schedule": {
+          "seconds": 11648.344456195831,
+          "category": "C",
+          "x_30fps_33.3ms": 349450.33368587494,
+          "x_60fps_16.7ms": 698900.6673717499
+        }
+      },
+      "phases_s": {
+        "rna_h5_train.spawn": 0.008615255355834961,
+        "rna_h5_train.process_setup": 1.7452716827392578,
+        "rna_h5_train.view_render": 8439.642660400004,
+        "rna_h5_train.other": 9.333341816334723,
+        "rna_h5_train.scene_prep_derived": 0.1377246379852295,
+        "rna_h5_val.spawn": 0.008393049240112305,
+        "rna_h5_val.process_setup": 1.5882658958435059,
+        "rna_h5_val.view_render": 1690.4621104000398,
+        "rna_h5_val.other": 1.7998815776518313,
+        "rna_h5_val.scene_prep_derived": 0.12286710739135742,
+        "rna_train.spawn": 0.05621004104614258,
+        "rna_train.process_setup": 48.239381313323975,
+        "rna_train.data_load": 9.485724417999997,
+        "rna_train.sanity_validation": 0.7304779279999991,
+        "rna_train.optimization": 1050.6162396389989,
+        "rna_train.validation": 99.25951866099878,
+        "rna_train.checkpoint_write": 277.61091772399953,
+        "rna_train.snapshot_write": 1.1485887589999493,
+        "rna_train.other": 10.959221843475916,
+        "rna_train.status_poll_and_teardown": 2.1848723888397217,
+        "gap_before_rna_h5_train": 0.004500150680541992,
+        "gap_before_rna_h5_val": 0.0,
+        "gap_before_rna_train": 3.204171657562256
+      }
+    }
+  },
+  "inference": {
+    "environment": {
+      "os": "Windows-10-10.0.26200-SP0",
+      "cuda_home": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8",
+      "msvc": "14.38.33130",
+      "python": "3.11.9",
+      "executable": "C:\\Projects\\NeuralShaderDemo\\external\\8dna26\\.venv-cu128\\Scripts\\python.exe",
+      "torch": "2.8.0+cu128",
+      "torch_cuda_build": "12.8",
+      "torch_arch_list": [
+        "sm_61",
+        "sm_70",
+        "sm_75",
+        "sm_80",
+        "sm_86",
+        "sm_90",
+        "sm_100",
+        "sm_120"
+      ],
+      "mitsuba": "3.5.1",
+      "drjit": "0.4.6",
+      "numpy": "1.26.4",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "gpu_capability": [
+        12,
+        0
+      ],
+      "nvidia_smi": "NVIDIA GeForce RTX 5080, 596.49, 16303 MiB",
+      "nvcc": [
+        "Build cuda_12.8.r12.8/compiler.35404655_0"
+      ],
+      "project_commit": "d2d6432cfede520599676c63a6017025dc23e551",
+      "project_dirty": [],
+      "upstream_commit": "4a2157ca24e506c5ac0831f27d656ecc50a64f07",
+      "jit_flags": {
+        "LoopRecord": false,
+        "VCallRecord": true
+      }
+    },
+    "git": {
+      "commit": "d2d6432cfede520599676c63a6017025dc23e551",
+      "dirty": []
+    },
+    "smoke": false,
+    "8dna": {
+      "w21_envmap": {
+        "checkpoint": "results/neural_recompute_cost/v1_d2d6432/8dna/T3_rebuild_released_layout.ckpt",
+        "res": 512,
+        "load_asset_s": 0.011611699999775738,
+        "spp1_render_s": [
+          0.1667682999977842,
+          0.16505969999707304,
+          0.16292729999986477,
+          0.1634842999992543,
+          0.163782399999036
+        ],
+        "spp1_render_s_median": 0.163782399999036,
+        "eval_spp": 512,
+        "eval_render_s": 50.94386630000372,
+        "eval_render_s_per_spp": 0.09949973886719476,
+        "frame_budget_spp1": {
+          "x_30fps_33.3ms": 4.91347199997108,
+          "x_60fps_16.7ms": 9.82694399994216
+        },
+        "note": "upstream neuralpath, 512^2, mode upstream; 1-spp time only, no quality claim at 1 spp"
+      },
+      "common_light": {
+        "checkpoint": "results/neural_recompute_cost/v1_d2d6432/8dna/T3_rebuild_released_layout.ckpt",
+        "res": 512,
+        "load_asset_s": 0.008814300002995878,
+        "spp1_render_s": [
+          0.1677754000047571,
+          0.15924319999612635,
+          0.15912290000414941,
+          0.15865610000037123,
+          0.15973870000016177
+        ],
+        "spp1_render_s_median": 0.15924319999612635,
+        "eval_spp": 1024,
+        "eval_render_s": 100.7199427999949,
+        "eval_render_s_per_spp": 0.09835931914062002,
+        "frame_budget_spp1": {
+          "x_30fps_33.3ms": 4.7772959998837905,
+          "x_60fps_16.7ms": 9.554591999767581
+        },
+        "note": "upstream neuralpath, 512^2, mode upstream; 1-spp time only, no quality claim at 1 spp"
+      }
+    },
+    "rna": {
+      "features": {
+        "calls": [
+          {
+            "total_s": 17.27927549999731,
+            "npz_write_s": 11.994361699995352,
+            "compute_s": 5.284913800001959
+          },
+          {
+            "total_s": 17.207964000001084,
+            "npz_write_s": 11.958708099999058,
+            "compute_s": 5.2492559000020265
+          },
+          {
+            "total_s": 16.67974690000119,
+            "npz_write_s": 11.945069299996248,
+            "compute_s": 4.734677600004943
+          }
+        ],
+        "steady_compute_s": 4.991966750003485,
+        "steady_npz_write_s": 11.951888699997653,
+        "equal_to_historical_T3_buffers": {
+          "hit": true,
+          "position": true,
+          "normal": true,
+          "light_dir": true,
+          "light_weight": true,
+          "light_vis": true
+        },
+        "res": 512,
+        "samples": "4x4 sub-pixel x 16 area-light samples"
+      },
+      "network": {
+        "checkpoint": "/mnt/c/Projects/NeuralShaderDemo/results/neural_recompute_cost/v1_d2d6432/rna/ckpt/rna-teaset-T3-common-light-nrc27/version_0/checkpoints/epoch=117-val_psnr=18.02dB.ckpt",
+        "features": "/mnt/c/Projects/NeuralShaderDemo/results/8dna_replication/rna_teaset/features/T3.npz",
+        "res": 512,
+        "subpixel_samples": 16,
+        "light_samples": 16,
+        "hit_samples": 1924746,
+        "network_queries": 30795936,
+        "batch": 1048576,
+        "model_load_s": 5.052397901000063,
+        "feature_read_s": 3.343557482999927,
+        "upload_s": 0.08461055300006137,
+        "network_s": [
+          3.0275298169999587,
+          3.051117962000035,
+          3.0346217629999046,
+          3.0368902049999633,
+          3.0395940160000237
+        ],
+        "network_s_median": 3.0368902049999633,
+        "max_abs_diff_vs_rna_infer": 0.0,
+        "equivalent": true,
+        "gpu": "NVIDIA GeForce RTX 5080",
+        "torch": "2.8.0+cu128",
+        "max_memory_allocated_mib": 5067.92724609375,
+        "frame_budget_network": {
+          "x_30fps_33.3ms": 91.1067061499989,
+          "x_60fps_16.7ms": 182.2134122999978
+        }
+      },
+      "rna_infer_call_s_validation_best": 6.818211421000001
+    }
+  },
+  "dataset_reproducibility": {
+    "train": {
+      "new": "results/neural_recompute_cost/v1_d2d6432/rna/datasets/teaset_T3_train.h5",
+      "historical": "results/8dna_replication/rna_teaset/datasets/teaset_T3_train.h5",
+      "channels": {
+        "alpha": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        },
+        "camera_dir": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        },
+        "color": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        },
+        "diffuse_direct": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        },
+        "light_dir": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        },
+        "normal": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        },
+        "position": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        },
+        "tangent": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        },
+        "uv": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 200,
+          "views": 200
+        }
+      },
+      "attrs_equal_except_commit": {
+        "aabb_max": true,
+        "aabb_min": true,
+        "base_radius": true,
+        "bridge": true,
+        "generation": true,
+        "lighting": true,
+        "resolution": true,
+        "state": true
+      }
+    },
+    "val": {
+      "new": "results/neural_recompute_cost/v1_d2d6432/rna/datasets/teaset_T3_val.h5",
+      "historical": "results/8dna_replication/rna_teaset/datasets/teaset_T3_val.h5",
+      "channels": {
+        "alpha": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        },
+        "camera_dir": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        },
+        "color": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        },
+        "diffuse_direct": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        },
+        "light_dir": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        },
+        "normal": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        },
+        "position": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        },
+        "tangent": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        },
+        "uv": {
+          "max_abs_diff": 0.0,
+          "fraction_values_differing": 0.0,
+          "identical_views": 40,
+          "views": 40
+        }
+      },
+      "attrs_equal_except_commit": {
+        "aabb_max": true,
+        "aabb_min": true,
+        "base_radius": true,
+        "bridge": true,
+        "generation": true,
+        "lighting": true,
+        "resolution": true,
+        "state": true
+      }
+    }
+  },
+  "worklog26_context": {
+    "scene": "BMW27, 1920x1080, Cycles OptiX, persistent data, after a rigid change (worklog 26)",
+    "frame_s": {
+      "16spp": 0.2188,
+      "64spp": 0.763,
+      "256spp": 2.9774
+    },
+    "label": "different scene and resolution, not quality matched: cost context only"
+  }
+}

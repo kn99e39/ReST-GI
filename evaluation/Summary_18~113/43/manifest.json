@@ -1,0 +1,189 @@
+{
+ "worklog": 43,
+ "protocol": "8dna_dyn_v1",
+ "rendered_on": "LabServer63 (RTX 3080 Ti), all references and 8DNA renders on this one machine",
+ "server_output": "~/rest_8dna_baseline/out (copied to results/8dna_dynamic_baseline/out on 2026-10-25)",
+ "commits": {
+  "render stages smoke..static": "56112b4",
+  "refs (resumed) .. exports": "41e655f"
+ },
+ "server_export_manifest": {
+  "commit": "41e655f51057b3eac2b66f4bc3555cc6112b8a7a",
+  "machine": "63",
+  "eval_json_sha256": "f4a63291f822a74cd51209e9db390ff413601ded92bdef3deff596e29f65bc29",
+  "placements_sha256": "07a1e9e876a2e77b6744e9e4ba329a4fc426a747840f7e756ded943059cb3b2a",
+  "classes_sha256": "afe5c4317309b4902c6a35255b573ea306f993bcad4a868a8047efc2b3bdc119"
+ },
+ "lego_analyses": "numpy on the server CPU from results/rna_surface_ownership_lego/mesh/lego_mesh.npz, results/fnto_lego/{eval_px,firstevent}, results/rna_selective_reconstruction_lego/eval/views.npz",
+ "display": "8DNA notebook transform clamp(x^(1/2.2)); not comparable with the Lego/FNTO (L/(1+L))^(1/2.2) numbers",
+ "files": {
+  "B_seal_scene2.png": {
+   "sha256": "69191c378925122d8d53831f88c609b78c6e4dccfed56f6f2fe5a7de1f7335d4",
+   "source": "out/exports/B_seal_scene2.png"
+  },
+  "B_teaset_get_scene.png": {
+   "sha256": "a7a748122268a2e1d010b99eb158be59bb375448b27a56837a0b7f62dbb58d1c",
+   "source": "out/exports/B_teaset_get_scene.png"
+  },
+  "E1_absent_static.png": {
+   "sha256": "1354bfc837146f81c8415b4c01100251d54cd89c9f079002ecc5b37904f60d1e",
+   "source": "out/exports/E1_absent_static.png"
+  },
+  "E1_T0_black_static.png": {
+   "sha256": "c5a358cf9a35dcc789e4a12c387472d9c80eeb0dec6bd080a02a3da91aa08145",
+   "source": "out/exports/E1_T0_black_static.png"
+  },
+  "E1_T0_red_static.png": {
+   "sha256": "7c02549f630f396317e73b10a5885b37a20f48ad12de9b37fe152073b671922e",
+   "source": "out/exports/E1_T0_red_static.png"
+  },
+  "E1_T1_in_8dna_flicker.gif": {
+   "sha256": "531bbe4c82224b356c28cd4660f08c514d845643b1f794088ccc76d701c1649b",
+   "source": "out/exports/E1_T1_in_8dna_flicker.gif"
+  },
+  "E1_T1_in_black_static.png": {
+   "sha256": "f598bfc5e2d096cdcfea8c15a949093d17d3cf6d639911d55b53f1321cdd5ed2",
+   "source": "out/exports/E1_T1_in_black_static.png"
+  },
+  "E1_T1_in_change.png": {
+   "sha256": "3e3a8f8b7a998f04e487b2f54c3c192e767f539695c277414a7fe8da15d94a85",
+   "source": "out/exports/E1_T1_in_change.png"
+  },
+  "E1_T1_in_families.png": {
+   "sha256": "f827da029b63763973a9d1a2ebce4fbdd81e059ebe7d12a89c04070b05e6893c",
+   "source": "out/exports/E1_T1_in_families.png"
+  },
+  "E1_T1_in_red_static.png": {
+   "sha256": "293ebb8647cff99a3ddd531c65915b449a4911c15b09d27465e635b703804548",
+   "source": "out/exports/E1_T1_in_red_static.png"
+  },
+  "E1_T1_in_reference_flicker.gif": {
+   "sha256": "7df97986a3c842f4d0df07f9eb2cd16a20289de278ce1036eb591b0913b5fd19",
+   "source": "out/exports/E1_T1_in_reference_flicker.gif"
+  },
+  "E1_T1_out_8dna_flicker.gif": {
+   "sha256": "fc5f7f71bf47e5dfd2716c68f071dad85c0c34e4de9cc49d9c2654b92fa157fc",
+   "source": "out/exports/E1_T1_out_8dna_flicker.gif"
+  },
+  "E1_T1_out_black_static.png": {
+   "sha256": "6c595485b5827daa05810205b072e369b8a25f3161c7736c4220d70045eafc41",
+   "source": "out/exports/E1_T1_out_black_static.png"
+  },
+  "E1_T1_out_change.png": {
+   "sha256": "3fd6e70d0ef3a2053a7be54126aabdabe699ac2dde5861a011f6129b25b1a642",
+   "source": "out/exports/E1_T1_out_change.png"
+  },
+  "E1_T1_out_families.png": {
+   "sha256": "43f2b0c2369b5c9ed418149e6ad5092822c6c14ba1be328b531aca7318286538",
+   "source": "out/exports/E1_T1_out_families.png"
+  },
+  "E1_T1_out_red_static.png": {
+   "sha256": "19292db43ad0ec467f73d41b75a10b10357d694fcfe3cbefb382c00742b637ed",
+   "source": "out/exports/E1_T1_out_red_static.png"
+  },
+  "E1_T1_out_reference_flicker.gif": {
+   "sha256": "c5e3e924541d88d5ce4654bb18bd3e60ac6025b6dba040aef751e5072557018d",
+   "source": "out/exports/E1_T1_out_reference_flicker.gif"
+  },
+  "E2_absent_static.png": {
+   "sha256": "24c79dff2233917520f658e364742a7cba89190cdc1441897e83eda8436b87a7",
+   "source": "out/exports/E2_absent_static.png"
+  },
+  "E2_T0_black_static.png": {
+   "sha256": "c981221285032ba191a33fa25be48f5cace8df95efef50d5a814d01a1862fbcc",
+   "source": "out/exports/E2_T0_black_static.png"
+  },
+  "E2_T0_red_static.png": {
+   "sha256": "a3ef8e36085a3c102a4bcdbb1ab57691209cfe7223cb73d8e0dd83acc80ecbb7",
+   "source": "out/exports/E2_T0_red_static.png"
+  },
+  "E2_T1_in_8dna_flicker.gif": {
+   "sha256": "28dfd845c0312f20db5928825be84964e428f0634e15105387cb43895e58f9d7",
+   "source": "out/exports/E2_T1_in_8dna_flicker.gif"
+  },
+  "E2_T1_in_black_static.png": {
+   "sha256": "f10e1b683d8ce1f74999ba9e0223c7be0d0a52458a99a2f235ae1e3bf8631feb",
+   "source": "out/exports/E2_T1_in_black_static.png"
+  },
+  "E2_T1_in_change.png": {
+   "sha256": "12578ab9e0fe0f26b00cbda101c06fef1585ae7eee3b8b6803d25bfef0da1022",
+   "source": "out/exports/E2_T1_in_change.png"
+  },
+  "E2_T1_in_families.png": {
+   "sha256": "2c7ec2c61b5ca93a7a6cc136d43a817ccea0aec79f86c43dd651daac6abad5b6",
+   "source": "out/exports/E2_T1_in_families.png"
+  },
+  "E2_T1_in_red_static.png": {
+   "sha256": "ecc159ca60518b9fc4220c3070f7748497bd4f52f6c65e9c2466bce8f98bdd60",
+   "source": "out/exports/E2_T1_in_red_static.png"
+  },
+  "E2_T1_in_reference_flicker.gif": {
+   "sha256": "1703aa2c41e67e4d3110228249ddda82341836644ba8f3ffdd7710d8f71e057a",
+   "source": "out/exports/E2_T1_in_reference_flicker.gif"
+  },
+  "E2_T1_out_8dna_flicker.gif": {
+   "sha256": "03d0d9a2ca49451f4c42fcfaebfafaef46d6b2f8c7b275b624cbf4d9fd6b9258",
+   "source": "out/exports/E2_T1_out_8dna_flicker.gif"
+  },
+  "E2_T1_out_black_static.png": {
+   "sha256": "d5e8b9572123cbb325abb0aeb58e002ccf0334f1f29dd23b2753b60814b6be59",
+   "source": "out/exports/E2_T1_out_black_static.png"
+  },
+  "E2_T1_out_change.png": {
+   "sha256": "eeb1a1124dd6b53a796e4eedc6abfb552cd97eedc13f5fa90de77bddc57efb96",
+   "source": "out/exports/E2_T1_out_change.png"
+  },
+  "E2_T1_out_families.png": {
+   "sha256": "b95e9670869db14bf0908e482865eb84cde8a974a3bbf7526ea16b3c4efbc6b1",
+   "source": "out/exports/E2_T1_out_families.png"
+  },
+  "E2_T1_out_red_static.png": {
+   "sha256": "829972e3a509922c4abdc2fa06aa20e159e483610a88225b523b0caf74c8c77b",
+   "source": "out/exports/E2_T1_out_red_static.png"
+  },
+  "E2_T1_out_reference_flicker.gif": {
+   "sha256": "a0940d2ad5e48a7ddf8c47db4e40b0ea6e271663cd6546ec95ee8b59b20917fd",
+   "source": "out/exports/E2_T1_out_reference_flicker.gif"
+  },
+  "E3_T0_red_static.png": {
+   "sha256": "cd6f881b91773dd3491022d04e53afb9f3ca5b08ee5c61cd3fd5a9173ff2ab58",
+   "source": "out/exports/E3_T0_red_static.png"
+  },
+  "E3_T1_8dna_flicker.gif": {
+   "sha256": "a71541158d2757c05bf23e3d4b24507e868ca5d36911ea89c6f56457e6380fb2",
+   "source": "out/exports/E3_T1_8dna_flicker.gif"
+  },
+  "E3_T1_change.png": {
+   "sha256": "3291b42929fe3dd842c46d0604fc95e8e69277efbaabd212807ba68540ca33b9",
+   "source": "out/exports/E3_T1_change.png"
+  },
+  "E3_T1_red_static.png": {
+   "sha256": "995606cc8c3e25bb93126f22dcfd17f40def5dd4a05e6354c5092179de38649c",
+   "source": "out/exports/E3_T1_red_static.png"
+  },
+  "E3_T1_reference_flicker.gif": {
+   "sha256": "6dd3e1180cd8dca307bbd6cb983eebf7e51871781b0d3415add1febec576242e",
+   "source": "out/exports/E3_T1_reference_flicker.gif"
+  },
+  "ladder.png": {
+   "sha256": "e137b1ccf5ad9061b344fedaf1b068990dc75fb582a8066992eefcaa8dedac3d",
+   "source": "out/exports/ladder.png"
+  },
+  "eval.json": {
+   "sha256": "f4a63291f822a74cd51209e9db390ff413601ded92bdef3deff596e29f65bc29",
+   "source": "out/eval/eval.json"
+  },
+  "placements.json": {
+   "sha256": "07a1e9e876a2e77b6744e9e4ba329a4fc426a747840f7e756ded943059cb3b2a",
+   "source": "out/design/placements.json"
+  },
+  "lego_envelope.json": {
+   "sha256": "ae38d2f8ddbf94a69b396244c28bd95e0a98ed889982ebf90dc528f1ae572d03",
+   "source": "lego/lego_envelope.json"
+  },
+  "lego_change_share.json": {
+   "sha256": "3c8d21b7e8253ce5a38562e6b6d30700d1a64da0cee56693bbfa826aa6926643",
+   "source": "lego/lego_change_share.json"
+  }
+ }
+}

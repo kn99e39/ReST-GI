@@ -1,0 +1,52 @@
+{
+ "worklog": "docs/worklogs/39_WORKLOG_SPATIAL_PERSPECTIVE_TRANSPORT_FACTORIZATION_SPT1.md",
+ "protocol": "experiments/spt_lego/protocol/spt_v1.json",
+ "display": "code tonemap (x/(1+x))^(1/2.2); error scale 0-0.08 for every arm",
+ "views": "held-out views 6 and 15 (worklog 37's reference-chosen views)",
+ "crops": {
+  "plate_view6_yx": [
+   695,
+   362
+  ],
+  "bucket_view6_yx": [
+   331,
+   412
+  ],
+  "size": 192
+ },
+ "files": [
+  {
+   "file": "01_static_T0_view6.png",
+   "sha256_16": "1970af9f6475cb75"
+  },
+  {
+   "file": "01_static_T0_view15.png",
+   "sha256_16": "b5a72169fa45cfc5"
+  },
+  {
+   "file": "02_edit_T1_view6.png",
+   "sha256_16": "1fda015523ee56f9"
+  },
+  {
+   "file": "02_edit_T1_view15.png",
+   "sha256_16": "471659677dc0ed75"
+  },
+  {
+   "file": "03_crops_T1_view6.png",
+   "sha256_16": "23e1c7171611d5c2"
+  },
+  {
+   "file": "spt_verdict.json",
+   "sha256_16": "9621801872478e7e",
+   "script": "experiments/spt_lego/spt_verdict.py"
+  }
+ ],
+ "sources": {
+  "eval/eval.json": "66562dcabc8484d8",
+  "eval/views.npz": "8cd098ec4b2906d4",
+  "SPT_T0/state.pt": "7e03949969239c1b",
+  "SPT_T1/state.pt": "4941fe98736ceaca",
+  "rel_T0.npz": "83ce6174750809fa",
+  "rel_T1.npz": "dfde48c8977f7d1e"
+ }
+}

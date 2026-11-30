@@ -1,0 +1,25 @@
+{
+ "worklog": "docs/worklogs/32_WORKLOG_RNA_SURFACE_OWNED_TRANSPORT_UNITS_BATCH1.md",
+ "generator": "experiments/rna_surface_ownership/rso_exports.py",
+ "sources": {
+  "C1": {
+   "run": "results/rna_surface_ownership/v1_858df4d/C1",
+   "diag": "results/rna_surface_ownership/diag_wl32/C1"
+  },
+  "C2": {
+   "run": "results/rna_surface_ownership/v1_858df4d_c2/C2",
+   "diag": "results/rna_surface_ownership/diag_wl32/C2"
+  }
+ },
+ "files": {
+  "01_C1_views.png": "dcd98925b833626a9dd6bd4527e612149d46d5369ad2467550dad3374fbb3a66",
+  "03_C1_seam_crops.png": "ecc6ce85b0bb0c080bcebed6195fb2d2c8ffe0d2c4938584dd80fcd60336a9ff",
+  "04_C1_reinit_output_preservation.png": "c825b39e71c0366016cf814876500efb08dd6f6b736e8520ae2e3214234ac98b",
+  "01_C2_views.png": "1da7840ac86f55b2d49bb13fd147e43fb813ab08d4719992b4308c1a0299e1f9",
+  "03_C2_seam_crops.png": "0a423ba4b4e7ba4f71b1d34742896885c303677dd472ff27644b510395068f9e",
+  "04_C2_reinit_output_preservation.png": "dd15c09ddc1d689b3ba6524f2e48e0e48d44f429b37c1c8bd80c5d099406928d",
+  "02_ownership_map_P16.png": "6277091f1986d0f62d5c2a460272e750285f7bc1199fdc3afa793047fbaf0bbd",
+  "05_val_psnr_curves.png": "73f93c6392fc819124ba6b2df082078bda08982086d4a980a91869fb1675315f",
+  "06_key_numbers.json": "3a1363f0ad4eabcf53aae3a3e6f614c7ec1605762a6bba86a1b2c46b4bf387e9"
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "T0": {
+  "seconds_full_build": 92.08137655258179,
+  "rays": 109319680,
+  "miss": 0.08252059464498981,
+  "enclosed": 0.049482975069081794
+ },
+ "T1": {
+  "seconds_full_build": 91.81820559501648,
+  "rays": 109319680,
+  "miss": 0.08251531654684682,
+  "enclosed": 0.049482883594243965
+ },
+ "incremental_T0_to_T1": {
+  "rays_selected": 689172,
+  "rows_retraced": 54160,
+  "rays_traced_incl_rows": 6932480,
+  "rays_total": 109319680,
+  "select_s": 35.76497507095337,
+  "trace_map_s": 6.1123366355896,
+  "entries_changed_T0_T1": 583985,
+  "mismatch_vs_full": 1435,
+  "mismatch_same_distance": 1435,
+  "mismatch_same_material_and_component": 0,
+  "mismatch_one_side_blocked_or_miss": 18
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "_provenance": "Gate 1 numbers as printed by r1_gate1.g1a / g1b on 2026-10-23 (session transcript, tool outputs 09:48-09:51 UTC; the piecewise runs did not persist this file, which r1_gate1.main would have written). Ports are the a0 = a1 ports (amendment 1 changed only the band/mid representative arrays). g1b pixels: Batch 6 Stage A holdout images 0-39 (the renderer's own per-pixel sun visibility); r1 pixels attached by triangle identity (r1_map), Batch 6 by nearest normal-compatible port. Diagnostics in gate1_diag.json.",
+ "batch6": {
+  "G1a": {
+   "ports": 66231,
+   "frac_origin_within_0p2mm_of_surface": 0.7478824115595416,
+   "dist_q50_q90_q99_mm": [
+    1.0000020265579224,
+    2.595424139872193,
+    37.60339271277133
+   ],
+   "frac_first_hit_plus_n_inside_face": 0.08749679153266597
+  },
+  "G1b": {
+   "images": 40,
+   "pixels": 1091910,
+   "port_vs_pixel_visibility_agreement": 0.8722587026403275,
+   "pooled_port_over_pixel_irradiance": 0.8620771091863533
+  }
+ },
+ "r1": {
+  "G1a": {
+   "ports": 121766,
+   "frac_origin_within_0p2mm_of_surface": 0.9999835750537917,
+   "dist_q50_q90_q99_mm": [
+    0.10000021575251594,
+    0.10000918700825423,
+    0.10003386487369426
+   ],
+   "frac_first_hit_plus_n_inside_face": 0.04934875088284086
+  },
+  "G1b": {
+   "images": 40,
+   "pixels": 944283,
+   "port_vs_pixel_visibility_agreement": 0.9616717128233804,
+   "pooled_port_over_pixel_irradiance": 1.0010292871674515
+  },
+  "pass": false,
+  "criteria": {
+   "origin_within_0p2mm_ge_0.99": true,
+   "inside_face_lt_0.01": false,
+   "agreement_ge_0.97": false,
+   "irradiance_in_0.95_1.05": true
+  }
+ }
+}

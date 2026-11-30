@@ -1,0 +1,116 @@
+{
+  "worklog": "21",
+  "protocol": "experiments/8dna_deformation_replication/protocol/teaset_frozen_locked.json",
+  "project_commit": "126d6d8c7383e68e4194c98cd13e6b4fe3bf4b6f",
+  "display": "clamp(x^(1/2.2),0,1)",
+  "error_maps": "per-pixel mean |display difference|, inferno, fixed scale 0..0.2",
+  "files": {
+    "01_T0_canonical_GT_vs_8DNA.png": {
+      "sha256": "172000faf9291f632eb15daaed5d95e6c43cf3099c9aa10f059e9eb3c65a49f9",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T0/8dna_upstream.exr",
+        "results/8dna_replication/frozen/teaset_locked/T0/8dna_attached.exr"
+      ]
+    },
+    "02_trajectory_GT_8DNA_error.png": {
+      "sha256": "eb5d53d66176e742a8a09df5c19e6ce7812d5db97c221ae5a36f2cf1b140cc18",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T0/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T1/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T1/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T1/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T1b/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T1b/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T1b/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T2/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T2/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T2/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr"
+      ]
+    },
+    "03_flicker_GT_T0_vs_T3.gif": {
+      "sha256": "52b60ff46137190debff844949a9b663d4f66f27d5778e4186728f7513b16f16",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/gt_A.exr"
+      ]
+    },
+    "04_flicker_8DNA_T0_vs_T3.gif": {
+      "sha256": "4dc5b4e451b10835e260d1f4d7661df28343adf076c3664de40d168581f0048c",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T0/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr"
+      ]
+    },
+    "05_T3_GT_vs_8DNA.png": {
+      "sha256": "7f0be3bb28dbdb6e31f317581d038056d1654fee59f1fa893506a88246361358",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr"
+      ]
+    },
+    "06_interaction_crop_T0_T2_T3.png": {
+      "sha256": "b8d38898c38d7827cc84c2a7b399d0a43ee818cc7df7daed723a5a07adba9e47",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T0/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T2/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T2/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T2/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr"
+      ]
+    },
+    "07_interaction_crop_flicker_GT.gif": {
+      "sha256": "1a47361aa37cbef325cfefc319ff5ba8588203c3d6a65a19961b9c8e45bee5aa",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T2/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/gt_A.exr"
+      ]
+    },
+    "08_interaction_crop_flicker_8DNA.gif": {
+      "sha256": "3d9bf461ab1f4e8445acaf57031eaf1605b3c139e538538f8bff95c6a8a03db7",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T0/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T2/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr"
+      ]
+    },
+    "09_T3_query_modes.png": {
+      "sha256": "a42a85fc231dcf93c345d28d73289b9b9f76e2d5c7852746d893bd69ab3155a5",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_fixed.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_upstream.exr"
+      ]
+    },
+    "10_rois_on_T0.png": {
+      "sha256": "1268d974173f248fb2de61cc6a56747b80459cab89df3c8dc21af4eb6f159038",
+      "sources": [
+        "results/8dna_replication/gt_design/v2/rois_on_T0.png"
+      ]
+    },
+    "11_static_baseline_teaset_T0_512.png": {
+      "sha256": "663bb892c7d7d784f210c4385ee03c0f22848974260186ac8aecf7cb98149142",
+      "sources": [
+        "results/8dna_replication/static_baseline/teaset_T0_512/side_by_side.png"
+      ]
+    },
+    "11_static_baseline_seal_scene2_official.png": {
+      "sha256": "75d59846748992e874f786c47672aae4c6dbca23c70f04b54e7901e64cebbf3d",
+      "sources": [
+        "results/8dna_replication/static_baseline/seal_scene2_official/side_by_side.png"
+      ]
+    }
+  }
+}

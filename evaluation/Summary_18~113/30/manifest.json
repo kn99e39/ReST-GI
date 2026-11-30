@@ -1,0 +1,114 @@
+{
+  "worklog": 30,
+  "root": "results/selective_refit_oracle/v1_bc085ea",
+  "git": {
+    "commit": "5f0e8ce1cca2d4892a3307536444302e3ce412bd",
+    "dirty": []
+  },
+  "files": {
+    "01_T3_full_frame_and_error.png": {
+      "sha256": "ffca76bdf93b8cf3bce1b2045fd91eb208b9e8c7091c6eb213222c098b4dd094",
+      "sources": [
+        "results/8dna_replication/w21_reference_correction/T0/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T0/gt_B.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/w21_envmap/epoch_029.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/B_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/C_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/D_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/E_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/S_s0/renders/step_032768.exr"
+      ],
+      "note": "display MAE error maps, inferno, 0..0.2"
+    },
+    "02_affected_crop_images_and_errors.png": {
+      "sha256": "a6901ef0a3e44409f675d3b0522c74eeec0136dff99083dde3d663166fcb763a",
+      "sources": [
+        "results/8dna_replication/w21_reference_correction/T0/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T0/gt_B.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/w21_envmap/epoch_029.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/B_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/C_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/D_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/E_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/S_s0/renders/step_032768.exr"
+      ],
+      "note": "crop = bounding box of R_aff_stat and R_mover (+16 px), 2x"
+    },
+    "03_signed_change_stable_pixels.png": {
+      "sha256": "1282a6d8a1f6a29da93e7c2cd5e4c9abfd72fc6ffc626ff5e50181d6dc7b24c2",
+      "sources": [
+        "results/8dna_replication/w21_reference_correction",
+        "results/8dna_replication/frozen/teaset_locked/T0/8dna_upstream.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/w21_envmap/epoch_029.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/B_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/C_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/D_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/E_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/S_s0/renders/step_032768.exr"
+      ],
+      "note": "display-space change, RdBu_r, +-0.25; dN = model at T3 - released model at T0 (each warm arm's own T0); B is a scratch model, so its dN also contains its static difference from the released model; non-stable pixels grey"
+    },
+    "04_oracle_mask_triplane.png": {
+      "sha256": "e5032d66974395ce0b13a07e77871b08f0fca822a1960a95c3aed2f6666dbad4",
+      "sources": [
+        "results/selective_refit_oracle/v1_bc085ea/oracle/oracle_cells.npz"
+      ],
+      "note": ""
+    },
+    "05_stencil_share_in_M95_image.png": {
+      "sha256": "a2374604f4e331eeb97fc59051ead67f98c8aaa0dee6d8267a7bb377a705c2e4",
+      "sources": [
+        "results/selective_refit_oracle/v1_bc085ea/regions/regions.npz",
+        "results/selective_refit_oracle/v1_bc085ea/oracle/oracle_cells.npz"
+      ],
+      "note": ""
+    },
+    "06_quality_vs_latency.png": {
+      "sha256": "c25242c92ed646a3d08dcea63bf28b7d152e41c85f23c5aebdb5fa17d458a854",
+      "sources": [
+        "results/selective_refit_oracle/v1_bc085ea/metrics.json"
+      ],
+      "note": ""
+    },
+    "07_E_change_vs_step0_full.png": {
+      "sha256": "bcd3c654c5762782fb4dc0ee9b84bd655fb3dd4b192db3698e79502ce840d5fd",
+      "sources": [
+        "results/selective_refit_oracle/v1_bc085ea/runs/E_s0",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_upstream.exr"
+      ],
+      "note": ""
+    },
+    "08_crop_cycle.gif": {
+      "sha256": "06b1ed44252f033f064cf6161b1eaf8baf8b13277c3f9fd5cdc62249a480b72d",
+      "sources": [
+        "results/8dna_replication/w21_reference_correction/T0/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T0/gt_B.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/w21_envmap/epoch_029.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/B_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/C_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/D_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/E_s0/renders/step_032768.exr",
+        "results/selective_refit_oracle/v1_bc085ea/runs/S_s0/renders/step_032768.exr"
+      ],
+      "note": ""
+    },
+    "09_key_numbers.json": {
+      "sha256": "0538bd4aa5f75902b3ea082595ec2e664ffd0c523c47eaa2348bbd905648b610",
+      "sources": [
+        "results/selective_refit_oracle/v1_bc085ea/metrics.json",
+        "results/selective_refit_oracle/v1_bc085ea/oracle/oracle.json"
+      ],
+      "note": ""
+    }
+  }
+}

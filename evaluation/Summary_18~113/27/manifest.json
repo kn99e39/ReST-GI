@@ -1,0 +1,127 @@
+{
+  "worklog": "27",
+  "run": "results/neural_recompute_cost/v1_d2d6432",
+  "protocol": "experiments/neural_recompute_cost/protocol/nrc_t3_recompute_v1.json",
+  "project_commit_of_runs": "d2d6432cfede520599676c63a6017025dc23e551",
+  "report_commit": "f3b5d07a6a72a1cfe0b41db5cb9e782ad0245167",
+  "report_dirty": [],
+  "display": "clamp(x^(1/2.2),0,1)",
+  "error_maps": "per-pixel mean |display difference| vs GT, inferno, fixed 0..0.2",
+  "note": "review panels: GT T3 (mean of seeds A/B) | frozen T0-trained model at T3 | first checkpoint satisfying the historical worklog-22 recovery rule | the historical selection (8DNA last.ckpt, RNA validation-best)",
+  "files": {
+    "01_quality_vs_wall_time.png": {
+      "sources": [
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_envmap_primary.json",
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_common_light_secondary.json",
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_rna_common_light.json"
+      ],
+      "sha256": "089d47d00d979e40c3f33ea7d23458a8b1310a1bb6f72f1542caf607ba39139c"
+    },
+    "02_phase_breakdown.png": {
+      "sources": [
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_envmap_primary.json",
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_rna_common_light.json"
+      ],
+      "sha256": "b5d943aac49f2b806fe7c813e453b79f215f972fb2c51539b43e388707830772"
+    },
+    "09_historical_vs_rebuild_by_epoch.png": {
+      "sources": [
+        "results/neural_recompute_cost/v1_d2d6432/diag/historical_rescore_5d94e5c/historical_rescore.json",
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_envmap_primary.json",
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_common_light_secondary.json",
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_rna_common_light.json"
+      ],
+      "sha256": "fe5ddafcf5d41f1881ff1d3bdced121c4162330dcb5b426d8153b1626013863b"
+    },
+    "03_review_8dna_envmap_primary.png": {
+      "sources": [
+        "results/8dna_replication/w21_reference_correction/T3/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/w21_envmap/epoch_010.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/w21_envmap/epoch_029.exr"
+      ],
+      "sha256": "a668be70ca6d80f5db4ed951c4ad6b46f18d92e3eb6c8b73467351d59117da87"
+    },
+    "03_review_8dna_envmap_primary_crop_cycle.gif": {
+      "sources": [
+        "results/8dna_replication/w21_reference_correction/T3/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/w21_envmap/epoch_010.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/w21_envmap/epoch_029.exr"
+      ],
+      "sha256": "fd77669593c435988e0215bbe11117b2b82178e4af04c280f014ec861327652a"
+    },
+    "04_review_8dna_common_light_secondary.png": {
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/8dna_attached.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/common_light/epoch_017.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/common_light/epoch_029.exr"
+      ],
+      "sha256": "e7b779c7aab6167aec2285042bd8e6eacb79c03a16363485d0d8b14d9b901c04"
+    },
+    "04_review_8dna_common_light_secondary_crop_cycle.gif": {
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/8dna_attached.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/common_light/epoch_017.exr",
+        "results/neural_recompute_cost/v1_d2d6432/eval/8dna/common_light/epoch_029.exr"
+      ],
+      "sha256": "d5e0e2714e27647aba8b8e97beee8e82c8d9f7a5fa478415d28a24d5e9282c82"
+    },
+    "05_review_rna_common_light.png": {
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/neural_recompute_cost/v1_d2d6432/eval/rna/official_epoch=117-val_psnr=18.02dB.npy"
+      ],
+      "sha256": "f874c0b2ed38d14d908ce64fcd218aacb44ea66d86f7d19d3a036c87cda55790"
+    },
+    "05_review_rna_common_light_crop_cycle.gif": {
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/neural_recompute_cost/v1_d2d6432/eval/rna/official_epoch=117-val_psnr=18.02dB.npy"
+      ],
+      "sha256": "2acdf9f9b0052d9e82194bcb19b41faf16699fb4488fc1025a32ffb19eda1de9"
+    },
+    "06_latency_table.md": {
+      "sources": [
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_envmap_primary.json",
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_common_light_secondary.json",
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_rna_common_light.json"
+      ],
+      "sha256": "e2b6453e3186d352403bc87c62c8e7792399105a1cd2d062c19958d76654cc3d"
+    },
+    "07_timing_8dna_envmap_primary.json": {
+      "sources": [
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_envmap_primary.json"
+      ],
+      "sha256": "7c93bd5fd0e00b787f8dd7c67ea8cdf887baeb663fce23de069ed24701cdb752"
+    },
+    "07_timing_8dna_common_light_secondary.json": {
+      "sources": [
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_8dna_common_light_secondary.json"
+      ],
+      "sha256": "14d8efb80c736f14f61f0e55b8b8d3596c3bb7f1963c0406954a99fd579de089"
+    },
+    "07_timing_rna_common_light.json": {
+      "sources": [
+        "results/neural_recompute_cost/v1_d2d6432/report/timing_rna_common_light.json"
+      ],
+      "sha256": "c7f8b8c34a0da84bfaa7854ee7a5aa99f94efb566cdec8e4cdd723402a4d1cb1"
+    },
+    "08_summary.json": {
+      "sources": [
+        "results/neural_recompute_cost/v1_d2d6432/report/summary.json"
+      ],
+      "sha256": "3e652bac57f2223c4cff4698bf90337c98e9a347b65c64c37037213f78e6a77c"
+    }
+  }
+}

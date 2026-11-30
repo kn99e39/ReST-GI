@@ -1,0 +1,54 @@
+{
+ "protocol": "fnto_v1",
+ "case": "NOT SUPPORTED",
+ "not_supported_reasons": [
+  "static representability unmeasurable/fail",
+  "multi-bounce solve diverged on held-out views"
+ ],
+ "diverged_view_solves": "64/64",
+ "static": {
+  "S_T0_view_mean": NaN,
+  "RNA_T0": 33.56861258816661,
+  "S": NaN,
+  "class": "fail"
+ },
+ "material_screen_T0": {
+  "yellow_mse_ratio_vs_RNA": NaN,
+  "reflective_pooled_ratio": NaN,
+  "shadowed_ratio": NaN,
+  "lit_ratio": NaN,
+  "glass_pooled_ratio_descriptive": NaN,
+  "glass_px": 24962,
+  "glass_flag_gt5": false,
+  "pass_all_le_3": false
+ },
+ "edit": {
+  "E_stale_A_changed": NaN,
+  "E_upd_A_changed": NaN,
+  "F": NaN,
+  "R_vs_RNA_T1": null,
+  "R_vs_A_full_PU": null,
+  "E_RNA_T1": 0.0005977631336853824,
+  "E_A_full_PU": 0.000430994750788305,
+  "W_vs_RNA_T1_dB": NaN,
+  "E_upd_view_mean": NaN,
+  "D_stale_view_mean": NaN,
+  "E_full_view_mean": NaN
+ },
+ "kernel_parameters_bit_identical": true,
+ "diverged_any_view": true,
+ "unconverged": [],
+ "contracts_all_pass": true,
+ "information_path_contract_failures": [],
+ "rules": {
+  "static": "S = view-mean(S_T0) - view-mean(RNA_T0 = 33.569): credible >= -1.0 dB; weak in [-2.0, -1.0); fail < -2.0",
+  "material_screen": "held-out T0 display MSE ratio FNTO / RNA_T0 (RNA per material and lit/shadow from worklog 39 diag files): yellow, reflective pooled (Gray, Black, Light_brown, Sand, Brown), shadowed pixels: each <= 3.0 for SUPPORTED; glass pooled (0.6 % of pixels) reported, flagged if > 5",
+  "factorization_effect": "F = E_stale / E_upd on A_changed (display MSE)",
+  "recovery": "R_RNA = (E_stale - E_upd) / (E_stale - E_RNA_T1) on A_changed with E_RNA_T1 = 0.000598 (worklog 37); undefined if E_stale <= E_RNA_T1. R_Afull with A_full-PU = 0.000431 reported",
+  "whole_image": "W = view-mean(E_upd) - view-mean(RNA_T1 = 33.495)",
+  "SUPPORTED": "static credible AND material screen passes AND F >= 1.5 AND R_RNA >= 0.7 AND W >= -1.0 dB AND kernel parameters bit-identical across all arms AND every view converged without divergence AND contracts A-F pass",
+  "NOT_SUPPORTED": "static fail OR F < 1.1 OR R_RNA < 0.3 OR divergence on any held-out view (non-passive composed operator) OR an information-path contract (B, C, D) fails",
+  "CONDITIONAL": "otherwise",
+  "descriptive_only": "comparison with RNA / Surface-Owned (T1-supervised) and SPT-1; B region; hf; per-view; costs; first-event decomposition; superposition probes; Stage A holdout"
+ }
+}

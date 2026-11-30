@@ -1,0 +1,543 @@
+{
+ "fig8_like": {
+  "conventions": "Worklog-35: compare native RNA renders (rna_<f>.exr) with the native Cycles references (ref_<f>.exr)\nwritten by upstream scripts/render.py for config/render/lego_cmp.yml frames (RNA venv).\n\n    python rr_compare.py --renders <work/renders/rna_tog> --out <json>\n\nThe paper's Fig. 8 PSNR transform, view and reference spp are not published (worklog 35 manifest), so\nevery number is reported under explicitly named conventions:\n  ldr   = upstream utils.imageops.tonemap (clamp >= 0, x/(1+x), ^(1/2.2)) - the code's validation transform\n  full  = all 1024^2 pixels (background included; both images are 0 there)\n  mask  = reference alpha > 0 (asset pixels)\n  logl1 = mean |log1p(pred) - log1p(ref)| over the mask; hf = top-10% reference-gradient mask pixels\nThe reference is Cycles CPU 2048 spp WITH OIDN denoising and direct clamp 20 (rna/renderers.py:271-350).\n",
+  "frames": {
+   "13": {
+    "ref_channels": 4,
+    "mask_fraction": 0.2293567657470703,
+    "ref_max": 2.0690581798553467,
+    "HQ": {
+     "psnr_full_ldr": 40.595123291015625,
+     "psnr_mask_ldr": 34.20103454589844,
+     "logl1_mask": 0.010357855819165707,
+     "hf_abs_ldr": 0.029186410829424858,
+     "pred_max": 1.9324861764907837
+    },
+    "small": {
+     "psnr_full_ldr": 36.61796569824219,
+     "psnr_mask_ldr": 30.223400115966797,
+     "logl1_mask": 0.015052988193929195,
+     "hf_abs_ldr": 0.03557949513196945,
+     "pred_max": 1.9822869300842285
+    }
+   },
+   "19": {
+    "ref_channels": 4,
+    "mask_fraction": 0.15869426727294922,
+    "ref_max": 1.6159175634384155,
+    "HQ": {
+     "psnr_full_ldr": 39.74153137207031,
+     "psnr_mask_ldr": 31.748315811157227,
+     "logl1_mask": 0.008908411487936974,
+     "hf_abs_ldr": 0.030734440311789513,
+     "pred_max": 1.8513777256011963
+    },
+    "small": {
+     "psnr_full_ldr": 37.1356315612793,
+     "psnr_mask_ldr": 29.141904830932617,
+     "logl1_mask": 0.01257850881665945,
+     "hf_abs_ldr": 0.03784661740064621,
+     "pred_max": 1.221670150756836
+    }
+   },
+   "26": {
+    "ref_channels": 4,
+    "mask_fraction": 0.22055435180664062,
+    "ref_max": 1.7814513444900513,
+    "HQ": {
+     "psnr_full_ldr": 38.751800537109375,
+     "psnr_mask_ldr": 32.187435150146484,
+     "logl1_mask": 0.01078504417091608,
+     "hf_abs_ldr": 0.03527266904711723,
+     "pred_max": 1.6294163465499878
+    },
+    "small": {
+     "psnr_full_ldr": 33.197513580322266,
+     "psnr_mask_ldr": 26.632801055908203,
+     "logl1_mask": 0.019476231187582016,
+     "hf_abs_ldr": 0.04834389314055443,
+     "pred_max": 1.5591405630111694
+    }
+   },
+   "33": {
+    "ref_channels": 4,
+    "mask_fraction": 0.17879867553710938,
+    "ref_max": 2.6460609436035156,
+    "HQ": {
+     "psnr_full_ldr": 39.887088775634766,
+     "psnr_mask_ldr": 32.41326141357422,
+     "logl1_mask": 0.007764983922243118,
+     "hf_abs_ldr": 0.034998830407857895,
+     "pred_max": 2.767385482788086
+    },
+    "small": {
+     "psnr_full_ldr": 35.31986999511719,
+     "psnr_mask_ldr": 27.844303131103516,
+     "logl1_mask": 0.011179854162037373,
+     "hf_abs_ldr": 0.05119387060403824,
+     "pred_max": 1.4193814992904663
+    }
+   },
+   "68": {
+    "ref_channels": 4,
+    "mask_fraction": 0.23770523071289062,
+    "ref_max": 1.5580357313156128,
+    "HQ": {
+     "psnr_full_ldr": 39.183441162109375,
+     "psnr_mask_ldr": 32.94526672363281,
+     "logl1_mask": 0.014367661438882351,
+     "hf_abs_ldr": 0.03717301785945892,
+     "pred_max": 1.506089687347412
+    },
+    "small": {
+     "psnr_full_ldr": 30.801382064819336,
+     "psnr_mask_ldr": 24.561981201171875,
+     "logl1_mask": 0.02707887440919876,
+     "hf_abs_ldr": 0.0734897330403328,
+     "pred_max": 1.5186327695846558
+    }
+   }
+  },
+  "mean_HQ": {
+   "psnr_full_ldr": 39.63179702758789,
+   "psnr_mask_ldr": 32.699062728881835,
+   "logl1_mask": 0.010436791367828846,
+   "hf_abs_ldr": 0.03347307369112969,
+   "pred_max": 1.9373510837554933
+  },
+  "mean_small": {
+   "psnr_full_ldr": 34.61447257995606,
+   "psnr_mask_ldr": 27.6808780670166,
+   "logl1_mask": 0.01707329135388136,
+   "hf_abs_ldr": 0.049290721863508226,
+   "pred_max": 1.5402223825454713
+  }
+ },
+ "val_eval": {
+  "released_HQ": {
+   "ckpt": "data/ckpts/lego.ckpt",
+   "val": "/mnt/c/Projects/NeuralShaderDemo/results/rna_reproduction/work/data/training_data/Lego_hq_val_val.h5",
+   "views": 40,
+   "lightning_logged_val_psnr": 32.162410736083984,
+   "view_mean_psnr": 32.16241183280945,
+   "pooled_psnr": 32.01379161480667,
+   "logl1": 0.012767386426548382,
+   "hf_proxy_abs_ldr": 0.017669333145022392,
+   "params": 7354374,
+   "ckpt_epoch": 249,
+   "ckpt_global_step": 100000,
+   "ckpt_logged_best": {
+    "best_model_path": "checkpoints/neumat/tog-lego-a823bf83/checkpoints/epoch=236-val_psnr=33.94dB.ckpt",
+    "best_model_score": 33.938684628864806
+   },
+   "note": "training_dataset pointed at the validation file for validation-only use"
+  },
+  "released_small": {
+   "ckpt": "data/ckpts/lego_rt.ckpt",
+   "val": "/mnt/c/Projects/NeuralShaderDemo/results/rna_reproduction/work/data/training_data/Lego_hq_val_val.h5",
+   "views": 40,
+   "lightning_logged_val_psnr": 27.95845603942871,
+   "view_mean_psnr": 27.95845685005188,
+   "pooled_psnr": 27.55722576592648,
+   "logl1": 0.01931649472125328,
+   "hf_proxy_abs_ldr": 0.03586873412132263,
+   "params": 6309638,
+   "ckpt_epoch": 249,
+   "ckpt_global_step": 100000,
+   "ckpt_logged_best": {
+    "best_model_path": "checkpoints/neumat/tog-lego_rt-0a1a1d94/checkpoints/epoch=222-val_psnr=28.95dB.ckpt",
+    "best_model_score": 28.95378692304073
+   },
+   "note": "training_dataset pointed at the validation file for validation-only use"
+  },
+  "reproduced_HQ": {
+   "ckpt": "checkpoints/tog-lego/version_2/checkpoints/last.ckpt",
+   "val": "/mnt/c/Projects/NeuralShaderDemo/results/rna_reproduction/work/data/training_data/Lego_hq_val_val.h5",
+   "views": 40,
+   "lightning_logged_val_psnr": 31.985092163085938,
+   "view_mean_psnr": 31.985090494155884,
+   "pooled_psnr": 31.82869176237447,
+   "logl1": 0.012908678777627264,
+   "hf_proxy_abs_ldr": 0.01837879978120327,
+   "params": 7354374,
+   "ckpt_epoch": 249,
+   "ckpt_global_step": 100000,
+   "ckpt_logged_best": {
+    "best_model_path": "checkpoints/tog-lego/version_2/checkpoints/epoch=182-val_psnr=32.11dB.ckpt",
+    "best_model_score": 32.106536865234375
+   },
+   "note": "training_dataset pointed at the validation file for validation-only use"
+  },
+  "reproduced_small": {
+   "ckpt": "checkpoints/tog-lego_rt/version_0/checkpoints/last.ckpt",
+   "val": "/mnt/c/Projects/NeuralShaderDemo/results/rna_reproduction/work/data/training_data/Lego_hq_val_val.h5",
+   "views": 40,
+   "lightning_logged_val_psnr": 27.965429306030273,
+   "view_mean_psnr": 27.965427970886232,
+   "pooled_psnr": 27.634846905033562,
+   "logl1": 0.019203786850555377,
+   "hf_proxy_abs_ldr": 0.03547770902514458,
+   "params": 6309638,
+   "ckpt_epoch": 249,
+   "ckpt_global_step": 100000,
+   "ckpt_logged_best": {
+    "best_model_path": "checkpoints/tog-lego_rt/version_0/checkpoints/epoch=248-val_psnr=28.06dB.ckpt",
+    "best_model_score": 28.0611515045166
+   },
+   "note": "training_dataset pointed at the validation file for validation-only use"
+  }
+ },
+ "qualify": {
+  "bpy": "3.5.1",
+  "torch": "2.8.0+cu128",
+  "cuda_device": "NVIDIA GeForce RTX 5080",
+  "scene": {
+   "file": "data/scenes/Lego_rough_aovs_normalized.blend",
+   "sha256": "b5d859577e4f8b2af08a5ef7aecfc6c682079203fdbaf04e1eac79f28e427ee3",
+   "engine": "CYCLES",
+   "objects": [
+    "CAMERA",
+    "LIGHT",
+    "MESH"
+   ],
+   "n_mesh": 1,
+   "view_layers": [
+    "RenderLayer"
+   ],
+   "aovs": [
+    [
+     "position_aov",
+     "COLOR"
+    ],
+    [
+     "tangent_aov",
+     "COLOR"
+    ],
+    [
+     "normal_aov",
+     "COLOR"
+    ],
+    [
+     "incoming_aov",
+     "COLOR"
+    ]
+   ],
+   "passes": {
+    "use_pass_combined": true,
+    "use_pass_diffuse_direct": true,
+    "use_pass_normal": false,
+    "use_pass_position": false
+   },
+   "cycles": {
+    "samples": 16,
+    "max_bounces": 128,
+    "glossy_bounces": 128,
+    "diffuse_bounces": 128,
+    "blur_glossy": 0.0,
+    "sample_clamp_direct": 5.0,
+    "sample_clamp_indirect": 5.0,
+    "pixel_filter_type": "GAUSSIAN",
+    "filter_width": 1.5
+   },
+   "world_has_query_hook": true,
+   "materials": {}
+  },
+  "checkpoints": {
+   "lego.ckpt": {
+    "sha256": "f9b6aedb3d2635b931399d4a5df4f5815f35fcb23a8bf503b45d398bbdc365fd",
+    "epoch": 249,
+    "global_step": 100000,
+    "hyper_parameters_keys": [
+     "conf",
+     "decay_iters",
+     "decay_rate",
+     "loss",
+     "lr",
+     "use_log",
+     "visibility_loss_weight"
+    ],
+    "callbacks": [
+     "ModelCheckpoint{'monitor': 'val_psnr', 'mode': 'max', 'every_n_train_steps': 0, 'every_n_epochs': 1, 'train_time_interval': None}"
+    ],
+    "params": 7354374,
+    "shapes": {
+     "model.triplane_grid.xy_feature_grid.feature_grid": [
+      8,
+      512,
+      512
+     ],
+     "model.triplane_grid.yz_feature_grid.feature_grid": [
+      8,
+      512,
+      512
+     ],
+     "model.triplane_grid.xz_feature_grid.feature_grid": [
+      8,
+      512,
+      512
+     ],
+     "model.rgb_network.layers.0.weight": [
+      512,
+      17
+     ],
+     "model.rgb_network.layers.2.weight": [
+      512,
+      512
+     ],
+     "model.rgb_network.layers.4.weight": [
+      512,
+      512
+     ],
+     "model.rgb_network.layers.6.weight": [
+      512,
+      512
+     ],
+     "model.rgb_network.layers.8.weight": [
+      512,
+      512
+     ],
+     "model.rgb_network.layers.10.weight": [
+      6,
+      512
+     ]
+    },
+    "config_mlp_width": 512,
+    "config_res": [
+     512,
+     512
+    ],
+    "forward_finite": true,
+    "out_shape": [
+     1,
+     4096,
+     6
+    ]
+   },
+   "lego_rt.ckpt": {
+    "sha256": "22db5c95f297638fedddd6180a1a4b72021f2826e64fca0d120bd3e440a331d7",
+    "epoch": 249,
+    "global_step": 100000,
+    "hyper_parameters_keys": [
+     "conf",
+     "decay_iters",
+     "decay_rate",
+     "loss",
+     "lr",
+     "use_log",
+     "visibility_loss_weight"
+    ],
+    "callbacks": [
+     "ModelCheckpoint{'monitor': 'val_psnr', 'mode': 'max', 'every_n_train_steps': 0, 'every_n_epochs': 1, 'train_time_interval': None}"
+    ],
+    "params": 6309638,
+    "shapes": {
+     "model.triplane_grid.xy_feature_grid.feature_grid": [
+      8,
+      512,
+      512
+     ],
+     "model.triplane_grid.yz_feature_grid.feature_grid": [
+      8,
+      512,
+      512
+     ],
+     "model.triplane_grid.xz_feature_grid.feature_grid": [
+      8,
+      512,
+      512
+     ],
+     "model.rgb_network.layers.0.weight": [
+      64,
+      17
+     ],
+     "model.rgb_network.layers.2.weight": [
+      64,
+      64
+     ],
+     "model.rgb_network.layers.4.weight": [
+      64,
+      64
+     ],
+     "model.rgb_network.layers.6.weight": [
+      64,
+      64
+     ],
+     "model.rgb_network.layers.8.weight": [
+      64,
+      64
+     ],
+     "model.rgb_network.layers.10.weight": [
+      6,
+      64
+     ]
+    },
+    "config_mlp_width": 64,
+    "config_res": [
+     512,
+     512
+    ],
+    "forward_finite": true,
+    "out_shape": [
+     1,
+     4096,
+     6
+    ]
+   }
+  },
+  "unaliased_load": "ModuleNotFoundError: No module named 'neumat'"
+ },
+ "n1_noise": {
+  "released_HQ_1024": {
+   "ckpt": "data/ckpts/lego.ckpt",
+   "val": "data/training_data/n1_1024_val.h5",
+   "views": 8,
+   "lightning_logged_val_psnr": 32.71049499511719,
+   "view_mean_psnr": 32.71049427986145,
+   "pooled_psnr": 32.6314247243111,
+   "per_view_psnr": [
+    30.87223243713379,
+    32.53189468383789,
+    32.66887283325195,
+    32.88922119140625,
+    33.47148132324219,
+    32.85808181762695,
+    34.70494842529297,
+    31.68722152709961
+   ],
+   "logl1": 0.012464054692132293,
+   "hf_proxy_abs_ldr": 0.017641818150877953,
+   "params": 7354374,
+   "ckpt_epoch": 249,
+   "ckpt_global_step": 100000,
+   "ckpt_logged_best": {
+    "best_model_path": "checkpoints/neumat/tog-lego-a823bf83/checkpoints/epoch=236-val_psnr=33.94dB.ckpt",
+    "best_model_score": 33.938684628864806
+   }
+  },
+  "released_HQ_4096": {
+   "ckpt": "data/ckpts/lego.ckpt",
+   "val": "data/training_data/n1_4096_val.h5",
+   "views": 8,
+   "lightning_logged_val_psnr": 34.385475158691406,
+   "view_mean_psnr": 34.38547325134277,
+   "pooled_psnr": 34.314707285657384,
+   "per_view_psnr": [
+    32.83372116088867,
+    33.87419891357422,
+    34.27641296386719,
+    34.419578552246094,
+    35.7273063659668,
+    33.988922119140625,
+    36.35108184814453,
+    33.61256408691406
+   ],
+   "logl1": 0.00793715546671554,
+   "hf_proxy_abs_ldr": 0.016368268057703972,
+   "params": 7354374,
+   "ckpt_epoch": 249,
+   "ckpt_global_step": 100000,
+   "ckpt_logged_best": {
+    "best_model_path": "checkpoints/neumat/tog-lego-a823bf83/checkpoints/epoch=236-val_psnr=33.94dB.ckpt",
+    "best_model_score": 33.938684628864806
+   }
+  },
+  "released_small_1024": {
+   "ckpt": "data/ckpts/lego_rt.ckpt",
+   "val": "data/training_data/n1_1024_val.h5",
+   "views": 8,
+   "lightning_logged_val_psnr": 28.599761962890625,
+   "view_mean_psnr": 28.599760055541992,
+   "pooled_psnr": 28.502178979948777,
+   "per_view_psnr": [
+    26.742290496826172,
+    28.790977478027344,
+    28.8310604095459,
+    29.7116756439209,
+    29.350704193115234,
+    27.14679718017578,
+    29.979820251464844,
+    28.244754791259766
+   ],
+   "logl1": 0.01772485418131764,
+   "hf_proxy_abs_ldr": 0.031176241114735603,
+   "params": 6309638,
+   "ckpt_epoch": 249,
+   "ckpt_global_step": 100000,
+   "ckpt_logged_best": {
+    "best_model_path": "checkpoints/neumat/tog-lego_rt-0a1a1d94/checkpoints/epoch=222-val_psnr=28.95dB.ckpt",
+    "best_model_score": 28.95378692304073
+   }
+  },
+  "released_small_4096": {
+   "ckpt": "data/ckpts/lego_rt.ckpt",
+   "val": "data/training_data/n1_4096_val.h5",
+   "views": 8,
+   "lightning_logged_val_psnr": 29.223384857177734,
+   "view_mean_psnr": 29.223384857177734,
+   "pooled_psnr": 29.112472846108734,
+   "per_view_psnr": [
+    27.45260238647461,
+    29.343341827392578,
+    29.48678970336914,
+    30.421972274780273,
+    30.115951538085938,
+    27.433862686157227,
+    30.48375701904297,
+    29.04880142211914
+   ],
+   "logl1": 0.013912104384611868,
+   "hf_proxy_abs_ldr": 0.029855597764253616,
+   "params": 6309638,
+   "ckpt_epoch": 249,
+   "ckpt_global_step": 100000,
+   "ckpt_logged_best": {
+    "best_model_path": "checkpoints/neumat/tog-lego_rt-0a1a1d94/checkpoints/epoch=222-val_psnr=28.95dB.ckpt",
+    "best_model_score": 28.95378692304073
+   }
+  }
+ },
+ "n1_check": {
+  "light_dir": 0.0,
+  "camera_dir": 0.0,
+  "position": 0.0,
+  "alpha": 0.0,
+  "psnr_1024_vs_4096_masked_pooled": 35.89027404785156
+ },
+ "train_timing": {
+  "reproduced HQ": {
+   "segments": [
+    {
+     "dir": "tog-lego/version_1",
+     "epochs_validated": 65,
+     "first_step": 49,
+     "last_step": 25999,
+     "wall_s": 7799.046678304672
+    },
+    {
+     "dir": "tog-lego/version_2",
+     "epochs_validated": 185,
+     "first_step": 26049,
+     "last_step": 99999,
+     "wall_s": 13878.244022846222
+    }
+   ],
+   "total_wall_h": 6.021469639208582,
+   "best_val_psnr": 32.106536865234375,
+   "final_val_psnr": 31.985092163085938
+  },
+  "reproduced small": {
+   "segments": [
+    {
+     "dir": "tog-lego_rt/version_0",
+     "epochs_validated": 250,
+     "first_step": 49,
+     "last_step": 99999,
+     "wall_s": 1847.1581461429596
+    }
+   ],
+   "total_wall_h": 0.513099485039711,
+   "best_val_psnr": 28.0611515045166,
+   "final_val_psnr": 27.965429306030273
+  }
+ }
+}

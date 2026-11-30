@@ -1,0 +1,3095 @@
+{
+  "git": {
+    "commit": "da318f5167ad2c43da1240d2112007d42cdb49f5",
+    "dirty": []
+  },
+  "environment": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "cuda_home": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.8",
+    "msvc": "14.38.33130",
+    "python": "3.11.9",
+    "executable": "C:\\Projects\\NeuralShaderDemo\\external\\8dna26\\.venv-cu128\\Scripts\\python.exe",
+    "torch": "2.8.0+cu128",
+    "torch_cuda_build": "12.8",
+    "torch_arch_list": [
+      "sm_61",
+      "sm_70",
+      "sm_75",
+      "sm_80",
+      "sm_86",
+      "sm_90",
+      "sm_100",
+      "sm_120"
+    ],
+    "mitsuba": "3.5.1",
+    "drjit": "0.4.6",
+    "numpy": "1.26.4",
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "gpu_capability": [
+      12,
+      0
+    ],
+    "nvidia_smi": "NVIDIA GeForce RTX 5080, 596.49, 16303 MiB",
+    "nvcc": [
+      "Build cuda_12.8.r12.8/compiler.35404655_0"
+    ],
+    "project_commit": "da318f5167ad2c43da1240d2112007d42cdb49f5",
+    "project_dirty": [],
+    "upstream_commit": "4a2157ca24e506c5ac0831f27d656ecc50a64f07",
+    "jit_flags": {
+      "LoopRecord": false,
+      "VCallRecord": true
+    }
+  },
+  "protocol_sha256": "4ac52aa1198e3d41808c213435a11578a5065e4ec068318ffc799fbd5b833f72",
+  "branches": {
+    "local_only_s0": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.09408475458621979,
+              "error_T0": 0.09408475458621979,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.10308366268873215,
+              "error_T0": 0.09340138733386993,
+              "rise": 0.10366307858203672,
+              "gain": 0.44551661828368555,
+              "dG": 0.04423791915178299,
+              "dN": 0.044854458421468735,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 5.114731136401397,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.07751341909170151,
+              "error_T0": 0.09408475458621979,
+              "rise": -0.17613199468286034,
+              "gain": 0.002103635183129311,
+              "dG": 0.10685708373785019,
+              "dN": 0.011115689761936665,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 12.35467815436354,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.09927016496658325,
+              "error_T0": 0.09408475458621979,
+              "rise": 0.05511424675728449,
+              "gain": 4.1162038408343085e-05,
+              "dG": 0.058096423745155334,
+              "dN": 0.008823717944324017,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 6.71703355719296,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.1258877068758011,
+              "error_T0": 0.09408475458621979,
+              "rise": 0.3380245017319665,
+              "gain": -0.0007272427462759554,
+              "dG": 0.0938727855682373,
+              "dN": 0.01547163911163807,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 10.853450352382668,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.008649119175970554
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [
+          "T3"
+        ],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": true,
+        "classification": "FROZEN FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.09408475458621979,
+        "T1": 0.10308366268873215,
+        "T1b": 0.07751341909170151,
+        "T2": 0.09927016496658325,
+        "T3": 0.1258877068758011
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.1258877068758011,
+        "T0_model_error_same_surface": 0.09408475458621979,
+        "T0_model_error_roi": 0.09408475458621979,
+        "error_ratio": 1.3380245017319665,
+        "gain": -0.0007272427319549024,
+        "recovers": false
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.1258877068758011,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.3995007924619414,
+        "gain": 0.9499053955078125,
+        "recovers": false
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.33564555644989014,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.3355897068977356,
+          "correction_display_mae": 0.10763733088970184,
+          "meaningful_correction_fraction": 0.7693602693602694
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.36357682943344116,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.3686332702636719,
+          "correction_display_mae": 0.11480186879634857,
+          "meaningful_correction_fraction": 0.790370202134908
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.1005820706486702,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.33912193775177,
+          "correction_display_mae": 0.10852690786123276,
+          "meaningful_correction_fraction": 0.7766521948866377
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.3250804543495178,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.3345182240009308,
+          "correction_display_mae": 0.10731533914804459,
+          "meaningful_correction_fraction": 0.7698412698412699
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.3308318555355072,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.33854779601097107,
+          "correction_display_mae": 0.11087702959775925,
+          "meaningful_correction_fraction": 0.7789066279632317
+        }
+      },
+      "training": {
+        "branch": "local_only",
+        "seed": 0,
+        "params": 33763,
+        "train_s": 5.339310231000013,
+        "peak_gpu_mib": 1202.181640625,
+        "best_step": 3750,
+        "best_val_loss": 0.14297230541706085,
+        "final_train_loss": 0.08389350771903992
+      }
+    },
+    "local_only_s1": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.08518995344638824,
+              "error_T0": 0.08518995344638824,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.08961877226829529,
+              "error_T0": 0.0845252275466919,
+              "rise": 0.060260644891960924,
+              "gain": 0.4886425650980721,
+              "dG": 0.04423791915178299,
+              "dN": 0.0457051657140255,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 5.171258534599182,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.06804105639457703,
+              "error_T0": 0.08518995344638824,
+              "rise": -0.2013018713832655,
+              "gain": 0.002334117565458594,
+              "dG": 0.10685708373785019,
+              "dN": 0.012441504746675491,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 12.491220583088062,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.09110991656780243,
+              "error_T0": 0.08518995344638824,
+              "rise": 0.06949132945752501,
+              "gain": -0.0017135934098307685,
+              "dG": 0.058096423745155334,
+              "dN": 0.00860388670116663,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 6.7912694105485825,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.11902565509080887,
+              "error_T0": 0.08518995344638824,
+              "rise": 0.3971794827392894,
+              "gain": -0.003832561918985234,
+              "dG": 0.0938727855682373,
+              "dN": 0.016015898436307907,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 10.973401390575592,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.00855457503348589
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [
+          "T3"
+        ],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": true,
+        "classification": "FROZEN FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.08518995344638824,
+        "T1": 0.08961877226829529,
+        "T1b": 0.06804105639457703,
+        "T2": 0.09110991656780243,
+        "T3": 0.11902565509080887
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.11902565509080887,
+        "T0_model_error_same_surface": 0.08518995344638824,
+        "T0_model_error_roi": 0.08518995344638824,
+        "error_ratio": 1.3971794827392894,
+        "gain": -0.003832561895251274,
+        "recovers": false
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.11902565509080887,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.3232149727473437,
+        "gain": 0.8969146609306335,
+        "recovers": false
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.3060038089752197,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.3319130837917328,
+          "correction_display_mae": 0.10808364301919937,
+          "meaningful_correction_fraction": 0.7782587782587782
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.33868029713630676,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.3633725047111511,
+          "correction_display_mae": 0.11544418334960938,
+          "meaningful_correction_fraction": 0.7994549171019759
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.09171105921268463,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.33494579792022705,
+          "correction_display_mae": 0.11055431514978409,
+          "meaningful_correction_fraction": 0.7899179932465027
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.2930334806442261,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.3310660421848297,
+          "correction_display_mae": 0.10769380629062653,
+          "meaningful_correction_fraction": 0.7799422799422799
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.3019481301307678,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.3352780342102051,
+          "correction_display_mae": 0.11185244470834732,
+          "meaningful_correction_fraction": 0.7926947266569908
+        }
+      },
+      "training": {
+        "branch": "local_only",
+        "seed": 1,
+        "params": 33763,
+        "train_s": 4.722594332999961,
+        "peak_gpu_mib": 1202.181640625,
+        "best_step": 3400,
+        "best_val_loss": 0.15585072338581085,
+        "final_train_loss": 0.06361401081085205
+      }
+    },
+    "local_only_s2": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.0828716903924942,
+              "error_T0": 0.0828716903924942,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.09563565999269485,
+              "error_T0": 0.08215600997209549,
+              "rise": 0.16407381547835342,
+              "gain": 0.4795103892933083,
+              "dG": 0.04423791915178299,
+              "dN": 0.045123886317014694,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 4.872648131769248,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.0643085241317749,
+              "error_T0": 0.0828716903924942,
+              "rise": -0.22399888517780964,
+              "gain": 0.0025258968149415644,
+              "dG": 0.10685708373785019,
+              "dN": 0.012728712521493435,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 11.769924522332785,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.09110966324806213,
+              "error_T0": 0.0828716903924942,
+              "rise": 0.09940635718363544,
+              "gain": -0.0016687724590774,
+              "dG": 0.058096423745155334,
+              "dN": 0.00918370857834816,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 6.399112708105217,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.12045055627822876,
+              "error_T0": 0.0828716903924942,
+              "rise": 0.4534584211780255,
+              "gain": -0.004454554342505256,
+              "dG": 0.0938727855682373,
+              "dN": 0.016192195937037468,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 10.339750648163365,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.009078824892640114
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [
+          "T3"
+        ],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": true,
+        "classification": "FROZEN FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.0828716903924942,
+        "T1": 0.09563565999269485,
+        "T1b": 0.0643085241317749,
+        "T2": 0.09110966324806213,
+        "T3": 0.12045055627822876
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.12045055627822876,
+        "T0_model_error_same_surface": 0.0828716903924942,
+        "T0_model_error_roi": 0.0828716903924942,
+        "error_ratio": 1.4534584211780255,
+        "gain": -0.00445455452427268,
+        "recovers": false
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.12045055627822876,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.339055680235498,
+        "gain": 0.8890070915222168,
+        "recovers": false
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.3003227114677429,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.32567963004112244,
+          "correction_display_mae": 0.11589354276657104,
+          "meaningful_correction_fraction": 0.7965367965367965
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.34127846360206604,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.36037617921829224,
+          "correction_display_mae": 0.1243438869714737,
+          "meaningful_correction_fraction": 0.817397229161935
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.09556613862514496,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.32932859659194946,
+          "correction_display_mae": 0.11867812275886536,
+          "meaningful_correction_fraction": 0.804630969609262
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.2876143455505371,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.3248225748538971,
+          "correction_display_mae": 0.11588837951421738,
+          "meaningful_correction_fraction": 0.7991822991822992
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.29707071185112,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.3293200731277466,
+          "correction_display_mae": 0.12011371552944183,
+          "meaningful_correction_fraction": 0.8055152394775036
+        }
+      },
+      "training": {
+        "branch": "local_only",
+        "seed": 2,
+        "params": 33763,
+        "train_s": 4.811116906000052,
+        "peak_gpu_mib": 1202.181640625,
+        "best_step": 3950,
+        "best_val_loss": 0.15171009302139282,
+        "final_train_loss": 0.06972901523113251
+      }
+    },
+    "relational_s0": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.03427513688802719,
+              "error_T0": 0.03427513688802719,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.05022495985031128,
+              "error_T0": 0.03446697071194649,
+              "rise": 0.45719100962078363,
+              "gain": 0.5065537422896724,
+              "dG": 0.04423791915178299,
+              "dN": 0.03300507739186287,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 9.51206973873806,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.040889959782361984,
+              "error_T0": 0.03427513688802719,
+              "rise": 0.19299187384559935,
+              "gain": 0.9098810355935867,
+              "dG": 0.10685708373785019,
+              "dN": 0.10732049494981766,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 22.976488317752096,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.03477770835161209,
+              "error_T0": 0.03427513688802719,
+              "rise": 0.014662857955221043,
+              "gain": 0.8348809067743292,
+              "dG": 0.058096423745155334,
+              "dN": 0.05595165118575096,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 12.491935534741858,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.08687105029821396,
+              "error_T0": 0.03427513688802719,
+              "rise": 1.5345208855623649,
+              "gain": 0.6273618149869088,
+              "dG": 0.0938727855682373,
+              "dN": 0.0892750471830368,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 20.184595026520093,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.0046507143415510654
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": false,
+        "classification": "NO MEANINGFUL FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.03427513688802719,
+        "T1": 0.05022495985031128,
+        "T1b": 0.040889959782361984,
+        "T2": 0.03477770835161209,
+        "T3": 0.08687105029821396
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.08687105029821396,
+        "T0_model_error_same_surface": 0.03427513688802719,
+        "T0_model_error_roi": 0.03427513688802719,
+        "error_ratio": 2.534520885562365,
+        "gain": 0.6273618340492249,
+        "recovers": false
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.08687105029821396,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 0.9657504036855382,
+        "gain": 0.5006256699562073,
+        "recovers": true
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.0846598744392395,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.1629452407360077,
+          "correction_display_mae": 0.08485475182533264,
+          "meaningful_correction_fraction": 0.7799422799422799
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.14229074120521545,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.19530543684959412,
+          "correction_display_mae": 0.08962889760732651,
+          "meaningful_correction_fraction": 0.790370202134908
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.0690002590417862,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.3794916868209839,
+          "correction_display_mae": 0.1470419019460678,
+          "meaningful_correction_fraction": 0.8355041003376749
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.08643656224012375,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.18126092851161957,
+          "correction_display_mae": 0.09960005432367325,
+          "meaningful_correction_fraction": 0.79004329004329
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.1405472457408905,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.21735142171382904,
+          "correction_display_mae": 0.11840001493692398,
+          "meaningful_correction_fraction": 0.7963231736816643
+        }
+      },
+      "training": {
+        "branch": "relational",
+        "seed": 0,
+        "params": 33187,
+        "train_s": 12.999963750999996,
+        "peak_gpu_mib": 1726.90087890625,
+        "best_step": 3900,
+        "best_val_loss": 0.10079138725996017,
+        "final_train_loss": 0.00534661253914237
+      }
+    },
+    "relational_s1": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.03519483283162117,
+              "error_T0": 0.03519483283162117,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.048280708491802216,
+              "error_T0": 0.035659413784742355,
+              "rise": 0.35394005025568176,
+              "gain": 0.6276790173744958,
+              "dG": 0.04423791915178299,
+              "dN": 0.039372216910123825,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 8.082525982924468,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.04418203607201576,
+              "error_T0": 0.03519483283162117,
+              "rise": 0.2553557587101236,
+              "gain": 0.8787647806131991,
+              "dG": 0.10685708373785019,
+              "dN": 0.10382270067930222,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 19.52341277191153,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.03518045321106911,
+              "error_T0": 0.03519483283162117,
+              "rise": -0.0004085719236359697,
+              "gain": 0.738922954614944,
+              "dG": 0.058096423745155334,
+              "dN": 0.056156277656555176,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 10.614555644538772,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.10826785117387772,
+              "error_T0": 0.03519483283162117,
+              "rise": 2.076242802227585,
+              "gain": 0.48655930754431154,
+              "dG": 0.0938727855682373,
+              "dN": 0.10253962129354477,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 17.151105725419157,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.005473278928548098
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [
+          "T3"
+        ],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": false,
+        "classification": "FAILURE, CONTROL CONFOUNDED"
+      },
+      "abs_interaction_error": {
+        "T0": 0.03519483283162117,
+        "T1": 0.048280708491802216,
+        "T1b": 0.04418203607201576,
+        "T2": 0.03518045321106911,
+        "T3": 0.10826785117387772
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.10826785117387772,
+        "T0_model_error_same_surface": 0.03519483283162117,
+        "T0_model_error_roi": 0.03519483283162117,
+        "error_ratio": 3.076242802227585,
+        "gain": 0.48655930161476135,
+        "recovers": false
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.10826785117387772,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.203619855157753,
+        "gain": 0.3399311900138855,
+        "recovers": false
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.07943934947252274,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.1759454905986786,
+          "correction_display_mae": 0.0766502320766449,
+          "meaningful_correction_fraction": 0.7563732563732564
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.12549036741256714,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.19513703882694244,
+          "correction_display_mae": 0.07975438982248306,
+          "meaningful_correction_fraction": 0.7683397683397684
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.06245890632271767,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.3766656816005707,
+          "correction_display_mae": 0.13673076033592224,
+          "meaningful_correction_fraction": 0.8260974433188616
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.07506062090396881,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.19189663231372833,
+          "correction_display_mae": 0.09616021811962128,
+          "meaningful_correction_fraction": 0.783068783068783
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.16813664138317108,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.23197773098945618,
+          "correction_display_mae": 0.13071386516094208,
+          "meaningful_correction_fraction": 0.7912433478471215
+        }
+      },
+      "training": {
+        "branch": "relational",
+        "seed": 1,
+        "params": 33187,
+        "train_s": 12.91493170299998,
+        "peak_gpu_mib": 1202.16943359375,
+        "best_step": 3750,
+        "best_val_loss": 0.12537820637226105,
+        "final_train_loss": 0.005599211435765028
+      }
+    },
+    "relational_s2": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.032899852842092514,
+              "error_T0": 0.032899852842092514,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.0522429533302784,
+              "error_T0": 0.03305800259113312,
+              "rise": 0.5803421028314368,
+              "gain": 0.5672886293040162,
+              "dG": 0.04423791915178299,
+              "dN": 0.035012297332286835,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 8.761266433678973,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.04237006977200508,
+              "error_T0": 0.032899852842092514,
+              "rise": 0.2878498264222096,
+              "gain": 0.8999777162865552,
+              "dG": 0.10685708373785019,
+              "dN": 0.10642421245574951,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 21.162916314871847,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.03389303386211395,
+              "error_T0": 0.032899852842092514,
+              "rise": 0.030188007976459597,
+              "gain": 0.7249410594714069,
+              "dG": 0.058096423745155334,
+              "dN": 0.053266607224941254,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 11.505926522647133,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.0828067734837532,
+              "error_T0": 0.032899852842092514,
+              "rise": 1.5169344641508276,
+              "gain": 0.5194889208521031,
+              "dG": 0.0938727855682373,
+              "dN": 0.07200435549020767,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 18.591391751792944,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.005049260798841715
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": false,
+        "classification": "NO MEANINGFUL FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.032899852842092514,
+        "T1": 0.0522429533302784,
+        "T1b": 0.04237006977200508,
+        "T2": 0.03389303386211395,
+        "T3": 0.0828067734837532
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.0828067734837532,
+        "T0_model_error_same_surface": 0.032899852842092514,
+        "T0_model_error_roi": 0.032899852842092514,
+        "error_ratio": 2.5169344641508276,
+        "gain": 0.5194889307022095,
+        "recovers": false
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.0828067734837532,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 0.920567607336454,
+        "gain": 0.42005687952041626,
+        "recovers": false
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.08189460635185242,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.1764584183692932,
+          "correction_display_mae": 0.0827111005783081,
+          "meaningful_correction_fraction": 0.7575757575757576
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.13963450491428375,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.20314094424247742,
+          "correction_display_mae": 0.09161288291215897,
+          "meaningful_correction_fraction": 0.7771973654326596
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.06868985295295715,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.38208630681037903,
+          "correction_display_mae": 0.14730782806873322,
+          "meaningful_correction_fraction": 0.8285094066570188
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.08280038833618164,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.18533866107463837,
+          "correction_display_mae": 0.09480908513069153,
+          "meaningful_correction_fraction": 0.7765752765752766
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.18463513255119324,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.2229568511247635,
+          "correction_display_mae": 0.1044199988245964,
+          "meaningful_correction_fraction": 0.7668118045476536
+        }
+      },
+      "training": {
+        "branch": "relational",
+        "seed": 2,
+        "params": 33187,
+        "train_s": 12.938671151999984,
+        "peak_gpu_mib": 1202.16943359375,
+        "best_step": 3850,
+        "best_val_loss": 0.07735563814640045,
+        "final_train_loss": 0.005500096827745438
+      }
+    },
+    "oracle_s0": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.01639070175588131,
+              "error_T0": 0.01639070175588131,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.018664425238966942,
+              "error_T0": 0.016539588570594788,
+              "rise": 0.12846974151157742,
+              "gain": 0.9711228170338388,
+              "dG": 0.04423791915178299,
+              "dN": 0.04892715811729431,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 8.360504149617142,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.020958486944437027,
+              "error_T0": 0.01639070175588131,
+              "rise": 0.278681490065958,
+              "gain": 0.9749528236393481,
+              "dG": 0.10685708373785019,
+              "dN": 0.10385432839393616,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 20.1948714843717,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.015502824448049068,
+              "error_T0": 0.01639070175588131,
+              "rise": -0.054169572545217815,
+              "gain": 0.9417945505330748,
+              "dG": 0.058096423745155334,
+              "dN": 0.05613505467772484,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 10.979616607480294,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.019236968830227852,
+              "error_T0": 0.01639070175588131,
+              "rise": 0.17365132480220047,
+              "gain": 0.9493168653439488,
+              "dG": 0.0938727855682373,
+              "dN": 0.090050607919693,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 17.740974899533363,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.005291298031806946
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": true,
+        "classification": "NO MEANINGFUL FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.01639070175588131,
+        "T1": 0.018664425238966942,
+        "T1b": 0.020958486944437027,
+        "T2": 0.015502824448049068,
+        "T3": 0.019236968830227852
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.019236968830227852,
+        "T0_model_error_same_surface": 0.01639070175588131,
+        "T0_model_error_roi": 0.01639070175588131,
+        "error_ratio": 1.1736513248022005,
+        "gain": 0.9493168592453003,
+        "recovers": true
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.019236968830227852,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 0.21385847586397402,
+        "gain": 0.7350443005561829,
+        "recovers": true
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.02061161771416664,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.1804085671901703,
+          "correction_display_mae": 0.08590742200613022,
+          "meaningful_correction_fraction": 0.7775372775372775
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.022382302209734917,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.17724400758743286,
+          "correction_display_mae": 0.08805452287197113,
+          "meaningful_correction_fraction": 0.782875312287077
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.020408840849995613,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.38297203183174133,
+          "correction_display_mae": 0.14611069858074188,
+          "meaningful_correction_fraction": 0.8461167390255668
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.021422244608402252,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.20100201666355133,
+          "correction_display_mae": 0.10154768079519272,
+          "meaningful_correction_fraction": 0.7895622895622896
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.0244536604732275,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.22642730176448822,
+          "correction_display_mae": 0.118501678109169,
+          "meaningful_correction_fraction": 0.8011611030478955
+        }
+      },
+      "training": {
+        "branch": "oracle",
+        "seed": 0,
+        "params": 34531,
+        "train_s": 10.762927140999999,
+        "best_step": 3950,
+        "best_val_loss": 0.011247486807405949,
+        "final_train_loss": 0.0010017899330705404
+      }
+    },
+    "oracle_s1": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.015943404287099838,
+              "error_T0": 0.015943404287099838,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.019427170976996422,
+              "error_T0": 0.01602821610867977,
+              "rise": 0.21206070876945637,
+              "gain": 0.9926335310377478,
+              "dG": 0.04423791915178299,
+              "dN": 0.05021050572395325,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 7.84633701166054,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.02303890325129032,
+              "error_T0": 0.015943404287099838,
+              "rise": 0.44504290529291834,
+              "gain": 0.9793581309390408,
+              "dG": 0.10685708373785019,
+              "dN": 0.10237301141023636,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 18.952896229446875,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.015052516013383865,
+              "error_T0": 0.015943404287099838,
+              "rise": -0.05587817116554028,
+              "gain": 0.9497906996386719,
+              "dG": 0.058096423745155334,
+              "dN": 0.05932512879371643,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 10.304375264864914,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.019547518342733383,
+              "error_T0": 0.015943404287099838,
+              "rise": 0.22605674363722383,
+              "gain": 0.9595868091664641,
+              "dG": 0.0938727855682373,
+              "dN": 0.09650135040283203,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 16.64991314949874,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.005638034548610449
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": true,
+        "classification": "NO MEANINGFUL FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.015943404287099838,
+        "T1": 0.019427170976996422,
+        "T1b": 0.02303890325129032,
+        "T2": 0.015052516013383865,
+        "T3": 0.019547518342733383
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.019547518342733383,
+        "T0_model_error_same_surface": 0.015943404287099838,
+        "T0_model_error_roi": 0.015943404287099838,
+        "error_ratio": 1.2260567436372238,
+        "gain": 0.9595867991447449,
+        "recovers": true
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.019547518342733383,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 0.21731087244530936,
+        "gain": 0.720691442489624,
+        "recovers": true
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.017621783539652824,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.1882590800523758,
+          "correction_display_mae": 0.09070815145969391,
+          "meaningful_correction_fraction": 0.7717652717652718
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.01843259669840336,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.1878485083580017,
+          "correction_display_mae": 0.08970358967781067,
+          "meaningful_correction_fraction": 0.7892346127640245
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.021180860698223114,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.3822776973247528,
+          "correction_display_mae": 0.14851272106170654,
+          "meaningful_correction_fraction": 0.8456343463579353
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.01828829199075699,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.20862707495689392,
+          "correction_display_mae": 0.10553324967622757,
+          "meaningful_correction_fraction": 0.7917267917267917
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.02100217156112194,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.23496417701244354,
+          "correction_display_mae": 0.1250838190317154,
+          "meaningful_correction_fraction": 0.8009192065795839
+        }
+      },
+      "training": {
+        "branch": "oracle",
+        "seed": 1,
+        "params": 34531,
+        "train_s": 10.235907474000001,
+        "best_step": 3050,
+        "best_val_loss": 0.011428718455135822,
+        "final_train_loss": 0.0008325839298777282
+      }
+    },
+    "oracle_s2": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.012357816100120544,
+              "error_T0": 0.012357816100120544,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.014612187631428242,
+              "error_T0": 0.012481854297220707,
+              "rise": 0.17067442733103277,
+              "gain": 1.0053990366918848,
+              "dG": 0.04423791915178299,
+              "dN": 0.04829593375325203,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 8.354605255000022,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.01723095215857029,
+              "error_T0": 0.012357816100120544,
+              "rise": 0.39433634705101417,
+              "gain": 1.0118932445116506,
+              "dG": 0.10685708373785019,
+              "dN": 0.10326966643333435,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 20.180622652416027,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.01227681152522564,
+              "error_T0": 0.012357816100120544,
+              "rise": -0.006554926391412752,
+              "gain": 0.9883738088787699,
+              "dG": 0.058096423745155334,
+              "dN": 0.05809209868311882,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 10.971869753923995,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.015955381095409393,
+              "error_T0": 0.012357816100120544,
+              "rise": 0.2911165667252287,
+              "gain": 0.9962258222719921,
+              "dG": 0.0938727855682373,
+              "dN": 0.09196732193231583,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 17.72845745567298,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.005295034032315016
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": true,
+        "classification": "NO MEANINGFUL FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.012357816100120544,
+        "T1": 0.014612187631428242,
+        "T1b": 0.01723095215857029,
+        "T2": 0.01227681152522564,
+        "T3": 0.015955381095409393
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.015955381095409393,
+        "T0_model_error_same_surface": 0.012357816100120544,
+        "T0_model_error_roi": 0.012357816100120544,
+        "error_ratio": 1.2911165667252287,
+        "gain": 0.9962258338928223,
+        "recovers": false
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.015955381095409393,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 0.17737687849924647,
+        "gain": 0.7377472519874573,
+        "recovers": true
+      },
+      "extra": {
+        "T0": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.02056606113910675,
+          "residual_target_mae_linear": 0.19294431805610657,
+          "correction_mae_linear": 0.19673727452754974,
+          "correction_display_mae": 0.09034977853298187,
+          "meaningful_correction_fraction": 0.7828282828282829
+        },
+        "T1": {
+          "stable_pixels": 4403,
+          "residual_tracking_mae_linear": 0.018648728728294373,
+          "residual_target_mae_linear": 0.19089902937412262,
+          "correction_mae_linear": 0.19376130402088165,
+          "correction_display_mae": 0.0917411595582962,
+          "meaningful_correction_fraction": 0.7819668407903702
+        },
+        "T1b": {
+          "stable_pixels": 4146,
+          "residual_tracking_mae_linear": 0.01761753112077713,
+          "residual_target_mae_linear": 0.3952034115791321,
+          "correction_mae_linear": 0.3918226957321167,
+          "correction_display_mae": 0.1483220010995865,
+          "meaningful_correction_fraction": 0.8497346840328027
+        },
+        "T2": {
+          "stable_pixels": 4158,
+          "residual_tracking_mae_linear": 0.020772660151124,
+          "residual_target_mae_linear": 0.21475914120674133,
+          "correction_mae_linear": 0.2172037810087204,
+          "correction_display_mae": 0.10535162687301636,
+          "meaningful_correction_fraction": 0.7929292929292929
+        },
+        "T3": {
+          "stable_pixels": 4134,
+          "residual_tracking_mae_linear": 0.022941388189792633,
+          "residual_target_mae_linear": 0.24171210825443268,
+          "correction_mae_linear": 0.24316707253456116,
+          "correction_display_mae": 0.12327214330434799,
+          "meaningful_correction_fraction": 0.8067247218190614
+        }
+      },
+      "training": {
+        "branch": "oracle",
+        "seed": 2,
+        "params": 34531,
+        "train_s": 10.283954869999995,
+        "best_step": 3550,
+        "best_val_loss": 0.013979926705360413,
+        "final_train_loss": 0.000852776225656271
+      }
+    }
+  },
+  "baselines": {
+    "frozen_rna": {
+      "rule": {
+        "mode": "m",
+        "per_state": {
+          "T0": {
+            "interaction": {
+              "error": 0.08995186537504196,
+              "error_T0": 0.08995186537504196,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0,
+              "noise_precondition": {
+                "dG_over_reference_noise": 0.0,
+                "dG_over_model_noise": 0.0,
+                "model_noise_zero": false,
+                "pass": false
+              }
+            },
+            "tray": {
+              "error": 0.12278129160404205,
+              "error_T0": 0.12278129160404205,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "far": {
+              "error": 0.08519677817821503,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            },
+            "mover": {
+              "error": 0.09817925095558167,
+              "error_T0": 0.09817925095558167,
+              "rise": 0.0,
+              "gain": null,
+              "dG": 0.0,
+              "dN": 0.0
+            }
+          },
+          "T1": {
+            "interaction": {
+              "error": 0.0916350930929184,
+              "error_T0": 0.09029565751552582,
+              "rise": 0.014833886969174204,
+              "gain": 0.779049225879187,
+              "dG": 0.04423791915178299,
+              "dN": 0.042837873101234436,
+              "noise_precondition": {
+                "dG_over_reference_noise": 9.064105315132014,
+                "dG_over_model_noise": 7.383442549753608,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12541043758392334,
+              "error_T0": 0.12710082530975342,
+              "rise": -0.013299581035060015,
+              "gain": 0.35987347194848895,
+              "dG": 0.07201320677995682,
+              "dN": 0.034036487340927124
+            },
+            "far": {
+              "error": 0.08550457656383514,
+              "error_T0": 0.08565214276313782,
+              "rise": -0.0017228547301000319,
+              "gain": 0.914970434635358,
+              "dG": 0.04694486781954765,
+              "dN": 0.04177115485072136
+            },
+            "mover": {
+              "error": 0.09654001146554947,
+              "error_T0": 0.09688463062047958,
+              "rise": -0.003557005406565117,
+              "gain": 0.7176200805670765,
+              "dG": 0.05198725685477257,
+              "dN": 0.03977935388684273
+            }
+          },
+          "T1b": {
+            "interaction": {
+              "error": 0.1520000696182251,
+              "error_T0": 0.08995186537504196,
+              "rise": 0.6897934132269705,
+              "gain": -0.002954547512307329,
+              "dG": 0.10685708373785019,
+              "dN": 0.0062292939983308315,
+              "noise_precondition": {
+                "dG_over_reference_noise": 21.89442630302192,
+                "dG_over_model_noise": 17.834770575569173,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.1250530332326889,
+              "error_T0": 0.12268007546663284,
+              "rise": 0.01934265003530644,
+              "gain": 0.00943204725466511,
+              "dG": 0.016607344150543213,
+              "dN": 0.003424797672778368
+            },
+            "far": {
+              "error": 0.0876617357134819,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.02893252054802664,
+              "gain": -0.000200187397829135,
+              "dG": 0.015222147107124329,
+              "dN": 0.0035528531298041344
+            },
+            "mover": {
+              "error": 0.1235916018486023,
+              "error_T0": 0.09688463062047958,
+              "rise": 0.27565746039472816,
+              "gain": 0.18593925023163366,
+              "dG": 0.11469941586256027,
+              "dN": 0.0401274636387825
+            }
+          },
+          "T2": {
+            "interaction": {
+              "error": 0.10544834285974503,
+              "error_T0": 0.08995186537504196,
+              "rise": 0.1722752209761591,
+              "gain": -0.007992381619669623,
+              "dG": 0.058096423745155334,
+              "dN": 0.005900631193071604,
+              "noise_precondition": {
+                "dG_over_reference_noise": 11.903636367973247,
+                "dG_over_model_noise": 9.696468895761953,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12462683767080307,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.015873791894293054,
+              "gain": 0.00015321387126947378,
+              "dG": 0.016773805022239685,
+              "dN": 0.0026942279655486345
+            },
+            "far": {
+              "error": 0.08786232024431229,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.031286888108861044,
+              "gain": -0.0015678118796902596,
+              "dG": 0.012064577080309391,
+              "dN": 0.00355706037953496
+            },
+            "mover": {
+              "error": 0.11763538420200348,
+              "error_T0": 0.097282774746418,
+              "rise": 0.20921082389598333,
+              "gain": 0.10809400220221901,
+              "dG": 0.07882105559110641,
+              "dN": 0.02797110751271248
+            }
+          },
+          "T3": {
+            "interaction": {
+              "error": 0.12426209449768066,
+              "error_T0": 0.08995186537504196,
+              "rise": 0.38142876725887676,
+              "gain": 0.002368270157585525,
+              "dG": 0.0938727855682373,
+              "dN": 0.006837523076683283,
+              "noise_precondition": {
+                "dG_over_reference_noise": 19.234015318304444,
+                "dG_over_model_noise": 15.667651926627395,
+                "model_noise_zero": false,
+                "pass": true
+              }
+            },
+            "tray": {
+              "error": 0.12602508068084717,
+              "error_T0": 0.1226794496178627,
+              "rise": 0.027271324361218152,
+              "gain": 0.00044412941834516464,
+              "dG": 0.017921648919582367,
+              "dN": 0.0027401221450418234
+            },
+            "far": {
+              "error": 0.0902368575334549,
+              "error_T0": 0.08519677817821503,
+              "rise": 0.0591580980292119,
+              "gain": -0.0004906005762924913,
+              "dG": 0.019440213218331337,
+              "dN": 0.0036261652130633593
+            },
+            "mover": {
+              "error": 0.1316690742969513,
+              "error_T0": 0.0969318300485611,
+              "rise": 0.3583677748680436,
+              "gain": 0.0982367936319979,
+              "dG": 0.11010218411684036,
+              "dN": 0.032869938760995865
+            }
+          }
+        },
+        "noise_floors": {
+          "reference": 0.004880561027675867,
+          "model": 0.00599150313064456
+        },
+        "interpretable_states": [
+          "T1b",
+          "T2",
+          "T3"
+        ],
+        "failing_states": [
+          "T1b",
+          "T3"
+        ],
+        "meets_failure_criterion_below_noise_precondition": [],
+        "control_T1_ok": true,
+        "classification": "FROZEN FAILURE"
+      },
+      "abs_interaction_error": {
+        "T0": 0.08995186537504196,
+        "T1": 0.0916350930929184,
+        "T1b": 0.1520000696182251,
+        "T2": 0.10544834285974503,
+        "T3": 0.12426209449768066
+      },
+      "refit_rule_own_T0": {
+        "refit_T3_interaction_error": 0.12426209449768066,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.3814287672588768,
+        "gain": 0.0023682701867073774,
+        "recovers": false
+      },
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.12426209449768066,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.3814287672588768,
+        "gain": 0.0023682701867073774,
+        "recovers": false
+      }
+    },
+    "wl27_rebuild_val_best": {
+      "render": "results/neural_recompute_cost/v1_d2d6432/eval/rna/official_epoch=117-val_psnr=18.02dB.npy",
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.11889742314815521,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.321789410952499,
+        "gain": 0.4329253137111664,
+        "recovers": false
+      },
+      "abs_interaction_error_T3": 0.11889742314815521
+    },
+    "wl22_refit": {
+      "render": "results/8dna_replication/rna_teaset/frozen/refit_T3_current.npy",
+      "refit_rule_frozen_T0": {
+        "refit_T3_interaction_error": 0.10939919948577881,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.2161971186439977,
+        "gain": 0.5588869452476501,
+        "recovers": true
+      },
+      "abs_interaction_error_T3": 0.10939919948577881
+    }
+  },
+  "descriptor_change_vs_T0": {
+    "T1b": {
+      "common_stable_pixels": 4146,
+      "queries": 66336,
+      "probes": 2122752,
+      "probe_changed_fraction": 0.22470359231789677,
+      "query_with_any_probe_change_fraction": 1.0,
+      "hit_status_changed_fraction": 0.025042492010371443,
+      "remote_feature_changed_fraction_of_both_hit": 0.24954658929455,
+      "mean_abs_descriptor_change": 0.037927787750959396,
+      "persistent_query_inputs_max_abs_change": 0.05884430557489395,
+      "direct_vis_fraction_changed_queries": 0.08797636275928605
+    },
+    "T2": {
+      "common_stable_pixels": 4158,
+      "queries": 66528,
+      "probes": 2128896,
+      "probe_changed_fraction": 0.19812099792568544,
+      "query_with_any_probe_change_fraction": 1.0,
+      "hit_status_changed_fraction": 0.02040306337181337,
+      "remote_feature_changed_fraction_of_both_hit": 0.28408390755600665,
+      "mean_abs_descriptor_change": 0.031492576003074646,
+      "persistent_query_inputs_max_abs_change": 0.060050517320632935,
+      "direct_vis_fraction_changed_queries": 0.01927008177008177
+    },
+    "T3": {
+      "common_stable_pixels": 4134,
+      "queries": 66144,
+      "probes": 2116608,
+      "probe_changed_fraction": 0.26614564435171745,
+      "query_with_any_probe_change_fraction": 1.0,
+      "hit_status_changed_fraction": 0.04199596713231737,
+      "remote_feature_changed_fraction_of_both_hit": 0.3714394279531587,
+      "mean_abs_descriptor_change": 0.05484730005264282,
+      "persistent_query_inputs_max_abs_change": 0.05587138235569,
+      "direct_vis_fraction_changed_queries": 0.08729438800193517
+    },
+    "T0_B": {
+      "common_stable_pixels": 4158,
+      "queries": 66528,
+      "probes": 2128896,
+      "probe_changed_fraction": 0.0,
+      "query_with_any_probe_change_fraction": 0.0,
+      "hit_status_changed_fraction": 0.0,
+      "remote_feature_changed_fraction_of_both_hit": 0.0,
+      "mean_abs_descriptor_change": 0.0,
+      "persistent_query_inputs_max_abs_change": 0.06337839365005493,
+      "direct_vis_fraction_changed_queries": 0.00989057239057239
+    }
+  },
+  "state_accounting_T3": {
+    "Q_queries": 66144,
+    "K": 32,
+    "QK_probes": 2116608,
+    "probe_hit_fraction": 0.5536703064525883,
+    "probe_hits_by_part": {
+      "plate": 608972,
+      "teapot2": 483311,
+      "teapot3": 22014,
+      "teapot4": 57606
+    },
+    "state_dim": 32,
+    "state_bytes_float32": 8466432,
+    "raw_descriptor_bytes_float32": 169328640,
+    "params": {
+      "relational": 33187,
+      "local_only": 33763
+    },
+    "latency_s": {
+      "probe_rays_gpu": 0.005787599999166559,
+      "remote_feature_lookup": 0.0034580794999783393,
+      "remote_feature_lookup_via_full_rna_forward": 0.11671013900001981,
+      "remote_feature_lookup_incl_host_copies": 0.15395280500001718,
+      "state_encoder_aggregation": 0.006425466499990762,
+      "decoder": 0.0002629379999916637,
+      "local_only_total": 0.0006399934999876677,
+      "relational_update_total": 0.01567114599913566,
+      "relational_update_plus_inference": 0.015934083999127324
+    },
+    "structure": "O(Q*K) probe rays and per-probe encoder work for fixed K; no all-pairs interaction",
+    "latency_note": "stages run in two processes (Mitsuba on Windows, torch in WSL) and are summed; the remote-feature figure is RNA's triplane module alone on GPU-resident positions (checked identical to the hooked features); frozen RNA rendering and its G-buffer are not included"
+  },
+  "features_check": {
+    "checkpoint": "/mnt/c/Projects/NeuralShaderDemo/results/8dna_replication/rna_teaset/ckpt/rna-teaset-T0-common-light/version_0/checkpoints/epoch=187-val_psnr=18.87dB.ckpt",
+    "checkpoint_sha256": "81063b289e8683a7b0308f483e841195539c0efdef34489d863c41c96e790775",
+    "rna_digest_before": "91fbb07a17c81130185da0dbffdb5dc8990bfda6fc3f1e49b3cb87a093b7972a",
+    "torch": "2.8.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "rna_digest_after": "91fbb07a17c81130185da0dbffdb5dc8990bfda6fc3f1e49b3cb87a093b7972a",
+    "rna_unchanged": true,
+    "base_vs_historical_frozen_max_rel": {
+      "T0": 0.0,
+      "T0_B": 0.0,
+      "T1": 0.0,
+      "T1b": 5.812881340716558e-07,
+      "T2": 0.0,
+      "T3": 0.0
+    }
+  },
+  "training_counts": {
+    "train_pixels": 10158,
+    "val_pixels": 2304,
+    "samples_per_pixel": 16,
+    "train_queries": 162528,
+    "probes_per_query": 32,
+    "per_state": {
+      "T0": 3390,
+      "T1b": 3378,
+      "T2": 3390
+    },
+    "per_state_val": {
+      "T0": 768,
+      "T1b": 768,
+      "T2": 768
+    }
+  }
+}

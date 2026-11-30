@@ -1,0 +1,55 @@
+{
+ "protocol": "experiments/rna_selective_reconstruction_lego/protocol/b4_smoke_meeting_v1.json",
+ "view": 6,
+ "crop_yx": [
+  695,
+  362
+ ],
+ "crop_size": 192,
+ "files": [
+  {
+   "file": "01_meeting_comparison.png",
+   "sha256_16": "60d79811e6a31378"
+  },
+  {
+   "file": "02_mask_and_regions.png",
+   "sha256_16": "28b0751db5060c62"
+  },
+  {
+   "file": "03_recompute_cost.png",
+   "sha256_16": "094b02a4d589ec94"
+  },
+  {
+   "file": "smoke_metrics.json",
+   "sha256_16": "9e432016d280bf08"
+  },
+  {
+   "file": "ood_split_posthoc.json",
+   "sha256_16": "5fb8fa63646d18eb",
+   "post_hoc": true,
+   "script": "experiments/rna_selective_reconstruction_lego/b4_smoke_ood_split.py"
+  },
+  {
+   "file": "README.md",
+   "sha256_16": "c09b8ebfd453f544"
+  }
+ ],
+ "sources": [
+  {
+   "file": "/mnt/c/Projects/NeuralShaderDemo/results/rna_selective_reconstruction_lego/smoke/eval_smoke2/eval.json",
+   "sha256_16": "03abb4e5808638df"
+  },
+  {
+   "file": "/mnt/c/Projects/NeuralShaderDemo/results/rna_selective_reconstruction_lego/smoke/B_sel_smoke/train.json",
+   "sha256_16": "241017b5f847c60d"
+  },
+  {
+   "file": "/mnt/c/Projects/NeuralShaderDemo/results/rna_selective_reconstruction_lego/smoke/A_full_smoke/train.json",
+   "sha256_16": "438cc054f3df0c97"
+  },
+  {
+   "file": "/mnt/c/Projects/NeuralShaderDemo/results/rna_selective_reconstruction_lego/oracle/oracle.json",
+   "sha256_16": "31d1a21942eb8119"
+  }
+ ]
+}

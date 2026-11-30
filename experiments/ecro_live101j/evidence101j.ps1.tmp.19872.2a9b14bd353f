@@ -1,0 +1,78 @@
+# WL101J evidence chain (resumable: every completed step leaves <step>.ok in results\ecro_live101j\evidence_steps).
+# Starts only after the GPU has stayed idle (< 10 % utilisation) for 60 consecutive seconds; each timing step re-checks a
+# 10 s idle gate. Window steps run in the interactive console session through launch_interactive101j.ps1.
+# Launch detached:  Start-Process pwsh -ArgumentList '-NoProfile','-File','experiments\ecro_live101j\evidence101j.ps1' -WindowStyle Hidden
+$ErrorActionPreference = 'Continue'
+$repo = (Resolve-Path "$PSScriptRoot\..\..").Path
+$py = Join-Path $repo 'external\8dna26\.venv-cu128\Scripts\python.exe'
+$here = $PSScriptRoot
+$res = Join-Path $repo 'results\ecro_live101j'
+$steps = Join-Path $res 'evidence_steps'
+$runs = Join-Path $res 'runs'
+New-Item -ItemType Directory -Force $steps, $runs, (Join-Path $res 'baseline') | Out-Null
+$status = Join-Path $res 'evidence_status.txt'
+function Say($m) { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m" | Add-Content $status }
+function Util { [int]((nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits) -split "`n")[0].Trim() }
+function WaitIdle($sec) {
+    $ok = 0
+    while ($ok -lt $sec) { if ((Util) -lt 10) { $ok += 2 } else { $ok = 0 }; Start-Sleep 2 }
+}
+function Step($name, [scriptblock]$body) {
+    $mark = Join-Path $steps "$name.ok"
+    if (Test-Path $mark) { Say "skip $name (done)"; return }
+    WaitIdle 10
+    Say "start $name (gpu util $(Util) %)"
+    & $body
+    if ($LASTEXITCODE -eq 0 -or $null -eq $LASTEXITCODE) { 'ok' | Set-Content $mark; Say "done $name" } else { Say "FAILED $name rc=$LASTEXITCODE" }
+}
+function Live($tag, $args_) {   # headless live run in this (session-0) process
+    $log = Join-Path $runs "$tag.console.log"
+    $p = Start-Process -FilePath $py -ArgumentList (@('-u', "`"$here\live101j.py`"", '--headless', '--tag', $tag, '--out', "`"$runs`"") + $args_) `
+        -WorkingDirectory $repo -RedirectStandardOutput $log -RedirectStandardError "$log.err" -NoNewWindow -PassThru -Wait
+    $global:LASTEXITCODE = if (Select-String -Path $log -Pattern '^DONE ' -Quiet) { 0 } else { 1 }
+}
+function Win($tag, $argstr) {
+    & (Join-Path $here 'launch_interactive101j.ps1') -Tag $tag -ViewerArgs $argstr -TimeoutSec 900 | Out-Null
+    $log = Join-Path $runs "$tag.console.log"
+    $global:LASTEXITCODE = if ((Test-Path $log) -and (Select-String -Path $log -Pattern '^DONE ' -Quiet)) { 0 } else { 1 }
+}
+function Py($log, $wd, $args_) {
+    $p = Start-Process -FilePath $py -ArgumentList $args_ -WorkingDirectory $wd -RedirectStandardOutput $log -RedirectStandardError "$log.err" -NoNewWindow -PassThru -Wait
+    $global:LASTEXITCODE = $p.ExitCode
+}
+
+Say "chain start commit=$(git -C $repo rev-parse HEAD); waiting for 60 s GPU idle"
+WaitIdle 60
+Say "GPU idle gate passed"
+
+# 1. same-machine WL101 baseline: the UNCHANGED WL101 runner (run_b101.py), arm B selective and full rebuild
+$dyn = Join-Path $repo 'experiments\ecro_dyn101'
+Step 'baseline_tour_B_sel'  { Py (Join-Path $res 'baseline\tour_B_sel.log')  $dyn @('-u', 'run_b101.py', 'V_SSS_TOUR', 'B_sel',  "`"$res\baseline\tour_B_sel`"") }
+Step 'baseline_anim_B_sel'  { Py (Join-Path $res 'baseline\anim_B_sel.log')  $dyn @('-u', 'run_b101.py', 'V_SSS_ANIM', 'B_sel',  "`"$res\baseline\anim_B_sel`"") }
+Step 'baseline_tour_B_full' { Py (Join-Path $res 'baseline\tour_B_full.log') $dyn @('-u', 'run_b101.py', 'V_SSS_TOUR', 'B_full', "`"$res\baseline\tour_B_full`"") }
+Step 'baseline_near_B_sel'  { Py (Join-Path $res 'baseline\near_B_sel.log')  $dyn @('-u', 'run_b101.py', 'V_NEAR_TOUR', 'B_sel', "`"$res\baseline\near_B_sel`"") }
+
+# 2. headless live loop (compute without a window): tour, 512^2, 1 spp unless stated, unthrottled, 60 s
+Step 'h_sel_raw'        { Live 'h_sel_raw'        @('--pace', '0', '--seconds', '60') }
+Step 'h_sel_raw_nosync' { Live 'h_sel_raw_nosync' @('--pace', '0', '--seconds', '60', '--part-sync', '0') }
+Step 'h_full_raw'       { Live 'h_full_raw'       @('--pace', '0', '--seconds', '60', '--relation', 'full') }
+Step 'h_sel_recon'      { Live 'h_sel_recon'      @('--pace', '0', '--seconds', '60', '--recon', '1') }
+Step 'h_sel_raw_4spp'   { Live 'h_sel_raw_4spp'   @('--pace', '0', '--seconds', '60', '--spp', '4') }
+
+# 3. determinism + verification dumps (fixed clock: t = k / 30 s, two loops of the 18 s tour = 1080 frames)
+Step 'det_a'     { Live 'det_a'     @('--clock', 'fixed', '--pace', '0', '--frames', '1080', '--dump-every', '45') }
+Step 'det_b'     { Live 'det_b'     @('--clock', 'fixed', '--pace', '0', '--frames', '1080') }
+Step 'val_recon' { Live 'val_recon' @('--clock', 'fixed', '--pace', '0', '--frames', '540', '--recon', '1', '--recon-check-every', '1', '--dump-every', '27') }
+
+# 4. visible window in the interactive session (presented FPS); recording runs are separate from the timing runs
+Step 'w_paced30_raw'       { Win 'w_paced30_raw'       '--pace 30 --seconds 90' }
+Step 'w_unthrottled_raw'   { Win 'w_unthrottled_raw'   '--pace 0 --seconds 60' }
+Step 'w_paced30_raw_rec'   { Win 'w_paced30_raw_rec'   '--pace 30 --seconds 60 --record-start 10 --record-seconds 30 --screenshot-at 20' }
+Step 'w_paced30_recon_rec' { Win 'w_paced30_recon_rec' '--pace 30 --seconds 60 --recon 1 --record-start 10 --record-seconds 30 --screenshot-at 23' }
+Step 'w_near_paced30_rec'  { Win 'w_near_paced30_rec'  '--case near --pace 30 --seconds 45 --record-start 5 --record-seconds 20 --screenshot-at 10' }
+
+# 5. verification (fresh process, full rebuild) and cross-stack comparison with the frozen lifecycle (Mitsuba 3.5.1)
+Step 'verify_det_a'     { Py (Join-Path $runs 'verify_det_a.log')     $here @('-u', 'verify101j.py', 'det_a') }
+Step 'verify_val_recon' { Py (Join-Path $runs 'verify_val_recon.log') $here @('-u', 'verify101j.py', 'val_recon') }
+Step 'frozen_det_a'     { Py (Join-Path $runs 'frozen_det_a.log')     $here @('-u', 'frozen_cmp101j.py', 'det_a', '--max=8') }
+Say "DONE"

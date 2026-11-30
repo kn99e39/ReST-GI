@@ -1,0 +1,96 @@
+{
+  "worklog": "28",
+  "run": "results/relational_residual_prototype/v1_237bb45",
+  "project_commit": "da318f5167ad2c43da1240d2112007d42cdb49f5",
+  "protocol": "experiments/relational_residual_prototype/protocol/rrp_v1.json",
+  "display": "clamp(x^(1/2.2),0,1)",
+  "panels": "row 1 full frame, row 2 interaction-ROI crop, row 3 |display diff| vs GT (inferno 0..0.2), row 4 signed display-space maps (RdBu, +-0.1): GT - frozen and each branch - frozen",
+  "files": {
+    "01_review_T3.png": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s0.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_local_only_s0.npz",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/neural_recompute_cost/v1_d2d6432/eval/rna/official_epoch=117-val_psnr=18.02dB.npy"
+      ],
+      "sha256": "424ff14e26531bb8826d7ef0aba40a9a2c026337f7676fb1356a890c6b162d14"
+    },
+    "01_review_T3_crop_cycle.gif": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s0.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_local_only_s0.npz",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/neural_recompute_cost/v1_d2d6432/eval/rna/official_epoch=117-val_psnr=18.02dB.npy"
+      ],
+      "sha256": "0dc8b30fdf0a456609d997855547d66fcc88373fdbe9b40a1f589c79e9695f4c"
+    },
+    "02_review_T1.png": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s0.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_local_only_s0.npz",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1/gt_A.exr",
+        "results/8dna_replication/rna_teaset/frozen/T1_canonical.npy"
+      ],
+      "sha256": "0b7c397cb9ef4f1246142b034150c7a79c73ed4656953334981e87400b8915ba"
+    },
+    "02_review_T1_crop_cycle.gif": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s0.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_local_only_s0.npz",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1/gt_A.exr",
+        "results/8dna_replication/rna_teaset/frozen/T1_canonical.npy"
+      ],
+      "sha256": "358c516f8ad21895da5ec97879b75ff70ba91b6fc3ae6bad3ff5f9f4ee30bc98"
+    },
+    "07_T3_change_maps_roi.png": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/models/pred_local_only_s0.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s0.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s1.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s2.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_oracle_s0.npz",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy"
+      ],
+      "note": "interaction ROI only (grey outside), signed display-space change T0->T3, RdBu +-0.1; row 2 |branch change - reference change|",
+      "sha256": "ce4c17766fab277ccb6a83fba2cee4dea9bc3f81c2cb10630220ab6becd471e9"
+    },
+    "08_T1_vs_T0_residuals_roi.png": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/models/pred_local_only_s0.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s0.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s1.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_relational_s2.npz",
+        "results/relational_residual_prototype/v1_237bb45/models/pred_oracle_s0.npz"
+      ],
+      "note": "row 1 T0 (training), row 2 T1 (held-out relation-preserving control); each state's own ROI; signed residual vs frozen RNA, RdBu +-0.1",
+      "sha256": "886c971507c3cefcf768b771c308f2eaf382814279c33d3813f475d99f3a9ffa"
+    },
+    "03_rrp_eval.json": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/eval/rrp_eval.json"
+      ],
+      "sha256": "77f36f4cd126545f098050a5105bd792576a236e61fcd465edda628ec1a36442"
+    },
+    "04_protocol_rrp_v1.json": {
+      "sources": [
+        "experiments/relational_residual_prototype/protocol/rrp_v1.json"
+      ],
+      "sha256": "4ac52aa1198e3d41808c213435a11578a5065e4ec068318ffc799fbd5b833f72"
+    },
+    "05_results_table.md": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/eval/rrp_eval.json"
+      ],
+      "sha256": "4486869eac6b0f3ae904715755d959a70fc2fc1021db92fb775b1d7385462f2c"
+    },
+    "06_state_and_timing.md": {
+      "sources": [
+        "results/relational_residual_prototype/v1_237bb45/eval/rrp_eval.json"
+      ],
+      "sha256": "51d0bd1a3f2092f0edc2312de21479e7d57da603685801f799bad8f128c2de46"
+    }
+  }
+}

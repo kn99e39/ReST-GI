@@ -1,0 +1,22 @@
+{
+ "worklog": "docs/worklogs/38_WORKLOG_B4_SEED_REPLICATE_SELECTIVE_VS_FULL.md",
+ "protocol": "experiments/rna_selective_reconstruction_lego/protocol/b4_seedrep_v1.json",
+ "files": [
+  {
+   "file": "seedrep_verdict.json",
+   "sha256_16": "c1e6eef43cb794f5",
+   "script": "experiments/rna_selective_reconstruction_lego/b4_seedrep_verdict.py"
+  }
+ ],
+ "sources": {
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/eval_seedrep/eval.json": "e64b2e73e2081e90",
+  "eval/eval.json": "4a9b7f97c58b7252",
+  "B_sel/train.json": "73d5fbf1e02c290e",
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/B_sel_s1/train.json": "38b661b872e94073",
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/B_sel_s2/train.json": "bc0035ae208611c2",
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/A_full_s1/train.json": "a158248abc7a15a4",
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/A_full_s2/train.json": "5065a035ee5095a5"
+ },
+ "server_outputs": "LabServer63 ~/rest_b4rep (repo = git archive 2630b48; launcher logs); eval.json, train.json/specs.json and launcher logs copied to results/rna_selective_reconstruction_lego/seedrep_server/",
+ "images": "none: the predeclared outcome is numerical; the worklog-37 figures (results/evaluation/37/) show the same scene, edit and arms"
+}

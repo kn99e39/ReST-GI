@@ -1,0 +1,28 @@
+{
+ "post_hoc": true,
+ "source": "results/rna_selective_reconstruction_lego/smoke/eval_smoke2/views.npz",
+ "metric": "display MSE, PU, 16 held-out T1 views",
+ "regions": {
+  "(a) changed, same visibility (in-distribution input)": {
+   "frozen": 0.004226,
+   "selective": 0.000718,
+   "full": 0.000713,
+   "px": 229073,
+   "share_of_frozen_error_energy_in_these_three": 0.63
+  },
+  "(b) visibility changed (new shadow / unshadow)": {
+   "frozen": 0.007764,
+   "selective": 0.000582,
+   "full": 0.000462,
+   "px": 57882,
+   "share_of_frozen_error_energy_in_these_three": 0.293
+  },
+  "(c) A surface not visible at T0 (old box footprint etc.)": {
+   "frozen": 0.001695,
+   "selective": 0.000336,
+   "full": 0.000367,
+   "px": 70090,
+   "share_of_frozen_error_energy_in_these_three": 0.077
+  }
+ }
+}

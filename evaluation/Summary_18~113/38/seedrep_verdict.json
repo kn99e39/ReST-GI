@@ -1,0 +1,138 @@
+{
+ "protocol": "b4_seedrep_v1",
+ "worklog": 38,
+ "evaluation_regime": "held-out T1, 16 views, 1024^2, 4096-spp PC references; PU h 4.5 mm; all seeds evaluated on LabServer63 in one b4_eval call",
+ "cross_machine_eval_check": {
+  "delta_view_mean_server_minus_pc": {
+   "SO_T0-PU": 0.00014498196199497215,
+   "A_full-PU": -5.6362776746254895e-05,
+   "B_sel-PU": -0.00011345327506973035
+  },
+  "tolerance": 0.01,
+  "pass": true
+ },
+ "seeds": [
+  {
+   "seed": 0,
+   "trained_on": "RTX 5080 PC (worklog 37)",
+   "A_full_view_mean": 33.37911111464989,
+   "B_sel_view_mean": 33.06595841675901,
+   "g": -0.3131526978908781,
+   "R": 0.9791874805318668,
+   "Vstar_owned_ratio": 1.0322412222596737,
+   "Vstar_bit_identical": true,
+   "influence_inside_support": true,
+   "unit3_B_over_A": 1.5446991297991755,
+   "unit3_B_over_frozen": 1.4004660336430839,
+   "per_unit_B_over_A": [
+    1.0723317949389455,
+    1.05646817703529,
+    1.079442879705528,
+    1.5446991297991755,
+    1.077898693993409,
+    0.9459345515184181,
+    1.0054727336997802,
+    0.8483253964389387,
+    1.1450604565062477,
+    1.2202049881634072,
+    1.1988625416390337,
+    0.9673261347356471,
+    0.8663024865711156,
+    1.042450424770772,
+    0.9018383730896201,
+    1.0349567287834818,
+    1.136480191264998
+   ]
+  },
+  {
+   "seed": 1,
+   "trained_on": "LabServer63 RTX 3080 Ti (concurrent)",
+   "A_full_view_mean": 33.14613867928256,
+   "B_sel_view_mean": 33.25963310607787,
+   "g": 0.11349442679531307,
+   "R": 0.9851504307507241,
+   "Vstar_owned_ratio": 0.982079143253507,
+   "Vstar_bit_identical": true,
+   "influence_inside_support": true,
+   "unit3_B_over_A": 0.8753780270802588,
+   "unit3_B_over_frozen": 0.9392746949187559,
+   "per_unit_B_over_A": [
+    1.0520280532031914,
+    1.0341658595026397,
+    0.988747858862137,
+    0.8753780270802588,
+    1.032224064880991,
+    0.9884353928015239,
+    0.9368691190521665,
+    1.1462643342310008,
+    0.910375085194564,
+    1.2483921497832617,
+    0.9826104307564824,
+    0.8383173823934379,
+    0.9542536581394195,
+    1.0130321668851483,
+    0.7101855239492317,
+    1.0489882355151128,
+    1.1844199658355266
+   ]
+  },
+  {
+   "seed": 2,
+   "trained_on": "LabServer63 RTX 3080 Ti (concurrent)",
+   "A_full_view_mean": 33.250835491260446,
+   "B_sel_view_mean": 33.20432038077064,
+   "g": -0.04651511048980694,
+   "R": 0.9864702897033026,
+   "Vstar_owned_ratio": 1.0456923318952578,
+   "Vstar_bit_identical": true,
+   "influence_inside_support": true,
+   "unit3_B_over_A": 0.744249626940147,
+   "unit3_B_over_frozen": 0.9477219757263116,
+   "per_unit_B_over_A": [
+    0.9639330612861546,
+    1.0804459701580644,
+    1.0322457999945807,
+    0.744249626940147,
+    0.9384805214146542,
+    0.9616718399840627,
+    1.1002052616962776,
+    0.9513978894540801,
+    1.088889221223608,
+    1.3202466699170021,
+    1.1899582737499037,
+    0.907829097845915,
+    0.9111985087705228,
+    1.030188433349256,
+    0.9433682646519398,
+    1.0676223798613202,
+    1.1221521926818807
+   ]
+  }
+ ],
+ "mean_g": -0.08205779386179064,
+ "g_range": [
+  -0.3131526978908781,
+  0.11349442679531307
+ ],
+ "case": "WITHIN_MARGIN",
+ "unit3": {
+  "seeds_B_worse_than_A": 1,
+  "classification": "not_systematic"
+ },
+ "flags": [],
+ "seed_spread_view_mean": {
+  "A_full": 0.23297243536732992,
+  "B_sel": 0.19367468931886123
+ },
+ "frozen_view_mean": 30.724008493819134,
+ "note": "Supplementary to worklog 37; does not change its predeclared CONDITIONAL verdict. Wall-clock of the concurrent server runs is not a cost measurement.",
+ "sources": {
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/eval_seedrep/eval.json": "e64b2e73e2081e90",
+  "eval/eval.json": "4a9b7f97c58b7252",
+  "B_sel/train.json": "73d5fbf1e02c290e",
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/B_sel_s1/train.json": "38b661b872e94073",
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/B_sel_s2/train.json": "bc0035ae208611c2",
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/A_full_s1/train.json": "a158248abc7a15a4",
+  "seedrep_server/repo/results/rna_selective_reconstruction_lego/A_full_s2/train.json": "5065a035ee5095a5"
+ }
+}

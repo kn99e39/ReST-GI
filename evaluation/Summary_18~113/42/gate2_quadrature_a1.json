@@ -1,0 +1,21 @@
+{
+ "band": {
+  "receivers": 11808,
+  "median_rel_err": 0.26986628042757665,
+  "q90_rel_err": 1.0,
+  "pooled_ratio_est_over_truth": 0.9956124010559843,
+  "pass": false,
+  "descriptive_truth_weighted_mean_rel_err": 0.22508962496247342,
+  "descriptive_frac_est_zero": 0.041497289972899726
+ },
+ "mid": {
+  "receivers": 19155,
+  "median_rel_err": 0.20090685500949373,
+  "q90_rel_err": 0.6543510043401808,
+  "pooled_ratio_est_over_truth": 1.0870924855058344,
+  "pass": false,
+  "descriptive_truth_weighted_mean_rel_err": 0.241818815545387,
+  "descriptive_frac_est_zero": 0.0008874967371443487
+ },
+ "anchors_sha16": "32aa4032280225b7"
+}

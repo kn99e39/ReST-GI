@@ -1,0 +1,62 @@
+{
+  "worklog": 31,
+  "root": "results/surface_owned_radiance/v1_2fe3a10",
+  "git": {
+    "commit": "6d2d7f625d3e11cc338f0d0f8d76a23c12a8bd5e",
+    "dirty": []
+  },
+  "files": {
+    "01_full_frame_and_error.png": {
+      "sha256": "5b907b5b7fb7c132f8dbfd85c0d1f09c419e0b335ad2ec9e4c16a0d62378a5dc",
+      "sources": [
+        "references",
+        "arms/*/snapshots.npz"
+      ],
+      "note": "total = WL24 physical direct + learned >= 2-vertex image"
+    },
+    "02_affected_crop.png": {
+      "sha256": "998c33214f7439218c6e83d52ae52a5fe91cdf4821df5635c827042fff57453d",
+      "sources": [
+        "references",
+        "arms"
+      ],
+      "note": "crop = bounding box of R_aff_stat and R_mover (+16 px), 2x"
+    },
+    "03_signed_change_stable.png": {
+      "sha256": "5eb802ba7d92d5f6c2c30e2f640f5b708f868e07f980beb2ed17f3468f9b2b32",
+      "sources": [
+        "references",
+        "arms"
+      ],
+      "note": "display-space T0->T3 change on stable stationary pixels, RdBu_r +-0.25; dN = arm at T3 - this representation's T0 model"
+    },
+    "04_object_ownership_and_change_share.png": {
+      "sha256": "a4c1bb2983e3fa8a785b00a11cffbe87001098eeb18a2426a7f0dbc0fa9ebd22",
+      "sources": [
+        "C:\\Projects\\NeuralShaderDemo\\results\\surface_owned_radiance\\v1_2fe3a10\\oracle\\oracle.json"
+      ],
+      "note": ""
+    },
+    "05_quality_vs_latency.png": {
+      "sha256": "b23a8ba4e25831ed58a8bc264022da841dc05a42649137cd671d4718331ed5c4",
+      "sources": [
+        "metrics.json"
+      ],
+      "note": ""
+    },
+    "06_crop_cycle.gif": {
+      "sha256": "146ec0398590a101a3242c8ba715743d8fc565fd7e9fcb8ac65119024a5e023c",
+      "sources": [
+        "arms"
+      ],
+      "note": ""
+    },
+    "07_key_numbers.json": {
+      "sha256": "b7dd73e2756733dc50d4873f26f6b67a6d530c39efcdec9fb99503ab11555d69",
+      "sources": [
+        "metrics.json"
+      ],
+      "note": ""
+    }
+  }
+}

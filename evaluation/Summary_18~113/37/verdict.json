@@ -1,0 +1,353 @@
+{
+ "protocol": "b4_v1.1 (b4_v1 + amendment 1; execution amendments 2-4)",
+ "worklog": 37,
+ "evaluation_regime": "held-out T1, 16 views, 1024^2, reference = mean of 2 x 2048 spp; display transform (x/(1+x))^(1/2.2); owned arms under PU (h 4.5 mm)",
+ "D_star": [
+  0,
+  2,
+  3,
+  6,
+  7,
+  8,
+  13,
+  16
+ ],
+ "V_star": [
+  1,
+  4,
+  5,
+  9,
+  10,
+  11,
+  12,
+  14,
+  15
+ ],
+ "degenerate_selectivity": false,
+ "qualification": {
+  "RNA_T0_view_mean_psnr": 33.56861258816661,
+  "RNA_T1_view_mean_psnr": 33.494947685777305,
+  "threshold_psnr": 32.44,
+  "A_full_minus_RNA_T1_db": -0.11578020835067093,
+  "A_full_logl1_ratio_vs_RNA_T1": 1.03314679326025,
+  "pass": true
+ },
+ "discriminative_edit": {
+  "frozen_changed_mse": 0.004939889868120841,
+  "A_full_changed_mse": 0.000430994750788305,
+  "ratio": 11.4616010034591,
+  "pass": true
+ },
+ "positive_criteria": {
+  "view_mean_gap_db": {
+   "value": -0.3130956073925546,
+   "threshold": -0.26,
+   "pass": false
+  },
+  "changed_region_recovery_R": {
+   "value": 0.9791859329736857,
+   "threshold": 0.8,
+   "B_sel_changed_mse": 0.0005248431959750854,
+   "pass": true
+  },
+  "Vstar_owned_mse_ratio": {
+   "value": 1.0322558010653562,
+   "threshold": 1.1,
+   "pass": true
+  },
+  "Vstar_parameters_bit_identical": {
+   "value": true,
+   "pass": true
+  },
+  "output_change_inside_predicted_support": {
+   "value": true,
+   "changed_px": 1478240,
+   "predicted_px": 1478240,
+   "pass": true
+  }
+ },
+ "negative": false,
+ "case": "CONDITIONAL",
+ "arms_view_mean_psnr_T1": {
+  "RNA_T1": 33.494947685777305,
+  "A_full-PU": 33.379167477426634,
+  "B_sel-PU": 33.06607187003408,
+  "SO_T0-PU": 30.72386351185714,
+  "A_full": 33.36506104407448,
+  "B_sel": 33.05413636161936,
+  "SO_T0": 30.71063075888363
+ },
+ "static_T0": {
+  "RNA_T0": 33.56861258816661,
+  "SO_T0-PU": 33.24396761112237
+ },
+ "recompute_cost": {
+  "A_full_s": 8762.952699899673,
+  "B_sel_s": 6877.819305419922,
+  "ratio": 0.784874635406701,
+  "trained_parameters_B_sel": 5275776,
+  "parameters_total": 11586006,
+  "trained_fraction": 0.4553576098614138,
+  "machine": "NVIDIA GeForce RTX 5080",
+  "note": "both arms ran uninterrupted, alone on the GPU, in chain v6 (amendment 3); wall-clock includes data setup"
+ },
+ "attribution": {
+  "note": "descriptive, written after the result; single seed per arm",
+  "pooled_gap_db": -0.39241518687586624,
+  "gap_share": {
+   "D*_owned": 0.7691646696042748,
+   "V*_owned": 0.23083533039572526
+  },
+  "units": [
+   {
+    "unit": 0,
+    "set": "D*",
+    "px": 209920,
+    "RNA_T1": 0.0003579167550859076,
+    "SO_T0_on_T0": 0.00024750444644308075,
+    "frozen": 0.0017396424632694577,
+    "A_full": 0.0002018706662272127,
+    "B_sel": 0.00021646927817237514,
+    "B_sel_over_A_full": 1.0723166580761723,
+    "share_of_pooled_gap": 0.017342198652159673,
+    "oracle_rms_change": 0.027214458288608308,
+    "oracle_dirty_at_2tau": true
+   },
+   {
+    "unit": 1,
+    "set": "V*",
+    "px": 340436,
+    "RNA_T1": 0.0004013565049770953,
+    "SO_T0_on_T0": 0.000440346811835243,
+    "frozen": 0.0004405275467591768,
+    "A_full": 0.000416947526716528,
+    "B_sel": 0.0004405275467591768,
+    "B_sel_over_A_full": 1.056553927129253,
+    "share_of_pooled_gap": 0.04542745674187281,
+    "oracle_rms_change": 0.0006721448344747359,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 2,
+    "set": "D*",
+    "px": 160458,
+    "RNA_T1": 0.0004177269707585661,
+    "SO_T0_on_T0": 0.00028419475721525814,
+    "frozen": 0.003921786611391251,
+    "A_full": 0.00024146989808071436,
+    "B_sel": 0.00026066827418920675,
+    "B_sel_over_A_full": 1.0795062915133011,
+    "share_of_pooled_gap": 0.017432699531891502,
+    "oracle_rms_change": 0.04160318473296162,
+    "oracle_dirty_at_2tau": true
+   },
+   {
+    "unit": 3,
+    "set": "D*",
+    "px": 305447,
+    "RNA_T1": 0.000589881930263955,
+    "SO_T0_on_T0": 0.0007602040499927773,
+    "frozen": 0.0008133900149935346,
+    "A_full": 0.0007373666765913599,
+    "B_sel": 0.0011388171209927554,
+    "B_sel_over_A_full": 1.5444380077727253,
+    "share_of_pooled_gap": 0.6939154889577862,
+    "oracle_rms_change": 0.006792691288870326,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 4,
+    "set": "V*",
+    "px": 277379,
+    "RNA_T1": 0.0004519800490877184,
+    "SO_T0_on_T0": 0.0003557249852489068,
+    "frozen": 0.00035935617977006886,
+    "A_full": 0.0003334062325474323,
+    "B_sel": 0.00035935617977006886,
+    "B_sel_over_A_full": 1.0778328198137233,
+    "share_of_pooled_gap": 0.04073322832097838,
+    "oracle_rms_change": 0.0006291100592303251,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 5,
+    "set": "V*",
+    "px": 230373,
+    "RNA_T1": 0.0005383440943672047,
+    "SO_T0_on_T0": 0.001025033418570856,
+    "frozen": 0.0010248866068930027,
+    "A_full": 0.0010833768012466658,
+    "B_sel": 0.0010248866068930027,
+    "B_sel_over_A_full": 0.9460112176240463,
+    "share_of_pooled_gap": -0.07625238234888078,
+    "oracle_rms_change": 0.0009355908435655207,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 6,
+    "set": "D*",
+    "px": 238681,
+    "RNA_T1": 0.0006720354146484256,
+    "SO_T0_on_T0": 0.0005342828658996352,
+    "frozen": 0.0006196926450939631,
+    "A_full": 0.0004989733658957106,
+    "B_sel": 0.00050170485184321,
+    "B_sel_over_A_full": 1.0054742119203015,
+    "share_of_pooled_gap": 0.0036893987291604824,
+    "oracle_rms_change": 0.011125242219364687,
+    "oracle_dirty_at_2tau": true
+   },
+   {
+    "unit": 7,
+    "set": "D*",
+    "px": 150826,
+    "RNA_T1": 0.0003426316661282214,
+    "SO_T0_on_T0": 0.00021858456589610162,
+    "frozen": 0.0013137249341084462,
+    "A_full": 0.00026202999709852586,
+    "B_sel": 0.00022229858375296554,
+    "B_sel_over_A_full": 0.8483707446265363,
+    "share_of_pooled_gap": -0.03391165632305071,
+    "oracle_rms_change": 0.02568573691559441,
+    "oracle_dirty_at_2tau": true
+   },
+   {
+    "unit": 8,
+    "set": "D*",
+    "px": 95983,
+    "RNA_T1": 0.0005521484108066484,
+    "SO_T0_on_T0": 0.000565012635667403,
+    "frozen": 0.0035494415606303186,
+    "A_full": 0.0005446129794363337,
+    "B_sel": 0.0006235014171166246,
+    "B_sel_over_A_full": 1.144852290817489,
+    "share_of_pooled_gap": 0.04284956819025495,
+    "oracle_rms_change": 0.02151781036288197,
+    "oracle_dirty_at_2tau": true
+   },
+   {
+    "unit": 9,
+    "set": "V*",
+    "px": 425114,
+    "RNA_T1": 0.0002883427713382673,
+    "SO_T0_on_T0": 0.0005185596939942979,
+    "frozen": 0.0005252998038663419,
+    "A_full": 0.0004307060471707474,
+    "B_sel": 0.0005255497838563052,
+    "B_sel_over_A_full": 1.220205259035888,
+    "share_of_pooled_gap": 0.2281670031357675,
+    "oracle_rms_change": 0.0026679929799298644,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 10,
+    "set": "V*",
+    "px": 190663,
+    "RNA_T1": 0.000622024355965811,
+    "SO_T0_on_T0": 0.0005559615336583864,
+    "frozen": 0.0006069436186289816,
+    "A_full": 0.0005085220525463273,
+    "B_sel": 0.0006096236467734246,
+    "B_sel_over_A_full": 1.1988145719951582,
+    "share_of_pooled_gap": 0.10908453898505867,
+    "oracle_rms_change": 0.001631780959754246,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 11,
+    "set": "V*",
+    "px": 241462,
+    "RNA_T1": 0.00047734498370102677,
+    "SO_T0_on_T0": 0.00036898125917611584,
+    "frozen": 0.00036928883864715086,
+    "A_full": 0.00038106951289269895,
+    "B_sel": 0.000368622718470462,
+    "B_sel_over_A_full": 0.9673372075143106,
+    "share_of_pooled_gap": -0.017007680337821685,
+    "oracle_rms_change": 0.0042367739091782024,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 12,
+    "set": "V*",
+    "px": 55235,
+    "RNA_T1": 0.0008019627608754657,
+    "SO_T0_on_T0": 0.0008730135894346638,
+    "frozen": 0.0009146884309180936,
+    "A_full": 0.0010550381005212225,
+    "B_sel": 0.0009140135223492126,
+    "B_sel_over_A_full": 0.8663322413642319,
+    "share_of_pooled_gap": -0.044080645164265,
+    "oracle_rms_change": 0.002945963927277351,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 13,
+    "set": "D*",
+    "px": 151145,
+    "RNA_T1": 0.0006515910358971416,
+    "SO_T0_on_T0": 0.0004534153129263458,
+    "frozen": 0.0004818151186421891,
+    "A_full": 0.000487642972118985,
+    "B_sel": 0.0005083598624985529,
+    "B_sel_over_A_full": 1.0424837259307675,
+    "share_of_pooled_gap": 0.01771973111634438,
+    "oracle_rms_change": 0.009829815711761692,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 14,
+    "set": "V*",
+    "px": 394268,
+    "RNA_T1": 0.0002683126791343979,
+    "SO_T0_on_T0": 0.00036950554561126576,
+    "frozen": 0.00037757301149753006,
+    "A_full": 0.0004191230110021141,
+    "B_sel": 0.00037797853187010894,
+    "B_sel_over_A_full": 0.9018319728290995,
+    "share_of_pooled_gap": -0.09179982918762476,
+    "oracle_rms_change": 0.0029267256216444146,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 15,
+    "set": "V*",
+    "px": 235391,
+    "RNA_T1": 0.0006392746702301483,
+    "SO_T0_on_T0": 0.0007752187413171486,
+    "frozen": 0.0008113339172656923,
+    "A_full": 0.0007859757857367442,
+    "B_sel": 0.0008134244236858997,
+    "B_sel_over_A_full": 1.0349230071043807,
+    "share_of_pooled_gap": 0.036563640250640135,
+    "oracle_rms_change": 0.0018620999887442738,
+    "oracle_dirty_at_2tau": false
+   },
+   {
+    "unit": 16,
+    "set": "D*",
+    "px": 155999,
+    "RNA_T1": 0.0002449760176807057,
+    "SO_T0_on_T0": 8.981732686793136e-05,
+    "frozen": 0.0029749758480029655,
+    "A_full": 8.405448913858586e-05,
+    "B_sel": 9.552626215733734e-05,
+    "B_sel_over_A_full": 1.136480194411,
+    "share_of_pooled_gap": 0.010127240749728265,
+    "oracle_rms_change": 0.06977594877755015,
+    "oracle_dirty_at_2tau": true
+   }
+  ]
+ },
+ "post_hoc": {
+  "note": "counterfactual computed after the result; not a protocol outcome",
+  "pooled_gap_db_if_unit3_kept_frozen": -0.17605651798303976
+ },
+ "sources": {
+  "eval/eval.json": "4a9b7f97c58b7252",
+  "oracle/oracle.json": "31d1a21942eb8119",
+  "A_full/train.json": "6a263a460e250924",
+  "B_sel/train.json": "73d5fbf1e02c290e",
+  "SO_T0/train.json": "5594d601925d92cd"
+ }
+}

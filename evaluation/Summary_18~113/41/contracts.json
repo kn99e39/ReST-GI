@@ -1,0 +1,88 @@
+{
+ "A_local_scattering": {
+  "pass": true,
+  "max_rel_err": 8.983549896897201e-07,
+  "response_range": [
+   0.06257729232311249,
+   1.8188505172729492
+  ],
+  "params_bit_identical": true
+ },
+ "D_directional_sharp": {
+  "pass": true,
+  "delta_sun_path_max_rel_err": 2.6767176883039076e-05,
+  "sh2_bottleneck_max_rel_err": 0.9397389371246267,
+  "lobe_peak_over_10deg": 3.299438820212025,
+  "gather_quadrature_rel_err_5deg_patch_median": 0.23616405654347783,
+  "note": "indirect glossy at camera pixels is limited by K_GATHER=128 directions (declared)"
+ },
+ "F_linearity_zero": {
+  "pass": true,
+  "superposition_max_rel": 1.4427159555907565e-07,
+  "scaling_by_minus_2p5_max_rel": 6.192721002662438e-07,
+  "zero_input_max": 0.0
+ },
+ "F_multibounce_convergence": {
+  "pass": true,
+  "analytic_E_ind": 4.000000000000001,
+  "mean_E_ind": 3.9944865703582764,
+  "rel_err": 0.0013783574104311302,
+  "iterations": 29,
+  "residual_ratio_per_iteration": 0.7553191205785155,
+  "expected_rate": 0.8,
+  "miss_fraction": 0.0
+ },
+ "E_editable_exposed_interreflection": {
+  "pass": true,
+  "regions": {
+   "under": {
+    "ref": 0.8282312156657987,
+    "updated": 0.8123550415039062,
+    "stale": 1.1333423852920532
+   },
+   "open": {
+    "ref": 0.7034708585133643,
+    "updated": 0.7099951505661011,
+    "stale": 0.7956870794296265
+   }
+  },
+  "rel_err_updated_under": 0.019168770581932115,
+  "rel_err_updated_open": 0.009274431163395214,
+  "rel_err_stale_under": 0.3683888796451382,
+  "relation_rows_changed": 3548,
+  "kernel_bit_identical": true,
+  "same_domain": true
+ },
+ "B_nonlocal_internal": {
+  "pass": true,
+  "train_loss": 0.00018139518215321004,
+  "heldout_half_lit_unlit_side_energy_weighted_rel_abs_err": 0.11172831431031227,
+  "original_criterion_per_channel_rel_err_rgb": [
+   0.01036490872502327,
+   0.04627085104584694,
+   0.4731784462928772
+  ],
+  "original_criterion_pass": false,
+  "criterion_revised_after_first_run": true,
+  "unlit_side_ref_mean_rgb": [
+   0.2968364953994751,
+   0.06812984496355057,
+   0.006765318568795919
+  ]
+ },
+ "C_transmission": {
+  "pass": true,
+  "train_loss": 0.01010865531861782,
+  "heldout_top_face_mean_rel_abs_err": 0.16455887258052826,
+  "forward_lobe_pred_over_ref": 0.8548688292503357,
+  "side_pred_over_ref": 1.4035892486572266,
+  "first_run_1500_steps": {
+   "pass": false,
+   "heldout_err": 0.2231,
+   "train_loss": 0.024
+  },
+  "steps_revised_after_first_run": true,
+  "note": "receivers are never directly lit (V = 0); all exit radiance comes from bottom-face entry"
+ },
+ "seconds": 221.3543496131897
+}

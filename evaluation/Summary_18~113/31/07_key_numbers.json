@@ -1,0 +1,485 @@
+{
+  "static": {
+    "T0_total_display_mae": {
+      "roi_interaction": 0.033087193965911865,
+      "R_aff_stat": 0.03907656669616699,
+      "R_unaff": 0.024086806923151016,
+      "asset": 0.02673357166349888
+    },
+    "T0_interaction_same_surface": 0.033087197691202164,
+    "8dna_T0_interaction": 0.03406258672475815,
+    "reference_change_interaction": 0.06570470333099365,
+    "reference_change_R_aff_stat": 0.11159548908472061,
+    "T0_same_surface_R_aff_stat": 0.03907656669616699,
+    "T0_heldout": {
+      "step": 3200,
+      "rel_mae_all": 0.519926905632019,
+      "rel_mae_plate": 0.5049422383308411,
+      "rel_mae_teapot2": 0.5529487729072571,
+      "rel_mae_teapot3": 0.5254036784172058,
+      "rel_mae_teapot4": 0.5513277053833008
+    },
+    "T0_indirect_linear_mae": {
+      "R_aff_stat": 0.028787650167942047,
+      "R_unaff": 0.018037142232060432,
+      "R_mover": 0.018128573894500732,
+      "asset": 0.01927826553583145
+    }
+  },
+  "gates": {
+    "G0_O0_static": true,
+    "G_local": false
+  },
+  "screening": {
+    "E_seed0": {
+      "objects_refit": [
+        "plate",
+        "teapot2",
+        "teapot3",
+        "teapot4"
+      ],
+      "quality": {
+        "sel": 0.03877505660057068,
+        "C": 0.039757225662469864,
+        "ratio": 0.9752958350203411,
+        "pass": true,
+        "R_aff_stat": [
+          0.04657438024878502,
+          0.04673433676362038
+        ],
+        "R_mover": [
+          0.02851065620779991,
+          0.030574899166822433
+        ],
+        "per_object": {
+          "plate": [
+            0.02997271530330181,
+            0.02975090779364109
+          ],
+          "teapot2": [
+            0.02851065620779991,
+            0.030574899166822433
+          ],
+          "teapot3": [
+            0.03233807906508446,
+            0.03328637033700943
+          ],
+          "teapot4": [
+            0.028612619265913963,
+            0.028407562524080276
+          ]
+        }
+      },
+      "nontrivial": false,
+      "preservation": {
+        "frozen_units": 0,
+        "frozen_entries_bit_identical": true,
+        "per_object_frozen_identical": {
+          "plate": true,
+          "teapot2": true,
+          "teapot3": true,
+          "teapot4": true
+        }
+      },
+      "pixel_identity": {
+        "pixels_reading_only_frozen_units": 0,
+        "changed": 0,
+        "max_abs_diff": 0.0,
+        "units_changed": 20439
+      },
+      "cost": {
+        "Q_star": 0.04373294822871685,
+        "t_C": 954.8779874611719,
+        "t_sel": 954.0781865239151,
+        "speedup": 1.0008382970584107,
+        "final_latency": [
+          954.0781865239151,
+          954.8779874611719
+        ],
+        "samples": [
+          834010238,
+          834010069
+        ]
+      }
+    },
+    "E_seed1": {
+      "objects_refit": [
+        "plate",
+        "teapot2",
+        "teapot3",
+        "teapot4"
+      ],
+      "quality": {
+        "sel": 0.04039807245135307,
+        "C": 0.03914149850606918,
+        "ratio": 1.0321033683748477,
+        "pass": true,
+        "R_aff_stat": [
+          0.04788200557231903,
+          0.04582427814602852
+        ],
+        "R_mover": [
+          0.030548734590411186,
+          0.030346540734171867
+        ],
+        "per_object": {
+          "plate": [
+            0.029707008972764015,
+            0.02948145568370819
+          ],
+          "teapot2": [
+            0.030548734590411186,
+            0.030346540734171867
+          ],
+          "teapot3": [
+            0.031955745071172714,
+            0.03183591738343239
+          ],
+          "teapot4": [
+            0.028196725994348526,
+            0.02844814956188202
+          ]
+        }
+      },
+      "nontrivial": false,
+      "preservation": {
+        "frozen_units": 0,
+        "frozen_entries_bit_identical": true,
+        "per_object_frozen_identical": {
+          "plate": true,
+          "teapot2": true,
+          "teapot3": true,
+          "teapot4": true
+        }
+      },
+      "pixel_identity": {
+        "pixels_reading_only_frozen_units": 0,
+        "changed": 0,
+        "max_abs_diff": 0.0,
+        "units_changed": 20439
+      },
+      "cost": {
+        "Q_star": 0.04305564835667611,
+        "t_C": 950.1711004405479,
+        "t_sel": 946.7786776682769,
+        "speedup": 1.0035831212217683,
+        "final_latency": [
+          946.7786776682769,
+          950.1711004405479
+        ],
+        "samples": [
+          834002217,
+          834008068
+        ]
+      }
+    },
+    "E5_seed0": {
+      "objects_refit": [
+        "plate",
+        "teapot2",
+        "teapot4"
+      ],
+      "quality": {
+        "sel": 0.040294770151376724,
+        "C": 0.039757225662469864,
+        "ratio": 1.0135206740397456,
+        "pass": true,
+        "R_aff_stat": [
+          0.048706695437431335,
+          0.04673433676362038
+        ],
+        "R_mover": [
+          0.02922414243221283,
+          0.030574899166822433
+        ],
+        "per_object": {
+          "plate": [
+            0.029139596968889236,
+            0.02975090779364109
+          ],
+          "teapot2": [
+            0.02922414243221283,
+            0.030574899166822433
+          ],
+          "teapot3": [
+            0.03209004923701286,
+            0.03328637033700943
+          ],
+          "teapot4": [
+            0.028798561543226242,
+            0.028407562524080276
+          ]
+        }
+      },
+      "nontrivial": true,
+      "preservation": {
+        "frozen_units": 1740,
+        "frozen_entries_bit_identical": true,
+        "per_object_frozen_identical": {
+          "plate": true,
+          "teapot2": true,
+          "teapot3": true,
+          "teapot4": true
+        }
+      },
+      "pixel_identity": {
+        "pixels_reading_only_frozen_units": 12894,
+        "changed": 0,
+        "max_abs_diff": 0.0,
+        "units_changed": 18699
+      },
+      "cost": {
+        "Q_star": 0.04373294822871685,
+        "t_C": 954.8779874611719,
+        "t_sel": 923.4932431156121,
+        "speedup": 1.033984812102876,
+        "final_latency": [
+          923.4932431156121,
+          954.8779874611719
+        ],
+        "samples": [
+          767168739,
+          834010069
+        ]
+      }
+    },
+    "DG_seed0": {
+      "objects_refit": [
+        "teapot2"
+      ],
+      "quality": {
+        "sel": 0.08663171529769897,
+        "C": 0.039757225662469864,
+        "ratio": 2.179018124483415,
+        "pass": false,
+        "R_aff_stat": [
+          0.12685249745845795,
+          0.04673433676362038
+        ],
+        "R_mover": [
+          0.03369859233498573,
+          0.030574899166822433
+        ],
+        "per_object": {
+          "plate": [
+            0.046019211411476135,
+            0.02975090779364109
+          ],
+          "teapot2": [
+            0.03369859233498573,
+            0.030574899166822433
+          ],
+          "teapot3": [
+            0.032096512615680695,
+            0.03328637033700943
+          ],
+          "teapot4": [
+            0.03598511964082718,
+            0.028407562524080276
+          ]
+        }
+      },
+      "nontrivial": true,
+      "preservation": {
+        "frozen_units": 18168,
+        "frozen_entries_bit_identical": true,
+        "per_object_frozen_identical": {
+          "plate": true,
+          "teapot2": true,
+          "teapot3": true,
+          "teapot4": true
+        }
+      },
+      "pixel_identity": {
+        "pixels_reading_only_frozen_units": 110323,
+        "changed": 0,
+        "max_abs_diff": 0.0,
+        "units_changed": 2271
+      },
+      "cost": {
+        "Q_star": 0.04373294822871685,
+        "t_C": 954.8779874611719,
+        "t_sel": null,
+        "speedup": null,
+        "final_latency": [
+          1226.5037654338885,
+          954.8779874611719
+        ],
+        "samples": [
+          86652379,
+          834010069
+        ]
+      }
+    },
+    "U_seed0": {
+      "objects_refit": null,
+      "quality": {
+        "sel": 0.03998808190226555,
+        "C": 0.039757225662469864,
+        "ratio": 1.0058066486267327,
+        "pass": true,
+        "R_aff_stat": [
+          0.046378083527088165,
+          0.04673433676362038
+        ],
+        "R_mover": [
+          0.031578429043293,
+          0.030574899166822433
+        ],
+        "per_object": {
+          "plate": [
+            0.03000972606241703,
+            0.02975090779364109
+          ],
+          "teapot2": [
+            0.031578429043293,
+            0.030574899166822433
+          ],
+          "teapot3": [
+            0.031081529334187508,
+            0.03328637033700943
+          ],
+          "teapot4": [
+            0.029037173837423325,
+            0.028407562524080276
+          ]
+        }
+      },
+      "nontrivial": false,
+      "preservation": {
+        "frozen_units": 12470,
+        "frozen_entries_bit_identical": true,
+        "per_object_frozen_identical": {
+          "plate": true,
+          "teapot2": true,
+          "teapot3": true,
+          "teapot4": true
+        }
+      },
+      "pixel_identity": {
+        "pixels_reading_only_frozen_units": 27143,
+        "changed": 0,
+        "max_abs_diff": 0.0,
+        "units_changed": 7969
+      },
+      "cost": {
+        "Q_star": 0.04373294822871685,
+        "t_C": 954.8779874611719,
+        "t_sel": 5063.923164115007,
+        "speedup": 0.18856486493077554,
+        "final_latency": [
+          5063.923164115007,
+          954.8779874611719
+        ],
+        "samples": [
+          429418329,
+          834010069
+        ]
+      }
+    }
+  },
+  "oracle": {
+    "object_change_share": {
+      "plate": 0.5870519839285032,
+      "teapot2": 0.24747984471152043,
+      "teapot3": 0.02699340902298102,
+      "teapot4": 0.13847476233699527
+    },
+    "object_relative_change": {
+      "plate": 0.334713570974214,
+      "teapot2": 0.8459718920418051,
+      "teapot3": 0.09512826414982103,
+      "teapot4": 0.26120433222804845
+    },
+    "dirty_objects": [
+      "plate",
+      "teapot2",
+      "teapot3",
+      "teapot4"
+    ],
+    "dirty_objects_sensitivity": {
+      "0.02": [
+        "plate",
+        "teapot2",
+        "teapot3",
+        "teapot4"
+      ],
+      "0.01": [
+        "plate",
+        "teapot2",
+        "teapot3",
+        "teapot4"
+      ],
+      "0.05": [
+        "plate",
+        "teapot2",
+        "teapot4"
+      ]
+    },
+    "masks": {
+      "M90": {
+        "units": 6216,
+        "fraction_units": 0.30412446792895936,
+        "fraction_area": 0.3429072541636047,
+        "coverage_E": 0.9000151499924529,
+        "coverage_count": 0.8829045287260335,
+        "per_part_units": {
+          "plate": 3615,
+          "teapot2": 1225,
+          "teapot3": 305,
+          "teapot4": 1071
+        },
+        "mover_units": 1225
+      },
+      "M95": {
+        "units": 7969,
+        "fraction_units": 0.38989187337932385,
+        "fraction_area": 0.4270748646145152,
+        "coverage_E": 0.9500039624075396,
+        "coverage_count": 0.932461762555319,
+        "per_part_units": {
+          "plate": 4820,
+          "teapot2": 1319,
+          "teapot3": 463,
+          "teapot4": 1367
+        },
+        "mover_units": 1319
+      },
+      "M99": {
+        "units": 11362,
+        "fraction_units": 0.5558980380644846,
+        "fraction_area": 0.5778696456073442,
+        "coverage_E": 0.9900022869899743,
+        "coverage_count": 0.9746308935477365,
+        "per_part_units": {
+          "plate": 6896,
+          "teapot2": 1571,
+          "teapot3": 836,
+          "teapot4": 2059
+        },
+        "mover_units": 1571
+      },
+      "S_spatial": {
+        "units": 7969,
+        "fraction_units": 0.38989187337932385,
+        "fraction_area": 0.4029111748563902,
+        "coverage_E": 0.8299249132737074,
+        "coverage_count": 0.846046226973263,
+        "per_part_units": {
+          "plate": 3739,
+          "teapot2": 2271,
+          "teapot3": 0,
+          "teapot4": 1959
+        },
+        "mover_units": 2271
+      }
+    },
+    "timing": {
+      "trace_T0_s": 15.672271300005377,
+      "trace_T3_s": 15.929915500004427,
+      "accumulate_s": 16.287561300006928,
+      "ranking_s": 1.211680799999158,
+      "total_s": 80.79338450000068
+    }
+  }
+}

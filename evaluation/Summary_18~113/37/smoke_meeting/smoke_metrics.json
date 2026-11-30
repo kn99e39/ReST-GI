@@ -1,0 +1,230 @@
+{
+ "protocol": "b4_smoke_meeting_v1",
+ "verdict": "positive",
+ "regions_PU": {
+  "all": {
+   "px": 3858780,
+   "mse_frozen": 0.000977240833165443,
+   "mse_selective": 0.0006166984141282287,
+   "psnr_frozen": 30.099983946990783,
+   "psnr_selective": 32.09927168382913,
+   "mse_diff_sel_minus_frozen": -0.00036054241903721426,
+   "ci90": [
+    -0.0005910878596953307,
+    -0.00016130762919210818
+   ],
+   "relative_change": -0.3689391670928837,
+   "views_improved": 13,
+   "views_with_px": 16,
+   "mse_full": 0.0009599160072747754,
+   "psnr_full": 30.177667660989044,
+   "mse_diff_sel_minus_full": -0.0003432175931465467,
+   "ci90_sel_minus_full": [
+    -0.0006146451005516788,
+    -0.00017868286047589927
+   ]
+  },
+  "A_changed": {
+   "px": 286947,
+   "mse_frozen": 0.004939885497275579,
+   "mse_selective": 0.0006905538237769928,
+   "psnr_frozen": 23.06283117569815,
+   "psnr_selective": 31.608024655888297,
+   "mse_diff_sel_minus_frozen": -0.004249331673498586,
+   "ci90": [
+    -0.005044597907110692,
+    -0.003027653143128922
+   ],
+   "relative_change": -0.8602085363804801,
+   "views_improved": 16,
+   "views_with_px": 16,
+   "mse_full": 0.000662147518041762,
+   "psnr_full": 31.790452444962316,
+   "mse_diff_sel_minus_full": 2.8406305735230778e-05,
+   "ci90_sel_minus_full": [
+    -4.4949319471308524e-05,
+    0.00011778537764303174
+   ]
+  },
+  "A_unchanged": {
+   "px": 3201493,
+   "mse_frozen": 0.000527371812697403,
+   "mse_selective": 0.0006362025337472309,
+   "psnr_frozen": 32.7788308636875,
+   "psnr_selective": 31.964046055992156,
+   "mse_diff_sel_minus_frozen": 0.00010883072104982789,
+   "ci90": [
+    6.309687132033874e-05,
+    0.00016777232751680193
+   ],
+   "relative_change": 0.20636431153417203,
+   "views_improved": 0,
+   "views_with_px": 16,
+   "mse_full": 0.001047099110259419,
+   "psnr_full": 29.80012209437068,
+   "mse_diff_sel_minus_full": -0.00041089657651218804,
+   "ci90_sel_minus_full": [
+    -0.0007207006152379736,
+    -0.00022170197438772777
+   ]
+  },
+  "Dstar_owned": {
+   "px": 1468459,
+   "mse_frozen": 0.0016797092396276172,
+   "mse_selective": 0.000730903562316066,
+   "psnr_frozen": 27.7476588884194,
+   "psnr_selective": 31.36139921423675,
+   "mse_diff_sel_minus_frozen": -0.0009488056773115512,
+   "ci90": [
+    -0.001435398331032638,
+    -0.00045076099450957807
+   ],
+   "relative_change": -0.5648630458935241,
+   "views_improved": 13,
+   "views_with_px": 16,
+   "mse_full": 0.0007615683188698006,
+   "psnr_full": 31.18291130834463,
+   "mse_diff_sel_minus_full": -3.066475655373461e-05,
+   "ci90_sel_minus_full": [
+    -5.6912113969404735e-05,
+    -5.727842886984004e-06
+   ]
+  },
+  "Vstar_owned": {
+   "px": 2390321,
+   "mse_frozen": 0.0005456896294100293,
+   "mse_selective": 0.0005465381379488116,
+   "psnr_frozen": 32.630542997129055,
+   "psnr_selective": 32.62379527176653,
+   "mse_diff_sel_minus_frozen": 8.485085387822814e-07,
+   "ci90": [
+    3.377219439959197e-07,
+    1.421150921345908e-06
+   ],
+   "relative_change": 0.001554928833263047,
+   "views_improved": 4,
+   "views_with_px": 16,
+   "mse_full": 0.001081768074415132,
+   "psnr_full": 29.658658397824126,
+   "mse_diff_sel_minus_full": -0.0005352299364663203,
+   "ci90_sel_minus_full": [
+    -0.0009588887435418299,
+    -0.0002859225594213482
+   ]
+  },
+  "B": {
+   "px": 155999,
+   "mse_frozen": 0.0029749965505950454,
+   "mse_selective": 0.0001974518898274674,
+   "psnr_frozen": 25.265135334844757,
+   "psnr_selective": 37.04538705241121,
+   "mse_diff_sel_minus_frozen": -0.002777544660767578,
+   "ci90": [
+    -0.005118489452119111,
+    -0.000874194689010964
+   ],
+   "relative_change": -0.9336295399105676,
+   "views_improved": 14,
+   "views_with_px": 15,
+   "mse_full": 0.0002396480409101593,
+   "psnr_full": 36.204261169554606,
+   "mse_diff_sel_minus_full": -4.219615108269189e-05,
+   "ci90_sel_minus_full": [
+    -7.962701184007052e-05,
+    -6.560843423144223e-06
+   ]
+  }
+ },
+ "whole_image": {
+  "SO_T0-PU": {
+   "view_mean_psnr": 30.72386351185714,
+   "pooled_psnr": 30.100051816197567,
+   "logl1": 0.011241294811766932,
+   "hf_abs": 0.020921286195516586
+  },
+  "B_sel_smoke-PU": {
+   "view_mean_psnr": 32.418517459645194,
+   "pooled_psnr": 32.09937297470831,
+   "logl1": 0.010647278257514357,
+   "hf_abs": 0.01927156187593937
+  },
+  "SO_T0": {
+   "view_mean_psnr": 30.71063075888363,
+   "pooled_psnr": 30.088107066855876,
+   "logl1": 0.011252406427004346,
+   "hf_abs": 0.02095234952867031
+  },
+  "B_sel_smoke": {
+   "view_mean_psnr": 32.40058414172782,
+   "pooled_psnr": 32.074327246397836,
+   "logl1": 0.010659950378179761,
+   "hf_abs": 0.019309667870402336
+  },
+  "A_full_smoke-PU": {
+   "view_mean_psnr": 30.874846316293308,
+   "pooled_psnr": 30.177744800623124,
+   "logl1": 0.01290446447337576,
+   "hf_abs": 0.023653358221054077
+  }
+ },
+ "parameters": {
+  "updated_units": [
+   0,
+   2,
+   3,
+   6,
+   7,
+   8,
+   13,
+   16
+  ],
+  "units_changed": [
+   0,
+   2,
+   3,
+   6,
+   7,
+   8,
+   13,
+   16
+  ],
+  "frozen_units_bit_identical": true,
+  "params_total": 11586006,
+  "params_updated": 5275776
+ },
+ "training": {
+  "epochs": 250,
+  "seconds_fit_incl_data_setup": 4077.773726463318,
+  "median_epoch_s": 14.910401582717896,
+  "note": "overlapped with a concurrent CPU render (cores 0-23); not a cost measurement"
+ },
+ "output_support": {
+  "B_sel_smoke:SO_T0": {
+   "changed": 1478240,
+   "predicted": 1478240,
+   "outside_changed": 0,
+   "owned_px": 1468459,
+   "nbr_band_px": 9781,
+   "hard_outside_changed": 0,
+   "changed_within_predicted": true
+  }
+ },
+ "eval_dir": "/mnt/c/Projects/NeuralShaderDemo/results/rna_selective_reconstruction_lego/smoke/eval_smoke2",
+ "recompute_cost": {
+  "selective": {
+   "fit_s": 4077.773726463318,
+   "median_epoch_s": 14.910401582717896,
+   "trained_params": 5275776
+  },
+  "full": {
+   "fit_s": 5387.747717857361,
+   "median_epoch_s": 18.7982896566391,
+   "trained_params": 11586006
+  },
+  "dirty_pixel_share_of_T1_training_data": 0.39251416663584043,
+  "conditions": "same 128-image T1 subset, 250 epochs, seed 0, cores 24-31, both with the same concurrent CPU render on cores 0-23; epoch time includes forward passes of frozen units and per-epoch validation; the oracle's own cost is not included",
+  "ratio_fit_selective_over_full": 0.7568605547263815,
+  "ratio_epoch_selective_over_full": 0.7931786271551521,
+  "ratio_trained_params": 0.4553576098614138
+ }
+}

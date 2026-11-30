@@ -1,0 +1,266 @@
+{
+  "worklog": "22",
+  "protocol": "experiments/8dna_deformation_replication/protocol/teaset_cross_backbone_locked.json",
+  "project_commit": "5f65d4fe08bd663076051634d1cc0c4b7fd3db09",
+  "display": "clamp(x^(1/2.2),0,1)",
+  "regime": "teaset_cross_backbone_common_light (lighting rev 3): one Mitsuba scene, material set, camera and 15-degree square area light shared by both models; a single GT column is therefore valid. Panels 07 (w21_envmap) use the worklog-21 envmap regime with its corrected references.",
+  "error_maps": "per-pixel mean |display difference|, inferno, fixed scale 0..0.2",
+  "files": {
+    "01_T0_GT_RNA_8DNA.png": {
+      "sha256": "b8f8e8c767d62a795015b3b1bba3059217d7bcff3f5321bc5947f666cd439e36",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/8dna_attached.exr"
+      ]
+    },
+    "02_T3_GT_RNA_8DNA.png": {
+      "sha256": "3b21df617697599488af6fc2ddb0e1b5a4f35dff78442d2f1e784529069112d5",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/8dna_attached.exr"
+      ]
+    },
+    "03_trajectory_RNA.png": {
+      "sha256": "69834e8faff724b0d8d673777f7912f9ca267af034c2ba3dae9380ef6f2fc29b",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1b/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1b/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T2/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T2/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T1_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T1b_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T2_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy"
+      ]
+    },
+    "03_trajectory_8DNA.png": {
+      "sha256": "74dbc5c19f0a709c06b8ddfbcdb66c892ea2be101803585c44c17f9efa461fa0",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1b/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1b/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T2/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T2/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T1b/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T2/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/8dna_attached.exr"
+      ]
+    },
+    "04_flicker_GT_T0_vs_T3.gif": {
+      "sha256": "ffe620147585fb5b18346ecce0e62871af3a0a16026960c6a3afa269e847a160",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr"
+      ]
+    },
+    "04_flicker_RNA_T0_vs_T3.gif": {
+      "sha256": "e95527b5c836b2f4053aa1c3e4da1e6b66a1f2bc2e6edde65caa783fba49ddd6",
+      "sources": [
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy"
+      ]
+    },
+    "04_flicker_8DNA_T0_vs_T3.gif": {
+      "sha256": "a44286b4d43b301f51ff47f1601b2dd208a9a561bd911d5ff32293600c67bc43",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/8dna_attached.exr"
+      ]
+    },
+    "05_interaction_crop_GT_RNA_8DNA.png": {
+      "sha256": "d72caba699dc991d9e1db304370bc534a72e4f81a37db2f27f6f2e80bed7b0f1",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T2/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T2/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T2_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T2/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/8dna_attached.exr"
+      ]
+    },
+    "06_interaction_crop_flicker_GT.gif": {
+      "sha256": "ea6386c27c098bdae4f1b28bb6eebb3bd6eba72e57ce212d475e9057be1b3fba",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr"
+      ]
+    },
+    "06_interaction_crop_flicker_RNA.gif": {
+      "sha256": "6f1ceb3ffc2dfa66d1148d5f001cb29c05f52026ff468b28b9cc0d5fc7c4cc7d",
+      "sources": [
+        "results/8dna_replication/rna_teaset/frozen/T0_canonical.npy",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy"
+      ]
+    },
+    "06_interaction_crop_flicker_8DNA.gif": {
+      "sha256": "220b9ae3ccf9c30708c0f759c0ca2ea07a128e15f075b2a70062b1b1f4cc88d0",
+      "sources": [
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T0/8dna_attached.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/8dna_attached.exr"
+      ]
+    },
+    "07_8DNA_T3_frozen_vs_refit_common_light.png": {
+      "sha256": "269e3859ea66406a89a2e75b3f736cea200640a0d4a38e3d25f7032c07df9347",
+      "sources": [
+        "results/8dna_replication/refit/renders/common_light/T0_retrain_at_T0.exr",
+        "results/8dna_replication/refit/renders/common_light/T3_refit_at_T3.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/8dna_attached.exr"
+      ]
+    },
+    "07_8DNA_T3_frozen_vs_refit_w21_envmap.png": {
+      "sha256": "42912ae14fdec3918dcb41b815c42547137ce9556e901daf11fb205428fac636",
+      "sources": [
+        "results/8dna_replication/refit/renders/w21_envmap/T0_retrain_at_T0.exr",
+        "results/8dna_replication/refit/renders/w21_envmap/T3_refit_at_T3.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_A.exr",
+        "results/8dna_replication/w21_reference_correction/T3/gt_B.exr",
+        "results/8dna_replication/frozen/teaset_locked/T3/8dna_attached.exr"
+      ]
+    },
+    "08_RNA_T3_frozen_vs_refit.png": {
+      "sha256": "9e7c48360b31c758fd3b51dfc2e6f040c2c8c9b7f1e66cb61d4dd305852546db",
+      "sources": [
+        "results/8dna_replication/rna_teaset/frozen/refit_T3_current.npy",
+        "results/8dna_replication/rna_teaset/frozen/T3_canonical.npy",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_A.exr",
+        "results/8dna_replication/frozen/teaset_common_light_8dna/T3/gt_B.exr"
+      ]
+    },
+    "09_rois_on_T0.png": {
+      "sha256": "f0b932d444c3590b04c5cbab0d90c29b7c3b108a26ac7f9b53e7b039b727f070",
+      "sources": [
+        "results/8dna_replication/gt_design/common_light/rois_on_T0.png"
+      ]
+    }
+  },
+  "summary": {
+    "8dna": "FROZEN FAILURE",
+    "rna": "FROZEN FAILURE",
+    "static_gate_G1": {
+      "reference_T3_interaction_change": 0.09392668306827545,
+      "rna_T0_interaction_error": 0.08995186537504196,
+      "rna_pass": true,
+      "8dna_T0_interaction_error": 0.07175768166780472,
+      "8dna_pass": true
+    },
+    "interaction_rise_and_gain": {
+      "T0": {
+        "dG": 0.0,
+        "8dna": [
+          0.0,
+          null
+        ],
+        "rna": [
+          0.0,
+          null
+        ]
+      },
+      "T1": {
+        "dG": 0.04423791915178299,
+        "8dna": [
+          -0.012724175059807719,
+          0.7029857263664595
+        ],
+        "rna": [
+          0.014833886969174204,
+          0.779049225879187
+        ]
+      },
+      "T1b": {
+        "dG": 0.10685708373785019,
+        "8dna": [
+          1.0515632967309312,
+          -1.7905242570444998e-05
+        ],
+        "rna": [
+          0.6897934132269705,
+          -0.002954547512307329
+        ]
+      },
+      "T2": {
+        "dG": 0.058096423745155334,
+        "8dna": [
+          0.26398324271247686,
+          -0.0006677531277596278
+        ],
+        "rna": [
+          0.1722752209761591,
+          -0.007992381619669623
+        ]
+      },
+      "T3": {
+        "dG": 0.0938727855682373,
+        "8dna": [
+          0.5941822334252191,
+          -0.0005469147418790858
+        ],
+        "rna": [
+          0.38142876725887676,
+          0.002368270157585525
+        ]
+      }
+    },
+    "refits": {
+      "refit_8dna_common_light": {
+        "refit_T3_interaction_error": 0.10329509526491165,
+        "T0_model_error_same_surface": 0.08063451200723648,
+        "T0_model_error_roi": 0.08063451200723648,
+        "error_ratio": 1.281028342499816,
+        "gain": 0.5779861807823181,
+        "recovers": false,
+        "released_T0_error_roi": 0.07175768166780472,
+        "pipeline_control_ok": true
+      },
+      "refit_8dna_w21_envmap_corrected": {
+        "refit_T3_interaction_error": 0.04126422479748726,
+        "T0_model_error_same_surface": 0.03845728933811188,
+        "T0_model_error_roi": 0.03845728933811188,
+        "error_ratio": 1.0729883854968856,
+        "gain": 0.697827160358429,
+        "recovers": true,
+        "released_T0_error_roi": 0.03406259045004845,
+        "pipeline_control_ok": true
+      },
+      "refit_rna_common_light": {
+        "refit_T3_interaction_error": 0.10939919948577881,
+        "T0_model_error_same_surface": 0.08995186537504196,
+        "T0_model_error_roi": 0.08995186537504196,
+        "error_ratio": 1.2161971186439977,
+        "gain": 0.5588869452476501,
+        "recovers": true
+      }
+    }
+  }
+}

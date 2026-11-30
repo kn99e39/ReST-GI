@@ -1,0 +1,23 @@
+{
+ "display": "x/(1+x)^(1/2.2)",
+ "error_scale": 0.15,
+ "files": {
+  "01_K_only_vs_first_event_T0_view15.png": "1c6a56273d5a2abb",
+  "01_K_only_vs_first_event_T0_view6.png": "38d90cf97e688c25",
+  "01_K_only_vs_first_event_T1_view15.png": "41f2f755425c7e37",
+  "01_K_only_vs_first_event_T1_view6.png": "b80c56da3ed98f29",
+  "02_passivity_and_components_T0_view6.png": "85b053e7bbc6faf4",
+  "03_stage_a_holdout_probes.png": "b272034693736f29",
+  "04_multibounce_growth_by_component.png": "6a2397750eb48ee9",
+  "05_static_T0_view6_arms.png": "0b9342c1152080bb",
+  "verdict.json": "6fb0dca99fe90e86",
+  "eval.json": "5a9b59d00c18d6fd",
+  "diag.json": "a05080aef6e221d6",
+  "stagea_eval.json": "c9630971b50ef408",
+  "passivity.json": "b461783f50ed2aa8",
+  "contracts.json": "ace81a79083f0faa"
+ },
+ "sources": {
+  "arrays": "../../results/fnto_lego/diag/export_arrays.npz"
+ }
+}

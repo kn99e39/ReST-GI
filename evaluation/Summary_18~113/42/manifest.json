@@ -1,0 +1,31 @@
+{
+ "display": "x/(1+x)^(1/2.2)",
+ "error_scale": 0.15,
+ "signed_scale": 0.1,
+ "files": {
+  "01_static_T0_view15.png": "586747063cfe3f47",
+  "01_static_T0_view6.png": "99c1d773d6b41daf",
+  "02_edit_T1_view15.png": "01b6904bb8f857ba",
+  "02_edit_T1_view6.png": "45d86be791fa1a2a",
+  "03_signed_change_view15.png": "e249e7b9393b4ea4",
+  "03_signed_change_view6.png": "d3f4de00b9bc5fcf",
+  "04_components_T0_view6.png": "a9dd20dbbfe28633",
+  "05_K_only_vs_first_T0_view15.png": "af46709281283450",
+  "05_K_only_vs_first_T0_view6.png": "564493b8941ca1a8",
+  "eval.json": "9df7a8621d2a1181",
+  "gate1.json": "caa0fba864291180",
+  "gate2_coverage.json": "0f7c7de5c3264559",
+  "gate2_quadrature_a1.json": "6d0b2b08c0813648",
+  "gate3_light_table.json": "cc828347ceb33ab6",
+  "relations.json": "d73bcb20c6e066ab",
+  "rho.json": "a4fd14eb3ab8748a",
+  "train.json": "5cbafb02a90c0701",
+  "verdict.json": "7c8b4179c618df0f"
+ },
+ "sources": {
+  "fnto_r1_eval": "..\\..\\results\\fnto_lego_r1\\eval_K_r1P",
+  "b4_views": "C:\\Projects\\ReST-GI\\results\\rna_selective_reconstruction_lego\\eval\\views.npz",
+  "eval_px": "C:\\Projects\\ReST-GI\\results\\fnto_lego_r1\\eval_px",
+  "refs": "C:\\Projects\\ReST-GI\\results\\fnto_lego_r1\\refs"
+ }
+}
