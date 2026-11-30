@@ -39,11 +39,13 @@ say "STAGE A3 OUTCOME $OUT"
 case "$OUT" in D_*) ;; *) say "STOP $OUT"; exit 0;; esac
 # ---------------- continuation: WL116 Stage B-H chains on the WL116A root
 export WL116_NJ=$NSTAR
+mklink_dir() {  # Windows junction (Git Bash) or POSIX symlink (Linux server); execution only
+  if command -v cygpath > /dev/null 2>&1; then cmd //c mklink //J "$(cygpath -w "$1")" "$(cygpath -w "$2")" > /dev/null; else ln -s "$2" "$1"; fi; }
 for pair in "conJ:conJ_n$NSTAR" "streams:streams_n$NSTAR"; do
   link="$ROOT/stageA/${pair%%:*}"; tgt="$ROOT/stageA/${pair##*:}"
-  [ -e "$link" ] || cmd //c mklink //J "$(cygpath -w "$link")" "$(cygpath -w "$tgt")" > /dev/null || fail "junction $link"
+  [ -e "$link" ] || mklink_dir "$link" "$tgt" || fail "junction $link"
 done
-[ -e "$ROOT/stageA/capture" ] || cmd //c mklink //J "$(cygpath -w "$ROOT/stageA/capture")" "$(cygpath -w "$REPO/results/ecro_sa116/primary/stageA/capture")" > /dev/null || fail "junction capture"
+[ -e "$ROOT/stageA/capture" ] || mklink_dir "$ROOT/stageA/capture" "$REPO/results/ecro_sa116/primary/stageA/capture" || fail "junction capture"
 "$PY" - "$ROOT/analysis/stageA3_decision.json" "$ROOT/analysis/stageA_decision.json" <<'EOF' || fail "stageA_decision bridge"
 import json, sys
 d = json.load(open(sys.argv[1]))
