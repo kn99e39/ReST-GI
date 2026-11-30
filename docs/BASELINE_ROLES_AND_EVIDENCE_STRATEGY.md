@@ -39,6 +39,20 @@ Three distinct comparisons must never be silently conflated:
 
 Implementation baselines are not scientific replications. RNA/Rain correspondence confounds, 8DNA/Teaset staleness, sparse relational-state failures, intra-model masking and complete-unit reconstruction answer different questions. Their scoped historical roles and original numerical evidence remain in the [source archive](history/living_document_cleanup_2026-10-29/README.md) and [Worklogs](worklogs/).
 
+## Dataset roles and provenance
+
+**Owner decision, 2026-11-30.** Separate three dataset roles:
+
+| Dataset class | Responsibility | Preservation rule |
+|---|---|---|
+| Controlled research / stress tests | Isolate mechanisms and resolve structural errors that may affect larger scenes | Retain existing fixtures, negative evidence and frozen physical/correctness contracts |
+| External benchmarks | Compare prior methods on original workloads and assess practical scene complexity | Preserve original geometry, materials, lighting, cameras and any original evaluation sequence; static sources remain static; no newly designed motion or geometry edits |
+| ReST-GI contribution-oriented datasets | Directly test geometry-induced transport change (including stationary receivers), reuse, directional and higher-order fidelity and scalability | New research-specific dynamic sequences are designed exclusively here; evaluate applicable external baselines on identical workloads |
+
+Faithful renderer/format conversion is permitted as a separate derivative, with recorded differences and subsequent physical qualification; it is not permission to change the workload. Do not conflate a similar public asset with an authenticated publication version. Dataset acquisition, basic loadability, physical reference qualification, native-baseline comparability and final paper selection are distinct statuses. Record source URL/publication, exact revision or archive hash, mesh/texture/scene licensing, asset integrity, original sequence semantics, storage and adapter/reference dependencies in a dataset registry. Separate development and final evaluation configurations prospectively; an inspected development scene is not independent cross-scene generalisation evidence.
+
+Practical-scene exploration may start before the final architecture is established, in parallel with controlled research. It identifies new failure mechanisms and compatibility/scaling risks; it neither relaxes mandatory SSS correctness nor establishes quality-matched superiority. Final claims still require qualified references, matched workloads, native baseline behaviour and complete cost accounting. No new experiment or architecture adoption is authorised by this evidence policy alone.
+
 ## Reference validity and comparison units
 
 A credible baseline and independently validated target semantics precede candidate judgment. Freeze the scene/material regime, aggregation, checkpoint rule and noise/convergence controls prospectively. Report a baseline limitation separately from a candidate limitation; never repair a failed gate by changing its threshold or evaluation set after results. [Baseline attribution](worklogs/33_WORKLOG_RNA_STATIC_BASELINE_ROOT_CAUSE_ATTRIBUTION.md) and [qualification](worklogs/35_WORKLOG_RNA_REFERENCE_REPRODUCTION_LEGO.md) own the historical measurements.
