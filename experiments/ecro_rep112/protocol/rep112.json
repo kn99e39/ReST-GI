@@ -1,0 +1,195 @@
+{
+ "batch": "WL112 (Denoise_Reconstructor)",
+ "title": "ECRO representation-aware reconstruction, phase 1: transport-conditioned cold-frame reconstruction. Final protocol (committed before final training and evidence)",
+ "frozen": {
+  "renderer": "WL111 frozen ECRO stack (engine_r111 admission G0, table d7e40954...); LOW = E1 + E2, HIGH = HL; read-only taps only (inst_r112): frame tap G1 (sample second moments; radiance statements unchanged, bitwise tested), guide-pass readout tap (R1 = B[pid, bin(view)], Rq = Bq[pid, bin(view)] in one pass of the existing guide rays), Bq = a.(c.s) from the factors / source the transport update already computes (keep_bq)",
+  "historical_arms": "R3 (WL105, d51b6919...), S111 r0 / r1 (WL111), S111A r0 / r1 (WL111A)",
+  "backbone": "recon_r112.RepNet = WL111A FullResNet with a 28-channel stem (20 WL111 features + 8 descriptor slots); 3 x 5 x 5 a-trous operator, fused filtering, S-mode CUDA graph (GraphRep)"
+ },
+ "host": {
+  "device": "LabServer70 RTX 3080 Ti (owner assignment)",
+  "guard": "guard_r111a --idle-file (gpumon counts recon111a_* and rep112_* containers as this session's own); one process at a time; OOM retry"
+ },
+ "arms": {
+  "matched": [
+   "A",
+   "B",
+   "C2",
+   "D"
+  ],
+  "candidate": "C2",
+  "definitions": {
+   "A": "image-space control: WL111 features, descriptor slots 0",
+   "B": "generic transport control: + G1 (log1p of the per-pixel sample std of the LOW / HIGH sample luminance from the same samples)",
+   "C2": "ECRO-aware candidate: + G1 + R1 (primary-vertex readout of B, learned events 2..5) + Rq (primary-vertex readout of Bq, learned once-scattered); decomposition-aligned primary-vertex representation readout",
+   "D": "information-destroying budget control: G1 + R1 / Rq read through patch-permuted tables (fixed permutation within each shape id, seed 41990001): same channels, patch structure and per-shape value sets, wrong patch-to-value correspondence"
+  },
+  "not_carried": "C1 (G1 + R1 only): development comparison only (inconsistent across development seeds)"
+ },
+ "training": {
+  "contract": "WL111A / WL111 training contract unchanged for every arm (WL111 ladder radiance, bitwise re-verified; WL105 targets; mixed-age synthesis; spp distribution; LOW + HIGH + TOTAL relMSE; Adam 2e-4 cosine to 1e-5; 20,000 steps; batch 16 x 128^2); descriptors of a pixel come from the same ladder level (same samples) as its radiance",
+  "triplets": 3,
+  "tags": [
+   "f0",
+   "f1",
+   "f2"
+  ],
+  "seeds": {
+   "f0": 41900011,
+   "f1": 41900012,
+   "f2": 41900013
+  },
+  "pairing": "within a triplet every arm uses the same seed: identical initial weights and data stream",
+  "checkpoint": "final weights; no selection; no added seeds after evidence"
+ },
+ "views": {
+  "historical": [
+   "V0",
+   "H1",
+   "H2",
+   "H3",
+   "H4",
+   "H5"
+  ],
+  "historical_K": [
+   "K1",
+   "K2",
+   "K3",
+   "K4",
+   "K5",
+   "K6"
+  ],
+  "historical_N": [
+   "N1",
+   "N2",
+   "N3",
+   "N4",
+   "N5",
+   "N6"
+  ],
+  "sealed": [
+   "M1",
+   "M2",
+   "M3",
+   "M4",
+   "M5",
+   "M6",
+   "M7",
+   "M8",
+   "M9",
+   "M10"
+  ],
+  "sealed_rule": "seal_r112.py: cameras105.random_cameras(400, seed 1795001112, cfg0 geometry, forbidden = WL105 + K1-K6 + N1-N6), WL111 geometry-only acceptance, references 48 x 8192 spp (ref_new family 44M)",
+  "edited_states": [
+   [
+    "cfg1",
+    "V0"
+   ],
+   [
+    "cfg2",
+    "V0"
+   ],
+   [
+    "l1",
+    "V0"
+   ],
+   [
+    "cfg1",
+    "M1"
+   ],
+   [
+    "cfg2",
+    "M1"
+   ],
+   [
+    "l1",
+    "M1"
+   ],
+   [
+    "cfg1",
+    "M2"
+   ],
+   [
+    "cfg2",
+    "M2"
+   ],
+   [
+    "l1",
+    "M2"
+   ]
+  ],
+  "edited_references": "V0: WL111 Q3_cfg1_l0 / Q3_cfg2_l0 / Q5_cfg0_l1 (32 x 8192); M1 / M2: seal_r112 (48 x 8192) after the renderer's own set_state",
+  "decision_set": "the qualifying sealed views M1-M10; historical sets reported separately",
+  "camera_identity": "every item asserts that the stored reference's ROI inputs (valid fraction) equal this run's online 8 x 8 guides of the requested camera; camera cycling tested (test_r112 T4)"
+ },
+ "references": {
+  "T_ECRO": "primary",
+  "T_PHYSICAL": "descriptive only: WL110 REF_FULL for V0 / cfg1_V0 / l1_V0; WL111A-corrected re-renders for H1 / H2 (the original WL110 S0_H1 / S0_H2 are V0-camera renders)",
+  "qualification": "a sealed view qualifies iff its reference relative RMS SE (primary) <= 0.10 x the smallest debiased primary RMSE of any decision arm (R3, every matched arm) on the spp grid, and for every decision ROI (silhouette, material_boundary, sss_interior) <= 0.10 x the smallest RMSE of that ROI at 4 spp",
+  "escalation": "none after evidence (references were captured at 48 x 8192 spp before any evaluation); a non-qualifying view is excluded and reported",
+  "edited_qualification": "state qualifies iff reference SE <= 0.10 x R3's 4-spp primary RMSE and the stationary-receiver TOTAL change vs the same camera's cfg0 / light-0 reference is >= 1 % and >= 10 x the combined reference noise"
+ },
+ "quality": {
+  "spp_grid": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   12
+  ],
+  "replicates": 8,
+  "frame": "one cold frame per replicate; every arm receives the identical frame (frame tap radiance) and descriptors",
+  "seeds": "eval_static (42M): (group 0 hist / 1 K / 2 N / 3 M, view * 10 + spp_index, replicate); eval_edit (43M): (4, state * 10 + spp_index, replicate)"
+ },
+ "timing": {
+  "device": "RTX 3080 Ti, single process, guarded",
+  "arms": "R0, R3, S111A (r0), A, B, C2 (tag f0 networks); D has C2's cost",
+  "blocks": "static (30 interleaved rounds per spp; guides / readout cached while camera and revision unchanged), edit (cfg0 <-> cfg1 every frame; C2 forms Bq in the update), components (spans + direct tap overheads vs the uninstrumented frame / guides / update)",
+  "exclusivity": "engine_r111.timed_block; conditions before / after every block"
+ },
+ "decision": {
+  "bootstrap_seed": 17990112,
+  "decision_rois": [
+   "silhouette",
+   "material_boundary",
+   "sss_interior"
+  ],
+  "min_qualified_decision_views": 8,
+  "min_qualified_edited_states": 5,
+  "mechanism": {
+   "anchor_spp": 4,
+   "max_mse_ratio": 0.9,
+   "rule": "per triplet: GM over qualifying decision views of the per-view debiased MSE ratio C2 / B at 4 spp <= 0.90 with paired two-level bootstrap (views, replicate seeds) upper95 < 1.0, AND semantic attribution: C2 / D upper95 < 1.0; required in all three triplets"
+  },
+  "generic": "per triplet: B / A <= 0.90 with upper95 < 1.0 (all triplets)",
+  "localized": {
+   "rois": [
+    "silhouette",
+    "material_boundary",
+    "sss_interior"
+   ],
+   "components": [
+    "low_primary",
+    "high_primary",
+    "low_material_boundary",
+    "high_silhouette"
+   ],
+   "rule": "a ROI or component where C2 / B <= 0.90 with upper95 < 1.0 AND C2 / D upper95 < 1.0 in all three triplets"
+  },
+  "routes": "WL111 analyze_r111.routes unchanged vs R3 at 4 spp (route A: primary upper95 <= 1.05, E2E <= 0.85 x R3 with upper95 < 1, ROI noninferiority; route B: largest-spp point within R3's E2E, D >= 0.10, lower95 > 0, ROI noninferiority), static and edited timing",
+  "frontier_vs_B": "per triplet: C2 at 4 spp vs B at the smallest measured spp whose static E2E >= C2's 4-spp E2E (bracketed, no extrapolation): debiased MSE ratio upper95 < 1.0",
+  "absolute_contract_C": "per triplet at the routed static point (else 4 spp): |signed bias| <= 1 % in primary, sss_interior, silhouette, material_boundary, control; silhouette gradient ratio in [0.8, 1.2]; silhouette and material_boundary RMSE vs R3 (4 spp) upper95 <= 1.05",
+  "verdict": {
+   "INCONCLUSIVE": "fewer than 8 qualifying decision views, integrity / camera-identity failure, or no clean timing exclusivity",
+   "ECRO_AWARE_FRONTIER_SUPPORTED": "mechanism (incl. semantic attribution) in all triplets AND a static route vs R3 in all triplets AND frontier_vs_B in all triplets AND contract C in all triplets",
+   "ECRO_INFORMATION_SUPPORTED_ONLY": "mechanism (incl. semantic attribution) in all triplets, the rest not",
+   "LOCALIZED_MECHANISM_SUPPORT": "mechanism not met, but a localized ROI / component pass common to all triplets",
+   "GENERIC_TRANSPORT_ONLY_SUPPORTED": "neither of the above, generic (B / A) passes in all triplets",
+   "NOT_SUPPORTED": "otherwise",
+   "edited": "edited-state results reported separately (mechanism and routes on qualifying states); no edited claim with fewer than 5 qualifying states"
+  },
+  "cost_futility": "PENDING_DEV_PROBE"
+ }
+}

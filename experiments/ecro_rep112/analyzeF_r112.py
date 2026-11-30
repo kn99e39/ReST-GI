@@ -187,14 +187,19 @@ def main(root):
         e["C_vs_B_edited"] = compare(data, recs, qed, c, b, 4, BOOT + 400 + 10 * i) if qed else None
         e["C_vs_B_historical"] = compare(data, recs, hist, c, b, 4, BOOT + 500 + 10 * i)
         cb = e["C_vs_B"]
-        e["mechanism_pass"] = bool(cb["mse_ratio"] is not None and cb["mse_ratio"] <= D["mechanism"]["max_mse_ratio"] and cb["ci95"][1] < 1.0)
+        e["C_vs_B_criterion"] = bool(cb["mse_ratio"] is not None and cb["mse_ratio"] <= D["mechanism"]["max_mse_ratio"] and cb["ci95"][1] < 1.0)
         ba = e["B_vs_A"]
         e["generic_pass"] = bool(ba["mse_ratio"] is not None and ba["mse_ratio"] <= D["mechanism"]["max_mse_ratio"] and ba["ci95"][1] < 1.0)
         cd = e["C_vs_D"]
         e["semantic_attribution_pass"] = bool(cd["mse_ratio"] is not None and cd["ci95"][1] < 1.0)
-        loc = [k for k, x in {**{f"roi:{r}": e["C_vs_B_rois"][r] for r in D["localized"]["rois"]},
-                              **{f"comp:{k}": e["C_vs_B_components"][k] for k in D["localized"]["components"]}}.items()
-               if x["mse_ratio"] is not None and x["mse_ratio"] <= D["mechanism"]["max_mse_ratio"] and x["ci95"][1] < 1.0]
+        e["mechanism_pass"] = e["C_vs_B_criterion"] and e["semantic_attribution_pass"]
+        e["C_vs_D_rois"] = {roi: compare(data, recs, dec, c, d, 4, BOOT + 600 + 10 * i, roi) for roi in D["localized"]["rois"]}
+        e["C_vs_D_components"] = {k: compare(data, recs, dec, c, d, 4, BOOT + 700 + 10 * i, k.split("_", 1)[1], k.split("_", 1)[0])
+                                  for k in D["localized"]["components"]}
+        okr = lambda x: x["mse_ratio"] is not None and x["mse_ratio"] <= D["mechanism"]["max_mse_ratio"] and x["ci95"][1] < 1.0
+        okd = lambda x: x["mse_ratio"] is not None and x["ci95"][1] < 1.0
+        loc = [f"roi:{r}" for r in D["localized"]["rois"] if okr(e["C_vs_B_rois"][r]) and okd(e["C_vs_D_rois"][r])]
+        loc += [f"comp:{k}" for k in D["localized"]["components"] if okr(e["C_vs_B_components"][k]) and okd(e["C_vs_D_components"][k])]
         e["localized_passes"] = loc
         mech[tg] = e
     res["matched"] = mech
@@ -274,7 +279,7 @@ def main(root):
         verdict = "NOT_SUPPORTED"
     res["verdict_inputs"] = {"decision_views_qualified": len(dec), "decision_set_ok": dec_ok, "integrity": integ, "camera_identity": ident,
                              "timing_exclusivity": excl, "mechanism_all": allp("mechanism_pass"), "generic_all": allp("generic_pass"),
-                             "semantic_attribution_all": allp("semantic_attribution_pass"), "route_static_all": route_static,
+                             "semantic_attribution_all": allp("semantic_attribution_pass"), "C_vs_B_criterion_all": allp("C_vs_B_criterion"), "route_static_all": route_static,
                              "frontier_vs_B_all": front_b, "contract_C_all": cpass, "localized_common": loc_all,
                              "edited": {"qualifying": qed, "claim_allowed": len(qed) >= D["min_qualified_edited_states"]}}
     res["verdict"] = verdict

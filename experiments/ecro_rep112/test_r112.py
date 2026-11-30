@@ -134,6 +134,41 @@ def main():
         errs.append(float(np.abs(got - want).max() / max(np.abs(want).max(), 1e-12)))
     exact = float(np.mean([e < 1e-6 for e in errs]))     # host float64 ray vs program float32 ray: patch-border pixels may differ
     res["T7_lookup"] = {"pixels": len(xs), "fraction_exact": exact, "max_rel_err": max(errs), "pass": exact >= 0.95}
+    # T8 single-pass readout (B and Bq in one guide pass) == separate passes; keep_bq update == plain update + Bq replica
+    rows = SQ.rows()
+    eng.set_state(rows[0]["geom"], rows[0]["lights"][0])
+    B_plain = eng.B.clone()
+    Bq_rep, Bqd_rep = eng.bq_table()
+    eng.state = None
+    eng.set_state(rows[0]["geom"], rows[0]["lights"][0], keep_bq=True)
+    two = eng.readout(cam["H1"], 4, table_q=eng.Bqd)
+    one_b = eng.readout(cam["H1"], 4)["R1"]
+    one_q = eng.readout(cam["H1"], 4, table=Bqd_rep)["R1"]
+    res["T8_readout_and_update"] = {"B_equal": bit(B_plain, eng.B), "Bq_equal_replica": bit(Bq_rep, eng.Bq),
+                                    "R1_single_pass": bit(two["R1"], one_b), "Rq_single_pass": bit(two["Rq"], one_q)}
+    res["T8_readout_and_update"]["pass"] = all(res["T8_readout_and_update"].values())
+    # T9 matched-arm CUDA graph == eager (dev0 weights when present), descriptors from a real frame
+    import recon_r112 as RP
+    import recon_r111 as RC
+    import devB_r112 as DB
+    t9 = {}
+    for a in RP.ARMS:
+        p_ = K.OUT / "models" / f"dev0_{a}.pt"
+        if not p_.exists():
+            continue
+        cd = RP.load(p_, a)
+        comps, m2 = eng.frame_inst(cam["H1"], 4, K.seed("test", 5, 0, 0))
+        g1 = DB.g1_of(comps, m2, 4)
+        rd = {"r1": two["R1"], "rq": two["Rq"], "r1p": two["R1"], "rqp": two["Rq"]}
+        low, high = RC.raw_low_high(comps)
+        lo, hi = cd.spatial_desc(low, high, torch.full((512, 512), 4.0, device="cuda"), two, g1, rd)
+        y = RP.GraphRep(cd, 512 * 512).run(low, high, 4, two, m2, two["R1"], two["Rq"])
+        t9[a] = float((y - (lo + hi)).abs().sum() / (lo + hi).abs().sum())
+        # constant field: a constant LOW / HIGH stays constant (normalized, non-negative kernels)
+        cst = torch.full_like(low, 0.7)
+        lo2, hi2 = cd.spatial_desc(cst, cst, torch.full((512, 512), 4.0, device="cuda"), two, torch.zeros_like(g1), rd)
+        t9[f"{a}_constant_max_dev"] = float(max((lo2 - 0.7).abs().max(), (hi2 - 0.7).abs().max()))
+    res["T9_graph_and_constant"] = {"cases": t9, "pass": bool(t9) and all(v <= 1e-3 for k, v in t9.items())}
     res["all_pass"] = all(v["pass"] for k, v in res.items() if k.startswith("T"))
     C.write(out / "tests.json", res)
     print("TESTS", json.dumps({k: v.get("pass") for k, v in res.items() if k.startswith("T")}), "ALL", res["all_pass"], flush=True)

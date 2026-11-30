@@ -48,8 +48,8 @@ def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 
-def main(smoke):
-    out = K.OUT / ("final_smoke" if smoke else "final") / "timing"
+def main(smoke, tag_override=None, out_override=None):
+    out = out_override or (K.OUT / ("final_smoke" if smoke else "final") / "timing")
     out.mkdir(parents=True, exist_ok=True)
     eng0, audit = SA.setup()
     eng = I.InstEngine(eng0.rt, eng0.Bd, eng0.B)
@@ -61,14 +61,14 @@ def main(smoke):
     s1 = (rows[1]["geom"], rows[0]["lights"][0])
     eng.set_state(*s0, keep_bq=True)
     C.write(out / "admission_timing.json", audit)
-    tag = "smoke" if smoke else P["training"]["tags"][0]
+    tag = tag_override or ("smoke" if smoke else P["training"]["tags"][0])
     r3g = AR.R3Graph(r3_r111.load_r3())
     s111a = RC.GraphCandidate(RA.load_candidate(A.OUT / "models" / "S111A_r0.pt", "fullres"), W * W, False)
     rep = {a: RP.GraphRep(RP.load(K.OUT / "models" / f"{tag}_{a}.pt", a), W * W) for a in ("A", "B", cand)}
     use = ("R0", "R3", "S111A", "A", "B", cand)
     v0 = E.cam_dict(C.P["views"]["V0"])
-    warm, rounds = (1, 3) if smoke else (5, 30)
-    grid = [1, 4] if smoke else P["quality"]["spp_grid"]
+    warm, rounds = (1, 3) if smoke else ((3, 12) if tag_override else (5, 30))
+    grid = [1, 4] if smoke else ([4] if tag_override else P["quality"]["spp_grid"])
     sd = lambda reg, slot, i: K.seed("smoke" if smoke else "timing", reg, slot, i % 1000)
     sync = E.sync
 
@@ -221,5 +221,6 @@ def main(smoke):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--dev-probe", default=None, help="Stage C cost probe with development weights <tag> (4 spp, 12 rounds) -> OUT/stageB/timing_<tag>")
     a = ap.parse_args()
-    main(a.smoke)
+    main(a.smoke, a.dev_probe, (K.OUT / "stageB" / f"timing_{a.dev_probe}") if a.dev_probe else None)
