@@ -1,0 +1,80 @@
+{
+ "batch": "WL117 - ECRO Runtime Optimization and Architectural Cost Attribution (regular numbered batch, owner brief 2026-11-30)",
+ "branch": "ecro_lr3_adapter (no new branch / worktree)",
+ "frozen_before": "any optimised-candidate correctness result and any primary timing (this file, the runtime, the tests and the benchmark definitions are committed first)",
+ "scope": {
+  "changes_only": "execution organisation, data residency, scheduling / replay, equivalent numerical implementation (fp32 reassociation), intermediate materialisation, exact sparse / dense alternatives, exact caching / invalidation, adapters, profiling",
+  "unchanged": "model86 / 113 / 115 architectures, parameter counts and weights; ER / SDM; LOW / HIGH ownership; source encoding; relation-state semantics; spatial / angular resolution; descriptors; CAR-16 support and activation; full-depth targets; estimators; references; thresholds; all historical checkpoints and verdicts",
+  "forbidden_for_the_primary_speedup": "TF32 or other reduced precision, pruning / importance omission, stale factor reuse, low-rank compression, approximate selective factor updates, rank / hidden / round / ray-count / resolution changes, retraining"
+ },
+ "machines": {
+  "primary_timing": "LabServer69 RTX 3090 24 GB (driver 550.54.15; the WL101 hardware) on uncontended intervals only; launching there needs the owner's explicit confirmation (standing rule). If the owner names another GPU, that is recorded as an execution amendment before primary timing.",
+  "development": "local RTX 5080 (short correctness / compile checks only; never primary timing) and LabServer69 when idle",
+  "stacks": {
+   "WL117_runtime": "Mitsuba >= 3.7 / Dr.Jit >= 1.1 (dr.freeze): LabServer69 Mitsuba 3.8.0 / Dr.Jit 1.3.1 (~/rest_dyn101/external/mi_3.8.0, libatomic from mi39_libs) with the 8dna26 venv torch 2.3.1+cu121; local Mitsuba 3.9.1 / Dr.Jit 1.5.0 (external/mi39_dyn101) with .venv-cu128 torch 2.8",
+   "B1_orig_LR3": "the WL114C evaluation stack: TransGI venv Mitsuba 3.6.4 / Dr.Jit 1.0.5 / torch 2.6 (renderer-stack control)",
+   "B1_orig_scene86": "WL101 arm A stack: Mitsuba 3.5.1 / Dr.Jit 0.4.6 / torch 2.3.1"
+  }
+ },
+ "baselines": {
+  "B0": "historical WL101 optimised implementation and its LabServer69 numbers (authenticated from results/ecro_dyn101/evidence69; not re-measured as B0)",
+  "B1": "current reference execution of the same checkpoint: LR3 = eval114a / eval114c path (eager Dr.Jit, numpy host reductions, host table hand-off, original model86); scene86 = WL101 arm A (common101.FrozenECRO); WL115 = cost115 path. Measured on the WL117 stack (attribution) and, where available, on the original stack (renderer-stack control)",
+  "B2": "shared optimised runtime before targeted generator work: dr.freeze programs with explicit inputs, GPU-resident relation state, GPU source reduction, DLPack hand-off, image on the GPU; original model code for the generator (scene86: rt101 unchanged)",
+  "B3": "final qualified runtime: B2 + gen117 (+ CUDA-graph replay where qualified) + any further qualified change",
+  "B4": "isolated ablations of B3 mechanisms (graph off, split heads off, sparse Ft, row chunking, freeze off)"
+ },
+ "workloads": {
+  "F1_scene86": "WL101 SEL, V_SSS_TOUR, V_NEAR_TOUR, V_SSS_ANIM with the WL100 checkpoints (results/ecro_material100/{sss,near}/model.pt, sha256 sss 2d9cb580..., near b3550787...), the WL101 sequences (seq101.workload), 512 x 512; B_sel / B_full / B3_full / B3_sel",
+  "F2_LR3": "Living Room 3 scene_transgi.xml (LF sha256 62583fb9...), camera V0 640 x 360 (WL114C evaluation resolution), scene area light SceneLights(64), relation state of geometry.npz (WL114A), checkpoint WL114C VDEN F_10202 (sha256 3efd1573..., fixed prospectively); F_10203 / F_10208 for checkpoint-independence and correctness controls; no new animation, displacement or light sequence",
+  "F3_representations": "WL113 / WL114 / WL115 SSS sphere room fixture F0 (N = 1,270): coarse OB1, dense 4 x 4 B1, CAR-16 CAR1 (results/ecro_fd114/primary/stageC/{OB1,B1}, results/ecro_sr115/primary/stageC/CAR1), the cost115 edit (sphere to (0.9, 0.4), 1 cm gap)",
+  "F4_operating_points": "scene86: 512^2 x 1, 512^2 x 4, 1024^2 x 1; LR3: 640 x 360 x 1 and x 4; converged readouts reported separately",
+  "G_scaling": "seq101.refine(s) s = 1, 1.5, 2, 3 (N = 1,270 / 2,802 / 5,080 / 11,430; synthetic patch-density timing diagnostics with the same WL100 checkpoint; quality not qualified at s != 1) and LR3 N = 8,051 (real scene)"
+ },
+ "lifecycle_definitions": {
+  "output_completion": "the rendered device output (per-pixel e1 / e2 / hl sums and the RGB image e1 + e2 + hl on the GPU) is valid and available to its next consumer (Dr.Jit eval + thread sync + torch view); host download reported separately when measured",
+  "LR3_init": "cold: scene load, patch tables (host MeshGeom), model load, relation state (stored WL114A rays as in eval114c; recomputed variant reported separately), source, generator + table (incl. dr.freeze recording / CUDA-graph capture), hand-off, first frame",
+  "LR3_static_frame": "frame from a valid cached table (LOW + table lookup + image accumulation)",
+  "LR3_source_update": "re-encode the (unchanged) scene light, cached geometry factors, apply, hand-off, frame: a cost measurement of the source path; LR3 gets no new light sequence",
+  "LR3_full_recompute": "same-geometry recomputation of every relation ray, source, form factors, generator, apply, hand-off, frame: an explicitly labelled cost diagnostic, NOT a geometry-edit result and NOT evidence of LR3 geometry reuse",
+  "scene86_dynamic_frame": "WL101 definition (geometry update + relation update + light + source + generator + apply + hand-off + frame), B_sel (dirty re-trace) and B_full (full rebuild) separately"
+ },
+ "measurement": {
+  "primary_runs": "minimally instrumented: one sync (Dr.Jit sync_thread + torch.cuda.synchronize) before and after each lifecycle operation, perf_counter wall time; no per-substage events",
+  "profile_runs": "separate instrumented runs: CUDA events between generator substages (gen117.profile / reference_profile), Dr.Jit kernel_history (count, GPU ms) per Dr.Jit program, torch.profiler (kernel count, CUDA time, launch overhead) for the generator; never summed into end-to-end wall time",
+  "warmup": "cold first call reported separately (compile / freeze recording / graph capture); then 5 discarded warm repetitions",
+  "repetitions": "LR3: 200 per operation and operating point (static frame), 100 (source update), 50 (full recompute); scene86: WL101 sequences (24 timed events, 48 for ANIM; 4 warm-up events); WL115: 50 generator, 50 frame, 20 edit-to-table",
+  "statistics": "median, p95, p99 (p99 only with >= 100 samples), min, max; every valid sample kept; failures and incidents (compile, allocation spikes, paging) recorded",
+  "contention_policy": "before each primary block: nvidia-smi shows no other compute process and utilisation < 5 % for 10 s; the same check after the block; a block with another process appearing is re-run once and, if contended again, reported as CONTENDED (excluded from primary claims)",
+  "memory": "torch max_memory_allocated / reserved per operation (reset before), nvidia-smi used delta, Dr.Jit malloc statistics where available; resident vs temporary separated by persistent tensor inventory",
+  "seeds": "frames: seed * 1000003 (+ launch); static timing frames 9500 + j; correctness frame 4000; converged readouts 5001 / 5002 (b = 4)"
+ },
+ "correctness": {
+  "tolerances": {
+   "geometry_abs": 1e-6,
+   "relation_mismatch_frac": 1e-4,
+   "source_max_rel": 1e-5,
+   "factor_rel_l1": 1e-5,
+   "table_rel_l1": 1e-4,
+   "table_max_rel": 1e-2,
+   "superposition_rel_l1": 1e-5,
+   "frame_mean_rel": 1e-4,
+   "note": "WL101 tolerances where they exist (state mismatch 1e-4, table rel L1 1e-4 / max rel 1e-2, source max rel 1e-5, frame mean rel 1e-4); new: factors rel L1 1e-5, superposition 1e-5, geometry 1e-6 m. max_rel uses a denominator floor of 1e-6 x max|reference| (near-zero entries). Floating-point reduction-order differences are legitimate within these tolerances; bitwise identity is reported where it holds"
+  },
+  "tests": "test117_lr3.py T1-T8 (geometry, relation, source, table / factors, graph, linearity / zero / non-negativity, frame, converged readout vs the WL114C server readouts); scene86 / WL115 equivalents in test117_sss.py",
+  "failure_rule": "a mechanism failing a tolerance is removed from the qualified runtime and recorded as a rejected optimisation; tolerances are not relaxed"
+ },
+ "objectives": {
+  "frame_ms": {"optimal": 10, "preferred": 15, "acceptable": 20},
+  "note": "owner's performance objectives; reported per qualified operating point; never redefined after results; raw frames exclude denoising"
+ },
+ "attribution_classes": "A demonstrated avoidable implementation cost; B representation-dependent execution cost; C architecture-dependent cost (dependency / algorithmic / scaling evidence); D unresolved",
+ "budget": {
+  "development": "<= 3 GPU-h (local short checks + LabServer69 when idle)",
+  "primary": "<= 4 GPU-h uncontended on the primary GPU",
+  "peak_memory": "<= 12 GB per process",
+  "optimisation_rounds": "<= 4 bottleneck-driven rounds after the first profile",
+  "stop": "a path exceeding its budget, failing correctness or requiring an operator / representation change stops and is reported; other valid paths continue"
+ },
+ "R3": "equal-time external comparison NOT_RUN unless every aligned condition is satisfied (not planned)",
+ "do_not": "retrain; change weights; adopt VDEN; touch WL116B, NeLT, TransGI, denoiser or other jobs; merge Denoise_Reconstructor; add LR3 animations / light sequences; delete evidence; change gates; launch a successor batch"
+}
