@@ -24,6 +24,7 @@ mi.set_variant(os.environ.get('XDT_VARIANT', 'cuda_ad_rgb'))
 LIGHT = {'A': [0.0, 1.2, 1.4], 'B': [0.9, 1.6, 0.6], 'C': [0.0, 1.6, 0.0]}
 CAM = {'A': ([0.0, 0.35, 1.6], [0.0, 0.3, -0.3]), 'B': ([0.0, 1.0, 1.7], [0.0, 0.25, 0.0]), 'C': ([1.2, 1.1, 1.2], [0.0, 0.0, 0.0])}
 RADIANCE = 60.0
+CHUNK = 1024
 
 
 def material(variant):
@@ -66,9 +67,12 @@ def render(out, fix, variant, integ, spp, seed, res=512, light='area'):
     fn = out / f'{fix}_{variant}_{light}_{integ}_spp{spp}_s{seed}.npy'
     if fn.exists():
         return fn
-    sc = mi.load_dict(scene_dict(fix, variant, integ, spp, seed, res, light))
-    t0 = time.perf_counter()
-    img = np.array(mi.render(sc, spp=spp, seed=seed), dtype=np.float32)
+    chunk = min(spp, CHUNK)                                 # passes of <= CHUNK spp (memory), independent per-pass seeds
+    sc = mi.load_dict(scene_dict(fix, variant, integ, chunk, seed, res, light))
+    t0 = time.perf_counter(); acc = np.zeros((res, res, 3), np.float64)
+    for k in range(spp // chunk):
+        acc += np.array(mi.render(sc, spp=chunk, seed=seed * 100003 + k), dtype=np.float64)
+    img = (acc / (spp // chunk)).astype(np.float32)
     np.save(fn, img)
     with open(out / 'render_log.jsonl', 'a') as f:
         f.write(json.dumps({'file': fn.name, 'fixture': fix, 'variant': variant, 'light': light, 'integrator': integ, 'spp': spp, 'seed': seed, 'res': res,
