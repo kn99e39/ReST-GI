@@ -58,6 +58,10 @@ The sequence below defines **questions, dependencies, controls and exit decision
   - *Update 2026-11-29 (WL114A, LR3 learned stages run locally after the Mitsuba 3.6.4 adapter port):*
     - **Frozen verdict: NOT EVALUABLE (collapse).** The matched D6 arm collapsed in both seeds (early training instability).
     - **Descriptive:** the one full-depth arm that trained (K* = 96) reproduces its own oracle (learned error 0.003 LDR RMSE) and reaches GI LDR RMSE 0.0157 vs Ref-65. For comparison, the D6 oracle is 0.0998 and the 96-event physical render is 0.0141.
+    - *WL114B (2026-11-30, diagnostic):* the collapse is an optimisation failure of the train102 recipe on LR3, not a representation limit.
+      - Exactly-zero-target cells (35–45 % of cells), with a near-zero OWN denominator, drive the output down by orders of magnitude during the warm-up. Steps near peak learning rate then kill the softplus heads.
+      - Over 2,000 steps and 12 runs per variant: excluding zero cells or raising the denominator floor gives 0 collapses; lower lr or a longer warm-up gives 1 / 24; Adam eps gives no change (V0 6 / 12).
+      - No recipe is adopted, and the WL114A verdict is preserved.
 - *Update 2026-11-27 (WL115; gate still NOT_RESOLVED; R3 and R9 not run):*
   - **Spatial.** A geometry-adaptive refinement (CAR-16: 16×16 on about 5 % of cells near other objects) removes most of the localised near-contact error. This holds in the oracle and in learned ECRO on independent and fresh configurations: R1L windows −64 to −82 %, innermost ring and lifted bias about −40 %. Dynamic R7 tracking now passes.
   - **Not resolved.** A broad +2–2.6 % near over-brightness remains under the uniform measure at any spatial resolution. It is the within-bin angular measure on the contact patches, so the approved 3 % contract still fails. The learned candidate's frozen H2 is INCONCLUSIVE.

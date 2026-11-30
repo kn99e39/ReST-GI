@@ -1,0 +1,10 @@
+{
+ "batch": "WL114B",
+ "files": {
+  "living_room_3_ECRO_training_collapse_count_by_recipe_change.png": "ca58130a5bdf282ee8e10b249e1e168930004dceb36e157d028e3a572036e4ce",
+  "living_room_3_ECRO_original_recipe_collapse_timeline.png": "b6a03006fa2acef87d69e3a456e09624b1c90e21c9444a6809359d1822aa3542",
+  "wl114b_summary.json": "copy of results/ecro_lr3_114b/server/summary.json (written by experiments/ecro_lr3_114b/summ114b.py)"
+ },
+ "source": "LabServer69 ~/rest_wl114b/results (72 result_*.json + steps_*.jsonl), fetched to results/ecro_lr3_114b/server/",
+ "code": "experiments/ecro_lr3_114b/diag114b.py at ca481886; chain114b.sh at 0df5e2d5"
+}
