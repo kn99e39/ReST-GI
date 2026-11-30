@@ -62,13 +62,13 @@ for split in ('train', 'val'):
                 l, _ = own_losses(torch.zeros_like(t2), torch.zeros_like(th), t2, th, gf); fin &= all(bool(torch.isfinite(x)) for x in l)
 R['T4_min_light_mean'] = min(mins); R['T4_ok'] = bool(min(mins) > 0 and fin)
 man = json.loads(manp.read_text())['dataset']; bad = []
-for rel, h in man.items():
-    if rel.startswith('test/'):
-        continue
+inputs = [r for r in man if r.startswith(('train/', 'val/')) or r in ('geometry.npz', 'geometry.json')]   # every file training reads
+for rel in inputs:
     p = data / rel
-    if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != h:
+    if not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest() != man[rel]:
         bad.append(rel)
-R['T5_dataset_files_checked'] = sum(1 for r in man if not r.startswith('test/')); R['T5_mismatch'] = bad; R['T5_ok'] = not bad
+R['T5_training_input_files_checked'] = len(inputs); R['T5_mismatch'] = bad; R['T5_ok'] = not bad
+R['T5_non_input_files_absent'] = [r for r in man if r not in inputs and not (data / r).exists()]   # e.g. generation timing json, test split
 
 
 def init_hash(seed):
