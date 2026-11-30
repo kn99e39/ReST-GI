@@ -82,11 +82,11 @@ class Ctx116(A2.CtxA2):
 
     # ------------------------------------------------------------------ joint construction over patch chunks
     def construct_j(self, lights, n_sub, seed, Kk, Ka, pids, chunk, b=1, verbose=False):
-        """tracerA2_115.construct_ka on chunks of `pids` (chunk c uses seed * 16 + c). Returns (w [P, K2, NB, NA, 2] uint8 per parity,
+        """tracerA2_115.construct_ka on chunks of `pids` (chunk c uses seed * 16 + c). Returns (w [P, K2, NB, NA, 2] uint16 per parity,
         S [P, K2, NB, NA, 3, 2] float32 HIGH sums per parity, diag)."""
         pids = np.asarray(pids, np.int64)
         P_ = len(pids); NSK = Kk * Kk; NA = Ka * Ka
-        W = np.zeros((P_, NSK, NB, NA, 2), np.uint8); Sm = np.zeros((P_, NSK, NB, NA, 3, 2), np.float32)
+        W = np.zeros((P_, NSK, NB, NA, 2), np.uint16); Sm = np.zeros((P_, NSK, NB, NA, 3, 2), np.float32)
         diag = {'mismatch': 0., 'counted': 0., 'launches': 0, 'seconds': 0., 'chunks': []}
         for ci, c0 in enumerate(range(0, P_, chunk)):
             sub = pids[c0:c0 + chunk]
@@ -94,7 +94,7 @@ class Ctx116(A2.CtxA2):
             for p in (0, 1):
                 if f'w{p}' not in acc:                             # n_sub / b = 1 launch: parity 1 empty
                     continue
-                W[c0:c0 + len(sub), ..., p] = acc[f'w{p}'].astype(np.uint8)
+                W[c0:c0 + len(sub), ..., p] = acc[f'w{p}'].astype(np.uint16)   # uint16: WL116A budgets up to 1,024 per slot
                 for c in range(3):
                     Sm[c0:c0 + len(sub), ..., c, p] = acc[f'HF{p}{c}'].astype(np.float32)
             for k_ in ('mismatch', 'counted', 'launches', 'seconds'):

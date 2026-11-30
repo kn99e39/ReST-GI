@@ -30,7 +30,7 @@ if [ "$SEL" = "None" ]; then say "STOP STOP_COMPRESSION_INADEQUATE (no ladder ru
 if [ "$(basename "$ROOT")" = "primary" ] && [ ! -e "$HERE/protocol/stageB_selection.json" ]; then
   cp "$ROOT/analysis/stageB_decision.json" "$HERE/protocol/stageB_selection.json"
   git -C "$REPO" add "experiments/ecro_sa116/protocol/stageB_selection.json" && \
-  git -C "$REPO" commit -q -m "WL116 Stage B mechanical selection: $SEL (frozen rule s1-s5 on SELECTION; recorded by the chain before any Stage C independent evidence)
+  git -C "$REPO" commit -q -m "${WL116_TAG:-WL116} Stage B mechanical selection: $SEL (frozen rule s1-s5 on SELECTION; recorded by the chain before any Stage C independent evidence)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" || fail "selection commit"
 fi

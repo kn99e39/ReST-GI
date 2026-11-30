@@ -31,14 +31,14 @@ geometry_valid, light_valid, rule_cam, contact_valid = C115.geometry_valid, C115
 gdigest = C115.gdigest
 WL114_ROOT = C115.WL114_ROOT
 WL115_ROOT = REPO / 'results' / 'ecro_sr115' / 'primary'
-ROOT = REPO / 'results' / 'ecro_sa116' / ('dev' if DEV else 'primary')
+ROOT = REPO / 'results' / os.environ.get('WL116_RESULTS', 'ecro_sa116') / ('dev' if DEV else 'primary')   # WL116A: WL116_RESULTS=ecro_sa116a
 
 # ------------------------------------------------------------------------------------------------ resolutions (Stage A, frozen)
 K_FINE = 16              # spatial children per patch side on the support (CAR-16 resolution; Q16R ~ Q32R in WL115 Stage A)
 KA_FINE = 8              # angular sub-bins per bin side: the ONE predeclared further level beyond the WL115 A2 4 x 4 (Ka = 8)
-N_J = dv(64, 2)          # proposals per (child, bin, sub-bin) slot at Ka = 8 (= 4,096 per (child, bin), 256 per Ka = 4 sub-bin)
-CHUNK = dv(8, 16)         # support patches per construction launch group (full-scale probe: 8 patches, b = 2 -> peak 7.6 GB, 84 patches in 223 s; 16 patches -> 13.6 GB, WDDM paging)
-CON_B = dv(2, 1)          # proposals per slot per launch
+N_J = int(os.environ.get('WL116_NJ', dv(64, 2)))   # WL116A: noise-qualified budget via WL116_NJ;         # proposals per (child, bin, sub-bin) slot at Ka = 8 (= 4,096 per (child, bin), 256 per Ka = 4 sub-bin)
+CHUNK = int(os.environ.get('WL116_CHUNK', dv(8, 16)))  #        # support patches per construction launch group (full-scale probe: 8 patches, b = 2 -> peak 7.6 GB, 84 patches in 223 s; 16 patches -> 13.6 GB, WDDM paging)
+CON_B = int(os.environ.get('WL116_CONB', dv(2, 1)))  #         # proposals per slot per launch
 
 # ------------------------------------------------------------------------------------------------ seeds (fixed before any evidence)
 SEED_J_SEL = 11610000          # + 100 i  (SELECTION unique geometries, stageA)
