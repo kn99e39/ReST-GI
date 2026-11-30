@@ -107,6 +107,7 @@ def decompose(fix, variant, light, spp, seed, res=256, chunk=128):
             prev_obj_delta = sampled_delta & is_obj
             all_delta &= sampled_delta
             ray = si.spawn_ray(si.to_world(bs.wo))
+            sampler.schedule_state(); dr.schedule(ray, thr, active, ev0, ev1, prev_delta, prev_obj_delta, all_delta, prev_si, prev_bsdf_pdf); dr.eval()
             if not dr.any(active):
                 break
         acc += np.array(buf, np.float64).reshape(-1, 3)

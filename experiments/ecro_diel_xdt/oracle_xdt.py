@@ -110,6 +110,8 @@ def walk(scene, obj, sampler, ray, thr, ev1, prev_obj_delta, active, on_contrib,
         thr *= bw; active &= dr.any(dr.neq(bw, 0.0))
         prev_si = si; prev_pdf = bs.pdf; prev_delta = sd; prev_obj_delta = sd & is_obj; first = Bool(False)
         ray = si.spawn_ray(si.to_world(bs.wo))
+        # evaluate the loop state every depth: small per-depth kernels reused across depths (no 64-depth mega-kernel compile)
+        sampler.schedule_state(); dr.schedule(ray, thr, active, ev1, prev_delta, prev_obj_delta, prev_si, prev_pdf); dr.eval()
         if not dr.any(active):
             break
 
@@ -228,6 +230,8 @@ def walk_readout(scene, obj, floor, sampler, ray, L, T, TU, pix, bufR, bufU, buf
         thr *= bw; active &= dr.any(dr.neq(bw, 0.0))
         prev_si = si; prev_pdf = bs.pdf; prev_delta = sd; prev_obj_delta = sd & is_obj; first = Bool(False)
         ray = si.spawn_ray(si.to_world(bs.wo))
+        # evaluate the loop state every depth: small per-depth kernels reused across depths (no 64-depth mega-kernel compile)
+        sampler.schedule_state(); dr.schedule(ray, thr, active, ev1, prev_delta, prev_obj_delta, prev_si, prev_pdf); dr.eval()
         if not dr.any(active):
             break
 
