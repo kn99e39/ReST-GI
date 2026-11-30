@@ -1,0 +1,279 @@
+{
+ "id": "bitterli_dining_room_mitsuba3",
+ "kind": "archive",
+ "source": {
+  "id": "bitterli_dining_room_mitsuba3",
+  "kind": "archive",
+  "url": "https://benedikt-bitterli.me/resources/mitsuba/dining-room.zip",
+  "page": "https://benedikt-bitterli.me/resources/",
+  "note": "authentication archive: compared against the DNR / NVF dining-room and the TransGI-Reproduction-data copy"
+ },
+ "script": "datasets/external_benchmarks/acquire_external.py",
+ "run_utc": "2026-11-30T08:00:51+00:00",
+ "first_acquired_utc": "2026-11-30T07:53:02+00:00",
+ "final_url_at_acquisition": "https://benedikt-bitterli.me/resources/mitsuba/dining-room.zip",
+ "http_headers": {
+  "content-type": "application/zip",
+  "content-length": "29930707",
+  "last-modified": "Thu, 21 Jul 2022 08:58:38 GMT",
+  "etag": "\"62d9153e-1c8b4d3\""
+ },
+ "archive": {
+  "file": "original/bitterli_dining_room_mitsuba3/archive/dining-room.zip",
+  "bytes": 29930707,
+  "sha256": "46425c5a38efc1678049aa7f853caae5789b4c61a9f771ca3d870b1a0335c2cc"
+ },
+ "zip_test": "ok",
+ "zip_members": 61,
+ "zip_uncompressed_bytes": 51154895,
+ "files": {
+  "dining-room/LICENSE.txt": {
+   "bytes": 524,
+   "sha256": "444ec548898cdb2bdc7faf668e663af94f34879691d75e5bdb16b34e8bb44e97"
+  },
+  "dining-room/models/Mesh000.obj": {
+   "bytes": 4286,
+   "sha256": "31b5b5babec0ad99cc9d349f2090fe0d68bbf67aa86acd5bc696fc8b172b5984"
+  },
+  "dining-room/models/Mesh001.obj": {
+   "bytes": 34537,
+   "sha256": "3c3094304e58a14ae5774ec511de932219275e0ffb60e79cafa286f75c0d4ae6"
+  },
+  "dining-room/models/Mesh002.obj": {
+   "bytes": 675286,
+   "sha256": "184f7186d127b7bf183ac5cf952b613f56a1338be8697514f6a389b64be873a5"
+  },
+  "dining-room/models/Mesh003.obj": {
+   "bytes": 1595603,
+   "sha256": "2ab20579a9b83ac9cf1c0852b4f67c690ef608d8d39efe79b500b18b00886e97"
+  },
+  "dining-room/models/Mesh004.obj": {
+   "bytes": 183547,
+   "sha256": "5d6caed2d4bd5cd59abb703fa8761db4de4d65672184ffe7e1178636e5f81e50"
+  },
+  "dining-room/models/Mesh005.obj": {
+   "bytes": 16922,
+   "sha256": "572dbff860b9eac560d6e62c674148582d742e2d0dd215c0b36f3da0a5d15fda"
+  },
+  "dining-room/models/Mesh006.obj": {
+   "bytes": 576,
+   "sha256": "a9228fba4b47caed4e963928f6a93a3ceeac00b809424b03e27b7aa96d4413df"
+  },
+  "dining-room/models/Mesh007.obj": {
+   "bytes": 366485,
+   "sha256": "52a54c2ec679cd6e900da63d13787ecfaa74ccab074261f5134c3606a822a507"
+  },
+  "dining-room/models/Mesh008.obj": {
+   "bytes": 550555,
+   "sha256": "cfea14ac272bff9854a671623876b17f87c183ed2849518d9975a6c3726039ef"
+  },
+  "dining-room/models/Mesh009.obj": {
+   "bytes": 182288,
+   "sha256": "a40416c299b1f85941c86189e7d2eb0f28c9ff7b01c945109b0991cc25f3d06c"
+  },
+  "dining-room/models/Mesh010.obj": {
+   "bytes": 1161901,
+   "sha256": "735ebabeaadb13ae89ec09b2a63a2c1fa00eefcddd778ef5d1049c707b69d313"
+  },
+  "dining-room/models/Mesh011.obj": {
+   "bytes": 782251,
+   "sha256": "05a1668160f7865219ad3ae9bb739bf8aad5258c0cc74edad3d4857c9f5c114e"
+  },
+  "dining-room/models/Mesh012.obj": {
+   "bytes": 53062,
+   "sha256": "2cbf9ea682d6e2d674882559b20bc8b2cf2e686c4d3997fa316d1cd33968c23f"
+  },
+  "dining-room/models/Mesh013.obj": {
+   "bytes": 85881,
+   "sha256": "84e4e7bd876180e790b9031098fb2939c5fb6688339c87ac3ae403c601e07688"
+  },
+  "dining-room/models/Mesh014.obj": {
+   "bytes": 16922,
+   "sha256": "c4e2ecd195b55cfca3c480bebf82d3c728b263e4752d9d82ca54669cb91bce30"
+  },
+  "dining-room/models/Mesh015.obj": {
+   "bytes": 266900,
+   "sha256": "b051eb8e5de4c1dffeb9d8cc6c4c22f4e210daab8aa0407a10669e32956a6691"
+  },
+  "dining-room/models/Mesh016.obj": {
+   "bytes": 77463,
+   "sha256": "0aa3ce7bb0511e27f862211abf657f410aec83bedf87677f0c51725541c05631"
+  },
+  "dining-room/models/Mesh017.obj": {
+   "bytes": 268580,
+   "sha256": "87f0e2e1135f31035eb949e67c2bd63d65b18e4eb9737490b968dbcbb16e176c"
+  },
+  "dining-room/models/Mesh018.obj": {
+   "bytes": 183547,
+   "sha256": "f37023a77380682ad7a8201a45d7d133413122971633f279975a0b5ced0e8650"
+  },
+  "dining-room/models/Mesh019.obj": {
+   "bytes": 53062,
+   "sha256": "51783ae81438ba513c719f1fa6f1e61b61c908ece473d8e2951483ed56f7c781"
+  },
+  "dining-room/models/Mesh020.obj": {
+   "bytes": 78231,
+   "sha256": "5bcd277a4419f8d240f4bd9e6a5d4c1014694148bef19d7724d24ef9b0dd1677"
+  },
+  "dining-room/models/Mesh021.obj": {
+   "bytes": 66512,
+   "sha256": "7b4d8b6fe19a31a148b340b470c8591a808693ec01ce898ff79e9cf24e17daa8"
+  },
+  "dining-room/models/Mesh022.obj": {
+   "bytes": 1158975,
+   "sha256": "e989eb220bc347b3c909104b83ccfeeac9e24f43618219f0d18427ec56f183f3"
+  },
+  "dining-room/models/Mesh023.obj": {
+   "bytes": 86458,
+   "sha256": "053cd91a045afcb0cbbd5e2b7a18b9e07b1a79e0f1e221f997243ddf5ff65ee4"
+  },
+  "dining-room/models/Mesh024.obj": {
+   "bytes": 6418,
+   "sha256": "9a85a09269d46b73c767dcd30a5cfc9be20a88c3d2d391bf9e290f8d16f0e99d"
+  },
+  "dining-room/models/Mesh025.obj": {
+   "bytes": 366485,
+   "sha256": "24f0dc0e8f55002eb23bdc0936b3512fbb41521ef2ef21aebd8028047fb82b96"
+  },
+  "dining-room/models/Mesh026.obj": {
+   "bytes": 679393,
+   "sha256": "740657c415c0919ee410e8129826023f010946cc93ea6e7b3ec168c31b905969"
+  },
+  "dining-room/models/Mesh027.obj": {
+   "bytes": 218712,
+   "sha256": "c58cd98f12707a02a931b8047db31ec54c216993b5b307d69e76ba28c277e8c0"
+  },
+  "dining-room/models/Mesh028.obj": {
+   "bytes": 66512,
+   "sha256": "11428afad8045b0855e79734878801b7ff526691d97dc0aa949ede840b4f2c7c"
+  },
+  "dining-room/models/Mesh029.obj": {
+   "bytes": 16778,
+   "sha256": "01d8782d7db6cd93e7b731279626aeb3ab2060d502f6c0963f2648b059434cad"
+  },
+  "dining-room/models/Mesh030.obj": {
+   "bytes": 217970,
+   "sha256": "36712b8b84255d7305954c5301297b49e924f0e220075ebdc052b4f816e67963"
+  },
+  "dining-room/models/Mesh031.obj": {
+   "bytes": 217508,
+   "sha256": "1fb41a10806e330d719dca093f832e42eec85789e3f6c9bd849fa3422fb6ae64"
+  },
+  "dining-room/models/Mesh032.obj": {
+   "bytes": 1165881,
+   "sha256": "bd57f1589bd6f63a442c6ec591ad5ae1fd4d123243455277dc2c42ab8c8f6869"
+  },
+  "dining-room/models/Mesh033.obj": {
+   "bytes": 9154,
+   "sha256": "81662e0e9007e0e470600961b3f0858039d73980ee82cbdfbdc6810943adb703"
+  },
+  "dining-room/models/Mesh034.obj": {
+   "bytes": 218864,
+   "sha256": "593933b0cf671fd8ae87146b13cd13bf30d56aace65cf6403e58675d9f07c2ed"
+  },
+  "dining-room/models/Mesh035.obj": {
+   "bytes": 1287635,
+   "sha256": "69737c461c2e14788ea8f426d44a83214eae9c3051768d8166535045ed6acc85"
+  },
+  "dining-room/models/Mesh036.obj": {
+   "bytes": 1283364,
+   "sha256": "345e7c416b10233d63d48abd038d38100d388f03d1e00630fbe761ac2a5cb500"
+  },
+  "dining-room/models/Mesh037.obj": {
+   "bytes": 679393,
+   "sha256": "6f1690b5e6ebd30746fe3a9749d82da7758891030b038bbd477f4fae66d02237"
+  },
+  "dining-room/models/Mesh038.obj": {
+   "bytes": 1278871,
+   "sha256": "fab14dd478a2e47e16259c481afdffc3cee06708dde777bc277921c21acf8562"
+  },
+  "dining-room/models/Mesh039.obj": {
+   "bytes": 52662,
+   "sha256": "0adbe89e509f421b9dfe8d9bbabbe064c1aedea7904c7c28e08a6e7c2d513518"
+  },
+  "dining-room/models/Mesh040.obj": {
+   "bytes": 217508,
+   "sha256": "74e308b20dad9632da2f56d2b111fb990ae6534e7335f4c34682ae29e5546bb5"
+  },
+  "dining-room/models/Mesh041.obj": {
+   "bytes": 1494,
+   "sha256": "b2bf63f1b6d42f98aff2dee5d1cdc42f146bdb20a5873bedc5915f5cd5c230e6"
+  },
+  "dining-room/models/Mesh042.obj": {
+   "bytes": 218913,
+   "sha256": "112c78ea3a99856d7de474dd4923fe17d06ef17d5ad734074b223f21ac51da9c"
+  },
+  "dining-room/models/Mesh043.obj": {
+   "bytes": 1155854,
+   "sha256": "13e599bcbee8b6994db0e869f05a96ddc64bc09bf330fa0b7c0adb40897edbf0"
+  },
+  "dining-room/models/Mesh044.obj": {
+   "bytes": 1277529,
+   "sha256": "3a5f93bbe2570ec24b8d6e9617b6ade7f12e1b89210fceadc60dbac4254e25d9"
+  },
+  "dining-room/models/Mesh045.obj": {
+   "bytes": 364350,
+   "sha256": "355b23e7efd8eca9157a36bff47155e74268bf21258381fe77a672c37348d1ba"
+  },
+  "dining-room/models/Mesh046.obj": {
+   "bytes": 1165881,
+   "sha256": "b4951e73795cef4104b836944d4725dc79869ea4d572de83f6c05232135a6b53"
+  },
+  "dining-room/models/Mesh047.obj": {
+   "bytes": 1287618,
+   "sha256": "9c4b5648fcfa18269f0047c6bd79a768aec7a83bd01dccb57fb49a579537e0f9"
+  },
+  "dining-room/models/Mesh048.obj": {
+   "bytes": 3929,
+   "sha256": "43adca91acfb7fe5ecc7ca9793a7c7b33eecb28096424abbe3ed256028b5fc1d"
+  },
+  "dining-room/models/Mesh049.obj": {
+   "bytes": 1159736,
+   "sha256": "dc8c4a921f357ad08c3d572ad5c7e08e4d88ab5da91a45a886bfdd86b8bb3fb0"
+  },
+  "dining-room/models/Mesh050.obj": {
+   "bytes": 66030,
+   "sha256": "6208bba20baef32d6ab9c7c29ff51291888405a83f800a1b2f6d7110cb9f4636"
+  },
+  "dining-room/models/Mesh051.obj": {
+   "bytes": 1278701,
+   "sha256": "c70e49c0c21a58be01b7ccbd84a2f877e5a63b6fed494e3d7fcf028602c509e1"
+  },
+  "dining-room/scene_v0.6.xml": {
+   "bytes": 17462,
+   "sha256": "31a7b26bb605f91e5bd57084e38431cd21bbfbf925c29026565e9c9c55111924"
+  },
+  "dining-room/scene_v3.xml": {
+   "bytes": 18644,
+   "sha256": "fc30304f533e8cbd89b6713e1a703fbf62ee58a4da859b3271f326629fd87b22"
+  },
+  "dining-room/textures/picture3.jpg": {
+   "bytes": 487819,
+   "sha256": "8cfe9613712bb9b3f087e44ea4cf77177534099d46ac9a1c463f550f88cba2b4"
+  },
+  "dining-room/textures/spaichingen_hill_2k.exr": {
+   "bytes": 22194238,
+   "sha256": "72c32fdfe7c0a112412cea85d899f5e078b00b8369d23d8e05306f1cc64946ee"
+  },
+  "dining-room/textures/Teacup.png": {
+   "bytes": 39834,
+   "sha256": "12287e8864e239e278151903b60d141ec64cccc2389b85069b24a6e39c52ea4c"
+  },
+  "dining-room/textures/Tiles.jpg": {
+   "bytes": 175429,
+   "sha256": "a622eb8adafc1327c8601e704155aa3fee9a2f14f9806a9e2c9cdf3dec4d07b3"
+  },
+  "dining-room/TungstenRender.exr": {
+   "bytes": 3238105,
+   "sha256": "9047e2c381581042f9ce31908194b88c65a9ef459a5fe2b0e2f80e7195a9c00a"
+  },
+  "dining-room/TungstenRender.png": {
+   "bytes": 1069867,
+   "sha256": "d3bbca3a950822cc52b891a716f82bfea007090b7f0d60814c074e716233e961"
+  }
+ },
+ "file_count": 61,
+ "total_bytes": 51154895,
+ "status": "ACQUIRED",
+ "integrity_vs_previous_manifest": "INTEGRITY_OK"
+}

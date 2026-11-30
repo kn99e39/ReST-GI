@@ -1,0 +1,456 @@
+{
+ "BistroExterior.fbx": {
+  "scene_frame_range": [
+   1,
+   250
+  ],
+  "fps": 24.0,
+  "actions": [
+   {
+    "action": "Bistro_Research_Exterior__lod0_Glass_3919|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Bistro_Research_Exterior__lod0_Glass_3919",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     554.0,
+     554.0
+    ],
+    "channels": 9,
+    "changing_channels": [],
+    "max_keys": 1
+   },
+   {
+    "action": "Bistro_Research_Exterior_Paris_Street_6231|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Bistro_Research_Exterior_Paris_Street_6231",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     121.0,
+     121.0
+    ],
+    "channels": 9,
+    "changing_channels": [],
+    "max_keys": 1
+   },
+   {
+    "action": "Camera|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Camera",
+      "CAMERA"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     2401.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "location[0]",
+     "location[1]",
+     "location[2]",
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 17
+   },
+   {
+    "action": "Lantern_Wind_21|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Lantern_Wind_21",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     3139.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 101
+   },
+   {
+    "action": "Lantern_Wind_22|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Lantern_Wind_22",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     2923.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 96
+   },
+   {
+    "action": "Lantern_Wind_23|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Lantern_Wind_23",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     3554.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 120
+   },
+   {
+    "action": "Lantern_Wind_24|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Lantern_Wind_24",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     3707.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 128
+   },
+   {
+    "action": "Lantern_Wind_25|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Lantern_Wind_25",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     -7.0,
+     2915.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 96
+   },
+   {
+    "action": "StringLight_Wind_14|Take 001|BaseLayer",
+    "objects": [
+     [
+      "StringLight_Wind_14",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     2940.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 126
+   },
+   {
+    "action": "StringLight_Wind_15|Take 001|BaseLayer",
+    "objects": [
+     [
+      "StringLight_Wind_15",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     3590.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 192
+   },
+   {
+    "action": "StringLight_Wind_18|Take 001|BaseLayer",
+    "objects": [
+     [
+      "StringLight_Wind_18",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     2943.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 144
+   },
+   {
+    "action": "StringLight_Wind_19|Take 001|BaseLayer",
+    "objects": [
+     [
+      "StringLight_Wind_19",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     2967.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 168
+   },
+   {
+    "action": "StringLight_Wind_20|Take 001|BaseLayer",
+    "objects": [
+     [
+      "StringLight_Wind_20",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     3306.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 190
+   },
+   {
+    "action": "StringLight_Wind_21|Take 001|BaseLayer",
+    "objects": [
+     [
+      "StringLight_Wind_21",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     3534.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 160
+   },
+   {
+    "action": "StringLight_Wind_22|Take 001|BaseLayer",
+    "objects": [
+     [
+      "StringLight_Wind_22",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     2919.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 144
+   },
+   {
+    "action": "StringLight_Wind_23|Take 001|BaseLayer",
+    "objects": [
+     [
+      "StringLight_Wind_23",
+      "MESH"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     3527.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 192
+   }
+  ],
+  "cameras": [
+   {
+    "name": "Camera",
+    "lens_mm": 20.209413528442383,
+    "sensor_width_mm": 21.945600509643555,
+    "angle_deg": 56.99993035358668,
+    "clip": [
+     0.0010000000474974513,
+     1000.0
+    ],
+    "location_frame_start": [
+     24.822851181030273,
+     61.64814376831055,
+     3.1605467796325684
+    ]
+   }
+  ]
+ },
+ "BistroInterior.fbx": {
+  "scene_frame_range": [
+   1,
+   250
+  ],
+  "fps": 24.0,
+  "actions": [
+   {
+    "action": "Camera|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Camera",
+      "CAMERA"
+     ]
+    ],
+    "frame_range": [
+     2.0,
+     1431.2044677734375
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "location[0]",
+     "location[1]",
+     "location[2]",
+     "rotation_euler[0]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 11
+   }
+  ],
+  "cameras": [
+   {
+    "name": "Camera",
+    "lens_mm": 20.209413528442383,
+    "sensor_width_mm": 21.945600509643555,
+    "angle_deg": 56.99993035358668,
+    "clip": [
+     0.0010000000474974513,
+     100.0
+    ],
+    "location_frame_start": [
+     0.05216280743479729,
+     1.4298440217971802,
+     1.4443285465240479
+    ]
+   }
+  ]
+ },
+ "BistroInterior_Wine.fbx": {
+  "scene_frame_range": [
+   1,
+   250
+  ],
+  "fps": 24.0,
+  "actions": [
+   {
+    "action": "Camera|Take 001|BaseLayer",
+    "objects": [
+     [
+      "Camera",
+      "CAMERA"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     1432.0
+    ],
+    "channels": 9,
+    "changing_channels": [
+     "location[0]",
+     "location[1]",
+     "location[2]",
+     "rotation_euler[0]",
+     "rotation_euler[1]",
+     "rotation_euler[2]"
+    ],
+    "max_keys": 15
+   },
+   {
+    "action": "WineGlass_Table8|Take 001|BaseLayer",
+    "objects": [
+     [
+      "WineGlass_Table8",
+      "EMPTY"
+     ]
+    ],
+    "frame_range": [
+     1.0,
+     1.0
+    ],
+    "channels": 9,
+    "changing_channels": [],
+    "max_keys": 1
+   }
+  ],
+  "cameras": [
+   {
+    "name": "Camera",
+    "lens_mm": 20.209413528442383,
+    "sensor_width_mm": 21.945600509643555,
+    "angle_deg": 56.99993035358668,
+    "clip": [
+     0.0010000000474974513,
+     100.0
+    ],
+    "location_frame_start": [
+     3.4445457458496094,
+     2.2467198371887207,
+     2.2583513259887695
+    ]
+   }
+  ]
+ }
+}

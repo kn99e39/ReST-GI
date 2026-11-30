@@ -1,0 +1,386 @@
+{
+ "id": "bitterli_classroom_mitsuba3",
+ "kind": "archive",
+ "source": {
+  "id": "bitterli_classroom_mitsuba3",
+  "kind": "archive",
+  "url": "https://benedikt-bitterli.me/resources/mitsuba/classroom.zip",
+  "page": "https://benedikt-bitterli.me/resources/"
+ },
+ "script": "datasets/external_benchmarks/acquire_external.py",
+ "run_utc": "2026-11-30T08:00:33+00:00",
+ "first_acquired_utc": "2026-11-30T07:52:28+00:00",
+ "final_url_at_acquisition": "https://benedikt-bitterli.me/resources/mitsuba/classroom.zip",
+ "http_headers": {
+  "content-type": "application/zip",
+  "content-length": "27531111",
+  "last-modified": "Thu, 21 Jul 2022 08:58:29 GMT",
+  "etag": "\"62d91535-1a41767\""
+ },
+ "archive": {
+  "file": "original/bitterli_classroom_mitsuba3/archive/classroom.zip",
+  "bytes": 27531111,
+  "sha256": "a421390a9e37e844ae43b43c76d7a94b0ba34c295a4f411406aaa73ff57803f0"
+ },
+ "zip_test": "ok",
+ "zip_members": 88,
+ "zip_uncompressed_bytes": 40203876,
+ "files": {
+  "classroom/LICENSE.txt": {
+   "bytes": 528,
+   "sha256": "8c2ed1871a37ab32728ff9a546dae9da2947177b07be43b49bc71539c32a759e"
+  },
+  "classroom/models/Mesh000.obj": {
+   "bytes": 8986,
+   "sha256": "2587004a63dfdfb2ef74cf9b7d361b9fa2500a93e1d3887c08e6f4a3c0914a4e"
+  },
+  "classroom/models/Mesh001.obj": {
+   "bytes": 41250,
+   "sha256": "e0a4409fd1f671987a5b78a983da3a4c05078da0da52964a52b4ec7ce62422da"
+  },
+  "classroom/models/Mesh002.obj": {
+   "bytes": 1519,
+   "sha256": "e0a1f5ef6420ecc7ad2a9498a0187efe8ee4718ca12144f102282e79fbf86f5b"
+  },
+  "classroom/models/Mesh003.obj": {
+   "bytes": 19406,
+   "sha256": "5f17fa4b265cb01463f8bb90fe3df3c07ece2c2d8bb5337cceb3d3d006fe77a3"
+  },
+  "classroom/models/Mesh004.obj": {
+   "bytes": 9034,
+   "sha256": "60a3a3fa84b917c69f4f2ce1541fb5191d10974442ae6d1d27768a7db058549c"
+  },
+  "classroom/models/Mesh005.obj": {
+   "bytes": 32840,
+   "sha256": "0d46b1fd25565c5974cc7c4f200757228f38912cb3a2b390e8be78ce38837213"
+  },
+  "classroom/models/Mesh006.obj": {
+   "bytes": 4458,
+   "sha256": "8c4fbcb834051a51b62d0a96b93c5a83165a593590a84c59a22fe14911ec6bd8"
+  },
+  "classroom/models/Mesh007.obj": {
+   "bytes": 4461,
+   "sha256": "a421225d849ae411b9dc8e77f54836c5f46d8c342a1fc675722f8ecda680346d"
+  },
+  "classroom/models/Mesh008.obj": {
+   "bytes": 18975,
+   "sha256": "05b28d5d3960506aa3f70c8c3d26ea9b42cdd6b2d4822e64c63b53f72a362791"
+  },
+  "classroom/models/Mesh009.obj": {
+   "bytes": 18943,
+   "sha256": "38b2b5393ee27ef76638b47b0fc5a28fafe271c3e58023a051bb5a358d7e1193"
+  },
+  "classroom/models/Mesh010.obj": {
+   "bytes": 18975,
+   "sha256": "5e7035878c69cafa37a5796656fa71f369c31718f9cfbe46b2e65b82641c17f8"
+  },
+  "classroom/models/Mesh011.obj": {
+   "bytes": 18975,
+   "sha256": "e4693ab4251008bec0511296d80195ff18526a963ebb2369630d651c5c8336c0"
+  },
+  "classroom/models/Mesh012.obj": {
+   "bytes": 19007,
+   "sha256": "5a70d45314c98017326d72550e349197f3d65e428513003b9d0d6501f54a32ec"
+  },
+  "classroom/models/Mesh013.obj": {
+   "bytes": 32703,
+   "sha256": "eab3f17aa77ddd8a192fbb64ae10b65cfd8c2b5ccefadadb46dbc30d35765fe0"
+  },
+  "classroom/models/Mesh014.obj": {
+   "bytes": 1552755,
+   "sha256": "4678abfa3645837c6ef03ba925cb4ad7254c86b49721766ba7f0aa91cd879774"
+  },
+  "classroom/models/Mesh015.obj": {
+   "bytes": 10223,
+   "sha256": "11226506f22bfeb6d260b6e46535d18d5b03561e77ef4a737f86b88c4c2ef18c"
+  },
+  "classroom/models/Mesh016.obj": {
+   "bytes": 740,
+   "sha256": "90289e218a0532768ea7028e850c6afa476b047dd53aead4c92672ed9ce760b8"
+  },
+  "classroom/models/Mesh017.obj": {
+   "bytes": 6174,
+   "sha256": "014def612c143edba3eb1c189bffc02d017b2896cf44c158f43295338d3ec72e"
+  },
+  "classroom/models/Mesh018.obj": {
+   "bytes": 11514,
+   "sha256": "7e49348d6c418232b4af88f2dbffdb1a3d45ab4cee706f4bf5200f52168086cd"
+  },
+  "classroom/models/Mesh019.obj": {
+   "bytes": 19879,
+   "sha256": "6c818817e26ace6d78c78b327093a6d6f923bda472b5f6761d9a46d5cf255e63"
+  },
+  "classroom/models/Mesh020.obj": {
+   "bytes": 57535,
+   "sha256": "c421ac28d4642a610c9f411d71ebe7156e0846e3c6b05abc1be579e6c3ec96fb"
+  },
+  "classroom/models/Mesh021.obj": {
+   "bytes": 1110,
+   "sha256": "960cff0721b7f858cdc7e7aef301024cf9dff57e9c808d25de86187e8de3ce7d"
+  },
+  "classroom/models/Mesh022.obj": {
+   "bytes": 165887,
+   "sha256": "a9b12522bde4b89c0b431c619abf7dcb90fa4fae48b8b1ea9e4038636e925eeb"
+  },
+  "classroom/models/Mesh023.obj": {
+   "bytes": 2282,
+   "sha256": "64dd74b86b644084aefd54c7121de58e710d5bb0a3de33d706262f100731fd0c"
+  },
+  "classroom/models/Mesh024.obj": {
+   "bytes": 447407,
+   "sha256": "cfe97b84e5e38501e95d8ec96928246475cf8fcf6ff61eed1587c54b49bb98f2"
+  },
+  "classroom/models/Mesh025.obj": {
+   "bytes": 4574,
+   "sha256": "b9fd723d02f661d845187ce98271eb955b0b7bde225f8f5d79064fb47162ef1b"
+  },
+  "classroom/models/Mesh026.obj": {
+   "bytes": 1032401,
+   "sha256": "dc3e7349c6d290eaf2e7e8653f97c52dbd5a578a8dd7b02cfc687dc404107b8b"
+  },
+  "classroom/models/Mesh027.obj": {
+   "bytes": 23089,
+   "sha256": "07bcdc4213f1004b28093e5c5cab3ff6463004e19b87cfd44ce7ba1a54fcfea3"
+  },
+  "classroom/models/Mesh028.obj": {
+   "bytes": 170598,
+   "sha256": "c34e2a83a16b6b4fc40d1e5424bd3bc8e530d60f096b7136b256cabc3c3ec2eb"
+  },
+  "classroom/models/Mesh029.obj": {
+   "bytes": 6264,
+   "sha256": "84028d919570f32e63ac7b954e5693e920a32954096dc0da3ca23ffa93076a0d"
+  },
+  "classroom/models/Mesh030.obj": {
+   "bytes": 77243,
+   "sha256": "a35369ea9d653e20e44d78c50dad2db351ef76e370964bb0dd7e3b332bf3d56b"
+  },
+  "classroom/models/Mesh031.obj": {
+   "bytes": 45563,
+   "sha256": "8219b7d0e80d64bcc2214c7aa3e20fc9937637d511c6eb7925262b72980c5845"
+  },
+  "classroom/models/Mesh032.obj": {
+   "bytes": 2952,
+   "sha256": "384908bd8f4e71f82aa5c84899906368adee934e87524804a93c2188ccb67e95"
+  },
+  "classroom/models/Mesh033.obj": {
+   "bytes": 366,
+   "sha256": "ac57ef9a5620dc3f62c612d9cc527351b7293c89d72d87e854786aa82fcf4a03"
+  },
+  "classroom/models/Mesh034.obj": {
+   "bytes": 9038,
+   "sha256": "cfff19df23a1e68fd41ea8ef50443928a4934616f6fd8d829115daf4d4720327"
+  },
+  "classroom/models/Mesh035.obj": {
+   "bytes": 364,
+   "sha256": "14d089caf916c02a761d76b14f2498a647187133b17e6ccda9cc6ae94ba83e09"
+  },
+  "classroom/models/Mesh036.obj": {
+   "bytes": 727240,
+   "sha256": "e36570302a3ed918682cdcaf528ef6e9d52ef6f27651c4b8a0f6a96097adde1f"
+  },
+  "classroom/models/Mesh037.obj": {
+   "bytes": 41014,
+   "sha256": "6948724a8bc57e0cabcf630f0b0218d38724c26df049ba621f4ec9f315d4c533"
+  },
+  "classroom/models/Mesh038.obj": {
+   "bytes": 77867,
+   "sha256": "f2fddb096a60d80058e87799515339d865f74b3c597da4480ba0c12a0957aa0f"
+  },
+  "classroom/models/Mesh039.obj": {
+   "bytes": 4458,
+   "sha256": "ccbd849514fc817fde77b06dd5a1f8e70102f7f5fd531f4808487c65e0968f49"
+  },
+  "classroom/models/Mesh040.obj": {
+   "bytes": 80916,
+   "sha256": "1c765ae4d2522e2499c50d10cbd519e0d36d7c81ec86e09343c85377bc6cd581"
+  },
+  "classroom/models/Mesh041.obj": {
+   "bytes": 26716,
+   "sha256": "913e18c4a101b2b57dd8e31de81711773d2ae0b4419c44e7dd49ed0f91284faf"
+  },
+  "classroom/models/Mesh042.obj": {
+   "bytes": 253296,
+   "sha256": "d6b1ae3fd36d137ea11a8542529df08274352b8e12c50cd02da80f12902fcc74"
+  },
+  "classroom/models/Mesh043.obj": {
+   "bytes": 4622,
+   "sha256": "06a42e61a1fd2296bb49ab1fc94b495b5427087050031d0b671b07e23dfbbf49"
+  },
+  "classroom/models/Mesh044.obj": {
+   "bytes": 2978,
+   "sha256": "c7ae7fb156f29cb00a7b50df6b23a648fbe434908cb60bc5f15d47ceb6818d5c"
+  },
+  "classroom/models/Mesh045.obj": {
+   "bytes": 2971,
+   "sha256": "3bd3d10decd13cfc316ebd31df8137e152d5917bc38ca1fa171479265cabe5bc"
+  },
+  "classroom/models/Mesh046.obj": {
+   "bytes": 370,
+   "sha256": "fcc43175a67afd6bceb525af0e33ed65ef40d8162aac3fb96b989d130d5f1d22"
+  },
+  "classroom/models/Mesh047.obj": {
+   "bytes": 41246,
+   "sha256": "0cfd8c27185b52e98c704b7b13644a09128c59eea198478f0473c7bb4a822f6a"
+  },
+  "classroom/models/Mesh048.obj": {
+   "bytes": 117226,
+   "sha256": "b9dec888669e088bb8d32131080426574038b646389296409f5ec6d545f5aab4"
+  },
+  "classroom/models/Mesh049.obj": {
+   "bytes": 8986,
+   "sha256": "bb028551e3ea0b2c9f1623b103f2c7907e919006e5beb83a4b31c3f82dc6ed24"
+  },
+  "classroom/models/Mesh050.obj": {
+   "bytes": 20087,
+   "sha256": "caf2427fec09e2fca1880ce99c7c2e6c43fc5c1f08bff003032c09833c2135c9"
+  },
+  "classroom/models/Mesh051.obj": {
+   "bytes": 20255,
+   "sha256": "26a00c7196bb48320451a890e862b60416245f0a4149cc7e9082411e0d7d1ecc"
+  },
+  "classroom/models/Mesh052.obj": {
+   "bytes": 2707490,
+   "sha256": "37508ad343b5c3efe55f433372047c87404e2352edcdeae05c5a78d7021cb2e4"
+  },
+  "classroom/models/Mesh053.obj": {
+   "bytes": 37241,
+   "sha256": "c8978de4c41fd5b714e4edc5d23c27c58ff776511a76858c2d8cf1203389bcd5"
+  },
+  "classroom/models/Mesh054.obj": {
+   "bytes": 364,
+   "sha256": "0716a2acd8b366e8c65fffe9ad6d0b771e9e21e039eac12f3c4a79600b3af756"
+  },
+  "classroom/models/Mesh055.obj": {
+   "bytes": 2286,
+   "sha256": "34e120f7b79937ca668cafa6b2ebf499f3fb2da9ca160b0c940a52b7d6075772"
+  },
+  "classroom/models/Mesh056.obj": {
+   "bytes": 368,
+   "sha256": "98c250164a324039627e6ba3ff342eb6edd59c5be103550cfeb1dac60535baf0"
+  },
+  "classroom/models/Mesh057.obj": {
+   "bytes": 40711,
+   "sha256": "52b9b9337354fd6e20a6657c8011d46421ec847a0c59d8a3dc8b3e999df051a4"
+  },
+  "classroom/models/Mesh058.obj": {
+   "bytes": 9462,
+   "sha256": "afb20d44586dff7ce00e4f56a7b13e5edd98b016bfc433deceb2d79d5df154c4"
+  },
+  "classroom/models/Mesh059.obj": {
+   "bytes": 18977,
+   "sha256": "7c1e6aab8cb47b42624734be817cdb64eca578f6a9f2501bb5cf6e18a13c6b1d"
+  },
+  "classroom/models/Mesh060.obj": {
+   "bytes": 40974,
+   "sha256": "cd35b1ed7b348b4454583fd865959b4f5cecc2de3fea31b0ff5cd613d068235c"
+  },
+  "classroom/models/Mesh061.obj": {
+   "bytes": 19951,
+   "sha256": "e3dc0c739d88ae5065baf0bad64d78c4c17b10be5341e460763c53c183b2a34f"
+  },
+  "classroom/models/Mesh062.obj": {
+   "bytes": 60495,
+   "sha256": "398d562b7817eb2bbf808e4c735ac9c41403734c84f45681ce30c838fce3b6d0"
+  },
+  "classroom/models/Mesh063.obj": {
+   "bytes": 693153,
+   "sha256": "d6f5a5a7f3080e7fe0ee94de9d03a0b5d97c5b1eca59e7c7cab1275eb6f09e3d"
+  },
+  "classroom/models/Mesh064.obj": {
+   "bytes": 2594179,
+   "sha256": "0c09f9a3e1ca8881a32b05cefa35422a89a7cb11f033f34bc784938d44ce1062"
+  },
+  "classroom/models/Mesh065.obj": {
+   "bytes": 18973,
+   "sha256": "dd65b51eecc923f235483498e8ae9614eea45a86f384724fc3946f574e7f4465"
+  },
+  "classroom/models/Mesh066.obj": {
+   "bytes": 5904,
+   "sha256": "8c7b2547c15a1771a5220ef175c73a8aa954ee0a6358cf61c893cb00467afd8d"
+  },
+  "classroom/models/Mesh067.obj": {
+   "bytes": 84259,
+   "sha256": "41a377f5d5bbc5871968d080ddd8027204d484896805279212d6af98d697c6c2"
+  },
+  "classroom/models/Mesh068.obj": {
+   "bytes": 426375,
+   "sha256": "83c800f5af2030d4436a5943767f9f11e19c0d314d4348c700ce740c087e1796"
+  },
+  "classroom/models/Mesh069.obj": {
+   "bytes": 186156,
+   "sha256": "d458800246e4de773ff5dd2280be2f6c7b61cc5e32867bdb6b18f7b0542853b1"
+  },
+  "classroom/models/Mesh070.obj": {
+   "bytes": 19135,
+   "sha256": "b4e542d7054e3279fa09b5021498833178948e308fe724db040890c4e1d5a54a"
+  },
+  "classroom/models/Mesh071.obj": {
+   "bytes": 4458,
+   "sha256": "c2cdfb65f3b65f5081d460a566d91aba3b71d9c65910f6850fe99c3b0d8f7169"
+  },
+  "classroom/models/Mesh072.obj": {
+   "bytes": 374,
+   "sha256": "d9ef63f6c5a258b97154c34bcd6202ddb3ba2217ba93a7297964911014e680c0"
+  },
+  "classroom/models/Mesh073.obj": {
+   "bytes": 7670,
+   "sha256": "16b51b5ae00e979869b2326f4fa90f81f6cf11654c84bf4541b5c15aee4876d0"
+  },
+  "classroom/models/Mesh074.obj": {
+   "bytes": 19137,
+   "sha256": "679a063782ee816b065c8aa87360122ea7c2dd0dd717cc0cb4aadc00464074ef"
+  },
+  "classroom/models/Mesh075.obj": {
+   "bytes": 2945,
+   "sha256": "a10716251c3407f3c76bbd976f27222bd90482d4573cc5e01937aefd19798754"
+  },
+  "classroom/models/Mesh076.obj": {
+   "bytes": 14716,
+   "sha256": "08f4cffcdbb4bdb7db21da997f8044fe2fce93c5dc2085945c8f6586bc881b78"
+  },
+  "classroom/models/Mesh077.obj": {
+   "bytes": 368,
+   "sha256": "8d0be624d5cc2fd542844710a87de19d36011b6a96211760c746ae61ee3d999e"
+  },
+  "classroom/models/Mesh078.obj": {
+   "bytes": 19137,
+   "sha256": "4f54c4f453df57f70ed01f497f5dfd6695af421f49356f3ac7e44dad33cd49e3"
+  },
+  "classroom/scene_v0.6.xml": {
+   "bytes": 28173,
+   "sha256": "d2577f935ddc70b8c30362ccb3691da8772f30bad1423ff965be4448b456bba4"
+  },
+  "classroom/scene_v3.xml": {
+   "bytes": 29954,
+   "sha256": "171c066afa700e62e49d20616c71890936f7b50ef24e3f62fc2a05407961dfd4"
+  },
+  "classroom/textures/blackboard.jpg": {
+   "bytes": 743937,
+   "sha256": "4c9d36a2389a490623206ad7bf785e331010d16753bf71718e8c307c235e366b"
+  },
+  "classroom/textures/spaichingen_hill_2k.exr": {
+   "bytes": 22194238,
+   "sha256": "72c32fdfe7c0a112412cea85d899f5e078b00b8369d23d8e05306f1cc64946ee"
+  },
+  "classroom/textures/wood1.jpg": {
+   "bytes": 4141,
+   "sha256": "4400d516b9fa4f30df05cfc7f8f2fc3e47c1d84ed772ce55ff9023556bb6719e"
+  },
+  "classroom/textures/wood2.jpg": {
+   "bytes": 810269,
+   "sha256": "987208b30cf6b55e60223eedf39f719e1d4ec1b9d1d79fb0715dcbdfadb58518"
+  },
+  "classroom/TungstenRender.exr": {
+   "bytes": 2966229,
+   "sha256": "53b50b2f1435d1c8ce05fe6f299c8fe0c3faadfbd1bc9da91171d48f747ad5a0"
+  },
+  "classroom/TungstenRender.png": {
+   "bytes": 1063411,
+   "sha256": "8edc778825c37da59879726f004407d6f3df2a43841497ab4eff35902417f511"
+  }
+ },
+ "file_count": 88,
+ "total_bytes": 40203876,
+ "status": "ACQUIRED",
+ "integrity_vs_previous_manifest": "INTEGRITY_OK"
+}

@@ -1,0 +1,162 @@
+{
+ "id": "restirpt_local_working_clone",
+ "kind": "registered_local",
+ "source": {
+  "id": "restirpt_local_working_clone",
+  "kind": "registered_local",
+  "path": "C:/Projects/ReSTIR_PT",
+  "commit": "8d12332228eb64bc234e27c6f7e0913a926285ab",
+  "subtree": [
+   "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar"
+  ],
+  "note": "existing working clone, core.autocrlf=true (CRLF text on disk); not authoritative"
+ },
+ "script": "datasets/external_benchmarks/acquire_external.py",
+ "run_utc": "2026-11-30T08:01:17+00:00",
+ "first_acquired_utc": "2026-11-30T07:58:48+00:00",
+ "commit_checked_out": "8d12332228eb64bc234e27c6f7e0913a926285ab",
+ "subtree_clean": true,
+ "dirty_paths": [],
+ "files": {
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/DoorHandleTranslated.obj": {
+   "bytes": 253826,
+   "sha256": "6d8fb71c03e38eff868dbe5f309763817e9218ac0989934b7a1f4cf857eae91b"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/DoorTranslated.obj": {
+   "bytes": 1820,
+   "sha256": "7807f04dde588513382be4a38b9d6d484065462a71c393553c6b1bbc5993c25b"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Light.obj": {
+   "bytes": 266,
+   "sha256": "6447d87de4d2e8816c45579e72d70b7a7338cf280e272b5c13bc053fa1690cc7"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh000_Pot1.obj": {
+   "bytes": 4452947,
+   "sha256": "00f7bdf8322c47ef9e7bc123e8df30ab6f71c00152f62a1cd198eb288e698b7a"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh000_Pot2.obj": {
+   "bytes": 4453493,
+   "sha256": "b2a22cc17397dc7c26ad7cb9a5d107043eb73c32a0eabb2604a5c5352544ff1b"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh000_Pot3.obj": {
+   "bytes": 4454472,
+   "sha256": "9c869efc69288c6021738284cf814a5ec2e62ecdd7598a23ae4591307033eacd"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh001.obj": {
+   "bytes": 2382,
+   "sha256": "9b10163519669d1cb38a3a124d54a88a1985ed6fd3717415401acf5ebf456893"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh002.obj": {
+   "bytes": 2382,
+   "sha256": "74fe05be29b81cf0f91213161ff2167f7bbebb53afd10e154b5058ebc6b2319e"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh003.obj": {
+   "bytes": 2382,
+   "sha256": "7a9e1c7f42b00f7be262a55e19b2cd6dd2e7d9e3bef2ce8c70bca0557db1aeb7"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh004.obj": {
+   "bytes": 2370,
+   "sha256": "6d798a38590b523236799ad27632cfac263d9d0eada0500b95703c45bada8033"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh005.obj": {
+   "bytes": 6743,
+   "sha256": "7405b03cc9689d5b9451472c4a6fc4540b46c59ab987db6c439af1cd31a71783"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh006.obj": {
+   "bytes": 2396,
+   "sha256": "6f14540d150b1f44a233be3f459a164832451d86a43613c0c40f674c399ac3c7"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh007.obj": {
+   "bytes": 2382,
+   "sha256": "ce35e10422050c40fbac9c0568fc230494a578a5bd5d6de309fcf98743e07491"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh008.obj": {
+   "bytes": 382,
+   "sha256": "e718862d9047f729cb7888ccbefa03bc65da8c36968d984a10be602c03a669b5"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh009_Pot1.obj": {
+   "bytes": 7359822,
+   "sha256": "16b835a7cfdd459ad77e7f8c7de4c6d8ae94b3622813369719d106c8c0f72c7f"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh009_Pot2.obj": {
+   "bytes": 7360180,
+   "sha256": "4b482958e4c88059136426a3e73fc84c8c243f7460c5ab08574e3c5d3bddf658"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh009_Pot3.obj": {
+   "bytes": 7359777,
+   "sha256": "9c150bd9eaa429e87515f77fba50a0f73bde0b72be8e130b758c2eb38fcf0814"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh010.obj": {
+   "bytes": 63555,
+   "sha256": "cffb9b77110d44b29616b93ce3903a6e619637eb8aae48451fab525a198b247d"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh011.obj": {
+   "bytes": 366,
+   "sha256": "4242eed394bef41cf31026e2a628680ad078819aaa3fef47150d22d337a4887f"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh012.obj": {
+   "bytes": 106091,
+   "sha256": "a3a171ee64e3c3c9e85c70703b8f290a7d3691450e2a910a36f91e66eb9ede3c"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh013.obj": {
+   "bytes": 2370,
+   "sha256": "65fe7da345d08bc45f6b796596d0566b70c9e827170a901199fc287d4d43e8fa"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh014.obj": {
+   "bytes": 9071,
+   "sha256": "9397944e01f347350adb91a7af9863e105f8544243e1c76011ccd0ac9c9a9f53"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh015.obj": {
+   "bytes": 255289,
+   "sha256": "70cb6a373f5917d8093a4891e83e7e1d49f4be227c211bde79ad856cd90ad46a"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh015_2.obj": {
+   "bytes": 246193,
+   "sha256": "9bff5add31410512eb65a4bade9821eee14d46671e9242101786509090b88cf6"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/Mesh016.obj": {
+   "bytes": 63651,
+   "sha256": "ac74f76c4b6918281479b7688de9d541b3ac0cf7447f46d48ce803f285767b05"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/teapot1.obj": {
+   "bytes": 9025627,
+   "sha256": "b154df9682549e91125132161c49d8f39953e9cf1860416f1d0e0ed9cc75fb48"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/teapot2.obj": {
+   "bytes": 9025723,
+   "sha256": "f3ffe84c766dc0feec1f803bdcf30dab1fa3c3acf0e852e3f0f9a0f2a4414118"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/models/teapot3.obj": {
+   "bytes": 9025785,
+   "sha256": "383110ef60af9f1cd8e1aee613da8eabdf5078361f89f7a21a2c4cc938e80c8e"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/textures/checkerboxsmall.png": {
+   "bytes": 780,
+   "sha256": "068e134b736b38f5b40cf709025f98f652295cf662961a28e8f9805779f0948e"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/textures/cherry-wood-texture.jpg": {
+   "bytes": 492409,
+   "sha256": "8e29463aeb4e22555227fad592d4768afeb3103120459c0020ab7a0c1b4a0267"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/textures/Good Textures_005844.jpg": {
+   "bytes": 1526234,
+   "sha256": "0246b94f6459f06e0efc92b9708fd35d57e80116acdbd8f1c723bca07769b106"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/textures/landscape-with-a-lake.jpg": {
+   "bytes": 596817,
+   "sha256": "3c3ce01a744aa1445afb1a2444d209336a1b2722cc53f5a054536960ed6d5fb7"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/VeachAjar.pyscene": {
+   "bytes": 7260,
+   "sha256": "5f241291298ae025bff7916279959c98b7fa009cacb89a12bed34e8a3b807205"
+  },
+  "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar/VeachAjarAnimated.pyscene": {
+   "bytes": 7129,
+   "sha256": "6fbe9b8b49aeaa982654e9a532fa17e71bbe47604551db5e42e082be454aeebd"
+  }
+ },
+ "file_count": 34,
+ "total_bytes": 66172372,
+ "status": "REGISTERED_LOCAL",
+ "integrity_vs_previous_manifest": "INTEGRITY_OK"
+}

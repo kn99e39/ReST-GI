@@ -1,0 +1,172 @@
+{
+ "blender": "4.5.4 LTS",
+ "fbx": {
+  "BistroExterior.fbx": {
+   "ok": true,
+   "import_s": 6.2,
+   "objects_by_type": {
+    "MESH": 1296,
+    "EMPTY": 1,
+    "CAMERA": 1,
+    "LIGHT": 1
+   },
+   "mesh_datablocks": 1296,
+   "triangles": 2829226,
+   "materials": 132,
+   "image_textures": 537,
+   "missing_images": 0,
+   "missing_examples": [],
+   "lights": [
+    [
+     "Light",
+     "SUN"
+    ]
+   ],
+   "cameras": [
+    "Camera"
+   ],
+   "actions": [
+    "Bistro_Research_Exterior__lod0_Glass_3919|Take 001|BaseLayer",
+    "Bistro_Research_Exterior_Paris_Street_6231|Take 001|BaseLayer",
+    "Camera|Take 001|BaseLayer",
+    "Lantern_Wind_21|Take 001|BaseLayer",
+    "Lantern_Wind_22|Take 001|BaseLayer",
+    "Lantern_Wind_23|Take 001|BaseLayer",
+    "Lantern_Wind_24|Take 001|BaseLayer",
+    "Lantern_Wind_25|Take 001|BaseLayer",
+    "StringLight_Wind_14|Take 001|BaseLayer",
+    "StringLight_Wind_15|Take 001|BaseLayer",
+    "StringLight_Wind_18|Take 001|BaseLayer",
+    "StringLight_Wind_19|Take 001|BaseLayer",
+    "StringLight_Wind_20|Take 001|BaseLayer",
+    "StringLight_Wind_21|Take 001|BaseLayer",
+    "StringLight_Wind_22|Take 001|BaseLayer",
+    "StringLight_Wind_23|Take 001|BaseLayer"
+   ],
+   "action_count": 16,
+   "bbox_min": [
+    -62.458248138427734,
+    -96.48148345947266,
+    -7.56187629699707
+   ],
+   "bbox_max": [
+    111.30195617675781,
+    87.9369888305664,
+    43.532352447509766
+   ],
+   "file_bytes": 119845216
+  },
+  "BistroInterior.fbx": {
+   "ok": true,
+   "import_s": 3.0,
+   "objects_by_type": {
+    "MESH": 1186,
+    "CAMERA": 1,
+    "LIGHT": 4
+   },
+   "mesh_datablocks": 1186,
+   "triangles": 1043077,
+   "materials": 71,
+   "image_textures": 284,
+   "missing_images": 0,
+   "missing_examples": [],
+   "lights": [
+    [
+     "Light",
+     "POINT"
+    ],
+    [
+     "Light.001",
+     "POINT"
+    ],
+    [
+     "Light.002",
+     "POINT"
+    ],
+    [
+     "Light.003",
+     "POINT"
+    ]
+   ],
+   "cameras": [
+    "Camera"
+   ],
+   "actions": [
+    "Camera|Take 001|BaseLayer"
+   ],
+   "action_count": 1,
+   "bbox_min": [
+    -2.0621542930603027,
+    -5.470577239990234,
+    0.2267732471227646
+   ],
+   "bbox_max": [
+    13.56269359588623,
+    13.94182014465332,
+    7.511100769042969
+   ],
+   "file_bytes": 41822352
+  },
+  "BistroInterior_Wine.fbx": {
+   "ok": true,
+   "import_s": 3.2,
+   "objects_by_type": {
+    "MESH": 1415,
+    "EMPTY": 53,
+    "CAMERA": 1
+   },
+   "mesh_datablocks": 1415,
+   "triangles": 1316791,
+   "materials": 74,
+   "image_textures": 270,
+   "missing_images": 0,
+   "missing_examples": [],
+   "lights": [],
+   "cameras": [
+    "Camera"
+   ],
+   "actions": [
+    "Camera|Take 001|BaseLayer",
+    "WineGlass_Table8|Take 001|BaseLayer"
+   ],
+   "action_count": 2,
+   "bbox_min": [
+    -2.947807550430298,
+    -8.013513565063477,
+    0.29831549525260925
+   ],
+   "bbox_max": [
+    19.880096435546875,
+    20.347999572753906,
+    10.940718650817871
+   ],
+   "file_bytes": 48742272
+  }
+ },
+ "pyscene": {
+  "BistroExterior.pyscene": {
+   "lines": 6,
+   "imports": [
+    "\"BistroExterior.fbx\""
+   ],
+   "lights": [],
+   "cameras": 0,
+   "env_map": [
+    "EnvMap(\"san_giuseppe_bridge_4k.hdr\")"
+   ],
+   "animations": 0,
+   "text_head": "# Load scene\nsceneBuilder.importScene(\"BistroExterior.fbx\")\n\n#Load environment map\nsceneBuilder.envMap = EnvMap(\"san_giuseppe_bridge_4k.hdr\")\nsceneBuilder.envMap.intensity = 10\n"
+  },
+  "BistroInterior_Wine.pyscene": {
+   "lines": 81,
+   "imports": [
+    "\"BistroInterior_Wine.fbx\""
+   ],
+   "lights": [],
+   "cameras": 0,
+   "env_map": [],
+   "animations": 0,
+   "text_head": "# Load scene\nsceneBuilder.importScene(\"BistroInterior_Wine.fbx\")\n\n# Manually adjust emissives to get well exposed image\nfor m in sceneBuilder.materials:\n    m.emissiveFactor *= 1000\n\n## Absorption coefficients (or extinction coefficient in absence of scattering)\n# Taken from https://cseweb.ucsd.edu/~ravir/dilution.pdf and rescaled for Falcor scene units (meters)\nvolume_absorption = {\n    'white_wine': float3(12.28758, 16.51818, 20.30273),\n    'red_wine': float3(117.13133, 251.91133, 294.33867),\n    'beer': float3(11.78552, 25.45862, 58.37241),\n    'bottle_wine': float3(102.68063, 168.015, 246.80438)\n}\n\nglass = sceneBuilder.getMaterial(\"TransparentGlass\")\nglass.roughness = 0\nglass.metallic = 0\nglass.indexOfRefraction = 1.55\nglass.specularTransmission = 1\nglass.doubleSided = True\nglass.nestedPriority = 5\n\nbottle_wine = sceneBuilder.getMaterial(\"TransparentGlassWine\")\nbottle_wine.roughness = 0\nbottle_wine.metallic = 0\nbottle_wine.indexOfRefraction = 1.55\nbottle_wine.specularTransmission = 1\nbottle_wine.doubleSided = True\nbottle_wine.nestedPriority = 5\nbottle_wine.volumeAbsorption = volume_absorption['bottle_wine']\n\nwater = sceneBuilder.getMaterial(\"Water\")\nwater.roughness = 0\nwater.metallic = 0\nwater.indexOfRefraction = 1.33\nwater.specularTransmission = 1\nwater.doubleSided = True\nwater.nestedPriority = 1\n\nice = sceneBuilder.getMaterial(\"Ice\")\nice.roughness = 0.1\nice.metallic = 0\nice.indexOfRefraction = 1.31\nice.specularTransmission = 1\nice.doubleSided = True\nice.nestedPriority ="
+  }
+ }
+}

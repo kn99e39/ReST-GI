@@ -1,0 +1,2541 @@
+{
+ "mitsuba": "3.6.4",
+ "scenes": {
+  "dnr_dining_room": {
+   "xml": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\dnr_repo\\repo\\scenes\\dining-room\\scene.xml",
+   "xml_sha256": "1afefb8bc1a357002bd5d5e172165cf506f0dab44b28f031137fee1cb2aca280",
+   "defaults": {
+    "integrator": "path",
+    "spp": "64",
+    "resy": "1024",
+    "resx": "1024",
+    "max_depth": "8"
+   },
+   "shape_count": 53,
+   "shape_types": {
+    "obj": 52,
+    "rectangle": 1
+   },
+   "shape_ids": [
+    "FrostedGlass_0001",
+    "WhitePlastic_0001",
+    "WhitePlastic_0002",
+    "FrostedGlass_0002",
+    "WhitePlastic_0003",
+    "WhitePlastic_0004",
+    "None",
+    "BlackPaint_0001",
+    "BlackPaint_0002",
+    "Ceramic_0001",
+    "Gold_0001",
+    "RoughMetal_0001",
+    "PaintedCeramic_0001",
+    "Gold_0002",
+    "Ceramic_0002",
+    "Ceramic_0003",
+    "Gold_0003",
+    "PaintedCeramic_0002",
+    "Gold_0004",
+    "Ceramic_0004",
+    "RoughMetal_0002",
+    "Ceramic_0005",
+    "WhitePlastic_0005",
+    "Chrome_0001",
+    "BlackRubber_0001",
+    "WhitePlastic_0006",
+    "Chrome_0002",
+    "BlackRubber_0002",
+    "WhitePlastic_0007",
+    "Chrome_0003",
+    "BlackRubber_0003",
+    "WhitePlastic_0008",
+    "Chrome_0004",
+    "BlackRubber_0004",
+    "WhitePlastic_0009",
+    "Chrome_0005",
+    "BlackRubber_0005",
+    "WhiteMarble",
+    "FloorTiles",
+    "Walls_0001",
+    "WhitePlastic_0010",
+    "Chrome_0006",
+    "BlackRubber_0006",
+    "Ceramic_0006",
+    "Ceramic_0007",
+    "Gold_0005",
+    "RoughMetal_0003",
+    "PaintedCeramic_0003",
+    "Gold_0006",
+    "Ceramic_0008",
+    "Artwork",
+    "SkirtWood",
+    "Walls_0002"
+   ],
+   "mesh_files": 52,
+   "texture_files": [
+    "textures/Teacup.png",
+    "textures/Tiles.jpg",
+    "textures/picture3.jpg",
+    "textures/spaichingen_hill_2k.exr"
+   ],
+   "bsdf_types": {
+    "twosided": 7,
+    "roughplastic": 7,
+    "roughconductor": 3,
+    "diffuse": 5
+   },
+   "emitters": [
+    [
+     "envmap",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 0,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "60"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "file_format": "openexr",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "-0.999914 0.000835626 0.013058 -0.587317 -5.82126e-011 0.997959 -0.063863 2.7623 -0.0130847 -0.0638576 -0.997873 9.71429 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [],
+   "missing_files": [],
+   "total_triangles_obj": 269536,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.25,
+    "shapes": 53,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -6.353185176849365,
+     -1.5168499946594238,
+     -4.714705467224121
+    ],
+    "bbox_max": [
+     5.263339996337891,
+     8.030750274658203,
+     10.043999671936035
+    ],
+    "film": [
+     1024,
+     1024
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\dnr_dining_room\\dnr_dining_room_preview_original_camera_8spp.png",
+    "s": 1.4,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "nvf_dining_room": {
+   "xml": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\nvf_repo\\repo\\scenes\\dining-room\\scene.xml",
+   "xml_sha256": "caa577c643b785799bab72d25c7137adfa04eca954d01d4b170e520770e31572",
+   "defaults": {
+    "integrator": "path",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "65"
+   },
+   "shape_count": 53,
+   "shape_types": {
+    "obj": 53
+   },
+   "shape_ids": [
+    "FrostedGlass_0001",
+    "WhitePlastic_0001",
+    "WhitePlastic_0002",
+    "FrostedGlass_0002",
+    "WhitePlastic_0003",
+    "WhitePlastic_0004",
+    "None",
+    "BlackPaint_0001",
+    "BlackPaint_0002",
+    "Ceramic_0001",
+    "Gold_0001",
+    "RoughMetal_0001",
+    "PaintedCeramic_0001",
+    "Gold_0002",
+    "Ceramic_0002",
+    "Ceramic_0003",
+    "Gold_0003",
+    "PaintedCeramic_0002",
+    "Gold_0004",
+    "Ceramic_0004",
+    "RoughMetal_0002",
+    "Ceramic_0005",
+    "WhitePlastic_0005",
+    "Chrome_0001",
+    "BlackRubber_0001",
+    "WhitePlastic_0006",
+    "Chrome_0002",
+    "BlackRubber_0002",
+    "WhitePlastic_0007",
+    "Chrome_0003",
+    "BlackRubber_0003",
+    "WhitePlastic_0008",
+    "Chrome_0004",
+    "BlackRubber_0004",
+    "WhitePlastic_0009",
+    "Chrome_0005",
+    "BlackRubber_0005",
+    "WhiteMarble",
+    "FloorTiles",
+    "Walls_0001",
+    "WhitePlastic_0010",
+    "Chrome_0006",
+    "BlackRubber_0006",
+    "Ceramic_0006",
+    "Ceramic_0007",
+    "Gold_0005",
+    "RoughMetal_0003",
+    "PaintedCeramic_0003",
+    "Gold_0006",
+    "Ceramic_0008",
+    "Artwork",
+    "SkirtWood",
+    "Walls_0002"
+   ],
+   "mesh_files": 53,
+   "texture_files": [
+    "textures/Teacup.png",
+    "textures/Tiles.jpg",
+    "textures/picture3.jpg",
+    "textures/spaichingen_hill_2k.exr"
+   ],
+   "bsdf_types": {
+    "twosided": 14,
+    "roughplastic": 7,
+    "roughconductor": 3,
+    "diffuse": 5
+   },
+   "emitters": [
+    [
+     "envmap",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 0,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "60"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "file_format": "openexr",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "-0.999914 0.000835626 0.013058 -0.587317 -5.82126e-011 0.997959 -0.063863 2.7623 -0.0130847 -0.0638576 -0.997873 9.71429 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [],
+   "missing_files": [],
+   "total_triangles_obj": 269664,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.28,
+    "shapes": 53,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -6.353185176849365,
+     -1.5168499946594238,
+     -4.714705467224121
+    ],
+    "bbox_max": [
+     5.263339996337891,
+     8.030750274658203,
+     10.043999671936035
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\nvf_dining_room\\nvf_dining_room_preview_original_camera_8spp.png",
+    "s": 1.1,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "nvf_veach_ajar": {
+   "xml": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\nvf_repo\\repo\\scenes\\veach-ajar\\scene.xml",
+   "xml_sha256": "8ba28a17f4ec464253acbb90d5ecdc0e2a658f7310f96af5239dd5ee9bb9a1ea",
+   "defaults": {
+    "integrator": "path",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "13"
+   },
+   "shape_count": 22,
+   "shape_types": {
+    "rectangle": 1,
+    "obj": 21
+   },
+   "shape_ids": [
+    "Light",
+    "Landscape",
+    "PictureFrame",
+    "Floor",
+    "DoorHandle",
+    "Hinge_0001",
+    "Hinge_0002",
+    "Hinge_0003",
+    "Door",
+    "DoorFrame",
+    "Diffuse_0001",
+    "Diffuse_0002",
+    "Diffuse_0003",
+    "Diffuse_0004",
+    "Table",
+    "Diffuse_0005",
+    "Pot2_0001",
+    "Pot2_0002",
+    "Pot3_0001",
+    "Pot3_0002",
+    "Material_0001",
+    "Material_0002"
+   ],
+   "mesh_files": 17,
+   "texture_files": [
+    "textures/Good Textures_005844.jpg",
+    "textures/cherry-wood-texture.jpg",
+    "textures/landscape-with-a-lake.jpg"
+   ],
+   "bsdf_types": {
+    "twosided": 12,
+    "diffuse": 8,
+    "roughconductor": 4,
+    "dielectric": 1
+   },
+   "emitters": [
+    [
+     "area",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 1,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "60"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "file_format": "openexr",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "-0.137283 -0.0319925 -0.990015 4.05402 2.71355e-008 0.999478 -0.0322983 1.61647 0.990532 -0.00443408 -0.137213 -2.30652 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [],
+   "missing_files": [],
+   "total_triangles_obj": 130592,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.2,
+    "shapes": 22,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -9.646340370178223,
+     -0.016759999096393585,
+     -7.599999904632568
+    ],
+    "bbox_max": [
+     7.429999351501465,
+     3.799999952316284,
+     0.5999990105628967
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\nvf_veach_ajar\\nvf_veach_ajar_preview_original_camera_8spp.png",
+    "s": 0.9,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "nvf_veach_ajar_dynamic": {
+   "xml": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\nvf_repo\\repo\\scenes\\veach-ajar\\dynamic_scene.xml",
+   "xml_sha256": "8acedc2a79a1c6e93fdc6d04bf5e9398b9dc7dbd4888e7324604fa9831c7b50b",
+   "defaults": {
+    "integrator": "path",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "13"
+   },
+   "shape_count": 22,
+   "shape_types": {
+    "rectangle": 1,
+    "obj": 21
+   },
+   "shape_ids": [
+    "Light",
+    "Landscape",
+    "PictureFrame",
+    "Floor",
+    "Hinge_0001",
+    "Hinge_0002",
+    "Hinge_0003",
+    "DoorHandle",
+    "Door",
+    "DoorFrame",
+    "Diffuse_0001",
+    "Diffuse_0002",
+    "Diffuse_0003",
+    "Diffuse_0004",
+    "Table",
+    "Diffuse_0005",
+    "Pot2_0001",
+    "Pot2_0002",
+    "Pot3_0001",
+    "Pot3_0002",
+    "Pot1_0001",
+    "Pot1_0002"
+   ],
+   "mesh_files": 17,
+   "texture_files": [
+    "textures/Good Textures_005844.jpg",
+    "textures/cherry-wood-texture.jpg",
+    "textures/landscape-with-a-lake.jpg"
+   ],
+   "bsdf_types": {
+    "twosided": 11,
+    "diffuse": 8,
+    "roughconductor": 4,
+    "roughplastic": 1
+   },
+   "emitters": [
+    [
+     "area",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 1,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "60"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "file_format": "openexr",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "-0.137283 -0.0319925 -0.990015 4.05402 2.71355e-008 0.999478 -0.0322983 1.61647 0.990532 -0.00443408 -0.137213 -2.30652 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [],
+   "missing_files": [],
+   "total_triangles_obj": 130592,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.19,
+    "shapes": 22,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -9.646340370178223,
+     -0.016759999096393585,
+     -7.599999904632568
+    ],
+    "bbox_max": [
+     7.429999351501465,
+     3.799999952316284,
+     0.5999990105628967
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\nvf_veach_ajar_dynamic\\nvf_veach_ajar_dynamic_preview_original_camera_8spp.png",
+    "s": 0.9,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "bitterli_dining_room_mitsuba3": {
+   "xml": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_dining_room_mitsuba3\\extracted\\dining-room\\scene_v3.xml",
+   "xml_sha256": "fc30304f533e8cbd89b6713e1a703fbf62ee58a4da859b3271f326629fd87b22",
+   "defaults": {
+    "integrator": "path",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "65"
+   },
+   "shape_count": 53,
+   "shape_types": {
+    "obj": 52,
+    "rectangle": 1
+   },
+   "shape_ids": [
+    "FrostedGlass_0001",
+    "WhitePlastic_0001",
+    "WhitePlastic_0002",
+    "FrostedGlass_0002",
+    "WhitePlastic_0003",
+    "WhitePlastic_0004",
+    "None",
+    "BlackPaint_0001",
+    "BlackPaint_0002",
+    "Ceramic_0001",
+    "Gold_0001",
+    "RoughMetal_0001",
+    "PaintedCeramic_0001",
+    "Gold_0002",
+    "Ceramic_0002",
+    "Ceramic_0003",
+    "Gold_0003",
+    "PaintedCeramic_0002",
+    "Gold_0004",
+    "Ceramic_0004",
+    "RoughMetal_0002",
+    "Ceramic_0005",
+    "WhitePlastic_0005",
+    "Chrome_0001",
+    "BlackRubber_0001",
+    "WhitePlastic_0006",
+    "Chrome_0002",
+    "BlackRubber_0002",
+    "WhitePlastic_0007",
+    "Chrome_0003",
+    "BlackRubber_0003",
+    "WhitePlastic_0008",
+    "Chrome_0004",
+    "BlackRubber_0004",
+    "WhitePlastic_0009",
+    "Chrome_0005",
+    "BlackRubber_0005",
+    "WhiteMarble",
+    "FloorTiles",
+    "Walls_0001",
+    "WhitePlastic_0010",
+    "Chrome_0006",
+    "BlackRubber_0006",
+    "Ceramic_0006",
+    "Ceramic_0007",
+    "Gold_0005",
+    "RoughMetal_0003",
+    "PaintedCeramic_0003",
+    "Gold_0006",
+    "Ceramic_0008",
+    "Artwork",
+    "SkirtWood",
+    "Walls_0002"
+   ],
+   "mesh_files": 52,
+   "texture_files": [
+    "textures/Teacup.png",
+    "textures/Tiles.jpg",
+    "textures/picture3.jpg",
+    "textures/spaichingen_hill_2k.exr"
+   ],
+   "bsdf_types": {
+    "twosided": 15,
+    "roughplastic": 7,
+    "roughconductor": 3,
+    "diffuse": 5
+   },
+   "emitters": [
+    [
+     "envmap",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 0,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "60"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "file_format": "openexr",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "-0.999914 0.000835626 0.013058 -0.587317 -5.82126e-011 0.997959 -0.063863 2.7623 -0.0130847 -0.0638576 -0.997873 9.71429 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [],
+   "missing_files": [],
+   "total_triangles_obj": 269536,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.25,
+    "shapes": 53,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -6.353185176849365,
+     -1.5168499946594238,
+     -4.714705467224121
+    ],
+    "bbox_max": [
+     5.263339996337891,
+     8.030750274658203,
+     10.043999671936035
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\bitterli_dining_room_mitsuba3\\bitterli_dining_room_mitsuba3_preview_original_camera_8spp.png",
+    "s": 1.2,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "bitterli_veach_ajar_mitsuba3": {
+   "xml": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_veach_ajar_mitsuba3\\extracted\\veach-ajar\\scene_v3.xml",
+   "xml_sha256": "f2daff0e8c42015c73b7867bfcc7a6e60951a31451c776dfd2c971ebb03781be",
+   "defaults": {
+    "integrator": "path",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "13"
+   },
+   "shape_count": 22,
+   "shape_types": {
+    "rectangle": 1,
+    "obj": 21
+   },
+   "shape_ids": [
+    "Light",
+    "Landscape",
+    "PictureFrame",
+    "Floor",
+    "DoorHandle",
+    "Hinge_0001",
+    "Hinge_0002",
+    "Hinge_0003",
+    "Door",
+    "DoorFrame",
+    "Diffuse_0001",
+    "Diffuse_0002",
+    "Diffuse_0003",
+    "Diffuse_0004",
+    "Table",
+    "Diffuse_0005",
+    "Pot2_0001",
+    "Pot2_0002",
+    "Pot3_0001",
+    "Pot3_0002",
+    "Material_0001",
+    "Material_0002"
+   ],
+   "mesh_files": 17,
+   "texture_files": [
+    "textures/Good Textures_005844.jpg",
+    "textures/cherry-wood-texture.jpg",
+    "textures/landscape-with-a-lake.jpg"
+   ],
+   "bsdf_types": {
+    "twosided": 12,
+    "diffuse": 8,
+    "roughconductor": 4,
+    "dielectric": 1
+   },
+   "emitters": [
+    [
+     "area",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 1,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "60"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "file_format": "openexr",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "-0.137283 -0.0319925 -0.990015 4.05402 2.71355e-008 0.999478 -0.0322983 1.61647 0.990532 -0.00443408 -0.137213 -2.30652 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [],
+   "missing_files": [],
+   "total_triangles_obj": 130592,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.2,
+    "shapes": 22,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -9.646340370178223,
+     -0.016759999096393585,
+     -7.599999904632568
+    ],
+    "bbox_max": [
+     7.429999351501465,
+     3.799999952316284,
+     0.5999990105628967
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\bitterli_veach_ajar_mitsuba3\\bitterli_veach_ajar_mitsuba3_preview_original_camera_8spp.png",
+    "s": 1.0,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "bitterli_classroom_mitsuba3": {
+   "xml": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_classroom_mitsuba3\\extracted\\classroom\\scene_v3.xml",
+   "xml_sha256": "171c066afa700e62e49d20616c71890936f7b50ef24e3f62fc2a05407961dfd4",
+   "defaults": {
+    "integrator": "path",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "17"
+   },
+   "shape_count": 79,
+   "shape_types": {
+    "obj": 79
+   },
+   "shape_ids": [
+    "Walls_0001",
+    "FluorescentTube_0001",
+    "CeilingLight_0001",
+    "FluorescentTube_0002",
+    "Black_0001",
+    "Black_0002",
+    "BlackPlastic",
+    "Black_0003",
+    "Projector_0001",
+    "Projector_0002",
+    "Black_0004",
+    "Walls_0002",
+    "Walls_0003",
+    "Bin2",
+    "Boxes1_0001",
+    "Black_0005",
+    "Black_0006",
+    "Whiteboard",
+    "Walls_0004",
+    "Black_0007",
+    "ProjectorScreen",
+    "ScreenEnds",
+    "FlagBase",
+    "FoamEraser",
+    "ChalkHolder",
+    "ChairWood_0001",
+    "ChairStainless",
+    "ChairFrame",
+    "ChairWood_0002",
+    "ChairWood_0003",
+    "ChairWood_0004",
+    "ChairWood_0005",
+    "ChairWood_0006",
+    "Rubber",
+    "ChairWood_0007",
+    "Floor",
+    "WoodFrame_0001",
+    "Whiteboard2_0001",
+    "StickyNote1",
+    "StickyNote2",
+    "RedPencil_0001",
+    "BluePencil_0001",
+    "GreenPencil_0001",
+    "Whiteboard3",
+    "WhiteboardFrame",
+    "Lectern_0001",
+    "Lectern_0002",
+    "Lectern_0003",
+    "Lectern_0004",
+    "Lectern_0005",
+    "Hallway",
+    "WoodFrame_0002",
+    "Whiteboard2_0002",
+    "BluePencil_0002",
+    "GreenPencil_0002",
+    "GreenPencil_0003",
+    "GreenPencil_0004",
+    "BluePencil_0003",
+    "RedPencil_0002",
+    "Bookshelf",
+    "StickyNote3",
+    "StickyNote4",
+    "StickyNote5",
+    "StickyNote6",
+    "StickyNote7",
+    "StickyNote8",
+    "Black_0008",
+    "FlagRed",
+    "FlagWhite",
+    "Walls_0005",
+    "Speakers",
+    "FluorescentTube_0003",
+    "CeilingLight_0002",
+    "Wall",
+    "WindowFrame",
+    "Bin1",
+    "Boxes1_0002",
+    "Boxes2",
+    "Boxes1_0003"
+   ],
+   "mesh_files": 79,
+   "texture_files": [
+    "textures/blackboard.jpg",
+    "textures/spaichingen_hill_2k.exr",
+    "textures/wood1.jpg",
+    "textures/wood2.jpg"
+   ],
+   "bsdf_types": {
+    "twosided": 44,
+    "diffuse": 36,
+    "roughplastic": 4,
+    "roughconductor": 2,
+    "conductor": 1,
+    "plastic": 1
+   },
+   "emitters": [
+    [
+     "envmap",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 0,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "60"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "file_format": "openexr",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "-0.988479 -0.00428443 0.151294 -1.69049 9.42177e-010 0.999599 0.0283071 1.27158 -0.151355 0.027981 -0.988083 5.88653 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [],
+   "missing_files": [],
+   "total_triangles_obj": 103832,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.1,
+    "shapes": 79,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -110.81131744384766,
+     -0.1656610071659088,
+     -110.81131744384766
+    ],
+    "bbox_max": [
+     110.81131744384766,
+     3.05558705329895,
+     110.81131744384766
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\bitterli_classroom_mitsuba3\\bitterli_classroom_mitsuba3_preview_original_camera_8spp.png",
+    "s": 1.3,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "bitterli_living_room_3_mitsuba3": {
+   "xml": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_living_room_3_mitsuba3\\extracted\\living-room-3\\scene_v3.xml",
+   "xml_sha256": "a861bee1e9755ce8f5cb32344141d32e3bfd3d127e29c1e1e79028f7e4068ef9",
+   "defaults": {
+    "integrator": "volpath",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "65"
+   },
+   "shape_count": 36,
+   "shape_types": {
+    "obj": 35,
+    "sphere": 1
+   },
+   "shape_ids": [
+    "Glass_0001",
+    "Glass_0002",
+    "Vase_0001",
+    "Vase_0002",
+    "Glass_0003",
+    "Glass_0004",
+    "Glass_0005",
+    "Glass_0006",
+    "Glass_0007",
+    "Glass_0008",
+    "Glass_0009",
+    "Vase_0003",
+    "Vase_0004",
+    "Twigs",
+    "Fruits",
+    "Glass_0010",
+    "Picture",
+    "Glass_0011",
+    "WhitePaint_0001",
+    "WhitePaint_0002",
+    "WhitePaint_0003",
+    "WhitePaint_0004",
+    "Sofa_0001",
+    "Cushions_0001",
+    "Cushions_0002",
+    "Sofa_0002",
+    "Sofa_0003",
+    "Legs_0001",
+    "Cushions_0003",
+    "WhitePaint_0005",
+    "Legs_0002",
+    "Floor",
+    "Walls",
+    "Rug",
+    "WhitePaint_0006",
+    null
+   ],
+   "mesh_files": 35,
+   "texture_files": [
+    "textures/Abstract.jpg",
+    "textures/Fabric.jpg",
+    "textures/WoodFloor.jpg"
+   ],
+   "bsdf_types": {
+    "twosided": 12,
+    "diffuse": 7,
+    "roughplastic": 4,
+    "dielectric": 1,
+    "roughconductor": 1
+   },
+   "emitters": [
+    [
+     "area",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 1,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "50"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "0.89903 -0.0125668 -0.437707 0.276962 -3.10776e-009 0.999588 -0.0286988 1.01795 0.437887 0.0258011 0.89866 -5.19292 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ]
+   ],
+   "missing_files": [],
+   "total_triangles_obj": 786208,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.31,
+    "shapes": 36,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -6.022414207458496,
+     -0.003447999944910407,
+     -6.678474426269531
+    ],
+    "bbox_max": [
+     0.31671398878097534,
+     2.722001075744629,
+     1.4000000192027073e-05
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\bitterli_living_room_3_mitsuba3\\bitterli_living_room_3_mitsuba3_preview_original_camera_8spp.png",
+    "s": 1.6,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "transgi_lr3_original_xml": {
+   "xml": "C:\\Users\\dna10\\TransGI-Reproduction-data\\scenes\\living-room-3\\scene.xml",
+   "xml_sha256": "a861bee1e9755ce8f5cb32344141d32e3bfd3d127e29c1e1e79028f7e4068ef9",
+   "defaults": {
+    "integrator": "volpath",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "65"
+   },
+   "shape_count": 36,
+   "shape_types": {
+    "obj": 35,
+    "sphere": 1
+   },
+   "shape_ids": [
+    "Glass_0001",
+    "Glass_0002",
+    "Vase_0001",
+    "Vase_0002",
+    "Glass_0003",
+    "Glass_0004",
+    "Glass_0005",
+    "Glass_0006",
+    "Glass_0007",
+    "Glass_0008",
+    "Glass_0009",
+    "Vase_0003",
+    "Vase_0004",
+    "Twigs",
+    "Fruits",
+    "Glass_0010",
+    "Picture",
+    "Glass_0011",
+    "WhitePaint_0001",
+    "WhitePaint_0002",
+    "WhitePaint_0003",
+    "WhitePaint_0004",
+    "Sofa_0001",
+    "Cushions_0001",
+    "Cushions_0002",
+    "Sofa_0002",
+    "Sofa_0003",
+    "Legs_0001",
+    "Cushions_0003",
+    "WhitePaint_0005",
+    "Legs_0002",
+    "Floor",
+    "Walls",
+    "Rug",
+    "WhitePaint_0006",
+    null
+   ],
+   "mesh_files": 35,
+   "texture_files": [
+    "textures/Abstract.jpg",
+    "textures/Fabric.jpg",
+    "textures/WoodFloor.jpg"
+   ],
+   "bsdf_types": {
+    "twosided": 12,
+    "diffuse": 7,
+    "roughplastic": 4,
+    "dielectric": 1,
+    "roughconductor": 1
+   },
+   "emitters": [
+    [
+     "area",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 1,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "50"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "0.89903 -0.0125668 -0.437707 0.276962 -3.10776e-009 0.999588 -0.0286988 1.01795 0.437887 0.0258011 0.89866 -5.19292 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ],
+    [
+     "homogeneous",
+     null
+    ]
+   ],
+   "missing_files": [],
+   "total_triangles_obj": 786208,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.35,
+    "shapes": 36,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -6.022414207458496,
+     -0.003447999944910407,
+     -6.678474426269531
+    ],
+    "bbox_max": [
+     0.31671398878097534,
+     2.722001075744629,
+     1.4000000192027073e-05
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\transgi_lr3_original_xml\\transgi_lr3_original_xml_preview_original_camera_8spp.png",
+    "s": 1.6,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  },
+  "transgi_dining_room_original_xml": {
+   "xml": "C:\\Users\\dna10\\TransGI-Reproduction-data\\scenes\\dining-room\\scene.xml",
+   "xml_sha256": "fc30304f533e8cbd89b6713e1a703fbf62ee58a4da859b3271f326629fd87b22",
+   "defaults": {
+    "integrator": "path",
+    "spp": "64",
+    "resy": "720",
+    "resx": "1280",
+    "max_depth": "65"
+   },
+   "shape_count": 53,
+   "shape_types": {
+    "obj": 52,
+    "rectangle": 1
+   },
+   "shape_ids": [
+    "FrostedGlass_0001",
+    "WhitePlastic_0001",
+    "WhitePlastic_0002",
+    "FrostedGlass_0002",
+    "WhitePlastic_0003",
+    "WhitePlastic_0004",
+    "None",
+    "BlackPaint_0001",
+    "BlackPaint_0002",
+    "Ceramic_0001",
+    "Gold_0001",
+    "RoughMetal_0001",
+    "PaintedCeramic_0001",
+    "Gold_0002",
+    "Ceramic_0002",
+    "Ceramic_0003",
+    "Gold_0003",
+    "PaintedCeramic_0002",
+    "Gold_0004",
+    "Ceramic_0004",
+    "RoughMetal_0002",
+    "Ceramic_0005",
+    "WhitePlastic_0005",
+    "Chrome_0001",
+    "BlackRubber_0001",
+    "WhitePlastic_0006",
+    "Chrome_0002",
+    "BlackRubber_0002",
+    "WhitePlastic_0007",
+    "Chrome_0003",
+    "BlackRubber_0003",
+    "WhitePlastic_0008",
+    "Chrome_0004",
+    "BlackRubber_0004",
+    "WhitePlastic_0009",
+    "Chrome_0005",
+    "BlackRubber_0005",
+    "WhiteMarble",
+    "FloorTiles",
+    "Walls_0001",
+    "WhitePlastic_0010",
+    "Chrome_0006",
+    "BlackRubber_0006",
+    "Ceramic_0006",
+    "Ceramic_0007",
+    "Gold_0005",
+    "RoughMetal_0003",
+    "PaintedCeramic_0003",
+    "Gold_0006",
+    "Ceramic_0008",
+    "Artwork",
+    "SkirtWood",
+    "Walls_0002"
+   ],
+   "mesh_files": 52,
+   "texture_files": [
+    "textures/Teacup.png",
+    "textures/Tiles.jpg",
+    "textures/picture3.jpg",
+    "textures/spaichingen_hill_2k.exr"
+   ],
+   "bsdf_types": {
+    "twosided": 15,
+    "roughplastic": 7,
+    "roughconductor": 3,
+    "diffuse": 5
+   },
+   "emitters": [
+    [
+     "envmap",
+     null
+    ]
+   ],
+   "area_emitter_shapes": 0,
+   "sensors": [
+    {
+     "type": "perspective",
+     "params": {
+      "fov": "60"
+     },
+     "film": {
+      "width": "$resx",
+      "height": "$resy",
+      "file_format": "openexr",
+      "pixel_format": "rgb",
+      "null": null
+     },
+     "to_world": [
+      [
+       "matrix",
+       {
+        "value": "-0.999914 0.000835626 0.013058 -0.587317 -5.82126e-011 0.997959 -0.063863 2.7623 -0.0130847 -0.0638576 -0.997873 9.71429 0 0 0 1"
+       }
+      ]
+     ]
+    }
+   ],
+   "integrator": [
+    [
+     "$integrator",
+     {
+      "max_depth": "$max_depth"
+     }
+    ]
+   ],
+   "media": [],
+   "missing_files": [],
+   "total_triangles_obj": 269536,
+   "load_scalar_rgb": {
+    "ok": true,
+    "s": 0.26,
+    "shapes": 53,
+    "emitters": 1,
+    "sensors": 1,
+    "bbox_min": [
+     -6.353185176849365,
+     -1.5168499946594238,
+     -4.714705467224121
+    ],
+    "bbox_max": [
+     5.263339996337891,
+     8.030750274658203,
+     10.043999671936035
+    ],
+    "film": [
+     1280,
+     720
+    ]
+   },
+   "preview": {
+    "ok": true,
+    "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\inspection\\transgi_dining_room_original_xml\\transgi_dining_room_original_xml_preview_original_camera_8spp.png",
+    "s": 1.3,
+    "spp": 8,
+    "variant": "scalar_rgb (CPU; LLVM backend unavailable)",
+    "note": "identification only, not a reference"
+   }
+  }
+ },
+ "comparisons": [
+  {
+   "a": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\dnr_repo\\repo\\scenes\\dining-room\\scene.xml",
+   "b": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_dining_room_mitsuba3\\extracted\\dining-room\\scene_v3.xml",
+   "identical": 56,
+   "differing": [],
+   "only_a": [
+    "animation.json",
+    "ref.exr",
+    "scene.xml",
+    "textures/picture3.png"
+   ],
+   "only_b": [
+    "LICENSE.txt",
+    "TungstenRender.exr",
+    "TungstenRender.png",
+    "scene_v0.6.xml",
+    "scene_v3.xml"
+   ],
+   "obj_count_differences": {},
+   "scene_xml_identical": false,
+   "scene_xml_diff_lines": 118,
+   "scene_xml_diff_head": [
+    "--- ",
+    "+++ ",
+    "@@ -4,3 +4,3 @@",
+    "-\t<default name=\"resy\" value=\"1024\" />",
+    "-\t<default name=\"resx\" value=\"1024\" />",
+    "-\t<default name=\"max_depth\" value=\"8\" />",
+    "+\t<default name=\"resy\" value=\"720\" />",
+    "+\t<default name=\"resx\" value=\"1280\" />",
+    "+\t<default name=\"max_depth\" value=\"65\" />",
+    "@@ -55,8 +55,12 @@",
+    "-\t<bsdf type=\"diffuse\" id=\"WallsBSDF\">",
+    "-\t\t<rgb name=\"reflectance\" value=\"0.2, 0.2, 0.2\" />",
+    "-\t</bsdf>",
+    "-\t<bsdf type=\"diffuse\" id=\"ArtworkBSDF\">",
+    "-\t\t<texture name=\"reflectance\" type=\"bitmap\">",
+    "-\t\t\t<string name=\"filename\" value=\"textures/picture3.jpg\" />",
+    "-\t\t\t<string name=\"filter_type\" value=\"bilinear\" />",
+    "-\t\t</texture>",
+    "+\t<bsdf type=\"twosided\" id=\"WallsBSDF\">",
+    "+\t\t<bsdf type=\"diffuse\">",
+    "+\t\t\t<rgb name=\"reflectance\" value=\"0.2, 0.2, 0.2\" />",
+    "+\t\t</bsdf>",
+    "+\t</bsdf>",
+    "+\t<bsdf type=\"twosided\" id=\"ArtworkBSDF\">",
+    "+\t\t<bsdf type=\"diffuse\">",
+    "+\t\t\t<texture name=\"reflectance\" type=\"bitmap\">",
+    "+\t\t\t\t<string name=\"filename\" value=\"textures/picture3.jpg\" />",
+    "+\t\t\t\t<string name=\"filter_type\" value=\"bilinear\" />",
+    "+\t\t\t</texture>",
+    "+\t\t</bsdf>",
+    "@@ -69,5 +73,7 @@",
+    "-\t<bsdf type=\"diffuse\" id=\"FloorTilesBSDF\">",
+    "-\t\t<texture name=\"reflectance\" type=\"bitmap\">",
+    "-\t\t\t<string name=\"filename\" value=\"textures/Tiles.jpg\" />",
+    "-\t\t\t<string name=\"filter_type\" value=\"bilinear\" />",
+    "-\t\t</texture>",
+    "+\t<bsdf type=\"twosided\" id=\"FloorTilesBSDF\">",
+    "+\t\t<bsdf type=\"diffuse\">",
+    "+\t\t\t<texture name=\"reflectance\" type=\"bitmap\">",
+    "+\t\t\t\t<string name=\"filename\" value=\"textures/Tiles.jpg\" />",
+    "+\t\t\t\t<string name=\"filter_type\" value=\"bilinear\" />",
+    "+\t\t\t</texture>",
+    "+\t\t</bsdf>",
+    "@@ -85,2 +91,4 @@",
+    "-\t<bsdf type=\"diffuse\" id=\"WhiteMarbleBSDF\">",
+    "-\t\t<rgb name=\"reflectance\" value=\"0.325037, 0.325037, 0.325037\" />",
+    "+\t<bsdf type=\"twosided\" id=\"WhiteMarbleBSDF\">",
+    "+\t\t<bsdf type=\"diffuse\">",
+    "+\t\t\t<rgb name=\"reflectance\" value=\"0.325037, 0.325037, 0.325037\" />",
+    "+\t\t</bsdf>",
+    "@@ -97,14 +105,18 @@",
+    "-\t<bsdf type=\"roughplastic\" id=\"CeramicBSDF\">",
+    "-\t\t<float name=\"alpha\" value=\"0.01\" />",
+    "-\t\t<string name=\"distribution\" value=\"beckmann\" />",
+    "-\t\t<float name=\"int_ior\" value=\"1.5\" />",
+    "-\t\t<float name=\"ext_ior\" value=\"1\" />",
+    "-\t\t<boolean name=\"nonlinear\" value=\"true\" />",
+    "-\t\t<rgb name=\"diffuse_reflectance\" value=\"1, 1, 1\" />",
+    "-\t</bsdf>",
+    "-\t<bsdf type=\"roughconductor\" id=\"RoughMetalBSDF\">",
+    "-\t\t<float name=\"alpha\" value=\"0.1\" />",
+    "-\t\t<string name=\"distribution\" value=\"beckmann\" />",
+    "-\t\t<rgb name=\"specular_reflectance\" value=\"1, 1, 1\" />",
+    "-\t\t<rgb name=\"eta\" value=\"1.65746, 0.880369, 0.521229\" />",
+    "-\t\t<rgb name=\"k\" value=\"9.22387, 6.26952, 4.837\" />",
+    "+\t<bsdf type=\"twosided\" id=\"CeramicBSDF\">",
+    "+\t\t<bsdf type=\"roughplastic\">",
+    "+\t\t\t<float name=\"alpha\" value=\"0.01\" />",
+    "+\t\t\t<string name=\"distribution\" value=\"beckmann\" />",
+    "+\t\t\t<float name=\"int_ior\" value=\"1.5\" />",
+    "+\t\t\t<float name=\"ext_ior\" value=\"1\" />",
+    "+\t\t\t<boolean name=\"nonlinear\" value=\"true\" />",
+    "+\t\t\t<rgb name=\"diffuse_reflectance\" value=\"1, 1, 1\" />",
+    "+\t\t</bsdf>",
+    "+\t</bsdf>",
+    "+\t<bsdf type=\"twosided\" id=\"RoughMetalBSDF\">",
+    "+\t\t<bsdf type=\"roughconductor\">",
+    "+\t\t\t<float name=\"alpha\" value=\"0.1\" />",
+    "+\t\t\t<string name=\"distribution\" value=\"beckmann\" />",
+    "+\t\t\t<rgb name=\"specular_reflectance\" value=\"1, 1, 1\" />"
+   ],
+   "pair": [
+    "dnr_dining_room",
+    "bitterli_dining_room_mitsuba3"
+   ]
+  },
+  {
+   "a": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\nvf_repo\\repo\\scenes\\dining-room\\scene.xml",
+   "b": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\dnr_repo\\repo\\scenes\\dining-room\\scene.xml",
+   "identical": 56,
+   "differing": [
+    "animation.json",
+    "scene.xml"
+   ],
+   "only_a": [
+    "LICENSE.txt",
+    "models/rect.obj",
+    "models/rectangle.obj"
+   ],
+   "only_b": [
+    "ref.exr",
+    "textures/picture3.png"
+   ],
+   "obj_count_differences": {},
+   "scene_xml_identical": false,
+   "scene_xml_diff_lines": 122,
+   "scene_xml_diff_head": [
+    "--- ",
+    "+++ ",
+    "@@ -4,3 +4,3 @@",
+    "-\t<default name=\"resy\" value=\"720\" />",
+    "-\t<default name=\"resx\" value=\"1280\" />",
+    "-\t<default name=\"max_depth\" value=\"65\" />",
+    "+\t<default name=\"resy\" value=\"1024\" />",
+    "+\t<default name=\"resx\" value=\"1024\" />",
+    "+\t<default name=\"max_depth\" value=\"8\" />",
+    "@@ -58,7 +58,5 @@",
+    "-\t<bsdf type=\"twosided\" id=\"ArtworkBSDF\">",
+    "-\t\t<bsdf type=\"diffuse\">",
+    "-\t\t\t<texture name=\"reflectance\" type=\"bitmap\">",
+    "-\t\t\t\t<string name=\"filename\" value=\"textures/picture3.jpg\" />",
+    "-\t\t\t\t<string name=\"filter_type\" value=\"bilinear\" />",
+    "-\t\t\t</texture>",
+    "-\t\t</bsdf>",
+    "+\t<bsdf type=\"diffuse\" id=\"ArtworkBSDF\">",
+    "+\t\t<texture name=\"reflectance\" type=\"bitmap\">",
+    "+\t\t\t<string name=\"filename\" value=\"textures/picture3.jpg\" />",
+    "+\t\t\t<string name=\"filter_type\" value=\"bilinear\" />",
+    "+\t\t</texture>",
+    "@@ -71,7 +69,5 @@",
+    "-\t<bsdf type=\"twosided\" id=\"FloorTilesBSDF\">",
+    "-\t\t<bsdf type=\"diffuse\">",
+    "-\t\t\t<texture name=\"reflectance\" type=\"bitmap\">",
+    "-\t\t\t\t<string name=\"filename\" value=\"textures/Tiles.jpg\" />",
+    "-\t\t\t\t<string name=\"filter_type\" value=\"bilinear\" />",
+    "-\t\t\t</texture>",
+    "-\t\t</bsdf>",
+    "+\t<bsdf type=\"diffuse\" id=\"FloorTilesBSDF\">",
+    "+\t\t<texture name=\"reflectance\" type=\"bitmap\">",
+    "+\t\t\t<string name=\"filename\" value=\"textures/Tiles.jpg\" />",
+    "+\t\t\t<string name=\"filter_type\" value=\"bilinear\" />",
+    "+\t\t</texture>",
+    "@@ -89,4 +85,2 @@",
+    "-\t<bsdf type=\"twosided\" id=\"WhiteMarbleBSDF\">",
+    "-\t\t<bsdf type=\"diffuse\">",
+    "-\t\t\t<rgb name=\"reflectance\" value=\"0.325037, 0.325037, 0.325037\" />",
+    "-\t\t</bsdf>",
+    "+\t<bsdf type=\"diffuse\" id=\"WhiteMarbleBSDF\">",
+    "+\t\t<rgb name=\"reflectance\" value=\"0.325037, 0.325037, 0.325037\" />",
+    "@@ -103,18 +97,14 @@",
+    "-\t<bsdf type=\"twosided\" id=\"CeramicBSDF\">",
+    "-\t\t<bsdf type=\"roughplastic\">",
+    "-\t\t\t<float name=\"alpha\" value=\"0.01\" />",
+    "-\t\t\t<string name=\"distribution\" value=\"beckmann\" />",
+    "-\t\t\t<float name=\"int_ior\" value=\"1.5\" />",
+    "-\t\t\t<float name=\"ext_ior\" value=\"1\" />",
+    "-\t\t\t<boolean name=\"nonlinear\" value=\"true\" />",
+    "-\t\t\t<rgb name=\"diffuse_reflectance\" value=\"1, 1, 1\" />",
+    "-\t\t</bsdf>",
+    "-\t</bsdf>",
+    "-\t<bsdf type=\"twosided\" id=\"RoughMetalBSDF\">",
+    "-\t\t<bsdf type=\"roughconductor\">",
+    "-\t\t\t<float name=\"alpha\" value=\"0.1\" />",
+    "-\t\t\t<string name=\"distribution\" value=\"beckmann\" />",
+    "-\t\t\t<rgb name=\"specular_reflectance\" value=\"1, 1, 1\" />",
+    "-\t\t\t<rgb name=\"eta\" value=\"1.65746, 0.880369, 0.521229\" />",
+    "-\t\t\t<rgb name=\"k\" value=\"9.22387, 6.26952, 4.837\" />",
+    "-\t\t</bsdf>",
+    "+\t<bsdf type=\"roughplastic\" id=\"CeramicBSDF\">",
+    "+\t\t<float name=\"alpha\" value=\"0.01\" />",
+    "+\t\t<string name=\"distribution\" value=\"beckmann\" />",
+    "+\t\t<float name=\"int_ior\" value=\"1.5\" />",
+    "+\t\t<float name=\"ext_ior\" value=\"1\" />",
+    "+\t\t<boolean name=\"nonlinear\" value=\"true\" />",
+    "+\t\t<rgb name=\"diffuse_reflectance\" value=\"1, 1, 1\" />",
+    "+\t</bsdf>",
+    "+\t<bsdf type=\"roughconductor\" id=\"RoughMetalBSDF\">",
+    "+\t\t<float name=\"alpha\" value=\"0.1\" />",
+    "+\t\t<string name=\"distribution\" value=\"beckmann\" />",
+    "+\t\t<rgb name=\"specular_reflectance\" value=\"1, 1, 1\" />",
+    "+\t\t<rgb name=\"eta\" value=\"1.65746, 0.880369, 0.521229\" />",
+    "+\t\t<rgb name=\"k\" value=\"9.22387, 6.26952, 4.837\" />",
+    "@@ -135,19 +125,15 @@",
+    "-\t<bsdf type=\"twosided\" id=\"SkirtWoodBSDF\">",
+    "-\t\t<bsdf type=\"roughplastic\">",
+    "-\t\t\t<float name=\"alpha\" value=\"0.1\" />",
+    "-\t\t\t<string name=\"distribution\" value=\"ggx\" />"
+   ],
+   "pair": [
+    "nvf_dining_room",
+    "dnr_dining_room"
+   ]
+  },
+  {
+   "a": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\nvf_repo\\repo\\scenes\\dining-room\\scene.xml",
+   "b": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_dining_room_mitsuba3\\extracted\\dining-room\\scene_v3.xml",
+   "identical": 57,
+   "differing": [],
+   "only_a": [
+    "animation.json",
+    "models/rect.obj",
+    "models/rectangle.obj",
+    "scene.xml"
+   ],
+   "only_b": [
+    "TungstenRender.exr",
+    "TungstenRender.png",
+    "scene_v0.6.xml",
+    "scene_v3.xml"
+   ],
+   "obj_count_differences": {},
+   "scene_xml_identical": false,
+   "scene_xml_diff_lines": 21,
+   "scene_xml_diff_head": [
+    "--- ",
+    "+++ ",
+    "@@ -55,2 +55,4 @@",
+    "-\t<bsdf type=\"diffuse\" id=\"WallsBSDF\">",
+    "-\t\t<rgb name=\"reflectance\" value=\"0.2, 0.2, 0.2\" />",
+    "+\t<bsdf type=\"twosided\" id=\"WallsBSDF\">",
+    "+\t\t<bsdf type=\"diffuse\">",
+    "+\t\t\t<rgb name=\"reflectance\" value=\"0.2, 0.2, 0.2\" />",
+    "+\t\t</bsdf>",
+    "@@ -528 +530 @@",
+    "-\t<!-- <shape type=\"rectangle\" id=\"Walls_0002\">",
+    "+\t<shape type=\"rectangle\" id=\"Walls_0002\">",
+    "@@ -532,8 +533,0 @@",
+    "-\t\t<ref id=\"WallsBSDF\" />",
+    "-\t</shape> -->",
+    "-\t<shape type=\"obj\" id=\"Walls_0002\">",
+    "-\t\t<string name=\"filename\" value=\"models/rectangle.obj\" />",
+    "-\t\t<transform name=\"to_world\">",
+    "-\t\t\t<matrix value=\"-2.08669e-007 -2.00635e-007 4.59 -6.29999 -4.7738 8.77005e-015 -2.00635e-007 3.25695 0 -7.344 -3.21016e-007 2.7 0 0 0 1\" />",
+    "-\t\t</transform>",
+    "-\t\t<boolean name=\"face_normals\" value=\"true\" />"
+   ],
+   "pair": [
+    "nvf_dining_room",
+    "bitterli_dining_room_mitsuba3"
+   ]
+  },
+  {
+   "a": "C:\\Users\\dna10\\TransGI-Reproduction-data\\scenes\\dining-room\\scene.xml",
+   "b": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_dining_room_mitsuba3\\extracted\\dining-room\\scene_v3.xml",
+   "identical": 59,
+   "differing": [],
+   "only_a": [
+    "_transgi_unit_rectangle.obj",
+    "scene.xml",
+    "scene_b05check.xml",
+    "scene_transgi.xml",
+    "scene_transgi_render_static.xml"
+   ],
+   "only_b": [
+    "scene_v0.6.xml",
+    "scene_v3.xml"
+   ],
+   "obj_count_differences": {},
+   "scene_xml_identical": true,
+   "scene_xml_diff_lines": 0,
+   "scene_xml_diff_head": [],
+   "pair": [
+    "transgi_dining_room_original_xml",
+    "bitterli_dining_room_mitsuba3"
+   ]
+  },
+  {
+   "a": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\nvf_repo\\repo\\scenes\\veach-ajar\\scene.xml",
+   "b": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_veach_ajar_mitsuba3\\extracted\\veach-ajar\\scene_v3.xml",
+   "identical": 21,
+   "differing": [],
+   "only_a": [
+    "animation.json",
+    "dynamic_scene.xml",
+    "scene.xml"
+   ],
+   "only_b": [
+    "TungstenRender.exr",
+    "TungstenRender.png",
+    "scene_v0.6.xml",
+    "scene_v3.xml"
+   ],
+   "obj_count_differences": {},
+   "scene_xml_identical": false,
+   "scene_xml_diff_lines": 8,
+   "scene_xml_diff_head": [
+    "--- ",
+    "+++ ",
+    "@@ -66 +66 @@",
+    "-\t\t\t<float name=\"alpha\" value=\"0.25\" />",
+    "+\t\t\t<float name=\"alpha\" value=\"0.1\" />",
+    "@@ -127 +127 @@",
+    "-\t\t\t<rgb name=\"radiance\" value=\"500, 500, 500\" />",
+    "+\t\t\t<rgb name=\"radiance\" value=\"1000, 1000, 1000\" />"
+   ],
+   "pair": [
+    "nvf_veach_ajar",
+    "bitterli_veach_ajar_mitsuba3"
+   ]
+  },
+  {
+   "a": "C:\\Users\\dna10\\TransGI-Reproduction-data\\scenes\\living-room-3\\scene.xml",
+   "b": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\bitterli_living_room_3_mitsuba3\\extracted\\living-room-3\\scene_v3.xml",
+   "identical": 42,
+   "differing": [],
+   "only_a": [
+    "_transgi_unit_sphere.obj",
+    "scene.xml",
+    "scene_b05tmp.xml",
+    "scene_transgi.xml",
+    "scene_transgi.xml.21444.tmp",
+    "scene_transgi.xml.37840.tmp",
+    "scene_transgi_render_static.xml"
+   ],
+   "only_b": [
+    "scene_v0.6.xml",
+    "scene_v3.xml"
+   ],
+   "obj_count_differences": {},
+   "scene_xml_identical": true,
+   "scene_xml_diff_lines": 0,
+   "scene_xml_diff_head": [],
+   "pair": [
+    "transgi_lr3_original_xml",
+    "bitterli_living_room_3_mitsuba3"
+   ]
+  },
+  {
+   "pair": [
+    "restirpt_veach_ajar",
+    "bitterli_veach_ajar_mitsuba3"
+   ],
+   "files": {
+    "models/DoorHandleTranslated.obj": "only_restirpt",
+    "models/DoorTranslated.obj": "only_restirpt",
+    "models/Light.obj": "only_restirpt",
+    "models/Mesh000_Pot1.obj": "only_restirpt",
+    "models/Mesh000_Pot2.obj": "only_restirpt",
+    "models/Mesh000_Pot3.obj": "only_restirpt",
+    "models/Mesh001.obj": "identical",
+    "models/Mesh002.obj": "identical",
+    "models/Mesh003.obj": "identical",
+    "models/Mesh004.obj": "identical",
+    "models/Mesh005.obj": "identical",
+    "models/Mesh006.obj": "identical",
+    "models/Mesh007.obj": "identical",
+    "models/Mesh008.obj": "identical",
+    "models/Mesh009_Pot1.obj": "only_restirpt",
+    "models/Mesh009_Pot2.obj": "only_restirpt",
+    "models/Mesh009_Pot3.obj": "only_restirpt",
+    "models/Mesh010.obj": "identical",
+    "models/Mesh011.obj": "differs",
+    "models/Mesh012.obj": "identical",
+    "models/Mesh013.obj": "identical",
+    "models/Mesh014.obj": "differs",
+    "models/Mesh015.obj": "identical",
+    "models/Mesh015_2.obj": "only_restirpt",
+    "models/Mesh016.obj": "identical",
+    "models/teapot1.obj": "only_restirpt",
+    "models/teapot2.obj": "only_restirpt",
+    "models/teapot3.obj": "only_restirpt",
+    "textures/checkerboxsmall.png": "only_restirpt",
+    "textures/cherry-wood-texture.jpg": "identical",
+    "textures/Good Textures_005844.jpg": "identical",
+    "textures/landscape-with-a-lake.jpg": "identical",
+    "VeachAjar.pyscene": "only_restirpt",
+    "VeachAjarAnimated.pyscene": "only_restirpt"
+   },
+   "restirpt_obj_counts": {
+    "models/DoorHandleTranslated.obj": {
+     "vertices": 1536,
+     "faces": 2944,
+     "triangles": 2944
+    },
+    "models/DoorTranslated.obj": {
+     "vertices": 24,
+     "faces": 12,
+     "triangles": 12
+    },
+    "models/Light.obj": {
+     "vertices": 4,
+     "faces": 1,
+     "triangles": 2
+    },
+    "models/Mesh000_Pot1.obj": {
+     "vertices": 23938,
+     "faces": 47872,
+     "triangles": 47872
+    },
+    "models/Mesh000_Pot2.obj": {
+     "vertices": 23938,
+     "faces": 47872,
+     "triangles": 47872
+    },
+    "models/Mesh000_Pot3.obj": {
+     "vertices": 23938,
+     "faces": 47872,
+     "triangles": 47872
+    },
+    "models/Mesh001.obj": {
+     "vertices": 24,
+     "faces": 12,
+     "triangles": 12
+    },
+    "models/Mesh002.obj": {
+     "vertices": 24,
+     "faces": 12,
+     "triangles": 12
+    },
+    "models/Mesh003.obj": {
+     "vertices": 24,
+     "faces": 12,
+     "triangles": 12
+    },
+    "models/Mesh004.obj": {
+     "vertices": 24,
+     "faces": 12,
+     "triangles": 12
+    },
+    "models/Mesh005.obj": {
+     "vertices": 64,
+     "faces": 44,
+     "triangles": 44
+    },
+    "models/Mesh006.obj": {
+     "vertices": 24,
+     "faces": 12,
+     "triangles": 12
+    },
+    "models/Mesh007.obj": {
+     "vertices": 24,
+     "faces": 12,
+     "triangles": 12
+    },
+    "models/Mesh008.obj": {
+     "vertices": 4,
+     "faces": 2,
+     "triangles": 2
+    },
+    "models/Mesh009_Pot1.obj": {
+     "vertices": 39086,
+     "faces": 78176,
+     "triangles": 78176
+    },
+    "models/Mesh009_Pot2.obj": {
+     "vertices": 39086,
+     "faces": 78176,
+     "triangles": 78176
+    },
+    "models/Mesh009_Pot3.obj": {
+     "vertices": 39086,
+     "faces": 78176,
+     "triangles": 78176
+    },
+    "models/Mesh010.obj": {
+     "vertices": 576,
+     "faces": 372,
+     "triangles": 372
+    },
+    "models/Mesh011.obj": {
+     "vertices": 4,
+     "faces": 2,
+     "triangles": 2
+    },
+    "models/Mesh012.obj": {
+     "vertices": 960,
+     "faces": 620,
+     "triangles": 620
+    },
+    "models/Mesh013.obj": {
+     "vertices": 24,
+     "faces": 12,
+     "triangles": 12
+    },
+    "models/Mesh014.obj": {
+     "vertices": 112,
+     "faces": 104,
+     "triangles": 104
+    },
+    "models/Mesh015.obj": {
+     "vertices": 1536,
+     "faces": 2944,
+     "triangles": 2944
+    },
+    "models/Mesh015_2.obj": {
+     "vertices": 1536,
+     "faces": 2944,
+     "triangles": 2944
+    },
+    "models/Mesh016.obj": {
+     "vertices": 576,
+     "faces": 372,
+     "triangles": 372
+    },
+    "models/teapot1.obj": {
+     "vertices": 47343,
+     "faces": 94674,
+     "triangles": 94674
+    },
+    "models/teapot2.obj": {
+     "vertices": 47343,
+     "faces": 94674,
+     "triangles": 94674
+    },
+    "models/teapot3.obj": {
+     "vertices": 47343,
+     "faces": 94674,
+     "triangles": 94674
+    }
+   }
+  }
+ ],
+ "animations": {
+  "dnr_dining_room": {
+   "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\dnr_repo\\repo\\scenes\\dining-room\\animation.json",
+   "sha256": "ab505d5a296a36f24976c73db07f86fd056f074e197973cbecef4977af9fb0a9",
+   "variables": 7,
+   "entries": [
+    {
+     "kind": "common",
+     "targets": "WallsBSDF.reflectance.value",
+     "unresolved_targets": [],
+     "start": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "end": [
+      0.5,
+      0.05,
+      0.3
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Ceramic_0005",
+      "Ceramic_0006"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      0,
+      -0.4
+     ],
+     "end": [
+      0,
+      0,
+      0.2
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Ceramic_0005",
+      "Ceramic_0006"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      -0.6,
+      0,
+      0
+     ],
+     "end": [
+      0.6,
+      0,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Artwork"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      -0.4,
+      0
+     ],
+     "end": [
+      0,
+      0.4,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "FrostedGlass_0001",
+      "WhitePlastic_0001",
+      "WhitePlastic_0002"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      -0.4,
+      0
+     ],
+     "end": [
+      0,
+      0.4,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "FrostedGlass_0002",
+      "WhitePlastic_0003",
+      "WhitePlastic_0004"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      -0.4,
+      0
+     ],
+     "end": [
+      0,
+      0.4,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "rotate",
+     "targets": [
+      "EnvironmentMapEmitter"
+     ],
+     "unresolved_targets": [
+      "EnvironmentMapEmitter"
+     ],
+     "start": 90,
+     "end": 120,
+     "axis": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "camera_active": false,
+   "semantics": [
+    "parameter change (material / emitter value)",
+    "rigid rotation",
+    "rigid translation"
+   ]
+  },
+  "nvf_dining_room": {
+   "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\nvf_repo\\repo\\scenes\\dining-room\\animation.json",
+   "sha256": "104a83a3b10a3a38aeb97af3c16534e3fe80b6f8d9caa74df3c837b0f0f902bf",
+   "variables": 7,
+   "entries": [
+    {
+     "kind": "common",
+     "targets": "WallsBSDF.reflectance.value",
+     "unresolved_targets": [],
+     "start": [
+      0.2,
+      0.2,
+      0.2
+     ],
+     "end": [
+      0.5,
+      0.05,
+      0.3
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Ceramic_0005",
+      "Ceramic_0006"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      0,
+      -0.4
+     ],
+     "end": [
+      0,
+      0,
+      0.2
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Ceramic_0005",
+      "Ceramic_0006"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      -0.6,
+      0,
+      0
+     ],
+     "end": [
+      0.6,
+      0,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Artwork"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      -0.4,
+      0
+     ],
+     "end": [
+      0,
+      0.4,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "FrostedGlass_0001",
+      "WhitePlastic_0001",
+      "WhitePlastic_0002"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      -0.4,
+      0
+     ],
+     "end": [
+      0,
+      0.4,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "FrostedGlass_0002",
+      "WhitePlastic_0003",
+      "WhitePlastic_0004"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      -0.4,
+      0
+     ],
+     "end": [
+      0,
+      0.4,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "rotate",
+     "targets": [
+      "EnvironmentMapEmitter"
+     ],
+     "unresolved_targets": [
+      "EnvironmentMapEmitter"
+     ],
+     "start": 90,
+     "end": 120,
+     "axis": [
+      0,
+      1,
+      0
+     ]
+    }
+   ],
+   "camera_active": false,
+   "semantics": [
+    "parameter change (material / emitter value)",
+    "rigid rotation",
+    "rigid translation"
+   ]
+  },
+  "nvf_veach_ajar": {
+   "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\nvf_repo\\repo\\scenes\\veach-ajar\\animation.json",
+   "sha256": "dc6aa0f486cc4357db3b902c5a10699adf35927f896aa569e04eb931102b6722",
+   "variables": 6,
+   "entries": [
+    {
+     "kind": "common",
+     "targets": "FloorBSDF.specular_reflectance.color1.value",
+     "unresolved_targets": [],
+     "start": [
+      0.8,
+      0.8,
+      0.8
+     ],
+     "end": [
+      0.2,
+      0,
+      0.9
+     ],
+     "axis": null
+    },
+    {
+     "kind": "common",
+     "targets": "FloorBSDF.specular_reflectance.color1.value",
+     "unresolved_targets": [],
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "end": [
+      0,
+      0.8,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Pot2_0001",
+      "Pot2_0002"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "end": [
+      0.9,
+      0,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Pot3_0001",
+      "Pot3_0002"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "end": [
+      0.9,
+      0,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "translate",
+     "targets": [
+      "Pot1_0001",
+      "Pot1_0002"
+     ],
+     "unresolved_targets": [],
+     "start": [
+      0,
+      0,
+      0
+     ],
+     "end": [
+      0.9,
+      0,
+      0
+     ],
+     "axis": null
+    },
+    {
+     "kind": "rotate",
+     "targets": [
+      "DoorHandle",
+      "Door"
+     ],
+     "unresolved_targets": [],
+     "start": -15,
+     "end": 65,
+     "axis": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ],
+   "camera_active": false,
+   "semantics": [
+    "parameter change (material / emitter value)",
+    "rigid rotation",
+    "rigid translation"
+   ]
+  },
+  "restirpt_VeachAjar.pyscene": {
+   "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\restirpt_repo\\repo\\Source\\RenderPasses\\ReSTIRPTPass\\Data\\VeachAjar\\VeachAjar.pyscene",
+   "sha256": "5f241291298ae025bff7916279959c98b7fa009cacb89a12bed34e8a3b807205",
+   "animated_flag": "False",
+   "animations": [
+    {
+     "name": "DoorAnimation",
+     "node": "DoorNodeId",
+     "duration_s": 16.0
+    },
+    {
+     "name": "DoorHandleAnimation",
+     "node": "DoorHandleNodeId",
+     "duration_s": 16.0
+    }
+   ],
+   "angles_deg": "[-90, -16.68, 2, -16.68, -90]",
+   "times_s": "[0, 2, 8, 14, 16]",
+   "camera": [
+    [
+     "position",
+     "float3(1.472850, 1.269930, -0.558769)"
+    ],
+    [
+     "target",
+     "float3(0.648815, 1.177880, -1.117770)"
+    ],
+    [
+     "up",
+     "float3(-0.031992, 0.999478, -0.004434)"
+    ],
+    [
+     "focalLength",
+     "36.9504"
+    ]
+   ],
+   "materials": 14,
+   "mesh_instances": 22,
+   "emissive": [
+    "float3(1000,1000,1000)"
+   ]
+  },
+  "restirpt_VeachAjarAnimated.pyscene": {
+   "file": "C:\\Users\\dna10\\ReST-GI-Datasets\\external\\original\\restirpt_repo\\repo\\Source\\RenderPasses\\ReSTIRPTPass\\Data\\VeachAjar\\VeachAjarAnimated.pyscene",
+   "sha256": "6fbe9b8b49aeaa982654e9a532fa17e71bbe47604551db5e42e082be454aeebd",
+   "animated_flag": "True",
+   "animations": [
+    {
+     "name": "DoorAnimation",
+     "node": "DoorNodeId",
+     "duration_s": 18.0
+    },
+    {
+     "name": "DoorHandleAnimation",
+     "node": "DoorHandleNodeId",
+     "duration_s": 18.0
+    }
+   ],
+   "angles_deg": "[-90, -16.68, 2, -16.68, -90]",
+   "times_s": "[0, 2, 8, 14, 16]",
+   "camera": [
+    [
+     "position",
+     "float3(2.13964, 1.78114, -0.539359)"
+    ],
+    [
+     "target",
+     "float3(1.29115, 1.58455, -1.03071)"
+    ],
+    [
+     "up",
+     "float3(-0.00315989, 0.999993, -0.00179484)"
+    ],
+    [
+     "focalLength",
+     "36.9504"
+    ]
+   ],
+   "materials": 13,
+   "mesh_instances": 22,
+   "emissive": [
+    "float3(1000,1000,1000)"
+   ]
+  }
+ }
+}

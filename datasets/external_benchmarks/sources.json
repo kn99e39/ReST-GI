@@ -1,0 +1,142 @@
+{
+ "storage_root": "C:/Users/dna10/ReST-GI-Datasets/external",
+ "storage_budget_gb": 20,
+ "layout": {
+  "original/<id>/archive": "original downloaded archives, byte-for-byte (never modified)",
+  "original/<id>/extracted": "archive contents as extracted (never modified)",
+  "original/<id>/repo": "pinned git checkout (never modified)",
+  "derived/<id>": "format-converted derivatives (none so far)",
+  "inspection/<id>": "inspection / smoke-test outputs",
+  "manifests (repository)": "datasets/external_benchmarks/manifests/<id>.json: per-file size + sha256, source, version, date"
+ },
+ "sources": [
+  {
+   "id": "bitterli_veach_ajar_mitsuba3",
+   "kind": "archive",
+   "url": "https://benedikt-bitterli.me/resources/mitsuba/veach-ajar.zip",
+   "page": "https://benedikt-bitterli.me/resources/",
+   "note": "Bitterli Rendering Resources, Mitsuba 3 export of the Tungsten original"
+  },
+  {
+   "id": "bitterli_veach_ajar_pbrtv4",
+   "kind": "archive",
+   "url": "https://benedikt-bitterli.me/resources/pbrt-v4/veach-ajar.zip",
+   "page": "https://benedikt-bitterli.me/resources/"
+  },
+  {
+   "id": "bitterli_veach_ajar_tungsten",
+   "kind": "archive",
+   "url": "https://benedikt-bitterli.me/resources/tungsten/veach-ajar.zip",
+   "page": "https://benedikt-bitterli.me/resources/",
+   "note": "authoring format: Bitterli set every scene up in Tungsten; Mitsuba / pbrt-v4 are automatic, approximate conversions (resources page)"
+  },
+  {
+   "id": "bitterli_classroom_mitsuba3",
+   "kind": "archive",
+   "url": "https://benedikt-bitterli.me/resources/mitsuba/classroom.zip",
+   "page": "https://benedikt-bitterli.me/resources/"
+  },
+  {
+   "id": "bitterli_classroom_pbrtv4",
+   "kind": "archive",
+   "url": "https://benedikt-bitterli.me/resources/pbrt-v4/classroom.zip",
+   "page": "https://benedikt-bitterli.me/resources/"
+  },
+  {
+   "id": "bitterli_classroom_tungsten",
+   "kind": "archive",
+   "url": "https://benedikt-bitterli.me/resources/tungsten/classroom.zip",
+   "page": "https://benedikt-bitterli.me/resources/"
+  },
+  {
+   "id": "bitterli_dining_room_mitsuba3",
+   "kind": "archive",
+   "url": "https://benedikt-bitterli.me/resources/mitsuba/dining-room.zip",
+   "page": "https://benedikt-bitterli.me/resources/",
+   "note": "authentication archive: compared against the DNR / NVF dining-room and the TransGI-Reproduction-data copy"
+  },
+  {
+   "id": "bitterli_living_room_3_mitsuba3",
+   "kind": "archive",
+   "url": "https://benedikt-bitterli.me/resources/mitsuba/living-room-3.zip",
+   "page": "https://benedikt-bitterli.me/resources/",
+   "note": "authentication archive for the existing LR3 copy (TransGI-Reproduction-data/scenes/living-room-3); LR3 itself is not re-acquired"
+  },
+  {
+   "id": "orca_bistro_v5_2",
+   "kind": "archive",
+   "url": "https://developer.nvidia.com/downloads/bistro",
+   "filename": "Bistro_v5_2.zip",
+   "page": "https://developer.nvidia.com/orca/amazon-lumberyard-bistro",
+   "note": "official ORCA download; the URL redirects to a time-limited signed CDN link (no login); the redirect target is recorded at acquisition"
+  },
+  {
+   "id": "nvf_repo",
+   "kind": "git",
+   "url": "https://github.com/woAIxuexiSR/neural-vertex-features.git",
+   "commit": "178482be4a453382509e53fda426c4950ebcfe14",
+   "page": "https://github.com/woAIxuexiSR/neural-vertex-features",
+   "submodules": false,
+   "note": "Vertex Features for Neural Global Illumination (SIGGRAPH Asia 2025); scenes/ + pretrained_model/ configs; the modified Mitsuba submodule is recorded, not fetched"
+  },
+  {
+   "id": "dnr_repo",
+   "kind": "git",
+   "url": "https://github.com/woAIxuexiSR/dynamic-neural-radiosity.git",
+   "commit": "010d39acacb0aaccbde0f724eed9a119c4ba1523",
+   "page": "https://github.com/woAIxuexiSR/dynamic-neural-radiosity",
+   "submodules": false,
+   "note": "Dynamic Neural Radiosity with Multi-grid Decomposition (SIGGRAPH Asia 2024). Pristine clone with core.autocrlf=false. The existing working clone C:/Projects/DNR (bb01b6d, scenes identical; core.autocrlf=true, so text assets are CRLF-converted on disk) is recorded as dnr_local_working_clone and is not authoritative"
+  },
+  {
+   "id": "restirpt_repo",
+   "kind": "git",
+   "url": "https://github.com/DQLin/ReSTIR_PT.git",
+   "commit": "8d12332228eb64bc234e27c6f7e0913a926285ab",
+   "page": "https://github.com/DQLin/ReSTIR_PT",
+   "submodules": false,
+   "note": "ReSTIR PT (SIGGRAPH 2022) Falcor-based release; VeachAjar static / animated pyscenes under Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar. Pristine clone with core.autocrlf=false; the existing working clone C:/Projects/ReSTIR_PT (same commit, CRLF-converted text) is recorded as restirpt_local_working_clone"
+  },
+  {
+   "id": "transgi_lr3",
+   "kind": "registered_local",
+   "path": "C:/Users/dna10/TransGI-Reproduction-data/scenes/living-room-3",
+   "subtree": [
+    "."
+   ],
+   "note": "existing LR3 assets used by ReST-GI (WL102 / WL114 / WL114A); registered and authenticated, never modified"
+  },
+  {
+   "id": "rtxgi_assets_bistro_gltf",
+   "kind": "git_listing",
+   "repo": "NVIDIA-RTX/RTXGI-Assets",
+   "commit": "6c3caa658d419a00866fcf6b387b0140c1950e17",
+   "prefix": [
+    "Bistro/",
+    "Bistro.scene.json",
+    "Readme.md"
+   ],
+   "note": "glTF derivative of Bistro used by the RTXGI / NRC SDK samples (2.4 GB); listing only (git blob ids + sizes), not downloaded; no license file in the repository"
+  },
+  {
+   "id": "dnr_local_working_clone",
+   "kind": "registered_local",
+   "path": "C:/Projects/DNR",
+   "commit": "bb01b6da5cfe84bb572c37bdc0ab059afe43ad9a",
+   "subtree": [
+    "scenes"
+   ],
+   "note": "existing working clone, core.autocrlf=true (CRLF text on disk); content equals dnr_repo after CR stripping; not authoritative"
+  },
+  {
+   "id": "restirpt_local_working_clone",
+   "kind": "registered_local",
+   "path": "C:/Projects/ReSTIR_PT",
+   "commit": "8d12332228eb64bc234e27c6f7e0913a926285ab",
+   "subtree": [
+    "Source/RenderPasses/ReSTIRPTPass/Data/VeachAjar"
+   ],
+   "note": "existing working clone, core.autocrlf=true (CRLF text on disk); not authoritative"
+  }
+ ]
+}

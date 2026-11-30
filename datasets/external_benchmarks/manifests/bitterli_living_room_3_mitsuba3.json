@@ -1,0 +1,211 @@
+{
+ "id": "bitterli_living_room_3_mitsuba3",
+ "kind": "archive",
+ "source": {
+  "id": "bitterli_living_room_3_mitsuba3",
+  "kind": "archive",
+  "url": "https://benedikt-bitterli.me/resources/mitsuba/living-room-3.zip",
+  "page": "https://benedikt-bitterli.me/resources/",
+  "note": "authentication archive for the existing LR3 copy (TransGI-Reproduction-data/scenes/living-room-3); LR3 itself is not re-acquired"
+ },
+ "script": "datasets/external_benchmarks/acquire_external.py",
+ "run_utc": "2026-11-30T08:00:59+00:00",
+ "first_acquired_utc": "2026-11-30T07:53:16+00:00",
+ "final_url_at_acquisition": "https://benedikt-bitterli.me/resources/mitsuba/living-room-3.zip",
+ "http_headers": {
+  "content-type": "application/zip",
+  "content-length": "24054323",
+  "last-modified": "Thu, 21 Jul 2022 09:00:30 GMT",
+  "etag": "\"62d915ae-16f0a33\""
+ },
+ "archive": {
+  "file": "original/bitterli_living_room_3_mitsuba3/archive/living-room-3.zip",
+  "bytes": 24054323,
+  "sha256": "443202681ef4bde506b6749544a55d1400a018ac9b8f805fd68dd3284c575402"
+ },
+ "zip_test": "ok",
+ "zip_members": 44,
+ "zip_uncompressed_bytes": 96505340,
+ "files": {
+  "living-room-3/LICENSE.txt": {
+   "bytes": 528,
+   "sha256": "a1a995048c57741f33ba99020d23de14c226cedc693809a3994a595a1337b8c2"
+  },
+  "living-room-3/models/.mitshair": {
+   "bytes": 8800015,
+   "sha256": "d056b23e000bac51fcfec6e391a5f94db25164e8afbce650ca154cc6d7f99de2"
+  },
+  "living-room-3/models/Mesh001.obj": {
+   "bytes": 40332,
+   "sha256": "63a8fe5809e161b9b38590c1b2d9e1c50f52ced6b62d9c3bd3fc74fc55b2a60a"
+  },
+  "living-room-3/models/Mesh002.obj": {
+   "bytes": 19159,
+   "sha256": "1b40419777c732c582e6cf13488ccfb4b2535579fd8f4b27f433f1580d4b4c93"
+  },
+  "living-room-3/models/Mesh003.obj": {
+   "bytes": 368,
+   "sha256": "2717286eb8f4c3615ba0b04b273d54889137cf49e639e2346c46d7760fb4df84"
+  },
+  "living-room-3/models/Mesh004.obj": {
+   "bytes": 7779859,
+   "sha256": "0dac22291bf5074037d8f1735291805bdef8f9d25ab72f64ce7f46f2da3cf445"
+  },
+  "living-room-3/models/Mesh005.obj": {
+   "bytes": 19159,
+   "sha256": "5d0183335db284ad69bb259731f93649d94fdf18ec50a1568230e8d78deceb99"
+  },
+  "living-room-3/models/Mesh006.obj": {
+   "bytes": 6806122,
+   "sha256": "8a4ffb6f5317100998ac21d153a3b240196727da66819a492a60e4cb6878628f"
+  },
+  "living-room-3/models/Mesh007.obj": {
+   "bytes": 7783117,
+   "sha256": "9e50f691011fede9ad060f64920d62c465af8e7f689d23e10a711492bbb5c7b6"
+  },
+  "living-room-3/models/Mesh008.obj": {
+   "bytes": 372,
+   "sha256": "ef1c6b95e6dd75a9e59e6a0a625780e975c0167131c1e376cd2f73b0a3cf5e93"
+  },
+  "living-room-3/models/Mesh009.obj": {
+   "bytes": 7782057,
+   "sha256": "c8f16eb71bb592925ff1a60ccb030f6b83751934d0578cb0639b4257c0912214"
+  },
+  "living-room-3/models/Mesh010.obj": {
+   "bytes": 16989,
+   "sha256": "bbaf49f70a54a140f03a763e7820464cde0b4abd6a7479a6a3b085bda56fd705"
+  },
+  "living-room-3/models/Mesh011.obj": {
+   "bytes": 16661,
+   "sha256": "60b71c9e62885324757e72204c648ef850566e9cd827beca94ba6da7e3b367c8"
+  },
+  "living-room-3/models/Mesh012.obj": {
+   "bytes": 16661,
+   "sha256": "d7899bff059286d2d34e5261c859cfea769a020146caa88468604d3b4ace3153"
+  },
+  "living-room-3/models/Mesh013.obj": {
+   "bytes": 3302511,
+   "sha256": "7371662b3bb9b690b681b2bc20b2b2fad6bc84e00894b2d3a18e71a1bd98ffe2"
+  },
+  "living-room-3/models/Mesh014.obj": {
+   "bytes": 411641,
+   "sha256": "ae3153572691082b14419b75c5f628d47f90c491df73e4ecaeae4927d3cfb6a9"
+  },
+  "living-room-3/models/Mesh015.obj": {
+   "bytes": 6005962,
+   "sha256": "a686a0e73547d0d1593965ea6f0f8b9ac99fa7742862a8765a48e3e79c921ddc"
+  },
+  "living-room-3/models/Mesh016.obj": {
+   "bytes": 1665759,
+   "sha256": "a87a2ee037752864e19c7ab1f0a3c379977dbf39454774a3813fc018fc363ca4"
+  },
+  "living-room-3/models/Mesh017.obj": {
+   "bytes": 411641,
+   "sha256": "1d20f9de27ceb2378a7ab66b875f1cc30ba7408b379086f684a2c36bd561f60c"
+  },
+  "living-room-3/models/Mesh018.obj": {
+   "bytes": 5004956,
+   "sha256": "a374f54c775722963763ac15a3397c740998c6bfc0f5df661a39f849c0661f9e"
+  },
+  "living-room-3/models/Mesh019.obj": {
+   "bytes": 2002512,
+   "sha256": "3a2229d9bea7cd7f1db60fd26db4906295bd0ed132ec8cbc7eecd0009deb8687"
+  },
+  "living-room-3/models/Mesh020.obj": {
+   "bytes": 584751,
+   "sha256": "e17ea8256f6a5b39013ace891ce179be7a8a3fa840c47074867f4e4a9a704cbf"
+  },
+  "living-room-3/models/Mesh021.obj": {
+   "bytes": 3302511,
+   "sha256": "751712a114875a6f5ba83cfd019ef549a2cbfba83d66588bd247f37b678be252"
+  },
+  "living-room-3/models/Mesh022.obj": {
+   "bytes": 1665759,
+   "sha256": "ae32202db5fedddb4bbede1d53052405f09cd12976332c882fc0e8bd5e6baafb"
+  },
+  "living-room-3/models/Mesh023.obj": {
+   "bytes": 593381,
+   "sha256": "1467807b2fa9c028b8d54e741d6e9991c3b3191e755ebe9496760b8229e3da35"
+  },
+  "living-room-3/models/Mesh024.obj": {
+   "bytes": 539197,
+   "sha256": "5868f798f798115b51794c17d7383314ddf5561571fd72535c850a0dd6ac40aa"
+  },
+  "living-room-3/models/Mesh025.obj": {
+   "bytes": 1706219,
+   "sha256": "2de67737004009f2faa46657145e3bba3230c5878b711b09613843d63fa67a44"
+  },
+  "living-room-3/models/Mesh026.obj": {
+   "bytes": 2257107,
+   "sha256": "ad3fecd5201f8fc7537210a61d5715e6545f72c1dc5bd4be687b7b2b12fe6b71"
+  },
+  "living-room-3/models/Mesh027.obj": {
+   "bytes": 1492,
+   "sha256": "7fee910aa9a9f8e18beb48f8730c59a7df8cbe924d3c4c1026d0bd56d1fba7ec"
+  },
+  "living-room-3/models/Mesh028.obj": {
+   "bytes": 10083962,
+   "sha256": "e9a4878222dec1b27d5ea7857fae881b7426165d607609867bfdacaa09fc8297"
+  },
+  "living-room-3/models/Mesh029.obj": {
+   "bytes": 364743,
+   "sha256": "f9e0383cee664572ae9786bd94fd9adae6cda8bd1f654f3a8cf1a10b0d90a33f"
+  },
+  "living-room-3/models/Mesh030.obj": {
+   "bytes": 2459326,
+   "sha256": "6490f0655674589cf62c96fcef74112a45b523b8dcd5fb2953320078894ec404"
+  },
+  "living-room-3/models/Mesh031.obj": {
+   "bytes": 139003,
+   "sha256": "5fbfa8cfb561799bbe8ed03cc2bccddb9769132ce07514a86f2baf45a12a0207"
+  },
+  "living-room-3/models/Mesh032.obj": {
+   "bytes": 6182,
+   "sha256": "8b210809d05714df875506641fa7d9d3fcf6f66928da2f6b1e2c1b528c8df033"
+  },
+  "living-room-3/models/Mesh033.obj": {
+   "bytes": 2002512,
+   "sha256": "0750bc4b306e5e1efbff02ff88355eb859365c6f5b366c775f5027288366f5c4"
+  },
+  "living-room-3/models/Mesh034.obj": {
+   "bytes": 1861415,
+   "sha256": "5b4f48bb78e05691dc768d7e0316d8657ca68cabca800753f52a39b91af43579"
+  },
+  "living-room-3/models/Mesh035.obj": {
+   "bytes": 1161496,
+   "sha256": "4dcd3b2faf175058d74b53b9e2d838eb22cfdfe404c6774d95156112258a2eab"
+  },
+  "living-room-3/scene_v0.6.xml": {
+   "bytes": 14054,
+   "sha256": "2741d8a4d8fb674e51e5551f5ebb9cc1df9d271620aa33b366267919b9066d39"
+  },
+  "living-room-3/scene_v3.xml": {
+   "bytes": 15176,
+   "sha256": "a861bee1e9755ce8f5cb32344141d32e3bfd3d127e29c1e1e79028f7e4068ef9"
+  },
+  "living-room-3/textures/Abstract.jpg": {
+   "bytes": 128216,
+   "sha256": "2996e8b35da766fb745c0441d730bcf3827a241710a1d6404c3d4b3ffcf5ead8"
+  },
+  "living-room-3/textures/Fabric.jpg": {
+   "bytes": 187107,
+   "sha256": "ba7cdc6bad2c5fcec2c370d4bc89ccf71710451ba0fa0c94103070fd1e64b204"
+  },
+  "living-room-3/textures/WoodFloor.jpg": {
+   "bytes": 5856496,
+   "sha256": "1ae3b83017e041a10adb4192caa25ddb769e1c54618ebe43e5fa914c803c6a32"
+  },
+  "living-room-3/TungstenRender.exr": {
+   "bytes": 2740745,
+   "sha256": "6dd7a01f29d71bedffcfe942e0e51dd93c2b41a875947564adf2fee49c58977e"
+  },
+  "living-room-3/TungstenRender.png": {
+   "bytes": 948109,
+   "sha256": "47d24915a6fd71703c73f37dba28c3d282286c4768ba4833c7d2c547e859408f"
+  }
+ },
+ "file_count": 44,
+ "total_bytes": 96505340,
+ "status": "ACQUIRED",
+ "integrity_vs_previous_manifest": "INTEGRITY_OK"
+}

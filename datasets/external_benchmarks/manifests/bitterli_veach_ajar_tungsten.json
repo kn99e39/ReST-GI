@@ -1,0 +1,131 @@
+{
+ "id": "bitterli_veach_ajar_tungsten",
+ "kind": "archive",
+ "source": {
+  "id": "bitterli_veach_ajar_tungsten",
+  "kind": "archive",
+  "url": "https://benedikt-bitterli.me/resources/tungsten/veach-ajar.zip",
+  "page": "https://benedikt-bitterli.me/resources/",
+  "note": "authoring format: Bitterli set every scene up in Tungsten; Mitsuba / pbrt-v4 are automatic, approximate conversions (resources page)"
+ },
+ "script": "datasets/external_benchmarks/acquire_external.py",
+ "run_utc": "2026-11-30T08:00:28+00:00",
+ "first_acquired_utc": "2026-11-30T07:52:20+00:00",
+ "final_url_at_acquisition": "https://benedikt-bitterli.me/resources/tungsten/veach-ajar.zip",
+ "http_headers": {
+  "content-type": "application/zip",
+  "content-length": "9061087",
+  "last-modified": "Tue, 02 Aug 2016 18:26:23 GMT",
+  "etag": "\"57a0e5cf-8a42df\""
+ },
+ "archive": {
+  "file": "original/bitterli_veach_ajar_tungsten/archive/veach-ajar.zip",
+  "bytes": 9061087,
+  "sha256": "448130c70cc566e61811d111c0671d7f0bfef0765a1b1186d1bd12bf93bdf5f2"
+ },
+ "zip_test": "ok",
+ "zip_members": 24,
+ "zip_uncompressed_bytes": 11928585,
+ "files": {
+  "veach-ajar/LICENSE.txt": {
+   "bytes": 511,
+   "sha256": "05b0f3d11f69dd8f3b16fe1f98debb5adccbba79a2abd8d0d1a781e70cfed165"
+  },
+  "veach-ajar/models/Mesh000.wo3": {
+   "bytes": 1531984,
+   "sha256": "2b61e8aff49448bf11fff0c37cea6d2d94edb129a752af76d0f0287716ff3d86"
+  },
+  "veach-ajar/models/Mesh001.wo3": {
+   "bytes": 976,
+   "sha256": "508f44c1d853f761032dd0986d7a795662f56ac277b2b2f7e30d559af036b7a3"
+  },
+  "veach-ajar/models/Mesh002.wo3": {
+   "bytes": 976,
+   "sha256": "9fe83c8344265c93a59d32223aa76ea57704be46a28f491a488a725a6305b51c"
+  },
+  "veach-ajar/models/Mesh003.wo3": {
+   "bytes": 976,
+   "sha256": "517de34178489fcac2a7d252a9da8b02bfcd1c39a2972e71f2d598600680f521"
+  },
+  "veach-ajar/models/Mesh004.wo3": {
+   "bytes": 976,
+   "sha256": "991e7986d27259f0738f3044be5097a2819081b49d246621ddd4647b38607857"
+  },
+  "veach-ajar/models/Mesh005.wo3": {
+   "bytes": 2768,
+   "sha256": "868be1d7b53c3433adac96a8c8a541b5b408bd8d0f2253a5cd467526c1534489"
+  },
+  "veach-ajar/models/Mesh006.wo3": {
+   "bytes": 976,
+   "sha256": "de7b06f2122239729d5cc7df502b92c92fba00082e91ef676d1ba6814cdecfcb"
+  },
+  "veach-ajar/models/Mesh007.wo3": {
+   "bytes": 976,
+   "sha256": "98bde4b3050d2caccfd1bb070eb4c04c44a0c62271eede7ee88fbe1e1913e9eb"
+  },
+  "veach-ajar/models/Mesh008.wo3": {
+   "bytes": 176,
+   "sha256": "4b549e1f33d4ce7ec9f5c23698766357d8366b002e3e96073aac32d117e4a2d5"
+  },
+  "veach-ajar/models/Mesh009.wo3": {
+   "bytes": 2501584,
+   "sha256": "213af717fe39e3d208691d8855654f1390f85ff741d9e075be57cd0655416d83"
+  },
+  "veach-ajar/models/Mesh010.wo3": {
+   "bytes": 24400,
+   "sha256": "416cc40da77d3e035246b7b0435388cb9e296fabbcbff81d1b930767455d60ef"
+  },
+  "veach-ajar/models/Mesh011.wo3": {
+   "bytes": 176,
+   "sha256": "5bac96e026f92c04fafdcb4ff718e18c4f77ff9ccb6cea88af7fd90206e21495"
+  },
+  "veach-ajar/models/Mesh012.wo3": {
+   "bytes": 40656,
+   "sha256": "b4d1246377c6044c99bf842d1b1c0a384982e178040c0edbc041b6c8626eab4d"
+  },
+  "veach-ajar/models/Mesh013.wo3": {
+   "bytes": 976,
+   "sha256": "ad7d577c80712d9cf2af2dbb3d003cf9002e7b692d7e7d633bde338ebdf8cc02"
+  },
+  "veach-ajar/models/Mesh014.wo3": {
+   "bytes": 5264,
+   "sha256": "c8611c7b324f50a84a0002e2562f7250583d66fceb0032c5b04f4a06a01e1ba6"
+  },
+  "veach-ajar/models/Mesh015.wo3": {
+   "bytes": 96272,
+   "sha256": "86c45a03096ea303a0c32aaf13f6294b00eabaa51459ba8c857399005128a0c9"
+  },
+  "veach-ajar/models/Mesh016.wo3": {
+   "bytes": 24400,
+   "sha256": "bad8cb1f7e3188026275845b9b0f79e9e96431bec5fb69862fc4be42ea922e73"
+  },
+  "veach-ajar/scene.json": {
+   "bytes": 12796,
+   "sha256": "7a7a014ed96780504726494af9e64f8429021b28557ed9684bafd37cd7358c48"
+  },
+  "veach-ajar/textures/cherry-wood-texture.jpg": {
+   "bytes": 492409,
+   "sha256": "8e29463aeb4e22555227fad592d4768afeb3103120459c0020ab7a0c1b4a0267"
+  },
+  "veach-ajar/textures/Good Textures_005844.jpg": {
+   "bytes": 1526234,
+   "sha256": "0246b94f6459f06e0efc92b9708fd35d57e80116acdbd8f1c723bca07769b106"
+  },
+  "veach-ajar/textures/landscape-with-a-lake.jpg": {
+   "bytes": 596817,
+   "sha256": "3c3ce01a744aa1445afb1a2444d209336a1b2722cc53f5a054536960ed6d5fb7"
+  },
+  "veach-ajar/TungstenRender.exr": {
+   "bytes": 3465638,
+   "sha256": "f443cbcd377244fa47f8eacc126c64057c07af982373be7f8c634b3bb66c6b69"
+  },
+  "veach-ajar/TungstenRender.png": {
+   "bytes": 1599668,
+   "sha256": "836a6d44d9f43230887767321b6b2aa8ec46cee0165cb8c50b554f41337d2d2e"
+  }
+ },
+ "file_count": 24,
+ "total_bytes": 11928585,
+ "status": "ACQUIRED",
+ "integrity_vs_previous_manifest": "INTEGRITY_OK"
+}

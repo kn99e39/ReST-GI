@@ -14,6 +14,7 @@ Living documents are mutable representations of current decisions, not cumulativ
 | Experiment protocols (`experiments/.../protocol/`) | Frozen experimental conditions, stage dependencies and acceptance criteria, with labelled amendments |
 | Results (`results/.../`) | Raw measurements, machine verdicts and execution artifacts |
 | Evaluation (`evaluation/<worklog>/`, repository root) | Reviewer-facing images, figures and their manifests, keyed by worklog number. Moved out of `results/evaluation/` on 2026-11-16 (WL97A). Older documents still name `results/evaluation/<N>/`; read such paths as `evaluation/<N>/` |
+| [Datasets](datasets/) | Dataset categories (external benchmarks / ReST-GI contribution datasets / controlled research fixtures), the external-benchmark preservation policy, storage layout and the External Benchmark Registry; acquisition is not qualification or adoption |
 | [History](history/) | Superseded designs and source snapshots, retained with their original context; no current authorisation inferred from historical text |
 | [Repository instructions](../AGENTS.md) | Operating constraints and user instructions; read newer explicit bounded authorisation in context rather than applying an older batch's stop to all future work |
 
