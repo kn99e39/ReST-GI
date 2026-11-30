@@ -83,7 +83,7 @@ def ref_path(kind, key, st, cam_name, root):
     if kind == "sealed":
         return root / "refs" / f"{key}.npz"
     if cam_name == "V0":
-        return A.WL111_EVID / "refs" / {"cfg1": "Q3_cfg1_l0", "cfg2": "Q3_cfg2_l0", "l1": "Q5_cfg0_l1"}[st] + ".npz"
+        return A.WL111_EVID / "refs" / (({"cfg1": "Q3_cfg1_l0", "cfg2": "Q3_cfg2_l0", "l1": "Q5_cfg0_l1"}[st]) + ".npz")
     return root / "refs" / f"{st}_{cam_name}.npz"
 
 
