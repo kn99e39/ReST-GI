@@ -1,0 +1,30 @@
+{
+ "cells": 515264,
+ "structurally_dark_cells": 180911,
+ "structurally_dark_frac": 0.3511035119860887,
+ "cells_zero_in_all_train_lights": 180942,
+ "cells_positive_in_oracle_but_zero_in_all_train": 31,
+ "structurally_dark_patches_all_bins": 2469,
+ "train_light_cell_zero_frac": 0.4040037985988736,
+ "train_light_patch_zero_frac": 0.3387236930971308,
+ "light_dependent_zero_frac_of_light_cells": 0.0529002866127849,
+ "min_light_table_mean": 0.2059377133846283,
+ "group_patch_counts": {
+  "rug": 140,
+  "cushions": 296,
+  "sofa": 671,
+  "floor": 1458,
+  "walls": 3240,
+  "paint": 1648,
+  "other": 598
+ },
+ "oracle_deep_keys": [
+  "cnt",
+  "c13_24",
+  "c25_48",
+  "c49_96",
+  "c7_12",
+  "f2",
+  "fh"
+ ]
+}

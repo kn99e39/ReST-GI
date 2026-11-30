@@ -1,0 +1,18 @@
+{
+ "figures": [
+  "living_room_3_ECRO_VDEN_training_loss_validation_and_prediction_ratio.png",
+  "living_room_3_ECRO_VDEN_softplus_head_statistics.png",
+  "living_room_3_ECRO_VDEN_gradients_updates_and_loss_shares.png",
+  "living_room_3_ECRO_VDEN_validation_error_by_target_category.png",
+  "living_room_3_gi_references_oracles_and_learned_D6_vs_full_depth.png",
+  "living_room_3_gi_signed_hdr_residual_vs_ref65_shared_scale.png",
+  "living_room_3_gi_dark_region_crop_references_vs_learned.png",
+  "living_room_3_gi_error_by_region_learned_arms_and_oracles.png",
+  "living_room_3_ECRO_zero_low_positive_target_error_on_probe_lights.png"
+ ],
+ "residual_scale": 0.3166145980358124,
+ "dark_crop": [
+  256,
+  128
+ ]
+}

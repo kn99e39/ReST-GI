@@ -140,6 +140,13 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
   - The frozen H1-LR3 verdict is NOT EVALUABLE: the D6 arm collapsed in both seeds.
   - The trained full-depth arm (K* = 96) matches its oracle and Ref-65 closely (0.0157 GI LDR RMSE). This is descriptive only.
   - **Owner decision:** whether to investigate the early-training collapse.
+  - *WL114C (suffix; stabilised loss weighting, no architecture change; nothing adopted):*
+    - VDEN raises the OWN per-light denominator floor from 0.05 to 0.5. Zero cells stay supervised and the targets are unchanged.
+    - **Stability:** VDEN trains all 6 runs stably for 24,000 steps (3 seeds, matched D6 / full-depth pairs).
+    - **Depth comparison:** H1-LR3 SUPPORTED in all 3 pairs. Full-depth GI LDR RMSE vs Ref-65 is 0.0157–0.0160 vs D6 0.102; the D6 oracle is 0.0999.
+    - **Reproduction:** WL114A's full-depth quality is REPRODUCED on 3 / 3 seeds (learned vs oracle 0.0028–0.0033).
+    - **Dark regions:** image-level dark fidelity is preserved and there is no structurally dark leakage. Table-level low-positive per-cell error rises (0.19–0.21 vs 0.15), and one arm misses the frozen D2 limit by 1.5 %.
+    - **Eligibility:** the recipe is NOT ELIGIBLE under the frozen rule. Adoption, the canonical recipe and runtime / dynamic validation on LR3 remain owner decisions or are not run.
 
   WL115 measured the spatial question (experimental CAR-16 / ECRO-CAR; nothing adopted; gate NOT_RESOLVED).
   - Contact-adaptive spatial refinement removes most of the localised error and the dynamic tracking overshoot. This holds for the oracle and for learned ECRO.

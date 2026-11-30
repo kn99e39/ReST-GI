@@ -80,6 +80,12 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
       - Exactly-zero-target cells (35–45 % of cells), with a near-zero OWN denominator, drive the output down by orders of magnitude during the warm-up. Steps near peak learning rate then kill the softplus heads.
       - Over 2,000 steps and 12 runs per variant: excluding zero cells or raising the denominator floor gives 0 collapses; lower lr or a longer warm-up gives 1 / 24; Adam eps gives no change (V0 6 / 12).
       - No recipe is adopted, and the WL114A verdict is preserved.
+    - *WL114C (2026-11-30, suffix):*
+      - With the per-light OWN floor raised to 0.5 (VDEN), training is stable over the full horizon in 6 / 6 runs.
+      - The matched D6 / full-depth comparison supports full-depth learning on LR3: H1-LR3 SUPPORTED, 3 / 3 pairs.
+      - WL114A's full-depth quality is reproduced on 3 / 3 seeds.
+      - The recipe is NOT ELIGIBLE: a frozen low-positive table criterion misses by 1.5 % in one arm, while image-level dark fidelity is preserved. Adoption is an owner decision.
+      - Runtime and dynamic LR3 validation are not run.
 - *Update 2026-11-27 (WL115; gate still NOT_RESOLVED; R3 and R9 not run):*
   - **Spatial.** A geometry-adaptive refinement (CAR-16: 16×16 on about 5 % of cells near other objects) removes most of the localised near-contact error. This holds in the oracle and in learned ECRO on independent and fresh configurations: R1L windows −64 to −82 %, innermost ring and lifted bias about −40 %. Dynamic R7 tracking now passes.
   - **Not resolved.** A broad +2–2.6 % near over-brightness remains under the uniform measure at any spatial resolution. It is the within-bin angular measure on the contact patches, so the approved 3 % contract still fails. The learned candidate's frozen H2 is INCONCLUSIVE.
