@@ -97,21 +97,26 @@ def streams(root, N, only=None):
         ctx = T6.Ctx116(g, 'C'); light = PT.Lights(l)
         T4 = SA.dense_T4(dg); Ft = SA.fine_tables(root, dg, sub=sub)
         common = SA.arms_common(T4, Ft)
+        import gc
+        def _free():  # execution only (WL116A execution fix): release Dr.Jit's cached blocks between readout passes; no numerical effect
+            gc.collect(); T.dr.flush_malloc_cache()
         halves = {}
         for p_ in (0, 1):
             Fh = SA.fine_tables(root, dg, parity=p_, sub=sub)
             halves[f'J16_8h{p_}'] = T6.pca_rep(T4, Fh['J16_8'], 16, 8, Ft['pids'])
             halves[f'CARA8h{p_}'] = T6.pca_rep(T4, T6.blend_fine(T4[Ft['pids']], Fh['J16_8'], Ft['w4'][Ft['pids']]), 16, 8, Ft['pids'])
             del Fh
+            _free()
         for tag, j, s in todo:
-            cam = V[tag][4]; t0 = time.perf_counter()
+            cam = V[tag][4]; t0 = time.perf_counter(); _free()
             img = ctx.readout_multi(light, dict(cam, res=C.RES), C.RES, SPP, s, common, b=64, group=4)
             rec = {'ro_e1': img['e1'].astype(np.float32), 'ro_e2': img['e2'].astype(np.float32)}
-            rec.update({f'hl|{nm}': img[nm].astype(np.float32) for nm in common})
+            rec.update({f'hl|{nm}': img[nm].astype(np.float32) for nm in common}); _free()
             img2 = ctx.readout_multi(light, dict(cam, res=C.RES), C.RES, SPP, s, halves, b=64, group=4)
             assert np.abs(img2['e1'] - img['e1']).max() <= 1e-4 * max(np.abs(img['e1']).max(), 1e-9) + 1e-6, 'LOW pairing across readout passes'
             rec.update({f'hl|{nm}': img2[nm].astype(np.float32) for nm in halves})
             if tag in C.CAPTURE_VIEWS:
+                _free()
                 cp = C.REPO / 'results' / 'ecro_sa116' / 'primary' / 'stageA' / 'capture' / f'capj_{tag}.npz'
                 with np.load(cp) as zc:
                     cap = {k_: zc[k_] for k_ in zc.files}
