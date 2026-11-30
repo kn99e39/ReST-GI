@@ -1,0 +1,36 @@
+{
+ "batch": "WL113 (Denoise_Reconstructor) - Upstream ECRO synchronization and representation-guided residual reconstruction",
+ "branch": "Denoise_Reconstructor (branch-local numbering; ecro_lr3_adapter WL113 is unrelated)",
+ "status": "Stage A complete (sync commit b94c52d3); Stage B rules frozen below before any Stage B run. Stages C-D rules are added and frozen before their own evidence.",
+ "upstream": {
+  "branch": "ecro_lr3_adapter", "commit": "57251d1a495888f51beb3d19c49cb16b0296a8ac",
+  "primary_candidate": "WL115 learned ECRO-CAR CAR1 (seed 11330001) with CAR2 (seed 11330002) as its training-seed replicate; experimental, NOT adopted on ecro_lr3_adapter",
+  "matched_controls_available": "WL114 B1 / B2 (dense 4 x 4 full depth)",
+  "practical_scene": "WL114C LR3 VDEN F_10202 / F_10208 (static only; Mitsuba 3.6.4 port)",
+  "manifest": "experiments/ecro_rep113/upstream/manifest113.json"
+ },
+ "host": {
+  "machine": "LabServer69 RTX 3090 (owner decision 2026-11-30: reserved after the TransGI b37 chain)",
+  "stack": "Mitsuba 3.5.1 / Dr.Jit 0.4.6 / torch 2.3.1+cu121 (~/NeuralShaderDemo/external/8dna26/.venv), native",
+  "inputs": "WL114 / WL115 results read from the authenticated LabServer69 copies (~/rest_sa116a/repo/results, symlinked read-only by use)",
+  "start_rule": "reserve113.sh: B37_DONE (after 2026-11-30 22:03:31) in the TransGI b37 log, no run_b37.sh process, no tmux session b37*, and no GPU compute process for 120 s; the waiter loads no GPU library"
+ },
+ "stage_B": {
+  "purpose": "reproduce the imported candidate under its native contract on this host and record its semantics; no transport change",
+  "prefix": {"res": 256, "spp": 128, "rule": "Ctx113.frame with native seeds equals Ctx115.readout_multi bitwise (max |diff| = 0) for e1, e2 and the CAR1 readout"},
+  "tables": {"keys": ["SEQ_A_lift_0", "SEQ_A_lift_3", "SEQ_B_slide_2", "SEQ_C_independent_1", "SEQ_D_independent_2"],
+             "max_rel": 1e-4, "w_max_abs": 1e-6,
+             "rule": "fresh-process CAR1 tables (T4, T16, w, pids) and B1 tables equal the stored WL115 Stage D tables (RTX 5080, torch 2.8.0) within max|diff|/max|ref| <= 1e-4, support identical; bitwise equality reported separately"},
+  "streams": {"tags": ["F0_V0", "F0_H1", "SEQ_A_lift_3_V0", "N5_W0", "SEQ_D_independent_2_W0"], "spp": 4096,
+              "low_rel_rmse": 1e-5, "high_rel_rmse": 1e-4,
+              "rule": "native-seed 4096-spp readouts equal the stored WL115 streams (seed of replicate 0): LOW e1 / e2 rel. RMSE <= 1e-5, HIGH CAR1 / B1 readouts <= 1e-4"},
+  "cycle": {"res": 256, "spp": 16, "seed": 113000002,
+            "rule": "V0 -> H1 -> V0 in one process: frame and prior identical at the revisit (bitwise); two separate processes identical (bitwise); V0 and H1 priors differ"},
+  "edit": {"revisit_states": [0, 3, 0], "superposition_max_rel": 1e-4,
+           "rule": "SEQ_A_lift state 0 -> 3 -> 0: the revisited table equals the first bitwise and state 3 differs; light superposition / linearity of every table (T4, T16, coarse B, Bq) within 1e-4; support independent of the light"},
+  "full_vs_selective": "not applicable (complete regeneration per state is the candidate's update contract); recorded, not tested",
+  "semantics": {"tags": ["F0_V0", "F0_H1", "F0_H2", "F0_H3", "F0_H4", "F0_H5", "N5_W0", "SEQ_A_lift_3_V0"], "spp": 1024, "seed0": 113100000, "nsub": 4,
+                "rule": "descriptive only (no gate): component maps e1, e2, CAR1 / CAR2 / HIST readouts and deterministic primary-vertex priors (CAR rep, coarse B, coarse Bq, historical WL100 coarse B / Bq under the same C-semantics stack); seeds of a new family (splitmix launch rule) never used by WL114 / WL115"},
+  "verdict": "STAGE_B_QUALIFIED if ident, smoke, prefix, tables, streams, cycle and edit pass; otherwise STOP (brief: upstream reproduction fails) with the failing check recorded"
+ }
+}

@@ -1,0 +1,12 @@
+# WL113 chain steps (name<TAB>arguments to the python interpreter, run in experiments/ecro_rep113). Append only.
+# ---- Stage B: representation contract qualification (protocol/rep113.json stage_B)
+B_ident	stageB113.py ident
+B_smoke	stageB113.py smoke
+B_prefix	stageB113.py prefix
+B_tables	stageB113.py tables
+B_streams	stageB113.py streams
+B_cycle_a	stageB113.py cycle a
+B_cycle_b	stageB113.py cycle b
+B_cyclecmp	stageB113.py cyclecmp
+B_edit	stageB113.py edit
+B_semantics	stageB113.py semantics
