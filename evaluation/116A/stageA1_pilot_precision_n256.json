@@ -1,0 +1,98 @@
+{
+ "N": 256,
+ "views": {
+  "F3_W0": {
+   "contact_valid": true,
+   "J16_8": {
+    "P1_sil_noise_rmse": 0.0059608794811133224,
+    "P1_limit_half": 0.003140653913931252,
+    "P1": false,
+    "P2_window_noise_sd_p99": 0.010028086190945128,
+    "P2": false,
+    "P3_max_half_bias_diff": 0.0006170965347135362,
+    "P3": true,
+    "qualified": false
+   },
+   "CARA8": {
+    "P1_sil_noise_rmse": 0.004757651851585663,
+    "P1_limit_half": 0.003140653913931252,
+    "P1": false,
+    "P2_window_noise_sd_p99": 0.009864320762879006,
+    "P2": false,
+    "P3_max_half_bias_diff": 0.0006101016802534916,
+    "P3": true,
+    "qualified": false
+   }
+  },
+  "F0_V0": {
+   "contact_valid": true,
+   "J16_8": {
+    "P1_sil_noise_rmse": 0.003805269939793837,
+    "P1_limit_half": 0.0022629178439935974,
+    "P1": false,
+    "P2_window_noise_sd_p99": 0.010645547197302355,
+    "P2": false,
+    "P3_max_half_bias_diff": 0.001302149950930408,
+    "P3": true,
+    "qualified": false
+   },
+   "CARA8": {
+    "P1_sil_noise_rmse": 0.003117292298005108,
+    "P1_limit_half": 0.0022629178439935974,
+    "P1": false,
+    "P2_window_noise_sd_p99": 0.010643582221226518,
+    "P2": false,
+    "P3_max_half_bias_diff": 0.0012924885154363755,
+    "P3": true,
+    "qualified": false
+   }
+  },
+  "SEQ_A_lift_3_V0": {
+   "contact_valid": true,
+   "J16_8": {
+    "P1_sil_noise_rmse": 0.003339465907434357,
+    "P1_limit_half": 0.0028010862394455224,
+    "P1": false,
+    "P2_window_noise_sd_p99": 0.006306457306325946,
+    "P2": false,
+    "P3_max_half_bias_diff": 0.0004057703220677511,
+    "P3": true,
+    "qualified": false
+   },
+   "CARA8": {
+    "P1_sil_noise_rmse": 0.0026050124844465648,
+    "P1_limit_half": 0.0028010862394455224,
+    "P1": true,
+    "P2_window_noise_sd_p99": 0.006072213427639084,
+    "P2": false,
+    "P3_max_half_bias_diff": 0.000405989472216625,
+    "P3": true,
+    "qualified": false
+   }
+  },
+  "SEQ_B_slide_2_V0": {
+   "contact_valid": true,
+   "J16_8": {
+    "P1_sil_noise_rmse": 0.003961865885603613,
+    "P1_limit_half": 0.002354774220546039,
+    "P1": false,
+    "P2_window_noise_sd_p99": 0.00892448157522673,
+    "P2": false,
+    "P3_max_half_bias_diff": 0.0004222591125217451,
+    "P3": true,
+    "qualified": false
+   },
+   "CARA8": {
+    "P1_sil_noise_rmse": 0.002975545929218831,
+    "P1_limit_half": 0.002354774220546039,
+    "P1": false,
+    "P2_window_noise_sd_p99": 0.00883339382994023,
+    "P2": false,
+    "P3_max_half_bias_diff": 0.0004361683050143801,
+    "P3": true,
+    "qualified": false
+   }
+  }
+ },
+ "PRECISION_QUALIFIED": false
+}

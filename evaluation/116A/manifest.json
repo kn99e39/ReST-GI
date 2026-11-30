@@ -1,0 +1,172 @@
+{
+ "batch": "WL116A (suffix batch of WL116)",
+ "machine": "local RTX 5080 16 GB (driver 610.88), Mitsuba 3.5.1 / Dr.Jit 0.4.6 / torch 2.7.1 (external/8dna26/.venv-cu128)",
+ "protocol_commit": "ab314f85",
+ "execution_fix_commits": [
+  "a045d2b0",
+  "2cac877c"
+ ],
+ "raw_root": "results/ecro_sa116a/primary",
+ "raw_sha256": {
+  "analysis/posthoc_pilot_gate_by_N.json": "45641c0d66509d494f07cf0e02526d290b49b864b9e54adf948ba20093de1675",
+  "analysis/precision_n1024.json": "2d62eda974e60b87243373328aac3586b5fe126284510b34b547dc13e1d7fb01",
+  "analysis/precision_n256.json": "84aef56a2cdcd8032d2a12f7a7b41a3ee71dce7ef4e0c9ed4283ff8446c06955",
+  "chain.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/extend_pilot_n1024.log": "1b2579fe1cd6f1265eadc0b49f6a0493596fbe4986a8e7b6e5d1e89cab613602",
+  "logs/extend_pilot_n256.log": "016c1b5b07fca5004d5fcb38e9c5cc34da4f73b2330ef379557f4239ddf3e9d4",
+  "logs/gpu_util.csv": "c8211becb804a76b080af6829a88a2863eb162b5cc8e0a532a13aa5f24d56ec6",
+  "logs/precision_n1024.log": "bdab6f981b52dc463a89744145aaf196f849cfdbc5a8bf2ed5db9d92481440d7",
+  "logs/precision_n256.log": "8cfc8be61785dc8eaf665fb57512e3f8ade795d5938c8cba5e122f343b33f9a5",
+  "logs/streams_pilot_n1024.log": "6085990b3d13b22ca1ceb7988ab5aef5337d01c496c45b7c9bc59d198642443e",
+  "logs/streams_pilot_n256.log": "3ed0918eeca350d6159f9df1f634f4b71cc826d52216e7d189c25c0f20cb41db",
+  "logs/tests_pilot_n1024.log": "c53033b552c7925eb51754ec56127f5a11b1c9dc7291db022b96326af4f1467f",
+  "logs/tests_pilot_n256.log": "8f944c3b247e5d6b16f69908a895e593cdc8fabb4f84847de3b43964e7258ea0",
+  "stageA/conJ_n1024/11a6be0a7e00b10a/DONE": "283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839",
+  "stageA/conJ_n1024/11a6be0a7e00b10a/m.npy": "66e687b19fe52a879854d9ddf48bdcc7e3f7ae5f67a5c5ed0c5e0d5f64fa4524",
+  "stageA/conJ_n1024/11a6be0a7e00b10a/meta.json": "79cad7c6b0f55215ccc32d51576954688ddc7e01814e44f21f464309f515eff0",
+  "stageA/conJ_n1024/11a6be0a7e00b10a/S.npy": "32abfac271aafa770a67c8cb1b6a3e2b791f97c5fbf4608991aa5a4faca919f6",
+  "stageA/conJ_n1024/11a6be0a7e00b10a/W.npy": "aa20ed1ddd36856a3be469715708603d281d3bee0fdf0dc4e21f441b20fe0fe8",
+  "stageA/conJ_n1024/11a6be0a7e00b10a/w4.npy": "da1015e1a9478f3565fc8d89c9abf1d615a430f746e392c5f2f621a1dfca8f80",
+  "stageA/conJ_n1024/3aa9b8c6835e7d9f/DONE": "283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839",
+  "stageA/conJ_n1024/3aa9b8c6835e7d9f/m.npy": "10a13dc186ce76c83822232a510b36de8a3041297edb95f825eb519759300fc3",
+  "stageA/conJ_n1024/3aa9b8c6835e7d9f/meta.json": "525cfd60c2f6d29c8fc88d83d25deadfbf4dc54bb2f29809ab3eb4a8a41880d4",
+  "stageA/conJ_n1024/3aa9b8c6835e7d9f/S.npy": "4e9a1e8a5c5f25d9833086cb39d3843754aea2727dc0661f319530ead7ce579e",
+  "stageA/conJ_n1024/3aa9b8c6835e7d9f/W.npy": "29d57acf2b926d64cf66825a51bc4ab438175d00f0d72a61c2560aa8ec33f197",
+  "stageA/conJ_n1024/3aa9b8c6835e7d9f/w4.npy": "f5964adda57a6d67fd95a979d0a81cc2d024d376ac936f4a23eac278930dd1ba",
+  "stageA/conJ_n1024/dbc7a8871dbdc9db/DONE": "283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839",
+  "stageA/conJ_n1024/dbc7a8871dbdc9db/m.npy": "2360c2d1eac6be6e7802a4c8ca8725ec1e2d679486a02265687947fb989fbff6",
+  "stageA/conJ_n1024/dbc7a8871dbdc9db/meta.json": "ef96c5dae21bea7d76a06f2b6d875646b6907110a0ac4c180d25bb7fceb9131a",
+  "stageA/conJ_n1024/dbc7a8871dbdc9db/S.npy": "9bcc543092841b4d0a55d0e3f06503b6a78c3e17f0ca3e3643d158198bd61d40",
+  "stageA/conJ_n1024/dbc7a8871dbdc9db/W.npy": "cf99b6c193ca8d5f1db18b6996b964353817e0d00413dbca38475a0a3662253e",
+  "stageA/conJ_n1024/dbc7a8871dbdc9db/w4.npy": "7a500d6e76ed94e138bbd701910cf7e0d34ce8ac727d79b7a0adb77bb706d258",
+  "stageA/conJ_n1024/eb4336f5edc5e49c/DONE": "283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839",
+  "stageA/conJ_n1024/eb4336f5edc5e49c/m.npy": "0bd750c3c42746ac68af7e2f25042c9150e03907a7d3e7d002a67ab2a5ff27b4",
+  "stageA/conJ_n1024/eb4336f5edc5e49c/meta.json": "74f9a7c8d773dc3ce4e5b11f4ccfe17f735f6b5afce76244fd126bf69a67036c",
+  "stageA/conJ_n1024/eb4336f5edc5e49c/S.npy": "716f0db9a48f6d4acbf0f7b2b5d50c6c34f64320f59b64f903cc398c60d5c57d",
+  "stageA/conJ_n1024/eb4336f5edc5e49c/W.npy": "b1c141e0e1b114975099dad6d4a4b2cb46527d22b460f3681377d6b2df59fbc2",
+  "stageA/conJ_n1024/eb4336f5edc5e49c/w4.npy": "032b5788c7fbece63fcf726da69dd6a4b5f2ae37762a348519d00ebf6cba5281",
+  "stageA/conJ_n256/11a6be0a7e00b10a/DONE": "283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839",
+  "stageA/conJ_n256/11a6be0a7e00b10a/m.npy": "66e687b19fe52a879854d9ddf48bdcc7e3f7ae5f67a5c5ed0c5e0d5f64fa4524",
+  "stageA/conJ_n256/11a6be0a7e00b10a/meta.json": "2f2162b39f0a97a109d17251391c40f0d455f7221f47add86035972d5c056b6a",
+  "stageA/conJ_n256/11a6be0a7e00b10a/S.npy": "522271269f0f9f30a7879393d50238d25919764ccca18cf3bdb6dbd7c1473dab",
+  "stageA/conJ_n256/11a6be0a7e00b10a/W.npy": "381571fd2984a4d03c513f98f01b4938cb4de0c39fcd3d3ef5ec391f6584a4f9",
+  "stageA/conJ_n256/11a6be0a7e00b10a/w4.npy": "da1015e1a9478f3565fc8d89c9abf1d615a430f746e392c5f2f621a1dfca8f80",
+  "stageA/conJ_n256/3aa9b8c6835e7d9f/DONE": "283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839",
+  "stageA/conJ_n256/3aa9b8c6835e7d9f/m.npy": "10a13dc186ce76c83822232a510b36de8a3041297edb95f825eb519759300fc3",
+  "stageA/conJ_n256/3aa9b8c6835e7d9f/meta.json": "d92dc816aa3d80e463237f3a648aa652f6f765e78b6e0b5859ddc2620ff71a20",
+  "stageA/conJ_n256/3aa9b8c6835e7d9f/S.npy": "49a8a4cd15a68832414320e6e9471147acace646e43c64829c195483287f7b51",
+  "stageA/conJ_n256/3aa9b8c6835e7d9f/W.npy": "8e8c8fe0f4a1a96a27a72649866fa76af5f55cb07552e8a8a9eef1af9e902986",
+  "stageA/conJ_n256/3aa9b8c6835e7d9f/w4.npy": "f5964adda57a6d67fd95a979d0a81cc2d024d376ac936f4a23eac278930dd1ba",
+  "stageA/conJ_n256/dbc7a8871dbdc9db/DONE": "283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839",
+  "stageA/conJ_n256/dbc7a8871dbdc9db/m.npy": "2360c2d1eac6be6e7802a4c8ca8725ec1e2d679486a02265687947fb989fbff6",
+  "stageA/conJ_n256/dbc7a8871dbdc9db/meta.json": "a395e3cf1955d60532feb658e01322b36648e2435f4e14f119087abd423a186f",
+  "stageA/conJ_n256/dbc7a8871dbdc9db/S.npy": "e44d5b8641e01383754f4f3a115706b92d865cc4a5cee8f9c147e8aab4ad40c5",
+  "stageA/conJ_n256/dbc7a8871dbdc9db/W.npy": "1d4e10e1ef246434e3feac013780b7b09f775eb22907bcd5a161f6ed2b2ab20e",
+  "stageA/conJ_n256/dbc7a8871dbdc9db/w4.npy": "7a500d6e76ed94e138bbd701910cf7e0d34ce8ac727d79b7a0adb77bb706d258",
+  "stageA/conJ_n256/eb4336f5edc5e49c/DONE": "283e91eb85d58ffc2ad922884b644c41b54140660f6d1fda3c403d543eedd839",
+  "stageA/conJ_n256/eb4336f5edc5e49c/m.npy": "0bd750c3c42746ac68af7e2f25042c9150e03907a7d3e7d002a67ab2a5ff27b4",
+  "stageA/conJ_n256/eb4336f5edc5e49c/meta.json": "a20c2cabfbadc4021022247b12d29471d4ca6012a04002863f12d1d844198b86",
+  "stageA/conJ_n256/eb4336f5edc5e49c/S.npy": "652aaebd3ab8d11cdef07096380adfe77d9413208daa10548f7f89aca9698ecb",
+  "stageA/conJ_n256/eb4336f5edc5e49c/W.npy": "00b8576f1fb9eacdc7636fac56fb016a88609e33aa41cd0ee40fceab25dd724d",
+  "stageA/conJ_n256/eb4336f5edc5e49c/w4.npy": "032b5788c7fbece63fcf726da69dd6a4b5f2ae37762a348519d00ebf6cba5281",
+  "stageA/pilot_n1024.done": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stageA/pilot_n256.done": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stageA/pilot_streams_n1024.done": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stageA/pilot_streams_n256.done": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stageA/streams_n1024/stream_F0_V0_0.npz": "7fa814e6fccd9b5086e95db305631e2aeae09dec8bac94bce6eb16a26b237299",
+  "stageA/streams_n1024/stream_F0_V0_1.npz": "88c2bce634f502ad6fa1dd50d0f8168243ceb0c288bcc7e1a07e8ae7bec83b73",
+  "stageA/streams_n1024/stream_F3_W0_0.npz": "56082b7bebb581123ddf3a7ca72c7db175af2f6b2705f023eebc71f845b2640a",
+  "stageA/streams_n1024/stream_F3_W0_1.npz": "e34045eed282123a53fc7c016fe4b27021ff9a4057dc2964f047d0fedfd7ac80",
+  "stageA/streams_n1024/stream_SEQ_A_lift_3_V0_0.npz": "9b1dfa6c7d681f76c03e89504dffc80cf62b0e8f797dd7686aa9595c7e31cddd",
+  "stageA/streams_n1024/stream_SEQ_A_lift_3_V0_1.npz": "5308fc803f141bcbf3afb0100af005446ac4e9f2dded4db66da33f0a541834e4",
+  "stageA/streams_n1024/stream_SEQ_B_slide_2_V0_0.npz": "730eba86eb0a381bd0ed2f117a7f0f0bc7f4579c0a781a493d371d08a36e10c4",
+  "stageA/streams_n1024/stream_SEQ_B_slide_2_V0_1.npz": "e34cf7256af215a7decef649ec6a2123a216659592fe76112078261c6cd791d7",
+  "stageA/streams_n256/stream_F0_V0_0.npz": "8f717ad2502aa693fcc458254b9ffddaf8022e34a82833a98b0c5a18b87b8f13",
+  "stageA/streams_n256/stream_F0_V0_1.npz": "d713cecf50673a0a647dc9e3351d04c14f7592ae8bd09c0508e622758c799e5e",
+  "stageA/streams_n256/stream_F3_W0_0.npz": "99db7144c9493bc642fbc36a9902167d91bdcb4da56a53bdf7d36792225f9bd2",
+  "stageA/streams_n256/stream_F3_W0_1.npz": "7c512ca21eb1006f5db1556f43567e0dddc551641cefd29a3008d86f478e6bfc",
+  "stageA/streams_n256/stream_SEQ_A_lift_3_V0_0.npz": "346103272626b3a90b7518ae42e88908eb652110046aa20349ea74bfbf923689",
+  "stageA/streams_n256/stream_SEQ_A_lift_3_V0_1.npz": "445a859d1427d57bae6bf82d67c3d65e11771f0f960f94bb43da4ed83f6ea66e",
+  "stageA/streams_n256/stream_SEQ_B_slide_2_V0_0.npz": "b7a370137a81509c146053c9619eceadd881c5bf736675b90c73da15ec07b09e",
+  "stageA/streams_n256/stream_SEQ_B_slide_2_V0_1.npz": "79f785d2ad64dc36ad31ae1ce4403f58742ffc509890a04bd6f994b22de0c428",
+  "status.txt": "9bd73fcbf86b40ffda90f4252125741005dda38f245a0e98ab394b097418e713",
+  "tests/tests116a_n1024.json": "3f8264cde0bfa7ce52cb8fed53258e65fdc1a853978076cbb99d239ab243bc69",
+  "tests/tests116a_n256.json": "ad95326fc023a90129cbf25580122b5b61a2664a3bf61576c9b4bafd4f864168"
+ },
+ "review_copies": [
+  {
+   "file": "stageA1_pilot_precision_n256.json",
+   "from": "results/ecro_sa116a/primary/analysis/precision_n256.json",
+   "sha256": "84aef56a2cdcd8032d2a12f7a7b41a3ee71dce7ef4e0c9ed4283ff8446c06955"
+  },
+  {
+   "file": "stageA1_pilot_precision_n1024_frozen_stop.json",
+   "from": "results/ecro_sa116a/primary/analysis/precision_n1024.json",
+   "sha256": "2d62eda974e60b87243373328aac3586b5fe126284510b34b547dc13e1d7fb01"
+  },
+  {
+   "file": "posthoc_pilot_views_original_gate_and_precision_by_N64_N256_N1024.json",
+   "from": "results/ecro_sa116a/primary/analysis/posthoc_pilot_gate_by_N.json",
+   "sha256": "45641c0d66509d494f07cf0e02526d290b49b864b9e54adf948ba20093de1675"
+  },
+  {
+   "file": "tests116a_accumulation_n256.json",
+   "from": "results/ecro_sa116a/primary/tests/tests116a_n256.json",
+   "sha256": "ad95326fc023a90129cbf25580122b5b61a2664a3bf61576c9b4bafd4f864168"
+  },
+  {
+   "file": "tests116a_accumulation_n1024.json",
+   "from": "results/ecro_sa116a/primary/tests/tests116a_n1024.json",
+   "sha256": "3f8264cde0bfa7ce52cb8fed53258e65fdc1a853978076cbb99d239ab243bc69"
+  },
+  {
+   "file": "chain116a_status.txt",
+   "from": "results/ecro_sa116a/primary/status.txt",
+   "sha256": "9bd73fcbf86b40ffda90f4252125741005dda38f245a0e98ab394b097418e713"
+  },
+  {
+   "file": "stageA1_planning_from_WL116_capture_views.json",
+   "from": "results/ecro_sa116a/a1_existing_capture_views.json",
+   "sha256": "4e7c2f38f020962ad7acd6013ccb1d7d03f0bf5202608632e6a36f195dfed889"
+  }
+ ],
+ "figures": [
+  {
+   "file": "pilot_precision_P1_P2_P3_relative_to_frozen_limits_vs_samples_N64_N256_N1024_dots.png",
+   "caption": "Frozen precision quantities of the two independent parity half tables at the four pilot views, divided by their frozen limits (P1: 0.5 x the R5a limit 1.10 x PC4 silhouette RMSE; P2: 0.5 %; P3: 0.3 %); <= 1 passes (dashed). N = 64 = WL116 streams (J16_8 half tables exist only there; no CARA8 halves); 256 and 1,024 = WL116A. N = 1,024 fails only P2 of J16_8 at F3_W0 (1.04 x the limit), which stops the batch (A_PRECISION_UNRESOLVED).",
+   "sha256": "e470a8d643d5b491139eaa9871b2e1b1f26efa655a3564b039d80000511cc93b"
+  },
+  {
+   "file": "pilot_views_R1L_failing_windows_and_near_floor_bias_vs_samples_N64_N256_N1024_by_arm_lines.png",
+   "caption": "Original WL116 gate quantities at the four pilot views (all WL116 failures) for every physical oracle arm at N = 64 (WL116), 256, 1,024 (WL116A): R1L failing windows (pass = 0) and the near-floor bias (pass within +-3 %, dashed). Descriptive only; the pilot set is not the SELECTION set.",
+   "sha256": "a44f01413e30b121966e914bfd0e61627da41fab5c379ed566c4183e4e963f8c"
+  },
+  {
+   "file": "pilot_views_original_gate_requirement_pass_fail_matrix_by_arm_and_samples_N.png",
+   "caption": "Per-requirement pass / fail of the original WL116 static gate at the four pilot views for PC4, J16_8 and CARA8 at N = 64 / 256 / 1,024. Descriptive only.",
+   "sha256": "afad54dfb603b66acffb36c387d192d77933081833e6f1dd1c65c704fd344664"
+  },
+  {
+   "file": "pilot_F3_W0_reference_PC4_and_J16_8_at_N64_N256_N1024_with_absolute_residual_maps.png",
+   "caption": "F3_W0: tone-mapped full-depth reference and frames (LOW e1 + e2 paired with the reference seeds + the arm HIGH readout, mean of the two 4,096-spp streams) for PC4 (N = 1,024) and J16_8 at N = 64 / 256 / 1,024, with absolute luminance residuals on one scale shared by every residual map of WL116A (max 0.252), sqrt colour map.",
+   "sha256": "f43f5146810660ae7c3d29ad5b649b3c0c190da565442da2a8f75be5f0cb753b"
+  },
+  {
+   "file": "pilot_F0_V0_reference_PC4_and_J16_8_at_N64_N256_N1024_with_absolute_residual_maps.png",
+   "caption": "F0_V0: tone-mapped full-depth reference and frames (LOW e1 + e2 paired with the reference seeds + the arm HIGH readout, mean of the two 4,096-spp streams) for PC4 (N = 1,024) and J16_8 at N = 64 / 256 / 1,024, with absolute luminance residuals on one scale shared by every residual map of WL116A (max 0.252), sqrt colour map.",
+   "sha256": "5a7be573c8533fda956e0d6793a0d3313912130d9f07bdb4bb2afb7ab5b7f071"
+  },
+  {
+   "file": "pilot_SEQ_A_lift_3_V0_reference_PC4_and_J16_8_at_N64_N256_N1024_with_absolute_residual_maps.png",
+   "caption": "SEQ_A_lift_3_V0: tone-mapped full-depth reference and frames (LOW e1 + e2 paired with the reference seeds + the arm HIGH readout, mean of the two 4,096-spp streams) for PC4 (N = 1,024) and J16_8 at N = 64 / 256 / 1,024, with absolute luminance residuals on one scale shared by every residual map of WL116A (max 0.252), sqrt colour map.",
+   "sha256": "a9d1134ea0cb31efb7cffa7a7b6a3ca1a48e7b9136d8eb36a5b502c3cd881a2c"
+  },
+  {
+   "file": "pilot_SEQ_B_slide_2_V0_reference_PC4_and_J16_8_at_N64_N256_N1024_with_absolute_residual_maps.png",
+   "caption": "SEQ_B_slide_2_V0: tone-mapped full-depth reference and frames (LOW e1 + e2 paired with the reference seeds + the arm HIGH readout, mean of the two 4,096-spp streams) for PC4 (N = 1,024) and J16_8 at N = 64 / 256 / 1,024, with absolute luminance residuals on one scale shared by every residual map of WL116A (max 0.252), sqrt colour map.",
+   "sha256": "95ba715ff43a2410f1396ec9b763c18b150c71d1943ba416239e8a614d9596df"
+  }
+ ],
+ "residual_scale_max_abs_luminance": 0.2520020664930347,
+ "note": "Stage A1 only: the frozen budget rule stopped the batch at N = 1,024 (A_PRECISION_UNRESOLVED; P2 of J16_8 at F3_W0 = 0.519 % vs 0.5 %). A2 / A3 and the continuation (WL116 Stages B-H) were not run. posthoc_* is post hoc and descriptive (four pilot views, not the SELECTION decision). N = 64 rows use the WL116 vislab70 streams (results/ecro_sa116/vislab70, hashed in evaluation/116/manifest.json)."
+}

@@ -1,0 +1,33 @@
+{
+ "figures": [
+  {
+   "file": "pilot_precision_P1_P2_P3_relative_to_frozen_limits_vs_samples_N64_N256_N1024_dots.png",
+   "caption": "Frozen precision quantities of the two independent parity half tables at the four pilot views, divided by their frozen limits (P1: 0.5 x the R5a limit 1.10 x PC4 silhouette RMSE; P2: 0.5 %; P3: 0.3 %); <= 1 passes (dashed). N = 64 = WL116 streams (J16_8 half tables exist only there; no CARA8 halves); 256 and 1,024 = WL116A. N = 1,024 fails only P2 of J16_8 at F3_W0 (1.04 x the limit), which stops the batch (A_PRECISION_UNRESOLVED)."
+  },
+  {
+   "file": "pilot_views_R1L_failing_windows_and_near_floor_bias_vs_samples_N64_N256_N1024_by_arm_lines.png",
+   "caption": "Original WL116 gate quantities at the four pilot views (all WL116 failures) for every physical oracle arm at N = 64 (WL116), 256, 1,024 (WL116A): R1L failing windows (pass = 0) and the near-floor bias (pass within +-3 %, dashed). Descriptive only; the pilot set is not the SELECTION set."
+  },
+  {
+   "file": "pilot_views_original_gate_requirement_pass_fail_matrix_by_arm_and_samples_N.png",
+   "caption": "Per-requirement pass / fail of the original WL116 static gate at the four pilot views for PC4, J16_8 and CARA8 at N = 64 / 256 / 1,024. Descriptive only."
+  },
+  {
+   "file": "pilot_F3_W0_reference_PC4_and_J16_8_at_N64_N256_N1024_with_absolute_residual_maps.png",
+   "caption": "F3_W0: tone-mapped full-depth reference and frames (LOW e1 + e2 paired with the reference seeds + the arm HIGH readout, mean of the two 4,096-spp streams) for PC4 (N = 1,024) and J16_8 at N = 64 / 256 / 1,024, with absolute luminance residuals on one scale shared by every residual map of WL116A (max 0.252), sqrt colour map."
+  },
+  {
+   "file": "pilot_F0_V0_reference_PC4_and_J16_8_at_N64_N256_N1024_with_absolute_residual_maps.png",
+   "caption": "F0_V0: tone-mapped full-depth reference and frames (LOW e1 + e2 paired with the reference seeds + the arm HIGH readout, mean of the two 4,096-spp streams) for PC4 (N = 1,024) and J16_8 at N = 64 / 256 / 1,024, with absolute luminance residuals on one scale shared by every residual map of WL116A (max 0.252), sqrt colour map."
+  },
+  {
+   "file": "pilot_SEQ_A_lift_3_V0_reference_PC4_and_J16_8_at_N64_N256_N1024_with_absolute_residual_maps.png",
+   "caption": "SEQ_A_lift_3_V0: tone-mapped full-depth reference and frames (LOW e1 + e2 paired with the reference seeds + the arm HIGH readout, mean of the two 4,096-spp streams) for PC4 (N = 1,024) and J16_8 at N = 64 / 256 / 1,024, with absolute luminance residuals on one scale shared by every residual map of WL116A (max 0.252), sqrt colour map."
+  },
+  {
+   "file": "pilot_SEQ_B_slide_2_V0_reference_PC4_and_J16_8_at_N64_N256_N1024_with_absolute_residual_maps.png",
+   "caption": "SEQ_B_slide_2_V0: tone-mapped full-depth reference and frames (LOW e1 + e2 paired with the reference seeds + the arm HIGH readout, mean of the two 4,096-spp streams) for PC4 (N = 1,024) and J16_8 at N = 64 / 256 / 1,024, with absolute luminance residuals on one scale shared by every residual map of WL116A (max 0.252), sqrt colour map."
+  }
+ ],
+ "residual_scale_max_abs_luminance": 0.2520020664930347
+}
