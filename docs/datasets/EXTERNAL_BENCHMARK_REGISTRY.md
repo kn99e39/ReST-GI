@@ -1,6 +1,6 @@
 # External Benchmark Dataset Registry
 
-Category 1 of [docs/datasets](README.md). Created on 2026-11-30 by the non-numbered acquisition batch ([worklog](../worklogs/XDS_WORKLOG_EXTERNAL_BENCHMARK_DATASET_ACQUISITION.md)).
+Category 1 of [docs/datasets](README.md). Created on 2026-11-30 by the external acquisition batch WL115A, originally filed non-numbered ([worklog](../worklogs/115A_WORKLOG_EXTERNAL_BENCHMARK_DATASET_ACQUISITION.md)).
 
 **Nothing here is adopted for the final paper.** Acquired means the files are present and hash-recorded; it does not mean qualified for experiments.
 
@@ -30,7 +30,7 @@ python datasets/external_benchmarks/inspect_external.py --preview
 ```
 The second command needs the Mitsuba 3.6.4 TransGI venv. A re-run re-hashes and compares against the stored manifests. The 2026-11-30 re-run reported INTEGRITY_OK for every acquired and registered entry.
 
-**Previews:** `evaluation/external_datasets/external_mitsuba3_scenes_identification_previews_original_cameras.png`. They are CPU, 8 spp, with the original camera, lighting and resolution, and serve identification only. They are not references.
+**Previews:** `evaluation/115A/external_mitsuba3_scenes_identification_previews_original_cameras.png`. They are CPU, 8 spp, with the original camera, lighting and resolution, and serve identification only. They are not references.
 
 ## Summary
 

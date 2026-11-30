@@ -1,5 +1,7 @@
 # Worklog — External Benchmark Dataset Acquisition (2026-11-30)
 
+> **Renumbered (owner decision, 2026-11-30).** This worklog was filed as the non-numbered `XDS_WORKLOG_EXTERNAL_BENCHMARK_DATASET_ACQUISITION.md`; the owner assigned it the suffix number **WL115A** for management. Only the file name and the reviewer folder changed (`evaluation/external_datasets/` → `evaluation/115A/`, file contents and hashes unchanged). The text below is the original record; where it says "non-numbered", read WL115A. Scope and verdict are unchanged.
+
 **Batch class.** Non-numbered infrastructure batch (owner brief, 2026-11-30). It is not an architecture hypothesis.
 - No ER / ECRO / SDM code, checkpoint, reference or experiment was touched.
 - WL114C (LabServer69) and WL116A (local GPU) were not interfered with. All work used CPU, network and disk; the only rendering was CPU previews.
