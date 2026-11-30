@@ -1,0 +1,65 @@
+{
+ "batch": "WL116B",
+ "class": "suffix batch of WL116 (dependent continuation: close the oracle-precision gap left by WL116A at the SAME representation resolution, then conditionally continue the authorised WL116 Stages B-H); not a new architecture hypothesis",
+ "owner_brief": "ReST-GI - WL116B: Precision-Qualified Compact Spatio-Angular HIGH Representation and Conditional WL116 Completion (2026-11-30)",
+ "date": "2026-11-30",
+ "branch": "ecro_lr3_adapter",
+ "preserved_protocols": {"WL116": "protocol/sa116.json frozen at 58bef2cb", "WL116A": "protocol/sa116a.json frozen at ab314f85"},
+ "preserved": "WL114 H1 = INCONCLUSIVE; WL115 H2 = INCONCLUSIVE; WL116 = STAGE_A_NOT_ADEQUATE with the historical label MEASURE_LIMIT_REMAINS_AT_TESTED_RESOLUTION; WL116A = A_PRECISION_UNRESOLVED; Mandatory SSS Gate = NOT_RESOLVED; CAR-16 experimental; CARM not qualified, not adopted; R3 / R9 NOT_RUN. All sa116.json invariants: ER / SDM, LOW events 1-2, learned HIGH events 3-24, qualified full-depth target, contact-valid semantics, camera independence, source-independent linear non-negative response, CAR-16 support and activation, J16_8 / CARA8 definitions (16 x 16 cells x 64 bins x 8 x 8 sub-bins), CARM class and ladder, s1-s5, C1-C7, H3, E1-E4, the approved 3 % gate, B1 / B2 / CAR1 / CAR2.",
+ "change_only": "oracle per-slot sample budget (ladder 2,048 / 4,096, precision-only escalation), precision qualification coverage (all contact-valid SELECTION and Stage C views), execution and memory efficiency (below), experiment-local continuation code needed to run the WL116 stages on geometry-specific levels.",
+ "stage0_authentication": {
+  "WL116_n64_constructions": "11 local results/ecro_sa116/primary/stageA/conJ tables: per-patch, per-parity counts equal and sums identical (max rel diff 0.0) to the vislab70 evidence digest (results/ecro_sa116/vislab70/server_conJ_digest.json); file sha256 in results/ecro_sa116b/primary/stage0/auth_wl116_local.json. The vislab70 copy no longer exists (deleted on the owner's decision); the local copy is the only one.",
+  "WL116_captures": "8 capj_*.npz sha256 recorded (same file)",
+  "WL116A_raw": "84 / 84 raw files under results/ecro_sa116a/primary match evaluation/116A/manifest.json",
+  "checkpoints": "B1 / B2 (WL114) and CAR1 / CAR2 (WL115) model.pt sha256 equal to their training.json records (results/ecro_sa116b/primary/stage0/auth_checkpoints.json)",
+  "LabServer69_staged_copy": "~/rest_sa116a (109 GB) holds the repo at d04c01b3 and the WL116 n = 64 constructions / captures (sha256 identical after normalising the sha256sum mode marker); it does NOT contain the WL116A n = 256 / 1,024 tables; kept (owner decision required for deletion)."
+ },
+ "disclosed_execution_findings": {
+  "WL116A_chunk_seed_aliasing": "WL116A piece seeds 11630000 + 100 i + k (k = 0..3) with chunk seed = seed * 16 + c and 38-52 chunks per geometry: chunk c + 16 of piece k and chunk c of piece k + 1 share a launch-seed stream (different support patches, 32 patches apart). Within a slot all samples remain from distinct streams (the estimator stays unbiased); noise of patches 32 apart is correlated across pieces. Not corrected retroactively (the WL116A samples are kept, nested); WL116B pieces use a non-aliasing scheme.",
+  "WL116A_X3_overflow": "tests116a X3 summed uint16 counts without a dtype; on Windows numpy the totals wrapped modulo 2^32 (recorded F0 3,742,572,662 = 42,397,278,326 mod 2^32). Recomputed in int64 the parity totals agree within 1e-6 at all four pilot geometries, so the X3 conclusion holds.",
+  "WL116A_streams_VRAM": "two WL116A readout passes took 1,453 / 1,629 s (WDDM shared-memory spill: the common and half-table representation sets were resident together)."
+ },
+ "execution_changes": {
+  "pass_outer_readouts": "stageA116b / stageC116b readouts run one representation set at a time (common, halves, capture), each over all views of a geometry, then merge; same seeds, same estimator. Validated before any WL116B evidence on the authenticated WL116A n = 1,024 F3_W0 streams: every array within 1.2e-7 relative (float32 accumulation order), 20 / 19 s per stream instead of 104 / 1,628 s (results/ecro_sa116b/primary/stage0/check/check.json).",
+  "construction_launch_size": "new pieces and new constructions: 2 support patches per launch group, 16 proposals per slot per launch (WL116A: 8). Benchmark (local RTX 5080, 16 patches): 1.36x throughput, 12.8 GB dedicated, no shared-memory spill. The per-slot estimator is unchanged (independent proposals summed per slot and parity).",
+  "seed_scheme": "WL116B piece m of geometry i: seed = 11640000 + 100 i + 4 m (SELECTION) or 11650000 + 100 i + 4 m (Stage C extensions); chunk seeds seed * 16 + c (c < 64) are unique over pieces and geometries and disjoint from WL116 (11610000), WL116A (11630000) and every other WL116 family. Stage C N = 2,048 constructions are built from scratch with the WL116 Stage C seeds (11612000 + 100 i); Stage B / C source probes from scratch with the WL116 probe seeds.",
+  "ordering": "D116 data generation runs after the Stage C admission instead of in parallel (no data change)."
+ },
+ "stage_A1": {
+  "pilot": "F3_W0, F0_V0, SEQ_A_lift_3_V0, SEQ_B_slide_2_V0 (WL116A pilots), arms J16_8 and CARA8",
+  "ladder": "pilot geometries extend the authenticated WL116A n = 1,024 sums to 2,048 (nested; samples kept); precision (sa116a rules P1-P3, authoritative implementation analyzeA116a.precision_view) at the four pilot views; a pilot geometry with an unqualified pilot view extends to 4,096 and is re-evaluated; maximum 4,096.",
+  "stop": "any pilot view unqualified at 4,096 -> STOP A_PRECISION_UNRESOLVED (no learned path)",
+  "streams": "readouts of every SELECTION view of the pilot geometries at each level (needed for A2)"
+ },
+ "stage_A2": {
+  "construction": "the other 7 SELECTION geometries extend the WL116 n = 64 sums to 2,048 (nested).",
+  "precision": "P1-P3 for J16_8 and CARA8 at EVERY contact-valid SELECTION view (48), each at its geometry's current level; a geometry at 2,048 with >= 1 unqualified view (either arm) extends to 4,096 (same samples for both arms and every nested control); no further sampling after 4,096. Additional sampling is triggered ONLY by an unqualified precision statistic (no correctness quantity enters the decision; the chain computes no gate metric before the levels are final).",
+  "final_levels": "analysis/levels.json; Stage B-H read the final tables through stageA/conJ/<digest> links."
+ },
+ "stage_A3": {
+  "rule": "ORIGINAL WL116 Stage A rule unchanged on the final tables: JOINT_ADEQUATE iff J16_8 passes the full approved static gate at >= ceil(0.9 n_cv) = 44 of the contact-valid SELECTION views and R7 at every tracked view (re-evaluated); FORM_ADEQUATE the same for CARA8.",
+  "outcome_mapping": "D_JOINT_AND_FORM_ADEQUATE iff both rules hold AND every contact-valid view is precision-qualified for both arms (proceed to Stage B automatically). B_JOINT_REPRESENTATION_NOT_ADEQUATE iff the J16_8 rule fails, >= 90 % of the contact-valid views are J16_8-precision-qualified, and the rule would still fail if every failing unqualified view passed (or R7 fails). C_FORM_NOT_ADEQUATE iff the J16_8 rule holds with every view qualified and the CARA8 rule fails under the analogous robustness condition. Otherwise A_PRECISION_UNRESOLVED. A remaining precision failure is never classified as a representation-capacity failure.",
+  "reports": "every requirement separately, R7 per tracked view, per-view comparison with WL116 n = 64 and WL116A n = 1,024, replica (half-table) gate agreement, bias stability across nested levels, J16_4 / CARA4 / J16_1 / CAR / PC4 controls, comparability note on geometry-specific levels."
+ },
+ "precision_reliability_diagnostic": "descriptive only: tile-block bootstrap (32 x 32 px tiles, 400 resamples, seed 116002) of the P2 99th percentile, the fraction of resamples above 0.5 %, and the 1 / sqrt(2) nested consistency of P1 / P2 between levels. The frozen test is unchanged; P2 is a 1-dof-per-window estimate from one parity split and correlated (PCG32, WL116A aliasing) samples, which is disclosed, not corrected.",
+ "stage_B": "WL116 Stage B unchanged (sa116.json stage_B: CARM ladder hat2x1 ... pcs4, explicit Ka = 8, mechanical s1-s5 with CARA8 as reference, SELECTION only, FRESH2 never inspected) on the final tables. Source probes (PROBE_KEYS x 2 lights) constructed from scratch at the final level of their SELECTION geometry. The selection is committed by the chain before any Stage C evidence.",
+ "stage_C": {
+  "constructions": "every evaluation geometry (HELD_SEEN 9, FRESH 10, FRESH2 10) from scratch at 2,048 (WL116 Stage C seeds); refs (FRESH2, two 4,096-spp deep passes to K* = 24) and FRESH2 dense base unchanged.",
+  "precision": "P1-P3 for J16_8_O and FINE_O (= CARA8; P1 control PC4_O) at every contact-valid evaluation view (generic implementation, formula-identical to analyzeA116a.precision_view and asserted equal on every SELECTION view); a geometry with an unqualified view extends to 4,096 (seed family 11650000); maximum 4,096. FRESH2 probes N9 / N12 at the final level of their geometry.",
+  "decision": "original C1-C7 (analyzeC116, unchanged) on the final streams. WL116B admission QUALIFIED iff C1-C7 hold AND every contact-valid FRESH2 view is precision-qualified (both arms) AND >= 90 % of all contact-valid Stage C views are. C1-C7 pass with the precision condition unmet -> STOP PRECISION_UNRESOLVED; C1-C7 fail -> STOP STAGE_C_NOT_QUALIFIED with the failing rules and the unqualified views reported (attribution: precision / compression / source transfer / support / reconstruction). The selected rung is never changed.",
+  "isolation": "FRESH2 entered no precision calibration, ladder decision for SELECTION, basis selection or training (its references are rendered only in Stage C)."
+ },
+ "stage_D": "WL116 Stage D unchanged (CAM1 / CAM2, seeds 11330001 / 11330002, matched B1 / B2 / CAR1 / CAR2, WL115 CAR recipe + the CARM modulation moment loss, 24,000 steps, final checkpoint, both seeds reported, H3 rule). Training-target budget declared before training: D116 moments at n = 32 per (child, bin) (the D115 budget), justified because the squared-error OWN loss is unbiased under target noise and the target half-noise is measured (training.json target_noise); evaluation uses the precision-qualified oracle. No WL114C / LR3 recipe change.",
+ "stages_E_F_G_H": "WL116 rules unchanged (sa116.json stage_E / stage_F / stage_G / stage_H, gate classification). Stage H: E1-E4 unchanged; the additional latency / memory items of the WL116B brief are measured descriptively where cost116 provides them, otherwise reported as NOT_MEASURED with the reason; any harness extension is committed before Stage H evidence. R3 NOT_RUN unless an optimised runtime exists.",
+ "resources": {
+  "unit": "one geometry x 64 samples per slot",
+  "units_at_2048": "A1 64 + A2 217 + B probes 256 + C 928 + C probes 64 = 1,529",
+  "worst_case_4096": "+ up to 11 x 32 (A) + 29 x 32 (C) + probes at 4,096 = about 3,000 units",
+  "seconds_per_unit": "RTX 5080 ~125 s at the WL116B launch size (WL116A 170 s); RTX 3090 485-600 s measured in WL116 (different launch size)",
+  "other": "FRESH2 refs ~45 min, readouts ~10 h, D116 data ~1.3 h, two trainings ~2-3 h (RTX 5080)",
+  "storage": "2.4 GB per geometry level; ~27 GB (A, 2,048) + ~71 GB (C, 2,048) + probes ~25 GB; worst case ~250 GB",
+  "machine": "recorded at launch in status.txt (host) and the worklog; the owner decides between the local RTX 5080 and LabServer69 (shared with other projects)"
+ },
+ "stop_conditions": "unauthenticated evidence; tests Y1-Y5 / T / D fail; pilot precision unresolved at 4,096; A3 outcome other than D; Stage B no rung (STOP_COMPRESSION_INADEQUATE); Stage C not admitted; H3 NOT_SUPPORTED; a new representation class or ownership contract required; resource envelope infeasible (owner decision).",
+ "do_not": "relax P1-P3 or any gate; exclude views; increase resolution; change CAR activation, ER / SDM, LOW / HIGH ownership; new angular representation class or transport mechanism; rescue tuning; seed / checkpoint selection; held-out results for selection; regenerate tables for a favourable outcome; delete historical baselines or the staged workspace without owner approval; interfere with WL114C, NeLT, XDT or other workloads; new branch / worktree; dielectric development; general runtime optimisation; adopt CARM; start a successor batch; manual permission files between authorised stages."
+}
