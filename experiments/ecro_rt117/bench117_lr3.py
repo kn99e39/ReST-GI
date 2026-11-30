@@ -1,7 +1,7 @@
 """WL117 F2 Living Room 3 primary timing (minimally instrumented; protocol wl117.json).
 
   python bench117_lr3.py MODE OUT_JSON [--ckpt PATH] [--quick]
-MODE  B1 | B2 | B3 | B3_nograph | B3_nosplit | B3_sparse | B3_chunk   (RT117_FREEZE=0 in the environment gives the eager variant)
+MODE  B1 | B2 | B3 | B3_nocompile | B3_nograph | B3_nosplit | B3_sparse | B3_chunk   (B3 = graph + split + compiled heads)   (RT117_FREEZE=0 in the environment gives the eager variant)
 Per mode: cold initialisation components, then for spp in (1, 4): static frame, source update, full recompute (same-geometry cost
 diagnostic). Contention is checked before and after; memory per operation class; persistent memory inventory.
 """
@@ -36,8 +36,8 @@ def main():
     a = ap.parse_args()
     mode = a.mode
     base = 'B1' if mode == 'B1' else ('B2' if mode == 'B2' else 'B3')
-    gen_opts = {}
-    graph = mode == 'B3'
+    gen_opts = {'compile': base == 'B3' and mode not in ('B3_nocompile', 'B3_nosplit')}
+    graph = mode in ('B3', 'B3_nocompile')
     if mode == 'B3_nosplit':
         gen_opts['split'] = False
     if mode == 'B3_sparse':

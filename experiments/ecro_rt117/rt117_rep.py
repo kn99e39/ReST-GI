@@ -41,6 +41,17 @@ ARMS = {'OB1': (C.WL114_ROOT / 'stageC' / 'OB1' / 'model.pt', 'coarse'), 'B1': (
 CIM = CA.child_index_maps()                      # [16 cells, 16 children] -> fine 16 x 16 sub index
 
 
+def _dr_attrs(obj):
+    """{name: Dr.Jit array or list of Dr.Jit arrays} among an object's attributes."""
+    out = {}
+    for k, v in vars(obj).items():
+        if k.startswith('_'):
+            continue
+        if dr.is_array_v(v) or (isinstance(v, list) and v and all(dr.is_array_v(x) for x in v)):
+            out[k] = v
+    return out
+
+
 def sync():
     dr.sync_thread(); torch.cuda.synchronize()
 
@@ -147,11 +158,11 @@ class Rep:
             T16[meta['ch_rows'].view(-1, 1), meta['ch_cols']] = Bc[0]
             w16 = meta['w16'].view(len(pids), 256, 1, 1)
             fine = (1.0 - w16) * upT + w16 * T16
-            flat = torch.empty(meta['total'], device=DEV)
+            flat = torch.empty(meta['total'] * 3, device=DEV)                 # offsets count (sub-cell, bin) entries of 3 floats
             cp = meta['coarse_pids']
-            base = meta['off_t'][cp].view(-1, 1) + torch.arange(16 * NB * 3, device=DEV).view(1, -1)
+            base = meta['off_t'][cp].view(-1, 1) * 3 + torch.arange(16 * NB * 3, device=DEV).view(1, -1)
             flat[base.view(-1)] = T4[cp].reshape(len(cp), -1).reshape(-1)
-            basef = meta['off_t'][pids].view(-1, 1) + torch.arange(256 * NB * 3, device=DEV).view(1, -1)
+            basef = meta['off_t'][pids].view(-1, 1) * 3 + torch.arange(256 * NB * 3, device=DEV).view(1, -1)
             flat[basef.view(-1)] = fine.reshape(len(pids), -1).reshape(-1)
         return flat.contiguous()
 
@@ -159,10 +170,23 @@ class Rep:
     def frame_b1(self, rep, cam, res, spp, seed):
         return self.ctx.readout_multi(self.light, cam, res, spp, seed, {'x': rep}, b=spp)
 
-    def _frame_prog(self, scene, lp, Kp, off, Tt, sd, cam_res_spp):
+    def _tabs(self):
+        """Every Dr.Jit array the tracer reads (context and material tables, resident closure table): explicit frozen-function inputs
+        (rt101 precedent; a closure-captured device array cannot be recorded)."""
+        return {'ctx': _dr_attrs(self.ctx), 'mats': _dr_attrs(self.ctx.mats), 'CLF': self._CLF}
+
+    def _bind(self, tab):
+        for k, v in tab['ctx'].items():
+            setattr(self.ctx, k, v)
+        for k, v in tab['mats'].items():
+            setattr(self.ctx.mats, k, v)
+        R101._CL['flat'] = tab['CLF']
+
+    def _frame_prog(self, scene, tab, lp, Kp, off, Tt, sd, cam_res_spp):
         cam, res, spp = cam_res_spp
         ctx = self.ctx
         ctx.scene = scene
+        self._bind(tab)
         lt = ctx._lt
         lt.pos, lt.rgb, lt.axis, lt.cc = list(lp['pos']), list(lp['rgb']), list(lp['axis']), list(lp['cc'])
         n = res * res; N = n * spp
@@ -187,12 +211,15 @@ class Rep:
         if not hasattr(self, '_frames'):
             self._frames = {}
             self.ctx._lt = self.light
+            st = PT.CD.expand_state(np.atleast_2d(np.asarray(self.ctx.mats.states, np.float32)))
+            self._CLF = F(np.ascontiguousarray(st.T).ravel()); dr.eval(self._CLF)
+            R101._CL.update(states=self.ctx.mats.states, flat=self._CLF, M=st.shape[0], W=st.shape[1])
         key = (res, spp)
         if key not in self._frames:
             cam_c = dict(cam)
-            self._frames[key] = R101.maybe_freeze(lambda scene, lp, Kp, off, Tt, sd: self._frame_prog(scene, lp, Kp, off, Tt, sd, (cam_c, res, spp)))
+            self._frames[key] = R101.maybe_freeze(lambda scene, tab, lp, Kp, off, Tt, sd: self._frame_prog(scene, tab, lp, Kp, off, Tt, sd, (cam_c, res, spp)))
         lt = self.light
         lp = {'pos': list(lt.pos), 'rgb': list(lt.rgb), 'axis': list(lt.axis), 'cc': list(lt.cc)}
-        out = self._frames[key](self.ctx.scene, lp, self.meta['Kp'], self.meta['off'], Tt, dr.opaque(mi.UInt64, seed * 1000003))
+        out = self._frames[key](self.ctx.scene, self._tabs(), lp, self.meta['Kp'], self.meta['off'], Tt, dr.opaque(mi.UInt64, seed * 1000003))
         dr.eval(out); dr.sync_thread()
         return out

@@ -1,7 +1,8 @@
 """WL117 F1 / G scene86 timing (WL101 workloads and scaling) for B3 arms, with untimed equivalence checks against the original model86
 generator on the same resident state, and an optional instrumented generator-substage profile.
 
-  python run_b117.py <workload> <B3_full|B3_sel|B3_full_nograph|B3_sel_nograph> <out_stem> [--scale=s] [--profile=1]
+  python run_b117.py <workload> <B3_full|B3_sel|B3_full_nograph|B3_full_nocompile> <out_stem> [--scale=s] [--profile=1]
+  (B3 = CUDA graph + gen117 split heads + compiled head rows; nocompile = round 1)
 Timing structure, parts, seeds, warm-up and static-frame loop are those of run_b101.py (WL101), so B3 is directly comparable with
 the WL101 B_sel / B_full records produced by run_b101.py on the same machine.
 """
@@ -30,14 +31,15 @@ if scale != 1.0:
     F = F[:1]
 full = arm.startswith('B3_full')
 graph = not arm.endswith('nograph')
+gen_opts = {'compile': not arm.endswith('nocompile')}
 free0 = torch.cuda.mem_get_info()[0]
 model = R.load_model(case)
 cams = {r: dict(R.C100.P['datasets'][case]['camera'], res=r) for r in {r for r, _ in F}}
 t_init = time.perf_counter()
-rt = RS.RT117(start[0], case, model, start[1], graph=graph)
+rt = RS.RT117(start[0], case, model, start[1], graph=graph, gen_opts=gen_opts)
 R.sync(); t_init = (time.perf_counter() - t_init) * 1e3
 dr.set_flag(dr.JitFlag.KernelHistory, True)
-rec = {'workload': wl, 'arm': arm, 'case': case, 'scale': scale, 'N': int(rt.N), 'state_rays': int(rt.N * R.K), 'freeze': R.FREEZE, 'graph': graph,
+rec = {'workload': wl, 'arm': arm, 'case': case, 'scale': scale, 'N': int(rt.N), 'state_rays': int(rt.N * R.K), 'freeze': R.FREEZE, 'graph': graph, 'gen_opts': gen_opts,
        'checkpoint_sha256': hashlib.sha256(open(R.ROOT100 / case / 'model.pt', 'rb').read()).hexdigest(),
        'versions': {'mitsuba': mi.__version__, 'drjit': dr.__version__, 'torch': torch.__version__}, 'gpu_name': torch.cuda.get_device_name(),
        'init_ms': t_init, 'snapshot_before': snap0, 'events': []}
@@ -142,7 +144,7 @@ if opt.get('--profile') == '1':                                    # instrumente
     torch.cuda.reset_peak_memory_stats()
     rec['profile_original'] = evprof(lambda ev_: G.reference_profile(model, rt.gs, s, ev_, 'coarse'))
     rec['profile_original_peak_mib'] = torch.cuda.max_memory_allocated() / 2 ** 20
-    gen = G.Gen117(model, 'coarse')
+    gen = G.Gen117(model, 'coarse', **gen_opts)
     torch.cuda.reset_peak_memory_stats()
     rec['profile_gen117'] = evprof(lambda ev_: gen.profile(rt.gs, s, ev_))
     rec['profile_gen117_peak_mib'] = torch.cuda.max_memory_allocated() / 2 ** 20

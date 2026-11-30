@@ -15,6 +15,8 @@ Equivalence-preserving mechanisms (each switchable, for the B4 ablations):
   chunk   per-(patch, bin) head rows evaluated in row chunks (bounded temporaries; identical arithmetic per row).
   graph   torch.cuda.CUDAGraph capture of a fixed-shape program (geometry -> factors -> table, or source -> table) replayed with
           static buffers (no Python per op, one launch sequence).
+  compile (round 2) torch.compile (inductor, default mode: cuBLAS fp32 GEMMs, Triton-fused bias / SiLU / softplus / broadcast-add
+          epilogues) of the per-row head evaluation; TF32 stays disabled; same weights and formulas.
 Not done (forbidden for the primary path): TF32 / reduced precision, pruning, rank change, stale factors, approximate invalidation.
 """
 import math
@@ -36,13 +38,19 @@ def _lin(x, layer):
 class Gen117:
     """Exact re-organised execution of an ECRO-family model's factors / apply. kind: 'coarse' | 'dense' | 'car'."""
 
-    def __init__(self, model, kind='coarse', sparse=False, split=True, chunk_rows=None):
+    def __init__(self, model, kind='coarse', sparse=False, split=True, chunk_rows=None, compile=False):
         assert_fp32_matmul()
         self.m = model
         self.kind = kind
         self.sparse = sparse
         self.split = split
         self.chunk_rows = chunk_rows
+        self.compile = compile
+        self._ca_fn = self._ca_rows
+        self._rest_fn = self._head_rest_softplus
+        if compile:
+            self._ca_fn = torch.compile(self._ca_rows, dynamic=False, fullgraph=True)
+            self._rest_fn = torch.compile(self._head_rest_softplus, dynamic=False, fullgraph=True)
         m = model
         self.NB = m.bin_dirs.shape[0]
         self.K = m.rw.shape[0]
@@ -129,6 +137,15 @@ class Gen117:
         """layers 2.. of a 2-hidden-layer head on pre-activation rows h1."""
         return _lin(Fn.silu(_lin(Fn.silu(h1), head[2])), head[4])
 
+    def _ca_rows(self, tok, bin_ca):
+        """c / a head rows for a block of patches: tok [n, 2d] (first-layer token part), bin_ca [NB, 2d] -> ([n, NB, 3R] x 2)."""
+        m, d, NB = self.m, self.d, self.NB
+        h1 = tok.view(tok.shape[0], 1, 2 * d) + bin_ca.view(1, NB, 2 * d)
+        return Fn.softplus(self._head_rest(h1[..., :d], m.head_c)), Fn.softplus(self._head_rest(h1[..., d:], m.head_a))
+
+    def _head_rest_softplus(self, h1, head):
+        return Fn.softplus(self._head_rest(h1, head))
+
     def heads_ca(self, t):
         m, N, NB, d = self.m, t.shape[0], self.NB, self.d
         R = m.R
@@ -142,9 +159,9 @@ class Gen117:
         step = N if not self.chunk_rows else max(1, self.chunk_rows // NB)
         for s0 in range(0, N, step):
             s1 = min(N, s0 + step)
-            h1 = tok[s0:s1].view(s1 - s0, 1, 2 * d) + self.bin_ca.view(1, NB, 2 * d)     # [n, NB, 2d]
-            c_out[s0:s1] = Fn.softplus(self._head_rest(h1[..., :d], m.head_c))
-            a_out[s0:s1] = Fn.softplus(self._head_rest(h1[..., d:], m.head_a))
+            cc, aa = self._ca_fn(tok[s0:s1], self.bin_ca)                               # [n, NB, 3R] each
+            c_out[s0:s1] = cc
+            a_out[s0:s1] = aa
         return c_out.view(N, NB, 3, R), a_out.view(N, NB, 3, R)
 
     def heads_QP(self, t):
@@ -176,7 +193,7 @@ class Gen117:
         for s0 in range(0, Rn, step):
             s1 = min(Rn, s0 + step)
             h1 = pc[s0:s1].view(s1 - s0, 16, 1, d) + self.bin_s.view(1, 1, NB, d)
-            out[s0:s1] = Fn.softplus(self._head_rest(h1, m.head_s))
+            out[s0:s1] = self._rest_fn(h1, m.head_s)
         return out.view(Rn, 16, NB, 3, m.R)
 
     def heads_child(self, t, gs):
@@ -200,7 +217,7 @@ class Gen117:
         for s0 in range(0, A_, step):
             s1 = min(A_, s0 + step)
             h1 = pk[s0:s1].view(s1 - s0, 16, 1, d) + self.bin_r.view(1, 1, NB, d)
-            out[s0:s1] = Fn.softplus(self._head_rest(h1, m.head_r))
+            out[s0:s1] = self._rest_fn(h1, m.head_r)
         return out.view(A_, 16, NB, 3, m.R)
 
     @torch.no_grad()

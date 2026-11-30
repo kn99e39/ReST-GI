@@ -52,8 +52,9 @@ if [ "$PH" = dev ]; then
   step prof_lr3   $PY -u prof117_lr3.py $O/prof117_lr3.json
   step rep_new    env RT117_REP_STACK=new $PY -u bench117_rep.py $O/rep_new.json --quick --no-contention-check
   step b117_tour  $PY -u run_b117.py V_SSS_TOUR B3_full $O/scene86/V_SSS_TOUR_B3_full --profile=1
+  step t_compile  $PY -u test117_compile.py $O/test117_compile.json
 fi
-for M in B2 B3 B3_nograph B3_nosplit B3_sparse B3_chunk B1; do
+for M in B2 B3 B3_nocompile B3_nograph B3_nosplit B3_sparse B3_chunk B1; do
   step lr3_$M $PY -u bench117_lr3.py $M $O/lr3/$M.json $Q $NC
 done
 step lr3_B3_eager env RT117_FREEZE=0 $PY -u bench117_lr3.py B3_nograph $O/lr3/B3_nograph_eager.json $Q $NC
@@ -66,6 +67,7 @@ if [ "$PH" = prim ]; then
     step b117_${WL}_sel   $PY -u run_b117.py $WL B3_sel $O/scene86/${WL}_B3_sel
   done
   step b117_tour_nograph $PY -u run_b117.py V_SSS_TOUR B3_full_nograph $O/scene86/V_SSS_TOUR_B3_full_nograph
+  step b117_tour_nocompile $PY -u run_b117.py V_SSS_TOUR B3_full_nocompile $O/scene86/V_SSS_TOUR_B3_full_nocompile
   step a101_tour_Asel bash -c "cd ../ecro_dyn101 && env -u DYN101_MI_DIR $PY -u run_a101.py V_SSS_TOUR A_sel $O/scene86/V_SSS_TOUR_A_sel_r1"
   for S in 1.5 2.0 3.0; do
     step scale_${S}_Bfull bash -c "cd ../ecro_dyn101 && $PY -u run_b101.py V_SSS_TOUR B_full $O/scale/s${S}_B_full --scale=$S"

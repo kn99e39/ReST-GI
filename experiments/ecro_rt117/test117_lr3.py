@@ -71,7 +71,7 @@ def main():
     res['T3_pass'] = res['T3_source_maxrel_vs_eager_numpy'] <= TOL['source_max_rel'] and res['T3_source_rel_l1_vs_wl114c'] <= TOL['table_rel_l1']
     res['T4_table_B2_vs_wl114c'] = {'rel_l1': rel_l1(B2, B_ref), 'max_rel': max_rel_floor(B2, B_ref)}
 
-    rt3 = R.LR3(a.ckpt, 'B3', graph=False)
+    rt3 = R.LR3(a.ckpt, 'B3', graph=False, gen_opts={'compile': True})
     rt3.init_state(use_npz_relation=True)
     f2 = rt2.f; f3 = rt3.f
     res['T4_factors_B3_vs_B2'] = {k: {'rel_l1': rel_l1(f3[k], f2[k]), 'max_rel': max_rel_floor(f3[k], f2[k])} for k in ('c', 'a', 'Q', 'P')}
@@ -81,7 +81,7 @@ def main():
                       and res['T4_table_B3_vs_B2']['max_rel'] <= TOL['table_max_rel']
                       and all(v['rel_l1'] <= TOL['factor_rel_l1'] for v in res['T4_factors_B3_vs_B2'].values()))
 
-    rtg = R.LR3(a.ckpt, 'B3', graph=True)
+    rtg = R.LR3(a.ckpt, 'B3', graph=True, gen_opts={'compile': True})
     Bg = rtg.init_state(use_npz_relation=True).clone()
     res['T5_graph_vs_nograph'] = {'rel_l1': rel_l1(Bg, B3), 'max_rel': max_rel_floor(Bg, B3)}
     Bga = rtg.apply_graph(rtg.s).clone()
