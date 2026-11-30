@@ -46,6 +46,8 @@ def main(data, auxp, hpdir, outp, specs):
                                                      'probe_lights': 4 * len(hps), 'probe_spp': '2 x 2048'}
     for spec in specs:
         tag, rest = spec.split('=', 1); mdir, depth = rest.rsplit(':', 1); mdir = Path(mdir)
+        if tag in res.get('models', {}):                  # resume: a model already analysed is not recomputed
+            continue
         model = C.M.ECRO().to(C.DEV); model.mat_states = rows
         model.load_state_dict(torch.load(mdir / 'model.pt', map_location=C.DEV)); model.eval()
         val = [C.Item(p, depth) for p in sorted((data / 'val').glob('g*.npz'))]

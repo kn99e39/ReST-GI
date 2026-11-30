@@ -4,7 +4,6 @@
  "branch": "ecro_lr3_adapter (no new branch / worktree)",
  "class": "suffix batch: completes WL114A's interrupted matched D6 / full-depth learned comparison with a stabilised loss weighting; no architecture change; WL114 H1 INCONCLUSIVE and WL114A H1-LR3 NOT EVALUABLE are preserved; nothing is adopted",
  "frozen_before": "any WL114C primary training run (this file and the training / test code are committed before the chain starts)",
-
  "loss_contract": {
   "layout": "tensors (L = 4 lights, N = 8,051 patches, D = 64 direction bins, C = 3 RGB)",
   "original_train102": "den[l,n,c] = mean_d t[l,n,d,c] + 0.05 * mean_{n,d,c} t[l]; loss = mean((a+b-t)/den)^2 + mean((a-t2)/den)^2 + mean((b-th)/den)^2, t = t2 + th",
@@ -18,16 +17,25 @@
   "measured_before_training": "35.11 % of cells are SD; 87 % of SD cells lie in 2,469 patches that are dark in every bin, all of them the pside = +1 side of floor (690), walls (1,533), paint (222) and other (24) patches, i.e. the faces turned away from the room interior (light sources are inside the room). The light-dependent zero fraction is 5.29 % of (light, cell) entries; it is NOT called structurally dark",
   "finite_sample_check": "higher-precision probes hp114c.py: validation items 0-3 (16 point lights) regenerated with gen114a.deep_targets at 2 x 2,048 spp (fresh seeds 114300000 + 1000 i + 10 j + h; 16 x the validation budget); FZ = cells zero in the 2 x 128-spp validation target but positive in the probe; SD cells positive in the probe are reported"
  },
-
  "recipe": {
   "primary": "VDEN: train102 verbatim (ECRO v0 735,664 parameters, Adam eps 1e-8, peak lr 1e-3, warm-up 500, cosine to 1e-5, clip 10, 24,000 steps, final step, one item = 4 lights, no area floor, same RNG call order and item order) with OWN global floor 0.5",
   "fallback": "VLR: train102 verbatim with peak lr 3e-4 (original loss). Triggered only if at least one primary run fails the stability rule; then ALL 3 seeds x 2 arms are trained with VLR (one bounded set, no further fallback, no combination of variants)",
   "implementation": "train114c.py (instrumentation only adds logging; tests T1-T10 must pass on the training machine first)"
  },
- "seeds": {"pairs": [10202, 10203, 10208], "why": "10202: collapsed in WL114A (both arms) and in WL114B D6 / F V0; 10203: WL114A full-depth arm trained (D6 collapsed); 10208: fresh, not in WL114A or the WL114B grid (10202-10207)"},
- "arms": {"A": "D6 global target fh", "B": "full-depth global target fhF (K* = 96)", "matched": "same seed -> identical initial state (hash recorded, test T6), identical item order, budget, loss, optimiser, schedule; the only difference is the global target key"},
+ "seeds": {
+  "pairs": [
+   10202,
+   10203,
+   10208
+  ],
+  "why": "10202: collapsed in WL114A (both arms) and in WL114B D6 / F V0; 10203: WL114A full-depth arm trained (D6 collapsed); 10208: fresh, not in WL114A or the WL114B grid (10202-10207)"
+ },
+ "arms": {
+  "A": "D6 global target fh",
+  "B": "full-depth global target fhF (K* = 96)",
+  "matched": "same seed -> identical initial state (hash recorded, test T6), identical item order, budget, loss, optimiser, schedule; the only difference is the global target key"
+ },
  "machine": "LabServer69 RTX 3090 24 GB, torch 2.3.1+cu121 (~/NeuralShaderDemo/external/8dna26/.venv); 2 concurrent processes (one seed pair at a time; measured peak 4.4 GB allocated per process; another project's TransGI job uses up to 8.4 GB and is not preempted). WL114A trained locally (RTX 5080, torch 2.8): the historical checkpoint differs in hardware and software stack",
-
  "stability_rule_per_run": {
   "S1": "no non-finite loss or gradient",
   "S2": "not collapsed: final validation whole rel L1 < 0.99 (the WL114A collapse rule)",
@@ -53,7 +61,20 @@
   },
   "recipe_eligibility": "ELIGIBLE for owner-approved adoption on LR3 if the recipe is STABLE, the reproduction is REPRODUCED and every arm passes the dark-region acceptance; otherwise NOT ELIGIBLE with the blocker named. Eligibility is not adoption"
  },
- "budget": {"primary_training": "<= 10 h wall on LabServer69 (per-run timeout 4 h)", "fallback_training": "<= 10 h wall", "local_probes_and_evaluation": "<= 3 h (RTX 5080)", "stop": "a stage that would exceed its budget stops and is reported"},
+ "budget": {
+  "primary_training": "<= 10 h wall on LabServer69 (per-run timeout 4 h)",
+  "fallback_training": "<= 10 h wall",
+  "local_probes_and_evaluation": "<= 3 h (RTX 5080)",
+  "stop": "a stage that would exceed its budget stops and is reported"
+ },
  "automation": "server chain114c.sh (tests -> 3 seed pairs -> stability gate -> optional fallback set -> done marker); local watch114c.sh (detached) fetches the checkpoints when the server chain is done and runs evaluation, Stage D, analysis and figures; no manual gate",
- "do_not": "change the ECRO architecture, output activation, factorisation, depth or capacity; exclude zero-target cells; sweep hyperparameters; select seeds; hide failed runs; relax criteria; alter WL114A / WL114B evidence; touch WL116 (vislab70) or other projects' jobs; begin a dynamic LR3 experiment"
+ "do_not": "change the ECRO architecture, output activation, factorisation, depth or capacity; exclude zero-target cells; sweep hyperparameters; select seeds; hide failed runs; relax criteria; alter WL114A / WL114B evidence; touch WL116 (vislab70) or other projects' jobs; begin a dynamic LR3 experiment",
+ "amendment_1": {
+  "date": "2026-11-30, before any WL114C evaluation output (training still running, no checkpoint evaluated)",
+  "kind": "execution-only (no criterion, metric, seed, recipe or threshold changes)",
+  "trigger": "owner request: keep the local RTX 5080 free for WL116A; run the Stage C renders and Stage D table analysis on LabServer69 (the GPU this batch already uses), after the training chain has finished",
+  "change": "eval114c (+ dark114c) run on LabServer69 with ~/venvs/transgi (Mitsuba 3.6.4 / Dr.Jit 1.0.5 / torch 2.6, the same Mitsuba version as WL114A) and scene_transgi.xml whose LF-normalised sha256 62583fb9... equals the local copy; to keep every compared readout on one platform, the WL114A oracle tables (oracle_tables.npz, unchanged, hash-checked) are re-rendered there with the same seeds 5001 / 5002, and the historical WL114A B checkpoint is re-rendered there as the control; analyze114c uses these server oracle readouts when present (recorded as oracle_readout_source) and runs locally (CPU)",
+  "known_effect": "local vs server Mitsuba 3.6.4 differ in a 208-pixel direct-light wall patch (WL114A); GI agreed within 1.2e-4; metrics are still reported with and without that patch; the local physical controls (phys_D6_local, phys_deep96_local) remain local renders and are labelled so",
+  "unchanged": "references Ref-65 / Ref-7, oracle tables, checkpoints, all criteria"
+ }
 }

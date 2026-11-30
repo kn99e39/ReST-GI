@@ -42,12 +42,15 @@ def main(root, a_root):
     keep = np.ones(R65['gi'].shape[:2], bool); keep[PATCH] = False
     meta = json.loads((ev / 'eval_meta.json').read_text())
     est, noise, halves = {}, {}, {}
-    for tag in [t for t in meta]:
+    for tag in [t for t in meta if not t.startswith('oracle_')]:
         hs = [np.load(ev / f'{tag}_spp512_h{i}.npz') for i in (0, 1)]
         g = [h['e2'] + h['hl'] for h in hs]; est[tag] = 0.5 * (g[0] + g[1]); halves[tag] = g
         noise[tag] = float(np.sqrt(((g[0] - g[1]) ** 2).mean()) / 2)
+    res_src = {}
     for o in ('oracle_D6', 'oracle_F'):
-        hs = [np.load(a_root / 'eval' / f'{o}_spp512_h{i}.npz') for i in (0, 1)]
+        od = ev if (ev / f'{o}_spp512_h0.npz').exists() else a_root / 'eval'   # Amendment 1: re-rendered on the evaluation machine if present
+        res_src[o] = str(od)
+        hs = [np.load(od / f'{o}_spp512_h{i}.npz') for i in (0, 1)]
         g = [h['e2'] + h['hl'] for h in hs]; est[o] = 0.5 * (g[0] + g[1]); halves[o] = g; noise[o] = float(np.sqrt(((g[0] - g[1]) ** 2).mean()) / 2)
     q = a_root.parent / 'qual'
     a2 = np.load(q / 'a2_halves.npz'); est['phys_D6_local'] = 0.5 * (a2['e2_0'] + a2['h_0'] + a2['e2_1'] + a2['h_1'])
@@ -56,7 +59,8 @@ def main(root, a_root):
     op = {t: (lambda z: z['e2'] + z['hl'])(np.load(ev / f'{t}_spp4.npz')) for t in meta}
     refnoise = {n: {'hdr_rmse': float(np.sqrt(((z['gi_A'] - z['gi_B']) ** 2).mean()) / 2),
                     'ldr_rmse_A_vs_B_over_2': float(np.sqrt(((A.ldr(z['gi_A']) - A.ldr(z['gi_B'])) ** 2).mean()) / 2)} for n, z in (('Ref65', R65), ('Ref7', R7))}
-    res = {'oracle_readouts_hash_ok': oracle_ok, 'reference_noise': refnoise, 'readout_noise_hdr_rmse': noise,
+    meta = {k: v for k, v in meta.items() if not k.startswith('oracle_')}
+    res = {'oracle_readouts_hash_ok': oracle_ok, 'oracle_readout_source': res_src, 'reference_noise': refnoise, 'readout_noise_hdr_rmse': noise,
            'vs_Ref65': {k: A.score(v, R65['gi'], masks) for k, v in est.items()},
            'vs_Ref65_without_platform_patch': {k: A.metrics(v, R65['gi'], keep) for k, v in est.items()},
            'vs_Ref7': {k: A.metrics(v, R7['gi']) for k, v in est.items()},
