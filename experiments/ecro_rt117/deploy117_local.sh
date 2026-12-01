@@ -15,7 +15,7 @@ rm -rf "$W/repo/experiments"
 git -c core.autocrlf=false archive --format=tar "$SHA" experiments | tar -xf - -C $W/repo
 echo "$SHA" > $W/repo/DEPLOYED_COMMIT
 for d in results external; do
-  [ -e "$W/repo/$d" ] || cmd //c mklink /J "$(cygpath -w $W/repo/$d)" "$(cygpath -w $REPO/$d)"
+  [ -e "$W/repo/$d" ] || MSYS_NO_PATHCONV=1 cmd /c mklink /J "$(cygpath -w $W/repo/$d)" "$(cygpath -w $REPO/$d)"
 done
 cd $W
 sha256sum repo/results/ecro_lr3_114c/server/VDEN/F_1020*/model.pt repo/results/ecro_material100/*/model.pt \
