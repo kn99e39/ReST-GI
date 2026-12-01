@@ -58,6 +58,7 @@ while true; do
     [ -e "$OFF" ] && { w "WATCHDOG_OFF present: exit"; exit 0; }
     [ "$n" -ge "$MAXR" ] && { w "relaunch limit $MAXR reached: exit"; exit 0; }
     w "$(kill_remnants | tr '\n' ' ')"
+    for f in $(ls -t "$RES"/logs/*.log 2>/dev/null); do [ -e "${f%.log}.done" ] || { cp -p "$f" "$f.before_relaunch_$(date +%m%d_%H%M%S)"; break; }; done
     n=$((n + 1)); echo "$(date '+%F %T') WATCHDOG relaunch $n/$MAXR (chain terminated from outside; status=$c; resumable)" >> "$ST"
     relaunch; w "relaunched chain ($n/$MAXR)"; dead=0; sleep 120
   fi

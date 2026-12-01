@@ -58,6 +58,7 @@ case "${1:-}" in
   resume)
     reason=${2:-"owner-approved resume"}
     [ "$(nwork)" = "0" ] || { echo "WL116B processes still running; not relaunching:"; procs; exit 1; }
+    L=$(active_log); [ -n "$L" ] && cp -p "$L" "$L.before_resume_$(date +%m%d_%H%M%S)"   # the chain's step() truncates the step log
     rm -f "$OFF"; echo "$(date '+%F %T') RESUME ($reason)" >> "$ST"
     powershell.exe -NoProfile -Command "Start-Process -FilePath 'C:\\Program Files\\Git\\bin\\bash.exe' -ArgumentList '-lc \"cd /c/Projects/ReST-GI && bash experiments/ecro_sa116/chain116b.sh results/ecro_sa116b/primary\"' -WindowStyle Hidden"
     sleep 90; L=$(active_log); echo "active step: ${L:-none}"; [ -n "$L" ] && tail -3 "$L"
