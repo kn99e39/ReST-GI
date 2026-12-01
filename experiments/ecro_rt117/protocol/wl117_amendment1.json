@@ -25,5 +25,10 @@
  "development_phase": "the dev phase (correctness tests T1-T8, compile test, profiles, quick timings) is re-run on the local stack before the primary phase; the LabServer69 dev evidence stays as development evidence labelled RTX 3090 / Mitsuba 3.8.0 / torch 2.3.1",
  "cross_machine": "every B1 / B2 / B3 / B4 and WL101 B_sel / B_full / A_sel comparison is re-measured on the same local machine; B0 (WL101 historical numbers) is LabServer69 RTX 3090 and is compared only with that label; the T2 relation check now runs on the GPU that generated the WL114A geometry.npz (the 69 T2 miss was attributed to cross-GPU generation)",
  "unchanged": "scope, workloads F1-F4 / G, baselines B0-B4, lifecycle definitions, repetitions, statistics, correctness tolerances, objectives (10 / 15 / 20 ms), attribution classes, budgets and do_not list of protocol/wl117.json",
- "also": "chain steps get a per-step timeout (STEP_TIMEOUT, default 3600 s) so that a known Dr.Jit 0.4.6 hang on the 5080 (dr.compress n > 4096) cannot block the chain; a timed-out step is reported as FAILED with its log"
+ "also": "chain steps get a per-step timeout (STEP_TIMEOUT, default 3600 s) so that a known Dr.Jit 0.4.6 hang on the 5080 (dr.compress n > 4096) cannot block the chain; a timed-out step is reported as FAILED with its log",
+ "execution_fixes_before_primary": [
+  "2026-12-01 19:13 KST: torch 2.8 inductor's static CUDA launcher overflows a 32-bit C long on Windows (OverflowError in the first local t_lr3); gen117 sets use_static_cuda_launcher=False on Windows (Triton's own launcher, same kernels); commit bb8868c5",
+  "2026-12-01 19:15-19:19 KST: processes with Dr.Jit 1.5 ending in os._exit(0) exit with fail-fast 0xC0000409 (Git Bash rc 127) after all outputs were written (t_lr3, t_lr3_s03, t_lr3_s08, prof_lr3, b117_tour, a101_tour_Bsel logged FAILED although complete; outputs present, no traceback). Fix: venv_sitecustomize.py installed as sitecustomize.py in the WL117 venv ends such processes with TerminateProcess(self, code) after flushing stdio (exit code preserved; Dr.Jit 0.4.6 processes unchanged); installed final 19:18:53 KST",
+  "machine coordination: WL116B paused 19:12:40 KST (rest-gi-69); VisModeling WL121 WSL build paused with SIGSTOP 19:18 KST by its session on the user's instruction there; both resume on 'released'"
+ ]
 }
