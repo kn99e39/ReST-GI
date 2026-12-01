@@ -155,6 +155,42 @@ class Ctx113(T.Ctx115):
         dr.flush_malloc_cache()
         return res_img
 
+    def guides(self, cam, res, nsub=4):
+        """Deterministic geometry guides on the same sub-pixel lattice as prior_pass: sub-pixel means of the shading normal,
+        hit distance and hit position (misses count 0, `cov` is the hit fraction), and the shape / patch / material id of the
+        sub-pixel (nsub // 2, nsub // 2) (missing: 2**31). Fixed-order host reduction."""
+        o, fwd, right, up, s = PT.cam_basis(cam)
+        n = res * res; m = nsub * nsub
+        lane = dr.arange(U, n * m)
+        pix = lane % n; sub = lane // n
+        ii, jj = pix // res, pix % res
+        jx = (F(sub % nsub) + 0.5) / nsub; jy = (F(sub // nsub) + 0.5) / nsub
+        x = (F(jj) + jx) * (2.0 / res) - 1.0
+        y = 1.0 - (F(ii) + jy) * (2.0 / res)
+        d = dr.normalize(mi.Vector3f(*[float(fwd[k]) + s * x * float(right[k]) + s * y * float(up[k]) for k in range(3)]))
+        ray = mi.Ray3f(mi.Point3f(*[F(float(o[k])) for k in range(3)]), d)
+        si = self.scene.ray_intersect(ray, mi.Bool(True))
+        act = si.is_valid()
+        sid = self.shape_id(si); pid, bn = self.patch_bin(si, sid, -ray.d)
+        mid = dr.gather(U, self.PMATU, pid, act)
+        f = {'cov': dr.select(act, F(1.), F(0.)), 'dep': dr.select(act, si.t, 0.)}
+        for c, comp in enumerate((si.sh_frame.n.x, si.sh_frame.n.y, si.sh_frame.n.z)):
+            f[f'n{c}'] = dr.select(act, comp, 0.)
+        for c, comp in enumerate((si.p.x, si.p.y, si.p.z)):
+            f[f'p{c}'] = dr.select(act, comp, 0.)
+        big = U(2 ** 31)
+        ids = {'sid': dr.select(act, U(sid), big), 'pid': dr.select(act, U(pid), big), 'mid': dr.select(act, U(mid), big)}
+        dr.eval(list(f.values()), list(ids.values())); dr.sync_thread()
+        acc = {k: np.asarray(v, np.float64).reshape(m, n).sum(0) / m for k, v in f.items()}
+        c0 = (nsub // 2) * nsub + nsub // 2
+        out = {'cov': acc['cov'].reshape(res, res), 'dep': acc['dep'].reshape(res, res),
+               'nrm': np.stack([acc[f'n{c}'] for c in range(3)], -1).reshape(res, res, 3),
+               'pos': np.stack([acc[f'p{c}'] for c in range(3)], -1).reshape(res, res, 3)}
+        for k, v in ids.items():
+            out[k] = np.asarray(v, np.int64).reshape(m, n)[c0].reshape(res, res)
+        dr.flush_malloc_cache()
+        return out
+
     def prior_pass(self, cam, res, reps, nsub=4):
         """Deterministic primary-vertex readout: for every pixel the mean over an nsub x nsub sub-pixel-centre lattice of
         rep(event-1 query) (0 where the primary ray misses or is back-facing, as in the radiance mean). Also returns the hit
@@ -250,6 +286,33 @@ def learned_tables(path, geom, light_cfg, kind='car'):
     del ctx, model, f, gs
     torch.cuda.empty_cache()
     out['rep'] = CA.rep(out['T4'], out['T16'], out['w'], out['pids'])
+    return out
+
+
+def shape_permutation(psid, seed):
+    """Permutation of the patches that only exchanges patches of the same shape id (fixed seed; no patch maps to itself where
+    the shape has more than one patch)."""
+    rng = np.random.default_rng(seed)
+    perm = np.arange(len(psid))
+    for s_ in np.unique(psid):
+        idx = np.flatnonzero(psid == s_)
+        if len(idx) > 1:
+            q = idx[rng.permutation(len(idx))]
+            perm[q] = np.roll(q, -1)            # one cycle through the shuffled order: a derangement within the shape
+    return perm
+
+
+def corrupt_car(tb, psid, seed=113990001):
+    """Structure-preserving semantic corruption of a CAR table set: every per-patch table (T4 rows, coarse B / Bq) is read
+    from another patch of the same shape id; the fine tables are exchanged among the support patches of the same shape id
+    (support, blend weights and all value statistics unchanged; only the patch correspondence is wrong)."""
+    perm = shape_permutation(psid, seed)
+    out = {'T4': tb['T4'][perm], 'B': tb['B'][perm], 'Bq': tb['Bq'][perm], 'w': tb['w'], 'pids': tb['pids']}
+    pids = tb['pids']
+    fperm = shape_permutation(psid[pids], seed + 1) if len(pids) else np.arange(0)
+    out['T16'] = tb['T16'][fperm]
+    out['rep'] = CA.rep(out['T4'], out['T16'], out['w'], out['pids'])
+    out['perm'] = perm
     return out
 
 

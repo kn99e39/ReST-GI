@@ -15,3 +15,7 @@ B_prefix_r3	stageB113.py prefix r3
 B_cycle_a3	stageB113.py cycle a3
 B_cycle_b3	stageB113.py cycle b3
 B_cyclecmp_a1	stageB113.py cyclecmp a3 b3 a1
+# ---- Stage C: prior / residual diagnostics, fixed-operator witness (protocol stage_C)
+C_refs	stageC113.py refs
+C_samples	stageC113.py samples
+C_witness	stageC113.py witness

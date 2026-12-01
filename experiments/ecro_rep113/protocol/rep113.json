@@ -115,5 +115,78 @@
   "prior_change": "the deterministic prior now reduces on the host in a fixed order (core113.prior_pass), so the prior keeps the ORIGINAL bitwise rule (revisit and cross-process)",
   "checks": "B_prefix_r3 (frame vs native under frame_rule, with a native-vs-native control) and B_cyclecmp_a1 (fresh cycle runs a3 / b3: priors bitwise, frames under frame_rule, views differ) replace B_prefix / B_cycle in the Stage B verdict; the original failing results prefix.json / cycle.json stay recorded",
   "unchanged": "tables, streams, edit rules and every later-stage rule"
+ },
+ "stage_C": {
+  "frozen": "2026-12-01, before any Stage C evidence (Stage B semantics maps of F0 / N5 / SEQ_A_lift_3 are descriptive, not development evidence)",
+  "purpose": "does representation-relative filtering have useful headroom before any network is trained? fixed normalized operators, development views only",
+  "grouping": "X = X_dir + X_gi, X_dir = e1, X_gi = e2 + hl (native LOW = e1 + e2, HIGH = hl kept in records); the same grouping for every arm. P_gi = CAR1 table at the camera-event-1 query (deterministic prior pass); P_dir = coarse Bq (optional, decided below)",
+  "dev_tags": [
+   "F1_W0",
+   "F1_W1",
+   "F1_W2",
+   "F2_W0",
+   "F2_W1",
+   "F2_W2",
+   "F3_W0",
+   "F3_W1",
+   "F3_W2",
+   "SEQ_C_independent_1_W0",
+   "SEQ_C_independent_3_W2"
+  ],
+  "evaluation_reserved": "F0 (historical continuity, all six cameras), HELD_SEEN / FRESH configurations (F4, N1-N8, SEQ_D), SEQ_A / SEQ_B edited states, and fresh sealed views drawn later: never used in Stage C",
+  "ref_spp_per_run": 4096,
+  "ref_runs_per_half": 2,
+  "ref_seed0": 113200000,
+  "spp": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "R": 16,
+  "sample_seed0": 113300000,
+  "nsub": 4,
+  "corrupt_seed": 113990001,
+  "seed_rule": "splitmix64 launch seeds (core113.launch_seed); families 1131xxxxx (Stage B semantics), 1132xxxxx (references), 1133xxxxx (samples), 11399xxxx (corruption) are disjoint",
+  "K": {
+   "levels": 3,
+   "generic_levels": 5,
+   "sigma_n": 128,
+   "sigma_plane_m": 0.02,
+   "text": "a-trous cascade of 5 x 5 B-spline taps, steps 1 / 2 / 4 (17 x 17 support = the CT-AK 3 x 5 x 5 support); K_geo adds fixed edge stopping from deterministic geometry guides only (same shape id, normal^128, exp(-plane distance / 2 cm)); K_iso has none. Both are normalized, non-negative and linear (constant-prior equivalence holds exactly)."
+  },
+  "arms": {
+   "DIRECT": "K(X)",
+   "ECRO": "K(X_dir) + P_gi + K(X_gi - P_gi)",
+   "ECRO_Q": "P_dir + K(X_dir - P_dir) + P_gi + K(X_gi - P_gi)",
+   "CORRUPT": "as ECRO with the structure-preserving corrupted CAR1 tables (each patch read from another patch of the same shape id; fine tables exchanged among support patches of the same shape id; derangement, seed 113990001)",
+   "GENERIC": "as ECRO with G = K_wide(X_gi): a 5-level edge-aware a-trous filter of the SAME noisy observation (conventional base-layer prior; jointly dependent on X, evaluated empirically)",
+   "GENERIC_ALL": "generic prior on both groups",
+   "PERFECT_GI_diag": "P_gi = the reference itself: target-informed diagnostic upper bound, never a candidate",
+   "H_DIRECT / H_ECRO": "historical bridge on the same stack: X_h = e1 + e2 + hl(HIST, WL100 coarse model, depth-6 semantics) against its own reference; P = HIST table at the event-1 query. Confounds: C semantics on this stack vs N semantics of the Denoising Track renderer, coarse table, D6 vs full depth"
+  },
+  "metrics": "per region: relative MSE = (MSE - reference variance) / mean reference energy (WL111 / WL112 definition), bias^2 and replicate variance (unbiased decomposition), signed luminance bias, negative-output fraction / magnitude; references: residual neighbour-difference energy (all / patch-seam / inner pairs), prior seam energy, high-frequency fraction, deterministic fixed-K bias term |K(L - P) - (L - P)|^2",
+  "regions": "all valid, silhouette, material boundary, SSS interior (sphere, >= 3 px from a silhouette), contact (within 10 cm of the support point when the gap <= 5 mm), patch seam (pixels whose neighbour lies on another patch of the same shape), interior non-seam",
+  "contact_radius_m": 0.1,
+  "contact_gap_max_m": 0.005,
+  "rule": {
+   "spp": 4,
+   "operator": "K_geo",
+   "C1_median_max": 0.9,
+   "C1_min_views_below_1": 9,
+   "C2_bias2_median_max": 0.85,
+   "C2_var_tol": 0.001,
+   "C3_median_max": 0.95,
+   "C4_median_max": 1.0,
+   "Q_use_median_max": 0.97,
+   "text": "over the 11 development views at 4 spp with K_geo, whole image: C1 headroom median rel-MSE(ECRO)/rel-MSE(DIRECT) <= 0.90 and < 1 in >= 9 views; C2 mechanism median bias^2 ratio <= 0.85 with replicate variance equal within 0.1 % (fixed K, deterministic P); C3 correspondence median rel-MSE(ECRO)/rel-MSE(CORRUPT) <= 0.95; C4 seams median ratio on patch-seam pixels <= 1.0. The direct-group prior Bq is used in Stage D only if median rel-MSE(ECRO_Q)/rel-MSE(ECRO) <= 0.97. GENERIC and the historical bridge are descriptive here (C vs G is decided in Stage D).",
+   "verdicts": {
+    "all pass": "STAGE_C_SUPPORTS_MECHANISM (continue to Stage D design)",
+    "C1 or C2 fail": "STOP_NO_ACTIONABLE_HEADROOM",
+    "C3 fail": "STOP_NOT_REPRESENTATION_SPECIFIC",
+    "C4 fail": "STOP_SEAMS_OVERWHELM"
+   }
+  },
+  "reference_precision": "reported: mean reference variance relative to the DIRECT 4-spp MSE per view (target <= 1 % of MSE, i.e. reference SE <= 10 % of RMSE)"
  }
 }
