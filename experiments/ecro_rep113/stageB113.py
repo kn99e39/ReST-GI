@@ -83,6 +83,12 @@ def smoke():
 
 
 # ------------------------------------------------------------------------------------------------------------------ prefix
+def frame_ok(x, ref):
+    """Amendment 1 frame-equality rule: equal up to float32 summation-order rounding of the GPU atomic pixel accumulation."""
+    A1 = PROTO['stage_B_amendment_1']['frame_rule']
+    return mrel(x, ref) <= A1['max_rel'] and rrmse(x, ref) <= A1['rel_rmse']
+
+
 def prefix(run=''):
     V = K.views(); v = V['F0_V0']; A = K.arms()
     tb = K.learned_tables(A['CAR1'], v['g'], v['l'], 'car')
@@ -92,6 +98,12 @@ def prefix(run=''):
     b = ctx.frame(light, cam, res_, spp, 11310010, {'CAR1': tb['rep']}, seed_mode='native', b=64)
     d = {k: float(np.abs(a[k] - b[k]).max()) for k in a}
     res = {'max_abs_diff': d, 'pass': all(x == 0.0 for x in d.values())}
+    if run == 'r3':                       # amendment 1: native self-repeat control + tolerance rule
+        a2 = ctx.readout_multi(light, cam, res_, spp, 11310010, {'CAR1': tb['rep']}, b=64)
+        res = {'frame_vs_native': {k: {'max_rel': mrel(b[k], a[k]), 'rel_rmse': rrmse(b[k], a[k])} for k in a},
+               'native_vs_native': {k: {'max_rel': mrel(a2[k], a[k]), 'rel_rmse': rrmse(a2[k], a[k]), 'bitwise': bool(np.array_equal(a2[k], a[k]))} for k in a},
+               'rule': PROTO['stage_B_amendment_1']['frame_rule']}
+        res['pass'] = all(frame_ok(b[k], a[k]) for k in a)
     K.jd(res, D / f"prefix{'_' + run if run else ''}.json"); print('PREFIX', run, res, flush=True)
 
 
@@ -153,14 +165,22 @@ def cycle(run):
     print('CYCLE', run, rev, flush=True)
 
 
-def cyclecmp():
-    a = np.load(D / 'cycle_a.npz'); b = np.load(D / 'cycle_b.npz')
+def cyclecmp(ra='a', rb='b', tag=''):
+    a = np.load(D / f'cycle_{ra}.npz'); b = np.load(D / f'cycle_{rb}.npz')
     d = {k: float(np.abs(a[k] - b[k]).max()) for k in a.files}
-    ja = json.loads((D / 'cycle_a.json').read_text()); jb = json.loads((D / 'cycle_b.json').read_text())
+    ja = json.loads((D / f'cycle_{ra}.json').read_text()); jb = json.loads((D / f'cycle_{rb}.json').read_text())
     res = {'cross_process_max_abs': d, 'cross_process_pass': all(x == 0.0 for x in d.values()),
            'revisit_pass': ja['revisit_pass'] and jb['revisit_pass'], 'views_differ': ja['V0_vs_H1_prior_mean_abs'] > 0}
     res['pass'] = res['cross_process_pass'] and res['revisit_pass'] and res['views_differ']
-    K.jd(res, D / 'cycle.json'); print('CYCLECMP', res['pass'], flush=True)
+    if tag:                               # amendment 1: priors bitwise, frames within the summation-order rule
+        pk = [k for k in a.files if '_p_' in k]; fk = [k for k in a.files if '_f_' in k]
+        res['prior_cross_process_bitwise'] = all(np.array_equal(a[k], b[k]) for k in pk)
+        res['prior_revisit_bitwise'] = all(np.array_equal(x[f'0_{k[2:]}'], x[f'2_{k[2:]}']) for x in (a, b) for k in pk if k.startswith('0_'))
+        res['frame_cross_process_ok'] = all(frame_ok(b[k], a[k]) for k in fk)
+        res['frame_revisit_ok'] = all(frame_ok(x[f'2_{k[2:]}'], x[f'0_{k[2:]}']) for x in (a, b) for k in fk if k.startswith('0_'))
+        res['pass'] = (res['prior_cross_process_bitwise'] and res['prior_revisit_bitwise'] and res['frame_cross_process_ok']
+                       and res['frame_revisit_ok'] and res['views_differ'])
+    K.jd(res, D / f"cycle{'_' + tag if tag else ''}.json"); print('CYCLECMP', tag, res['pass'], flush=True)
 
 
 # ------------------------------------------------------------------------------------------------------------------ edit
@@ -261,6 +281,8 @@ if __name__ == '__main__':
         cycle(sys.argv[2])
     elif cmd == 'prefix':
         prefix(sys.argv[2] if len(sys.argv) > 2 else '')
+    elif cmd == 'cyclecmp' and len(sys.argv) > 2:
+        cyclecmp(*sys.argv[2:5])
     else:
         {'ident': ident, 'smoke': smoke, 'prefix': prefix, 'tables': tables, 'streams': streams, 'cyclecmp': cyclecmp,
          'edit': edit, 'semantics': semantics}[cmd]()

@@ -96,6 +96,24 @@
    "kind": "integration defect of the WL113 adapter, corrected within scope; the original failing result is preserved",
    "what": "B_prefix FAILED its frozen bitwise rule: Ctx113.frame (native seeds) differed from Ctx115.readout_multi by max |diff| 2.4e-6 (e1), 3.6e-7 (e2, CAR1). Cause: frame used prefix2c, whose extra camera-event-1 capture changes the Dr.Jit kernel and its floating-point rounding; frame never uses that capture (the prior has its own deterministic pass). Fix: frame calls the native Ctx115.prefix2 unchanged. Re-check B_prefix_r2 under the SAME frozen rule (bitwise); results/.../prefix.json (fail) is kept, prefix_r2.json is added.",
    "impact": "B_tables unaffected (no frame). B_streams already running used the pre-fix frame; its rules are tolerance rules (1e-5 / 1e-4 rel. RMSE) far above the 2.4e-6 rounding difference; recorded as run with prefix2c. Steps after the redeploy use the native prefix."
+  },
+  {
+   "id": "B-r3",
+   "time": "2026-12-01 15:05 KST",
+   "kind": "correction of B-r2's stated cause (B-r2 text kept)",
+   "what": "B_cycle shows the same-process revisit of an identical camera differing by 2.9e-6 (frame e1) and 4.8e-7 (deterministic prior), while integer-valued counts (coverage, sphere fraction) are exactly equal. The cause of the B_prefix and B_cycle differences is the run-dependent summation order of the GPU atomic scatter-add used for the per-pixel accumulation (pt86 accum, inherited from the native renderer), not kernel composition. The prefix2c -> prefix2 change of B-r2 is harmless but was not the fix."
   }
- ]
+ ],
+ "stage_B_amendment_1": {
+  "time": "2026-12-01 15:05 KST, after B_prefix / B_cycle results (post-result, disclosed)",
+  "reason": "the frozen bitwise rules for frames are unattainable for ANY execution of the native renderer, because its pixel accumulation uses float32 atomic adds; the brief asks for qualified tolerances where bitwise equality is not appropriate. Evidence of inappropriateness is measured, not assumed: the native readout repeated in one process is compared with itself (B_prefix_r3 control).",
+  "frame_rule": {
+   "max_rel": 1e-05,
+   "rel_rmse": 1e-06,
+   "text": "frames are equal when max|diff|/max|ref| <= 1e-5 and rel. RMSE <= 1e-6 (float32 summation-order rounding; the WL115 4096-spp streams reproduce at 3e-8 rel. RMSE)"
+  },
+  "prior_change": "the deterministic prior now reduces on the host in a fixed order (core113.prior_pass), so the prior keeps the ORIGINAL bitwise rule (revisit and cross-process)",
+  "checks": "B_prefix_r3 (frame vs native under frame_rule, with a native-vs-native control) and B_cyclecmp_a1 (fresh cycle runs a3 / b3: priors bitwise, frames under frame_rule, views differ) replace B_prefix / B_cycle in the Stage B verdict; the original failing results prefix.json / cycle.json stay recorded",
+  "unchanged": "tables, streams, edit rules and every later-stage rule"
+ }
 }

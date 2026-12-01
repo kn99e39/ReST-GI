@@ -182,7 +182,12 @@ class Ctx113(T.Ctx115):
             v = self.lookup(rep, cap1)
             for c in range(3):
                 vals[f'{name}|{c}'] = dr.select(active, v[c], 0.)
-        acc = self.accum(vals, pix, n)
+        # Deterministic reduction (WL113 Stage B amendment 1): the lanes are ordered sub-major (lane = sub * n + pix), so the
+        # per-pixel mean is a fixed-order float64 sum over the m sub-pixel rows on the host. GPU atomic scatter-add (accum) has
+        # a run-dependent summation order and made the prior non-bitwise-reproducible (B_cycle).
+        keys = sorted(vals)
+        dr.eval([vals[k] for k in keys]); dr.sync_thread()
+        acc = {k: np.asarray(vals[k], np.float64).reshape(m, n).sum(0) for k in keys}
         outp = {'cov': acc['cov'].reshape(res, res) / m, 'sph': acc['sph'].reshape(res, res) / m}
         for name in reps:
             outp[name] = np.stack([acc[f'{name}|{c}'] for c in range(3)], -1).reshape(res, res, 3) / m
