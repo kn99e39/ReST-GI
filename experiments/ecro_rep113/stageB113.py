@@ -18,7 +18,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import common113 as K  # noqa: E402
+import core113 as K  # noqa: E402
 
 D = K.OUT / 'stageB'
 PROTO = json.loads((HERE / 'protocol' / 'rep113.json').read_text())
