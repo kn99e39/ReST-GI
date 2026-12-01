@@ -83,7 +83,7 @@ def smoke():
 
 
 # ------------------------------------------------------------------------------------------------------------------ prefix
-def prefix():
+def prefix(run=''):
     V = K.views(); v = V['F0_V0']; A = K.arms()
     tb = K.learned_tables(A['CAR1'], v['g'], v['l'], 'car')
     ctx = K.Ctx113(v['g'], 'C'); light = K.PT.Lights(v['l']); res_ = RB['prefix']['res']; spp = RB['prefix']['spp']
@@ -92,7 +92,7 @@ def prefix():
     b = ctx.frame(light, cam, res_, spp, 11310010, {'CAR1': tb['rep']}, seed_mode='native', b=64)
     d = {k: float(np.abs(a[k] - b[k]).max()) for k in a}
     res = {'max_abs_diff': d, 'pass': all(x == 0.0 for x in d.values())}
-    K.jd(res, D / 'prefix.json'); print('PREFIX', res, flush=True)
+    K.jd(res, D / f"prefix{'_' + run if run else ''}.json"); print('PREFIX', run, res, flush=True)
 
 
 # ------------------------------------------------------------------------------------------------------------------ tables
@@ -259,6 +259,8 @@ if __name__ == '__main__':
     D.mkdir(parents=True, exist_ok=True)
     if cmd == 'cycle':
         cycle(sys.argv[2])
+    elif cmd == 'prefix':
+        prefix(sys.argv[2] if len(sys.argv) > 2 else '')
     else:
         {'ident': ident, 'smoke': smoke, 'prefix': prefix, 'tables': tables, 'streams': streams, 'cyclecmp': cyclecmp,
          'edit': edit, 'semantics': semantics}[cmd]()

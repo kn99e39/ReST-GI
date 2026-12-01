@@ -131,7 +131,7 @@ class Ctx113(T.Ctx115):
             sd = dr.opaque(mi.UInt64, launch_seed(seed, launch, seed_mode))
             rng = mi.PCG32(size=Nl, initstate=sd, initseq=mi.UInt64(0))
             ray, pix = PT.gen_rays(cam, res, bb, rng)
-            out, cap, _ = self.prefix2c(ray, rng, lights)
+            out, cap = self.prefix2(ray, rng, lights)          # native Ctx115.prefix2 (WL113 execution fix r2, see protocol)
             dr.eval(cap['pid'], cap['bin'], cap['a'], cap['b'], cap['p'], cap['w'], cap['thr'], cap['act'], pix, list(out.values()))
             dr.sync_thread()
             a = self.accum(out, pix, n)
