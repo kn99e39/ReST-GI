@@ -20,6 +20,7 @@ Equivalence-preserving mechanisms (each switchable, for the B4 ablations):
 Not done (forbidden for the primary path): TF32 / reduced precision, pruning, rank change, stale factors, approximate invalidation.
 """
 import math
+import os
 import torch
 import torch.nn.functional as Fn
 
@@ -49,6 +50,9 @@ class Gen117:
         self._ca_fn = self._ca_rows
         self._rest_fn = self._head_rest_softplus
         if compile:
+            if os.name == 'nt':   # Amendment 1: torch 2.8 inductor's static CUDA launcher passes 64-bit values as C long (32-bit on
+                import torch._inductor.config as _ic   # Windows) -> OverflowError; Triton's own launcher, same kernels / numerics
+                _ic.use_static_cuda_launcher = False
             self._ca_fn = torch.compile(self._ca_rows, dynamic=False, fullgraph=True)
             self._rest_fn = torch.compile(self._head_rest_softplus, dynamic=False, fullgraph=True)
         m = model
