@@ -101,7 +101,8 @@ launch() {
 case "${1:-}" in
   status)  status ;;
   presync) H=$(host "$2"); stage_inputs "$H" && sync_results "$H" 0 ;;
-  go)      H=$(host "$2"); G=$3; stage_inputs "$H" || exit 1; sync_results "$H" 0 || exit 1; stop_local; sleep 5
+  go)      H=$(host "$2"); G=$3; stage_inputs "$H" || exit 1; sync_results "$H" 0 || exit 1
+           touch "$REPO/results/ecro_sa116b/WATCHDOG_OFF"; sleep 2; stop_local; sleep 5   # watchdog116b.sh must not relaunch locally
            sync_results "$H" 1 || exit 1; launch "$H" "$G"; say "HANDOVER done -> $H GPU $G" ;;
   worker)  H=$(host "$2"); G=$3; shift 3; cmd=$1; shift
            case "$cmd" in extend|extendC) S=stageA116b.py;; conC|probesB) S=stageC116b.py;; *) echo "unknown $cmd"; exit 1;; esac
