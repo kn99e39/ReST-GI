@@ -1,0 +1,34 @@
+{
+ "amendment": "WL117 Amendment 1 - primary timing machine moved to the local RTX 5080 (execution amendment; append-only to protocol/wl117.json, which stays unchanged)",
+ "recorded": "2026-12-01 ~19:30 KST, before any primary timing (LabServer69 prim chain cancelled 2026-12-01T09:58:37Z with zero primary steps run)",
+ "owner_decision": [
+  "2026-12-01 ~19:00 KST: 「그럼 차라리 5080 쓰고 있는 세션들에게 요청해서 너 작업할 시간 좀 빼달라고 해. ... 다른 시간 많이 잡아먹는 태스크때문에 네 결과를 늦게 받는게 더 비효율적이야.」",
+  "「69번 말고 로컬에서 돌릴 수 있게 준비해둬」",
+  "CPU scope: 「너 CPU도 중요한거 아니야? 5080 세션으로 한정짓는게 아니라 5080이 포함된 로컬 머신으로 범위를 잡았어야지」 and 「CPU로 인한 결과 오염이 없는 수준이거나 아예 없으면 굳이 VisModeling한테는 요청 보내지 마」"
+ ],
+ "reason": "LabServer69 was continuously shared (TransGI B37 until ~21:00 KST or later and a foreign stageC113 job); protocol 'machines.primary_timing' foresees an owner-named GPU as an execution amendment",
+ "machine": {
+  "primary_timing": "local PC: AMD Ryzen 9 9950X3D (16C / 32T), NVIDIA RTX 5080 16 GB, Windows 11 Pro 10.0.26200, driver 610.88 (WDDM; the GPU also drives the display)",
+  "machine_coordination": "the WL116B chain on the same GPU is paused by its owning session for the window (owner confirmed there); the WSL VisModeling WL121 CPU build is not asked to pause unless a measurable CPU effect is shown (owner instruction) - instead every local primary step waits for machine CPU utilisation < 15 % (see contention)"
+ },
+ "stacks_local": {
+  "WL117_runtime": "C:/Users/dna10/rest_rt117_venv (copy of external/8dna26/.venv-cu128: Python 3.11.9, torch 2.8.0+cu128) + triton-windows 3.4.0 (torch.compile inductor on Windows) + psutil; Mitsuba 3.9.1 / Dr.Jit 1.5.0 from external/mi39_dyn101 (RT117_MI_DIR / DYN101_MI_DIR, DYN101_MI_VERSION=3.9.1)",
+  "B1_orig_LR3": "C:/Projects/TransGI_Reproduction/.venv: Mitsuba 3.6.4 / Dr.Jit 1.0.5 / torch 2.8.0+cu128 (the local WL114A/C stack; on 69 torch 2.6)",
+  "orig_0_4_6": "the venv's own Mitsuba 3.5.1 / Dr.Jit 0.4.6 (WL101 arm A, rep_orig)"
+ },
+ "code_staging": "git-archive snapshot in C:/Users/dna10/rest_rt117/repo (deploy117_local.sh; results / external = directory junctions to the main working tree, read-only use); detached Git Bash chain (chain117.sh with RT117_HOST=local), outputs C:/Users/dna10/rest_rt117/out/{dev,prim}",
+ "contention": {
+  "gpu": "unchanged rule (utilisation < 5 % for 10 s, no foreign compute process), except that on Windows the desktop's C+G processes (dwm, explorer, UI apps) are not compute jobs: only pure 'C' rows of nvidia-smi count (bench117._win_compute_pids, chain nproc_c)",
+  "cpu": "new for the local machine (owner: CPU matters): each local primary step additionally waits until machine CPU utilisation (psutil, 3 s) < 15 %; every step logs the CPU utilisation at start, and bench117.contention records cpu_mean / cpu_max (recorded, not part of 'ok')",
+  "display_gpu": "the RTX 5080 drives the desktop (WDDM); WDDM launch / scheduling overhead differs from LabServer69's Linux driver - disclosed, not corrected"
+ },
+ "development_phase": "the dev phase (correctness tests T1-T8, compile test, profiles, quick timings) is re-run on the local stack before the primary phase; the LabServer69 dev evidence stays as development evidence labelled RTX 3090 / Mitsuba 3.8.0 / torch 2.3.1",
+ "cross_machine": "every B1 / B2 / B3 / B4 and WL101 B_sel / B_full / A_sel comparison is re-measured on the same local machine; B0 (WL101 historical numbers) is LabServer69 RTX 3090 and is compared only with that label; the T2 relation check now runs on the GPU that generated the WL114A geometry.npz (the 69 T2 miss was attributed to cross-GPU generation)",
+ "unchanged": "scope, workloads F1-F4 / G, baselines B0-B4, lifecycle definitions, repetitions, statistics, correctness tolerances, objectives (10 / 15 / 20 ms), attribution classes, budgets and do_not list of protocol/wl117.json",
+ "also": "chain steps get a per-step timeout (STEP_TIMEOUT, default 3600 s) so that a known Dr.Jit 0.4.6 hang on the 5080 (dr.compress n > 4096) cannot block the chain; a timed-out step is reported as FAILED with its log",
+ "execution_fixes_before_primary": [
+  "2026-12-01 19:13 KST: torch 2.8 inductor's static CUDA launcher overflows a 32-bit C long on Windows (OverflowError in the first local t_lr3); gen117 sets use_static_cuda_launcher=False on Windows (Triton's own launcher, same kernels); commit bb8868c5",
+  "2026-12-01 19:15-19:19 KST: processes with Dr.Jit 1.5 ending in os._exit(0) exit with fail-fast 0xC0000409 (Git Bash rc 127) after all outputs were written (t_lr3, t_lr3_s03, t_lr3_s08, prof_lr3, b117_tour, a101_tour_Bsel logged FAILED although complete; outputs present, no traceback). Fix: venv_sitecustomize.py installed as sitecustomize.py in the WL117 venv ends such processes with TerminateProcess(self, code) after flushing stdio (exit code preserved; Dr.Jit 0.4.6 processes unchanged); installed final 19:18:53 KST",
+  "machine coordination: WL116B paused 19:12:40 KST (rest-gi-69); VisModeling WL121 WSL build paused with SIGSTOP 19:18 KST by its session on the user's instruction there; both resume on 'released'"
+ ]
+}

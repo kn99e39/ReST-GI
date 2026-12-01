@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-11-20. **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-01. **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -43,6 +43,8 @@ Begin a bounded performance-optimisation track after the current LR3 full-depth/
 Prioritise end-to-end profiling and quality-preserving implementation improvements: geometry/BVH update, relation discovery and coupling, HIGH generation and source application, intermediate memory/data movement, reconstruction/readout and frame execution. Use WL101's optimised path as historical engineering evidence, not as a timing proxy for later refined representations. Re-measure the chosen current candidate on matched static and repeated-edit workloads; distinguish edit-to-first-valid-GI, sustained frame latency, latency tails, and memory. Measure actual workloads at declared resolution, spp, hardware and quality; assess the existing 10 ms optimal / 15 ms target / 20 ms acceptable frame objectives and applicable approval gates without silently altering them. Count denoising separately and end-to-end when integrated.
 
 Preserve physical ownership, source linearity, fixed-parameter geometry reuse, reference fidelity and all correctness requirements. Compare same-state full rebuild and selective update rather than presuming selection is faster. Changes to representation capacity, sampling quality, transport semantics or the research hypothesis require a separate decision. Dataset acquisition can continue independently. Optimisation does not replace unresolved SSS correctness, independent dynamic validation, or quality-matched external comparison.
+
+**Status (2026-12-01).** The first bounded implementation-level optimisation pass of the existing ECRO family is complete. It is exact and representation-preserving. [Architecture](Architecture.md) §9 records the shared runtime's reuse contract and its remaining cost classes: representation-dependent heads, a full generator per geometry change, and unresolved implementation questions. Addressing those classes at the representation or operator level needs a separate owner decision.
 
 ## Current decision boundary
 

@@ -1,0 +1,131 @@
+{
+ "versions": {
+  "mitsuba": "3.9.1",
+  "drjit": "1.5.0",
+  "freeze": true,
+  "mi_dir": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101",
+  "torch": "2.8.0+cu128",
+  "cuda_torch": "12.8",
+  "numpy": "1.26.4",
+  "python": "3.11.9",
+  "host": "\uc288\ubc1c\ucef4\ud4e8\ud130",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "vram_gib": 15.92,
+  "cc": "12.0",
+  "tf32_matmul": false,
+  "nvidia_smi": "610.88, 0 %, 1923 MiB"
+ },
+ "ckpt": "C:\\Projects\\ReST-GI\\results\\ecro_lr3_114c\\server\\VDEN\\F_10202\\model.pt",
+ "table_B3_vs_B1": {
+  "rel_l1": 1.271813691774898e-07,
+  "max_abs": 1.0132789611816406e-06
+ },
+ "frame_B3_vs_B1_4spp": {
+  "e1": {
+   "max_abs": 0.0,
+   "mean_rel": 0.0
+  },
+  "e2": {
+   "max_abs": 0.0,
+   "mean_rel": 0.0
+  },
+  "hl": {
+   "max_abs": 2.980232238769531e-07,
+   "mean_rel": 0.0
+  }
+ },
+ "readout_512_s": 0.1805337999976473,
+ "readout_B3_local_vs_WL114C_server": {
+  "e1": 0.0013782356044775845,
+  "e2": 0.00010779133792260254,
+  "hl": 0.00011064085479128849
+ },
+ "contention_immediately_after_burst": {
+  "ok": true,
+  "max_util": 0.0,
+  "others": [],
+  "cpu_mean_pct": 2.61,
+  "cpu_max_pct": 3.9
+ },
+ "contention_3s_after": {
+  "ok": true,
+  "max_util": 0.0,
+  "others": [],
+  "cpu_mean_pct": 2.66,
+  "cpu_max_pct": 3.9
+ },
+ "util_trace_after_burst": [
+  [
+   0.0,
+   9.0
+  ],
+  [
+   0.33,
+   9.0
+  ],
+  [
+   0.67,
+   0.0
+  ],
+  [
+   1.01,
+   0.0
+  ],
+  [
+   1.36,
+   0.0
+  ],
+  [
+   1.7,
+   0.0
+  ],
+  [
+   2.03,
+   0.0
+  ],
+  [
+   2.37,
+   0.0
+  ],
+  [
+   2.71,
+   0.0
+  ],
+  [
+   3.05,
+   0.0
+  ],
+  [
+   3.39,
+   0.0
+  ],
+  [
+   3.72,
+   0.0
+  ],
+  [
+   4.06,
+   0.0
+  ],
+  [
+   4.4,
+   0.0
+  ],
+  [
+   4.74,
+   0.0
+  ],
+  [
+   5.08,
+   0.0
+  ],
+  [
+   5.42,
+   0.0
+  ],
+  [
+   5.76,
+   0.0
+  ]
+ ]
+}

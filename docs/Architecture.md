@@ -119,6 +119,31 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
   - *Event counting with dielectrics:* counting each delta interaction as an event (current counting) puts glass-seen transport on back-face / interior addresses that the front-hemisphere HIGH interface cannot represent. Counting one entry-to-exit excursion as one event (the WL100 precedent) is consistent, but it would change the LOW/HIGH contract and is not adopted.
   - *Not measured:* whether the existing learned operator can represent dielectric transport (source encoding, capacity, learning). Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
   - Evidence: [XDT worklog](worklogs/XDT_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md).
+- **Runtime execution of the existing ECRO family (WL117, 2026-12-01; execution contract, no representation change, nothing adopted):**
+  - *Shared optimised runtime.* This is an experiment-local implementation in `experiments/ecro_rt117`, qualified as an exact execution mechanism; it is not an adopted architecture. It consists of:
+    - frozen Dr.Jit programs with explicit inputs;
+    - GPU-resident relation state;
+    - GPU source reduction;
+    - DLPack table hand-off;
+    - an image kept on the device;
+    - an exact generator re-organisation: mask-free form factors, cached gather indices, a first layer split by linearity, and compiled fp32 head rows (no TF32), with optional CUDA-graph replay;
+    - GPU readout-table assembly for dense 4×4 and CAR-16.
+  - *Verified exact.* Within the frozen tolerances (tables ≤ 1.3e-7 rel L1; frames bitwise or ≤ 1e-7), on the same machine, for: coarse ECRO on LR3 (WL114C VDEN) and the scene86 workloads; dense 4×4 and CAR-16 on the SSS fixture.
+  - *Reuse contract of the current operator.*
+    - Camera change: the table is reused.
+    - Source change: factors are reused (linear in the source).
+    - Geometry change: all factors are regenerated. Every message-passing round aggregates a global mean over all patch tokens, so no exact selective factor update exists. This full generator evaluation is the floor of an exact geometry update (architecture-dependent cost).
+  - *Remaining measured cost* (RTX 5080; raw frames, no denoising). LR3 640 × 360 at 1 spp:
+    - static frame 0.65 ms;
+    - source update 6.4 ms;
+    - same-geometry full recompute 16.0 ms, of which the generator is ≈ 12 ms.
+  - *Where the generator cost comes from.*
+    - The directional heads are the largest part, ≈ 6.4 ms. They scale linearly with patches × bins, so their cost depends on the representation.
+    - The dense all-pairs form factors and message passing grow superlinearly (exponent 1.26–1.41 over 2.8k–11.4k patches).
+    - An exact sparse alternative is slower at LR3 density.
+    - At N = 1,270, selective relation update is slower than a full rebuild.
+  - *Not established:* LR3 geometry updates, physical adequacy, and the 10 / 15 / 20 ms objectives for a qualified dynamic LR3 workload. Unresolved implementation questions: fused head kernels, a cheaper exact sparse build, cold start, and the eager F3 edit preparation.
+  - Evidence: [WL117 worklog](worklogs/117_WORKLOG_ECRO_RUNTIME_OPTIMIZATION_AND_COST_ATTRIBUTION.md).
 - **OPEN (owner decision) — SSS near-contact HIGH output resolution:** should the learned HIGH output adopt a finer sub-patch representation (4×4, or adaptive on the near-contact sphere patches) as a new hypothesis? A predeclared 2×2 is insufficient. The uniform vs étendue measure choice also reverses with resolution. Required evidence: an independently frozen evaluation and a learned decoder, under static and dynamic contact changes.
 
   WL113 measured this.
