@@ -4,11 +4,28 @@ import json, os, statistics, subprocess, time
 from pathlib import Path
 
 
+def _win_compute_pids():
+    """Windows (WDDM, display GPU; WL117 Amendment 1): --query-compute-apps also lists the desktop's C+G processes (dwm, explorer,
+    ...). Only pure compute ('C') processes of the plain nvidia-smi table count as foreign compute work."""
+    out = subprocess.run(['nvidia-smi', '-i', '0'], capture_output=True, text=True, timeout=10).stdout
+    pids, on = [], False
+    for ln in out.splitlines():
+        if 'Processes:' in ln:
+            on = True
+            continue
+        f = ln.strip('| ').split()
+        if on and len(f) >= 5 and f[3].isdigit() and f[4] == 'C':
+            pids.append((int(f[3]), -1.0))
+    return pids
+
+
 def nvsmi():
     """(utilisation %, memory used MiB, [(pid, used MiB)] of compute processes) of GPU 0."""
     try:
         q = subprocess.run(['nvidia-smi', '-i', '0', '--query-gpu=utilization.gpu,memory.used', '--format=csv,noheader,nounits'],
                            capture_output=True, text=True, timeout=10).stdout.strip().split(',')
+        if os.name == 'nt':
+            return float(q[0]), float(q[1]), _win_compute_pids()
         apps = subprocess.run(['nvidia-smi', '-i', '0', '--query-compute-apps=pid,used_memory', '--format=csv,noheader,nounits'],
                               capture_output=True, text=True, timeout=10).stdout.strip().splitlines()
         procs = []
@@ -21,6 +38,15 @@ def nvsmi():
         return -1.0, -1.0, []
 
 
+def cpu_load():
+    """Machine CPU utilisation % (all logical CPUs) since the previous call; None without psutil. Recorded, not gated (Amendment 1)."""
+    try:
+        import psutil
+        return float(psutil.cpu_percent(interval=None))
+    except Exception:                                         # noqa: BLE001
+        return None
+
+
 def other_procs(procs):
     me = os.getpid()
     return [p for p in procs if p[0] != me]
@@ -28,14 +54,19 @@ def other_procs(procs):
 
 def contention(window_s=10.0, util_max=5.0, ignore_self=True):
     """Samples nvidia-smi for window_s; returns {'ok', 'max_util', 'others'} (others: foreign compute processes seen)."""
-    t0 = time.time(); mu = 0.0; others = set()
+    t0 = time.time(); mu = 0.0; others = set(); cpu = []
+    cpu_load()
     while time.time() - t0 < window_s:
         u, _, procs = nvsmi()
         mu = max(mu, u)
         for p in (other_procs(procs) if ignore_self else procs):
             others.add(p[0])
         time.sleep(1.0)
-    return {'ok': (mu < util_max or mu < 0) and not others, 'max_util': mu, 'others': sorted(others)}
+        c = cpu_load()
+        if c is not None:
+            cpu.append(c)
+    return {'ok': (mu < util_max or mu < 0) and not others, 'max_util': mu, 'others': sorted(others),
+            'cpu_mean_pct': (sum(cpu) / len(cpu)) if cpu else None, 'cpu_max_pct': max(cpu) if cpu else None}
 
 
 def wait_idle(window_s=10.0, util_max=5.0, poll_s=30.0, timeout_s=None, log=print):
