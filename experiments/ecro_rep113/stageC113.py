@@ -277,6 +277,8 @@ def witness():
                             continue
                         f = mt.float(); nn = f.sum()
                         r2 = float(((Lg ** 2).sum(-3) * f).sum() / nn)
+                        if r2 <= 1e-30:              # no reference energy of this group in this region (e.g. unlit): not scored
+                            continue
                         mse = float((((Y - Lg) ** 2).sum(-3) * f).sum() / (nn * Y.shape[0]))
                         vref = float((vr.sum(-3) * f).sum() / nn); vv = float((var.sum(-3) * f).sum() / nn)
                         b2 = float((((mean - Lg) ** 2).sum(-3) * f).sum() / nn) - vv / Y.shape[0] - vref
@@ -299,7 +301,8 @@ def decide(W):
     """Frozen Stage C rule (protocol stage_C.rule), development views, spp = anchor, operator = primary."""
     R = RC['rule']; s = str(R['spp']); op = R['operator']
     rat = lambda a, b, mk='all', q='rel_mse': [W[t]['spp'][s][op][a][mk][q] / W[t]['spp'][s][op][b][mk][q] for t in RC['dev_tags']
-                                                 if mk in W[t]['spp'][s][op][a] and W[t]['spp'][s][op][b][mk][q] > 0]
+                                                 if mk in W[t]['spp'][s][op][a] and mk in W[t]['spp'][s][op][b]
+                                                 and W[t]['spp'][s][op][b][mk][q] > 0]
     med = lambda x: float(np.median(x)) if len(x) else None
     c1 = rat('ECRO', 'DIRECT'); c2b = rat('ECRO', 'DIRECT', q='bias2'); c2v = rat('ECRO', 'DIRECT', q='var')
     c3 = rat('ECRO', 'CORRUPT'); c4 = rat('ECRO', 'DIRECT', 'patch_seam')
