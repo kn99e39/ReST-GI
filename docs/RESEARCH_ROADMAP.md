@@ -57,12 +57,21 @@ The split-stream stage decomposition failed its equivalence gate and is not inte
   - an image-space arm, a generic-transport arm and an ECRO-aware arm on one common input interface;
   - an information-destroying control of the ECRO-aware arm;
   - the established R3 / S111A route checks.
-- **Decision boundary.** It is still open whether ECRO-native information is a useful reconstruction input. Continuing, changing or stopping this direction is an owner decision.
+- **Development ECRO snapshot (owner, 2026-12-01).**
+  - The Denoising Track's current radiance provider is the learned SSS near-contact representation ECRO-CAR, imported from `ecro_lr3_adapter` `57251d1a`.
+  - That representation is experimental and not adopted on Main. Its exact source, checkpoints and qualification are in `experiments/ecro_rep113/upstream/manifest113.json`.
+  - The WL101-era frozen stack remains the historical baseline of the existing reconstructor checkpoints.
+  - Reconstruction quality is never compared across the two snapshots without attributing the representation change.
+- **Decision boundary.**
+  - It is still open whether ECRO-native information is a useful reconstruction input.
+  - Filtering around ECRO's table prediction with a geometry-aware, CT-AK-support operator is not the current frontier.
+  - Whether the prior can help a learned reconstructor, or first needs a representation change on Main, is open.
+  - Continuing, changing or stopping this direction is an owner decision.
 - **Evaluation requirement** (assistant recommendation, 2026-11-30, pending owner confirmation):
   - Learned-reconstructor mechanism claims need inference across training seeds, not only across views and frames.
   - Matched arms on this fixture differ by about 10 % between training seeds, which is the same scale as the effects under test.
 
-Evidence and limits: [WL112 (Denoise_Reconstructor)](worklogs/112_WORKLOG_ECRO_REPRESENTATION_AWARE_RECONSTRUCTION.md).
+Evidence and limits: [WL112 (Denoise_Reconstructor)](worklogs/112_WORKLOG_ECRO_REPRESENTATION_AWARE_RECONSTRUCTION.md), [WL113 (Denoise_Reconstructor)](worklogs/113_WORKLOG_UPSTREAM_ECRO_SYNC_AND_PRIOR_RELATIVE_WITNESS.md).
 
 **Bounded material-training request completed (human, 2026-11-16; WL100):** Two separate pre-RB-DTO-E ECRO OWN models completed 24,000 steps each on new near-mirror and physically modelled SSS datasets; held-out reference/prediction/error-map, ROI, higher-order and noise-control figures are available. The learned architecture is unchanged; physical material response and LOW remain explicit. SSS sphere ROI discrepancy is 1.47-2.08% versus the finite-depth reference; near raw ROI discrepancy (8.3-20.1%) is almost the reference sampling noise, so converged near fidelity remains unqualified. This is bounded material-coverage evidence, not adoption, whole-neural local SSS, dynamic/economic evidence or an RB-DTO-E successor decision. Full scope and limits: [WL100](worklogs/100_WORKLOG_ECRO_NEAR_MIRROR_AND_SSS_TRAINING.md).
 

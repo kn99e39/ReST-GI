@@ -1,0 +1,28 @@
+{
+ "full_vs_selective": "NOT APPLICABLE: the imported candidate regenerates the complete table (state rays, factors, support, response) at every geometry / source state (evalD115.learned_car); no selective update is part of its contract. Exactness of the update = fresh-process rebuild (tables) and revisit (above).",
+ "geometry_revisit": {
+  "T16_max_abs": 0.0,
+  "T4_max_abs": 0.0,
+  "changed_between_states": 0.13744434714317322,
+  "pass": true,
+  "pids_equal": true,
+  "states": [
+   0,
+   3,
+   0
+  ],
+  "w_max_abs": 0.0
+ },
+ "light_superposition": {
+  "max_rel": {
+   "B": 0.0,
+   "Bq": 0.0,
+   "T16": 0.0,
+   "T4": 0.0
+  },
+  "n_lights": 1,
+  "pass": true,
+  "support_light_independent": true
+ },
+ "pass": true
+}

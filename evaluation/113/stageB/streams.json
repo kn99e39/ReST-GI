@@ -1,0 +1,138 @@
+{
+ "pass": true,
+ "rule": {
+  "high_rel_rmse": 0.0001,
+  "low_rel_rmse": 1e-05,
+  "rule": "native-seed 4096-spp readouts equal the stored WL115 streams (seed of replicate 0): LOW e1 / e2 rel. RMSE <= 1e-5, HIGH CAR1 / B1 readouts <= 1e-4",
+  "spp": 4096,
+  "tags": [
+   "F0_V0",
+   "F0_H1",
+   "SEQ_A_lift_3_V0",
+   "N5_W0",
+   "SEQ_D_independent_2_W0"
+  ]
+ },
+ "tags": {
+  "F0_H1": {
+   "B1": {
+    "bitwise": false,
+    "max_rel": 4.845202644876139e-07,
+    "rel_rmse": 4.029546608023021e-08
+   },
+   "CAR1": {
+    "bitwise": false,
+    "max_rel": 4.721742622313474e-07,
+    "rel_rmse": 3.664197501249882e-08
+   },
+   "e1": {
+    "bitwise": false,
+    "max_rel": 7.519500114569839e-08,
+    "rel_rmse": 3.166929287010246e-08
+   },
+   "e2": {
+    "bitwise": false,
+    "max_rel": 5.3554297873008685e-08,
+    "rel_rmse": 3.023099920481598e-08
+   },
+   "seconds": 22.301681019365788,
+   "seed": 11310010
+  },
+  "F0_V0": {
+   "B1": {
+    "bitwise": false,
+    "max_rel": 3.411006741007639e-07,
+    "rel_rmse": 3.973530865957826e-08
+   },
+   "CAR1": {
+    "bitwise": false,
+    "max_rel": 3.718638378197681e-07,
+    "rel_rmse": 3.474402579345727e-08
+   },
+   "e1": {
+    "bitwise": false,
+    "max_rel": 8.39546424633716e-08,
+    "rel_rmse": 2.9962645495004345e-08
+   },
+   "e2": {
+    "bitwise": false,
+    "max_rel": 7.205799033667948e-08,
+    "rel_rmse": 3.001533204334561e-08
+   },
+   "seconds": 27.71897718682885,
+   "seed": 11310000
+  },
+  "N5_W0": {
+   "B1": {
+    "bitwise": false,
+    "max_rel": 4.975676565494955e-07,
+    "rel_rmse": 3.2666151979898596e-08
+   },
+   "CAR1": {
+    "bitwise": false,
+    "max_rel": 4.966537658406193e-07,
+    "rel_rmse": 3.231121190218202e-08
+   },
+   "e1": {
+    "bitwise": false,
+    "max_rel": 6.910294749582519e-08,
+    "rel_rmse": 3.171875463956209e-08
+   },
+   "e2": {
+    "bitwise": false,
+    "max_rel": 8.588190037190131e-08,
+    "rel_rmse": 3.0367332224626616e-08
+   },
+   "seconds": 19.244009545072913,
+   "seed": 11530000
+  },
+  "SEQ_A_lift_3_V0": {
+   "B1": {
+    "bitwise": false,
+    "max_rel": 5.021880820724362e-07,
+    "rel_rmse": 3.692441621478506e-08
+   },
+   "CAR1": {
+    "bitwise": false,
+    "max_rel": 4.716244751073154e-07,
+    "rel_rmse": 3.589858991821388e-08
+   },
+   "e1": {
+    "bitwise": false,
+    "max_rel": 7.704074534100241e-08,
+    "rel_rmse": 2.997804363054576e-08
+   },
+   "e2": {
+    "bitwise": false,
+    "max_rel": 6.438248145203016e-08,
+    "rel_rmse": 2.995807273473367e-08
+   },
+   "seconds": 19.49653423577547,
+   "seed": 11350030
+  },
+  "SEQ_D_independent_2_W0": {
+   "B1": {
+    "bitwise": false,
+    "max_rel": 4.870284414979815e-07,
+    "rel_rmse": 3.527665735215217e-08
+   },
+   "CAR1": {
+    "bitwise": false,
+    "max_rel": 3.996435720393322e-07,
+    "rel_rmse": 3.3886499904750414e-08
+   },
+   "e1": {
+    "bitwise": false,
+    "max_rel": 7.710049063238798e-08,
+    "rel_rmse": 3.0873552911477926e-08
+   },
+   "e2": {
+    "bitwise": false,
+    "max_rel": 6.997757267969046e-08,
+    "rel_rmse": 3.034865600656214e-08
+   },
+   "seconds": 19.098684107884765,
+   "seed": 11353020
+  }
+ }
+}

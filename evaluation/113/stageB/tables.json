@@ -1,0 +1,53 @@
+{
+ "bitwise": false,
+ "keys": {
+  "SEQ_A_lift_0": {
+   "B1_max_rel": 7.972406967989989e-07,
+   "CAR1_T16_max_rel": 5.473877911721833e-07,
+   "CAR1_T4_max_rel": 5.08288663231313e-07,
+   "CAR1_pids_equal": true,
+   "CAR1_w_max_abs": 0.0
+  },
+  "SEQ_A_lift_3": {
+   "B1_max_rel": 5.575305041200111e-07,
+   "CAR1_T16_max_rel": 5.990788862584333e-07,
+   "CAR1_T4_max_rel": 7.98897875996847e-07,
+   "CAR1_pids_equal": true,
+   "CAR1_w_max_abs": 0.0
+  },
+  "SEQ_B_slide_2": {
+   "B1_max_rel": 5.460105827771154e-07,
+   "CAR1_T16_max_rel": 5.783443900387615e-07,
+   "CAR1_T4_max_rel": 5.310754366103934e-07,
+   "CAR1_pids_equal": true,
+   "CAR1_w_max_abs": 0.0
+  },
+  "SEQ_C_independent_1": {
+   "B1_max_rel": 7.614078888709958e-07,
+   "CAR1_T16_max_rel": 5.813428067547806e-07,
+   "CAR1_T4_max_rel": 6.745540017578877e-07,
+   "CAR1_pids_equal": true,
+   "CAR1_w_max_abs": 0.0
+  },
+  "SEQ_D_independent_2": {
+   "B1_max_rel": 8.928653274559779e-07,
+   "CAR1_T16_max_rel": 7.680521889267941e-07,
+   "CAR1_T4_max_rel": 7.08170326294199e-07,
+   "CAR1_pids_equal": true,
+   "CAR1_w_max_abs": 0.0
+  }
+ },
+ "pass": true,
+ "rule": {
+  "keys": [
+   "SEQ_A_lift_0",
+   "SEQ_A_lift_3",
+   "SEQ_B_slide_2",
+   "SEQ_C_independent_1",
+   "SEQ_D_independent_2"
+  ],
+  "max_rel": 0.0001,
+  "rule": "fresh-process CAR1 tables (T4, T16, w, pids) and B1 tables equal the stored WL115 Stage D tables (RTX 5080, torch 2.8.0) within max|diff|/max|ref| <= 1e-4, support identical; bitwise equality reported separately",
+  "w_max_abs": 1e-06
+ }
+}

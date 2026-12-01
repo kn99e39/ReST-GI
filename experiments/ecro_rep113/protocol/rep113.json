@@ -188,5 +188,13 @@
    }
   },
   "reference_precision": "reported: mean reference variance relative to the DIRECT 4-spp MSE per view (target <= 1 % of MSE, i.e. reference SE <= 10 % of RMSE)"
+ },
+ "outcome": {
+  "recorded": "2026-12-01 (append-only; rules above unchanged)",
+  "integration": "SYNCHRONIZED_AND_QUALIFIED (Stage B under Amendment 1; light edits untested because F0 has one light; LR3 not executed)",
+  "stage_C": "STOP_NO_ACTIONABLE_HEADROOM (C1 1.107 > 0.90, C2 1.164 > 0.85, C3 pass 0.275, C4 1.103 > 1.0); Stage D not run",
+  "reconstruction": "NOT_SUPPORTED at the mandatory pre-training gate; learned-operator behaviour unmeasured",
+  "post_hoc_note": "the PERFECT_GI_diag arm is not interpretable as a bound: its output contains the reference noise, which breaks the reference-variance correction",
+  "worklog": "docs/worklogs/113_WORKLOG_UPSTREAM_ECRO_SYNC_AND_PRIOR_RELATIVE_WITNESS.md"
  }
 }

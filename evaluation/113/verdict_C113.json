@@ -1,0 +1,37 @@
+{
+ "C1_headroom": {
+  "median": 1.1067968011040172,
+  "n": 11,
+  "n_below_1": 2,
+  "pass": false
+ },
+ "C2_bias": {
+  "median_bias2_ratio": 1.1640944230730035,
+  "pass": false,
+  "var_ratio_range": [
+   1.0,
+   1.000000077893856
+  ]
+ },
+ "C3_correspondence": {
+  "median_ECRO_over_CORRUPT": 0.27544846310888144,
+  "pass": true
+ },
+ "C4_seams": {
+  "median_seam_ratio": 1.1029291680269413,
+  "pass": false
+ },
+ "direct_prior_Bq": {
+  "median_ECRO_Q_over_ECRO": 2.774395488212716,
+  "use_in_stage_D": false
+ },
+ "generic_descriptive": {
+  "median_GENERIC_over_DIRECT": 1.0018286875976554
+ },
+ "historical_bridge_descriptive": {
+  "median_H_ECRO_over_H_DIRECT": 1.2019914031214396
+ },
+ "operator": "K_geo",
+ "spp": 4,
+ "verdict": "STOP_NO_ACTIONABLE_HEADROOM"
+}

@@ -1,0 +1,39 @@
+{
+ "frame_vs_native": {
+  "CAR1": {
+   "max_rel": 1.7082471095604784e-07,
+   "rel_rmse": 4.6544238810861344e-08
+  },
+  "e1": {
+   "max_rel": 1.5804062997018027e-07,
+   "rel_rmse": 4.495447936782726e-08
+  },
+  "e2": {
+   "max_rel": 1.2315686008957854e-07,
+   "rel_rmse": 4.6337790865970023e-08
+  }
+ },
+ "native_vs_native": {
+  "CAR1": {
+   "bitwise": false,
+   "max_rel": 1.7082471095604784e-07,
+   "rel_rmse": 4.558236501054256e-08
+  },
+  "e1": {
+   "bitwise": false,
+   "max_rel": 1.2643250397614422e-07,
+   "rel_rmse": 4.626353800527506e-08
+  },
+  "e2": {
+   "bitwise": false,
+   "max_rel": 1.2315686008957854e-07,
+   "rel_rmse": 4.6883798710544275e-08
+  }
+ },
+ "pass": true,
+ "rule": {
+  "max_rel": 1e-05,
+  "rel_rmse": 1e-06,
+  "text": "frames are equal when max|diff|/max|ref| <= 1e-5 and rel. RMSE <= 1e-6 (float32 summation-order rounding; the WL115 4096-spp streams reproduce at 3e-8 rel. RMSE)"
+ }
+}

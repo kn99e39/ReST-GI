@@ -1,0 +1,33 @@
+{
+ "checkpoints": {
+  "B1": {
+   "equal": true,
+   "path": "/home/nd/rest_rep113/repo/results/ecro_fd114/primary/stageC/B1/model.pt",
+   "sha256": "82d6ea8d46fd5734b8d943b43976a24871bd945e23fb0681ce2fa50887ce12b6"
+  },
+  "B2": {
+   "equal": true,
+   "path": "/home/nd/rest_rep113/repo/results/ecro_fd114/primary/stageC/B2/model.pt",
+   "sha256": "b0c0ca3149be5e35ee62a72159e4fec8496610db4f14e0a4902b6ad80a0d8eae"
+  },
+  "CAR1": {
+   "equal": true,
+   "path": "/home/nd/rest_rep113/repo/results/ecro_sr115/primary/stageC/CAR1/model.pt",
+   "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+  },
+  "CAR2": {
+   "equal": true,
+   "path": "/home/nd/rest_rep113/repo/results/ecro_sr115/primary/stageC/CAR2/model.pt",
+   "sha256": "9f5d35dae608c260e3c0789efd90688c48a700b46ab2e011666dd43a8f967f56"
+  },
+  "HIST_WL100": {
+   "path": "/home/nd/rest_rep113/repo/results/ecro_material100/sss/model.pt",
+   "sha256": "2d9cb5805ecff8a6aae6639ddca7a3bcd0c84b0eaa9b2a3282fe127df9284f42"
+  }
+ },
+ "code": {
+  "files": 131,
+  "mismatch": []
+ },
+ "pass": true
+}

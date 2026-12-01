@@ -1,0 +1,30 @@
+{
+ "cross_process_max_abs": {
+  "0_f_CAR1": 3.5762786865234375e-07,
+  "0_f_e1": 2.86102294921875e-06,
+  "0_f_e2": 7.152557373046875e-07,
+  "0_p_CAR1": 0.0,
+  "0_p_cov": 0.0,
+  "0_p_sph": 0.0,
+  "1_f_CAR1": 4.76837158203125e-07,
+  "1_f_e1": 9.5367431640625e-07,
+  "1_f_e2": 4.76837158203125e-07,
+  "1_p_CAR1": 0.0,
+  "1_p_cov": 0.0,
+  "1_p_sph": 0.0,
+  "2_f_CAR1": 3.5762786865234375e-07,
+  "2_f_e1": 1.9073486328125e-06,
+  "2_f_e2": 4.76837158203125e-07,
+  "2_p_CAR1": 0.0,
+  "2_p_cov": 0.0,
+  "2_p_sph": 0.0
+ },
+ "cross_process_pass": false,
+ "frame_cross_process_ok": true,
+ "frame_revisit_ok": true,
+ "pass": true,
+ "prior_cross_process_bitwise": true,
+ "prior_revisit_bitwise": true,
+ "revisit_pass": false,
+ "views_differ": true
+}
