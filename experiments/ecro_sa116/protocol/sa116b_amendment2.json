@@ -1,0 +1,19 @@
+{
+  "batch": "WL116B",
+  "amendment": 2,
+  "class": "approved execution change of the same ongoing protocol (throughput on LabServer69); no hypothesis, threshold, criterion, view set, seed, level or estimator change",
+  "date": "2026-12-02",
+  "approval": "owner, 2026-12-02, after the reported constraint (single construction process ~75 % GPU, VRAM 4.6-15.6 GB, no room for a second process at 16 proposals per launch) and the proposed change: \"ㅇㅇ 승인함\"; the owner had asked for the GPU to be kept at full load for maximum throughput",
+  "applies_to": "constructions FROM SCRATCH that had not completed when the amendment was deployed: Stage B probes (7 of 8; F0 L1 was completed at 16 proposals per launch, 16,558 s, and is kept), Stage C conC (29 geometries) and Stage C probes (2). The F0 L2 probe that was in progress at 16 proposals per launch was stopped (~45 min of work, no partial state) and is rebuilt under this amendment.",
+  "not_applied_to": "every completed construction; piece extensions (stageA116b extend / extendC keep 16 proposals per launch and run as one process); readouts, captures, references and analyses",
+  "change": {
+    "launch_size": "8 proposals per slot per launch (WL116_CONB = 8, the WL116A setting) instead of 16; 2 support patches per launch group unchanged. Construction seed, chunk seed (seed * 16 + chunk) and launch seed (chunk seed * 1000003 + launch) formulas are unchanged; with half as many proposals per launch the number of launches doubles, so the realised samples differ from a 16-per-launch run while every slot still sums the same number of independent proposals (estimator unchanged). Recorded per construction in meta.json (chunk, con_b, execution).",
+    "concurrency": "each construction step (probesB, conC_2048, probesC) runs a main process and a worker process (stageC116b.py worker), both walking the same item list (the worker in reverse order). An atomic mkdir lock per construction directory (owner pid / host) guarantees one builder per directory; the lock of a dead owner is taken over by an atomic rename; each process returns only when every item is DONE, so the chain step ends after both. Two-process lock test on LabServer69 (7 dummy items + 1 stale lock of a dead pid): every item built exactly once, the stale lock taken over, both processes returned after the last item.",
+    "memory_basis": "common116 full-scale probe: 8 patches x 2 proposals -> peak 7.6 GB; 2 patches x 8 proposals is the same per-launch product. Two processes are expected to stay below the 24 GB of the RTX 3090; peak memory is measured after launch and reported."
+  },
+  "code": [
+    "stageC116b.py: claim / _release / build_all / _ctx / _xmeta; probesB, conC, probesC rebuilt on build_all; CLI 'worker'",
+    "chain116b.sh: export WL116_CONB=8 after the original export line; W2() spawns the worker before the probesB, conC_2048 and probesC steps"
+  ],
+  "disclosure": "Stage B probe tables are mixed: F0 L1 at 16 proposals per launch, all others at 8. Both are realisations of the same estimator with the predeclared seeds."
+}

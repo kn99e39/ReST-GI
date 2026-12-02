@@ -9,6 +9,11 @@ HERE="$(cd "$(dirname "$0")" && (pwd -W 2>/dev/null || pwd))"
 REPO="$(cd "$HERE/../.." && pwd)"
 PY="${WL116_PY:-$REPO/external/8dna26/.venv-cu128/Scripts/python.exe}"
 export PYTHONUTF8=1 OMP_NUM_THREADS=4 WL116_RESULTS=ecro_sa116b WL116_CHUNK=2 WL116_CONB=16 WL116_TAG=WL116B
+# Amendment 2 (owner-approved 2026-12-02): constructions from scratch started after the amendment (Stage B probes, Stage C conC / probesC)
+# use 8 proposals per slot per launch (the WL116A setting; estimator unchanged) and run as two processes (main + worker, lock per
+# directory). Extensions (stageA116b extend / extendC, fixed 16) and every completed construction are unchanged.
+export WL116_CONB=8
+W2() { echo "( $CB worker \"$ROOT\" $1 > \"$ROOT/logs/$2_worker.log\" 2>&1 & ) ;"; }
 STATUS="$ROOT/status.txt"; mkdir -p "$ROOT/logs" "$ROOT/analysis" "$ROOT/stageA" "$ROOT/stageB" "$ROOT/stageC" "$ROOT/tests"
 say() { echo "$(date '+%F %T') $*" >> "$STATUS"; }
 fail() { say "FAILED $*"; exit 1; }
@@ -62,7 +67,7 @@ OUT=$("$PY" -c "import json,sys; print(json.load(open(sys.argv[1]))['OUTCOME'])"
 say "STAGE A3 OUTCOME $OUT"
 case "$OUT" in D_*) ;; *) say "STOP $OUT"; exit 0;; esac
 # ---------------- Stage B (unchanged WL116 code; probes at the final level of their geometry)
-step probesB "$ROOT/stageB/probes.done" bash -c "$CB probesB \"$ROOT\" && touch \"$ROOT/stageB/probes.done\""
+step probesB "$ROOT/stageB/probes.done" bash -c "$(W2 probesB probesB) $CB probesB \"$ROOT\" && touch \"$ROOT/stageB/probes.done\""
 bash "$HERE/chainB116.sh" "$ROOT" || fail chainB116
 tail -3 "$STATUS" | grep -q "^.\{19\} STOP" && { say "CHAIN116B END (stop condition recorded)"; exit 0; }
 grep -q "STAGE B SELECTED" "$STATUS" || fail "no Stage B selection"
@@ -70,7 +75,7 @@ grep -q "STAGE B SELECTED" "$STATUS" || fail "no Stage B selection"
 say "STAGE C START"
 step refsC "$ROOT/refs/ref_manifest.json" "$PY" -B "$HERE/stageC116.py" refs "$ROOT"
 step denseC "$ROOT/stageC/dense.done" bash -c "\"$PY\" -B \"$HERE/stageC116.py\" dense \"$ROOT\" && touch \"$ROOT/stageC/dense.done\""
-run conC_2048      "$CB conC \"$ROOT\" 2048"
+run conC_2048      "$(W2 'conC 2048' conC_2048) $CB conC \"$ROOT\" 2048"
 run testsC_2048    "$TB \"$ROOT\" C 2048"
 run streamsC_2048  "$CB streamsC \"$ROOT\" 2048"
 run precC_2048     "$CB precisionC \"$ROOT\" 2048 n2048"
@@ -83,7 +88,7 @@ if [ -n "$FC" ]; then
   run precC_4096    "$CB precisionC \"$ROOT\" 4096 n4096"
 fi
 run finalizeC "$CB finalizeC \"$ROOT\""
-run probesC   "$CB probesC \"$ROOT\""
+run probesC   "$(W2 probesC probesC) $CB probesC \"$ROOT\""
 touch "$ROOT/stageC/con.done" "$ROOT/stageC/probes.done" "$ROOT/stageC/streams.done"
 step analyzeC "$ROOT/analysis/stageC_decision.json" "$PY" -B "$HERE/analyzeC116.py" "$ROOT"
 step decideC "$ROOT/analysis/stageC_decision_116b.json" "$PY" -B "$HERE/stageC116b.py" decideC "$ROOT"
