@@ -45,9 +45,11 @@ class AMData(T.Data):
                 ds.append(torch.from_numpy(np.concatenate([z["g4_alb"], z["g4_alb_std"][None]], 0).astype(np.float16)))
             with np.load(D / f"{n}_target.npz") as z:
                 tg.append(torch.from_numpy(z["comp"].astype(np.float32)))
-        # execution choice (no numerical change): the fp16 ladder stays in pinned host memory and each crop is copied to the
-        # device before the gather (same values, same generator calls), so that three trainings fit beside the reference job
-        self.ladder = torch.stack(lad).pin_memory()           # (V, 12, 2, 9, H, W) fp16, host
+        # execution choice (no numerical change): the fp16 ladder stays in host memory and each crop is copied to the device
+        # before the gather (same values, same generator calls), so that three trainings fit beside the reference job.
+        # Execution fix 1 (2026-12-02, before any final model): pageable instead of pinned host memory; a second and third
+        # process could not pin 4.5 GB under WDDM (CUDA OOM at pin_memory; runs aborted at data loading, logs kept)
+        self.ladder = torch.stack(lad)                        # (V, 12, 2, 9, H, W) fp16, host
         self.guides = torch.stack(gd).to(device)              # (V, 13, H, W)
         self.desc = torch.stack(ds).to(device)                # (V, 4, H, W)
         self.mixed = (self.guides[:, :9].float().amax(1) < 1.0)
