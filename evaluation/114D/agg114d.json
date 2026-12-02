@@ -1,0 +1,273 @@
+{
+ "spp": 1024,
+ "launches": 16,
+ "segment_edges_m": [
+  0,
+  0.01,
+  0.03,
+  0.1,
+  0.3,
+  "inf"
+ ],
+ "vertical_gap": {
+  "pixels": 152,
+  "table_hl_mean": 0.16919856322439095,
+  "pointwise_mean": 0.2500868094594855,
+  "all": {
+   "n": 155648,
+   "table_sum_per_launch": 1645.963623046875,
+   "pointwise_sum_per_launch": 2432.84423828125,
+   "pointwise_over_table": 1.4780668020248413,
+   "ratio_se": 0.010832472704350948
+  },
+  "by_segment": {
+   "0-0.01": {
+    "n": 19250,
+    "table_sum_per_launch": 120.73235321044922,
+    "pointwise_sum_per_launch": 248.4039306640625,
+    "pointwise_over_table": 2.057476043701172,
+    "ratio_se": 0.034216154366731644,
+    "share_of_pointwise": 0.1021043211221695,
+    "share_of_samples": 0.12367650082236842,
+    "table_deficit_share": 0.16225019097328186
+   },
+   "0.01-0.03": {
+    "n": 43922,
+    "table_sum_per_launch": 235.418701171875,
+    "pointwise_sum_per_launch": 658.0052490234375,
+    "pointwise_over_table": 2.7950422763824463,
+    "ratio_se": 0.030772749334573746,
+    "share_of_pointwise": 0.27046746015548706,
+    "share_of_samples": 0.28218801398026316,
+    "table_deficit_share": 0.5370400547981262
+   },
+   "0.03-0.1": {
+    "n": 16766,
+    "table_sum_per_launch": 131.64727783203125,
+    "pointwise_sum_per_launch": 317.29962158203125,
+    "pointwise_over_table": 2.4102253913879395,
+    "ratio_se": 0.05331803113222122,
+    "share_of_pointwise": 0.13042330741882324,
+    "share_of_samples": 0.10771741365131579,
+    "table_deficit_share": 0.2359345257282257
+   },
+   "0.1-0.3": {
+    "n": 7773,
+    "table_sum_per_launch": 133.07962036132812,
+    "pointwise_sum_per_launch": 166.63755798339844,
+    "pointwise_over_table": 1.252164363861084,
+    "ratio_se": 0.04280683770775795,
+    "share_of_pointwise": 0.06849494576454163,
+    "share_of_samples": 0.04993960731907895,
+    "table_deficit_share": 0.04264678433537483
+   },
+   "0.3-inf": {
+    "n": 61649,
+    "table_sum_per_launch": 1025.085693359375,
+    "pointwise_sum_per_launch": 1042.498046875,
+    "pointwise_over_table": 1.0169862508773804,
+    "ratio_se": 0.010251577943563461,
+    "share_of_pointwise": 0.4285098910331726,
+    "share_of_samples": 0.39607961554276316,
+    "table_deficit_share": 0.022128166630864143
+   }
+  },
+  "same_patch": {
+   "n": 448,
+   "table_sum_per_launch": 7.60875129699707,
+   "pointwise_sum_per_launch": 7.2171502113342285,
+   "pointwise_over_table": 0.9485328197479248,
+   "ratio_se": 0.08980749547481537
+  },
+  "other_patch_same_object": {
+   "n": 68491,
+   "table_sum_per_launch": 396.142822265625,
+   "pointwise_sum_per_launch": 992.3483276367188,
+   "pointwise_over_table": 2.5050265789031982,
+   "ratio_se": 0.021342039108276367
+  },
+  "other_object": {
+   "n": 80421,
+   "table_sum_per_launch": 1242.212158203125,
+   "pointwise_sum_per_launch": 1433.2789306640625,
+   "pointwise_over_table": 1.1538116931915283,
+   "ratio_se": 0.011332281865179539
+  },
+  "share_samples_same_patch": 0.0028782894736842104,
+  "share_samples_same_object": 0.4429160670230263
+ },
+ "seat_crease": {
+  "pixels": 694,
+  "table_hl_mean": 0.17302083831699164,
+  "pointwise_mean": 0.24113972248879909,
+  "all": {
+   "n": 710656,
+   "table_sum_per_launch": 7684.89453125,
+   "pointwise_sum_per_launch": 10710.4638671875,
+   "pointwise_over_table": 1.3937034606933594,
+   "ratio_se": 0.004942006431519985
+  },
+  "by_segment": {
+   "0-0.01": {
+    "n": 114023,
+    "table_sum_per_launch": 968.8690185546875,
+    "pointwise_sum_per_launch": 1663.9478759765625,
+    "pointwise_over_table": 1.7174125909805298,
+    "ratio_se": 0.014807519502937794,
+    "share_of_pointwise": 0.1553572565317154,
+    "share_of_samples": 0.16044753016930835,
+    "table_deficit_share": 0.22973503172397614
+   },
+   "0.01-0.03": {
+    "n": 142349,
+    "table_sum_per_launch": 1205.4134521484375,
+    "pointwise_sum_per_launch": 2313.585205078125,
+    "pointwise_over_table": 1.9193291664123535,
+    "ratio_se": 0.01383921504020691,
+    "share_of_pointwise": 0.21601173281669617,
+    "share_of_samples": 0.20030647739553314,
+    "table_deficit_share": 0.36626899242401123
+   },
+   "0.03-0.1": {
+    "n": 118462,
+    "table_sum_per_launch": 1004.4068603515625,
+    "pointwise_sum_per_launch": 1984.974609375,
+    "pointwise_over_table": 1.9762654304504395,
+    "ratio_se": 0.010692061856389046,
+    "share_of_pointwise": 0.18533042073249817,
+    "share_of_samples": 0.1666938715778098,
+    "table_deficit_share": 0.32409369945526123
+   },
+   "0.1-0.3": {
+    "n": 46657,
+    "table_sum_per_launch": 494.803955078125,
+    "pointwise_sum_per_launch": 750.2669677734375,
+    "pointwise_over_table": 1.5162913799285889,
+    "ratio_se": 0.0168536938726902,
+    "share_of_pointwise": 0.07004991918802261,
+    "share_of_samples": 0.06565342444164265,
+    "table_deficit_share": 0.08443474024534225
+   },
+   "0.3-inf": {
+    "n": 234603,
+    "table_sum_per_launch": 4011.401123046875,
+    "pointwise_sum_per_launch": 3997.68896484375,
+    "pointwise_over_table": 0.9965817332267761,
+    "ratio_se": 0.004773586988449097,
+    "share_of_pointwise": 0.3732508718967438,
+    "share_of_samples": 0.3301217466678674,
+    "table_deficit_share": -0.004532093182206154
+   }
+  },
+  "same_patch": {
+   "n": 689,
+   "table_sum_per_launch": 9.61787223815918,
+   "pointwise_sum_per_launch": 10.710267066955566,
+   "pointwise_over_table": 1.1135796308517456,
+   "ratio_se": 0.08098340779542923
+  },
+  "other_patch_same_object": {
+   "n": 48746,
+   "table_sum_per_launch": 282.44952392578125,
+   "pointwise_sum_per_launch": 657.8737182617188,
+   "pointwise_over_table": 2.3291726112365723,
+   "ratio_se": 0.035021208226680756
+  },
+  "other_object": {
+   "n": 606659,
+   "table_sum_per_launch": 7392.8271484375,
+   "pointwise_sum_per_launch": 10041.8798828125,
+   "pointwise_over_table": 1.3583273887634277,
+   "ratio_se": 0.004689685069024563
+  },
+  "share_samples_same_patch": 0.0009695267471181556,
+  "share_samples_same_object": 0.06956248874279539
+ },
+ "ring_sample": {
+  "pixels": 1500,
+  "table_hl_mean": 0.22044032796223959,
+  "pointwise_mean": 0.22915201822916667,
+  "all": {
+   "n": 1536000,
+   "table_sum_per_launch": 21162.283203125,
+   "pointwise_sum_per_launch": 21998.595703125,
+   "pointwise_over_table": 1.03951895236969,
+   "ratio_se": 0.002680958015844226
+  },
+  "by_segment": {
+   "0-0.01": {
+    "n": 8222,
+    "table_sum_per_launch": 66.28292846679688,
+    "pointwise_sum_per_launch": 40.99378967285156,
+    "pointwise_over_table": 0.6184667944908142,
+    "ratio_se": 0.026723461225628853,
+    "share_of_pointwise": 0.0018634729785844684,
+    "share_of_samples": 0.005352864583333334,
+    "table_deficit_share": -0.03023851476609707
+   },
+   "0.01-0.03": {
+    "n": 23624,
+    "table_sum_per_launch": 200.70013427734375,
+    "pointwise_sum_per_launch": 212.47250366210938,
+    "pointwise_over_table": 1.0586564540863037,
+    "ratio_se": 0.02099684439599514,
+    "share_of_pointwise": 0.009658458642661572,
+    "share_of_samples": 0.015380208333333333,
+    "table_deficit_share": 0.014076354913413525
+   },
+   "0.03-0.1": {
+    "n": 83477,
+    "table_sum_per_launch": 716.4176025390625,
+    "pointwise_sum_per_launch": 902.643310546875,
+    "pointwise_over_table": 1.2599401473999023,
+    "ratio_se": 0.012016698718070984,
+    "share_of_pointwise": 0.0410318598151207,
+    "share_of_samples": 0.054347005208333334,
+    "table_deficit_share": 0.22267189621925354
+   },
+   "0.1-0.3": {
+    "n": 156564,
+    "table_sum_per_launch": 1833.8536376953125,
+    "pointwise_sum_per_launch": 2266.57958984375,
+    "pointwise_over_table": 1.235965371131897,
+    "ratio_se": 0.006601579021662474,
+    "share_of_pointwise": 0.10303293168544769,
+    "share_of_samples": 0.1019296875,
+    "table_deficit_share": 0.517415463924408
+   },
+   "0.3-inf": {
+    "n": 1136064,
+    "table_sum_per_launch": 18345.029296875,
+    "pointwise_sum_per_launch": 18575.90625,
+    "pointwise_over_table": 1.0125852823257446,
+    "ratio_se": 0.0027684743981808424,
+    "share_of_pointwise": 0.8444133400917053,
+    "share_of_samples": 0.739625,
+    "table_deficit_share": 0.27606451511383057
+   }
+  },
+  "same_patch": {
+   "n": 2227,
+   "table_sum_per_launch": 28.888439178466797,
+   "pointwise_sum_per_launch": 33.75596618652344,
+   "pointwise_over_table": 1.1684939861297607,
+   "ratio_se": 0.07163279503583908
+  },
+  "other_patch_same_object": {
+   "n": 73687,
+   "table_sum_per_launch": 1554.93896484375,
+   "pointwise_sum_per_launch": 1579.41796875,
+   "pointwise_over_table": 1.0157427787780762,
+   "ratio_se": 0.011624645441770554
+  },
+  "other_object": {
+   "n": 1332037,
+   "table_sum_per_launch": 19578.45703125,
+   "pointwise_sum_per_launch": 20385.421875,
+   "pointwise_over_table": 1.0412169694900513,
+   "ratio_se": 0.00262351892888546
+  },
+  "share_samples_same_patch": 0.0014498697916666666,
+  "share_samples_same_object": 0.04942317708333333
+ }
+}

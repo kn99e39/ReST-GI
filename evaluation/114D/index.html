@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WL114D Sofa Crease</title>
+<style>:root{--bg:#fff;--fg:#1a1a1a;--mute:#555;--line:#999}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141414;--fg:#e8e8e8;--mute:#aaa;--line:#666}}
+:root[data-theme="dark"]{--bg:#141414;--fg:#e8e8e8;--mute:#aaa;--line:#666}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,sans-serif;max-width:1500px;margin:0 auto;padding:16px}
+img{max-width:100%;height:auto;background:#fff} figure{margin:28px 0} figcaption{color:var(--mute);font-size:13px}
+table{border-collapse:collapse;margin:8px 0} td,th{border:1px solid var(--line);padding:4px 8px;font-size:13px;text-align:left}
+.wrap{overflow-x:auto}
+@media print{:root{--bg:#fff;--fg:#000;--mute:#333;--line:#888} body{max-width:none;padding:0;font-size:11px}
+ figure,table{break-inside:avoid} h2{break-after:avoid} @page{size:A4;margin:12mm}}</style></head><body>
+<h1>WL114D: LR3 sofa-crease dark line, table spatial-averaging attribution</h1>
+<p>Suffix diagnostic of WL114C, approved by the owner on 2026-12-02. It is exploratory and has no frozen protocol. Worklog:
+<code>docs/worklogs/114D_WORKLOG_LR3_SOFA_CREASE_TABLE_SPATIAL_AVERAGING_ATTRIBUTION.md</code>. WL114C verdicts are unchanged and nothing is adopted.</p>
+
+<h2>Result</h2>
+<p>The false dark line in the sofa creases is a <b>spatial-resolution artefact of the 25 cm patch table</b>.</p>
+<ul>
+<li>At a crease, the camera path's second vertex v2 usually lies within 10 cm of the camera point v1.</li>
+<li>There, the radiance leaving toward v1 is 1.4–2.8× the patch average in the same direction, and the readout uses the average.</li>
+<li>Learned ECRO follows the oracle table, so it inherits the line.</li>
+<li>Direction binning, the probe estimator, depth, learning and e2 are excluded.</li>
+</ul>
+<div class="wrap"><table>
+<tr><th>Check</th><th>Vertical gap</th><th>Seat crease</th><th>Ring</th></tr>
+<tr><td>Crease / ring, Ref-65 total GI (split-half)</td><td>0.98–1.00</td><td>1.05–1.09</td><td>–</td></tr>
+<tr><td>Crease / ring, physical events 3–6 (D6)</td><td>1.00–1.03</td><td>1.08–1.13</td><td>–</td></tr>
+<tr><td>Crease / ring, D6 table hl</td><td>0.76–0.78</td><td>0.81–0.85</td><td>–</td></tr>
+<tr><td>Pointwise / table at v2 (fresh seeds)</td><td>1.478 ± 0.011</td><td>1.394 ± 0.005</td><td>1.040 ± 0.003</td></tr>
+<tr><td>Share of deficit from v1–v2 &lt; 10 cm</td><td>0.94</td><td>0.92</td><td>–</td></tr>
+<tr><td>E: exact point, exact direction / table</td><td>1.475</td><td>1.398</td><td>1.036</td></tr>
+<tr><td>A: exact point, bin-averaged direction / table</td><td>1.476</td><td>1.376</td><td>1.040</td></tr>
+<tr><td>S: patch-averaged point, exact direction / table</td><td><b>1.007</b></td><td><b>1.000</b></td><td>1.004</td></tr>
+<tr><td>B: both averaged (table definition) / table</td><td>0.982</td><td>0.993</td><td>1.000</td></tr>
+<tr><td>Sofa-only subset (post hoc): pointwise / table, S / table</td><td>1.56, 1.01</td><td>1.40, 1.00</td><td>–</td></tr>
+</table></div>
+<p>The table e2 showed an apparent 7 % crease deficit in-sample. It was selection bias: the groups were selected on the same readout noise. On
+an independent readout half, e2 matches physical e2 within 1–2 %.</p>
+<p>GPU runs: local RTX 5080, Mitsuba 3.6.4. They shared compute with another project's training, so the results are seed-deterministic but the
+timings are not evidence.</p>
+<p>Limits: one scene, one view; the decomposition used the D6 table; no correction was tested.</p>
+
+<figure><img src="living_room_3_sofa_crease_gi_crops_ref65_oracle_learned_physical_and_pixel_groups.png" alt="Sofa crease crops, signed residuals and pixel groups">
+<figcaption>Figure 1. GI crops with a shared tonemap, and signed residuals versus Ref-65 on one absolute scale (±0.24). The oracle table and
+learned ECRO show the dark line; physical 96-event path tracing does not. The last panel shows the pixel groups. The percentile rule also
+catches a few non-sofa pixels, so §6 of the worklog repeats the results on sofa-only subsets.</figcaption></figure>
+<figure><img src="living_room_3_sofa_crease_over_ring_ratio_by_gi_component_split_half.png" alt="Crease over ring ratio by GI component">
+<figcaption>Figure 2. Crease / ring ratio per GI component, with split-half selection (the line spans the two split directions). In the
+references, e2 drops and events ≥ 3 rise, so total GI stays flat. Only the table term hl darkens.</figcaption></figure>
+<figure><img src="living_room_3_sofa_crease_pointwise_over_table_by_v1_v2_distance.png" alt="Pointwise over table by distance">
+<figcaption>Figure 3. Pointwise radiance leaving v2 toward v1, relative to the D6 table value, by v1–v2 distance (1,024 spp per pixel, SE
+over 16 launches). The deficit comes from second vertices within 10 cm; beyond 30 cm the table is correct.</figcaption></figure>
+<figure><img src="living_room_3_sofa_crease_spatial_vs_angular_averaging_ratio_to_table.png" alt="Spatial versus angular averaging">
+<figcaption>Figure 4. One-probe estimates with the table's own probe estimator, relative to the table on the same samples. Patch-averaging the
+point (S) reproduces the table; bin-averaging the direction (A) leaves the exact value (E) unchanged.</figcaption></figure>
+
+<h2>Files</h2>
+<p><code>decompose114d.json</code> (step 1), <code>agg114d.json</code> (step 2), <code>agg_split114d.json</code> (step 3),
+<code>robust114d.json</code> (sofa-only), <code>figures.json</code> and <code>manifest.json</code> (provenance and sha256). Code is in
+<code>experiments/ecro_lr3_114d/</code>; raw samples are in <code>results/ecro_lr3_114d/</code>.</p>
+</body></html>

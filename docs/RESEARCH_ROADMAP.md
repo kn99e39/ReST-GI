@@ -88,6 +88,12 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
       - WL114A's full-depth quality is reproduced on 3 / 3 seeds.
       - The recipe is NOT ELIGIBLE: a frozen low-positive table criterion misses by 1.5 % in one arm, while image-level dark fidelity is preserved. Adoption is an owner decision.
       - Runtime and dynamic LR3 validation are not run.
+    - *WL114D (2026-12-02, suffix diagnostic; nothing adopted):*
+      - The false dark line in the LR3 sofa creases (full-depth oracle readout and learned ECRO) is a spatial-resolution artefact of the 25 cm patch table.
+      - At a crease, the second camera vertex usually lies within 10 cm of the camera point, and its radiance toward the camera point is 1.4–2.8× the patch average. 92–94 % of the deficit comes from such paths.
+      - Patch-averaging the point reproduces the table (S / T 1.00–1.01); bin-averaging the direction does not change the exact value (A ≈ E ≈ 1.40–1.48 × T).
+      - Excluded causes: direction bins, the probe estimator, depth, learning and e2.
+      - Scope: one scene, one view, D6 table; no correction was tested.
 - *Update 2026-11-27 (WL115; gate still NOT_RESOLVED; R3 and R9 not run):*
   - **Spatial.** A geometry-adaptive refinement (CAR-16: 16×16 on about 5 % of cells near other objects) removes most of the localised near-contact error. This holds in the oracle and in learned ECRO on independent and fresh configurations: R1L windows −64 to −82 %, innermost ring and lifted bias about −40 %. Dynamic R7 tracking now passes.
   - **Not resolved.** A broad +2–2.6 % near over-brightness remains under the uniform measure at any spatial resolution. It is the within-bin angular measure on the contact patches, so the approved 3 % contract still fails. The learned candidate's frozen H2 is INCONCLUSIVE.

@@ -1,0 +1,87 @@
+{
+ "batch": "WL114D (suffix of WL114C): LR3 sofa-crease dark line, table spatial-averaging attribution",
+ "worklog": "docs/worklogs/114D_WORKLOG_LR3_SOFA_CREASE_TABLE_SPATIAL_AVERAGING_ATTRIBUTION.md",
+ "owner_approval": "2026-12-02, recorded as WL114D on the owner's word",
+ "protocol": null,
+ "status": "exploratory diagnostic; groups fixed before measurement; split-half and sofa-only checks post hoc (labelled)",
+ "gpu": "local RTX 5080, Mitsuba 3.6.4 / Dr.Jit 1.0.5 cuda_ad_rgb; compute shared with another project's training (timings not evidence)",
+ "result": {
+  "cause": "spatial averaging of the 25 cm patch table at the second camera vertex near concave contacts",
+  "split_ratio_to_table": {
+   "vertical_gap": {
+    "E": 1.475,
+    "A": 1.476,
+    "S": 1.007,
+    "B": 0.982
+   },
+   "seat_crease": {
+    "E": 1.398,
+    "A": 1.376,
+    "S": 1.0,
+    "B": 0.993
+   },
+   "ring_sample": {
+    "E": 1.036,
+    "A": 1.04,
+    "S": 1.004,
+    "B": 1.0
+   }
+  },
+  "excluded": [
+   "direction binning",
+   "probe estimator / acceptance",
+   "path depth",
+   "learning",
+   "e2 (apparent deficit = selection bias)"
+  ]
+ },
+ "reviewer_files": {
+  "agg114d.json": "d93c9f4d2274f17af4c6b30c70d9cc7b7d6590c69f3a69e50d46b9a6c2d15690",
+  "agg_split114d.json": "674489aabbeab6a8374f895026a2a97ab00ca37681a3816edbbad1a364e18fb6",
+  "decompose114d.json": "6bdb948f4f98805c3fbe4734121cc94b27516bdfd4f242ef69250d24a4da9b93",
+  "figures.json": "de0e383d76e954528579cb5606b1a33cadab6d4b01ac3e446ab50db27dbb2c10",
+  "index.html": "be2aa5fef8f50e951b45cdf23182c0355f84f271e951423c28a1069583f56b8a",
+  "index.pdf": "456cafdfe12c6ac87ffd1066e16cb660e1472b49c1b1f38ca35c33eaaf5e4fb3",
+  "living_room_3_sofa_crease_gi_crops_ref65_oracle_learned_physical_and_pixel_groups.png": "fe85c517763d72b36c0c1eba9b5697a16960df3a2d38e8420ebbe50c289b0c3f",
+  "living_room_3_sofa_crease_over_ring_ratio_by_gi_component_split_half.png": "95d387b773112e08b925c3a07dd12ae630b58aae2e993e3418122d618a323deb",
+  "living_room_3_sofa_crease_pointwise_over_table_by_v1_v2_distance.png": "87c48248a3b240e525abb98a18d6695af2e27587cb39bb75bf12a13dda3d7ae4",
+  "living_room_3_sofa_crease_spatial_vs_angular_averaging_ratio_to_table.png": "d47f8c3ab8381f02bdde53c6ac70757d5718e5982ac1de5598278607d4a00cbf",
+  "robust114d.json": "c5c924c119025ef8bce8dc0768a6355795ba91c1a549870c1652fb60f3a63955"
+ },
+ "raw_root": "results/ecro_lr3_114d",
+ "raw_sha256": {
+  "agg114d.json": "d93c9f4d2274f17af4c6b30c70d9cc7b7d6590c69f3a69e50d46b9a6c2d15690",
+  "agg_split114d.json": "674489aabbeab6a8374f895026a2a97ab00ca37681a3816edbbad1a364e18fb6",
+  "crease_groups.npy": "b34ecd3cfadd50b6de90711f4f73a51fb3e57def28142c1418c22b3ac3a4109e",
+  "decompose114d.json": "6bdb948f4f98805c3fbe4734121cc94b27516bdfd4f242ef69250d24a4da9b93",
+  "diag_crease.log": "4e28508762db1d9867709da1b79303b4495899566d1453049e4367675ac832b2",
+  "diag_crease_spp1024.npz": "eff77b53f8c548ae30f8f69c79ddf74ca4ee029376616578b390a7fdca36f2f3",
+  "diag_split.log": "9433e03adff992e4b6cb855fa0cc1899692fcaab62838816ebc1245ebd5854b0",
+  "diag_split_spp1024.npz": "76eb0493b32f681159acd3ae2b60d0b3ac14a62e6348867192a6cc33e532ecdc",
+  "robust114d.json": "c5c924c119025ef8bce8dc0768a6355795ba91c1a549870c1652fb60f3a63955"
+ },
+ "frozen_inputs_sha256": {
+  "results/ecro_lr3_114c/analysis/wl114c_maps.npz": "6d19c810bbe895f0e7e183e65d7ed65a813d2c29c71b2784ef1205b2e0404d96",
+  "results/ecro_lr3_114c/eval/oracle_F_spp512_h0.npz": "5108640513907f2561cf5261135b108af79b01a0f92bbe00bbb55bad6ad374b9",
+  "results/ecro_lr3_114c/eval/oracle_F_spp512_h1.npz": "5a59cbbc981b1e488e9c453ab132a1472a0e3f15a5c330b7692eb4fed23a9a6e",
+  "results/ecro_lr3_114a/primary/eval/oracle_D6_spp512_h0.npz": "eddd97ec18b2dcdda6cdc992a312097e974655d1efd8f586cf35695d05e8f5f4",
+  "results/ecro_lr3_114a/primary/eval/oracle_D6_spp512_h1.npz": "1b73892cc2897ff48f1ae5d8e9f01f2263b0d98e2f6b238690367033542e738c",
+  "results/ecro_lr3_114a/primary/eval/oracle_tables.npz": "40bb492d31d4a388026ec42352414c1c9f571fe48da799238c70f5a53c7ad741",
+  "results/ecro_lr3_114a/qual/a2_halves.npz": "889e28494be148c6718aa0b2b6a39ee78026c94565277ff8f829af05fcee31c5",
+  "results/ecro_lr3_114a/qual/deep96_h0.npz": "0cc0ff90a62e0a0ec55448192b1029cca21c8553239b882c4f8954c627c97dc1",
+  "results/ecro_lr3_114a/qual/deep96_h1.npz": "d3eb20dd9ccc764f159c150e5870e114a3647151bdceae30a19294340afa60ae"
+ },
+ "code_sha256": {
+  "experiments/ecro_lr3_114d/agg114d.py": "110cc8db9b612b3eec451df3f445078efbd63f7ba9c30e6138a46ffd3a4f2d0c",
+  "experiments/ecro_lr3_114d/agg_split114d.py": "5e5dfc7bb58630586fea6b6adb417cad19c525261e460a510815d935cf6ab3cb",
+  "experiments/ecro_lr3_114d/decompose114d.py": "64f525871483d927bab3cdda6ed40a453c75c23d1d2787a4c34f15f9ddee1725",
+  "experiments/ecro_lr3_114d/diag_crease.py": "7f4282a3ae63539978fe24df7dac9a087b7c2a4ea2ae2fd43272af6a3d1ec917",
+  "experiments/ecro_lr3_114d/diag_split114d.py": "c1e759c6c7608345ae17ddd59c659b5c6061ee38da866b53b2cf7f5e57e0b914",
+  "experiments/ecro_lr3_114d/fig114d.py": "15278b6a95c0adf3443a8cf0813ea8d8ab9b725878cd8805b07b8ed4392f190e",
+  "experiments/ecro_lr3_114d/groups114d.py": "f972def56a9cf3ea44be617983e08c3f7322505bbc8888c4fdda4842ada27986",
+  "experiments/ecro_lr3_114d/robust114d.py": "c3c45c49635d0ab281ec517346c5f4bf055356f1a87fb99db962db60bfb72b66"
+ },
+ "tracer_unchanged": {
+  "experiments/ecro_lr3_114a/pt114a.py": "46cd9171d169d46319d81bcfc2ab030a7038002c4e993cd8ad1c0dbf84417a32"
+ }
+}

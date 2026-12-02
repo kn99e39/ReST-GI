@@ -1,0 +1,45 @@
+{
+ "subset_rule": "group 1: 250 <= x < 300; group 3: 150 <= x < 400",
+ "pixels": {
+  "1": 109,
+  "3": 684
+ },
+ "component_ratio_crease_over_ring": {
+  "vertical_gap_sofa": {
+   "ref65_total": 0.9541038870811462,
+   "pointwiseD6_h": 0.9859960079193115,
+   "tableD6_hl_h0": 0.6718181371688843,
+   "tableD6_hl_h1": 0.6708454489707947
+  },
+  "seat_crease_sofa": {
+   "ref65_total": 1.0479649305343628,
+   "pointwiseD6_h": 1.0621118545532227,
+   "tableD6_hl_h0": 0.7998353838920593,
+   "tableD6_hl_h1": 0.7942169904708862
+  }
+ },
+ "pointwise_over_table": {
+  "vertical_gap_sofa": {
+   "all": 1.5648458003997803,
+   "deficit_share_within_10cm": 0.9315860271453857
+  },
+  "seat_crease_sofa": {
+   "all": 1.395106554031372,
+   "deficit_share_within_10cm": 0.920070469379425
+  }
+ },
+ "split_ratio_to_table": {
+  "vertical_gap_sofa": {
+   "E": 1.5453399419784546,
+   "A": 1.5573723316192627,
+   "S": 1.0089707374572754,
+   "B": 0.9766965508460999
+  },
+  "seat_crease_sofa": {
+   "E": 1.3999155759811401,
+   "A": 1.3767091035842896,
+   "S": 0.9997904896736145,
+   "B": 0.9931787848472595
+  }
+ }
+}

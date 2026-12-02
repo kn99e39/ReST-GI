@@ -1,0 +1,15 @@
+{
+ "figures": {
+  "living_room_3_sofa_crease_gi_crops_ref65_oracle_learned_physical_and_pixel_groups.png": "GI crops (shared tonemap), signed residuals vs Ref-65 on one absolute scale, and the crease / ring pixel groups.",
+  "living_room_3_sofa_crease_over_ring_ratio_by_gi_component_split_half.png": "Crease / ring ratio per GI component with split-half selection (select on one readout half, measure on the other).",
+  "living_room_3_sofa_crease_pointwise_over_table_by_v1_v2_distance.png": "Pointwise / table ratio and deficit share by v1-v2 segment length (diag_crease.py).",
+  "living_room_3_sofa_crease_spatial_vs_angular_averaging_ratio_to_table.png": "E / A / S / B one-probe estimates relative to the D6 table, overall and by v1-v2 distance (diag_split114d.py)."
+ },
+ "residual_scale_abs": 0.23906771838665009,
+ "crop_rows_cols": [
+  140,
+  260,
+  80,
+  500
+ ]
+}
