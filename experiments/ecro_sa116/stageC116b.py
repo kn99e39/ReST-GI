@@ -73,8 +73,9 @@ def streamsC(root, N, only=None):
     N = int(N); sub = f'stageC/conJ_n{N}'
     d = root / 'stageC' / f'streams_n{N}'; d.mkdir(parents=True, exist_ok=True)
     rung = SC.selection(); V = SC.eval_views(); bykey = {}
+    dgs = {C.gdigest(v['g']) for v in V.values() if only and v['key'] in only}   # Amendment 1: a geometry key selects every view of its digest
     for tag, v in V.items():
-        if only and not any(tag == o or tag.startswith(o + '_') for o in only):
+        if only and not (C.gdigest(v['g']) in dgs or any(tag == o or tag.startswith(o + '_') for o in only)):
             continue
         bykey.setdefault(v['key'], []).append(tag)
     for key, tags in bykey.items():
@@ -125,7 +126,8 @@ def precisionC(root, N, label):
                                              round(100 * r[a]['P2_window_noise_sd_p99'], 3), round(100 * r[a]['P3_max_half_bias_diff'], 3)) for a in ('J16_8_O', 'FINE_O')}, flush=True)
         out[tag] = r
     cv = {t: r for t, r in out.items() if r['contact_valid']}
-    failing = sorted({r['key'] for r in cv.values() if not all(r[a]['qualified'] for a in ('J16_8_O', 'FINE_O'))})
+    gk = {dg: key for key, dg, cls, g, l in SC.geoms()}               # Amendment 1: failing GEOMETRY keys (via the view digest)
+    failing = sorted({gk[C.gdigest(V[t]['g'])] for t, r in cv.items() if not all(r[a]['qualified'] for a in ('J16_8_O', 'FINE_O'))})
     res = {'N': N, 'label': label, 'views': out, 'failing_keys': failing,
            'PRECISION_QUALIFIED': bool(cv) and not failing}
     C.jd(res, root / 'analysis' / f'precisionC_{label}.json')
@@ -135,7 +137,7 @@ def precisionC(root, N, label):
 def levelsC(root):
     V = SC.eval_views(); out = {}
     for key, dg, cls, g, l in SC.geoms():
-        tags = [t for t, v in V.items() if v['key'] == key]
+        tags = [t for t, v in V.items() if C.gdigest(v['g']) == dg]   # Amendment 1: every view read from this geometry's table
         lv = [N for N in (4096, 2048) if (root / 'stageC' / f'conJ_n{N}' / dg / 'DONE').exists() and
               all((root / 'stageC' / f'streams_n{N}' / f'stream_{t}_{j}.npz').exists() for t in tags for j in (0, 1))]
         out[key] = {'digest': dg, 'cls': cls, 'N': lv[0] if lv else None, 'views': tags}
@@ -186,12 +188,13 @@ def probesC(root):
 def decideC(root):
     dec = json.loads((root / 'analysis' / 'stageC_decision.json').read_text())
     L = json.loads((root / 'analysis' / 'levelsC.json').read_text())
+    V = SC.eval_views(); Ld = {x['digest']: x['N'] for x in L.values()}   # Amendment 1: level of the view's geometry (digest)
     prec = {}
     for N in (2048, 4096):
         p = root / 'analysis' / f'precisionC_n{N}.json'
         if p.exists():
             for t, r in json.loads(p.read_text())['views'].items():
-                if L[r['key']]['N'] == N:
+                if Ld[C.gdigest(V[t]['g'])] == N:
                     prec[t] = r
     cv = {t: r for t, r in prec.items() if r['contact_valid']}
     unq = sorted(t for t, r in cv.items() if not all(r[a]['qualified'] for a in ('J16_8_O', 'FINE_O')))

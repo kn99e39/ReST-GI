@@ -196,8 +196,9 @@ def streams(root, N, only=None, outdir=None, src_root=None):
     N = int(N); src_root = Path(src_root or root); sub = f'stageA/conJ_n{N}'
     d = Path(outdir) if outdir else root / 'stageA' / f'streams_n{N}'; d.mkdir(parents=True, exist_ok=True)
     V = SA.views(); bykey = {}
+    dgs = {v[1] for v in V.values() if only and v[0] in only}      # Amendment 1: a listed geometry key selects every view of its digest
     for tag, v in V.items():
-        if only and not any(tag == o or tag.startswith(o + '_') for o in only):
+        if only and not (v[1] in dgs or any(tag == o or tag.startswith(o + '_') for o in only)):
             continue
         bykey.setdefault(v[0], []).append(tag)
     for key, tags in bykey.items():

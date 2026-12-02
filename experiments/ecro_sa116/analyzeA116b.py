@@ -40,6 +40,18 @@ def vdict(tag):
     return {'g': g, 'l': l, 'key': key, 'cls': 'SELECTION'}
 
 
+def geometry_views(keys):
+    """Amendment 1 (execution fix): the SELECTION view tags whose geometry (digest) is constructed under one of the listed geometry keys.
+    A sequence state that repeats another state's geometry (same digest, same light) has no table of its own; its views are read from
+    that geometry's table, so they belong to that geometry's view set (streams, precision, escalation, final level)."""
+    dgs = {dg for k, dg, g, l in SA.geoms() if k in keys}
+    return [t for t, v in SA.views().items() if v[1] in dgs]
+
+
+def geometry_key_of_digest():
+    return {dg: k for k, dg, g, l in SA.geoms()}
+
+
 # ---------------------------------------------------------------------------------------------------- precision (generic, formula-identical)
 def precision_generic(Mc, Rf, g3, kap, pc4, arm, boot=False):
     """the frozen P1-P3 of analyzeA116a.precision_view for one arm with half tables Mc[arm + 'h0'], Mc[arm + 'h1'] (tested equal to it)."""
@@ -97,8 +109,8 @@ def precision(root, N, label, tags):
                                         round(100 * r[a]['P2_window_noise_sd_p99'], 3), round(100 * r[a]['P3_max_half_bias_diff'], 3)) for a in ('J16_8', 'CARA8')}, flush=True)
     cv = {t: r for t, r in out.items() if r['contact_valid']}
     q = bool(cv) and all(cv[t][a]['qualified'] for t in cv for a in ('J16_8', 'CARA8'))
-    V = SA.views()
-    failing = sorted({V[t][0] for t in cv if not all(cv[t][a]['qualified'] for a in ('J16_8', 'CARA8'))})
+    V = SA.views(); dk = geometry_key_of_digest()                  # Amendment 1: failing GEOMETRY keys (via the view digest)
+    failing = sorted({dk[V[t][1]] for t in cv if not all(cv[t][a]['qualified'] for a in ('J16_8', 'CARA8'))})
     res = {'N': N, 'label': label, 'views': out, 'PRECISION_QUALIFIED': q, 'failing_keys': failing}
     (root / 'analysis').mkdir(parents=True, exist_ok=True)
     C.jd(res, root / 'analysis' / f'precision_{label}.json')
@@ -126,7 +138,7 @@ def levels(root):
     """final level per SELECTION geometry = the highest WL116B level whose streams exist for every view of the geometry."""
     root = Path(root); V = SA.views(); out = {}
     for key, dg, g, l in SA.geoms():
-        tags = [t for t, v in V.items() if v[0] == key]
+        tags = [t for t, v in V.items() if v[1] == dg]                # Amendment 1: every view read from this geometry's table
         lv = [N for N in (4096, 2048) if (root / 'stageA' / f'conJ_n{N}' / dg / 'DONE').exists() and
               all((root / 'stageA' / f'streams_n{N}' / f'stream_{t}_{j}.npz').exists() for t in tags for j in (0, 1))]
         out[key] = {'digest': dg, 'N': lv[0] if lv else None, 'views': tags}
@@ -152,9 +164,10 @@ def finalize(root):
 # ---------------------------------------------------------------------------------------------------- A3 decision
 def decide(root):
     root = Path(root); L = json.loads((root / 'analysis' / 'levels.json').read_text()); V = SA.views()
+    Ld = {x['digest']: x['N'] for x in L.values()}                    # Amendment 1: level of the view's geometry (digest)
     rows, prec = {}, {}
     for tag, (key, dg, g, l, cam, seeds) in V.items():
-        N = L[key]['N']; sd = root / 'stageA' / f'streams_n{N}'
+        N = Ld[dg]; sd = root / 'stageA' / f'streams_n{N}'
         v = {'g': g, 'l': l, 'cls': 'SELECTION', 'key': key}
         r = AA.view_metrics(root, tag, v, sd, ARMS)
         r['key'] = key; r['capture'] = tag in C.CAPTURE_VIEWS; r['N'] = N
@@ -222,7 +235,7 @@ if __name__ == '__main__':
         failing(root, rest[0])
     elif cmd == 'tags':                                       # all SELECTION view tags of the listed geometry keys (pilot views if 'PILOT')
         V = SA.views()
-        print(' '.join(t for t, v in V.items() if v[0] in rest) if rest[0] != 'PILOT' else
+        print(' '.join(geometry_views(rest)) if rest[0] != 'PILOT' else          # Amendment 1: views by geometry digest
               ' '.join(t for t in PILOT_TAGS if V[t][0] in rest[1:]))
     elif cmd == 'finalize':
         finalize(root)

@@ -1,0 +1,27 @@
+{
+  "batch": "WL116B",
+  "amendment": 1,
+  "class": "approved execution correction of the same ongoing protocol (AGENTS.md: amendment within the same Worklog); no hypothesis, threshold, criterion, view set, estimator, seed or level-ladder change",
+  "date": "2026-12-02",
+  "approval": "owner, 2026-12-02 ~11:00 KST, in reply to the reported defect and the proposed fix and re-run scope: \"승인한다\"",
+  "applies_before": "any A3 decision: decideA3 failed with a traceback (KeyError 'SEQ_A_lift_0') before computing any gate metric or outcome; no stageA3_decision.json exists",
+  "defect": {
+    "what": "sa116b.json stage_A2 requires P1-P3 'at EVERY contact-valid SELECTION view (48), each at its geometry's current level'. 20 of the 49 SELECTION views belong to sequence states whose geometry (digest; identical light, verified) is constructed under another key: SEQ_A_lift_0 / SEQ_A_lift_5 / SEQ_B_slide_0 / SEQ_B_slide_4 -> F0; SEQ_A_lift_4 -> SEQ_A_lift_2; SEQ_A_lift_6 -> SEQ_A_lift_3; SEQ_B_slide_3 -> SEQ_B_slide_1; SEQ_C_independent_0 / 2 / 4 -> F1. The WL116B code selected views by STATE key (levels, streams key filter, 'tags', precision 'failing', decide), so these 20 views received no WL116B streams and no precision check, and decide raised KeyError.",
+    "stage_C": "the same structure exists for the Stage C evaluation views (14 of 78: SEQ_D_independent_2 / 5 / 6, SEQ_E_fresh_6 / 7, SEQ_F_fresh2_5 / 6); streamsC (with a key filter), precisionC 'failing', levelsC and decideC selected by state key in the same way. Stage C has not started; fixed in the same amendment.",
+    "not_affected": "Stage B (unchanged WL116 code) iterates every view and reads tables by digest; A1 (pilot view tags) and all constructions are unaffected."
+  },
+  "change": {
+    "rule": "a view belongs to the geometry whose table it reads (same digest): view sets, streams selection, failing GEOMETRY keys (escalation 2,048 -> 4,096) and final levels are taken per digest.",
+    "code": [
+      "analyzeA116b.py: geometry_views / geometry_key_of_digest; precision -> failing geometry keys via digest; levels -> views by digest; tags -> views by digest; decide -> level of the view's digest",
+      "stageA116b.py: streams -> a listed geometry key selects every view of its digest",
+      "stageC116b.py: streamsC -> a listed geometry key selects every view of its digest; precisionC -> failing geometry keys via digest; levelsC -> views by digest; decideC -> level of the view's digest"
+    ],
+    "unchanged": "P1-P3 formulas and limits, the 2,048 / 4,096 ladder, every seed, the readout estimator, the original WL116 Stage A rule and the predeclared WL116B outcome mapping, Stages B-H"
+  },
+  "rerun": {
+    "kept": "every construction (A1 / A2 extensions at 2,048, F0 / F3 at 4,096), testsA1 / testsA2_2048, every existing stream file (deterministic, per-file skip)",
+    "recomputed": "streams of the 20 missing views at 2,048 and of the 8 F0-digest views at 4,096 (computed with the unchanged code before this commit, 2026-12-02 10:47 server clock, logs/dupviews_streams_*.log); precA2_2048 over all 49 views; escalation of every geometry with an unqualified view at 2,048 to 4,096 (constructions skip DONE geometries); testsA2_4096; streamsA2_4096; precA2_4096; finalizeA; decideA3",
+    "preserved_for_disclosure": "pre-amendment analysis/precision_a2_n2048.json, precision_a2_n4096.json, levels.json and the step logs are copied to analysis/pre_amendment1/ and logs/*.pre_am1 before the re-run; the pre-amendment final link trees are moved to stageA/conJ.pre_am1 and stageA/streams.pre_am1"
+  }
+}
