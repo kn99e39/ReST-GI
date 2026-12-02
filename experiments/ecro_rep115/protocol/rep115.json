@@ -1,0 +1,152 @@
+{
+ "batch": "WL115 (Denoise_Reconstructor)",
+ "title": "Scene-independent reconstruction contract (SCF-9) and practical-scene validation: final protocol, committed before final training and before any final evidence",
+ "class": "regular numbered batch (owner brief 2026-12-03: a new architecture hypothesis, the scene-independent surface-information contract); branch-local numbering; Main's WL115 is unrelated",
+ "host": {
+  "device": "Main workstation RTX 5080 16 GB (WL114's authorized host; its data / references / models are the reused inputs), Windows 11, driver 610.88",
+  "environments": {
+   "controlled_fixture": "C:\\Projects\\ReST-GI\\external\\8dna26\\.venv-cu128 (Python 3.11.9, Mitsuba 3.5.1 / Dr.Jit 0.4.6, torch 2.8.0+cu128) + isolated triton-windows 3.4.0 (C:\\Projects\\recon111\\pylib); read-only",
+   "lr3": "C:\\Projects\\TransGI_Reproduction\\.venv (Python 3.11.9, Mitsuba 3.6.4 / Dr.Jit 1.0.5, torch 2.8.0+cu128) + the same triton-windows; read-only (WL114C's LR3 environment)"
+  },
+  "code": "C:\\Projects\\rep115\\repo = git archive of this branch's committed tree (main/deploy115.sh); outputs results\\ecro_rep115; WL114 outputs read-only (C:\\Projects\\rep114\\repo\\results\\ecro_rep114)",
+  "inputs": "transport inputs copied from WL114's authenticated copies (main/inputs115.cmd); LR3 scene / dataset geometry / WL114C tables read in place"
+ },
+ "frozen_transport": {
+  "controlled_fixture": "WL115 (Main) learned ECRO-CAR CAR1 (816f5c5d...) primary, CAR2 (9f5d35da...) transfer control; imported at ecro_lr3_adapter 57251d1a (sync b94c52d3); LOW = E1 + E2, HIGH = CAR readout at the event-2 vertex (camera events 3..24), C semantics, complete regeneration per state; unchanged",
+  "lr3": "WL114C VDEN F LR3 (living-room-3, scene_transgi.xml: glass removed, static, the scene area light); primary checkpoint F_10202 (3efd1573..., pre-declared: the first WL114C F seed; F_10203 / F_10208 authenticated only); native 'ecro' frame of pt114a.Ctx (camera events 1-2 with NEE = LOW, the learned table read at the event-2 vertex = HIGH = camera events 3..K*); table regenerated from the checkpoint by the eval114c statements and compared with WL114C's stored table; no SSS support, not adopted",
+  "not_changed": "ECRO weights, tables, sampling, depth, renderer runtime, geometry update, C1, temporal accumulation; no Main snapshot synchronized"
+ },
+ "stage_A": {
+  "schema_audit": "docs worklog section 2 / evaluation/115 schema: every stem input field of WL114 M (recon_r114.features / rt_r114.guide_pass) with meaning, ownership, units, acquisition, dimension, camera / scene / geometry / material dependence, identity dependence and mixed-coverage behaviour",
+  "synthetic_cases": "synth_r115 --stage A (discriminating key fields; what WL114's coverage slots and SCF-9 separate)",
+  "usage_audit": "audit_r115 on the frozen WL114 M_r0..5, development views only, 4 spp: bijective shape-id relabelings, coverage collapse, sphere / floor transposition (descriptive; decides nothing)"
+ },
+ "contract": {
+  "name": "SCF-9 (surface correspondence field)",
+  "surface_key": "relational identity of the primary hit's surface at the renderer's shape granularity (one mesh with one material assignment; SSS: the Mitsuba shape index of the fixture; LR3: the Mitsuba shape registry id), -1 for a miss; used only through key equality, never as a value",
+  "lattice": "the existing sub-4 guide lattice (4 x 4 sub-pixel centres, m = 16; R3U: 8 x 8, m = 64)",
+  "channels": "v (hit fraction), S = sum_k c_p(k)^2 (self same-surface probability), A_E / A_S / A_SE / A_SW = sum_k c_p(k) c_q(k) with the distance-1 neighbour q (direction-resolved), Rg2 / Rg4 / Rg8 = mean of A over the 8 dilated-3x3 positions at radius 2 / 4 / 8 (the CT-AK tap radii); neighbours through the operator's reflect index map",
+  "semantics": "probabilities over independent uniform sub-sample draws: A(p, q) = probability that a random sub-sample of p and one of q hit the same surface; misses never match",
+  "mixed_coverage": "a footprint with several surfaces enters through the exact coverage fractions (S, A); no truncation (the fused kernel's compact two-surface path is exact and falls back to the exact m x m comparison for footprints with more surfaces)",
+  "packing": "the 9 values occupy WL114's 9 coverage slots (stem channels 6..14); every other stem input (log1p LOW / HIGH, normal, depth / 5, log2 ESS / 11, WL114 material descriptor) unchanged; 24 input channels, 216,214 parameters (identical to M)",
+  "invariances": "exact under any bijective relabeling of keys (only equality is used); output size independent of the number of scene surfaces; not invariant to mesh splitting / merging (a split surface becomes two surfaces): documented limitation",
+  "retained": "hit fraction; within-pixel mixedness; exact same-surface relations to the 8 distance-1 neighbours; same-surface fractions of the operator's tap rings at radii 2, 4, 8; any number of scene surfaces",
+  "discarded": "absolute surface identity / class (which object, e.g. the SSS sphere; carried only indirectly by the material descriptor), the exact composition of mixtures beyond S / A, direction of correspondence beyond radius 1, correspondence at non-ring offsets and beyond radius 8",
+  "complexity": "fused: compact pass O(m) per pixel + 28 slot comparisons per pixel; exact fallback 28 m^2 comparisons for pixels whose own or a partner's footprint holds more than two surfaces (measured cost vs local complexity in stageC/synthetic_contract.json); memory: key buffer m x H x W int32 (already produced by the guide pass) + 6 x H x W int32 + 9 x H x W fp32; independent of scene object count",
+  "lifetime": "a pure function of the camera's primary hits: regenerated with every camera or geometry change (as WL114's guides); independent of light, radiance and sample seed; material changes affect only the material descriptor",
+  "material_descriptor": "unchanged WL114 semantics: evaluated reflectance of the hit surface at the hit (SSS: lam_0 of the patch's material state; LR3 adapter: BSDF.eval_diffuse_reflectance with textures evaluated at the hit), mean (3) + sub-pixel luminance std (1)",
+  "lr3_adapter": "lr3_r115: camera / sensor per view, native frame statements with splitmix64 launches, guide pass (keys, SCF-9, geometry, material); translates native quantities only; no LR3-specific channel, mapping or vocabulary"
+ },
+ "stage_C": {
+  "synthetic": "synth_r115 --stage C: exact permutation invariance (reference and fused) for 2..5000 scene surfaces, fused = reference, fixed 9 channels, degenerate fields, cost / memory against local surface complexity (m = 16 / 64)",
+  "sss": "stageC_r115: guide_pass_u = WL114 guide statements bitwise; relabeling invariance through the U reconstruction (bitwise); camera cycling; geometry state revisit and reach; constant / HDR / non-negative / history-free; CUDA graph = eager; Triton = reference operator",
+  "lr3": "stageC_lr3_r115: checkpoint and source identity; adapter frame = native render (instrumented / uninstrumented, bitwise); native repeat; zero-table component semantics; relabeling invariance (bitwise); an added invisible shape leaves keys / SCF-9 / material bitwise unchanged; identical interface dimensions; camera cycling; material evaluation vs an independent BSDF evaluation; U path properties",
+  "training_contract": "train_r115 check: the M-fixed path with WL115 code reproduces WL114 M_k's initial-weight hash and first-step loss exactly, and U_k's initial weights equal M_k's, for k = 0..5; the radiance of the first batch is identical for M and U",
+  "cost_gate": "timing_r115 --gate (exclusive GPU, before final training): camera-changing reconstruction subsystem (guide acquisition + reconstruction) U / M <= 1.15 and static reconstruction U / M <= 1.15; otherwise STOP (cost futility)",
+  "stop": "any invariance / identity / training-contract failure after ordinary implementation fixes, or the cost gate -> no final training"
+ },
+ "arms": {
+  "R0": "native frame, no reconstruction",
+  "M_fixed": "WL114 M_r0..5 (historical checkpoints; matched control because train_r115 check certifies the identical initialization, data stream and optimization contract; if the check fails, fresh M-fixed realizations with seeds 114900001 + k are trained with WL115 code and replace them)",
+  "U": "WL114 M architecture with the 9 surface slots = SCF-9 (only change); seeds 114900001 + k (= M_k): identical initial weights and data stream",
+  "R3C": "WL114 R3C_r0..5 (engineering anchor, frozen)",
+  "ZS": "U_r0..5 applied to LR3 unchanged (zero-shot; every checkpoint)",
+  "U_LR3": "U trained on LR3 reconstruction data (same architecture, interface, contract), seeds 115900001 + k",
+  "R3U_LR3": "R3-equivalent engineering control on LR3: WL105 R3 architecture and contract with its 9 coverage aux channels = SCF-9 at 8 x 8 (same parameter count as R3C), seeds 115910001 + k"
+ },
+ "training": {
+  "U": "train_r114 AMData / main statements (WL114 data, mixed-age synthesis, LOW + HIGH + TOTAL relMSE, Adam 2e-4 cosine to 1e-5, 20,000 steps, batch 16 x 128^2, fp16 autocast); slots = SCF-9 (data_r115, identity-checked)",
+  "lr3_data": "data_lr3_r115 at 640 x 360: 40 train / 6 val cameras; ladder 2^l spp (l = 0..11) x 2 replicates (independent seeds per level), 4,096-spp targets (independent family), R3U frames 4 / 16 / 32 x 4; WL114's contract",
+  "U_LR3": "the U contract on LR3 data",
+  "R3U_LR3": "train_r114 R3C statements on LR3 data (fp32)",
+  "realizations": {"U": 6, "U_LR3": 6, "R3U_LR3": 6},
+  "realization_rationale": "6 = WL114's training-level evidence (owner brief); every final run is reported, none replaced; non-finite runs recorded",
+  "checkpoint": "final weights after 20,000 steps; no selection",
+  "validation": "logged only",
+  "determinism": "GPU training is not bitwise reproducible after the first step (cuDNN backward); the realization unit includes this execution noise (as WL114)",
+  "smoke": "300-step smoke runs in results/ecro_rep115/models_smoke: pipeline only, never evidence"
+ },
+ "views": {
+  "sss": "views_r115 sss -> views/sss115.json: WL114's views unchanged + sealed115 X00-X13 (2 new cameras on each of F0, F4, N1, N3, N5, N6, N8; WL114's construction and acceptance with seed 115950001; separated from every WL114 camera of the same fixture). WL114's sealed S00-S13 are historical comparison workloads.",
+  "lr3": "views_r115 lr3 -> views/lr3_115.json: 64 accepted interior cameras (seed 115950002; geometric acceptance; separation 0.75 m / 15 deg), seeded assignment to 40 train, 6 val, 6 dev, 12 final (LF00-LF11, the LR3 decision set); V0 = the scene file's camera (WL114C continuity; reported separately)"
+ },
+ "references": {
+  "sss_T_ECRO": "sealed115: refs_r115, 32 blocks x 8,192 spp (CAR1); every other view WL114's references (read-only)",
+  "lr3_T_ECRO": "data_lr3_r115 refs: blocks of 4,096 spp of the native LR3 frame (final 32, dev / hist 16; secondary resolutions 512 x 512 and 1280 x 720 on final views, 16 blocks)",
+  "T_PHYSICAL": "SSS: WL114's physical references where they exist (descriptive); LR3: not part of the decision (the native estimator's expectation is the target); none rendered unless resources remain (descriptive)",
+  "qualification": "a decision view qualifies iff its reference relative SE (TOTAL, primary) <= 0.10 x the smallest debiased primary RMSE of any decision arm realization on its spp grid (SSS: U, M, R3C; LR3: U_LR3, R3U_LR3, ZS), and for each important ROI with >= 200 pixels <= 0.10 x the smallest RMSE of that ROI at 4 spp",
+  "escalation": "precision-only, once: a non-qualifying decision view gets as many additional blocks again (same seed rule) and its items are re-evaluated with unchanged sample seeds; views still failing are excluded and reported",
+  "camera_identity": "every item recomputes the 8 x 8 ids and requires equality with the reference-time record; every reference stores its camera (and state / resolution)"
+ },
+ "quality": {
+  "sss_items": "eval_r115: CAR1 sealed115 (spp 1, 2, 3, 4, 6, 8, 12), sealed (1, 2, 4, 6, 8), edited + edit_base (1, 2, 4, 8), hist (1, 4), dev (4); CAR2: WL114's CAR2 subset (1, 4); 8 replicates; every arm reconstructs the identical frame",
+  "lr3_items": "eval_lr3_r115: final / dev / hist at 640 x 360, spp 1, 2, 4, 8 (+ R0 at 16, 32, 64, 128); final at 512 x 512 and 1280 x 720, spp 4 (descriptive); 8 replicates",
+  "metrics": "per replicate and arm: TOTAL debiased relative HDR RMSE inputs per ROI, signed luminance bias, gradient ratio / error (silhouette, material_boundary, texture_boundary, key_only_boundary; LR3: silhouette, texture_boundary, fine_geometry, key_only_boundary); LOW / HIGH MSE per ROI; per item bias^2 / variance decomposition per ROI and disjoint class",
+  "important_rois_sss": ["silhouette", "material_boundary", "texture_boundary", "sss_interior", "mixed_coverage", "key_only_boundary"],
+  "important_rois_lr3": ["silhouette", "texture_boundary", "fine_geometry"]
+ },
+ "statistics": {
+  "paired_training": "primary inference unit = training realization: r_k = GM over qualified decision views of the per-view debiased MSE ratio (paired views / frames / seeds); GM over realizations with a Student-t 95 % interval on log r_k; RMSE ratio = sqrt(MSE ratio) (interval endpoints likewise). Pairs: U_k / M_k (same seed). ROI statistics use views with >= 200 ROI pixels.",
+  "cross_architecture": "Welch t interval on per-realization log GM debiased MSE (U vs R3C; ZS vs U_LR3; U_LR3 vs R3U_LR3)",
+  "raw_reference": "U_LR3_k vs R0 at equal spp: per realization GM over views of dMSE(U_LR3_k) / dMSE(R0) (R0 is realization-free), t interval over realizations",
+  "within_model": "reported: per-view / replicate spread and between-realization sd(log)"
+ },
+ "decision": {
+  "anchor_spp": 4,
+  "INPUT_CONTRACT": {
+   "QUALIFIED": "synth stage C passes (exact permutation invariance ref + fused for 2..5000 surfaces, fused = ref, 9 channels) AND stageC_r115.pass AND stageC_lr3_r115.pass",
+   "NOT_SUPPORTED": "a relabeling / object-count / fixed-dimension invariance fails after ordinary implementation fixes",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "CONTROLLED_FIXTURE_PRESERVATION": {
+   "statistic": "U / M-fixed paired training-level debiased MSE ratio at 4 spp on qualified sealed115 views; RMSE ratio = sqrt",
+   "SUPPORTED": "primary RMSE ratio upper95 <= 1.05 AND for every important SSS ROI evaluable on >= 3 views: RMSE ratio upper95 <= 1.10",
+   "NOT_SUPPORTED": "primary RMSE ratio lower95 > 1.05, OR an important ROI RMSE ratio lower95 > 1.10",
+   "INCONCLUSIVE": "otherwise, or fewer than 10 of 14 sealed115 views qualify, or fewer than 5 of 6 U realizations complete",
+   "reported_always": "every ROI and disjoint class, LOW / HIGH, bias^2 / variance, per realization, historical sealed S00-S13, edited states (WL114's qualification), CAR2 transfer, dev"
+  },
+  "COST": {
+   "statistic": "measured U / M-fixed ratios on the RTX 5080: camera-changing reconstruction subsystem (guides + reconstruction) and static reconstruction (components block, matched workload)",
+   "PRESERVED": "both ratios <= 1.15",
+   "FUTILE": "either ratio > 1.15 (pre-training gate: STOP; final timing: reported, counts against readiness)"
+  },
+  "FRONTIER": {
+   "routes": "WL114's routes for U against R3C@4 (route A: some measured s with primary RMSE ratio upper95 <= 1.05, static E2E ratio <= 0.85 with bootstrap upper95 < 1.0, decision ROIs (silhouette, sss_interior, material_boundary) GM <= 1.05 and upper95 <= 1.10; route B: the largest measured s with E2E <= R3C@4's: RMSE ratio <= 0.90 with upper95 < 1.0 and the decision ROIs); reported with U vs M-fixed at equal spp and cost"
+  },
+  "ABSOLUTE_QUALITY": {
+   "contract": "WL114 contract C for U at 4 spp on qualified sealed115 views, per realization: |mean signed luminance bias| <= 1 % in primary, sss_interior, silhouette, material_boundary, control; mean silhouette gradient ratio in [0.8, 1.2]; silhouette and material_boundary RMSE ratio vs R3C@4 upper95 <= 1.05",
+   "QUALIFIED": "every completed U realization passes",
+   "UNQUALIFIED": "a completed U realization fails (references qualified)",
+   "INCONCLUSIVE": "references not qualified (< 10 of 14)",
+   "attribution": "per item: new (U_k fails where M_k passes), pre-existing (both fail), resolved (U_k passes where M_k fails)"
+  },
+  "PRACTICAL_SCENE_PORTABILITY": {
+   "execution_identity": "stageC_lr3_r115.pass and the identical U architecture (24-channel stem, 216,214 parameters, recon_r115.run_u) executed on LR3 frames for every evaluated arm",
+   "useful": ">= 3 U_LR3 realizations completed; U_LR3 / R0 at 4 spp primary RMSE ratio upper95 <= 0.5 on qualified final views; and silhouette, texture_boundary, fine_geometry RMSE ratio vs R0@4 upper95 < 1.0",
+   "QUALIFIED": "execution identity AND useful",
+   "EXECUTION_ONLY": "execution identity, not useful (or LR3 reconstruction training not completed)",
+   "NOT_SUPPORTED": "the identical architecture / interface cannot execute on LR3 without changing semantics or dimensions",
+   "NOT_EVALUATED": "the LR3 runtime or checkpoints are unavailable",
+   "scope": "LR3-trained results establish architecture portability and within-scene utility only, not cross-scene generalization or learned-denoiser superiority"
+  },
+  "ZERO_SHOT_GENERALIZATION": {
+   "statistic": "ZS (U_r0..5 unchanged) vs U_LR3 (Welch, per-realization log GM debiased primary MSE at 4 spp on qualified LR3 final views), RMSE ratio",
+   "SUPPORTED": "ZS / U_LR3 RMSE ratio upper95 <= 1.10 AND ZS / R0 RMSE ratio upper95 < 1.0",
+   "NOT_SUPPORTED": "ZS / U_LR3 RMSE ratio lower95 > 1.10, or ZS / R0 RMSE ratio lower95 >= 1.0",
+   "INCONCLUSIVE": "otherwise (including no completed U_LR3: then SUPPORTED is not reachable)",
+   "NOT_EVALUATED": "LR3 not executable"
+  },
+  "MAIN_INTEGRATION_READINESS": {
+   "READY_FOR_EXPERIMENTAL_INTEGRATION_REVIEW": "INPUT_CONTRACT QUALIFIED AND CONTROLLED_FIXTURE_PRESERVATION SUPPORTED AND COST PRESERVED AND PRACTICAL_SCENE_PORTABILITY QUALIFIED (absolute-quality failures disclosed; readiness is not authorization to merge)",
+   "NOT_READY": "INPUT_CONTRACT NOT_SUPPORTED, or PRESERVATION NOT_SUPPORTED, or COST FUTILE, or PORTABILITY NOT_SUPPORTED / EXECUTION_ONLY",
+   "INCONCLUSIVE": "otherwise"
+  }
+ },
+ "timing": {
+  "sss": "timing_r115 (exclusive GPU; WL114 statements): R0, R3C_r0, M_r0, U_r0; static (guides cached), moving (camera alternates; guides every frame), edit (geometry alternates; regeneration reported separately), components (frame, guide pass M / U / geometry-only, SCF-9 alone, reconstruction per arm, subsystem per arm), peak memory; 5 warm-up + 30 interleaved rounds",
+  "lr3": "timing_lr3_r115 (exclusive GPU): native frame at spp 1, 2, 4, 8, guide pass 4 x 4 + SCF-9, 8 x 8 + SCF-9, U reconstruction (CUDA graph), R3U reconstruction; 640 x 360, 512 x 512, 1280 x 720; LR3 cost is never attributed to the fixture",
+  "exclusivity": "no other python.exe (own and parent excluded) and median GPU utilization <= 10 % before and after each block; a contaminated block is repeated (<= 3) and recorded"
+ },
+ "stop": "authentication / equivalence / invariance / training-contract failure; cost futility at the gate; unqualifiable references; resources. A failed zero-shot result is not a stop condition; an unavailable LR3 runtime blocks only the practical-scene part",
+ "not_authorised": "modifying or pushing ecro_lr3_adapter (Main); merging into Main; ECRO weight / table / sampling changes; LR3 transport retraining; LR3-specific object-id channels; per-scene architecture changes; learned object embeddings; WL113's residual mechanism; ECRO-native radiance conditioning; C1; temporal history; boundary-loss tuning; seed selection; relaxing criteria; adoption; a successor batch"
+}
