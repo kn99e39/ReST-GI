@@ -1,0 +1,24 @@
+{
+ "A": {
+  "history_free_bitwise": true,
+  "fused_vs_ref_rel_l1": 8.188541045228703e-08,
+  "graph_vs_eager_rel_l1": 0.0,
+  "hdr_max_out": 564.732177734375,
+  "constant_low_err": 4.185267812317761e-07,
+  "constant_high_err": 2.384185791015625e-07,
+  "nonneg": true
+ },
+ "M": {
+  "history_free_bitwise": true,
+  "fused_vs_ref_rel_l1": 8.228017378542063e-08,
+  "graph_vs_eager_rel_l1": 0.0,
+  "hdr_max_out": 564.7684936523438,
+  "constant_low_err": 4.88281216348696e-07,
+  "constant_high_err": 3.5762786865234375e-07,
+  "nonneg": true
+ },
+ "M_minus_A_nonzero_with_random_head": true,
+ "R3_fused_vs_ref_rel_l1": 1.4744311727099557e-07,
+ "pass": true,
+ "seconds": 0.7691289000013057
+}

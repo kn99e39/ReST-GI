@@ -1,0 +1,17 @@
+{
+ "impulse_support_px": [
+  29,
+  29
+ ],
+ "wl113_atrous_support_px": 29,
+ "wl113_stated_support_px": 17,
+ "constant_low_max_abs_err": 3.814697265625e-06,
+ "constant_high_max_rel_err": 6.061422936909366e-07,
+ "weights_nonneg": true,
+ "weights_sum_max_dev": 4.76837158203125e-07,
+ "fused_vs_ref_max_rel": 6.618868155783275e-07,
+ "boundary": "reflect padding per pass (Fn.pad mode='reflect'; Triton kernel mirrors indices identically)",
+ "pass": true,
+ "finding": "the CT-AK operator and the WL113 fixed operator both have 29 x 29 support (radius 2 x (1 + 2 + 4) = 14); WL113's stated 17 x 17 is an arithmetic error in its description, not a different operator",
+ "seconds": 0.653865100000985
+}

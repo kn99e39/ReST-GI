@@ -62,16 +62,23 @@ The split-stream stage decomposition failed its equivalence gate and is not inte
   - That representation is experimental and not adopted on Main. Its exact source, checkpoints and qualification are in `experiments/ecro_rep113/upstream/manifest113.json`.
   - The WL101-era frozen stack remains the historical baseline of the existing reconstructor checkpoints.
   - Reconstruction quality is never compared across the two snapshots without attributing the representation change.
+- **Current reconstruction comparison baseline (2026-12-02).**
+  - On the current ECRO-CAR (CAR1), the qualified conventional comparison baseline is R3 retrained on the current renderer (R3C). It is the strongest reconstructor at equal spp.
+  - The material-aware CT-AK (S111A backbone plus the evaluated surface reflectance from the guide rays) is the cost-frontier baseline.
+  - Ordinary material information is a reproducible conventional input, not an ECRO mechanism.
+  - Both are experimental baselines, not adopted.
+- **Established limits.**
+  - Every current reconstructor keeps about 1–2 % signed bias at silhouettes and material boundaries.
+  - The remaining error is dominated by the physical LOW (camera events 1–2) component.
+  - Near contact, the renderer's own representation error is a substantial part of the error relative to physics.
 - **Decision boundary.**
-  - It is still open whether ECRO-native information is a useful reconstruction input.
-  - Filtering around ECRO's table prediction with a geometry-aware, CT-AK-support operator is not the current frontier.
-  - Whether the prior can help a learned reconstructor, or first needs a representation change on Main, is open.
+  - The primary-vertex table readout is not an actionable reconstruction channel on the current representation: it is less accurate than the conventional output where only GI exists.
+  - Filtering around it with a fixed operator is not the frontier either.
+  - A further representation-coupling hypothesis would need a different information channel, or a representation change on Main.
   - Continuing, changing or stopping this direction is an owner decision.
-- **Evaluation requirement** (assistant recommendation, 2026-11-30, pending owner confirmation):
-  - Learned-reconstructor mechanism claims need inference across training seeds, not only across views and frames.
-  - Matched arms on this fixture differ by about 10 % between training seeds, which is the same scale as the effects under test.
+- **Evaluation requirement (owner brief, 2026-12-02; adopted).** Learned-reconstructor mechanism claims use training realizations as the inference unit: at least three, and prospectively more when effect-size precision needs it. Analysis is paired at the realization level, and views, frames and pixels are not counted as independent runs.
 
-Evidence and limits: [WL112 (Denoise_Reconstructor)](worklogs/112_WORKLOG_ECRO_REPRESENTATION_AWARE_RECONSTRUCTION.md), [WL113 (Denoise_Reconstructor)](worklogs/113_WORKLOG_UPSTREAM_ECRO_SYNC_AND_PRIOR_RELATIVE_WITNESS.md).
+Evidence and limits: [WL112 (Denoise_Reconstructor)](worklogs/112_WORKLOG_ECRO_REPRESENTATION_AWARE_RECONSTRUCTION.md), [WL113 (Denoise_Reconstructor)](worklogs/113_WORKLOG_UPSTREAM_ECRO_SYNC_AND_PRIOR_RELATIVE_WITNESS.md), [WL114 (Denoise_Reconstructor)](worklogs/114_WORKLOG_CURRENT_ECRO_RECONSTRUCTION_BASELINE_AND_BOTTLENECK_ATTRIBUTION.md).
 
 **Bounded material-training request completed (human, 2026-11-16; WL100):** Two separate pre-RB-DTO-E ECRO OWN models completed 24,000 steps each on new near-mirror and physically modelled SSS datasets; held-out reference/prediction/error-map, ROI, higher-order and noise-control figures are available. The learned architecture is unchanged; physical material response and LOW remain explicit. SSS sphere ROI discrepancy is 1.47-2.08% versus the finite-depth reference; near raw ROI discrepancy (8.3-20.1%) is almost the reference sampling noise, so converged near fidelity remains unqualified. This is bounded material-coverage evidence, not adoption, whole-neural local SSS, dynamic/economic evidence or an RB-DTO-E successor decision. Full scope and limits: [WL100](worklogs/100_WORKLOG_ECRO_NEAR_MIRROR_AND_SSS_TRAINING.md).
 

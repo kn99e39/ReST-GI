@@ -1,0 +1,88 @@
+{
+ "keys": {
+  "SEQ_A_lift_0": {
+   "resident_vs_learned_tables_bitwise": true,
+   "T4_max_rel": 0.0,
+   "T16_max_rel": 0.0,
+   "w_max_abs": 0.0,
+   "pids_equal": true,
+   "bitwise_vs_stored": true,
+   "regen_seconds": {
+    "state_rays_source": 0.26210859999991953,
+    "descriptors_support": 0.21866430000045511,
+    "model": 0.3241386000008788,
+    "table_assembly": 0.0419897999981913
+   }
+  },
+  "SEQ_A_lift_3": {
+   "resident_vs_learned_tables_bitwise": true,
+   "T4_max_rel": 0.0,
+   "T16_max_rel": 0.0,
+   "w_max_abs": 0.0,
+   "pids_equal": true,
+   "bitwise_vs_stored": true,
+   "regen_seconds": {
+    "state_rays_source": 0.1087894000011147,
+    "descriptors_support": 0.21242960000017774,
+    "model": 0.06321560000105819,
+    "table_assembly": 0.037747399999716436
+   }
+  },
+  "SEQ_B_slide_2": {
+   "resident_vs_learned_tables_bitwise": true,
+   "T4_max_rel": 0.0,
+   "T16_max_rel": 0.0,
+   "w_max_abs": 0.0,
+   "pids_equal": true,
+   "bitwise_vs_stored": true,
+   "regen_seconds": {
+    "state_rays_source": 0.5646565999995801,
+    "descriptors_support": 0.3213460999995732,
+    "model": 0.1120349000011629,
+    "table_assembly": 0.435084700000516
+   }
+  },
+  "SEQ_C_independent_1": {
+   "resident_vs_learned_tables_bitwise": true,
+   "T4_max_rel": 0.0,
+   "T16_max_rel": 0.0,
+   "w_max_abs": 0.0,
+   "pids_equal": true,
+   "bitwise_vs_stored": true,
+   "regen_seconds": {
+    "state_rays_source": 0.12856900000042515,
+    "descriptors_support": 0.2479312999985268,
+    "model": 0.08173790000000736,
+    "table_assembly": 0.0988519999991695
+   }
+  },
+  "SEQ_D_independent_2": {
+   "resident_vs_learned_tables_bitwise": true,
+   "T4_max_rel": 0.0,
+   "T16_max_rel": 0.0,
+   "w_max_abs": 0.0,
+   "pids_equal": true,
+   "bitwise_vs_stored": true,
+   "regen_seconds": {
+    "state_rays_source": 0.4951225999993767,
+    "descriptors_support": 0.2714565999995102,
+    "model": 0.058153100000708946,
+    "table_assembly": 0.054035699999076314
+   }
+  }
+ },
+ "rule": {
+  "keys": [
+   "SEQ_A_lift_0",
+   "SEQ_A_lift_3",
+   "SEQ_B_slide_2",
+   "SEQ_C_independent_1",
+   "SEQ_D_independent_2"
+  ],
+  "max_rel": 0.0001,
+  "w_max_abs": 1e-06,
+  "rule": "fresh-process CAR1 tables (T4, T16, w, pids) and B1 tables equal the stored WL115 Stage D tables (RTX 5080, torch 2.8.0) within max|diff|/max|ref| <= 1e-4, support identical; bitwise equality reported separately"
+ },
+ "pass": true,
+ "seconds": 10.348927099999855
+}

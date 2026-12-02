@@ -1,0 +1,102 @@
+{
+ "tags": {
+  "F0_V0": {
+   "seed": 11310000,
+   "e1": {
+    "max_rel": 3.8520365365546965e-08,
+    "rel_rmse": 2.420948960086906e-08,
+    "bitwise": false
+   },
+   "e2": {
+    "max_rel": 4.067789777070616e-08,
+    "rel_rmse": 2.4742930254305416e-08,
+    "bitwise": false
+   },
+   "CAR1": {
+    "max_rel": 8.38714634213064e-08,
+    "rel_rmse": 3.021667413948777e-08,
+    "bitwise": false
+   }
+  },
+  "F0_H1": {
+   "seed": 11310010,
+   "e1": {
+    "max_rel": 4.95603416642103e-08,
+    "rel_rmse": 2.5872758081347226e-08,
+    "bitwise": false
+   },
+   "e2": {
+    "max_rel": 3.456686499076015e-08,
+    "rel_rmse": 2.5132187742213066e-08,
+    "bitwise": false
+   },
+   "CAR1": {
+    "max_rel": 7.4458249044174e-08,
+    "rel_rmse": 3.0077060234486385e-08,
+    "bitwise": false
+   }
+  },
+  "SEQ_A_lift_3_V0": {
+   "seed": 11350030,
+   "e1": {
+    "max_rel": 3.7532670807155017e-08,
+    "rel_rmse": 2.4057910824077998e-08,
+    "bitwise": false
+   },
+   "e2": {
+    "max_rel": 3.686416276688823e-08,
+    "rel_rmse": 2.462228210495691e-08,
+    "bitwise": false
+   },
+   "CAR1": {
+    "max_rel": 8.316818700817173e-08,
+    "rel_rmse": 3.04995780483577e-08,
+    "bitwise": false
+   }
+  },
+  "N5_W0": {
+   "seed": 11530000,
+   "e1": {
+    "max_rel": 3.8516396964886166e-08,
+    "rel_rmse": 2.5687188083325924e-08,
+    "bitwise": false
+   },
+   "e2": {
+    "max_rel": 3.875158919219937e-08,
+    "rel_rmse": 2.4959147882662732e-08,
+    "bitwise": false
+   },
+   "CAR1": {
+    "max_rel": 9.754369314111112e-08,
+    "rel_rmse": 2.809224250272564e-08,
+    "bitwise": false
+   }
+  },
+  "SEQ_D_independent_2_W0": {
+   "seed": 11353020,
+   "e1": {
+    "max_rel": 4.09901342602569e-08,
+    "rel_rmse": 2.499692027071294e-08,
+    "bitwise": false
+   },
+   "e2": {
+    "max_rel": 3.59344292138951e-08,
+    "rel_rmse": 2.4971813649296736e-08,
+    "bitwise": false
+   },
+   "CAR1": {
+    "max_rel": 8.853642211332899e-08,
+    "rel_rmse": 3.064924537121664e-08,
+    "bitwise": false
+   }
+  }
+ },
+ "rule": {
+  "max_rel": 1e-05,
+  "rel_rmse": 1e-06,
+  "text": "frames are equal when max|diff|/max|ref| <= 1e-5 and rel. RMSE <= 1e-6 (float32 summation-order rounding; the WL115 4096-spp streams reproduce at 3e-8 rel. RMSE)"
+ },
+ "pass": true,
+ "note": "4096-spp means; max_rel allowance x10 of the single-frame rule (WL113 B streams rule: rel. RMSE)",
+ "seconds": 1788.3346163999995
+}
