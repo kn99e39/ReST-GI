@@ -1,0 +1,77 @@
+{
+  "batch": "WL116B",
+  "amendment": 3,
+  "owner_document": "ReST-GI - WL116B Amendment 1: Evidence-efficient Execution and Representation-neutral Oracle Qualification (owner brief, 2026-12-02). Recorded as Amendment 3 by owner instruction: the brief was written without knowledge that Amendments 1 (7ec2787f) and 2 (25db1114) were already in force. Wherever the brief says 'Amendment 1' it means this record.",
+  "class": "approved change of the execution order, resource policy and admissible exploratory / oracle-construction investigations of the same ongoing WL116B protocol (AGENTS.md: amendment within the same Worklog); no change to the hypothesis, representation contract, thresholds, view sets, seeds of existing evidence, estimator or final acceptance requirements",
+  "date": "2026-12-02",
+  "approval": "owner, 2026-12-02 ~20:40 KST: provided the brief and the instruction to treat it as Amendment 3",
+  "precedence": "where this amendment explicitly changes an execution requirement it takes precedence; every other WL116B requirement (sa116b.json, Amendments 1 and 2) and every WL116 rule (sa116.json) remains in force",
+
+  "state_at_receipt": {
+    "time": "2026-12-02 20:45 KST (LabServer69 clock; local clock ~3.4 min ahead)",
+    "stage_A": "COMPLETE before this amendment: A1 / A2 precision ladder, finalize (F0 / F3 at 4,096, the other 9 SELECTION geometries at 2,048) and A3 = D_JOINT_AND_FORM_ADEQUATE (analysis/stageA3_decision.json, 2026-12-02 11:43:44; n_cv 48, need 44; J16_8 46, CARA8 45; R7 both; 0 unqualified views). The brief's Stage 4 (formal joint / form qualification) is therefore already complete; it was observed before this amendment and is NOT prospective under it.",
+    "stage_B": "probes 1 / 8 DONE (F0 L1, 4,096, 16 proposals per launch, 16,558 s); in flight (Amendment 2, 8 proposals x 2 processes since 16:53): F0 L2 (4,096, main) and SEQ_C_independent_1 L2 (2,048, worker); not started: F2 L1 / L2, SEQ_A_lift_3 L1 / L2, SEQ_C_independent_1 L1. No Stage B stream, tensor analysis, s1-s5 quantity or CMP (CARM) readout exists: no CARM result had been observed by anyone when this amendment was received.",
+    "stage_C": "refs (FRESH2 references, 2 x 4,096-spp passes per view) DONE as a side job; dense, conC (29 geometries), streams, probes, analysis NOT started",
+    "stages_D_H": "NOT started (D116 data 0)",
+    "evidence_observed_before_amendment": "Stage A metrics of PC4, CAR, J16_4, J16_8, CARA4, CARA8 on all 49 SELECTION views (48 contact-valid); precision P1-P3 at 2,048 / 4,096; FRESH2 reference images (not inspected for any representation). FRESH2 has not been used for any analysis."
+  },
+
+  "stage_0": {
+    "safe_boundary": "constructions are built from scratch without partial checkpoints, so killing an in-flight unit discards it entirely. The two in-flight probe units (F0 L2 ~45 % done, SEQ_C_independent_1 L2 nearly done at receipt) are allowed to finish: they are exactly the extra source evidence that Stage 1B reuses (with F0 L1), and while they run the GPU still has room for the Stage 1A readouts. New constructions are held from 2026-12-02 20:48:32 by lock directories <digest>_L<k>.lock (owner.json: pid of a holder process 'sleep 3000000', pid in ~/rest_sa116b/am3_hold.pid) on the five unstarted probe items; the Amendment 2 claim logic treats a live owner as busy, so both chain processes finish their current unit and then wait (poll 30 s) without building anything. The chain itself is not stopped; releasing the hold (removing the five lock directories, or ending the holder process) resumes it exactly where it is. Nothing is deleted.",
+    "inventory": "am3_116b.py inventory -> analysis/am3/inventory.json, committed as protocol/sa116b_am3_inventory.json before any new primary evidence: sha256 / size of every evidence file (Stage A constructions at both levels, link trees, streams, captures, probes, references, analyses, tests), per-geometry final level, pieces, seeds, launch settings and construction seconds, P1-P3 per view, protocol hashes",
+    "resource_accounting": {
+      "consumed_to_2026-12-02_20:24": {
+        "source": "the chain's 5 s nvidia-smi log (logs/gpu_util.csv; local segments copied at the handover, LabServer69 appended): occupancy = time with > 2 GB of GPU memory in use, utilisation-weighted = sum of utilisation x 5 s; device-level (another project's process on the same GPU would be included)",
+        "RTX_5080_local": "11-30 21:59 -> 12-02 01:55 in three segments (PC shutdown 12-01 00:42-14:59 and the WL117 pause 19:12-19:56 excluded): occupancy 12.62 h, utilisation-weighted 9.11 h (mean ~72 %)",
+        "RTX_3090_LabServer69": "12-02 01:56 -> 20:24: chain segments occupancy 12.02 h, utilisation-weighted 9.85 h (mean ~80 %), plus the Amendment 1 re-run streams outside the chain (10:47-11:34, ~0.8 h, not in the log); idle 05:25-10:45 (decideA3 failure) excluded",
+        "total": "occupancy ~25.4 h, utilisation-weighted ~19.6 h; the owner-reported ~25 GPU-hours is this occupancy figure",
+        "discarded_work_included": "F0 L2 at 16 proposals per launch stopped for Amendment 2 (~45 min); the Stage C dense side job stopped by its VRAM guard (minutes)",
+        "per_activity": "construction / readout / reference / analysis / idle breakdown is reconstructed from status.txt and the step logs for the Worklog (not needed for any decision here)"
+      },
+      "measured_throughput": "construction seconds per 256 samples per slot (one process, 16 proposals per launch): RTX 3090 F0 1,035 (probe, from scratch), F3 1,295 (extension); RTX 5080 508-630 for the same geometries: the 3090 takes ~2.0x the 5080 time per sample. Amendment 2 (8 proposals x 2 processes): device utilisation 75 % -> 88-90 %, VRAM 15.7 GB flat; sample throughput NOT yet measured (first completion pending).",
+      "remaining_under_original_policy": {
+        "units": "WL116B resources unit = one geometry x 64 samples per slot. Remaining at 2,048 (+ the F0 probes at 4,096): Stage B probes 256 (F0 L2 64 + 6 x 32) + Stage C 928 + Stage C probes 64 = 1,248 units, plus 4,096 escalations of unqualified Stage C geometries (0-928 units; Stage A needed 2 of 11)",
+        "seconds_per_unit_3090": "~259-324 (measured above, one process at 16 proposals); Amendment 2 throughput gain unknown (assumed 1.0-1.2)",
+        "stage_estimates_3090": {
+          "stage_B_probes": "~13-16 h wall (7 constructions, 2 processes)",
+          "stage_B_streams_tensor_analysis": "~2-3 h",
+          "stage_C": "dense 7 FRESH2 (unmeasured, est. 2-6 h) + conC 29 x 2,048 (~54-84 h) + 4,096 escalations (0-20 h) + streams (~2-3 h) + probes 2 (~4-5 h) + analysis: ~63-119 h, central ~85 h",
+          "stages_D_H": "D116 data (~2.5 h est.), two trainings (~4.4 h est. from 2 x 3,924 s on the 5080), Stage E / F / H evaluation (unmeasured, est. 3-5 h): ~11-15 h"
+        },
+        "five_day_estimate": "refers to the complete remaining WL116B execution (Stages B-H) if no stop condition fires; ~60-70 % of it is the 29 Stage C constructions from scratch"
+      },
+      "envelope_declared_before_new_primary_work": {
+        "stage_1": "Stage B streams of every CMP rung on all 49 SELECTION views (original stageB116 streams; formal evidence collected earlier, reused unchanged by the chain; ~2 h of GPU readout, run beside F0 L2 within the VRAM headroom); split-half and early s5 table analyses (CPU only, ~1-2 h); completion of the two in-flight probes (already running).",
+        "stage_2": "2A: one bounded construction-launch profile on an authenticated small case (<= 1 GPU-h); 2B: CPU-only predictive analysis from existing precision results.",
+        "beyond": "the five held probe constructions (~11-13 h) and Stage C (~3-4 days on the 3090) are NOT started by this commit. After Stage 1C their cost and the decision they enable are declared in this record's append-only log before they start; they run only if the CARM path remains viable (or the evidence increment is the smallest one that resolves an INCONCLUSIVE outcome). A genuinely new large commitment beyond the WL116B resource plan (units_at_2048 1,529; worst case ~3,000 units) is an owner decision."
+      }
+    }
+  },
+
+  "stage_1": {
+    "label": "EXPLORATORY (evidence class B). Not a formal Stage B selection; the original frozen Stage B rule (s1-s5, first rung in ladder order) remains the only formal selection.",
+    "representation": "the original CARM class and frozen ladder (hat2x1, hat3x1, hat2x2, pcs2, hat5x1, hat3x2, hat3x3, hat5x3, pcs4), the original fit (least-squares projection of the Ka = 8 relative sub-bin profile, projected to g >= 0), no tuning",
+    "data": "SELECTION only, at each geometry's final qualified level; FRESH2 is not used",
+    "1A_formal_quantities": "the original stageB116 streams (every rung, every SELECTION view, WL114 reference seeds) and the original analyzeB116 s1-s4 formulas on ALL 48 contact-valid SELECTION views (complete set, no subset); written only to analysis/am3/ (the formal stageB_metrics / stageB_decision files are produced later by the chain from the same streams).",
+    "1A_split_half": "per SELECTION geometry: each rung fitted on one parity half of the final-level table and evaluated against the other half (both directions averaged), against two controls fitted on the same half: the explicit Ka = 8 table and the unmodulated CAR child mean. Query weights from the capture view on the 8 captured geometries (F0, F1, F2, F3, SEQ_A_lift_3, SEQ_B_slide_2, SEQ_C_independent_1, SEQ_C_independent_3 - every geometry with a capture, none chosen by expected outcome); uniform weights over all support slots on all 11 geometries (secondary). Reported: cross, shape-only cross (child mean of the evaluation half), same-half and pooled errors, half-noise, the fraction of coefficients at the g >= 0 bound and the relative modulation change caused by the projection (fitting error indicator). Excess = cross(rung) - cross(explicit Ka = 8): > 0 means the rung fitted on one half predicts the independent half worse than the explicit table does, i.e. angular information lost beyond the noise-smoothing benefit.",
+    "1B_source_transfer": "the original s5 quantities (e_same, e_trans, e_noise, ratio per rung; within-bin profile change vs the fixture light and its half-noise) on exactly F0 L1, F0 L2 and SEQ_C_independent_1 L2 - the probe lights complete or in flight at receipt, fixed by the processing order, not by any result. F0 L1 was built at 16 proposals per launch, the others at 8 (same estimator). Algebraic source linearity is exact by construction and is not tested; the diagnostic tests whether the geometry-only modulation fitted under the fixture light transfers to another physical light.",
+    "1C_rule": {
+      "R14": "the rungs satisfying the original s1, s2, s3 and s4 on the complete contact-valid SELECTION set",
+      "if_R14_empty": "the original Stage B rule then gives STOP_COMPRESSION_INADEQUATE whatever s5 is (formal consequence; s5 NOT_RUN as logically non-decisive). The early label is EARLY_FALSIFICATION_SUPPORTED only if the failure has a table-level mechanism: split-half excess > 0 for EVERY rung at >= 5 of the 8 captured geometries (reproducible; the oracle is precision-qualified and CMP / CARA8 share the same tables and readout seeds, so the comparison is not noise-driven); otherwise EARLY_DIAGNOSTIC_INCONCLUSIVE (gate failure without an identified table-level mechanism; the formal STOP still stands).",
+      "if_R14_nonempty": "EARLY_FEASIBILITY_SUPPORTED if some rung in R14 has median early s5 ratio <= 1.25 (the original s5 limit); EARLY_FALSIFICATION_SUPPORTED if, for EVERY rung in R14, every early ratio > 1.25, the median >= 2.0 (material), the lights cover both probe geometries, and the within-bin profile changes with the light by more than 2 x its half-noise at every light (mechanism: source-dependent modulation); otherwise EARLY_DIAGNOSTIC_INCONCLUSIVE, whose smallest increment is the remaining probe lights of the original s5 (the formal s5 median needs all 8).",
+      "consequences": "EARLY_FALSIFICATION_SUPPORTED stops further large oracle construction (held probes, Stage C) and the batch is reported with the exact scope (this ladder, these geometries / lights; not every compact spatio-angular representation). EARLY_FEASIBILITY_SUPPORTED or INCONCLUSIVE: the hold is released for the held probes (the original s5 requires them), followed by the original formal Stage B; Stage C follows only via its declared cost (stage_0.envelope.beyond).",
+      "never": "an exploratory outcome is never a positive formal verdict, never resolves the Mandatory SSS Gate, and never tunes the ladder, the fit or any threshold"
+    }
+  },
+
+  "stage_2": {
+    "2A": "execution efficiency without estimator change. Already in force: Amendment 2 (8 proposals x 2 processes, lock per construction; execution only), WL116B pass-outer readouts (validated to 1.2e-7). Planned: measure the actual Amendment 2 sample throughput from the first completions, and one bounded per-launch profile (trace / kernel / host time) of the construction on an authenticated small case. Any further change must reproduce the original accumulation exactly (focused equivalence test on an authenticated case) before use; the 2x faster RTX 5080 is excluded by the owner (personal cost).",
+    "2B": "CPU-only predictive analysis: from the measured P1-P3 at 2,048 / 4,096 (and the WL116A n = 1,024 pilots) estimate which geometries would have qualified at a lower entry level and what a 1,024 entry rung could save in Stage C. A changed allocation (e.g. a 1,024 entry level) is NOT adopted by this record: it changes the stopping / allocation semantics and would need its own Stage 3 qualification specification committed before its primary evidence; it is pursued only if the predicted net saving is substantial after that qualification cost.",
+    "2C": "no alternative estimator is planned. If one is ever proposed, its estimand, qualification set, tolerances, control panel and verdict rules (Stage 3A-3G of the brief) are committed before any of its qualification evidence; a CARM-projected target can at most be QUALIFIED_SCOPED (training / fitting), never the sole physical validation of CARM."
+  },
+  "stage_3": "NOT APPLICABLE while the original estimator is preserved (execution-only changes get focused equivalence tests).",
+  "stages_4_5": "Stage 4 (formal joint / form qualification) is already complete (A3 = D, before this amendment). Stage 5 = the original WL116B Stages B-H with the original frozen rules.",
+  "principle": "Representation-specific efficient training targets are permitted. Representation-specific physical validation that hides unsupported transport information is not permitted.",
+  "unchanged": "WL116 hypothesis and CARM class, CAR support / activation, resolutions, ladder and selection rule s1-s5, C1-C7, H3, E1-E4, P1-P3 and the 2,048 / 4,096 ladder, the 44 / 48 rule, R7 / R3 / R9, the approved 3 % gate, the Mandatory SSS Gate, the physical estimator, references, seeds of all existing and planned evidence, FRESH2 independence, Amendments 1 and 2, every historical protocol and verdict",
+  "log": []
+}
