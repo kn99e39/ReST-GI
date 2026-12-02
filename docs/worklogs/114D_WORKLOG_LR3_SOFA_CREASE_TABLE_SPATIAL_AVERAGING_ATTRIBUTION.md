@@ -20,6 +20,7 @@
 
 | Item | Value |
 |---|---|
+| Commits | `3a010537`: code, worklog, reviewer package and roadmap entry, all committed after the measurements (no freeze commit, since there is no protocol). A follow-up commit adds this row. |
 | Code | [`experiments/ecro_lr3_114d/`](../../experiments/ecro_lr3_114d/): `groups114d.py`, `decompose114d.py`, `diag_crease.py`, `agg114d.py`, `diag_split114d.py`, `agg_split114d.py`, `robust114d.py`, `fig114d.py`. The WL114A tracer `pt114a.py` was used unchanged. |
 | Frozen inputs (read only) | WL114C `results/ecro_lr3_114c/analysis/wl114c_maps.npz` and `eval/oracle_F_spp512_h{0,1}.npz`; WL114A `primary/eval/oracle_D6_spp512_h{0,1}.npz`, `oracle_tables.npz` (`B_D6`), `qual/a2_halves.npz` and `qual/deep96_h{0,1}.npz`. sha256 values are in the reviewer manifest. |
 | GPU runs | Local RTX 5080, Mitsuba 3.6.4 / Dr.Jit 1.0.5, `cuda_ad_rgb` (TransGI venv); local `scene_transgi.xml`. `diag_crease.py` finished at 20:14 KST (trace 6.7 s); `diag_split114d.py` finished at about 20:22 (trace 14.5 s). Peak extra GPU memory was about 1.1 GB. |
