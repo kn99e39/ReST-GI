@@ -1,0 +1,134 @@
+{
+ "batch": "WL114 (Denoise_Reconstructor)",
+ "title": "Current ECRO reconstruction baseline and bottleneck attribution (material-aware reconstruction information): final protocol, committed before final training and before any final evidence",
+ "class": "regular numbered batch (owner brief 2026-12-02); branch-local numbering; Main's WL114 is unrelated",
+ "host": {
+  "device": "Main workstation RTX 5080 16 GB (owner decision 2026-12-02: 'ssh Main 5080 머신에서 돌려'), Windows 11, driver 610.88",
+  "environment": "C:\\Projects\\ReST-GI\\external\\8dna26\\.venv-cu128 (Python 3.11.9, Mitsuba 3.5.1 / Dr.Jit 0.4.6, torch 2.8.0+cu128, numpy 1.26.4) + isolated triton-windows 3.4.0 (C:\\Projects\\recon111\\pylib); both read-only",
+  "code": "C:\\Projects\\rep114\\repo = git archive of this branch's committed tree (main/deploy114.sh); outputs results\\ecro_rep114",
+  "inputs": "read-only copies from the Main checkout (main/inputs114.cmd), authenticated in Stage A (ident) against experiments/ecro_rep113/upstream/manifest113.json"
+ },
+ "frozen_transport": {
+  "primary": "WL115 learned ECRO-CAR CAR1 (sha256 816f5c5d...), imported at ecro_lr3_adapter 57251d1a (sync b94c52d3); native camera frame = Ctx115.prefix2 (physical camera events 1-2) + CAR readout at the event-2 vertex (HIGH = camera events 3..24), C semantics, complete regeneration per geometry / light state",
+  "transfer_control": "CAR2 (sha256 9f5d35da..., CAR1's training-seed replicate): reconstructors trained on CAR1 data evaluated on CAR2 frames against CAR2 references (no retraining; no CAR2-trained reconstructor in this batch)",
+  "components": "LOW = E1 + E2 (physical), HIGH = CAR readout, TOTAL = LOW + HIGH; E1 / E2 / HIGH kept separately in every reference for attribution",
+  "not_changed": "CAR weights, tables, discretization, sampling, depth, update semantics, renderer performance, C1, temporal history"
+ },
+ "interfaces": {
+  "regeneration": "rt_r114.CarState.regenerate: core113.learned_tables statements with the model resident (bitwise equal, Stage A tables)",
+  "frame": "rt_r114.Ctx114.frame9 (= core113.Ctx113.frame, splitmix64 launch seeds); frame9_dev keeps the accumulation on the device (timing only; Amendment-1 frame rule vs frame9)",
+  "guides": "rt_r114.Ctx114.guide_pass: render105.aux_buffers / engine_r111.pack statements on an nsub x nsub sub-pixel-centre lattice with fixed-order device reductions: per-shape coverage (9), mean camera-facing geometric normal, mean hit distance, valid fraction. CT-AK arms: nsub 4; R3C: nsub 8",
+  "material_descriptor": "the evaluated reflectance of the actually hit surface: lam_0 (Lambert albedo, RGB) of the hit patch's material state (every material in this scene is Lambert; the SSS sphere's state carries its medium single-scattering albedo 0.92 / 0.80 / 0.65), gathered on the same guide rays; descriptor = mean over hit sub-pixels (3) + sub-pixel std of its luminance (1). Mixed-coverage interpretation: the linear footprint mixture of the visible reflectance plus a heterogeneity flag; misses do not count. No material identity, no table value, no reference, no ECRO latent. Extra work per pixel: one gather of the patch's material id (already needed for patch ids), one gather from an 8 x 3 table, 4 reductions"
+ },
+ "arms": {
+  "R0": "native ECRO-CAR frame, no reconstruction",
+  "A": "S111A / FullResNet CT-AK (recon_r111a.FullResNet backbone, unchanged 3 x 5 x 5 a-trous operator, dilations 1 / 2 / 4, 29 x 29 support, native LOW / HIGH), WL111 features (log1p LOW / HIGH, coverage 9, normal 3, depth / 5, log2 ESS / 11) + 4 neutralized descriptor slots (0)",
+  "M": "A with the 4 slots = material descriptor (the only material-aware candidate)",
+  "R3C": "R3-equivalent conventional control: WL105 R3 architecture and training contract on the current-renderer data (8 x 8 guides)",
+  "R3H": "historical WL105 R3 checkpoint (d51b6919...) applied unchanged: descriptive transfer only, never decision",
+  "not_run": "S111A / WL112 historical checkpoints (on LabServer70, withdrawn by the owner for this track); any E1 / E2 regrouping; any second material candidate"
+ },
+ "training": {
+  "data": "data_r114 on CAR1 (common to every arm): 40 training views = WL105 T00-T19 cameras on F0 (historical training distribution) + 2 cameras on each of 10 states of CAR's own training distribution (U00-U19; sss112 train split 0-9; geometric coverage of the fixture family; never an evaluation state); 7 WL105 validation views (logged only). Ladder 2^l spp, l = 0..11, 2 replicates; 4,096-spp targets (independent family); R3C frames 4 / 16 / 32 spp x 4 replicates; seeds in data_r114",
+  "AM_contract": "WL111A / WL112 statements unchanged: mixed-age input synthesis, spp distribution {1: .25, 2: .25, 4: .25, 8: .1, 16: .1, 32: .05}, loss relMSE(LOW') + relMSE(HIGH') + relMSE(TOTAL), Adam 2e-4 cosine to 1e-5, 20,000 steps, batch 16 x 128^2, fp16 autocast. The only common change: the dataset (current renderer, 40 views across the family)",
+  "R3C_contract": "WL105 train105 statements: spp 4 / 16 / 32 x 4 replicates, loss relMSE(LOW') + relMSE(HIGH'), Adam 2e-4 cosine to 1e-5, 20,000 steps, batch 16 x 128^2, fp32",
+  "realizations": 6,
+  "realization_rationale": "WL111A / WL112 showed training-seed spread of about 0.1 in log MSE ratio between realizations; with n = 6 a paired t interval has half-width about 2.571 x 0.1 / sqrt(6) = 0.105 in log, which can separate a 10 % effect from no effect only if the spread is at most that; if it is larger, the result is reported as unresolved (no seeds added after evidence)",
+  "seeds": {
+   "A_M_realization_k": "114900001 + k (shared by A_k and M_k: identical initial weights and identical data stream)",
+   "R3C_realization_k": "114910001 + k"
+  },
+  "checkpoint": "final weights after 20,000 steps; no selection; failed or non-finite runs recorded and not replaced",
+  "validation": "logged only (WL105 Q views, 1 / 4 spp cold)",
+  "determinism": "GPU training is not bitwise reproducible: repeating the same command gives the same initial weights and data stream and the same first loss, but later steps differ (non-deterministic cuDNN backward / atomics; measured in the smoke runs, as in WL111 / WL112). The realization unit therefore includes this execution noise; A_k and M_k share seed, initial weights and data stream",
+  "execution": "A / M ladder kept in pinned host memory and copied per crop (same values and generator calls as the WL111 GPU-resident statement; first-step loss identical) so that three trainings run beside the reference job; three parallel queues (A_k, M_k, ... R3C_k) on the RTX 5080",
+  "smoke": "300-step smoke runs in results/ecro_rep114/models_smoke*: pipeline and timing only, never evidence"
+ },
+ "views": {
+  "file": "views_r114.py -> views/views114.json (committed with this protocol; geometric acceptance only)",
+  "train": 40,
+  "val": 7,
+  "dev": "WL113 development views (F1 / F2 / F3 W0-W2, SEQ_C_independent_1_W0, _3_W2): Stage B diagnostics; evaluated and reported, never decision",
+  "hist": "F0 V0, H1-H5: historical workload continuity (reported separately)",
+  "held": "F4 W0-W2, N5-N8 W0 / W2: existing fixture views with full-depth physical references (T_PHYSICAL attribution, reported)",
+  "sealed": "S00-S13: 2 new cameras on each of F0, F4, N1, N3, N5, N6, N8 (decision set)",
+  "edited": "geometry E_geo1-3 = SEQ_E_fresh 2 / 4 / 5 (W0; base SEQ_E_fresh_0_W0), E_geo4 = SEQ_D_independent_3_W0 (base _0_W0); light E_lgt1 / 2 = F0 V0 with sampled lights L1 / L2, E_lgt3 = N5 W0 with L3 (bases F0_V0 / N5_W0)"
+ },
+ "references": {
+  "T_ECRO": "primary: refs_r114, blocks of 8,192 spp of the native frame (sealed / hist 32 blocks; dev / held / edited / bases 16; CAR2 subset S00, S02, ..., S12 16 blocks), per-pixel variance of the mean from the blocks for E1, E2, HIGH, LOW, TOTAL",
+  "T_PHYSICAL": "secondary, descriptive: WL114 (Main) Stage B / WL115 full-depth physical passes (2 x 4,096 spp, K* = 24) where they exist (phys_r114; camera identity by shape-id agreement >= 98 %); none for light-edited states",
+  "camera_identity": "every item recomputes the 8 x 8 guide ids and requires equality with the reference-time record; every reference stores its camera and state and must equal the item's",
+  "qualification": "a sealed view qualifies iff its reference relative SE (sqrt(mean var_ref) / sqrt(mean ref^2), TOTAL, primary ROI) <= 0.10 x the smallest debiased primary RMSE of any decision arm realization (R3C, A, M) on the spp grid, and for each decision ROI with >= 200 pixels <= 0.10 x the smallest RMSE of that ROI at 4 spp",
+  "escalation": "precision-only, once: a non-qualifying sealed view gets 32 additional blocks (blocks 32-63, same seed rule) and its items are re-evaluated with unchanged sample seeds; views still failing are excluded and reported. No other escalation",
+  "edited_qualification": "an edited state qualifies iff (a) its reference SE <= 0.10 x the strongest conventional arm's 4-spp primary RMSE and (b) the stationary-receiver TOTAL change against its base (relative L1; geometry edits: pixels whose centre patch is unchanged and not on / within 2 px of the sphere in either state; light edits: all valid pixels) is >= 1 % and >= 10 x its reference standard error"
+ },
+ "quality": {
+  "items": "eval_r114: (checkpoint, view, spp); sealed spp grid 1, 2, 3, 4, 6, 8, 12; every other set 1, 2, 4, 8; 8 replicates; cold frames; every arm reconstructs the identical frame (paired); CAR1 every set, CAR2 the CAR2 subset",
+  "seeds": "eval family: (index // 10, (index % 10) x 10 + spp index, replicate (+500 for CAR2))",
+  "metrics": "per replicate and arm: TOTAL debiased relative HDR RMSE inputs per ROI, signed luminance bias, gradient ratio / error (silhouette, material_boundary, texture_boundary); LOW / HIGH MSE per ROI; squared-error sums per disjoint class (TOTAL / LOW / HIGH); TOTAL vs T_PHYSICAL (where present). Per item: bias^2 / variance decomposition per ROI and class (common_r111a.decompose statements). Debiased MSE = MSE - mean reference variance; never clipped in ratios (a view with non-positive debiased MSE in a denominator is reported and excluded from that ratio)",
+  "rois": "historical WL111 ROIs (primary, sss_interior, silhouette, material_boundary, control) with the contact disk generalised to the state's sphere support point (empty for a lifted sphere, gap >= 3 cm); texture_boundary (single-shape pure pixels with a sub-pixel or 4-neighbour reflectance change); descriptive cell_seam / bin_seam; shadow (T_ECRO E1 luminance <= 5 % of TOTAL). Disjoint classes in priority order: contact, sss_silhouette, geom_silhouette, sss_rim, sss_interior, texture_boundary, car_seam (patch seams), radiance_edge (|grad log luminance of T_ECRO LOW| > 0.5, evaluation-only), smooth",
+  "integrity": "graph (CUDA graph + Triton) vs eager rel. L1 <= 1e-3; reference-vs-fused operator rel. L1 <= 1e-3"
+ },
+ "statistics": {
+  "within_model": "per realization: GM over qualified sealed views of the per-view debiased MSE ratio, two-level bootstrap over views and replicates (common_r111.two_level_boot, seed 114990001), descriptive",
+  "training_level": "primary inference unit = training realization: r_k = GM over qualified sealed views of the debiased MSE ratio (paired views and frames); GM over realizations with a Student-t 95 % interval on log r_k (paired A_k / M_k: same seed). Cross-architecture comparisons (A or M vs R3C): Welch t interval on per-realization log GM_views(debiased MSE). RMSE ratio = sqrt(MSE ratio). Pixels, views and replicates are never treated as independent training runs"
+ },
+ "decision": {
+  "anchor_spp": 4,
+  "BASELINE": {
+   "QUALIFIED": "Stage A summary passes on the frozen commit; >= 10 of 14 sealed views qualify (after the escalation); >= 5 of 6 realizations of each of A, M, R3C complete with finite loss; every item passes camera identity and integrity",
+   "INCONCLUSIVE": "otherwise",
+   "strongest_conventional": "X* = the arm among R3C, A, M with the lowest realization-mean log GM debiased primary MSE at 4 spp on the qualified sealed views"
+  },
+  "MATERIAL_INFORMATION": {
+   "statistic": "M / A paired training-level ratio of debiased primary MSE at 4 spp on qualified sealed views",
+   "SUPPORTED": "GM <= 0.90 and upper95 < 1.0",
+   "LOCALIZED_SUPPORT": "not SUPPORTED; the texture_boundary ROI ratio (views with >= 200 texture-boundary pixels; same construction) has GM <= 0.90 and upper95 < 1.0; and primary upper95 <= 1.05",
+   "NOT_SUPPORTED": "neither, and primary lower95 > 0.90 (a 10 % primary gain is excluded)",
+   "INCONCLUSIVE": "otherwise",
+   "reported_always": "regional (every ROI and class), texture-boundary bias^2, silhouette / material-boundary gradients, LOW / HIGH, edited states, CAR2 transfer"
+  },
+  "QUALITY_PERFORMANCE": {
+   "candidate": "the learned arm X in {A, M} with the lower realization-mean log GM debiased primary MSE at 4 spp; anchor R3C at 4 spp; static timing regime",
+   "route_A": "some measured spp s with primary RMSE ratio X@s / R3C@4 upper95 <= 1.05, static E2E ratio <= 0.85 with bootstrap upper95 < 1.0, and decision ROIs (silhouette, sss_interior, material_boundary) RMSE ratio GM <= 1.05 and upper95 <= 1.10",
+   "route_B": "the largest measured s with static E2E(X@s) <= E2E(R3C@4): primary RMSE ratio <= 0.90 with upper95 < 1.0 and decision ROIs as in route A",
+   "contract_C": "at the routed point (else 4 spp), for every completed realization: |mean signed luminance bias| <= 1 % in primary, sss_interior, silhouette, material_boundary, control; mean silhouette gradient ratio in [0.8, 1.2]; silhouette and material_boundary RMSE ratio vs R3C@4 upper95 <= 1.05",
+   "SUPPORTED": "route A or B and contract C",
+   "FRONTIER_GAIN_BUT_QUALITY_UNQUALIFIED": "route A or B, contract C fails",
+   "NOT_SUPPORTED": "clean static timing and quality, no route",
+   "INCONCLUSIVE": "static timing not clean, or BASELINE INCONCLUSIVE"
+  },
+  "REPRESENTATION_COUPLING_OPPORTUNITY": {
+   "inputs": "X* on qualified sealed views at 4 spp, realization means: s_shadow = share of X*'s debiased TOTAL squared error in the shadow ROI; s_H = HIGH share of X*'s component squared error (HIGH' vs T_HIGH over LOW' vs T_LOW plus HIGH' vs T_HIGH); rho = GM over views with >= 1000 shadow pixels of [debiased MSE of the CAR1 primary-vertex GI readout P_gi against T_E2 + T_HIGH on the shadow ROI] / [X*'s debiased TOTAL MSE on the shadow ROI]",
+   "IDENTIFIED": "(s_shadow >= 0.20 or s_H >= 0.30) and rho <= 0.8",
+   "NO_ACTIONABLE_EVIDENCE": "(s_shadow < 0.10 and s_H < 0.15) or rho >= 1.25",
+   "UNRESOLVED": "otherwise",
+   "scope": "an opportunity assessment from a fixed post hoc witness, not a mechanism; P_gi never enters a reconstructor"
+  },
+  "absolute_safety": "contract_C above, reported for every arm; kept separate from the Main Mandatory SSS Gate"
+ },
+ "timing": {
+  "device": "RTX 5080 (Main), one timing process; no other python.exe (own and parent excluded) and median GPU utilization <= 10 % (5 samples) before and after each block; a contaminated block is repeated (<= 3 times) and recorded",
+  "arms": "R0, R3C_r0, A_r0, M_r0 (realizations of an architecture have identical cost)",
+  "static": "camera and state fixed; guides acquired once and cached; per round and arm: native frame (frame9_dev) + reconstruction (CUDA graph; R3C fused eager) to a resident HDR output, synchronized wall time; 5 warm-up rounds, 30 interleaved rounds per spp in shuffled arm order (random.Random(seed(timing, ...)))",
+  "moving": "camera alternates between two cameras every frame: guide acquisition every frame (R3C 8 x 8; A 4 x 4 geometry; M 4 x 4 geometry + material) + frame + reconstruction",
+  "edit": "geometry alternates F0 <-> SEQ_A_lift_3 every frame: native regeneration (scene context + CarState.regenerate) + guides + frame + reconstruction; regeneration reported separately (unoptimized contract, never attributed to the reconstructor)",
+  "components": "medians of frame, geometry guides (4 x 4, 8 x 8), material increment, reconstruction, regeneration phases, host-device traffic; torch peak memory per arm; nvidia-smi clocks / power / temperature before and after",
+  "spp": [
+   1,
+   2,
+   3,
+   4,
+   6,
+   8,
+   12
+  ]
+ },
+ "lr3": {
+  "plan": "bounded practical-scene stage only if the reconstructor input contract is defined there",
+  "pre_declared_blocker_check": "A / M / R3C consume 9 per-shape coverage channels whose identities are the SSS fixture's shape ids (floor, 5 room surfaces, sphere, box A, box B). The LR3 scene (living-room-3, WL114C VDEN F, Mitsuba 3.6.4 TransGI stack) has a different, larger shape set with no corresponding identities; any mapping would be a new input-contract decision, not transfer, and LR3-specific training would need a new LR3 training set under that new contract. Unless a contract-preserving mapping exists, LR3 is recorded as blocked with this reason; the CAR fixture experiment is complete without it"
+ },
+ "stage_B": "descriptive development diagnostics (stageB_r114): native variance structure, fixed-operator information witness (K_iso / K_geo / K_geoalb), texture-edge visibility, T_ECRO vs T_PHYSICAL. Nothing in it selects or tunes a descriptor, arm, threshold or rule",
+ "stop": "authentication / equivalence / component / camera-identity failure; material information not exposable without changing transport; unqualifiable quality evidence; resources",
+ "not_authorised": "modifying or pushing ecro_lr3_adapter; changing CAR weights / tables; SSS gate repair; HIGH refinement; table smoothing; rescuing WL113; ECRO-native predictor features; C1; temporal history; capacity expansion; descriptor or loss sweeps; seed selection; relaxing criteria; adoption; a successor batch"
+}
