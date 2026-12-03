@@ -11,7 +11,7 @@ import numpy as np
 
 import common_r116 as C
 
-ROIS = ("all", "transport_boundary", "tb_high", "tb_low", "silhouette", "material_boundary", "texture_boundary", "sss_interior",
+ROIS = ("primary", "all", "transport_boundary", "tb_high", "tb_low", "silhouette", "material_boundary", "texture_boundary", "sss_interior",
         "contact", "mixed_coverage", "shadow", "cls_sss_rim", "cls_sss_silhouette", "cls_car_seam", "cls_smooth",
         "cls_texture_boundary", "cls_silhouette", "cls_fine_geometry", "cls_light_boundary", "light_boundary")
 
@@ -81,7 +81,7 @@ def main(scene, ev):
     out["beta"] = {a: {roi: np.mean(np.asarray(v), 0).tolist() for roi, v in rois.items()} for a, rois in beta.items()}
     C.write(C.OUT / "stageE" / f"devan_{scene}_{ev}.json", out)
     for a in arms:
-        print(a, {roi: round(res.get(f"{a}|total|{roi}", {}).get("mse_ratio", float("nan")), 3) for roi in ("all", "transport_boundary", "silhouette", "texture_boundary", "cls_car_seam", "cls_sss_rim")})
+        print(a, {roi: round(res.get(f"{a}|total|{roi}", {}).get("mse_ratio", float("nan")), 3) for roi in ("primary", "transport_boundary", "silhouette", "material_boundary", "texture_boundary", "mixed_coverage", "cls_car_seam", "cls_sss_rim", "cls_texture_boundary", "cls_light_boundary")})
         print("   high", {roi: round(res.get(f"{a}|high|{roi}", {}).get("mse_ratio", float("nan")), 3) for roi in ("all", "transport_boundary", "tb_high")})
     print("DEVAN_DONE", scene, len(items))
 

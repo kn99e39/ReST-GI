@@ -146,3 +146,55 @@ def field(z_rgb, w, luma):
     mrgb = (z_rgb * w[:, None]).sum(0) / nn_
     feat = torch.cat([torch.log1p(mrgb.clamp(min=0)), sig[None]], 0)
     return {"feat": feat, "mu": mu, "sig": sig, "valid": (n > 0).float()}
+
+
+class GraphT:
+    """CUDA graph of one TNet (inference only; run_t statements with the fused operator; equality tested). Any H x W."""
+
+    def __init__(self, net, H=512, W=512):
+        self.net = net.to(memory_format=torch.channels_last)
+        z = lambda *sh: torch.zeros(*sh, dtype=torch.float32, device="cuda")
+        self.lo, self.hi = z(3, H, W), z(3, H, W)
+        self.scf, self.normal, self.depth = z(9, H, W), z(3, H, W), z(H, W)
+        self.alb, self.alb_std = z(3, H, W), z(H, W)
+        self.xf, self.mu, self.sig, self.val = z(NX, H, W), z(H, W), z(H, W), z(H, W)
+        self.par = z(1)
+        self.out_lo, self.out_hi = z(3, H, W), z(3, H, W)
+        self.H, self.W = H, W
+        s = torch.cuda.Stream()
+        s.wait_stream(torch.cuda.current_stream())
+        with torch.no_grad():
+            with torch.cuda.stream(s):
+                for _ in range(2):
+                    self._body()
+            torch.cuda.current_stream().wait_stream(s)
+            self.g = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(self.g):
+                self._body()
+        torch.cuda.synchronize()
+
+    def _body(self):
+        H, W = self.H, self.W
+        ess = self.par.view(1, 1, 1, 1).expand(1, 1, H, W)
+        d = RU.desc_m(self.alb[None], self.alb_std[None, None])
+        x = features_t(self.lo[None], self.hi[None], self.scf[None], self.normal[None], self.depth[None, None], ess, d, self.xf[None])
+        with torch.autocast("cuda", dtype=torch.float16):
+            logits, beta = self.net(x.contiguous(memory_format=torch.channels_last))
+        lg = modulate(logits, beta.float(), self.mu[None, None], self.sig[None, None], self.val[None, None])
+        lo, hi = RC.spatial_fused(self.lo[None], self.hi[None], lg)
+        self.out_lo.copy_(lo[0])
+        self.out_hi.copy_(hi[0])
+
+    @torch.no_grad()
+    def run(self, low, high, spp, g, xd):
+        self.par.fill_(float(spp))
+        self.lo.copy_(low)
+        self.hi.copy_(high)
+        for k in ("scf", "normal", "depth", "alb", "alb_std"):
+            getattr(self, k).copy_(g[k])
+        self.xf.copy_(xd["feat"])
+        self.mu.copy_(xd["mu"])
+        self.sig.copy_(xd["sig"])
+        self.val.copy_(xd["valid"])
+        self.g.replay()
+        return self.out_lo, self.out_hi

@@ -157,3 +157,82 @@ if __name__ == "__main__":
     ap.add_argument("--only", nargs="*")
     a = ap.parse_args()
     main(a.only)
+
+
+def guide_pass_x(lr3, cam, res, nsub, xname, table=None, sens=None, fused=True):
+    """Online acquisition on LR3: lr3_r115.LR3.guide_pass statements (material, SCF-9) + the TCK descriptor from the same primary
+    hits (R1 / R1D: the patch query and one table gather per sub-sample, the pt114a.Ctx.surface validity / facing rule; edir: KLIGHT
+    emitter samples). Checked against guide_pass + desc_pass_lr3 (guides bitwise, field bitwise)."""
+    import lr3_r115 as A
+    import recon_r116 as R6
+    import surf_r115 as SF
+    P, mi, dr, F, U, I32 = A.P, A.mi, A.dr, A.F, A.U, A.I32
+    W, H = res
+    sens = sens or A.sensor(cam, res)
+    n = W * H
+    m = nsub * nsub
+    lane = dr.arange(U, n * m)
+    pix = lane % n
+    sub = lane // n
+    jx = (F(sub % nsub) + 0.5) / nsub
+    jy = (F(sub // nsub) + 0.5) / nsub
+    pos = mi.Point2f((F(pix % W) + jx) / W, (F(pix // W) + jy) / H)
+    ray, _ = sens.sample_ray(0.0, 0.5, pos, mi.Point2f(0.5, 0.5))
+    ray = mi.Ray3f(ray)
+    si = lr3.scene.ray_intersect(ray, mi.Bool(True))
+    ok = si.is_valid()
+    key = lr3.shape_key(si)
+    d = ray.d
+    nn = dr.select(dr.dot(si.n, d) > 0, -si.n, si.n)
+    lanes = {"ok": dr.select(ok, F(1.), F(0.)), "t": dr.select(ok, si.t, 0.)}
+    for q, comp in enumerate((nn.x, nn.y, nn.z)):
+        lanes[f"n{q}"] = dr.select(ok, comp, 0.)
+    a = si.bsdf().eval_diffuse_reflectance(si, ok)
+    for c, comp in enumerate((a.x, a.y, a.z)):
+        lanes[f"a{c}"] = dr.select(ok, comp, 0.)
+    ctx = lr3.ctx
+    if xname is not None:                       # pt114a.Ctx.surface rule on the same hit: patch record, facing flip
+        sid = ctx.shape_id(si)
+        pid, front = ctx.patch_of(si, sid, -d)
+        okp = ok & (pid >= 0)
+        si.n = dr.select(front, si.n, -si.n)
+        si.sh_frame = mi.Frame3f(dr.select(front, si.sh_frame.n, -si.sh_frame.n))
+        si.wi = si.to_local(-d)
+    if xname in ("R1", "R1D"):
+        fr = okp & (si.wi.z > 1e-6)
+        p = U(dr.maximum(pid, 0))
+        bn = ctx.bin_of(*[dr.dot(-d, v) for v in ctx.patch_frame(p)])
+        i3 = (p * P.NB + bn) * 3
+        lanes["xw"] = dr.select(fr, F(1.), F(0.))
+        for c in range(3):
+            lanes[f"x{c}"] = dr.select(fr, dr.gather(F, table, i3 + c, fr), 0.)
+    elif xname == "edir":
+        E = [F(0.), F(0.), F(0.)]
+        for j in range(KLIGHT):
+            vv = F(sub) * 0.6180339887 + (j + 0.5) * 0.7548776662
+            u = mi.Point2f((F(sub) + (j + 0.5) / KLIGHT) / m, vv - dr.floor(vv))
+            ds, ew = lr3.scene.sample_emitter_direction(si, u, True, okp)
+            cosv = dr.maximum(dr.dot(si.n, ds.d), 0.)
+            on = okp & (ds.pdf > 0)
+            for c, ch in enumerate((ew.x, ew.y, ew.z)):
+                E[c] = E[c] + dr.select(on, ch * cosv, 0.) * (1.0 / KLIGHT)
+        lanes["xw"] = dr.select(okp, F(1.), F(0.))
+        for c in range(3):
+            lanes[f"x{c}"] = E[c]
+    names = sorted(lanes)
+    dr.eval([lanes[k] for k in names], key)
+    dr.sync_thread()
+    L = {k: lanes[k].torch().view(m, H, W) for k in names}
+    keys = key.torch().view(m, H, W).to(torch.int32).contiguous()
+    cnt = L["ok"].sum(0)
+    w = cnt.clamp(min=1.0)
+    g = {"keys": keys, "normal": torch.stack([L[f"n{q}"].sum(0) for q in range(3)]) / w, "depth": L["t"].sum(0) / w, "valid_frac": cnt / m}
+    g["scf"] = SF.scf(keys, fused=fused)
+    alb = torch.stack([L[f"a{c}"] for c in range(3)], 1)
+    g["alb"] = alb.sum(0) / w
+    lum = (alb * torch.as_tensor(C.LUMA, dtype=alb.dtype, device=alb.device).view(1, 3, 1, 1)).sum(1)
+    mean_l = lum.sum(0) / w
+    g["alb_std"] = ((lum * lum).sum(0) / w - mean_l * mean_l).clamp(min=0).sqrt() * (cnt > 0)
+    if xname is not None:
+        g["x"] = R6.field(torch.stack([L[f"x{c}"] for c in range(3)], 1), L["xw"], C.LUMA)
+    return g

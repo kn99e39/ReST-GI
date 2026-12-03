@@ -106,3 +106,73 @@ class Ctx116(R5.Ctx115):
 def rgb(dsc, name):
     import torch
     return torch.stack([dsc[f"{name}{c}"] for c in range(3)], 1)          # (m, 3, H, W)
+
+
+class Ctx116X(Ctx116):
+    """Online acquisition: the WL115 guide pass (rt_r115.Ctx115.guide_pass_u statements) with the TCK descriptor computed from
+    the same primary hits in the same pass (no second ray pass): R1 / R1D add the event-1 query and one table gather per
+    sub-sample; edir adds one shadow ray per light per sub-sample. Used for timing and checked against desc_pass + guide_pass_u
+    (guides bitwise, descriptor field bitwise)."""
+
+    def guide_pass_x(self, cam, nsub, xname, rep=None, lights=None, fused=True):
+        import torch
+        import recon_r116 as R6
+        import surf_r115 as SF
+        ray, m = self.lattice_rays(cam, nsub)
+        d = ray.d
+        si = self.scene.ray_intersect(ray, mi.Bool(True))
+        ok = si.is_valid()
+        sid = dr.select(ok, U(self.shape_id(si)), U(15))
+        nn = dr.select(dr.dot(si.n, d) > 0, -si.n, si.n)
+        lanes = {"ok": dr.select(ok, F(1.), F(0.)), "t": dr.select(ok, si.t, 0.)}
+        for q, comp in enumerate((nn.x, nn.y, nn.z)):
+            lanes[f"n{q}"] = dr.select(ok, comp, 0.)
+        pid, bn = self.patch_bin(si, dr.minimum(sid, U(8)), -d)
+        mid = dr.gather(U, self.PMATU, pid, ok)
+        for c in range(3):
+            lanes[f"a{c}"] = dr.select(ok, dr.gather(F, self.ALBF, mid * 3 + c, ok), 0.)
+        if xname in ("R1", "R1D"):
+            wi = si.to_local(-d)
+            front = ok & (wi.z > 1e-6)
+            a, b = self.subcoord(si, pid)
+            v = self.lookup(rep, {"pid": pid, "bin": bn, "a": a, "b": b, "w": mi.Vector3f(-d), "act": front})
+            lanes["xw"] = dr.select(front, F(1.), F(0.))
+            for c in range(3):
+                lanes[f"x{c}"] = dr.select(front, v[c], 0.)
+        elif xname == "edir":
+            E = [F(0.), F(0.), F(0.)]
+            for l in range(lights.n):
+                dl = lights.pos[l] - si.p
+                d2 = dr.squared_norm(dl)
+                wl = dl / dr.maximum(dr.sqrt(d2), 1e-12)
+                cosv = dr.dot(nn, wl)
+                on = ok & (cosv > 1e-6) & (dr.dot(-wl, lights.axis[l]) > lights.cc[l])
+                sray, sing = self.spawn_to(si, lights.pos[l])
+                on = on & ~sing
+                vis = on & ~self.scene.ray_test(sray, on)
+                g_ = dr.select(vis, cosv / dr.maximum(d2, 1e-12), 0.)
+                for c, ch in enumerate((lights.rgb[l].x, lights.rgb[l].y, lights.rgb[l].z)):
+                    E[c] = E[c] + g_ * ch
+            lanes["xw"] = lanes["ok"]
+            for c in range(3):
+                lanes[f"x{c}"] = E[c]
+        keys_ = sorted(lanes)
+        dr.eval([lanes[k] for k in keys_], sid)
+        dr.sync_thread()
+        L = {k: lanes[k].torch().view(m, RES, RES) for k in keys_}
+        sidt = sid.torch().view(m, RES, RES)
+        okb = L["ok"] > 0
+        cnt = L["ok"].sum(0)
+        w = cnt.clamp(min=1.0)
+        g = {"normal": torch.stack([L[f"n{q}"].sum(0) for q in range(3)]) / w, "depth": L["t"].sum(0) / w, "valid_frac": cnt / m}
+        keys = torch.where(okb, sidt.to(torch.int32), torch.full_like(sidt, -1, dtype=torch.int32)).contiguous()
+        g["keys"] = keys
+        g["scf"] = SF.scf(keys, fused=fused)
+        alb = torch.stack([L[f"a{c}"] for c in range(3)], 1)
+        g["alb"] = alb.sum(0) / w
+        lum = (alb * torch.as_tensor(C.LUMA, dtype=alb.dtype, device=alb.device).view(1, 3, 1, 1)).sum(1)
+        mean_l = lum.sum(0) / w
+        g["alb_std"] = ((lum * lum).sum(0) / w - mean_l * mean_l).clamp(min=0).sqrt() * (cnt > 0)
+        if xname is not None:
+            g["x"] = R6.field(torch.stack([L[f"x{c}"] for c in range(3)], 1), L["xw"], C.LUMA)
+        return g
