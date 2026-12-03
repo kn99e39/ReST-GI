@@ -24,4 +24,8 @@ call %R%\py116.cmd %R%\log_timing_sss.log timing_r116.py --scene sss
 call %R%\pyl3_116.cmd %R%\log_timing_lr3.log timing_r116.py --scene lr3
 echo DONE > %R%\timing.status
 call %R%\py116.cmd %R%\log_analyze.log analyze_r116.py
+call %R%\py116.cmd %R%\log_vis_sss.log vis_r116.py --scene sss
+call %R%\pyl3_116.cmd %R%\log_vis_lr3.log vis_r116.py --scene lr3
+call %R%\py116.cmd %R%\log_figs.log figs_r116.py C:\Projects\rep116\figs116
+call %R%\py116.cmd %R%\log_package.log package_r116.py
 echo DONE > %R%\final.status
