@@ -1,0 +1,767 @@
+{
+ "pure_same_vs_pure_different": {
+  "description": "p pure a, q pure a  vs  p pure a, q pure b",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "cover_p": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    1.0,
+    0.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "cover_p": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": true,
+  "wl114_separates": true
+ },
+ "mixed_same_vs_mixed_different_participants": {
+  "description": "p {a 8, b 8}, q {a 8, b 8}  vs  p {a 8, b 8}, q {c 8, d 8}: identical coverage fractions, different participants",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": true,
+  "wl114_separates": true
+ },
+ "mixed_in_isolation_absolute_identity": {
+  "description": "a whole neighbourhood of {a 8, b 8}  vs  of {c 8, d 8}: only absolute identities differ",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "SCF-9 is identity-free by construction: it cannot tell which surfaces, only whether they are shared",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": false,
+  "wl114_separates": true
+ },
+ "adjacent_sharing_one_component": {
+  "description": "p {a 8, b 8}, q {a 8, c 8}  vs  p {a 8, b 8}, q {c 8, d 8}",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.25,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.5,
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": true,
+  "wl114_separates": true
+ },
+ "three_surfaces_in_footprint": {
+  "description": "p {a 6, b 5, c 5}  vs  p {a 8, b 8} (q pure a)",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    0.335938,
+    0.375,
+    0.335938,
+    0.335938,
+    0.335938,
+    0.335938,
+    0.335938,
+    0.335938
+   ],
+   "cover_p": [
+    0.0,
+    0.375,
+    0.3125,
+    0.3125,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "exercises the exact fallback of the fused kernel (more than two surfaces)",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": true,
+  "wl114_separates": true
+ },
+ "sixteen_surfaces_in_footprint": {
+  "description": "p 16 different surfaces (ids 10..25)  vs  p {a 8, b 8}",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    0.0625,
+    0.0,
+    0.0625,
+    0.0625,
+    0.0625,
+    0.0625,
+    0.0625,
+    0.0625
+   ],
+   "cover_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "ids >= 9: WL114 drops them (coverage sums to 0); SCF-9 keeps v = 1 and S = 1/16",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": true,
+  "wl114_separates": true
+ },
+ "texture_boundary_inside_one_shape": {
+  "description": "p pure a, q pure a with a different albedo (texture edge)",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "cover_p": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "surface keys are equal: neither interface sees a texture edge; it is carried by the material descriptor"
+ },
+ "miss_background": {
+  "description": "p {a 8, miss 8}, q all miss  vs  p pure a, q pure a",
+  "situation_1": {
+   "scf_p": [
+    0.5,
+    0.25,
+    0.0,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25,
+    0.25
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "cover_p": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": true,
+  "wl114_separates": true
+ },
+ "arbitrary_relabeling": {
+  "description": "the same physical field with ids a, b relabeled to c, d (bijection)",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "WL114 coverage slots change (its input changes); SCF-9 is identical",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5,
+    0.5
+   ],
+   "cover_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.5,
+    0.5,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": false,
+  "wl114_separates": true
+ },
+ "more_than_nine_scene_surfaces": {
+  "description": "p pure id 12  vs  p pure id 3",
+  "situation_1": {
+   "scf_p": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "cover_p": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "note": "WL114 has no slot for id 12 (needs a channel-count change); SCF-9 identical",
+  "situation_2": {
+   "scf_p": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "cover_p": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cover_q": [
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "scf_separates": false,
+  "wl114_separates": true
+ },
+ "same_surface_across_occluder": {
+  "description": "row: a | occluder b of width w | a; the a pixel adjacent to the occluder; WL114 sees slot a on both sides at any distance (inside its receptive field); SCF-9 relates them only at ring radii 2 / 4 / 8 (w < r)",
+  "rows": {
+   "w1": {
+    "Rg2": 1.0,
+    "Rg4": 1.0,
+    "Rg8": 1.0,
+    "sees_other_side_at_radius": [
+     2,
+     4,
+     8
+    ]
+   },
+   "w3": {
+    "Rg2": 0.625,
+    "Rg4": 1.0,
+    "Rg8": 1.0,
+    "sees_other_side_at_radius": [
+     4,
+     8
+    ]
+   },
+   "w7": {
+    "Rg2": 0.625,
+    "Rg4": 0.625,
+    "Rg8": 1.0,
+    "sees_other_side_at_radius": [
+     8
+    ]
+   },
+   "w12": {
+    "Rg2": 0.625,
+    "Rg4": 0.625,
+    "Rg8": 0.625,
+    "sees_other_side_at_radius": []
+   }
+  }
+ },
+ "mesh_split": {
+  "description": "one physical surface split into two meshes (two keys)",
+  "note": "SCF-9 treats the parts as different surfaces (A = 0 across the split): correspondence is at the renderer's shape granularity; WL114 likewise if the parts get different shape ids"
+ }
+}

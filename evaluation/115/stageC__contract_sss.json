@@ -1,0 +1,89 @@
+{
+ "guides": {
+  "F0_V0": {
+   "cover": true,
+   "normal": true,
+   "depth": true,
+   "valid_frac": true,
+   "alb": true,
+   "alb_std": true,
+   "scf_fused_eq_ref": true,
+   "cover_from_keys": true,
+   "overflow_frac": 1.52587890625e-05
+  },
+  "F0_H1": {
+   "cover": true,
+   "normal": true,
+   "depth": true,
+   "valid_frac": true,
+   "alb": true,
+   "alb_std": true,
+   "scf_fused_eq_ref": true,
+   "cover_from_keys": true,
+   "overflow_frac": 1.9073486328125e-05
+  },
+  "F4_W0": {
+   "cover": true,
+   "normal": true,
+   "depth": true,
+   "valid_frac": true,
+   "alb": true,
+   "alb_std": true,
+   "scf_fused_eq_ref": true,
+   "cover_from_keys": true,
+   "overflow_frac": 1.52587890625e-05
+  },
+  "N5_W0": {
+   "cover": true,
+   "normal": true,
+   "depth": true,
+   "valid_frac": true,
+   "alb": true,
+   "alb_std": true,
+   "scf_fused_eq_ref": true,
+   "cover_from_keys": true,
+   "overflow_frac": 7.62939453125e-06
+  }
+ },
+ "relabel": {
+  "relabel_0": {
+   "scf_identical": true,
+   "u_output_identical": true,
+   "wl114_cover_changed": true,
+   "m_output_change_rel_l1": 0.002537334570661187
+  },
+  "relabel_1": {
+   "scf_identical": true,
+   "u_output_identical": true,
+   "wl114_cover_changed": true,
+   "m_output_change_rel_l1": 0.0059341127052903175
+  },
+  "relabel_2": {
+   "scf_identical": true,
+   "u_output_identical": true,
+   "wl114_cover_changed": true,
+   "m_output_change_rel_l1": 0.0064436946995556355
+  }
+ },
+ "camera": {
+  "revisit_identical": true,
+  "cameras_differ": true
+ },
+ "geometry": {
+  "revisit_identical": true,
+  "states_differ": true,
+  "key_changed_px": 20629,
+  "scf_changed_px": 43733,
+  "scf_changes_within_reach": true
+ },
+ "recon": {
+  "constant_preserved": 4.832809281651862e-07,
+  "hdr_constant_preserved": 7.031250106592779e-07,
+  "nonneg": true,
+  "history_free_repeat_identical": true,
+  "graph_vs_eager_rel_l1": 0.0,
+  "ref_vs_fused_rel_l1": 7.71681385458578e-08,
+  "total_is_sum": true
+ },
+ "pass": true
+}

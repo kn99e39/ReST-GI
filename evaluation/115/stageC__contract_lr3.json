@@ -1,0 +1,156 @@
+{
+ "identity": {
+  "checkpoints": {
+   "VDEN_F_10202": {
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4",
+    "equal_manifest": true
+   },
+   "VDEN_F_10203": {
+    "sha256": "cb785924acb264a779248cf398521b12c532835ee900701457ce36c7b7ca86ed",
+    "equal_manifest": true
+   },
+   "VDEN_F_10208": {
+    "sha256": "aaad4ba6cae59b586f1c7b9b0460ed10dc3d3c34d773c5e04aac60b80bc7439f",
+    "equal_manifest": true
+   }
+  },
+  "sources": {
+   "experiments/ecro_lr3_114a/analyze114a.py": true,
+   "experiments/ecro_lr3_114a/eval114a.py": true,
+   "experiments/ecro_lr3_114a/fig114a.py": true,
+   "experiments/ecro_lr3_114a/gen114a.py": true,
+   "experiments/ecro_lr3_114a/gen114a_par.py": true,
+   "experiments/ecro_lr3_114a/pt114a.py": true,
+   "experiments/ecro_lr3_114a/qual114a.py": true,
+   "experiments/ecro_lr3_114a/train114a.py": true,
+   "experiments/ecro_lr3_114c/analyze114c.py": true,
+   "experiments/ecro_lr3_114c/dark114c.py": true,
+   "experiments/ecro_lr3_114c/eval114c.py": true,
+   "experiments/ecro_lr3_114c/fig114c.py": true,
+   "experiments/ecro_lr3_114c/gate114c.py": true,
+   "experiments/ecro_lr3_114c/hp114c.py": true,
+   "experiments/ecro_lr3_114c/loss114c.py": true,
+   "experiments/ecro_lr3_114c/package114c.py": true,
+   "experiments/ecro_lr3_114c/prep114c.py": true,
+   "experiments/ecro_lr3_114c/test114c.py": true,
+   "experiments/ecro_lr3_114c/train114c.py": true,
+   "experiments/ecro86/model86.py (shared, unchanged since import)": true,
+   "experiments/ecro86/scene86.py (shared, unchanged since import)": true,
+   "experiments/ecro_lr3_102/train102.py (shared, unchanged since import)": true,
+   "experiments/ecro_lr3_102/mesh102.py (shared, unchanged since import)": true
+  },
+  "table": {
+   "checkpoint": "C:\\Projects\\ReST-GI\\results\\ecro_lr3_114c\\server\\VDEN\\F_10202\\model.pt",
+   "checkpoint_sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4",
+   "geometry_sha256": "03090930061ec7756ec192c6c7017dacced3bd21aea8cb944930fac19353f8a0",
+   "xml": "C:\\Users\\dna10\\TransGI-Reproduction-data\\scenes\\living-room-3\\scene_transgi.xml",
+   "xml_sha256": "bd0625790c507d68258e957ca2a5fb198e1ef79b0a2fa18295ef4ef571e77922",
+   "table_rel_l1_vs_wl114c_stored": 1.2591239340054017e-07,
+   "table_max_abs_vs_stored": 1.8700957298278809e-06,
+   "source_rel_l1_vs_stored": 2.0950754731074994e-07,
+   "patches": 8051,
+   "shapes": [
+    "Vase_0001",
+    "Vase_0002",
+    "Vase_0003",
+    "Vase_0004",
+    "Twigs",
+    "Fruits",
+    "Picture",
+    "WhitePaint_0001",
+    "WhitePaint_0002",
+    "WhitePaint_0003",
+    "WhitePaint_0004",
+    "Sofa_0001",
+    "Cushions_0001",
+    "Cushions_0002",
+    "Sofa_0002",
+    "Sofa_0003",
+    "Legs_0001",
+    "Cushions_0003",
+    "WhitePaint_0005",
+    "Legs_0002",
+    "Floor",
+    "Walls",
+    "Rug",
+    "WhitePaint_0006",
+    "_unnamed_20"
+   ],
+   "finite": true,
+   "min": 3.74354384906979e-15,
+   "table_sha256": "605c3faf9111bec5f4749dc0871df3df0968853598c4c1b3e461440823b49fca"
+  },
+  "pass": true
+ },
+ "native": {
+  "adapter_vs_native_max_abs": 0.0,
+  "adapter_equals_native": true,
+  "native_repeat_identical": true,
+  "zero_table_high_zero": true,
+  "zero_table_low_unchanged": true,
+  "component_means": {
+   "e1": 0.08012645786384583,
+   "e2": 0.08605485981339482,
+   "hl": 0.2971264920350093
+  }
+ },
+ "relabel": {
+  "relabel_0": {
+   "scf_identical": true,
+   "u_output_identical": true
+  },
+  "relabel_1": {
+   "scf_identical": true,
+   "u_output_identical": true
+  },
+  "relabel_2": {
+   "scf_identical": true,
+   "u_output_identical": true
+  }
+ },
+ "dims": {
+  "lr3_shapes": 25,
+  "visible_keys_LT00": 10,
+  "scf_channels": 9,
+  "stem_in_channels": 24,
+  "params": 216214,
+  "sss_fixture_shapes": 9
+ },
+ "camera": {
+  "revisit_identical": true,
+  "cameras_differ": true
+ },
+ "objects": {
+  "shapes_before": 25,
+  "shapes_after": 26,
+  "keys_identical": true,
+  "scf_identical": true,
+  "material_identical": true
+ },
+ "material": {
+  "diffuse_pixels": 36485,
+  "edr_vs_pi_eval_max_rel": 5.960464477539063e-08,
+  "ok": true,
+  "texture_variation": {
+   "Picture": {
+    "pixels": 0,
+    "alb_lum_std_over_pixels": null
+   },
+   "Cushions_0001": {
+    "pixels": 0,
+    "alb_lum_std_over_pixels": null
+   },
+   "Floor": {
+    "pixels": 15298,
+    "alb_lum_std_over_pixels": 0.10699602023476402
+   }
+  }
+ },
+ "recon": {
+  "constant_preserved": 6.443745519391086e-07,
+  "nonneg": true,
+  "graph_vs_eager_rel_l1": 0.0,
+  "overflow_frac_LT00": 4.774305853061378e-05
+ },
+ "pass": true
+}

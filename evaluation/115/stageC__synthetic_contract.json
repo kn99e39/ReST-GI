@@ -1,0 +1,148 @@
+{
+ "permutation_and_scene_count": {
+  "2": {
+   "ref_invariant": true,
+   "fused_invariant": true,
+   "fused_eq_ref": true,
+   "channels": 9
+  },
+  "9": {
+   "ref_invariant": true,
+   "fused_invariant": true,
+   "fused_eq_ref": true,
+   "channels": 9
+  },
+  "25": {
+   "ref_invariant": true,
+   "fused_invariant": true,
+   "fused_eq_ref": true,
+   "channels": 9
+  },
+  "200": {
+   "ref_invariant": true,
+   "fused_invariant": true,
+   "fused_eq_ref": true,
+   "channels": 9
+  },
+  "5000": {
+   "ref_invariant": true,
+   "fused_invariant": true,
+   "fused_eq_ref": true,
+   "channels": 9
+  }
+ },
+ "cases_fused_eq_ref": true,
+ "degenerate": {
+  "all_one_surface": {
+   "min": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "max": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "all_miss": {
+   "min": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "max": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "cost_vs_local_complexity": {
+  "m16_ovf0.0": {
+   "measured_overflow_frac": 0.0,
+   "ms_median": 0.139899999339832,
+   "extra_peak_MB": 128.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m16_ovf0.001": {
+   "measured_overflow_frac": 0.0009307861328125,
+   "ms_median": 0.6811999992351048,
+   "extra_peak_MB": 128.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m16_ovf0.01": {
+   "measured_overflow_frac": 0.009441375732421875,
+   "ms_median": 2.918600002885796,
+   "extra_peak_MB": 128.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m16_ovf0.1": {
+   "measured_overflow_frac": 0.09360504150390625,
+   "ms_median": 3.5089500015601516,
+   "extra_peak_MB": 128.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m16_ovf1.0": {
+   "measured_overflow_frac": 0.9375,
+   "ms_median": 3.3459999976912513,
+   "extra_peak_MB": 128.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m64_ovf0.0": {
+   "measured_overflow_frac": 0.10393524169921875,
+   "ms_median": 40.56799999671057,
+   "extra_peak_MB": 512.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m64_ovf0.001": {
+   "measured_overflow_frac": 0.10472869873046875,
+   "ms_median": 39.02265000215266,
+   "extra_peak_MB": 512.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m64_ovf0.01": {
+   "measured_overflow_frac": 0.11242294311523438,
+   "ms_median": 38.506150001921924,
+   "extra_peak_MB": 512.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m64_ovf0.1": {
+   "measured_overflow_frac": 0.18702316284179688,
+   "ms_median": 38.53880000315257,
+   "extra_peak_MB": 512.00048828125,
+   "buffers_MB": 15.0
+  },
+  "m64_ovf1.0": {
+   "measured_overflow_frac": 0.9375,
+   "ms_median": 38.70529999767314,
+   "extra_peak_MB": 512.00048828125,
+   "buffers_MB": 15.0
+  }
+ },
+ "memory_rule": "fixed: keys m x H x W int32 (the guide pass's own buffer) + compact 6 x H x W int32 + output 9 x H x W fp32; independent of the number of scene surfaces; work per pixel 28 pairs x (4 slot compares, or m^2 when a footprint involved holds more than two surfaces)"
+}

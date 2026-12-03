@@ -1,0 +1,4070 @@
+{
+ "perms": {
+  "relabel_1": [
+   1,
+   5,
+   8,
+   2,
+   7,
+   6,
+   3,
+   4,
+   0
+  ],
+  "relabel_2": [
+   3,
+   0,
+   6,
+   1,
+   7,
+   8,
+   5,
+   4,
+   2
+  ],
+  "relabel_3": [
+   6,
+   0,
+   3,
+   8,
+   5,
+   2,
+   7,
+   1,
+   4
+  ],
+  "sphere_mv": [
+   6,
+   1,
+   2,
+   3,
+   4,
+   5,
+   0,
+   7,
+   8
+  ]
+ },
+ "views": {
+  "F1_W0": {
+   "var_ref": {
+    "primary": 8.662606940229654e-06,
+    "sss_interior": 9.109136627006548e-06,
+    "silhouette": 9.476391599531003e-06,
+    "material_boundary": 9.09741233843049e-06,
+    "texture_boundary": 4.699295797350762e-06
+   },
+   "ref2": {
+    "primary": 9.22480629276456,
+    "sss_interior": 3.7208210888202804,
+    "silhouette": 10.226895577129044,
+    "material_boundary": 10.91319908225423,
+    "texture_boundary": 5.928944706727039
+   },
+   "n": {
+    "primary": 258801,
+    "sss_interior": 47068,
+    "silhouette": 789,
+    "material_boundary": 368,
+    "texture_boundary": 380
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.0011954508525716817,
+      "sss_interior": 0.0012525268178379353,
+      "silhouette": 0.016190017886520112,
+      "material_boundary": 0.031044663682239786,
+      "texture_boundary": 0.0035462320175967833
+     },
+     "collapse": {
+      "primary": 0.0017827091048279577,
+      "sss_interior": 0.0013375644714702947,
+      "silhouette": 0.07625116023316722,
+      "material_boundary": 0.042997230268207925,
+      "texture_boundary": 0.005109672977017569
+     },
+     "relabel_1": {
+      "primary": 0.0031368577179508327,
+      "sss_interior": 0.001957036824656411,
+      "silhouette": 0.08005713282931043,
+      "material_boundary": 0.04975279514244538,
+      "texture_boundary": 0.008447682113676977
+     },
+     "relabel_2": {
+      "primary": 0.004872184458106867,
+      "sss_interior": 0.0047971943788979845,
+      "silhouette": 0.0868502765024847,
+      "material_boundary": 0.04034963018281252,
+      "texture_boundary": 0.011081324525766344
+     },
+     "relabel_3": {
+      "primary": 0.005252360158385815,
+      "sss_interior": 0.0027057336788254625,
+      "silhouette": 0.13104558949404843,
+      "material_boundary": 0.046645857910641485,
+      "texture_boundary": 0.010046612202139444
+     },
+     "sphere_mv": {
+      "primary": 0.004520005124403042,
+      "sss_interior": 0.0015425244917407397,
+      "silhouette": 0.11892292919350643,
+      "material_boundary": 0.03608197920505557,
+      "texture_boundary": 0.007272205078924443
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.0011861637385830045,
+      "sss_interior": 0.0011262285537523165,
+      "silhouette": 0.013952334904249629,
+      "material_boundary": 0.031168137640891734,
+      "texture_boundary": 0.002969013807814001
+     },
+     "collapse": {
+      "primary": 0.0030525006086419373,
+      "sss_interior": 0.0020517676052495925,
+      "silhouette": 0.08878209376299907,
+      "material_boundary": 0.06940402210802589,
+      "texture_boundary": 0.016691466083815464
+     },
+     "relabel_1": {
+      "primary": 0.002223236384150217,
+      "sss_interior": 0.0015272571492341294,
+      "silhouette": 0.06781663376246248,
+      "material_boundary": 0.024973572274252835,
+      "texture_boundary": 0.005841651042407188
+     },
+     "relabel_2": {
+      "primary": 0.0051528931497711325,
+      "sss_interior": 0.004470742204737443,
+      "silhouette": 0.0721504414421541,
+      "material_boundary": 0.09790307541519763,
+      "texture_boundary": 0.03433755346753584
+     },
+     "relabel_3": {
+      "primary": 0.00745413744027054,
+      "sss_interior": 0.002426861626428231,
+      "silhouette": 0.07107488826994635,
+      "material_boundary": 0.10403586787190294,
+      "texture_boundary": 0.026640962859054713
+     },
+     "sphere_mv": {
+      "primary": 0.006396180199370305,
+      "sss_interior": 0.0019074732902623183,
+      "silhouette": 0.10423557799661524,
+      "material_boundary": 0.043256127099149486,
+      "texture_boundary": 0.007138552544342525
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.0012433026984432706,
+      "sss_interior": 0.0013518145844015283,
+      "silhouette": 0.015765453243352833,
+      "material_boundary": 0.025217775356820925,
+      "texture_boundary": 0.004055502391431761
+     },
+     "collapse": {
+      "primary": 0.002687857639775992,
+      "sss_interior": 0.0038108144220477527,
+      "silhouette": 0.04651674010395868,
+      "material_boundary": 0.036900472572820385,
+      "texture_boundary": 0.006479934932440298
+     },
+     "relabel_1": {
+      "primary": 0.0018786489524505183,
+      "sss_interior": 0.0013768614098676683,
+      "silhouette": 0.029216888401909703,
+      "material_boundary": 0.0379446457838848,
+      "texture_boundary": 0.0051394804648639625
+     },
+     "relabel_2": {
+      "primary": 0.002590433648042071,
+      "sss_interior": 0.0016920707445855876,
+      "silhouette": 0.03507267207125006,
+      "material_boundary": 0.05712713859120341,
+      "texture_boundary": 0.01568181021390559
+     },
+     "relabel_3": {
+      "primary": 0.004207098967438754,
+      "sss_interior": 0.001833087259508698,
+      "silhouette": 0.04057067102871226,
+      "material_boundary": 0.03816532350825892,
+      "texture_boundary": 0.009365669433114749
+     },
+     "sphere_mv": {
+      "primary": 0.004037170821594105,
+      "sss_interior": 0.0017995246451364348,
+      "silhouette": 0.04583359198017215,
+      "material_boundary": 0.029011681688471933,
+      "texture_boundary": 0.006615591822733029
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0012885467094241147,
+      "sss_interior": 0.0014117340745457606,
+      "silhouette": 0.01621252184021063,
+      "material_boundary": 0.04003669060244781,
+      "texture_boundary": 0.0035951950236519587
+     },
+     "collapse": {
+      "primary": 0.0018098012024540284,
+      "sss_interior": 0.0015256717528878399,
+      "silhouette": 0.057543173337009396,
+      "material_boundary": 0.027473990906338796,
+      "texture_boundary": 0.005372845492666816
+     },
+     "relabel_1": {
+      "primary": 0.005007829445230622,
+      "sss_interior": 0.0018108518070927976,
+      "silhouette": 0.05347254157334329,
+      "material_boundary": 0.06542826965458305,
+      "texture_boundary": 0.013289386169733299
+     },
+     "relabel_2": {
+      "primary": 0.0025717663717074743,
+      "sss_interior": 0.0023728284913411323,
+      "silhouette": 0.03724198473405501,
+      "material_boundary": 0.07082754780850228,
+      "texture_boundary": 0.017334282315796326
+     },
+     "relabel_3": {
+      "primary": 0.00532508662070146,
+      "sss_interior": 0.0026158196718656674,
+      "silhouette": 0.1289073669708125,
+      "material_boundary": 0.03903855083717701,
+      "texture_boundary": 0.006804387787550867
+     },
+     "sphere_mv": {
+      "primary": 0.004584607583424409,
+      "sss_interior": 0.001678638030320291,
+      "silhouette": 0.0880285828995892,
+      "material_boundary": 0.048790228660624865,
+      "texture_boundary": 0.00633149454086418
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.001173899022704831,
+      "sss_interior": 0.0012113172086653822,
+      "silhouette": 0.015401663004899946,
+      "material_boundary": 0.025633819508842158,
+      "texture_boundary": 0.004273276539670378
+     },
+     "collapse": {
+      "primary": 0.0018110185314899176,
+      "sss_interior": 0.0014417019657058524,
+      "silhouette": 0.05174722449385102,
+      "material_boundary": 0.028431153868955727,
+      "texture_boundary": 0.007141564515781705
+     },
+     "relabel_1": {
+      "primary": 0.003092413150687383,
+      "sss_interior": 0.0042096440658440865,
+      "silhouette": 0.06470324077179052,
+      "material_boundary": 0.027310954575275957,
+      "texture_boundary": 0.007849689037601332
+     },
+     "relabel_2": {
+      "primary": 0.0036939526104584532,
+      "sss_interior": 0.006709670351981133,
+      "silhouette": 0.06887830897025346,
+      "material_boundary": 0.0715617940671531,
+      "texture_boundary": 0.02830227448468656
+     },
+     "relabel_3": {
+      "primary": 0.0049085286541103515,
+      "sss_interior": 0.0019189514474944394,
+      "silhouette": 0.06426657721017592,
+      "material_boundary": 0.0421270512714506,
+      "texture_boundary": 0.00660540870393806
+     },
+     "sphere_mv": {
+      "primary": 0.004324137901211123,
+      "sss_interior": 0.0013773918823764453,
+      "silhouette": 0.0680455661960223,
+      "material_boundary": 0.03178599458672224,
+      "texture_boundary": 0.00635806783007966
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.0010705206040190678,
+      "sss_interior": 0.0011548801972001894,
+      "silhouette": 0.014358672403161642,
+      "material_boundary": 0.02496108630295981,
+      "texture_boundary": 0.0036180633733435244
+     },
+     "collapse": {
+      "primary": 0.001743895841089842,
+      "sss_interior": 0.0019343038737465348,
+      "silhouette": 0.04425388981887082,
+      "material_boundary": 0.03108701286326166,
+      "texture_boundary": 0.004456691474031247
+     },
+     "relabel_1": {
+      "primary": 0.002062062681394579,
+      "sss_interior": 0.0017750341436913392,
+      "silhouette": 0.04712926081594609,
+      "material_boundary": 0.034036511398539915,
+      "texture_boundary": 0.006914463208436123
+     },
+     "relabel_2": {
+      "primary": 0.0025899815350128386,
+      "sss_interior": 0.0027931127995215604,
+      "silhouette": 0.05148888811327355,
+      "material_boundary": 0.04901687138768003,
+      "texture_boundary": 0.012136092583885434
+     },
+     "relabel_3": {
+      "primary": 0.0031110352959951154,
+      "sss_interior": 0.0024268363162941787,
+      "silhouette": 0.05211793111786328,
+      "material_boundary": 0.041208259135398516,
+      "texture_boundary": 0.005855264013966673
+     },
+     "sphere_mv": {
+      "primary": 0.0029921852903718204,
+      "sss_interior": 0.002833386941241258,
+      "silhouette": 0.0645199313968338,
+      "material_boundary": 0.02945472790846703,
+      "texture_boundary": 0.005778511904349156
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.0031270345207303762,
+     "relabel_1": 0.006363077671267092,
+     "relabel_2": 0.01126927719451487,
+     "relabel_3": 0.008879946311935782,
+     "sphere_mv": 0.007220896543003619
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.0071530238492414355,
+     "relabel_1": 0.005467106821015477,
+     "relabel_2": 0.008402770385146141,
+     "relabel_3": 0.011477597523480654,
+     "sphere_mv": 0.008827933110296726
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.004368628957308829,
+     "relabel_1": 0.003820760815870017,
+     "relabel_2": 0.00678893446456641,
+     "relabel_3": 0.008421699050813913,
+     "sphere_mv": 0.0071374361868947744
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.003592508437577635,
+     "relabel_1": 0.013272966491058469,
+     "relabel_2": 0.006111553753726184,
+     "relabel_3": 0.009969040052965283,
+     "sphere_mv": 0.007409458747133613
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.004262986476533115,
+     "relabel_1": 0.007694102358072996,
+     "relabel_2": 0.009566494263708591,
+     "relabel_3": 0.010983973974362016,
+     "sphere_mv": 0.006637617130763829
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.004058307386003435,
+     "relabel_1": 0.0067295224871486425,
+     "relabel_2": 0.006663994281552732,
+     "relabel_3": 0.007410140591673553,
+     "sphere_mv": 0.00596430734731257
+    }
+   }
+  },
+  "F1_W1": {
+   "var_ref": {
+    "primary": 5.4651872319808885e-06,
+    "sss_interior": 9.045396902272659e-06,
+    "silhouette": 9.29447463049362e-06,
+    "material_boundary": 1.00936235261686e-05,
+    "texture_boundary": 2.1828059165640057e-06
+   },
+   "ref2": {
+    "primary": 3.8530559688923187,
+    "sss_interior": 3.561852606552398,
+    "silhouette": 4.991974900832892,
+    "material_boundary": 9.229809749847202,
+    "texture_boundary": 0.395705669060013
+   },
+   "n": {
+    "primary": 258802,
+    "sss_interior": 43952,
+    "silhouette": 795,
+    "material_boundary": 556,
+    "texture_boundary": 3016
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.0011434778551602286,
+      "sss_interior": 0.0010328297562974787,
+      "silhouette": 0.03765105062140037,
+      "material_boundary": 0.045268877940785025,
+      "texture_boundary": 0.001967633497415042
+     },
+     "collapse": {
+      "primary": 0.0020999401038388696,
+      "sss_interior": 0.001666683642757883,
+      "silhouette": 0.08227992982206553,
+      "material_boundary": 0.08750572319862901,
+      "texture_boundary": 0.004478843100554988
+     },
+     "relabel_1": {
+      "primary": 0.002315427082167346,
+      "sss_interior": 0.0018452601151552413,
+      "silhouette": 0.09946278939824982,
+      "material_boundary": 0.05884376980867317,
+      "texture_boundary": 0.004294826549260168
+     },
+     "relabel_2": {
+      "primary": 0.0023175260733592417,
+      "sss_interior": 0.0023390296701558035,
+      "silhouette": 0.06016270187943984,
+      "material_boundary": 0.08105668934956642,
+      "texture_boundary": 0.0044023234483969225
+     },
+     "relabel_3": {
+      "primary": 0.0030299961387293415,
+      "sss_interior": 0.0019957680032423528,
+      "silhouette": 0.0755382318004157,
+      "material_boundary": 0.05097586921340698,
+      "texture_boundary": 0.007942128720382116
+     },
+     "sphere_mv": {
+      "primary": 0.002188243922593848,
+      "sss_interior": 0.00154124516986903,
+      "silhouette": 0.07205612431453245,
+      "material_boundary": 0.02915417860754773,
+      "texture_boundary": 0.0019419402946229008
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.0011106739517661994,
+      "sss_interior": 0.001154895775715358,
+      "silhouette": 0.026445516716883888,
+      "material_boundary": 0.04582055607921716,
+      "texture_boundary": 0.0016863593340271884
+     },
+     "collapse": {
+      "primary": 0.0023441778075430544,
+      "sss_interior": 0.0018799822290695713,
+      "silhouette": 0.05432528572889212,
+      "material_boundary": 0.0695791914372785,
+      "texture_boundary": 0.008451197167800894
+     },
+     "relabel_1": {
+      "primary": 0.0017698051873112728,
+      "sss_interior": 0.0013588821099357763,
+      "silhouette": 0.05182154325400734,
+      "material_boundary": 0.05799995487939773,
+      "texture_boundary": 0.004860050569417551
+     },
+     "relabel_2": {
+      "primary": 0.0032904774258482703,
+      "sss_interior": 0.002835886023842485,
+      "silhouette": 0.07348746406936288,
+      "material_boundary": 0.07579210211479143,
+      "texture_boundary": 0.0073290358555831835
+     },
+     "relabel_3": {
+      "primary": 0.004229966492146247,
+      "sss_interior": 0.0019076415603415178,
+      "silhouette": 0.09046898873407934,
+      "material_boundary": 0.11375956827824063,
+      "texture_boundary": 0.011415201695725538
+     },
+     "sphere_mv": {
+      "primary": 0.002621827511707264,
+      "sss_interior": 0.0017400515910735333,
+      "silhouette": 0.07233527681977114,
+      "material_boundary": 0.0364084753231899,
+      "texture_boundary": 0.0017221014015512497
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.0012081010399837603,
+      "sss_interior": 0.001256094364539755,
+      "silhouette": 0.04390580130556513,
+      "material_boundary": 0.03153874905007373,
+      "texture_boundary": 0.0024585778919111716
+     },
+     "collapse": {
+      "primary": 0.003042685583520553,
+      "sss_interior": 0.0017020126280732927,
+      "silhouette": 0.05818523673426519,
+      "material_boundary": 0.09572824703533994,
+      "texture_boundary": 0.014843207827247613
+     },
+     "relabel_1": {
+      "primary": 0.003748955596258583,
+      "sss_interior": 0.0012652763008038747,
+      "silhouette": 0.07635155450540912,
+      "material_boundary": 0.11806706040834489,
+      "texture_boundary": 0.01878916526163967
+     },
+     "relabel_2": {
+      "primary": 0.003923209217193842,
+      "sss_interior": 0.0013432949815264598,
+      "silhouette": 0.05360186242087889,
+      "material_boundary": 0.17189988983921176,
+      "texture_boundary": 0.018770364772323463
+     },
+     "relabel_3": {
+      "primary": 0.003337268180444144,
+      "sss_interior": 0.0013988214450358306,
+      "silhouette": 0.0552402625991765,
+      "material_boundary": 0.11075323687876437,
+      "texture_boundary": 0.008726274779996442
+     },
+     "sphere_mv": {
+      "primary": 0.002034217452058281,
+      "sss_interior": 0.0016078861844475067,
+      "silhouette": 0.063302595910967,
+      "material_boundary": 0.0302323535705306,
+      "texture_boundary": 0.002505454920846374
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0012914662426547752,
+      "sss_interior": 0.0012954328577959218,
+      "silhouette": 0.03288592663628387,
+      "material_boundary": 0.04546475078075993,
+      "texture_boundary": 0.001755573255493037
+     },
+     "collapse": {
+      "primary": 0.0016549561402471023,
+      "sss_interior": 0.001402287259048404,
+      "silhouette": 0.06978985385038801,
+      "material_boundary": 0.0678074419730326,
+      "texture_boundary": 0.003231587900994948
+     },
+     "relabel_1": {
+      "primary": 0.0033202874154063173,
+      "sss_interior": 0.0020812823654689843,
+      "silhouette": 0.08160293324596424,
+      "material_boundary": 0.2000654249359698,
+      "texture_boundary": 0.006217365434071377
+     },
+     "relabel_2": {
+      "primary": 0.002052565647979506,
+      "sss_interior": 0.0021775260210099272,
+      "silhouette": 0.059687780070407453,
+      "material_boundary": 0.14015415715559462,
+      "texture_boundary": 0.006052852922054527
+     },
+     "relabel_3": {
+      "primary": 0.003126052513839894,
+      "sss_interior": 0.0017937172761258542,
+      "silhouette": 0.06428814728983855,
+      "material_boundary": 0.09522417338571668,
+      "texture_boundary": 0.013285884363500798
+     },
+     "sphere_mv": {
+      "primary": 0.0021208499739075915,
+      "sss_interior": 0.0013189638838694403,
+      "silhouette": 0.08154925615432888,
+      "material_boundary": 0.027935015777502105,
+      "texture_boundary": 0.0017776919666714608
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.0011025480448308993,
+      "sss_interior": 0.0010784194484024152,
+      "silhouette": 0.02950466086122836,
+      "material_boundary": 0.044519890051142534,
+      "texture_boundary": 0.0013774873444745205
+     },
+     "collapse": {
+      "primary": 0.0022239400099211687,
+      "sss_interior": 0.001375205595538549,
+      "silhouette": 0.05398441790054659,
+      "material_boundary": 0.31865861148069985,
+      "texture_boundary": 0.003992341779347854
+     },
+     "relabel_1": {
+      "primary": 0.0032769543223219316,
+      "sss_interior": 0.0030549681627448423,
+      "silhouette": 0.07500760642562287,
+      "material_boundary": 0.4251466153201264,
+      "texture_boundary": 0.006837493472143965
+     },
+     "relabel_2": {
+      "primary": 0.0035435922044825758,
+      "sss_interior": 0.0063929976298687085,
+      "silhouette": 0.10740078563584206,
+      "material_boundary": 0.26763538943805987,
+      "texture_boundary": 0.007481499683680552
+     },
+     "relabel_3": {
+      "primary": 0.006391584533458267,
+      "sss_interior": 0.0012964823589378185,
+      "silhouette": 0.07919562148378231,
+      "material_boundary": 0.1700760390112191,
+      "texture_boundary": 0.00506765832396334
+     },
+     "sphere_mv": {
+      "primary": 0.002122090978887708,
+      "sss_interior": 0.0013262020499789785,
+      "silhouette": 0.06927937822510749,
+      "material_boundary": 0.025347909269596985,
+      "texture_boundary": 0.0013862948815461882
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.0011542694853810664,
+      "sss_interior": 0.0009984598504212086,
+      "silhouette": 0.0307467687679381,
+      "material_boundary": 0.04259841571390098,
+      "texture_boundary": 0.0015566310393430682
+     },
+     "collapse": {
+      "primary": 0.001882078798961845,
+      "sss_interior": 0.001727344764235279,
+      "silhouette": 0.06738956762745021,
+      "material_boundary": 0.04553855729775039,
+      "texture_boundary": 0.004867040377895269
+     },
+     "relabel_1": {
+      "primary": 0.0020676001134437468,
+      "sss_interior": 0.001803109477970564,
+      "silhouette": 0.06929825389301345,
+      "material_boundary": 0.05984332475703598,
+      "texture_boundary": 0.004620053002341262
+     },
+     "relabel_2": {
+      "primary": 0.0022363590067972098,
+      "sss_interior": 0.0025947692127621016,
+      "silhouette": 0.0730393920387051,
+      "material_boundary": 0.05821850465321264,
+      "texture_boundary": 0.005161150310562959
+     },
+     "relabel_3": {
+      "primary": 0.0028952539587062775,
+      "sss_interior": 0.0017595176580547669,
+      "silhouette": 0.05241877750026566,
+      "material_boundary": 0.054357378549540314,
+      "texture_boundary": 0.007559785521343695
+     },
+     "sphere_mv": {
+      "primary": 0.0019515314279709383,
+      "sss_interior": 0.0015552364018092584,
+      "silhouette": 0.06581507298140091,
+      "material_boundary": 0.04307872477213538,
+      "texture_boundary": 0.0015989024732543948
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.00668754824437201,
+     "relabel_1": 0.00775810144841671,
+     "relabel_2": 0.007506571477279067,
+     "relabel_3": 0.011453508865088224,
+     "sphere_mv": 0.00600817974191159
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.011713575338944793,
+     "relabel_1": 0.007492441684007645,
+     "relabel_2": 0.0108261089771986,
+     "relabel_3": 0.014533744426444173,
+     "sphere_mv": 0.006979307043366134
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.012350179487839341,
+     "relabel_1": 0.014557389309629798,
+     "relabel_2": 0.01565652177669108,
+     "relabel_3": 0.010915959253907204,
+     "sphere_mv": 0.0054638233268633485
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.004461807897314429,
+     "relabel_1": 0.012104891706258059,
+     "relabel_2": 0.007011468289420009,
+     "relabel_3": 0.014905022224411368,
+     "sphere_mv": 0.0060152203077450395
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.006571712787263095,
+     "relabel_1": 0.011608984787017107,
+     "relabel_2": 0.014568980783224106,
+     "relabel_3": 0.022192598786205053,
+     "sphere_mv": 0.005210602539591491
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.005485108587890863,
+     "relabel_1": 0.008864407427608967,
+     "relabel_2": 0.008972525363788009,
+     "relabel_3": 0.014326402451843023,
+     "sphere_mv": 0.004959687357768416
+    }
+   }
+  },
+  "F1_W2": {
+   "var_ref": {
+    "primary": 8.836454742474543e-06,
+    "sss_interior": 1.1044314587216489e-05,
+    "silhouette": 9.290131766608513e-06,
+    "material_boundary": 3.99450469904511e-06
+   },
+   "ref2": {
+    "primary": 5.646312172478179,
+    "sss_interior": 5.082206627960588,
+    "silhouette": 7.0027421587776,
+    "material_boundary": 4.527413463388223
+   },
+   "n": {
+    "primary": 253897,
+    "sss_interior": 119686,
+    "silhouette": 1234,
+    "material_boundary": 134
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.0010057847196663784,
+      "sss_interior": 0.0010379219582944564,
+      "silhouette": 0.013171461897050202,
+      "material_boundary": 0.002745567661213818
+     },
+     "collapse": {
+      "primary": 0.0015822779274487606,
+      "sss_interior": 0.0009404489053889792,
+      "silhouette": 0.05401978510128902,
+      "material_boundary": 0.005306722105666439
+     },
+     "relabel_1": {
+      "primary": 0.002055517344384626,
+      "sss_interior": 0.0010354339211271846,
+      "silhouette": 0.06522443754481816,
+      "material_boundary": 0.002833521740938829
+     },
+     "relabel_2": {
+      "primary": 0.0028287828492394107,
+      "sss_interior": 0.0014700598198716414,
+      "silhouette": 0.05935125871143761,
+      "material_boundary": 0.006355403040139654
+     },
+     "relabel_3": {
+      "primary": 0.004495462387762862,
+      "sss_interior": 0.0011658894434256552,
+      "silhouette": 0.19592309251408496,
+      "material_boundary": 0.00496421723181267
+     },
+     "sphere_mv": {
+      "primary": 0.003605980339287017,
+      "sss_interior": 0.0011449420289507935,
+      "silhouette": 0.12898574928463477,
+      "material_boundary": 0.00581066550788377
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.0009461009853298116,
+      "sss_interior": 0.0009164023273306881,
+      "silhouette": 0.011851825357909032,
+      "material_boundary": 0.0013530714241989194
+     },
+     "collapse": {
+      "primary": 0.00254505688794926,
+      "sss_interior": 0.0017357140288364772,
+      "silhouette": 0.11652270187359359,
+      "material_boundary": 0.005475407166807233
+     },
+     "relabel_1": {
+      "primary": 0.00187800089924536,
+      "sss_interior": 0.0012742733649186325,
+      "silhouette": 0.06795576375482158,
+      "material_boundary": 0.002645672138788879
+     },
+     "relabel_2": {
+      "primary": 0.0032184018872169805,
+      "sss_interior": 0.002779590558062683,
+      "silhouette": 0.08218135788836772,
+      "material_boundary": 0.0038304273520476523
+     },
+     "relabel_3": {
+      "primary": 0.004279627384926345,
+      "sss_interior": 0.0013070677726084961,
+      "silhouette": 0.11272146799728415,
+      "material_boundary": 0.0039687689672718044
+     },
+     "sphere_mv": {
+      "primary": 0.004359492406574816,
+      "sss_interior": 0.0015746823168706018,
+      "silhouette": 0.1294240468015101,
+      "material_boundary": 0.003443567109821661
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.0011199547656193347,
+      "sss_interior": 0.0011413622769420608,
+      "silhouette": 0.012950668917207503,
+      "material_boundary": 0.002064613163045203
+     },
+     "collapse": {
+      "primary": 0.00199902389811159,
+      "sss_interior": 0.001706564397580213,
+      "silhouette": 0.04414561852555167,
+      "material_boundary": 0.0037285724960986963
+     },
+     "relabel_1": {
+      "primary": 0.0019410425302831464,
+      "sss_interior": 0.0012959611380301923,
+      "silhouette": 0.030574307531553314,
+      "material_boundary": 0.003474685710873034
+     },
+     "relabel_2": {
+      "primary": 0.00180700842825278,
+      "sss_interior": 0.0010843137649217936,
+      "silhouette": 0.03879299307325665,
+      "material_boundary": 0.0029506737496584196
+     },
+     "relabel_3": {
+      "primary": 0.0022996791876596185,
+      "sss_interior": 0.0011063739463273597,
+      "silhouette": 0.031641583860732514,
+      "material_boundary": 0.00781519109436912
+     },
+     "sphere_mv": {
+      "primary": 0.0024040345952962127,
+      "sss_interior": 0.001341314827834412,
+      "silhouette": 0.05013649407568331,
+      "material_boundary": 0.0044115929022230955
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0010613712477257906,
+      "sss_interior": 0.0011358091228639315,
+      "silhouette": 0.014622758631172527,
+      "material_boundary": 0.00201983149458886
+     },
+     "collapse": {
+      "primary": 0.0016230371846928395,
+      "sss_interior": 0.0009523276275088036,
+      "silhouette": 0.045154566133190036,
+      "material_boundary": 0.003219722577008586
+     },
+     "relabel_1": {
+      "primary": 0.0034512921605857776,
+      "sss_interior": 0.000997618370779393,
+      "silhouette": 0.03603536764766262,
+      "material_boundary": 0.00895937493091929
+     },
+     "relabel_2": {
+      "primary": 0.001793352311670356,
+      "sss_interior": 0.0011490527051678033,
+      "silhouette": 0.048731608027152436,
+      "material_boundary": 0.003999667807455239
+     },
+     "relabel_3": {
+      "primary": 0.0029854865463825437,
+      "sss_interior": 0.0012032910727881921,
+      "silhouette": 0.07814632117618302,
+      "material_boundary": 0.005863351067954885
+     },
+     "sphere_mv": {
+      "primary": 0.002611228202967675,
+      "sss_interior": 0.0010048324499200294,
+      "silhouette": 0.07146386653999362,
+      "material_boundary": 0.0037308222547010788
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.0009754328628075276,
+      "sss_interior": 0.0009504288235405839,
+      "silhouette": 0.01573802305684941,
+      "material_boundary": 0.0019582719049728303
+     },
+     "collapse": {
+      "primary": 0.0017977931233879403,
+      "sss_interior": 0.0009455405804068756,
+      "silhouette": 0.09986323285855478,
+      "material_boundary": 0.004135923386980906
+     },
+     "relabel_1": {
+      "primary": 0.0022336808721626373,
+      "sss_interior": 0.0015605732446658078,
+      "silhouette": 0.07323818953476469,
+      "material_boundary": 0.006865864238269785
+     },
+     "relabel_2": {
+      "primary": 0.0030268190953153906,
+      "sss_interior": 0.0031629265696376256,
+      "silhouette": 0.0734872952693002,
+      "material_boundary": 0.004946577040018785
+     },
+     "relabel_3": {
+      "primary": 0.002622078643462189,
+      "sss_interior": 0.0010768769528489298,
+      "silhouette": 0.06050891437513819,
+      "material_boundary": 0.002789465254480464
+     },
+     "sphere_mv": {
+      "primary": 0.0023724431083919015,
+      "sss_interior": 0.0009402874728293718,
+      "silhouette": 0.06630768466022077,
+      "material_boundary": 0.003122367486874668
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.0009122986572829888,
+      "sss_interior": 0.0009464087356536483,
+      "silhouette": 0.011796190183196713,
+      "material_boundary": 0.001471329039393541
+     },
+     "collapse": {
+      "primary": 0.0012913918344942786,
+      "sss_interior": 0.0010489635268752257,
+      "silhouette": 0.030047192904555303,
+      "material_boundary": 0.0034146632352457973
+     },
+     "relabel_1": {
+      "primary": 0.0015891424837771327,
+      "sss_interior": 0.0009947677084495507,
+      "silhouette": 0.02808039409414823,
+      "material_boundary": 0.006336892302971461
+     },
+     "relabel_2": {
+      "primary": 0.0018725365270673832,
+      "sss_interior": 0.0014392444344894172,
+      "silhouette": 0.047986483121659096,
+      "material_boundary": 0.003387155200005986
+     },
+     "relabel_3": {
+      "primary": 0.0021815492064606624,
+      "sss_interior": 0.001092691386948475,
+      "silhouette": 0.04209667180059912,
+      "material_boundary": 0.004655997549141655
+     },
+     "sphere_mv": {
+      "primary": 0.002131406512837657,
+      "sss_interior": 0.001310626283417165,
+      "silhouette": 0.05907723641131998,
+      "material_boundary": 0.004625800055065756
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.004235428990796208,
+     "relabel_1": 0.006505803088657558,
+     "relabel_2": 0.009695198852568865,
+     "relabel_3": 0.00980634824372828,
+     "sphere_mv": 0.007956271059811115
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.007821271196007729,
+     "relabel_1": 0.006227008067071438,
+     "relabel_2": 0.010005798656493425,
+     "relabel_3": 0.009554962860420346,
+     "sphere_mv": 0.008949907263740897
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.006069130846299231,
+     "relabel_1": 0.00652403209824115,
+     "relabel_2": 0.007878934615291655,
+     "relabel_3": 0.008389061549678445,
+     "sphere_mv": 0.007442818023264408
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.0051533273654058576,
+     "relabel_1": 0.012999303173273802,
+     "relabel_2": 0.006551594473421574,
+     "relabel_3": 0.009010096080601215,
+     "sphere_mv": 0.0076809070305898786
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.0043859429424628615,
+     "relabel_1": 0.008780251489952207,
+     "relabel_2": 0.011499857529997826,
+     "relabel_3": 0.009331509470939636,
+     "sphere_mv": 0.005988094722852111
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.0044804224744439125,
+     "relabel_1": 0.007750626537017524,
+     "relabel_2": 0.0073655490996316075,
+     "relabel_3": 0.007831256254576147,
+     "sphere_mv": 0.006840233341790736
+    }
+   }
+  },
+  "F2_W0": {
+   "var_ref": {
+    "primary": 1.1087174693398936e-05,
+    "sss_interior": 6.5930831408981606e-06,
+    "silhouette": 1.2291631392855962e-05,
+    "material_boundary": 1.781536195382492e-05,
+    "texture_boundary": 5.795273127983642e-05
+   },
+   "ref2": {
+    "primary": 9.884786276143375,
+    "sss_interior": 1.2547727940681228,
+    "silhouette": 10.003832961035936,
+    "material_boundary": 11.742847380773602,
+    "texture_boundary": 156.08648660044065
+   },
+   "n": {
+    "primary": 258414,
+    "sss_interior": 47152,
+    "silhouette": 798,
+    "material_boundary": 737,
+    "texture_boundary": 89
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.006586526096626991,
+      "sss_interior": 0.0009658683908734366,
+      "silhouette": 0.02465511526534221,
+      "material_boundary": 0.11415848595570394,
+      "texture_boundary": 1.865419987963783
+     },
+     "collapse": {
+      "primary": 0.007496992512345656,
+      "sss_interior": 0.001878138858446603,
+      "silhouette": 0.08619510436368942,
+      "material_boundary": 0.15438767246671656,
+      "texture_boundary": 0.9532592907217252
+     },
+     "relabel_1": {
+      "primary": 0.009944718753636348,
+      "sss_interior": 0.002321401519702484,
+      "silhouette": 0.12088716064980312,
+      "material_boundary": 0.14152624849780915,
+      "texture_boundary": 1.1033990038391386
+     },
+     "relabel_2": {
+      "primary": 0.01387244150709308,
+      "sss_interior": 0.011496072691963958,
+      "silhouette": 0.1419222592985851,
+      "material_boundary": 0.21021564045042904,
+      "texture_boundary": 2.6168027322477396
+     },
+     "relabel_3": {
+      "primary": 0.015293826845576472,
+      "sss_interior": 0.005045675914587431,
+      "silhouette": 0.21074007825431534,
+      "material_boundary": 0.20134676294274867,
+      "texture_boundary": 2.453548053278983
+     },
+     "sphere_mv": {
+      "primary": 0.009469330328677448,
+      "sss_interior": 0.0016911504137797563,
+      "silhouette": 0.1510271988870172,
+      "material_boundary": 0.11771997982955203,
+      "texture_boundary": 1.8669062126971152
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.006203699854424216,
+      "sss_interior": 0.0009746041404779048,
+      "silhouette": 0.02555249879154637,
+      "material_boundary": 0.1010463805418833,
+      "texture_boundary": 0.6439257415356745
+     },
+     "collapse": {
+      "primary": 0.009429612810695837,
+      "sss_interior": 0.002498709097474077,
+      "silhouette": 0.08217289465669288,
+      "material_boundary": 0.09873681326185207,
+      "texture_boundary": 1.4370545232402883
+     },
+     "relabel_1": {
+      "primary": 0.010731963448749068,
+      "sss_interior": 0.0019310849265130078,
+      "silhouette": 0.06547733274370905,
+      "material_boundary": 0.14836052574187825,
+      "texture_boundary": 1.7405708976465906
+     },
+     "relabel_2": {
+      "primary": 0.018710904750018485,
+      "sss_interior": 0.00525286730246759,
+      "silhouette": 0.06958344603385803,
+      "material_boundary": 0.4454179778902423,
+      "texture_boundary": 4.567390021314274
+     },
+     "relabel_3": {
+      "primary": 0.017266347770042847,
+      "sss_interior": 0.002911448113409188,
+      "silhouette": 0.13855131413605318,
+      "material_boundary": 0.19935206803858657,
+      "texture_boundary": 0.7438983298931829
+     },
+     "sphere_mv": {
+      "primary": 0.011964084756693784,
+      "sss_interior": 0.002478671635650157,
+      "silhouette": 0.13381359265183704,
+      "material_boundary": 0.1095732939096035,
+      "texture_boundary": 0.6444090217049734
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.005675202890403817,
+      "sss_interior": 0.001050898742484831,
+      "silhouette": 0.0240439782461081,
+      "material_boundary": 0.12198891892206923,
+      "texture_boundary": 0.7353709488294851
+     },
+     "collapse": {
+      "primary": 0.007626915751669601,
+      "sss_interior": 0.004302893520479528,
+      "silhouette": 0.0866156396241544,
+      "material_boundary": 0.13727806889616487,
+      "texture_boundary": 1.3402483674145829
+     },
+     "relabel_1": {
+      "primary": 0.006544719749617948,
+      "sss_interior": 0.001671899401354958,
+      "silhouette": 0.04715814139485584,
+      "material_boundary": 0.1143575825648058,
+      "texture_boundary": 1.002929615643646
+     },
+     "relabel_2": {
+      "primary": 0.009524022038304325,
+      "sss_interior": 0.003657123773990015,
+      "silhouette": 0.0532976824668614,
+      "material_boundary": 0.2391861255106188,
+      "texture_boundary": 2.2042216488116884
+     },
+     "relabel_3": {
+      "primary": 0.010111717138463617,
+      "sss_interior": 0.003450485649574758,
+      "silhouette": 0.048411628815548724,
+      "material_boundary": 0.1470128134806018,
+      "texture_boundary": 0.9180115431372867
+     },
+     "sphere_mv": {
+      "primary": 0.008415634700398293,
+      "sss_interior": 0.002994285166920868,
+      "silhouette": 0.04524509703009087,
+      "material_boundary": 0.1279557257103101,
+      "texture_boundary": 0.7364834113552635
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.005550896674622987,
+      "sss_interior": 0.0010558581401655179,
+      "silhouette": 0.023355226990220336,
+      "material_boundary": 0.08633106223925402,
+      "texture_boundary": 0.7392718452800912
+     },
+     "collapse": {
+      "primary": 0.007371742296734917,
+      "sss_interior": 0.0025267013517428173,
+      "silhouette": 0.08192189457591391,
+      "material_boundary": 0.09666269047182034,
+      "texture_boundary": 0.9239455336079286
+     },
+     "relabel_1": {
+      "primary": 0.009143613324031633,
+      "sss_interior": 0.00238609043547867,
+      "silhouette": 0.09383221185010558,
+      "material_boundary": 0.09126290921463956,
+      "texture_boundary": 1.30630265615273
+     },
+     "relabel_2": {
+      "primary": 0.01132943532891955,
+      "sss_interior": 0.005057472729957735,
+      "silhouette": 0.06833246791897461,
+      "material_boundary": 0.13853967971554948,
+      "texture_boundary": 3.841247847983401
+     },
+     "relabel_3": {
+      "primary": 0.011651148936551097,
+      "sss_interior": 0.004142582139355672,
+      "silhouette": 0.3137242349658489,
+      "material_boundary": 0.12891865152929816,
+      "texture_boundary": 1.4463711921951246
+     },
+     "sphere_mv": {
+      "primary": 0.008220761853802525,
+      "sss_interior": 0.0023333866667831224,
+      "silhouette": 0.12715339103132278,
+      "material_boundary": 0.08940994533579762,
+      "texture_boundary": 0.7426236133894359
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.006449584015894494,
+      "sss_interior": 0.0008852225550310295,
+      "silhouette": 0.022506312730719194,
+      "material_boundary": 0.1373497060861502,
+      "texture_boundary": 1.1191676824817527
+     },
+     "collapse": {
+      "primary": 0.00763862801739886,
+      "sss_interior": 0.0027362685093716634,
+      "silhouette": 0.05136341125237163,
+      "material_boundary": 0.20151450510009888,
+      "texture_boundary": 2.3039665390945925
+     },
+     "relabel_1": {
+      "primary": 0.008955798086885168,
+      "sss_interior": 0.002840507203540337,
+      "silhouette": 0.07183782220879541,
+      "material_boundary": 0.1712015491064085,
+      "texture_boundary": 2.0681729827372837
+     },
+     "relabel_2": {
+      "primary": 0.015573886418564125,
+      "sss_interior": 0.005095671042853438,
+      "silhouette": 0.08074582100277486,
+      "material_boundary": 0.5016638658085164,
+      "texture_boundary": 9.343343042044488
+     },
+     "relabel_3": {
+      "primary": 0.012077766625123517,
+      "sss_interior": 0.0037376402003569424,
+      "silhouette": 0.07207663852889142,
+      "material_boundary": 0.28799879314232085,
+      "texture_boundary": 1.9627987814943864
+     },
+     "sphere_mv": {
+      "primary": 0.008747057732010639,
+      "sss_interior": 0.0027595542196545675,
+      "silhouette": 0.06848160027666994,
+      "material_boundary": 0.14417477799655257,
+      "texture_boundary": 1.1274831162663066
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.00588594640260947,
+      "sss_interior": 0.000857939766730116,
+      "silhouette": 0.026426105790066844,
+      "material_boundary": 0.11276742570363837,
+      "texture_boundary": 0.4021918041302664
+     },
+     "collapse": {
+      "primary": 0.006940804602717902,
+      "sss_interior": 0.0024516792511208177,
+      "silhouette": 0.030371966420062367,
+      "material_boundary": 0.1227303721438811,
+      "texture_boundary": 0.3812000072509427
+     },
+     "relabel_1": {
+      "primary": 0.007068233830587365,
+      "sss_interior": 0.0022959406461795055,
+      "silhouette": 0.04120898356134339,
+      "material_boundary": 0.0991796531077159,
+      "texture_boundary": 0.4328461915339132
+     },
+     "relabel_2": {
+      "primary": 0.014389267421155247,
+      "sss_interior": 0.0020865784700495734,
+      "silhouette": 0.11568366845909045,
+      "material_boundary": 0.33382794162455587,
+      "texture_boundary": 4.223658982120092
+     },
+     "relabel_3": {
+      "primary": 0.010656481396740983,
+      "sss_interior": 0.003708051366511962,
+      "silhouette": 0.056939498889287614,
+      "material_boundary": 0.19613315847377877,
+      "texture_boundary": 0.7000079234471213
+     },
+     "sphere_mv": {
+      "primary": 0.007576343153655424,
+      "sss_interior": 0.002424574799500406,
+      "silhouette": 0.08192792908885618,
+      "material_boundary": 0.11624338811562313,
+      "texture_boundary": 0.40494028550858674
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.005284636048600078,
+     "relabel_1": 0.007726664422079921,
+     "relabel_2": 0.014590254984796047,
+     "relabel_3": 0.012396446894854307,
+     "sphere_mv": 0.006726809195242822
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.009785500587895513,
+     "relabel_1": 0.009603205136954784,
+     "relabel_2": 0.012165659107267857,
+     "relabel_3": 0.017545713111758232,
+     "sphere_mv": 0.009026803309097886
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.0059823909541592,
+     "relabel_1": 0.007371827261522412,
+     "relabel_2": 0.011178151005879045,
+     "relabel_3": 0.010517800692468882,
+     "sphere_mv": 0.006535817519761622
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.005656549124978483,
+     "relabel_1": 0.01274347584694624,
+     "relabel_2": 0.008464592043310404,
+     "relabel_3": 0.012146069202572107,
+     "sphere_mv": 0.0065337870037183166
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.007057912647724152,
+     "relabel_1": 0.009828784735873342,
+     "relabel_2": 0.012005915632471442,
+     "relabel_3": 0.014713420066982508,
+     "sphere_mv": 0.005974624888040125
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.005356660578399897,
+     "relabel_1": 0.008237859467044473,
+     "relabel_2": 0.010720472550019622,
+     "relabel_3": 0.01111435191705823,
+     "sphere_mv": 0.005662742652930319
+    }
+   }
+  },
+  "F2_W1": {
+   "var_ref": {
+    "primary": 1.0705267302765436e-05,
+    "sss_interior": 6.51258309742296e-06,
+    "silhouette": 4.117434657592913e-05,
+    "material_boundary": 5.085391668006527e-05,
+    "texture_boundary": 1.870569383720943e-05
+   },
+   "ref2": {
+    "primary": 14.698326746149032,
+    "sss_interior": 1.1372002294981691,
+    "silhouette": 35.10867802345043,
+    "material_boundary": 40.646702349320414,
+    "texture_boundary": 76.38174085210075
+   },
+   "n": {
+    "primary": 256102,
+    "sss_interior": 75428,
+    "silhouette": 1001,
+    "material_boundary": 481,
+    "texture_boundary": 18
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.012716542407422742,
+      "sss_interior": 0.0017769675455868348,
+      "silhouette": 0.5932184045892454,
+      "material_boundary": 0.612866941583351,
+      "texture_boundary": 1.8520132918050918
+     },
+     "collapse": {
+      "primary": 0.019146746854162944,
+      "sss_interior": 0.0024466710833161757,
+      "silhouette": 0.9963675940192871,
+      "material_boundary": 0.6506894002814292,
+      "texture_boundary": 2.2694356982191195
+     },
+     "relabel_1": {
+      "primary": 0.029854136594169512,
+      "sss_interior": 0.0030350456124360165,
+      "silhouette": 1.7661110046910486,
+      "material_boundary": 0.7872394500141868,
+      "texture_boundary": 4.694148378139808
+     },
+     "relabel_2": {
+      "primary": 0.03605721950890835,
+      "sss_interior": 0.0048292032636524825,
+      "silhouette": 1.608019773021281,
+      "material_boundary": 0.9993554622282148,
+      "texture_boundary": 6.4003611225787225
+     },
+     "relabel_3": {
+      "primary": 0.04165074479588467,
+      "sss_interior": 0.0049444329353269725,
+      "silhouette": 1.8042822038003439,
+      "material_boundary": 1.281295208566626,
+      "texture_boundary": 4.853387119762061
+     },
+     "sphere_mv": {
+      "primary": 0.019811937918836377,
+      "sss_interior": 0.002359761069466386,
+      "silhouette": 1.1462778140185055,
+      "material_boundary": 0.4201642375034064,
+      "texture_boundary": 1.5395043564227409
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.006552896179814247,
+      "sss_interior": 0.0020830474719160347,
+      "silhouette": 0.2527295221175634,
+      "material_boundary": 0.35872789269570765,
+      "texture_boundary": 0.6001408807635663
+     },
+     "collapse": {
+      "primary": 0.009278418987740556,
+      "sss_interior": 0.003991226651497194,
+      "silhouette": 0.44779187404538817,
+      "material_boundary": 0.38251247762377705,
+      "texture_boundary": 0.5399955017981426
+     },
+     "relabel_1": {
+      "primary": 0.008646128065232076,
+      "sss_interior": 0.00254511444725848,
+      "silhouette": 0.3436191471930342,
+      "material_boundary": 0.46098877380394726,
+      "texture_boundary": 0.6676505067170126
+     },
+     "relabel_2": {
+      "primary": 0.023052976537208683,
+      "sss_interior": 0.005839809063629521,
+      "silhouette": 0.34830348830327845,
+      "material_boundary": 0.7235583874918261,
+      "texture_boundary": 1.8467950797606247
+     },
+     "relabel_3": {
+      "primary": 0.021200640062114834,
+      "sss_interior": 0.002702343029887246,
+      "silhouette": 0.7069033209007423,
+      "material_boundary": 0.6764153546694831,
+      "texture_boundary": 1.4277986826613354
+     },
+     "sphere_mv": {
+      "primary": 0.011096296690617012,
+      "sss_interior": 0.004485546073640864,
+      "silhouette": 0.5509772606947919,
+      "material_boundary": 0.288972618345821,
+      "texture_boundary": 0.39843556702744554
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.006471930527328032,
+      "sss_interior": 0.0021596241157771975,
+      "silhouette": 0.25788940789925946,
+      "material_boundary": 0.32938004869039517,
+      "texture_boundary": 0.9274389414745842
+     },
+     "collapse": {
+      "primary": 0.01079137406949928,
+      "sss_interior": 0.004091616408337683,
+      "silhouette": 0.5238837671788203,
+      "material_boundary": 0.39546664643277546,
+      "texture_boundary": 1.31350967374833
+     },
+     "relabel_1": {
+      "primary": 0.010182381559266363,
+      "sss_interior": 0.0024120138134727707,
+      "silhouette": 0.5786186821838346,
+      "material_boundary": 0.3923614133946193,
+      "texture_boundary": 1.0901854752414886
+     },
+     "relabel_2": {
+      "primary": 0.02399394303956471,
+      "sss_interior": 0.010167378266947589,
+      "silhouette": 0.6819454470639849,
+      "material_boundary": 1.2824865208630705,
+      "texture_boundary": 2.983124100546259
+     },
+     "relabel_3": {
+      "primary": 0.022797281514247952,
+      "sss_interior": 0.005440006966890899,
+      "silhouette": 0.37636014122489564,
+      "material_boundary": 1.7184578656704712,
+      "texture_boundary": 4.229107639803632
+     },
+     "sphere_mv": {
+      "primary": 0.01038475845783724,
+      "sss_interior": 0.0037492071703982503,
+      "silhouette": 0.5945320829212858,
+      "material_boundary": 0.3528099399844747,
+      "texture_boundary": 1.098912508054315
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.009403704200472747,
+      "sss_interior": 0.0017416001323764662,
+      "silhouette": 0.31080344550454175,
+      "material_boundary": 0.3286492475796307,
+      "texture_boundary": 1.1056290994734557
+     },
+     "collapse": {
+      "primary": 0.01203516596739787,
+      "sss_interior": 0.0029338108340809877,
+      "silhouette": 0.4743954221283847,
+      "material_boundary": 0.5470804727168538,
+      "texture_boundary": 1.214849024193553
+     },
+     "relabel_1": {
+      "primary": 0.014934511638524176,
+      "sss_interior": 0.0031844064984453864,
+      "silhouette": 0.4365090460211398,
+      "material_boundary": 0.273936407601854,
+      "texture_boundary": 0.9304342621863337
+     },
+     "relabel_2": {
+      "primary": 0.023062492818019996,
+      "sss_interior": 0.007423718228912957,
+      "silhouette": 0.5027345661029298,
+      "material_boundary": 0.40968885135336824,
+      "texture_boundary": 1.402106384286002
+     },
+     "relabel_3": {
+      "primary": 0.01828152102108787,
+      "sss_interior": 0.004230161113040123,
+      "silhouette": 0.7001999392340631,
+      "material_boundary": 1.3570033727885937,
+      "texture_boundary": 2.0587190281904584
+     },
+     "sphere_mv": {
+      "primary": 0.013448898000585994,
+      "sss_interior": 0.0027821503269809906,
+      "silhouette": 0.627415847339787,
+      "material_boundary": 0.2366026504961517,
+      "texture_boundary": 0.7234276450181888
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.007138021645845115,
+      "sss_interior": 0.0016969509111457804,
+      "silhouette": 0.3334930294048617,
+      "material_boundary": 0.40325673370257165,
+      "texture_boundary": 0.8275107829196768
+     },
+     "collapse": {
+      "primary": 0.00965264265212721,
+      "sss_interior": 0.0024045404550024937,
+      "silhouette": 0.5522231091722867,
+      "material_boundary": 0.3542724564770865,
+      "texture_boundary": 0.7619438052538904
+     },
+     "relabel_1": {
+      "primary": 0.009466469593847214,
+      "sss_interior": 0.0030398565094564866,
+      "silhouette": 0.4174821189413017,
+      "material_boundary": 0.3067652225915665,
+      "texture_boundary": 0.804039942549579
+     },
+     "relabel_2": {
+      "primary": 0.015473753135304438,
+      "sss_interior": 0.009071826227719508,
+      "silhouette": 0.6154755849359076,
+      "material_boundary": 0.3505751910244232,
+      "texture_boundary": 0.8774338972460193
+     },
+     "relabel_3": {
+      "primary": 0.023901395083728696,
+      "sss_interior": 0.003417386408430741,
+      "silhouette": 0.44050165218338433,
+      "material_boundary": 0.5317244574541485,
+      "texture_boundary": 0.9594967548011645
+     },
+     "sphere_mv": {
+      "primary": 0.010077907098376979,
+      "sss_interior": 0.002339045703534593,
+      "silhouette": 0.7184402039957601,
+      "material_boundary": 0.3098843071333206,
+      "texture_boundary": 0.5861161486284608
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.009369375411304573,
+      "sss_interior": 0.0017824143720306111,
+      "silhouette": 0.23391273927901868,
+      "material_boundary": 0.529529570066671,
+      "texture_boundary": 0.9185004272697495
+     },
+     "collapse": {
+      "primary": 0.014632895579113542,
+      "sss_interior": 0.0023213165220086042,
+      "silhouette": 0.31932085429944007,
+      "material_boundary": 0.5985752538793342,
+      "texture_boundary": 1.657349377838344
+     },
+     "relabel_1": {
+      "primary": 0.01595844029249953,
+      "sss_interior": 0.002790966597999261,
+      "silhouette": 0.36681503100091656,
+      "material_boundary": 0.619279526903595,
+      "texture_boundary": 1.5866857452623586
+     },
+     "relabel_2": {
+      "primary": 0.018491441863707703,
+      "sss_interior": 0.0034596678277422303,
+      "silhouette": 0.47425539927195615,
+      "material_boundary": 0.712174144632721,
+      "texture_boundary": 2.2626096011879455
+     },
+     "relabel_3": {
+      "primary": 0.023993497194969453,
+      "sss_interior": 0.0031915707210388704,
+      "silhouette": 0.49039082859602334,
+      "material_boundary": 0.7039262904092815,
+      "texture_boundary": 1.7241609079649856
+     },
+     "sphere_mv": {
+      "primary": 0.014287421679788156,
+      "sss_interior": 0.0023623562605578144,
+      "silhouette": 0.45547897345411476,
+      "material_boundary": 0.6069859628909697,
+      "texture_boundary": 1.3637086407991093
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.004357931669801474,
+     "relabel_1": 0.008086309302598238,
+     "relabel_2": 0.011252784635871649,
+     "relabel_3": 0.01263304939493537,
+     "sphere_mv": 0.006531739491038024
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.006121518439613283,
+     "relabel_1": 0.006490231258794665,
+     "relabel_2": 0.009939621668308973,
+     "relabel_3": 0.012520678108558059,
+     "sphere_mv": 0.0071706094313412905
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.004593299003317952,
+     "relabel_1": 0.004703973536379635,
+     "relabel_2": 0.009205544367432594,
+     "relabel_3": 0.00864008697681129,
+     "sphere_mv": 0.005365237942896783
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.004863796290010214,
+     "relabel_1": 0.00991823454387486,
+     "relabel_2": 0.007878448814153671,
+     "relabel_3": 0.009076841408386827,
+     "sphere_mv": 0.005877224146388471
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.006822990253567696,
+     "relabel_1": 0.008643323322758079,
+     "relabel_2": 0.011652551824226975,
+     "relabel_3": 0.018226089421659708,
+     "sphere_mv": 0.004454956273548305
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.004237722256220877,
+     "relabel_1": 0.008116701152175665,
+     "relabel_2": 0.009521227097138762,
+     "relabel_3": 0.011731436708942056,
+     "sphere_mv": 0.00599294388666749
+    }
+   }
+  },
+  "F2_W2": {
+   "var_ref": {
+    "primary": 8.619342215233556e-06,
+    "sss_interior": 8.694499017817001e-06,
+    "silhouette": 9.505379116876921e-06,
+    "material_boundary": 5.501524524831325e-06,
+    "texture_boundary": 7.478502160059482e-06
+   },
+   "ref2": {
+    "primary": 4.107961683061957,
+    "sss_interior": 2.2396106191966,
+    "silhouette": 8.160573448856193,
+    "material_boundary": 4.349446316223331,
+    "texture_boundary": 9.667158980572092
+   },
+   "n": {
+    "primary": 250521,
+    "sss_interior": 162990,
+    "silhouette": 1333,
+    "material_boundary": 64,
+    "texture_boundary": 4
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.0011987159281247636,
+      "sss_interior": 0.0009402260576119619,
+      "silhouette": 0.016137159950710016,
+      "material_boundary": 0.005711596693001627,
+      "texture_boundary": 0.016538586630333363
+     },
+     "collapse": {
+      "primary": 0.0018564597211476854,
+      "sss_interior": 0.0009821192850385583,
+      "silhouette": 0.04507671171786648,
+      "material_boundary": 0.016057165819935215,
+      "texture_boundary": 0.022226140374060382
+     },
+     "relabel_1": {
+      "primary": 0.002578160516052923,
+      "sss_interior": 0.001266610248606682,
+      "silhouette": 0.08903300608937505,
+      "material_boundary": 0.020298741057401672,
+      "texture_boundary": 0.014750630584522936
+     },
+     "relabel_2": {
+      "primary": 0.0038900719212869635,
+      "sss_interior": 0.002157189996849066,
+      "silhouette": 0.04423716691721773,
+      "material_boundary": 0.015099806591322169,
+      "texture_boundary": 0.033536282998759326
+     },
+     "relabel_3": {
+      "primary": 0.0040173664105392515,
+      "sss_interior": 0.0013879560619437987,
+      "silhouette": 0.14707525711797975,
+      "material_boundary": 0.013299016354988659,
+      "texture_boundary": 0.020045975530679588
+     },
+     "sphere_mv": {
+      "primary": 0.003309419143617052,
+      "sss_interior": 0.000997807869026857,
+      "silhouette": 0.1228792213959882,
+      "material_boundary": 0.01459545357440041,
+      "texture_boundary": 0.023561011095250883
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.0011673127412823174,
+      "sss_interior": 0.0008964175059084311,
+      "silhouette": 0.01670157610351648,
+      "material_boundary": 0.0062949820290902755,
+      "texture_boundary": 0.019102120628545844
+     },
+     "collapse": {
+      "primary": 0.0028356039483262018,
+      "sss_interior": 0.001681933132577777,
+      "silhouette": 0.07850845129612992,
+      "material_boundary": 0.010531070668719241,
+      "texture_boundary": 0.025636412791870754
+     },
+     "relabel_1": {
+      "primary": 0.0020320648910346325,
+      "sss_interior": 0.001281056152074989,
+      "silhouette": 0.032489393314846106,
+      "material_boundary": 0.011279625643583455,
+      "texture_boundary": 0.020057702894095954
+     },
+     "relabel_2": {
+      "primary": 0.002839264345087188,
+      "sss_interior": 0.0019657958138936406,
+      "silhouette": 0.04800296298802735,
+      "material_boundary": 0.015365031340559464,
+      "texture_boundary": 0.02550474149162607
+     },
+     "relabel_3": {
+      "primary": 0.0042396388501757774,
+      "sss_interior": 0.0012827137902824766,
+      "silhouette": 0.16420642902464383,
+      "material_boundary": 0.0132363981491082,
+      "texture_boundary": 0.040991219333726
+     },
+     "sphere_mv": {
+      "primary": 0.0043737894988398664,
+      "sss_interior": 0.0015751960349623029,
+      "silhouette": 0.1554583956823808,
+      "material_boundary": 0.009982835706871543,
+      "texture_boundary": 0.02678999410324708
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.0011851355307556984,
+      "sss_interior": 0.0009663883996349488,
+      "silhouette": 0.013987831062516274,
+      "material_boundary": 0.004905054518213135,
+      "texture_boundary": 0.01667939673875344
+     },
+     "collapse": {
+      "primary": 0.0031619640407409082,
+      "sss_interior": 0.0022791874730047823,
+      "silhouette": 0.04388788118927059,
+      "material_boundary": 0.007692631779763854,
+      "texture_boundary": 0.03139467940540808
+     },
+     "relabel_1": {
+      "primary": 0.002474086900223656,
+      "sss_interior": 0.0014111414337285807,
+      "silhouette": 0.034134604458088594,
+      "material_boundary": 0.008236953475501872,
+      "texture_boundary": 0.018940002470761698
+     },
+     "relabel_2": {
+      "primary": 0.0025093989658166145,
+      "sss_interior": 0.0013259713754158941,
+      "silhouette": 0.056351392487417135,
+      "material_boundary": 0.0073622145335660175,
+      "texture_boundary": 0.029358232998470218
+     },
+     "relabel_3": {
+      "primary": 0.0026549856806073265,
+      "sss_interior": 0.0013615245777560186,
+      "silhouette": 0.05271810029693055,
+      "material_boundary": 0.016711409772345902,
+      "texture_boundary": 0.023953081579448643
+     },
+     "sphere_mv": {
+      "primary": 0.0025116718486149388,
+      "sss_interior": 0.0015814206184161384,
+      "silhouette": 0.042345165032252524,
+      "material_boundary": 0.01070328519589232,
+      "texture_boundary": 0.01770242727347367
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0013293676467148502,
+      "sss_interior": 0.0011463545023121186,
+      "silhouette": 0.0153950202642206,
+      "material_boundary": 0.006472842317395294,
+      "texture_boundary": 0.018474213252929715
+     },
+     "collapse": {
+      "primary": 0.00197006040233545,
+      "sss_interior": 0.0010603627028747085,
+      "silhouette": 0.04514155484754203,
+      "material_boundary": 0.008168787215153439,
+      "texture_boundary": 0.016510955959922725
+     },
+     "relabel_1": {
+      "primary": 0.0034564896832139204,
+      "sss_interior": 0.0011378351702830984,
+      "silhouette": 0.051453510017670706,
+      "material_boundary": 0.02044146743105896,
+      "texture_boundary": 0.037591626626771735
+     },
+     "relabel_2": {
+      "primary": 0.0023929535959000643,
+      "sss_interior": 0.001341761905717417,
+      "silhouette": 0.036112178358875334,
+      "material_boundary": 0.009142800528599516,
+      "texture_boundary": 0.02633886817883546
+     },
+     "relabel_3": {
+      "primary": 0.0031308059343126814,
+      "sss_interior": 0.0013355684283827825,
+      "silhouette": 0.09331223996480542,
+      "material_boundary": 0.014831465554543868,
+      "texture_boundary": 0.021801216284451343
+     },
+     "sphere_mv": {
+      "primary": 0.002616615430162863,
+      "sss_interior": 0.0011433075017930538,
+      "silhouette": 0.08095043015147743,
+      "material_boundary": 0.011597181835480242,
+      "texture_boundary": 0.017999901961175922
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.0010737215977426977,
+      "sss_interior": 0.0007719686927809316,
+      "silhouette": 0.0169397428243032,
+      "material_boundary": 0.006846261496938576,
+      "texture_boundary": 0.02014040153304849
+     },
+     "collapse": {
+      "primary": 0.0017431183671074255,
+      "sss_interior": 0.0009458046885882053,
+      "silhouette": 0.05103012725098812,
+      "material_boundary": 0.007628675820739179,
+      "texture_boundary": 0.01735782389944074
+     },
+     "relabel_1": {
+      "primary": 0.002733850664668097,
+      "sss_interior": 0.0017534521484569145,
+      "silhouette": 0.060723346773257525,
+      "material_boundary": 0.01700426027533232,
+      "texture_boundary": 0.023807585226242562
+     },
+     "relabel_2": {
+      "primary": 0.0029350200500523407,
+      "sss_interior": 0.0020643868021715966,
+      "silhouette": 0.06672268687180125,
+      "material_boundary": 0.007504940966290987,
+      "texture_boundary": 0.033820437326071165
+     },
+     "relabel_3": {
+      "primary": 0.0025406234865061514,
+      "sss_interior": 0.0011601592922765597,
+      "silhouette": 0.056300133410285114,
+      "material_boundary": 0.008784540543912601,
+      "texture_boundary": 0.020977089091184748
+     },
+     "sphere_mv": {
+      "primary": 0.0024998329635542243,
+      "sss_interior": 0.0009631292487352475,
+      "silhouette": 0.0765625431756833,
+      "material_boundary": 0.011501676779449398,
+      "texture_boundary": 0.029046833562492047
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.0010557404431534403,
+      "sss_interior": 0.000823586950813159,
+      "silhouette": 0.013015320317234725,
+      "material_boundary": 0.005186005406160535,
+      "texture_boundary": 0.01534920214976913
+     },
+     "collapse": {
+      "primary": 0.0017122040609985798,
+      "sss_interior": 0.0011002836691158824,
+      "silhouette": 0.03007063920916149,
+      "material_boundary": 0.007798818525133996,
+      "texture_boundary": 0.013080187906711949
+     },
+     "relabel_1": {
+      "primary": 0.0022141327055208706,
+      "sss_interior": 0.0012395343687115596,
+      "silhouette": 0.03693064401052017,
+      "material_boundary": 0.015257261086233133,
+      "texture_boundary": 0.017695270477686563
+     },
+     "relabel_2": {
+      "primary": 0.002607848888895297,
+      "sss_interior": 0.001394592054294731,
+      "silhouette": 0.055038373827161965,
+      "material_boundary": 0.007169077631344057,
+      "texture_boundary": 0.026508042523691877
+     },
+     "relabel_3": {
+      "primary": 0.0029843507164899964,
+      "sss_interior": 0.001347319572070549,
+      "silhouette": 0.07535006413647066,
+      "material_boundary": 0.0096429469027572,
+      "texture_boundary": 0.013602195879041249
+     },
+     "sphere_mv": {
+      "primary": 0.0026868873231178664,
+      "sss_interior": 0.001225810334243646,
+      "silhouette": 0.08886201288722909,
+      "material_boundary": 0.014771961825343915,
+      "texture_boundary": 0.01677577144565815
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.005719545995816588,
+     "relabel_1": 0.007820749306119978,
+     "relabel_2": 0.01264230371452868,
+     "relabel_3": 0.01164823747240007,
+     "sphere_mv": 0.009033214533701539
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.010084938257932663,
+     "relabel_1": 0.00887808296829462,
+     "relabel_2": 0.012822645716369152,
+     "relabel_3": 0.011974527267739177,
+     "sphere_mv": 0.012232801178470254
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.008417554199695587,
+     "relabel_1": 0.008596257539466023,
+     "relabel_2": 0.009827974485233426,
+     "relabel_3": 0.010072590317577124,
+     "sphere_mv": 0.00896404986269772
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.0070306723937392235,
+     "relabel_1": 0.014181829988956451,
+     "relabel_2": 0.00841677701100707,
+     "relabel_3": 0.01067397091537714,
+     "sphere_mv": 0.00938276736997068
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.0063628703355789185,
+     "relabel_1": 0.012663349276408553,
+     "relabel_2": 0.015623683109879494,
+     "relabel_3": 0.01146351476199925,
+     "sphere_mv": 0.008571784710511565
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.005338191404007375,
+     "relabel_1": 0.009274896932765841,
+     "relabel_2": 0.009851312730461359,
+     "relabel_3": 0.01006265264004469,
+     "sphere_mv": 0.008026747964322567
+    }
+   }
+  },
+  "F3_W0": {
+   "var_ref": {
+    "primary": 8.741652618825497e-06,
+    "sss_interior": 5.276391807873111e-06,
+    "silhouette": 9.892850550292062e-06,
+    "material_boundary": 1.355351647529846e-05,
+    "texture_boundary": 1.4341859198749205e-06
+   },
+   "ref2": {
+    "primary": 5.478361620676707,
+    "sss_interior": 0.7219380523225124,
+    "silhouette": 4.359399142731811,
+    "material_boundary": 5.864333527311069,
+    "texture_boundary": 0.645245198218596
+   },
+   "n": {
+    "primary": 258801,
+    "sss_interior": 47068,
+    "silhouette": 789,
+    "material_boundary": 718,
+    "texture_boundary": 1728
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.001719210500248375,
+      "sss_interior": 0.0006341067755730246,
+      "silhouette": 0.013365434486041602,
+      "material_boundary": 0.10784233292137034,
+      "texture_boundary": 0.004509467490147429
+     },
+     "collapse": {
+      "primary": 0.002993611235174864,
+      "sss_interior": 0.0009105103779837099,
+      "silhouette": 0.05745238615547581,
+      "material_boundary": 0.1369729689351613,
+      "texture_boundary": 0.011493273568681408
+     },
+     "relabel_1": {
+      "primary": 0.0030706895323420044,
+      "sss_interior": 0.0011759222835853887,
+      "silhouette": 0.06689346318401042,
+      "material_boundary": 0.15814630204311642,
+      "texture_boundary": 0.011190402819470112
+     },
+     "relabel_2": {
+      "primary": 0.004374885152701149,
+      "sss_interior": 0.0033200799315299193,
+      "silhouette": 0.04836880326342751,
+      "material_boundary": 0.09553308955147859,
+      "texture_boundary": 0.00858217008085032
+     },
+     "relabel_3": {
+      "primary": 0.004634469648877305,
+      "sss_interior": 0.00195138299771184,
+      "silhouette": 0.09448735642987727,
+      "material_boundary": 0.14628501449507797,
+      "texture_boundary": 0.015125954574540183
+     },
+     "sphere_mv": {
+      "primary": 0.002866485163315248,
+      "sss_interior": 0.0008745010423257289,
+      "silhouette": 0.08700198077347265,
+      "material_boundary": 0.11446902339987595,
+      "texture_boundary": 0.005563470162962604
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.0016486798374842093,
+      "sss_interior": 0.0005638880112535255,
+      "silhouette": 0.011825891129526459,
+      "material_boundary": 0.08487693277104244,
+      "texture_boundary": 0.004561428790193513
+     },
+     "collapse": {
+      "primary": 0.003285221460715446,
+      "sss_interior": 0.0008001506057877842,
+      "silhouette": 0.07227695909522595,
+      "material_boundary": 0.12394101946788179,
+      "texture_boundary": 0.01691812009992377
+     },
+     "relabel_1": {
+      "primary": 0.002413449294471762,
+      "sss_interior": 0.0011150467243961745,
+      "silhouette": 0.050046215061924484,
+      "material_boundary": 0.0662273217377402,
+      "texture_boundary": 0.00724613828199707
+     },
+     "relabel_2": {
+      "primary": 0.005806450587968898,
+      "sss_interior": 0.003292508062166253,
+      "silhouette": 0.04800578547099908,
+      "material_boundary": 0.23413794412009098,
+      "texture_boundary": 0.020369767409045364
+     },
+     "relabel_3": {
+      "primary": 0.006121971410505667,
+      "sss_interior": 0.0014702130053528767,
+      "silhouette": 0.06005321377214583,
+      "material_boundary": 0.2082055882765891,
+      "texture_boundary": 0.026526150015751135
+     },
+     "sphere_mv": {
+      "primary": 0.0033521717435703252,
+      "sss_interior": 0.0008668391382690153,
+      "silhouette": 0.0939509317241992,
+      "material_boundary": 0.09155048400390767,
+      "texture_boundary": 0.006229308763809667
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.0014832892799943325,
+      "sss_interior": 0.0005933687512176214,
+      "silhouette": 0.011810534182392873,
+      "material_boundary": 0.05937184498439882,
+      "texture_boundary": 0.004700424753615386
+     },
+     "collapse": {
+      "primary": 0.004285655672056051,
+      "sss_interior": 0.001372458780934711,
+      "silhouette": 0.03465510899816369,
+      "material_boundary": 0.13116512160164495,
+      "texture_boundary": 0.022251633276673535
+     },
+     "relabel_1": {
+      "primary": 0.0032311959308268957,
+      "sss_interior": 0.0007704242191891148,
+      "silhouette": 0.017066744546018957,
+      "material_boundary": 0.12782020755772183,
+      "texture_boundary": 0.017548355982910477
+     },
+     "relabel_2": {
+      "primary": 0.0034510800352270206,
+      "sss_interior": 0.0012928983233228548,
+      "silhouette": 0.019832520424211568,
+      "material_boundary": 0.15867896916831686,
+      "texture_boundary": 0.02025695582663161
+     },
+     "relabel_3": {
+      "primary": 0.0029808497581190153,
+      "sss_interior": 0.001470278664483589,
+      "silhouette": 0.03822597568301735,
+      "material_boundary": 0.08026683761025478,
+      "texture_boundary": 0.007161516567773728
+     },
+     "sphere_mv": {
+      "primary": 0.002604934853744883,
+      "sss_interior": 0.001176355714091954,
+      "silhouette": 0.03723197717887468,
+      "material_boundary": 0.06870788539000344,
+      "texture_boundary": 0.005811331167464566
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0018819303290012622,
+      "sss_interior": 0.0005923036745252288,
+      "silhouette": 0.01438070108900387,
+      "material_boundary": 0.1115708733972001,
+      "texture_boundary": 0.004158644866927935
+     },
+     "collapse": {
+      "primary": 0.0028217134108422305,
+      "sss_interior": 0.0010774591044072023,
+      "silhouette": 0.05068006641750502,
+      "material_boundary": 0.11194131303497246,
+      "texture_boundary": 0.008489910393589987
+     },
+     "relabel_1": {
+      "primary": 0.004930311813629572,
+      "sss_interior": 0.0015510301601756515,
+      "silhouette": 0.038003378767078044,
+      "material_boundary": 0.1778273157846177,
+      "texture_boundary": 0.01312629622560449
+     },
+     "relabel_2": {
+      "primary": 0.0036850773840807955,
+      "sss_interior": 0.0016201070652492626,
+      "silhouette": 0.02521957427453647,
+      "material_boundary": 0.23498060525073106,
+      "texture_boundary": 0.017607338266877916
+     },
+     "relabel_3": {
+      "primary": 0.003912108485311521,
+      "sss_interior": 0.0019497304440315175,
+      "silhouette": 0.09590834826722157,
+      "material_boundary": 0.15583958054952834,
+      "texture_boundary": 0.011839086038882285
+     },
+     "sphere_mv": {
+      "primary": 0.0030207280851462315,
+      "sss_interior": 0.0010264277302488036,
+      "silhouette": 0.07279912392205286,
+      "material_boundary": 0.12188900030552866,
+      "texture_boundary": 0.005504712294210194
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.0016606808159333863,
+      "sss_interior": 0.0005366532689795894,
+      "silhouette": 0.011975800880768215,
+      "material_boundary": 0.09565062525846262,
+      "texture_boundary": 0.006920987208030579
+     },
+     "collapse": {
+      "primary": 0.003338226192102116,
+      "sss_interior": 0.0009133134091203791,
+      "silhouette": 0.04115979592800196,
+      "material_boundary": 0.1579858524029834,
+      "texture_boundary": 0.016671196617653917
+     },
+     "relabel_1": {
+      "primary": 0.0030275629779222086,
+      "sss_interior": 0.000985119608725021,
+      "silhouette": 0.02828590917525092,
+      "material_boundary": 0.1842287864033176,
+      "texture_boundary": 0.019842402717755753
+     },
+     "relabel_2": {
+      "primary": 0.003983035265591841,
+      "sss_interior": 0.0028407280313210623,
+      "silhouette": 0.0553824875968211,
+      "material_boundary": 0.19000433962243776,
+      "texture_boundary": 0.023390301507081983
+     },
+     "relabel_3": {
+      "primary": 0.003754880264980654,
+      "sss_interior": 0.0013350276065678286,
+      "silhouette": 0.04964575278779787,
+      "material_boundary": 0.1585698266549621,
+      "texture_boundary": 0.013872749343559709
+     },
+     "sphere_mv": {
+      "primary": 0.0027819684593755663,
+      "sss_interior": 0.0009199002681213044,
+      "silhouette": 0.05613287711977507,
+      "material_boundary": 0.10144596818226995,
+      "texture_boundary": 0.008344207833041456
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.0013607828944448234,
+      "sss_interior": 0.0005406734347276417,
+      "silhouette": 0.012513543491229122,
+      "material_boundary": 0.05772076048171414,
+      "texture_boundary": 0.005473165267763415
+     },
+     "collapse": {
+      "primary": 0.002571706651539291,
+      "sss_interior": 0.0010561186455189805,
+      "silhouette": 0.02876207002833424,
+      "material_boundary": 0.06599910605105307,
+      "texture_boundary": 0.010896746212083743
+     },
+     "relabel_1": {
+      "primary": 0.0021165930787026745,
+      "sss_interior": 0.0010403310522380956,
+      "silhouette": 0.030300790406591,
+      "material_boundary": 0.06564382486238547,
+      "texture_boundary": 0.007194689779080899
+     },
+     "relabel_2": {
+      "primary": 0.002585175715787702,
+      "sss_interior": 0.001163048735887536,
+      "silhouette": 0.03661671475815631,
+      "material_boundary": 0.09595472037407599,
+      "texture_boundary": 0.010784872457711907
+     },
+     "relabel_3": {
+      "primary": 0.002989460674683808,
+      "sss_interior": 0.001870164548354775,
+      "silhouette": 0.045621255510426055,
+      "material_boundary": 0.07830006177355704,
+      "texture_boundary": 0.011136330638497855
+     },
+     "sphere_mv": {
+      "primary": 0.0023342516131843625,
+      "sss_interior": 0.0010714169042502874,
+      "silhouette": 0.05385971844515041,
+      "material_boundary": 0.06716590317285329,
+      "texture_boundary": 0.006770840520145245
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.006510361446999013,
+     "relabel_1": 0.00864482275210321,
+     "relabel_2": 0.014796044211834669,
+     "relabel_3": 0.01268228329718113,
+     "sphere_mv": 0.007176922052167356
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.009471948957070708,
+     "relabel_1": 0.008295600302517414,
+     "relabel_2": 0.011805427493527532,
+     "relabel_3": 0.015796839259564877,
+     "sphere_mv": 0.008300599874928594
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.010638156672939658,
+     "relabel_1": 0.009734001243487,
+     "relabel_2": 0.011449328623712063,
+     "relabel_3": 0.010317819425836205,
+     "sphere_mv": 0.006775842513889074
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.007251798291690648,
+     "relabel_1": 0.017728446051478386,
+     "relabel_2": 0.009865046944469213,
+     "relabel_3": 0.013271232834085822,
+     "sphere_mv": 0.007483564782887697
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.008280046284198761,
+     "relabel_1": 0.011054901638999581,
+     "relabel_2": 0.013689161511138082,
+     "relabel_3": 0.014058279106393456,
+     "sphere_mv": 0.006568536278791726
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.007993682054802775,
+     "relabel_1": 0.010177545947954059,
+     "relabel_2": 0.00980667769908905,
+     "relabel_3": 0.011995543958619237,
+     "sphere_mv": 0.006746448925696313
+    }
+   }
+  },
+  "F3_W1": {
+   "var_ref": {
+    "primary": 6.98610041745165e-06,
+    "sss_interior": 4.877988836798483e-06,
+    "silhouette": 7.943715421261722e-06,
+    "material_boundary": 1.911338206165662e-05,
+    "texture_boundary": 9.991834938136006e-07
+   },
+   "ref2": {
+    "primary": 3.0603386340547445,
+    "sss_interior": 0.6891361945000181,
+    "silhouette": 3.0201421191982747,
+    "material_boundary": 8.960292379576648,
+    "texture_boundary": 0.3633655309184195
+   },
+   "n": {
+    "primary": 256723,
+    "sss_interior": 71777,
+    "silhouette": 935,
+    "material_boundary": 663,
+    "texture_boundary": 2066
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.0016512726086938601,
+      "sss_interior": 0.0005039194731967019,
+      "silhouette": 0.013114252881115923,
+      "material_boundary": 0.10746639512903705,
+      "texture_boundary": 0.002196271114148118
+     },
+     "collapse": {
+      "primary": 0.0029128706068270293,
+      "sss_interior": 0.0008368296050953068,
+      "silhouette": 0.04709037420710053,
+      "material_boundary": 0.18990027103412063,
+      "texture_boundary": 0.010280540493954101
+     },
+     "relabel_1": {
+      "primary": 0.0029402611798503234,
+      "sss_interior": 0.0009759471446065769,
+      "silhouette": 0.05624306496276327,
+      "material_boundary": 0.16145796159107356,
+      "texture_boundary": 0.00493638746208381
+     },
+     "relabel_2": {
+      "primary": 0.0037575248798448813,
+      "sss_interior": 0.0014281897330381123,
+      "silhouette": 0.05911552443920415,
+      "material_boundary": 0.20135285914354337,
+      "texture_boundary": 0.008690763387251943
+     },
+     "relabel_3": {
+      "primary": 0.0037677406358227698,
+      "sss_interior": 0.0011839781708694412,
+      "silhouette": 0.045385359234483356,
+      "material_boundary": 0.14354360840562544,
+      "texture_boundary": 0.008031182492801133
+     },
+     "sphere_mv": {
+      "primary": 0.002414763692773104,
+      "sss_interior": 0.000843484114473694,
+      "silhouette": 0.039087160387800864,
+      "material_boundary": 0.11024568223118603,
+      "texture_boundary": 0.002229165036592744
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.0017455296244079225,
+      "sss_interior": 0.000500353365425097,
+      "silhouette": 0.015452446956766428,
+      "material_boundary": 0.11678530775536687,
+      "texture_boundary": 0.002277068468108796
+     },
+     "collapse": {
+      "primary": 0.0034411944993792626,
+      "sss_interior": 0.0006546873695667127,
+      "silhouette": 0.03730189957478068,
+      "material_boundary": 0.18895474216485122,
+      "texture_boundary": 0.011641456928099944
+     },
+     "relabel_1": {
+      "primary": 0.00243766022029117,
+      "sss_interior": 0.0007550412735076264,
+      "silhouette": 0.028016691550691312,
+      "material_boundary": 0.1162228915414922,
+      "texture_boundary": 0.005374054736057984
+     },
+     "relabel_2": {
+      "primary": 0.0057561448088425515,
+      "sss_interior": 0.001643086220337648,
+      "silhouette": 0.046763234056187694,
+      "material_boundary": 0.27732505121073964,
+      "texture_boundary": 0.011057473898795701
+     },
+     "relabel_3": {
+      "primary": 0.005716470482743455,
+      "sss_interior": 0.0008618360809118243,
+      "silhouette": 0.06359664872913862,
+      "material_boundary": 0.2734765201375718,
+      "texture_boundary": 0.013923532243807317
+     },
+     "sphere_mv": {
+      "primary": 0.0026917049441748655,
+      "sss_interior": 0.000640402093392908,
+      "silhouette": 0.05237782740725659,
+      "material_boundary": 0.12157438996824699,
+      "texture_boundary": 0.0022921482220665114
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.001590725698782509,
+      "sss_interior": 0.0005248997832829139,
+      "silhouette": 0.017321270318107134,
+      "material_boundary": 0.08945548714539175,
+      "texture_boundary": 0.002270031575939276
+     },
+     "collapse": {
+      "primary": 0.0033769240178639927,
+      "sss_interior": 0.0007803368405852073,
+      "silhouette": 0.03579123030151762,
+      "material_boundary": 0.20942226293465677,
+      "texture_boundary": 0.0164939610589278
+     },
+     "relabel_1": {
+      "primary": 0.0037218316880094746,
+      "sss_interior": 0.000582077441424363,
+      "silhouette": 0.043741429721031636,
+      "material_boundary": 0.241011611395255,
+      "texture_boundary": 0.016749240444327858
+     },
+     "relabel_2": {
+      "primary": 0.0052002470031201065,
+      "sss_interior": 0.0009189256052100978,
+      "silhouette": 0.03297205930131623,
+      "material_boundary": 0.37726668180171063,
+      "texture_boundary": 0.02399909226341911
+     },
+     "relabel_3": {
+      "primary": 0.0048654080815378545,
+      "sss_interior": 0.00103219797616543,
+      "silhouette": 0.04063199368608693,
+      "material_boundary": 0.20610953897126433,
+      "texture_boundary": 0.00982326015119967
+     },
+     "sphere_mv": {
+      "primary": 0.002359344219105935,
+      "sss_interior": 0.0007921993214796094,
+      "silhouette": 0.04444660195191642,
+      "material_boundary": 0.1042150254429996,
+      "texture_boundary": 0.0023504734324073374
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0020454698135423804,
+      "sss_interior": 0.0005038652265573928,
+      "silhouette": 0.015266199115023884,
+      "material_boundary": 0.11970605006597695,
+      "texture_boundary": 0.0025440157602869707
+     },
+     "collapse": {
+      "primary": 0.0030837089485746287,
+      "sss_interior": 0.000822230704487384,
+      "silhouette": 0.04784021823188243,
+      "material_boundary": 0.17559906871955006,
+      "texture_boundary": 0.006021491717268783
+     },
+     "relabel_1": {
+      "primary": 0.004402684004148443,
+      "sss_interior": 0.0009529265040942235,
+      "silhouette": 0.0464652463442227,
+      "material_boundary": 0.24329188874663277,
+      "texture_boundary": 0.010280170750483753
+     },
+     "relabel_2": {
+      "primary": 0.003588006655078098,
+      "sss_interior": 0.001222327832580718,
+      "silhouette": 0.036621123714804034,
+      "material_boundary": 0.30920059547811024,
+      "texture_boundary": 0.017133842040500082
+     },
+     "relabel_3": {
+      "primary": 0.004365241064345509,
+      "sss_interior": 0.0012641590319220717,
+      "silhouette": 0.06236608992743675,
+      "material_boundary": 0.2155772216707315,
+      "texture_boundary": 0.011307329764595982
+     },
+     "sphere_mv": {
+      "primary": 0.0028859874727851045,
+      "sss_interior": 0.0007713082066145818,
+      "silhouette": 0.05776302585114588,
+      "material_boundary": 0.13365754330765758,
+      "texture_boundary": 0.0029617867980798584
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.0016927776437650711,
+      "sss_interior": 0.00048193232567134495,
+      "silhouette": 0.016142016454735442,
+      "material_boundary": 0.08815613279528003,
+      "texture_boundary": 0.0021234452161090225
+     },
+     "collapse": {
+      "primary": 0.003308005038533229,
+      "sss_interior": 0.0006218845735580282,
+      "silhouette": 0.03211504875405686,
+      "material_boundary": 0.27945048213672774,
+      "texture_boundary": 0.015493329919168951
+     },
+     "relabel_1": {
+      "primary": 0.0037090743063202094,
+      "sss_interior": 0.0016671797661842915,
+      "silhouette": 0.03429132704471692,
+      "material_boundary": 0.35988525077806177,
+      "texture_boundary": 0.01688669089039793
+     },
+     "relabel_2": {
+      "primary": 0.00448236196188835,
+      "sss_interior": 0.0030879356549372533,
+      "silhouette": 0.06310916982598795,
+      "material_boundary": 0.3147033436648652,
+      "texture_boundary": 0.015637179132952057
+     },
+     "relabel_3": {
+      "primary": 0.008984410699019906,
+      "sss_interior": 0.0009147399752513189,
+      "silhouette": 0.042908553659479806,
+      "material_boundary": 0.23735578445329578,
+      "texture_boundary": 0.014504177717824331
+     },
+     "sphere_mv": {
+      "primary": 0.002387204188838978,
+      "sss_interior": 0.0005766366411330988,
+      "silhouette": 0.05496069083282496,
+      "material_boundary": 0.09410146448657371,
+      "texture_boundary": 0.0023321307033936623
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.0016160646328612798,
+      "sss_interior": 0.0005192897578203269,
+      "silhouette": 0.01143100640103862,
+      "material_boundary": 0.08222854258941517,
+      "texture_boundary": 0.0029176410139842473
+     },
+     "collapse": {
+      "primary": 0.002361979274544158,
+      "sss_interior": 0.0006949683648849062,
+      "silhouette": 0.021764989626300305,
+      "material_boundary": 0.11861340806811643,
+      "texture_boundary": 0.007586581947889656
+     },
+     "relabel_1": {
+      "primary": 0.0026254418244773623,
+      "sss_interior": 0.0009131067489254493,
+      "silhouette": 0.03663380878510424,
+      "material_boundary": 0.1322829158588284,
+      "texture_boundary": 0.005459031054719853
+     },
+     "relabel_2": {
+      "primary": 0.0026616170352650403,
+      "sss_interior": 0.0013092599555254332,
+      "silhouette": 0.052188743217195736,
+      "material_boundary": 0.1048470329155862,
+      "texture_boundary": 0.005316702465366197
+     },
+     "relabel_3": {
+      "primary": 0.003942476336654342,
+      "sss_interior": 0.0010152458458057136,
+      "silhouette": 0.04046883384591668,
+      "material_boundary": 0.1282177186889003,
+      "texture_boundary": 0.009673351139464511
+     },
+     "sphere_mv": {
+      "primary": 0.0024157605029269443,
+      "sss_interior": 0.0007425789057523041,
+      "silhouette": 0.0354512939918851,
+      "material_boundary": 0.09949551495491024,
+      "texture_boundary": 0.0029726616837247597
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.008062471402809024,
+     "relabel_1": 0.010916094994172454,
+     "relabel_2": 0.012030069716274738,
+     "relabel_3": 0.014765727799385786,
+     "sphere_mv": 0.00835128128528595
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.010836160508915782,
+     "relabel_1": 0.009036208037286997,
+     "relabel_2": 0.013958015711978078,
+     "relabel_3": 0.017791600432246923,
+     "sphere_mv": 0.009004047373309731
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.009318012744188309,
+     "relabel_1": 0.011267657158896327,
+     "relabel_2": 0.013637355994433165,
+     "relabel_3": 0.013096901820972562,
+     "sphere_mv": 0.007320381235331297
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.006311650387942791,
+     "relabel_1": 0.015434319851920009,
+     "relabel_2": 0.009576276410371065,
+     "relabel_3": 0.014058706816285849,
+     "sphere_mv": 0.007909302366897464
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.008702881401404738,
+     "relabel_1": 0.0141485168132931,
+     "relabel_2": 0.018123949877917767,
+     "relabel_3": 0.028844146989285946,
+     "sphere_mv": 0.006741889985278249
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.006457436829805374,
+     "relabel_1": 0.010991983581334352,
+     "relabel_2": 0.011888273060321808,
+     "relabel_3": 0.018210185691714287,
+     "sphere_mv": 0.007710484554991126
+    }
+   }
+  },
+  "F3_W2": {
+   "var_ref": {
+    "primary": 8.730303268448981e-06,
+    "sss_interior": 8.393077778485991e-06,
+    "silhouette": 8.981204349986467e-06,
+    "material_boundary": 1.1446632931967317e-05,
+    "texture_boundary": 9.803900830233139e-06
+   },
+   "ref2": {
+    "primary": 2.3213568546482626,
+    "sss_interior": 1.3817247280836205,
+    "silhouette": 3.1961259760947036,
+    "material_boundary": 3.5240178158249744,
+    "texture_boundary": 3.0939513294845544
+   },
+   "n": {
+    "primary": 253897,
+    "sss_interior": 119686,
+    "silhouette": 1234,
+    "material_boundary": 158,
+    "texture_boundary": 996
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.0011161325728000933,
+      "sss_interior": 0.000665784409776019,
+      "silhouette": 0.022232240573065387,
+      "material_boundary": 0.026691707603968894,
+      "texture_boundary": 0.021684959631530987
+     },
+     "collapse": {
+      "primary": 0.0017118090129107566,
+      "sss_interior": 0.0007134789235689916,
+      "silhouette": 0.05374352360642125,
+      "material_boundary": 0.03451611995981571,
+      "texture_boundary": 0.03296050978006092
+     },
+     "relabel_1": {
+      "primary": 0.0018535564782378572,
+      "sss_interior": 0.00067875364985201,
+      "silhouette": 0.07022861195278317,
+      "material_boundary": 0.03976181335252035,
+      "texture_boundary": 0.03410373952825901
+     },
+     "relabel_2": {
+      "primary": 0.0024958499590663694,
+      "sss_interior": 0.0009072559290387177,
+      "silhouette": 0.06134946770958896,
+      "material_boundary": 0.03454416363094348,
+      "texture_boundary": 0.026164351170035953
+     },
+     "relabel_3": {
+      "primary": 0.003072730615750337,
+      "sss_interior": 0.0007939463986118511,
+      "silhouette": 0.13790667152789007,
+      "material_boundary": 0.03242427294361862,
+      "texture_boundary": 0.03357371355742685
+     },
+     "sphere_mv": {
+      "primary": 0.0020857355855274373,
+      "sss_interior": 0.0006913834245648548,
+      "silhouette": 0.08278779918378343,
+      "material_boundary": 0.02848020800970334,
+      "texture_boundary": 0.027024511649676473
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.0010575629815597132,
+      "sss_interior": 0.0006437237450126973,
+      "silhouette": 0.015479993315449893,
+      "material_boundary": 0.024366698091002247,
+      "texture_boundary": 0.024601979090518145
+     },
+     "collapse": {
+      "primary": 0.0029250433069257075,
+      "sss_interior": 0.0008105573317889823,
+      "silhouette": 0.07857198800874576,
+      "material_boundary": 0.03550280112270336,
+      "texture_boundary": 0.0749228361365058
+     },
+     "relabel_1": {
+      "primary": 0.002208579132613418,
+      "sss_interior": 0.0008927758266239527,
+      "silhouette": 0.04404844851969083,
+      "material_boundary": 0.04847686715147369,
+      "texture_boundary": 0.06966104307872396
+     },
+     "relabel_2": {
+      "primary": 0.0033931082846067927,
+      "sss_interior": 0.001547838410493142,
+      "silhouette": 0.06613456920029923,
+      "material_boundary": 0.22211164482042295,
+      "texture_boundary": 0.08305554636690327
+     },
+     "relabel_3": {
+      "primary": 0.0027972742458489373,
+      "sss_interior": 0.0008019389918115658,
+      "silhouette": 0.05790939761419728,
+      "material_boundary": 0.042607383545978456,
+      "texture_boundary": 0.06814819282360145
+     },
+     "sphere_mv": {
+      "primary": 0.0021663605107037597,
+      "sss_interior": 0.0009311781705887767,
+      "silhouette": 0.07532739513475079,
+      "material_boundary": 0.024372165405704783,
+      "texture_boundary": 0.023106895816496404
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.0012348027906041508,
+      "sss_interior": 0.0006900663475548924,
+      "silhouette": 0.02161655432487527,
+      "material_boundary": 0.03200523029943474,
+      "texture_boundary": 0.041147191882915934
+     },
+     "collapse": {
+      "primary": 0.0016292277299883042,
+      "sss_interior": 0.0007608012359633892,
+      "silhouette": 0.026745424767754093,
+      "material_boundary": 0.03207688422684223,
+      "texture_boundary": 0.05586082333459437
+     },
+     "relabel_1": {
+      "primary": 0.001740477403992037,
+      "sss_interior": 0.0006807431759587953,
+      "silhouette": 0.03853769202946055,
+      "material_boundary": 0.06849966507985802,
+      "texture_boundary": 0.04750907834844681
+     },
+     "relabel_2": {
+      "primary": 0.0023890338256683276,
+      "sss_interior": 0.0007610250485669104,
+      "silhouette": 0.05337706100150831,
+      "material_boundary": 0.07099054212583658,
+      "texture_boundary": 0.04035664137175057
+     },
+     "relabel_3": {
+      "primary": 0.0019515570249392213,
+      "sss_interior": 0.0008624226625232704,
+      "silhouette": 0.025725683299932765,
+      "material_boundary": 0.04465373497731971,
+      "texture_boundary": 0.03991808333056397
+     },
+     "sphere_mv": {
+      "primary": 0.0020198704369177025,
+      "sss_interior": 0.0008443963147567084,
+      "silhouette": 0.04221142248077467,
+      "material_boundary": 0.03396192277442763,
+      "texture_boundary": 0.04201227999694606
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0010869727196862221,
+      "sss_interior": 0.0006410661910440697,
+      "silhouette": 0.018319749160604533,
+      "material_boundary": 0.019075760179239502,
+      "texture_boundary": 0.018556008712905702
+     },
+     "collapse": {
+      "primary": 0.0015971190768381853,
+      "sss_interior": 0.000671788297583305,
+      "silhouette": 0.04836920424683727,
+      "material_boundary": 0.021579585479084,
+      "texture_boundary": 0.025672703309342883
+     },
+     "relabel_1": {
+      "primary": 0.003924286865131649,
+      "sss_interior": 0.0007101729877104364,
+      "silhouette": 0.03547618218338731,
+      "material_boundary": 0.03082917679709961,
+      "texture_boundary": 0.03064016916017625
+     },
+     "relabel_2": {
+      "primary": 0.0018898036466299239,
+      "sss_interior": 0.0008079905824356554,
+      "silhouette": 0.02916554224073286,
+      "material_boundary": 0.0433569565013372,
+      "texture_boundary": 0.03378646369772441
+     },
+     "relabel_3": {
+      "primary": 0.0034689415796815854,
+      "sss_interior": 0.0007542681278242765,
+      "silhouette": 0.053920516671362176,
+      "material_boundary": 0.08272376479452259,
+      "texture_boundary": 0.09048570719227006
+     },
+     "sphere_mv": {
+      "primary": 0.001973500051703567,
+      "sss_interior": 0.000698471360039804,
+      "silhouette": 0.06697030410024171,
+      "material_boundary": 0.021504762634472537,
+      "texture_boundary": 0.018755179751679188
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.0010396204041493381,
+      "sss_interior": 0.0006010147070853852,
+      "silhouette": 0.017622578432028406,
+      "material_boundary": 0.03629696885644354,
+      "texture_boundary": 0.016706268268627963
+     },
+     "collapse": {
+      "primary": 0.0015154960580587695,
+      "sss_interior": 0.0006778844750609274,
+      "silhouette": 0.045178830451316626,
+      "material_boundary": 0.025740734992437404,
+      "texture_boundary": 0.026974368203708222
+     },
+     "relabel_1": {
+      "primary": 0.0016827847747074628,
+      "sss_interior": 0.0007374864689076802,
+      "silhouette": 0.029898592393986144,
+      "material_boundary": 0.030183843140268236,
+      "texture_boundary": 0.0357875250712289
+     },
+     "relabel_2": {
+      "primary": 0.00220709146208755,
+      "sss_interior": 0.0012638415045110958,
+      "silhouette": 0.057965088482711716,
+      "material_boundary": 0.1054718974544221,
+      "texture_boundary": 0.02991672884635761
+     },
+     "relabel_3": {
+      "primary": 0.0020060434316859456,
+      "sss_interior": 0.0008132582766710788,
+      "silhouette": 0.0295771234155697,
+      "material_boundary": 0.02925646915148005,
+      "texture_boundary": 0.023991189034676903
+     },
+     "sphere_mv": {
+      "primary": 0.0018754057759151582,
+      "sss_interior": 0.0006875378938681044,
+      "silhouette": 0.046204733627973095,
+      "material_boundary": 0.03451524088853202,
+      "texture_boundary": 0.016958544545014415
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.0010736848500331755,
+      "sss_interior": 0.0006164921547814636,
+      "silhouette": 0.026392088106425064,
+      "material_boundary": 0.02168309144084967,
+      "texture_boundary": 0.019146535746023798
+     },
+     "collapse": {
+      "primary": 0.001324548987019523,
+      "sss_interior": 0.0006536285106422287,
+      "silhouette": 0.050792179410964734,
+      "material_boundary": 0.02933002849908684,
+      "texture_boundary": 0.01956627599763907
+     },
+     "relabel_1": {
+      "primary": 0.0016556114099643192,
+      "sss_interior": 0.0006917054975291746,
+      "silhouette": 0.044412571560164524,
+      "material_boundary": 0.03625408525968919,
+      "texture_boundary": 0.025520515627696624
+     },
+     "relabel_2": {
+      "primary": 0.0016762508401217254,
+      "sss_interior": 0.0007728626621553667,
+      "silhouette": 0.05553581275646731,
+      "material_boundary": 0.032833369516847025,
+      "texture_boundary": 0.022061928116451166
+     },
+     "relabel_3": {
+      "primary": 0.002299638002536182,
+      "sss_interior": 0.0008002328577947177,
+      "silhouette": 0.052134978045124826,
+      "material_boundary": 0.040574157444693226,
+      "texture_boundary": 0.030747473989136978
+     },
+     "sphere_mv": {
+      "primary": 0.0019192725994396447,
+      "sss_interior": 0.0007164089539677042,
+      "silhouette": 0.07604056541161565,
+      "material_boundary": 0.02724399584674421,
+      "texture_boundary": 0.0187718465543891
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.0058406059397384524,
+     "relabel_1": 0.008228636579588056,
+     "relabel_2": 0.011588319204747677,
+     "relabel_3": 0.013064211700111628,
+     "sphere_mv": 0.007781699649058282
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.012930401368066669,
+     "relabel_1": 0.009787730872631073,
+     "relabel_2": 0.013937179697677493,
+     "relabel_3": 0.012931570876389742,
+     "sphere_mv": 0.009511350654065609
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.007045585312880576,
+     "relabel_1": 0.008219436276704073,
+     "relabel_2": 0.010377604514360428,
+     "relabel_3": 0.010399692691862583,
+     "sphere_mv": 0.008351894794031978
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.005456433980725706,
+     "relabel_1": 0.017816831823438406,
+     "relabel_2": 0.007755460450425744,
+     "relabel_3": 0.014449616428464651,
+     "sphere_mv": 0.007938151713460684
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.006021153414621949,
+     "relabel_1": 0.010895934654399753,
+     "relabel_2": 0.01295379176735878,
+     "relabel_3": 0.011887840693816543,
+     "sphere_mv": 0.0077166169648990035
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.005293195601552725,
+     "relabel_1": 0.009546092245727777,
+     "relabel_2": 0.008608949137851596,
+     "relabel_3": 0.012661302229389548,
+     "sphere_mv": 0.007845837739296257
+    }
+   }
+  },
+  "SEQ_C_independent_1_W0": {
+   "var_ref": {
+    "primary": 8.470242385029677e-06,
+    "sss_interior": 9.258379713010053e-06,
+    "silhouette": 9.202800599565234e-06,
+    "material_boundary": 9.406348281950027e-06,
+    "texture_boundary": 4.6651567310116294e-06
+   },
+   "ref2": {
+    "primary": 8.984113090647758,
+    "sss_interior": 3.841017082036643,
+    "silhouette": 10.033276134932885,
+    "material_boundary": 10.910265504565212,
+    "texture_boundary": 5.949064521012649
+   },
+   "n": {
+    "primary": 262144,
+    "sss_interior": 47320,
+    "silhouette": 888,
+    "material_boundary": 368,
+    "texture_boundary": 388
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.0011901353400038926,
+      "sss_interior": 0.0012243730938020618,
+      "silhouette": 0.015972503352541738,
+      "material_boundary": 0.030208693416395455,
+      "texture_boundary": 0.0034643444918643065
+     },
+     "collapse": {
+      "primary": 0.0018957850228977344,
+      "sss_interior": 0.0014926932124059579,
+      "silhouette": 0.08098963558953129,
+      "material_boundary": 0.0443167858368783,
+      "texture_boundary": 0.005404970966694089
+     },
+     "relabel_1": {
+      "primary": 0.0033175742447353078,
+      "sss_interior": 0.0021365453662387317,
+      "silhouette": 0.08169089706167824,
+      "material_boundary": 0.05584347431756055,
+      "texture_boundary": 0.008933931159754658
+     },
+     "relabel_2": {
+      "primary": 0.005092513030102301,
+      "sss_interior": 0.005228421454872592,
+      "silhouette": 0.09177362369404866,
+      "material_boundary": 0.03956572063643215,
+      "texture_boundary": 0.01236141806858171
+     },
+     "relabel_3": {
+      "primary": 0.0053992529011846774,
+      "sss_interior": 0.0027750728787982507,
+      "silhouette": 0.13583876935399714,
+      "material_boundary": 0.04799116999661207,
+      "texture_boundary": 0.011127790522593956
+     },
+     "sphere_mv": {
+      "primary": 0.004596026275811664,
+      "sss_interior": 0.0016578674020875962,
+      "silhouette": 0.11588295189757017,
+      "material_boundary": 0.0384370594984875,
+      "texture_boundary": 0.007964595614914291
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.0011852446332065892,
+      "sss_interior": 0.001092574084690955,
+      "silhouette": 0.015038053979695779,
+      "material_boundary": 0.03136679231041603,
+      "texture_boundary": 0.0026619319565174705
+     },
+     "collapse": {
+      "primary": 0.0031394980342206434,
+      "sss_interior": 0.002132573222226607,
+      "silhouette": 0.0887072063291626,
+      "material_boundary": 0.07319480450455959,
+      "texture_boundary": 0.015432406291749972
+     },
+     "relabel_1": {
+      "primary": 0.002261111460537731,
+      "sss_interior": 0.001534455298635523,
+      "silhouette": 0.06242039032937012,
+      "material_boundary": 0.028157574896801228,
+      "texture_boundary": 0.004818430027039303
+     },
+     "relabel_2": {
+      "primary": 0.005218121228580333,
+      "sss_interior": 0.004691646703067705,
+      "silhouette": 0.0666934879304435,
+      "material_boundary": 0.10304411557251328,
+      "texture_boundary": 0.03422656490906556
+     },
+     "relabel_3": {
+      "primary": 0.007550046873615804,
+      "sss_interior": 0.0025187835700983987,
+      "silhouette": 0.06926266498232575,
+      "material_boundary": 0.1098569682725723,
+      "texture_boundary": 0.02562962285961695
+     },
+     "sphere_mv": {
+      "primary": 0.00646032233735046,
+      "sss_interior": 0.0019654602064756227,
+      "silhouette": 0.0997838862393278,
+      "material_boundary": 0.04453377578849859,
+      "texture_boundary": 0.007555142022109927
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.001245490481855245,
+      "sss_interior": 0.001312832540706522,
+      "silhouette": 0.01573925217820665,
+      "material_boundary": 0.02873954301817603,
+      "texture_boundary": 0.004160182742073586
+     },
+     "collapse": {
+      "primary": 0.0028427722401029643,
+      "sss_interior": 0.003998801006631104,
+      "silhouette": 0.04893791439268451,
+      "material_boundary": 0.03936155566588313,
+      "texture_boundary": 0.00495804059877419
+     },
+     "relabel_1": {
+      "primary": 0.001966325401972055,
+      "sss_interior": 0.0014428246116591449,
+      "silhouette": 0.028070313632676768,
+      "material_boundary": 0.044752411130433975,
+      "texture_boundary": 0.00417839106795994
+     },
+     "relabel_2": {
+      "primary": 0.002620801266545897,
+      "sss_interior": 0.0017146863372771008,
+      "silhouette": 0.034365254208402786,
+      "material_boundary": 0.05996200636701761,
+      "texture_boundary": 0.01457703577166866
+     },
+     "relabel_3": {
+      "primary": 0.004213374385524223,
+      "sss_interior": 0.001902929662945062,
+      "silhouette": 0.03815914288901918,
+      "material_boundary": 0.03784295514766513,
+      "texture_boundary": 0.008622753237240639
+     },
+     "sphere_mv": {
+      "primary": 0.004079125255980996,
+      "sss_interior": 0.0019703069368046866,
+      "silhouette": 0.045246875316875435,
+      "material_boundary": 0.033411008548994155,
+      "texture_boundary": 0.006654404832792463
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0012945594674979432,
+      "sss_interior": 0.001383731337354833,
+      "silhouette": 0.016494556564757873,
+      "material_boundary": 0.044274655817936506,
+      "texture_boundary": 0.0031321021956766757
+     },
+     "collapse": {
+      "primary": 0.0018480789346454459,
+      "sss_interior": 0.0015272051898928573,
+      "silhouette": 0.05661985965693693,
+      "material_boundary": 0.030536262806601364,
+      "texture_boundary": 0.005076186885825846
+     },
+     "relabel_1": {
+      "primary": 0.005088968291069366,
+      "sss_interior": 0.0018861341631588818,
+      "silhouette": 0.05146543176857986,
+      "material_boundary": 0.07204522386130854,
+      "texture_boundary": 0.013165174159405806
+     },
+     "relabel_2": {
+      "primary": 0.0026451559787932107,
+      "sss_interior": 0.0024659870835213107,
+      "silhouette": 0.03392225275610824,
+      "material_boundary": 0.07329107769607289,
+      "texture_boundary": 0.016367665120477878
+     },
+     "relabel_3": {
+      "primary": 0.005394296966193967,
+      "sss_interior": 0.002716019410984913,
+      "silhouette": 0.12034057679032839,
+      "material_boundary": 0.04346060049653655,
+      "texture_boundary": 0.007286050724746232
+     },
+     "sphere_mv": {
+      "primary": 0.004596124005903045,
+      "sss_interior": 0.001715968724136343,
+      "silhouette": 0.08600583532219241,
+      "material_boundary": 0.05495813414025248,
+      "texture_boundary": 0.006267733477327071
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.0011743262045685761,
+      "sss_interior": 0.0011842020818121563,
+      "silhouette": 0.015137718444399744,
+      "material_boundary": 0.025643655458912708,
+      "texture_boundary": 0.004228371121490636
+     },
+     "collapse": {
+      "primary": 0.001802451271119827,
+      "sss_interior": 0.0013420897515168896,
+      "silhouette": 0.051661602515248636,
+      "material_boundary": 0.026612942249456643,
+      "texture_boundary": 0.007279597624542307
+     },
+     "relabel_1": {
+      "primary": 0.0031541301941208594,
+      "sss_interior": 0.004371310787661528,
+      "silhouette": 0.06351797069937157,
+      "material_boundary": 0.025683651379951416,
+      "texture_boundary": 0.00703636020454126
+     },
+     "relabel_2": {
+      "primary": 0.003765003972700082,
+      "sss_interior": 0.007009722879949712,
+      "silhouette": 0.06108357739857667,
+      "material_boundary": 0.07043778766399304,
+      "texture_boundary": 0.025807456337167974
+     },
+     "relabel_3": {
+      "primary": 0.0048169925428261815,
+      "sss_interior": 0.0019013972504376986,
+      "silhouette": 0.05787994564269615,
+      "material_boundary": 0.039854855168070746,
+      "texture_boundary": 0.00751571104449442
+     },
+     "sphere_mv": {
+      "primary": 0.004228911820708079,
+      "sss_interior": 0.0012642184361560372,
+      "silhouette": 0.06325829854877778,
+      "material_boundary": 0.0326667890650313,
+      "texture_boundary": 0.006040758962242432
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.0010735744174382405,
+      "sss_interior": 0.0011277584090022006,
+      "silhouette": 0.014877270343126033,
+      "material_boundary": 0.029116482100981268,
+      "texture_boundary": 0.00412249911521287
+     },
+     "collapse": {
+      "primary": 0.0018354115992432864,
+      "sss_interior": 0.00213496700459457,
+      "silhouette": 0.0416312166493355,
+      "material_boundary": 0.03216293194813254,
+      "texture_boundary": 0.004663782562814847
+     },
+     "relabel_1": {
+      "primary": 0.0021497525518327683,
+      "sss_interior": 0.0018597108139739634,
+      "silhouette": 0.04658496722949608,
+      "material_boundary": 0.036235872897324904,
+      "texture_boundary": 0.006642497595568701
+     },
+     "relabel_2": {
+      "primary": 0.0026504881140700745,
+      "sss_interior": 0.0030009032870411626,
+      "silhouette": 0.049584829872172165,
+      "material_boundary": 0.049051338388512514,
+      "texture_boundary": 0.010257894779272173
+     },
+     "relabel_3": {
+      "primary": 0.0031583086153626695,
+      "sss_interior": 0.0025096872157679287,
+      "silhouette": 0.044483103199491086,
+      "material_boundary": 0.043389114124174885,
+      "texture_boundary": 0.00630912091380372
+     },
+     "sphere_mv": {
+      "primary": 0.0030606360512627,
+      "sss_interior": 0.0030023454210978337,
+      "silhouette": 0.05886343629570459,
+      "material_boundary": 0.03444349358454775,
+      "texture_boundary": 0.0063912422819305745
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.003299224888905883,
+     "relabel_1": 0.006792857311666012,
+     "relabel_2": 0.011542204534634948,
+     "relabel_3": 0.009322891710326076,
+     "sphere_mv": 0.007627595798112452
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.00734636012930423,
+     "relabel_1": 0.0056620449759066105,
+     "relabel_2": 0.008767853956669569,
+     "relabel_3": 0.011988767189905047,
+     "sphere_mv": 0.009229622082784772
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.0046016203705221415,
+     "relabel_1": 0.004022919572889805,
+     "relabel_2": 0.007024387363344431,
+     "relabel_3": 0.008744845865294337,
+     "sphere_mv": 0.007455226616002619
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.0037067802040837705,
+     "relabel_1": 0.013665199745446444,
+     "relabel_2": 0.006296408479101956,
+     "relabel_3": 0.010458588134497404,
+     "sphere_mv": 0.007846817490644753
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.004355099750682712,
+     "relabel_1": 0.007943497970700264,
+     "relabel_2": 0.009787677554413676,
+     "relabel_3": 0.011250764830037951,
+     "sphere_mv": 0.0068457856541499496
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.004223105730488896,
+     "relabel_1": 0.006931185140274465,
+     "relabel_2": 0.006866320152767003,
+     "relabel_3": 0.0076630504336208105,
+     "sphere_mv": 0.006257243803702295
+    }
+   }
+  },
+  "SEQ_C_independent_3_W2": {
+   "var_ref": {
+    "primary": 9.041480174688384e-06,
+    "sss_interior": 1.1578298592894788e-05,
+    "silhouette": 8.86528040375185e-06,
+    "material_boundary": 4.0282450688054515e-06
+   },
+   "ref2": {
+    "primary": 5.400985039845108,
+    "sss_interior": 5.46434467575865,
+    "silhouette": 6.953901905609237,
+    "material_boundary": 4.931030520488986
+   },
+   "n": {
+    "primary": 262144,
+    "sss_interior": 123210,
+    "silhouette": 1274,
+    "material_boundary": 123
+   },
+   "mse": {
+    "0": {
+     "orig": {
+      "primary": 0.0010925634298487939,
+      "sss_interior": 0.0011795968699758936,
+      "silhouette": 0.013636473421821565,
+      "material_boundary": 0.003254404140007417
+     },
+     "collapse": {
+      "primary": 0.0016952512776874642,
+      "sss_interior": 0.001069553083673205,
+      "silhouette": 0.0632587120786147,
+      "material_boundary": 0.005914800864462539
+     },
+     "relabel_1": {
+      "primary": 0.002178323870457032,
+      "sss_interior": 0.0012484795277209792,
+      "silhouette": 0.0716893107609639,
+      "material_boundary": 0.0053608733063832525
+     },
+     "relabel_2": {
+      "primary": 0.002865907999763776,
+      "sss_interior": 0.0016431618209985462,
+      "silhouette": 0.06353565187582955,
+      "material_boundary": 0.007618929583481004
+     },
+     "relabel_3": {
+      "primary": 0.004384973000258249,
+      "sss_interior": 0.001323392125408437,
+      "silhouette": 0.16594783336760538,
+      "material_boundary": 0.008004318725275336
+     },
+     "sphere_mv": {
+      "primary": 0.003890818466378164,
+      "sss_interior": 0.0012762250225621893,
+      "silhouette": 0.13589679766607404,
+      "material_boundary": 0.008455396153995815
+     }
+    },
+    "1": {
+     "orig": {
+      "primary": 0.001025102340529317,
+      "sss_interior": 0.001050656114143303,
+      "silhouette": 0.014008810156810634,
+      "material_boundary": 0.002440696915105488
+     },
+     "collapse": {
+      "primary": 0.0026770102907555946,
+      "sss_interior": 0.0018670130993223518,
+      "silhouette": 0.1367059941640908,
+      "material_boundary": 0.005770505011931746
+     },
+     "relabel_1": {
+      "primary": 0.002020778276536984,
+      "sss_interior": 0.0013943815477863704,
+      "silhouette": 0.07964863297998814,
+      "material_boundary": 0.004134244840003441
+     },
+     "relabel_2": {
+      "primary": 0.0032498194010731085,
+      "sss_interior": 0.0027936790977642475,
+      "silhouette": 0.09021529101586893,
+      "material_boundary": 0.0039154253181504515
+     },
+     "relabel_3": {
+      "primary": 0.004497669963795934,
+      "sss_interior": 0.001409987336360363,
+      "silhouette": 0.10574152840825947,
+      "material_boundary": 0.005645618468268042
+     },
+     "sphere_mv": {
+      "primary": 0.004628664137310664,
+      "sss_interior": 0.0017166117243129276,
+      "silhouette": 0.13419473420078637,
+      "material_boundary": 0.005864418170244349
+     }
+    },
+    "2": {
+     "orig": {
+      "primary": 0.0012154317763981596,
+      "sss_interior": 0.001321188836352618,
+      "silhouette": 0.013929920422260421,
+      "material_boundary": 0.0029998243355750893
+     },
+     "collapse": {
+      "primary": 0.0028605477374555894,
+      "sss_interior": 0.0026220383860338435,
+      "silhouette": 0.05624875730442394,
+      "material_boundary": 0.0055155831846352525
+     },
+     "relabel_1": {
+      "primary": 0.0021964084903156747,
+      "sss_interior": 0.0015991513003518797,
+      "silhouette": 0.030663326497474597,
+      "material_boundary": 0.005722766433536162
+     },
+     "relabel_2": {
+      "primary": 0.0018815080566496525,
+      "sss_interior": 0.0012331296259417738,
+      "silhouette": 0.03650429325893649,
+      "material_boundary": 0.0036838602383040173
+     },
+     "relabel_3": {
+      "primary": 0.0023571440491509748,
+      "sss_interior": 0.0012106040484338577,
+      "silhouette": 0.030291110417516427,
+      "material_boundary": 0.010815992044965726
+     },
+     "sphere_mv": {
+      "primary": 0.0025077880297394743,
+      "sss_interior": 0.0014893003006280791,
+      "silhouette": 0.049724282871611174,
+      "material_boundary": 0.006975002970560537
+     }
+    },
+    "3": {
+     "orig": {
+      "primary": 0.0011463352175807107,
+      "sss_interior": 0.0013124355388811442,
+      "silhouette": 0.014786769642303129,
+      "material_boundary": 0.0027632769571308067
+     },
+     "collapse": {
+      "primary": 0.0015877148793065432,
+      "sss_interior": 0.0010687973168595436,
+      "silhouette": 0.043239380847302146,
+      "material_boundary": 0.004966391414182184
+     },
+     "relabel_1": {
+      "primary": 0.003617519440517886,
+      "sss_interior": 0.0011278839299312747,
+      "silhouette": 0.041675496296345094,
+      "material_boundary": 0.012080835275420955
+     },
+     "relabel_2": {
+      "primary": 0.001870198306276214,
+      "sss_interior": 0.0012919635608583187,
+      "silhouette": 0.05172842004122498,
+      "material_boundary": 0.00576944706577983
+     },
+     "relabel_3": {
+      "primary": 0.003039599207083427,
+      "sss_interior": 0.0013405909071385498,
+      "silhouette": 0.08064731973252046,
+      "material_boundary": 0.007874738716125733
+     },
+     "sphere_mv": {
+      "primary": 0.0027066120140464395,
+      "sss_interior": 0.001145523619899321,
+      "silhouette": 0.07666850197959188,
+      "material_boundary": 0.00572267320645619
+     }
+    },
+    "4": {
+     "orig": {
+      "primary": 0.0010579596310901294,
+      "sss_interior": 0.001087777769834456,
+      "silhouette": 0.016908158939082638,
+      "material_boundary": 0.0033575299402455643
+     },
+     "collapse": {
+      "primary": 0.0018048261160833314,
+      "sss_interior": 0.0010345622236470594,
+      "silhouette": 0.09212160964666953,
+      "material_boundary": 0.0043519524818387305
+     },
+     "relabel_1": {
+      "primary": 0.0025933933061715593,
+      "sss_interior": 0.0019624017003073563,
+      "silhouette": 0.08301673667751999,
+      "material_boundary": 0.008355624589037696
+     },
+     "relabel_2": {
+      "primary": 0.0029522638904436304,
+      "sss_interior": 0.0031695586547904916,
+      "silhouette": 0.07101786698148184,
+      "material_boundary": 0.0057510431919081395
+     },
+     "relabel_3": {
+      "primary": 0.002717479934691155,
+      "sss_interior": 0.0012275010342007796,
+      "silhouette": 0.05604863302092856,
+      "material_boundary": 0.0036333462027094135
+     },
+     "sphere_mv": {
+      "primary": 0.0025880995083371354,
+      "sss_interior": 0.0010400772937456562,
+      "silhouette": 0.07268878202639599,
+      "material_boundary": 0.005152804374329244
+     }
+    },
+    "5": {
+     "orig": {
+      "primary": 0.000976957698029541,
+      "sss_interior": 0.001065926523848199,
+      "silhouette": 0.013062125304807323,
+      "material_boundary": 0.00249767067552188
+     },
+     "collapse": {
+      "primary": 0.0013952920217593693,
+      "sss_interior": 0.0012301720968089665,
+      "silhouette": 0.032705657484687456,
+      "material_boundary": 0.004943045972453037
+     },
+     "relabel_1": {
+      "primary": 0.0016527165892883295,
+      "sss_interior": 0.0011117617763863562,
+      "silhouette": 0.035005906011930904,
+      "material_boundary": 0.008659254595031125
+     },
+     "relabel_2": {
+      "primary": 0.0017852775646919048,
+      "sss_interior": 0.0014278644314496421,
+      "silhouette": 0.04621586559403042,
+      "material_boundary": 0.0037393409660488063
+     },
+     "relabel_3": {
+      "primary": 0.002325251924853093,
+      "sss_interior": 0.0012192393750048488,
+      "silhouette": 0.04338289625544009,
+      "material_boundary": 0.008063270623703789
+     },
+     "sphere_mv": {
+      "primary": 0.0022625726920580784,
+      "sss_interior": 0.0014132686338939268,
+      "silhouette": 0.0596493846162285,
+      "material_boundary": 0.00823369479035411
+     }
+    }
+   },
+   "change_rel_l1": {
+    "0": {
+     "orig": 0.0,
+     "collapse": 0.004565299372188747,
+     "relabel_1": 0.0072181347059085965,
+     "relabel_2": 0.009278139797970653,
+     "relabel_3": 0.010528178652748466,
+     "sphere_mv": 0.008897295454517007
+    },
+    "1": {
+     "orig": 0.0,
+     "collapse": 0.007609188789501786,
+     "relabel_1": 0.006580855348147452,
+     "relabel_2": 0.010122963227331638,
+     "relabel_3": 0.009901560144498944,
+     "sphere_mv": 0.009698024252429605
+    },
+    "2": {
+     "orig": 0.0,
+     "collapse": 0.007229780661873519,
+     "relabel_1": 0.007305337814614177,
+     "relabel_2": 0.00844251993112266,
+     "relabel_3": 0.008982324972748756,
+     "sphere_mv": 0.008182822028174996
+    },
+    "3": {
+     "orig": 0.0,
+     "collapse": 0.005549817229621112,
+     "relabel_1": 0.014700429746881127,
+     "relabel_2": 0.0070515351835638285,
+     "relabel_3": 0.009682286530733109,
+     "sphere_mv": 0.00859628221951425
+    },
+    "4": {
+     "orig": 0.0,
+     "collapse": 0.004609551280736923,
+     "relabel_1": 0.009537764126434922,
+     "relabel_2": 0.012180658522993326,
+     "relabel_3": 0.009665068238973618,
+     "sphere_mv": 0.006735498667694628
+    },
+    "5": {
+     "orig": 0.0,
+     "collapse": 0.004696363932453096,
+     "relabel_1": 0.008198699681088328,
+     "relabel_2": 0.007209568051621318,
+     "relabel_3": 0.008275811094790697,
+     "sphere_mv": 0.007384667289443314
+    }
+   }
+  }
+ },
+ "spp": 4,
+ "reps": 4,
+ "summary": {
+  "collapse": {
+   "primary": {
+    "gm_mse_ratio": 1.7074041264724098,
+    "lo95": 1.4182553822168118,
+    "hi95": 2.0555034640787673,
+    "n_real": 6,
+    "per_realization": [
+     1.5632826656556205,
+     2.2041417038344058,
+     2.0444010486680453,
+     1.417313073700114,
+     1.6392041103743233,
+     1.5138261863795954
+    ]
+   },
+   "sss_interior": {
+    "gm_mse_ratio": 1.4931420401081785,
+    "lo95": 1.211293342361914,
+    "hi95": 1.8405724476212666,
+    "n_real": 6,
+    "per_realization": [
+     1.258313129283476,
+     1.7378779657176397,
+     2.0358995026340705,
+     1.2365574284181768,
+     1.3247973767632946,
+     1.5194228346270893
+    ]
+   },
+   "silhouette": {
+    "gm_mse_ratio": 2.967773177497093,
+    "lo95": 2.268477279281256,
+    "hi95": 3.8826386816895133,
+    "n_real": 6,
+    "per_realization": [
+     3.3569932064532106,
+     4.48884963361724,
+     2.5443407828791442,
+     2.8662802805107495,
+     2.946431188189331,
+     2.1101264157855546
+    ]
+   },
+   "material_boundary": {
+    "gm_mse_ratio": 1.4302318486930674,
+    "lo95": 1.1638099746098503,
+    "hi95": 1.7576435892824631,
+    "n_real": 6,
+    "per_realization": [
+     1.4371558716357227,
+     1.5278498583990632,
+     1.7087598098752002,
+     1.0990010076256818,
+     1.7755250111407892,
+     1.1690907138467785
+    ]
+   },
+   "texture_boundary": {
+    "gm_mse_ratio": 2.43122810079532,
+    "lo95": 1.6473785491628767,
+    "hi95": 3.5880460390239115,
+    "n_real": 6,
+    "per_realization": [
+     2.128520547144374,
+     4.600145668785409,
+     2.851825756850851,
+     1.7614518982173393,
+     2.488142338020594,
+     1.687469038836281
+    ]
+   },
+   "change_rel_l1_mean": 0.006413133351033497
+  },
+  "relabel_1": {
+   "primary": {
+    "gm_mse_ratio": 1.9869290955673793,
+    "lo95": 1.651761924970461,
+    "hi95": 2.390106692211594,
+    "n_real": 6,
+    "per_realization": [
+     2.037323663717464,
+     1.7198530371091705,
+     1.8014054704774938,
+     2.710694619132318,
+     2.1110618724209034,
+     1.703530117631792
+    ]
+   },
+   "sss_interior": {
+    "gm_mse_ratio": 1.5423416353537613,
+    "lo95": 1.2145772195274782,
+    "hi95": 1.958556180619932,
+    "n_real": 6,
+    "per_realization": [
+     1.529285583287748,
+     1.453216743745129,
+     1.1728947007461155,
+     1.4235612960126034,
+     2.3406635437738155,
+     1.5498523296823838
+    ]
+   },
+   "silhouette": {
+    "gm_mse_ratio": 2.80145088035306,
+    "lo95": 2.1355701072492286,
+    "hi95": 3.6749564008179063,
+    "n_real": 6,
+    "per_realization": [
+     4.310269008509917,
+     3.0213470794711426,
+     2.0039282694372824,
+     2.6850009095608582,
+     2.907075489042385,
+     2.373067875869207
+    ]
+   },
+   "material_boundary": {
+    "gm_mse_ratio": 1.4732522223190219,
+    "lo95": 1.1636877000256245,
+    "hi95": 1.8651671840478703,
+    "n_real": 6,
+    "per_realization": [
+     1.4506289393070326,
+     1.0420185115608742,
+     1.781072655199554,
+     1.6508496742286747,
+     1.8564990792328186,
+     1.2392158377557467
+    ]
+   },
+   "texture_boundary": {
+    "gm_mse_ratio": 2.450933258913459,
+    "lo95": 1.9328195739396028,
+    "hi95": 3.10793305316343,
+    "n_real": 6,
+    "per_realization": [
+     2.214537391820771,
+     2.186581228157354,
+     2.601370794144433,
+     3.242966827507815,
+     3.0097587965665835,
+     1.7630467131482828
+    ]
+   },
+   "change_rel_l1_mean": 0.009361973036764979
+  },
+  "relabel_2": {
+   "primary": {
+    "gm_mse_ratio": 2.4460992613187966,
+    "lo95": 1.9473641637179544,
+    "hi95": 3.0725642936761797,
+    "n_real": 6,
+    "per_realization": [
+     2.7504310115868287,
+     3.3596142017253823,
+     2.23977484307443,
+     1.8716351312437587,
+     2.7040036700272694,
+     2.0451325775028164
+    ]
+   },
+   "sss_interior": {
+    "gm_mse_ratio": 2.508312171201238,
+    "lo95": 1.6627596134986273,
+    "hi95": 3.7838481865445335,
+    "n_real": 6,
+    "per_realization": [
+     2.885740066628078,
+     3.326421046634188,
+     1.5768062841320771,
+     1.879559408001493,
+     4.398723878733288,
+     1.9901874518596798
+    ]
+   },
+   "silhouette": {
+    "gm_mse_ratio": 3.0818206423683123,
+    "lo95": 2.3852700763287364,
+    "hi95": 3.9817790723076514,
+    "n_real": 6,
+    "per_realization": [
+     3.739463772515815,
+     3.668302553408106,
+     2.28117299914035,
+     2.2492831605114514,
+     3.7407048663024476,
+     3.2539725236808006
+    ]
+   },
+   "material_boundary": {
+    "gm_mse_ratio": 2.16827696975998,
+    "lo95": 1.5959796602433411,
+    "hi95": 2.9457925653480377,
+    "n_real": 6,
+    "per_realization": [
+     1.4751082111996439,
+     2.680782526274197,
+     3.0062774339950247,
+     1.925982909032758,
+     2.6973895622044757,
+     1.682588510204137
+    ]
+   },
+   "texture_boundary": {
+    "gm_mse_ratio": 3.6889113444247523,
+    "lo95": 2.4656335877313578,
+    "hi95": 5.5190953654823005,
+    "n_real": 6,
+    "per_realization": [
+     2.47052089723132,
+     6.018956534711596,
+     4.083509856939853,
+     4.0674464712655185,
+     4.627848046786262,
+     2.204677265617795
+    ]
+   },
+   "change_rel_l1_mean": 0.01037150338666062
+  },
+  "relabel_3": {
+   "primary": {
+    "gm_mse_ratio": 2.9207183185417285,
+    "lo95": 2.400081574143574,
+    "hi95": 3.5542939824073314,
+    "n_real": 6,
+    "per_realization": [
+     3.2501717130774033,
+     3.9185075398714164,
+     2.4345999163100607,
+     2.6428893805384996,
+     3.091199174596054,
+     2.4506284824605657
+    ]
+   },
+   "sss_interior": {
+    "gm_mse_ratio": 1.785689876935744,
+    "lo95": 1.626004162723761,
+    "hi95": 1.9610579171269402,
+    "n_real": 6,
+    "per_realization": [
+     2.0206833156871764,
+     1.761587618128019,
+     1.5685639054103973,
+     1.790528077009476,
+     1.694547571810861,
+     1.913800205578008
+    ]
+   },
+   "silhouette": {
+    "gm_mse_ratio": 3.8200357579696105,
+    "lo95": 2.4343660971056824,
+    "hi95": 5.99444480003081,
+    "n_real": 6,
+    "per_realization": [
+     6.518789266219679,
+     5.1494854422079746,
+     2.134328480606499,
+     5.000097856136091,
+     2.941164331367898,
+     2.949271395307229
+    ]
+   },
+   "material_boundary": {
+    "gm_mse_ratio": 1.8221828561685176,
+    "lo95": 1.4692881115124587,
+    "hi95": 2.2598361310475363,
+    "n_real": 6,
+    "per_realization": [
+     1.5107991322231256,
+     2.5060496265169,
+     2.0198491761714226,
+     1.6340361460236776,
+     1.9828325410664542,
+     1.4773680607855104
+    ]
+   },
+   "texture_boundary": {
+    "gm_mse_ratio": 3.038312472943422,
+    "lo95": 2.0019141626247867,
+    "hi95": 4.61125799277028,
+    "n_real": 6,
+    "per_realization": [
+     2.979675151052855,
+     6.219669990654718,
+     2.185326553292829,
+     3.567952552824548,
+     2.416806642006306,
+     2.2525842270370338
+    ]
+   },
+   "change_rel_l1_mean": 0.012019666440954263
+  },
+  "sphere_mv": {
+   "primary": {
+    "gm_mse_ratio": 2.1832523447224723,
+    "lo95": 1.8638111801239958,
+    "hi95": 2.557442970386657,
+    "n_real": 6,
+    "per_realization": [
+     2.3191663939214,
+     2.892504759460616,
+     1.9724696677288578,
+     2.0072726569573685,
+     2.070129010226769,
+     1.969715517984833
+    ]
+   },
+   "sss_interior": {
+    "gm_mse_ratio": 1.4534105885233592,
+    "lo95": 1.2518000483073526,
+    "hi95": 1.687491817633452,
+    "n_real": 6,
+    "per_realization": [
+     1.2998999357741967,
+     1.7105802438250093,
+     1.5241780389413853,
+     1.2529907024983087,
+     1.3011148736895548,
+     1.7059934328083302
+    ]
+   },
+   "silhouette": {
+    "gm_mse_ratio": 3.9869812820998027,
+    "lo95": 2.9571494119953203,
+    "hi95": 5.375453698529367,
+    "n_real": 6,
+    "per_realization": [
+     5.13256325963464,
+     5.680007673148412,
+     2.58657030643982,
+     4.202998296216816,
+     3.503922483681374,
+     3.616962082361233
+    ]
+   },
+   "material_boundary": {
+    "gm_mse_ratio": 1.0307366852892752,
+    "lo95": 0.9563422366959398,
+    "hi95": 1.110918323624044,
+    "n_real": 6,
+    "per_realization": [
+     0.9566240246860628,
+     1.063214714501531,
+     1.0994773495804895,
+     0.9762688762525923,
+     0.9722650224279129,
+     1.1297536302796
+    ]
+   },
+   "texture_boundary": {
+    "gm_mse_ratio": 1.2965635738562384,
+    "lo95": 1.1928623958246427,
+    "hi95": 1.4092799864721268,
+    "n_real": 6,
+    "per_realization": [
+     1.391925930290488,
+     1.442703849123619,
+     1.2309489991691327,
+     1.331265881718119,
+     1.192628475364855,
+     1.2104853716858959
+    ]
+   },
+   "change_rel_l1_mean": 0.007405289337673987
+  }
+ }
+}
