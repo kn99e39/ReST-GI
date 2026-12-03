@@ -7,7 +7,7 @@ import shutil
 
 import common_r116 as C
 
-DIRS = ("views", "data", "lr3", "refs", "models", "models_dev", "eval", "eval_dev_c1", "eval_dev2", "stageB", "stageD", "stageE",
+DIRS = ("views", "data", "lr3", "refs", "models", "models_dev", "eval", "eval_pre_escalation", "eval_dev_c1", "eval_dev2", "stageB", "stageD", "stageE",
         "timing", "analysis", "vis")
 
 
@@ -20,7 +20,8 @@ def main():
     C.write(C.OUT / "evidence_sha256.json", {"files": man, "n": len(man)})
     pk = C.OUT / "package"
     pk.mkdir(exist_ok=True)
-    rels = ["analysis/analysis.json", "analysis/verdict.json", "timing/timing_sss.json", "timing/timing_lr3.json",
+    rels = ["analysis/analysis.json", "analysis/verdict.json", "analysis/analysis_pre_escalation.json",
+            "analysis/verdict_pre_escalation.json", "timing/timing_sss.json", "timing/timing_lr3.json",
             "stageB/stageB_sss_summary.json", "stageB/stageB_lr3_summary.json", "stageD/contract_sss.json", "stageD/contract_lr3.json",
             "stageD/train_contract_check.json", "stageE/devan_sss_eval_dev_c1.json", "stageE/devan_sss_eval_dev2.json",
             "data/x_manifest_sss.json", "data/x_manifest_lr3.json", "views/sss116.json", "views/lr3_116.json", "evidence_sha256.json"]
