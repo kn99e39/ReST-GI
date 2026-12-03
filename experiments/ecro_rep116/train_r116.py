@@ -1,13 +1,13 @@
 """WL116 matched training of the TCK arms (final weights only; no checkpoint selection).
 
-Arms (recon_r116): T (X = R1, ECRO-native), G (X = edir, generic), D (X = R1D, semantic control); suffix _LR3 for the LR3
-practical scene. The training contract is WL115 U's unchanged (WL114 / WL115 data, mixed-age synthesis, LOW + HIGH + TOTAL
+Arms (recon_r116.ARMS): refined component-semantic G = (edir,), T = (edir, R1), D = (edir, R1D); first candidate T1 = (R1,),
+G1 = (edir,), D1 = (R1D,) (Stage E record); suffix _LR3 for the LR3 practical scene. The training contract is WL115 U's unchanged (WL114 / WL115 data, mixed-age synthesis, LOW + HIGH + TOTAL
 relMSE, Adam 2e-4 cosine to 1e-5, 20,000 steps, batch 16 x 128^2, fp16 autocast); the seed of realization k is U_k's
 (SSS 114900001 + k, LR3 115900001 + k): the AMNet part of TNet starts from U_k's initial weights exactly (extra modules under a
 forked RNG, zero weights) and every batch draws the identical generator calls (train_r114.AMData.batch_arm statements, with the
 crop's descriptor field added), so T_k / G_k / D_k are paired with WL115's U_k (and with each other) and differ only in X.
 
-python train_r116.py ARM REALIZATION [--iters N] [--tag SUFFIX]       ARM in T, G, D, T_LR3, G_LR3, D_LR3
+python train_r116.py ARM REALIZATION [--iters N] [--tag SUFFIX]       ARM in T, G, D, T1, G1, D1 (+ _LR3)
 python train_r116.py check                                              init / first-batch identity against WL115 U_k (no weights)
 """
 import argparse
@@ -32,18 +32,19 @@ SEEDS = {"sss": C.C5.TRAIN_SEEDS["U"], "lr3": C.C5.TRAIN_SEEDS["U_LR3"]}
 class XMixin:
     """Adds the TCK descriptor field X of every view (DX/<tag>_x.npz) to a WL115 data set."""
 
-    def load_x(self, tags, xname):
+    def load_x(self, tags, xnames):
         f, mu, sg, va = [], [], [], []
         for n in tags:
             with np.load(DX / f"{n}_x.npz") as z:
-                f.append(torch.from_numpy(z[f"{xname}_feat"]))
-                mu.append(torch.from_numpy(z[f"{xname}_mu"]))
-                sg.append(torch.from_numpy(z[f"{xname}_sig"]))
-                va.append(torch.from_numpy(z[f"{xname}_valid"]))
-        self.xfeat = torch.stack(f).to(self.device)                          # (V,4,H,W) fp16
-        self.xmu = torch.stack(mu).to(self.device)[:, None]                  # (V,1,H,W) fp32
-        self.xsig = torch.stack(sg).to(self.device)[:, None]
-        self.xval = torch.stack(va).to(self.device)[:, None]
+                f.append(torch.from_numpy(np.concatenate([z[f"{x}_feat"] for x in xnames], 0)))
+                mu.append(torch.from_numpy(np.stack([z[f"{x}_mu"] for x in xnames])))
+                sg.append(torch.from_numpy(np.stack([z[f"{x}_sig"] for x in xnames])))
+                va.append(torch.from_numpy(np.stack([z[f"{x}_valid"] for x in xnames])))
+        self.nrel = len(xnames)
+        self.xfeat = torch.stack(f).to(self.device)                          # (V,4R,H,W) fp16
+        self.xmu = torch.stack(mu).to(self.device)                           # (V,R,H,W) fp32
+        self.xsig = torch.stack(sg).to(self.device)
+        self.xval = torch.stack(va).to(self.device)
 
     def batch_x(self, gen, n, crop):
         """train_r114.AMData.batch_arm(gen, n, crop, 'M') statements (identical generator calls) + the crop's X field."""
@@ -89,7 +90,8 @@ class XLR3Data(XMixin, T5.LR3AMData):
 def loss_t(net, comps, tgts, feats, rel):
     with torch.autocast("cuda", dtype=torch.float16):
         logits, beta = net(feats)
-    lg = R6.modulate(logits, beta.float(), rel[:, 0:1], rel[:, 1:2], rel[:, 2:3])
+    R = rel.shape[1] // 3
+    lg = R6.modulate(logits, beta.float(), rel[:, 0:R], rel[:, R:2 * R], rel[:, 2 * R:3 * R])
     low, high = comps[:, 0:3] + comps[:, 3:6], comps[:, 6:9]
     lo, hi = RC.spatial_ref(low, high, lg)
     tl, th = tgts[:, 0:3] + tgts[:, 3:6], tgts[:, 6:9]
@@ -101,12 +103,12 @@ def scene_of(arm):
 
 
 def dataset(arm, device):
-    xname = R6.ARMS[arm[0]]
+    xnames = R6.descs_of(arm)
     if scene_of(arm) == "sss":
         tags = T4.names("train")
-        return XData(tags, device, xname), tags
+        return XData(tags, device, xnames), tags
     tags = T5.lr3_names("train")
-    return XLR3Data(tags, device, xname), tags
+    return XLR3Data(tags, device, xnames), tags
 
 
 def check():
@@ -119,7 +121,7 @@ def check():
         for k in range(6):
             seed_ = SEEDS[scene][k]
             torch.manual_seed(seed_)
-            net = R6.TNet().to(device)
+            net = R6.TNet(ds.nrel).to(device)
             h = C.array_sha(torch.cat([p.detach().flatten().cpu() for p in R6.base_params(net)]).numpy())
             ulog = C.read(C.MODELS115 / f"{'U' if scene == 'sss' else 'U_LR3'}_r{k}_log.json")
             gen = torch.Generator().manual_seed(seed_)
@@ -147,7 +149,7 @@ def main(arm, ri, iters, tag):
     torch.manual_seed(seed_)
     device = "cuda"
     ds, tags = dataset(arm, device)
-    net = R6.TNet().to(device)
+    net = R6.TNet(ds.nrel).to(device)
     init_sha = C.array_sha(torch.cat([p.detach().flatten().cpu() for p in R6.base_params(net)]).numpy())
     opt = torch.optim.Adam(net.parameters(), lr=2e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, iters, eta_min=1e-5)
@@ -156,7 +158,7 @@ def main(arm, ri, iters, tag):
     out = C.MODELS
     out.mkdir(parents=True, exist_ok=True)
     name = f"{arm}{tag}_r{ri}"
-    logd = {"arm": arm, "realization": ri, "seed": seed_, "descriptor": R6.ARMS[arm[0]], "device": torch.cuda.get_device_name(0),
+    logd = {"arm": arm, "realization": ri, "seed": seed_, "descriptors": list(R6.descs_of(arm)), "device": torch.cuda.get_device_name(0),
             "params": sum(p.numel() for p in net.parameters()), "params_base": sum(p.numel() for p in R6.base_params(net)),
             "base_init_sha256": init_sha, "iters": iters, "losses": [], "beta_mean": [], "train_views": tags, "nonfinite_steps": 0}
     t0 = time.perf_counter()
@@ -188,7 +190,7 @@ def main(arm, ri, iters, tag):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("arm", choices=("T", "G", "D", "T_LR3", "G_LR3", "D_LR3", "check"))
+    ap.add_argument("arm", choices=tuple(a + s for a in ("T", "G", "D", "T1", "G1", "D1") for s in ("", "_LR3")) + ("check",))
     ap.add_argument("ri", type=int, nargs="?", default=0)
     ap.add_argument("--iters", type=int, default=20000)
     ap.add_argument("--tag", default="")

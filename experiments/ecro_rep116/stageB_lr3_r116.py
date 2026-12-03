@@ -159,7 +159,7 @@ if __name__ == "__main__":
     main(a.only)
 
 
-def guide_pass_x(lr3, cam, res, nsub, xname, table=None, sens=None, fused=True):
+def guide_pass_x(lr3, cam, res, nsub, xnames, table=None, sens=None, fused=True):
     """Online acquisition on LR3: lr3_r115.LR3.guide_pass statements (material, SCF-9) + the TCK descriptor from the same primary
     hits (R1 / R1D: the patch query and one table gather per sub-sample, the pt114a.Ctx.surface validity / facing rule; edir: KLIGHT
     emitter samples). Checked against guide_pass + desc_pass_lr3 (guides bitwise, field bitwise)."""
@@ -191,22 +191,22 @@ def guide_pass_x(lr3, cam, res, nsub, xname, table=None, sens=None, fused=True):
     for c, comp in enumerate((a.x, a.y, a.z)):
         lanes[f"a{c}"] = dr.select(ok, comp, 0.)
     ctx = lr3.ctx
-    if xname is not None:                       # pt114a.Ctx.surface rule on the same hit: patch record, facing flip
+    if xnames:                                  # pt114a.Ctx.surface rule on the same hit: patch record, facing flip
         sid = ctx.shape_id(si)
         pid, front = ctx.patch_of(si, sid, -d)
         okp = ok & (pid >= 0)
         si.n = dr.select(front, si.n, -si.n)
         si.sh_frame = mi.Frame3f(dr.select(front, si.sh_frame.n, -si.sh_frame.n))
         si.wi = si.to_local(-d)
-    if xname in ("R1", "R1D"):
+    if any(x in ("R1", "R1D") for x in xnames):
         fr = okp & (si.wi.z > 1e-6)
         p = U(dr.maximum(pid, 0))
         bn = ctx.bin_of(*[dr.dot(-d, v) for v in ctx.patch_frame(p)])
         i3 = (p * P.NB + bn) * 3
-        lanes["xw"] = dr.select(fr, F(1.), F(0.))
+        lanes["rw"] = dr.select(fr, F(1.), F(0.))
         for c in range(3):
-            lanes[f"x{c}"] = dr.select(fr, dr.gather(F, table, i3 + c, fr), 0.)
-    elif xname == "edir":
+            lanes[f"r{c}"] = dr.select(fr, dr.gather(F, table, i3 + c, fr), 0.)
+    if "edir" in xnames:
         E = [F(0.), F(0.), F(0.)]
         for j in range(KLIGHT):
             vv = F(sub) * 0.6180339887 + (j + 0.5) * 0.7548776662
@@ -216,9 +216,9 @@ def guide_pass_x(lr3, cam, res, nsub, xname, table=None, sens=None, fused=True):
             on = okp & (ds.pdf > 0)
             for c, ch in enumerate((ew.x, ew.y, ew.z)):
                 E[c] = E[c] + dr.select(on, ch * cosv, 0.) * (1.0 / KLIGHT)
-        lanes["xw"] = dr.select(okp, F(1.), F(0.))
+        lanes["ew"] = dr.select(okp, F(1.), F(0.))
         for c in range(3):
-            lanes[f"x{c}"] = E[c]
+            lanes[f"e{c}"] = E[c]
     names = sorted(lanes)
     dr.eval([lanes[k] for k in names], key)
     dr.sync_thread()
@@ -233,6 +233,12 @@ def guide_pass_x(lr3, cam, res, nsub, xname, table=None, sens=None, fused=True):
     lum = (alb * torch.as_tensor(C.LUMA, dtype=alb.dtype, device=alb.device).view(1, 3, 1, 1)).sum(1)
     mean_l = lum.sum(0) / w
     g["alb_std"] = ((lum * lum).sum(0) / w - mean_l * mean_l).clamp(min=0).sqrt() * (cnt > 0)
-    if xname is not None:
-        g["x"] = R6.field(torch.stack([L[f"x{c}"] for c in range(3)], 1), L["xw"], C.LUMA)
+    if xnames:
+        fl = []
+        for x in xnames:
+            if x == "edir":
+                fl.append(R6.field(torch.stack([L[f"e{c}"] for c in range(3)], 1), L["ew"], C.LUMA))
+            else:
+                fl.append(R6.field(torch.stack([L[f"r{c}"] for c in range(3)], 1), L["rw"], C.LUMA))
+        g["x"] = R6.stack_fields(fl)
     return g

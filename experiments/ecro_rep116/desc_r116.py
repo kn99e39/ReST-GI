@@ -114,7 +114,8 @@ class Ctx116X(Ctx116):
     sub-sample; edir adds one shadow ray per light per sub-sample. Used for timing and checked against desc_pass + guide_pass_u
     (guides bitwise, descriptor field bitwise)."""
 
-    def guide_pass_x(self, cam, nsub, xname, rep=None, lights=None, fused=True):
+    def guide_pass_x(self, cam, nsub, xnames, rep=None, lights=None, fused=True):
+        """xnames: tuple of descriptors ('edir', 'R1' / 'R1D'); g['x'] = recon_r116.stack_fields of their fields in order."""
         import torch
         import recon_r116 as R6
         import surf_r115 as SF
@@ -131,15 +132,15 @@ class Ctx116X(Ctx116):
         mid = dr.gather(U, self.PMATU, pid, ok)
         for c in range(3):
             lanes[f"a{c}"] = dr.select(ok, dr.gather(F, self.ALBF, mid * 3 + c, ok), 0.)
-        if xname in ("R1", "R1D"):
+        if any(x in ("R1", "R1D") for x in xnames):
             wi = si.to_local(-d)
             front = ok & (wi.z > 1e-6)
             a, b = self.subcoord(si, pid)
             v = self.lookup(rep, {"pid": pid, "bin": bn, "a": a, "b": b, "w": mi.Vector3f(-d), "act": front})
-            lanes["xw"] = dr.select(front, F(1.), F(0.))
+            lanes["rw"] = dr.select(front, F(1.), F(0.))
             for c in range(3):
-                lanes[f"x{c}"] = dr.select(front, v[c], 0.)
-        elif xname == "edir":
+                lanes[f"r{c}"] = dr.select(front, v[c], 0.)
+        if "edir" in xnames:
             E = [F(0.), F(0.), F(0.)]
             for l in range(lights.n):
                 dl = lights.pos[l] - si.p
@@ -153,9 +154,8 @@ class Ctx116X(Ctx116):
                 g_ = dr.select(vis, cosv / dr.maximum(d2, 1e-12), 0.)
                 for c, ch in enumerate((lights.rgb[l].x, lights.rgb[l].y, lights.rgb[l].z)):
                     E[c] = E[c] + g_ * ch
-            lanes["xw"] = lanes["ok"]
             for c in range(3):
-                lanes[f"x{c}"] = E[c]
+                lanes[f"e{c}"] = E[c]
         keys_ = sorted(lanes)
         dr.eval([lanes[k] for k in keys_], sid)
         dr.sync_thread()
@@ -173,6 +173,12 @@ class Ctx116X(Ctx116):
         lum = (alb * torch.as_tensor(C.LUMA, dtype=alb.dtype, device=alb.device).view(1, 3, 1, 1)).sum(1)
         mean_l = lum.sum(0) / w
         g["alb_std"] = ((lum * lum).sum(0) / w - mean_l * mean_l).clamp(min=0).sqrt() * (cnt > 0)
-        if xname is not None:
-            g["x"] = R6.field(torch.stack([L[f"x{c}"] for c in range(3)], 1), L["xw"], C.LUMA)
+        if xnames:
+            fl = []
+            for x in xnames:
+                if x == "edir":
+                    fl.append(R6.field(torch.stack([L[f"e{c}"] for c in range(3)], 1), L["ok"], C.LUMA))
+                else:
+                    fl.append(R6.field(torch.stack([L[f"r{c}"] for c in range(3)], 1), L["rw"], C.LUMA))
+            g["x"] = R6.stack_fields(fl)
         return g

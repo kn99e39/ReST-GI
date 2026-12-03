@@ -68,7 +68,7 @@ class Arms:
             arm = name.split("_r")[0]
             if (scene == "lr3") != arm.endswith("_LR3"):
                 continue
-            self.t[name] = (R6.ARMS[arm[0]], R6.load_t(p))
+            self.t[name] = (R6.descs_of(name), R6.load_t(p))
         self.names = ["R0"] + sorted(self.r3) + sorted(self.r3u) + sorted(self.m) + sorted(self.u) + sorted(self.t)
 
     def run(self, comps, spp, g4, g8, xf):
@@ -84,7 +84,7 @@ class Arms:
         for k, net in self.u.items():
             out[k] = RU.run_u(net, low, high, spp, g4, fused=True)
         for k, (xn, net) in self.t.items():
-            lo, hi, b, _ = R6.run_t(net, low, high, spp, g4, xf[xn], fused=True, return_beta=True)
+            lo, hi, b, _ = R6.run_t(net, low, high, spp, g4, R6.stack_fields([xf[x] for x in xn]), fused=True, return_beta=True)
             out[k] = (lo, hi)
             beta[k] = b
         return out, beta

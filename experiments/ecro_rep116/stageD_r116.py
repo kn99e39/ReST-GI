@@ -34,7 +34,7 @@ def rel(a, b):
 
 def operator_tests(low, high, spp, g4, xf, unet, out):
     dev = "cuda"
-    tnet = R6.TNet().to(dev)
+    tnet = R6.TNet(xf["mu"].shape[0]).to(dev)
     sd = {k: v for k, v in unet.state_dict().items()}
     missing, unexpected = tnet.load_state_dict(sd, strict=False)
     assert not unexpected and all(m.startswith(("stem_x", "head_b")) for m in missing)
@@ -126,8 +126,9 @@ def sss():
     unet = RU.load_am(C.MODELS115 / "U_r0.pt")
     comps = torch.as_tensor(f0, dtype=torch.float32, device="cuda")
     low, high = comps[0:3] + comps[3:6], comps[6:9]
-    tnet = operator_tests(low, high, 4, g4, xf0["R1"], unet, out)
-    base = R6.run_t(tnet, low, high, 4, g4, xf0["R1"], fused=True)
+    xs = R6.stack_fields([xf0["edir"], xf0["R1"]])
+    tnet = operator_tests(low, high, 4, g4, xs, unet, out)
+    base = R6.run_t(tnet, low, high, 4, g4, xs, fused=True)
     keys = g4["keys"]
     rs = np.random.default_rng(116)
     ok = []
@@ -137,7 +138,7 @@ def sss():
         k2 = torch.where(keys >= 0, lk[keys.clamp(min=0).long()], keys)
         g2 = dict(g4)
         g2["scf"] = SF.scf(k2.contiguous(), fused=True)
-        y = R6.run_t(tnet, low, high, 4, g2, xf0["R1"], fused=True)
+        y = R6.run_t(tnet, low, high, 4, g2, xs, fused=True)
         ok.append(bool(torch.equal(y[0], base[0]) and torch.equal(y[1], base[1])))
     out["relabel_bitwise"] = ok
     return out
@@ -173,7 +174,8 @@ def lr3():
         out[f"lookup_{name}_bitwise"] = bool(np.array_equal(host, val))
     out["lookup_n"] = int(fr.sum())
     g4 = lr.guide_pass(cam, res, 4, material=True, scf=True, sens=sens)
-    xf = R6.field(torch.stack([dsc[f"R1{c}"] for c in range(3)], 1), dsc["front"], C.LUMA)
+    xf = R6.stack_fields([R6.field(torch.stack([dsc[f"edir{c}"] for c in range(3)], 1), dsc["ok"], C.LUMA),
+                          R6.field(torch.stack([dsc[f"R1{c}"] for c in range(3)], 1), dsc["front"], C.LUMA)])
     unet = RU.load_am(C.MODELS115 / "U_LR3_r0.pt")
     comps = torch.as_tensor(f0, dtype=torch.float32, device="cuda")
     low, high = comps[0:3] + comps[3:6], comps[6:9]

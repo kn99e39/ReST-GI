@@ -1,0 +1,48 @@
+{
+  "batch": "WL116 (Denoise_Reconstructor): ECRO-aware Transport Correspondence & Boundary Reconstruction",
+  "status": "DRAFT (development); frozen by a commit before final training and sealed evidence",
+  "host": "Main RTX 5080 16 GB (owner decision); VRAM budget of this batch <= ~12 GB at any time",
+  "hypothesis": "ECRO's structured transport representation contains information that distinguishes radiometrically incompatible observations beyond surface / material correspondence, enabling more accurate adaptive reconstruction at practical cost.",
+  "information_contract": {
+    "T": "R1: the frozen representation read at the primary vertex toward the camera, rep(patch(x), cell(x), bin(omega_cam)) = the learned outgoing radiance of events >= 2 at x (an expectation-level prediction of E2 + HIGH). SSS: native ECRO-CAR 'pc' readout (4 x 4 cells, 16 x 16 contact children). LR3: VDEN F_10202 B[patch, bin] (one cell per patch). Deterministic; owned by (camera, transport revision); read-only; one gather per sub-sample in the existing guide pass.",
+    "G": "edir: BSDF-free direct irradiance at the primary hit with shadow rays (SSS: the fixture's point lights, contact-valid spawn; LR3: 4 fixed stratified emitter samples per sub-sample). Conventional renderer information, no ECRO quantity.",
+    "D": "R1D: R1 through within-shape (SSS: core113.corrupt_car rule) / within-object (LR3: POBJ) patch-deranged tables, seed 116990001: same value distribution and support, wrong transport correspondence.",
+    "field": "per pixel, over the 4 x 4 lattice's valid sub-samples (R1 / R1D: camera-facing hits; edir: hits): mean / std of log(lum X + eps), eps = 1e-3 x the frame's mean valid luminance of X; RGB mean (recon_r116.field)",
+    "discarded": "absolute identities and addresses (patch / cell / bin are storage, never inputs); sub-cell variation (R1 is piecewise constant per cell and direction bin); colour beyond the RGB mean; directional structure other than the camera direction",
+    "known_false_correspondence": "cell and direction-bin seams of R1 where the expected radiance is continuous (Stage B: 1-3 % of compatible kernel weight flagged at |d mu| > 0.1); within-cell variation invisible; LR3's coarse patches make the information sparse (patch seams only)"
+  },
+  "mechanism": {
+    "name": "TCK, transport-compatibility kernel modulation (recon_r116)",
+    "features": "4 extra stem input channels (log1p RGB mean, sigma) through a zero-initialized 3 x 3 convolution added to the stem output",
+    "kernel": "logits'[p, c, t] = logits[p, c, t] + beta[p, c] * logA_X(p, q), logA_X = max(-(mu_p - mu_q)^2 / (2 (0.05^2 + s_p^2 + s_q^2)), -20), 0 if p or q has no valid sample; beta = softplus(head_b(f)) >= 0 per pixel, pass and component; the a-trous softmax unchanged",
+    "properties": "normalized, non-negative kernels; constant field preserved; native LOW / HIGH / TOTAL composition unchanged; beta = 0 gives U exactly; identity- and object-count-free inputs (Stage D)",
+    "expected_effect": "fewer cross-boundary taps where the transport response changes but the surface / material guides do not (E2 + HIGH first; HIGH most); variance increase where taps are rejected at representation seams"
+  },
+  "arms": {
+    "U": "WL115 U_r0..5 (unchanged checkpoints; matched: same initial AMNet weights, same data stream, verified by train_r116 check)",
+    "T": "TNet with X = R1, seeds = U_k's", "G": "TNet with X = edir, seeds = U_k's", "D": "TNet with X = R1D, seeds = U_k's",
+    "LR3": "T_LR3 / G_LR3 / D_LR3 on WL115's LR3 data, seeds = U_LR3_k's; U_LR3_r0..5 (WL115) matched",
+    "anchors": "SSS: WL114 M_r0..5 (M-fixed), R3C_r0..5; LR3: WL115 R3U_r0..5"
+  },
+  "training": "WL115 U contract unchanged (20,000 steps, batch 16 x 128^2, Adam 2e-4 cosine to 1e-5, fp16 autocast, LOW + HIGH + TOTAL relMSE, mixed-age synthesis); 6 realizations per arm; final weights only (no checkpoint selection); every run reported",
+  "refinement_policy": "ordinary implementation / measurement defects corrected as needed; at most one substantive, diagnosed refinement of the mechanism before final evidence, recorded with the original candidate, its failure, the suspected cause, the intervention and the expected observable consequence; development views only",
+  "workloads": {
+    "sss_decision": "CAR1 sealed116 Y00-Y13 (new; views_r116), spp 1, 2, 4, 6, 8; 8 replicates; eval seeds ('eval' family 1,165,000,000)",
+    "sss_continuity": "sealed115 X00-X13 and WL114 sealed S00-S13 at 4 spp; development views at 4 spp",
+    "sss_edits": "WL114-qualified edited states E_geo1-3, E_lgt1-3 at 1 and 4 spp",
+    "car2": "CAR2 transfer on WL114's CAR2 subset at 1 and 4 spp (the CAR1-trained weights)",
+    "lr3_decision": "final116 LG00-LG11 (new independent cameras) at 640 x 360, spp 1, 2, 4, 8 (+ R0 at 16-128)",
+    "lr3_continuity": "WL115 final LF00-LF11 and V0 at 4 spp"
+  },
+  "references": "T_ECRO of the frozen native renderer; sealed116 / final116: 32 blocks (SSS 8,192 spp, LR3 4,096 spp), 'ref' family 1,164,000,000; other views: WL114 / WL115 references (read-only). Qualification: reference relative SE <= 0.10 x the smallest decision-arm RMSE on the view's spp grid (primary) and for each mechanism / important ROI with >= 200 pixels at 4 spp; escalation once (blocks 32-63, same seed rule); views still failing are excluded and reported.",
+  "rois": {
+    "mechanism": "transport_boundary (roi_r116): pixels with at least one CT-AK tap that the U guides call compatible (S0) while the reference E2 + HIGH differs by > 0.1 in log luminance",
+    "important_sss": ["silhouette", "material_boundary", "texture_boundary", "sss_interior", "mixed_coverage"],
+    "important_lr3": ["silhouette", "texture_boundary", "fine_geometry", "light_boundary", "mixed_coverage"],
+    "reported": "tb_high, tb_low, WL114 disjoint classes, shadow, key_only_boundary, LOW / HIGH components"
+  },
+  "inference": "per realization k, the GM over qualified decision views of the replicate-mean debiased MSE ratio (paired frames); Student-t interval over the 6 realization log ratios (analyze_r115.paired); cross-arm comparisons of unpaired families by Welch",
+  "criteria": "TO BE FROZEN after development (see refinement policy)",
+  "verdicts": "TO BE FROZEN after development",
+  "do_not": "no ECRO weight / table / sampling / depth change; no additive radiance prior; no object ids; no C1 / temporal; no tuning on sealed evidence; no relaxed margins; no merge / adoption / successor"
+}

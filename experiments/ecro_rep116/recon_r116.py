@@ -15,10 +15,12 @@ TCK  U + a per-pixel descriptor field X (from a scene adapter; never a reference
          features (bias BETA_BIAS: beta ~ 1.2e-4 at initialization). The softmax of the a-trous operator is unchanged, so every
          kernel stays normalized and non-negative, a constant field is preserved, and LOW / HIGH / TOTAL composition is unchanged;
          beta = 0 gives U exactly.
-Arms (identical mechanism and capacity; only X differs):
-  T  X = R1, the ECRO readout at the primary vertex toward the camera (learned events >= 2)        ECRO-native
-  G  X = edir, the BSDF-free direct irradiance with shadow rays (generic renderer information)    generic control
-  D  X = R1D, R1 through within-shape / within-object patch-deranged tables                       semantic control
+Arms. A TNet carries one relation per descriptor in its list (features 4 per relation, beta 6 per relation; the logit terms add):
+  first candidate (Stage E, single relation; recorded, not the final mechanism):  T1 = (R1,), G1 = (edir,), D1 = (R1D,)
+  refined, component-semantic (the one diagnosed refinement; final):            G = (edir,), T = (edir, R1), D = (edir, R1D)
+  R1   the ECRO readout at the primary vertex toward the camera (learned events >= 2)        ECRO-native
+  edir the BSDF-free direct irradiance with shadow rays (generic renderer information)      generic
+  R1D  R1 through within-shape / within-object patch-deranged tables                       semantic control
 Construction: AMNet is built first with the realization's seed (the U_k initial weights exactly); the extra modules are
 created under a forked RNG and zero-initialized, so the global RNG and the data stream equal U_k's.
 """
@@ -37,16 +39,22 @@ S0 = 0.05
 LOGA_MIN = -20.0
 BETA_BIAS = -9.0
 DIL = RC.DILATIONS
-ARMS = {"T": "R1", "G": "edir", "D": "R1D"}
+ARMS = {"T1": ("R1",), "G1": ("edir",), "D1": ("R1D",), "G": ("edir",), "T": ("edir", "R1"), "D": ("edir", "R1D")}
+
+
+def descs_of(name):
+    """model / arm name (e.g. 'T_r3', 'T_LR3_r0', 'G1_r0') -> its descriptor tuple."""
+    return ARMS[name.split("_r")[0].replace("_LR3", "")]
 
 
 class TNet(RP.AMNet):
-    def __init__(self):
+    def __init__(self, nrel=1):
         super().__init__(1.0)
         c0 = RC.widths(1.0)[0]
+        self.nrel = nrel
         with torch.random.fork_rng(devices=[]):
-            self.stem_x = nn.Conv2d(NX, c0, 3, padding=1, bias=False)
-            self.head_b = nn.Conv2d(2 * c0, NBETA, 1)
+            self.stem_x = nn.Conv2d(NX * nrel, c0, 3, padding=1, bias=False)
+            self.head_b = nn.Conv2d(2 * c0, NBETA * nrel, 1)
         nn.init.zeros_(self.stem_x.weight)
         nn.init.zeros_(self.head_b.weight)
         nn.init.constant_(self.head_b.bias, BETA_BIAS)
@@ -86,15 +94,25 @@ def relation(mu, sig, valid, d):
 
 
 def modulate(logits, beta, mu, sig, valid):
-    """logits (B,150,H,W) [pass][component][tap], beta (B,6,H,W) [pass][component] -> modulated logits (fp32)."""
+    """logits (B,150,H,W) [pass][component][tap]; beta (B,6R,H,W) [relation][pass][component]; mu / sig / valid (B,R,H,W)
+    -> modulated logits (fp32): logits + sum over relations r of beta_r * logA_r."""
     B, _, H, W = logits.shape
     v = logits.float().contiguous().view(B, len(DIL), RC.NCOMP, 25, H, W)
     out = []
     for p, d in enumerate(DIL):
-        la = relation(mu, sig, valid, d)
-        b = beta[:, RC.NCOMP * p:RC.NCOMP * (p + 1)]
-        out.append(v[:, p] + b[:, :, None] * la[:, None])
+        acc = v[:, p]
+        for r in range(mu.shape[1]):
+            la = relation(mu[:, r:r + 1], sig[:, r:r + 1], valid[:, r:r + 1], d)
+            b = beta[:, NBETA * r + RC.NCOMP * p:NBETA * r + RC.NCOMP * (p + 1)]
+            acc = acc + b[:, :, None] * la[:, None]
+        out.append(acc)
     return torch.stack(out, 1).view(B, len(DIL) * RC.NCOMP * 25, H, W)
+
+
+def stack_fields(fields):
+    """list of descriptor fields (recon_r116.field) -> one dict: feat (4R,H,W), mu / sig / valid (R,H,W)."""
+    return {"feat": torch.cat([f["feat"] for f in fields], 0), "mu": torch.stack([f["mu"] for f in fields]),
+            "sig": torch.stack([f["sig"] for f in fields]), "valid": torch.stack([f["valid"] for f in fields])}
 
 
 def features_t(low, high, scf, normal, depth, ess, desc, xfeat):
@@ -102,21 +120,23 @@ def features_t(low, high, scf, normal, depth, ess, desc, xfeat):
 
 
 def load_t(path, device="cuda"):
-    net = TNet()
-    net.load_state_dict(torch.load(path, map_location=device))
+    sd = torch.load(path, map_location=device)
+    net = TNet(sd["head_b.bias"].numel() // NBETA)
+    net.load_state_dict(sd)
     return net.eval().to(device)
 
 
 @torch.no_grad()
 def run_t(net, low, high, spp, g, xd, fused=True, return_beta=False):
-    """Eager inference. g: WL115 sub-4 guides; xd: descriptor field {'feat' (4,H,W), 'mu', 'sig', 'valid' (H,W)} -> (LOW', HIGH')."""
+    """Eager inference. g: WL115 sub-4 guides; xd: stacked descriptor fields (stack_fields: feat (4R,H,W), mu / sig / valid (R,H,W))
+    -> (LOW', HIGH')."""
     H, W = low.shape[-2:]
     ess = torch.full((1, 1, H, W), float(spp), device=low.device)
     d = RU.desc_m(g["alb"][None], g["alb_std"][None, None])
     x = features_t(low[None], high[None], g["scf"][None], g["normal"][None], g["depth"][None, None], ess, d, xd["feat"][None])
     with torch.autocast("cuda", dtype=torch.float16):
         logits, beta = net(x.contiguous(memory_format=torch.channels_last))
-    lg = modulate(logits, beta.float(), xd["mu"][None, None].float(), xd["sig"][None, None].float(), xd["valid"][None, None].float())
+    lg = modulate(logits, beta.float(), xd["mu"][None].float(), xd["sig"][None].float(), xd["valid"][None].float())
     if fused:
         lo, hi = RC.spatial_fused(low[None].float(), high[None].float(), lg)
     else:
@@ -157,7 +177,8 @@ class GraphT:
         self.lo, self.hi = z(3, H, W), z(3, H, W)
         self.scf, self.normal, self.depth = z(9, H, W), z(3, H, W), z(H, W)
         self.alb, self.alb_std = z(3, H, W), z(H, W)
-        self.xf, self.mu, self.sig, self.val = z(NX, H, W), z(H, W), z(H, W), z(H, W)
+        R = net.nrel
+        self.xf, self.mu, self.sig, self.val = z(NX * R, H, W), z(R, H, W), z(R, H, W), z(R, H, W)
         self.par = z(1)
         self.out_lo, self.out_hi = z(3, H, W), z(3, H, W)
         self.H, self.W = H, W
@@ -180,7 +201,7 @@ class GraphT:
         x = features_t(self.lo[None], self.hi[None], self.scf[None], self.normal[None], self.depth[None, None], ess, d, self.xf[None])
         with torch.autocast("cuda", dtype=torch.float16):
             logits, beta = self.net(x.contiguous(memory_format=torch.channels_last))
-        lg = modulate(logits, beta.float(), self.mu[None, None], self.sig[None, None], self.val[None, None])
+        lg = modulate(logits, beta.float(), self.mu[None], self.sig[None], self.val[None])
         lo, hi = RC.spatial_fused(self.lo[None], self.hi[None], lg)
         self.out_lo.copy_(lo[0])
         self.out_hi.copy_(hi[0])

@@ -68,21 +68,22 @@ def sss(smoke):
     ctx = D.Ctx116X(v0["g"])
     L = K.PT.Lights(v0["l"])
     unet = RU.load_am(C.MODELS115 / "U_r0.pt")
-    tnet = R6.TNet().cuda().eval()
-    gu, gt = RU.GraphU(unet), R6.GraphT(tnet)
+    tnet, gnet = R6.TNet(2).cuda().eval(), R6.TNet(1).cuda().eval()
+    gu, gt, gg = RU.GraphU(unet), R6.GraphT(tnet), R6.GraphT(gnet)
     rounds, warm = (3, 1) if smoke else (30, 5)
     rng = random.Random(C.seed("timing", 0, 0, 0))
     res = {"excl_before": T4.exclusive()}
     # equality of the online pass with the separate passes
     g_u = ctx.guide_pass_u(cams[0], 4, material=True, scf=True, fused=True)
-    g_t = ctx.guide_pass_x(cams[0], 4, "R1", rep=tb["rep"])
-    g_g = ctx.guide_pass_x(cams[0], 4, "edir", lights=L)
+    g_t = ctx.guide_pass_x(cams[0], 4, ("edir", "R1"), rep=tb["rep"], lights=L)
+    g_g = ctx.guide_pass_x(cams[0], 4, ("edir",), lights=L)
     dsc = ctx.desc_pass(cams[0], 4, {"R1": tb["rep"]}, L, addr_rep=tb["rep"])
     fR = R6.field(torch.stack([dsc[f"R1{c}"] for c in range(3)], 1), dsc["front"], C.LUMA)
     fE = R6.field(torch.stack([dsc[f"edir{c}"] for c in range(3)], 1), dsc["ok"], C.LUMA)
+    sT, sG = R6.stack_fields([fE, fR]), R6.stack_fields([fE])
     eq = {"guides_bitwise": all(bool(torch.equal(g_u[k], g_t[k])) for k in ("keys", "scf", "normal", "depth", "valid_frac", "alb", "alb_std")),
-          "field_R1_bitwise": all(bool(torch.equal(fR[k], g_t["x"][k])) for k in fR),
-          "field_edir_bitwise": all(bool(torch.equal(fE[k], g_g["x"][k])) for k in fE)}
+          "field_T_bitwise": all(bool(torch.equal(sT[k], g_t["x"][k])) for k in sT),
+          "field_G_bitwise": all(bool(torch.equal(sG[k], g_g["x"][k])) for k in sG)}
     comps = ctx.frame9_dev(L, cams[0], 4, C.seed("timing", 0, 1, 0), tb["rep"])
     low, high = comps[0:3] + comps[3:6], comps[6:9]
     lo_g, hi_g = gt.run(low, high, 4, g_t, g_t["x"])
@@ -96,16 +97,17 @@ def sss(smoke):
         return cams[st["cam"]]
     fns = {
         "guides_U": timed(lambda: ctx.guide_pass_u(cam(), 4, material=True, scf=True, fused=True)),
-        "guides_R1": timed(lambda: ctx.guide_pass_x(cam(), 4, "R1", rep=tb["rep"])),
-        "guides_edir": timed(lambda: ctx.guide_pass_x(cam(), 4, "edir", lights=L)),
+        "guides_T": timed(lambda: ctx.guide_pass_x(cam(), 4, ("edir", "R1"), rep=tb["rep"], lights=L)),
+        "guides_G": timed(lambda: ctx.guide_pass_x(cam(), 4, ("edir",), lights=L)),
         "recon_U": timed(lambda: gu.run(low, high, 4, g_u)),
-        "recon_TCK": timed(lambda: gt.run(low, high, 4, g_t, g_t["x"])),
+        "recon_T": timed(lambda: gt.run(low, high, 4, g_t, g_t["x"])),
+        "recon_G": timed(lambda: gg.run(low, high, 4, g_g, g_g["x"])),
         "frame1": timed(lambda: ctx.frame9_dev(L, cam(), 1, C.seed("timing", 0, 2, 0), tb["rep"])),
         "frame4": timed(lambda: ctx.frame9_dev(L, cam(), 4, C.seed("timing", 0, 2, 1), tb["rep"])),
         "frame8": timed(lambda: ctx.frame9_dev(L, cam(), 8, C.seed("timing", 0, 2, 2), tb["rep"])),
         "sub_U": timed(lambda: gu.run(low, high, 4, ctx.guide_pass_u(cam(), 4, material=True, scf=True, fused=True))),
-        "sub_T": timed(lambda: (lambda g: gt.run(low, high, 4, g, g["x"]))(ctx.guide_pass_x(cam(), 4, "R1", rep=tb["rep"]))),
-        "sub_G": timed(lambda: (lambda g: gt.run(low, high, 4, g, g["x"]))(ctx.guide_pass_x(cam(), 4, "edir", lights=L))),
+        "sub_T": timed(lambda: (lambda g: gt.run(low, high, 4, g, g["x"]))(ctx.guide_pass_x(cam(), 4, ("edir", "R1"), rep=tb["rep"], lights=L))),
+        "sub_G": timed(lambda: (lambda g: gg.run(low, high, 4, g, g["x"]))(ctx.guide_pass_x(cam(), 4, ("edir",), lights=L))),
     }
 
     def flip():
@@ -116,8 +118,9 @@ def sss(smoke):
     c = res["components"]
     res["ratios"] = {"sub_T_over_U": c["sub_T"]["median_ms"] / c["sub_U"]["median_ms"],
                      "sub_G_over_U": c["sub_G"]["median_ms"] / c["sub_U"]["median_ms"],
-                     "recon_TCK_over_U": c["recon_TCK"]["median_ms"] / c["recon_U"]["median_ms"],
-                     "static_e2e4_T_over_U": (c["frame4"]["median_ms"] + c["recon_TCK"]["median_ms"]) / (c["frame4"]["median_ms"] + c["recon_U"]["median_ms"]),
+                     "recon_T_over_U": c["recon_T"]["median_ms"] / c["recon_U"]["median_ms"],
+                     "recon_G_over_U": c["recon_G"]["median_ms"] / c["recon_U"]["median_ms"],
+                     "static_e2e4_T_over_U": (c["frame4"]["median_ms"] + c["recon_T"]["median_ms"]) / (c["frame4"]["median_ms"] + c["recon_U"]["median_ms"]),
                      "moving_e2e4_T_over_U": (c["frame4"]["median_ms"] + c["sub_T"]["median_ms"]) / (c["frame4"]["median_ms"] + c["sub_U"]["median_ms"]),
                      "moving_e2e4_G_over_U": (c["frame4"]["median_ms"] + c["sub_G"]["median_ms"]) / (c["frame4"]["median_ms"] + c["sub_U"]["median_ms"])}
     res["peak_mem_gb"] = torch.cuda.max_memory_allocated() / 2 ** 30
@@ -138,7 +141,7 @@ def lr3(smoke):
     lr.set_table(Bt)
     tab = A.P.fl(Bt)
     unet = RU.load_am(C.MODELS115 / "U_LR3_r0.pt")
-    tnet = R6.TNet().cuda().eval()
+    tnet, gnet = R6.TNet(2).cuda().eval(), R6.TNet(1).cuda().eval()
     rounds, warm = (3, 1) if smoke else (30, 5)
     rng = random.Random(C.seed("timing", 1, 0, 0))
     res = {"excl_before": T4.exclusive()}
@@ -146,17 +149,18 @@ def lr3(smoke):
         W, H = res_
         cams = (V["LD00"]["cam"], V["LD01"]["cam"])
         sens = [A.sensor(c, res_) for c in cams]
-        gu, gt = RU.GraphU(unet, H=H, W=W), R6.GraphT(tnet, H=H, W=W)
+        gu, gt, gg = RU.GraphU(unet, H=H, W=W), R6.GraphT(tnet, H=H, W=W), R6.GraphT(gnet, H=H, W=W)
         rec = {}
         g_u = lr.guide_pass(cams[0], res_, 4, material=True, scf=True, sens=sens[0])
-        g_t = BL.guide_pass_x(lr, cams[0], res_, 4, "R1", table=tab, sens=sens[0])
-        g_g = BL.guide_pass_x(lr, cams[0], res_, 4, "edir", sens=sens[0])
+        g_t = BL.guide_pass_x(lr, cams[0], res_, 4, ("edir", "R1"), table=tab, sens=sens[0])
+        g_g = BL.guide_pass_x(lr, cams[0], res_, 4, ("edir",), sens=sens[0])
         dsc = BL.desc_pass_lr3(lr, cams[0], res_, 4, {"R1": tab}, sens[0])
         fR = R6.field(torch.stack([dsc[f"R1{c}"] for c in range(3)], 1), dsc["front"], C.LUMA)
         fE = R6.field(torch.stack([dsc[f"edir{c}"] for c in range(3)], 1), dsc["ok"], C.LUMA)
+        sT, sG = R6.stack_fields([fE, fR]), R6.stack_fields([fE])
         rec["equality"] = {"guides_bitwise": all(bool(torch.equal(g_u[k], g_t[k])) for k in ("keys", "scf", "normal", "depth", "valid_frac", "alb", "alb_std")),
-                           "field_R1_bitwise": all(bool(torch.equal(fR[k], g_t["x"][k])) for k in fR),
-                           "field_edir_bitwise": all(bool(torch.equal(fE[k], g_g["x"][k])) for k in fE)}
+                           "field_T_bitwise": all(bool(torch.equal(sT[k], g_t["x"][k])) for k in sT),
+                           "field_G_bitwise": all(bool(torch.equal(sG[k], g_g["x"][k])) for k in sG)}
         comps = lr.frame9_dev(cams[0], res_, 4, C.seed("timing", 1, 1, 0), sens=sens[0])
         low, high = comps[0:3] + comps[3:6], comps[6:9]
         st = {"cam": 0}
@@ -165,28 +169,29 @@ def lr3(smoke):
             st["cam"] = 1 - st["cam"]
         fns = {
             "guides_U": timed(lambda: lr.guide_pass(cams[st["cam"]], res_, 4, material=True, scf=True, sens=sens[st["cam"]])),
-            "guides_R1": timed(lambda: BL.guide_pass_x(lr, cams[st["cam"]], res_, 4, "R1", table=tab, sens=sens[st["cam"]])),
-            "guides_edir": timed(lambda: BL.guide_pass_x(lr, cams[st["cam"]], res_, 4, "edir", sens=sens[st["cam"]])),
+            "guides_T": timed(lambda: BL.guide_pass_x(lr, cams[st["cam"]], res_, 4, ("edir", "R1"), table=tab, sens=sens[st["cam"]])),
+            "guides_G": timed(lambda: BL.guide_pass_x(lr, cams[st["cam"]], res_, 4, ("edir",), sens=sens[st["cam"]])),
             "recon_U": timed(lambda: gu.run(low, high, 4, g_u)),
-            "recon_TCK": timed(lambda: gt.run(low, high, 4, g_t, g_t["x"])),
+            "recon_T": timed(lambda: gt.run(low, high, 4, g_t, g_t["x"])),
+            "recon_G": timed(lambda: gg.run(low, high, 4, g_g, g_g["x"])),
             "frame1": timed(lambda: lr.frame9_dev(cams[st["cam"]], res_, 1, C.seed("timing", 1, 2, 0), sens=sens[st["cam"]])),
             "frame4": timed(lambda: lr.frame9_dev(cams[st["cam"]], res_, 4, C.seed("timing", 1, 2, 1), sens=sens[st["cam"]])),
             "frame8": timed(lambda: lr.frame9_dev(cams[st["cam"]], res_, 8, C.seed("timing", 1, 2, 2), sens=sens[st["cam"]])),
             "sub_U": timed(lambda: gu.run(low, high, 4, lr.guide_pass(cams[st["cam"]], res_, 4, material=True, scf=True, sens=sens[st["cam"]]))),
-            "sub_T": timed(lambda: (lambda g: gt.run(low, high, 4, g, g["x"]))(BL.guide_pass_x(lr, cams[st["cam"]], res_, 4, "R1", table=tab, sens=sens[st["cam"]]))),
-            "sub_G": timed(lambda: (lambda g: gt.run(low, high, 4, g, g["x"]))(BL.guide_pass_x(lr, cams[st["cam"]], res_, 4, "edir", sens=sens[st["cam"]]))),
+            "sub_T": timed(lambda: (lambda g: gt.run(low, high, 4, g, g["x"]))(BL.guide_pass_x(lr, cams[st["cam"]], res_, 4, ("edir", "R1"), table=tab, sens=sens[st["cam"]]))),
+            "sub_G": timed(lambda: (lambda g: gg.run(low, high, 4, g, g["x"]))(BL.guide_pass_x(lr, cams[st["cam"]], res_, 4, ("edir",), sens=sens[st["cam"]]))),
         }
         ts = interleaved({k: (lambda f=f: (flip(), f())[1]) for k, f in fns.items()}, rounds, warm, rng)
         c = summarize(ts)
         rec["components"] = c
         rec["ratios"] = {"sub_T_over_U": c["sub_T"]["median_ms"] / c["sub_U"]["median_ms"],
                          "sub_G_over_U": c["sub_G"]["median_ms"] / c["sub_U"]["median_ms"],
-                         "recon_TCK_over_U": c["recon_TCK"]["median_ms"] / c["recon_U"]["median_ms"],
-                         "static_e2e4_T_over_U": (c["frame4"]["median_ms"] + c["recon_TCK"]["median_ms"]) / (c["frame4"]["median_ms"] + c["recon_U"]["median_ms"]),
+                         "recon_T_over_U": c["recon_T"]["median_ms"] / c["recon_U"]["median_ms"],
+                         "static_e2e4_T_over_U": (c["frame4"]["median_ms"] + c["recon_T"]["median_ms"]) / (c["frame4"]["median_ms"] + c["recon_U"]["median_ms"]),
                          "moving_e2e4_T_over_U": (c["frame4"]["median_ms"] + c["sub_T"]["median_ms"]) / (c["frame4"]["median_ms"] + c["sub_U"]["median_ms"])}
         res[f"{W}x{H}"] = rec
         log(f"{W}x{H}", rec["equality"], {k: round(v, 3) for k, v in rec["ratios"].items()})
-        del gu, gt
+        del gu, gt, gg
         torch.cuda.empty_cache()
     res["peak_mem_gb"] = torch.cuda.max_memory_allocated() / 2 ** 30
     res["excl_after"] = T4.exclusive()
