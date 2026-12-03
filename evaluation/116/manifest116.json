@@ -1,0 +1,463 @@
+{
+ "worklog": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+ "protocol": "experiments/ecro_rep116/protocol/rep116.json",
+ "protocol_sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+ "protocol_freeze_commit": "a6d8b441",
+ "execution_commits": {
+  "analysis_read_fix": "7096c798",
+  "escalation_job": "4f96f511"
+ },
+ "evidence_manifest": "evidence_sha256.json (578 files; re-verified on the Mac 2026-12-04)",
+ "archive_sha256": {
+  "out116.tar": "c95b832d01675451b61e586113a096d69233cf691112a9909374648ddd0035e9",
+  "aux116.tar": "6fe7e60823834cf7c052c6c5ac1252bbcaaef53d8fdbb91022dd56ab8b0a18af"
+ },
+ "files": {
+  "README.md": {
+   "sha256": "f525ef292429a03213ac65b0bdc4408c687c2fd27293adc8532cd45005afd5d0",
+   "bytes": 5306,
+   "source": "written for this package"
+  },
+  "analysis__analysis.json": {
+   "sha256": "560064a393f31f3b06b1a3d0597d4f0dc2cf6ae728cc5289d502ca304b73d662",
+   "bytes": 266580,
+   "source": "results/ecro_rep116/package/analysis__analysis.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "analysis__analysis_pre_escalation.json": {
+   "sha256": "b11984b42981801e620f939162fc3d121bd5b5c81e698828e23306e0d2abcf65",
+   "bytes": 266178,
+   "source": "results/ecro_rep116/package/analysis__analysis_pre_escalation.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "analysis__decomp.json": {
+   "sha256": "3eca63da5f4df2aa9347b395af31ca8f7cbf04f559bd63f61e4a09afdea3c2fc",
+   "bytes": 114092,
+   "source": "results/ecro_rep116/analysis/decomp.json (decomp_r116.py on the Mac; descriptive post-analysis)"
+  },
+  "analysis__verdict.json": {
+   "sha256": "cd40aa593676454ed018b1ed7d09cdeaa3a799acc42bf7fd954012486a2d277d",
+   "bytes": 332,
+   "source": "results/ecro_rep116/package/analysis__verdict.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "analysis__verdict_pre_escalation.json": {
+   "sha256": "c0a0ed136e450a8ead0ddde5824035844777c09bd160e58cbb0031aa0b3098d9",
+   "bytes": 335,
+   "source": "results/ecro_rep116/package/analysis__verdict_pre_escalation.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "beta_lr3_LG00.png": {
+   "sha256": "386ed3ba2cb4da7a3bcfbd3d30ab5138decd54b2017e08ed09c14a99d6efcfcd",
+   "bytes": 245912,
+   "source": "Main C:/Projects/rep116/figs116/beta_lr3_LG00.png (figs_r116.py)"
+  },
+  "beta_lr3_LG03.png": {
+   "sha256": "fa0794f6399029aa98db30f98804deb9b5c0f7516347ddfda8666dab8c66cd9e",
+   "bytes": 249351,
+   "source": "Main C:/Projects/rep116/figs116/beta_lr3_LG03.png (figs_r116.py)"
+  },
+  "beta_sss_E_geo1.png": {
+   "sha256": "14c4a0894c91889c8abea43151592b47fbfb0bc02f7b842a89a663cfc146ee37",
+   "bytes": 257685,
+   "source": "Main C:/Projects/rep116/figs116/beta_sss_E_geo1.png (figs_r116.py)"
+  },
+  "beta_sss_F1_W0.png": {
+   "sha256": "7ea8c84b6f6a33cef142adf659e7a887312ebd8a933e07f3bcdc7f7457e5ffd5",
+   "bytes": 247163,
+   "source": "Main C:/Projects/rep116/figs116/beta_sss_F1_W0.png (figs_r116.py)"
+  },
+  "beta_sss_Y00.png": {
+   "sha256": "db39b68f95967503880aca638f57236a2868d5cae1aeef84b38b4d5499e13aa1",
+   "bytes": 265575,
+   "source": "Main C:/Projects/rep116/figs116/beta_sss_Y00.png (figs_r116.py)"
+  },
+  "beta_sss_Y06.png": {
+   "sha256": "f3862084e4bec103cf44b11b06765274f32550c661d6b58a287f604e70a72499",
+   "bytes": 272523,
+   "source": "Main C:/Projects/rep116/figs116/beta_sss_Y06.png (figs_r116.py)"
+  },
+  "contract116.md": {
+   "sha256": "beb18fb2456a48b88a7a638783f749d10c23b0cfa9bd0efd2f48f7efea27da6a",
+   "bytes": 3996,
+   "source": "written for this package"
+  },
+  "data__x_manifest_lr3.json": {
+   "sha256": "877acfbdfdc7c396e5ba9f2698e00b52bce43ef75c97fd79c77d1c76c35d4e03",
+   "bytes": 46281,
+   "source": "results/ecro_rep116/package/data__x_manifest_lr3.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "data__x_manifest_sss.json": {
+   "sha256": "6b0341a21f83117b796004b1572c5dcb64dc5e13e70f333391a0ad4068b2f553",
+   "bytes": 47240,
+   "source": "results/ecro_rep116/package/data__x_manifest_sss.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "evidence_sha256.json": {
+   "sha256": "82f6392827298050759640689bc93601df6f258d104909d5e67e1aeaeeb5761c",
+   "bytes": 56450,
+   "source": "results/ecro_rep116/package/evidence_sha256.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "gpu_watch_escalation.txt": {
+   "sha256": "6e42046b88b0e9c88e13d79122382ee0ce47cddb68dff5108bbbea76d2547645",
+   "bytes": 1282,
+   "source": "session watcher output (2-min samples), escalation job"
+  },
+  "gpu_watch_final_chain.txt": {
+   "sha256": "776f5dadc3cecc7c012785c585dad2e954bb2de0ba73dd5af7dc389f7df7e3c8",
+   "bytes": 7115,
+   "source": "session watcher output (NVML via ssh, 5-min samples), chain T/F"
+  },
+  "kernels_lr3_LG00.png": {
+   "sha256": "c4ef2a55e0d4fcc14a493049430fd49d701713b7ac49271a0ecd4543c8ade840",
+   "bytes": 65648,
+   "source": "Main C:/Projects/rep116/figs116/kernels_lr3_LG00.png (figs_r116.py)"
+  },
+  "kernels_lr3_LG03.png": {
+   "sha256": "54a7569e4af7488b077c0a0a10006fc252b11ceeee1adc9ffb80b28be9e2dc42",
+   "bytes": 61714,
+   "source": "Main C:/Projects/rep116/figs116/kernels_lr3_LG03.png (figs_r116.py)"
+  },
+  "kernels_sss_E_geo1.png": {
+   "sha256": "14a99c065827ecc914f6e25751774da6c19a5ecdafbe8e12655d3e20ffbe2867",
+   "bytes": 79235,
+   "source": "Main C:/Projects/rep116/figs116/kernels_sss_E_geo1.png (figs_r116.py)"
+  },
+  "kernels_sss_F1_W0.png": {
+   "sha256": "93d6e76b33ad3b2a58c701d19ffcd543c20f932744c8784f0433bb45b23c9798",
+   "bytes": 77345,
+   "source": "Main C:/Projects/rep116/figs116/kernels_sss_F1_W0.png (figs_r116.py)"
+  },
+  "kernels_sss_Y00.png": {
+   "sha256": "7d349227ee877a805fcd93ac6444877f0515db10b1eac6cdb616c9e180434118",
+   "bytes": 77501,
+   "source": "Main C:/Projects/rep116/figs116/kernels_sss_Y00.png (figs_r116.py)"
+  },
+  "kernels_sss_Y06.png": {
+   "sha256": "8e93dc48a0933f3f8fe023c6b1e49179a8b23f0f2efed53216972cc54a519902",
+   "bytes": 74862,
+   "source": "Main C:/Projects/rep116/figs116/kernels_sss_Y06.png (figs_r116.py)"
+  },
+  "maps_lr3_LG00.png": {
+   "sha256": "975c0403b05ee4afa99562fa6b652e3ac87e87e75a004f41a8f82799025665b5",
+   "bytes": 455205,
+   "source": "Main C:/Projects/rep116/figs116/maps_lr3_LG00.png (figs_r116.py)"
+  },
+  "maps_lr3_LG03.png": {
+   "sha256": "13718b9ee8feb7de9058c69b509fcf33ace9e16b5010b48b3f318d7eb3ca8773",
+   "bytes": 454249,
+   "source": "Main C:/Projects/rep116/figs116/maps_lr3_LG03.png (figs_r116.py)"
+  },
+  "maps_sss_E_geo1.png": {
+   "sha256": "156614651cf0ae77a91d5b882d01f873dcb08a3ce7921a0871d577986f94bbda",
+   "bytes": 616697,
+   "source": "Main C:/Projects/rep116/figs116/maps_sss_E_geo1.png (figs_r116.py)"
+  },
+  "maps_sss_F1_W0.png": {
+   "sha256": "06d14f93abd2354f71640970bdbf286c7eb0b512c720b1a2b076d137245ea36a",
+   "bytes": 592683,
+   "source": "Main C:/Projects/rep116/figs116/maps_sss_F1_W0.png (figs_r116.py)"
+  },
+  "maps_sss_Y00.png": {
+   "sha256": "c1fd69d1191d68aaece024d79c18321a1e5ba2c127e58305fbec9ef328b35257",
+   "bytes": 540387,
+   "source": "Main C:/Projects/rep116/figs116/maps_sss_Y00.png (figs_r116.py)"
+  },
+  "maps_sss_Y06.png": {
+   "sha256": "608f2cd9212d8deb6a24830f0e2a780a4f47eac89a5c05ce24c2cfa47b56e7d2",
+   "bytes": 506864,
+   "source": "Main C:/Projects/rep116/figs116/maps_sss_Y06.png (figs_r116.py)"
+  },
+  "per_realization_lr3.png": {
+   "sha256": "f4da1beb107e5d5263b8286218bc1e01a52caedccad36f9c90dfbe9686777475",
+   "bytes": 52112,
+   "source": "Main C:/Projects/rep116/figs116/per_realization_lr3.png (figs_r116.py)"
+  },
+  "per_realization_sss.png": {
+   "sha256": "d83baf9dfac0e5db7526fc1c184fe4b12fc8dd37ced50e9a462c1bc768d0c9b6",
+   "bytes": 46877,
+   "source": "Main C:/Projects/rep116/figs116/per_realization_sss.png (figs_r116.py)"
+  },
+  "runtime_breakdown.png": {
+   "sha256": "fa5dd85840fac4abf2595fcdbf5c9b629837fd08f189680459a613836e8b6b11",
+   "bytes": 48960,
+   "source": "Main C:/Projects/rep116/figs116/runtime_breakdown.png (figs_r116.py)"
+  },
+  "seams_vs_transport.png": {
+   "sha256": "687bcc3348da5d55e34a038d09c52740c8ad67e4c1fc1e18a1fa0bebb5e46224",
+   "bytes": 400468,
+   "source": "Main C:/Projects/rep116/figs116/seams_vs_transport.png (figs_r116.py)"
+  },
+  "stageB__stageB_lr3_summary.json": {
+   "sha256": "13e8032bcc4288aeba8bfe6b21c2532e3eb3ae7690453aa594d264aceb23ae86",
+   "bytes": 321262,
+   "source": "results/ecro_rep116/package/stageB__stageB_lr3_summary.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "stageB__stageB_sss_summary.json": {
+   "sha256": "8c575f6f3f2268c69c89b7770083c79344a507df7683b4dea9fca9429eca56b8",
+   "bytes": 426958,
+   "source": "results/ecro_rep116/package/stageB__stageB_sss_summary.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "stageB_auc_lr3.png": {
+   "sha256": "5be522a71a68ab4740ac47397d1fa265f80cda4239aa2ab235154b426a92bd36",
+   "bytes": 27373,
+   "source": "Main C:/Projects/rep116/figs116/stageB_auc_lr3.png (figs_r116.py)"
+  },
+  "stageB_auc_sss.png": {
+   "sha256": "10e33bd1cd0548baa9a4dd01f6e4ac05cb4d5075dff2003a3d1d5fe09807bf32",
+   "bytes": 26976,
+   "source": "Main C:/Projects/rep116/figs116/stageB_auc_sss.png (figs_r116.py)"
+  },
+  "stageD__contract_lr3.json": {
+   "sha256": "d1e82f2a7bd23da4f02f9debb4090354d20ee563703e34894e522b707989e3cc",
+   "bytes": 584,
+   "source": "results/ecro_rep116/package/stageD__contract_lr3.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "stageD__contract_sss.json": {
+   "sha256": "9be14463cf2717b2c829213faacdbe0d87f1ca09831caa9987a0f659a00432c7",
+   "bytes": 831,
+   "source": "results/ecro_rep116/package/stageD__contract_sss.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "stageD__train_contract_check.json": {
+   "sha256": "f1c8f748c4cd5cd7164b0b9bfd4266deb4fc12b8788f272467d61e357eaf9d61",
+   "bytes": 6410,
+   "source": "results/ecro_rep116/package/stageD__train_contract_check.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "stageE__devan_sss_eval_dev2.json": {
+   "sha256": "c01183c6890a50c9ba1dade05c423c73aecd721c54da33e1a0c1e7033b9aee80",
+   "bytes": 47842,
+   "source": "results/ecro_rep116/package/stageE__devan_sss_eval_dev2.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "stageE__devan_sss_eval_dev_c1.json": {
+   "sha256": "8f44da9cd3c3c25f5f12a40c3df22c392b4f7d0f40e90f6f04b79874c3dc23f6",
+   "bytes": 42785,
+   "source": "results/ecro_rep116/package/stageE__devan_sss_eval_dev_c1.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "stageE_development.png": {
+   "sha256": "9612d7add92476a05cb3ca6697714068149b7dffc8a2d18d82b57cbb8bce639f",
+   "bytes": 42720,
+   "source": "Main C:/Projects/rep116/figs116/stageE_development.png (figs_r116.py)"
+  },
+  "tables.md": {
+   "sha256": "ef5dbeee721794e4e232fc2a04a6f4ec424868a95cbd11120443fc8d6633af51",
+   "bytes": 21450,
+   "source": "Main C:/Projects/rep116/figs116/tables.md (figs_r116.py)"
+  },
+  "timing__timing_lr3.json": {
+   "sha256": "c6b0cecc01974f7c44211799b707608bbc816ed1f9e2904ff99da76c23599ceb",
+   "bytes": 6100,
+   "source": "results/ecro_rep116/package/timing__timing_lr3.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "timing__timing_sss.json": {
+   "sha256": "bc734168838905a987dfa2b351a7458685f843948adf374c5201e7e13e221c9d",
+   "bytes": 10950,
+   "source": "results/ecro_rep116/package/timing__timing_sss.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_LR3_r0_log.json": {
+   "sha256": "ccb2daa3448b02a8c99b1944ef79783f6548a5eac0e8cd5246fb05dca8f0c407",
+   "bytes": 73674,
+   "source": "results/ecro_rep116/package/training__models__D_LR3_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_LR3_r1_log.json": {
+   "sha256": "009da85d5ca0e24183db6f4b77c06069c39dfd9adbdbae99152297a306715491",
+   "bytes": 73519,
+   "source": "results/ecro_rep116/package/training__models__D_LR3_r1_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_LR3_r2_log.json": {
+   "sha256": "135ede5c14686c36ae21e237f5dc2f9c6068540775cbb645e16438b481f0735f",
+   "bytes": 73765,
+   "source": "results/ecro_rep116/package/training__models__D_LR3_r2_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_LR3_r3_log.json": {
+   "sha256": "003e18fe4b439ae3de278228293824dd5c3032f4b9d2ac3efbb3ca124cc0a04d",
+   "bytes": 73452,
+   "source": "results/ecro_rep116/package/training__models__D_LR3_r3_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_LR3_r4_log.json": {
+   "sha256": "4bbb39a34f2f39b0bc31da4a85b532d8058e4267cb02fdf8359fc81c960ec167",
+   "bytes": 73590,
+   "source": "results/ecro_rep116/package/training__models__D_LR3_r4_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_LR3_r5_log.json": {
+   "sha256": "c17fcfc80b552630dbcef66947ceddcdbeba40e2051dd436f78a02b23fd2d591",
+   "bytes": 73216,
+   "source": "results/ecro_rep116/package/training__models__D_LR3_r5_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_r0_log.json": {
+   "sha256": "3a860cc2f89780133e46cca0913be2104b4d8810cd7a34168b42b15699622d0c",
+   "bytes": 73389,
+   "source": "results/ecro_rep116/package/training__models__D_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_r1_log.json": {
+   "sha256": "00075d30dda0b5739d9c3efb3ec9a8eb59ae9940ca2e82278d1c04e94e3bb111",
+   "bytes": 73522,
+   "source": "results/ecro_rep116/package/training__models__D_r1_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_r2_log.json": {
+   "sha256": "015cd181ba79f9e351110802138bd9f4b35d2e15e8cb9bf233af82b4350932db",
+   "bytes": 73343,
+   "source": "results/ecro_rep116/package/training__models__D_r2_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_r3_log.json": {
+   "sha256": "f3a50e217acc16abfa42aa9732a11fb773b9194e8d824e4e80f8d09a7e00b157",
+   "bytes": 73397,
+   "source": "results/ecro_rep116/package/training__models__D_r3_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_r4_log.json": {
+   "sha256": "9d59611b512aba3c7830c7168ad45aad8266dbdf0e72e76d8fb3e78eab1643b0",
+   "bytes": 73368,
+   "source": "results/ecro_rep116/package/training__models__D_r4_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__D_r5_log.json": {
+   "sha256": "adf25df6a3a72041a9362ff76c41a9c0e9fddb1f2c6c45e5bfc8d50793ea92ea",
+   "bytes": 73383,
+   "source": "results/ecro_rep116/package/training__models__D_r5_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_LR3_r0_log.json": {
+   "sha256": "5ed4512608e2ca814d2927fc09bc92b32ceb91f3b2d5ef489d7889898f68b9ce",
+   "bytes": 44082,
+   "source": "results/ecro_rep116/package/training__models__G_LR3_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_LR3_r1_log.json": {
+   "sha256": "3491d4f025c0b98c19b1be42d0377b668e3e2dc89a9b3687b750eee90db7b707",
+   "bytes": 44119,
+   "source": "results/ecro_rep116/package/training__models__G_LR3_r1_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_LR3_r2_log.json": {
+   "sha256": "dfcaf53c5e0484704edab4f45598c7582c6d75b142c388c494068d6b79399ebf",
+   "bytes": 44093,
+   "source": "results/ecro_rep116/package/training__models__G_LR3_r2_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_LR3_r3_log.json": {
+   "sha256": "7b872eb6a0a45aa03139d87e3358b927ae7b21572e137f507ebcdfd689f0b590",
+   "bytes": 44167,
+   "source": "results/ecro_rep116/package/training__models__G_LR3_r3_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_LR3_r4_log.json": {
+   "sha256": "bc345998d4230525dd9e7cfb8320ee8312a64aa14503dbc57949a6f01a19d5b0",
+   "bytes": 44147,
+   "source": "results/ecro_rep116/package/training__models__G_LR3_r4_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_LR3_r5_log.json": {
+   "sha256": "a8d5b170347eb1c83d287075989d7a1acdddfd61dc6804b49718bcde95d9ac8f",
+   "bytes": 44235,
+   "source": "results/ecro_rep116/package/training__models__G_LR3_r5_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_r0_log.json": {
+   "sha256": "6ce1351700afc71d834b9fd87971e4335b1f5bed1ad28b7007a709d7906682ab",
+   "bytes": 44764,
+   "source": "results/ecro_rep116/package/training__models__G_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_r1_log.json": {
+   "sha256": "89977ac8ee19001e04e39f516f232125b48a6140fa3c56defc764b0dae2a612d",
+   "bytes": 44915,
+   "source": "results/ecro_rep116/package/training__models__G_r1_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_r2_log.json": {
+   "sha256": "82d468fa1dcf4a432e84cc25d47303edf28de7e021a84155116ef80412d18470",
+   "bytes": 44756,
+   "source": "results/ecro_rep116/package/training__models__G_r2_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_r3_log.json": {
+   "sha256": "26ae5ec10b79382e94cf0075e9284960ef75ba74e24bc51c4de193a73c2abfae",
+   "bytes": 44696,
+   "source": "results/ecro_rep116/package/training__models__G_r3_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_r4_log.json": {
+   "sha256": "88e4f4ed4a118cf03f3cfee89786faec2fdf0c250426831813b9173434d033b3",
+   "bytes": 44927,
+   "source": "results/ecro_rep116/package/training__models__G_r4_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__G_r5_log.json": {
+   "sha256": "1282c720666ae82d18b886e4ea79057198f57426ffa889fa3371c03431abddff",
+   "bytes": 45019,
+   "source": "results/ecro_rep116/package/training__models__G_r5_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_LR3_r0_log.json": {
+   "sha256": "9fcc7574b9495ebda4e8c5bd2c63610848f88fe8eab5fc9ba356163eb99e44ff",
+   "bytes": 73242,
+   "source": "results/ecro_rep116/package/training__models__T_LR3_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_LR3_r1_log.json": {
+   "sha256": "a5a515a1d1f8f99eea4854e88ae6627685063a2dcac1b7d4a480983b4fcd7418",
+   "bytes": 73171,
+   "source": "results/ecro_rep116/package/training__models__T_LR3_r1_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_LR3_r2_log.json": {
+   "sha256": "c7be9ff86fb4d8f7ded9139e0ac981c4cbac0e0768824736c58bac886cb2bbe2",
+   "bytes": 73125,
+   "source": "results/ecro_rep116/package/training__models__T_LR3_r2_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_LR3_r3_log.json": {
+   "sha256": "d0027d079d4bab5cf6ad1ac7d83fec9e2e4786116895bd4e1e428248f258087e",
+   "bytes": 73158,
+   "source": "results/ecro_rep116/package/training__models__T_LR3_r3_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_LR3_r4_log.json": {
+   "sha256": "ff57e9fe486bee821aa5d89e2d43f8d4aee8f50cfc8fe0536fdb7fe0f56aed5d",
+   "bytes": 73158,
+   "source": "results/ecro_rep116/package/training__models__T_LR3_r4_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_LR3_r5_log.json": {
+   "sha256": "3aca9209c5bd97de6d607d9d9cc21ba523770d79f723764023a911c38e2dda05",
+   "bytes": 73247,
+   "source": "results/ecro_rep116/package/training__models__T_LR3_r5_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_r0_log.json": {
+   "sha256": "a7ca5dc7b6c378b226a9ca5113a51d78ed1544c35125d2c0a36ef8b5285ea76f",
+   "bytes": 73312,
+   "source": "results/ecro_rep116/package/training__models__T_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_r1_log.json": {
+   "sha256": "0a4acb35de6f60a599c39d1000b240739ef003ebb71aa7c3f2d7f4d04e9b2850",
+   "bytes": 73271,
+   "source": "results/ecro_rep116/package/training__models__T_r1_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_r2_log.json": {
+   "sha256": "589b72fec932fc90a075c9156d1a962c49172b43411d41ba6379b4a6429b161c",
+   "bytes": 73679,
+   "source": "results/ecro_rep116/package/training__models__T_r2_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_r3_log.json": {
+   "sha256": "07bce2cc28bfb3bc32c691b15ae8387dbf45d0d173f0d77133261e377778e55a",
+   "bytes": 73407,
+   "source": "results/ecro_rep116/package/training__models__T_r3_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_r4_log.json": {
+   "sha256": "00e973ffeccb2f72a5bab772d5c7f6de87cf6a6d6fb820304b685693c9481b16",
+   "bytes": 73596,
+   "source": "results/ecro_rep116/package/training__models__T_r4_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models__T_r5_log.json": {
+   "sha256": "7cff6ff753296e975294924d50de91890d35d1dc869ae4a7d34df670f31e36af",
+   "bytes": 73764,
+   "source": "results/ecro_rep116/package/training__models__T_r5_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models_dev__D1_r0_log.json": {
+   "sha256": "18a9b83da907cf7d5e51e056e19f582d3cd3969ea01207260348f8f9533ca1ee",
+   "bytes": 44142,
+   "source": "results/ecro_rep116/package/training__models_dev__D1_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models_dev__G_r0_log.json": {
+   "sha256": "7af611a278cf1c9995aec1f1ed48e6286eb840fd1799ee280709da1a16793999",
+   "bytes": 44410,
+   "source": "results/ecro_rep116/package/training__models_dev__G_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models_dev__T1_r0_log.json": {
+   "sha256": "ba9e5883f055ff6a0946c159e7c370df134aaf1e069906923978b9a598d2f03b",
+   "bytes": 44039,
+   "source": "results/ecro_rep116/package/training__models_dev__T1_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "training__models_dev__T_r0_log.json": {
+   "sha256": "bb8c624b68c7bdb5e12f8759b61449c1f43eea5a5f7adabd36af1a395d84e8cb",
+   "bytes": 73370,
+   "source": "results/ecro_rep116/package/training__models_dev__T_r0_log.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "views__lr3_116.json": {
+   "sha256": "34349deb441adf66fdc16349a6a8de4c66ca65d60cc90a229046e69ef9e7691a",
+   "bytes": 38592,
+   "source": "results/ecro_rep116/package/views__lr3_116.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  },
+  "views__sss116.json": {
+   "sha256": "2b0be0579eb27c10463202e19ec78566eed421000f48ba5c5d7ddb1be7373105",
+   "bytes": 136615,
+   "source": "results/ecro_rep116/package/views__sss116.json (Main C:/Projects/rep116/repo/results/ecro_rep116/package)"
+  }
+ },
+ "n": 89
+}

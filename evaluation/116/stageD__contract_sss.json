@@ -1,0 +1,30 @@
+{
+ "native_frame_bitwise_after_desc": true,
+ "lookup_R1_bitwise": true,
+ "lookup_R1_n": 4194304,
+ "lookup_R1D_bitwise": true,
+ "lookup_R1D_n": 4194304,
+ "cycle_revisit_bitwise": true,
+ "cycle_differs_between_cameras": true,
+ "revision_states": [
+  "SEQ_C_independent_1",
+  "SEQ_C_independent_3"
+ ],
+ "revision_changes": true,
+ "revision_returns_bitwise": true,
+ "beta0_equals_U_rel": 4.72541631419504e-06,
+ "fused_vs_ref_rel": 6.948433115527489e-08,
+ "kernel_sum_maxdev": 4.76837158203125e-07,
+ "kernel_min": 0.0,
+ "beta_mean": 1.3450379371643066,
+ "modulation_changes_output_rel": 0.0043028167439443325,
+ "constant_low_maxdev": 2.086162567138672e-07,
+ "constant_high_maxdev": 3.5762786865234375e-07,
+ "nonneg": true,
+ "total_is_low_plus_high": true,
+ "relabel_bitwise": [
+  true,
+  true,
+  true
+ ]
+}

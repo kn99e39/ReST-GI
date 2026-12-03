@@ -1,0 +1,21 @@
+{
+ "native_frame_bitwise_after_desc": true,
+ "lookup_R1_bitwise": true,
+ "lookup_R1D_bitwise": true,
+ "lookup_n": 3686369,
+ "beta0_equals_U_rel": 1.545218142077451e-05,
+ "fused_vs_ref_rel": 7.452639120736546e-08,
+ "kernel_sum_maxdev": 4.76837158203125e-07,
+ "kernel_min": 0.0,
+ "beta_mean": 1.7756495475769043,
+ "modulation_changes_output_rel": 0.005783050194103423,
+ "constant_low_maxdev": 3.2782554626464844e-07,
+ "constant_high_maxdev": 5.960464477539062e-07,
+ "nonneg": true,
+ "total_is_low_plus_high": true,
+ "relabel_bitwise": [
+  true,
+  true,
+  true
+ ]
+}
