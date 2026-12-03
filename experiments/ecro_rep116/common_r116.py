@@ -38,14 +38,17 @@ splitmix64 = C4.splitmix64
 tstat_interval, welch_interval = C4.tstat_interval, C4.welch_interval
 
 # ------------------------------------------------------------------------------------------------ seeds (WL116 families)
-FAMILIES = {"stageB": 116_100_000, "dev": 116_200_000, "ref": 116_400_000, "eval": 116_500_000, "timing": 116_600_000,
-            "stageD": 116_800_000, "smoke": 119_600_000}
+# 'stageB' / 'stageD' were executed with these bases (development diagnostics / correctness tests). The evidence families below
+# are 1,000,000 apart, so that base + i0 * 100000 + i1 * 1000 + i2 (< 1,000,000) never reaches another family (WL115's bases were
+# 100,000 apart, so its families could overlap by construction; see the WL116 worklog's seed audit).
+FAMILIES = {"stageB": 116_100_000, "stageD": 116_800_000,
+            "dev": 1_162_000_000, "ref": 1_164_000_000, "eval": 1_165_000_000, "timing": 1_166_000_000, "smoke": 1_169_000_000}
 CORRUPT_SEED = 116_990_001                       # D: within-shape patch derangement of the transport tables (core113 rule)
 
 
 def seed(family, i0, i1, i2):
-    """base(family) + i0 * 100000 + i1 * 1000 + i2 (i0 < 10, i1 < 100, i2 < 1000); families are >= 1,000,000 apart and
-    disjoint from WL113 / WL114 / WL115 families."""
+    """base(family) + i0 * 100000 + i1 * 1000 + i2 (i0 < 10, i1 < 100, i2 < 1000). Evidence families (dev, ref, eval, timing) are
+    1,000,000 apart and disjoint from each other, from the executed stageB / stageD ranges and from WL113 / WL114 / WL115 families."""
     assert 0 <= i0 < 10 and 0 <= i1 < 100 and 0 <= i2 < 1000, (family, i0, i1, i2)
     return FAMILIES[family] + i0 * 100_000 + i1 * 1_000 + i2
 
