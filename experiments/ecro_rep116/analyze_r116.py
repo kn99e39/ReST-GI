@@ -129,7 +129,9 @@ def main():
     ts = C.read(C.OUT / "timing" / "timing_sss.json") if (C.OUT / "timing" / "timing_sss.json").exists() else None
     tl = C.read(C.OUT / "timing" / "timing_lr3.json") if (C.OUT / "timing" / "timing_lr3.json").exists() else None
     an["cost"] = {"sss": ts and {"ratios": ts["ratios"], "components": ts["components"], "clean": ts.get("clean"), "equality": ts.get("equality")},
-                  "lr3": tl and {k: {"ratios": v["ratios"], "components": v["components"], "equality": v["equality"]} for k, v in tl.items() if "x" in k}}
+                  "lr3": tl and {k: {"ratios": v["ratios"], "components": v["components"], "equality": v["equality"]} for k, v in tl.items()
+                                 if isinstance(v, dict) and "ratios" in v},
+                  "lr3_clean": tl and tl.get("clean")}
     cost_ok = None
     if ts and tl:
         cost_ok = ts["ratios"]["sub_T_over_U"] <= 1.15 and tl["640x360"]["ratios"]["sub_T_over_U"] <= 1.15
