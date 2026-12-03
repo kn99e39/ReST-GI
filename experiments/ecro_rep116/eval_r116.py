@@ -42,24 +42,45 @@ def eval_seed(scene, idx, spp, rep, car):
 
 
 class Arms:
-    def __init__(self, scene):
-        self.u, self.t = {}, {}
+    """U_r<k> (WL115), every TNet of the models directory, and with anchors=True the historical anchors: SSS M_r<k> (WL114 M =
+    M-fixed: 9 scene-indexed coverage slots) and R3C_r<k> (WL114); LR3 R3U_r<k> (WL115 R3U_LR3)."""
+
+    def __init__(self, scene, anchors=False):
+        import recon_r114 as RP
+        self.RP = RP
+        self.u, self.t, self.m, self.r3, self.r3u = {}, {}, {}, {}, {}
         ub = "U" if scene == "sss" else "U_LR3"
         for k in range(6):
             p = C.MODELS115 / f"{ub}_r{k}.pt"
             if p.exists():
                 self.u[f"U_r{k}"] = RU.load_am(p)
+            if anchors and scene == "sss":
+                if (C.MODELS114 / f"M_r{k}.pt").exists():
+                    self.m[f"M_r{k}"] = RP.load_am(C.MODELS114 / f"M_r{k}.pt")
+                if (C.MODELS114 / f"R3C_r{k}.pt").exists():
+                    self.r3[f"R3C_r{k}"] = RP.load_r3(C.MODELS114 / f"R3C_r{k}.pt")
+            if anchors and scene == "lr3" and (C.MODELS115 / f"R3U_LR3_r{k}.pt").exists():
+                m_ = RU.r3_model().cuda()
+                m_.load_state_dict(torch.load(C.MODELS115 / f"R3U_LR3_r{k}.pt", map_location="cuda"))
+                self.r3u[f"R3U_r{k}"] = m_.eval()
         for p in sorted(C.MODELS.glob("*.pt")):
             name = p.stem
             arm = name.split("_r")[0]
             if (scene == "lr3") != arm.endswith("_LR3"):
                 continue
             self.t[name] = (R6.ARMS[arm[0]], R6.load_t(p))
-        self.names = ["R0"] + sorted(self.u) + sorted(self.t)
+        self.names = ["R0"] + sorted(self.r3) + sorted(self.r3u) + sorted(self.m) + sorted(self.u) + sorted(self.t)
 
-    def run(self, low, high, spp, g4, xf):
+    def run(self, comps, spp, g4, g8, xf):
+        low, high = comps[0:3] + comps[3:6], comps[6:9]
         out = {"R0": (low, high)}
         beta = {}
+        for k, m_ in self.r3.items():
+            out[k] = self.RP.run_r3(m_, comps, spp, g8)
+        for k, m_ in self.r3u.items():
+            out[k] = RU.run_r3u(m_, comps, spp, g8)
+        for k, net in self.m.items():
+            out[k] = self.RP.run_am(net, "M", low, high, spp, g4, fused=True)
         for k, net in self.u.items():
             out[k] = RU.run_u(net, low, high, spp, g4, fused=True)
         for k, (xn, net) in self.t.items():
@@ -110,7 +131,8 @@ class SSS:
             ax_now = self.ctx.guide_pass(cam, 8, material=True, ids=True, rep=self.tb["rep"])
             ident = bool(np.array_equal(ax_now["sid"].cpu().numpy(), aux["sid"]) and np.array_equal(ax_now["valid_frac"].cpu().numpy(), aux["valid_frac"]))
             assert ident, "camera identity"
-        g4 = self.ctx.guide_pass_u(cam, 4, material=True, scf=True, fused=True)
+        g4 = self.ctx.guide_pass_u(cam, 4, material=True, cover=True, scf=True, fused=True)
+        self.g8 = self.ctx.guide_pass(cam, 8, material=False)
         dsc = self.ctx.desc_pass(cam, 4, {"R1": self.tb["rep"], "R1D": self.tbD["rep"]}, self.L, addr_rep=self.tb["rep"])
         hist, cls = C4.regions(aux, v["g"], ref_mean[0:3] + ref_mean[3:6], EDGE_TAU)
         return v, cam, ref_mean, ref_var, meta, aux, g4, dsc, hist, cls
@@ -153,8 +175,9 @@ class LR3S:
         with np.load(rd / f"aux_{tag}.npz") as z:
             aux = {k: z[k] for k in z.files}
         g4 = self.lr3.guide_pass(cam, self.res, 4, material=True, scf=True, sens=self.sens)
-        g8 = self.lr3.guide_pass(cam, self.res, 8, material=True, scf=False, ids=True, sens=self.sens)
-        assert bool(np.array_equal(g8["sid"].cpu().numpy(), aux["sid"]) and np.array_equal(g8["valid_frac"].cpu().numpy(), aux["valid_frac"])), "camera identity"
+        gi = self.lr3.guide_pass(cam, self.res, 8, material=True, scf=False, ids=True, sens=self.sens)
+        assert bool(np.array_equal(gi["sid"].cpu().numpy(), aux["sid"]) and np.array_equal(gi["valid_frac"].cpu().numpy(), aux["valid_frac"])), "camera identity"
+        self.g8 = self.lr3.guide_pass(cam, self.res, 8, material=False, scf=True, sens=self.sens)
         dsc = self.BL.desc_pass_lr3(self.lr3, cam, self.res, 4, self.tabs, self.sens)
         hist, cls = EL.lr3_regions(aux, ref_mean[0:3] + ref_mean[3:6])
         return v, cam, ref_mean, ref_var, meta, aux, g4, dsc, hist, cls
@@ -166,10 +189,10 @@ class LR3S:
         self.A.dr.flush_malloc_cache()
 
 
-def main(scene, sets, spps, reps, only, car, outname):
+def main(scene, sets, spps, reps, only, car, outname, anchors):
     import eval_r115 as E5
     S = SSS(car) if scene == "sss" else LR3S()
-    arms = Arms(scene)
+    arms = Arms(scene, anchors)
     log("ARMS", arms.names)
     items = []
     for tag, v in sorted(S.V.items(), key=lambda kv: kv[1]["index"]):
@@ -212,8 +235,7 @@ def main(scene, sets, spps, reps, only, car, outname):
         for r in range(reps):
             s = eval_seed(scene, v["index"], spp, r, car)
             comps = S.frame(cam, spp, s)
-            low, high = comps[0:3] + comps[3:6], comps[6:9]
-            outs, beta = arms.run(low, high, spp, g4, xf)
+            outs, beta = arms.run(comps, spp, g4, S.g8, xf)
             rec = {"seed": s}
             for a, (lo, hi) in outs.items():
                 y = lo + hi
@@ -255,5 +277,6 @@ if __name__ == "__main__":
     ap.add_argument("--only", nargs="*")
     ap.add_argument("--car", default="CAR1", choices=("CAR1", "CAR2"))
     ap.add_argument("--out", default=os.environ.get("REP116_EVAL", "eval"))
+    ap.add_argument("--anchors", action="store_true")
     a = ap.parse_args()
-    main(a.scene, a.set, a.spp, a.reps, a.only, a.car, a.out)
+    main(a.scene, a.set, a.spp, a.reps, a.only, a.car, a.out, a.anchors)
