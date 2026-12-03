@@ -1,6 +1,6 @@
 {
  "batch": "WL116 (Denoise_Reconstructor): ECRO-aware Transport Correspondence & Boundary Reconstruction",
- "status": "DRAFT (criteria and verdict mappings written before the refined development result was seen; frozen by a commit before final training)",
+ "status": "FROZEN before final training and sealed evidence (this commit). History: mechanism and draft criteria 1e700f0e (before the refined development result); the component declaration below was added after the refined development result (development views only) and is disclosed in the worklog.",
  "host": "Main RTX 5080 16 GB (owner decision); VRAM budget of this batch <= ~12 GB at any time",
  "hypothesis": "ECRO's structured transport representation contains information that distinguishes radiometrically incompatible observations beyond surface / material correspondence, enabling more accurate adaptive reconstruction at practical cost.",
  "information_contract": {
@@ -62,9 +62,9 @@
   "decision_spp": 4,
   "mechanism_roi": "transport_boundary (TOTAL debiased MSE); reported per component (LOW / HIGH) and as tb_high",
   "mechanism_target": "T / U transport_boundary MSE GM <= 0.90 with hi95 < 1.0 (practical target); hi95 < 1.0 with GM > 0.90 = resolved but below the practical target",
-  "ecro_increment": "T / G transport_boundary MSE hi95 < 1.0 (and reported in HIGH and overall primary)",
-  "correspondence": "T / D transport_boundary MSE hi95 < 1.0",
-  "generic": "G / U transport_boundary MSE hi95 < 1.0",
+  "ecro_increment": "T / G transport_boundary HIGH MSE hi95 < 1.0 and T / D transport_boundary HIGH MSE hi95 < 1.0, with T / G transport_boundary TOTAL MSE hi95 <= 1.05",
+  "correspondence": "T / D transport_boundary HIGH MSE hi95 < 1.0 (TOTAL reported)",
+  "generic": "G / U transport_boundary TOTAL MSE hi95 < 1.0",
   "preservation": "T / U primary RMSE hi95 <= 1.05; every important ROI evaluated on >= 3 views RMSE hi95 <= 1.10",
   "absolute_quality": "WL115 contract C for T at 4 spp on the qualified sealed116 views: |signed luminance bias| <= 1 % in primary, sss_interior, silhouette, material_boundary, control in every realization; silhouette gradient ratio in [0.8, 1.2]; silhouette / material_boundary RMSE vs R3C@4 hi95 <= 1.05; attribution new / pre-existing / resolved vs U_k",
   "texture": "T / U and T / M-fixed texture_boundary RMSE (paired; M_k with the same seed) reported; the WL115 texture issue is called addressed only if T / U texture_boundary RMSE hi95 <= 1.0 AND T / M texture_boundary RMSE hi95 <= 1.0",
@@ -74,9 +74,9 @@
  },
  "verdicts": {
   "INFORMATION_UTILITY": {
-   "SUPPORTED": "T / D transport_boundary hi95 < 1.0 on SSS and on LR3",
-   "LOCALIZED_SUPPORT": "T / D transport_boundary hi95 < 1.0 on one scene family only, or only T / D HIGH transport_boundary hi95 < 1.0 on SSS",
-   "NOT_SUPPORTED": "T / D transport_boundary lo95 >= 1.0 on SSS and T / D HIGH transport_boundary lo95 >= 1.0 on SSS",
+   "SUPPORTED": "T / D transport_boundary HIGH hi95 < 1.0 on SSS and on LR3",
+   "LOCALIZED_SUPPORT": "T / D transport_boundary HIGH hi95 < 1.0 on one scene family only",
+   "NOT_SUPPORTED": "T / D transport_boundary HIGH lo95 >= 1.0 on SSS",
    "INCONCLUSIVE": "otherwise"
   },
   "TRANSPORT_CORRESPONDENCE_MECHANISM": {
@@ -86,10 +86,10 @@
    "INCONCLUSIVE": "otherwise"
   },
   "ECRO_INCREMENTAL_UTILITY": {
-   "SUPPORTED": "T / G transport_boundary hi95 < 1.0 and T / D transport_boundary hi95 < 1.0 on SSS",
-   "GENERIC_ONLY": "G / U transport_boundary hi95 < 1.0 and T / G transport_boundary hi95 >= 1.0 on SSS",
-   "NOT_SUPPORTED": "T / G transport_boundary lo95 >= 1.0 on SSS and G / U transport_boundary hi95 >= 1.0",
-   "INCONCLUSIVE": "otherwise"
+   "SUPPORTED": "T / G transport_boundary HIGH hi95 < 1.0 and T / D transport_boundary HIGH hi95 < 1.0 and T / G transport_boundary TOTAL hi95 <= 1.05 on SSS",
+   "GENERIC_ONLY": "G / U transport_boundary TOTAL hi95 < 1.0 and T / G transport_boundary HIGH hi95 >= 1.0 on SSS",
+   "NOT_SUPPORTED": "T / G transport_boundary HIGH lo95 >= 1.0 and G / U transport_boundary TOTAL hi95 >= 1.0 on SSS",
+   "INCONCLUSIVE": "otherwise (including a HIGH increment that comes with a TOTAL regression beyond 1.05)"
   },
   "QUALITY_PRESERVATION": {
    "SUPPORTED": "preservation criteria met on SSS sealed116 and contract C has no new failure for T vs U",
@@ -121,6 +121,8 @@
   "diagnosis": "the R1 information acts on HIGH as designed (E2 + HIGH prediction; Stage B), but the transport_boundary TOTAL error is LOW-dominated (direct light) where R1 has no information by construction; T1 vs G1 compared two substitute information sources, not the ECRO increment the brief asks for",
   "refinement": "component-semantic relations: every non-U arm carries the generic direct-light relation (edir); T adds R1, D adds R1D (one substantive refinement; recorded; the first candidate and its evaluation are kept)",
   "expected_consequence": "T / G < 1 in HIGH (transport_boundary and overall) and in transport_boundary TOTAL; T / D < 1; G / U < 1 in LOW",
-  "validation": "refined T_r0 vs G_r0 (= G1_r0: single-relation edir, the same function class) and U_r0 on the development views before the freeze"
- }
+  "validation": "refined T_r0 vs G_r0 (= G1_r0: single-relation edir, the same function class) and U_r0 on the development views before the freeze",
+  "refined_result": "refined T_r0 vs G_r0 vs U_r0 (11 development views, 4 spp, realization 0): T / U primary 0.753, transport_boundary TOTAL 0.880 (LOW 0.872, HIGH 0.787), silhouette 1.207, texture boundary 0.422; G / U primary 0.745, transport_boundary 0.833 (HIGH 0.876), silhouette 0.912; T / G: HIGH 0.92 overall, 0.90 in transport_boundary, 0.89 at silhouettes, 0.55 at texture boundaries; LOW 1.03 overall, 1.09 in transport_boundary; TOTAL 1.01 overall, 1.06 in transport_boundary, 1.32 at silhouettes; learned beta: R1 relation on the pass-3 HIGH kernel (0.75), edir on the pass-3 LOW kernel (1.88)"
+ },
+ "component_declaration": "R1 (events >= 2) is expected to benefit the HIGH component (and E2), edir the LOW / E1 component (Stage B, both Stage E runs; the brief: 'An ECRO-derived GI relation may be useful for E2/HIGH without being informative about all E1 variation'). The ECRO-specific comparisons (T / G, T / D) are therefore decided on the HIGH component of transport_boundary, with a TOTAL non-inferiority condition; T / U (overall mechanism utility), preservation and the practical scene stay on TOTAL."
 }

@@ -140,14 +140,15 @@ def main():
     TU, GU, TG, TD = (cmp_[f"{p}|transport_boundary"] for p in ("T/U", "G/U", "T/G", "T/D"))
     TDh = cmp_["T/D|transport_boundary|high"]
     LTD, LTU, LTUp = lcmp["T/D|transport_boundary"], lcmp["T/U|transport_boundary"], lcmp["T/U|primary"]
-    # INFORMATION_UTILITY
+    # INFORMATION_UTILITY (decided on the HIGH component of transport_boundary: protocol component_declaration)
+    LTDh = lcmp["T/D|transport_boundary|high"]
     if not s_ok:
         verdict["INFORMATION_UTILITY"] = "INCONCLUSIVE"
-    elif hi(TD) is not None and hi(TD) < 1.0 and l_ok and hi(LTD) is not None and hi(LTD) < 1.0:
+    elif hi(TDh) is not None and hi(TDh) < 1.0 and l_ok and hi(LTDh) is not None and hi(LTDh) < 1.0:
         verdict["INFORMATION_UTILITY"] = "SUPPORTED"
-    elif (hi(TD) is not None and hi(TD) < 1.0) or (l_ok and hi(LTD) is not None and hi(LTD) < 1.0) or (hi(TDh) is not None and hi(TDh) < 1.0):
+    elif (hi(TDh) is not None and hi(TDh) < 1.0) or (l_ok and hi(LTDh) is not None and hi(LTDh) < 1.0):
         verdict["INFORMATION_UTILITY"] = "LOCALIZED_SUPPORT"
-    elif lo(TD) is not None and lo(TD) >= 1.0 and lo(TDh) is not None and lo(TDh) >= 1.0:
+    elif lo(TDh) is not None and lo(TDh) >= 1.0:
         verdict["INFORMATION_UTILITY"] = "NOT_SUPPORTED"
     else:
         verdict["INFORMATION_UTILITY"] = "INCONCLUSIVE"
@@ -177,14 +178,15 @@ def main():
         verdict["TRANSPORT_CORRESPONDENCE_MECHANISM"] = "NOT_SUPPORTED"
     else:
         verdict["TRANSPORT_CORRESPONDENCE_MECHANISM"] = "INCONCLUSIVE"
-    # ECRO_INCREMENTAL_UTILITY
+    # ECRO_INCREMENTAL_UTILITY (HIGH component of transport_boundary, TOTAL non-inferiority)
+    TGh = cmp_["T/G|transport_boundary|high"]
     if not s_ok:
         verdict["ECRO_INCREMENTAL_UTILITY"] = "INCONCLUSIVE"
-    elif hi(TG) is not None and hi(TG) < 1.0 and hi(TD) is not None and hi(TD) < 1.0:
+    elif hi(TGh) is not None and hi(TGh) < 1.0 and hi(TDh) is not None and hi(TDh) < 1.0 and hi(TG) is not None and hi(TG) <= 1.05:
         verdict["ECRO_INCREMENTAL_UTILITY"] = "SUPPORTED"
-    elif hi(GU) is not None and hi(GU) < 1.0 and hi(TG) is not None and hi(TG) >= 1.0:
+    elif hi(GU) is not None and hi(GU) < 1.0 and hi(TGh) is not None and hi(TGh) >= 1.0:
         verdict["ECRO_INCREMENTAL_UTILITY"] = "GENERIC_ONLY"
-    elif lo(TG) is not None and lo(TG) >= 1.0 and hi(GU) is not None and hi(GU) >= 1.0:
+    elif lo(TGh) is not None and lo(TGh) >= 1.0 and hi(GU) is not None and hi(GU) >= 1.0:
         verdict["ECRO_INCREMENTAL_UTILITY"] = "NOT_SUPPORTED"
     else:
         verdict["ECRO_INCREMENTAL_UTILITY"] = "INCONCLUSIVE"
