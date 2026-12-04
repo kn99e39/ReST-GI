@@ -100,5 +100,27 @@
    "note": "readiness is never merge or adoption authorisation"
   }
  },
- "do_not": ["modify or push Main's ecro_lr3_adapter, merge", "change ECRO weights, tables, sampling, depth, transport updates or the native renderer", "retrain or retune any checkpoint in Stages B / C", "change TCK equations, beta or the Gaussian compatibility in the exact tracks", "quantize or lower precision without classification", "tune an approximation on WL116's sealed evidence", "relax the 1.15 budget or any criterion after evidence", "introduce a reflectance relation, a variance-aware redesign, a new loss, C1 or temporal history", "start a successor, adopt or merge"]
+ "do_not": ["modify or push Main's ecro_lr3_adapter, merge", "change ECRO weights, tables, sampling, depth, transport updates or the native renderer", "retrain or retune any checkpoint in Stages B / C", "change TCK equations, beta or the Gaussian compatibility in the exact tracks", "quantize or lower precision without classification", "tune an approximation on WL116's sealed evidence", "relax the 1.15 budget or any criterion after evidence", "introduce a reflectance relation, a variance-aware redesign, a new loss, C1 or temporal history", "start a successor, adopt or merge"],
+ "amendments": [
+  {
+   "id": "D1",
+   "date": "2026-12-04",
+   "status": "appended after Stage C equivalence and the SSS final timing, before any Stage D data; the frozen verdict mappings, tolerances and cost definitions are unchanged",
+   "stage_d_entry_assessment": {
+    "exact_execution_qualified": "Stage B: 96 / 96 synthetic cases and 10,080 + 6,912 real-frame reconstructions bitwise equal; reconstruction 8.85 -> 2.17 ms (SSS 512^2)",
+    "exact_acquisition_exhausted": "Stage C: the descriptor statistics are fused (0.78 -> 0.31 ms per descriptor, SSS); the remaining acquisition work is the WL116 Dr.Jit statements themselves (host tracing, ray / gather device time), which the exact track keeps unchanged",
+    "acquisition_material": "yes: after Stages B-C the TCK-added acquisition (guides_T_exact - guides_U) is the largest TCK-added cost on SSS and LR3 (final timing); its lane-proportional part (device rays / gathers, field statistics) is reducible by sampling, its host-tracing part is not",
+    "evidence_needed": "a development probe (probeD_r116a, development views only, existing checkpoints, no retraining) decides whether a cheaper contract keeps the information"
+   },
+   "probe": {
+    "candidates_probed_separately": {
+     "sub4": "descriptor statistics from 4 of the 16 lattice sub-samples (centred 2 x 2 subset, lanes 5, 7, 13, 15), R1 and edir; removes within-pixel descriptor coverage detail; deterministic",
+     "klight1": "LR3 edir with 1 emitter sample per sub-sample instead of 4 (the WL116 rule with KLIGHT = 1); removes per-sub-sample light-sampling accuracy; deterministic, higher variance; SSS unaffected (point lights, no emitter sampling)"
+    },
+    "workloads": "SSS dev (11 views, CAR1) and LR3 dev LD00-LD05 (640 x 360), 4 spp, 8 replicates of the devA seed family, T and G x 6 realizations, U for gain retention",
+    "selection_rule": "a candidate is eligible for a declared Stage D only if on development views variant / exact debiased MSE GM <= 1.02 on primary and <= 1.05 on transport_boundary and on its HIGH component for T on both scenes where it applies, with no important ROI GM > 1.10; among eligible candidates the larger estimated acquisition saving is selected; if none is eligible, Stage D stops at the gate (APPROXIMATE_ACQUISITION = NOT_EVALUATED with the measured reason)",
+    "cost_estimate": "from the Stage A / C per-lane attribution (Dr.Jit device time, field statistics), stated as an estimate until a reduced pass is implemented and timed"
+   }
+  }
+ ]
 }
