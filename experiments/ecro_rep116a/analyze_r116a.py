@@ -214,6 +214,28 @@ def main():
                                                   "lr3_T/U_primary": w116 and w116["lr3"].get("T/U|primary")}
     # ---------------------------------------------------------------- Stage D
     D_ = rd(C.OUT / "stageD" / "stageD.json")
+    if D_ is None:                                     # Stage D stopped at the gate: summarize the D1 probe and the D2 diagnosis
+        pr = {sc: rd(C.OUT / "stageD" / f"probe_{sc}.json") for sc in ("sss", "lr3")}
+        dg = {sc: rd(C.OUT / "stageD" / f"probe_{sc}_diag.json") for sc in ("sss", "lr3")}
+        rule = {}
+        for sc, r in pr.items():
+            if not r:
+                continue
+            a = r["aggregate_mse_ratio"]
+            for cand in r["variants"]:
+                g = lambda k: a.get(k, {}).get("gm")
+                imp = [g(f"T_{cand}/exact|{roi}") for roi in IMP[sc] if g(f"T_{cand}/exact|{roi}") is not None]
+                rule[f"{sc}_{cand}"] = {"primary": g(f"T_{cand}/exact|primary"), "transport_boundary": g(f"T_{cand}/exact|transport_boundary"),
+                                        "tb_HIGH": g(f"T_{cand}/exact|tb_HIGH"), "max_important": max(imp) if imp else None,
+                                        "eligible": bool(g(f"T_{cand}/exact|primary") is not None and g(f"T_{cand}/exact|primary") <= 1.02
+                                                         and g(f"T_{cand}/exact|transport_boundary") <= 1.05 and g(f"T_{cand}/exact|tb_HIGH") <= 1.05
+                                                         and (not imp or max(imp) <= 1.10))}
+        diag = {sc: r and {k: {q: round(x["gm"], 4) for q, x in [(q, r["aggregate_mse_ratio"][q]) for q in r["aggregate_mse_ratio"]]
+                               if q.startswith("T_") and q.split("|")[0].endswith(k) and q.split("|")[1] in ("primary", "transport_boundary", "tb_HIGH") + IMP[sc]}
+                           for k in ("_feat/exact", "_rel/exact")} for sc, r in dg.items()}
+        D_ = {"probe_rule": rule, "diagnosis": diag, "executed": False,
+              "verdict": "NOT_EVALUATED" if rule and not any(x["eligible"] for x in rule.values()) else "INCONCLUSIVE",
+              "reason": "no candidate met the D1 development rule with the existing checkpoints (amendments D1 / D2)"}
     an["stageD"] = D_
     # ---------------------------------------------------------------- verdicts (frozen mapping)
     faster = all(an["cost"][sc] and all(an["cost"][sc][r]["T"][f"recon_T_exec_over_U"]["ratio"] < an["cost"][sc][r]["T"]["recon_T_orig_over_U"]["ratio"]

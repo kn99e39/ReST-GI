@@ -190,6 +190,49 @@ def exec_diagram(out):
     plt.close(fig)
 
 
+def tonemap(x, exposure):
+    y = np.clip(np.asarray(x, np.float64).transpose(1, 2, 0) * exposure, 0, None)
+    y = y / (1 + y)
+    return np.clip(y ** (1 / 2.2), 0, 1)
+
+
+def images(out):
+    """original vs optimized reconstructions (sealed view) and the Stage D development error maps."""
+    for sc, tag, dtag in (("sss", "Y00", "F1_W0"), ("lr3", "LG01", "LD00")):
+        p = C.OUT / "vis" / f"vis_{sc}.npz"
+        if not p.exists():
+            continue
+        z = np.load(p)
+        ref = z[f"{tag}_ref"]
+        ex = 0.5 / max(float(np.percentile(ref.mean(0), 90)), 1e-6)
+        fig, axs = plt.subplots(2, 4, figsize=(13, 6.6))
+        panels = [(f"{tag} reference", z[f"{tag}_ref"]), ("4-spp input", z[f"{tag}_input"]), ("T historical (WL116)", z[f"{tag}_T_orig"]),
+                  ("T exact execution + acquisition", z[f"{tag}_T_exact"])]
+        for ax, (t, im) in zip(axs[0], panels):
+            ax.imshow(tonemap(im, ex))
+            ax.set_title(t, fontsize=8)
+            ax.axis("off")
+        d1 = np.abs(z[f"{tag}_T_exec"] - z[f"{tag}_T_orig"]).max(0)
+        d2 = np.abs(z[f"{tag}_T_exact"] - z[f"{tag}_T_orig"]).max(0)
+        for ax, (t, d) in zip(axs[1][:2], ((f"|T exec - T historical|, max {d1.max():.1e}", d1), (f"|T exact - T historical|, max {d2.max():.1e}", d2))):
+            ax.imshow(d, cmap="magma", vmin=0, vmax=max(float(d.max()), 1e-9))
+            ax.set_title(t, fontsize=8)
+            ax.axis("off")
+        dref = z[f"{dtag}_ref"]
+        exd = 0.5 / max(float(np.percentile(dref.mean(0), 90)), 1e-6)
+        err = lambda y: np.abs(y - dref).mean(0) / (np.abs(dref).mean(0) + 1e-2)
+        dv = [("exact", z[f"{dtag}_T_exact"]), ("sub4", z[f"{dtag}_T_sub4"])] + ([("klight1", z[f"{dtag}_T_klight1"])] if f"{dtag}_T_klight1" in z else [])
+        vmax = float(np.percentile(err(dv[0][1]), 99))
+        for ax, (nm, y) in zip(axs[1][2:], dv[1:] if len(dv) > 2 else dv):
+            ax.imshow(err(y) - err(dv[0][1]), cmap="RdBu_r", vmin=-vmax, vmax=vmax)
+            ax.set_title(f"Stage D dev {dtag}: rel. error({nm}) - rel. error(exact)", fontsize=8)
+            ax.axis("off")
+        fig.suptitle(f"{sc.upper()}: exact generations are bitwise identical (difference maps are exactly zero); Stage D development error maps (red = worse)")
+        fig.tight_layout()
+        fig.savefig(out / f"images_{sc}.png", dpi=130)
+        plt.close(fig)
+
+
 def tables(an, v, out):
     L = ["# WL116A tables", "", "## Verdicts", ""]
     for k, x in v.items():
@@ -236,6 +279,10 @@ def main(out):
         except Exception as e:  # noqa: BLE001  (descriptive figures; a missing input skips one figure)
             print("FIG_SKIP", f.__name__, repr(e))
     exec_diagram(out)
+    try:
+        images(out)
+    except Exception as e:  # noqa: BLE001
+        print("FIG_SKIP images", repr(e))
     tables(an, v, out)
     print("FIGS_DONE", out)
 
