@@ -1,0 +1,164 @@
+{
+ "batch": "WL117 (Denoise_Reconstructor): current Main compatibility and experimental integration qualification",
+ "status": "FROZEN before final evidence (commit 5). Pre-freeze evidence (development only, listed in 'pre_freeze'): hist_r117 dumps, job_dev1 / job_dev2 test runs (native replay, execution tests). Final evidence = every run listed in 'evidence_runs', from committed code deployed with deploy117.sh (no --dev overlay).",
+ "host": "Main RTX 5080 16 GB (ssh Main, Windows); one GPU process at a time for evidence; VRAM budget <= 12 GB including every parallel step; timing only when exclusive (GPU utilisation <= 10 %, no other python process) before and after",
+ "snapshot": {
+  "main_branch": "ecro_lr3_adapter",
+  "main_head_at_batch_start": "d00221f29a5479979449e0b6531811bc287d53a9",
+  "selected_source": "d00221f2:experiments/ecro_rt117 (tree 66ed57ef; Main WL117 shared runtime: frozen Dr.Jit programs, gen117 exact generator, GPU 'pc' table assembly, rt101 shims)",
+  "imported_in": "6bcf45b9 (path-level import, unchanged)",
+  "stack": "rest_rt117_venv on the Main host: Mitsuba 3.9.1 (external/mi39_dyn101) / Dr.Jit 1.5.0, torch cu128",
+  "divergence_rule": "Main commits after d00221f2 are recorded (manifest / worklog) and never adopted automatically; a later compatibility update requires a documented reason and requalification"
+ },
+ "transport_candidates": {
+  "SSS": "CAR1 (WL115 learned ECRO-CAR, experimental, Main source 57251d1a; HIGH = camera events 3-24) - primary; CAR2 not evaluated in WL117 (training-seed replicate, WL116 descriptive only)",
+  "LR3": "WL114C VDEN F_10202 (static only, glass removed; distinct coarse representation)",
+  "excluded": "Main's WL116 / 116B physical-oracle tables (not deployable learned state), WL118 work in progress (rejected / not admitted candidates), ecro_lr3_114d experimental recipes; no combined architecture is fabricated"
+ },
+ "modes": {
+  "RAW": "native frame only (E1 + E2 + HIGH), no checkpoint / graph / guide",
+  "U": "WL115 U (SCF-9 + material CT-AK), U_r<k> / U_LR3_r<k>",
+  "G": "WL116 G (edir descriptor field), WL116A fused TCK operator (GraphX)",
+  "T": "WL116 T (edir + R1), WL116A fused TCK operator",
+  "D": "WL116 D control (edir + R1D: R1 rows read through WL116's within-object derangement of the CURRENT table)"
+ },
+ "information_contract": {
+  "fields": [
+   "native LOW / HIGH / TOTAL",
+   "SCF-9 (keys, scene-independent correspondence)",
+   "material guides (alb, alb_std)",
+   "geometry guides (normal, depth, valid fraction)",
+   "edir field (feat, mu, sig, valid)",
+   "R1 field",
+   "R1D field"
+  ],
+  "classes": {
+   "EXACTLY_COMPATIBLE": "same statements on the same representation; current vs historical runtime equal bitwise or within the upstream's frozen numeric tolerances (Main WL117 protocol: table rel L1 1e-4, frame mean rel 1e-4); reconstruction on each runtime's own inputs differs by <= 1e-4 mean rel",
+   "SEMANTICALLY_COMPATIBLE_WITH_ADAPTER": "same physical / mathematical meaning; a read-only adapter is required (camera as an explicit program input, identity relabeling, table hand-off) and values agree as for EXACTLY_COMPATIBLE up to that adapter",
+   "COMPATIBLE_BUT_DISTRIBUTION_SHIFTED": "same meaning, values differ beyond those tolerances (renderer / stack change) with mean rel <= 1e-2; checkpoint transfer then judged by the replay rule",
+   "SEMANTICALLY_INCOMPATIBLE": "the meaning changed (e.g. R1 no longer the primary-vertex response of the native table, edir no longer BSDF-free direct irradiance, SCF-9 not relabel-invariant)",
+   "UNAVAILABLE": "no information path in the current runtime"
+  },
+  "checks": "R1: primary-vertex lookup of the native table (same patch / bin / sub-cell addressing, same depth 'MI' kmax 2 for LR3 and HIGH events 3-24 for CAR, same outgoing-direction convention, ownership unchanged); identity permutation invariance (SCF-9 equal under the Mitsuba 3.6.4 -> 3.9.1 shape-id relabeling); mixed coverage (valid fraction); state dependencies (cache tests); no reference leakage (guides / descriptors read scene, camera, lights and the native table only: code audit)",
+  "verdict": {
+   "QUALIFIED": "every field used by U, G, T (and D) on both scenes is EXACTLY_COMPATIBLE, SEMANTICALLY_COMPATIBLE_WITH_ADAPTER or COMPATIBLE_BUT_DISTRIBUTION_SHIFTED and the checks pass",
+   "PARTIALLY_COMPATIBLE": "U's fields qualify but a G / T field is SEMANTICALLY_INCOMPATIBLE or UNAVAILABLE on some scene",
+   "NOT_SUPPORTED": "a U field (SCF-9, material, geometry guides, native LOW / HIGH) is SEMANTICALLY_INCOMPATIBLE or UNAVAILABLE",
+   "INCONCLUSIVE": "otherwise"
+  }
+ },
+ "tests": {
+  "upstream": "auth_r117 (transport + reconstruction checkpoint sha256; imported runtime files vs Main working tree, CRLF-normalized); Main's own native tests on the imported copy: test117_lr3.py T1-T8 with --ref-eval = the WL114C stored table / server readouts copied from LabServer69 ~/rest_wl114c/results/eval (table_VDEN_F_10202.npz e7db8e56..., VDEN_F_10202_spp512_h0 8167019d..., _h1 7c8c36ac...; sha256 equal at source and copy) to C:\\Projects\\rep117\\inputs\\ecro_lr3_114c_eval, and bench117_rep.py --arms CAR1 --quick (RT117_REP_STACK=new: B1 original code vs B3 equivalence, Main's tolerances); hist_r117 + test_r117 native replay (historical runtime vs current runtime, same checkpoint / state / camera / seed)",
+  "native_tolerances": "Main WL117 protocol 'correctness.tolerances' (table rel L1 1e-4, frame mean rel 1e-4, source max rel 1e-5); same-runtime repeats must be bitwise where the native repeat is bitwise (measured: frames 0.0)",
+  "integration": "test_r117 execution block: frozen vs eager frame / guides bitwise, camera cycling (no stale camera), RNG independence (bitwise frame before / after acquisition), RAW bypass bitwise + no reconstruction resource, mode switching (graph = eager direct bitwise, non-negative, finite), dependency-keyed cache (same camera hit; camera miss; cached camera-B guides = eager guides of the current state, bitwise; light / transport update: U hit, G / T miss; geometry change miss), SSS light update vs full regeneration (table rel <= 1e-4) and revisit (table / frame rel <= 1e-4), LR3 native source update / full recompute (D table rebuilt, guides = eager bitwise), resolution change (graph per resolution, graph = eager bitwise; return without a new graph), release empties every reconstruction resource; timing: observed camera-changing cache misses = expected"
+ },
+ "references": {
+  "primary": "T_ECRO_current = the independently qualified expectation of the selected current native renderer (same checkpoint, depth, state, camera)",
+  "sss_reuse_rule": "WL116 (sealed116, 32 blocks x 8,192 spp) / WL114 (edited) T_ECRO references are reused iff (1) the same-seed native replay current vs historical runtime has frame mean rel <= 1e-4 and table rel L1 <= 1e-4 on every SSS replay case (F0 / V0, F0 / H1, E_geo1, E_lgt1), (2) camera / state identity holds per item (eval asserts), and (3) refs_r117 --scene sss (Y00, Y05, Y10: 8 new independent blocks x 8,192 spp of the current runtime, WL117 'ref' seeds) gives z2_mean <= 1.5, fraction |z| > 3 <= 0.01 and |global difference / SE| <= 4 for each of the three views. Otherwise the frozen fallback refs_r117 --scene sss --regen (32 blocks x 8,192 spp, current runtime) is used for every SSS decision",
+  "lr3": "new T_ECRO_current: final116 LG00-LG11 at 640 x 360, 64 blocks x 4,096 spp of the current native frame (launches of 64 spp, WL117 'ref' family); WL116's LR3 references are used only for the paired replay (comparability with WL116's stored items) and for the descriptive stack-shift check (refs_r117 --check)",
+  "precision": "target reference relative SE <= 0.10 x the smallest decision-relevant reconstruction RMSE: analyze_r115.qualify (primary on the view's spp grid over U, G, T, D; transport_boundary and every important ROI with >= 200 pixels at 4 spp). Escalation once per failing view (refs_r117 --extend: +32 blocks SSS (only under the regen fallback; reused WL116 references are not re-escalated) / +64 blocks LR3, same seed rule, pooled). Views still failing are excluded and reported; >= 10 of 14 sealed116 and >= 8 of 12 final116 views must qualify, otherwise the dependent verdicts are INCONCLUSIVE. Criteria are never relaxed for precision",
+  "secondary": "T_PHYSICAL is not regenerated in WL117: SSS native expectation is unchanged up to float tolerance, so WL114's T_ECRO vs T_PHYSICAL result (dev views: 0.13 % primary, contact 1.7 %) carries over and is cited, not re-measured; LR3 has no qualified physical reference in this batch (limitation). Physical error is never mixed into reconstruction error"
+ },
+ "workloads": {
+  "sss": "CAR1; decision: sealed116 Y00-Y13 (WL116 cameras), fresh observations at 1 / 2 / 4 / 6 / 8 spp x 8 replicates; edited (geometry E_geo1-4 / light E_lgt1-3) at 4 spp, descriptive; paired replay: WL116's eval seeds at 4 spp (sealed116)",
+  "lr3": "VDEN F_10202, 640 x 360; decision: final116 LG00-LG11, fresh observations at 1 / 2 / 4 / 8 spp x 8 replicates; paired replay: WL116's eval seeds at 4 spp",
+  "seeds": "WL117 families (common_r117): dev 1,177M, ref 1,178M, eval 1,179M, timing 1,180M, test 1,181M; replay uses WL116's eval seeds (eval_r116.eval_seed)",
+  "arms": "R0, U_r0-5, G_r0-5, T_r0-5, D_r0-5, anchors R3C_r0-5 (SSS, WL114) / R3U_r0-5 (LR3, WL115); every arm reconstructs the same native frame per replicate; eager run_u / run_x (= the pipeline's graphs bitwise, test_r117)",
+  "resolutions": "quality at SSS 512 x 512 and LR3 640 x 360 only; LR3 512 x 512 and 1280 x 720 are cost-only"
+ },
+ "rois": "WL116 unchanged: mechanism transport_boundary (roi_r116); important SSS silhouette, material_boundary, texture_boundary, sss_interior, mixed_coverage; important LR3 silhouette, texture_boundary, fine_geometry, light_boundary, mixed_coverage; reported tb_high, tb_low, WL114 classes, shadow, key_only_boundary, contact, control, LOW / HIGH",
+ "inference": "WL116 unchanged (analyze_r115.paired): per realization k the GM over qualified decision views of the replicate-mean debiased MSE ratio (paired frames), Student-t interval over the 6 realization log ratios; R0 realization-free",
+ "criteria": {
+  "decision_spp": 4,
+  "transfer": "paired replay (WL116 seeds, WL116 references): per family (U, G, T, D, anchor) and realization, GM over views of current / historical replicate-mean MSE (primary and transport_boundary). TRANSFER_EXACT if every |GM - 1| <= 1e-3; TRANSFER_PRESERVED if every family's 95 % interval lies within [0.95, 1.05]; TRANSFER_SHIFTED otherwise (diagnosed: depth, LOW / HIGH statistics, descriptor semantics, normalization, predictor shift, integration defect)",
+  "U_utility": "U / R0 primary MSE hi95 < 1.0 (4 spp)",
+  "G_utility": "G / U primary RMSE hi95 <= 1.05 and G / U transport_boundary TOTAL MSE hi95 < 1.0",
+  "T_utility_sss": "T / U transport_boundary MSE GM <= 0.90 and hi95 < 1.0, T / U primary RMSE hi95 <= 1.05, every important ROI evaluated on >= 3 views RMSE hi95 <= 1.10",
+  "T_utility_lr3": "T / U primary RMSE hi95 <= 1.05 and transport_boundary MSE hi95 < 1.0",
+  "ecro_increment_descriptive": "WL116 mapping on current-runtime evidence (T / G and T / D transport_boundary HIGH hi95 < 1.0 with T / G TOTAL hi95 <= 1.05): reported, not a WL117 verdict",
+  "absolute_quality": "WL115 contract C at 4 spp per candidate and realization: SSS |signed luminance bias| <= 1 % in primary, sss_interior, silhouette, material_boundary, control; silhouette gradient ratio in [0.8, 1.2]; silhouette / material_boundary RMSE vs R3C@4 hi95 <= 1.05. LR3 (same contract, ROIs present): |bias| <= 1 % in primary and silhouette, silhouette gradient ratio in [0.8, 1.2], silhouette RMSE vs R3U@4 hi95 <= 1.05. Attribution per realization: pre-existing (also failing on the historical runtime, WL116 items, same candidate) / new (integration- or representation-induced) / resolved",
+  "safety": "a candidate is blocked if any reconstruction is non-finite or negative, if contract C shows a NEW failure (vs the historical runtime) in >= 3 realizations, or if its resource use exceeds the VRAM budget",
+  "cost": "camera-changing reconstruction subsystem (guides incl. descriptors + reconstruction) T / U median ratio <= 1.15 on SSS 512 x 512 and LR3 640 x 360 (exclusive GPU, timing_r117 'sub'); G / U reported",
+  "raw_overhead": "integrated RAW frame vs Main's own native frame program at the same camera (spp 1 / 4 / 8, every measured resolution): tolerance = max(5 % of the native median, 0.10 ms); FAIL if the ratio lo95 > 1.05 and the median difference > 0.10 ms; PASS if hi95 <= 1.05 or the median difference <= 0.10 ms; INCONCLUSIVE if the A / A ratio of the native program itself has hi95 > 1.05 (timing noise)"
+ },
+ "cost": {
+  "principal": "complete integrated frame Pipeline.render per mode (RAW / U / G / T) and spp (1 / 2 / 4 / 6 / 8): static (cached guides, steady state) and camera-changing (every call a guide-cache miss), synchronized wall clock, interleaved shuffled rounds (40 rounds, 5 warm), median and p90 / p95 / p99 / max; never a sum of stage medians",
+  "first_frame_after_invalidation": "SSS geometry edit (state rebuild + frozen-program recording + first frame + guides + reconstruction) and light edit (source update + first frame ...), LR3 native transport update 'source' / 'full' + first frame ...; 12 rounds",
+  "cold": "runtime construction, first state, first frame per spp, first guide program per descriptor set, graph construction per arm, first integrated frame per mode (reported separately, never mixed into steady state)",
+  "breakdown": "native frame, guide program (frozen Dr.Jit lanes; torch post: SCF-9, descriptor fields), reconstruction graph (wall and device span), native state components (context build, relation rays, source, generator, table assembly, hand-off)",
+  "resolutions": "SSS 512 x 512; LR3 640 x 360 (quality-qualified), 512 x 512 and 1280 x 720 (cost-only)",
+  "environment": "clocks, temperature, power, pstate, throttle reasons, utilisation and memory before / after every group; exclusivity before / after; peak torch reserved and nvidia-smi used memory (gpuwatch log); timing starts only after an exclusivity gate (GPU utilisation <= 10 % and no other python process, polled every 30 s) and a scene's timing is repeated (at most twice more, after the gate) when exclusivity fails after the run; every attempt is kept"
+ },
+ "frontier": {
+  "points": "per scene and mode X in {R0, U, G, T}: measured camera-changing E2E integrated frame median at each spp (and static) x the current-runtime GM primary relative RMSE of the family at that spp (fresh items, qualified views)",
+  "route_A": "candidate X at spp s vs comparator Y at spp s' (Y in {R0, U}, X in {U, G, T}, X != Y; U only vs R0): X / Y primary RMSE hi95 <= 1.05 and E2E_X <= 0.85 x E2E_Y, and every important ROI (>= 3 views with >= 200 px) RMSE hi95 <= 1.10 (realization-paired GM across spp, analyze_r116a.paired_x)",
+  "route_B": "|E2E_X / E2E_Y - 1| <= 0.05 and X / Y primary RMSE ratio <= 0.90 with hi95 < 1.0, and the important-ROI rule",
+  "owner_budgets": "operating points (mode, spp) whose measured camera-changing and static E2E medians are <= 10 / 15 / 20 ms, per scene and resolution; no extrapolation outside measured costs; unequal-cost comparisons are never called equal-cost",
+  "separation": "the 1.15 criterion and the routes are engineering qualification, kept separate from integration readiness (owner decision in the WL117 brief)"
+ },
+ "verdicts": {
+  "UPSTREAM_SYNCHRONIZATION": {
+   "QUALIFIED": "imported runtime tree identical to the selected Main commit (git tree hash), transport and reconstruction checkpoint sha256 authenticated, Main's native tests on the imported copy pass (test117_lr3 T1-T8 all_pass; bench117_rep CAR1 equivalence within Main's tolerances), manifest complete, no historical file modified by the sync commit",
+   "NOT_SUPPORTED": "tree or checkpoint authentication fails, or the native runtime cannot be reproduced",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "NATIVE_TRANSPORT_PRESERVATION": {
+   "QUALIFIED": "on both scenes: RAW bypass bitwise with no reconstruction resource, RNG independence bitwise, camera cycling bitwise (A differs from B), state transitions within the native tolerances (SSS light update / revisit; LR3 source update), and the RAW-overhead criterion PASS at every measured point",
+   "NOT_SUPPORTED": "RAW bypass, RNG independence or camera correctness fails, or the RAW-overhead criterion FAILs",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "INFORMATION_CONTRACT": "see information_contract.verdict",
+  "INTEGRATED_EXECUTION": {
+   "QUALIFIED": "every integration test passes on both scenes and the timing cache-miss count is as expected",
+   "PARTIALLY_QUALIFIED": "the RAW / cache / state infrastructure passes but a candidate-specific execution test fails (that candidate is blocked)",
+   "NOT_SUPPORTED": "a RAW, cache, stale-state or composition test fails",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "RECONSTRUCTION_UTILITY": {
+   "per_candidate": "reported separately for U, G and T on fresh current-runtime evidence, qualified views, 4 spp",
+   "SUPPORTED": "the candidate's utility criterion holds on SSS and on LR3 (T: T_utility_sss and T_utility_lr3)",
+   "LOCALIZED_SUPPORT": "it holds on one scene only (T: or T / U transport_boundary hi95 < 1.0 with GM > 0.90 on SSS while preservation is not violated)",
+   "NOT_SUPPORTED": "U: U / R0 primary lo95 >= 1.0 on both scenes; G: G / U transport_boundary lo95 >= 1.0 or G / U primary RMSE lo95 > 1.05 on both scenes; T: T / U transport_boundary lo95 >= 1.0 on SSS and on LR3, or T / U primary RMSE lo95 > 1.05 on both",
+   "INCONCLUSIVE": "otherwise (incl. qualification shortfall)"
+  },
+  "ABSOLUTE_QUALITY": {
+   "per_candidate": "U, G, T",
+   "QUALIFIED": "contract C passes in all 6 realizations on SSS and on LR3",
+   "UNQUALIFIED": "a realization fails (attribution new / pre-existing reported; a pre-existing failure is a documented limitation of an optional experimental module, not a production-adoption success)",
+   "INCONCLUSIVE": "qualification shortfall"
+  },
+  "COST_BUDGET": {
+   "MET": "the cost criterion holds on both scenes",
+   "NOT_MET": "it misses on a scene",
+   "INCONCLUSIVE": "timing not exclusive (contaminated before / after) on a decision resolution"
+  },
+  "QUALITY_PERFORMANCE": {
+   "SUPPORTED": "RECONSTRUCTION_UTILITY(T) in {SUPPORTED, LOCALIZED_SUPPORT} and COST_BUDGET MET",
+   "PARTIAL_PRACTICAL_GAIN": "COST_BUDGET not MET (or T utility not supported) but route A or route B holds for some candidate X in {U, G, T} on at least one scene's decision resolution",
+   "QUALITY_GAIN_COST_UNQUALIFIED": "RECONSTRUCTION_UTILITY(T) in {SUPPORTED, LOCALIZED_SUPPORT}, COST_BUDGET NOT_MET and no route holds",
+   "NOT_SUPPORTED": "RECONSTRUCTION_UTILITY(T) and (G) NOT_SUPPORTED and no route holds",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "candidate_eligibility": "a candidate X in {U, G, T} is eligible for experimental integration review iff its information fields qualify (no SEMANTICALLY_INCOMPATIBLE / UNAVAILABLE field), its execution tests pass, RECONSTRUCTION_UTILITY(X) in {SUPPORTED, LOCALIZED_SUPPORT}, it is not blocked by the safety rule, and it fits the VRAM budget at every measured resolution. Cost (1.15, routes, 10 / 15 / 20 ms) and a pre-existing absolute-quality failure do NOT block eligibility; they are recorded as production-adoption limitations",
+  "EXPERIMENTAL_INTEGRATION_READINESS": {
+   "READY_FOR_REVIEW": "UPSTREAM_SYNCHRONIZATION, NATIVE_TRANSPORT_PRESERVATION and INTEGRATED_EXECUTION QUALIFIED, INFORMATION_CONTRACT QUALIFIED, focused regression (all tests listed above) passed, and U, G and T all eligible",
+   "PARTIAL_INTEGRATION_READY": "the infrastructure verdicts are QUALIFIED (INTEGRATED_EXECUTION may be PARTIALLY_QUALIFIED, INFORMATION_CONTRACT may be PARTIALLY_COMPATIBLE), at least one candidate is eligible, and every ineligible candidate has an explicitly identified blocker",
+   "NOT_READY": "NATIVE_TRANSPORT_PRESERVATION, INTEGRATED_EXECUTION or INFORMATION_CONTRACT NOT_SUPPORTED, or no candidate eligible, or an unsafe dependency remains",
+   "INCONCLUSIVE": "missing resources, references, checkpoint access or execution evidence prevent the decision"
+  },
+  "PRODUCTION_ADOPTION": "NOT_DECIDED_IN_THIS_BATCH",
+  "note": "historical WL111-WL116A verdicts are unchanged; readiness is not merge or adoption authorisation"
+ },
+ "training_bridge": "not executed unless, after the final transfer / utility evidence, a candidate whose utility held on the historical runtime is NOT_SUPPORTED on the current runtime with TRANSFER_SHIFTED and a diagnosed distribution shift; then it requires a separate protocol amendment before any training (one representative workload, matched U / G / T, six realizations)",
+ "evidence_runs": [
+  "auth_r117.py",
+  "ecro_rt117/test117_lr3.py --ref-eval C:\\Projects\\rep117\\inputs\\ecro_lr3_114c_eval --spp-hq 512 ; ecro_rt117/bench117_rep.py --arms CAR1 --quick (RT117_REP_STACK=new)",
+  "test_r117.py --scene sss | lr3 (committed code)",
+  "refs_r117.py --scene lr3 ; refs_r117.py --scene sss (identity check) ; refs_r117.py --scene lr3 --check ; conditional --regen / --extend per 'references'",
+  "eval_r117.py --mode replay --scene sss | lr3 --spp 4",
+  "eval_r117.py --mode fresh --scene sss --set sealed116 --spp 1 2 4 6 8 ; --set edited --spp 4 ; --scene lr3 --set final116 --spp 1 2 4 8",
+  "timing_r117.py --scene sss ; timing_r117.py --scene lr3 (640x360, 512x512, 1280x720)"
+ ],
+ "pre_freeze": "development runs used only to make the adapters and tests work (hist_r117 historical dumps; job_dev1 / job_dev2 test runs whose SSS cache test had a reference-state defect, fixed in test_r117 before freezing); no quality or timing evidence was produced before this protocol",
+ "do_not": "no ECRO weight / representation / table / sampling / depth / generator / TCK / SCF-9 / loss / criterion change after evidence; no new acquisition approximation, reflectance affinity, variance-aware TCK, new descriptor, C1 or temporal reconstruction; no substitution of native random samples for guide sub-pixels, E1 for edir, or event-2 HIGH for R1; no WL116A probe repetition; no merge into Main, no push to ecro_lr3_adapter, no new branch / worktree; no automatic adoption or successor"
+}
