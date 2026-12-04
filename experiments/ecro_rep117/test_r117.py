@@ -44,11 +44,16 @@ def gdict(g, pre="", out=None):
 
 
 def cmp_guides(gc, hz, pre):
+    """per guide plane; descriptor fields also per relation (stack order of the descriptor set: T = (edir, R1))."""
     out = {}
     for k, v in gdict(gc).items():
         hk = pre + k
         if hk in hz.files:
             out[k] = stat(v, hz[hk])
+            if k.startswith("x_") and pre.startswith("gT"):
+                per = 4 if k == "x_feat" else 1
+                for i, rel in enumerate(("edir", "R1")):
+                    out[f"{k}|{rel}"] = stat(v[per * i:per * (i + 1)], hz[hk][per * i:per * (i + 1)])
     return out
 
 

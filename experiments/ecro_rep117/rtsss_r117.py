@@ -190,6 +190,7 @@ class State:
         self._apply()
         self.rev = rev
         self._frames, self._guides = {}, {}
+        self._cvs = {}
         self.repD = None
         T_["state_total_ms"] = 1e3 * (time.perf_counter() - t0)
         self.T = T_
@@ -198,6 +199,13 @@ class State:
         dr.eval(rp._CLF)
         self._CL = dict(states=ctx.mats.states, flat=rp._CLF, M=st.shape[0], W=st.shape[1])
         ctx._lt = self.light
+
+    def cv(self, cam):
+        """frozen-program camera inputs, built once per camera record (the values are exact functions of the record)."""
+        k = repr(sorted((a, tuple(b) if isinstance(b, (list, tuple)) else b) for a, b in cam.items()))
+        if k not in self._cvs:
+            self._cvs[k] = cam_inputs(cam)
+        return self._cvs[k]
 
     def _apply(self):
         """generator outputs from the cached factors + current source, GPU table assembly (light updates re-run only this)."""
@@ -275,7 +283,7 @@ class State:
             self._frames[key] = R101.maybe_freeze(lambda scene, tab, lp, Kp, off, Tt, sd_, cv: self._frame_prog(scene, tab, lp, Kp, off, Tt, sd_, cv, key)) \
                 if frozen else (lambda scene, tab, lp, Kp, off, Tt, sd_, cv: self._frame_prog(scene, tab, lp, Kp, off, Tt, sd_, cv, key))
         out = self._frames[key](self.rep.ctx.scene, self.tabs(), light_inputs(self.light), self.meta["Kp"], self.meta["off"], self.Td,
-                                dr.opaque(mi.UInt64, int(sd)), cam_inputs(cam))
+                                dr.opaque(mi.UInt64, int(sd)), self.cv(cam))
         dr.eval(out)
         dr.sync_thread()
         return torch.stack([b.torch() for b in out]).view(9, RES, RES) * (1.0 / spp)
@@ -297,7 +305,7 @@ class State:
             f = lambda scene, tab, lp, Kp, off, Tt, cv: self._guide_prog(scene, tab, lp, Kp, off, Tt, cv, xnames)
             self._guides[key] = R101.maybe_freeze(f) if frozen else f
         rep = self.rep_dict(corrupt)
-        out = self._guides[key](self.rep.ctx.scene, self.tabs(), light_inputs(self.light), rep["Kp"], rep["off"], rep["T"], cam_inputs(cam))
+        out = self._guides[key](self.rep.ctx.scene, self.tabs(), light_inputs(self.light), rep["Kp"], rep["off"], rep["T"], self.cv(cam))
         dr.eval(out)
         dr.sync_thread()
         names = sorted(_lane_names(xnames))

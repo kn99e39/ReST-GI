@@ -5,8 +5,8 @@
   * reconstruction checkpoints: U x 6 (WL115), G / T / D x 6 (WL116) per scene, anchors R3C x 6 (WL114) / R3U_LR3 x 6 (WL115): sha256
     against WL116A's Stage A authentication records (results/ecro_rep116a/stageA/auth_<scene>.json) where they list the file, else
     recorded with its training log's own hash field when present;
-  * imported runtime: sha256 of every experiments/ecro_rt117 file of the deployed copy vs Main's working tree (divergence is recorded:
-    Main may have advanced after the frozen snapshot).
+  * imported runtime: sha256 of every experiments/ecro_rt117 file of the deployed copy vs Main's working tree, bytes and CRLF-normalized
+    content (the Main host checks out with core.autocrlf=true; divergence is recorded: Main may have advanced after the frozen snapshot).
 -> OUT/auth/auth.json
 """
 import json
@@ -20,6 +20,13 @@ MAIN = Path(os.environ.get("WL117_MAIN_REPO", r"C:\Projects\ReST-GI"))
 
 def sha(p):
     return C.file_sha(p) if Path(p).exists() else None
+
+
+def sha_lf(p):
+    """sha256 of the content with CRLF normalized to LF (the Main host checks out with core.autocrlf=true)."""
+    if not Path(p).exists():
+        return None
+    return C.hashlib.sha256(Path(p).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def main():
@@ -63,11 +70,13 @@ def main():
     rt = C.RT117
     for p in sorted(rt.glob("*")):
         if p.is_file() and p.suffix in (".py", ".json", ".sh", ".md", ".txt", ".cmd", ".ps1"):
-            a, b = sha(p), sha(MAIN / "experiments" / "ecro_rt117" / p.name)
-            out["runtime_files"][p.name] = {"deployed": a, "main_worktree": b, "equal": a == b}
+            q = MAIN / "experiments" / "ecro_rt117" / p.name
+            out["runtime_files"][p.name] = {"deployed": sha(p), "main_worktree": sha(q), "equal_bytes": sha(p) == sha(q),
+                                            "equal": sha_lf(p) == sha_lf(q)}
     for p in sorted((rt / "protocol").glob("*")):
-        a, b = sha(p), sha(MAIN / "experiments" / "ecro_rt117" / "protocol" / p.name)
-        out["runtime_files"]["protocol/" + p.name] = {"deployed": a, "main_worktree": b, "equal": a == b}
+        q = MAIN / "experiments" / "ecro_rt117" / "protocol" / p.name
+        out["runtime_files"]["protocol/" + p.name] = {"deployed": sha(p), "main_worktree": sha(q), "equal_bytes": sha(p) == sha(q),
+                                                      "equal": sha_lf(p) == sha_lf(q)}
     out["transport_ok"] = all(v["ok"] for v in out["transport"].values())
     out["reconstruction_ok"] = all(v["ok"] for s in out["reconstruction"].values() for v in s.values())
     out["runtime_files_equal_main_worktree"] = all(v["equal"] for v in out["runtime_files"].values())
