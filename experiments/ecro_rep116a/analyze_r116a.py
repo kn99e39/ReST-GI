@@ -133,7 +133,7 @@ def frontier(scene, items, views, tim, res):
 def cost_block(tim):
     out = {}
     for res, r in tim.items():
-        if not isinstance(r, dict) or "T" not in r:
+        if not isinstance(r, dict) or not isinstance(r.get("T"), dict) or "ratios" not in r["T"]:
             continue
         T, Gg = r["T"], r["G"]
         out[res] = {"T": {k: v for k, v in T["ratios"].items()}, "G": {k: v for k, v in Gg["ratios"].items()},
