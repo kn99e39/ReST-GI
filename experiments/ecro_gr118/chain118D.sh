@@ -38,6 +38,8 @@ tstep() {   # tstep NAME CMD...
   ( cd $E && timeout 5400 "$@" ) > $O/logs/$n.log 2>&1 && { touch $O/logs/$n.done; say "done $n"; } || say "FAILED $n"
 }
 say "CHAIN118D START commit=$(cat $W/repo/DEPLOYED_COMMIT) tau*=${TAU:-none}"
+mkdir -p $O/cost
+tstep cost_sss $PY -B cost118.py sss $O/cost/cost_sss_refined.json     # refined-path attribution (dense 4x4, CAR-16): Q10
 ARMS="F E1 E2 S"; [ -n "$TAU" ] && ARMS="F E1 E2 A S"
 for wl in V_SSS_TOUR V_NEAR_TOUR; do
   PHI=$(phi_for 1)

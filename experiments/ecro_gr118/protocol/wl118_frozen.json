@@ -1,0 +1,13 @@
+{
+ "batch": "WL118",
+ "file": "Stage C selection result under the frozen rules of protocol/wl118_bcd.json (development workloads only), committed before any Stage D run",
+ "date": "2026-12-04",
+ "tau_star": null,
+ "arm_A_admitted": false,
+ "reason": "No grid value meets the budget at every development edit. At the smallest tau (5e-4), sss SEQ_A_lift with OB1 breaches the relative budget at the 0 -> 2 mm lift: Delta_A 1.48e-5 vs 0.05 x Delta_S = 6.4e-6 (ratio 0.115), with 234 of 1,270 head rows re-evaluated; every larger tau breaches on more edits (scene86 V_SSS_ANIM at scale 3: 98-104 breaching edits from tau 3e-3). Where the budget is (nearly) met, 90-100 % of the head rows are re-evaluated.",
+ "phi_star_by_scale": {"1": 0.806, "1.5": 0.731, "2": 0.806, "3": 0.717},
+ "phi_note": "recorded for completeness from the graph-captured bucket costs on V_SSS_ANIM (development); unused because A is not admitted",
+ "grid_runs": "72 / 72 (7 runs repeated after CUDA / OptiX out-of-memory at 6 concurrent processes; execution only)",
+ "selection_json_sha256": "a3339e05bd9625ecaad9dc76170d30e28e7f4ff5a5caee135ce73e743851bd8f",
+ "stage_D_arms": "F, E1, E2, S (protocol: A not admitted)"
+}

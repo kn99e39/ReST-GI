@@ -21,7 +21,11 @@ ap = argparse.ArgumentParser()
 ap.add_argument('what'); ap.add_argument('out'); ap.add_argument('--ckpt', default=None); ap.add_argument('--scale', type=float, default=1.0)
 ap.add_argument('--case', default='sss'); ap.add_argument('--reps', type=int, default=20)
 A = ap.parse_args()
-if A.what == 's86':
+if A.what == 'sss':
+    import rt117_rep as RP  # noqa: E402
+    import stageA118 as SA  # noqa: E402  (arm loader)
+    torch = RP.torch
+elif A.what == 's86':
     os.environ['FREEZE'] = '1'
     import seq101 as Q  # noqa: E402
     import rt117_sss as RS  # noqa: E402
@@ -95,6 +99,28 @@ def main():
     import torch._dynamo
     torch._dynamo.config.cache_size_limit = 64          # one compiled shape per row count (static shapes)
     out = {'what': A.what, 'gpu': torch.cuda.get_device_name(), 'torch': torch.__version__, 'contention_before': BN.contention()}
+    if A.what == 'sss':                                         # refined path: SSS fixture state (development SEQ_A_lift state 0), per arm
+        out['arms'] = {}
+        seq = RP.C.sequences()['SEQ_A_lift']
+        for arm in ('OB1', 'B1', 'CAR1'):
+            model, kind = SA.load_arm(arm)
+            Tp = {}
+            rep = RP.Rep(seq['states'][0], model, kind, RP.PT.Lights(seq['light']), Tp)
+            Tp2 = {}
+            RP.Rep(seq['states'][0], model, kind, RP.PT.Lights(seq['light']), Tp2)     # warm prepare (second build)
+            gs = rep.gs; gs.hit = gs.hit.long(); gs.dbin = gs.dbin.long()
+            gen = G.Gen117(model, kind, compile=True)
+            torch.cuda.reset_peak_memory_stats()
+            out['arms'][arm] = {'kind': kind, 'prepare_eager_ms_cold': Tp, 'prepare_eager_ms_warm': Tp2,
+                                'substages_compiled': ev_profile(lambda ev: gen.profile(gs, rep.src, ev), A.reps),
+                                'peak_mib': torch.cuda.max_memory_allocated() / 2 ** 20}
+            print(arm, json.dumps({k: round(v, 3) for k, v in out['arms'][arm]['substages_compiled'].items()}), flush=True)
+            del rep, gen
+        out['contention_after'] = BN.contention()
+        Path(A.out).parent.mkdir(parents=True, exist_ok=True)
+        json.dump(out, open(A.out, 'w'), indent=1)
+        print('DONE sss', flush=True)
+        return
     if A.what == 'lr3':
         ck = A.ckpt or os.environ.get('WL117_LR3_CKPT', str(RL.REPO / 'results' / 'ecro_lr3_114c' / 'server' / 'VDEN' / 'F_10202' / 'model.pt'))
         rt = RL.LR3(ck, 'B3', graph=False, gen_opts={'compile': True})
