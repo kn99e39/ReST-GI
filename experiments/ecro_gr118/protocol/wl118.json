@@ -1,0 +1,36 @@
+{
+ "batch": "WL118",
+ "title": "Generator Dependency and Incremental Transport Evaluation",
+ "class": "regular numbered batch (owner brief 2026-12-04): update / state-reuse efficiency of the existing ECRO generator under actual geometry edits",
+ "branch": "ecro_lr3_adapter",
+ "date": "2026-12-04",
+ "status_of_this_file": "Stage A protocol (committed before any WL118 evidence). The Stage B / C / D admission rules, error budget, evaluation subset and performance criteria are frozen in a separate file (protocol/wl118_bcd.json) committed before any primary candidate evidence; this file fixes the workload split used to keep the Stage D evaluation independent of any Stage C parameter choice.",
+ "machine": {
+  "placement": "LabServer69 RTX 3090 24 GB (driver 550.54.15), owner OK 2026-12-04; the owner's RTX 5080 is not used",
+  "stack": "Python 3.10.21, torch 2.3.1+cu121 (~/NeuralShaderDemo/external/8dna26/.venv), Mitsuba 3.8.0 / Dr.Jit 1.3.1 (~/rest_dyn101/external/mi_3.8.0), TF32 disabled",
+  "note": "WL117's primary numbers were measured on the RTX 5080 (torch 2.8.0, Mitsuba 3.9.1 / Dr.Jit 1.5.0; Mitsuba 3.9.1 cannot run on this driver). They are historical. F is re-measured here; every WL118 comparison is same machine, same stack."
+ },
+ "preserved": "ECRO model86 / model113 / model115 architectures, every checkpoint and weight, ER / SDM, LOW / HIGH ownership and depth semantics, source independence / linearity / non-negativity of the operator, spatial and angular representations, physical references and thresholds, WL117 optimised runtime (experiments/ecro_rt117, unchanged), historical worklogs, protocols and verdicts (WL116B STOP_COMPRESSION_INADEQUATE; WL117 verdicts), Mandatory SSS Gate NOT_RESOLVED.",
+ "change_only": "experiment-local generator state management, dependency tracking / invalidation, incremental evaluation and cache organisation, mathematically equivalent reformulations, bounded approximate generator-state reuse if admitted, minimal instrumentation; all in experiments/ecro_gr118.",
+ "baseline_F": {
+  "definition": "WL117 optimised full recompute: full relation re-trace (frozen Dr.Jit), source, gen117 generator (mask-free form factors, cached gather, split first layer, compiled fp32 head rows, CUDA-graph replay where the workload permits), apply, table hand-off, frame. scene86: ecro_rt117/run_b117.py arm B3_full; LR3: ecro_rt117/bench117_lr3.py mode B3 (same geometry); SSS: gen117 on the eager WL117 representative path (rt117_rep), whose geometry preparation is eager (sphere centre baked into traced code) and is reported separately.",
+  "relation_update": "full relation re-trace is the common control in every arm (WL101 / WL117: selective relation update slower at the tested scale)"
+ },
+ "workloads": {
+  "scene86_actual_edits": "WL101 workloads on the WL100 checkpoints (model86 coarse, N = 1,270): SEL (configs 1 / 0 alternating with their own lights, 24 events), V_SSS_TOUR, V_NEAR_TOUR (8 configurations x 3 tours, box translations + yaw, occlusion / disocclusion, revisits), V_SSS_ANIM (16-step interpolation, ping-pong reversal, 48 frames). Physical D6 references exist at the 8 tour states per case (~/rest_dyn101 evidence).",
+  "scene86_scaled": "seq101.refine scale 1.5 / 2 / 3 (N = 2,802 / 5,080 / 11,430), same checkpoint: timing and agreement with F only; no quality qualification.",
+  "sss_refined": "SSS sphere room (N = 1,270) with OB1 (coarse), B1 / B2 (dense 4x4), CAR1 / CAR2 (CAR-16), sphere-moving sequences of WL113-WL115 with full-depth references (WL114 stage B, WL115 refs).",
+  "lr3": "LR3 (N = 8,051, WL114C VDEN F_10202): same-geometry timing control only. No LR3 geometry edit exists; LR3 patches are a world-aligned 25 cm partition, so an object edit re-partitions patches (adapter development, out of scope). LR3 dynamic reuse is NOT_RUN unless such a workload exists without new development."
+ },
+ "split": {
+  "development": "scene86 SEL, V_SSS_ANIM (scale 1 and 3); SSS SEQ_A_lift, SEQ_B_slide, SEQ_C_independent (the WL116 SELECTION sequences). Stage A dependency attribution and any Stage B / C development or narrowly justified parameter study use only these.",
+  "independent_evaluation": "scene86 V_SSS_TOUR and V_NEAR_TOUR (scale 1 with references; V_SSS_TOUR also scaled for timing), SSS SEQ_D_independent (HELD_SEEN) and SEQ_E_fresh (FRESH). No reuse policy is chosen from them. Stage A timing of F may run on them (baseline only; no reuse decision involved)."
+ },
+ "stage_A": {
+  "role": "descriptive dependency / change / cost attribution; no decision role",
+  "dependency_attribution": "stageA118.py: for every edit of a development workload (consecutive states, no reset): moved patches, relation-changed rows (hit or dbin), directed relation-graph hop distance 1..3, far; per round: relative change of gm_l, per-patch change of t_l and mm_l; per-patch change of c, a, Q, P (a_sub, a_ch), source and output tables; diagnostic counterfactuals vs F of the new state: stale factors, gm frozen (global path removed), head reuse outside h relation hops, head reuse below a final-token change tau; paired frames (scene86, 512^2 x 4 spp, same seed). Counterfactuals are diagnostics, never runtime arms.",
+  "cost_attribution": "cost118.py (uncontended): compiled gen117 substages; cost of evaluating the per-patch heads on n of N rows including the row gather / scatter; token pass. run_b117.py B3_full (--profile=1) on the scene86 workloads and scales, bench117_lr3.py B3 on LR3.",
+  "capture_check": "the instrumented capture is checked against gen117 on the first state (rel L1 of factors and outputs)"
+ },
+ "do_not": "tune representation / capacity / targets / thresholds; retrain; change LOW / HIGH ownership; remove global aggregation; replace learned HIGH by ray tracing; resume CARM; launch WL116C / WL117A / WL119; create a large oracle dataset; use held-out results for any policy choice; hide fallback / cache cost; reset state between frames; compare against a slower historical runtime instead of WL117; treat oracle / counterfactual reuse as deployable; claim physical correctness from baseline equivalence; adopt a candidate; use the RTX 5080."
+}
