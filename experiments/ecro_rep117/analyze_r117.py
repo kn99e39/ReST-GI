@@ -67,6 +67,21 @@ def upstream(an):
                       "transport": au.get("transport"), "selected_source": man.get("selected_source_commit"),
                       "main_test117_lr3": {"executed_pass_flags": lr3_exec, "ok": lr3_ok, "T8": ml.get("T8_readout_vs_wl114c")},
                       "main_bench117_rep_CAR1": {"checks": car, "ok": rep_ok, "uncontended": mb.get("uncontended")}}
+    # post hoc diagnosis (descriptive; the frozen mapping above is unchanged): Main WL117's own worklog records T3 / T8 as FAIL on this
+    # machine (stored WL114C references generated on an RTX 3090; both pass on LabServer69, where T2 fails instead), so "T1-T8 all_pass"
+    # cannot hold on any single machine. Same-machine reproduction rule (Main WL117's 'SUPPORTED (same machine)' reading): every test
+    # whose reference was generated on this machine passes, and the cross-GPU values reproduce Main's recorded local values within 25 %.
+    rec_main = {"T3_source_rel_l1": 1.7e-4, "T8": {"e1": 1.4e-3, "e2": 1.1e-4, "hl": 1.1e-4}}
+    same = {k: v for k, v in lr3_exec.items() if k not in ("T3_pass", "T8_pass", "all_pass")}
+    t3 = ml.get("T3_source_rel_l1_vs_wl114c")
+    t8 = ml.get("T8_readout_vs_wl114c") or {}
+    repro = t3 is not None and abs(t3 / rec_main["T3_source_rel_l1"] - 1) <= 0.25 and all(
+        abs(h["component_mean_rel"][c] / rec_main["T8"][c] - 1) <= 0.25 for h in t8.values() if "component_mean_rel" in h for c in ("e1", "e2", "hl"))
+    an["upstream"]["post_hoc_diagnosis"] = {"main_wl117_recorded_local": rec_main, "ours_T3_rel_l1": t3,
+                                            "ours_T8": {k: h.get("component_mean_rel") for k, h in t8.items()},
+                                            "same_machine_tests_pass": bool(same) and all(same.values()), "cross_gpu_values_reproduce_main_record": bool(repro),
+                                            "same_machine_rule_holds": bool(same) and all(same.values()) and bool(repro) and rep_ok,
+                                            "label": "POST HOC, not part of the frozen mapping; requires an owner-approved amendment to be used"}
     ok = bool(au.get("transport_ok") and au.get("reconstruction_ok") and lr3_ok and rep_ok)
     bad = au and (au.get("transport_ok") is False or au.get("reconstruction_ok") is False)
     return "QUALIFIED" if ok else ("NOT_SUPPORTED" if bad else "INCONCLUSIVE")
@@ -597,6 +612,22 @@ def main():
     else:
         v["EXPERIMENTAL_INTEGRATION_READINESS"] = "INCONCLUSIVE"
     v["PRODUCTION_ADOPTION"] = "NOT_DECIDED_IN_THIS_BATCH"
+    # descriptive: the same mapping with UPSTREAM_SYNCHRONIZATION under the post hoc same-machine rule (not a verdict)
+    ph = an["upstream"].get("post_hoc_diagnosis", {})
+    if v["UPSTREAM_SYNCHRONIZATION"] != "QUALIFIED" and ph.get("same_machine_rule_holds") and an["upstream"]["auth"].get("transport_ok") and an["upstream"]["auth"].get("reconstruction_ok"):
+        infra2 = v["NATIVE_TRANSPORT_PRESERVATION"] == "QUALIFIED"
+        if (infra2 and v["INTEGRATED_EXECUTION"] == "QUALIFIED" and v["INFORMATION_CONTRACT"] == "QUALIFIED" and not fails
+                and all(e["eligible"] for e in elig.values())):
+            alt = "READY_FOR_REVIEW"
+        elif (infra2 and v["INTEGRATED_EXECUTION"] in ("QUALIFIED", "PARTIALLY_QUALIFIED")
+              and v["INFORMATION_CONTRACT"] in ("QUALIFIED", "PARTIALLY_COMPATIBLE") and any(e["eligible"] for e in elig.values())):
+            alt = "PARTIAL_INTEGRATION_READY"
+        elif v["EXPERIMENTAL_INTEGRATION_READINESS"] == "NOT_READY":
+            alt = "NOT_READY"
+        else:
+            alt = "INCONCLUSIVE"
+        an["post_hoc_alternative"] = {"UPSTREAM_SYNCHRONIZATION": "QUALIFIED (same-machine rule, post hoc)",
+                                      "EXPERIMENTAL_INTEGRATION_READINESS": alt, "label": ph.get("label")}
     an["verdict"] = v
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "analysis.json").write_text(json.dumps(an, indent=1, default=str), encoding="utf-8")
