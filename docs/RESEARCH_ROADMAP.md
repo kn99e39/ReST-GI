@@ -105,6 +105,10 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 - *Update 2026-11-30 (WL116A; gate still NOT_RESOLVED; stopped at Stage A1):*
   - **Precision not qualified within the declared budget** (N ≤ 1,024 per slot): one of eight pilot checks misses by 4 %. No joint / form adequacy decision was made.
   - **Pilot evidence (post hoc, 4 views):** the WL116 failing classes of the 8×8 table vanish at N = 1,024 with unchanged bias, so the WL116 stop currently reads as an oracle-precision limit, not a demonstrated representation limit. Full-set adequacy and every later stage remain unmeasured; any budget beyond the protocol is an owner decision.
+- *Update 2026-12-04 (WL116B; gate still NOT_RESOLVED; stopped at Stage B):*
+  - **Physical information adequate on SELECTION.** With every contact-valid SELECTION view precision-qualified (2,048 / 4,096 samples per slot), the camera-independent 16×16 × 8×8 sub-bin joint table and its CAR-blend form pass the frozen Stage A rule (46 and 45 of 48 views; near bias +0.45 %; R7 passes).
+  - **Not compressible into the existing CARM ladder under the frozen rule** (STOP_COMPRESSION_INADEQUATE): only the 15-coefficient hat5x3 meets the static criteria, and its source-transfer ratio (1.326 > 1.25) fails. Post hoc, the geometry-only within-bin modulation shows a light dependence beyond estimator noise; its size at full precision relative to the limit is not established.
+  - **Not run:** independent compact oracle, learning, dynamic / source-reuse validation, R3 / R9 and cost. Any further step on this question is an owner decision.
 
 Do not treat historical failures of the earlier intrinsic-K line as observed defects of the learned ER baseline. They are possible failure mechanisms and diagnostic controls. Do not convert the local ER success into a full-K, global-interreflection, dynamic-reuse or end-to-end superiority claim. GM2–GM4 are directional commitments, not automatically approved work.
 

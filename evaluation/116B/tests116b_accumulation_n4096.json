@@ -1,0 +1,76 @@
+{
+ "stage": "A",
+ "N": 4096,
+ "tests": {
+  "F0": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116B n2048",
+   "n_source": 2048,
+   "new_pieces": 8,
+   "added_counts": 169589140835,
+   "parity_totals": [
+    169589129694.0,
+    169589129173.0
+   ],
+   "count_per_slot_ratio": 0.940132051492886,
+   "valid_fraction_source_added": [
+    0.9401319882876816,
+    0.9401321146980903
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": [
+    [
+     11630000,
+     11630001
+    ],
+    [
+     11630001,
+     11630002
+    ],
+    [
+     11630002,
+     11630003
+    ]
+   ]
+  },
+  "F3": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116B n2048",
+   "n_source": 2048,
+   "new_pieces": 8,
+   "added_counts": 208619194769,
+   "parity_totals": [
+    208619206253.0,
+    208619178523.0
+   ],
+   "count_per_slot_ratio": 0.9431638998494855,
+   "valid_fraction_source_added": [
+    0.943163889085024,
+    0.9431639106139469
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": [
+    [
+     11630300,
+     11630301
+    ],
+    [
+     11630301,
+     11630302
+    ],
+    [
+     11630302,
+     11630303
+    ]
+   ]
+  }
+ },
+ "Y2_cross_geometry_unique": true,
+ "all_pass": true
+}

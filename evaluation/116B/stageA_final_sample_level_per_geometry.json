@@ -1,0 +1,117 @@
+{
+ "F0": {
+  "digest": "11a6be0a7e00b10a",
+  "N": 4096,
+  "views": [
+   "F0_V0",
+   "F0_H1",
+   "F0_H2",
+   "F0_H3",
+   "F0_H4",
+   "F0_H5",
+   "SEQ_A_lift_0_V0",
+   "SEQ_A_lift_0_H2",
+   "SEQ_A_lift_5_V0",
+   "SEQ_A_lift_5_H2",
+   "SEQ_B_slide_0_V0",
+   "SEQ_B_slide_0_H1",
+   "SEQ_B_slide_4_V0",
+   "SEQ_B_slide_4_H1"
+  ]
+ },
+ "F1": {
+  "digest": "e745d11e87a33dbe",
+  "N": 2048,
+  "views": [
+   "F1_W0",
+   "F1_W1",
+   "F1_W2",
+   "SEQ_C_independent_0_W0",
+   "SEQ_C_independent_0_W2",
+   "SEQ_C_independent_2_W0",
+   "SEQ_C_independent_2_W2",
+   "SEQ_C_independent_4_W0",
+   "SEQ_C_independent_4_W2"
+  ]
+ },
+ "F2": {
+  "digest": "5decdb505a80d27b",
+  "N": 2048,
+  "views": [
+   "F2_W0",
+   "F2_W1",
+   "F2_W2"
+  ]
+ },
+ "F3": {
+  "digest": "dbc7a8871dbdc9db",
+  "N": 4096,
+  "views": [
+   "F3_W0",
+   "F3_W1",
+   "F3_W2"
+  ]
+ },
+ "SEQ_A_lift_1": {
+  "digest": "ae0ac93fbd6bd850",
+  "N": 2048,
+  "views": [
+   "SEQ_A_lift_1_V0",
+   "SEQ_A_lift_1_H2"
+  ]
+ },
+ "SEQ_A_lift_2": {
+  "digest": "aed284345860c03d",
+  "N": 2048,
+  "views": [
+   "SEQ_A_lift_2_V0",
+   "SEQ_A_lift_2_H2",
+   "SEQ_A_lift_4_V0",
+   "SEQ_A_lift_4_H2"
+  ]
+ },
+ "SEQ_A_lift_3": {
+  "digest": "3aa9b8c6835e7d9f",
+  "N": 2048,
+  "views": [
+   "SEQ_A_lift_3_V0",
+   "SEQ_A_lift_3_H2",
+   "SEQ_A_lift_6_V0",
+   "SEQ_A_lift_6_H2"
+  ]
+ },
+ "SEQ_B_slide_1": {
+  "digest": "4696c46d4e982e69",
+  "N": 2048,
+  "views": [
+   "SEQ_B_slide_1_V0",
+   "SEQ_B_slide_1_H1",
+   "SEQ_B_slide_3_V0",
+   "SEQ_B_slide_3_H1"
+  ]
+ },
+ "SEQ_B_slide_2": {
+  "digest": "eb4336f5edc5e49c",
+  "N": 2048,
+  "views": [
+   "SEQ_B_slide_2_V0",
+   "SEQ_B_slide_2_H1"
+  ]
+ },
+ "SEQ_C_independent_1": {
+  "digest": "f8c1b0b4e79143b8",
+  "N": 2048,
+  "views": [
+   "SEQ_C_independent_1_W0",
+   "SEQ_C_independent_1_W2"
+  ]
+ },
+ "SEQ_C_independent_3": {
+  "digest": "eae1c4d5ad4c1b40",
+  "N": 2048,
+  "views": [
+   "SEQ_C_independent_3_W0",
+   "SEQ_C_independent_3_W2"
+  ]
+ }
+}

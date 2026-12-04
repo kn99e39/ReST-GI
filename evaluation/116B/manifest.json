@@ -1,0 +1,195 @@
+{
+ "batch": "WL116B (suffix batch of WL116; Amendments 1-3)",
+ "machines": {
+  "RTX 5080 (local, 2026-11-30 21:59 - 2026-12-02 01:55)": "Mitsuba 3.5.1 / Dr.Jit 0.4.6 / torch 2.7.1",
+  "LabServer69 RTX 3090 GPU 0 (from 2026-12-02 01:56)": "Mitsuba 3.5.1 / Dr.Jit 0.4.6 / torch 2.3.1"
+ },
+ "protocol_commit": "141d90d8",
+ "amendment_commits": {
+  "1": "7ec2787f",
+  "2": "25db1114",
+  "3": [
+   "7659a556",
+   "56e19bea",
+   "7559e3e9",
+   "fab62ce2"
+  ]
+ },
+ "execution_commits": [
+  "d999681a",
+  "4bd26a08",
+  "a9388f1e",
+  "a326dd41"
+ ],
+ "staged_commit_on_labserver69": "0712686d",
+ "raw_root": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary",
+ "raw_sha256_list": {
+  "file": "raw_results_sha256_labserver69.txt",
+  "sha256": "cae8521812cc787c5925fcfde6d032b9a0b901a87f6ec983b4cf2c235f70d8d9"
+ },
+ "review_copies": [
+  {
+   "file": "stageA1_pilot_precision_n2048.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/precision_a1_n2048.json",
+   "sha256": "afb42fa36a061b7f2e52de6015afe2941cc368d0056d4c8e1e62fd9d9e3b901d"
+  },
+  {
+   "file": "stageA2_selection_precision_n2048.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/precision_a2_n2048.json",
+   "sha256": "a8c04a06a63af9b2c7a21d7323d55f66c583407c6c87f794c9fb91811177b9f4"
+  },
+  {
+   "file": "stageA2_selection_precision_n4096_F0_F3.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/precision_a2_n4096.json",
+   "sha256": "620702251d62db40bf3ffb0fa1b252df19e5600cbd0382c4b731ae0c33cc166d"
+  },
+  {
+   "file": "stageA_final_sample_level_per_geometry.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/levels.json",
+   "sha256": "b3cd7e637dc1f4b9ab6f767d71d88905785dccdaf1ac7921b382649c2b6a2809"
+  },
+  {
+   "file": "stageA3_decision_joint_and_form_adequacy.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/stageA3_decision.json",
+   "sha256": "b21f996c3c82b7420ba0e309ada8dcea3a89524461481b28036078d5b9cbf1ff"
+  },
+  {
+   "file": "stageB_decision_frozen_rule_s1_s5_STOP_COMPRESSION_INADEQUATE.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/stageB_decision.json",
+   "sha256": "d37163c816a806b12ed71439d89445c96bc60256ee2f4e9ae0c33c2d01c816df"
+  },
+  {
+   "file": "stageB_tensor_analyses_and_s5_source_transfer.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/stageB_tensor.json",
+   "sha256": "3173ee23bd599ac6b9621bb0ab2eb5296dcd4e3a327bf0e112198cab9197f3ec"
+  },
+  {
+   "file": "amendment3_stage1A_early_s1_s4_exploratory.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/am3/early_s14.json",
+   "sha256": "13824e535289370cb23912cd1cf84318b29e202fda5f7864492eb37cf450792d"
+  },
+  {
+   "file": "amendment3_stage1A_split_half_table_diagnostic_exploratory.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/am3/splithalf.json",
+   "sha256": "951075f485f94b86dcff297bcaf985272298951d2ab5b5fa0eadeb1538c894c4"
+  },
+  {
+   "file": "amendment3_stage1B_early_source_transfer_3_lights_exploratory.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/am3/s5_early.json",
+   "sha256": "d25dc028db56c1b2108676c31583727a81e6efda980a3e9f79475c5ca9777b0a"
+  },
+  {
+   "file": "amendment3_stage1C_early_outcome_exploratory.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/am3/early_decision.json",
+   "sha256": "e40cfb70865852998a36fa4fecc33dd8b29795266faf6b1ba278765d181cc9a9"
+  },
+  {
+   "file": "posthoc_stageB_s5_matched_noise_transfer_null.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/analysis/posthoc_B/s5_matched_noise_null.json",
+   "sha256": "8965cd1e2a2830cab0cbb966d45dc92e7ff7649c9fa7c0d7dee930aa71baa309"
+  },
+  {
+   "file": "tests116b_accumulation_n2048.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/tests/tests116b_A_n2048.json",
+   "sha256": "753a1daf015a57f257d8d1a44ef6c059121883f4184c409c4632cc9e6c096f7d"
+  },
+  {
+   "file": "tests116b_accumulation_n4096.json",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/tests/tests116b_A_n4096.json",
+   "sha256": "c186e3292ffa7561ba86a0da0656781b40ffeded87481d384afcd7b6df06a285"
+  },
+  {
+   "file": "chain116b_status_labserver69.txt",
+   "from": "LabServer69 ~/rest_sa116b/repo/results/ecro_sa116b/primary/status.txt",
+   "sha256": "1d53d5fee6f839469fbcb1def0e8ecb30706202a352c104e05bbf8bae3c82c5c"
+  }
+ ],
+ "figures": [
+  {
+   "file": "stageA_selection_views_gate_summary_by_physical_oracle_arm_bar.png",
+   "caption": "Approved 3 % gate quantities of every physical oracle arm over the contact-valid SELECTION views: full-gate pass count, total R1L failing windows, mean near-floor bias (dashed = +-3 %) and innermost-ring |bias|. J{K}_{Ka}: support patches at K x K cells with Ka x Ka sub-bins; CAR / CARA{Ka}: the WL115 CAR blend (with sub-bins).",
+   "sha256": "03027403fb695db88350f8811bef6aa8ac9a4964325e6187e291f83730368046"
+  },
+  {
+   "file": "stageB_compact_modulation_error_vs_coefficient_count_ladder_line.png",
+   "caption": "Table-level error of each ladder rung (CAR child value x fitted within-bin modulation) against the explicit 8 x 8 sub-bin physical table, weighted by the camera-conditioned query counts of the geometry's capture view (light independent), per source-probe geometry; dashed: no modulation (CAR), dotted: half the error between the two independent truth halves (estimator noise).",
+   "sha256": "09452f01b2df9e78a00f9118d9b551afa0964f6383c389a0d42d1d51fe15d070"
+  },
+  {
+   "file": "stageB_source_transfer_ratio_of_fitted_modulation_by_rung_line.png",
+   "caption": "Source-transfer test s5: the query-weighted error of each rung when its geometry-only modulation, fitted under the fixture light, is applied to the CAR child values of an independent probe light, divided by the same-light fit error (or the truth noise, if larger). Red: the 1.25 rule.",
+   "sha256": "cb0d9897fa4400527120f9258b221aa90f3a9b18083ea80c8e53b6b1265d113c"
+  },
+  {
+   "file": "stageB_patch_spatial_angular_rank_for_2pct_error_by_patch_class_box.png",
+   "caption": "Rank needed for a 2 % relative Frobenius approximation of each support patch's [child x (bin, sub-bin)] luminance table (fixture light), by patch class (sphere / floor; contact = max activation >= 0.5).",
+   "sha256": "c2fb5d38811c0a848142f72a67583069e085a23da3c46aaedfd0b86b612a738b"
+  },
+  {
+   "file": "stageB_within_bin_physical_profile_along_fz_and_fp_line.png",
+   "caption": "Query-weighted mean relative profile of the physical 16 x 16 x 8 x 8 table along the bin's z coordinate (solid) and azimuth (dashed), per probe geometry.",
+   "sha256": "5ead8a54200a8d0f3103b3bc58d63cc13adec863be52370a2b0a134b9b8df18e"
+  },
+  {
+   "file": "stageB_frozen_selection_rule_by_ladder_rung_table.png",
+   "caption": "Which of the frozen selection criteria s1-s5 each ladder rung satisfies on the SELECTION evidence; the first rung satisfying all is selected.",
+   "sha256": "d5c0b28445bfff603f51e0cb7409eba677479ef1a6475075954c118d723bef2c"
+  },
+  {
+   "file": "stageA_oracle_precision_P1_P2_P3_ratio_to_frozen_limit_per_selection_view_at_2048_and_4096_samples_dots.png",
+   "caption": "Precision rules P1-P3 for the explicit joint table J16_8 and the CAR-blend form CARA8, from the two parity half tables of the same level, at every contact-valid SELECTION view: open markers 2,048 samples per slot (all 48 views), filled squares 4,096 (the 16 contact-valid views of the F0 / F3 geometries, the only ones with an unqualified view at 2,048). Red dashed: the frozen limit.",
+   "sha256": "e052658f0e59e12994bd66612159eb1ad3c105e4f1fcd4597e3dc9c4956df2ae"
+  },
+  {
+   "file": "stageB_frozen_rule_s1_s2_s3_gate_pass_R1L_and_near_bias_by_CARM_ladder_rung_vs_CARA8_bar.png",
+   "caption": "The three gate-derived selection criteria on the 48 contact-valid SELECTION views: full-gate pass count (s1), total R1L failing windows (s2) and mean near-floor bias (s3), for every CARM rung (CAR child value x fitted geometry-only within-bin modulation, J coefficients per child, bin and colour) against the explicit CARA8 arm. s4 (R7 tracking) holds for every rung. Only hat5x3 meets s1-s3.",
+   "sha256": "8672d1093e72b438c902bae76600a62a3834da40854d81f073782d082204a66b"
+  },
+  {
+   "file": "stageB_source_transfer_s5_error_components_and_ratio_vs_coefficient_count_with_posthoc_noise_null_line.png",
+   "caption": "Left: medians over the 8 probe lights of the s5 errors of each rung (Ka = 8 luminance sub-bin table, capture-view query weights). Right: the formal s5 ratio, the analytic in-sample / out-of-sample noise-only expectation, and the POST HOC matched-noise comparison on half tables: same-light null (fit on one probe half, evaluated on the other) and cross-light (fit on a fixture-light half, evaluated on the same probe half), both with the same denominator. Post hoc curves are descriptive and have no decision role.",
+   "sha256": "11e0268a5be027ac13356ac8be592a5a06718256353ad0882ed344bcea98bc3a"
+  },
+  {
+   "file": "stageB_posthoc_matched_noise_transfer_fixture_light_fit_over_independent_same_light_fit_by_rung_and_probe_light_dots.png",
+   "caption": "POST HOC (descriptive, after the formal STOP): for every rung and probe light, the error on one half of the probe table when the modulation is fitted on a half table of the fixture light, divided by the error when it is fitted on the other (independent) half of the same probe table; 1 = the geometry-only modulation transfers across lights as well as across independent same-light samples. The fixture and probe tables can differ in relative noise (legend).",
+   "sha256": "a5235c3392fcfdd124130e0ccc5036dbfc413772eef932ae5d2da80a3c73a75e"
+  },
+  {
+   "file": "stageB_F0_V0_reference_CARA8_and_CARM_hat5x1_hat5x3_pcs4_frames_with_absolute_residual_maps.png",
+   "caption": "F0_V0 (SELECTION; a view where every shown arm passes): tone-mapped full-depth reference and frames of the explicit CARA8 arm and three CARM rungs (LOW e1 + e2 paired with the WL114 reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams), with absolute luminance residuals on one scale shared by every residual map of WL116B (max 0.241), sqrt colour map.",
+   "sha256": "0d8b10292a86307654c7e1414875691b50a0d7bf4f9b5981bf981f218e72ff83"
+  },
+  {
+   "file": "stageB_F2_W1_reference_CARA8_and_CARM_hat5x1_hat5x3_pcs4_frames_with_absolute_residual_maps.png",
+   "caption": "F2_W1 (SELECTION; the three views where CARA8 and hat5x3 fail the gate are F2_W1, F2_W2 and SEQ_C_independent_1_W0): tone-mapped full-depth reference and frames of the explicit CARA8 arm and three CARM rungs (LOW e1 + e2 paired with the WL114 reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams), with absolute luminance residuals on one scale shared by every residual map of WL116B (max 0.241), sqrt colour map.",
+   "sha256": "d3e490ba9458ff20381fc773ac253f9a94939b943b1e2f26de925c1c26fca992"
+  },
+  {
+   "file": "stageB_F2_W2_reference_CARA8_and_CARM_hat5x1_hat5x3_pcs4_frames_with_absolute_residual_maps.png",
+   "caption": "F2_W2 (SELECTION; the three views where CARA8 and hat5x3 fail the gate are F2_W1, F2_W2 and SEQ_C_independent_1_W0): tone-mapped full-depth reference and frames of the explicit CARA8 arm and three CARM rungs (LOW e1 + e2 paired with the WL114 reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams), with absolute luminance residuals on one scale shared by every residual map of WL116B (max 0.241), sqrt colour map.",
+   "sha256": "403c60fa0b6aff562f559591368ce0dd037b995b429f912fe4fddce63f5b7584"
+  },
+  {
+   "file": "stageB_SEQ_C_independent_1_W0_reference_CARA8_and_CARM_hat5x1_hat5x3_pcs4_frames_with_absolute_residual_maps.png",
+   "caption": "SEQ_C_independent_1_W0 (SELECTION; the three views where CARA8 and hat5x3 fail the gate are F2_W1, F2_W2 and SEQ_C_independent_1_W0): tone-mapped full-depth reference and frames of the explicit CARA8 arm and three CARM rungs (LOW e1 + e2 paired with the WL114 reference seeds + the arm's HIGH readout; mean of the two 4,096-spp streams), with absolute luminance residuals on one scale shared by every residual map of WL116B (max 0.241), sqrt colour map.",
+   "sha256": "3e9744c170b32b9ed6e94e6ea532f7ce16805b34a9e930703bf4054584feb353"
+  },
+  {
+   "file": "resources_gpu_utilisation_timeline_and_gpu_hours_by_activity_RTX5080_then_RTX3090.png",
+   "caption": "Device-level GPU utilisation for the whole WL116B execution (RTX 5080 until the owner-ordered handover, then the LabServer69 RTX 3090) and the GPU hours per activity: active (utilisation >= 5 %), utilisation-weighted, and memory held while idle (>= 2,000 MiB, utilisation < 5 %: processes waiting on a lock or a dead waiter). Activity boundaries come from status.txt; side jobs share their segment. Values are device level (another process on the device would be counted).",
+   "sha256": "08491e44df0dd6d0d86b2346bcd2591527cc3787908ba583e89e19c7bd1a67c7"
+  }
+ ],
+ "figures_skipped": [
+  "stageA_capture_views_uniform_vs_camera_conditioned_measure_bar.png"
+ ],
+ "residual_scale_max_abs_luminance": 0.24105186529159495,
+ "resource_accounting": {
+  "file": "resource_accounting_gpu_hours_by_activity.json",
+  "sha256": "09f42c968afabf9969ccd672d672203319ffeb5c132c77499e60f4c0d3fa0c42"
+ },
+ "note": "Stage A complete (A3 = D_JOINT_AND_FORM_ADEQUATE); formal Stage B stop STOP_COMPRESSION_INADEQUATE (no CARM rung satisfies s1-s5: only hat5x3 meets s1-s4, its s5 median is 1.326 > 1.25). Stages C-H NOT_RUN. amendment3_* files are exploratory (evidence class B); posthoc_* is POST HOC, descriptive, written after the formal stop, with no decision role.",
+ "index_html_sha256": "a6c3023aeadb87f7b324cafa40bdf4cef05af5508e58bbc2cce6bb663c188aec",
+ "index_pdf_sha256": "a8a30841f1b1986992b9f49a259116d3e8cc44ee5020674053f56e6a1a561c98"
+}

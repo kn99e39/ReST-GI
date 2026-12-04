@@ -1,0 +1,219 @@
+{
+ "source": "logs/gpu_util.csv (nvidia-smi every 5 s, device level; the RTX 5080 part was copied at the handover and the RTX 3090 part appended)",
+ "rules": {
+  "active": "utilisation >= 5 %",
+  "memory_held_idle": "memory used >= 2,000 MiB and utilisation < 5 %",
+  "utilisation_weighted": "sum of utilisation x sample interval",
+  "gaps": "sample intervals capped at 30 s (machine off / log stopped)"
+ },
+ "segments": [
+  {
+   "start": "2026-11-30 21:59:43",
+   "end": "2026-12-01 00:23:17",
+   "machine": "RTX 5080",
+   "activity": "A1 extensions 1,024 -> 2,048 (4 pilot geometries)",
+   "wall_h": 2.392777777777778,
+   "logged_h": 2.3930555555555557,
+   "active_h": 2.388611111111111,
+   "memory_held_idle_h": 0.001388888888888889,
+   "utilisation_weighted_h": 1.8177555555555556,
+   "mean_util_when_active_pct": 76.1003605070357
+  },
+  {
+   "start": "2026-12-01 00:23:17",
+   "end": "2026-12-01 00:36:20",
+   "machine": "RTX 5080",
+   "activity": "A1 tests, streams, precision",
+   "wall_h": 0.2175,
+   "logged_h": 0.21833333333333332,
+   "active_h": 0.1313888888888889,
+   "memory_held_idle_h": 0.05333333333333334,
+   "utilisation_weighted_h": 0.07973055555555555,
+   "mean_util_when_active_pct": 60.61945031712474
+  },
+  {
+   "start": "2026-12-01 00:36:20",
+   "end": "2026-12-01 14:59:56",
+   "machine": "RTX 5080",
+   "activity": "A2 extension until the PC shutdown at 00:42, then down",
+   "wall_h": 14.393333333333333,
+   "logged_h": 0.11805555555555555,
+   "active_h": 0.11805555555555555,
+   "memory_held_idle_h": 0.0,
+   "utilisation_weighted_h": 0.09348055555555555,
+   "mean_util_when_active_pct": 79.18352941176471
+  },
+  {
+   "start": "2026-12-01 14:59:56",
+   "end": "2026-12-02 00:09:43",
+   "machine": "RTX 5080",
+   "activity": "A2 extensions 64 -> 2,048 (7 geometries; WL117 pause 19:12-19:57)",
+   "wall_h": 9.163055555555555,
+   "logged_h": 8.433333333333334,
+   "active_h": 8.357222222222223,
+   "memory_held_idle_h": 0.06916666666666667,
+   "utilisation_weighted_h": 6.056977777777779,
+   "mean_util_when_active_pct": 72.47048461078242
+  },
+  {
+   "start": "2026-12-02 00:09:43",
+   "end": "2026-12-02 00:28:29",
+   "machine": "RTX 5080",
+   "activity": "A2 tests, streams, precision at 2,048",
+   "wall_h": 0.31277777777777777,
+   "logged_h": 0.3136111111111111,
+   "active_h": 0.15388888888888888,
+   "memory_held_idle_h": 0.11,
+   "utilisation_weighted_h": 0.09695555555555554,
+   "mean_util_when_active_pct": 62.832129963898915
+  },
+  {
+   "start": "2026-12-02 00:28:29",
+   "end": "2026-12-02 01:55:25",
+   "machine": "RTX 5080",
+   "activity": "F0 / F3 extension to 4,096 (5080 part)",
+   "wall_h": 1.448888888888889,
+   "logged_h": 1.4480555555555557,
+   "active_h": 1.441111111111111,
+   "memory_held_idle_h": 0.006944444444444444,
+   "utilisation_weighted_h": 1.1041833333333335,
+   "mean_util_when_active_pct": 76.61545875096377
+  },
+  {
+   "start": "2026-12-02 01:56:37",
+   "end": "2026-12-02 05:03:30",
+   "machine": "RTX 3090",
+   "activity": "F3 extension to 4,096 (3090 part) + Stage C FRESH2 references (side)",
+   "wall_h": 3.1147222222222224,
+   "logged_h": 3.115,
+   "active_h": 3.1094444444444442,
+   "memory_held_idle_h": 0.002777777777777778,
+   "utilisation_weighted_h": 2.656791666666667,
+   "mean_util_when_active_pct": 85.44264784706093
+  },
+  {
+   "start": "2026-12-02 05:03:30",
+   "end": "2026-12-02 05:25:19",
+   "machine": "RTX 3090",
+   "activity": "A2 tests, streams, precision at 4,096, finalize",
+   "wall_h": 0.3636111111111111,
+   "logged_h": 0.3713888888888889,
+   "active_h": 0.2361111111111111,
+   "memory_held_idle_h": 0.06388888888888888,
+   "utilisation_weighted_h": 0.18206388888888891,
+   "mean_util_when_active_pct": 77.09764705882353
+  },
+  {
+   "start": "2026-12-02 05:25:19",
+   "end": "2026-12-02 10:45:20",
+   "machine": "RTX 3090",
+   "activity": "IDLE: decideA3 failure, waiters lost with the session",
+   "wall_h": 5.333611111111111,
+   "logged_h": 0.0,
+   "active_h": 0.0,
+   "memory_held_idle_h": 0.0,
+   "utilisation_weighted_h": 0.0,
+   "mean_util_when_active_pct": 0.0
+  },
+  {
+   "start": "2026-12-02 10:45:20",
+   "end": "2026-12-02 11:43:44",
+   "machine": "RTX 3090",
+   "activity": "Amendment 1: streams of 20 views, precision, A3",
+   "wall_h": 0.9733333333333334,
+   "logged_h": 0.15361111111111111,
+   "active_h": 0.0,
+   "memory_held_idle_h": 0.0,
+   "utilisation_weighted_h": 0.0,
+   "mean_util_when_active_pct": 0.0
+  },
+  {
+   "start": "2026-12-02 11:43:44",
+   "end": "2026-12-02 16:53:44",
+   "machine": "RTX 3090",
+   "activity": "Stage B probes, 1 process x 16 per launch (incl. ~34 min of F0 L2 discarded)",
+   "wall_h": 5.166666666666667,
+   "logged_h": 5.1675,
+   "active_h": 5.164722222222222,
+   "memory_held_idle_h": 0.002777777777777778,
+   "utilisation_weighted_h": 3.9159638888888892,
+   "mean_util_when_active_pct": 75.82138439197547
+  },
+  {
+   "start": "2026-12-02 16:53:44",
+   "end": "2026-12-02 20:48:32",
+   "machine": "RTX 3090",
+   "activity": "Stage B probes, 2 processes x 8 per launch",
+   "wall_h": 3.9133333333333336,
+   "logged_h": 3.9125,
+   "active_h": 3.9097222222222223,
+   "memory_held_idle_h": 0.001388888888888889,
+   "utilisation_weighted_h": 3.499875,
+   "mean_util_when_active_pct": 89.51722912966252
+  },
+  {
+   "start": "2026-12-02 20:48:32",
+   "end": "2026-12-03 00:27:00",
+   "machine": "RTX 3090",
+   "activity": "Stage B in-flight probes under the Am.3 hold + Stage B streams (side)",
+   "wall_h": 3.641111111111111,
+   "logged_h": 3.6405555555555558,
+   "active_h": 3.6391666666666667,
+   "memory_held_idle_h": 0.001388888888888889,
+   "utilisation_weighted_h": 2.7405305555555555,
+   "mean_util_when_active_pct": 75.3065414853828
+  },
+  {
+   "start": "2026-12-03 00:27:00",
+   "end": "2026-12-03 08:53:11",
+   "machine": "RTX 3090",
+   "activity": "IDLE: Am.3 hold, Stage 1 follow-up waiter lost with the session",
+   "wall_h": 8.436388888888889,
+   "logged_h": 8.435833333333333,
+   "active_h": 0.0,
+   "memory_held_idle_h": 8.435833333333333,
+   "utilisation_weighted_h": 0.0,
+   "mean_util_when_active_pct": 0.0
+  },
+  {
+   "start": "2026-12-03 08:53:11",
+   "end": "2026-12-03 20:00:28",
+   "machine": "RTX 3090",
+   "activity": "Stage B probes (5 held items), 2 processes x 8 per launch",
+   "wall_h": 11.12138888888889,
+   "logged_h": 11.1225,
+   "active_h": 11.116944444444444,
+   "memory_held_idle_h": 0.002777777777777778,
+   "utilisation_weighted_h": 9.319133333333333,
+   "mean_util_when_active_pct": 83.82819020014492
+  },
+  {
+   "start": "2026-12-03 20:00:28",
+   "end": "2026-12-03 20:19:31",
+   "machine": "RTX 3090",
+   "activity": "Stage B tensor analysis and decision (CPU only)",
+   "wall_h": 0.3175,
+   "logged_h": 0.3169444444444444,
+   "active_h": 0.0,
+   "memory_held_idle_h": 0.0,
+   "utilisation_weighted_h": 0.0,
+   "mean_util_when_active_pct": 0.0
+  }
+ ],
+ "totals": {
+  "RTX 5080": {
+   "wall_h": 27.92833333333333,
+   "logged_h": 12.924444444444445,
+   "active_h": 12.590277777777777,
+   "memory_held_idle_h": 0.24083333333333334,
+   "utilisation_weighted_h": 9.249083333333333
+  },
+  "RTX 3090": {
+   "wall_h": 42.38166666666667,
+   "logged_h": 36.23583333333334,
+   "active_h": 27.176111111111112,
+   "memory_held_idle_h": 8.510833333333334,
+   "utilisation_weighted_h": 22.31435833333333
+  }
+ }
+}

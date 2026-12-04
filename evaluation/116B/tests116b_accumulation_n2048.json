@@ -1,0 +1,291 @@
+{
+ "stage": "A",
+ "N": 2048,
+ "tests": {
+  "F0": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116A n1024",
+   "n_source": 1024,
+   "new_pieces": 4,
+   "added_counts": 84794556706,
+   "parity_totals": [
+    84794560562.0,
+    84794557470.0
+   ],
+   "count_per_slot_ratio": 0.9401319882876816,
+   "valid_fraction_source_added": [
+    0.9401320138990524,
+    0.9401319626763108
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": [
+    [
+     11630000,
+     11630001
+    ],
+    [
+     11630001,
+     11630002
+    ],
+    [
+     11630002,
+     11630003
+    ]
+   ]
+  },
+  "F1": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116 n64",
+   "n_source": 64,
+   "new_pieces": 8,
+   "added_counts": 180932482684,
+   "parity_totals": [
+    93384502432.0,
+    93384509227.0
+   ],
+   "count_per_slot_ratio": 0.9453380260687403,
+   "valid_fraction_source_added": [
+    0.9453375985764939,
+    0.9453380398588127
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": []
+  },
+  "F2": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116 n64",
+   "n_source": 64,
+   "new_pieces": 8,
+   "added_counts": 172611018573,
+   "parity_totals": [
+    89089557803.0,
+    89089556000.0
+   ],
+   "count_per_slot_ratio": 0.9428535852824677,
+   "valid_fraction_source_added": [
+    0.9428532336923209,
+    0.9428535966240853
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": []
+  },
+  "F3": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116A n1024",
+   "n_source": 1024,
+   "new_pieces": 4,
+   "added_counts": 104309607678,
+   "parity_totals": [
+    104309596619.0,
+    104309593388.0
+   ],
+   "count_per_slot_ratio": 0.943163889085024,
+   "valid_fraction_source_added": [
+    0.9431637744826166,
+    0.9431640036874315
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": [
+    [
+     11630300,
+     11630301
+    ],
+    [
+     11630301,
+     11630302
+    ],
+    [
+     11630302,
+     11630303
+    ]
+   ]
+  },
+  "SEQ_A_lift_1": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116 n64",
+   "n_source": 64,
+   "new_pieces": 8,
+   "added_counts": 164289531837,
+   "parity_totals": [
+    84794596329.0,
+    84794601377.0
+   ],
+   "count_per_slot_ratio": 0.9401324299674126,
+   "valid_fraction_source_added": [
+    0.9401330403274014,
+    0.9401324102783808
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": []
+  },
+  "SEQ_A_lift_2": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116 n64",
+   "n_source": 64,
+   "new_pieces": 8,
+   "added_counts": 164289540545,
+   "parity_totals": [
+    84794589247.0,
+    84794613430.0
+   ],
+   "count_per_slot_ratio": 0.9401324575245824,
+   "valid_fraction_source_added": [
+    0.940132377403123,
+    0.9401324601091456
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": []
+  },
+  "SEQ_A_lift_3": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116A n1024",
+   "n_source": 1024,
+   "new_pieces": 4,
+   "added_counts": 77963287737,
+   "parity_totals": [
+    77963275862.0,
+    77963277348.0
+   ],
+   "count_per_slot_ratio": 0.9553810459635171,
+   "valid_fraction_source_added": [
+    0.9553809095492685,
+    0.9553811823777658
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": [
+    [
+     11630600,
+     11630601
+    ],
+    [
+     11630601,
+     11630602
+    ],
+    [
+     11630602,
+     11630603
+    ]
+   ]
+  },
+  "SEQ_B_slide_1": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116 n64",
+   "n_source": 64,
+   "new_pieces": 8,
+   "added_counts": 171759148204,
+   "parity_totals": [
+    88649881610.0,
+    88649887056.0
+   ],
+   "count_per_slot_ratio": 0.9382004376860674,
+   "valid_fraction_source_added": [
+    0.9382008933885531,
+    0.9382004229859873
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": []
+  },
+  "SEQ_B_slide_2": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116A n1024",
+   "n_source": 1024,
+   "new_pieces": 4,
+   "added_counts": 92498452001,
+   "parity_totals": [
+    92498454600.0,
+    92498447221.0
+   ],
+   "count_per_slot_ratio": 0.936368428803373,
+   "valid_fraction_source_added": [
+    0.9363684177641636,
+    0.9363684398425824
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": [
+    [
+     11630800,
+     11630801
+    ],
+    [
+     11630801,
+     11630802
+    ],
+    [
+     11630802,
+     11630803
+    ]
+   ]
+  },
+  "SEQ_C_independent_1": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116 n64",
+   "n_source": 64,
+   "new_pieces": 8,
+   "added_counts": 180932515862,
+   "parity_totals": [
+    93384540865.0,
+    93384511099.0
+   ],
+   "count_per_slot_ratio": 0.9453382300739379,
+   "valid_fraction_source_added": [
+    0.945338752930579,
+    0.9453382132075946
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": []
+  },
+  "SEQ_C_independent_3": {
+   "Y1_accumulation": true,
+   "Y2_seed_separation": true,
+   "Y3_parity_balance": true,
+   "Y4_nesting": true,
+   "Y5_accounting": true,
+   "source": "WL116 n64",
+   "n_source": 64,
+   "new_pieces": 8,
+   "added_counts": 165616423434,
+   "parity_totals": [
+    85479442177.0,
+    85479450101.0
+   ],
+   "count_per_slot_ratio": 0.9591438295768506,
+   "valid_fraction_source_added": [
+    0.959144450813891,
+    0.9591438095369461
+   ],
+   "WL116A_aliasing_pairs_in_source (reported)": []
+  }
+ },
+ "Y2_cross_geometry_unique": true,
+ "all_pass": true
+}
