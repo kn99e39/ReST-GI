@@ -1,0 +1,85 @@
+{
+ "amendment": "WL117 Amendment (Denoise_Reconstructor): Targeted Qualification Closure",
+ "status": "FROZEN before any amendment decision evidence (committed with its scripts before the evidence runs). Append-only to protocol/rep117.json, which is unchanged.",
+ "base_protocol": {"path": "experiments/ecro_rep117/protocol/rep117.json", "frozen_commit": "9549cb36", "sha256_at_freeze": "fb51ab2d...", "sha256_with_amendments_1_2": "3c7952385b8e39b62b90e327b0d16db0f45c32b844df200590a757e4147f8f8f"},
+ "owner_decisions": {
+  "1": "replace the integration-specific requirement that all historical upstream tests pass with a same-environment native-versus-imported regression qualification; preserve the original upstream test outcomes; a failed native reference test is never reinterpreted as an absolute correctness success",
+  "2": "one prospectively specified, isolated, higher-precision timing campaign for the unresolved LR3 RAW-overhead point; the original 1.05 limits are kept; no repetition until a favourable result",
+  "3": "actual Main integration remains a separate owner decision; no merge"
+ },
+ "unchanged": "every WL117 verdict and evidence item other than UPSTREAM_SYNCHRONIZATION and the LR3 640 x 360 1 spp RAW-overhead point; checkpoints, runtime, adapters, pipeline, information contracts, quality / absolute-quality / cost criteria (COST_BUDGET stays NOT_MET), the 11 qualified RAW-overhead points; nothing is retrained, regenerated or re-evaluated",
+ "task_A": {
+  "identities": {
+   "upstream_source": "ecro_lr3_adapter d00221f2, experiments/ecro_rt117 tree 66ed57ef (verified also for Main's current HEAD; any later change is recorded, never adopted)",
+   "A_native": "pristine read-only execution copy of d00221f2 (git archive of the commit, read-only attributes) at C:/Projects/rep117a/up; results/ and external/ as read-only junctions to Main's OWN working-tree artifacts (C:/Projects/ReST-GI/results/{ecro_lr3_114a, ecro_lr3_114c, ecro_sr115, ecro_fd114, ecro_material100}, C:/Projects/ReST-GI/external); Main's active execution directories are not touched",
+   "B_imported": "the Denoise_Reconstructor deployment C:/Projects/rep117/repo at the amendment commit (experiments/ecro_rt117 imported at 6bcf45b9), results/ junctions to WL115's authenticated copies (sha256 equal to Main's files)",
+   "C_integrated": "the integrated RAW execution of B (rtlr3_r117 / rtsss_r117 frame programs with the camera as an input; pipe_r117 RAW path)",
+   "environment": "same host, GPU (RTX 5080), driver, venv (rest_rt117_venv), Mitsuba / Dr.Jit build (RT117_MI_DIR = C:/Projects/ReST-GI/external/mi39_dyn101), scene XML, checkpoints, WL114C stored references (C:/Projects/rep117/inputs/ecro_lr3_114c_eval), seeds and arguments; one GPU process at a time"
+  },
+  "runs": [
+   "A: ecro_rt117/test117_lr3.py (T1-T8, --spp-hq 512, the WL114C stored inputs) and bench117_rep.py --arms CAR1 --quick (RT117_REP_STACK=new) from A's own tree",
+   "B: the same two commands from B's tree",
+   "dumps (amend_qc/upcmp_qc.py, standalone: imports only the given root's experiments/): A twice (A1, A2: native repeatability) and B twice (B1, B2), LR3 and SSS",
+   "C (amend_qc/upint_qc.py, B tree): integrated RAW frames vs the native frame programs in one process, LR3 and SSS"
+  ],
+  "dumped_quantities": {
+   "lr3": "the statements of Main's test117_lr3 with their arrays: geometry patch tables (T1), relation_full hit / dbin (T2), B2 GPU source and the eager numpy source (T3), B2 / B3 factors and tables (T4), graph / apply-graph / graph full-recompute / no-graph tables (T5), zero-source and superposition tables (T6), B2 frozen frame, B3 frame and the eager B1 render at spp 4 seed 4000 (T7), the B3 512-spp readouts at seeds 5001 / 5002 with b = 4 (T8: E1 / E2 / HIGH), PCG32 probe (random stream)",
+   "sss": "rt117_rep CAR1 on fixture F0: relation (state_rays hit / bin), source, B1 outputs and host table, B3 (gen117, compile) outputs and GPU table, frozen frames frame_b3 at the V0 camera, spp 1 / 4, seeds 11570001 / 11570002, pcg_046 probe",
+   "module_provenance": "every imported module whose file lies under the run's root, with sha256 of its LF-normalized bytes; versions (python, torch, numpy, mitsuba, drjit), Mitsuba build file hashes, GPU name and driver"
+  },
+  "equivalence_rule": {
+   "native_repeatability": "A1 vs A2 per quantity (two independent native processes)",
+   "deterministic_quantities": "if A1 and A2 are bitwise equal, the imported result must be bitwise equal: A1 = B1 and A1 = B2",
+   "nondeterministic_quantities": "if A1 and A2 differ, A1 vs B1 and A1 vs B2 must lie within Main WL117's frozen tolerance of the quantity's class (protocol/wl117.json correctness.tolerances): geometry abs 1e-6; relation mismatch fraction 1e-4; source max rel 1e-5 (denominator floor 1e-6 x max|ref|); factors rel L1 1e-5; tables rel L1 1e-4 and max rel 1e-2; frames / readouts per-component mean rel 1e-4; the A1 vs A2 and B1 vs B2 values are reported with them. No tolerance is derived from an observed imported or integrated discrepancy",
+   "random_stream": "PCG32 / pcg_046 probes bitwise equal",
+   "upstream_tests": "every T1-T8 test (and the bench117_rep CAR1 checks) that passes in A must pass in B; for tests failing in A, the quantities they test are covered by the dumps (source, readouts) and must satisfy the rule above (same failure from the same values, not merely the same label)",
+   "integrated_C": "the integrated RAW frame program with the scene's own sensor object (LR3) / camera basis (SSS) vs Main's native frame program at the same launch seed: bitwise for spp 1 and 4 at two seeds per scene (the native frame repeat is bitwise, WL117); the complete pipeline RAW path with the persistent sensor at the scene camera record vs the native frame: per-component mean rel <= 1e-4 (the record's look_at rebuilds the XML matrix to float rounding)"
+  },
+  "dispositions": {
+   "ORIGINAL_UPSTREAM_REFERENCE_TESTS": {"PASS": "every T1-T8 passes in A (native)", "FAIL": "any T1-T8 fails in A", "INCONCLUSIVE": "not executed", "note": "reported for A and for B; never reinterpreted"},
+   "UPSTREAM_SYNCHRONIZATION_AMENDED": {
+    "QUALIFIED": "authenticated source (A / B ecro_rt117 tree 66ed57ef; identical loaded-module set and LF-normalized bytes) and dependency identity (same versions, Mitsuba build hashes, GPU, driver); authenticated checkpoint identity (sha256 A = B); same-environment native-output preservation (every dumped quantity and C within the rule); no new test failure in B; no unresolved discrepancy outside the rule",
+    "NOT_SUPPORTED": "an identity mismatch, a dumped / C quantity outside the rule, or a test passing in A and failing in B (a new regression: diagnosed and stopped for owner review; Main is not repaired)",
+    "INCONCLUSIVE": "missing or invalid evidence"
+   }
+  }
+ },
+ "task_B": {
+  "workload": "LR3, 640 x 360, 1 spp: the original WL117 RAW-overhead definition (timing_r117 'native_main_spp1' vs 'raw_integrated_same_camera_spp1'): Main's native LR3 frame program has no camera input and renders the scene's own sensor, so both paths render the scene camera. Camera-changing behaviour of the integrated RAW path is checked for identity (untimed, below) and was timed in WL117's camera / motion workloads (not re-measured)",
+  "process": "ONE exclusive GPU process (amend_qc/rawqc_qc.py from B's tree): rtlr3_r117.Runtime((640, 360)) (persistent sensor), Main's native program = its rt117_lr3.LR3 object, a pipe_r117.Pipeline in RAW mode; no U / G / T / D checkpoint, graph or guide; the fresh-sensor variant is never used",
+  "labels": {
+   "A0": "native: Runtime.lr.frame(Runtime.lr.Bd, 1, s_b) (Main's frozen frame program and its torch output: stack + composite)",
+   "A1": "identical native call (second control label)",
+   "B": "integrated RAW: Pipeline.render(cam_scene, 1, s_b * 1000003) in RAW mode (unchanged pipeline RAW path; persistent sensor at cam_scene; the same PCG launch state as A0 / A1). cam_scene = the scene sensor's to_world (origin = translation, target = origin + forward column, up = up column) and x_fov from mi.traverse"
+  },
+  "schedule": {
+   "warm_up_blocks": 10,
+   "measured_blocks": 120,
+   "block": "A0, A1 and B once each, in one of the 6 orders; measured blocks = every order exactly 20 times, block order shuffled with random.Random(seed('timing', 8, 1, 0)); warm-up orders = (block index mod 6) shuffled with the same generator",
+   "seeds": "block b in 0..129: s_b = common_r117.seed('timing', 8, 0, b) (blocks 0-9 warm-up); the same s_b for A0, A1 and B",
+   "timed_quantity": "synchronized complete-frame wall time: torch.cuda.synchronize(); perf_counter; call; torch.cuda.synchronize(); perf_counter (the WL117 timed())",
+   "no_sequential_stopping": "the 130 blocks run to completion; no further block is collected after the result is seen"
+  },
+  "untimed_checks": {
+   "before_warm_up": "(1) integrated frame program with the scene sensor object vs native frame, same launch state: bitwise; (2) pipeline RAW at cam_scene vs native: per-component mean rel <= 1e-4; (3) camera identity changes: pipeline RAW at LD00, LD01, LD00, cam_scene: LD00 != LD01, the LD00 repeat bitwise, the final cam_scene frame bitwise equal to (2)'s; (4) Pipeline holds no checkpoint, graph or cache entry",
+   "recorded": "n_recordings of the native frame program and of the integrated frame program after the checks, after warm-up and after the measured blocks; torch allocated / reserved; exclusivity (timing_r114.exclusive) before and after; nvidia-smi clocks, power, temperature, pstate, throttle reasons, memory before and after; versions and driver",
+   "after_measurement": "checks (1) and (4) repeated"
+  },
+  "validity": "the campaign is objectively INVALID if exclusivity fails before or after, an untimed check fails, a frozen program records during the measured blocks, or the process fails; an invalid record is preserved with its cause and is not replaced without owner review",
+  "statistic": "per label median (and p10 / p90 / p95 / p99 / max, fraction above 1.5 x median); A / A = median(A1) / median(A0); overhead = median(B) / median(A0); difference = median(B) - median(A0) in ms (the WL117 definitions, A0 = the native reference label)",
+  "confidence_interval": "decision: percentile 95 % interval of the ratio of medians over 2,000 bootstrap draws resampling the 120 measured BLOCKS with replacement (each draw keeps a block's A0, A1 and B together; numpy default_rng(seed('timing', 8, 2, 0))); reported, non-decision: the original WL117 unit-level resampling (each label's 120 samples resampled independently, same draws and generator)",
+  "decision": {
+   "INCONCLUSIVE_noise": "A / A upper95 > 1.05",
+   "QUALIFIED": "A / A upper95 <= 1.05 and overhead upper95 <= 1.05",
+   "FAIL": "A / A upper95 <= 1.05, overhead lower95 > 1.05 and difference > 0.10 ms (a resolved overhead regression)",
+   "INCONCLUSIVE_precision": "otherwise (the original absolute 0.10 ms clause is reported but does not qualify: stricter than WL117)"
+  },
+  "dev_smoke": "before the freeze-commit of the scripts' final form: 2 warm-up + 6 measured blocks with seeds from the 'dev' family ('dev', 9, 0, b); mechanics only, labeled, never evidence"
+ },
+ "readiness": {
+  "NATIVE_TRANSPORT_PRESERVATION_AMENDED": "QUALIFIED if RAW_OVERHEAD_POINT is QUALIFIED (the other 11 points and every functional native test keep their WL117 PASS); NOT_SUPPORTED if it is FAIL; INCONCLUSIVE otherwise",
+  "EXPERIMENTAL_INTEGRATION_READINESS_AMENDED": "WL117's frozen mapping with UPSTREAM_SYNCHRONIZATION and NATIVE_TRANSPORT_PRESERVATION replaced by their amended dispositions; every other input unchanged (INFORMATION_CONTRACT QUALIFIED, INTEGRATED_EXECUTION QUALIFIED, all tests passed, U / G / T eligible)",
+  "unchanged": "COST_BUDGET NOT_MET; PRODUCTION_ADOPTION NOT_DECIDED_IN_THIS_BATCH; the gen117 recompile limit and the SSS geometry-edit re-recording stay explicit dynamic-session limitations (readiness is not dynamic-renderer qualification)"
+ },
+ "do_not": "no runtime / weight / descriptor / sampling / threshold / criterion change; no repeated timing; no newer upstream snapshot; no Main repair; no merge or push to Main; no successor"
+}
