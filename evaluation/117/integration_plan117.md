@@ -85,6 +85,8 @@ A minimal, self-contained reconstruction package. It is a copy of exactly these 
 
 ## 8. Candidate eligibility (frozen rule; `analysis__analysis.json` → `candidate_eligibility`)
 
+*Readiness statement below is the original WL117 result; after the owner-approved amendment the readiness is READY_FOR_REVIEW (§9).*
+
 | component | information | execution | utility (SSS / LR3) | safety | VRAM peak (single mode) | eligible | recorded limitations (not blockers) |
 |---|---|---|---|---|---|---|---|
 | pipeline + RAW default | qualified | all tests pass | — | — | native 3.1–3.5 GB | yes | — |
@@ -104,3 +106,72 @@ A minimal, self-contained reconstruction package. It is a copy of exactly these 
 3. G / T behind an experimental flag.
 
 Each step is followed by the focused regression of §5.
+
+## 9. Amendment (Targeted Qualification Closure): concrete proposal for review
+
+**Status.** After the owner-approved amendment, the readiness verdict is READY_FOR_REVIEW (worklog §Amendment). Production adoption is not decided. No merge has been made. Main integration is a separate owner decision.
+
+| item | proposal |
+|---|---|
+| source | `Denoise_Reconstructor` at `18d94c94`. This is the tested implementation; the runtime / reconstruction code is unchanged since, and later commits are evidence and documentation only |
+| target | `ecro_lr3_adapter` HEAD `be08e0bd`, as observed on 2026-12-04 (origin and the Main host). `experiments/ecro_rt117` (`66ed57ef`) and the ten dependency trees are unchanged since `d00221f2`; re-check at merge time |
+
+**Already shared** (identical trees on both branches; nothing to bring):
+- `ecro_rt117`, `ecro86`, `ecro_dyn101`, `ecro_fd114`, `ecro_lr3_102`, `ecro_lr3_114a`, `ecro_material100`, `ecro_sr115`, `ecro_sss112`, `ecro_sss113`, `fnto_compiled81`, `fnto_compiled83`.
+
+**To bring:** the Denoising modules the pipeline actually loads (runtime import closure on the Main host, plus the lazily imported Triton kernels).
+
+| directory | files |
+|---|---|
+| `ecro_rep117` | `pipe_r117.py`, `rtsss_r117.py`, `rtlr3_r117.py`, `common_r117.py` (path constants only; to become package configuration) |
+| `ecro_rep116a` | `recon_r116a.py`, `kern_r116a.py`, `acq_r116a.py`, `common_r116a.py` |
+| `ecro_rep116` | `recon_r116.py`, `desc_r116.py`, `stageB_lr3_r116.py`, `stageB_r116.py`, `views_r116.py` (camera records only), `common_r116.py` |
+| `ecro_rep115` | `recon_r115.py`, `surf_r115.py`, `rt_r115.py`, `lr3_r115.py`, `common_r115.py` |
+| `ecro_rep114` | `recon_r114.py`, `rt_r114.py`, `common_r114.py` |
+| `ecro_rep113` | `core113.py` |
+| `ecro_recon111` | `recon_r111.py`, `kern_r111.py`, `common_r111.py` |
+| `ecro_recon111a` | `recon_r111a.py`, `common_r111a.py` |
+| `ecro_denoise105` | `cameras105.py` |
+
+- Recommended consolidation: one experimental package with these functions and no `common_r11x` path chains, bitwise-tested against the originals.
+- **Checkpoints** (sha256 in `auth__auth.json`):
+  - `U_r<k>` / `U_LR3_r<k>` (WL115);
+  - `{G,T}_r<k>` / `{G,T}_LR3_r<k>` (WL116);
+  - D only as a research control.
+
+**Dependencies:**
+- `rest_rt117_venv`: torch 2.8.0+cu128, triton-windows 3.4.0.
+- Mitsuba 3.9.1 / Dr.Jit 1.5.0 (`external/mi39_dyn101`).
+- The LR3 scene data. Fused kernels need Triton.
+
+**Interface changes on Main** (§3):
+- the camera as an optional frozen-program input. Existing calls are unchanged, and the native frame stays bitwise (amendment C);
+- the `(geometry_rev, transport_rev)` revision;
+- read-only table access.
+
+**Activation:**
+- RAW is the default. Bitwise native; +3.7 % at LR3 640 × 360 / 1 spp through the pipeline object, 0.999 for the frame program alone.
+- U / G / T are opt-in experimental modes, with G / T labeled cost-unqualified.
+- D is not user-facing.
+- `release()` frees everything.
+
+**Collision risks:**
+- Branch-local numbering: `evaluation/114`–`117` and the same-numbered worklogs exist on both branches with different content.
+- Living documents differ between the branches.
+- Bring code and checkpoints only, never `docs/`, `evaluation/` or `results/`.
+- Denoising evidence stays on `Denoise_Reconstructor`, or moves to a namespaced location only by a separate decision.
+
+**Known runtime limitations, to keep documented:**
+- `gen117`'s recompile limit (~8 geometry states per process).
+- The SSS geometry-edit re-recording (~1.2 s first frame).
+- LR3 is static only.
+- Main's T3 / T8 cross-GPU reference failures (inherited).
+- G / T cost (1.55 / 1.78 × U subsystem).
+
+**Post-merge checks:**
+- Re-run, on the merged tree on the Main host, `test117_lr3` (T1–T8, expecting the inherited T3 / T8 FAIL with unchanged values) and `bench117_rep`.
+- Re-run `test_r117` (RAW bypass, RNG, camera cycling, cache contract, mode switching, resolution change, release).
+- Re-run `amend_qc/upint_qc.py` (integrated = native bitwise).
+- Run one RAW-overhead spot check with `amend_qc/rawqc_qc.py`.
+
+**Rollback:** RAW mode is the native path. The change set is additive, so reverting the integration commit removes it, and the runtime is untouched.

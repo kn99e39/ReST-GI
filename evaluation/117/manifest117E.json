@@ -179,6 +179,153 @@
   "vram__per_candidate.json": {
    "sha256": "2f37df922da1f4367fc1f031fd9771de0731cbc55a2ee5add265045c16505e7e",
    "label": "post hoc per-candidate VRAM measurement (vram_r117), one process per scene / resolution / mode"
+  },
+  "amendQC__A__main_bench117_rep.json": {
+   "sha256": "2f4b6c85b2220d0cb58eafda529bc9dbf92587851248c483798b501e7a103870",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/A/main_bench117_rep.json",
+   "evidence_sha256_on_main": "b4c74e32269dcf970405639f83d1f5d8fae524ed602d63abfa05c3c584827fcf"
+  },
+  "amendQC__A__main_test117_lr3.json": {
+   "sha256": "bf9459a6563d670d7b8dff9e67765fe513d76689efa483ff1b77f4b57d97cd79",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/A/main_test117_lr3.json",
+   "evidence_sha256_on_main": "7c853b8cc81412aa9f84bbca33182a6f0a4676a7808a6b1bb16e4e06ac97dfe2"
+  },
+  "amendQC__B__main_bench117_rep.json": {
+   "sha256": "fcfbca972c045eb794d755d24884f3ac105ceda008bd0b9995c7669ad24b247b",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/B/main_bench117_rep.json",
+   "evidence_sha256_on_main": "ea438483ef40f266efb0099b0647c67f29cd7fac67ee7a4f9866b54522148773"
+  },
+  "amendQC__B__main_test117_lr3.json": {
+   "sha256": "8127744937b2bffbaa2456edaddbca13dff6ae5380c25f68bf6e777c9b0f4a3c",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/B/main_test117_lr3.json",
+   "evidence_sha256_on_main": "bca4dba0c53a7bb62ccadbd6f13e03d42485466806c4b429497351ef82841ae4"
+  },
+  "amendQC__analysis_qc.json": {
+   "sha256": "c589533219b28ff6f52e5dafa4aaae9ecc1363d0427c227a6441bfc2c7522156",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/analysis_qc.json",
+   "evidence_sha256_on_main": "5afe41c18ad74e85be59cb93483444ea6cfc4ccf7469bd0170947b498355d0ba"
+  },
+  "amendQC__dev__rawqc_lr3_dev.json": {
+   "sha256": "8202ec7faa5ca399f409672f3e83a8001759df7e34b3263a0760e327b43a2b36",
+   "label": "WL117 Amendment (Targeted Qualification Closure); development smoke, never evidence",
+   "normalized": "CRLF -> LF"
+  },
+  "amendQC__evidence_sha256_qc.json": {
+   "sha256": "bb3b7d480f8c1d8a74ba9aafc26330f316d138a12bc0e8e8be308f62ec988929",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/evidence_sha256_qc.json",
+   "evidence_sha256_on_main": null
+  },
+  "amendQC__rawqc_lr3.json": {
+   "sha256": "a69ca05df0864545cf6d7d39666aebabde6e3f75b55984c26e1d367e7f2b1ba4",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/rawqc_lr3.json",
+   "evidence_sha256_on_main": "a9dd7702d3fe1e6b2173173384ef2349c4408b660fd4bf7b0532661d1af17ae4"
+  },
+  "amendQC__trees__d00221f2_experiments.json": {
+   "sha256": "2ea50206b0b4f5cc3834cbfd056f047093359c3e89667a358714200665470d53",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/trees/d00221f2_experiments.json",
+   "evidence_sha256_on_main": "2ea50206b0b4f5cc3834cbfd056f047093359c3e89667a358714200665470d53"
+  },
+  "amendQC__trees__deployed_ecro_rt117.json": {
+   "sha256": "3374feacd50a2caca700c4a0cb9262ec3242b4bd81bbb42cf7ab15e087d0a2b8",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/trees/deployed_ecro_rt117.json",
+   "evidence_sha256_on_main": "3374feacd50a2caca700c4a0cb9262ec3242b4bd81bbb42cf7ab15e087d0a2b8"
+  },
+  "amendQC__up_A1_lr3.json": {
+   "sha256": "12eee680395b5f17c6b5a5dbfeeb2ac3c10329522ed9cd6131d7ed89843813fe",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/up_A1_lr3.json",
+   "evidence_sha256_on_main": "15eb3555e5b7bc833682f8637d1cb7fc3f9a4d58a76b8b388e1d1a2db7190fce"
+  },
+  "amendQC__up_A1_sss.json": {
+   "sha256": "d9260b31a0bc0162c518f76ef3e0a3cfa96c2f8e4f5aa4f61b3d9bfc79345635",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/up_A1_sss.json",
+   "evidence_sha256_on_main": "3f8ab81dfc016cf45aa5acc2126f73371a0cd05224ee1f80d78e0e774bdf21b6"
+  },
+  "amendQC__up_A2_lr3.json": {
+   "sha256": "b50af2665e52cc5bebbf542b4bfb4357d8f307ffde1d2b5a6c824b2e0a552b97",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/up_A2_lr3.json",
+   "evidence_sha256_on_main": "9ff65ec574a04e5ba5e07bb007d846b0a932e48c20b143cd132a0ea11c407882"
+  },
+  "amendQC__up_A2_sss.json": {
+   "sha256": "3a46ed101c5622969c297f62942c4eafd73e00ac8ec1f27d5fc2b64a467a0d4d",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/up_A2_sss.json",
+   "evidence_sha256_on_main": "3ca0993c3e71f1258e6f0048eed21cc43af389ee06504d70648cf7f766651b44"
+  },
+  "amendQC__up_B1_lr3.json": {
+   "sha256": "72d3ee661909d4f449523dc256b07f613816ec246ce273d9f22a0dc45152510d",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/up_B1_lr3.json",
+   "evidence_sha256_on_main": "fc1e80b2ff9d71d7884e3f69acf7dc98c6fd61fbef674fa868a53e4af38f3fdc"
+  },
+  "amendQC__up_B1_sss.json": {
+   "sha256": "9ef9454561cc6a62d74608ed639ea7271d922cf1f5cacc33e40d93b959c5f6fb",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/up_B1_sss.json",
+   "evidence_sha256_on_main": "ab64a650321b1a8101a61966dd79bdd52cf7129295afc8ccdb381c2e5fadda49"
+  },
+  "amendQC__up_B2_lr3.json": {
+   "sha256": "b702f0750d391ca3f8ca94c9659f57a30f4867fd28ca9d7b753fc6258728b85d",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/up_B2_lr3.json",
+   "evidence_sha256_on_main": "d091a5ad70617d3860976a73f14207c3225098765356896ef1a47eff020c3fcb"
+  },
+  "amendQC__up_B2_sss.json": {
+   "sha256": "13a6f0fa96ea9bd97db742e0c5031f943ca72b6490d9fd4c80de6ba4da090938",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/up_B2_sss.json",
+   "evidence_sha256_on_main": "7885d233a7ddb9d22932a3d1638356e808458b217f0a8392a6249253fbf932e1"
+  },
+  "amendQC__upint_qc.json": {
+   "sha256": "976abdcc9073080b91e9aebfbe7daca9ef1466438bb6ced01a90260473fb8e7e",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/upint_qc.json",
+   "evidence_sha256_on_main": "35f5a4b6862a4edb4e9046f79cee499ef4fc5a4cb2421301be245eab9a63b478"
+  },
+  "amendQC__verdict_qc.json": {
+   "sha256": "16b4304f8824f7c6cb02dd1f38234eddcfee671e24be528c6f5bd68864d99d21",
+   "label": "WL117 Amendment (Targeted Qualification Closure)",
+   "normalized": "CRLF -> LF",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/amend_qc/verdict_qc.json",
+   "evidence_sha256_on_main": "7b71201901ce5006a43203b17540929f69902d34183fb8e6399f6fcb168b6b7f"
+  },
+  "amendQC_raw_overhead_lr3_640x360_1spp.png": {
+   "sha256": "c9e67fee20628f29881afa6139a624a1903165da51df906a9b2242774a537893",
+   "label": "WL117 Amendment (Targeted Qualification Closure); reviewer figure (figs_qc.py)"
   }
+ },
+ "amendment_qc": {
+  "protocol": "experiments/ecro_rep117/protocol/rep117_amendment_qc.json",
+  "frozen_commit": "32ce7c78",
+  "protocol_sha256": "34a74a59e8e920da...",
+  "scripts_commit": "18d94c94",
+  "large_dumps_on_main": "up_{A1,A2,B1,B2}_{lr3,sss}.npz (about 0.6 GB each for LR3) stay on the Main host; hashes in amendQC__evidence_sha256_qc.json"
  }
 }

@@ -1,0 +1,326 @@
+{
+ "dev": true,
+ "protocol_sha256": "34a74a59e8e920da1bd8aa9e788650a5deb35089de1870680e1e384ee740ed67",
+ "script_sha256": "b689de13cd3ad09d4cdf11e4ea4c06795d4a9d108d4ee0d7f09536744461695d",
+ "gate": {
+  "waited_s": 2.248516798019409,
+  "state": {
+   "util_median": 0.0,
+   "other_python": [],
+   "ok": true,
+   "gpu": "0, 2610, 14801, 55.86, 35, 691"
+  }
+ },
+ "versions": {
+  "mitsuba": "3.9.1",
+  "drjit": "1.5.0",
+  "freeze": true,
+  "mi_dir": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101",
+  "torch": "2.8.0+cu128",
+  "cuda_torch": "12.8",
+  "numpy": "1.26.4",
+  "python": "3.11.9",
+  "host": "\uc288\ubc1c\ucef4\ud4e8\ud130",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "vram_gib": 15.92,
+  "cc": "12.0",
+  "tf32_matmul": false,
+  "nvidia_smi": "610.88, 3 %, 3463 MiB"
+ },
+ "camera": {
+  "scene_record": {
+   "origin": [
+    0.276962012052536,
+    1.0179500579833984,
+    -5.192920207977295
+   ],
+   "target": [
+    -0.16074499487876892,
+    0.9892512578517199,
+    -4.294260203838348
+   ],
+   "up": [
+    -0.012566800229251385,
+    0.9995880126953125,
+    0.025801099836826324
+   ],
+   "fov_deg": 50.0
+  },
+  "to_world": [
+   [
+    0.8990300297737122,
+    -0.012566800229251385,
+    -0.43770700693130493,
+    0.276962012052536
+   ],
+   [
+    -3.107760049303465e-09,
+    0.9995880126953125,
+    -0.02869880013167858,
+    1.0179500579833984
+   ],
+   [
+    0.4378870129585266,
+    0.025801099836826324,
+    0.8986600041389465,
+    -5.192920207977295
+   ],
+   [
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ]
+  ],
+  "LD00": {
+   "origin": [
+    -1.2792134760502245,
+    1.8097459938350546,
+    -0.47346967979154986
+   ],
+   "target": [
+    -1.3435405253203865,
+    0.010619880947268645,
+    -2.1961956950758745
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "fov_deg": 43.88613789040029
+  },
+  "LD01": {
+   "origin": [
+    -4.891339088819663,
+    0.5793932395108122,
+    -2.50662231146061
+   ],
+   "target": [
+    -1.4156122557605286,
+    0.24203201797786073,
+    -1.7423313609645148
+   ],
+   "up": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "fov_deg": 47.58105661522123
+  }
+ },
+ "checks_before": {
+  "program_scene_sensor_vs_native": {
+   "bitwise": true,
+   "max_abs": 0.0,
+   "component_mean_rel_max": 0.0
+  },
+  "pipeline_raw_scene_camera_vs_native": {
+   "bitwise": false,
+   "max_abs": 0.2772495150566101,
+   "component_mean_rel_max": 1.3016679173638579e-05
+  },
+  "raw_resources_empty": true,
+  "camera_LD00_differs_LD01": true,
+  "camera_LD00_repeat_bitwise": true,
+  "camera_return_to_scene_bitwise": true,
+  "ok": true
+ },
+ "recordings_after_checks": {
+  "native_frame": {
+   "1": 1
+  },
+  "integrated_frame": {
+   "(1, True)": 2
+  }
+ },
+ "torch_before": {
+  "allocated_mb": 750.28955078125,
+  "reserved_mb": 2316.0
+ },
+ "excl_before": {
+  "util_median": 0.0,
+  "other_python": [],
+  "ok": true,
+  "gpu": "0, 525, 7001, 38.19, 34, 3573"
+ },
+ "smi_before": {
+  "clocks.sm": "525",
+  "clocks.mem": "7001",
+  "clocks.max.sm": "3090",
+  "temperature.gpu": "34",
+  "power.draw": "38.19",
+  "power.limit": "360.00",
+  "pstate": "P3",
+  "utilization.gpu": "0",
+  "memory.used": "3573",
+  "clocks_event_reasons.active": "0x0000000000000000"
+ },
+ "recordings_after_warm_up": {
+  "native_frame": {
+   "1": 2
+  },
+  "integrated_frame": {
+   "(1, True)": 2
+  }
+ },
+ "recordings_after_measured": {
+  "native_frame": {
+   "1": 2
+  },
+  "integrated_frame": {
+   "(1, True)": 2
+  }
+ },
+ "smi_after": {
+  "clocks.sm": "420",
+  "clocks.mem": "7001",
+  "clocks.max.sm": "3090",
+  "temperature.gpu": "34",
+  "power.draw": "35.15",
+  "power.limit": "360.00",
+  "pstate": "P3",
+  "utilization.gpu": "0",
+  "memory.used": "3573",
+  "clocks_event_reasons.active": "0x0000000000000000"
+ },
+ "excl_after": {
+  "util_median": 0.0,
+  "other_python": [],
+  "ok": true,
+  "gpu": "0, 247, 7001, 35.50, 34, 3573"
+ },
+ "torch_after": {
+  "allocated_mb": 750.28955078125,
+  "reserved_mb": 2316.0
+ },
+ "checks_after": {
+  "program_scene_sensor_vs_native": {
+   "bitwise": true,
+   "max_abs": 0.0,
+   "component_mean_rel_max": 0.0
+  },
+  "pipeline_raw_scene_camera_vs_native": {
+   "bitwise": false,
+   "max_abs": 0.4694317579269409,
+   "component_mean_rel_max": 8.717210710829093e-06
+  },
+  "raw_resources_empty": true,
+  "ok": true
+ },
+ "blocks": [
+  {
+   "block": 0,
+   "phase": "warm",
+   "order": [
+    "A0",
+    "A1",
+    "B"
+   ],
+   "seed": 1177900000,
+   "A0": 6.503700002213009,
+   "A1": 0.7714999956078827,
+   "B": 0.7920000061858445
+  },
+  {
+   "block": 1,
+   "phase": "warm",
+   "order": [
+    "A0",
+    "B",
+    "A1"
+   ],
+   "seed": 1177900001,
+   "A0": 0.6809999904362485,
+   "B": 0.7043000077828765,
+   "A1": 0.6717000069329515
+  },
+  {
+   "block": 2,
+   "phase": "measured",
+   "order": [
+    "B",
+    "A0",
+    "A1"
+   ],
+   "seed": 1177900002,
+   "B": 0.7504999957745895,
+   "A0": 0.7066999969538301,
+   "A1": 0.7379000016953796
+  },
+  {
+   "block": 3,
+   "phase": "measured",
+   "order": [
+    "A0",
+    "B",
+    "A1"
+   ],
+   "seed": 1177900003,
+   "A0": 0.7149000011850148,
+   "B": 0.7518000056734309,
+   "A1": 0.6971999973757192
+  },
+  {
+   "block": 4,
+   "phase": "measured",
+   "order": [
+    "A0",
+    "A1",
+    "B"
+   ],
+   "seed": 1177900004,
+   "A0": 0.6778999959351495,
+   "A1": 0.6499000010080636,
+   "B": 0.6951000104891136
+  },
+  {
+   "block": 5,
+   "phase": "measured",
+   "order": [
+    "A1",
+    "B",
+    "A0"
+   ],
+   "seed": 1177900005,
+   "A1": 0.6857999978819862,
+   "B": 0.7007999956840649,
+   "A0": 0.6951000104891136
+  },
+  {
+   "block": 6,
+   "phase": "measured",
+   "order": [
+    "B",
+    "A1",
+    "A0"
+   ],
+   "seed": 1177900006,
+   "B": 0.716800001100637,
+   "A1": 0.6885000038892031,
+   "A0": 0.6926999922143295
+  },
+  {
+   "block": 7,
+   "phase": "measured",
+   "order": [
+    "A1",
+    "A0",
+    "B"
+   ],
+   "seed": 1177900007,
+   "A1": 0.7052000000840053,
+   "A0": 0.6953999982215464,
+   "B": 0.7092000014381483
+  }
+ ],
+ "seconds": 11.23390959999233,
+ "validity": {
+  "exclusive_before": true,
+  "exclusive_after": true,
+  "checks_before_ok": true,
+  "checks_after_ok": true,
+  "no_recording_during_measured": true
+ },
+ "valid": true
+}

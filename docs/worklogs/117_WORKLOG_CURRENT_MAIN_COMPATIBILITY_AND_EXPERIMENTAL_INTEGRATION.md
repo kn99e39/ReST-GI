@@ -626,3 +626,149 @@ The analysis read fixes, the post hoc diagnostics, the per-candidate VRAM run, t
 **Evidence:** `C:/Projects/rep117/repo/results/ecro_rep117` on the Main host. `evidence_sha256.json` lists 149 evidence files and the labeled pre-freeze development files.
 
 **Reviewer package:** [evaluation/117](../../evaluation/117/README.md), with provenance and hashes in `manifest117E.json`.
+
+---
+
+## Amendment — Targeted Qualification Closure (2026-12-04)
+
+Append-only; everything above is unchanged and its verdicts remain the original WL117 record.
+
+**Owner decisions** (brief "WL117 Amendment: Targeted Qualification Closure", 2026-12-04):
+1. Replace the integration-specific requirement that every historical upstream test pass with a same-environment native-versus-imported regression qualification. The original outcomes are preserved, and a failed native reference test is never read as a correctness success.
+2. Run one prospectively specified, isolated timing campaign for the single unresolved RAW-overhead point, under the unchanged 1.05 limits, with no repetition.
+3. Main integration remains a separate owner decision. No merge.
+
+**Frozen before any evidence.**
+- Protocol `protocol/rep117_amendment_qc.json` (commit `32ce7c78`, sha256 `34a74a59…`; the base protocol `rep117.json` is unchanged).
+- Scripts in `amend_qc/` (`18d94c94`; the tested deployment).
+- A development smoke ran 2 + 6 'dev' blocks and one dump per scene. It checked mechanics only and is not evidence (`amendQC__dev__rawqc_lr3_dev.json`).
+- After the evidence, only the figure and package helpers were added (`c60a66bc`).
+
+### A. Same-environment upstream qualification
+
+**Trees.**
+- **A (native):** a pristine read-only git archive of `d00221f2` at `C:/Projects/rep117a/up`. After the runs, all 2,015 files of `experiments/` still match the commit's git blobs. `results/` and `external/` are read-only junctions to Main's own working-tree artifacts.
+- **B (imported):** the Denoise_Reconstructor deployment at `18d94c94`. `experiments/ecro_rt117` (24 files) matches tree `66ed57ef`.
+- **Main now:** HEAD `be08e0bd` (origin and the Main host). `ecro_rt117` and the ten dependency trees are unchanged since `d00221f2`.
+
+**Environment identity, A = B:**
+
+| item | value |
+|---|---|
+| loaded modules | 7 (LR3) and 22 (SSS), LF-normalized bytes identical; none loaded from outside each root |
+| Mitsuba / Dr.Jit build files | identical |
+| versions | Mitsuba 3.9.1, Dr.Jit 1.5.0, torch 2.8.0+cu128, Python 3.11.9 |
+| hardware | RTX 5080, driver 610.88 |
+
+**Inputs, A = B (sha256):**
+
+| input | sha256 |
+|---|---|
+| VDEN F_10202 | `3efd1573…` |
+| LR3 geometry | `03090930…` |
+| scene XML | `bd062579…` |
+| WL114C stored table | `e7db8e56…` |
+| WL114C readout h0 / h1 | `8167019d…` / `7c8c36ac…` |
+| CAR1 | `816f5c5d…` |
+
+**Main's own tests, run from each tree:**
+
+| test | A (native) | B (imported) | value (A / B) |
+|---|---|---|---|
+| T1 geometry, T2 relation, T4 tables / factors, T5 graphs, T6 linearity, T7 frames | PASS | PASS | — |
+| T3 source vs WL114C stored (3090) | **FAIL** | **FAIL** | rel L1 1.6842e-4 / 1.6842e-4 (identical) |
+| T8 512-spp readout vs WL114C | **FAIL** | **FAIL** | e1 1.3782e-3 / 1.3782e-3, e2 1.0779e-4 / 1.0779e-4, hl 1.1064e-4 / 1.1063e-4 |
+| bench117_rep CAR1 (B1 vs B3 equivalence) | PASS | PASS | its frozen frame A = B bitwise |
+
+The hl value differs only because the HIGH readout is nondeterministic in native repeats too.
+
+**Direct native-vs-imported comparison** (frozen rule: bitwise where the native repeat is bitwise, else Main's frozen tolerance of the quantity class).
+- **LR3 (49 quantities).**
+  - 31 are bitwise across native repeats and A vs B: geometry; relation; both T3 sources (GPU and eager numpy); B2 factors and table; B2 frozen and eager frames; T8 E1 / E2; the PCG32 probe.
+  - 18 are nondeterministic in native repeats themselves: the gen117-compiled B3 factors and tables, graph tables, linearity tables, B3 frames, T8 HIGH and graph-runtime frames.
+  - For those 18, A vs B differs by the same amount as A vs A. For example, the B3 table rel L1 is 9.29e-8 vs 9.36e-8, frames 3.5e-8 vs 3.5e-8, factors ≤ 5.5e-7. That is 2–4 orders of magnitude inside Main's tolerances.
+- **SSS (16 quantities).**
+  - 8 are bitwise: relation, source, B1 outputs and table, `pcg_046` probe.
+  - 8 are nondeterministic (B3 outputs, table, frames) at 4–6e-8 in both A / A and A / B.
+- **Integrated execution (C), same process.**
+  - LR3: the integrated frame program fed the scene's sensor object equals Main's native frame bitwise (1 / 4 spp, two seeds).
+  - SSS: the integrated frame equals `frame_b3` bitwise.
+  - The complete pipeline RAW path is bitwise on SSS and ≤ 3.5e-5 component mean rel on LR3. There the scene camera record's `look_at` rebuilds the XML matrix only to float rounding.
+
+**Dispositions.**
+- **ORIGINAL_UPSTREAM_REFERENCE_TESTS = FAIL.**
+  - T3 and T8 fail identically in the pristine native runtime: a cross-GPU reference limitation of Main, not a correctness success.
+- **UPSTREAM_SYNCHRONIZATION_AMENDED = QUALIFIED.**
+  - Identities are authenticated, native output is preserved, there is no new failure, and no discrepancy lies outside the contract.
+
+### B. RAW-overhead campaign (LR3 640 × 360, 1 spp)
+
+**Workload.** It keeps the original WL117 definition: both paths render the scene's own camera, because Main's native LR3 frame program has no camera input.
+- **A0 / A1:** Main's native `LR3.frame` (identical work).
+- **B:** the complete integrated RAW path, `Pipeline.render` with the persistent sensor at the scene camera record and the same PCG launch state.
+
+**Design.** One exclusive process; no reconstruction resources. 10 warm-up and 120 measured blocks; each of the 6 orders appears exactly 20 times, shuffled.
+
+**Untimed checks** before warm-up and after the measured blocks:
+- program vs native: bitwise;
+- pipeline vs native: ≤ 2.6e-5 component mean rel;
+- camera identity: LD00 ≠ LD01, the LD00 repeat bitwise, the return to the scene camera bitwise;
+- RAW resources empty.
+
+**Integrity.**
+- Exclusive before and after.
+- No frozen-program recording during the measured blocks: the native program recorded once more during warm-up, and the integrated program held 2 recordings throughout.
+- Torch allocation unchanged at 750 MB.
+- GPU at 39 °C, no throttle reasons.
+
+| label | median | p10 | p90 | p99 | max |
+|---|---|---|---|---|---|
+| A0 native | 0.6636 ms | 0.640 | 0.696 | 0.820 | 0.919 |
+| A1 native | 0.6701 ms | 0.644 | 0.708 | 0.806 | 0.848 |
+| B integrated RAW | 0.6878 ms | 0.662 | 0.719 | 0.767 | 0.777 |
+
+| statistic | value | 95 % (block bootstrap, decision) | 95 % (original unit resampling) |
+|---|---|---|---|
+| A / A | 1.0099 | [0.996, 1.022] | [0.994, 1.023] |
+| B / A0 | **1.0365** | **[1.024, 1.045]** | [1.023, 1.045] |
+| difference | +0.0242 ms (+3.7 %) | — | — |
+
+- No bimodality: no sample above 1.5× its median ([figure](../../evaluation/117/amendQC_raw_overhead_lr3_640x360_1spp.png)).
+- **RAW_OVERHEAD_POINT = QUALIFIED:** A / A upper 1.022 ≤ 1.05, and overhead upper 1.045 ≤ 1.05.
+- The overhead is resolved but small (lower bound 1.024 > 1): about 24 µs of pipeline dispatch and camera-record lookup in the complete RAW path. WL117's original point measured the frame program alone (0.999).
+- **NATIVE_TRANSPORT_PRESERVATION_AMENDED = QUALIFIED.** The other 11 points and every functional native test keep their WL117 PASS.
+
+### C. Readiness (WL117 mapping, only the two authorised dispositions substituted)
+
+| verdict | original WL117 | amended |
+|---|---|---|
+| UPSTREAM_SYNCHRONIZATION | INCONCLUSIVE | **QUALIFIED** (ORIGINAL_UPSTREAM_REFERENCE_TESTS: FAIL, inherited) |
+| NATIVE_TRANSPORT_PRESERVATION | INCONCLUSIVE | **QUALIFIED** (RAW_OVERHEAD_POINT: QUALIFIED) |
+| EXPERIMENTAL_INTEGRATION_READINESS | INCONCLUSIVE | **READY_FOR_REVIEW** |
+| PRODUCTION_ADOPTION | NOT_DECIDED_IN_THIS_BATCH | NOT_DECIDED_IN_THIS_BATCH |
+
+Unchanged:
+- INFORMATION_CONTRACT and INTEGRATED_EXECUTION: QUALIFIED.
+- RECONSTRUCTION_UTILITY: U, G and T SUPPORTED.
+- ABSOLUTE_QUALITY: U and G UNQUALIFIED (pre-existing), T QUALIFIED.
+- COST_BUDGET: NOT_MET.
+- QUALITY_PERFORMANCE: PARTIAL_PRACTICAL_GAIN.
+- U, G and T remain eligible.
+
+READY_FOR_REVIEW is experimental-integration readiness only. It is not production adoption and not dynamic-renderer qualification.
+
+**Limitations that stay documented:**
+- Main's T3 / T8 reference limitation (stored references from another GPU).
+- The `gen117` recompile limit after ~8 geometry states per process.
+- The SSS geometry-edit re-recording (~1.2 s first frame).
+- LR3 is static only.
+- G and T are cost-unqualified (1.15 missed).
+- The integrated RAW path costs +3.7 % at sub-millisecond LR3 frames.
+
+The concrete change-set proposal is in [integration_plan117.md](../../evaluation/117/integration_plan117.md) §9.
+
+**Reproducibility.**
+- Protocol `32ce7c78` (sha256 `34a74a59…`); scripts and tested deployment `18d94c94`; job `amend_qc/job_qc.cmd`.
+- Seeds: timing blocks `seed('timing', 8, 0, b)`, permutation `('timing', 8, 1, 0)`, bootstrap `('timing', 8, 2, 0)`.
+- Evidence: `C:/Projects/rep117/repo/results/ecro_rep117/amend_qc`, hashes in `amendQC__evidence_sha256_qc.json`. The dump arrays stay on the Main host.
+- Reviewer copies: `evaluation/117/amendQC_*`.

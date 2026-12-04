@@ -24,3 +24,18 @@ Reviewer package for [WL117 (Denoise_Reconstructor)](../../docs/worklogs/117_WOR
 | `evidence_sha256.json` | sha256 of every evidence file on the Main host (and the labeled pre-freeze development files) |
 | `gpu_watch_*.txt` | nvidia-smi samples during the evidence jobs |
 | `manifest117E.json` | provenance and sha256 of every file in this folder |
+
+## WL117 Amendment — Targeted Qualification Closure (append-only)
+
+| file | content |
+|---|---|
+| `amendQC__verdict_qc.json`, `amendQC__analysis_qc.json` | amended dispositions and the full analysis (per-quantity native-vs-imported comparisons, identities, upstream tests, integrated-vs-native, RAW-overhead statistics, readiness recomputation) |
+| `amendQC__A__*.json`, `amendQC__B__*.json` | Main's test117_lr3 (T1-T8) and bench117_rep outputs from the pristine native tree A (d00221f2) and the imported tree B |
+| `amendQC__up_{A1,A2,B1,B2}_{lr3,sss}.json` | dump metadata: loaded-module provenance, versions, Mitsuba / Dr.Jit build hashes, input hashes (the array files stay on the Main host) |
+| `amendQC__trees__*.json` | git blob lists used for the pristine-tree and import checks |
+| `amendQC__upint_qc.json` | integrated RAW frame program / pipeline RAW path vs Main's native frame programs (same process) |
+| `amendQC__rawqc_lr3.json` | the single RAW-overhead campaign: every block's timings, checks, recordings, exclusivity, GPU state |
+| `amendQC_raw_overhead_lr3_640x360_1spp.png` | raw timing distributions and paired differences |
+| `amendQC__dev__rawqc_lr3_dev.json` | development smoke (mechanics only; never evidence) |
+| `amendQC__evidence_sha256_qc.json` | sha256 of every amendment evidence file on the Main host |
+
