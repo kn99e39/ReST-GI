@@ -1,0 +1,104 @@
+{
+ "batch": "WL116A (Denoise_Reconstructor): TCK execution and information-acquisition optimization (suffix batch of WL116)",
+ "status": "frozen before the Stage B final equivalence measurement, before the Stage C equivalence and before any final timing / frontier evidence. Stage A (baseline recovery and attribution, commits 6449e90d / dbb4b958) was executed before this freeze and is reported as measured; Stage D, if its entry conditions hold, is declared append-only (approximation, information removed, expected effect, criteria) before it is implemented",
+ "parent": {
+  "worklog": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+  "protocol": "experiments/ecro_rep116/protocol/rep116.json",
+  "protocol_sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+  "frozen_commit": "a6d8b441",
+  "evidence": "evaluation/116; Main C:\\Projects\\rep116\\repo\\results\\ecro_rep116 (read-only input)",
+  "verdicts_preserved": "every WL116 verdict stands unchanged; ECRO_INCREMENTAL_UTILITY stays INCONCLUSIVE and is not re-decided by any WL116A result"
+ },
+ "host": "Main RTX 5080 16 GB, Windows 11 (owner decision: 'use Main'); one GPU process at a time for every timed or profiled step; batch VRAM budget <= ~12 GB at any time (watched every 30 s)",
+ "invariants": [
+  "TCK equations, invalid-hit rule (logA = 0 if either pixel has no valid sub-sample), the 3 passes (dilations 1 / 2 / 4) in order, reflect indexing, LOW / HIGH / TOTAL composition",
+  "every WL115 / WL116 checkpoint (U, G, T, D x 6 realizations x 2 scenes) loaded unchanged; no retraining in Stages B and C",
+  "SCF-9, material descriptor, scene-independent input contract, identity-relabeling invariance (inherited: the inputs are unchanged)",
+  "frozen ECRO transport (CAR1 / CAR2, VDEN F_10202), tables, sampling, depth, update and invalidation semantics; no change of the native renderer",
+  "descriptor semantics: R1 = learned events >= 2 readout at the primary vertex toward the camera, edir = BSDF-free direct irradiance with the fixed light-sampling contract, both on the 4 x 4 guide lattice"
+ ],
+ "generations": {
+  "historical": "U_original = WL115 run_u / GraphU; G/T/D_original = WL116 run_t / GraphT (recon_r116.modulate + recon_r111.spatial_fused) with desc_r116.Ctx116X.guide_pass_x / stageB_lr3_r116.guide_pass_x and recon_r116.field",
+  "exact_execution": "G/T/D_exec = the historical acquisition + recon_r116a.run_x / GraphX: the TNet forward unchanged up to (logits, beta), the tiled channels_last -> NCHW copy of the fp16 logits, and kern_r116a._atrous_tck (relation evaluated inside the filtering kernel, both components per program, explicit round-to-nearest single operations)",
+  "exact_acquisition": "G/T/D_exact = exact execution + acq_r116a.guide_pass_sss / guide_pass_lr3 with impl='fused': the WL116 Dr.Jit statements unchanged, fields by the Triton kernels _fz / _fstat (PyTorch's reduction orders) and the PyTorch tot / cnt reductions, eps on the device (impl='dev' = the torch field statements with eps on the device, reported as the intermediate step)",
+  "approximation": "conditional (Stage D); not implemented unless declared"
+ },
+ "stage_b": {
+  "first_realization": "_atrous_tck reading the channels_last fp16 logits in place (transpose=False): bitwise equal, 1.36 ms for the 3 passes on SSS 512^2 (development diagnosis devkern_r116a on the Stage A attribution inputs)",
+  "correction": "the one evidence-driven correction: a tiled Triton transpose (exact copy) of the logits to NCHW before _atrous_tck (0.64 ms incl. the copy on SSS 512^2; 2.17 ms at LR3 1280 x 720 against 39.7 ms for the historical modulate + filter)",
+  "equivalence_primary": "bitwise equality (torch.equal) of LOW' and HIGH' (hence TOTAL) between the exact-execution and the historical operator on identical inputs: (i) equiv_r116a synthetic: 96 stress cases (R = 1, 2; sizes 64 x 80, 129 x 257, 512 x 512, 360 x 640; random, HDR 1e-6..1e4 with zeros, invalid blocks and pixels, all-invalid, mixed coverage (large sigma), beta 0 / init / 5 / 50 / 1000, artificial transport seams, constant field), each with the relation field logA_r and the modulated logits of every pass (debug kernel executing the same jit statements) and every pass separately; (ii) equiv_r116a replay: every WL116 decision item (SSS sealed116 Y00-Y13, LR3 final116 LG00-LG11 incl. the two excluded views) at spp 1, 2, 4, 6, 8 (LR3 1, 2, 4, 8) x the 8 WL116 eval replicates x all 18 TCK checkpoints, plus beta bitwise and GraphX vs eager",
+  "tolerance_if_not_bitwise": "derived before the final measurement from the operation precision and native repeatability: per output pixel |delta| <= 1e-5 x (|y_historical| + 1e-3) (fp32 epsilon 1.2e-7 x the 3 x 25-tap depth of exponent and normalization operations, with margin), and every WL116 decision metric (ROI MSE) within a relative 1e-6 (Stage A native repeatability of the SSS frame: |delta frame| <= 6e-8, decision-metric relative change <= 5.5e-11). A non-bitwise case is investigated before qualification",
+  "decision_metric_preservation": "the per-replicate ROI metrics of the exact-execution outputs recomputed against WL116's stored eval items: equal (bitwise JSON) wherever the native frame repeats bitwise; otherwise within the tolerance above"
+ },
+ "stage_c": {
+  "candidates_exact": ["device-side eps (no host synchronization) in the field statistics", "fused Triton field statistics (no (m,3,H,W) stack, two kernels)", "the single acquisition pass of WL116 (one primary-ray pass for guides, R1 and edir) is kept; the R1 lookup already reuses the material path's patch / bin addresses"],
+  "not_exact_classified_for_stage_d": "any reuse of native radiance samples (random sub-pixel positions, sampled light, event semantics), of event-2 HIGH readouts for R1, of fewer lattice sub-samples, or of fewer emitter samples changes sample locations, sampling distribution, visibility evaluation, stochasticity or coverage information: approximation, never exact",
+  "equivalence_primary": "bitwise equality of every guide and descriptor tensor (keys, scf, normal, depth, valid_frac, alb, alb_std, x.feat / mu / sig / valid) between the exact-acquisition pass and the WL116 pass: SSS every dev and sealed116 view under CAR1, the edit views (E_geo1-4, E_lgt1-3) and their bases, sealed116 Y00-Y03 under CAR2; LR3 dev LD00-LD05 and final116 LG00-LG11 at 640 x 360 plus LD00 / LD01 at 512 x 512 and 1280 x 720; arms G (edir), T (edir, R1), D (edir, R1D)",
+  "tolerance_if_not_bitwise": "mu, sig: |delta| <= 1e-6 (log-luminance units); feat: relative 1e-6; valid: exact; the reconstruction from the fields then within the Stage B tolerance",
+  "invalidation": "descriptors depend on camera, geometry, lights and transport revision (R1); every camera-changing frame recomputes them; a geometry or light edit regenerates the transport (native, unchanged) and recomputes guides and descriptors; first use after invalidation is the measured camera-changing / edit cost (no cache beyond the frame); Triton first-launch compilation is measured separately from steady state",
+  "rng": "the acquisition pass draws no random number (deterministic lattice, fixed emitter samples): native frames rendered before and after an acquisition pass with the same seed must agree within the native repeatability (LR3 bitwise; SSS |delta| <= 6e-8)"
+ },
+ "workloads": {
+  "primary": ["SSS CAR1 512 x 512 (F0, cameras F0_V0 / F0_H1, the WL116 timing workload)", "LR3 640 x 360 (cameras LD00 / LD01)", "LR3 1280 x 720 (cameras LD00 / LD01)"],
+  "secondary": ["LR3 512 x 512", "SSS geometry edit SEQ_E_fresh_0 <-> SEQ_E_fresh_2 (E_geo1 camera) and light edit F0 <-> F0_L1 (F0_V0 camera)", "CAR2 (equivalence only)"],
+  "quality": "WL116's qualified decision views and eval items (SSS sealed116 14 / 14, LR3 final116 10 / 12 with LG00 / LG03 excluded), spp 1 / 2 / 4 / 6 / 8 (LR3 1 / 2 / 4 / 8); exact generations replay them bitwise; a Stage D approximation needs fresh sealed workloads and qualified references (declared in Stage D)"
+ },
+ "cost": {
+  "subsystem": "camera-changing reconstruction subsystem = guide pass incl. descriptors (camera alternates every call) + reconstruction (CUDA-graph replay incl. input copies); wall-clock with device synchronization at both boundaries; median over 30 interleaved shuffled rounds (5 warm-up rounds) in one exclusive process; the matched U is measured in the same interleaving",
+  "static": "camera and state fixed, guides and descriptors cached: native frame + reconstruction",
+  "edit": "SSS only (LR3 is static-only): native transport regeneration (CarState.regenerate, unchanged) + native frame + guide pass + reconstruction",
+  "e2e": "camera-changing E2E = native frame (spp) + subsystem; static E2E = native frame + reconstruction; edit E2E as above; frames at spp 1 / 2 / 4 / 6 / 8 timed in the same session",
+  "device": "device-time subsystem (Dr.Jit kernel history + CUDA-graph event span + torch busy time from nsys) reported as secondary engineering information, never as the budget quantity",
+  "budget": "subsystem(T realization) / subsystem(matched U) <= 1.15 (median ratio; bootstrap 95 % interval over rounds reported); primary scope SSS 512 x 512 and LR3 640 x 360; 1280 x 720 has its own scope; historical targets 5.66 / 5.44 / 14.49 ms are informative only, the ratio uses today's matched U"
+ },
+ "frontier": {
+  "quality": "per realization k: the GM over the qualified decision views of the replicate-mean primary RMSE (debiased MSE as WL116) at spp s; ratios between arms / spp are realization-paired GMs with Student-t 95 % intervals over the 6 realizations (analyze_r115.paired as WL116); important ROIs = WL116's (>= 3 views)",
+  "cost": "measured camera-changing E2E latency at the same spp (primary); static E2E (secondary); device-time E2E (engineering, labelled)",
+  "route_A": "quality-equivalent speedup: some measured T@s and comparator X@s' with T@s / X@s' primary RMSE hi95 <= 1.05, important ROIs hi95 <= 1.10, and E2E(T@s) <= 0.85 x E2E(X@s')",
+  "route_B": "cost-equivalent quality improvement: some measured T@s and X@s' with |E2E(T@s) / E2E(X@s') - 1| <= 0.05, T@s / X@s' primary RMSE GM <= 0.90 with hi95 < 1.0, important ROIs hi95 <= 1.10",
+  "comparators": "X in {U, raw native frames (R0)} on both scenes; optimized G for the ECRO increment; R3C (SSS) / R3U (LR3) as engineering anchors; no extrapolation outside measured spp; the owner's 10 / 15 / 20 ms budgets reported as available operating points, the native renderer's own latency reported separately"
+ },
+ "verdicts": {
+  "EXACT_EXECUTION": {
+   "QUALIFIED": "Stage B equivalence (bitwise, or the frozen tolerance) on (i) and (ii) and GraphX = eager, and the exact-execution reconstruction is faster than the historical one (median wall) at every primary workload",
+   "NOT_SUPPORTED": "equivalence fails after the one permitted diagnosis / correction",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "EXACT_ACQUISITION": {
+   "QUALIFIED": "Stage C equivalence (bitwise or tolerance) on every listed view and the TCK-added acquisition cost (guides_T - guides_U, median wall) is reduced by >= 20 % against the historical acquisition at every primary workload",
+   "NO_MATERIAL_GAIN": "equivalence holds but the reduction is < 20 % at some primary workload (scope listed)",
+   "NOT_SUPPORTED": "equivalence cannot be established",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "APPROXIMATE_ACQUISITION": {
+   "SUPPORTED": "Stage D executed; on fresh sealed workloads against T_exact: primary RMSE hi95 <= 1.05, every important ROI hi95 <= 1.10, |signed decision-ROI bias| <= 1 % and silhouette gradient ratio in [0.8, 1.2] (no new contract-C failure), and the camera-changing subsystem is lower than T_exact's",
+   "NOT_SUPPORTED": "primary lo95 > 1.05, or an important ROI lo95 > 1.10, or a new contract-C failure in >= 3 realizations",
+   "INCONCLUSIVE": "otherwise",
+   "NOT_EVALUATED": "the Stage D entry conditions do not hold (stated with the measured reason)"
+  },
+  "QUALITY_PRESERVATION": {
+   "SUPPORTED": "every generation used for a cost verdict is qualified (exact generations: WL116 decision metrics unchanged by the frozen criterion; an approximation only if APPROXIMATE_ACQUISITION SUPPORTED)",
+   "NOT_SUPPORTED": "an exact generation changes a decision metric beyond the tolerance, or the adopted approximation is NOT_SUPPORTED",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "COST_BUDGET": {
+   "MET": "a qualified T realization meets subsystem / matched U <= 1.15 on SSS 512 x 512 and on LR3 640 x 360",
+   "NOT_MET": "missed on SSS 512 x 512 or on LR3 640 x 360 by every qualified realization (per-workload scope reported, 1280 x 720 separately)",
+   "INCONCLUSIVE": "timing not clean (exclusivity failure) on a primary workload"
+  },
+  "QUALITY_PERFORMANCE": {
+   "SUPPORTED": "COST_BUDGET MET and QUALITY_PRESERVATION SUPPORTED",
+   "PARTIAL_PRACTICAL_GAIN": "QUALITY_PRESERVATION SUPPORTED, COST_BUDGET not MET, and Route A or Route B holds for optimized T against U or raw frames on at least one primary workload, or the budget is met on a subset of the tested workloads / resolutions (scope listed)",
+   "QUALITY_GAIN_COST_UNQUALIFIED": "QUALITY_PRESERVATION SUPPORTED and neither the budget nor any route holds",
+   "NOT_SUPPORTED": "QUALITY_PRESERVATION NOT_SUPPORTED",
+   "INCONCLUSIVE": "otherwise"
+  },
+  "MAIN_INTEGRATION_CANDIDACY": {
+   "READY_FOR_REVIEW": "EXACT_EXECUTION QUALIFIED, QUALITY_PRESERVATION SUPPORTED and COST_BUDGET MET (the practical-cost blocker of WL116 is removed); WL116's ECRO_INCREMENTAL_UTILITY (INCONCLUSIVE) is stated alongside and not re-decided",
+   "NOT_READY": "COST_BUDGET NOT_MET on SSS, or QUALITY_PRESERVATION NOT_SUPPORTED, or EXACT_EXECUTION NOT_SUPPORTED",
+   "INCONCLUSIVE": "otherwise",
+   "note": "readiness is never merge or adoption authorisation"
+  }
+ },
+ "do_not": ["modify or push Main's ecro_lr3_adapter, merge", "change ECRO weights, tables, sampling, depth, transport updates or the native renderer", "retrain or retune any checkpoint in Stages B / C", "change TCK equations, beta or the Gaussian compatibility in the exact tracks", "quantize or lower precision without classification", "tune an approximation on WL116's sealed evidence", "relax the 1.15 budget or any criterion after evidence", "introduce a reflectance relation, a variance-aware redesign, a new loss, C1 or temporal history", "start a successor, adopt or merge"]
+}
