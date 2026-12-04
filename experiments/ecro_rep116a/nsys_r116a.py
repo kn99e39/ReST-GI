@@ -68,7 +68,7 @@ def main(db, outp):
         while i > lim:
             s, e, name = rs[i]
             if s <= t <= e:
-                return name                             # latest-starting containing range = innermost
+                return name, s                          # latest-starting containing range = innermost (and its instance)
             i -= 1
         return None
     acts = []
@@ -81,13 +81,16 @@ def main(db, outp):
                 acts.append((start, end, corr, lab))
     gm = gpu_metrics(con, tb)
     per = defaultdict(lambda: {"busy_ns": 0, "n_act": 0, "kernels": defaultdict(int), "gm_sum": defaultdict(float), "gm_n": 0})
+    inst_busy = defaultdict(lambda: defaultdict(int))     # range name -> instance start -> busy ns
     unowned = 0
     for start, end, corr, nm in acts:
         a = api.get(corr)
-        name = owner(a[0], a[1]) if a else None
-        if name is None:
+        own = owner(a[0], a[1]) if a else None
+        if own is None:
             unowned += end - start
             continue
+        name, inst_start = own
+        inst_busy[name][inst_start] += end - start
         p = per[name]
         p["busy_ns"] += end - start
         p["n_act"] += 1
@@ -115,7 +118,10 @@ def main(db, outp):
             gmr = {k: v / p["gm_n"] for k, v in p["gm_sum"].items()}
             gmr["samples"] = int(p["gm_n"])
             gmr["dram_gb_est_total"] = (gmr.get("dram_read_pct", 0) + gmr.get("dram_write_pct", 0)) / 100.0 * PEAK_DRAM_GBS * p["busy_ns"] / 1e9
+        ib = sorted(inst_busy.get(name, {}).values()) + [0] * max(inst.get(name, 0) - len(inst_busy.get(name, {})), 0)
+        ib = sorted(ib) or [0]
         out[name] = {"instances": inst.get(name, 0), "device_busy_ms_total": p["busy_ns"] / 1e6, "gpu_metrics": gmr,
+                     "device_busy_ms_median": ib[len(ib) // 2] / 1e6,
                      "device_busy_ms_per_instance": p["busy_ns"] / n / 1e6, "host_ms_total": sum(hs) / 1e6,
                      "activities_per_instance": p["n_act"] / n, "host_ms_median": hs[len(hs) // 2] / 1e6,
                      "top_total_ms": sorted(((k, v / 1e6) for k, v in p["kernels"].items()), key=lambda kv: -kv[1])[:12]}
@@ -129,9 +135,12 @@ def main(db, outp):
     for comp, phs in comps.items():
         calls = next((phs[f]["instances"] for f in first if f in phs), None) or max(r["instances"] for r in phs.values())
         per_call[comp] = {"calls": calls, "device_busy_ms": sum(r["device_busy_ms_total"] for r in phs.values()) / calls,
+                          "device_busy_ms_median_sum": sum(r["device_busy_ms_median"] * max(round(r["instances"] / calls), 1)
+                                                           for r in phs.values()),
                           "host_ms": sum(r["host_ms_total"] for r in phs.values()) / calls,
                           "dram_gb_est": sum(r["gpu_metrics"].get("dram_gb_est_total", 0.0) for r in phs.values()) / calls,
                           "phases": {ph: {"device_busy_ms": r["device_busy_ms_total"] / calls, "host_ms": r["host_ms_total"] / calls,
+                                          "device_busy_ms_median": r["device_busy_ms_median"] * max(round(r["instances"] / calls), 1),
                                           "dram_read_pct": r["gpu_metrics"].get("dram_read_pct"),
                                           "dram_write_pct": r["gpu_metrics"].get("dram_write_pct"),
                                           "sm_issue_pct": r["gpu_metrics"].get("sm_issue_pct"),

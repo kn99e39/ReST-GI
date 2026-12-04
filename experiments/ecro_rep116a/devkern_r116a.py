@@ -83,15 +83,15 @@ def main(name, n):
            "tiled_transpose_exact": bool(torch.equal(ln, lt))}
     b0 = torch.zeros_like(beta)
     var = {"orig": lambda: RC.spatial_fused(L, Hh, R6.modulate(logits, beta, mu, sig, val)),
-           "x_cl": lambda: RX.tck_fused(L, Hh, logits, beta, mu, sig, val),
-           "x_nchw": lambda: RX.tck_fused(L, Hh, ln, beta, mu, sig, val),
+           "x_cl": lambda: RX.tck_fused(L, Hh, logits, beta, mu, sig, val, transpose=False),
+           "x_nchw": lambda: RX.tck_fused(L, Hh, ln, beta, mu, sig, val, transpose=False),
            "cvt_torch": lambda: logits.contiguous(),
            "cvt_tiled": lambda: cl2nchw(logits),
-           "x_tiled_total": lambda: RX.tck_fused(L, Hh, cl2nchw(logits), beta, mu, sig, val),
-           "x_norel_nchw": lambda: RX.tck_fused(L, Hh, ln, b0, mu, sig, val),
+           "x_tiled_total": lambda: RX.tck_fused(L, Hh, logits, beta, mu, sig, val, transpose=True),
+           "x_norel_nchw": lambda: RX.tck_fused(L, Hh, ln, b0, mu, sig, val, transpose=False),
            "plain_atrous_nchw_fp16": lambda: RC.spatial_fused(L, Hh, ln)}
     for blk in (128, 512):
-        var[f"x_nchw_block{blk}"] = (lambda b=blk: RX.tck_fused(L, Hh, ln, beta, mu, sig, val, block=b))
+        var[f"x_nchw_block{blk}"] = (lambda b=blk: RX.tck_fused(L, Hh, ln, beta, mu, sig, val, block=b, transpose=False))
     res["device_ms"] = {k: dev_ms(f, n) for k, f in var.items()}
     eq = {}
     for k in ("x_cl", "x_nchw", "x_tiled_total", "x_nchw_block128", "x_nchw_block512"):
