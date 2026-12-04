@@ -288,14 +288,14 @@ def transfer(an):
                 d = tstat(per) if len(per) >= 2 else {"gm": math.exp(per[0]), "lo95": math.exp(per[0]), "hi95": math.exp(per[0]), "n": 1}
                 d["per_realization"] = [math.exp(x) for x in per]
                 res[f"{f}|{roi}"] = d
-                if roi == "primary":
-                    worst_dev = max(worst_dev, max(abs(math.exp(x) - 1) for x in per))
-                    all_in = all_in and d["lo95"] >= 0.95 and d["hi95"] <= 1.05
+                # protocol 'criteria.transfer': every family, primary AND transport_boundary
+                worst_dev = max(worst_dev, max(abs(math.exp(x) - 1) for x in per))
+                all_in = all_in and d["lo95"] >= 0.95 and d["hi95"] <= 1.05
         r0 = [abs(np.mean([r["R0"]["total"]["primary"]["mse"] for r in cur[k]["replicates"]]) / np.mean([r["R0"]["total"]["primary"]["mse"] for r in his[k]["replicates"]]) - 1) for k in keys]
         out[scene] = {"items": len(keys), "families": res, "R0_max_rel_dev": float(max(r0))}
     cls = "TRANSFER_EXACT" if out and worst_dev <= 1e-3 else ("TRANSFER_PRESERVED" if out and all_in else ("TRANSFER_SHIFTED" if out else None))
     out["class"] = cls
-    out["worst_primary_rel_dev"] = worst_dev
+    out["worst_rel_dev_primary_and_transport_boundary"] = worst_dev
     an["transfer"] = out
     return cls
 
