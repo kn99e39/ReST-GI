@@ -113,7 +113,7 @@ def main(db, outp):
         gmr = {}
         if gm and p.get("gm_n", 0) > 0:
             gmr = {k: v / p["gm_n"] for k, v in p["gm_sum"].items()}
-            gmr["samples"] = p["gm_n"]
+            gmr["samples"] = int(p["gm_n"])
             gmr["dram_gb_est_total"] = (gmr.get("dram_read_pct", 0) + gmr.get("dram_write_pct", 0)) / 100.0 * PEAK_DRAM_GBS * p["busy_ns"] / 1e9
         out[name] = {"instances": inst.get(name, 0), "device_busy_ms_total": p["busy_ns"] / 1e6, "gpu_metrics": gmr,
                      "device_busy_ms_per_instance": p["busy_ns"] / n / 1e6, "host_ms_total": sum(hs) / 1e6,
@@ -141,7 +141,7 @@ def main(db, outp):
                                           "top": [(k, v / calls) for k, v in r["top_total_ms"][:6]]} for ph, r in phs.items()}}
     res = {"ranges": out, "per_call": per_call, "unowned_ms_total": unowned / 1e6, "n_activities": len(acts)}
     with open(outp, "w", encoding="utf-8") as f:
-        json.dump(res, f, indent=1)
+        json.dump(res, f, indent=1, default=float)
     print("NSYS_PARSED", len(out), "ranges;", len(acts), "activities; unowned ms", round(unowned / 1e6, 3))
 
 
