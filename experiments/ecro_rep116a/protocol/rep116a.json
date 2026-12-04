@@ -121,6 +121,14 @@
     "selection_rule": "a candidate is eligible for a declared Stage D only if on development views variant / exact debiased MSE GM <= 1.02 on primary and <= 1.05 on transport_boundary and on its HIGH component for T on both scenes where it applies, with no important ROI GM > 1.10; among eligible candidates the larger estimated acquisition saving is selected; if none is eligible, Stage D stops at the gate (APPROXIMATE_ACQUISITION = NOT_EVALUATED with the measured reason)",
     "cost_estimate": "from the Stage A / C per-lane attribution (Dr.Jit device time, field statistics), stated as an estimate until a reduced pass is implemented and timed"
    }
+  },
+  {
+   "id": "D2",
+   "date": "2026-12-04",
+   "status": "appended after the D1 probe result, before the diagnostic run; descriptive diagnosis only (no selection, no criterion change)",
+   "probe_outcome": "no candidate is eligible under the D1 rule. T variant / exact debiased MSE GM (6 realizations, development views): SSS sub4 primary 1.269 [1.223, 1.317], transport_boundary 1.092, TB HIGH 1.026, material_boundary 1.891, texture_boundary 1.534, mixed_coverage 1.440; LR3 sub4 primary 1.733 [1.395, 2.152], transport_boundary 1.477; LR3 klight1 primary 2.025 [1.584, 2.588], transport_boundary 1.721 (T_variant / U: SSS sub4 0.933 against T_exact / U 0.735; LR3 sub4 1.516 and klight1 1.771 against 0.875)",
+   "diagnosis": "the brief requires the cause of a checkpoint failure under approximation to be diagnosed before any adaptation: the same probe with two splits per candidate, '<cand>_feat' (candidate stem features, exact relation fields) and '<cand>_rel' (exact features, candidate relation fields), plus the recorded descriptor differences (mean |delta mu|, |delta sigma|, relation logA at d = 1)",
+   "adaptation": "a training adaptation is permitted only if development evidence establishes that the cheaper information remains useful and the failure is plausibly checkpoint distribution shift; decided after the diagnosis and stated in the worklog"
   }
  ]
 }

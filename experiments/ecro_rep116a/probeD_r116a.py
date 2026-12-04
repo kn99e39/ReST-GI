@@ -99,14 +99,17 @@ def desc_diff(a, b):
 
 
 @torch.no_grad()
-def probe(scene, reps):
+def probe(scene, reps, diag=False):
     import eval_r116 as EV
     import equiv_r116a as EQ
     import metrics_r114 as MT
     S = EV.SSS("CAR1") if scene == "sss" else EV.LR3S()
     arms = EV.Arms(scene, anchors=False)
     tags = [t for t, v in sorted(S.V.items(), key=lambda kv: kv[1]["index"]) if v["cls"] == "dev"]
-    variants = ("sub4",) if scene == "sss" else ("sub4", "klight1")
+    cands = ("sub4",) if scene == "sss" else ("sub4", "klight1")
+    # amendment D2 (diagnosis): '<cand>_feat' = the candidate's stem features with the exact relation fields (mu / sig / valid),
+    # '<cand>_rel' = exact features with the candidate's relation fields
+    variants = cands + (tuple(f"{c}_{p}" for c in cands for p in ("feat", "rel")) if diag else ())
     rois = ("primary", "transport_boundary", "tb_high", "mixed_coverage", "silhouette", "texture_boundary", "material_boundary",
             "light_boundary", "fine_geometry", "shadow", "sss_interior")
     res = {"scene": scene, "tags": tags, "variants": variants, "reps": reps, "views": {}}
@@ -127,8 +130,12 @@ def probe(scene, reps):
         if scene == "lr3":
             Le = klight1_edir_lr3(S.lr3, cam, S.res, S.sens)
             F["klight1"] = {"edir": AQ.field_fused(Le["e0"], Le["e1"], Le["e2"], Le["ew"], C.LUMA), "R1": F["exact"]["R1"]}
+        for c in (cands if diag else ()):
+            for x in ("edir", "R1"):
+                F.setdefault(f"{c}_feat", {})[x] = {"feat": F[c][x]["feat"], "mu": F["exact"][x]["mu"], "sig": F["exact"][x]["sig"], "valid": F["exact"][x]["valid"]}
+                F.setdefault(f"{c}_rel", {})[x] = {"feat": F["exact"][x]["feat"], "mu": F[c][x]["mu"], "sig": F[c][x]["sig"], "valid": F[c][x]["valid"]}
         dd = {}
-        for var in variants:
+        for var in cands:
             a = R6.stack_fields([F["exact"]["edir"], F["exact"]["R1"]])
             b = R6.stack_fields([F[var]["edir"], F[var]["R1"]])
             dd[var] = desc_diff(a, b)
@@ -201,7 +208,7 @@ def probe(scene, reps):
             vres["rois"][roi] = row
         res["views"][tag] = vres
         S.flush()
-        log("VIEW", scene, tag, {var: dd[var] for var in variants})
+        log("VIEW", scene, tag, {var: dd[var] for var in cands})
     # aggregate: per realization GM over views of the log ratios, then t interval over realizations
     agg = {}
     roiset = sorted({r for v in res["views"].values() for r in v["rois"]})
@@ -224,7 +231,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--scene", required=True, choices=("sss", "lr3"))
     ap.add_argument("--reps", type=int, default=8)
+    ap.add_argument("--diag", action="store_true")
     a = ap.parse_args()
     (C.OUT / "stageD").mkdir(parents=True, exist_ok=True)
-    C.write(C.OUT / "stageD" / f"probe_{a.scene}.json", probe(a.scene, a.reps))
+    C.write(C.OUT / "stageD" / f"probe_{a.scene}{'_diag' if a.diag else ''}.json", probe(a.scene, a.reps, a.diag))
     log("PROBE_COMPLETE", a.scene)
