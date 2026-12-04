@@ -1,0 +1,49 @@
+{
+ "batch": "WL118",
+ "file": "Stage B / C / D rules, frozen before any Stage B / C development run and before any primary candidate evidence (Stage A development evidence had been observed: dependency attribution and cost attribution, results/ecro_gr118/stageA)",
+ "date": "2026-12-04",
+ "stage_A_basis": "Development workloads only: the structurally affected set (moved + relation-changed rows) is 54-98 % of the patches per edit (relation graph density ~18 % at N = 1,270), every token changes through the per-round global mean, so no relation-hop locality exists; the heads are row-independent functions of the final token; per-edit token-gated head reuse trades the recomputed fraction against the loss of the edit's table response (diagnostic counterfactuals). Heads c / a + Q / P are 1.2 ms (N = 1,270) to 9.6 ms (N = 11,430) of the compiled generator on the RTX 3090.",
+ "arms": {
+  "F": "WL117 optimised full recompute (rt117_sss.RT117 graph=True, compiled head rows), unchanged",
+  "E1": "exact: F with the geometry-invariant token inputs mat_mlp(mat_states[mat]) and log(area) + 3 cached per patch (refreshed when a patch's material id or area changes); one CUDA graph as F",
+  "E2": "exact: E1 plus a geometry-state memo: on an exact revisit of a previously computed geometry state (key = the workload's geometry parameters, verified by bitwise equality of the re-traced relation hit / dbin), the stored factors are reused and only apply runs; LRU capacity 8 states; memory reported",
+  "A": "approximate: token-gated head reuse (simA118.ArmA contract): exact relation, prepare and token pass; heads re-evaluated on patches whose final token moved by more than tau relative to the token at which their resident heads were evaluated (t_ref), plus structurally required rows (a_sub descriptor changed; CAR cell new / changed / parent re-evaluated); full refresh when more than phi * N patches are selected and at the first state; exact apply on the resident factors",
+  "S": "diagnostic negative control: factors of the previous state (per-edit stale), current relation / gather / source; never a deployable arm",
+  "O": "not run (the Stage A counterfactuals already give the per-edit oracle-mask diagnostic)"
+ },
+ "relation": "full relation re-trace in every arm (common control); no selective relation mechanism",
+ "stage_B_exact": {
+  "equivalence": "E1 and E2 tables vs F of the same state, same machine: rel L1 <= 1e-6 and max rel <= 1e-4 (expected bitwise); E2 memo hits must verify relation equality, else miss",
+  "economics": "see performance criterion"
+ },
+ "stage_C_approx": {
+  "tau_grid": [0.0005, 0.001, 0.002, 0.003, 0.005, 0.01],
+  "error_budget_per_edit": {
+   "relative_to_edit_response": "Delta_A <= 0.05 * Delta_S for every read output table (B for coarse, B_sub for dense / CAR; B_ch is held to the absolute cap only, because a per-edit stale B_ch does not exist on a changed active set), where Delta_X = rel L1 of arm X's table vs F of the same state and Delta_S is the per-edit stale error. Rationale: the existing dynamic contract R7 allows a tracking-slope deviation of 0.1 for the whole learned model; the reuse mechanism may consume at most half of it (5 % of the edit's factor-driven table change).",
+   "absolute": "Delta_A <= 1e-3 rel L1 for every read table at every state",
+   "frame": "scene86: paired frame (same seed, 512^2 x 4 spp) image rel L1 of A vs F <= 5e-4",
+   "events": "every state after the first of every sequence (no reset between frames); a full-refresh state has Delta_A = 0 by construction"
+  },
+  "tau_selection": "tau* = the largest grid value that meets every budget item at every development edit of every development workload and arm: scene86 SEL, V_SSS_ANIM (scale 1, frames on), V_SSS_ANIM scale 3 (tables only); SSS SEQ_A_lift, SEQ_B_slide, SEQ_C_independent x OB1, B1, CAR1. If no grid value qualifies, A is NOT ADMITTED (negative result) and Stage D runs F / E1 / E2 / S only.",
+  "phi_selection": "phi* = the largest selected-row fraction at which the bucketed row-subset head program (graph-captured, incl. row gather and scatter) is faster than the full-head program, measured with rt118 on the development workloads; phi only switches between two exact head evaluations of the same rows set (full refresh is exact), so it cannot change quality",
+  "freeze": "tau* and phi* are committed (protocol/wl118_frozen.json) before any Stage D run"
+ },
+ "stage_D": {
+  "independent_workloads": "scene86 V_SSS_TOUR and V_NEAR_TOUR at scale 1 (quality vs F at every event, paired frames, references at the 8 first-pass tour states), V_SSS_TOUR at scale 1.5 / 2 / 3 (timing and agreement with F only), SSS SEQ_D_independent and SEQ_E_fresh x OB1, B1, B2, CAR1, CAR2 (generator-level timing on the eager WL117 representative path, tables vs F); LR3 same-geometry F timing control and its camera-only / source-only controls (dynamic LR3 NOT_RUN: no edit exists)",
+  "dynamic_checks": "consecutive edits without reset; revisits (table equality for exact arms; budget for A); reversals (ping-pong in V_SSS_ANIM is development, tours revisit configurations); visibility-changing edits (box occlusion / disocclusion in the tours, contact / lift in SEQ_D / SEQ_E); drift: Delta_A in the last quarter of each sequence within budget and no budget breach anywhere; source semantics on the resident A factors every 8 events: superposition rel L1 <= 1e-5, zero source -> 0, min output >= 0",
+  "controls": "camera-only change (table reuse) and source-only change (factor reuse, apply only) timed for every arm on scene86 V_SSS_TOUR and LR3",
+  "reference_comparison": "descriptive: at the 8 first-pass tour states per case, 4,096-spp HQ renders of F and A (WL101 seeds 101500 + 10 x state) vs the WL101 D6 references (rrmse full / ROI and reference half-noise as WL101 analyze101); physical correctness is not claimed from agreement with F",
+  "timing": "same machine and stack for all arms; scene86 per-event parts as run_b117 (geometry update, relation, lights, source, generator_apply, hand-off, frame), median / p90 over the timed events (WL101 warm-up excluded), cold start and capture costs reported separately; GPU uncontended at the start of every timing step"
+ },
+ "performance_criterion": "an arm has a measured end-to-end advantage on a workload iff its median dynamic edit-to-frame latency (512^2 x 1 spp) is <= 0.95 x F's median on that workload AND its p90 is <= 1.02 x F's p90, with its quality budget met (exact arms: equivalence). Break-even: the generator_apply time vs selected-row fraction is reported for A, and the regime where F remains preferable is stated from the measurements.",
+ "verdict_mapping": {
+  "exact_incremental_feasibility": "SUPPORTED if E1 / E2 meet equivalence; the scope is what they reuse",
+  "exact_incremental_economics": "SUPPORTED if E1 or E2 meets the performance criterion on a scale-1 independent workload with ordinary edits; CONDITIONAL if only on revisit-dominated or scaled workloads; NOT SUPPORTED otherwise",
+  "approximate_feasibility_and_quality": "A admitted (tau* exists) and every Stage D budget item met -> SUPPORTED; admitted but a Stage D breach -> NOT SUPPORTED (quality); not admitted -> NOT SUPPORTED",
+  "approximate_economics": "as exact economics, for A",
+  "dynamic_sequence_correctness": "all dynamic checks pass for the arm",
+  "source_response_preservation": "source semantics checks pass",
+  "runtime_viability": "relative to F and the 10 / 15 / 20 ms objectives at 512^2 x 1 spp on this machine (RTX 3090), reported, not re-defined"
+ },
+ "do_not": "choose tau / phi / memo capacity from independent workloads; change the budget after Stage D results; hide fallback, capture or memo memory; reset state between frames; treat S as deployable"
+}
