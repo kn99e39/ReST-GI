@@ -67,6 +67,12 @@ The split-stream stage decomposition failed its equivalence gate and is not inte
   - A candidate can be integration-ready while still performance-unqualified.
   - Experimental integration readiness is separate from production adoption.
   - Historical verdicts are unchanged.
+- **Denoising Track closed and integrated (owner brief, 2026-12-04).**
+  - The independent Denoising Track is closed as an architecture-development branch.
+  - Its qualified reconstruction components are optional experimental modes on `ecro_lr3_adapter`: RAW default, U / G / T opt-in, D research-only. Integration record XRI on that branch, pushed as `512e6c59`.
+  - Further ECRO and reconstruction research proceeds on the integrated Main pipeline.
+  - This branch is kept as historical evidence and as the reproduction path for its own results. It is not deleted and not obsolete.
+  - Production adoption is not decided.
 - **Current reconstruction comparison baseline (2026-12-02).**
   - On the current ECRO-CAR (CAR1), the qualified conventional comparison baseline is R3 retrained on the current renderer (R3C). It is the strongest reconstructor at equal spp.
   - The material-aware CT-AK (S111A backbone plus the evaluated surface reflectance from the guide rays) is the cost-frontier baseline.
