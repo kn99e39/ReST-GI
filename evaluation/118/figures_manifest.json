@@ -1,0 +1,50 @@
+{
+ "figures": [
+  {
+   "file": "stageA_structural_seed_fraction_global_mean_change_and_token_change_per_edit_by_development_workload_dots.png",
+   "caption": "Stage A, development workloads (every edit, no reset): fraction of patches that moved or whose relation row (hit / dbin) changed; relative change of the per-round global mean gm that every token receives; median relative change of the final token. N = 1,270 except scale3 (N = 11,430)."
+  },
+  {
+   "file": "stageA_final_token_change_by_patch_class_moved_relation_changed_hop1_far_box.png",
+   "caption": "Distribution over edits of the per-class median relative change of the final token. Classes: patches of the moved object, stationary patches whose relation row changed, patches one relation hop away, farther patches. The far class is empty when the structural seed covers almost every patch."
+  },
+  {
+   "file": "stageA_counterfactual_token_gated_head_reuse_recomputed_fraction_vs_table_error_relative_and_absolute_lines.png",
+   "caption": "Per-edit diagnostic (not a runtime arm): exact tokens, heads re-evaluated only on patches whose final token changed by more than tau, the other rows taken from the previous state; error of the read table vs the fresh full recompute, relative to the error of reusing ALL previous factors (left; the frozen Stage C budget is 5 %) and absolute (right)."
+  },
+  {
+   "file": "stageC_development_tau_grid_worst_error_ratio_and_recomputed_fraction_by_workload_table.png",
+   "caption": "Arm A (token-gated head reuse with t_ref and full-refresh path) on every development workload and tau of the frozen grid: worst ratio of the table error to the per-edit stale error over all edits (the frozen budget allows 0.05 together with 1e-3 absolute and 5e-4 frame error) and the median re-evaluated fraction. No tau meets the budget everywhere."
+  },
+  {
+   "file": "stageA_F_dynamic_frame_breakdown_and_generator_substages_by_patch_count_RTX3090_stacked_bar.png",
+   "caption": "Left: WL117 B3 full recompute on the scene86 workloads re-measured on the LabServer69 RTX 3090 (torch 2.3.1, Mitsuba 3.8.0): per-part medians of the dynamic frame (geometry update, relation re-trace, light, source, generator + apply, hand-off, 1-spp frame). Right: compiled generator substages (instrumented), scene86 scales and LR3 (same geometry; no LR3 edit exists)."
+  },
+  {
+   "file": "stageC_row_subset_head_evaluation_cost_vs_fraction_of_rows_by_patch_count_graph_replay_lines.png",
+   "caption": "Graph-captured row-subset head programs of arm A on development V_SSS_ANIM at four scales (one static bucket shape each, rows padded by repeating an index) vs the all-row head program. This is the most arm A could save per edit before its token pass, decision sync and apply."
+  },
+  {
+   "file": "stageD_V_SSS_TOUR_per_edit_dynamic_frame_latency_by_arm_F_E1_E2_S_lines.png",
+   "caption": "Every timed edit of V_SSS_TOUR for F (WL117 full recompute), E1 (exact invariant-input cache), E2 (E1 + exact geometry-state memo, LRU 8; hits only on exact revisits of a configuration) and S (diagnostic: no generator, previous factors). Same machine, same relation re-trace."
+  },
+  {
+   "file": "stageD_V_NEAR_TOUR_per_edit_dynamic_frame_latency_by_arm_F_E1_E2_S_lines.png",
+   "caption": "Every timed edit of V_NEAR_TOUR for F (WL117 full recompute), E1 (exact invariant-input cache), E2 (E1 + exact geometry-state memo, LRU 8; hits only on exact revisits of a configuration) and S (diagnostic: no generator, previous factors). Same machine, same relation re-trace."
+  },
+  {
+   "file": "stageD_median_dynamic_frame_latency_by_arm_and_workload_RTX3090_bar.png",
+   "caption": "Median end-to-end edit-to-frame latency (sum of the timed parts) per arm on the independent workloads; S is a diagnostic lower bound (no generator), not a deployable arm."
+  },
+  {
+   "file": "stageA_scene86_animation_edit_frames_full_recompute_previous_factors_and_token_gated_head_reuse_with_absolute_residual_maps.png",
+   "caption": "One development edit of the scene86 animation: the frame from the fresh full recompute F, from the previous state's factors (S, diagnostic), and from the Stage A counterfactual head reuse at two thresholds, all with the current relation and source and identical seeds (LOW identical), with absolute luminance residuals vs F on one scale shared by every residual map of WL118 (max 0.0064)."
+  },
+  {
+   "file": "stageA_scene86_animation_edit_final_token_change_per_patch_top_view_map.png",
+   "caption": "Top view of every patch centre coloured by the relative change of its final token for the same development edit: the change is not confined to the moved boxes; the global mean and the dense relation spread it over the room."
+  }
+ ],
+ "skipped": [],
+ "residual_scale_max_abs_luminance": 0.006396770498156901
+}

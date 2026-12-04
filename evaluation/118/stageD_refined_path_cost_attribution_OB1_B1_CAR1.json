@@ -1,0 +1,143 @@
+{
+ "what": "sss",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "torch": "2.3.1+cu121",
+ "contention_before": {
+  "ok": true,
+  "max_util": 0.0,
+  "others": [],
+  "cpu_mean_pct": null,
+  "cpu_max_pct": null
+ },
+ "arms": {
+  "OB1": {
+   "kind": "coarse",
+   "prepare_eager_ms_cold": {
+    "context_build_ms": 96.01125307381153,
+    "relation_rays_ms": 31.311044469475746,
+    "geostate_upload_ms": 2.925839275121689,
+    "source_ms": 3.5119783133268356
+   },
+   "prepare_eager_ms_warm": {
+    "context_build_ms": 26.211455464363098,
+    "relation_rays_ms": 17.52743124961853,
+    "geostate_upload_ms": 1.6646478325128555,
+    "source_ms": 2.1725427359342575
+   },
+   "substages_compiled": {
+    "form_factors_and_gather_cache": 0.33638399839401245,
+    "token_construction": 0.33792001008987427,
+    "message_passing_round0": 0.09113600105047226,
+    "global_aggregation_round0": 0.08806400001049042,
+    "token_update_round0": 0.1658879965543747,
+    "message_passing_round1": 0.09113600105047226,
+    "global_aggregation_round1": 0.0870399996638298,
+    "token_update_round1": 0.16076800227165222,
+    "message_passing_round2": 0.09113600105047226,
+    "global_aggregation_round2": 0.08499199897050858,
+    "token_update_round2": 0.158720001578331,
+    "directional_heads_c_a": 1.099776029586792,
+    "global_heads_Q_P": 0.12800000607967377,
+    "apply_sender_activations": 0.06758400052785873,
+    "apply_single_flight_gather": 0.130048006772995,
+    "apply_global_response": 0.13619199395179749,
+    "high_table_coarse": 0.06451199948787689,
+    "_total": 3.324928045272827
+   },
+   "peak_mib": 164.61279296875
+  },
+  "B1": {
+   "kind": "dense",
+   "prepare_eager_ms_cold": {
+    "context_build_ms": 29.214806854724884,
+    "relation_rays_ms": 14.98471200466156,
+    "geostate_upload_ms": 1.6874894499778748,
+    "source_ms": 2.0603984594345093,
+    "dense_descriptors_ms": 4.666879773139954
+   },
+   "prepare_eager_ms_warm": {
+    "context_build_ms": 25.483185425400734,
+    "relation_rays_ms": 13.588206842541695,
+    "geostate_upload_ms": 1.659143716096878,
+    "source_ms": 1.9828807562589645,
+    "dense_descriptors_ms": 4.7349147498607635
+   },
+   "substages_compiled": {
+    "form_factors_and_gather_cache": 0.3409920036792755,
+    "token_construction": 0.33587199449539185,
+    "message_passing_round0": 0.09216000139713287,
+    "global_aggregation_round0": 0.08806400001049042,
+    "token_update_round0": 0.16486400365829468,
+    "message_passing_round1": 0.09216000139713287,
+    "global_aggregation_round1": 0.0870399996638298,
+    "token_update_round1": 0.16078399866819382,
+    "message_passing_round2": 0.09113600105047226,
+    "global_aggregation_round2": 0.08499199897050858,
+    "token_update_round2": 0.159743994474411,
+    "directional_heads_c_a": 1.1089919805526733,
+    "global_heads_Q_P": 0.14643199741840363,
+    "subpatch_head_dense4x4": 9.012736320495605,
+    "apply_sender_activations": 0.06860800087451935,
+    "apply_single_flight_gather": 0.12902399897575378,
+    "apply_global_response": 0.13619199395179749,
+    "high_table_coarse": 0.06451199948787689,
+    "high_table_dense4x4": 0.9379839897155762,
+    "_total": 13.309439659118652
+   },
+   "peak_mib": 2252.58837890625
+  },
+  "CAR1": {
+   "kind": "car",
+   "prepare_eager_ms_cold": {
+    "context_build_ms": 25.663774460554123,
+    "relation_rays_ms": 13.747936114668846,
+    "geostate_upload_ms": 1.6513653099536896,
+    "source_ms": 1.9600745290517807,
+    "dense_descriptors_ms": 2.6241037994623184,
+    "car_support_ms": 3.9788074791431427,
+    "car_child_descriptors_ms": 8.30898992717266
+   },
+   "prepare_eager_ms_warm": {
+    "context_build_ms": 25.599312037229538,
+    "relation_rays_ms": 14.154508709907532,
+    "geostate_upload_ms": 1.6453750431537628,
+    "source_ms": 2.108518034219742,
+    "dense_descriptors_ms": 3.464793786406517,
+    "car_support_ms": 66.02711789309978,
+    "car_child_descriptors_ms": 127.55686417222023
+   },
+   "substages_compiled": {
+    "form_factors_and_gather_cache": 0.3394719958305359,
+    "token_construction": 0.3389439880847931,
+    "message_passing_round0": 0.09414400160312653,
+    "global_aggregation_round0": 0.0870399996638298,
+    "token_update_round0": 0.16486400365829468,
+    "message_passing_round1": 0.09318400174379349,
+    "global_aggregation_round1": 0.08601599931716919,
+    "token_update_round1": 0.16076800227165222,
+    "message_passing_round2": 0.09216000139713287,
+    "global_aggregation_round2": 0.08345599845051765,
+    "token_update_round2": 0.159743994474411,
+    "directional_heads_c_a": 1.120255947113037,
+    "global_heads_Q_P": 0.13209599256515503,
+    "subpatch_head_dense4x4": 9.05676794052124,
+    "child_head_car16": 6.669823884963989,
+    "apply_sender_activations": 0.06860800087451935,
+    "apply_single_flight_gather": 0.130048006772995,
+    "apply_global_response": 0.1372160017490387,
+    "high_table_coarse": 0.0655359998345375,
+    "high_table_dense4x4": 0.9431040287017822,
+    "high_table_car16_children": 0.6947839856147766,
+    "_total": 20.72166347503662
+   },
+   "peak_mib": 2270.1640625
+  }
+ },
+ "contention_after": {
+  "ok": false,
+  "max_util": 94.0,
+  "others": [],
+  "cpu_mean_pct": null,
+  "cpu_max_pct": null
+ }
+}

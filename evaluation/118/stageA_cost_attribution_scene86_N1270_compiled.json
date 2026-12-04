@@ -1,0 +1,109 @@
+{
+ "what": "s86",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "torch": "2.3.1+cu121",
+ "contention_before": {
+  "ok": true,
+  "max_util": 0.0,
+  "others": [],
+  "cpu_mean_pct": null,
+  "cpu_max_pct": null
+ },
+ "case": "sss",
+ "scale": 1.0,
+ "N": 1270,
+ "substages_compiled": {
+  "form_factors_and_gather_cache": 0.3102720081806183,
+  "token_construction": 0.32767999172210693,
+  "message_passing_round0": 0.08908800035715103,
+  "global_aggregation_round0": 0.08396799862384796,
+  "token_update_round0": 0.16076800227165222,
+  "message_passing_round1": 0.08908800035715103,
+  "global_aggregation_round1": 0.08294399827718735,
+  "token_update_round1": 0.15716800093650818,
+  "message_passing_round2": 0.08806400001049042,
+  "global_aggregation_round2": 0.08191999793052673,
+  "token_update_round2": 0.15462400019168854,
+  "directional_heads_c_a": 1.094655990600586,
+  "global_heads_Q_P": 0.12800000607967377,
+  "apply_sender_activations": 0.06860800087451935,
+  "apply_single_flight_gather": 0.12902399897575378,
+  "apply_global_response": 0.13516800105571747,
+  "high_table_coarse": 0.06451199948787689,
+  "_total": 3.256832003593445
+ },
+ "peak_mib_profile": 180.73583984375,
+ "row_costs": {
+  "0.01": {
+   "rows": 13,
+   "median_ms": 0.6917120218276978,
+   "p90_ms": 0.7178239822387695,
+   "n": 20
+  },
+  "0.02": {
+   "rows": 25,
+   "median_ms": 0.7065600156784058,
+   "p90_ms": 0.7659519910812378,
+   "n": 20
+  },
+  "0.05": {
+   "rows": 64,
+   "median_ms": 0.7193599939346313,
+   "p90_ms": 0.7546560168266296,
+   "n": 20
+  },
+  "0.1": {
+   "rows": 127,
+   "median_ms": 0.7342079877853394,
+   "p90_ms": 0.7567359805107117,
+   "n": 20
+  },
+  "0.2": {
+   "rows": 254,
+   "median_ms": 0.6978560090065002,
+   "p90_ms": 0.7178239822387695,
+   "n": 20
+  },
+  "0.3": {
+   "rows": 381,
+   "median_ms": 0.7009280025959015,
+   "p90_ms": 0.7413759827613831,
+   "n": 20
+  },
+  "0.5": {
+   "rows": 635,
+   "median_ms": 0.752128005027771,
+   "p90_ms": 0.7742080092430115,
+   "n": 20
+  },
+  "0.75": {
+   "rows": 952,
+   "median_ms": 1.0024960041046143,
+   "p90_ms": 1.0086400508880615,
+   "n": 20
+  },
+  "1": {
+   "rows": 1270,
+   "median_ms": 1.2625919580459595,
+   "p90_ms": 1.2666879892349243,
+   "n": 20
+  },
+  "full_heads_ca_QP": {
+   "median_ms": 1.2287840247154236,
+   "p90_ms": 1.2318719625473022,
+   "n": 20
+  },
+  "tokens_prepare_and_3_rounds": {
+   "median_ms": 1.3096959590911865,
+   "p90_ms": 1.324031949043274,
+   "n": 20
+  }
+ },
+ "contention_after": {
+  "ok": false,
+  "max_util": 43.0,
+  "others": [],
+  "cpu_mean_pct": null,
+  "cpu_max_pct": null
+ }
+}

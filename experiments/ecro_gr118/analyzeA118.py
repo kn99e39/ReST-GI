@@ -19,7 +19,12 @@ def mx(v):
 
 def g(d, *ks):
     for k in ks:
-        if d is None or k not in d:
+        if d is None:
+            return None
+        if isinstance(d, list):
+            if not (isinstance(k, int) and k < len(d)):
+                return None
+        elif k not in d:
             return None
         d = d[k]
     return d
@@ -35,7 +40,7 @@ def summarise(path):
     s['counts_median'] = {k: med([e['counts'].get(k, 0) for e in ev]) for k in ('moved', 'rel_only', 'hop1', 'hop2', 'hop3', 'far')}
     s['seed_frac_median'] = med([(e['counts'].get('moved', 0) + e['counts'].get('rel_only', 0)) / e['counts']['all'] for e in ev])
     s['gm_rel_change'] = {'median': [med([e['gm_rel_change'][l] for e in ev]) for l in range(3)], 'max': [mx([e['gm_rel_change'][l] for e in ev]) for l in range(3)]}
-    s['token_final_change_by_class_median'] = {c: med([g(e, 'token_rel_change', 3, c, 'median') if g(e, 'token_rel_change') else None for e in ev])
+    s['token_final_change_by_class_median'] = {c: med([g(e, 'token_rel_change', 3, c, 'median') for e in ev])
                                                for c in ('moved', 'rel_only', 'hop1', 'hop2', 'far', 'all')}
     s['response_change_rel_l1_median'] = {o: med([g(e, 'response_change', o, 'rel_l1') for e in ev]) for o in outs}
     s['source_changed_frac_median'] = med([e['source_changed_patches'] / e['counts']['all'] for e in ev])
