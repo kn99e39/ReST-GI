@@ -1,0 +1,3016 @@
+{
+ "schema": "xri-checkpoints-1",
+ "record": "XRI (non-numbered integration record): docs/worklogs/XRI_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md",
+ "note": "Reconstruction checkpoints of the Denoising Track (branch Denoise_Reconstructor), integrated as optional experimental modes; binaries stay outside git. Roles: experimental_mode = U / G / T (ReconPipeline); research_control_only = D (ResearchPipeline only); research_replay_anchor = R3C / R3U engineering anchors, loaded only by the research replay harness ecro_rep117/eval_r117.py, never by a pipeline. Provenance refs are 'branch@commit:path' on Denoise_Reconstructor.",
+ "store": {
+  "env": "RESTGI_RECON_STORE",
+  "default": "<repo>/results/ecro_recon_xri/store (gitignored)",
+  "main_host": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store",
+  "layout": "store/ecro_rep115/models (U, U_LR3, R3U_LR3), store/ecro_rep116/models (G, T, D), store/ecro_rep114/models (R3C); the same relative layout as the Denoising REP115_OUT / REP116_OUT / REP114_OUT models folders, so research tooling resolves with REP115_OUT=<store>/ecro_rep115, REP116_OUT=<store>/ecro_rep116, REP114_OUT=<store>/ecro_rep114",
+  "inputs_main_host": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\inputs",
+  "originals_kept": "C:\\Projects\\rep114|rep115|rep116\\repo\\results\\... (historical evidence, untouched)"
+ },
+ "transport_bindings": {
+  "sss": {
+   "qualified": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b",
+    "path": "results/ecro_sr115/primary/stageC/CAR1/model.pt"
+   },
+   "not_qualified": [
+    {
+     "name": "CAR2",
+     "sha256": "9f5d35dae608c260e3c0789efd90688c48a700b46ab2e011666dd43a8f967f56",
+     "note": "WL115 transfer control only; not evaluated in WL117 (Denoise_Reconstructor)"
+    }
+   ]
+  },
+  "lr3": {
+   "qualified": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4",
+    "path": "results/ecro_lr3_114c/server/VDEN/F_10202/model.pt"
+   }
+  }
+ },
+ "checkpoints": [
+  {
+   "name": "U_r0",
+   "scene": "sss",
+   "arm": "U",
+   "realization": 0,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "d63d910f66706be38427938024e37e211ad867899909de4a67deeafa9dffd39d",
+   "size": 871489,
+   "params": 216214,
+   "seed": 114900001,
+   "iters": 20000,
+   "train_seconds": 5776,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "0a9a028ee86f",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_r0_log.json",
+    "sha256_original": "2b11f4a0bdfc7825d720f230aec9b10bcd0b94493336821137d760f485b72a71",
+    "git_blob_sha256_lf": "b1227bb2b86cedaabc6eb9822ecb3fe2bae036b967515d64279355814c42253a",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r0.pt",
+    "mac": "results/ecro_rep115/models/U_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_r0.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_r1",
+   "scene": "sss",
+   "arm": "U",
+   "realization": 1,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "572f5732dae909c2be8a914df69ab48d4446747d3755d2da9b1416fd966d55e0",
+   "size": 871489,
+   "params": 216214,
+   "seed": 114900002,
+   "iters": 20000,
+   "train_seconds": 6644,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "918c2ca2a47c",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_r1_log.json",
+    "sha256_original": "2747cc98fbace7b82e0aabe854a71323e20483d3d839d0f710540bca744f0911",
+    "git_blob_sha256_lf": "51ed7f5d7608f3155607778d9281a318f8ad413e27c1a887497063d81e86a487",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r1.pt",
+    "mac": "results/ecro_rep115/models/U_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_r1.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_r2",
+   "scene": "sss",
+   "arm": "U",
+   "realization": 2,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "e64ed0e4a20ec414e82e24867c51f96dab2571dc159c1f634a4bb7ca752009c6",
+   "size": 871489,
+   "params": 216214,
+   "seed": 114900003,
+   "iters": 20000,
+   "train_seconds": 6615,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "b9098d708ba4",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_r2_log.json",
+    "sha256_original": "3aa136ebce94a18210b0e65c50b24a9b75a3877ae8080743ad06dccbf83a5cda",
+    "git_blob_sha256_lf": "d613ded63d051a4beefc303421c77a3fbf453a37d9e7dbe8f42fc27a8db9d5df",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r2.pt",
+    "mac": "results/ecro_rep115/models/U_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_r2.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_r3",
+   "scene": "sss",
+   "arm": "U",
+   "realization": 3,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "8150357fd3d35b061b706f6bb2827e19291db1ecb128c0838b3addb8de82a317",
+   "size": 871489,
+   "params": 216214,
+   "seed": 114900004,
+   "iters": 20000,
+   "train_seconds": 6686,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "8fd2d501a5f3",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_r3_log.json",
+    "sha256_original": "8b45948b2edf994cead8a9365817dad7fd8e3759b1080121e6497baaca4448a7",
+    "git_blob_sha256_lf": "eda29fb2811a14f5ad6f32723388cdb607754c58b7c15a76bdfa53887a323486",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r3.pt",
+    "mac": "results/ecro_rep115/models/U_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_r3.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_r4",
+   "scene": "sss",
+   "arm": "U",
+   "realization": 4,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "714bfb7879514764b7ccf33550734010a0bdcdb941e816d7377a4c03b886d53e",
+   "size": 871489,
+   "params": 216214,
+   "seed": 114900005,
+   "iters": 20000,
+   "train_seconds": 3279,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "aeaa30126950",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_r4_log.json",
+    "sha256_original": "78c9cc653ee37c4ae16d4fc9b6881b8374e30a610a849cccf68bc570fdb9f6c6",
+    "git_blob_sha256_lf": "f5ecfa82a1e34a1ceadcff135e131beff5f6883c19ecfe3be28cf322e9455aae",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r4.pt",
+    "mac": "results/ecro_rep115/models/U_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_r4.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_r5",
+   "scene": "sss",
+   "arm": "U",
+   "realization": 5,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "bd2ce0428ba37cd406fb60244af123779a03d5deaa45c91be5413d87e646cfad",
+   "size": 871489,
+   "params": 216214,
+   "seed": 114900006,
+   "iters": 20000,
+   "train_seconds": 2039,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "585b035edb34",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_r5_log.json",
+    "sha256_original": "53e9b8357b8524649ad8338fb3e1c9c7119cac3b969ee53414f0957b44374dcf",
+    "git_blob_sha256_lf": "0c4fccbf83492ec41cb641309ddb363f61379bc697b0a68f73d0b8958d105fbf",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r5.pt",
+    "mac": "results/ecro_rep115/models/U_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_r5.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_r0",
+   "scene": "sss",
+   "arm": "G",
+   "realization": 0,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "c281530b30615b1b595b3b26b5a29a417931527c40c8cf753199ba0a833c4a23",
+   "size": 875375,
+   "params": 216988,
+   "seed": 114900001,
+   "iters": 20000,
+   "train_seconds": 2610,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "0a9a028ee86f",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_r0_log.json",
+    "sha256_original": "6ce1351700afc71d834b9fd87971e4335b1f5bed1ad28b7007a709d7906682ab",
+    "git_blob_sha256_lf": "a27c860e71268de9dac469bdbff7ebd8ada08c6cecc88db4a03b8fe300e99daf",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r0.pt",
+    "mac": "results/ecro_rep116/models/G_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_r0.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_r1",
+   "scene": "sss",
+   "arm": "G",
+   "realization": 1,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "0422345ff4e1448741993c5c05e1351ebd3237cb00c4f2e536a229a54220c787",
+   "size": 875375,
+   "params": 216988,
+   "seed": 114900002,
+   "iters": 20000,
+   "train_seconds": 2597,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "918c2ca2a47c",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_r1_log.json",
+    "sha256_original": "89977ac8ee19001e04e39f516f232125b48a6140fa3c56defc764b0dae2a612d",
+    "git_blob_sha256_lf": "9838b2f594f20dc9023d1a47aafcab7107cc8c792bd33faf04d6857b5a23267e",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r1.pt",
+    "mac": "results/ecro_rep116/models/G_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_r1.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_r2",
+   "scene": "sss",
+   "arm": "G",
+   "realization": 2,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "8a6c9282c4ab90da85c093bc1f5a88dcad8d4ae3f8286f81489222021f0e7bd2",
+   "size": 875375,
+   "params": 216988,
+   "seed": 114900003,
+   "iters": 20000,
+   "train_seconds": 2614,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "b9098d708ba4",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_r2_log.json",
+    "sha256_original": "82d468fa1dcf4a432e84cc25d47303edf28de7e021a84155116ef80412d18470",
+    "git_blob_sha256_lf": "f3c2f24273a6712237ec7e0d201a90941124efe751f248470a551c9d113f4909",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r2.pt",
+    "mac": "results/ecro_rep116/models/G_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_r2.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_r3",
+   "scene": "sss",
+   "arm": "G",
+   "realization": 3,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "73ffde567196be0e729d2b0ecd84aa9a8d652aadad6f3b107e7c372f30bffc06",
+   "size": 875375,
+   "params": 216988,
+   "seed": 114900004,
+   "iters": 20000,
+   "train_seconds": 2622,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "8fd2d501a5f3",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_r3_log.json",
+    "sha256_original": "26ae5ec10b79382e94cf0075e9284960ef75ba74e24bc51c4de193a73c2abfae",
+    "git_blob_sha256_lf": "0535f618658431051463092046a2cc762700068173762ab82dd470bcc1c3972a",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r3.pt",
+    "mac": "results/ecro_rep116/models/G_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_r3.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_r4",
+   "scene": "sss",
+   "arm": "G",
+   "realization": 4,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "6e72aafbc5fa90dca921025660725688f7008a39f41c2f08f1ec0d33f92d79ff",
+   "size": 875375,
+   "params": 216988,
+   "seed": 114900005,
+   "iters": 20000,
+   "train_seconds": 2630,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "aeaa30126950",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_r4_log.json",
+    "sha256_original": "88e4f4ed4a118cf03f3cfee89786faec2fdf0c250426831813b9173434d033b3",
+    "git_blob_sha256_lf": "7c418ea3ecc0bf9a065287560a95ced4616ef098798c601593c6d55e3ddf3ac5",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r4.pt",
+    "mac": "results/ecro_rep116/models/G_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_r4.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_r5",
+   "scene": "sss",
+   "arm": "G",
+   "realization": 5,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "7e8c2d087b263b829d928d87fa382ee514790d63b317d124a3fbd785aafb1ea9",
+   "size": 875375,
+   "params": 216988,
+   "seed": 114900006,
+   "iters": 20000,
+   "train_seconds": 2617,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "585b035edb34",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_r5_log.json",
+    "sha256_original": "1282c720666ae82d18b886e4ea79057198f57426ffa889fa3371c03431abddff",
+    "git_blob_sha256_lf": "1febdbf83127bdc510b47efc5bfecb388d19bd5833477b761f32d5a0a4e8751c",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r5.pt",
+    "mac": "results/ecro_rep116/models/G_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_r5.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_r0",
+   "scene": "sss",
+   "arm": "T",
+   "realization": 0,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "fb519f673558d09db1336873b2edafe04b3b3a338db2813ac4c6851ca42f9f28",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900001,
+   "iters": 20000,
+   "train_seconds": 2793,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "0a9a028ee86f",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_r0_log.json",
+    "sha256_original": "a7ca5dc7b6c378b226a9ca5113a51d78ed1544c35125d2c0a36ef8b5285ea76f",
+    "git_blob_sha256_lf": "89e53278586926eeeeba6322052b7ac0c784e99c98022b69cfd78b30604088f5",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r0.pt",
+    "mac": "results/ecro_rep116/models/T_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_r0.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_r1",
+   "scene": "sss",
+   "arm": "T",
+   "realization": 1,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "fab5cecfdbb38410ca48c6660932e1e21de82d5d47f48cdfad0d814843f1ca64",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900002,
+   "iters": 20000,
+   "train_seconds": 2809,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "918c2ca2a47c",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_r1_log.json",
+    "sha256_original": "0a4acb35de6f60a599c39d1000b240739ef003ebb71aa7c3f2d7f4d04e9b2850",
+    "git_blob_sha256_lf": "51f552b98434c8fc0c237d630fb30c78485c7e23b739005c60ec6915b4f28013",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r1.pt",
+    "mac": "results/ecro_rep116/models/T_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_r1.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_r2",
+   "scene": "sss",
+   "arm": "T",
+   "realization": 2,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "4481f4ff60b03ee0582e35b22b060b507e81eb70d09b89f741794aaec5c306db",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900003,
+   "iters": 20000,
+   "train_seconds": 2801,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "b9098d708ba4",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_r2_log.json",
+    "sha256_original": "589b72fec932fc90a075c9156d1a962c49172b43411d41ba6379b4a6429b161c",
+    "git_blob_sha256_lf": "0933b2030ee2d60b508312b152bf4c812b7edd8a296392f014903c59387a1852",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r2.pt",
+    "mac": "results/ecro_rep116/models/T_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_r2.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_r3",
+   "scene": "sss",
+   "arm": "T",
+   "realization": 3,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "4f518f751da195959e96d7cc7c5ca9cbe08205a520a49375c060f94ece61308a",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900004,
+   "iters": 20000,
+   "train_seconds": 2775,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "8fd2d501a5f3",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_r3_log.json",
+    "sha256_original": "07bce2cc28bfb3bc32c691b15ae8387dbf45d0d173f0d77133261e377778e55a",
+    "git_blob_sha256_lf": "8d033e5f27b937c5a417c67a212840f3d96b8b865c4b53dc5045f120a66a7e7e",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r3.pt",
+    "mac": "results/ecro_rep116/models/T_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_r3.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_r4",
+   "scene": "sss",
+   "arm": "T",
+   "realization": 4,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "a0dbf811e70a578ba1ab78561d86ee0f1456fbda0e7598217a908bcb128d5f90",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900005,
+   "iters": 20000,
+   "train_seconds": 2799,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "aeaa30126950",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_r4_log.json",
+    "sha256_original": "00e973ffeccb2f72a5bab772d5c7f6de87cf6a6d6fb820304b685693c9481b16",
+    "git_blob_sha256_lf": "55fd9a650644a2e282748e0bdb328738854f8c0a9e13617165605d1cfc0d21b0",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r4.pt",
+    "mac": "results/ecro_rep116/models/T_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_r4.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_r5",
+   "scene": "sss",
+   "arm": "T",
+   "realization": 5,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "04d0116ebe10b5117ccb5d55a0826ad0b2a26a3e6a02eeb368e79db03e649579",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900006,
+   "iters": 20000,
+   "train_seconds": 2796,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "585b035edb34",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_r5_log.json",
+    "sha256_original": "7cff6ff753296e975294924d50de91890d35d1dc869ae4a7d34df670f31e36af",
+    "git_blob_sha256_lf": "61b5832d582a0077412eb1e73066b5159740935960f2862c66f41632425f8804",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r5.pt",
+    "mac": "results/ecro_rep116/models/T_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_r5.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_r0",
+   "scene": "sss",
+   "arm": "D",
+   "realization": 0,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "dbd0cd672cb613760597a9d29d793531615c3872e50e9029ae0f8a121a1283d5",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900001,
+   "iters": 20000,
+   "train_seconds": 2821,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "0a9a028ee86f",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_r0_log.json",
+    "sha256_original": "3a860cc2f89780133e46cca0913be2104b4d8810cd7a34168b42b15699622d0c",
+    "git_blob_sha256_lf": "28916e7022ec5f701d6869c6b28943ca7e1c46fa15c9a7be044a5223016bb78b",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r0.pt",
+    "mac": "results/ecro_rep116/models/D_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_r0.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_r1",
+   "scene": "sss",
+   "arm": "D",
+   "realization": 1,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "8509a23f151c7e23dada09f17f6ced4549650c2552514cd30cd7e0a01f23b5bf",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900002,
+   "iters": 20000,
+   "train_seconds": 2797,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "918c2ca2a47c",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_r1_log.json",
+    "sha256_original": "00075d30dda0b5739d9c3efb3ec9a8eb59ae9940ca2e82278d1c04e94e3bb111",
+    "git_blob_sha256_lf": "162942c312c73569db83292ac934a453df944d9156b8857200984b0ba7cb4fc4",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r1.pt",
+    "mac": "results/ecro_rep116/models/D_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_r1.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_r2",
+   "scene": "sss",
+   "arm": "D",
+   "realization": 2,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "7bd878cf883a287d74c905c22ccb7006b588f89e38afc340dfd4846002087141",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900003,
+   "iters": 20000,
+   "train_seconds": 2808,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "b9098d708ba4",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_r2_log.json",
+    "sha256_original": "015cd181ba79f9e351110802138bd9f4b35d2e15e8cb9bf233af82b4350932db",
+    "git_blob_sha256_lf": "7503f1ffaedc1cd706228a8fff5199659954827bb992cec36014e2481040f1bf",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r2.pt",
+    "mac": "results/ecro_rep116/models/D_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_r2.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_r3",
+   "scene": "sss",
+   "arm": "D",
+   "realization": 3,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "b79190355a99fe8fb8686005daf33e7538f41f1064cc9dd4ca3aefadb6614ec1",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900004,
+   "iters": 20000,
+   "train_seconds": 2781,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "8fd2d501a5f3",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_r3_log.json",
+    "sha256_original": "f3a50e217acc16abfa42aa9732a11fb773b9194e8d824e4e80f8d09a7e00b157",
+    "git_blob_sha256_lf": "3d59be15e2bb801b40f2466bdf409d9746bb2d5d347a0803c9992372377f557e",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r3.pt",
+    "mac": "results/ecro_rep116/models/D_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_r3.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_r4",
+   "scene": "sss",
+   "arm": "D",
+   "realization": 4,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "11a91790d3ed4b887a169f39233250fe850d5f92ec22b800a87041e15e459a7d",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900005,
+   "iters": 20000,
+   "train_seconds": 2783,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "aeaa30126950",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_r4_log.json",
+    "sha256_original": "9d59611b512aba3c7830c7168ad45aad8266dbdf0e72e76d8fb3e78eab1643b0",
+    "git_blob_sha256_lf": "f18392d0d74217cc8fdbbe100ce9698e5fffcccd89fa8d92e60ae44cdbf9051b",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r4.pt",
+    "mac": "results/ecro_rep116/models/D_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_r4.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_r5",
+   "scene": "sss",
+   "arm": "D",
+   "realization": 5,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "436252c16bba60bc70ee4fdc87b3ce3899f3df8747dad974e57efd632128525a",
+   "size": 878447,
+   "params": 217762,
+   "seed": 114900006,
+   "iters": 20000,
+   "train_seconds": 2800,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "585b035edb34",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_r5_log.json",
+    "sha256_original": "adf25df6a3a72041a9362ff76c41a9c0e9fddb1f2c6c45e5bfc8d50793ea92ea",
+    "git_blob_sha256_lf": "ef194cf25bee9f23ecedc9b5e6ed7bad43a5b95f12a7fe6ddfa9ba34a04ce3ff",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r5.pt",
+    "mac": "results/ecro_rep116/models/D_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_r5.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3C_r0",
+   "scene": "sss",
+   "arm": "R3C",
+   "realization": 0,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe (anchor)",
+   "sha256": "b9c30ad0355c6bcde6e354d793b6aca42953d5f920fa61dd785b13fa4fa26e08",
+   "size": 4246589,
+   "params": 1055624,
+   "seed": 114910001,
+   "iters": 20000,
+   "train_seconds": 3970,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "1be12f80fc4d",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL114",
+   "worklog_path": "docs/worklogs/114_WORKLOG_CURRENT_ECRO_RECONSTRUCTION_BASELINE_AND_BOTTLENECK_ATTRIBUTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep114/protocol/rep114.json",
+    "sha256": "fc92a5801cbfb4ccd1e1cbc20c5f8a412b95b7cccbf0b6a6e1e5a0efc9d43fb5",
+    "freeze_commit": "4fd05e68"
+   },
+   "training_code_commit": "f2fecc74 (identical through b0b9d63a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@cb74d096:evaluation/114/training__R3C_r0_log.json",
+    "sha256_original": "898f1939c227ff8bbf80ce7794c3c8d5554bb075d612a5bae4b6ce380c780a70",
+    "git_blob_sha256_lf": "39bf84a68bffabb5cf87b221f070a018f44d081b4fc2b0e6aea22f7dc3d258e5",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@cb74d096:evaluation/114/evidence_sha256.json (key models/R3C_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r0.pt",
+    "mac": "results/ecro_rep114/models/R3C_r0.pt (Mac Denoise_Reconstructor checkout, second copy made 2026-12-05)",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep114\\models\\R3C_r0.pt"
+   },
+   "store_relpath": "ecro_rep114/models/R3C_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3C_r1",
+   "scene": "sss",
+   "arm": "R3C",
+   "realization": 1,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe (anchor)",
+   "sha256": "51836efdc5a8039df91d3fbab705545b937eee5c1c59d356679a4026f7243d61",
+   "size": 4246589,
+   "params": 1055624,
+   "seed": 114910002,
+   "iters": 20000,
+   "train_seconds": 2143,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "833103b845bb",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL114",
+   "worklog_path": "docs/worklogs/114_WORKLOG_CURRENT_ECRO_RECONSTRUCTION_BASELINE_AND_BOTTLENECK_ATTRIBUTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep114/protocol/rep114.json",
+    "sha256": "fc92a5801cbfb4ccd1e1cbc20c5f8a412b95b7cccbf0b6a6e1e5a0efc9d43fb5",
+    "freeze_commit": "4fd05e68"
+   },
+   "training_code_commit": "f2fecc74 (identical through b0b9d63a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@cb74d096:evaluation/114/training__R3C_r1_log.json",
+    "sha256_original": "1eb9eab86966ac2c4e1741080f308effa66edff2a335ec815765e0d41e2213c9",
+    "git_blob_sha256_lf": "d3880c03f9f8f5b6d71979ac27be1a696615173889dffcf3219c66cc39bbae54",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@cb74d096:evaluation/114/evidence_sha256.json (key models/R3C_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r1.pt",
+    "mac": "results/ecro_rep114/models/R3C_r1.pt (Mac Denoise_Reconstructor checkout, second copy made 2026-12-05)",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep114\\models\\R3C_r1.pt"
+   },
+   "store_relpath": "ecro_rep114/models/R3C_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3C_r2",
+   "scene": "sss",
+   "arm": "R3C",
+   "realization": 2,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe (anchor)",
+   "sha256": "fa6fa350960ee4c2932652e80e04d15bf3ffd9804b1115a0893f9d77d1a3d751",
+   "size": 4246589,
+   "params": 1055624,
+   "seed": 114910003,
+   "iters": 20000,
+   "train_seconds": 2349,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "93f66459310b",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL114",
+   "worklog_path": "docs/worklogs/114_WORKLOG_CURRENT_ECRO_RECONSTRUCTION_BASELINE_AND_BOTTLENECK_ATTRIBUTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep114/protocol/rep114.json",
+    "sha256": "fc92a5801cbfb4ccd1e1cbc20c5f8a412b95b7cccbf0b6a6e1e5a0efc9d43fb5",
+    "freeze_commit": "4fd05e68"
+   },
+   "training_code_commit": "f2fecc74 (identical through b0b9d63a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@cb74d096:evaluation/114/training__R3C_r2_log.json",
+    "sha256_original": "b9ccc664d329523fd85eae883dff4f184660ba0ec4d36940d2ed489ab53a8800",
+    "git_blob_sha256_lf": "e999b4f010e8efbbada5745a75dd2be004b05294511a6172b9f6d14f38b944fd",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@cb74d096:evaluation/114/evidence_sha256.json (key models/R3C_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r2.pt",
+    "mac": "results/ecro_rep114/models/R3C_r2.pt (Mac Denoise_Reconstructor checkout, second copy made 2026-12-05)",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep114\\models\\R3C_r2.pt"
+   },
+   "store_relpath": "ecro_rep114/models/R3C_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3C_r3",
+   "scene": "sss",
+   "arm": "R3C",
+   "realization": 3,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe (anchor)",
+   "sha256": "b94574cc181a76699eabbc72e99d8e60ebf9528a7d6bf031aa1c1b0232837556",
+   "size": 4246589,
+   "params": 1055624,
+   "seed": 114910004,
+   "iters": 20000,
+   "train_seconds": 2144,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "d88eb7dc5490",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL114",
+   "worklog_path": "docs/worklogs/114_WORKLOG_CURRENT_ECRO_RECONSTRUCTION_BASELINE_AND_BOTTLENECK_ATTRIBUTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep114/protocol/rep114.json",
+    "sha256": "fc92a5801cbfb4ccd1e1cbc20c5f8a412b95b7cccbf0b6a6e1e5a0efc9d43fb5",
+    "freeze_commit": "4fd05e68"
+   },
+   "training_code_commit": "f2fecc74 (identical through b0b9d63a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@cb74d096:evaluation/114/training__R3C_r3_log.json",
+    "sha256_original": "822ffb64e8d70ec068712a294c5fb96be107364d14a8cff926f6c6a12504bc2d",
+    "git_blob_sha256_lf": "7bf8e79c23cca41ce9c7fea5b756c1e441c1227a29a7a38178b2f09416e447d6",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@cb74d096:evaluation/114/evidence_sha256.json (key models/R3C_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r3.pt",
+    "mac": "results/ecro_rep114/models/R3C_r3.pt (Mac Denoise_Reconstructor checkout, second copy made 2026-12-05)",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep114\\models\\R3C_r3.pt"
+   },
+   "store_relpath": "ecro_rep114/models/R3C_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3C_r4",
+   "scene": "sss",
+   "arm": "R3C",
+   "realization": 4,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe (anchor)",
+   "sha256": "25398814f2abc94b716a6e9669fef7384870f72552674d9fd23f27b3b7915cbd",
+   "size": 4246589,
+   "params": 1055624,
+   "seed": 114910005,
+   "iters": 20000,
+   "train_seconds": 1995,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "4d34c0830e39",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL114",
+   "worklog_path": "docs/worklogs/114_WORKLOG_CURRENT_ECRO_RECONSTRUCTION_BASELINE_AND_BOTTLENECK_ATTRIBUTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep114/protocol/rep114.json",
+    "sha256": "fc92a5801cbfb4ccd1e1cbc20c5f8a412b95b7cccbf0b6a6e1e5a0efc9d43fb5",
+    "freeze_commit": "4fd05e68"
+   },
+   "training_code_commit": "f2fecc74 (identical through b0b9d63a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@cb74d096:evaluation/114/training__R3C_r4_log.json",
+    "sha256_original": "7ab9170edde3ea5638eb75afedced5013fa5114e3c542243feae2325e5f4508c",
+    "git_blob_sha256_lf": "3604f20e7eb3984fb08f222d709806337d14c58abd7395ae03adc487ace01886",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@cb74d096:evaluation/114/evidence_sha256.json (key models/R3C_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r4.pt",
+    "mac": "results/ecro_rep114/models/R3C_r4.pt (Mac Denoise_Reconstructor checkout, second copy made 2026-12-05)",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep114\\models\\R3C_r4.pt"
+   },
+   "store_relpath": "ecro_rep114/models/R3C_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3C_r5",
+   "scene": "sss",
+   "arm": "R3C",
+   "realization": 5,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe (anchor)",
+   "sha256": "7f78c0174766b6871eaa34e520a087c5fcdbee48ab0f409e063a92dcf91bb142",
+   "size": 4246589,
+   "params": 1055624,
+   "seed": 114910006,
+   "iters": 20000,
+   "train_seconds": 1924,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "0915a75a4b5b",
+   "trained_against": {
+    "name": "CAR1",
+    "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b"
+   },
+   "worklog": "WL114",
+   "worklog_path": "docs/worklogs/114_WORKLOG_CURRENT_ECRO_RECONSTRUCTION_BASELINE_AND_BOTTLENECK_ATTRIBUTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep114/protocol/rep114.json",
+    "sha256": "fc92a5801cbfb4ccd1e1cbc20c5f8a412b95b7cccbf0b6a6e1e5a0efc9d43fb5",
+    "freeze_commit": "4fd05e68"
+   },
+   "training_code_commit": "f2fecc74 (identical through b0b9d63a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@cb74d096:evaluation/114/training__R3C_r5_log.json",
+    "sha256_original": "e3d9d63bf478879455953c3adf248c6847a5a01e0c0bffcabbdaf135ab4002d7",
+    "git_blob_sha256_lf": "122afcf8bb89e03d0210373c06c83a574b38278bc69b0e6e3c5496513885e1d9",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@cb74d096:evaluation/114/evidence_sha256.json (key models/R3C_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r5.pt",
+    "mac": "results/ecro_rep114/models/R3C_r5.pt (Mac Denoise_Reconstructor checkout, second copy made 2026-12-05)",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep114\\models\\R3C_r5.pt"
+   },
+   "store_relpath": "ecro_rep114/models/R3C_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_LR3_r0",
+   "scene": "lr3",
+   "arm": "U",
+   "realization": 0,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "4e4b048d73832f3f2dfcf9a20bb5834f44b0c664644c64023706ceb7ab7d1a15",
+   "size": 873081,
+   "params": 216214,
+   "seed": 115900001,
+   "iters": 20000,
+   "train_seconds": 4686,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "35c1a65d3034",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_LR3_r0_log.json",
+    "sha256_original": "d8a8f4ca18ed536038efd8a471ed5f7ed8ee14d03f2df3c3fd05deb0f8d1137c",
+    "git_blob_sha256_lf": "c5e81ba01f0455585c32febccaf21720760725c676d94aa78d9a1a7ca98c1c33",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_LR3_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r0.pt",
+    "mac": "results/ecro_rep115/models/U_LR3_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_LR3_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_LR3_r1",
+   "scene": "lr3",
+   "arm": "U",
+   "realization": 1,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "910cb361a63f97e9b6b3e09469cefb6b6201013c905103d0c98a9967ff13bb86",
+   "size": 873081,
+   "params": 216214,
+   "seed": 115900002,
+   "iters": 20000,
+   "train_seconds": 6568,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "15b7b44be1ff",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_LR3_r1_log.json",
+    "sha256_original": "301cb282385f629458c66bc7405f566d957ea0575273153949c319c45c0d09e9",
+    "git_blob_sha256_lf": "fede244bc37b7e250d8ff6b30c7e3952612cfbe4f48bc7bcf76b84899f798dd4",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_LR3_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r1.pt",
+    "mac": "results/ecro_rep115/models/U_LR3_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r1.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_LR3_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_LR3_r2",
+   "scene": "lr3",
+   "arm": "U",
+   "realization": 2,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "d2c49262a5fa775914a1c00ad74dee63a1625d964672bc8b5f1f09e7bebdffb2",
+   "size": 873081,
+   "params": 216214,
+   "seed": 115900003,
+   "iters": 20000,
+   "train_seconds": 6414,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "b3973d4c56ac",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_LR3_r2_log.json",
+    "sha256_original": "72ac9fcfc37c9e09226ef6709d6a29e3136330ac6fbb1971262d854c26428db2",
+    "git_blob_sha256_lf": "febb873417498c87aaac7408aef70e834167bc9c5b1e6fa8c0c14685a178f918",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_LR3_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r2.pt",
+    "mac": "results/ecro_rep115/models/U_LR3_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r2.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_LR3_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_LR3_r3",
+   "scene": "lr3",
+   "arm": "U",
+   "realization": 3,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "9d07f202785496fe792b207702082219a4f01788079a37fe42769298c3ba7098",
+   "size": 873081,
+   "params": 216214,
+   "seed": 115900004,
+   "iters": 20000,
+   "train_seconds": 6764,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "342c109339b3",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_LR3_r3_log.json",
+    "sha256_original": "1a5b28ec1ec69cebd531cca5b71686f2cd667d7ffc36bad4b6e8fc9ebe946896",
+    "git_blob_sha256_lf": "96489a2157f01fb96896c3483e2d7c5c9020a7a7f06a5826e87135075be4e62f",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_LR3_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r3.pt",
+    "mac": "results/ecro_rep115/models/U_LR3_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r3.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_LR3_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_LR3_r4",
+   "scene": "lr3",
+   "arm": "U",
+   "realization": 4,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "c2d2122f99cb1f0904170c1dd7572c5911051ae5558d488ded3bb9d095078914",
+   "size": 873081,
+   "params": 216214,
+   "seed": 115900005,
+   "iters": 20000,
+   "train_seconds": 3980,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "808efb032020",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_LR3_r4_log.json",
+    "sha256_original": "eae9414cae43e62106c64e5d8d8d19135c300be4782e58283fbae2d1288b47fa",
+    "git_blob_sha256_lf": "48b5705452c517125f4d58d6f14b23615404f294d37555604e65fbdc1d3a1749",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_LR3_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r4.pt",
+    "mac": "results/ecro_rep115/models/U_LR3_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r4.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_LR3_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "U_LR3_r5",
+   "scene": "lr3",
+   "arm": "U",
+   "realization": 5,
+   "role": "experimental_mode",
+   "descriptors": "none (SCF-9 + material CT-AK)",
+   "sha256": "c4a672d5695421089e982c400305b9985df6be4ab92bf2f8fb9f73fcaea9f32f",
+   "size": 873081,
+   "params": 216214,
+   "seed": 115900006,
+   "iters": 20000,
+   "train_seconds": 2375,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "ee3409f131c4",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__U_LR3_r5_log.json",
+    "sha256_original": "f895ae73ba106b8f8d7a9b92f296fbf0c043b6a22bc6a1ee2464e28126ead773",
+    "git_blob_sha256_lf": "422201fb221b6556f78635c1250de52c77fa5706d784388a569002ca84540d38",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/U_LR3_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r5.pt",
+    "mac": "results/ecro_rep115/models/U_LR3_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r5.pt"
+   },
+   "store_relpath": "ecro_rep115/models/U_LR3_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_LR3_r0",
+   "scene": "lr3",
+   "arm": "G",
+   "realization": 0,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "8e8407fcc86a95a6488a3d6b3121c597c703d3fd5574a71cce77702e9f89a86b",
+   "size": 877107,
+   "params": 216988,
+   "seed": 115900001,
+   "iters": 20000,
+   "train_seconds": 2631,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "35c1a65d3034",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_LR3_r0_log.json",
+    "sha256_original": "5ed4512608e2ca814d2927fc09bc92b32ceb91f3b2d5ef489d7889898f68b9ce",
+    "git_blob_sha256_lf": "2ec32d69db14770e59ffd492e17aa7e196b35dce5a04d660fa524eac09053560",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_LR3_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r0.pt",
+    "mac": "results/ecro_rep116/models/G_LR3_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_LR3_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_LR3_r1",
+   "scene": "lr3",
+   "arm": "G",
+   "realization": 1,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "ac4c4b6b1be34d4755df43238884ce525dfae523f0f78c0a37462e979a8aa4f6",
+   "size": 877107,
+   "params": 216988,
+   "seed": 115900002,
+   "iters": 20000,
+   "train_seconds": 2614,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "15b7b44be1ff",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_LR3_r1_log.json",
+    "sha256_original": "3491d4f025c0b98c19b1be42d0377b668e3e2dc89a9b3687b750eee90db7b707",
+    "git_blob_sha256_lf": "381a5684de3416f16846002c6f46a650eae0c3a86cd93662b1434779dc28af64",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_LR3_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r1.pt",
+    "mac": "results/ecro_rep116/models/G_LR3_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r1.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_LR3_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_LR3_r2",
+   "scene": "lr3",
+   "arm": "G",
+   "realization": 2,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "0f29a414b8db0bee83b53ee709cb4904e50e3a7fc32debfc638efedf2de3bebb",
+   "size": 877107,
+   "params": 216988,
+   "seed": 115900003,
+   "iters": 20000,
+   "train_seconds": 2628,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "b3973d4c56ac",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_LR3_r2_log.json",
+    "sha256_original": "dfcaf53c5e0484704edab4f45598c7582c6d75b142c388c494068d6b79399ebf",
+    "git_blob_sha256_lf": "43a31fa1e7c065f7cc824c854cfa7014bed3162e9169a2bc5c9f00b125435928",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_LR3_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r2.pt",
+    "mac": "results/ecro_rep116/models/G_LR3_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r2.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_LR3_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_LR3_r3",
+   "scene": "lr3",
+   "arm": "G",
+   "realization": 3,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "1b07b91b0816c16fa751378c4cad9d617e202c686359dcfd09b43e38eb18acc7",
+   "size": 877107,
+   "params": 216988,
+   "seed": 115900004,
+   "iters": 20000,
+   "train_seconds": 2616,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "342c109339b3",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_LR3_r3_log.json",
+    "sha256_original": "7b872eb6a0a45aa03139d87e3358b927ae7b21572e137f507ebcdfd689f0b590",
+    "git_blob_sha256_lf": "32332906397c41174ec7109577cf8c1ca15771751e68c13bad3ad0a55ac96292",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_LR3_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r3.pt",
+    "mac": "results/ecro_rep116/models/G_LR3_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r3.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_LR3_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_LR3_r4",
+   "scene": "lr3",
+   "arm": "G",
+   "realization": 4,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "b25430175a875b9d89f4a90889fc6b423e60b8bde31757611c6e0869c17d101d",
+   "size": 877107,
+   "params": 216988,
+   "seed": 115900005,
+   "iters": 20000,
+   "train_seconds": 2615,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "808efb032020",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_LR3_r4_log.json",
+    "sha256_original": "bc345998d4230525dd9e7cfb8320ee8312a64aa14503dbc57949a6f01a19d5b0",
+    "git_blob_sha256_lf": "3b125dd3d8abf2b8becdced999417acb4ae3632179eaeda31f50d3943ed5a746",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_LR3_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r4.pt",
+    "mac": "results/ecro_rep116/models/G_LR3_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r4.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_LR3_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "G_LR3_r5",
+   "scene": "lr3",
+   "arm": "G",
+   "realization": 5,
+   "role": "experimental_mode",
+   "descriptors": "edir",
+   "sha256": "60f8ef46ebc629db2c5ef96cdd6567f753a15419f28097215e44cb03b54d77ad",
+   "size": 877107,
+   "params": 216988,
+   "seed": 115900006,
+   "iters": 20000,
+   "train_seconds": 2619,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "ee3409f131c4",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__G_LR3_r5_log.json",
+    "sha256_original": "a8d5b170347eb1c83d287075989d7a1acdddfd61dc6804b49718bcde95d9ac8f",
+    "git_blob_sha256_lf": "dc11fb992022d83a53f67818ca57835083c29d5fb2c76dee13bfc0d0b217e0fc",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/G_LR3_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r5.pt",
+    "mac": "results/ecro_rep116/models/G_LR3_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r5.pt"
+   },
+   "store_relpath": "ecro_rep116/models/G_LR3_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_LR3_r0",
+   "scene": "lr3",
+   "arm": "T",
+   "realization": 0,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "6814260e8b2f4042150c5fddc888c8aaf0c3405737691007f0e36f0fe293d6c6",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900001,
+   "iters": 20000,
+   "train_seconds": 2820,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "35c1a65d3034",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_LR3_r0_log.json",
+    "sha256_original": "9fcc7574b9495ebda4e8c5bd2c63610848f88fe8eab5fc9ba356163eb99e44ff",
+    "git_blob_sha256_lf": "eb4f9f7b42ba711a95c894740dc1f6d7807192c9776af112789b3669ccfb2911",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_LR3_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r0.pt",
+    "mac": "results/ecro_rep116/models/T_LR3_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_LR3_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_LR3_r1",
+   "scene": "lr3",
+   "arm": "T",
+   "realization": 1,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "8271a37bdc9d03c2e937b563520784afba32ac7ea32a0d24fa5a710f79d34e02",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900002,
+   "iters": 20000,
+   "train_seconds": 2810,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "15b7b44be1ff",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_LR3_r1_log.json",
+    "sha256_original": "a5a515a1d1f8f99eea4854e88ae6627685063a2dcac1b7d4a480983b4fcd7418",
+    "git_blob_sha256_lf": "405ae96c02342d8a3825710f3fa83dcb30d39344f7ca43d83569555c04af6896",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_LR3_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r1.pt",
+    "mac": "results/ecro_rep116/models/T_LR3_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r1.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_LR3_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_LR3_r2",
+   "scene": "lr3",
+   "arm": "T",
+   "realization": 2,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "3aeefea496d098d3ab1fb0e79246d031725849218ec81fcdfa184f6e49ae88e5",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900003,
+   "iters": 20000,
+   "train_seconds": 2809,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "b3973d4c56ac",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_LR3_r2_log.json",
+    "sha256_original": "c7be9ff86fb4d8f7ded9139e0ac981c4cbac0e0768824736c58bac886cb2bbe2",
+    "git_blob_sha256_lf": "2117e556ab7cab69246897e9a5e998d7e7605cdfa77e6565f991f12ebc43265d",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_LR3_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r2.pt",
+    "mac": "results/ecro_rep116/models/T_LR3_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r2.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_LR3_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_LR3_r3",
+   "scene": "lr3",
+   "arm": "T",
+   "realization": 3,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "9db1887625e38fdacd9ebd18cb0a8b34c872bd649c47de8512405297860bb034",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900004,
+   "iters": 20000,
+   "train_seconds": 2814,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "342c109339b3",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_LR3_r3_log.json",
+    "sha256_original": "d0027d079d4bab5cf6ad1ac7d83fec9e2e4786116895bd4e1e428248f258087e",
+    "git_blob_sha256_lf": "c3e7c3281c2edc12d245a7aaf74f7b9b13287b2505f8e58c3977dfe94daeb138",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_LR3_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r3.pt",
+    "mac": "results/ecro_rep116/models/T_LR3_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r3.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_LR3_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_LR3_r4",
+   "scene": "lr3",
+   "arm": "T",
+   "realization": 4,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "c7a7a6d88320b004f3ca180eb93e594c58bc3f265078af8bb8032c9147887e5d",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900005,
+   "iters": 20000,
+   "train_seconds": 2818,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "808efb032020",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_LR3_r4_log.json",
+    "sha256_original": "ff57e9fe486bee821aa5d89e2d43f8d4aee8f50cfc8fe0536fdb7fe0f56aed5d",
+    "git_blob_sha256_lf": "6e456ac13ddf541aa676363edd84a9dddac5fd243b9099f69333ce28a67beaf5",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_LR3_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r4.pt",
+    "mac": "results/ecro_rep116/models/T_LR3_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r4.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_LR3_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "T_LR3_r5",
+   "scene": "lr3",
+   "arm": "T",
+   "realization": 5,
+   "role": "experimental_mode",
+   "descriptors": "edir + R1",
+   "sha256": "dfe9faf3e96446eda7b4aaecd02709edf26b4c1895550eae31852473b353b5b6",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900006,
+   "iters": 20000,
+   "train_seconds": 2106,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "ee3409f131c4",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__T_LR3_r5_log.json",
+    "sha256_original": "3aca9209c5bd97de6d607d9d9cc21ba523770d79f723764023a911c38e2dda05",
+    "git_blob_sha256_lf": "46f1d125da7f06e0c248e326b08d08ccea96e5163bc4fbc40aca516ac4441b11",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/T_LR3_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r5.pt",
+    "mac": "results/ecro_rep116/models/T_LR3_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r5.pt"
+   },
+   "store_relpath": "ecro_rep116/models/T_LR3_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_LR3_r0",
+   "scene": "lr3",
+   "arm": "D",
+   "realization": 0,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "ca05393ea4d380f084be40f6f2fc0269eb762ba5ae00ad7c82f4bd81617754f5",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900001,
+   "iters": 20000,
+   "train_seconds": 2816,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "35c1a65d3034",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_LR3_r0_log.json",
+    "sha256_original": "ccb2daa3448b02a8c99b1944ef79783f6548a5eac0e8cd5246fb05dca8f0c407",
+    "git_blob_sha256_lf": "638ad85161b82defa359fd5da506c78d6451086a455c511fc11da91a312da24f",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_LR3_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r0.pt",
+    "mac": "results/ecro_rep116/models/D_LR3_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r0.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_LR3_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_LR3_r1",
+   "scene": "lr3",
+   "arm": "D",
+   "realization": 1,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "5890f787d4395f4e8e51674bc4a45ef3c28c0c864eac7207e644af79dc2012cc",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900002,
+   "iters": 20000,
+   "train_seconds": 2804,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "15b7b44be1ff",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_LR3_r1_log.json",
+    "sha256_original": "009da85d5ca0e24183db6f4b77c06069c39dfd9adbdbae99152297a306715491",
+    "git_blob_sha256_lf": "278c9a58b4385dbafb0f067ab4eb7262fadbaa7539d54c5355da8a8f00b8c201",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_LR3_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r1.pt",
+    "mac": "results/ecro_rep116/models/D_LR3_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r1.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_LR3_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_LR3_r2",
+   "scene": "lr3",
+   "arm": "D",
+   "realization": 2,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "01034c7f74cff0246c30cba84a02de149689650de5f4ae68ee244b73ca6fddcc",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900003,
+   "iters": 20000,
+   "train_seconds": 2804,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "b3973d4c56ac",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_LR3_r2_log.json",
+    "sha256_original": "135ede5c14686c36ae21e237f5dc2f9c6068540775cbb645e16438b481f0735f",
+    "git_blob_sha256_lf": "34487fb41b49968ff3309057d451fce2dec5f9b5b28d2d1fbe0e34599021417b",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_LR3_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r2.pt",
+    "mac": "results/ecro_rep116/models/D_LR3_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r2.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_LR3_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_LR3_r3",
+   "scene": "lr3",
+   "arm": "D",
+   "realization": 3,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "03b0c6e561890726d8a03cbb1eb2a56790b6deb776c548be6c356733b28e9c2a",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900004,
+   "iters": 20000,
+   "train_seconds": 2818,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "342c109339b3",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_LR3_r3_log.json",
+    "sha256_original": "003e18fe4b439ae3de278228293824dd5c3032f4b9d2ac3efbb3ca124cc0a04d",
+    "git_blob_sha256_lf": "b5b7ac96769ea82a7bef4ad0209cf7f727b9194793ef5cd40dcb6d1884eb0845",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_LR3_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r3.pt",
+    "mac": "results/ecro_rep116/models/D_LR3_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r3.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_LR3_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_LR3_r4",
+   "scene": "lr3",
+   "arm": "D",
+   "realization": 4,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "eb51814d5d56f309c35745d845ee20385537b7b671e1f607334078ce06d0984b",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900005,
+   "iters": 20000,
+   "train_seconds": 2820,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "808efb032020",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_LR3_r4_log.json",
+    "sha256_original": "4bbb39a34f2f39b0bc31da4a85b532d8058e4267cb02fdf8359fc81c960ec167",
+    "git_blob_sha256_lf": "a067960aba5823307b1c4a0fdd3a34c44aec8690eceb33ca9d44ccebc33065ab",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_LR3_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r4.pt",
+    "mac": "results/ecro_rep116/models/D_LR3_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r4.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_LR3_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "D_LR3_r5",
+   "scene": "lr3",
+   "arm": "D",
+   "realization": 5,
+   "role": "research_control_only",
+   "descriptors": "edir + R1D (deranged R1)",
+   "sha256": "ef55f250582084ff92e4930eadc40849d44470a9ab132886b7e49a0103e679de",
+   "size": 880179,
+   "params": 217762,
+   "seed": 115900006,
+   "iters": 20000,
+   "train_seconds": 2103,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "ee3409f131c4",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL116",
+   "worklog_path": "docs/worklogs/116_WORKLOG_ECRO_TRANSPORT_CORRESPONDENCE_AND_BOUNDARY_RECONSTRUCTION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep116/protocol/rep116.json",
+    "sha256": "52b9b7279c9f747c98e86629041c62d72cf518faec340502b4772d9a2308eae3",
+    "freeze_commit": "a6d8b441"
+   },
+   "training_code_commit": "a6d8b441",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@d03ef599:evaluation/116/training__models__D_LR3_r5_log.json",
+    "sha256_original": "c17fcfc80b552630dbcef66947ceddcdbeba40e2051dd436f78a02b23fd2d591",
+    "git_blob_sha256_lf": "a71d1be219e93f5840137b2521bed30c676ad419d6100f683f6facca3dd074a3",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@d03ef599:evaluation/116/evidence_sha256.json (key models/D_LR3_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r5.pt",
+    "mac": "results/ecro_rep116/models/D_LR3_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r5.pt"
+   },
+   "store_relpath": "ecro_rep116/models/D_LR3_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3U_LR3_r0",
+   "scene": "lr3",
+   "arm": "R3U",
+   "realization": 0,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe on LR3 (anchor)",
+   "sha256": "3332b11e2f8da1ec3027932a30d694ba466fec3a1afb4f8c23c518986cdc5261",
+   "size": 4247285,
+   "params": 1055624,
+   "seed": 115910001,
+   "iters": 20000,
+   "train_seconds": 7229,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "043ea45d39a5",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__R3U_LR3_r0_log.json",
+    "sha256_original": "b9701d3aa44d469f2aa1a59c8b874ffdbf578d12577229bf6718da58e6f146d5",
+    "git_blob_sha256_lf": "c29f975417a9bb885bd489f24a46170520288bd460b64257901c6f78677aadc4",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/R3U_LR3_r0.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r0.pt",
+    "mac": "results/ecro_rep115/models/R3U_LR3_r0.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\R3U_LR3_r0.pt"
+   },
+   "store_relpath": "ecro_rep115/models/R3U_LR3_r0.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3U_LR3_r1",
+   "scene": "lr3",
+   "arm": "R3U",
+   "realization": 1,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe on LR3 (anchor)",
+   "sha256": "550671f78261013b7f583d69278bc956afdc365b0dd193a716eadc8e4547f7a7",
+   "size": 4247285,
+   "params": 1055624,
+   "seed": 115910002,
+   "iters": 20000,
+   "train_seconds": 6809,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "97ce92175e77",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__R3U_LR3_r1_log.json",
+    "sha256_original": "bc118a5968c762dc4876a49fbaead5eb14d0151c089625463a99a7f8326bfcc4",
+    "git_blob_sha256_lf": "8ac8c5e83846f8755fe6ab49c744430858a2b11e15b89841acb2331599699a5b",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/R3U_LR3_r1.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r1.pt",
+    "mac": "results/ecro_rep115/models/R3U_LR3_r1.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\R3U_LR3_r1.pt"
+   },
+   "store_relpath": "ecro_rep115/models/R3U_LR3_r1.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3U_LR3_r2",
+   "scene": "lr3",
+   "arm": "R3U",
+   "realization": 2,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe on LR3 (anchor)",
+   "sha256": "b1ff49d119ae5011ace4fc24516b91fac46fd1670da2ffae4cef0249492763f1",
+   "size": 4247285,
+   "params": 1055624,
+   "seed": 115910003,
+   "iters": 20000,
+   "train_seconds": 7930,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "753b899ff1c0",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__R3U_LR3_r2_log.json",
+    "sha256_original": "29a6bae97bf54be26760b427b50c7f3574e862f11a614222da1498b5d165b63a",
+    "git_blob_sha256_lf": "2a103c7721404c671f464e6e775962c334516e09eca134824c822b285640c6d8",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/R3U_LR3_r2.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r2.pt",
+    "mac": "results/ecro_rep115/models/R3U_LR3_r2.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\R3U_LR3_r2.pt"
+   },
+   "store_relpath": "ecro_rep115/models/R3U_LR3_r2.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3U_LR3_r3",
+   "scene": "lr3",
+   "arm": "R3U",
+   "realization": 3,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe on LR3 (anchor)",
+   "sha256": "c2dd6120c2971c22c5f5b364b000adcf54b1f19925c822c7ef8519b9706be7c1",
+   "size": 4247285,
+   "params": 1055624,
+   "seed": 115910004,
+   "iters": 20000,
+   "train_seconds": 4727,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "ba278d786a1d",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__R3U_LR3_r3_log.json",
+    "sha256_original": "1e3ca6653deba2951e05c8a46ddf2bef7e11caeac1fd0d53a5a2a29be44dc6a6",
+    "git_blob_sha256_lf": "794c1096455dd50e66d968e4c26aede8bdb5f61b0710e72bf00151553a032431",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/R3U_LR3_r3.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r3.pt",
+    "mac": "results/ecro_rep115/models/R3U_LR3_r3.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\R3U_LR3_r3.pt"
+   },
+   "store_relpath": "ecro_rep115/models/R3U_LR3_r3.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3U_LR3_r4",
+   "scene": "lr3",
+   "arm": "R3U",
+   "realization": 4,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe on LR3 (anchor)",
+   "sha256": "af79477b487ab7cb0adabe957a7c630d252b6eb55a1d30586fd95d6108263b19",
+   "size": 4247285,
+   "params": 1055624,
+   "seed": 115910005,
+   "iters": 20000,
+   "train_seconds": 1754,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "af0875687338",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__R3U_LR3_r4_log.json",
+    "sha256_original": "a5fa33e7c0aa3d86eea891c6225301b947f52e69e02b550043f7a70d18e13157",
+    "git_blob_sha256_lf": "4af37cf08ce8e164b713193eb2ae4e1b9fe095621b76f67761ec1f752091b2a0",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/R3U_LR3_r4.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r4.pt",
+    "mac": "results/ecro_rep115/models/R3U_LR3_r4.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\R3U_LR3_r4.pt"
+   },
+   "store_relpath": "ecro_rep115/models/R3U_LR3_r4.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  },
+  {
+   "name": "R3U_LR3_r5",
+   "scene": "lr3",
+   "arm": "R3U",
+   "realization": 5,
+   "role": "research_replay_anchor",
+   "descriptors": "R3 recipe on LR3 (anchor)",
+   "sha256": "fd5c57722d698184a31b89900b9c764be6b2a082aad2145c4a15f5bdc0621b96",
+   "size": 4247285,
+   "params": 1055624,
+   "seed": 115910006,
+   "iters": 20000,
+   "train_seconds": 1746,
+   "device": "NVIDIA GeForce RTX 5080 (Main host)",
+   "init_sha256_prefix": "9da7932f70ae",
+   "trained_against": {
+    "name": "VDEN_F_10202",
+    "sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4"
+   },
+   "worklog": "WL115",
+   "worklog_path": "docs/worklogs/115_WORKLOG_SCENE_INDEPENDENT_RECONSTRUCTION_CONTRACT_AND_PRACTICAL_SCENE_VALIDATION.md",
+   "protocol": {
+    "path": "experiments/ecro_rep115/protocol/rep115.json",
+    "sha256": "cb7b869be573252b3c5137efc8880ca0285287f139c8b4cfc6362fba45dd3d54",
+    "freeze_commit": "029e58aa"
+   },
+   "training_code_commit": "029e58aa (identical through af5a135a)",
+   "provenance_branch": "Denoise_Reconstructor",
+   "training_log": {
+    "ref": "Denoise_Reconstructor@aafaa48d:evaluation/115/training__R3U_LR3_r5_log.json",
+    "sha256_original": "c5fc6928f340920e40f7923200703322cab962b58f88f7948b77b9d5fd315716",
+    "git_blob_sha256_lf": "1b622220aecc1b2488958d9325efe50cfe0a10b0cfe9e070d00dd0ef0e319d00",
+    "note": "sha256_original = the Main-host file (CRLF) as listed in the batch evidence manifest; the git blob is its LF-normalized copy"
+   },
+   "evidence_manifest": "Denoise_Reconstructor@aafaa48d:evaluation/115/evidence_sha256.json (key models/R3U_LR3_r5.pt)",
+   "copies": {
+    "main": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r5.pt",
+    "mac": "results/ecro_rep115/models/R3U_LR3_r5.pt",
+    "store_main": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\R3U_LR3_r5.pt"
+   },
+   "store_relpath": "ecro_rep115/models/R3U_LR3_r5.pt",
+   "verified_2026_12_05": [
+    "store copy sha256 == source sha256 == this entry",
+    "training log sha256 (git)",
+    "protocol sha256 at freeze commit (git)",
+    "batch evidence manifest entry (git)"
+   ]
+  }
+ ],
+ "inputs": [
+  {
+   "store_relpath": "ecro_lr3_114c_eval/VDEN_F_10202_spp512_h0.npz",
+   "sha256": "8167019d2728b16c806f58fba2a53b8ebc82fa3bf6d76227d98b53013015ca29",
+   "size": 5858025,
+   "source_copy": "C:\\Projects\\rep117\\inputs\\ecro_lr3_114c_eval\\VDEN_F_10202_spp512_h0.npz",
+   "reference": "ecro_lr3_adapter@be08e0bd:evaluation/114C/manifest.json (raw_sha256 key eval/VDEN_F_10202_spp512_h0.npz)",
+   "use": "Main test117_lr3 --ref-eval inputs (WL114C stored references)"
+  },
+  {
+   "store_relpath": "ecro_lr3_114c_eval/VDEN_F_10202_spp512_h1.npz",
+   "sha256": "7c8c36ac2365103fd9c48fec80cbc10cc4b2845817c38d28865459d8b5d56438",
+   "size": 5857655,
+   "source_copy": "C:\\Projects\\rep117\\inputs\\ecro_lr3_114c_eval\\VDEN_F_10202_spp512_h1.npz",
+   "reference": "ecro_lr3_adapter@be08e0bd:evaluation/114C/manifest.json (raw_sha256 key eval/VDEN_F_10202_spp512_h1.npz)",
+   "use": "Main test117_lr3 --ref-eval inputs (WL114C stored references)"
+  },
+  {
+   "store_relpath": "ecro_lr3_114c_eval/table_VDEN_F_10202.npz",
+   "sha256": "e7db8e5630bbc1c88a76c6466ddffd545497f6bbd2935e928e86143e9dae4d4a",
+   "size": 5667935,
+   "source_copy": "C:\\Projects\\rep117\\inputs\\ecro_lr3_114c_eval\\table_VDEN_F_10202.npz",
+   "reference": "ecro_lr3_adapter@be08e0bd:evaluation/114C/manifest.json (raw_sha256 key eval/table_VDEN_F_10202.npz)",
+   "use": "Main test117_lr3 --ref-eval inputs (WL114C stored references)"
+  },
+  {
+   "store_relpath": "ecro_rep117/native/hist_lr3_1280x720_LD00.npz",
+   "sha256": "8945d28d59b630bb16191ea7924c6ba5d46249e0f1b1bf1b5b693a547961da25",
+   "size": 87186595,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\native\\hist_lr3_1280x720_LD00.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key native/hist_lr3_1280x720_LD00.npz)",
+   "use": "test_r117 native block (copy into <REP117_OUT>/native/)"
+  },
+  {
+   "store_relpath": "ecro_rep117/native/hist_lr3_640x360_LD00.npz",
+   "sha256": "8f38a8d6cff267d5d5e735fb51924e970041b999e5add856dc2b1fb03487bc1d",
+   "size": 26284439,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\native\\hist_lr3_640x360_LD00.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key native/hist_lr3_640x360_LD00.npz)",
+   "use": "test_r117 native block (copy into <REP117_OUT>/native/)"
+  },
+  {
+   "store_relpath": "ecro_rep117/native/hist_lr3_640x360_LG01.npz",
+   "sha256": "53f2868428a43805cc519e9d26dcdcc1c47819f66b20b850a41b42e4574b3550",
+   "size": 30637409,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\native\\hist_lr3_640x360_LG01.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key native/hist_lr3_640x360_LG01.npz)",
+   "use": "test_r117 native block (copy into <REP117_OUT>/native/)"
+  },
+  {
+   "store_relpath": "ecro_rep117/native/hist_sss_F0_F0_H1.npz",
+   "sha256": "4f2f1330316361173fb51f79aeb853e8a484756daf6203d28e195429d444aef5",
+   "size": 42159966,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\native\\hist_sss_F0_F0_H1.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key native/hist_sss_F0_F0_H1.npz)",
+   "use": "test_r117 native block (copy into <REP117_OUT>/native/)"
+  },
+  {
+   "store_relpath": "ecro_rep117/native/hist_sss_F0_F0_V0.npz",
+   "sha256": "aff2e8f83382c322d98fa3c7d33439bafbb641a630fc6d2fdf52c70ec6b1adc7",
+   "size": 43986287,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\native\\hist_sss_F0_F0_V0.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key native/hist_sss_F0_F0_V0.npz)",
+   "use": "test_r117 native block (copy into <REP117_OUT>/native/)"
+  },
+  {
+   "store_relpath": "ecro_rep117/native/hist_sss_geo_E_geo1.npz",
+   "sha256": "5b3e2b7aca91bd41251af81c88c94fb71a10fe0377163306308c6b55d951c609",
+   "size": 43694881,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\native\\hist_sss_geo_E_geo1.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key native/hist_sss_geo_E_geo1.npz)",
+   "use": "test_r117 native block (copy into <REP117_OUT>/native/)"
+  },
+  {
+   "store_relpath": "ecro_rep117/native/hist_sss_lgt_E_lgt1.npz",
+   "sha256": "85362ce761cd963f86aaad568d8eca417eb21135967e53f1e7799ce1953a209a",
+   "size": 44037380,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\native\\hist_sss_lgt_E_lgt1.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key native/hist_sss_lgt_E_lgt1.npz)",
+   "use": "test_r117 native block (copy into <REP117_OUT>/native/)"
+  },
+  {
+   "store_relpath": "ecro_rep117/vis/vis_lr3.npz",
+   "sha256": "8e90474c1fbbe9784fa73b88b1aa2c168ee5b37cd9af96c17d77a37f8ab3a48e",
+   "size": 27054749,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\vis\\vis_lr3.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key vis/vis_lr3.npz)",
+   "use": "replay target (WL117 vis arrays, RAW / U / G / T / D at r0)"
+  },
+  {
+   "store_relpath": "ecro_rep117/vis/vis_sss.npz",
+   "sha256": "56cc53750af3f759e46d4c9141a79a49d64bdabd48dd9ee01b3b6b632898654b",
+   "size": 60683231,
+   "source_copy": "C:\\Projects\\rep117\\repo\\results\\ecro_rep117\\vis\\vis_sss.npz",
+   "reference": "Denoise_Reconstructor@ececcadd:evaluation/117/evidence_sha256.json (key vis/vis_sss.npz)",
+   "use": "replay target (WL117 vis arrays, RAW / U / G / T / D at r0)"
+  }
+ ]
+}

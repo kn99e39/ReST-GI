@@ -1,0 +1,787 @@
+{
+ "record": "XRI - Denoising Track experimental Main integration (non-numbered integration record; owner brief 2026-12-04; production adoption NOT authorized)",
+ "date": "2026-12-05",
+ "source": {
+  "branch": "Denoise_Reconstructor",
+  "tested_deployment": "18d94c9446f6d84d3a3e925264130ac972bc6b3c",
+  "head": "ececcaddb1dddf4e028d42d9ab5a7347fe6db971",
+  "note": "18d94c94 is the WL117 Amendment tested deployment; ececcadd adds only two reviewer helpers (amend_qc/figs_qc.py, package_qc.py) and documentation. The branch is kept, not deleted"
+ },
+ "target": {
+  "branch": "ecro_lr3_adapter",
+  "pre_integration_head": "be08e0bdebb701f7c3083dc5c4f875414da00e8d",
+  "authenticated": "git ls-remote 2026-12-05 (unchanged since the WL117 Amendment)"
+ },
+ "merge_base": "c0daf390aeba0e96e5894fcaed29f624ce584bba",
+ "method": "selective additive NON-merge import (owner-approved git method, 2026-12-04): a separate clone at a detached origin/ecro_lr3_adapter; git checkout 18d94c94 -- <the 54 paths below>; new package experiments/ecro_recon_xri; documentation; fast-forward push of the verified commits. No merge, cherry-pick of history, rebase of others' commits or force-push. Rollback: git revert of the XRI commits",
+ "rule_for_the_file_set": "the static import closure (imports nested in functions included) of the pipeline (ecro_rep117 pipe_r117, rtsss_r117, rtlr3_r117), its focused tests (test_r117, amend_qc/upint_qc, amend_qc/rawqc_qc) and the replay harness (eval_r117, refs_r117), plus the data files those paths read (recon111.json hard at import; views; the amendment protocol) and three validation entry points run unchanged by XRI (equiv_r116a, devcam_r117, vis_r117). Every file is byte-identical to its 18d94c94 blob; none existed on the target",
+ "brought_files": [
+  {
+   "path": "experiments/ecro_denoise105/cameras105.py",
+   "blob": "e2c9b48265a1d859f90ddb671017a68581a4495a",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep114/common_r114.py:32[top] import cameras105"
+  },
+  {
+   "path": "experiments/ecro_denoise105/kpn_triton105.py",
+   "blob": "9ad7050d81ebf9943d48eb6305c6ebf724c606fd",
+   "role": "closure (lazy; replay anchors)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "model105.py:51 (FUSED KPN)"
+  },
+  {
+   "path": "experiments/ecro_denoise105/model105.py",
+   "blob": "83b08a6c66ff4ba443f0e09909b6174671554471",
+   "role": "closure (lazy; replay anchors)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "recon_r114.py:117/137, recon_r115.py:107 (R3C/R3U anchors only)"
+  },
+  {
+   "path": "experiments/ecro_recon111/common_r111.py",
+   "blob": "734d17416969a3c898f6917eb1bd72390cef798e",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep114/common_r114.py:30[top] import common_r111"
+  },
+  {
+   "path": "experiments/ecro_recon111/kern_r111.py",
+   "blob": "43efb379e24a042427e50b5866105194d393489e",
+   "role": "runtime (lazy, on path)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "Triton spatial kernel of U/G/T/D: recon_r111.py:124 `_triton()` (spatial_fused)"
+  },
+  {
+   "path": "experiments/ecro_recon111/protocol/recon111.json",
+   "blob": "d201c38d691f795abd060d46abd7cf8824f94749",
+   "role": "data (runtime, HARD import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "common_r111.py:18-19 read unconditionally; :95 P['seeds'] at import"
+  },
+  {
+   "path": "experiments/ecro_recon111/recon_r111.py",
+   "blob": "7bb30b9f44e2c07030760a93dca48d7ae30c8684",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep114/recon_r114.py:16[top] import recon_r111"
+  },
+  {
+   "path": "experiments/ecro_recon111a/common_r111a.py",
+   "blob": "ac08d0281b4ea90ebcde71e4cc12bce994f16d48",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_recon111a/recon_r111a.py:9[top] import common_r111a"
+  },
+  {
+   "path": "experiments/ecro_recon111a/recon_r111a.py",
+   "blob": "9eae6224d4548a9bb1fc06db70722d3889e74eae",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep114/recon_r114.py:17[top] import recon_r111a"
+  },
+  {
+   "path": "experiments/ecro_rep113/core113.py",
+   "blob": "1b49877a9e675b8cd53c10f92398f47c70475bfb",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep114/rt_r114.py:26[top] import core113"
+  },
+  {
+   "path": "experiments/ecro_rep114/common_r114.py",
+   "blob": "f0310855615ac84cc493beeebde1f64da4bf5ce7",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep114/recon_r114.py:15[top] import common_r114"
+  },
+  {
+   "path": "experiments/ecro_rep114/metrics_r114.py",
+   "blob": "fc6ff65e4d38edd5dddd48ad4b0e4b14bdb33a08",
+   "role": "closure (lazy; replay)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "eval_r117.py:190; eval_lr3_r115.py:34; eval_r116.py:25"
+  },
+  {
+   "path": "experiments/ecro_rep114/recon_r114.py",
+   "blob": "9bad3b386f4f421e918406b2b6d502bff69a9dbb",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep115/recon_r115.py:17[top] import recon_r114"
+  },
+  {
+   "path": "experiments/ecro_rep114/rt_r114.py",
+   "blob": "e41f6e74a1cd3b821d94cefd947072b4beec6455",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep115/rt_r115.py:17[top] import rt_r114"
+  },
+  {
+   "path": "experiments/ecro_rep114/timing_r114.py",
+   "blob": "2895527c63991a9acfc658b6715ad2d544286b77",
+   "role": "test",
+   "entry_sets": "tests",
+   "reason": "ecro_rep117/amend_qc/rawqc_qc.py:36[nested] import timing_r114"
+  },
+  {
+   "path": "experiments/ecro_rep114/views_r114.py",
+   "blob": "5d9cecd80373cc11da332a000f0fc0d4fc22fd18",
+   "role": "closure (lazy; research driver only)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "views_r115.py:33 (build_sss)"
+  },
+  {
+   "path": "experiments/ecro_rep115/common_r115.py",
+   "blob": "74c8aa7808e25675e2b0982dd6a9c1b13a4781a5",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep115/recon_r115.py:15[top] import common_r115"
+  },
+  {
+   "path": "experiments/ecro_rep115/data_lr3_r115.py",
+   "blob": "8c5dfa2b2f80aa262d60c1554259c35456e7d5d4",
+   "role": "closure (lazy; research driver only)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "stageB_lr3_r116.py:87; eval_r116.py:164"
+  },
+  {
+   "path": "experiments/ecro_rep115/eval_lr3_r115.py",
+   "blob": "a37e812e5bf71a75fb4ada0f221e33dec5dc135b",
+   "role": "closure (lazy; replay LR3)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "eval_r117.py:116; stageB_lr3_r116.py:86"
+  },
+  {
+   "path": "experiments/ecro_rep115/eval_r115.py",
+   "blob": "904d16d32d1826e919c6ab35d29369b5a23dd81d",
+   "role": "closure (lazy; replay)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "eval_r117.py:188 (wl115_rois); eval_lr3_r115.py:32"
+  },
+  {
+   "path": "experiments/ecro_rep115/lr3_r115.py",
+   "blob": "b7c539b8b70a7c859995cba5a4db56497d0a6e62",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/rtlr3_r117.py:19[top] import lr3_r115"
+  },
+  {
+   "path": "experiments/ecro_rep115/recon_r115.py",
+   "blob": "544ac62b3b7631de74f82fe7b37e90fd349a1464",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/pipe_r117.py:26[top] import recon_r115"
+  },
+  {
+   "path": "experiments/ecro_rep115/rt_r115.py",
+   "blob": "78002028fcc112227754d5da4d6ef14c2dbfbd4a",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep116/desc_r116.py:21[top] import rt_r115"
+  },
+  {
+   "path": "experiments/ecro_rep115/surf_r115.py",
+   "blob": "4a328ddc1785cdc708dd5852f23cc8bd30380401",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/rtlr3_r117.py:22[top] import surf_r115"
+  },
+  {
+   "path": "experiments/ecro_rep115/views_r115.py",
+   "blob": "f7b955ad522ee42393895914b339ee0e475ab19a",
+   "role": "closure (lazy; research driver only)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "stageB_lr3_r116.py:134; stageB_r116.py:414; eval_r115.py:32 (top of a replay-only module)"
+  },
+  {
+   "path": "experiments/ecro_rep116/common_r116.py",
+   "blob": "9dad173d0b4764cd8ca3e67fb044b220fc061820",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep116/desc_r116.py:20[top] import common_r116"
+  },
+  {
+   "path": "experiments/ecro_rep116/desc_r116.py",
+   "blob": "6ef2daa99b8161213191049b059e639876f5dfa0",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/rtsss_r117.py:28[top] import desc_r116"
+  },
+  {
+   "path": "experiments/ecro_rep116/eval_r116.py",
+   "blob": "e435b943f7b084307e7e34b52b21ff0209c045e6",
+   "role": "validation (replay)",
+   "entry_sets": "replay",
+   "reason": "ecro_rep117/eval_r117.py:189[nested] import eval_r116"
+  },
+  {
+   "path": "experiments/ecro_rep116/recon_r116.py",
+   "blob": "52c5325aba8c0d2e060ea5a021070275d8f93fb8",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/pipe_r117.py:27[top] import recon_r116"
+  },
+  {
+   "path": "experiments/ecro_rep116/roi_r116.py",
+   "blob": "7db9dd1e718110ce3c0611427715463ca6cc1d63",
+   "role": "validation (replay)",
+   "entry_sets": "replay",
+   "reason": "ecro_rep117/eval_r117.py:191[nested] import roi_r116"
+  },
+  {
+   "path": "experiments/ecro_rep116/stageB_lr3_r116.py",
+   "blob": "b4504f7a947833a2fb5448fc449f4c74d47a57bd",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/rtlr3_r117.py:20[top] import stageB_lr3_r116"
+  },
+  {
+   "path": "experiments/ecro_rep116/stageB_r116.py",
+   "blob": "885b7327f616714c584a6d7594799d859d444d46",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep116/stageB_lr3_r116.py:25[top] import stageB_r116"
+  },
+  {
+   "path": "experiments/ecro_rep116/views/lr3_116.json",
+   "blob": "37ebe23bd86a9fedda51568cc8b9b248ef26892b",
+   "role": "data (test/replay camera records)",
+   "entry_sets": "tests+replay",
+   "reason": "views_r116.py:27-31 fallback (LD00/LD01 used by rawqc_qc.py:43,52)"
+  },
+  {
+   "path": "experiments/ecro_rep116/views/sss116.json",
+   "blob": "2fba6771d2e60522cc87e3d274171042ebcce1d1",
+   "role": "data (test/replay camera records)",
+   "entry_sets": "tests+replay",
+   "reason": "views_r116.py:27-31 fallback when REP116_OUT/views/sss116.json absent"
+  },
+  {
+   "path": "experiments/ecro_rep116/views_r116.py",
+   "blob": "d3775ceab7f7ec42bb0d88f15492908cd23c6e98",
+   "role": "test",
+   "entry_sets": "tests+replay",
+   "reason": "ecro_rep117/amend_qc/rawqc_qc.py:39[nested] import views_r116"
+  },
+  {
+   "path": "experiments/ecro_rep116a/acq_r116a.py",
+   "blob": "320e23b60ca44d4a1ca25c983584ab7518ce66aa",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/rtlr3_r117.py:21[top] import acq_r116a"
+  },
+  {
+   "path": "experiments/ecro_rep116a/common_r116a.py",
+   "blob": "d07ccd47869a4c6f400b300da0ec3ff4644f27a3",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/common_r117.py:26[top] import common_r116a"
+  },
+  {
+   "path": "experiments/ecro_rep116a/equiv_r116a.py",
+   "blob": "0a0098ec0dd8ca614dd8fac8c8b0a5305e28c123",
+   "role": "validation (TCK equivalence)",
+   "entry_sets": "validation",
+   "reason": "WL116A synthetic equivalence harness (fused TCK vs WL116 statements), run unchanged by XRI R5a"
+  },
+  {
+   "path": "experiments/ecro_rep116a/kern_r116a.py",
+   "blob": "2d6ae24160fd943494ecb34d074b5854288e97e9",
+   "role": "runtime (lazy, on path)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "Triton fused TCK of G/T/D: recon_r116a.py:30 `_kern()"
+  },
+  {
+   "path": "experiments/ecro_rep116a/recon_r116a.py",
+   "blob": "1f6693f1a444ebb853a1472515b209541442e3e3",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/pipe_r117.py:28[top] import recon_r116a"
+  },
+  {
+   "path": "experiments/ecro_rep117/amend_qc/rawqc_qc.py",
+   "blob": "198dd5e1697d4066e8bbf1dc515677ff4beb03b6",
+   "role": "test",
+   "entry_sets": "tests",
+   "reason": "entry point"
+  },
+  {
+   "path": "experiments/ecro_rep117/amend_qc/upint_qc.py",
+   "blob": "3d2bcb0f04f6d3e4684748c5bf8aa7fb3a8cffb7",
+   "role": "test",
+   "entry_sets": "tests",
+   "reason": "entry point"
+  },
+  {
+   "path": "experiments/ecro_rep117/common_r117.py",
+   "blob": "8958e5858722157050b0c3ff64941d5efb7da084",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "ecro_rep117/pipe_r117.py:25[top] import common_r117"
+  },
+  {
+   "path": "experiments/ecro_rep117/devcam_r117.py",
+   "blob": "b068d343041f58e0c9d2d1a0bb954da324a24719",
+   "role": "validation (camera input)",
+   "entry_sets": "validation",
+   "reason": "WL117 Amendment 1 camera-input check (persistent vs fresh sensor), run unchanged by XRI R8"
+  },
+  {
+   "path": "experiments/ecro_rep117/eval_r117.py",
+   "blob": "f3a0f5e289667a9d279a38c81fb678831ddc77b2",
+   "role": "validation (replay)",
+   "entry_sets": "replay",
+   "reason": "entry point"
+  },
+  {
+   "path": "experiments/ecro_rep117/hist_r117.py",
+   "blob": "fe50f3b69c3db71b44a86cdbbcc4dce5d84d0787",
+   "role": "test",
+   "entry_sets": "tests",
+   "reason": "ecro_rep117/test_r117.py:68[nested] import hist_r117"
+  },
+  {
+   "path": "experiments/ecro_rep117/pipe_r117.py",
+   "blob": "52884e2e6a584120d2699f1844bd994988b0e279",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests",
+   "reason": "entry point"
+  },
+  {
+   "path": "experiments/ecro_rep117/protocol/rep117_amendment_qc.json",
+   "blob": "273582c505ccc480b94df6bc9bbe111db124198f",
+   "role": "data (test, HARD at run)",
+   "entry_sets": "tests",
+   "reason": "rawqc_qc.py:40 file_sha (FileNotFoundError if absent)"
+  },
+  {
+   "path": "experiments/ecro_rep117/refs_r117.py",
+   "blob": "0ddae8dbebd2b4f281344284521876c78e1dae60",
+   "role": "validation (replay)",
+   "entry_sets": "replay",
+   "reason": "entry point"
+  },
+  {
+   "path": "experiments/ecro_rep117/rtlr3_r117.py",
+   "blob": "a6820401d735d253ba4394a58486cd27551cb455",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "entry point"
+  },
+  {
+   "path": "experiments/ecro_rep117/rtsss_r117.py",
+   "blob": "947e2577b90988cd89e38a26b8b8b77b9f7c8047",
+   "role": "runtime (import-time)",
+   "entry_sets": "runtime+tests+replay",
+   "reason": "entry point"
+  },
+  {
+   "path": "experiments/ecro_rep117/test_r117.py",
+   "blob": "42cb6ab03c2255d6489c7e38b83ba8454f6634f9",
+   "role": "test",
+   "entry_sets": "tests",
+   "reason": "entry point"
+  },
+  {
+   "path": "experiments/ecro_rep117/timing_r117.py",
+   "blob": "078179c84ee54b501094be0ab058ca900207abc7",
+   "role": "test",
+   "entry_sets": "tests",
+   "reason": "ecro_rep117/amend_qc/rawqc_qc.py:37[nested] import timing_r117"
+  },
+  {
+   "path": "experiments/ecro_rep117/vis_r117.py",
+   "blob": "375f660c78ca4f84f8773de43789872e0ab8c32a",
+   "role": "validation (reviewer replay)",
+   "entry_sets": "validation",
+   "reason": "WL117 reviewer replay that produced the stored vis arrays the XRI replay compares against (provenance of the replay targets)"
+  }
+ ],
+ "brought_bytes_note": "54 files; see each blob",
+ "runtime_dependencies_already_on_main": {
+  "dirs": {
+   "ecro_rt117": {
+    "tree_target": "66ed57ef9a62c329e2865ed4cdd05fa4b8af8057",
+    "tree_source": "66ed57ef9a62c329e2865ed4cdd05fa4b8af8057",
+    "equal": true
+   },
+   "ecro86": {
+    "tree_target": "3ea4ebd29fcc81879df82bd4fbfd253c193b2159",
+    "tree_source": "3ea4ebd29fcc81879df82bd4fbfd253c193b2159",
+    "equal": true
+   },
+   "ecro_dyn101": {
+    "tree_target": "4dc752adeb7e7f42b86b5cb104b64bbf147bce5b",
+    "tree_source": "4dc752adeb7e7f42b86b5cb104b64bbf147bce5b",
+    "equal": true
+   },
+   "ecro_fd114": {
+    "tree_target": "0ed4117d0fba2ab8c818f13ae545b20f65cfc5a6",
+    "tree_source": "0ed4117d0fba2ab8c818f13ae545b20f65cfc5a6",
+    "equal": true
+   },
+   "ecro_lr3_102": {
+    "tree_target": "33c199ef03b6d241af5dc4ad261d38a23f9239f8",
+    "tree_source": "33c199ef03b6d241af5dc4ad261d38a23f9239f8",
+    "equal": true
+   },
+   "ecro_lr3_114a": {
+    "tree_target": "313aeb5f13cd2560e690bc80ab84ab09cbf3c860",
+    "tree_source": "313aeb5f13cd2560e690bc80ab84ab09cbf3c860",
+    "equal": true
+   },
+   "ecro_lr3_114c": {
+    "tree_target": "39fabfd7522d10c61732966c60e73c7e0bd3a94e",
+    "tree_source": "39fabfd7522d10c61732966c60e73c7e0bd3a94e",
+    "equal": true
+   },
+   "ecro_material100": {
+    "tree_target": "fbce06c459ba5ff94be1697609bda482492aeeb4",
+    "tree_source": "fbce06c459ba5ff94be1697609bda482492aeeb4",
+    "equal": true
+   },
+   "ecro_sr115": {
+    "tree_target": "91b8f24c7b777c6da218677eb4f5a25553dfb631",
+    "tree_source": "91b8f24c7b777c6da218677eb4f5a25553dfb631",
+    "equal": true
+   },
+   "ecro_sss112": {
+    "tree_target": "1ef2ee6a84c6bd4a3840c2e7bca78df0cf44ad05",
+    "tree_source": "1ef2ee6a84c6bd4a3840c2e7bca78df0cf44ad05",
+    "equal": true
+   },
+   "ecro_sss113": {
+    "tree_target": "7a3f745e8e8e386b9b9a724fd3ecb4f4f5b8d82f",
+    "tree_source": "7a3f745e8e8e386b9b9a724fd3ecb4f4f5b8d82f",
+    "equal": true
+   },
+   "fnto_compiled81": {
+    "tree_target": "2611ab8272d588700cb14dec04cbb289a7a6419c",
+    "tree_source": "2611ab8272d588700cb14dec04cbb289a7a6419c",
+    "equal": true
+   },
+   "fnto_compiled82": {
+    "tree_target": "fb40bd971bf533593df9e5d684b28626aa1d88cc",
+    "tree_source": "fb40bd971bf533593df9e5d684b28626aa1d88cc",
+    "equal": true
+   },
+   "fnto_compiled83": {
+    "tree_target": "19c2c1c6972b63d06da2c78e1f469d17ebb2553f",
+    "tree_source": "19c2c1c6972b63d06da2c78e1f469d17ebb2553f",
+    "equal": true
+   },
+   "fnto_compiled80c": {
+    "tree_target": "cd2a667c79d8624d70c0b42ec0578f9aa9fe301e",
+    "tree_source": "cd2a667c79d8624d70c0b42ec0578f9aa9fe301e",
+    "equal": true
+   },
+   "ecro_nearmirror93e": {
+    "tree_target": "ad86b1c75235741bd219a5cb927ca753491a6698",
+    "tree_source": "ad86b1c75235741bd219a5cb927ca753491a6698",
+    "equal": true
+   }
+  },
+  "all_equal": true,
+  "note": "Main's ecro_rt117 and every directory its import / data closure reaches; identical trees on target and source, so nothing of Main's runtime is copied or duplicated. ecro_lr3_114c is used only through its results/ path; fnto_compiled82 / 80c sit on an unexecuted lazy edge; ecro_nearmirror93e/scene.json is read at import by the native SSS stack"
+ },
+ "shared_files": "Denoise_Reconstructor changed 155 files outside its own directories, docs/ and evaluation/ since the merge base; all 155 are byte-identical to the target (they are earlier imports from Main). The XRI change set modifies no Main-owned file under experiments/",
+ "excluded": {
+  "denoising_only_directories_not_brought": {
+   "bench111": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)",
+   "ecro_denoise106": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)",
+   "ecro_denoise107": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)",
+   "ecro_denoise108": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)",
+   "ecro_estimator109": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)",
+   "ecro_estimator109a": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)",
+   "ecro_estimator109b": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)",
+   "ecro_noise101h": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)",
+   "ecro_rep112": "outside the pipeline's import closure (WL105-WL112 research of the Denoising Track; historical, recoverable from Denoise_Reconstructor)"
+  },
+  "files_inside_brought_directories_not_brought": {
+   "evaluation / timing / analysis / figures / packaging of the historical batch": [
+    "experiments/ecro_denoise105/analyze105.py",
+    "experiments/ecro_denoise105/eval105.py",
+    "experiments/ecro_denoise105/tests105.py",
+    "experiments/ecro_recon111/analyze_r111.py",
+    "experiments/ecro_recon111/eval_r111.py",
+    "experiments/ecro_recon111/figs_r111.py",
+    "experiments/ecro_recon111/package_r111.py",
+    "experiments/ecro_recon111/profile_r111.py",
+    "experiments/ecro_recon111/tests_r111.py",
+    "experiments/ecro_recon111a/analyzeF_r111a.py",
+    "experiments/ecro_recon111a/evalB_r111a.py",
+    "experiments/ecro_recon111a/evalF_r111a.py",
+    "experiments/ecro_recon111a/figs_r111a.py",
+    "experiments/ecro_recon111a/physfix_r111a.py",
+    "experiments/ecro_recon111a/prof_r111a.py",
+    "experiments/ecro_recon111a/stageA_r111a.py",
+    "experiments/ecro_recon111a/timingF_r111a.py",
+    "experiments/ecro_rep113/figs113.py",
+    "experiments/ecro_rep113/stageB113.py",
+    "experiments/ecro_rep113/stageC113.py",
+    "experiments/ecro_rep114/analyze_r114.py",
+    "experiments/ecro_rep114/escalate_r114.py",
+    "experiments/ecro_rep114/eval_r114.py",
+    "experiments/ecro_rep114/figs_r114.py",
+    "experiments/ecro_rep114/package_r114.py",
+    "experiments/ecro_rep114/phys_r114.py",
+    "experiments/ecro_rep114/refs_r114.py",
+    "experiments/ecro_rep114/repr_r114.py",
+    "experiments/ecro_rep114/stageA_r114.py",
+    "experiments/ecro_rep114/stageB_r114.py",
+    "experiments/ecro_rep115/analyze_r115.py",
+    "experiments/ecro_rep115/audit_r115.py",
+    "experiments/ecro_rep115/figs_r115.py",
+    "experiments/ecro_rep115/package_r115.py",
+    "experiments/ecro_rep115/refs_r115.py",
+    "experiments/ecro_rep115/stageC_lr3_r115.py",
+    "experiments/ecro_rep115/stageC_r115.py",
+    "experiments/ecro_rep115/timing_lr3_r115.py",
+    "experiments/ecro_rep115/timing_r115.py",
+    "experiments/ecro_rep116/analyze_r116.py",
+    "experiments/ecro_rep116/devan_r116.py",
+    "experiments/ecro_rep116/figs_r116.py",
+    "experiments/ecro_rep116/package_r116.py",
+    "experiments/ecro_rep116/refs_r116.py",
+    "experiments/ecro_rep116/stageD_r116.py",
+    "experiments/ecro_rep116/timing_r116.py",
+    "experiments/ecro_rep116/vis_r116.py",
+    "experiments/ecro_rep116a/analyze_r116a.py",
+    "experiments/ecro_rep116a/devkern_r116a.py",
+    "experiments/ecro_rep116a/figs_r116a.py",
+    "experiments/ecro_rep116a/package_r116a.py",
+    "experiments/ecro_rep116a/probeD_r116a.py",
+    "experiments/ecro_rep116a/prof_r116a.py",
+    "experiments/ecro_rep116a/timing_r116a.py",
+    "experiments/ecro_rep116a/vis_r116a.py",
+    "experiments/ecro_rep117/amend_qc/analyze_qc.py",
+    "experiments/ecro_rep117/amend_qc/upcmp_qc.py",
+    "experiments/ecro_rep117/analyze_r117.py",
+    "experiments/ecro_rep117/auth_r117.py",
+    "experiments/ecro_rep117/devfeas_r117.py",
+    "experiments/ecro_rep117/figs_r117.py",
+    "experiments/ecro_rep117/package_r117.py",
+    "experiments/ecro_rep117/rawdiag_r117.py",
+    "experiments/ecro_rep117/vram_r117.py"
+   ],
+   "other module outside the pipeline's import closure": [
+    "experiments/ecro_denoise105/export_hires105.py",
+    "experiments/ecro_denoise105/posthoc_silhouette105.py",
+    "experiments/ecro_denoise105/render105.py",
+    "experiments/ecro_recon111/arms_r111.py",
+    "experiments/ecro_recon111/dbg_freeze_r111.py",
+    "experiments/ecro_recon111/dbg_graph_r111.py",
+    "experiments/ecro_recon111/dbg_overhead_r111.py",
+    "experiments/ecro_recon111/dbg_pack_r111.py",
+    "experiments/ecro_recon111/engine_r111.py",
+    "experiments/ecro_recon111/guard_r111.py",
+    "experiments/ecro_recon111/r3_r111.py",
+    "experiments/ecro_recon111/seq_r111.py",
+    "experiments/ecro_recon111/synth_r111.py",
+    "experiments/ecro_recon111a/gpumon_r111a.py",
+    "experiments/ecro_recon111a/guard_r111a.py",
+    "experiments/ecro_recon111a/guides8_r111a.py",
+    "experiments/ecro_recon111a/oracle_r111a.py",
+    "experiments/ecro_recon111a/seal_r111a.py",
+    "experiments/ecro_recon111a/wl110cmp_r111a.py",
+    "experiments/ecro_recon111a/wl110fix_r111a.py",
+    "experiments/ecro_rep113/lab69/steps113.txt",
+    "experiments/ecro_rep113/upstream113.py",
+    "experiments/ecro_rep115/synth_r115.py",
+    "experiments/ecro_rep116/decomp_r116.py",
+    "experiments/ecro_rep116a/acqtest_r116a.py",
+    "experiments/ecro_rep116a/nsys_r116a.py",
+    "experiments/ecro_rep116a/recwork_r116a.py"
+   ],
+   "protocols / manifests of the historical batch (provenance stays on Denoise_Reconstructor)": [
+    "experiments/ecro_denoise105/protocol/denoise105.json",
+    "experiments/ecro_recon111a/protocol/recon111a.json",
+    "experiments/ecro_rep113/protocol/rep113.json",
+    "experiments/ecro_rep113/upstream/manifest113.json",
+    "experiments/ecro_rep114/protocol/rep114.json",
+    "experiments/ecro_rep114/views/views114.json",
+    "experiments/ecro_rep115/protocol/rep115.json",
+    "experiments/ecro_rep115/views/lr3_115.json",
+    "experiments/ecro_rep115/views/sss115.json",
+    "experiments/ecro_rep116/protocol/rep116.json",
+    "experiments/ecro_rep116a/protocol/rep116a.json",
+    "experiments/ecro_rep117/protocol/rep117.json",
+    "experiments/ecro_rep117/upstream/manifest117.json"
+   ],
+   "training / data generation": [
+    "experiments/ecro_denoise105/data105.py",
+    "experiments/ecro_denoise105/train105.py",
+    "experiments/ecro_recon111/data_r111.py",
+    "experiments/ecro_recon111/train_r111.py",
+    "experiments/ecro_recon111a/train_r111a.py",
+    "experiments/ecro_rep114/data_r114.py",
+    "experiments/ecro_rep114/train_r114.py",
+    "experiments/ecro_rep115/data_r115.py",
+    "experiments/ecro_rep115/train_r115.py",
+    "experiments/ecro_rep116/data_r116.py",
+    "experiments/ecro_rep116/train_r116.py"
+   ],
+   "wrappers / job scripts (Main-host batch execution)": [
+    "experiments/ecro_recon111/lab70/ctr_dbg_r111.sh",
+    "experiments/ecro_recon111/lab70/ctr_r111.sh",
+    "experiments/ecro_recon111/lab70/inner_r111.sh",
+    "experiments/ecro_recon111/lab70/run_r111.sh",
+    "experiments/ecro_recon111/lab70/setup_r111.sh",
+    "experiments/ecro_recon111/lab70/sync_r111.sh",
+    "experiments/ecro_recon111a/lab70/chainB2_r111a.sh",
+    "experiments/ecro_recon111a/lab70/chainB3_r111a.sh",
+    "experiments/ecro_recon111a/lab70/chainB_all_r111a.sh",
+    "experiments/ecro_recon111a/lab70/chainB_r111a.sh",
+    "experiments/ecro_recon111a/lab70/chainD_r111a.sh",
+    "experiments/ecro_recon111a/lab70/chainF_r111a.sh",
+    "experiments/ecro_recon111a/lab70/chainH3_r111a.sh",
+    "experiments/ecro_recon111a/lab70/chainW2_r111a.sh",
+    "experiments/ecro_recon111a/lab70/chainW_r111a.sh",
+    "experiments/ecro_recon111a/lab70/ctr_r111a.sh",
+    "experiments/ecro_recon111a/lab70/run_r111a.sh",
+    "experiments/ecro_recon111a/lab70/sync_r111a.sh",
+    "experiments/ecro_recon111a/lab70/tiwatch_r111a.sh",
+    "experiments/ecro_recon111a/lab70/w110analysis_r111a.sh",
+    "experiments/ecro_rep113/lab69/chain113.sh",
+    "experiments/ecro_rep113/lab69/deploy113.sh",
+    "experiments/ecro_rep113/lab69/reserve113.sh",
+    "experiments/ecro_rep114/main/deploy114.sh",
+    "experiments/ecro_rep114/main/inputs114.cmd",
+    "experiments/ecro_rep114/main/job_data.cmd",
+    "experiments/ecro_rep114/main/job_escalate.cmd",
+    "experiments/ecro_rep114/main/job_final.cmd",
+    "experiments/ecro_rep114/main/job_final.ps1",
+    "experiments/ecro_rep114/main/job_q5.cmd",
+    "experiments/ecro_rep114/main/job_q5.ps1",
+    "experiments/ecro_rep114/main/job_refs.cmd",
+    "experiments/ecro_rep114/main/job_stageA.cmd",
+    "experiments/ecro_rep114/main/job_stageB.cmd",
+    "experiments/ecro_rep114/main/job_stageB.ps1",
+    "experiments/ecro_rep114/main/job_train.cmd",
+    "experiments/ecro_rep114/main/killq.ps1",
+    "experiments/ecro_rep114/main/launch.ps1",
+    "experiments/ecro_rep114/main/py114.cmd",
+    "experiments/ecro_rep114/main/sync114.sh",
+    "experiments/ecro_rep115/main/deploy115.sh",
+    "experiments/ecro_rep115/main/inputs115.cmd",
+    "experiments/ecro_rep115/main/job_chainF.cmd",
+    "experiments/ecro_rep115/main/job_chainL.cmd",
+    "experiments/ecro_rep115/main/job_chainS.cmd",
+    "experiments/ecro_rep115/main/job_checks.cmd",
+    "experiments/ecro_rep115/main/job_escF.cmd",
+    "experiments/ecro_rep115/main/job_escL.cmd",
+    "experiments/ecro_rep115/main/job_escL10.cmd",
+    "experiments/ecro_rep115/main/job_escS.cmd",
+    "experiments/ecro_rep115/main/job_eval_rest.cmd",
+    "experiments/ecro_rep115/main/job_eval_sss.cmd",
+    "experiments/ecro_rep115/main/job_final.cmd",
+    "experiments/ecro_rep115/main/job_gate.cmd",
+    "experiments/ecro_rep115/main/job_prep_lr3.cmd",
+    "experiments/ecro_rep115/main/job_prep_sss.cmd",
+    "experiments/ecro_rep115/main/job_queue.cmd",
+    "experiments/ecro_rep115/main/job_refs_all.cmd",
+    "experiments/ecro_rep115/main/job_refs_sss.cmd",
+    "experiments/ecro_rep115/main/job_smoke.cmd",
+    "experiments/ecro_rep115/main/job_timing.cmd",
+    "experiments/ecro_rep115/main/killrep115.ps1",
+    "experiments/ecro_rep115/main/launch.ps1",
+    "experiments/ecro_rep115/main/py115.cmd",
+    "experiments/ecro_rep115/main/pyl3.cmd",
+    "experiments/ecro_rep116/main/deploy116.sh",
+    "experiments/ecro_rep116/main/inputs116.cmd",
+    "experiments/ecro_rep116/main/job_chainE.cmd",
+    "experiments/ecro_rep116/main/job_chainE2.cmd",
+    "experiments/ecro_rep116/main/job_chainF116.cmd",
+    "experiments/ecro_rep116/main/job_chainR.cmd",
+    "experiments/ecro_rep116/main/job_chainT116.cmd",
+    "experiments/ecro_rep116/main/job_check.cmd",
+    "experiments/ecro_rep116/main/job_data.cmd",
+    "experiments/ecro_rep116/main/job_devtrain.cmd",
+    "experiments/ecro_rep116/main/job_esc116.cmd",
+    "experiments/ecro_rep116/main/job_evalL116.cmd",
+    "experiments/ecro_rep116/main/job_evalS116.cmd",
+    "experiments/ecro_rep116/main/job_lane116.cmd",
+    "experiments/ecro_rep116/main/job_post116.cmd",
+    "experiments/ecro_rep116/main/job_refs.cmd",
+    "experiments/ecro_rep116/main/job_stageB.cmd",
+    "experiments/ecro_rep116/main/job_stageB_lr3.cmd",
+    "experiments/ecro_rep116/main/launch.ps1",
+    "experiments/ecro_rep116/main/py116.cmd",
+    "experiments/ecro_rep116/main/pyl3_116.cmd",
+    "experiments/ecro_rep116a/main/deploy116a.sh",
+    "experiments/ecro_rep116a/main/gpuwatch116a.cmd",
+    "experiments/ecro_rep116a/main/inputs116a.cmd",
+    "experiments/ecro_rep116a/main/job_devkern.cmd",
+    "experiments/ecro_rep116a/main/job_final.cmd",
+    "experiments/ecro_rep116a/main/job_final2.cmd",
+    "experiments/ecro_rep116a/main/job_package.cmd",
+    "experiments/ecro_rep116a/main/job_parseA.cmd",
+    "experiments/ecro_rep116a/main/job_probeD.cmd",
+    "experiments/ecro_rep116a/main/job_probeD2.cmd",
+    "experiments/ecro_rep116a/main/job_smokeA.cmd",
+    "experiments/ecro_rep116a/main/job_smokeA2.cmd",
+    "experiments/ecro_rep116a/main/job_smokeA3.cmd",
+    "experiments/ecro_rep116a/main/job_stageA.cmd",
+    "experiments/ecro_rep116a/main/job_stageB.cmd",
+    "experiments/ecro_rep116a/main/job_stageC.cmd",
+    "experiments/ecro_rep116a/main/launch.ps1",
+    "experiments/ecro_rep116a/main/py116a.cmd",
+    "experiments/ecro_rep116a/main/pyl3_116a.cmd",
+    "experiments/ecro_rep117/amend_qc/deploy_qc.sh",
+    "experiments/ecro_rep117/amend_qc/job_qc.cmd",
+    "experiments/ecro_rep117/amend_qc/job_qc_dev.cmd",
+    "experiments/ecro_rep117/amend_qc/pyqc.cmd",
+    "experiments/ecro_rep117/main/deploy117.sh",
+    "experiments/ecro_rep117/main/gpuwatch117.cmd",
+    "experiments/ecro_rep117/main/inputs117.cmd",
+    "experiments/ecro_rep117/main/job_dev1.cmd",
+    "experiments/ecro_rep117/main/job_dev2.cmd",
+    "experiments/ecro_rep117/main/job_devfeas.cmd",
+    "experiments/ecro_rep117/main/job_escal.cmd",
+    "experiments/ecro_rep117/main/job_final.cmd",
+    "experiments/ecro_rep117/main/job_final2.cmd",
+    "experiments/ecro_rep117/main/job_final3.cmd",
+    "experiments/ecro_rep117/main/job_final4.cmd",
+    "experiments/ecro_rep117/main/job_post.cmd",
+    "experiments/ecro_rep117/main/job_regen.cmd",
+    "experiments/ecro_rep117/main/job_smoke.cmd",
+    "experiments/ecro_rep117/main/job_vram.cmd",
+    "experiments/ecro_rep117/main/launch.ps1",
+    "experiments/ecro_rep117/main/py117.cmd",
+    "experiments/ecro_rep117/main/py117b.cmd",
+    "experiments/ecro_rep117/main/py117c.cmd",
+    "experiments/ecro_rep117/main/pyh117.cmd",
+    "experiments/ecro_rep117/main/pyl3h117.cmd"
+   ]
+  },
+  "documentation_and_evidence": "Denoise_Reconstructor docs/ (worklogs WL102-WL117, living documents, governance documents) and evaluation/ (102-117 incl. 116A) are NOT copied: the same worklog / evaluation numbers exist on Main with different content (105, 110, 112, 113, 114, 115, 116, 116A, 117); they are cited as 'WL<N> (Denoise_Reconstructor)' with pinned commits",
+  "checkpoint_binaries": "not in git: checkpoints/recon_checkpoints_xri.json (sha256, provenance) + the external store",
+  "upstream_runtime_copies": "experiments/ecro_rt117 and its dependency trees: already on Main (identical); never overwritten"
+ },
+ "collisions_and_resolution": {
+  "worklog_evaluation_numbers": "105, 110, 112-117 and 116A exist on both branches with different content: nothing copied; the integration record uses the code XRI (docs/worklogs/XRI_WORKLOG_..., evaluation/XRI/)",
+  "experiment_directories": "no Denoising-only directory name exists on Main; no module-name shadowing among the 24 directories on sys.path (closure review, 2026-12-05)",
+  "living_documents": "edited by hand on Main (additive sections at low-churn positions), never merged",
+  "gitignore": "no Main ignore rule matches a brought path; no brought file contains CR bytes"
+ },
+ "corrections_to_the_wl117_integration_plan": [
+  "plan section 2's exclusion of rt_r115 / lr3_r115 / desc_r116 / stageB_lr3_r116 is superseded: they are import-time dependencies of the adapters (section 9 lists them)",
+  "section 9 is not importable as listed: ecro_recon111/protocol/recon111.json is read unconditionally at import; 8 lazily imported modules and the test / replay entry files were missing",
+  "the dependency list has 15 directories besides ecro_rt117 (section 9 lists 11, manifest117 10): + fnto_compiled82, fnto_compiled80c, ecro_nearmirror93e, ecro_lr3_114c",
+  "'release() frees everything' was inaccurate for the qualified Pipeline: the XRI ReconPipeline.release() also drops the adapter guide programs, D tables, the Dr.Jit allocator cache and the per-stream cuBLAS workspaces; LR3 perm and SSS ALBF remain (owner-accepted documented residuals)",
+  "'RAW is bitwise native' holds for the frame program and for SSS; the LR3 public path at a camera record is within the frame rule (look_at rounding), as the amendment measured",
+  "'D is not user-facing' was not enforced by the qualified Pipeline: XRI's ReconPipeline refuses D; ResearchPipeline is the research-only class",
+  "the plan's proposed Main-side interface edits to ecro_rt117 (camera input, revisions) are NOT made: the qualified adapters already provide them without touching Main's runtime"
+ ],
+ "integration_glue": {
+  "package": "experiments/ecro_recon_xri",
+  "public_api": "recon_xri.py (ReconPipeline RAW/U/G/T; ResearchPipeline + D; CheckpointStore; open_renderer; main_launch_state)",
+  "changes_no": "weights, operators, descriptors, generator, sampling, thresholds, Main's runtime"
+ },
+ "checkpoints": "experiments/ecro_recon_xri/checkpoints/recon_checkpoints_xri.json (60 entries; store C:\\Projects\\restgi_artifacts\\ecro_recon_xri on the Main host; a second R3C copy on the Mac)",
+ "environment_qualified": {
+  "host": "Main host, NVIDIA GeForce RTX 5080, driver 610.88",
+  "venv": "C:\\Users\\dna10\\rest_rt117_venv: Python 3.11.9, torch 2.8.0+cu128, triton-windows 3.4.0.post21, numpy 1.26.4, scipy 1.17.1 (site-packages also hold mitsuba 3.5.1 / drjit 0.4.6, never selected)",
+  "mitsuba": "3.9.1 / Dr.Jit 1.5.0 from RT117_MI_DIR = DYN101_MI_DIR = C:\\Projects\\ReST-GI\\external\\mi39_dyn101 (guard rt101.py)",
+  "not_qualified": "other hosts / stacks (e.g. LabServer69 torch 2.3.1 / Mitsuba 3.8.0); Main's native ecro_rt117 RAW does not depend on this package"
+ },
+ "rollback": "git revert <the XRI commits> (additive change set; Main's runtime untouched) or simply keep RAW (the default; nothing reconstruction-related runs or loads)"
+}
