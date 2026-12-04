@@ -185,7 +185,7 @@ def execution(an, tests, tim):
                 # Amendment 1: every motion call that acquires guides uses a NEW camera and must miss too; timing_r117 counted
                 # only the alternating-camera calls as expected (motion_sub_* and motion_{U,G,T}_spp*, LR3 motion_fresh_sensor_T)
                 mk = [k for k in r.get("wall", {}) if (k.startswith("motion_sub_") or (k.startswith("motion_") and k.split("_")[1] in ("U", "G", "T"))
-                                                     or k == "motion_fresh_sensor_T_spp4")]
+                                                     or k == "motion_fresh_sensor_T_spp4")]       # (Amendment 2: the fresh block is outside 'wall')
                 m["expected_alternating"] = m["expected"]
                 m["expected_motion"] = calls * len(mk)
                 m["expected"] = m["expected_alternating"] + m["expected_motion"]
@@ -478,6 +478,9 @@ def absolute(an, S):
 
 
 # ------------------------------------------------------------------------------------------------ cost / frontier
+FRESH_SENSOR = rd(C.OUT / "timing" / "timing_lr3_fresh_sensor.json")      # Amendment 2 (own process)
+
+
 def cost(an, tim):
     rows = {}
     met, clean = [], []
@@ -499,7 +502,8 @@ def cost(an, tim):
                                           "motion_spp4_ms": {m: g["wall"][f"motion_{m}_spp4"]["median"] for m in ("RAW", "U", "G", "T") if f"motion_{m}_spp4" in g["wall"]},
                                           "motion_spp4_p99_ms": {m: g["wall"][f"motion_{m}_spp4"]["p99"] for m in ("RAW", "U", "G", "T") if f"motion_{m}_spp4" in g["wall"]},
                                           "motion_sub_T_over_U": g["ratios"].get("motion_sub_T_over_U"), "motion_sub_G_over_U": g["ratios"].get("motion_sub_G_over_U"),
-                                          "motion_fresh_sensor_spp4_ms": {k.split("_")[3]: v["median"] for k, v in g["wall"].items() if k.startswith("motion_fresh_sensor_")},
+                                          "motion_fresh_sensor_spp4_ms": ({k.split("_")[3]: v["median"] for k, v in FRESH_SENSOR["wall"].items()}
+                                                                          if FRESH_SENSOR and scene == "lr3" and res == "640x360" else None),
                                           "motion_over_camera_spp4": {m: g["ratios"].get(f"motion_{m}_over_camera_{m}_spp4") for m in ("RAW", "U", "G", "T")},
                                           "frozen_recordings": g.get("frozen_recordings"), "motion_frames": g.get("motion_frames")}
         if r:

@@ -8,7 +8,8 @@ T's statements on another table).
   static     one camera, unchanged state (guides are cache hits after the first frame: steady state)
   camera     the camera alternates so that EVERY call misses its guide-cache slot (camera-changing frames; misses are counted)
   motion     (Amendment 1) a NEW camera every call (camera A orbited 0.25 deg per frame about the up axis): camera motion as rendered,
-             including any per-camera program recording; motion_sub = the subsystem on the same path
+             including any per-camera program recording; motion_sub = the subsystem on the same path. LR3: the pre-amendment camera
+             input ('fresh' sensor object per camera) is sized in its own process, --fresh-only (Amendment 2)
   sub        camera-changing reconstruction subsystem on a fixed native 4 spp frame (guides + reconstruction): the 1.15 criterion
   native     Main's own native frame program (rt117_rep.Rep.frame_b3 at a baked camera / rt117_lr3.LR3.frame at the scene sensor), twice
              (A / A repeatability), against the integrated RAW frame at the same camera (RAW-mode overhead)
@@ -332,16 +333,7 @@ def group(X, rounds, warm, cold, sidx):
                 X.pl_c.set_mode(m)
                 X.pl_c.render(X.motion_cam(), spp, X.seed())
             fns[f"motion_{m}_spp{spp}"] = timed(fmo)
-    if X.scene == "lr3":                               # descriptive: the pre-amendment camera input (one sensor object per camera)
-        for m in ("RAW", "T"):
-            def fmf(m=m):
-                X.rt.sensor_mode = "fresh"
-                try:
-                    X.pl_c.set_mode(m)
-                    X.pl_c.render(X.motion_cam(), 4, X.seed())
-                finally:
-                    X.rt.sensor_mode = "persistent"
-            fns[f"motion_fresh_sensor_{m}_spp4"] = timed(fmf)
+
     for spp in RAW_SPPS:
         fns[f"native_main_spp{spp}"] = timed(native_main(spp))
         fns[f"native_main_AA_spp{spp}"] = timed(native_main(spp))
@@ -406,6 +398,7 @@ def group(X, rounds, warm, cold, sidx):
         dev[f"recon_{m}"] = summ(out)
     rec["graph_device_ms"] = dev
     rec["vram_after_breakdown"] = vram("after_breakdown")
+    # Amendment 2: the LR3 pre-amendment camera-input sizing runs in its OWN process (--fresh-only), never beside these measurements
     nrec = {}
     progs = (X.rt.state._frames, X.rt.state._guides) if X.scene == "sss" else (X.rt._frames, X.rt._guides)
     for name, d in zip(("frame", "guides"), progs):
@@ -489,6 +482,41 @@ def updates_lr3(X, rounds, warm, sidx):
     return out
 
 
+def fresh_only(rounds, warm):
+    """Amendment 2: the pre-amendment LR3 camera input (a NEW sensor object per camera: the frozen programs re-record every call),
+    sized in its own process at 640 x 360 (interleaved with anything else it slows every other LR3 frame of the process)."""
+    import torch
+    import timing_r114 as T4
+    cold = {}
+    X = Ctx("lr3", (640, 360), cold)
+    X.rt.frame(X.cams[0], 4, X.seed())
+    X.rt.guides(X.cams[0], XN["T"])
+    X.pl_c._graph("T", 0, 360, 640)
+    fb = {}
+    for m in ("RAW", "T"):
+        def fmf(m=m, mode="fresh"):
+            X.rt.sensor_mode = mode
+            try:
+                X.pl_c.set_mode(m)
+                X.pl_c.render(X.motion_cam(), 4, X.seed())
+            finally:
+                X.rt.sensor_mode = "persistent"
+        fb[f"motion_fresh_sensor_{m}_spp4"] = timed(fmf)
+    out = {"excl_before": T4.exclusive(), "smi_start": smi()}
+    tf = interleaved(fb, rounds, warm, random.Random(C.seed("timing", 1, 4, 640)))
+    out["wall"] = {k: summ(v) for k, v in tf.items()}
+    out["wall_raw_ms"] = tf
+    nrec = {}
+    for name, d in zip(("frame", "guides"), (X.rt._frames, X.rt._guides)):
+        for k, fn in d.items():
+            nrec[f"{name}{k}"] = getattr(fn, "n_recordings", None)
+    out["frozen_recordings"] = nrec
+    out["motion_frames"] = X.mk
+    out["excl_after"] = T4.exclusive()
+    out["clean"] = bool(out["excl_before"]["ok"] and out["excl_after"]["ok"])
+    return out
+
+
 def main(scene, resl, rounds, warm, edit_rounds):
     import torch
     import timing_r114 as T4
@@ -551,7 +579,16 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="")
     ap.add_argument("--gate", action="store_true", help="exclusivity gate before each attempt; up to 3 attempts")
     ap.add_argument("--max-wait-h", type=float, default=24.0)
+    ap.add_argument("--fresh-only", action="store_true", help="Amendment 2: LR3 pre-amendment camera-input sizing, own process")
     a = ap.parse_args()
+    if a.fresh_only:
+        (C.OUT / "timing").mkdir(parents=True, exist_ok=True)
+        g = wait_exclusive(a.max_wait_h * 3600) if a.gate else None
+        o = fresh_only(max(a.rounds // 2, 10), 2)
+        o["gate"] = g
+        (C.OUT / "timing" / "timing_lr3_fresh_sensor.json").write_text(json.dumps(o, indent=1, default=str), encoding="utf-8")
+        log("TIMING117_COMPLETE", "lr3 fresh-only", o["clean"])
+        os._exit(0)
     resl = [tuple(int(x) for x in r.split("x")) for r in (a.res or (["512x512"] if a.scene == "sss" else ["640x360", "512x512", "1280x720"]))]
     d = C.OUT / "timing"
     d.mkdir(parents=True, exist_ok=True)
