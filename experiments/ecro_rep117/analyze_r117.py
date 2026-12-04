@@ -178,11 +178,19 @@ def execution(an, tests, tim):
     for scene, T in tim.items():
         if not T:
             continue
+        calls = T.get("rounds", 0) + T.get("warm", 0)
         for res, r in T.items():
             if isinstance(r, dict) and "camera_cache_misses" in r:
-                m = r["camera_cache_misses"]
+                m = dict(r["camera_cache_misses"])
+                # Amendment 1: every motion call that acquires guides uses a NEW camera and must miss too; timing_r117 counted
+                # only the alternating-camera calls as expected (motion_sub_* and motion_{U,G,T}_spp*, LR3 motion_fresh_sensor_T)
+                mk = [k for k in r.get("wall", {}) if (k.startswith("motion_sub_") or (k.startswith("motion_") and k.split("_")[1] in ("U", "G", "T"))
+                                                     or k == "motion_fresh_sensor_T_spp4")]
+                m["expected_alternating"] = m["expected"]
+                m["expected_motion"] = calls * len(mk)
+                m["expected"] = m["expected_alternating"] + m["expected_motion"]
                 miss[f"{scene}_{res}"] = m
-                if m["expected"] != m["observed"]:
+                if m["expected"] != m["observed"] or m.get("hits", 0) != 0:
                     fails.append(f"{scene}_{res}:camera_cache_misses")
     an["execution_tests"] = {"flags": ex, "timing_cache_misses": miss, "failures": fails}
     infra = ("raw_bypass_bitwise_vs_native_frame", "raw_no_reconstruction_resources", "rng_frame_before_after_acquisition",
