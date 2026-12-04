@@ -618,7 +618,15 @@ def main():
     mat = an["information_matrix"]
     bad = lambda c: c in ("SEMANTICALLY_INCOMPATIBLE", "UNAVAILABLE")
     need = {"U": ("native_LOW_HIGH_TOTAL", "SCF-9", "material_guides", "geometry_guides"), "G": ("edir_field",), "T": ("edir_field", "R1_field")}
-    vram_ok = all((r.get("vram_smi_after_frames") is None or float(r["vram_smi_after_frames"]) <= 12 * 1024) for r in an["cost"]["rows"].values())
+    # VRAM term: each candidate's OWN integrated single-mode session (vram_r117, one process per scene / resolution / mode; post hoc
+    # measurement, disclosed) - the timing harness total holds every mode at once and is reported, not attributed to a candidate
+    vr = {}
+    for p in sorted((C.OUT / "vram").glob("*.json")) if (C.OUT / "vram").exists() else []:
+        r = json.loads(p.read_text(encoding="utf-8"))
+        vr[f"{r['scene']}_{r['res'][0]}x{r['res'][1]}_{r['mode']}"] = r
+    an["vram_per_candidate"] = {k: {"process_footprint_mb": r["process_footprint_mb"], "torch_max_reserved_mb": r["torch_max_reserved_mb"],
+                                    "smi_end_mb": r["smi_end_mb"]} for k, r in vr.items()}
+    an["vram_harness_total"] = {k: r.get("vram_smi_after_frames") for k, r in an["cost"]["rows"].items()}
     elig = {}
     for X in ("U", "G", "T"):
         fields = need["U"] + (need[X] if X != "U" else ())
@@ -626,7 +634,10 @@ def main():
         exec_ok = not any((f.split(":")[1] == "mode_switch_sequence") for f in fails)
         safe = all(not (S[s] or {}).get("safety", {}).get(X, {}).get("blocked", False) for s in S)
         useful = util.get(X) in ("SUPPORTED", "LOCALIZED_SUPPORT")
+        mine = [r for k, r in vr.items() if k.endswith(f"_{X}")]
+        vram_ok = bool(mine) and all(r["process_footprint_mb"] <= 12 * 1024 for r in mine)
         elig[X] = {"information": info_ok, "execution": exec_ok, "useful": useful, "safety": safe, "vram": vram_ok,
+                   "vram_peak_mb": max((r["process_footprint_mb"] for r in mine), default=None),
                    "eligible": info_ok and exec_ok and useful and safe and vram_ok}
     an["candidate_eligibility"] = elig
     infra = (v["UPSTREAM_SYNCHRONIZATION"] == "QUALIFIED" and v["NATIVE_TRANSPORT_PRESERVATION"] == "QUALIFIED")
