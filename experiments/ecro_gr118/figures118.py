@@ -288,7 +288,7 @@ def fig_renders():
     cb = fig.colorbar(h, ax=axs[1, :].tolist(), shrink=0.8)
     tv = np.linspace(0, math.sqrt(scale), 5); cb.set_ticks(tv); cb.set_ticklabels([f'{x * x:.3g}' for x in tv])
     cb.set_label('|HDR luminance error| (one WL118 scale, sqrt)', fontsize=7)
-    fig.suptitle(f'scene86 V_SSS_ANIM (development) edit a{k - 1 if k else 0} -> {sid}: frames from different factor states, 512^2 x 256 spp, same seeds (max {scale:.3g})', fontsize=9)
+    fig.suptitle(f'scene86 V_SSS_ANIM (development) edit {ev[k - 1][2]} -> {sid}: frames from different factor states, 512^2 x 256 spp, same seeds (max {scale:.3g})', fontsize=9)
     save(fig, 'stageA_scene86_animation_edit_frames_full_recompute_previous_factors_and_token_gated_head_reuse_with_absolute_residual_maps.png',
          'One development edit of the scene86 animation: the frame from the fresh full recompute F, from the previous state\'s factors (S, diagnostic), and '
          'from the Stage A counterfactual head reuse at two thresholds, all with the current relation and source and identical seeds (LOW identical), '
