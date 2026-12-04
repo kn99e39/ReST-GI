@@ -108,7 +108,7 @@ def main(src, outcome=None):
         for fx in ('S', 'O'):
             for roi, x in C1['fixtures'][fx]['rois'].items():
                 cells = ''.join(f'<td class="{cls_of((x.get(l) or {}).get("verdict"))}">{f3((x.get(l) or {}).get("eps"))} &plusmn; {f3((x.get(l) or {}).get("se"))}'
-                                f' <span title="integrated ROI energy, table readout / camera HIGH">[{f3(None if (x.get(l) or {}).get("signed_bias") is None else 1 + x[l]["signed_bias"])}]</span></td>'
+                                f' <span title="integrated ROI energy (RGB sum, pooled readout), table readout / camera HIGH">[{f3((x.get(l) or {}).get("energy_ratio"))}]</span></td>'
                                 for l in ('coarse', 'spr', 'refined'))
                 c1row += f'<tr><td>{fx}</td><td>{roi}</td>{cells}</tr>'
     c2row = ''

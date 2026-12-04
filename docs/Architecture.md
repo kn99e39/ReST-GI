@@ -115,10 +115,29 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
 - **Material coverage and known physical-estimator limits (ECRO; coverage note, no contract change):**
   - *Covered by ECRO tracers:* opaque surfaces with learned ER / diffuse closures, and index-matched homogeneous media (internal scattering, ballistic transmission, Beer attenuation; WL100).
   - *No refractive dielectric boundary* is implemented in any ECRO tracer. LR3 runs with its glass removed.
-  - *Known estimator limit, measured on fixtures (XDT, 2026-11-30):* ECRO's physical LOW and its HIGH targets are built by NEE-only estimation, whose shadow rays treat a dielectric as an occluder. They cannot produce the light-side-delta family: caustics, illumination transmitted through glass, the filling of glass shadows. That family was 17–55 % of stationary-receiver radiance and 62 % of a background seen through a slab. This is the same mechanism as WL93E for ideal-specular point-light NEE.
-  - *Event counting with dielectrics:* counting each delta interaction as an event (current counting) puts glass-seen transport on back-face / interior addresses that the front-hemisphere HIGH interface cannot represent. Counting one entry-to-exit excursion as one event (the WL100 precedent) is consistent, but it would change the LOW/HIGH contract and is not adopted.
-  - *Not measured:* whether the existing learned operator can represent dielectric transport (source encoding, capacity, learning). Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
-  - Evidence: [XDT worklog](worklogs/XDT_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md).
+    - Branch `ecro_dielectric` has an experiment-local complete estimator (`experiments/ecro_d01`): NEE + BSDF sampling with MIS, and emitter hits after a delta vertex.
+    - It is qualified on the WL119A fixtures but is not adopted.
+  - *Known estimator limit, measured on fixtures (XDT, 2026-11-30):*
+    - ECRO's physical LOW and its HIGH targets are built by NEE-only estimation, whose shadow rays treat a dielectric as an occluder.
+    - It cannot produce the light-side-delta family: caustics, illumination transmitted through glass, the filling of glass shadows.
+    - That family was 17–55 % of stationary-receiver radiance and 62 % of a background seen through a slab.
+    - The mechanism is the same as WL93E's, for ideal-specular point-light NEE.
+    - The original rules also end paths at every transmission, rough transmission included (WL119A).
+  - *Event counting with dielectrics:*
+    - Counting each delta interaction as an event (the current counting) puts glass-seen transport on back-face / interior addresses, which the front-hemisphere HIGH interface cannot represent.
+    - Counting one entry-to-exit delta excursion as one event (R1; WL100 precedent):
+      - is address-consistent for smooth glass on the WL119A fixtures;
+      - is not address-consistent for rough transmission;
+      - still moves an invisible (index-matched) interface's transport from LOW to HIGH.
+    - It would change the LOW/HIGH contract and is not adopted.
+  - *Representation limits (WL119A; physical oracle level; one sphere-in-room fixture family):*
+    - The coarse 8 × 4 sphere layout misses receiver parity for smooth glass. A 32 × 16 sphere layout meets it.
+    - The glass's own outer-surface tables and the higher-order caustic are inadequate on every tested layout.
+    - The existing factorization does not fit the glass oracle tables at fixed geometry, and its source term does not encode the glass's first-event response.
+  - *Not measured:* whether a learned operator can represent dielectric transport (WL119A stopped before learning), and dynamic frozen-weight response. Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
+  - Evidence:
+    - [XDT worklog](worklogs/XDT_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md);
+    - [WL119A worklog](worklogs/119A_WORKLOG_DIELECTRIC_TRANSPORT_COMPATIBILITY_AND_REPRESENTATION_FEASIBILITY.md), with the main-integration dependencies in its §14.
 - **Runtime execution of the existing ECRO family (WL117, 2026-12-01; execution contract, no representation change, nothing adopted):**
   - *Shared optimised runtime.* This is an experiment-local implementation in `experiments/ecro_rt117`, qualified as an exact execution mechanism; it is not an adopted architecture. It consists of:
     - frozen Dr.Jit programs with explicit inputs;

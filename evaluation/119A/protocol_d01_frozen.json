@@ -1,0 +1,911 @@
+{
+ "batch": "WL119A (D01): Dielectric Transport Compatibility and Representation Feasibility",
+ "identifiers": {
+  "research_identifier": "D01 (the brief's independent dielectric research identifier; experiment directory experiments/ecro_d01, protocol id d01)",
+  "worklog_number": "119A",
+  "classification": "Owner decision (2026-12-04): the brief self-labelled D01 \"Independent architecture investigation\"; the owner reclassified it as the suffix batch 119A of XDT, recording XDT as WL119 by alias only. Under the AGENTS.md numbering policy D01 Amendment 1 makes the work a dependent follow-up of XDT (estimator coverage gap, R0 / R1 ownership, deferred Stage C / D).",
+  "xdt_alias": "XDT == WL119 (alias only: docs/worklogs/XDT_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md, experiments/ecro_diel_xdt and evaluation/XDT keep their names and content; nothing is renamed)",
+  "evaluation_folder": "evaluation/119A/",
+  "exc_placement": "the predeclared conditional extensions (EXC, SPR; at most one is used) stay inside 119A (owner decision 2026-12-04)"
+ },
+ "branch": {
+  "target": "ecro_dielectric",
+  "parent": "ecro_lr3_adapter",
+  "parent_commit": "be08e0bdebb701f7c3083dc5c4f875414da00e8d",
+  "worktree": ".claude/worktrees/d01",
+  "xdt_worklog_blob": "73dbc573c1dd2c98ad98391e689c9a1844e70cb8 (verified)",
+  "xdt_freeze": "95574fe4",
+  "main_branch_untouched": true,
+  "wl118_untouched": true
+ },
+ "execution": {
+  "machine": "LabServer69 (RTX 3090 24 GB, driver 550.54.15, CentOS 8.4; Mitsuba 3.5.1 cuda_ad_rgb, Dr.Jit 0.4.6, torch 2.3.1; venv ~/NeuralShaderDemo/external/8dna26/.venv); staged copy ~/rest_d01/repo with a COMMIT file; run root ~/rest_d01/primary",
+  "placement_decision": "owner 2026-12-04 「넌 69번 쓰렴」 (the first instruction 「로컬에서 진행해줘」 was superseded before any evidence; the local RTX 5080 ran development checks only)",
+  "chain": "experiments/ecro_d01/chain_d01.sh ROOT 1 0: one detached server-side chain over every stage with the automatic rules below; markers ALLDONE / FAILED / STOP_<stage>; GPU log gpu.csv; job runner jobs_d01.py (concurrent processes, one retry per job, a failure after the retry stops the chain). Jobs of one job file have no mutual dependencies: the C1 camera readouts are a separate job file (C1ro) run after the C1 tables (execution fix before the freeze: in the devchain run one readout started before its table existed and passed only on its retry)",
+  "concurrency": "GPU job stages 4 concurrent processes (Dr.Jit host-bound launches), training 2 (two seeds), analysis on CPU process pools",
+  "local_5080_finding": "local RTX 5080 (Mitsuba 3.5.1 / Dr.Jit 0.4.6, development only): with recorded loops the cuda film accumulation of mi.render is wrong at >= 256 spp per pass and ptracer reads ~1.95x; on LabServer69 the film is exact with recorded loops and path / ptracer agree (development check 2026-12-04). LoopRecord stays on (D01_LOOP_RECORD=1) on LabServer69."
+ },
+ "owner_texts": {
+  "brief": "ReST-GI — D01\nDielectric Transport Compatibility\nand Representation Feasibility\n\nBatch class: Independent architecture investigation\nParent branch: ecro_lr3_adapter\nTarget branch: ecro_dielectric\n\nCreate the target branch from an authenticated,\ncommitted parent state if it does not already exist.\n\nUse a separate worktree or checkout.\n\nD01 is an independent dielectric research identifier.\nReserve the main numbered batch sequence for the\nexisting ECRO development direction.\n\nDo not interfere with WL118 or other active research.\n\n\nDIRECTION\n\nExtend the investigated physical coverage of ECRO\nfrom reflective surface transport toward dielectric\nreflection, transmission and refraction.\n\nDetermine whether the current reusable learned\ntransport architecture can represent dielectric\ntransport without fundamentally changing its\ncentral ownership and reuse principles.\n\nPrioritize physical correctness and representation\nfeasibility over runtime optimization.\n\n\nPURPOSE\n\nThe existing ECRO research has primarily investigated\nopaque reflection, sharp interreflection and SSS.\n\nThe owner now wants to determine whether the\nrepresentation can support transparent dielectric\nobjects in dynamic scenes.\n\nCorrect camera-visible transparency alone is not\nsufficient.\n\nA dielectric object may alter illumination received\nby other objects through transmitted light,\nrefractive caustics, internal reflection and\nhigher-order interreflection.\n\nThese effects must be accounted for within the\ntransport architecture.\n\nPrevious dielectric feasibility observations suggest\nthat some failures arise from missing physical path\ncoverage rather than insufficient learned capacity.\n\nEstablish the distinction before introducing a new\nrepresentation or expensive training procedure.\n\nThe objective is not to implement a complete general\ndielectric renderer in this batch.\n\n\nCENTRAL INTENT\n\nCan ECRO represent the physically relevant dielectric\ntransport of a dynamic scene while preserving reusable\nlearned weights and geometry-conditioned transport\nstate?\n\nDistinguish four possible limitations:\n\nH_EST:\nThe physical estimator fails to generate the\nrequired transport paths.\n\nH_CONTRACT:\nThe current event, interface, material or relation\ncontract cannot express the required transport.\n\nH_REP:\nThe transport is physically available and correctly\ndefined, but the representation cannot retain\nsufficient information.\n\nH_LEARN:\nThe representation is physically adequate, but the\nlearned operator cannot reproduce or generalize it.\n\nThese mechanisms may coexist.\n\nDo not attribute an estimator failure to the\nrepresentation or a learning failure to physics.\n\n\n1. CURRENT STATE & SOURCES\n\nRead the repository instructions, current Architecture\nand Roadmap, relevant ECRO implementations, and:\n\n- WL84 and relevant ER / SDM studies.\n- WL86 and WL92A learned transport ownership.\n- WL101 dynamic update and runtime contracts.\n- WL114 full-depth transport studies.\n- WL114D spatial-averaging attribution.\n- WL115 and WL116B representation investigations.\n- WL117 optimized runtime.\n- All existing dielectric feasibility experiments,\n  protocols, code, reference renders and reports.\n\nThe owner previously received a dielectric feasibility\nreport containing these observations:\n\n- Coarse HIGH readout failed even in an opaque control.\n- Spatial refinement improved HIGH on an opaque floor\n  near a dielectric object.\n- HIGH readout on dielectric surfaces remained poor.\n- A substantial refractive contribution to the floor\n  was missing from the existing NEE-based estimator.\n- The missing contribution was reported to belong\n  predominantly to LOW under the tested event rule.\n\nAuthenticate the exact definitions, numbers and scope\nfrom the original dielectric artifacts.\n\nThese are historical observations, not assumptions\nthat all dielectric transport is inadequate.\n\nIdentify completed investigations and reuse their\nvalid evidence instead of repeating them.\n\nRecord the parent commit, current implementation\nstatus, and any unavailable historical artifacts.\n\nWL116B established physical SSS representation\nadequacy for J16_8 and CARA8 within SELECTION.\n\nCARM was not selected or adopted.\n\nDo not make dielectric support dependent on CARM or\nany unapproved successor representation.\n\n\n2. SCOPE & INVARIANTS\n\nPreserve:\n\n- ECRO as the central learned transport architecture.\n- The ownership distinction between intrinsic\n  material response and editable geometric coupling.\n- Reusable learned weights across supported edits.\n- Source-independent transport operator state.\n- Source linearity and nonnegative physical response.\n- Existing opaque, SSS and sharp-interreflection\n  implementations and historical evidence.\n- Independent physical reference evaluation.\n- The original LOW/HIGH contract as the initial\n  comparison baseline.\n- Main branch and other research branch independence.\n\nChange ONLY:\n\n- Experiment-local dielectric material/interface\n  support.\n- Dielectric-aware physical target construction.\n- Necessary event and path-family instrumentation.\n- Interface and relation semantics needed for the\n  bounded feasibility investigation.\n- Minimal representation extensions justified by\n  diagnosed dielectric information requirements.\n- Conditional small-scale learned feasibility\n  implementation and training.\n\nDo NOT tune:\n\n- Existing opaque or SSS acceptance thresholds.\n- Historical checkpoints or verdicts.\n- Reference construction to favor ECRO.\n- Held-out scene or source parameters after\n  observing candidate results.\n- Model capacity without a diagnosed requirement.\n- Path-family ownership merely to improve metrics.\n\nThe current event-count partition may be investigated\nfor incompatibility, but do not globally replace it.\n\nA fundamentally different LOW/HIGH partition or\ntransport architecture requires a separate owner\ndecision.\n\nOut of scope:\n\n- Dispersion and wavelength-dependent caustics.\n- Participating media and volumetric scattering.\n- Complex nested dielectric systems.\n- Non-rigid fluid simulation.\n- Full-scale production training.\n- Runtime optimization as the primary objective.\n\n\n3. TASK & AGENT DISCRETION\n\nConduct one bounded investigation from physical\nqualification to conditional learned validation.\n\nProceed through eligible stages without requesting\napproval after every successful internal gate.\n\n\nStage A — Physical estimator and path coverage\n\nRecover and reproduce the relevant existing\ndielectric feasibility findings.\n\nUse a small controlled scene set containing:\n\n- Opaque matched control.\n- Planar dielectric slab.\n- Closed smooth dielectric object.\n- Rough dielectric object.\n- A stationary opaque receiver influenced by\n  transmitted or refracted illumination.\n\nScene construction, materials and source placement\nare delegated to the Agent.\n\nUse the minimum workload that makes the relevant\nphysical effects observable and measurable.\n\nQualify an independent physical reference capable\nof sampling the investigated path families.\n\nPossible mechanisms include validated BSDF-sampled\npath tracing, light tracing, bidirectional methods\nor manifold-based sampling where necessary.\n\nSelect methods according to actual path coverage,\nnot algorithmic preference.\n\nExplicitly account for sampling limitations involving\ndelta lights, delta BSDFs and specular chains.\n\nHigher spp alone is not evidence that a structurally\nunsupported path family becomes observable.\n\nDistinguish:\n\n- Camera-visible transmission and refraction.\n- Reflection at dielectric interfaces.\n- Rough transmission.\n- Internal reflection and total internal reflection.\n- Transmitted illumination on opaque receivers.\n- Refractive caustics.\n- Higher-order transport involving dielectric events.\n\nTest whether the current estimator assigns nonzero\nprobability and correct weights to the relevant\nphysical paths.\n\nMeasure missing, duplicated and misweighted\ncontributions.\n\nIf estimator support is inadequate, implement the\nminimum justified experiment-local correction.\n\nValidate it against independent physics before\nusing its outputs as representation evidence.\n\nAn estimator changed to accommodate ECRO must be\nindependently qualified for physical equivalence\nand representation neutrality.\n\nDo not use an ECRO-projected field as the sole\nphysical truth.\n\nIf the reference itself is not trustworthy,\nstop the affected investigation rather than making\na representation-capacity claim.\n\n\nStage B — Dielectric transport contract\n\nInspect the actual current ER, relation state,\nsource encoding and HIGH readout implementations.\n\nDetermine what must change to represent\ndielectric interfaces correctly.\n\nInvestigate:\n\n- Incident and outgoing hemisphere semantics.\n- Entering and exiting interfaces.\n- Reflection and transmission ownership.\n- Interior and exterior medium identity.\n- IOR and Fresnel response.\n- Snell refraction.\n- Total internal reflection.\n- Radiance versus importance transport conventions.\n- Eta-dependent measure and throughput factors.\n- Reciprocity under the appropriate transport measure.\n- Energy conservation and passivity.\n- Ray origin and interface transition semantics.\n\nDetermine whether the existing intrinsic\nEvent Response / geometric coupling separation\ncan remain valid.\n\nA possible conceptual extension is a two-sided\nlocal response containing reflection and\ntransmission blocks.\n\nThis is a hypothesis, not a prescribed architecture.\n\nDistinguish finite-width scattering from delta\ntransport.\n\nAn ideal specular transmission event must not be\nsilently replaced with a broad angular lobe.\n\nInvestigate whether the current patch/bin\nrepresentation or an existing path continuation\nmechanism can accommodate these differences.\n\nDo not conflate deterministic local scattering\nwith explicit reconstruction of global illumination.\n\nLocal analytic interface response may coexist with\nlearned global transport.\n\nAlso establish explicit event-count semantics.\n\nCompare the historical LOW/HIGH assignment with\ncomplete physical path-family accounting.\n\nIn particular, investigate:\n\n- Camera paths reaching an opaque receiver through\n  dielectric interfaces.\n- Receiver illumination mediated by dielectric\n  reflection or transmission.\n- Multiple interface crossings.\n- Caustic paths.\n- Paths whose ownership changes depending on\n  whether delta events are counted.\n\nUse actual path accounting to determine whether\nthe current partition remains valid.\n\nDo not assume that interface crossings must be\ncounted or excluded in a particular manner.\n\nRequire exhaustive and mutually exclusive ownership\nwithin the evaluated transport scope.\n\nIf the existing partition cannot satisfy the\nphysical contract, document the contradiction.\n\nA bounded diagnostic alternative is permitted to\nidentify the consequence of an ownership change.\n\nDo not adopt a new global partition in D01.\n\n\nStage C — Physical representation adequacy\n\nAfter qualifying the relevant physical estimator\nand transport semantics, investigate whether the\ncurrent HIGH representation is sufficient.\n\nStart with existing coarse and available refined\nrepresentations.\n\nUse independently generated physical probes and\nsmall explicit oracle constructions.\n\nDo not construct a full high-resolution joint\noracle over every geometry and source.\n\nFirst identify where the information is lost:\n\n- Spatial averaging.\n- Angular averaging.\n- Hemisphere or interface-side ambiguity.\n- Delta transport representation.\n- Source encoding.\n- Missing medium state.\n- Relation connectivity.\n- Event ownership.\n- Other diagnosed causes.\n\nWhere needed, use controlled substitutions that\nisolate one information requirement.\n\nCompare coarse and selectively refined readouts\nagainst the same physical reference.\n\nIf an existing representation is sufficient,\npreserve it.\n\nIf not, implement at most one bounded,\nmechanism-grounded representation extension\nthat preserves the upper-level ECRO architecture.\n\nDo not default to increasing every spatial and\nangular resolution simultaneously.\n\nDo not use z-first basis assumptions as a generic\nproperty of dielectric transport.\n\nDeclare the extension, controls and acceptance\ncriteria before primary evidence.\n\nThe extension must retain source-independent\noperator state and source-linear application.\n\nA source-independent operator does not require\nthe resulting angular radiance profile to remain\nunchanged when the source changes.\n\nValidate both:\n\n- Transport on the dielectric surface itself.\n- Transport received by surrounding opaque surfaces.\n\nAn oracle adequacy result is not evidence of\nlearned feasibility.\n\nIf a viable representation requires a fundamentally\nnew global transport class, report that boundary\nand stop before unauthorized redesign.\n\n\nStage D — Conditional learned feasibility\n\nProceed only if the physical estimator and\nrepresentation demonstrate sufficient adequacy.\n\nConduct a bounded small-scale learned experiment\nusing the existing ECRO family and the minimum\nnecessary dielectric extension.\n\nNew dielectric training is permitted at feasibility\nscale within this batch.\n\nA large training program is not authorized.\n\nDeclare the training budget, model changes,\ndevelopment split, held-out split and success\ncriteria before primary training.\n\nDistinguish:\n\n- Initial training to support dielectric materials.\n- Retraining after geometry edits.\n\nInitial training is permitted.\n\nRetraining or fine-tuning after individual test\ngeometry edits is prohibited.\n\nTest whether a single learned checkpoint can\nreproduce physically qualified dielectric transport\nacross:\n\n- Previously unseen supported rigid translations.\n- Rotations where physically meaningful.\n- Independent source configurations.\n- Smooth and rough dielectric conditions within\n  the declared supported material scope.\n\nRequire illumination response on stationary opaque\nreceivers, not merely visible refraction.\n\nInclude a matched opaque control.\n\nMeasure training fit separately from held-out\ngeometry and source generalization.\n\nWhere relevant, use repeated seeds sufficient to\ndistinguish a useful signal from initialization\nor optimization artifacts.\n\nIf training fails, attribute the failure to target\nquality, representation capacity, optimization,\ndata coverage or architectural limitations.\n\nDo not proceed to full-scale training to rescue\nan unqualified representation.\n\n\nStage E — Dynamic feasibility closure\n\nFor any admitted learned candidate, construct a\nsmall mixed-material dynamic sequence.\n\nMove a dielectric object while keeping relevant\nreceivers stationary.\n\nUse a frozen checkpoint throughout.\n\nUpdate geometry-conditioned state using the\nexisting recomputation contract.\n\nWL118-style selective generator reuse is not\nrequired and must not become a dependency.\n\nVerify that:\n\n- The refracted appearance changes correctly.\n- The transmitted indirect illumination changes.\n- The caustic footprint moves where applicable.\n- Old illumination does not remain incorrectly\n  attached to the previous geometry.\n- Stationary receivers respond to the edit.\n- Revisit and source-response behavior remains valid.\n\nMeasure runtime and memory descriptively if the\ncandidate is executable.\n\nDo not require the 10/15/20 ms runtime targets\nfor D01 feasibility.\n\nDo not confuse a visually plausible transparent\nobject with accurate dielectric global transport.\n\n\n4. EXPERIMENT & CONTROLS\n\nMaintain a common physical comparison across:\n\nP — Independent physical reference.\n\nB — Original ECRO-compatible estimator and\n    representation, to the extent supported.\n\nQ — Qualified dielectric estimator with the\n    existing representation.\n\nO — Physical oracle using the investigated\n    representation.\n\nL — Learned dielectric-compatible candidate,\n    only if admitted.\n\nNot every arm is necessary for every scene.\n\nUse matched controls to isolate changes in:\n\n- Physical path coverage.\n- Event and interface semantics.\n- Representation.\n- Learned approximation.\n\nUse an opaque counterpart and an IOR-matched\nor otherwise analytically justified transmission\ncontrol where appropriate.\n\nInclude multiple source configurations.\n\nDistinguish ideal and rough transmission.\n\nSelect development and independent evaluation\ncases before inspecting candidate performance.\n\nUse independent reference sampling and uncertainty\naccounting appropriate to high-variance caustics.\n\nDo not use a reference that systematically omits\nthe same path families as the candidate.\n\nDeclare quality tolerances based on the physical\nmeasurement objective and achievable precision.\n\nDo not automatically reuse SSS-specific ROI metrics\nor near-contact thresholds for dielectric evaluation.\n\n\n5. EVIDENCE & EVALUATION\n\nReport separately:\n\nA. Physical estimator\n\n- Path-family coverage.\n- Energy contribution per relevant family.\n- Missing or duplicated transport.\n- Bias and uncertainty.\n- Agreement with independent physics.\n\nB. Transport semantics\n\n- Reflection/transmission correctness.\n- Interface orientation and medium transitions.\n- Fresnel and refraction behavior.\n- Total internal reflection.\n- Reciprocity and passivity.\n- LOW/HIGH ownership consistency.\n\nC. Representation adequacy\n\n- Pointwise and regional radiance errors.\n- Spatial and angular error attribution.\n- Receiver illumination error.\n- Dielectric-surface readout error.\n- Caustic energy, footprint and peak behavior.\n- Source-response error.\n\nD. Learned feasibility\n\n- Training versus held-out error.\n- Physical oracle versus learned-model gap.\n- Frozen-weight geometry generalization.\n- Source linearity and superposition.\n- Dynamic receiver response.\n\nE. Practical cost\n\n- Oracle construction and training GPU-hours.\n- Model and representation memory.\n- Descriptive generator and rendering runtime.\n- Additional state required by dielectric support.\n\nInclude raw HDR evaluation.\n\nProvide tone-mapped renders on matched exposure\nand residual maps on shared scales.\n\nFor caustics, report both integrated energy and\nspatial distribution.\n\nA low global image error must not conceal a\nmaterially wrong concentrated illumination pattern.\n\nShow reference, original behavior, qualified oracle\nand learned result where available.\n\nUse the smallest sufficient evidence set.\n\nIncrease sample budgets only to resolve a specific\nidentified uncertainty.\n\nDo not declare an unsupported measurement a pass\nmerely because it is expensive to improve.\n\n\n6. STOP CONDITIONS & DO NOT\n\nStop the affected candidate or stage if:\n\n- Required physical path families cannot be\n  reliably estimated or independently validated.\n- Interface or event semantics remain inconsistent.\n- The representation omits necessary physical\n  information.\n- The proposed extension violates the central\n  learned transport and reuse contract.\n- Small-scale learning provides no interpretable\n  evidence of feasibility.\n- A fundamentally different architecture becomes\n  necessary.\n\nDo not stop after diagnostics if a bounded,\nauthorized correction and validation can resolve\nthe identified issue.\n\nDo not:\n\n- Replace learned HIGH with explicit path tracing.\n- Route every difficult dielectric contribution\n  outside learned transport simply to pass a test.\n- Count explicit reference or oracle outputs as\n  learned-model performance.\n- Silently alter the meaning of LOW/HIGH events.\n- Ignore physically important caustics because\n  their sampling is difficult.\n- Equate alpha blending with dielectric support.\n- Build another WL116B-scale oracle dataset.\n- Introduce representation-specific evaluation bias.\n- Tune against held-out results.\n- Modify WL118 or the main development branch.\n- Reopen CARM or SSS architecture selection.\n- Automatically merge or adopt dielectric changes.\n\nIf the work requires a new large resource commitment,\nreport its expected cost and decision value first.\n\nUse authorized server resources.\n\nDo not use the owner's personal RTX 5080 without\nexplicit approval.\n\nDo not interfere with active workloads.\n\nUse detached, resumable server-side execution.\n\n\n7. TESTING & REPRODUCIBILITY\n\nAuthenticate historical evidence and the selected\nparent commit.\n\nCommit the protocol and implementation before\nprimary candidate measurements.\n\nFocused tests should include:\n\n- IOR = 1 or an equivalent physical null.\n- Snell refraction.\n- Fresnel reflection/transmission.\n- Total internal reflection.\n- Correct entering/exiting medium semantics.\n- Appropriate reciprocity and energy accounting.\n- Path-family ownership without omissions\n  or double counting.\n- Source linearity and superposition.\n- Opaque-path regression.\n- Correct state update after dielectric movement.\n- Revisit consistency for learned candidates.\n\nUse analytic tests where possible, but require\nreal rendered-scene evidence for feasibility claims.\n\nReference qualification must remain independent\nof candidate representation choices.\n\nAccount for correlated samples and high-variance\ncontributions.\n\nRecord hardware, environment, seeds, commit hashes,\ncheckpoints, reference definitions, sampling\nconfiguration and raw artifact provenance.\n\nRun relevant shared regressions if shared\nimplementation contracts are modified.\n\nUse resumable jobs and persistent execution logs.\n\n\n8. WORKLOG & LIVING DOCUMENTS\n\nKeep all new work on ecro_dielectric.\n\nFollow existing repository conventions for experiment\ndirectories, Worklogs and evaluation artifacts.\n\nUse D01 as the independent research identifier\nunless an established branch-specific naming\ncontract requires an equivalent identifier.\n\nPreserve historical Worklogs and verdicts.\n\nDocument:\n\n- Supported dielectric transport scope.\n- Explicitly unsupported cases.\n- Physical estimator requirements.\n- Interface and relation contract changes.\n- LOW/HIGH ownership findings.\n- Representation limitations.\n- Learned and dynamic feasibility evidence.\n- Required changes for eventual main integration.\n\nUpdate branch-local living documents when substantive\narchitecture decisions or limitations are established.\n\nDo not change the adopted main-branch architecture.\n\nProvide a reviewer-facing evaluation package,\nincluding figures, an index and artifact manifest.\n\nRecord the exact integration dependencies that would\nneed to be reconciled with future main-branch work.\n\n\n9. FINAL REPORT\n\nUse the following sections:\n\nImplementation Fact\nMeasurement\nObservation\nInterpretation\nUnresolved Question\nArchitecture Verdict\nReproducibility\n\nAnswer explicitly:\n\n1. Which dielectric transport families were already\n   supported by the original implementation?\n\n2. Which failures were caused by missing or incorrect\n   physical estimator coverage?\n\n3. Can the intrinsic response / geometric coupling\n   separation accommodate dielectric interfaces?\n\n4. Does the existing LOW/HIGH ownership contract\n   remain physically valid?\n\n5. Is the current HIGH representation sufficient?\n\n6. If not, which information is missing?\n\n7. What is the minimum validated representation or\n   interface extension?\n\n8. Can a learned candidate reproduce transmitted\n   indirect illumination and relevant caustics?\n\n9. Can a frozen checkpoint respond to actual\n   dielectric geometry edits?\n\n10. Does dielectric support preserve existing\n    opaque behavior?\n\n11. Which conclusions are limited by estimator\n    precision, learning or available resources?\n\n12. What must change before safe main-branch\n    integration is possible?\n\nClassify separately:\n\n- Physical estimator coverage.\n- Camera-side dielectric correctness.\n- Dielectric interface semantics.\n- LOW/HIGH ownership compatibility.\n- Physical representation adequacy.\n- Transmitted indirect illumination.\n- Caustic representation.\n- Learned feasibility.\n- Dynamic geometry reuse.\n- Opaque fidelity retention.\n- Practical runtime viability.\n\nUse scoped verdicts:\n\nSUPPORTED\nCONDITIONAL\nNOT SUPPORTED\nINCONCLUSIVE\nNOT EVALUABLE\nNOT_RUN\n\nDo not force a positive outcome.\n\n\nCOMPLETION CONDITION\n\nThis batch is complete when we can answer:\n\n\"Can the existing ECRO architecture be extended\nto physically meaningful dielectric transport in\ndynamic scenes, while retaining reusable learned\nweights and the central transport ownership contract?\"\n\nIf yes, establish the minimum demonstrated changes\nand the exact validated transport scope.\n\nIf no, establish whether the blocker is physical\nsampling, interface/event semantics, representation\ncapacity, learning or a fundamental architecture\nincompatibility.\n\nA physically adequate oracle without a learned\nresult is a partial feasibility result, not complete\ndynamic dielectric support.\n\nA valid negative result is acceptable.\n\nDo not automatically adopt the candidate, merge\nthe branch or start a successor batch.",
+  "amendment_1": "ReST-GI — D01 Amendment 1\nXDT Evidence Integration & Scope Correction\n\nThis amendment supplements the existing D01 brief.\nIt does not replace the research objective or authorize\na separate successor batch.\n\nWhere this amendment conflicts with the original D01\nbrief, this amendment takes precedence.\n\nPreserve valid work already completed under D01.\nDo not restart the investigation unnecessarily.\n\n\n1. AUTHORITATIVE PRIOR EVIDENCE\n\nThe research owner has reviewed the final XDT Worklog:\n\ndocs/worklogs/\nXDT_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md\n\nBranch: ecro_lr3_adapter\n\nReviewed file blob SHA:\n73dbc573c1dd2c98ad98391e689c9a1844e70cb8\n\nRelevant implementation:\nexperiments/ecro_diel_xdt/\n\nRelevant reviewer package:\nevaluation/XDT/\n\nOriginal protocol freeze:\n95574fe4\n\nRead the complete XDT Worklog and the relevant\nimplementation before continuing D01.\n\nThe original D01 brief was prepared using an incomplete\nunderstanding of the final XDT findings.\n\nThe final XDT Worklog supersedes those interim\ninterpretations.\n\nXDT was closed by the owner after Stage B.\n\nStage C (existing-operator factor fitting) and\nStage D (learned smoke test) were NOT_RUN.\n\nNo complete ECRO-compatible dielectric estimator,\nfactor fitting or learned dielectric model was\nimplemented by XDT.\n\n\n2. CORRECTION OF THE CURRENT RESEARCH STATE\n\nThe following were already validated within the\nsmooth-dielectric XDT scope:\n\n- Snell direction.\n- Fresnel response.\n- Total internal reflection.\n- Radiance transmission weighting.\n- IOR-matched pass-through.\n- R0/R1 total-radiance equivalence.\n- Native-BSDF physical references.\n- Tagged physical path decomposition.\n- Area-light refractive caustic reference validity.\n\nThe independent path / ptracer receiver agreement\nwas within 0.01–0.07 % in the tested fixtures.\n\nDo not repeat the complete XDT qualification program.\n\nAuthenticate and reuse existing artifacts where\navailable and applicable.\n\nRun focused qualification tests only for:\n\n- Changed estimator or interface behavior.\n- New material or transport scope.\n- Unavailable or incompatible historical artifacts.\n- Previously unresolved uncertainty.\n\nRough dielectric was reference-only in XDT.\nDo not classify rough-dielectric estimator support\nas already validated.\n\n\n3. PRIMARY BLOCKER — PHYSICAL ESTIMATOR\n\nXDT established that the existing NEE-only ECRO\nestimator omits the light-side-delta path family.\n\nMeasured missing shares of receiver radiance:\n\n- Fixture A receiver: 17.1 %.\n- Fixture B receiver: 25.6 %.\n- Fixture C receiver: 55.2 %.\n\nThe independent point-light completeness checks\nreported 17.3 %, 25.3 % and 55.0 %, respectively.\n\nThis is the dominant established blocker.\n\nThe existing learned operator has not been shown\nincapable of representing dielectric transport.\n\nTherefore, prioritize a physically complete\nestimator for the declared dielectric workload.\n\nAddress both:\n\n- Physical LOW evaluation.\n- HIGH physical target construction.\n\nAlso account separately for emitter visibility\nthrough dielectric delta paths, which is not itself GI.\n\nDo not solve only the HIGH target construction while\nleaving a materially incomplete LOW estimator.\n\nChoose the estimator mechanism based on physical\ncoverage and applicability.\n\nThe Agent may investigate suitable approaches,\nincluding BSDF continuation, light tracing,\nbidirectional sampling or manifold connections.\n\nNo particular algorithm is mandated.\n\nThe corrected estimator must account for the relevant\npath families without omissions, duplication or\nincorrect weighting.\n\nUse the existing XDT references for validation where\ntheir physical definitions remain aligned.\n\nPreserve independent, representation-neutral physical\nevaluation.\n\nHigher spp alone is not a repair for a path family\nwith zero sampling probability.\n\nDistinguish an offline target/reference estimator\nfrom a deployable LOW estimator.\n\nAn expensive offline estimator can establish\nphysical feasibility, but does not establish\npractical runtime viability.\n\n\n4. EVENT OWNERSHIP — REUSE XDT R0/R1 FINDINGS\n\nXDT already investigated two counting rules:\n\nR0:\nEvery interaction is counted as an individual event.\nThis is the existing ECRO convention.\n\nR1:\nA consecutive run of dielectric delta interactions\nis counted as one optical excursion.\n\nUnder both rules, LOW corresponds to events 1–2,\nand HIGH corresponds to events >= 3.\n\nXDT found:\n\n- R0 produces an address-domain mismatch when\n  event-2 falls on the interior exit interface.\n\n- The existing front-hemisphere representation\n  cannot address that back-face state.\n\n- R1 resolves this mismatch for the tested\n  smooth, convex dielectric fixtures.\n\n- R0 and R1 preserve total physical radiance.\n\n- R1 does not restore the missing light-side-delta\n  family. It changes its ownership.\n\n- Under R1, the missing LOW_UNREACH contribution\n  amounts to 25.4 % and 54.8 % of the B/C\n  receiver radiance.\n\nR1 remains unadopted.\n\nUse R0 as the historical ownership baseline and\nR1 as the established experimental alternative.\n\nThis amendment authorizes experiment-local use of R1\nfor conditional feasibility evaluation on\necro_dielectric.\n\nIt does not authorize global adoption of R1 or\nmodification of the main-branch ownership contract.\n\nDetermine whether R1 remains consistent when\ncomplete physical path coverage is available.\n\nDo not assume its smooth-dielectric qualification\nautomatically extends to rough transmission or\nmore complex interface sequences.\n\nRequire exhaustive and mutually exclusive\npath-family accounting.\n\nIf a more fundamental ownership change is necessary,\nreport the exact incompatibility and stop at the\nowner decision boundary.\n\n\n5. CORRECTION — REPRESENTATION LIMITATION\n\nWithdraw the earlier attribution that increased\nglass-object ROI error after spatial refinement\ndemonstrates insufficient angular expressiveness.\n\nThe final XDT Worklog explicitly corrected this claim.\n\nUnder R1:\n\n- Glass-object pixels read the floor table seen\n  through or reflected by the glass.\n\n- The floor is Lambertian.\n\n- Its exact outgoing radiance is direction-independent.\n\n- Refinement reduced samples per cell by 16x,\n  substantially increasing table Monte Carlo noise.\n\nXDT's post-hoc analysis estimated:\n\n                  Noise-only       Measured error\nB coarse              19.3 %              27.3 %\nB refined             47.9 %              43.3 %\nC coarse              18.4 %              30.5 %\nC refined             46.3 %              51.0 %\n\nThese observations support table noise as a major\nconfound, not angular capacity failure.\n\nThe attribution remains post hoc and was not\ndirectly confirmed with independent table replicas.\n\nFor the receiver ROI, which actually reads the\nglass-surface table:\n\n- Refined B: 4.5 % error; adequate.\n- Refined C: 5.6 % error; marginally inadequate.\n\nThe remaining C error has not been separated into\nspatial, angular and table-noise components.\n\nConsequently:\n\n- Do not assume dielectric angular refinement is\n  necessary.\n\n- Do not introduce a new directional representation\n  solely on the basis of the XDT glass-object errors.\n\n- Qualify table construction noise independently\n  from camera readout noise.\n\n- Use independent table replicas or targeted\n  precision escalation when needed for attribution.\n\n- Do not construct another WL116B-scale dense oracle.\n\nInvestigate representation changes only after\ncomplete physical targets and relevant precision\nhave been established.\n\n\n6. WORKLOAD MATERIALITY — HIGH MUST ACTUALLY MATTER\n\nXDT fixtures B and C contain very little\nNEE-reachable HIGH on the opaque receiver:\n\n- B: approximately 0.7 % of receiver radiance.\n- C: approximately 0.5 %.\n\nThese fixtures are useful for estimator coverage\nand ownership qualification.\n\nThey are not automatically sufficient to establish\nlearned dielectric HIGH feasibility.\n\nAfter the corrected estimator and event partition\nare available, measure the actual dielectric-mediated\nLOW and HIGH contributions separately.\n\nIf the existing fixtures do not provide a material,\nreliably measurable dielectric-mediated HIGH signal,\nconstruct a small additional controlled workload.\n\nThe workload should contain physically meaningful\nhigher-order transport involving dielectric events\nand a stationary opaque receiver.\n\nExamples include:\n\n- Refracted illumination followed by additional\n  diffuse interreflection.\n- Mixed reflective/transmissive transport.\n- Dielectric movement that changes higher-order\n  illumination on stationary surfaces.\n\nThese are examples, not prescribed scene designs.\n\nQualify the workload using independent physical\nreferences before inspecting learned-model results.\n\nRequire:\n\n- Material HIGH contribution.\n- Measurable dielectric-mediated HIGH contribution.\n- Measurable HIGH response to a geometry edit.\n- Sufficient precision relative to the effect.\n\nUse the smallest sufficient workload.\n\nDo not alter path ownership merely to increase\nthe measured HIGH contribution.\n\nDo not count a result dominated by corrected\nphysical LOW as evidence of learned HIGH utility.\n\n\n7. REVISED EXECUTION PRIORITY\n\nRetain the original D01 staged structure, with the\nfollowing evidence-driven priorities:\n\nA. Authenticate XDT and resolve the physical\n   estimator coverage gap.\n\nB. Establish consistent interface, address and\n   event ownership using the existing R0/R1\n   evidence as the starting point.\n\nC. Qualify physical representation adequacy with\n   complete targets and controlled table noise.\n\n   Include the previously unexecuted XDT\n   existing-operator factor-fitting and\n   source-encoding feasibility questions.\n\n   Distinguish:\n\n   - Output representation adequacy.\n   - Existing factorization capacity.\n   - Source encoding adequacy.\n   - Generator learnability.\n\n   An explicit table that passes a quality test\n   does not prove that the existing ECRO\n   factorization can reproduce it.\n\nD. If admitted, perform the bounded learned\n   feasibility experiment authorized by D01.\n\nE. Validate frozen-weight dynamic dielectric\n   transport, including higher-order changes\n   on stationary receivers.\n\nProceed through the eligible stages within D01.\n\nDo not request approval for each successful\ninternal gate.\n\nDo not expand into a new representation class,\nmajor ownership redesign or large training program\nwithout an owner decision.\n\nKeep WL118 entirely independent.\n\nPreserve the existing resource policy and use\nexperiment-local code on ecro_dielectric.\n\n\n8. REPORTING & COMPLETION\n\nAppend this amendment to the D01 protocol and\nrecord its application in the append-only Worklog.\n\nRecord which XDT evidence was reused, which\nrequired requalification, and which conclusions\nwere superseded by the final XDT report.\n\nPreserve any valid D01 work already completed.\n\nSeparate the final verdicts for:\n\n- Complete physical dielectric target construction.\n- Physical LOW compatibility.\n- Interface and event ownership.\n- Existing HIGH output representation.\n- Existing operator factorization and source encoding.\n- Learned dielectric HIGH feasibility.\n- Dynamic frozen-weight reuse.\n- Runtime viability.\n\nThe central completion question remains:\n\n\"Can ECRO support physically meaningful dielectric\ntransport in dynamic scenes while retaining its\nreusable learned transport architecture?\"\n\nThe answer must distinguish physical estimator\nsuccess from actual learned transport success.\n\nDo not claim learned dielectric support if all\nmaterial improvements arise from physical LOW.\n\nDo not classify estimator inadequacy, table noise\nor an unqualified workload as an ECRO architecture\nfailure.\n\nNo automatic adoption, main-branch merge or\nsuccessor batch is authorized.\n\nAll other applicable D01 requirements remain\nunchanged.",
+  "amendment_1_application": "Amendment 1 takes precedence over the brief where they conflict. Applied as follows: XDT evidence reused (list below); rough-dielectric estimator support requalified (new scope); the corrected complete estimator Q covers LOW and HIGH targets and emitter visibility is a separate family (EMITVIS); offline target estimator (Q at high spp) and deployable LOW estimator (Q LOW at 1 / 4 / 16 spp) are reported separately; R0 is the baseline and R1 the experiment-local alternative (no global adoption); table noise is qualified with independent replicas (debiased block errors) and the withdrawn XDT angular attribution is not used; workload materiality (C0) is a gate; Stage C includes the existing-operator factor fit and the source-encoding diagnostic; separate final verdicts per the amendment's list."
+ },
+ "xdt_reuse": {
+  "reused_without_requalification": [
+   "Snell direction, Fresnel response, TIR, radiance transmission weighting (1 / eta^2), IOR-matched pass-through of the smooth dielectric BSDF (XDT tests; a stack check re-runs XDT tracer_xdt.py tests on LabServer69 to confirm the same BSDF stack, not a new qualification)",
+   "R0 / R1 definitions and their total-radiance equivalence (re-measured as an identity on the D01 workload because the D01 tracer is new code)",
+   "native-BSDF Mitsuba path / ptracer as the independent physical references and the area-light refractive caustic reference validity"
+  ],
+  "requalified": [
+   "rough dielectric (GGX alpha 0.1): reference-only in XDT; D01 qualifies the BSDF (testsB_d01) and the complete estimator Q against path / ptracer on the rough fixture R at V0 and V1",
+   "the complete estimator Q (new D01 code: NEE + BSDF sampling with MIS, light-side-delta family included) against path / ptracer on every fixture and ROI",
+   "the original estimator B (pt86 rules emulated on the D01 workload) against the Bcov tag of Q",
+   "table noise: every representation comparison uses two independent table replicas and two camera seeds"
+  ],
+  "superseded": [
+   "XDT interim angular-expressiveness attribution of the refined glass-object error (withdrawn by the final XDT worklog and by Amendment 1): not used; D01 measures the glass-surface table separately (x2 class 1) with debiased replicas",
+   "XDT fixtures B / C as learned-HIGH workloads: their NEE-reachable HIGH was 0.5-0.7 % of receiver radiance; D01 builds its own workload with material HIGH (Stage C0 gate)"
+  ],
+  "not_available_or_not_applicable": [
+   "XDT Stage C (factor fitting) and Stage D (learned smoke): NOT_RUN in XDT, no artifacts"
+  ]
+ },
+ "workload": {
+  "room": "open-front room 3 x 2 x 3 m: floor grey 0.5 (12 x 12 patches of 25 cm), back wall grey 0.6 (12 x 8), left red (0.65, 0.25, 0.2), right green (0.2, 0.55, 0.25), ceiling white 0.7 (12 x 12); NRECT 576",
+  "object": "sphere radius 0.30, 8 x 4 equal-area patches (32 x 16 on the SPR layout); kinds diel (smooth, ior 1.5), rough (GGX alpha 0.1, ior 1.5), opaque (Lambert 0.5), match (smooth, ior 1.0 null); slab 0.8 x 0.04 x 0.6 smooth glass (Stage A / B only, no patches)",
+  "light": "spherical area emitter radius 0.15, radiance 60 (fixtures)",
+  "fixtures": {
+   "S": {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      0.0,
+      0.45,
+      0.0
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.45,
+       1.65,
+       -0.6
+      ],
+      "L": [
+       60.0,
+       60.0,
+       60.0
+      ]
+     }
+    ]
+   },
+   "R": {
+    "object": {
+     "shape": "sphere",
+     "kind": "rough",
+     "c": [
+      0.0,
+      0.45,
+      0.0
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.45,
+       1.65,
+       -0.6
+      ],
+      "L": [
+       60.0,
+       60.0,
+       60.0
+      ]
+     }
+    ]
+   },
+   "O": {
+    "object": {
+     "shape": "sphere",
+     "kind": "opaque",
+     "c": [
+      0.0,
+      0.45,
+      0.0
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.45,
+       1.65,
+       -0.6
+      ],
+      "L": [
+       60.0,
+       60.0,
+       60.0
+      ]
+     }
+    ]
+   },
+   "M": {
+    "object": {
+     "shape": "sphere",
+     "kind": "match",
+     "c": [
+      0.0,
+      0.45,
+      0.0
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.45,
+       1.65,
+       -0.6
+      ],
+      "L": [
+       60.0,
+       60.0,
+       60.0
+      ]
+     }
+    ]
+   },
+   "N": {
+    "object": {
+     "shape": "none",
+     "kind": "none",
+     "c": [
+      0.0,
+      -10.0,
+      0.0
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.45,
+       1.65,
+       -0.6
+      ],
+      "L": [
+       60.0,
+       60.0,
+       60.0
+      ]
+     }
+    ]
+   },
+   "L": {
+    "object": {
+     "shape": "slab",
+     "kind": "diel",
+     "c": [
+      0.0,
+      0.55,
+      0.0
+     ],
+     "yaw": 0.35
+    },
+    "lights": [
+     {
+      "pos": [
+       0.45,
+       1.65,
+       -0.6
+      ],
+      "L": [
+       60.0,
+       60.0,
+       60.0
+      ]
+     }
+    ]
+   },
+   "S_moved": {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      -0.45,
+      0.45,
+      0.25
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.45,
+       1.65,
+       -0.6
+      ],
+      "L": [
+       60.0,
+       60.0,
+       60.0
+      ]
+     }
+    ]
+   },
+   "O_moved": {
+    "object": {
+     "shape": "sphere",
+     "kind": "opaque",
+     "c": [
+      -0.45,
+      0.45,
+      0.25
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.45,
+       1.65,
+       -0.6
+      ],
+      "L": [
+       60.0,
+       60.0,
+       60.0
+      ]
+     }
+    ]
+   }
+  },
+  "cameras": {
+   "V0": {
+    "o": [
+     0.0,
+     1.15,
+     3.3
+    ],
+    "t": [
+     0.0,
+     0.45,
+     -0.2
+    ],
+    "fov": 46.0
+   },
+   "V1": {
+    "o": [
+     1.9,
+     1.5,
+     2.6
+    ],
+    "t": [
+     -0.2,
+     0.3,
+     -0.3
+    ],
+    "fov": 46.0
+   }
+  },
+  "resolution": 256,
+  "design_rationale": "fixed before any evidence. The first design (no ceiling, smaller light) gave a receiver HIGH share of about 8 % in the pre-freeze exploration (explore_d01.py, 128^2, not evidence); the ceiling and the 0.15 m light raise it to 20-23 % so that HIGH is material (Amendment 1 section 6). The fixture light position puts the refractive caustic in view of V0 and V1.",
+  "rois": "primary-ray class maps of the fixture with the same sphere position (C.ROI_SOURCE); the camera-visible emitter dilated by 4 px is excluded from every ROI; floor_caustic = floor within 0.15 m of the paraxial caustic centre; floor_near = other floor within 0.6 m of the object's vertical projection; floor_far; walls; ceiling; receiver = floor + walls + ceiling; object.",
+  "learned_sampling": {
+   "sphere_box": {
+    "x": [
+     -0.85,
+     0.85
+    ],
+    "y": [
+     0.33,
+     0.6
+    ],
+    "z": [
+     -0.85,
+     0.85
+    ]
+   },
+   "light_box": {
+    "x": [
+     -1.0,
+     1.0
+    ],
+    "y": [
+     1.45,
+     1.75
+    ],
+    "z": [
+     -0.9,
+     0.9
+    ]
+   },
+   "radiance_range": [
+    45.0,
+    75.0
+   ],
+   "seeds": {
+    "C2_lights": 1190301,
+    "D_train": 1190401,
+    "D_heldout_geom": 1190402,
+    "D_heldout_light": 1190403,
+    "E_lights": 1190501
+   },
+   "rule": "C.sample_config: kind diel with probability 0.75 else opaque; 4 lights per configuration, each at least R_SPH + R_LIGHT + 0.5 m from the sphere centre"
+  }
+ },
+ "estimators_and_arms": {
+  "P": "Mitsuba 3.5.1 path (max depth 64, no RR) and ptracer, native BSDFs, area light; two independent halves each",
+  "Q": "D01 complete estimator (tracer_d01): NEE at every non-delta vertex + BSDF sampling with emitter hits, MIS balance heuristic; emitter hits after a delta vertex weight 1 (the only access to the light-side-delta family); max depth 64, no RR. Tags: family REACH / UNREACH (vertex before the light non-delta / delta), events under R0 / R1 / R1x, EMITVIS, Bcov, dmed, HIGH address class of the rule's event-2 vertex (1 non-dielectric, 2 dielectric front, 3 dielectric back face)",
+  "B": "original ECRO estimator rules (pt86) emulated on the D01 workload: NEE only, opaque shadow rays, paths end at back faces and at transmissions, no emission at hits",
+  "O": "physical oracle tables under R1 from Q (complete), coarse / uniform 4 x 4 / SPR layouts, two independent replicas",
+  "L": "learned ECRO86-family operator (model_d01.ECRO), only if admitted",
+  "counting_rules": {
+   "R0": "every interaction is one event (current ECRO)",
+   "R1": "a run of consecutive delta interactions on the dielectric object is one event (XDT); experiment-local",
+   "R1x": "diagnostic only: a run of consecutive interactions of any lobe on the dielectric object is one event"
+  },
+  "LOW_HIGH": "LOW = events 1-2, HIGH = events >= 3 under the stated rule; the learned / oracle HIGH tables are R1 HIGH"
+ },
+ "stage_A": {
+  "budgets": {
+   "ref_spp": 65536,
+   "dec_spp": 2048,
+   "dec_spp_v1": 1024,
+   "barm_spp": 1024,
+   "deploy_spp": [
+    1,
+    4,
+    16
+   ],
+   "deploy_reps": 16
+  },
+  "tolerances": {
+   "ref_noise": 0.01,
+   "path_ptracer_abs": 0.03,
+   "path_ptracer_sig": 2.0,
+   "q_vs_p_abs": 0.01,
+   "q_vs_p_sig": 3.0,
+   "b_vs_bcov_abs": 0.01,
+   "b_vs_bcov_sig": 3.0,
+   "addr_c3_max": 0.001,
+   "identity_max": 1e-05,
+   "null_iface_pts": 0.01,
+   "null_total_rel": 0.005
+  },
+  "ptracer_structurally_na": [
+   [
+    "L",
+    "object"
+   ],
+   [
+    "M",
+    "object"
+   ],
+   [
+    "S",
+    "object"
+   ],
+   [
+    "S_moved",
+    "object"
+   ]
+  ],
+  "rules": "per (fixture, view, ROI): reference qualified = path half-noise <= ref_noise AND (path vs ptracer within path_ptracer_abs + path_ptracer_sig sigma, or, where the light tracer has zero probability by construction (camera sees a smooth dielectric first), Q vs path within q_vs_p_abs + q_vs_p_sig sigma); Q qualified = Q vs path within q_vs_p_abs + q_vs_p_sig sigma; B emulation ok = B vs Bcov within b_vs_bcov_abs + b_vs_bcov_sig sigma; accounting identity (EMITVIS + all family / event buckets = total) <= identity_max per rule; address consistency = class-3 HIGH / HIGH <= addr_c3_max per rule; missing share of B = (P - B) / P with its parts (UNREACH light-side-delta, EMITVIS, REACH not Bcov); null interface (M vs N): total invariant within null_total_rel (gate) and the R1 ownership shift reported (flag above null_iface_pts; a contract measurement, not a gate)",
+  "dev_rule_changes_before_freeze": "two rules were set after the 1/16-scale development run (devrun, not evidence): the light-tracer zero-probability ROIs (ptracer -99 % on the smooth object ROI, structural) and the null-interface rule (the first draft required R1 shares to be invariant; the index-matched sphere shifts about 1.2 points of R1 ownership from LOW to HIGH at an unchanged total: a property of the counting rule, now reported as a measurement)",
+  "C0_workload": {
+   "high_share_min": 0.1,
+   "dmed_high_share_min": 0.01,
+   "dmed_high_rel_noise_max": 0.1,
+   "edit_resp_min": 0.03,
+   "edit_resp_se_frac_max": 0.3333333333333333
+  },
+  "C0_rule": "receiver ROI of S: HIGH share >= high_share_min; dielectric-mediated HIGH share >= dmed_high_share_min with seed noise <= dmed_high_rel_noise_max; edit response S -> S_moved: debiased block relative RMS of the HIGH change (normalised by HIGH) >= edit_resp_min with bootstrap SE <= edit_resp_se_frac_max of it. All three -> workload qualified.",
+  "gate_to_C": "Q and references qualified on S_V0 and O_V0 and the workload qualified; otherwise C / D / E stop (NOT_RUN)",
+  "deployable_LOW": "Q LOW (R1 REACH e1-2, UNREACH e1-2) and EMITVIS at 1 / 4 / 16 spp, 16 replicas, S and O: noise per ROI (descriptive; the offline target estimator is not a deployable runtime)"
+ },
+ "stage_B": {
+  "tests": "testsB_d01.py (rough GGX alpha 0.1: energy / passivity, sampling vs evaluation 1 % + 3 sigma, generalized reciprocity eta^+-2 (transmission) / 1 (reflection) over 65,536 random pairs: relative deviation 99th percentile <= 1e-3 and f-weighted mean <= 1e-4, maximum reported; smooth limit vs Fresnel within 1 % absolute); XDT smooth tests re-run as a stack check",
+  "dev_rule_change_before_freeze": "the first draft required the maximum relative deviation over 4,096 pairs <= 1e-3; the devchain run (not evidence) failed it with 0.57 %. A diagnostic over 200,000 pairs placed every large deviation at a microfacet half-vector nearly perpendicular to the outside direction (a.h ~ 0.001, b.h = -cos theta_c: the critical angle), where f is ~1e-4 of its median and 1 - F cancels in float32 (99th percentile 6e-4, f-weighted mean 7e-7, maximum 0.20). The criterion was replaced by the 99th percentile and the f-weighted mean before the freeze. The test is deterministic: its frozen result equals the development value (pass), which is a unit test of the BSDF, not a statistical measurement.",
+  "ownership": "accounting identity, address classes per rule, null-interface ownership shift, rough fixture under R1 vs R1x (R1 collapses only delta runs: whether R1 stays address-consistent for rough transmission is measured, not assumed)"
+ },
+ "stage_C1": {
+  "rules": {
+   "tol": 0.05,
+   "se_max": 0.015,
+   "parity": 0.02,
+   "stale_ratio_min": 2.0,
+   "class_min_share": 0.01
+  },
+  "budgets": {
+   "tab_coarse": [
+    65536,
+    16384
+   ],
+   "tab_refined": [
+    4096,
+    1024
+   ],
+   "ro_spp": 1024
+  },
+  "metric": "image level, 8 x 8 blocks (>= 16 ROI pixels), debiased relative RMS of the table readout x against the camera HIGH target h (R1 events >= 3 of Q): sqrt(sum w (x1 - h1)(x2 - h2) / sum w h1 h2) with (x1, h1) = (replica r0 read with camera seed 0, HIGH of camera seed 0), (x2, h2) = (replica r1, camera seed 1); bootstrap SE over blocks (200)",
+  "verdict_per_roi": "ADEQUATE eps <= tol and SE <= se_max; INADEQUATE eps - 2 SE > tol; otherwise PRECISION_LIMITED",
+  "layouts": {
+   "coarse": "ECRO layout (25 cm rect patches, 8 x 4 sphere patches, 64 bins)",
+   "refined": "uniform 4 x 4 table sub-cells of every patch (attribution only, not a candidate)",
+   "spr": "SPR (dielectric-object surface refinement): the movable sphere's 8 x 4 equal-area patches become 32 x 16 equal-area patches (4 x 4 per coarse patch; own state rays, source, factors; N 1088 instead of 608); object-attached, geometry-only, source- and material-independent, applied to the dielectric and the opaque control alike; stationary patches unchanged; the ECRO operator form is unchanged"
+  },
+  "layout_rule": "layout = coarse if S coarse receiver eps <= max(tol, eps_O coarse + parity) with SE <= se_max; else spr if the same holds for S_spr against O_spr; else none (representation boundary; Stage D not admitted)",
+  "spr_origin": "SPR is the single predeclared representation extension for the spatial requirement. Development history (1/16-scale budgets, LabServer69, not evidence): after devrun, a first candidate DPR (stationary cells within sphere radius + 0.45 m refined 4 x 4) was drafted from S floor_near coarse 0.089 +- 0.018 vs uniform 4 x 4 0.018. The devchain run then split the S receiver error by the address class of the tables read (x2 class 0 = stationary-surface tables, class 1 = tables of the dielectric outer surface): class 0 about 0.00, class 1 0.278 (coarse) / 0.287 (DPR) / 0.086 (uniform 4 x 4, which also refines the sphere); DPR left the receiver at 0.073 vs coarse 0.069. DPR was therefore replaced by SPR before the freeze; DPR never ran at the frozen budget. SPR's level is the 4 x 4 level of the attribution (not tuned). The devchain SPR values (receiver 0.023 +- 0.007, class 1 0.085) were seen before the freeze; they are development observations at 1/16 budget with the same seed formula, not evidence, and the frozen run re-applies the layout rule at full budget.",
+  "stale": "S tables read on S_moved vs rebuilt S_moved tables (coarse): ratio reported",
+  "glass_surface": "the x2-class-1 readout (tables of the dielectric outer surface) is reported per ROI with its share of HIGH (validation of transport on the dielectric surface itself); not a gate"
+ },
+ "stage_C2": {
+  "rules": {
+   "tol_fit": 0.05,
+   "parity": 0.02,
+   "tol_glass": 0.1,
+   "img_parity": 0.02,
+   "srcenc_bin_tol": 0.1,
+   "srcenc_patch_tol": 0.05,
+   "srcenc_flux_tol": 0.05,
+   "doubling_ratio_min": 0.9
+  },
+  "data": "fixture geometry (S, O) on the existing ECRO layout always (sets C2_S, C2_O) and, when Stage C1 selected SPR, on the SPR layout as well (C2s_S, C2s_O); c2_lights(160) radiance 60: lights 0-127 train, 128-159 held out; 8 lights per lighttab job; two independent table replicas; budget (16384, 4096)",
+  "fit": "free per-patch ECRO factors (c, a: R 16; Q, P: rank 24; softplus) at fixed geometry, no generator; Adam lr 1e-2 warmup 200 cosine to 1e-4, 20,000 steps, minibatches of 32 training lights, model86 loss on the replica mean. ECRO layout: S and O full (seeds 1, 2), local and global component diagnostics (seed 1), S exc (seeds 1, 2, only if triggered). SPR layout (only when C1 selected it): Ss and Os full (seeds 1, 2); no EXC on SPR. Step-doubling convergence control for every full and exc fit: the same seed-1 fit at half the steps (10,000, its own cosine schedule; JSON only)",
+  "convergence": "a fit is not converged if its last / previous 1,000-step mean loss < 0.98, or if its seed-1 held-out error at 20,000 steps is below doubling_ratio_min (0.90) x the same seed's error at 10,000 steps on any of its rule regions (all, room; glass for S / Ss): still improving by more than 10 % per doubling. Added before the freeze after the pre-freeze review (the loss-ratio test alone is weak at the end of a cosine schedule). It changes no pass / fail rule and no admission; it decides only whether a negative factorization verdict is INCONCLUSIVE (verdict_mapping)",
+  "dev_redesign_before_freeze": "the first draft fitted 24 lights full batch; the development fit memorised them to their noise and left incident bins untrained (held-out 0.23 for the opaque control): replaced by 128 / 32 lights. The second draft fitted only the C1-selected layout. In the devchain run (1/16 budget, 3,000-step fits, not converged, not evidence) C1 selected SPR, and the SPR fit of S missed (room 0.21, glass 0.37; training lights 0.21 / 0.34, i.e. not overfitting) while O passed (0.04). Under that draft the existing-factorization verdict would have been taken on a layout that is not the existing one, and EXC (defined on the ECRO 8 x 4 sphere) could never be evaluated. The existing factorization is therefore always fitted on the existing ECRO layout, where EXC is its single conditional extension; the SPR-layout fit is added only to decide Stage D admission on the layout Stage D would use. Changed before the freeze; thresholds unchanged.",
+  "metric": "field level: debiased relative RMS over (patch, bin, colour) of the held-out lights from the two target replicas (model_d01.field_metrics); regions all, room (stationary receivers), glass, floor_caustic; max over seeds",
+  "decisions": "ECRO layout (existing-factorization verdict): O_full_ok: O all and room <= tol_fit. S_full_ok: S all and room <= max(tol_fit, O + parity) and glass <= tol_glass. EXC needed = EXC trigger: O_full_ok and not S_full_ok and S glass > tol_glass (EXC is defined on the ECRO 8 x 4 sphere only). EXC admitted: S_exc satisfies the S_full_ok rule and improves room and glass over S_full. SPR layout (when C1 selected it): Os_full_ok and Ss_full_ok by the same rules against Os. Stage D admission on the C1 layout: ECRO layout -> O_full_ok and (S_full_ok or EXC admitted), EXC used in Stage D only if admitted and S_full_ok fails; SPR layout -> Os_full_ok and Ss_full_ok (no EXC: at most one extension; Ss failing with EXC admitted on the ECRO layout -> boundary_two_extensions); no C1 layout -> not admitted. C2_boundary names the blocking part.",
+  "exc": "backward analytic excursion operator of the isolated smooth sphere (tracer_d01.build_exc, 65,536 samples per exit slot): T [ (patch, bin) exit x (patch, bin) entry ], geometry-only, source-independent, linear, >= 0, translation-invariant; glass patches: Bq = T (s / OMEGA_COS), B = T (E1 / OMEGA_COS) + a . yg",
+  "source_encoding": "EXC(s) vs the probed first-event glass outgoing radiance F1 per light (two replicas): SUPPORTED if bin-level debiased <= srcenc_bin_tol and |flux ratio - 1| <= srcenc_flux_tol; CONDITIONAL if only the patch level (bins summed) <= srcenc_patch_tol with the flux preserved; else NOT SUPPORTED",
+  "image_check": "held-out lights 128-131 read on camera (ECRO layout full and exc; SPR layout full when fitted): eps_fit(receiver) <= max(tol_fit, eps_oracle of the same layout + img_parity) (verdict input). eps_oracle pairs the independent table replicas r0 / r1 read with camera seeds 0 / 1; the fitted tables are deterministic, so each fit seed's table is paired with itself across the two camera seeds (as the learned tables of Stage D) and eps_fit is the maximum over the two fit seeds (as the field-level metric)"
+ },
+ "stage_D": {
+  "admission": "stage_C2 decisions",
+  "model": {
+   "family": "ECRO86 (model_d01.ECRO): token 128, R 16, global rank 24, 3 message rounds, softplus heads; D01 material vocabulary (69-dim rows) and per-patch state-ray cosines; EXC on glass patches only if admitted",
+   "arch": {
+    "token_dim": 128,
+    "channels_R": 16,
+    "global_rank": 24,
+    "message_rounds": 3
+   },
+   "train": {
+    "steps": 24000,
+    "lr": 0.001,
+    "lr_final": 1e-05,
+    "warmup_steps": 500,
+    "clip": 10.0
+   },
+   "seeds": [
+    11901,
+    11902
+   ]
+  },
+  "data": {
+   "splits": {
+    "train": [
+     "D_train",
+     512,
+     1
+    ],
+    "val": [
+     "D_heldout_geom",
+     64,
+     2
+    ],
+    "src": [
+     "D_heldout_light",
+     32,
+     2
+    ],
+    "trainhq": [
+     "D_train",
+     32,
+     2
+    ]
+   },
+   "budget": [
+    4096,
+    1024
+   ],
+   "readout_spp": 512,
+   "description": "train 512 geometries (4 lights each, one replica); val = 64 held-out geometries (two replicas); src = the first 32 training geometries under new held-out lights (two replicas); trainhq = the first 32 training geometries with an independent second replica (debiased training fit)"
+  },
+  "material_scope": "smooth dielectric (ior 1.5) and the opaque control; rough dielectric is outside the learned scope (its estimator is qualified in Stage A / B only); rotations are not meaningful for the sphere and are NOT_RUN",
+  "rules": {
+   "gen_ratio_max": 1.5,
+   "ratio_floor": 0.02,
+   "field_tol": 0.1,
+   "img_tol": 0.05,
+   "img_parity": 0.03,
+   "signal_se": 2.0
+  },
+  "criteria": "per seed: geometry_generalization val any/all <= gen_ratio_max x max(trainhq any/all, ratio_floor); source_generalization src any/all <= gen_ratio_max x max(trainhq any/all, ratio_floor); field_quality diel/room and opaque/room <= field_tol (val, debiased); image_diel / image_opaque: eps_L(receiver, pooled over the 4 dielectric / 2 opaque evaluation configurations) <= max(img_tol, eps_oracle + img_parity); dielectric_signal: the material-blind substitute (same frozen model, sphere material id set to opaque) is worse than L by >= signal_se combined SE. A seed passes if every criterion holds. learned HIGH: SUPPORTED both seeds, CONDITIONAL one seed, else NOT SUPPORTED.",
+  "evaluation_configs": "the first 4 dielectric and the first 2 opaque val geometries (plan_d01.d_eval_configs)",
+  "no_retraining": "no retraining or fine-tuning after any test geometry edit"
+ },
+ "stage_E": {
+  "sequence": [
+   {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      -0.6,
+      0.42,
+      -0.35
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.46430773275095305,
+       1.6158334244693529,
+       0.6081568568256396
+      ],
+      "L": [
+       56.78895605425307,
+       56.78895605425307,
+       56.78895605425307
+      ]
+     },
+     {
+      "pos": [
+       -0.5128582811915119,
+       1.6133469796378324,
+       0.8121798603854581
+      ],
+      "L": [
+       53.91714341743626,
+       53.91714341743626,
+       53.91714341743626
+      ]
+     }
+    ]
+   },
+   {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      -0.42857142857142855,
+      0.42857142857142855,
+      -0.23571428571428568
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.46430773275095305,
+       1.6158334244693529,
+       0.6081568568256396
+      ],
+      "L": [
+       56.78895605425307,
+       56.78895605425307,
+       56.78895605425307
+      ]
+     },
+     {
+      "pos": [
+       -0.5128582811915119,
+       1.6133469796378324,
+       0.8121798603854581
+      ],
+      "L": [
+       53.91714341743626,
+       53.91714341743626,
+       53.91714341743626
+      ]
+     }
+    ]
+   },
+   {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      -0.2571428571428571,
+      0.4371428571428571,
+      -0.12142857142857139
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.46430773275095305,
+       1.6158334244693529,
+       0.6081568568256396
+      ],
+      "L": [
+       56.78895605425307,
+       56.78895605425307,
+       56.78895605425307
+      ]
+     },
+     {
+      "pos": [
+       -0.5128582811915119,
+       1.6133469796378324,
+       0.8121798603854581
+      ],
+      "L": [
+       53.91714341743626,
+       53.91714341743626,
+       53.91714341743626
+      ]
+     }
+    ]
+   },
+   {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      -0.08571428571428574,
+      0.4457142857142857,
+      -0.007142857142857062
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.46430773275095305,
+       1.6158334244693529,
+       0.6081568568256396
+      ],
+      "L": [
+       56.78895605425307,
+       56.78895605425307,
+       56.78895605425307
+      ]
+     },
+     {
+      "pos": [
+       -0.5128582811915119,
+       1.6133469796378324,
+       0.8121798603854581
+      ],
+      "L": [
+       53.91714341743626,
+       53.91714341743626,
+       53.91714341743626
+      ]
+     }
+    ]
+   },
+   {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      0.08571428571428574,
+      0.4542857142857143,
+      0.1071428571428572
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.46430773275095305,
+       1.6158334244693529,
+       0.6081568568256396
+      ],
+      "L": [
+       56.78895605425307,
+       56.78895605425307,
+       56.78895605425307
+      ]
+     },
+     {
+      "pos": [
+       -0.5128582811915119,
+       1.6133469796378324,
+       0.8121798603854581
+      ],
+      "L": [
+       53.91714341743626,
+       53.91714341743626,
+       53.91714341743626
+      ]
+     }
+    ]
+   },
+   {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      0.2571428571428571,
+      0.46285714285714286,
+      0.22142857142857142
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.46430773275095305,
+       1.6158334244693529,
+       0.6081568568256396
+      ],
+      "L": [
+       56.78895605425307,
+       56.78895605425307,
+       56.78895605425307
+      ]
+     },
+     {
+      "pos": [
+       -0.5128582811915119,
+       1.6133469796378324,
+       0.8121798603854581
+      ],
+      "L": [
+       53.91714341743626,
+       53.91714341743626,
+       53.91714341743626
+      ]
+     }
+    ]
+   },
+   {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      0.4285714285714285,
+      0.4714285714285714,
+      0.33571428571428585
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.46430773275095305,
+       1.6158334244693529,
+       0.6081568568256396
+      ],
+      "L": [
+       56.78895605425307,
+       56.78895605425307,
+       56.78895605425307
+      ]
+     },
+     {
+      "pos": [
+       -0.5128582811915119,
+       1.6133469796378324,
+       0.8121798603854581
+      ],
+      "L": [
+       53.91714341743626,
+       53.91714341743626,
+       53.91714341743626
+      ]
+     }
+    ]
+   },
+   {
+    "object": {
+     "shape": "sphere",
+     "kind": "diel",
+     "c": [
+      0.6,
+      0.48,
+      0.45000000000000007
+     ]
+    },
+    "lights": [
+     {
+      "pos": [
+       0.46430773275095305,
+       1.6158334244693529,
+       0.6081568568256396
+      ],
+      "L": [
+       56.78895605425307,
+       56.78895605425307,
+       56.78895605425307
+      ]
+     },
+     {
+      "pos": [
+       -0.5128582811915119,
+       1.6133469796378324,
+       0.8121798603854581
+      ],
+      "L": [
+       53.91714341743626,
+       53.91714341743626,
+       53.91714341743626
+      ]
+     }
+    ]
+   }
+  ],
+  "budget": [
+   16384,
+   4096
+  ],
+  "readout_spp": 512,
+  "rules": {
+   "slope": [
+    0.75,
+    1.25
+   ],
+   "corr_min": 0.8,
+   "stale_ratio_min": 2.0,
+   "stale_material_min": 0.05,
+   "revisit_max": 1e-06,
+   "contract_max": 1e-05
+  },
+  "controls": "frozen checkpoint, state recomputed per frame; stale = frame-0 tables remapped to the current layout (old radiance attached to the stationary surfaces / the moved sphere); oracle current and oracle stale",
+  "criteria": "per admitted seed, pooled over frames 1-7 on the receiver ROI (intersection with frame 0): debiased slope of the learned HIGH change on the reference HIGH change within slope, debiased correlation >= corr_min; median stale / current error ratio >= stale_ratio_min over frames whose oracle-stale error >= stale_material_min; revisit (frame 0 recomputed after the sequence) <= revisit_max; zero input exactly 0, non-negative, superposition and scaling <= contract_max. Verdict SUPPORTED both seeds pass, CONDITIONAL one, NOT SUPPORTED none.",
+  "descriptive": "generator and application time per frame, parameter count, state bytes, peak memory; caustic / near-floor errors"
+ },
+ "verdict_mapping": {
+  "code": "experiments/ecro_d01/verdicts_d01.py (deterministic; run by the chain at its end, also after a rule-based stop; frozen with this protocol). Labels SUPPORTED / CONDITIONAL / NOT SUPPORTED / INCONCLUSIVE / NOT EVALUABLE / NOT_RUN.",
+  "complete_physical_target_construction": "per fixture / view / ROI: Q vs the qualified Mitsuba reference with the accounting identity. NOT SUPPORTED if a smooth comparison with a qualified reference fails; INCONCLUSIVE if a smooth reference is not qualified or the index-matched null total is not invariant; CONDITIONAL if only the rough fixture fails or is not evaluable; else SUPPORTED",
+  "physical_LOW": "offline: the verdict above (LOW is a bucket of the qualified complete estimator; the identity and B vs its Bcov tag check the tagging), SUPPORTED lowered to CONDITIONAL if the B emulation fails anywhere; deployable: descriptive noise at 1 / 4 / 16 spp (no runtime claim)",
+  "interface_event_ownership": "R1 address-consistent (class 3 / HIGH <= addr_c3_max) on every smooth fixture / ROI with the identity -> SUPPORTED for smooth under R1, else NOT SUPPORTED; INCONCLUSIVE if the complete target construction is NOT SUPPORTED or INCONCLUSIVE; rough R1 / R1x, the null-interface ownership shift and R0 (historical baseline) reported",
+  "existing_HIGH_output_representation": "C1 layout coarse -> SUPPORTED; spr -> CONDITIONAL (with SPR; the coarse ECRO layout is not within parity, reported with whether it is beyond the limit by more than 2 SE); none -> NOT SUPPORTED if SPR is beyond the parity limit by 2 SE or at the required precision, else INCONCLUSIVE (precision)",
+  "existing_factorization_and_source_encoding": "on the existing ECRO layout: O_full_ok and S_full_ok and the S image check -> SUPPORTED; EXC admitted with its image check -> CONDITIONAL (with EXC); otherwise NOT SUPPORTED, or INCONCLUSIVE when a failing fit is not converged (stage_C2.convergence): O full when O failed; S full when O passed and S failed; S exc when EXC was fitted and not admitted. A failure of the image check alone, or an unconverged fit that passed, does not make it INCONCLUSIVE. Source encoding by its own rule; the SPR-layout fit, C2_boundary and the convergence controls reported with it",
+  "learned_dielectric_HIGH": "stage_D decision (both seeds pass -> SUPPORTED, one -> CONDITIONAL, none -> NOT SUPPORTED); NOT_RUN if not admitted (reported with the C1 layout, C2_boundary and the C2 convergence controls); seeds whose training-geometry error exceeds field_tol are marked fit-limited, others failing generalisation are marked generalisation-limited",
+  "dynamic_frozen_weight_reuse": "stage_E verdict; NOT_RUN if no seed admitted",
+  "runtime_viability": "NOT EVALUABLE as a target (D01 requires no runtime target); timings and memory descriptive",
+  "brief_categories": {
+   "physical_estimator_coverage": "as complete_physical_target_construction, with the share of receiver radiance missing from the original estimator B",
+   "camera_side_dielectric_correctness": "the same rule restricted to the object ROI (camera sees the object first)",
+   "dielectric_interface_semantics": "smooth BSDF stack tests (XDT) and the null total invariance -> else NOT SUPPORTED; rough BSDF tests failing alone -> CONDITIONAL; else SUPPORTED",
+   "LOW_HIGH_ownership_compatibility": "as interface_event_ownership",
+   "physical_representation_adequacy": "as existing_HIGH_output_representation",
+   "transmitted_indirect_illumination": "learned: per seed image_diel, field_quality_diel and dielectric_signal (both seeds -> SUPPORTED, one -> CONDITIONAL, none -> NOT SUPPORTED; NOT_RUN without Stage D); the oracle level (C1 receiver and floor_near under the selected layout) reported",
+   "caustic_representation": "the HIGH caustic: C1 floor_caustic verdict under the selected layout (ADEQUATE -> SUPPORTED, INADEQUATE -> NOT SUPPORTED, PRECISION_LIMITED -> INCONCLUSIVE); the direct refractive caustic is LOW from the physical estimator (its Q qualification reported; never counted as learned HIGH); learned caustic errors descriptive",
+   "learned_feasibility": "as learned_dielectric_HIGH",
+   "dynamic_geometry_reuse": "as dynamic_frozen_weight_reuse",
+   "opaque_fidelity_retention": "learned: per seed field_quality_opaque and image_opaque of the shared model (NOT_RUN without Stage D); NOT SUPPORTED if the estimator fails on the opaque fixtures; C1 / C2 opaque results reported",
+   "practical_runtime_viability": "as runtime_viability"
+  },
+  "no_adoption": "no automatic adoption, main-branch merge or successor batch (Amendment 1)"
+ },
+ "budgets_all": {
+  "ref_spp": 65536,
+  "dec_spp": 2048,
+  "dec_spp_v1": 1024,
+  "barm_spp": 1024,
+  "deploy_spp": [
+   1,
+   4,
+   16
+  ],
+  "deploy_reps": 16,
+  "tab_coarse": [
+   65536,
+   16384
+  ],
+  "tab_refined": [
+   4096,
+   1024
+  ],
+  "exc_samples": 65536,
+  "ro_spp": 1024,
+  "c2_tab": [
+   16384,
+   4096
+  ],
+  "c2_ro_spp": 512,
+  "d_tab": [
+   4096,
+   1024
+  ],
+  "d_ro_spp": 512,
+  "e_tab": [
+   16384,
+   4096
+  ],
+  "e_ro_spp": 512
+ },
+ "seeds": "Stage A: stageA_d01.seed_of (1190000000 + base 1e6 + fixture 1e4 + camera 1e3 + replica); Stage C / D / E: stageC_d01.seed_of with zlib.crc32 of the set / readout name; EXC seed 1190000000 + 24e6; training seeds 11901 / 11902; configuration seeds common_d01.SEED",
+ "development_runs": "devrun and devchain on LabServer69 at 1/16 sample budgets (not evidence; the chain's DEV mode shortens fits and training and truncates the Stage D splits); their observations that changed rules before the freeze are listed under stage_A.dev_rule_changes_before_freeze, stage_B.dev_rule_change_before_freeze, stage_C1.spr_origin and stage_C2.dev_redesign_before_freeze. Development check of the source term (dev5_d01.py, fixture S, not evidence): with the frozen D01 source recipe (16 seeded uniform points per patch as in ECRO86, drawn independently per patch, 64 NEE area-light samples each) the coarse sphere direct power is 0.953 of a 1024-point estimate (8 other point seeds: sd 2.9 %); SPR 1.004 (sd 0.15 %); rects sd 0.4-0.5 %; converged SPR / coarse sphere 1.006. The recipe is unchanged (it is the deployable source input of the operator). Second devchain run with the restructured C2 (1/16 budget, 3,000-step fits with loss ratios 0.81-0.89, i.e. not converged; not evidence; values seen before the freeze): ECRO layout S full held-out all / room / glass 0.26 / 0.21 / 0.40, EXC triggered, S exc 0.19 / 0.13 / 0.32 (not admitted), O full 0.036; SPR layout Ss full 0.35 / 0.22 / 0.37, Os full 0.038; source encoding bin level 0.52, patch level 0.20, flux ratio 1.08. No threshold, rule or admission was changed in response; the step-doubling convergence control (stage_C2.convergence) was added after the pre-freeze review's note on the loss-ratio test and only separates NOT SUPPORTED from INCONCLUSIVE for a failing fit that is still improving.",
+ "pre_freeze_code_review": "an independent read-only code review (subagent, before the freeze) of the D01 code; findings and the changes made before the freeze: (1) the C1 tables and their camera readouts shared one concurrent job file, so a readout could start before its table existed and stop the chain -> readouts moved to job file C1ro, run after the tables (execution only); (2) the C2 image check paired the seed-1 fitted table (camera seed 0) with the seed-2 table (camera seed 1), which measures the cross-covariance of the two seeds' errors and drops each seed's own error -> each seed's table is paired with itself across the camera seeds and the maximum over seeds is used (stage_C2.image_check; the rule and thresholds are unchanged); (3) development switches could be inherited from the launching shell -> the chain unsets them, sets the tracer settings explicitly and logs every D01_* variable; (4) verdicts: the runtime state bytes key was misnamed (state_bytes_per_frame), and INCONCLUSIVE for an unconverged fit now applies only to the full fit whose rule failed (O, or S when O passed), as the protocol states; (5) the unreachable SPR branch of the source-encoding diagnostic was replaced by an assertion (the diagnostic runs on the ECRO layout); (6) the convergence test (last / previous 1,000-step mean loss < 0.98) is weak at the end of a cosine schedule -> a step-doubling control was added (stage_C2.convergence; the fit loss curves are also reported). Added as descriptive reporting: the integrated ROI energy ratio of every pooled readout (caustic energy next to the spatial error, brief section 5). Noted without change: the training-fit error of Stage D uses the training replica as one factor, which biases it low by the memorised noise (negligible at ~0.7 M parameters vs ~240 M targets; it makes the generalisation ratio slightly stricter); every job skips an existing output, so the frozen run uses a fresh run root.",
+ "pre_freeze_verification": "devtest (LabServer69, not evidence): the C1 / C1ro split on a fresh root at 1/16 budget ran with 0 job failures (incl. retries); the step-doubling controls at development steps (1,500 vs 3,000) gave minimum held-out ratios O 0.845, Os 0.847, S 0.832, Ss 0.791 (still improving) and S exc 0.946 (not); these values were seen before the freeze, the 0.90 threshold was set before they existed and is unchanged; the fixed C2 / D / E analyses, the verdicts (also the not-admitted path with STOP_D), the figures and the reviewer package ran end-to-end on the development root. Full-budget timing probe (probe_d01.sh, fresh root, four concurrent processes, otherwise idle GPU): wall per group of four jobs C2s_S 431 s, C2_S 55 s, C2s_O 51 s, Stage D training geometries 50 s (dielectric) / 8.5 s (opaque); one SPR table (65,536 rays) 70 s; mean GPU utilisation 88 % (10 s samples incl. group gaps), peak memory 5.7 GB. Numeric check of every probe output (15 files): finite, non-negative, the same configuration and source input as the development root, and per-light totals at full budget 0.993-1.007 of the 1/16-budget values. Estimated chain duration: about 6.9 h (7.2 h with EXC) when Stage D and E run; about 4.2 h to the Stage D admission decision."
+}

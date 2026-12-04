@@ -1,0 +1,516 @@
+{
+ "amendment1_verdicts": {
+  "complete_physical_target_construction": {
+   "verdict": "SUPPORTED",
+   "smooth": {
+    "fail": [],
+    "unref": [],
+    "identity_fail": [],
+    "checked": 54
+   },
+   "rough": {
+    "fail": [],
+    "unref": [],
+    "identity_fail": [],
+    "checked": 13
+   },
+   "null_interface_total_invariant": true,
+   "rule": "Q vs the qualified Mitsuba reference on every fixture / view / ROI with the accounting identity; index-matched null total invariant (reference validity)"
+  },
+  "physical_LOW": {
+   "verdict": "SUPPORTED",
+   "offline": "SUPPORTED",
+   "B_emulation_ok_everywhere": true,
+   "deployable_descriptive": {
+    "S_spp16_floor_caustic_LOW_all": 0.2035183064129587,
+    "S_spp16_floor_near_LOW_all": 0.06809671492287964,
+    "S_spp16_receiver_LOW_all": 0.037226093679822915,
+    "S_spp16_walls_LOW_all": 0.02966167819911457,
+    "S_spp1_floor_caustic_LOW_all": 1.1275002526857167,
+    "S_spp1_floor_near_LOW_all": 0.1843276536356162,
+    "S_spp1_receiver_LOW_all": 0.14067462204548078,
+    "S_spp1_walls_LOW_all": 0.11129515728126863,
+    "S_spp4_floor_caustic_LOW_all": 0.5088291767418253,
+    "S_spp4_floor_near_LOW_all": 0.13349358573728742,
+    "S_spp4_receiver_LOW_all": 0.07368829811812291,
+    "S_spp4_walls_LOW_all": 0.05853000995640001
+   },
+   "rule": "offline LOW is a bucket of the qualified complete estimator (accounting identity; B vs its Bcov tag checks a tag subset); deployable LOW is descriptive (no runtime claim)"
+  },
+  "interface_event_ownership": {
+   "verdict": "SUPPORTED",
+   "scope": "smooth dielectric under R1",
+   "R1_not_address_consistent_smooth": [],
+   "identity_fail_smooth": [],
+   "rough_R1_address_consistent": {
+    "R_V0": false,
+    "R_V1": false
+   },
+   "rough_R1x_address_consistent": {
+    "R_V0": true,
+    "R_V1": true
+   },
+   "R0_address_consistent (historical baseline)": {
+    "S_V0": false,
+    "R_V0": false,
+    "O_V0": true,
+    "M_V0": false,
+    "N_V0": true,
+    "L_V0": false,
+    "S_moved_V0": false,
+    "O_moved_V0": true,
+    "S_V1": false,
+    "R_V1": false
+   },
+   "null_interface_R1_ownership_shift_flag": {
+    "object": true,
+    "floor_caustic": true,
+    "floor_near": true,
+    "floor_far": true,
+    "walls": false,
+    "ceiling": false,
+    "receiver": true
+   },
+   "rule": "R1 address-consistent (class 3 / HIGH <= addr_c3_max) on every smooth fixture / ROI with the identity -> SUPPORTED for smooth under R1; INCONCLUSIVE when the complete estimator itself is not supported; rough and null shift reported"
+  },
+  "existing_HIGH_output_representation": {
+   "verdict": "CONDITIONAL",
+   "layout": "spr",
+   "coarse_ECRO_layout": "not within parity",
+   "receiver": {
+    "coarse": {
+     "eps": 0.07040943546009303,
+     "se": 0.023655841076318466,
+     "limit": 0.05,
+     "beyond_limit_2se": false,
+     "precision_ok": false
+    },
+    "spr": {
+     "eps": 0.026695463499460104,
+     "se": 0.009059268721732766,
+     "limit": 0.05,
+     "beyond_limit_2se": false,
+     "precision_ok": true
+    },
+    "refined": {
+     "eps": 0.02308378424571105,
+     "se": 0.007725807921227381,
+     "limit": 0.05,
+     "beyond_limit_2se": false,
+     "precision_ok": true
+    }
+   },
+   "C1_boundary": null,
+   "glass_surface_table_verdicts": {
+    "coarse": "INADEQUATE",
+    "spr": "INADEQUATE",
+    "refined": "INADEQUATE"
+   },
+   "rule": "layout coarse -> SUPPORTED; spr -> CONDITIONAL (with SPR; the coarse ECRO layout is not within parity); none -> NOT SUPPORTED if SPR is beyond the parity limit (by 2 SE, or at the required precision), else INCONCLUSIVE (precision)"
+  },
+  "existing_factorization_and_source_encoding": {
+   "verdict": "INCONCLUSIVE",
+   "source_encoding": "NOT SUPPORTED",
+   "decisions": {
+    "layout": "spr",
+    "O_full_ok": true,
+    "S_full_ok": false,
+    "EXC_needed": true,
+    "EXC_trigger": true,
+    "EXC_admitted": false,
+    "Os_full_ok": true,
+    "Ss_full_ok": false,
+    "boundary_two_extensions": false,
+    "source_encoding": "NOT SUPPORTED",
+    "image_full_S_ok": true,
+    "image_full_O_ok": true,
+    "image_exc_S_ok": true,
+    "image_spr_S_ok": false,
+    "image_spr_O_ok": true,
+    "D_use_exc": false,
+    "C2_admits_D": false,
+    "C2_boundary": "factorization on the SPR layout"
+   },
+   "fits_not_converged": [],
+   "step_doubling": {
+    "O_full": {
+     "regions": {
+      "all": {
+       "e_half_steps": 0.02876923427742293,
+       "e_full_steps": 0.027259816768886308,
+       "ratio": 0.9475336224113147
+      },
+      "room": {
+       "e_half_steps": 0.028609635085881952,
+       "e_full_steps": 0.02712173103526913,
+       "ratio": 0.9479929035743955
+      }
+     },
+     "steps": [
+      10000,
+      20000
+     ],
+     "min_ratio": 0.9475336224113147,
+     "still_improving": false
+    },
+    "Os_full": {
+     "regions": {
+      "all": {
+       "e_half_steps": 0.03124495060136884,
+       "e_full_steps": 0.031026715025314892,
+       "ratio": 0.9930153329784945
+      },
+      "room": {
+       "e_half_steps": 0.03224347026298805,
+       "e_full_steps": 0.031438551789731706,
+       "ratio": 0.9750362331755492
+      }
+     },
+     "steps": [
+      10000,
+      20000
+     ],
+     "min_ratio": 0.9750362331755492,
+     "still_improving": false
+    },
+    "S_exc": {
+     "regions": {
+      "all": {
+       "e_half_steps": 0.13947843799372228,
+       "e_full_steps": 0.09924832181987037,
+       "ratio": 0.711567488476874
+      },
+      "room": {
+       "e_half_steps": 0.11202705309391313,
+       "e_full_steps": 0.07781500257537374,
+       "ratio": 0.6946090290364135
+      },
+      "glass": {
+       "e_half_steps": 0.2053858093730534,
+       "e_full_steps": 0.14947860619375647,
+       "ratio": 0.727794226144662
+      }
+     },
+     "steps": [
+      10000,
+      20000
+     ],
+     "min_ratio": 0.6946090290364135,
+     "still_improving": true
+    },
+    "S_full": {
+     "regions": {
+      "all": {
+       "e_half_steps": 0.16023599569864008,
+       "e_full_steps": 0.10987416021545132,
+       "ratio": 0.6857021091696178
+      },
+      "room": {
+       "e_half_steps": 0.14450479892564871,
+       "e_full_steps": 0.0887808076538919,
+       "ratio": 0.614379649077065
+      },
+      "glass": {
+       "e_half_steps": 0.203611373116715,
+       "e_full_steps": 0.16083260971787536,
+       "ratio": 0.7898999316982268
+      }
+     },
+     "steps": [
+      10000,
+      20000
+     ],
+     "min_ratio": 0.614379649077065,
+     "still_improving": true
+    },
+    "Ss_full": {
+     "regions": {
+      "all": {
+       "e_half_steps": 0.24208010228820945,
+       "e_full_steps": 0.22507649409144817,
+       "ratio": 0.929760405601128
+      },
+      "room": {
+       "e_half_steps": 0.1281804354878964,
+       "e_full_steps": 0.13349090721425577,
+       "ratio": 1.04142965895026
+      },
+      "glass": {
+       "e_half_steps": 0.2561240361254026,
+       "e_full_steps": 0.23687078757036972,
+       "ratio": 0.9248284196739499
+      }
+     },
+     "steps": [
+      10000,
+      20000
+     ],
+     "min_ratio": 0.9248284196739499,
+     "still_improving": false
+    }
+   },
+   "fits_still_improving_per_step_doubling": [
+    "S_exc",
+    "S_full"
+   ],
+   "factorization_on_selected_layout": {
+    "layout": "spr",
+    "C2_admits_D": false,
+    "C2_boundary": "factorization on the SPR layout",
+    "Ss_full_ok": false,
+    "Os_full_ok": true,
+    "image_spr_S_ok": false,
+    "image_spr_O_ok": true,
+    "boundary_two_extensions": false
+   },
+   "rule": "on the existing ECRO layout: O_full_ok and S_full_ok and the S image check -> SUPPORTED; EXC admitted with its image check -> CONDITIONAL; otherwise NOT SUPPORTED; a negative verdict whose failing fit (O full; S full when O passed; S exc when EXC was fitted and not admitted) is not converged (last / previous 1,000-step loss < 0.98, or the step-doubling control: the seed-1 held-out error at the full step budget below 0.90 x the same seed's error at half the steps on a rule region, i.e. still improving by more than 10 % per doubling) -> INCONCLUSIVE; source encoding by its own rule; the SPR-layout fit (when C1 selected SPR) decides Stage D admission and is reported with it"
+  },
+  "learned_dielectric_HIGH": {
+   "verdict": "NOT_RUN",
+   "stops": {
+    "STOP_D": "not admitted by the frozen C1 / C2 rules"
+   },
+   "admission": {
+    "C1_layout": "spr",
+    "C2_admits_D": false,
+    "C2_boundary": "factorization on the SPR layout",
+    "fits_still_improving_per_step_doubling": [
+     "S_exc",
+     "S_full"
+    ]
+   }
+  },
+  "dynamic_frozen_weight_reuse": {
+   "verdict": "NOT_RUN",
+   "stops": {
+    "STOP_D": "not admitted by the frozen C1 / C2 rules"
+   },
+   "status": null
+  },
+  "runtime_viability": {
+   "verdict": "NOT EVALUABLE",
+   "descriptive": {},
+   "rule": "D01 sets no runtime target; generator / application time, parameters, state bytes and peak memory are descriptive"
+  }
+ },
+ "brief_categories": {
+  "physical_estimator_coverage": {
+   "verdict": "SUPPORTED",
+   "smooth": {
+    "fail": [],
+    "unref": [],
+    "identity_fail": [],
+    "checked": 54
+   },
+   "rough": {
+    "fail": [],
+    "unref": [],
+    "identity_fail": [],
+    "checked": 13
+   },
+   "null_interface_total_invariant": true,
+   "rule": "Q vs the qualified Mitsuba reference on every fixture / view / ROI with the accounting identity; index-matched null total invariant (reference validity)",
+   "missing_from_original_B_receiver": {
+    "S_V0": 0.03597461415273323,
+    "R_V0": 0.03293551555871753,
+    "O_V0": -1.1681697804693613e-05,
+    "M_V0": 0.04011351408810818,
+    "N_V0": -1.869133380326778e-05,
+    "L_V0": 0.05126715624608827,
+    "S_moved_V0": 0.028992038047060412,
+    "O_moved_V0": 3.530343951877572e-06,
+    "S_V1": null,
+    "R_V1": null
+   }
+  },
+  "camera_side_dielectric_correctness": {
+   "verdict": "SUPPORTED",
+   "smooth": {
+    "fail": [],
+    "unref": [],
+    "identity_fail": [],
+    "checked": 8
+   },
+   "rough": {
+    "fail": [],
+    "unref": [],
+    "identity_fail": [],
+    "checked": 2
+   },
+   "rule": "object ROI (camera sees the object first): Q vs the qualified reference"
+  },
+  "dielectric_interface_semantics": {
+   "verdict": "SUPPORTED",
+   "smooth_bsdf_stack_tests_ok": true,
+   "rough_bsdf_tests_ok": true,
+   "null_interface_total_invariant": true
+  },
+  "LOW_HIGH_ownership_compatibility": {
+   "verdict": "SUPPORTED",
+   "scope": "smooth dielectric under R1",
+   "R1_not_address_consistent_smooth": [],
+   "identity_fail_smooth": [],
+   "rough_R1_address_consistent": {
+    "R_V0": false,
+    "R_V1": false
+   },
+   "rough_R1x_address_consistent": {
+    "R_V0": true,
+    "R_V1": true
+   },
+   "R0_address_consistent (historical baseline)": {
+    "S_V0": false,
+    "R_V0": false,
+    "O_V0": true,
+    "M_V0": false,
+    "N_V0": true,
+    "L_V0": false,
+    "S_moved_V0": false,
+    "O_moved_V0": true,
+    "S_V1": false,
+    "R_V1": false
+   },
+   "null_interface_R1_ownership_shift_flag": {
+    "object": true,
+    "floor_caustic": true,
+    "floor_near": true,
+    "floor_far": true,
+    "walls": false,
+    "ceiling": false,
+    "receiver": true
+   },
+   "rule": "R1 address-consistent (class 3 / HIGH <= addr_c3_max) on every smooth fixture / ROI with the identity -> SUPPORTED for smooth under R1; INCONCLUSIVE when the complete estimator itself is not supported; rough and null shift reported"
+  },
+  "physical_representation_adequacy": {
+   "verdict": "CONDITIONAL",
+   "layout": "spr",
+   "coarse_ECRO_layout": "not within parity",
+   "receiver": {
+    "coarse": {
+     "eps": 0.07040943546009303,
+     "se": 0.023655841076318466,
+     "limit": 0.05,
+     "beyond_limit_2se": false,
+     "precision_ok": false
+    },
+    "spr": {
+     "eps": 0.026695463499460104,
+     "se": 0.009059268721732766,
+     "limit": 0.05,
+     "beyond_limit_2se": false,
+     "precision_ok": true
+    },
+    "refined": {
+     "eps": 0.02308378424571105,
+     "se": 0.007725807921227381,
+     "limit": 0.05,
+     "beyond_limit_2se": false,
+     "precision_ok": true
+    }
+   },
+   "C1_boundary": null,
+   "glass_surface_table_verdicts": {
+    "coarse": "INADEQUATE",
+    "spr": "INADEQUATE",
+    "refined": "INADEQUATE"
+   },
+   "rule": "layout coarse -> SUPPORTED; spr -> CONDITIONAL (with SPR; the coarse ECRO layout is not within parity); none -> NOT SUPPORTED if SPR is beyond the parity limit (by 2 SE, or at the required precision), else INCONCLUSIVE (precision)"
+  },
+  "transmitted_indirect_illumination": {
+   "verdict": "NOT_RUN",
+   "learned": "NOT_RUN",
+   "oracle_level": "SUPPORTED",
+   "oracle_C1": {
+    "receiver": "ADEQUATE",
+    "floor_near": "ADEQUATE"
+   },
+   "layout": "spr"
+  },
+  "caustic_representation": {
+   "verdict": "NOT SUPPORTED",
+   "HIGH_caustic_oracle_C1": "INADEQUATE",
+   "layout": "spr",
+   "direct_caustic_LOW_physical_estimator": "SUPPORTED",
+   "learned_floor_caustic_field_error_val": {},
+   "rule": "the HIGH caustic representation is the C1 floor_caustic verdict under the selected layout; the direct refractive caustic is LOW from the physical estimator (never counted as learned HIGH); learned caustic errors are descriptive"
+  },
+  "learned_feasibility": {
+   "verdict": "NOT_RUN",
+   "stops": {
+    "STOP_D": "not admitted by the frozen C1 / C2 rules"
+   },
+   "admission": {
+    "C1_layout": "spr",
+    "C2_admits_D": false,
+    "C2_boundary": "factorization on the SPR layout",
+    "fits_still_improving_per_step_doubling": [
+     "S_exc",
+     "S_full"
+    ]
+   }
+  },
+  "dynamic_geometry_reuse": {
+   "verdict": "NOT_RUN",
+   "stops": {
+    "STOP_D": "not admitted by the frozen C1 / C2 rules"
+   },
+   "status": null
+  },
+  "opaque_fidelity_retention": {
+   "verdict": "NOT_RUN",
+   "learned": "NOT_RUN",
+   "lower_levels": {
+    "estimator": "SUPPORTED",
+    "C1_O_receiver": {
+     "coarse": "ADEQUATE",
+     "spr": "ADEQUATE"
+    },
+    "C2_O_full_ok": true
+   }
+  },
+  "practical_runtime_viability": {
+   "verdict": "NOT EVALUABLE",
+   "descriptive": {},
+   "rule": "D01 sets no runtime target; generator / application time, parameters, state bytes and peak memory are descriptive"
+  }
+ },
+ "limitations": {
+  "C1_precision_limited": [
+   "S/receiver/coarse"
+  ],
+  "C2_fits_not_converged": [],
+  "C2_fits_still_improving_per_step_doubling": [
+   "S_exc",
+   "S_full"
+  ],
+  "stage_A_unqualified_reference_rois": []
+ },
+ "stops": {
+  "STOP_D": "not admitted by the frozen C1 / C2 rules"
+ },
+ "summary": {
+  "amendment1": {
+   "complete_physical_target_construction": "SUPPORTED",
+   "physical_LOW": "SUPPORTED",
+   "interface_event_ownership": "SUPPORTED",
+   "existing_HIGH_output_representation": "CONDITIONAL",
+   "existing_factorization_and_source_encoding": "INCONCLUSIVE",
+   "learned_dielectric_HIGH": "NOT_RUN",
+   "dynamic_frozen_weight_reuse": "NOT_RUN",
+   "runtime_viability": "NOT EVALUABLE"
+  },
+  "brief": {
+   "physical_estimator_coverage": "SUPPORTED",
+   "camera_side_dielectric_correctness": "SUPPORTED",
+   "dielectric_interface_semantics": "SUPPORTED",
+   "LOW_HIGH_ownership_compatibility": "SUPPORTED",
+   "physical_representation_adequacy": "CONDITIONAL",
+   "transmitted_indirect_illumination": "NOT_RUN",
+   "caustic_representation": "NOT SUPPORTED",
+   "learned_feasibility": "NOT_RUN",
+   "dynamic_geometry_reuse": "NOT_RUN",
+   "opaque_fidelity_retention": "NOT_RUN",
+   "practical_runtime_viability": "NOT EVALUABLE"
+  }
+ }
+}
