@@ -12,6 +12,8 @@ For every edit (consecutive states of the workload, in workload order, no reset)
       gm_frozen    tokens recomputed exactly except that each round's global mean is the previous state's (global path removed),
       hop<h>       heads recomputed only for patches within h relation hops of the moved / relation-changed patches,
       tau<x>       heads recomputed only for those patches plus the patches whose final token changed by more than x (relative L2);
+      tauonly<x>   heads recomputed only for the patches whose final token changed by more than x (a_sub / a_ch rows also when their
+                   geometry descriptors changed or the CAR cell is new);
     (counterfactuals use the full-recompute factors of the new state for the recomputed rows, i.e. they equal evaluating the heads on
     those rows only; they are diagnostics, not runtime arms);
   * optional paired frames (scene86): same seed, F vs counterfactual tables, 512^2 x 4 spp (LOW identical by construction).
@@ -41,7 +43,7 @@ import gen117 as G  # noqa: E402
 import common118 as CM  # noqa: E402
 
 MAXEV = int(opt.get('--max_events', 0))       # smoke tests only
-FRAME_CF = ('stale', 'gm_frozen', 'hop1', 'hop3', 'tau0.001', 'tau0.01')
+FRAME_CF = ('stale', 'gm_frozen', 'hop1', 'tauonly0.001', 'tauonly0.003', 'tauonly0.01')
 
 
 def snap(gs):
@@ -104,6 +106,7 @@ def analyse_edit(gen, prev, cur, frames=None):
     del rg, fg
     sels = {f'hop{h}': pc['hop'] <= h for h in CM.HOPS}
     sels.update({f'tau{t:g}': pc['seed'] | (tfin > t) for t in CM.TAUS})
+    sels.update({f'tauonly{t:g}': tfin > t for t in CM.TAUS})          # heads c / a / Q / P are functions of the final token only
     for name, sel in sels.items():
         fm, frac = CM.mix_factors(f1, f0, sel, gs1, gs0)
         om = CM.outputs(gen, fm, gs1, s1, c1)
