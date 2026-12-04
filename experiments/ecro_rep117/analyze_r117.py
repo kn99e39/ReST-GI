@@ -139,7 +139,7 @@ def info_contract(an, tests):
     an["information_matrix"] = mat
     an["information_semantic_audit"] = {
         "R1": "primary-vertex lookup of the native table unchanged (CAR: patch / bin / sub-cell 'pc' addressing, HIGH = camera events 3-24; LR3: patch / direction-bin rows of the VDEN coarse table, depth 'MI' kmax 2), outgoing direction -d at the primary hit, ownership = the native transport table of the current state; after geometry / light / transport updates the cache key forces re-acquisition from the updated table",
-        "edir": "BSDF-free direct irradiance at the primary hit (SSS: the fixture's spot lights with visibility; LR3: 8 emitter samples per sub-pixel), not E1",
+        "edir": "BSDF-free direct irradiance at the primary hit (SSS: the fixture's spot lights with visibility; LR3: 4 emitter samples per sub-pixel), not E1",
         "SCF-9": "scene-independent surface correspondence of the 4 x 4 lattice keys; equal under the Mitsuba 3.6.4 -> 3.9.1 shape-id relabeling (LR3 guides bitwise)",
         "material": "evaluated diffuse reflectance (SSS: per-state lambda_0; LR3: Mitsuba eval_diffuse_reflectance)",
         "leakage": "guides / descriptors read scene, camera, lights and the native table only (no reference input path in rtsss_r117 / rtlr3_r117 / pipe_r117)"}
