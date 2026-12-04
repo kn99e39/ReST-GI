@@ -116,7 +116,20 @@ def mixed():
             k[0] += 1
             pl.render(cams[k[0] % 2], 4, seed())
         fns[f"camera_{m}_spp4"] = TM.timed(f)
-    out = {"gate": g, "excl_before": T4.exclusive()}
+    import sys
+    if "--fresh" in sys.argv:                          # the Amendment 1 sizing variant: a NEW sensor object per call (re-records)
+        def ff():
+            rt.sensor_mode = "fresh"
+            try:
+                k[0] += 1
+                pl.set_mode("T")
+                c = dict(cams[0])
+                c["origin"] = [x + 1e-3 * k[0] for x in c["origin"]]
+                pl.render(c, 4, seed())
+            finally:
+                rt.sensor_mode = "persistent"
+        fns["motion_fresh_sensor_T_spp4"] = TM.timed(ff)
+    out = {"gate": g, "excl_before": T4.exclusive(), "with_fresh_sensor_variant": "--fresh" in sys.argv}
     for gcmode in ("gc_enabled", "gc_disabled"):
         if gcmode == "gc_disabled":
             gc.collect()
@@ -128,7 +141,7 @@ def mixed():
     out["excl_after"] = T4.exclusive()
     out["clean"] = bool(out["excl_before"]["ok"] and out["excl_after"]["ok"])
     (C.OUT / "rawdiag").mkdir(parents=True, exist_ok=True)
-    (C.OUT / "rawdiag" / "rawdiag_lr3_mixed.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    (C.OUT / "rawdiag" / ("rawdiag_lr3_mixed_fresh.json" if "--fresh" in sys.argv else "rawdiag_lr3_mixed.json")).write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
     print("RAWDIAG_MIXED", out["clean"], {gm: {a: (round(v["median"], 2), round(v["p10"], 2), round(v["p90"], 2)) for a, v in out[gm].items()}
                                           for gm in ("gc_enabled", "gc_disabled")}, flush=True)
 
