@@ -1,0 +1,147 @@
+{
+ "scene": "sss",
+ "car": "CAR2",
+ "views": {
+  "Y00": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y01": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y02": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y03": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  }
+ },
+ "all_bitwise": true,
+ "first_call_fused_guides_G": {
+  "first_ms": 21.911300005740486,
+  "second_ms": 5.415999999968335
+ },
+ "field_timing_512x512": {
+  "edir_torch": {
+   "device_ms": 0.7800639867782593,
+   "wall_ms": 0.7977999994182028
+  },
+  "R1_torch": {
+   "device_ms": 0.7759680151939392,
+   "wall_ms": 0.7939500064821914
+  },
+  "edir_dev": {
+   "device_ms": 0.7404640018939972,
+   "wall_ms": 0.7583000042359345
+  },
+  "R1_dev": {
+   "device_ms": 0.7420479953289032,
+   "wall_ms": 0.7633499990333803
+  },
+  "edir_fused": {
+   "device_ms": 0.32420799136161804,
+   "wall_ms": 0.33960000291699544
+  },
+  "R1_fused": {
+   "device_ms": 0.3198560029268265,
+   "wall_ms": 0.3332499982207082
+  }
+ },
+ "frame_independence": {
+  "bitwise": true,
+  "maxabs": 0.0,
+  "within_repeatability_6e-8": true
+ },
+ "n_views": 4
+}

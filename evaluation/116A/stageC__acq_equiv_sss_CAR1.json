@@ -1,0 +1,927 @@
+{
+ "scene": "sss",
+ "car": "CAR1",
+ "views": {
+  "Y00": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y01": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "E_lgt1": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "E_lgt2": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F1_W0": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F1_W1": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F1_W2": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F2_W0": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F2_W1": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F2_W2": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F3_W0": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F3_W1": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "F3_W2": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y02": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y03": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y04": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y05": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y06": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y07": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y08": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y09": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "E_lgt3": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y10": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y11": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y12": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "Y13": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "SEQ_C_independent_1_W0": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "SEQ_C_independent_3_W2": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "SEQ_D_independent_0_W0": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "E_geo4": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "SEQ_E_fresh_0_W0": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "E_geo1": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "E_geo2": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "E_geo3": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  }
+ },
+ "all_bitwise": true,
+ "first_call_fused_guides_G": {
+  "first_ms": 1163.3512999978848,
+  "second_ms": 5.346999998437241
+ },
+ "field_timing_512x512": {
+  "edir_torch": {
+   "device_ms": 0.768640011548996,
+   "wall_ms": 0.781399998231791
+  },
+  "R1_torch": {
+   "device_ms": 0.764735996723175,
+   "wall_ms": 0.7805499990354292
+  },
+  "edir_dev": {
+   "device_ms": 0.7254079878330231,
+   "wall_ms": 0.7437500025844201
+  },
+  "R1_dev": {
+   "device_ms": 0.7219679951667786,
+   "wall_ms": 0.7381499963230453
+  },
+  "edir_fused": {
+   "device_ms": 0.29839999973773956,
+   "wall_ms": 0.3104999996139668
+  },
+  "R1_fused": {
+   "device_ms": 0.29715199768543243,
+   "wall_ms": 0.3108000091742724
+  }
+ },
+ "frame_independence": {
+  "bitwise": true,
+  "maxabs": 0.0,
+  "within_repeatability_6e-8": true
+ },
+ "n_views": 34
+}

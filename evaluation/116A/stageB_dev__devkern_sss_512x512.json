@@ -1,0 +1,24 @@
+{
+ "name": "sss_512x512",
+ "logits_layout_channels_last": true,
+ "tiled_transpose_exact": true,
+ "device_ms": {
+  "orig": 6.7876482009887695,
+  "x_cl": 1.3523520231246948,
+  "x_nchw": 0.41814398765563965,
+  "cvt_torch": 0.5336959958076477,
+  "cvt_tiled": 0.25654399394989014,
+  "x_tiled_total": 0.6405760049819946,
+  "x_norel_nchw": 0.4171200096607208,
+  "plain_atrous_nchw_fp16": 0.15801599621772766,
+  "x_nchw_block128": 0.4009599983692169,
+  "x_nchw_block512": 0.661728024482727
+ },
+ "bitwise_vs_orig": {
+  "x_cl": true,
+  "x_nchw": true,
+  "x_tiled_total": true,
+  "x_nchw_block128": true,
+  "x_nchw_block512": true
+ }
+}

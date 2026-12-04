@@ -1,0 +1,639 @@
+{
+ "scene": "lr3",
+ "views": {
+  "LD00_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD01_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD02_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD03_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD04_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD05_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG00_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG01_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG02_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG03_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG04_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG05_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG06_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG07_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG08_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG09_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG10_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LG11_640x360": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD00_512x512": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD01_512x512": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD00_1280x720": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  },
+  "LD01_1280x720": {
+   "G_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "G_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "T_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_dev": {
+    "bitwise": true,
+    "maxabs": {}
+   },
+   "D_fused": {
+    "bitwise": true,
+    "maxabs": {}
+   }
+  }
+ },
+ "all_bitwise": true,
+ "first_call_fused_guides_G": {
+  "first_ms": 13.912900001741946,
+  "second_ms": 6.165300001157448
+ },
+ "field_timing_640x360": {
+  "edir_torch": {
+   "device_ms": 0.6692320108413696,
+   "wall_ms": 0.6835499953012913
+  },
+  "R1_torch": {
+   "device_ms": 0.6592159867286682,
+   "wall_ms": 0.6732999972882681
+  },
+  "edir_dev": {
+   "device_ms": 0.6106880009174347,
+   "wall_ms": 0.6233500025700778
+  },
+  "R1_dev": {
+   "device_ms": 0.6067360043525696,
+   "wall_ms": 0.6196499962243252
+  },
+  "edir_fused": {
+   "device_ms": 0.24588799476623535,
+   "wall_ms": 0.25720000121509656
+  },
+  "R1_fused": {
+   "device_ms": 0.2815520018339157,
+   "wall_ms": 0.2921999985119328
+  }
+ },
+ "frame_independence": {
+  "bitwise": true,
+  "maxabs": 0.0
+ },
+ "field_timing_1280x720": {
+  "edir_torch": {
+   "device_ms": 3.6598559617996216,
+   "wall_ms": 3.6758999922312796
+  },
+  "R1_torch": {
+   "device_ms": 3.664336085319519,
+   "wall_ms": 3.677800006698817
+  },
+  "edir_dev": {
+   "device_ms": 3.60588800907135,
+   "wall_ms": 3.6227000018698163
+  },
+  "R1_dev": {
+   "device_ms": 3.605855941772461,
+   "wall_ms": 3.6216000007698312
+  },
+  "edir_fused": {
+   "device_ms": 1.1227840185165405,
+   "wall_ms": 1.1364999954821542
+  },
+  "R1_fused": {
+   "device_ms": 1.1226080060005188,
+   "wall_ms": 1.1353000008966774
+  }
+ },
+ "n_views": 22
+}

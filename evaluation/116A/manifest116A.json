@@ -1,0 +1,219 @@
+{
+ "batch": "WL116A (Denoise_Reconstructor)",
+ "files": {
+  "README.md": {
+   "sha256": "05bbf9a050adb4adb9b707d27f5960fdfe6c71eed91e09ee99227b3e6bb8225d",
+   "source": "written for this package"
+  },
+  "analysis__analysis.json": {
+   "sha256": "98119a9ec9a9f6b82c980b31c8058fda5ecd38f36717d1ddbc98fc0cc4b79753",
+   "source": "results/ecro_rep116a/analysis/analysis.json"
+  },
+  "analysis__verdict.json": {
+   "sha256": "54e7ec5339da98c7b705a4585d5bdab56591609d3a05ef909e25f1a28e41c0ed",
+   "source": "results/ecro_rep116a/analysis/verdict.json"
+  },
+  "cost_breakdown.png": {
+   "sha256": "cb238567acd9a8f2d4bff47f24b10e4d6ecd42665547876128bd2f677ccd1573",
+   "source": "Main C:/Projects/rep116a/figs116a/cost_breakdown.png (figs_r116a.py)"
+  },
+  "dram_utilization.png": {
+   "sha256": "661a2d7b0c8066f8e420712c28d33829b1415fc8938ede099e44db7610a18c11",
+   "source": "Main C:/Projects/rep116a/figs116a/dram_utilization.png (figs_r116a.py)"
+  },
+  "evidence_sha256.json": {
+   "sha256": "08ca9639006cb2bde92078eb916e57cfdffb7099c6a006e8f25eb21717b3169f",
+   "source": "results/ecro_rep116a/evidence_sha256.json"
+  },
+  "execution_contract116A.md": {
+   "sha256": "e1eb0fe2865e0709015800cbdb4f0584d26be51a9d3b57e2a5a4ff70f721502c",
+   "source": "written for this package"
+  },
+  "execution_diagram.png": {
+   "sha256": "812048c764efb914d119e6aae47ba96929fbfca7e6507d282d89eb9986d2b72d",
+   "source": "Main C:/Projects/rep116a/figs116a/execution_diagram.png (figs_r116a.py)"
+  },
+  "frontier.png": {
+   "sha256": "234af6aa141c78d1f71a9463e5247cc5f9adcf67469615693b22180c40536cc4",
+   "source": "Main C:/Projects/rep116a/figs116a/frontier.png (figs_r116a.py)"
+  },
+  "gpu_watch_probeD.txt": {
+   "sha256": "1d40079691d113640c729d5b912d6f52638f177a38ddff9bbf913d9805ba4df3",
+   "source": "Main C:/Projects/rep116a/gpu_watch_probeD.txt (gpuwatch116a.cmd)"
+  },
+  "gpu_watch_stageA.txt": {
+   "sha256": "7479f6720d0e697f38d3bd117bb0464fa73781669b80fe73abc159516a83ef9c",
+   "source": "Main C:/Projects/rep116a/gpu_watch_stageA.txt (gpuwatch116a.cmd)"
+  },
+  "gpu_watch_stageB.txt": {
+   "sha256": "4f5f762c4db8cc33e3ea5d2c59b0ec99dad4243134cbc20f34773e314cdf775e",
+   "source": "Main C:/Projects/rep116a/gpu_watch_stageB.txt (gpuwatch116a.cmd)"
+  },
+  "gpu_watch_stageC.txt": {
+   "sha256": "8799ac3ef009c83ead97a987115851dd046ab0952555dbd241efa7997c368e6e",
+   "source": "Main C:/Projects/rep116a/gpu_watch_stageC.txt (gpuwatch116a.cmd)"
+  },
+  "images_lr3.png": {
+   "sha256": "cfecf52bec4245e336dd10ccc000ea46c65c7e67d98879b9f7c99da5b94b5339",
+   "source": "Main C:/Projects/rep116a/figs116a/images_lr3.png (figs_r116a.py)"
+  },
+  "images_sss.png": {
+   "sha256": "c579e5275b3081f6bdd6de5f027cba7d6caf6e374b0222ef9e2cde0baa071171",
+   "source": "Main C:/Projects/rep116a/figs116a/images_sss.png (figs_r116a.py)"
+  },
+  "recon_phases_device.png": {
+   "sha256": "19c73748c397695c05196fd971f946ce2eadd5cfb5e5ac48b4a62ca6049cec38",
+   "source": "Main C:/Projects/rep116a/figs116a/recon_phases_device.png (figs_r116a.py)"
+  },
+  "resolution_scaling.png": {
+   "sha256": "85673988709a05f7dfa2f6ce94d4008c05e5abcb860cd3e5abb0b394b5a73282",
+   "source": "Main C:/Projects/rep116a/figs116a/resolution_scaling.png (figs_r116a.py)"
+  },
+  "stageA__auth_lr3.json": {
+   "sha256": "6b31d10aecf827ee3d8cdffd4164444855fe045679e2da5b109b6c521f5d38aa",
+   "source": "results/ecro_rep116a/stageA/auth_lr3.json"
+  },
+  "stageA__auth_sss_1.json": {
+   "sha256": "dcb35edc46d60cea915a9d21f3da84cd57c8eaf2a7201e02341fcf4ca951c14a",
+   "source": "results/ecro_rep116a/stageA/auth_sss_1.json"
+  },
+  "stageA__auth_sss_2.json": {
+   "sha256": "63fc09392cfec94baa99d58459960ba97f95679c5bc4a9b5fcc2c7e6929627f5",
+   "source": "results/ecro_rep116a/stageA/auth_sss_2.json"
+  },
+  "stageA__auth_sss_3.json": {
+   "sha256": "21a9fb76740f052d3d5eeafd6aa6b042f647bba86af05a0b7a8100969166fb4e",
+   "source": "results/ecro_rep116a/stageA/auth_sss_3.json"
+  },
+  "stageA__nsys_A_recwork_lr3_1280x720.json": {
+   "sha256": "35f10aa4cedd6162e4cf0c93ed0727f780063759495def632341de060c5bea54",
+   "source": "results/ecro_rep116a/stageA/nsys_A_recwork_lr3_1280x720.json"
+  },
+  "stageA__nsys_A_recwork_lr3_512x512.json": {
+   "sha256": "e39ea0da9c33bbb270beac7b169ad23d6223595a3dc7b0dbfa3314ffd6165b89",
+   "source": "results/ecro_rep116a/stageA/nsys_A_recwork_lr3_512x512.json"
+  },
+  "stageA__nsys_A_recwork_lr3_640x360.json": {
+   "sha256": "9291bbf8ead9cd29c4bf2d08d319410fe0d4a95f37d1d0d3a065d4c2d9909a8d",
+   "source": "results/ecro_rep116a/stageA/nsys_A_recwork_lr3_640x360.json"
+  },
+  "stageA__nsys_A_recwork_sss_512x512.json": {
+   "sha256": "2dc0a3a1f315ceb80cc2c704825763d0c168ecf92513f812063e31d013c27666",
+   "source": "results/ecro_rep116a/stageA/nsys_A_recwork_sss_512x512.json"
+  },
+  "stageA__nsys_A_stages_lr3.json": {
+   "sha256": "2e37d28abebe82b43c36829cdef057f636905c5d5f669e4d3ff94c4d969c0487",
+   "source": "results/ecro_rep116a/stageA/nsys_A_stages_lr3.json"
+  },
+  "stageA__nsys_A_stages_sss.json": {
+   "sha256": "8dfc7fd5bf07ad17aacfac79d391dd2ecd6d1a432590312cd7ca244981409ca1",
+   "source": "results/ecro_rep116a/stageA/nsys_A_stages_sss.json"
+  },
+  "stageA__stages_lr3.json": {
+   "sha256": "0f2aebbe6e8c0bca2a9cae011c09c26c229a9a9528f4c4e5c2389d2346c205e8",
+   "source": "results/ecro_rep116a/stageA/stages_lr3.json"
+  },
+  "stageA__stages_lr3_stageB.json": {
+   "sha256": "aab6ed0e8bf47f6ee95fc9f5afcba8189f20fad7fa4aa296260ceba70f5a6971",
+   "source": "results/ecro_rep116a/stageA/stages_lr3_stageB.json"
+  },
+  "stageA__stages_sss.json": {
+   "sha256": "752d4a649d9dede6f405541c343deccdf89488fa7664debd5fe7c99856a07fad",
+   "source": "results/ecro_rep116a/stageA/stages_sss.json"
+  },
+  "stageA__stages_sss_stageB.json": {
+   "sha256": "40012729e31f45724edd4d9af0870d4d718b28265aec7b5b07014f935b32e2df",
+   "source": "results/ecro_rep116a/stageA/stages_sss_stageB.json"
+  },
+  "stageB__equiv_synthetic.json": {
+   "sha256": "b986160dbdd6cd5734e6c43dc72bda15e3f67db93cd9b9c109d14dad3f194940",
+   "source": "results/ecro_rep116a/stageB/equiv_synthetic.json"
+  },
+  "stageB__nsys_B_recwork_lr3_1280x720.json": {
+   "sha256": "8669c95c243fc98894050daa1d16cb05d45f6bd3dd4a91087df877b214f0ca99",
+   "source": "results/ecro_rep116a/stageB/nsys_B_recwork_lr3_1280x720.json"
+  },
+  "stageB__nsys_B_recwork_lr3_512x512.json": {
+   "sha256": "00b716d6d9003f16709c81ddb524381d36a3630a21f405560cb3b8caa9fc6a73",
+   "source": "results/ecro_rep116a/stageB/nsys_B_recwork_lr3_512x512.json"
+  },
+  "stageB__nsys_B_recwork_lr3_640x360.json": {
+   "sha256": "9d04809de7388b3662dc13469dc549662de20904757a70cd0c3f5b95e991e17d",
+   "source": "results/ecro_rep116a/stageB/nsys_B_recwork_lr3_640x360.json"
+  },
+  "stageB__nsys_B_recwork_sss_512x512.json": {
+   "sha256": "06d43d83e0f0605097efd6548b39ca10cc8cf1c437762a4c5394298789938610",
+   "source": "results/ecro_rep116a/stageB/nsys_B_recwork_sss_512x512.json"
+  },
+  "stageB__replay_lr3.json": {
+   "sha256": "52bda3fde7890a7cb8cc32b6f1110a0d7b57c935196bc2a98ee0f06aab2745f7",
+   "source": "results/ecro_rep116a/stageB/replay_lr3.json"
+  },
+  "stageB__replay_sss.json": {
+   "sha256": "2cd24f1a953894d6f23e5d3094e6598f819952a61f7bbf4359b1d5b281b9986d",
+   "source": "results/ecro_rep116a/stageB/replay_sss.json"
+  },
+  "stageB_dev__devkern_lr3_1280x720.json": {
+   "sha256": "c98b3a9b2e43e40ffe28244ed45075ce08146a1105ffd51b017a4e3c08cc078c",
+   "source": "results/ecro_rep116a/stageB_dev/devkern_lr3_1280x720.json"
+  },
+  "stageB_dev__devkern_lr3_640x360.json": {
+   "sha256": "8fb2aa06d4406be19416c600365fd7c6e85d31264b9df0ae6b248d0390a9963b",
+   "source": "results/ecro_rep116a/stageB_dev/devkern_lr3_640x360.json"
+  },
+  "stageB_dev__devkern_sss_512x512.json": {
+   "sha256": "83408f0b697cc573aa8c83f9e128e401b65fcad22fd0b61ac3486c398340f119",
+   "source": "results/ecro_rep116a/stageB_dev/devkern_sss_512x512.json"
+  },
+  "stageC__acq_equiv_lr3.json": {
+   "sha256": "af71019816f92d636e302263f43cb7a9598537c80bab58a95a1e09c67571eb06",
+   "source": "results/ecro_rep116a/stageC/acq_equiv_lr3.json"
+  },
+  "stageC__acq_equiv_sss_CAR1.json": {
+   "sha256": "ec37406b9baa4bfe7b4ff0ced5c003a9c47d1c20c9c4b483228bc316d21cb0e1",
+   "source": "results/ecro_rep116a/stageC/acq_equiv_sss_CAR1.json"
+  },
+  "stageC__acq_equiv_sss_CAR2.json": {
+   "sha256": "363bf0fdc1f028e8bab3c9f7f77133dfd2f2f3da7743cf450012dbbdccb5259d",
+   "source": "results/ecro_rep116a/stageC/acq_equiv_sss_CAR2.json"
+  },
+  "stageD__probe_lr3.json": {
+   "sha256": "063eb9a5cc0506bf9030cfe1ed5aa75855d81fe2b8383f93bcdfbb973355f98c",
+   "source": "results/ecro_rep116a/stageD/probe_lr3.json"
+  },
+  "stageD__probe_lr3_diag.json": {
+   "sha256": "dbd1c0deb4d215276daffd22604dddf61a9808078b742157c4277234da8b3385",
+   "source": "results/ecro_rep116a/stageD/probe_lr3_diag.json"
+  },
+  "stageD__probe_sss.json": {
+   "sha256": "2825dc43b2ec79c849d655116cbe6a3aa714ee83ce40f27b1bb97fd863000df3",
+   "source": "results/ecro_rep116a/stageD/probe_sss.json"
+  },
+  "stageD__probe_sss_diag.json": {
+   "sha256": "a0a4703398d964059418542bb00ba70a30bf9cecb561200e8c46224891ef8104",
+   "source": "results/ecro_rep116a/stageD/probe_sss_diag.json"
+  },
+  "tables.md": {
+   "sha256": "b75ef24a8c49bfe28230fa4999a74449ec50543ceccbd6be046625326500e211",
+   "source": "Main C:/Projects/rep116a/figs116a/tables.md (figs_r116a.py)"
+  },
+  "timing__timing_lr3.json": {
+   "sha256": "7816a8123b52966406a593274e33760f31dad14ec83df8d92bedb2e51cfb2646",
+   "source": "results/ecro_rep116a/timing/timing_lr3.json"
+  },
+  "timing__timing_sss.json": {
+   "sha256": "85ce7d020cc5c471f05315f7f64758bfdd8196c5aeab85fb2d3968313599bf1f",
+   "source": "results/ecro_rep116a/timing/timing_sss.json"
+  },
+  "wl116_replay__timing__timing_lr3.json": {
+   "sha256": "458f0878df694ba1e7547cd4b1cffcad10e98685794f813c0e394afe573b6970",
+   "source": "results/ecro_rep116a/wl116_replay/timing/timing_lr3.json"
+  },
+  "wl116_replay__timing__timing_sss.json": {
+   "sha256": "19965314f8341117f6231165b5efd65dff41b45d25e5458a03814b7a481d50d8",
+   "source": "results/ecro_rep116a/wl116_replay/timing/timing_sss.json"
+  }
+ },
+ "n": 53,
+ "hash_note": "sha256 of the bytes in this folder as committed (LF line endings; the three gpu_watch files were CRLF on Main and were normalized to LF before hashing). JSON copies are byte-identical to the evidence files under results/ecro_rep116a, whose original hashes are in evidence_sha256.json"
+}

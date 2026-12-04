@@ -1,0 +1,24 @@
+{
+ "name": "lr3_640x360",
+ "logits_layout_channels_last": true,
+ "tiled_transpose_exact": true,
+ "device_ms": {
+  "orig": 5.6426239013671875,
+  "x_cl": 1.1639679670333862,
+  "x_nchw": 0.3683840036392212,
+  "cvt_torch": 0.4715839922428131,
+  "cvt_tiled": 0.22889600694179535,
+  "x_tiled_total": 0.5689600110054016,
+  "x_norel_nchw": 0.36640000343322754,
+  "plain_atrous_nchw_fp16": 0.14710399508476257,
+  "x_nchw_block128": 0.37119999527931213,
+  "x_nchw_block512": 0.527072012424469
+ },
+ "bitwise_vs_orig": {
+  "x_cl": true,
+  "x_nchw": true,
+  "x_tiled_total": true,
+  "x_nchw_block128": true,
+  "x_nchw_block512": true
+ }
+}
