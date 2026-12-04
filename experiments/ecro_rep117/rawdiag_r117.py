@@ -85,6 +85,55 @@ def main():
           {a: round(v["median"], 2) for a, v in out["split_integrated_spp1"].items()}, flush=True)
 
 
+def mixed():
+    """the frame interleaved with the reconstruction pipeline (guides + graph of U / G / T at the alternating cameras), with Python's
+    garbage collector enabled and disabled; native frame and integrated RAW frame at the scene sensor, 1 / 4 spp."""
+    import gc
+    import torch
+    import pipe_r117 as PP
+    import rtlr3_r117 as L3
+    import timing_r114 as T4
+    import timing_r117 as TM
+    import views_r116 as VW
+    g = TM.wait_exclusive(3600)
+    V = VW.load("lr3")
+    rt = L3.Runtime((640, 360))
+    lr = rt.lr
+    sens0 = lr.scene.sensors()[0]
+    cams = [V["LD00"]["cam"], V["LD01"]["cam"]]
+    pl = PP.Pipeline(rt, "lr3")
+    k = [0]
+
+    def seed():
+        k[0] += 1
+        return C.launch_seed_splitmix(C.seed("timing", 9, 2, 0), k[0])
+    fns = {"native_main_spp1": TM.timed(lambda: lr.frame(lr.Bd, 1, k[0] + 1)), "native_main_spp4": TM.timed(lambda: lr.frame(lr.Bd, 4, k[0] + 1)),
+           "raw_integrated_spp1": TM.timed(lambda: rt.frame(None, 1, seed(), sens=sens0)),
+           "raw_integrated_spp4": TM.timed(lambda: rt.frame(None, 4, seed(), sens=sens0))}
+    for m in ("U", "G", "T"):
+        def f(m=m):
+            pl.set_mode(m)
+            k[0] += 1
+            pl.render(cams[k[0] % 2], 4, seed())
+        fns[f"camera_{m}_spp4"] = TM.timed(f)
+    out = {"gate": g, "excl_before": T4.exclusive()}
+    for gcmode in ("gc_enabled", "gc_disabled"):
+        if gcmode == "gc_disabled":
+            gc.collect()
+            gc.disable()
+        ts = TM.interleaved(fns, 100, 5, random.Random(C.seed("timing", 9, 3, 0)))
+        gc.enable()
+        out[gcmode] = {a: TM.summ(v) for a, v in ts.items()}
+        out[gcmode + "_raw_ms"] = ts
+    out["excl_after"] = T4.exclusive()
+    out["clean"] = bool(out["excl_before"]["ok"] and out["excl_after"]["ok"])
+    (C.OUT / "rawdiag").mkdir(parents=True, exist_ok=True)
+    (C.OUT / "rawdiag" / "rawdiag_lr3_mixed.json").write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
+    print("RAWDIAG_MIXED", out["clean"], {gm: {a: (round(v["median"], 2), round(v["p10"], 2), round(v["p90"], 2)) for a, v in out[gm].items()}
+                                          for gm in ("gc_enabled", "gc_disabled")}, flush=True)
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    mixed() if "--mixed" in sys.argv else main()
     os._exit(0)
