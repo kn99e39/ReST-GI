@@ -1,7 +1,7 @@
 #!/bin/bash
 # WL118 Stage B / C development chain on LabServer69 (ONE detached process; resumable via .done markers). Development workloads only.
 #   Phase T (uncontended, sequential): bucket-cost probe of arm A (phi* input) on V_SSS_ANIM at scales 1 / 1.5 / 2 / 3
-#   Phase Q (6 concurrent processes): arm A quality on every development workload for the frozen tau grid (tau* input)
+#   Phase Q (3 concurrent processes; 6 ran out of GPU memory, see status): arm A quality on every development workload for the frozen tau grid (tau* input)
 set -u
 W=$HOME/rest_wl118
 PY=$HOME/NeuralShaderDemo/external/8dna26/.venv/bin/python
@@ -50,6 +50,6 @@ run_q() {
     || echo "$(date '+%F %T') FAILED $n" >> $ST
 }
 export -f run_q; export O ST E PY
-xargs -P 6 -L 1 bash -c 'run_q "$@"' _ < $JOBS
+xargs -P 3 -L 1 bash -c 'run_q "$@"' _ < $JOBS
 say "PHASE Q END"
 say "CHAIN118C END"
