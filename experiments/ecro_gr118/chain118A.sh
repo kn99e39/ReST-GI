@@ -27,7 +27,7 @@ idle() {
       { [ "$U" -lt 5 ] && [ "$P" -eq 0 ]; } || ok=0; sleep 2
     done
     [ $ok = 1 ] && return 0
-    echo "$(date '+%F %T') waiting util=$U procs=$P" >> $O/wait.log; sleep 60
+    echo "$(date '+%F %T') waiting util=$U procs=$P" >> $O/wait.log; sleep 5     # re-check quickly (a teardown sample must not idle the GPU)
   done
 }
 tstep() {   # tstep NAME DIR CMD...   (timed, uncontended)
