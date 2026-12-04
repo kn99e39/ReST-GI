@@ -156,11 +156,9 @@ def run(states, gen, tau, phi, meta, frames_fn=None):
         torch.cuda.synchronize()
         e = {'i': i, 'state': sid, **info, 'gen_ms_A_eager': a0.elapsed_time(a1), 'gen_ms_F_eager': f0.elapsed_time(f1),
              'err_A': errs(oA, oF)}
-        if prevF is not None and (gen.kind != 'car'):
+        if prevF is not None:                                     # per-edit stale (CAR: a_ch omitted -> B and B_sub only)
             oS = genF.outputs(prevF, gs, s)
             e['err_S'] = errs(oS, oF)
-        elif prevF is not None:
-            e['err_S'] = None
         if i % 8 == 0:
             e['source_semantics_A'] = neg_and_linearity(gen, A.F, gs, s, gen.cache)
         if frames_fn is not None:
@@ -171,7 +169,7 @@ def run(states, gen, tau, phi, meta, frames_fn=None):
         e['revisit_A_equal_first_visit'] = (digA[sid] == dA) if sid in digA else None
         digF.setdefault(sid, dF); digA.setdefault(sid, dA)
         res['events'].append(e)
-        prevF = {k: v for k, v in fF.items() if k != 'a_ch'} if gen.kind != 'car' else fF
+        prevF = {k: v for k, v in fF.items() if k != 'a_ch'}
         print('SIMA', meta.get('workload') or meta.get('sequence'), tau, i, sid, info['rows'], info['full_refresh'],
               {k: f'{v:.2e}' for k, v in e['err_A'].items()}, {k: f'{v:.2e}' for k, v in (e.get('err_S') or {}).items()}, flush=True)
     return res
