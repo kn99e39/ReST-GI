@@ -21,18 +21,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 sys.path.insert(0, str(HERE)); sys.path.insert(0, str(EXP / 'ecro_rt117')); sys.path.insert(0, str(EXP / 'ecro_dyn101'))
-mode = sys.argv[1]
-opt = {a.split('=')[0]: a.split('=')[1] for a in sys.argv[2:] if a.startswith('--') and '=' in a}
-pos = [a for a in sys.argv[2:] if not a.startswith('--')]
+mode = sys.argv[1] if __name__ == '__main__' else None          # imported as a module (refcmp118): the importer owns the stack
+opt = {a.split('=')[0]: a.split('=')[1] for a in sys.argv[2:] if a.startswith('--') and '=' in a} if mode else {}
+pos = [a for a in sys.argv[2:] if not a.startswith('--')] if mode else []
 if mode == 's86':
     os.environ['FREEZE'] = '1'
     import seq101 as Q  # noqa: E402
     import rt117_sss as RS  # noqa: E402
     R = RS.R
-    torch = R.torch
-else:
+elif mode == 'sss':
     import rt117_rep as RP  # noqa: E402
-    torch = RP.torch
+import torch  # noqa: E402
 import gen117 as G  # noqa: E402
 import gen118 as G8  # noqa: E402
 import common118 as CM  # noqa: E402
