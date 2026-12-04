@@ -18,7 +18,9 @@ def main(scene):
     import torch
     import eval_r117 as EV
     import pipe_r117 as PP
-    S = EV.SSSCur("hist") if scene == "sss" else EV.LR3Cur("current")
+    import json
+    an = json.loads((C.OUT / "analysis" / "analysis.json").read_text(encoding="utf-8"))
+    S = EV.SSSCur("hist" if an.get("sss_reference_reuse") else "current") if scene == "sss" else EV.LR3Cur("current")
     pl = PP.Pipeline(S.rt, scene)
     out = {}
     for tag in (("Y00", "E_geo1") if scene == "sss" else ("LG01",)):

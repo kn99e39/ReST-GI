@@ -322,8 +322,11 @@ def contract(scene, items, views, X):
     return A5.contract_c(items, views, X, 4) if scene == "sss" else contract_lr3(items, views, X)
 
 
+FRESH = {"sss": "eval_fresh", "lr3": "eval_fresh"}       # SSS: 'eval_fresh_regen' when the frozen reuse rule fails (main())
+
+
 def scene_eval(an, scene):
-    it = load(C.OUT / "eval_fresh" / SUB[scene])
+    it = load(C.OUT / FRESH[scene] / SUB[scene])
     if not it:
         return None
     cls_ = "sealed116" if scene == "sss" else "final116"
@@ -502,7 +505,7 @@ def frontier(an, S, tim):
         if not s or not T or DEC_RES[scene] not in T:
             continue
         g = T[DEC_RES[scene]]
-        it = load(C.OUT / "eval_fresh" / SUB[scene])
+        it = load(C.OUT / FRESH[scene] / SUB[scene])
         qv = s["qualification"]["qualified"]
         sfx = SFX[scene]
         fam = {"R0": "R0", "U": "U", "G": "G" + sfx, "T": "T" + sfx}
@@ -565,8 +568,17 @@ def main():
     v["INTEGRATED_EXECUTION"], fails = execution(an, tests, tim)
     v["NATIVE_TRANSPORT_PRESERVATION"] = native(an, tests, tim)
     an["sss_reference_reuse"] = references(an, tests)
+    if not an["sss_reference_reuse"]:
+        FRESH["sss"] = "eval_fresh_regen"           # frozen fallback: SSS decisions against the regenerated current-runtime references
+    an["sss_decision_items"] = FRESH["sss"]
     v["TRANSFER (stage E, reported)"] = transfer(an)
     S = {s: scene_eval(an, s) for s in ("sss", "lr3")}
+    if FRESH["sss"] != "eval_fresh" and (C.OUT / "eval_fresh" / "CAR1").exists():
+        itr = load(C.OUT / "eval_fresh" / "CAR1")
+        qv = (S.get("sss") or {}).get("qualification", {}).get("qualified", [])
+        an["sss_reused_reference_variant"] = {k: A5.paired(itr, qv, a, b, 4, r) for k, a, b, r in (
+            ("T/U|primary", "T", "U", "primary"), ("T/U|transport_boundary", "T", "U", "transport_boundary"),
+            ("G/U|transport_boundary", "G", "U", "transport_boundary"), ("U/R0|primary", "U", "R0", "primary"))}
     util = utility(an, S)
     v["RECONSTRUCTION_UTILITY"] = util
     v["ABSOLUTE_QUALITY"] = absolute(an, S)
