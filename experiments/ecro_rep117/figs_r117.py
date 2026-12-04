@@ -120,10 +120,12 @@ def timing_figs(plt, tim, out):
         x = np.arange(4)
         cam = [g["wall"][f"camera_{m}_spp4"]["median"] for m in ("RAW", "U", "G", "T")]
         sta = [g["wall"][f"static_{m}_spp4"]["median"] for m in ("RAW", "U", "G", "T")]
+        mot = [g["wall"].get(f"motion_{m}_spp4", {}).get("median", np.nan) for m in ("RAW", "U", "G", "T")]
         p99 = [g["wall"][f"camera_{m}_spp4"]["p99"] for m in ("RAW", "U", "G", "T")]
-        ax.bar(x - 0.2, cam, 0.38, color=[COL[m] for m in ("RAW", "U", "G", "T")], label="camera-changing")
-        ax.bar(x + 0.2, sta, 0.38, color=[COL[m] for m in ("RAW", "U", "G", "T")], alpha=0.45, label="static (cached guides)")
-        ax.scatter(x - 0.2, p99, marker="_", s=120, color="#222", label="camera p99")
+        ax.bar(x - 0.27, cam, 0.26, color=[COL[m] for m in ("RAW", "U", "G", "T")], label="camera-changing (2 cameras)")
+        ax.bar(x, mot, 0.26, color=[COL[m] for m in ("RAW", "U", "G", "T")], alpha=0.75, hatch="//", label="motion (new camera / frame)")
+        ax.bar(x + 0.27, sta, 0.26, color=[COL[m] for m in ("RAW", "U", "G", "T")], alpha=0.4, label="static (cached guides)")
+        ax.scatter(x - 0.27, p99, marker="_", s=120, color="#222", label="camera-changing p99")
         for b in (10, 15, 20):
             ax.axhline(b, color="#bbb", lw=0.7, ls="--")
         ax.set_xticks(x)
@@ -273,6 +275,12 @@ def tables(an, v, tim, out):
                  f"sub ms {json.dumps({m: round(x, 2) for m, x in r['sub_ms'].items()})}; camera 4 spp {json.dumps({m: round(x, 2) for m, x in r['camera_spp4_ms'].items()})}; "
                  f"static 4 spp {json.dumps({m: round(x, 2) for m, x in r['static_spp4_ms'].items()})}; p99 {json.dumps({m: round(x, 2) for m, x in r['camera_spp4_p99_ms'].items()})}; "
                  f"smi {r['vram_smi_after_frames']} MiB; graph pools {json.dumps(r['graph_pools_mb'])}")
+    L += ["", "## Camera motion (Amendment 1, descriptive): a new camera every frame", ""]
+    for k, r in an.get("cost", {}).get("rows", {}).items():
+        L.append(f"- {k}: motion 4 spp {json.dumps({m: round(x, 2) for m, x in (r.get('motion_spp4_ms') or {}).items()})}; p99 "
+                 f"{json.dumps({m: round(x, 2) for m, x in (r.get('motion_spp4_p99_ms') or {}).items()})}; motion sub T/U "
+                 f"{(r.get('motion_sub_T_over_U') or {}).get('ratio')}; pre-amendment LR3 sensor input {json.dumps(r.get('motion_fresh_sensor_spp4_ms'))}; "
+                 f"frozen recordings {json.dumps(r.get('frozen_recordings'))} over {r.get('motion_frames')} motion frames")
     L += ["", "## Frontier routes", ""]
     for sc, f in (an.get("frontier") or {}).items():
         L.append(f"- {sc}: route A {f['route_A_holds']}, route B {f['route_B_holds']}; holding: {f['routes_holding']}")

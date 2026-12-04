@@ -486,7 +486,14 @@ def cost(an, tim):
                                           "static_spp4_ms": {m: g["wall"][f"static_{m}_spp4"]["median"] for m in ("RAW", "U", "G", "T")},
                                           "camera_spp4_p99_ms": {m: g["wall"][f"camera_{m}_spp4"]["p99"] for m in ("RAW", "U", "G", "T")},
                                           "graph_pools_mb": g.get("graph_pools_mb"), "vram_smi_after_frames": g["vram_after_frames"]["smi"].get("memory.used"),
-                                          "torch_max_reserved_mb": g["vram_after_breakdown"]["torch_max_reserved_mb"]}
+                                          "torch_max_reserved_mb": g["vram_after_breakdown"]["torch_max_reserved_mb"],
+                                          # Amendment 1 (descriptive): a new camera every frame
+                                          "motion_spp4_ms": {m: g["wall"][f"motion_{m}_spp4"]["median"] for m in ("RAW", "U", "G", "T") if f"motion_{m}_spp4" in g["wall"]},
+                                          "motion_spp4_p99_ms": {m: g["wall"][f"motion_{m}_spp4"]["p99"] for m in ("RAW", "U", "G", "T") if f"motion_{m}_spp4" in g["wall"]},
+                                          "motion_sub_T_over_U": g["ratios"].get("motion_sub_T_over_U"), "motion_sub_G_over_U": g["ratios"].get("motion_sub_G_over_U"),
+                                          "motion_fresh_sensor_spp4_ms": {k.split("_")[3]: v["median"] for k, v in g["wall"].items() if k.startswith("motion_fresh_sensor_")},
+                                          "motion_over_camera_spp4": {m: g["ratios"].get(f"motion_{m}_over_camera_{m}_spp4") for m in ("RAW", "U", "G", "T")},
+                                          "frozen_recordings": g.get("frozen_recordings"), "motion_frames": g.get("motion_frames")}
         if r:
             met.append(r["ratios"]["sub_T_over_U"]["ratio"] <= 1.15)
     an["cost"] = {"rows": rows, "clean": clean}

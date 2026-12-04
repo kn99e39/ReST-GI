@@ -7,7 +7,8 @@ set -eu
 H=Main
 ssh $H "if not exist C:\\Projects\\rep117 mkdir C:\\Projects\\rep117"
 git archive --format=zip HEAD experiments > /tmp/rep117_code.zip
-ssh $H "if exist C:\\Projects\\rep117\\repo\\experiments\\ecro_rep117 rmdir /s /q C:\\Projects\\rep117\\repo\\experiments\\ecro_rep117"
+ssh $H "if exist C:\\Projects\\rep117\\repo\\experiments\\ecro_rep117 rmdir /s /q C:\\Projects\\rep117\\repo\\experiments\\ecro_rep117" \
+  || { echo "ABORT: could not remove the remote ecro_rep117 (a running job uses it as its directory?) - nothing deployed; deploy to another tree"; exit 1; }
 scp -q /tmp/rep117_code.zip $H:C:/Projects/rep117/code.zip
 ssh $H "powershell -NoProfile -Command \"Expand-Archive -Force C:\\Projects\\rep117\\code.zip C:\\Projects\\rep117\\repo\""
 if [ "${1:-}" = "--dev" ]; then
