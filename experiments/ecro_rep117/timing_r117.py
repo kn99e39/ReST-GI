@@ -7,6 +7,8 @@ torch.cuda.synchronize), interleaved shuffled rounds, median and tails. Checkpoi
 T's statements on another table).
   static     one camera, unchanged state (guides are cache hits after the first frame: steady state)
   camera     the camera alternates so that EVERY call misses its guide-cache slot (camera-changing frames; misses are counted)
+  motion     (Amendment 1) a NEW camera every call (camera A orbited 0.25 deg per frame about the up axis): camera motion as rendered,
+             including any per-camera program recording; motion_sub = the subsystem on the same path
   sub        camera-changing reconstruction subsystem on a fixed native 4 spp frame (guides + reconstruction): the 1.15 criterion
   native     Main's own native frame program (rt117_rep.Rep.frame_b3 at a baked camera / rt117_lr3.LR3.frame at the scene sensor), twice
              (A / A repeatability), against the integrated RAW frame at the same camera (RAW-mode overhead)
@@ -109,6 +111,21 @@ class Ctx:
         self.k = 0
         self.flip = 0
         self.misses_expected = 0
+        self.mk = 0                                    # motion path frame index (Amendment 1)
+        self.up_axis = np.array([0.0, 0.0, 1.0]) if scene == "sss" else np.array([0.0, 1.0, 0.0])
+
+    def motion_cam(self):
+        """Amendment 1: a NEW camera every call - camera A orbited about the scene up axis through its target by 0.25 deg per frame
+        (never repeated within a run); every other camera field unchanged."""
+        self.mk += 1
+        c = self.cams[0]
+        th = np.deg2rad(0.25 * self.mk)
+        o, t, a = np.asarray(c["origin"], float), np.asarray(c["target"], float), self.up_axis
+        v = o - t
+        v = v * np.cos(th) + np.cross(a, v) * np.sin(th) + a * np.dot(a, v) * (1 - np.cos(th))
+        cam = dict(c)
+        cam["origin"] = [float(x) for x in (t + v)]
+        return cam
 
     def seed(self):
         self.k += 1
@@ -304,6 +321,27 @@ def group(X, rounds, warm, cold, sidx):
             g = X.pl_c.guides(X.other_cam(m), m)
             recon(m, g)
         fns[f"sub_{m}"] = timed(fsub)
+
+        def fmsub(m=m):
+            g = X.pl_c.guides(X.motion_cam(), m)
+            recon(m, g)
+        fns[f"motion_sub_{m}"] = timed(fmsub)
+    for m in MODES:
+        for spp in SPPS:
+            def fmo(m=m, spp=spp):
+                X.pl_c.set_mode(m)
+                X.pl_c.render(X.motion_cam(), spp, X.seed())
+            fns[f"motion_{m}_spp{spp}"] = timed(fmo)
+    if X.scene == "lr3":                               # descriptive: the pre-amendment camera input (one sensor object per camera)
+        for m in ("RAW", "T"):
+            def fmf(m=m):
+                X.rt.sensor_mode = "fresh"
+                try:
+                    X.pl_c.set_mode(m)
+                    X.pl_c.render(X.motion_cam(), 4, X.seed())
+                finally:
+                    X.rt.sensor_mode = "persistent"
+            fns[f"motion_fresh_sensor_{m}_spp4"] = timed(fmf)
     for spp in RAW_SPPS:
         fns[f"native_main_spp{spp}"] = timed(native_main(spp))
         fns[f"native_main_AA_spp{spp}"] = timed(native_main(spp))
@@ -321,6 +359,12 @@ def group(X, rounds, warm, cold, sidx):
     R = {}
     R["sub_T_over_U"] = boot_ratio(ts["sub_T"], ts["sub_U"], br)
     R["sub_G_over_U"] = boot_ratio(ts["sub_G"], ts["sub_U"], br)
+    R["motion_sub_T_over_U"] = boot_ratio(ts["motion_sub_T"], ts["motion_sub_U"], br)
+    R["motion_sub_G_over_U"] = boot_ratio(ts["motion_sub_G"], ts["motion_sub_U"], br)
+    for spp in SPPS:
+        for m in ("U", "G", "T"):
+            R[f"motion_{m}_over_camera_{m}_spp{spp}"] = boot_ratio(ts[f"motion_{m}_spp{spp}"], ts[f"camera_{m}_spp{spp}"], br)
+        R[f"motion_RAW_over_camera_RAW_spp{spp}"] = boot_ratio(ts[f"motion_RAW_spp{spp}"], ts[f"camera_RAW_spp{spp}"], br)
     for spp in SPPS:
         for kind in ("camera", "static"):
             for m in ("U", "G", "T"):
@@ -362,6 +406,13 @@ def group(X, rounds, warm, cold, sidx):
         dev[f"recon_{m}"] = summ(out)
     rec["graph_device_ms"] = dev
     rec["vram_after_breakdown"] = vram("after_breakdown")
+    nrec = {}
+    progs = (X.rt.state._frames, X.rt.state._guides) if X.scene == "sss" else (X.rt._frames, X.rt._guides)
+    for name, d in zip(("frame", "guides"), progs):
+        for k, fn in d.items():
+            nrec[f"{name}{k}"] = getattr(fn, "n_recordings", None)
+    rec["frozen_recordings"] = nrec
+    rec["motion_frames"] = X.mk
     rec["smi_after"] = smi()
     del gr, gfix, lanes, Lt, comps, low, high
     return rec

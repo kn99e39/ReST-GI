@@ -121,7 +121,10 @@ class Runtime:
         self.perm = torch.as_tensor(C.C6A.C6.shape_permutation(np.asarray(lr.ctx.G.POBJ), C.C6A.C6.CORRUPT_SEED), device=DEV)
         self.BD = self.BdD = None
         self.revision = (1, 1)                         # (geometry_rev, transport_rev); the LR3 geometry is static
-        self._frames, self._guides, self._sens = {}, {}, {}
+        self._frames, self._guides = {}, {}
+        self._sensor, self._params, self._cam_cur = None, None, None
+        self.sensor_mode = "persistent"                 # 'fresh' = WL117 pre-amendment behaviour (one sensor object per camera)
+        self._sens = {}
 
     def _corrupt(self):
         """D control table (WL116's within-object derangement of this runtime's CURRENT table rows), rebuilt after an update."""
@@ -164,10 +167,26 @@ class Runtime:
         return T
 
     def sensor(self, cam):
-        k = repr(sorted(cam.items()))
-        if k not in self._sens:
-            self._sens[k] = A.sensor(cam, self.res)
-        return self._sens[k]
+        """the camera as a frozen-program input. 'persistent' (Amendment 1): ONE perspective sensor per runtime whose to_world / x_fov
+        are set through mi.traverse for each camera record (lr3_r115.sensor's look_at / fov values), so a new camera is a new input
+        VALUE of the same object and never re-records the frozen programs; 'fresh': one lr3_r115.sensor object per camera (the
+        pre-amendment adapter; every new camera re-records). Rays are bitwise equal between the two (devcam_r117)."""
+        k = repr(sorted((a, tuple(b) if isinstance(b, (list, tuple)) else b) for a, b in cam.items()))
+        if self.sensor_mode == "fresh":
+            if k not in self._sens:
+                self._sens[k] = A.sensor(cam, self.res)
+            return self._sens[k]
+        if self._sensor is None:
+            self._sensor = A.sensor(cam, self.res)
+            self._params = mi.traverse(self._sensor)
+            self._cam_cur = k
+        elif k != self._cam_cur:
+            p = self._params
+            p["to_world"] = mi.ScalarTransform4f().look_at(origin=cam["origin"], target=cam["target"], up=cam.get("up", [0, 1, 0]))
+            p["x_fov"] = float(cam["fov_deg"])
+            p.update()
+            self._cam_cur = k
+        return self._sensor
 
     def _frame_prog(self, scene, tab, Bd, sd, sens, bb):
         """lr3_r115.LR3.frame9_dev launch statements (rt117_lr3 frame program with the camera sensor as an input)."""
@@ -213,13 +232,13 @@ class Runtime:
         lanes, key = guide_lanes(lr.ctx, scene, sens, self.res, 4, xnames, table)
         return [lanes[k] for k in sorted(lanes)] + [key]
 
-    def guides(self, cam, xnames=(), corrupt=False, frozen=True, impl="fused"):
+    def guides(self, cam, xnames=(), corrupt=False, frozen=True, impl="fused", sens=None):
         xnames = tuple(xnames)
         key = (xnames, frozen)
         if key not in self._guides:
             f = lambda scene, tab, table, sens: self._guide_prog(scene, tab, table, sens, xnames)
             self._guides[key] = E.maybe_freeze(f) if frozen else f
-        out = self._guides[key](self.lr.scene, self.lr.tabs(), self._corrupt() if corrupt else self.lr.Bd, self.sensor(cam))
+        out = self._guides[key](self.lr.scene, self.lr.tabs(), self._corrupt() if corrupt else self.lr.Bd, sens if sens is not None else self.sensor(cam))
         dr.eval(out)
         dr.sync_thread()
         W, H = self.res
