@@ -83,6 +83,24 @@ A minimal, self-contained reconstruction package. It is a copy of exactly these 
 - Set reconstruction off (RAW): the native path is unchanged.
 - To remove the code, revert the single integration commit: the change set is additive, and the runtime is untouched.
 
-## 8. Candidate eligibility
+## 8. Candidate eligibility (frozen rule; `analysis__analysis.json` → `candidate_eligibility`)
 
-Filled from the final analysis: see the worklog §Verdicts and `analysis.json` → `candidate_eligibility`.
+| component | information | execution | utility (SSS / LR3) | safety | VRAM peak (single mode) | eligible | recorded limitations (not blockers) |
+|---|---|---|---|---|---|---|---|
+| pipeline + RAW default | qualified | all tests pass | — | — | native 3.1–3.5 GB | yes | — |
+| U | qualified | pass | SUPPORTED | no new failure | 5.5 GB (1280 × 720) | **yes** | pre-existing absolute-quality limits: SSS silhouette / material bias in 2 / 6 realizations; LR3 silhouette vs R3U 1.11 |
+| G | qualified | pass | SUPPORTED | no new failure | 6.3 GB | **yes** | LR3 silhouette vs R3U 1.08 (pre-existing); G / U subsystem 1.36 / 1.67; not an increment over T |
+| T | qualified | pass | SUPPORTED | no new failure; contract C 6 / 6 | 6.7 GB | **yes** | T / U subsystem 1.55 / 1.78 (1.15 missed); on LR3 the gain is generic edir (T ≈ G) |
+| D | qualified (as R1) | pass | control only | — | as T | research control, not a user mode | — |
+
+**Readiness.**
+- The frozen readiness verdict is **INCONCLUSIVE**. UPSTREAM_SYNCHRONIZATION and NATIVE_TRANSPORT_PRESERVATION are INCONCLUSIVE for criterion-level reasons (worklog §11, §13).
+- Under the labeled post hoc readings it would be READY_FOR_REVIEW. The owner decides whether either reading is accepted.
+- No merge is proposed before that decision.
+
+**Proposed order if the owner proceeds:**
+1. Main-side interface: the camera input and the transport revision.
+2. The reconstruction package with U.
+3. G / T behind an experimental flag.
+
+Each step is followed by the focused regression of §5.

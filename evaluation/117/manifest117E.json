@@ -1,0 +1,184 @@
+{
+ "batch": "WL117 (Denoise_Reconstructor)",
+ "folder": "evaluation/117",
+ "protocol": {
+  "path": "experiments/ecro_rep117/protocol/rep117.json",
+  "frozen_commit": "9549cb36",
+  "amendments": [
+   "amendment_1 (033236c3)",
+   "amendment_2 (663e191e)"
+  ]
+ },
+ "files": {
+  "README.md": {
+   "sha256": "07a54da10542d08107a6568222b43e70b9cc8e187626318704f8a45d4a747144"
+  },
+  "analysis__analysis.json": {
+   "sha256": "5535c4188d9b3d454eabe9bb4a3cb3c6aa3b6d8d14f384e85172321c90616415",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/analysis/analysis.json",
+   "evidence_sha256_on_main": "71ea1e7a332c5ba6d7702fc529e134898a0831901afb19c6763ec3fd30d2f837",
+   "normalized": "CRLF -> LF"
+  },
+  "analysis__verdict.json": {
+   "sha256": "ef42e55c741b78ca6a6ed0ab61a7744d58b81ba37f255a522482c506b7177d69",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/analysis/verdict.json",
+   "evidence_sha256_on_main": "7b29ea56532f58f4fa850a88ae55f0cac27914c89b566d12463198662c8f64de",
+   "normalized": "CRLF -> LF"
+  },
+  "auth__auth.json": {
+   "sha256": "e1cfaa4c33dbf147ce39b528b76fbdda2cf9ea845cc8799da8c7ff054655538d",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/auth/auth.json",
+   "evidence_sha256_on_main": "7974478c575f806e31ddd2927ee157aa744c9afcb533444f9b6a79ed53dfebc1",
+   "normalized": "CRLF -> LF"
+  },
+  "contracts117.md": {
+   "sha256": "f41b821b48afad52297b5d104452f60641f5ad609fd0f2b00ef724e5ce96d371"
+  },
+  "dev__devcam_lr3.json": {
+   "sha256": "4dc1433c77ea791167e82da24b77f38149f1308841c2e4e682e99f21a9215d5e",
+   "normalized": "CRLF -> LF",
+   "label": "development check (Amendment 1), isolated copy C:/Projects/rep117/devrepo; not evidence"
+  },
+  "evidence_sha256.json": {
+   "sha256": "404610da83039865fa856633171df8dc63fabfbcc82d10229370db39c8e7bd46",
+   "normalized": "CRLF -> LF"
+  },
+  "first_frame_after_invalidation.png": {
+   "sha256": "a871601b6dd824ce76fdf141cd2e0effc8057718a3a77482afb13d8f8da8bdca"
+  },
+  "frame_breakdown.png": {
+   "sha256": "4cc671bb9aefd9b75e7e1435db0874fa3a37681c687736b36a03a2ee88f54d6b"
+  },
+  "gpu_watch_final.txt": {
+   "sha256": "a33038c3dfff7b283484ffc55dba97853b8ec26e95c57672d94c95b072d581e6",
+   "label": "nvidia-smi samples (timestamp, memory, utilization, power, SM clock, temperature)"
+  },
+  "gpu_watch_final2.txt": {
+   "sha256": "d44fbd6edbed463d8f72c4deb54ae7ef26d242bc1c0e89be97849f6eeb183fea",
+   "label": "nvidia-smi samples (timestamp, memory, utilization, power, SM clock, temperature)"
+  },
+  "gpu_watch_final4.txt": {
+   "sha256": "6834bc9f097b1b2f1843e8d40131f83a0388e9b74277ce70a8b630b662615e68",
+   "label": "nvidia-smi samples (timestamp, memory, utilization, power, SM clock, temperature)"
+  },
+  "gpu_watch_smoke.txt": {
+   "sha256": "bcc1c73b3f37630c69fe71d6d69a52ccdf28a371df0f1a17ccf571fed835caac",
+   "label": "nvidia-smi samples (timestamp, memory, utilization, power, SM clock, temperature)"
+  },
+  "images_lr3_LG01.png": {
+   "sha256": "609ce0ffcd6bda18e4f2e8dcb85634f2886c850fa0499daffa180946c7ade5f7"
+  },
+  "images_sss_E_geo1.png": {
+   "sha256": "faba5e0e1ba577dc8064c9182aef899759e8c78c243a14f2d7a71303614fa6c0"
+  },
+  "images_sss_Y00.png": {
+   "sha256": "26924dc46d573af3461f184902ba709100c0734cb566dfb398bf9186ebc8638c"
+  },
+  "information_flow.png": {
+   "sha256": "5199a54310cf7735e4af625ae6b5193f50f0a6843fad7e72ca3f3d180599882d"
+  },
+  "integration_plan117.md": {
+   "sha256": "5dac25debd6aceded137aae83c0205fe3e1b3bbcc1a98206b43b644a6bbdf5cf"
+  },
+  "native_main__main_bench117_rep.json": {
+   "sha256": "49256d007edd78794601ee3c3f13907195fddd875a198c55a660f460810bd12c",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/native_main/main_bench117_rep.json",
+   "evidence_sha256_on_main": "2596e2b1ee3ab0a451c56a1ade69c51f4497a6d3d8463fe8cc67cfd8cd8729b8",
+   "normalized": "CRLF -> LF"
+  },
+  "native_main__main_test117_lr3.json": {
+   "sha256": "2a1a774c531e54ba6bf1612c4b43e3ac83725d91e642b933e9911f409865bbd4",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/native_main/main_test117_lr3.json",
+   "evidence_sha256_on_main": "fe0c70570e5784019dd26302bb7167e3e84bc7d4b3baa49190e476899b6fa7e3",
+   "normalized": "CRLF -> LF"
+  },
+  "posthoc__rawdiag_lr3.json": {
+   "sha256": "2667ca15250317c921d78f8f6c37a68a34a16af322054ea5ef995d316b79daa1",
+   "note": "copy without the raw per-call sample arrays (*raw_ms); full file on the Main host",
+   "label": "post hoc diagnostic (descriptive; not part of the frozen mapping)"
+  },
+  "posthoc__rawdiag_lr3_mixed.json": {
+   "sha256": "8a165fab2a8c2e2c3152b47e9a801b74777aebc83ea1a211c36b1989870827ba",
+   "note": "copy without the raw per-call sample arrays (*raw_ms); full file on the Main host",
+   "label": "post hoc diagnostic (descriptive; not part of the frozen mapping)"
+  },
+  "posthoc__rawdiag_lr3_mixed_fresh.json": {
+   "sha256": "4a1730f821e50409abe44223fa30f2a07c671869600462bfc0c7a5c738909324",
+   "note": "copy without the raw per-call sample arrays (*raw_ms); full file on the Main host",
+   "label": "post hoc diagnostic (descriptive; not part of the frozen mapping)"
+  },
+  "posthoc__refs_identity_sss.json": {
+   "sha256": "df0739eee84a103d860db8a31e048b162562173931a12277f773af2374ab840a",
+   "normalized": "CRLF -> LF",
+   "label": "post hoc diagnostic (descriptive; not part of the frozen mapping)"
+  },
+  "quality_performance.png": {
+   "sha256": "42a2f543d994d94c8a81be2a358d8e23c98ea86e1a9ff5a024e0d1e436206190"
+  },
+  "refs_check_lr3.json": {
+   "sha256": "abd69d9b9f40be35c1167396658911de462936f8939db6bdf24640ec54ab14eb",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/refs_check_lr3.json",
+   "evidence_sha256_on_main": "2199087c813c5c835fb84ce7b1ee18e2754c7feba8727be51ac5e032e8e863dc",
+   "normalized": "CRLF -> LF"
+  },
+  "refs_check_sss.json": {
+   "sha256": "8c3b7428abd47f99c33d44b8d87616544d2cd7052ddb06afc60b8d3c727eb74f",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/refs_check_sss.json",
+   "evidence_sha256_on_main": "f48176bf5acde0df06b9a0fb0357711ee49363ec33a351625ee059d816289fa9",
+   "normalized": "CRLF -> LF"
+  },
+  "resolution_scaling.png": {
+   "sha256": "cf8587c46831503a98375f80528dc44bf859a8ebae1c97b3dbf0b053fdf951d6"
+  },
+  "tables.md": {
+   "sha256": "76cc3a72ae06ccd1123d65a546b4d2bdf84517fae64cd6a4c46d237cdd365dcc",
+   "normalized": "CRLF -> LF"
+  },
+  "tests__test_lr3.json": {
+   "sha256": "9ef06916e614ceb9ee5317d008a3d64eb4ee2611026bbb65476ed393f952fb8a",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/tests/test_lr3.json",
+   "evidence_sha256_on_main": "dfb2063b9927166aa29d0feacdbaf0abd56fba4da9c73338eef243a0d80e683c",
+   "normalized": "CRLF -> LF"
+  },
+  "tests__test_sss.json": {
+   "sha256": "13989fadd8cd20be25f0d41ea32621b13df0cfbdcf727689bce7baa288f1db87",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/tests/test_sss.json",
+   "evidence_sha256_on_main": "46725b3df5ca522bd8907165c34b360563974dea9b96d5d5b0b0a3a30b41869e",
+   "normalized": "CRLF -> LF"
+  },
+  "timing__timing_lr3.json": {
+   "sha256": "badf72c85370326d6e0da387b82598fb5d47c3d174f20a152648769c92afcdda",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/timing/timing_lr3.json",
+   "evidence_sha256_on_main": "14b2bd45845f9cabc273262146ae8e7d8d4f2e23549b601d55fa04a5ffe76a85",
+   "note": "copy without the raw per-call sample arrays (*raw_ms); full file on the Main host"
+  },
+  "timing__timing_lr3_contaminated_by_fresh_variant.json": {
+   "sha256": "010498b1fd347886806a0c86fe033dd902aebbf0dd4b2cd17b158b4971e9c3a5",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/timing/timing_lr3_contaminated_by_fresh_variant_attempt0.json",
+   "evidence_sha256_on_main": "af361bcbfa6648bf7a988867c010cfbbc5fc1b658ae40d07f7773985ab01d7f3",
+   "note": "copy without the raw per-call sample arrays (*raw_ms); full file on the Main host"
+  },
+  "timing__timing_lr3_fresh_sensor.json": {
+   "sha256": "d2ea4eb2917692ced074227724c3e875e1afffae3b7c7e75eac984cf9bc191ad",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/timing/timing_lr3_fresh_sensor.json",
+   "evidence_sha256_on_main": "2474d7d692a26742fb2f2e4e15236abec7daee3b5e67ad3860bedbe4f3ce054b",
+   "normalized": "CRLF -> LF"
+  },
+  "timing__timing_sss.json": {
+   "sha256": "20f0870c625449a0ede4e031ca0bfedacef96b270fe97d3e8f4d3ecbd965ec97",
+   "source_on_main": "C:/Projects/rep117/repo/results/ecro_rep117/timing/timing_sss.json",
+   "evidence_sha256_on_main": "3162133756c0a68329a368eb8071c9437558922dcf7443f77fa1a5faa1b42e96",
+   "note": "copy without the raw per-call sample arrays (*raw_ms); full file on the Main host"
+  },
+  "timing_frames.png": {
+   "sha256": "25bb8966afe1d27faf25f5f96257db50bff47f1b44b54a9bbcaa691b21f6032b"
+  },
+  "upstream__manifest117.json": {
+   "sha256": "01b9bb7bac59e157f9756d5b30a0f511afae2dd79d23683d64e67692e1166317"
+  },
+  "vram__per_candidate.json": {
+   "sha256": "2f37df922da1f4367fc1f031fd9771de0731cbc55a2ee5add265045c16505e7e",
+   "label": "post hoc per-candidate VRAM measurement (vram_r117), one process per scene / resolution / mode"
+  }
+ }
+}

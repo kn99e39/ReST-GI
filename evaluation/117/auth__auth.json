@@ -1,0 +1,597 @@
+{
+ "transport": {
+  "CAR1": {
+   "deployed_sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b",
+   "main_worktree_sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b",
+   "prefix_expected": "816f5c5d",
+   "ok": true
+  },
+  "CAR2": {
+   "deployed_sha256": "9f5d35dae608c260e3c0789efd90688c48a700b46ab2e011666dd43a8f967f56",
+   "main_worktree_sha256": "9f5d35dae608c260e3c0789efd90688c48a700b46ab2e011666dd43a8f967f56",
+   "prefix_expected": "9f5d35da",
+   "ok": true
+  },
+  "VDEN_F_10202": {
+   "deployed_sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4",
+   "main_worktree_sha256": "3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4",
+   "prefix_expected": "3efd1573",
+   "ok": true
+  }
+ },
+ "reconstruction": {
+  "sss": {
+   "U_r0": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r0.pt",
+    "sha256": "d63d910f66706be38427938024e37e211ad867899909de4a67deeafa9dffd39d",
+    "wl116a_auth_sha256": "d63d910f66706be38427938024e37e211ad867899909de4a67deeafa9dffd39d",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_r0": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r0.pt",
+    "sha256": "c281530b30615b1b595b3b26b5a29a417931527c40c8cf753199ba0a833c4a23",
+    "wl116a_auth_sha256": "c281530b30615b1b595b3b26b5a29a417931527c40c8cf753199ba0a833c4a23",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_r0": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r0.pt",
+    "sha256": "fb519f673558d09db1336873b2edafe04b3b3a338db2813ac4c6851ca42f9f28",
+    "wl116a_auth_sha256": "fb519f673558d09db1336873b2edafe04b3b3a338db2813ac4c6851ca42f9f28",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_r0": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r0.pt",
+    "sha256": "dbd0cd672cb613760597a9d29d793531615c3872e50e9029ae0f8a121a1283d5",
+    "wl116a_auth_sha256": "dbd0cd672cb613760597a9d29d793531615c3872e50e9029ae0f8a121a1283d5",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3C_r0": {
+    "path": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r0.pt",
+    "sha256": "b9c30ad0355c6bcde6e354d793b6aca42953d5f920fa61dd785b13fa4fa26e08",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_r1": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r1.pt",
+    "sha256": "572f5732dae909c2be8a914df69ab48d4446747d3755d2da9b1416fd966d55e0",
+    "wl116a_auth_sha256": "572f5732dae909c2be8a914df69ab48d4446747d3755d2da9b1416fd966d55e0",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_r1": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r1.pt",
+    "sha256": "0422345ff4e1448741993c5c05e1351ebd3237cb00c4f2e536a229a54220c787",
+    "wl116a_auth_sha256": "0422345ff4e1448741993c5c05e1351ebd3237cb00c4f2e536a229a54220c787",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_r1": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r1.pt",
+    "sha256": "fab5cecfdbb38410ca48c6660932e1e21de82d5d47f48cdfad0d814843f1ca64",
+    "wl116a_auth_sha256": "fab5cecfdbb38410ca48c6660932e1e21de82d5d47f48cdfad0d814843f1ca64",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_r1": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r1.pt",
+    "sha256": "8509a23f151c7e23dada09f17f6ced4549650c2552514cd30cd7e0a01f23b5bf",
+    "wl116a_auth_sha256": "8509a23f151c7e23dada09f17f6ced4549650c2552514cd30cd7e0a01f23b5bf",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3C_r1": {
+    "path": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r1.pt",
+    "sha256": "51836efdc5a8039df91d3fbab705545b937eee5c1c59d356679a4026f7243d61",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_r2": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r2.pt",
+    "sha256": "e64ed0e4a20ec414e82e24867c51f96dab2571dc159c1f634a4bb7ca752009c6",
+    "wl116a_auth_sha256": "e64ed0e4a20ec414e82e24867c51f96dab2571dc159c1f634a4bb7ca752009c6",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_r2": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r2.pt",
+    "sha256": "8a6c9282c4ab90da85c093bc1f5a88dcad8d4ae3f8286f81489222021f0e7bd2",
+    "wl116a_auth_sha256": "8a6c9282c4ab90da85c093bc1f5a88dcad8d4ae3f8286f81489222021f0e7bd2",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_r2": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r2.pt",
+    "sha256": "4481f4ff60b03ee0582e35b22b060b507e81eb70d09b89f741794aaec5c306db",
+    "wl116a_auth_sha256": "4481f4ff60b03ee0582e35b22b060b507e81eb70d09b89f741794aaec5c306db",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_r2": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r2.pt",
+    "sha256": "7bd878cf883a287d74c905c22ccb7006b588f89e38afc340dfd4846002087141",
+    "wl116a_auth_sha256": "7bd878cf883a287d74c905c22ccb7006b588f89e38afc340dfd4846002087141",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3C_r2": {
+    "path": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r2.pt",
+    "sha256": "fa6fa350960ee4c2932652e80e04d15bf3ffd9804b1115a0893f9d77d1a3d751",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_r3": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r3.pt",
+    "sha256": "8150357fd3d35b061b706f6bb2827e19291db1ecb128c0838b3addb8de82a317",
+    "wl116a_auth_sha256": "8150357fd3d35b061b706f6bb2827e19291db1ecb128c0838b3addb8de82a317",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_r3": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r3.pt",
+    "sha256": "73ffde567196be0e729d2b0ecd84aa9a8d652aadad6f3b107e7c372f30bffc06",
+    "wl116a_auth_sha256": "73ffde567196be0e729d2b0ecd84aa9a8d652aadad6f3b107e7c372f30bffc06",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_r3": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r3.pt",
+    "sha256": "4f518f751da195959e96d7cc7c5ca9cbe08205a520a49375c060f94ece61308a",
+    "wl116a_auth_sha256": "4f518f751da195959e96d7cc7c5ca9cbe08205a520a49375c060f94ece61308a",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_r3": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r3.pt",
+    "sha256": "b79190355a99fe8fb8686005daf33e7538f41f1064cc9dd4ca3aefadb6614ec1",
+    "wl116a_auth_sha256": "b79190355a99fe8fb8686005daf33e7538f41f1064cc9dd4ca3aefadb6614ec1",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3C_r3": {
+    "path": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r3.pt",
+    "sha256": "b94574cc181a76699eabbc72e99d8e60ebf9528a7d6bf031aa1c1b0232837556",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_r4": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r4.pt",
+    "sha256": "714bfb7879514764b7ccf33550734010a0bdcdb941e816d7377a4c03b886d53e",
+    "wl116a_auth_sha256": "714bfb7879514764b7ccf33550734010a0bdcdb941e816d7377a4c03b886d53e",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_r4": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r4.pt",
+    "sha256": "6e72aafbc5fa90dca921025660725688f7008a39f41c2f08f1ec0d33f92d79ff",
+    "wl116a_auth_sha256": "6e72aafbc5fa90dca921025660725688f7008a39f41c2f08f1ec0d33f92d79ff",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_r4": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r4.pt",
+    "sha256": "a0dbf811e70a578ba1ab78561d86ee0f1456fbda0e7598217a908bcb128d5f90",
+    "wl116a_auth_sha256": "a0dbf811e70a578ba1ab78561d86ee0f1456fbda0e7598217a908bcb128d5f90",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_r4": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r4.pt",
+    "sha256": "11a91790d3ed4b887a169f39233250fe850d5f92ec22b800a87041e15e459a7d",
+    "wl116a_auth_sha256": "11a91790d3ed4b887a169f39233250fe850d5f92ec22b800a87041e15e459a7d",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3C_r4": {
+    "path": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r4.pt",
+    "sha256": "25398814f2abc94b716a6e9669fef7384870f72552674d9fd23f27b3b7915cbd",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_r5": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_r5.pt",
+    "sha256": "bd2ce0428ba37cd406fb60244af123779a03d5deaa45c91be5413d87e646cfad",
+    "wl116a_auth_sha256": "bd2ce0428ba37cd406fb60244af123779a03d5deaa45c91be5413d87e646cfad",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_r5": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_r5.pt",
+    "sha256": "7e8c2d087b263b829d928d87fa382ee514790d63b317d124a3fbd785aafb1ea9",
+    "wl116a_auth_sha256": "7e8c2d087b263b829d928d87fa382ee514790d63b317d124a3fbd785aafb1ea9",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_r5": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_r5.pt",
+    "sha256": "04d0116ebe10b5117ccb5d55a0826ad0b2a26a3e6a02eeb368e79db03e649579",
+    "wl116a_auth_sha256": "04d0116ebe10b5117ccb5d55a0826ad0b2a26a3e6a02eeb368e79db03e649579",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_r5": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_r5.pt",
+    "sha256": "436252c16bba60bc70ee4fdc87b3ce3899f3df8747dad974e57efd632128525a",
+    "wl116a_auth_sha256": "436252c16bba60bc70ee4fdc87b3ce3899f3df8747dad974e57efd632128525a",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3C_r5": {
+    "path": "C:\\Projects\\rep114\\repo\\results\\ecro_rep114\\models\\R3C_r5.pt",
+    "sha256": "7f78c0174766b6871eaa34e520a087c5fcdbee48ab0f409e063a92dcf91bb142",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   }
+  },
+  "lr3": {
+   "U_LR3_r0": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r0.pt",
+    "sha256": "4e4b048d73832f3f2dfcf9a20bb5834f44b0c664644c64023706ceb7ab7d1a15",
+    "wl116a_auth_sha256": "4e4b048d73832f3f2dfcf9a20bb5834f44b0c664644c64023706ceb7ab7d1a15",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_LR3_r0": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r0.pt",
+    "sha256": "8e8407fcc86a95a6488a3d6b3121c597c703d3fd5574a71cce77702e9f89a86b",
+    "wl116a_auth_sha256": "8e8407fcc86a95a6488a3d6b3121c597c703d3fd5574a71cce77702e9f89a86b",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_LR3_r0": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r0.pt",
+    "sha256": "6814260e8b2f4042150c5fddc888c8aaf0c3405737691007f0e36f0fe293d6c6",
+    "wl116a_auth_sha256": "6814260e8b2f4042150c5fddc888c8aaf0c3405737691007f0e36f0fe293d6c6",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_LR3_r0": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r0.pt",
+    "sha256": "ca05393ea4d380f084be40f6f2fc0269eb762ba5ae00ad7c82f4bd81617754f5",
+    "wl116a_auth_sha256": "ca05393ea4d380f084be40f6f2fc0269eb762ba5ae00ad7c82f4bd81617754f5",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3U_LR3_r0": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r0.pt",
+    "sha256": "3332b11e2f8da1ec3027932a30d694ba466fec3a1afb4f8c23c518986cdc5261",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_LR3_r1": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r1.pt",
+    "sha256": "910cb361a63f97e9b6b3e09469cefb6b6201013c905103d0c98a9967ff13bb86",
+    "wl116a_auth_sha256": "910cb361a63f97e9b6b3e09469cefb6b6201013c905103d0c98a9967ff13bb86",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_LR3_r1": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r1.pt",
+    "sha256": "ac4c4b6b1be34d4755df43238884ce525dfae523f0f78c0a37462e979a8aa4f6",
+    "wl116a_auth_sha256": "ac4c4b6b1be34d4755df43238884ce525dfae523f0f78c0a37462e979a8aa4f6",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_LR3_r1": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r1.pt",
+    "sha256": "8271a37bdc9d03c2e937b563520784afba32ac7ea32a0d24fa5a710f79d34e02",
+    "wl116a_auth_sha256": "8271a37bdc9d03c2e937b563520784afba32ac7ea32a0d24fa5a710f79d34e02",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_LR3_r1": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r1.pt",
+    "sha256": "5890f787d4395f4e8e51674bc4a45ef3c28c0c864eac7207e644af79dc2012cc",
+    "wl116a_auth_sha256": "5890f787d4395f4e8e51674bc4a45ef3c28c0c864eac7207e644af79dc2012cc",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3U_LR3_r1": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r1.pt",
+    "sha256": "550671f78261013b7f583d69278bc956afdc365b0dd193a716eadc8e4547f7a7",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_LR3_r2": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r2.pt",
+    "sha256": "d2c49262a5fa775914a1c00ad74dee63a1625d964672bc8b5f1f09e7bebdffb2",
+    "wl116a_auth_sha256": "d2c49262a5fa775914a1c00ad74dee63a1625d964672bc8b5f1f09e7bebdffb2",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_LR3_r2": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r2.pt",
+    "sha256": "0f29a414b8db0bee83b53ee709cb4904e50e3a7fc32debfc638efedf2de3bebb",
+    "wl116a_auth_sha256": "0f29a414b8db0bee83b53ee709cb4904e50e3a7fc32debfc638efedf2de3bebb",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_LR3_r2": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r2.pt",
+    "sha256": "3aeefea496d098d3ab1fb0e79246d031725849218ec81fcdfa184f6e49ae88e5",
+    "wl116a_auth_sha256": "3aeefea496d098d3ab1fb0e79246d031725849218ec81fcdfa184f6e49ae88e5",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_LR3_r2": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r2.pt",
+    "sha256": "01034c7f74cff0246c30cba84a02de149689650de5f4ae68ee244b73ca6fddcc",
+    "wl116a_auth_sha256": "01034c7f74cff0246c30cba84a02de149689650de5f4ae68ee244b73ca6fddcc",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3U_LR3_r2": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r2.pt",
+    "sha256": "b1ff49d119ae5011ace4fc24516b91fac46fd1670da2ffae4cef0249492763f1",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_LR3_r3": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r3.pt",
+    "sha256": "9d07f202785496fe792b207702082219a4f01788079a37fe42769298c3ba7098",
+    "wl116a_auth_sha256": "9d07f202785496fe792b207702082219a4f01788079a37fe42769298c3ba7098",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_LR3_r3": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r3.pt",
+    "sha256": "1b07b91b0816c16fa751378c4cad9d617e202c686359dcfd09b43e38eb18acc7",
+    "wl116a_auth_sha256": "1b07b91b0816c16fa751378c4cad9d617e202c686359dcfd09b43e38eb18acc7",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_LR3_r3": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r3.pt",
+    "sha256": "9db1887625e38fdacd9ebd18cb0a8b34c872bd649c47de8512405297860bb034",
+    "wl116a_auth_sha256": "9db1887625e38fdacd9ebd18cb0a8b34c872bd649c47de8512405297860bb034",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_LR3_r3": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r3.pt",
+    "sha256": "03b0c6e561890726d8a03cbb1eb2a56790b6deb776c548be6c356733b28e9c2a",
+    "wl116a_auth_sha256": "03b0c6e561890726d8a03cbb1eb2a56790b6deb776c548be6c356733b28e9c2a",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3U_LR3_r3": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r3.pt",
+    "sha256": "c2dd6120c2971c22c5f5b364b000adcf54b1f19925c822c7ef8519b9706be7c1",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_LR3_r4": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r4.pt",
+    "sha256": "c2d2122f99cb1f0904170c1dd7572c5911051ae5558d488ded3bb9d095078914",
+    "wl116a_auth_sha256": "c2d2122f99cb1f0904170c1dd7572c5911051ae5558d488ded3bb9d095078914",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_LR3_r4": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r4.pt",
+    "sha256": "b25430175a875b9d89f4a90889fc6b423e60b8bde31757611c6e0869c17d101d",
+    "wl116a_auth_sha256": "b25430175a875b9d89f4a90889fc6b423e60b8bde31757611c6e0869c17d101d",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_LR3_r4": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r4.pt",
+    "sha256": "c7a7a6d88320b004f3ca180eb93e594c58bc3f265078af8bb8032c9147887e5d",
+    "wl116a_auth_sha256": "c7a7a6d88320b004f3ca180eb93e594c58bc3f265078af8bb8032c9147887e5d",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_LR3_r4": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r4.pt",
+    "sha256": "eb51814d5d56f309c35745d845ee20385537b7b671e1f607334078ce06d0984b",
+    "wl116a_auth_sha256": "eb51814d5d56f309c35745d845ee20385537b7b671e1f607334078ce06d0984b",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3U_LR3_r4": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r4.pt",
+    "sha256": "af79477b487ab7cb0adabe957a7c630d252b6eb55a1d30586fd95d6108263b19",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   },
+   "U_LR3_r5": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\U_LR3_r5.pt",
+    "sha256": "c4a672d5695421089e982c400305b9985df6be4ab92bf2f8fb9f73fcaea9f32f",
+    "wl116a_auth_sha256": "c4a672d5695421089e982c400305b9985df6be4ab92bf2f8fb9f73fcaea9f32f",
+    "log_sha256": null,
+    "ok": true
+   },
+   "G_LR3_r5": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\G_LR3_r5.pt",
+    "sha256": "60f8ef46ebc629db2c5ef96cdd6567f753a15419f28097215e44cb03b54d77ad",
+    "wl116a_auth_sha256": "60f8ef46ebc629db2c5ef96cdd6567f753a15419f28097215e44cb03b54d77ad",
+    "log_sha256": null,
+    "ok": true
+   },
+   "T_LR3_r5": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\T_LR3_r5.pt",
+    "sha256": "dfe9faf3e96446eda7b4aaecd02709edf26b4c1895550eae31852473b353b5b6",
+    "wl116a_auth_sha256": "dfe9faf3e96446eda7b4aaecd02709edf26b4c1895550eae31852473b353b5b6",
+    "log_sha256": null,
+    "ok": true
+   },
+   "D_LR3_r5": {
+    "path": "C:\\Projects\\rep116\\repo\\results\\ecro_rep116\\models\\D_LR3_r5.pt",
+    "sha256": "ef55f250582084ff92e4930eadc40849d44470a9ab132886b7e49a0103e679de",
+    "wl116a_auth_sha256": "ef55f250582084ff92e4930eadc40849d44470a9ab132886b7e49a0103e679de",
+    "log_sha256": null,
+    "ok": true
+   },
+   "R3U_LR3_r5": {
+    "path": "C:\\Projects\\rep115\\repo\\results\\ecro_rep115\\models\\R3U_LR3_r5.pt",
+    "sha256": "fd5c57722d698184a31b89900b9c764be6b2a082aad2145c4a15f5bdc0621b96",
+    "wl116a_auth_sha256": null,
+    "log_sha256": null,
+    "ok": true
+   }
+  }
+ },
+ "runtime_files": {
+  "analyze117.py": {
+   "deployed": "f5bd238201563d2cc43db8dde345ca6f5a39796ea57d710357d9beafdfdb8b0e",
+   "main_worktree": "f5bd238201563d2cc43db8dde345ca6f5a39796ea57d710357d9beafdfdb8b0e",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "bench117.py": {
+   "deployed": "54f504a4312622dd0d718134b22aab7a573c8a9de39bdc685f8a9d699ff0374d",
+   "main_worktree": "54f504a4312622dd0d718134b22aab7a573c8a9de39bdc685f8a9d699ff0374d",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "bench117_lr3.py": {
+   "deployed": "5d93fc2619f0191484b3d500d5136d9cbf835d3703779e165dae12605856cc40",
+   "main_worktree": "18a151066dfd371c7a8db3a220c8f422bf6a11f4a4f0b38bc46649a99ca1902b",
+   "equal_bytes": false,
+   "equal": true
+  },
+  "bench117_rep.py": {
+   "deployed": "d3e130e7b81067e677f9e8511c5ec1c39372f302ede5cd8e251b6269d13ba349",
+   "main_worktree": "eb5011fa5924cf5a228829f0a2335eed2f300cda2ef4cca701747482c71087ff",
+   "equal_bytes": false,
+   "equal": true
+  },
+  "chain117.sh": {
+   "deployed": "cf4fcc41017dbaf1068885f126f100bcbc997c18f61bbbecf6d030df0985254f",
+   "main_worktree": "cf4fcc41017dbaf1068885f126f100bcbc997c18f61bbbecf6d030df0985254f",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "deploy117.sh": {
+   "deployed": "1076136a20ef5384fcdcf0d0563a3708704ffc881ce4d0b3891da4062782e645",
+   "main_worktree": "1076136a20ef5384fcdcf0d0563a3708704ffc881ce4d0b3891da4062782e645",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "deploy117_local.sh": {
+   "deployed": "c5f9d51d17d0282eeb641045a57a226da41e5430e1fef7107154ddacd7926c06",
+   "main_worktree": "c5f9d51d17d0282eeb641045a57a226da41e5430e1fef7107154ddacd7926c06",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "diag117_relation.py": {
+   "deployed": "136c47b9c3c4d10e4c4cca0ac4f78a36a8d32158fd61c3f195aa04f8b5c923d2",
+   "main_worktree": "136c47b9c3c4d10e4c4cca0ac4f78a36a8d32158fd61c3f195aa04f8b5c923d2",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "diag117_source.py": {
+   "deployed": "bfba53acb38d7043d15a4007b50701530cadc37199786fbdaea325747b4fde53",
+   "main_worktree": "bfba53acb38d7043d15a4007b50701530cadc37199786fbdaea325747b4fde53",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "env117.py": {
+   "deployed": "baae9597784a65aa4ec295af4d1e3c73a5f220b36b83ea8d83d05417e37b8bb0",
+   "main_worktree": "baae9597784a65aa4ec295af4d1e3c73a5f220b36b83ea8d83d05417e37b8bb0",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "fig117.py": {
+   "deployed": "aa1ab6d9ddab5131acd20c0723ee58f103190fd1b1051857f98096d5176a070d",
+   "main_worktree": "aa1ab6d9ddab5131acd20c0723ee58f103190fd1b1051857f98096d5176a070d",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "figdata117.py": {
+   "deployed": "c35c67caf5c29ef66732f4c3d17a0e5bd1f6e64d2eb40655f48b4bf20ff56a06",
+   "main_worktree": "c35c67caf5c29ef66732f4c3d17a0e5bd1f6e64d2eb40655f48b4bf20ff56a06",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "gen117.py": {
+   "deployed": "e7ed1f3069a62011d13d768ee93834c600236ab9ff1a301bff7a48f22f83dbca",
+   "main_worktree": "64d175c23c3f3259ce6ccb8ec31c1a0651baa3f6bf5f6261610c01398dc12a76",
+   "equal_bytes": false,
+   "equal": true
+  },
+  "package117.py": {
+   "deployed": "21516986507edb9c34e7467d0e8d25198921f16d1b929cfad0c53438c2076390",
+   "main_worktree": "21516986507edb9c34e7467d0e8d25198921f16d1b929cfad0c53438c2076390",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "prof117_lr3.py": {
+   "deployed": "962326218bf955dca52e0e335e0be6d75697627c0ccfbdecadb1495c15929732",
+   "main_worktree": "962326218bf955dca52e0e335e0be6d75697627c0ccfbdecadb1495c15929732",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "rt117_lr3.py": {
+   "deployed": "9163b3f2839859a576a49d8420223f664e8c9a0881b0c27d1041c804d7f088e7",
+   "main_worktree": "9163b3f2839859a576a49d8420223f664e8c9a0881b0c27d1041c804d7f088e7",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "rt117_rep.py": {
+   "deployed": "9263f138de1df64cde7f1e9aeedae8460c098f7469022a6a5d83a7e13072c340",
+   "main_worktree": "8f08ace798b2c0d9e9d8d1c97cd0618e1fd9814fd683e8ea75cd3977698673da",
+   "equal_bytes": false,
+   "equal": true
+  },
+  "rt117_sss.py": {
+   "deployed": "59bf6fd965c5bf6032d17375dec055f6123666569bac0dbd5eeef1fde1c91a19",
+   "main_worktree": "59bf6fd965c5bf6032d17375dec055f6123666569bac0dbd5eeef1fde1c91a19",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "run_b117.py": {
+   "deployed": "b2eb0cb8be0b5dc0b8dc4a91425ea4f0550ff4c020cca01098499e3498ab9c85",
+   "main_worktree": "e3829fb0aa0b32ad787056a92cca7593a9249da635102aae8701933ab61e8449",
+   "equal_bytes": false,
+   "equal": true
+  },
+  "test117_compile.py": {
+   "deployed": "dc7ad79133fa4ee9164ed126dd240f6e7d9d54a321691d93a7e38bd1307cd28c",
+   "main_worktree": "36f2b519b94d6da51349997daa7e0629fc36931bde43233b50d1b8e1cd04792c",
+   "equal_bytes": false,
+   "equal": true
+  },
+  "test117_lr3.py": {
+   "deployed": "e58e5c6215645ed61d2c3e863eadadac495de13ee65ed1b317390faed0a6b7a2",
+   "main_worktree": "ec10b5f728a821853cc7497443d2df0fe01d64a3271d4ccb29210fc7f5d97cb0",
+   "equal_bytes": false,
+   "equal": true
+  },
+  "venv_sitecustomize.py": {
+   "deployed": "783e2c363a80fd3ad32a57fc9fef72664fece88f483c6321bb11f1c7ca2da344",
+   "main_worktree": "783e2c363a80fd3ad32a57fc9fef72664fece88f483c6321bb11f1c7ca2da344",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "protocol/wl117.json": {
+   "deployed": "afe803d15a6de3e09f8b8ce72f691ef427a3e8e8bd048e87d1c9418a82fe8e8c",
+   "main_worktree": "afe803d15a6de3e09f8b8ce72f691ef427a3e8e8bd048e87d1c9418a82fe8e8c",
+   "equal_bytes": true,
+   "equal": true
+  },
+  "protocol/wl117_amendment1.json": {
+   "deployed": "51d4e297b92292b643589328161ef2cd26edbc06c8a613b75e3d798c107f9227",
+   "main_worktree": "c7d446480db85952d6f946d3cf988518855636b6c803a320e1212ba016875ac2",
+   "equal_bytes": false,
+   "equal": true
+  }
+ },
+ "transport_ok": true,
+ "reconstruction_ok": true,
+ "runtime_files_equal_main_worktree": true
+}

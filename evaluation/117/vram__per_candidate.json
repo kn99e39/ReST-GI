@@ -1,0 +1,242 @@
+{
+ "lr3_1280x720_G": {
+  "scene": "lr3",
+  "res": [
+   1280,
+   720
+  ],
+  "mode": "G",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 1.55027870000049,
+  "smi_end_mb": 6736,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 4596.0,
+  "process_footprint_mb": 6339
+ },
+ "lr3_1280x720_RAW": {
+  "scene": "lr3",
+  "res": [
+   1280,
+   720
+  ],
+  "mode": "RAW",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 0.5633647000067867,
+  "smi_end_mb": 3546,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2522.0,
+  "process_footprint_mb": 3149
+ },
+ "lr3_1280x720_T": {
+  "scene": "lr3",
+  "res": [
+   1280,
+   720
+  ],
+  "mode": "T",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 1.6357086000061827,
+  "smi_end_mb": 7052,
+  "torch_max_allocated_mb": 1822.95263671875,
+  "torch_max_reserved_mb": 4656.0,
+  "process_footprint_mb": 6655
+ },
+ "lr3_1280x720_U": {
+  "scene": "lr3",
+  "res": [
+   1280,
+   720
+  ],
+  "mode": "U",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 1.1549233999976423,
+  "smi_end_mb": 5942,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 4058.0,
+  "process_footprint_mb": 5545
+ },
+ "lr3_512x512_G": {
+  "scene": "lr3",
+  "res": [
+   512,
+   512
+  ],
+  "mode": "G",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 0.9956287999957567,
+  "smi_end_mb": 4316,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2880.0,
+  "process_footprint_mb": 3919
+ },
+ "lr3_512x512_RAW": {
+  "scene": "lr3",
+  "res": [
+   512,
+   512
+  ],
+  "mode": "RAW",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 0.4368828000006033,
+  "smi_end_mb": 3470,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2522.0,
+  "process_footprint_mb": 3073
+ },
+ "lr3_512x512_T": {
+  "scene": "lr3",
+  "res": [
+   512,
+   512
+  ],
+  "mode": "T",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 1.0207190999935847,
+  "smi_end_mb": 4402,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2902.0,
+  "process_footprint_mb": 4005
+ },
+ "lr3_512x512_U": {
+  "scene": "lr3",
+  "res": [
+   512,
+   512
+  ],
+  "mode": "U",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 0.8256937999976799,
+  "smi_end_mb": 4130,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2758.0,
+  "process_footprint_mb": 3733
+ },
+ "lr3_640x360_G": {
+  "scene": "lr3",
+  "res": [
+   640,
+   360
+  ],
+  "mode": "G",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 0.9706988999969326,
+  "smi_end_mb": 4270,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2834.0,
+  "process_footprint_mb": 3873
+ },
+ "lr3_640x360_RAW": {
+  "scene": "lr3",
+  "res": [
+   640,
+   360
+  ],
+  "mode": "RAW",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 0.43144100000790786,
+  "smi_end_mb": 3470,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2522.0,
+  "process_footprint_mb": 3073
+ },
+ "lr3_640x360_T": {
+  "scene": "lr3",
+  "res": [
+   640,
+   360
+  ],
+  "mode": "T",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 0.9945433999964735,
+  "smi_end_mb": 4358,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2858.0,
+  "process_footprint_mb": 3961
+ },
+ "lr3_640x360_U": {
+  "scene": "lr3",
+  "res": [
+   640,
+   360
+  ],
+  "mode": "U",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3418,
+  "session_s": 0.7616266999975778,
+  "smi_end_mb": 4112,
+  "torch_max_allocated_mb": 1768.6171875,
+  "torch_max_reserved_mb": 2740.0,
+  "process_footprint_mb": 3715
+ },
+ "sss_512x512_G": {
+  "scene": "sss",
+  "res": [
+   512,
+   512
+  ],
+  "mode": "G",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3912,
+  "session_s": 2.4474425000080373,
+  "smi_end_mb": 3404,
+  "torch_max_allocated_mb": 2235.06884765625,
+  "torch_max_reserved_mb": 3170.0,
+  "process_footprint_mb": 3007
+ },
+ "sss_512x512_RAW": {
+  "scene": "sss",
+  "res": [
+   512,
+   512
+  ],
+  "mode": "RAW",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3912,
+  "session_s": 1.9942524999933084,
+  "smi_end_mb": 3914,
+  "torch_max_allocated_mb": 2235.06884765625,
+  "torch_max_reserved_mb": 2796.0,
+  "process_footprint_mb": 3517
+ },
+ "sss_512x512_T": {
+  "scene": "sss",
+  "res": [
+   512,
+   512
+  ],
+  "mode": "T",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3912,
+  "session_s": 2.497004200005904,
+  "smi_end_mb": 3472,
+  "torch_max_allocated_mb": 2235.06884765625,
+  "torch_max_reserved_mb": 3178.0,
+  "process_footprint_mb": 3075
+ },
+ "sss_512x512_U": {
+  "scene": "sss",
+  "res": [
+   512,
+   512
+  ],
+  "mode": "U",
+  "smi_baseline_mb": 397,
+  "smi_after_runtime_mb": 3912,
+  "session_s": 2.371597199991811,
+  "smi_end_mb": 3274,
+  "torch_max_allocated_mb": 2235.06884765625,
+  "torch_max_reserved_mb": 3102.0,
+  "process_footprint_mb": 2877
+ }
+}

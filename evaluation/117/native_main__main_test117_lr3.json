@@ -1,0 +1,138 @@
+{
+ "versions": {
+  "mitsuba": "3.9.1",
+  "drjit": "1.5.0",
+  "freeze": true,
+  "mi_dir": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101",
+  "torch": "2.8.0+cu128",
+  "cuda_torch": "12.8",
+  "numpy": "1.26.4",
+  "python": "3.11.9",
+  "host": "\uc288\ubc1c\ucef4\ud4e8\ud130",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "vram_gib": 15.92,
+  "cc": "12.0",
+  "tf32_matmul": false,
+  "nvidia_smi": "610.88, 0 %, 668 MiB"
+ },
+ "ckpt": "C:\\Projects\\rep117\\repo\\results\\ecro_lr3_114c\\server\\VDEN\\F_10202\\model.pt",
+ "tolerances": {
+  "geometry_abs": 1e-06,
+  "relation_mismatch_frac": 0.0001,
+  "source_max_rel": 1e-05,
+  "factor_rel_l1": 1e-05,
+  "table_rel_l1": 0.0001,
+  "table_max_rel": 0.01,
+  "superposition_rel_l1": 1e-05,
+  "frame_mean_rel": 0.0001,
+  "note": "WL101 tolerances where they exist (state mismatch 1e-4, table rel L1 1e-4 / max rel 1e-2, source max rel 1e-5, frame mean rel 1e-4); new: factors rel L1 1e-5, superposition 1e-5, geometry 1e-6 m. max_rel uses a denominator floor of 1e-6 x max|reference| (near-zero entries). Floating-point reduction-order differences are legitimate within these tolerances; bitwise identity is reported where it holds"
+ },
+ "T1_geometry": {
+  "pc": 9.009596624309779e-09,
+  "pn": 1.8027188308789022e-07,
+  "pt": 6.835832708218526e-08,
+  "parea": 1.1180599709947892e-09,
+  "pmat_equal": true,
+  "N": 8051,
+  "shapes": 25
+ },
+ "T1_pass": true,
+ "T2_relation_mismatch_vs_npz": 0.0,
+ "T2_pass": true,
+ "T3_source_maxrel_vs_wl114c": 1.0,
+ "T3_source_rel_l1_vs_wl114c": 0.00016842052973311362,
+ "T3_source_maxrel_vs_eager_numpy": 0.0,
+ "T3_pass": false,
+ "T4_table_B2_vs_wl114c": {
+  "rel_l1": 3.934114322454157e-06,
+  "max_rel": 0.0005716827646428577
+ },
+ "T4_factors_B3_vs_B2": {
+  "c": {
+   "rel_l1": 3.746153767369989e-07,
+   "max_rel": 2.651467681839482e-05
+  },
+  "a": {
+   "rel_l1": 1.865769054291335e-07,
+   "max_rel": 4.39852285920674e-05
+  },
+  "Q": {
+   "rel_l1": 8.731724160224531e-07,
+   "max_rel": 2.7707288161217867e-05
+  },
+  "P": {
+   "rel_l1": 4.356999915756527e-07,
+   "max_rel": 4.103695609783519e-05
+  }
+ },
+ "T4_table_B3_vs_B2": {
+  "rel_l1": 1.2677659721985218e-07,
+  "max_rel": 3.3215668688331255e-05
+ },
+ "T4_pass": true,
+ "T5_graph_vs_nograph": {
+  "rel_l1": 9.229052094653118e-08,
+  "max_rel": 1.9520496118439905e-05
+ },
+ "T5_apply_graph_vs_nograph": {
+  "rel_l1": 9.229052094653118e-08,
+  "max_rel": 1.9520496118439905e-05
+ },
+ "T5_graph_full_recompute_vs_nograph": {
+  "rel_l1": 9.315034003641868e-08,
+  "max_rel": 2.4866599921382454e-05
+ },
+ "T5_pass": true,
+ "T6_zero_source_max_abs": 0.0,
+ "T6_superposition_rel_l1": 7.913665026702366e-08,
+ "T6_min_value": 3.7434824391811145e-15,
+ "T6_pass": true,
+ "T7_frozen_vs_eager_component_mean_rel": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0
+ ],
+ "T7_B3_vs_B2_component_mean_rel": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  3.4975844109830234e-08,
+  6.82447791611196e-08,
+  4.053530922032422e-08
+ ],
+ "T7_frozen_vs_eager_pixel_max_abs": 0.0,
+ "T7_pass": true,
+ "T8_readout_vs_wl114c": {
+  "h0": {
+   "component_mean_rel": {
+    "e1": 0.0013782356044775845,
+    "e2": 0.00010779133792260254,
+    "hl": 0.0001106331868989674
+   },
+   "gi_pixel_rmse_rel": 0.0033091919030994177,
+   "gi_pixel_max_abs": 0.0502086877822876,
+   "readout_s": 0.1952735999948345
+  },
+  "h1": {
+   "component_mean_rel": {
+    "e1": 0.001383042110644439,
+    "e2": 0.00010246209908060244,
+    "hl": 0.0001169992410325893
+   },
+   "gi_pixel_rmse_rel": 0.0033126412890851498,
+   "gi_pixel_max_abs": 0.10396265983581543,
+   "readout_s": 0.18111800000770018
+  }
+ },
+ "T8_pass": false,
+ "all_pass": false
+}
