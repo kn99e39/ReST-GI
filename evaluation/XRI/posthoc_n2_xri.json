@@ -1,0 +1,142 @@
+{
+ "label": "POST HOC analysis correction (frozen output preserved)",
+ "same_pass_fail": true,
+ "inherited_failures": [
+  "T3_pass",
+  "T8_pass"
+ ],
+ "new_failures": [],
+ "T3": {
+  "T3_source_rel_l1_vs_wl114c": {
+   "A": 0.00016842052973311362,
+   "C": 0.00016842052973311362,
+   "equal": true
+  },
+  "T3_source_maxrel_vs_wl114c": {
+   "A": 1.0,
+   "C": 1.0,
+   "equal": true
+  },
+  "T3_source_maxrel_vs_eager_numpy": {
+   "A": 0.0,
+   "C": 0.0,
+   "equal": true
+  }
+ },
+ "T8": {
+  "h0.e1": {
+   "A": 0.0013782356044775845,
+   "C": 0.0013782356044775845,
+   "rule": "exact",
+   "ok": true
+  },
+  "h0.e2": {
+   "A": 0.00010779133792260254,
+   "C": 0.00010779133792260254,
+   "rule": "exact",
+   "ok": true
+  },
+  "h0.hl": {
+   "A": 0.00011063442704828397,
+   "C": 0.00011063215019491146,
+   "rel_diff": 2.05799716530675e-05,
+   "rule": "relative <= 0.0001 (frozen frame class; native repeat not bitwise)",
+   "ok": true
+  },
+  "h0.gi_pixel_rmse_rel": {
+   "A": 0.0033091900404542685,
+   "C": 0.003309191670268774,
+   "rel_diff": 4.925116072673042e-07,
+   "rule": "relative <= 0.0001 (frozen frame class; native repeat not bitwise)",
+   "ok": true
+  },
+  "h0.gi_pixel_max_abs": {
+   "A": 0.05020862817764282,
+   "C": 0.0502086877822876,
+   "rel_diff": 1.1871394805789916e-06,
+   "rule": "relative <= 0.0001 (frozen frame class; native repeat not bitwise)",
+   "ok": true
+  },
+  "h0.readout_s": {
+   "A": 0.2239501999993081,
+   "C": 0.2255823000014061,
+   "rule": "excluded (wall-clock time)"
+  },
+  "h1.e1": {
+   "A": 0.001383042110644439,
+   "C": 0.001383042110644439,
+   "rule": "exact",
+   "ok": true
+  },
+  "h1.e2": {
+   "A": 0.00010246209908060244,
+   "C": 0.00010246209908060244,
+   "rule": "exact",
+   "ok": true
+  },
+  "h1.hl": {
+   "A": 0.00011700039580153643,
+   "C": 0.00011699804314968532,
+   "rel_diff": 2.0108067455623018e-05,
+   "rule": "relative <= 0.0001 (frozen frame class; native repeat not bitwise)",
+   "ok": true
+  },
+  "h1.gi_pixel_rmse_rel": {
+   "A": 0.003312639892101288,
+   "C": 0.0033126412890851498,
+   "rel_diff": 4.2171316757194426e-07,
+   "rule": "relative <= 0.0001 (frozen frame class; native repeat not bitwise)",
+   "ok": true
+  },
+  "h1.gi_pixel_max_abs": {
+   "A": 0.10396260023117065,
+   "C": 0.10396265983581543,
+   "rel_diff": 5.733277605875005e-07,
+   "rule": "relative <= 0.0001 (frozen frame class; native repeat not bitwise)",
+   "ok": true
+  },
+  "h1.readout_s": {
+   "A": 0.21132749999924272,
+   "C": 0.20980380000037258,
+   "rule": "excluded (wall-clock time)"
+  }
+ },
+ "N1_T8_arrays_frozen_rule": {
+  "T8_h0_e1": true,
+  "T8_h0_e2": true,
+  "T8_h0_hl": true,
+  "T8_h1_e1": true,
+  "T8_h1_e2": true,
+  "T8_h1_hl": true
+ },
+ "bench117_rep": {
+  "A_ok": true,
+  "C_ok": true,
+  "frame_A_vs_C_bitwise": true
+ },
+ "N2_corrected_ok": true,
+ "verdict_frozen": {
+  "NATIVE_TRANSPORT_PRESERVATION": "NOT_SUPPORTED",
+  "RECONSTRUCTION_PRESERVATION": "QUALIFIED",
+  "ACTIVATION_CACHE_RESOURCE_CONTRACT": "QUALIFIED",
+  "RAW_OVERHEAD_LR3_640x360_1spp_1p05_CONTRACT": "QUALIFIED",
+  "INTEGRATION_OVERHEAD": {
+   "lr3": "NOT_MATERIAL",
+   "sss": "NOT_MATERIAL"
+  },
+  "push_gate": false,
+  "PRODUCTION_ADOPTION": "NOT_DECIDED"
+ },
+ "verdict_corrected": {
+  "NATIVE_TRANSPORT_PRESERVATION": "QUALIFIED",
+  "RECONSTRUCTION_PRESERVATION": "QUALIFIED",
+  "ACTIVATION_CACHE_RESOURCE_CONTRACT": "QUALIFIED",
+  "RAW_OVERHEAD_LR3_640x360_1spp_1p05_CONTRACT": "QUALIFIED",
+  "INTEGRATION_OVERHEAD": {
+   "lr3": "NOT_MATERIAL",
+   "sss": "NOT_MATERIAL"
+  },
+  "push_gate": true,
+  "PRODUCTION_ADOPTION": "NOT_DECIDED"
+ }
+}

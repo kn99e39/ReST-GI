@@ -1,0 +1,192 @@
+{
+ "note": "reviewer copies of the XRI evidence (Main host C:/Projects/recon_xri/out); every raw file's sha256 is in analysis__evidence_sha256_xri.json",
+ "files": {
+  "analysis__analysis_xri.json": {
+   "source": "C:/Projects/recon_xri/out/analysis/analysis_xri.json",
+   "sha256": "80ee2185304207162a26d8cf67b00b1d177aec5f2010e3d6984ba8e105e77e00",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "03c433f34f62feda7cededbc13377f0509038f602b51f20819aee21c39a03f29"
+  },
+  "analysis__evidence_sha256_xri.json": {
+   "source": "C:/Projects/recon_xri/out/analysis/evidence_sha256_xri.json",
+   "sha256": "9d7c3db4d31d4dfb21b963d964e9d523f320c2958f753fde6f984c8dfae61fa5",
+   "equals_main_host_evidence_sha256": null,
+   "sha256_lf_normalized": "8f8ebd82c523cd017080a881a8846d51235ffc8767898bf2e3f480493fa4323f"
+  },
+  "analysis__verdict_xri.json": {
+   "source": "C:/Projects/recon_xri/out/analysis/verdict_xri.json",
+   "sha256": "b24b15843a9ccd3cbe4d83f88c06c0ae62e775d51c516ddd938e9383011f2c6c",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "03c153ee83adde195030daccbadb6156ab2af7b0232f07cfa7259ed92ce89cce"
+  },
+  "f_lr3__focused_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/f_lr3/focused_lr3.json",
+   "sha256": "0c4b55b278a9af45986d4e07ae665477dfc51f76cdd79489c099907db981115d",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "a8b132873f125c7f62b3d0107f05ef96991e2498f5526903148936c36a48c58b"
+  },
+  "f_sss__focused_sss.json": {
+   "source": "C:/Projects/recon_xri/out/f_sss/focused_sss.json",
+   "sha256": "0df6505d725ca619df1d5bba80db075f927f72cef654bb268730c80c9b7449a3",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "4b968bb043d41090eebb56642fa66fa2021fa6da53d02e2b4ae330264dae1944"
+  },
+  "id_after__identity.json": {
+   "source": "C:/Projects/recon_xri/out/id_after/identity.json",
+   "sha256": "ac6c3ec9612b2694a13b28ae20dd6aceeecab084f5fa074ea7124b427408b5a8",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "7067e6268085cb139e711b87f994a569365f3994c41fc74d09c451c80fc97e03"
+  },
+  "id_before__identity.json": {
+   "source": "C:/Projects/recon_xri/out/id_before/identity.json",
+   "sha256": "ac6c3ec9612b2694a13b28ae20dd6aceeecab084f5fa074ea7124b427408b5a8",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "7067e6268085cb139e711b87f994a569365f3994c41fc74d09c451c80fc97e03"
+  },
+  "n1_A1_lr3__up.json": {
+   "source": "C:/Projects/recon_xri/out/n1_A1_lr3/up.json",
+   "sha256": "2b462acd792a5ed1977f8c2913408cb84dc37d514ae17d390a188170897dafd7",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "352bcf43b69352fcaefc1ef193f65b578b722df1e972adba17f40811f80b0945"
+  },
+  "n1_A1_sss__up.json": {
+   "source": "C:/Projects/recon_xri/out/n1_A1_sss/up.json",
+   "sha256": "9d8db000395afeb9cc1f83579ebd98f3ba306528bda757b34ebfb24063c73791",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "f4d09045b6055a08e0b6baa944a43e55b597e6509204c6fabaf090f8bdd723b3"
+  },
+  "n1_A2_lr3__up.json": {
+   "source": "C:/Projects/recon_xri/out/n1_A2_lr3/up.json",
+   "sha256": "fffa9d87b5c305acd1a20d54737e01749d421949ba93a07e2534d8946d9a0c4a",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "d72f1999df78120d88217b0aa7a030684497fb7fc1876bb6e11f98a70fee0818"
+  },
+  "n1_A2_sss__up.json": {
+   "source": "C:/Projects/recon_xri/out/n1_A2_sss/up.json",
+   "sha256": "f7d7337f6411591875de7380373acb51b695e8c5d5093011a998b024dba41414",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "307c9a3422a677933dbfb228505d2acd3cf885937a2f9da34ab40ab76bdc12fc"
+  },
+  "n1_C1_lr3__up.json": {
+   "source": "C:/Projects/recon_xri/out/n1_C1_lr3/up.json",
+   "sha256": "09ac2aeb0a7f2b4661b9565c1e524d0ea98e65c99a04ba7c838b0abf4e994510",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "c5047ebca4042a29382a8c76f6d984a9a8ebadbe00667d8e0eac8fb7bd82a8a7"
+  },
+  "n1_C1_sss__up.json": {
+   "source": "C:/Projects/recon_xri/out/n1_C1_sss/up.json",
+   "sha256": "f8a7cd290f15edf9bbe4ae7b099ba88b9109742c3a667437908bcee4fe21e1b9",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "5659063c24056b95d628bfd4ff6ff40ee3ed9e5494ba74e9b7f032215fa8dff6"
+  },
+  "n2_A__main_bench117_rep.json": {
+   "source": "C:/Projects/recon_xri/out/n2_A/main_bench117_rep.json",
+   "sha256": "4ffeadb35866641538cffb9d468ae106dee5615e0b09d459a85e8a117c33c3f0",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "81119524a595ba639c8dbc3fa3f2cc3bc36f034ec9fd9c8091410a737d44abfe"
+  },
+  "n2_A__main_test117_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/n2_A/main_test117_lr3.json",
+   "sha256": "7772393eb3a17e97857cee9596bcd32744d96d67f6dbc165edd2980d7bf2fa88",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "39597c18cd7ed20e9b1bb013f735a7a243095d695238d06f01989284b2b96a45"
+  },
+  "n2_C__main_bench117_rep.json": {
+   "source": "C:/Projects/recon_xri/out/n2_C/main_bench117_rep.json",
+   "sha256": "202fc69c4d89f2424686f56e1b55272573b9e203712d81daae0660887140f140",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "bba616dcc2c2f0f29f8d4d083376e063aa2ab9e287f3c7bc92161ee4e94768d0"
+  },
+  "n2_C__main_test117_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/n2_C/main_test117_lr3.json",
+   "sha256": "0d60b520f99c599562f7589ed13be385f440d873a492b03f421930d54cbd9087",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "98cbdf5bce7acf24519bc3dd1f7569cffab812d368c0018aaedb049a44b9891a"
+  },
+  "n6_lr3__rawonly_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/n6_lr3/rawonly_lr3.json",
+   "sha256": "20492337aaebe2cb18e3541ca137a0f3cbb9a32f622e85857b10f3e8c94eb8ba",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "44140f22bebd02e2568f74b2a4a0e126127fc4dd683bed53fd0dbcb74ce92346"
+  },
+  "n6_sss__rawonly_sss.json": {
+   "source": "C:/Projects/recon_xri/out/n6_sss/rawonly_sss.json",
+   "sha256": "ef51a6f5c23c96aa96dafad85d1488af9666430a5ef93333c4476deb3f3e7333",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "00ababff053c31a825e8558bae7cc044edef6c37e37422cfd27ea63e20b1d540"
+  },
+  "r4_C_lr3__test_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/r4_C_lr3/rep117/tests/test_lr3.json",
+   "sha256": "a78bd63c98fdfbbdae9eb4c36328c4f874c547e07874e1a21307556e168464f8",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "6c7a42a23e69db697b7c6b9f8606a39cace4638785ac9c437ca4e821d0a1e889"
+  },
+  "r4_C_sss__test_sss.json": {
+   "source": "C:/Projects/recon_xri/out/r4_C_sss/rep117/tests/test_sss.json",
+   "sha256": "c6967f8d76bbc2a3d313a28f9c7b38e17b00efc252b185ca40f9ceb08ee016ec",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "112921c6a7ca0811ec8e7e5597651c099c86a6b98e8e08c65e14ebb2742c34d0"
+  },
+  "r4_D_lr3__test_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/r4_D_lr3/rep117/tests/test_lr3.json",
+   "sha256": "8589ed1bf79efe74afaf5f5c128e34e686c3e55ad54a9a6d67ff3c4bd8b67239",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "b8447be36f97f4667a54d902bbd4a23be9fea17fd978730c11523927224080d8"
+  },
+  "r4_D_sss__test_sss.json": {
+   "source": "C:/Projects/recon_xri/out/r4_D_sss/rep117/tests/test_sss.json",
+   "sha256": "2a20c3c95136c840747588e22bc5b5f6e43d5fd26198197238235187c0dcefad",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "b6056f026b8c3e5d97ab369598a4f9b780a67e68d7b98d0d3d84423bed13d643"
+  },
+  "r5a_C__equiv_synthetic_xri.json": {
+   "source": "C:/Projects/recon_xri/out/r5a_C/rep116a/stageB/equiv_synthetic_xri.json",
+   "sha256": "b986160dbdd6cd5734e6c43dc72bda15e3f67db93cd9b9c109d14dad3f194940",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "d09337512bca279dcf8271a005c65ea9d9b6d837bf5c79b8e6f4c63832de1af5"
+  },
+  "r8_C__devcam_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/r8_C/rep117/devcam/devcam_lr3.json",
+   "sha256": "f73a2d3a6b43208b6a0ddb850bd8adfc2e0a52f27b279b815f060618ca4e13df",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "00cf793ffe8aadd08d846c50dd5c772f96b9819232a306a288c8665becd3c842"
+  },
+  "rp_check_lr3__replay_check_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/rp_check_lr3/replay_check_lr3.json",
+   "sha256": "c8c9ca3b87cbcdefb0bd6d7fd88d86fe7920af6be55106f08a2ec58adfe291b0",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "7d151d15f9c62678e531ddcac60d8d5f3612dc1b48731a050e9399bed5025990"
+  },
+  "rp_check_sss__replay_check_sss.json": {
+   "source": "C:/Projects/recon_xri/out/rp_check_sss/replay_check_sss.json",
+   "sha256": "bbb787881b514c8e42549481303436892ed486e67bc2bc99537c146f780e0a91",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "7a4e165720a401d8dc77adab728da0abfbc3cb8948d9748fe0fc87eac588e1ca"
+  },
+  "rp_dump_lr3__replay_dump_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/rp_dump_lr3/replay_dump_lr3.json",
+   "sha256": "579629aeeb5c9edca46b2e1ccaf169725292e4b7b0dcf33f35d7ee374c6396f1",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "dafd2e2bf8836fb79e14316abcfdd6572865294bd9eeeb214074a2c8a1b26665"
+  },
+  "rp_dump_sss__replay_dump_sss.json": {
+   "source": "C:/Projects/recon_xri/out/rp_dump_sss/replay_dump_sss.json",
+   "sha256": "076b1451e6e3bdc2298d2cf1688416397617b4dc6c2ce3add0c03fc419edba6e",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "872f1445607559a50956a29eae3ce85c348b457298d93331560ec40224151649"
+  },
+  "t1_lr3__rawqc_lr3.json": {
+   "source": "C:/Projects/recon_xri/out/t1_lr3/rawqc_lr3.json",
+   "sha256": "cb47715566fd94f29fc1fe9dcbfb6d5e85e0241cc22fe92605881499b67f7061",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "481509b468f4c186a9d3b350b36f7eb3c41a6886a629ce3c1ac58e76e2379c0e"
+  },
+  "t2_sss__rawqc_sss.json": {
+   "source": "C:/Projects/recon_xri/out/t2_sss/rawqc_sss.json",
+   "sha256": "b3779feddf3d9e2b8a7376e0c1fd93276e47235de07cb3c9dc869348ac6038a6",
+   "equals_main_host_evidence_sha256": true,
+   "sha256_lf_normalized": "0b2c528f38608816d7b8fc74f0a934c78290da654118a6d8a7129fab252f2af5"
+  }
+ },
+ "hash_basis": "'sha256' = the bytes as written on the Main host (CRLF; equal to analysis__evidence_sha256_xri.json); the committed copies are LF-normalized by the repository's line-ending rule, so compare a checked-out copy with 'sha256_lf_normalized' (or normalize CRLF -> LF before hashing). xri_raw_timing.png is binary and unchanged"
+}

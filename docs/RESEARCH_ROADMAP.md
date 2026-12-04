@@ -114,6 +114,26 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 
 Do not treat historical failures of the earlier intrinsic-K line as observed defects of the learned ER baseline. They are possible failure mechanisms and diagnostic controls. Do not convert the local ER success into a full-K, global-interreflection, dynamic-reuse or end-to-end superiority claim. GM2–GM4 are directional commitments, not automatically approved work.
 
+## Integrated experimental frame reconstruction (owner decision, 2026-12-04)
+
+- **Decision.** The independent Denoising Track is closed as an architecture-development branch. It is kept as historical evidence on branch `Denoise_Reconstructor`: not deleted and not obsolete.
+  - Its qualified reconstruction infrastructure is now part of this branch as optional experimental modes of the shared runtime, with RAW as the native default ([Architecture](Architecture.md) §10).
+  - Subsequent ECRO and reconstruction research proceeds on this one integrated pipeline, not on two independently evolving renderer implementations.
+- **Policy carried forward.**
+  - Experimental-integration readiness is separate from production adoption.
+  - The reconstruction subsystem-cost criterion is an engineering qualification criterion, not an integration prerequisite.
+  - Learned-reconstructor mechanism claims use training realizations as the inference unit (owner, 2026-12-02).
+  - Historical verdicts are unchanged by the integration.
+- **Not decided:**
+  - production adoption;
+  - the final reconstruction architecture (U, G and T are not designated);
+  - the final spp operating point;
+  - the ECRO-specific contribution;
+  - dynamic-scene performance;
+  - 10 / 15 / 20 ms frame-budget qualification;
+  - external-baseline superiority.
+- **Open questions, without priority:** the six limitations listed in [Architecture](Architecture.md) §10. Each further reconstruction mechanism, including C1 or temporal reconstruction, needs its own owner decision.
+
 ## Longer-term decisions, without implementation permission
 
 - Resolve the complete physical quality floor and the shared angular/deformation response limitations before claiming learned integration readiness.

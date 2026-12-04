@@ -1,0 +1,162 @@
+{
+ "persistent": {
+  "cameras": [
+   {
+    "tag": "LD00",
+    "frame_first_call_ms": 347.001399999499,
+    "guides_first_call_ms": 254.3865999996342,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LD01",
+    "frame_first_call_ms": 7.909600000857608,
+    "guides_first_call_ms": 6.264700001338497,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG00",
+    "frame_first_call_ms": 2.3247999997693114,
+    "guides_first_call_ms": 3.269900000304915,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG01",
+    "frame_first_call_ms": 2.268500000354834,
+    "guides_first_call_ms": 3.346600000440958,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG02",
+    "frame_first_call_ms": 2.3274000013771,
+    "guides_first_call_ms": 3.6015000005136244,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG03",
+    "frame_first_call_ms": 2.178999999159714,
+    "guides_first_call_ms": 2.9964000004838454,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG04",
+    "frame_first_call_ms": 2.2368999998434447,
+    "guides_first_call_ms": 3.472700000202167,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG05",
+    "frame_first_call_ms": 2.299400000993046,
+    "guides_first_call_ms": 3.4140000007027993,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG06",
+    "frame_first_call_ms": 2.329499999177642,
+    "guides_first_call_ms": 3.508400001010159,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG07",
+    "frame_first_call_ms": 2.585799998996663,
+    "guides_first_call_ms": 3.416000001379871,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   }
+  ],
+  "n_recordings": {
+   "frame(4, True)": 2,
+   "frame(4, False)": null,
+   "guides(('edir', 'R1'), True)": 2,
+   "guides(('edir', 'R1'), False)": null
+  }
+ },
+ "fresh": {
+  "cameras": [
+   {
+    "tag": "LD00",
+    "frame_first_call_ms": 352.5224999993952,
+    "guides_first_call_ms": 149.42660000087926,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LD01",
+    "frame_first_call_ms": 10.235100000500097,
+    "guides_first_call_ms": 8.086400001047878,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG00",
+    "frame_first_call_ms": 8.708200000910438,
+    "guides_first_call_ms": 10.955600000670529,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG01",
+    "frame_first_call_ms": 11.760299999878043,
+    "guides_first_call_ms": 6.500199999209144,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG02",
+    "frame_first_call_ms": 9.168900000076974,
+    "guides_first_call_ms": 7.757100000162609,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG03",
+    "frame_first_call_ms": 9.031600000525941,
+    "guides_first_call_ms": 9.830999999394407,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG04",
+    "frame_first_call_ms": 8.992299999590614,
+    "guides_first_call_ms": 10.821699999723933,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG05",
+    "frame_first_call_ms": 9.044800000992836,
+    "guides_first_call_ms": 11.358200001268415,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG06",
+    "frame_first_call_ms": 11.824600000181817,
+    "guides_first_call_ms": 6.706900001518079,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   },
+   {
+    "tag": "LG07",
+    "frame_first_call_ms": 11.233000001084292,
+    "guides_first_call_ms": 6.776000000172644,
+    "frame_bitwise_vs_fresh_sensor_eager": true,
+    "guides_bitwise_vs_fresh_sensor_eager": true
+   }
+  ],
+  "n_recordings": {
+   "frame(4, True)": 10,
+   "frame(4, False)": null,
+   "guides(('edir', 'R1'), True)": 10,
+   "guides(('edir', 'R1'), False)": null
+  }
+ }
+}

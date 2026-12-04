@@ -1,0 +1,1440 @@
+{
+ "scene": "lr3",
+ "checks": {
+  "N3_program_vs_native_bitwise": true,
+  "N3_public_vs_native_frame_rule": true,
+  "N3_total_program_bitwise": true,
+  "N3_total_public_frame_rule": true,
+  "N3_raw_pipeline_holds_nothing": true,
+  "R9_switch_sequence_lazy_evicting_graph_eq_eager": true,
+  "R9_realization_switch_evicts": true,
+  "R9_realization_switch_graph_eq_eager": true,
+  "R9_ordinary_refuses_D": true,
+  "R9_ordinary_has_no_paired_reconstruct": true,
+  "R9_research_D_graph_eq_eager": true,
+  "R9_research_D_cached_guides_eq_eager": true,
+  "R9_research_reconstruct_T_eq_eager": true,
+  "R9_release_empties_pipeline_and_returns_RAW": true,
+  "R9_release_empties_adapter_reconstruction_state": true,
+  "R9_no_allocation_growth_across_release_cycles": true,
+  "R10_all_realizations_load_verified": true,
+  "R10_negative_cases_refused": true,
+  "R11_scf9_relabel_invariant_fused": true,
+  "R11_scf9_relabel_invariant_reference": true,
+  "R11_scf9_fused_eq_reference": true,
+  "R11_cached_scf_eq_fused_of_keys": true,
+  "R11_per_scene_routing": true,
+  "R8_camera_cycling": true,
+  "R6_fused_descriptor_statistics_exact_or_stage_c": true,
+  "R5b_run_t_eq_run_x_bitwise_or_stage_b": true,
+  "N4_raw_frame_bitwise_after_all_reconstruction_activity": true,
+  "N4_native_table_unchanged": true,
+  "N4_revision_unchanged": true,
+  "R7_invalidation": true
+ },
+ "info": {
+  "lr3_scene_camera_record": {
+   "origin": [
+    0.276962012052536,
+    1.0179500579833984,
+    -5.192920207977295
+   ],
+   "target": [
+    -0.16074499487876892,
+    0.9892512578517199,
+    -4.294260203838348
+   ],
+   "up": [
+    -0.012566800229251385,
+    0.9995880126953125,
+    0.025801099836826324
+   ],
+   "fov_deg": 50.0
+  },
+  "R9_output_ownership": {
+   "contract": "non-RAW outputs are the graph's static buffers, valid until the next render() in that mode",
+   "held_is_next_output_buffer": true,
+   "held_changed_by_next_render": true
+  },
+  "R9_alloc_after_release_minus_raw_baseline_mb": 0.0,
+  "R6_all_bitwise": true,
+  "R5b_all_bitwise": true
+ },
+ "protocol_sha256": "afe653cc1d07cd33a89ecfce4aa9acd1f0091dd811fd3a697d82c5ed1a032032",
+ "N3": {
+  "spp1_s7001": {
+   "program_vs_native": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "public_vs_native": {
+    "bitwise": false,
+    "max_abs": 0.328976109623909,
+    "rel_l1": 0.00017846930630557701,
+    "component_mean_rel_max": 3.51583398684463e-05
+   },
+   "total_program_x_spp_vs_native_img": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "total_public_x_spp_vs_native_img": {
+    "bitwise": false,
+    "max_abs": 0.328976109623909,
+    "rel_l1": 0.00017746399272527754,
+    "component_mean_rel_max": 1.2913537479897208e-05
+   }
+  },
+  "spp1_s7002": {
+   "program_vs_native": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "public_vs_native": {
+    "bitwise": false,
+    "max_abs": 0.3141474276781082,
+    "rel_l1": 0.00016781457053034233,
+    "component_mean_rel_max": 1.8836188132920206e-05
+   },
+   "total_program_x_spp_vs_native_img": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "total_public_x_spp_vs_native_img": {
+    "bitwise": false,
+    "max_abs": 0.3141474276781082,
+    "rel_l1": 0.00016427704335831935,
+    "component_mean_rel_max": 8.49491557664006e-06
+   }
+  },
+  "spp4_s7001": {
+   "program_vs_native": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "public_vs_native": {
+    "bitwise": false,
+    "max_abs": 0.2129865288734436,
+    "rel_l1": 0.00013774436592677535,
+    "component_mean_rel_max": 1.5679943817903386e-05
+   },
+   "total_program_x_spp_vs_native_img": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "total_public_x_spp_vs_native_img": {
+    "bitwise": false,
+    "max_abs": 0.8519465923309326,
+    "rel_l1": 0.00013174012171613395,
+    "component_mean_rel_max": 5.748620275247696e-06
+   }
+  },
+  "spp4_s7002": {
+   "program_vs_native": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "public_vs_native": {
+    "bitwise": false,
+    "max_abs": 0.3222936689853668,
+    "rel_l1": 0.00014166625171416737,
+    "component_mean_rel_max": 8.557618990101545e-06
+   },
+   "total_program_x_spp_vs_native_img": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "total_public_x_spp_vs_native_img": {
+    "bitwise": false,
+    "max_abs": 1.2891745567321777,
+    "rel_l1": 0.00013342482069663081,
+    "component_mean_rel_max": 4.696887065613886e-06
+   }
+  }
+ },
+ "R9": {
+  "steps": [
+   {
+    "mode": "RAW",
+    "loads_at_set_mode": 0,
+    "loads_at_render": 0,
+    "graph_builds": 0,
+    "resident": {
+     "nets": [],
+     "graphs": [],
+     "cache_slots": []
+    },
+    "peak_alloc_mb": 819.20361328125,
+    "reserved_mb": 2332.0,
+    "smi": {
+     "utilization.gpu": "14",
+     "memory.used": "5118",
+     "power.draw": "117.54",
+     "pstate": "P1",
+     "clocks.sm": "2895",
+     "temperature.gpu": "46"
+    },
+    "graph_vs_eager_bitwise": true,
+    "ok": true
+   },
+   {
+    "mode": "U",
+    "loads_at_set_mode": 0,
+    "loads_at_render": 1,
+    "graph_builds": 1,
+    "resident": {
+     "nets": [
+      "U_LR3_r0"
+     ],
+     "graphs": [
+      [
+       "U_LR3_r0",
+       360,
+       640
+      ]
+     ],
+     "cache_slots": [
+      [
+       "U"
+      ]
+     ]
+    },
+    "peak_alloc_mb": 1041.58740234375,
+    "reserved_mb": 2704.0,
+    "smi": {
+     "utilization.gpu": "14",
+     "memory.used": "5618",
+     "power.draw": "117.54",
+     "pstate": "P1",
+     "clocks.sm": "2895",
+     "temperature.gpu": "46"
+    },
+    "graph_vs_eager_bitwise": true,
+    "ok": true
+   },
+   {
+    "mode": "G",
+    "loads_at_set_mode": 0,
+    "loads_at_render": 1,
+    "graph_builds": 1,
+    "resident": {
+     "nets": [
+      "G_LR3_r0"
+     ],
+     "graphs": [
+      [
+       "G_LR3_r0",
+       360,
+       640
+      ]
+     ],
+     "cache_slots": [
+      [
+       "edir"
+      ]
+     ]
+    },
+    "peak_alloc_mb": 1088.220703125,
+    "reserved_mb": 2762.0,
+    "smi": {
+     "utilization.gpu": "19",
+     "memory.used": "5772",
+     "power.draw": "116.12",
+     "pstate": "P1",
+     "clocks.sm": "2895",
+     "temperature.gpu": "46"
+    },
+    "graph_vs_eager_bitwise": true,
+    "ok": true
+   },
+   {
+    "mode": "T",
+    "loads_at_set_mode": 0,
+    "loads_at_render": 1,
+    "graph_builds": 1,
+    "resident": {
+     "nets": [
+      "T_LR3_r0"
+     ],
+     "graphs": [
+      [
+       "T_LR3_r0",
+       360,
+       640
+      ]
+     ],
+     "cache_slots": [
+      [
+       "edir",
+       "R1"
+      ]
+     ]
+    },
+    "peak_alloc_mb": 1126.037109375,
+    "reserved_mb": 2854.0,
+    "smi": {
+     "utilization.gpu": "19",
+     "memory.used": "5928",
+     "power.draw": "116.12",
+     "pstate": "P1",
+     "clocks.sm": "2895",
+     "temperature.gpu": "46"
+    },
+    "graph_vs_eager_bitwise": true,
+    "ok": true
+   },
+   {
+    "mode": "RAW",
+    "loads_at_set_mode": 0,
+    "loads_at_render": 0,
+    "graph_builds": 0,
+    "resident": {
+     "nets": [],
+     "graphs": [],
+     "cache_slots": []
+    },
+    "peak_alloc_mb": 883.77783203125,
+    "reserved_mb": 2498.0,
+    "smi": {
+     "utilization.gpu": "24",
+     "memory.used": "5572",
+     "power.draw": "116.58",
+     "pstate": "P1",
+     "clocks.sm": "2895",
+     "temperature.gpu": "47"
+    },
+    "graph_vs_eager_bitwise": true,
+    "revisit_bitwise_vs_first": true,
+    "ok": true
+   },
+   {
+    "mode": "T",
+    "loads_at_set_mode": 0,
+    "loads_at_render": 1,
+    "graph_builds": 1,
+    "resident": {
+     "nets": [
+      "T_LR3_r0"
+     ],
+     "graphs": [
+      [
+       "T_LR3_r0",
+       360,
+       640
+      ]
+     ],
+     "cache_slots": [
+      [
+       "edir",
+       "R1"
+      ]
+     ]
+    },
+    "peak_alloc_mb": 1142.736328125,
+    "reserved_mb": 2852.0,
+    "smi": {
+     "utilization.gpu": "24",
+     "memory.used": "5926",
+     "power.draw": "116.58",
+     "pstate": "P1",
+     "clocks.sm": "2895",
+     "temperature.gpu": "47"
+    },
+    "graph_vs_eager_bitwise": true,
+    "revisit_bitwise_vs_first": true,
+    "ok": true
+   },
+   {
+    "mode": "U",
+    "loads_at_set_mode": 0,
+    "loads_at_render": 1,
+    "graph_builds": 1,
+    "resident": {
+     "nets": [
+      "U_LR3_r0"
+     ],
+     "graphs": [
+      [
+       "U_LR3_r0",
+       360,
+       640
+      ]
+     ],
+     "cache_slots": [
+      [
+       "U"
+      ]
+     ]
+    },
+    "peak_alloc_mb": 1105.80224609375,
+    "reserved_mb": 2762.0,
+    "smi": {
+     "utilization.gpu": "24",
+     "memory.used": "5835",
+     "power.draw": "116.58",
+     "pstate": "P1",
+     "clocks.sm": "2895",
+     "temperature.gpu": "47"
+    },
+    "graph_vs_eager_bitwise": true,
+    "revisit_bitwise_vs_first": true,
+    "ok": true
+   }
+  ],
+  "realization_switch_resident": {
+   "nets": [
+    "T_LR3_r1"
+   ],
+   "graphs": [
+    [
+     "T_LR3_r1",
+     360,
+     640
+    ]
+   ],
+   "cache_slots": [
+    [
+     "edir",
+     "R1"
+    ]
+   ]
+  },
+  "release_cycles": [
+   {
+    "alloc": 909914624,
+    "reserved": 2631925760,
+    "resident": {
+     "nets": [],
+     "graphs": [],
+     "cache_slots": []
+    },
+    "mode": "RAW",
+    "adapter_guide_programs": 0,
+    "adapter_D_tables_none": true,
+    "smi": {
+     "utilization.gpu": "36",
+     "memory.used": "5323",
+     "power.draw": "124.18",
+     "pstate": "P1",
+     "clocks.sm": "2827",
+     "temperature.gpu": "47"
+    }
+   },
+   {
+    "alloc": 909914624,
+    "reserved": 2631925760,
+    "resident": {
+     "nets": [],
+     "graphs": [],
+     "cache_slots": []
+    },
+    "mode": "RAW",
+    "adapter_guide_programs": 0,
+    "adapter_D_tables_none": true,
+    "smi": {
+     "utilization.gpu": "26",
+     "memory.used": "5323",
+     "power.draw": "127.38",
+     "pstate": "P1",
+     "clocks.sm": "2685",
+     "temperature.gpu": "46"
+    }
+   },
+   {
+    "alloc": 909914624,
+    "reserved": 2631925760,
+    "resident": {
+     "nets": [],
+     "graphs": [],
+     "cache_slots": []
+    },
+    "mode": "RAW",
+    "adapter_guide_programs": 0,
+    "adapter_D_tables_none": true,
+    "smi": {
+     "utilization.gpu": "26",
+     "memory.used": "5323",
+     "power.draw": "127.38",
+     "pstate": "P1",
+     "clocks.sm": "2685",
+     "temperature.gpu": "46"
+    }
+   }
+  ],
+  "raw_baseline_alloc": 909914624
+ },
+ "R10": {
+  "U_LR3_r0": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+   "resident": {
+    "nets": [
+     "U_LR3_r0"
+    ],
+    "graphs": [
+     [
+      "U_LR3_r0",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "U"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "U_LR3_r1": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r1.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r1.pt",
+   "resident": {
+    "nets": [
+     "U_LR3_r1"
+    ],
+    "graphs": [
+     [
+      "U_LR3_r1",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "U"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "U_LR3_r2": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r2.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r2.pt",
+   "resident": {
+    "nets": [
+     "U_LR3_r2"
+    ],
+    "graphs": [
+     [
+      "U_LR3_r2",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "U"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "U_LR3_r3": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r3.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r3.pt",
+   "resident": {
+    "nets": [
+     "U_LR3_r3"
+    ],
+    "graphs": [
+     [
+      "U_LR3_r3",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "U"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "U_LR3_r4": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r4.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r4.pt",
+   "resident": {
+    "nets": [
+     "U_LR3_r4"
+    ],
+    "graphs": [
+     [
+      "U_LR3_r4",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "U"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "U_LR3_r5": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r5.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r5.pt",
+   "resident": {
+    "nets": [
+     "U_LR3_r5"
+    ],
+    "graphs": [
+     [
+      "U_LR3_r5",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "U"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "G_LR3_r0": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt",
+   "resident": {
+    "nets": [
+     "G_LR3_r0"
+    ],
+    "graphs": [
+     [
+      "G_LR3_r0",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "G_LR3_r1": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r1.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r1.pt",
+   "resident": {
+    "nets": [
+     "G_LR3_r1"
+    ],
+    "graphs": [
+     [
+      "G_LR3_r1",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "G_LR3_r2": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r2.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r2.pt",
+   "resident": {
+    "nets": [
+     "G_LR3_r2"
+    ],
+    "graphs": [
+     [
+      "G_LR3_r2",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "G_LR3_r3": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r3.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r3.pt",
+   "resident": {
+    "nets": [
+     "G_LR3_r3"
+    ],
+    "graphs": [
+     [
+      "G_LR3_r3",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "G_LR3_r4": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r4.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r4.pt",
+   "resident": {
+    "nets": [
+     "G_LR3_r4"
+    ],
+    "graphs": [
+     [
+      "G_LR3_r4",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "G_LR3_r5": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r5.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r5.pt",
+   "resident": {
+    "nets": [
+     "G_LR3_r5"
+    ],
+    "graphs": [
+     [
+      "G_LR3_r5",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "T_LR3_r0": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+   "resident": {
+    "nets": [
+     "T_LR3_r0"
+    ],
+    "graphs": [
+     [
+      "T_LR3_r0",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir",
+      "R1"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "T_LR3_r1": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r1.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r1.pt",
+   "resident": {
+    "nets": [
+     "T_LR3_r1"
+    ],
+    "graphs": [
+     [
+      "T_LR3_r1",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir",
+      "R1"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "T_LR3_r2": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r2.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r2.pt",
+   "resident": {
+    "nets": [
+     "T_LR3_r2"
+    ],
+    "graphs": [
+     [
+      "T_LR3_r2",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir",
+      "R1"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "T_LR3_r3": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r3.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r3.pt",
+   "resident": {
+    "nets": [
+     "T_LR3_r3"
+    ],
+    "graphs": [
+     [
+      "T_LR3_r3",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir",
+      "R1"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "T_LR3_r4": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r4.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r4.pt",
+   "resident": {
+    "nets": [
+     "T_LR3_r4"
+    ],
+    "graphs": [
+     [
+      "T_LR3_r4",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir",
+      "R1"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "T_LR3_r5": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r5.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r5.pt",
+   "resident": {
+    "nets": [
+     "T_LR3_r5"
+    ],
+    "graphs": [
+     [
+      "T_LR3_r5",
+      360,
+      640
+     ]
+    ],
+    "cache_slots": [
+     [
+      "edir",
+      "R1"
+     ]
+    ]
+   },
+   "finite": true,
+   "ok": true
+  },
+  "D_LR3_r0": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r0.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r0.pt",
+   "finite": true,
+   "ok": true
+  },
+  "D_LR3_r1": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r1.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r1.pt",
+   "finite": true,
+   "ok": true
+  },
+  "D_LR3_r2": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r2.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r2.pt",
+   "finite": true,
+   "ok": true
+  },
+  "D_LR3_r3": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r3.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r3.pt",
+   "finite": true,
+   "ok": true
+  },
+  "D_LR3_r4": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r4.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r4.pt",
+   "finite": true,
+   "ok": true
+  },
+  "D_LR3_r5": {
+   "loads": [
+    "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r5.pt"
+   ],
+   "store_path": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r5.pt",
+   "finite": true,
+   "ok": true
+  },
+  "negative": {
+   "corrupted_checkpoint_refused": true,
+   "missing_store_refused": true,
+   "unknown_realization_refused": true,
+   "scene_mismatch_at_construction_refused": true,
+   "scene_mismatch_at_set_renderer_refused": true,
+   "non_adapter_refused": true
+  }
+ },
+ "R11": {
+  "n_ids": 5,
+  "routing": {
+   "nets": [
+    "U_LR3_r0"
+   ],
+   "graphs": [
+    [
+     "U_LR3_r0",
+     360,
+     640
+    ]
+   ],
+   "cache_slots": [
+    [
+     "U"
+    ]
+   ]
+  }
+ },
+ "R8": {
+  "frame_B_frozen_vs_eager": {
+   "bitwise": true,
+   "max_abs": 0.0,
+   "rel_l1": 0.0,
+   "component_mean_rel_max": 0.0
+  },
+  "RAW": {
+   "A2_vs_A1_bitwise": true,
+   "B_vs_eager_bitwise": true,
+   "A_differs_B": true
+  },
+  "U": {
+   "A2_vs_A1_bitwise": true,
+   "B_vs_eager_bitwise": true,
+   "A_differs_B": true
+  },
+  "G": {
+   "A2_vs_A1_bitwise": true,
+   "B_vs_eager_bitwise": true,
+   "A_differs_B": true
+  },
+  "T": {
+   "A2_vs_A1_bitwise": true,
+   "B_vs_eager_bitwise": true,
+   "A_differs_B": true
+  }
+ },
+ "R6": {
+  "edir": {
+   "feat": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "ok": true
+   },
+   "mu": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "ok": true
+   },
+   "sig": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "ok": true
+   },
+   "valid": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "ok": true
+   }
+  },
+  "edir+R1": {
+   "feat": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "ok": true
+   },
+   "mu": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "ok": true
+   },
+   "sig": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "ok": true
+   },
+   "valid": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "ok": true
+   }
+  }
+ },
+ "R5b": {
+  "G_LR3_r0": {
+   "bitwise": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "stage_b": true
+  },
+  "G_LR3_r1": {
+   "bitwise": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "stage_b": true
+  },
+  "T_LR3_r0": {
+   "bitwise": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "stage_b": true
+  },
+  "T_LR3_r1": {
+   "bitwise": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0
+   },
+   "stage_b": true
+  }
+ },
+ "R7": {
+  "source_update_U_hit": true,
+  "same_state_T_hit": true,
+  "source_update_T_miss": true,
+  "after_source_T_cached_eq_eager": true,
+  "full_recompute_T_miss": true,
+  "after_full_T_cached_eq_eager": true,
+  "after_source_D_cached_eq_eager": true,
+  "resolution_change_graph_built": true,
+  "resolution_change_graph_eq_eager": true,
+  "resolution_return_no_new_graph": true,
+  "resolution_return_graph_eq_eager": true,
+  "direct_renderer_replacement_cache_dropped": true
+ },
+ "loads": [
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r1.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r1.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r2.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r3.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r4.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r5.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r1.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r2.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r3.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r4.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r5.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r1.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r2.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r3.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r4.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r5.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r1.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r2.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r3.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r4.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r5.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\G_LR3_r1.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r1.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115\\models\\U_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\T_LR3_r0.pt",
+  "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116\\models\\D_LR3_r0.pt",
+  "C:\\Projects\\recon_xri\\C\\results\\ecro_lr3_114c\\server\\VDEN\\F_10202\\model.pt"
+ ],
+ "provenance": {
+  "modules": {
+   "__main__": {
+    "rel": "experiments/ecro_recon_xri/validation/v_focused_xri.py",
+    "blob_sha1": "4bcd6d64654de4af3812bfa668cc8e0941e7efbe"
+   },
+   "__mp_main__": {
+    "rel": "experiments/ecro_recon_xri/validation/v_focused_xri.py",
+    "blob_sha1": "4bcd6d64654de4af3812bfa668cc8e0941e7efbe"
+   },
+   "acq_r116a": {
+    "rel": "experiments/ecro_rep116a/acq_r116a.py",
+    "blob_sha1": "320e23b60ca44d4a1ca25c983584ab7518ce66aa"
+   },
+   "cameras105": {
+    "rel": "experiments/ecro_denoise105/cameras105.py",
+    "blob_sha1": "e2c9b48265a1d859f90ddb671017a68581a4495a"
+   },
+   "common112": {
+    "rel": "experiments/ecro_sss112/common112.py",
+    "blob_sha1": "2fef455bc319fce2d7f32854ed1740830f6f475d"
+   },
+   "common113": {
+    "rel": "experiments/ecro_sss113/common113.py",
+    "blob_sha1": "d1193cc58b22bbbbbbfbe2d123ec8cf57faa5596"
+   },
+   "common114": {
+    "rel": "experiments/ecro_fd114/common114.py",
+    "blob_sha1": "b4498e43e7f06ff45cfde72dee196f73b74ae222"
+   },
+   "common115": {
+    "rel": "experiments/ecro_sr115/common115.py",
+    "blob_sha1": "910916a4826d8a14813c322a79f026199e5c7465"
+   },
+   "common_r111": {
+    "rel": "experiments/ecro_recon111/common_r111.py",
+    "blob_sha1": "734d17416969a3c898f6917eb1bd72390cef798e"
+   },
+   "common_r111a": {
+    "rel": "experiments/ecro_recon111a/common_r111a.py",
+    "blob_sha1": "ac08d0281b4ea90ebcde71e4cc12bce994f16d48"
+   },
+   "common_r114": {
+    "rel": "experiments/ecro_rep114/common_r114.py",
+    "blob_sha1": "f0310855615ac84cc493beeebde1f64da4bf5ce7"
+   },
+   "common_r115": {
+    "rel": "experiments/ecro_rep115/common_r115.py",
+    "blob_sha1": "74c8aa7808e25675e2b0982dd6a9c1b13a4781a5"
+   },
+   "common_r116": {
+    "rel": "experiments/ecro_rep116/common_r116.py",
+    "blob_sha1": "9dad173d0b4764cd8ca3e67fb044b220fc061820"
+   },
+   "common_r116a": {
+    "rel": "experiments/ecro_rep116a/common_r116a.py",
+    "blob_sha1": "d07ccd47869a4c6f400b300da0ec3ff4644f27a3"
+   },
+   "common_r117": {
+    "rel": "experiments/ecro_rep117/common_r117.py",
+    "blob_sha1": "8958e5858722157050b0c3ff64941d5efb7da084"
+   },
+   "common_xri": {
+    "rel": "experiments/ecro_recon_xri/validation/common_xri.py",
+    "blob_sha1": "55c7e134d42a74177f43ed7d8c6b17f5673759c7"
+   },
+   "env117": {
+    "rel": "experiments/ecro_rt117/env117.py",
+    "blob_sha1": "02ea487914a3f605308b1d603f167e1e4ae6f700"
+   },
+   "gen117": {
+    "rel": "experiments/ecro_rt117/gen117.py",
+    "blob_sha1": "e5d3eaaa41530ec62ac7a42c8b651ced9a0743c3"
+   },
+   "kern_r111": {
+    "rel": "experiments/ecro_recon111/kern_r111.py",
+    "blob_sha1": "43efb379e24a042427e50b5866105194d393489e"
+   },
+   "kern_r116a": {
+    "rel": "experiments/ecro_rep116a/kern_r116a.py",
+    "blob_sha1": "2d6ae24160fd943494ecb34d074b5854288e97e9"
+   },
+   "lr3_r115": {
+    "rel": "experiments/ecro_rep115/lr3_r115.py",
+    "blob_sha1": "b7c539b8b70a7c859995cba5a4db56497d0a6e62"
+   },
+   "mesh102": {
+    "rel": "experiments/ecro_lr3_102/mesh102.py",
+    "blob_sha1": "1e6794fbf76fb76ef9621d6f36fbe291b0ab9206"
+   },
+   "model86": {
+    "rel": "experiments/ecro86/model86.py",
+    "blob_sha1": "af74ac9eb44c701dab134b52696267545b2cd1a8"
+   },
+   "pipe_r117": {
+    "rel": "experiments/ecro_rep117/pipe_r117.py",
+    "blob_sha1": "52884e2e6a584120d2699f1844bd994988b0e279"
+   },
+   "pt114a": {
+    "rel": "experiments/ecro_lr3_114a/pt114a.py",
+    "blob_sha1": "7faa2b4bd21478afb13b021bd5ee1d87fd79d676"
+   },
+   "recon_r111": {
+    "rel": "experiments/ecro_recon111/recon_r111.py",
+    "blob_sha1": "7bb30b9f44e2c07030760a93dca48d7ae30c8684"
+   },
+   "recon_r111a": {
+    "rel": "experiments/ecro_recon111a/recon_r111a.py",
+    "blob_sha1": "9eae6224d4548a9bb1fc06db70722d3889e74eae"
+   },
+   "recon_r114": {
+    "rel": "experiments/ecro_rep114/recon_r114.py",
+    "blob_sha1": "9bad3b386f4f421e918406b2b6d502bff69a9dbb"
+   },
+   "recon_r115": {
+    "rel": "experiments/ecro_rep115/recon_r115.py",
+    "blob_sha1": "544ac62b3b7631de74f82fe7b37e90fd349a1464"
+   },
+   "recon_r116": {
+    "rel": "experiments/ecro_rep116/recon_r116.py",
+    "blob_sha1": "52c5325aba8c0d2e060ea5a021070275d8f93fb8"
+   },
+   "recon_r116a": {
+    "rel": "experiments/ecro_rep116a/recon_r116a.py",
+    "blob_sha1": "1f6693f1a444ebb853a1472515b209541442e3e3"
+   },
+   "recon_xri": {
+    "rel": "experiments/ecro_recon_xri/recon_xri.py",
+    "blob_sha1": "b4bea9cd042ce56a2ef5f33511cbc0b1734bdb96"
+   },
+   "rt117_lr3": {
+    "rel": "experiments/ecro_rt117/rt117_lr3.py",
+    "blob_sha1": "6f1f21212402ecbc2323eea7f974d9724b836f8e"
+   },
+   "rtlr3_r117": {
+    "rel": "experiments/ecro_rep117/rtlr3_r117.py",
+    "blob_sha1": "a6820401d735d253ba4394a58486cd27551cb455"
+   },
+   "rules_xri": {
+    "rel": "experiments/ecro_recon_xri/validation/rules_xri.py",
+    "blob_sha1": "fdc2607cb5f460ea173cda2953eab9bf8a838ade"
+   },
+   "scene86": {
+    "rel": "experiments/ecro86/scene86.py",
+    "blob_sha1": "278363cfdc5bfb6ca520435556ec45dd38479ec6"
+   },
+   "stageB_lr3_r116": {
+    "rel": "experiments/ecro_rep116/stageB_lr3_r116.py",
+    "blob_sha1": "b4504f7a947833a2fb5448fc449f4c74d47a57bd"
+   },
+   "stageB_r116": {
+    "rel": "experiments/ecro_rep116/stageB_r116.py",
+    "blob_sha1": "885b7327f616714c584a6d7594799d859d444d46"
+   },
+   "surf_r115": {
+    "rel": "experiments/ecro_rep115/surf_r115.py",
+    "blob_sha1": "4a328ddc1785cdc708dd5852f23cc8bd30380401"
+   },
+   "views_r116": {
+    "rel": "experiments/ecro_rep116/views_r116.py",
+    "blob_sha1": "d3775ceab7f7ec42bb0d88f15492908cd23c6e98"
+   }
+  },
+  "ecro_modules_outside_root": []
+ },
+ "environment": {
+  "env": {
+   "RT117_MI_DIR": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101",
+   "DYN101_MI_DIR": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101",
+   "DYN101_MI_VERSION": "3.9.1",
+   "RT117_REP_STACK": "new",
+   "WL117_LR3_XML": "C:\\Users\\dna10\\TransGI-Reproduction-data\\scenes\\living-room-3\\scene_transgi.xml",
+   "RESTGI_RECON_STORE": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store",
+   "REP114_OUT": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep114",
+   "REP115_OUT": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115",
+   "REP116_OUT": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116",
+   "REP116A_OUT": "C:\\Projects\\recon_xri\\out\\f_lr3\\rep116a",
+   "REP117_OUT": "C:\\Projects\\recon_xri\\out\\f_lr3\\rep117",
+   "XRI_OUT": "C:\\Projects\\recon_xri\\out\\f_lr3"
+  },
+  "versions": {
+   "python": "3.11.9",
+   "platform": "Windows-10-10.0.26300-SP0",
+   "host": "\uc288\ubc1c\ucef4\ud4e8\ud130",
+   "torch": "2.8.0+cu128",
+   "triton": "3.4.0",
+   "mitsuba": "3.9.1",
+   "mitsuba_file": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101\\mitsuba\\mitsuba_alias.cp311-win_amd64.pyd",
+   "drjit": "1.5.0",
+   "drjit_file": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101\\drjit\\__init__.py",
+   "numpy": "1.26.4",
+   "gpu": "NVIDIA GeForce RTX 5080",
+   "cuda": "12.8",
+   "driver": "610.88, NVIDIA GeForce RTX 5080"
+  },
+  "time": "2026-12-05 02:31:28"
+ },
+ "seconds": 19.814760400000523,
+ "all_checks_pass": true
+}

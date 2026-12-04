@@ -1,0 +1,296 @@
+{
+ "scene": "sss",
+ "checks": {
+  "default_mode_RAW": true,
+  "no_checkpoint_load": true,
+  "no_guide_acquisition": true,
+  "manifest_and_store_never_read": true,
+  "pipeline_holds_nothing": true,
+  "no_allocation_growth_over_50_frames": true,
+  "raw_repeat_bitwise": true
+ },
+ "info": {
+  "torch_alloc_mb": {
+   "after_runtime_and_pipeline": 1023.0361328125,
+   "after_frame_1": 1029.0361328125,
+   "after_frame_50": 1029.0361328125,
+   "reserved": 2796.0
+  },
+  "smi_after": {
+   "utilization.gpu": "14",
+   "memory.used": "5508",
+   "power.draw": "105.04",
+   "pstate": "P1",
+   "clocks.sm": "2670",
+   "temperature.gpu": "51"
+  },
+  "triton_imported": true,
+  "reconstruction_modules_imported": [
+   "acq_r116a",
+   "recon_r111",
+   "recon_r111a",
+   "recon_r114",
+   "recon_r115",
+   "recon_r116",
+   "recon_r116a",
+   "surf_r115"
+  ],
+  "documented_residuals": {
+   "sss_ctx_ALB": {
+    "type": "ndarray",
+    "width": 1
+   },
+   "sss_ctx_ALBF": {
+    "type": "Float",
+    "width": 24
+   }
+  }
+ },
+ "protocol_sha256": "afe653cc1d07cd33a89ecfce4aa9acd1f0091dd811fd3a697d82c5ed1a032032",
+ "smi_start": {
+  "utilization.gpu": "22",
+  "memory.used": "1970",
+  "power.draw": "87.30",
+  "pstate": "P3",
+  "clocks.sm": "1425",
+  "temperature.gpu": "56"
+ },
+ "provenance": {
+  "modules": {
+   "__main__": {
+    "rel": "experiments/ecro_recon_xri/validation/v_rawonly_xri.py",
+    "blob_sha1": "01b450e1a4d8f53923058762e1a44c412a60b66c"
+   },
+   "__mp_main__": {
+    "rel": "experiments/ecro_recon_xri/validation/v_rawonly_xri.py",
+    "blob_sha1": "01b450e1a4d8f53923058762e1a44c412a60b66c"
+   },
+   "acq_r116a": {
+    "rel": "experiments/ecro_rep116a/acq_r116a.py",
+    "blob_sha1": "320e23b60ca44d4a1ca25c983584ab7518ce66aa"
+   },
+   "cameras105": {
+    "rel": "experiments/ecro_denoise105/cameras105.py",
+    "blob_sha1": "e2c9b48265a1d859f90ddb671017a68581a4495a"
+   },
+   "candidate115": {
+    "rel": "experiments/ecro_sr115/candidate115.py",
+    "blob_sha1": "4fb0d982986d34713bae93760a91fca3f33b797f"
+   },
+   "closure83_dr": {
+    "rel": "experiments/fnto_compiled83/closure83_dr.py",
+    "blob_sha1": "8315820222ebc943085b68801d7bcd138406d975"
+   },
+   "common100": {
+    "rel": "experiments/ecro_material100/common100.py",
+    "blob_sha1": "c382d73e11805380567d4cb646520d193349824a"
+   },
+   "common112": {
+    "rel": "experiments/ecro_sss112/common112.py",
+    "blob_sha1": "2fef455bc319fce2d7f32854ed1740830f6f475d"
+   },
+   "common113": {
+    "rel": "experiments/ecro_sss113/common113.py",
+    "blob_sha1": "d1193cc58b22bbbbbbfbe2d123ec8cf57faa5596"
+   },
+   "common114": {
+    "rel": "experiments/ecro_fd114/common114.py",
+    "blob_sha1": "b4498e43e7f06ff45cfde72dee196f73b74ae222"
+   },
+   "common115": {
+    "rel": "experiments/ecro_sr115/common115.py",
+    "blob_sha1": "910916a4826d8a14813c322a79f026199e5c7465"
+   },
+   "common_r111": {
+    "rel": "experiments/ecro_recon111/common_r111.py",
+    "blob_sha1": "734d17416969a3c898f6917eb1bd72390cef798e"
+   },
+   "common_r111a": {
+    "rel": "experiments/ecro_recon111a/common_r111a.py",
+    "blob_sha1": "ac08d0281b4ea90ebcde71e4cc12bce994f16d48"
+   },
+   "common_r114": {
+    "rel": "experiments/ecro_rep114/common_r114.py",
+    "blob_sha1": "f0310855615ac84cc493beeebde1f64da4bf5ce7"
+   },
+   "common_r115": {
+    "rel": "experiments/ecro_rep115/common_r115.py",
+    "blob_sha1": "74c8aa7808e25675e2b0982dd6a9c1b13a4781a5"
+   },
+   "common_r116": {
+    "rel": "experiments/ecro_rep116/common_r116.py",
+    "blob_sha1": "9dad173d0b4764cd8ca3e67fb044b220fc061820"
+   },
+   "common_r116a": {
+    "rel": "experiments/ecro_rep116a/common_r116a.py",
+    "blob_sha1": "d07ccd47869a4c6f400b300da0ec3ff4644f27a3"
+   },
+   "common_r117": {
+    "rel": "experiments/ecro_rep117/common_r117.py",
+    "blob_sha1": "8958e5858722157050b0c3ff64941d5efb7da084"
+   },
+   "common_xri": {
+    "rel": "experiments/ecro_recon_xri/validation/common_xri.py",
+    "blob_sha1": "55c7e134d42a74177f43ed7d8c6b17f5673759c7"
+   },
+   "core113": {
+    "rel": "experiments/ecro_rep113/core113.py",
+    "blob_sha1": "1b49877a9e675b8cd53c10f92398f47c70475bfb"
+   },
+   "desc_r116": {
+    "rel": "experiments/ecro_rep116/desc_r116.py",
+    "blob_sha1": "6ef2daa99b8161213191049b059e639876f5dfa0"
+   },
+   "evalD115": {
+    "rel": "experiments/ecro_sr115/evalD115.py",
+    "blob_sha1": "0326213bebd0f5156c96f00c0709fae397893a8c"
+   },
+   "gen117": {
+    "rel": "experiments/ecro_rt117/gen117.py",
+    "blob_sha1": "e5d3eaaa41530ec62ac7a42c8b651ced9a0743c3"
+   },
+   "geomdesc115": {
+    "rel": "experiments/ecro_sr115/geomdesc115.py",
+    "blob_sha1": "56e4998eb612068803a207b27b5a086fc24f33c6"
+   },
+   "layered81": {
+    "rel": "experiments/fnto_compiled81/layered81.py",
+    "blob_sha1": "5b63bbc97dbccdd134ba4bff5abcb4a65f8de1bc"
+   },
+   "model113": {
+    "rel": "experiments/ecro_sss113/model113.py",
+    "blob_sha1": "cfbf05b8f77bbb7dbd21a437197bbb87b785cd35"
+   },
+   "model115": {
+    "rel": "experiments/ecro_sr115/model115.py",
+    "blob_sha1": "c549c75f78f08f4348ff545ec71d9b8d3fdb3584"
+   },
+   "model86": {
+    "rel": "experiments/ecro86/model86.py",
+    "blob_sha1": "af74ac9eb44c701dab134b52696267545b2cd1a8"
+   },
+   "pipe_r117": {
+    "rel": "experiments/ecro_rep117/pipe_r117.py",
+    "blob_sha1": "52884e2e6a584120d2699f1844bd994988b0e279"
+   },
+   "pt100": {
+    "rel": "experiments/ecro_material100/pt100.py",
+    "blob_sha1": "128df8e4de75cde990d0b629362db0371896bc63"
+   },
+   "pt86": {
+    "rel": "experiments/ecro86/pt86.py",
+    "blob_sha1": "a932a85ee89cd47cb64a99b7cbf8256b9551fe20"
+   },
+   "recon_r111": {
+    "rel": "experiments/ecro_recon111/recon_r111.py",
+    "blob_sha1": "7bb30b9f44e2c07030760a93dca48d7ae30c8684"
+   },
+   "recon_r111a": {
+    "rel": "experiments/ecro_recon111a/recon_r111a.py",
+    "blob_sha1": "9eae6224d4548a9bb1fc06db70722d3889e74eae"
+   },
+   "recon_r114": {
+    "rel": "experiments/ecro_rep114/recon_r114.py",
+    "blob_sha1": "9bad3b386f4f421e918406b2b6d502bff69a9dbb"
+   },
+   "recon_r115": {
+    "rel": "experiments/ecro_rep115/recon_r115.py",
+    "blob_sha1": "544ac62b3b7631de74f82fe7b37e90fd349a1464"
+   },
+   "recon_r116": {
+    "rel": "experiments/ecro_rep116/recon_r116.py",
+    "blob_sha1": "52c5325aba8c0d2e060ea5a021070275d8f93fb8"
+   },
+   "recon_r116a": {
+    "rel": "experiments/ecro_rep116a/recon_r116a.py",
+    "blob_sha1": "1f6693f1a444ebb853a1472515b209541442e3e3"
+   },
+   "recon_xri": {
+    "rel": "experiments/ecro_recon_xri/recon_xri.py",
+    "blob_sha1": "b4bea9cd042ce56a2ef5f33511cbc0b1734bdb96"
+   },
+   "rt101": {
+    "rel": "experiments/ecro_dyn101/rt101.py",
+    "blob_sha1": "45a6d92248150d511bd486dccfa96aaa0298a848"
+   },
+   "rt117_rep": {
+    "rel": "experiments/ecro_rt117/rt117_rep.py",
+    "blob_sha1": "99cdfec615d05acbf73ecbb5957ef6619b4c37a3"
+   },
+   "rt_r114": {
+    "rel": "experiments/ecro_rep114/rt_r114.py",
+    "blob_sha1": "e41f6e74a1cd3b821d94cefd947072b4beec6455"
+   },
+   "rt_r115": {
+    "rel": "experiments/ecro_rep115/rt_r115.py",
+    "blob_sha1": "78002028fcc112227754d5da4d6ef14c2dbfbd4a"
+   },
+   "rtsss_r117": {
+    "rel": "experiments/ecro_rep117/rtsss_r117.py",
+    "blob_sha1": "947e2577b90988cd89e38a26b8b8b77b9f7c8047"
+   },
+   "scene86": {
+    "rel": "experiments/ecro86/scene86.py",
+    "blob_sha1": "278363cfdc5bfb6ca520435556ec45dd38479ec6"
+   },
+   "surf_r115": {
+    "rel": "experiments/ecro_rep115/surf_r115.py",
+    "blob_sha1": "4a328ddc1785cdc708dd5852f23cc8bd30380401"
+   },
+   "tracer112": {
+    "rel": "experiments/ecro_sss112/tracer112.py",
+    "blob_sha1": "3ee99165252620f31fcbf00a387ad88dfa2faf6e"
+   },
+   "tracer113": {
+    "rel": "experiments/ecro_sss113/tracer113.py",
+    "blob_sha1": "e01cfaadcb968098bef273c3ceeecd341f594e45"
+   },
+   "tracer114": {
+    "rel": "experiments/ecro_fd114/tracer114.py",
+    "blob_sha1": "20f2915276efd728f6a1fd5ee3758b439a243a63"
+   },
+   "tracer115": {
+    "rel": "experiments/ecro_sr115/tracer115.py",
+    "blob_sha1": "a416a2907dc7a830adc9e1899723e8a6505b03a5"
+   },
+   "views_r116": {
+    "rel": "experiments/ecro_rep116/views_r116.py",
+    "blob_sha1": "d3775ceab7f7ec42bb0d88f15492908cd23c6e98"
+   }
+  },
+  "ecro_modules_outside_root": []
+ },
+ "environment": {
+  "env": {
+   "RT117_MI_DIR": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101",
+   "DYN101_MI_DIR": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101",
+   "DYN101_MI_VERSION": "3.9.1",
+   "RT117_REP_STACK": "new",
+   "WL117_LR3_XML": "C:\\Users\\dna10\\TransGI-Reproduction-data\\scenes\\living-room-3\\scene_transgi.xml",
+   "RESTGI_RECON_STORE": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store",
+   "REP114_OUT": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep114",
+   "REP115_OUT": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep115",
+   "REP116_OUT": "C:\\Projects\\restgi_artifacts\\ecro_recon_xri\\store\\ecro_rep116",
+   "REP116A_OUT": "C:\\Projects\\recon_xri\\out\\n6_sss\\rep116a",
+   "REP117_OUT": "C:\\Projects\\recon_xri\\out\\n6_sss\\rep117",
+   "XRI_OUT": "C:\\Projects\\recon_xri\\out\\n6_sss"
+  },
+  "versions": {
+   "python": "3.11.9",
+   "platform": "Windows-10-10.0.26300-SP0",
+   "host": "\uc288\ubc1c\ucef4\ud4e8\ud130",
+   "torch": "2.8.0+cu128",
+   "triton": "3.4.0",
+   "mitsuba": "3.9.1",
+   "mitsuba_file": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101\\mitsuba\\mitsuba_alias.cp311-win_amd64.pyd",
+   "drjit": "1.5.0",
+   "drjit_file": "C:\\Projects\\ReST-GI\\external\\mi39_dyn101\\drjit\\__init__.py",
+   "numpy": "1.26.4",
+   "gpu": "NVIDIA GeForce RTX 5080",
+   "cuda": "12.8",
+   "driver": "610.88, NVIDIA GeForce RTX 5080"
+  },
+  "time": "2026-12-05 02:30:37"
+ },
+ "all_checks_pass": true
+}

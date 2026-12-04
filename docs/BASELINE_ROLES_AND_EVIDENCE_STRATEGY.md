@@ -17,6 +17,9 @@
 | Surface-Owned complete-unit models | Separate relearning baseline, including full/selective reconstruction, capacity, composition and REINIT controls | Uses post-edit supervision; does not demonstrate state-only updates. [Physical edit](worklogs/37_WORKLOG_ORACLE_SELECTIVE_RECONSTRUCTION_DIFFUSE_LEGO.md), [replication](worklogs/38_WORKLOG_B4_SEED_REPLICATE_SELECTIVE_VS_FULL.md) |
 | SPT-1 and historical FNTO recipes | Immutable architecture-contrast evidence, including their negative outcomes | Never silently merge recipes, change roles or promote partial reuse evidence to full fidelity; [current dispositions](Architecture.md) |
 | Cycles volume plus independent analytic controls | Physical intrinsic-transport reference for canonical homogeneous medium fixtures | Not a full-material production reference; [reference contract](worklogs/53_WORKLOG_PHYSICAL_INTRINSIC_TRANSPORT_REFERENCE.md) |
+| Native RAW through the integrated reconstruction pipeline | Native-preservation control for frame reconstruction ([Architecture](Architecture.md) §10): the native frame through the public pipeline in RAW mode | Must equal the native frame: bitwise where the native repeat is bitwise, otherwise within the qualified equivalence contract. Must also stay within the qualified RAW-overhead contract on the same machine. A pipeline-path timing and a frame-program-only timing are different boundaries; [integration record](worklogs/XRI_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md) |
+| Experimental frame-reconstruction modes U / G / T, and the research control D | **U:** scene-independent CT-AK (SCF-9 + material guides), the reference reconstructor. **G:** generic-transport TCK control (edir). **T:** ECRO-aware TCK (edir + R1). **D:** T with deranged R1 correspondence, the information-destroying control (research only) | Experimental and not adopted. Weights are per scene and tied to the native snapshot (SSS CAR1, LR3 VDEN F_10202), qualified on the Main-host stack only. U / G absolute quality is not qualified, and the subsystem cost budget is not met. The ECRO-specific share on the coarse LR3 table is unresolved |
+| Historical Denoising Track reconstruction baselines (not integrated) | **R3C:** equal-spp conventional anchor (SSS). **R3U:** LR3 R3-equivalent control. **M:** material CT-AK with scene-indexed channels. Plus the WL101-era reconstructors of branch `Denoise_Reconstructor` | Reproducible only from `Denoise_Reconstructor` at pinned commits. The R3C / R3U checkpoints are research replay anchors in the XRI store. A cross-snapshot comparison must attribute the representation change |
 
 ## Mandatory baseline terminology and comparison gate
 
@@ -98,6 +101,14 @@ For a fixed-data comparison of fitting objectives, audit training support in the
   - Historical numbers from other hardware or stacks (e.g. WL101 on LabServer69) are context only (B0). They are not timing proxies for later representations.
   - Contention: a GPU-utilisation sample taken right after one's own timed block is self-contaminated. Judge contention by foreign compute processes, the pre-block idle state and, on a shared workstation, machine CPU load.
   - Same-machine exactness and cross-GPU reference agreement are separate checks.
+- **Reconstruction timing boundary.** The complete public RAW pipeline path and the native frame program alone are distinct boundaries. Label every reconstruction timing point with its boundary and its same-machine stack. The qualified RAW-overhead contract refers to the complete public RAW path (WL117 Amendment (Denoise_Reconstructor); protocol `experiments/ecro_rep117/protocol/rep117_amendment_qc.json`).
+- **Reconstruction evaluation discipline.** These are owner decisions of the Denoising Track, carried forward with the integration.
+  - Learned-reconstructor mechanism claims use training realizations as the inference unit (2026-12-02):
+    - at least three realizations, paired at the realization level;
+    - views, frames and pixels are not independent runs.
+  - Image-space, generic-transport and ECRO-aware arms run on one input interface, with an information-destroying control (2026-11-30).
+  - Every read-only tap's acquisition cost counts as reconstructor cost (2026-11-30).
+  - Reconstruction quality is never compared across native snapshots without attributing the representation change (2026-12-01).
 - Preserve reviewer-visible ownership/seam maps, error and changed/stationary/unaffected-region views where applicable, with provenance in `evaluation/<worklog>/` (moved from `results/evaluation/` on 2026-11-16). Scripts, gates and detailed metrics remain in their owning protocol/Worklog/results.
 
 The original protocol owns its numerical gates. Use a valid spectral-radius estimator (A² iteration or Arnoldi for sign-paired modes), and distinguish numerical convergence from physical correctness; [estimator audit](worklogs/54_WORKLOG_EXPLICIT_C_SPATIAL_FIDELITY.md).

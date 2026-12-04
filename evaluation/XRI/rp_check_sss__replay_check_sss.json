@@ -1,0 +1,604 @@
+{
+ "root": "C:\\Projects\\recon_xri\\D",
+ "integrated_api": false,
+ "phase": "check",
+ "scene": "sss",
+ "items": {
+  "Y00|frame_r0_vs_dumped": {
+   "bitwise": false,
+   "max_abs": 4.76837158203125e-07,
+   "rel_l1": 1.1583661275958256e-08,
+   "component_mean_rel_max": 9.192391292600632e-09,
+   "finite": true,
+   "nonneg": true
+  },
+  "Y00|RAW": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 1.9073486328125e-06,
+    "rel_l1": 1.1771739537528944e-08,
+    "component_mean_rel_max": 3.324329922449465e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 7.152557373046875e-07,
+    "rel_l1": 2.4003415527566735e-08,
+    "component_mean_rel_max": 3.3596629922527654e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 1.9073486328125e-06,
+    "rel_l1": 1.1592643594218966e-08,
+    "component_mean_rel_max": 3.002325499323888e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 4.76837158203125e-07,
+    "rel_l1": 8.117485565932234e-09,
+    "component_mean_rel_max": 2.8886690817131466e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "Y00|U": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0012967586517333984,
+    "rel_l1": 1.2367767530702426e-06,
+    "component_mean_rel_max": 6.538012131684923e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0008357763290405273,
+    "rel_l1": 9.256542219700021e-07,
+    "component_mean_rel_max": 2.5840196871129706e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0020226240158081055,
+    "rel_l1": 1.7833499587440681e-06,
+    "component_mean_rel_max": 5.085119281211803e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0008357465267181396,
+    "rel_l1": 8.64317980379549e-07,
+    "component_mean_rel_max": 3.2241455061310376e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "Y00|G": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0008587837219238281,
+    "rel_l1": 1.476544034596156e-06,
+    "component_mean_rel_max": 2.2794426568495396e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.00030368566513061523,
+    "rel_l1": 1.0200535809822003e-06,
+    "component_mean_rel_max": 3.3076059668957214e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0010256767272949219,
+    "rel_l1": 1.9529524917944584e-06,
+    "component_mean_rel_max": 2.266991849797506e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0003285408020019531,
+    "rel_l1": 9.960735358302072e-07,
+    "component_mean_rel_max": 7.712353089495139e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "Y00|T": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0014543533325195312,
+    "rel_l1": 2.1019411673082794e-06,
+    "component_mean_rel_max": 2.793056852468112e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.00043278932571411133,
+    "rel_l1": 1.179071564675093e-06,
+    "component_mean_rel_max": 4.079228954623204e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.001316070556640625,
+    "rel_l1": 2.3489894045454155e-06,
+    "component_mean_rel_max": 2.987558223033204e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.00036919116973876953,
+    "rel_l1": 1.1847893260396705e-06,
+    "component_mean_rel_max": 8.563530884408976e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "Y00|D": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0012784004211425781,
+    "rel_l1": 1.7124648122504481e-06,
+    "component_mean_rel_max": 6.617840386802243e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0002434849739074707,
+    "rel_l1": 9.460075535948044e-07,
+    "component_mean_rel_max": 1.841792340862014e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0013036727905273438,
+    "rel_l1": 2.0659315145059973e-06,
+    "component_mean_rel_max": 8.243794757945011e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.00025200843811035156,
+    "rel_l1": 9.61333324682014e-07,
+    "component_mean_rel_max": 2.2322056203449847e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "E_geo1|frame_r0_vs_dumped": {
+   "bitwise": false,
+   "max_abs": 3.5762786865234375e-07,
+   "rel_l1": 9.537647256743856e-09,
+   "component_mean_rel_max": 1.562766949181338e-08,
+   "finite": true,
+   "nonneg": true
+  },
+  "E_geo1|RAW": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 1.9073486328125e-06,
+    "rel_l1": 9.571016840538915e-09,
+    "component_mean_rel_max": 4.46842562951133e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 1.0728836059570312e-06,
+    "rel_l1": 2.3792088965506745e-08,
+    "component_mean_rel_max": 4.443476253612744e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 1.9073486328125e-06,
+    "rel_l1": 9.58149815322833e-09,
+    "component_mean_rel_max": 3.920830771164674e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 4.172325134277344e-07,
+    "rel_l1": 7.11109838687108e-09,
+    "component_mean_rel_max": 3.877258403228723e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "E_geo1|U": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.009272098541259766,
+    "rel_l1": 1.7838351902815221e-06,
+    "component_mean_rel_max": 7.116929379158421e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0024857521057128906,
+    "rel_l1": 1.1854095925965716e-06,
+    "component_mean_rel_max": 2.7726560269947242e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.009272098541259766,
+    "rel_l1": 1.9002220222967706e-06,
+    "component_mean_rel_max": 7.681180469454318e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.002366185188293457,
+    "rel_l1": 1.1300003526489066e-06,
+    "component_mean_rel_max": 1.3615289784496554e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "E_geo1|G": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0023717880249023438,
+    "rel_l1": 1.524243157306147e-06,
+    "component_mean_rel_max": 5.806226721638552e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0009006261825561523,
+    "rel_l1": 1.1016276393218591e-06,
+    "component_mean_rel_max": 2.0268618339258637e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0024347305297851562,
+    "rel_l1": 1.6162703169976149e-06,
+    "component_mean_rel_max": 9.2787382444115e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0008127689361572266,
+    "rel_l1": 1.0991601086398291e-06,
+    "component_mean_rel_max": 9.722712634996356e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "E_geo1|T": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0016274452209472656,
+    "rel_l1": 1.8289302525339798e-06,
+    "component_mean_rel_max": 2.8564944076769905e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0005391836166381836,
+    "rel_l1": 1.1256500675395044e-06,
+    "component_mean_rel_max": 2.9626114894654165e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0029134750366210938,
+    "rel_l1": 1.993875643271286e-06,
+    "component_mean_rel_max": 7.582962369134805e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0005385875701904297,
+    "rel_l1": 1.073779174441098e-06,
+    "component_mean_rel_max": 3.1420335222520634e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "E_geo1|D": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0018329620361328125,
+    "rel_l1": 1.6421148786053061e-06,
+    "component_mean_rel_max": 1.974764329837342e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0009113550186157227,
+    "rel_l1": 9.469954455193983e-07,
+    "component_mean_rel_max": 1.480992795066527e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.002087116241455078,
+    "rel_l1": 1.6830359049605443e-06,
+    "component_mean_rel_max": 1.3877546667373508e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0007596015930175781,
+    "rel_l1": 9.812181207333714e-07,
+    "component_mean_rel_max": 2.0026762470592985e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  }
+ },
+ "identical_inputs": {
+  "Y00|U": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "Y00|G": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "Y00|T": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "Y00|D": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "E_geo1|U": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "E_geo1|G": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "E_geo1|T": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "E_geo1|D": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  }
+ },
+ "ok_vs_stored_all": true,
+ "ok_vs_dumped_tree_all": true,
+ "identical_inputs_bitwise_all": true,
+ "identical_inputs_within_stage_b_all": true,
+ "modules_from_root": {
+  "acq_r116a": "experiments/ecro_rep116a/acq_r116a.py",
+  "cameras105": "experiments/ecro_denoise105/cameras105.py",
+  "candidate115": "experiments/ecro_sr115/candidate115.py",
+  "closure83_dr": "experiments/fnto_compiled83/closure83_dr.py",
+  "common100": "experiments/ecro_material100/common100.py",
+  "common112": "experiments/ecro_sss112/common112.py",
+  "common113": "experiments/ecro_sss113/common113.py",
+  "common114": "experiments/ecro_fd114/common114.py",
+  "common115": "experiments/ecro_sr115/common115.py",
+  "common_r111": "experiments/ecro_recon111/common_r111.py",
+  "common_r111a": "experiments/ecro_recon111a/common_r111a.py",
+  "common_r114": "experiments/ecro_rep114/common_r114.py",
+  "common_r115": "experiments/ecro_rep115/common_r115.py",
+  "common_r116": "experiments/ecro_rep116/common_r116.py",
+  "common_r116a": "experiments/ecro_rep116a/common_r116a.py",
+  "common_r117": "experiments/ecro_rep117/common_r117.py",
+  "core113": "experiments/ecro_rep113/core113.py",
+  "desc_r116": "experiments/ecro_rep116/desc_r116.py",
+  "evalD115": "experiments/ecro_sr115/evalD115.py",
+  "eval_r117": "experiments/ecro_rep117/eval_r117.py",
+  "gen117": "experiments/ecro_rt117/gen117.py",
+  "geomdesc115": "experiments/ecro_sr115/geomdesc115.py",
+  "kern_r111": "experiments/ecro_recon111/kern_r111.py",
+  "kern_r116a": "experiments/ecro_rep116a/kern_r116a.py",
+  "layered81": "experiments/fnto_compiled81/layered81.py",
+  "model113": "experiments/ecro_sss113/model113.py",
+  "model115": "experiments/ecro_sr115/model115.py",
+  "model86": "experiments/ecro86/model86.py",
+  "pipe_r117": "experiments/ecro_rep117/pipe_r117.py",
+  "pt100": "experiments/ecro_material100/pt100.py",
+  "pt86": "experiments/ecro86/pt86.py",
+  "recon_r111": "experiments/ecro_recon111/recon_r111.py",
+  "recon_r111a": "experiments/ecro_recon111a/recon_r111a.py",
+  "recon_r114": "experiments/ecro_rep114/recon_r114.py",
+  "recon_r115": "experiments/ecro_rep115/recon_r115.py",
+  "recon_r116": "experiments/ecro_rep116/recon_r116.py",
+  "recon_r116a": "experiments/ecro_rep116a/recon_r116a.py",
+  "rt101": "experiments/ecro_dyn101/rt101.py",
+  "rt117_rep": "experiments/ecro_rt117/rt117_rep.py",
+  "rt_r114": "experiments/ecro_rep114/rt_r114.py",
+  "rt_r115": "experiments/ecro_rep115/rt_r115.py",
+  "rtsss_r117": "experiments/ecro_rep117/rtsss_r117.py",
+  "scene86": "experiments/ecro86/scene86.py",
+  "surf_r115": "experiments/ecro_rep115/surf_r115.py",
+  "tracer112": "experiments/ecro_sss112/tracer112.py",
+  "tracer113": "experiments/ecro_sss113/tracer113.py",
+  "tracer114": "experiments/ecro_fd114/tracer114.py",
+  "tracer115": "experiments/ecro_sr115/tracer115.py",
+  "views_r116": "experiments/ecro_rep116/views_r116.py"
+ },
+ "driver_script": "C:\\Projects\\recon_xri\\C\\experiments\\ecro_recon_xri\\validation\\v_replay_xri.py",
+ "modules_outside_root": [],
+ "seconds": 8.518571300000986
+}

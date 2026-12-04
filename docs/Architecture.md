@@ -189,4 +189,79 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
     - R3 (equal time) and R9 (radius / medium) remain NOT_RUN.
 - **Contract version boundary:** current reference semantics, explicit ballistic readout, near-contact spatial requirements and geometry-state invalidation are later requirements, not retroactive contents or validation of v0.1. A materially different detailed learned implementation needs an explicitly versioned successor design if adopted; the present candidate plan is not that adoption.
 
+## 10. Experimental frame reconstruction (optional; integrated, not adopted)
+
+**Status (owner brief, 2026-12-04).** The qualified reconstruction infrastructure of the Denoising Track is part of this branch as **optional experimental modes** of the shared ECRO runtime. The integration record is [XRI](worklogs/XRI_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md).
+- The independent Denoising Track (branch `Denoise_Reconstructor`) is closed as an architecture-development branch. It is preserved as historical evidence.
+- U, G and T are not designated as the final ReST-GI reconstructor, and no final spp operating point is selected.
+- Production adoption is not decided.
+
+- **Terminology.**
+  - *Frame reconstruction* is image-space, post-readout reconstruction of the native low-spp frame. It is distinct from F/S transport-state reconstruction (§6) and from Surface-Owned unit reconstruction (§7).
+  - U / G / T / D are reconstruction-mode names. They are unrelated to T0/T1, to WL57's direct D (§8) and to the SSS-gate R-labels.
+  - R1 is the ECRO primary-vertex table descriptor.
+  - Denoising Track worklogs are cited as `WL<N> (Denoise_Reconstructor)`; their numbers are branch-local.
+- **Ownership.**
+  - The renderer owns:
+    - the transport state, the native estimator and its RNG;
+    - the tables and the LOW / HIGH / TOTAL composition;
+    - the camera;
+    - geometry, light and transport updates with their revisions.
+
+    That is Main's `ecro_rt117` runtime, reached through the camera-input adapters of `experiments/ecro_rep117`.
+  - Reconstruction owns only:
+    - post-readout filtering;
+    - guide and descriptor statistics;
+    - its frozen checkpoints.
+
+    It reads the native table read-only and never writes it. It does not modify the estimator. It reads no reference or evaluation data.
+  - Guides are acquired on a fixed 4 × 4 sub-pixel lattice, never from the native random camera samples.
+- **Modes and activation.**
+  - RAW is the default. It returns the native (LOW, HIGH) frame. A RAW session creates no checkpoint, graph, guide or descriptor, and reads neither the checkpoint manifest nor the store.
+  - The opt-in experimental modes are:
+    - U: scene-independent CT-AK on SCF-9 plus material guides;
+    - G: generic-transport TCK with the edir field;
+    - T: ECRO-aware TCK with edir + R1.
+  - D (T with deranged R1 correspondence) is a research-only control.
+  - The ordinary pipeline holds at most one (mode, realization). Switching evicts the others.
+  - Checkpoints and CUDA graphs initialise lazily on the first frame of a mode.
+  - `release()` frees every reconstruction resource and returns to RAW.
+  - Research comparison harnesses (paired arms, multi-residency) are separate from single-mode execution.
+- **Interface and cache.**
+  - The camera is an explicit frozen-program input. The adapters expose `(geometry_rev, transport_rev)`.
+  - Guide and descriptor caches key on the exact camera record and these revisions, never on buffer addresses. One entry is kept per slot.
+  - Invalidation: U on a camera or geometry change; G / T / D also on a light change, source update or full recompute. D also rebuilds its deranged table.
+  - Supported state changes while a pipeline is attached are the adapters' own update calls. Main's lifecycle ops and direct table rewrites bypass the revisions and are unsupported.
+  - Non-RAW outputs are CUDA-graph buffers, valid until the next frame of that mode.
+- **Input and operator contracts.**
+  - SCF-9 is a fixed-size, scene-independent surface-correspondence field. It is invariant to identity relabelling and to object count (WL115 (Denoise_Reconstructor)).
+  - TCK (WL116 (Denoise_Reconstructor)):
+    - a learned β ≥ 0 only lowers CT-AK logits through the descriptor relation;
+    - kernels stay normalised, and β = 0 reduces to U;
+    - the ECRO readout is a filtering relation, never an additive prior.
+  - The fused execution must stay exactly equivalent to the WL116A (Denoise_Reconstructor) operator.
+- **Validity.**
+  - Reconstruction checkpoints are per scene; weight portability is not established.
+  - They are qualified only for their native snapshots and estimators: SSS ECRO-CAR CAR1; LR3 VDEN F_10202, static, glass removed.
+  - They are qualified only on the qualified runtime stack: the Main host RTX 5080, Mitsuba 3.9.1 / Dr.Jit 1.5.0, torch 2.8 with Triton.
+  - Any change to the native checkpoints, table layout, estimator or guide semantics needs re-qualification.
+  - Comparisons across native snapshots must attribute the representation change.
+- **Code, checkpoints and regression duty.**
+  - The qualified files are byte-identical copies of `Denoise_Reconstructor` @ `18d94c94`, listed in `experiments/ecro_recon_xri/integration/manifest_xri.json`.
+  - The interface and activation policy are in `experiments/ecro_recon_xri/recon_xri.py`.
+  - Checkpoint identity and training provenance are in `experiments/ecro_recon_xri/checkpoints/recon_checkpoints_xri.json`. The binaries are outside git.
+  - The adapters re-implement Main's frame and state statements with the camera as an input. A future change to those statements in `ecro_rt117` must re-run the integrated RAW-equivalence regression (`experiments/ecro_recon_xri/protocol/xri_validation.json`).
+- **OPEN (owner decisions; no mechanism prioritised).** Measured values are in the integration record.
+  1. SSS geometry-edit first-frame re-recording.
+  2. `gen117` recompile failure after a small number of distinct geometry states per process.
+  3. Descriptor-acquisition cost, especially LR3 edir.
+  4. Limited incremental utility of ECRO-native R1 on the coarse LR3 table.
+  5. The TCK quality-performance budget failure.
+  6. Existing U / G absolute-quality limits.
+
+  Also retained:
+  - the inherited Main reference-test failures (`test117_lr3` T3 / T8);
+  - LR3 is static only;
+  - the documented RAW-session residuals of the adapters: the reconstruction imports, LR3 `perm` and SSS `ALBF`.
+
 No architecture decision or scientific verdict changes through document reorganisation. Superseded design detail and the pre-cleanup source versions remain in the [historical archive](history/living_document_cleanup_2026-10-29/README.md).

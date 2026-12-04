@@ -1,0 +1,323 @@
+{
+ "root": "C:\\Projects\\recon_xri\\D",
+ "integrated_api": false,
+ "phase": "check",
+ "scene": "lr3",
+ "items": {
+  "LG01|frame_r0_vs_dumped": {
+   "bitwise": false,
+   "max_abs": 2.384185791015625e-07,
+   "rel_l1": 2.928141172499237e-08,
+   "component_mean_rel_max": 2.7997633988974258e-08,
+   "finite": true,
+   "nonneg": true
+  },
+  "LG01|RAW": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 4.76837158203125e-07,
+    "rel_l1": 2.8526743722951553e-08,
+    "component_mean_rel_max": 9.70240476849682e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 1.6391277313232422e-07,
+    "rel_l1": 2.7798800096675535e-08,
+    "component_mean_rel_max": 9.981432347316854e-09,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 4.76837158203125e-07,
+    "rel_l1": 2.9211876400872723e-08,
+    "component_mean_rel_max": 1.4592993480277983e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 1.564621925354004e-07,
+    "rel_l1": 1.769845948444605e-08,
+    "component_mean_rel_max": 1.4523720448522681e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "LG01|U": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0005148053169250488,
+    "rel_l1": 7.233150509890661e-06,
+    "component_mean_rel_max": 5.270435232684889e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.00012682750821113586,
+    "rel_l1": 4.398326876926257e-06,
+    "component_mean_rel_max": 1.0660875049417484e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.00043252110481262207,
+    "rel_l1": 8.396556076227802e-06,
+    "component_mean_rel_max": 3.0202943379631364e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0001310892403125763,
+    "rel_l1": 4.40844810981115e-06,
+    "component_mean_rel_max": 3.600134346193329e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "LG01|G": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0005415678024291992,
+    "rel_l1": 9.358073081558758e-06,
+    "component_mean_rel_max": 3.1535731026544056e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.00011067092418670654,
+    "rel_l1": 5.298815674951288e-06,
+    "component_mean_rel_max": 7.53473530235027e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.000692516565322876,
+    "rel_l1": 9.663609643098847e-06,
+    "component_mean_rel_max": 4.1206933021342707e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0001039355993270874,
+    "rel_l1": 5.1313948516022495e-06,
+    "component_mean_rel_max": 5.2916188542084797e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "LG01|T": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0004220008850097656,
+    "rel_l1": 7.486659357202706e-06,
+    "component_mean_rel_max": 3.5258781738711775e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 8.447468280792236e-05,
+    "rel_l1": 4.579812299183899e-06,
+    "component_mean_rel_max": 3.191450004269569e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.000619351863861084,
+    "rel_l1": 8.494831715365243e-06,
+    "component_mean_rel_max": 1.574862555919765e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 8.387118577957153e-05,
+    "rel_l1": 4.649842657621275e-06,
+    "component_mean_rel_max": 5.2810820494464394e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  },
+  "LG01|D": {
+   "rep0_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.0011630058288574219,
+    "rel_l1": 9.425560130677167e-06,
+    "component_mean_rel_max": 2.2337897997992684e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_stored_wl117": {
+    "bitwise": false,
+    "max_abs": 0.00015795975923538208,
+    "rel_l1": 5.4426068587332945e-06,
+    "component_mean_rel_max": 9.939232570310708e-08,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_stored": true,
+   "rep0_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.0007483363151550293,
+    "rel_l1": 1.0624436810844172e-05,
+    "component_mean_rel_max": 1.0483837165065069e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "mean8_vs_dumped_tree": {
+    "bitwise": false,
+    "max_abs": 0.00012390315532684326,
+    "rel_l1": 5.195273120952927e-06,
+    "component_mean_rel_max": 1.0692962737479661e-07,
+    "finite": true,
+    "nonneg": true
+   },
+   "ok_vs_dumped_tree": true
+  }
+ },
+ "identical_inputs": {
+  "LG01|U": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "LG01|G": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "LG01|T": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  },
+  "LG01|D": {
+   "bitwise": true,
+   "stage_b": true,
+   "lo": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   },
+   "hi": {
+    "bitwise": true,
+    "max_abs": 0.0,
+    "rel_l1": 0.0,
+    "component_mean_rel_max": 0.0,
+    "finite": true,
+    "nonneg": true
+   }
+  }
+ },
+ "ok_vs_stored_all": true,
+ "ok_vs_dumped_tree_all": true,
+ "identical_inputs_bitwise_all": true,
+ "identical_inputs_within_stage_b_all": true,
+ "modules_from_root": {
+  "acq_r116a": "experiments/ecro_rep116a/acq_r116a.py",
+  "cameras105": "experiments/ecro_denoise105/cameras105.py",
+  "common112": "experiments/ecro_sss112/common112.py",
+  "common113": "experiments/ecro_sss113/common113.py",
+  "common114": "experiments/ecro_fd114/common114.py",
+  "common115": "experiments/ecro_sr115/common115.py",
+  "common_r111": "experiments/ecro_recon111/common_r111.py",
+  "common_r111a": "experiments/ecro_recon111a/common_r111a.py",
+  "common_r114": "experiments/ecro_rep114/common_r114.py",
+  "common_r115": "experiments/ecro_rep115/common_r115.py",
+  "common_r116": "experiments/ecro_rep116/common_r116.py",
+  "common_r116a": "experiments/ecro_rep116a/common_r116a.py",
+  "common_r117": "experiments/ecro_rep117/common_r117.py",
+  "env117": "experiments/ecro_rt117/env117.py",
+  "eval_r117": "experiments/ecro_rep117/eval_r117.py",
+  "gen117": "experiments/ecro_rt117/gen117.py",
+  "kern_r111": "experiments/ecro_recon111/kern_r111.py",
+  "kern_r116a": "experiments/ecro_rep116a/kern_r116a.py",
+  "lr3_r115": "experiments/ecro_rep115/lr3_r115.py",
+  "mesh102": "experiments/ecro_lr3_102/mesh102.py",
+  "model86": "experiments/ecro86/model86.py",
+  "pipe_r117": "experiments/ecro_rep117/pipe_r117.py",
+  "pt114a": "experiments/ecro_lr3_114a/pt114a.py",
+  "recon_r111": "experiments/ecro_recon111/recon_r111.py",
+  "recon_r111a": "experiments/ecro_recon111a/recon_r111a.py",
+  "recon_r114": "experiments/ecro_rep114/recon_r114.py",
+  "recon_r115": "experiments/ecro_rep115/recon_r115.py",
+  "recon_r116": "experiments/ecro_rep116/recon_r116.py",
+  "recon_r116a": "experiments/ecro_rep116a/recon_r116a.py",
+  "rt117_lr3": "experiments/ecro_rt117/rt117_lr3.py",
+  "rtlr3_r117": "experiments/ecro_rep117/rtlr3_r117.py",
+  "scene86": "experiments/ecro86/scene86.py",
+  "stageB_lr3_r116": "experiments/ecro_rep116/stageB_lr3_r116.py",
+  "stageB_r116": "experiments/ecro_rep116/stageB_r116.py",
+  "surf_r115": "experiments/ecro_rep115/surf_r115.py",
+  "views_r116": "experiments/ecro_rep116/views_r116.py"
+ },
+ "driver_script": "C:\\Projects\\recon_xri\\C\\experiments\\ecro_recon_xri\\validation\\v_replay_xri.py",
+ "modules_outside_root": [],
+ "seconds": 9.2391262000001
+}
