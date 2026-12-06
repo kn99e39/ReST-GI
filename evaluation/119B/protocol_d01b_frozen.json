@@ -1,0 +1,872 @@
+{
+ "batch": {
+  "id": "WL119B",
+  "research_id": "D01B",
+  "class": "suffix batch of WL119 (XDT) / WL119A (D01): dependent evidence-gap follow-up under preserved architectural contracts",
+  "title": "Dielectric Transport Contract and Information Sufficiency",
+  "lineage": "XDT (WL119) -> D01 (WL119A) -> WL119B",
+  "completion_question": "Is ECRO's current dielectric limitation primarily caused by its transport information and ownership contracts, or does an intrinsic factorization limitation remain after those contracts are adequate?",
+  "hypotheses": [
+   "H_OWN",
+   "H_SRC",
+   "H_EXC",
+   "H_OUT",
+   "H_FAC",
+   "H_OPT"
+  ],
+  "labels": [
+   "SUPPORTED",
+   "CONDITIONAL",
+   "NOT_SUPPORTED",
+   "INCONCLUSIVE",
+   "NOT_EVALUABLE",
+   "NOT_RUN"
+  ]
+ },
+ "identifiers": {
+  "protocol": "d01b",
+  "experiment_dir": "experiments/ecro_d01b",
+  "worklog": "docs/worklogs/119B_WORKLOG_DIELECTRIC_TRANSPORT_CONTRACT_AND_INFORMATION_SUFFICIENCY.md",
+  "evaluation": "evaluation/119B/"
+ },
+ "branch": {
+  "name": "ecro_dielectric",
+  "worktree": ".claude/worktrees/d01",
+  "main_untouched": true,
+  "no_merge": true,
+  "no_push_unless_asked": true
+ },
+ "execution": {
+  "machine": "LabServer69 (RTX 3090 24 GB, 16 cores); owner instruction: use server 69",
+  "run_root": "~/rest_d01b/primary",
+  "wl119a_root": "ROOT/wl119a -> ~/rest_d01/primary (read-only; sha256 list recorded at chain start, verified by verdicts_d01b.py)",
+  "chain": "experiments/ecro_d01b/chain_b.sh ROOT (one detached, resumable chain; job outputs atomic and skipped when present)",
+  "runner": "jobs_b.py (N concurrent processes, one retry)",
+  "markers": "ALLDONE / FAILED / STOP_<stage>",
+  "scale": "ROOT/SCALE (written on the first start; 1 = the frozen budgets; development roots only use SCALE > 1, never evidence)",
+  "software": "mitsuba 3.5.1 cuda_ad_rgb, drjit 0.4.6, torch 2.3.1, numpy 1.26.4, scipy 1.14.1"
+ },
+ "invariants": {
+  "wl119a_verdicts": "retained unchanged; every WL119B number is a new labelled regime (view, ROI, class, budget, state, rule); no WL119B result replaces a WL119A verdict for the same estimand; no existing gate relaxed",
+  "architecture_contract": "Architecture.md: K owns entry-to-first-exit transport (transmission, internal reflection); C owns free space; object identity must not merge air transport into K. Used as framing, not as a rule deciding outcomes.",
+  "do_nots": [
+   "no explicit path tracing replaces learned HIGH",
+   "no shift of transport into LOW to pass",
+   "oracle inputs (F1_exact, F2o, R2o) are diagnostic, never deployable",
+   "EXC-family arms diagnostic unless the locality necessity holds and E3e fails",
+   "rank fixed; output resolution changes only in Stage D candidates",
+   "no exhaustive oracle construction",
+   "no tuning on held-out lights",
+   "no adoption of R1 / R1x / R1n / Rdt or a successor partition",
+   "main untouched; no merge",
+   "no interference with other workloads",
+   "a representation-class change or a substantial new training commitment -> owner decision (E', G marker)"
+  ]
+ },
+ "seeds": {
+  "wl119a_reproductions": "WL119A fixture-views re-rendered with the WL119A dec seeds (integrity)",
+  "wl119b_base": 1191000000,
+  "dictionary_rng": {
+   "sphere": 1190601,
+   "lens": 1190602
+  },
+  "lens_c2_rng": 1190603,
+  "srcan": {
+   "chains": 1191400000,
+   "sconv": 1191410000,
+   "s16": 1191420000,
+   "sdep": 1191430000,
+   "wmeas": 1191440000
+  },
+  "f2": 1191600000,
+  "stage_D": "stageD_b.seed_of: 1191000000 + base(kind) x 1e6 + (key % 997) x 1000 + replica / camera seed index; kinds table 41, gtable 42, probe 43 (probe views, dval, ecam), null 44, probe_rng 45, hoattr 46 (the held-out replication camera passes, key 2 li + view index: independent of every dval / ecam pass); candidate tables (gtablecfg) keyed by gtablecfg_key(li, level, m) = 100 + 9 (li - 128) + 3 i_level + i_m (levels 1, 4, 8; m 1, 4, 16), unique for the held-out lights 128-159 (asserted at import; pre-freeze correction D10)"
+ },
+ "statistics": {
+  "scalar": "RGB sum per pixel",
+  "roi_se": "launch-level jackknife (per-launch ROI sums; 32-spp launches); references: pass jackknife (4 passes new FVs; 2 halves WL119A)",
+  "block_se": "block metrics (every Stage D contrast, candidate verdict, the selection margin, validation, the held-out replication, the v_pt contract, the table-semantics check and the null readout; the Stage A lens gates): delete-one-launch jackknife over the launches of both seeds on the per-launch 8 x 8 block sums of the blocks entirely inside the ROI (64 pixels), seed-0 x seed-1 products (a contrast e = a - b - c + d as X = a - b - c + 2d against H = d), plus the table-replica variance where actual tables are read (from the r0 - r1 readout difference on the same launches; the other seed's term at the replica mean); SE components se_camera (launch jackknife) and se_table (table replicas; None without actual tables) are recorded; n_eff from the same blocks; the masked-pixel block bootstrap is reported as se_bootstrap and is the primary SE only below 20 full blocks or with < 2 launches on a seed (the Stage A lens gates also without per-launch blocks of the rule or with unequal launch counts of the two renders; se_kind names it); a difference of two comparisons on the same camera launches (held-out coarse - SPR) uses the paired launch jackknife plus both table-replica variances",
+  "block_metric": "WL119A debiased block metric eps = sqrt(max(sum w (x1-h1)(x2-h2), 0) / sum w h1 h2)",
+  "n_eff_min": 20,
+  "min_full_blocks": 20,
+  "three_state": "stats_b.three_state everywhere: ADEQUATE iff value <= tol and SE <= tol / 3 (Stage D rows and the null readout: SE <= 0.015, the WL119A analyzeC_d01 verdict); INADEQUATE iff value - 2 SE > tol; else PRECISION_LIMITED (never a negative verdict); a missing value -> NOT_EVALUABLE; support gate: n_eff < 20 -> NOT_EVALUABLE only where the SE is the masked-pixel block bootstrap (or of unknown kind), see support_gate; NOT_RUN for skipped stages; NOT_EVALUABLE for a stage stopped by the stop table",
+  "support_gate": "pre-freeze decision D1 (stats_b.support_gate): the n_eff >= 20 support gate applies to block-bootstrap SEs only, whose validity rests on block independence; a launch-jackknife SE (se_kind launch_jackknife*, >= 2 launches per seed on >= 20 blocks entirely inside the ROI) is valid irrespective of n_eff, which is then reported descriptively (n_eff_gate_applied False); applied to every Stage D three-state verdict (candidate rows, the validation, the held-out replication), the null readout, the Q4 terms and contract-type checks (labels), and the frame-clamping term (launch-jackknife only if both of its rows are); the Stage D interpretability gate contract_ok (v_pt contract, table semantics) applies no n_eff condition",
+  "field_metrics": "pooled over lights (sum numerators / sum denominators), bootstrap-over-lights 95 % CI, per-light q10 / q50 / q90",
+  "debiasing": "every Monte-Carlo predictor of Stage C computed twice with independent random numbers where it enters a debiased metric (sets A / B, measure replicas A / B)"
+ },
+ "stage_0": {
+  "what": "Re-analysis of existing WL119A data before the freeze (no new evidence): class-2 error by ROI, caustic-row share, Ss0 admission reachability, group-0 state mismatch",
+  "file": "protocol/stage0.json",
+  "sha256": "28df80bb9c7a71a1f2f799d254418488c965c11fa2ee0d7061b5c20c8c6069d4"
+ },
+ "stage_A": {
+  "rules": {
+   "ref_noise": 0.01,
+   "path_ptracer_abs": 0.03,
+   "path_ptracer_sig": 2.0,
+   "q_vs_p_abs": 0.01,
+   "q_vs_p_sig": 3.0,
+   "addr_c3_max": 0.001,
+   "identity_max": 1e-05,
+   "null_pts_min": 0.003,
+   "null_sig": 2.0,
+   "null_total_rel": 0.005,
+   "integrity_roi_rel": 0.0001,
+   "integrity_pix_abs_rel": 1e-05,
+   "integrity_pix_frac": 0.999,
+   "mat_change_min": 0.03,
+   "mat_se_frac": 0.3333333333333333,
+   "f4c_min_LZ_P": 0.1,
+   "f4c_min_LZ": 0.01,
+   "f4c_rel_se_max": 0.1,
+   "econ_ratio": 1.5,
+   "jk_min_full_blocks": 20,
+   "roi_min_pix": 64
+  },
+  "rules_text": {
+   "identity": "per rule, family partition and family x rule: max pixel |sum - total| / image mean <= 1e-5",
+   "wl119a_integrity": "per WL119A bucket |delta| <= 1e-4 x ROI total and >= 99.9 % of pixels within 1e-5 of their total (the WL119A fixture-views re-rendered with the WL119A dec seeds); consequence (verdict_mapping consequences.wl119a_integrity): at SCALE 1 a failing fixture-view is dropped from the ownership labels and its transitive WL119A claims are not made; at SCALE > 1 NOT_EVALUABLE (development)",
+   "roi_applicability": "ROIs with < 64 pixels skipped; class-map criterion: an ROI taken from another fixture's class map (ROI_SOURCE; N's LZ: ROIs) is intersected with the pixels that are not occluder / plate / miss (cls != -1) in the fixture-view's own class map; < 64 such pixels -> skipped (no signal in this fixture); counts before / after recorded (npix_roi_source, npix); an ROI whose path-reference mean and Q mean are both exactly 0 is skipped; skipped ROIs (rois_skipped, with reasons) take no part in Q_qualified / references_qualified, the address rows or any other per-ROI row of fv_metrics (a LOW-burden row of such an ROI has no_signal True, None statistics and no economic flag); ROI means normalised by the visible pixel count (sums over the ROI-source pixels, identical for Q and the references)",
+   "Q_vs_P": "|Q - P| <= 0.01 P + 3 sqrt(SE_Q^2 + SE_P^2)",
+   "path_vs_ptracer": "|T - P| <= 0.03 P + 2 sigma",
+   "reference_qualified": "path noise <= 1 % and (path / ptracer agree, or Q agrees where the ptracer is structurally NA (ROIs object / through_focal / through_annulus of a smooth-dielectric fixture: object kind diel, match or diel105) or not run)",
+   "address": "class-3 share of HIGH <= 0.001 per rule and ROI; undefined (NaN -> NOT_EVALUABLE) when the ROI has no HIGH radiance",
+   "null_invariance": "|delta LOW share| <= max(0.003, 2 SE) per rule and ROI; total |rel| <= 0.005 + 2 SE",
+   "lens_gates": "through-lens HIGH change LZ vs LZ_M >= 0.03 with SE <= 1/3; edit response LZ -> LZ_moved >= 0.03 with SE <= 1/3 (SE: launch jackknife over the R1 HIGH REACH e3 + UNREACH e3 per-launch block sums of the four renders fa / fb x s0 / s1, full ROI blocks; block bootstrap reported as se_bootstrap, primary below 20 full blocks, without per-launch blocks of the rule, with unequal launch counts of fa and fb or with < 2 launches per seed); F4c share of the VTL through-lens ROI >= 0.10 (LZ_P), >= 0.01 (LZ), relative SE <= 0.10; a failing gate makes the lens ownership evidence NOT_EVALUABLE: every lens fixture-view is dropped from H_OWN and from the Q7 ownership row (stop table lens_gates_fail)",
+   "low_burden": "deploy 1/4/16 spp x 16 replicas: ROI-mean LOW relative std (None when the ROI LOW mean is 0), 8x8 block-median relative std on the blocks entirely inside the ROI whose LOW mean over all replicas is positive (zero-signal blocks excluded; blocks_informative recorded), replica-bootstrap CIs (one replica draw per bootstrap iteration shared by all rules: paired ratio CI), heavy-tail index, rays per sample; economically disfavoured iff the 16-spp block-median rel std on the blocks informative for both the rule and R1 > 1.5 x R1 with the ratio CI excluding 1.5; ratio and flag None when no such block exists or R1 median is 0 / undefined"
+  },
+  "rules_counted": [
+   "R0",
+   "R1",
+   "R1x",
+   "R1n",
+   "RdtT",
+   "RdtA"
+  ],
+  "families": [
+   "F0_none",
+   "F1_ext_refl",
+   "F2_simple_trans",
+   "F3p_int_refl",
+   "F3t_tir",
+   "F4_reentry",
+   "F4c_controlled_reentry",
+   "F5_rough"
+  ],
+  "fixture_views": {
+   "wl119a_V0": [
+    "S",
+    "R",
+    "M",
+    "N",
+    "L",
+    "S_moved"
+   ],
+   "wl119a_V1": [
+    "S",
+    "R"
+   ],
+   "new": [
+    [
+     "S105",
+     "V0"
+    ],
+    [
+     "R001",
+     "V0"
+    ],
+    [
+     "LZ",
+     "V0"
+    ],
+    [
+     "LZ_O",
+     "V0"
+    ],
+    [
+     "LZ_M",
+     "V0"
+    ],
+    [
+     "LZ_moved",
+     "V0"
+    ],
+    [
+     "LZ_P",
+     "V0"
+    ],
+    [
+     "LZ",
+     "VCL"
+    ],
+    [
+     "LZ_O",
+     "VCL"
+    ],
+    [
+     "LZ_M",
+     "VCL"
+    ],
+    [
+     "LZ_moved",
+     "VCL"
+    ],
+    [
+     "LZ_P",
+     "VCL"
+    ],
+    [
+     "LZ",
+     "VTL"
+    ],
+    [
+     "LZ_M",
+     "VTL"
+    ],
+    [
+     "LZ_P",
+     "VTL"
+    ],
+    [
+     "S",
+     "VCS"
+    ],
+    [
+     "S",
+     "VCC"
+    ]
+   ],
+   "ptracer": [
+    [
+     "LZ",
+     "V0"
+    ],
+    [
+     "LZ",
+     "VCL"
+    ],
+    [
+     "LZ_M",
+     "VCL"
+    ]
+   ],
+   "deploy": [
+    [
+     "S",
+     "V0"
+    ],
+    [
+     "R",
+     "V0"
+    ],
+    [
+     "M",
+     "V0"
+    ],
+    [
+     "N",
+     "V0"
+    ],
+    [
+     "LZ",
+     "V0"
+    ],
+    [
+     "LZ",
+     "VTL"
+    ],
+    [
+     "LZ_P",
+     "VTL"
+    ]
+   ]
+  }
+ },
+ "stage_B": {
+  "rules": {
+   "centroid_abs_m": 0.002,
+   "radius_rel": 0.02,
+   "power_rel": 0.01,
+   "concentration_rel": 0.03,
+   "annulus_rel": 0.03,
+   "nolens_rel": 0.01,
+   "sig": 2.0,
+   "cam_pooled_rel": 0.02,
+   "cam_block_z": 3.0,
+   "cam_block_frac": 0.01,
+   "cam_block_rel": 0.02
+  },
+  "fixtures": [
+   "LZ",
+   "LZ_O",
+   "LZ_M",
+   "LZ_P",
+   "LZ_moved",
+   "N"
+  ],
+  "lens": {
+   "R_curv": 0.42,
+   "R_ap": 0.2,
+   "edge": 0.01,
+   "centre": [
+    0.45,
+    0.7,
+    -0.6
+   ],
+   "moved": [
+    0.6,
+    0.7,
+    -0.6
+   ],
+   "ior": 1.5,
+   "mesh": [
+    96,
+    384,
+    4
+   ],
+   "plate": [
+    0.20500000000000002,
+    0.7
+   ],
+   "mesh_rule": "mesh version 2: per cap MESH_RINGS vertex rings uniform in the polar angle theta (radial facets ~2.2 mm, the pole fan as fine as the rest; version 1 rings were uniform in 1 - cos theta with a 21 mm pole fan) x MESH_SEG segments + MESH_RIM_BANDS rim bands; max facet tilt against the analytic normals <= 0.3 deg on the caps (asserted in lens_b.selftest), ~0.47 deg on the rim (half the azimuthal step); the equal-area patch layout is unchanged; the mesh version is part of the PLY file name (no cached version-1 PLY is reused); PLYs are written to a per-process temporary name and renamed atomically"
+  },
+  "cameras": {
+   "VCS": {
+    "o": [
+     -0.85,
+     0.55,
+     1.35
+    ],
+    "t": [
+     -0.16875,
+     0.0,
+     0.22499999999999998
+    ],
+    "fov": 24.0
+   },
+   "VCL": {
+    "o": [
+     1.25,
+     0.95,
+     0.45
+    ],
+    "t": [
+     0.45,
+     0.0,
+     -0.6
+    ],
+    "fov": 22.0
+   },
+   "VTL": {
+    "o": [
+     0.485,
+     1.35,
+     -0.565
+    ],
+    "t": [
+     0.45,
+     0.0,
+     -0.6
+    ],
+    "fov": 40.0
+   },
+   "VCC": {
+    "o": [
+     0.2,
+     0.9,
+     1.0
+    ],
+    "t": [
+     0.0,
+     2.0,
+     -0.3
+    ],
+    "fov": 50.0
+   }
+  },
+  "camera_check": "camera check at VCL (LZ, LZ_M, LZ_moved; LZ decides the qualification): per 8 x 8 block of floor pixels entirely inside the 1 x 1 m photon window, the camera's RdtA event-1 radiance (REACH + UNREACH) vs (albedo / pi) x the photon irradiance at the pixels' floor points (bilinear in the 5 mm cells); per-block SEs: the camera from its own launches, the photon prediction from var = c_p x mean, c_p = mean over the blocks with a positive prediction of the per-block replica variance (ddof 1) / replica-mean prediction (median, chi-square-corrected median and pooled ratio reported); a block exceeds iff (|cam - pred| - 0.02 pred) / hypot(se_cam, se_pred) > 3; ok iff >= 20 blocks, |pooled relative difference| <= 0.02 + 2 SE (launch jackknife + replica spread) and the exceedances <= the binomial 95 % quantile at 1 % of the blocks",
+  "secondary_illumination": "descriptive: R1 HIGH share and radiance (ROI mean, launch jackknife) on walls / ceiling at V0 for LZ, LZ_O and N on the same pixels (the LZ pose ROIs; N via its LZ: rows), with LZ - N, LZ_O - N, LZ - LZ_O (SEs in quadrature)",
+  "qualification": "lens references qualified iff the Mitsuba photon maps agree with the independent analytic trace (LZ and LZ_moved, every metric) and the N window power with the analytic no-lens field, and the LZ camera check at VCL passes; else the lens physical-signal items are NOT_EVALUABLE (stop table lens_reference_unqualified)"
+ },
+ "stage_C": {
+  "rules": {
+   "tol_info": 0.1,
+   "exc_repro": {
+    "bin": 0.523,
+    "patch": 0.206,
+    "flux": 1.075,
+    "tol_bin": 0.03,
+    "tol_patch": 0.03,
+    "tol_flux": 0.01
+   },
+   "collision": {
+    "functional_min": 0.1,
+    "patch_exitance_min": 0.05,
+    "sig": 3.0,
+    "s_sig": 2.0,
+    "eps_abs_frac": 0.0001,
+    "lp_eps_factor": 0.5,
+    "eps_levels": [
+     "numerical",
+     "s_conv_noise",
+     "s16_precision"
+    ],
+    "cap_per_eps_level": {
+     "sph": 4,
+     "lens": 2
+    },
+    "support": {
+     "max_lights": 8,
+     "min_sep_m": 0.4
+    },
+    "candidate_rule": "an LP result is a collision candidate iff its pruned, support-capped LP solved (status 0) and |functional_rel_diff| >= eps_LP + fmin(kind) (eps_LP = the LP level = eps / 2; fmin = 0.10 for a cell functional, 0.05 for a patch exitance): an information-preserving nonnegative linear response F = T s (T >= 0) with a nonnegative functional g gives |g.F(a - b)| / (g.F(a + b) / 2) <= max_i |s_a,i - s_b,i| / ((s_a,i + s_b,i) / 2) (plus the propagated absolute slack), i.e. <= eps_LP + eps_abs x sum(h) / h.level (h = T^T g) for an LP solution, so only a material excess fmin over the propagation bound eps_LP can indicate information loss (the absolute-slack term depends on the unknown T and is not added; it can be material for a dim functional, flagged descriptively by g_level_quantile); per eps level the candidates are ranked by (|rel| - eps - fmin) / fmin, the margin to the verification threshold (the same order as (|rel| - eps_LP - fmin) / fmin within a kind; across kinds every candidate whose LP excess reaches eps + fmin precedes every in-band one; ties: kind, index) and the first COLLIDE_CAP (sphere 4, lens 2) are listed in top_<eps> and measured in-room; every result records lp_verification_threshold = eps + fmin (the threshold of the in-room verification) and lp_reaches_verification_threshold = |rel| >= eps + fmin: a candidate in the band eps_LP + fmin <= |rel| < eps + fmin is listed but verifies only if its in-room |rel| exceeds the LP value; n_LP_ok, n_candidates, n_lp_band (candidates in that band), n_lp_reaching_verification_threshold, n_measured = min(n_candidates, cap) and cap_truncated are recorded, and dense LP results that reach eps_LP + fmin while the pruned / support-capped result does not are recorded as dense_material_dropped (count, max)",
+    "support_rule": "<= 8 lights per side with centres >= 0.4 m apart within each side (a light may appear on both sides): the dense LP over the whole dictionary is pruned per side (greedy, largest weights first, centres >= 0.4 m from every kept light) and re-solved on the union of the two pruned sets with both sides free; a union solution that breaks the cap on a side is re-solved with side-specific candidate sets (a over prune(a_union), b over prune(b_union)); if that LP is infeasible the result has status 'support_cap_violated' and is never a candidate",
+    "verification_rule": "each listed candidate (top_<eps>) is measured in-room per light (stageC_b colverify, 4 replicas; each side is the LP-weighted superposition of its lights) and verified iff (i) |delta s| <= eps x level + eps_abs + 2 se_s in every active input cell (eps = the level's full verification eps, eps_abs = the LP's absolute slack) AND (ii) |rel| - 3 se_rel >= eps + fmin(kind) (the relative propagation bound eps of an information-preserving nonnegative linear response plus the materiality fmin: 0.10 cell, 0.05 patch exitance; the absolute-slack term of the bound is not added, g_level_quantile is carried as a descriptive dim-functional flag); SEs from replica-paired differences of the two sides (se_s = std(s_a,r - s_b,r) / sqrt(nrep), se_rel from (g_a,r - g_b,r): the shared per-light seeds act as common random numbers); every verification records eps_lp, eps, fmin, the propagation bound, the threshold eps + fmin, the margin |rel| - 3 se_rel - eps - fmin and lp_reaches_verification_threshold (|rel_LP| >= eps + fmin; false for a listed candidate in the band eps_LP + fmin <= |rel_LP| < eps + fmin, which verifies only if its in-room |rel| exceeds the LP value); a colv file whose lights or weights differ from the listed result's side is refused as a stale measurement (infofloor_b.colv_mismatch: delete C/colv_<obj>_* and re-run the Cver stage); a measurement with fewer than 2 replicas, a non-finite rel / se_rel, or a non-finite delta s / se_s on an active input cell is recorded as unusable and not counted as measured",
+    "level_states_rule": "per eps level, in this order: 'no LP result solved' (n_LP_ok = 0: no pruned, support-capped LP of the level solved), 'no LP result reaches materiality' (LP results solved, none a candidate), 'verified' (a listed candidate verifies), 'candidates measured, none verified' (every listed candidate measured, none verified, and at least one measured listed candidate's LP excess reaches the verification threshold: lp_reaches_verification_threshold, |rel_LP| >= eps + fmin; a cap-truncated level counts as measured, the truncation is recorded), 'only in-band candidates (LP excess below the verification bound)' (every listed candidate measured, none verified, and every one in the band eps_LP + fmin <= |rel_LP| < eps + fmin, where only an in-room |rel| above the LP value can verify; n_lp_band records the level's in-band LP results), 'candidates not measured' (a listed candidate's in-room measurement is missing or unusable: fewer than 2 replicas, a non-finite rel / se_rel, or a non-finite delta s / se_s on an active input cell)",
+    "level_states": [
+     "no LP result solved",
+     "no LP result reaches materiality",
+     "verified",
+     "candidates measured, none verified",
+     "only in-band candidates (LP excess below the verification bound)",
+     "candidates not measured"
+    ],
+    "not_supported_states": [
+     "no LP result reaches materiality",
+     "candidates measured, none verified"
+    ]
+   },
+   "H_SRC_rule": "NOT_EVALUABLE without C.1 (coarse) or the C.3 floor; SUPPORTED iff a collision verifies at ANY eps level (numerical, s_conv_noise, s16_precision; each level at its own verification threshold eps_level + fmin; every level's eps <= eps16, recorded as eps_levels_le_eps16, so a verified pair is indistinguishable within the qualified s16 precision) AND the C.3 floor (1536 lights, unconstrained, noise-corrected) bin-level lower 95 % bound > 0.10; NOT_SUPPORTED iff the floor upper bound <= 0.10 AND at every eps level the sphere's collision state is 'no LP result reaches materiality' or 'candidates measured, none verified' (a cap-truncated level counts as measured: its top candidates by margin, at least one of which reaches the verification threshold with its LP excess, did not verify; the truncation is recorded); the states 'no LP result solved', 'only in-band candidates (LP excess below the verification bound)', 'candidates not measured' and 'verified' and a missing collide file leave that clause open; else INCONCLUSIVE (the why names the per-level states, n_LP_ok per level and the cap-truncated levels)",
+   "trigger_main_effect": 0.02,
+   "translation_rel_max": 0.01,
+   "superposition_sig": 2.0,
+   "exc_partial_share": 0.5
+  },
+  "C1_rule": {
+   "bin_pooled_max": 0.03,
+   "flux_abs": 0.01,
+   "se_max": 0.01,
+   "q90_max": 0.05,
+   "q90_null_margin": 0.02
+  },
+  "C1_null_sims": 20,
+  "C1_q90_rule": "the per-light q90 criterion passes iff q90 <= 0.05 or q90 <= q90_null + 0.02, where q90_null is the expected per-light q90 of the same statistic for pure noise (zero bias by construction): independent Gaussian noises per (light, slot) at the variances of the replica differences (chain sets 0 / 1: (FA - FB)^2 / 2; WL119A probe replicas: (fa - fb)^2 / 2), mean over C1_NULL_SIMS = 20 simulations; q90, q90_null and the simulations are recorded; these single-difference variance estimates inflate q90_null (by up to 3^(1/4) for Gaussian noise), and q90_null is not used when q90 <= 0.05",
+  "samples": {
+   "sph_L1": 8192,
+   "sph_L4": 512,
+   "lens_L1": 4096,
+   "sph_moved_L1": 8192,
+   "lens_moved_L1": 4096
+  },
+  "nsets": 3,
+  "ladder": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    1
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    4,
+    2
+   ]
+  ],
+  "ladder_conditional": [
+   [
+    8,
+    1
+   ],
+   [
+    8,
+    2
+   ],
+   [
+    1,
+    4
+   ],
+   [
+    4,
+    4
+   ]
+  ],
+  "selection": {
+   "bin_tol": 0.1,
+   "patch_tol": 0.05,
+   "flux_tol": 0.05,
+   "q90_tol": 0.15
+  },
+  "n_dict_ladder": 256,
+  "f2": {
+   "M_chain": 1024,
+   "M_gdir": 128,
+   "NL_NEE": 16,
+   "lights": "C2 128-159 + fixture light"
+  },
+  "decisions_text": {
+   "H_SRC": "NOT_EVALUABLE without C.1 (coarse) or the C.3 floor; SUPPORTED iff a collision verifies at ANY eps level (numerical, s_conv_noise, s16_precision; each level at its own verification threshold eps_level + fmin; every level's eps <= eps16, recorded as eps_levels_le_eps16, so a verified pair is indistinguishable within the qualified s16 precision) AND the C.3 floor (1536 lights, unconstrained, noise-corrected) bin-level lower 95 % bound > 0.10; NOT_SUPPORTED iff the floor upper bound <= 0.10 AND at every eps level the sphere's collision state is 'no LP result reaches materiality' or 'candidates measured, none verified' (a cap-truncated level counts as measured: its top candidates by margin, at least one of which reaches the verification threshold with its LP excess, did not verify; the truncation is recorded); the states 'no LP result solved', 'only in-band candidates (LP excess below the verification bound)', 'candidates not measured' and 'verified' and a missing collide file leave that clause open; else INCONCLUSIVE (the why names the per-level states, n_LP_ok per level and the cap-truncated levels); scope (carried by verdicts H_SRC / Q3): within the C2 / dictionary point-light span: the s_conv input cells of 2048-light point dictionaries (direct-light first-event fields), ridge-linear decoders fitted on dictionary lights 0-1535 and evaluated on 1536-2047 (C.3 floor) and collisions among mixtures of <= 8 + 8 dictionary lights (C.4); information sufficiency for E1-type (room-reflected) incident fields is not established (C.3 family_transfer_E1_fields: decoder transfer error and the E1 energy share in input cells the dictionary never lit)",
+   "H_EXC": "SUPPORTED iff the C.3 floor upper bound <= 0.10 while the cell-uniform predictor (chain, s_conv, W_s) lower bound > 0.10; CONDITIONAL iff execution + measure + estimation explain >= 50 % of the EXC(s16) squared error, share = 1 - (bin[chain|sconvA|ws] / bin[exc1|s16r0|om])^2 (pooled bin errors, the telescoping end point of the three steps; the sequential step norms are reported descriptively only); NOT SUPPORTED iff the floor lower bound > 0.10 or the cell-uniform predictor upper bound <= 0.10; else INCONCLUSIVE; NOT_EVALUABLE if the EXC(s16) reproduction fails or without C.1, the C.3 floor or the cell-uniform corner",
+   "exc_reproduction": "the EXC(s16, Omega_frame) corner reproduces WL119A's per-light medians (bin q50 0.523 within 0.03, patch q50 0.206 within 0.03, flux median 1.075 within 0.01); otherwise H_EXC NOT_EVALUABLE and the x1a trigger False (reason recorded); the flux median divides by the chain F1_exact rather than WL119A's probe F1, so its distance from 1.075 also carries the per-light difference between the two F1 estimates (C.1 measures their agreement)",
+   "collision_eps_levels": "eps levels: numerical 1e-6, the s_conv replica noise, and the s16-recipe precision eps16 = the spread of the s16 recipe over its realisations (mean over the 160 C2 lights of the S-weighted mean relative |s16_r - s_conv mean| over r1..r3; fallback, labelled: one realisation); each LP is solved at eps_LP = eps / 2 (eps and eps_LP recorded) with the absolute slack eps_abs = 1e-4 x the dictionary S mean, and verified at the full eps with eps_abs granted",
+   "collision_candidates": "an LP result is a collision candidate iff its pruned, support-capped LP solved (status 0) and |functional_rel_diff| >= eps_LP + fmin(kind) (eps_LP = the LP level = eps / 2; fmin = 0.10 for a cell functional, 0.05 for a patch exitance): an information-preserving nonnegative linear response F = T s (T >= 0) with a nonnegative functional g gives |g.F(a - b)| / (g.F(a + b) / 2) <= max_i |s_a,i - s_b,i| / ((s_a,i + s_b,i) / 2) (plus the propagated absolute slack), i.e. <= eps_LP + eps_abs x sum(h) / h.level (h = T^T g) for an LP solution, so only a material excess fmin over the propagation bound eps_LP can indicate information loss (the absolute-slack term depends on the unknown T and is not added; it can be material for a dim functional, flagged descriptively by g_level_quantile); per eps level the candidates are ranked by (|rel| - eps - fmin) / fmin, the margin to the verification threshold (the same order as (|rel| - eps_LP - fmin) / fmin within a kind; across kinds every candidate whose LP excess reaches eps + fmin precedes every in-band one; ties: kind, index) and the first COLLIDE_CAP (sphere 4, lens 2) are listed in top_<eps> and measured in-room; every result records lp_verification_threshold = eps + fmin (the threshold of the in-room verification) and lp_reaches_verification_threshold = |rel| >= eps + fmin: a candidate in the band eps_LP + fmin <= |rel| < eps + fmin is listed but verifies only if its in-room |rel| exceeds the LP value; n_LP_ok, n_candidates, n_lp_band (candidates in that band), n_lp_reaching_verification_threshold, n_measured = min(n_candidates, cap) and cap_truncated are recorded, and dense LP results that reach eps_LP + fmin while the pruned / support-capped result does not are recorded as dense_material_dropped (count, max)",
+   "collision_support": "<= 8 lights per side with centres >= 0.4 m apart within each side (a light may appear on both sides): the dense LP over the whole dictionary is pruned per side (greedy, largest weights first, centres >= 0.4 m from every kept light) and re-solved on the union of the two pruned sets with both sides free; a union solution that breaks the cap on a side is re-solved with side-specific candidate sets (a over prune(a_union), b over prune(b_union)); if that LP is infeasible the result has status 'support_cap_violated' and is never a candidate",
+   "collision_verified": "each listed candidate (top_<eps>) is measured in-room per light (stageC_b colverify, 4 replicas; each side is the LP-weighted superposition of its lights) and verified iff (i) |delta s| <= eps x level + eps_abs + 2 se_s in every active input cell (eps = the level's full verification eps, eps_abs = the LP's absolute slack) AND (ii) |rel| - 3 se_rel >= eps + fmin(kind) (the relative propagation bound eps of an information-preserving nonnegative linear response plus the materiality fmin: 0.10 cell, 0.05 patch exitance; the absolute-slack term of the bound is not added, g_level_quantile is carried as a descriptive dim-functional flag); SEs from replica-paired differences of the two sides (se_s = std(s_a,r - s_b,r) / sqrt(nrep), se_rel from (g_a,r - g_b,r): the shared per-light seeds act as common random numbers); every verification records eps_lp, eps, fmin, the propagation bound, the threshold eps + fmin, the margin |rel| - 3 se_rel - eps - fmin and lp_reaches_verification_threshold (|rel_LP| >= eps + fmin; false for a listed candidate in the band eps_LP + fmin <= |rel_LP| < eps + fmin, which verifies only if its in-room |rel| exceeds the LP value); a colv file whose lights or weights differ from the listed result's side is refused as a stale measurement (infofloor_b.colv_mismatch: delete C/colv_<obj>_* and re-run the Cver stage); a measurement with fewer than 2 replicas, a non-finite rel / se_rel, or a non-finite delta s / se_s on an active input cell is recorded as unusable and not counted as measured",
+   "collision_level_states": "per eps level, in this order: 'no LP result solved' (n_LP_ok = 0: no pruned, support-capped LP of the level solved), 'no LP result reaches materiality' (LP results solved, none a candidate), 'verified' (a listed candidate verifies), 'candidates measured, none verified' (every listed candidate measured, none verified, and at least one measured listed candidate's LP excess reaches the verification threshold: lp_reaches_verification_threshold, |rel_LP| >= eps + fmin; a cap-truncated level counts as measured, the truncation is recorded), 'only in-band candidates (LP excess below the verification bound)' (every listed candidate measured, none verified, and every one in the band eps_LP + fmin <= |rel_LP| < eps + fmin, where only an in-room |rel| above the LP value can verify; n_lp_band records the level's in-band LP results), 'candidates not measured' (a listed candidate's in-room measurement is missing or unusable: fewer than 2 replicas, a non-finite rel / se_rel, or a non-finite delta s / se_s on an active input cell)",
+   "S2_selection": "on training lights 0-127 + dictionary only: pooled bin <= 0.10 with CI upper <= 0.10 + SE, patch <= 0.05, |flux - 1| <= 0.05, q90 <= 0.15, smallest input state; ties among passing encodings of the smallest n_in by lower error (cell-uniform encoding S2_cell_uniform_encoding, alias S2_information_encoding: conv_select bin pooled; deployable: max(dep1, dep2) bin pooled), then spatial before angular (-level), then k; base before conditional (conditional encodings only if no base encoding passes); both s_dep realisations; confirmed on the chain-set-2 halves (confirmed_on_set2); None without C.1. The cell-uniform encoding is an excursion-operator (H_EXC-type) quantity: the smallest encoding whose converged-source cell-uniform chain predictor passes, not a source-information statement (H_SRC rests on the C.3 floor and the collisions)",
+   "locality_necessity": "per-patch linear decoder floor (held-out dictionary) bin-level lower 95 % bound > 0.10",
+   "E_triggers": "x1a iff C.1 (coarse) is qualified, the EXC(s16) reproduction holds and the measure or realisation main effect >= 0.02; fine1a iff C.1 (coarse) is qualified, a deployable encoding is selected and the selection is confirmed on chain set 2 (confirmed_on_set2); oracle arms iff C.1 qualified",
+   "C7_f2_rungs": "C.7: the per-exit rungs (F2_exact, room_patch) carry 0 for exits that see light l first (light-hit mask); the bin-averaged rungs (bin_s, bin_E1, state_E1, state_frame) multiply by tau only (their bin averages already carry the light's directions as zero; masking again would count them twice); exc1 unchanged",
+   "R2o_gather_floor": "glass first-event gather floor: the binned oracle F1 gathered on the 8 ECRO state rays per room row vs the exact glass radiance on the same rays; it includes the cell x bin binning AND the 8-ray quadrature error of the peaked exact field (the two sides integrate different integrands on the shared rays, so the quadrature does not cancel): not a pure binning floor; descriptive (named by H_FAC)",
+   "R2o_binning_floor": "alias of R2o_gather_floor (its earlier name; the same stageC object)"
+  }
+ },
+ "stage_D": {
+  "tol": 0.05,
+  "class2_share_min": 0.01,
+  "contract": {
+   "energy_abs": 0.005,
+   "sig": 2.73,
+   "signed_sq_floor": 0.0001
+  },
+  "candidates": [
+   [
+    "coarse",
+    1,
+    1
+   ],
+   [
+    "spr",
+    4,
+    1
+   ],
+   [
+    "coarse",
+    1,
+    4
+   ],
+   [
+    "spr",
+    4,
+    4
+   ]
+  ],
+  "candidates_conditional": [
+   [
+    "f8",
+    8,
+    1
+   ],
+   [
+    "f8",
+    8,
+    4
+   ],
+   [
+    "coarse",
+    1,
+    16
+   ],
+   [
+    "spr",
+    4,
+    16
+   ]
+  ],
+  "gated_sphere_rois": [
+   [
+    "S_V0",
+    "receiver_minus_caustic"
+   ],
+   [
+    "S_VCS",
+    "floor_caustic"
+   ],
+   [
+    "S_VCC",
+    "ceiling"
+   ]
+  ],
+  "views": [
+   "S_V0",
+   "S_VCS",
+   "S_VCC",
+   "S105_V0",
+   "LZ_V0",
+   "LZ_VCL",
+   "LZ_VTL",
+   "S_moved_V0",
+   "S_V0_cond",
+   "S_VCS_cond",
+   "S_VCC_cond"
+  ],
+  "rules_code": {
+   "tol": 0.05,
+   "class2_share_min": 0.01,
+   "contract": {
+    "energy_abs": 0.005,
+    "sig": 2.73,
+    "signed_sq_floor": 0.0001
+   },
+   "margin": "eps + 1 SE <= tol",
+   "se": "delete-one-launch jackknife on the blocks entirely inside the ROI (+ table-replica variance where actual tables are read); masked-pixel block bootstrap secondary (se_bootstrap), primary below min_full_blocks full blocks or with < 2 launches on a seed; components se_camera (launch jackknife: camera and probe Monte Carlo noise) and se_table (table replicas; None without actual tables), both None under the bootstrap",
+   "se_max_adequate": 0.015,
+   "min_full_blocks": 20,
+   "bonferroni_z": 2.73,
+   "signed_sq_floor": 0.0001,
+   "n_eff_min": 20,
+   "three_state": "ADEQUATE iff eps <= tol and SE <= se_max_adequate; INADEQUATE iff eps - 2 SE > tol; NOT_EVALUABLE iff eps is missing or the support gate fails; else PRECISION_LIMITED",
+   "support_gate": "n_eff >= n_eff_min applies to block-bootstrap SEs only (their validity rests on block independence); a launch-jackknife SE (>= 2 launches per seed, >= min_full_blocks full blocks) does not depend on n_eff, which is then reported (n_eff_gate_applied False; stats_b.support_gate; pre-freeze decision D1)",
+   "v_pt_contract": "per contract ROI |signed_sq| <= max(z SE, floor) and |energy - 1| <= energy_abs + z SE; all must pass",
+   "contract_missing": "a contract ROI that is missing (view not run, ROI absent or < 64 px, no v_pt) is recorded in contract_missing; a missing sphere contract ROI (S_V0 / S_VCS / S_VCC) makes the v_pt contract and contract_ok False; a missing LZ_V0 receiver is recorded only",
+   "table_semantics": "sphere views, gated ROI: v_SA[coarse,1] / v_SA[spr,1] vs the WL119A coarse / SPR table (replica k on seed k), |signed_sq| <= max(z SE, floor); False on a sphere view -> contract_ok False",
+   "contract_fail_reason": "when contract_ok is False: every failing component (v_pt contract ROI and test, missing sphere contract ROI, table-semantics view and level); None otherwise",
+   "order": "state_size, max gated eps (inf if not evaluable), -level",
+   "selection_after_validation": "ADEQUATE -> the candidate stays selected; INADEQUATE -> the next candidate ADEQUATE with margin in the order, once; when the attempts end without an ADEQUATE candidate selection.candidate is None and selection.last_validated names the last validated candidate (tried: every attempt)",
+   "validation": "held-out lights 128-131, V0 receiver_minus_caustic and ZC floor_caustic: candidate replica k on seed k vs the camera class-2 HIGH, pooled over the lights (each light x seed a jackknife group, + table-replica variance); ADEQUATE iff both views ADEQUATE, INADEQUATE iff one is INADEQUATE, else INCONCLUSIVE; a planned light whose dval files are missing makes that view NOT_EVALUABLE; a light whose ROI is absent or < 64 px is skipped; both recorded per view (lights_used / lights_missing / lights_skipped)",
+   "H_OUT": "SUPPORTED iff every candidate is INADEQUATE on >= 1 gated ROI; NOT_SUPPORTED iff a validated candidate is ADEQUATE; INCONCLUSIVE otherwise; NOT_EVALUABLE iff contract_ok is False (H_OUT_why: the per-candidate gated-ROI states, descriptive)",
+   "heldout_attribution": "descriptive, selection-independent (synthesis #8(g)): held-out C2 lights 128 / 129, V0 receiver_minus_caustic and ZC floor_caustic, WL119A coarse (C2_S, level 1) and SPR (C2s_S, level 4) C2 tables read on the same paths (stageD_b hoattr, camera seed kind hoattr): table replica k on seed k vs the camera class-2 HIGH with the validation metric and SE, per light and pooled over the two lights; three-state labels descriptive; coarse - SPR with the paired launch jackknife (common camera launches) + both table-replica variances (with < min_full_blocks full blocks or < 2 launches on a seed: the two block-bootstrap SEs in quadrature); no hoattr file -> NOT_RUN; some files missing or a pass without the four tables -> PARTIAL (pooled over the lights used; lights_missing / lights_skipped recorded)",
+   "null_readout_reference": "WL119A ref_M_V0_path_h0 on the seed-0 side, h1 on the seed-1 side"
+  },
+  "selection": "ADEQUATE (three-state, SE <= 0.015, support gate) on every gated sphere ROI with eps + 1 SE <= 0.05; candidate order and the next-candidate order by (state_size, max gated eps (inf if not evaluable), -level): the smallest state, then the lower error, then spatial before angular",
+  "conditional_candidates": "the conditional views and candidates (candidates_conditional) run only if no base candidate is ADEQUATE with margin on every gated ROI and contract_ok holds (need_conditional_views); a conditional candidate is scored against its conditional view's own pt (reference_view, reference_v_pt_contract recorded, descriptive); 'every candidate' in H_OUT then means base + conditional",
+  "precision": "every contrast, candidate verdict, the selection margin, validation and the held-out replication: launch jackknife (statistics.block_se) on the blocks entirely inside the ROI; masked-pixel block bootstrap as se_bootstrap, primary only below 20 full blocks or with < 2 launches on a seed; ADEQUATE needs SE <= 0.015 (WL119A analyzeC_d01); support gate (statistics.support_gate): n_eff < 20 -> NOT_EVALUABLE only for a block-bootstrap SE (n_eff_gate_applied recorded)",
+  "contract_rule": "v_pt contract per contract ROI (S_V0 receiver minus caustic, S_VCS floor caustic, S_VCC ceiling, LZ_V0 receiver): |signed_sq| <= max(2.73 SE, 0.01^2) and |energy ratio - 1| <= 0.005 + 2.73 SE (2.73 = Bonferroni for 8 tests at 5 % familywise; 0.01^2 materiality floor); per-ROI values recorded; any failure -> Stage D NOT_EVALUABLE; a contract ROI that is missing (view not run, ROI absent or < 64 px, no v_pt) is recorded in contract_missing: a missing sphere contract ROI (S_V0, S_VCS, S_VCC) fails the v_pt contract, a missing LZ_V0 receiver is recorded only; contract_fail_reason names every failing component (v_pt contract ROI and test, missing sphere contract ROI, table-semantics view and level; the STOP_D message); the v_pt contract is an estimator self-consistency check (probe vs the camera on the same reads) and applies whatever the Stage B lens qualification; the conditional views' v_pt contracts are recorded, not part of contract_ok",
+  "table_semantics": "per sphere view (gated ROI): v_SA[coarse, 1] vs the WL119A coarse table and v_SA[spr, 1] vs the SPR table read on the same paths (class-2 reads, table replica k on seed k): debiased |signed_sq| <= max(2.73 SE, 0.01^2) (SE: launch jackknife + table-replica variance); table_semantics_ok False on a sphere view -> contract_ok False (Stage D NOT_EVALUABLE); a missing or unevaluable check is recorded in table_semantics_missing and does not fail the contract; probe rejection budget 8 rounds x 8 tries = 64 candidate draws, exhaustion rates reported",
+  "probes": "common random numbers across probe types: every class-2 variant (pt, S_*, A_*, Aloc, SA_*) and every class-1 variant (pt1, S1_*) with K = 4 samples on shared lanes; S_VCS also records the class-1 room reads (SPH_C2 + ROOM_C1); the conditional views probe pt, S_f8, A_coarse_m16 and the conditional candidates SA_f8_m1 / SA_f8_m4 / SA_coarse_m16 / SA_spr_m16 only (SPH_C2_COND), so conditional attribution is limited to e[S_f8] and the candidate errors (no conditional interaction term can be formed); the Q4 inputs per gated ROI (v_pt contract, SE components se_camera / se_table of the candidate rows and of the table-semantics checks) are recorded as views[view].q4_inputs",
+  "null_readout": "M@V0: R1 with M's coarse tables vs R1n with N's coarse tables, component (vs the own camera HIGH) and complete transport (rule LOW + readout vs the WL119A path reference: half h0 on the seed-0 side, half h1 on the seed-1 side)",
+  "validation": "held-out lights 128-131: candidate tables (2 replicas) read on V0 (receiver minus caustic) and the per-light caustic zoom (common_b.zoom_camera); pooled three-state per view (SE <= 0.015, support gate; SE: launch jackknife over the table readouts and the camera HIGH of both seeds + the table-replica variance from the r0 - r1 readout difference on the same launches); a planned light whose dval files are missing makes that view NOT_EVALUABLE, a light whose ROI is absent or < 64 px is skipped (lights_used / lights_missing / lights_skipped recorded); a candidate validates ADEQUATE iff both views are ADEQUATE, INADEQUATE iff one is INADEQUATE, else INCONCLUSIVE; INADEQUATE -> the next candidate ADEQUATE with margin, once; when the attempts end without an ADEQUATE candidate, selection.candidate is None and selection.last_validated names the last validated candidate (tried: every attempt)",
+  "heldout_attribution": "descriptive, selection-independent (synthesis #8(g)): held-out C2 lights 128 / 129, V0 receiver_minus_caustic and ZC floor_caustic, WL119A coarse (C2_S, level 1) and SPR (C2s_S, level 4) C2 tables read on the same paths (stageD_b hoattr, camera seed kind hoattr): table replica k on seed k vs the camera class-2 HIGH with the validation metric and SE, per light and pooled over the two lights; three-state labels descriptive; coarse - SPR with the paired launch jackknife (common camera launches) + both table-replica variances (with < min_full_blocks full blocks or < 2 launches on a seed: the two block-bootstrap SEs in quadrature); no hoattr file -> NOT_RUN; some files missing or a pass without the four tables -> PARTIAL (pooled over the lights used; lights_missing / lights_skipped recorded)",
+  "H_OUT": "SUPPORTED iff every candidate (base + conditional when they ran) is INADEQUATE on >= 1 gated ROI; NOT SUPPORTED iff a validated candidate is ADEQUATE; INCONCLUSIVE otherwise; NOT_EVALUABLE iff contract_ok is False (v_pt contract or table-semantics check); H_OUT_why (descriptive) records the per-candidate gated-ROI states, the INADEQUATE / NOT_EVALUABLE / PRECISION_LIMITED ROIs and the selection blockers"
+ },
+ "stage_E": {
+  "rules": {
+   "conv_ratio": 0.9,
+   "delta_min": 0.005,
+   "glass_tol": 0.1,
+   "room_floor": 0.05,
+   "room_margin": 0.02,
+   "attr_min": 0.01,
+   "substantial_min": 0.02,
+   "substantial_frac": 0.25,
+   "repro_min": 0.005,
+   "orcXs_single_flight_max": 0.07
+  },
+  "rungs": [
+   20000,
+   40000,
+   80000
+  ],
+  "seeds": [
+   1,
+   2
+  ],
+  "regions": [
+   "all",
+   "room",
+   "glass"
+  ],
+  "report_regions": [
+   "all",
+   "room",
+   "glass",
+   "floor_caustic",
+   "room_nocaustic",
+   "glass_floorbins"
+  ],
+  "arms": {
+   "full": "E0 (S0, WL119A full)",
+   "exc1a": "E1a (Bq[g] = EXC(s16))",
+   "x1a": "E1a_X (Bq[g] = X(s16), W_s)",
+   "fine1a": "E2e (Bq[g] = X(s_dep) at the Stage C encoding)",
+   "orc1a": "E3e (Bq[g] = F1_exact, oracle)",
+   "orcF": "E3x (E3e + exact NEE-scope glass single flight, oracle)",
+   "orcXs": "E3g' (E3e + single flight X.E1[g]/W_E1)",
+   "orcFG": "E3xG (E3x + global pool u + c.E1; oracle inputs, information control)",
+   "exc": "S1 (WL119A EXC variant)",
+   "excg": "S1g (EXC-family diagnostic)",
+   "orcg": "S3g (EXC-family diagnostic)",
+   "fullG": "OG (O + global pool)"
+  },
+  "core": [
+   [
+    "S",
+    "full"
+   ],
+   [
+    "S",
+    "exc1a"
+   ],
+   [
+    "S",
+    "exc"
+   ],
+   [
+    "O",
+    "full"
+   ],
+   [
+    "S",
+    "orc1a"
+   ]
+  ],
+  "ladder_order": [
+   "full",
+   "exc1a",
+   "x1a",
+   "fine1a",
+   "orc1a",
+   "orcF",
+   "orcXs",
+   "orcFG"
+  ],
+  "deployable": [
+   "exc1a",
+   "fine1a",
+   "full",
+   "x1a"
+  ],
+  "recipe": "WL119A C2: FreeFactors rank 16 / 24, Adam lr 1e-2 warmup 200 cosine to 1e-4 per budget, batch 32 of lights 0-127, held-out 128-159; per-light state",
+  "equivalence_gate": "sparse operator == WL119A dense apply_factors (full, exc; group-0 state) within 1e-5 x max |B|; fail -> E stops; the ladder needs at most 9 steps, so reaching the chain cap of 12 ladder steps stops E as well (ladder did not terminate); a Stage E stop makes H_FAC, H_OPT, Q5, Q6, Q8 and the completion NOT_EVALUABLE (stop table E_stop)",
+  "ladder_rules": "rungs 20k / 40k / 80k steps (each budget its own cosine schedule), seeds 1 and 2; every arm runs 20k and 40k. A region (all, room, glass) is classified at a rung from that rung and the previous one by the first rule that holds, in this order: PASS if max_s e_s^HO <= tol (WL119A pass rule); else FAIL_capacity if both seeds converged on the training error (r_s^TR = e_s^TR(rung) / e_s^TR(previous rung) >= 0.90) and min_s e_s^TR r_s^TR >= tol + delta, delta = max(0.005, 2 |e_1^TR - e_2^TR|); else FAIL_generalization if training passes (max_s e_s^TR <= tol) and min_s e_s^HO r_s^HO >= tol + delta^HO, delta^HO = max(0.005, 2 |e_1^HO - e_2^HO|); else UNDECIDED, named 'not converged (training ratio < 0.90 on a seed)' when some seed's r_s^TR < 0.90, else 'near threshold (converged within delta)'. Continuation: an arm runs its next rung whenever any region is UNDECIDED at its last rung and that rung is below the 80k cap, whatever the other regions' classes; every region is classified again at the new last rung (a FAIL at 40k is not sticky). Arm status from the last-rung region classes: PASS iff every region PASSes; FAIL_capacity iff a region is FAIL_capacity; else FAIL_generalization iff a region is; else INCONCLUSIVE at the 80k cap (UNDECIDED below it: still running). An arm is final when it runs no further rung; the conditional triggers and every verdict read final arms' last-rung classes only. tol (held-out and training alike): all, room max(0.05, O + 0.02) with O the per-light-state O control's held-out error at its last complete rung (max over seeds); glass 0.10. The O control's own ladder status is informational (PASS by construction); the opaque regression check is opaque_preservation.",
+  "scale": "development scale from ROOT/SCALE (fallback D01B_LADDER_SCALE when ROOT/SCALE is missing; a differing D01B_LADDER_SCALE is refused); a nominal rung maps to max(200, steps // SCALE) steps, SCALE 1 = the frozen budgets",
+  "reproduction": "S full@g0 (the WL119A group-0 state), seed 1, 20k steps vs WL119A fit_S_full_s1: per region (all, room, glass) |e - e_WL119A| <= max(0.005, 2 x the WL119A seed spread |e_s1 - e_s2|); consequence: verdict_mapping consequences.E_reproduction",
+  "opaque_preservation": "the per-light-state O control meets the WL119A pass rule (held-out all and room <= 0.05 for both seeds at its last rung); closeness to WL119A's O within max(0.005, 2 x the WL119A seed spread) descriptive; consequence: verdict_mapping consequences.E_opaque_preservation",
+  "H_FAC": "asymmetric (synthesis #2b); every Stage E fit is at the WL119A coarse / 64-bin output (E' NOT_RUN: owner decision); statuses and classes are the final arms' last-rung ones; best = the first of orcFG, orcF that ran: an orcFG / orcF / orc1a PASS -> NOT SUPPORTED iff Stage D validated coarse_m1 ADEQUATE (stageD validation), else INCONCLUSIVE (oracle-contract pass at the WL119A coarse / 64-bin output, not validated ADEQUATE by Stage D); best FAIL_capacity -> CONDITIONAL (factorization limitation at an output coarser than adequate; SUPPORTED would need E'); orc1a FAIL_capacity outside the glass region (glass not FAIL_capacity at its last rung: no extension ladder) -> INCONCLUSIVE, naming glass's last-rung class (within the binned-F1 gather: R2o first-event gather floor, binning + state-ray quadrature, reported in stageC / single-flight and global-input contracts unchanged); orc1a FAIL_capacity in glass without the extension arms -> INCONCLUSIVE (extension ladder not run); FAIL_generalization -> INCONCLUSIVE (coverage limit); otherwise INCONCLUSIVE, naming the subject arm's status and its undecided regions ('not converged (training ratio < 0.90 on a seed)' / 'near threshold (converged within delta)', at the cap 'undecided at the 80k cap (...)'); no oracle arm -> NOT_EVALUABLE. Unless Stage D validated coarse_m1 ADEQUATE, the why ends with '; output contract unresolved (H_OUT <label>, no validated ADEQUATE candidate, E' NOT_RUN)' (when another candidate was validated ADEQUATE, 'Stage E output coarse_m1 not validated ADEQUATE (validated ADEQUATE: <names>)' replaces 'no validated ADEQUATE candidate'); H_OUT <label> is stageD.json H_OUT (NOT_EVALUABLE when its contract failed, NOT_RUN without stageD.json).",
+  "completion": "adequate arms = orcFG, fine1a, x1a, exc1a with final status PASS (not orc1a / orcF / exc). 'primarily contracts: <arm> passes where S0 <status>' iff S0 is FAIL_capacity or FAIL_generalization, an adequate arm passes and paired(full -> arm) is attributed in at least one region where S0's last-rung region class is a FAIL (' (deployable arm)' for exc1a / x1a / fine1a; ' (oracle inputs F1_exact / F2o: diagnostic, not deployable)' for orcFG); elif H_FAC SUPPORTED / CONDITIONAL -> 'factorization limitation remains (<H_FAC why>)'; elif S0 INCONCLUSIVE -> 'confound: S0 undecided at the 80k cap (<regions: reason>); H_OPT <label>; <orc1a status at its last rung with its non-passing regions>' (+ '; <arm> passes' for the first passing adequate, oracle or EXC-family arm); elif S0 PASS -> 'S0 passes at the WL119A output under the per-light state'; else 'confound: <H_FAC why>'. Unless the completion is 'primarily contracts', it ends with the output-contract clause of H_FAC_RULE whenever Stage D did not validate coarse_m1 ADEQUATE (never twice). Undecided regions are named 'not converged (training ratio < 0.90 on a seed)' or 'near threshold (converged within delta)'. orc1a / orcF passes are reported separately (oracle_contract_pass: the oracle input contract at the WL119A output).",
+  "attribution": "paired difference Delta = e(a) - e(b) per report region (all, room, glass, floor_caustic, room_nocaustic, glass_floorbins) with both arms at the common rung min(last_a, last_b) (the ladder runs every rung up to an arm's last one): pooled from the seed-mean per-light num / den, bootstrap-over-lights 95 % CI; attributed iff Delta >= max(0.01, 2 x seed spread) and the CI lower bound > 0; substantial iff attributed and Delta >= substantial_threshold = max(0.02, 0.25 e(a)) (size_substantial: the size criterion alone; ci_upper_below_substantial: CI upper bound < substantial_threshold). Each row carries both arms' class at the common rung (class_a, class_b; report-only regions take their parent region's class: floor_caustic, room_nocaustic -> room, glass_floorbins -> glass), converged_pair (both arms decided, i.e. PASS / FAIL_capacity / FAIL_generalization, at that rung, or the rung is the 80k cap) and attributed_converged = attributed and converged_pair ('attributed' stays the statistic); the training-light differences (same estimator on lights 0-127) are descriptive (row 'train'). Rows: adjacent ladder arms that both ran (attribution) and S0 -> orc1a / deployable arms (Q5_contrasts).",
+  "Q5_contrasts": "inputs only (verdicts_d01b.py applies the frozen Q5 rule): per report region, paired(full -> orc1a) (primary contrast: adequate source information, oracle input) and paired(full -> a) for each deployable arm a in exc1a, x1a, fine1a that ran, both arms at the common rung, with the ATTRIBUTION_RULE row fields (Delta = e(full) - e(arm), 95 % CI, attributed, substantial = attributed and size, substantial_threshold, ci_upper_below_substantial, class_a = S0's class and class_b = the arm's class at the common rung, converged_pair, attributed_converged, training-light deltas) and S0's class at its own last rung (s0_class_last_rung; the parent region's class for report-only regions, class_from_parent_region True); a contrast without a classified rung of S0 or of the arm carries evaluable False and the reason (ran False when the arm did not run).",
+  "conditional_triggers": "x1a iff Stage C E_triggers.x1a (C.1 qualified, the EXC(s16) reproduction holds and the measure / realisation main effect >= 0.02); fine1a iff Stage C E_triggers.fine1a and the selection is confirmed on chain set 2 (C5_ladder selection confirmed_on_set2); oracle arms (orc1a) iff C.1 (coarse) qualified; orcF iff orc1a is final and FAIL_capacity in the glass region at its last rung; orcXs iff orcF is final and PASSes (while orc1a fails) and the C.7 deployable single-flight rung (C7_f2 rungs state_E1 bin_pooled_heldout) is <= 0.07 (the reason is recorded when this gate blocks it); orcFG (+ O fullG) iff orcF is final and FAIL_capacity or FAIL_generalization; excg / orcg (EXC-family diagnostics) iff Stage C's locality necessity holds and orc1a is final and FAIL_capacity. Every conditional arm that does not run records why, with the gating value (conditional_why_not). Trigger depth: orc1a (<= 3 rungs) -> orcF (<= 3) -> orcFG / O fullG / orcXs (<= 3), at most 9 ladder steps (chain cap 12).",
+  "camera_check": "descriptive, verdict-free (held-out lights 128-131, V0 + caustic zoom, camera seeds 0 and 1): class-2 fit vs camera debiased with seed 0 x seed 1; oracle floor = oracle table r0 on seed 0 x oracle r1 on seed 1; HIGH energy ratios as the mean of the two seeds",
+  "H_OPT": "decided on the arms that carry WL119A's observed failure: S:full (S0) and S:exc (S1) when it fails at 20k. Per arm, over the regions (all, room, glass) failing the WL119A pass rule at 20k (max_s e_s^HO(20k) > tol), in this order: an arm without a classified rung (ladder pending) -> INCONCLUSIVE; no such region -> not informative ('NOT_EVALUABLE (passes at 20k: not informative)'); arm not final -> INCONCLUSIVE; every such region PASSes at the arm's last rung -> SUPPORTED; else such a region FAIL_capacity at the last rung (converged) -> NOT_SUPPORTED; else INCONCLUSIVE (incl. undecided at the 80k cap, FAIL_generalization). Overall: INCONCLUSIVE whenever S:full's ladder status is INCONCLUSIVE / UNDECIDED / pending / missing (or the arm is not final) or its per-arm label is INCONCLUSIVE; otherwise over the decided subject arms (per-arm SUPPORTED / NOT_SUPPORTED): SUPPORTED iff all SUPPORTED, NOT_SUPPORTED iff all NOT_SUPPORTED, CONDITIONAL naming the arms when they split; no decided subject arm -> INCONCLUSIVE, or NOT_EVALUABLE when no subject arm fails at 20k (the observed failure is absent at the WL119A budget). Every other arm gets the same per-arm label descriptively (H_OPT_other_arms); it never decides H_OPT.",
+  "E_prime": "NOT_RUN: a different output angular resolution of the factorization is a representation change (owner decision)"
+ },
+ "stage_F": {
+  "decision": "NOT_ADMITTED (predeclared from existing WL119A data, Stage 0): Ss0 held-out all 0.225 / 0.215 with doubling ratio 0.93 -> one more doubling >= 0.20 vs limit 0.051; admission would require Os and Ss (SPR, no excursion operator) to PASS the WL119A rules"
+ },
+ "stage_G": {
+  "decision": "conditional on a decisive sphere result (a deployable arm PASS or H_FAC CONDITIONAL / SUPPORTED); new lens C2 data and lens-layout fits are a substantial new training commitment -> the chain records STOP_G (owner decision); otherwise NOT_RUN; Q7 from A-D"
+ },
+ "verdict_mapping": {
+  "code": "experiments/ecro_d01b/verdicts_d01b.py",
+  "per_roi_rule": "stats_b.three_state everywhere: ADEQUATE iff value <= tol and SE <= tol / 3 (Stage D rows and the null readout: SE <= 0.015, the WL119A analyzeC_d01 verdict); INADEQUATE iff value - 2 SE > tol; else PRECISION_LIMITED (never a negative verdict); a missing value -> NOT_EVALUABLE; support gate: n_eff < 20 -> NOT_EVALUABLE only where the SE is the masked-pixel block bootstrap (or of unknown kind), see support_gate; NOT_RUN for skipped stages; NOT_EVALUABLE for a stage stopped by the stop table",
+  "support_gate": "pre-freeze decision D1 (stats_b.support_gate): the n_eff >= 20 support gate applies to block-bootstrap SEs only, whose validity rests on block independence; a launch-jackknife SE (se_kind launch_jackknife*, >= 2 launches per seed on >= 20 blocks entirely inside the ROI) is valid irrespective of n_eff, which is then reported descriptively (n_eff_gate_applied False); applied to every Stage D three-state verdict (candidate rows, the validation, the held-out replication), the null readout, the Q4 terms and contract-type checks (labels), and the frame-clamping term (launch-jackknife only if both of its rows are); the Stage D interpretability gate contract_ok (v_pt contract, table semantics) applies no n_eff condition",
+  "H_OWN": "class-3 share of HIGH per applicable ROI (stageA [value, launch-jackknife SE], tol 0.001; ROIs skipped by Stage A (rois_skipped: < 64 pixels, the class-map criterion, P = Q = 0) take no part; an undefined share (no HIGH radiance: NaN) is NOT_EVALUABLE and, like any ROI that is not ADEQUATE, keeps 'every smooth ROI ADEQUATE' from holding). Smooth-dielectric fixture-views: S_V0, S_V1, S_moved_V0, S105_V0, L_V0, S_VCS, S_VCC, LZ_V0, LZ_VCL, LZ_VTL, LZ_P_V0, LZ_P_VCL, LZ_P_VTL, LZ_moved_V0, LZ_moved_VCL; rough: R_V0, R_V1, R001_V0. A fixture-view is dropped (reason recorded) when its Q_qualified or references_qualified is False, when its WL119A integrity check fails at SCALE 1 (consequences.wl119a_integrity), and, for a lens fixture-view, when the Stage B lens references are not qualified or a lens gate fails. SUPPORTED iff some smooth ROI is INADEQUATE under R1, or the null criterion is met; CONDITIONAL iff every smooth ROI is ADEQUATE under R1 and the rough runs are INADEQUATE under R1 and under R1x ('rough: no consistent rule'), or a rough ROI is INADEQUATE under R1 while ADEQUATE under R1x (the why names the null-criterion state and identity_ok); NOT SUPPORTED iff every smooth ROI is ADEQUATE under R1, identity_ok holds on those fixture-views, no rough ROI is INADEQUATE under R1 (those cases are CONDITIONAL, or INCONCLUSIVE while R1x is undecided) and the null criterion is evaluable and not met; else INCONCLUSIVE. Repeated dielectric runs (per_rule R1_suitable_repeated_F4c): the R1 class-3 three-state aggregated (INADEQUATE if one ROI is, ADEQUATE iff all are, NOT_EVALUABLE if none is evaluable, else PRECISION_LIMITED) over the through_focal ROI of the kept controlled re-entry fixture-views LZ_VTL / LZ_P_VTL whose F4c share gate (stageA lens_gates F4c_share_<fixture-view>) passes; NOT_EVALUABLE when none is kept (the VTL fixture-views keep the Stage B drop rule); it is named in the H_OWN why and in Q1 (by_path: smooth single runs, rough runs, repeated runs). Null criterion: per ROI of the Stage D null readout (M@V0) the three-state of component and complete_vs_P under R1 and R1n at tol = stageE tol 'all' (= max(0.05, O + 0.02)), 0.05 when Stage E is unavailable, with the Stage D precision condition SE <= 0.015 and the support gate (n_eff from the readout). Per evaluable ROI and readout kind: MET iff R1 INADEQUATE and R1n ADEQUATE; decided not met iff R1 ADEQUATE or R1n INADEQUATE. The criterion is met iff some ROI is MET; NOT_MET iff no ROI is MET and every evaluable ROI is decided; otherwise (R1 PRECISION_LIMITED with R1n not INADEQUATE, or R1 INADEQUATE with R1n PRECISION_LIMITED) INCONCLUSIVE; a NOT_EVALUABLE ROI never decides it; a missing readout or no evaluable ROI -> INCONCLUSIVE (never passing)",
+  "Q2": "the brief's question 'can physically null interfaces preserve appropriate ownership semantics': SUPPORTED iff the existing rule R1 preserves them (the Stage A null invariance holds under R1 for M and LZ_M: rule_invariant); otherwise the diagnostic rule R1n (the index-matched null object is transparent to the counting: ownership invariant by definition) decides through its interface audit (the evaluation semantics: every evaluable null-readout ROI and kind, component and complete_vs_P, ADEQUATE under R1n with N's tables at the null tolerance): ADEQUATE -> SUPPORTED (via R1n), INADEQUATE -> NOT SUPPORTED, PRECISION_LIMITED -> INCONCLUSIVE, not evaluable -> NOT_EVALUABLE. Both parts are reported: R1_preserves_null_semantics (SUPPORTED; NOT SUPPORTED iff the invariance fails on a ROI; NOT_EVALUABLE if missing) and R1n_interface_audit (ADEQUATE / INADEQUATE / PRECISION_LIMITED / NOT_EVALUABLE with its not-evaluable ROIs); a SUPPORTED reached via R1n is a diagnostic finding, not an adoption of R1n. The LZ_M null invariance is Stage A-qualified and does not depend on the Stage B lens qualification. A WL119A integrity failure of M_V0 / N_V0 at SCALE 1 flags Q2. IOR continuity descriptive",
+  "Q3": "label = H_SRC (stage_C.decisions_text.H_SRC): does the existing source encoding lose necessary information independently of the EXC approximation; H_EXC reported beside it; H_SRC carries its scope: within the C2 / dictionary point-light span: the s_conv input cells of 2048-light point dictionaries (direct-light first-event fields), ridge-linear decoders fitted on dictionary lights 0-1535 and evaluated on 1536-2047 (C.3 floor) and collisions among mixtures of <= 8 + 8 dictionary lights (C.4); information sufficiency for E1-type (room-reflected) incident fields is not established (C.3 family_transfer_E1_fields: decoder transfer error and the E1 energy share in input cells the dictionary never lit)",
+  "Q4": "label = H_OUT (stage_D.H_OUT; why = stageD H_OUT_why). Attribution per gated sphere ROI (S_V0 receiver minus caustic, S_VCS floor caustic, S_VCC ceiling; class-2 share >= 0.01) from the Stage D base and conditional views: spatial e[S_*] (vs pt), angular e[A_*_m1], interaction[*], frame-clamping d = e[A_coarse_m1] - e[Aloc_m1] (signed d, SEs combined in quadrature; a worse local frame, d < 0, is never material; |d| reported as abs_difference, descriptive); a term is 'material' iff eps - 2 SE > 0.02, 'immaterial' iff eps + 2 SE <= 0.02 (eps = the signed d for the frame-clamping term), else 'unresolved', NOT_EVALUABLE when it fails the support gate. Contract-type terms, each with its eps-based term label (descriptive): table semantics (the gated ROI's checks: table_semantics_ok True -> 'immaterial', False -> 'material'; NOT_EVALUABLE when no check is recorded or evaluable, or a check fails the support gate) and the R1 event-2 readout contract (the gated ROI's v_pt contract: ok True -> 'immaterial', False -> 'material'; NOT_EVALUABLE when missing or failing the support gate). Monte Carlo table and camera noise row: the SE and its components se_camera / se_table of the decisive rows (the candidate rows e[SA_*] of the base and conditional views) and of the table-semantics checks (WL119A table replicas); 'material' iff 2 SE > 0.02 on a decisive row that passes the support gate (the noise can move a decisive error by a material amount), else 'immaterial'; NOT_EVALUABLE without such a row. Interface state (lobe split of the coarse candidate, zneg_frac) and class-1 spatial terms e1[S1_*] descriptive. Attribution label: SUPPORTED iff a term (spatial, angular, interaction, frame-clamping, table semantics, readout contract) is material on a gated ROI (an attributed cause, listed in material_terms); NOT SUPPORTED iff every such term on every gated ROI is immaterial and no gated ROI is missing; NOT_EVALUABLE without a gated ROI with terms; else INCONCLUSIVE. Held-out replication: stageD heldout_attribution (descriptive). NOT_EVALUABLE when Stage D is not interpretable (contract_ok False); NOT_RUN without stageD.json",
+  "Q5": "can adequate source information substantially improve the existing factorization's fit: from stageE Q5_contrasts (paired held-out differences Delta = e(S0) - e(arm), both arms at their common rung, with the stage_E attribution fields). Primary label, full -> orc1a (adequate source information, oracle input), over the report regions where S0 does not PASS at its last rung (a report-only region takes its parent region's class: floor_caustic, room_nocaustic -> room; glass_floorbins -> glass): SUPPORTED iff the contrast is attributed AND substantial in such a region ('substantial' requires 'attributed'); NOT SUPPORTED iff in every such region the CI upper bound of Delta is below the substantial threshold max(0.02, 0.25 e(S0)); else INCONCLUSIVE (also while S0 is not final); NOT_EVALUABLE if orc1a did not run (C.1 not qualified) or has no classified rung, or S0 PASSes in every region (no failing fit to improve). Deployable label: the same rule over the deployable arms that ran (exc1a, x1a, fine1a): SUPPORTED iff one of them is attributed and substantial in a region where S0 does not PASS; NOT SUPPORTED iff every deployable arm that ran meets the NOT SUPPORTED clause; NOT_EVALUABLE without an evaluable deployable arm; else INCONCLUSIVE; the best region evidence (largest Delta where S0 does not PASS) is reported. Per region and arm: Delta, CI, threshold, attributed, substantial, converged_pair, attributed_converged, both arms' classes at the common rung, the training-light Delta (descriptive); the camera readout error of the fitted tables (stageE camera_check: class-2 fit vs camera and the oracle floor) descriptive. Flags (labels unchanged): x1a / fine1a rows (their deployable contrasts and the descriptive ladder steps that involve them) 'operator linearity check failed' (consequences.C10_operator_check); both labels carry the Stage E control flags (consequences). NOT_RUN without stageE.json; NOT_EVALUABLE when Stage E stopped",
+  "Q6": "label = H_FAC (stage_E.H_FAC, why with the output-contract clause); H_OPT (stage_E.H_OPT, decided on S:full and S:exc) with its why and rule; controls: the WL119A S0 reproduction and the opaque-control preservation (stage_E reproduction / opaque_preservation) with their states and flags (consequences); the oracle input contract (orc1a / orcF passes) reported separately",
+  "Q7": "per mechanism the lens label computed with the sphere's rule: ownership = three-state class-3 under R1 on the kept lens / sphere fixture-views (SUPPORTED iff a ROI is INADEQUATE, NOT SUPPORTED iff all ADEQUATE with exact identities, else INCONCLUSIVE; NOT_EVALUABLE without a kept fixture-view); information = the H_SRC rule on the ridge_lens floor (1536 lights, unconstrained, bin-level 95 % CI vs 0.10) and the lens collisions: SUPPORTED iff a lens collision verifies at any eps level (numerical, s_conv_noise, s16_precision; each level at its own verification threshold eps + fmin; every level's eps <= eps16, so a verified pair is indistinguishable within the qualified precision; the comparison is recorded as eps_levels_le_s16_precision) and the floor lower bound > 0.10; NOT SUPPORTED iff the floor upper bound <= 0.10 and the lens collision clause holds (stageC C4_collisions.lens.not_supported_collision_clause: at every eps level the lens state (stage_C.decisions_text.collision_level_states) is one of the clause states 'no LP result reaches materiality' or 'candidates measured, none verified'; any other state ('only in-band candidates (LP excess below the verification bound)', 'no LP result solved', 'candidates not measured' or 'verified') leaves it open, as does a missing collide_lens.json); else INCONCLUSIVE; NOT_EVALUABLE without C.1 or the floor; output: descriptive (the sphere decides H_OUT); factorization: NOT_RUN (Stage G); same_verdict = label equality when both labels are evaluable (else None). Transfer per mechanism: 'same' iff both labels are decided (SUPPORTED / CONDITIONAL / NOT SUPPORTED) and equal, 'different' iff both decided and unequal, 'undecided' iff both evaluable but not both decided, else 'not evaluable'. Q7 label over the rule-labelled mechanisms (ownership, information): NOT SUPPORTED iff one is 'different'; SUPPORTED iff both are 'same'; CONDITIONAL iff one is 'same' and none 'different'; NOT_EVALUABLE iff neither is evaluable; else INCONCLUSIVE; NOT_RUN without stageA.json and stageC.json. Lens references not qualified -> every lens row NOT_EVALUABLE (stop table)",
+  "Q8": "the minimum demonstrated architecture change (design v2 section 10: each change shown necessary and sufficient by the frozen rules). Input contract: the smallest Stage E arm in the ladder order full, exc1a, x1a, fine1a, orc1a, orcF, orcXs, orcFG whose final status is PASS and that is not excluded by its C.10 operator check (an x1a / fine1a whose check failed is excluded: Q8 neither lists it nor counts it as a FAIL, whatever its status), shown necessary iff every earlier arm that ran is final and FAILs (FAIL_capacity / FAIL_generalization) and none of them is excluded; 'no tested change suffices at the WL119A output' only when every arm that ran FAILs and none is excluded, else 'no tested arm passes' ('no listable passing arm' when an excluded arm passes) with the open statuses and the excluded arms. Output representation: the Stage D candidates validated ADEQUATE. Source encoding (an encoding is listed only when its Stage E arm passes as the smallest passing arm): full / exc1a / x1a (S0's existing coarse source; x1a through the chain-set operator X with W_s) -> 'existing source encoding: no source-encoding change'; fine1a -> the Stage C deployable encoding S2_encoding (X(s_dep)); otherwise 'not demonstrated', with the Stage C cell-uniform selection reported descriptively (S2_cell_uniform_encoding, its n_in vs the coarse 2048, H_SRC / H_EXC labels, the H_SRC scope, the x1a / fine1a statuses); 'NOT_EVALUABLE (C.1)' without C.1 (stop table). Label: SUPPORTED iff the input contract is a deployable arm (full, exc1a, x1a, fine1a) shown necessary and Stage D validated coarse_m1 (the output every Stage E fit uses) ADEQUATE; NOT SUPPORTED iff no tested change suffices: every Stage D candidate is INADEQUATE on a gated ROI (H_OUT SUPPORTED) or every ladder arm that ran is final and FAILs with none excluded; NOT_EVALUABLE when Stage E stopped; NOT_RUN without stageE.json; else INCONCLUSIVE (an undecided arm, an excluded arm before the input contract or, without one, among the arms that ran (reason recorded: excluded_arms_blocking), an oracle-only pass, an output not validated, or a validated output other than coarse_m1: E' NOT_RUN)",
+  "Q9": "predeclared from existing WL119A data (Stage 0): learned feasibility is not admissible -> label NOT_SUPPORTED, decision NOT_ADMITTED, Stage F NOT_RUN (Ss0 cannot reach the WL119A pass rule: one more doubling of the held-out error stays above the limits; no SPR ladder is run)",
+  "failure_categories": "one label per brief category from its observables (the earlier wording kept as observation): incorrect or missing physical transport: SUPPORTED iff a fixture-view is not Q_qualified (listed), else NOT SUPPORTED (B vs Bcov not re-run for the new fixture-views: WL119A scope); unaddressable HIGH: the R1 class-3 three-state over the kept dielectric fixture-views (INADEQUATE -> SUPPORTED, ADEQUATE -> NOT SUPPORTED, PRECISION_LIMITED -> INCONCLUSIVE, NOT_EVALUABLE -> NOT_EVALUABLE; R1_class3_max = the descriptive stageA address_class3_max of R1 over every fixture-view); missing interface or medium information: NOT_EVALUABLE (descriptive observables only, no frozen decision rule: lobe-split error of the coarse candidate, class-3 shares, R1n - R1 shift of the LOW and class-3 shares on the null objects); inappropriate LOW / HIGH ownership: per rule observed iff the Stage A null invariance (M or LZ_M vs N) fails or the rule is economically disfavoured vs R1 (LOW burden) -> SUPPORTED iff observed for a rule (listed), else NOT SUPPORTED, NOT_EVALUABLE without null-invariance and LOW-burden results; source or output representation capacity: from H_SRC, H_EXC and H_OUT: SUPPORTED iff one is SUPPORTED or CONDITIONAL; else NOT SUPPORTED iff all three are NOT SUPPORTED; else NOT_RUN iff all three are NOT_RUN; else INCONCLUSIVE iff one is INCONCLUSIVE; else NOT_EVALUABLE",
+  "completion": "stage_E.completion (analyzeE_b.final, COMPLETION_RULE) verbatim, followed by '; flags: <the Stage E control flags, and '<arm>: operator linearity check failed (C.10)' when the completion's contract arm (stageE completion_inputs.contract_arm) failed its C.10 operator check>' when a control flag is raised (consequences); NOT_EVALUABLE (with the stop text) when Stage E stopped; NOT_RUN without stageE.json",
+  "consequences": {
+   "wl119a_integrity": "WL119A integrity (stage_A rules_text.wl119a_integrity) of the re-rendered WL119A fixture-views S_V0, S_V1, S_moved_V0, L_V0, R_V0, R_V1, M_V0, N_V0: at SCALE 1 a failing fixture-view is dropped from the ownership labels (H_OWN / Q1, the Q7 ownership row, the unaddressable-HIGH category; reason recorded) and the report makes no transitive WL119A claim for it (B coverage, identity); a failing M_V0 / N_V0 (null-invariance inputs) flags Q2 and the inappropriate-ownership category; at SCALE > 1 (development: re-renders at 1 / SCALE of the WL119A budget cannot reproduce it) the check is NOT_EVALUABLE and nothing is dropped; surfaced as verdicts.json wl119a_integrity",
+   "E_reproduction": "Stage E reproduction (S full@g0, WL119A group-0 state, seed 1, 20k vs WL119A fit_S_full_s1: per region all / room / glass |e - e_WL119A| <= max(0.005, 2 x WL119A seed spread)): a failure at SCALE 1 flags H_FAC, H_OPT, Q5 and the completion 'WL119A S0 not reproduced' (labels unchanged; Q6 controls show it); at SCALE > 1 the flag reads 'not comparable at the development scale'; a missing reproduction flags 'not evaluated'",
+   "E_opaque_preservation": "opaque control (O held-out all and room <= 0.05 for both seeds at its last rung; closeness to WL119A's O descriptive): a failure flags H_FAC, H_OPT, Q5 and the completion 'opaque control not preserved' (tol derives from O; labels unchanged; Q6 controls show it); a missing check flags 'not evaluated'",
+   "C10_operator_check": "C.10 operator check of the arms that apply a chain-set operator X: x1a (op_sph_coarse_in_coarse_m1) and fine1a (op_sph_coarse_in_<S2 encoding>): nonnegativity (C10_linearity negative_mass = 0 and min_entry >= 0); linearity holds by construction for a stored sparse matrix (zero input and superposition exact); a failure marks the arm's Q5 / Q8 rows 'operator linearity check failed' (labels unchanged), Q8 neither lists the arm nor counts it as a FAIL, and a completion whose contract arm is such an arm carries the flag; the physical superposition of F1 (C.10 light pair) is reported with C10_operator_checks (descriptive)"
+  },
+  "stop_table": {
+   "C1_qualification_fail": "Stage C ladder, S2 selection, the x1a / fine1a triggers and the chain-set oracle arms NOT_EVALUABLE / not run; Q8 source encoding NOT_EVALUABLE (C.1); Q7 lens information NOT_EVALUABLE (the H_SRC rule)",
+   "lens_reference_unqualified": "lens physical-signal items NOT_EVALUABLE: every Q7 lens row (ownership, information, output) and Stage G; lens fixture-views dropped from H_OWN; the LZ_M null invariance (Stage A-qualified) and the LZ_V0 v_pt contract (a probe-vs-camera self-consistency test) do not depend on the Stage B lens qualification and stay in use",
+   "lens_gates_fail": "every lens fixture-view dropped from H_OWN and from the Q7 ownership row (the lens ownership evidence NOT_EVALUABLE)",
+   "D_contract_fail": "H_OUT and the Q4 attribution NOT_EVALUABLE (v_pt contract or table-semantics check; stageD contract_fail_reason names the failing component); STOP_D",
+   "E_stop": "Stage E stopped (operator equivalence gate failed, or the ladder step cap reached without termination): H_FAC, H_OPT, Q5, Q6 and Q8 NOT_EVALUABLE, the completion NOT_EVALUABLE",
+   "wl119a_integrity_fail": "consequences.wl119a_integrity (SCALE 1: the failing WL119A fixture-views dropped from the ownership labels)",
+   "E_reproduction_fail": "consequences.E_reproduction (flag 'WL119A S0 not reproduced' on H_FAC, H_OPT, Q5 and the completion)",
+   "E_opaque_preservation_fail": "consequences.E_opaque_preservation (flag 'opaque control not preserved' on H_FAC, H_OPT, Q5 and the completion)",
+   "C10_operator_check_fail": "consequences.C10_operator_check (x1a / fine1a rows 'operator linearity check failed'; Q8 cannot list them)"
+  },
+  "labels": [
+   "SUPPORTED",
+   "CONDITIONAL",
+   "NOT_SUPPORTED",
+   "INCONCLUSIVE",
+   "NOT_EVALUABLE",
+   "NOT_RUN"
+  ]
+ },
+ "budgets_all": {
+  "ref_spp_pass": 32768,
+  "ref_passes": 4,
+  "dec_spp_v0": 2048,
+  "dec_spp_other": 1024,
+  "deploy_spp": [
+   1,
+   4,
+   16
+  ],
+  "deploy_reps": 16,
+  "photons": 67108864,
+  "photon_reps": 4,
+  "lens_analytic_n": 16777216,
+  "lens_analytic_reps": 4,
+  "tab_room": 65536,
+  "tab_glass": 16384,
+  "probe_spp": 512,
+  "null_spp": 1024,
+  "gtab_glass": 4096,
+  "dval_spp": 512,
+  "ecam_spp": 512,
+  "colv_reps": 4
+ },
+ "code_sha256": {
+  "analyzeA_b.py": "65376d7e7cc7e24fb01bb04ac72a6448a3e0aad2def62169cf33ad40d2b59736",
+  "analyzeB_b.py": "23d7448e13e331da4824eefdde41ff9f8701a31659c9705a341cf5a888398e1e",
+  "analyzeC_b.py": "e33f1234f7a882ee32d653a6d7581fdba8f8ae000868cacc11fab8daed0c31ab",
+  "analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "analyzeE_b.py": "7ffc0aec4a3fcccaecbdb530238ab07998d08fd1ab6a7c73f948f032ada3ceda",
+  "common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "dev_b1.py": "7f3168a63937838a2575cb058c766de8775226b4b2ad8708497e9662cdf88063",
+  "dev_b2.py": "314a2a01a933d9039db0e940e8145f03230576012230dd8ef0bd4135f5771e97",
+  "dev_forcesel_b.py": "40fcf9a560d448957e0e6120c0b380c3b203c6833b78b36e4dda25756244e5e2",
+  "dev_neff_b.py": "41f04ece872581add73628ff6cb381ce73f47893116302d0129afd1fb2d7af62",
+  "dev_repro_b.py": "62a7d5d8dfc10a3e4852a9fcad2729f907dd370c3804301839f2d69af815a176",
+  "eprep_b.py": "7c983168293f9851ece7f96af8d577671f5a2ec0f2b767ec0a22d03adba5d9a3",
+  "f2_b.py": "d2d82538f13b383b81a57a4d63f3bc2eb91d60b2650cfdab3b22129f375fa3c6",
+  "fig_b.py": "457dac453a9934178f5ee3f82df2e8229b0679ad36841cb8bd536ce3e91ddae3",
+  "fit_b.py": "90bf1f6ade7c5c14e69f5919a52d1b7bf79385e967f824e316598b7eb784eab3",
+  "infofloor_b.py": "fdf22928ac46bf85d47807570e0269e114c4cd930ca89cd431087fcd44aa3213",
+  "jobs_b.py": "5d5b0fb7429bfbb5130697f3e6b5f09a124524d170156a48fb6658ba0c0d33ca",
+  "lens_analytic_b.py": "87137f2218f2e84a83cac74ebf0502f6be2efd1565efe17bfe9f8322cfa417d7",
+  "lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "package_b.py": "2da8d36531259d9c5a5d30eadfcde9ad2b0130cdf3f44e47485e155f7447b8d8",
+  "plan_b.py": "07565daf5ff79121849378ae5c61deb62ace0475fd451c8616c11ea74ee3399b",
+  "src_b.py": "ed7a4a23a64ed9f55d88bfe500cbed94ec309739f200700d3e58c60f00493302",
+  "srcan_b.py": "416a1445cca69d0495e4ab85814c550c2380475c2ba9faefbc4640aecbcb1bf2",
+  "stage0_b.py": "ebd1ddbc201300529083326edd45add38fecda122bab26abb5e45cea2c5225a9",
+  "stageA_b.py": "7d50593d775d910bfb2bc482ade476a6237fe3cb8a532c6c87c3c4ddc2790097",
+  "stageC_b.py": "3638a908993104e3d86ee6fe0a899b1b7707a4ff1c051e64bb5346e62d3b6262",
+  "stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+  "stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "test_infofloor_b.py": "8b48f973316f21d8bdc16615aeb61535e96f962c08dea5a972cb58d7018eae7f",
+  "test_irr_b.py": "b1ea039785d1c74e20e49aff5a144eb5f1bc67dcac25b36b69f09e7bc8cfe948",
+  "test_verdicts_b.py": "6d7d097868dec2fb14e7a93d393d3901505f738b6c8575fea52659114214250b",
+  "tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "verdicts_d01b.py": "70285948e354b55779d93c85f43010c52315a17cffcd8384d2fc13e3cbf7164f",
+  "chain_b.sh": "eecdc94805769330fac1f7d60b2666cf3d44a715b560200f711e687527af01f2",
+  "devfinal_b.sh": "541752e55c0f595384fa0f1d30cc62e2a3389acf700c600896358173b083c4e2",
+  "devfit_b.sh": "5b4652657da7cc0ab715b8f0a381dc5f6f0e80781e77b2365178dc0f46b63787",
+  "devresume_b.sh": "8c4b4671560e74f24615feba7dc1b500e3e08367db3192abc90a3e0e4ca726bd",
+  "devval_b.sh": "16a26e1a0c0cdfd340e78218024607282fbd33ef6ad2d64923bffc02b0f67a1b",
+  "probe3_b.sh": "618c8df6637c2f227083378da067505a0c7d42a4ba61a1a745af76dd7e035e65",
+  "probe_b.sh": "a76e62a5e3e58eadd458df5bef3ec9388c60f9efe50f22bb5326d7714e1ba525",
+  "probefit_b.sh": "78f06f278b738337c428e73482f08a145888fc6ea9cc1c0ae9a34ed0f5ae48c9",
+  "reprobe2_b.sh": "b8aae0e3b3a93d3f2e0c1f5b9232a4266b4825ffc781c7246af6607d60d37fa2",
+  "reprobe_b.sh": "e92de25a553acc310b4d772f64205801b4a18997c4669f72ac78df18b7b6cc5c"
+ },
+ "created": "2026-12-05 19:51:35"
+}

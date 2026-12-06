@@ -134,10 +134,16 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
     - The coarse 8 × 4 sphere layout misses receiver parity for smooth glass. A 32 × 16 sphere layout meets it.
     - The glass's own outer-surface tables and the higher-order caustic are inadequate on every tested layout.
     - The existing factorization does not fit the glass oracle tables at fixed geometry, and its source term does not encode the glass's first-event response.
-  - *Not measured:* whether a learned operator can represent dielectric transport (WL119A stopped before learning), and dynamic frozen-weight response. Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
+  - *Contract and information attribution (WL119B; physical oracle level; sphere and lens fixtures; diagnostic, nothing adopted):*
+    - Ownership: R1 is address-consistent for smooth glass, including controlled re-entry through a lens. Rough transmission needs the excursion-extended rule R1x. Restoring null semantics (R1n) costs about 12× R1's LOW block noise on the null object. No tested single counting rule is address-consistent on rough glass, null-invariant and economical at once.
+    - Source: within the point-light dictionary span, the existing coarse source layout, estimated to convergence (s_conv), carries the direct-light first-event information (sphere linear decoder floor 0.027 [0.026, 0.028]; no material collision; the lens basis is weaker). The WL119A source-response discrepancy comes from the excursion operator's cell-uniform approximation (0.446), so the WL119A sentence above concerns the EXC term, not the source information. Room-reflected (E1-type) fields are not established.
+    - Output: every tested glass-surface output layout (2,048 to 524,288 states) is inadequate at the sphere's floor caustic (decided under the WL119B Stage D support gate). Within-cell spatial averaging, within-bin angular averaging and their interaction all contribute.
+    - Factorization (sphere only): at the WL119A output and under every tested input contract, the oracle first-event input included, fits meet the tolerance on the 128 training lights and miss the 32 held-out lights, at unconverged training ratios. No capacity limit is established. The output contract, unconverged optimization, the per-light coupling state and the E1 information scope remain confounds.
+  - *Not measured:* whether a learned operator can represent dielectric transport (WL119A stopped before learning; WL119B kept learned feasibility not admitted), and dynamic frozen-weight response. Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
   - Evidence:
     - [XDT worklog](worklogs/XDT_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md);
-    - [WL119A worklog](worklogs/119A_WORKLOG_DIELECTRIC_TRANSPORT_COMPATIBILITY_AND_REPRESENTATION_FEASIBILITY.md), with the main-integration dependencies in its §14.
+    - [WL119A worklog](worklogs/119A_WORKLOG_DIELECTRIC_TRANSPORT_COMPATIBILITY_AND_REPRESENTATION_FEASIBILITY.md), with the main-integration dependencies in its §14;
+    - [WL119B worklog](worklogs/119B_WORKLOG_DIELECTRIC_TRANSPORT_CONTRACT_AND_INFORMATION_SUFFICIENCY.md).
 - **Runtime execution of the existing ECRO family (WL117, 2026-12-01; execution contract, no representation change, nothing adopted):**
   - *Shared optimised runtime.* This is an experiment-local implementation in `experiments/ecro_rt117`, qualified as an exact execution mechanism; it is not an adopted architecture. It consists of:
     - frozen Dr.Jit programs with explicit inputs;

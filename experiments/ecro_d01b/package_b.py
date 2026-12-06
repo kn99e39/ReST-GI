@@ -9,22 +9,36 @@ from pathlib import Path
 E = Path(os.environ.get('D01B_PKG_OUT', 'evaluation/119B'))
 EDGE = Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
 CAPTIONS = {
-    'stageA_new_fixture_views_reference_vs_complete_estimator_renders_matched_exposure.png': 'Top: Mitsuba path reference (4 passes). Bottom: the complete estimator Q (total). One matched exposure.',
-    'stageA_low_and_high_share_of_receiver_radiance_by_counting_rule_and_fixture_view_bars.png': 'LOW (camera events 1-2) and HIGH (>= 3) share of the ROI radiance under each counting rule (error bars 2 SE, launch jackknife).',
-    'stageA_dielectric_path_family_shares_per_fixture_view_stacked_bars.png': 'Exclusive path families (priority F5 > F4c > F4 > F3t > F3p > F2 > F1 > F0) as shares of the ROI radiance.',
-    'stageA_unaddressable_back_face_high_order_share_by_counting_rule_bars.png': 'Class-3 (back face) share of HIGH, maximum over ROIs; dashed: the 0.001 address-consistency rule.',
-    'stageA_index_matched_sphere_minus_empty_room_low_share_shift_by_counting_rule_bars.png': 'Null invariance: LOW share of the index-matched sphere minus the empty room per rule and ROI (bars 2 SE; band 0.003).',
-    'stageA_deployable_low_estimator_relative_noise_vs_samples_per_pixel_by_counting_rule_lines.png': 'Deployable LOW: 8x8-block median relative std over 16 replicas vs samples per pixel.',
-    'stageA_through_lens_view_total_and_controlled_reentry_radiance_maps_shared_scale.png': 'Through-lens view: total radiance and the controlled re-entry (F4c) part; one shared sqrt scale.',
-    'stageB_glass_lens_floor_irradiance_mitsuba_light_tracing_vs_analytic_trace_maps_and_difference.png': 'Floor irradiance (direct + through-lens first floor hit): Mitsuba light tracing vs the independent exact-geometry numpy trace, and their difference.',
-    'stageB_glass_lens_focal_metrics_mitsuba_vs_analytic_dots.png': 'Focal metrics, map to map on the same window (Mitsuba mean +- 2 SE over 4 replicas; analytic mean).',
+    'stageA_new_fixture_views_reference_vs_complete_estimator_renders_matched_exposure.png':
+        'Row 1: Mitsuba path reference (4 passes). Row 2: the complete estimator Q (total, 2 seeds). One matched exposure. Row 3: Q minus reference (RGB sum) on one signed sqrt scale shared by all panels.',
+    'stageA_low_and_high_share_of_receiver_radiance_by_counting_rule_and_fixture_view_bars.png':
+        'LOW (camera events 1-2) and HIGH (>= 3) share of the ROI radiance of Q under each counting rule (receiver ROI; through-focal ROI for the through-lens views; error bars 2 SE, launch jackknife).',
+    'stageA_dielectric_path_family_shares_per_fixture_view_stacked_bars.png':
+        'Exclusive path families (priority F5 > F4c > F4 > F3t > F3p > F2 > F1 > F0) as shares of the ROI radiance of Q.',
+    'stageA_unaddressable_back_face_high_order_share_by_counting_rule_bars.png':
+        'Class-3 (back face) share of HIGH, maximum over ROIs (error bars 2 SE of that ROI; n/a where undefined); the 0.001 address-consistency rule is marked.',
+    'stageA_index_matched_sphere_minus_empty_room_low_share_shift_by_counting_rule_bars.png':
+        'Null invariance: LOW share of the index-matched sphere minus the empty room per rule and ROI (bars 2 SE; band max(0.003, 2 SE); symlog axis).',
+    'stageA_deployable_low_estimator_relative_noise_vs_samples_per_pixel_by_counting_rule_lines.png':
+        'Deployable LOW: 8x8-block median relative std over 16 replicas vs samples per pixel, per counting rule (shaded: the stored replica-bootstrap 95 % intervals, which lie below the points).',
+    'stageA_through_lens_view_total_and_controlled_reentry_radiance_maps_shared_scale.png':
+        'Through-lens view: Q total and its controlled re-entry (F4c) part; one shared sqrt scale for all panels.',
+    'stageB_glass_lens_floor_irradiance_mitsuba_light_tracing_vs_analytic_trace_maps_and_difference.png':
+        'Floor irradiance (direct + via the lens, first floor hit): Mitsuba light tracing vs the independent exact-geometry trace, and their difference; one shared scale per quantity.',
+    'stageB_glass_lens_focal_metrics_mitsuba_vs_analytic_dots.png':
+        'Focal metrics, map to map on the same window: analytic value with its tolerance band, and the Mitsuba value with 2 SE of the Mitsuba - analytic difference (pass: the bar reaches the band).',
     'stageC_first_event_glass_response_error_operator_source_measure_factorial_bars.png': 'Debiased error of the cell-uniform first-event predictors vs the exact first event, per operator x source x measure corner (95 % CI).',
-    'stageC_source_encoding_resolution_ladder_first_event_error_vs_input_state_size_lines.png': 'Resolution ladder of the source encoding: converged and deployable sources vs input state size (selection lights).',
-    'stageC_first_event_decoder_information_floor_learning_curve_and_locality_bars.png': 'Decoder-independent floor: best linear decoder from s to the exact first event (held-out dictionary lights), the per-patch decoder, and the transfer to room-reflected incident fields.',
-    'stageC_glass_single_flight_second_event_information_ladder_bars.png': 'Glass single flight (light -> room -> glass -> out): error of each information rung vs the exact NEE-scope single flight (held-out C2 lights, red channel).',
+    'stageC_source_encoding_resolution_ladder_first_event_error_vs_input_state_size_lines.png':
+        'Resolution ladder of the source encoding: converged and deployable sources vs input state size, one line per spatial level (selection lights: 128 C2 + 256 dictionary; 95 % CI).',
+    'stageC_first_event_decoder_information_floor_learning_curve_and_locality_bars.png':
+        'Information floor: best linear (ridge) decoder from s to the exact first event on held-out dictionary lights (learning curve), the per-patch decoder, and the transfer to room-reflected incident fields (95 % CI).',
+    'stageC_glass_single_flight_second_event_information_ladder_bars.png':
+        'Glass single flight (light -> room -> glass -> out): bin- and cell-level error of each information rung vs the exact NEE-scope single flight (32 held-out C2 lights, red channel; no CI stored).',
     'stageD_output_representation_candidates_glass_surface_read_error_by_gated_roi_bars.png': 'Output representation candidates (cells x angular sub-bins) on the gated sphere ROIs: debiased error of the cell average vs the exact read (2 SE); dashed 0.05.',
-    'stageE_existing_factorization_fit_error_by_arm_and_region_heldout_vs_training_bars.png': 'Existing ECRO factorization at fixed geometry: held-out and training error per arm and region (seed mean, last rung); dashed: the WL119A tolerance.',
-    'stageE_factor_fit_training_loss_longest_rung_per_arm_lines.png': 'Training loss of the longest rung of every arm (seed 1).',
+    'stageE_existing_factorization_fit_error_by_arm_and_region_heldout_vs_training_bars.png':
+        'Existing ECRO factorization at fixed geometry: held-out and training error per arm and region (mean of 2 seeds, dots: single seeds; last rung); dashed: the tolerance of each region.',
+    'stageE_factor_fit_training_loss_longest_rung_per_arm_lines.png':
+        'Training loss of the longest rung of every arm (seed 1); dashed: the WL119A group-0 reproduction fit.',
 }
 
 
