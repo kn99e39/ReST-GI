@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-01. **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-06 (branch `ecro_dielectric`: dielectric optical-correspondence direction added). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -47,6 +47,26 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 **Status (2026-12-01).** The first bounded implementation-level optimisation pass of the existing ECRO family is complete. It is exact and representation-preserving. [Architecture](Architecture.md) §9 records the shared runtime's reuse contract and its remaining cost classes: representation-dependent heads, a full generator per geometry change, and unresolved implementation questions. Addressing those classes at the representation or operator level needs a separate owner decision.
 
 **Status (2026-12-04, WL118).** Generator-state reuse after actual geometry edits was evaluated against the WL117 runtime on the same machine (RTX 3090). No exact or approximate mechanism gives a measured end-to-end advantage for new geometry states: the per-round global mean and the dense relation make every token and head change; an exact revisit memo helps only exact repeats; token-gated head reuse fails its response budget. The generator + apply share (1.5 ms at N = 1,270, 17 ms at N = 11,430 of the dynamic frame) is the bound for any such reuse. Changing the generator's dependency structure is an open owner decision; nothing is adopted. See [Architecture](Architecture.md) §9.
+
+## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
+
+After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:
+can the structured optical correspondence between incident and outgoing phase-space states represent smooth-dielectric transport more
+efficiently than a discretised spatio-angular radiance field, while external higher-order transport stays the responsibility of learned
+transport? The owner's brief was titled WL110 and renamed **WL120** by the owner. The gates below are research commitments, **not
+authorisation to execute Phase 2 or 3**; each needs its own owner decision.
+
+- **Phase 1 — WL120 (authorised):** demonstrate dielectric representation utility: information loss against cell averaging, practical
+  incident-field sufficiency, quality-versus-cost, object-local reuse under source changes and rigid edits, and compatibility in principle
+  with learned external transport, on the sphere and the lens. A positive result requires more than exact local optics.
+- **Phase 2 — deferred: architectural compatibility.** Determine whether integration requires a dielectric-specific extension, a
+  generalisation of the existing response contract, or a major internal ECRO redesign. Record integration risks found in Phase 1.
+- **Phase 3 — deferred: material coverage and regression.** Verify preservation of every previously supported material and transport class
+  at its *authenticated* historical scope: diffuse; glossy and specular; near-mirror and sharp interreflection; SSS including near-contact
+  correctness; layered and other material responses; full-depth transport; dynamic scene response; source linearity and learned-state
+  reuse. Coverage must be authenticated from existing evidence, not assumed.
+
+No adoption, ECRO integration, global LOW/HIGH change or main-branch change follows from Phase 1; the owner decides at the boundary.
 
 ## Current decision boundary
 
