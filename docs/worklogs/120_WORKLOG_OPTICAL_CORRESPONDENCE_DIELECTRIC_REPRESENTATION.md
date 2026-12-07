@@ -305,6 +305,14 @@ The records are `protocol/prefreeze_review_120.md`, `prefreeze_review2_120.md` a
   Presentation only: the HTML text, figures, tables, numbers and labels are unchanged, and the rebuilt PDF has 16 pages with every image
   on one page. `package120.py` is not read by any decision; its protocol `code_sha256` therefore no longer matches the close-out tree
   (frozen `09cfeac1…`, now `bb95f9f1…`; the other 18 of the 19 entries match). Precedent: WL119B §2.8 (`fig_b.py`, `package_b.py`).
+- **Second layout revision (2026-12-07, after the close-out commit; owner report that the PDF still split captions across pages).**
+  The 16-page build kept each image on one page, but long captions still broke across page boundaries: every caption repeated the
+  same arm glossary, state rule, residual-map scale and error-bar definitions. `package120.py` now shows sentences that occur in
+  three or more captions once, as a list under "How to read the figures", and each caption keeps only its figure-specific
+  sentences. In print, each figure starts a new A4 page with its caption on that page, and figures wider than 1.6 : 1 use landscape
+  pages. The PDF has 19 pages; a page-by-page check confirms that each figure page holds one image with its whole caption.
+  The figure files, numbers and labels are unchanged; no caption sentence was removed. `package120.py` sha256 is now `c03b2b7f…`;
+  the manifest's `post_run_changes` entry records it.
 - No change to the code that produced any measurement, to the protocol or to the rules. The close-out adds this worklog,
   `evaluation/120` (built by `package120.py` from the local copy) and branch-local notes in the living documents. The figures are the
   chain's own (`fig120.py` at the freeze commit).
