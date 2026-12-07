@@ -17,6 +17,8 @@ Controlled variables (each run sets them explicitly):
          (a Stage B candidate is added as a separate, frozen arm)
   --loss-arm own | scale_free    diagnostic: scale_free evaluates the OWN loss at the loss-optimal common output scale gamma*
                                  (a no-grad scalar per step), removing the loss's pull on the overall output scale
+             prd                 Stage B frozen candidate (stab118c.prd_losses): the same three OWN terms with the denominator
+                                 computed from the detached prediction instead of the target sample (training-only)
   --resume CKPT [--adam-reset]   continue from a saved state (diagnostic continuation; --adam-reset = fresh Adam state)
 
 Instrumentation (no RNG use, no change to the optimisation):
@@ -122,6 +124,7 @@ def factors(model, gs, arm, rec=None):
                 v = v.detach()
                 rec[f'pre_{h}'] = [float(v.mean()), float(v.std()), float(v.min()), float(v.max()), float((v < -10).float().mean()),
                                    float((v < -20).float().mean()), float(torch.sigmoid(v).mean())]
+                rec[f'dead_{h}'] = float((Fn.softplus(v) < 1e-6).float().mean())       # WL114C S4: fraction of head outputs < 1e-6
     c = Fn.softplus(pre['c']).view(N, NB, 3, model.R)
     a = Fn.softplus(pre['a']).view(N, NB, 3, model.R)
     Q = Fn.softplus(pre['Q']).view(N, 3, model.RHO, model.R)
@@ -180,7 +183,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--scene', required=True); ap.add_argument('--data', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--seed', type=int, required=True); ap.add_argument('--items', default='all'); ap.add_argument('--kunit', default='1')
-    ap.add_argument('--arm', default='base', choices=ARMS); ap.add_argument('--loss-arm', default='own', choices=('own', 'scale_free')); ap.add_argument('--steps', type=int, required=True)
+    ap.add_argument('--arm', default='base', choices=ARMS); ap.add_argument('--loss-arm', default='own', choices=('own', 'scale_free', 'prd')); ap.add_argument('--steps', type=int, required=True)
     ap.add_argument('--ckpt-steps', default=''); ap.add_argument('--resume', default=''); ap.add_argument('--adam-reset', action='store_true')
     ap.add_argument('--log-full', type=int, default=1000); ap.add_argument('--log-every', type=int, default=25)
     ap.add_argument('--term-grad-dense', type=int, default=300); ap.add_argument('--no-term-grads', action='store_true')
@@ -260,6 +263,9 @@ def main():
             del fr
         a = model.apply(f, gs, s, use_global=False); b = model.apply(f, gs, s, use_single=False)
         losses, den = own_losses(a, b, t2, th, GFLOOR)
+        if A.loss_arm == 'prd':
+            own_l, own_den = losses, den
+            losses, den = STAB.prd_losses(a, b, t2, th, GFLOOR)
         if A.loss_arm == 'scale_free':
             g_ = scale_stats(a, b, t2, th, den)['gamma_star']
             a_raw, b_raw = a, b
@@ -306,6 +312,9 @@ def main():
                 zero = (t_.sum((2, 3), keepdim=True) == 0).expand_as(r)
                 rec['zero_share'] = float((r * zero).sum() / r.sum())
                 rec.update(scale_stats(a, b, t2, th, den))
+                if A.loss_arm == 'prd':
+                    rec['own_losses'] = [float(x) for x in own_l]
+                    rec['own_scale'] = scale_stats(a, b, t2, th, own_den)
                 rec['gmod'] = gmod
                 upd, adam = {}, {}
                 for mn, ps_ in modp.items():
@@ -341,15 +350,14 @@ def main():
         if A.val_every and val and ((step + 1) % A.val_every == 0 or step + 1 == A.steps):
             with torch.no_grad():
                 fm = factors(model, gin, A.arm)
-                e = np.zeros(3); tt = np.zeros(3); ps_ = 0.0
+                e = np.zeros(3); tt = np.zeros(3); pp = np.zeros(3)
                 for it in val:
                     s_, u2, uh = it.tensors()
                     aa = model.apply(fm, gs, s_, use_global=False); bb = model.apply(fm, gs, s_, use_single=False)
-                    ps_ += float((aa + bb).sum())
                     for i_, (p_, q_) in enumerate([(aa + bb, u2 + uh), (aa, u2), (bb, uh)]):
-                        e[i_] += float((p_ - q_).abs().sum()); tt[i_] += float(q_.sum())
-                vh_ = {'step': step + 1, 'rel_l1_whole_single_global': (e / np.maximum(tt, 1e-30)).tolist(), 'pred_over_target': ps_ / tt[0],
-                       'seconds': time.perf_counter() - t0}
+                        e[i_] += float((p_ - q_).abs().sum()); tt[i_] += float(q_.sum()); pp[i_] += float(p_.sum())
+                vh_ = {'step': step + 1, 'rel_l1_whole_single_global': (e / np.maximum(tt, 1e-30)).tolist(), 'pred_over_target': pp[0] / tt[0],
+                       'pred_over_target_whole_single_global': (pp / np.maximum(tt, 1e-30)).tolist(), 'seconds': time.perf_counter() - t0}
                 vhist.append(vh_); print('VAL', json.dumps(vh_), flush=True)
                 del fm
         dead = pt < 0.05
