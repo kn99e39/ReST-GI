@@ -1,0 +1,3028 @@
+{
+ "N": 20911,
+ "objects_spec": [
+  {
+   "object": "Cube__00__Material",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "Cube__01__Material",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "Cube__02__Material",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "Cube__03__Material",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "Cube__04__Material",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "Cube__05__Material",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "Cube__06__Material",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "Cube__07__Material",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "Floor__00__Floor",
+   "bsdf": "RoughPlastic",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "Interior__00__Interior",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "Interior__01__Interior",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "Light__00__Emit",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "LowerIntake__00__MatteBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "LowerIntake__01__MatteBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "MStreak__00__Chrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.19998799264431
+  },
+  {
+   "object": "MStreak__01__Chrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.19998799264431
+  },
+  {
+   "object": "Platform__00__Interior",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "Platform__01__Interior",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "RoundelBack__00__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "RoundelBack__00__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "RoundelBack__00__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "RoundelBack__00__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "RoundelBack__01__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "RoundelBack__01__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "RoundelBack__01__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "RoundelBack__01__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "RoundelFront__00__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "RoundelFront__00__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "RoundelFront__00__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "RoundelFront__00__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "RoundelFront__01__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "RoundelFront__01__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "RoundelFront__01__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "RoundelFront__01__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "SideMirror__00__Chrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.19998799264431
+  },
+  {
+   "object": "SideMirror__01__Chrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.19998799264431
+  },
+  {
+   "object": "TireBolts__00__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireBolts__01__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireBolts__02__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireBolts__03__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireBolts__04__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireBolts__05__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireBolts__06__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireBolts__07__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRim__00__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRim__01__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRim__02__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRim__03__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRim__04__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRim__05__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRim__06__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRim__07__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "TireRoundel__00__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "TireRoundel__00__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__00__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "TireRoundel__00__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__01__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "TireRoundel__01__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__01__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "TireRoundel__01__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__02__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "TireRoundel__02__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__02__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "TireRoundel__02__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__03__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "TireRoundel__03__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__03__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "TireRoundel__03__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__04__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "TireRoundel__04__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__04__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "TireRoundel__04__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__05__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "TireRoundel__05__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__05__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "TireRoundel__05__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__06__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "TireRoundel__06__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__06__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "TireRoundel__06__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__07__BMWBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.009999999776482582,
+    0.009999999776482582,
+    0.009999999776482582
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "TireRoundel__07__BMWBlue",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRoundel__07__BMWSilver",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.30000001192092896
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "TireRoundel__07__BMWWhite",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRubber__00__TireRubber",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRubber__01__TireRubber",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRubber__02__TireRubber",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRubber__03__TireRubber",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRubber__04__TireRubber",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRubber__05__TireRubber",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRubber__06__TireRubber",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "TireRubber__07__TireRubber",
+   "bsdf": "SmoothDiffuse",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "Window__00__Glass",
+   "bsdf": "ThinDielectric",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "Window__01__Glass",
+   "bsdf": "ThinDielectric",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "brakeAssembly__00__Brake",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.2488200068473816,
+    0.2472199946641922,
+    0.2627499997615814
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "brakeAssembly__01__Brake",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.2488200068473816,
+    0.2472199946641922,
+    0.2627499997615814
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "brakeAssembly__02__Brake",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.2488200068473816,
+    0.2472199946641922,
+    0.2627499997615814
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "brakeAssembly__03__Brake",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.2488200068473816,
+    0.2472199946641922,
+    0.2627499997615814
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "brakeAssembly__04__Brake",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.2488200068473816,
+    0.2472199946641922,
+    0.2627499997615814
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "brakeAssembly__05__Brake",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.2488200068473816,
+    0.2472199946641922,
+    0.2627499997615814
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "brakeAssembly__06__Brake",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.2488200068473816,
+    0.2472199946641922,
+    0.2627499997615814
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "brakeAssembly__07__Brake",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.2488200068473816,
+    0.2472199946641922,
+    0.2627499997615814
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "carShell_001__00__MatteBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "carShell_001__01__MatteBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "carShell__00__CarShellNew",
+   "bsdf": "RoughPlastic",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "carShell__01__CarShellNew",
+   "bsdf": "RoughPlastic",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "exhaust__00__Chrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.19998799264431
+  },
+  {
+   "object": "exhaust__01__Chrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.19998799264431
+  },
+  {
+   "object": "kidneyBars__00__BlackPlastic",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "kidneyBars__01__BlackPlastic",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "kidneyChrome__00__Chrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.19998799264431
+  },
+  {
+   "object": "kidneyChrome__01__Chrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.19998799264431
+  },
+  {
+   "object": "lightsAngelEyes__00__HeadLightAngelEye",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsAngelEyes__01__HeadLightAngelEye",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsBulb__00__HeadLightGlass",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsBulb__01__HeadLightGlass",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsGlass__00__HeadlightGlass",
+   "bsdf": "ThinDielectric",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsGlass__01__HeadlightGlass",
+   "bsdf": "ThinDielectric",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsInterior2__00__HeadlightMatte",
+   "bsdf": "RoughDielectric",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsInterior2__01__HeadlightMatte",
+   "bsdf": "RoughDielectric",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsInterior__00__HeadlightChrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "lightsInterior__01__HeadlightChrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "lightsLid__00__HeadlightMatte",
+   "bsdf": "RoughDielectric",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsLid__01__HeadlightMatte",
+   "bsdf": "RoughDielectric",
+   "spec_weight": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alpha": 0.3
+  },
+  {
+   "object": "lightsOutline__00__HeadlightChrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "lightsOutline__01__HeadlightChrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "lightsReflector__00__HeadlightChrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "lightsReflector__01__HeadlightChrome",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.800000011920929,
+    0.800000011920929,
+    0.800000011920929
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "lightsSeparator__00__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "lightsSeparator__01__ChromeMatte",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.25999999046325684,
+    0.25999999046325684,
+    0.25999999046325684
+   ],
+   "alpha": 0.21990500390529633
+  },
+  {
+   "object": "lowerIntake__00__MatteBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "lowerIntake__01__MatteBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "plate__00__MatteBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "plate__00__Plate",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "plate__01__MatteBlack",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "plate__01__Plate",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.03994683196133809,
+    0.03994683196133809,
+    0.03994683196133809
+   ],
+   "alpha": 0.009999999776482582
+  },
+  {
+   "object": "rearDiffuser__00__BlackPlastic",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "rearDiffuser__01__BlackPlastic",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "taillight__00__Tailight",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.5877900123596191,
+    0.3169899880886078,
+    0.2762700021266937
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "taillight__01__Tailight",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.5877900123596191,
+    0.3169899880886078,
+    0.2762700021266937
+   ],
+   "alpha": 0.49998998641967773
+  },
+  {
+   "object": "trimming__00__BlackPlastic",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.09998240321874619
+  },
+  {
+   "object": "trimming__01__BlackPlastic",
+   "bsdf": "TwoSided",
+   "spec_weight": [
+    0.05000000074505806,
+    0.05000000074505806,
+    0.05000000074505806
+   ],
+   "alpha": 0.09998240321874619
+  }
+ ],
+ "state_rays_s": 0.3147748999999749,
+ "control_lights": [
+  [
+   -5.597970151215712,
+   0.7739944690116033,
+   1.6938309533844667
+  ],
+  [
+   1.2259819347964722,
+   1.511960073425119,
+   -10.32468216805187
+  ]
+ ],
+ "evaluation_light_centroid": [
+  0.6945940256118774,
+  3.5318379402160645,
+  -2.384185791015625e-07
+ ],
+ "light_intensity": 30.0,
+ "layout": {
+  "N": 20911,
+  "objects": [
+   {
+    "id": "Cube__00__Material",
+    "triangles": 108,
+    "pieces": 140,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 10,
+    "area": 0.0738591624946758
+   },
+   {
+    "id": "Cube__01__Material",
+    "triangles": 108,
+    "pieces": 140,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 10,
+    "area": 0.07385918360663764
+   },
+   {
+    "id": "Cube__02__Material",
+    "triangles": 108,
+    "pieces": 208,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 16,
+    "area": 0.08225925898928799
+   },
+   {
+    "id": "Cube__03__Material",
+    "triangles": 108,
+    "pieces": 208,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 16,
+    "area": 0.08225928588739603
+   },
+   {
+    "id": "Cube__04__Material",
+    "triangles": 108,
+    "pieces": 210,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 17,
+    "area": 0.07385922982376145
+   },
+   {
+    "id": "Cube__05__Material",
+    "triangles": 108,
+    "pieces": 206,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 17,
+    "area": 0.073859234169035
+   },
+   {
+    "id": "Cube__06__Material",
+    "triangles": 108,
+    "pieces": 140,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 10,
+    "area": 0.08225924614308913
+   },
+   {
+    "id": "Cube__07__Material",
+    "triangles": 108,
+    "pieces": 140,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 10,
+    "area": 0.08225928104516779
+   },
+   {
+    "id": "Floor__00__Floor",
+    "triangles": 2,
+    "pieces": 9477,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 4608,
+    "area": 288.0
+   },
+   {
+    "id": "Interior__00__Interior",
+    "triangles": 15168,
+    "pieces": 32786,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 1096,
+    "area": 30.07963284728142
+   },
+   {
+    "id": "Interior__01__Interior",
+    "triangles": 15168,
+    "pieces": 34564,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 1197,
+    "area": 30.07963358917292
+   },
+   {
+    "id": "Light__00__Emit",
+    "triangles": 2,
+    "pieces": 3032,
+    "two_sided": false,
+    "closed": false,
+    "emitter": true,
+    "sides": 1,
+    "patches_per_side": 1440,
+    "area": 82.65242245821139
+   },
+   {
+    "id": "LowerIntake__00__MatteBlack",
+    "triangles": 1408,
+    "pieces": 2308,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 72,
+    "area": 0.5926705332228973
+   },
+   {
+    "id": "LowerIntake__01__MatteBlack",
+    "triangles": 1408,
+    "pieces": 2396,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 68,
+    "area": 0.5926705886202807
+   },
+   {
+    "id": "MStreak__00__Chrome",
+    "triangles": 1536,
+    "pieces": 1792,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 20,
+    "area": 0.07027392518327534
+   },
+   {
+    "id": "MStreak__01__Chrome",
+    "triangles": 1536,
+    "pieces": 1888,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 24,
+    "area": 0.07027397288028572
+   },
+   {
+    "id": "Platform__00__Interior",
+    "triangles": 232,
+    "pieces": 2774,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 570,
+    "area": 18.397009662039828
+   },
+   {
+    "id": "Platform__01__Interior",
+    "triangles": 232,
+    "pieces": 2900,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 590,
+    "area": 18.397010445461923
+   },
+   {
+    "id": "RoundelBack__00__BMWBlack",
+    "triangles": 128,
+    "pieces": 144,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 2,
+    "area": 0.005881304412493697
+   },
+   {
+    "id": "RoundelBack__00__BMWBlue",
+    "triangles": 72,
+    "pieces": 112,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 11,
+    "area": 0.004207956873275459
+   },
+   {
+    "id": "RoundelBack__00__BMWSilver",
+    "triangles": 3968,
+    "pieces": 4168,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 12,
+    "area": 0.00808133523019602
+   },
+   {
+    "id": "RoundelBack__00__BMWWhite",
+    "triangles": 472,
+    "pieces": 544,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 12,
+    "area": 0.006937162995299792
+   },
+   {
+    "id": "RoundelBack__01__BMWBlack",
+    "triangles": 128,
+    "pieces": 152,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 2,
+    "area": 0.005881285940166679
+   },
+   {
+    "id": "RoundelBack__01__BMWBlue",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.004207949565113694
+   },
+   {
+    "id": "RoundelBack__01__BMWSilver",
+    "triangles": 3968,
+    "pieces": 4080,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 10,
+    "area": 0.008081321149289479
+   },
+   {
+    "id": "RoundelBack__01__BMWWhite",
+    "triangles": 472,
+    "pieces": 472,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.006937184919230738
+   },
+   {
+    "id": "RoundelFront__00__BMWBlack",
+    "triangles": 128,
+    "pieces": 168,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 4,
+    "area": 0.007260876059011705
+   },
+   {
+    "id": "RoundelFront__00__BMWBlue",
+    "triangles": 72,
+    "pieces": 140,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 18,
+    "area": 0.005195009705462985
+   },
+   {
+    "id": "RoundelFront__00__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4796,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 24,
+    "area": 0.01334634639036611
+   },
+   {
+    "id": "RoundelFront__00__BMWWhite",
+    "triangles": 72,
+    "pieces": 136,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 15,
+    "area": 0.0051949950120387615
+   },
+   {
+    "id": "RoundelFront__01__BMWBlack",
+    "triangles": 128,
+    "pieces": 224,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 6,
+    "area": 0.0072608705409292805
+   },
+   {
+    "id": "RoundelFront__01__BMWBlue",
+    "triangles": 72,
+    "pieces": 100,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 10,
+    "area": 0.005195023727018926
+   },
+   {
+    "id": "RoundelFront__01__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4812,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 35,
+    "area": 0.013346355161907051
+   },
+   {
+    "id": "RoundelFront__01__BMWWhite",
+    "triangles": 72,
+    "pieces": 88,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 10,
+    "area": 0.005195002827209395
+   },
+   {
+    "id": "SideMirror__00__Chrome",
+    "triangles": 128,
+    "pieces": 144,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 4,
+    "area": 0.056454633876948164
+   },
+   {
+    "id": "SideMirror__01__Chrome",
+    "triangles": 128,
+    "pieces": 160,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 5,
+    "area": 0.0564546434116249
+   },
+   {
+    "id": "TireBolts__00__ChromeMatte",
+    "triangles": 4480,
+    "pieces": 4624,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 23,
+    "area": 0.03135519598477304
+   },
+   {
+    "id": "TireBolts__01__ChromeMatte",
+    "triangles": 4480,
+    "pieces": 4480,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 12,
+    "area": 0.02623984116276257
+   },
+   {
+    "id": "TireBolts__02__ChromeMatte",
+    "triangles": 4480,
+    "pieces": 5140,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 22,
+    "area": 0.026239836862277405
+   },
+   {
+    "id": "TireBolts__03__ChromeMatte",
+    "triangles": 4480,
+    "pieces": 4624,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 23,
+    "area": 0.03135519200202318
+   },
+   {
+    "id": "TireBolts__04__ChromeMatte",
+    "triangles": 4480,
+    "pieces": 5016,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 22,
+    "area": 0.03135517502512218
+   },
+   {
+    "id": "TireBolts__05__ChromeMatte",
+    "triangles": 4480,
+    "pieces": 4780,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 18,
+    "area": 0.02623983857076905
+   },
+   {
+    "id": "TireBolts__06__ChromeMatte",
+    "triangles": 4480,
+    "pieces": 4948,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 22,
+    "area": 0.026239844329088526
+   },
+   {
+    "id": "TireBolts__07__ChromeMatte",
+    "triangles": 4480,
+    "pieces": 4624,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 12,
+    "area": 0.03135518834662247
+   },
+   {
+    "id": "TireRim__00__ChromeMatte",
+    "triangles": 13600,
+    "pieces": 16876,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 125,
+    "area": 1.556235157326987
+   },
+   {
+    "id": "TireRim__01__ChromeMatte",
+    "triangles": 13600,
+    "pieces": 17702,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 120,
+    "area": 1.3276108336730357
+   },
+   {
+    "id": "TireRim__02__ChromeMatte",
+    "triangles": 13600,
+    "pieces": 17988,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 136,
+    "area": 1.3276107791309797
+   },
+   {
+    "id": "TireRim__03__ChromeMatte",
+    "triangles": 13600,
+    "pieces": 16876,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 125,
+    "area": 1.556235108359943
+   },
+   {
+    "id": "TireRim__04__ChromeMatte",
+    "triangles": 13600,
+    "pieces": 18120,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 145,
+    "area": 1.5562351662784766
+   },
+   {
+    "id": "TireRim__05__ChromeMatte",
+    "triangles": 13600,
+    "pieces": 17202,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 119,
+    "area": 1.3276104764002292
+   },
+   {
+    "id": "TireRim__06__ChromeMatte",
+    "triangles": 13600,
+    "pieces": 17058,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 125,
+    "area": 1.3276108810381255
+   },
+   {
+    "id": "TireRim__07__ChromeMatte",
+    "triangles": 13600,
+    "pieces": 17980,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 130,
+    "area": 1.5562351846033287
+   },
+   {
+    "id": "TireRoundel__00__BMWBlack",
+    "triangles": 128,
+    "pieces": 148,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 2,
+    "area": 0.0033982680882766953
+   },
+   {
+    "id": "TireRoundel__00__BMWBlue",
+    "triangles": 72,
+    "pieces": 108,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 11,
+    "area": 0.0024314010123159327
+   },
+   {
+    "id": "TireRoundel__00__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4580,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 12,
+    "area": 0.00414080390986128
+   },
+   {
+    "id": "TireRoundel__00__BMWWhite",
+    "triangles": 72,
+    "pieces": 104,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 11,
+    "area": 0.002431392729763081
+   },
+   {
+    "id": "TireRoundel__01__BMWBlack",
+    "triangles": 128,
+    "pieces": 128,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 1,
+    "area": 0.003373241962136314
+   },
+   {
+    "id": "TireRoundel__01__BMWBlue",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.0023516095359819985
+   },
+   {
+    "id": "TireRoundel__01__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4368,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.003596319014641855
+   },
+   {
+    "id": "TireRoundel__01__BMWWhite",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.0023516083859196593
+   },
+   {
+    "id": "TireRoundel__02__BMWBlack",
+    "triangles": 128,
+    "pieces": 128,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 1,
+    "area": 0.0033732421840945936
+   },
+   {
+    "id": "TireRoundel__02__BMWBlue",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.0023516093879779295
+   },
+   {
+    "id": "TireRoundel__02__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4368,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.003596321081623336
+   },
+   {
+    "id": "TireRoundel__02__BMWWhite",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.0023516116561633172
+   },
+   {
+    "id": "TireRoundel__03__BMWBlack",
+    "triangles": 128,
+    "pieces": 148,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 2,
+    "area": 0.003398267675396704
+   },
+   {
+    "id": "TireRoundel__03__BMWBlue",
+    "triangles": 72,
+    "pieces": 108,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 11,
+    "area": 0.0024313929213345296
+   },
+   {
+    "id": "TireRoundel__03__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4560,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 12,
+    "area": 0.004140818837045767
+   },
+   {
+    "id": "TireRoundel__03__BMWWhite",
+    "triangles": 72,
+    "pieces": 104,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 11,
+    "area": 0.0024313988875716256
+   },
+   {
+    "id": "TireRoundel__04__BMWBlack",
+    "triangles": 128,
+    "pieces": 128,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 1,
+    "area": 0.0033982705268390248
+   },
+   {
+    "id": "TireRoundel__04__BMWBlue",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.002431403261563319
+   },
+   {
+    "id": "TireRoundel__04__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4368,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.004140799047391156
+   },
+   {
+    "id": "TireRoundel__04__BMWWhite",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.0024313908255530732
+   },
+   {
+    "id": "TireRoundel__05__BMWBlack",
+    "triangles": 128,
+    "pieces": 128,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 1,
+    "area": 0.0033732396876185685
+   },
+   {
+    "id": "TireRoundel__05__BMWBlue",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.0023516269991211538
+   },
+   {
+    "id": "TireRoundel__05__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4368,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.003596302025862407
+   },
+   {
+    "id": "TireRoundel__05__BMWWhite",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.002351601518864035
+   },
+   {
+    "id": "TireRoundel__06__BMWBlack",
+    "triangles": 128,
+    "pieces": 146,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 2,
+    "area": 0.0033732366021755433
+   },
+   {
+    "id": "TireRoundel__06__BMWBlue",
+    "triangles": 72,
+    "pieces": 112,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 11,
+    "area": 0.0023516102507036723
+   },
+   {
+    "id": "TireRoundel__06__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4568,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 12,
+    "area": 0.0035962930004266648
+   },
+   {
+    "id": "TireRoundel__06__BMWWhite",
+    "triangles": 72,
+    "pieces": 104,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 11,
+    "area": 0.0023515954518862174
+   },
+   {
+    "id": "TireRoundel__07__BMWBlack",
+    "triangles": 128,
+    "pieces": 128,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 1,
+    "area": 0.0033982725540459176
+   },
+   {
+    "id": "TireRoundel__07__BMWBlue",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.002431392483263125
+   },
+   {
+    "id": "TireRoundel__07__BMWSilver",
+    "triangles": 4368,
+    "pieces": 4368,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.00414082559818906
+   },
+   {
+    "id": "TireRoundel__07__BMWWhite",
+    "triangles": 72,
+    "pieces": 72,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 6,
+    "area": 0.0024313855517541162
+   },
+   {
+    "id": "TireRubber__00__TireRubber",
+    "triangles": 17384,
+    "pieces": 21242,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 172,
+    "area": 1.9483455864940051
+   },
+   {
+    "id": "TireRubber__01__TireRubber",
+    "triangles": 17384,
+    "pieces": 23542,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 222,
+    "area": 1.6714144280421361
+   },
+   {
+    "id": "TireRubber__02__TireRubber",
+    "triangles": 17384,
+    "pieces": 23434,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 221,
+    "area": 1.671414259096459
+   },
+   {
+    "id": "TireRubber__03__TireRubber",
+    "triangles": 17384,
+    "pieces": 21330,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 172,
+    "area": 1.9483454723492617
+   },
+   {
+    "id": "TireRubber__04__TireRubber",
+    "triangles": 17384,
+    "pieces": 23568,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 253,
+    "area": 1.9483452788532958
+   },
+   {
+    "id": "TireRubber__05__TireRubber",
+    "triangles": 17384,
+    "pieces": 22406,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 196,
+    "area": 1.67141500578051
+   },
+   {
+    "id": "TireRubber__06__TireRubber",
+    "triangles": 17384,
+    "pieces": 21446,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 173,
+    "area": 1.6714144315894925
+   },
+   {
+    "id": "TireRubber__07__TireRubber",
+    "triangles": 17384,
+    "pieces": 24394,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 284,
+    "area": 1.9483452928647766
+   },
+   {
+    "id": "Window__00__Glass",
+    "triangles": 2016,
+    "pieces": 5350,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 198,
+    "area": 5.533647896056994
+   },
+   {
+    "id": "Window__01__Glass",
+    "triangles": 2016,
+    "pieces": 5462,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 211,
+    "area": 5.533648312531336
+   },
+   {
+    "id": "brakeAssembly__00__Brake",
+    "triangles": 320,
+    "pieces": 556,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 27,
+    "area": 0.2400777435205227
+   },
+   {
+    "id": "brakeAssembly__01__Brake",
+    "triangles": 320,
+    "pieces": 556,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 27,
+    "area": 0.24007774267481147
+   },
+   {
+    "id": "brakeAssembly__02__Brake",
+    "triangles": 320,
+    "pieces": 548,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 20,
+    "area": 0.24917492654387313
+   },
+   {
+    "id": "brakeAssembly__03__Brake",
+    "triangles": 320,
+    "pieces": 548,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 20,
+    "area": 0.2491749437444508
+   },
+   {
+    "id": "brakeAssembly__04__Brake",
+    "triangles": 320,
+    "pieces": 634,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 31,
+    "area": 0.24007777564554192
+   },
+   {
+    "id": "brakeAssembly__05__Brake",
+    "triangles": 320,
+    "pieces": 624,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 29,
+    "area": 0.24007771567332897
+   },
+   {
+    "id": "brakeAssembly__06__Brake",
+    "triangles": 320,
+    "pieces": 744,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 37,
+    "area": 0.24917501272162917
+   },
+   {
+    "id": "brakeAssembly__07__Brake",
+    "triangles": 320,
+    "pieces": 598,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 30,
+    "area": 0.2491749553641156
+   },
+   {
+    "id": "carShell_001__00__MatteBlack",
+    "triangles": 512,
+    "pieces": 624,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 4,
+    "area": 0.025226991494172513
+   },
+   {
+    "id": "carShell_001__01__MatteBlack",
+    "triangles": 512,
+    "pieces": 634,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 7,
+    "area": 0.025227058061984376
+   },
+   {
+    "id": "carShell__00__CarShellNew",
+    "triangles": 99488,
+    "pieces": 137174,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 1178,
+    "area": 22.256049597498517
+   },
+   {
+    "id": "carShell__01__CarShellNew",
+    "triangles": 99488,
+    "pieces": 140180,
+    "two_sided": false,
+    "closed": false,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 1239,
+    "area": 22.25604833060988
+   },
+   {
+    "id": "exhaust__00__Chrome",
+    "triangles": 1270,
+    "pieces": 2894,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 99,
+    "area": 2.1855894216657985
+   },
+   {
+    "id": "exhaust__01__Chrome",
+    "triangles": 1270,
+    "pieces": 2934,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 96,
+    "area": 2.1855892038889815
+   },
+   {
+    "id": "kidneyBars__00__BlackPlastic",
+    "triangles": 3264,
+    "pieces": 4728,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 36,
+    "area": 0.43374569138750163
+   },
+   {
+    "id": "kidneyBars__01__BlackPlastic",
+    "triangles": 3264,
+    "pieces": 4230,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 43,
+    "area": 0.4337458469201252
+   },
+   {
+    "id": "kidneyChrome__00__Chrome",
+    "triangles": 720,
+    "pieces": 980,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 36,
+    "area": 0.0884240427395635
+   },
+   {
+    "id": "kidneyChrome__01__Chrome",
+    "triangles": 720,
+    "pieces": 920,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 21,
+    "area": 0.0884239854702705
+   },
+   {
+    "id": "lightsAngelEyes__00__HeadLightAngelEye",
+    "triangles": 3072,
+    "pieces": 3188,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 6,
+    "area": 0.013649921333046903
+   },
+   {
+    "id": "lightsAngelEyes__01__HeadLightAngelEye",
+    "triangles": 3072,
+    "pieces": 3272,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 7,
+    "area": 0.01364993353775135
+   },
+   {
+    "id": "lightsBulb__00__HeadLightGlass",
+    "triangles": 416,
+    "pieces": 416,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 10,
+    "area": 0.006350359518787726
+   },
+   {
+    "id": "lightsBulb__01__HeadLightGlass",
+    "triangles": 416,
+    "pieces": 472,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 11,
+    "area": 0.006350361212658106
+   },
+   {
+    "id": "lightsGlass__00__HeadlightGlass",
+    "triangles": 472,
+    "pieces": 744,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 24,
+    "area": 0.29584554047485395
+   },
+   {
+    "id": "lightsGlass__01__HeadlightGlass",
+    "triangles": 472,
+    "pieces": 734,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 17,
+    "area": 0.29584545310753196
+   },
+   {
+    "id": "lightsInterior2__00__HeadlightMatte",
+    "triangles": 2544,
+    "pieces": 3960,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 36,
+    "area": 0.4926575655985237
+   },
+   {
+    "id": "lightsInterior2__01__HeadlightMatte",
+    "triangles": 2544,
+    "pieces": 3100,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 23,
+    "area": 0.49265733968987657
+   },
+   {
+    "id": "lightsInterior__00__HeadlightChrome",
+    "triangles": 816,
+    "pieces": 1454,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 53,
+    "area": 0.4993157881806978
+   },
+   {
+    "id": "lightsInterior__01__HeadlightChrome",
+    "triangles": 816,
+    "pieces": 1348,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 40,
+    "area": 0.4993157468314131
+   },
+   {
+    "id": "lightsLid__00__HeadlightMatte",
+    "triangles": 1792,
+    "pieces": 2192,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 22,
+    "area": 0.0479656575671385
+   },
+   {
+    "id": "lightsLid__01__HeadlightMatte",
+    "triangles": 1792,
+    "pieces": 2006,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 13,
+    "area": 0.047965655560366055
+   },
+   {
+    "id": "lightsOutline__00__HeadlightChrome",
+    "triangles": 832,
+    "pieces": 1296,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 68,
+    "area": 0.3954451226178757
+   },
+   {
+    "id": "lightsOutline__01__HeadlightChrome",
+    "triangles": 832,
+    "pieces": 1430,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 82,
+    "area": 0.3954448229514057
+   },
+   {
+    "id": "lightsReflector__00__HeadlightChrome",
+    "triangles": 20480,
+    "pieces": 20992,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 28,
+    "area": 1.1568023572204145
+   },
+   {
+    "id": "lightsReflector__01__HeadlightChrome",
+    "triangles": 20480,
+    "pieces": 22916,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 45,
+    "area": 1.1568024755034052
+   },
+   {
+    "id": "lightsSeparator__00__ChromeMatte",
+    "triangles": 864,
+    "pieces": 1284,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 32,
+    "area": 0.06538085761222892
+   },
+   {
+    "id": "lightsSeparator__01__ChromeMatte",
+    "triangles": 864,
+    "pieces": 1128,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 27,
+    "area": 0.06538086739910445
+   },
+   {
+    "id": "lowerIntake__00__MatteBlack",
+    "triangles": 1408,
+    "pieces": 2308,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 72,
+    "area": 0.5926705332228973
+   },
+   {
+    "id": "lowerIntake__01__MatteBlack",
+    "triangles": 1408,
+    "pieces": 2396,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 68,
+    "area": 0.5926705886202807
+   },
+   {
+    "id": "plate__00__MatteBlack",
+    "triangles": 72,
+    "pieces": 184,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 28,
+    "area": 0.32441683870050775
+   },
+   {
+    "id": "plate__00__Plate",
+    "triangles": 60,
+    "pieces": 114,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 18,
+    "area": 0.16059252489320316
+   },
+   {
+    "id": "plate__01__MatteBlack",
+    "triangles": 72,
+    "pieces": 208,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 37,
+    "area": 0.32441675657252916
+   },
+   {
+    "id": "plate__01__Plate",
+    "triangles": 60,
+    "pieces": 116,
+    "two_sided": true,
+    "closed": true,
+    "emitter": false,
+    "sides": 1,
+    "patches_per_side": 20,
+    "area": 0.16059249543269785
+   },
+   {
+    "id": "rearDiffuser__00__BlackPlastic",
+    "triangles": 2496,
+    "pieces": 3738,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 54,
+    "area": 0.7060900048707828
+   },
+   {
+    "id": "rearDiffuser__01__BlackPlastic",
+    "triangles": 2496,
+    "pieces": 3962,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 68,
+    "area": 0.7060899274664055
+   },
+   {
+    "id": "taillight__00__Tailight",
+    "triangles": 6720,
+    "pieces": 7608,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 28,
+    "area": 0.1990684723622119
+   },
+   {
+    "id": "taillight__01__Tailight",
+    "triangles": 6720,
+    "pieces": 7422,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 22,
+    "area": 0.19906849163777923
+   },
+   {
+    "id": "trimming__00__BlackPlastic",
+    "triangles": 2080,
+    "pieces": 3988,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 174,
+    "area": 1.020767397564525
+   },
+   {
+    "id": "trimming__01__BlackPlastic",
+    "triangles": 2080,
+    "pieces": 3976,
+    "two_sided": true,
+    "closed": false,
+    "emitter": false,
+    "sides": 2,
+    "patches_per_side": 199,
+    "area": 1.0207672214076748
+   }
+  ],
+  "patch_area_m2": {
+   "min": 2.7033556384832287e-11,
+   "p10": 0.0004291817402901852,
+   "median": 0.01785100430716943,
+   "p90": 0.0625,
+   "max": 0.12571415741128977
+  },
+  "patch_side_m_median": 0.1336076506311275,
+  "back_side_patches": 3132,
+  "sampling_triangles": 1207357,
+  "keys": 17779,
+  "mean_cos_to_patch_normal": {
+   "min": 0.7020613300854999,
+   "p01": 0.8144760423661268,
+   "p10": 0.9134512270458585,
+   "median": 0.9977981162460394
+  }
+ }
+}

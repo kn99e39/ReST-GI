@@ -1,0 +1,1350 @@
+{
+ "shapes": [
+  {
+   "id": "Cube__00__Material",
+   "object": "Cube",
+   "instance": 0,
+   "material": "Material",
+   "tris": 108
+  },
+  {
+   "id": "Cube__01__Material",
+   "object": "Cube",
+   "instance": 1,
+   "material": "Material",
+   "tris": 108
+  },
+  {
+   "id": "Cube__02__Material",
+   "object": "Cube",
+   "instance": 2,
+   "material": "Material",
+   "tris": 108
+  },
+  {
+   "id": "Cube__03__Material",
+   "object": "Cube",
+   "instance": 3,
+   "material": "Material",
+   "tris": 108
+  },
+  {
+   "id": "Cube__04__Material",
+   "object": "Cube",
+   "instance": 4,
+   "material": "Material",
+   "tris": 108
+  },
+  {
+   "id": "Cube__05__Material",
+   "object": "Cube",
+   "instance": 5,
+   "material": "Material",
+   "tris": 108
+  },
+  {
+   "id": "Cube__06__Material",
+   "object": "Cube",
+   "instance": 6,
+   "material": "Material",
+   "tris": 108
+  },
+  {
+   "id": "Cube__07__Material",
+   "object": "Cube",
+   "instance": 7,
+   "material": "Material",
+   "tris": 108
+  },
+  {
+   "id": "Floor__00__Floor",
+   "object": "Floor",
+   "instance": 0,
+   "material": "Floor",
+   "tris": 2
+  },
+  {
+   "id": "Interior__00__Interior",
+   "object": "Interior",
+   "instance": 0,
+   "material": "Interior",
+   "tris": 15168
+  },
+  {
+   "id": "Interior__01__Interior",
+   "object": "Interior",
+   "instance": 1,
+   "material": "Interior",
+   "tris": 15168
+  },
+  {
+   "id": "Light__00__Emit",
+   "object": "Light",
+   "instance": 0,
+   "material": "Emit",
+   "tris": 2
+  },
+  {
+   "id": "LowerIntake__00__MatteBlack",
+   "object": "LowerIntake",
+   "instance": 0,
+   "material": "MatteBlack",
+   "tris": 10022
+  },
+  {
+   "id": "LowerIntake__01__MatteBlack",
+   "object": "LowerIntake",
+   "instance": 1,
+   "material": "MatteBlack",
+   "tris": 10022
+  },
+  {
+   "id": "MStreak__00__Chrome",
+   "object": "MStreak",
+   "instance": 0,
+   "material": "Chrome",
+   "tris": 1536
+  },
+  {
+   "id": "MStreak__01__Chrome",
+   "object": "MStreak",
+   "instance": 1,
+   "material": "Chrome",
+   "tris": 1536
+  },
+  {
+   "id": "Platform__00__Interior",
+   "object": "Platform",
+   "instance": 0,
+   "material": "Interior",
+   "tris": 232
+  },
+  {
+   "id": "Platform__01__Interior",
+   "object": "Platform",
+   "instance": 1,
+   "material": "Interior",
+   "tris": 232
+  },
+  {
+   "id": "RoundelBack__00__BMWBlack",
+   "object": "RoundelBack",
+   "instance": 0,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "RoundelBack__00__BMWBlue",
+   "object": "RoundelBack",
+   "instance": 0,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "RoundelBack__00__BMWSilver",
+   "object": "RoundelBack",
+   "instance": 0,
+   "material": "BMWSilver",
+   "tris": 3968
+  },
+  {
+   "id": "RoundelBack__00__BMWWhite",
+   "object": "RoundelBack",
+   "instance": 0,
+   "material": "BMWWhite",
+   "tris": 472
+  },
+  {
+   "id": "RoundelBack__01__BMWBlack",
+   "object": "RoundelBack",
+   "instance": 1,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "RoundelBack__01__BMWBlue",
+   "object": "RoundelBack",
+   "instance": 1,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "RoundelBack__01__BMWSilver",
+   "object": "RoundelBack",
+   "instance": 1,
+   "material": "BMWSilver",
+   "tris": 3968
+  },
+  {
+   "id": "RoundelBack__01__BMWWhite",
+   "object": "RoundelBack",
+   "instance": 1,
+   "material": "BMWWhite",
+   "tris": 472
+  },
+  {
+   "id": "RoundelFront__00__BMWBlack",
+   "object": "RoundelFront",
+   "instance": 0,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "RoundelFront__00__BMWBlue",
+   "object": "RoundelFront",
+   "instance": 0,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "RoundelFront__00__BMWSilver",
+   "object": "RoundelFront",
+   "instance": 0,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "RoundelFront__00__BMWWhite",
+   "object": "RoundelFront",
+   "instance": 0,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "RoundelFront__01__BMWBlack",
+   "object": "RoundelFront",
+   "instance": 1,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "RoundelFront__01__BMWBlue",
+   "object": "RoundelFront",
+   "instance": 1,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "RoundelFront__01__BMWSilver",
+   "object": "RoundelFront",
+   "instance": 1,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "RoundelFront__01__BMWWhite",
+   "object": "RoundelFront",
+   "instance": 1,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "SideMirror__00__Chrome",
+   "object": "SideMirror",
+   "instance": 0,
+   "material": "Chrome",
+   "tris": 128
+  },
+  {
+   "id": "SideMirror__01__Chrome",
+   "object": "SideMirror",
+   "instance": 1,
+   "material": "Chrome",
+   "tris": 128
+  },
+  {
+   "id": "TireBolts__00__ChromeMatte",
+   "object": "TireBolts",
+   "instance": 0,
+   "material": "ChromeMatte",
+   "tris": 4480
+  },
+  {
+   "id": "TireBolts__01__ChromeMatte",
+   "object": "TireBolts",
+   "instance": 1,
+   "material": "ChromeMatte",
+   "tris": 4480
+  },
+  {
+   "id": "TireBolts__02__ChromeMatte",
+   "object": "TireBolts",
+   "instance": 2,
+   "material": "ChromeMatte",
+   "tris": 4480
+  },
+  {
+   "id": "TireBolts__03__ChromeMatte",
+   "object": "TireBolts",
+   "instance": 3,
+   "material": "ChromeMatte",
+   "tris": 4480
+  },
+  {
+   "id": "TireBolts__04__ChromeMatte",
+   "object": "TireBolts",
+   "instance": 4,
+   "material": "ChromeMatte",
+   "tris": 4480
+  },
+  {
+   "id": "TireBolts__05__ChromeMatte",
+   "object": "TireBolts",
+   "instance": 5,
+   "material": "ChromeMatte",
+   "tris": 4480
+  },
+  {
+   "id": "TireBolts__06__ChromeMatte",
+   "object": "TireBolts",
+   "instance": 6,
+   "material": "ChromeMatte",
+   "tris": 4480
+  },
+  {
+   "id": "TireBolts__07__ChromeMatte",
+   "object": "TireBolts",
+   "instance": 7,
+   "material": "ChromeMatte",
+   "tris": 4480
+  },
+  {
+   "id": "TireRim__00__ChromeMatte",
+   "object": "TireRim",
+   "instance": 0,
+   "material": "ChromeMatte",
+   "tris": 13600
+  },
+  {
+   "id": "TireRim__01__ChromeMatte",
+   "object": "TireRim",
+   "instance": 1,
+   "material": "ChromeMatte",
+   "tris": 13600
+  },
+  {
+   "id": "TireRim__02__ChromeMatte",
+   "object": "TireRim",
+   "instance": 2,
+   "material": "ChromeMatte",
+   "tris": 13600
+  },
+  {
+   "id": "TireRim__03__ChromeMatte",
+   "object": "TireRim",
+   "instance": 3,
+   "material": "ChromeMatte",
+   "tris": 13600
+  },
+  {
+   "id": "TireRim__04__ChromeMatte",
+   "object": "TireRim",
+   "instance": 4,
+   "material": "ChromeMatte",
+   "tris": 13600
+  },
+  {
+   "id": "TireRim__05__ChromeMatte",
+   "object": "TireRim",
+   "instance": 5,
+   "material": "ChromeMatte",
+   "tris": 13600
+  },
+  {
+   "id": "TireRim__06__ChromeMatte",
+   "object": "TireRim",
+   "instance": 6,
+   "material": "ChromeMatte",
+   "tris": 13600
+  },
+  {
+   "id": "TireRim__07__ChromeMatte",
+   "object": "TireRim",
+   "instance": 7,
+   "material": "ChromeMatte",
+   "tris": 13600
+  },
+  {
+   "id": "TireRoundel__00__BMWBlack",
+   "object": "TireRoundel",
+   "instance": 0,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "TireRoundel__00__BMWBlue",
+   "object": "TireRoundel",
+   "instance": 0,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__00__BMWSilver",
+   "object": "TireRoundel",
+   "instance": 0,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "TireRoundel__00__BMWWhite",
+   "object": "TireRoundel",
+   "instance": 0,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__01__BMWBlack",
+   "object": "TireRoundel",
+   "instance": 1,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "TireRoundel__01__BMWBlue",
+   "object": "TireRoundel",
+   "instance": 1,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__01__BMWSilver",
+   "object": "TireRoundel",
+   "instance": 1,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "TireRoundel__01__BMWWhite",
+   "object": "TireRoundel",
+   "instance": 1,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__02__BMWBlack",
+   "object": "TireRoundel",
+   "instance": 2,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "TireRoundel__02__BMWBlue",
+   "object": "TireRoundel",
+   "instance": 2,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__02__BMWSilver",
+   "object": "TireRoundel",
+   "instance": 2,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "TireRoundel__02__BMWWhite",
+   "object": "TireRoundel",
+   "instance": 2,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__03__BMWBlack",
+   "object": "TireRoundel",
+   "instance": 3,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "TireRoundel__03__BMWBlue",
+   "object": "TireRoundel",
+   "instance": 3,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__03__BMWSilver",
+   "object": "TireRoundel",
+   "instance": 3,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "TireRoundel__03__BMWWhite",
+   "object": "TireRoundel",
+   "instance": 3,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__04__BMWBlack",
+   "object": "TireRoundel",
+   "instance": 4,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "TireRoundel__04__BMWBlue",
+   "object": "TireRoundel",
+   "instance": 4,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__04__BMWSilver",
+   "object": "TireRoundel",
+   "instance": 4,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "TireRoundel__04__BMWWhite",
+   "object": "TireRoundel",
+   "instance": 4,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__05__BMWBlack",
+   "object": "TireRoundel",
+   "instance": 5,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "TireRoundel__05__BMWBlue",
+   "object": "TireRoundel",
+   "instance": 5,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__05__BMWSilver",
+   "object": "TireRoundel",
+   "instance": 5,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "TireRoundel__05__BMWWhite",
+   "object": "TireRoundel",
+   "instance": 5,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__06__BMWBlack",
+   "object": "TireRoundel",
+   "instance": 6,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "TireRoundel__06__BMWBlue",
+   "object": "TireRoundel",
+   "instance": 6,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__06__BMWSilver",
+   "object": "TireRoundel",
+   "instance": 6,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "TireRoundel__06__BMWWhite",
+   "object": "TireRoundel",
+   "instance": 6,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__07__BMWBlack",
+   "object": "TireRoundel",
+   "instance": 7,
+   "material": "BMWBlack",
+   "tris": 128
+  },
+  {
+   "id": "TireRoundel__07__BMWBlue",
+   "object": "TireRoundel",
+   "instance": 7,
+   "material": "BMWBlue",
+   "tris": 72
+  },
+  {
+   "id": "TireRoundel__07__BMWSilver",
+   "object": "TireRoundel",
+   "instance": 7,
+   "material": "BMWSilver",
+   "tris": 4368
+  },
+  {
+   "id": "TireRoundel__07__BMWWhite",
+   "object": "TireRoundel",
+   "instance": 7,
+   "material": "BMWWhite",
+   "tris": 72
+  },
+  {
+   "id": "TireRubber__00__TireRubber",
+   "object": "TireRubber",
+   "instance": 0,
+   "material": "TireRubber",
+   "tris": 17384
+  },
+  {
+   "id": "TireRubber__01__TireRubber",
+   "object": "TireRubber",
+   "instance": 1,
+   "material": "TireRubber",
+   "tris": 17384
+  },
+  {
+   "id": "TireRubber__02__TireRubber",
+   "object": "TireRubber",
+   "instance": 2,
+   "material": "TireRubber",
+   "tris": 17384
+  },
+  {
+   "id": "TireRubber__03__TireRubber",
+   "object": "TireRubber",
+   "instance": 3,
+   "material": "TireRubber",
+   "tris": 17384
+  },
+  {
+   "id": "TireRubber__04__TireRubber",
+   "object": "TireRubber",
+   "instance": 4,
+   "material": "TireRubber",
+   "tris": 17384
+  },
+  {
+   "id": "TireRubber__05__TireRubber",
+   "object": "TireRubber",
+   "instance": 5,
+   "material": "TireRubber",
+   "tris": 17384
+  },
+  {
+   "id": "TireRubber__06__TireRubber",
+   "object": "TireRubber",
+   "instance": 6,
+   "material": "TireRubber",
+   "tris": 17384
+  },
+  {
+   "id": "TireRubber__07__TireRubber",
+   "object": "TireRubber",
+   "instance": 7,
+   "material": "TireRubber",
+   "tris": 17384
+  },
+  {
+   "id": "Window__00__Glass",
+   "object": "Window",
+   "instance": 0,
+   "material": "Glass",
+   "tris": 2016
+  },
+  {
+   "id": "Window__01__Glass",
+   "object": "Window",
+   "instance": 1,
+   "material": "Glass",
+   "tris": 2016
+  },
+  {
+   "id": "brakeAssembly__00__Brake",
+   "object": "brakeAssembly",
+   "instance": 0,
+   "material": "Brake",
+   "tris": 320
+  },
+  {
+   "id": "brakeAssembly__01__Brake",
+   "object": "brakeAssembly",
+   "instance": 1,
+   "material": "Brake",
+   "tris": 320
+  },
+  {
+   "id": "brakeAssembly__02__Brake",
+   "object": "brakeAssembly",
+   "instance": 2,
+   "material": "Brake",
+   "tris": 320
+  },
+  {
+   "id": "brakeAssembly__03__Brake",
+   "object": "brakeAssembly",
+   "instance": 3,
+   "material": "Brake",
+   "tris": 320
+  },
+  {
+   "id": "brakeAssembly__04__Brake",
+   "object": "brakeAssembly",
+   "instance": 4,
+   "material": "Brake",
+   "tris": 320
+  },
+  {
+   "id": "brakeAssembly__05__Brake",
+   "object": "brakeAssembly",
+   "instance": 5,
+   "material": "Brake",
+   "tris": 320
+  },
+  {
+   "id": "brakeAssembly__06__Brake",
+   "object": "brakeAssembly",
+   "instance": 6,
+   "material": "Brake",
+   "tris": 320
+  },
+  {
+   "id": "brakeAssembly__07__Brake",
+   "object": "brakeAssembly",
+   "instance": 7,
+   "material": "Brake",
+   "tris": 320
+  },
+  {
+   "id": "carShell_001__00__MatteBlack",
+   "object": "carShell.001",
+   "instance": 0,
+   "material": "MatteBlack",
+   "tris": 512
+  },
+  {
+   "id": "carShell_001__01__MatteBlack",
+   "object": "carShell.001",
+   "instance": 1,
+   "material": "MatteBlack",
+   "tris": 512
+  },
+  {
+   "id": "carShell__00__CarShellNew",
+   "object": "carShell",
+   "instance": 0,
+   "material": "CarShellNew",
+   "tris": 99488
+  },
+  {
+   "id": "carShell__01__CarShellNew",
+   "object": "carShell",
+   "instance": 1,
+   "material": "CarShellNew",
+   "tris": 99488
+  },
+  {
+   "id": "exhaust__00__Chrome",
+   "object": "exhaust",
+   "instance": 0,
+   "material": "Chrome",
+   "tris": 1270
+  },
+  {
+   "id": "exhaust__01__Chrome",
+   "object": "exhaust",
+   "instance": 1,
+   "material": "Chrome",
+   "tris": 1270
+  },
+  {
+   "id": "kidneyBars__00__BlackPlastic",
+   "object": "kidneyBars",
+   "instance": 0,
+   "material": "BlackPlastic",
+   "tris": 3264
+  },
+  {
+   "id": "kidneyBars__01__BlackPlastic",
+   "object": "kidneyBars",
+   "instance": 1,
+   "material": "BlackPlastic",
+   "tris": 3264
+  },
+  {
+   "id": "kidneyChrome__00__Chrome",
+   "object": "kidneyChrome",
+   "instance": 0,
+   "material": "Chrome",
+   "tris": 720
+  },
+  {
+   "id": "kidneyChrome__01__Chrome",
+   "object": "kidneyChrome",
+   "instance": 1,
+   "material": "Chrome",
+   "tris": 720
+  },
+  {
+   "id": "lightsAngelEyes__00__HeadLightAngelEye",
+   "object": "lightsAngelEyes",
+   "instance": 0,
+   "material": "HeadLightAngelEye",
+   "tris": 3072
+  },
+  {
+   "id": "lightsAngelEyes__01__HeadLightAngelEye",
+   "object": "lightsAngelEyes",
+   "instance": 1,
+   "material": "HeadLightAngelEye",
+   "tris": 3072
+  },
+  {
+   "id": "lightsBulb__00__HeadLightGlass",
+   "object": "lightsBulb",
+   "instance": 0,
+   "material": "HeadLightGlass",
+   "tris": 416
+  },
+  {
+   "id": "lightsBulb__01__HeadLightGlass",
+   "object": "lightsBulb",
+   "instance": 1,
+   "material": "HeadLightGlass",
+   "tris": 416
+  },
+  {
+   "id": "lightsGlass__00__HeadlightGlass",
+   "object": "lightsGlass",
+   "instance": 0,
+   "material": "HeadlightGlass",
+   "tris": 472
+  },
+  {
+   "id": "lightsGlass__01__HeadlightGlass",
+   "object": "lightsGlass",
+   "instance": 1,
+   "material": "HeadlightGlass",
+   "tris": 472
+  },
+  {
+   "id": "lightsInterior2__00__HeadlightMatte",
+   "object": "lightsInterior2",
+   "instance": 0,
+   "material": "HeadlightMatte",
+   "tris": 2544
+  },
+  {
+   "id": "lightsInterior2__01__HeadlightMatte",
+   "object": "lightsInterior2",
+   "instance": 1,
+   "material": "HeadlightMatte",
+   "tris": 2544
+  },
+  {
+   "id": "lightsInterior__00__HeadlightChrome",
+   "object": "lightsInterior",
+   "instance": 0,
+   "material": "HeadlightChrome",
+   "tris": 816
+  },
+  {
+   "id": "lightsInterior__01__HeadlightChrome",
+   "object": "lightsInterior",
+   "instance": 1,
+   "material": "HeadlightChrome",
+   "tris": 816
+  },
+  {
+   "id": "lightsLid__00__HeadlightMatte",
+   "object": "lightsLid",
+   "instance": 0,
+   "material": "HeadlightMatte",
+   "tris": 1792
+  },
+  {
+   "id": "lightsLid__01__HeadlightMatte",
+   "object": "lightsLid",
+   "instance": 1,
+   "material": "HeadlightMatte",
+   "tris": 1792
+  },
+  {
+   "id": "lightsOutline__00__HeadlightChrome",
+   "object": "lightsOutline",
+   "instance": 0,
+   "material": "HeadlightChrome",
+   "tris": 832
+  },
+  {
+   "id": "lightsOutline__01__HeadlightChrome",
+   "object": "lightsOutline",
+   "instance": 1,
+   "material": "HeadlightChrome",
+   "tris": 832
+  },
+  {
+   "id": "lightsReflector__00__HeadlightChrome",
+   "object": "lightsReflector",
+   "instance": 0,
+   "material": "HeadlightChrome",
+   "tris": 20480
+  },
+  {
+   "id": "lightsReflector__01__HeadlightChrome",
+   "object": "lightsReflector",
+   "instance": 1,
+   "material": "HeadlightChrome",
+   "tris": 20480
+  },
+  {
+   "id": "lightsSeparator__00__ChromeMatte",
+   "object": "lightsSeparator",
+   "instance": 0,
+   "material": "ChromeMatte",
+   "tris": 864
+  },
+  {
+   "id": "lightsSeparator__01__ChromeMatte",
+   "object": "lightsSeparator",
+   "instance": 1,
+   "material": "ChromeMatte",
+   "tris": 864
+  },
+  {
+   "id": "lowerIntake__00__MatteBlack",
+   "object": "lowerIntake",
+   "instance": 0,
+   "material": "MatteBlack",
+   "tris": 1408
+  },
+  {
+   "id": "lowerIntake__01__MatteBlack",
+   "object": "lowerIntake",
+   "instance": 1,
+   "material": "MatteBlack",
+   "tris": 1408
+  },
+  {
+   "id": "plate__00__MatteBlack",
+   "object": "plate",
+   "instance": 0,
+   "material": "MatteBlack",
+   "tris": 72
+  },
+  {
+   "id": "plate__00__Plate",
+   "object": "plate",
+   "instance": 0,
+   "material": "Plate",
+   "tris": 60
+  },
+  {
+   "id": "plate__01__MatteBlack",
+   "object": "plate",
+   "instance": 1,
+   "material": "MatteBlack",
+   "tris": 72
+  },
+  {
+   "id": "plate__01__Plate",
+   "object": "plate",
+   "instance": 1,
+   "material": "Plate",
+   "tris": 60
+  },
+  {
+   "id": "rearDiffuser__00__BlackPlastic",
+   "object": "rearDiffuser",
+   "instance": 0,
+   "material": "BlackPlastic",
+   "tris": 2496
+  },
+  {
+   "id": "rearDiffuser__01__BlackPlastic",
+   "object": "rearDiffuser",
+   "instance": 1,
+   "material": "BlackPlastic",
+   "tris": 2496
+  },
+  {
+   "id": "taillight__00__Tailight",
+   "object": "taillight",
+   "instance": 0,
+   "material": "Tailight",
+   "tris": 6720
+  },
+  {
+   "id": "taillight__01__Tailight",
+   "object": "taillight",
+   "instance": 1,
+   "material": "Tailight",
+   "tris": 6720
+  },
+  {
+   "id": "trimming__00__BlackPlastic",
+   "object": "trimming",
+   "instance": 0,
+   "material": "BlackPlastic",
+   "tris": 2080
+  },
+  {
+   "id": "trimming__01__BlackPlastic",
+   "object": "trimming",
+   "instance": 1,
+   "material": "BlackPlastic",
+   "tris": 2080
+  }
+ ],
+ "cameras": {
+  "Camera": {
+   "origin": [
+    -12.548295021057129,
+    2.0307345390319824,
+    6.501126766204834
+   ],
+   "target": [
+    -11.680997550487518,
+    1.9436692744493484,
+    6.011010080575943
+   ],
+   "up": [
+    -0.06244588643312454,
+    0.9577781558036804,
+    -0.28064411878585815
+   ],
+   "fov_deg": 24.085150285769966
+  },
+  "Camera.001": {
+   "origin": [
+    13.347721099853516,
+    3.9734413623809814,
+    -7.0846476554870605
+   ],
+   "target": [
+    12.492779016494751,
+    3.7382799088954926,
+    -6.622291743755341
+   ],
+   "up": [
+    -0.3140169382095337,
+    0.9440862536430359,
+    -0.10047154128551483
+   ],
+   "fov_deg": 24.085150285769966
+  },
+  "Camera.002": {
+   "origin": [
+    4.573306083679199,
+    2.1996374130249023,
+    3.5109786987304688
+   ],
+   "target": [
+    3.962106168270111,
+    1.7778825759887695,
+    2.8412342071533203
+   ],
+   "up": [
+    -0.22099830210208893,
+    0.9034802913665771,
+    -0.3672640025615692
+   ],
+   "fov_deg": 18.180553841644645
+  },
+  "Camera.003": {
+   "origin": [
+    4.1197004318237305,
+    0.6928372383117676,
+    -2.174070358276367
+   ],
+   "target": [
+    3.6648282408714294,
+    0.5932715237140656,
+    -1.2890969514846802
+   ],
+   "up": [
+    -0.25081518292427063,
+    0.9678277373313904,
+    -0.020030425861477852
+   ],
+   "fov_deg": 24.085150285769966
+  },
+  "Camera.004": {
+   "origin": [
+    -2.625732421875,
+    1.1887723207473755,
+    -2.357269287109375
+   ],
+   "target": [
+    -2.266014128923416,
+    1.0120466947555542,
+    -1.4410977959632874
+   ],
+   "up": [
+    0.023782698437571526,
+    0.9833165407180786,
+    0.1803397834300995
+   ],
+   "fov_deg": 18.180553841644645
+  },
+  "Camera.005": {
+   "origin": [
+    -12.274733543395996,
+    0.7257400751113892,
+    -0.004280447959899902
+   ],
+   "target": [
+    -11.275313377380371,
+    0.7327435477636755,
+    -0.03760504722595215
+   ],
+   "up": [
+    0.0005335920141078532,
+    0.9752811193466187,
+    0.22096700966358185
+   ],
+   "fov_deg": 24.085150285769966
+  }
+ },
+ "floor_crop": [
+  -6.0,
+  12.0,
+  -4.0,
+  12.0
+ ],
+ "material_map": {
+  "BlackPlastic": [
+   "roughconductor",
+   {
+    "c": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "a": 0.09998243999999999,
+    "d": "beckmann"
+   }
+  ],
+  "BMWBlack": [
+   "roughconductor",
+   {
+    "c": [
+     0.01,
+     0.01,
+     0.01
+    ],
+    "a": 0.010000000000000002,
+    "d": "ggx"
+   }
+  ],
+  "BMWBlue": [
+   "diffuse",
+   {
+    "c": [
+     0.03,
+     0.1899,
+     0.6
+    ]
+   }
+  ],
+  "BMWSilver": [
+   "roughconductor",
+   {
+    "c": [
+     0.3,
+     0.3,
+     0.3
+    ],
+    "a": 0.09998243999999999,
+    "d": "beckmann"
+   }
+  ],
+  "BMWWhite": [
+   "diffuse",
+   {
+    "c": [
+     0.6,
+     0.6,
+     0.6
+    ]
+   }
+  ],
+  "Brake": [
+   "roughconductor",
+   {
+    "c": "brake.jpg",
+    "a": 0.09998243999999999,
+    "d": "beckmann"
+   }
+  ],
+  "CarShellNew": [
+   "roughplastic",
+   {
+    "c": [
+     0.7874,
+     0.081,
+     0.0272
+    ],
+    "a": 0.010000000000000002,
+    "d": "beckmann"
+   }
+  ],
+  "Chrome": [
+   "roughconductor",
+   {
+    "c": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "a": 0.19998784,
+    "d": "beckmann"
+   }
+  ],
+  "ChromeMatte": [
+   "roughconductor",
+   {
+    "c": [
+     0.26,
+     0.26,
+     0.26
+    ],
+    "a": 0.21990472359999996,
+    "d": "beckmann"
+   }
+  ],
+  "Floor": [
+   "roughplastic",
+   {
+    "c": [
+     0.0727,
+     0.0851,
+     0.1198
+    ],
+    "a": 0.09998243999999999,
+    "d": "ggx"
+   }
+  ],
+  "HeadlightChrome": [
+   "roughconductor",
+   {
+    "c": [
+     0.8,
+     0.8,
+     0.8
+    ],
+    "a": 0.09998243999999999,
+    "d": "beckmann"
+   }
+  ],
+  "Interior": [
+   "diffuse",
+   {
+    "c": [
+     0.02,
+     0.02,
+     0.02
+    ]
+   }
+  ],
+  "Material": [
+   "roughplastic",
+   {
+    "c": [
+     0.0374,
+     0.0,
+     0.0019
+    ],
+    "a": 0.010000000000000002,
+    "d": "ggx"
+   }
+  ],
+  "MatteBlack": [
+   "roughconductor",
+   {
+    "c": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "a": 0.49999040999999994,
+    "d": "beckmann"
+   }
+  ],
+  "Plate": [
+   "roughplastic",
+   {
+    "c": "plate.PNG",
+    "a": 0.010000000000000002,
+    "d": "ggx"
+   }
+  ],
+  "Tailight": [
+   "roughconductor",
+   {
+    "c": "tailight.jpg",
+    "a": 0.49999040999999994,
+    "d": "beckmann"
+   }
+  ],
+  "TireRubber": [
+   "diffuse",
+   {
+    "c": [
+     0.0072,
+     0.0072,
+     0.0072
+    ]
+   }
+  ],
+  "Glass": [
+   "thindielectric",
+   {
+    "ior": 1.45
+   }
+  ],
+  "HeadlightGlass": [
+   "thindielectric",
+   {
+    "ior": 1.45
+   }
+  ],
+  "HeadlightMatte": [
+   "roughdielectric",
+   {
+    "ior": 1.45,
+    "a": 0.05555449,
+    "d": "beckmann"
+   }
+  ],
+  "HeadLightAngelEye": [
+   "diffuse",
+   {
+    "c": [
+     0.536,
+     0.7372,
+     0.8
+    ]
+   }
+  ],
+  "HeadLightGlass": [
+   "diffuse",
+   {
+    "c": [
+     0.64,
+     0.7225,
+     0.8
+    ]
+   }
+  ],
+  "Emit": [
+   "emitter",
+   {
+    "radiance": [
+     4.0,
+     4.0,
+     4.0
+    ]
+   }
+  ]
+ }
+}
