@@ -1,0 +1,61 @@
+{
+ "protocol": "wl118c_stageA_v1",
+ "batch": "WL118C - Cross-scene Generator Stability & Collapse Resolution (suffix of WL118B, owner brief 2026-12-07)",
+ "stage": "A (authentication, matched controls, causal attribution). Diagnostic only: no candidate, nothing adopted.",
+ "declared_before_evidence": "This file is committed before any Stage A run. Two dev checks preceded it and are not evidence: (1) LR3 F 10202, 120 steps, losses and pre-clip gradient norms bitwise equal to the historical WL114C run (results/VDEN/F_10202/steps.jsonl); (2) BMW27 12 items, 100 steps, step time / memory measurement (1.06 s per step with dense instrumentation, peak 14.1 GB allocated).",
+ "machine": "LabServer69 RTX 3090 24 GB (owner placement rule 2026-12-07: 5080 only if the batch fits in ~4 h, otherwise LabServer69)",
+ "stack": "~/NeuralShaderDemo/external/8dna26/.venv: torch 2.3.1+cu121 (the WL114C training stack). WL118B ran on the local RTX 5080 (torch 2.8.0+cu128): BMW reproduction here is cross-stack.",
+ "trainer": "experiments/ecro_stab118c/train118c.py: train114c.main's step verbatim (seeding / RNG order, item order, warm-up 500 + cosine with the 24,000-step horizon, OWN loss g = 0.5 (VDEN), Adam eps 1e-8, clip 10); forward re-written op by op (identity checked at the first step); instrumentation without RNG use or optimisation change.",
+ "data": {
+  "bmw27": "WL118B dataset (results/ecro_bmw118b/primary/data on the PC, relayed to ~/rest_stab118c/bmw/primary/data; 128 train / 16 val / 1 test items, N = 20,911, F depth K* = 96; sha256 manifest protocol/bmw_data_sha256.txt, verified on the server before any BMW run)",
+  "lr3": "WL114A / WL114C dataset (~/rest_wl114b/data_lr3/data; 128 train / 16 val, N = 8,051; WL114C data_manifest.json)",
+  "held_out": "No validation or test item of either scene is read in Stage A (they are reserved for Stage D). Stage A reads training items only."
+ },
+ "target_unit": "kunit rule = WL118B's k: sum(seed-10202 initial prediction) / sum(target) over the run's training items; kunit 1 = original units. LR3 historically k = 1.",
+ "horizon": {"controls": 1000, "diagnostic_arms": 600, "continuations": "to step 600", "schedule": "lr follows the full 24,000-step schedule (warm-up 500 to peak 1e-3) in every run; probes stop early"},
+ "checkpoints": [40, 55, 65, 75, 90, 150, 300, 600, 1000],
+ "runs": {
+  "A1_bmw12_s10202":        {"scene": "bmw", "items": 12, "kunit": "rule", "seed": 10202, "arm": "base", "steps": 1000, "role": "WL118B collapse reproduction (12 items, k = rule over those 12)"},
+  "A1_bmw128_s10202":       {"scene": "bmw", "items": "all", "kunit": "rule", "seed": 10202, "arm": "base", "steps": 1000, "role": "ordinary full dataset"},
+  "A1_bmw128_s10203":       {"scene": "bmw", "items": "all", "kunit": "rule", "seed": 10203, "arm": "base", "steps": 1000, "role": "seed"},
+  "A1_bmw128_s10208":       {"scene": "bmw", "items": "all", "kunit": "rule", "seed": 10208, "arm": "base", "steps": 1000, "role": "seed"},
+  "A1_bmw128_k1_s10202":    {"scene": "bmw", "items": "all", "kunit": "1", "seed": 10202, "arm": "base", "steps": 1000, "role": "original target units (full spp)"},
+  "A1_lr3_128_s10202":      {"scene": "lr3", "items": "all", "kunit": "1", "seed": 10202, "arm": "base", "steps": 1000, "role": "authenticated LR3 recovery control; must equal WL114C F_10202 step by step"},
+  "A1_lr3_128_s10203":      {"scene": "lr3", "items": "all", "kunit": "1", "seed": 10203, "arm": "base", "steps": 1000, "role": "LR3 seed; must equal WL114C F_10203"},
+  "A1_lr3_128_s10208":      {"scene": "lr3", "items": "all", "kunit": "1", "seed": 10208, "arm": "base", "steps": 1000, "role": "LR3 seed; must equal WL114C F_10208"},
+  "A1_lr3_12_s10202":       {"scene": "lr3", "items": 12, "kunit": "1", "seed": 10202, "arm": "base", "steps": 1000, "role": "item-count match"},
+  "A1_lr3_12_s10203":       {"scene": "lr3", "items": 12, "kunit": "1", "seed": 10203, "arm": "base", "steps": 1000, "role": "item-count match"},
+  "A1_lr3_12_s10208":       {"scene": "lr3", "items": 12, "kunit": "1", "seed": 10208, "arm": "base", "steps": 1000, "role": "item-count match"},
+  "A1_lr3_128_krule_s10202": {"scene": "lr3", "items": "all", "kunit": "rule", "seed": 10202, "arm": "base", "steps": 1000, "role": "target-unit rule applied to LR3"},
+  "D_bmw_scalefree":        {"scene": "bmw", "items": "all", "kunit": "rule", "seed": 10202, "arm": "base", "loss_arm": "scale_free", "steps": 600, "role": "removes the loss's pull on the overall output scale (tests loss-induced suppression, d)"},
+  "D_bmw_headrms":          {"scene": "bmw", "items": "all", "kunit": "rule", "seed": 10202, "arm": "head_rmsnorm", "steps": 600, "role": "heads read RMS-normalised tokens (tests whether trunk magnitude reaching the heads is necessary, a / e)"},
+  "D_bmw_trunkfrozen":      {"scene": "bmw", "items": "all", "kunit": "rule", "seed": 10202, "arm": "trunk_frozen", "steps": 600, "role": "trunk not optimised (tests whether trunk dynamics are necessary)"},
+  "D_bmw_nogm":             {"scene": "bmw", "items": "all", "kunit": "rule", "seed": 10202, "arm": "no_gm", "steps": 600, "role": "no per-round global mean (tests the global-mean pathway)"},
+  "D_bmw_nomsg":            {"scene": "bmw", "items": "all", "kunit": "rule", "seed": 10202, "arm": "no_msg", "steps": 600, "role": "no relation message (tests the relation pathway)"},
+  "D_bmw_adamreset90":      {"resume": "A1_bmw128_s10202/ckpt_00090.pt", "adam_reset": true, "steps": 600, "role": "fresh Adam state after the dip (tests whether the optimiser state blocks recovery, c / e)"},
+  "D_bmw_adamreset65":      {"resume": "A1_bmw128_s10202/ckpt_00065.pt", "adam_reset": true, "steps": 600, "role": "fresh Adam state at dip onset"}
+ },
+ "same_state_probes": {
+  "transplant": "probe118c.py: parameters of A1_bmw128_s10202 and A1_lr3_128_s10202 at steps 0, 40, 55, 65, 75, 90, 150, 300, 600, 1000, each evaluated on both geometries (trunk RMS per round, increments, head pre-activations, trunk perturbation gain).",
+  "scene_statistics": "stats118c.py on both scenes (all training items; BMW k = rule of A1_bmw128, LR3 k = 1): geometry / relation, target distribution, OWN weight concentration, initial per-path log ratios, loss-optimal scales."
+ },
+ "definitions": {
+  "historical_collapse_WL118B": "prediction / target (whole, training item of the step) < 0.05 at some step > 25 and never > 0.2 afterwards within the run",
+  "dead_output_state": "historical collapse AND, over the last 200 logged steps of the run, median c-head sigmoid'(pre-activation) mean < 1e-3 or median fraction of Q pre-activations < -20 > 0.5",
+  "recovery": "after a minimum prediction / target < 0.05, a later step with > 0.2 and the last-100-step median > 0.2",
+  "dip_depth": "minimum prediction / target over steps 25-300",
+  "peak_trunk": "maximum last-round trunk RMS over the run"
+ },
+ "prospective_reading": {
+  "d_loss_induced_suppression": "SUPPORTED as necessary if D_bmw_scalefree shows no historical collapse and no dead state while A1_bmw128_s10202 collapses; observational support: gamma* below 1 for longer / deeper on BMW than LR3 during steps 40-100.",
+  "a_forward_trunk_magnitude": "SUPPORTED as necessary if D_bmw_headrms or D_bmw_trunkfrozen prevents the dead state; transplant: if last-round trunk RMS at fixed parameters differs by > 1.5x between geometries, the scene input contributes forward amplification; if it follows the parameter source, the trajectory does.",
+  "pathway": "no_gm / no_msg preventing the dead state makes that pathway necessary for the runaway; failing to prevent it rules it out as the single cause.",
+  "c_e_optimiser_state": "if D_bmw_adamreset90 recovers (recovery definition) the optimiser state blocks recovery; if not, saturation itself (vanishing gradient) does.",
+  "confounds": "item count: compare A1_bmw12 vs A1_bmw128 and A1_lr3_12 vs A1_lr3_128; target units: A1_bmw128 (rule) vs A1_bmw128_k1, A1_lr3_128 vs A1_lr3_128_krule; seeds: three seeds each for BMW128 / LR3-128 / LR3-12.",
+  "limits": "A single diagnostic run per arm (seed 10202); arms change the model / objective and are not candidates. Stage A outcomes are evidence for choosing one Stage B mechanism, not verdicts."
+ },
+ "stop_rules": {
+  "authentication": "STOP if A1_lr3_128_s10202 does not equal the historical WL114C F_10202 losses (max relative difference > 1e-6 over the logged overlap) or the BMW data sha256 differs from the manifest.",
+  "reproduction": "STOP (report) if A1_bmw12_s10202 and A1_bmw128 do not collapse and the discrepancy with WL118B cannot be attributed."
+ }
+}
