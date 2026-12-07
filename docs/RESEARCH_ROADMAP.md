@@ -74,6 +74,12 @@ blockers are computational cost, external-field sufficiency with a compressed ma
 - Results and scoped verdicts: [WL120](worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md).
 - Representation facts: the dielectric coverage note in [Architecture](Architecture.md).
 
+**WL121 — relationship-centric transport representation, rapid feasibility (owner brief, 2026-12-07; regular batch; authorised).**
+Question: can one relationship-centric representation (transport correspondences, weights and distributional responses, instead of
+materialised discretised outgoing fields) express concentrated (smooth glass sphere, lens and through-lens) and distributed (one diffuse
+control) transport with a better quality-versus-cost than an ECRO-compatible grid, with source information accounted for? Fixed geometry,
+held-out sources and readout points; no ECRO integration, no LOW/HIGH change, no generator training, no successor. Status: in progress.
+
 ## Current decision boundary
 
 **Current decision (human, 2026-11-13):** ECRO is reinstated as the **central learned-global-transport implementation base** for GM1, while the learned ER closure remains the local-scattering baseline. The original ECRO v0 verdict remains NOT SUPPORTED under its frozen sharp/held-out gates: this is a starting-point selection, not adoption or a successful rerun. The explicit comparator relations and the sampling/projection diagnostics remain immutable null/comparator evidence, not a replacement for learned global transport. The next architecture decision must isolate **one falsifiable ECRO-lineage representation/training/ownership hypothesis** that addresses the measured learned-flight sharp deficit and compensation without sacrificing source-independent reuse, edited-geometry response or quality-matched economics. Fix the physical/angular interface, T0/T1 and held-out controls, independent references, matched explicit comparator and prospective gates before an authorised evidence run. Do not tune the original ECRO v0 result retrospectively, promote an explicit candidate as the project goal, or launch an automatic successor batch.
