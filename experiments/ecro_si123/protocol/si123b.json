@@ -1,0 +1,660 @@
+{
+ "batch": "WL123 ECRO source information preservation, Stage B (one compact source encoding; ideal utility, practical acquisition, bounded EXC fitting), entered through the frozen Stage A outcome PROCEED_B (protocol si123.json, commit 9759f6cf)",
+ "branch": "ecro_dielectric",
+ "machine": "local RTX 5080 (owner placement 2026-12-08)",
+ "candidate": {
+  "name": "cd16 (direct sub-bin)",
+  "definition": "the object incident field keeps the ECRO encoding (level-1 object cell x 64 ECRO bins) for the reflected part G_R; only the direct-source part G_S (next-event light, the part the ECRO source recipe acquires) is kept at 16 angular sub-bins (4 x 4 in z / azimuth) per ECRO bin; linear in the source; the object transport consumes it through the existing EXC mechanism with input resolution m 16 for G_S (the minimal input-side adaptation) and m 1 for G_R; the output (object sender table, room reads, readout) is unchanged",
+  "why this one (decided after Stage A, before any Stage B evidence)": "Stage A attributed the source-side loss on the gated through-lens ROI to the angular sub-bin factor (c16 gain 0.152 vs spatial s1 0.008 at the same 16x state); WL119B Stage C measured the same angular rung coarse_m16 as the best <= 16x first-object encoding (lens 0.169 / 0.173 vs coarse_m1 0.549); the direct part is what the existing source recipe acquires (its samples are reused at m 16 without new rays), while the reflected part has no such acquisition in the candidate",
+  "state": "input state 17 / 2 = 8.5x the ECRO encoding; output state unchanged"
+ },
+ "arms": {
+  "B (existing)": "input c1 (ECRO encoding), oracle or practical",
+  "O (oracles)": "X exact incident field; c16 (both parts at m 16)",
+  "C (candidate)": "cd16 oracle, pd16 practical (fitted: EXC_A)"
+ },
+ "outputs": {
+  "P": [
+   "pt",
+   "pt"
+  ],
+  "A": [
+   "ec",
+   "ec"
+  ],
+  "E": [
+   "es",
+   "ec"
+  ],
+  "F": [
+   "ef",
+   "ef"
+  ]
+ },
+ "tracer (docstring)": "WL123 (ECRO source information preservation) Stage B tracer. It subclasses the unchanged Stage A tracer (tracer123.Ctx) and adds:\n\n  * the candidate input encoding 'direct sub-bin' (cd16): the object's reflected incident field G_R stays at the ECRO encoding (level 1,\n    m 1) and only the direct-source part G_S is kept at m = 16 angular sub-bins per ECRO bin (level 1). Both parts stay linear in the\n    source; the walk reads G_R and G_S each at its own encoding (_walk_sb);\n  * source_tables(): the practical direct-source tables from the existing ECRO source recipe (npts uniform points per level-1 object\n    cell, nls light samples per point, next-event estimation with visibility), binned from ONE sample set under every encoding (the\n    candidate uses the same rays as the ECRO encoding; no ray budget increase); G_S = the cell-averaged sum / W (W = the slot measure of\n    the Stage A incident tables, geometry only);\n  * exit_faces(): the lens face of EXC chain exits (tracer_b.chain_chunks, unchanged) from one back-intersection in this scene;\n  * output arms of the binned-input walk for class-1 (stationary-rectangle) probes, both applied at the walk's FIRST entry into the object\n    from outside (the place where, in the ECRO chain, the room reads the object's outgoing table):\n      'snd' the object's outgoing sender table at (level 1, m 1) estimated by re-drawing the entry as a table probe (uniform point in the\n            level-1 cell, direction uniform in solid angle in the ECRO bin of the outgoing direction, the WL119B validity rule; up to\n            TRIES_SND draws, an exhausted lane scores 0) and continuing the exact walk from it;\n      'fit' the fitted sender table T1 = EXC (G_R + G_S) read at the entry's slot (lane ends), with EXC the operator of one finite chain\n            realisation (the existing ECRO EXC mechanism, built in jobs123b); class-2 reads score T2 = EXC G_R at the read's SA-start slot\n            (class-2 HIGH excludes G_S: the read's own delta run is probe event 1);\n  * probe_reads_b(): tracer123.Ctx.probe_reads_in with variants (name, level, m, mode, cls, inp, out), out None / 'snd' / 'fit'.\nNothing of WL119A / WL119B / WL123 Stage A is modified.",
+ "jobs (docstring)": "WL123 Stage B jobs (one job per call; atomic outputs; existing outputs skipped). ROOT is the Stage A root (its A/gtab_* incident tables\nare reused unchanged: the ideal arms of Stage B consume the same oracle tables, no new oracle rays).\n\n  python jobs123b.py ROOT src WL                  practical direct-source tables of WL (existing ECRO recipe: SRC_NPTS points per\n                                                  level-1 cell x SRC_NLS light samples; c1 and c16 from the same samples)      B/src_<WL>.npz\n  python jobs123b.py ROOT exc FAM PLAN            EXC chain realisations A (used by every fitted arm) and B (first-object metric only)\n                                                  of the family's object (S sphere / L lens; tracer_b.chain_chunks unchanged, level 1,\n                                                  the WL119B sample budget) -> aggregated operators at input m 1 / 16, and the\n                                                  first-object (F1) tables of every workload of the family in PLAN              B/exc_<FAM>.npz,\n                                                                                                                                 B/first_<FAM>.npz\n  python jobs123b.py ROOT cost FAM PLAN           state sizes, operator entries and measured encode / apply / readout times      B/cost_<FAM>.json\n  python jobs123b.py ROOT probe WL VIEW K SPP     camera pass + the Stage B factorial probes (input x output; table replica K)  B/prB_<WL>_<VIEW>_s<K>.npz\n\nInputs (keys of the probe G): X exact; c1 / c16 the Stage A oracle tables (replica K); cd16 the candidate (G_R c1, G_S c16, oracle);\np1 / pd16 practical (G_R oracle c1 replica K, G_S from B/src_<WL> at c1 / c16: ONE realisation shared by both camera seeds, so its noise\nenters the debiased metric). Fitted arms read T = EXC_A x G (one operator realisation shared by both seeds).\nSeeds: 1230000000 + base * 1e6 + (crc32(key) % 997) * 1000 + index; bases cam 62, probe 63, src 64, chain 65 (index 0 = realisation A,\n1 = B); keys the workload (src), the family (chain), '<WL>|<VIEW>' (cam, probe); $SI123_DEV prefixes the key in development passes.",
+ "analysis (docstring)": "WL123 Stage B analysis (CPU): utility of the candidate source encoding cd16 (G_R at the ECRO encoding, G_S at 16 angular sub-bins)\nunder the existing ECRO output, with ideal (oracle) tables, practical acquisition and a bounded EXC fit.\n  python analyze123b.py ROOT PLAN.json  -> ROOT/B/stageB.json\n\nMetric: the Stage A metric (analyzeD_b debiased block metric of two camera seeds, launch-jackknife SE, parts pooled; paired differences\nwith the paired launch jackknife). Reference of every contrast: the exact probes pt.X.\nCombined outputs (class-1 probe out, class-2 probe out):\n  P = (pt, pt)  exact output;\n  A = (ec, ec)  the Stage A ECRO output arm (class 1: S1 25 cm read cell; class 2: the object's SA table);\n  E = (es, ec)  the ECRO output chain: class 1 adds the object's outgoing sender table (SA level 1 m 1) where the room reads the object;\n  F = (ef, ef)  E with the sender table fitted: T = EXC_A x G from one finite chain realisation (the existing ECRO EXC mechanism).\nInputs: X exact, c1 (ECRO encoding, oracle), c16 (both parts m 16, oracle), cd16 (candidate, oracle), p1 / pd16 (practical: G_S from the\nexisting recipe, one shared realisation; G_R oracle c1). Estimands c2 / c1 / high / img as Stage A.\nQuantities (per ROI, estimand): e_<o>_<i> = eps(o.i); pot_E = e_E_c1 - e_E_X; gid_E = e_E_c1 - e_E_cd16 (ideal candidate gain under the\nECRO output chain); gid_A (same under the Stage A output); g16_E = e_E_c1 - e_E_c16; gp_E = e_E_p1 - e_E_pd16 (practical); gf = e_F_p1 -\ne_F_pd16 (practical + fitted); gfo = e_F_c1 - e_F_cd16; descriptive: snd = e_E_X - e_A_X (what the sender table adds), prac = e_E_pd16 -\ne_E_cd16, fitc = e_F_pd16 - e_E_pd16, keep = e_E_cd16 - e_E_c16.\nFirst-object (B/first_<FAM>.npz; WL119B C.5 form): per light the debiased bin metric over the object's output slots of the direct-light\noutgoing table, sqrt(sum (P_A - F_A)(P_B - F_B) / sum F_A F_B) with two chain realisations A / B (oracle tables: replica 0 with A, 1 with\nB; practical: the shared realisation), pooled over the family's lights (sum / sum) with a light bootstrap CI.",
+ "probe variants (S128 / O128)": {
+  "S128": [
+   [
+    "c2_pt_X",
+    "1",
+    "1",
+    "pt",
+    "2",
+    "None",
+    "None"
+   ],
+   [
+    "c2_pt_c1",
+    "1",
+    "1",
+    "pt",
+    "2",
+    "c1",
+    "None"
+   ],
+   [
+    "c2_pt_c16",
+    "1",
+    "1",
+    "pt",
+    "2",
+    "c16",
+    "None"
+   ],
+   [
+    "c2_pt_cd16",
+    "1",
+    "1",
+    "pt",
+    "2",
+    "cd16",
+    "None"
+   ],
+   [
+    "c2_ec_X",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "None",
+    "None"
+   ],
+   [
+    "c2_ec_c1",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "c1",
+    "None"
+   ],
+   [
+    "c2_ec_c16",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "c16",
+    "None"
+   ],
+   [
+    "c2_ec_cd16",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "cd16",
+    "None"
+   ],
+   [
+    "c2_ec_p1",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "p1",
+    "None"
+   ],
+   [
+    "c2_ec_pd16",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "pd16",
+    "None"
+   ],
+   [
+    "c2_ef_c1",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "c1",
+    "fit"
+   ],
+   [
+    "c2_ef_c16",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "c16",
+    "fit"
+   ],
+   [
+    "c2_ef_cd16",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "cd16",
+    "fit"
+   ],
+   [
+    "c2_ef_p1",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "p1",
+    "fit"
+   ],
+   [
+    "c2_ef_pd16",
+    "1",
+    "1",
+    "SA",
+    "2",
+    "pd16",
+    "fit"
+   ],
+   [
+    "c1_pt_X",
+    "1",
+    "1",
+    "pt1",
+    "1",
+    "None",
+    "None"
+   ],
+   [
+    "c1_pt_c1",
+    "1",
+    "1",
+    "pt1",
+    "1",
+    "c1",
+    "None"
+   ],
+   [
+    "c1_pt_c16",
+    "1",
+    "1",
+    "pt1",
+    "1",
+    "c16",
+    "None"
+   ],
+   [
+    "c1_pt_cd16",
+    "1",
+    "1",
+    "pt1",
+    "1",
+    "cd16",
+    "None"
+   ],
+   [
+    "c1_ec_X",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "None",
+    "None"
+   ],
+   [
+    "c1_ec_c1",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c1",
+    "None"
+   ],
+   [
+    "c1_ec_c16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c16",
+    "None"
+   ],
+   [
+    "c1_ec_cd16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "cd16",
+    "None"
+   ],
+   [
+    "c1_es_X",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "None",
+    "snd"
+   ],
+   [
+    "c1_es_c1",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c1",
+    "snd"
+   ],
+   [
+    "c1_es_c16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c16",
+    "snd"
+   ],
+   [
+    "c1_es_cd16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "cd16",
+    "snd"
+   ],
+   [
+    "c1_es_p1",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "p1",
+    "snd"
+   ],
+   [
+    "c1_es_pd16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "pd16",
+    "snd"
+   ],
+   [
+    "c1_ef_c1",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c1",
+    "fit"
+   ],
+   [
+    "c1_ef_c16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c16",
+    "fit"
+   ],
+   [
+    "c1_ef_cd16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "cd16",
+    "fit"
+   ],
+   [
+    "c1_ef_p1",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "p1",
+    "fit"
+   ],
+   [
+    "c1_ef_pd16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "pd16",
+    "fit"
+   ]
+  ],
+  "O128": [
+   [
+    "c1_pt_X",
+    "1",
+    "1",
+    "pt1",
+    "1",
+    "None",
+    "None"
+   ],
+   [
+    "c1_pt_c1",
+    "1",
+    "1",
+    "pt1",
+    "1",
+    "c1",
+    "None"
+   ],
+   [
+    "c1_pt_c16",
+    "1",
+    "1",
+    "pt1",
+    "1",
+    "c16",
+    "None"
+   ],
+   [
+    "c1_pt_cd16",
+    "1",
+    "1",
+    "pt1",
+    "1",
+    "cd16",
+    "None"
+   ],
+   [
+    "c1_ec_X",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "None",
+    "None"
+   ],
+   [
+    "c1_ec_c1",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c1",
+    "None"
+   ],
+   [
+    "c1_ec_c16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c16",
+    "None"
+   ],
+   [
+    "c1_ec_cd16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "cd16",
+    "None"
+   ],
+   [
+    "c1_es_X",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "None",
+    "snd"
+   ],
+   [
+    "c1_es_c1",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c1",
+    "snd"
+   ],
+   [
+    "c1_es_c16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "c16",
+    "snd"
+   ],
+   [
+    "c1_es_cd16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "cd16",
+    "snd"
+   ],
+   [
+    "c1_es_p1",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "p1",
+    "snd"
+   ],
+   [
+    "c1_es_pd16",
+    "1",
+    "1",
+    "S1",
+    "1",
+    "pd16",
+    "snd"
+   ]
+  ]
+ },
+ "probe K": 4,
+ "source recipe (points, light samples)": [
+  16,
+  64
+ ],
+ "EXC samples per output slot": {
+  "S": 8192,
+  "L": 4096
+ },
+ "sender re-draw tries": 16,
+ "workloads": "the Stage A plan unchanged (protocol/plan123.json: S 16 x ZC / V0, O 8 x V0, L 25 (VTLL 20 lights, V0 16)); both camera seeds per view; new camera / probe seeds (bases 62 / 63); the Stage A oracle incident tables reused (replica k with camera seed k)",
+ "gated ROIs": [
+  [
+   "S",
+   "ZC",
+   "floor_caustic"
+  ],
+  [
+   "S",
+   "V0",
+   "receiver_minus_caustic"
+  ],
+  [
+   "L",
+   "VTLL",
+   "through_focal"
+  ],
+  [
+   "L",
+   "V0",
+   "receiver"
+  ]
+ ],
+ "control ROIs": [
+  [
+   "O",
+   "V0",
+   "floor_near"
+  ],
+  [
+   "O",
+   "V0",
+   "receiver"
+  ]
+ ],
+ "descriptive ROIs": [
+  [
+   "S",
+   "ZC",
+   "receiver"
+  ],
+  [
+   "S",
+   "V0",
+   "floor_caustic"
+  ],
+  [
+   "L",
+   "VTLL",
+   "object"
+  ],
+  [
+   "L",
+   "V0",
+   "focal"
+  ],
+  [
+   "L",
+   "VTLL",
+   "annulus"
+  ]
+ ],
+ "rules": {
+  "G_ideal": "gid_E (HIGH) ci95 lower bound > 0.02",
+  "G_prac": "gp_E (HIGH) ci95 lower bound > 0.02",
+  "G_fit": "gf (HIGH) ci95 lower bound > 0.02",
+  "masked": "gid_A (HIGH) ci95 lower bound > 0.02 and not G_ideal (the improvement exists under the Stage A output but not under the output chain with the sender table)",
+  "out_dom": "e_E_X (HIGH) - 2 SE > 0.05 and e_E_X >= 0.5 e_E_c1 (with an exact source the ECRO output chain alone is inadequate and carries at least half of the baseline chain error)",
+  "pot_material": "pot_E (HIGH) ci95 lower bound > 0.02",
+  "harm": "gid_E (HIGH) ci95 upper bound < -0.02 (the candidate materially worsens the ROI); gated and control ROIs",
+  "residual": "e_F_pd16 (HIGH) - 2 SE > 0.05 (the practical fitted candidate chain still inadequate)",
+  "cost": "candidate input state and EXC entries each <= 16.0 x the ECRO encoding (measured from the built operators)",
+  "outcome": "first match: NOT_EVALUABLE (a focused test failed, a gated ROI missing, or the Stage A pt.X contract failing on a gated ROI); STOP_REGRESSION (harm on a gated or control ROI); STOP_OUTPUT_DOMINANT (out_dom on every gated ROI with pot_material, at least one such ROI; or no ROI with pot_material and out_dom on >= 1 gated ROI); STOP_OUTPUT_MASKS (no gated ROI with G_ideal and >= 1 masked gated ROI); STOP_NO_GAIN (no gated ROI with G_ideal); STOP_PRACTICAL (no gated ROI with G_ideal and G_prac); STOP_FITTING (no gated ROI with G_ideal, G_prac and G_fit); STOP_COST (cost rule fails); STOP_BOTTLENECK_MOVES (every gated ROI with G_ideal, G_prac and G_fit has residual); else SOURCE_PRESERVATION_SUPPORTED. All gates are reported whatever the label.",
+  "tol": 0.05,
+  "material": 0.02
+ },
+ "tests": "WL123 Stage B focused tests (development workloads only: training lights / dev seeds; no held-out evidence).\n\n  python test123b.py ROOT PLAN OUT.json      (ROOT with A/gtab_* , B/src_* and B/exc_* of the workloads in PLAN's families)\n\nTB1 encoding: the candidate's G_S at m 16 aggregates to the ECRO G_S (sum over sub-bins of W16 S16 = W1 S1 per slot) for the oracle tables\n    (replica 0) and exactly for the practical tables (same samples); the EXC m 16 operator aggregates to the m 1 operator (same samples).\nTB2 reduction: with G_S at m 16 replaced by its parent-bin value (broadcast), the candidate walk equals the ECRO-encoding walk (class 1\n    and class 2 probes, es and ef arms) to float tolerance: the input-side adaptation reduces to the existing operator.\nTB3 linearity: class-1 probes are affine in the input tables (Stage A T3): B(2a + 3b) = 2 B(a) + 3 B(b) - 4 B(0) for the cd16 input with the\n    ec, es and ef outputs (a, b = the oracle c1 / cd16 tables of two different workloads of the family).\nTB4 energy: (i) furnace: G_R = 1, G_S = 0 on the dielectric: EXC row sums (fitted outgoing table under unit incident radiance) mean within\n    1e-3 of 1, and on every output slot equal to 1 - the fraction of its chains still inside the object after MAXD (tau 0 by the existing\n    EXC rule) within 1e-6; the sender re-draw under the same field leaves the class-1 HIGH total unchanged (|es / ec - 1| <= 1e-3: under a\n    uniform field the lossless object's outgoing radiance is uniform, so the re-draw changes a path only through exhausted re-draws or\n    MAXD); (ii) practical source flux: the mean over NREAL independent recipe realisations of the total flux sum W S equals the oracle\n    within 3 SE.\n    (Development change before the freeze: (i) first required a row sum >= 0.98 on every slot and a 3-SE es / ec test; the lens has one slot\n    at 0.968 from MAXD-truncated chains, and the development camera pass has one launch, so no SE.)\nTB5 output contract: the fitted output table has the ECRO layout (level 1 cells x 64 bins, 3 channels) for every input; the exit-face back-\n    intersection succeeds for >= 0.999 of the chain exits; the class-2 'ef' readout slot equals the read's own slot for the SA start.",
+ "disclosures": [
+  "the candidate form, the out_dom share 0.5 and the outcome order were fixed after the Stage A results were known; with the Stage A output arm (no sender table) the through-lens focal ROI would already meet out_dom (e_out 0.414 >= 0.5 x 0.611); Stage B measures the output chain with the sender table, which Stage A did not",
+  "the Stage B workloads are the Stage A held-out workloads (same lights and views, new camera / probe seeds); the Stage A oracle tables are reused; only the cd16 / practical / sender / fitted arms are new",
+  "practical acquisition is exercised for G_S only; G_R is the oracle c1 table in every practical arm (identical across B and C)",
+  "the sender table acts at the first entry of a class-1 probe walk into the object; with the exact input (X) later re-entries stay exact (with tables the lane ends at the first exit, so there is one entry)",
+  "the fitted arm is the existing EXC operator estimated from one finite chain realisation (WL119B budget); no learned generator is trained (the brief excludes full-scale generator training): learned-generator dynamics remain unverified"
+ ],
+ "existing evidence reused (not re-measured)": {
+  "WL119B Stage C encoding ladder": "coarse_m16 sphere 0.235 / 0.268, lens 0.169 / 0.173; coarse_m1 0.447 / 0.462, 0.549 / 0.550; spr_m16 0.075 (sphere), 0.128 (lens)",
+  "WL120": "binned glass sender F1_8 0.49 / 0.67 (patch / bin)"
+ },
+ "development (dev seeds, training lights 0 / 1, before the freeze)": {
+  "scope": "development only: training light 0 (sphere S0 / opaque O0) and 1 (lens L1), development seeds (SI123_DEV=dev), development root results/si123/dev; no held-out light or Stage B evidence seen before the freeze",
+  "changes_before_freeze": [
+   "tracer123b first named its walk _walk_b, which overrides tracer_b.Ctx._walk_b used by camera_b (TypeError in the first test run); renamed _walk_sb",
+   "TB4 first required an EXC row sum >= 0.98 on every output slot and a 3-SE es / ec furnace test; the lens has one output slot at 0.968 (chains still inside the lens after MAXD carry tau 0 by the unchanged WL119B chain rule) and the development camera pass has one launch (no SE); TB4 now requires row sum = 1 - truncated fraction per slot (1e-6), mean row sum within 1e-3 of 1 and |es / ec - 1| <= 1e-3; jobs123b stores the truncated count per slot",
+   "the cost job gained a third encode timing (c16 only) so that ECRO and candidate source binning are timed separately",
+   "the sender re-draw first always ran its 16 tries; an early exit once every entry lane is accepted was added after the development timing (es arms 50-73 s each per pass); the re-draw streams after the exit differ, the estimator does not"
+  ],
+  "development_tests (before the changes above where marked)": {
+   "TB1": "pass: oracle sub-bin aggregation 1.8e-6 / 2.2e-6 relative, practical 6.7e-8 / 8.1e-8, EXC m16 -> m1 aggregation exact (<= 2.2e-16)",
+   "TB2": "pass: broadcast candidate = ECRO walk to <= 3e-10 (class 1 ec / es / ef), class 2 exact, fitted tables equal to 7e-16",
+   "TB3": "pass: affine identity <= 4.2e-7 (ec / es / ef)",
+   "TB4 (first criterion)": "fail only on the lens min row sum 0.968 (mean 0.99973, sphere 1.0000001); es / ec furnace -4e-8 (S) / 3.7e-5 (L); practical flux over 24 realisations 1.0058 +- 0.0066 (S; single-realisation SD 3.3 %) and 1.0012 +- 0.0017 (L; SD 0.85 %)",
+   "TB5": "pass: tables in the ECRO layout (2048 / 4608 slots), exit-face back-intersection 1.0 (S) / 0.99959 (L)"
+  },
+  "development_first_object (one light each; debiased bin metric)": {
+   "sphere S0": {
+    "c1": 0.483,
+    "d16": 0.282,
+    "p1": 0.489,
+    "pd16": 0.292
+   },
+   "lens L1": {
+    "c1": 0.474,
+    "d16": 0.097,
+    "p1": 0.478,
+    "pd16": 0.112
+   }
+  },
+  "development_probe_pass (S0 ZC, L1 VTLL, O0 V0; 2 seeds; 1 light per ROI, no CI)": {
+   "L_VTLL:through_focal HIGH": {
+    "e_A_X": 0.023,
+    "e_A_c1": 0.105,
+    "e_E_X": 0.067,
+    "e_E_c1": 0.136,
+    "e_E_cd16": 0.092,
+    "e_E_c16": 0.092,
+    "e_E_pd16": 0.094,
+    "e_F_c1": 0.134,
+    "e_F_pd16": 0.115,
+    "gid_E": 0.044,
+    "gp_E": 0.044,
+    "gf": 0.02,
+    "snd": 0.044
+   },
+   "S_ZC:floor_caustic HIGH": {
+    "e_E_X": 0.264,
+    "e_E_c1": 0.294,
+    "e_E_cd16": 0.294,
+    "e_E_c16": 0.278,
+    "gid_E": 0.0,
+    "g16_E": 0.016,
+    "snd": 0.0,
+    "note": "HIGH here is the class-2 component (Stage A: c2 0.47 vs c1 0.003), which the candidate does not change (class-2 HIGH excludes G_S)"
+   },
+   "O_V0 control": {
+    "gid_E floor_near": -0.004,
+    "gid_E receiver": 0.0
+   },
+   "sender re-draw exhaustion": 0.0,
+   "timing": "6 passes at 4 concurrent in 13.8 min before the early exit, peak 11.0 GB, GPU 42-46 %; after the early exit one L1 VTLL pass alone took 283 s (es arms 17-21 s each instead of 71-73 s); every variant total agreed with the earlier pass to <= 2.4e-4 relative (nondeterministic float accumulation; new re-draw streams for es)"
+  },
+  "primary_estimate": "about 3.5 h for the 152 probe passes at NPAR 4 (estimated from the single-pass time and the Stage A concurrency speed-up 3.5x); src / exc / cost a few minutes"
+ },
+ "code_sha256": {
+  "tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08",
+  "jobs123b.py": "cb80022649edbda75f69154b328e9071589db20c2bc0885a831b7a3400a3fde4",
+  "test123b.py": "52b63b6d545b691a0216872101adcb21104f41a2af20bab43eec69af8108b1fe",
+  "analyze123b.py": "ef039c85199e6406f0b74e89bbde57eeb13303b52a7e5992df3e579b30f62ee9",
+  "chain123b.sh": "666f785bce0cbd73d47461c9d07ae63471c084737275a7d3f02e60738525928d",
+  "make_protocol123b.py": "cf000efeadefc01ff69ca9475144876bcee253524032a5156c8dea3ac5ff358b",
+  "protocol/planB_dev.json": "1187445fc2ef7b6fcbeb19690bfe948b1f68c7abadf9b4135df3944023d4793e",
+  "protocol/plan123.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+  "tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+  "jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+  "analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+  "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+  "protocol/si123b_dev_notes.json": "371a72f264d75956312d40d54dd9e98baa1be09c8550fd9b7448d347144a920b"
+ },
+ "amendments": []
+}
