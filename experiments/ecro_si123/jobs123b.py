@@ -141,6 +141,10 @@ def job_exc(root, fam, plan):
             kw[f'{s}{m}_o'] = (u // nin).astype(np.int64); kw[f'{s}{m}_i'] = (u % nin).astype(np.int64); kw[f'{s}{m}_v'] = v
         kw[f'{s}_cnt'] = cnt; kw[f'{s}_tau_mean'] = float(d['tau'].mean())
         kw[f'{s}_trunc'] = np.bincount(d['cell'], weights=((d['flags'] >> 3) & 1).astype(np.float64), minlength=nout)   # still inside after MAXD (tau 0)
+        nt_ = ((d['flags'] >> 3) & 1) == 0
+        an_ = nt_ & (np.abs(d['tau'].astype(np.float64) - 1) > 1e-4)                 # completed chains with throughput != 1 (amendment 1)
+        kw[f'{s}_anom'] = np.bincount(d['cell'], weights=an_.astype(np.float64), minlength=nout)
+        kw[f'{s}_anom_tau'] = np.unique(np.round(d['tau'][an_].astype(np.float64), 4)) if an_.any() else np.zeros(0)
         sets[s] = d
     J.savez(fn, **kw, nout=nout, samples=EXC_SAMPLES[fam], seeds=np.array([seed_of('chain', fam, i) for i in (0, 1)]),
             meta=json.dumps(meta), s=time.perf_counter() - t0)

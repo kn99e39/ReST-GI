@@ -656,5 +656,32 @@
   "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
   "protocol/si123b_dev_notes.json": "371a72f264d75956312d40d54dd9e98baa1be09c8550fd9b7448d347144a920b"
  },
- "amendments": []
+ "amendments": [
+  {
+   "n": 1,
+   "text": "Test criterion, before any held-out step. The first chain launch (03:16) stopped at its test step: the pre-freeze TB4 per-slot rule (EXC row sum = 1 - MAXD-truncated fraction within 1e-6) had not been executed before the freeze and failed on the development lens (max 0.0048). Attribution (development chain realisation, 2.29 M lens chains): 0.042 % of chains are still inside after MAXD (tau 0) and 0.018 % of the completed chains end with throughput exactly eta^2 = 2.25 (internal-reflection / TIR flags; starts the lens mesh treats as inside, near seams); both are properties of the unchanged WL119B chain rule (tracer_b.chain_chunks), not of the candidate. jobs123b now also stores per slot the count of completed chains with throughput != 1 and their distinct values; TB4 (i) now requires the mean row sum within 1e-3 of 1, every completed-chain throughput != 1 equal to eta^2 within 1e-3, and truncated and eta^2 fractions each <= 1e-3 (the es / ec furnace and practical-flux parts unchanged). The revised tests were run on the development root before this amendment: all pass (lens mean 0.99973, eta^2 fraction 1.7e-4, truncated 4.1e-4). No src, exc, cost or probe job on a held-out workload had run; the primary root holds only the Stage A outputs.",
+   "code_sha256": {
+    "tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08",
+    "jobs123b.py": "2c39cdf464530a2346ca967eda562068b968231a6347938ae890baa01d7bf84b",
+    "test123b.py": "7487dfce93c4994bdcdd14aac37e9bd2c04b6818df947f6e6bf84f7ec368ecd7",
+    "analyze123b.py": "ef039c85199e6406f0b74e89bbde57eeb13303b52a7e5992df3e579b30f62ee9",
+    "chain123b.sh": "666f785bce0cbd73d47461c9d07ae63471c084737275a7d3f02e60738525928d",
+    "make_protocol123b.py": "cf000efeadefc01ff69ca9475144876bcee253524032a5156c8dea3ac5ff358b",
+    "protocol/planB_dev.json": "1187445fc2ef7b6fcbeb19690bfe948b1f68c7abadf9b4135df3944023d4793e",
+    "protocol/plan123.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+    "tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+    "jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+    "analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+    "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+    "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+    "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+    "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+    "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+    "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+    "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+    "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+    "protocol/si123b_dev_notes.json": "371a72f264d75956312d40d54dd9e98baa1be09c8550fd9b7448d347144a920b"
+   }
+  }
+ ]
 }

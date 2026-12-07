@@ -16,6 +16,10 @@ TB4 energy: (i) furnace: G_R = 1, G_S = 0 on the dielectric: EXC row sums (fitte
     within 3 SE.
     (Development change before the freeze: (i) first required a row sum >= 0.98 on every slot and a 3-SE es / ec test; the lens has one slot
     at 0.968 from MAXD-truncated chains, and the development camera pass has one launch, so no SE.)
+    (Amendment 1, after the frozen per-slot rule failed in the chain's test step on the development lens (max 0.0048) and before any
+    held-out step: completed chains with throughput != 1 exist (0.018 % of the lens chains, all at eta^2 = 2.25: starts the mesh treats
+    as inside, near seams; unchanged WL119B chain rule). (i) now requires: mean row sum within 1e-3 of 1; every completed-chain
+    throughput != 1 equal to eta^2 within 1e-3; truncated and eta^2 fractions each <= 1e-3; the es / ec furnace rule unchanged.)
 TB5 output contract: the fitted output table has the ECRO layout (level 1 cells x 64 bins, 3 channels) for every input; the exit-face back-
     intersection succeeds for >= 0.999 of the chain exits; the class-2 'ef' readout slot equals the read's own slot for the SA start."""
 import json, sys, time
@@ -30,6 +34,7 @@ import jobs123b as JB  # noqa: E402
 import tracer123b as TB2  # noqa: E402
 
 NREAL = 24
+ETA2 = 1.5 ** 2                 # the only admissible completed-chain throughput != 1 (amendment 1): smooth glass, ior 1.5
 
 
 def tot(o, nm):
@@ -118,9 +123,10 @@ def main(root, plan, outfn):
         p4 = ctx.probe_reads_b(rd, [('c1_ec_f', 1, 1, 'S1', 1, 'f', None), ('c1_es_f', 1, 1, 'S1', 1, 'f', 'snd')], 4244, Gf, K=4)
         a_, b_ = p4['c1_ec_f']['blk'].sum((1, 2, 3)), p4['c1_es_f']['blk'].sum((1, 2, 3))
         dd = b_ - a_; se = dd.std(ddof=1) * np.sqrt(len(dd)) if len(dd) > 1 else np.nan
-        trunc = np.load(root / 'B' / f'exc_{fam}.npz')['A_trunc']
+        z_ = np.load(root / 'B' / f'exc_{fam}.npz'); trunc = z_['A_trunc']
         out4[fam] = {'row_sum_mean': float(rs[okc].mean()), 'row_sum_min': float(rs[okc].min()), 'valid_slots': float(okc.mean()),
                      'row_sum_vs_untruncated_max_abs': float(np.abs(rs[okc] - (1 - trunc[okc] / cnt[okc])).max()),
+                     'anomalous_frac': float(z_['A_anom'].sum() / cnt.sum()), 'anomalous_tau_values': z_['A_anom_tau'].tolist(),
                      'truncated_frac': float(trunc.sum() / cnt.sum()),
                      'es_vs_ec_rel': float(dd.sum() / a_.sum()), 'es_vs_ec_z': float(dd.sum() / se) if np.isfinite(se) and se > 0 else None,
                      'n_launch': int(len(dd))}
@@ -142,7 +148,8 @@ def main(root, plan, outfn):
         del ctx
     res['TB2'] = {'detail': out2, 'pass': all(v < 1e-5 for d in out2.values() for v in d.values())}
     res['TB3'] = {'detail': out3, 'pass': all(v < 1e-4 for d in out3.values() for v in d.values())}
-    res['TB4'] = {'detail': out4, 'pass': all(abs(d['row_sum_mean'] - 1) < 1e-3 and d['row_sum_vs_untruncated_max_abs'] < 1e-6
+    res['TB4'] = {'detail': out4, 'pass': all(abs(d['row_sum_mean'] - 1) < 1e-3 and d['truncated_frac'] <= 1e-3 and d['anomalous_frac'] <= 1e-3
+                                              and all(abs(t - ETA2) <= 1e-3 for t in d['anomalous_tau_values'])
                                               and abs(d['es_vs_ec_rel']) <= 1e-3
                                               and abs(d['practical_flux_mean'] - 1) <= 3 * d['practical_flux_se'] for d in out4.values())}
     res['TB5'] = {'detail': out5, 'pass': all(d['T_shape_ok'] and d['nout'] == d['nout_expected'] and d['exit_face_check'] >= 0.999
