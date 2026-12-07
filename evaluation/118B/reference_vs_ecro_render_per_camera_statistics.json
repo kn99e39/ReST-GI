@@ -1,0 +1,129 @@
+{
+ "error_99_9th_percentile": 0.5432130490424757,
+ "learned_part_error_99_9th_percentile": 0.1127441768246399,
+ "error_scale_M2_learned_part": 4.071510003584767,
+ "error_scale_M2_rule": "largest |ECRO learned part - reference events 3-96| luminance over all pixels of all six cameras, square-root display",
+ "error_scale_M": 4.071510003584767,
+ "error_scale_rule": "largest |ECRO - pt114a reference| luminance over all pixels of all six cameras, square-root display",
+ "frames_meta": {
+  "checkpoint": "results/ecro_bmw118b/dev/probe_full/train",
+  "k": 122.90607565306922,
+  "table_max": 0.0007483118679374456,
+  "table_mean": 0.00010438261233502999,
+  "ref_spp": 65536,
+  "ecro_spp": 65536,
+  "cameras": [
+   "Camera",
+   "Camera.001",
+   "Camera.002",
+   "Camera.003",
+   "Camera.004",
+   "Camera.005"
+  ]
+ },
+ "loop_identity_cam_mode_max_rel_l1": 4.8432511885612407e-20,
+ "per_camera": [
+  {
+   "camera": "Camera",
+   "ref_high_share_of_ref": 0.006694454855065677,
+   "ecro_over_ref_luminance_sum": 0.994204103098882,
+   "ecro_learned_part_over_ref_high": 0.027654842099383434,
+   "ecro_rel_l1_vs_ref": 0.07320351898670197,
+   "explicit_part_rel_l1_ecro_e1e2_vs_ref_e1e2": 0.06880425661802292,
+   "explicit_part_rel_l1_after_4x4_and_16x16_pixel_block_average": [
+    0.019913116469979286,
+    0.006344833876937628
+   ],
+   "explicit_part_ecro_over_ref_sum": 1.0007182320582875,
+   "learned_part_abs_error_share_of_total_abs_error": 0.08218359629907493,
+   "ref_pt114a_over_mitsuba_luminance_sum": 0.7318226608351368,
+   "ref_seconds": 128.49651000000085,
+   "ecro_seconds": 42.74626949999947
+  },
+  {
+   "camera": "Camera.001",
+   "ref_high_share_of_ref": 0.006346058191106036,
+   "ecro_over_ref_luminance_sum": 0.9932773596122721,
+   "ecro_learned_part_over_ref_high": 0.02309959147919188,
+   "ecro_rel_l1_vs_ref": 0.04971824958920479,
+   "explicit_part_rel_l1_ecro_e1e2_vs_ref_e1e2": 0.04566408321261406,
+   "explicit_part_rel_l1_after_4x4_and_16x16_pixel_block_average": [
+    0.014558461494743824,
+    0.004772248212248087
+   ],
+   "explicit_part_ecro_over_ref_sum": 0.9994734851553573,
+   "learned_part_abs_error_share_of_total_abs_error": 0.11757720157671712,
+   "ref_pt114a_over_mitsuba_luminance_sum": 0.840909088579186,
+   "ref_seconds": 115.10254970000096,
+   "ecro_seconds": 41.9160351999999
+  },
+  {
+   "camera": "Camera.002",
+   "ref_high_share_of_ref": 0.005579068303413847,
+   "ecro_over_ref_luminance_sum": 0.9943519487439387,
+   "ecro_learned_part_over_ref_high": 0.033139649601422745,
+   "ecro_rel_l1_vs_ref": 0.02320476435124874,
+   "explicit_part_rel_l1_ecro_e1e2_vs_ref_e1e2": 0.019772149622440338,
+   "explicit_part_rel_l1_after_4x4_and_16x16_pixel_block_average": [
+    0.008748472668230534,
+    0.0031232673209160566
+   ],
+   "explicit_part_ecro_over_ref_sum": 0.999744704283556,
+   "learned_part_abs_error_share_of_total_abs_error": 0.22583745046390197,
+   "ref_pt114a_over_mitsuba_luminance_sum": 0.9998169249274619,
+   "ref_seconds": 150.31912440000087,
+   "ecro_seconds": 42.966224600000714
+  },
+  {
+   "camera": "Camera.003",
+   "ref_high_share_of_ref": 0.02321151176979802,
+   "ecro_over_ref_luminance_sum": 0.9769744481087143,
+   "ecro_learned_part_over_ref_high": 0.013588069425568481,
+   "ecro_rel_l1_vs_ref": 0.04582659900188446,
+   "explicit_part_rel_l1_ecro_e1e2_vs_ref_e1e2": 0.02975759282708168,
+   "explicit_part_rel_l1_after_4x4_and_16x16_pixel_block_average": [
+    0.012985572218894958,
+    0.00468349177390337
+   ],
+   "explicit_part_ecro_over_ref_sum": 0.9998674843725514,
+   "learned_part_abs_error_share_of_total_abs_error": 0.5111318371261327,
+   "ref_pt114a_over_mitsuba_luminance_sum": 0.9997722798454949,
+   "ref_seconds": 136.3182510000006,
+   "ecro_seconds": 42.50219459999789
+  },
+  {
+   "camera": "Camera.004",
+   "ref_high_share_of_ref": 0.039746899539924926,
+   "ecro_over_ref_luminance_sum": 0.9601681992642661,
+   "ecro_learned_part_over_ref_high": 0.008073961135602117,
+   "ecro_rel_l1_vs_ref": 0.11414885520935059,
+   "explicit_part_rel_l1_ecro_e1e2_vs_ref_e1e2": 0.07971286028623581,
+   "explicit_part_rel_l1_after_4x4_and_16x16_pixel_block_average": [
+    0.020656194537878036,
+    0.005392014980316162
+   ],
+   "explicit_part_ecro_over_ref_sum": 0.9995773862703222,
+   "learned_part_abs_error_share_of_total_abs_error": 0.30626475010063897,
+   "ref_pt114a_over_mitsuba_luminance_sum": 0.46295111331177186,
+   "ref_seconds": 147.04869459999827,
+   "ecro_seconds": 42.26041199999963
+  },
+  {
+   "camera": "Camera.005",
+   "ref_high_share_of_ref": 0.004609988820254967,
+   "ecro_over_ref_luminance_sum": 0.9962111003305417,
+   "ecro_learned_part_over_ref_high": 0.03571226377677549,
+   "ecro_rel_l1_vs_ref": 0.09279444068670273,
+   "explicit_part_rel_l1_ecro_e1e2_vs_ref_e1e2": 0.08988817781209946,
+   "explicit_part_rel_l1_after_4x4_and_16x16_pixel_block_average": [
+    0.025612948462367058,
+    0.008777188137173653
+   ],
+   "explicit_part_ecro_over_ref_sum": 1.0006594963332254,
+   "learned_part_abs_error_share_of_total_abs_error": 0.04543402031836981,
+   "ref_pt114a_over_mitsuba_luminance_sum": 0.5769067625604378,
+   "ref_seconds": 95.82566200000292,
+   "ecro_seconds": 40.343556899999385
+  }
+ ]
+}

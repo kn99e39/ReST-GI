@@ -3,16 +3,20 @@
  "collapse_threshold_pred_over_target": 0.05,
  "files": {
   "bmw27_mitsuba_path_traced_reference_six_blender_cameras_grid.png": "193c114795e0f4d13c920f589cc8edf2acc74d49e3fd688793fabda8f3dbe0ba",
+  "bmw27_reference_and_ecro_split_explicit_events_1_2_vs_learned_part_grid.png": "34422a444c89a460caa8acbdddddf54b1c6282ed9209bdd6caae9e2e6fad1968",
+  "bmw27_reference_vs_ecro_render_and_absolute_error_cameras_1_to_3_grid.png": "e02a65f9583339e63a2d5bb88eb8956d76ba27f25ba9afa2777a84f802a39323",
+  "bmw27_reference_vs_ecro_render_and_absolute_error_cameras_4_to_6_grid.png": "6f6fa41f6ab30603a1524da2d3b24cb44bc486fc17bcee862b98863e8643af27",
   "ecro_geometry_patches_and_material_spec.json": "450775437f75228c925cf3239f0ab4868b24547f78b0c1049c245d050b8092da",
   "ecro_initial_gain_single_vs_global_path_bmw27_vs_lr3_bars.png": "86ee24fd88da60e6801f5c34b3f330beab63c42df8a0c9f227bfe340eda50e21",
   "ecro_training_data_generation_seconds_per_item_original_vs_symbolic_loop_bars.png": "b2b5b5ef66671b6c162e565420a7b7440b9f419873be89580f35bc4c858b245a",
   "ecro_training_prediction_over_target_vs_step_ten_bmw27_variants_vs_lr3_lines.png": "e4a31e05c5b09e90f114d112684b1deb9139a377e72dbd3aaed15ee4a3312501",
   "ecro_trunk_feature_rms_and_head_preactivation_first_200_steps_bmw27_vs_lr3_lines.png": "63f9874157e9acafbddbed085b47a992349bc6d536f81cce31d17d73e4c10a46",
-  "index.html": "d474b135091dc0f3f734bea80f036eb93f117ea715e9df08133df571a59c635e",
-  "index.pdf": "ed2f08ead6fa57d270d718ff1381daf3bad2e0e0678825b3153f87b80f7d8bd6",
+  "index.html": "ee49cf529fff4afa7164e2a93c987076ab22431581098ff02e89950c6885b2d6",
+  "index.pdf": "b9c5e475c5d956f2077b3c35174da663a376a6d6217564d6a7d80011fc1c6799",
   "initial_loss_and_gradient_attribution_bmw27_vs_lr3.json": "ef0ca620f23e8e1e401f2b69a2e7919ef585a5c065adca8045ed5118fa5b394f",
   "initial_path_gains_bmw27_vs_lr3.json": "f41ee8b64eb714b3210a0ec81c18857ce1eebea06e43dc333a1171eced92864b",
   "per_path_calibration_constants.json": "89b085d68c9fef73c05cdd5250c3da518bc01f9ce25ce70966d6cafff804910d",
+  "reference_vs_ecro_render_per_camera_statistics.json": "93e2dcf767ac250be96c9d1e273b27f64c28518160d734bdfef5b406f17d4fc4",
   "scene_export_shapes_cameras_material_map.json": "b9bb83343d2df203f3871943d333c0f8c901481587bb1236238490d1a9b40a5e",
   "training_variants_collapse_summary.json": "492e49580f7e9f85013e734bcea8c2ad326d2bdf69aa156dcae68da5efc36b54"
  },
@@ -42,5 +46,19 @@
    "ref_05.npz": "f5beb5990f5c12926907c3403dd795d7d6d71decfea6e23b647815a52b676aca"
   }
  },
- "error_scale": "no error maps in this package (no ECRO render exists)"
+ "error_scale": {
+  "M2_learned_part_figure": 4.071510003584767,
+  "M2_rule": "largest |ECRO learned part - reference events 3-96| luminance over all pixels of all six cameras",
+  "M": 4.071510003584767,
+  "rule": "largest |ECRO - pt114a reference| luminance over all pixels of all six cameras",
+  "display": "square root 0..M (PowerNorm 0.5), magma colormap, one scale for every error panel"
+ },
+ "frames": {
+  "frames_00.npz": "8b1c754c3b219dbdafd72a9a1deb145b88458eb9be01b40151b7cbcf4f2f9865",
+  "frames_01.npz": "8301ab0c4900b31e7e2ba605c0266b867740e4038fa93663af0b1ff2b66c2987",
+  "frames_02.npz": "2c77346a6b834c863c9b8b344e930cf91512ccc887dd547c4da2caf16f699837",
+  "frames_03.npz": "95e8fb4b18d3537b9b686265e25e39cd17dfe321f38da05a29a2f9171326aed8",
+  "frames_04.npz": "d41d396432c15d8d60bc393e88823ba090a1743e85616070cc560c9f2341edac",
+  "frames_05.npz": "a53d958eb7e10f3513e0133a4e575d55f713fe97d31939df9d434128f11f4a5d"
+ }
 }

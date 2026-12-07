@@ -12,7 +12,7 @@ Suffix batch of WL118 (owner's choice of number). The owner asked for the Blende
 | Code | [`experiments/ecro_bmw118b/`](../../experiments/ecro_bmw118b/) |
 | Machine | Local RTX 5080 16 GB (owner authorisation: 「그럼 그냥 5080에서 해」). Stack: `rest_rt117_venv`, Mitsuba 3.9.1 / Dr.Jit 1.5.0 (`env117`) |
 | Raw results | `results/ecro_bmw118b/` (gitignored, about 40 GB; full training dataset included) |
-| Reviewer package | [`evaluation/118B/`](../../evaluation/118B/): `index.html` and its `index.pdf` (7 pages, checked page by page), figures, review JSONs, manifest |
+| Reviewer package | [`evaluation/118B/`](../../evaluation/118B/): `index.html` and its `index.pdf` (10 pages, checked page by page), figures, review JSONs, manifest. References, the collapsed checkpoint's render and error maps were added after the close-out (§7) |
 
 ## 1. Owner decisions in this task
 
@@ -142,9 +142,45 @@ Balancing both paths at initialisation (last variant) still collapses. The gain 
 
 ## 6. Not done and open
 
-- **ECRO render and denoiser U.** Neither was made: they need a trained model. The BMW view and data scripts for U were drafted and then removed unused.
+- **ECRO render and denoiser U.** No trained model exists, so the denoiser was not run. The collapsed checkpoint was rendered for the reviewer package only (§7). The BMW view and data scripts for U were drafted and then removed unused.
 - **Open owner decisions** (stated as facts, no recommendation). Further progress needs one of:
   - a change to the ECRO generator or optimiser (for example trunk normalisation or saturation-safe heads);
   - a different optimiser recipe;
   - a scene closer to LR3.
 - **Kept on disk.** The full BMW27 training dataset (`results/ecro_bmw118b/primary/data`, 35 GB) is kept locally for reuse.
+
+## 7. Package addition after the close-out: references and error maps (owner feedback)
+
+The owner noted that the package should have contained references and error maps ("검토 자료에 reference랑 에러맵도 넣어줬으면 좋았을텐데"). Both were added with existing assets. No training was run and no verdict changes.
+
+**What was rendered** ([`frames118b.py`](../../experiments/ecro_bmw118b/frames118b.py), [`chain_frames118b.sh`](../../experiments/ecro_bmw118b/chain_frames118b.sh)). Six Blender cameras, 640 x 360:
+- **Reference in ECRO semantics.** The pt114a transport the training data comes from: a dielectric ends the path, and nothing is emitted at hits or misses. Camera events 1-96 with NEE on the emitter quad, 65,536 spp, bucketed by camera event.
+  - It ran on the `fast118b` symbolic loop in `cam` mode.
+  - Before the render, that loop was checked against the original Python loop on camera 0 at 8 spp: max rel L1 over all buckets 5e-20.
+- **ECRO frame.** The WL115 `LR3.frame9` runtime: events 1-2 by explicit NEE, plus the learned table read at the event-2 vertex.
+  - The table comes from the collapsed baseline probe checkpoint `dev/probe_full/train`, divided by its target unit k = 122.9.
+  - 65,536 spp.
+- **Cost.** 96-150 s per camera for the reference and 40-43 s for ECRO. Each launch carries 64 spp. The first launch setting, 8 spp, left the GPU at about 20 % load, so the run was restarted.
+
+**Measured** (`reference_vs_ecro_render_per_camera_statistics.json`):
+
+| Quantity | Range over the six cameras |
+|---|---|
+| Events 3-96 share of the reference light | 0.5-4.0 % |
+| Collapsed checkpoint's learned part / reference events 3-96 | 0.8-3.6 % |
+| Explicit part (events 1-2), ECRO / reference sum | 0.9995-1.0007 |
+| Explicit part per-pixel rel L1 (1x1 / 4x4 / 16x16 block average) | 0.020-0.090 / 0.009-0.026 / 0.003-0.009 (Monte-Carlo noise) |
+| Whole-frame rel L1, ECRO vs reference | 0.023-0.114 |
+| Learned-part error share of the whole-frame summed absolute error | 5-51 % |
+| Reference / Mitsuba path-traced image sum | 0.46-1.00 (black glass and lamp covers, emitter quad not visible in ECRO semantics) |
+
+**Reading.**
+- On these cameras the emitter quad's direct and one-bounce light dominates. The missing learned part therefore changes the image sum by 0.4-4 %.
+- The full-frame error maps are mostly Monte-Carlo noise of the two renders.
+- The collapse's own error (learned part vs reference events 3-96) is shown separately.
+
+**Error scales.** There are two, both recorded in the manifest. Each is the largest value over all pixels of all six cameras, shown with a square-root display.
+- Full-frame |ECRO - reference|: M = 4.07. Isolated fireflies set it; the 99.9th percentile is 0.54.
+- Learned part: M2 = 4.07. A reference firefly sets it; the 99.9th percentile is 0.11.
+
+**Package changes.** `evaluation/118B` was rebuilt with three new figures: two reference / ECRO / error grids and one event split. The PDF now has 10 pages; each figure page holds one image and its whole caption (pymupdf check plus a visual check).
