@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-07 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-07 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -84,6 +84,18 @@ held-out sources and readout points; no ECRO integration, no LOW/HIGH change, no
 **CONDITIONAL**: the concentrated-transport advantage is supported with constructible source information, while the distributed control
 is not supported under the same principle. Nothing is adopted; no integration or successor is authorised; the owner decides at this
 boundary. Results, scope and caveats: [WL121](worklogs/121_WORKLOG_RELATIONSHIP_CENTRIC_TRANSPORT_REPRESENTATION.md).
+
+**WL122 — continuous local transport operator, rapid feasibility (owner brief, 2026-12-07; regular batch; authorised; local RTX 5080 by
+owner placement).** Question: does a joint spatial-angular local basis on input cells with an oracle-projected coefficient operator
+(constant basis = the cell grid) represent sub-cell transport better than grid refinement at matched cost, with one contract for
+concentrated and distributed transport, with ECRO's practical source, and through composition without state growth? Fixed geometry,
+oracle projection, no generator training, no ECRO integration, no successor.
+
+**Status (2026-12-07):** completed (Stage A freeze `26b9e57c`, Stage B freeze `4a481985`; no amendment). Stage A: every capacity rung
+beats matched-byte grid refinement on the gated concentrated estimands under both source regimes, with no rung at adequate absolute
+quality. Stage B: concentrated → distributed composition NOT_SUPPORTED (no intrinsic advantage); distributed → concentrated (HIGH family)
+CONDITIONAL. Frozen outcome **STOP (B1: NO_INTRINSIC_ADVANTAGE)**. Nothing is adopted; no integration or successor is authorised; the
+owner decides at this boundary. Results, scope and caveats: [WL122](worklogs/122_WORKLOG_CONTINUOUS_LOCAL_TRANSPORT_OPERATOR.md).
 
 ## Current decision boundary
 

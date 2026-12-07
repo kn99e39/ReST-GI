@@ -149,13 +149,18 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
     - Candidate: per input cell (object patch × incident-direction bin), branch group and room face, one stored relation: an affine landing map on the within-cell source coordinates plus a small Gaussian-mixture response. It is applied to each source ray and produces footprints on the room faces; no room grid or exit field is materialised.
     - Interface fact: the measured concentrated-transport advantage over the cell table needs the per-ray source list (surface point, direction, flux) at ECRO's own NEE budget. Fed ECRO's binned source s[N, 64], the same relations lose it. The per-source state is the ray list, larger than the binned state.
     - Coverage fact: the Gaussian-mixture response did not carry the Lambert (distributed) control at cell-table quality, with either source regime. Frozen architecture label CONDITIONAL.
-  - *Not measured:* whether a learned operator can represent dielectric transport (WL119A stopped before learning; WL119B kept learned feasibility not admitted; WL120 and WL121 ran no learned operator), and dynamic frozen-weight response. Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
+  - *Continuous local transport operator (WL122; oracle projection on fixed geometry; smooth glass sphere and lens plus an opaque Lambert control; experiment-local `experiments/ecro_cl122`, nothing adopted):*
+    - Candidate contract: on each object input cell (patch × incident-direction bin) an orthonormal joint spatial-angular Legendre basis; the input state is the flux-moment vector encoded from the source (no per-ray state); the output is irradiance moments on room cells; per (room cell, input cell) a block T = K G^-1. The constant basis is exactly the cell grid.
+    - Interface facts: the operator is linear and source-independent; its higher-degree reconstruction is not positivity-preserving (negative flux measured); composition carries fixed-size coefficient states without ray expansion.
+    - Coverage fact: single-event matched-byte advantage over grid refinement measured, but concentrated → distributed composition did not keep it (frozen Stage B outcome STOP).
+  - *Not measured:* whether a learned operator can represent dielectric transport (WL119A stopped before learning; WL119B kept learned feasibility not admitted; WL120, WL121 and WL122 ran no learned operator), and dynamic frozen-weight response. Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
   - Evidence:
     - [XDT worklog](worklogs/XDT_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md);
     - [WL119A worklog](worklogs/119A_WORKLOG_DIELECTRIC_TRANSPORT_COMPATIBILITY_AND_REPRESENTATION_FEASIBILITY.md), with the main-integration dependencies in its §14;
     - [WL119B worklog](worklogs/119B_WORKLOG_DIELECTRIC_TRANSPORT_CONTRACT_AND_INFORMATION_SUFFICIENCY.md);
     - [WL120 worklog](worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md);
-    - [WL121 worklog](worklogs/121_WORKLOG_RELATIONSHIP_CENTRIC_TRANSPORT_REPRESENTATION.md).
+    - [WL121 worklog](worklogs/121_WORKLOG_RELATIONSHIP_CENTRIC_TRANSPORT_REPRESENTATION.md);
+    - [WL122 worklog](worklogs/122_WORKLOG_CONTINUOUS_LOCAL_TRANSPORT_OPERATOR.md).
 - **Runtime execution of the existing ECRO family (WL117, 2026-12-01; execution contract, no representation change, nothing adopted):**
   - *Shared optimised runtime.* This is an experiment-local implementation in `experiments/ecro_rt117`, qualified as an exact execution mechanism; it is not an adopted architecture. It consists of:
     - frozen Dr.Jit programs with explicit inputs;

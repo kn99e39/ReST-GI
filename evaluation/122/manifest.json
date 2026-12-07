@@ -1,0 +1,142 @@
+{
+ "batch": "WL122: Continuous Local Transport Operator, Rapid Feasibility",
+ "machine": "local RTX 5080 16 GB (driver 610.88), owner placement; LabServer69 not used (WL121 references copied from its run)",
+ "protocol_files": [
+  "experiments/ecro_cl122/protocol/cl122.json",
+  "experiments/ecro_cl122/protocol/cl122_stageB.json"
+ ],
+ "code_commit": "26b9e57c (Stage A freeze), 4a481985 (Stage B freeze)",
+ "raw_root": "results/cl122/primary (worktree d01, gitignored)",
+ "review_copies": [
+  {
+   "file": "protocol_cl122_stageA_frozen.json",
+   "from": "experiments/ecro_cl122/protocol/cl122.json",
+   "sha256": "d491cd16e92d71e7ab6c7e514793fed90b3c922669b41e4d6f74393d9451f441"
+  },
+  {
+   "file": "protocol_cl122_stageB_frozen.json",
+   "from": "experiments/ecro_cl122/protocol/cl122_stageB.json",
+   "sha256": "7980cb1c1c34efae3d94b91c16d1e1f8eb65b279a25e5bffd83a488e3eefdb1b"
+  },
+  {
+   "file": "stageA_final_verdicts_and_comparison_rows.json",
+   "from": "results/cl122/primary/verdicts.json",
+   "sha256": "791e0f6539a88b959c579f5f4e97851c6c4e8a085a4b5bf3e57a1c210ce9bfc2"
+  },
+  {
+   "file": "stageA_analysis_table_error_ci_bytes_per_object_estimand_arm.json",
+   "from": "results/cl122/primary/table.json",
+   "sha256": "9f9eb7a5e2bd7013cd8e8b0a08078077419a307ea5d51632e6352bb474983d80"
+  },
+  {
+   "file": "stageA_contract_tests_T1_T6.json",
+   "from": "results/cl122/primary/tests/tests.json",
+   "sha256": "1cbe1cabb2b092d4e59f5bd7e0b09d0b1951dea1a9341fa00a9ef89cc6f77895"
+  },
+  {
+   "file": "stageB_final_verdicts_and_comparison_rows.json",
+   "from": "results/cl122/primary/verdictsB.json",
+   "sha256": "34180d46e6a6c7fb8b6a681e3fb8daf12a8d2c6f2c3e462a9ed3d14cc2cd94a7"
+  },
+  {
+   "file": "stageB_analysis_table_error_ci_bytes_per_scenario_estimand_arm.json",
+   "from": "results/cl122/primary/tableB.json",
+   "sha256": "aabadda2e40d2c7c4a483e4c3df23b7210bc42c1f176c78e4f0d5b2c14683adc"
+  },
+  {
+   "file": "stageB_contract_tests_TB1_TB5.json",
+   "from": "results/cl122/primary/testsB.json",
+   "sha256": "fd32c67da026e0a1932823ab50ac4f1a71c93cd3f0d5899ce7f9fdfb3b853dea"
+  },
+  {
+   "file": "stageA_chain_status.txt",
+   "from": "results/cl122/primary/chain.status",
+   "sha256": "8cec110e38c38783ed482a3fe6c18c2a10e55b27ac910db831831e8b6d73db5d"
+  },
+  {
+   "file": "stageB_chain_status.txt",
+   "from": "results/cl122/primary/chainB.status",
+   "sha256": "6e54f66dc791b5a595da079a0d964ecca3c7967a856f33973f26dcb5b1a69d4d"
+  },
+  {
+   "file": "post_run_descriptive_wl121_relation_comparison.json",
+   "from": "results/cl122/primary/post/post_relation_comparison.json",
+   "sha256": "a10eb3eae480614ebbdcd3db6a761b19db37ed3ddcd764d1ae529600d33a9fa8"
+  }
+ ],
+ "figures": [
+  {
+   "file": "stageA_concentrated_error_vs_operator_bytes_practical_source.png",
+   "from": "results/cl122/primary/figs/fig1_concentrated_error_vs_bytes_practical_source.png",
+   "sha256": "5752c5c23b4a5591e87992fb7198a7eeb5e1f31a5e5e5d30c133906954793cff"
+  },
+  {
+   "file": "stageA_concentrated_error_vs_operator_bytes_dense_source.png",
+   "from": "results/cl122/primary/figs/fig2_concentrated_error_vs_bytes_dense_source.png",
+   "sha256": "2842c5d99468e4b22a2a4ddeb5d1442f88697ea8a5c3ebcb0541d08a9a04dc09"
+  },
+  {
+   "file": "stageA_concentrated_error_vs_bytes_with_wl121_relation_arms_post_run_descriptive.png",
+   "from": "results/cl122/primary/post/post_fig_concentrated_error_vs_bytes_with_wl121_relations.png",
+   "sha256": "65ea8d99abea0eae401176d440e69555c7fa998c53f18ec76bc5321d79df773e"
+  },
+  {
+   "file": "stageA_descriptive_concentrated_error_vs_operator_bytes_practical_source.png",
+   "from": "results/cl122/primary/figs/fig5_descriptive_concentrated_error_vs_bytes_practical_source.png",
+   "sha256": "8ed1a0b3dcf57710aa132ffcaee8e57f96de36e507ebe2007ee9397938323b11"
+  },
+  {
+   "file": "stageA_distributed_control_error_vs_operator_bytes_practical_source.png",
+   "from": "results/cl122/primary/figs/fig3_distributed_error_vs_bytes_practical_source.png",
+   "sha256": "8a97e87d67333e322135be8018bb803da2a4210a7909651e848a95a67648aed1"
+  },
+  {
+   "file": "stageA_glass_sphere_floor_caustic_zoom_render_reference_vs_arms_matched_exposure.png",
+   "from": "results/cl122/primary/figs/fig4_fixture_render_S_VCS.png",
+   "sha256": "d535dbc709ee8e539ab092e9e8e7897088c7b60d0f2f006698be8dc77d55a8de"
+  },
+  {
+   "file": "stageA_glass_sphere_ceiling_zoom_render_reference_vs_arms_matched_exposure.png",
+   "from": "results/cl122/primary/figs/fig4_fixture_render_S_VCC.png",
+   "sha256": "aecd9d6438709c590b3e1c4c3bc7e3891cc00cc3062af6b005a644b94662befc"
+  },
+  {
+   "file": "stageA_glass_sphere_through_sphere_view_render_reference_vs_arms_matched_exposure.png",
+   "from": "results/cl122/primary/figs/fig4_fixture_render_S_V0.png",
+   "sha256": "43e04ca3fac6207a83fb5e749b849edcb417d8f4ea07cf2c609256124d2c4182"
+  },
+  {
+   "file": "stageA_glass_lens_focal_floor_zoom_render_reference_vs_arms_matched_exposure.png",
+   "from": "results/cl122/primary/figs/fig4_fixture_render_LZ_VCL.png",
+   "sha256": "40ba138e0e5850a68b65cbd1d2354681b1b6de2b01fa20150914b9164fee1754"
+  },
+  {
+   "file": "stageA_glass_lens_through_lens_view_render_reference_vs_arms_matched_exposure.png",
+   "from": "results/cl122/primary/figs/fig4_fixture_render_LZ_VTL.png",
+   "sha256": "c2ca305da64c94dd649e893a818b11a6fa09ae50fc54d617f5c5d4d3def9b8b8"
+  },
+  {
+   "file": "stageB_B1_concentrated_to_distributed_error_vs_chain_bytes.png",
+   "from": "results/cl122/primary/figs/figB1_B1_error_vs_bytes.png",
+   "sha256": "7fbdfaee07d134168e8e48bceab32df3323ad2d0d479cd8f9c48d7ffd1a9f1a7"
+  },
+  {
+   "file": "stageB_B2_distributed_to_concentrated_HIGH_family_error_vs_chain_bytes.png",
+   "from": "results/cl122/primary/figs/figB2_B2_error_vs_bytes.png",
+   "sha256": "21b9ab75405efdce03aceca0428a4b314104c8e4387147a3267571c73ca46f98"
+  },
+  {
+   "file": "stageB_B1_floor_render_reference_vs_arms_matched_exposure.png",
+   "from": "results/cl122/primary/figs/figB3_floor_render_B1.png",
+   "sha256": "d4755322c5059b09dbdc077f460fd996d275dc1db282de920e2b3baf12ae19a4"
+  },
+  {
+   "file": "stageB_B2_floor_render_reference_vs_arms_matched_exposure.png",
+   "from": "results/cl122/primary/figs/figB3_floor_render_B2.png",
+   "sha256": "a85cce9c26e782a5262b9ac2f767e595a879fd39c0a892597005f27730628c4f"
+  }
+ ],
+ "note": "Development runs are not evidence. package122.py and post122_relation_fig.py are presentation / post-run descriptive only; no decision reads them. figs/fig4_fixture_render_O_V0.png (chain output) is not copied: view V0 sits outside the open front of the room, so the opaque control shows no room light there and every panel is black.",
+ "index_html_sha256": "2d036077ea202164909525b9227be810cc443480c95f1c4319f4d947ca961829",
+ "index_pdf_sha256": "bf93d8238047eddd01cff0fef69d6ca5fcc069cf7da3163e45efa8d5c5ed5e61"
+}
