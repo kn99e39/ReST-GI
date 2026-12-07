@@ -68,20 +68,11 @@ authorisation to execute Phase 2 or 3**; each needs its own owner decision.
 
 No adoption, ECRO integration, global LOW/HIGH change or main-branch change follows from Phase 1; the owner decides at the boundary.
 
-**Status (2026-12-07, WL120).** Phase 1 ran to completion (LabServer69, freeze `3944385e`, no stop rule fired). The frozen Phase-1 gate is
-**not demonstrated**.
-- Exact optical correspondence reproduces the glass's class-2 reads when the external field is exact.
-- The information requirement moves to the external field at the pre-image hits. ECRO's 25 cm room cells are inadequate at the floor
-  caustic, the ceiling and for through-lens receivers.
-- Every adequate configuration exceeds a frozen bound. The only adequate practical one (exact traversal with 3.125 cm room cells)
-  exceeds the storage bound and, on one view, the ray bound. Compressed maps are adequate only above the storage bound, with the exact
-  external field.
-- Lens transfer is INCONCLUSIVE (precision-limited).
-- Reuse across lights and rigid edits is SUPPORTED, and so is object-level composition in principle.
-- Gate blockers: computational cost; external-field sufficiency with a compressed map; compact optical representation; lens evidence.
-
-Phases 2 and 3 remain unauthorised and nothing is adopted; the owner decides. See
-[WL120](worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md).
+**Gate status (2026-12-07).** Phase 1 ran to completion (no stop rule fired). The frozen Phase-1 gate is **not demonstrated**. Its
+blockers are computational cost, external-field sufficiency with a compressed map, compact optical representation, and lens evidence
+(precision-limited). Phases 2 and 3 remain unauthorised and nothing is adopted; the owner decides at this boundary.
+- Results and scoped verdicts: [WL120](worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md).
+- Representation facts: the dielectric coverage note in [Architecture](Architecture.md).
 
 ## Current decision boundary
 
