@@ -74,6 +74,16 @@ def roi_centres(name, light):
     return k, c
 
 
+def roi_applies(name, roi, light):
+    """Amendment 2: a floor disc ROI centred on the light-to-centre line's floor point (floor_caustic, focal, annulus) exists only for
+    lights whose floor point lies inside the floor (|x|, |z| <= HALF); for the other lights that concentration falls on a wall and the
+    ROI is not evaluated (the light is excluded from that estimand only). Every other ROI and every read exists for every light."""
+    if roi in ('floor_caustic', 'focal', 'annulus'):
+        k, _ = roi_centres(name, light)
+        return abs(float(k[0])) <= G.HALF and abs(float(k[2])) <= G.HALF
+    return True
+
+
 def roi_test(name, roi, light, face, u, v):
     k, c = roi_centres(name, light)
     fl = face == 0

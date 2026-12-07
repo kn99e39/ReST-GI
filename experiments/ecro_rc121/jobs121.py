@@ -133,7 +133,8 @@ def object_job(obj, split, out, scale=1.0, nlights=None):
         light = Ls[li]
         t0 = time.time()
         res = {}
-        Q = {roi: E.queries(obj, roi, light, E.NQ, E.seed121('query', f'{obj}/{split}/{roi}', li)) for roi in E.ROIS[obj]}
+        Q = {roi: E.queries(obj, roi, light, E.NQ, E.seed121('query', f'{obj}/{split}/{roi}', li)) for roi in E.ROIS[obj]
+             if E.roi_applies(obj, roi, light)}        # Amendment 2
         for roi, (f, u, v) in Q.items():
             res[f'q/{roi}'] = torch.stack([f.to(DT), u, v], 1).cpu().numpy().astype(np.float32)
         reads = {}
