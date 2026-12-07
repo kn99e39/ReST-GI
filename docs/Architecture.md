@@ -191,7 +191,7 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
 
 ## 10. Experimental frame reconstruction (optional; integrated, not adopted)
 
-**Status (owner brief, 2026-12-04).** The qualified reconstruction infrastructure of the Denoising Track is part of this branch as **optional experimental modes** of the shared ECRO runtime. The integration record is [XRI](worklogs/XRI_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md).
+**Status (owner brief, 2026-12-04).** The qualified reconstruction infrastructure of the Denoising Track is part of this branch as **optional experimental modes** of the shared ECRO runtime. The integration record is [WL118A](worklogs/118A_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md).
 - The independent Denoising Track (branch `Denoise_Reconstructor`) is closed as an architecture-development branch. It is preserved as historical evidence.
 - U, G and T are not designated as the final ReST-GI reconstructor, and no final spp operating point is selected.
 - Production adoption is not decided.

@@ -1,4 +1,4 @@
-# ecro_recon_xri: experimental frame reconstruction on Main (record XRI)
+# ecro_recon_xri: experimental frame reconstruction on Main (record WL118A)
 
 **Status.** Optional experimental infrastructure. It came from the Denoising Track (branch `Denoise_Reconstructor`) under the owner's "Experimental Main Integration" brief of 2026-12-04.
 - It is **not adopted**.
@@ -6,7 +6,8 @@
 - U, G and T are opt-in experimental modes. None of them is the final ReST-GI reconstructor.
 - Production adoption is not decided.
 
-The integration record is [docs/worklogs/XRI_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md](../../docs/worklogs/XRI_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md). The design contract is in [docs/Architecture.md](../../docs/Architecture.md) §10.
+The integration record is [docs/worklogs/118A_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md](../../docs/worklogs/118A_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md). The design contract is in [docs/Architecture.md](../../docs/Architecture.md) §10.
+The record was filed as XRI and renumbered WL118A (owner decision, 2026-12-07). The package keeps its code name; "XRI" in its files means WL118A.
 
 ## What is here
 
@@ -110,4 +111,4 @@ To run it:
 2. On the Main host, run `C:\Projects\recon_xri\job_xri.cmd` (detached through `launch.ps1`).
 3. `validation/analyze_xri.py` writes `analysis_xri.json` and `verdict_xri.json`.
 
-Reviewer-facing results are in `evaluation/XRI/`.
+Reviewer-facing results are in `evaluation/118A/`.

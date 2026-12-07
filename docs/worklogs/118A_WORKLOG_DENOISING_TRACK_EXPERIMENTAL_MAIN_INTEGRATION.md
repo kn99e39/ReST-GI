@@ -1,5 +1,7 @@
 # Worklog — Denoising Track Experimental Main Integration (XRI) (2026-12-05)
 
+> **Renumbered (owner decision, 2026-12-07).** This record was filed as the non-numbered `XRI_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md`. Non-numbered records violate the numbering convention, so the owner assigned it the suffix number **WL118A**. Only three things changed: the file name, the reviewer folder (`evaluation/XRI/` → `evaluation/118A/`; evidence files and hashes unchanged) and the paths that point to that folder. The code package keeps its name `experiments/ecro_recon_xri` (owner decision). In the code, its manifests and the frozen protocol, "XRI" means WL118A. The text below is the original record; where it says "non-numbered" or "XRI", read WL118A. Scope and verdicts are unchanged.
+
 This is a **non-numbered integration record** (owner brief of 2026-12-04, "Denoise_Reconstructor — Experimental Main Integration"). It is not a mechanism-research worklog.
 - **Scope.** The independent Denoising Track's qualified reconstruction components enter `ecro_lr3_adapter` as optional experimental modes. Experimental integration is authorized; production adoption is not.
 - **Citation of Denoising worklogs.** Their numbers are branch-local and are cited as `WL<N> (Denoise_Reconstructor)`. Main's own WL105–WL118 are different documents.
@@ -16,7 +18,7 @@ This is a **non-numbered integration record** (owner brief of 2026-12-04, "Denoi
 | Checkpoint manifest | [`experiments/ecro_recon_xri/checkpoints/recon_checkpoints_xri.json`](../../experiments/ecro_recon_xri/checkpoints/recon_checkpoints_xri.json). Binaries are outside git |
 | Hardware / stack | Main host RTX 5080 (driver 610.88). `rest_rt117_venv`: Python 3.11.9, torch 2.8.0+cu128, triton-windows 3.4.0.post21. Mitsuba 3.9.1 / Dr.Jit 1.5.0 from `C:\Projects\ReST-GI\external\mi39_dyn101` |
 | Raw results | Main host `C:\Projects\recon_xri\out\<run>` (one folder per run; sha256 in the reviewer manifest) |
-| Reviewer package | [`evaluation/XRI/`](../../evaluation/XRI/) |
+| Reviewer package | [`evaluation/118A/`](../../evaluation/118A/) |
 
 ## 1. Owner decisions in this task
 
@@ -165,7 +167,7 @@ Each run has 12 warm-up and 120 measured blocks covering the 24 label orders. Th
   - This is a retained limitation, not a qualified contract.
 - **Gate.** The exclusivity gate waited 67 s for an idle GPU before T1. The owner's desktop session held about 17 % utilisation earlier.
 
-![RAW timing distributions](../../evaluation/XRI/xri_raw_timing.png)
+![RAW timing distributions](../../evaluation/118A/xri_raw_timing.png)
 
 ### 6.4 Reconstruction preservation (C vs D′)
 - **R1, identical inputs.** C's replicate-0 native components and the guides each mode used were fed through D′'s qualified `pipe_r117` graphs. The output is **bitwise equal** for every (view, mode): SSS Y00, E_geo1 × U / G / T / D; LR3 LG01 × U / G / T / D.
@@ -280,7 +282,7 @@ Also retained:
   - Deploy: `experiments/ecro_recon_xri/main/deploy_xri.sh be08e0bd aa26f5c6 18d94c94`.
   - Run: `powershell -File C:\Projects\recon_xri\launch.ps1 -Cmd C:\Projects\recon_xri\job_xri.cmd`. The chain writes `C:\Projects\recon_xri\xri.status`, one log per run, outputs under `C:\Projects\recon_xri\out\<run>`, and `out\analysis\{analysis,verdict}_xri.json`.
   - Figure: `experiments/ecro_recon_xri/evidence/figs_xri.py`.
-  - Post hoc N2: `posthoc_n2_xri.py --eval evaluation/XRI`.
+  - Post hoc N2: `posthoc_n2_xri.py --eval evaluation/118A`.
 - **Environment.**
   - `C:\Users\dna10\rest_rt117_venv`: Python 3.11.9, torch 2.8.0+cu128, triton-windows 3.4.0.post21, numpy 1.26.4. Its site-packages also hold Mitsuba 3.5.1 / Dr.Jit 0.4.6, which are never selected.
   - Mitsuba 3.9.1 / Dr.Jit 1.5.0 via `RT117_MI_DIR` / `DYN101_MI_DIR`, guarded by `rt101.py`.
@@ -317,7 +319,7 @@ Also retained:
 - **EXPERIMENTAL_MAIN_INTEGRATION: COMPLETED.**
   - The frozen push gate was false only through the N2 analysis defect (§7). The owner accepted the labelled correction (§1), under which every push-gate check holds.
   - The integration was pushed to `ecro_lr3_adapter` as a fast-forward of `be08e0bd`.
-  - Push gate: V `aa26f5c6` is the validated code commit. The documentation and evidence commit changes only `docs/`, `evaluation/XRI/` and `experiments/ecro_recon_xri/evidence/` (protocol `validated_vs_pushed` rule).
+  - Push gate: V `aa26f5c6` is the validated code commit. The documentation and evidence commit changes only `docs/`, `evaluation/118A/` and `experiments/ecro_recon_xri/evidence/` (protocol `validated_vs_pushed` rule).
 - **Owner decisions left open (not prioritised):**
   - whether to import the Denoising-only governance documents (Contribution Approval Gate, SSS-gate text), which this record cites by branch only;
   - which branch future reconstruction work uses;

@@ -1,6 +1,6 @@
-# evaluation/XRI — Denoising Track experimental Main integration (reviewer package)
+# evaluation/118A — Denoising Track experimental Main integration (reviewer package)
 
-This folder belongs to the non-numbered integration record [XRI](../../docs/worklogs/XRI_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md).
+This folder belongs to the integration record [WL118A](../../docs/worklogs/118A_WORKLOG_DENOISING_TRACK_EXPERIMENTAL_MAIN_INTEGRATION.md). It was filed as `evaluation/XRI/` and renamed when the record was renumbered (owner decision, 2026-12-07); the evidence files and their hashes are unchanged.
 - It holds reviewer copies (small JSON) of the evidence written by the frozen validation chain on the Main host (`C:\Projects\recon_xri\out`, 2026-12-05 02:26–02:36).
 - [`manifest_xri_evaluation.json`](manifest_xri_evaluation.json) gives each copy's source and sha256. 30 / 31 equal the Main-host evidence hashes; the 31st is the hash list itself.
 - `analysis__evidence_sha256_xri.json` lists the sha256 of every raw result file, including the native `.npz` dumps that stay on the host.
