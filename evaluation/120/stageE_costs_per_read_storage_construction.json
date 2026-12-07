@@ -1,0 +1,201 @@
+{
+ "device": "NVIDIA GeForce RTX 3090, 550.54.15",
+ "nlane": 1048576,
+ "reps": 7,
+ "timing_kind": "wall time incl. host-side tracing and sync, after warm-up (not isolated kernel time)",
+ "views": {
+  "S_V0": {
+   "class2_reads_per_camera_sample": 0.028675556182861328,
+   "camera_rays_per_pixel_sample_R1": {
+    "segments": 2.796280860900879,
+    "shadow": 1.6285061836242676
+   },
+   "surface_hit_ms": 1.0550487786531448,
+   "G_coarse_m1_ms": 2.889815717935562,
+   "G_coarse_m1_table_bytes": 24576,
+   "G_coarse_m4_ms": 2.9093921184539795,
+   "G_coarse_m4_table_bytes": 98304,
+   "G_spr_m1_ms": 2.8902050107717514,
+   "G_spr_m1_table_bytes": 393216,
+   "G_spr_m4_ms": 2.9168054461479187,
+   "G_spr_m4_table_bytes": 1572864,
+   "G_f8_m4_ms": 3.2271090894937515,
+   "G_f8_m4_table_bytes": 6291456,
+   "OCQ_x_room1_ms": 42.75484383106232,
+   "OCQ_x_all_room1_ms": 89.16120789945126,
+   "OCQ_x_room4_ms": 46.09024152159691,
+   "OCQ_x_all_room4_ms": 89.52498435974121,
+   "OCQ_x_net_room1_ms": 41.69979505240917,
+   "internal_hits_per_read_mean": 6.174483299255371,
+   "branches_tau_gt_1e-4_mean": 5.080009460449219,
+   "rays_per_read_OCQ_x": 8.174483299255371,
+   "rays_per_read_OCQ_map": 2.0,
+   "rays_per_read_OCQ_x_all": 12.25449275970459,
+   "OCQ_m1_coarse_m4_ms": 14.08153772354126,
+   "OCQ_m1_spr_m4_ms": 20.726071670651436,
+   "gpu_mem_mib_after": 3330.0
+  },
+  "S_VCS": {
+   "class2_reads_per_camera_sample": 0.14944052696228027,
+   "camera_rays_per_pixel_sample_R1": {
+    "segments": 3.0618717670440674,
+    "shadow": 0.9413971900939941
+   },
+   "surface_hit_ms": 1.2871623039245605,
+   "G_coarse_m1_ms": 2.882283180952072,
+   "G_coarse_m1_table_bytes": 24576,
+   "G_coarse_m4_ms": 2.931583672761917,
+   "G_coarse_m4_table_bytes": 98304,
+   "G_spr_m1_ms": 3.2291747629642487,
+   "G_spr_m1_table_bytes": 393216,
+   "G_spr_m4_ms": 3.2412465661764145,
+   "G_spr_m4_table_bytes": 1572864,
+   "G_f8_m4_ms": 2.935761585831642,
+   "G_f8_m4_table_bytes": 6291456,
+   "OCQ_x_room1_ms": 46.02571576833725,
+   "OCQ_x_all_room1_ms": 88.55634927749634,
+   "OCQ_x_room4_ms": 46.0293497890234,
+   "OCQ_x_all_room4_ms": 89.23985250294209,
+   "OCQ_x_net_room1_ms": 44.73855346441269,
+   "internal_hits_per_read_mean": 6.1702985763549805,
+   "branches_tau_gt_1e-4_mean": 5.077479362487793,
+   "rays_per_read_OCQ_x": 8.17029857635498,
+   "rays_per_read_OCQ_map": 2.0,
+   "rays_per_read_OCQ_x_all": 12.247777938842773,
+   "gpu_mem_mib_after": 4360.0
+  },
+  "S_VCC": {
+   "class2_reads_per_camera_sample": 0.025552988052368164,
+   "camera_rays_per_pixel_sample_R1": {
+    "segments": 2.8127458095550537,
+    "shadow": 1.7426090240478516
+   },
+   "surface_hit_ms": 1.236269250512123,
+   "G_coarse_m1_ms": 3.2197795808315277,
+   "G_coarse_m1_table_bytes": 24576,
+   "G_coarse_m4_ms": 3.246590495109558,
+   "G_coarse_m4_table_bytes": 98304,
+   "G_spr_m1_ms": 2.9165931046009064,
+   "G_spr_m1_table_bytes": 393216,
+   "G_spr_m4_ms": 3.2612085342407227,
+   "G_spr_m4_table_bytes": 1572864,
+   "G_f8_m4_ms": 2.93857604265213,
+   "G_f8_m4_table_bytes": 6291456,
+   "OCQ_x_room1_ms": 45.824792236089706,
+   "OCQ_x_all_room1_ms": 88.58026750385761,
+   "OCQ_x_room4_ms": 45.874305069446564,
+   "OCQ_x_all_room4_ms": 88.18252757191658,
+   "OCQ_x_net_room1_ms": 44.58852298557758,
+   "internal_hits_per_read_mean": 6.1690826416015625,
+   "branches_tau_gt_1e-4_mean": 5.075213432312012,
+   "rays_per_read_OCQ_x": 8.169082641601562,
+   "rays_per_read_OCQ_map": 2.0,
+   "rays_per_read_OCQ_x_all": 12.244296073913574,
+   "gpu_mem_mib_after": 4366.0
+  },
+  "LZ_VCL": {
+   "class2_reads_per_camera_sample": 0.052187204360961914,
+   "camera_rays_per_pixel_sample_R1": {
+    "segments": 2.9784626960754395,
+    "shadow": 1.317354440689087
+   },
+   "surface_hit_ms": 1.4280155301094055,
+   "G_L72_m1_ms": 3.685658797621727,
+   "G_L72_m1_table_bytes": 55296,
+   "G_L72_m4_ms": 3.8342028856277466,
+   "G_L72_m4_table_bytes": 221184,
+   "G_L72x4_m1_ms": 3.467308357357979,
+   "G_L72x4_m1_table_bytes": 884736,
+   "G_L72x4_m4_ms": 3.5064443945884705,
+   "G_L72x4_m4_table_bytes": 3538944,
+   "OCQ_x_room1_ms": 65.79798087477684,
+   "OCQ_x_all_room1_ms": 193.0193454027176,
+   "OCQ_x_room4_ms": 70.75822353363037,
+   "OCQ_x_all_room4_ms": 191.33984483778477,
+   "OCQ_x_net_room1_ms": 64.36996534466743,
+   "internal_hits_per_read_mean": 8.705239295959473,
+   "branches_tau_gt_1e-4_mean": 4.682517051696777,
+   "rays_per_read_OCQ_x": 10.705239295959473,
+   "rays_per_read_OCQ_map": 2.0,
+   "rays_per_read_OCQ_x_all": 14.38775634765625,
+   "OCQ_m1_L72_m4_ms": 19.323082640767097,
+   "OCQ_m1_L72x4_m4_ms": 24.72936362028122,
+   "gpu_mem_mib_after": 7158.0
+  }
+ },
+ "gpu_before": {
+  "ok": true,
+  "apps": [
+   {
+    "pid": 3668853,
+    "mib": 286.0
+   }
+  ],
+  "others": [],
+  "util_mem": "0, 292",
+  "unparsed": []
+ },
+ "map_build_s": {
+  "m1_coarse_m4": 0.4194317199289799,
+  "m1_spr_m4": 0.651021396741271,
+  "m1_L72_m4": 0.6078488081693649,
+  "m1_L72x4_m4": 2.0219521056860685
+ },
+ "map_bytes": {
+  "m1_coarse_m4": 4587520,
+  "m1_spr_m4": 73400320,
+  "m1_L72_m4": 15482880,
+  "m1_L72x4_m4": 247726080
+ },
+ "glass_table_build_s_per_slot_sample": 1.0868847311051866e-07,
+ "glass_table_build_estimate_s_at_16384": {
+  "coarse_m1": 3.6469799801707268,
+  "coarse_m4": 14.587919920682907,
+  "spr_m1": 58.35167968273163,
+  "spr_m4": 233.4067187309265,
+  "f8_m4": 933.626874923706
+ },
+ "room_field_s_per_sample": 1.421604287621392e-07,
+ "room_field_build_estimate_s": {
+  "level1": {
+   "all_cells": 5.366376494988799,
+   "extra_cells": 0.0
+  },
+  "level2": {
+   "all_cells": 21.465505979955196,
+   "extra_cells": 16.099129484966397
+  },
+  "level4": {
+   "all_cells": 85.86202391982079,
+   "extra_cells": 80.49564742483199
+  },
+  "level8": {
+   "all_cells": 343.44809567928314,
+   "extra_cells": 338.08171918429434
+  }
+ },
+ "estimates_note": "analytic estimates: a rate measured at production width after warm-up x the WL119B per-slot / per-cell sample budgets",
+ "cpush_s_per_light": {
+  "NPUSH_D": {
+   "pairs": 262144,
+   "s_per_light": 0.23265202902257442
+  },
+  "NPUSH": {
+   "pairs": 4194304,
+   "s_per_light": 1.115041147917509
+  }
+ },
+ "gpu_after": {
+  "ok": true,
+  "apps": [
+   {
+    "pid": 3668853,
+    "mib": 6728.0
+   }
+  ],
+  "others": [],
+  "util_mem": "23, 6736",
+  "unparsed": []
+ },
+ "gpu_exclusive": true
+}

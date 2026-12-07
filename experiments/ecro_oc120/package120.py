@@ -91,7 +91,9 @@ table{{border-collapse:collapse;font-size:13px;margin:8px 0 14px}} td,th{{border
 th{{background:#f3f3f3}} td.ok{{background:#e3f2e6}} td.no{{background:#f8e1e1}} td.mid{{background:#fdf3d8}}
 .box{{background:#f6f6f6;border-left:4px solid #2a78d6;padding:8px 12px;margin:10px 0;white-space:pre-wrap}}
 figure{{margin:0 0 28px;break-inside:avoid;page-break-inside:avoid}} img{{max-width:100%;height:auto;border:1px solid #ddd}} figcaption{{font-size:13px;margin-top:6px}}
-@media print{{body{{max-width:none;margin:0}} h2{{break-after:avoid}} table{{break-inside:avoid}}}}
+@media print{{body{{max-width:none;margin:0}} h2{{break-after:avoid}} table{{break-inside:avoid}}
+figure{{break-inside:auto;page-break-inside:auto}} img{{max-height:8.8in;width:auto;object-fit:contain;break-inside:avoid}}
+figcaption{{orphans:3;widows:3}}}}
 </style></head><body>
 <h1>WL120: optical correspondence representation for smooth dielectric transport (OCQ v1)</h1>
 <p>Worklog: docs/worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md. Design: docs/plans/OPTICAL_CORRESPONDENCE_DIELECTRIC_V1.md.

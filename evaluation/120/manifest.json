@@ -1,0 +1,189 @@
+{
+ "batch": "WL120: Optical Correspondence-based Transport Representation (OCQ v1)",
+ "machine": "LabServer69 RTX 3090 24 GB; Mitsuba 3.5.1 cuda_ad_rgb, Dr.Jit 0.4.6, torch 2.3.1; the RTX 5080 was not used",
+ "protocol_file": "experiments/ecro_oc120/protocol/oc120.json",
+ "code_commit": "3944385e0be3b476a7ff4c32efafd9eda6907744",
+ "raw_root": "LabServer69 ~/rest_oc120/primary",
+ "regime": {
+  "dev": false,
+  "scale": 1,
+  "seeds_ok": true,
+  "mismatch": []
+ },
+ "review_copies": [
+  {
+   "file": "protocol_oc120_frozen.json",
+   "from": "experiments/ecro_oc120/protocol/oc120.json",
+   "sha256": "0849ba8f46da75d6778d4ab18a1a876d535ebf1572efd1af0e342c4dcbe96daa"
+  },
+  {
+   "file": "provenance_prefreeze_development_notes.md",
+   "from": "experiments/ecro_oc120/protocol/prefreeze_notes_120.md",
+   "sha256": "56c039944e37cbb02929175c9304ffa253cd5a91de09d082f255e638e8a3f32e"
+  },
+  {
+   "file": "provenance_prefreeze_adversarial_review_round1_findings.md",
+   "from": "experiments/ecro_oc120/protocol/prefreeze_review_120.md",
+   "sha256": "fa1e580d6089560af23a70000adcc5fe0bb87a035e3ae522b07cbef0fc439ec3"
+  },
+  {
+   "file": "provenance_prefreeze_adversarial_review_round2_findings.md",
+   "from": "experiments/ecro_oc120/protocol/prefreeze_review2_120.md",
+   "sha256": "4ccbb3fcd13fbb9c1ca9c7d59d0a98c7cdd796ba37fdfd86c2ef3ae9b33a9ce9"
+  },
+  {
+   "file": "provenance_prefreeze_adversarial_review_round3_findings.md",
+   "from": "experiments/ecro_oc120/protocol/prefreeze_review3_120.md",
+   "sha256": "c1e6f71aa5faf4612ba27c1fa5e5f2f1a6f006dba318cfafa0fa5ce5dbff9086"
+  },
+  {
+   "file": "final_scoped_verdicts_and_phase1_gate.json",
+   "from": "LabServer69 ~/rest_oc120/primary/verdicts.json",
+   "sha256": "fbe7dd563b9c9896d4ce22fe4745ddd48dfd44e3af3f5f011ba6a8dba0c6ba48"
+  },
+  {
+   "file": "analysis_rows_labels_reasons_costs_storage_per_view_roi_arm.json",
+   "from": "LabServer69 ~/rest_oc120/primary/analysis.json",
+   "sha256": "42824cb3ad631237da9c6a18bdba7d2f2083a63540a664ae95bd97a67d059caa"
+  },
+  {
+   "file": "gate1_semantics_information_loss_and_input_sufficiency_on_gated_sphere_rois.json",
+   "from": "LabServer69 ~/rest_oc120/primary/GATE1.json",
+   "sha256": "7c22a4c8fd3d91250220546d327c094c0a7329886a25a1f51ba462a25a9b4bab"
+  },
+  {
+   "file": "stageB_optical_correspondence_contract_tests.json",
+   "from": "LabServer69 ~/rest_oc120/primary/B/contract.json",
+   "sha256": "9d5023fadd4b66403038c9f0ff29c0a51db105b43f12b50fae8d1a932a31fafa"
+  },
+  {
+   "file": "stageC_input_interface_first_event_dielectric_field_sphere.json",
+   "from": "LabServer69 ~/rest_oc120/primary/C/e1_sph.json",
+   "sha256": "2f1d7b80cd700c9851ca542279dcb80375f57e6c03a9f4f841d0b2db031c966d"
+  },
+  {
+   "file": "stageC_input_interface_first_event_dielectric_field_lens.json",
+   "from": "LabServer69 ~/rest_oc120/primary/C/e1_lens.json",
+   "sha256": "511e16959d15ae9e8572cf3b03f17fd558c808385a7b4dd618aa4b20f48dcf5f"
+  },
+  {
+   "file": "stageE_costs_per_read_storage_construction.json",
+   "from": "LabServer69 ~/rest_oc120/primary/E/bench.json",
+   "sha256": "67d03ba18d31aa870ab25f525022a8b9213a86e6eb0acb6bb549d0f1c35cbd94"
+  },
+  {
+   "file": "read_only_inputs_sha256_labserver69.txt",
+   "from": "LabServer69 ~/rest_oc120/primary/inputs_sha256.txt",
+   "sha256": "fb50c974e297774207a07abbb28882d3e1e631c071a8dc369d23590dccc56683"
+  },
+  {
+   "file": "chain_log_labserver69.txt",
+   "from": "LabServer69 ~/rest_oc120/primary/chain.log",
+   "sha256": "5b5e572c1c5cdf8d24780aa97569cce270ea37bd7ab1fb8fd50f5d73e084ec61"
+  },
+  {
+   "file": "gpu_utilisation_labserver69.csv",
+   "from": "LabServer69 ~/rest_oc120/primary/gpu.csv",
+   "sha256": "9a856e678d51c874f91829562c16f84b51e7b94e27e4f361f24213d4b9b71eeb"
+  },
+  {
+   "file": "raw_results_sha256_labserver69.txt",
+   "from": "LabServer69 ~/rest_oc120/primary/raw_results_sha256_labserver69.txt",
+   "sha256": "85d33637587b9191db9a1747260df5cebca8118dc81f075664ddd788299c775f"
+  }
+ ],
+ "figures": [
+  {
+   "file": "class2_read_error_on_gated_rois_glass_tables_vs_optical_correspondence_bars.png",
+   "sha256": "eed3c621a2e4e43483954a4973b584431c8a46c3a604dfd1a82d1e840683bd44",
+   "scale_M": null
+  },
+  {
+   "file": "floor_caustic_class2_error_vs_storage_bytes_glass_tables_vs_correspondence_maps_lines.png",
+   "sha256": "6d689d91bdc79c5f342d447318511b21e3e45b3f7dc74fb9e430bc0ffc883359",
+   "scale_M": null
+  },
+  {
+   "file": "external_field_resolution_ladder_class2_error_with_direct_and_dielectric_direct_diagnostics_bars.png",
+   "sha256": "1e633f8b2b4c037c24e40b40fc4c5ed6db6232831ecdf9d93228fbfdf5369a49",
+   "scale_M": null
+  },
+  {
+   "file": "glass_sphere_floor_caustic_zoom_complete_transport_render_reference_vs_glass_table_vs_correspondence_matched_exposure.png",
+   "sha256": "56777f7d4a1d9e9ebec702e8157d1ec1008a1912f8d6a48dabc72461958cb3a5",
+   "scale_M": null
+  },
+  {
+   "file": "glass_sphere_floor_caustic_zoom_class2_residual_vs_exact_read_shared_absolute_scale_maps.png",
+   "sha256": "19b4f3d7fe1775f87a70954542f0d8a06f82f8c5840157d014e7d390cccb7a0a",
+   "scale_M": 4.362186074256897
+  },
+  {
+   "file": "glass_sphere_ceiling_zoom_complete_transport_render_reference_vs_glass_table_vs_correspondence_matched_exposure.png",
+   "sha256": "1517146b2f64982b2bba1d64fcc078538daa4a489197a22a23d59e74e8f257c3",
+   "scale_M": null
+  },
+  {
+   "file": "glass_sphere_ceiling_zoom_class2_residual_vs_exact_read_shared_absolute_scale_maps.png",
+   "sha256": "b3d62ed7078802ff674970eb78c3889c9a989fbf93a3c1edc5e370537a1a8670",
+   "scale_M": 4.362186074256897
+  },
+  {
+   "file": "glass_sphere_room_view_complete_transport_render_reference_vs_glass_table_vs_correspondence_matched_exposure.png",
+   "sha256": "4781dd13f9a526ae4256a95671dd0a1a62d8897189dfcdbc71679e73f4983787",
+   "scale_M": null
+  },
+  {
+   "file": "glass_sphere_room_view_class2_residual_vs_exact_read_shared_absolute_scale_maps.png",
+   "sha256": "9c3f31a4b5a8073e69e5308af028c7062e663b450cf4f0b154260e56c09010bb",
+   "scale_M": 4.362186074256897
+  },
+  {
+   "file": "glass_lens_focal_floor_view_complete_transport_render_reference_vs_glass_table_vs_correspondence_matched_exposure.png",
+   "sha256": "77d14b103ac81a0de0f3aedb8f238870d55e8144e640773b477a7e299ac79cc7",
+   "scale_M": null
+  },
+  {
+   "file": "glass_lens_focal_floor_view_class2_residual_vs_exact_read_shared_absolute_scale_maps.png",
+   "sha256": "d312ec837307d19d4ceda98d57bd41ac4954ee1d3b58f63ff43c92960074df20",
+   "scale_M": 4.362186074256897
+  },
+  {
+   "file": "glass_lens_through_lens_view_class1_receiver_tables_vs_dielectric_direct_diagnostic_residual_maps.png",
+   "sha256": "de74b2d4edd25159e5e31151e327bd1753fa7021af5485a270bbe995306f5e40",
+   "scale_M": 4.362186074256897
+  },
+  {
+   "file": "input_interface_first_event_dielectric_field_error_by_arm_sphere_and_lens_bars.png",
+   "sha256": "b606d7e8f36d7e0776c91ca68c3ff478b7480bb1143dad17521bf2a7ad89240a",
+   "scale_M": null
+  },
+  {
+   "file": "cost_per_class2_read_time_and_persistent_storage_glass_tables_vs_correspondence_bars.png",
+   "sha256": "9bdbdf68aa0f0b5fcdd64c7957e6fc6c57a8fd8a1cf853bc44b548d9dfb81de6",
+   "scale_M": null
+  },
+  {
+   "file": "reuse_heldout_lights_and_rigid_edits_class2_error_bars.png",
+   "sha256": "18254b61de11be078b5cc4e8f3fd02f3119d4fcfdc6452c460fa43f31ffadaa8",
+   "scale_M": null
+  },
+  {
+   "file": "lens_slab_index_matched_and_ior_views_class2_error_bars.png",
+   "sha256": "25ea392ad86dedf41283dbc88927d4085ce363686e31362a234bb6244b1751b4",
+   "scale_M": null
+  }
+ ],
+ "note": "Development runs (dev roots) are not evidence.",
+ "index_html_sha256": "ac2fb3877b056dc5c3f946899aabf0ae435a26af7e73f7ecc2f85f9de4b3ddf0",
+ "index_pdf_sha256": "a8a680d1a4f4db7566b8addf39405e26b08d7473f644e355c08caca588fadae8",
+ "post_run_changes": [
+  {
+   "file": "experiments/ecro_oc120/package120.py",
+   "kind": "presentation only (reviewer PDF print layout: a figure image is scaled to fit one page; caption orphans/widows); no decision reads this file",
+   "frozen_sha256": "09cfeac1d392480acefb5d9f9e0104c2705e98542da98ba26dfa9811809d0ff5",
+   "closeout_sha256": "bb95f9f168bbdc3dbdb2624c882f8cfce554e06b7cbce21b878311cf995fd868",
+   "disclosure": "docs/worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md section 2.8"
+  }
+ ]
+}

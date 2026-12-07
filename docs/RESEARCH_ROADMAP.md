@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-06 (branch `ecro_dielectric`: dielectric optical-correspondence direction added). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-07 (branch `ecro_dielectric`: WL120 Phase 1 completed; its frozen gate is not demonstrated). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -56,7 +56,7 @@ efficiently than a discretised spatio-angular radiance field, while external hig
 transport? The owner's brief was titled WL110 and renamed **WL120** by the owner. The gates below are research commitments, **not
 authorisation to execute Phase 2 or 3**; each needs its own owner decision.
 
-- **Phase 1 — WL120 (authorised):** demonstrate dielectric representation utility: information loss against cell averaging, practical
+- **Phase 1 — WL120 (authorised; completed 2026-12-07, status below):** demonstrate dielectric representation utility: information loss against cell averaging, practical
   incident-field sufficiency, quality-versus-cost, object-local reuse under source changes and rigid edits, and compatibility in principle
   with learned external transport, on the sphere and the lens. A positive result requires more than exact local optics.
 - **Phase 2 — deferred: architectural compatibility.** Determine whether integration requires a dielectric-specific extension, a
@@ -67,6 +67,21 @@ authorisation to execute Phase 2 or 3**; each needs its own owner decision.
   reuse. Coverage must be authenticated from existing evidence, not assumed.
 
 No adoption, ECRO integration, global LOW/HIGH change or main-branch change follows from Phase 1; the owner decides at the boundary.
+
+**Status (2026-12-07, WL120).** Phase 1 ran to completion (LabServer69, freeze `3944385e`, no stop rule fired). The frozen Phase-1 gate is
+**not demonstrated**.
+- Exact optical correspondence reproduces the glass's class-2 reads when the external field is exact.
+- The information requirement moves to the external field at the pre-image hits. ECRO's 25 cm room cells are inadequate at the floor
+  caustic, the ceiling and for through-lens receivers.
+- Every adequate configuration exceeds a frozen bound. The only adequate practical one (exact traversal with 3.125 cm room cells)
+  exceeds the storage bound and, on one view, the ray bound. Compressed maps are adequate only above the storage bound, with the exact
+  external field.
+- Lens transfer is INCONCLUSIVE (precision-limited).
+- Reuse across lights and rigid edits is SUPPORTED, and so is object-level composition in principle.
+- Gate blockers: computational cost; external-field sufficiency with a compressed map; compact optical representation; lens evidence.
+
+Phases 2 and 3 remain unauthorised and nothing is adopted; the owner decides. See
+[WL120](worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md).
 
 ## Current decision boundary
 

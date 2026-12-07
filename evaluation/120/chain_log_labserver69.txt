@@ -1,0 +1,48 @@
+2026-12-06 23:49:04 START root=/home/nd/rest_oc120/primary scale=1 dev=0 commit=3944385e0be3b476a7ff4c32efafd9eda6907744 protocol_sha256=0849ba8f46da75d6778d4ab18a1a876d535ebf1572efd1af0e342c4dcbe96daa host=localhost.localdomain
+2026-12-06 23:49:05 env: mitsuba 3.5.1 drjit 0.4.6 torch 2.3.1+cu121 numpy 1.26.4 scipy 1.14.1 gpu: NVIDIA GeForce RTX 3090, 550.54.15
+2026-12-06 23:49:06 code and read-only inputs verified against protocol/oc120.json
+2026-12-06 23:49:06 inputs hashed: 6 files
+2026-12-06 23:49:07 stage B plan
+plan B: 1 jobs (spp 512, ref spp 32768)
+2026-12-06 23:49:07 stage B run nproc=1 jobs=1
+2026-12-06 23:49:36 stage B done
+2026-12-06 23:49:36 contract groups: sphere True lens True slab True
+2026-12-06 23:49:36 stage M plan
+plan M: 17 jobs (spp 512, ref spp 32768)
+2026-12-06 23:49:36 stage M run nproc=2 jobs=17
+2026-12-06 23:49:55 stage M done
+2026-12-06 23:49:55 stage D1 plan
+plan D1: 6 jobs (spp 512, ref spp 32768)
+2026-12-06 23:49:55 stage D1 run nproc=6 jobs=6
+2026-12-07 00:17:47 stage D1 done
+GATE1 {"b_gate": true, "H_MAP": "CONDITIONAL", "input": "CONDITIONAL", "l_star": 8, "stops": []}
+2026-12-07 00:17:53 GATE1: stops [] H_MAP CONDITIONAL input CONDITIONAL l* 8
+2026-12-07 00:17:54 stage D2 plan
+plan D2: 40 jobs (spp 512, ref spp 32768)
+2026-12-07 00:17:54 stage D2 run nproc=6 jobs=40
+2026-12-07 00:56:51 stage D2 done
+2026-12-07 00:56:51 stage E plan
+plan E: 1 jobs (spp 512, ref spp 32768)
+2026-12-07 00:56:51 stage E run nproc=1 jobs=1
+2026-12-07 00:57:58 stage E done
+FINAL {"optical": "CONDITIONAL", "H_MAP": "CONDITIONAL", "H_MAP_practical": "NOT_SUPPORTED", "input": "CONDITIONAL", "output": "CONDITIONAL", "H_EFF": "CONDITIONAL", "H_REUSE": "SUPPORTED", "H_COMPOSE": "SUPPORTED", "lens": "INCONCLUSIVE", "rough": "NOT_RUN", "ecro_compatibility": "NOT_RUN", "learned_integration": "NOT_RUN"} {"demonstrated": false, "failing": ["optical", "H_MAP", "H_MAP_practical", "H_EFF", "lens"], "blockers": ["computational cost", "external-field sufficiency (compressed map with a practical field)", "optical representation", "unresolved physical evidence (lens)"], "not_run": [], "relocations": ["external room field refined to level 8 (sub-cells of the 25 cm ECRO cells)", "through-lens receivers need refined room cells"], "caveats": []} []
+fig120: root /home/nd/rest_oc120/primary rows from analysis.json (130 view:ROI keys) storage 81 bench yes banner None
+fig120: wrote class2_read_error_on_gated_rois_glass_tables_vs_optical_correspondence_bars.png
+fig120: wrote floor_caustic_class2_error_vs_storage_bytes_glass_tables_vs_correspondence_maps_lines.png
+fig120: wrote external_field_resolution_ladder_class2_error_with_direct_and_dielectric_direct_diagnostics_bars.png
+fig120: residual scale M = 4.362186074256897 over 32 panels
+fig120: wrote glass_sphere_floor_caustic_zoom_complete_transport_render_reference_vs_glass_table_vs_correspondence_matched_exposure.png
+fig120: wrote glass_sphere_floor_caustic_zoom_class2_residual_vs_exact_read_shared_absolute_scale_maps.png
+fig120: wrote glass_sphere_ceiling_zoom_complete_transport_render_reference_vs_glass_table_vs_correspondence_matched_exposure.png
+fig120: wrote glass_sphere_ceiling_zoom_class2_residual_vs_exact_read_shared_absolute_scale_maps.png
+fig120: wrote glass_sphere_room_view_complete_transport_render_reference_vs_glass_table_vs_correspondence_matched_exposure.png
+fig120: wrote glass_sphere_room_view_class2_residual_vs_exact_read_shared_absolute_scale_maps.png
+fig120: wrote glass_lens_focal_floor_view_complete_transport_render_reference_vs_glass_table_vs_correspondence_matched_exposure.png
+fig120: wrote glass_lens_focal_floor_view_class2_residual_vs_exact_read_shared_absolute_scale_maps.png
+fig120: wrote glass_lens_through_lens_view_class1_receiver_tables_vs_dielectric_direct_diagnostic_residual_maps.png
+fig120: wrote input_interface_first_event_dielectric_field_error_by_arm_sphere_and_lens_bars.png
+fig120: wrote cost_per_class2_read_time_and_persistent_storage_glass_tables_vs_correspondence_bars.png
+fig120: wrote reuse_heldout_lights_and_rigid_edits_class2_error_bars.png
+fig120: wrote lens_slab_index_matched_and_ior_views_class2_error_bars.png
+fig120: done: 16 figures in /home/nd/rest_oc120/primary/figs
+2026-12-07 00:58:43 ALLDONE

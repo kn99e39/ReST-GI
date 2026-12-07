@@ -1,0 +1,800 @@
+{
+ "batch": "WL120",
+ "name": "Optical Correspondence-based Transport Representation (OCQ v1)",
+ "class": "regular numbered batch",
+ "brief_identifier_note": "The owner's brief is titled WL110; the owner renamed the batch to WL120 on 2026-12-06 ('내가 번호를 잘못 지정했네. 다음 작업은 110이 아니라 120으로 명명하도록 해').",
+ "branch": "ecro_dielectric",
+ "worktree": ".claude/worktrees/d01",
+ "lineage": "XDT / WL119 -> WL119A -> WL119B -> WL120",
+ "design": "docs/plans/OPTICAL_CORRESPONDENCE_DIELECTRIC_V1.md",
+ "hypotheses": {
+  "H_OC_principal": "For a smooth dielectric object, the dielectric outgoing-radiance tables and the cell-uniform excursion operator are replaced by an object-local optical correspondence through which every dielectric-surface HIGH read is routed to the external representation at its pre-image states.",
+  "H_MAP": "Optical correspondence reduces transport information loss relative to cell averaging (compressed correspondence vs radiance grid, object-local storage matched, common exact-external input).",
+  "H_EFF": "The representation provides a meaningful quality-versus-cost advantage with its own constructible (practical) external field, the refined field counted in the ECRO slot form, the added query rays bounded.",
+  "H_REUSE": "Its intrinsic optical state remains reusable across source changes, supported rigid geometry edits and external geometry changes without rebuild.",
+  "H_COMPOSE": "It remains compatible in principle with learned external-scene transport without explicit higher-order GI.",
+  "level_8_rationale": "The 3.125 cm external level is a measurement of where the resolution requirement relocates (the ceiling reads see the floor caustic through the sphere; the through-lens receivers keep the room layout); it is not a rescue: a refined level can only give CONDITIONAL (relocated) input / output sufficiency, and its slot-form storage (6.6 MB at 6.25 cm, 27.9 MB at 3.125 cm) exceeds the H_EFF storage bound."
+ },
+ "candidate": {
+  "object_local_state": "exact: the object geometry + IOR (in-scene traversal of its own surface); compressed: object-frame maps m0 (slot-centre pre-image rays and throughputs of the stored transmission branches) and m1 (+ central-difference derivatives in the four slot coordinates over the stencil nodes whose exit states are valid; a branch absent at a node enters with tau = 0, its stored ray continuing the grazing refraction at a TIR node: the linearisation error at branch-topology changes is measured, not repaired) on the WL119B slot layouts; the external reflection is always evaluated exactly",
+  "kmax_internal_reflections": 32,
+  "tau_cut": 1e-06,
+  "stored_transmission_branches": {
+   "sphere": 4,
+   "lens": 6
+  },
+  "class2_read": "one branch per probe sample with probability tau_b / sum tau, its pre-image external ray, the first external hit r: 0 if r is the emitter (camera event 2 = LOW) or nothing, else r total outgoing radiance from the external representation (Lambert point estimator: NEE + R1 gather counting events >= 2); unrouted throughput (residual after KMAX internal reflections + lost) is recorded per pixel",
+  "external_contracts": {
+   "E-exact": "point evaluation at r (oracle / correctness control; not a deployable input)",
+   "E-l": "uniform point in r room cell at level l in (1, 2, 4, 8) = 25 cm (ECRO layout), 12.5, 6.25, 3.125 cm (an idealised room table at that layout: the information limit of the layout, not the error of ECRO's built or learned field)",
+   "E-d / E-dd (diagnostics)": "exact direct / exact direct + exact dielectric-direct at r, rest cell-averaged"
+  },
+  "input_interface": "Cpush_D: the light-side push through the exact correspondence at the declared deployable budget of 262144 light-object pairs per light deposits the first-event dielectric field into room patch x incident bin; C8 (receiver-side gather on ECRO's own state rays) and Cpush at 4194304 pairs are descriptive",
+  "not": "no LOW change (R1, Q unchanged); no emitter inside a HIGH read; no external higher-order tracing in the read; no fitting or learning"
+ },
+ "roles": {
+  "P": "Mitsuba path reference (WL119A/B; new for LZ_rot_VCL: Q vs P per ROI, WL119B Stage A rule)",
+  "exact_read": "pt120 (OCQ family reference; WL119B pt semantics; qualified against the camera Q on the same reads)",
+  "G": "WL119B SA probes (glass tables at (level, m))",
+  "X": "EXC / X(s_conv) / F1_exact senders (input estimand only)",
+  "O": "ocq_x",
+  "C": "ocq_S<l>, m1 / m0 maps, map x S<l>"
+ },
+ "views": {
+  "S_V0": {
+   "fixture": "S",
+   "camera": "V0",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_coarse_m4",
+    "SA_spr_m1",
+    "SA_spr_m4",
+    "SA_f8_m1",
+    "SA_f8_m4",
+    "SA_coarse_m16",
+    "SA_spr_m16"
+   ],
+   "record": "c2",
+   "maps": "full",
+   "class1_diagnostic": false,
+   "role": "gated"
+  },
+  "S_VCS": {
+   "fixture": "S",
+   "camera": "VCS",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_coarse_m4",
+    "SA_spr_m1",
+    "SA_spr_m4",
+    "SA_f8_m1",
+    "SA_f8_m4",
+    "SA_coarse_m16",
+    "SA_spr_m16"
+   ],
+   "record": "c12",
+   "maps": "full",
+   "class1_diagnostic": true,
+   "role": "gated"
+  },
+  "S_VCC": {
+   "fixture": "S",
+   "camera": "VCC",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_coarse_m4",
+    "SA_spr_m1",
+    "SA_spr_m4",
+    "SA_f8_m1",
+    "SA_f8_m4",
+    "SA_coarse_m16",
+    "SA_spr_m16"
+   ],
+   "record": "c2",
+   "maps": "full",
+   "class1_diagnostic": false,
+   "role": "gated"
+  },
+  "S105_V0": {
+   "fixture": "S105",
+   "camera": "V0",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_spr_m4",
+    "SA_f8_m4"
+   ],
+   "record": "c2",
+   "maps": null,
+   "class1_diagnostic": false,
+   "role": "ior"
+  },
+  "S_moved_V0": {
+   "fixture": "S_moved",
+   "camera": "V0",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_spr_m4",
+    "SA_f8_m4"
+   ],
+   "record": "c2",
+   "maps": "reuse",
+   "class1_diagnostic": false,
+   "role": "rigid"
+  },
+  "M_V0": {
+   "fixture": "M",
+   "camera": "V0",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_spr_m4"
+   ],
+   "record": "c2",
+   "maps": null,
+   "class1_diagnostic": false,
+   "role": "null"
+  },
+  "O_V0": {
+   "fixture": "O",
+   "camera": "V0",
+   "G_variants": [],
+   "record": "c2",
+   "maps": null,
+   "class1_diagnostic": false,
+   "role": "opaque"
+  },
+  "L_V0": {
+   "fixture": "L",
+   "camera": "V0",
+   "G_variants": [],
+   "record": "c2",
+   "maps": null,
+   "class1_diagnostic": false,
+   "role": "slab"
+  },
+  "S_V0_l128": {
+   "fixture": "S_l128",
+   "camera": "V0",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_spr_m4",
+    "SA_f8_m4"
+   ],
+   "record": "c2",
+   "maps": "reuse",
+   "class1_diagnostic": false,
+   "role": "source"
+  },
+  "S_V0_l129": {
+   "fixture": "S_l129",
+   "camera": "V0",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_spr_m4",
+    "SA_f8_m4"
+   ],
+   "record": "c2",
+   "maps": "reuse",
+   "class1_diagnostic": false,
+   "role": "source"
+  },
+  "S_ZC_l128": {
+   "fixture": "S_l128",
+   "camera": "ZC",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_spr_m4",
+    "SA_f8_m4"
+   ],
+   "record": "c2",
+   "maps": "reuse",
+   "class1_diagnostic": false,
+   "role": "source"
+  },
+  "S_ZC_l129": {
+   "fixture": "S_l129",
+   "camera": "ZC",
+   "G_variants": [
+    "pt",
+    "SA_coarse_m1",
+    "SA_spr_m4",
+    "SA_f8_m4"
+   ],
+   "record": "c2",
+   "maps": "reuse",
+   "class1_diagnostic": false,
+   "role": "source"
+  },
+  "LZ_V0": {
+   "fixture": "LZ",
+   "camera": "V0",
+   "G_variants": [
+    "pt",
+    "SA_L72_m1",
+    "SA_L72_m4",
+    "SA_L72x4_m1",
+    "SA_L72x4_m4"
+   ],
+   "record": "c2",
+   "maps": "full",
+   "class1_diagnostic": false,
+   "role": "lens"
+  },
+  "LZ_VCL": {
+   "fixture": "LZ",
+   "camera": "VCL",
+   "G_variants": [
+    "pt",
+    "SA_L72_m1",
+    "SA_L72_m4",
+    "SA_L72x4_m1",
+    "SA_L72x4_m4"
+   ],
+   "record": "c12",
+   "maps": "full",
+   "class1_diagnostic": true,
+   "role": "lens"
+  },
+  "LZ_VTL": {
+   "fixture": "LZ",
+   "camera": "VTL",
+   "G_variants": [
+    "pt",
+    "SA_L72_m1"
+   ],
+   "record": "c12",
+   "maps": null,
+   "class1_diagnostic": true,
+   "role": "through"
+  },
+  "LZ_P_VTL": {
+   "fixture": "LZ_P",
+   "camera": "VTL",
+   "G_variants": [
+    "pt",
+    "SA_L72_m1"
+   ],
+   "record": "c12",
+   "maps": null,
+   "class1_diagnostic": true,
+   "role": "through"
+  },
+  "LZ_P_V0": {
+   "fixture": "LZ_P",
+   "camera": "V0",
+   "G_variants": [
+    "pt",
+    "SA_L72_m1",
+    "SA_L72x4_m4"
+   ],
+   "record": "c2",
+   "maps": "reuse",
+   "class1_diagnostic": false,
+   "role": "external"
+  },
+  "LZ_M_VCL": {
+   "fixture": "LZ_M",
+   "camera": "VCL",
+   "G_variants": [
+    "pt",
+    "SA_L72_m1",
+    "SA_L72x4_m4"
+   ],
+   "record": "c2",
+   "maps": null,
+   "class1_diagnostic": false,
+   "role": "null"
+  },
+  "LZ_moved_VCL": {
+   "fixture": "LZ_moved",
+   "camera": "VCL",
+   "G_variants": [
+    "pt",
+    "SA_L72_m1",
+    "SA_L72x4_m4"
+   ],
+   "record": "c2",
+   "maps": "reuse",
+   "class1_diagnostic": false,
+   "role": "rigid"
+  },
+  "LZ_rot_VCL": {
+   "fixture": "LZ_rot",
+   "camera": "VCL",
+   "G_variants": [],
+   "record": "c2",
+   "maps": "reuse",
+   "class1_diagnostic": false,
+   "role": "rigid"
+  }
+ },
+ "new_fixture": {
+  "LZ_rot": {
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "deg": 25.0
+  }
+ },
+ "maps_full": {
+  "sph": [
+   [
+    "m1",
+    "coarse_m1",
+    []
+   ],
+   [
+    "m1",
+    "coarse_m4",
+    []
+   ],
+   [
+    "m1",
+    "spr_m1",
+    []
+   ],
+   [
+    "m1",
+    "spr_m4",
+    []
+   ],
+   [
+    "m1",
+    "f8_m4",
+    []
+   ],
+   [
+    "m0",
+    "coarse_m1",
+    []
+   ],
+   [
+    "m0",
+    "spr_m4",
+    []
+   ]
+  ],
+  "lens": [
+   [
+    "m1",
+    "L72_m1",
+    []
+   ],
+   [
+    "m1",
+    "L72_m4",
+    []
+   ],
+   [
+    "m1",
+    "L72x4_m1",
+    []
+   ],
+   [
+    "m1",
+    "L72x4_m4",
+    []
+   ],
+   [
+    "m0",
+    "L72_m1",
+    []
+   ],
+   [
+    "m0",
+    "L72x4_m4",
+    []
+   ]
+  ]
+ },
+ "maps_reuse": {
+  "sph": [
+   [
+    "m1",
+    "coarse_m4",
+    []
+   ],
+   [
+    "m1",
+    "spr_m4",
+    []
+   ]
+  ],
+  "lens": [
+   [
+    "m1",
+    "L72_m4",
+    []
+   ],
+   [
+    "m1",
+    "L72x4_m4",
+    []
+   ]
+  ]
+ },
+ "map_interactions": {
+  "sph|m1|coarse_m1": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "sph|m1|coarse_m4": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "sph|m0|coarse_m1": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "sph|m1|spr_m4": [
+   4
+  ],
+  "lens|m1|L72_m1": [
+   1
+  ],
+  "lens|m1|L72x4_m4": [
+   4
+  ]
+ },
+ "camera_buckets_kept": [
+  0,
+  41,
+  42,
+  43,
+  134,
+  68
+ ],
+ "budgets": {
+  "camera_pass_spp": 512,
+  "launch_spp": 32,
+  "seeds_per_view": 2,
+  "K_probe_samples_per_read": 4,
+  "external_levels": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "class1_levels": [
+   1,
+   4,
+   8
+  ],
+  "reference_spp_per_pass": 32768,
+  "reference_passes": 4,
+  "E1_kappa_dense": 1024,
+  "E1_push_pairs_per_light_deployable": 262144,
+  "E1_push_pairs_per_light_bias_level": 4194304,
+  "E1_lights": "C2 128-159 (development: 96-127)",
+  "bench_views": [
+   "S_V0",
+   "S_VCS",
+   "S_VCC",
+   "LZ_VCL"
+  ]
+ },
+ "execution": {
+  "runner_gpu_budget_gb": 20.5,
+  "runner_job_timeout_s": 7200,
+  "runner_gpu_cost_gb": "lens camera pass 5.0, other camera pass 3.3, e1 3.5, bench 6.0, mapbuild 3.0, ref 2.5, contract 3.0 (estimates from development chains 4-5)",
+  "evidence_regime": "DEV 0 requires SCALE 1; OC120_DEV must be set explicitly; the code is re-verified against this protocol before every stage"
+ },
+ "seeds": {
+  "formula": "seed120(kind, key, idx) = 1201000000 + base(kind) * 1e6 + (key % 997) * 1000 + idx; key = views120.view_key (crc32(view) mod 997, probed to be unique over the views) for the per-view kinds, crc32(object) for E1, 1 for contract / bench; development: base + 80 (OC120_DEV=1)",
+  "view_keys": {
+   "S_V0": 470,
+   "S_VCS": 634,
+   "S_VCC": 214,
+   "S105_V0": 883,
+   "S_moved_V0": 895,
+   "M_V0": 516,
+   "O_V0": 15,
+   "L_V0": 840,
+   "S_V0_l128": 841,
+   "S_V0_l129": 769,
+   "S_ZC_l128": 807,
+   "S_ZC_l129": 635,
+   "LZ_V0": 539,
+   "LZ_VCL": 906,
+   "LZ_VTL": 498,
+   "LZ_P_VTL": 552,
+   "LZ_P_V0": 585,
+   "LZ_M_VCL": 268,
+   "LZ_moved_VCL": 5,
+   "LZ_rot_VCL": 512
+  },
+  "bases": {
+   "cam": 11,
+   "probe": 12,
+   "ocq": 13,
+   "c1": 14,
+   "ref": 15,
+   "e1": 16,
+   "contract": 17,
+   "bench": 18
+  },
+  "state_rays": "ECRO's own state rays: tracer_d01.Ctx.state_rays draws default_rng(86001) over N x K lanes, reproduced lane by lane (e1_120.ecro_state_uniforms)"
+ },
+ "statistics": "WL119B Stage D (analyzeD_b): debiased block metric, two camera seeds as replicas, launch jackknife SE (block bootstrap fallback below 20 full blocks or 2 launches per seed), three-state rule at tol 0.05 with SE <= 0.015 for ADEQUATE, support gate D1; a non-finite eps is NOT_EVALUABLE; references: pt120 for OCQ arms (independent random streams), WL119B pt for G arms (WL119B common random numbers), c1_pt1 for class-1 arms; materiality: class-2 (class-1) share of the camera's R1 HIGH >= 0.01; contract scans (O, reference) on the material ROIs with launch-jackknife support (>= 20 full blocks, >= 2 launches per seed; ROIs below it are listed, descriptive): pt120 vs the camera's class-2 HIGH, and c1_pt1 vs the camera's class-1 HIGH on the through ROIs, at a familywise Bonferroni z; O only where the reference is qualified; paired differences by metric_diff against pt120; E1: pooled relative RMS with a bootstrap over lights, paired for differences",
+ "descriptive_estimands": {
+  "E_cam": "per arm row eps_cam = the class-2 error relative to the complete camera image (the complete transport with the arm's class-2 HIGH substituted); rendered as matched-exposure images by fig120",
+  "var_ratio": "per arm row: launch variance of the arm / of its reference on the same camera paths (sampling-variance cost at equal sample budget)",
+  "shares": "per ROI: class-1 / class-2 share of HIGH, HIGH share of the total, camera TIR and F4c shares of the total, the TIR-branch share of the class-2 read (ocq_x_tir), the unrouted throughput share"
+ },
+ "controls": {
+  "index_matched_null (M_V0, LZ_M_VCL)": "scene-level null criterion: O (ocq_x vs pt120) satisfies its contract on every scanned ROI (o_contract_scan, part of the optical label); T5 is the synthetic null test",
+  "opaque (O_V0)": "descriptive: camera decomposition (class shares) and the matched-exposure render; OCQ does not apply",
+  "slab (L_V0)": "O contract (o_contract_scan) and descriptive ocq_S<l> rows; no G layout exists",
+  "IOR 1.05 (S105_V0)": "O contract and descriptive rows (near-critical TIR geometry)",
+  "existing ECRO built / learned fields": "not read (Phase 2): the E-l arms are idealised cell averages at the ECRO layout"
+ },
+ "rules": {
+  "z_fw": "Bonferroni two-sided z for n_tests at familywise FW_ALPHA (z_fw(8) = 2.734, WL119B's contract z).",
+  "material": "The (view, ROI) carries a material class-`cls` share of the camera's R1 HIGH (>= CLASS2_SHARE_MIN).",
+  "contract": "Correctness contract of a comparison row (signed and energy tests at z): True / False, or None when not evaluable (missing row\n    or non-finite statistics, e.g. a ROI without signal).",
+  "ref_ok": "The (view, ROI)'s reference is qualified: analyze120 stores the reference-contract outcome in rows[key]['_ref_ok'] (pt120 vs the\n    camera's own R1 class-2 HIGH on the same reads, familywise z; for new fixture-views also Q vs P).  None = not evaluable (a ROI below\n    the launch-jackknife support: < 20 full 8 x 8 blocks or < 2 launches per seed).",
+  "jackknife_row": "The row's SE is the launch jackknife (>= 20 full 8 x 8 blocks and >= 2 launches per seed): the support on which the WL119B\n    contract tests are defined.  Rows below it use the masked-pixel block bootstrap and stay descriptive in the contract scans.",
+  "b_gate": "Stage B gate (one candidate: a failure on any fixture stops it): every contract test passes (B/contract.json 'all_pass') and, on\n    every gated ROI, O (ocq_x vs pt120), pt120 vs WL119B pt ('pt120_vs_pt') and pt120 vs the camera's R1 class-2 HIGH ('pt120_vs_cam')\n    satisfy the correctness contract at z_fw(3 contracts x 2 tests x 3 ROIs).  A missing or non-evaluable contract fails the gate.\n    cause: 'semantics' (a contract test or O failed) or 'reference' (only a reference contract failed: the exact read is not qualified,\n    so O cannot be judged).",
+  "o_contract_scan": "O (ocq_x vs pt120) on every material (view, ROI) whose O row has launch-jackknife statistics and whose reference is qualified\n    (_ref_ok True), at z_fw(2 x the number of such rows).  Material ROIs below the jackknife support, or with an unqualified reference,\n    are listed as not scanned (descriptive).  Returns {'z', 'n', 'rows', 'failed', 'not_scanned', 'ok': bool or None (no row)}.",
+  "label_optical": "Optical representation adequacy, in this order: NOT_SUPPORTED iff the Stage B gate fails for semantics (a contract test or O on a\n    gated ROI) or O fails its contract on a scanned ROI (o_contract_scan; a measured failure is not hidden by a reference-only gate\n    failure); NOT_EVALUABLE iff the gate fails only on a reference contract, or no ROI is scanned; SUPPORTED iff H_MAP is SUPPORTED (a\n    compressed correspondence is adequate where no grid of its storage is); CONDITIONAL iff H_MAP is CONDITIONAL or NOT_SUPPORTED and\n    the exact correspondence ocq_x is ADEQUATE on every gated ROI (only exact traversal is adequate); INCONCLUSIVE otherwise (H_MAP\n    unresolved, or ocq_x not shown adequate).  A reference failure on a non-gated ROI only removes that ROI from the scan (descriptive).",
+  "h_map": "H_MAP (common exact-external input; object-local storage only: the map's or the grid's own stored values): compressed\n    correspondence (maps) vs radiance grid (G).  diffs[(G, map)] = paired floor-caustic difference e[G] - e[map] {delta, ci95}.\n    SUPPORTED iff a map c with storage(c) <= S_G_MAX and storage(c) < the smallest storage of a G that is ADEQUATE on every gated ROI is\n    itself ADEQUATE on every gated ROI, and every G of storage >= storage(c) that is not ADEQUATE on every gated ROI has its floor-caustic\n    difference CI above 0.  CONDITIONAL iff no such map, but a map c with storage(c) <= S_G_MAX has the CI above 0 against every G of\n    storage >= storage(c) (strict improvement without adequacy), or some map is ADEQUATE on every gated ROI only above S_G_MAX.\n    NOT_SUPPORTED iff every map with storage <= S_G_MAX is dominated: some G of storage <= storage(map) has the CI upper bound <= 0 (a\n    grid of equal or smaller storage is at least as good).  INCONCLUSIVE otherwise (e.g. a frontier crossing).  NOT_EVALUABLE without map\n    rows on the gated ROIs.  Precedence where conditions overlap: SUPPORTED, then CONDITIONAL, then NOT_SUPPORTED (a map adequate only\n    above S_G_MAX gives CONDITIONAL even if every map within S_G_MAX is dominated).",
+  "h_map_practical": "Brief question 3 for the compressed representation: does the H_MAP improvement survive a practical external field?  For the\n    H_MAP-decisive map c: SUPPORTED iff its practical arm c_S<l> (the map with the room field at level l) is ADEQUATE on every gated ROI\n    at some level l with storage(c_S<l>) (map + slot-form room refinement) <= S_G_MAX; CONDITIONAL iff adequate on every gated ROI only\n    above S_G_MAX; NOT_SUPPORTED iff at every evaluated level the practical arm is INADEQUATE on some gated ROI; NOT_EVALUABLE iff there\n    is no decisive map or no practical arm of it; INCONCLUSIVE otherwise.",
+  "input_sufficiency": "Exact correspondence with the external field at room level l (ocq_S<l>).  SUPPORTED iff ocq_S1 (the ECRO 25 cm layout) is\n    ADEQUATE on every gated ROI; CONDITIONAL (relocated: the external field must be refined) iff only a refined level (2, 4 or 8) is;\n    NOT_SUPPORTED iff no level is and every level is INADEQUATE on some gated ROI; INCONCLUSIVE otherwise.  Returns (label, l* = the\n    smallest adequate level or None, states).",
+  "combine": "The weakest of several labels (NOT_SUPPORTED < NOT_EVALUABLE / INCONCLUSIVE < CONDITIONAL < SUPPORTED; NOT_EVALUABLE before\n    INCONCLUSIVE at equal rank).",
+  "output_sufficiency": "Output field = (1) the dielectric surface's own outgoing radiance, produced by correspondence from the external field (= input\n    sufficiency) and (2) dielectric-mediated light at magnified receivers: the through-lens class-1 reads on THROUGH_ROIS (F4c-type\n    receivers), which keep the external room layout.  Part (2): NOT_EVALUABLE unless both through ROIs are class-1 material and their\n    class-1 reference (c1_pt1 vs the camera's R1 class-1 HIGH, '_ref1_ok') is qualified; SUPPORTED iff c1_S1 is ADEQUATE on both;\n    CONDITIONAL iff c1_S4 or c1_S8 is ADEQUATE on both (refined cells); NOT_SUPPORTED iff each refined level (c1_S4 and c1_S8) is\n    INADEQUATE on at least one through ROI (so no refined level is adequate on both); INCONCLUSIVE otherwise.  The label is the weaker\n    of (1) and (2) (combine).  c1_Ddd*: descriptive attribution of the dielectric-direct (F4c) part.",
+  "practical_arms": "The practical configurations: ocq_S<l> (exact traversal, kind 'exact') and <map>_S<l> (kind 'map'; excluded when the maps were\n    stopped by STOP_MAP), as (arm, kind).",
+  "h_eff": "Quality-cost of a practical configuration (practical_arms).  storage[a] = the extra persistent bytes beyond the existing 25 cm\n    ECRO room tables: the refined room field in the ECRO slot form ((l^2 - 1) x 576 cells x 64 bins x RGB float32) plus the map's bytes.\n    costs['ray_ok'][kind]: True iff the added rays per camera sample <= RAY_BUDGET x the camera estimator's own rays per pixel-sample on\n    every bench view (None: not measured).  frontier['dominates']: True iff for every G some practical configuration of storage <= the\n    G's has the paired floor-caustic difference e[G] - e[config] (metric_diff against pt120 on S_VCS) with its 95 % CI above 0.\n    SUPPORTED iff some practical configuration is ADEQUATE on every gated ROI with storage <= S_G_MAX, storage < the smallest storage of\n    a G that is ADEQUATE on every gated ROI, and ray_ok[kind] True.  NOT_EVALUABLE iff an adequate configuration meets the storage\n    bounds but its ray cost was not measured.  CONDITIONAL iff an adequate configuration exceeds a cost bound, or none is adequate but\n    the practical frontier dominates G.  NOT_SUPPORTED otherwise.  why['cause'] (the Phase-1 blocker): 'computational cost' only when an\n    adequate configuration fails a cost bound; 'external-field sufficiency' when every evaluated practical configuration (one with rows on\n    the gated ROIs) is INADEQUATE on some gated ROI; 'unresolved physical evidence (H_EFF)' when none is adequate without that.",
+  "_pairs_judge": "pairs: [(new key, canonical key, [arms])].  A pair-arm is evaluable when both keys are material and reference-qualified and\n    the canonical arm is ADEQUATE; it is held (new ADEQUATE), degraded (new INADEQUATE) or unresolved (otherwise).",
+  "lens_rois": "The lens decision ROIs: every material (class-2 share >= 0.01) ROI of the given lens views whose reference row has launch-jackknife\n    statistics (>= 20 full 8 x 8 blocks, >= 2 launches per seed: the support of the reference contract and of the three-state rule\n    without the bootstrap support gate) (mechanical: no ROI selection).  Material ROIs below that support are reported as excluded.",
+  "h_reuse": "Optical-state reuse without rebuild (the brief's H_REUSE / question 8: can the object-local optical state be retained while the\n    external transport is updated?).  The decisive comparison is reused vs rebuilt state, so that a configuration-dependent adequacy of\n    the representation itself is not counted as a reuse failure.\n    (1) State level: Stage B T7 (rigid translation and rotation: map plumbing through the transforms, exact enumeration in the moved and\n    rotated scenes) and T11 (a map rebuilt at the moved pose equals the transformed canonical map) pass.  Source changes: the map holds\n    no source information by construction (built from the object's own traversal; no emitter enters it; OCQ reads are linear in the\n    sources, T8).\n    (2) Scene level, translated configurations: reuse_pairs[(view, ROI, arm)] = the paired difference e[arm] - e[rb_arm] on the same\n    camera reads (metric_diff against pt120) between the canonical-pose map used through the rigid transform and the same map rebuilt in\n    the translated scene, on every material, reference-qualified ROI of S_moved_V0 and LZ_moved_VCL (a rebuilt map is not definable for\n    the rotated lens, whose rotation rests on T7).\n    SUPPORTED iff (1) and every pair's CI upper bound <= REUSE_MARGIN, with at least one evaluable pair on each translated object\n    (S_moved_V0 and LZ_moved_VCL); NOT_SUPPORTED iff (1) fails or some pair's CI lower bound > REUSE_MARGIN; NOT_EVALUABLE iff an object\n    has no evaluable pair; INCONCLUSIVE otherwise.  (Under STOP_MAP the maps are stopped and H_REUSE, which concerns the stored maps, is\n    NOT_RUN.)\n    Descriptive (no label effect): label preservation of the reused state at new configurations, judged by _pairs_judge (every\n    evaluable pair-arm, both ROIs material and reference-qualified, canonical ADEQUATE, stays ADEQUATE): source (the reuse maps and\n    ocq_S<l*> at the held-out lights: S_V0_l128 / l129 receiver - caustic vs S_V0, S_ZC_l128 / l129 floor caustic vs S_VCS), rigid\n    (S_moved_V0, LZ_moved_VCL, LZ_rot_VCL vs the canonical views) and external geometry (LZ_P_V0 vs LZ_V0): a change there measures how\n    the representation's adequacy depends on the configuration, which reuse cannot remove.",
+  "h_compose": "Composition with a learned external operator.  (a) Structural premise (not a runtime test): the deployment-form OCQ read is one\n    geometric external ray per sampled branch plus a lookup of the external representation (bench120 OCQ_x / OCQ_m1); it reconstructs\n    no external higher-order transport.  (b) input sufficiency SUPPORTED or CONDITIONAL.  (c) the correspondence-native first-event input\n    of the external operator, Cpush at the declared deployable budget (NPUSH_D light-object pairs per light, single realisation, scored\n    as full error against the dense reference like the control) is non-inferior to ECRO's own state-ray gather for opaque senders (opq8):\n    for the sphere and the lens, at the patch and the (patch, bin) level over the room patches, the paired bootstrap-over-lights 95 % CI\n    upper bound of e[Cpush_D] - e[opq8] <= COMPOSE_MARGIN.  (c) fails iff some CI lower bound > COMPOSE_MARGIN; else unresolved.\n    e1[obj]['Cpush_D-opq8|room|<lev>'] = {delta, ci95}.  SUPPORTED iff (b) and (c); CONDITIONAL iff (b) and (c) fails; NOT_SUPPORTED iff\n    input sufficiency is NOT_SUPPORTED; NOT_EVALUABLE iff (b) holds and the E1 result of an object is missing; INCONCLUSIVE otherwise\n    (C8, Cpush at 2^22 pairs and the binned senders are descriptive).  Under STOP_INPUT the stage after GATE1 did not run and the label\n    is NOT_RUN (likewise output sufficiency, H_EFF, H_REUSE and lens transfer).",
+  "lens_transfer": "Q6 on the lens, over the lens decision ROIs (lens_rois: every material ROI of LZ_V0 and LZ_VCL with launch-jackknife support;\n    material ROIs below it are excluded and listed):\n    (i) the practical arm ocq_S<l*> (l* from the sphere's input sufficiency) is ADEQUATE on every lens ROI;\n    (ii) storage-matched map advantage: a lens map m with storage(m) <= the largest lens G storage is ADEQUATE on every lens ROI while no\n    lens G of storage >= storage(m) is ADEQUATE on every lens ROI (not counted when the maps were stopped by STOP_MAP).\n    Order: NOT_SUPPORTED iff O fails its contract on a lens ROI (cause: optical); NOT_EVALUABLE iff there is no lens ROI or l* is None;\n    NOT_SUPPORTED iff ocq_S<l*> is INADEQUATE on a reference-qualified lens ROI (cause: external field); NOT_EVALUABLE iff a lens ROI's\n    reference is not qualified; SUPPORTED iff (i) and (ii); CONDITIONAL iff (i) without (ii); INCONCLUSIVE otherwise.",
+  "phase1": "Phase 1 gate (brief question 12 and the completion question).  Demonstrated iff optical SUPPORTED, H_MAP SUPPORTED, H_MAP_practical\n    SUPPORTED (the decisive compressed map stays adequate with a practical field within the storage bound: exact traversal alone cannot\n    carry the gate), input and output sufficiency SUPPORTED or CONDITIONAL (CONDITIONAL = a relocated resolution requirement, listed under\n    'relocations'), H_EFF SUPPORTED, H_REUSE SUPPORTED, H_COMPOSE SUPPORTED and lens transfer SUPPORTED or CONDITIONAL (CONDITIONAL: no\n    storage-matched lens-map advantage, listed under 'caveats').  Failing labels name a blocker category: a measured cause where the\n    rule records one (H_EFF: computational cost only when an adequate configuration fails a cost bound; H_REUSE; lens), otherwise the\n    label's category for NOT_SUPPORTED / CONDITIONAL-where-SUPPORTED-is-required and 'unresolved physical evidence (<label>)' for\n    INCONCLUSIVE / NOT_EVALUABLE.  Derived labels name no blocker of their own: H_MAP_practical when H_MAP has no decisive map, and\n    optical when its failure comes only from H_MAP (H_MAP names it).  NOT_RUN labels are listed under 'not_run' and name no blocker."
+ },
+ "constants": {
+  "tol": 0.05,
+  "se_max_adequate": 0.015,
+  "S_G_MAX_bytes": 6291456,
+  "ray_budget": 0.25,
+  "compose_margin": 0.02,
+  "reuse_margin": 0.01,
+  "class2_share_min": 0.01,
+  "familywise_alpha": 0.05,
+  "maps_rebuilt_reuse_control": {
+   "S_moved": [
+    [
+     "m1",
+     "coarse_m4"
+    ],
+    [
+     "m1",
+     "spr_m4"
+    ]
+   ],
+   "LZ_moved": [
+    [
+     "m1",
+     "L72_m4"
+    ],
+    [
+     "m1",
+     "L72x4_m4"
+    ]
+   ]
+  },
+  "contract_energy": 0.005,
+  "contract_signed_sq_floor": 0.0001,
+  "gated": [
+   [
+    "S_V0",
+    "receiver_minus_caustic"
+   ],
+   [
+    "S_VCS",
+    "floor_caustic"
+   ],
+   [
+    "S_VCC",
+    "ceiling"
+   ]
+  ],
+  "lens_views": [
+   "LZ_V0",
+   "LZ_VCL"
+  ],
+  "through_rois": [
+   [
+    "LZ_VTL",
+    "through_focal"
+   ],
+   [
+    "LZ_P_VTL",
+    "through_focal"
+   ]
+  ],
+  "reuse_maps_sphere": [
+   "m1_coarse_m4",
+   "m1_spr_m4"
+  ],
+  "reuse_maps_lens": [
+   "m1_L72_m4",
+   "m1_L72x4_m4"
+  ],
+  "phase1_required": {
+   "optical": [
+    "SUPPORTED"
+   ],
+   "H_MAP": [
+    "SUPPORTED"
+   ],
+   "H_MAP_practical": [
+    "SUPPORTED"
+   ],
+   "input": [
+    "CONDITIONAL",
+    "SUPPORTED"
+   ],
+   "output": [
+    "CONDITIONAL",
+    "SUPPORTED"
+   ],
+   "H_EFF": [
+    "SUPPORTED"
+   ],
+   "H_REUSE": [
+    "SUPPORTED"
+   ],
+   "H_COMPOSE": [
+    "SUPPORTED"
+   ],
+   "lens": [
+    "CONDITIONAL",
+    "SUPPORTED"
+   ]
+  }
+ },
+ "storage_rule": "unique stored values x 4 bytes: G cells x 64 m x RGB; maps their arrays (H_MAP: object-local values only); H_EFF: the refined external room field at level l in the ECRO slot form (l^2 - 1) x 576 cells x 64 bins x RGB beyond the existing 25 cm tables, plus the map bytes (the isotropic Lambert form is reported, not used)",
+ "stops": {
+  "STOP_B": "a contract test fails (any fixture: one candidate), or O / pt120 (vs WL119B pt and vs the camera) fail the correctness contract on a gated ROI: semantics not established; the chain stops",
+  "STOP_MAP": "H_MAP NOT_SUPPORTED at GATE1 (no SUPPORTED / CONDITIONAL map and every map within S_G_MAX dominated by a grid of equal or smaller storage): the compressed maps stop as candidates (excluded from H_EFF, the practical frontier, STOP_ORACLE and lens (ii); H_REUSE, which concerns the stored maps, NOT_RUN); the chain continues with the exact-traversal configuration",
+  "STOP_INPUT": "input sufficiency NOT_SUPPORTED at GATE1 (no external level up to 3.125 cm adequate, each INADEQUATE somewhere): the required incident field is unavailable; the chain stops",
+  "STOP_ORACLE": "final: no practical configuration (ocq_S<l>, map x S<l>) is ADEQUATE on every gated ROI: any advantage depends on the oracle external field (label marker)",
+  "STOP_REUSE": "final: the final H_REUSE label (after the stop overrides) is NOT_SUPPORTED (label marker)",
+  "STOP_EXPLICIT": "not a runtime test: the deployment-form read is one geometric external ray per sampled branch plus a lookup of the external representation (bench120); it holds by construction",
+  "effect": "a chain stop ends the candidate: the remaining stages are NOT_RUN; the final analysis labels what exists"
+ },
+ "chain": [
+  "B contract (1 proc)",
+  "M maps incl. the reuse-control rebuilds (2)",
+  "D1 gated camera passes S_V0 / S_VCS / S_VCC x 2 seeds (up to 6, GPU-memory budget)",
+  "GATE1 (CPU)",
+  "D2 remaining camera passes, LZ_rot_VCL references, E1 sph / lens (up to 6, GPU-memory budget)",
+  "E costs alone (1)",
+  "final analysis (a failure -> FAILED) + figures + raw-result sha256"
+ ],
+ "labels_not_run_by_design": {
+  "rough": "NOT_RUN (the delta correspondence contract excludes rough dielectrics)",
+  "ecro_compatibility": "NOT_RUN (Phase 2)",
+  "learned_integration": "NOT_RUN (Phase 2)"
+ },
+ "development_exposure": [
+  {
+   "run": "dev120.py smokes",
+   "regime": "development seeds (base 1209000000), 4-64 spp",
+   "views": "S_V0, LZ_V0, M_V0, L_V0, LZ_VCL",
+   "seen": "ROI-mean ratios of OCQ arms to WL119B pt (S_V0 floor caustic ocq_S1 0.969 / S2 0.997 / S4 1.001; coarse_m1 map 0.902; LZ_VCL focal / annulus / floor_near ratios)",
+   "changed_after": "external ladder, H_MAP byte rule details, lens ROI choice"
+  },
+  {
+   "run": "development chains 1-3, devB3, devdbg",
+   "regime": "development seeds (+80), 1/16 budget (32 spp per seed: one launch, so every row used the block-bootstrap fallback)",
+   "views": "all 19 views of the time",
+   "seen": "GATE1 rows (S_VCS floor caustic: G 0.13-0.48, ocq_S1 0.091, S2 0.022, S4 0.007; m1_spr_m4 0.041, m1_f8_m4 0.025; S_VCC ceiling ocq_S1 0.53 / S2 0.24 / S4 0.12), descriptive rows (LZ_VTL through_focal c1_S1 0.44 / c1_S4 0.10 / c1_Ddd1 0.03; LZ_VCL annulus ocq_S1 0.062 / ocq_S4 0.007 / lens G 0.31 / 0.20 / maps 0.035 / 0.024; LZ_rot_VCL maps 0.027 / 0.016; M_V0 ocq_S1 0.001 vs G 0.077), bench ray ratios 0.053 / 0.130, contract-test values",
+   "changed_after": "contract-test tolerances (precision characterisation), external level 8 added (relocation measurement), process-pool analysis, concurrency 4"
+  },
+  {
+   "run": "E1 development runs (sphere)",
+   "regime": "held-out lights 128-159 (the evaluation lights) with the C8 / F1 / X / EXC / opq arms on a ray set drawn from default_rng([86001, p0]) (not ECRO's state rays), kappa-256 and kappa-1024 dense references and development push seeds",
+   "seen": "C8 1.04-1.09 bin, F1_8 0.66-0.69, X8 0.69-0.71, EXC8 0.70-0.72, opq8 0.34 (bin) / 0.09 (patch), Cpush (2^22 pairs, bias-only) 0.010 bin / 0.002 patch, dense-reference noise 0.14-0.25",
+   "changed_after": "input interface C8 -> Cpush (design change); the H_COMPOSE (c) rule (written before any Cpush value; later rescored as a single realisation at the declared budget NPUSH_D and made CI-based after the pre-freeze review)"
+  },
+  {
+   "run": "pre-freeze adversarial review (5 reviewers + refuters, read-only code review, no new data)",
+   "regime": "none",
+   "seen": "no new measurement",
+   "changed_after": "the amendments listed in the pre-freeze notes (rules, references, costs, E1 scoring, state rays, stops, execution robustness)"
+  },
+  {
+   "run": "development chain 4 (after the first review amendments)",
+   "regime": "development seeds (+80), development E1 lights 96-127, 1/8 budget (2 launches per seed: the jackknife path exercised)",
+   "seen": "GATE1 rows (S_VCS floor caustic ocq_S1 0.097 / S2 0.024 / S4 0.006 / S8 0.002, m1_coarse_m1 0.155, m1_coarse_m4 0.174, m0_coarse_m1 0.394, practical map arms 0.19-0.22, G f8_m4 0.150 / spr_m16 0.194; S_VCC ceiling ocq_S1 0.53 / S2 0.23 / S4 0.09 / S8 0.018); E1 on the development lights (sphere Cpush_D 0.044 / opq8 0.337 / C8 1.13 at bin level; lens Cpush_D 0.021 / opq8 0.350 / C8 2.20); bench ray ratios (exact 0.05-0.30, map 0.01-0.08); final labels at that budget (optical NOT_SUPPORTED from O / reference contract failures on small-share ROIs, H_REUSE NOT_SUPPORTED under the label-preservation rule, H_MAP / input INCONCLUSIVE, H_EFF CONDITIONAL)",
+   "changed_after": "H_REUSE re-defined as reused vs rebuilt (MAPS_REBUILT reuse-control maps, REUSE_MARGIN) after the label-preservation rule failed on configuration-dependent adequacy (S_moved m1_coarse_m4, LZ_rot m1_L72_m4) with T7 / T11 passing; D1 / D2 concurrency 4 -> 6"
+  },
+  {
+   "run": "full-budget development check",
+   "regime": "development seeds (+80; stored dev = 1), 512 spp = 16 launches per seed",
+   "views": "S105_V0, L_V0, S_moved_V0",
+   "seen": "every material ROI passed the O and reference contracts (e.g. L_V0 ceiling ocq_x 0.031 +- 0.088, energy 0.979 +- 0.019); S_moved_V0 receiver ROIs m1_coarse_m4 0.070-0.075 (INADEQUATE), m1_spr_m4 0.011",
+   "changed_after": "none (it showed the 2-launch jackknife SE of chain 4 to be the cause of its contract failures)"
+  },
+  {
+   "run": "development chain 5 (the reuse-control maps added)",
+   "regime": "development seeds, 1/8 budget, D1 / D2 at 6 processes",
+   "seen": "GATE1 as chain 4 (b_gate passed; H_MAP / input INCONCLUSIVE); in D2 six lens camera passes filled the 24 GB GPU and two LZ_moved_VCL passes hung (100 % CPU, 0 % GPU) for four hours; the same passes run alone finished in 30-50 s",
+   "changed_after": "runner: GPU-memory budget scheduling (lens camera passes 5 GB, sphere 3.3 GB, budget 20.5 GB) and a 2 h job timeout; chain: long steps in the background with wait (signals handled at once)"
+  },
+  {
+   "run": "second adversarial review (4 reviewers + refuters on the amended code; no new data)",
+   "regime": "none",
+   "seen": "no new measurement",
+   "changed_after": "lens decision ROIs restricted to the launch-jackknife support, O scan restricted to reference-qualified jackknife rows, optical label and Phase-1 blocker attribution, STOP_MAP consequences implemented, per-object reuse pairs, unique per-view seed keys, explicit OC120_DEV, DEV 0 only at SCALE 1, protocol input hashes, hidden temporaries, failed final analysis -> FAILED"
+  }
+ ],
+ "environment": {
+  "machine": "LabServer69 RTX 3090 24 GB",
+  "python": "~/NeuralShaderDemo/external/8dna26/.venv",
+  "mitsuba": "3.5.1 cuda_ad_rgb",
+  "drjit": "0.4.6",
+  "torch": "2.3.1+cu121"
+ },
+ "inputs_read_only": [
+  "~/rest_d01/primary (WL119A run root, linked as ROOT/wl119a): C/exc.npz",
+  "~/rest_d01b/primary (WL119B run root): C/f1exact_sph_L1.npz, C/f1exact_lens_L1.npz, C/dict_sph.npz, C/chain_sph_L1_s1191460001.npz, C/op_sph_coarse_in_coarse_m1.npz"
+ ],
+ "inputs_sha256": {
+  "rest_d01/primary/C/exc.npz": "d8cb6fbf5311494e3ad8b489a079054f270acdc485b15c39919c88a83422f85e",
+  "rest_d01b/primary/C/f1exact_sph_L1.npz": "40212a52546f4f5f30b364201f3d2364b66799857ff7dcad6d9cb5fa7da7c3c6",
+  "rest_d01b/primary/C/f1exact_lens_L1.npz": "19cf05b6d7f199d672112e20b16bb8bde15179aec7226ec25648dfd5684c00f9",
+  "rest_d01b/primary/C/dict_sph.npz": "37df7df105f3a0ad81ed7211eeb3de1c9b86055ba8757099181167756162ef44",
+  "rest_d01b/primary/C/chain_sph_L1_s1191460001.npz": "4a3a4c9d34865dad678bfc54205345c1a2bae1a5b03e38ed73d6ace16d5a9ea2",
+  "rest_d01b/primary/C/op_sph_coarse_in_coarse_m1.npz": "ad0361aa43d0cd33b67cd33ec69866c154581781c14ed97a753fe99c4f0b54ff"
+ },
+ "code_sha256": {
+  "analyze120.py": "f8a16b7a02466509eb50be71d2826099baa717f11f13d2c6ee0a97522a1247e3",
+  "bench120.py": "ae58f252ec293b76a9e27d2174d818d7d5a912279a6d4ee961ee69b4ba8f6b07",
+  "chain120.sh": "321e53be03af5017514c542585d141ea800885db02ede3edf454f8366388b9f6",
+  "corr120.py": "77d0258627252146aa74859005d205b771485de4156e465b51d8e481cc258809",
+  "dbg_b120.py": "f385a722b7df153250b1950f445473da7e89981be69a851d240f7d4001050bc2",
+  "dbg_b120b.py": "948d2c00f84c57f62d1603627459959a93da40297154b3d06734710b809b14a6",
+  "dev120.py": "aa08359f4c9ae12ee6aff150f2c8df4153fc4949ce5a6d125e50eb205bddc812",
+  "e1_120.py": "71a50f56d63fdd8768e8b5bd94333ca62da01606d28354b2a16c1e095d26340b",
+  "fig120.py": "294c4212740ccdf086599af49760c2f41f7807a1f5cdc59abbe60766ce00f347",
+  "jobs120.py": "08c3bcf89c3030a2ef4be8c3f7d58547f914b8e1efac2b992c9ab46dde827497",
+  "make_protocol120.py": "4ad98dd22244fba6bc00c80f5e3a785ca0ad856fca8c7c8fe0fc66956abc8a23",
+  "package120.py": "09cfeac1d392480acefb5d9f9e0104c2705e98542da98ba26dfa9811809d0ff5",
+  "plan120.py": "d14961d36ae642216d8ec17af32653b57d418168f1335402cc108c308c2f0f35",
+  "runner120.py": "0988f7e8bcf64d45b5210eaeb9c87b9cf5c8a64d1de9e9e0ed5d8ce27b4206a7",
+  "stageB120.py": "6693f82d8999d94639fddc169433d90670519acf3d5d52dbb53a5f59b58537ee",
+  "test_verdicts120.py": "6ea29079ae7a0fe443c9aa32a523b53ba3cb41bef38d0622469f294deca7bfb6",
+  "tracer120.py": "4639122bef4739148262f27e6c089838abdb7a9edc878f9fe05af1e5f992cf6f",
+  "verdicts120.py": "21aa4992a2a8fb765c96f098951bd483d4da51a47fa770fa62242d8d8b01fae2",
+  "views120.py": "aad9cc5c2619608faaed82d5e8e08bed378a6cb076413cf34bc439d3142017a8"
+ },
+ "imported_code_sha256": {
+  "ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "ecro_d01b/lens_analytic_b.py": "87137f2218f2e84a83cac74ebf0502f6be2efd1565efe17bfe9f8322cfa417d7",
+  "ecro_d01b/src_b.py": "ed7a4a23a64ed9f55d88bfe500cbed94ec309739f200700d3e58c60f00493302",
+  "ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+  "ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b"
+ }
+}
