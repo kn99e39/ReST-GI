@@ -1,0 +1,185 @@
+{
+ "batch": "WL119B (D01B): Dielectric Transport Contract and Information Sufficiency",
+ "machine": "LabServer69 RTX 3090 24 GB; Mitsuba 3.5.1 cuda_ad_rgb, Dr.Jit 0.4.6, torch 2.3.1; the RTX 5080 was not used",
+ "protocol_file": "experiments/ecro_d01b/protocol/d01b.json",
+ "code_commit": "476b8e0442d4f1caf6526f93e3d828349bd168d2",
+ "raw_root": "LabServer69 ~/rest_d01b/primary",
+ "review_copies": [
+  {
+   "file": "protocol_d01b_frozen.json",
+   "from": "experiments/ecro_d01b/protocol/d01b.json",
+   "sha256": "a88a83d5c56e730cdb5e4d675c8634c5d76582017b4364d8e2129e4869145bb6"
+  },
+  {
+   "file": "final_verdicts_hypotheses_nine_questions_completion.json",
+   "from": "LabServer69 ~/rest_d01b/primary/verdicts.json",
+   "sha256": "4ea0dedfa3081f2f8944693c300a307e333dce3a0fcb9b6755fa053dc7dbdddb"
+  },
+  {
+   "file": "stage0_wl119a_reanalysis_class2_by_roi_caustic_rows_ss0_reachability_state_mismatch.json",
+   "from": "LabServer69 ~/rest_d01b/primary/stage0.json",
+   "sha256": "28df80bb9c7a71a1f2f799d254418488c965c11fa2ee0d7061b5c20c8c6069d4"
+  },
+  {
+   "file": "stageA_ownership_interface_contract_per_fixture_view_rule_family_null_lens_gates_low_burden.json",
+   "from": "LabServer69 ~/rest_d01b/primary/A/stageA.json",
+   "sha256": "6123ee9fe0c715e5bab2eff8d70a87dbe93129d7771ae0bc99a39540db371e23"
+  },
+  {
+   "file": "stageB_lens_fixture_photon_maps_vs_analytic_trace_and_camera_check.json",
+   "from": "LabServer69 ~/rest_d01b/primary/B/stageB.json",
+   "sha256": "fed4e7bdd40177aed46a0fc679de8ae3095c57bc6cb2b2131e380dafacbc44e2"
+  },
+  {
+   "file": "stageC_source_information_sufficiency_factorial_floors_collisions_ladder_single_flight.json",
+   "from": "LabServer69 ~/rest_d01b/primary/C/stageC.json",
+   "sha256": "b508f9ba39f4e009b5443d19fbfef5e97103450f2725df15d16f5be1774f9484"
+  },
+  {
+   "file": "stageD_output_representation_contrasts_candidates_selection_validation.json",
+   "from": "LabServer69 ~/rest_d01b/primary/D/stageD.json",
+   "sha256": "9fd3eadfcc155415c31790fdce8b863554c70b7af2716cf2f076931782a57062"
+  },
+  {
+   "file": "stageE_existing_factorization_ladder_arms_attribution_hfac_hopt.json",
+   "from": "LabServer69 ~/rest_d01b/primary/E/stageE.json",
+   "sha256": "42d92af65d2f9c13d1ad2f5fd8e69d253155d043b612a23fefca2d9b8cbc84b2"
+  },
+  {
+   "file": "stageE_ladder_state_per_arm_and_rung.json",
+   "from": "LabServer69 ~/rest_d01b/primary/E/ladder_state.json",
+   "sha256": "e8d5dc1fbf1ef626a2fb86ffe0165389d77948c44e0b6580df1445f713492421"
+  },
+  {
+   "file": "chain_log_labserver69.txt",
+   "from": "LabServer69 ~/rest_d01b/primary/chain.log",
+   "sha256": "7c6aaac77f462e73b9ad0ba1be881ed663723840d82b4b30877129c35c7cd895"
+  },
+  {
+   "file": "gpu_utilisation_labserver69.csv",
+   "from": "LabServer69 ~/rest_d01b/primary/gpu.csv",
+   "sha256": "dc9e6b1610506417cb8db383ea49f3c982c144b4cdc6c0cce2cfb21e77cd2bf8"
+  },
+  {
+   "file": "raw_results_sha256_labserver69.txt",
+   "from": "LabServer69 ~/rest_d01b/primary/raw_results_sha256_labserver69.txt",
+   "sha256": "3e3b6b5489db99f9e61e7e1ad01290140254afb870c6afbc59daffb4c3481467"
+  }
+ ],
+ "figures": [
+  {
+   "file": "stageA_new_fixture_views_reference_vs_complete_estimator_renders_matched_exposure.png",
+   "sha256": "b2819fa9fe05e34c4385a89d1d100603c679cc0083e55d9326e47c46e026acd6",
+   "scale": {
+    "exposure": 0.3339814996617761,
+    "residual_max": 6.66609001159668
+   }
+  },
+  {
+   "file": "stageA_through_lens_view_total_and_controlled_reentry_radiance_maps_shared_scale.png",
+   "sha256": "d74cd81fdb2cdc261d910af8a5aae034e6a5e8bd189d6ee201691692cd20a037",
+   "scale": {
+    "radiance_max": 16.693671417236253
+   }
+  },
+  {
+   "file": "stageB_glass_lens_floor_irradiance_mitsuba_light_tracing_vs_analytic_trace_maps_and_difference.png",
+   "sha256": "d4ba59ec1e044fda154e21ac78803cff14a47fada724a45335521121dd5603bc",
+   "scale": {
+    "irradiance_max": 15.152768502429701,
+    "diff_max": 2.3983941759611067
+   }
+  },
+  {
+   "file": "stageE_factor_fit_training_loss_longest_rung_per_arm_lines.png",
+   "sha256": "d7994fcf6823219d556e0a8bda9a9870d289c23b51bd32606ac721659bc06a59",
+   "scale": null
+  },
+  {
+   "file": "stageA_low_and_high_share_of_receiver_radiance_by_counting_rule_and_fixture_view_bars.png",
+   "sha256": "2fbad9ffcc6bc769a8d0589fa6045bd4e8c576dca0753800ea4e55c9b49c7acf",
+   "scale": null
+  },
+  {
+   "file": "stageA_dielectric_path_family_shares_per_fixture_view_stacked_bars.png",
+   "sha256": "a7d4fc9d273ad307d8c12d0597b225ba49f3df533e4350d7f236910ca5b27c6f",
+   "scale": null
+  },
+  {
+   "file": "stageA_unaddressable_back_face_high_order_share_by_counting_rule_bars.png",
+   "sha256": "15297ea55d6ed645dcda47f327eca26192037f1226fb16613df86b5ce091d6ea",
+   "scale": null
+  },
+  {
+   "file": "stageA_index_matched_sphere_minus_empty_room_low_share_shift_by_counting_rule_bars.png",
+   "sha256": "ddf816e9500c83c214603aa840f348fe152842aac14440dcb09970af57855682",
+   "scale": null
+  },
+  {
+   "file": "stageA_deployable_low_estimator_relative_noise_vs_samples_per_pixel_by_counting_rule_lines.png",
+   "sha256": "0bcc17d97091a8f6275f962a709bfdcdde80f9849552a1a1adb2e6f8379eba6a",
+   "scale": null
+  },
+  {
+   "file": "stageB_glass_lens_focal_metrics_mitsuba_vs_analytic_dots.png",
+   "sha256": "fa5609d3dc50db50a28e28ad9f06376db16f09e57812e67c82efa0d1ed896dc1",
+   "scale": null
+  },
+  {
+   "file": "stageC_first_event_glass_response_error_operator_source_measure_factorial_bars.png",
+   "sha256": "7392d305b16e12d868aa6399768e884c7817e4051ec77cae624256fb26e8bd5d",
+   "scale": null
+  },
+  {
+   "file": "stageC_source_encoding_resolution_ladder_first_event_error_vs_input_state_size_lines.png",
+   "sha256": "0c454fcce63030a70bbddb4f9b12d3c5f103fd75b5d652eefd1396a3154003e1",
+   "scale": null
+  },
+  {
+   "file": "stageC_first_event_decoder_information_floor_learning_curve_and_locality_bars.png",
+   "sha256": "0b288bb925f9a9e28b0f7ac8c4506aca03dd02f8f9fe95a7d0e214abf73fc6e5",
+   "scale": null
+  },
+  {
+   "file": "stageC_glass_single_flight_second_event_information_ladder_bars.png",
+   "sha256": "e9985f22733fcabb284532e1bc615d42ba56ae7d28ae67068e37e3bc10a0b631",
+   "scale": null
+  },
+  {
+   "file": "stageD_output_representation_candidates_glass_surface_read_error_by_gated_roi_bars.png",
+   "sha256": "84188a2a1f041e82bcb7edbf405cdc6e46f467055895fa5c61c95a49d8a11a08",
+   "scale": null
+  },
+  {
+   "file": "stageE_existing_factorization_fit_error_by_arm_and_region_heldout_vs_training_bars.png",
+   "sha256": "56a591ef7c84bbaae030c7093f9cbcef6f30bd8aa3d077dbe9f625f320212344",
+   "scale": null
+  }
+ ],
+ "figure_errors": {},
+ "note": "Development runs (dev roots, probes) are not evidence.",
+ "index_html_sha256": "8ed3b0bac1ae900f21c459dfb3bd657fec7c04baa0bab8908b5b6d510c5d6940",
+ "index_pdf_sha256": "ab2a8fa226b5ecbb1aa01baca6913c90a236cd10e3713aac6cd565e17fd02aac",
+ "provenance_notes": [
+  {
+   "file": "provenance/fixspec2_b.md",
+   "from": "session scratchpad fixspec2_b.md (working note / design script; copied at close-out)",
+   "sha256": "020b5a4b76b7d631260942dba169a105c187ee3eb7338803efadbfa0ae312a42"
+  },
+  {
+   "file": "provenance/prefreeze_notes.md",
+   "from": "session scratchpad prefreeze_notes.md (working note / design script; copied at close-out)",
+   "sha256": "77a69d323cead59e07eab16fa77036c2d2979a3d98ae5cd6fceb850e42325b4e"
+  },
+  {
+   "file": "provenance/lens_cams_design.py",
+   "from": "session scratchpad lens/cams.py (working note / design script; copied at close-out)",
+   "sha256": "eb366d72a3f0e167ecfd1b55aeccaa7c662711e06005f6ae7125c5d61c47939a"
+  },
+  {
+   "file": "provenance/lens_vtl_design.py",
+   "from": "session scratchpad lens/vtl_design.py (working note / design script; copied at close-out)",
+   "sha256": "488a5c3419a6026407186be1662162dc280a0995ff0bb861c7af7383d4e3b416"
+  }
+ ]
+}

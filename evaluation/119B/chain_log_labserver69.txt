@@ -1,0 +1,87 @@
+2026-12-05 19:53:18 START root=/home/nd/rest_d01b/primary scale=1 dev=0 commit=476b8e0442d4f1caf6526f93e3d828349bd168d2 host=localhost.localdomain
+2026-12-05 19:53:19 env: mitsuba 3.5.1 drjit 0.4.6 torch 2.3.1+cu121 numpy 1.26.4 scipy 1.14.1 gpu: NVIDIA GeForce RTX 3090, 550.54.15
+2026-12-05 19:53:28 wl119a hashes: 515 files
+2026-12-05 19:53:28 stage A0 plan
+A0 25
+2026-12-05 19:53:28 stage A0 run nproc=4 jobs=25
+2026-12-05 19:53:36 stage A0 done
+2026-12-05 19:53:36 stage A plan
+A 179
+2026-12-05 19:53:36 stage A run nproc=6 jobs=179
+2026-12-05 20:54:26 stage A done
+{"identity_ok_all": true, "wl119a_integrity_ok_all": true, "Q_qualified": {"S_V0": true, "R_V0": true, "M_V0": true, "N_V0": true, "L_V0": true, "S_moved_V0": true, "S_V1": true, "R_V1": true, "S105_V0": true, "R001_V0": true, "LZ_V0": true, "LZ_O_V0": true, "LZ_M_V0": true, "LZ_moved_V0": true, "LZ_P_V0": true, "LZ_VCL": true, "LZ_O_VCL": true, "LZ_M_VCL": true, "LZ_moved_VCL": true, "LZ_P_VCL": true, "LZ_VTL": true, "LZ_M_VTL": true, "LZ_P_VTL": true, "S_VCS": true, "S_VCC": true}, "references_qualified": {"S_V0": true, "R_V0": true, "M_V0": true, "N_V0": true, "L_V0": true, "S_moved_V0": true, "S_V1": true, "R_V1": true, "S105_V0": true, "R001_V0": true, "LZ_V0": true, "LZ_O_V0": true, "LZ_M_V0": true, "LZ_moved_V0": true, "LZ_P_V0": true, "LZ_VCL": true, "LZ_O_VCL": true, "LZ_M_VCL": true, "LZ_moved_VCL": true, "LZ_P_VCL": true, "LZ_VTL": true, "LZ_M_VTL": true, "LZ_P_VTL": true, "S_VCS": true, "S_VCC": true}, "lens_gates_ok": true, "null_M_rule_invariant": {"R0": false, "R1": false, "R1x": false, "R1n": true, "RdtT": true, "RdtA": true}, "address_class3_max": {"R0": 0.999374919600857, "R1": 0.9546584225707156, "R1x": 5.506918488283747e-07, "R1n": 0.9546584225707156, "RdtT": 0.9546584225707156, "RdtA": 0.9546584225707156}, "rois_skipped": {"N_V0": ["LZ:focal"], "LZ_V0": ["focal"], "LZ_O_V0": ["focal"], "LZ_M_V0": ["focal"], "LZ_moved_V0": ["focal"], "LZ_P_V0": ["focal"], "LZ_P_VTL": ["floor_far"]}}
+{"lens_references_qualified": true, "photon_vs_analytic_LZ": true, "photon_vs_analytic_LZ_moved": true, "camera_check": {"LZ": true, "LZ_M": true, "LZ_moved": true}}
+2026-12-05 20:55:01 A: {'identity_ok_all': True, 'wl119a_integrity_ok_all': True, 'Q_qualified': {'S_V0': True, 'R_V0': True, 'M_V0': True, 'N_V0': True, 'L_V0': True, 'S_moved_V0': True, 'S_V1': True, 'R_V1': True, 'S105_V0': True, 'R001_V0': True, 'LZ_V0': True, 'LZ_O_V0': True, 'LZ_M_V0': True, 'LZ_moved_V0': True, 'LZ_P_V0': True, 'LZ_VCL': True, 'LZ_O_VCL': True, 'LZ_M_VCL': True, 'LZ_moved_VCL': True, 'LZ_P_VCL': True, 'LZ_VTL': True, 'LZ_M_VTL': True, 'LZ_P_VTL': True, 'S_VCS': True, 'S_VCC': True}, 'references_qualified': {'S_V0': True, 'R_V0': True, 'M_V0': True, 'N_V0': True, 'L_V0': True, 'S_moved_V0': True, 'S_V1': True, 'R_V1': True, 'S105_V0': True, 'R001_V0': True, 'LZ_V0': True, 'LZ_O_V0': True, 'LZ_M_V0': True, 'LZ_moved_V0': True, 'LZ_P_V0': True, 'LZ_VCL': True, 'LZ_O_VCL': True, 'LZ_M_VCL': True, 'LZ_moved_VCL': True, 'LZ_P_VCL': True, 'LZ_VTL': True, 'LZ_M_VTL': True, 'LZ_P_VTL': True, 'S_VCS': True, 'S_VCC': True}, 'lens_gates_ok': True, 'null_M_rule_invariant': {'R0': False, 'R1': False, 'R1x': False, 'R1n': True, 'RdtT': True, 'RdtA': True}, 'address_class3_max': {'R0': 0.999374919600857, 'R1': 0.9546584225707156, 'R1x': 5.506918488283747e-07, 'R1n': 0.9546584225707156, 'RdtT': 0.9546584225707156, 'RdtA': 0.9546584225707156}, 'rois_skipped': {'N_V0': ['LZ:focal'], 'LZ_V0': ['focal'], 'LZ_O_V0': ['focal'], 'LZ_M_V0': ['focal'], 'LZ_moved_V0': ['focal'], 'LZ_P_V0': ['focal'], 'LZ_P_VTL': ['floor_far']}} B: {'lens_references_qualified': True, 'photon_vs_analytic_LZ': True, 'photon_vs_analytic_LZ_moved': True, 'camera_check': {'LZ': True, 'LZ_M': True, 'LZ_moved': True}}
+2026-12-05 20:55:01 stage C0 plan
+C0 5
+2026-12-05 20:55:01 stage C0 run nproc=3 jobs=5
+2026-12-05 20:55:08 stage C0 done
+2026-12-05 20:55:08 stage Csrc plan
+Csrc 5
+2026-12-05 20:55:09 stage Csrc run nproc=1 jobs=5
+2026-12-05 21:08:00 stage Csrc done
+2026-12-05 21:08:00 stage Cmisc plan
+Cmisc 6
+2026-12-05 21:08:00 stage Cmisc run nproc=3 jobs=6
+2026-12-05 21:08:29 stage Cmisc done
+2026-12-05 21:08:29 stage D plan
+2026-12-05 21:08:29 stage Cpost plan
+Cpost 4
+D 6
+2026-12-05 21:08:29 stage D run nproc=4 jobs=6
+2026-12-05 21:08:29 stage Cpost run nproc=4 jobs=4
+2026-12-05 21:11:00 stage D done
+2026-12-05 21:11:00 stage Dpr plan
+Dpr 18
+2026-12-05 21:11:00 stage Dpr run nproc=6 jobs=18
+2026-12-05 21:19:25 stage Cpost done
+2026-12-05 21:30:28 stage Dpr done
+2026-12-05 21:30:28 stage Dho plan
+Dho 8
+2026-12-05 21:30:28 stage Dho run nproc=5 jobs=8
+2026-12-05 21:32:24 stage Dho done
+2026-12-05 21:32:24 stage Cver plan
+Cver 5
+2026-12-05 21:32:24 stage Cver run nproc=4 jobs=5
+2026-12-05 21:33:26 stage Cver done
+{"C1_qualified_coarse": true, "H_SRC": "NOT_SUPPORTED", "H_EXC": "SUPPORTED", "S2_encoding": "spr_m16", "locality_necessity": true, "H_SRC_collision_states": {"numerical": "no LP result reaches materiality", "s_conv_noise": "no LP result reaches materiality", "s16_precision": "no LP result reaches materiality"}}
+2026-12-05 21:33:27 C: {'C1_qualified_coarse': True, 'H_SRC': 'NOT_SUPPORTED', 'H_EXC': 'SUPPORTED', 'S2_encoding': 'spr_m16', 'locality_necessity': True, 'H_SRC_collision_states': {'numerical': 'no LP result reaches materiality', 's_conv_noise': 'no LP result reaches materiality', 's16_precision': 'no LP result reaches materiality'}}
+{"contract_ok": true, "v_pt_contract_ok": true, "table_semantics_ok": true, "contract_fail_reason": null, "contract_missing": [], "H_OUT": "SUPPORTED", "H_OUT_why": "every candidate is INADEQUATE on >= 1 gated ROI: coarse_m1 (S_V0:receiver_minus_caustic, S_VCS:floor_caustic, S_VCC:ceiling); spr_m1 (S_VCS:floor_caustic, S_VCC:ceiling); coarse_m4 (S_V0:receiver_minus_caustic, S_VCS:floor_caustic, S_VCC:ceiling); spr_m4 (S_VCS:floor_caustic, S_VCC:ceiling)", "selected": null, "tried": [], "last_validated": null, "validated_adequate": [], "validation_verdicts": {}, "need_conditional_views": true, "probe_exhaustion_max": 3.146580732940072e-05, "heldout_attribution": {"state": "RUN", "V0": {"coarse": [0.1148, "INADEQUATE"], "spr": [0.0489, "ADEQUATE"], "coarse_minus_spr": [0.0659, 0.0024]}, "ZC": {"coarse": [0.4727, "INADEQUATE"], "spr": [0.2437, "INADEQUATE"], "coarse_minus_spr": [0.229, 0.0013]}}}
+2026-12-05 21:34:05 D: conditional candidates needed
+2026-12-05 21:34:05 stage Dpr plan
+Dpr 22
+2026-12-05 21:34:05 stage Dpr run nproc=6 jobs=22
+2026-12-05 21:37:39 stage Dpr done
+{"contract_ok": true, "v_pt_contract_ok": true, "table_semantics_ok": true, "contract_fail_reason": null, "contract_missing": [], "H_OUT": "SUPPORTED", "H_OUT_why": "every candidate is INADEQUATE on >= 1 gated ROI: coarse_m1 (S_V0:receiver_minus_caustic, S_VCS:floor_caustic, S_VCC:ceiling); spr_m1 (S_VCS:floor_caustic, S_VCC:ceiling); coarse_m4 (S_V0:receiver_minus_caustic, S_VCS:floor_caustic, S_VCC:ceiling); spr_m4 (S_VCS:floor_caustic, S_VCC:ceiling); f8_m1 (S_VCS:floor_caustic, S_VCC:ceiling); f8_m4 (S_VCS:floor_caustic, S_VCC:ceiling); coarse_m16 (S_V0:receiver_minus_caustic, S_VCS:floor_caustic, S_VCC:ceiling); spr_m16 (S_VCS:floor_caustic)", "selected": null, "tried": [], "last_validated": null, "validated_adequate": [], "validation_verdicts": {}, "need_conditional_views": false, "probe_exhaustion_max": 3.146580732940072e-05, "heldout_attribution": {"state": "RUN", "V0": {"coarse": [0.1148, "INADEQUATE"], "spr": [0.0489, "ADEQUATE"], "coarse_minus_spr": [0.0659, 0.0024]}, "ZC": {"coarse": [0.4727, "INADEQUATE"], "spr": [0.2437, "INADEQUATE"], "coarse_minus_spr": [0.229, 0.0013]}}}
+2026-12-05 21:38:24 D: {'contract_ok': True, 'v_pt_contract_ok': True, 'table_semantics_ok': True, 'contract_fail_reason': None, 'contract_missing': [], 'H_OUT': 'SUPPORTED', 'H_OUT_why': 'every candidate is INADEQUATE on >= 1 gated ROI: coarse_m1 (S_V0:receiver_minus_caustic, S_VCS:floor_caustic, S_VCC:ceiling); spr_m1 (S_VCS:floor_caustic, S_VCC:ceiling); coarse_m4 (S_V0:receiver_minus_caustic, S_VCS:floor_caustic, S_VCC:ceiling); spr_m4 (S_VCS:floor_caustic, S_VCC:ceiling); f8_m1 (S_VCS:floor_caustic, S_VCC:ceiling); f8_m4 (S_VCS:floor_caustic, S_VCC:ceiling); coarse_m16 (S_V0:receiver_minus_caustic, S_VCS:floor_caustic, S_VCC:ceiling); spr_m16 (S_VCS:floor_caustic)', 'selected': None, 'tried': [], 'last_validated': None, 'validated_adequate': [], 'validation_verdicts': {}, 'need_conditional_views': False, 'probe_exhaustion_max': 3.146580732940072e-05, 'heldout_attribution': {'state': 'RUN', 'V0': {'coarse': [0.1148, 'INADEQUATE'], 'spr': [0.0489, 'ADEQUATE'], 'coarse_minus_spr': [0.0659, 0.0024]}, 'ZC': {'coarse': [0.4727, 'INADEQUATE'], 'spr': [0.2437, 'INADEQUATE'], 'coarse_minus_spr': [0.229, 0.0013]}}}
+2026-12-05 21:38:24 stage E0 plan
+E0 1
+2026-12-05 21:38:24 stage E0 run nproc=1 jobs=1
+2026-12-05 21:38:27 stage E0 done
+{"next": 15, "status": {"S:full": "pending", "S:exc1a": "pending", "S:exc": "pending", "O:full": "pending", "S:orc1a": "pending", "S:x1a": "pending", "S:fine1a": "pending"}}
+2026-12-05 21:38:27 E ladder step 1: 15 fits: O:full@20k, S:exc1a@20k, S:exc@20k, S:fine1a@20k, S:full@20k, S:full@g0@20k, S:orc1a@20k, S:x1a@20k
+2026-12-05 21:38:27 stage Efit plan
+Efit 15
+2026-12-05 21:38:27 stage Efit run nproc=2 jobs=15
+2026-12-05 22:22:35 stage Efit done
+{"next": 14, "status": {"S:full": "pending", "S:exc1a": "pending", "S:exc": "pending", "O:full": "pending", "S:orc1a": "pending", "S:x1a": "pending", "S:fine1a": "pending"}}
+2026-12-05 22:22:35 E ladder step 2: 14 fits: O:full@40k, S:exc1a@40k, S:exc@40k, S:fine1a@40k, S:full@40k, S:orc1a@40k, S:x1a@40k
+2026-12-05 22:22:35 stage Efit plan
+Efit 14
+2026-12-05 22:22:35 stage Efit run nproc=2 jobs=14
+2026-12-05 23:46:31 stage Efit done
+{"next": 12, "status": {"S:full": "FAIL_generalization", "S:exc1a": "FAIL_generalization", "S:exc": "FAIL_generalization", "O:full": "PASS", "S:orc1a": "FAIL_generalization", "S:x1a": "FAIL_generalization", "S:fine1a": "UNDECIDED"}}
+2026-12-05 23:46:32 E ladder step 3: 12 fits: S:exc1a@80k, S:exc@80k, S:fine1a@80k, S:full@80k, S:orc1a@80k, S:x1a@80k
+2026-12-05 23:46:32 stage Efit plan
+Efit 12
+2026-12-05 23:46:32 stage Efit run nproc=2 jobs=12
+2026-12-06 02:13:18 stage Efit done
+{"next": 0, "status": {"S:full": "FAIL_generalization", "S:exc1a": "FAIL_generalization", "S:exc": "FAIL_generalization", "O:full": "PASS", "S:orc1a": "FAIL_generalization", "S:x1a": "FAIL_generalization", "S:fine1a": "FAIL_generalization"}}
+2026-12-06 02:13:18 stage Ecam plan
+Ecam 192
+2026-12-06 02:13:19 stage Ecam run nproc=6 jobs=192
+2026-12-06 02:49:39 stage Ecam done
+{"H_FAC": "INCONCLUSIVE", "H_OPT": "INCONCLUSIVE", "completion": "confound: orc1a FAIL_generalization: coverage limit of the 128 training lights, not a capacity limit; output contract unresolved (H_OUT SUPPORTED, no validated ADEQUATE candidate, E' NOT_RUN)", "status": {"S:full": "FAIL_generalization", "S:exc1a": "FAIL_generalization", "S:exc": "FAIL_generalization", "O:full": "PASS", "S:orc1a": "FAIL_generalization", "S:x1a": "FAIL_generalization", "S:fine1a": "FAIL_generalization"}, "reproduction_ok": true, "opaque_preservation_ok": true, "G_triggered": false, "oracle_contract_pass": [], "output_validated_adequate": false, "ladder_complete": true, "scale": 1}
+2026-12-06 02:49:51 E: {'H_FAC': 'INCONCLUSIVE', 'H_OPT': 'INCONCLUSIVE', 'completion': "confound: orc1a FAIL_generalization: coverage limit of the 128 training lights, not a capacity limit; output contract unresolved (H_OUT SUPPORTED, no validated ADEQUATE candidate, E' NOT_RUN)", 'status': {'S:full': 'FAIL_generalization', 'S:exc1a': 'FAIL_generalization', 'S:exc': 'FAIL_generalization', 'O:full': 'PASS', 'S:orc1a': 'FAIL_generalization', 'S:x1a': 'FAIL_generalization', 'S:fine1a': 'FAIL_generalization'}, 'reproduction_ok': True, 'opaque_preservation_ok': True, 'G_triggered': False, 'oracle_contract_pass': [], 'output_validated_adequate': False, 'ladder_complete': True, 'scale': 1}
+{"H_OWN": "CONDITIONAL", "H_SRC": "NOT_SUPPORTED", "H_EXC": "SUPPORTED", "H_OUT": "SUPPORTED", "H_FAC": "INCONCLUSIVE", "H_OPT": "INCONCLUSIVE", "completion": "confound: orc1a FAIL_generalization: coverage limit of the 128 training lights, not a capacity limit; output contract unresolved (H_OUT SUPPORTED, no validated ADEQUATE candidate, E' NOT_RUN)"}
+2026-12-06 02:50:00 ALLDONE

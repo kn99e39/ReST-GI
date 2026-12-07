@@ -1,0 +1,164 @@
+{
+ "batch": "WL119A (D01): Dielectric Transport Compatibility and Representation Feasibility",
+ "machine": "LabServer69 RTX 3090 24 GB (driver 550.54.15); Mitsuba 3.5.1 cuda_ad_rgb, Dr.Jit 0.4.6, torch 2.3.1; RTX 5080 not used for evidence",
+ "protocol_file": "experiments/ecro_d01/protocol/d01.json",
+ "code_commit": "42ffdff954553bbc254206aec0dedc38426ec5d0",
+ "raw_root": "LabServer69 ~/rest_d01/primary",
+ "review_copies": [
+  {
+   "file": "protocol_d01_frozen.json",
+   "from": "experiments/ecro_d01/protocol/d01.json",
+   "sha256": "9335205a4b8900a132316c3432a7f2de36305631dbbf198994c11e23602e5592"
+  },
+  {
+   "file": "final_scoped_verdicts_amendment1_and_brief_categories.json",
+   "from": "LabServer69 ~/rest_d01/primary/verdicts.json",
+   "sha256": "168f277902a77540b3c980f9382de7fa27ec99482859ea2410a3f1ae4d587dcc"
+  },
+  {
+   "file": "stageA_decisions_reference_estimator_ownership_workload_gates.json",
+   "from": "LabServer69 ~/rest_d01/primary/A/stageA_decisions.json",
+   "sha256": "154cbceba5909636f5e131fcb2373fb5d3e1a5f4d9ffe472d053e0a9ff74ee28"
+  },
+  {
+   "file": "stageA_metrics_per_fixture_view_roi_shares_missing_light_and_deployable_low_noise.json",
+   "from": "LabServer69 ~/rest_d01/primary/A/stageA_metrics.json",
+   "sha256": "1e808acded795a8f663b1a7be2dee6032ded8bf184fdd04feac026abad129913"
+  },
+  {
+   "file": "stageB_rough_dielectric_bsdf_tests_energy_sampling_reciprocity_smooth_limit.json",
+   "from": "LabServer69 ~/rest_d01/primary/B/tests_rough_bsdf.json",
+   "sha256": "f95d9a7f5f6aea47bce9cfd4e7dafa290462705197a2f31fcf809ac61ec2fed8"
+  },
+  {
+   "file": "stageB_xdt_smooth_dielectric_bsdf_stack_check.json",
+   "from": "LabServer69 ~/rest_d01/primary/B/xdt_smooth_tests/tests_dielectric_bsdf.json",
+   "sha256": "b60f333c2eef5a9a2a8d09c7651ff7d2500200a4dfd806bb8c25ed360da348ac"
+  },
+  {
+   "file": "stageC1_physical_oracle_table_output_representation_coarse_spr_uniform_refined.json",
+   "from": "LabServer69 ~/rest_d01/primary/C/stageC1.json",
+   "sha256": "1d846aab84af236298d0b4e9f4b3064996614824f4c0ec20d9ff77fedda36ac8"
+  },
+  {
+   "file": "stageC2_existing_factorization_fixed_geometry_fits_source_encoding_and_admission.json",
+   "from": "LabServer69 ~/rest_d01/primary/C2F/stageC2.json",
+   "sha256": "6ab2ea887687d2bfa99b0a16a1aaba6276d0374a9f8d1f45a1a761cfc116bc4f"
+  },
+  {
+   "file": "stageC2_source_encoding_exc_vs_probed_first_event_per_light.json",
+   "from": "LabServer69 ~/rest_d01/primary/C2F/srcenc_S.json",
+   "sha256": "21ed4d527e3e31debd0c142139b567455a0d7ab46d9ab0139a5459733584c670"
+  },
+  {
+   "file": "chain_log_labserver69.txt",
+   "from": "LabServer69 ~/rest_d01/primary/chain.log",
+   "sha256": "ec167e68e3aca1fcad98121700d094fb86e43de196f9bad3a737f16af5f41b24"
+  },
+  {
+   "file": "gpu_utilisation_labserver69.csv",
+   "from": "LabServer69 ~/rest_d01/primary/gpu.csv",
+   "sha256": "b9ab5156a4a34710850a5ae4472bc6639e4edb6320e8a4141fc4c5ed62e1a101"
+  },
+  {
+   "file": "raw_results_sha256_labserver69.txt",
+   "from": "LabServer69 ~/rest_d01/primary/raw_results_sha256_labserver69.txt",
+   "sha256": "ecc0fcbf76b8fe7844c301fe8ce26e49626bf086849ee436f04c2bfa780d85de"
+  }
+ ],
+ "figures": [
+  {
+   "file": "stageA_smooth_glass_sphere_reference_vs_original_estimator_missing_light_light_side_delta_and_higher_order_maps.png",
+   "caption": "Fixture S at V0: the physical reference (Mitsuba path, 2 x 65,536 spp), the original NEE-only ECRO estimator B, their signed difference, the light-side-delta (UNREACH) family and the R1 higher-order part of the complete estimator Q. Renders share one exposure; each map type has one scale over all fixtures (signed P - B; UNREACH; HIGH; sqrt display, colour limits at the batch-wide 99.9th percentile).",
+   "sha256": "8181cbf88cab37ecb945f61d1cfb4c9577af1e283e94f3ddf54e0013c67a24bb"
+  },
+  {
+   "file": "stageA_rough_glass_sphere_reference_vs_original_estimator_missing_light_light_side_delta_and_higher_order_maps.png",
+   "caption": "Fixture R at V0: the physical reference (Mitsuba path, 2 x 65,536 spp), the original NEE-only ECRO estimator B, their signed difference, the light-side-delta (UNREACH) family and the R1 higher-order part of the complete estimator Q. Renders share one exposure; each map type has one scale over all fixtures (signed P - B; UNREACH; HIGH; sqrt display, colour limits at the batch-wide 99.9th percentile).",
+   "sha256": "cde4eece6d9c0f2561dbe34a633818900934d18d9d75a5b9e69339f1fad972a5"
+  },
+  {
+   "file": "stageA_opaque_sphere_control_reference_vs_original_estimator_missing_light_light_side_delta_and_higher_order_maps.png",
+   "caption": "Fixture O at V0: the physical reference (Mitsuba path, 2 x 65,536 spp), the original NEE-only ECRO estimator B, their signed difference, the light-side-delta (UNREACH) family and the R1 higher-order part of the complete estimator Q. Renders share one exposure; each map type has one scale over all fixtures (signed P - B; UNREACH; HIGH; sqrt display, colour limits at the batch-wide 99.9th percentile).",
+   "sha256": "31d9efee90c25a5691d0abda62998b63b23c895f18213964995b8835a9ffd1fa"
+  },
+  {
+   "file": "stageA_index_matched_sphere_null_reference_vs_original_estimator_missing_light_light_side_delta_and_higher_order_maps.png",
+   "caption": "Fixture M at V0: the physical reference (Mitsuba path, 2 x 65,536 spp), the original NEE-only ECRO estimator B, their signed difference, the light-side-delta (UNREACH) family and the R1 higher-order part of the complete estimator Q. Renders share one exposure; each map type has one scale over all fixtures (signed P - B; UNREACH; HIGH; sqrt display, colour limits at the batch-wide 99.9th percentile).",
+   "sha256": "189615892fa7f8680441aab85bf7ef0564c18fe3f1beb613db162e6a729a3102"
+  },
+  {
+   "file": "stageA_no_object_reference_vs_original_estimator_missing_light_light_side_delta_and_higher_order_maps.png",
+   "caption": "Fixture N at V0: the physical reference (Mitsuba path, 2 x 65,536 spp), the original NEE-only ECRO estimator B, their signed difference, the light-side-delta (UNREACH) family and the R1 higher-order part of the complete estimator Q. Renders share one exposure; each map type has one scale over all fixtures (signed P - B; UNREACH; HIGH; sqrt display, colour limits at the batch-wide 99.9th percentile).",
+   "sha256": "f5b8de06caadcae1f37db6970e410fd843b0d5a279bca947bea05cfef7e17527"
+  },
+  {
+   "file": "stageA_glass_slab_reference_vs_original_estimator_missing_light_light_side_delta_and_higher_order_maps.png",
+   "caption": "Fixture L at V0: the physical reference (Mitsuba path, 2 x 65,536 spp), the original NEE-only ECRO estimator B, their signed difference, the light-side-delta (UNREACH) family and the R1 higher-order part of the complete estimator Q. Renders share one exposure; each map type has one scale over all fixtures (signed P - B; UNREACH; HIGH; sqrt display, colour limits at the batch-wide 99.9th percentile).",
+   "sha256": "50d9b504bb053cc9e35500b6f9ca78679e1b7bc367e90585c30f15757ea3d96a"
+  },
+  {
+   "file": "stageA_receiver_radiance_shares_by_family_and_event_and_missing_from_original_estimator_bars.png",
+   "caption": "Left: receiver-ROI radiance of the complete estimator Q split by family and R1 event (V0). Right: the share of receiver radiance absent from the original estimator B, decomposed into the light-side-delta family, NEE-reachable paths outside the original rules and emitter visibility; dots are the directly measured (P - B) / P.",
+   "sha256": "f463960349712921a6d2b52b098ab1c0b4d7176acce2b1a11bb4bee28db39b87"
+  },
+  {
+   "file": "stageA_event_ownership_back_face_share_by_rule_and_index_matched_null_shift_bars.png",
+   "caption": "Left: share of the HIGH radiance of camera-visible object pixels whose rule event 2 lies on a dielectric back face (not addressable by the front-hemisphere representation), under R0, R1 and the diagnostic R1x. Right: change of the R1 family / event shares on the receiver when an index-matched (physically invisible) sphere is added: the total is unchanged, ownership moves between LOW and HIGH.",
+   "sha256": "cc094b09059540c0fead04cc370b0ad42d025afb52882eb26c2c1f1f75b5dd13"
+  },
+  {
+   "file": "stageA_deployable_low_estimator_noise_vs_samples_per_pixel_smooth_glass_sphere_lines.png",
+   "caption": "Noise of the complete estimator's LOW (R1 events 1-2) at 1 / 4 / 16 spp over 16 replicas (median 8 x 8 block relative standard deviation): the light-side-delta caustic part is the noisy one. Descriptive; no runtime claim.",
+   "sha256": "16461ae3c1cb1d3f7fcf5320fe4984f6d5c6fd9216f1e410562162aded6961df"
+  },
+  {
+   "file": "stageC1_smooth_glass_sphere_camera_higher_order_reference_vs_coarse_spr_and_uniform_refined_table_readouts_block_error_maps.png",
+   "caption": "Fixture S: camera HIGH (R1 events >= 3) of the complete estimator and the readouts of the physical oracle tables (mean of the two replica / camera-seed pairs), 8 x 8 block means; bottom: block absolute errors on the batch-wide error scale (noise included). SPR uses its own camera run (same physics, independent seeds).",
+   "sha256": "5c7a5565d1e717538d1ce18b35a85adb24d5161c94776afd8ae37d86ad7ff675"
+  },
+  {
+   "file": "stageC1_opaque_sphere_control_camera_higher_order_reference_vs_coarse_spr_and_uniform_refined_table_readouts_block_error_maps.png",
+   "caption": "Fixture O: camera HIGH (R1 events >= 3) of the complete estimator and the readouts of the physical oracle tables (mean of the two replica / camera-seed pairs), 8 x 8 block means; bottom: block absolute errors on the batch-wide error scale (noise included). SPR uses its own camera run (same physics, independent seeds).",
+   "sha256": "64139f60b68054219da389c241a5ac4045beaa7b3dcca35229c3d723901c81e5"
+  },
+  {
+   "file": "stageC1_oracle_table_representation_error_by_roi_coarse_spr_uniform_refined_glass_vs_opaque_bars.png",
+   "caption": "Debiased block-level relative RMS of the oracle table readouts against the camera HIGH (two independent table replicas x two camera seeds), whiskers 2 SE (bootstrap over blocks); dashed: the 5 % tolerance. Bottom: the part read from tables of the dielectric outer surface (glass fixture only; \"not material\" where that part is below 1 % of the ROI HIGH). The axis is capped at 0.6; an off-scale bar carries its value and 2 SE as text.",
+   "sha256": "ca1c50b21a006779199abd3d6ee1be45052c1f4add47d6a7d031388963456381"
+  },
+  {
+   "file": "stageC2_existing_ecro_factorization_fixed_geometry_fit_heldout_light_field_error_by_region_and_variant_bars.png",
+   "caption": "Free per-patch ECRO factors fitted at the fixture geometry on 128 lights, evaluated on 32 held-out lights (field level, debiased with two target replicas, max over seeds): full = single + global terms, local / global = component diagnostics (one seed), exc = with the analytic excursion operator on the glass patches (ECRO layout, only if triggered). The existing-factorization verdict uses the ECRO layout; the SPR panels (only when Stage C1 selected SPR) decide Stage D admission. Dashed: tolerance.",
+   "sha256": "4b4ac437e1221a8942fbb1601dd615c732a0550a5824672a0572a119a8418879"
+  },
+  {
+   "file": "stageC2_camera_check_heldout_lights_fitted_factors_vs_oracle_tables_receiver_bars.png",
+   "caption": "Camera readouts of the held-out lights 128-131: the physical oracle tables and the fitted factors against the camera HIGH (debiased, whiskers 2 SE). The rule compares the fit with the oracle of the same layout.",
+   "sha256": "b8524d29ee317c7cad79bd98d6701ea4a667ec05e72aa218890bbca9468da5fd"
+  },
+  {
+   "file": "stageC2_source_encoding_exc_operator_vs_probed_first_event_glass_radiance_per_light_dots.png",
+   "caption": "Source-encoding diagnostic: the analytic excursion operator applied to the bin-averaged direct irradiance s of the glass patches against the independently probed first-event outgoing radiance F1, per light.",
+   "sha256": "95d8001fe19525267d4a59862b09d8eaea5de78faf3917fed80eac0b9af6b8a0"
+  },
+  {
+   "file": "stageC2_factor_fit_training_loss_per_fixture_variant_and_seed_lines.png",
+   "caption": "Stage C2 fit loss (1,000-step means; Adam, warm-up then cosine decay of the learning rate to 1e-4). Thin lines: seed 2, drawn over seed 1 (thick) of the same variant and colour. Dashed: the step-doubling convergence control (seed 1 at half the steps, its own cosine schedule). The last / previous 1,000-step test is weak at the end of a cosine schedule; the verdict also uses the held-out error ratio of the full and half step budgets (stageC2.json step_doubling).",
+   "sha256": "5e274705172118ea82aa7ebfcc8702c91484433c39e32531068602fd629f580a"
+  }
+ ],
+ "figures_skipped": [],
+ "figure_scales": {
+  "exposure": 0.3339814950078127,
+  "missing_max": 180.0,
+  "unreach_max": 1.5664843851329455,
+  "high_map_max": 3.690806654989814,
+  "high_block_err_max": 0.4771520724752918,
+  "high_level_max": 1.3242165662813932,
+  "high_change_max": 1.0
+ },
+ "note": "Development runs (devrun, devchain, probes) are not evidence; their disclosures are in the protocol (development_runs).",
+ "index_html_sha256": "ec17b4011f0dd13ce495cbad490cfba573703d80391f3cbb191756ef2178ee07",
+ "index_pdf_sha256": "0b4086a302c2b0487bd7d5a59c9a264bbff8ac746aeb41324a720074d13639d3"
+}

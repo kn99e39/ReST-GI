@@ -1,0 +1,45 @@
+{
+ "labels": {
+  "optical": "CONDITIONAL",
+  "H_MAP": "CONDITIONAL",
+  "H_MAP_practical": "NOT_SUPPORTED",
+  "input": "CONDITIONAL",
+  "output": "CONDITIONAL",
+  "H_EFF": "CONDITIONAL",
+  "H_REUSE": "SUPPORTED",
+  "H_COMPOSE": "SUPPORTED",
+  "lens": "INCONCLUSIVE",
+  "rough": "NOT_RUN",
+  "ecro_compatibility": "NOT_RUN",
+  "learned_integration": "NOT_RUN"
+ },
+ "phase1": {
+  "demonstrated": false,
+  "failing": [
+   "optical",
+   "H_MAP",
+   "H_MAP_practical",
+   "H_EFF",
+   "lens"
+  ],
+  "blockers": [
+   "computational cost",
+   "external-field sufficiency (compressed map with a practical field)",
+   "optical representation",
+   "unresolved physical evidence (lens)"
+  ],
+  "not_run": [],
+  "relocations": [
+   "external room field refined to level 8 (sub-cells of the 25 cm ECRO cells)",
+   "through-lens receivers need refined room cells"
+  ],
+  "caveats": []
+ },
+ "stops": [],
+ "regime": {
+  "dev": false,
+  "scale": 1,
+  "seeds_ok": true,
+  "mismatch": []
+ }
+}

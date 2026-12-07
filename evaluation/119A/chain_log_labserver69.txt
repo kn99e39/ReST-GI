@@ -1,0 +1,281 @@
+2026-12-04 19:24:24 START root=/home/nd/rest_d01/primary scale=1 dev=0 commit=42ffdff954553bbc254206aec0dedc38426ec5d0 host=localhost.localdomain
+2026-12-04 19:24:25 env: mitsuba 3.5.1 drjit 0.4.6 torch 2.3.1+cu121 numpy 1.26.4 gpu: NVIDIA GeForce RTX 3090, 550.54.15
+2026-12-04 19:24:25 D01 environment: D01_LOOP_RECORD=1 D01_VARIANT=cuda_ad_rgb 
+2026-12-04 19:24:25 stage A plan
+A 182
+2026-12-04 19:24:25 stage A run nproc=4
+2026-12-04 20:33:23 stage A done
+/home/nd/NeuralShaderDemo/external/8dna26/.venv/lib/python3.10/site-packages/numpy/lib/nanfunctions.py:1879: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+{
+ "references_qualified": {
+  "S_V0": true,
+  "R_V0": true,
+  "O_V0": true,
+  "M_V0": true,
+  "N_V0": true,
+  "L_V0": true,
+  "S_moved_V0": true,
+  "O_moved_V0": true,
+  "S_V1": true,
+  "R_V1": true
+ },
+ "Q_qualified": {
+  "S_V0": true,
+  "R_V0": true,
+  "O_V0": true,
+  "M_V0": true,
+  "N_V0": true,
+  "L_V0": true,
+  "S_moved_V0": true,
+  "O_moved_V0": true,
+  "S_V1": true,
+  "R_V1": true
+ },
+ "B_emulation_ok": {
+  "S_V0": true,
+  "R_V0": true,
+  "O_V0": true,
+  "M_V0": true,
+  "N_V0": true,
+  "L_V0": true,
+  "S_moved_V0": true,
+  "O_moved_V0": true,
+  "S_V1": true,
+  "R_V1": true
+ },
+ "accounting_identity_ok": {
+  "S_V0": true,
+  "R_V0": true,
+  "O_V0": true,
+  "M_V0": true,
+  "N_V0": true,
+  "L_V0": true,
+  "S_moved_V0": true,
+  "O_moved_V0": true,
+  "S_V1": true,
+  "R_V1": true
+ },
+ "address_consistent": {
+  "S_V0": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "R_V0": {
+   "R0": false,
+   "R1": false,
+   "R1x": true
+  },
+  "O_V0": {
+   "R0": true,
+   "R1": true,
+   "R1x": true
+  },
+  "M_V0": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "N_V0": {
+   "R0": true,
+   "R1": true,
+   "R1x": true
+  },
+  "L_V0": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "S_moved_V0": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "O_moved_V0": {
+   "R0": true,
+   "R1": true,
+   "R1x": true
+  },
+  "S_V1": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "R_V1": {
+   "R0": false,
+   "R1": false,
+   "R1x": true
+  }
+ },
+ "null_interface_total_invariant": {
+  "object": true,
+  "floor_caustic": true,
+  "floor_near": true,
+  "floor_far": true,
+  "walls": true,
+  "ceiling": true,
+  "receiver": true
+ },
+ "null_interface_R1_ownership_shift_flag": {
+  "object": true,
+  "floor_caustic": true,
+  "floor_near": true,
+  "floor_far": true,
+  "walls": false,
+  "ceiling": false,
+  "receiver": true
+ },
+ "C0": {
+  "material_HIGH": true,
+  "measurable_dmed_HIGH": true,
+  "measurable_edit_response": true,
+  "workload_qualified": true
+ }
+}
+2026-12-04 20:33:33 A decisions: {'material_HIGH': True, 'measurable_dmed_HIGH': True, 'measurable_edit_response': True, 'workload_qualified': True}
+{"energy_passive": true, "eta2_factor_ok": true, "reciprocity_ok": true, "smooth_limit_ok": true, "ok": true}
+{
+ "snell_max_rad": 1.6204590788573142e-06,
+ "transmit_dir_opposite_side": true,
+ "transmit_weight_vs_1_over_eta2": 2.9802322387695312e-08,
+ "reflect_is_mirror": 2.8724027489879234e-08,
+ "fresnel_pdf_vs_closed_form": 1.0438041975202594e-07,
+ "R_plus_T": 0.0,
+ "TIR_critical_rad": 0.7297276562269663,
+ "TIR_correct": true,
+ "ior1_passthrough_dir_err": 1.9334572161355812e-07,
+ "ior1_weight_err": 0.0,
+ "ok": true
+}
+2026-12-04 20:33:34 B tests done
+2026-12-04 20:33:34 stage C1 plan
+C1 20
+2026-12-04 20:33:34 stage C1 run nproc=4
+2026-12-04 20:36:02 stage C1 done
+2026-12-04 20:36:02 stage C1ro plan
+C1ro 10
+2026-12-04 20:36:02 stage C1ro run nproc=4
+2026-12-04 20:38:44 stage C1ro done
+/home/nd/NeuralShaderDemo/external/8dna26/.venv/lib/python3.10/site-packages/numpy/lib/nanfunctions.py:1879: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+{
+ "coarse_S_receiver_verdict": "PRECISION_LIMITED",
+ "coarse_O_receiver_verdict": "ADEQUATE",
+ "refined_S_receiver_verdict": "ADEQUATE",
+ "refined_O_receiver_verdict": "ADEQUATE",
+ "spr_S_receiver_verdict": "ADEQUATE",
+ "spr_O_receiver_verdict": "ADEQUATE",
+ "coarse_S_receiver_parity": false,
+ "glass_surface_table_verdict_coarse": "INADEQUATE",
+ "refined_S_receiver_parity": true,
+ "glass_surface_table_verdict_refined": "INADEQUATE",
+ "spr_S_receiver_parity": true,
+ "glass_surface_table_verdict_spr": "INADEQUATE",
+ "stale_ratio_receiver": 1.852507158496576,
+ "stale_distinguishable": false,
+ "layout": "spr",
+ "extension_used": "SPR",
+ "C1_admits_D": true,
+ "C1_boundary": null
+}
+2026-12-04 20:38:51 C1 layout: spr
+2026-12-04 20:38:51 stage C2data plan
+C2data 160
+2026-12-04 20:38:51 stage C2data run nproc=4
+2026-12-04 22:12:05 stage C2data done
+2026-12-04 22:12:05 stage C2fit plan
+C2fit 17
+2026-12-04 22:12:05 stage C2fit run nproc=4
+2026-12-04 23:24:27 stage C2fit done
+{
+ "layout": "spr",
+ "O_full_ok": true,
+ "S_full_ok": false,
+ "EXC_needed": true,
+ "EXC_trigger": true,
+ "EXC_admitted": false,
+ "Os_full_ok": true,
+ "Ss_full_ok": false,
+ "boundary_two_extensions": false,
+ "source_encoding": "NOT SUPPORTED",
+ "image_full_S_ok": null,
+ "image_full_O_ok": null,
+ "D_use_exc": false,
+ "C2_admits_D": false,
+ "C2_boundary": "factorization on the SPR layout"
+}
+2026-12-04 23:24:27 EXC triggered (ECRO layout)
+2026-12-04 23:24:27 stage C2exc plan
+C2exc 3
+2026-12-04 23:24:27 stage C2exc run nproc=3
+2026-12-04 23:34:53 stage C2exc done
+{
+ "layout": "spr",
+ "O_full_ok": true,
+ "S_full_ok": false,
+ "EXC_needed": true,
+ "EXC_trigger": true,
+ "EXC_admitted": false,
+ "Os_full_ok": true,
+ "Ss_full_ok": false,
+ "boundary_two_extensions": false,
+ "source_encoding": "NOT SUPPORTED",
+ "image_full_S_ok": null,
+ "image_full_O_ok": null,
+ "D_use_exc": false,
+ "C2_admits_D": false,
+ "C2_boundary": "factorization on the SPR layout"
+}
+2026-12-04 23:34:53 stage C2ro plan
+C2ro 40
+2026-12-04 23:34:53 stage C2ro run nproc=4
+2026-12-04 23:40:32 stage C2ro done
+{
+ "layout": "spr",
+ "O_full_ok": true,
+ "S_full_ok": false,
+ "EXC_needed": true,
+ "EXC_trigger": true,
+ "EXC_admitted": false,
+ "Os_full_ok": true,
+ "Ss_full_ok": false,
+ "boundary_two_extensions": false,
+ "source_encoding": "NOT SUPPORTED",
+ "image_full_S_ok": true,
+ "image_full_O_ok": true,
+ "image_exc_S_ok": true,
+ "image_spr_S_ok": false,
+ "image_spr_O_ok": true,
+ "D_use_exc": false,
+ "C2_admits_D": false,
+ "C2_boundary": "factorization on the SPR layout"
+}
+2026-12-04 23:40:44 Stage D admitted: 0
+2026-12-04 23:40:44 STOP D: not admitted by the frozen C1 / C2 rules
+{
+ "amendment1": {
+  "complete_physical_target_construction": "SUPPORTED",
+  "physical_LOW": "SUPPORTED",
+  "interface_event_ownership": "SUPPORTED",
+  "existing_HIGH_output_representation": "CONDITIONAL",
+  "existing_factorization_and_source_encoding": "INCONCLUSIVE",
+  "learned_dielectric_HIGH": "NOT_RUN",
+  "dynamic_frozen_weight_reuse": "NOT_RUN",
+  "runtime_viability": "NOT EVALUABLE"
+ },
+ "brief": {
+  "physical_estimator_coverage": "SUPPORTED",
+  "camera_side_dielectric_correctness": "SUPPORTED",
+  "dielectric_interface_semantics": "SUPPORTED",
+  "LOW_HIGH_ownership_compatibility": "SUPPORTED",
+  "physical_representation_adequacy": "CONDITIONAL",
+  "transmitted_indirect_illumination": "NOT_RUN",
+  "caustic_representation": "NOT SUPPORTED",
+  "learned_feasibility": "NOT_RUN",
+  "dynamic_geometry_reuse": "NOT_RUN",
+  "opaque_fidelity_retention": "NOT_RUN",
+  "practical_runtime_viability": "NOT EVALUABLE"
+ }
+}
+2026-12-04 23:40:44 ALLDONE

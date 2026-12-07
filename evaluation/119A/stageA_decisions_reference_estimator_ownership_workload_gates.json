@@ -1,0 +1,126 @@
+{
+ "references_qualified": {
+  "S_V0": true,
+  "R_V0": true,
+  "O_V0": true,
+  "M_V0": true,
+  "N_V0": true,
+  "L_V0": true,
+  "S_moved_V0": true,
+  "O_moved_V0": true,
+  "S_V1": true,
+  "R_V1": true
+ },
+ "Q_qualified": {
+  "S_V0": true,
+  "R_V0": true,
+  "O_V0": true,
+  "M_V0": true,
+  "N_V0": true,
+  "L_V0": true,
+  "S_moved_V0": true,
+  "O_moved_V0": true,
+  "S_V1": true,
+  "R_V1": true
+ },
+ "B_emulation_ok": {
+  "S_V0": true,
+  "R_V0": true,
+  "O_V0": true,
+  "M_V0": true,
+  "N_V0": true,
+  "L_V0": true,
+  "S_moved_V0": true,
+  "O_moved_V0": true,
+  "S_V1": true,
+  "R_V1": true
+ },
+ "accounting_identity_ok": {
+  "S_V0": true,
+  "R_V0": true,
+  "O_V0": true,
+  "M_V0": true,
+  "N_V0": true,
+  "L_V0": true,
+  "S_moved_V0": true,
+  "O_moved_V0": true,
+  "S_V1": true,
+  "R_V1": true
+ },
+ "address_consistent": {
+  "S_V0": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "R_V0": {
+   "R0": false,
+   "R1": false,
+   "R1x": true
+  },
+  "O_V0": {
+   "R0": true,
+   "R1": true,
+   "R1x": true
+  },
+  "M_V0": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "N_V0": {
+   "R0": true,
+   "R1": true,
+   "R1x": true
+  },
+  "L_V0": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "S_moved_V0": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "O_moved_V0": {
+   "R0": true,
+   "R1": true,
+   "R1x": true
+  },
+  "S_V1": {
+   "R0": false,
+   "R1": true,
+   "R1x": true
+  },
+  "R_V1": {
+   "R0": false,
+   "R1": false,
+   "R1x": true
+  }
+ },
+ "null_interface_total_invariant": {
+  "object": true,
+  "floor_caustic": true,
+  "floor_near": true,
+  "floor_far": true,
+  "walls": true,
+  "ceiling": true,
+  "receiver": true
+ },
+ "null_interface_R1_ownership_shift_flag": {
+  "object": true,
+  "floor_caustic": true,
+  "floor_near": true,
+  "floor_far": true,
+  "walls": false,
+  "ceiling": false,
+  "receiver": true
+ },
+ "C0": {
+  "material_HIGH": true,
+  "measurable_dmed_HIGH": true,
+  "measurable_edit_response": true,
+  "workload_qualified": true
+ }
+}

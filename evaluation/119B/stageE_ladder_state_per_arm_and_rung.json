@@ -1,0 +1,748 @@
+{
+ "tol": {
+  "all": 0.05131259259077384,
+  "room": 0.05061015493635467,
+  "glass": 0.1,
+  "O_heldout": {
+   "all": 0.03131259259077383,
+   "room": 0.03061015493635467
+  }
+ },
+ "scale": 1,
+ "arms": [
+  "S:full",
+  "S:exc1a",
+  "S:exc",
+  "O:full",
+  "S:orc1a",
+  "S:x1a",
+  "S:fine1a"
+ ],
+ "why": {
+  "x1a": "Stage C measure / realisation main effect 0.2217 >= 0.02",
+  "fine1a": "Stage C deployable encoding spr_m16 (confirmed on chain set 2)"
+ },
+ "why_not": {
+  "orcF": "orc1a glass FAIL_generalization at its last rung (80k): orcF needs FAIL_capacity in the glass region",
+  "orcXs": "orcF not run (orcXs needs a final orcF PASS)",
+  "orcFG": "orcF not run (orcFG / O fullG need a final orcF failure)",
+  "fullG": "orcF not run (orcFG / O fullG need a final orcF failure)",
+  "excg": "locality_necessity = True; orc1a FAIL_generalization at 80k (all, room, glass: FAIL_generalization): excg / orcg need the locality necessity and a final orc1a FAIL_capacity",
+  "orcg": "locality_necessity = True; orc1a FAIL_generalization at 80k (all, room, glass: FAIL_generalization): excg / orcg need the locality necessity and a final orc1a FAIL_capacity"
+ },
+ "status": {
+  "S:full": {
+   "rungs_complete": [
+    20000,
+    40000,
+    80000
+   ],
+   "heldout_20k": {
+    "all": [
+     0.12707768614096854,
+     0.12175880747136891
+    ],
+    "room": [
+     0.10219673269669044,
+     0.10001139200357893
+    ],
+    "glass": [
+     0.18689205132255643,
+     0.1752218087195587
+    ]
+   },
+   "regions_failing_at_20k": [
+    "all",
+    "room",
+    "glass"
+   ],
+   "pass_at_20k": false,
+   "status": "FAIL_generalization",
+   "last_rung": 80000,
+   "regions": {
+    "all": {
+     "class": "FAIL_generalization",
+     "tol": 0.05131259259077384,
+     "heldout": [
+      0.11552169928505761,
+      0.11263080939413571
+     ],
+     "train": [
+      0.04724984825091129,
+      0.04678611309101692
+     ],
+     "ratio_train": [
+      0.7988904601552622,
+      0.8164842908938197
+     ],
+     "ratio_heldout": [
+      1.0098162597459508,
+      1.0333385970427553
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.005781779781843799
+    },
+    "room": {
+     "class": "FAIL_generalization",
+     "tol": 0.05061015493635467,
+     "heldout": [
+      0.09381204826804344,
+      0.09227577551546318
+     ],
+     "train": [
+      0.027641315994678898,
+      0.026439707707404184
+     ],
+     "ratio_train": [
+      0.6892597814481292,
+      0.7615744445008981
+     ],
+     "ratio_heldout": [
+      1.0360495641138059,
+      1.0722836237708895
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.005
+    },
+    "glass": {
+     "class": "FAIL_generalization",
+     "tol": 0.1,
+     "heldout": [
+      0.16824486967014662,
+      0.16253177710521233
+     ],
+     "train": [
+      0.08442818530573314,
+      0.08459180483783439
+     ],
+     "ratio_train": [
+      0.8529348628391249,
+      0.8371031016314041
+     ],
+     "ratio_heldout": [
+      0.9849279817971509,
+      0.9963250379833392
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.011426185129868593
+    }
+   },
+   "next_rung": null,
+   "final": true,
+   "at_cap": true,
+   "undecided_regions": []
+  },
+  "S:exc1a": {
+   "rungs_complete": [
+    20000,
+    40000,
+    80000
+   ],
+   "heldout_20k": {
+    "all": [
+     0.12289977553090235,
+     0.12978550699867025
+    ],
+    "room": [
+     0.09486652933868586,
+     0.10155120636492349
+    ],
+    "glass": [
+     0.18762066984951278,
+     0.19582374729397217
+    ]
+   },
+   "regions_failing_at_20k": [
+    "all",
+    "room",
+    "glass"
+   ],
+   "pass_at_20k": false,
+   "status": "FAIL_generalization",
+   "last_rung": 80000,
+   "regions": {
+    "all": {
+     "class": "FAIL_generalization",
+     "tol": 0.05131259259077384,
+     "heldout": [
+      0.10798652711735976,
+      0.12846353663015095
+     ],
+     "train": [
+      0.04856693169769735,
+      0.04949674901241533
+     ],
+     "ratio_train": [
+      0.8186749736687501,
+      0.7972920063291765
+     ],
+     "ratio_heldout": [
+      0.9954224837497017,
+      1.0797233853372636
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.04095401902558238
+    },
+    "room": {
+     "class": "UNDECIDED",
+     "tol": 0.05061015493635467,
+     "heldout": [
+      0.08409392567948074,
+      0.10644608145921568
+     ],
+     "train": [
+      0.031206064957075386,
+      0.03293325196416194
+     ],
+     "ratio_train": [
+      0.7428086405582073,
+      0.7210180411347897
+     ],
+     "ratio_heldout": [
+      1.012205062973791,
+      1.114272524235176
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.044704311559469884,
+     "undecided_reason": "not converged (training ratio < 0.90 on a seed)"
+    },
+    "glass": {
+     "class": "FAIL_generalization",
+     "tol": 0.1,
+     "heldout": [
+      0.16361371114466897,
+      0.1831117043010608
+     ],
+     "train": [
+      0.0835206225858816,
+      0.08367519029862905
+     ],
+     "ratio_train": [
+      0.8629206640350179,
+      0.847530883547917
+     ],
+     "ratio_heldout": [
+      0.9814861880459609,
+      1.0448247570984563
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.03899598631278367
+    }
+   },
+   "next_rung": null,
+   "final": true,
+   "at_cap": true,
+   "undecided_regions": [
+    "room"
+   ]
+  },
+  "S:exc": {
+   "rungs_complete": [
+    20000,
+    40000,
+    80000
+   ],
+   "heldout_20k": {
+    "all": [
+     0.10035203858042968,
+     0.095338167105067
+    ],
+    "room": [
+     0.07923119846495054,
+     0.07584293285979508
+    ],
+    "glass": [
+     0.1501906420975525,
+     0.14168892674771658
+    ]
+   },
+   "regions_failing_at_20k": [
+    "all",
+    "room",
+    "glass"
+   ],
+   "pass_at_20k": false,
+   "status": "FAIL_generalization",
+   "last_rung": 80000,
+   "regions": {
+    "all": {
+     "class": "FAIL_generalization",
+     "tol": 0.05131259259077384,
+     "heldout": [
+      0.08938972943923922,
+      0.08846718411333847
+     ],
+     "train": [
+      0.04656286130837955,
+      0.0467935096892521
+     ],
+     "ratio_train": [
+      0.8327709725552112,
+      0.8583967932697735
+     ],
+     "ratio_heldout": [
+      1.0041816677641893,
+      1.0271332208800965
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.005
+    },
+    "room": {
+     "class": "FAIL_generalization",
+     "tol": 0.05061015493635467,
+     "heldout": [
+      0.07297692201832012,
+      0.073118033958306
+     ],
+     "train": [
+      0.027709214984471257,
+      0.028441990975519343
+     ],
+     "ratio_train": [
+      0.7318132329896682,
+      0.7992397453789388
+     ],
+     "ratio_heldout": [
+      1.023763740481963,
+      1.0576355272205609
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.005
+    },
+    "glass": {
+     "class": "FAIL_generalization",
+     "tol": 0.1,
+     "heldout": [
+      0.12947420222969536,
+      0.12645730494807
+     ],
+     "train": [
+      0.082681862174353,
+      0.08241623780818079
+     ],
+     "ratio_train": [
+      0.8829496094259152,
+      0.8858157517032945
+     ],
+     "ratio_heldout": [
+      0.9848577949812876,
+      0.9964338503367108
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.006033794563250705
+    }
+   },
+   "next_rung": null,
+   "final": true,
+   "at_cap": true,
+   "undecided_regions": []
+  },
+  "O:full": {
+   "rungs_complete": [
+    20000,
+    40000
+   ],
+   "heldout_20k": {
+    "all": [
+     0.028914338920506488,
+     0.02816822253569635
+    ],
+    "room": [
+     0.028320780531088028,
+     0.027586326584099912
+    ]
+   },
+   "regions_failing_at_20k": [],
+   "pass_at_20k": true,
+   "status": "PASS",
+   "last_rung": 40000,
+   "regions": {
+    "all": {
+     "class": "PASS",
+     "tol": 0.05131259259077384,
+     "heldout": [
+      0.03131259259077383,
+      0.030540462376652987
+     ],
+     "train": [
+      0.0,
+      0.0
+     ],
+     "ratio_train": [
+      0.0,
+      0.0
+     ],
+     "ratio_heldout": [
+      1.0829434031627285,
+      1.0842168808468622
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.005
+    },
+    "room": {
+     "class": "PASS",
+     "tol": 0.05061015493635467,
+     "heldout": [
+      0.03061015493635467,
+      0.029824752891767937
+     ],
+     "train": [
+      0.0,
+      0.0
+     ],
+     "ratio_train": [
+      0.0,
+      0.0
+     ],
+     "ratio_heldout": [
+      1.080837263745382,
+      1.0811426016017007
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.005
+    }
+   },
+   "next_rung": null,
+   "final": true,
+   "at_cap": false,
+   "undecided_regions": []
+  },
+  "S:orc1a": {
+   "rungs_complete": [
+    20000,
+    40000,
+    80000
+   ],
+   "heldout_20k": {
+    "all": [
+     0.10716860315977135,
+     0.11514086545665396
+    ],
+    "room": [
+     0.07141152951012907,
+     0.08295904414231917
+    ],
+    "glass": [
+     0.18029616561556971,
+     0.18505445725168287
+    ]
+   },
+   "regions_failing_at_20k": [
+    "all",
+    "room",
+    "glass"
+   ],
+   "pass_at_20k": false,
+   "status": "FAIL_generalization",
+   "last_rung": 80000,
+   "regions": {
+    "all": {
+     "class": "FAIL_generalization",
+     "tol": 0.05131259259077384,
+     "heldout": [
+      0.12294697428707684,
+      0.10985886033221322
+     ],
+     "train": [
+      0.044307455756840614,
+      0.044638720563070236
+     ],
+     "ratio_train": [
+      0.8405468156915658,
+      0.8357998766036455
+     ],
+     "ratio_heldout": [
+      1.1035388708107674,
+      0.9977915294085233
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.026176227909727234
+    },
+    "room": {
+     "class": "FAIL_generalization",
+     "tol": 0.05061015493635467,
+     "heldout": [
+      0.09328935927613466,
+      0.08310984899494425
+     ],
+     "train": [
+      0.023835513811773797,
+      0.023306358125824652
+     ],
+     "ratio_train": [
+      0.8003720392997388,
+      0.7714702284014479
+     ],
+     "ratio_heldout": [
+      1.1701146409929892,
+      0.9959379677498764
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.020359020562380814
+    },
+    "glass": {
+     "class": "FAIL_generalization",
+     "tol": 0.1,
+     "heldout": [
+      0.19033721407931203,
+      0.17047516015818945
+     ],
+     "train": [
+      0.08132488625110065,
+      0.082611072410448
+     ],
+     "ratio_train": [
+      0.8532131171966403,
+      0.8557559542014307
+     ],
+     "ratio_heldout": [
+      1.0582457789051332,
+      0.9992490047289918
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.03972410784224517
+    }
+   },
+   "next_rung": null,
+   "final": true,
+   "at_cap": true,
+   "undecided_regions": []
+  },
+  "S:x1a": {
+   "rungs_complete": [
+    20000,
+    40000,
+    80000
+   ],
+   "heldout_20k": {
+    "all": [
+     0.11862753982940534,
+     0.12869912843579576
+    ],
+    "room": [
+     0.0900552861707758,
+     0.0999743353545049
+    ],
+    "glass": [
+     0.18358010955916734,
+     0.19541705935037923
+    ]
+   },
+   "regions_failing_at_20k": [
+    "all",
+    "room",
+    "glass"
+   ],
+   "pass_at_20k": false,
+   "status": "FAIL_generalization",
+   "last_rung": 80000,
+   "regions": {
+    "all": {
+     "class": "FAIL_generalization",
+     "tol": 0.05131259259077384,
+     "heldout": [
+      0.11076676977373696,
+      0.12817996885770488
+     ],
+     "train": [
+      0.047204980925297825,
+      0.04700376184243954
+     ],
+     "ratio_train": [
+      0.7824568345640617,
+      0.79417063461349
+     ],
+     "ratio_heldout": [
+      1.000615187883197,
+      1.056714734637522
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.03482639816793584
+    },
+    "room": {
+     "class": "FAIL_generalization",
+     "tol": 0.05061015493635467,
+     "heldout": [
+      0.08484036320594816,
+      0.10138754772582835
+     ],
+     "train": [
+      0.028312636671887326,
+      0.028424776953592516
+     ],
+     "ratio_train": [
+      0.6642066089445494,
+      0.6882270801352813
+     ],
+     "ratio_heldout": [
+      0.9984343161776855,
+      1.092987942376513
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.033094369039760374
+    },
+    "glass": {
+     "class": "FAIL_generalization",
+     "tol": 0.1,
+     "heldout": [
+      0.17019021485160377,
+      0.1915166122912623
+     ],
+     "train": [
+      0.08357349014297202,
+      0.0829527878097938
+     ],
+     "ratio_train": [
+      0.8478756037494489,
+      0.851336714323283
+     ],
+     "ratio_heldout": [
+      1.002410043694979,
+      1.026264274194398
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.04265279487931706
+    }
+   },
+   "next_rung": null,
+   "final": true,
+   "at_cap": true,
+   "undecided_regions": []
+  },
+  "S:fine1a": {
+   "rungs_complete": [
+    20000,
+    40000,
+    80000
+   ],
+   "heldout_20k": {
+    "all": [
+     0.10638713786344506,
+     0.11816989090702082
+    ],
+    "room": [
+     0.07118691638615016,
+     0.08514310574109792
+    ],
+    "glass": [
+     0.17859412739640107,
+     0.18992027570533487
+    ]
+   },
+   "regions_failing_at_20k": [
+    "all",
+    "room",
+    "glass"
+   ],
+   "pass_at_20k": false,
+   "status": "FAIL_generalization",
+   "last_rung": 80000,
+   "regions": {
+    "all": {
+     "class": "FAIL_generalization",
+     "tol": 0.05131259259077384,
+     "heldout": [
+      0.10574797839117075,
+      0.12431270984977555
+     ],
+     "train": [
+      0.04464489105792626,
+      0.044717386160019086
+     ],
+     "ratio_train": [
+      0.8433903687215162,
+      0.8282452427961214
+     ],
+     "ratio_heldout": [
+      1.099531482742764,
+      1.0096085969026372
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.03712946291720959
+    },
+    "room": {
+     "class": "FAIL_generalization",
+     "tol": 0.05061015493635467,
+     "heldout": [
+      0.07962659993353702,
+      0.09875996079063062
+     ],
+     "train": [
+      0.023701973880689883,
+      0.023666453552835316
+     ],
+     "ratio_train": [
+      0.7987708529470389,
+      0.7438834930588797
+     ],
+     "ratio_heldout": [
+      1.1615594760913626,
+      1.0457906741926757
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.03826672171418721
+    },
+    "glass": {
+     "class": "FAIL_generalization",
+     "tol": 0.1,
+     "heldout": [
+      0.16469269558383762,
+      0.18498353820741734
+     ],
+     "train": [
+      0.08224949322603738,
+      0.08245400798202959
+     ],
+     "ratio_train": [
+      0.8571255531816844,
+      0.8569292126511985
+     ],
+     "ratio_heldout": [
+      1.0580272568657838,
+      0.9788624381365479
+     ],
+     "converged_train": false,
+     "delta_train": 0.005,
+     "delta_heldout": 0.04058168524715944
+    }
+   },
+   "next_rung": null,
+   "final": true,
+   "at_cap": true,
+   "undecided_regions": []
+  }
+ },
+ "final_tags": [
+  "S_full_s1_k80",
+  "S_full_s2_k80",
+  "S_exc1a_s1_k80",
+  "S_exc1a_s2_k80",
+  "S_exc_s1_k80",
+  "S_exc_s2_k80",
+  "S_orc1a_s1_k80",
+  "S_orc1a_s2_k80",
+  "S_x1a_s1_k80",
+  "S_x1a_s2_k80",
+  "S_fine1a_s1_k80",
+  "S_fine1a_s2_k80"
+ ]
+}

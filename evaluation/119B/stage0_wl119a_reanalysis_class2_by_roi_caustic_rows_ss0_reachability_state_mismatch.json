@@ -1,0 +1,1605 @@
+{
+ "note": "WL119B Stage 0: re-analysis of existing WL119A data before the freeze (no new evidence)",
+ "class2_by_roi": {
+  "per_roi": {
+   "receiver": {
+    "npix": 59633,
+    "coarse": {
+     "eps": 0.2799125684928422,
+     "se": 0.05907887035557434,
+     "share_of_HIGH": 0.07564140577303101,
+     "energy_ratio": 1.0016694887322255,
+     "verdict": "INADEQUATE",
+     "blocks": 954,
+     "all_classes_eps": 0.07040943546009303,
+     "all_classes_verdict": "PRECISION_LIMITED"
+    },
+    "refined": {
+     "eps": 0.09270133380552621,
+     "se": 0.019899448480393843,
+     "share_of_HIGH": 0.07564140577303101,
+     "energy_ratio": 1.0066918500180237,
+     "verdict": "INADEQUATE",
+     "blocks": 954,
+     "all_classes_eps": 0.02308378424571105,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "spr": {
+     "eps": 0.10217006798086396,
+     "se": 0.025211038896421414,
+     "share_of_HIGH": 0.07591625810733661,
+     "energy_ratio": 1.002153622329064,
+     "verdict": "INADEQUATE",
+     "blocks": 954,
+     "all_classes_eps": 0.026695463499460104,
+     "all_classes_verdict": "ADEQUATE"
+    }
+   },
+   "floor_caustic": {
+    "npix": 221,
+    "coarse": {
+     "eps": 0.4138021045116122,
+     "se": 0.08565198934097569,
+     "share_of_HIGH": 0.8623063779831553,
+     "energy_ratio": 0.79749454209988,
+     "verdict": "INADEQUATE",
+     "blocks": 6,
+     "all_classes_eps": 0.36995427833851896,
+     "all_classes_verdict": "INADEQUATE"
+    },
+    "refined": {
+     "eps": 0.17824754055598088,
+     "se": 0.026109378375106424,
+     "share_of_HIGH": 0.8623063779831553,
+     "energy_ratio": 0.923774614204295,
+     "verdict": "INADEQUATE",
+     "blocks": 6,
+     "all_classes_eps": 0.15926294532072835,
+     "all_classes_verdict": "INADEQUATE"
+    },
+    "spr": {
+     "eps": 0.1912222646669182,
+     "se": 0.04488153692908863,
+     "share_of_HIGH": 0.8625193572877679,
+     "energy_ratio": 0.9220352807729811,
+     "verdict": "INADEQUATE",
+     "blocks": 6,
+     "all_classes_eps": 0.1715428203721312,
+     "all_classes_verdict": "INADEQUATE"
+    }
+   },
+   "floor_near": {
+    "npix": 2705,
+    "coarse": {
+     "eps": 0.15141917936824867,
+     "se": 0.020932194069218344,
+     "share_of_HIGH": 0.45825167757492874,
+     "energy_ratio": 1.0241772580706645,
+     "verdict": "INADEQUATE",
+     "blocks": 56,
+     "all_classes_eps": 0.09130550683281408,
+     "all_classes_verdict": "INADEQUATE"
+    },
+    "refined": {
+     "eps": 0.03822139804390025,
+     "se": 0.008115149311122305,
+     "share_of_HIGH": 0.45825167757492874,
+     "energy_ratio": 1.0292848697678856,
+     "verdict": "ADEQUATE",
+     "blocks": 56,
+     "all_classes_eps": 0.023065053019219912,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "spr": {
+     "eps": 0.02910062579761956,
+     "se": 0.005385994859501701,
+     "share_of_HIGH": 0.4586697557902263,
+     "energy_ratio": 1.0241226168271627,
+     "verdict": "ADEQUATE",
+     "blocks": 56,
+     "all_classes_eps": 0.018047156808208984,
+     "all_classes_verdict": "ADEQUATE"
+    }
+   },
+   "floor_far": {
+    "npix": 22412,
+    "coarse": {
+     "eps": 0.07051308011358583,
+     "se": 0.007760277042098506,
+     "share_of_HIGH": 0.08593655876612083,
+     "energy_ratio": 1.0468893819548937,
+     "verdict": "INADEQUATE",
+     "blocks": 378,
+     "all_classes_eps": 0.008572699662910105,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "refined": {
+     "eps": 0.023970176289058984,
+     "se": 0.0025622495617045236,
+     "share_of_HIGH": 0.08593655876612083,
+     "energy_ratio": 1.0073009021560237,
+     "verdict": "ADEQUATE",
+     "blocks": 378,
+     "all_classes_eps": 0.0031266404472832616,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "spr": {
+     "eps": 0.020549219122962106,
+     "se": 0.0024496056333774456,
+     "share_of_HIGH": 0.08608291524992487,
+     "energy_ratio": 1.0027271662669552,
+     "verdict": "ADEQUATE",
+     "blocks": 378,
+     "all_classes_eps": 0.002325287188152052,
+     "all_classes_verdict": "ADEQUATE"
+    }
+   },
+   "walls": {
+    "npix": 32127,
+    "coarse": {
+     "eps": 0.07553921769368141,
+     "se": 0.004313970463643019,
+     "share_of_HIGH": 0.022039705487183286,
+     "energy_ratio": 1.0505038990108702,
+     "verdict": "INADEQUATE",
+     "blocks": 530,
+     "all_classes_eps": 0.007717092045612234,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "refined": {
+     "eps": 0.045330828380817846,
+     "se": 0.005596718794978893,
+     "share_of_HIGH": 0.022039705487183286,
+     "energy_ratio": 1.0229161156590314,
+     "verdict": "ADEQUATE",
+     "blocks": 530,
+     "all_classes_eps": 0.0,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "spr": {
+     "eps": 0.04304739633334809,
+     "se": 0.008260948693806018,
+     "share_of_HIGH": 0.02209438487305983,
+     "energy_ratio": 1.0214969669267409,
+     "verdict": "ADEQUATE",
+     "blocks": 530,
+     "all_classes_eps": 0.0076899821775483716,
+     "all_classes_verdict": "ADEQUATE"
+    }
+   },
+   "ceiling": {
+    "npix": 2168,
+    "coarse": {
+     "eps": 0.20366044037215367,
+     "se": 0.03531744968523426,
+     "share_of_HIGH": 0.025681511155875646,
+     "energy_ratio": 1.1497760264459693,
+     "verdict": "INADEQUATE",
+     "blocks": 51,
+     "all_classes_eps": 0.007355503645003359,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "refined": {
+     "eps": 0.20590222960131854,
+     "se": 0.040143966500621645,
+     "share_of_HIGH": 0.025681511155875646,
+     "energy_ratio": 1.1317384393356642,
+     "verdict": "INADEQUATE",
+     "blocks": 51,
+     "all_classes_eps": 0.0,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "spr": {
+     "eps": 0.1281499765299189,
+     "se": 0.02712426237277521,
+     "share_of_HIGH": 0.026689106649489657,
+     "energy_ratio": 1.1190713399189467,
+     "verdict": "INADEQUATE",
+     "blocks": 51,
+     "all_classes_eps": 0.006979028900254064,
+     "all_classes_verdict": "ADEQUATE"
+    }
+   },
+   "object": {
+    "npix": 2276,
+    "coarse": {
+     "eps": 0.32180318701808275,
+     "se": 0.21315267698068274,
+     "share_of_HIGH": 9.439579016529027e-05,
+     "energy_ratio": 1.1162622636233115,
+     "verdict": "NOT_MATERIAL",
+     "blocks": 40,
+     "all_classes_eps": 0.017106739604715034,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "refined": {
+     "eps": 0.07428518730113265,
+     "se": 0.13237614955908547,
+     "share_of_HIGH": 9.439579016529027e-05,
+     "energy_ratio": 1.0053883672017414,
+     "verdict": "NOT_MATERIAL",
+     "blocks": 40,
+     "all_classes_eps": 0.0,
+     "all_classes_verdict": "ADEQUATE"
+    },
+    "spr": {
+     "eps": 0.1212372849078419,
+     "se": 0.13404602585623052,
+     "share_of_HIGH": 8.289524587545301e-05,
+     "energy_ratio": 1.13734377419105,
+     "verdict": "NOT_MATERIAL",
+     "blocks": 40,
+     "all_classes_eps": 0.01735032241974123,
+     "all_classes_verdict": "ADEQUATE"
+    }
+   }
+  },
+  "rois_with_class2_share_ge_0.01": [
+   "ceiling",
+   "floor_caustic",
+   "floor_far",
+   "floor_near",
+   "receiver",
+   "walls"
+  ],
+  "rule_class_min_share": 0.01
+ },
+ "caustic_rows": {
+  "pooled_all": 0.1005311730355898,
+  "pooled_train": 0.09918355222832823,
+  "pooled_heldout": 0.10593834008208869,
+  "per_light_q10_q50_q90": [
+   0.045394706918119955,
+   0.09137174273502088,
+   0.17967338584917605
+  ],
+  "caustic_radius_m": 0.3
+ },
+ "ss0_admission": {
+  "Ss_s1": {
+   "train": {
+    "all": 0.14998292485172665,
+    "glass": 0.15996179357210216,
+    "room": 0.06453062349302345,
+    "floor_caustic": 0.20140954294022534
+   },
+   "heldout": {
+    "all": 0.22507649409144817,
+    "glass": 0.23687078757036972,
+    "room": 0.13349090721425577,
+    "floor_caustic": 0.26134258568203106
+   },
+   "train_doubling_ratio": {
+    "all": 0.7929460283943073,
+    "glass": 0.7956891074583484,
+    "room": 0.7090447415274193,
+    "floor_caustic": 0.7126504874545071
+   },
+   "train_one_more_doubling": {
+    "all": 0.11892836458813849,
+    "glass": 0.12727985675482253,
+    "room": 0.045755099255214024,
+    "floor_caustic": 0.14353460895434106
+   },
+   "heldout_doubling_ratio": {
+    "all": 0.929760405601128,
+    "glass": 0.9248284196739499,
+    "room": 1.04142965895026,
+    "floor_caustic": 0.7937415173777779
+   },
+   "heldout_one_more_doubling": {
+    "all": 0.20926721243774477,
+    "glass": 0.21906483613562894,
+    "room": 0.1390213899731032,
+    "floor_caustic": 0.20743846051468726
+   }
+  },
+  "Ss_s2": {
+   "train": {
+    "all": 0.150282323644493,
+    "glass": 0.16033712656704577,
+    "room": 0.06383086300380401,
+    "floor_caustic": 0.19924565787991386
+   },
+   "heldout": {
+    "all": 0.2153595031578148,
+    "glass": 0.22779524800472617,
+    "room": 0.11472869770660418,
+    "floor_caustic": 0.23628474665311341
+   }
+  },
+  "Os_s1": {
+   "train": {
+    "all": 0.0035140743465018184,
+    "room": 0.004282656745355339,
+    "floor_caustic": 0.006515468626225389
+   },
+   "heldout": {
+    "all": 0.031026715025314892,
+    "room": 0.031438551789731706,
+    "floor_caustic": 0.016268153249321512
+   },
+   "train_doubling_ratio": {
+    "all": 0.3191373243422556,
+    "room": 0.34644868806973755,
+    "floor_caustic": 0.44298171800715647
+   },
+   "train_one_more_doubling": {
+    "all": 0.0011214722844823507,
+    "room": 0.0014837208108813694,
+    "floor_caustic": 0.0028862334856670506
+   },
+   "heldout_doubling_ratio": {
+    "all": 0.9930153329784945,
+    "room": 0.9750362331755492,
+    "floor_caustic": 0.8492427587065743
+   },
+   "heldout_one_more_doubling": {
+    "all": 0.030810003752091926,
+    "room": 0.030653727113554425,
+    "floor_caustic": 0.013815611344515122
+   }
+  },
+  "Os_s2": {
+   "train": {
+    "all": 0.003523832493415833,
+    "room": 0.004286751968568166,
+    "floor_caustic": 0.006569312170685167
+   },
+   "heldout": {
+    "all": 0.030722076504070737,
+    "room": 0.03107183763919963,
+    "floor_caustic": 0.015492059402567171
+   }
+  },
+  "S_s1": {
+   "train": {
+    "all": 0.07802166668908829,
+    "glass": 0.11783821644427263,
+    "room": 0.06122176869593627,
+    "floor_caustic": 0.19383071936208435
+   },
+   "heldout": {
+    "all": 0.10987416021545132,
+    "glass": 0.16083260971787536,
+    "room": 0.0887808076538919,
+    "floor_caustic": 0.24033406905576346
+   },
+   "train_doubling_ratio": {
+    "all": 0.5710525466452145,
+    "glass": 0.6659274527118745,
+    "room": 0.5019868708421237,
+    "floor_caustic": 0.5030121180761573
+   },
+   "train_one_more_doubling": {
+    "all": 0.044554471456307976,
+    "glass": 0.078471703308845,
+    "room": 0.03073252409509333,
+    "floor_caustic": 0.09749920069454729
+   },
+   "heldout_doubling_ratio": {
+    "all": 0.6857021091696178,
+    "glass": 0.7898999316982268,
+    "room": 0.614379649077065,
+    "floor_caustic": 0.5534364516665355
+   },
+   "heldout_one_more_doubling": {
+    "all": 0.07534094340297548,
+    "glass": 0.12704166743099732,
+    "room": 0.054545121451176515,
+    "floor_caustic": 0.13300963439280186
+   }
+  },
+  "S_s2": {
+   "train": {
+    "all": 0.08359311534992103,
+    "glass": 0.1186195077163201,
+    "room": 0.06973675249932706,
+    "floor_caustic": 0.22097062977305265
+   },
+   "heldout": {
+    "all": 0.11364419289512859,
+    "glass": 0.15718929298134274,
+    "room": 0.09660550569570524,
+    "floor_caustic": 0.27815156853264705
+   }
+  },
+  "O_s1": {
+   "train": {
+    "all": 0.0012609843179122698,
+    "room": 0.0006758526649225599,
+    "floor_caustic": 0.0014107830100655468
+   },
+   "heldout": {
+    "all": 0.027259816768886308,
+    "room": 0.02712173103526913,
+    "floor_caustic": 0.012211154535427586
+   },
+   "train_doubling_ratio": {
+    "all": 0.11811846471428336,
+    "room": 0.06407830508730998,
+    "floor_caustic": 0.10737311922904355
+   },
+   "train_one_more_doubling": {
+    "all": 0.00014894553166058512,
+    "room": 4.330749325697928e-05,
+    "floor_caustic": 0.0001514801723460769
+   },
+   "heldout_doubling_ratio": {
+    "all": 0.9475336224113147,
+    "room": 0.9479929035743955,
+    "floor_caustic": 0.7748315275709464
+   },
+   "heldout_one_more_doubling": {
+    "all": 0.02582959292929154,
+    "room": 0.02571120855408858,
+    "floor_caustic": 0.009461587522090247
+   }
+  },
+  "O_s2": {
+   "train": {
+    "all": 0.00140131860268186,
+    "room": 0.0007927215947718754,
+    "floor_caustic": 0.0014458827499343795
+   },
+   "heldout": {
+    "all": 0.026974807869207168,
+    "room": 0.026828289404475455,
+    "floor_caustic": 0.012284560669931619
+   }
+  },
+  "limits": {
+   "Ss": {
+    "all": 0.05102671502531489,
+    "room": 0.05143855178973171,
+    "glass": 0.1
+   },
+   "S": {
+    "all": 0.05,
+    "room": 0.05,
+    "glass": 0.1
+   }
+  },
+  "Ss_pass_reachable_by_one_more_doubling": {
+   "seed1": {
+    "all": false,
+    "room": false,
+    "glass": false
+   }
+  }
+ },
+ "state_mismatch": {
+  "free_vs_g0_hit_differs_share": 0.053161535600461274,
+  "g0_blocked_rays_explain_difference": 0.0,
+  "per_light_share_all_q10_q50_q90_max": [
+   0.05223672138183093,
+   0.05715651001257819,
+   0.05835522890200732,
+   0.05988547491908384
+  ],
+  "heldout_mean_share_all": 0.056159056684636846,
+  "train_mean_share_all": 0.05593710673691302,
+  "per_light": [
+   {
+    "light": 0,
+    "share_all": 0.04572333483464335,
+    "share_other_g0_spheres": 0.04572333483464335,
+    "share_own_sphere": 0.0,
+    "share_glass_rays": 0.025521856501576044
+   },
+   {
+    "light": 1,
+    "share_all": 0.045632580222375034,
+    "share_other_g0_spheres": 0.045632580222375034,
+    "share_own_sphere": 0.0,
+    "share_glass_rays": 0.026050834297646097
+   },
+   {
+    "light": 2,
+    "share_all": 0.04543548359635465,
+    "share_other_g0_spheres": 0.04543548359635465,
+    "share_own_sphere": 0.0,
+    "share_glass_rays": 0.02650489611203477
+   },
+   {
+    "light": 3,
+    "share_all": 0.0459922306924865,
+    "share_other_g0_spheres": 0.0459922306924865,
+    "share_own_sphere": 0.0,
+    "share_glass_rays": 0.02521860761047287
+   },
+   {
+    "light": 4,
+    "share_all": 0.046279575556521346,
+    "share_other_g0_spheres": 0.046279575556521346,
+    "share_own_sphere": 0.0,
+    "share_glass_rays": 0.027099086285616258
+   },
+   {
+    "light": 5,
+    "share_all": 0.04548619353939672,
+    "share_other_g0_spheres": 0.04548619353939672,
+    "share_own_sphere": 0.0,
+    "share_glass_rays": 0.027580428909808982
+   },
+   {
+    "light": 6,
+    "share_all": 0.04561975023507162,
+    "share_other_g0_spheres": 0.04561975023507162,
+    "share_own_sphere": 0.0,
+    "share_glass_rays": 0.025886813632086263
+   },
+   {
+    "light": 7,
+    "share_all": 0.04721074323344142,
+    "share_other_g0_spheres": 0.04721074323344142,
+    "share_own_sphere": 0.0,
+    "share_glass_rays": 0.025858749004767742
+   },
+   {
+    "light": 8,
+    "share_all": 0.057139961861835974,
+    "share_other_g0_spheres": 0.05155471414245486,
+    "share_own_sphere": 0.005585247719381111,
+    "share_glass_rays": 0.033466275786731364
+   },
+   {
+    "light": 9,
+    "share_all": 0.058166800031184296,
+    "share_other_g0_spheres": 0.052770750948912114,
+    "share_own_sphere": 0.005396049082272184,
+    "share_glass_rays": 0.03255145074179381
+   },
+   {
+    "light": 10,
+    "share_all": 0.05781373249436037,
+    "share_other_g0_spheres": 0.05259618212655321,
+    "share_own_sphere": 0.005217550367807158,
+    "share_glass_rays": 0.03401287034671178
+   },
+   {
+    "light": 11,
+    "share_all": 0.058027537073194795,
+    "share_other_g0_spheres": 0.05264320853733058,
+    "share_own_sphere": 0.005384328535864213,
+    "share_glass_rays": 0.03329989052209099
+   },
+   {
+    "light": 12,
+    "share_all": 0.05807247052831838,
+    "share_other_g0_spheres": 0.05283134712334121,
+    "share_own_sphere": 0.00524112340497717,
+    "share_glass_rays": 0.03264427955860402
+   },
+   {
+    "light": 13,
+    "share_all": 0.054794180229720914,
+    "share_other_g0_spheres": 0.050006516138680075,
+    "share_own_sphere": 0.004787664091040839,
+    "share_glass_rays": 0.03226636720523629
+   },
+   {
+    "light": 14,
+    "share_all": 0.05953078400865672,
+    "share_other_g0_spheres": 0.05251458651366647,
+    "share_own_sphere": 0.007016197494990249,
+    "share_glass_rays": 0.03322231174147797
+   },
+   {
+    "light": 15,
+    "share_all": 0.057635402670575604,
+    "share_other_g0_spheres": 0.05184701154797121,
+    "share_own_sphere": 0.005788391122604391,
+    "share_glass_rays": 0.03305943179317061
+   },
+   {
+    "light": 16,
+    "share_all": 0.052803005412500346,
+    "share_other_g0_spheres": 0.05010393626572261,
+    "share_own_sphere": 0.0026990691467777385,
+    "share_glass_rays": 0.029706454777438114
+   },
+   {
+    "light": 17,
+    "share_all": 0.058609577025838806,
+    "share_other_g0_spheres": 0.05214588249168928,
+    "share_own_sphere": 0.006463694534149531,
+    "share_glass_rays": 0.033917508161640714
+   },
+   {
+    "light": 18,
+    "share_all": 0.0576317846393404,
+    "share_other_g0_spheres": 0.05303225700132339,
+    "share_own_sphere": 0.004599527638017009,
+    "share_glass_rays": 0.032815846191357134
+   },
+   {
+    "light": 19,
+    "share_all": 0.05793550078260234,
+    "share_other_g0_spheres": 0.05253682026397826,
+    "share_own_sphere": 0.005398680518624076,
+    "share_glass_rays": 0.03352640886220751
+   },
+   {
+    "light": 20,
+    "share_all": 0.0577364194340129,
+    "share_other_g0_spheres": 0.05208097601808593,
+    "share_own_sphere": 0.00565544341592697,
+    "share_glass_rays": 0.03328452981919797
+   },
+   {
+    "light": 21,
+    "share_all": 0.05758615124315249,
+    "share_other_g0_spheres": 0.05294296969783146,
+    "share_own_sphere": 0.004643181545321036,
+    "share_glass_rays": 0.03140184768747229
+   },
+   {
+    "light": 22,
+    "share_all": 0.05800862667524646,
+    "share_other_g0_spheres": 0.05242455835899166,
+    "share_own_sphere": 0.005584068316254797,
+    "share_glass_rays": 0.032428824657939705
+   },
+   {
+    "light": 23,
+    "share_all": 0.057158294196431675,
+    "share_other_g0_spheres": 0.0513350339726437,
+    "share_own_sphere": 0.005823260223787973,
+    "share_glass_rays": 0.03263681993222746
+   },
+   {
+    "light": 24,
+    "share_all": 0.05952471246345537,
+    "share_other_g0_spheres": 0.05247219476631862,
+    "share_own_sphere": 0.0070525176971367514,
+    "share_glass_rays": 0.0336214554204052
+   },
+   {
+    "light": 25,
+    "share_all": 0.057430880032515924,
+    "share_other_g0_spheres": 0.05310520050717723,
+    "share_own_sphere": 0.004325679525338693,
+    "share_glass_rays": 0.03268088929388509
+   },
+   {
+    "light": 26,
+    "share_all": 0.058310664402018444,
+    "share_other_g0_spheres": 0.05279629197906328,
+    "share_own_sphere": 0.005514372422955164,
+    "share_glass_rays": 0.032709246387961424
+   },
+   {
+    "light": 27,
+    "share_all": 0.057017996688429044,
+    "share_other_g0_spheres": 0.0519808811211763,
+    "share_own_sphere": 0.0050371155672527465,
+    "share_glass_rays": 0.03350215363090229
+   },
+   {
+    "light": 28,
+    "share_all": 0.057217742959883855,
+    "share_other_g0_spheres": 0.051712833040104274,
+    "share_own_sphere": 0.005504909919779583,
+    "share_glass_rays": 0.03337897896391166
+   },
+   {
+    "light": 29,
+    "share_all": 0.059595291543423495,
+    "share_other_g0_spheres": 0.05234361677206941,
+    "share_own_sphere": 0.007251674771354087,
+    "share_glass_rays": 0.03246754869674827
+   },
+   {
+    "light": 30,
+    "share_all": 0.05228449426591398,
+    "share_other_g0_spheres": 0.0489344619737888,
+    "share_own_sphere": 0.0033500322921251814,
+    "share_glass_rays": 0.03181229654202963
+   },
+   {
+    "light": 31,
+    "share_all": 0.05875453050237559,
+    "share_other_g0_spheres": 0.05243487612433342,
+    "share_own_sphere": 0.006319654378042181,
+    "share_glass_rays": 0.03248560764844121
+   },
+   {
+    "light": 32,
+    "share_all": 0.05159595582978831,
+    "share_other_g0_spheres": 0.04866117616798309,
+    "share_own_sphere": 0.002934779661805223,
+    "share_glass_rays": 0.031235215819422586
+   },
+   {
+    "light": 33,
+    "share_all": 0.05264112210788836,
+    "share_other_g0_spheres": 0.049563191351636234,
+    "share_own_sphere": 0.0030779307562521304,
+    "share_glass_rays": 0.031305786090838554
+   },
+   {
+    "light": 34,
+    "share_all": 0.05797629286000192,
+    "share_other_g0_spheres": 0.052817750594381735,
+    "share_own_sphere": 0.005158542265620183,
+    "share_glass_rays": 0.032921780334454295
+   },
+   {
+    "light": 35,
+    "share_all": 0.05693388454344982,
+    "share_other_g0_spheres": 0.052470262520373345,
+    "share_own_sphere": 0.004463622023076472,
+    "share_glass_rays": 0.03147445383007718
+   },
+   {
+    "light": 36,
+    "share_all": 0.05098230795679333,
+    "share_other_g0_spheres": 0.04827258164900931,
+    "share_own_sphere": 0.002709726307784018,
+    "share_glass_rays": 0.030770896941780358
+   },
+   {
+    "light": 37,
+    "share_all": 0.059347442075563875,
+    "share_other_g0_spheres": 0.0523768424275552,
+    "share_own_sphere": 0.0069705996480086746,
+    "share_glass_rays": 0.03306740011245509
+   },
+   {
+    "light": 38,
+    "share_all": 0.057967290153613946,
+    "share_other_g0_spheres": 0.052914720311181926,
+    "share_own_sphere": 0.005052569842432021,
+    "share_glass_rays": 0.033231246812874
+   },
+   {
+    "light": 39,
+    "share_all": 0.056728819925404406,
+    "share_other_g0_spheres": 0.05222069535277559,
+    "share_own_sphere": 0.004508124572628819,
+    "share_glass_rays": 0.03216058380898321
+   },
+   {
+    "light": 40,
+    "share_all": 0.0539759761747423,
+    "share_other_g0_spheres": 0.04975994505181227,
+    "share_own_sphere": 0.004216031122930028,
+    "share_glass_rays": 0.027382849942833083
+   },
+   {
+    "light": 41,
+    "share_all": 0.05794432270738529,
+    "share_other_g0_spheres": 0.05297060989343631,
+    "share_own_sphere": 0.004973712813948974,
+    "share_glass_rays": 0.03341927215434358
+   },
+   {
+    "light": 42,
+    "share_all": 0.058858797768505354,
+    "share_other_g0_spheres": 0.052301637049508264,
+    "share_own_sphere": 0.00655716071899709,
+    "share_glass_rays": 0.033842108879417535
+   },
+   {
+    "light": 43,
+    "share_all": 0.05454072379083483,
+    "share_other_g0_spheres": 0.049997741650033636,
+    "share_own_sphere": 0.00454298214080119,
+    "share_glass_rays": 0.02821943564928232
+   },
+   {
+    "light": 44,
+    "share_all": 0.05545602570447813,
+    "share_other_g0_spheres": 0.05061031114184504,
+    "share_own_sphere": 0.004845714562633087,
+    "share_glass_rays": 0.03280382520264894
+   },
+   {
+    "light": 45,
+    "share_all": 0.05453729912612773,
+    "share_other_g0_spheres": 0.05075453187548303,
+    "share_own_sphere": 0.003782767250644699,
+    "share_glass_rays": 0.032816304297477464
+   },
+   {
+    "light": 46,
+    "share_all": 0.052527310522810684,
+    "share_other_g0_spheres": 0.04974828949196062,
+    "share_own_sphere": 0.002779021030850067,
+    "share_glass_rays": 0.030426953416466333
+   },
+   {
+    "light": 47,
+    "share_all": 0.05940497401067599,
+    "share_other_g0_spheres": 0.05242171529684299,
+    "share_own_sphere": 0.0069832587138330005,
+    "share_glass_rays": 0.0333420081891575
+   },
+   {
+    "light": 48,
+    "share_all": 0.055622831687152124,
+    "share_other_g0_spheres": 0.05065065430831725,
+    "share_own_sphere": 0.004972177378834874,
+    "share_glass_rays": 0.032545797935363135
+   },
+   {
+    "light": 49,
+    "share_all": 0.05667634560364718,
+    "share_other_g0_spheres": 0.052158069759819486,
+    "share_own_sphere": 0.004518275843827686,
+    "share_glass_rays": 0.032068396469085624
+   },
+   {
+    "light": 50,
+    "share_all": 0.05318646261598894,
+    "share_other_g0_spheres": 0.04954034555966263,
+    "share_own_sphere": 0.0036461170563263133,
+    "share_glass_rays": 0.033409823206478305
+   },
+   {
+    "light": 51,
+    "share_all": 0.058185196370805645,
+    "share_other_g0_spheres": 0.05283899967278028,
+    "share_own_sphere": 0.005346196698025362,
+    "share_glass_rays": 0.03210975992215813
+   },
+   {
+    "light": 52,
+    "share_all": 0.05590450135273495,
+    "share_other_g0_spheres": 0.0512618145029386,
+    "share_own_sphere": 0.00464268684979634,
+    "share_glass_rays": 0.0323732253267564
+   },
+   {
+    "light": 53,
+    "share_all": 0.057579347548509775,
+    "share_other_g0_spheres": 0.052622973391927716,
+    "share_own_sphere": 0.004956374156582062,
+    "share_glass_rays": 0.031855500059783035
+   },
+   {
+    "light": 54,
+    "share_all": 0.05550675604540752,
+    "share_other_g0_spheres": 0.05051911034309584,
+    "share_own_sphere": 0.004987645702311676,
+    "share_glass_rays": 0.03044969372965928
+   },
+   {
+    "light": 55,
+    "share_all": 0.05567729664514205,
+    "share_other_g0_spheres": 0.051151058425506914,
+    "share_own_sphere": 0.004526238219635141,
+    "share_glass_rays": 0.032017385972211085
+   },
+   {
+    "light": 56,
+    "share_all": 0.05610588754482922,
+    "share_other_g0_spheres": 0.050766131204927234,
+    "share_own_sphere": 0.0053397563399019765,
+    "share_glass_rays": 0.030147025257841888
+   },
+   {
+    "light": 57,
+    "share_all": 0.05741886678637579,
+    "share_other_g0_spheres": 0.05141481073521634,
+    "share_own_sphere": 0.006004056051159453,
+    "share_glass_rays": 0.03378058269225169
+   },
+   {
+    "light": 58,
+    "share_all": 0.05800908622333849,
+    "share_other_g0_spheres": 0.05275755009212158,
+    "share_own_sphere": 0.0052515361312169065,
+    "share_glass_rays": 0.03409366247292096
+   },
+   {
+    "light": 59,
+    "share_all": 0.05151859422609197,
+    "share_other_g0_spheres": 0.04855237813833636,
+    "share_own_sphere": 0.0029662160877556056,
+    "share_glass_rays": 0.028651514869623276
+   },
+   {
+    "light": 60,
+    "share_all": 0.05801199898296203,
+    "share_other_g0_spheres": 0.05205088680453171,
+    "share_own_sphere": 0.0059611121784303245,
+    "share_glass_rays": 0.03264345005618232
+   },
+   {
+    "light": 61,
+    "share_all": 0.05810458352837501,
+    "share_other_g0_spheres": 0.052562276952751064,
+    "share_own_sphere": 0.005542306575623946,
+    "share_glass_rays": 0.03288579148893825
+   },
+   {
+    "light": 62,
+    "share_all": 0.049268363677073566,
+    "share_other_g0_spheres": 0.04757507690896792,
+    "share_own_sphere": 0.0016932867681056414,
+    "share_glass_rays": 0.026244336323093278
+   },
+   {
+    "light": 63,
+    "share_all": 0.05730536202913291,
+    "share_other_g0_spheres": 0.05219586280821036,
+    "share_own_sphere": 0.0051094992209225485,
+    "share_glass_rays": 0.031022359531988404
+   },
+   {
+    "light": 64,
+    "share_all": 0.05372466730202798,
+    "share_other_g0_spheres": 0.04965371956771422,
+    "share_own_sphere": 0.004070947734313765,
+    "share_glass_rays": 0.03108926370504055
+   },
+   {
+    "light": 65,
+    "share_all": 0.05523694464340141,
+    "share_other_g0_spheres": 0.05045377088667392,
+    "share_own_sphere": 0.004783173756727496,
+    "share_glass_rays": 0.03179892358751053
+   },
+   {
+    "light": 66,
+    "share_all": 0.05803495309014978,
+    "share_other_g0_spheres": 0.051832439504763156,
+    "share_own_sphere": 0.006202513585386618,
+    "share_glass_rays": 0.033066750139002475
+   },
+   {
+    "light": 67,
+    "share_all": 0.055571126006311776,
+    "share_other_g0_spheres": 0.0507056367365433,
+    "share_own_sphere": 0.00486548926976848,
+    "share_glass_rays": 0.03247350287274263
+   },
+   {
+    "light": 68,
+    "share_all": 0.0524532704435738,
+    "share_other_g0_spheres": 0.04979211475727927,
+    "share_own_sphere": 0.002661155686294521,
+    "share_glass_rays": 0.0302714338259453
+   },
+   {
+    "light": 69,
+    "share_all": 0.05820066467172291,
+    "share_other_g0_spheres": 0.052333800780728155,
+    "share_own_sphere": 0.0058668638909947545,
+    "share_glass_rays": 0.03492881249121296
+   },
+   {
+    "light": 70,
+    "share_all": 0.05810983739962846,
+    "share_other_g0_spheres": 0.05268575071080844,
+    "share_own_sphere": 0.005424086688820013,
+    "share_glass_rays": 0.03224191166197466
+   },
+   {
+    "light": 71,
+    "share_all": 0.05694139984224049,
+    "share_other_g0_spheres": 0.051361183613323244,
+    "share_own_sphere": 0.005580216228917246,
+    "share_glass_rays": 0.03443413539110174
+   },
+   {
+    "light": 72,
+    "share_all": 0.058461517782483464,
+    "share_other_g0_spheres": 0.05207289137676034,
+    "share_own_sphere": 0.006388626405723125,
+    "share_glass_rays": 0.03335298609639448
+   },
+   {
+    "light": 73,
+    "share_all": 0.05745236017272852,
+    "share_other_g0_spheres": 0.05166364796757618,
+    "share_own_sphere": 0.005788712205152347,
+    "share_glass_rays": 0.03320804764014759
+   },
+   {
+    "light": 74,
+    "share_all": 0.054425050433997126,
+    "share_other_g0_spheres": 0.050036313264422795,
+    "share_own_sphere": 0.004388737169574326,
+    "share_glass_rays": 0.031757818252496406
+   },
+   {
+    "light": 75,
+    "share_all": 0.05790107722801332,
+    "share_other_g0_spheres": 0.05258989423960425,
+    "share_own_sphere": 0.005311182988409064,
+    "share_glass_rays": 0.03388780771490271
+   },
+   {
+    "light": 76,
+    "share_all": 0.05776584434603292,
+    "share_other_g0_spheres": 0.0518473971496727,
+    "share_own_sphere": 0.005918447196360215,
+    "share_glass_rays": 0.03243076049572908
+   },
+   {
+    "light": 77,
+    "share_all": 0.05713853322173535,
+    "share_other_g0_spheres": 0.051737030542704496,
+    "share_own_sphere": 0.005401502679030854,
+    "share_glass_rays": 0.03467362182407912
+   },
+   {
+    "light": 78,
+    "share_all": 0.05699941335724037,
+    "share_other_g0_spheres": 0.051374886481951224,
+    "share_own_sphere": 0.005624526875289149,
+    "share_glass_rays": 0.03242811176463148
+   },
+   {
+    "light": 79,
+    "share_all": 0.057956688343261106,
+    "share_other_g0_spheres": 0.05275925900900237,
+    "share_own_sphere": 0.005197429334258732,
+    "share_glass_rays": 0.03389084277553715
+   },
+   {
+    "light": 80,
+    "share_all": 0.05401712967878841,
+    "share_other_g0_spheres": 0.04979000865863589,
+    "share_own_sphere": 0.004227121020152522,
+    "share_glass_rays": 0.029241018298636543
+   },
+   {
+    "light": 81,
+    "share_all": 0.05169682559193336,
+    "share_other_g0_spheres": 0.04867393971149529,
+    "share_own_sphere": 0.0030228858804380665,
+    "share_glass_rays": 0.02689138227066838
+   },
+   {
+    "light": 82,
+    "share_all": 0.057820410921796385,
+    "share_other_g0_spheres": 0.05223359670175581,
+    "share_own_sphere": 0.005586814220040567,
+    "share_glass_rays": 0.034670187017941015
+   },
+   {
+    "light": 83,
+    "share_all": 0.058355449335554546,
+    "share_other_g0_spheres": 0.052574443565441956,
+    "share_own_sphere": 0.0057810057701125905,
+    "share_glass_rays": 0.0325022387912164
+   },
+   {
+    "light": 84,
+    "share_all": 0.05988547491908384,
+    "share_other_g0_spheres": 0.05247135218499281,
+    "share_own_sphere": 0.00741412273409103,
+    "share_glass_rays": 0.03300469881931097
+   },
+   {
+    "light": 85,
+    "share_all": 0.05433334809877031,
+    "share_other_g0_spheres": 0.049939231791381815,
+    "share_own_sphere": 0.0043941163073884905,
+    "share_glass_rays": 0.028883624266090913
+   },
+   {
+    "light": 86,
+    "share_all": 0.05810927042772189,
+    "share_other_g0_spheres": 0.05234234750435126,
+    "share_own_sphere": 0.0057669229233706315,
+    "share_glass_rays": 0.0358402339311338
+   },
+   {
+    "light": 87,
+    "share_all": 0.05698958284883724,
+    "share_other_g0_spheres": 0.05154400275302578,
+    "share_own_sphere": 0.005445580095811461,
+    "share_glass_rays": 0.03580012246760148
+   },
+   {
+    "light": 88,
+    "share_all": 0.05763525694683608,
+    "share_other_g0_spheres": 0.053028453044960275,
+    "share_own_sphere": 0.0046068039018757985,
+    "share_glass_rays": 0.03154578048796129
+   },
+   {
+    "light": 89,
+    "share_all": 0.05730271662728922,
+    "share_other_g0_spheres": 0.05151866809544961,
+    "share_own_sphere": 0.005784048531839611,
+    "share_glass_rays": 0.03377575486677721
+   },
+   {
+    "light": 90,
+    "share_all": 0.057373952785386526,
+    "share_other_g0_spheres": 0.05254647130080682,
+    "share_own_sphere": 0.004827481484579702,
+    "share_glass_rays": 0.031223085306874673
+   },
+   {
+    "light": 91,
+    "share_all": 0.05369127363802323,
+    "share_other_g0_spheres": 0.0504061078846651,
+    "share_own_sphere": 0.0032851657533581294,
+    "share_glass_rays": 0.029102438147382306
+   },
+   {
+    "light": 92,
+    "share_all": 0.0562197331248279,
+    "share_other_g0_spheres": 0.051357021077932795,
+    "share_own_sphere": 0.0048627120468951015,
+    "share_glass_rays": 0.03394968778687133
+   },
+   {
+    "light": 93,
+    "share_all": 0.05399580165751047,
+    "share_other_g0_spheres": 0.04976085880834274,
+    "share_own_sphere": 0.004234942849167736,
+    "share_glass_rays": 0.0288105218987392
+   },
+   {
+    "light": 94,
+    "share_all": 0.05745124070685409,
+    "share_other_g0_spheres": 0.0530934399184156,
+    "share_own_sphere": 0.0043578007884384875,
+    "share_glass_rays": 0.03182685779022519
+   },
+   {
+    "light": 95,
+    "share_all": 0.05915761906391778,
+    "share_other_g0_spheres": 0.05229094278285466,
+    "share_own_sphere": 0.006866676281063117,
+    "share_glass_rays": 0.03410327173513027
+   },
+   {
+    "light": 96,
+    "share_all": 0.056450717075460455,
+    "share_other_g0_spheres": 0.05112447706308709,
+    "share_own_sphere": 0.005326240012373363,
+    "share_glass_rays": 0.033636463452211704
+   },
+   {
+    "light": 97,
+    "share_all": 0.057861850206635014,
+    "share_other_g0_spheres": 0.05257038584510809,
+    "share_own_sphere": 0.005291464361526922,
+    "share_glass_rays": 0.03350057050735029
+   },
+   {
+    "light": 98,
+    "share_all": 0.056946192521482496,
+    "share_other_g0_spheres": 0.05123508704309259,
+    "share_own_sphere": 0.005711105478389905,
+    "share_glass_rays": 0.03260463746552012
+   },
+   {
+    "light": 99,
+    "share_all": 0.053897009561351295,
+    "share_other_g0_spheres": 0.050136253977899725,
+    "share_own_sphere": 0.0037607555834515676,
+    "share_glass_rays": 0.03250375319270251
+   },
+   {
+    "light": 100,
+    "share_all": 0.05752075039724572,
+    "share_other_g0_spheres": 0.05297773698334146,
+    "share_own_sphere": 0.004543013413904252,
+    "share_glass_rays": 0.031826039113930116
+   },
+   {
+    "light": 101,
+    "share_all": 0.05826612675838792,
+    "share_other_g0_spheres": 0.0524788776352811,
+    "share_own_sphere": 0.005787249123106827,
+    "share_glass_rays": 0.03397485260255228
+   },
+   {
+    "light": 102,
+    "share_all": 0.058022333906968954,
+    "share_other_g0_spheres": 0.05261323286467937,
+    "share_own_sphere": 0.005409101042289586,
+    "share_glass_rays": 0.03368981968105076
+   },
+   {
+    "light": 103,
+    "share_all": 0.057553979728183165,
+    "share_other_g0_spheres": 0.052556193172616145,
+    "share_own_sphere": 0.004997786555567023,
+    "share_glass_rays": 0.035196785858854086
+   },
+   {
+    "light": 104,
+    "share_all": 0.05710849571857307,
+    "share_other_g0_spheres": 0.05214914013926916,
+    "share_own_sphere": 0.004959355579303914,
+    "share_glass_rays": 0.033881474274533425
+   },
+   {
+    "light": 105,
+    "share_all": 0.057279557906377815,
+    "share_other_g0_spheres": 0.052574857340286024,
+    "share_own_sphere": 0.004704700566091789,
+    "share_glass_rays": 0.03390431680997896
+   },
+   {
+    "light": 106,
+    "share_all": 0.05532370772282511,
+    "share_other_g0_spheres": 0.05014641914899072,
+    "share_own_sphere": 0.005177288573834394,
+    "share_glass_rays": 0.03219391081422684
+   },
+   {
+    "light": 107,
+    "share_all": 0.0571420420002197,
+    "share_other_g0_spheres": 0.05160120292421273,
+    "share_own_sphere": 0.005540839076006967,
+    "share_glass_rays": 0.03502165638335715
+   },
+   {
+    "light": 108,
+    "share_all": 0.05683567862784625,
+    "share_other_g0_spheres": 0.052174568133885144,
+    "share_own_sphere": 0.004661110493961105,
+    "share_glass_rays": 0.03224297422047875
+   },
+   {
+    "light": 109,
+    "share_all": 0.053287880281900527,
+    "share_other_g0_spheres": 0.04955168759251507,
+    "share_own_sphere": 0.0037361926893854608,
+    "share_glass_rays": 0.03222953095032177
+   },
+   {
+    "light": 110,
+    "share_all": 0.059000231142592556,
+    "share_other_g0_spheres": 0.05227351466424796,
+    "share_own_sphere": 0.006726716478344593,
+    "share_glass_rays": 0.032799540403225136
+   },
+   {
+    "light": 111,
+    "share_all": 0.05835520440939096,
+    "share_other_g0_spheres": 0.052452865797728336,
+    "share_own_sphere": 0.005902338611662627,
+    "share_glass_rays": 0.032358378295398976
+   },
+   {
+    "light": 112,
+    "share_all": 0.05577981440330463,
+    "share_other_g0_spheres": 0.05132363176458823,
+    "share_own_sphere": 0.0044561826387164005,
+    "share_glass_rays": 0.032649834982682445
+   },
+   {
+    "light": 113,
+    "share_all": 0.057950673404673574,
+    "share_other_g0_spheres": 0.05268347322863132,
+    "share_own_sphere": 0.005267200176042258,
+    "share_glass_rays": 0.03536874595723188
+   },
+   {
+    "light": 114,
+    "share_all": 0.057686466364397955,
+    "share_other_g0_spheres": 0.053064832985459304,
+    "share_own_sphere": 0.004621633378938655,
+    "share_glass_rays": 0.03288062343718689
+   },
+   {
+    "light": 115,
+    "share_all": 0.053157200743765703,
+    "share_other_g0_spheres": 0.05003128838428426,
+    "share_own_sphere": 0.003125912359481449,
+    "share_glass_rays": 0.030823305780082595
+   },
+   {
+    "light": 116,
+    "share_all": 0.05916567145241197,
+    "share_other_g0_spheres": 0.05240868084191575,
+    "share_own_sphere": 0.006756990610496221,
+    "share_glass_rays": 0.03426763079805515
+   },
+   {
+    "light": 117,
+    "share_all": 0.05722802304668533,
+    "share_other_g0_spheres": 0.051620234714824034,
+    "share_own_sphere": 0.005607788331861301,
+    "share_glass_rays": 0.032859532490148356
+   },
+   {
+    "light": 118,
+    "share_all": 0.05796266877567634,
+    "share_other_g0_spheres": 0.05258424233561804,
+    "share_own_sphere": 0.0053784264400583,
+    "share_glass_rays": 0.03378805420596315
+   },
+   {
+    "light": 119,
+    "share_all": 0.05854237349105247,
+    "share_other_g0_spheres": 0.05237177344816392,
+    "share_own_sphere": 0.006170600042888551,
+    "share_glass_rays": 0.03293866145745574
+   },
+   {
+    "light": 120,
+    "share_all": 0.055624806158392,
+    "share_other_g0_spheres": 0.05110737412566132,
+    "share_own_sphere": 0.004517432032730683,
+    "share_glass_rays": 0.03284825093210842
+   },
+   {
+    "light": 121,
+    "share_all": 0.05379809947535344,
+    "share_other_g0_spheres": 0.04977767740464615,
+    "share_own_sphere": 0.00402042207070729,
+    "share_glass_rays": 0.03246542553928849
+   },
+   {
+    "light": 122,
+    "share_all": 0.05647168332253014,
+    "share_other_g0_spheres": 0.05127310211882607,
+    "share_own_sphere": 0.005198581203704075,
+    "share_glass_rays": 0.035343455573670315
+   },
+   {
+    "light": 123,
+    "share_all": 0.055718799105451834,
+    "share_other_g0_spheres": 0.050603229233764736,
+    "share_own_sphere": 0.005115569871687096,
+    "share_glass_rays": 0.030348697657863667
+   },
+   {
+    "light": 124,
+    "share_all": 0.05656001179752002,
+    "share_other_g0_spheres": 0.05107335480057462,
+    "share_own_sphere": 0.0054866569969454024,
+    "share_glass_rays": 0.027642378267600107
+   },
+   {
+    "light": 125,
+    "share_all": 0.057891121640574486,
+    "share_other_g0_spheres": 0.05168125128413016,
+    "share_own_sphere": 0.006209870356444326,
+    "share_glass_rays": 0.03416443891540224
+   },
+   {
+    "light": 126,
+    "share_all": 0.058025136861499786,
+    "share_other_g0_spheres": 0.05206453153290442,
+    "share_own_sphere": 0.005960605328595361,
+    "share_glass_rays": 0.03368987342964105
+   },
+   {
+    "light": 127,
+    "share_all": 0.05546046045754522,
+    "share_other_g0_spheres": 0.050607896266888386,
+    "share_own_sphere": 0.004852564190656838,
+    "share_glass_rays": 0.03168902496928656
+   },
+   {
+    "light": 128,
+    "share_all": 0.056598496967729575,
+    "share_other_g0_spheres": 0.05211594888140151,
+    "share_own_sphere": 0.0044825480863280595,
+    "share_glass_rays": 0.03239127187442251
+   },
+   {
+    "light": 129,
+    "share_all": 0.05666553621225139,
+    "share_other_g0_spheres": 0.05117683289139376,
+    "share_own_sphere": 0.005488703320857631,
+    "share_glass_rays": 0.032476435314939184
+   },
+   {
+    "light": 130,
+    "share_all": 0.05321847035839955,
+    "share_other_g0_spheres": 0.049553926871947006,
+    "share_own_sphere": 0.0036645434864525446,
+    "share_glass_rays": 0.03187611765978575
+   },
+   {
+    "light": 131,
+    "share_all": 0.05417592405837853,
+    "share_other_g0_spheres": 0.050288152299532624,
+    "share_own_sphere": 0.003887771758845913,
+    "share_glass_rays": 0.03209913343259396
+   },
+   {
+    "light": 132,
+    "share_all": 0.05777813586799643,
+    "share_other_g0_spheres": 0.05158712295965199,
+    "share_own_sphere": 0.006191012908344445,
+    "share_glass_rays": 0.03354791844520072
+   },
+   {
+    "light": 133,
+    "share_all": 0.0571547258287247,
+    "share_other_g0_spheres": 0.05255928856560379,
+    "share_own_sphere": 0.004595437263120916,
+    "share_glass_rays": 0.030831747158028923
+   },
+   {
+    "light": 134,
+    "share_all": 0.057256594734661555,
+    "share_other_g0_spheres": 0.05172379480828205,
+    "share_own_sphere": 0.005532799926379507,
+    "share_glass_rays": 0.032798901447578376
+   },
+   {
+    "light": 135,
+    "share_all": 0.05788496497723443,
+    "share_other_g0_spheres": 0.052133316818523776,
+    "share_own_sphere": 0.005751648158710655,
+    "share_glass_rays": 0.03354652589988233
+   },
+   {
+    "light": 136,
+    "share_all": 0.05450854202026782,
+    "share_other_g0_spheres": 0.049894015992623594,
+    "share_own_sphere": 0.00461452602764423,
+    "share_glass_rays": 0.030337899715577203
+   },
+   {
+    "light": 137,
+    "share_all": 0.053578131391119645,
+    "share_other_g0_spheres": 0.04977929910823889,
+    "share_own_sphere": 0.0037988322828807577,
+    "share_glass_rays": 0.033604726770791515
+   },
+   {
+    "light": 138,
+    "share_all": 0.058086174188632184,
+    "share_other_g0_spheres": 0.052593933853950975,
+    "share_own_sphere": 0.005492240334681204,
+    "share_glass_rays": 0.03339378077966021
+   },
+   {
+    "light": 139,
+    "share_all": 0.05757582410929062,
+    "share_other_g0_spheres": 0.05292985276179337,
+    "share_own_sphere": 0.00464597134749725,
+    "share_glass_rays": 0.03517750388321929
+   },
+   {
+    "light": 140,
+    "share_all": 0.058209105677451245,
+    "share_other_g0_spheres": 0.051898625504765934,
+    "share_own_sphere": 0.006310480172685313,
+    "share_glass_rays": 0.033081451461952814
+   },
+   {
+    "light": 141,
+    "share_all": 0.05968571127710197,
+    "share_other_g0_spheres": 0.052416843251640206,
+    "share_own_sphere": 0.0072688680254617615,
+    "share_glass_rays": 0.033578880727847794
+   },
+   {
+    "light": 142,
+    "share_all": 0.058148569970082234,
+    "share_other_g0_spheres": 0.05254108736465367,
+    "share_own_sphere": 0.005607482605428564,
+    "share_glass_rays": 0.034243162126871764
+   },
+   {
+    "light": 143,
+    "share_all": 0.05765318288672456,
+    "share_other_g0_spheres": 0.05307265443110877,
+    "share_own_sphere": 0.00458052845561579,
+    "share_glass_rays": 0.03270920261968196
+   },
+   {
+    "light": 144,
+    "share_all": 0.057075433653552984,
+    "share_other_g0_spheres": 0.051908796600488055,
+    "share_own_sphere": 0.005166637053064927,
+    "share_glass_rays": 0.03391699673075891
+   },
+   {
+    "light": 145,
+    "share_all": 0.05641897987559634,
+    "share_other_g0_spheres": 0.05175866788543627,
+    "share_own_sphere": 0.004660311990160076,
+    "share_glass_rays": 0.033719677641800665
+   },
+   {
+    "light": 146,
+    "share_all": 0.052525628156599065,
+    "share_other_g0_spheres": 0.04923391237830503,
+    "share_own_sphere": 0.0032917157782940383,
+    "share_glass_rays": 0.03258950148434695
+   },
+   {
+    "light": 147,
+    "share_all": 0.05792564077920571,
+    "share_other_g0_spheres": 0.05280067974718455,
+    "share_own_sphere": 0.005124961032021162,
+    "share_glass_rays": 0.034190967315983326
+   },
+   {
+    "light": 148,
+    "share_all": 0.05625120752697343,
+    "share_other_g0_spheres": 0.050924330420142175,
+    "share_own_sphere": 0.005326877106831248,
+    "share_glass_rays": 0.031381364736136855
+   },
+   {
+    "light": 149,
+    "share_all": 0.05611261068940865,
+    "share_other_g0_spheres": 0.05073323489302591,
+    "share_own_sphere": 0.005379375796382734,
+    "share_glass_rays": 0.030294319777721204
+   },
+   {
+    "light": 150,
+    "share_all": 0.05824727250374961,
+    "share_other_g0_spheres": 0.05268136344006048,
+    "share_own_sphere": 0.005565909063689123,
+    "share_glass_rays": 0.03426366228250268
+   },
+   {
+    "light": 151,
+    "share_all": 0.0528125622766477,
+    "share_other_g0_spheres": 0.04939658571786686,
+    "share_own_sphere": 0.0034159765587808383,
+    "share_glass_rays": 0.031003232149000515
+   },
+   {
+    "light": 152,
+    "share_all": 0.057658942607766425,
+    "share_other_g0_spheres": 0.0519520785503428,
+    "share_own_sphere": 0.0057068640574236325,
+    "share_glass_rays": 0.03314665481251747
+   },
+   {
+    "light": 153,
+    "share_all": 0.05167401113356419,
+    "share_other_g0_spheres": 0.048577020253839115,
+    "share_own_sphere": 0.003096990879725078,
+    "share_glass_rays": 0.0304612057400621
+   },
+   {
+    "light": 154,
+    "share_all": 0.050318776800725794,
+    "share_other_g0_spheres": 0.04803988234659501,
+    "share_own_sphere": 0.0022788944541307816,
+    "share_glass_rays": 0.029778065034531568
+   },
+   {
+    "light": 155,
+    "share_all": 0.055731717279440256,
+    "share_other_g0_spheres": 0.05074183764332472,
+    "share_own_sphere": 0.004989879636115541,
+    "share_glass_rays": 0.02868992486814146
+   },
+   {
+    "light": 156,
+    "share_all": 0.05791176073158858,
+    "share_other_g0_spheres": 0.05272525819493942,
+    "share_own_sphere": 0.005186502536649161,
+    "share_glass_rays": 0.032123039686683064
+   },
+   {
+    "light": 157,
+    "share_all": 0.051806765425083445,
+    "share_other_g0_spheres": 0.048782064513655736,
+    "share_own_sphere": 0.0030247009114277136,
+    "share_glass_rays": 0.03170907330344509
+   },
+   {
+    "light": 158,
+    "share_all": 0.0583306461193774,
+    "share_other_g0_spheres": 0.05263847577601085,
+    "share_own_sphere": 0.00569217034336655,
+    "share_glass_rays": 0.03216180264903601
+   },
+   {
+    "light": 159,
+    "share_all": 0.058109767823052834,
+    "share_other_g0_spheres": 0.05291489655104347,
+    "share_own_sphere": 0.005194871272009362,
+    "share_glass_rays": 0.032095192567262544
+   }
+  ]
+ }
+}

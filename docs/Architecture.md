@@ -115,10 +115,42 @@ A free-space radiosity solver, SH2-only Lambertian model, scene-baked monolithic
 - **Material coverage and known physical-estimator limits (ECRO; coverage note, no contract change):**
   - *Covered by ECRO tracers:* opaque surfaces with learned ER / diffuse closures, and index-matched homogeneous media (internal scattering, ballistic transmission, Beer attenuation; WL100).
   - *No refractive dielectric boundary* is implemented in any ECRO tracer. LR3 runs with its glass removed.
-  - *Known estimator limit, measured on fixtures (WL119, filed as XDT, 2026-11-30):* ECRO's physical LOW and its HIGH targets are built by NEE-only estimation, whose shadow rays treat a dielectric as an occluder. They cannot produce the light-side-delta family: caustics, illumination transmitted through glass, the filling of glass shadows. That family was 17–55 % of stationary-receiver radiance and 62 % of a background seen through a slab. This is the same mechanism as WL93E for ideal-specular point-light NEE.
-  - *Event counting with dielectrics:* counting each delta interaction as an event (current counting) puts glass-seen transport on back-face / interior addresses that the front-hemisphere HIGH interface cannot represent. Counting one entry-to-exit excursion as one event (the WL100 precedent) is consistent, but it would change the LOW/HIGH contract and is not adopted.
-  - *Not measured:* whether the existing learned operator can represent dielectric transport (source encoding, capacity, learning). Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
-  - Evidence: [WL119 worklog](worklogs/119_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md) (filed as XDT).
+    - An experiment-local complete estimator (`experiments/ecro_d01`, developed on branch `ecro_dielectric`) uses NEE + BSDF sampling with MIS, and emitter hits after a delta vertex.
+    - It is qualified on the WL119A fixtures but is not adopted.
+  - *Known estimator limit, measured on fixtures (WL119, filed as XDT, 2026-11-30):*
+    - ECRO's physical LOW and its HIGH targets are built by NEE-only estimation, whose shadow rays treat a dielectric as an occluder.
+    - It cannot produce the light-side-delta family: caustics, illumination transmitted through glass, the filling of glass shadows.
+    - That family was 17–55 % of stationary-receiver radiance and 62 % of a background seen through a slab.
+    - The mechanism is the same as WL93E's, for ideal-specular point-light NEE.
+    - The original rules also end paths at every transmission, rough transmission included (WL119A).
+  - *Event counting with dielectrics:*
+    - Counting each delta interaction as an event (the current counting) puts glass-seen transport on back-face / interior addresses, which the front-hemisphere HIGH interface cannot represent.
+    - Counting one entry-to-exit delta excursion as one event (R1; WL100 precedent):
+      - is address-consistent for smooth glass on the WL119A fixtures;
+      - is not address-consistent for rough transmission;
+      - still moves an invisible (index-matched) interface's transport from LOW to HIGH.
+    - It would change the LOW/HIGH contract and is not adopted.
+  - *Representation limits (WL119A; physical oracle level; one sphere-in-room fixture family):*
+    - The coarse 8 × 4 sphere layout misses receiver parity for smooth glass. A 32 × 16 sphere layout meets it.
+    - The glass's own outer-surface tables and the higher-order caustic are inadequate on every tested layout.
+    - The existing factorization does not fit the glass oracle tables at fixed geometry, and its source term does not encode the glass's first-event response.
+  - *Contract and information attribution (WL119B; physical oracle level; sphere and lens fixtures; diagnostic, nothing adopted):*
+    - Ownership: R1 is address-consistent for smooth glass, including controlled re-entry through a lens. Rough transmission needs the excursion-extended rule R1x. Restoring null semantics (R1n) costs about 12× R1's LOW block noise on the null object. No tested single counting rule is address-consistent on rough glass, null-invariant and economical at once.
+    - Source: within the point-light dictionary span, the existing coarse source layout, estimated to convergence (s_conv), carries the direct-light first-event information (sphere linear decoder floor 0.027 [0.026, 0.028]; no material collision; the lens basis is weaker). The WL119A source-response discrepancy comes from the excursion operator's cell-uniform approximation (0.446), so the WL119A sentence above concerns the EXC term, not the source information. Room-reflected (E1-type) fields are not established.
+    - Output: every tested glass-surface output layout (2,048 to 524,288 states) is inadequate at the sphere's floor caustic (decided under the WL119B Stage D support gate). Within-cell spatial averaging, within-bin angular averaging and their interaction all contribute.
+    - Factorization (sphere only): at the WL119A output and under every tested input contract, the oracle first-event input included, fits meet the tolerance on the 128 training lights and miss the 32 held-out lights, at unconverged training ratios. No capacity limit is established. The output contract, unconverged optimization, the per-light coupling state and the E1 information scope remain confounds.
+  - *Optical-correspondence read (WL120; physical oracle level; smooth glass sphere and lens fixtures; experiment-local `experiments/ecro_oc120`, nothing adopted):*
+    - Candidate: a class-2 read at a smooth dielectric's exit state follows the object's deterministic optical correspondence (R and T Rᵏ T branches with Fresnel weights, one branch sampled) to a pre-image external ray, and reads the external field's outgoing radiance at that ray's hit. No glass boundary field is stored. With the exact external field it reproduces the class-2 reads on all 94 qualified ROI rows, so the WL119B glass-table losses come from binning the exit field, not from dielectric transport itself.
+    - The information requirement moves to the external field at the pre-image hits. With the existing 25 cm room cells the read is inadequate at the sphere's floor caustic and ceiling and for through-lens receivers, where concentrated direct and dielectric-direct (caustic) radiance is cell-averaged. Uniform 3.125 cm cells suffice there: 27.9 MB in the ECRO slot form (the isotropic form is 64× smaller and holds only for Lambertian receivers). Selective or other refinements were not measured.
+    - Within the frozen bounds (6.29 MB storage, 0.25 added rays per camera sample) no tested configuration is adequate. Exact traversal stores nothing for the glass but adds 0.305 rays per camera sample on the caustic view. Compressed first-order maps are adequate only from 73.4 MB and are inadequate with a 6.25 cm room field. Lens transfer is precision-limited.
+    - The maps are source-independent and reusable under rigid motion (reused vs rebuilt within 4.0e-4). A light-side push through the exact correspondence forms a first-event dielectric input with lower error than the opaque control's own gather (object level, oracle radiance; no learned operator consumed it).
+    - Contract gap (unmeasured): the read needs the external hit's complete outgoing radiance, whereas ECRO's HIGH at a receiver holds only events ≥ 3 and its direct is an explicit LOW term. How the direct and dielectric-direct parts would be supplied is open. Rough dielectrics are outside the candidate's response contract.
+  - *Not measured:* whether a learned operator can represent dielectric transport (WL119A stopped before learning; WL119B kept learned feasibility not admitted; WL120 ran no learned operator), and dynamic frozen-weight response. Dielectric support is not a validated capability and must not be inferred from Mitsuba's native BSDF support.
+  - Evidence:
+    - [WL119 worklog](worklogs/119_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md) (filed as XDT);
+    - [WL119A worklog](worklogs/119A_WORKLOG_DIELECTRIC_TRANSPORT_COMPATIBILITY_AND_REPRESENTATION_FEASIBILITY.md), with the main-integration dependencies in its §14;
+    - [WL119B worklog](worklogs/119B_WORKLOG_DIELECTRIC_TRANSPORT_CONTRACT_AND_INFORMATION_SUFFICIENCY.md);
+    - [WL120 worklog](worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md).
 - **Runtime execution of the existing ECRO family (WL117, 2026-12-01; execution contract, no representation change, nothing adopted):**
   - *Shared optimised runtime.* This is an experiment-local implementation in `experiments/ecro_rt117`, qualified as an exact execution mechanism; it is not an adopted architecture. It consists of:
     - frozen Dr.Jit programs with explicit inputs;
