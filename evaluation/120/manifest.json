@@ -175,15 +175,15 @@
   }
  ],
  "note": "Development runs (dev roots) are not evidence.",
- "index_html_sha256": "ac2fb3877b056dc5c3f946899aabf0ae435a26af7e73f7ecc2f85f9de4b3ddf0",
- "index_pdf_sha256": "a8a680d1a4f4db7566b8addf39405e26b08d7473f644e355c08caca588fadae8",
  "post_run_changes": [
   {
    "file": "experiments/ecro_oc120/package120.py",
-   "kind": "presentation only (reviewer PDF print layout: a figure image is scaled to fit one page; caption orphans/widows); no decision reads this file",
+   "kind": "presentation only (PDF layout: one figure per A4 page with its caption; sentences shared by >= 3 captions shown once under \"How to read the figures\"; merge note in the header); no decision reads this file",
    "frozen_sha256": "09cfeac1d392480acefb5d9f9e0104c2705e98542da98ba26dfa9811809d0ff5",
-   "closeout_sha256": "bb95f9f168bbdc3dbdb2624c882f8cfce554e06b7cbce21b878311cf995fd868",
+   "closeout_sha256": "c03b2b7f3cdcdf26b8fe8373da873c355dc9c10b904393de36a0e4bae7990906",
    "disclosure": "docs/worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md section 2.8"
   }
- ]
+ ],
+ "index_html_sha256": "31c5076be9114bad753dabaac863e3323833323ad5f8bd69ef7cfe1a287115a0",
+ "index_pdf_sha256": "839ad2c16fe2d24fa17b0fc08adfab5253ca3666e4d19e8c8ce042e32feb5b1a"
 }

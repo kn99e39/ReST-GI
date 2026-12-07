@@ -3,7 +3,8 @@ and its PDF.  Run from the repository root after the run root's decision files a
   python experiments/ecro_oc120/package120.py SRC [OUTCOME_TXT]
     SRC          local copy of the run root (results/ is gitignored)
     OUTCOME_TXT  optional plain-text outcome paragraph for the summary box"""
-import hashlib, html, json, os, shutil, subprocess, sys
+import hashlib, html, json, os, re, shutil, subprocess, sys
+from collections import Counter
 from pathlib import Path
 
 E = Path(os.environ.get('OC120_PKG_OUT', 'evaluation/120'))
@@ -78,8 +79,27 @@ def main(src, outcome=None):
             if ' START ' in line and 'commit=' in line:
                 commit = line.split('commit=')[1].split()[0]
     rows = ''.join(f'<tr><td>{html.escape(t)}</td><td class="{cls_of(L.get(k))}">{html.escape(str(L.get(k)))}</td></tr>' for k, t in LABELS)
-    fig_html = '\n'.join(f'<figure><img src="{html.escape(f["file"])}" alt="{html.escape(f["title"])}"><figcaption><b>{html.escape(f["title"])}</b>'
-                         f'<br>{html.escape(f.get("caption", ""))}</figcaption></figure>' for f in figs)
+    # Presentation (post-run, see the worklog section 2.8): sentences repeated in >= 3 captions (arm glossary, state rule, residual-map
+    # scale, error bars) are shown once under "How to read the figures"; each caption keeps only its figure-specific sentences.
+    split = lambda c: [s for s in re.split(r'(?<=[.)])\s+(?=[A-Z])', c or '') if s]
+    count = Counter(s for f in figs for s in dict.fromkeys(split(f.get('caption', ''))))
+    shared = [s for s in dict.fromkeys(s for f in figs for s in split(f.get('caption', ''))) if count[s] >= 3]
+    def own(c):
+        kept = [s for s in split(c) if s not in shared]
+        return ' '.join(kept) + (' Shared definitions: see "How to read the figures".' if len(kept) < len(split(c)) else '')
+    items = []
+    for x in shared:  # a short heading sentence ("Arm names.") joins the definition that follows it
+        if items and len(items[-1]) <= 12:
+            items[-1] += ' ' + x
+        else:
+            items.append(x)
+    shared_html = '<ul class="defs">' + ''.join(f'<li>{html.escape(x)}</li>' for x in items) + '</ul>' if items else ''
+    def aspect(p):  # PNG width / height from the IHDR chunk
+        b = Path(p).read_bytes()[16:24]
+        return int.from_bytes(b[:4], 'big') / max(1, int.from_bytes(b[4:], 'big'))
+    wide = lambda f: ' class="wide"' if aspect(E / f['file']) > 1.6 else ''
+    fig_html = '\n'.join(f'<figure{wide(f)}><img src="{html.escape(f["file"])}" alt="{html.escape(f["title"])}"><figcaption><b>{html.escape(f["title"])}</b>'
+                         f'<br>{html.escape(own(f.get("caption", "")))}</figcaption></figure>' for f in figs)
     links = ' | '.join(f'<a href="{c["file"]}">{c["file"]}</a>' for c in out)
     box = html.escape(Path(outcome).read_text(encoding='utf-8')) if outcome else 'Outcome paragraph not yet written.'
     page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -91,24 +111,32 @@ table{{border-collapse:collapse;font-size:13px;margin:8px 0 14px}} td,th{{border
 th{{background:#f3f3f3}} td.ok{{background:#e3f2e6}} td.no{{background:#f8e1e1}} td.mid{{background:#fdf3d8}}
 .box{{background:#f6f6f6;border-left:4px solid #2a78d6;padding:8px 12px;margin:10px 0;white-space:pre-wrap}}
 figure{{margin:0 0 28px;break-inside:avoid;page-break-inside:avoid}} img{{max-width:100%;height:auto;border:1px solid #ddd}} figcaption{{font-size:13px;margin-top:6px}}
+.defs{{font-size:13px;background:#f6f6f6;padding:8px 12px}}
+@page{{size:A4;margin:12mm}}
 @media print{{body{{max-width:none;margin:0}} h2{{break-after:avoid}} table{{break-inside:avoid}}
-figure{{break-inside:auto;page-break-inside:auto}} img{{max-height:8.8in;width:auto;object-fit:contain;break-inside:avoid}}
-figcaption{{orphans:3;widows:3}}}}
+figure{{break-before:page;break-inside:avoid;page-break-inside:avoid;margin:0}}
+img{{display:block;max-width:100%;max-height:215mm;width:auto;height:auto;object-fit:contain}}
+figcaption{{break-inside:avoid;page-break-inside:avoid}} h2.newpage{{break-before:page}} h2.figs + figure{{break-before:auto}}
+figure.wide{{page:wide}} figure.wide img{{max-height:150mm}}}}
+@page wide{{size:A4 landscape;margin:10mm}}
 </style></head><body>
 <h1>WL120: optical correspondence representation for smooth dielectric transport (OCQ v1)</h1>
 <p>Worklog: docs/worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md. Design: docs/plans/OPTICAL_CORRESPONDENCE_DIELECTRIC_V1.md.
 Protocol: experiments/ecro_oc120/protocol/oc120.json (copy: protocol_oc120_frozen.json). Branch ecro_dielectric; code commit {html.escape(commit)}.
 Run: {html.escape(regime_txt)}. Machine: LabServer69 RTX 3090. The owner's brief was titled WL110 and renamed WL120 by the owner. XDT, WL119A and WL119B verdicts are retained
-unchanged. Nothing is adopted or merged; no successor batch is authorised.</p>
+unchanged. Nothing is adopted; no successor batch is authorised. (2026-12-07: the branch was merged into ecro_lr3_adapter on the owner's
+instruction; the merge adopts nothing.)</p>
 <div class="box">{box}</div>
 <h2>Scoped verdicts (frozen rules, verdicts120.py)</h2>
 <table><tr><th>scope</th><th>label</th></tr>{rows}</table>
 <p>Phase 1 gate (brief question 12): demonstrated = {html.escape(str(ph.get("demonstrated")))}; failing = {html.escape(str(ph.get("failing")))};
 blockers = {html.escape(str(ph.get("blockers")))}; not run = {html.escape(str(ph.get("not_run")))}; relocations =
 {html.escape(str(ph.get("relocations")))}; caveats = {html.escape(str(ph.get("caveats")))}.</p>
-<h2>Figures</h2>
+<h2>How to read the figures</h2>
+{shared_html}
+<h2 class="newpage figs">Figures</h2>
 {fig_html}
-<h2>Result files</h2><p>{links}</p>
+<h2 class="newpage">Result files</h2><p>{links}</p>
 <p>Raw results stay on LabServer69 (~/rest_oc120/primary); their sha256 list is raw_results_sha256_labserver69.txt. manifest.json lists every file of
 this folder with its sha256.</p>
 </body></html>'''
@@ -118,7 +146,13 @@ this folder with its sha256.</p>
            'protocol_file': 'experiments/ecro_oc120/protocol/oc120.json', 'code_commit': commit, 'raw_root': 'LabServer69 ~/rest_oc120/primary',
            'regime': reg,
            'review_copies': out, 'figures': [{'file': f['file'], 'sha256': sha(E / f['file']), 'scale_M': f.get('scale_M')} for f in figs],
-           'note': 'Development runs (dev roots) are not evidence.'}
+           'note': 'Development runs (dev roots) are not evidence.',
+           'post_run_changes': [{'file': 'experiments/ecro_oc120/package120.py',
+                                 'kind': 'presentation only (PDF layout: one figure per A4 page with its caption; sentences shared by >= 3 captions '
+                                         'shown once under "How to read the figures"; merge note in the header); no decision reads this file',
+                                 'frozen_sha256': '09cfeac1d392480acefb5d9f9e0104c2705e98542da98ba26dfa9811809d0ff5',
+                                 'closeout_sha256': sha(Path(__file__)),
+                                 'disclosure': 'docs/worklogs/120_WORKLOG_OPTICAL_CORRESPONDENCE_DIELECTRIC_REPRESENTATION.md section 2.8'}]}
     pdf = (E / 'index.pdf').resolve()
     subprocess.run([str(EDGE), '--headless=new', '--disable-gpu', '--no-pdf-header-footer', f'--print-to-pdf={pdf}', (E / 'index.html').resolve().as_uri()],
                    check=True, timeout=300, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
