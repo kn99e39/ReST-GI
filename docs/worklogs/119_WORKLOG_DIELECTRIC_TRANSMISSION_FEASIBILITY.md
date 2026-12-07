@@ -1,5 +1,7 @@
 # Worklog — Dielectric Transmission Compatibility and Feasibility Preflight (XDT) (2026-11-30)
 
+> **Renumbered (owner decision, 2026-12-07).** This record was filed as the non-numbered `XDT_WORKLOG_DIELECTRIC_TRANSMISSION_FEASIBILITY.md`. Non-numbered records violate the numbering convention, so the owner had it numbered after its research lineage: **WL119**. On 2026-12-04 the owner made the follow-up D01 the suffix batch WL119A of this record and had XDT ≡ WL119 recorded as an alias only (lineage WL119 → WL119A → WL119B → WL120 on `ecro_dielectric`). The number follows that lineage, not the date; WL118 (2026-12-04) is later than this record. Only three things changed: the file name, the reviewer folder (`evaluation/XDT/` → `evaluation/119/`; files and hashes unchanged) and the path that points to that folder. The code package keeps its name `experiments/ecro_diel_xdt`, and the raw results stay in `results/ecro_diel_xdt`. In the code, the frozen protocol `xdt.json`, the reviewer `index.html` / `manifest.json` and the later dielectric records, "XDT" means WL119 and the old file paths mean the new ones. The text below is the original record; where it says "non-numbered" or "XDT", read WL119. Scope and verdicts are unchanged.
+
 Non-numbered independent research batch (owner brief 2026-11-30). Branch `ecro_lr3_adapter`, no new branch or worktree. Executed on vislab70 RTX 3090 only (the 3080 Ti belongs to another session and was not touched).
 
 **Closed by the owner after Stage B (2026-11-30).** Stage C (existing-operator factor fitting) and Stage D (learned smoke test) were **not run**, by owner instruction. No training, no fitting and no new estimator was implemented. The owner's reading of the result: the preflight has largely served its purpose, and the most important finding is that the current physical estimator omits the refracted light paths.
@@ -13,7 +15,7 @@ Non-numbered independent research batch (owner brief 2026-11-30). Branch `ecro_l
 | Renderer | Mitsuba 3.5.1 `cuda_ad_rgb`, Dr.Jit 0.4.6, native BSDFs; host venv `~/NeuralShaderDemo/external/8dna26/.venv` in a glibc container (`lab70/ctr_xdt.sh`) |
 | Hardware | vislab70 RTX 3090 (GPU-ab3bc073…) |
 | Raw results | `results/ecro_diel_xdt/{ref, A, B, stageA_metrics.json, stageB_metrics.json, stageB_tablenoise_posthoc.json}` (310 MB, gitignored; sha256 in the reviewer manifest) |
-| Reviewer package | [`evaluation/XDT/`](../../evaluation/XDT/) (`index.html`, `manifest.json`, `figures_manifest.json`) |
+| Reviewer package | [`evaluation/119/`](../../evaluation/119/) (`index.html`, `manifest.json`, `figures_manifest.json`) |
 
 **Fixtures** (`fixtures_xdt.py`). Every fixture is a 6 m × 6 m grey diffuse floor (albedo 0.5), lit by one spherical area emitter (r 0.10 m, radiance 60). There is also a point light of equal intensity, used only for the completeness check.
 
