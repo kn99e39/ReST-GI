@@ -1,0 +1,221 @@
+{
+ "batch": "WL122 continuous local transport operator, rapid feasibility (Stage A; Stage B only through the frozen gate, implemented and frozen separately before its evidence)",
+ "branch": "ecro_dielectric",
+ "machine": "local RTX 5080 (owner placement)",
+ "candidate (op122 docstring)": "WL122 (continuous local transport operator, rapid feasibility): local Legendre bases, the oracle-projected coefficient-space\noperator, source encoding, application and readout. WL121 geometry / layouts / evaluation are imported unchanged (ecro_rc121).\n\nState semantics (one contract for every cell type; see the worklog):\n  input cell i (object patch x incident-direction bin; E1: patch x one window over all directions) with canonical coordinates\n  s in [0, 1)^4 (patch parameters a, b of layout121.patch_point and bin parameters of layout121.bin_dir; uniform s = uniform\n  area x solid angle). Local basis p_m(s): orthonormal tensor Legendre polynomials on the unit cube, total degree <= d (M = 1 / 5 / 15\n  for d = 0 / 1 / 2).\n  Incident radiance on the cell L(s) = sum_m alpha_m p_m(s). The STATE is the raw flux-moment vector c_m = int p_m dPhi\n  (dPhi = L cos dA domega); from source rays c_m = sum_k phi_k p_m(s_k) (no per-ray information is kept after encoding).\n  room cell j (square of side cs on a face) with canonical t in [0, 1)^2, orthonormal basis chi_n(y) = q_n(t) / cs (N = 1 / 3 / 6).\n  Output STATE b_n = int E(y) chi_n(y) dA (raw irradiance moments = flux moments); reconstruction E(y) = sum_n b_n chi_n(y).\n  Operator block T[j, i] (N x M) = K G^-1 with K[n, m] = int cos p_m tau chi_n(y(s)) ds and Gram G[m, m'] = int cos p_m p_m' ds over\n  the cell (both Monte-Carlo with the same cell-uniform samples: a ratio estimator); b = sum_i T[j, i] c_i.\n  d = 0 is exactly WL121's cell table G (uniform radiance over the cell; flux-fraction rows; uniform irradiance in the room cell).\n",
+ "ladder (din, dout, room level) at the primary input level E (O: E1)": [
+  [
+   1,
+   1,
+   2
+  ],
+  [
+   1,
+   1,
+   4
+  ],
+  [
+   2,
+   2,
+   2
+  ],
+  [
+   2,
+   2,
+   4
+  ]
+ ],
+ "constant-basis control": "d = 0 of the same construction = WL121 cell table G (test T1, max rel 2e-8)",
+ "grid refinement family": {
+  "input levels": "E / S / F (O: E1 / S1)",
+  "room levels": {
+   "E": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "S": [
+    1,
+    4,
+    8
+   ],
+   "F": [
+    1,
+    4,
+    8
+   ],
+   "E1": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "S1": [
+    1,
+    4,
+    8
+   ]
+  }
+ },
+ "objects": {
+  "S": [
+   "sphere",
+   "[0.0, 0.45, 0.0]",
+   "diel",
+   "('E', 'S', 'F')",
+   "F"
+  ],
+  "LZ": [
+   "lens",
+   "(0.45, 0.7, -0.6)",
+   "diel",
+   "('E', 'S', 'F')",
+   "F"
+  ],
+  "O": [
+   "sphere",
+   "[0.0, 0.45, 0.0]",
+   "opaque",
+   "('E1', 'S1')",
+   "S1"
+  ]
+ },
+ "gated concentrated": [
+  [
+   "S",
+   "floor_caustic"
+  ],
+  [
+   "LZ",
+   "focal"
+  ],
+  [
+   "LZ",
+   "read_VTL"
+  ]
+ ],
+ "descriptive concentrated": [
+  [
+   "S",
+   "read_V0"
+  ],
+  [
+   "LZ",
+   "annulus"
+  ]
+ ],
+ "distributed": [
+  [
+   "O",
+   "ceiling"
+  ],
+  [
+   "O",
+   "floor_far"
+  ],
+  [
+   "O",
+   "floor_near"
+  ],
+  [
+   "O",
+   "walls"
+  ]
+ ],
+ "lights": {
+  "heldout": "common_d01.c2_lights()[128:160] (WL121 held-out)",
+  "dev (development exposure only)": "c2_lights()[96:128]",
+  "fixture (renders, descriptive)": "FIX_LIGHT"
+ },
+ "reference reuse": "held-out / fixture REF halves, query points, Gstar and the relation arm R are read from the WL121 run (LabServer69); the job checks query equality and read pixel counts; every G and C arm is computed here on identical samples (sources regenerated with the WL121 seeds; practical sphere source bitwise identical across machines, lens / dense sources not bitwise, so R is descriptive only)",
+ "budget": {
+  "NREF_DEV": 16777216,
+  "NOR": 1048576,
+  "M": {
+   "E": 8192,
+   "S": 1024,
+   "F": 256,
+   "E1": 65536,
+   "S1": 8192
+  },
+  "G_LEVELS": {
+   "E": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "S": [
+    1,
+    4,
+    8
+   ],
+   "F": [
+    1,
+    4,
+    8
+   ],
+   "E1": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "S1": [
+    1,
+    4,
+    8
+   ]
+  }
+ },
+ "seeds": "eval121.seed121 (WL121 seeds; construction seed cons/<obj>/<level>/<A|B>)",
+ "rules": {
+  "TOL": 0.05,
+  "DIST_MARGIN": 0.02,
+  "COEF_CAP": 4294967296,
+  "bootstrap": "cluster over the 32 held-out lights, 2000",
+  "module": "WL122 frozen Stage A decision rules (pure functions; nothing here reads data).\n\nEstimand eps: pooled debiased relative error over the 32 held-out lights (WL121 metric, eval121.debiased); 95 % cluster-bootstrap CIs\nover lights; paired differences d = eps(a) - eps(b) with (dlo, dhi).\n\nArms (source suffix s: p = ECRO's practical NEE budget, d = dense constructible NEE set, 2^20 rays):\n  C<din><dout>_<lev>_<s>  candidate rung: joint spatial-angular Legendre input basis (total degree din over the canonical cell\n                          coordinates), output basis of total degree dout in room cells of level lev; T = K G^-1 (oracle projection)\n  G_<lv>_<lev>_<s>        cell grid (the constant-basis special case) at input level lv (E / S / F; O: E1 / S1) and room level lev\n  R_<lv>_<s>              WL121 relation arm (copied, descriptive)\nPersistent bytes: operator entries (int32 row + int32 col + float32 values; a G entry is 12 bytes, a C block 8 + 4 N M bytes).\n\nMatched-budget grid of a rung on an estimand (same source s): among every G arm of that object with persistent bytes <= the rung's\nbytes, the one with the smallest eps there (selected per estimand: conservative for C); if no G fits, the smallest G.\nWIN: dhi < 0 (C better); LOSS: dlo > 0.\n",
+  "text": {
+   "three_state": null,
+   "matched_grid": "g_rows: list of (eps, bytes, arm). The best-eps G with bytes <= c_bytes, else the smallest-bytes G.",
+   "h_eff": "per_rung: {rung: rows on GATED_CONC} for one source regime.\n    SUPPORTED     some rung WINs every gated concentrated estimand against its matched-budget grid.\n    CONDITIONAL   no rung does, but some rung has >= 2 WIN and no LOSS.\n    NOT_SUPPORTED otherwise.",
+   "h_dist": "rows: one rung vs its matched-budget grid on the four O estimands (practical source).\n    FAIL if any dlo > DIST_MARGIN (a regression beyond the margin is demonstrated); PASS if every dhi < DIST_MARGIN; else INCONCLUSIVE.",
+   "h_src": "Does the practical source remove the ideal (dense-source) advantage?\n    NO_IDEAL_ADVANTAGE  eff_d NOT_SUPPORTED; REMOVED  eff_d SUPPORTED / CONDITIONAL and eff_p NOT_SUPPORTED; RETAINED otherwise.",
+   "stage_b_gate": "Stage B is entered only with a rung that (i) WINs every gated concentrated estimand under the practical source, (ii) has\n    H_DIST != FAIL and (iii) persistent bytes <= COEF_CAP on every object. Returns (passed, rung or None, reasons); the qualifying rung\n    with the fewest total bytes is the Stage-B rung.",
+   "stage_a": "PROCEED_TO_B if the gate passes; otherwise STOP with the stop condition named (ideal operator shows no advantage /\n    practical source removes it / no rung passes the gate)."
+  }
+ },
+ "tests": "WL122 focused contract tests (Stage A). Writes a JSON report; every test has a numeric criterion.\n  python test122.py <out json>\nT1 constant-basis equivalence: op122 with d = 0 reproduces WL121's cell table G (same seed and chunking) on the applied field.\nT2 zero input -> zero output; source superposition (encode and apply are linear).\nT3 projection / readout correctness: canonical coordinates invert the cell sampler; the basis is orthonormal (Gauss-Legendre);\n   paint reproduces a known polynomial field; the continuous disk readout agrees with the histogram field on a smooth field.\nT4 projection exactness in expectation: for a source whose per-cell density is cos x a polynomial of degree <= din in s, T c\n   equals the exact transport of the same rays in expectation (independent construction and source samples); top-20 level-2 room\n   cells and the total. (A first version compared against a practical source, which measures representation error, not the\n   contract; replaced before any evidence.)\nT5 energy accounting: total reconstructed flux = sum_j b_j0 cs (higher moments integrate to zero) and, for a dense source, the\n   operator's transported flux agrees with the exact transport of the same rays.\nT6 source-independent, deterministic state: two constructions with one seed are bitwise equal; applying sources leaves the operator\n   bytes unchanged.",
+ "development_changes_before_freeze (dev exposure: dev lights only; no held-out evidence seen)": [
+  "construction completes T = K G^-1 per input-cell chunk in float32 and stores it on the host; application moves one configuration to the GPU at a time (the first dev probe accumulated level-8 full-dimension moments in float64 and overcommitted the 16 GB card; killed)",
+  "painting integrates the reconstructed irradiance exactly over each evaluation bin (midpoint rule gave a 1e-5 energy error)",
+  "T4 first compared the operator against a practical source (a representation-error measurement, not the contract); replaced by projection exactness in expectation for a source in the polynomial span; T4 sample count raised for O (32 cells: the first count was noise-limited at 0.12 against 0.05)",
+  "refinement grids (input levels S / F) are built by the d = 0 path of op122 (identical to WL121 G on the same samples, T1) instead of rep121.construct, whose int64 / float64 GPU storage reached 15.9 GB on the 16 GB card",
+  "empty branch / chunk guard in construct (a lens chunk had no valid room hit in one branch: reshape error)",
+  "ladder (din, dout, level) = (1,1,2), (1,1,4), (2,2,2), (2,2,4); level-8 outputs with dout > 0 not included (the d = 0 level-8 table is 2.9x the level-4 one, so (2,2,8) would be about 9-11 GB per dielectric object, above COEF_CAP)",
+  "COEF_CAP = 4 GiB set after the development size probe (operator sizes S / LZ / O: (2,2,4) 3.17 / 3.76 / 0.05 GB; (2,2,2) 0.93 / 1.19 / 0.014 GB); every ladder rung is below it; the development probe (4 dev lights) also showed dev-light errors (disclosed in the worklog), which did not change the ladder or any rule",
+  "EXPOSURE DISCLOSURE: the end-to-end pipeline smoke test (jobs -> analyze -> figures) was run on 2 HELD-OUT lights at scale 0.02 (instead of development lights) and its analysis output was printed before this freeze; nothing (ladder, rules, thresholds, cap, estimands) was changed after it; the smoke files are not part of the evidence"
+ ],
+ "code_sha256": {
+  "op122.py": "d68e5fd43a8fd7f84df8bd55566425921d2934f8103386f863c6c4bb09828c1c",
+  "jobs122.py": "7ac6c78bb214078e6a8c98efaef51a15c8bec2c4b03b50951c335ac648ce374b",
+  "test122.py": "896885d57f42508fd4459118dc7983cd2f55295244312923cf262090d80986db",
+  "analyze122.py": "d135304b529a5f3502a2374f4326dcf9b037a38ae92607b4369ce889987948ca",
+  "verdicts122.py": "18b546d029f2cb0e8a6ca89a0aab0e8346db884a07b5e6c6969408e0580c444b",
+  "chain122.sh": "e89eb31c995ca823ecd2af0d40dd264e20b54b930c4223bdb82c3e8b6716c494",
+  "make_protocol122.py": "43b460d0c454a57f29155d5321a7fe57816ce6cf4fd0974f825090f947dda5ab",
+  "../ecro_rc121/geom121.py": "019b4e9cf9f7463de753b93679b31b31b4c0f3ba75c03a3df15f978dc3ee02f4",
+  "../ecro_rc121/layout121.py": "332b19304b915d0d9a16ffd8d0a86c0e2ed16bce389d18253416094c315a2bd0",
+  "../ecro_rc121/rep121.py": "6879b496bb2c6ac337486ef5bbe7829d9a304c276ac2746f2602d8cf9c2c23c9",
+  "../ecro_rc121/eval121.py": "891f333e7cf62bc3fc2d64607ae61b04e8e78be7f44ed51497e322ca9e591831",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/lens_analytic_b.py": "87137f2218f2e84a83cac74ebf0502f6be2efd1565efe17bfe9f8322cfa417d7"
+ },
+ "presentation_sha256": {
+  "fig122.py": "a5dd170effde22bb6456509ec010677c44292e3eee742e98d87b40dcc7de0f03",
+  "dev122.py": "691277c89123f3f80aa9b735d11e59b9ee87f451a16485167a98a270f3ec8012"
+ }
+}
