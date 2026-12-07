@@ -1,0 +1,13 @@
+{
+ "protocol": "wl118c_stageCD_v1 amendment 1",
+ "date": "2026-12-07, after GATE_C = FAIL (chain log 17:38:55Z), before any render or contract evaluation of a candidate checkpoint",
+ "kind": "descriptive evidence only; no gate, verdict, threshold or training change; Stage D training is NOT run (the frozen rule ends the intervention)",
+ "reason": "the brief asks for failed-seed visual evidence when useful and for focused contract checks; the frozen Stage D image / contract evaluation applies only to Stage D checkpoints, which do not exist",
+ "what": {
+  "bmw_frames": "frames118c (unchanged code) at the six WL118B cameras on LabServer69: transport-semantics-matched reference 2 x 8,192 spp (lower than Stage D's 2 x 32,768; descriptive), the oracle table 2 x 256 spp, learned tables 2 x 256 spp of CAND_bmw_s{10202,10203,10208} and BASE_bmw_s10202 (Stage C final checkpoints: candidates at step 3000, baseline at its stop step 1081)",
+  "lr3_renders": "eval114c (unchanged, transgi venv, WL114C Amendment-1 platform) of CAND_lr3_s10202 and BASE_lr3_s10202 at step 3000; WL114C's oracle F and VDEN F (24,000-step) readouts are the context",
+  "contracts": "contract118c on CAND_bmw_s10202, BASE_bmw_s10202, CAND_lr3_s10202, BASE_lr3_s10202 (Stage C checkpoints)",
+  "analysis": "imgan118c (I1 / I2 quantities reported descriptively, not as gates)"
+ },
+ "labels": "every amendment-1 artifact is labelled 'Stage C checkpoint, descriptive (not a full-training result)'"
+}
