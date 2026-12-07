@@ -1,0 +1,140 @@
+{
+ "bmw27_error_scale_M": 3.097275629161527,
+ "bmw27_error_max": 36.178655615305544,
+ "lr3_error_scale_M": 0.14341402318313076,
+ "lr3_error_max": 0.24604651435688135,
+ "rule": "M = 99.9th percentile of |error| luminance pooled over every error panel of the scene (whole-frame and learned-part panels for BMW27), square-root display 0..M (PowerNorm 0.5), magma; values above M saturate",
+ "crops": [
+  [
+   0,
+   [
+    150,
+    270,
+    440,
+    600
+   ],
+   "glossy paint, side"
+  ],
+  [
+   1,
+   [
+    230,
+    350,
+    80,
+    240
+   ],
+   "near-black: rear underbody shadow"
+  ],
+  [
+   2,
+   [
+    200,
+    320,
+    160,
+    320
+   ],
+   "wheel"
+  ],
+  [
+   4,
+   [
+    100,
+    220,
+    160,
+    320
+   ],
+   "headlight interior (reflective)"
+  ],
+  [
+   5,
+   [
+    240,
+    360,
+    380,
+    540
+   ],
+   "floor contact shadow"
+  ],
+  [
+   3,
+   [
+    160,
+    280,
+    120,
+    280
+   ],
+   "exhaust / wheel-arch cavity"
+  ]
+ ],
+ "frames_meta": {
+  "cameras": [
+   "Camera",
+   "Camera.001",
+   "Camera.002",
+   "Camera.003",
+   "Camera.004",
+   "Camera.005"
+  ],
+  "ref_spp": 16384,
+  "ecro_spp": 512,
+  "oracle_spp": 256,
+  "oracle": {
+   "table_file": "/home/nd/rest_stab118c/results/stageCD/amd1/bmw_frames/oracle_table.npz",
+   "table_sha256": "fe8ecd34cce615f40ec34379945fb14e2d9b94f7e1b2916670e9f2933064c301",
+   "spp_per_replica": 256,
+   "table_max": 137.57118225097656,
+   "table_mean": 0.0048918104730546474,
+   "table_min": 0.0,
+   "table_finite": true,
+   "table_sum": 19640.184919791274
+  },
+  "CAND_bmw_s10202": {
+   "run_dir": "/home/nd/rest_stab118c/results/stageCD/CAND_bmw_s10202",
+   "k": 1.0,
+   "arm": "base",
+   "seed": 10202,
+   "model_sha256": "d4d804358460cf7695512965ba3479069b827c677f6abe432fea818e931e1160",
+   "table_max": 13.12287425994873,
+   "table_mean": 0.006279618479311466,
+   "table_min": 3.342322685284671e-08,
+   "table_finite": true,
+   "table_sum": 25212.11135349051
+  },
+  "CAND_bmw_s10203": {
+   "run_dir": "/home/nd/rest_stab118c/results/stageCD/CAND_bmw_s10203",
+   "k": 1.0,
+   "arm": "base",
+   "seed": 10203,
+   "model_sha256": "e72bbe90adcff691abd84653368e7b4bf9c6feb67d28d219be9f19ef5d48a430",
+   "table_max": 6.725462436676025,
+   "table_mean": 0.0069178869016468525,
+   "table_min": 3.2187244869419374e-08,
+   "table_finite": true,
+   "table_sum": 27774.703320782653
+  },
+  "CAND_bmw_s10208": {
+   "run_dir": "/home/nd/rest_stab118c/results/stageCD/CAND_bmw_s10208",
+   "k": 1.0,
+   "arm": "base",
+   "seed": 10208,
+   "model_sha256": "f33f701c5e733fd035c63a3eb5f34c3f9cbf54ca18927ea6dda8220a035b41a9",
+   "table_max": 7.175950527191162,
+   "table_mean": 0.00565383629873395,
+   "table_min": 1.6388661094879353e-08,
+   "table_finite": true,
+   "table_sum": 22699.65001126576
+  },
+  "BASE_bmw_s10202": {
+   "run_dir": "/home/nd/rest_stab118c/results/stageCD/BASE_bmw_s10202",
+   "k": 1.0,
+   "arm": "base",
+   "seed": 10202,
+   "model_sha256": "dada68ff8f74284714fe0b2229d986efaf379f90a0727eed085a6a9041188cfb",
+   "table_max": 2.4066545978307374e-10,
+   "table_mean": 4.7137547337650076e-11,
+   "table_min": 2.4562138981749543e-17,
+   "table_finite": true,
+   "table_sum": 0.00018925304650778204
+  }
+ }
+}

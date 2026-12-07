@@ -1,0 +1,50 @@
+{
+ "CAND_bmw_s10202": {
+  "arm": "base",
+  "seed": 10202,
+  "zero_source_max_abs": 0.0,
+  "min_output": 8.870709722330616e-10,
+  "superposition_rel_max": 3.868867111123109e-07,
+  "single_plus_global_minus_full_rel_max": 1.1929063248317107e-07,
+  "factors_repeat_bitwise": true,
+  "edit_after_base_equals_fresh_bitwise": true,
+  "edit_factor_rel_change": {
+   "c": 0.056599102914333344,
+   "a": 0.05324045568704605,
+   "Q": 0.09094958007335663,
+   "P": 0.10565866529941559
+  },
+  "edit_table_rel_change": 0.06479226052761078,
+  "factors_ms": 76.0654779151082,
+  "apply_4_lights_ms": 21.33086882531643,
+  "peak_mib_inference": 6235.654296875,
+  "N": 20911,
+  "pass": true,
+  "run_dir": "/home/nd/rest_stab118c/results/stageCD/CAND_bmw_s10202",
+  "gpu": "NVIDIA GeForce RTX 3090"
+ },
+ "BASE_bmw_s10202": {
+  "arm": "base",
+  "seed": 10202,
+  "zero_source_max_abs": 0.0,
+  "min_output": 1.8363947266075374e-18,
+  "superposition_rel_max": 4.132763820052787e-07,
+  "single_plus_global_minus_full_rel_max": 1.8074277363666624e-07,
+  "factors_repeat_bitwise": true,
+  "edit_after_base_equals_fresh_bitwise": true,
+  "edit_factor_rel_change": {
+   "c": 0.04765995964407921,
+   "a": 0.006901129614561796,
+   "Q": 0.016193987801671028,
+   "P": 0.020235218107700348
+  },
+  "edit_table_rel_change": 0.0797235295176506,
+  "factors_ms": 77.90190447121859,
+  "apply_4_lights_ms": 21.037476137280464,
+  "peak_mib_inference": 6235.970703125,
+  "N": 20911,
+  "pass": true,
+  "run_dir": "/home/nd/rest_stab118c/results/stageCD/BASE_bmw_s10202",
+  "gpu": "NVIDIA GeForce RTX 3090"
+ }
+}

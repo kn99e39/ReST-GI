@@ -1,0 +1,473 @@
+{
+ "protocol": "wl118c_stageCD_v1",
+ "floors": {
+  "bmw": {
+   "items": [
+    "g000.npz",
+    "g001.npz",
+    "g002.npz",
+    "g003.npz"
+   ],
+   "floor_rel_l1_whole_single_global": [
+    0.34597472134121277,
+    0.34770209084529374,
+    0.4521767037719769
+   ],
+   "progress_threshold_whole_single_global": [
+    0.6729873606706064,
+    0.6738510454226468,
+    0.7260883518859884
+   ]
+  },
+  "lr3": {
+   "items": [
+    "g000.npz",
+    "g001.npz",
+    "g002.npz",
+    "g003.npz"
+   ],
+   "floor_rel_l1_whole_single_global": [
+    0.07909297058571706,
+    0.09668958314066413,
+    0.09226221721173478
+   ],
+   "progress_threshold_whole_single_global": [
+    0.5395464852928585,
+    0.5483447915703321,
+    0.5461311086058673
+   ]
+  }
+ },
+ "runs": {
+  "CAND_bmw_s10202": {
+   "status": "completed",
+   "last_step": 3000,
+   "seconds": 2754.9544174410403,
+   "peak_mib": 14301.7822265625,
+   "C1_finite_complete": true,
+   "historical_collapse_WL118B": false,
+   "first_below_005_step": null,
+   "C2_no_historical_collapse": true,
+   "late_medians": {
+    "pred_over_target": 1.0970333814620972,
+    "single_over_t2": 1.2232796549797058,
+    "global_over_th": 0.46091328561306,
+    "dead_c": 0.001294159737881273,
+    "dead_a": 0.02440783567726612,
+    "dead_Q": 0.3012920767068863,
+    "dead_P": 0.32460303604602814
+   },
+   "C3_no_persistent_dead_output": true,
+   "C4_component_progress": {
+    "rel_l1": [
+     1.3787277709245973,
+     1.5072612199871445,
+     1.3720784524300642
+    ],
+    "threshold": [
+     0.6729873606706064,
+     0.6738510454226468,
+     0.7260883518859884
+    ],
+    "pred_over_target": [
+     1.3712586702252691,
+     1.529989741664028,
+     0.6179505583323809
+    ],
+    "pass": false
+   },
+   "C5_late_stability": {
+    "min_train_pred_over_target_last_1000": 0.7640351057052612,
+    "val_whole_at_horizon": 1.3787277709245973,
+    "val_whole_1000_before": 1.342801645035666,
+    "pass": true
+   },
+   "baseline": {
+    "status": "STOP_DEAD_1000",
+    "last_step": 1081,
+    "last_val": {
+     "step": 1000,
+     "rel_l1_whole_single_global": [
+      1.0000000293879168,
+      1.0,
+      1.0000000738751271
+     ],
+     "pred_over_target": 1.0946523300630077e-08,
+     "pred_over_target_whole_single_global": [
+      1.0946523300630077e-08,
+      2.2213478174346125e-17,
+      6.289666058421905e-08
+     ],
+     "seconds": 1125.519596291706
+    },
+    "historical_collapse_WL118B": true
+   },
+   "C6_matched": {
+    "rule": "candidate val whole rel L1 at 3000 <= baseline val whole rel L1 at its last validation",
+    "pass": false
+   },
+   "pass": false
+  },
+  "CAND_bmw_s10203": {
+   "status": "completed",
+   "last_step": 3000,
+   "seconds": 2747.1664644107223,
+   "peak_mib": 14301.7822265625,
+   "C1_finite_complete": true,
+   "historical_collapse_WL118B": false,
+   "first_below_005_step": null,
+   "C2_no_historical_collapse": true,
+   "late_medians": {
+    "pred_over_target": 1.1358156204223633,
+    "single_over_t2": 1.2770981192588806,
+    "global_over_th": 0.4199686050415039,
+    "dead_c": 0.014873629435896873,
+    "dead_a": 0.018969173543155193,
+    "dead_Q": 0.21314356476068497,
+    "dead_P": 0.24872621148824692
+   },
+   "C3_no_persistent_dead_output": true,
+   "C4_component_progress": {
+    "rel_l1": [
+     1.3331129043650622,
+     1.525081331687602,
+     1.1495689755704452
+    ],
+    "threshold": [
+     0.6729873606706064,
+     0.6738510454226468,
+     0.7260883518859884
+    ],
+    "pred_over_target": [
+     1.402138479361329,
+     1.6313164405511524,
+     0.31450293806657603
+    ],
+    "pass": false
+   },
+   "C5_late_stability": {
+    "min_train_pred_over_target_last_1000": 0.7927654981613159,
+    "val_whole_at_horizon": 1.3331129043650622,
+    "val_whole_1000_before": 1.2478626131344799,
+    "pass": false
+   },
+   "baseline": {
+    "status": "STOP_DEAD_1000",
+    "last_step": 1078,
+    "last_val": {
+     "step": 1000,
+     "rel_l1_whole_single_global": [
+      1.0000000146939585,
+      1.0,
+      1.0000001899646127
+     ],
+     "pred_over_target": 1.276250558932986e-07,
+     "pred_over_target_whole_single_global": [
+      1.276250558932986e-07,
+      8.32393296889058e-16,
+      7.333095168150248e-07
+     ],
+     "seconds": 1015.8482895642519
+    },
+    "historical_collapse_WL118B": true
+   },
+   "C6_matched": {
+    "rule": "candidate val whole rel L1 at 3000 <= baseline val whole rel L1 at its last validation",
+    "pass": false
+   },
+   "pass": false
+  },
+  "CAND_bmw_s10208": {
+   "status": "completed",
+   "last_step": 3000,
+   "seconds": 1937.3768838308752,
+   "peak_mib": 14301.7822265625,
+   "C1_finite_complete": true,
+   "historical_collapse_WL118B": false,
+   "first_below_005_step": null,
+   "C2_no_historical_collapse": true,
+   "late_medians": {
+    "pred_over_target": 1.0917173027992249,
+    "single_over_t2": 1.2206525802612305,
+    "global_over_th": 0.4414551854133606,
+    "dead_c": 0.025311537086963654,
+    "dead_a": 0.015265955589711666,
+    "dead_Q": 0.19306349009275436,
+    "dead_P": 0.2242533415555954
+   },
+   "C3_no_persistent_dead_output": true,
+   "C4_component_progress": {
+    "rel_l1": [
+     1.2334250789811285,
+     1.3467094114232814,
+     1.2427068944173516
+    ],
+    "threshold": [
+     0.6729873606706064,
+     0.6738510454226468,
+     0.7260883518859884
+    ],
+    "pred_over_target": [
+     1.1706680495052977,
+     1.324616852138797,
+     0.4400558116032285
+    ],
+    "pass": false
+   },
+   "C5_late_stability": {
+    "min_train_pred_over_target_last_1000": 0.7124313116073608,
+    "val_whole_at_horizon": 1.2334250789811285,
+    "val_whole_1000_before": 1.1853514282770037,
+    "pass": true
+   },
+   "baseline": {
+    "status": "STOP_DEAD_1000",
+    "last_step": 1080,
+    "last_val": {
+     "step": 1000,
+     "rel_l1_whole_single_global": [
+      1.0000000587758338,
+      1.0,
+      1.0000000738751271
+     ],
+     "pred_over_target": 1.1840211032353378e-09,
+     "pred_over_target_whole_single_global": [
+      1.1840211032353378e-09,
+      1.3106628821803272e-18,
+      6.80316219218746e-09
+     ],
+     "seconds": 716.7214542478323
+    },
+    "historical_collapse_WL118B": true
+   },
+   "C6_matched": {
+    "rule": "candidate val whole rel L1 at 3000 <= baseline val whole rel L1 at its last validation",
+    "pass": false
+   },
+   "pass": false
+  },
+  "CAND_lr3_s10202": {
+   "status": "completed",
+   "last_step": 3000,
+   "seconds": 1212.0875072665513,
+   "peak_mib": 5167.87353515625,
+   "C1_finite_complete": true,
+   "historical_collapse_WL118B": false,
+   "first_below_005_step": null,
+   "C2_no_historical_collapse": true,
+   "late_medians": {
+    "pred_over_target": 0.9884577095508575,
+    "single_over_t2": 1.0397642254829407,
+    "global_over_th": 0.9731487035751343,
+    "dead_c": 0.0009710636513773352,
+    "dead_a": 0.006973063573241234,
+    "dead_Q": 0.04432948678731918,
+    "dead_P": 0.35375165939331055
+   },
+   "C3_no_persistent_dead_output": true,
+   "C4_component_progress": {
+    "rel_l1": [
+     0.12233605074565554,
+     0.17619467869601832,
+     0.14216284609016305
+    ],
+    "threshold": [
+     0.5395464852928585,
+     0.5483447915703321,
+     0.5461311086058673
+    ],
+    "pred_over_target": [
+     1.0187181410905917,
+     1.0260686303800581,
+     1.016293434465684
+    ],
+    "pass": true
+   },
+   "C5_late_stability": {
+    "min_train_pred_over_target_last_1000": 0.8933684229850769,
+    "val_whole_at_horizon": 0.12233605074565554,
+    "val_whole_1000_before": 0.12321445084122044,
+    "pass": true
+   },
+   "baseline": {
+    "status": "completed",
+    "last_step": 3000,
+    "last_val": {
+     "step": 3000,
+     "rel_l1_whole_single_global": [
+      0.12963349524366904,
+      0.18454205690334552,
+      0.15229208646458017
+     ],
+     "pred_over_target": 0.9924974497403333,
+     "pred_over_target_whole_single_global": [
+      0.9924974497403333,
+      1.0283594809382508,
+      0.9806672028300503
+     ],
+     "seconds": 1195.7432025689632
+    },
+    "historical_collapse_WL118B": false
+   },
+   "C6_matched": {
+    "rule": "candidate val rel L1 per component at 3000 <= 1.10 x baseline (same seed, step 3000) + 0.01",
+    "limit": [
+     0.15259684476803598,
+     0.2129962625936801,
+     0.1775212951110382
+    ],
+    "pass": true
+   },
+   "pass": true
+  },
+  "CAND_lr3_s10203": {
+   "status": "completed",
+   "last_step": 3000,
+   "seconds": 1218.383413495496,
+   "peak_mib": 5167.87353515625,
+   "C1_finite_complete": true,
+   "historical_collapse_WL118B": false,
+   "first_below_005_step": null,
+   "C2_no_historical_collapse": true,
+   "late_medians": {
+    "pred_over_target": 0.9903769195079803,
+    "single_over_t2": 1.0408756732940674,
+    "global_over_th": 0.9839921295642853,
+    "dead_c": 0.0001768713045748882,
+    "dead_a": 0.035102251917123795,
+    "dead_Q": 0.05700405687093735,
+    "dead_P": 0.31405286490917206
+   },
+   "C3_no_persistent_dead_output": true,
+   "C4_component_progress": {
+    "rel_l1": [
+     0.11998542678069142,
+     0.17053617647904074,
+     0.13638426396317924
+    ],
+    "threshold": [
+     0.5395464852928585,
+     0.5483447915703321,
+     0.5461311086058673
+    ],
+    "pred_over_target": [
+     1.0206797140271586,
+     1.0207095003839333,
+     1.0206699864695872
+    ],
+    "pass": true
+   },
+   "C5_late_stability": {
+    "min_train_pred_over_target_last_1000": 0.9523398280143738,
+    "val_whole_at_horizon": 0.11998542678069142,
+    "val_whole_1000_before": 0.13119194238260856,
+    "pass": true
+   },
+   "baseline": {
+    "status": "completed",
+    "last_step": 3000,
+    "last_val": {
+     "step": 3000,
+     "rel_l1_whole_single_global": [
+      0.15047719934651477,
+      0.17662331347398286,
+      0.18129625953523118
+     ],
+     "pred_over_target": 0.9975849234320522,
+     "pred_over_target_whole_single_global": [
+      0.9975849234320522,
+      1.0117072519395316,
+      0.9929262686049176
+     ],
+     "seconds": 1199.847215956077
+    },
+    "historical_collapse_WL118B": false
+   },
+   "C6_matched": {
+    "rule": "candidate val rel L1 per component at 3000 <= 1.10 x baseline (same seed, step 3000) + 0.01",
+    "limit": [
+     0.17552491928116626,
+     0.20428564482138117,
+     0.20942588548875432
+    ],
+    "pass": true
+   },
+   "pass": true
+  },
+  "CAND_lr3_s10208": {
+   "status": "completed",
+   "last_step": 3000,
+   "seconds": 1194.4789604954422,
+   "peak_mib": 5167.87353515625,
+   "C1_finite_complete": true,
+   "historical_collapse_WL118B": false,
+   "first_below_005_step": null,
+   "C2_no_historical_collapse": true,
+   "late_medians": {
+    "pred_over_target": 0.982687383890152,
+    "single_over_t2": 1.022471010684967,
+    "global_over_th": 0.9663419723510742,
+    "dead_c": 0.0007513340678997338,
+    "dead_a": 0.04033569432795048,
+    "dead_Q": 0.02515474334359169,
+    "dead_P": 0.2815714627504349
+   },
+   "C3_no_persistent_dead_output": true,
+   "C4_component_progress": {
+    "rel_l1": [
+     0.13060327928587573,
+     0.17774160695462352,
+     0.1492726730246094
+    ],
+    "threshold": [
+     0.5395464852928585,
+     0.5483447915703321,
+     0.5461311086058673
+    ],
+    "pred_over_target": [
+     1.05375840812233,
+     1.0480956838102735,
+     1.05562651484547
+    ],
+    "pass": true
+   },
+   "C5_late_stability": {
+    "min_train_pred_over_target_last_1000": 0.9217535853385925,
+    "val_whole_at_horizon": 0.13060327928587573,
+    "val_whole_1000_before": 0.12738634049124833,
+    "pass": true
+   },
+   "baseline": {
+    "status": "completed",
+    "last_step": 3000,
+    "last_val": {
+     "step": 3000,
+     "rel_l1_whole_single_global": [
+      0.12235019641511266,
+      0.17468622432368286,
+      0.14340055764908224
+     ],
+     "pred_over_target": 0.9740789802742679,
+     "pred_over_target_whole_single_global": [
+      0.9740789802742679,
+      1.0047621005092775,
+      0.9639571824671717
+     ],
+     "seconds": 1215.8777645919472
+    },
+    "historical_collapse_WL118B": false
+   },
+   "C6_matched": {
+    "rule": "candidate val rel L1 per component at 3000 <= 1.10 x baseline (same seed, step 3000) + 0.01",
+    "limit": [
+     0.14458521605662394,
+     0.20215484675605117,
+     0.1677406134139905
+    ],
+    "pass": true
+   },
+   "pass": true
+  }
+ },
+ "GATE_C": "FAIL"
+}

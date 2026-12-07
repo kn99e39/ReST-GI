@@ -1,0 +1,50 @@
+{
+ "CAND_lr3_s10202": {
+  "arm": "base",
+  "seed": 10202,
+  "zero_source_max_abs": 0.0,
+  "min_output": 3.5039751655752127e-10,
+  "superposition_rel_max": 3.433335677982541e-07,
+  "single_plus_global_minus_full_rel_max": 2.72355890729159e-07,
+  "factors_repeat_bitwise": true,
+  "edit_after_base_equals_fresh_bitwise": true,
+  "edit_factor_rel_change": {
+   "c": 0.0488775335252285,
+   "a": 0.051901474595069885,
+   "Q": 0.2349654585123062,
+   "P": 0.15427224338054657
+  },
+  "edit_table_rel_change": 0.07210364192724228,
+  "factors_ms": 24.81231838464737,
+  "apply_4_lights_ms": 7.9502444714307785,
+  "peak_mib_inference": 2016.31982421875,
+  "N": 8051,
+  "pass": true,
+  "run_dir": "/home/nd/rest_stab118c/results/stageCD/CAND_lr3_s10202",
+  "gpu": "NVIDIA GeForce RTX 3090"
+ },
+ "BASE_lr3_s10202": {
+  "arm": "base",
+  "seed": 10202,
+  "zero_source_max_abs": 0.0,
+  "min_output": 6.331164925654775e-09,
+  "superposition_rel_max": 2.5838562578428537e-07,
+  "single_plus_global_minus_full_rel_max": 2.1738416933203553e-07,
+  "factors_repeat_bitwise": true,
+  "edit_after_base_equals_fresh_bitwise": true,
+  "edit_factor_rel_change": {
+   "c": 0.06031389534473419,
+   "a": 0.03768562152981758,
+   "Q": 0.11530949175357819,
+   "P": 0.12191498279571533
+  },
+  "edit_table_rel_change": 0.055868979543447495,
+  "factors_ms": 24.80697352439165,
+  "apply_4_lights_ms": 7.950499653816223,
+  "peak_mib_inference": 2016.021484375,
+  "N": 8051,
+  "pass": true,
+  "run_dir": "/home/nd/rest_stab118c/results/stageCD/BASE_lr3_s10202",
+  "gpu": "NVIDIA GeForce RTX 3090"
+ }
+}

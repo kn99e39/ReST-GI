@@ -1,0 +1,266 @@
+{
+ "BASE_bmw_s10202": {
+  "status": "STOP_DEAD_1000",
+  "last_step": 1081,
+  "seconds": 1191.441329581663,
+  "peak_mib": 14116.37890625,
+  "last_val": {
+   "step": 1000,
+   "rel_l1_whole_single_global": [
+    1.0000000293879168,
+    1.0,
+    1.0000000738751271
+   ],
+   "pred_over_target": 1.0946523300630077e-08,
+   "pred_over_target_whole_single_global": [
+    1.0946523300630077e-08,
+    2.2213478174346125e-17,
+    6.289666058421905e-08
+   ],
+   "seconds": 1125.519596291706
+  },
+  "s_per_step": 1.102165892304961
+ },
+ "BASE_bmw_s10203": {
+  "status": "STOP_DEAD_1000",
+  "last_step": 1078,
+  "seconds": 1063.9902786910534,
+  "peak_mib": 14116.37890625,
+  "last_val": {
+   "step": 1000,
+   "rel_l1_whole_single_global": [
+    1.0000000146939585,
+    1.0,
+    1.0000001899646127
+   ],
+   "pred_over_target": 1.276250558932986e-07,
+   "pred_over_target_whole_single_global": [
+    1.276250558932986e-07,
+    8.32393296889058e-16,
+    7.333095168150248e-07
+   ],
+   "seconds": 1015.8482895642519
+  },
+  "s_per_step": 0.9870039691011627
+ },
+ "BASE_bmw_s10208": {
+  "status": "STOP_DEAD_1000",
+  "last_step": 1080,
+  "seconds": 758.3242281340063,
+  "peak_mib": 14116.37890625,
+  "last_val": {
+   "step": 1000,
+   "rel_l1_whole_single_global": [
+    1.0000000587758338,
+    1.0,
+    1.0000000738751271
+   ],
+   "pred_over_target": 1.1840211032353378e-09,
+   "pred_over_target_whole_single_global": [
+    1.1840211032353378e-09,
+    1.3106628821803272e-18,
+    6.80316219218746e-09
+   ],
+   "seconds": 716.7214542478323
+  },
+  "s_per_step": 0.7021520630870428
+ },
+ "BASE_lr3_s10202": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 1195.752699451521,
+  "peak_mib": 5096.05419921875,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    0.12963349524366904,
+    0.18454205690334552,
+    0.15229208646458017
+   ],
+   "pred_over_target": 0.9924974497403333,
+   "pred_over_target_whole_single_global": [
+    0.9924974497403333,
+    1.0283594809382508,
+    0.9806672028300503
+   ],
+   "seconds": 1195.7432025689632
+  },
+  "s_per_step": 0.398584233150507
+ },
+ "BASE_lr3_s10203": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 1199.8568009994924,
+  "peak_mib": 5096.05419921875,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    0.15047719934651477,
+    0.17662331347398286,
+    0.18129625953523118
+   ],
+   "pred_over_target": 0.9975849234320522,
+   "pred_over_target_whole_single_global": [
+    0.9975849234320522,
+    1.0117072519395316,
+    0.9929262686049176
+   ],
+   "seconds": 1199.847215956077
+  },
+  "s_per_step": 0.39995226699983083
+ },
+ "BASE_lr3_s10208": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 1215.8870811350644,
+  "peak_mib": 5096.05419921875,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    0.12235019641511266,
+    0.17468622432368286,
+    0.14340055764908224
+   ],
+   "pred_over_target": 0.9740789802742679,
+   "pred_over_target_whole_single_global": [
+    0.9740789802742679,
+    1.0047621005092775,
+    0.9639571824671717
+   ],
+   "seconds": 1215.8777645919472
+  },
+  "s_per_step": 0.4052956937116881
+ },
+ "CAND_bmw_s10202": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 2754.9544174410403,
+  "peak_mib": 14301.7822265625,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    1.3787277709245973,
+    1.5072612199871445,
+    1.3720784524300642
+   ],
+   "pred_over_target": 1.3712586702252691,
+   "pred_over_target_whole_single_global": [
+    1.3712586702252691,
+    1.529989741664028,
+    0.6179505583323809
+   ],
+   "seconds": 2754.9197857175022
+  },
+  "s_per_step": 0.9183181391470134
+ },
+ "CAND_bmw_s10203": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 2747.1664644107223,
+  "peak_mib": 14301.7822265625,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    1.3331129043650622,
+    1.525081331687602,
+    1.1495689755704452
+   ],
+   "pred_over_target": 1.402138479361329,
+   "pred_over_target_whole_single_global": [
+    1.402138479361329,
+    1.6313164405511524,
+    0.31450293806657603
+   ],
+   "seconds": 2747.1331385243684
+  },
+  "s_per_step": 0.9157221548035741
+ },
+ "CAND_bmw_s10208": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 1937.3768838308752,
+  "peak_mib": 14301.7822265625,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    1.2334250789811285,
+    1.3467094114232814,
+    1.2427068944173516
+   ],
+   "pred_over_target": 1.1706680495052977,
+   "pred_over_target_whole_single_global": [
+    1.1706680495052977,
+    1.324616852138797,
+    0.4400558116032285
+   ],
+   "seconds": 1937.3461374547333
+  },
+  "s_per_step": 0.6457922946102918
+ },
+ "CAND_lr3_s10202": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 1212.0875072665513,
+  "peak_mib": 5167.87353515625,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    0.12233605074565554,
+    0.17619467869601832,
+    0.14216284609016305
+   ],
+   "pred_over_target": 1.0187181410905917,
+   "pred_over_target_whole_single_global": [
+    1.0187181410905917,
+    1.0260686303800581,
+    1.016293434465684
+   ],
+   "seconds": 1212.0553625989705
+  },
+  "s_per_step": 0.4040291690888504
+ },
+ "CAND_lr3_s10203": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 1218.383413495496,
+  "peak_mib": 5167.87353515625,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    0.11998542678069142,
+    0.17053617647904074,
+    0.13638426396317924
+   ],
+   "pred_over_target": 1.0206797140271586,
+   "pred_over_target_whole_single_global": [
+    1.0206797140271586,
+    1.0207095003839333,
+    1.0206699864695872
+   ],
+   "seconds": 1218.3512674998492
+  },
+  "s_per_step": 0.4061278044984986
+ },
+ "CAND_lr3_s10208": {
+  "status": "completed",
+  "last_step": 3000,
+  "seconds": 1194.4789604954422,
+  "peak_mib": 5167.87353515625,
+  "last_val": {
+   "step": 3000,
+   "rel_l1_whole_single_global": [
+    0.13060327928587573,
+    0.17774160695462352,
+    0.1492726730246094
+   ],
+   "pred_over_target": 1.05375840812233,
+   "pred_over_target_whole_single_global": [
+    1.05375840812233,
+    1.0480956838102735,
+    1.05562651484547
+   ],
+   "seconds": 1194.4469738006592
+  },
+  "s_per_step": 0.3981596534984807
+ }
+}

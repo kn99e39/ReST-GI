@@ -1,0 +1,222 @@
+{
+ "worklog": "docs/worklogs/118C_WORKLOG_CROSS_SCENE_GENERATOR_STABILITY.md",
+ "files": {
+  "amendment1_bmw27_image_metrics_stage_c_checkpoints.json": "d37cf29bc113d067fcc43d4c969f25368398d67feb2f8cd28badc6737200efbc",
+  "amendment1_contract_checks_bmw27.json": "2897cfd9cd8bc8c16d2e7c750f979c09865b6f0f58161a0eaac65085347794ef",
+  "amendment1_contract_checks_lr3.json": "e35d6aa6bab08a01c37056bdfa0a4e80d502e04b976fe1108de9e8c2b613115b",
+  "amendment1_lr3_image_metrics_stage_c_checkpoints.json": "86b370b0da6564c38145e2b277b19e6e5e2a70bbb1e4ac20426a4259b7267754",
+  "bmw27_and_lr3_baseline_last_round_trunk_feature_rms_by_step.png": "e137a7874114d779b4f0481c39232651483b8b75d7823ca4275690c5668ee71d",
+  "bmw27_and_lr3_baseline_loss_optimal_common_output_scale_by_step.png": "fc2f25fe437589cb3b55b5b210ca8e517aa1761feddbafc05c211c5c7499fa3d",
+  "bmw27_and_lr3_baseline_prediction_over_target_by_step.png": "7cffe90fb0f3451f290a34edfcba8135832296bdc91d634ae615b16b94c83791",
+  "bmw27_crops_glossy_paint_near_black_wheel_interior_floor_reference_vs_tables_and_error.png": "b8e7fa9cd9e0d559f4633b185adff8f394da1290744f89797869669422a46ef0",
+  "bmw27_diagnostic_arms_last_round_trunk_feature_rms_by_step.png": "23621f99ac4a32a926bcd0c921fa1d37c91f4d36d63a27d62d592e3ae1e4b9f8",
+  "bmw27_diagnostic_arms_prediction_over_target_by_step.png": "b3a89812ab2d61b8b3d8fef81cedd4e27b59f35d9f7a01a0399eb56c6848bc12",
+  "bmw27_learned_part_absolute_error_vs_reference_events_3_to_96_six_cameras.png": "984061e3e4294bbf5dde072509e550f90b0131446da78c597b11c7060434d5b9",
+  "bmw27_learned_part_reference_events_3_to_96_vs_oracle_and_learned_tables_six_cameras.png": "0ea5c510dd413ebed05e87c2b757c52756ce53e514b499e11e02b9ccf26bbe5f",
+  "bmw27_reference_vs_ecro_oracle_prd_candidate_own_baseline_whole_frame_and_error_cameras_1_to_3.png": "2213c76ff74b9f3ef2930d765fb276294b36e61de340f19ee6e7c28baa292fb7",
+  "bmw27_reference_vs_ecro_oracle_prd_candidate_own_baseline_whole_frame_and_error_cameras_4_to_6.png": "ad453d876b73b3f7cd2f5d8871222dfa10abdb38cb6656d570f1e51e2e2a6554",
+  "bmw27_stage_c_training_dynamics_prd_candidate_vs_own_baseline.png": "df6a5cb38225aa0f72afb320547403d4244255404ba9a7a9ed5d4f59854342b7",
+  "bmw27_vs_lr3_adam_current_gradient_over_second_moment_by_module.png": "a3448fbe91aeec4852b0580f282df6ee984d22bb6b1841ab9db042f260f28494",
+  "bmw27_vs_lr3_head_preactivation_saturation_fraction.png": "122ddc0290325bd17c9e14640f4209b7f8b257576aab33f923ebaf5cf330aba9",
+  "bmw27_vs_lr3_per_loss_term_trunk_gradient_norm_and_cosine.png": "48b9dd5589fe24f3b394fca9b60e7634db1bbc29b115c6f406cf9b15b48da8dc",
+  "exploratory_loss_optimal_scale_of_unbiased_predictor_bmw27.json": "591f7b2deb29eb7e2dd120df7edc3475efca83311305e43cf6220b5bdb720810",
+  "exploratory_loss_optimal_scale_of_unbiased_predictor_lr3.json": "8384bd5d91af0d95f6fcaaec4322862d7e8dd378c64e01922c2ca18be3fb068e",
+  "exploratory_target_half_vs_half_noise_bmw27.json": "604fe6f22bf53baeb485cb8d883773a624e380c06ada7608f3395a5070f2d4de",
+  "exploratory_target_half_vs_half_noise_lr3.json": "a98da07bbbecbe8704f3d561b4081890f9ae193245df1d80eec6a692fb214c31",
+  "index.html": "23a3e8a6d8064a6ba943a4d2e7075b7a6912f909caa357381389ebcd26cb03fd",
+  "index.pdf": "3394703508112707f5cc65ca11988d61ba1491c9bba1825acf2227e3f74f080b",
+  "lr3_ref65_vs_wl114c_oracle_and_vden_f_vs_prd_candidate_and_own_baseline_step_3000_gi_and_error.png": "fcbe6834391e04a5975b5a6168cb6b01d4baa0cdb4e937cb973fcf21b94b0936",
+  "lr3_stage_c_training_dynamics_prd_candidate_vs_own_baseline.png": "e797c23d246011396ed16437e205ace62d6e0cabdb1773792c6567b10125e366",
+  "protocol_amendment1_118c.json": "737526a33bd929bad7a9f29d5746c4a33f0c2856a6f6b23d0b51337c7d02fa8c",
+  "protocol_stageA_118c.json": "beefd3dbff2fee492f38872ea8ef3b022c942c32c02c4285a67bcfe99bee6c74",
+  "protocol_stageCD_118c.json": "5ae45cc2d9a917308ee1fa53bf312e5749a37a45952aef69b507c2794067206b",
+  "render_figure_error_scales_and_crops.json": "31ca8b619ccd424af3d3c5ff658418daf1b648bbeb6e8e4533a95c9b6676bbb3",
+  "stage_a_runs_summary.json": "332ad7c7dcefc88bf005ecf9e430c47ac64ed4d3657662aaec93cb3c068fe610",
+  "stage_a_scene_and_target_statistics_bmw27.json": "14a08f301bd10f56dda6b3d473276372648c050ae0a33e25ef0cce7c76bc2ea4",
+  "stage_a_scene_and_target_statistics_lr3.json": "dae344e2a51a1c7cd0e8fd7ff5dd4a4369352edbe3d3ef7a3db9f515865547b1",
+  "stage_a_transplant_probe_same_parameters_both_geometries.json": "fc0edf96a5889bddbb3c9657164d2e6d4a93f146a1a8bf5770d9f93821bd7f20",
+  "stage_c_authentication_base_bmw27_vs_stage_a.json": "0ceae02464f1c013eb4e51dc5b00a3b60ab40744a1a56335b790548ad95f6ecc",
+  "stage_c_authentication_base_lr3_vs_wl114c.json": "b9a2017c2b282a4b4797176258312f3be6f018f4c79b0c8f0cca97178651de85",
+  "stage_c_dev_validation_rel_l1_by_component_prd_vs_own.png": "fe35fd839e787d35110b37a63a42d7c71047487bdd1b828e63f2e944955f0a3b",
+  "stage_c_gate_result.json": "ebe7f03bdb5bd48b80bffc6b050c4d54abfa577103e2319f882e817263e64d00",
+  "stage_c_noise_floors_and_progress_thresholds.json": "71b0b52622e86e3b14b1eaa9b867e6a0d16826247e75912f32da720c395dbfbc",
+  "stage_c_runs_summary.json": "6fef059ed8041e8a1ad2c2a8899369d46832b4d5cc538338255084cf6b2a2324"
+ },
+ "error_scale": {
+  "bmw27_error_scale_M": 3.097275629161527,
+  "bmw27_error_max": 36.178655615305544,
+  "lr3_error_scale_M": 0.14341402318313076,
+  "lr3_error_max": 0.24604651435688135,
+  "rule": "M = 99.9th percentile of |error| luminance pooled over every error panel of the scene (whole-frame and learned-part panels for BMW27), square-root display 0..M (PowerNorm 0.5), magma; values above M saturate",
+  "crops": [
+   [
+    0,
+    [
+     150,
+     270,
+     440,
+     600
+    ],
+    "glossy paint, side"
+   ],
+   [
+    1,
+    [
+     230,
+     350,
+     80,
+     240
+    ],
+    "near-black: rear underbody shadow"
+   ],
+   [
+    2,
+    [
+     200,
+     320,
+     160,
+     320
+    ],
+    "wheel"
+   ],
+   [
+    4,
+    [
+     100,
+     220,
+     160,
+     320
+    ],
+    "headlight interior (reflective)"
+   ],
+   [
+    5,
+    [
+     240,
+     360,
+     380,
+     540
+    ],
+    "floor contact shadow"
+   ],
+   [
+    3,
+    [
+     160,
+     280,
+     120,
+     280
+    ],
+    "exhaust / wheel-arch cavity"
+   ]
+  ],
+  "frames_meta": null
+ },
+ "sources": {
+  "bmw_frames": {
+   "BASE_bmw_s10202_cam00_h0.npz": "b2e5535f7ff66139f55ac99dec00cc3680de82dae8f6cff09a8bb8f0e7277682",
+   "BASE_bmw_s10202_cam00_h1.npz": "cd616f5399e575da2763cd35fdf892c7c8acac0ba4effc6c7e568f7a5e418c1b",
+   "BASE_bmw_s10202_cam01_h0.npz": "09687c29674a40236be20deab17d9c51cd2f12f44e85de663d10dd001ee858da",
+   "BASE_bmw_s10202_cam01_h1.npz": "862788ecbabeaf4aa6753ce53bb8e637b9b617697cc5ca567f338d0f33b5b30f",
+   "BASE_bmw_s10202_cam02_h0.npz": "23441b61a9721559d653df7f26aa92ac40a6a926856c42f56b8bc191a9e1c60a",
+   "BASE_bmw_s10202_cam02_h1.npz": "0a79e1df5154d5bff290d35207959a9315cdd71b7a266df205afda5eb75ce10f",
+   "BASE_bmw_s10202_cam03_h0.npz": "c2c37bf58116de8febd3b2b8054fe5c7e4cc4f5c58a81386e900baa042c12865",
+   "BASE_bmw_s10202_cam03_h1.npz": "1b2adc1bb37d51abe46ca9e8c2942e2f04366426d766662fefb91b58ca83188c",
+   "BASE_bmw_s10202_cam04_h0.npz": "7eb87e7336e6fd5b02783e2c038c23b36343ad27c0eeb3e046f2c7260983a5e3",
+   "BASE_bmw_s10202_cam04_h1.npz": "aa78452aa03df7512ff76b6111ccf8f6e3a65efcca7c64d03490fcbf6e5d2b5a",
+   "BASE_bmw_s10202_cam05_h0.npz": "872b2b7279898e7010009cfb5529746092771487a03182a1757323800d5626b3",
+   "BASE_bmw_s10202_cam05_h1.npz": "55733cd669973644a63ba0d3a98a44125e7349c6b4bc97eb84557b7570f62d44",
+   "CAND_bmw_s10202_cam00_h0.npz": "28138bf6726bcd49b11394275ec9f19eb148e3f2f18a95173ce787e895263476",
+   "CAND_bmw_s10202_cam00_h1.npz": "9cdc6acf1dfcffa437ebbe5377faa02091f91c80143b4b65ad8fc3aca32ac092",
+   "CAND_bmw_s10202_cam01_h0.npz": "ab6d9dd2354f1b8ea74d5eff82f0f7136be27c7aad5380a3cca00738209052b2",
+   "CAND_bmw_s10202_cam01_h1.npz": "652bfb8776c9ac4cff4159b297a89a637ddebe7f3585152f3162baf3d3ebed7f",
+   "CAND_bmw_s10202_cam02_h0.npz": "ad6ba34f6fa1ba6a031e4fb4e9ec5de9f148cc7610bae3a9b129febc053d5920",
+   "CAND_bmw_s10202_cam02_h1.npz": "77f6fdf65489b02615cfea2c423ea6a2fba18efc0a881a3b45d07aa05c13ac52",
+   "CAND_bmw_s10202_cam03_h0.npz": "6ed6daa62c896b29bcaafdcd8bcd6d171fe47bfd7eb4ef45e64624fb00314e9b",
+   "CAND_bmw_s10202_cam03_h1.npz": "d87596dd0f79cd8c995f9a795135798f5d22d4d6dc960e0621c826a3d7b69172",
+   "CAND_bmw_s10202_cam04_h0.npz": "eac38b85175734fa9013d8cbfb2ca7ae124a3be08e4dc08da3a18361f167b339",
+   "CAND_bmw_s10202_cam04_h1.npz": "347c07853385880663eedce566c8215121693eae1e5797f4ba455d1127156855",
+   "CAND_bmw_s10202_cam05_h0.npz": "ea4ee224298a59a1d86ee61994022b6d0e653194cfb2077f4ec0bbadf63319f2",
+   "CAND_bmw_s10202_cam05_h1.npz": "e19fea7eb7c3b5f6cd9e58da3f18d5c8335899e3d08850bd50fbb2988add3789",
+   "CAND_bmw_s10203_cam00_h0.npz": "4ab30edd8bd8ae15d44528031277f07a2cad88b241c14a8a78a4ead8471b7930",
+   "CAND_bmw_s10203_cam00_h1.npz": "85c229bcfacf62a44164ec64ec80202f0a1851bf0d331384d87fe3e023d27ac3",
+   "CAND_bmw_s10203_cam01_h0.npz": "8b9a79725fe5e9e9372e933c0f908869272e8aa17838816c0d551607b0fff108",
+   "CAND_bmw_s10203_cam01_h1.npz": "89683dd39df32dff518aae1f5c1838fb019b85017889cdb18900db8127944082",
+   "CAND_bmw_s10203_cam02_h0.npz": "7d494acc2a4719e3fd94d0d8d45e9d7f51efb39c2746a4f22c5389afab4472c0",
+   "CAND_bmw_s10203_cam02_h1.npz": "08613f90dd693328312aea7bfcd820bf345fc0890222f2c9a18ed410e59c9a53",
+   "CAND_bmw_s10203_cam03_h0.npz": "0f6f1c2900655309516a5cefa509a71c2cc3e60e217e11ed8ab2f97631a56a41",
+   "CAND_bmw_s10203_cam03_h1.npz": "eb6c92da9fde05c0ae02486075b92cf58862ea312f55968b96b2619fbd627775",
+   "CAND_bmw_s10203_cam04_h0.npz": "44728c56b081cdab5f889361236eedd35768166863af52a22a7c5023cedbd42e",
+   "CAND_bmw_s10203_cam04_h1.npz": "78756f050dcd82d4925f41ba8be1f78bf131054504385cda066f32ce55b345e8",
+   "CAND_bmw_s10203_cam05_h0.npz": "3b32d1f8747cdbc590406cff069e82bf37a2d424763e4dcb281be69c2d4b2c2d",
+   "CAND_bmw_s10203_cam05_h1.npz": "21eb9c425825edf527ecb3e742df4c683575573eae656d58e4afc80cc8e81beb",
+   "CAND_bmw_s10208_cam00_h0.npz": "935ab4477d6dd4df1f1144e2a998980787d43f160808db409c0fc7852ab69c03",
+   "CAND_bmw_s10208_cam00_h1.npz": "9673f749c86aadddedd2587264e27c16db163b814fc053f0054b4774170d7498",
+   "CAND_bmw_s10208_cam01_h0.npz": "f785d9fb58431caf1a10abaf7c3208c4046004045e8fd4210b09f21bb0e6fffe",
+   "CAND_bmw_s10208_cam01_h1.npz": "0056844bb1cbe9e13a6660911c9fa7daf4b5f747eb496a113529b7204db9a504",
+   "CAND_bmw_s10208_cam02_h0.npz": "e9a85319e5db5f8831c582f91a657ac07611633f423fdda676ff66cd9d2a0e4f",
+   "CAND_bmw_s10208_cam02_h1.npz": "13009d359446bd610046447c771c7b9c5e0e4c0f7490da89f958fa2852ed121c",
+   "CAND_bmw_s10208_cam03_h0.npz": "481c866b0629d25d749fb1a34e9cb2269d3b5a5126440d27a0813abae9f9778f",
+   "CAND_bmw_s10208_cam03_h1.npz": "b68418fa506852732c2c97638871871c86ccb90e2079905888beda4b8f9c5be7",
+   "CAND_bmw_s10208_cam04_h0.npz": "449a5375f2749852157e87b0fc1d1dc5fd9b1d25a1b7beeb9e425277554ef97d",
+   "CAND_bmw_s10208_cam04_h1.npz": "bb382b3077793940ca12aedc5098e6bae7a27e2fc8943817caff007cde40844c",
+   "CAND_bmw_s10208_cam05_h0.npz": "0eb2f4fae199c1da7b1164fc804a3ef9a3bd0d5dc574c23a7b8020e61322a0bb",
+   "CAND_bmw_s10208_cam05_h1.npz": "b660bdbaf86de783901b5dee44b49f2af7460469fa83bd1980cfa341ae862fac",
+   "oracle_cam00_h0.npz": "2c1152dbab25adbf8a38379b16ac6066fc37000a8c4608e512154278c0a26ac3",
+   "oracle_cam00_h1.npz": "ac2ab2e03da674a6118bd58413c5f24f4bc9a0746c7348e38b4ba4bda3fe778c",
+   "oracle_cam01_h0.npz": "b994e818349901ff27191786dc33331eb5f2da0155c7618bd8abbc6a8410d742",
+   "oracle_cam01_h1.npz": "1c0c9fffd4b50463c411342d117a550b5fae5a64b7ec672071e6dc4f71fe30dd",
+   "oracle_cam02_h0.npz": "9ab76cf4d65a6c128d1a46204f31c867514c7a7dc0ea0d6200f00b73e7057e29",
+   "oracle_cam02_h1.npz": "1baff033d3720647704e46b792ff57de358811006db07a5b6e064671b83374a4",
+   "oracle_cam03_h0.npz": "54b78c25191c17bcebd67a88d19af13de486785564483f94c829420fc879b066",
+   "oracle_cam03_h1.npz": "a446976e4f0e439fafb99a0399c1e5b5c7d6a925946a32b2b8c6aded90b20ff3",
+   "oracle_cam04_h0.npz": "23c08d43f6b50d716f187b043c47bf46573ecf044b69e47b5dffce94af8ad072",
+   "oracle_cam04_h1.npz": "a3146ec19b304eb5116c3c0d96c6fdddf83f3ed7a45556a72359dfc04c92cf35",
+   "oracle_cam05_h0.npz": "71b0a9a47b6f22a6c3e26e5c850856ca60c75adf6e0d5d5e16689541d9cc754b",
+   "oracle_cam05_h1.npz": "c5740f07f77c0ed3dc7f1f13d693a1b67f54b030abc938747252f0a6d4c5ab5c",
+   "oracle_table.npz": "fe8ecd34cce615f40ec34379945fb14e2d9b94f7e1b2916670e9f2933064c301",
+   "reference_cam00_h0.npz": "dfe9c989dbb742c7af16cb93162840a4a490ba45969ebc9beb1c467aa7769fe0",
+   "reference_cam00_h1.npz": "24db92d09fac8cb8b815563f3b9f1fbc75350796f139a0e7eaa43a025dfc9eb6",
+   "reference_cam01_h0.npz": "90564d774c2d064cdcc1f4afa2765b1d7e260cbccc0534312da9a5a58ce29229",
+   "reference_cam01_h1.npz": "8155412d824cbf062a51e923e9a464734eb3aa8281468ffa04ddfa95e46f9291",
+   "reference_cam02_h0.npz": "c453d72696b657f42fd8e630a8fb23c21d9be1fd6e3f0ab396ca211cc9f70f96",
+   "reference_cam02_h1.npz": "940448353122bb3d679b325ba80e3691d66871b9038ad9e0ef3889248df1a10e",
+   "reference_cam03_h0.npz": "069ac0c494deb24a387df4c7daddf00266cced76b72af28fa074a4c95144aa42",
+   "reference_cam03_h1.npz": "172668bae008b7568cdec54cfad79af3daaa309f6cbdc9863b22ff69b64e205a",
+   "reference_cam04_h0.npz": "ea8ab5a5daef16609ea095bbc3b833262104a738bda235c236b65311e3e537d8",
+   "reference_cam04_h1.npz": "1e668833867a1764d69161d34382aab6b3fed4188067a2ebafe266b5723ad713",
+   "reference_cam05_h0.npz": "979ededc94fd0aa06f35c5ee683b7a9e02b74d7ee647087ef532d7d5f9a38a52",
+   "reference_cam05_h1.npz": "3ec0d4bef05bc18659bad1efb53fe484fdf64468460c68e1a0409646e75f5fd3"
+  },
+  "lr3_readouts": {
+   "BASE_lr3_s10202_spp512_h0.npz": "ea8d456d51db014b7a6b571deaa46c585bd1344d8711f3f25d0e3a16ce122001",
+   "BASE_lr3_s10202_spp512_h1.npz": "a223ebf2ca852b12d373ec25c22a7e837ecc8a242b2020488cf0bddcf417d43f",
+   "CAND_lr3_s10202_spp512_h0.npz": "a06ae8ae49fd83b862f992eab0a81b4b865f42dfb2a0686610d7de4de8adfe4d",
+   "CAND_lr3_s10202_spp512_h1.npz": "ee128e97f959e6b1373f5f4532ca1a238385dd25eaa94bd969ea1c9e6c062f20"
+  },
+  "wl114c_readouts": {
+   "oracle_F_spp512_h0.npz": "5108640513907f2561cf5261135b108af79b01a0f92bbe00bbb55bad6ad374b9",
+   "oracle_F_spp512_h1.npz": "5a59cbbc981b1e488e9c453ab132a1472a0e3f15a5c330b7692eb4fed23a9a6e",
+   "VDEN_F_10202_spp512_h0.npz": "8167019d2728b16c806f58fba2a53b8ebc82fa3bf6d76227d98b53013015ca29",
+   "VDEN_F_10202_spp512_h1.npz": "7c8c36ac2365103fd9c48fec80cbc10cc4b2845817c38d28865459d8b5d56438"
+  },
+  "ref65": {
+   "path": "C:\\Users\\dna10\\TransGI-Reproduction-data\\runs\\living_room_3\\reference\\static_V0.npz",
+   "sha256": "6262525144298f284558d790a253554a25c93827d1ca53a96961411715fcbf98"
+  },
+  "stage_c_steps": {
+   "BASE_bmw_s10202": "14af373b19ff7a1ac5af08301e6ce713a851b6a00649113c418fbe44565303ac",
+   "BASE_bmw_s10203": "22288239ccf18820a14f4637498a6a525b3d09ab093db837e2d24536fcbc91ec",
+   "BASE_bmw_s10208": "f962ad8cb1a65837b7291da339db804f1fb82e3aa50134417948eebd5770061b",
+   "BASE_lr3_s10202": "205f4eee39f9441bd3b555e71d788f9bb04c6ead4509405d5b44be95972d9d61",
+   "BASE_lr3_s10203": "29d2a837374488c8be925610005d0e794c1863db8af00559b8b7915271aaf2a2",
+   "BASE_lr3_s10208": "d95f3ae1480033439ed724d4c83ace13f4ac311c2fd7b6cd1b3286dc1bbea484",
+   "CAND_bmw_s10202": "9a8ccab72e64fee5601cedc3d37dd45172f07ed85512f0d8959b379af2a4165e",
+   "CAND_bmw_s10203": "53924d3bce782bc92ac4507b7c2c605de9ef5b881fb19a8954be473fe0c7b97d",
+   "CAND_bmw_s10208": "517d43586dc253481128cc2e67ae8b6d75c777c782ca2591b3d4d39bead36647",
+   "CAND_lr3_s10202": "d2b6635d82dad57a6fd158f2d6c82839a9f6c801342e0d78b2ec21e55def68f3",
+   "CAND_lr3_s10203": "b53751dd86bc6fb9bbbdf0e33ecfaf7db7651852988ca8eee59096c4300e8ab0",
+   "CAND_lr3_s10208": "4e69deb9e5d5000727f734a8dd21d9564ef1e1b1776bb9024c0e8110b1a904fa"
+  }
+ }
+}
