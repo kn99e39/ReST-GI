@@ -262,10 +262,17 @@ def fit_job(obj, out, scale=1.0):
         W = torch.linalg.solve(A + lam * sc * torch.eye(A.shape[0], dtype=DT, device=DEV), Bm)
         errs[lam] = float(torch.linalg.norm(Xv @ W - Yv) / torch.linalg.norm(Yv))
     lam = min(errs, key=errs.get)
-    Xa, Ya = X.double(), Y.double()
+    # Amendment 1 (execution only): the final refit solves the same system in column chunks of the right-hand side (the
+    # single 4608 x 36864 float64 solve ran out of GPU memory for LZ); identical mathematics, rounding-level differences only
+    del Xt, Yt, Xv, Yv, Bm, W
+    torch.cuda.empty_cache() if DEV.type == 'cuda' else None
+    Xa = X.double()
     A = Xa.T @ Xa
-    W = torch.linalg.solve(A + lam * sc * torch.eye(A.shape[0], dtype=DT, device=DEV), Xa.T @ Ya)
-    atomic_savez(fn, W=W.float().cpu().numpy(), lam=lam, errs=json.dumps({str(k): v for k, v in errs.items()}), nfit=len(Ls))
+    Areg = A + lam * sc * torch.eye(A.shape[0], dtype=DT, device=DEV)
+    W = torch.empty((A.shape[0], Y.shape[1]), dtype=torch.float32, device='cpu')
+    for c0 in range(0, Y.shape[1], 4096):
+        W[:, c0:c0 + 4096] = torch.linalg.solve(Areg, Xa.T @ Y[:, c0:c0 + 4096].double()).float().cpu()
+    atomic_savez(fn, W=W.numpy(), lam=lam, errs=json.dumps({str(k): v for k, v in errs.items()}), nfit=len(Ls))
     print(f'{obj} G_fit lambda {lam} val {errs}', flush=True)
 
 

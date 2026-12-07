@@ -1,6 +1,6 @@
 """WL121 protocol: writes protocol/rc121.json (constants, budgets, seeds, estimands, rules, code sha256) or checks the code against it.
 
-usage: make_protocol121.py write | check
+usage: make_protocol121.py write | check | amend <n> <text>
 """
 import hashlib, json, sys
 from pathlib import Path
@@ -64,8 +64,20 @@ if __name__ == '__main__':
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps(protocol(), indent=1, default=str), newline='\n')
         print('written', out)
+    elif sys.argv[1] == 'amend':
+        # amend <n> <text>: append-only amendment record with the current hashes of every code file (the frozen rc121.json is
+        # never rewritten); check applies the amendments in order
+        n = int(sys.argv[2]); fa = HERE / 'protocol' / f'rc121_amendment{n}.json'
+        assert not fa.exists(), fa
+        fa.write_text(json.dumps({'amendment': n, 'text': sys.argv[3], 'code_sha256': {f: sha(HERE / f) for f in CODE + SHARED}},
+                                 indent=1), newline='\n')
+        print('written', fa)
     else:
         p = json.loads(out.read_text())
+        for fa in sorted((HERE / 'protocol').glob('rc121_amendment*.json'), key=lambda q: int(q.stem.split('amendment')[1])):
+            am = json.loads(fa.read_text())
+            p['code_sha256'].update(am['code_sha256'])
+            print('applied', fa.name)
         bad = [f for f, h in p['code_sha256'].items() if sha(HERE / f) != h]
         print('hash mismatch:', bad) if bad else print('code matches protocol')
         sys.exit(1 if bad else 0)
