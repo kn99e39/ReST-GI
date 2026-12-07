@@ -1,0 +1,115 @@
+{
+ "S": {
+  "nee_rays": 32768,
+  "rays_nonzero": 12606,
+  "t_source_acquisition": 0.0022766590118408203,
+  "G_E_1": {
+   "t_apply": 0.0015034675598144531,
+   "state_bytes": 10496,
+   "persistent_bytes": 8339484
+  },
+  "G_E_8": {
+   "t_apply": 0.013818740844726562,
+   "state_bytes": 155648,
+   "persistent_bytes": 302917260
+  },
+  "G_F_1": {
+   "t_apply": 0.010935544967651367,
+   "state_bytes": 526592,
+   "persistent_bytes": 140654280
+  },
+  "G_F_8": {
+   "t_apply": 0.0721898078918457,
+   "state_bytes": 671744,
+   "persistent_bytes": 1624927332
+  },
+  "C_F": {
+   "t_apply": 0.00707697868347168,
+   "n_footprints": 390950,
+   "ray_state_bytes": 403392,
+   "footprint_state_bytes": 9773750,
+   "persistent_bytes": 138982784
+  },
+  "query_G_per_2e20": 0.01471710205078125,
+  "query_C_per_2e20": 360.34302139282227,
+  "query_C_box_hits_per_query": 7438.7269287109375,
+  "O_apply": {
+   "t_apply": 0.2975425720214844,
+   "n_footprints": 103207
+  }
+ },
+ "LZ": {
+  "nee_rays": 73728,
+  "rays_nonzero": 32768,
+  "t_source_acquisition": 0.003162860870361328,
+  "G_E_1": {
+   "t_apply": 0.0023622512817382812,
+   "state_bytes": 20736,
+   "persistent_bytes": 12170076
+  },
+  "G_E_8": {
+   "t_apply": 0.016628026962280273,
+   "state_bytes": 165888,
+   "persistent_bytes": 353103924
+  },
+  "G_F_1": {
+   "t_apply": 0.012918233871459961,
+   "state_bytes": 1181952,
+   "persistent_bytes": 145494480
+  },
+  "G_F_8": {
+   "t_apply": 0.0798041820526123,
+   "state_bytes": 1327104,
+   "persistent_bytes": 1783809564
+  },
+  "C_F": {
+   "t_apply": 0.01336050033569336,
+   "n_footprints": 854398,
+   "ray_state_bytes": 1048576,
+   "footprint_state_bytes": 21359950,
+   "persistent_bytes": 240322750
+  },
+  "query_G_per_2e20": 0.01519775390625,
+  "query_C_per_2e20": 793.2495040893555,
+  "query_C_box_hits_per_query": 14423.515396118164,
+  "O_apply": {
+   "t_apply": 0.43127918243408203,
+   "n_footprints": 203414
+  }
+ },
+ "O": {
+  "nee_rays": 32768,
+  "rays_nonzero": 12608,
+  "t_source_acquisition": 0.0022611618041992188,
+  "G_E1_1": {
+   "t_apply": 0.0010933876037597656,
+   "state_bytes": 2432,
+   "persistent_bytes": 124272
+  },
+  "G_E1_8": {
+   "t_apply": 0.0012884140014648438,
+   "state_bytes": 147584,
+   "persistent_bytes": 4765404
+  },
+  "G_S1_1": {
+   "t_apply": 0.0011396408081054688,
+   "state_bytes": 4352,
+   "persistent_bytes": 1463232
+  },
+  "G_S1_8": {
+   "t_apply": 0.002133607864379883,
+   "state_bytes": 149504,
+   "persistent_bytes": 25791228
+  },
+  "C_S1": {
+   "t_apply": 0.005064725875854492,
+   "n_footprints": 225841,
+   "ray_state_bytes": 403456,
+   "footprint_state_bytes": 5646025,
+   "persistent_bytes": 273084
+  },
+  "query_G_per_2e20": 0.0146636962890625,
+  "query_C_per_2e20": 191.60537338256836,
+  "query_C_box_hits_per_query": 24203.600509643555
+ }
+}

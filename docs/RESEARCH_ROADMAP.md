@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-07 (branch `ecro_dielectric`: WL120 Phase 1 completed; its frozen gate is not demonstrated). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-07 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -78,7 +78,12 @@ blockers are computational cost, external-field sufficiency with a compressed ma
 Question: can one relationship-centric representation (transport correspondences, weights and distributional responses, instead of
 materialised discretised outgoing fields) express concentrated (smooth glass sphere, lens and through-lens) and distributed (one diffuse
 control) transport with a better quality-versus-cost than an ECRO-compatible grid, with source information accounted for? Fixed geometry,
-held-out sources and readout points; no ECRO integration, no LOW/HIGH change, no generator training, no successor. Status: in progress.
+held-out sources and readout points; no ECRO integration, no LOW/HIGH change, no generator training, no successor.
+
+**Status (2026-12-07):** completed (freeze `8ae2b7e5`, Amendments 1–2; no stop rule fired). The frozen architecture label is
+**CONDITIONAL**: the concentrated-transport advantage is supported with constructible source information, while the distributed control
+is not supported under the same principle. Nothing is adopted; no integration or successor is authorised; the owner decides at this
+boundary. Results, scope and caveats: [WL121](worklogs/121_WORKLOG_RELATIONSHIP_CENTRIC_TRANSPORT_REPRESENTATION.md).
 
 ## Current decision boundary
 
