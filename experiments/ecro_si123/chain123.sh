@@ -24,7 +24,7 @@ if [ ! -f "$ROOT/A/tests.json" ]; then step tests; "$PY" -u test123.py "$ROOT" >
 import json, sys
 t = json.load(open(sys.argv[1])); ok = all(v['pass'] for v in t.values()); print('all_ok', ok); sys.exit(0 if ok else 1)
 EOF
-PLAN="$HERE/protocol/plan123.json"
+PLAN="protocol/plan123.json"          # relative to $HERE (cwd): Windows Python does not resolve /c/... paths inside -c code
 mapfile -t WLS < <("$PY" -c "import json; print('\n'.join(json.load(open('$PLAN'))['workloads']))")
 NDIR=$("$PY" -c "import json; print(json.load(open('$PLAN'))['ndir'])")
 step gtab

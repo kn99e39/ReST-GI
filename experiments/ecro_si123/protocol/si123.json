@@ -567,5 +567,32 @@
   "dev123_energy.py": "3e6da483d12000c2492c78ef208c5d1b7075511f76affacc101f52da5bf2e063",
   "dev123_roi.py": "af300a6f5e1fa70ccfbc284f46b29b9142c1f6896bca2cf8217b599be043e88e"
  },
- "amendments": []
+ "amendments": [
+  {
+   "n": 1,
+   "text": "Execution fix before any evidence (no probe or incident-table job ran): the first chain launch (2026-12-08 00:45) passed the tests and then failed because chain123.sh gave Windows Python the plan as a /c/... path inside -c code; PLAN is now the path relative to the chain's working directory. No estimand, rule, workload, seed or code path of the measurement changed.",
+   "code_sha256": {
+    "tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+    "jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+    "test123.py": "ab096f8ff491db04dcbd7e30b39d721160e5e2ad977dc0598074472a81a17cbe",
+    "analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+    "chain123.sh": "56aa1dd688fa45b7a0b729aea96fa59d0ec09bb2295ea6cc8e02ed961d9c8990",
+    "make_protocol123.py": "cf3a4e3d0d09c0b6ed29647b773d3e53b3b72dd6f94422aa300cef8c8ca1edc3",
+    "protocol/plan123.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+    "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+    "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+    "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+    "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+    "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+    "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+    "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+    "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+    "dev123_t0.py": "c8f3c172c0127ff3fbbe517d195fc513091866ec88e0020d6ce44855be055ba5",
+    "dev123_t1.py": "73338fe96c821cfe78fe25fc3d00a851ea06a46a28fe48b03bbde039097bb259",
+    "dev123_diag.py": "590eea281e6166d5b86b8e1cf9db63f2432a4f2e3ad9783d7bd17b453070b8dc",
+    "dev123_energy.py": "3e6da483d12000c2492c78ef208c5d1b7075511f76affacc101f52da5bf2e063",
+    "dev123_roi.py": "af300a6f5e1fa70ccfbc284f46b29b9142c1f6896bca2cf8217b599be043e88e"
+   }
+  }
+ ]
 }
