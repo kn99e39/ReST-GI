@@ -1,4 +1,4 @@
-"""Authenticate historical inputs and package undenoised Stage A frame comparisons."""
+"""Authenticate historical inputs and package undenoised WL118E comparisons."""
 
 import argparse
 import hashlib
@@ -150,10 +150,33 @@ FIGURE_NOTES = {
     "lr3_high.png": ("Living Room 3 HIGH across six views", "Events 3–96 on the recorded LD development views from WL115. The historic final views are excluded."),
     "lr3_gi.png": ("Living Room 3 global illumination", "Events 2–96. The same event accounting is used on both physical workloads."),
     "lr3_total.png": ("Living Room 3 total transport", "Events 1–96 in the focused validation regime. This is a static diagnostic of the native interface."),
+    "bmw_candidate_high.png": ("BMW27 static spatial-projection candidate", "The candidate and native oracle share table probes and camera prefixes. Physical reference paths are independent. Both new views use the frozen yaw offsets."),
+    "bmw_candidate_regions.png": ("BMW27 candidate in the reported HIGH regions", "The candidate uses the same rectangular regions as the Stage A report. The headlight region in view 4 is the frozen quantitative crop."),
+    "lr3_candidate_high.png": ("Living Room 3 static spatial-projection candidate", "Matched oracle comparison on six LD development views. The historical final views remain sealed."),
 }
 
 
-def write_index(folder, selected):
+def candidate_figures(raw, out, scene, name, error_white):
+    ref, native, candidate = (raw[k] for k in ("ref_high", "native", "candidate"))
+    names = ([f"View {i}" for i in range(6)] + ["View 4, -8°", "View 4, +8°"]
+             if scene == "bmw" else [f"LD{i:02d}" for i in range(len(ref))])
+    columns = [("Physical reference", ref), ("Native oracle", native), ("Spatial candidate", candidate),
+               ("Native absolute error", np.abs(native - ref)), ("Candidate absolute error", np.abs(candidate - ref))]
+    panel(out / f"{scene}_candidate_high.png", f"{name} HIGH  |  Spatial-projection candidate",
+          names, columns, float(np.quantile(ref, .985)),
+          "160 × 90, four independent replicas at 512 camera spp and 512 table spp per replica.",
+          2, error_white=error_white)
+    if scene == "bmw":
+        crops = [(label, [a[i, r0 // 4:r1 // 4, c0 // 4:c1 // 4] for i, (r0, r1, c0, c1), _ in CROPS])
+                 for label, a in columns]
+        names = [region.replace("_", " ").title() for _, _, region in CROPS]
+        panel(out / "bmw_candidate_regions.png", "BMW27 HIGH  |  Spatial-projection candidate crops",
+              names, crops, float(np.quantile(crops[0][1], .99)),
+              "Retained WL118D crop locations mapped to the 160 × 90 static images.",
+              6, is_crop=True, error_white=error_white)
+
+
+def write_index(folder, selected, static_gate):
     css = """
     * { box-sizing:border-box; }
     body { margin:0 auto; padding:2rem; width:min(100%, 1100px); color:#10232a; background:white;
@@ -190,11 +213,26 @@ def write_index(folder, selected):
         lo, hi = continuous["bias_interval_t95"]
         body.append(f"<tr><td>{name}</td><td>{spp}</td><td>{continuous['bias']:+.1%} [{lo:+.1%}, {hi:+.1%}]</td>"
                     f"<td>{camera['native']['nc_sys_rel_rmse']:.3f}</td></tr>")
-    body.extend(["</tbody></table>", "<h2>Reading the figures</h2>",
+    body.append("</tbody></table>")
+    if static_gate:
+        gate_label = "Pass" if static_gate["static_pass"] else "Fail"
+        body.extend(["<h2>Static spatial-projection candidate</h2>",
+                     f"<p><strong>Static gate {gate_label}</strong> · <a href='stage_c_static_gate.json'>Frozen decision and per-view results</a></p>",
+                     "<table><thead><tr><th>HIGH systematic RMSE</th><th>Native</th><th>Candidate</th></tr></thead><tbody>"])
+        cases = (("BMW27 pooled", static_gate["bmw"]), ("BMW27 headlight crop", static_gate["bmw"]["headlight"]),
+                 ("BMW27 new views", static_gate["bmw"]["new_views"]), ("Living Room 3 pooled", static_gate["lr3"]))
+        for label, case in cases:
+            body.append(f"<tr><td>{label}</td><td>{case['native']['nc_sys_rel_rmse']:.3f}</td>"
+                        f"<td>{case['candidate']['nc_sys_rel_rmse']:.3f}</td></tr>")
+        body.append("</tbody></table>")
+        noise = static_gate["bmw"]["native"]["removed_noise_share"]
+        if not static_gate["gates"]["bmw_native_residual_established"]:
+            body.append(f"<p>BMW27 pooled native noise share was {noise:.1%}. The qualification ceiling was 25%.</p>")
+    body.extend(["<h2>Reading the figures</h2>",
                  "<p>HIGH covers camera events 3–96. GI includes event 2. Total includes events 1 and 2. The continuous-query arm traces a diagnostic suffix from the actual second hit. All native-error panels use the same absolute radiance scale and asinh display.</p>",
                  "<p><a href='authentication.json'>Input authentication</a> · <a href='stage_a_128spp.json'>Stage A summaries</a> · <a href='manifest.json'>SHA-256 manifest</a></p>"])
     for file, (title, description) in FIGURE_NOTES.items():
-        if (folder / file).is_file():
+        if (folder / file).is_file() and (static_gate or "_candidate_" not in file):
             body.append(f"<figure><h2>{html.escape(title)}</h2><img src='{file}' alt='{html.escape(title)}'>"
                         f"<figcaption>{html.escape(description)}</figcaption></figure>")
     doc = ("<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
@@ -207,6 +245,7 @@ def main():
     args.add_argument("analysis", type=Path)
     args.add_argument("out", type=Path)
     args.add_argument("--extension", type=Path)
+    args.add_argument("--candidate", type=Path)
     cfg = args.parse_args()
     cfg.out.mkdir(parents=True, exist_ok=True)
     audit = authenticate()
@@ -237,9 +276,36 @@ def main():
         selected[scene] = (stats[scene], spp)
         provenance[scene] = dict(raw_npz=str(data), sha256=sha(data), spp_per_replica=spp,
                                  scene_xml_sha256=stats[scene]["meta"]["xml_sha256"])
+    static_gate = None
+    candidate_cases = []
+    if cfg.candidate:
+        decision = cfg.candidate / "static_gate.json"
+        static_gate = json.loads(decision.read_text())
+        shutil.copyfile(decision, cfg.out / "stage_c_static_gate.json")
+        for name in ("contract_tests.json", "server_evidence.json"):
+            source = cfg.candidate / name
+            if source.is_file():
+                shutil.copyfile(source, cfg.out / f"stage_c_{name}")
+        for scene, name in (("bmw", "BMW27"), ("lr3", "Living Room 3")):
+            src = cfg.candidate / scene / "raw_average.npz"
+            with np.load(src) as buffers:
+                raw = {k: buffers[k] for k in buffers.files}
+            for key in ("native", "candidate"):
+                error_white = max(error_white, float(np.abs(raw[key] - raw["ref_high"]).max()))
+            shutil.copyfile(src, cfg.out / f"{scene}_candidate_raw_buffers.npz")
+            candidate_cases.append((raw, scene, name))
+            provenance[f"stage_c_{scene}"] = dict(
+                raw_npz=f"LabServer69:rest_high118e/stageC/{scene}/raw_average.npz",
+                sha256=sha(src), scene_xml_sha256=static_gate[scene]["meta"]["xml_sha256"])
+    for scene in ("bmw", "lr3"):
+        src = cfg.analysis.parent / scene / "crossed_states.json"
+        if src.is_file():
+            shutil.copyfile(src, cfg.out / f"{scene}_crossed_states.json")
     for data, scene, spp, name, info in cases:
         figures(data, cfg.out, scene, spp, name, info, error_white)
-    write_index(cfg.out, selected)
+    for raw, scene, name in candidate_cases:
+        candidate_figures(raw, cfg.out, scene, name, error_white)
+    write_index(cfg.out, selected, static_gate)
     for protocol in (ROOT / "experiments/ecro_high118e/protocol").glob("*.json"):
         shutil.copyfile(protocol, cfg.out / protocol.name)
     manifest = dict(worklog="docs/worklogs/118E_WORKLOG_HIGH_REPRESENTATION_READOUT_FIDELITY.md",

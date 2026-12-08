@@ -1,0 +1,41 @@
+{
+  "batch": "WL118E",
+  "baseline_commit": "7a352139771480791fb00828ecf3ee8c59f34237",
+  "workloads": {
+    "bmw": "WL118D scene_v2, the six WL118B cameras in export order, native emitters",
+    "lr3": "WL114C scene_transgi.xml, devcam_lr3.json LG00-LG05 or first six retained LG cameras in order, native emitters",
+    "final_data": "Untouched. Camera indices even are development, odd are independent historical-view holdouts for this diagnostic. Fresh random query states and source estimates in both sets."
+  },
+  "physical_contract": {
+    "reference": "Native depth-96 NEE estimator, event 1 and 2 explicit, no emission hits/misses or roulette, native front/back, material, visibility and BSDF semantics. Scope is the inherited ECRO physical workload, not unconditional Mitsuba path-integrator equivalence.",
+    "continuous": "At the original event-2 SurfaceInteraction and outgoing direction to event 1, sample the native BSDF and estimate depth-96 continuation with a separate random stream. Exclude the event-2 NEE. The event-1 throughput multiplies the conditional suffix once. Audit against the native deep estimator, with separate camera replicas and a paired same-stream path identity test.",
+    "probe_audit": "Count negative patch-frame z, compare probe construction and query slot frequencies, inspect re-hit offset, tolerance and patch identity, and separate accepted samples from positive-BSDF support. Preserve all finite nonnegative contributions."
+  },
+  "sampling": {
+    "resolution": [160, 90],
+    "camera_replicas": 4,
+    "camera_spp_per_replica": 128,
+    "camera_launch_spp": 16,
+    "query_spp_per_view": 32,
+    "suffix_replicas": 2,
+    "suffix_spp_per_replica": 32,
+    "suffix_batch_spp": 4,
+    "native_table_lr3_spp_per_replica": 512,
+    "native_oracle_bmw": "Retained WL118C 512-spp table plus retained WL118D full-precision summary and maps. Fresh focused 512-spp replica per split if local headroom permits.",
+    "seed_root": 1185000000,
+    "seed_partition": "camera continuous 0, reference 1, capacity query 2, independent suffix 3+, oracle 7+, construction audit 9+; additional disjoint scene, view, replica and launch offsets recorded in outputs",
+    "precision": "If four replicas do not resolve boundary equivalence, append a disjoint power-of-two sampling extension, up to 512 spp per replica, without changing rules. Report sampling failure if still unresolved. Report energy SE from independent replica differences."
+  },
+  "capacity": {
+    "native_predictor": "One nonnegative RGB constant per native patch/bin and independent source (one basis emitter in these scenes). Fit the conditional radiance with per-channel squared event-1 throughput weights. No image-space fitting or view-specific values. Use native values for unseen keys; report held-out weighted coverage separately.",
+    "controls": "Native construction, native-layout fit, spatial 2x per axis inside world cell with same angular bin, angular 2x in equal-solid-angle z/phi with same patch, and joint diagnostic. These are information probes only. Never use unseen-key fallback results to infer a finite capacity lower bound.",
+    "fit_check": "Nonnegative weighted means are the analytic least-squares minimizers for the observed one-hot design. Use two independent suffix replicas to subtract response noise through cross products, including the empirical in-sample residual on shared slots, with explicit finite-query and data-coverage limits.",
+    "source": "No joint fit across noncorresponding sources. For a multi-emitter diagnostic, a basis fit per source is required and source combinations are nonnegative linear sums."
+  },
+  "attribution": "Count RGB energy by event-1 surface, event-2 surface, first continuation surface and event-depth group. Separate BMW headlight, wheel, underbody, floor and paint via retained image crops and inspect source XML material regimes. Geometric/support interventions, if needed, affect the diagnostic control only.",
+  "rules": {
+    "boundary": "Require paired path identity against native depth-96, LOW equivalence by WL118D margins (16x16 native-pixel footprint scaled to this resolution, systematic RMSE < 0.02, absolute energy bias < max(1%, 3 SE)), and a continuous-reference HIGH bias interval (95%) within +/- 5% plus noise-corrected block RMSE <= 0.10 after independent reference/continuous replication. Report individual views and noise precision.",
+    "causal_selection": "Stage B requires a supported local cause, a meaningful reduction of its measured error and a correction compatible with source response and shared generator/geometry ownership. An inconclusive, biased or noisy boundary comparison cannot admit a representation candidate. A large empirical same-layout residual, even with a qualified fit, does not alone prove a population bound.",
+    "candidate": "If admitted, freeze one correction and its full Stage C contract in a new commit before running it. Reuse WL118D R1/R3 and independent noise-corrected HIGH, bias and retained regions. BMW27 and LR3 non-regression, controlled gloss and a genuine relevant rigid edit must qualify before Stage D. No alternate candidate after failure."
+  }
+}

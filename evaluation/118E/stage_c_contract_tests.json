@@ -1,0 +1,87 @@
+{
+  "quadrature_fit": {
+    "nonnegative_analytic_fit": true,
+    "source_superposition": true,
+    "heldout_fallback": true,
+    "deliberate_native_slot_collision": true
+  },
+  "spatial_projection": {
+    "matched_count_and_sum": true,
+    "sparse_child_fallback": true,
+    "zero_source": true,
+    "source_superposition": true
+  },
+  "transport_fixture": {
+    "equal_solid_angle_bin_roundtrip": 64,
+    "horizon_clamping": true,
+    "roughplastic_fixture_event_identity": {
+      "e1": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "e2": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "h": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "c7_12": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "c13_24": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "c25_48": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "c49_96": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      }
+    },
+    "roughplastic_fixture_event_rgb": [
+      [
+        4894.0686403512955,
+        2973.5010427236557,
+        1660.6185957193375
+      ],
+      [
+        1540.8248108616099,
+        781.1443066708744,
+        353.4360109991394
+      ],
+      [
+        519.0488492650911,
+        183.54721624660306,
+        60.2528493940481
+      ],
+      [
+        16.360128547763452,
+        2.515291312651243,
+        0.364371367260901
+      ],
+      [
+        0.06560601641103858,
+        0.0033666432950667513,
+        0.00017011497421037802
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "point_source_superposition": true,
+    "point_source_zero": true
+  }
+}

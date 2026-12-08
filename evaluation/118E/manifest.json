@@ -1,0 +1,64 @@
+{
+  "worklog": "docs/worklogs/118E_WORKLOG_HIGH_REPRESENTATION_READOUT_FIDELITY.md",
+  "shared_high_error_max": 4.3053059577941895,
+  "error_display": "asinh(1000*x/M) / asinh(1000)",
+  "sources": {
+    "bmw": {
+      "raw_npz": "results\\ecro_high118e\\analysis512\\bmw_raw_512.npz",
+      "sha256": "02ee96e00105fde749a2863887b5d8a86f2e54797bb6b02c7081d510eb003aae",
+      "spp_per_replica": 512,
+      "scene_xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e"
+    },
+    "lr3": {
+      "raw_npz": "results\\ecro_high118e\\analysis\\lr3_raw_128.npz",
+      "sha256": "2ee37fab437b7e382899bb627492561b77789276945097d476c3e86cead0bfc0",
+      "spp_per_replica": 128,
+      "scene_xml_sha256": "bd0625790c507d68258e957ca2a5fb198e1ef79b0a2fa18295ef4ef571e77922"
+    },
+    "stage_c_bmw": {
+      "raw_npz": "LabServer69:rest_high118e/stageC/bmw/raw_average.npz",
+      "sha256": "d1739629c16fde3457deaa5f3c0c9b1c25d837b5bd79ec584eca0d42fb28350a",
+      "scene_xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e"
+    },
+    "stage_c_lr3": {
+      "raw_npz": "LabServer69:rest_high118e/stageC/lr3/raw_average.npz",
+      "sha256": "76b16854b08ee2d743f93694b7b645adac1b0b3c1ea3fe713b039d8e08341971",
+      "scene_xml_sha256": "62583fb9faa68c87109ab4bcfbe84e67b2ed48cb9dc898c1cfadc1f4a4c0969d"
+    }
+  },
+  "files": {
+    "amendment_1.json": "8bfd65bb5360488999c980ef4df31209390e7608d8539e250e8e8c6c4d4ad6c2",
+    "amendment_2.json": "8efa40a168fd41a7351149fdd3bb2b9bce73f1f4a1fb6ddc5f291dd5e04e6e2e",
+    "amendment_3.json": "77d60589e59c81684f7a64eb76924e91e6a9e13587a72caad7966c043a69bcc8",
+    "amendment_4.json": "44377c5f31c7663c98d31fb9198ba5d63a2ba161f0d1ba3189d3c6a269475274",
+    "amendment_5.json": "82705ab07d6fdf9ed075a119497b01332bfb1ba14ea71256a2faba659d4b2795",
+    "authentication.json": "177b9a304c3bdda0317e69f7af14d8acad19186c1f614f0f9c9f3b05659c587b",
+    "bmw_candidate_high.png": "0fef8385531861a6d17e878066fcb489175968693d29e872a75fce91f5d11e0f",
+    "bmw_candidate_raw_buffers.npz": "d1739629c16fde3457deaa5f3c0c9b1c25d837b5bd79ec584eca0d42fb28350a",
+    "bmw_candidate_regions.png": "a84e20f17e88238bdd700535e1923e3eb24763e5ec3ac2ab95f472c9ec259a1d",
+    "bmw_crossed_states.json": "7b13580e8b1644a63754f3efd910f5f6d12865d1f2cb197d7324dbfedd4b28b6",
+    "bmw_gi.png": "322afa7298ed72a434a6fe8869be9f48b52666f5ec5ac8e3ad24a3e5133a71c7",
+    "bmw_high.png": "db321cef9bef2e5fb03d5372c8555621caf64c7567a5824d3dff6495075ad9ff",
+    "bmw_high_regions.png": "c99fc75177a2212d2a3a1343081233a0bfae4203df14c189f23f1408e2b41a14",
+    "bmw_raw_transport_buffers.npz": "d46f80958d49e7b655d7e58d342910a2fd3431cbdba90c2df1e1104bc4907a88",
+    "bmw_total.png": "da0644b972d6752233ce2d5db9cd5289893fa6d5ced2fb8cd04cac5530353346",
+    "index.html": "3b2521d51c5ee14982e5740a2558407eb96b91c703d452d92bfa292fea1965b8",
+    "lr3_candidate_high.png": "8314568b5fa1d6acec68fdcb8714e3d4a1d84ff18cd5dcb6b7f136214f1de560",
+    "lr3_candidate_raw_buffers.npz": "76b16854b08ee2d743f93694b7b645adac1b0b3c1ea3fe713b039d8e08341971",
+    "lr3_crossed_states.json": "1fc00209694220792dcfca91c2899f234f78f377d19b82b5ea2a622c7c96985e",
+    "lr3_development_views.json": "a3b4804a40847fb570bdda0cdd18dc2df2fe8ed65b81a9a44a4e2975f2e5356d",
+    "lr3_gi.png": "6f978f2741c5c1bcd81ed955b367a7f8d5159eb4014ae124a9b12cf092b467c5",
+    "lr3_high.png": "afb8478f97a16c34a3b4428ce9d237a4991f4b052001c259e09fc32e76b1db3d",
+    "lr3_raw_transport_buffers.npz": "812c0fc79cb7c2deec8feff8c502652d6eac78051880dffebaa6fe3a9de1d52d",
+    "lr3_total.png": "85c7ea8dba1132af66294c44e6fad0af2d36963bb80e70708eac37e1d16571ee",
+    "stage_a.json": "fa8266e38bb282cf9543b4e82c92399dbaa9d9c8b15428dba0e958173d5a847f",
+    "stage_a_128spp.json": "051ea5a7d894cd2288a4d4c1b3b1770dea0830c1f294b65aba9a887f6153058d",
+    "stage_a_512spp.json": "bbb4dc357d147299916ba75ae792ba997f7e481bd03a44d39fd3f312bd3a32df",
+    "stage_bc_spatial.json": "4cc839788ff2fda267ff1eebbaf505862ebc8ee3b12fc42940c74a5f7a336150",
+    "stage_c_contract_tests.json": "3e5fa49a277b70da89bf4884926e20d054e6408fe61cd03932683f43bab6a5c9",
+    "stage_c_server_evidence.json": "141465d7b5d91add506d3987ae46d711c4eebaee9e41859d7e134f1a0818c3b6",
+    "stage_c_static_gate.json": "b3b604bacd15290fdbf76a57ba1c36442cceb397c818d863dac262a213c231c2",
+    "within_slot_stage_a.json": "7dad2775669f81ccd77dfd9cf1b6d878c229d3b9e7028e60597f65eb6209facd",
+    "index.pdf": "e3c7794620117bd6eaed1429ec36d92f78cabb22040e509aebab6a1d2c974e91"
+  }
+}

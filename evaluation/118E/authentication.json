@@ -1,0 +1,966 @@
+{
+  "baseline": "7a352139771480791fb00828ecf3ee8c59f34237",
+  "reviewer_manifests": {
+    "118B": {
+      "listed": 17,
+      "issues": [],
+      "manifest_sha256": "a024dd241373e9d30ad921bf9bca3d8e40da0a833fa7759b7ede3d0b1076fc11"
+    },
+    "118C": {
+      "listed": 40,
+      "issues": [],
+      "manifest_sha256": "998822ad74d8405b7b4eeda414f4e56aac60224c11102f0b972a378a113acf8a"
+    },
+    "118D": {
+      "listed": 37,
+      "issues": [],
+      "manifest_sha256": "213b779fecb6d287b6984949324847b1415f9437eed56bcdffcd59bbcbb4bc70"
+    }
+  },
+  "historical_commits": {
+    "5e5147ef": {
+      "full": "5e5147ef950ba33539d76f01a7af6be9a1f61044",
+      "ancestor_of_baseline": true
+    },
+    "d3eb7cd1": {
+      "full": "d3eb7cd1e2aef3b71f4ce22e615dc6973f75463f",
+      "ancestor_of_baseline": true
+    },
+    "3883fd1b": {
+      "full": "3883fd1b7c28b31c09083f14157b454bbe8674f4",
+      "ancestor_of_baseline": true
+    },
+    "c0e467eb": {
+      "full": "c0e467eba8c76eee0d63477fbac92f43df716954",
+      "ancestor_of_baseline": true
+    }
+  },
+  "native_inputs": {
+    "bmw": {
+      "geometry_npz_sha256": "1756b86d87e7dfe9b9cb8e5dd28ee0be3d741617efb2fd42b48dc1c4338322d4",
+      "geometry_json_sha256": "450775437f75228c925cf3239f0ab4868b24547f78b0c1049c245d050b8092da",
+      "val_g000_sha256": "52dca186297ed2cefdecafb2bbb94a34cc9a495e739e6a7b92ba1b7c912a54c0",
+      "patch_count": 20911,
+      "stored_source_sha256": "1d1260e627650ee4935b68c4d788f6470497817b57349e58a9d6717457b2a746",
+      "stored_light_positions": [
+        [
+          7.156818775697753,
+          2.204299012652849,
+          -1.5102770545033657
+        ],
+        [
+          -3.2115269300847835,
+          2.216307195638065,
+          -4.424816406164885
+        ],
+        [
+          -2.1620632729417384,
+          2.790221488131829,
+          -3.3339081983110503
+        ],
+        [
+          4.254385348541957,
+          1.5356849766203862,
+          -2.0243588211164116
+        ]
+      ],
+      "stored_objects_spec_count": 142
+    },
+    "lr3": {
+      "geometry_npz_sha256": "03090930061ec7756ec192c6c7017dacced3bd21aea8cb944930fac19353f8a0",
+      "geometry_json_sha256": "4f11616513cc68c5f72747972812dbc9691b0487fe947eab3bcc0ef34c5dcfee",
+      "val_g000_sha256": "fcf3f1d924acf36eab387003987c32ffcc2757473094509db3944ce3062739ae",
+      "patch_count": 8051,
+      "stored_source_sha256": "0dc2077b9e33264e219224b94a9630dff57a2afcbf54e5870441fae0145339b7",
+      "stored_light_positions": [
+        [
+          -1.3889274922452461,
+          1.7068739415969345,
+          -2.30000609587733
+        ],
+        [
+          -5.040387081794385,
+          1.7160562202683995,
+          -3.5165509288760246
+        ],
+        [
+          -4.670793489576382,
+          2.154910372782774,
+          -3.06119981385887
+        ],
+        [
+          -2.4110884686780936,
+          1.1956058829687728,
+          -2.514586666407425
+        ]
+      ],
+      "stored_objects_spec_count": 25
+    }
+  },
+  "ecro_bmw118b": {
+    "differences": []
+  },
+  "ecro_stab118c": {
+    "differences": []
+  },
+  "ecro_learn118d": {
+    "differences": []
+  },
+  "bmw_exported_materials": {
+    "Cube__00__Material": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0374, 0, 0.0019"
+    },
+    "Cube__01__Material": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0374, 0, 0.0019"
+    },
+    "Cube__02__Material": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0374, 0, 0.0019"
+    },
+    "Cube__03__Material": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0374, 0, 0.0019"
+    },
+    "Cube__04__Material": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0374, 0, 0.0019"
+    },
+    "Cube__05__Material": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0374, 0, 0.0019"
+    },
+    "Cube__06__Material": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0374, 0, 0.0019"
+    },
+    "Cube__07__Material": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0374, 0, 0.0019"
+    },
+    "Floor__00__Floor": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.0999824",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.0727, 0.0851, 0.1198"
+    },
+    "Interior__00__Interior": {
+      "type": "diffuse",
+      "reflectance": "0.02, 0.02, 0.02"
+    },
+    "Interior__01__Interior": {
+      "type": "diffuse",
+      "reflectance": "0.02, 0.02, 0.02"
+    },
+    "Light__00__Emit": {
+      "type": "diffuse",
+      "reflectance": "0, 0, 0"
+    },
+    "LowerIntake__00__MatteBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "LowerIntake__01__MatteBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "MStreak__00__Chrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.199988",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "MStreak__01__Chrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.199988",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "Platform__00__Interior": {
+      "type": "diffuse",
+      "reflectance": "0.02, 0.02, 0.02"
+    },
+    "Platform__01__Interior": {
+      "type": "diffuse",
+      "reflectance": "0.02, 0.02, 0.02"
+    },
+    "RoundelBack__00__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "RoundelBack__00__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "RoundelBack__00__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "RoundelBack__00__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "RoundelBack__01__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "RoundelBack__01__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "RoundelBack__01__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "RoundelBack__01__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "RoundelFront__00__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "RoundelFront__00__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "RoundelFront__00__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "RoundelFront__00__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "RoundelFront__01__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "RoundelFront__01__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "RoundelFront__01__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "RoundelFront__01__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "SideMirror__00__Chrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.199988",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "SideMirror__01__Chrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.199988",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "TireBolts__00__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireBolts__01__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireBolts__02__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireBolts__03__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireBolts__04__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireBolts__05__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireBolts__06__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireBolts__07__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRim__00__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRim__01__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRim__02__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRim__03__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRim__04__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRim__05__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRim__06__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRim__07__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "TireRoundel__00__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "TireRoundel__00__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "TireRoundel__00__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "TireRoundel__00__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "TireRoundel__01__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "TireRoundel__01__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "TireRoundel__01__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "TireRoundel__01__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "TireRoundel__02__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "TireRoundel__02__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "TireRoundel__02__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "TireRoundel__02__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "TireRoundel__03__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "TireRoundel__03__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "TireRoundel__03__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "TireRoundel__03__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "TireRoundel__04__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "TireRoundel__04__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "TireRoundel__04__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "TireRoundel__04__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "TireRoundel__05__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "TireRoundel__05__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "TireRoundel__05__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "TireRoundel__05__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "TireRoundel__06__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "TireRoundel__06__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "TireRoundel__06__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "TireRoundel__06__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "TireRoundel__07__BMWBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "specular_reflectance": "0.01, 0.01, 0.01"
+    },
+    "TireRoundel__07__BMWBlue": {
+      "type": "diffuse",
+      "reflectance": "0.03, 0.1899, 0.6"
+    },
+    "TireRoundel__07__BMWSilver": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.3, 0.3, 0.3"
+    },
+    "TireRoundel__07__BMWWhite": {
+      "type": "diffuse",
+      "reflectance": "0.6, 0.6, 0.6"
+    },
+    "TireRubber__00__TireRubber": {
+      "type": "diffuse",
+      "reflectance": "0.0072, 0.0072, 0.0072"
+    },
+    "TireRubber__01__TireRubber": {
+      "type": "diffuse",
+      "reflectance": "0.0072, 0.0072, 0.0072"
+    },
+    "TireRubber__02__TireRubber": {
+      "type": "diffuse",
+      "reflectance": "0.0072, 0.0072, 0.0072"
+    },
+    "TireRubber__03__TireRubber": {
+      "type": "diffuse",
+      "reflectance": "0.0072, 0.0072, 0.0072"
+    },
+    "TireRubber__04__TireRubber": {
+      "type": "diffuse",
+      "reflectance": "0.0072, 0.0072, 0.0072"
+    },
+    "TireRubber__05__TireRubber": {
+      "type": "diffuse",
+      "reflectance": "0.0072, 0.0072, 0.0072"
+    },
+    "TireRubber__06__TireRubber": {
+      "type": "diffuse",
+      "reflectance": "0.0072, 0.0072, 0.0072"
+    },
+    "TireRubber__07__TireRubber": {
+      "type": "diffuse",
+      "reflectance": "0.0072, 0.0072, 0.0072"
+    },
+    "Window__00__Glass": {
+      "type": "thindielectric",
+      "int_ior": "1.45"
+    },
+    "Window__01__Glass": {
+      "type": "thindielectric",
+      "int_ior": "1.45"
+    },
+    "brakeAssembly__00__Brake": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.24882, 0.24722, 0.26275"
+    },
+    "brakeAssembly__01__Brake": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.24882, 0.24722, 0.26275"
+    },
+    "brakeAssembly__02__Brake": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.24882, 0.24722, 0.26275"
+    },
+    "brakeAssembly__03__Brake": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.24882, 0.24722, 0.26275"
+    },
+    "brakeAssembly__04__Brake": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.24882, 0.24722, 0.26275"
+    },
+    "brakeAssembly__05__Brake": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.24882, 0.24722, 0.26275"
+    },
+    "brakeAssembly__06__Brake": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.24882, 0.24722, 0.26275"
+    },
+    "brakeAssembly__07__Brake": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.24882, 0.24722, 0.26275"
+    },
+    "carShell_001__00__MatteBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "carShell_001__01__MatteBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "carShell__00__CarShellNew": {
+      "type": "roughplastic",
+      "distribution": "beckmann",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.7874, 0.081, 0.0272"
+    },
+    "carShell__01__CarShellNew": {
+      "type": "roughplastic",
+      "distribution": "beckmann",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.7874, 0.081, 0.0272"
+    },
+    "exhaust__00__Chrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.199988",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "exhaust__01__Chrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.199988",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "kidneyBars__00__BlackPlastic": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "kidneyBars__01__BlackPlastic": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "kidneyChrome__00__Chrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.199988",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "kidneyChrome__01__Chrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.199988",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "lightsAngelEyes__00__HeadLightAngelEye": {
+      "type": "diffuse",
+      "reflectance": "0.536, 0.7372, 0.8"
+    },
+    "lightsAngelEyes__01__HeadLightAngelEye": {
+      "type": "diffuse",
+      "reflectance": "0.536, 0.7372, 0.8"
+    },
+    "lightsBulb__00__HeadLightGlass": {
+      "type": "diffuse",
+      "reflectance": "0.64, 0.7225, 0.8"
+    },
+    "lightsBulb__01__HeadLightGlass": {
+      "type": "diffuse",
+      "reflectance": "0.64, 0.7225, 0.8"
+    },
+    "lightsGlass__00__HeadlightGlass": {
+      "type": "thindielectric",
+      "int_ior": "1.45"
+    },
+    "lightsGlass__01__HeadlightGlass": {
+      "type": "thindielectric",
+      "int_ior": "1.45"
+    },
+    "lightsInterior2__00__HeadlightMatte": {
+      "type": "roughdielectric",
+      "distribution": "beckmann",
+      "alpha": "0.0555545",
+      "int_ior": "1.45"
+    },
+    "lightsInterior2__01__HeadlightMatte": {
+      "type": "roughdielectric",
+      "distribution": "beckmann",
+      "alpha": "0.0555545",
+      "int_ior": "1.45"
+    },
+    "lightsInterior__00__HeadlightChrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "lightsInterior__01__HeadlightChrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "lightsLid__00__HeadlightMatte": {
+      "type": "roughdielectric",
+      "distribution": "beckmann",
+      "alpha": "0.0555545",
+      "int_ior": "1.45"
+    },
+    "lightsLid__01__HeadlightMatte": {
+      "type": "roughdielectric",
+      "distribution": "beckmann",
+      "alpha": "0.0555545",
+      "int_ior": "1.45"
+    },
+    "lightsOutline__00__HeadlightChrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "lightsOutline__01__HeadlightChrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "lightsReflector__00__HeadlightChrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "lightsReflector__01__HeadlightChrome": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.8, 0.8, 0.8"
+    },
+    "lightsSeparator__00__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "lightsSeparator__01__ChromeMatte": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.219905",
+      "specular_reflectance": "0.26, 0.26, 0.26"
+    },
+    "lowerIntake__00__MatteBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "lowerIntake__01__MatteBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "plate__00__MatteBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "plate__00__Plate": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.64207, 0.64829, 0.67384"
+    },
+    "plate__01__MatteBlack": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "plate__01__Plate": {
+      "type": "roughplastic",
+      "distribution": "ggx",
+      "alpha": "0.01",
+      "int_ior": "1.5",
+      "diffuse_reflectance": "0.64207, 0.64829, 0.67384"
+    },
+    "rearDiffuser__00__BlackPlastic": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "rearDiffuser__01__BlackPlastic": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "taillight__00__Tailight": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.58779, 0.31699, 0.27627"
+    },
+    "taillight__01__Tailight": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.49999",
+      "specular_reflectance": "0.58779, 0.31699, 0.27627"
+    },
+    "trimming__00__BlackPlastic": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    },
+    "trimming__01__BlackPlastic": {
+      "type": "roughconductor",
+      "material": "none",
+      "distribution": "beckmann",
+      "alpha": "0.0999824",
+      "specular_reflectance": "0.05, 0.05, 0.05"
+    }
+  }
+}

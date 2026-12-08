@@ -1,0 +1,3544 @@
+{
+  "historical": {
+    "raw_summary_json_matches_package": true,
+    "native_raw_rel_l1": 0.6515529574769606,
+    "maps_raw_rel_l1": 0.6518457120186457,
+    "maps_sha256": "8702df34fe40316635365568c59ac4f6d5d206c62133fa3b34253815a103e1fd",
+    "block16": {
+      "block": 16,
+      "raw_rel_rmse": 0.634669818014141,
+      "nc_sys_rel_rmse": 0.6235494456568051,
+      "noise_rel_rmse_removed": 0.12104432600589266,
+      "noise_share_of_raw_ms": 0.03637417748741241,
+      "established": true,
+      "rel_l1_raw": 0.5354052692163054,
+      "bias_rel": -0.17336220489231852,
+      "bias_split_half_se": 0.029948746692835586
+    },
+    "group_bias": -0.17101660288590737,
+    "group_bias_se": 0.024861435774559692,
+    "regions_from_raw_maps": [
+      {
+        "name": "glossy_paint",
+        "bias": -0.03902558461336618,
+        "raw_rel_l1": 0.6776231905096219
+      },
+      {
+        "name": "underbody",
+        "bias": -0.3203960254186734,
+        "raw_rel_l1": 0.4795259249049625
+      },
+      {
+        "name": "wheel",
+        "bias": -0.26201992188379875,
+        "raw_rel_l1": 0.49693144378027443
+      },
+      {
+        "name": "headlight",
+        "bias": -0.7002494134216419,
+        "raw_rel_l1": 0.7678234647494384
+      },
+      {
+        "name": "floor",
+        "bias": -0.020033597488973945,
+        "raw_rel_l1": 0.19877532492501696
+      },
+      {
+        "name": "exhaust",
+        "bias": 0.06076903613884343,
+        "raw_rel_l1": 0.8246869335742084
+      }
+    ],
+    "bmw_top_0_1pct": 0.28271436873842887,
+    "lr3_top_0_1pct": 0.007715549106153656
+  },
+  "spp_per_camera_replica": 512,
+  "bmw": {
+    "meta": {
+      "scene": "bmw",
+      "xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e",
+      "xml_lf_sha256": "b65d16ccb32a54c25ee9674d1faaead916e996867438944f0aa2f0b75ef415c6",
+      "assets": {
+        "meshes/brakeAssembly__00__Brake.ply": "c3baed58abed7c1b35e7a070a58d001cefd7823a133c78afd8945b8bad93f5eb",
+        "meshes/brakeAssembly__01__Brake.ply": "bba193fdc50ad510a59bc2fe62d7fef5123be3117f43dbbbb4494674f0f97f92",
+        "meshes/brakeAssembly__02__Brake.ply": "dc7f798887534ab9b80e36f940698b2cfef691516e7cf1291da853562151b427",
+        "meshes/brakeAssembly__03__Brake.ply": "d1c71abc73deb360666aa8640f2b2a31b25e85453adc9b677327535c5c561b3d",
+        "meshes/brakeAssembly__04__Brake.ply": "1e4e33d280d7d30e216f969defd7b35e63ace56c3c1cc341976ac6b50a8b217f",
+        "meshes/brakeAssembly__05__Brake.ply": "9e96c35f17b7c35334399a4907ab685a5d1bced1d14fcd60112606ddd0bcbeb3",
+        "meshes/brakeAssembly__06__Brake.ply": "bc53b622f9fd538b0ad2ec87d98354098d444764b8ddff46ad10af2e9d1ee235",
+        "meshes/brakeAssembly__07__Brake.ply": "274de02f8e66b4c1e8026656f1b08d36eea058cb6ce55966ae2a2b835d182b00",
+        "meshes/carShell_001__00__MatteBlack.ply": "93a70300656b1f1dcf7dbd22177842f6924cc83a920e2c74a09deef91a1f18b1",
+        "meshes/carShell_001__01__MatteBlack.ply": "3fc0332e77008bb266167a0c0f16025f684bc1cc245271218098be4b3064ce33",
+        "meshes/carShell__00__CarShellNew.ply": "0218fb940aeac8de2cb34a38020dbcecccb4ae091eb4d21dac2068d7471b6515",
+        "meshes/carShell__01__CarShellNew.ply": "a39c1898249f1f2bb682384fcde588d3ff4350759ca8fb30c8ad03d2ecb7c955",
+        "meshes/Cube__00__Material.ply": "f2ac631a9626036aa444ccfba65528ac1e99d5026051438e85f45ac630326922",
+        "meshes/Cube__01__Material.ply": "8606dc3bde0d1af6ef550e874e1ba7c1976fd4f6d1e25f1bb7f9c32a441749bd",
+        "meshes/Cube__02__Material.ply": "94cacda3225202d755a64e6799b171ba86b7027fb2b8b52165c6f72993632fa2",
+        "meshes/Cube__03__Material.ply": "84dae6efc6758f7799792180c522fc11b0ff3ff83b8196b496075f7d001f02bf",
+        "meshes/Cube__04__Material.ply": "e3ddc1097d30c74c46b0f09373f72ac42d627605eaa85731d1e814b134490500",
+        "meshes/Cube__05__Material.ply": "e39ec4c5ae72ab817ea0cf420718962dccf3c97582619c052b57ed6d5d05344d",
+        "meshes/Cube__06__Material.ply": "3ec08258ea76d1314d6e5b82538781b926e9966cafc6b418d4765f9505002a68",
+        "meshes/Cube__07__Material.ply": "81e65260eccb3d58243407c4f7f5d7f7e579307c01af9322f5716abb667758b7",
+        "meshes/exhaust__00__Chrome.ply": "e34876e5af573313fc5f124b0b16c8072927516ca866846d0864b906b780f4c3",
+        "meshes/exhaust__01__Chrome.ply": "854db63eed40b68175aa0ab3f467679bdcc9fac471c1d94f55bce7fa89917222",
+        "meshes/Floor__00__Floor.ply": "7c4c22c7806b724ce2b80a670f8fe8d380ef2e82d1991f7478d203bca11f0be3",
+        "meshes/Interior__00__Interior.ply": "5edfc2a6441e2e6266bf891d49c79f0a923c5b04ae5ed16bd0712230b624cbc9",
+        "meshes/Interior__01__Interior.ply": "eaa780e3fae21f3f317e9552eef8d3e9893cef338bf626aa40227ace56afc6d1",
+        "meshes/kidneyBars__00__BlackPlastic.ply": "36bb12cdd8f7b810d04a8ca4dc862947d5e4d1f91ce02009822b4ac24f81d4f4",
+        "meshes/kidneyBars__01__BlackPlastic.ply": "ae4cf86f14cba5954bc80b39630b2717d502d527f750db532d56736a85542a21",
+        "meshes/kidneyChrome__00__Chrome.ply": "6b04af906462e7d8b879afdc31230f3bfa440121223ba663fb7598f996b15055",
+        "meshes/kidneyChrome__01__Chrome.ply": "953379be0fcafcddf291817035b2ac07cbedc86e44ed5d410a84b86cb241202f",
+        "meshes/Light__00__Emit.ply": "f7d386b33032a7c215b4d225cb63f4125c176772f4f8be04b92168de3e4a82e8",
+        "meshes/lightsAngelEyes__00__HeadLightAngelEye.ply": "6a465380ef86e210b16b24fdf794947b210c031979a23dacc55f574a0d80aafe",
+        "meshes/lightsAngelEyes__01__HeadLightAngelEye.ply": "dac8f1ac3c125f3fdd4132f5c0b9e180760b9dbc9d7fe9bcf8bd5c3b3282d9f5",
+        "meshes/lightsBulb__00__HeadLightGlass.ply": "2c6b2b1f44abe2ec9dae15386e96280f387ad2d746e1be083650bfa13ec4df02",
+        "meshes/lightsBulb__01__HeadLightGlass.ply": "52ec84ca31e6709a814b199a2337bc49da62a969e83bc23528765a55e1734e17",
+        "meshes/lightsGlass__00__HeadlightGlass.ply": "b5ec0a652b4214f525aa7c65e1d428907b76077ae295d29ad7525e66e9c49506",
+        "meshes/lightsGlass__01__HeadlightGlass.ply": "6242107611a752aaa9642889c23c00cca4a064df21e4a1dc4c13c7dde3be85ec",
+        "meshes/lightsInterior2__00__HeadlightMatte.ply": "a32120d1a7ada5a624140d57c603adf27209362169a364a2303fd167b7d1f3d8",
+        "meshes/lightsInterior2__01__HeadlightMatte.ply": "4e8ce5daf084bc26569e302ac86067701a1a66ee8a9dfcba83c81bf6d76305bd",
+        "meshes/lightsInterior__00__HeadlightChrome.ply": "549be2e6162ab44202a5ac082201bee48801999052234891d05067b84623c004",
+        "meshes/lightsInterior__01__HeadlightChrome.ply": "1d2e68f55eef56d30aaf303a4d9f092132cfcd46890b5adb655627a6fbfe293d",
+        "meshes/lightsLid__00__HeadlightMatte.ply": "fca99ed0ea03597e8c4bbabb6944c0eadb7b8aa108489e890c7fe54113522532",
+        "meshes/lightsLid__01__HeadlightMatte.ply": "3dbf6d524582a40aa63f75ef268c592335bb57108938f6454d10619742dc5519",
+        "meshes/lightsOutline__00__HeadlightChrome.ply": "56f9e79d3a5bd0c45a79bf582b6e68eb0716717ed603ad871ade3063c12f9589",
+        "meshes/lightsOutline__01__HeadlightChrome.ply": "a79ec149f9f843e48fce9ba49e4a44a434046a9ba5980be34c31cdba9fa7457a",
+        "meshes/lightsReflector__00__HeadlightChrome.ply": "58f14cf40d4472bc8a4b38cc68e1bbb1c21ee43422b0aef8fbb04045cc2f5c4a",
+        "meshes/lightsReflector__01__HeadlightChrome.ply": "51ce2ecb50adffab7b2ecb40d2422184ac4b530db25f0638d35fbdd4dbe86848",
+        "meshes/lightsSeparator__00__ChromeMatte.ply": "7e72c625b016ade0ac82f5ecbeca47f5e82e15d83491133984e58b260dbb70f5",
+        "meshes/lightsSeparator__01__ChromeMatte.ply": "5e4fb6c95ee682e396fc1a25c357990dd79e0ec842a449695e7ebf1bd08b46ff",
+        "meshes/LowerIntake__00__MatteBlack.ply": "33d86f16e79d98213f52f92e6be15422fae0d01c0f27ae90536238433201b1cd",
+        "meshes/LowerIntake__01__MatteBlack.ply": "8550955ce79fe6aa40285b8861a4f139f311b2824c9a2ffd262de0ecca1d6834",
+        "meshes/MStreak__00__Chrome.ply": "5ca1f0c67ef77b53c9296fa044d6e88215e5880c91f64f62f9ec84c65c307ef9",
+        "meshes/MStreak__01__Chrome.ply": "1536047a58b45d98a135f8c0bf34c1091607d242ae03f8b950a2b6c422d24b16",
+        "meshes/plate__00__MatteBlack.ply": "46d50134a92b51cb5761fb7efda2ba2f05b07fc9aa52478df331b093eb5c78d8",
+        "meshes/plate__00__Plate.ply": "edc228861b90cbb9d33b82f0f4a326e8d7c0807168aba8bfe6778100052ab3c6",
+        "meshes/plate__01__MatteBlack.ply": "56339730c72f7c0037575dae34177b16dd5bf1f9377e29504a408d624f244950",
+        "meshes/plate__01__Plate.ply": "9439d11241733968456c29829fe18915de60fac6e12cfb462de7f62e997a177f",
+        "meshes/Platform__00__Interior.ply": "5149e9b4611076fc50ca891bc805a904af407d144930fb7c22e087e5b83d0138",
+        "meshes/Platform__01__Interior.ply": "69d2df8f9c1d991dcfefc3911a8b1cb484d6e314b779b364b45b718985329f71",
+        "meshes/rearDiffuser__00__BlackPlastic.ply": "4dcc04d267d80a163cacaba39818b66134d079dae7af0cd6330002b7cecab16a",
+        "meshes/rearDiffuser__01__BlackPlastic.ply": "80baeda71ea0f18f0a6eec49f0dc4cf9c755aa8f652fe0f9d615bf70f8eadff7",
+        "meshes/RoundelBack__00__BMWBlack.ply": "8d5d86e33521b65076f2ac69e874de60dbd9c482fc6cde8d4be709a97c20b038",
+        "meshes/RoundelBack__00__BMWBlue.ply": "6e50a9173eabccb98b42fac99665f934bc239a424d87450c678556755419817a",
+        "meshes/RoundelBack__00__BMWSilver.ply": "dd3f55d28520e326aa0fc2623625a7d204e05d6fc0527cefb5cbda082dc04e69",
+        "meshes/RoundelBack__00__BMWWhite.ply": "3056103c0f0d21d2cc418b3b13100eee28bfd4a7af77cec6fc05c612460d49f9",
+        "meshes/RoundelBack__01__BMWBlack.ply": "6e238c0efd7dc7f5fb643ed178d4b1f72146891242b7fc567fb2cf0090a12b66",
+        "meshes/RoundelBack__01__BMWBlue.ply": "7297c59e137daa1765426a3de7af00037a758badf586f0cdb152826da35cf246",
+        "meshes/RoundelBack__01__BMWSilver.ply": "ee0ee4668ef666e6924bffb558acd9db280120571eaccb33ff7475d755db02b5",
+        "meshes/RoundelBack__01__BMWWhite.ply": "f5cc39b0f78be6d273531df7e5c4b5ebc2a9157d98a586a53cdd98ccd869fce5",
+        "meshes/RoundelFront__00__BMWBlack.ply": "558f5530095ff98541bdb77d9457d8f1e6061d04e8e2735f42f3568915947760",
+        "meshes/RoundelFront__00__BMWBlue.ply": "492fd3be76c341ddee0885c87a500fffb53cdc1177e0bbda6cd3c2bb1389e170",
+        "meshes/RoundelFront__00__BMWSilver.ply": "1d34ea6d01460964c593ed89a2fe23dcaa9ff24664c537f0ad3379af85336188",
+        "meshes/RoundelFront__00__BMWWhite.ply": "9cecef75c61b9b75bfc169f2d17293e8e1edc31afd95a7429d2e0dc6fbf89ea7",
+        "meshes/RoundelFront__01__BMWBlack.ply": "19b308b8f51cd4db54fe6bd5cc37d932cf17163a764023cd5105e2de4797cd9f",
+        "meshes/RoundelFront__01__BMWBlue.ply": "a5db32d4d0edf3bd7a66b029d05e94f5e4414a9683e85cc095d6e588b103c80c",
+        "meshes/RoundelFront__01__BMWSilver.ply": "af867c9bcb451006b2525db7f2d617377dce747291d8f6d490f017f493b750d0",
+        "meshes/RoundelFront__01__BMWWhite.ply": "f4a2477fc943760fc9256c769570752c349ab132c5d977318480224b1f76ed22",
+        "meshes/SideMirror__00__Chrome.ply": "be4bb54708f627ed6a5757af3dbd1cae85afc0cbe93f05efdcc0cc557080037f",
+        "meshes/SideMirror__01__Chrome.ply": "14cc4e28e5086d017d053001ffdd5e7c219485309a06bcbd5ff2bcf015669b03",
+        "meshes/taillight__00__Tailight.ply": "62a24bd48f14809ddb1496f19552542c80c4872fed2a491d35beb71da9e65e4c",
+        "meshes/taillight__01__Tailight.ply": "6d91cc14bc59bf4dbea0ee756d8fb1f0bfe2142cc42667d92d50898377d94996",
+        "meshes/TireBolts__00__ChromeMatte.ply": "9a68f867a71feb0ebe94ebf5b892275c1a0ba700488d9d22a34b4ac55a6f4b11",
+        "meshes/TireBolts__01__ChromeMatte.ply": "5ebeb9be5a6a2c6fc313396a253e104ff0dce82014ffa005aeba54d3db78c2b3",
+        "meshes/TireBolts__02__ChromeMatte.ply": "8551c26a89bd7f4095b359d2c7d1b768459fab9bdf037a1826b6d2772f8867ce",
+        "meshes/TireBolts__03__ChromeMatte.ply": "17b330c55cb399fb82c96745546a781e39958d9231306f1af8d63a9602f628e5",
+        "meshes/TireBolts__04__ChromeMatte.ply": "aba9df9474ce32ef4325fe3654091ac4a4a33bac5c15f74b8af724fa5cc40261",
+        "meshes/TireBolts__05__ChromeMatte.ply": "17beb961f438c030b1a1e1d214b1f4a17c74c3968c67b1d962eb6f9113e4879e",
+        "meshes/TireBolts__06__ChromeMatte.ply": "3c505286ae59f01e11f5012d6cd4e9500c2493806212fe8a19fa6ddd20b7d4d5",
+        "meshes/TireBolts__07__ChromeMatte.ply": "df75bd595946c40f775c3952a1ad25c659a1d90713fe77f0e0c11fe2dac660e9",
+        "meshes/TireRim__00__ChromeMatte.ply": "4a679cc9b2dbf59f15fa76b199372dfa861ae5eda837d4d3c66f0b138aff4d77",
+        "meshes/TireRim__01__ChromeMatte.ply": "cde44c39ad3d3bf1d5fd4a34cbaa82b00aeacf567703a6b99e0ca1940826119a",
+        "meshes/TireRim__02__ChromeMatte.ply": "14eecfc3ebaa6e4277ddf3b14c2112f960f696c3fa31a0a75af182f6bd81eb9c",
+        "meshes/TireRim__03__ChromeMatte.ply": "229cc0a7f639de027baee3daf3fcdce2d678111fe9a737c968c2bef69fc1bca7",
+        "meshes/TireRim__04__ChromeMatte.ply": "648636cfbfd5669e8b971c3bf2df6eb23125b553580f1b196d591d7571194a02",
+        "meshes/TireRim__05__ChromeMatte.ply": "72f5caccb82a3a681f36fdf4806f8a5473be7e7fc2e76f503fae09d0ba4f758d",
+        "meshes/TireRim__06__ChromeMatte.ply": "c209640181c85e2e2275a60c21d7fb79a854ef156881995e53345c23d26005f9",
+        "meshes/TireRim__07__ChromeMatte.ply": "e16c2639eae95053ea33a5a5872fdd3169f45e9e994be938bc24f98123fee2dc",
+        "meshes/TireRoundel__00__BMWBlack.ply": "a89701bd37fd2b05bcc2c23277a782f48474520c494e0b5945a4321c39093cdb",
+        "meshes/TireRoundel__00__BMWBlue.ply": "559be0ce487ef1dc327fbd99d8f150e131b66075ed5564d683a0e4d3bf6fdce6",
+        "meshes/TireRoundel__00__BMWSilver.ply": "2334bc809683cbedb5466adba86de8cbd52457b75469ae9d323d2806875c5946",
+        "meshes/TireRoundel__00__BMWWhite.ply": "526b3575ed35c3bcdfe05a178e8fc3e404e007c9be06eb5903c6a053d94745ae",
+        "meshes/TireRoundel__01__BMWBlack.ply": "2e1ae583e2c332fbaac4cdc9a3a492dfdb8a0cd372cbcd2ec57e03dcba70d511",
+        "meshes/TireRoundel__01__BMWBlue.ply": "33a9ec0bc9ebed937e9c35dd16dc9a1cf48b290a93ce38d853ab065788c80e55",
+        "meshes/TireRoundel__01__BMWSilver.ply": "5cd67877eeaee1be9778391bf03784a0cd11d48e97b3af44bfe2bbfd4d1dc5ab",
+        "meshes/TireRoundel__01__BMWWhite.ply": "bb306e598935ae3a8d147ccfe02cc9232127a326bb4e962e9a4790694e909f8d",
+        "meshes/TireRoundel__02__BMWBlack.ply": "202a3d7b003810ce38138ffeb789bf525ca2ff4bcb9fc78e4f491d2a59c90a38",
+        "meshes/TireRoundel__02__BMWBlue.ply": "68d18a5e94ac6bc343b44d48da134470053bcb8f62624b4095afc3f1e23f0a05",
+        "meshes/TireRoundel__02__BMWSilver.ply": "2482e8e77a0e4a851350814e29d52d6b10be67957a8f3e5c1672ce797a37ce6e",
+        "meshes/TireRoundel__02__BMWWhite.ply": "7d89e13968c3c80201d94f9666b435b4f9e2bca84dcf6cd20655b0a361fa465c",
+        "meshes/TireRoundel__03__BMWBlack.ply": "5e446479a7e0886260e2781c4b1059d882e617915be5d6bd488d0e1c4e7c75f6",
+        "meshes/TireRoundel__03__BMWBlue.ply": "7ca902171a4dc1629845183445b35070361336fc503655da7f739534881e072a",
+        "meshes/TireRoundel__03__BMWSilver.ply": "5370541a2da4dacd19fcadae6cc66d17f774a4444abe21d8666b2dfb6a61145c",
+        "meshes/TireRoundel__03__BMWWhite.ply": "306ac848482cafdefec7d14fead5c6891676d6ea7dcabc0f6fdc09cf15b3adb0",
+        "meshes/TireRoundel__04__BMWBlack.ply": "393d0a59ae7c705dde35b4a552cca453313fa1d8d9ff0732b509b8c13f8f1d15",
+        "meshes/TireRoundel__04__BMWBlue.ply": "9413f93c0e623d460a292cb0597c24e406ac13039b23e60b3a708b8ace81fd7e",
+        "meshes/TireRoundel__04__BMWSilver.ply": "a6541dbe050dc38b3cb3b3ed172dcc28952037b66fb53a37d6c3426c8f5a9c2f",
+        "meshes/TireRoundel__04__BMWWhite.ply": "cfab0fc77cf6f008582b1982c98925538cb878d2ea10157af98a7d8f91f5fdfb",
+        "meshes/TireRoundel__05__BMWBlack.ply": "731ac1caa6900349e0e66ac1f2af6e5bd079f4318d00be20da358067f872ce51",
+        "meshes/TireRoundel__05__BMWBlue.ply": "fbded732fe69e75a3306a19a76781c257cf84a6ec19ec5ce190521c24165f15d",
+        "meshes/TireRoundel__05__BMWSilver.ply": "f30a758a47541d228038ed17137c4e1657462ed11cd1c0dbac6aa4d2674e4e84",
+        "meshes/TireRoundel__05__BMWWhite.ply": "31d8ee3e43cebdc7988531e9d416c1f02579a1c9659b90581ba7a589263ae769",
+        "meshes/TireRoundel__06__BMWBlack.ply": "8048e85508bca9021837505754569f3be89fe43ea8f4658fcfdc5df99556e104",
+        "meshes/TireRoundel__06__BMWBlue.ply": "734070a9fc189145e089189d355de3e37c20f14204ad9ae2e29a600158e49044",
+        "meshes/TireRoundel__06__BMWSilver.ply": "3a6cbf8d69661958a84fb031d27f045a54b43327a80e26fba7e00925dc306d54",
+        "meshes/TireRoundel__06__BMWWhite.ply": "460526fe09b47353c2937e07284d37b6b82afc55a3a2fd5d5fcdbfb11d46d1a5",
+        "meshes/TireRoundel__07__BMWBlack.ply": "feadf52b085567a4c145ad9db36e014c4202da7a1bc9d5a488326a2fbe6136e7",
+        "meshes/TireRoundel__07__BMWBlue.ply": "e09925292b21d81564b6379eab6a00cd037fb180b7408eeba7ed38d3c5147aa5",
+        "meshes/TireRoundel__07__BMWSilver.ply": "8d77107ffbfebeccef590171b483fdc43ca320a876b97b2521e57ba5552199f7",
+        "meshes/TireRoundel__07__BMWWhite.ply": "cb1045700530726fcd32b3366f8f3d45e6a4d80b05edddf3401ed2ac704e5f74",
+        "meshes/TireRubber__00__TireRubber.ply": "dd891813924f7f1cf2e7eb389381445d211f7790935fa9a9ea8b086fd0537083",
+        "meshes/TireRubber__01__TireRubber.ply": "cf5461c7c002239ee57d0e69f198322626e7ce12a9d05c9e862f02c43f15ed0e",
+        "meshes/TireRubber__02__TireRubber.ply": "20db68fcdb52dddf7a933f4d4e1cdc754b41d34d9ff4df297ef1c82937a28ff2",
+        "meshes/TireRubber__03__TireRubber.ply": "685642f106c22305531f42973b79fd05c2665de82fa72291fedcb218fd981c47",
+        "meshes/TireRubber__04__TireRubber.ply": "ff89e02c768665cb6ec75718912afdabab9e8d7b5d4b3f844736604200f1fd5e",
+        "meshes/TireRubber__05__TireRubber.ply": "647470331c80b6b2c904be6b7d549ef5cec63f10a9063cc8605e4a00d837e970",
+        "meshes/TireRubber__06__TireRubber.ply": "d570f1c3c1c03fd97148b2d785400daf993258d160162b8446a33cfdf9b2d02f",
+        "meshes/TireRubber__07__TireRubber.ply": "70e4d1142152d0d0e9acf2efd2c25e3d4f2e8c17ae5c5867f11978ae9a536d30",
+        "meshes/trimming__00__BlackPlastic.ply": "1df09c5f45eb49a022b1d9a0b6a051aab2647fcce952d2427f50cb3780c14d8c",
+        "meshes/trimming__01__BlackPlastic.ply": "a39b67cd2f478ec1959b4e794ecb11063d6a9d4708b0f6e76425325cba52a6c6",
+        "meshes/Window__00__Glass.ply": "5c25ec2556f67f495a6848d2e0fe95f2916b75f91ce86bede86d3bdc5a3c5604",
+        "meshes/Window__01__Glass.ply": "0f7a75264cfe310eeef8022d9664d80bf9358452b2f36935e00dcecb4040bcdf"
+      },
+      "camera_file_sha256": "b9bb83343d2df203f3871943d333c0f8c901481587bb1236238490d1a9b40a5e",
+      "cameras": [
+        "Camera",
+        "Camera.001",
+        "Camera.002",
+        "Camera.003",
+        "Camera.004",
+        "Camera.005"
+      ],
+      "shapes": [
+        "Cube__00__Material",
+        "Cube__01__Material",
+        "Cube__02__Material",
+        "Cube__03__Material",
+        "Cube__04__Material",
+        "Cube__05__Material",
+        "Cube__06__Material",
+        "Cube__07__Material",
+        "Floor__00__Floor",
+        "Interior__00__Interior",
+        "Interior__01__Interior",
+        "Light__00__Emit",
+        "LowerIntake__00__MatteBlack",
+        "LowerIntake__01__MatteBlack",
+        "MStreak__00__Chrome",
+        "MStreak__01__Chrome",
+        "Platform__00__Interior",
+        "Platform__01__Interior",
+        "RoundelBack__00__BMWBlack",
+        "RoundelBack__00__BMWBlue",
+        "RoundelBack__00__BMWSilver",
+        "RoundelBack__00__BMWWhite",
+        "RoundelBack__01__BMWBlack",
+        "RoundelBack__01__BMWBlue",
+        "RoundelBack__01__BMWSilver",
+        "RoundelBack__01__BMWWhite",
+        "RoundelFront__00__BMWBlack",
+        "RoundelFront__00__BMWBlue",
+        "RoundelFront__00__BMWSilver",
+        "RoundelFront__00__BMWWhite",
+        "RoundelFront__01__BMWBlack",
+        "RoundelFront__01__BMWBlue",
+        "RoundelFront__01__BMWSilver",
+        "RoundelFront__01__BMWWhite",
+        "SideMirror__00__Chrome",
+        "SideMirror__01__Chrome",
+        "TireBolts__00__ChromeMatte",
+        "TireBolts__01__ChromeMatte",
+        "TireBolts__02__ChromeMatte",
+        "TireBolts__03__ChromeMatte",
+        "TireBolts__04__ChromeMatte",
+        "TireBolts__05__ChromeMatte",
+        "TireBolts__06__ChromeMatte",
+        "TireBolts__07__ChromeMatte",
+        "TireRim__00__ChromeMatte",
+        "TireRim__01__ChromeMatte",
+        "TireRim__02__ChromeMatte",
+        "TireRim__03__ChromeMatte",
+        "TireRim__04__ChromeMatte",
+        "TireRim__05__ChromeMatte",
+        "TireRim__06__ChromeMatte",
+        "TireRim__07__ChromeMatte",
+        "TireRoundel__00__BMWBlack",
+        "TireRoundel__00__BMWBlue",
+        "TireRoundel__00__BMWSilver",
+        "TireRoundel__00__BMWWhite",
+        "TireRoundel__01__BMWBlack",
+        "TireRoundel__01__BMWBlue",
+        "TireRoundel__01__BMWSilver",
+        "TireRoundel__01__BMWWhite",
+        "TireRoundel__02__BMWBlack",
+        "TireRoundel__02__BMWBlue",
+        "TireRoundel__02__BMWSilver",
+        "TireRoundel__02__BMWWhite",
+        "TireRoundel__03__BMWBlack",
+        "TireRoundel__03__BMWBlue",
+        "TireRoundel__03__BMWSilver",
+        "TireRoundel__03__BMWWhite",
+        "TireRoundel__04__BMWBlack",
+        "TireRoundel__04__BMWBlue",
+        "TireRoundel__04__BMWSilver",
+        "TireRoundel__04__BMWWhite",
+        "TireRoundel__05__BMWBlack",
+        "TireRoundel__05__BMWBlue",
+        "TireRoundel__05__BMWSilver",
+        "TireRoundel__05__BMWWhite",
+        "TireRoundel__06__BMWBlack",
+        "TireRoundel__06__BMWBlue",
+        "TireRoundel__06__BMWSilver",
+        "TireRoundel__06__BMWWhite",
+        "TireRoundel__07__BMWBlack",
+        "TireRoundel__07__BMWBlue",
+        "TireRoundel__07__BMWSilver",
+        "TireRoundel__07__BMWWhite",
+        "TireRubber__00__TireRubber",
+        "TireRubber__01__TireRubber",
+        "TireRubber__02__TireRubber",
+        "TireRubber__03__TireRubber",
+        "TireRubber__04__TireRubber",
+        "TireRubber__05__TireRubber",
+        "TireRubber__06__TireRubber",
+        "TireRubber__07__TireRubber",
+        "Window__00__Glass",
+        "Window__01__Glass",
+        "brakeAssembly__00__Brake",
+        "brakeAssembly__01__Brake",
+        "brakeAssembly__02__Brake",
+        "brakeAssembly__03__Brake",
+        "brakeAssembly__04__Brake",
+        "brakeAssembly__05__Brake",
+        "brakeAssembly__06__Brake",
+        "brakeAssembly__07__Brake",
+        "carShell_001__00__MatteBlack",
+        "carShell_001__01__MatteBlack",
+        "carShell__00__CarShellNew",
+        "carShell__01__CarShellNew",
+        "exhaust__00__Chrome",
+        "exhaust__01__Chrome",
+        "kidneyBars__00__BlackPlastic",
+        "kidneyBars__01__BlackPlastic",
+        "kidneyChrome__00__Chrome",
+        "kidneyChrome__01__Chrome",
+        "lightsAngelEyes__00__HeadLightAngelEye",
+        "lightsAngelEyes__01__HeadLightAngelEye",
+        "lightsBulb__00__HeadLightGlass",
+        "lightsBulb__01__HeadLightGlass",
+        "lightsGlass__00__HeadlightGlass",
+        "lightsGlass__01__HeadlightGlass",
+        "lightsInterior2__00__HeadlightMatte",
+        "lightsInterior2__01__HeadlightMatte",
+        "lightsInterior__00__HeadlightChrome",
+        "lightsInterior__01__HeadlightChrome",
+        "lightsLid__00__HeadlightMatte",
+        "lightsLid__01__HeadlightMatte",
+        "lightsOutline__00__HeadlightChrome",
+        "lightsOutline__01__HeadlightChrome",
+        "lightsReflector__00__HeadlightChrome",
+        "lightsReflector__01__HeadlightChrome",
+        "lightsSeparator__00__ChromeMatte",
+        "lightsSeparator__01__ChromeMatte",
+        "lowerIntake__00__MatteBlack",
+        "lowerIntake__01__MatteBlack",
+        "plate__00__MatteBlack",
+        "plate__00__Plate",
+        "plate__01__MatteBlack",
+        "plate__01__Plate",
+        "rearDiffuser__00__BlackPlastic",
+        "rearDiffuser__01__BlackPlastic",
+        "taillight__00__Tailight",
+        "taillight__01__Tailight",
+        "trimming__00__BlackPlastic",
+        "trimming__01__BlackPlastic"
+      ],
+      "emitters": 1,
+      "build_seconds": 12.78709230000095,
+      "patch_count": 20911,
+      "layout_sha256": "1afe1acb73465980612cfd5fcddf6fc3bccbee8b64635616e6b16cbb5ffc132a",
+      "patch_cell": 0.25,
+      "bins": 64,
+      "nz": 4,
+      "nphi": 16,
+      "table_bytes": 16059648,
+      "python": "3.11.9",
+      "mitsuba": "3.9.1",
+      "drjit": "1.5.0",
+      "variant": "cuda_ad_rgb"
+    },
+    "camera": {
+      "continuous": {
+        "raw_rel_l1": 0.2656558816207997,
+        "nc_sys_rel_rmse": 0.02863028261054712,
+        "signed_ss": 0.0013785619640346164,
+        "raw_ss": 0.10542783940036592,
+        "removed_noise_share": 0.986924118222707,
+        "bias": -0.02501835808286169,
+        "bias_se": 0.0066443443812229845,
+        "bias_interval_t95": [
+          -0.046163625281507255,
+          -0.0038730908842161266
+        ]
+      },
+      "native": {
+        "raw_rel_l1": 0.7129198186478947,
+        "nc_sys_rel_rmse": 0.7140439370489686,
+        "signed_ss": 0.8574817656573942,
+        "raw_ss": 0.9428703276986263,
+        "removed_noise_share": 0.09056235999031803,
+        "bias": -0.1173799734927281,
+        "bias_se": 0.006166432640425878,
+        "bias_interval_t95": [
+          -0.13700431238352087,
+          -0.09775563460193533
+        ]
+      },
+      "native_vs_continuous": {
+        "raw_rel_l1": 0.7036507642197392,
+        "nc_sys_rel_rmse": 0.7172159119867818,
+        "signed_ss": 0.8481685969194148,
+        "raw_ss": 0.8685823655752771,
+        "removed_noise_share": 0.02350239823524614,
+        "bias": -0.09473164564232485,
+        "bias_se": 0.003011510716619099,
+        "bias_interval_t95": [
+          -0.10431561587638644,
+          -0.08514767540826326
+        ]
+      },
+      "low": {
+        "raw_rel_l1": 0.27929158668325027,
+        "nc_sys_rel_rmse": 0.0,
+        "signed_ss": -11.026298596848953,
+        "raw_ss": 59.21084185938684,
+        "removed_noise_share": 1.1862209394528467,
+        "bias": -0.0034729514391206827,
+        "bias_se": 0.0019262903084661185,
+        "bias_interval_t95": [
+          -0.009603266326137448,
+          0.0026573634478960825
+        ]
+      },
+      "gi_native": {
+        "raw_rel_l1": 0.4103342735919398,
+        "nc_sys_rel_rmse": 0.32926953229352884,
+        "signed_ss": 1.0321205645675242,
+        "raw_ss": 10.392455090814238,
+        "removed_noise_share": 0.9006855881937077,
+        "bias": -0.005839832360474422,
+        "bias_se": 0.008697637164050242,
+        "bias_interval_t95": [
+          -0.03351959296265746,
+          0.021839928241708616
+        ]
+      },
+      "total_native": {
+        "raw_rel_l1": 0.28415831499637595,
+        "nc_sys_rel_rmse": 0.0,
+        "signed_ss": -10.211880026776761,
+        "raw_ss": 60.14216457002275,
+        "removed_noise_share": 1.1697956849372657,
+        "bias": -0.005352375253718784,
+        "bias_se": 0.001831697233132379,
+        "bias_interval_t95": [
+          -0.011181652786511991,
+          0.00047690227907442283
+        ]
+      },
+      "seconds": [
+        [
+          19.997899800000596,
+          14.581629799999064,
+          17.638175499989302,
+          15.547502600005828,
+          15.241174399998272,
+          18.375774400003138
+        ],
+        [
+          20.973414199994295,
+          14.99004309999873,
+          14.464305999994394,
+          14.399801999999909,
+          16.828455299997586,
+          12.976037999993423
+        ],
+        [
+          13.3868877000059,
+          13.942144000000553,
+          14.069590400002198,
+          13.848709799989592,
+          18.618652699995437,
+          15.429746399997384
+        ],
+        [
+          14.418954699998721,
+          14.188818100010394,
+          14.501689500000793,
+          13.957397099991795,
+          13.87192830001004,
+          12.97205739999481
+        ]
+      ],
+      "readout_replay_l1": [
+        1.888733565680197e-08,
+        2.652915690295211e-08,
+        1.4476079484433959e-08,
+        1.122747501644429e-08,
+        1.0857676502024234e-07,
+        1.3297320003653686e-08
+      ],
+      "per_view": {
+        "Camera": {
+          "continuous": {
+            "raw_rel_l1": 0.4787895035670543,
+            "nc_sys_rel_rmse": 0.294279721854873,
+            "signed_ss": 0.0026579678523008313,
+            "raw_ss": 0.04077561422178899,
+            "removed_noise_share": 0.9348147685073862,
+            "bias": -0.06695127667724528,
+            "bias_se": 0.10886908884336002,
+            "bias_interval_t95": [
+              -0.413421272990441,
+              0.2795187196359505
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.9956169679874309,
+            "nc_sys_rel_rmse": 1.5732075887469552,
+            "signed_ss": 0.07596282640393032,
+            "raw_ss": 0.11095933772109089,
+            "removed_noise_share": 0.3153994250139483,
+            "bias": 0.40485875286826134,
+            "bias_se": 0.10444124634674619,
+            "bias_interval_t95": [
+              0.0724801261970443,
+              0.7372373795394784
+            ]
+          }
+        },
+        "Camera.001": {
+          "continuous": {
+            "raw_rel_l1": 0.39870176544041425,
+            "nc_sys_rel_rmse": 0.0,
+            "signed_ss": -0.0002926105651796882,
+            "raw_ss": 0.007934732266665355,
+            "removed_noise_share": 1.0368771819068143,
+            "bias": -0.06398549592319638,
+            "bias_se": 0.026405014574952625,
+            "bias_interval_t95": [
+              -0.14801802893719607,
+              0.0200470370908033
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.8953107312267699,
+            "nc_sys_rel_rmse": 0.7884063284654438,
+            "signed_ss": 0.05786265535225085,
+            "raw_ss": 0.06532318213598313,
+            "removed_noise_share": 0.1142094818375767,
+            "bias": 0.18392628200593156,
+            "bias_se": 0.033771907325809085,
+            "bias_interval_t95": [
+              0.07644901062453974,
+              0.2914035533873234
+            ]
+          }
+        },
+        "Camera.002": {
+          "continuous": {
+            "raw_rel_l1": 0.663712957499556,
+            "nc_sys_rel_rmse": 0.15570279368388393,
+            "signed_ss": 0.00016426460853342147,
+            "raw_ss": 0.006373835810384429,
+            "removed_noise_share": 0.9742282962065328,
+            "bias": -0.061406912214393046,
+            "bias_se": 0.07883210623394153,
+            "bias_interval_t95": [
+              -0.31228583337017535,
+              0.18947200894138927
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.6022037456486823,
+            "nc_sys_rel_rmse": 0.5369944687975172,
+            "signed_ss": 0.0019538481944613075,
+            "raw_ss": 0.006301039962068045,
+            "removed_noise_share": 0.689916552470167,
+            "bias": -0.31972731117334846,
+            "bias_se": 0.062465748356902606,
+            "bias_interval_t95": [
+              -0.5185211821687797,
+              -0.12093344017791718
+            ]
+          }
+        },
+        "Camera.003": {
+          "continuous": {
+            "raw_rel_l1": 0.45351661738115384,
+            "nc_sys_rel_rmse": 0.0,
+            "signed_ss": -0.0014426095050913412,
+            "raw_ss": 0.04387362856868679,
+            "removed_noise_share": 1.0328810165047746,
+            "bias": -0.06046323813054743,
+            "bias_se": 0.044682953108860335,
+            "bias_interval_t95": [
+              -0.20266432352002758,
+              0.08173784725893271
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.41674152106812057,
+            "nc_sys_rel_rmse": 0.33808696538619265,
+            "signed_ss": 0.010665038111148849,
+            "raw_ss": 0.04404984318615714,
+            "removed_noise_share": 0.7578870356909605,
+            "bias": -0.24800546573843624,
+            "bias_se": 0.029840041066833533,
+            "bias_interval_t95": [
+              -0.34296978507141634,
+              -0.15304114640545613
+            ]
+          }
+        },
+        "Camera.004": {
+          "continuous": {
+            "raw_rel_l1": 0.13733284931336343,
+            "nc_sys_rel_rmse": 0.0029118566273979214,
+            "signed_ss": 1.2250739455235433e-05,
+            "raw_ss": 0.003636485573659941,
+            "removed_noise_share": 0.9966311596163144,
+            "bias": -0.0014109954717069044,
+            "bias_se": 0.0035189920272789086,
+            "bias_interval_t95": [
+              -0.012609997572952558,
+              0.00978800662953875
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.6974469573069871,
+            "nc_sys_rel_rmse": 0.6353096698985036,
+            "signed_ss": 0.5831674288621294,
+            "raw_ss": 0.5859217633390902,
+            "removed_noise_share": 0.004700857092701705,
+            "bias": -0.2325512641134207,
+            "bias_se": 0.002849670005300367,
+            "bias_interval_t95": [
+              -0.24162018502310884,
+              -0.22348234320373256
+            ]
+          }
+        },
+        "Camera.005": {
+          "continuous": {
+            "raw_rel_l1": 0.3976448533211715,
+            "nc_sys_rel_rmse": 0.1460599065184481,
+            "signed_ss": 0.00027929883401616243,
+            "raw_ss": 0.0028335429591804196,
+            "removed_noise_share": 0.9014312336041139,
+            "bias": -0.04799733231399269,
+            "bias_se": 0.01923096525739812,
+            "bias_interval_t95": [
+              -0.10919884077353831,
+              0.013204176145552929
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 1.1482597764298224,
+            "nc_sys_rel_rmse": 3.125221018766611,
+            "signed_ss": 0.12786996873347367,
+            "raw_ss": 0.13031516135423707,
+            "removed_noise_share": 0.018763684864853133,
+            "bias": 0.5390318028601102,
+            "bias_se": 0.027813322526214743,
+            "bias_interval_t95": [
+              0.45051740583984823,
+              0.6275461998803722
+            ]
+          }
+        }
+      },
+      "support": {
+        "query_count": 97329449,
+        "below_hemisphere_count": 1068346,
+        "below_hemisphere_query_share": 0.01097659558311072,
+        "below_hemisphere_continuous_energy_share": 0.013474149253497278,
+        "below_hemisphere_native_energy_share": 0.01799472563189024
+      },
+      "path_roles": {
+        "event_1": {
+          "shapes": {
+            "Cube__00__Material": {
+              "share": 1.3397695781271293e-05,
+              "se": 2.3369311860614195e-06
+            },
+            "Cube__03__Material": {
+              "share": 0.00013494729252003075,
+              "se": 6.14262349447279e-06
+            },
+            "Floor__00__Floor": {
+              "share": 0.07779944061386769,
+              "se": 0.00106013230455714
+            },
+            "Interior__00__Interior": {
+              "share": 8.71786077905175e-08,
+              "se": 6.028110298035954e-08
+            },
+            "MStreak__00__Chrome": {
+              "share": 0.00028210416172847044,
+              "se": 4.026574487340532e-05
+            },
+            "MStreak__01__Chrome": {
+              "share": 2.471569599256509e-05,
+              "se": 6.6980594485779456e-06
+            },
+            "Platform__00__Interior": {
+              "share": 0.00017662730743734083,
+              "se": 8.983587920290515e-06
+            },
+            "Platform__01__Interior": {
+              "share": 5.850309824698488e-06,
+              "se": 4.047936908848198e-07
+            },
+            "RoundelBack__00__BMWBlack": {
+              "share": 9.084739489463738e-08,
+              "se": 3.43683849682267e-08
+            },
+            "RoundelBack__00__BMWBlue": {
+              "share": 1.0541391161890059e-06,
+              "se": 2.2971579823310545e-07
+            },
+            "RoundelBack__00__BMWSilver": {
+              "share": 3.060791720355662e-05,
+              "se": 6.15834475972488e-06
+            },
+            "RoundelBack__00__BMWWhite": {
+              "share": 5.564885590671546e-06,
+              "se": 1.7466590671812212e-06
+            },
+            "RoundelBack__01__BMWBlack": {
+              "share": 3.1207326113604265e-08,
+              "se": 1.4785855585908194e-08
+            },
+            "RoundelBack__01__BMWBlue": {
+              "share": 4.4235977334564717e-07,
+              "se": 1.557816151546348e-07
+            },
+            "RoundelBack__01__BMWSilver": {
+              "share": 4.334159218947491e-06,
+              "se": 1.0509723108851135e-06
+            },
+            "RoundelBack__01__BMWWhite": {
+              "share": 1.3850867577730215e-06,
+              "se": 8.164404995185426e-07
+            },
+            "RoundelFront__00__BMWBlack": {
+              "share": 4.003584563620086e-08,
+              "se": 3.5160233551950984e-08
+            },
+            "RoundelFront__00__BMWBlue": {
+              "share": 1.3113548373737955e-06,
+              "se": 6.350872482812676e-07
+            },
+            "RoundelFront__00__BMWSilver": {
+              "share": 1.0059858841016015e-05,
+              "se": 5.54843531570949e-06
+            },
+            "RoundelFront__00__BMWWhite": {
+              "share": 3.1159210461673724e-06,
+              "se": 1.391114215137743e-06
+            },
+            "SideMirror__00__Chrome": {
+              "share": 0.00023882231187151605,
+              "se": 3.523539554164682e-05
+            },
+            "SideMirror__01__Chrome": {
+              "share": 4.1489344995485124e-05,
+              "se": 9.156628354178717e-06
+            },
+            "TireBolts__00__ChromeMatte": {
+              "share": 2.326751737201874e-05,
+              "se": 1.178284493073419e-06
+            },
+            "TireBolts__01__ChromeMatte": {
+              "share": 1.6716782394620615e-05,
+              "se": 4.223601142354623e-07
+            },
+            "TireBolts__03__ChromeMatte": {
+              "share": 0.0004425736179134931,
+              "se": 9.386795734657858e-06
+            },
+            "TireBolts__04__ChromeMatte": {
+              "share": 3.6515229274611454e-06,
+              "se": 1.239466104492211e-06
+            },
+            "TireRim__00__ChromeMatte": {
+              "share": 0.0007783395510033857,
+              "se": 1.9603527716230965e-05
+            },
+            "TireRim__01__ChromeMatte": {
+              "share": 0.0006865085663933192,
+              "se": 2.058411627115274e-05
+            },
+            "TireRim__02__ChromeMatte": {
+              "share": 0.0005395136989413557,
+              "se": 1.7054201688121445e-05
+            },
+            "TireRim__03__ChromeMatte": {
+              "share": 0.018792581736902854,
+              "se": 0.0009190509668376147
+            },
+            "TireRim__04__ChromeMatte": {
+              "share": 0.00011750196662234277,
+              "se": 8.926388461575804e-06
+            },
+            "TireRim__06__ChromeMatte": {
+              "share": 1.4144701291585603e-05,
+              "se": 7.808125481860413e-07
+            },
+            "TireRim__07__ChromeMatte": {
+              "share": 9.131607644914142e-07,
+              "se": 1.631470573179128e-07
+            },
+            "TireRoundel__00__BMWBlack": {
+              "share": 2.933994619170137e-07,
+              "se": 7.337273265749878e-08
+            },
+            "TireRoundel__00__BMWBlue": {
+              "share": 5.441908596539482e-07,
+              "se": 2.1259814432342466e-07
+            },
+            "TireRoundel__00__BMWSilver": {
+              "share": 5.208635370938014e-06,
+              "se": 1.7710892693605864e-06
+            },
+            "TireRoundel__00__BMWWhite": {
+              "share": 2.2470768590829098e-06,
+              "se": 1.171415838051082e-06
+            },
+            "TireRoundel__01__BMWBlack": {
+              "share": 5.0184967249306805e-08,
+              "se": 2.157703993098529e-08
+            },
+            "TireRoundel__01__BMWBlue": {
+              "share": 5.349986097496919e-07,
+              "se": 2.428994707701382e-07
+            },
+            "TireRoundel__01__BMWSilver": {
+              "share": 1.7500467708193869e-06,
+              "se": 3.2058971631374954e-07
+            },
+            "TireRoundel__01__BMWWhite": {
+              "share": 9.137561872016944e-07,
+              "se": 3.176658559634708e-07
+            },
+            "TireRoundel__03__BMWBlack": {
+              "share": 1.1807663633869614e-05,
+              "se": 9.320654754993757e-06
+            },
+            "TireRoundel__03__BMWBlue": {
+              "share": 1.2025750181283176e-05,
+              "se": 1.3739108046565915e-06
+            },
+            "TireRoundel__03__BMWSilver": {
+              "share": 0.00011304363667997932,
+              "se": 1.2276751375885451e-05
+            },
+            "TireRoundel__03__BMWWhite": {
+              "share": 0.00023695410903841208,
+              "se": 0.00019444686610723744
+            },
+            "TireRubber__00__TireRubber": {
+              "share": 1.6619527487110748e-05,
+              "se": 1.2280952980201752e-07
+            },
+            "TireRubber__01__TireRubber": {
+              "share": 7.445464909222821e-06,
+              "se": 1.505560866707026e-06
+            },
+            "TireRubber__03__TireRubber": {
+              "share": 0.00012606661166924218,
+              "se": 3.1318951747807925e-06
+            },
+            "TireRubber__04__TireRubber": {
+              "share": 4.170528342795473e-06,
+              "se": 1.89779254520622e-07
+            },
+            "TireRubber__07__TireRubber": {
+              "share": 8.007667405576671e-06,
+              "se": 3.68067806586307e-06
+            },
+            "Window__00__Glass": {
+              "share": 0.018905870501302956,
+              "se": 0.00015276786646621767
+            },
+            "Window__01__Glass": {
+              "share": 0.00010353890360480353,
+              "se": 8.124117964646312e-06
+            },
+            "brakeAssembly__00__Brake": {
+              "share": 0.00013277968020611498,
+              "se": 1.1778034696219249e-05
+            },
+            "brakeAssembly__01__Brake": {
+              "share": 0.0003451862367454654,
+              "se": 1.3882859617037229e-05
+            },
+            "brakeAssembly__02__Brake": {
+              "share": 3.7142391568548424e-05,
+              "se": 5.20673306712902e-06
+            },
+            "brakeAssembly__03__Brake": {
+              "share": 0.00295173782482002,
+              "se": 7.241857022125216e-05
+            },
+            "brakeAssembly__05__Brake": {
+              "share": 5.309760948574001e-09,
+              "se": 3.000926259894024e-09
+            },
+            "carShell_001__00__MatteBlack": {
+              "share": 5.255461325764104e-06,
+              "se": 2.3823966915266428e-07
+            },
+            "carShell_001__01__MatteBlack": {
+              "share": 3.1857231878736266e-06,
+              "se": 3.2190222543011233e-07
+            },
+            "carShell__00__CarShellNew": {
+              "share": 0.21620678934011534,
+              "se": 0.0011412505067897637
+            },
+            "carShell__01__CarShellNew": {
+              "share": 0.011852165240567225,
+              "se": 0.0006698873668388104
+            },
+            "exhaust__00__Chrome": {
+              "share": 0.03902215498497757,
+              "se": 0.003012701352959231
+            },
+            "exhaust__01__Chrome": {
+              "share": 0.00011446257920028816,
+              "se": 1.3020418802962356e-05
+            },
+            "kidneyBars__00__BlackPlastic": {
+              "share": 0.0001440952930835836,
+              "se": 1.2854136623159925e-05
+            },
+            "kidneyChrome__00__Chrome": {
+              "share": 0.0012816056774891105,
+              "se": 6.518265104415718e-05
+            },
+            "lightsGlass__00__HeadlightGlass": {
+              "share": 0.6037744603254875,
+              "se": 0.002217928766576203
+            },
+            "lightsInterior__00__HeadlightChrome": {
+              "share": 4.720453334947129e-05,
+              "se": 4.309106296500283e-06
+            },
+            "lightsLid__00__HeadlightMatte": {
+              "share": 7.894410675599943e-05,
+              "se": 1.5974211298876436e-05
+            },
+            "lightsOutline__00__HeadlightChrome": {
+              "share": 1.2053890329104617e-07,
+              "se": 1.0785688211391895e-07
+            },
+            "lowerIntake__00__MatteBlack": {
+              "share": 7.255384062479753e-06,
+              "se": 6.034099531939412e-07
+            },
+            "plate__00__MatteBlack": {
+              "share": 0.00011357391951935477,
+              "se": 3.111917877124139e-06
+            },
+            "plate__00__Plate": {
+              "share": 0.001914621746809743,
+              "se": 0.00016015312642751278
+            },
+            "plate__01__MatteBlack": {
+              "share": 3.73827039593144e-05,
+              "se": 2.4939935971759666e-06
+            },
+            "plate__01__Plate": {
+              "share": 0.0005396610858384696,
+              "se": 1.3548525635145822e-05
+            },
+            "rearDiffuser__00__BlackPlastic": {
+              "share": 0.0007383120434674428,
+              "se": 1.8976395576718506e-05
+            },
+            "rearDiffuser__01__BlackPlastic": {
+              "share": 2.6595234944373244e-05,
+              "se": 9.706369755986927e-07
+            },
+            "taillight__00__Tailight": {
+              "share": 0.0005056656568105427,
+              "se": 4.38676114560731e-05
+            },
+            "taillight__01__Tailight": {
+              "share": 0.00021074577026182953,
+              "se": 1.0283194751146248e-05
+            },
+            "trimming__00__BlackPlastic": {
+              "share": 0.00014760307408494185,
+              "se": 3.6775460871023207e-06
+            },
+            "trimming__01__BlackPlastic": {
+              "share": 1.2962971250116254e-05,
+              "se": 8.74188401001764e-07
+            }
+          },
+          "grouped": {
+            "floor": {
+              "share": 0.07779944061386769,
+              "se": 0.00106013230455714
+            },
+            "paint": {
+              "share": 0.22805895458068254,
+              "se": 0.0013674320296620448
+            },
+            "headlight": {
+              "share": 0.6039007295044962,
+              "se": 0.0022321049403638033
+            },
+            "wheel": {
+              "share": 0.025590813559397192,
+              "se": 0.0008362835214329725
+            },
+            "underbody": {
+              "share": 0.039136617564177856,
+              "se": 0.0030039448480934277
+            },
+            "other": {
+              "share": 0.025513444177378487,
+              "se": 0.00022729026117040364
+            }
+          }
+        },
+        "event_2": {
+          "shapes": {
+            "Cube__00__Material": {
+              "share": 1.9523405993963633e-05,
+              "se": 6.754562837161112e-06
+            },
+            "Cube__03__Material": {
+              "share": 0.00013110563773272116,
+              "se": 8.673243339125064e-06
+            },
+            "Cube__04__Material": {
+              "share": 1.1707948547193642e-12,
+              "se": 9.338473264689568e-13
+            },
+            "Cube__07__Material": {
+              "share": 8.286287929693805e-07,
+              "se": 2.0064612213050573e-07
+            },
+            "Floor__00__Floor": {
+              "share": 0.06964564078518226,
+              "se": 0.0047543809800098475
+            },
+            "Interior__00__Interior": {
+              "share": 0.0001712279192002497,
+              "se": 4.7665186124583975e-06
+            },
+            "Interior__01__Interior": {
+              "share": 2.8694591278090437e-05,
+              "se": 3.9246078699438015e-06
+            },
+            "MStreak__00__Chrome": {
+              "share": 0.00027166356895999224,
+              "se": 2.8424400613308915e-05
+            },
+            "MStreak__01__Chrome": {
+              "share": 7.953894891654118e-05,
+              "se": 4.490267754352549e-06
+            },
+            "Platform__00__Interior": {
+              "share": 0.0014874962332992537,
+              "se": 1.0139170240726178e-05
+            },
+            "Platform__01__Interior": {
+              "share": 0.00016575921249354047,
+              "se": 2.2984003215277033e-06
+            },
+            "RoundelBack__00__BMWBlack": {
+              "share": 2.4874424971652687e-07,
+              "se": 3.2521858511186084e-08
+            },
+            "RoundelBack__00__BMWBlue": {
+              "share": 1.36752305087243e-06,
+              "se": 5.626172973372249e-07
+            },
+            "RoundelBack__00__BMWSilver": {
+              "share": 4.6278911507074964e-05,
+              "se": 6.722233467949296e-06
+            },
+            "RoundelBack__00__BMWWhite": {
+              "share": 6.528977389155029e-06,
+              "se": 4.107280489846801e-06
+            },
+            "RoundelBack__01__BMWBlack": {
+              "share": 5.217817750306352e-07,
+              "se": 9.64225212563634e-08
+            },
+            "RoundelBack__01__BMWBlue": {
+              "share": 8.61289164592374e-06,
+              "se": 8.237502571898228e-07
+            },
+            "RoundelBack__01__BMWSilver": {
+              "share": 3.6282369185793694e-05,
+              "se": 7.167418813580403e-06
+            },
+            "RoundelBack__01__BMWWhite": {
+              "share": 3.859354995487913e-05,
+              "se": 2.4877026074860666e-06
+            },
+            "RoundelFront__00__BMWBlack": {
+              "share": 1.5056966424726681e-07,
+              "se": 7.867398165766954e-08
+            },
+            "RoundelFront__00__BMWBlue": {
+              "share": 4.7979287145975724e-08,
+              "se": 3.4308239477388224e-08
+            },
+            "RoundelFront__00__BMWSilver": {
+              "share": 4.275952641699964e-05,
+              "se": 5.042458654379689e-06
+            },
+            "RoundelFront__00__BMWWhite": {
+              "share": 2.0433325658957903e-08,
+              "se": 2.0433325658957903e-08
+            },
+            "SideMirror__00__Chrome": {
+              "share": 0.00043378615265889315,
+              "se": 3.774760242900045e-05
+            },
+            "SideMirror__01__Chrome": {
+              "share": 0.00010409619280308976,
+              "se": 1.976765329295225e-05
+            },
+            "TireBolts__00__ChromeMatte": {
+              "share": 7.392793345635416e-05,
+              "se": 1.0181834216701187e-05
+            },
+            "TireBolts__01__ChromeMatte": {
+              "share": 4.9366546002449214e-05,
+              "se": 6.127604372567504e-06
+            },
+            "TireBolts__03__ChromeMatte": {
+              "share": 0.0009674474721530074,
+              "se": 2.1375432100153138e-05
+            },
+            "TireBolts__04__ChromeMatte": {
+              "share": 3.644755809201684e-05,
+              "se": 4.482496510389996e-06
+            },
+            "TireBolts__07__ChromeMatte": {
+              "share": 1.2245942922555417e-10,
+              "se": 1.1403688248198241e-10
+            },
+            "TireRim__00__ChromeMatte": {
+              "share": 0.001160607645586575,
+              "se": 2.3283924773907107e-05
+            },
+            "TireRim__01__ChromeMatte": {
+              "share": 0.0011629249034678108,
+              "se": 5.274361062594318e-05
+            },
+            "TireRim__02__ChromeMatte": {
+              "share": 0.001630858167000788,
+              "se": 3.848821547889978e-05
+            },
+            "TireRim__03__ChromeMatte": {
+              "share": 0.010685716494835129,
+              "se": 0.00013919089433026235
+            },
+            "TireRim__04__ChromeMatte": {
+              "share": 0.001568935924037946,
+              "se": 1.1496671054896148e-05
+            },
+            "TireRim__05__ChromeMatte": {
+              "share": 1.102964213600571e-08,
+              "se": 1.0298075744618427e-08
+            },
+            "TireRim__06__ChromeMatte": {
+              "share": 0.00013812498870411922,
+              "se": 1.1114414742845482e-05
+            },
+            "TireRim__07__ChromeMatte": {
+              "share": 2.4154776116782995e-06,
+              "se": 3.408641845057242e-07
+            },
+            "TireRoundel__00__BMWBlack": {
+              "share": 2.2655870096002831e-07,
+              "se": 3.506610981838478e-08
+            },
+            "TireRoundel__00__BMWBlue": {
+              "share": 4.268404927499445e-06,
+              "se": 6.082743688347234e-07
+            },
+            "TireRoundel__00__BMWSilver": {
+              "share": 1.5751044708190074e-05,
+              "se": 7.77047679112881e-06
+            },
+            "TireRoundel__00__BMWWhite": {
+              "share": 1.1203100182436028e-05,
+              "se": 1.0671628180960827e-06
+            },
+            "TireRoundel__01__BMWBlack": {
+              "share": 8.108124040374223e-08,
+              "se": 1.19068347382224e-08
+            },
+            "TireRoundel__01__BMWBlue": {
+              "share": 9.757962550422068e-06,
+              "se": 4.938393367986128e-06
+            },
+            "TireRoundel__01__BMWSilver": {
+              "share": 1.8259166723347445e-05,
+              "se": 7.2513627014929595e-06
+            },
+            "TireRoundel__01__BMWWhite": {
+              "share": 8.14178113385193e-06,
+              "se": 1.6765866761489312e-06
+            },
+            "TireRoundel__02__BMWBlack": {
+              "share": 2.4205200137458234e-09,
+              "se": 1.5963826500359843e-09
+            },
+            "TireRoundel__03__BMWBlack": {
+              "share": 3.0234804826641806e-06,
+              "se": 1.4542788368593784e-07
+            },
+            "TireRoundel__03__BMWBlue": {
+              "share": 1.680666129331655e-05,
+              "se": 1.017684878823379e-06
+            },
+            "TireRoundel__03__BMWSilver": {
+              "share": 0.0001234508238333326,
+              "se": 9.151159587629518e-06
+            },
+            "TireRoundel__03__BMWWhite": {
+              "share": 3.096785466186337e-05,
+              "se": 2.104157762310655e-06
+            },
+            "TireRoundel__04__BMWBlack": {
+              "share": 3.5697893802261877e-07,
+              "se": 2.7594372355519767e-08
+            },
+            "TireRoundel__04__BMWBlue": {
+              "share": 4.588792507475323e-06,
+              "se": 5.463433599306443e-07
+            },
+            "TireRoundel__04__BMWSilver": {
+              "share": 5.358079442492647e-06,
+              "se": 9.152936016702484e-07
+            },
+            "TireRoundel__04__BMWWhite": {
+              "share": 1.833413148754232e-05,
+              "se": 2.8559605893771443e-06
+            },
+            "TireRubber__00__TireRubber": {
+              "share": 8.904835244548442e-05,
+              "se": 5.602561795923189e-07
+            },
+            "TireRubber__01__TireRubber": {
+              "share": 7.278819559980882e-05,
+              "se": 4.419171439031046e-07
+            },
+            "TireRubber__02__TireRubber": {
+              "share": 1.2912002758532132e-06,
+              "se": 3.0707730543102054e-08
+            },
+            "TireRubber__03__TireRubber": {
+              "share": 0.00020214541149269304,
+              "se": 8.908714229170866e-07
+            },
+            "TireRubber__04__TireRubber": {
+              "share": 4.899382735673138e-05,
+              "se": 7.154834807675792e-07
+            },
+            "TireRubber__05__TireRubber": {
+              "share": 2.895020143006688e-07,
+              "se": 5.42743778874125e-08
+            },
+            "TireRubber__06__TireRubber": {
+              "share": 3.947842727908406e-08,
+              "se": 4.506427296028204e-09
+            },
+            "TireRubber__07__TireRubber": {
+              "share": 1.6572653960878393e-05,
+              "se": 2.732748097470213e-07
+            },
+            "Window__00__Glass": {
+              "share": 0.02467568482639635,
+              "se": 0.00024455675286363124
+            },
+            "Window__01__Glass": {
+              "share": 0.00036676481526295263,
+              "se": 0.00016544457515637305
+            },
+            "brakeAssembly__00__Brake": {
+              "share": 0.00032245816862929355,
+              "se": 1.2799584509524272e-05
+            },
+            "brakeAssembly__01__Brake": {
+              "share": 0.0005306150122232291,
+              "se": 2.1117698555484865e-05
+            },
+            "brakeAssembly__02__Brake": {
+              "share": 0.00018149964292008176,
+              "se": 3.61721673056017e-06
+            },
+            "brakeAssembly__03__Brake": {
+              "share": 0.00445849841975431,
+              "se": 4.043405800630572e-05
+            },
+            "brakeAssembly__04__Brake": {
+              "share": 2.514545511974217e-09,
+              "se": 2.4894758195075037e-09
+            },
+            "brakeAssembly__05__Brake": {
+              "share": 0.00011331349527101943,
+              "se": 4.458852110773642e-06
+            },
+            "brakeAssembly__06__Brake": {
+              "share": 0.0005394683146517438,
+              "se": 2.3119191428414824e-05
+            },
+            "brakeAssembly__07__Brake": {
+              "share": 6.96042672844636e-07,
+              "se": 2.509735340554938e-07
+            },
+            "carShell_001__00__MatteBlack": {
+              "share": 0.0012631417467531998,
+              "se": 2.25809898595822e-05
+            },
+            "carShell_001__01__MatteBlack": {
+              "share": 3.1880884680886816e-05,
+              "se": 1.7141284295258164e-06
+            },
+            "carShell__00__CarShellNew": {
+              "share": 0.1762129170638483,
+              "se": 0.002557312501486164
+            },
+            "carShell__01__CarShellNew": {
+              "share": 0.048719317306268134,
+              "se": 0.0010567541991075469
+            },
+            "exhaust__00__Chrome": {
+              "share": 0.03535360684371412,
+              "se": 0.0004859075374491202
+            },
+            "exhaust__01__Chrome": {
+              "share": 0.0011492282069095316,
+              "se": 1.2186242566534064e-05
+            },
+            "kidneyBars__00__BlackPlastic": {
+              "share": 0.0003108529184867759,
+              "se": 1.670340844372492e-05
+            },
+            "kidneyBars__01__BlackPlastic": {
+              "share": 1.0969967383467378e-11,
+              "se": 1.096996738346738e-11
+            },
+            "kidneyChrome__00__Chrome": {
+              "share": 0.001846847222426104,
+              "se": 5.582664215059594e-05
+            },
+            "lightsAngelEyes__00__HeadLightAngelEye": {
+              "share": 0.025509532368303466,
+              "se": 0.0001213091189908346
+            },
+            "lightsBulb__00__HeadLightGlass": {
+              "share": 0.007569604473692466,
+              "se": 5.271950927508403e-05
+            },
+            "lightsGlass__00__HeadlightGlass": {
+              "share": 0.026377941738639145,
+              "se": 0.00013265641646487356
+            },
+            "lightsGlass__01__HeadlightGlass": {
+              "share": 1.1681135646379996e-08,
+              "se": 9.615641985481736e-09
+            },
+            "lightsInterior2__00__HeadlightMatte": {
+              "share": 0.0007191121952103666,
+              "se": 1.3864015227251404e-05
+            },
+            "lightsInterior__00__HeadlightChrome": {
+              "share": 0.22906532273475905,
+              "se": 0.0004127328007301303
+            },
+            "lightsLid__00__HeadlightMatte": {
+              "share": 0.0659017655444115,
+              "se": 0.00021402281726721394
+            },
+            "lightsOutline__00__HeadlightChrome": {
+              "share": 0.07198927000785368,
+              "se": 0.0006714848414328257
+            },
+            "lightsReflector__00__HeadlightChrome": {
+              "share": 0.17656579958749316,
+              "se": 0.0012797216411202393
+            },
+            "lightsSeparator__00__ChromeMatte": {
+              "share": 0.0011994034447348797,
+              "se": 2.447461710035649e-05
+            },
+            "lowerIntake__00__MatteBlack": {
+              "share": 0.00013151292857490788,
+              "se": 2.821744234780795e-06
+            },
+            "lowerIntake__01__MatteBlack": {
+              "share": 1.6875411605553808e-32,
+              "se": 1.6875411605553808e-32
+            },
+            "plate__00__MatteBlack": {
+              "share": 0.00023582038493276478,
+              "se": 0.00010882018397316009
+            },
+            "plate__00__Plate": {
+              "share": 9.434840371690631e-05,
+              "se": 4.125899521770301e-06
+            },
+            "plate__01__MatteBlack": {
+              "share": 7.504561366288223e-05,
+              "se": 1.0583059259072916e-06
+            },
+            "plate__01__Plate": {
+              "share": 0.0017714104176402646,
+              "se": 0.0010186514929387798
+            },
+            "rearDiffuser__00__BlackPlastic": {
+              "share": 0.004232021089796494,
+              "se": 4.2343855852312e-05
+            },
+            "rearDiffuser__01__BlackPlastic": {
+              "share": 0.00015366432761071015,
+              "se": 1.731269758927608e-06
+            },
+            "taillight__00__Tailight": {
+              "share": 0.0002448958053616749,
+              "se": 1.9999398470766785e-05
+            },
+            "taillight__01__Tailight": {
+              "share": 0.0008544465899462043,
+              "se": 0.00033009838252904644
+            },
+            "trimming__00__BlackPlastic": {
+              "share": 0.00028444967809503324,
+              "se": 8.179259564389638e-06
+            },
+            "trimming__01__BlackPlastic": {
+              "share": 4.852178415334824e-05,
+              "se": 1.279541374694857e-06
+            }
+          },
+          "grouped": {
+            "floor": {
+              "share": 0.06964564078518226,
+              "se": 0.0047543809800098475
+            },
+            "paint": {
+              "share": 0.22493223437011645,
+              "se": 0.002768502730226463
+            },
+            "headlight": {
+              "share": 0.6048977637762334,
+              "se": 0.0019137812897101311
+            },
+            "wheel": {
+              "share": 0.02465805428087272,
+              "se": 0.00027107178016372774
+            },
+            "underbody": {
+              "share": 0.03650283505062365,
+              "se": 0.0004808894739486793
+            },
+            "other": {
+              "share": 0.03936347173697165,
+              "se": 0.0014967474883281007
+            }
+          }
+        },
+        "event_3": {
+          "shapes": {
+            "Cube__00__Material": {
+              "share": 6.339543014147853e-06,
+              "se": 1.0304630900168046e-06
+            },
+            "Cube__03__Material": {
+              "share": 2.036386424343168e-05,
+              "se": 2.922404758011291e-06
+            },
+            "Cube__04__Material": {
+              "share": 5.038421762266207e-10,
+              "se": 4.267313690373874e-10
+            },
+            "Cube__07__Material": {
+              "share": 7.975689042101228e-07,
+              "se": 1.7343168355374933e-07
+            },
+            "Floor__00__Floor": {
+              "share": 0.10485034153102726,
+              "se": 0.0004921752454988917
+            },
+            "Interior__00__Interior": {
+              "share": 2.6692155438875985e-05,
+              "se": 7.114196579754542e-07
+            },
+            "Interior__01__Interior": {
+              "share": 4.932232209887836e-06,
+              "se": 4.1640920736397084e-07
+            },
+            "MStreak__00__Chrome": {
+              "share": 0.0006942863992652372,
+              "se": 9.870020987535035e-05
+            },
+            "MStreak__01__Chrome": {
+              "share": 0.00015638145321398216,
+              "se": 2.7504630587122154e-05
+            },
+            "Platform__00__Interior": {
+              "share": 0.00012233005566364327,
+              "se": 2.1042157337301745e-06
+            },
+            "Platform__01__Interior": {
+              "share": 4.3343213212400157e-05,
+              "se": 1.721456675903608e-06
+            },
+            "RoundelBack__00__BMWBlack": {
+              "share": 4.4902841316290556e-07,
+              "se": 3.8099037333273154e-07
+            },
+            "RoundelBack__00__BMWBlue": {
+              "share": 1.4318405759590409e-06,
+              "se": 5.956078648638037e-07
+            },
+            "RoundelBack__00__BMWSilver": {
+              "share": 1.528758993665961e-05,
+              "se": 1.1859172752100878e-05
+            },
+            "RoundelBack__00__BMWWhite": {
+              "share": 8.187606590342925e-06,
+              "se": 1.6903685739091823e-06
+            },
+            "RoundelBack__01__BMWBlack": {
+              "share": 2.3595078830165916e-08,
+              "se": 1.4752036825171376e-08
+            },
+            "RoundelBack__01__BMWBlue": {
+              "share": 1.600548078408942e-06,
+              "se": 2.500943138203516e-07
+            },
+            "RoundelBack__01__BMWSilver": {
+              "share": 5.80427565877477e-05,
+              "se": 3.0686763042928854e-05
+            },
+            "RoundelBack__01__BMWWhite": {
+              "share": 3.7453057897403696e-06,
+              "se": 9.946441978223185e-07
+            },
+            "RoundelFront__00__BMWBlack": {
+              "share": 1.2394123195774955e-09,
+              "se": 7.645162350872688e-10
+            },
+            "RoundelFront__00__BMWBlue": {
+              "share": 2.6162153098184363e-06,
+              "se": 1.073502336459535e-06
+            },
+            "RoundelFront__00__BMWSilver": {
+              "share": 1.6302979391629043e-05,
+              "se": 7.166268800813097e-06
+            },
+            "RoundelFront__00__BMWWhite": {
+              "share": 6.104869081594501e-06,
+              "se": 8.728880734314466e-07
+            },
+            "SideMirror__00__Chrome": {
+              "share": 0.001965881910191131,
+              "se": 5.7764035868884785e-05
+            },
+            "SideMirror__01__Chrome": {
+              "share": 0.00010693665928028661,
+              "se": 2.4919150097603034e-05
+            },
+            "TireBolts__00__ChromeMatte": {
+              "share": 3.1588039120573334e-05,
+              "se": 4.735752269384332e-06
+            },
+            "TireBolts__01__ChromeMatte": {
+              "share": 1.7302631229110822e-05,
+              "se": 5.003754919611183e-06
+            },
+            "TireBolts__03__ChromeMatte": {
+              "share": 0.00013748079066867297,
+              "se": 1.1809692817042099e-05
+            },
+            "TireBolts__04__ChromeMatte": {
+              "share": 5.043909609214801e-05,
+              "se": 4.8918074368498e-06
+            },
+            "TireBolts__07__ChromeMatte": {
+              "share": 4.737739596433428e-09,
+              "se": 1.3990549417040764e-09
+            },
+            "TireRim__00__ChromeMatte": {
+              "share": 0.0007875820242124061,
+              "se": 1.1364033365574943e-05
+            },
+            "TireRim__01__ChromeMatte": {
+              "share": 0.0006740344222705831,
+              "se": 5.9256166127448816e-05
+            },
+            "TireRim__02__ChromeMatte": {
+              "share": 0.0016475173971458722,
+              "se": 2.5244240667970606e-05
+            },
+            "TireRim__03__ChromeMatte": {
+              "share": 0.008656014453911641,
+              "se": 0.00010227856039631996
+            },
+            "TireRim__04__ChromeMatte": {
+              "share": 0.001994286810776799,
+              "se": 5.3412116584505304e-05
+            },
+            "TireRim__05__ChromeMatte": {
+              "share": 1.0146069797705511e-08,
+              "se": 8.128387899504788e-09
+            },
+            "TireRim__06__ChromeMatte": {
+              "share": 0.00025160067432203716,
+              "se": 5.529884303132099e-06
+            },
+            "TireRim__07__ChromeMatte": {
+              "share": 1.1160296899509378e-06,
+              "se": 2.2019151035935679e-07
+            },
+            "TireRoundel__00__BMWBlack": {
+              "share": 4.926504789074772e-08,
+              "se": 9.218464404021786e-09
+            },
+            "TireRoundel__00__BMWBlue": {
+              "share": 5.792631792189508e-07,
+              "se": 1.0602931339880543e-07
+            },
+            "TireRoundel__00__BMWSilver": {
+              "share": 2.9992088167937573e-06,
+              "se": 1.1206173950942672e-06
+            },
+            "TireRoundel__00__BMWWhite": {
+              "share": 2.993740001114388e-06,
+              "se": 1.3069235397503129e-06
+            },
+            "TireRoundel__01__BMWBlack": {
+              "share": 1.6153387017593675e-08,
+              "se": 1.1876858059635147e-08
+            },
+            "TireRoundel__01__BMWBlue": {
+              "share": 1.5872669817040776e-07,
+              "se": 9.292900386805649e-08
+            },
+            "TireRoundel__01__BMWSilver": {
+              "share": 6.345066374941723e-06,
+              "se": 4.690670210774144e-06
+            },
+            "TireRoundel__01__BMWWhite": {
+              "share": 1.4255471454187921e-06,
+              "se": 3.2741208365167076e-07
+            },
+            "TireRoundel__02__BMWBlack": {
+              "share": 1.296941876610379e-10,
+              "se": 1.169121087181375e-10
+            },
+            "TireRoundel__03__BMWBlack": {
+              "share": 2.617635145569281e-07,
+              "se": 1.121426807260579e-07
+            },
+            "TireRoundel__03__BMWBlue": {
+              "share": 3.8048286350356882e-06,
+              "se": 1.0240805636850038e-06
+            },
+            "TireRoundel__03__BMWSilver": {
+              "share": 5.8880461232819426e-05,
+              "se": 1.5263668252182437e-05
+            },
+            "TireRoundel__03__BMWWhite": {
+              "share": 1.3921226244108986e-05,
+              "se": 1.1252047090325156e-06
+            },
+            "TireRoundel__04__BMWBlack": {
+              "share": 3.090603212279825e-08,
+              "se": 5.1193835899288155e-09
+            },
+            "TireRoundel__04__BMWBlue": {
+              "share": 2.118857259957775e-06,
+              "se": 4.1835568651293167e-07
+            },
+            "TireRoundel__04__BMWSilver": {
+              "share": 6.774469170874139e-06,
+              "se": 3.5192652515060626e-06
+            },
+            "TireRoundel__04__BMWWhite": {
+              "share": 1.3366732735013942e-05,
+              "se": 1.4387205828405106e-06
+            },
+            "TireRoundel__07__BMWBlue": {
+              "share": 5.5631616846475586e-12,
+              "se": 5.563161670213198e-12
+            },
+            "TireRubber__00__TireRubber": {
+              "share": 1.7259310098283533e-05,
+              "se": 1.413792811638818e-07
+            },
+            "TireRubber__01__TireRubber": {
+              "share": 7.757017988438408e-06,
+              "se": 3.243469226337179e-07
+            },
+            "TireRubber__02__TireRubber": {
+              "share": 2.465988666789358e-07,
+              "se": 2.899697046346477e-08
+            },
+            "TireRubber__03__TireRubber": {
+              "share": 2.7482819971772846e-05,
+              "se": 1.6359166619665493e-07
+            },
+            "TireRubber__04__TireRubber": {
+              "share": 4.930819822307902e-05,
+              "se": 5.224969997244666e-07
+            },
+            "TireRubber__05__TireRubber": {
+              "share": 3.010031271051504e-08,
+              "se": 5.912201423073133e-09
+            },
+            "TireRubber__06__TireRubber": {
+              "share": 3.8790897959580857e-07,
+              "se": 1.7245556836200473e-08
+            },
+            "TireRubber__07__TireRubber": {
+              "share": 8.420655478975712e-07,
+              "se": 9.003336035569189e-08
+            },
+            "Window__00__Glass": {
+              "share": 0.001886630918838924,
+              "se": 3.2792663316011724e-05
+            },
+            "Window__01__Glass": {
+              "share": 6.74358090895887e-05,
+              "se": 7.639314972821992e-06
+            },
+            "brakeAssembly__00__Brake": {
+              "share": 9.275845898012147e-05,
+              "se": 1.07320864081631e-05
+            },
+            "brakeAssembly__01__Brake": {
+              "share": 0.00026550440143876527,
+              "se": 4.258430110785645e-05
+            },
+            "brakeAssembly__02__Brake": {
+              "share": 9.132093376081766e-05,
+              "se": 1.300979364592018e-05
+            },
+            "brakeAssembly__03__Brake": {
+              "share": 0.0007082889286926134,
+              "se": 3.351374655470553e-05
+            },
+            "brakeAssembly__04__Brake": {
+              "share": 1.2987979545001763e-09,
+              "se": 7.11050333824652e-10
+            },
+            "brakeAssembly__05__Brake": {
+              "share": 6.549778159079218e-05,
+              "se": 8.190029612084053e-06
+            },
+            "brakeAssembly__06__Brake": {
+              "share": 0.0002905471355471772,
+              "se": 6.66711970552577e-06
+            },
+            "brakeAssembly__07__Brake": {
+              "share": 6.318559058125729e-07,
+              "se": 1.3079849697251284e-07
+            },
+            "carShell_001__00__MatteBlack": {
+              "share": 4.146053772984863e-05,
+              "se": 1.0669214134880366e-06
+            },
+            "carShell_001__01__MatteBlack": {
+              "share": 1.690168712634842e-05,
+              "se": 3.46833652984542e-06
+            },
+            "carShell__00__CarShellNew": {
+              "share": 0.17809996659746974,
+              "se": 0.0038573096769485907
+            },
+            "carShell__01__CarShellNew": {
+              "share": 0.054231855358184186,
+              "se": 0.0009997091858896057
+            },
+            "exhaust__00__Chrome": {
+              "share": 0.024571333806746014,
+              "se": 0.00048270217562797327
+            },
+            "exhaust__01__Chrome": {
+              "share": 0.00024119237709452582,
+              "se": 8.599899411930416e-06
+            },
+            "kidneyBars__00__BlackPlastic": {
+              "share": 0.00020349679625719766,
+              "se": 3.7922226339571956e-05
+            },
+            "kidneyChrome__00__Chrome": {
+              "share": 0.0016700187004318834,
+              "se": 0.0001572181497997609
+            },
+            "kidneyChrome__01__Chrome": {
+              "share": 1.0969967383467376e-11,
+              "se": 1.0969967383467376e-11
+            },
+            "lightsAngelEyes__00__HeadLightAngelEye": {
+              "share": 0.0025138842829760654,
+              "se": 1.4376818403680458e-05
+            },
+            "lightsBulb__00__HeadLightGlass": {
+              "share": 0.0008906473093000029,
+              "se": 8.149939536076047e-06
+            },
+            "lightsGlass__00__HeadlightGlass": {
+              "share": 0.415201189967397,
+              "se": 0.0017839273348810125
+            },
+            "lightsGlass__01__HeadlightGlass": {
+              "share": 2.174155306816482e-08,
+              "se": 1.833959624838671e-08
+            },
+            "lightsInterior2__00__HeadlightMatte": {
+              "share": 0.00027028505276102075,
+              "se": 1.8774330515215193e-05
+            },
+            "lightsInterior__00__HeadlightChrome": {
+              "share": 0.13864791645462615,
+              "se": 0.00035734178543911203
+            },
+            "lightsInterior__01__HeadlightChrome": {
+              "share": 1.1681135646379995e-08,
+              "se": 9.615641985481736e-09
+            },
+            "lightsLid__00__HeadlightMatte": {
+              "share": 0.002072704994800936,
+              "se": 5.041218158973253e-05
+            },
+            "lightsOutline__00__HeadlightChrome": {
+              "share": 0.014178721458471058,
+              "se": 3.428747393968338e-05
+            },
+            "lightsReflector__00__HeadlightChrome": {
+              "share": 0.034146736016466256,
+              "se": 0.00017531713165505885
+            },
+            "lightsReflector__01__HeadlightChrome": {
+              "share": 1.1886170151458123e-09,
+              "se": 1.1886170102690315e-09
+            },
+            "lightsSeparator__00__ChromeMatte": {
+              "share": 0.0019020730341952874,
+              "se": 2.2850184187963258e-05
+            },
+            "lowerIntake__00__MatteBlack": {
+              "share": 3.692051312987664e-05,
+              "se": 2.118958574267186e-06
+            },
+            "lowerIntake__01__MatteBlack": {
+              "share": 1.6764606276131273e-09,
+              "se": 9.86674067666638e-10
+            },
+            "plate__00__MatteBlack": {
+              "share": 8.885987818313076e-05,
+              "se": 3.3101358908793297e-06
+            },
+            "plate__00__Plate": {
+              "share": 0.0014689303555782654,
+              "se": 8.174997364006815e-05
+            },
+            "plate__01__MatteBlack": {
+              "share": 6.771078356668814e-05,
+              "se": 2.014626839310388e-06
+            },
+            "plate__01__Plate": {
+              "share": 0.0005860088595453812,
+              "se": 1.0530869473606341e-05
+            },
+            "rearDiffuser__00__BlackPlastic": {
+              "share": 0.0002569450477771062,
+              "se": 1.9202974361582764e-05
+            },
+            "rearDiffuser__01__BlackPlastic": {
+              "share": 2.0026826253254653e-05,
+              "se": 1.1558560121432347e-07
+            },
+            "taillight__00__Tailight": {
+              "share": 0.0010615433822906827,
+              "se": 2.5075447620743717e-05
+            },
+            "taillight__01__Tailight": {
+              "share": 0.0007116808172219013,
+              "se": 9.839576618669086e-06
+            },
+            "trimming__00__BlackPlastic": {
+              "share": 0.0007128733882552929,
+              "se": 4.857483301833421e-05
+            },
+            "trimming__01__BlackPlastic": {
+              "share": 4.102360706284826e-05,
+              "se": 3.0136597523731122e-06
+            }
+          },
+          "grouped": {
+            "floor": {
+              "share": 0.10485034153102726,
+              "se": 0.0004921752454988917
+            },
+            "paint": {
+              "share": 0.2323318219556539,
+              "se": 0.003014206149141798
+            },
+            "headlight": {
+              "share": 0.6098241931822996,
+              "se": 0.0021778267201137858
+            },
+            "wheel": {
+              "share": 0.016734465414002246,
+              "se": 0.00024635720034984907
+            },
+            "underbody": {
+              "share": 0.02481252618384054,
+              "se": 0.00048648058738366565
+            },
+            "other": {
+              "share": 0.011446651733176294,
+              "se": 0.00025199722781031283
+            }
+          }
+        }
+      },
+      "depth_energy_share": {
+        "h": 0.9307761627418413,
+        "c7_12": 0.06594605698865351,
+        "c13_24": 0.003238618096345713,
+        "c25_48": 3.915327633217457e-05,
+        "c49_96": 8.924242592429442e-09
+      },
+      "event1_glossy_samples": {
+        "Cube__00__Material": {
+          "share_within_shape": 0.9162476053455271,
+          "share_total_high": 1.226293512703696e-05
+        },
+        "Cube__03__Material": {
+          "share_within_shape": 0.8190363782708066,
+          "share_total_high": 0.00011055559484400732
+        },
+        "Floor__00__Floor": {
+          "share_within_shape": 0.9061579519803843,
+          "share_total_high": 0.07050448116863886
+        },
+        "Interior__00__Interior": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "MStreak__00__Chrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00028170850859193217
+        },
+        "MStreak__01__Chrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 2.4652626775605877e-05
+        },
+        "Platform__00__Interior": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "Platform__01__Interior": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "RoundelBack__00__BMWBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 9.093457262449096e-08
+        },
+        "RoundelBack__00__BMWBlue": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "RoundelBack__00__BMWSilver": {
+          "share_within_shape": 1.0,
+          "share_total_high": 3.065009147457257e-05
+        },
+        "RoundelBack__00__BMWWhite": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "RoundelBack__01__BMWBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 3.113063514131594e-08
+        },
+        "RoundelBack__01__BMWBlue": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "RoundelBack__01__BMWSilver": {
+          "share_within_shape": 1.0,
+          "share_total_high": 4.338285350169052e-06
+        },
+        "RoundelBack__01__BMWWhite": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "RoundelFront__00__BMWBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 4.011928656600607e-08
+        },
+        "RoundelFront__00__BMWBlue": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "RoundelFront__00__BMWSilver": {
+          "share_within_shape": 1.0,
+          "share_total_high": 1.005207463158318e-05
+        },
+        "RoundelFront__00__BMWWhite": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "SideMirror__00__Chrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0002387461073663618
+        },
+        "SideMirror__01__Chrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 4.1407929876388276e-05
+        },
+        "TireBolts__00__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 2.3262751206861173e-05
+        },
+        "TireBolts__01__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 1.6714809649871462e-05
+        },
+        "TireBolts__03__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0004426056137989083
+        },
+        "TireBolts__04__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 3.6546896723732774e-06
+        },
+        "TireRim__00__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0007783098848489424
+        },
+        "TireRim__01__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0006863724915125227
+        },
+        "TireRim__02__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0005394635309714777
+        },
+        "TireRim__03__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.018797086847285337
+        },
+        "TireRim__04__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00011744225757251812
+        },
+        "TireRim__06__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 1.4151856246458004e-05
+        },
+        "TireRim__07__ChromeMatte": {
+          "share_within_shape": 1.0,
+          "share_total_high": 9.141979471073815e-07
+        },
+        "TireRoundel__00__BMWBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 2.9356079063396837e-07
+        },
+        "TireRoundel__00__BMWBlue": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRoundel__00__BMWSilver": {
+          "share_within_shape": 1.0,
+          "share_total_high": 5.207642857575699e-06
+        },
+        "TireRoundel__00__BMWWhite": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRoundel__01__BMWBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 5.0205845575907455e-08
+        },
+        "TireRoundel__01__BMWBlue": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRoundel__01__BMWSilver": {
+          "share_within_shape": 1.0,
+          "share_total_high": 1.7525272998116829e-06
+        },
+        "TireRoundel__01__BMWWhite": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRoundel__03__BMWBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 1.1873559172019195e-05
+        },
+        "TireRoundel__03__BMWBlue": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRoundel__03__BMWSilver": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00011306762829352178
+        },
+        "TireRoundel__03__BMWWhite": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRubber__00__TireRubber": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRubber__01__TireRubber": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRubber__03__TireRubber": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRubber__04__TireRubber": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "TireRubber__07__TireRubber": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "Window__00__Glass": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "Window__01__Glass": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "brakeAssembly__00__Brake": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00013288555192725418
+        },
+        "brakeAssembly__01__Brake": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00034521448468354465
+        },
+        "brakeAssembly__02__Brake": {
+          "share_within_shape": 1.0,
+          "share_total_high": 3.711483668753872e-05
+        },
+        "brakeAssembly__03__Brake": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00295114827963162
+        },
+        "brakeAssembly__05__Brake": {
+          "share_within_shape": 1.0,
+          "share_total_high": 5.2829314226380835e-09
+        },
+        "carShell_001__00__MatteBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 5.2551573142323895e-06
+        },
+        "carShell_001__01__MatteBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 3.1875163839633126e-06
+        },
+        "carShell__00__CarShellNew": {
+          "share_within_shape": 0.16887390105524447,
+          "share_total_high": 0.03651060342440375
+        },
+        "carShell__01__CarShellNew": {
+          "share_within_shape": 0.19171373502818176,
+          "share_total_high": 0.0022712584914614045
+        },
+        "exhaust__00__Chrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.03904693875873952
+        },
+        "exhaust__01__Chrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00011435318717879344
+        },
+        "kidneyBars__00__BlackPlastic": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00014407968110611826
+        },
+        "kidneyChrome__00__Chrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0012814533562952404
+        },
+        "lightsGlass__00__HeadlightGlass": {
+          "share_within_shape": 0.0,
+          "share_total_high": 0.0
+        },
+        "lightsInterior__00__HeadlightChrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 4.7177738930540846e-05
+        },
+        "lightsLid__00__HeadlightMatte": {
+          "share_within_shape": 0.4550510445252634,
+          "share_total_high": 3.587051598750708e-05
+        },
+        "lightsOutline__00__HeadlightChrome": {
+          "share_within_shape": 1.0,
+          "share_total_high": 1.2095005085000469e-07
+        },
+        "lowerIntake__00__MatteBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 7.251734194356841e-06
+        },
+        "plate__00__MatteBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00011358125663627657
+        },
+        "plate__00__Plate": {
+          "share_within_shape": 0.00042744622718889844,
+          "share_total_high": 8.184383248361078e-07
+        },
+        "plate__01__MatteBlack": {
+          "share_within_shape": 1.0,
+          "share_total_high": 3.7359779747444936e-05
+        },
+        "plate__01__Plate": {
+          "share_within_shape": 0.0006784188881370485,
+          "share_total_high": 3.6611623596567585e-07
+        },
+        "rearDiffuser__00__BlackPlastic": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0007384209659515103
+        },
+        "rearDiffuser__01__BlackPlastic": {
+          "share_within_shape": 1.0,
+          "share_total_high": 2.659456914963733e-05
+        },
+        "taillight__00__Tailight": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0005053662014231271
+        },
+        "taillight__01__Tailight": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.0002107717446355935
+        },
+        "trimming__00__BlackPlastic": {
+          "share_within_shape": 1.0,
+          "share_total_high": 0.00014759080510469433
+        },
+        "trimming__01__BlackPlastic": {
+          "share_within_shape": 1.0,
+          "share_total_high": 1.297005598686817e-05
+        }
+      },
+      "paired_event2_energy": {
+        "Cube__00__Material": {
+          "share_physical": 1.951169285920262e-05,
+          "contribution_to_total_bias": -2.0071828665559724e-06,
+          "contribution_se": 6.639999072858902e-06,
+          "bias_within_shape": -0.10287076990397029
+        },
+        "Cube__03__Material": {
+          "share_physical": 0.0001310250049669642,
+          "contribution_to_total_bias": 1.2099916056478684e-05,
+          "contribution_se": 9.019764388585703e-06,
+          "bias_within_shape": 0.09234814423040455
+        },
+        "Cube__04__Material": {
+          "share_physical": 1.1762356534715922e-12,
+          "contribution_to_total_bias": 3.7145439797683715e-10,
+          "contribution_se": 8.348117021863396e-11,
+          "bias_within_shape": 315.7993016794813
+        },
+        "Cube__07__Material": {
+          "share_physical": 8.279818266804441e-07,
+          "contribution_to_total_bias": -8.399491617779335e-08,
+          "contribution_se": 2.0880972614594384e-07,
+          "bias_within_shape": -0.10144536204924559
+        },
+        "Floor__00__Floor": {
+          "share_physical": 0.06967510280714839,
+          "contribution_to_total_bias": -0.009358209664850866,
+          "contribution_se": 0.004929106362125666,
+          "bias_within_shape": -0.13431210414935693
+        },
+        "Interior__00__Interior": {
+          "share_physical": 0.00017118338421918695,
+          "contribution_to_total_bias": 7.31750063851371e-05,
+          "contribution_se": 3.66135735047519e-06,
+          "bias_within_shape": 0.4274655903019316
+        },
+        "Interior__01__Interior": {
+          "share_physical": 2.8721763304566053e-05,
+          "contribution_to_total_bias": 2.005492737431737e-06,
+          "contribution_se": 3.944738748581203e-06,
+          "bias_within_shape": 0.06982484731753613
+        },
+        "MStreak__00__Chrome": {
+          "share_physical": 0.00027178494428938487,
+          "contribution_to_total_bias": -0.00014738844262330775,
+          "contribution_se": 2.7182627210520803e-05,
+          "bias_within_shape": -0.5422980401238668
+        },
+        "MStreak__01__Chrome": {
+          "share_physical": 7.950296065889721e-05,
+          "contribution_to_total_bias": -4.5205735259161076e-05,
+          "contribution_se": 4.26445852972386e-06,
+          "bias_within_shape": -0.5686044253510713
+        },
+        "Platform__00__Interior": {
+          "share_physical": 0.001487445207488722,
+          "contribution_to_total_bias": -8.291023431258636e-05,
+          "contribution_se": 9.840146479081766e-06,
+          "bias_within_shape": -0.055740025847785715
+        },
+        "Platform__01__Interior": {
+          "share_physical": 0.00016576889631340013,
+          "contribution_to_total_bias": -3.3215179874593654e-05,
+          "contribution_se": 2.5578732434128927e-06,
+          "bias_within_shape": -0.2003703988702292
+        },
+        "RoundelBack__00__BMWBlack": {
+          "share_physical": 2.4849411180206826e-07,
+          "contribution_to_total_bias": 1.2068206681968518e-06,
+          "contribution_se": 6.80416861594599e-08,
+          "bias_within_shape": 4.8565362754273815
+        },
+        "RoundelBack__00__BMWBlue": {
+          "share_physical": 1.3716842460271603e-06,
+          "contribution_to_total_bias": -3.21101998568957e-07,
+          "contribution_se": 5.242278843639085e-07,
+          "bias_within_shape": -0.23409323209694352
+        },
+        "RoundelBack__00__BMWSilver": {
+          "share_physical": 4.62475252037348e-05,
+          "contribution_to_total_bias": -1.7104819630139934e-05,
+          "contribution_se": 7.660633386150843e-06,
+          "bias_within_shape": -0.36985372849223525
+        },
+        "RoundelBack__00__BMWWhite": {
+          "share_physical": 6.53839763503929e-06,
+          "contribution_to_total_bias": -2.9482072383292165e-06,
+          "contribution_se": 3.6924763296011014e-06,
+          "bias_within_shape": -0.45090669042974163
+        },
+        "RoundelBack__01__BMWBlack": {
+          "share_physical": 5.20917305804812e-07,
+          "contribution_to_total_bias": 8.31124761559667e-06,
+          "contribution_se": 2.2520631602804274e-07,
+          "bias_within_shape": 15.955023039128783
+        },
+        "RoundelBack__01__BMWBlue": {
+          "share_physical": 8.619013654722354e-06,
+          "contribution_to_total_bias": 2.8544758774940705e-06,
+          "contribution_se": 8.785854431506966e-07,
+          "bias_within_shape": 0.33118358919527924
+        },
+        "RoundelBack__01__BMWSilver": {
+          "share_physical": 3.622052642072742e-05,
+          "contribution_to_total_bias": -1.3346434474490145e-05,
+          "contribution_se": 6.935819973927527e-06,
+          "bias_within_shape": -0.3684770983022645
+        },
+        "RoundelBack__01__BMWWhite": {
+          "share_physical": 3.8617054906928654e-05,
+          "contribution_to_total_bias": -7.639711440113867e-06,
+          "contribution_se": 2.9741318194384526e-06,
+          "bias_within_shape": -0.1978325757499222
+        },
+        "RoundelFront__00__BMWBlack": {
+          "share_physical": 1.500547251058192e-07,
+          "contribution_to_total_bias": 1.1850127006738685e-06,
+          "contribution_se": 1.5307074451725957e-07,
+          "bias_within_shape": 7.897203502510118
+        },
+        "RoundelFront__00__BMWBlue": {
+          "share_physical": 4.8211852781330826e-08,
+          "contribution_to_total_bias": 7.302373770100606e-07,
+          "contribution_se": 3.302444553857918e-08,
+          "bias_within_shape": 15.14642841713878
+        },
+        "RoundelFront__00__BMWSilver": {
+          "share_physical": 4.2731924841608564e-05,
+          "contribution_to_total_bias": -2.1325588612842014e-05,
+          "contribution_se": 4.27769552044247e-06,
+          "bias_within_shape": -0.4990551839611269
+        },
+        "RoundelFront__00__BMWWhite": {
+          "share_physical": 2.0392440575065054e-08,
+          "contribution_to_total_bias": 1.5506881146423124e-06,
+          "contribution_se": 2.6383796790545715e-07,
+          "bias_within_shape": 76.04230150551098
+        },
+        "SideMirror__00__Chrome": {
+          "share_physical": 0.00043347220244761945,
+          "contribution_to_total_bias": -8.92895265767369e-05,
+          "contribution_se": 3.735227876645925e-05,
+          "bias_within_shape": -0.205986741647007
+        },
+        "SideMirror__01__Chrome": {
+          "share_physical": 0.00010399320388676377,
+          "contribution_to_total_bias": -3.9682409425013224e-05,
+          "contribution_se": 2.0250087384052557e-05,
+          "bias_within_shape": -0.3815865647165045
+        },
+        "TireBolts__00__ChromeMatte": {
+          "share_physical": 7.396048895197991e-05,
+          "contribution_to_total_bias": -5.478508081488201e-05,
+          "contribution_se": 1.0506104096049173e-05,
+          "bias_within_shape": -0.7407344325488728
+        },
+        "TireBolts__01__ChromeMatte": {
+          "share_physical": 4.930983208399401e-05,
+          "contribution_to_total_bias": -3.772071373543696e-05,
+          "contribution_se": 5.6874190321616515e-06,
+          "bias_within_shape": -0.7649734777271958
+        },
+        "TireBolts__03__ChromeMatte": {
+          "share_physical": 0.0009674002208248392,
+          "contribution_to_total_bias": -0.000712981673906078,
+          "contribution_se": 2.068603090649085e-05,
+          "bias_within_shape": -0.7370079710113825
+        },
+        "TireBolts__04__ChromeMatte": {
+          "share_physical": 3.642785557564079e-05,
+          "contribution_to_total_bias": -1.8217715496847237e-05,
+          "contribution_se": 4.333516823182652e-06,
+          "bias_within_shape": -0.5001039783694918
+        },
+        "TireBolts__07__ChromeMatte": {
+          "share_physical": 1.2150459343781672e-10,
+          "contribution_to_total_bias": 5.2815297213048915e-09,
+          "contribution_se": 1.3609715561570858e-09,
+          "bias_within_shape": 43.467737077840255
+        },
+        "TireRim__00__ChromeMatte": {
+          "share_physical": 0.001160418963316185,
+          "contribution_to_total_bias": -6.051450572379582e-05,
+          "contribution_se": 1.9810495378804768e-05,
+          "bias_within_shape": -0.0521488424757043
+        },
+        "TireRim__01__ChromeMatte": {
+          "share_physical": 0.0011631686515053206,
+          "contribution_to_total_bias": -0.00015119196456559649,
+          "contribution_se": 5.476121193007523e-05,
+          "bias_within_shape": -0.12998283986585318
+        },
+        "TireRim__02__ChromeMatte": {
+          "share_physical": 0.0016307625276540385,
+          "contribution_to_total_bias": -0.0003224709355299669,
+          "contribution_se": 3.47055173962161e-05,
+          "bias_within_shape": -0.19774242421050908
+        },
+        "TireRim__03__ChromeMatte": {
+          "share_physical": 0.010684656952501028,
+          "contribution_to_total_bias": -0.001086123140395583,
+          "contribution_se": 0.00010971406871896319,
+          "bias_within_shape": -0.10165259822790539
+        },
+        "TireRim__04__ChromeMatte": {
+          "share_physical": 0.0015688734849940685,
+          "contribution_to_total_bias": 4.9219025376530146e-05,
+          "contribution_se": 1.4308324998659215e-05,
+          "bias_within_shape": 0.031372208050744275
+        },
+        "TireRim__05__ChromeMatte": {
+          "share_physical": 1.10583084469885e-08,
+          "contribution_to_total_bias": 1.4612596507519774e-09,
+          "contribution_se": 1.0488349636433504e-08,
+          "bias_within_shape": 0.132141335879442
+        },
+        "TireRim__06__ChromeMatte": {
+          "share_physical": 0.00013807457419960165,
+          "contribution_to_total_bias": 7.833506914887959e-06,
+          "contribution_se": 1.0249713477983382e-05,
+          "bias_within_shape": 0.05673388428171998
+        },
+        "TireRim__07__ChromeMatte": {
+          "share_physical": 2.4187765592864198e-06,
+          "contribution_to_total_bias": 2.1067974364613284e-06,
+          "contribution_se": 3.1392631590904135e-07,
+          "bias_within_shape": 0.8710177996279529
+        },
+        "TireRoundel__00__BMWBlack": {
+          "share_physical": 2.2644083514926874e-07,
+          "contribution_to_total_bias": 7.050225585374298e-07,
+          "contribution_se": 4.1462215121958394e-08,
+          "bias_within_shape": 3.1134956646520147
+        },
+        "TireRoundel__00__BMWBlue": {
+          "share_physical": 4.265352699823965e-06,
+          "contribution_to_total_bias": 1.1997738780532841e-06,
+          "contribution_se": 5.491387482933222e-07,
+          "bias_within_shape": 0.28128362704983345
+        },
+        "TireRoundel__00__BMWSilver": {
+          "share_physical": 1.5749434066661115e-05,
+          "contribution_to_total_bias": -9.417613760217478e-06,
+          "contribution_se": 7.781885341554567e-06,
+          "bias_within_shape": -0.5979652170583685
+        },
+        "TireRoundel__00__BMWWhite": {
+          "share_physical": 1.1203367814977939e-05,
+          "contribution_to_total_bias": 2.7585432609122793e-07,
+          "contribution_se": 9.095544928115985e-07,
+          "bias_within_shape": 0.02462244662916756
+        },
+        "TireRoundel__01__BMWBlack": {
+          "share_physical": 8.099317954544995e-08,
+          "contribution_to_total_bias": 3.3854204677992266e-07,
+          "contribution_se": 2.4266075489675995e-08,
+          "bias_within_shape": 4.1798834010454815
+        },
+        "TireRoundel__01__BMWBlue": {
+          "share_physical": 9.79193805460176e-06,
+          "contribution_to_total_bias": -5.06765170596247e-06,
+          "contribution_se": 4.994215449349513e-06,
+          "bias_within_shape": -0.5175330642110126
+        },
+        "TireRoundel__01__BMWSilver": {
+          "share_physical": 1.8260194838077012e-05,
+          "contribution_to_total_bias": -1.4349734395159463e-05,
+          "contribution_se": 7.422537434986619e-06,
+          "bias_within_shape": -0.7858478248674942
+        },
+        "TireRoundel__01__BMWWhite": {
+          "share_physical": 8.141541788168757e-06,
+          "contribution_to_total_bias": 7.752882314107501e-07,
+          "contribution_se": 1.7343979818652599e-06,
+          "bias_within_shape": 0.09522621778314701
+        },
+        "TireRoundel__02__BMWBlack": {
+          "share_physical": 2.4259356248521248e-09,
+          "contribution_to_total_bias": -1.6777488121491618e-09,
+          "contribution_se": 1.5982624978694675e-09,
+          "bias_within_shape": -0.6915883484135861
+        },
+        "TireRoundel__03__BMWBlack": {
+          "share_physical": 3.0229356996379267e-06,
+          "contribution_to_total_bias": 8.338938594591599e-06,
+          "contribution_se": 3.0894645887506533e-07,
+          "bias_within_shape": 2.758556391255824
+        },
+        "TireRoundel__03__BMWBlue": {
+          "share_physical": 1.6809131718969483e-05,
+          "contribution_to_total_bias": -3.2784382572746483e-07,
+          "contribution_se": 8.499804680131642e-07,
+          "bias_within_shape": -0.01950391199311537
+        },
+        "TireRoundel__03__BMWSilver": {
+          "share_physical": 0.00012336813046390859,
+          "contribution_to_total_bias": -1.986695778966024e-05,
+          "contribution_se": 8.413925596551469e-06,
+          "bias_within_shape": -0.16103800645234168
+        },
+        "TireRoundel__03__BMWWhite": {
+          "share_physical": 3.096686492786891e-05,
+          "contribution_to_total_bias": 3.983807931265461e-06,
+          "contribution_se": 1.999861903569845e-06,
+          "bias_within_shape": 0.12864744108081141
+        },
+        "TireRoundel__04__BMWBlack": {
+          "share_physical": 3.5687232234058803e-07,
+          "contribution_to_total_bias": 8.353071391787201e-07,
+          "contribution_se": 1.3490260400190156e-08,
+          "bias_within_shape": 2.3406330132307893
+        },
+        "TireRoundel__04__BMWBlue": {
+          "share_physical": 4.59382021081206e-06,
+          "contribution_to_total_bias": -2.8146779967402133e-07,
+          "contribution_se": 6.483254796951009e-07,
+          "bias_within_shape": -0.06127096550525768
+        },
+        "TireRoundel__04__BMWSilver": {
+          "share_physical": 5.357085850875748e-06,
+          "contribution_to_total_bias": -9.88756631174904e-07,
+          "contribution_se": 1.0478245943870712e-06,
+          "bias_within_shape": -0.18456986852530416
+        },
+        "TireRoundel__04__BMWWhite": {
+          "share_physical": 1.8307978070814487e-05,
+          "contribution_to_total_bias": -7.326506416613071e-06,
+          "contribution_se": 2.355869594469437e-06,
+          "bias_within_shape": -0.4001810788867265
+        },
+        "TireRubber__00__TireRubber": {
+          "share_physical": 8.9048020121009e-05,
+          "contribution_to_total_bias": -1.0906335647397087e-05,
+          "contribution_se": 6.159677330588686e-07,
+          "bias_within_shape": -0.12247701445328335
+        },
+        "TireRubber__01__TireRubber": {
+          "share_physical": 7.278534116793866e-05,
+          "contribution_to_total_bias": -1.0070865604227036e-05,
+          "contribution_se": 2.2631278635470202e-07,
+          "bias_within_shape": -0.1383639266180038
+        },
+        "TireRubber__02__TireRubber": {
+          "share_physical": 1.2915013611530707e-06,
+          "contribution_to_total_bias": -9.690904586865474e-07,
+          "contribution_se": 3.3708637252458674e-08,
+          "bias_within_shape": -0.7503596107876571
+        },
+        "TireRubber__03__TireRubber": {
+          "share_physical": 0.00020214068861272282,
+          "contribution_to_total_bias": -3.0263274309479433e-05,
+          "contribution_se": 9.429767840586865e-07,
+          "bias_within_shape": -0.14971391715925247
+        },
+        "TireRubber__04__TireRubber": {
+          "share_physical": 4.898864523175302e-05,
+          "contribution_to_total_bias": -6.823979461477583e-06,
+          "contribution_se": 6.143376279089863e-07,
+          "bias_within_shape": -0.1392971662962926
+        },
+        "TireRubber__05__TireRubber": {
+          "share_physical": 2.892556574303896e-07,
+          "contribution_to_total_bias": -8.766002549866936e-08,
+          "contribution_se": 5.2364070195958704e-08,
+          "bias_within_shape": -0.30305379772827795
+        },
+        "TireRubber__06__TireRubber": {
+          "share_physical": 3.9508001978381455e-08,
+          "contribution_to_total_bias": -1.3743564632562553e-08,
+          "contribution_se": 4.981762756738084e-09,
+          "bias_within_shape": -0.34786787345214143
+        },
+        "TireRubber__07__TireRubber": {
+          "share_physical": 1.657276073008798e-05,
+          "contribution_to_total_bias": -2.3258163073258695e-06,
+          "contribution_se": 3.335806741134877e-07,
+          "bias_within_shape": -0.14033970231063142
+        },
+        "Window__00__Glass": {
+          "share_physical": 0.02467424273983703,
+          "contribution_to_total_bias": 0.04643199630884194,
+          "contribution_se": 0.0005690685169791353,
+          "bias_within_shape": 1.881800256178748
+        },
+        "Window__01__Glass": {
+          "share_physical": 0.00036545606466583855,
+          "contribution_to_total_bias": 0.00036933652950501747,
+          "contribution_se": 0.00015672555052761677,
+          "bias_within_shape": 1.0106181432307797
+        },
+        "brakeAssembly__00__Brake": {
+          "share_physical": 0.00032250335593506286,
+          "contribution_to_total_bias": -3.204402840611099e-05,
+          "contribution_se": 1.3613064152966065e-05,
+          "bias_within_shape": -0.09936029444779841
+        },
+        "brakeAssembly__01__Brake": {
+          "share_physical": 0.0005305291242127786,
+          "contribution_to_total_bias": -4.2637432370430236e-05,
+          "contribution_se": 1.8887035334766956e-05,
+          "bias_within_shape": -0.08036775065590875
+        },
+        "brakeAssembly__02__Brake": {
+          "share_physical": 0.0001815253364863336,
+          "contribution_to_total_bias": -1.4738378419470696e-05,
+          "contribution_se": 4.541750203319585e-06,
+          "bias_within_shape": -0.08119185291018753
+        },
+        "brakeAssembly__03__Brake": {
+          "share_physical": 0.00445826344937469,
+          "contribution_to_total_bias": -0.00015437310591467955,
+          "contribution_se": 2.614714382106554e-05,
+          "bias_within_shape": -0.03462628614653352
+        },
+        "brakeAssembly__04__Brake": {
+          "share_physical": 2.494280655812129e-09,
+          "contribution_to_total_bias": -1.450303063132606e-09,
+          "contribution_se": 2.4874333838837864e-09,
+          "bias_within_shape": -0.581451433603967
+        },
+        "brakeAssembly__05__Brake": {
+          "share_physical": 0.00011328340712289824,
+          "contribution_to_total_bias": -1.8598780422168364e-05,
+          "contribution_se": 4.600701886752537e-06,
+          "bias_within_shape": -0.16417921118836962
+        },
+        "brakeAssembly__06__Brake": {
+          "share_physical": 0.0005392519712463708,
+          "contribution_to_total_bias": 7.176119537405783e-05,
+          "contribution_se": 2.164837825930808e-05,
+          "bias_within_shape": 0.13307544376369448
+        },
+        "brakeAssembly__07__Brake": {
+          "share_physical": 6.981122636548743e-07,
+          "contribution_to_total_bias": -3.364516945542091e-07,
+          "contribution_se": 2.3109902468867622e-07,
+          "bias_within_shape": -0.4819449708457503
+        },
+        "carShell_001__00__MatteBlack": {
+          "share_physical": 0.0012629499680149123,
+          "contribution_to_total_bias": 0.0002656607976177394,
+          "contribution_se": 1.6279508865112385e-05,
+          "bias_within_shape": 0.21034942344968854
+        },
+        "carShell_001__01__MatteBlack": {
+          "share_physical": 3.188578800603396e-05,
+          "contribution_to_total_bias": 1.3246015704435494e-05,
+          "contribution_se": 1.449540009768078e-06,
+          "bias_within_shape": 0.41542067901627094
+        },
+        "carShell__00__CarShellNew": {
+          "share_physical": 0.1762189192266985,
+          "contribution_to_total_bias": 0.031180645442612516,
+          "contribution_se": 0.002963771751650704,
+          "bias_within_shape": 0.17694266642561735
+        },
+        "carShell__01__CarShellNew": {
+          "share_physical": 0.048709858181621185,
+          "contribution_to_total_bias": -0.002970195231948906,
+          "contribution_se": 0.0011030935057593214,
+          "bias_within_shape": -0.06097729171935048
+        },
+        "exhaust__00__Chrome": {
+          "share_physical": 0.035352221948713715,
+          "contribution_to_total_bias": -0.013259175759449777,
+          "contribution_se": 0.00046182889288844434,
+          "bias_within_shape": -0.37505919086741335
+        },
+        "exhaust__01__Chrome": {
+          "share_physical": 0.0011491893032446851,
+          "contribution_to_total_bias": -0.00025113402894207126,
+          "contribution_se": 1.1298151867780942e-05,
+          "bias_within_shape": -0.2185314710405026
+        },
+        "kidneyBars__00__BlackPlastic": {
+          "share_physical": 0.0003109371107135078,
+          "contribution_to_total_bias": -0.00019104209910995184,
+          "contribution_se": 1.6490743228900844e-05,
+          "bias_within_shape": -0.6144075201302517
+        },
+        "kidneyBars__01__BlackPlastic": {
+          "share_physical": 1.0880903813823657e-11,
+          "contribution_to_total_bias": 7.456926018028588e-12,
+          "contribution_se": 3.501194772946274e-12,
+          "bias_within_shape": 0.6853222991048709
+        },
+        "kidneyChrome__00__Chrome": {
+          "share_physical": 0.0018473094730887174,
+          "contribution_to_total_bias": -0.0009749401824212965,
+          "contribution_se": 6.069965039550604e-05,
+          "bias_within_shape": -0.5277622383385432
+        },
+        "lightsAngelEyes__00__HeadLightAngelEye": {
+          "share_physical": 0.02550905139782392,
+          "contribution_to_total_bias": -0.004844356165828583,
+          "contribution_se": 0.00011994005359658966,
+          "bias_within_shape": -0.1899073427027489
+        },
+        "lightsBulb__00__HeadLightGlass": {
+          "share_physical": 0.007569499016208542,
+          "contribution_to_total_bias": -0.0001848276855646275,
+          "contribution_se": 5.503330876234734e-05,
+          "bias_within_shape": -0.024417426459645036
+        },
+        "lightsGlass__00__HeadlightGlass": {
+          "share_physical": 0.02637919513639767,
+          "contribution_to_total_bias": -0.006085149631214398,
+          "contribution_se": 0.00022844742885369166,
+          "bias_within_shape": -0.2306798823751142
+        },
+        "lightsGlass__01__HeadlightGlass": {
+          "share_physical": 1.169881376308212e-08,
+          "contribution_to_total_bias": 8.151782892617742e-09,
+          "contribution_se": 8.73994529842275e-09,
+          "bias_within_shape": 0.6968042279929507
+        },
+        "lightsInterior2__00__HeadlightMatte": {
+          "share_physical": 0.0007192359993259104,
+          "contribution_to_total_bias": -0.0006690555284574844,
+          "contribution_se": 1.5966539345305558e-05,
+          "bias_within_shape": -0.9302308687058813
+        },
+        "lightsInterior__00__HeadlightChrome": {
+          "share_physical": 0.22906153887709477,
+          "contribution_to_total_bias": 0.005328921065844953,
+          "contribution_se": 0.00039339569320515755,
+          "bias_within_shape": 0.02326414592326754
+        },
+        "lightsLid__00__HeadlightMatte": {
+          "share_physical": 0.06590300094904031,
+          "contribution_to_total_bias": -0.002168281117598368,
+          "contribution_se": 0.0003863574206371505,
+          "bias_within_shape": -0.03290109837752301
+        },
+        "lightsOutline__00__HeadlightChrome": {
+          "share_physical": 0.07198578289226101,
+          "contribution_to_total_bias": -0.015041264996510564,
+          "contribution_se": 0.0005924290950139259,
+          "bias_within_shape": -0.20894771706549858
+        },
+        "lightsReflector__00__HeadlightChrome": {
+          "share_physical": 0.1765539336766384,
+          "contribution_to_total_bias": -0.11709087499193489,
+          "contribution_se": 0.0007636981197741868,
+          "bias_within_shape": -0.6632017341872929
+        },
+        "lightsSeparator__00__ChromeMatte": {
+          "share_physical": 0.0011992643164214056,
+          "contribution_to_total_bias": 0.0001825698525117428,
+          "contribution_se": 2.1658598407009273e-05,
+          "bias_within_shape": 0.15223487434073724
+        },
+        "lowerIntake__00__MatteBlack": {
+          "share_physical": 0.0001314995222498851,
+          "contribution_to_total_bias": 1.0209014916060606e-05,
+          "contribution_se": 2.764105921842476e-06,
+          "bias_within_shape": 0.07763537647430142
+        },
+        "lowerIntake__01__MatteBlack": {
+          "share_physical": 1.6927562563688492e-32,
+          "contribution_to_total_bias": 8.92614770295663e-11,
+          "contribution_se": 7.666813191144226e-11,
+          "bias_within_shape": 5.273144121826619e+21
+        },
+        "plate__00__MatteBlack": {
+          "share_physical": 0.0002362026432869636,
+          "contribution_to_total_bias": -0.0002084094204659899,
+          "contribution_se": 0.0001093301501662064,
+          "bias_within_shape": -0.8823331422789897
+        },
+        "plate__00__Plate": {
+          "share_physical": 9.431406309255527e-05,
+          "contribution_to_total_bias": -1.2535389585566833e-05,
+          "contribution_se": 1.991197315551945e-06,
+          "bias_within_shape": -0.132911139384009
+        },
+        "plate__01__MatteBlack": {
+          "share_physical": 7.50545928938906e-05,
+          "contribution_to_total_bias": -3.997203755854075e-05,
+          "contribution_se": 9.63256604548158e-07,
+          "bias_within_shape": -0.5325728382146011
+        },
+        "plate__01__Plate": {
+          "share_physical": 0.001769485100273706,
+          "contribution_to_total_bias": -0.0011449027166479362,
+          "contribution_se": 0.001018072820492183,
+          "bias_within_shape": -0.6470259153190052
+        },
+        "rearDiffuser__00__BlackPlastic": {
+          "share_physical": 0.004231793208487118,
+          "contribution_to_total_bias": -0.00031237187213748764,
+          "contribution_se": 3.394600898131953e-05,
+          "bias_within_shape": -0.07381548595309594
+        },
+        "rearDiffuser__01__BlackPlastic": {
+          "share_physical": 0.00015366665462543893,
+          "contribution_to_total_bias": -1.70691551183183e-05,
+          "contribution_se": 2.038433253611053e-06,
+          "bias_within_shape": -0.11107910925713982
+        },
+        "taillight__00__Tailight": {
+          "share_physical": 0.00024489345666390834,
+          "contribution_to_total_bias": -0.00010540084427347962,
+          "contribution_se": 1.907038250628961e-05,
+          "bias_within_shape": -0.4303946937142207
+        },
+        "taillight__01__Tailight": {
+          "share_physical": 0.0008538389933650004,
+          "contribution_to_total_bias": -0.0004291526981945318,
+          "contribution_se": 0.00032403184530026963,
+          "bias_within_shape": -0.502615483164139
+        },
+        "trimming__00__BlackPlastic": {
+          "share_physical": 0.00028438085193397165,
+          "contribution_to_total_bias": -6.139417190248768e-05,
+          "contribution_se": 6.661991647630146e-06,
+          "bias_within_shape": -0.21588715092794766
+        },
+        "trimming__01__BlackPlastic": {
+          "share_physical": 4.851190142250801e-05,
+          "contribution_to_total_bias": -1.673038128739689e-05,
+          "contribution_se": 8.788896784234408e-07,
+          "bias_within_shape": -0.3448716870873776
+        }
+      },
+      "regions": {
+        "glossy_paint": {
+          "continuous": {
+            "raw_rel_l1": 0.8908187712108566,
+            "nc_sys_rel_rmse": 0.19058750382828926,
+            "signed_ss": 0.0016317956173819148,
+            "raw_ss": 0.500175796476994,
+            "removed_noise_share": 0.9967375558176235,
+            "bias": 0.4506644242337771,
+            "bias_se": 0.22706464246246313,
+            "bias_interval_t95": [
+              -0.2719565389123189,
+              1.1732853873798732
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.6773801608375543,
+            "nc_sys_rel_rmse": 0.6248224063678234,
+            "signed_ss": 0.017538405560744673,
+            "raw_ss": 0.02244176589816285,
+            "removed_noise_share": 0.2184926248526449,
+            "bias": 0.1274687620131092,
+            "bias_se": 0.030150200182845303,
+            "bias_interval_t95": [
+              0.03151737804201389,
+              0.2234201459842045
+            ]
+          }
+        },
+        "underbody": {
+          "continuous": {
+            "raw_rel_l1": 0.4201895111684665,
+            "nc_sys_rel_rmse": 0.2041518467029045,
+            "signed_ss": 0.01579116693127189,
+            "raw_ss": 0.2268456491497413,
+            "removed_noise_share": 0.9303880546509926,
+            "bias": -0.06137615619941323,
+            "bias_se": 0.07966277369797284,
+            "bias_interval_t95": [
+              -0.3148986317034321,
+              0.19214631930460563
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.5167437535288342,
+            "nc_sys_rel_rmse": 0.46714540069566063,
+            "signed_ss": 0.08268214857526565,
+            "raw_ss": 0.22483544796976304,
+            "removed_noise_share": 0.6322548364954216,
+            "bias": -0.2997577407620065,
+            "bias_se": 0.0557086557808327,
+            "bias_interval_t95": [
+              -0.4770475295170944,
+              -0.1224679520069186
+            ]
+          }
+        },
+        "wheel": {
+          "continuous": {
+            "raw_rel_l1": 0.7964650428389475,
+            "nc_sys_rel_rmse": 0.21895232489668462,
+            "signed_ss": 0.0005229264366480302,
+            "raw_ss": 0.3467336055377089,
+            "removed_noise_share": 0.9984918495689592,
+            "bias": 0.07005118937056914,
+            "bias_se": 0.22824682383708295,
+            "bias_interval_t95": [
+              -0.6563320021624601,
+              0.7964343809035985
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.5763980739801711,
+            "nc_sys_rel_rmse": 0.5403860650890134,
+            "signed_ss": 0.0031852957264057735,
+            "raw_ss": 0.1761982340355949,
+            "removed_noise_share": 0.9819220905144697,
+            "bias": -0.3176039343976757,
+            "bias_se": 0.13078694165223365,
+            "bias_interval_t95": [
+              -0.7338263137110601,
+              0.09861844491570865
+            ]
+          }
+        },
+        "headlight": {
+          "continuous": {
+            "raw_rel_l1": 0.1144408920526308,
+            "nc_sys_rel_rmse": 0.024420253982296716,
+            "signed_ss": 0.0018194233727077819,
+            "raw_ss": 0.06652544195249539,
+            "removed_noise_share": 0.9726507134818135,
+            "bias": 0.0027838004808041026,
+            "bias_se": 0.006468666934453087,
+            "bias_interval_t95": [
+              -0.017802382730078385,
+              0.023369983691686594
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.7841532955338332,
+            "nc_sys_rel_rmse": 0.9073157884929438,
+            "signed_ss": 2.5115992975883055,
+            "raw_ss": 2.536336812931554,
+            "removed_noise_share": 0.00975324539592844,
+            "bias": -0.7082236446711555,
+            "bias_se": 0.004829468242438028,
+            "bias_interval_t95": [
+              -0.7235931665614295,
+              -0.6928541227808815
+            ]
+          }
+        },
+        "floor": {
+          "continuous": {
+            "raw_rel_l1": 0.3375762161445578,
+            "nc_sys_rel_rmse": 0.23952401760201925,
+            "signed_ss": 0.00388912789347267,
+            "raw_ss": 0.03500759133288209,
+            "removed_noise_share": 0.8889061559108274,
+            "bias": -0.03332565858785147,
+            "bias_se": 0.028467343778860902,
+            "bias_interval_t95": [
+              -0.12392144292751224,
+              0.0572701257518093
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.2814326538981191,
+            "nc_sys_rel_rmse": 0.24589765466241237,
+            "signed_ss": 0.004098857905321766,
+            "raw_ss": 0.028824409863117018,
+            "removed_noise_share": 0.8577990694419537,
+            "bias": -0.1356461193832879,
+            "bias_se": 0.032108898646944564,
+            "bias_interval_t95": [
+              -0.23783095544666205,
+              -0.03346128331991377
+            ]
+          }
+        },
+        "exhaust": {
+          "continuous": {
+            "raw_rel_l1": 0.39606641924164177,
+            "nc_sys_rel_rmse": 0.20818794028358745,
+            "signed_ss": 0.0005037995363295989,
+            "raw_ss": 0.005585696776057529,
+            "removed_noise_share": 0.9098054268736749,
+            "bias": 0.04911652442455033,
+            "bias_se": 0.06482704996369128,
+            "bias_interval_t95": [
+              -0.15719206142419911,
+              0.2554251102732998
+            ]
+          },
+          "native": {
+            "raw_rel_l1": 0.49475974194138056,
+            "nc_sys_rel_rmse": 0.5354577338478616,
+            "signed_ss": 0.0033327061105037654,
+            "raw_ss": 0.004686816505447972,
+            "removed_noise_share": 0.2889190121631994,
+            "bias": -0.24225370606329316,
+            "bias_se": 0.022144678299284997,
+            "bias_interval_t95": [
+              -0.3127279489381395,
+              -0.17177946318844683
+            ]
+          }
+        }
+      },
+      "boundary_pass": true
+    },
+    "paired_identity": {
+      "e1": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "e2": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "h": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "c7_12": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "c13_24": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "c25_48": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      },
+      "c49_96": {
+        "max_abs": 0.0,
+        "rel_l1": 0.0
+      }
+    },
+    "construction": {
+      "spp": 32,
+      "offsets": [
+        0.002,
+        0.0001
+      ],
+      "seconds": 5.282178900000872,
+      "total_probe": 42825728,
+      "query_seen_slots": 249746,
+      "query_weighted_same_patch": [
+        0.964036559222687,
+        0.9688428643652344
+      ],
+      "raw_counts": [
+        41067008,
+        39346783,
+        41769431,
+        40300130,
+        1011517
+      ],
+      "probe_difference_l1": 0.06352060150580448,
+      "probe_bias": -0.009139466363863999
+    },
+    "retained_table_sha256": "10c6e8b4a729bd4244568f76a27bef17ca374c7957fa3984c0d062af20a0aff7",
+    "query": {
+      "seconds": [
+        6.139276400004746,
+        3.553277300001355,
+        3.7788392000074964,
+        3.6499879000039073,
+        3.8010398999904282,
+        3.5861274000053527
+      ],
+      "development_queries": 877428,
+      "holdout_queries": 643075,
+      "native": {
+        "rel_ss_cross": 8.149786078278906,
+        "systematic_rel_rms": 2.8547830177228715,
+        "delta_energy": 0.0481311378523432,
+        "coverage_count": 1.0,
+        "coverage_energy": 1.0,
+        "reference_replica_relative_noise": 10.644352581894363
+      },
+      "path_families": {
+        "development": {
+          "top_ordered_shape_pairs": [
+            [
+              "lightsGlass__00__HeadlightGlass",
+              "lightsInterior__00__HeadlightChrome",
+              [
+                0.30424746749157217,
+                0.3063958352542535
+              ]
+            ],
+            [
+              "lightsGlass__00__HeadlightGlass",
+              "lightsReflector__00__HeadlightChrome",
+              [
+                0.232192966324736,
+                0.2436418432497459
+              ]
+            ],
+            [
+              "lightsGlass__00__HeadlightGlass",
+              "lightsOutline__00__HeadlightChrome",
+              [
+                0.094152660967744,
+                0.09640101762641133
+              ]
+            ],
+            [
+              "lightsGlass__00__HeadlightGlass",
+              "lightsLid__00__HeadlightMatte",
+              [
+                0.08574767359286357,
+                0.08687753280230018
+              ]
+            ],
+            [
+              "carShell__00__CarShellNew",
+              "carShell__00__CarShellNew",
+              [
+                0.03462891758553794,
+                0.039567601796907985
+              ]
+            ],
+            [
+              "carShell__00__CarShellNew",
+              "lightsGlass__00__HeadlightGlass",
+              [
+                0.03661797618772294,
+                0.03376918042023476
+              ]
+            ],
+            [
+              "lightsGlass__00__HeadlightGlass",
+              "carShell__00__CarShellNew",
+              [
+                0.03222970486346308,
+                0.03408551572375962
+              ]
+            ],
+            [
+              "lightsGlass__00__HeadlightGlass",
+              "lightsAngelEyes__00__HeadLightAngelEye",
+              [
+                0.030947173619406083,
+                0.032125309773987705
+              ]
+            ]
+          ],
+          "delta_transmission_event1_share": [
+            0.0,
+            0.0
+          ],
+          "null_event1_share": [
+            0.7840640984242085,
+            0.803488657487875
+          ],
+          "limitation": "Shares are from two conditional estimates on the same prefix states. They are not independent camera replicas."
+        },
+        "holdout": {
+          "top_ordered_shape_pairs": [
+            [
+              "carShell__00__CarShellNew",
+              "carShell__00__CarShellNew",
+              [
+                0.27940340497124905,
+                0.2572337242299839
+              ]
+            ],
+            [
+              "carShell__00__CarShellNew",
+              "Floor__00__Floor",
+              [
+                0.18009168311223778,
+                0.17202322598864134
+              ]
+            ],
+            [
+              "Floor__00__Floor",
+              "carShell__00__CarShellNew",
+              [
+                0.10790557966853459,
+                0.10888256394457935
+              ]
+            ],
+            [
+              "exhaust__00__Chrome",
+              "exhaust__00__Chrome",
+              [
+                0.10475580241765839,
+                0.0997937169914993
+              ]
+            ],
+            [
+              "carShell__00__CarShellNew",
+              "carShell__01__CarShellNew",
+              [
+                0.08613397755967465,
+                0.08623283543381223
+              ]
+            ],
+            [
+              "Window__00__Glass",
+              "Window__00__Glass",
+              [
+                0.06736132209883264,
+                0.06288834806032818
+              ]
+            ],
+            [
+              "carShell__00__CarShellNew",
+              "Window__00__Glass",
+              [
+                0.01781140109524904,
+                0.06359487998377722
+              ]
+            ],
+            [
+              "Floor__00__Floor",
+              "exhaust__00__Chrome",
+              [
+                0.019554709049013356,
+                0.018909535271003215
+              ]
+            ]
+          ],
+          "delta_transmission_event1_share": [
+            0.0,
+            0.0
+          ],
+          "null_event1_share": [
+            0.09745535781675886,
+            0.09304476193392233
+          ],
+          "limitation": "Shares are from two conditional estimates on the same prefix states. They are not independent camera replicas."
+        }
+      },
+      "native_fit": {
+        "development_empirical_floor": {
+          "rel_ss_cross": 0.37406938466154493,
+          "systematic_rel_rms": 0.611612119452799,
+          "delta_energy": -0.0011242250413196174,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 6.028725171615317
+        },
+        "holdout": {
+          "rel_ss_cross": 8.15512562380966,
+          "systematic_rel_rms": 2.8557180574786547,
+          "delta_energy": 0.08263875679351247,
+          "coverage_count": 0.17396260156280371,
+          "coverage_energy": 0.09058491008976104,
+          "reference_replica_relative_noise": 10.644352581894363
+        },
+        "observed_coefficients": 55082,
+        "holdout_covered": {
+          "rel_ss_cross": 0.48857556252056145,
+          "systematic_rel_rms": 0.6989818041412533,
+          "delta_energy": 0.3791375762296116,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 1.4724012133886204
+        }
+      },
+      "spatial": {
+        "development_empirical_floor": {
+          "rel_ss_cross": 0.252419329779957,
+          "systematic_rel_rms": 0.5024135047746597,
+          "delta_energy": -0.001082769524747047,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 6.028725171615317
+        },
+        "holdout": {
+          "rel_ss_cross": 8.151943693304272,
+          "systematic_rel_rms": 2.85516088746401,
+          "delta_energy": 0.07699805874332402,
+          "coverage_count": 0.10305485363293551,
+          "coverage_energy": 0.047800993378728625,
+          "reference_replica_relative_noise": 10.644352581894363
+        },
+        "observed_coefficients": 105174,
+        "holdout_covered": {
+          "rel_ss_cross": 0.42418391256892546,
+          "systematic_rel_rms": 0.6512940292747397,
+          "delta_energy": 0.5499179925578876,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 1.1508023102406901
+        }
+      },
+      "angular": {
+        "development_empirical_floor": {
+          "rel_ss_cross": 0.288943824329856,
+          "systematic_rel_rms": 0.5375349517285886,
+          "delta_energy": -0.0007210475409708218,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 6.028725171615317
+        },
+        "holdout": {
+          "rel_ss_cross": 8.151589325599481,
+          "systematic_rel_rms": 2.855098829392685,
+          "delta_energy": 0.05537366284890538,
+          "coverage_count": 0.0819235703456051,
+          "coverage_energy": 0.03442014410332644,
+          "reference_replica_relative_noise": 10.644352581894363
+        },
+        "observed_coefficients": 95871,
+        "holdout_covered": {
+          "rel_ss_cross": 0.41857275068370187,
+          "systematic_rel_rms": 0.6469719860115288,
+          "delta_energy": 0.14952625379070167,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 1.4961639054540183
+        }
+      },
+      "joint": {
+        "development_empirical_floor": {
+          "rel_ss_cross": 0.21762819028077415,
+          "systematic_rel_rms": 0.4665063668169751,
+          "delta_energy": -0.0005429464162380945,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 6.028725171615317
+        },
+        "holdout": {
+          "rel_ss_cross": 8.150295087084258,
+          "systematic_rel_rms": 2.854872166504878,
+          "delta_energy": 0.05092899485825863,
+          "coverage_count": 0.042133499203047854,
+          "coverage_energy": 0.017170535220566895,
+          "reference_replica_relative_noise": 10.644352581894363
+        },
+        "observed_coefficients": 158057,
+        "holdout_covered": {
+          "rel_ss_cross": 0.3346479866943263,
+          "systematic_rel_rms": 0.578487672033144,
+          "delta_energy": 0.09060364658858495,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 0.40872798505948293
+        }
+      },
+      "holdout_query_energy_top_0_1pct_of_slots": 0.7604639760045715,
+      "shared_holdout_subset": {
+        "energy_share": 0.017170535220566895,
+        "query_share": 0.042133499203047854,
+        "arms": {
+          "native": {
+            "rel_ss_cross": 0.2913131875465636,
+            "systematic_rel_rms": 0.5397343675796119,
+            "delta_energy": -0.07234159477838992,
+            "coverage_count": 1.0,
+            "coverage_energy": 1.0,
+            "reference_replica_relative_noise": 0.40872798505948293
+          },
+          "native_fit": {
+            "rel_ss_cross": 0.27653909442823416,
+            "systematic_rel_rms": 0.5258698455209561,
+            "delta_energy": 0.09411295791847443,
+            "coverage_count": 1.0,
+            "coverage_energy": 1.0,
+            "reference_replica_relative_noise": 0.40872798505948293
+          },
+          "spatial": {
+            "rel_ss_cross": 0.2853087141810442,
+            "systematic_rel_rms": 0.534142971666804,
+            "delta_energy": 0.08359800855145835,
+            "coverage_count": 1.0,
+            "coverage_energy": 1.0,
+            "reference_replica_relative_noise": 0.40872798505948293
+          },
+          "angular": {
+            "rel_ss_cross": 0.319243615664237,
+            "systematic_rel_rms": 0.5650164737989831,
+            "delta_energy": 0.12069962297343655,
+            "coverage_count": 1.0,
+            "coverage_energy": 1.0,
+            "reference_replica_relative_noise": 0.40872798505948293
+          },
+          "joint": {
+            "rel_ss_cross": 0.3346479866943263,
+            "systematic_rel_rms": 0.578487672033144,
+            "delta_energy": 0.09060364658858495,
+            "coverage_count": 1.0,
+            "coverage_energy": 1.0,
+            "reference_replica_relative_noise": 0.40872798505948293
+          }
+        }
+      },
+      "paired_offset_probe_on_holdout_queries": {
+        "relative_energy_change": -0.0021714852079368716,
+        "relative_l1_change": 0.012788741487937334,
+        "old_conditional": {
+          "rel_ss_cross": 6.609486341456055,
+          "systematic_rel_rms": 2.5708921294865825,
+          "delta_energy": 0.041073301035686044,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 10.644352581894363
+        },
+        "new_conditional": {
+          "rel_ss_cross": 6.613628269504527,
+          "systematic_rel_rms": 2.571697546272603,
+          "delta_energy": 0.03881262576210895,
+          "coverage_count": 1.0,
+          "coverage_energy": 1.0,
+          "reference_replica_relative_noise": 10.644352581894363
+        },
+        "limitation": "32 probes per slot. The offset arms share random numbers and have one paired table estimate."
+      }
+    }
+  },
+  "lr3": {
+    "meta": {
+      "scene": "lr3",
+      "xml_sha256": "bd0625790c507d68258e957ca2a5fb198e1ef79b0a2fa18295ef4ef571e77922",
+      "xml_lf_sha256": "62583fb9faa68c87109ab4bcfbe84e67b2ed48cb9dc898c1cfadc1f4a4c0969d",
+      "assets": {
+        "_transgi_unit_sphere.obj": "86e8393217087cbbe33b4d716933943c6ea9378eac148b52cf685ed8c3b1c5d6",
+        "models/Mesh001.obj": "63a8fe5809e161b9b38590c1b2d9e1c50f52ced6b62d9c3bd3fc74fc55b2a60a",
+        "models/Mesh002.obj": "1b40419777c732c582e6cf13488ccfb4b2535579fd8f4b27f433f1580d4b4c93",
+        "models/Mesh003.obj": "2717286eb8f4c3615ba0b04b273d54889137cf49e639e2346c46d7760fb4df84",
+        "models/Mesh004.obj": "0dac22291bf5074037d8f1735291805bdef8f9d25ab72f64ce7f46f2da3cf445",
+        "models/Mesh005.obj": "5d0183335db284ad69bb259731f93649d94fdf18ec50a1568230e8d78deceb99",
+        "models/Mesh006.obj": "8a4ffb6f5317100998ac21d153a3b240196727da66819a492a60e4cb6878628f",
+        "models/Mesh007.obj": "9e50f691011fede9ad060f64920d62c465af8e7f689d23e10a711492bbb5c7b6",
+        "models/Mesh008.obj": "ef1c6b95e6dd75a9e59e6a0a625780e975c0167131c1e376cd2f73b0a3cf5e93",
+        "models/Mesh009.obj": "c8f16eb71bb592925ff1a60ccb030f6b83751934d0578cb0639b4257c0912214",
+        "models/Mesh010.obj": "bbaf49f70a54a140f03a763e7820464cde0b4abd6a7479a6a3b085bda56fd705",
+        "models/Mesh011.obj": "60b71c9e62885324757e72204c648ef850566e9cd827beca94ba6da7e3b367c8",
+        "models/Mesh012.obj": "d7899bff059286d2d34e5261c859cfea769a020146caa88468604d3b4ace3153",
+        "models/Mesh016.obj": "a87a2ee037752864e19c7ab1f0a3c379977dbf39454774a3813fc018fc363ca4",
+        "models/Mesh020.obj": "e17ea8256f6a5b39013ace891ce179be7a8a3fa840c47074867f4e4a9a704cbf",
+        "models/Mesh023.obj": "1467807b2fa9c028b8d54e741d6e9991c3b3191e755ebe9496760b8229e3da35",
+        "models/Mesh024.obj": "5868f798f798115b51794c17d7383314ddf5561571fd72535c850a0dd6ac40aa",
+        "models/Mesh026.obj": "ad3fecd5201f8fc7537210a61d5715e6545f72c1dc5bd4be687b7b2b12fe6b71",
+        "models/Mesh027.obj": "7fee910aa9a9f8e18beb48f8730c59a7df8cbe924d3c4c1026d0bd56d1fba7ec",
+        "models/Mesh028.obj": "e9a4878222dec1b27d5ea7857fae881b7426165d607609867bfdacaa09fc8297",
+        "models/Mesh029.obj": "f9e0383cee664572ae9786bd94fd9adae6cda8bd1f654f3a8cf1a10b0d90a33f",
+        "models/Mesh030.obj": "6490f0655674589cf62c96fcef74112a45b523b8dcd5fb2953320078894ec404",
+        "models/Mesh031.obj": "5fbfa8cfb561799bbe8ed03cc2bccddb9769132ce07514a86f2baf45a12a0207",
+        "models/Mesh032.obj": "8b210809d05714df875506641fa7d9d3fcf6f66928da2f6b1e2c1b528c8df033",
+        "models/Mesh034.obj": "5b4f48bb78e05691dc768d7e0316d8657ca68cabca800753f52a39b91af43579",
+        "textures/Abstract.jpg": "2996e8b35da766fb745c0441d730bcf3827a241710a1d6404c3d4b3ffcf5ead8",
+        "textures/Fabric.jpg": "ba7cdc6bad2c5fcec2c370d4bc89ccf71710451ba0fa0c94103070fd1e64b204",
+        "textures/WoodFloor.jpg": "1ae3b83017e041a10adb4192caa25ddb769e1c54618ebe43e5fa914c803c6a32"
+      },
+      "camera_file_sha256": "ed120878c0a4d3db66975adf743c35180803de8528f958dc2b9b245e49aa20b3",
+      "cameras": [
+        "LD00",
+        "LD01",
+        "LD02",
+        "LD03",
+        "LD04",
+        "LD05"
+      ],
+      "shapes": [
+        "Vase_0001",
+        "Vase_0002",
+        "Vase_0003",
+        "Vase_0004",
+        "Twigs",
+        "Fruits",
+        "Picture",
+        "WhitePaint_0001",
+        "WhitePaint_0002",
+        "WhitePaint_0003",
+        "WhitePaint_0004",
+        "Sofa_0001",
+        "Cushions_0001",
+        "Cushions_0002",
+        "Sofa_0002",
+        "Sofa_0003",
+        "Legs_0001",
+        "Cushions_0003",
+        "WhitePaint_0005",
+        "Legs_0002",
+        "Floor",
+        "Walls",
+        "Rug",
+        "WhitePaint_0006",
+        "_unnamed_20"
+      ],
+      "emitters": 1,
+      "build_seconds": 5.724849600010202,
+      "patch_count": 8051,
+      "layout_sha256": "67b4d7b5175b20814752ffd87884b9d3cf23009539b0c05c524ad9ad84e78282",
+      "patch_cell": 0.25,
+      "bins": 64,
+      "nz": 4,
+      "nphi": 16,
+      "table_bytes": 6183168,
+      "python": "3.11.9",
+      "mitsuba": "3.6.4",
+      "drjit": "1.0.5",
+      "variant": "cuda_ad_rgb"
+    }
+  }
+}

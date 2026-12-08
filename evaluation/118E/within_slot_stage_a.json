@@ -1,0 +1,11 @@
+{
+  "timing": "Frozen after the paired and independent boundary tests and before any crossed-state trace.",
+  "purpose": "Identify which information differs within a native table slot, holding actual scene visibility and BSDF constant. This is a Stage A diagnostic, not a candidate or a changed primary gate.",
+  "workloads": {
+    "bmw": ["lightsReflector__00__HeadlightChrome", "carShell__00__CarShellNew", "Floor__00__Floor"],
+    "lr3": ["dominant floor and largest non-floor event-2 contributor by the existing 128-spp camera energy summary"]
+  },
+  "states": "Use geometry-only selection separately in the predeclared even and odd camera groups. Within each supported shape and native slot, draw up to 12 states by fixed seed. Select the within-slot pair with maximum position distance times angular chord, subject to >=2 mm and >=2 degrees. Use the 48 highest-occupancy slots subject to these rules, or fewer if unavailable. Recreate their second-hit rays by recorded camera, launch and lane. Compare both actual observations and cross their outgoing directions on the opposite actual second-hit interaction. Require all four to remain in the original patch/bin and in front of the true geometric and shading normals. Shared BSDF and geometry remain live.",
+  "estimator": "For each of the four crossed states trace two independent 4096-spp continuations, same native source and events 3–96. Report twice the interaction contrast in relation to the unnormalized spatial and angular main effects. Compute squared effects using the product of independent replicas, preserving signed estimates. Equal pair weighting. Any family with fewer than 12 valid slots or noise greater than half observed total contrast energy is descriptive only.",
+  "selection_role": "Local attribution can identify within-slot loss on the sampled support. This diagnostic does not qualify a scene-wide candidate from sparse coverage, provide a full-image lower bound or authorize hand-authored material masks. Keep the Stage B gate and scope unchanged."
+}

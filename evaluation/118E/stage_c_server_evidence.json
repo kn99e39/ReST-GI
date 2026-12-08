@@ -1,0 +1,50 @@
+{
+  "server": "LabServer69",
+  "status": "2026-12-08T13:13:05Z STOP_STATIC_GATE",
+  "freeze": "4b8bac927992fbe75815a73c0e18d406a425331f",
+  "execution_commits": [
+    "67afd637c52f81b48795d82cfdc6fbd80b8b0948",
+    "af9e4c8c6623bc712a6fd66a960cd20ee7d9d81e",
+    "4e5e9d0d5c283614dd4af26352cb06b1e10cac5e"
+  ],
+  "gpu": {
+    "sample_interval_s": 5,
+    "peak_used_mib": 7939,
+    "peak_utilization_pct": 100,
+    "samples": 253
+  },
+  "native_replay": {
+    "bmw": {
+      "relative_l1": 7.691299207718793e-09,
+      "counts_equal": true
+    },
+    "lr3": {
+      "relative_l1": 2.9304993987011585e-08,
+      "counts_equal": true
+    }
+  },
+  "independent_local_replay": {
+    "bmw": {
+      "views": 8,
+      "independent_replicas": 4,
+      "frame_files": 32,
+      "means_match": true,
+      "pooled_per_view_and_regional_scores_match": true
+    },
+    "lr3": {
+      "views": 6,
+      "independent_replicas": 4,
+      "frame_files": 24,
+      "means_match": true,
+      "pooled_per_view_and_regional_scores_match": true
+    }
+  },
+  "sha256": {
+    "static_gate.json": "b3b604bacd15290fdbf76a57ba1c36442cceb397c818d863dac262a213c231c2",
+    "bmw/raw_average.npz": "d1739629c16fde3457deaa5f3c0c9b1c25d837b5bd79ec584eca0d42fb28350a",
+    "lr3/raw_average.npz": "76b16854b08ee2d743f93694b7b645adac1b0b3c1ea3fe713b039d8e08341971",
+    "logs/chain.log": "d2ce9d95fa30c8f29ba916d0d2f310b428e563fac1043e0900d5955170d432e0",
+    "logs/gpu.csv": "45c05c1efbf20dd49a5db0ebf0f7a85b4f020b64e3507f3a58eeee768433a1ea",
+    "contract_tests.json": "3e5fa49a277b70da89bf4884926e20d054e6408fe61cd03932683f43bab6a5c9"
+  }
+}

@@ -2,10 +2,12 @@
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
+from uuid import uuid4
 
-import fitz
 from PIL import Image, ImageDraw
+from pypdf import PdfReader
 
 from review118e import FIGURE_NOTES, sha
 
@@ -15,37 +17,44 @@ def main():
     parser.add_argument("pdf", type=Path)
     parser.add_argument("scratch", type=Path)
     parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--candidate", action="store_true")
+    parser.add_argument("--pdftoppm", default="pdftoppm")
     args = parser.parse_args()
     args.scratch.mkdir(parents=True, exist_ok=True)
-    with fitz.open(args.pdf) as pdf:
-        assert len(pdf) == 1 + len(FIGURE_NOTES), f"Unexpected PDF page count {len(pdf)}"
-        assert "Independent physical boundary estimates" in pdf[0].get_text()
-        sheet = Image.new("RGB", (1000, 2 * 365), "#e1e6e9")
-        draw = ImageDraw.Draw(sheet)
-        for i, page in enumerate(pdf):
-            if i:
-                title, caption = list(FIGURE_NOTES.values())[i - 1]
-                words = " ".join(page.get_text().split())
-                assert title in words, (i, title, words)
-                assert caption in words, (i, caption, words)
-                assert len(page.get_image_info()) == 1, (i, len(page.get_image_info()))
-                image = fitz.Rect(page.get_image_info()[0]["bbox"])
-                assert page.rect.contains(image) and image.height > 300, (i, image)
-            file = args.scratch / f"page_{i + 1:02d}.png"
-            page.get_pixmap(matrix=fitz.Matrix(1.5, 1.5), alpha=False).save(file)
-            thumb = Image.open(file)
+    notes = [note for name, note in FIGURE_NOTES.items() if args.candidate or "_candidate_" not in name]
+    pages = PdfReader(args.pdf).pages
+    assert len(pages) == 1 + len(notes), f"Unexpected PDF page count {len(pages)}"
+    introduction = pages[0].extract_text()
+    assert "Independent physical boundary estimates" in introduction
+    if args.candidate:
+        assert "Static spatial-projection candidate" in introduction
+    for i, (page, (title, caption)) in enumerate(zip(pages[1:], notes), 2):
+        words = " ".join(page.extract_text().split())
+        assert title in words, (i, title, words)
+        assert caption in words, (i, caption, words)
+        assert len(page.images) == 1, (i, len(page.images))
+    sheet = Image.new("RGB", (1000, ((len(pages) + 3) // 4) * 365), "#e1e6e9")
+    draw = ImageDraw.Draw(sheet)
+    prefix = args.scratch / f"render_{uuid4().hex}"
+    subprocess.run([args.pdftoppm, "-r", "108", "-png", str(args.pdf), str(prefix)], check=True)
+    renders = sorted(prefix.parent.glob(f"{prefix.name}-*.png"), key=lambda f: int(f.stem.split("-")[-1]))
+    assert len(renders) == len(pages), (len(renders), len(pages))
+    for i, render in enumerate(renders):
+        page_image = args.scratch / f"page_{i + 1:02d}.png"
+        render.replace(page_image)
+        with Image.open(page_image) as thumb:
             thumb.thumbnail((234, 328))
             x, y = (i % 4) * 250, (i // 4) * 365
             sheet.paste(thumb, (x + 8, y + 8))
             draw.text((x + 10, y + 340), f"Page {i + 1}", fill="#10232a")
-        sheet.save(args.scratch / "contact_sheet.png")
+    sheet.save(args.scratch / "contact_sheet.png")
     if args.manifest:
         contents = json.loads(args.manifest.read_text())
         contents["files"][args.pdf.name] = sha(args.pdf)
         for name, expected in contents["files"].items():
             assert sha(args.manifest.parent / name) == expected, name
         args.manifest.write_text(json.dumps(contents, indent=2))
-    print(f"Verified {len(FIGURE_NOTES) + 1} pages, all figure captions, and PDF placement")
+    print(f"Verified {len(notes) + 1} pages and all figure captions. Page renders are ready for visual review.")
 
 
 if __name__ == "__main__":

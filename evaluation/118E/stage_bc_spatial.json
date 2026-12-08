@@ -1,0 +1,33 @@
+{
+  "name": "curved_patch_spatial_projection_v1",
+  "stage": "WL118E B/C",
+  "causal_basis": "BMW27 independent event-2 gate passes. Same-prefix native bias apportions -11.7 percentage points of total HIGH to the chrome reflector at event 2. Across 18 qualified, same-native-slot reflector pairs, crossed actual positions account for 99.5% of squared contrast (noise share 0.7%). The native reverse offset and horizon controls are too small to account for the discrepancy. The existing odd view subset has no qualifying reflector pair; use fresh views for candidate verification.",
+  "candidate": "One spatial subdivision only. A parent patch is split into four regions by the world-axis bounding-box midplanes along the two axes with the greatest extent. Existing parent-frame directions and the 64 bins are shared. Construct conditional nonnegative radiance means with the native probe at each spatial child. Read the child only at the actual event-2 position, using the parent radiance when the child has no accepted support.",
+  "allocation": {
+    "cosine_max": 0.93,
+    "max_fraction": 0.125,
+    "rule": "Select patches with area-weighted mean geometric-normal cosine <=0.93, ordered by ascending cosine and then numeric patch id, capped at floor(N/8). Relevant reflector witness patches are at 0.888–0.906. Inputs are current mesh geometry only. No camera, source, surface name, material or learned checkpoint drives allocation.",
+    "cost": "At most 4 floor(N/8) additional 64-bin RGB rows, i.e. <=50% table bytes, plus split-axis, midplane and child-index lookups. Keep native parents for unsupported child slots and for inherited geometry-coupling addresses."
+  },
+  "matched_control": "Native and candidate table estimates share precisely the same probe samples, including the native reverse-ray tolerance and accepted-hit mask. Pool the same probe sums and counts back into native parents. During readout both arms share exactly the same camera prefixes and LOW terms. Independent reference uses the original deep camera estimator with a separate random stream.",
+  "invariants": "No change to LOW/HIGH event partition, material, source response, angular convention, BSDF or ER ownership, coupling semantics, Single/Global definition or generator parameters. Candidate refinement is on outgoing HIGH readout values only. Fine targets use the same per-path ownership and may be split into the existing Single and Global buckets for any conditional training.",
+  "sampling": {
+    "resolution": [160, 90],
+    "replicas": 4,
+    "table_spp": 512,
+    "camera_spp": 512,
+    "table_launch_spp": 4,
+    "camera_launch_spp": 16,
+    "seed_root": 1668000000,
+    "smoke_table_spp": 8,
+    "smoke_camera_spp": 16,
+    "bmw_new_view_yaw_deg": [-8, 8]
+  },
+  "gates": {
+    "static_bmw": "On all six inherited plus both new BMW views jointly: native residual must be established (removed noise <=25% of raw block residual). Require candidate raw HIGH rel L1 <=0.356 (WL118D R1 target), block-4 systematic HIGH RMSE <=0.25 and <=80% of matched native, absolute HIGH bias <=10%, and positive reference contribution preserved. In original camera 4 headlight ROI require systematic HIGH RMSE <=75% of native and absolute bias <=15%. At the two new views pooled, candidate systematic HIGH RMSE must improve by at least 20% and total HIGH bias must be <=10%. Candidate must not merely dim the native output.",
+    "static_lr3": "Candidate systematic HIGH RGB RMSE <= matched native +0.02 and absolute RGB energy drift vs native <=2%. Measure all six LD development views; previously sealed final sets remain unopened.",
+    "physical": "Finite, nonnegative, zero-source and superposition contracts. LOW bitwise equal across candidate and paired native and meets WL118D R3 margins on independent reference. Fixed contributor and ROI accounting retained. Additional resource thresholds: <=1.5x native RGB state plus declared lookup bytes; report captured memory and timing with their denominators.",
+    "after_static": "Only if both static arms pass, run the untextured native-mesh WL93E alpha=.01 sharp panel/box analogue (room rectangles and boxes, Lambert surroundings), and a native BMW reflector-only 3 cm translation in +x with current layout rebuild, all other scene inputs kept. Require sharp control systematic non-regression within 0.02; require the rigid arm to meet the BMW static absolute/relative HIGH and LOW rules over views 4, 6 and 7, improve over the stale T0 table, and reach >=0.8 signed pixelwise edit correlation. Stage D is eligible only after these controls and the existing generator can use the local target contract without a global dependency-topology change.",
+    "stop": "Static gate failure ends the candidate before rigid/fixture/training. Inconclusive independent reference precision is reported as such. No second candidate, alternate allocation, scene rescue, or automatic adoption."
+  }
+}
