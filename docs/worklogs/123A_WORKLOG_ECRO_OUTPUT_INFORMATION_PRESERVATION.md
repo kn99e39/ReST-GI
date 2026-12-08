@@ -100,3 +100,148 @@ By the frozen rule the outcome is A_PARTIAL (out_loss: both ROIs; feasible: the 
   median (one value per workload), added TB6 / TB7 and aligned the outcome text with the code; the realised-table direction grid gained
   rows towards the fine-frame pole after the development TB7 found sliver misses there. All of this precedes the primary Stage B run and
   is listed in `protocol/oi123a_b.json`.
+
+## 5 Stage B Measurement (frozen outcome B_PARTIAL; freeze 4db98195)
+
+Run: 152 / 152 probe passes on the local RTX 5080 (2026-12-08 18:44–21:30), focused tests 35 / 35, exact-probe contract ok on every gated
+and control ROI, no missing workload, read exhaustion max 3.5e-5 (c2_ref), sender-entry exhaustion <= 5e-9. Record
+`results/oi123a/primary/B/stageB.json`.
+
+| ROI (HIGH) | ECRO | candidate R (sel) | sel0 (SA8m64 / R8, same masks) | uniform fine (uni) | sender part sel / uni (selS / uniS) | readout part sel (selR) |
+|---|---|---|---|---|---|---|
+| sphere ZC floor caustic (loss ROI) | 0.425 | 0.096 INADEQUATE | 0.106 | 0.033 ADEQUATE | 0.096 / 0.033 | 0.001 |
+| lens VTLL through-focal (loss ROI) | 0.608 | 0.027 ADEQUATE | 0.058 | 0.025 ADEQUATE | 0.019 / 0.017 | 0.011 |
+| sphere ZC receiver (descriptive) | 0.276 | 0.099 | 0.101 | 0.017 | 0.099 / 0.017 | 0.002 |
+| lens VTLL annulus (descriptive) | 0.129 | 0.063 | 0.065 | 0.002 | 0.063 / 0.000 | 0.000 |
+| lens VTLL object (descriptive) | 0.569 | 0.049 | 0.091 | 0.048 | 0.036 / 0.034 | 0.035 |
+
+(SE <= 0.005 everywhere in this table.)
+
+- State: median selective / uniform-fine output state 0.101 (sphere, 16 workloads) and 0.081 (lens, 25); the cost rule (<= 0.25) holds.
+  Selective state is still about 300x the ECRO output tables (median sel / base 329 sphere, 297 lens). Flagged fractions: 8.0 % / 7.4 %
+  of the object slots, 0.7 % / 18.8 % of the room patches; realised / nominal fine entries 1.29 / 1.08.
+- By the frozen rule the outcome is B_PARTIAL: candidate R is adequate on the lens through-focal ROI and not on the sphere floor caustic.
+
+Observation: on the sphere the readout part is resolved (selR 0.001) and the remaining loss is the sender table. The fine tier applied to
+every slot (uni / uniS 0.033) is adequate; the same tier on the flagged slots only (selS 0.096) is not, and the coarser tier on the same
+masks (sel0 0.106) is close to sel. The remaining sphere loss therefore sits in slots outside the flux mask, not in the tier choice. The
+same pattern holds on the descriptive sphere receiver and lens annulus ROIs.
+
+## 6 Stage C design (candidate F, frozen 3bbd1a61 before any Stage C evidence)
+
+- Entry (the designer's reading of the brief's Stage C condition, disclosed in `protocol/oi123a_c.json`): B is insufficient on the sphere,
+  the loss is spread over many sender slots (only the all-slot fine tier recovers it), and the Stage A class-2 spatial ladder decreases
+  about as h (S1 / S2 / S4 / S8 = 0.448 / 0.253 / 0.121 / 0.048), the behaviour of a piecewise-constant approximation of a field smooth on
+  the sub-cell scale. Its first-order part is the smallest functional form with that content. This is an inference from convergence rates,
+  not a measurement of the sub-slot field; the oracle arms are its test.
+- Candidate F = one additive first-order term on every existing ECRO output entry, no selection, no resolution change: L_F(z) = L_base +
+  (z - mu_V)^T Sigma_V^-1 E_V[(u - mu_V) L], the least-squares linear fit in the slot's own sub-slot coordinates (sender: 2 point + 2
+  direction coordinates of the level-1 slot; room readout: the 2 patch coordinates) on the slot's valid set V (WL119B validity rule).
+  mu_V, Sigma_V are geometry-only per-slot moments (jittered 12^4 grid; exact box moments for fully valid slots; no term if the valid
+  fraction < 0.05 or min eigenvalue < 0.05 / 12). The term is zero-mean on V (the ECRO average is untouched), source-linear, and read by
+  the same consumers as the ECRO tables (class-2 camera reads, the class-1 walk's entry into the object with the walk continuing from the
+  weighted re-draw, the class-1 room readout).
+- Oracle realisation: the exact table probe with the weight w = 1 + (u - mu_V)^T Sigma_V^-1 (r - mu_V) on the drawn sample, r the read's
+  coordinates. Ablations of the same family (descriptive): FS (sender term only, exact readout), FR (readout term only, exact sender), Fsp /
+  Fang (spatial / angular sender dimensions only). Controls on the same reads: the Stage B candidate R (sel) and the uniform fine tier
+  (uni).
+- State: object 5x and room 3x the ECRO tables (3 + 12 / 3 + 6 floats per entry), plus 14 geometry-only floats per object slot for the
+  moments (shared by every scene with the same object shape).
+- Non-negativity (the form does not guarantee it): per dielectric family, three parts — object sender under the class-2 counting
+  (probe events >= 2) and under the class-1 counting (the object's own delta run to a source included), and the room readout with the F
+  sender. For each, the pooled negative integral fraction of L_F over the valid sets (N_NN = 512 draws per slot / patch) minus a
+  permuted-value noise floor must be <= 0.01.
+- Outcome (first match): C_NOT_EVALUABLE / C_REGRESSION / C_SUFFICIENT (F adequate on both loss ROIs and the non-negativity rule holds
+  for both families -> Stage D with F) / C_NONNEG_FAIL / C_PARTIAL / C_INSUFFICIENT.
+- Pre-freeze changes (all in `protocol/oi123a_c_dev_notes.json`): an independent code review found that the first-draft weight 1 + 12
+  sum (u - 1/2)(r - 1/2) is not zero-mean on partially valid slots (validity rejection; about +25 % for a constant field on the sphere's
+  grazing ring) and that the non-negativity input lacked the class-1 convention and the room readout; both were fixed (valid-set
+  moments; three-part rule), tests TC1 (iii) / TC6 / TC7 were added, and a second review found no blocking issue. The second development
+  pass (development seeds, not evidence) showed the object class-1 part above the non-negativity threshold (excess 0.043 sphere, 0.039
+  lens) and the sphere floor caustic with F at 0.171 (ECRO 0.259); the threshold and rules were not changed.
+
+## 7 Stage C Measurement (frozen outcome C_INSUFFICIENT; freeze 3bbd1a61)
+
+Run: 152 / 152 probe passes and 41 non-negativity jobs on the local RTX 5080 (2026-12-09 03:32–05:37; median 185 s per probe pass),
+focused tests 37 / 37 on development data before any evidence, exact-probe contract ok, no missing workload, read exhaustion max 3.5e-5,
+no sender-entry exhaustion. Record `results/oi123a/primary/C/stageC.json`.
+
+| ROI (HIGH) | ECRO | F | F sender only (FS) | F readout only (FR) | F spatial dims (Fsp) | F angular dims (Fang) | R (sel) | uniform fine |
+|---|---|---|---|---|---|---|---|---|
+| sphere ZC floor caustic (loss ROI) | 0.425 | 0.226 INADEQUATE | 0.226 | 0.001 | 0.239 | 0.407 | 0.098 | 0.035 |
+| lens VTLL through-focal (loss ROI) | 0.607 | 0.267 INADEQUATE | 0.240 | 0.165 | 0.485 | 0.293 | 0.027 | 0.025 |
+| sphere ZC receiver (descriptive) | 0.276 | 0.133 | 0.133 | 0.000 | 0.141 | 0.264 | 0.099 | 0.018 |
+| lens VTLL annulus (descriptive) | 0.129 | 0.048 | 0.052 | 0.004 | 0.114 | 0.059 | 0.064 | 0.003 |
+| lens VTLL object (descriptive) | 0.568 | 0.297 | 0.249 | 0.233 | 0.473 | 0.316 | 0.049 | 0.048 |
+
+(SE <= 0.002 on the loss ROIs. FS / FR make the other table exact; Fsp / Fang keep the F readout term.)
+
+- Paired contrasts on the loss ROIs: gain over ECRO 0.199 ± 0.001 (sphere), 0.340 ± 0.002 (lens); F minus R −0.128 ± 0.001 / −0.240 ±
+  0.002 (F worse than R on the same reads).
+- Controls (sphere / lens receivers, opaque floor) adequate for every arm; no regression.
+- Non-negativity (luminance; pooled over 16 sphere / 25 lens workloads): object sender, class-2 counting: negative fraction 0.0080 /
+  0.0021 (excess over the floor 0.0075 / 0.0020, holds); object sender, class-1 counting: 0.0456 / 0.0361 (excess 0.0435 / 0.0350,
+  **fails**); room readout: excess 0.0002 / 0.0000 (holds). No slot lacked a term (valid fraction >= 0.63; 1,100 / 2,048 sphere and
+  1,779 / 4,608 lens slots are partially valid).
+- State: F stores 5x the ECRO object table and 3x the room table (median 4.56x total), plus 14 geometry-only floats per object slot for
+  the valid-set moments (8.2x total with them). Oracle probe cost per arm (median per pass, not a deployed runtime): c1_F 23.2 s vs
+  c1_base 20.1 s; c2_F 16.7 s includes the one-time moment table (about 10–16 s per scene).
+- By the frozen rule the outcome is C_INSUFFICIENT (F adequate on no loss ROI). The non-negativity rule would also have failed.
+
+Observation: the first-order term removes about half of the ECRO error on both loss ROIs. On the sphere the gain comes from the spatial
+sender coordinates, on the lens mainly from the angular ones and from the readout term, matching the Stage A attribution. It stays well
+above the selective refinement R and the uniform fine tiers. The rendered F images carry visible per-read signed-weight noise; the
+debiased metric removes that variance, so the residual reported here is bias. The class-1 sender convention, which includes the
+object's own delta run to a source, holds the sharpest structure and is where the linear term most often goes negative.
+
+## 8 Answers to the brief's questions (oracle level: exact source, exact local transport)
+
+- **What caused the WL123 output loss?** Sphere floor caustic: the object sender table only (readout part 0.000), mainly its spatial
+  resolution (S1 0.406, A1 0.131). Lens through-focal: the room readout (0.414) and the sender (0.508, mainly angular), adding up.
+- **Could existing ECRO refinement resolve it?** Lens: yes at oracle level — selective two-tier refinement R reaches 0.027 with a
+  median 0.08 of the uniform fine output state (about 300x the ECRO output tables). Sphere: not with the tested selection — R leaves
+  0.096; the same fine tier on every slot reaches 0.033 (about 4096x the ECRO sender table).
+- **Did a functional extension add utility?** No measurable utility over refinement: F (5x / 3x state) halves the ECRO error but is
+  worse than R on both loss ROIs and its class-1 sender part fails non-negativity.
+- **Did the added information reach the intermediate transport?** Yes in the oracle: R and F both act through the class-1 entry re-draw
+  (the walk continues from the refined / weighted sender sample) and through the readout; the sender-only and readout-only arms show
+  each part's effect separately (Stage B selS / selR, Stage C FS / FR).
+- **How much of ECRO's learned / execution assets can be preserved?** Unmeasured. Every arm used exact tables; Stage D (practical source,
+  EXC realisations, checkpoint / generator preservation) was not reached. Learned integration is unverified.
+- **Actual added cost?** Measured as output state only: R about 300x the ECRO output tables (lens adequate), uniform fine tiers 4096x
+  sender / 64x room (both adequate), F 4.6x (8.2x with moments; not adequate). Runtime of a deployed candidate is unmeasured; the oracle
+  probe timings are not deployment costs.
+- **Minor integration issue or representation-level redesign?** Not decided by this evidence (see §9).
+
+## 9 Architecture Verdict and completion class
+
+Verdict at oracle level: no bounded modification tested here resolves both loss ROIs. The lens through-focal loss is resolved by
+selective output refinement at about 300x the ECRO output state; the sphere floor caustic needs the fine sender tier outside the
+light-flux mask, and the one functional candidate does not reach tolerance. Nothing is adopted; ECRO's canonical architecture is
+unchanged.
+
+Completion class (brief): **D** — the batch question cannot be answered yes or no from this evidence, and the gaps are specific:
+(i) for the sphere, which sender slots need the fine tier is not identified by the light-traced direct-flux mask (selection loss
+0.063); whether any ECRO-available selection reaches tolerance at bounded state is unmeasured; (ii) for every candidate, practical
+source acquisition, EXC transmission and learned / checkpoint-preserving integration are unmeasured; (iii) whether about 300x output
+state (the only adequate selective configuration) counts as a practical trade-off is a decision the evidence does not make. The facts
+that bear on class C are recorded above: the only configurations adequate on the sphere are uniform fine sender tiers (4096x).
+
+## 10 Reproducibility
+
+- Code: `experiments/ecro_oi123a/` at the freezes 10fb0fc9 (+ amendment 5542b315), 4db98195, 3bbd1a61; protocols
+  `protocol/oi123a.json`, `oi123a_b.json`, `oi123a_c.json` (code hashes; `make_protocol*.py check` passes) with development notes.
+- Chains: `chain123a.sh`, `chainB123a.sh`, `chainC123a.sh` (each: hash check, focused tests on development data, probe jobs, analysis),
+  NPAR 4 on the local RTX 5080, Mitsuba / Dr.Jit 0.4.6 and torch 2.8 cu128 in `external/8dna26/.venv-cu128`.
+- Seeds: listed in the job docstrings (bases: Stage A cam 72 / probe 73; Stage B cam 82 / probe 83 / mask 84; Stage C cam 92 / probe
+  93 / nonneg 94); development passes use the SI123A_DEV prefix.
+- Raw data: `results/oi123a/primary` and `results/oi123a/dev` in worktree d01 (gitignored), kept.
+- Reviewer package: `evaluation/123A/` (index.html, index.pdf, manifest.json with sha256; figures from figA / figB / figC123a.py with
+  one residual scale 1.9812, package123a.py).
+
+## 11 Unresolved questions
+
+- Which ECRO-available information identifies the sphere sender slots whose fine tier matters (they lie outside the direct-flux mask)?
+- Do R's lens gains survive practical source acquisition and finite EXC realisations, and can a learned ECRO generator produce the
+  refined tables while keeping its checkpoint?
+- What runtime does a refined (or functional) output table add in a deployed ECRO execution?

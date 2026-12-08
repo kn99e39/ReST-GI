@@ -1,0 +1,202 @@
+{
+ "batch": "WL123A: ECRO Output Information Preservation",
+ "machine": "local RTX 5080 16 GB, owner placement",
+ "code_commits": "Stage A freeze 10fb0fc9, amendment 1 5542b315; Stage B freeze 4db98195; Stage C freeze 3bbd1a61 (branch ecro_dielectric, worktree d01, not pushed)",
+ "raw_root": "results/oi123a/primary (worktree d01, gitignored)",
+ "figure_scripts": "experiments/ecro_oi123a/figA123a.py, figB123a.py, figC123a.py (presentation only), WL123A_RES_SCALE=1.9812",
+ "residual_scale_all_render_figures": 1.9812,
+ "render_figure_index": {
+  "A": {
+   "workloads": {
+    "S_ZC": "S128",
+    "S_V0": "S134",
+    "L_VTLL": "L132",
+    "L_V0": "L141"
+   },
+   "residual_p99_in_roi": {
+    "stageA_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_output_arms_and_residual.png": 0.5593682282414123,
+    "stageA_glass_sphere_room_view_HIGH_render_reference_vs_output_arms_and_residual.png": 0.040758011626652074,
+    "stageA_lens_through_lens_view_HIGH_render_reference_vs_output_arms_and_residual.png": 1.8185839583476375,
+    "stageA_lens_room_view_HIGH_render_reference_vs_output_arms_and_residual.png": 0.03713655099272728
+   },
+   "residual_scale_all": 1.9812
+  },
+  "B": {
+   "workloads": {
+    "S_ZC": "S128",
+    "S_V0": "S134",
+    "L_VTLL": "L132",
+    "L_V0": "L141"
+   },
+   "residual_p99_in_roi": {
+    "stageB_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_arms_and_residual.png": 0.48298802990737955,
+    "stageB_glass_sphere_room_view_HIGH_render_reference_vs_arms_and_residual.png": 0.03875780637334785,
+    "stageB_lens_through_lens_view_HIGH_render_reference_vs_arms_and_residual.png": 1.8157409598429994,
+    "stageB_lens_room_view_HIGH_render_reference_vs_arms_and_residual.png": 0.034440544962611355
+   },
+   "residual_scale_all": 1.9812
+  },
+  "C": {
+   "workloads": {
+    "S_ZC": "S128",
+    "S_V0": "S134",
+    "L_VTLL": "L132",
+    "L_V0": "L141"
+   },
+   "residual_p99_in_roi": {
+    "stageC_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_arms_and_residual.png": 0.5004637457193634,
+    "stageC_glass_sphere_room_view_HIGH_render_reference_vs_arms_and_residual.png": 0.05524010886652226,
+    "stageC_lens_through_lens_view_HIGH_render_reference_vs_arms_and_residual.png": 1.9811724543571467,
+    "stageC_lens_room_view_HIGH_render_reference_vs_arms_and_residual.png": 0.04984026395686669
+   },
+   "residual_scale_all": 1.9812
+  }
+ },
+ "review_copies": [
+  {
+   "file": "stageA_results_frozen_analysis.json",
+   "from": "results/oi123a/primary/A/stageA.json",
+   "sha256": "abd19c88f61118dd51e74cad74aa8d94a8f7b88c4c5d60a6287bc96e81fc443c"
+  },
+  {
+   "file": "stageB_results_frozen_analysis.json",
+   "from": "results/oi123a/primary/B/stageB.json",
+   "sha256": "a4862a53f53665a96572b6707b76f68e53b3d07478d3356ee2e4c43a7dafa129"
+  },
+  {
+   "file": "stageC_results_frozen_analysis.json",
+   "from": "results/oi123a/primary/C/stageC.json",
+   "sha256": "5bca12fc885901cc48c16558f62aa282e14eaba13035facc01e6bcb239d83c86"
+  },
+  {
+   "file": "stageA_chain_status_local_5080.txt",
+   "from": "results/oi123a/primary/chainA.status",
+   "sha256": "8d40e41f8df0aff8ecdf204398873809df90e134a8b6620ffa8c909dfc588a9f"
+  },
+  {
+   "file": "stageB_chain_status_local_5080.txt",
+   "from": "results/oi123a/primary/chainB.status",
+   "sha256": "5c5891c67ba83989121dec653ef25b8927261dbb972edd5f2c793d4400bb461c"
+  },
+  {
+   "file": "stageC_chain_status_local_5080.txt",
+   "from": "results/oi123a/primary/chainC.status",
+   "sha256": "8b3984b72fb8ed2c6e33e6fc4401508460fce800afed8aa758bdcac29ed25a0a"
+  },
+  {
+   "file": "protocol_stageA_oi123a.json",
+   "from": "experiments/ecro_oi123a/protocol/oi123a.json",
+   "sha256": "f027bc979cd93f8316e4b00df4eb02bd8a5d0ae3976f72e4dc1840f882548dfb"
+  },
+  {
+   "file": "protocol_stageB_oi123a_b.json",
+   "from": "experiments/ecro_oi123a/protocol/oi123a_b.json",
+   "sha256": "50d893984126cb6db1e163259fc9830cb6bfda7d7778ad96e449015bb1f4ed1c"
+  },
+  {
+   "file": "protocol_stageC_oi123a_c.json",
+   "from": "experiments/ecro_oi123a/protocol/oi123a_c.json",
+   "sha256": "a48bcc2b7b5a37607af8a2fe71ecf3f10bbc3f8eb2d94cc789104fc0939e8a0a"
+  }
+ ],
+ "figures": [
+  {
+   "file": "stageA_HIGH_error_vs_output_table_resolution_ladders.png",
+   "from": "figA_final/stageA_HIGH_error_vs_output_table_resolution_ladders.png (figA123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "8f35d4cfd32700327238ce8cadd358c2cf0a27eebfbf4f3bda27d3306c5123fe"
+  },
+  {
+   "file": "stageA_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_output_arms_and_residual.png",
+   "from": "figA_final/stageA_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_output_arms_and_residual.png (figA123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "5cb6400b13f2ad465e73894dfdb3b379fb8fd51a7763e9e342a648aa35696bea"
+  },
+  {
+   "file": "stageA_glass_sphere_room_view_HIGH_render_reference_vs_output_arms_and_residual.png",
+   "from": "figA_final/stageA_glass_sphere_room_view_HIGH_render_reference_vs_output_arms_and_residual.png (figA123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "c2c45be1890ca0463830b411b3567d3f29386482dc766b90e0c6f9630c6440d3"
+  },
+  {
+   "file": "stageA_lens_through_lens_view_HIGH_render_reference_vs_output_arms_and_residual.png",
+   "from": "figA_final/stageA_lens_through_lens_view_HIGH_render_reference_vs_output_arms_and_residual.png (figA123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "bab8e1864f3b3e6f8cbf004d0f96a763d5ad3fbded09be14471f354f205da227"
+  },
+  {
+   "file": "stageA_lens_room_view_HIGH_render_reference_vs_output_arms_and_residual.png",
+   "from": "figA_final/stageA_lens_room_view_HIGH_render_reference_vs_output_arms_and_residual.png (figA123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "01434fb77a8017503998f7e8c36f778726fcf3411829692ccd3e6c6f7aa11707"
+  },
+  {
+   "file": "stageB_HIGH_error_by_arm_bars.png",
+   "from": "figB_final/stageB_HIGH_error_by_arm_bars.png (figB123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "e207acf1a196aebfb8df1c66de47c9f3d30c228e23b7c7a0dc0329df5aa1808e"
+  },
+  {
+   "file": "stageB_complete_image_error_by_arm_bars.png",
+   "from": "figB_final/stageB_complete_image_error_by_arm_bars.png (figB123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "0fd53e34ee5f5b930db3366b92c0ce8d450eaa59e77eab0095d400d8d2591d0d"
+  },
+  {
+   "file": "stageB_output_state_size_by_arm.png",
+   "from": "figB_final/stageB_output_state_size_by_arm.png (figB123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "a031eafef6b895503a0daeecb9d5b0323ddc10e96031301086cc0489e4adf08a"
+  },
+  {
+   "file": "stageB_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figB_final/stageB_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_arms_and_residual.png (figB123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "b6c2a89686b9bb3c32b35574722d83769398f9cfecf6bdd9b6e725923d0f7f73"
+  },
+  {
+   "file": "stageB_glass_sphere_room_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figB_final/stageB_glass_sphere_room_view_HIGH_render_reference_vs_arms_and_residual.png (figB123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "4c92a7732686c05895007721ed51235604228696d43108c4cfa87bf631988210"
+  },
+  {
+   "file": "stageB_lens_through_lens_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figB_final/stageB_lens_through_lens_view_HIGH_render_reference_vs_arms_and_residual.png (figB123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "f2084594a249e0a36ebc5cada1343a107ef72c33fa91f186d3283c3e41bd33bf"
+  },
+  {
+   "file": "stageB_lens_room_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figB_final/stageB_lens_room_view_HIGH_render_reference_vs_arms_and_residual.png (figB123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "6500565ba8bb68ca3c56a7d23ae20e3855f7fcaeecb3e7d571d8f05c92c28757"
+  },
+  {
+   "file": "stageC_HIGH_error_by_arm_bars.png",
+   "from": "figC_final/stageC_HIGH_error_by_arm_bars.png (figC123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "09df3ac7fef198db6482e1e758b436b169841933bf591519f3c7d391acd611db"
+  },
+  {
+   "file": "stageC_complete_image_error_by_arm_bars.png",
+   "from": "figC_final/stageC_complete_image_error_by_arm_bars.png (figC123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "9c8f5df20a3ccb23548376cb0bb29199e15d40929e157b548ae611787b6893df"
+  },
+  {
+   "file": "stageC_nonnegativity_excess_by_part.png",
+   "from": "figC_final/stageC_nonnegativity_excess_by_part.png (figC123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "b3c4d971403450ff778b2db172cae2f1ad7753925fd400a9bdaff4300eddb96d"
+  },
+  {
+   "file": "stageC_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figC_final/stageC_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_arms_and_residual.png (figC123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "280e96963171b29a275f93d556a23d386a8c62bcb49eb39642817d544bf70ce6"
+  },
+  {
+   "file": "stageC_glass_sphere_room_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figC_final/stageC_glass_sphere_room_view_HIGH_render_reference_vs_arms_and_residual.png (figC123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "88fb01a4a96c934c1b8f609228680d582104e8a134f389279c9a8b5ea9248d9d"
+  },
+  {
+   "file": "stageC_lens_through_lens_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figC_final/stageC_lens_through_lens_view_HIGH_render_reference_vs_arms_and_residual.png (figC123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "6c6dfef8ca0030585c46fe7358093b85155453cbf09db5da6baa69573a958269"
+  },
+  {
+   "file": "stageC_lens_room_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figC_final/stageC_lens_room_view_HIGH_render_reference_vs_arms_and_residual.png (figC123a.py, WL123A_RES_SCALE=1.9812)",
+   "sha256": "eadd27b8cf86839f504f664509db6d73553655847fbc5cbeb42c9e88d8fa5b8f"
+  }
+ ],
+ "note": "Presentation only; no decision reads this folder. Development runs are not evidence.",
+ "index_html_sha256": "67129013471366550fa255190f80548feb6bd760e4b5a90d72c1f07d82b55bde",
+ "index_pdf_sha256": "69e8a3b98edff9716db3bc2e4204f57d1f9eb0cf4446dc0ab4a3a19417feb5e9"
+}

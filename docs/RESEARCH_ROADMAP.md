@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-08 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 completed, frozen Stage B outcome STOP_OUTPUT_DOMINANT; WL123A authorised, in progress). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-09 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 completed, frozen Stage B outcome STOP_OUTPUT_DOMINANT; WL123A completed, completion class D). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -121,7 +121,15 @@ of the existing ECRO representation, preserving its learned assets, with a pract
 loss (sender spatial / angular / joint resolution, receiver readout, interactions) with an exact source; Stage B applies the minimal
 ECRO-compatible refinement; Stage C (one additive sub-cell candidate consumed by the intermediate transport) only if B is insufficient
 and evidence supports it; Stage D checks practical source, EXC transmission, checkpoint preservation and cost for the best single
-candidate. WL123 tolerances kept. No new architecture, main-branch change, adoption or successor. Status: in progress.
+candidate. WL123 tolerances kept. No new architecture, main-branch change, adoption or successor. **Completed 2026-12-09
+(completion class D).** Oracle level (exact source, exact local transport). Stage A: A_PARTIAL — the sphere floor-caustic loss is the
+object sender table, mainly spatial; the through-lens focal loss is the room readout plus the sender, mainly angular. Stage B:
+B_PARTIAL — selective two-tier output refinement reaches 0.027 through the lens at about 300x the ECRO output state (0.08 of uniform
+fine); on the sphere caustic it leaves 0.096, while the fine sender tier on every slot (4096x) reaches 0.033. Stage C: C_INSUFFICIENT —
+one first-order sub-slot term (4.6x state) halves the ECRO error (0.226 / 0.267) but is worse than the refinement and fails
+non-negativity in its class-1 sender part. Stage D was not reached; practical source, EXC and learned integration are unmeasured.
+Nothing is adopted; no successor is authorised; the owner decides at this boundary. Results and scope:
+[WL123A](worklogs/123A_WORKLOG_ECRO_OUTPUT_INFORMATION_PRESERVATION.md).
 
 ## Current decision boundary
 
