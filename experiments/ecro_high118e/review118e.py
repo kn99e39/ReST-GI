@@ -20,6 +20,10 @@ def sha(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def copy_text(source, destination):
+    destination.write_text(source.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+
+
 def authenticate():
     baseline = "7a352139771480791fb00828ecf3ee8c59f34237"
     audit = {"baseline": baseline, "reviewer_manifests": {}, "historical_commits": {}, "native_inputs": {}}
@@ -237,7 +241,7 @@ def write_index(folder, selected, static_gate):
                         f"<figcaption>{html.escape(description)}</figcaption></figure>")
     doc = ("<!doctype html><html lang='en'><meta charset='utf-8'><meta name='viewport' content='width=device-width'>"
            f"<title>WL118E reviewer package</title><style>{css}</style><body>{''.join(body)}</body></html>")
-    (folder / "index.html").write_text(doc, encoding="utf-8")
+    (folder / "index.html").write_text(doc, encoding="utf-8", newline="\n")
 
 
 def main():
@@ -249,12 +253,12 @@ def main():
     cfg = args.parse_args()
     cfg.out.mkdir(parents=True, exist_ok=True)
     audit = authenticate()
-    (cfg.out / "authentication.json").write_text(json.dumps(audit, indent=2))
+    (cfg.out / "authentication.json").write_text(json.dumps(audit, indent=2), newline="\n")
     summary = json.loads((cfg.analysis / "summary.json").read_text())
-    shutil.copyfile(cfg.analysis / "summary.json", cfg.out / "stage_a_128spp.json")
+    copy_text(cfg.analysis / "summary.json", cfg.out / "stage_a_128spp.json")
     ext = json.loads((cfg.extension / "summary.json").read_text()) if cfg.extension else {}
     if ext:
-        shutil.copyfile(cfg.extension / "summary.json", cfg.out / "stage_a_512spp.json")
+        copy_text(cfg.extension / "summary.json", cfg.out / "stage_a_512spp.json")
     provenance = {}
     selected = {}
     cases = []
@@ -281,11 +285,11 @@ def main():
     if cfg.candidate:
         decision = cfg.candidate / "static_gate.json"
         static_gate = json.loads(decision.read_text())
-        shutil.copyfile(decision, cfg.out / "stage_c_static_gate.json")
+        copy_text(decision, cfg.out / "stage_c_static_gate.json")
         for name in ("contract_tests.json", "server_evidence.json"):
             source = cfg.candidate / name
             if source.is_file():
-                shutil.copyfile(source, cfg.out / f"stage_c_{name}")
+                copy_text(source, cfg.out / f"stage_c_{name}")
         for scene, name in (("bmw", "BMW27"), ("lr3", "Living Room 3")):
             src = cfg.candidate / scene / "raw_average.npz"
             with np.load(src) as buffers:
@@ -300,19 +304,19 @@ def main():
     for scene in ("bmw", "lr3"):
         src = cfg.analysis.parent / scene / "crossed_states.json"
         if src.is_file():
-            shutil.copyfile(src, cfg.out / f"{scene}_crossed_states.json")
+            copy_text(src, cfg.out / f"{scene}_crossed_states.json")
     for data, scene, spp, name, info in cases:
         figures(data, cfg.out, scene, spp, name, info, error_white)
     for raw, scene, name in candidate_cases:
         candidate_figures(raw, cfg.out, scene, name, error_white)
     write_index(cfg.out, selected, static_gate)
     for protocol in (ROOT / "experiments/ecro_high118e/protocol").glob("*.json"):
-        shutil.copyfile(protocol, cfg.out / protocol.name)
+        copy_text(protocol, cfg.out / protocol.name)
     manifest = dict(worklog="docs/worklogs/118E_WORKLOG_HIGH_REPRESENTATION_READOUT_FIDELITY.md",
                     shared_high_error_max=error_white, error_display="asinh(1000*x/M) / asinh(1000)",
                     sources=provenance, files={p.name: sha(p) for p in sorted(cfg.out.iterdir())
                                               if p.is_file() and p.name != "manifest.json"})
-    (cfg.out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (cfg.out / "manifest.json").write_text(json.dumps(manifest, indent=2), newline="\n")
 
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@ def main():
         contents["files"][args.pdf.name] = sha(args.pdf)
         for name, expected in contents["files"].items():
             assert sha(args.manifest.parent / name) == expected, name
-        args.manifest.write_text(json.dumps(contents, indent=2))
+        args.manifest.write_text(json.dumps(contents, indent=2), newline="\n")
     print(f"Verified {len(notes) + 1} pages and all figure captions. Page renders are ready for visual review.")
 
 
