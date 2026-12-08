@@ -1,0 +1,249 @@
+{
+ "batch": "WL123A ECRO output information preservation, Stage B: one minimal ECRO-compatible refinement (selective two-tier refinement of the existing output tables), entered through the frozen Stage A outcome A_PARTIAL (protocol oi123a.json, freeze 10fb0fc9, amendment 1 5542b315; results/oi123a/primary/A/stageA.json)",
+ "branch": "ecro_dielectric (worktree d01)",
+ "machine": "local RTX 5080 (owner placement 2026-12-08)",
+ "stage A evidence used for the design": {
+  "S_ZC:floor_caustic": "e_out 0.425 = sender only (readout 0.000); sender spatial S1 0.406 >> angular A1 0.131; adequate only with SA8m64 (R1 / R8: 0.049 +- 0.001, at the margin)",
+  "L_VTLL:through_focal": "e_out 0.607; readout alone 0.414, sender alone 0.508 (angular A1 0.473 >> spatial S1 0.094); R8 alone 0.037, SA8m64 alone 0.032; combined (R8, SA8m64) 0.057 INADEQUATE: no adequate finite combination",
+  "outcome": "A_PARTIAL (out_loss: S_ZC floor_caustic, L_VTLL through_focal; feasible: S_ZC floor_caustic)"
+ },
+ "candidate R": {
+  "definition": "WL123A Stage B jobs (one job per call; atomic outputs; existing outputs skipped). ROOT as Stage A (wl119a/, lens_cache/).\n\n  python jobsB123a.py ROOT probe WL VIEW K SPP    selection masks (caustic_flux) + camera pass + the Stage B arms with the EXACT source\n                                                  -> B/prB_<WL>_<VIEW>_s<K>.npz\n\nCandidate R (selective two-tier refinement of the existing ECRO output tables; decided after Stage A, before any Stage B evidence):\n  selection input  tracerB123a.caustic_flux (light-traced direct-source flux through the object: per ECRO slot at the exits, per 25 cm\n                   room patch at the first room hit), N_PHOT photons, seed base 84 (one realisation per workload, shared by both camera\n                   seeds);\n  selection rule   coverage_mask of the squared flux density at Q: object slots w = (f / A_cell)^2 x A_cell (A_cell: area of the slot's\n                   level-1 cell; the 64 bins of a cell have equal solid angle; the sphere cells are equal-area), room patches\n                   w = (f / area)^2 x area; the smallest set holding Q of sum w;\n  realised table   tracerB123a.realised_fine: the fine entries whose domain meets a flagged slot (fine sub-bins are taken in the fine\n                   cell's frame and can straddle ECRO slots), for FINE and FINE0; their count enters the state (analyzeB123a);\n  fine tiers       object: FINE[family] (SA16m16 sphere, SA4m256 lens: the 4096-sub-slot block (= the SA8m64 block) with the smallest\n                   predicted quadrature error eps_S(l)^2 + eps_A(m)^2 from the Stage A single-factor ladders, one geometric extrapolation\n                   step beyond the tested range; see the protocol); room: R16 (16 x 16 sub-cells, one step beyond the tested R8);\n  coarse tier      the ECRO tables (SA1m1, R1).\nArms (class 1 'c1_<arm>', class 2 'c2_<arm>'):\n  ref   (pt1, exact sender) / c2 pt                  the exact output (reference);\n  base  (R1, SA1m1)                                  the ECRO output chain (Stage A (R1, SA1m1));\n  sel   (R1 / R16 by room mask, SA1m1 / FINE by slot mask)       candidate R;\n  sel0  (R1 / R8, SA1m1 / SA8m64) with the same masks            selective at the Stage A tested maxima (control);\n  uni   (R16 uniform, FINE uniform)                               the candidate's fine tiers everywhere (selection-loss control);\n  selS  (pt1, selective sender) / c2 sel             sender part of R alone;      selR (selective room, exact sender) / c2 pt;\n  uniS  (pt1, FINE uniform) / c2 uni;                uniR (R16 uniform, exact sender) / c2 pt.\nSeeds: 1230000000 + base * 1e6 + (crc32(key) % 997) * 1000 + camera seed index, bases cam 82, probe 83, mask 84 (key '<WL>|<VIEW>';\nmask key '<WL>'); $SI123A_DEV prefixes the key in development passes.",
+  "selection rule (why)": "the WL123 / Stage A losses sit where the direct source is concentrated by the dielectric (floor caustic, through-lens focal spot); the relative-L2 error of a coarse table entry grows with the squared intensity of the structure it averages, so entries are ranked by squared flux density of the light-traced direct-source flux (object exits; first room hit) and the smallest set holding Q = 0.999 of it is refined. Development mask sizes (training lights 0-2, before the freeze): sphere ~140-190 of 2048 ECRO slots, 2-6 of 576 room patches; lens ~385 of 4608 slots, 130-160 room patches. Plain flux coverage (q 0.99) was inspected first and rejected before any Stage B error was measured: it flagged 74 % of the room patches on the sphere (smooth Fresnel-reflected light)",
+  "fine tier rule (why)": "block of 4096 sub-slots per flagged ECRO slot (= the Stage A finest tested block SA8m64); (l, m) on l^2 m = 4096 minimising the predicted eps_S(l)^2 + eps_A(m)^2 from the Stage A single-factor ladders (sphere: class-2 S / A ladders of S_ZC floor_caustic; lens: class-1 pt ladders of L_VTLL through_focal), one geometric extrapolation step (last tested ratio) beyond the tested range. Sphere: (8, 64) 0.049, (16, 16) 0.028, (32, 4) 0.060 -> SA16m16; lens: (8, 64) 0.026, (4, 256) 0.012, (2, 1024) 0.028 -> SA4m256. Room: R16 (readout ladder 0.414 / 0.176 / 0.088 / 0.037 -> ~0.016)",
+  "state": "selective = ECRO entries of the unflagged slots + the realised fine entries (every fine entry whose domain meets a flagged ECRO slot: the fine angular sub-bins are taken in the fine cell frame and straddle ECRO bins, so the table is larger than one 4096 block per flagged slot; development 1.07x (lens) to 1.27x (sphere) the nominal count) + a flag per ECRO slot; room: one 16 x 16 block per flagged patch (room sub-cells nest) + a flag per patch (analysis docstring); masks depend on the source (per light) and the geometry; for a fixed mask every arm is linear in the source (TB5)"
+ },
+ "arms": [
+  "ref",
+  "base",
+  "sel",
+  "sel0",
+  "uni",
+  "selS",
+  "selR",
+  "uniS",
+  "uniR"
+ ],
+ "class-2 arm of each HIGH arm": {
+  "ref": "ref",
+  "base": "base",
+  "sel": "sel",
+  "sel0": "sel0",
+  "uni": "uni",
+  "selS": "sel",
+  "selR": "ref",
+  "uniS": "uni",
+  "uniR": "ref"
+ },
+ "fine tiers": {
+  "object": {
+   "S": [
+    "SA",
+    16,
+    16
+   ],
+   "L": [
+    "SA",
+    4,
+    256
+   ],
+   "O": [
+    "SA",
+    16,
+    16
+   ]
+  },
+  "object control": [
+   "SA",
+   8,
+   64
+  ],
+  "room": 16,
+  "room control": 8
+ },
+ "photons per mask": 16777216,
+ "Q": 0.999,
+ "tracer (docstring)": "WL123A Stage B tracer: selective (two-tier) refinement of the existing ECRO output tables, realised as oracle probe averages with the\nexact source and exact local transport (the Stage A probe machinery, tracer123a, unchanged).\n\n  * object outgoing table (class-2 reads and the class-1 sender re-draw): self.OSEL = {'mask': per level-1 ECRO slot (cell x 64 bins)\n    0 / 1, 'coarse': (mode, level, m), 'fine': (mode, level, m)}: a read / entry whose ECRO slot (level 1, m 1: tracer123.Ctx.slot of\n    the point and its outgoing direction) is flagged uses the fine spec, every other one the coarse spec (both drawn from the same\n    uniforms; the fine table refines the flagged ECRO slot only: the ECRO layout plus one refined block per flagged slot);\n  * room readout (class-1 reads): self.RSEL = {'mask': per stationary-rectangle patch (25 cm) 0 / 1, 'coarse': L, 'fine': L}: the read's\n    patch selects its sub-cell level;\n  * caustic_flux(): the selection input. Light tracing from the workload's spherical area lights (tracer_b.floor_photons sampling:\n    uniform points on the light sphere, cosine directions, flux L pi area / n) through delta interactions with the dielectric object\n    only (Fresnel-sampled, importance mode); every exit from the object deposits its flux at the exit's ECRO slot (exit point, outgoing\n    direction; level 1, m 1); the first non-object hit after an object interaction deposits at its stationary-rectangle patch (25 cm)\n    and ends the photon. This is the direct-source part of the object's outgoing table (in ECRO terms EXC x G_S, the part the ECRO source\n    recipe acquires) and its first room footprint (ER geometry coupling), evaluated exactly (oracle selection input);\n  * masks(): the smallest set of ECRO slots (room patches) holding a fraction q of the deposited flux (ties broken by index).\n  * sphere cell frames at levels outside common_b.SPH_LEVELS (e.g. 16) by the common_b.Layout._rebuild_sphere formula;\n  * realised_fine(): the fine tier's angular sub-bins are taken in the frame of the fine (level-l) cell, the ECRO bins in the frame of\n    the level-1 cell, so a fine entry can straddle ECRO slots (spatial cells nest, angular bins do not). The storable table of the\n    selective arm is therefore every fine entry whose domain meets a flagged ECRO slot (a read in a flagged slot always uses such an\n    entry); realised_fine() returns that set, evaluated on a deterministic direction grid per fine cell (s x s directions per fine\n    sub-bin plus the band down to z = zmin below the fine-frame horizon, which the clamped ring binning maps to ring 0; the level-1 slot\n    of a direction depends only on the parent cell and its frame). Used for the state count (code review before the freeze).\nWith OSEL / RSEL None the tracer is tracer123a (Stage A). Nothing of tracer123a / WL123 is modified.",
+ "analysis (docstring)": "WL123A Stage B analysis (CPU): candidate R (selective two-tier refinement of the ECRO output tables) with the EXACT source.\n  python analyzeB123a.py ROOT PLAN.json  -> ROOT/B/stageB.json\n\nMetric: the Stage A metric (analyzeD_b debiased block metric, two camera seeds, launch jackknife, parts pooled; paired differences with\nthe paired launch jackknife; three-state verdict at tol 0.05). Reference: the exact probes (c1_ref + c2_ref).\nCombined HIGH arm X = c1_X + c2_<C2_OF[X]> (jobsB123a: sel / sel0 / uni / base with their own class-2 arm; selS with c2_sel; selR / uniR\nwith the exact class 2; uniS with c2_uni). Estimands c1 / c2 / high / img as Stage A.\nQuantities per ROI: e_<X>; d_gain = e_base - e_sel; d_mask = e_sel - e_uni (selection loss); d_tier = e_sel0 - e_sel (finer tiers\nbeyond the Stage A maxima); d_snd_only = e_base - e_selS... (paired, with CI).\nState (per workload, floats; descriptive and the cost rule): object table base n_slots1 x 3; selective (n_slots1 - n_flag) x 3 +\nn_fine_realised x 3 + n_slots1 (flag / index), n_fine_realised = the fine entries whose domain meets a flagged ECRO slot\n(tracerB123a.realised_fine: the fine sub-bins are taken in the fine cell's frame and straddle ECRO slots, so the realisable table is\nlarger than n_flag x B, B = l^2 m = 4096; the nominal n_flag x B count is reported as obj_sel_nominal); uniform n_slots1 x B x 3; room\nbase NR x 3; selective (NR - n_flag + n_flag x L^2) x 3 + NR (room sub-cells nest); uniform NR x L^2 x 3 (L = 16).\nd_gain_snd (base vs selS) and d_gain_room (base vs selR) change one factor to selective and make the other exact: descriptive\ncontrasts, not single-factor attributions (d_mask_snd / d_mask_room hold the other factor exact on both sides).",
+ "tests": "WL123A Stage B focused tests (development workloads S0 ZC, L1 VTLL: training lights, development seeds; no held-out evidence).\n\n  python testB123a.py ROOT OUT.json\n\nTB1 reduction: with all-zero masks the selective arms equal the ECRO arms (c1 (R1, SA1m1), c2 SA1m1); with all-one masks they equal the\n    uniform fine arms (c1 (R16, FINE), c2 FINE); same reads and seeds; max abs image difference <= 1e-5 of the image maximum.\nTB2 address at the new tiers: the test123a TA2 / TA3 checks for FINE[family] (SA16m16 sphere, SA4m256 lens) and room L = 16 (float32\n    boundary ties within 1e-4 of an edge reported, not counted); the sphere level-16 frames come from the common_b.Layout formula: the\n    same formula reproduces the Layout frame tables at levels 1, 2, 4, 8 (max abs <= 1e-6).\nTB3 cell measure: test123a TA4 at sphere level 16 and lens level 4 (2 x 2 sub-cell occupancy 1/4 within 4 SE).\nTB4 selection input: (i) lossless delta transport: exit flux = incident flux - truncated flux (relative 1e-6); room flux <= exit flux;\n    (ii) determinism: the same seed gives identical slot / room flux; (iii) scale invariance: radiance x 2 doubles every flux (relative\n    1e-6) and leaves both masks unchanged; (iv) minimality: the mask holds >= Q of the squared weight and dropping its smallest member\n    falls below Q.\nTB5 scale of the selective arms with fixed masks: radiance doubled in place (same scene instance) doubles c1_sel and c2_sel (relative\n    total difference <= 1e-5).\nTB6 per-lane tier selection with a partial mask (code review before the freeze): random 50 % slot / room masks; the selective start\n    points / directions (object: class-2 reads; room: class-1 reads) equal, lane by lane, the coarse or fine start chosen by the mask at\n    the read's own ECRO slot (tracer123.Ctx.slot(P, surf, W, 1, 1), W outgoing) / patch (max abs <= 1e-5).\nTB7 realised table: with the TB4 slot mask, every flagged sample's fine entry (tracer123.Ctx.slot at the fine level / m) lies in\n    tracerB123a.realised_fine; samples: the class-2 camera reads and 2^22 uniform surface points with uniform directions in the true-normal\n    hemisphere; missed fraction of flagged samples <= 1e-4 each (the direction-grid undercount is sliver-sized).",
+ "rules": {
+  "adequate": "AD three-state verdict ADEQUATE (eps <= 0.05 and SE <= se_max) and eps + SE <= 0.05 (the WL119B selection margin); an arm with pooled sender-entry exhaustion > 1e-3 (class 1) or read exhaustion > 1e-3 cannot count as adequate",
+  "loss_rois": "['S_ZC:floor_caustic', 'L_VTLL:through_focal'] (the gated ROIs with Stage A out_loss)",
+  "regression": "on a gated or control ROI, sel verdict INADEQUATE where base is ADEQUATE",
+  "cost": "per dielectric family (S, L): median over its workloads (one value per workload) of the selective / uniform-fine total output state (object + room, incl. flags; object = realised fine entries) <= 0.25",
+  "outcome": "first match: B_NOT_EVALUABLE (a focused test failed, a planned workload / seed missing, a gated or control ROI missing, an arm missing on a gated or control ROI, or the exact-probe contract failing on a gated ROI); B_REGRESSION; B_SUFFICIENT (sel adequate on every loss ROI and the cost rule holds) -> Stage D; B_COSTLY (sel adequate on every loss ROI, cost rule fails); B_PARTIAL (sel adequate on some loss ROI); B_INSUFFICIENT (on none). Every quantity is reported whatever the label.",
+  "tol": 0.05
+ },
+ "diffs": {
+  "d_gain": [
+   "base",
+   "sel"
+  ],
+  "d_mask": [
+   "sel",
+   "uni"
+  ],
+  "d_tier": [
+   "sel0",
+   "sel"
+  ],
+  "d_gain_snd": [
+   "base",
+   "selS"
+  ],
+  "d_gain_room": [
+   "base",
+   "selR"
+  ],
+  "d_mask_snd": [
+   "selS",
+   "uniS"
+  ],
+  "d_mask_room": [
+   "selR",
+   "uniR"
+  ]
+ },
+ "workloads": "the Stage A / WL123 held-out plan unchanged (protocol/planA.json); two camera seeds per view; new seeds (bases cam 82, probe 83, mask 84); the confirmation set (S144-S159, the moved lens) stays reserved for Stage D",
+ "gated ROIs": [
+  [
+   "S",
+   "ZC",
+   "floor_caustic"
+  ],
+  [
+   "S",
+   "V0",
+   "receiver_minus_caustic"
+  ],
+  [
+   "L",
+   "VTLL",
+   "through_focal"
+  ],
+  [
+   "L",
+   "V0",
+   "receiver"
+  ]
+ ],
+ "control ROIs": [
+  [
+   "O",
+   "V0",
+   "floor_near"
+  ],
+  [
+   "O",
+   "V0",
+   "receiver"
+  ]
+ ],
+ "descriptive ROIs": [
+  [
+   "S",
+   "ZC",
+   "receiver"
+  ],
+  [
+   "S",
+   "V0",
+   "floor_caustic"
+  ],
+  [
+   "L",
+   "VTLL",
+   "object"
+  ],
+  [
+   "L",
+   "V0",
+   "focal"
+  ],
+  [
+   "L",
+   "VTLL",
+   "annulus"
+  ]
+ ],
+ "loss ROIs": [
+  "S_ZC:floor_caustic",
+  "L_VTLL:through_focal"
+ ],
+ "disclosures": [
+  "the candidate (selection rule, Q, fine tiers, cost rule) was fixed after the Stage A results were known (Stage A is the brief's attribution gate); the Stage B workloads are the Stage A workloads with new seeds",
+  "the fine tiers go one step beyond the Stage A tested range (sphere level 16, lens m 256, room L 16): their errors are predicted by extrapolation, measured here for the first time",
+  "the selection input is the exact light-traced direct-source flux (oracle selection); the probes realise ideal (infinitely sampled) tables; practical acquisition, finite-chain (EXC) estimation of the refined blocks, rigid updates and runtime are Stage D questions",
+  "Stage A analysis code is imported unchanged (adequacy rule, exhaustion limit)",
+  "code review before the freeze (independent reviewer; no high-severity finding) changed: (1) the state count, from one 4096 block per flagged slot to the realised fine entries (the measured errors are those of a global fine table used where the read ECRO slot is flagged, which is exactly what the realised table stores); (2) the object slot weight, from f^2 to (f / A_cell)^2 A_cell (lens rim cells are 0.38x the cap cells; the sphere is unchanged); (3) the cost median, one value per workload instead of per (workload, view); (4) tests TB6 (partial-mask per-lane selection) and TB7 (the realised table covers every flagged sample); (5) the outcome rule text (control ROIs / arms in the NOT_EVALUABLE condition, as the code); the development probes were re-run with these changes before the freeze",
+  "the realised count is evaluated on a direction grid: development doubling of the grid added 0.5 % (sphere) / 0.6 % (lens) entries, a small undercount of sliver overlaps",
+  "the selection rule ranks slots by flux density, not radiance (the cos theta factor between rings is not applied): a stated design choice, not optimised"
+ ],
+ "development (dev seeds, training lights, before the freeze)": {
+  "dev workloads": "S0 ZC and L1 VTLL (training C2 lights 0 / 1; development seeds via SI123A_DEV=dev; two camera seeds each); run root results/oi123a/dev, outputs results/oi123a/dev/B",
+  "timing (4 concurrent processes)": "final development pass: S0 ZC 238 s, L1 VTLL 243 s per camera seed (64 spp; 14 arms; includes the realised-table count for FINE and FINE0 on the GPU, ~70 s for the sphere); mask construction (2^24 light-traced photons, host tallies) 1.8 s sphere / 3.0 s lens; per-arm probe 0.5-3 s class 2, 8-25 s class 1; focused tests 43 s",
+  "development masks (Q = 0.999 squared flux-density coverage)": "final pass (lens slot weight area-normalised): sphere ZC 188 / 2048 object slots, 2 / 576 room patches; lens VTLL 409 / 4608 object slots, 134 / 576 room patches; light-trace flux conservation incident = exit to float precision, truncated 0",
+  "development state ratios": "final pass, realised fine entries: selective / uniform-fine total output state 0.116 (sphere), 0.097 (lens); realised / nominal fine entries 1.28 (sphere SA16m16), 1.07 (lens SA4m256); selective / ECRO base 378x (sphere), 355x (lens)",
+  "development exposure (not evidence)": "S0 ZC floor_caustic HIGH: base 0.264, sel 0.042 (ADEQUATE), sel0 0.049, uni 0.027; S0 ZC receiver (descriptive ROI): sel 0.090 vs uni 0.011 (class 2 sel 0.144 vs base 0.311) - the selective mask loses part of the receiver correction that uniform refinement recovers (to be disclosed with the primary result); L1 VTLL through_focal NOT_EVALUABLE (5 blocks < 20); development outcome B_NOT_EVALUABLE (the development plan has no V0 / O workloads: gated / control ROIs missing); unchanged between the first and the final development pass on the sphere",
+  "changes before the freeze, made after development data": [
+   "caustic_flux first accumulated with dr.scatter_reduce inside the multi-kernel walk loop and double counted (exit / incident 1.54, room > exit); replaced by host-side np.bincount tallies per depth; a size-1 throughput array then raised an IndexError and was replaced by dr.full; TB4 conservation / determinism / scale / minimality tests were added",
+   "the mask rule first used plain flux coverage at q = 0.99; on the development lens it flagged 74 % of the room patches (no locality); replaced, before any Stage B error was computed, by squared flux-density coverage (object slot weight f^2, room weight (f / area)^2 * area) at Q = 0.999",
+   "the fine-tier blocks (sphere SA16m16, lens SA4m256, room R16) were chosen from the frozen Stage A ladders by minimising the predicted eps_S(l)^2 + eps_A(m)^2 with one extrapolation step (predicted 0.028 sphere, 0.012 lens, ~0.016 room); the control sel0 = SA8m64 / R8 uses the same masks",
+   "code review (independent reviewer, no high-severity finding): (1) the fine angular sub-bins are taken in the fine cell's frame and straddle ECRO bins (42 % of sphere reads have a fine sub-bin region leaving their ECRO bin): the state now counts the realised fine entries (tracerB123a.realised_fine) instead of one 4096 block per flagged slot; (2) object slot weight f^2 -> (f / A_cell)^2 A_cell (lens rim cells 0.38x cap cells); (3) cost median one value per workload; (4) tests TB6 (partial-mask per-lane selection, exact) and TB7 (realised-table coverage) added; (5) outcome rule text aligned with the code; (6) chain comments",
+   "realised_fine: a numpy version took > 10 min per workload and was replaced by torch on the GPU (float32, as tracer123.Ctx.slot); development TB7 then failed (1 / 9,008 sphere camera reads, 118 / 354,893 lens surface samples outside the realised set at a 2^20 direction grid of stratum centres): the misses sat near the fine-frame pole (top-ring wedges); 23 rows approaching the pole were added and the grid raised to 2^22 directions per fine cell; the final development TB7 misses are 0 / 9,008 and 1 / 388,845 (sphere), 0 / 839 and 15 / 354,893 (lens), within the 1e-4 bound fixed with the test",
+   "development outputs of the earlier passes are kept (results/oi123a/dev/B_prereview1, B_prereview2)"
+  ]
+ },
+ "stage A protocol code hashes": {
+  "tracer123a.py": "2621dd52ffe35c3f10527aaa62edfff0b16aa68819bb01c440bdd33c981f4396",
+  "jobs123a.py": "fbf71c42a26db5ffebbebf3159232325316cf794b1087d96a49e7289c54a6b6a",
+  "test123a.py": "4be16bb779f9631895fb62e44fb30d49bb553d677fac182b58a1c491fc3d1a6a",
+  "analyze123a.py": "febe78fed3783d8d5faa229eef7d0fc84709d9f21653f39b39b3ff4c368d6b98",
+  "chain123a.sh": "3b4ccbe5954b1600fa1d1b4f7a7be8316cb48ce7242f5fcf4aa729a68a75ec9d",
+  "make_protocol123a.py": "30411dcd9d7acdf8fac25deb32f6b76ecd36cba4f39b31ec106fb7100e040797",
+  "protocol/planA.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+  "protocol/planA_dev.json": "e5074616b7aab7955edbe3226938095b4c793d2c414ab3c33753428609981f82",
+  "../ecro_si123/tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+  "../ecro_si123/tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08",
+  "../ecro_si123/jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+  "../ecro_si123/analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+  "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+  "protocol/oi123a_dev_notes.json": "ee1b9944d47863548be3fe196076657b47875ac150d4596177b8f8dfc7c9693e"
+ },
+ "code_sha256": {
+  "tracerB123a.py": "a52fb647f8d7dd42b5a1385a583ebde7cc78ab7bebca30aa6264d365056e36d9",
+  "jobsB123a.py": "9ccb5c205e6786c1016524f795e9b33f08cdeb34826eee83b67327a0435098da",
+  "testB123a.py": "427a087c8e8e0feba2565be73808f1dc63f8a2f29efff3a041153bc16c02be8e",
+  "analyzeB123a.py": "447181047a52221ae680cd89556f0e3f0ae478cb30ad4dafcfb603e480392307",
+  "chainB123a.sh": "ce562acd28f8af4cc7848961e033d3dac88f0eaa9ca009fb553cb820ead09b75",
+  "make_protocolB123a.py": "231b7c9c67285a543efad92d103595ed3edc6511fe92c4d6035881a9f7856371",
+  "protocol/planA.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+  "protocol/planA_dev.json": "e5074616b7aab7955edbe3226938095b4c793d2c414ab3c33753428609981f82",
+  "tracer123a.py": "2621dd52ffe35c3f10527aaa62edfff0b16aa68819bb01c440bdd33c981f4396",
+  "jobs123a.py": "fbf71c42a26db5ffebbebf3159232325316cf794b1087d96a49e7289c54a6b6a",
+  "test123a.py": "38dacc04a1c5c67ad67a41f73a1cce3842af1dd28b4ec6cdc9933b829b4702ca",
+  "analyze123a.py": "febe78fed3783d8d5faa229eef7d0fc84709d9f21653f39b39b3ff4c368d6b98",
+  "protocol/oi123a.json": "f027bc979cd93f8316e4b00df4eb02bd8a5d0ae3976f72e4dc1840f882548dfb",
+  "../ecro_si123/tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+  "../ecro_si123/tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08",
+  "../ecro_si123/jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+  "../ecro_si123/analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+  "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+  "protocol/oi123a_b_dev_notes.json": "2a6b7690524e0d3cc32909fd121102d303ec629b9d4e85617a436bf39ff412c6"
+ },
+ "amendments": []
+}
