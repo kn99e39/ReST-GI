@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-08 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 completed, frozen Stage B outcome STOP_OUTPUT_DOMINANT). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-08 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 completed, frozen Stage B outcome STOP_OUTPUT_DOMINANT; WL123A authorised, in progress). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -114,6 +114,14 @@ source-side potential only on the through-lens focal HIGH, recovered mainly by a
 leaves the class-2 caustic unchanged. Learned-generator behaviour is unmeasured. Nothing is adopted; no successor is authorised; the
 owner decides at this boundary. Results and scope:
 [WL123](worklogs/123_WORKLOG_ECRO_SOURCE_INFORMATION_PRESERVATION.md).
+
+**WL123A — ECRO output information preservation (owner brief, 2026-12-08; suffix batch of WL123; authorised).** Question: can
+the output-side transport information loss WL123 measured (object sender table and room readout) be resolved by a bounded modification
+of the existing ECRO representation, preserving its learned assets, with a practical quality-cost trade-off? Stage A attributes the
+loss (sender spatial / angular / joint resolution, receiver readout, interactions) with an exact source; Stage B applies the minimal
+ECRO-compatible refinement; Stage C (one additive sub-cell candidate consumed by the intermediate transport) only if B is insufficient
+and evidence supports it; Stage D checks practical source, EXC transmission, checkpoint preservation and cost for the best single
+candidate. WL123 tolerances kept. No new architecture, main-branch change, adoption or successor. Status: in progress.
 
 ## Current decision boundary
 
