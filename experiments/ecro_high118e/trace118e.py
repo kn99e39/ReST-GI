@@ -33,8 +33,9 @@ def configure(scene):
     mi, dr, F, U, F64 = P.mi, P.dr, P.F, P.U, P.F64
 
 
-def seed(scene, domain, view=0, replica=0):
-    return CFG["seed_root"] + (scene == "lr3") * 50_000_000 + domain * 2_000_000 + view * 100_000 + replica * 1_000
+def seed(scene, domain, view=0, replica=0, extension=0):
+    return (CFG["seed_root"] + extension * 120_000_000 + (scene == "lr3") * 50_000_000
+            + domain * 2_000_000 + view * 100_000 + replica * 1_000)
 
 
 def rng_for(n, seed_, launch):
@@ -152,15 +153,18 @@ def camera_frame(lr, cam, scene, view, replica, table, spp):
              ("e1", "e2", "high", "native", "ref_e1", "ref_e2", "ref_high", *HIGH)}
     slot_counts = np.zeros(lr.N * P.NB, np.int64)
     path_energy = np.zeros((3, lr.ctx.G.NOBJ + 1), np.float64)
+    native_event2 = np.zeros(lr.ctx.G.NOBJ + 1, np.float64)
+    path_modes = np.zeros((lr.ctx.G.NOBJ + 1, 2), np.float64)
     energy_unsupported = np.zeros(4, np.float64)
     b = CFG["camera_launch_spp"]
+    extension = {128: 0, 256: 1, 512: 2}[spp]
     for launch, done in enumerate(range(0, spp, b)):
         bb = min(b, spp - done)
-        rng = rng_for(n * bb, seed(scene, 0, view, replica), launch)
+        rng = rng_for(n * bb, seed(scene, 0, view, replica, extension), launch)
         ray, pix = lr.gen_rays(sensor, RES, bb, rng)
-        low1, low2, ray2, si2, sid1, sid2, patch, thr, active, _ = prefix(lr, ray, rng)
+        low1, low2, ray2, si2, sid1, sid2, patch, thr, active, sampled = prefix(lr, ray, rng)
         slot, _, _, z = slots(lr.ctx, si2, ray2, patch)
-        tail_rng = rng_for(n * bb, seed(scene, 3, view, replica + 20), launch)
+        tail_rng = rng_for(n * bb, seed(scene, 3, view, replica + 20, extension), launch)
         tail, first = suffix(lr, ray2, si2, tail_rng, active, mi.Color3f(1.0))
         weighted = [thr * part for part in tail]
         high = sum(weighted)
@@ -175,14 +179,19 @@ def camera_frame(lr, cam, scene, view, replica, table, spp):
         energy_unsupported += (sel.sum(), z_back.sum(), amounts[z_back].sum(), table_amounts[z_back].sum())
         for i, ids in enumerate((sid1, sid2, first)):
             path_energy[i] += np.bincount(np.asarray(ids)[sel], weights=amounts, minlength=path_energy.shape[1])
-        rng = rng_for(n * bb, seed(scene, 1, view, replica), launch)
+        native_event2 += np.bincount(np.asarray(sid2)[sel], weights=table_amounts, minlength=path_energy.shape[1])
+        glossy = (np.asarray(sampled)[sel] & int(mi.BSDFFlags.GlossyReflection)) != 0
+        mode = np.asarray(sid1)[sel].astype(np.int64) * 2 + glossy
+        path_modes += np.bincount(mode, weights=amounts, minlength=path_modes.size).reshape(path_modes.shape)
+        rng = rng_for(n * bb, seed(scene, 1, view, replica, extension), launch)
         ray, pix = lr.gen_rays(sensor, RES, bb, rng)
         ref, _ = fast.trace_deep_sym(lr.ctx, ray, rng, lr.L, "cam", DEPTH, pix, n)
         for name in ("e1", "e2", *HIGH):
             key = "ref_high" if name in HIGH else "ref_" + name
             accum[key] += np.stack([ref[f"{name}{c}"] for c in range(3)], -1)
     return {**{k: (a / spp).reshape(RES[1], RES[0], 3).astype(np.float32) for k, a in accum.items()},
-            "path_energy": path_energy, "slot_counts": slot_counts, "unsupported": energy_unsupported}
+            "path_energy": path_energy, "native_event2": native_event2, "event1_path_modes": path_modes,
+            "slot_counts": slot_counts, "unsupported": energy_unsupported}
 
 
 def conditional_queries(lr, cam, scene, view):
@@ -299,7 +308,7 @@ def main():
     meta = metadata(args.scene, args, lr, cams)
     meta_path.write_text(json.dumps(meta, indent=2))
     print("SCENE", args.scene, mi.__version__, lr.N, list(cams), flush=True)
-    if args.phase in ("identity", "all"):
+    if args.phase in ("identity", "all") or not (args.out / "identity.json").exists():
         metrics = compare_identity(lr, next(iter(cams.values())), args.scene)
         (args.out / "identity.json").write_text(json.dumps(metrics, indent=2))
         print("IDENTITY", metrics, flush=True)
@@ -336,10 +345,14 @@ def main():
                     result = camera_frame(lr, cam, args.scene, view, replica, table, args.spp)
                     if retained is not None and replica == 0:
                         lr.set_table(retained)
-                        re = lr.frame9(cam, RES, args.spp, seed(args.scene, 0, view, replica), b=CFG["camera_launch_spp"])
+                        extension = {128: 0, 256: 1, 512: 2}[args.spp]
+                        re = lr.frame9(cam, RES, args.spp, seed(args.scene, 0, view, replica, extension),
+                                       b=CFG["camera_launch_spp"])
                         result["retained"] = re[6:9].transpose(1, 2, 0).astype(np.float32)
+                    extension = {128: 0, 256: 1, 512: 2}[args.spp]
                     save(out, **result, camera=name, seconds=time.perf_counter() - start, spp=args.spp,
-                         continuous_seed=seed(args.scene, 0, view, replica), reference_seed=seed(args.scene, 1, view, replica))
+                         continuous_seed=seed(args.scene, 0, view, replica, extension),
+                         reference_seed=seed(args.scene, 1, view, replica, extension))
                     print("CAMERA", view, replica, args.spp, time.perf_counter() - start, flush=True)
     if args.phase in ("query", "all"):
         for view, (name, cam) in enumerate(cams.items()):

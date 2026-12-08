@@ -1,0 +1,8 @@
+{
+  "applies": "BMW27 Stage A boundary sampling extension",
+  "timing": "After the 128-spp BMW27 independent comparison and before the 512-spp extension",
+  "reason": "The pilot passed paired path identity but independent HIGH bias CI and LOW systematic RMSE did not meet the frozen margins. Proceed directly to the predeclared 512-spp maximum using disjoint camera and suffix streams.",
+  "streams": "Add 240000000 to the pilot camera/reference/suffix seeds for the 512-spp run. Keep native table and layout fixed. Planned 256-spp extension is not needed and is not collected.",
+  "contribution_accounting": "Also accumulate native and conditional HIGH on the same prefix by actual event-2 shape. Tag event-1 GlossyReflection versus other native sampled types. These descriptive counts have no qualification role.",
+  "gates": "Unchanged. The primary precision decision uses the 512-spp independent replica set. The 128-spp result remains reported separately."
+}
