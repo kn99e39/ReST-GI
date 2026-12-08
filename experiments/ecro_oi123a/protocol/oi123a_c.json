@@ -1,0 +1,566 @@
+{
+ "batch": "WL123A ECRO output information preservation, Stage C: ONE additive sub-cell functional component L_base + R(z) on the existing ECRO output tables, oracle first, entered through the frozen Stage B outcome B_PARTIAL (protocol oi123a_b.json, freeze 4db98195; results/oi123a/primary/B/stageB.json)",
+ "branch": "ecro_dielectric (worktree d01)",
+ "machine": "local RTX 5080 (owner placement 2026-12-08)",
+ "stage B evidence (frozen B_PARTIAL)": {
+  "L_VTLL:through_focal": "candidate R (selective refinement) 0.027 ADEQUATE (ECRO 0.608); uniform fine 0.025",
+  "S_ZC:floor_caustic": "candidate R 0.096 INADEQUATE (ECRO 0.425); the same fine tiers on every slot 0.033 ADEQUATE; readout part 0.001: the remaining loss is the sender table outside the selected slots (selection loss d_mask 0.063)",
+  "cost": "median selective / uniform output state 0.10 (sphere), 0.08 (lens) <= 0.25"
+ },
+ "stage C entry (the brief: only if B is insufficient and there is evidence for a compact functional form)": [
+  "B is insufficient on the sphere floor caustic, and the loss sits in many sender slots (only the all-slot fine tier recovers it): a per-slot representation of the sub-slot structure on every slot is the matching target, a further selective tier is not",
+  "the Stage A class-2 spatial ladder of the sphere floor caustic decreases about as h (S1 0.448, S2 0.253, S4 0.121, S8 0.048; ratios 0.56, 0.48, 0.40 per halving of the cell size), the behaviour of piecewise-constant approximation of a field that is smooth on the sub-cell scale; its first-order (linear) part is the smallest functional form with that content. This is an inference from convergence rates, not a direct measurement of the sub-slot field; the oracle arms below are its test"
+ ],
+ "candidate F": {
+  "definition": "WL123A Stage C tracer: ONE additive sub-cell functional component on the existing ECRO output tables, realised as an oracle (exact\nsource, exact local transport), entered after the frozen Stage B outcome B_PARTIAL.\n\nCandidate F (first-order sub-slot term): every ECRO output entry keeps its slot average L_base (the existing table) and gains a zero-mean\nlinear term in the slot's own sub-slot coordinates z in [0, 1]^D,\n\n    L_F(z_r) = L_base + sum_d g_d (z_r,d - 1/2),     g_d = 12 E_slot[(z_d - 1/2) L(z)]   (least squares on the uniform slot measure:\n                                                                                        the fully valid case; general case below),\n\n  * object outgoing (\"sender\") table: D = 4 coordinates of the ECRO slot (level-1 cell x ECRO bin): the two cell parameters of the point\n    and the two bin parameters (z, azimuth) of the outgoing direction in the cell frame, exactly the uniforms of the table probe\n    (tracer_b.Ctx._cell_frame_and_sample / _dir_in_subbin at level 1, m 1);\n  * room readout (25 cm patch): D = 2 coordinates (the patch's two edge parameters; tracer_b.Ctx._probe_start_rect at L = 1).\nWith rejection of invalid draws (WL119B validity rule: outer side of the true normal, the observer ray returns to the point) the\ntable probe samples u uniformly on the slot's VALID set V (a geometry-only subset of the box; the sphere's grazing ring is partially\nvalid). The fit is therefore the least-squares linear fit on V,\n\n    L_F(z_r) = L_base,V + (z_r - mu_V)^T Sigma_V^-1 E_V[(u - mu_V) L(u)],\n\nand the oracle estimate of L_F at a read r is the table probe with the weight w = 1 + (u - mu_V)^T Sigma_V^-1 (z_r - mu_V) on the drawn\nsample u (E_V[w L] = L_F(z_r); E_V[w] = 1, so the ECRO average over V is untouched: no double counting). mu_V, Sigma_V are geometry-only\nper-slot moments of V (slot_moments: jittered 12^4 grid per slot under the same validity rule; a fully valid slot takes the exact box\nmoments 1/2, I/12, i.e. w = 1 + 12 sum_d (u_d - 1/2)(z_r,d - 1/2)); for a dims subset D the marginal fit uses Sigma_V[D, D]^-1. A slot\nwith valid fraction < VMIN or min eigenvalue of Sigma_V[D, D] < EIG_MIN carries no term (w = 1; counted). The room patches are fully\nvalid (box moments). The read's coordinates are clamped to [0, 1] (reads below the cell-frame horizon map to ring 0 as in the ECRO\nlookup). Source-linear (w is geometry only), read by the same consumers as the ECRO tables: class-2 camera reads, the room at the class-1\nwalk's first entry into the object (the walk continues from the re-drawn ray, weighted: intermediate transport), the class-1 room\nreadout. Non-negativity is not guaranteed by the form: slot_field() / rect_field() provide the draws for the non-negativity check\n(object sender under both counting conventions: class 2 (probe events >= 2) and class 1 (the object's own delta run to a source\nincluded); room readout with the F sender).\n\nVariants of probe_reads_c: (name, cls, read, snd, fun, osel, rsel) as tracerB123a.probe_reads_sel plus fun = {'read': dims or None,\n'snd': dims or None}: dims a tuple of coordinate indices with a gradient term (object (0, 1) spatial, (2, 3) angular; room (0, 1));\nNone or () = no functional term (then the variant is the Stage B / Stage A variant, identical random streams).\nNothing of tracer123a / tracerB123a / WL123 is modified (probe_reads_b and _walk_sb are re-implemented here with the weight hooks).",
+  "jobs": "WL123A Stage C jobs (one job per call; atomic outputs; existing outputs skipped). ROOT as Stage A / B (wl119a/, lens_cache/).\n\n  python jobsC123a.py ROOT probe WL VIEW K SPP    camera pass + the Stage C arms with the EXACT source        -> C/prC_<WL>_<VIEW>_s<K>.npz\n  python jobsC123a.py ROOT nonneg WL              table-probe draws of every ECRO slot of the dielectric object and class-1 readout\n                                                  draws of every room patch (N_NN each) and the non-negativity summary of the\n                                                  candidate's estimator (object class 2 / class 1, room)       -> C/nn_<WL>.npz / .json\n\nCandidate F (tracerC123a): the ECRO output tables (sender SA1m1, room readout R1) plus one first-order term in the slot's own sub-slot\ncoordinates, zero mean over the slot's valid set (least squares with the geometry-only valid-set moments; sender 4: point (2) x outgoing\ndirection (2); room 2), on every slot (no selection).\nArms (class 1 'c1_<arm>', class 2 'c2_<arm>'; fun = functional dims of the read / of the sender):\n  ref   (pt1, exact sender) / c2 pt                                  exact output (reference);\n  base  (R1, SA1m1) / c2 SA1m1                                       the ECRO output chain;\n  F     (R1 + lin(0,1), SA1m1 + lin(0..3)) / c2 SA1m1 + lin(0..3)   candidate F;\n  FS    (pt1, SA1m1 + lin(0..3)) / c2 F                              sender term alone (exact readout);\n  FR    (R1 + lin(0,1), exact sender) / c2 pt                        readout term alone (exact sender);\n  Fsp   (R1 + lin(0,1), SA1m1 + lin(0,1)) / c2 SA1m1 + lin(0,1)     spatial sender gradient only (descriptive);\n  Fang  (R1 + lin(0,1), SA1m1 + lin(2,3)) / c2 SA1m1 + lin(2,3)     angular sender gradient only (descriptive);\n  sel   Stage B candidate R (same masks: jobsB123a.masks_of, mask seed base 84) / c2 sel;   uni   Stage B uniform fine tiers / c2 uni.\nSeeds: 1230000000 + base * 1e6 + (crc32(key) % 997) * 1000 + camera seed index; bases cam 92, probe 93, nonneg 94 (key '<WL>|<VIEW>';\nnonneg key '<WL>'); $SI123A_DEV prefixes the key in development passes.",
+  "state": "object n_slots1 x (3 + 12) floats (5x the ECRO object table), room NR x (3 + 6) (3x); every slot carries the term (no selection); plus geometry-only valid-set moments n_slots1 x 14 (shared per object shape)",
+  "one family": "first-order (linear) sub-slot term; Fsp / Fang / FS / FR are ablations of the same family (descriptive)"
+ },
+ "arms": [
+  "ref",
+  "base",
+  "F",
+  "FS",
+  "FR",
+  "Fsp",
+  "Fang",
+  "sel",
+  "uni"
+ ],
+ "class-2 arm of each HIGH arm": {
+  "ref": "ref",
+  "base": "base",
+  "F": "F",
+  "FS": "F",
+  "FR": "ref",
+  "Fsp": "Fsp",
+  "Fang": "Fang",
+  "sel": "sel",
+  "uni": "uni"
+ },
+ "non-negativity draws per slot": 512,
+ "tracer (docstring)": "WL123A Stage C tracer: ONE additive sub-cell functional component on the existing ECRO output tables, realised as an oracle (exact\nsource, exact local transport), entered after the frozen Stage B outcome B_PARTIAL.\n\nCandidate F (first-order sub-slot term): every ECRO output entry keeps its slot average L_base (the existing table) and gains a zero-mean\nlinear term in the slot's own sub-slot coordinates z in [0, 1]^D,\n\n    L_F(z_r) = L_base + sum_d g_d (z_r,d - 1/2),     g_d = 12 E_slot[(z_d - 1/2) L(z)]   (least squares on the uniform slot measure:\n                                                                                        the fully valid case; general case below),\n\n  * object outgoing (\"sender\") table: D = 4 coordinates of the ECRO slot (level-1 cell x ECRO bin): the two cell parameters of the point\n    and the two bin parameters (z, azimuth) of the outgoing direction in the cell frame, exactly the uniforms of the table probe\n    (tracer_b.Ctx._cell_frame_and_sample / _dir_in_subbin at level 1, m 1);\n  * room readout (25 cm patch): D = 2 coordinates (the patch's two edge parameters; tracer_b.Ctx._probe_start_rect at L = 1).\nWith rejection of invalid draws (WL119B validity rule: outer side of the true normal, the observer ray returns to the point) the\ntable probe samples u uniformly on the slot's VALID set V (a geometry-only subset of the box; the sphere's grazing ring is partially\nvalid). The fit is therefore the least-squares linear fit on V,\n\n    L_F(z_r) = L_base,V + (z_r - mu_V)^T Sigma_V^-1 E_V[(u - mu_V) L(u)],\n\nand the oracle estimate of L_F at a read r is the table probe with the weight w = 1 + (u - mu_V)^T Sigma_V^-1 (z_r - mu_V) on the drawn\nsample u (E_V[w L] = L_F(z_r); E_V[w] = 1, so the ECRO average over V is untouched: no double counting). mu_V, Sigma_V are geometry-only\nper-slot moments of V (slot_moments: jittered 12^4 grid per slot under the same validity rule; a fully valid slot takes the exact box\nmoments 1/2, I/12, i.e. w = 1 + 12 sum_d (u_d - 1/2)(z_r,d - 1/2)); for a dims subset D the marginal fit uses Sigma_V[D, D]^-1. A slot\nwith valid fraction < VMIN or min eigenvalue of Sigma_V[D, D] < EIG_MIN carries no term (w = 1; counted). The room patches are fully\nvalid (box moments). The read's coordinates are clamped to [0, 1] (reads below the cell-frame horizon map to ring 0 as in the ECRO\nlookup). Source-linear (w is geometry only), read by the same consumers as the ECRO tables: class-2 camera reads, the room at the class-1\nwalk's first entry into the object (the walk continues from the re-drawn ray, weighted: intermediate transport), the class-1 room\nreadout. Non-negativity is not guaranteed by the form: slot_field() / rect_field() provide the draws for the non-negativity check\n(object sender under both counting conventions: class 2 (probe events >= 2) and class 1 (the object's own delta run to a source\nincluded); room readout with the F sender).\n\nVariants of probe_reads_c: (name, cls, read, snd, fun, osel, rsel) as tracerB123a.probe_reads_sel plus fun = {'read': dims or None,\n'snd': dims or None}: dims a tuple of coordinate indices with a gradient term (object (0, 1) spatial, (2, 3) angular; room (0, 1));\nNone or () = no functional term (then the variant is the Stage B / Stage A variant, identical random streams).\nNothing of tracer123a / tracerB123a / WL123 is modified (probe_reads_b and _walk_sb are re-implemented here with the weight hooks).",
+ "analysis (docstring)": "WL123A Stage C analysis (CPU): candidate F (one zero-mean first-order sub-slot term on the ECRO output tables) with the EXACT source.\n  python analyzeC123a.py ROOT PLAN.json  -> ROOT/C/stageC.json\n\nMetric: the Stage A / B metric (analyzeD_b debiased block metric, two camera seeds, launch jackknife, parts pooled; paired differences\nwith the paired launch jackknife; three-state verdict at tol 0.05). Reference: the exact probes (c1_ref + c2_ref). Combined HIGH arm\nX = c1_X + c2_<C2_OF[X]> (jobsC123a). Paired contrasts: d_gain = e_base - e_F; d_F_vs_sel = e_sel - e_F (positive: F better than the\nStage B candidate on the same reads); d_F_vs_uni = e_uni - e_F; d_snd = e_base - e_FS (descriptive: FS also makes the readout exact);\nd_rd = e_base - e_FR (descriptive: FR also makes the sender exact); d_sp_ang = e_Fang - e_Fsp.\nNon-negativity (jobsC123a nonneg, per dielectric workload, N_NN draws per ECRO slot / room patch, luminance): per family and part\n(object sender class 2 / class 1 counting, room readout), the pooled negative integral of L_F over the slots' valid sets / pooled\nabsolute integral, minus the same pooled ratio with the values permuted among each slot's valid draws (noise floor of the estimated\ngradients).\nState (floats): object ECRO n_slots1 x 3; F n_slots1 x (3 + 3 x 4); room ECRO NR x 3; F NR x (3 + 3 x 2); plus the geometry-only\nvalid-set moments of the object slots (mu 4 + symmetric Sigma^-1 10 per slot; shared by every scene with the same object shape).",
+ "tests": "WL123A Stage C focused tests (development workloads S0 ZC, L1 VTLL: training lights, development seeds; no held-out evidence).\n\n  python testC123a.py ROOT OUT.json\n\nTC1 re-implementation and reduction: (i) tracerC123a.probe_reads_b / _walk_sb without a functional term reproduce the tracer123b\n    originals (bound on the same scene instance) for c2 (SA1m1) and c1 (S1, sender SA1m1) (max abs image difference <= 1e-5 of the image\n    maximum); (ii) a functional variant with empty dims equals the ECRO arm (same bound); (iii) paired paths: c2_F / c1_F have the same\n    read count, read exhaustion, entry count and entry exhaustion as c2_base / c1_base (the weight changes no path).\nTC2 sub-slot coordinates: for table-probe draws at level 1, m 1 (object: class-2 reads; room: class-1 reads) the coordinates of the drawn\n    point / direction (tracerC123a.obj_sub_coords / rect_sub_coords) equal the draw's uniforms (|diff| <= 1e-3 except within 1e-3 of a\n    slot edge; mismatched fraction <= 1e-4).\nTC3 weight identity: (i) the Dr.Jit weight equals weight_np (max abs 1e-5); (ii) by 2-point Gauss-Legendre quadrature per dimension\n    (exact here) E_u[w(u, r) (a + b.u)] = a + b.r\n    for random a, b, r (max abs 1e-9) and the term averages to zero over r (max abs 1e-12).\nTC4 scale: radiance doubled in place (same scene instance) doubles c1_F and c2_F (relative total difference <= 1e-5).\nTC5 non-negativity input: slot_field and rect_field are deterministic for a seed; valid fraction of the slot draws > 0.5.\nTC6 valid-set moments: (i) fully valid slots carry the exact box moments and their weight equals the box weight (max abs 1e-5);\n    (ii) on independent table-probe draws under the validity rule (256 per slot, every slot with a term), the pooled mean of w - 1 at a\n    fixed valid read configuration per slot is within max(4 SE, 0.005) of 0 (descriptive: the same for the box weight 1 + 12 sum (u - 1/2)\n    (r - 1/2) on partially valid slots).\nTC7 estimator (numpy, synthetic partially valid slots): lin_fit with the valid draws' own moments reproduces an exactly linear field at\n    the draws (max abs 1e-9); with values independent of u (mean 0.05, sd 0.5: fitted L_F crosses zero) the floor is positive and the\n    negative fraction is within 0.02 (about 4 SD of this size) of the permuted floor; dedicated seed.",
+ "rules": {
+  "adequate": "AD three-state verdict ADEQUATE (eps <= 0.05 and SE <= se_max) and eps + SE <= 0.05 (the WL119B selection margin); an arm with pooled sender-entry exhaustion > 1e-3 (class 1) or read exhaustion > 1e-3 cannot count as adequate",
+  "loss_rois": "['S_ZC:floor_caustic', 'L_VTLL:through_focal'] (the gated ROIs with Stage A out_loss; Stage B: the sphere floor caustic not resolved by candidate R)",
+  "regression": "on a gated or control ROI, F verdict INADEQUATE where base is ADEQUATE",
+  "nonneg": "per dielectric family (S, L) and for each part (object sender under the class-2 and the class-1 counting conventions, room readout): pooled negative integral fraction of L_F minus its pooled permuted-draw noise floor <= 0.01; the family holds when every part holds; a family without nonneg data is not evaluable",
+  "outcome": "first match: C_NOT_EVALUABLE (a focused test failed, a planned workload / seed / nonneg record missing, a gated or control ROI missing, an arm missing on a gated or control ROI, or the exact-probe contract failing on a gated ROI); C_REGRESSION; C_SUFFICIENT (F adequate on every loss ROI and the nonneg rule holds for both families) -> Stage D with F; C_NONNEG_FAIL (F adequate on every loss ROI, the nonneg rule fails); C_PARTIAL (F adequate on some loss ROI); C_INSUFFICIENT (on none). Every quantity is reported whatever the label.",
+  "tol": 0.05
+ },
+ "diffs": {
+  "d_gain": [
+   "base",
+   "F"
+  ],
+  "d_F_vs_sel": [
+   "sel",
+   "F"
+  ],
+  "d_F_vs_uni": [
+   "uni",
+   "F"
+  ],
+  "d_snd": [
+   "base",
+   "FS"
+  ],
+  "d_rd": [
+   "base",
+   "FR"
+  ],
+  "d_sp_ang": [
+   "Fang",
+   "Fsp"
+  ]
+ },
+ "workloads": "the Stage A / B held-out plan unchanged (protocol/planA.json); two camera seeds per view; new seeds (bases cam 92, probe 93, nonneg 94; the sel / uni arms use the Stage B masks: mask seed base 84); the confirmation set (S144-S159, the moved lens) stays reserved for Stage D",
+ "gated ROIs": [
+  [
+   "S",
+   "ZC",
+   "floor_caustic"
+  ],
+  [
+   "S",
+   "V0",
+   "receiver_minus_caustic"
+  ],
+  [
+   "L",
+   "VTLL",
+   "through_focal"
+  ],
+  [
+   "L",
+   "V0",
+   "receiver"
+  ]
+ ],
+ "control ROIs": [
+  [
+   "O",
+   "V0",
+   "floor_near"
+  ],
+  [
+   "O",
+   "V0",
+   "receiver"
+  ]
+ ],
+ "descriptive ROIs": [
+  [
+   "S",
+   "ZC",
+   "receiver"
+  ],
+  [
+   "S",
+   "V0",
+   "floor_caustic"
+  ],
+  [
+   "L",
+   "VTLL",
+   "object"
+  ],
+  [
+   "L",
+   "V0",
+   "focal"
+  ],
+  [
+   "L",
+   "VTLL",
+   "annulus"
+  ]
+ ],
+ "loss ROIs": [
+  "S_ZC:floor_caustic",
+  "L_VTLL:through_focal"
+ ],
+ "disclosures": [
+  "Stage C was designed after the Stage B results were known (Stage B is the brief's refinement gate; the Stage C workloads are the Stage A / B workloads with new seeds); the entry argument and the candidate form are the designer's choice",
+  "oracle: the term is estimated per read from infinitely sampled table probes; with the WL119B validity rule the table probe samples the valid set V of the slot, so the term is the least-squares linear fit on V with geometry-only per-slot moments (mu_V, Sigma_V from a jittered 12^4 grid per slot; exact box moments for fully valid slots; a slot with valid fraction < 0.05 or min eigenvalue of Sigma_V[D, D] < 0.05 / 12 carries no term). The moment tables are extra geometry state (14 floats per object slot) and their grid estimate leaves a small residual mean of w - 1 (TC6). Practical acquisition and finite-chain (EXC) estimation of the coefficients are Stage D questions",
+  "pre-freeze code review (independent subagent) found that the first-draft weight 1 + 12 sum (u - 1/2)(r - 1/2) is not zero-mean on partially valid slots (sphere grazing ring: about +25 % for a constant field) and that the non-negativity input omitted the class-1 sender convention and the room readout; corrected before the freeze (valid-set moments; non-negativity on object class 2, object class 1 and room readout parts)",
+  "non-negativity is not guaranteed by the form and is checked on draws of the object slots (both counting conventions) and of the room patches (readout with the F sender) (luminance), with a noise floor from values permuted among the valid draws of each slot; a family passing the rule may still hold negative values locally; RGB channels are not checked separately; every slot counts with the box measure of its valid set (cell areas unequal on the lens)",
+  "the per-read estimator carries signed weights (box slots: 1 + 12 sum (u - 1/2)(r - 1/2), range [-11, 13] for four dims; partially valid slots larger): higher variance than the ECRO probe, absorbed by the debiased metric (SE)",
+  "Stage A / B analysis and tracer code is imported unchanged; tracerC123a re-implements tracer123b probe_reads_b / _walk_sb for the exact-field branches with weight hooks (TC1 reproduces the originals on the same scene instance)"
+ ],
+ "development (dev seeds, training lights, before the freeze)": {
+  "dev workloads": "S0 ZC and L1 VTLL, camera seeds 0 and 1, 64 spp, development lights; SI123A_DEV=dev; outputs results/oi123a/dev/C (not evidence); second pass after the review fixes (2026-12-09)",
+  "timing (4 concurrent processes)": {
+   "probe wall s (per workload, seeds 0 / 1)": {
+    "S0_ZC": [
+     191.9,
+     192.4
+    ],
+    "L1_VTLL": [
+     204.2,
+     204.3
+    ]
+   },
+   "valid-set moment tables": "about 10 s per dielectric probe job (first F variant)",
+   "nonneg wall s": "about 11 per workload"
+  },
+  "development tests": "testC123a on dev: 37 / 37 checks pass (second pass); TC6 box weight on partially valid slots: mean w - 1 = 0.081 (sphere), 0.037 (lens); valid-set weight 0.0012 +- 0.0029, 0.0001 +- 0.0019",
+  "development state": {
+   "S0_ZC": {
+    "obj_base": 6144,
+    "obj_F": 30720,
+    "room_base": 1728,
+    "room_F": 5184,
+    "ratio_F_base": 4.560975609756097,
+    "obj_geometry_moments": 28672,
+    "ratio_F_base_with_moments": 8.203252032520325
+   },
+   "L1_VTLL": {
+    "obj_base": 13824,
+    "obj_F": 69120,
+    "room_base": 1728,
+    "room_F": 5184,
+    "ratio_F_base": 4.777777777777778,
+    "obj_geometry_moments": 64512,
+    "ratio_F_base_with_moments": 8.925925925925926
+   }
+  },
+  "development outcome label": "C_NOT_EVALUABLE (expected: the dev plan has one workload per family and lacks the control ROIs; the dev lens through-focal ROI has fewer than 20 full blocks)",
+  "changes before the freeze, made after development data": [
+   "TC3 linear-reproduction check: the midpoint-grid quadrature carries a 1 - 1/n^2 bias (failure 0.0256); replaced by 2-point Gauss-Legendre quadrature (exact for the linear field; 6.7e-16). Test only; no estimator change.",
+   "non-negativity: a 16-draw smoke was noise-dominated (negative fraction 0.053 vs permuted floor 0.043); draws per slot raised to N_NN = 512 and the rule stated as pooled excess over the permuted-draw floor <= 0.01, before any primary data.",
+   "chainC123a.sh: a stray carriage return inside tr -d was replaced by an escaped \r.",
+   "weight range text in the protocol corrected to [-11, 13] for four dims.",
+   "Stage C was designed after the Stage B primary outcome B_PARTIAL (disclosed in the protocol).",
+   "independent pre-freeze code review: (1) the first-draft weight 1 + 12 sum (u - 1/2)(r - 1/2) is not zero-mean on partially valid slots (validity rejection) -> valid-set moments (slot_moments, moment_inverse, _w_obj); (2) the non-negativity input scored only the class-2 convention -> slot_field scores both conventions, rect_field adds the room readout with the F sender, rule per part; (3) noise floor permutes values among valid draws only; (4) nonneg json written atomically and the skip check needs both outputs; (5) tests: paired-path check (TC1 iii), valid-set moments (TC6), synthetic estimator (TC7)",
+   "TC7 independent-value case changed after the second dev pass to values whose fitted L_F crosses zero (the first version had no negative values: a vacuous pass) at the real size (400 slots x 512 draws)",
+   "the non-negativity threshold (0.01 excess per part) is unchanged although the second dev pass shows the class-1 object part above it (S 0.043, L 0.039)",
+   "second independent review (after the fixes): no blocking issue; minor: TC7 bound 0.01 was about 2.3 SD of its own sampling spread -> dedicated seed and bound 0.02 (about 4 SD); docstring wording. The chain re-runs every test on dev before any evidence"
+  ],
+  "first development pass (first-draft weight, before the review; outputs results/oi123a/dev/C_v1; superseded)": {
+   "non-negativity (class-2 part only)": {
+    "S": {
+     "n_workloads": 1,
+     "pooled_neg_frac": 0.007276939662304564,
+     "pooled_noise_floor": 0.00029465408613293324,
+     "excess": 0.006982285576171631,
+     "max_workload_neg_frac": 0.007276939662304564,
+     "median_valid_frac": 0.9187030792236328,
+     "missing": [],
+     "ok": true
+    },
+    "L": {
+     "n_workloads": 1,
+     "pooled_neg_frac": 0.0007641165001746655,
+     "pooled_noise_floor": 3.250272145818442e-05,
+     "excess": 0.000731613778716481,
+     "max_workload_neg_frac": 0.0007641165001746655,
+     "median_valid_frac": 0.9699414571126302,
+     "missing": [],
+     "ok": true
+    }
+   },
+   "combined HIGH": {
+    "S_ZC:floor_caustic": {
+     "base": {
+      "eps": 0.259,
+      "se": 0.0018,
+      "verdict": "INADEQUATE"
+     },
+     "F": {
+      "eps": 0.1797,
+      "se": 0.0015,
+      "verdict": "INADEQUATE"
+     },
+     "FS": {
+      "eps": 0.1813,
+      "se": 0.0011,
+      "verdict": "INADEQUATE"
+     },
+     "FR": {
+      "eps": 0.0,
+      "se": 0.0013,
+      "verdict": "ADEQUATE"
+     },
+     "Fsp": {
+      "eps": 0.1875,
+      "se": 0.0028,
+      "verdict": "INADEQUATE"
+     },
+     "Fang": {
+      "eps": 0.2468,
+      "se": 0.0015,
+      "verdict": "INADEQUATE"
+     },
+     "sel": {
+      "eps": 0.0391,
+      "se": 0.0013,
+      "verdict": "ADEQUATE"
+     },
+     "uni": {
+      "eps": 0.0259,
+      "se": 0.0019,
+      "verdict": "ADEQUATE"
+     }
+    },
+    "L_VTLL:through_focal": {
+     "base": {
+      "eps": 0.0539,
+      "se": 0.0314,
+      "verdict": "NOT_EVALUABLE"
+     },
+     "F": {
+      "eps": 0.1515,
+      "se": 0.0817,
+      "verdict": "NOT_EVALUABLE"
+     },
+     "FS": {
+      "eps": 0.0,
+      "se": 0.0248,
+      "verdict": "NOT_EVALUABLE"
+     },
+     "FR": {
+      "eps": 0.0356,
+      "se": 0.033,
+      "verdict": "NOT_EVALUABLE"
+     },
+     "Fsp": {
+      "eps": 0.097,
+      "se": 0.0417,
+      "verdict": "NOT_EVALUABLE"
+     },
+     "Fang": {
+      "eps": 0.0,
+      "se": 0.0471,
+      "verdict": "NOT_EVALUABLE"
+     },
+     "sel": {
+      "eps": 0.0,
+      "se": 0.0,
+      "verdict": "NOT_EVALUABLE"
+     },
+     "uni": {
+      "eps": 0.0,
+      "se": 0.0,
+      "verdict": "NOT_EVALUABLE"
+     }
+    }
+   }
+  },
+  "development non-negativity (second pass; not evidence)": {
+   "S": {
+    "n_workloads": 1,
+    "parts": {
+     "obj_c2": {
+      "pooled_neg_frac": 0.005161410935311016,
+      "pooled_noise_floor": 0.00039970980067740984,
+      "excess": 0.0047617011346336065,
+      "max_workload_neg_frac": 0.005161410935311016,
+      "ok": true
+     },
+     "obj_c1": {
+      "pooled_neg_frac": 0.044461474676613634,
+      "pooled_noise_floor": 0.0017842671663481123,
+      "excess": 0.04267720751026552,
+      "max_workload_neg_frac": 0.044461474676613634,
+      "ok": false
+     },
+     "room": {
+      "pooled_neg_frac": 0.005992270925017773,
+      "pooled_noise_floor": 0.005217013764356818,
+      "excess": 0.0007752571606609556,
+      "max_workload_neg_frac": 0.005992270925017773,
+      "ok": true
+     }
+    },
+    "median_valid_frac": 0.918705940246582,
+    "slots_without_term_max": 0,
+    "missing": [],
+    "ok": false
+   },
+   "L": {
+    "n_workloads": 1,
+    "parts": {
+     "obj_c2": {
+      "pooled_neg_frac": 0.0005271893641849431,
+      "pooled_noise_floor": 2.8586481501776507e-05,
+      "excess": 0.0004986028826831666,
+      "max_workload_neg_frac": 0.0005271893641849431,
+      "ok": true
+     },
+     "obj_c1": {
+      "pooled_neg_frac": 0.03975171870916879,
+      "pooled_noise_floor": 0.001087953454664699,
+      "excess": 0.038663765254504094,
+      "max_workload_neg_frac": 0.03975171870916879,
+      "ok": false
+     },
+     "room": {
+      "pooled_neg_frac": 0.00241418432743755,
+      "pooled_noise_floor": 0.0034351794432281326,
+      "excess": -0.0010209951157905827,
+      "max_workload_neg_frac": 0.00241418432743755,
+      "ok": true
+     }
+    },
+    "median_valid_frac": 0.9699461195203993,
+    "slots_without_term_max": 0,
+    "missing": [],
+    "ok": false
+   }
+  },
+  "development exposure (second pass, combined HIGH; not evidence)": {
+   "S_ZC:floor_caustic": {
+    "base": {
+     "eps": 0.259,
+     "se": 0.0018,
+     "verdict": "INADEQUATE"
+    },
+    "F": {
+     "eps": 0.171,
+     "se": 0.0017,
+     "verdict": "INADEQUATE"
+    },
+    "FS": {
+     "eps": 0.1729,
+     "se": 0.0014,
+     "verdict": "INADEQUATE"
+    },
+    "FR": {
+     "eps": 0.0,
+     "se": 0.0013,
+     "verdict": "ADEQUATE"
+    },
+    "Fsp": {
+     "eps": 0.1804,
+     "se": 0.0028,
+     "verdict": "INADEQUATE"
+    },
+    "Fang": {
+     "eps": 0.2448,
+     "se": 0.0016,
+     "verdict": "INADEQUATE"
+    },
+    "sel": {
+     "eps": 0.0391,
+     "se": 0.0013,
+     "verdict": "ADEQUATE"
+    },
+    "uni": {
+     "eps": 0.0259,
+     "se": 0.0019,
+     "verdict": "ADEQUATE"
+    }
+   },
+   "L_VTLL:through_focal": {
+    "base": {
+     "eps": 0.0405,
+     "se": 0.0244,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "F": {
+     "eps": 0.0901,
+     "se": 0.0689,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "FS": {
+     "eps": 0.0,
+     "se": 0.0,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "FR": {
+     "eps": 0.0598,
+     "se": 0.0429,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "Fsp": {
+     "eps": 0.0678,
+     "se": 0.0268,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "Fang": {
+     "eps": 0.0,
+     "se": 0.0157,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "sel": {
+     "eps": 0.0,
+     "se": 0.0021,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "uni": {
+     "eps": 0.0,
+     "se": 0.0016,
+     "verdict": "NOT_EVALUABLE"
+    }
+   },
+   "S_ZC:receiver": {
+    "base": {
+     "eps": 0.1951,
+     "se": 0.0006,
+     "verdict": "INADEQUATE"
+    },
+    "F": {
+     "eps": 0.0743,
+     "se": 0.0013,
+     "verdict": "INADEQUATE"
+    },
+    "FS": {
+     "eps": 0.0752,
+     "se": 0.0018,
+     "verdict": "INADEQUATE"
+    },
+    "FR": {
+     "eps": 0.0034,
+     "se": 0.0031,
+     "verdict": "ADEQUATE"
+    },
+    "Fsp": {
+     "eps": 0.0807,
+     "se": 0.0012,
+     "verdict": "INADEQUATE"
+    },
+    "Fang": {
+     "eps": 0.1859,
+     "se": 0.0014,
+     "verdict": "INADEQUATE"
+    },
+    "sel": {
+     "eps": 0.0917,
+     "se": 0.0005,
+     "verdict": "INADEQUATE"
+    },
+    "uni": {
+     "eps": 0.0108,
+     "se": 0.0004,
+     "verdict": "ADEQUATE"
+    }
+   }
+  }
+ },
+ "stage B protocol code hashes": {
+  "tracerB123a.py": "a52fb647f8d7dd42b5a1385a583ebde7cc78ab7bebca30aa6264d365056e36d9",
+  "jobsB123a.py": "9ccb5c205e6786c1016524f795e9b33f08cdeb34826eee83b67327a0435098da",
+  "testB123a.py": "427a087c8e8e0feba2565be73808f1dc63f8a2f29efff3a041153bc16c02be8e",
+  "analyzeB123a.py": "447181047a52221ae680cd89556f0e3f0ae478cb30ad4dafcfb603e480392307",
+  "chainB123a.sh": "ce562acd28f8af4cc7848961e033d3dac88f0eaa9ca009fb553cb820ead09b75",
+  "make_protocolB123a.py": "231b7c9c67285a543efad92d103595ed3edc6511fe92c4d6035881a9f7856371",
+  "protocol/planA.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+  "protocol/planA_dev.json": "e5074616b7aab7955edbe3226938095b4c793d2c414ab3c33753428609981f82",
+  "tracer123a.py": "2621dd52ffe35c3f10527aaa62edfff0b16aa68819bb01c440bdd33c981f4396",
+  "jobs123a.py": "fbf71c42a26db5ffebbebf3159232325316cf794b1087d96a49e7289c54a6b6a",
+  "test123a.py": "38dacc04a1c5c67ad67a41f73a1cce3842af1dd28b4ec6cdc9933b829b4702ca",
+  "analyze123a.py": "febe78fed3783d8d5faa229eef7d0fc84709d9f21653f39b39b3ff4c368d6b98",
+  "protocol/oi123a.json": "f027bc979cd93f8316e4b00df4eb02bd8a5d0ae3976f72e4dc1840f882548dfb",
+  "../ecro_si123/tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+  "../ecro_si123/tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08",
+  "../ecro_si123/jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+  "../ecro_si123/analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+  "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+  "protocol/oi123a_b_dev_notes.json": "2a6b7690524e0d3cc32909fd121102d303ec629b9d4e85617a436bf39ff412c6"
+ },
+ "code_sha256": {
+  "tracerC123a.py": "00e96d6cf3adcc6f3a0f98e0fd66bca013f89032a2a503b4b8e1985b2974ef39",
+  "jobsC123a.py": "eee7a3c944dde4f5a31e6571d6b8e7ce261655f186e7ecd3bb28a9c17fd7afca",
+  "testC123a.py": "84275876e0c1ba8ae0eb3f6da7d9b139192ab360b24a83e8a882d0604d1933ed",
+  "analyzeC123a.py": "cb9ea0ab94c2b12768fbc70cee3546e9f8f156e575db321b4bdd92eda8d02c1e",
+  "chainC123a.sh": "4b6b289f335c603e4b7068a263b663a464c06511d507e2302048fde7e66780f3",
+  "make_protocolC123a.py": "37e057242e723cdd3e79905cf7c25a722132301ff0151a7effc621a77db6be46",
+  "protocol/planA.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+  "protocol/planA_dev.json": "e5074616b7aab7955edbe3226938095b4c793d2c414ab3c33753428609981f82",
+  "tracer123a.py": "2621dd52ffe35c3f10527aaa62edfff0b16aa68819bb01c440bdd33c981f4396",
+  "jobs123a.py": "fbf71c42a26db5ffebbebf3159232325316cf794b1087d96a49e7289c54a6b6a",
+  "test123a.py": "38dacc04a1c5c67ad67a41f73a1cce3842af1dd28b4ec6cdc9933b829b4702ca",
+  "analyze123a.py": "febe78fed3783d8d5faa229eef7d0fc84709d9f21653f39b39b3ff4c368d6b98",
+  "protocol/oi123a.json": "f027bc979cd93f8316e4b00df4eb02bd8a5d0ae3976f72e4dc1840f882548dfb",
+  "tracerB123a.py": "a52fb647f8d7dd42b5a1385a583ebde7cc78ab7bebca30aa6264d365056e36d9",
+  "jobsB123a.py": "9ccb5c205e6786c1016524f795e9b33f08cdeb34826eee83b67327a0435098da",
+  "testB123a.py": "427a087c8e8e0feba2565be73808f1dc63f8a2f29efff3a041153bc16c02be8e",
+  "analyzeB123a.py": "447181047a52221ae680cd89556f0e3f0ae478cb30ad4dafcfb603e480392307",
+  "protocol/oi123a_b.json": "50d893984126cb6db1e163259fc9830cb6bfda7d7778ad96e449015bb1f4ed1c",
+  "../ecro_si123/tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+  "../ecro_si123/tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08",
+  "../ecro_si123/jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+  "../ecro_si123/analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+  "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+  "protocol/oi123a_c_dev_notes.json": "421d9190025ecae32e109c992424c512a7480720f765ac98b1b31ef76cddcfc6"
+ },
+ "amendments": []
+}

@@ -1,0 +1,350 @@
+{
+ "dev workloads": "S0 ZC and L1 VTLL, camera seeds 0 and 1, 64 spp, development lights; SI123A_DEV=dev; outputs results/oi123a/dev/C (not evidence); second pass after the review fixes (2026-12-09)",
+ "timing (4 concurrent processes)": {
+  "probe wall s (per workload, seeds 0 / 1)": {
+   "S0_ZC": [
+    191.9,
+    192.4
+   ],
+   "L1_VTLL": [
+    204.2,
+    204.3
+   ]
+  },
+  "valid-set moment tables": "about 10 s per dielectric probe job (first F variant)",
+  "nonneg wall s": "about 11 per workload"
+ },
+ "development tests": "testC123a on dev: 37 / 37 checks pass (second pass); TC6 box weight on partially valid slots: mean w - 1 = 0.081 (sphere), 0.037 (lens); valid-set weight 0.0012 +- 0.0029, 0.0001 +- 0.0019",
+ "development state": {
+  "S0_ZC": {
+   "obj_base": 6144,
+   "obj_F": 30720,
+   "room_base": 1728,
+   "room_F": 5184,
+   "ratio_F_base": 4.560975609756097,
+   "obj_geometry_moments": 28672,
+   "ratio_F_base_with_moments": 8.203252032520325
+  },
+  "L1_VTLL": {
+   "obj_base": 13824,
+   "obj_F": 69120,
+   "room_base": 1728,
+   "room_F": 5184,
+   "ratio_F_base": 4.777777777777778,
+   "obj_geometry_moments": 64512,
+   "ratio_F_base_with_moments": 8.925925925925926
+  }
+ },
+ "development outcome label": "C_NOT_EVALUABLE (expected: the dev plan has one workload per family and lacks the control ROIs; the dev lens through-focal ROI has fewer than 20 full blocks)",
+ "changes before the freeze, made after development data": [
+  "TC3 linear-reproduction check: the midpoint-grid quadrature carries a 1 - 1/n^2 bias (failure 0.0256); replaced by 2-point Gauss-Legendre quadrature (exact for the linear field; 6.7e-16). Test only; no estimator change.",
+  "non-negativity: a 16-draw smoke was noise-dominated (negative fraction 0.053 vs permuted floor 0.043); draws per slot raised to N_NN = 512 and the rule stated as pooled excess over the permuted-draw floor <= 0.01, before any primary data.",
+  "chainC123a.sh: a stray carriage return inside tr -d was replaced by an escaped \r.",
+  "weight range text in the protocol corrected to [-11, 13] for four dims.",
+  "Stage C was designed after the Stage B primary outcome B_PARTIAL (disclosed in the protocol).",
+  "independent pre-freeze code review: (1) the first-draft weight 1 + 12 sum (u - 1/2)(r - 1/2) is not zero-mean on partially valid slots (validity rejection) -> valid-set moments (slot_moments, moment_inverse, _w_obj); (2) the non-negativity input scored only the class-2 convention -> slot_field scores both conventions, rect_field adds the room readout with the F sender, rule per part; (3) noise floor permutes values among valid draws only; (4) nonneg json written atomically and the skip check needs both outputs; (5) tests: paired-path check (TC1 iii), valid-set moments (TC6), synthetic estimator (TC7)",
+  "TC7 independent-value case changed after the second dev pass to values whose fitted L_F crosses zero (the first version had no negative values: a vacuous pass) at the real size (400 slots x 512 draws)",
+  "the non-negativity threshold (0.01 excess per part) is unchanged although the second dev pass shows the class-1 object part above it (S 0.043, L 0.039)",
+  "second independent review (after the fixes): no blocking issue; minor: TC7 bound 0.01 was about 2.3 SD of its own sampling spread -> dedicated seed and bound 0.02 (about 4 SD); docstring wording. The chain re-runs every test on dev before any evidence"
+ ],
+ "first development pass (first-draft weight, before the review; outputs results/oi123a/dev/C_v1; superseded)": {
+  "non-negativity (class-2 part only)": {
+   "S": {
+    "n_workloads": 1,
+    "pooled_neg_frac": 0.007276939662304564,
+    "pooled_noise_floor": 0.00029465408613293324,
+    "excess": 0.006982285576171631,
+    "max_workload_neg_frac": 0.007276939662304564,
+    "median_valid_frac": 0.9187030792236328,
+    "missing": [],
+    "ok": true
+   },
+   "L": {
+    "n_workloads": 1,
+    "pooled_neg_frac": 0.0007641165001746655,
+    "pooled_noise_floor": 3.250272145818442e-05,
+    "excess": 0.000731613778716481,
+    "max_workload_neg_frac": 0.0007641165001746655,
+    "median_valid_frac": 0.9699414571126302,
+    "missing": [],
+    "ok": true
+   }
+  },
+  "combined HIGH": {
+   "S_ZC:floor_caustic": {
+    "base": {
+     "eps": 0.259,
+     "se": 0.0018,
+     "verdict": "INADEQUATE"
+    },
+    "F": {
+     "eps": 0.1797,
+     "se": 0.0015,
+     "verdict": "INADEQUATE"
+    },
+    "FS": {
+     "eps": 0.1813,
+     "se": 0.0011,
+     "verdict": "INADEQUATE"
+    },
+    "FR": {
+     "eps": 0.0,
+     "se": 0.0013,
+     "verdict": "ADEQUATE"
+    },
+    "Fsp": {
+     "eps": 0.1875,
+     "se": 0.0028,
+     "verdict": "INADEQUATE"
+    },
+    "Fang": {
+     "eps": 0.2468,
+     "se": 0.0015,
+     "verdict": "INADEQUATE"
+    },
+    "sel": {
+     "eps": 0.0391,
+     "se": 0.0013,
+     "verdict": "ADEQUATE"
+    },
+    "uni": {
+     "eps": 0.0259,
+     "se": 0.0019,
+     "verdict": "ADEQUATE"
+    }
+   },
+   "L_VTLL:through_focal": {
+    "base": {
+     "eps": 0.0539,
+     "se": 0.0314,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "F": {
+     "eps": 0.1515,
+     "se": 0.0817,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "FS": {
+     "eps": 0.0,
+     "se": 0.0248,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "FR": {
+     "eps": 0.0356,
+     "se": 0.033,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "Fsp": {
+     "eps": 0.097,
+     "se": 0.0417,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "Fang": {
+     "eps": 0.0,
+     "se": 0.0471,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "sel": {
+     "eps": 0.0,
+     "se": 0.0,
+     "verdict": "NOT_EVALUABLE"
+    },
+    "uni": {
+     "eps": 0.0,
+     "se": 0.0,
+     "verdict": "NOT_EVALUABLE"
+    }
+   }
+  }
+ },
+ "development non-negativity (second pass; not evidence)": {
+  "S": {
+   "n_workloads": 1,
+   "parts": {
+    "obj_c2": {
+     "pooled_neg_frac": 0.005161410935311016,
+     "pooled_noise_floor": 0.00039970980067740984,
+     "excess": 0.0047617011346336065,
+     "max_workload_neg_frac": 0.005161410935311016,
+     "ok": true
+    },
+    "obj_c1": {
+     "pooled_neg_frac": 0.044461474676613634,
+     "pooled_noise_floor": 0.0017842671663481123,
+     "excess": 0.04267720751026552,
+     "max_workload_neg_frac": 0.044461474676613634,
+     "ok": false
+    },
+    "room": {
+     "pooled_neg_frac": 0.005992270925017773,
+     "pooled_noise_floor": 0.005217013764356818,
+     "excess": 0.0007752571606609556,
+     "max_workload_neg_frac": 0.005992270925017773,
+     "ok": true
+    }
+   },
+   "median_valid_frac": 0.918705940246582,
+   "slots_without_term_max": 0,
+   "missing": [],
+   "ok": false
+  },
+  "L": {
+   "n_workloads": 1,
+   "parts": {
+    "obj_c2": {
+     "pooled_neg_frac": 0.0005271893641849431,
+     "pooled_noise_floor": 2.8586481501776507e-05,
+     "excess": 0.0004986028826831666,
+     "max_workload_neg_frac": 0.0005271893641849431,
+     "ok": true
+    },
+    "obj_c1": {
+     "pooled_neg_frac": 0.03975171870916879,
+     "pooled_noise_floor": 0.001087953454664699,
+     "excess": 0.038663765254504094,
+     "max_workload_neg_frac": 0.03975171870916879,
+     "ok": false
+    },
+    "room": {
+     "pooled_neg_frac": 0.00241418432743755,
+     "pooled_noise_floor": 0.0034351794432281326,
+     "excess": -0.0010209951157905827,
+     "max_workload_neg_frac": 0.00241418432743755,
+     "ok": true
+    }
+   },
+   "median_valid_frac": 0.9699461195203993,
+   "slots_without_term_max": 0,
+   "missing": [],
+   "ok": false
+  }
+ },
+ "development exposure (second pass, combined HIGH; not evidence)": {
+  "S_ZC:floor_caustic": {
+   "base": {
+    "eps": 0.259,
+    "se": 0.0018,
+    "verdict": "INADEQUATE"
+   },
+   "F": {
+    "eps": 0.171,
+    "se": 0.0017,
+    "verdict": "INADEQUATE"
+   },
+   "FS": {
+    "eps": 0.1729,
+    "se": 0.0014,
+    "verdict": "INADEQUATE"
+   },
+   "FR": {
+    "eps": 0.0,
+    "se": 0.0013,
+    "verdict": "ADEQUATE"
+   },
+   "Fsp": {
+    "eps": 0.1804,
+    "se": 0.0028,
+    "verdict": "INADEQUATE"
+   },
+   "Fang": {
+    "eps": 0.2448,
+    "se": 0.0016,
+    "verdict": "INADEQUATE"
+   },
+   "sel": {
+    "eps": 0.0391,
+    "se": 0.0013,
+    "verdict": "ADEQUATE"
+   },
+   "uni": {
+    "eps": 0.0259,
+    "se": 0.0019,
+    "verdict": "ADEQUATE"
+   }
+  },
+  "L_VTLL:through_focal": {
+   "base": {
+    "eps": 0.0405,
+    "se": 0.0244,
+    "verdict": "NOT_EVALUABLE"
+   },
+   "F": {
+    "eps": 0.0901,
+    "se": 0.0689,
+    "verdict": "NOT_EVALUABLE"
+   },
+   "FS": {
+    "eps": 0.0,
+    "se": 0.0,
+    "verdict": "NOT_EVALUABLE"
+   },
+   "FR": {
+    "eps": 0.0598,
+    "se": 0.0429,
+    "verdict": "NOT_EVALUABLE"
+   },
+   "Fsp": {
+    "eps": 0.0678,
+    "se": 0.0268,
+    "verdict": "NOT_EVALUABLE"
+   },
+   "Fang": {
+    "eps": 0.0,
+    "se": 0.0157,
+    "verdict": "NOT_EVALUABLE"
+   },
+   "sel": {
+    "eps": 0.0,
+    "se": 0.0021,
+    "verdict": "NOT_EVALUABLE"
+   },
+   "uni": {
+    "eps": 0.0,
+    "se": 0.0016,
+    "verdict": "NOT_EVALUABLE"
+   }
+  },
+  "S_ZC:receiver": {
+   "base": {
+    "eps": 0.1951,
+    "se": 0.0006,
+    "verdict": "INADEQUATE"
+   },
+   "F": {
+    "eps": 0.0743,
+    "se": 0.0013,
+    "verdict": "INADEQUATE"
+   },
+   "FS": {
+    "eps": 0.0752,
+    "se": 0.0018,
+    "verdict": "INADEQUATE"
+   },
+   "FR": {
+    "eps": 0.0034,
+    "se": 0.0031,
+    "verdict": "ADEQUATE"
+   },
+   "Fsp": {
+    "eps": 0.0807,
+    "se": 0.0012,
+    "verdict": "INADEQUATE"
+   },
+   "Fang": {
+    "eps": 0.1859,
+    "se": 0.0014,
+    "verdict": "INADEQUATE"
+   },
+   "sel": {
+    "eps": 0.0917,
+    "se": 0.0005,
+    "verdict": "INADEQUATE"
+   },
+   "uni": {
+    "eps": 0.0108,
+    "se": 0.0004,
+    "verdict": "ADEQUATE"
+   }
+  }
+ }
+}
