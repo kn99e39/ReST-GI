@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-07 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 authorised, in progress). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-08 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 completed, frozen Stage B outcome STOP_OUTPUT_DOMINANT). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -106,7 +106,14 @@ useful sub-cell source information at modest cost while keeping its learned tran
 attributes, on the actual ECRO transport target (HIGH, reflected incident fields), the error to binned source information, within-cell
 source information, output representation and operator fitting; Stage B (one compact source encoding with a minimal input-side
 adaptation; ideal utility, then bounded fitting) runs only if Stage A shows material source-side potential. Output representation is not
-expanded to compensate; no main-branch change, adoption or successor. Status: in progress.
+expanded to compensate; no main-branch change, adoption or successor. **Completed 2026-12-08.** Stage A: PROCEED_B (material
+source-side potential only on the through-lens focal HIGH, recovered mainly by angular sub-bins). Stage B: frozen outcome
+**STOP_OUTPUT_DOMINANT**. With the object's sender table in the chain, an exact source still leaves 0.608 (through-lens focal HIGH) and
+0.426 (glass-sphere floor caustic HIGH) against the 0.05 tolerance. The one candidate (direct incident part at 16 angular sub-bins,
+8.5x input state, 5.5–6.8x EXC entries) gives a material gain of 0.066 that survives practical acquisition and fitted EXC tables, and
+leaves the class-2 caustic unchanged. Learned-generator behaviour is unmeasured. Nothing is adopted; no successor is authorised; the
+owner decides at this boundary. Results and scope:
+[WL123](worklogs/123_WORKLOG_ECRO_SOURCE_INFORMATION_PRESERVATION.md).
 
 ## Current decision boundary
 

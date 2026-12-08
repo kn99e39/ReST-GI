@@ -1,0 +1,650 @@
+{
+ "batch": "WL123 ECRO source information preservation, Stage A (bottleneck attribution; Stage B only through the frozen outcome, designed and frozen separately before its evidence)",
+ "branch": "ecro_dielectric",
+ "machine": "local RTX 5080 (owner placement 2026-12-08)",
+ "tracer (tracer123 docstring)": "WL123 (ECRO source information preservation) Stage A tracer: binned-input controls of the dielectric (and opaque) object's incident\nfield. It imports the unchanged WL119B tracer (tracer_b: scene, layout, camera_b with recorded event-2 reads, the Stage D probe start\nrules) and the WL119A tracer (tracer_d01: walk structure, Rng, scatter_add) and adds:\n\n  * incident_tables(): the object's COMPLETE incident field binned at several input encodings (level, m) at once:\n      G_R[slot] = cos-weighted mean, over the cell (uniform area) x the (sub-)bin of the cell's patch-centre frame (clamped below its\n                  horizon into ring 0: the _lookup binning), of the non-emitted incident radiance L_R(p, w) arriving at the object point p\n                  from the outward direction w (everything after the first vertex y hit from p along w: y's NEE, y's BSDF continuation, the\n                  whole remaining path; y's own emission excluded);\n      G_S[slot] = the same mean of the direct emission L_e seen from p along w (next-event estimation at p, binned by the light direction);\n    one sample set (uniform points in the cells of the finest level, directions uniform in the hemisphere of the TRUE normal) is binned\n    under every encoding (the cells of coarser levels are unions of equal-area finer cells; each encoding bins in its own cell frames), the\n    cos-weighted slot measure W[slot] = int int max(w . n_true, 0) dw dA / A is estimated from `den_mult` times more untraced directions;\n  * the binned-input walk (_walk_in): the exact R1 walk until the path first LEAVES the object (previous vertex on the object, current hit\n    not on it; exit point = the previous vertex, exit direction = the ray direction); there it scores thr * (G_R + [ev1 >= 2] G_S) at the\n    exit's slot of the encoding and ends. The incident field of the object is thereby replaced by its binned (cell x bin, cos-weighted)\n    average while the object's own transport (smooth-dielectric excursion; opaque: the Lambert bounce) stays exact; NEE at object vertices\n    is suppressed (G_S carries the direct light; smooth dielectrics have no NEE anyway). Before the first object visit the walk is the\n    exact walk with the same random-number consumption (common random numbers with the exact probe);\n  * probe_reads_in(): tracer_b.Ctx.probe_reads with an input variant per probe: (name, level, m, mode, cls, inp) with inp None (exact\n    incident field, the WL119B probe) or the key of an incident-table encoding. Output modes and probe start rules are those of WL119B\n    (cls 2: pt / S / A / SA; cls 1: pt1 / S1).\nNothing of WL119A / WL119B is modified.",
+ "jobs (jobs123 docstring)": "WL123 Stage A jobs (one job per call; atomic outputs; existing outputs skipped). ROOT/wl119a holds the WL119A C2 configurations.\n\n  python jobs123.py ROOT gtab WL REP NDIR            incident tables of workload WL, replica REP (tracer123.Ctx.incident_tables)  A/gtab_<WL>_r<REP>.npz\n  python jobs123.py ROOT probe WL VIEW K SPP         camera pass (seed index K, R1 class-1 / class-2 reads recorded) + the factorial\n                                                     probes (output x input; incident-table replica K)                          A/pr_<WL>_<VIEW>_s<K>.npz\n\nWorkloads WL: 'S<li>' (WL119A C2 smooth-glass sphere configuration of light li), 'O<li>' (the opaque sphere of the same C2 light),\n'L<li>' (the WL119B biconvex lens of fixture LZ with the same C2 light li; the WL121 held-out lens workloads), 'LZ' (the lens fixture with\nits fixture light; development-exposed, descriptive). Views: 'V0', 'ZC' (the light's caustic zoom, stageD_b.view_cam; sphere only),\n'VTL' (WL119B through-lens camera), 'VTLL' (the through-lens camera placed relative to the light: eval121.read_camera, = VTL for the\nfixture light).\n\nSeeds (seed_of): 1230000000 + base(kind) * 1e6 + (crc32(key) % 997) * 1000 + replica / camera seed index; kinds gtab 51, cam 52,\nprobe 53; keys: the workload name (gtab), '<WL>|<VIEW>' (cam, probe); development passes prefix the key with $SI123_DEV.",
+ "analysis (analyze123 docstring)": "WL123 Stage A analysis (CPU): source-information attribution on the camera's HIGH and complete image.\n  python analyze123.py ROOT PLAN.json  -> ROOT/A/stageA.json\n\nMetric (WL119B Stage D, analyzeD_b unchanged and imported): the debiased block metric of two independent camera seeds (each with its own\nprobe stream and its own incident-table replica), eps = sqrt(sum w (X1 - H1)(X2 - H2) / sum w H1 H2) on the 8 x 8 blocks entirely inside\nthe ROI, launch-jackknife SE (masked-pixel block bootstrap below 20 full blocks or 2 launches per seed); parts (lights) pooled as separate\njackknife groups; paired differences of two contrasts on the same paths with the paired launch jackknife (analyzeD_b.metric_diff).\n\nProbe variants (jobs123.variants): class c2 (object outer surface) and c1 (stationary rectangles), output pt (exact point / direction) or\nec (the ECRO output cell: SA level 1 m 1 / S1 25 cm), input X (exact incident field) or an incident-table encoding (c1 / s1 / c16 / s16).\nThe reference of every contrast is the exact probe pt.X. Estimands:\n  c2    the object-surface HIGH component: X = c2_<o>_<i>, H = c2_pt_X\n  c1    the stationary-material HIGH component: X = c1_<o>_<i>, H = c1_pt_X\n  high  HIGH (c1 + c2): X = c1_<o>_<i> + c2_<o>_<i>, H = c1_pt_X + c2_pt_X (opaque object: c1 only)\n  img   complete image: X = camera total + (c1_<o>_<i> - c1_pt_X) + (c2_<o>_<i> - c2_pt_X), H = camera total\nQuantities per (ROI, estimand): e_out = eps(ec.X) (output loss with the exact input), e_in[i] = eps(pt.i) (input loss with the exact\noutput), e_comb[i] = eps(ec.i) (combined), pot = e_comb[c1] - e_out (what an exact source would remove under the existing output; paired),\ngain[i] = e_comb[c1] - e_comb[i] (what the oracle encoding i buys under the existing output; paired).",
+ "encodings (level, m)": {
+  "c1": [
+   1,
+   1
+  ],
+  "s1": [
+   4,
+   1
+  ],
+  "c16": [
+   1,
+   16
+  ],
+  "s16": [
+   4,
+   16
+  ]
+ },
+ "incident-table sampling level": 4,
+ "state size relative to ECRO": {
+  "c1": 1,
+  "s1": 16,
+  "c16": 16,
+  "s16": 256
+ },
+ "probe variants": [
+  [
+   "c2_pt_X",
+   "1",
+   "1",
+   "pt",
+   "2",
+   "None"
+  ],
+  [
+   "c2_ec_X",
+   "1",
+   "1",
+   "SA",
+   "2",
+   "None"
+  ],
+  [
+   "c2_pt_c1",
+   "1",
+   "1",
+   "pt",
+   "2",
+   "c1"
+  ],
+  [
+   "c2_ec_c1",
+   "1",
+   "1",
+   "SA",
+   "2",
+   "c1"
+  ],
+  [
+   "c2_pt_s1",
+   "1",
+   "1",
+   "pt",
+   "2",
+   "s1"
+  ],
+  [
+   "c2_ec_s1",
+   "1",
+   "1",
+   "SA",
+   "2",
+   "s1"
+  ],
+  [
+   "c2_pt_c16",
+   "1",
+   "1",
+   "pt",
+   "2",
+   "c16"
+  ],
+  [
+   "c2_ec_c16",
+   "1",
+   "1",
+   "SA",
+   "2",
+   "c16"
+  ],
+  [
+   "c2_pt_s16",
+   "1",
+   "1",
+   "pt",
+   "2",
+   "s16"
+  ],
+  [
+   "c2_ec_s16",
+   "1",
+   "1",
+   "SA",
+   "2",
+   "s16"
+  ],
+  [
+   "c1_pt_X",
+   "1",
+   "1",
+   "pt1",
+   "1",
+   "None"
+  ],
+  [
+   "c1_ec_X",
+   "1",
+   "1",
+   "S1",
+   "1",
+   "None"
+  ],
+  [
+   "c1_pt_c1",
+   "1",
+   "1",
+   "pt1",
+   "1",
+   "c1"
+  ],
+  [
+   "c1_ec_c1",
+   "1",
+   "1",
+   "S1",
+   "1",
+   "c1"
+  ],
+  [
+   "c1_pt_s1",
+   "1",
+   "1",
+   "pt1",
+   "1",
+   "s1"
+  ],
+  [
+   "c1_ec_s1",
+   "1",
+   "1",
+   "S1",
+   "1",
+   "s1"
+  ],
+  [
+   "c1_pt_c16",
+   "1",
+   "1",
+   "pt1",
+   "1",
+   "c16"
+  ],
+  [
+   "c1_ec_c16",
+   "1",
+   "1",
+   "S1",
+   "1",
+   "c16"
+  ],
+  [
+   "c1_pt_s16",
+   "1",
+   "1",
+   "pt1",
+   "1",
+   "s16"
+  ],
+  [
+   "c1_ec_s16",
+   "1",
+   "1",
+   "S1",
+   "1",
+   "s16"
+  ]
+ ],
+ "probe K": 4,
+ "plan": {
+  "workloads": {
+   "S128": [
+    "ZC",
+    "V0"
+   ],
+   "S129": [
+    "ZC",
+    "V0"
+   ],
+   "S130": [
+    "ZC",
+    "V0"
+   ],
+   "S131": [
+    "ZC",
+    "V0"
+   ],
+   "S132": [
+    "ZC",
+    "V0"
+   ],
+   "S133": [
+    "ZC",
+    "V0"
+   ],
+   "S134": [
+    "ZC",
+    "V0"
+   ],
+   "S135": [
+    "ZC",
+    "V0"
+   ],
+   "S136": [
+    "ZC",
+    "V0"
+   ],
+   "S137": [
+    "ZC",
+    "V0"
+   ],
+   "S138": [
+    "ZC",
+    "V0"
+   ],
+   "S139": [
+    "ZC",
+    "V0"
+   ],
+   "S140": [
+    "ZC",
+    "V0"
+   ],
+   "S141": [
+    "ZC",
+    "V0"
+   ],
+   "S142": [
+    "ZC",
+    "V0"
+   ],
+   "S143": [
+    "ZC",
+    "V0"
+   ],
+   "O128": [
+    "V0"
+   ],
+   "O129": [
+    "V0"
+   ],
+   "O130": [
+    "V0"
+   ],
+   "O131": [
+    "V0"
+   ],
+   "O132": [
+    "V0"
+   ],
+   "O133": [
+    "V0"
+   ],
+   "O134": [
+    "V0"
+   ],
+   "O135": [
+    "V0"
+   ],
+   "L128": [
+    "V0"
+   ],
+   "L129": [
+    "VTLL",
+    "V0"
+   ],
+   "L130": [
+    "VTLL",
+    "V0"
+   ],
+   "L131": [
+    "VTLL",
+    "V0"
+   ],
+   "L132": [
+    "VTLL",
+    "V0"
+   ],
+   "L133": [
+    "V0"
+   ],
+   "L134": [
+    "VTLL",
+    "V0"
+   ],
+   "L135": [
+    "VTLL",
+    "V0"
+   ],
+   "L136": [
+    "VTLL",
+    "V0"
+   ],
+   "L137": [
+    "VTLL",
+    "V0"
+   ],
+   "L138": [
+    "V0"
+   ],
+   "L139": [
+    "V0"
+   ],
+   "L140": [
+    "VTLL",
+    "V0"
+   ],
+   "L141": [
+    "VTLL",
+    "V0"
+   ],
+   "L142": [
+    "VTLL",
+    "V0"
+   ],
+   "L143": [
+    "V0"
+   ],
+   "L145": [
+    "VTLL"
+   ],
+   "L146": [
+    "VTLL"
+   ],
+   "L148": [
+    "VTLL"
+   ],
+   "L150": [
+    "VTLL"
+   ],
+   "L151": [
+    "VTLL"
+   ],
+   "L152": [
+    "VTLL"
+   ],
+   "L154": [
+    "VTLL"
+   ],
+   "L155": [
+    "VTLL"
+   ],
+   "L157": [
+    "VTLL"
+   ]
+  },
+  "families": {
+   "S": [
+    "S128",
+    "S129",
+    "S130",
+    "S131",
+    "S132",
+    "S133",
+    "S134",
+    "S135",
+    "S136",
+    "S137",
+    "S138",
+    "S139",
+    "S140",
+    "S141",
+    "S142",
+    "S143"
+   ],
+   "O": [
+    "O128",
+    "O129",
+    "O130",
+    "O131",
+    "O132",
+    "O133",
+    "O134",
+    "O135"
+   ],
+   "L": [
+    "L128",
+    "L129",
+    "L130",
+    "L131",
+    "L132",
+    "L133",
+    "L134",
+    "L135",
+    "L136",
+    "L137",
+    "L138",
+    "L139",
+    "L140",
+    "L141",
+    "L142",
+    "L143",
+    "L145",
+    "L146",
+    "L148",
+    "L150",
+    "L151",
+    "L152",
+    "L154",
+    "L155",
+    "L157"
+   ]
+  },
+  "spp": {
+   "S": 64,
+   "O": 64,
+   "L": 64,
+   "default": 64
+  },
+  "ndir": 65536,
+  "through_focal_lights": [
+   129,
+   130,
+   131,
+   132,
+   134,
+   135,
+   136,
+   137,
+   140,
+   141,
+   142,
+   145,
+   146,
+   148,
+   150,
+   151,
+   152,
+   154,
+   155,
+   157
+  ],
+  "note": "held-out C2 lights (WL119A C2 held-out set 128-159): sphere S 128-143 (views ZC, V0), opaque control O 128-135 (V0), lens L (the WL119B fixture lens with the same C2 light, WL121 held-out lens workloads): VTLL for the 20 lights whose through_focal ROI has >= 64 px at 256 px (geometry only: tracer_b through_floor / common_b.rois, dev123_roi.py, no transport), V0 for 128-143. Two independent camera seeds per pass, each with its own probe stream and incident-table replica. The lens fixture LZ (fixture light) was exposed in development (dev seeds) and is not part of the evidence."
+ },
+ "gated ROIs (family, view, roi)": [
+  [
+   "S",
+   "ZC",
+   "floor_caustic"
+  ],
+  [
+   "S",
+   "V0",
+   "receiver_minus_caustic"
+  ],
+  [
+   "L",
+   "VTLL",
+   "through_focal"
+  ],
+  [
+   "L",
+   "V0",
+   "receiver"
+  ]
+ ],
+ "control ROIs": [
+  [
+   "O",
+   "V0",
+   "floor_near"
+  ],
+  [
+   "O",
+   "V0",
+   "receiver"
+  ]
+ ],
+ "descriptive ROIs": [
+  [
+   "S",
+   "ZC",
+   "receiver"
+  ],
+  [
+   "S",
+   "V0",
+   "floor_caustic"
+  ],
+  [
+   "L",
+   "VTLL",
+   "object"
+  ],
+  [
+   "L",
+   "V0",
+   "focal"
+  ],
+  [
+   "L",
+   "VTLL",
+   "annulus"
+  ]
+ ],
+ "rules": {
+  "material_pot": "pot = e_comb[c1] - e_out on the HIGH estimand: ci95 lower bound > 0.02 and pot >= 0.25 e_comb[c1]; and the complete-image pot ci95 lower bound > 0",
+  "material_gain": "gain[i] = e_comb[c1] - e_comb[i] on the HIGH estimand with ci95 lower bound > 0.02, for an oracle encoding i with state <= 16x the ECRO encoding (s1, c16)",
+  "outcome": "NOT_EVALUABLE iff the v_pt contract fails or a gated ROI is missing; else PROCEED_B iff some gated ROI has a material pot and a material gain of a <= 16x encoding; STOP_COST iff some gated ROI has a material pot but none has a material <= 16x gain; STOP_OUTPUT_DOMINANT iff no gated ROI has a material pot and e_out (HIGH) is INADEQUATE (eps - 2 SE > 0.05) on >= 1 gated ROI; else STOP_NO_SOURCE_LOSS",
+  "contract": "per gated workload view: the exact probes c1_pt_X + c2_pt_X vs the camera R1 HIGH of address classes 1 + 2 on the gated ROI: |signed_sq| <= max(2.73 SE, 0.01^2) and |energy ratio - 1| <= 0.005 + 2.73 SE (WL119B v_pt contract form)",
+  "tol": 0.05,
+  "se_max_adequate": 0.015
+ },
+ "tests": "WL123 focused tests (GPU; training light of the C2 set and the lens fixture; no evidence). python test123.py ROOT -> prints PASS / FAIL\nper test and writes ROOT/A/tests.json.\n  T1 encoding    tracer123.Ctx.slot equals the object branch of tracer_b.Ctx._lookup (index minus the room rows) for random object points\n                 and directions at every encoding (sphere and lens)\n  T2 furnace     binned walk with G_R = 1, G_S = 0: every class-2 probe lane scores its read throughput (exit semantics; smooth glass is\n                 lossless), sphere and lens\n  T3 linearity   incident tables scale exactly with the light radiance (same seed); the binned probe is linear in the table\n                 (B(2 G1 + 3 G2) = 2 B(G1) + 3 B(G2) - 4 B(0) with common random numbers: affine, B(0) = the contributions\n                 before the first object visit)\n  T4 energy      sum over slots of G_S W per cell = the direct irradiance of the ECRO source() recipe with 1024 points per cell (total within\n                 3 %); the cos-weighted slot measure sums to pi per cell (within 1 %)\n  T5 output      the exact-input probes (pt, SA level 1 m 1, pt1, S1) equal tracer_b.Ctx.probe_reads (unchanged WL119B output\n                 contract) to 1e-5 of the image maximum (the only differences are the order of atomic float accumulation)",
+ "existing evidence reused (not re-measured)": {
+  "first-object / operator (WL119B Stage C)": "linear decoder floor 0.027; cell-uniform chain predictor 0.4455; encoding ladder spr_m16 0.075 at 256x the state, lens: no encoding passes; E1 decoder transfer 0.394",
+  "output representation (WL119B Stage D)": "floor caustic spatial 0.471 / 0.171 / 0.066 (coarse / spr / f8), angular m1 0.224, best candidate f8_m4 0.147; coarse oracle table read at the camera 0.446-0.477; through-lens class 1: 25 cm 0.434, 6.25 cm 0.0996",
+  "fitting (WL119B Stage E)": "held-out ~0.11 for every input contract incl. the oracle; fitted tables exceed the oracle table at the camera by 0.020-0.031",
+  "room E1 input (WL120 Stage C)": "light-side push 0.012 / 0.04 (patch / bin), binned glass sender F1_8 0.49 / 0.67, opaque control 0.09 / 0.34"
+ },
+ "development_changes_before_freeze (training light 0 / lens fixture with development seeds; no held-out evidence seen)": [
+  "incident tables sample directions uniformly in the hemisphere of the true normal (cos-weighted means) instead of cosine sampling: the lowest rings of the m16 encodings were empty with cosine sampling; the slot measure W uses 4x untraced directions",
+  "ndir raised from 2048 to 65536 per fine cell after the development check (s16 median traced samples per slot 2 -> ~64; empty traced slots bias G_R low)",
+  "the class-1 binned walk records no first-interaction lobe (the WL119B class-1 probe has none)",
+  "a 1,509-read subset comparison suggested a 15 % binned deficit; the full per-exit diagnostic (212k class-2 reads) gave G / exact continuation 0.985 (c1) -> 1.0016 (s16): the subset result was noise",
+  "G_S energy against the ECRO source() recipe (16 points per patch) differed by 6 %: the 16-point recipe sampling error (with 256 / 1024 points 0.998 / 1.008); T4 uses 1024 points",
+  "the lens workload: the development passes ran the lens fixture LZ (fixture light, development seeds) and showed a large source-side term on the through-lens focal ROI; LZ is therefore excluded from the evidence and the gated lens workloads are the WL121 held-out lens configurations L<li> (fixture lens + C2 held-out light li) with the light-relative through-lens camera VTLL (WL121 eval121.read_camera); VTLL lights = the 20 lights whose through_focal ROI has >= 64 px (geometry only, dev123_roi.py); no rule, tolerance or estimand was changed after the development passes (the outcome rule text was drafted before them)",
+  "development exposure (training light 0 / 1, lens fixture; dev seeds): sphere floor caustic HIGH e_out 0.261, e_in c1 0.216, e_comb c1 0.287, pot 0.026; lens fixture through_focal HIGH e_out 0.434, e_in c1 0.559, e_comb c1 0.648, pot 0.214, gain c16 0.167; opaque control pot ~0; disclosed in the worklog",
+  "probe passes run NPAR = 4 concurrent processes (host-bound walks; GPU 18 % with one process; 3 concurrent passes took 153 s for 3 passes vs ~110 s each alone, peak 8.5 GB)",
+  "tests: T3 first checked B(2a + 3b) = 2 B(a) + 3 B(b) and failed on class 1 (0.41): the class-1 probe is affine in the table (contributions before the first object visit do not depend on it); corrected to B(2a + 3b) = 2 B(a) + 3 B(b) - 4 B(0) (passes, 2e-7); T5 first required bit identity and failed at 1e-7 relative (order of atomic float accumulation, nondeterministic); tolerance 1e-5 of the image maximum"
+ ],
+ "code_sha256": {
+  "tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+  "jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+  "test123.py": "ab096f8ff491db04dcbd7e30b39d721160e5e2ad977dc0598074472a81a17cbe",
+  "analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+  "chain123.sh": "0e132fddd7f6677e8deed485d556d52e2f2f5b0bfd0d1cc7887cd49c567c4853",
+  "make_protocol123.py": "cf3a4e3d0d09c0b6ed29647b773d3e53b3b72dd6f94422aa300cef8c8ca1edc3",
+  "protocol/plan123.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+  "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+  "dev123_t0.py": "c8f3c172c0127ff3fbbe517d195fc513091866ec88e0020d6ce44855be055ba5",
+  "dev123_t1.py": "73338fe96c821cfe78fe25fc3d00a851ea06a46a28fe48b03bbde039097bb259",
+  "dev123_diag.py": "590eea281e6166d5b86b8e1cf9db63f2432a4f2e3ad9783d7bd17b453070b8dc",
+  "dev123_energy.py": "3e6da483d12000c2492c78ef208c5d1b7075511f76affacc101f52da5bf2e063",
+  "dev123_roi.py": "af300a6f5e1fa70ccfbc284f46b29b9142c1f6896bca2cf8217b599be043e88e"
+ },
+ "amendments": [
+  {
+   "n": 1,
+   "text": "Execution fix before any evidence (no probe or incident-table job ran): the first chain launch (2026-12-08 00:45) passed the tests and then failed because chain123.sh gave Windows Python the plan as a /c/... path inside -c code; PLAN is now the path relative to the chain's working directory. No estimand, rule, workload, seed or code path of the measurement changed.",
+   "code_sha256": {
+    "tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+    "jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+    "test123.py": "ab096f8ff491db04dcbd7e30b39d721160e5e2ad977dc0598074472a81a17cbe",
+    "analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+    "chain123.sh": "56aa1dd688fa45b7a0b729aea96fa59d0ec09bb2295ea6cc8e02ed961d9c8990",
+    "make_protocol123.py": "cf3a4e3d0d09c0b6ed29647b773d3e53b3b72dd6f94422aa300cef8c8ca1edc3",
+    "protocol/plan123.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+    "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+    "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+    "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+    "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+    "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+    "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+    "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+    "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+    "dev123_t0.py": "c8f3c172c0127ff3fbbe517d195fc513091866ec88e0020d6ce44855be055ba5",
+    "dev123_t1.py": "73338fe96c821cfe78fe25fc3d00a851ea06a46a28fe48b03bbde039097bb259",
+    "dev123_diag.py": "590eea281e6166d5b86b8e1cf9db63f2432a4f2e3ad9783d7bd17b453070b8dc",
+    "dev123_energy.py": "3e6da483d12000c2492c78ef208c5d1b7075511f76affacc101f52da5bf2e063",
+    "dev123_roi.py": "af300a6f5e1fa70ccfbc284f46b29b9142c1f6896bca2cf8217b599be043e88e"
+   }
+  },
+  {
+   "n": 2,
+   "text": "Execution fix before any evidence (no incident table or probe was written): the relaunch after amendment 1 failed at the first incident-table job because Windows Python prints CRLF and the workload names read back by mapfile carried a trailing CR (file name 'gtab_S128\\r_r0'); every value the chain reads back from Python is now stripped of CR, an empty plan stops the chain, and a failed incident-table job stops it. The chain was stopped by PID (SIGNAL in chain.status). No estimand, rule, workload, seed or measurement code changed.",
+   "code_sha256": {
+    "tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+    "jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+    "test123.py": "ab096f8ff491db04dcbd7e30b39d721160e5e2ad977dc0598074472a81a17cbe",
+    "analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+    "chain123.sh": "9db0bfba0858e57e42f978d088f353a369c482af6d823a6eb9791af17c7c67a5",
+    "make_protocol123.py": "cf3a4e3d0d09c0b6ed29647b773d3e53b3b72dd6f94422aa300cef8c8ca1edc3",
+    "protocol/plan123.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+    "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+    "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+    "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+    "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+    "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+    "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+    "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+    "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+    "dev123_t0.py": "c8f3c172c0127ff3fbbe517d195fc513091866ec88e0020d6ce44855be055ba5",
+    "dev123_t1.py": "73338fe96c821cfe78fe25fc3d00a851ea06a46a28fe48b03bbde039097bb259",
+    "dev123_diag.py": "590eea281e6166d5b86b8e1cf9db63f2432a4f2e3ad9783d7bd17b453070b8dc",
+    "dev123_energy.py": "3e6da483d12000c2492c78ef208c5d1b7075511f76affacc101f52da5bf2e063",
+    "dev123_roi.py": "af300a6f5e1fa70ccfbc284f46b29b9142c1f6896bca2cf8217b599be043e88e"
+   }
+  },
+  {
+   "n": 3,
+   "text": "Execution only, after the primary probes and before the analysis output was read. Relaunch 3 (amendment 2) completed gtab (98 tables) and all 152 probe passes (152 pr files, every pass log without error). The chain then stopped with 'STOP probe failures' because its check 'grep -q PROBE_FAILED chain.status' scans the whole append-only status file, which still holds a PROBE_FAILED line from launch 1 (00:46:14, before amendment 1). No pass of the relaunch failed. The analysis step was run by hand with the chain's own command (analyze123.py on the same root and plan) after a passing protocol hash check; chain.status records it. No code, rule, estimand or input changed; chain123.sh is left unchanged as frozen. fig123.py (presentation only, figures from stageA.json and the pr files) is added after the analysis and is not hashed into the Stage A evidence.",
+   "code_sha256": {
+    "tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+    "jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+    "test123.py": "ab096f8ff491db04dcbd7e30b39d721160e5e2ad977dc0598074472a81a17cbe",
+    "analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+    "chain123.sh": "9db0bfba0858e57e42f978d088f353a369c482af6d823a6eb9791af17c7c67a5",
+    "make_protocol123.py": "cf3a4e3d0d09c0b6ed29647b773d3e53b3b72dd6f94422aa300cef8c8ca1edc3",
+    "protocol/plan123.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+    "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+    "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+    "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+    "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+    "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+    "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+    "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+    "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+    "dev123_t0.py": "c8f3c172c0127ff3fbbe517d195fc513091866ec88e0020d6ce44855be055ba5",
+    "dev123_t1.py": "73338fe96c821cfe78fe25fc3d00a851ea06a46a28fe48b03bbde039097bb259",
+    "dev123_diag.py": "590eea281e6166d5b86b8e1cf9db63f2432a4f2e3ad9783d7bd17b453070b8dc",
+    "dev123_energy.py": "3e6da483d12000c2492c78ef208c5d1b7075511f76affacc101f52da5bf2e063",
+    "dev123_roi.py": "af300a6f5e1fa70ccfbc284f46b29b9142c1f6896bca2cf8217b599be043e88e"
+   }
+  }
+ ]
+}

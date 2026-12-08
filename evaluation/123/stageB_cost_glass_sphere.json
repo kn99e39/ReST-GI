@@ -1,0 +1,31 @@
+{
+ "workload": "S128",
+ "n_cells_level1": 32,
+ "n_out_slots": 2048,
+ "state_floats": {
+  "c1_input (G_R + G_S)": 12288,
+  "cd16_input (G_R c1 + G_S c16)": 104448,
+  "c16_input (both c16)": 196608,
+  "output_table (unchanged)": 6144
+ },
+ "state_ratio_cd16_vs_c1": 8.5,
+ "operator_entries": {
+  "EXC m1 (baseline, G_R + G_S)": 189745,
+  "EXC m16 (candidate G_S part)": 1093045,
+  "candidate total (m1 for G_R + m16 for G_S)": 1282790
+ },
+ "operator_ratio_cd16_vs_c1": 6.760599752299139,
+ "apply_s_measured": {
+  "baseline EXC_m1 (R + S)": 5.534999945666641e-05,
+  "candidate EXC_m1 R + EXC_m16 S16": 0.0001382000009471085
+ },
+ "readout_s_measured": {
+  "4M random table reads (identical layout for both)": 0.00011549999908311293
+ },
+ "encode_s_measured": {
+  "recipe traced, binned at c1 only (ECRO)": 0.002010399999562651,
+  "recipe traced, binned at c16 only (candidate G_S)": 0.002529299999878276,
+  "recipe traced, binned at c1 and c16 (same samples)": 0.003151500000967644
+ },
+ "note": "measured on the local RTX 5080 in one process (median of repeated calls); encode = one source-table construction for one light (tracing + binning + host copy); apply = one EXC product for 3 channels (torch CSR, float32); readout = one gather of 4M slots from the output table, whose layout the candidate does not change"
+}
