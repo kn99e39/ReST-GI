@@ -188,9 +188,13 @@ def main():
     p.add_argument("out", type=Path)
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--rigid-from", type=Path)
+    p.add_argument("--replica", type=int)
     args = p.parse_args()
     rules = json.loads((HERE / "protocol/stage_bc_spatial.json").read_text())
     s = rules["sampling"]
+    count = 1 if args.smoke else s["replicas"]
+    if args.replica is not None and not 0 <= args.replica < count:
+        p.error(f"--replica must be in [0, {count})")
     res = tuple(s["resolution"])
     T.configure("bmw" if args.scene == "sharp" else args.scene)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -224,20 +228,22 @@ def main():
     projection = LocalProjection(lr.ctx.G, T.P.NB, rules["allocation"]["cosine_max"],
                                  rules["allocation"]["max_fraction"])
     projection.upload()
-    (args.out / "meta.json").write_text(json.dumps(dict(
-        xml_sha256=T.digest(args.xml), cameras_sha256=T.digest(args.cameras), cameras=cams,
-        mitsuba=T.mi.__version__, drjit=T.dr.__version__, layout_s=time.perf_counter() - tick,
-        native_rows=projection.parents, selected_patches=projection.parent_ids.size,
-        rows=projection.row_count, nb=projection.bins, lookup_bytes=projection.group.nbytes + projection.axes.nbytes + projection.cut.nbytes,
-        build_seconds=lr.init_seconds, shapes=lr.shape_ids,
-        selected_shapes=np.bincount(lr.ctx.G.POBJ[projection.parent_ids], minlength=len(lr.shape_ids)).tolist(),
-        smoke=args.smoke, rigid_edit="reflector +0.03 m along x" if old is not None else None), indent=2))
-    T.save(args.out / "layout.npz", parent_ids=projection.parent_ids, axes=projection.axes, cut=projection.cut)
+    if args.replica in (None, 0):
+        (args.out / "meta.json").write_text(json.dumps(dict(
+            xml_sha256=T.digest(args.xml), cameras_sha256=T.digest(args.cameras), cameras=cams,
+            mitsuba=T.mi.__version__, drjit=T.dr.__version__, layout_s=time.perf_counter() - tick,
+            native_rows=projection.parents, selected_patches=projection.parent_ids.size,
+            rows=projection.row_count, nb=projection.bins, lookup_bytes=projection.group.nbytes + projection.axes.nbytes + projection.cut.nbytes,
+            build_seconds=lr.init_seconds, shapes=lr.shape_ids,
+            selected_shapes=np.bincount(lr.ctx.G.POBJ[projection.parent_ids], minlength=len(lr.shape_ids)).tolist(),
+            smoke=args.smoke, rigid_edit="reflector +0.03 m along x" if old is not None else None), indent=2))
+        T.save(args.out / "layout.npz", parent_ids=projection.parent_ids, axes=projection.axes, cut=projection.cut)
     root = s["seed_root"] + {"lr3": 50_000_000, "sharp": 100_000_000, "bmw": 0}[args.scene]
     if old is not None:
         root += 150_000_000
     selected = [4] if args.scene == "bmw" and args.smoke else ([0] if args.smoke else list(range(len(cams))))
-    for replica in range(1 if args.smoke else s["replicas"]):
+    replicas = range(count) if args.replica is None else (args.replica,)
+    for replica in replicas:
         tables = args.out / f"table_{replica}.npz"
         if tables.exists():
             with np.load(tables) as t:

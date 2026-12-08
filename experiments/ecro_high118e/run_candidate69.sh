@@ -25,6 +25,7 @@ state() {
     cat "$R/status" >> "$LOG/chain.log"
 }
 pid=""
+workers=()
 nvidia-smi --query-gpu=timestamp,memory.used,memory.free,utilization.gpu --format=csv,noheader,nounits -l 5 >> "$LOG/gpu.csv" 2>&1 &
 monitor=$!
 finish() {
@@ -33,7 +34,12 @@ finish() {
     kill "$monitor" 2>/dev/null || true
 }
 trap finish EXIT
-trap 'if test -n "$pid"; then kill "$pid" 2>/dev/null || true; fi; exit 143' TERM INT
+interrupt() {
+    if test -n "$pid"; then kill "$pid" 2>/dev/null || true; fi
+    for worker in "${workers[@]}"; do kill "$worker" 2>/dev/null || true; done
+    exit 143
+}
+trap interrupt TERM INT
 child() {
     label=$1
     shift
@@ -44,11 +50,38 @@ child() {
     pid=""
 }
 state "START commit=$(cat "$BASE/FROZEN_COMMIT") launcher_pid=$$"
-child contracts "$PY" -B "$SRC/test118e.py" --gpu --out "$R/contract_tests.json"
-child smoke_bmw "$PY" -B "$SRC/spatial118e.py" bmw "$BXML" "$BCAM" "$R/smoke_bmw" --smoke
-child smoke_lr3 "$PYL" -B "$SRC/spatial118e.py" lr3 "$LXML" "$LCAM" "$R/smoke_lr3" --smoke
-child static_bmw "$PY" -B "$SRC/spatial118e.py" bmw "$BXML" "$BCAM" "$R/bmw"
-child static_lr3 "$PYL" -B "$SRC/spatial118e.py" lr3 "$LXML" "$LCAM" "$R/lr3"
+if test ! -s "$R/contract_tests.json"; then
+    child contracts "$PY" -B "$SRC/test118e.py" --gpu --out "$R/contract_tests.json"
+fi
+if test ! -s "$R/smoke_bmw/native_replay.json" || test ! -s "$R/smoke_bmw/frame_0_4.npz"; then
+    child smoke_bmw "$PY" -B "$SRC/spatial118e.py" bmw "$BXML" "$BCAM" "$R/smoke_bmw" --smoke
+fi
+if test ! -s "$R/smoke_lr3/native_replay.json" || test ! -s "$R/smoke_lr3/frame_0_0.npz"; then
+    child smoke_lr3 "$PYL" -B "$SRC/spatial118e.py" lr3 "$LXML" "$LCAM" "$R/smoke_lr3" --smoke
+fi
+replica_stages() {
+    local replica=$1
+    local render_pid=""
+    trap - EXIT
+    trap 'if test -n "$render_pid"; then kill "$render_pid" 2>/dev/null || true; fi; exit 143' TERM INT
+    "$PY" -B "$SRC/spatial118e.py" bmw "$BXML" "$BCAM" "$R/bmw" --replica "$replica" &
+    render_pid=$!
+    wait "$render_pid" || return $?
+    "$PYL" -B "$SRC/spatial118e.py" lr3 "$LXML" "$LCAM" "$R/lr3" --replica "$replica" &
+    render_pid=$!
+    wait "$render_pid"
+}
+for replica in 0 1 2 3; do
+    replica_stages "$replica" > "$LOG/static_replica_$replica.out" 2> "$LOG/static_replica_$replica.err" &
+    workers+=("$!")
+done
+state "RUNNING static_replicas worker_pids=${workers[*]} launcher_pid=$$"
+static_rc=0
+for worker in "${workers[@]}"; do
+    wait "$worker" || static_rc=$?
+done
+workers=()
+if test "$static_rc" -ne 0; then exit "$static_rc"; fi
 if "$PY" -B "$SRC/decide_spatial118e.py" "$R" > "$LOG/static_gate.out" 2> "$LOG/static_gate.err"; then
     state "STATIC_PASS"
 else

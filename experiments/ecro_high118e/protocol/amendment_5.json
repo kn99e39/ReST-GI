@@ -1,0 +1,6 @@
+{
+  "timing": "LabServer69 completed both native replay smokes and began the primary BMW27 render. Complete table and frame checkpoints from the serial launch were retained.",
+  "execution_only": "Use four independent replica workers on the same LabServer69 GPU. Each worker completes its BMW27 replica before starting its corresponding LR3 replica. Exclusive per-replica table and frame paths preserve checkpoint ownership. Replica 0 writes shared layout metadata. Report timings as shared-GPU measurements.",
+  "basis": "The serial worker used about 2.1 GiB of 24 GiB VRAM, with 16 host cores and a sampled peak GPU utilization of 25%. All active GPU compute processes at this check belonged to the detached WL118E launch.",
+  "unchanged": "Seeds, sample counts, scene inputs, camera order, layout rule, estimator and prospective gates."
+}
