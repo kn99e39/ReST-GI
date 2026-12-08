@@ -86,7 +86,7 @@ def gpu_tests():
         </shape>
         </scene>"""
         (p / "test.xml").write_text(xml)
-        ctx = P.Ctx(P.load_scene(str(p / "test.xml")))
+        ctx = P.Ctx(mi.load_file(str(p / "test.xml"), optimize=False))
         lr = type("Fixture", (), {"ctx": ctx, "gen_rays": T.L3.LR3.gen_rays})()
         cam = dict(origin=[0, .5, 0], target=[.3, 0, 0], up=[0, 0, 1], fov_deg=60)
         totals = []
