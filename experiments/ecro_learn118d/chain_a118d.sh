@@ -126,18 +126,18 @@ evjob() {   # scene set suffix specs...
   $PY -B $C/eval118d.py $R/sets/${set}_$sc $R/eval/eval_${sc}_${set}${suf}.json "$@" > $R/logs/eval_${sc}_${set}${suf}.log 2>&1 || { log "FAILED eval $sc $set$suf"; touch $R/FAILED; }
 }
 ( [ -f $R/a2.json ] || $PY -B $C/a2stat118d.py $R/gen/frames $AMD $R/a2.json $R/a2_maps.npz > $R/logs/a2.log 2>&1 || { log "FAILED a2"; touch $R/FAILED; } ) &
-PA2=$!
+PA2=$!; EV=()
 for sc in bmw lr3; do
   for set in EVAL DEVHP VAL118C; do
-    while [ $(jobs -rp | wc -l) -ge 5 ]; do wait -n || true; done
-    evjob $sc $set "" $(specs $sc 500 1000 1500 2000 2500 3000) &
+    while [ $(jobs -rp | wc -l) -ge 6 ]; do wait -n || true; done      # GPU logger + A2 + 4 evals
+    evjob $sc $set "" $(specs $sc 500 1000 1500 2000 2500 3000) & EV+=($!)
   done
   for set in DEVHP VAL118C; do
-    while [ $(jobs -rp | wc -l) -ge 5 ]; do wait -n || true; done
-    evjob $sc $set _wl118c $(for t in CAND BASE; do for s in 10202 10203 10208; do echo "${t}_s$s=$RC/${t}_${sc}_s$s"; done; done) &
+    while [ $(jobs -rp | wc -l) -ge 6 ]; do wait -n || true; done
+    evjob $sc $set _wl118c $(for t in CAND BASE; do for s in 10202 10203 10208; do echo "${t}_s$s=$RC/${t}_${sc}_s$s"; done; done) & EV+=($!)
   done
 done
-wait
+wait $PA2 "${EV[@]}"      # Amendment 1b: never a bare wait (it would also wait for the GPU logger)
 [ -f $R/FAILED ] && fail "evaluation / A2 statistics"
 log "evaluation done"
 log "A2 statistics done"
