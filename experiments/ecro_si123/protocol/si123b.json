@@ -682,6 +682,32 @@
     "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
     "protocol/si123b_dev_notes.json": "371a72f264d75956312d40d54dd9e98baa1be09c8550fd9b7448d347144a920b"
    }
+  },
+  {
+   "n": 2,
+   "text": "Execution only, before the analysis. Probe pass S130 V0 seed 1 started 03:31:19 and hung: after ~6 h its process was at one CPU core with the GPU idle, and a py-spy dump showed it inside the Dr.Jit evaluation forced by the entry count of a fitted (ef) class-1 variant (tracer123b.py:147, np.asarray of a mask); the code there has no unbounded loop. 151 of 152 passes had finished normally (last at 07:21). The process (PID 33776) was killed at 09:41; the chain recorded PROBE_FAILED and stopped. The chain is relaunched unchanged: every finished output is skipped, the one pass reruns with its frozen seeds, then the analysis. No code, rule or input changed.",
+   "code_sha256": {
+    "tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08",
+    "jobs123b.py": "2c39cdf464530a2346ca967eda562068b968231a6347938ae890baa01d7bf84b",
+    "test123b.py": "7487dfce93c4994bdcdd14aac37e9bd2c04b6818df947f6e6bf84f7ec368ecd7",
+    "analyze123b.py": "ef039c85199e6406f0b74e89bbde57eeb13303b52a7e5992df3e579b30f62ee9",
+    "chain123b.sh": "666f785bce0cbd73d47461c9d07ae63471c084737275a7d3f02e60738525928d",
+    "make_protocol123b.py": "cf000efeadefc01ff69ca9475144876bcee253524032a5156c8dea3ac5ff358b",
+    "protocol/planB_dev.json": "1187445fc2ef7b6fcbeb19690bfe948b1f68c7abadf9b4135df3944023d4793e",
+    "protocol/plan123.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+    "tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+    "jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+    "analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+    "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+    "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+    "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+    "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+    "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+    "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+    "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+    "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+    "protocol/si123b_dev_notes.json": "371a72f264d75956312d40d54dd9e98baa1be09c8550fd9b7448d347144a920b"
+   }
   }
  ]
 }
