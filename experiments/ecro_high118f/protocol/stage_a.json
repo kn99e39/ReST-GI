@@ -1,0 +1,40 @@
+{
+  "batch": "WL118F",
+  "parent": "385bd352",
+  "qualification": "Diagnostic only. Preserve the HIGH event-2 suffix, all 64 native bins, accepted-probe rule, native materials and historical decisions. Holdout and extra point source are development diagnostics. Historical final data stay sealed.",
+  "A1": {
+    "audit": "Validate the WL118E review manifest against working-tree files and historical commits. Account on retained WL118E source-0 query states using original 32-spp conditional halves, original first-hit throughput and Stage C paired oracle tables. Separate selected, unselected, primary reflector and other shapes and the historical headlight crop. Report attributed energy and query RMS with the retained sampling limitations.",
+    "occupancy": "Replay only the first intersection of every selected parent/bin in the four exact WL118E construction streams on their original server stacks, assigning the same children and matching the saved parent accepted counts. Report missing and 1-7 accepted probes, query-weighted fallback, reference energy and signed error. Preserve zero-count semantics.",
+    "replica_aggregation": "On all paired count_rNNN and oracle_rNNN files of the retained WL118D primary BMW27 frames, compare equal means with accepted-count pooling, including all-zero and 1-7 accepted counts. Use the retained WL118E query corpus for weighted readout differences. No new deep oracles for this comparison."
+  },
+  "A2": {
+    "views": {
+      "bmw": {"base_index": 4, "development_yaw": [0, -4, 4], "evaluation_yaw": [-8, 8, -12, 12]},
+      "lr3": {"development_index": [0, 2, 4], "evaluation_index": [1, 3, 5]},
+      "sharp": {"base_index": 0, "development_yaw": [0, -4, 4], "evaluation_yaw": [-8, 8]}
+    },
+    "regions": {
+      "bmw": {
+        "principal": "^lightsReflector__00__",
+        "other_headlight": "^lights(Reflector__01__|Interior__|Outline__)",
+        "flat_floor": "^Floor__",
+        "paint": "^carShell__",
+        "distributed": "^(TireRubber__|rearDiffuser__|Interior__|Platform__)"
+      },
+      "lr3": {"sofa": "^(Sofa_|Cushions_)", "flat_floor": "^Floor$", "distributed": "^(Walls|WhitePaint_|Rug)"},
+      "sharp": {"panel": "^rect5$", "distributed": "^rect([0-4]|[6-9]|1[0-7])$"}
+    },
+    "source": ["native", "diagnostic point emitter RGB 30 at normalized scene-bbox coordinate [0.50,0.78,0.53]; for the historic sharp case use its first original point translated +0.25 m in X"],
+    "selection": "16 primary camera spp per view at 160x90. Per scene, keep up to 24 native patch/bin keys per region, ranked by dev hit frequency with bin/patch ID breaking ties. Select up to 96 states per view and region, uniform without replacement in the full region, storing their population weights. Measure support on all sampled evaluation states. Query selection precedes transport estimates.",
+    "projection": "Use longest two world axes and exact clipped triangle AABB used by WL118E. Construct independent area x solid-angle probe tables from one finest bank, pool child sums and accepted counts to 4x4, 2x2 and 1x1; report the nearest supported ancestor for empty cells. Native 64-bin addressing is held fixed. Add actual-position randomized native-bin direction control at the same live event-2 interaction. It removes position averaging while preserving the angular bin integration measure, zeroing directions outside shading support.",
+    "controls": "Continuous Qexact and Qbin use independent event-2 seeds. Match identical prefixes and independent table replicas. Native means, matched curvature 2x2 and all topologies share the same probe bank at each budget. Compare Qbin with Qexact to expose any remaining within-bin effect; compare nested tables with Qbin to expose spatial approximation and the remaining probe/measure difference. Record normal and first-suffix surface histograms as mechanism diagnostics where supported.",
+    "sampling": {"seed_root": 1731800000, "replicas": 4, "query_spp_ladder": [512, 2048], "table_spp_ladder": [8192, 32768], "levels": [1, 2, 4, 8]},
+    "precision": "Noise-correct via cross-replica products using independent samples. On each witness family and source, require a positive reference cross-energy, reference standard error in RGB RMS <=15% of that signal, and evaluation reference energy coverage >=70% for a claim on the region. For projected comparisons require projected RMS estimator noise <=15% of reference and report population share for any narrower covered cohort separately. Report signed energy SE. If the first tier leaves a primary BMW27 witness or LR3 control unresolved, use the fixed second tier, once.",
+    "adequacy": "For supported BMW27 principal native-source heldout evaluation, all of: finest systematic relative RMS <=0.25, absolute signed energy bias <=0.15, relative RMS improvement >=25% over native 1x1, and informative reductions at fixed angular measure. Assess alternate source and flat/distributed controls separately. Lack of qualified primary support or precision cannot establish inadequacy of the representation class."
+  },
+  "A3": {
+    "eligibility": "A2 primary adequacy, qualified heldout view/source coverage and credible headroom under the WL118E per-scene added RGB plus lookup budgets.",
+    "control": "Select one error-informed diagnostic allocation using dev states and source-0 cross-replica error decrease per added byte, compare with native and WL118E selection and freeze allocation before evaluation on independent cameras and source-1. Report query coverage and residual independently. No runtime data use."
+  },
+  "exit": "No candidate if primary spatial adequacy, coverage or precision remains unqualified after the bounded ladder, or if matched state cost fails. A geometry-conditioned correction requires a separate candidate freeze before evidence. Historical sealed cameras and D/E gate outcomes remain preserved."
+}
