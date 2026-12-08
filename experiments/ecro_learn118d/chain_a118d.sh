@@ -119,17 +119,27 @@ specs() {   # scene [steps...]: tags <loss>_<tgt>_s<seed>@<step>; a run stopped 
     done
   done
 }
+# Amendment 1 (execution only, owner 2026-12-08): the 10 independent eval invocations run 4 at a time (separate output files,
+# unchanged code / specs / outputs) and the CPU A2 statistics run beside them.
+evjob() {   # scene set suffix specs...
+  local sc=$1 set=$2 suf=$3; shift 3
+  $PY -B $C/eval118d.py $R/sets/${set}_$sc $R/eval/eval_${sc}_${set}${suf}.json "$@" > $R/logs/eval_${sc}_${set}${suf}.log 2>&1 || { log "FAILED eval $sc $set$suf"; touch $R/FAILED; }
+}
+( [ -f $R/a2.json ] || $PY -B $C/a2stat118d.py $R/gen/frames $AMD $R/a2.json $R/a2_maps.npz > $R/logs/a2.log 2>&1 || { log "FAILED a2"; touch $R/FAILED; } ) &
+PA2=$!
 for sc in bmw lr3; do
   for set in EVAL DEVHP VAL118C; do
-    $PY -B $C/eval118d.py $R/sets/${set}_$sc $R/eval/eval_${sc}_$set.json $(specs $sc 500 1000 1500 2000 2500 3000) > $R/logs/eval_${sc}_$set.log 2>&1
+    while [ $(jobs -rp | wc -l) -ge 5 ]; do wait -n || true; done
+    evjob $sc $set "" $(specs $sc 500 1000 1500 2000 2500 3000) &
   done
   for set in DEVHP VAL118C; do
-    $PY -B $C/eval118d.py $R/sets/${set}_$sc $R/eval/eval_${sc}_${set}_wl118c.json $(for t in CAND BASE; do for s in 10202 10203 10208; do echo "${t}_s$s=$RC/${t}_${sc}_s$s"; done; done) \
-      > $R/logs/eval_${sc}_${set}_wl118c.log 2>&1
+    while [ $(jobs -rp | wc -l) -ge 5 ]; do wait -n || true; done
+    evjob $sc $set _wl118c $(for t in CAND BASE; do for s in 10202 10203 10208; do echo "${t}_s$s=$RC/${t}_${sc}_s$s"; done; done) &
   done
 done
+wait
+[ -f $R/FAILED ] && fail "evaluation / A2 statistics"
 log "evaluation done"
-[ -f $R/a2.json ] || $PY -B $C/a2stat118d.py $R/gen/frames $AMD $R/a2.json $R/a2_maps.npz > $R/logs/a2.log 2>&1
 log "A2 statistics done"
 $PY -B $C/decide118d.py a12 $R $R/a12_rules.json > $R/logs/decide_a12.log 2>&1
 log "A1/A2 rules: $(tail -1 $R/logs/decide_a12.log)"

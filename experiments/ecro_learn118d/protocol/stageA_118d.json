@@ -78,5 +78,6 @@
  },
  "cost_accounting": "every generation step logs seconds per replica / item; ray budgets per light: ORD 64, HP 1,024, EVAL 2 x 512, A1 4,096 / 8,192; training wall time and peak VRAM from train118c result.json",
  "pre_freeze_review": "an independent review (subagent) before the freeze found: stale FAILED on relaunch, late failure detection across queues, a 1-dof bias SE, REF-based low-positive selection (regression to the mean), non-atomic npz writes, A1/A2 rules not computed by code, A3x arm choice after filtering, noise-inflated relative denominators, untested concurrent GPU memory; all but the last were corrected before this freeze; concurrent memory is budgeted (~14.1 GB training + 2 x ~2.7 GB generators < 24 GB) and an OOM fails the chain at once",
- "cost_accounting_note": "training wall times in Stage A run concurrently with target generation (contended); they are not cost evidence"
+ "cost_accounting_note": "training wall times in Stage A run concurrently with target generation (contended); they are not cost evidence",
+ "amendment_1_execution": "2026-12-08 ~09:00 UTC, owner (GPU under-use in the chain tail), before any evaluation output existed: chain_a118d.sh relaunched (resumable; finished outputs skipped) with the 10 independent eval118d invocations run 4 at a time and a2stat118d beside them. Code, specs, seeds, sets, rules and outputs unchanged; execution order only. The interrupted A2 reference render (atomic writes) resumes."
 }
