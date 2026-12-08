@@ -30,7 +30,7 @@ def seed(scene, domain, source=0, replica=0, tier=0):
 def load_scene(scene, xml, cameras):
     T.configure("bmw" if scene == "sharp" else scene)
     if scene == "sharp":
-        lr, cams = E.load_fixture(xml)
+        lr, cams = load_sharp_mesh(xml)
     else:
         lr = T.L3.LR3(str(xml))
         cams = camera_data(cameras, scene)
@@ -43,6 +43,41 @@ def load_scene(scene, xml, cameras):
         views = [(split, i, cams[i]) for split in ("development", "evaluation")
                  for i in rule[f"{split}_index"]]
     return lr, views
+
+
+def load_sharp_mesh(scene_file):
+    """Realize the frozen WL93E analogue using native triangle geometry."""
+    case = json.loads(scene_file.read_text())
+    mi, p = T.mi, T.P
+    albedo = {0: .5, 3: .7, 4: .5, 5: .6}
+    shapes = p.S.stationary_rects() + p.S.box_faces(case["geom"]["A"], 4) + p.S.box_faces(case["geom"]["B"], 5)
+    dictionary = {"type": "scene"}
+    for i, (center, axis_a, axis_b, half_a, half_b, _, _, material) in enumerate(shapes):
+        u, v = half_a * axis_a, half_b * axis_b
+        vertices = np.asarray([center - u - v, center + u - v, center + u + v, center - u + v])
+        if material == 1:
+            bsdf = {"type": "roughconductor", "distribution": "ggx", "alpha": .01, "material": "none",
+                    "specular_reflectance": .85}
+        else:
+            bsdf = {"type": "diffuse", "reflectance": albedo[material]}
+        props = mi.Properties()
+        props["bsdf"] = mi.load_dict(bsdf)
+        name = f"rect{i}"
+        mesh = mi.Mesh(name, 4, 2, props)
+        params = mi.traverse(mesh)
+        params["vertex_positions"] = T.F(vertices.astype(np.float32).ravel())
+        params["faces"] = T.U(np.asarray([0, 1, 2, 0, 2, 3], np.uint32))
+        params.update()
+        mesh.set_id(name)
+        dictionary[name] = mesh
+    scene = mi.load_dict(dictionary, optimize=False)
+    lr = T.L3.LR3.__new__(T.L3.LR3)
+    lr.scene, lr.ctx, lr.L = scene, p.Ctx(scene), p.Lights(case["lights"])
+    lr.N = lr.ctx.N
+    lr.shape_ids = [shape.id() for shape in scene.shapes()]
+    lr.init_seconds = 0
+    assert set(lr.shape_ids) == {f"rect{i}" for i in range(len(shapes))}
+    return lr, [{**case["camera"], "up": [0, 0, 1]}]
 
 
 def collect_queries(lr, scene, views, out):
@@ -63,7 +98,10 @@ def collect_queries(lr, scene, views, out):
         _, _, r, si, _, sid, patch, thr, valid, _ = T.prefix(lr, ray, rng)
         slot, _, _, z = T.slots(lr.ctx, si, r, patch)
         native = np.asarray(slot)
-        ids = shape_region[np.asarray(sid)]
+        sid = np.asarray(sid)
+        ids = np.full(sid.shape, -1, np.int32)
+        hit = sid < len(shape_region)
+        ids[hit] = shape_region[sid[hit]]
         good = np.asarray(valid)
         take, weights = [], []
         populations[str(v)] = {}
