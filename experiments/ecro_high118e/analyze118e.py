@@ -62,6 +62,10 @@ def camera_analysis(folder, spp, meta):
         support = np.array([[a["unsupported"] for a in row] for row in captures])
         implementation = [ratio(np.abs(a["native"] - a["retained"]).sum(dtype=np.float64),
                                 a["retained"].sum(dtype=np.float64)) for a in captures[0] if "retained" in a]
+        mode_counts = None
+        if "event1_path_modes" in captures[0][0]:
+            mode_counts = np.array([[a["event1_path_modes"] for a in row] for row in captures])
+            native_event2 = np.array([[a["native_event2"] for a in row] for row in captures])
     finally:
         for row in captures:
             for capture in row:
@@ -94,6 +98,25 @@ def camera_analysis(folder, spp, meta):
                        for j, name in enumerate(meta["shapes"]) if means[j] > 0},
             "grouped": grouped_shapes(shares, meta["shapes"]) }
     stats["depth_energy_share"] = {key: ratio(frames[key].sum(), c.sum()) for key in keys[-5:]}
+    if mode_counts is not None:
+        event1 = mode_counts.sum((0, 1))
+        stats["event1_glossy_samples"] = {
+            name: dict(share_within_shape=ratio(event1[i, 1], event1[i].sum()),
+                       share_total_high=ratio(event1[i, 1], event1.sum()))
+            for i, name in enumerate(meta["shapes"]) if event1[i].sum() > 0}
+        physical = hist[:, :, 1].sum(1)
+        approx = native_event2.sum(1)
+        total = physical.mean(0).sum()
+        stats["paired_event2_energy"] = {}
+        for i, name in enumerate(meta["shapes"]):
+            ph, na = physical[:, i], approx[:, i]
+            if ph.sum() > 0:
+                shares = (na - ph) / total
+                stats["paired_event2_energy"][name] = dict(
+                    share_physical=ratio(ph.mean(), total),
+                    contribution_to_total_bias=float(shares.mean()),
+                    contribution_se=float(shares.std(ddof=1) / 2),
+                    bias_within_shape=ratio((na - ph).mean(), ph.mean()))
     if meta["scene"] == "bmw":
         stats["regions"] = {}
         for i, (r0, r1, c0, c1), title in CROPS:
@@ -193,11 +216,33 @@ def query_analysis(file_dir, meta, table):
     fallback = table.reshape(-1, 3)[test["slot"]]
     stats = dict(seconds=times, development_queries=len(train_a), holdout_queries=len(test_a),
                  native=query_error(test_a, test_b, fallback, fallback, test["throughput"], np.ones(len(test_a), bool)))
+    shape_names = meta["shapes"]
+    path_stats = {}
+    for split, queries in (("development", train), ("holdout", test)):
+        target = [(queries["target_" + r] * queries["throughput"]).sum(1, dtype=np.float64) for r in ("a", "b")]
+        shape_pair = queries["sid1"].astype(np.int64) * len(shape_names) + queries["sid2"]
+        n = len(shape_names) ** 2
+        pair = np.stack([np.bincount(shape_pair, weights=w, minlength=n) / max(w.sum(), 1e-30) for w in target])
+        top = np.argsort(pair.mean(0))[-8:][::-1]
+        path_stats[split] = dict(
+            top_ordered_shape_pairs=[
+                [shape_names[key // len(shape_names)], shape_names[key % len(shape_names)], pair[:, key].tolist()]
+                for key in top],
+            delta_transmission_event1_share=[
+                ratio(w[(queries["sampled"] & 64) != 0].sum(), w.sum()) for w in target],
+            null_event1_share=[
+                ratio(w[(queries["sampled"] & 1) != 0].sum(), w.sum()) for w in target],
+            limitation="Shares are from two conditional estimates on the same prefix states. They are not independent camera replicas.")
+    stats["path_families"] = path_stats
+    shared = np.ones(len(test_a), bool)
+    predictions = {"native": (fallback, fallback)}
     for name in keys_train:
         x, pa = fitted(keys_train[name], wt, train_a)
         _, pb = fitted(keys_train[name], wt, train_b)
         pred_a, seen = lookup(keys_test[name], x, pa, fallback)
         pred_b, _ = lookup(keys_test[name], x, pb, fallback)
+        shared &= seen
+        predictions[name] = (pred_a, pred_b)
         k = np.searchsorted(x, keys_train[name])
         stats[name] = dict(development_empirical_floor=query_error(train_a, train_b, pa[k], pb[k],
                                                                    train["throughput"], np.ones(len(k), bool)),
@@ -210,6 +255,29 @@ def query_analysis(file_dir, meta, table):
                          minlength=meta["bins"] * meta["patch_count"])
     k = max(1, math.ceil(.001 * len(counts)))
     stats["holdout_query_energy_top_0_1pct_of_slots"] = ratio(np.partition(counts, -k)[-k:].sum(), counts.sum())
+    if shared.any():
+        stats["shared_holdout_subset"] = dict(
+            energy_share=ratio(((test_a[shared] + test_b[shared]) * test["throughput"][shared]).sum(),
+                               ((test_a + test_b) * test["throughput"]).sum()),
+            query_share=float(shared.mean()),
+            arms={name: query_error(test_a[shared], test_b[shared], a[shared], b[shared], test["throughput"][shared],
+                                    shared[shared]) for name, (a, b) in predictions.items()})
+    audit_path = file_dir / "construction.npz"
+    if audit_path.exists():
+        with np.load(audit_path) as audit:
+            audit_counts = audit["counts"]
+            audit_sums = audit["sums"]
+        slots = test["slot"]
+        x, y = (audit_sums[i, slots] / np.maximum(audit_counts[2 * i, slots, None], 1) for i in range(2))
+        wt = test["throughput"]
+        old_energy = (x * wt).sum(dtype=np.float64)
+        new_energy = (y * wt).sum(dtype=np.float64)
+        stats["paired_offset_probe_on_holdout_queries"] = dict(
+            relative_energy_change=ratio(new_energy - old_energy, old_energy),
+            relative_l1_change=ratio((np.abs(y - x) * wt).sum(dtype=np.float64), old_energy),
+            old_conditional=query_error(test_a, test_b, x, x, wt, np.ones(len(x), bool)),
+            new_conditional=query_error(test_a, test_b, y, y, wt, np.ones(len(y), bool)),
+            limitation="32 probes per slot. The offset arms share random numbers and have one paired table estimate.")
     return stats
 
 
@@ -269,7 +337,8 @@ def main():
                 src = counts.sum((0, 1))
                 scene_info["construction"] = dict(
                     spp=int(audit["spp"]), offsets=audit["offsets"].tolist(), seconds=float(audit["seconds"]),
-                    total_probe=sum(src > 0).item() * int(audit["spp"]),
+                    total_probe=int(src.size) * int(audit["spp"]),
+                    query_seen_slots=int(np.count_nonzero(src)),
                     query_weighted_same_patch=np.average(
                         c[[1, 3]] / int(audit["spp"]), weights=src, axis=1).tolist(),
                     raw_counts=c.sum(1).tolist(),

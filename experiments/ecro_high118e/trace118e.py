@@ -265,8 +265,11 @@ def construction_audit(lr, scene):
 
 
 def digest(path):
+    sha = hashlib.sha256()
     with path.open("rb") as f:
-        return hashlib.file_digest(f, "sha256").hexdigest()
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            sha.update(chunk)
+    return sha.hexdigest()
 
 
 def metadata(scene, args, lr, cams):
