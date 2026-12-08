@@ -55,7 +55,8 @@ class LocalProjection:
         x1 = dr.select(a1 == 0, position.x, dr.select(a1 == 1, position.y, position.z))
         b0 = x0 >= dr.gather(F, self.cut_dev, 2 * patch, active)
         b1 = x1 >= dr.gather(F, self.cut_dev, 2 * patch + 1, active)
-        child = self.parents + U(dr.maximum(grp, 0)) * 4 + 2 * U(b0) + U(b1)
+        quadrant = dr.select(b0, U(2), U(0)) + dr.select(b1, U(1), U(0))
+        child = self.parents + U(dr.maximum(grp, 0)) * 4 + quadrant
         row = dr.select(active & (grp >= 0), child, patch)
         return row * self.bins + coarse_slot % self.bins
 
