@@ -18,6 +18,10 @@ TA3 room address: for stationary-rectangle reads and L in 1, 2, 4, 8, the 'S1' s
 TA4 cell measure: within an object cell, mode-S points are uniform in area: the occupancy of the 2 x 2 sub-cells (equal area in the
     tracer_b cell parametrisation) is 1/4 each within 4 binomial SE (sphere and lens, levels 1, 2, 4).
 TA5 scale: with every light radiance doubled (same reads, seeds), every Stage A arm doubles (relative total difference <= 1e-5).
+    (Amendment 1, after the frozen form failed in the chain's test step on the development lens and before any Stage A evidence: the
+    frozen form doubled the radiance in a rebuilt scene; rebuilding the identical lens scene alone changes a few path lanes (identical
+    configuration rebuilt: 4.2e-5 relative, 8 pixels; same instance re-run: 2e-11), so the radiance is now doubled in place in the same
+    scene instance (mitsuba traverse / update) and restored afterwards; the 1e-5 criterion is unchanged.)
 TA6 superposition (in expectation): with both light spheres present in every configuration (the lights are physical black spheres, so
     removing one would change the geometry), the arms with both lights on equal the sum of the arms with one light at zero radiance
     within 4 SE (8 x 8 block resampling of the total; independent streams per configuration).
@@ -172,17 +176,21 @@ def main(root, outfn):
         # ---------------------------------------------------------------- TA5 scale
         av = arms(wl, view)
         o1 = ctx.probe_reads_a(rd, av, SEED_PR, K=1)
-        cfg2 = json.loads(json.dumps(cfg))
-        for lt in cfg2['lights']:
-            lt['L'] = [2.0 * x for x in lt['L']]
-        ctx2 = TA.Ctx(cfg2, J.view_cam(cfg, view), JA.RES, root=J.lens_dir(root))
-        o2 = ctx2.probe_reads_a(rd, av, SEED_PR, K=1)
+        prm = mi.traverse(ctx.scene); keys = [kk for kk in prm.keys() if kk.endswith('emitter.radiance.value')]
+        assert len(keys) == len(cfg['lights']), keys
+        orig = {kk: type(prm[kk])(prm[kk]) for kk in keys}
+        for kk in keys:
+            prm[kk] = prm[kk] * 2.0
+        prm.update()
+        o2 = ctx.probe_reads_a(rd, av, SEED_PR, K=1)
+        for kk in keys:
+            prm[kk] = orig[kk]
+        prm.update()
         r['TA5'] = {}
         for v in av:
             a, b = o1[v[0]]['img'].sum(), o2[v[0]]['img'].sum()
             rel = float(abs(b - 2 * a) / max(abs(2 * a), 1e-30))
             r['TA5'][v[0]] = {'rel': rel, 'ok': rel <= 1e-5}
-        del ctx2
         # ---------------------------------------------------------------- TA6 superposition (second light: the next C2 light of the same group)
         li = int(wl[1:]); lj = li + 1
         cfgB = J.wl_cfg(root, f'{wl[0]}{lj}')

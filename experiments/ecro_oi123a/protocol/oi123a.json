@@ -2844,5 +2844,33 @@
   "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
   "protocol/oi123a_dev_notes.json": "ee1b9944d47863548be3fe196076657b47875ac150d4596177b8f8dfc7c9693e"
  },
- "amendments": []
+ "amendments": [
+  {
+   "n": 1,
+   "text": "Test-only amendment before any Stage A evidence. The frozen chain stopped at its test step (STOP tests failed): TA5 (scale) on the development lens c1_R8_SA8m64 relative 3.9e-5 > 1e-5. Diagnostic: rebuilding the identical lens scene alone changes a few path lanes (4.2e-5, 8 pixels; same scene instance re-run 2e-11; sphere 1e-11), so the failure is scene-rebuild path non-reproducibility of the lens mesh, not a linearity failure. TA5 now doubles the emitter radiance in place in the same scene instance (mitsuba traverse / update; restored afterwards); criterion 1e-5 unchanged. Development rerun: all 74 checks pass (TA5 <= 5e-11). The failed test record is kept as results/oi123a/primary/A/testsA_freeze_failed.json. No probe, analysis, rule or workload changed. Disclosure: every evidence pass builds its scene once per process; lens arms of different processes (camera seeds) are independent anyway.",
+   "code_sha256": {
+    "tracer123a.py": "2621dd52ffe35c3f10527aaa62edfff0b16aa68819bb01c440bdd33c981f4396",
+    "jobs123a.py": "fbf71c42a26db5ffebbebf3159232325316cf794b1087d96a49e7289c54a6b6a",
+    "test123a.py": "38dacc04a1c5c67ad67a41f73a1cce3842af1dd28b4ec6cdc9933b829b4702ca",
+    "analyze123a.py": "febe78fed3783d8d5faa229eef7d0fc84709d9f21653f39b39b3ff4c368d6b98",
+    "chain123a.sh": "3b4ccbe5954b1600fa1d1b4f7a7be8316cb48ce7242f5fcf4aa729a68a75ec9d",
+    "make_protocol123a.py": "30411dcd9d7acdf8fac25deb32f6b76ecd36cba4f39b31ec106fb7100e040797",
+    "protocol/planA.json": "149745a1862d9bf8ee706d1f6a4f97a6c8a96c8f6b7faf7bd2ebc5c10b906fc7",
+    "protocol/planA_dev.json": "e5074616b7aab7955edbe3226938095b4c793d2c414ab3c33753428609981f82",
+    "../ecro_si123/tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+    "../ecro_si123/tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08",
+    "../ecro_si123/jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+    "../ecro_si123/analyze123.py": "4111471e171ae9a1d138b35f51b553d8a33e26fd504e947f2dbeddec7b77baca",
+    "../ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+    "../ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+    "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+    "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+    "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+    "../ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+    "../ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+    "../ecro_d01b/stageD_b.py": "57eba059e75f3699d339fafdea72c305a018cab1d0f30ade68209834959bc9ad",
+    "protocol/oi123a_dev_notes.json": "ee1b9944d47863548be3fe196076657b47875ac150d4596177b8f8dfc7c9693e"
+   }
+  }
+ ]
 }
