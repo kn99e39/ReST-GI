@@ -1,0 +1,21 @@
+{
+  "disposition": "STOP_STAGE_A2",
+  "tier": 1,
+  "primary_checks": {
+    "energy_coverage_at_least_70_percent": true,
+    "reference_and_table_noise_at_most_15_percent": true,
+    "rms_at_most_025": false,
+    "absolute_bias_at_most_15_percent": false,
+    "rms_reduction_at_least_25_percent": false
+  },
+  "stages": {
+    "A1": "COMPLETE",
+    "A2": "COMPLETE_FAILED_ADEQUACY",
+    "A3": "NOT_RUN",
+    "B": "NOT_RUN",
+    "C": "NOT_RUN",
+    "D": "NOT_RUN"
+  },
+  "candidate_frozen": false,
+  "candidate_adopted": false
+}

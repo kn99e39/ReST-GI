@@ -1,0 +1,646 @@
+{
+  "branch": "ecro_lr3_adapter",
+  "protocol": "6cf0145d",
+  "initial_execution": "2f074e74",
+  "sharp_execution_amendment": "942fd14a",
+  "analysis_and_contract": "9437be28",
+  "launchers": {
+    "tier0": 4122808,
+    "tier0_sharp_mesh": 4123601,
+    "tier1": 4123962
+  },
+  "remote_root": "LabServer69:~/rest_high118f",
+  "workspace_checkpoints": "results/ecro_high118f/raw69",
+  "driver": "550.54.15",
+  "device": "NVIDIA GeForce RTX 3090",
+  "gpu": {
+    "peak_used_mib": 5143,
+    "physical_mib": 24576,
+    "peak_sampled_utilization": 19,
+    "interval_s": 5,
+    "samples": 205
+  },
+  "scene_meta": {
+    "bmw": {
+      "scene": "bmw",
+      "xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e",
+      "cameras_sha256": "b9bb83343d2df203f3871943d333c0f8c901481587bb1236238490d1a9b40a5e",
+      "population": {
+        "0": {
+          "principal": 52286,
+          "other_headlight": 41334,
+          "flat_floor": 8548,
+          "paint": 6238,
+          "distributed": 14
+        },
+        "1": {
+          "principal": 49603,
+          "other_headlight": 39589,
+          "flat_floor": 10915,
+          "paint": 7032,
+          "distributed": 25
+        },
+        "2": {
+          "principal": 53027,
+          "other_headlight": 39090,
+          "flat_floor": 8824,
+          "paint": 2619,
+          "distributed": 20
+        },
+        "3": {
+          "principal": 41532,
+          "other_headlight": 38204,
+          "flat_floor": 14976,
+          "paint": 7472,
+          "distributed": 16
+        },
+        "4": {
+          "principal": 53794,
+          "other_headlight": 29682,
+          "flat_floor": 10066,
+          "paint": 1746,
+          "distributed": 22
+        },
+        "5": {
+          "principal": 32152,
+          "other_headlight": 36955,
+          "flat_floor": 16969,
+          "paint": 7278,
+          "distributed": 33
+        },
+        "6": {
+          "principal": 54726,
+          "other_headlight": 18953,
+          "flat_floor": 11786,
+          "paint": 1014,
+          "distributed": 21
+        }
+      },
+      "views": [
+        [
+          "development",
+          0,
+          {
+            "origin": [
+              -2.625732421875,
+              1.1887723207473755,
+              -2.357269287109375
+            ],
+            "target": [
+              -2.266014128923416,
+              1.0120466947555542,
+              -1.4410977959632874
+            ],
+            "up": [
+              0.023782698437571526,
+              0.9833165407180786,
+              0.1803397834300995
+            ],
+            "fov_deg": 18.180553841644645
+          }
+        ],
+        [
+          "development",
+          -4,
+          {
+            "origin": [
+              -2.5609472736254997,
+              1.1887723207473755,
+              -2.3801302190611198
+            ],
+            "target": [
+              -2.266014128923416,
+              1.0120466947555542,
+              -1.4410977959632874
+            ],
+            "up": [
+              0.023782698437571526,
+              0.9833165407180786,
+              0.1803397834300995
+            ],
+            "fov_deg": 18.180553841644645
+          }
+        ],
+        [
+          "development",
+          4,
+          {
+            "origin": [
+              -2.688765058759996,
+              1.1887723207473755,
+              -2.3299448597460026
+            ],
+            "target": [
+              -2.266014128923416,
+              1.0120466947555542,
+              -1.4410977959632874
+            ],
+            "up": [
+              0.023782698437571526,
+              0.9833165407180786,
+              0.1803397834300995
+            ],
+            "fov_deg": 18.180553841644645
+          }
+        ],
+        [
+          "evaluation",
+          -8,
+          {
+            "origin": [
+              -2.4947252407415874,
+              1.1887723207473755,
+              -2.3984162794387416
+            ],
+            "target": [
+              -2.266014128923416,
+              1.0120466947555542,
+              -1.4410977959632874
+            ],
+            "up": [
+              0.023782698437571526,
+              0.9833165407180786,
+              0.1803397834300995
+            ],
+            "fov_deg": 18.180553841644645
+          }
+        ],
+        [
+          "evaluation",
+          8,
+          {
+            "origin": [
+              -2.7497380956096036,
+              1.1887723207473755,
+              -2.2982900588344752
+            ],
+            "target": [
+              -2.266014128923416,
+              1.0120466947555542,
+              -1.4410977959632874
+            ],
+            "up": [
+              0.023782698437571526,
+              0.9833165407180786,
+              0.1803397834300995
+            ],
+            "fov_deg": 18.180553841644645
+          }
+        ],
+        [
+          "evaluation",
+          -12,
+          {
+            "origin": [
+              -2.427388950310857,
+              1.1887723207473755,
+              -2.412038380394188
+            ],
+            "target": [
+              -2.266014128923416,
+              1.0120466947555542,
+              -1.4410977959632874
+            ],
+            "up": [
+              0.023782698437571526,
+              0.9833165407180786,
+              0.1803397834300995
+            ],
+            "fov_deg": 18.180553841644645
+          }
+        ],
+        [
+          "evaluation",
+          12,
+          {
+            "origin": [
+              -2.808354477917279,
+              1.1887723207473755,
+              -2.2624591033829042
+            ],
+            "target": [
+              -2.266014128923416,
+              1.0120466947555542,
+              -1.4410977959632874
+            ],
+            "up": [
+              0.023782698437571526,
+              0.9833165407180786,
+              0.1803397834300995
+            ],
+            "fov_deg": 18.180553841644645
+          }
+        ]
+      ],
+      "regions": [
+        "principal",
+        "other_headlight",
+        "flat_floor",
+        "paint",
+        "distributed"
+      ],
+      "native_parents": 20911,
+      "bins": 64,
+      "mitsuba": "3.8.0",
+      "drjit": "1.3.1"
+    },
+    "lr3": {
+      "scene": "lr3",
+      "xml_sha256": "62583fb9faa68c87109ab4bcfbe84e67b2ed48cb9dc898c1cfadc1f4a4c0969d",
+      "cameras_sha256": "a3b4804a40847fb570bdda0cdd18dc2df2fe8ed65b81a9a44a4e2975f2e5356d",
+      "population": {
+        "0": {
+          "sofa": 15348,
+          "flat_floor": 2392,
+          "distributed": 197798
+        },
+        "1": {
+          "sofa": 16997,
+          "flat_floor": 22580,
+          "distributed": 171985
+        },
+        "2": {
+          "sofa": 37349,
+          "flat_floor": 29308,
+          "distributed": 146051
+        },
+        "3": {
+          "sofa": 23854,
+          "flat_floor": 31653,
+          "distributed": 158747
+        },
+        "4": {
+          "sofa": 54948,
+          "flat_floor": 11920,
+          "distributed": 148533
+        },
+        "5": {
+          "sofa": 52773,
+          "flat_floor": 17399,
+          "distributed": 141249
+        }
+      },
+      "views": [
+        [
+          "development",
+          0,
+          {
+            "origin": [
+              -1.2792134760502245,
+              1.8097459938350546,
+              -0.47346967979154986
+            ],
+            "target": [
+              -1.3435405253203865,
+              0.010619880947268645,
+              -2.1961956950758745
+            ],
+            "up": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "fov_deg": 43.88613789040029
+          }
+        ],
+        [
+          "development",
+          2,
+          {
+            "origin": [
+              -5.164753697905637,
+              1.730670692704177,
+              -3.436956439572637
+            ],
+            "target": [
+              -3.721619202279213,
+              0.7309528082457986,
+              -1.962459392045135
+            ],
+            "up": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "fov_deg": 63.280143802118786
+          }
+        ],
+        [
+          "development",
+          4,
+          {
+            "origin": [
+              -3.0100418161028317,
+              0.9487296737635709,
+              -3.538022457056915
+            ],
+            "target": [
+              -0.47179732965732446,
+              0.7184791411972834,
+              -0.7889109548813702
+            ],
+            "up": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "fov_deg": 54.69373966465495
+          }
+        ],
+        [
+          "evaluation",
+          1,
+          {
+            "origin": [
+              -4.891339088819663,
+              0.5793932395108122,
+              -2.50662231146061
+            ],
+            "target": [
+              -1.4156122557605286,
+              0.24203201797786073,
+              -1.7423313609645148
+            ],
+            "up": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "fov_deg": 47.58105661522123
+          }
+        ],
+        [
+          "evaluation",
+          3,
+          {
+            "origin": [
+              -0.6177505255095479,
+              1.6510822217029673,
+              -1.6533986774702631
+            ],
+            "target": [
+              -0.6844460631001729,
+              0.7541037814685638,
+              -0.7494281823876349
+            ],
+            "up": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "fov_deg": 50.99141885284408
+          }
+        ],
+        [
+          "evaluation",
+          5,
+          {
+            "origin": [
+              -2.1753292260420256,
+              0.838282389779493,
+              -3.0292554262536857
+            ],
+            "target": [
+              -0.8826320683258867,
+              0.8094326540878796,
+              -0.7562018662353969
+            ],
+            "up": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "fov_deg": 40.105792409961424
+          }
+        ]
+      ],
+      "regions": [
+        "sofa",
+        "flat_floor",
+        "distributed"
+      ],
+      "native_parents": 8051,
+      "bins": 64,
+      "mitsuba": "3.6.4",
+      "drjit": "1.0.5"
+    },
+    "sharp": {
+      "scene": "sharp",
+      "xml_sha256": "0dba643c2a34756ef7d3612429a92538712999aa3f757b314f4c4a392b28d398",
+      "cameras_sha256": "0dba643c2a34756ef7d3612429a92538712999aa3f757b314f4c4a392b28d398",
+      "population": {
+        "0": {
+          "panel": 5700,
+          "distributed": 194506
+        },
+        "1": {
+          "panel": 5822,
+          "distributed": 194086
+        },
+        "2": {
+          "panel": 5576,
+          "distributed": 195064
+        },
+        "3": {
+          "panel": 5684,
+          "distributed": 193698
+        },
+        "4": {
+          "panel": 5586,
+          "distributed": 195208
+        }
+      },
+      "views": [
+        [
+          "development",
+          0,
+          {
+            "origin": [
+              0.30000000000000004,
+              -1.6000000000000003,
+              1.3
+            ],
+            "target": [
+              -1.3,
+              0.45,
+              1.0
+            ],
+            "fov_deg": 32.0,
+            "res": 1024,
+            "up": [
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        [
+          "development",
+          -4,
+          {
+            "origin": [
+              0.2751755382924812,
+              -1.6000000000000003,
+              1.4108795730685477
+            ],
+            "target": [
+              -1.3,
+              0.45,
+              1.0
+            ],
+            "fov_deg": 32.0,
+            "res": 1024,
+            "up": [
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        [
+          "development",
+          4,
+          {
+            "origin": [
+              0.3170294225389565,
+              -1.6000000000000003,
+              1.1876588570873468
+            ],
+            "target": [
+              -1.3,
+              0.45,
+              1.0
+            ],
+            "fov_deg": 32.0,
+            "res": 1024,
+            "up": [
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        [
+          "evaluation",
+          -8,
+          {
+            "origin": [
+              0.2426769796984931,
+              -1.6000000000000003,
+              1.519757382158576
+            ],
+            "target": [
+              -1.3,
+              0.45,
+              1.0
+            ],
+            "fov_deg": 32.0,
+            "res": 1024,
+            "up": [
+              0,
+              0,
+              1
+            ]
+          }
+        ],
+        [
+          "evaluation",
+          8,
+          {
+            "origin": [
+              0.3261808402745323,
+              -1.6000000000000003,
+              1.0744034590863665
+            ],
+            "target": [
+              -1.3,
+              0.45,
+              1.0
+            ],
+            "fov_deg": 32.0,
+            "res": 1024,
+            "up": [
+              0,
+              0,
+              1
+            ]
+          }
+        ]
+      ],
+      "regions": [
+        "panel",
+        "distributed"
+      ],
+      "native_parents": 1268,
+      "bins": 64,
+      "mitsuba": "3.8.0",
+      "drjit": "1.3.1"
+    }
+  },
+  "inherited_assets": "../../evaluation/118E/authentication.json",
+  "raw_sha256": {
+    "bmw/meta.json": "46fbc776bdb10426adef4f0e72880664ad1cee2ff79d9fb7880c9fab706bef84",
+    "bmw/queries.npz": "75682a2242923ba96da1219973a3d159f68b6ed45e2e9d13c2e2a66747314727",
+    "bmw/tier0_source0_replica0.npz": "1732e69c2871b377d7256c2bcd80be0e35ace680b34d36b45ca350072d9487f3",
+    "bmw/tier0_source0_replica1.npz": "b3d5226b2c4eecc5e3364795d11c2742c11adc28ad7fe736a83961d0e218f43c",
+    "bmw/tier0_source0_replica2.npz": "20d83904160dc6c04da318195b04be22514c46befd08f763c93bbfcd50c878fe",
+    "bmw/tier0_source0_replica3.npz": "6c994f01e13670d14e35eb795557ae9ac6dd68613bf12f8730ff2b53f5b23ef6",
+    "bmw/tier0_source1_replica0.npz": "390313a87b6660e89f9fabf3eb55b3a2d63d89091dd1bc3e39662455b48aa827",
+    "bmw/tier0_source1_replica1.npz": "dbfc139c0c75dcb94ed79c64fd15d0414131357ce5c47e3df7cff07e8085dfb4",
+    "bmw/tier0_source1_replica2.npz": "d2abb02fcd0059b573c4c0fd702346233663a7178f0177602d396538cdccb929",
+    "bmw/tier0_source1_replica3.npz": "a888d53b053a9b0bdfc5c0782c41245d23d56b22d70670568f4f296395b1a14c",
+    "bmw/tier1_source0_replica0.npz": "730d54f198a3580457ff1205615850d83fb3c49ed4ba40ef51515c9e8dee439f",
+    "bmw/tier1_source0_replica1.npz": "affa621c170a400019f7f0bd253986f1fb68e236e9f1acc682ec95bf78cadd2e",
+    "bmw/tier1_source0_replica2.npz": "ba8b0fa41d73b4a8c64ac575ccec9568d82554a5226af5422d93a066eb4e6116",
+    "bmw/tier1_source0_replica3.npz": "b34e899e095ca205f515cb4eb02d8abd4522563bd34811889aa3ba77f6eae014",
+    "bmw/tier1_source1_replica0.npz": "3fc3d3189a90f1e60aa5ade062532dbda920fea93309b76cf253f9439da89430",
+    "bmw/tier1_source1_replica1.npz": "b5f6f6be0c67addd779094a885b2b061d75f58d2f7865a8b1981efbe544cc9ca",
+    "bmw/tier1_source1_replica2.npz": "a5b9b96246e5a0a2270212d90d17541b1e574e50d3392f98a6adef25c48429ae",
+    "bmw/tier1_source1_replica3.npz": "60c6c141dd81bf549d141e1f8285085bc333983553489735fba5be90c827a6fc",
+    "lr3/meta.json": "ac48f2ba21072f583677d7a81884d6af4abc08862302df44169ffeeee4eafb24",
+    "lr3/queries.npz": "3ca9a2f877f5e1fa0f0b09fba887d4bbeedb1d08c8aafa406b4dba8ac92af8df",
+    "lr3/tier0_source0_replica0.npz": "f434b2ee72b5251fe8909a4484a4ecc69ddd3c8ecbeb579d8852ca1028e77c82",
+    "lr3/tier0_source0_replica1.npz": "fe778334d8f72a80e54451802788b1e6879638ef1304b04334ffa851f5391b45",
+    "lr3/tier0_source0_replica2.npz": "fc2f793593f19cf8092ca327cbadef73f066e4d2439ca1fe73d374f2489eac97",
+    "lr3/tier0_source0_replica3.npz": "80fe49ae9b45b3ee97f9974e9cb16a594235ae2bf22e4d9bcd7eea1d176f6cd6",
+    "lr3/tier0_source1_replica0.npz": "23116cd5cfecfdb7bff6025de2c7fc81ed9917d039ac398a5e5f39fceb868765",
+    "lr3/tier0_source1_replica1.npz": "cf07d2dd9bb64c0eb5a8876226da09e559e6e791273b74a9d731a884cc583476",
+    "lr3/tier0_source1_replica2.npz": "d4880d3ef8ee38ec3373e3cf04a0d27848229eb88fb4b5ff11a81dfbbc8b91ac",
+    "lr3/tier0_source1_replica3.npz": "51297f94683c9cda5939b0d0d9f109b0b556d07fcc2d6c1e63513e121dfedf50",
+    "lr3/tier1_source0_replica0.npz": "8af1032b30a473a6780c0ffef7c537072c9f09056085a60a32de52900282a40e",
+    "lr3/tier1_source0_replica1.npz": "ef0a4e12e74e93183a440ee84c5709797f702a66df1d6112dd835b90ccccd080",
+    "lr3/tier1_source0_replica2.npz": "6ea1d896427161040c1763e12694b48d6836e310b1b1038222dcf74cabc1e760",
+    "lr3/tier1_source0_replica3.npz": "068c0fdf61a453e9b8d0f8a9270e76b906f45d61592d19c4ac3d0b63854d7ded",
+    "lr3/tier1_source1_replica0.npz": "def7233462d77fb9a405ea3d42d8d57cce72523b2f503b2f3610b02eea4312d5",
+    "lr3/tier1_source1_replica1.npz": "15d945033649464aec48d415426e172b074c50d0de90694b12c62ebae4a9e780",
+    "lr3/tier1_source1_replica2.npz": "019fe5bea92abf6d36980a3f9ea89db3cfa57179e2bd95853c51bdbd333e423d",
+    "lr3/tier1_source1_replica3.npz": "4c99710365debc0e81045c20b4b3b8db0f081d00ae0ddad8929da794187f0b51",
+    "retained_bmw/children_0.npz": "c1e3a9d311690311e3708b785c673803eced3aacc7716e9a18e696b332161b19",
+    "retained_bmw/children_1.npz": "ee5ed082b55a1d0a0e9bf73054b0b63a2d6eac69440d82d4d3458db8ecce519d",
+    "retained_bmw/children_2.npz": "792d04149cd2065e48cd049bba7ad726aa587cd6ef36816e390d62421c651955",
+    "retained_bmw/children_3.npz": "60f5386e98e4d21ec387129d9e0d31e5ba61ac4de55c0343d62aa4f05f3b9906",
+    "retained_d/aggregation.npz": "4c0fe2bf3fe7913cb67f6d378c2a30ec149df236b2357c4fd63b17f26a9fe50a",
+    "retained_lr3/children_0.npz": "470d3e587f59f172817c3299dbf652c462faa8a0eb0f21ff1a6b82e528f6a37c",
+    "retained_lr3/children_1.npz": "ee4f964831adadcf1c5b031d45d5d525840bd0d1b653bebe23041ad7c4f704f9",
+    "retained_lr3/children_2.npz": "b8084bef4b92d984e9d8d379a1d7223f193ff936983d525680e81b40cddb304c",
+    "retained_lr3/children_3.npz": "141ec8ed406a63348dc89506b23bbea8c30660b1985754d3230a03e60bc07f51",
+    "sharp/meta.json": "9aeb37009c2a47a5e65f11367d3b622d7fecc6e88759612415541f9a25fc815a",
+    "sharp/queries.npz": "da2a46c7c96b5ffcf522bd145927cc1bf0815e1f9ec5beee8636c2298bae28b7",
+    "sharp/tier0_source0_replica0.npz": "3b8323c2b3b908071a21375bc99bf987d703a24aabfa837e89793ebf5384dea0",
+    "sharp/tier0_source0_replica1.npz": "722c09ea0fef9dffea94129dd6fab34442010a5c5c73300ccc1f0631668b48c3",
+    "sharp/tier0_source0_replica2.npz": "9328d9b6c241f91839f3a907f15729e047c573c792facd4a7130bc1ddae8a723",
+    "sharp/tier0_source0_replica3.npz": "f0d87d1d8d4b0a8702f34c6a0c3c9401de4bd47a76822a77737dddfc834709d2",
+    "sharp/tier0_source1_replica0.npz": "2d85b04038562e98c7d90fe70ac8a5b8e7fc00c3b53fa66c42ca2ed14a270487",
+    "sharp/tier0_source1_replica1.npz": "a5f245a3f9fdd3b68b40beca76ad81b53dc90836538de1f23b908e7c5b2a9bd6",
+    "sharp/tier0_source1_replica2.npz": "a57c3a7eef9d469a0806196a5555d4f5f34dadc7aa1cface5866e841ca81642e",
+    "sharp/tier0_source1_replica3.npz": "62cf013ffbdf7e780533db4a0fd5d4c261d501b71958ee81ceb2dc3735e6477c",
+    "sharp/tier1_source0_replica0.npz": "6b529211e57cd624d3e568b35b014ea29a80f0f78c507846bbbb050387270fc8",
+    "sharp/tier1_source0_replica1.npz": "02cca1c9c2917901982197ec1d91b1b05f1dfd08a7f77895855d644d4bcc81b6",
+    "sharp/tier1_source0_replica2.npz": "2c0128addafa1a87e4bbe9e82dec02824066d3a85b94f9ff1e4bf98cb2068d05",
+    "sharp/tier1_source0_replica3.npz": "4d833a15bfd5956b604cc00d5e51aa7bb4f4caa6be6cc0a53654c143cfc056c0",
+    "sharp/tier1_source1_replica0.npz": "d337285c4572eb51d90035445a58f3bc5a63964cae082bf2ff5cf2ae8269bf0d",
+    "sharp/tier1_source1_replica1.npz": "6a31797aebe47b32e6cc4fed3e5a1fef4fbaebcb09ffff5ba6c6862677e44411",
+    "sharp/tier1_source1_replica2.npz": "8f83b9e2082cb945b488d711eb9989677f8417018a3a5764153acf00433f4cad",
+    "sharp/tier1_source1_replica3.npz": "83c34fa4df28cdb8b9a5d82b5c6dc1d01f1fe20e7df0801076e6082abf2c1be1"
+  }
+}

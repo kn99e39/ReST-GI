@@ -54,6 +54,8 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 
 **Status (2026-12-08, WL118E).** Independent testing qualified the event-2 boundary on BMW27 and LR3. Position variation within sampled BMW27 reflector slots dominated the measured contrast. The frozen spatial subdivision passed LR3 non-regression and failed the BMW27 static gate. The rigid-edit, controlled sharp-fixture and learning gates were ineligible. [WL118E worklog](worklogs/118E_WORKLOG_HIGH_REPRESENTATION_READOUT_FIDELITY.md)
 
+**Status (2026-12-09, WL118F).** Stage A2 closed the bounded native-angle spatial adequacy test. Existing curvature allocation and supported children covered the retained BMW27 principal-reflector reads. Finer AABB cells reduced error across the sampled native and point-source configurations and failed the qualified BMW27 gate. The economical reusable layout remains unestablished. Matched allocation, a new candidate, dynamic validation and learning were ineligible. [WL118F worklog](worklogs/118F_WORKLOG_SPATIAL_TRANSPORT_ADEQUACY_AND_ALLOCATION.md)
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

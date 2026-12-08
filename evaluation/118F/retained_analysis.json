@@ -1,0 +1,873 @@
+{
+  "bmw": {
+    "replay": [
+      {
+        "seconds": 3.580131420865655,
+        "occupied": 614864,
+        "slots": 668928,
+        "low": 22684,
+        "zero": 54064
+      },
+      {
+        "seconds": 3.173307502642274,
+        "occupied": 614876,
+        "slots": 668928,
+        "low": 22529,
+        "zero": 54052
+      },
+      {
+        "seconds": 3.141003757715225,
+        "occupied": 614720,
+        "slots": 668928,
+        "low": 22839,
+        "zero": 54208
+      },
+      {
+        "seconds": 3.0851265136152506,
+        "occupied": 614772,
+        "slots": 668928,
+        "low": 22675,
+        "zero": 54156
+      }
+    ],
+    "strata": {
+      "all": {
+        "states": 1520503,
+        "reference_energy_share": 1.0,
+        "selected_energy_fraction": 0.2570746403658936,
+        "native_signed_error_over_all": 0.12319376731877305,
+        "correction_signed_error_over_all": 0.1468175899820314,
+        "native_bias": 0.12319376731877305,
+        "correction_bias": 0.1468175899820314,
+        "fallback_query_rate": 1.422143340671593e-06,
+        "fallback_energy_fraction": 1.940030664805907e-08,
+        "low_count_energy_fraction": 4.029194563782094e-05,
+        "native_conditional_query": {
+          "n": 1520503,
+          "reference_cross_energy": 1978.7868019406524,
+          "rms": 0.57164603535556,
+          "squared_error_signed": 646.6263478018809,
+          "reference_noise": 2.7559056830039537,
+          "prediction_noise": 11.57788925368387,
+          "precision": false,
+          "bias": 0.12319376730463862,
+          "bias_se": 0.15893437416087952
+        },
+        "spatial_conditional_query": {
+          "n": 1520503,
+          "reference_cross_energy": 1978.7868019406524,
+          "rms": 0.5573764684942403,
+          "squared_error_signed": 614.7467822547769,
+          "reference_noise": 2.7559056830039537,
+          "prediction_noise": 11.579659405193118,
+          "precision": false,
+          "bias": 0.14681758996526031,
+          "bias_se": 0.16243863244346574
+        }
+      },
+      "selected": {
+        "states": 175791,
+        "reference_energy_share": 0.2570746403658936,
+        "selected_energy_fraction": 1.0,
+        "native_signed_error_over_all": -0.14193954713715748,
+        "correction_signed_error_over_all": -0.11831572447381965,
+        "native_bias": -0.5521336018797316,
+        "correction_bias": -0.4602388018725659,
+        "fallback_query_rate": 1.422143340671593e-06,
+        "fallback_energy_fraction": 1.940030664805907e-08,
+        "low_count_energy_fraction": 4.029194563782094e-05,
+        "native_conditional_query": {
+          "n": 175791,
+          "reference_cross_energy": 303.0029092267887,
+          "rms": 0.8629195567309341,
+          "squared_error_signed": 225.62510519879288,
+          "reference_noise": 2.929879371905096,
+          "prediction_noise": 0.4726764930377671,
+          "precision": false,
+          "bias": -0.552133601952239,
+          "bias_se": 0.028593517557056018
+        },
+        "spatial_conditional_query": {
+          "n": 175791,
+          "reference_cross_energy": 303.0029092267887,
+          "rms": 0.7996362197638875,
+          "squared_error_signed": 193.74553965157793,
+          "reference_noise": 2.929879371905096,
+          "prediction_noise": 0.700804748801055,
+          "precision": false,
+          "bias": -0.46023880193291145,
+          "bias_se": 0.04222480486909183
+        }
+      },
+      "unselected": {
+        "states": 1344712,
+        "reference_energy_share": 0.7429253596341064,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": 0.26513331445590393,
+        "correction_signed_error_over_all": 0.26513331445590393,
+        "native_bias": 0.3568774588425452,
+        "correction_bias": 0.3568774588425452,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 1344712,
+          "reference_cross_energy": 1675.7838927138837,
+          "rms": 0.5012249520401147,
+          "squared_error_signed": 421.0012426029425,
+          "reference_noise": 2.72326282775781,
+          "prediction_noise": 12.579531299547897,
+          "precision": false,
+          "bias": 0.35687745877060834,
+          "bias_se": 0.204036252015364
+        },
+        "spatial_conditional_query": {
+          "n": 1344712,
+          "reference_cross_energy": 1675.7838927138837,
+          "rms": 0.5012249520401147,
+          "squared_error_signed": 421.0012426029425,
+          "reference_noise": 2.72326282775781,
+          "prediction_noise": 12.579531299547897,
+          "precision": false,
+          "bias": 0.35687745877060834,
+          "bias_se": 0.204036252015364
+        }
+      },
+      "principal": {
+        "states": 108278,
+        "reference_energy_share": 0.17883964754671222,
+        "selected_energy_fraction": 1.0,
+        "native_signed_error_over_all": -0.12916337314533335,
+        "correction_signed_error_over_all": -0.10975800459089374,
+        "native_bias": -0.7222300810651976,
+        "correction_bias": -0.613722997649195,
+        "fallback_query_rate": 0.0,
+        "fallback_energy_fraction": 0.0,
+        "low_count_energy_fraction": 0.0,
+        "native_conditional_query": {
+          "n": 108278,
+          "reference_cross_energy": 227.67470717211017,
+          "rms": 0.9330083224102098,
+          "squared_error_signed": 198.19186388841808,
+          "reference_noise": 3.02426131129749,
+          "prediction_noise": 0.04719166162286846,
+          "precision": false,
+          "bias": -0.7222300811199862,
+          "bias_se": 0.043744357032393606
+        },
+        "spatial_conditional_query": {
+          "n": 108278,
+          "reference_cross_energy": 227.67470717211017,
+          "rms": 0.8747091517006368,
+          "squared_error_signed": 174.19758403584183,
+          "reference_noise": 3.02426131129749,
+          "prediction_noise": 0.11525687337690486,
+          "precision": false,
+          "bias": -0.6137229976957718,
+          "bias_se": 0.06171805447995315
+        }
+      },
+      "other_headlight": {
+        "states": 174785,
+        "reference_energy_share": 0.4225537747282078,
+        "selected_energy_fraction": 0.06065359423107027,
+        "native_signed_error_over_all": -0.00629054694762102,
+        "correction_signed_error_over_all": -0.008733331960796665,
+        "native_bias": -0.014886973738826928,
+        "correction_bias": -0.020667977623473034,
+        "fallback_query_rate": 0.0,
+        "fallback_energy_fraction": 0.0,
+        "low_count_energy_fraction": 1.7684291632550573e-05,
+        "native_conditional_query": {
+          "n": 174785,
+          "reference_cross_energy": 860.4614094776907,
+          "rms": 0.0,
+          "squared_error_signed": -12.15205335531391,
+          "reference_noise": 0.8617391084315261,
+          "prediction_noise": 2.4075815825803537,
+          "precision": false,
+          "bias": -0.014886973739704101,
+          "bias_se": 0.11912538861012247
+        },
+        "spatial_conditional_query": {
+          "n": 174785,
+          "reference_cross_energy": 860.4614094776907,
+          "rms": 0.0,
+          "squared_error_signed": -17.14797991872183,
+          "reference_noise": 0.8617391084315261,
+          "prediction_noise": 2.4076535068945026,
+          "precision": false,
+          "bias": -0.020667977624711925,
+          "bias_se": 0.11651378326810764
+        }
+      },
+      "historical_headlight_crop": {
+        "states": 37127,
+        "reference_energy_share": 0.0927064511173213,
+        "selected_energy_fraction": 0.9697482025727866,
+        "native_signed_error_over_all": -0.06366066299293228,
+        "correction_signed_error_over_all": -0.052484012811709335,
+        "native_bias": -0.6866907558824449,
+        "correction_bias": -0.5661311826648406,
+        "fallback_query_rate": 0.0,
+        "fallback_energy_fraction": 0.0,
+        "low_count_energy_fraction": 0.0,
+        "native_conditional_query": {
+          "n": 37127,
+          "reference_cross_energy": 115.70971951774362,
+          "rms": 0.9022940552958569,
+          "squared_error_signed": 94.20328184443673,
+          "reference_noise": 0.4590068793077903,
+          "prediction_noise": 0.04325071484055203,
+          "precision": false,
+          "bias": -0.6866907559776119,
+          "bias_se": 0.009529036299322814
+        },
+        "spatial_conditional_query": {
+          "n": 37127,
+          "reference_cross_energy": 115.70971951774362,
+          "rms": 0.8680050400220353,
+          "squared_error_signed": 87.17949212055032,
+          "reference_noise": 0.4590068793077903,
+          "prediction_noise": 0.08981296964752453,
+          "precision": false,
+          "bias": -0.5661311827432995,
+          "bias_se": 0.005644724348909526
+        }
+      },
+      "floor": {
+        "states": 414738,
+        "reference_energy_share": 0.06662806143218747,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": 0.005947304719191231,
+        "correction_signed_error_over_all": 0.005947304719191231,
+        "native_bias": 0.08926126006598982,
+        "correction_bias": 0.08926126006598982,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 414738,
+          "reference_cross_energy": 36.77869534871206,
+          "rms": 0.4175907095426459,
+          "squared_error_signed": 6.413542477909232,
+          "reference_noise": 5.266695121356941,
+          "prediction_noise": 1.9974064947379517,
+          "precision": false,
+          "bias": 0.08926126006042812,
+          "bias_se": 0.0034522089627229157
+        },
+        "spatial_conditional_query": {
+          "n": 414738,
+          "reference_cross_energy": 36.77869534871206,
+          "rms": 0.4175907095426459,
+          "squared_error_signed": 6.413542477909232,
+          "reference_noise": 5.266695121356941,
+          "prediction_noise": 1.9974064947379517,
+          "precision": false,
+          "bias": 0.08926126006042812,
+          "bias_se": 0.0034522089627229157
+        }
+      },
+      "principal_selected": {
+        "states": 108278,
+        "reference_energy_share": 0.17883964754671222,
+        "selected_energy_fraction": 1.0,
+        "native_signed_error_over_all": -0.12916337314533335,
+        "correction_signed_error_over_all": -0.10975800459089374,
+        "native_bias": -0.7222300810651976,
+        "correction_bias": -0.613722997649195,
+        "fallback_query_rate": 0.0,
+        "fallback_energy_fraction": 0.0,
+        "low_count_energy_fraction": 0.0,
+        "native_conditional_query": {
+          "n": 108278,
+          "reference_cross_energy": 227.67470717211017,
+          "rms": 0.9330083224102098,
+          "squared_error_signed": 198.19186388841808,
+          "reference_noise": 3.02426131129749,
+          "prediction_noise": 0.04719166162286846,
+          "precision": false,
+          "bias": -0.7222300811199862,
+          "bias_se": 0.043744357032393606
+        },
+        "spatial_conditional_query": {
+          "n": 108278,
+          "reference_cross_energy": 227.67470717211017,
+          "rms": 0.8747091517006368,
+          "squared_error_signed": 174.19758403584183,
+          "reference_noise": 3.02426131129749,
+          "prediction_noise": 0.11525687337690486,
+          "precision": false,
+          "bias": -0.6137229976957718,
+          "bias_se": 0.06171805447995315
+        }
+      },
+      "principal_unselected": {
+        "states": 0,
+        "reference_energy_share": 0.0,
+        "selected_energy_fraction": null,
+        "native_signed_error_over_all": 0.0,
+        "correction_signed_error_over_all": 0.0,
+        "native_bias": null,
+        "correction_bias": null,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 0
+        },
+        "spatial_conditional_query": {
+          "n": 0
+        }
+      },
+      "other_headlight_selected": {
+        "states": 10095,
+        "reference_energy_share": 0.025629405193171795,
+        "selected_energy_fraction": 1.0,
+        "native_signed_error_over_all": 0.0018047881106352393,
+        "correction_signed_error_over_all": -0.0006379969025402017,
+        "native_bias": 0.07041864986847499,
+        "correction_bias": -0.02489316071643275,
+        "fallback_query_rate": 0.0,
+        "fallback_energy_fraction": 0.0,
+        "low_count_energy_fraction": 1.7684291632550573e-05,
+        "native_conditional_query": {
+          "n": 10095,
+          "reference_cross_energy": 14.4712057813272,
+          "rms": 0.6260353191961527,
+          "squared_error_signed": 5.671558166232579,
+          "reference_noise": 0.6071246483374679,
+          "prediction_noise": 0.08502353285765957,
+          "precision": false,
+          "bias": 0.07041864986133721,
+          "bias_se": 0.022057856688219638
+        },
+        "spatial_conditional_query": {
+          "n": 10095,
+          "reference_cross_energy": 14.4712057813272,
+          "rms": 0.21607405295130147,
+          "squared_error_signed": 0.6756316028260763,
+          "reference_noise": 0.6071246483374679,
+          "prediction_noise": 0.16679932424453603,
+          "precision": false,
+          "bias": -0.024893160713909686,
+          "bias_se": 0.020999861072693634
+        }
+      },
+      "other_headlight_unselected": {
+        "states": 164690,
+        "reference_energy_share": 0.3969243695350362,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": -0.008095335058247187,
+        "correction_signed_error_over_all": -0.008095335058247187,
+        "native_bias": -0.020395157565483317,
+        "correction_bias": -0.020395157565483317,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 164690,
+          "reference_cross_energy": 845.9902036963631,
+          "rms": 0.0,
+          "squared_error_signed": -17.82361152154772,
+          "reference_noise": 0.8654430644229787,
+          "prediction_noise": 2.4280604202466307,
+          "precision": false,
+          "bias": -0.020395157566940818,
+          "bias_se": 0.12539303881783345
+        },
+        "spatial_conditional_query": {
+          "n": 164690,
+          "reference_cross_energy": 845.9902036963631,
+          "rms": 0.0,
+          "squared_error_signed": -17.82361152154772,
+          "reference_noise": 0.8654430644229787,
+          "prediction_noise": 2.4280604202466307,
+          "precision": false,
+          "bias": -0.020395157566940818,
+          "bias_se": 0.12539303881783345
+        }
+      },
+      "historical_headlight_crop_selected": {
+        "states": 32641,
+        "reference_energy_share": 0.08990191433792423,
+        "selected_energy_fraction": 1.0,
+        "native_signed_error_over_all": -0.06378687252360442,
+        "correction_signed_error_over_all": -0.05261022234238147,
+        "native_bias": -0.7095162877604771,
+        "correction_bias": -0.5851957962166371,
+        "fallback_query_rate": 0.0,
+        "fallback_energy_fraction": 0.0,
+        "low_count_energy_fraction": 0.0,
+        "native_conditional_query": {
+          "n": 32641,
+          "reference_cross_energy": 114.61931451168337,
+          "rms": 0.9035564275582767,
+          "squared_error_signed": 93.57683799975072,
+          "reference_noise": 0.4575651196580984,
+          "prediction_noise": 0.04303883728912517,
+          "precision": false,
+          "bias": -0.7095162878720719,
+          "bias_se": 0.0071245908253647254
+        },
+        "spatial_conditional_query": {
+          "n": 32641,
+          "reference_cross_energy": 114.61931451168337,
+          "rms": 0.8689850010524184,
+          "squared_error_signed": 86.55304827586428,
+          "reference_noise": 0.4575651196580984,
+          "prediction_noise": 0.09003903888183876,
+          "precision": false,
+          "bias": -0.5851957963086784,
+          "bias_se": 0.003119105751836544
+        }
+      },
+      "historical_headlight_crop_unselected": {
+        "states": 4486,
+        "reference_energy_share": 0.0028045367793970706,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": 0.0001262095306721259,
+        "correction_signed_error_over_all": 0.0001262095306721259,
+        "native_bias": 0.045001916751207266,
+        "correction_bias": 0.045001916751207266,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 4486,
+          "reference_cross_energy": 1.0904050060602328,
+          "rms": 0.7579615143658816,
+          "squared_error_signed": 0.6264438446860325,
+          "reference_noise": 0.5912664436903765,
+          "prediction_noise": 0.0615828401430353,
+          "precision": false,
+          "bias": 0.04500191673047505,
+          "bias_se": 0.08660566887708929
+        },
+        "spatial_conditional_query": {
+          "n": 4486,
+          "reference_cross_energy": 1.0904050060602328,
+          "rms": 0.7579615143658816,
+          "squared_error_signed": 0.6264438446860325,
+          "reference_noise": 0.5912664436903765,
+          "prediction_noise": 0.0615828401430353,
+          "precision": false,
+          "bias": 0.04500191673047505,
+          "bias_se": 0.08660566887708929
+        }
+      },
+      "floor_selected": {
+        "states": 0,
+        "reference_energy_share": 0.0,
+        "selected_energy_fraction": null,
+        "native_signed_error_over_all": 0.0,
+        "correction_signed_error_over_all": 0.0,
+        "native_bias": null,
+        "correction_bias": null,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 0
+        },
+        "spatial_conditional_query": {
+          "n": 0
+        }
+      },
+      "floor_unselected": {
+        "states": 414738,
+        "reference_energy_share": 0.06662806143218747,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": 0.005947304719191231,
+        "correction_signed_error_over_all": 0.005947304719191231,
+        "native_bias": 0.08926126006598982,
+        "correction_bias": 0.08926126006598982,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 414738,
+          "reference_cross_energy": 36.77869534871206,
+          "rms": 0.4175907095426459,
+          "squared_error_signed": 6.413542477909232,
+          "reference_noise": 5.266695121356941,
+          "prediction_noise": 1.9974064947379517,
+          "precision": false,
+          "bias": 0.08926126006042812,
+          "bias_se": 0.0034522089627229157
+        },
+        "spatial_conditional_query": {
+          "n": 414738,
+          "reference_cross_energy": 36.77869534871206,
+          "rms": 0.4175907095426459,
+          "squared_error_signed": 6.413542477909232,
+          "reference_noise": 5.266695121356941,
+          "prediction_noise": 1.9974064947379517,
+          "precision": false,
+          "bias": 0.08926126006042812,
+          "bias_se": 0.0034522089627229157
+        }
+      }
+    },
+    "retained_child_contrast": {
+      "principal": {
+        "pairs": 184,
+        "relative_pair_contrast": 1.1092084000377114,
+        "signed_contrast_energy": 0.2430289387702942,
+        "angle_max_deg": 2.0,
+        "median_distance_m": 0.04201314598321915
+      },
+      "other_headlight": {
+        "pairs": 67,
+        "relative_pair_contrast": 0.0,
+        "signed_contrast_energy": -0.008468210697174072,
+        "angle_max_deg": 2.0,
+        "median_distance_m": 0.031485702842473984
+      }
+    },
+    "aggregation": {
+      "equal_bias": -0.13965080898238488,
+      "pooled_bias": -0.1395658144211907,
+      "signed_change_over_reference": 8.499456119437551e-05,
+      "l1_change_over_reference": 0.0008491917891026731,
+      "all_zero_reference_energy_fraction": 0.0,
+      "all_low_reference_energy_fraction": 0.0,
+      "sometimes_zero_reference_energy_fraction": 0.0,
+      "sometimes_low_reference_energy_fraction": 0.0
+    }
+  },
+  "lr3": {
+    "replay": [
+      {
+        "seconds": 1.1032261531800032,
+        "occupied": 93038,
+        "slots": 102912,
+        "low": 2598,
+        "zero": 9874
+      },
+      {
+        "seconds": 0.743095226585865,
+        "occupied": 93021,
+        "slots": 102912,
+        "low": 2630,
+        "zero": 9891
+      },
+      {
+        "seconds": 0.7357968557626009,
+        "occupied": 93023,
+        "slots": 102912,
+        "low": 2642,
+        "zero": 9889
+      },
+      {
+        "seconds": 0.7360550872981548,
+        "occupied": 93048,
+        "slots": 102912,
+        "low": 2576,
+        "zero": 9864
+      }
+    ],
+    "strata": {
+      "all": {
+        "states": 2592661,
+        "reference_energy_share": 1.0,
+        "selected_energy_fraction": 0.019245119308894647,
+        "native_signed_error_over_all": -0.026741684435088824,
+        "correction_signed_error_over_all": -0.025065348707816727,
+        "native_bias": -0.026741684435088824,
+        "correction_bias": -0.025065348707816727,
+        "fallback_query_rate": 0.00015793205698446465,
+        "fallback_energy_fraction": 0.00019320158609173823,
+        "low_count_energy_fraction": 0.0029272220668521455,
+        "native_conditional_query": {
+          "n": 2592661,
+          "reference_cross_energy": 1002836.8261524078,
+          "rms": 0.1281816041116176,
+          "squared_error_signed": 16477.134171766258,
+          "reference_noise": 0.24185894513985348,
+          "prediction_noise": 0.04191128849604546,
+          "precision": false,
+          "bias": -0.026741684435548373,
+          "bias_se": 0.00012397087640171234
+        },
+        "spatial_conditional_query": {
+          "n": 2592661,
+          "reference_cross_energy": 1002836.8261524078,
+          "rms": 0.12653698453701615,
+          "squared_error_signed": 16057.030605330365,
+          "reference_noise": 0.24185894513985348,
+          "prediction_noise": 0.04270613620570444,
+          "precision": false,
+          "bias": -0.025065348708241876,
+          "bias_se": 0.00011850007429983188
+        }
+      },
+      "selected": {
+        "states": 77565,
+        "reference_energy_share": 0.019245119308894647,
+        "selected_energy_fraction": 1.0,
+        "native_signed_error_over_all": -0.0034025650029145525,
+        "correction_signed_error_over_all": -0.0017262292756373176,
+        "native_bias": -0.1768014501911644,
+        "correction_bias": -0.08969699007475078,
+        "fallback_query_rate": 0.00015793205698446465,
+        "fallback_energy_fraction": 0.00019320158609173823,
+        "low_count_energy_fraction": 0.0029272220668521455,
+        "native_conditional_query": {
+          "n": 77565,
+          "reference_cross_energy": 14363.04491215945,
+          "rms": 0.3663527400501707,
+          "squared_error_signed": 1927.7264516887903,
+          "reference_noise": 0.22908208879441172,
+          "prediction_noise": 0.039298244478379075,
+          "precision": false,
+          "bias": -0.17680145017626278,
+          "bias_se": 0.0031617590539956514
+        },
+        "spatial_conditional_query": {
+          "n": 77565,
+          "reference_cross_energy": 14363.04491215945,
+          "rms": 0.3239836556198449,
+          "squared_error_signed": 1507.6228852528598,
+          "reference_noise": 0.22908208879441172,
+          "prediction_noise": 0.0789958575327451,
+          "precision": false,
+          "bias": -0.08969699006719063,
+          "bias_se": 0.0034460286401449664
+        }
+      },
+      "unselected": {
+        "states": 2515096,
+        "reference_energy_share": 0.9807548806911055,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": -0.02333911943217951,
+        "correction_signed_error_over_all": -0.02333911943217951,
+        "native_bias": -0.023797097411060758,
+        "correction_bias": -0.023797097411060758,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 2515096,
+          "reference_cross_energy": 988473.7812402488,
+          "rms": 0.12132214496341272,
+          "squared_error_signed": 14549.407720077463,
+          "reference_noise": 0.24203962825401054,
+          "prediction_noise": 0.04194805764947436,
+          "precision": false,
+          "bias": -0.023797097411510953,
+          "bias_se": 0.00018844597183974705
+        },
+        "spatial_conditional_query": {
+          "n": 2515096,
+          "reference_cross_energy": 988473.7812402488,
+          "rms": 0.12132214496341272,
+          "squared_error_signed": 14549.407720077463,
+          "reference_noise": 0.24203962825401054,
+          "prediction_noise": 0.04194805764947436,
+          "precision": false,
+          "bias": -0.023797097411510953,
+          "bias_se": 0.00018844597183974705
+        }
+      },
+      "sofa": {
+        "states": 402277,
+        "reference_energy_share": 0.15589431015241945,
+        "selected_energy_fraction": 0.11678380449188124,
+        "native_signed_error_over_all": -0.018259257373456374,
+        "correction_signed_error_over_all": -0.016874751373514584,
+        "native_bias": -0.11712587429011433,
+        "correction_bias": -0.10824481892261474,
+        "fallback_query_rate": 0.0001929559272910563,
+        "fallback_energy_fraction": 0.00020422947054374093,
+        "low_count_energy_fraction": 0.0030943069618139802,
+        "native_conditional_query": {
+          "n": 402277,
+          "reference_cross_energy": 141980.50642588612,
+          "rms": 0.2643121133087115,
+          "squared_error_signed": 9918.885001823768,
+          "reference_noise": 0.243854259663178,
+          "prediction_noise": 0.041422005308930095,
+          "precision": false,
+          "bias": -0.1171258742936127,
+          "bias_se": 0.0003578000650179338
+        },
+        "spatial_conditional_query": {
+          "n": 402277,
+          "reference_cross_energy": 141980.50642588612,
+          "rms": 0.2588761957247621,
+          "squared_error_signed": 9515.091230626364,
+          "reference_noise": 0.243854259663178,
+          "prediction_noise": 0.04668246046642802,
+          "precision": false,
+          "bias": -0.10824481892584792,
+          "bias_se": 0.0003914628704222205
+        }
+      },
+      "floor": {
+        "states": 230238,
+        "reference_energy_share": 0.057075872064208895,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": -0.002612691052630187,
+        "correction_signed_error_over_all": -0.002612691052630187,
+        "native_bias": -0.045775753538920556,
+        "correction_bias": -0.045775753538920556,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 230238,
+          "reference_cross_energy": 40315.15730619823,
+          "rms": 0.2535542841470235,
+          "squared_error_signed": 2591.8523926804055,
+          "reference_noise": 0.2288791248272899,
+          "prediction_noise": 0.03977399020888374,
+          "precision": false,
+          "bias": -0.04577575353877917,
+          "bias_se": 0.0017590731073027566
+        },
+        "spatial_conditional_query": {
+          "n": 230238,
+          "reference_cross_energy": 40315.15730619823,
+          "rms": 0.2535542841470235,
+          "squared_error_signed": 2591.8523926804055,
+          "reference_noise": 0.2288791248272899,
+          "prediction_noise": 0.03977399020888374,
+          "precision": false,
+          "bias": -0.04577575353877917,
+          "bias_se": 0.0017590731073027566
+        }
+      },
+      "sofa_selected": {
+        "states": 63486,
+        "reference_energy_share": 0.018205930638236847,
+        "selected_energy_fraction": 1.0,
+        "native_signed_error_over_all": -0.0031044097396138648,
+        "correction_signed_error_over_all": -0.0017199037396721086,
+        "native_bias": -0.1705163993700962,
+        "correction_bias": -0.09446942174215998,
+        "fallback_query_rate": 0.0001929559272910563,
+        "fallback_energy_fraction": 0.00020422947054374093,
+        "low_count_energy_fraction": 0.0030943069618139802,
+        "native_conditional_query": {
+          "n": 63486,
+          "reference_cross_energy": 14041.160799538411,
+          "rms": 0.3607054355742502,
+          "squared_error_signed": 1826.8731237731722,
+          "reference_noise": 0.22916930618957332,
+          "prediction_noise": 0.039340321848865635,
+          "precision": false,
+          "bias": -0.17051639935568802,
+          "bias_se": 0.0034513799090123603
+        },
+        "spatial_conditional_query": {
+          "n": 63486,
+          "reference_cross_energy": 14041.160799538411,
+          "rms": 0.3183560094963565,
+          "squared_error_signed": 1423.0793525757613,
+          "reference_noise": 0.22916930618957332,
+          "prediction_noise": 0.07895658883049805,
+          "precision": false,
+          "bias": -0.09446942173417759,
+          "bias_se": 0.0037396288280029475
+        }
+      },
+      "sofa_unselected": {
+        "states": 338791,
+        "reference_energy_share": 0.1376883795141826,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": -0.015154847633842394,
+        "correction_signed_error_over_all": -0.015154847633842394,
+        "native_bias": -0.11006627928453008,
+        "correction_bias": -0.11006627928453008,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 338791,
+          "reference_cross_energy": 127939.34562634767,
+          "rms": 0.251493168943785,
+          "squared_error_signed": 8092.0118780505945,
+          "reference_noise": 0.24541240732191535,
+          "prediction_noise": 0.04164413079677485,
+          "precision": false,
+          "bias": -0.11006627928948276,
+          "bias_se": 5.1250431978376855e-05
+        },
+        "spatial_conditional_query": {
+          "n": 338791,
+          "reference_cross_energy": 127939.34562634767,
+          "rms": 0.251493168943785,
+          "squared_error_signed": 8092.0118780505945,
+          "reference_noise": 0.24541240732191535,
+          "prediction_noise": 0.04164413079677485,
+          "precision": false,
+          "bias": -0.11006627928948276,
+          "bias_se": 5.1250431978376855e-05
+        }
+      },
+      "floor_selected": {
+        "states": 0,
+        "reference_energy_share": 0.0,
+        "selected_energy_fraction": null,
+        "native_signed_error_over_all": 0.0,
+        "correction_signed_error_over_all": 0.0,
+        "native_bias": null,
+        "correction_bias": null,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 0
+        },
+        "spatial_conditional_query": {
+          "n": 0
+        }
+      },
+      "floor_unselected": {
+        "states": 230238,
+        "reference_energy_share": 0.057075872064208895,
+        "selected_energy_fraction": 0.0,
+        "native_signed_error_over_all": -0.002612691052630187,
+        "correction_signed_error_over_all": -0.002612691052630187,
+        "native_bias": -0.045775753538920556,
+        "correction_bias": -0.045775753538920556,
+        "fallback_query_rate": null,
+        "fallback_energy_fraction": null,
+        "low_count_energy_fraction": null,
+        "native_conditional_query": {
+          "n": 230238,
+          "reference_cross_energy": 40315.15730619823,
+          "rms": 0.2535542841470235,
+          "squared_error_signed": 2591.8523926804055,
+          "reference_noise": 0.2288791248272899,
+          "prediction_noise": 0.03977399020888374,
+          "precision": false,
+          "bias": -0.04577575353877917,
+          "bias_se": 0.0017590731073027566
+        },
+        "spatial_conditional_query": {
+          "n": 230238,
+          "reference_cross_energy": 40315.15730619823,
+          "rms": 0.2535542841470235,
+          "squared_error_signed": 2591.8523926804055,
+          "reference_noise": 0.2288791248272899,
+          "prediction_noise": 0.03977399020888374,
+          "precision": false,
+          "bias": -0.04577575353877917,
+          "bias_se": 0.0017590731073027566
+        }
+      }
+    },
+    "retained_child_contrast": {
+      "sofa": {
+        "pairs": 1205,
+        "relative_pair_contrast": 0.34416084731912466,
+        "signed_contrast_energy": 44.834320068359375,
+        "angle_max_deg": 2.0,
+        "median_distance_m": 0.04194018617272377
+      }
+    }
+  }
+}
