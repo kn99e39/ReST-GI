@@ -1,0 +1,8 @@
+{
+  "applies": "Stage A LR3 inputs and BMW execution scheduling",
+  "timing": "After the BMW27 paired path identity and before any BMW27 independent comparison, before opening or rendering LR3 query/image evidence",
+  "lr3": "Use LD00-LD05 in the retained WL115 lr3_115.json camera manifest, which are development cameras. The LG tags in the WL117 timing summary resolve to WL116 final views and are excluded. Keep even/odd development/holdout indexing within the six eligible development cameras. The original final partitions remain unopened for evaluation.",
+  "bmw": "Use the authenticated retained O512 table for each focused camera replica. Its construction is fixed, so across-replica uncertainty for that arm is conditional on O512. Audit construction with paired offset probes. Run the optional fresh 512-spp per-split table independently if shared local GPU headroom and diagnostic need allow it.",
+  "reason": "Protect existing final data and avoid repeating large BMW27 oracle construction before the focused physical-boundary comparison.",
+  "unchanged": "Physical workload, camera sampling budget, reference estimators, partition, capacity protocol, acceptance criteria and stop conditions"
+}
