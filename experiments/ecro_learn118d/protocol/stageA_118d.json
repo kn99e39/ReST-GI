@@ -1,0 +1,82 @@
+{
+ "protocol": "wl118d_stageA_v1",
+ "batch": "WL118D - Statistical Transport Learnability & Fidelity Resolution (suffix of WL118B / WL118C; owner brief 2026-12-08)",
+ "declared_before_evidence": "Committed before any Stage A evidence run. Only candidate-free development checks preceded it on LabServer69 (results/dev, not evidence): generator authentication path and timing (2 x 64-spp replicas of 4 lights per scene), reduced-scale smoke runs of every Stage A script (frames118d at 64 spp, a2stat118d, rep118d items, train118c on a 1-item HP root for 20 steps, mkset118d, eval118d on WL118C checkpoints), and a synthetic run of a1stat118d. No Stage A conclusion was read from them.",
+ "placement": "LabServer69 RTX 3090 24 GB (owner answer 2026-12-08: LabServer69). BMW27 targets / frames on env117 (Mitsuba 3.8.0, Dr.Jit 1.3.1, the WL118C stack); LR3 targets on ~/venvs/transgi (Mitsuba 3.6.4, as the stored LR3 data); training on ~/NeuralShaderDemo/external/8dna26/.venv (torch 2.3.1+cu121).",
+ "invariants": "ECRO v0 generator (735,664 parameters) and every architectural / table / estimator contract unchanged. Targets are produced only by the authenticated gen114a.deep_targets (single = f2, global = fhF, K* = 96) and the oracle / reference / readout estimators of frames118c / frames118b / lr3_r115; only sample budgets and seeds differ. Training uses train118c unchanged (VDEN g = 0.5, k = 1, Adam 1e-3, warm-up 500, cosine over 24,000 steps, clip 10). No held-out item (WL118C held_bmw / held_lr3, BMW test g000) is read in Stage A.",
+ "seeds": {
+  "rule": "new seeds disjoint from every stored dataset seed (102,100,000-102,820,000; 118,400,000-118,920,000; frames 118,500-118,999)",
+  "A1_replicas": "1_184_100_000 + scene_off + light_index * 1000 + r  (scene_off bmw 0, lr3 50,000; light_index = 4 * val item + j)",
+  "A3_hp": "1_184_200_000 + scene_off + 10 * item + j",
+  "A3_eval_halves": "1_184_300_000 + scene_off + 10 * item + j (half 0), 1_184_400_000 + ... (half 1)",
+  "A2_oracle": "1_184_500_000 + r",
+  "A2_reference_halves_h2_to_h7": "1_184_600_000 + 20 h + camera",
+  "A2_readout_camera_halves": "1_184_700_000 + 20 q + camera",
+  "training_seeds": [
+   10202,
+   10203
+  ]
+ },
+ "A0_authentication": {
+  "generator": "rep118d auth per scene: val g000 light 0 regenerated at 128 spp with its stored seed vs the stored half 0 (rel L1; dev: BMW 1.2e-6, LR3 1.1e-4, cross-version), source vector equality, determinism of a repeated call (bitwise). STOP if source differs, the repeat is not bitwise, or regen-vs-stored rel L1 > 1e-3 (stored half-vs-half rel L1 is 0.15-0.89)",
+  "data": "BMW27 dataset against protocol/bmw_data_sha256.txt (WL118C manifest, 150 files); LR3 dataset files used (geometry, train g000-g011, val g000-g003) sha256 recorded",
+  "checkpoints": "WL118C Stage C final checkpoints (CAND / BASE, both scenes, 3 seeds): model.pt sha256 equals result.json checkpoint_sha256; STOP otherwise",
+  "frames": "WL118C Amendment 1 reference halves h0 / h1 and oracle_table.npz are used as recorded (sha256 recorded)"
+ },
+ "A1_target_reliability": {
+  "lights": "the 16 lights of validation items g000-g003 of each scene (the WL118C dev items; their stored 2 x 128-spp halves were already read in WL118C, so these lights are design data, not held-out)",
+  "replicas": "64 independent replicas of 64 spp (the training budget) per light = 4,096 spp; the 4 lights of item g000 get 128 replicas (8,192 spp). Stored per replica (f2, fhF float32)",
+  "analysis": "a1stat118d (definitions in its docstring): set A = even replicas (budgets s = 64 k from disjoint groups of k), set B = odd replicas (P, the independent stand-in for the expectation: 2,048 / 4,096 spp), REF = all replicas (energy weights, positivity, the descriptive top-0.1 % share), SEL = mean of the second half of set A (selects the scored low-positive class; independent of the scored Y and of P, so no regression-to-the-mean bias). Pooled over lights weighted by sum P.",
+  "measures": [
+   "convergence of two independent s-estimates (conv_rel_l1) and vs P",
+   "variance scaling var_ratio (1 = finite-variance 1/s scaling)",
+   "energy share in slots with relative standard error > 1 / > 0.3 at s",
+   "zero / false-zero frequency and energy, low-positive rel L1",
+   "top-1 % precision and energy recall (persistence of high-energy slots in an independent estimate), top-0.1 % energy share",
+   "angular CV over the 64 bins (REF-energy-weighted median)",
+   "max share of the largest replica and the replica/mean histogram (tails)",
+   "loss-optimal common / single / global scale of the OWN and PRD losses for P against target realizations at s (median, quartiles, std over light x realization) and the loss at scale 1 over the loss at zero"
+  ],
+  "classification_rules": {
+   "N1_noise_dominated_at_training_budget": "whole component, pooled per scene: energy_frac_rse_gt_1 at 64 spp >= 0.5",
+   "N2_finite_variance_scaling": "var_ratio within [0.5, 2] for every k <= 8 (single, global, whole); otherwise the estimator's variance does not scale as 1 / s at these budgets",
+   "N3_persistent_concentrated_transport": "REF top-0.1 % energy share (pooled, weighted by sum P) >= 0.10 and top1_precision at 1,024 spp (the largest budget every light has) >= 0.8 (whole)",
+   "N4_OWN_bias_precision_dependent": "gamma*_OWN / gamma*_PRD (common scale, medians) at 64 spp <= 0.5 and the same ratio at 1,024 spp >= 2 x its 64-spp value",
+   "caveat": "P (2,048 spp) is itself an estimate; its noise dilutes every gamma* below 1 (errors in the predictor). OWN is therefore read relative to PRD at the same P (the ratio), not against 1. Half-vs-half rel L1 is a noise level, not an error floor.",
+   "evaluated_by": "decide118d a12 (a12_rules.json)"
+  }
+ },
+ "A2_oracle_fidelity": {
+  "scene": "BMW27 scene emitter, the six WL118B cameras (640 x 360); the oracle is the representation's own table for this source",
+  "budgets": "reference: WL118C halves h0 / h1 (2 x 8,192 spp) + 6 new halves of 8,192 = 65,536 spp; oracle: 64 replicas x 256 spp (T_A = replicas 0-31, T_B = 32-63, 8,192 each; T_A + T_B = 16,384); readout: tables O512 (WL118C Amendment 1, 2 x 256), T_A, T_B, each with the same 4 camera halves x 2,048 spp; bias groups: the 64 oracle replicas split into 8 group tables G_g (8 x 256 = 2,048 spp each), each read out once with its own camera samples (2,048 spp per camera, seed 1_184_800_000 + 20 g + ci) and paired with reference half h = g",
+  "analysis": "a2stat118d (docstring): C0 reproduce WL118C's HIGH rel L1 0.711 / bias -14.0 %; C1 raw-comparison ladder by precision; C2 noise-corrected systematic HIGH error at full precision (independent table and camera halves; block 1 / 4 / 16), bias (split-half SE descriptive only: 1 degree of freedom); CG group bias = mean of 8 fully independent pair differences d_g with SE = std / sqrt 8 (7 degrees of freedom), used by R2 / R3; relative RMS denominators are noise-corrected (sum Rbar^2 - sum (R1 - R2)^2 / 4); C3 table-noise share at 512 spp; C4 LOW estimator equivalence; C5 GI; regions = the WL118C package crops; maps for the package",
+  "rules": {
+   "established": "a comparison is established when the noise variance it removes is <= 25 % of its raw mean squared difference; otherwise 'not established at this precision' (reported, no attribution)",
+   "R1_precision_explains_wl118c_discrepancy": "C1 HIGH rel L1 at full precision (TAB, 8,192 camera spp, 65,536 reference spp) <= 0.5 x the C0 value",
+   "R2_systematic_HIGH_error": "C2 block-16 nc_sys_rel_rmse (established) and the CG HIGH group bias (|bias| > 3 SE, 7 dof) are reported as the oracle/readout systematic error of this representation; 'representation-limited' when C2 block 16 is established and (block-16 nc_sys_rel_rmse >= 0.25 or |bias| >= 0.10 with |bias| > 3 SE)",
+   "R3_LOW_equivalence": "C4 block-16 nc_sys_rel_rmse <= 0.02 and |CG LOW group bias| <= 0.01 (the runtime NEE and the reference share the estimand); otherwise flagged",
+   "valid_comparison": "if C2 is not established at block 16, a physically valid oracle comparison is reported as not established within the workload",
+   "evaluated_by": "decide118d a12 (a12_rules.json)"
+  }
+ },
+ "A3_learnability": {
+  "subset": "training items g000-g011 of each scene (48 lights; the WL118B 12-item BMW27 set)",
+  "targets": "ORD = the stored 64-spp training targets (unchanged); HP = one new 1,024-spp estimate per light (16 x the training rays); EVAL = two new independent halves of 512 spp per light (common independent evaluation target for both arms)",
+  "arms": "loss {own, prd} x targets {ord, hp} x seeds {10202, 10203} x scenes {bmw, lr3}: train118c --items 12 --kunit 1 --loss-arm <loss> --steps 3000 --stop-dead 1000 --ckpt-steps 500,1000,...,3000 (full instrumentation: per-term trunk / head gradients, Adam effective-update ratios, loss-optimal scales); HP arms read the HP root (same items, same sources, same item order); 16 runs",
+  "evaluation": "eval118d on every checkpoint against EVAL (training sources), DEVHP (A1 dev lights, 2 x 2,048 spp; unseen sources) and VAL118C (stored dev items g000-g003, 2 x 128 spp); WL118C Stage C final checkpoints (128 items x 64 spp, 3,000 steps) on DEVHP and VAL118C as the equal-cost reference (128 x 4 x 64 = 32,768 light-spp vs HP subset 48 x 1,024 = 49,152)",
+  "rules": "decide118d (docstring): L1 reliable-target learnability on training sources (C4 form on EVAL at 3000, both seeds), L2 noisy supervision as a cause, L3 generalisation (C4 form on DEVHP), L4 OWN collapse noise-driven, A3x conditional horizon extension of the better BMW27 hp arm to 9,000 steps (both seeds) when no hp arm meets L1 and its EVAL whole rel L1 still fell >= 0.05 from 2,000 to 3,000 on both seeds (a run without scored 2,000 / 3,000 checkpoints or without ckpt_03000.pt, i.e. stopped early, is not extended); the extension resumes ckpt_03000.pt with the same recipe (cosine horizon 24k, optimiser state kept) and is scored at 5,000 / 7,000 / 9,000",
+  "scope": "a fit on 48 training lights establishes learnability only; DEVHP is generalisation to unseen point lights of the same scene; a failed fit is not by itself a capacity limit (horizon, optimisation and target reliability are reported)",
+  "noise_corrected_rmse": "eval118d nc_rel_rmse = sqrt(max(sum (p - t)^2 - sum (h0 - h1)^2 / 4, 0) / (sum t^2 - sum (h0 - h1)^2 / 4)) (numerator and denominator noise-corrected)"
+ },
+ "stage_B_mapping": {
+  "note": "Stage B is a separate protocol frozen after Stage A and before any candidate evidence; this mapping fixes how Stage A outcomes constrain it",
+  "M_a_supervision_precision": "L1 holds for an hp arm and L2 holds for that loss on BMW27 (noisy supervision is a cause; reliable targets are learnable): the candidate must address supervision statistics - either a normalisation independent of the noisy sample or a bounded supervision-estimation correction - and its cost is counted against the ordinary ray budget (equal-cost comparison required)",
+  "M_b_loss_contract": "PRD-hp meets L1 and OWN-hp does not: the OWN weighting is biased even with reliable targets; the candidate addresses the normalisation",
+  "M_c_not_learnable": "no BMW27 hp arm meets L1 (nor L1x after A3x): reliable-target learnability is not demonstrated; Stage B STOPS with an architecture / horizon decision for the owner",
+  "M_d_representation": "R2 representation-limited: reported as the bound on physical fidelity; it does not by itself stop a learning correction, but no physical-fidelity claim beyond the oracle is made",
+  "M_e_invalid": "A0 failure, or an incomplete A1 (fewer than 16 lights per scene) / A3 (a run not scored at 3,000 on EVAL) evaluation (decide118d a12 M_e_evaluation_incomplete): STOPPED_INVALID"
+ },
+ "cost_accounting": "every generation step logs seconds per replica / item; ray budgets per light: ORD 64, HP 1,024, EVAL 2 x 512, A1 4,096 / 8,192; training wall time and peak VRAM from train118c result.json",
+ "pre_freeze_review": "an independent review (subagent) before the freeze found: stale FAILED on relaunch, late failure detection across queues, a 1-dof bias SE, REF-based low-positive selection (regression to the mean), non-atomic npz writes, A1/A2 rules not computed by code, A3x arm choice after filtering, noise-inflated relative denominators, untested concurrent GPU memory; all but the last were corrected before this freeze; concurrent memory is budgeted (~14.1 GB training + 2 x ~2.7 GB generators < 24 GB) and an OOM fails the chain at once",
+ "cost_accounting_note": "training wall times in Stage A run concurrently with target generation (contended); they are not cost evidence"
+}
