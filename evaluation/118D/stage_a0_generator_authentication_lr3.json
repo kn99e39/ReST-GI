@@ -1,0 +1,18 @@
+{
+ "scene": "lr3",
+ "seconds_128spp": 11.367742158472538,
+ "source_equal": true,
+ "repeat_call_bitwise_equal": true,
+ "f2": {
+  "bitwise_equal_to_stored_half0": false,
+  "rel_l1_regen_vs_stored_half0": 0.00011221050226595253,
+  "rel_l1_stored_half1_vs_half0": 0.15494178235530853,
+  "sum_regen_over_half0": 1.0000202655792236
+ },
+ "fhF": {
+  "bitwise_equal_to_stored_half0": false,
+  "rel_l1_regen_vs_stored_half0": 0.0007628327002748847,
+  "rel_l1_stored_half1_vs_half0": 0.16264091432094574,
+  "sum_regen_over_half0": 0.9998947381973267
+ }
+}

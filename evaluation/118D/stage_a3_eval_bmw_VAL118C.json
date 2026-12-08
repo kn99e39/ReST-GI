@@ -1,0 +1,1622 @@
+{
+ "own_hp_s10202@500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_hp_s10202/ckpt_00500.pt",
+  "step": 500,
+  "loss_arm": "own",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 0.9999999986876887,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 8.71303002566948e-09,
+   "nc_rel_rmse": 0.9999999999895778,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999983272
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 5.639891293314074e-18,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 0.999999997653615,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 5.00634289793259e-08,
+   "nc_rel_rmse": 0.9999999999416194,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999985762
+  },
+  "concentrated": {
+   "pred_over_h1": 1.6733904879561636e-10,
+   "rel_l1_vs_h1": 0.9999999998331234,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 1.5052361527752933e-06,
+   "rel_l1_vs_h1": 0.9999999507219904,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.364260233131822
+ },
+ "own_hp_s10202@1000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_hp_s10202/ckpt_01000.pt",
+  "step": 1000,
+  "loss_arm": "own",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 0.9999999984546201,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.0170561029230344e-08,
+   "nc_rel_rmse": 0.9999999999877709,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999980372
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 5.694364354890902e-18,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 0.9999999971519138,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 5.8438127526280206e-08,
+   "nc_rel_rmse": 0.9999999999314292,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999983278
+  },
+  "concentrated": {
+   "pred_over_h1": 1.964320298674131e-10,
+   "rel_l1_vs_h1": 0.9999999998041045,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 1.7671711891885345e-06,
+   "rel_l1_vs_h1": 0.9999999501131688,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.36246706173901205
+ },
+ "own_hp_s10202@3000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_hp_s10202",
+  "step": "final",
+  "loss_arm": "own",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 0.99999999839511,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.0544158867006008e-08,
+   "nc_rel_rmse": 0.9999999999873064,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999979626
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 5.707569856410114e-18,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 0.9999999970248556,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 6.058475031607518e-08,
+   "nc_rel_rmse": 0.9999999999288122,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999982639
+  },
+  "concentrated": {
+   "pred_over_h1": 2.0390283887251746e-10,
+   "rel_l1_vs_h1": 0.9999999997966528,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 1.8343301785079495e-06,
+   "rel_l1_vs_h1": 0.9999999501898634,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.36208009479581765
+ },
+ "own_hp_s10203@500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_hp_s10203/ckpt_00500.pt",
+  "step": 500,
+  "loss_arm": "own",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.0000000014677113,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 3.055587007375649e-08,
+   "nc_rel_rmse": 0.9999999999692224,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999950602
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.9073333748693048e-16,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 1.0000000356454875,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 1.7556827180736248e-07,
+   "nc_rel_rmse": 0.9999999998496115,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999963325
+  },
+  "concentrated": {
+   "pred_over_h1": 4.343114036853162e-10,
+   "rel_l1_vs_h1": 0.9999999995680324,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 3.092759680772678e-06,
+   "rel_l1_vs_h1": 1.0000001718084868,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.4853386693665864
+ },
+ "own_hp_s10203@1000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_hp_s10203/ckpt_01000.pt",
+  "step": 1000,
+  "loss_arm": "own",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.0000000018894009,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 4.28949485351396e-08,
+   "nc_rel_rmse": 0.9999999999560593,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999929475
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.9168342855575904e-16,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 1.0000000488801306,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 2.464662919527344e-07,
+   "nc_rel_rmse": 0.9999999997848392,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999947529
+  },
+  "concentrated": {
+   "pred_over_h1": 6.209229735572477e-10,
+   "rel_l1_vs_h1": 0.9999999993823432,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 4.415366508031913e-06,
+   "rel_l1_vs_h1": 1.0000002737328102,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.48154123947768385
+ },
+ "own_hp_s10203@3000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_hp_s10203",
+  "step": "final",
+  "loss_arm": "own",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.000000002015512,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 4.702485460099424e-08,
+   "nc_rel_rmse": 0.9999999999516112,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999922337
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.9198552369926373e-16,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 1.0000000532086295,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 2.701959541290934e-07,
+   "nc_rel_rmse": 0.9999999997628856,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999942175
+  },
+  "concentrated": {
+   "pred_over_h1": 6.841884913422981e-10,
+   "rel_l1_vs_h1": 0.9999999993193842,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 4.864744643596055e-06,
+   "rel_l1_vs_h1": 1.0000003101968915,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.48042715318880824
+ },
+ "own_ord_s10202@500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_ord_s10202/ckpt_00500.pt",
+  "step": 500,
+  "loss_arm": "own",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 0.9999999986593657,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 8.836448127378133e-09,
+   "nc_rel_rmse": 0.999999999989426,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999983029
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 4.460960169131282e-18,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 0.9999999975306155,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 5.07725661431143e-08,
+   "nc_rel_rmse": 0.9999999999406181,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999985518
+  },
+  "concentrated": {
+   "pred_over_h1": 1.6955905223431574e-10,
+   "rel_l1_vs_h1": 0.9999999998309068,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 1.535345333595891e-06,
+   "rel_l1_vs_h1": 0.9999999502298104,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.3632059956599038
+ },
+ "own_ord_s10202@1000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_ord_s10202/ckpt_01000.pt",
+  "step": 1000,
+  "loss_arm": "own",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 0.9999999984321104,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.0245506666763755e-08,
+   "nc_rel_rmse": 0.9999999999876792,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999980225
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 4.50347169094204e-18,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 0.999999997028366,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 5.886875104307682e-08,
+   "nc_rel_rmse": 0.9999999999307325,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999983108
+  },
+  "concentrated": {
+   "pred_over_h1": 1.9764573082243085e-10,
+   "rel_l1_vs_h1": 0.9999999998028917,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 1.7902565541348603e-06,
+   "rel_l1_vs_h1": 0.9999999497251092,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.36145414393393144
+ },
+ "own_ord_s10202@3000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_ord_s10202",
+  "step": "final",
+  "loss_arm": "own",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 0.9999999983745539,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.0603604080812784e-08,
+   "nc_rel_rmse": 0.9999999999872341,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999979511
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 4.5137721152274776e-18,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 0.9999999969020212,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 6.092631131842992e-08,
+   "nc_rel_rmse": 0.9999999999282162,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999982494
+  },
+  "concentrated": {
+   "pred_over_h1": 2.0479636236987434e-10,
+   "rel_l1_vs_h1": 0.9999999997957593,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 1.8550668312069482e-06,
+   "rel_l1_vs_h1": 0.9999999498115621,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.36107534069133407
+ },
+ "own_ord_s10203@500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_ord_s10203/ckpt_00500.pt",
+  "step": 500,
+  "loss_arm": "own",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.0000000016779127,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 3.4076209908966624e-08,
+   "nc_rel_rmse": 0.9999999999656721,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999944904
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 2.24277887216104e-16,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 1.000000040004889,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 1.9579548110728603e-07,
+   "nc_rel_rmse": 0.9999999998322299,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999959086
+  },
+  "concentrated": {
+   "pred_over_h1": 4.84229595326365e-10,
+   "rel_l1_vs_h1": 0.999999999518385,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 3.4511853915445284e-06,
+   "rel_l1_vs_h1": 1.0000002013191498,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.48555058868615253
+ },
+ "own_ord_s10203@1000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_ord_s10203/ckpt_01000.pt",
+  "step": 1000,
+  "loss_arm": "own",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.0000000021555757,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 4.7800085767952133e-08,
+   "nc_rel_rmse": 0.9999999999510427,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999921424
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 2.254013708330205e-16,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 1.0000000547791401,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 2.7465028620196507e-07,
+   "nc_rel_rmse": 0.9999999997602049,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999941521
+  },
+  "concentrated": {
+   "pred_over_h1": 6.91906319804445e-10,
+   "rel_l1_vs_h1": 0.9999999993117324,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 4.926516317142337e-06,
+   "rel_l1_vs_h1": 1.0000003190676534,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.48163268248892516
+ },
+ "own_ord_s10203@3000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_own_ord_s10203",
+  "step": "final",
+  "loss_arm": "own",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.0000000022980287,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 5.238537998795028e-08,
+   "nc_rel_rmse": 0.9999999999461067,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9999999999913501
+  },
+  "single": {
+   "rel_l1": 1.0,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 2.2575923580298086e-16,
+   "nc_rel_rmse": 1.0000000000000004,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0
+  },
+  "global": {
+   "rel_l1": 1.0000000596007947,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 3.0099652291643845e-07,
+   "nc_rel_rmse": 0.9999999997358355,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999999999935578
+  },
+  "concentrated": {
+   "pred_over_h1": 7.622050702711069e-10,
+   "rel_l1_vs_h1": 0.9999999992417732,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 5.427072813648655e-06,
+   "rel_l1_vs_h1": 1.0000003611220454,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.48048677379559024
+ },
+ "prd_hp_s10202@500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10202/ckpt_00500.pt",
+  "step": 500,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.1966830349062847,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 0.9398631697489312,
+   "nc_rel_rmse": 0.976672429656045,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9962927485914723
+  },
+  "single": {
+   "rel_l1": 1.2654313271576136,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.049128974225594,
+   "nc_rel_rmse": 0.9954684416273178,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 0.9992067065436732
+  },
+  "global": {
+   "rel_l1": 1.3120832815870782,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.4213082477057095,
+   "nc_rel_rmse": 0.9990779470956764,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999775241093163
+  },
+  "concentrated": {
+   "pred_over_h1": 0.36591075483459456,
+   "rel_l1_vs_h1": 0.7360311965672253,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 28.061277452143237,
+   "rel_l1_vs_h1": 28.21072872145455,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.07012446605482864
+ },
+ "prd_hp_s10202@1000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10202/ckpt_01000.pt",
+  "step": 1000,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.3764226301445612,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.3184915235692771,
+   "nc_rel_rmse": 1.3920861016760608,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0726287861343449
+  },
+  "single": {
+   "rel_l1": 1.5174192973900353,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.4990120204501713,
+   "nc_rel_rmse": 1.4511569899498358,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0926818593431284
+  },
+  "global": {
+   "rel_l1": 1.3190317309810573,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.461775255927543,
+   "nc_rel_rmse": 1.0014045960860631,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0000342772021464
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5907810664860409,
+   "rel_l1_vs_h1": 0.7558866815689512,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 24.965053008180213,
+   "rel_l1_vs_h1": 25.073106657906283,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.07274887975719473
+ },
+ "prd_hp_s10202@1500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10202/ckpt_01500.pt",
+  "step": 1500,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.2632911342542585,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.1605061344877432,
+   "nc_rel_rmse": 1.182737594436139,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0315124378429608
+  },
+  "single": {
+   "rel_l1": 1.4124253126014659,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.3516647101881076,
+   "nc_rel_rmse": 1.2282404285733808,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0436463577126527
+  },
+  "global": {
+   "rel_l1": 1.1189163788420275,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.253303548683072,
+   "nc_rel_rmse": 0.9970107982410784,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999272089622218
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5575670067441014,
+   "rel_l1_vs_h1": 0.7635553973566221,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 19.31584227145378,
+   "rel_l1_vs_h1": 19.53777083894182,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.05544258132412138
+ },
+ "prd_hp_s10202@2000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10202/ckpt_02000.pt",
+  "step": 2000,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.1910425162082048,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.163419297985839,
+   "nc_rel_rmse": 1.0059864409852572,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0009632292150277
+  },
+  "single": {
+   "rel_l1": 1.3296779356624802,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.3424970660405011,
+   "nc_rel_rmse": 1.0405396128674123,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0072281476962224
+  },
+  "global": {
+   "rel_l1": 1.142051126105299,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.3135499498913804,
+   "nc_rel_rmse": 1.0000400915207768,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0000009777267147
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5961508731787284,
+   "rel_l1_vs_h1": 0.714245671542565,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 14.878008093228893,
+   "rel_l1_vs_h1": 15.072970455960512,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.04034918767770493
+ },
+ "prd_hp_s10202@2500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10202/ckpt_02500.pt",
+  "step": 2500,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.0774422639110726,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 0.9892251016802964,
+   "nc_rel_rmse": 1.4300148527865626,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.080607290670733
+  },
+  "single": {
+   "rel_l1": 1.1655808249166097,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.123823956823842,
+   "nc_rel_rmse": 1.4810614845500276,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0996966769049832
+  },
+  "global": {
+   "rel_l1": 1.1800742666384316,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.3504442938200618,
+   "nc_rel_rmse": 1.3583356664979453,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.010251835922353
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5395269865741508,
+   "rel_l1_vs_h1": 0.7172242883404465,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 11.673890826919058,
+   "rel_l1_vs_h1": 11.976528037459623,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.0338936429971991
+ },
+ "prd_hp_s10202@3000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10202/ckpt_03000.pt",
+  "step": 3000,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.0382526638532825,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 0.982194837438683,
+   "nc_rel_rmse": 1.3280686688139824,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.059520487755208
+  },
+  "single": {
+   "rel_l1": 1.1172402824262186,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.0999840762390227,
+   "nc_rel_rmse": 1.382652272575446,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0769892079851353
+  },
+  "global": {
+   "rel_l1": 1.180172377060797,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.4231893019010726,
+   "nc_rel_rmse": 1.073342447531752,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0018524684829535
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5721669068050749,
+   "rel_l1_vs_h1": 0.7134079295125019,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 9.573312220345963,
+   "rel_l1_vs_h1": 9.859966638193011,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.029138924691686413
+ },
+ "prd_hp_s10203@500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10203/ckpt_00500.pt",
+  "step": 500,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.2568247046290235,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.0226972123954512,
+   "nc_rel_rmse": 1.040324567824411,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0065808859619918
+  },
+  "single": {
+   "rel_l1": 1.3357460601685853,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.137308960120593,
+   "nc_rel_rmse": 1.0647866464522626,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0116628480421008
+  },
+  "global": {
+   "rel_l1": 1.3537688767788998,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.4787714510919087,
+   "nc_rel_rmse": 0.9989902358723514,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.99997538712094
+  },
+  "concentrated": {
+   "pred_over_h1": 0.37111533904847444,
+   "rel_l1_vs_h1": 0.7400780548602591,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 28.20891810027631,
+   "rel_l1_vs_h1": 28.315955613406626,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.07850603020348192
+ },
+ "prd_hp_s10203@1000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10203/ckpt_01000.pt",
+  "step": 1000,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.118667650637736,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 0.7532101288315222,
+   "nc_rel_rmse": 1.057038217052132,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.009371736476775
+  },
+  "single": {
+   "rel_l1": 1.1440763049595526,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 0.8206503636801563,
+   "nc_rel_rmse": 1.0765250015466934,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0138393223209716
+  },
+  "global": {
+   "rel_l1": 1.3043820632937149,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.43315148025452216,
+   "nc_rel_rmse": 0.9986004774076198,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999658932946875
+  },
+  "concentrated": {
+   "pred_over_h1": 0.2802446975507458,
+   "rel_l1_vs_h1": 0.7947081527671812,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 19.602885224974518,
+   "rel_l1_vs_h1": 19.777917222354368,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.08921432393087662
+ },
+ "prd_hp_s10203@1500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10203/ckpt_01500.pt",
+  "step": 1500,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.3508755738116591,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.382225314069237,
+   "nc_rel_rmse": 1.1007815356559616,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.016848476918726
+  },
+  "single": {
+   "rel_l1": 1.5367451637949021,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.606073935593663,
+   "nc_rel_rmse": 1.1476224998140272,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0274261337567467
+  },
+  "global": {
+   "rel_l1": 1.1910352778175763,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.31988192973872354,
+   "nc_rel_rmse": 0.9965507665535416,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999160254580486
+  },
+  "concentrated": {
+   "pred_over_h1": 0.6794282318256936,
+   "rel_l1_vs_h1": 0.7322672767380217,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 24.73397482828536,
+   "rel_l1_vs_h1": 24.857590094281115,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.04967718413185566
+ },
+ "prd_hp_s10203@2000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10203/ckpt_02000.pt",
+  "step": 2000,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.132023779145605,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.0692187408199205,
+   "nc_rel_rmse": 0.9866383947652234,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9978675305021404
+  },
+  "single": {
+   "rel_l1": 1.2526889199350215,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.2306097376481526,
+   "nc_rel_rmse": 1.0194700460433557,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0034421256734918
+  },
+  "global": {
+   "rel_l1": 1.131798052020968,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.30328747664488775,
+   "nc_rel_rmse": 0.9964800658277266,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999143071493203
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5631417291777692,
+   "rel_l1_vs_h1": 0.7174742381798704,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 12.773726198587564,
+   "rel_l1_vs_h1": 12.991568935191246,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.03587637530774145
+ },
+ "prd_hp_s10203@2500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10203/ckpt_02500.pt",
+  "step": 2500,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.2166359453897504,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.2675472678071924,
+   "nc_rel_rmse": 1.1299894832854074,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.021977656430459
+  },
+  "single": {
+   "rel_l1": 1.3668114173446912,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.4441108949315389,
+   "nc_rel_rmse": 1.1785961692699551,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0335576481398598
+  },
+  "global": {
+   "rel_l1": 1.2050910964270103,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.4296095587752696,
+   "nc_rel_rmse": 0.9970745048744871,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999287580860264
+  },
+  "concentrated": {
+   "pred_over_h1": 0.6891143868921196,
+   "rel_l1_vs_h1": 0.7073471205341464,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 16.66986221474053,
+   "rel_l1_vs_h1": 16.865116034642877,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.03687314102367465
+ },
+ "prd_hp_s10203@3000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_hp_s10203/ckpt_03000.pt",
+  "step": 3000,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.081282339474997,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.106662815854375,
+   "nc_rel_rmse": 1.139798502759356,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0237244458543522
+  },
+  "single": {
+   "rel_l1": 1.198103297792748,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.250762249632584,
+   "nc_rel_rmse": 1.1905634617561964,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0359604619959175
+  },
+  "global": {
+   "rel_l1": 1.1776152546589524,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.4227940519055854,
+   "nc_rel_rmse": 0.9982722183921389,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999579002902919
+  },
+  "concentrated": {
+   "pred_over_h1": 0.6681010679525451,
+   "rel_l1_vs_h1": 0.7087133055596486,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 11.548758496076271,
+   "rel_l1_vs_h1": 11.798771752934307,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.026290065635382
+ },
+ "prd_ord_s10202@500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10202/ckpt_00500.pt",
+  "step": 500,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.243472505149872,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 0.9576622669080285,
+   "nc_rel_rmse": 0.9695674173201303,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9951783020154962
+  },
+  "single": {
+   "rel_l1": 1.3062200273490734,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.0656393459605866,
+   "nc_rel_rmse": 0.9830248239632426,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 0.9970436625372789
+  },
+  "global": {
+   "rel_l1": 1.32264127051906,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.44522339299877406,
+   "nc_rel_rmse": 0.9987134262613869,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999686441568553
+  },
+  "concentrated": {
+   "pred_over_h1": 0.3342501603421197,
+   "rel_l1_vs_h1": 0.7527757379867253,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 29.806484082358445,
+   "rel_l1_vs_h1": 29.938682751317668,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.07748784730446842
+ },
+ "prd_ord_s10202@1000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10202/ckpt_01000.pt",
+  "step": 1000,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.3227927088055769,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.348159947113082,
+   "nc_rel_rmse": 0.9731840759233407,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 0.9957447269356019
+  },
+  "single": {
+   "rel_l1": 1.4791589905172784,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.5181551233655723,
+   "nc_rel_rmse": 1.0239130925342286,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0042352401364314
+  },
+  "global": {
+   "rel_l1": 1.394073520235126,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.5413948685250681,
+   "nc_rel_rmse": 1.0000994936435552,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.000002426458515
+  },
+  "concentrated": {
+   "pred_over_h1": 0.7286261336643524,
+   "rel_l1_vs_h1": 0.7637538711634091,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 21.996304295747773,
+   "rel_l1_vs_h1": 22.112844326968165,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.05233499456135674
+ },
+ "prd_ord_s10202@1500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10202/ckpt_01500.pt",
+  "step": 1500,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.2397408866028887,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.1948242146678067,
+   "nc_rel_rmse": 1.0800212004442014,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0132691480852716
+  },
+  "single": {
+   "rel_l1": 1.3819516926169138,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.377366686183248,
+   "nc_rel_rmse": 1.1201797164070226,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0221004065639931
+  },
+  "global": {
+   "rel_l1": 1.191271294716347,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.3285120368416338,
+   "nc_rel_rmse": 1.0000599050321113,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0000014609402483
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5899736966391809,
+   "rel_l1_vs_h1": 0.7175011221029178,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 22.09892356062181,
+   "rel_l1_vs_h1": 22.289826993003505,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.04964968872258362
+ },
+ "prd_ord_s10202@2000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10202/ckpt_02000.pt",
+  "step": 2000,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.342014946786293,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.3452658548544008,
+   "nc_rel_rmse": 1.7349452661490572,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.1500471360944864
+  },
+  "single": {
+   "rel_l1": 1.5002832835341675,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.5305166689174,
+   "nc_rel_rmse": 1.8155518906748536,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.1843691407381975
+  },
+  "global": {
+   "rel_l1": 1.2485787968316853,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.46610039345233145,
+   "nc_rel_rmse": 1.006534653074583,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0001598677817463
+  },
+  "concentrated": {
+   "pred_over_h1": 0.6976583773680777,
+   "rel_l1_vs_h1": 0.7708247295552396,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 20.34549201972073,
+   "rel_l1_vs_h1": 20.564030579855093,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.04162837715821422
+ },
+ "prd_ord_s10202@2500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10202/ckpt_02500.pt",
+  "step": 2500,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.1780385684559054,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.1884511050059927,
+   "nc_rel_rmse": 1.2940733777394884,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0527472226532746
+  },
+  "single": {
+   "rel_l1": 1.3061427157629886,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.347705264773305,
+   "nc_rel_rmse": 1.351063575244723,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0699346863940324
+  },
+  "global": {
+   "rel_l1": 1.2234064055211442,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.4326608668480999,
+   "nc_rel_rmse": 1.031857449430162,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0007889680413473
+  },
+  "concentrated": {
+   "pred_over_h1": 0.6682786300162078,
+   "rel_l1_vs_h1": 0.7273212757957821,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 14.51556548847735,
+   "rel_l1_vs_h1": 14.742355935841472,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.038742719457519684
+ },
+ "prd_ord_s10202@3000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10202/ckpt_03000.pt",
+  "step": 3000,
+  "loss_arm": "prd",
+  "seed": 10202,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.1604732372475317,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.185313927378905,
+   "nc_rel_rmse": 1.2684621320668967,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.047732416225768
+  },
+  "single": {
+   "rel_l1": 1.258140788711175,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.3173577639619585,
+   "nc_rel_rmse": 1.3083461034659218,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0605826790924062
+  },
+  "global": {
+   "rel_l1": 1.3059022588309461,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.558658757005872,
+   "nc_rel_rmse": 1.5682471485080194,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0176395279907662
+  },
+  "concentrated": {
+   "pred_over_h1": 0.687390562651816,
+   "rel_l1_vs_h1": 0.7317125694665385,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 13.742336626980094,
+   "rel_l1_vs_h1": 13.997361037931608,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.029974638310306344
+ },
+ "prd_ord_s10203@500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10203/ckpt_00500.pt",
+  "step": 500,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.4659425257990761,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.264459983838338,
+   "nc_rel_rmse": 1.1439731763111043,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0244715407138842
+  },
+  "single": {
+   "rel_l1": 1.5846747721569563,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.4271948902269842,
+   "nc_rel_rmse": 1.1735464972883727,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0325493867404616
+  },
+  "global": {
+   "rel_l1": 1.365530834569311,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.49215077827857323,
+   "nc_rel_rmse": 0.999920744913711,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999980672894814
+  },
+  "concentrated": {
+   "pred_over_h1": 0.4176817218381962,
+   "rel_l1_vs_h1": 0.7368231664812217,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 38.65469154998113,
+   "rel_l1_vs_h1": 38.73131601020889,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.08377800801442739
+ },
+ "prd_ord_s10203@1000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10203/ckpt_01000.pt",
+  "step": 1000,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.1512234165565485,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.0266848957327062,
+   "nc_rel_rmse": 1.0012182556132623,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0001956286503964
+  },
+  "single": {
+   "rel_l1": 1.242299572661029,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.147399242206035,
+   "nc_rel_rmse": 1.0339424189569046,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0060358977299857
+  },
+  "global": {
+   "rel_l1": 1.3352504794999083,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.45379735053367987,
+   "nc_rel_rmse": 0.9994952809604045,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 0.9999876945016719
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5333524865787629,
+   "rel_l1_vs_h1": 0.7419087091736433,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 17.57303614906818,
+   "rel_l1_vs_h1": 17.761177439656155,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.056704831799691685
+ },
+ "prd_ord_s10203@1500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10203/ckpt_01500.pt",
+  "step": 1500,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.2316129432306753,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.1566539191923753,
+   "nc_rel_rmse": 1.1421147042160398,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0241386806546586
+  },
+  "single": {
+   "rel_l1": 1.3445084565431364,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.3064976153882495,
+   "nc_rel_rmse": 1.1828344873898615,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0344064862603557
+  },
+  "global": {
+   "rel_l1": 1.305458228450423,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.4455239685956194,
+   "nc_rel_rmse": 1.0119186799389317,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0002923489675533
+  },
+  "concentrated": {
+   "pred_over_h1": 0.5542881729594211,
+   "rel_l1_vs_h1": 0.7358929283260562,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 15.931157200655353,
+   "rel_l1_vs_h1": 16.14248622223226,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.04634862631001622
+ },
+ "prd_ord_s10203@2000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10203/ckpt_02000.pt",
+  "step": 2000,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.2758488453548893,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.2743530076782685,
+   "nc_rel_rmse": 1.2640795079828535,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0468819466262966
+  },
+  "single": {
+   "rel_l1": 1.403470206175387,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.4290406330830037,
+   "nc_rel_rmse": 1.3176535214472356,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0626016743644628
+  },
+  "global": {
+   "rel_l1": 1.321960833860995,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.5402346813546988,
+   "nc_rel_rmse": 1.0556572034850586,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0013941063872518
+  },
+  "concentrated": {
+   "pred_over_h1": 0.6802180814797709,
+   "rel_l1_vs_h1": 0.7517991420750731,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 21.549909746606428,
+   "rel_l1_vs_h1": 21.73176243557995,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.040398494230722615
+ },
+ "prd_ord_s10203@2500": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10203/ckpt_02500.pt",
+  "step": 2500,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.2359781510464127,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.2749575606772636,
+   "nc_rel_rmse": 1.0712018541542598,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.011765447227352
+  },
+  "single": {
+   "rel_l1": 1.356324748245098,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.4244096827006996,
+   "nc_rel_rmse": 1.1094000135916948,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0200362429165528
+  },
+  "global": {
+   "rel_l1": 1.3535252647381106,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.5656859473728737,
+   "nc_rel_rmse": 1.213920864389728,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0057582842723836
+  },
+  "concentrated": {
+   "pred_over_h1": 0.6754235184193814,
+   "rel_l1_vs_h1": 0.7089183381688867,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 21.005878990940598,
+   "rel_l1_vs_h1": 21.17968288289931,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.03955694793826777
+ },
+ "prd_ord_s10203@3000": {
+  "checkpoint": "/home/nd/rest_learn118d/results/stageA/runs/bmw_prd_ord_s10203/ckpt_03000.pt",
+  "step": 3000,
+  "loss_arm": "prd",
+  "seed": 10203,
+  "k": 1.0,
+  "whole": {
+   "rel_l1": 1.0814070795524717,
+   "floor": 0.34597472137022967,
+   "progress_thr": 0.6729873606851149,
+   "pred_over_target": 1.084593839641386,
+   "nc_rel_rmse": 1.0288471317440602,
+   "noise_rel_rmse": 0.9162429272546482,
+   "raw_rel_rmse": 1.0046857349483884
+  },
+  "single": {
+   "rel_l1": 1.1812701746417982,
+   "floor": 0.34770209084529424,
+   "progress_thr": 0.6738510454226472,
+   "pred_over_target": 1.2160886310613794,
+   "nc_rel_rmse": 1.0639306219252749,
+   "noise_rel_rmse": 0.908081660084943,
+   "raw_rel_rmse": 1.0115048792009091
+  },
+  "global": {
+   "rel_l1": 1.235341715309655,
+   "floor": 0.4521767037719771,
+   "progress_thr": 0.7260883518859885,
+   "pred_over_target": 0.4605443340238084,
+   "nc_rel_rmse": 1.1310479343343798,
+   "noise_rel_rmse": 0.9877312933382151,
+   "raw_rel_rmse": 1.0033994785065958
+  },
+  "concentrated": {
+   "pred_over_h1": 0.6215955767930652,
+   "rel_l1_vs_h1": 0.6845941887446686,
+   "h1_over_h0": 0.7587342551383477
+  },
+  "low_positive": {
+   "pred_over_h1": 12.033909268282933,
+   "rel_l1_vs_h1": 12.296608950736047,
+   "h1_over_h0": 452.2108922514556
+  },
+  "zero_cells_pred_energy_share": 0.032206971055868706
+ }
+}

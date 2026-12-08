@@ -1,0 +1,7 @@
+{
+ "bmw27_error_scale_M": 2.8841101587156515,
+ "bmw27_error_max": 36.178731168156915,
+ "lr3_error_scale_M": 0.14249644593467856,
+ "lr3_error_max": 0.25051706039831045,
+ "rule": "M = 99.9th percentile of |error| luminance pooled over every error panel of the scene (BMW27: whole-frame, learned-part and A2 oracle-difference panels), square-root display 0..M (PowerNorm 0.5), magma; values above M saturate"
+}

@@ -1,0 +1,225 @@
+{
+ "bmw": {
+  "L1": {
+   "own": false,
+   "prd": false
+  },
+  "L2": {
+   "own": false,
+   "prd": false
+  },
+  "L3": {
+   "own_ord": false,
+   "own_hp": false,
+   "prd_ord": false,
+   "prd_hp": false
+  },
+  "detail": {
+   "own_ord": {
+    "EVAL_C4form": [
+     false,
+     false
+    ],
+    "DEVHP_C4form": [
+     false,
+     false
+    ],
+    "EVAL_whole_rel_l1": [
+     0.9999999944149094,
+     0.9999999806081641
+    ],
+    "EVAL_whole_nc_rel_rmse": [
+     0.9999999999805415,
+     0.9999999999164305
+    ],
+    "collapsed": [
+     true,
+     true
+    ],
+    "L1_equivalent": false
+   },
+   "own_hp": {
+    "EVAL_C4form": [
+     false,
+     false
+    ],
+    "DEVHP_C4form": [
+     false,
+     false
+    ],
+    "EVAL_whole_rel_l1": [
+     0.9999999944739706,
+     0.9999999825168437
+    ],
+    "EVAL_whole_nc_rel_rmse": [
+     0.9999999999807262,
+     0.9999999999252459
+    ],
+    "collapsed": [
+     true,
+     true
+    ]
+   },
+   "prd_ord": {
+    "EVAL_C4form": [
+     false,
+     false
+    ],
+    "DEVHP_C4form": [
+     false,
+     false
+    ],
+    "EVAL_whole_rel_l1": [
+     1.1459478432290444,
+     1.0884098658300876
+    ],
+    "EVAL_whole_nc_rel_rmse": [
+     1.1571016573304758,
+     1.1398474930686606
+    ],
+    "collapsed": [
+     false,
+     false
+    ],
+    "L1_equivalent": false
+   },
+   "prd_hp": {
+    "EVAL_C4form": [
+     false,
+     false
+    ],
+    "DEVHP_C4form": [
+     false,
+     false
+    ],
+    "EVAL_whole_rel_l1": [
+     0.9921651278376985,
+     1.0715994655939818
+    ],
+    "EVAL_whole_nc_rel_rmse": [
+     0.9875538736819813,
+     1.0383514754887304
+    ],
+    "collapsed": [
+     false,
+     false
+    ]
+   }
+  },
+  "L4": false
+ },
+ "lr3": {
+  "L1": {
+   "own": true,
+   "prd": true
+  },
+  "L2": {
+   "own": false,
+   "prd": false
+  },
+  "L3": {
+   "own_ord": true,
+   "own_hp": true,
+   "prd_ord": true,
+   "prd_hp": true
+  },
+  "detail": {
+   "own_ord": {
+    "EVAL_C4form": [
+     true,
+     true
+    ],
+    "DEVHP_C4form": [
+     true,
+     true
+    ],
+    "EVAL_whole_rel_l1": [
+     0.10419860571834269,
+     0.10718469721623416
+    ],
+    "EVAL_whole_nc_rel_rmse": [
+     0.14181802563581067,
+     0.14193749760093113
+    ],
+    "collapsed": [
+     false,
+     false
+    ],
+    "L1_equivalent": true
+   },
+   "own_hp": {
+    "EVAL_C4form": [
+     true,
+     true
+    ],
+    "DEVHP_C4form": [
+     true,
+     true
+    ],
+    "EVAL_whole_rel_l1": [
+     0.10403869967915447,
+     0.10885716233035474
+    ],
+    "EVAL_whole_nc_rel_rmse": [
+     0.13874493368739835,
+     0.14386717109538893
+    ],
+    "collapsed": [
+     false,
+     false
+    ]
+   },
+   "prd_ord": {
+    "EVAL_C4form": [
+     true,
+     true
+    ],
+    "DEVHP_C4form": [
+     true,
+     true
+    ],
+    "EVAL_whole_rel_l1": [
+     0.09543775545726885,
+     0.09518027339844227
+    ],
+    "EVAL_whole_nc_rel_rmse": [
+     0.11794447943263556,
+     0.11694009031460648
+    ],
+    "collapsed": [
+     false,
+     false
+    ],
+    "L1_equivalent": true
+   },
+   "prd_hp": {
+    "EVAL_C4form": [
+     true,
+     true
+    ],
+    "DEVHP_C4form": [
+     true,
+     true
+    ],
+    "EVAL_whole_rel_l1": [
+     0.09530885342295324,
+     0.09234916392651324
+    ],
+    "EVAL_whole_nc_rel_rmse": [
+     0.11741667405664477,
+     0.11699086944938697
+    ],
+    "collapsed": [
+     false,
+     false
+    ]
+   }
+  },
+  "L4": false
+ },
+ "A3x_eligibility": {
+  "best_hp_arm": "own",
+  "eligible": false
+ },
+ "A3x": "none"
+}

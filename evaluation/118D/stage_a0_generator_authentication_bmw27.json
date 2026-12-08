@@ -1,0 +1,18 @@
+{
+ "scene": "bmw",
+ "seconds_128spp": 10.511579181998968,
+ "source_equal": true,
+ "repeat_call_bitwise_equal": true,
+ "f2": {
+  "bitwise_equal_to_stored_half0": false,
+  "rel_l1_regen_vs_stored_half0": 1.1511243887643564e-06,
+  "rel_l1_stored_half1_vs_half0": 0.7688476957983401,
+  "sum_regen_over_half0": 1.000001311302185
+ },
+ "fhF": {
+  "bitwise_equal_to_stored_half0": false,
+  "rel_l1_regen_vs_stored_half0": 2.4716280737196157e-06,
+  "rel_l1_stored_half1_vs_half0": 0.8931857066310573,
+  "sum_regen_over_half0": 1.000002384185791
+ }
+}

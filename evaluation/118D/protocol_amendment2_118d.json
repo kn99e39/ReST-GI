@@ -1,0 +1,8 @@
+{
+ "amendment": "WL118D Amendment 2 (descriptive only)",
+ "declared": "2026-12-08, after STAGEA_DONE and after the Stage A rules were computed (A3: no BMW27 arm meets L1; Stage B mapping M_c = STOP). Labelled post hoc; it changes no rule, verdict or protocol outcome.",
+ "purpose": "reviewer images: native RAW BMW27 frames of the Stage A final checkpoints beside the WL118C Amendment 1 reference and oracle frames (same cameras, seeds and estimator), and LR3 renders of the corresponding LR3 arms",
+ "bmw": "experiments/ecro_stab118c/frames118c.py unchanged (WL118C commit 461d0b01 tree); out dir results/stageA/amd2/bmw_frames with the Amendment 1 reference_cam*_h* , oracle_cam*_h* and oracle_table.npz linked (not re-rendered); tags prd_hp_s10202, prd_hp_s10203, prd_ord_s10202, own_hp_s10202 = the final model.pt of those runs (3,000 steps; own_hp stopped dead at 1,075); ref 16,384 / ecro 512 / oracle 256 spp as Amendment 1",
+ "lr3": "experiments/ecro_lr3_114c/eval114c.py unchanged on the LR3 data root, tags prd_hp_s10202, own_hp_s10202, prd_ord_s10202 (final model.pt)",
+ "analysis": "image error maps in the reviewer package on one absolute scale per scene; no rule is evaluated on these frames"
+}
