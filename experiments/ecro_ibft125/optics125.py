@@ -232,6 +232,16 @@ def region_scores(name,light,x,r1,r2,grid):
     return scores
 
 
+def through_focal(x,read,grid):
+    """Original WL121 VTL camera paths applied to the component field."""
+    sample=torch.zeros_like(read["u"])
+    for j,((sl,_,nx,ny),(u_max,v_max)) in enumerate(zip(grid[-1],G.FACE_SIZE)):
+        sel=read["face"]==j
+        a=(read["u"][sel]*nx/u_max).long().clamp(0,nx-1)
+        b=(read["v"][sel]*ny/v_max).long().clamp(0,ny-1)
+        sample[sel]=x[sl][a+b*nx]
+    return torch.zeros(read["res"]**2,dtype=G.DT,device=G.DEV).index_add_(0,read["pix"],sample*read["w"])
+
 def report_for(root,name,edit,res,nref,nsrc,pc,pr):
     start=time.perf_counter()
     shape,center,kind,*_=E.OBJECTS[name]
@@ -262,12 +272,15 @@ def report_for(root,name,edit,res,nref,nsrc,pc,pr):
     cand=[E.lights("fixture")[0],*E.lights("heldout")]
     lights=[x for x in cand if E.roi_applies(name,"floor_caustic" if name!="LZ" else "focal",x)][:3]
     sources=[]
+    reads=[]
     for li,l in enumerate(lights):
         src=R.source_dense(lay,l,nsrc,12520000+li)
         t0=direct_reference(body,lay,l,nref,12520100+li,grid)
         t1=direct_reference(body,lay,l,nref,12520200+li,grid)
         refs=[tuple(blur(x,grid) for x in tt[:2]) for tt in (t0,t1)]
         sources.append((l,src,refs))
+        if name=="LZ":
+            reads.append(R.through_reads(body,E.read_camera(name,l),128))
     record=dict(workload=tag,center=center.tolist(),guide_seconds=guide_sec,
                 quadrature_seconds=quadrature_sec,reference_draws=nref,
                 source_draws=nsrc,construction_per_object_domain=pc,construction_per_room_cell=pr,
@@ -279,6 +292,9 @@ def report_for(root,name,edit,res,nref,nsrc,pc,pr):
     r=sources[0][2]
     view["ref0"]=floor((r[0][0]+r[1][0])*.5)
     view["ref1"]=floor((r[0][1]+r[1][1])*.5)
+    if reads:
+        for j in range(2):
+            view[f"VTL_ref{j}"]=through_focal((r[0][j]+r[1][j])*.5,reads[0],grid).view(128,128).float().cpu().numpy()
     for mode in ARMS:
         k=COUNTS[mode]
         n0,n1=lay.NCELL*k,nroom*k
@@ -319,6 +335,15 @@ def report_for(root,name,edit,res,nref,nsrc,pc,pr):
                 info["metrics"].append({"exact_transport_after_encoding":region_scores(name,l,exact,ra[j],rbh[j],grid),
                                         "represented_response":region_scores(name,l,x,ra[j],rbh[j],grid),
                                         "projection_difference":score(x,exact,exact,grid[3],torch.ones_like(x).bool())})
+                if reads:
+                    read=reads[i]
+                    z=through_focal(x,read,grid)
+                    a=through_focal(ra[j],read,grid)
+                    b=through_focal(rbh[j],read,grid)
+                    mask=read["cls"]==0
+                    info["metrics"][-1]["VTL_component"]=score(z,a,b,torch.ones_like(z),mask)
+                    if i==0:
+                        view[f"VTL_{mode}{j}"]=z.view(128,128).float().cpu().numpy()
                 if i==0:
                     view[f"{mode}{j}"]=floor(x)
                     view[f"{mode}_exact{j}"]=floor(exact)
