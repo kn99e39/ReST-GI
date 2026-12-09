@@ -4,15 +4,37 @@
 <style>
 body{font:16px/1.5 system-ui,sans-serif;margin:44px auto;padding:0 20px;max-width:1220px;color:#18242e;background:#fafbfc}
 h1,h2{line-height:1.2} a{color:#125681} table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:8px;border-bottom:1px solid #d4dbe1}
-th{background:#eaf1f4} figure{margin:24px 0} img{width:100%;height:auto} figcaption{color:#405563}
+th{background:#eaf1f4} figure{margin:24px 0} img{width:100%;height:auto} figcaption{color:#405563} .metrics{overflow:auto}
+@page{size:A4;margin:11mm 14mm 14mm;
+  @bottom-right{content:counter(page) " / " counter(pages);font:9pt system-ui,sans-serif;color:#405563}
+}
+@media print{
+  html{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body{margin:0;padding:0;max-width:none;background:white;font-size:10pt;line-height:1.36}
+  h1{font-size:22pt;margin:0 0 9pt}
+  h2{font-size:15pt;margin:12pt 0 6pt;break-after:avoid}
+  p{margin:0 0 7pt}
+  .pdf-link{display:none}
+  .metrics{overflow:visible}
+  table{font-size:8.5pt} th,td{padding:3pt 4pt} tr{break-inside:avoid}
+  td:nth-child(n+5){white-space:nowrap}
+  .rendered{break-before:page}
+  .rendered > h2{margin-top:0}
+  figure{margin:8pt 0;break-inside:avoid}
+  figure:last-of-type{break-before:page}
+  img{display:block}
+  figcaption{font-size:9pt;margin-top:4pt}
+  .evidence ul{columns:2;padding-left:16pt}
+}
 </style>
 <h1>WL118F · Spatial transport adequacy</h1>
+<p class="pdf-link"><a href="index.pdf">Download the PDF version</a></p>
 <p>Stage A2 stopped the batch. On the BMW27 principal-reflector native-source held-out states,
 the finest spatial diagnostic has 0.744 systematic relative RMS and −32.4% signed RGB energy bias.
 The frozen maxima are 0.25 and 15%. Both estimates qualify at 79.5% energy coverage.
 At the same physical position with direction averaged inside the native bin, the finest table still has 0.711 RMS.</p>
 <h2>Independent evaluation witnesses</h2>
-<div style="overflow:auto"><table><thead><tr><th>Scene</th><th>Source</th><th>Region</th><th>Energy coverage</th>
+<div class="metrics"><table><thead><tr><th>Scene</th><th>Source</th><th>Region</th><th>Energy coverage</th>
 <th>Supported states</th><th>1×1 RMS</th><th>8×8 RMS</th><th>8×8 bias</th><th>8×8 scope</th></tr></thead>
 <tbody><tr><td>BMW</td><td>0</td><td>principal</td><td>79.5%</td><td>339 / 384</td><td>0.930</td><td>0.744</td><td>-32.4%</td><td>Qualified</td></tr>
 <tr><td>BMW</td><td>0</td><td>other headlight</td><td>75.7%</td><td>322 / 384</td><td>0.622</td><td>0.281</td><td>-9.5%</td><td>Qualified</td></tr>
@@ -37,7 +59,7 @@ At the same physical position with direction averaged inside the native bin, the
 <p>The table scores use supported states. Source 0 is native and source 1 is the diagnostic point emitter.
 Qualification requires at least 70% energy coverage and both RMS noise estimates at most 15%.
 The signed cross-products, including negative estimates clamped for the display of RMS, are in the JSON.</p>
-<h2>Rendered HIGH query contributions</h2>
+<section class="rendered"><h2>Rendered HIGH query contributions</h2>
 <p>These sparse rasters use actual sampled camera paths and show the same supported event-2 queries in each column.
 Blank dark areas have no displayed sample. Where several sampled paths share a pixel, the raster averages their
 RGB contributions. Each figure uses a shared asinh display scale for its columns. Use the raw buffers for metrics.
@@ -46,8 +68,8 @@ Full-frame curvature-candidate renders remain in the authenticated historical re
 <figure><img src="bmw_point.png" alt="The same BMW27 states under the diagnostic point source"><figcaption>The same BMW27 states under the diagnostic point source</figcaption></figure>
 <figure><img src="sharp_native.png" alt="Sharp-panel analogue under its original point light"><figcaption>Sharp-panel analogue under its original point light</figcaption></figure>
 <p><a href="../118E/bmw_candidate_regions.png">Historical WL118E rendered BMW27 crops</a> ·
-<a href="../118E/lr3_candidate_high.png">Historical WL118E rendered LR3 HIGH</a></p>
-<h2>Evidence</h2>
+<a href="../118E/lr3_candidate_high.png">Historical WL118E rendered LR3 HIGH</a></p></section>
+<section class="evidence"><h2>Evidence</h2>
 <ul><li><a href="authentication.json">authentication.json</a></li>
 <li><a href="contract.json">contract.json</a></li>
 <li><a href="retained_analysis.json">retained_analysis.json</a></li>
@@ -57,5 +79,5 @@ Full-frame curvature-candidate renders remain in the authenticated historical re
 <li><a href="resource_and_provenance.json">resource_and_provenance.json</a></li>
 <li><a href="witness_buffers.npz">witness_buffers.npz</a></li>
 <li><a href="manifest.json">manifest.json</a></li></ul>
-<p><a href="../../docs/worklogs/118F_WORKLOG_SPATIAL_TRANSPORT_ADEQUACY_AND_ALLOCATION.md">Worklog and verdicts</a></p>
+<p><a href="../../docs/worklogs/118F_WORKLOG_SPATIAL_TRANSPORT_ADEQUACY_AND_ALLOCATION.md">Worklog and verdicts</a></p></section>
 </html>

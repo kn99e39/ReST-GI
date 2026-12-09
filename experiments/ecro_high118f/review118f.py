@@ -6,6 +6,8 @@ import hashlib
 import html
 import json
 import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -110,7 +112,7 @@ def display(record, key):
     return "—" if value is None else f"{value:.1%}" if key == "bias" else f"{value:.3f}"
 
 
-def index(out, report):
+def index(out, report, include_pdf):
     rows = "\n".join("<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in row) + "</tr>"
                      for row in metric_rows(report))
     figures = "\n".join(f'<figure><img src="{name}.png" alt="{label}"><figcaption>{label}</figcaption></figure>'
@@ -119,40 +121,73 @@ def index(out, report):
                                             ("sharp_native", "Sharp-panel analogue under its original point light")))
     files = "\n".join(f'<li><a href="{f}">{f}</a></li>' for f in (*RETAINED, "decision.json", "resource_and_provenance.json",
                                                                 "witness_buffers.npz", "manifest.json"))
+    pdf_link = '<p class="pdf-link"><a href="index.pdf">Download the PDF version</a></p>' if include_pdf else ""
     page = f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WL118F · ECRO HIGH spatial adequacy</title>
 <style>
 body{{font:16px/1.5 system-ui,sans-serif;margin:44px auto;padding:0 20px;max-width:1220px;color:#18242e;background:#fafbfc}}
 h1,h2{{line-height:1.2}} a{{color:#125681}} table{{border-collapse:collapse;width:100%}} th,td{{text-align:left;padding:8px;border-bottom:1px solid #d4dbe1}}
-th{{background:#eaf1f4}} figure{{margin:24px 0}} img{{width:100%;height:auto}} figcaption{{color:#405563}}
+th{{background:#eaf1f4}} figure{{margin:24px 0}} img{{width:100%;height:auto}} figcaption{{color:#405563}} .metrics{{overflow:auto}}
+@page{{size:A4;margin:11mm 14mm 14mm;
+  @bottom-right{{content:counter(page) " / " counter(pages);font:9pt system-ui,sans-serif;color:#405563}}
+}}
+@media print{{
+  html{{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+  body{{margin:0;padding:0;max-width:none;background:white;font-size:10pt;line-height:1.36}}
+  h1{{font-size:22pt;margin:0 0 9pt}}
+  h2{{font-size:15pt;margin:12pt 0 6pt;break-after:avoid}}
+  p{{margin:0 0 7pt}}
+  .pdf-link{{display:none}}
+  .metrics{{overflow:visible}}
+  table{{font-size:8.5pt}} th,td{{padding:3pt 4pt}} tr{{break-inside:avoid}}
+  td:nth-child(n+5){{white-space:nowrap}}
+  .rendered{{break-before:page}}
+  .rendered > h2{{margin-top:0}}
+  figure{{margin:8pt 0;break-inside:avoid}}
+  figure:last-of-type{{break-before:page}}
+  img{{display:block}}
+  figcaption{{font-size:9pt;margin-top:4pt}}
+  .evidence ul{{columns:2;padding-left:16pt}}
+}}
 </style>
 <h1>WL118F · Spatial transport adequacy</h1>
+{pdf_link}
 <p>Stage A2 stopped the batch. On the BMW27 principal-reflector native-source held-out states,
 the finest spatial diagnostic has 0.744 systematic relative RMS and −32.4% signed RGB energy bias.
 The frozen maxima are 0.25 and 15%. Both estimates qualify at 79.5% energy coverage.
 At the same physical position with direction averaged inside the native bin, the finest table still has 0.711 RMS.</p>
 <h2>Independent evaluation witnesses</h2>
-<div style="overflow:auto"><table><thead><tr><th>Scene</th><th>Source</th><th>Region</th><th>Energy coverage</th>
+<div class="metrics"><table><thead><tr><th>Scene</th><th>Source</th><th>Region</th><th>Energy coverage</th>
 <th>Supported states</th><th>1×1 RMS</th><th>8×8 RMS</th><th>8×8 bias</th><th>8×8 scope</th></tr></thead>
 <tbody>{rows}</tbody></table></div>
 <p>The table scores use supported states. Source 0 is native and source 1 is the diagnostic point emitter.
 Qualification requires at least 70% energy coverage and both RMS noise estimates at most 15%.
 The signed cross-products, including negative estimates clamped for the display of RMS, are in the JSON.</p>
-<h2>Rendered HIGH query contributions</h2>
+<section class="rendered"><h2>Rendered HIGH query contributions</h2>
 <p>These sparse rasters use actual sampled camera paths and show the same supported event-2 queries in each column.
 Blank dark areas have no displayed sample. Where several sampled paths share a pixel, the raster averages their
 RGB contributions. Each figure uses a shared asinh display scale for its columns. Use the raw buffers for metrics.
 Full-frame curvature-candidate renders remain in the authenticated historical review.</p>
 {figures}
 <p><a href="../118E/bmw_candidate_regions.png">Historical WL118E rendered BMW27 crops</a> ·
-<a href="../118E/lr3_candidate_high.png">Historical WL118E rendered LR3 HIGH</a></p>
-<h2>Evidence</h2>
+<a href="../118E/lr3_candidate_high.png">Historical WL118E rendered LR3 HIGH</a></p></section>
+<section class="evidence"><h2>Evidence</h2>
 <ul>{files}</ul>
-<p><a href="../../docs/worklogs/118F_WORKLOG_SPATIAL_TRANSPORT_ADEQUACY_AND_ALLOCATION.md">Worklog and verdicts</a></p>
+<p><a href="../../docs/worklogs/118F_WORKLOG_SPATIAL_TRANSPORT_ADEQUACY_AND_ALLOCATION.md">Worklog and verdicts</a></p></section>
 </html>
 """
     (out / "index.html").write_text(page, encoding="utf-8", newline="\n")
+
+
+def print_pdf(out, browser):
+    with tempfile.TemporaryDirectory(prefix="wl118f-pdf-") as profile:
+        draft = Path(profile) / "index.pdf"
+        subprocess.run([str(browser), "--headless", "--disable-gpu", "--disable-background-networking",
+                        "--no-pdf-header-footer", f"--user-data-dir={Path(profile) / 'browser'}",
+                        f"--print-to-pdf={draft}", (out / "index.html").resolve().as_uri()],
+                       check=True, timeout=60)
+        shutil.copyfile(draft, out / "index.pdf")
 
 
 def provenance(raw, out):
@@ -200,6 +235,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("raw", type=Path)
     cli.add_argument("out", type=Path)
+    cli.add_argument("--pdf-browser", type=Path, help="Chromium or Edge executable for printing index.pdf")
     args = cli.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for name in RETAINED:
@@ -211,7 +247,9 @@ def main():
     provenance(args.raw, args.out)
     report = json.loads((args.raw / "tier1_analysis.json").read_text())
     decision(args.out, report)
-    index(args.out, report)
+    index(args.out, report, include_pdf=args.pdf_browser is not None or (args.out / "index.pdf").is_file())
+    if args.pdf_browser is not None:
+        print_pdf(args.out, args.pdf_browser.resolve())
     write_json(args.out / "manifest.json", dict(
         files_sha256={p.name: digest(p) for p in sorted(args.out.iterdir())
                       if p.is_file() and p.name not in {".gitattributes", "manifest.json"}},
