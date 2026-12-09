@@ -5,6 +5,7 @@ import hashlib
 from html import escape
 import json
 from pathlib import Path
+import subprocess
 
 import matplotlib
 matplotlib.use("Agg")
@@ -102,7 +103,7 @@ def comparison(data,tag,out):
             "Seed 1 · 4096 spp × two streams · one display exposure per row · a common signed HIGH residual scale")
     save(fig,out/f"{tag}_comparison.png")
     return dict(display_high=float(limH),display_full=float(limF),signed_residual_limit=float(residual),
-                crop=[crop_box[0].start,crop_box[0].stop,crop_box[1].start,crop_box[1].stop])
+                crop=[int(x) for box in crop_box for x in (box.start,box.stop)])
 
 
 def profile_fig(examples,out):
@@ -367,7 +368,7 @@ a{color:#205d61}
 def package(primary,stage_a,out):
     out.mkdir(parents=True,exist_ok=True)
     env=load(primary/"environment.json")
-    quality=load(primary/"quality.json")
+    quality=load(primary/"quality_historical.json")
     oracles={k.stem.removeprefix("oracle_"):load(k) for k in sorted((primary/"oracle").glob("oracle_*.json"))}
     train={seed:load(primary/"training"/str(seed)/"summary.json") for seed in (1,2)}
     bench={seed:load(primary/f"bench_{seed}.json") for seed in (1,2)}
@@ -383,10 +384,15 @@ def package(primary,stage_a,out):
     runtime_summary=runtime(bench,out)
     points(primary,oracles,out)
     quality_plot(quality,out)
+    stage_d=Path(next(p for p in env["inputs"] if "/refs/ref_N5_W0_0.npz" in p.replace("\\","/"))).parent.parent/"stageD"
+    evidence_archive_paths=[stage_d/f"stream_{tag}_{j}.npz" for tag in env["views"] for j in range(2)]
+    supplemental=dict(archived_learned_streams={str(p):digest(p) for p in evidence_archive_paths},
+                      analysis_head=subprocess.check_output(
+                          ["git","rev-parse","HEAD"],cwd=Path(__file__).parent,text=True).strip())
     result=verdict(primary,env,oracles,quality,runtime_summary)
     evidence={"qualified_training_and_render_binary":{"commit":env["commit"],"protocol":env["protocol"],
             "protocol_sha256":env["protocol_sha256"]},"decisions":result,
-            "contrasts":quality["counts"],"display":display}
+            "contrasts":quality["counts"],"display":display,"supplemental_provenance":supplemental}
     files={"summary.json":evidence,"runtime.json":runtime_summary,"environment.json":env,
            "paired_quality.json":quality,
            "execution_trials.json":bench,
