@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from backend124 import C, D115, F, U, dr, mi, deflate
+from backend124 import C, D115, F, S, U, dr, mi, deflate
 from basis124 import design, grid_index
 from oracle124 import metrics, read
 from evaluate124 import high_metrics
@@ -117,8 +117,14 @@ def independent_light(root):
     states={seed:State(view,m) for seed,m in models.items()}
     state=states[1]
     gb=state.ctx.gbuffer(cam,res)
-    masks,_=C.masks(gb,view["g"],light[0]["pos"])
-    near=masks["near"] | (masks["sphere"] & (gb["p"][...,2]<view["g"]["S"]["c"][2]))
+    # The frozen 512px helper also computes a fixed-resolution erosion.
+    # This diagnostic needs only its original world-space near predicate.
+    centre=np.asarray(view["g"]["S"]["c"])
+    radius=np.linalg.norm(gb["p"][...,:2]-centre[:2],axis=-1)
+    floor=(gb["sid"]==0)&(radius<.18)
+    lower=(gb["sid"]==S.SID_SPHERE)&(gb["p"][...,2]<centre[2])
+    near=gb["ok"]&(floor|lower)
+    assert near.any()
     for j,draw in enumerate(seeds):
         path=root/f"independent_light_ref_{j}.npz"
         if path.exists():
