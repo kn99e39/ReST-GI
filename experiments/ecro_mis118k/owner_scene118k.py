@@ -70,9 +70,8 @@ def audit(out):
     original_scene=T.L3.LR3(str(OWNER_XML))
     opaque_scene=T.L3.LR3(str(OPAQUE_XML))
     assert original_scene.shape_ids==shapes_a and opaque_scene.shape_ids==shapes_b
-    old_qualification=load(out/"scene_manifest.json")
-    assert original_scene.N==old_qualification["original_patches"]==20911
-    assert opaque_scene.N==old_qualification["opaque_patches"]==19882
+    assert original_scene.N==20911
+    assert opaque_scene.N==19882
     fender = original_scene.shape_ids[int(original_scene.ctx.G.POBJ[16682])]
     assert fender in shapes_b
     save_json(out/"owner_scene_validation.json",dict(

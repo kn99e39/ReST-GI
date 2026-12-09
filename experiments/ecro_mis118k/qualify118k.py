@@ -1,13 +1,10 @@
-"""Freeze and audit the opaque scene and qualify the camera estimator before rendering."""
+"""Audit the historical experiment and qualify the camera estimator before rendering."""
 
 import argparse
-from collections import Counter
 import hashlib
 import json
 from pathlib import Path
-import re
 import time
-import xml.etree.ElementTree as ET
 
 import numpy as np
 
@@ -21,7 +18,6 @@ MANUAL = HOME / "bmw_manual_render_20261210_000456"
 ARCHIVE = HOME / "rest_high118e/stageC/bmw"
 CAMERAS = (0, 2, 3)
 SCATTER = ("e1", "e2", "h", "c7_12", "c13_24", "c25_48", "c49_96")
-TRANSMIT = {"thindielectric", "dielectric", "roughdielectric", "null", "mask"}
 
 
 def digest(path):
@@ -37,52 +33,6 @@ def save_json(path, data):
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
     tmp.replace(path)
-
-
-def opaque_scene(out):
-    tree = ET.parse(XML)
-    root = tree.getroot()
-    removal = []
-    retained = []
-    assets = {}
-    for shape in root.findall("shape"):
-        kinds = [s.attrib["type"] for s in shape.iter("bsdf")]
-        assert kinds and not shape.findall("ref"), shape.attrib
-        mesh = shape.find("string[@name='filename']")
-        part = dict(shape=shape.attrib["id"], bsdf=kinds,
-                    bsdf_xml=[ET.tostring(b, encoding="unicode") for b in shape.findall("bsdf")],
-                    mesh=mesh.attrib["value"])
-        if TRANSMIT.intersection(kinds):
-            assert not list(shape.iter("emitter")), part
-            root.remove(shape)
-            part["reason"] = "Authored BSDF has a transmissive lobe. Remove the complete material-assigned mesh."
-            removal.append(part)
-        elif re.search(r"glass|light|window|emit", part["shape"], re.I):
-            part["reason"] = "Authored BSDF is opaque. Preserve geometry and any emitter."
-            retained.append(part)
-        asset = SOURCE / mesh.attrib["value"]
-        assets[mesh.attrib["value"]] = digest(asset)
-    assert len(removal) == 8 and all(s["shape"] for s in removal)
-    remaining = [node.attrib["id"] for node in root.findall("shape")]
-    original = ET.parse(XML).getroot()
-    dropped = {x["shape"] for x in removal}
-    original_kept = [node for node in original if node.get("id") not in dropped]
-    assert [ET.tostring(n) for n in original_kept] == [ET.tostring(n) for n in root]
-    scene_dir = out / "opaque"
-    scene_dir.mkdir(exist_ok=True)
-    mesh_link = scene_dir / "meshes"
-    if not mesh_link.exists():
-        mesh_link.symlink_to(SOURCE / "meshes", target_is_directory=True)
-    assert mesh_link.resolve() == (SOURCE / "meshes").resolve()
-    opaque = scene_dir / "scene_bmw118k_opaque.xml"
-    tree.write(opaque, encoding="utf-8", xml_declaration=True)
-    manifest = dict(original_xml_sha256=digest(XML), opaque_xml_sha256=digest(opaque),
-                    cameras_sha256=digest(CAMS), removed=removal, retained_ambiguous=retained,
-                    original_shape_count=len(original.findall("shape")), opaque_shape_count=len(remaining),
-                    original_bsdf_counts=dict(Counter(b.get("type") for b in original.iter("bsdf"))),
-                    retained_shape_order=remaining, original_asset_sha256=assets,
-                    original_emitters=[e.attrib for e in original.iter("emitter")])
-    return opaque, manifest
 
 
 def owner_evidence(lr):
@@ -245,17 +195,15 @@ def main():
     out = args.out
     out.mkdir(parents=True,exist_ok=True)
     start = time.perf_counter()
-    variant, record = opaque_scene(out)
-    original = T.L3.LR3(str(XML))
+    assets = load(out/"owner_scene_validation.json")
+    assert assets["passed"]
+    original_xml = Path(assets["original_path"])
+    cameras = Path(assets["camera_path"])
+    assert digest(original_xml)==assets["original_xml_sha256"] and digest(cameras)==assets["cameras_sha256"]
+    original = T.L3.LR3(str(original_xml))
     save_json(out/"owner.json",owner_evidence(original))
-    cams = [v for v in load(CAMS)["cameras"].values()]
+    cams = [v for v in load(cameras)["cameras"].values()]
     tests = check_fixtures(original,cams)
-    opaque = T.L3.LR3(str(variant))
-    assert opaque.shape_ids == record["retained_shape_order"]
-    record.update(original_patches=original.N,opaque_patches=opaque.N,bins=T.P.NB,
-                  original_triangles=int(sum(len(m[3]) for m in original.ctx.meshes)),
-                  opaque_triangles=int(sum(len(m[3]) for m in opaque.ctx.meshes)))
-    save_json(out/"scene_manifest.json",record)
     save_json(out/"qualification.json",dict(passed=True,seconds=time.perf_counter()-start,tests=tests,
                                            mitsuba=mi.__version__,drjit=dr.__version__,variant=mi.variant()))
     print("PASS CAMERA MIS",flush=True)
