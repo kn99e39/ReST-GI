@@ -1,0 +1,33 @@
+{
+  "batch": "WL118G",
+  "parent": "cc541cd4",
+  "scope": "Bounded diagnosis at the authenticated ECRO event-2 boundary with all 64 native bins. HIGH remains camera events 3–96. No learned-model, baseline, material, layout, or sealed-test change during Stage A.",
+  "A0": {
+    "population": "All retained WL118F development and evaluation query identities for BMW27 principal and other headlight, LR3 sofa and floor, and rough-GGX sharp panel and room. Exact view, region, weights, and both physical source inputs come from the pinned WL118F files. Their image rays are diagnostic, and no final view is used.",
+    "address": "Survey all occupied 8x8 AABB cells and native bins touched by these identities. Exact clipping of the historical parent pieces yields an area sampler for every surveyed address. This is an evaluation sampling index only. No keys are selected from radiance or used as a candidate layout.",
+    "gate": "Before transport, require at least 98% inverse-inclusion weighted query support in every region and split. Verify shape, native parent, bin, primitive, side and geometrical identity on replay. Exclude degenerate reconstructed cells and report their weighted rates. After transport require at least 90% weighted physical RGB energy coverage per region. If A0 fails, stop affected comparisons. Extra spp cannot modify keys."
+  },
+  "A1": {
+    "target": "Qexact is the inherited actual-position actual-direction suffix. Qbin is the fixed-position bin-uniform suffix with zero outside geometric and shading support. The common cell coefficient is area-uniform position inside the cell and solid-angle-uniform direction in the unchanged native bin, including zeros outside physical support. Camera throughput is applied to RGB response only at readout.",
+    "arms": "D is the directly addressed, exact-primitive mean on the common measure. DA is D on native-accepted draws, divided by native-accepted count. R is the matched native reverse first-hit suffix, on the same accepted draws. R–DA isolates reverse interaction at fixed acceptance; DA–D isolates the conditional sampling/normalization effect. Match original triangle ID, side, position, geometric and shading normals, BSDF and angular support. Retro native E/F results remain historical references.",
+    "support": "The native rule is parent-frame horizon dot >1e-3, legacy reverse first hit from p+2mm*w, mapped patch, distance <1mm. Shading support of the reverse hit is applied to radiance after acceptance. The direct arm sets side with the authored parent and zeros unsupported directions (both cosines >1e-6). Report rejected and misidentified counts, accepted-position imbalance across the sampled cell, slope and signed bias.",
+    "gate": "Substantial projection explanation requires >=25% lower noise-corrected RMS for D vs R against the same Qbin, in the two principal held-out light configurations, and >=0.10 relative RMS of the identified paired component. Report direction-live metrics separately. A Stage B projection candidate also requires native-bin RMS <=0.25 and absolute bias <=0.15 at qualified precision; diagnose live fidelity independently."
+  },
+  "A2": {
+    "collision": "For each retained query, intersect its exact two projected coordinates with every original-primitive portion in its addressed cell. A distinct primitive whose position differs by at least 1mm along the omitted axis constitutes a verified projected layer at that query. Count different triangle identities, mesh-edge components, local normal angles and depth ranges. Preserve native object/side identity. Compare omitted depth / normal differences and matched first-suffix receiver identities as descriptive geometry/visibility evidence.",
+    "response": "On verified collisions, take the farthest eligible layer in the same cell (primitive ID breaks ties). Evaluate the two exact surface states with a paired in-bin direction stream and identical suffix seeds, outside-support zeros, and independent replicas. Contrast is diagnostic and does not change table construction. Report cross-product residual share of colliding queries under D, geometric incidence and physical RGB energy share.",
+    "gate": "Address attribution requires qualified BMW27 principal independent comparisons in both lights, colliding queries with >=10% physical RGB energy and >=20% of D squared residual, and paired contrast RMS >=0.25 relative to the two endpoints. Geometry correlation alone is insufficient."
+  },
+  "A3": {
+    "eligibility": "Run only if A2 qualifies as material. Compare 8x8 AABB with 4x4x4 AABB under the identical direct area × angle measure, 64 max leaves per parent/bin and the same fixed per-address sampling cap. Account occupied leaves, metadata and effective sampled states. The 3D grid is a diagnostic for omitted-axis aliasing. Qualify only with >=25% RMS reduction, RMS <=0.25 and absolute bias <=0.15 on both held-out primary Qbin comparisons before a surface-address candidate.",
+    "budget": "Both arms retain parent/bin relations. Count per-key coefficients, axes/bounds, address/support metadata, setup, source sweep and actual diagnostic memory. Do not extrapolate deployment speed."
+  },
+  "sampling": {
+    "seed_root": 1741900000,
+    "replicas": 4,
+    "samples_per_surveyed_address_or_pair": [768, 3072],
+    "extension": "One fixed extension only if a primary inference is precision-unqualified. Preserve all addresses and split.",
+    "precision": "Use independent-replica cross products for squared signal and residual, and across-replica estimator RMS SE <=15% of reference signal for each qualified primary target and prediction. Match suffix random numbers between arms at fixed sample and make the four replicas independent. Use existing independent WL118F Qexact/Qbin samples only after authenticating their identities and hashes. Record insufficient low-energy subgroups explicitly."
+  },
+  "decision": "If neither measured mechanism qualifies a bounded correction, stop in Stage A. Otherwise freeze one B candidate and its applicable inherited physical gates before rendering any candidate evidence. No global spatial or angular tuning, fallback change outside the identified mechanism, automatic successor, or production adoption."
+}
