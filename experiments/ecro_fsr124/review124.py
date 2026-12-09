@@ -48,7 +48,8 @@ def save(fig,path):
 
 def caption(fig,title,description):
     fig.suptitle(title,ha="left",x=.015,y=.98,fontsize=17,fontweight="bold",color="#19202a")
-    fig.text(.015,.925,description,ha="left",fontsize=9,color="#495368")
+    desc_y = .925 if fig.get_figheight() >= 6 else .865
+    fig.text(.015,desc_y,description,ha="left",fontsize=9,color="#495368")
 
 
 def tone(x,limit):
@@ -365,6 +366,15 @@ a{color:#205d61}
 </main></body></html>
 """,encoding="utf-8")
 
+def portable(data):
+    if isinstance(data, dict):
+        return {k:portable(v) for k,v in data.items()}
+    if isinstance(data, (list,tuple)):
+        return [portable(v) for v in data]
+    if isinstance(data, float) and not np.isfinite(data):
+        return None
+    return data
+
 def package(primary,stage_a,out):
     out.mkdir(parents=True,exist_ok=True)
     env=load(primary/"environment.json")
@@ -404,7 +414,7 @@ def package(primary,stage_a,out):
            "physical.json":oracles,"training.json":train,"contracts.json":load(primary/"contracts.json"),
            "stageA.json":load(stage_a)}
     for k,content in files.items():
-        (out/k).write_text(json.dumps(content,indent=1),encoding="utf-8")
+        (out/k).write_text(json.dumps(portable(content),indent=1,allow_nan=False),encoding="utf-8")
     index(out,env,oracles,train,runtime_summary,quality,result)
     (out/"manifest.json").write_text(json.dumps({p.name:digest(p) for p in sorted(out.iterdir())
          if p.is_file() and p.name!="manifest.json"},indent=1),encoding="utf-8")
