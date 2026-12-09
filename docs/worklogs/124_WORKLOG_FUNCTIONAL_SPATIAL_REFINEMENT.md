@@ -103,3 +103,35 @@ The following are noise-debiased relative RMS percentages for unblended active-d
 Both spline configurations pass the frozen held-point L1 and flux checks in all five fixtures. Raw held L1 is lower for both in all five, including the noise-limited cases. FSR9 uses 9 versus 16 coefficient vectors per bin and domain. FSR16 improves the signed cross-error in all five at the same local coefficient count. The signed estimates below zero for N7 and FSR16 on N8 are retained in the raw evidence and do not resolve their absolute RMS. The largest 99th-percentile KKT residual across these fits was 7.34e-6. FSR9 also lowers raw boundary-band L1 on all five fixtures. FSR16 slightly increases this value on N6 (7.05% versus 7.03% for PC16). This supports representation efficiency within the sampled active domains. Rate, accuracy of the shared learned activations, and the original complete-image gate are separate measurements.
 
 The supplemental review includes a reserved-seed held light on the fixed N5 geometry and camera. This independently varies illumination from geometry, with its own paired reference and 256², 1,024-spp diagnostic workload. It does not enter the frozen acceptance counts.
+
+## 2026-12-10 · Learned training and execution
+
+The RTX 5080 generated all 96 training and 16 validation geometries with four lights per geometry. The frozen geometry/source snapshots supply descriptors and activation inputs. New physical targets use 8,192 exact positions per geometry, 64 paths per training query and two independent 128-path validation halves. Training targets took 709.6 s and validation targets 275.6 s. The frozen-backbone batch used the common OWN objective, 2,048 positions per optimizer step, and the same sampled geometry, light and positions for each arm.
+
+| Frozen CAR seed | Matched steps | PC16 validation relative L1 | FSR9 | FSR16 | Optimization wall time |
+|---|---:|---:|---:|---:|---:|
+| 1 | 12,288 | 5.922% | 5.885% | 5.883% | 138.8 s |
+| 2 | 14,336 | 5.868% | 5.840% | 5.839% | 161.5 s |
+
+All three arms plateaued under the frozen rule on both seeds. Training OWN loss fell from about 0.0144 to 0.0111 for seed 1 and 0.0142 to 0.0110 for seed 2. The heads have 44,464 / 44,408 / 44,464 trainable parameters for PC16 / FSR9 / FSR16. Peak allocated PyTorch memory during head optimization was 70.6 MiB per training process after shared activations were cached to host.
+
+The bench measures a synchronized, randomly ordered single-arm workload of 256 × 256 pixels at 64 spp for each frame, with seven repetitions per arm and seed after one warmup. Isolated HIGH lookups use the same capture layout at 16 spp, three launches per repeat. Geometry edit rebuilds the registered SEQ_E contact-slide state. The light update changes source intensity on the resident SEQ_E start geometry. Times are medians. The warm state inventory below includes the representation payload. Driver memory includes the device's shared process load. Raw geometry-stage keys inherited from WL117 end in _ms but were converted to seconds for JSON alongside the other phases.
+
+| Seed | Arm | HIGH lookup ms | Complete frame ms | Light update to frame ms | Geometry edit to frame ms |
+|---|---|---:|---:|---:|---:|
+| 1 | PC16 | 0.332 | 48.91 | 69.55 | 1052.32 |
+| 1 | FSR9 | 0.531 | 47.36 | 64.29 | 1038.89 |
+| 1 | FSR16 | 0.526 | 47.47 | 69.97 | 1067.59 |
+| 2 | PC16 | 0.305 | 48.46 | 70.30 | 1059.01 |
+| 2 | FSR9 | 0.530 | 47.95 | 65.15 | 1060.00 |
+| 2 | FSR16 | 0.572 | 48.47 | 70.96 | 1048.17 |
+
+| Arm | Active RGB MiB | Dense + active + lookup layout MiB | Itemized resident transport payload MiB |
+|---|---:|---:|---:|
+| PC16 | 13.72 | 28.77 | 336.93 |
+| FSR9 | 7.72 | 22.77 | 330.92 |
+| FSR16 | 13.72 | 28.77 | 336.93 |
+
+FSR9 reduces active RGB payload by 43.75%, the complete readout representation by 20.9%, and the listed full transport payload by 1.8%. Light-update coefficient generation, materialization and contraction took 6.36–6.37 ms on FSR9 versus 12.02–12.62 ms on PC16, with the FSR9 node descriptors adding approximately 0.46–0.49 ms. The isolated lookup increases by 60–74% for FSR9 and 58–87% for FSR16. FSR9 light-update-to-frame improves by about 7–8% with complete-frame and edit changes under 4%. Its frozen execution boundary passes on readout state alone. FSR16 does not demonstrate the required 10% benefit in any measured dimension.
+
+Shared geometry preparation dominates first edited frames. The registered edit uses approximately 27–28 ms for context, 65–76 ms for relation rays, 48–51 ms for dense descriptors, 48–51 ms for support, 101–103 ms for child descriptors, and approximately 684–709 ms for the first frame on the newly built context. Median PyTorch peaks are about 572 MiB on light updates and 2,545 MiB on geometry edits across all arms. Driver sampling finds no repeatable peak reduction. The trial JSON retains timing spread, per-stage components, raw state categories and memory samples.
