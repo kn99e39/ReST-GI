@@ -118,10 +118,13 @@ class State:
         own = measured(report, "activation", lambda: tuple(x[0] for x in parts(self.f, self.gs, self.source)))
         return {"single": own[0], "global": own[1], "combined": own[0] + own[1]}
 
-    def baseline(self, y, report):
+    def baseline(self, y, report, include_coarse=True):
         b_ = measured(report, "dense_contract", lambda: (self.f["a_sub"] * y[:,None,None]).sum(-1))
+        dense = self.on_gpu(b_, self.uniform)
+        if not include_coarse:
+            return dense, None
         b = measured(report, "coarse_contract", lambda: (self.f["a"] * y[:,None]).sum(-1))
-        return self.on_gpu(b_, self.uniform), self.on_gpu(b, self.coarse)
+        return dense, self.on_gpu(b, self.coarse)
 
     @staticmethod
     def on_gpu(table, layout, key="T"):
@@ -168,6 +171,12 @@ class State:
                                 np.asarray(getattr(self.ctx.G, k)).nbytes
                                 for k in ("PC", "PN", "PT", "PAREA", "PMAT")),
                             shared_factors=sum(x.nbytes for x in self.f.values()),
+                            relation_layout=sum(x.nbytes for x in self.cache.values()),
+                            parent_decoder_descriptors=self.gs.desc.nbytes,
+                            shared_network=sum(x.nbytes for x in (*self.model.parameters(), *self.model.buffers())),
+                            device_patch_metadata=sum(getattr(self.gs,k).nbytes for k in ("pc","pn","pt","area","mat")
+                                                      if isinstance(getattr(self.gs,k,None),torch.Tensor)),
+                            readout_patch_indices=self.ctx.N * 2 * np.dtype(np.uint32).itemsize,
                             dense_rgbs=dense_bytes,
                             blend_and_address=self.rep.extra["w"].size * 8,
                             active_blend_values=self.blend.nbytes,
@@ -179,7 +188,8 @@ class State:
                     factor_equivalent_bytes=nb * self.model.R,
                     factor_peak_tile_payload_bytes=min(32768,n_active*head.knots**2*NB)*3*self.model.R*4,
                     contracted_bytes=nb, common_accounted=common_parts,
-                    readout_representation_bytes=nb+dense_bytes+common_parts["blend_and_address"],
+                    readout_representation_bytes=nb+dense_bytes+common_parts["blend_and_address"]+
+                        common_parts["readout_patch_indices"],
                     transport_payload_lower_bound_bytes=nb+sum(common_parts.values()))
 
 

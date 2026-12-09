@@ -16,7 +16,7 @@ from render124 import State, configure, load_heads, measured, views
 from train124 import load_base
 
 
-def footprint(own_only=False):
+def footprint():
     import ctypes
     from ctypes import wintypes
 
@@ -65,7 +65,7 @@ def quiet():
 
 def make(state,head,stats,new_cfg=None):
     y=state.activate(stats,new_cfg)["combined"]
-    d,_=state.baseline(y,stats)
+    d,_=state.baseline(y,stats,include_coarse=False)
     return d,state.compact(head,y,d,stats)
 
 
