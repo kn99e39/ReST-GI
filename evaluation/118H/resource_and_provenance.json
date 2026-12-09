@@ -1,0 +1,76 @@
+{
+  "host": "LabServer69",
+  "model": "RTX 3090 24 GiB",
+  "driver": "550.54.15",
+  "protocol": "20a57872",
+  "point": "cd2e5d58",
+  "native": "d1e1c45b",
+  "chain": "6b3da65b",
+  "contract": "ddf50d4d",
+  "raw_remote": "LabServer69:~/rest_high118h",
+  "status_chain": "2026-12-09T13:14:11Z COMPLETE_STAGE_A",
+  "raw_sha256": {
+    "attempts/eager_audit/native_audit.log": "6c2e9f9cd1617a7af2b05ed5d4482580cb1fbf2bbc2cba27a9c85d105278e078",
+    "chain_verify.log": "bca7dbf493bdf5e3c81e2f352c737b16eee669773b90f860eff4a2afe3bc34a5",
+    "contract.json": "5cd2f259726513895e1d5ef41a05e1cd7ef2b821328559f7fb2a25ad11cd4798",
+    "contract.log": "1a07403fbd6207aa323622429b7b765e1c576cf33511e67f5dd4d8d1890db405",
+    "logs/chain.log": "bca7dbf493bdf5e3c81e2f352c737b16eee669773b90f860eff4a2afe3bc34a5",
+    "logs/gpu_audit.csv": "62ae48bfaf2704acc3ef61ba2b974a323da05fa1e93d7df109307614a503e5a8",
+    "logs/gpu_native.csv": "1ed9170549608e0273c6998dbbb5b151dbfce8cbd6fe3e3ff442c2a79caaac3c",
+    "logs/gpu_point.csv": "2362b4e16ca7f2454ca859c519332af4e68db5d24f30d5a0af7137be402463c2",
+    "logs/gpu_prepare.csv": "1bba702e92dc85e937911b5e7ba2a69d766ff7e128e26d28e7b7a6c865e1c5aa",
+    "logs/native_audit.log": "d4c6dc74d4b7f82e093ad939743630090815e2b7c3309ba168f3d8613305a610",
+    "logs/native_half_0.log": "255d26ffb8885519c3747b4c2e8b5c16bdd8c2816db75a3a9965c97bb160a954",
+    "logs/native_half_1.log": "c939e61511647e42f2a47759275640a627e7e5f53cf12942ccae5b35e5951b47",
+    "logs/point_both_0_0.log": "5c86f21e3386c4a622948c7d9b68ba42b9bd453c382e5ad8cac7672508b02c7e",
+    "logs/point_both_0_1.log": "a621546df6362b1920a53ea929f2b3965fdd6bbf056d252ce44c225fd13b7ad4",
+    "logs/point_both_0_2.log": "f51adc12e8b87387b3f165e99a39cef71a5ad934d6a540322ebc1fa0426d150b",
+    "logs/point_both_0_3.log": "21f613827cf3188e8d62b368a90b177afb76ce1965c7037b08b767a00c97c34f",
+    "logs/prepare.log": "d83898b300e17da44547bd240a4f0d7d87176bb37b3c24af4143e74e81a7a76a",
+    "native/audit.json": "acb2186df1ce4556a8454f5e64da57198c2d6aa46a859f77325546608d83bbe4",
+    "native/historical_lanes.npz": "4832fea8931125ede3614bef9b5844761c20cacfa8da34eae72a4abcd6c9ad88",
+    "native/new_0_0.npz": "c86137900557db080934ca00217a5a6da8f3a3e81a36e69ca6c7777b10ee3fca",
+    "native/new_0_1.npz": "e0600ea6e749aa6b62648dc92522d1e37de5d4337025369b5c96444ee3f810d5",
+    "native/new_0_2.npz": "144468f61d522e44443f7233753be38b0e9411ca98ddb4fe1864557e4d35700c",
+    "native/new_0_3.npz": "1a38e5b5cf60852c13fb379afc690d43c87f8a10aacdd936305eb7daa2a73103",
+    "native/new_1_0.npz": "426bf88a1557fff1dc47436a04109438019c30585d9a4e901b21c0dae3788a7a",
+    "native/new_1_1.npz": "4baeb4b7a5366d842a9b2f466fac0ff737c75a2d364936d3ca1bbf68e1527be2",
+    "native/new_1_2.npz": "bd1c664d6596d4199cdcdb644821f91e29298a62413edb0094c60239d1b821ab",
+    "native/new_1_3.npz": "d05a77c4d8a829e289501ac07d081b7d1259cea4e1c0357fc4c6911eb053657b",
+    "native_analysis.json": "f51841115a6cf3b05f6f18aa3d6290b7663ffa735dd5d532a57b10d457a1ae1d",
+    "native_witnesses.npz": "46e58890ae456412659bed99df9c03c8efe71e332d0ea00666438e2f10cf264e",
+    "point/identities.npz": "da7a62284f235dd5ce2150b19f49bb0c87169ceae4e0adf74bc57d277cbabcf3",
+    "point/parent.npz": "70df251aca6431290baaea47b2a9299f4753fcc1e717a4700c1bc2f1eedfeebd",
+    "point/parent_tier0_r0.npz": "1fe3a7363a05477a68e465898e33fcb12b192a25eb3950dd00a66058948f1c2c",
+    "point/parent_tier0_r1.npz": "ddd79a6fee6a3e4def8db96edbaea1592bc97a3e2466a432730e8fe286d4a089",
+    "point/parent_tier0_r2.npz": "862e9022c1090ae9d516dc39b81f39f8251fe7b34effe9f46a3ffa203753d1d9",
+    "point/parent_tier0_r3.npz": "b902f8080323d8934ff71f7d42583238f508d5eacf1a04145f479c1619719905",
+    "point/preflight.json": "fedebff1d3c93e0dae34be991a8e9ae6575b2f65610f35534a17f4065214299f",
+    "point/projected.npz": "dd1d9f876a3bb626815e6d48209f69833d1374873160b1c7568c6a0a8f98353a",
+    "point/volume.npz": "d94c797c9531b0e6c6662b712fedd093438a70ff0b5b7cf72ebd70ff10cb5480",
+    "point/volume_tier0_r0.npz": "0ca2f31dec7832d190ff5a73a55a50c1444050295ae982d0fbc3fd58c0924402",
+    "point/volume_tier0_r1.npz": "2e28e74ed11131f0c3c90801ff178d3a9231e357ac2cdf9b4aa35c4f72dfa823",
+    "point/volume_tier0_r2.npz": "e1fcb3dba9125799e96af0ff20ec0fa185bdc2b57c6c723312feeaca924a7ac6",
+    "point/volume_tier0_r3.npz": "8062e14aa4279c663e1b123727312e9804f606d9cc9a79ae87d2cec28b519de2",
+    "point_analysis.json": "42ecd783924a3c77a17a804f5c3b447319a445ae8a2b5036a46207b542403851",
+    "point_witnesses.npz": "bb53c537021d20e1c65917733ce17e5d2306b5f26469161521088d41ccb92104"
+  },
+  "gpu_5s": {
+    "gpu_audit.csv": {
+      "samples": 55,
+      "peak_used_mib": 12150
+    },
+    "gpu_native.csv": {
+      "samples": 21,
+      "peak_used_mib": 12150
+    },
+    "gpu_point.csv": {
+      "samples": 26,
+      "peak_used_mib": 12150
+    },
+    "gpu_prepare.csv": {
+      "samples": 10,
+      "peak_used_mib": 1738
+    }
+  }
+}

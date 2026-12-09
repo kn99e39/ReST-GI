@@ -1,0 +1,742 @@
+{
+  "preflight": {
+    "parent": {
+      "grid": [
+        1,
+        1,
+        1
+      ],
+      "parents": 33,
+      "occupied_spatial_cells": 33,
+      "occupied_rgb_coefficients": 2112,
+      "full_rgb_bytes": 25344,
+      "lookup_bytes": 1287,
+      "persistent_bytes": 26631,
+      "surveyed_rows": 64,
+      "sampled_rgb_bytes": 768,
+      "all_queries_supported": 1344,
+      "layout_seconds": 1.6530102137476206
+    },
+    "projected": {
+      "grid": [
+        8,
+        8
+      ],
+      "parents": 33,
+      "occupied_spatial_cells": 1115,
+      "occupied_rgb_coefficients": 71360,
+      "full_rgb_bytes": 856320,
+      "lookup_bytes": 990,
+      "persistent_bytes": 857310,
+      "surveyed_rows": 434,
+      "sampled_rgb_bytes": 5208,
+      "all_queries_supported": 1344,
+      "layout_seconds": 3.2694010119885206
+    },
+    "volume": {
+      "grid": [
+        4,
+        4,
+        4
+      ],
+      "parents": 33,
+      "occupied_spatial_cells": 945,
+      "occupied_rgb_coefficients": 60480,
+      "full_rgb_bytes": 725760,
+      "lookup_bytes": 1287,
+      "persistent_bytes": 727047,
+      "surveyed_rows": 349,
+      "sampled_rgb_bytes": 4188,
+      "all_queries_supported": 1344,
+      "layout_seconds": 3.7024301663041115
+    },
+    "geometry_support": true,
+    "state_ratio": 0.8480561290548343,
+    "separated": 282,
+    "collisions": 301,
+    "separated_count_fraction": 0.9368770764119602,
+    "separated_collision_energy_fraction": 0.9491372288275821,
+    "preflight_eligible": true
+  },
+  "sampling": {
+    "parent": {
+      "tier": 0,
+      "replicas": [
+        {
+          "spp": 3072,
+          "seed": 1751900000,
+          "seconds": 15.824869763106108
+        },
+        {
+          "spp": 3072,
+          "seed": 1751900100,
+          "seconds": 16.064929604530334
+        },
+        {
+          "spp": 3072,
+          "seed": 1751900200,
+          "seconds": 15.959047814831138
+        },
+        {
+          "spp": 3072,
+          "seed": 1751900300,
+          "seconds": 16.732218991965055
+        }
+      ]
+    },
+    "projected": {
+      "tier": 0,
+      "replicas": [
+        {
+          "spp": 3072,
+          "seed": 1742910000,
+          "seconds": 148.98296695575118
+        },
+        {
+          "spp": 3072,
+          "seed": 1742910100,
+          "seconds": 149.41726905852556
+        },
+        {
+          "spp": 3072,
+          "seed": 1742910200,
+          "seconds": 149.84529827907681
+        },
+        {
+          "spp": 3072,
+          "seed": 1742910300,
+          "seconds": 149.4327011872083
+        }
+      ]
+    },
+    "volume": {
+      "tier": 0,
+      "replicas": [
+        {
+          "spp": 3072,
+          "seed": 1751901000,
+          "seconds": 11.206920174881816
+        },
+        {
+          "spp": 3072,
+          "seed": 1751901100,
+          "seconds": 11.54606663249433
+        },
+        {
+          "spp": 3072,
+          "seed": 1751901200,
+          "seconds": 12.526271283626556
+        },
+        {
+          "spp": 3072,
+          "seed": 1751901300,
+          "seconds": 11.71936997026205
+        }
+      ]
+    }
+  },
+  "strata": {
+    "principal": {
+      "parent": {
+        "Qbin": {
+          "n": 384,
+          "rms": 0.9346229398754387,
+          "residual_squared": 0.1984715847674062,
+          "reference_squared": 0.227208965722367,
+          "bias": -0.7842686496707858,
+          "bias_se": 0.008889626095699175,
+          "prediction_noise": 0.007398695013898434,
+          "reference_noise": 0.052440121649154785,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 384,
+          "rms": 0.9384612921204021,
+          "residual_squared": 0.21802077064975345,
+          "reference_squared": 0.24755126030176589,
+          "bias": -0.7774589068133123,
+          "bias_se": 0.0032502853086114497,
+          "prediction_noise": 0.007088188964153951,
+          "reference_noise": 0.015054860491102964,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.7672089244674473
+      },
+      "projected": {
+        "Qbin": {
+          "n": 384,
+          "rms": 0.7159436745728162,
+          "residual_squared": 0.11646171402877666,
+          "reference_squared": 0.227208965722367,
+          "bias": -0.41660392193400647,
+          "bias_se": 0.005929307349498094,
+          "prediction_noise": 0.011785844673641974,
+          "reference_noise": 0.052440121649154785,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 384,
+          "rms": 0.7429811785457741,
+          "residual_squared": 0.13665350210379837,
+          "reference_squared": 0.24755126030176589,
+          "bias": -0.39818853043144825,
+          "bias_se": 0.0015759153166748662,
+          "prediction_noise": 0.01129122013976943,
+          "reference_noise": 0.015054860491102964,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.5427618779447229
+      },
+      "volume": {
+        "Qbin": {
+          "n": 384,
+          "rms": 0.7040097501213639,
+          "residual_squared": 0.11261151794056325,
+          "reference_squared": 0.227208965722367,
+          "bias": -0.4124858100919985,
+          "bias_se": 0.005114250784943287,
+          "prediction_noise": 0.011455708365291759,
+          "reference_noise": 0.052440121649154785,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 384,
+          "rms": 0.7366080017827353,
+          "residual_squared": 0.1343191720981116,
+          "reference_squared": 0.24755126030176589,
+          "bias": -0.3939404268999632,
+          "bias_se": 0.0036489852293465604,
+          "prediction_noise": 0.010974938885694395,
+          "reference_noise": 0.015054860491102964,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.45595810183605906
+      },
+      "angular_bin_vs_live": {
+        "n": 384,
+        "rms": 0.3464360707995162,
+        "residual_squared": 0.02971059506626766,
+        "reference_squared": 0.24755126030176589,
+        "bias": 0.03156584727755979,
+        "bias_se": 0.006145737585303488,
+        "prediction_noise": 0.05023933151105454,
+        "reference_noise": 0.015054860491102964,
+        "qualified": true
+      },
+      "bin_energy": 177.0817166874945
+    },
+    "other_headlight": {
+      "parent": {
+        "Qbin": {
+          "n": 384,
+          "rms": 0.49107916212188224,
+          "residual_squared": 0.0823958122255634,
+          "reference_squared": 0.3416662860316349,
+          "bias": -0.04452269512404421,
+          "bias_se": 0.006648359115549577,
+          "prediction_noise": 0.009503004444248122,
+          "reference_noise": 0.04437000285536074,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 384,
+          "rms": 0.5335982707794428,
+          "residual_squared": 0.12513107154716385,
+          "reference_squared": 0.4394771875950998,
+          "bias": -0.11233299377489847,
+          "bias_se": 0.006171959795207486,
+          "prediction_noise": 0.008379031584539625,
+          "reference_noise": 0.011856005749222069,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.43567601280099744
+      },
+      "projected": {
+        "Qbin": {
+          "n": 384,
+          "rms": 0.1686394058891348,
+          "residual_squared": 0.009716732658060926,
+          "reference_squared": 0.3416662860316349,
+          "bias": 0.018485991774901716,
+          "bias_se": 0.005308443650603071,
+          "prediction_noise": 0.01313244700341007,
+          "reference_noise": 0.04437000285536074,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 384,
+          "rms": 0.2552790512083201,
+          "residual_squared": 0.028639583031790053,
+          "reference_squared": 0.4394771875950998,
+          "bias": -0.05379603828643379,
+          "bias_se": 0.0048406757001958145,
+          "prediction_noise": 0.011579199911925525,
+          "reference_noise": 0.011856005749222069,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.12677048015656656
+      },
+      "volume": {
+        "Qbin": {
+          "n": 384,
+          "rms": 0.22217089787585526,
+          "residual_squared": 0.016864616398402504,
+          "reference_squared": 0.3416662860316349,
+          "bias": 0.011189718825683799,
+          "bias_se": 0.0038948660168938603,
+          "prediction_noise": 0.016442275494540654,
+          "reference_noise": 0.04437000285536074,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 384,
+          "rms": 0.2853166163652544,
+          "residual_squared": 0.03577589164996487,
+          "reference_squared": 0.4394771875950998,
+          "bias": -0.060574494176889794,
+          "bias_se": 0.001167943000937862,
+          "prediction_noise": 0.014497556693646102,
+          "reference_noise": 0.011856005749222069,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.18418726021182258
+      },
+      "angular_bin_vs_live": {
+        "n": 384,
+        "rms": 0.19321601371196306,
+        "residual_squared": 0.016406750443646475,
+        "reference_squared": 0.4394771875950998,
+        "bias": -0.07097007778709905,
+        "bias_se": 0.0034701405439057148,
+        "prediction_noise": 0.039122117380067795,
+        "reference_noise": 0.011856005749222069,
+        "qualified": true
+      },
+      "bin_energy": 174.253958390876
+    },
+    "separated": {
+      "parent": {
+        "Qbin": {
+          "n": 282,
+          "rms": 0.9446489029002157,
+          "residual_squared": 0.13042570720089172,
+          "reference_squared": 0.14615791910503792,
+          "bias": -0.8128829789995807,
+          "bias_se": 0.01265142257648436,
+          "prediction_noise": 0.007275580060837931,
+          "reference_noise": 0.06387833223025087,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 282,
+          "rms": 0.9465486155909086,
+          "residual_squared": 0.13287311212681788,
+          "reference_squared": 0.1483034512409531,
+          "bias": -0.8040584348179443,
+          "bias_se": 0.004916120826369903,
+          "prediction_noise": 0.007222759775998094,
+          "reference_noise": 0.015622601212516409,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.7764100629851115
+      },
+      "projected": {
+        "Qbin": {
+          "n": 282,
+          "rms": 0.777471963850107,
+          "residual_squared": 0.08834700376908854,
+          "reference_squared": 0.14615791910503792,
+          "bias": -0.46858352960742755,
+          "bias_se": 0.008778771057023176,
+          "prediction_noise": 0.01211223047180722,
+          "reference_noise": 0.06387833223025087,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 282,
+          "rms": 0.8020901136732207,
+          "residual_squared": 0.09541081038294351,
+          "reference_squared": 0.1483034512409531,
+          "bias": -0.44352162932301564,
+          "bias_se": 0.002749468138909677,
+          "prediction_noise": 0.012024296388446596,
+          "reference_noise": 0.015622601212516409,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.6047161011495819
+      },
+      "volume": {
+        "Qbin": {
+          "n": 282,
+          "rms": 0.7203084022070988,
+          "residual_squared": 0.07583318777717739,
+          "reference_squared": 0.14615791910503792,
+          "bias": -0.4063655539276192,
+          "bias_se": 0.008366394646439249,
+          "prediction_noise": 0.01199233707605312,
+          "reference_noise": 0.06387833223025087,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 282,
+          "rms": 0.7371996022904298,
+          "residual_squared": 0.08059747613406337,
+          "reference_squared": 0.1483034512409531,
+          "bias": -0.37836941884007225,
+          "bias_se": 0.0032048966475467463,
+          "prediction_noise": 0.011905273411719047,
+          "reference_noise": 0.015622601212516409,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.49980160752083425
+      },
+      "angular_bin_vs_live": {
+        "n": 282,
+        "rms": 0.2859787250906071,
+        "residual_squared": 0.012128824423327347,
+        "reference_squared": 0.1483034512409531,
+        "bias": 0.0471605636646861,
+        "bias_se": 0.00904554716524552,
+        "prediction_noise": 0.06341457928199358,
+        "reference_noise": 0.015622601212516409,
+        "qualified": true
+      },
+      "bin_energy": 120.96107553771068
+    },
+    "unseparated_collision": {
+      "parent": {
+        "Qbin": {
+          "n": 19,
+          "rms": 0.9295754798530336,
+          "residual_squared": 0.006536079711333055,
+          "reference_squared": 0.007563939057680574,
+          "bias": -0.6751804163332394,
+          "bias_se": 0.011987122792823787,
+          "prediction_noise": 0.008994032992097854,
+          "reference_noise": 0.01409889998068427,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 19,
+          "rms": 0.9071826403515262,
+          "residual_squared": 0.004129817614372747,
+          "reference_squared": 0.005018124247710893,
+          "bias": -0.615741565684945,
+          "bias_se": 0.010947362218112192,
+          "prediction_noise": 0.011042255245731158,
+          "reference_noise": 0.020810370905827925,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.6149076426856602
+      },
+      "projected": {
+        "Qbin": {
+          "n": 19,
+          "rms": 0.7114596517157075,
+          "residual_squared": 0.0038286756121824693,
+          "reference_squared": 0.007563939057680574,
+          "bias": -0.417278179187935,
+          "bias_se": 0.00791871635659111,
+          "prediction_noise": 0.014405437640061514,
+          "reference_noise": 0.01409889998068427,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 19,
+          "rms": 0.6962017122441659,
+          "residual_squared": 0.0024322688859637885,
+          "reference_squared": 0.005018124247710893,
+          "bias": -0.3106457068297267,
+          "bias_se": 0.012441203133185494,
+          "prediction_noise": 0.017686005764908776,
+          "reference_noise": 0.020810370905827925,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.03476836695147547
+      },
+      "volume": {
+        "Qbin": {
+          "n": 19,
+          "rms": 0.7800623462043593,
+          "residual_squared": 0.004602636221403058,
+          "reference_squared": 0.007563939057680574,
+          "bias": -0.6233968725093331,
+          "bias_se": 0.005664135970619579,
+          "prediction_noise": 0.011457575161933424,
+          "reference_noise": 0.01409889998068427,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 19,
+          "rms": 0.754456065002799,
+          "residual_squared": 0.0028563361635582083,
+          "reference_squared": 0.005018124247710893,
+          "bias": -0.5544821328378373,
+          "bias_se": 0.015579578504548244,
+          "prediction_noise": 0.01406682291985992,
+          "reference_noise": 0.020810370905827925,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.03495298435406776
+      },
+      "angular_bin_vs_live": {
+        "n": 19,
+        "rms": 0.39167192837239456,
+        "residual_squared": 0.0007698148820213949,
+        "reference_squared": 0.005018124247710893,
+        "bias": 0.18299035414463857,
+        "bias_se": 0.02129505970030826,
+        "prediction_noise": 0.01730965990535428,
+        "reference_noise": 0.020810370905827925,
+        "qualified": true
+      },
+      "bin_energy": 6.482113775522084
+    },
+    "no_collision": {
+      "parent": {
+        "Qbin": {
+          "n": 83,
+          "rms": 0.9148851384638443,
+          "residual_squared": 0.06150979785518144,
+          "reference_squared": 0.07348710755964848,
+          "bias": -0.7287855832499914,
+          "bias_se": 0.0007265718424858157,
+          "prediction_noise": 0.007459361741392537,
+          "reference_noise": 0.01914121173141358,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 83,
+          "rms": 0.9272491916373599,
+          "residual_squared": 0.08101784090856283,
+          "reference_squared": 0.09422968481310191,
+          "bias": -0.7343076469257714,
+          "bias_se": 0.007131419550326799,
+          "prediction_noise": 0.006587390004832435,
+          "reference_noise": 0.013720220156311932,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.678803438247248
+      },
+      "projected": {
+        "Qbin": {
+          "n": 83,
+          "rms": 0.5748740807866823,
+          "residual_squared": 0.024286034647505672,
+          "reference_squared": 0.07348710755964848,
+          "bias": -0.28984996295774595,
+          "bias_se": 0.0070588519808816785,
+          "prediction_noise": 0.0107856755384873,
+          "reference_noise": 0.01914121173141358,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 83,
+          "rms": 0.6417713390032057,
+          "residual_squared": 0.038810422834891084,
+          "reference_squared": 0.09422968481310191,
+          "bias": -0.3043089794469743,
+          "bias_se": 0.0011717675549421116,
+          "prediction_noise": 0.009524870049315131,
+          "reference_noise": 0.013720220156311932,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.29520597615758754
+      },
+      "volume": {
+        "Qbin": {
+          "n": 83,
+          "rms": 0.6616958092801905,
+          "residual_squared": 0.032175693941982816,
+          "reference_squared": 0.07348710755964848,
+          "bias": -0.3998577816621936,
+          "bias_se": 0.0041518933494125955,
+          "prediction_noise": 0.010305475905531845,
+          "reference_noise": 0.01914121173141358,
+          "qualified": true
+        },
+        "Qexact": {
+          "n": 83,
+          "rms": 0.7347120981191456,
+          "residual_squared": 0.050865359800490006,
+          "reference_squared": 0.09422968481310191,
+          "bias": -0.41207698292699924,
+          "bias_se": 0.004835190819687597,
+          "prediction_noise": 0.009100803973406546,
+          "reference_noise": 0.013720220156311932,
+          "qualified": true
+        },
+        "within_address_bin_variation_rms": 0.2761104226306294
+      },
+      "angular_bin_vs_live": {
+        "n": 83,
+        "rms": 0.42239157776067,
+        "residual_squared": 0.016811955760918925,
+        "reference_squared": 0.09422968481310191,
+        "bias": -0.020360509378341586,
+        "bias_se": 0.0076463285481839305,
+        "prediction_noise": 0.016903675034314156,
+        "reference_noise": 0.013720220156311932,
+        "qualified": true
+      },
+      "bin_energy": 49.63852737426173
+    }
+  },
+  "by_view": {
+    "-8": {
+      "parent": {
+        "n": 96,
+        "rms": 0.9317550532336409,
+        "residual_squared": 0.058719957258991595,
+        "reference_squared": 0.06763666995602464,
+        "bias": -0.8045493670309617,
+        "bias_se": 0.004992860860368413,
+        "prediction_noise": 0.006401914841565238,
+        "reference_noise": 0.01683453624239979,
+        "qualified": true
+      },
+      "projected": {
+        "n": 96,
+        "rms": 0.6369131371522978,
+        "residual_squared": 0.02743737954678316,
+        "reference_squared": 0.06763666995602464,
+        "bias": -0.4020360949815334,
+        "bias_se": 0.005695810070104829,
+        "prediction_noise": 0.010602987851941479,
+        "reference_noise": 0.01683453624239979,
+        "qualified": true
+      },
+      "volume": {
+        "n": 96,
+        "rms": 0.6971000378352281,
+        "residual_squared": 0.03286793579065093,
+        "reference_squared": 0.06763666995602464,
+        "bias": -0.38629181109602734,
+        "bias_se": 0.0015113455285941087,
+        "prediction_noise": 0.010719214305505178,
+        "reference_noise": 0.01683453624239979,
+        "qualified": true
+      }
+    },
+    "8": {
+      "parent": {
+        "n": 96,
+        "rms": 0.9454494411535049,
+        "residual_squared": 0.06373028151822778,
+        "reference_squared": 0.07129666538734457,
+        "bias": -0.8083466599789992,
+        "bias_se": 0.008185421266922193,
+        "prediction_noise": 0.0072307259965844455,
+        "reference_noise": 0.015615624419255516,
+        "qualified": true
+      },
+      "projected": {
+        "n": 96,
+        "rms": 0.7726049107651005,
+        "residual_squared": 0.042558287730786314,
+        "reference_squared": 0.07129666538734457,
+        "bias": -0.45543391917662013,
+        "bias_se": 0.006782478959771551,
+        "prediction_noise": 0.011630678472677493,
+        "reference_noise": 0.015615624419255516,
+        "qualified": true
+      },
+      "volume": {
+        "n": 96,
+        "rms": 0.728353515089639,
+        "residual_squared": 0.0378227984937114,
+        "reference_squared": 0.07129666538734457,
+        "bias": -0.43543747395944654,
+        "bias_se": 0.001954269782756349,
+        "prediction_noise": 0.010094760176413657,
+        "reference_noise": 0.015615624419255516,
+        "qualified": true
+      }
+    },
+    "-12": {
+      "parent": {
+        "n": 96,
+        "rms": 0.9319561678252534,
+        "residual_squared": 0.03321318343240355,
+        "reference_squared": 0.038240144988100314,
+        "bias": -0.7889680270479518,
+        "bias_se": 0.0024505725297807573,
+        "prediction_noise": 0.00671336123669768,
+        "reference_noise": 0.01944636266837506,
+        "qualified": true
+      },
+      "projected": {
+        "n": 96,
+        "rms": 0.7057155499977031,
+        "residual_squared": 0.019044909099394342,
+        "reference_squared": 0.038240144988100314,
+        "bias": -0.4160548996442028,
+        "bias_se": 0.006487167427073368,
+        "prediction_noise": 0.012358503788718367,
+        "reference_noise": 0.01944636266837506,
+        "qualified": true
+      },
+      "volume": {
+        "n": 96,
+        "rms": 0.6809144190518944,
+        "residual_squared": 0.017729830840750523,
+        "reference_squared": 0.038240144988100314,
+        "bias": -0.4395011178120441,
+        "bias_se": 0.00169138711190372,
+        "prediction_noise": 0.010880278899439997,
+        "reference_noise": 0.01944636266837506,
+        "qualified": true
+      }
+    },
+    "12": {
+      "parent": {
+        "n": 96,
+        "rms": 0.9249627324026588,
+        "residual_squared": 0.04280816255778331,
+        "reference_squared": 0.050035485390897444,
+        "bias": -0.7308258137173052,
+        "bias_se": 0.02529652399284588,
+        "prediction_noise": 0.009177630117556427,
+        "reference_noise": 0.10708830615967417,
+        "qualified": true
+      },
+      "projected": {
+        "n": 96,
+        "rms": 0.740293056267177,
+        "residual_squared": 0.027421137651812855,
+        "reference_squared": 0.050035485390897444,
+        "bias": -0.38577513117803913,
+        "bias_se": 0.02141528347447124,
+        "prediction_noise": 0.013012118473905456,
+        "reference_noise": 0.10708830615967417,
+        "qualified": true
+      },
+      "volume": {
+        "n": 96,
+        "rms": 0.6953243341505724,
+        "residual_squared": 0.024190952815450403,
+        "reference_squared": 0.050035485390897444,
+        "bias": -0.39248200016155826,
+        "bias_se": 0.0195257609429586,
+        "prediction_noise": 0.014315185508848242,
+        "reference_noise": 0.10708830615967417,
+        "qualified": true
+      }
+    }
+  },
+  "point_deficient": [],
+  "collision_pair_contrast": {
+    "all": {
+      "n": 301,
+      "relative_rms": 1.1841290629313554
+    },
+    "remaining": {
+      "n": 19,
+      "relative_rms": 0.7389410831422658
+    }
+  },
+  "primary_qualified": true,
+  "separated_squared_reduction": 0.012513815991911148,
+  "principal_bin_rms_reduction": 0.01666880353202771,
+  "mechanism_gate": false
+}

@@ -1,0 +1,37 @@
+{
+  "area_conservation_validated_for_all_surveyed_parents": true,
+  "volume_address_support": 1344,
+  "two_point_superposition_relative_l1": 4.148963149641339e-09,
+  "zero_source": true,
+  "nonnegative": true,
+  "event_partition": {
+    "e1": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "e2": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "h": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "c7_12": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "c13_24": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "c25_48": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "c49_96": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    }
+  }
+}

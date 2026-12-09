@@ -1,0 +1,61 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WL118H · Surface disambiguation and HIGH fidelity</title>
+<style>
+body{max-width:1110px;margin:38px auto;padding:0 20px;font:16px/1.45 system-ui,sans-serif;color:#172b39;background:#fafbfc}
+h1,h2{line-height:1.2} a{color:#125681} figure{margin:12px 0 20px} img{display:block;width:100%;height:auto}
+figcaption{color:#435f70;margin-top:4px} table{border-collapse:collapse;width:100%} th,td{text-align:left;padding:7px;border-bottom:1px solid #d4dce1}
+th{background:#e7eff2}
+@page{size:A4;margin:11mm 14mm;@bottom-right{content:counter(page) " / " counter(pages);font:9pt system-ui,sans-serif;color:#435f70}}
+@media print{html{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{margin:0;padding:0;max-width:none;background:white;font-size:10pt;line-height:1.35}
+h1{font-size:21pt;margin:0 0 8pt}h2{font-size:14pt;margin:10pt 0 6pt;break-after:avoid}p{margin:0 0 7pt}
+.page{break-before:page}.page h2:first-child{margin-top:0}.screen{display:none}
+figure{margin:6pt 0 10pt;break-inside:avoid}figcaption{font-size:9pt}th,td{padding:4pt}table{font-size:8.5pt}
+ul{columns:2;padding-left:17pt}}
+</style>
+<h1>WL118H · Surface disambiguation and HIGH fidelity</h1><p class="screen"><a href="index.pdf">Download the PDF</a></p>
+<p>The 4×4×4 layout separated 282 of 301 known reflector pairs at 84.8% of the 8×8 state cost on the surveyed parents.
+Qualified point-source Qbin RMS improved by only 1.7%, below the frozen 25% stop criterion.</p>
+<figure><a href="bmw_point_projections.png"><img src="bmw_point_projections.png" alt="Direct surface-area projections sampled on the same frozen diagnostic cohort. The muted historical frame locates the queries. Only the marked pixels carry WL118H measurements."></a><figcaption>Direct surface-area projections sampled on the same frozen diagnostic cohort. The muted historical frame locates the queries. Only the marked pixels carry WL118H measurements.</figcaption></figure>
+<figure><a href="bmw_collision_and_residual.png"><img src="bmw_collision_and_residual.png" alt="Collision-separated samples are marked at the same actual camera pixels. A material bin error persists where many layer pairs separate. The tables include all four independent views."></a><figcaption>Collision-separated samples are marked at the same actual camera pixels. A material bin error persists where many layer pairs separate. The tables include all four independent views.</figcaption></figure>
+<table><thead><tr><th>BMW27 point light</th><th>Parent</th><th>8×8</th><th>4×4×4</th></tr></thead><tbody><tr><td>Principal vs bin</td><td>0.935</td><td>0.716</td><td>0.704</td></tr><tr><td>Principal vs live</td><td>0.938</td><td>0.743</td><td>0.737</td></tr><tr><td>Separated pairs vs bin</td><td>0.945</td><td>0.777</td><td>0.720</td></tr><tr><td>No observed collision vs bin</td><td>0.915</td><td>0.575</td><td>0.662</td></tr><tr><td>Other headlight vs bin</td><td>0.491</td><td>0.169</td><td>0.222</td></tr></tbody></table>
+<section class="page">
+<h2>Native-light precision at the variance-dominant address</h2>
+<figure><a href="native_peak_path.png"><img src="native_peak_path.png" alt="The concentrated response is physically plausible under the native Beckmann BSDF. The original proposal remains in the mixture. The new proposals did not reach its extreme value."></a><figcaption>The concentrated response is physically plausible under the native Beckmann BSDF. The original proposal remains in the mixture. The new proposals did not reach its extreme value.</figcaption></figure>
+<table><thead><tr><th>Native light 8×8 estimate</th><th>Qbin RMS</th><th>Bias</th><th>RMS estimator noise</th></tr></thead><tbody><tr><td>Archived WL118G, precision limited</td><td>0.679</td><td>8.29%</td><td>97.96%</td></tr><tr><td>New address bank half A</td><td>0.706</td><td>-39.17%</td><td>2.99%</td></tr><tr><td>New address bank half B</td><td>0.706</td><td>-38.97%</td><td>3.01%</td></tr><tr><td>Combined with all original samples</td><td>0.703</td><td>-35.01%</td><td>8.77%</td></tr></tbody></table>
+<p>Adding 131,072 proposals to native parent 19251, bin 53 qualified the unchanged 8×8 estimate under the frozen
+15% limit. No other address was resampled. The qualified native bin residual of 0.703 remains large.
+This precision result concerns the 8×8 control.</p>
+<h2>Independent angular limitation</h2>
+<p>On the same point-source principal-reflector positions, exact bin averaging differs from exact live directions
+by 0.346 relative RMS. This is distinct from the spatial residual. Candidate, full-frame qualification, rigid edit
+and learning stages were ineligible after the point-source mechanism result.</p>
+</section>
+<section class="page">
+<h2>Historical BMW27 component ownership</h2>
+<figure><a href="bmw_historical_components.png"><img src="bmw_historical_components.png" alt="Density and structure are visible in the actual historical headlight crop. LOW is shown separately from HIGH. The display comes from the WL118E raw frames."></a><figcaption>Density and structure are visible in the actual historical headlight crop. LOW is shown separately from HIGH. The display comes from the WL118E raw frames.</figcaption></figure>
+<p>Physical RGB energy share in this crop is 86.2% E1, 1.4% E2 and 12.5% HIGH.
+The physical HIGH column contains concentrated headlight structure even though E1 supplies most of the crop's RGB energy.</p>
+<figure><a href="bmw_historical_high.png"><img src="bmw_historical_high.png" alt="The HIGH-only exposure makes the missing reflected structure and its spatial extent visible in the historical native and 2×2 oracles. Both residuals use the same display scale."></a><figcaption>The HIGH-only exposure makes the missing reflected structure and its spatial extent visible in the historical native and 2×2 oracles. Both residuals use the same display scale.</figcaption></figure>
+</section>
+<section class="page">
+<h2>Historical planar checker reflection</h2>
+<figure><a href="planar_historical_components.png"><img src="planar_historical_components.png" alt="WL93E retained textured checker. The .01 GGX physical E2 has clearly defined edges. The later-event images lack independent HIGH qualification. Frozen ECRO is the S1 historical arm."></a><figcaption>WL93E retained textured checker. The .01 GGX physical E2 has clearly defined edges. The later-event images lack independent HIGH qualification. Frozen ECRO is the S1 historical arm.</figcaption></figure>
+<p>On the archived reflection ROI, G010 E2 carries 71.9% of physical RGB energy.
+Its physical checker contrast is 0.450, versus
+0.287 for the original S1 reference. This comparison uses the uniform
+reference for each material. E2's structural qualification and HIGH's independent precision are separate.</p>
+<h2>Evidence</h2><ul><li><a href="decision.json">decision.json</a></li>
+<li><a href="point_analysis.json">point_analysis.json</a></li>
+<li><a href="native_analysis.json">native_analysis.json</a></li>
+<li><a href="point_witnesses.npz">point_witnesses.npz</a></li>
+<li><a href="native_witnesses.npz">native_witnesses.npz</a></li>
+<li><a href="native_path_audit.json">native_path_audit.json</a></li>
+<li><a href="visual_review.json">visual_review.json</a></li>
+<li><a href="contract.json">contract.json</a></li>
+<li><a href="resource_and_provenance.json">resource_and_provenance.json</a></li>
+<li><a href="authentication.json">authentication.json</a></li>
+<li><a href="manifest.json">manifest.json</a></li></ul>
+<p><a href="../../docs/worklogs/118H_WORKLOG_SURFACE_ADDRESS_DISAMBIGUATION.md">Worklog and verdicts</a> ·
+<a href="../118G/index.html">Historical WL118G review</a></p>
+</section></html>

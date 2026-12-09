@@ -1,0 +1,128 @@
+{
+  "point": {
+    "views": [
+      {
+        "view": 3,
+        "historical": 6,
+        "crop_xyxy": [
+          0,
+          19,
+          112,
+          82
+        ]
+      },
+      {
+        "view": 4,
+        "historical": 7,
+        "crop_xyxy": [
+          30,
+          15,
+          142,
+          78
+        ]
+      }
+    ],
+    "rgb_asinh_white": 0.003531369130846665,
+    "signed_rgb_asinh_limit": 0.005227526018189437,
+    "checkpoint_sha256": "bb53c537021d20e1c65917733ce17e5d2306b5f26469161521088d41ccb92104"
+  },
+  "native": {
+    "audit_sha256": "acb2186df1ce4556a8454f5e64da57198c2d6aa46a859f77325546608d83bbe4",
+    "emitter_pdf": 0.09549247473478317,
+    "event": 6,
+    "old_max": 3808.025146484375,
+    "new_max": 8.172101244330406
+  },
+  "historical_bmw": {
+    "raw_path": "evaluation/118E/bmw_candidate_raw_buffers.npz",
+    "raw_sha256": "d1739629c16fde3457deaa5f3c0c9b1c25d837b5bd79ec584eca0d42fb28350a",
+    "camera_metadata_sha256": "0a05cad24857b8e4442404be2fb7e46e2b51543e357afbdfced210892132ed87",
+    "pose_matches": {
+      "0": 4,
+      "3": 6,
+      "4": 7
+    },
+    "scene_xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e",
+    "crop_xyxy": [
+      30,
+      15,
+      142,
+      78
+    ],
+    "view": 7,
+    "rgb_shares": {
+      "physical": [
+        0.8615695375878425,
+        0.013562155272222761,
+        0.12486830713993467
+      ],
+      "native": [
+        0.9076658902349489,
+        0.016488368465724063,
+        0.07584574129932704
+      ],
+      "historical_2x2": [
+        0.9013391079417009,
+        0.016373438160668212,
+        0.08228745389763097
+      ]
+    },
+    "asinh_white": 1.4226552248001099,
+    "high_asinh_white": 0.08729740977287292,
+    "high_absolute_error_white": 0.07626959681510925
+  },
+  "historical_planar": {
+    "sources_sha256": {
+      "results\\ecro_nearmirror93e\\results\\maps_1024.npz": "b54b3ec9e28e42d853d803fb1d2eb207568ac326fd7035b61cca7c6998a94639",
+      "results\\ecro_nearmirror93e\\results\\renders\\G010_bx38_1024_931500.npz": "66da655193b6aaa4f8c9fabc4e1760696eef5f0e784ed9d05dfb3bb6752f234a",
+      "results\\ecro_nearmirror93e\\results\\renders\\G010_bx38_1024_931501.npz": "f596180501954d51b05e4c5da615b2a8c9795bbe7989df68201a73908ae10837",
+      "results\\ecro_nearmirror93e\\results\\renders\\G010_none_1024_931500.npz": "684409dc9b6319e5bce53c773e310f6ff0789110833252862a76849e73b9932a",
+      "results\\ecro_nearmirror93e\\results\\renders\\G010_none_1024_931501.npz": "6c230ede69490066cd24b2dcab874e2a13da26dfc1bab2e7d86f8846ef96ec0e",
+      "results\\ecro_nearmirror93e\\results\\renders\\S1_bx38_1024_931500.npz": "b52108d8e556b98bb727ce6b7c4b215842323a77515e8fc86057c38ed47a38be",
+      "results\\ecro_nearmirror93e\\results\\renders\\S1_bx38_1024_931501.npz": "362a51a73388323ab28f71814b72c322d4aba77ee036b779e40adeecf908724f",
+      "results\\ecro_nearmirror93e\\results\\renders\\S1_none_1024_931500.npz": "d2259a57156d31bb9b174a6b8ba5aea7bfbfd494a8435927cbd507246dcddb12",
+      "results\\ecro_nearmirror93e\\results\\renders\\S1_none_1024_931501.npz": "4b54bc5b75f981580d9ccfe9328f701d8c6c5ff219be675de4b788d7561bcf31",
+      "results\\ecro_nearmirror93e\\results\\renders\\ECRO8602_bx38_1024_931500.npz": "866f404fdb6ae3b6337a8efc3829c9806e5e1ac0805be52171cf769055488400",
+      "results\\ecro_nearmirror93e\\results\\renders\\ECRO8602_bx38_1024_931501.npz": "21c5c3653796df1d9ee34b92ea0da053b75ef7f4205c00cc030e57cbbbb363f1"
+    },
+    "crop_xyxy": [
+      0,
+      195,
+      421,
+      811
+    ],
+    "event_scope": "1, 2, 3\u20136",
+    "raw_resolution": 1024,
+    "replicas": [
+      931500,
+      931501
+    ],
+    "asinh_white": 5.721673488616943,
+    "qualified": "G010 E2 reflection only",
+    "regions": {
+      "G010": {
+        "rgb_shares": [
+          0.0009553154946794826,
+          0.7191266313859594,
+          0.279918053119361
+        ],
+        "physical_E2_checker_contrast": 0.4498449717986611
+      },
+      "S1": {
+        "rgb_shares": [
+          0.007902362736693497,
+          0.6622655027911863,
+          0.3298321344721202
+        ],
+        "physical_E2_checker_contrast": 0.28746213129934295
+      },
+      "ECRO8602": {
+        "rgb_shares": [
+          0.00797781954021435,
+          0.6686055651437971,
+          0.3234166153159886
+        ]
+      }
+    }
+  }
+}
