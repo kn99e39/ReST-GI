@@ -1,0 +1,12 @@
+{
+  "batch": "WL118I",
+  "base": "618d5804",
+  "scope": "Keep inherited BMW27 geometry, HIGH events 3–96, LOW 1–2, parent coupling and the sealed final dataset. Only diagnose local response representation.",
+  "A1": "Authenticate the WL118F/G/H BMW27 witnesses. Keep all 1,344 H survey positions and the original 384+384 independent principal/other-headlight evaluation positions. Development yaw 0/±4 degrees; evaluation yaw ±8/±12 degrees. Point and native lights share those addresses; neither is selected from new radiance.",
+  "A2": {
+    "constant_fit": "Fit independent nonnegative per-channel weighted least-squares constants per retained 8x8 key, using only each original development replica. Weights are inverse inclusion times squared first-hit throughput; use it only where that key exists on evaluation. Report reference-energy coverage and matched support baselines for both Qbin and Qexact. Camera-fitted oracle control only.",
+    "layer_control": "Keep the exact 8x8 tangential address. Split only its diagnostic depth coordinate at the midpoint of the geometry-derived original parent bounds along the omitted axis. Check actual collision separation and repeat development-only constant fit on the paired evaluation support. Report surveyed-row costs and the all-occupied-cell worst case. Never qualify extrapolation from sparse or precision-unqualified support.",
+    "precision": "Use independent cross-replica products; require both estimated RMS noise terms <=15% and >=70% reference-energy support for a primary cohort claim. Smaller supported sets may inform design without providing a population bound."
+  },
+  "A3": "Choose and freeze one nonnegative partition-of-unity local basis, with fixed geometry coordinates and source-linear coefficient construction, after A1–A2 and before producing its transport evidence. Use only LabServer69 for scientific tracing. Freeze the existing physical gates and Stage B stop, and keep HIGH qualification distinct from historical E2 reflection."
+}
