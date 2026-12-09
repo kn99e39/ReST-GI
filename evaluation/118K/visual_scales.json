@@ -1,0 +1,92 @@
+{
+  "original_cam00": {
+    "total_white": 2.682809829711914,
+    "high_white": 0.05988692492246628,
+    "signed_sum_limit": 0.03417567163705826,
+    "uncertainty_white": 0.002926521934568882,
+    "detail_region": "wheel_rims",
+    "crop_xyxy": [
+      29,
+      88,
+      588,
+      322
+    ],
+    "crop_high_white": 0.03637334704399109,
+    "crop_signed_limit": 0.046815671026706696
+  },
+  "opaque_cam00": {
+    "total_white": 2.682809829711914,
+    "high_white": 0.05988692492246628,
+    "signed_sum_limit": 0.06513047218322754,
+    "uncertainty_white": 0.004519414622336626,
+    "detail_region": "wheel_rims",
+    "crop_xyxy": [
+      28,
+      89,
+      588,
+      322
+    ],
+    "crop_high_white": 0.09091029316186905,
+    "crop_signed_limit": 0.1339319348335266
+  },
+  "original_cam02": {
+    "total_white": 1.1218138933181763,
+    "high_white": 0.005750399082899094,
+    "signed_sum_limit": 0.011292645707726479,
+    "uncertainty_white": 0.001471595256589353,
+    "detail_region": "fender_parent_16682",
+    "crop_xyxy": [
+      229,
+      0,
+      611,
+      169
+    ],
+    "crop_high_white": 0.006875783205032349,
+    "crop_signed_limit": 0.04902263730764389
+  },
+  "opaque_cam02": {
+    "total_white": 1.1218138933181763,
+    "high_white": 0.005750399082899094,
+    "signed_sum_limit": 0.01144594419747591,
+    "uncertainty_white": 0.0015527686337009072,
+    "detail_region": "fender_parent_16682",
+    "crop_xyxy": [
+      229,
+      0,
+      611,
+      169
+    ],
+    "crop_high_white": 0.006952479016035795,
+    "crop_signed_limit": 0.050986941903829575
+  },
+  "original_cam03": {
+    "total_white": 0.6804470419883728,
+    "high_white": 0.03789468854665756,
+    "signed_sum_limit": 0.03204605355858803,
+    "uncertainty_white": 0.003356226487085223,
+    "detail_region": "rear_diffuser_exhaust",
+    "crop_xyxy": [
+      0,
+      133,
+      450,
+      347
+    ],
+    "crop_high_white": 0.03185848146677017,
+    "crop_signed_limit": 0.03691045939922333
+  },
+  "opaque_cam03": {
+    "total_white": 0.6804470419883728,
+    "high_white": 0.03789468854665756,
+    "signed_sum_limit": 0.035352062433958054,
+    "uncertainty_white": 0.0033401011023670435,
+    "detail_region": "rear_diffuser_exhaust",
+    "crop_xyxy": [
+      0,
+      133,
+      450,
+      347
+    ],
+    "crop_high_white": 0.031956396996974945,
+    "crop_signed_limit": 0.04132963344454765
+  }
+}

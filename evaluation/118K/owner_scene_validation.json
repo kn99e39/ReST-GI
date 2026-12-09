@@ -1,0 +1,618 @@
+{
+  "passed": true,
+  "original_path": "/home/nd/bmw27_scenes/scene_v2_original/scene_bmw118b.xml",
+  "opaque_path": "/home/nd/bmw27_scenes/scene_v2_noglass/scene_bmw27_noglass.xml",
+  "camera_path": "/home/nd/bmw27_scenes/scene_v2_original/export_bmw118b.json",
+  "original_xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e",
+  "opaque_xml_sha256": "02ed7cfce75b6611b84d9ca7f3dfee712aacd0d2d194f38cda973e1fb52c1ccb",
+  "cameras_sha256": "b9bb83343d2df203f3871943d333c0f8c901481587bb1236238490d1a9b40a5e",
+  "owner_manifest_sha256": "c87de23b7151c16e4e99a03c36c64c7d4d6f44cbc5e229b7efca7d03030b7e7e",
+  "owner_manifest": {
+    "source_dir": "scene_v2_original",
+    "source_xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e",
+    "rule": "remove every shape whose BSDF is or wraps dielectric/roughdielectric/thindielectric (TransGI remove_dielectrics)",
+    "removed_shapes": [
+      "Window__00__Glass",
+      "Window__01__Glass",
+      "lightsGlass__00__HeadlightGlass",
+      "lightsGlass__01__HeadlightGlass",
+      "lightsInterior2__00__HeadlightMatte",
+      "lightsInterior2__01__HeadlightMatte",
+      "lightsLid__00__HeadlightMatte",
+      "lightsLid__01__HeadlightMatte"
+    ],
+    "n_shapes_source": 142,
+    "n_shapes_out": 134,
+    "out_xml_sha256": "02ed7cfce75b6611b84d9ca7f3dfee712aacd0d2d194f38cda973e1fb52c1ccb"
+  },
+  "owner_builder_sha256": "f1ed4b7f9513424a9eaec37a1e56ff9bac397126012a79eb4837d2893e6f11c4",
+  "original_shape_count": 142,
+  "opaque_shape_count": 134,
+  "original_patches": 20911,
+  "opaque_patches": 19882,
+  "original_triangles": 682552,
+  "opaque_triangles": 668904,
+  "retained_shape_order": [
+    "Cube__00__Material",
+    "Cube__01__Material",
+    "Cube__02__Material",
+    "Cube__03__Material",
+    "Cube__04__Material",
+    "Cube__05__Material",
+    "Cube__06__Material",
+    "Cube__07__Material",
+    "Floor__00__Floor",
+    "Interior__00__Interior",
+    "Interior__01__Interior",
+    "Light__00__Emit",
+    "LowerIntake__00__MatteBlack",
+    "LowerIntake__01__MatteBlack",
+    "MStreak__00__Chrome",
+    "MStreak__01__Chrome",
+    "Platform__00__Interior",
+    "Platform__01__Interior",
+    "RoundelBack__00__BMWBlack",
+    "RoundelBack__00__BMWBlue",
+    "RoundelBack__00__BMWSilver",
+    "RoundelBack__00__BMWWhite",
+    "RoundelBack__01__BMWBlack",
+    "RoundelBack__01__BMWBlue",
+    "RoundelBack__01__BMWSilver",
+    "RoundelBack__01__BMWWhite",
+    "RoundelFront__00__BMWBlack",
+    "RoundelFront__00__BMWBlue",
+    "RoundelFront__00__BMWSilver",
+    "RoundelFront__00__BMWWhite",
+    "RoundelFront__01__BMWBlack",
+    "RoundelFront__01__BMWBlue",
+    "RoundelFront__01__BMWSilver",
+    "RoundelFront__01__BMWWhite",
+    "SideMirror__00__Chrome",
+    "SideMirror__01__Chrome",
+    "TireBolts__00__ChromeMatte",
+    "TireBolts__01__ChromeMatte",
+    "TireBolts__02__ChromeMatte",
+    "TireBolts__03__ChromeMatte",
+    "TireBolts__04__ChromeMatte",
+    "TireBolts__05__ChromeMatte",
+    "TireBolts__06__ChromeMatte",
+    "TireBolts__07__ChromeMatte",
+    "TireRim__00__ChromeMatte",
+    "TireRim__01__ChromeMatte",
+    "TireRim__02__ChromeMatte",
+    "TireRim__03__ChromeMatte",
+    "TireRim__04__ChromeMatte",
+    "TireRim__05__ChromeMatte",
+    "TireRim__06__ChromeMatte",
+    "TireRim__07__ChromeMatte",
+    "TireRoundel__00__BMWBlack",
+    "TireRoundel__00__BMWBlue",
+    "TireRoundel__00__BMWSilver",
+    "TireRoundel__00__BMWWhite",
+    "TireRoundel__01__BMWBlack",
+    "TireRoundel__01__BMWBlue",
+    "TireRoundel__01__BMWSilver",
+    "TireRoundel__01__BMWWhite",
+    "TireRoundel__02__BMWBlack",
+    "TireRoundel__02__BMWBlue",
+    "TireRoundel__02__BMWSilver",
+    "TireRoundel__02__BMWWhite",
+    "TireRoundel__03__BMWBlack",
+    "TireRoundel__03__BMWBlue",
+    "TireRoundel__03__BMWSilver",
+    "TireRoundel__03__BMWWhite",
+    "TireRoundel__04__BMWBlack",
+    "TireRoundel__04__BMWBlue",
+    "TireRoundel__04__BMWSilver",
+    "TireRoundel__04__BMWWhite",
+    "TireRoundel__05__BMWBlack",
+    "TireRoundel__05__BMWBlue",
+    "TireRoundel__05__BMWSilver",
+    "TireRoundel__05__BMWWhite",
+    "TireRoundel__06__BMWBlack",
+    "TireRoundel__06__BMWBlue",
+    "TireRoundel__06__BMWSilver",
+    "TireRoundel__06__BMWWhite",
+    "TireRoundel__07__BMWBlack",
+    "TireRoundel__07__BMWBlue",
+    "TireRoundel__07__BMWSilver",
+    "TireRoundel__07__BMWWhite",
+    "TireRubber__00__TireRubber",
+    "TireRubber__01__TireRubber",
+    "TireRubber__02__TireRubber",
+    "TireRubber__03__TireRubber",
+    "TireRubber__04__TireRubber",
+    "TireRubber__05__TireRubber",
+    "TireRubber__06__TireRubber",
+    "TireRubber__07__TireRubber",
+    "brakeAssembly__00__Brake",
+    "brakeAssembly__01__Brake",
+    "brakeAssembly__02__Brake",
+    "brakeAssembly__03__Brake",
+    "brakeAssembly__04__Brake",
+    "brakeAssembly__05__Brake",
+    "brakeAssembly__06__Brake",
+    "brakeAssembly__07__Brake",
+    "carShell_001__00__MatteBlack",
+    "carShell_001__01__MatteBlack",
+    "carShell__00__CarShellNew",
+    "carShell__01__CarShellNew",
+    "exhaust__00__Chrome",
+    "exhaust__01__Chrome",
+    "kidneyBars__00__BlackPlastic",
+    "kidneyBars__01__BlackPlastic",
+    "kidneyChrome__00__Chrome",
+    "kidneyChrome__01__Chrome",
+    "lightsAngelEyes__00__HeadLightAngelEye",
+    "lightsAngelEyes__01__HeadLightAngelEye",
+    "lightsBulb__00__HeadLightGlass",
+    "lightsBulb__01__HeadLightGlass",
+    "lightsInterior__00__HeadlightChrome",
+    "lightsInterior__01__HeadlightChrome",
+    "lightsOutline__00__HeadlightChrome",
+    "lightsOutline__01__HeadlightChrome",
+    "lightsReflector__00__HeadlightChrome",
+    "lightsReflector__01__HeadlightChrome",
+    "lightsSeparator__00__ChromeMatte",
+    "lightsSeparator__01__ChromeMatte",
+    "lowerIntake__00__MatteBlack",
+    "lowerIntake__01__MatteBlack",
+    "plate__00__MatteBlack",
+    "plate__00__Plate",
+    "plate__01__MatteBlack",
+    "plate__01__Plate",
+    "rearDiffuser__00__BlackPlastic",
+    "rearDiffuser__01__BlackPlastic",
+    "taillight__00__Tailight",
+    "taillight__01__Tailight",
+    "trimming__00__BlackPlastic",
+    "trimming__01__BlackPlastic"
+  ],
+  "retained_mesh_sha256": {
+    "meshes/Cube__00__Material.ply": "f2ac631a9626036aa444ccfba65528ac1e99d5026051438e85f45ac630326922",
+    "meshes/Cube__01__Material.ply": "8606dc3bde0d1af6ef550e874e1ba7c1976fd4f6d1e25f1bb7f9c32a441749bd",
+    "meshes/Cube__02__Material.ply": "94cacda3225202d755a64e6799b171ba86b7027fb2b8b52165c6f72993632fa2",
+    "meshes/Cube__03__Material.ply": "84dae6efc6758f7799792180c522fc11b0ff3ff83b8196b496075f7d001f02bf",
+    "meshes/Cube__04__Material.ply": "e3ddc1097d30c74c46b0f09373f72ac42d627605eaa85731d1e814b134490500",
+    "meshes/Cube__05__Material.ply": "e39ec4c5ae72ab817ea0cf420718962dccf3c97582619c052b57ed6d5d05344d",
+    "meshes/Cube__06__Material.ply": "3ec08258ea76d1314d6e5b82538781b926e9966cafc6b418d4765f9505002a68",
+    "meshes/Cube__07__Material.ply": "81e65260eccb3d58243407c4f7f5d7f7e579307c01af9322f5716abb667758b7",
+    "meshes/Floor__00__Floor.ply": "7c4c22c7806b724ce2b80a670f8fe8d380ef2e82d1991f7478d203bca11f0be3",
+    "meshes/Interior__00__Interior.ply": "5edfc2a6441e2e6266bf891d49c79f0a923c5b04ae5ed16bd0712230b624cbc9",
+    "meshes/Interior__01__Interior.ply": "eaa780e3fae21f3f317e9552eef8d3e9893cef338bf626aa40227ace56afc6d1",
+    "meshes/Light__00__Emit.ply": "f7d386b33032a7c215b4d225cb63f4125c176772f4f8be04b92168de3e4a82e8",
+    "meshes/LowerIntake__00__MatteBlack.ply": "33d86f16e79d98213f52f92e6be15422fae0d01c0f27ae90536238433201b1cd",
+    "meshes/LowerIntake__01__MatteBlack.ply": "8550955ce79fe6aa40285b8861a4f139f311b2824c9a2ffd262de0ecca1d6834",
+    "meshes/MStreak__00__Chrome.ply": "5ca1f0c67ef77b53c9296fa044d6e88215e5880c91f64f62f9ec84c65c307ef9",
+    "meshes/MStreak__01__Chrome.ply": "1536047a58b45d98a135f8c0bf34c1091607d242ae03f8b950a2b6c422d24b16",
+    "meshes/Platform__00__Interior.ply": "5149e9b4611076fc50ca891bc805a904af407d144930fb7c22e087e5b83d0138",
+    "meshes/Platform__01__Interior.ply": "69d2df8f9c1d991dcfefc3911a8b1cb484d6e314b779b364b45b718985329f71",
+    "meshes/RoundelBack__00__BMWBlack.ply": "8d5d86e33521b65076f2ac69e874de60dbd9c482fc6cde8d4be709a97c20b038",
+    "meshes/RoundelBack__00__BMWBlue.ply": "6e50a9173eabccb98b42fac99665f934bc239a424d87450c678556755419817a",
+    "meshes/RoundelBack__00__BMWSilver.ply": "dd3f55d28520e326aa0fc2623625a7d204e05d6fc0527cefb5cbda082dc04e69",
+    "meshes/RoundelBack__00__BMWWhite.ply": "3056103c0f0d21d2cc418b3b13100eee28bfd4a7af77cec6fc05c612460d49f9",
+    "meshes/RoundelBack__01__BMWBlack.ply": "6e238c0efd7dc7f5fb643ed178d4b1f72146891242b7fc567fb2cf0090a12b66",
+    "meshes/RoundelBack__01__BMWBlue.ply": "7297c59e137daa1765426a3de7af00037a758badf586f0cdb152826da35cf246",
+    "meshes/RoundelBack__01__BMWSilver.ply": "ee0ee4668ef666e6924bffb558acd9db280120571eaccb33ff7475d755db02b5",
+    "meshes/RoundelBack__01__BMWWhite.ply": "f5cc39b0f78be6d273531df7e5c4b5ebc2a9157d98a586a53cdd98ccd869fce5",
+    "meshes/RoundelFront__00__BMWBlack.ply": "558f5530095ff98541bdb77d9457d8f1e6061d04e8e2735f42f3568915947760",
+    "meshes/RoundelFront__00__BMWBlue.ply": "492fd3be76c341ddee0885c87a500fffb53cdc1177e0bbda6cd3c2bb1389e170",
+    "meshes/RoundelFront__00__BMWSilver.ply": "1d34ea6d01460964c593ed89a2fe23dcaa9ff24664c537f0ad3379af85336188",
+    "meshes/RoundelFront__00__BMWWhite.ply": "9cecef75c61b9b75bfc169f2d17293e8e1edc31afd95a7429d2e0dc6fbf89ea7",
+    "meshes/RoundelFront__01__BMWBlack.ply": "19b308b8f51cd4db54fe6bd5cc37d932cf17163a764023cd5105e2de4797cd9f",
+    "meshes/RoundelFront__01__BMWBlue.ply": "a5db32d4d0edf3bd7a66b029d05e94f5e4414a9683e85cc095d6e588b103c80c",
+    "meshes/RoundelFront__01__BMWSilver.ply": "af867c9bcb451006b2525db7f2d617377dce747291d8f6d490f017f493b750d0",
+    "meshes/RoundelFront__01__BMWWhite.ply": "f4a2477fc943760fc9256c769570752c349ab132c5d977318480224b1f76ed22",
+    "meshes/SideMirror__00__Chrome.ply": "be4bb54708f627ed6a5757af3dbd1cae85afc0cbe93f05efdcc0cc557080037f",
+    "meshes/SideMirror__01__Chrome.ply": "14cc4e28e5086d017d053001ffdd5e7c219485309a06bcbd5ff2bcf015669b03",
+    "meshes/TireBolts__00__ChromeMatte.ply": "9a68f867a71feb0ebe94ebf5b892275c1a0ba700488d9d22a34b4ac55a6f4b11",
+    "meshes/TireBolts__01__ChromeMatte.ply": "5ebeb9be5a6a2c6fc313396a253e104ff0dce82014ffa005aeba54d3db78c2b3",
+    "meshes/TireBolts__02__ChromeMatte.ply": "8551c26a89bd7f4095b359d2c7d1b768459fab9bdf037a1826b6d2772f8867ce",
+    "meshes/TireBolts__03__ChromeMatte.ply": "17b330c55cb399fb82c96745546a781e39958d9231306f1af8d63a9602f628e5",
+    "meshes/TireBolts__04__ChromeMatte.ply": "aba9df9474ce32ef4325fe3654091ac4a4a33bac5c15f74b8af724fa5cc40261",
+    "meshes/TireBolts__05__ChromeMatte.ply": "17beb961f438c030b1a1e1d214b1f4a17c74c3968c67b1d962eb6f9113e4879e",
+    "meshes/TireBolts__06__ChromeMatte.ply": "3c505286ae59f01e11f5012d6cd4e9500c2493806212fe8a19fa6ddd20b7d4d5",
+    "meshes/TireBolts__07__ChromeMatte.ply": "df75bd595946c40f775c3952a1ad25c659a1d90713fe77f0e0c11fe2dac660e9",
+    "meshes/TireRim__00__ChromeMatte.ply": "4a679cc9b2dbf59f15fa76b199372dfa861ae5eda837d4d3c66f0b138aff4d77",
+    "meshes/TireRim__01__ChromeMatte.ply": "cde44c39ad3d3bf1d5fd4a34cbaa82b00aeacf567703a6b99e0ca1940826119a",
+    "meshes/TireRim__02__ChromeMatte.ply": "14eecfc3ebaa6e4277ddf3b14c2112f960f696c3fa31a0a75af182f6bd81eb9c",
+    "meshes/TireRim__03__ChromeMatte.ply": "229cc0a7f639de027baee3daf3fcdce2d678111fe9a737c968c2bef69fc1bca7",
+    "meshes/TireRim__04__ChromeMatte.ply": "648636cfbfd5669e8b971c3bf2df6eb23125b553580f1b196d591d7571194a02",
+    "meshes/TireRim__05__ChromeMatte.ply": "72f5caccb82a3a681f36fdf4806f8a5473be7e7fc2e76f503fae09d0ba4f758d",
+    "meshes/TireRim__06__ChromeMatte.ply": "c209640181c85e2e2275a60c21d7fb79a854ef156881995e53345c23d26005f9",
+    "meshes/TireRim__07__ChromeMatte.ply": "e16c2639eae95053ea33a5a5872fdd3169f45e9e994be938bc24f98123fee2dc",
+    "meshes/TireRoundel__00__BMWBlack.ply": "a89701bd37fd2b05bcc2c23277a782f48474520c494e0b5945a4321c39093cdb",
+    "meshes/TireRoundel__00__BMWBlue.ply": "559be0ce487ef1dc327fbd99d8f150e131b66075ed5564d683a0e4d3bf6fdce6",
+    "meshes/TireRoundel__00__BMWSilver.ply": "2334bc809683cbedb5466adba86de8cbd52457b75469ae9d323d2806875c5946",
+    "meshes/TireRoundel__00__BMWWhite.ply": "526b3575ed35c3bcdfe05a178e8fc3e404e007c9be06eb5903c6a053d94745ae",
+    "meshes/TireRoundel__01__BMWBlack.ply": "2e1ae583e2c332fbaac4cdc9a3a492dfdb8a0cd372cbcd2ec57e03dcba70d511",
+    "meshes/TireRoundel__01__BMWBlue.ply": "33a9ec0bc9ebed937e9c35dd16dc9a1cf48b290a93ce38d853ab065788c80e55",
+    "meshes/TireRoundel__01__BMWSilver.ply": "5cd67877eeaee1be9778391bf03784a0cd11d48e97b3af44bfe2bbfd4d1dc5ab",
+    "meshes/TireRoundel__01__BMWWhite.ply": "bb306e598935ae3a8d147ccfe02cc9232127a326bb4e962e9a4790694e909f8d",
+    "meshes/TireRoundel__02__BMWBlack.ply": "202a3d7b003810ce38138ffeb789bf525ca2ff4bcb9fc78e4f491d2a59c90a38",
+    "meshes/TireRoundel__02__BMWBlue.ply": "68d18a5e94ac6bc343b44d48da134470053bcb8f62624b4095afc3f1e23f0a05",
+    "meshes/TireRoundel__02__BMWSilver.ply": "2482e8e77a0e4a851350814e29d52d6b10be67957a8f3e5c1672ce797a37ce6e",
+    "meshes/TireRoundel__02__BMWWhite.ply": "7d89e13968c3c80201d94f9666b435b4f9e2bca84dcf6cd20655b0a361fa465c",
+    "meshes/TireRoundel__03__BMWBlack.ply": "5e446479a7e0886260e2781c4b1059d882e617915be5d6bd488d0e1c4e7c75f6",
+    "meshes/TireRoundel__03__BMWBlue.ply": "7ca902171a4dc1629845183445b35070361336fc503655da7f739534881e072a",
+    "meshes/TireRoundel__03__BMWSilver.ply": "5370541a2da4dacd19fcadae6cc66d17f774a4444abe21d8666b2dfb6a61145c",
+    "meshes/TireRoundel__03__BMWWhite.ply": "306ac848482cafdefec7d14fead5c6891676d6ea7dcabc0f6fdc09cf15b3adb0",
+    "meshes/TireRoundel__04__BMWBlack.ply": "393d0a59ae7c705dde35b4a552cca453313fa1d8d9ff0732b509b8c13f8f1d15",
+    "meshes/TireRoundel__04__BMWBlue.ply": "9413f93c0e623d460a292cb0597c24e406ac13039b23e60b3a708b8ace81fd7e",
+    "meshes/TireRoundel__04__BMWSilver.ply": "a6541dbe050dc38b3cb3b3ed172dcc28952037b66fb53a37d6c3426c8f5a9c2f",
+    "meshes/TireRoundel__04__BMWWhite.ply": "cfab0fc77cf6f008582b1982c98925538cb878d2ea10157af98a7d8f91f5fdfb",
+    "meshes/TireRoundel__05__BMWBlack.ply": "731ac1caa6900349e0e66ac1f2af6e5bd079f4318d00be20da358067f872ce51",
+    "meshes/TireRoundel__05__BMWBlue.ply": "fbded732fe69e75a3306a19a76781c257cf84a6ec19ec5ce190521c24165f15d",
+    "meshes/TireRoundel__05__BMWSilver.ply": "f30a758a47541d228038ed17137c4e1657462ed11cd1c0dbac6aa4d2674e4e84",
+    "meshes/TireRoundel__05__BMWWhite.ply": "31d8ee3e43cebdc7988531e9d416c1f02579a1c9659b90581ba7a589263ae769",
+    "meshes/TireRoundel__06__BMWBlack.ply": "8048e85508bca9021837505754569f3be89fe43ea8f4658fcfdc5df99556e104",
+    "meshes/TireRoundel__06__BMWBlue.ply": "734070a9fc189145e089189d355de3e37c20f14204ad9ae2e29a600158e49044",
+    "meshes/TireRoundel__06__BMWSilver.ply": "3a6cbf8d69661958a84fb031d27f045a54b43327a80e26fba7e00925dc306d54",
+    "meshes/TireRoundel__06__BMWWhite.ply": "460526fe09b47353c2937e07284d37b6b82afc55a3a2fd5d5fcdbfb11d46d1a5",
+    "meshes/TireRoundel__07__BMWBlack.ply": "feadf52b085567a4c145ad9db36e014c4202da7a1bc9d5a488326a2fbe6136e7",
+    "meshes/TireRoundel__07__BMWBlue.ply": "e09925292b21d81564b6379eab6a00cd037fb180b7408eeba7ed38d3c5147aa5",
+    "meshes/TireRoundel__07__BMWSilver.ply": "8d77107ffbfebeccef590171b483fdc43ca320a876b97b2521e57ba5552199f7",
+    "meshes/TireRoundel__07__BMWWhite.ply": "cb1045700530726fcd32b3366f8f3d45e6a4d80b05edddf3401ed2ac704e5f74",
+    "meshes/TireRubber__00__TireRubber.ply": "dd891813924f7f1cf2e7eb389381445d211f7790935fa9a9ea8b086fd0537083",
+    "meshes/TireRubber__01__TireRubber.ply": "cf5461c7c002239ee57d0e69f198322626e7ce12a9d05c9e862f02c43f15ed0e",
+    "meshes/TireRubber__02__TireRubber.ply": "20db68fcdb52dddf7a933f4d4e1cdc754b41d34d9ff4df297ef1c82937a28ff2",
+    "meshes/TireRubber__03__TireRubber.ply": "685642f106c22305531f42973b79fd05c2665de82fa72291fedcb218fd981c47",
+    "meshes/TireRubber__04__TireRubber.ply": "ff89e02c768665cb6ec75718912afdabab9e8d7b5d4b3f844736604200f1fd5e",
+    "meshes/TireRubber__05__TireRubber.ply": "647470331c80b6b2c904be6b7d549ef5cec63f10a9063cc8605e4a00d837e970",
+    "meshes/TireRubber__06__TireRubber.ply": "d570f1c3c1c03fd97148b2d785400daf993258d160162b8446a33cfdf9b2d02f",
+    "meshes/TireRubber__07__TireRubber.ply": "70e4d1142152d0d0e9acf2efd2c25e3d4f2e8c17ae5c5867f11978ae9a536d30",
+    "meshes/brakeAssembly__00__Brake.ply": "c3baed58abed7c1b35e7a070a58d001cefd7823a133c78afd8945b8bad93f5eb",
+    "meshes/brakeAssembly__01__Brake.ply": "bba193fdc50ad510a59bc2fe62d7fef5123be3117f43dbbbb4494674f0f97f92",
+    "meshes/brakeAssembly__02__Brake.ply": "dc7f798887534ab9b80e36f940698b2cfef691516e7cf1291da853562151b427",
+    "meshes/brakeAssembly__03__Brake.ply": "d1c71abc73deb360666aa8640f2b2a31b25e85453adc9b677327535c5c561b3d",
+    "meshes/brakeAssembly__04__Brake.ply": "1e4e33d280d7d30e216f969defd7b35e63ace56c3c1cc341976ac6b50a8b217f",
+    "meshes/brakeAssembly__05__Brake.ply": "9e96c35f17b7c35334399a4907ab685a5d1bced1d14fcd60112606ddd0bcbeb3",
+    "meshes/brakeAssembly__06__Brake.ply": "bc53b622f9fd538b0ad2ec87d98354098d444764b8ddff46ad10af2e9d1ee235",
+    "meshes/brakeAssembly__07__Brake.ply": "274de02f8e66b4c1e8026656f1b08d36eea058cb6ce55966ae2a2b835d182b00",
+    "meshes/carShell_001__00__MatteBlack.ply": "93a70300656b1f1dcf7dbd22177842f6924cc83a920e2c74a09deef91a1f18b1",
+    "meshes/carShell_001__01__MatteBlack.ply": "3fc0332e77008bb266167a0c0f16025f684bc1cc245271218098be4b3064ce33",
+    "meshes/carShell__00__CarShellNew.ply": "0218fb940aeac8de2cb34a38020dbcecccb4ae091eb4d21dac2068d7471b6515",
+    "meshes/carShell__01__CarShellNew.ply": "a39c1898249f1f2bb682384fcde588d3ff4350759ca8fb30c8ad03d2ecb7c955",
+    "meshes/exhaust__00__Chrome.ply": "e34876e5af573313fc5f124b0b16c8072927516ca866846d0864b906b780f4c3",
+    "meshes/exhaust__01__Chrome.ply": "854db63eed40b68175aa0ab3f467679bdcc9fac471c1d94f55bce7fa89917222",
+    "meshes/kidneyBars__00__BlackPlastic.ply": "36bb12cdd8f7b810d04a8ca4dc862947d5e4d1f91ce02009822b4ac24f81d4f4",
+    "meshes/kidneyBars__01__BlackPlastic.ply": "ae4cf86f14cba5954bc80b39630b2717d502d527f750db532d56736a85542a21",
+    "meshes/kidneyChrome__00__Chrome.ply": "6b04af906462e7d8b879afdc31230f3bfa440121223ba663fb7598f996b15055",
+    "meshes/kidneyChrome__01__Chrome.ply": "953379be0fcafcddf291817035b2ac07cbedc86e44ed5d410a84b86cb241202f",
+    "meshes/lightsAngelEyes__00__HeadLightAngelEye.ply": "6a465380ef86e210b16b24fdf794947b210c031979a23dacc55f574a0d80aafe",
+    "meshes/lightsAngelEyes__01__HeadLightAngelEye.ply": "dac8f1ac3c125f3fdd4132f5c0b9e180760b9dbc9d7fe9bcf8bd5c3b3282d9f5",
+    "meshes/lightsBulb__00__HeadLightGlass.ply": "2c6b2b1f44abe2ec9dae15386e96280f387ad2d746e1be083650bfa13ec4df02",
+    "meshes/lightsBulb__01__HeadLightGlass.ply": "52ec84ca31e6709a814b199a2337bc49da62a969e83bc23528765a55e1734e17",
+    "meshes/lightsInterior__00__HeadlightChrome.ply": "549be2e6162ab44202a5ac082201bee48801999052234891d05067b84623c004",
+    "meshes/lightsInterior__01__HeadlightChrome.ply": "1d2e68f55eef56d30aaf303a4d9f092132cfcd46890b5adb655627a6fbfe293d",
+    "meshes/lightsOutline__00__HeadlightChrome.ply": "56f9e79d3a5bd0c45a79bf582b6e68eb0716717ed603ad871ade3063c12f9589",
+    "meshes/lightsOutline__01__HeadlightChrome.ply": "a79ec149f9f843e48fce9ba49e4a44a434046a9ba5980be34c31cdba9fa7457a",
+    "meshes/lightsReflector__00__HeadlightChrome.ply": "58f14cf40d4472bc8a4b38cc68e1bbb1c21ee43422b0aef8fbb04045cc2f5c4a",
+    "meshes/lightsReflector__01__HeadlightChrome.ply": "51ce2ecb50adffab7b2ecb40d2422184ac4b530db25f0638d35fbdd4dbe86848",
+    "meshes/lightsSeparator__00__ChromeMatte.ply": "7e72c625b016ade0ac82f5ecbeca47f5e82e15d83491133984e58b260dbb70f5",
+    "meshes/lightsSeparator__01__ChromeMatte.ply": "5e4fb6c95ee682e396fc1a25c357990dd79e0ec842a449695e7ebf1bd08b46ff",
+    "meshes/lowerIntake__00__MatteBlack.ply": "33d86f16e79d98213f52f92e6be15422fae0d01c0f27ae90536238433201b1cd",
+    "meshes/lowerIntake__01__MatteBlack.ply": "8550955ce79fe6aa40285b8861a4f139f311b2824c9a2ffd262de0ecca1d6834",
+    "meshes/plate__00__MatteBlack.ply": "46d50134a92b51cb5761fb7efda2ba2f05b07fc9aa52478df331b093eb5c78d8",
+    "meshes/plate__00__Plate.ply": "edc228861b90cbb9d33b82f0f4a326e8d7c0807168aba8bfe6778100052ab3c6",
+    "meshes/plate__01__MatteBlack.ply": "56339730c72f7c0037575dae34177b16dd5bf1f9377e29504a408d624f244950",
+    "meshes/plate__01__Plate.ply": "9439d11241733968456c29829fe18915de60fac6e12cfb462de7f62e997a177f",
+    "meshes/rearDiffuser__00__BlackPlastic.ply": "4dcc04d267d80a163cacaba39818b66134d079dae7af0cd6330002b7cecab16a",
+    "meshes/rearDiffuser__01__BlackPlastic.ply": "80baeda71ea0f18f0a6eec49f0dc4cf9c755aa8f652fe0f9d615bf70f8eadff7",
+    "meshes/taillight__00__Tailight.ply": "62a24bd48f14809ddb1496f19552542c80c4872fed2a491d35beb71da9e65e4c",
+    "meshes/taillight__01__Tailight.ply": "6d91cc14bc59bf4dbea0ee756d8fb1f0bfe2142cc42667d92d50898377d94996",
+    "meshes/trimming__00__BlackPlastic.ply": "1df09c5f45eb49a022b1d9a0b6a051aab2647fcce952d2427f50cb3780c14d8c",
+    "meshes/trimming__01__BlackPlastic.ply": "a39b67cd2f478ec1959b4e794ecb11063d6a9d4708b0f6e76425325cba52a6c6"
+  },
+  "removed": [
+    {
+      "shape": "Window__00__Glass",
+      "bsdf": [
+        "thindielectric"
+      ],
+      "mesh": "meshes/Window__00__Glass.ply",
+      "sha256": "5c25ec2556f67f495a6848d2e0fe95f2916b75f91ce86bede86d3bdc5a3c5604",
+      "bsdf_xml": [
+        "<bsdf type=\"thindielectric\"><float name=\"int_ior\" value=\"1.45\" /></bsdf>"
+      ],
+      "reason": "Authored BSDF has transmission. Owner removed this complete material-assigned mesh."
+    },
+    {
+      "shape": "Window__01__Glass",
+      "bsdf": [
+        "thindielectric"
+      ],
+      "mesh": "meshes/Window__01__Glass.ply",
+      "sha256": "0f7a75264cfe310eeef8022d9664d80bf9358452b2f36935e00dcecb4040bcdf",
+      "bsdf_xml": [
+        "<bsdf type=\"thindielectric\"><float name=\"int_ior\" value=\"1.45\" /></bsdf>"
+      ],
+      "reason": "Authored BSDF has transmission. Owner removed this complete material-assigned mesh."
+    },
+    {
+      "shape": "lightsGlass__00__HeadlightGlass",
+      "bsdf": [
+        "thindielectric"
+      ],
+      "mesh": "meshes/lightsGlass__00__HeadlightGlass.ply",
+      "sha256": "b5ec0a652b4214f525aa7c65e1d428907b76077ae295d29ad7525e66e9c49506",
+      "bsdf_xml": [
+        "<bsdf type=\"thindielectric\"><float name=\"int_ior\" value=\"1.45\" /></bsdf>"
+      ],
+      "reason": "Authored BSDF has transmission. Owner removed this complete material-assigned mesh."
+    },
+    {
+      "shape": "lightsGlass__01__HeadlightGlass",
+      "bsdf": [
+        "thindielectric"
+      ],
+      "mesh": "meshes/lightsGlass__01__HeadlightGlass.ply",
+      "sha256": "6242107611a752aaa9642889c23c00cca4a064df21e4a1dc4c13c7dde3be85ec",
+      "bsdf_xml": [
+        "<bsdf type=\"thindielectric\"><float name=\"int_ior\" value=\"1.45\" /></bsdf>"
+      ],
+      "reason": "Authored BSDF has transmission. Owner removed this complete material-assigned mesh."
+    },
+    {
+      "shape": "lightsInterior2__00__HeadlightMatte",
+      "bsdf": [
+        "roughdielectric"
+      ],
+      "mesh": "meshes/lightsInterior2__00__HeadlightMatte.ply",
+      "sha256": "a32120d1a7ada5a624140d57c603adf27209362169a364a2303fd167b7d1f3d8",
+      "bsdf_xml": [
+        "<bsdf type=\"roughdielectric\"><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0555545\" /><float name=\"int_ior\" value=\"1.45\" /></bsdf>"
+      ],
+      "reason": "Authored BSDF has transmission. Owner removed this complete material-assigned mesh."
+    },
+    {
+      "shape": "lightsInterior2__01__HeadlightMatte",
+      "bsdf": [
+        "roughdielectric"
+      ],
+      "mesh": "meshes/lightsInterior2__01__HeadlightMatte.ply",
+      "sha256": "4e8ce5daf084bc26569e302ac86067701a1a66ee8a9dfcba83c81bf6d76305bd",
+      "bsdf_xml": [
+        "<bsdf type=\"roughdielectric\"><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0555545\" /><float name=\"int_ior\" value=\"1.45\" /></bsdf>"
+      ],
+      "reason": "Authored BSDF has transmission. Owner removed this complete material-assigned mesh."
+    },
+    {
+      "shape": "lightsLid__00__HeadlightMatte",
+      "bsdf": [
+        "roughdielectric"
+      ],
+      "mesh": "meshes/lightsLid__00__HeadlightMatte.ply",
+      "sha256": "fca99ed0ea03597e8c4bbabb6944c0eadb7b8aa108489e890c7fe54113522532",
+      "bsdf_xml": [
+        "<bsdf type=\"roughdielectric\"><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0555545\" /><float name=\"int_ior\" value=\"1.45\" /></bsdf>"
+      ],
+      "reason": "Authored BSDF has transmission. Owner removed this complete material-assigned mesh."
+    },
+    {
+      "shape": "lightsLid__01__HeadlightMatte",
+      "bsdf": [
+        "roughdielectric"
+      ],
+      "mesh": "meshes/lightsLid__01__HeadlightMatte.ply",
+      "sha256": "3dbf6d524582a40aa63f75ef268c592335bb57108938f6454d10619742dc5519",
+      "bsdf_xml": [
+        "<bsdf type=\"roughdielectric\"><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0555545\" /><float name=\"int_ior\" value=\"1.45\" /></bsdf>"
+      ],
+      "reason": "Authored BSDF has transmission. Owner removed this complete material-assigned mesh."
+    }
+  ],
+  "retained_ambiguous": [
+    {
+      "shape": "Light__00__Emit",
+      "bsdf": [
+        "diffuse"
+      ],
+      "mesh": "meshes/Light__00__Emit.ply",
+      "sha256": "f7d386b33032a7c215b4d225cb63f4125c176772f4f8be04b92168de3e4a82e8",
+      "bsdf_xml": [
+        "<bsdf type=\"diffuse\"><rgb name=\"reflectance\" value=\"0, 0, 0\" /></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsAngelEyes__00__HeadLightAngelEye",
+      "bsdf": [
+        "twosided",
+        "diffuse"
+      ],
+      "mesh": "meshes/lightsAngelEyes__00__HeadLightAngelEye.ply",
+      "sha256": "6a465380ef86e210b16b24fdf794947b210c031979a23dacc55f574a0d80aafe",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"diffuse\"><rgb name=\"reflectance\" value=\"0.536, 0.7372, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsAngelEyes__01__HeadLightAngelEye",
+      "bsdf": [
+        "twosided",
+        "diffuse"
+      ],
+      "mesh": "meshes/lightsAngelEyes__01__HeadLightAngelEye.ply",
+      "sha256": "dac8f1ac3c125f3fdd4132f5c0b9e180760b9dbc9d7fe9bcf8bd5c3b3282d9f5",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"diffuse\"><rgb name=\"reflectance\" value=\"0.536, 0.7372, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsBulb__00__HeadLightGlass",
+      "bsdf": [
+        "twosided",
+        "diffuse"
+      ],
+      "mesh": "meshes/lightsBulb__00__HeadLightGlass.ply",
+      "sha256": "2c6b2b1f44abe2ec9dae15386e96280f387ad2d746e1be083650bfa13ec4df02",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"diffuse\"><rgb name=\"reflectance\" value=\"0.64, 0.7225, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsBulb__01__HeadLightGlass",
+      "bsdf": [
+        "twosided",
+        "diffuse"
+      ],
+      "mesh": "meshes/lightsBulb__01__HeadLightGlass.ply",
+      "sha256": "52ec84ca31e6709a814b199a2337bc49da62a969e83bc23528765a55e1734e17",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"diffuse\"><rgb name=\"reflectance\" value=\"0.64, 0.7225, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsInterior__00__HeadlightChrome",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/lightsInterior__00__HeadlightChrome.ply",
+      "sha256": "549be2e6162ab44202a5ac082201bee48801999052234891d05067b84623c004",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0999824\" /><rgb name=\"specular_reflectance\" value=\"0.8, 0.8, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsInterior__01__HeadlightChrome",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/lightsInterior__01__HeadlightChrome.ply",
+      "sha256": "1d2e68f55eef56d30aaf303a4d9f092132cfcd46890b5adb655627a6fbfe293d",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0999824\" /><rgb name=\"specular_reflectance\" value=\"0.8, 0.8, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsOutline__00__HeadlightChrome",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/lightsOutline__00__HeadlightChrome.ply",
+      "sha256": "56f9e79d3a5bd0c45a79bf582b6e68eb0716717ed603ad871ade3063c12f9589",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0999824\" /><rgb name=\"specular_reflectance\" value=\"0.8, 0.8, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsOutline__01__HeadlightChrome",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/lightsOutline__01__HeadlightChrome.ply",
+      "sha256": "a79ec149f9f843e48fce9ba49e4a44a434046a9ba5980be34c31cdba9fa7457a",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0999824\" /><rgb name=\"specular_reflectance\" value=\"0.8, 0.8, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsReflector__00__HeadlightChrome",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/lightsReflector__00__HeadlightChrome.ply",
+      "sha256": "58f14cf40d4472bc8a4b38cc68e1bbb1c21ee43422b0aef8fbb04045cc2f5c4a",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0999824\" /><rgb name=\"specular_reflectance\" value=\"0.8, 0.8, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsReflector__01__HeadlightChrome",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/lightsReflector__01__HeadlightChrome.ply",
+      "sha256": "51ce2ecb50adffab7b2ecb40d2422184ac4b530db25f0638d35fbdd4dbe86848",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.0999824\" /><rgb name=\"specular_reflectance\" value=\"0.8, 0.8, 0.8\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsSeparator__00__ChromeMatte",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/lightsSeparator__00__ChromeMatte.ply",
+      "sha256": "7e72c625b016ade0ac82f5ecbeca47f5e82e15d83491133984e58b260dbb70f5",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.219905\" /><rgb name=\"specular_reflectance\" value=\"0.26, 0.26, 0.26\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "lightsSeparator__01__ChromeMatte",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/lightsSeparator__01__ChromeMatte.ply",
+      "sha256": "5e4fb6c95ee682e396fc1a25c357990dd79e0ec842a449695e7ebf1bd08b46ff",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.219905\" /><rgb name=\"specular_reflectance\" value=\"0.26, 0.26, 0.26\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "taillight__00__Tailight",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/taillight__00__Tailight.ply",
+      "sha256": "62a24bd48f14809ddb1496f19552542c80c4872fed2a491d35beb71da9e65e4c",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.49999\" /><rgb name=\"specular_reflectance\" value=\"0.58779, 0.31699, 0.27627\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    },
+    {
+      "shape": "taillight__01__Tailight",
+      "bsdf": [
+        "twosided",
+        "roughconductor"
+      ],
+      "mesh": "meshes/taillight__01__Tailight.ply",
+      "sha256": "6d91cc14bc59bf4dbea0ee756d8fb1f0bfe2142cc42667d92d50898377d94996",
+      "bsdf_xml": [
+        "<bsdf type=\"twosided\"><bsdf type=\"roughconductor\"><string name=\"material\" value=\"none\" /><string name=\"distribution\" value=\"beckmann\" /><float name=\"alpha\" value=\"0.49999\" /><rgb name=\"specular_reflectance\" value=\"0.58779, 0.31699, 0.27627\" /></bsdf></bsdf>"
+      ],
+      "reason": "Opaque authored BSDF. Surface and any emitter are preserved."
+    }
+  ],
+  "checked": {
+    "original_export_and_all_meshes_byte_identical_to_legacy": true,
+    "all_retained_XML_elements_equal_in_sequence": true,
+    "all_retained_meshes_byte_identical": true,
+    "cameras_shared": true,
+    "emitter_unchanged": true
+  },
+  "fender": {
+    "original_parent": 16682,
+    "original_slot": 1067650,
+    "event2_shape": "carShell__00__CarShellNew",
+    "opaque_shape_id": 102
+  },
+  "exposure_checks_sha256": {
+    "scene_v2_noglass_check16spp.png": "a82c25478afa19a2eea7f7bfe6f67283b7632f5fe80e648b9a2045708827af53",
+    "scene_v2_original_check16spp.png": "3d1dacaa0218a2046bcae3507a595b9db2e7fc4100d414fb262ad1cad0944c18"
+  }
+}

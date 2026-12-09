@@ -1,0 +1,18 @@
+{
+ "source_dir": "scene_v2_original",
+ "source_xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e",
+ "rule": "remove every shape whose BSDF is or wraps dielectric/roughdielectric/thindielectric (TransGI remove_dielectrics)",
+ "removed_shapes": [
+  "Window__00__Glass",
+  "Window__01__Glass",
+  "lightsGlass__00__HeadlightGlass",
+  "lightsGlass__01__HeadlightGlass",
+  "lightsInterior2__00__HeadlightMatte",
+  "lightsInterior2__01__HeadlightMatte",
+  "lightsLid__00__HeadlightMatte",
+  "lightsLid__01__HeadlightMatte"
+ ],
+ "n_shapes_source": 142,
+ "n_shapes_out": 134,
+ "out_xml_sha256": "02ed7cfce75b6611b84d9ca7f3dfee712aacd0d2d194f38cda973e1fb52c1ccb"
+}

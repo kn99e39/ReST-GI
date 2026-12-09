@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WL118K visual evaluation</title>
+<style>
+@page {size:A4; margin:12mm 13mm}
+*{box-sizing:border-box}
+body{font:15px/1.45 'Segoe UI',sans-serif;color:#172b39;max-width:970px;margin:auto;padding:24px}
+h1{font-size:30px;letter-spacing:-.5px;line-height:1.12;margin:4px 0 8px}
+h2{font-size:19px;margin:15px 0 6px}
+p{margin:0 0 8px}
+.eyebrow{font-size:12px;color:#496377;letter-spacing:.04em}
+.lead{border-left:4px solid #39748a;padding:8px 12px;background:#edf4f7;margin:13px 0}
+figure{margin:10px 0;break-inside:avoid}
+img{display:block;width:100%;height:auto}
+figcaption,.small{font-size:12px;color:#345366;margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin:6px 0}
+td,th{padding:4px;text-align:right;border-bottom:1px solid #d8e3e8}
+td:first-child,th:first-child{text-align:left}thead{background:#edf4f7}
+a{color:#155575}
+@media print{body{padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section+section{break-before:page}}
+</style></head><body><section><p class="eyebrow">ReST-GI · ECRO · LabServer69</p>
+<h1>Camera Balance MIS and opaque BMW27 fidelity</h1>
+<p class="lead">A repeatable native HIGH residual clears the declared uncertainty rule on Cam 00 at 1×1, Cam 00 at 4×4, Cam 00 at 16×16, Cam 02 at 4×4, Cam 02 at 16×16, Cam 03 at 4×4, Cam 03 at 16×16. The report preserves the different transport problems in the original and opaque scenes.</p>
+<h2>Camera estimator qualification</h2>
+<p>The diffuse reference was 0.212548 with Balance MIS and
+0.212350 by independent solid-angle quadrature. The narrow glossy test compared Balance
+MIS with independently sampled NEE and BSDF-only estimators. Directly visible emission, blocked emitters, reciprocal
+PDF measures, strategy accounting and event assignment passed.</p>
+<h2>Independent uncertainty</h2>
+<p>Four physical camera streams estimate reference uncertainty. Four native table replicas crossed with four independent
+camera streams distinguish table estimation and camera readout. Aggregated 4×4 and 16×16 regions preserve signed
+differences before taking absolute error. The architecture assessment uses the opaque-scene contract.</p>
+<h2>Opaque-only comparison</h2>
+<p>8 material-assigned meshes with transmissive BSDFs were removed. The experiment retains the opaque
+reflectors, car, tyres, rims, floor and emitter. Shapes 142→134,
+native patches 20,911→19,882. No remaining material was retuned.</p>
+<h2>Historical Cam 02</h2>
+<p>Against the old NEE reference, the owner-operated run changed HIGH relative L1
+from 7.102 to 0.753. The old reference halves differed by
+0.646; the MIS table halves differed by 0.058.
+The two halves shared camera readout draws.</p>
+<figure><img src="owner_cam02.png" alt="Owner historical physical HIGH and old and MIS native HIGH at Cam02"></figure></section>
+<section><p class="eyebrow">LabServer69 · Owner-prepared assets</p><h1>Opaque-scene visual sanity check</h1>
+<figure><img src="owner_scene_pair.png" alt="Owner renders of original BMW27 and the opaque-only variant"></figure>
+<p>The owner assets preserve all retained XML elements and every retained mesh byte. The headlight covers and windows
+are absent in the opaque scene. The emitter, opaque reflectors, wheel assemblies, paint and floor retain their original
+assignments and geometry. The render streams for the fidelity study both use the authenticated export cameras.</p>
+<p class="small">Owner 16-spp sanity renders provide geometry context. The six independent fidelity comparisons below use
+the separately rendered matched 640×360 data and their own stated HDR exposures.</p>
+<p class="small"><a href="owner_scene_validation.json">Scene and asset audit</a> ·
+<a href="qualification.json">Camera estimator checks</a> ·
+<a href="resource_and_provenance.json">Timing, seeds and reproduction</a></p></section><section><p class="eyebrow">WL118K · Original BMW27</p><h1>Cam 00</h1>
+<p>The original scene retains transmissive parts. Results describe the historical restricted integral. The physical reference uses four independent 1,024-spp streams.</p>
+<figure><img src="original_cam00_match.png" alt="Reference and native TOTAL and HIGH with error maps"></figure>
+<figure><img src="original_cam00_uncertainty.png" alt="Reference, table and readout uncertainty and event components"></figure>
+<p class="small">Absolute and signed errors share scale within this panel. Regions and scales use linear HDR values.</p>
+</section><section><p class="eyebrow">WL118K · Original BMW27 · Cam 00</p><h1>Fidelity and uncertainty by region</h1>
+<table><thead><tr><th>Region</th><th>Scale</th><th>Rel L1</th><th>Bias</th><th>Ref SE</th><th>Table SE</th><th>Readout SE</th><th>Precision / residual</th></tr></thead><tbody><tr><td>full</td><td>1×1</td><td>0.339</td><td>-0.4%</td><td>11.0%</td><td>3.4%</td><td>9.1%</td><td>Unresolved precision</td></tr><tr><td>full</td><td>4×4</td><td>0.258</td><td>-0.4%</td><td>3.0%</td><td>2.9%</td><td>2.5%</td><td>Residual supported</td></tr><tr><td>full</td><td>16×16</td><td>0.206</td><td>-0.4%</td><td>0.9%</td><td>2.2%</td><td>0.8%</td><td>Residual supported</td></tr><tr><td>floor</td><td>16×16</td><td>0.134</td><td>+2.6%</td><td>0.7%</td><td>1.6%</td><td>0.8%</td><td>Residual supported</td></tr><tr><td>painted car shell</td><td>16×16</td><td>0.199</td><td>-7.6%</td><td>1.2%</td><td>1.5%</td><td>1.0%</td><td>Residual supported</td></tr><tr><td>wheel rims</td><td>16×16</td><td>0.163</td><td>-14.2%</td><td>0.9%</td><td>0.9%</td><td>0.5%</td><td>Residual supported</td></tr><tr><td>tyres</td><td>16×16</td><td>0.113</td><td>-7.0%</td><td>6.2%</td><td>1.7%</td><td>4.3%</td><td>Qualified precision</td></tr><tr><td>rear diffuser exhaust</td><td>16×16</td><td>0.216</td><td>+2.4%</td><td>2.6%</td><td>2.0%</td><td>2.1%</td><td>Residual supported</td></tr></tbody></table>
+<figure><img src="original_cam00_detail.png" alt="Matched local physical HIGH, native HIGH and signed residual"></figure>
+<p class="small">SE denotes a spatial L1 norm of the standard-error map divided by reference RGB energy. The decision also
+uses crossed independent residual products, half-stream energy balance and interaction variance. Exploratory material
+masks use explicit shape IDs and camera rays. The primary metrics reproduce from every saved raw replica.</p>
+<p class="small"><a href="original/cam00/metrics.json">Frozen metrics and raw hashes</a> ·
+<a href="original/cam00/exploratory_regions.json">Exact shape masks and exploratory measurements</a></p>
+</section><section><p class="eyebrow">WL118K · Opaque-only BMW27</p><h1>Cam 00</h1>
+<p>The opaque-only scene uses the same camera, emitter, native partition rule and directional bins. The physical reference uses four independent 1,024-spp streams.</p>
+<figure><img src="opaque_cam00_match.png" alt="Reference and native TOTAL and HIGH with error maps"></figure>
+<figure><img src="opaque_cam00_uncertainty.png" alt="Reference, table and readout uncertainty and event components"></figure>
+<p class="small">Absolute and signed errors share scale within this panel. Regions and scales use linear HDR values.</p>
+</section><section><p class="eyebrow">WL118K · Opaque-only BMW27 · Cam 00</p><h1>Fidelity and uncertainty by region</h1>
+<table><thead><tr><th>Region</th><th>Scale</th><th>Rel L1</th><th>Bias</th><th>Ref SE</th><th>Table SE</th><th>Readout SE</th><th>Precision / residual</th></tr></thead><tbody><tr><td>full</td><td>1×1</td><td>0.383</td><td>-17.4%</td><td>9.0%</td><td>2.2%</td><td>6.8%</td><td>Residual supported</td></tr><tr><td>full</td><td>4×4</td><td>0.301</td><td>-17.4%</td><td>2.4%</td><td>1.7%</td><td>1.8%</td><td>Residual supported</td></tr><tr><td>full</td><td>16×16</td><td>0.246</td><td>-17.4%</td><td>0.7%</td><td>1.2%</td><td>0.6%</td><td>Residual supported</td></tr><tr><td>floor</td><td>16×16</td><td>0.168</td><td>-4.7%</td><td>0.8%</td><td>1.6%</td><td>0.8%</td><td>Residual supported</td></tr><tr><td>painted car shell</td><td>16×16</td><td>0.199</td><td>-12.6%</td><td>1.2%</td><td>1.0%</td><td>0.9%</td><td>Residual supported</td></tr><tr><td>wheel rims</td><td>16×16</td><td>0.167</td><td>-15.1%</td><td>0.9%</td><td>0.9%</td><td>0.4%</td><td>Residual supported</td></tr><tr><td>tyres</td><td>16×16</td><td>0.107</td><td>-5.0%</td><td>6.7%</td><td>1.9%</td><td>5.0%</td><td>Qualified precision</td></tr><tr><td>rear diffuser exhaust</td><td>16×16</td><td>0.207</td><td>+7.2%</td><td>2.0%</td><td>2.4%</td><td>1.3%</td><td>Residual supported</td></tr></tbody></table>
+<figure><img src="opaque_cam00_detail.png" alt="Matched local physical HIGH, native HIGH and signed residual"></figure>
+<p class="small">SE denotes a spatial L1 norm of the standard-error map divided by reference RGB energy. The decision also
+uses crossed independent residual products, half-stream energy balance and interaction variance. Exploratory material
+masks use explicit shape IDs and camera rays. The primary metrics reproduce from every saved raw replica.</p>
+<p class="small"><a href="opaque/cam00/metrics.json">Frozen metrics and raw hashes</a> ·
+<a href="opaque/cam00/exploratory_regions.json">Exact shape masks and exploratory measurements</a></p>
+</section><section><p class="eyebrow">WL118K · Original BMW27</p><h1>Cam 02</h1>
+<p>The original scene retains transmissive parts. Results describe the historical restricted integral. The physical reference uses four independent 1,024-spp streams.</p>
+<figure><img src="original_cam02_match.png" alt="Reference and native TOTAL and HIGH with error maps"></figure>
+<figure><img src="original_cam02_uncertainty.png" alt="Reference, table and readout uncertainty and event components"></figure>
+<p class="small">Absolute and signed errors share scale within this panel. Regions and scales use linear HDR values.</p>
+</section><section><p class="eyebrow">WL118K · Original BMW27 · Cam 02</p><h1>Fidelity and uncertainty by region</h1>
+<table><thead><tr><th>Region</th><th>Scale</th><th>Rel L1</th><th>Bias</th><th>Ref SE</th><th>Table SE</th><th>Readout SE</th><th>Precision / residual</th></tr></thead><tbody><tr><td>full</td><td>1×1</td><td>0.404</td><td>-5.2%</td><td>12.5%</td><td>3.2%</td><td>10.3%</td><td>Unresolved precision</td></tr><tr><td>full</td><td>4×4</td><td>0.340</td><td>-5.2%</td><td>3.3%</td><td>2.7%</td><td>2.7%</td><td>Residual supported</td></tr><tr><td>full</td><td>16×16</td><td>0.303</td><td>-5.2%</td><td>0.9%</td><td>2.3%</td><td>0.8%</td><td>Residual supported</td></tr><tr><td>floor</td><td>16×16</td><td>0.180</td><td>+14.1%</td><td>1.1%</td><td>1.4%</td><td>2.7%</td><td>Residual supported</td></tr><tr><td>fender parent 16682</td><td>1×1</td><td>0.862</td><td>+14.9%</td><td>16.9%</td><td>5.4%</td><td>31.9%</td><td>Unresolved precision</td></tr><tr><td>fender parent 16682</td><td>4×4</td><td>0.842</td><td>+14.9%</td><td>13.5%</td><td>5.3%</td><td>25.6%</td><td>Unresolved precision</td></tr><tr><td>fender parent 16682</td><td>16×16</td><td>0.773</td><td>+14.9%</td><td>5.6%</td><td>5.0%</td><td>11.1%</td><td>Unresolved precision</td></tr><tr><td>painted car shell</td><td>16×16</td><td>0.385</td><td>-2.6%</td><td>1.3%</td><td>3.0%</td><td>1.4%</td><td>Residual supported</td></tr><tr><td>wheel rims</td><td>16×16</td><td>0.216</td><td>-13.7%</td><td>0.6%</td><td>1.7%</td><td>0.3%</td><td>Residual supported</td></tr><tr><td>tyres</td><td>16×16</td><td>0.159</td><td>-4.2%</td><td>2.3%</td><td>1.8%</td><td>1.5%</td><td>Residual supported</td></tr></tbody></table>
+<figure><img src="original_cam02_detail.png" alt="Matched local physical HIGH, native HIGH and signed residual"></figure>
+<p class="small">SE denotes a spatial L1 norm of the standard-error map divided by reference RGB energy. The decision also
+uses crossed independent residual products, half-stream energy balance and interaction variance. Exploratory material
+masks use explicit shape IDs and camera rays. The primary metrics reproduce from every saved raw replica.</p>
+<p class="small"><a href="original/cam02/metrics.json">Frozen metrics and raw hashes</a> ·
+<a href="original/cam02/exploratory_regions.json">Exact shape masks and exploratory measurements</a></p>
+</section><section><p class="eyebrow">WL118K · Opaque-only BMW27</p><h1>Cam 02</h1>
+<p>The opaque-only scene uses the same camera, emitter, native partition rule and directional bins. The physical reference uses four independent 1,024-spp streams.</p>
+<figure><img src="opaque_cam02_match.png" alt="Reference and native TOTAL and HIGH with error maps"></figure>
+<figure><img src="opaque_cam02_uncertainty.png" alt="Reference, table and readout uncertainty and event components"></figure>
+<p class="small">Absolute and signed errors share scale within this panel. Regions and scales use linear HDR values.</p>
+</section><section><p class="eyebrow">WL118K · Opaque-only BMW27 · Cam 02</p><h1>Fidelity and uncertainty by region</h1>
+<table><thead><tr><th>Region</th><th>Scale</th><th>Rel L1</th><th>Bias</th><th>Ref SE</th><th>Table SE</th><th>Readout SE</th><th>Precision / residual</th></tr></thead><tbody><tr><td>full</td><td>1×1</td><td>0.408</td><td>-5.0%</td><td>12.6%</td><td>3.3%</td><td>10.5%</td><td>Unresolved precision</td></tr><tr><td>full</td><td>4×4</td><td>0.344</td><td>-5.0%</td><td>3.4%</td><td>2.9%</td><td>2.8%</td><td>Residual supported</td></tr><tr><td>full</td><td>16×16</td><td>0.306</td><td>-5.0%</td><td>1.0%</td><td>2.4%</td><td>0.8%</td><td>Residual supported</td></tr><tr><td>floor</td><td>16×16</td><td>0.193</td><td>+17.9%</td><td>1.1%</td><td>1.6%</td><td>2.8%</td><td>Residual supported</td></tr><tr><td>fender parent 16682</td><td>1×1</td><td>0.974</td><td>+23.7%</td><td>16.3%</td><td>4.3%</td><td>35.0%</td><td>Unresolved precision</td></tr><tr><td>fender parent 16682</td><td>4×4</td><td>0.949</td><td>+23.7%</td><td>13.2%</td><td>4.1%</td><td>28.5%</td><td>Unresolved precision</td></tr><tr><td>fender parent 16682</td><td>16×16</td><td>0.873</td><td>+23.7%</td><td>5.4%</td><td>3.7%</td><td>11.3%</td><td>Unresolved precision</td></tr><tr><td>painted car shell</td><td>16×16</td><td>0.393</td><td>-1.7%</td><td>1.4%</td><td>2.8%</td><td>1.4%</td><td>Residual supported</td></tr><tr><td>wheel rims</td><td>16×16</td><td>0.215</td><td>-13.8%</td><td>0.6%</td><td>1.9%</td><td>0.3%</td><td>Residual supported</td></tr><tr><td>tyres</td><td>16×16</td><td>0.168</td><td>-5.2%</td><td>2.3%</td><td>1.7%</td><td>1.5%</td><td>Residual supported</td></tr></tbody></table>
+<figure><img src="opaque_cam02_detail.png" alt="Matched local physical HIGH, native HIGH and signed residual"></figure>
+<p class="small">SE denotes a spatial L1 norm of the standard-error map divided by reference RGB energy. The decision also
+uses crossed independent residual products, half-stream energy balance and interaction variance. Exploratory material
+masks use explicit shape IDs and camera rays. The primary metrics reproduce from every saved raw replica.</p>
+<p class="small"><a href="opaque/cam02/metrics.json">Frozen metrics and raw hashes</a> ·
+<a href="opaque/cam02/exploratory_regions.json">Exact shape masks and exploratory measurements</a></p>
+</section><section><p class="eyebrow">WL118K · Original BMW27</p><h1>Cam 03</h1>
+<p>The original scene retains transmissive parts. Results describe the historical restricted integral. The physical reference uses four independent 1,024-spp streams.</p>
+<figure><img src="original_cam03_match.png" alt="Reference and native TOTAL and HIGH with error maps"></figure>
+<figure><img src="original_cam03_uncertainty.png" alt="Reference, table and readout uncertainty and event components"></figure>
+<p class="small">Absolute and signed errors share scale within this panel. Regions and scales use linear HDR values.</p>
+</section><section><p class="eyebrow">WL118K · Original BMW27 · Cam 03</p><h1>Fidelity and uncertainty by region</h1>
+<table><thead><tr><th>Region</th><th>Scale</th><th>Rel L1</th><th>Bias</th><th>Ref SE</th><th>Table SE</th><th>Readout SE</th><th>Precision / residual</th></tr></thead><tbody><tr><td>full</td><td>1×1</td><td>0.255</td><td>-12.3%</td><td>10.5%</td><td>1.7%</td><td>8.1%</td><td>Unresolved precision</td></tr><tr><td>full</td><td>4×4</td><td>0.203</td><td>-12.3%</td><td>2.7%</td><td>1.4%</td><td>2.1%</td><td>Residual supported</td></tr><tr><td>full</td><td>16×16</td><td>0.189</td><td>-12.3%</td><td>0.7%</td><td>1.2%</td><td>0.6%</td><td>Residual supported</td></tr><tr><td>floor</td><td>16×16</td><td>0.442</td><td>-3.2%</td><td>2.1%</td><td>1.2%</td><td>2.7%</td><td>Residual supported</td></tr><tr><td>painted car shell</td><td>16×16</td><td>0.154</td><td>-9.8%</td><td>0.8%</td><td>1.0%</td><td>0.7%</td><td>Residual supported</td></tr><tr><td>tyres</td><td>16×16</td><td>0.128</td><td>-12.8%</td><td>17.6%</td><td>3.7%</td><td>7.0%</td><td>Unresolved precision</td></tr><tr><td>rear diffuser exhaust</td><td>16×16</td><td>0.290</td><td>-21.0%</td><td>0.6%</td><td>2.0%</td><td>0.3%</td><td>Residual supported</td></tr></tbody></table>
+<figure><img src="original_cam03_detail.png" alt="Matched local physical HIGH, native HIGH and signed residual"></figure>
+<p class="small">SE denotes a spatial L1 norm of the standard-error map divided by reference RGB energy. The decision also
+uses crossed independent residual products, half-stream energy balance and interaction variance. Exploratory material
+masks use explicit shape IDs and camera rays. The primary metrics reproduce from every saved raw replica.</p>
+<p class="small"><a href="original/cam03/metrics.json">Frozen metrics and raw hashes</a> ·
+<a href="original/cam03/exploratory_regions.json">Exact shape masks and exploratory measurements</a></p>
+</section><section><p class="eyebrow">WL118K · Opaque-only BMW27</p><h1>Cam 03</h1>
+<p>The opaque-only scene uses the same camera, emitter, native partition rule and directional bins. The physical reference uses four independent 1,024-spp streams.</p>
+<figure><img src="opaque_cam03_match.png" alt="Reference and native TOTAL and HIGH with error maps"></figure>
+<figure><img src="opaque_cam03_uncertainty.png" alt="Reference, table and readout uncertainty and event components"></figure>
+<p class="small">Absolute and signed errors share scale within this panel. Regions and scales use linear HDR values.</p>
+</section><section><p class="eyebrow">WL118K · Opaque-only BMW27 · Cam 03</p><h1>Fidelity and uncertainty by region</h1>
+<table><thead><tr><th>Region</th><th>Scale</th><th>Rel L1</th><th>Bias</th><th>Ref SE</th><th>Table SE</th><th>Readout SE</th><th>Precision / residual</th></tr></thead><tbody><tr><td>full</td><td>1×1</td><td>0.259</td><td>-12.7%</td><td>10.4%</td><td>1.6%</td><td>8.1%</td><td>Unresolved precision</td></tr><tr><td>full</td><td>4×4</td><td>0.206</td><td>-12.7%</td><td>2.7%</td><td>1.3%</td><td>2.1%</td><td>Residual supported</td></tr><tr><td>full</td><td>16×16</td><td>0.192</td><td>-12.7%</td><td>0.7%</td><td>1.1%</td><td>0.6%</td><td>Residual supported</td></tr><tr><td>floor</td><td>16×16</td><td>0.447</td><td>-4.2%</td><td>2.2%</td><td>1.7%</td><td>2.7%</td><td>Residual supported</td></tr><tr><td>painted car shell</td><td>16×16</td><td>0.150</td><td>-9.1%</td><td>0.7%</td><td>1.1%</td><td>0.7%</td><td>Residual supported</td></tr><tr><td>tyres</td><td>16×16</td><td>0.060</td><td>-4.3%</td><td>15.3%</td><td>2.3%</td><td>11.3%</td><td>Unresolved precision</td></tr><tr><td>rear diffuser exhaust</td><td>16×16</td><td>0.315</td><td>-24.7%</td><td>0.6%</td><td>1.3%</td><td>0.3%</td><td>Residual supported</td></tr></tbody></table>
+<figure><img src="opaque_cam03_detail.png" alt="Matched local physical HIGH, native HIGH and signed residual"></figure>
+<p class="small">SE denotes a spatial L1 norm of the standard-error map divided by reference RGB energy. The decision also
+uses crossed independent residual products, half-stream energy balance and interaction variance. Exploratory material
+masks use explicit shape IDs and camera rays. The primary metrics reproduce from every saved raw replica.</p>
+<p class="small"><a href="opaque/cam03/metrics.json">Frozen metrics and raw hashes</a> ·
+<a href="opaque/cam03/exploratory_regions.json">Exact shape masks and exploratory measurements</a></p>
+</section></body></html>

@@ -1,0 +1,60 @@
+{
+  "original": {
+    "cam00": {
+      "oracle_energy_scale": 1.0042282869116197,
+      "linear_rgb_relative_l1": {
+        "1": 0.33932927555005643,
+        "4": 0.25789398453778684,
+        "16": 0.20517986076290864
+      },
+      "role": "Descriptive. Does not replace the unscaled comparison or its frozen decision."
+    },
+    "cam02": {
+      "oracle_energy_scale": 1.0549313371682754,
+      "linear_rgb_relative_l1": {
+        "1": 0.40599062685838677,
+        "4": 0.34329039442332265,
+        "16": 0.3062582093868138
+      },
+      "role": "Descriptive. Does not replace the unscaled comparison or its frozen decision."
+    },
+    "cam03": {
+      "oracle_energy_scale": 1.140384157863552,
+      "linear_rgb_relative_l1": {
+        "1": 0.24382062065191878,
+        "4": 0.19580998789121157,
+        "16": 0.18136815005395224
+      },
+      "role": "Descriptive. Does not replace the unscaled comparison or its frozen decision."
+    }
+  },
+  "opaque": {
+    "cam00": {
+      "oracle_energy_scale": 1.2108182233158638,
+      "linear_rgb_relative_l1": {
+        "1": 0.4056863681239814,
+        "4": 0.31662769426718584,
+        "16": 0.22616947780759764
+      },
+      "role": "Descriptive. Does not replace the unscaled comparison or its frozen decision."
+    },
+    "cam02": {
+      "oracle_energy_scale": 1.0524282540313965,
+      "linear_rgb_relative_l1": {
+        "1": 0.41056980665180964,
+        "4": 0.3470495453561788,
+        "16": 0.30925744199016014
+      },
+      "role": "Descriptive. Does not replace the unscaled comparison or its frozen decision."
+    },
+    "cam03": {
+      "oracle_energy_scale": 1.1448465648791326,
+      "linear_rgb_relative_l1": {
+        "1": 0.25047623824814264,
+        "4": 0.20369687160965688,
+        "16": 0.1894754080310898
+      },
+      "role": "Descriptive. Does not replace the unscaled comparison or its frozen decision."
+    }
+  }
+}

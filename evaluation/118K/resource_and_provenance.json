@@ -1,0 +1,78 @@
+{
+  "lineage": {
+    "qualification_and_protocol": "1d6bc23a",
+    "primary_frozen_execution": "0eb4ac71",
+    "locked_table_prebuild": "d84f0337",
+    "owner_asset_amendment": "6edb7683",
+    "exact_region_replay": "b22231d7",
+    "reference_half_replay": "4a2f0c68",
+    "fresh_owner_only_qualification": "f1c28a91"
+  },
+  "server": "LabServer69",
+  "workspace": "~/rest_mis118k",
+  "device": "NVIDIA RTX 3090",
+  "driver": "550.54.15",
+  "system": "CentOS 8",
+  "mitsuba": "3.8.0",
+  "drjit": "1.3.1",
+  "execution_and_storage": {
+    "owner_payload_hash": "bf39a417f07465de96148f4e3c04717aae66dd1010ce5eca317866ee1ab74c7f",
+    "raw_original_bytes": 865624883,
+    "python": "Python 3.10.21",
+    "raw_opaque_bytes": 978950866,
+    "process_history": [
+      "experiment_main_pid 106487",
+      "owner_asset_chain_pid 108229",
+      "regional_audit_pid 109043"
+    ],
+    "gpu": "NVIDIA GeForce RTX 3090, 550.54.15, 24576 MiB"
+  },
+  "peaked_gpu_mib_system_wide": 5848,
+  "reference_generation_wall_seconds_by_view": {
+    "original": {
+      "cam00": 159.8957426454872,
+      "cam02": 163.09353833459318,
+      "cam03": 178.1990992128849
+    },
+    "opaque": {
+      "cam00": 152.43517831340432,
+      "cam02": 156.41559614613652,
+      "cam03": 156.3039938658476
+    }
+  },
+  "opaque_table_wall_seconds": [
+    194.80035490356386,
+    187.32106292434037,
+    184.23089522495866,
+    184.2339526116848
+  ],
+  "execution_status_utc": "2026-12-09T18:57:25Z COMPLETE_EVIDENCE phase=evidence",
+  "regional_replay_completion_utc": "2026-12-09T18:58:34Z",
+  "fresh_owner_replay_completion_utc": "2026-12-09T18:58:50Z",
+  "opaque_supported_residual_by_scale": {
+    "cam00": {
+      "1": true,
+      "4": true,
+      "16": true
+    },
+    "cam02": {
+      "1": false,
+      "4": true,
+      "16": true
+    },
+    "cam03": {
+      "1": false,
+      "4": true,
+      "16": true
+    }
+  },
+  "camera_raw_metadata": "Each metrics.json lists every immutable NPZ digest, seed, generation time and budget.",
+  "geometry_scene_source": "/home/nd/bmw27_scenes/scene_v2_noglass/scene_bmw27_noglass.xml",
+  "commands": [
+    "Run LabServer69 chain69.sh qualify. It validates the owner assets first and uses the historical trace source for contract checks and the owner oracle audit.",
+    "For an independently isolated rebuild, use chain69.sh evidence. Optional concurrent prebuild: evidence118k.py ~/rest_mis118k/results opaque --table-only.",
+    "Run region_audit118k.py ~/rest_mis118k/results separately for original and opaque.",
+    "Copy the camera maps, region arrays, manifest metadata and owner checks into the local ignored raw workspace.",
+    "Run review118k.py <raw> evaluation/118K --browser <Chromium executable>, then package118k.py <raw> evaluation/118K."
+  ]
+}
