@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-10",
+  "authority": "Owner amendment in active WL118K session",
+  "scene_source": "Use the owner-prepared original and opaque assets in LabServer69 ~/bmw27_scenes, without rebuilding or modifying either.",
+  "validation": "Check the owner manifest, exact original assets against historic bytes, exact retained XML and mesh bytes, shared cameras and lights, shape order, and native patch count. Abort the affected stage on a discrepancy.",
+  "execution": "Cancel the initial standalone opaque prebuild. Preserve its log and the pre-amendment derived XML for provenance. Build opaque native tables using the validated owner's scene path. Pre-amendment original evidence survives only if the owner original is byte-identical including cameras and every mesh.",
+  "scientific_scope": "All estimator, precision, seeds, event ownership and acceptance rules remain the frozen WL118K protocol."
+}

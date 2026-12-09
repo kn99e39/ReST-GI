@@ -21,6 +21,10 @@ if [[ ! -s "$out/qualification.json" ]]; then
     "$py" -B "$src/qualify118k.py" "$out" > "$root/logs/qualify.log" 2>&1
 fi
 if [[ "$phase" == qualify ]]; then state COMPLETE_QUALIFICATION; exit 0; fi
+if [[ ! -s "$out/owner_scene_validation.json" ]]; then
+    "$py" -B "$src/owner_scene118k.py" "$out" > "$root/logs/owner_scene_validation.log" 2>&1
+fi
+if [[ "$phase" == owner-scenes ]]; then state COMPLETE_OWNER_SCENES; exit 0; fi
 [[ "$phase" == evidence ]]
 for variant in original opaque; do
     "$py" -B "$src/evidence118k.py" "$out" "$variant" > "$root/logs/${variant}.log" 2>&1

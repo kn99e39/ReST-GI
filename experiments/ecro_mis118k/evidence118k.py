@@ -8,7 +8,7 @@ import time
 import numpy as np
 
 from camera118k import HOME, HIGH, NativeDomain, T, sums, trace
-from qualify118k import CAMERAS, CAMS, OWNER, XML, digest, load, save_json
+from qualify118k import CAMERAS, OWNER, digest, load, save_json
 
 PROTOCOL = load(Path(__file__).with_name("protocol.json"))
 RES = tuple(PROTOCOL["camera"]["resolution"])
@@ -308,9 +308,12 @@ def main():
     variant = int(a.variant=="opaque")
     out = a.root/a.variant
     out.mkdir(exist_ok=True)
-    scene = a.root/"opaque/scene_bmw118k_opaque.xml" if variant else XML
-    manifest = load(a.root/"scene_manifest.json")
+    manifest = load(a.root/"owner_scene_validation.json")
+    assert manifest["passed"]
+    scene = Path(manifest["opaque_path" if variant else "original_path"])
     assert digest(scene)==manifest[("opaque" if variant else "original")+"_xml_sha256"]
+    camera_config = Path(manifest["camera_path"])
+    assert digest(camera_config)==manifest["cameras_sha256"]
     lr = T.L3.LR3(str(scene))
     files = out if variant else OWNER
     if variant:
@@ -329,7 +332,7 @@ def main():
                                accepted=int(z["counts"].sum()),empty_slots=int((z["counts"]==0).sum()),
                                seconds=float(z["seconds"]) if "seconds" in z else None))
     save_json(out/"table_provenance.json",table_info)
-    cameras = list(load(CAMS)["cameras"].values())
+    cameras = list(load(camera_config)["cameras"].values())
     probe = load_npz(files/"table_0.npz")["native"]
     errors = {i:verify_native_readout(lr,cameras[i],probe) for i in CAMERAS}
     save_json(out/"readout_identity.json",errors)
