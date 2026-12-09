@@ -1,0 +1,278 @@
+{
+ "fields": {
+  "constant": {
+   "coarse": {
+    "l1": 6.439293542825908e-15,
+    "relative_flux": 1.0000000000000067,
+    "leakage_in_low_region": null,
+    "peak_ratio": 1.0000000000000064
+   },
+   "native": {
+    "l1": 2.4376348059465373e-15,
+    "relative_flux": 0.9999999999999989,
+    "leakage_in_low_region": null,
+    "peak_ratio": 1.0000000000000038
+   },
+   "refined": {
+    "l1": 1.518432618729723e-15,
+    "relative_flux": 1.0000000000000013,
+    "leakage_in_low_region": null,
+    "peak_ratio": 1.0000000000000038
+   },
+   "fixed": {
+    "l1": 3.518698589278798e-15,
+    "relative_flux": 1.0000000000000036,
+    "leakage_in_low_region": null,
+    "peak_ratio": 1.0000000000000069
+   },
+   "ibft2": {
+    "l1": 2.4024804944853423e-15,
+    "relative_flux": 0.9999999999999977,
+    "leakage_in_low_region": null,
+    "peak_ratio": 0.9999999999999987
+   },
+   "ibft4": {
+    "l1": 2.053369780060582e-15,
+    "relative_flux": 1.0000000000000022,
+    "leakage_in_low_region": null,
+    "peak_ratio": 1.0000000000000062
+   }
+  },
+  "smooth": {
+   "coarse": {
+    "l1": 0.2646832549134418,
+    "relative_flux": 0.999283260070743,
+    "leakage_in_low_region": null,
+    "peak_ratio": 0.5857527533125122
+   },
+   "native": {
+    "l1": 0.2529453559613417,
+    "relative_flux": 0.9992659399587963,
+    "leakage_in_low_region": null,
+    "peak_ratio": 0.6476235389030806
+   },
+   "refined": {
+    "l1": 0.13236993809083836,
+    "relative_flux": 0.9999761481959867,
+    "leakage_in_low_region": null,
+    "peak_ratio": 0.7948589868538564
+   },
+   "fixed": {
+    "l1": 0.26470005304699196,
+    "relative_flux": 0.9992950338195085,
+    "leakage_in_low_region": null,
+    "peak_ratio": 0.587280215129286
+   },
+   "ibft2": {
+    "l1": 0.21511936697892506,
+    "relative_flux": 0.9992875662880126,
+    "leakage_in_low_region": null,
+    "peak_ratio": 0.6669211029062678
+   },
+   "ibft4": {
+    "l1": 0.20336195431584692,
+    "relative_flux": 0.9990558549801413,
+    "leakage_in_low_region": null,
+    "peak_ratio": 0.7247493812094943
+   }
+  },
+  "affine_boundary": {
+   "coarse": {
+    "l1": 0.642665068472517,
+    "relative_flux": 0.9999834132651455,
+    "leakage_in_low_region": 0.5217247516470656,
+    "peak_ratio": 0.6521559298409513
+   },
+   "native": {
+    "l1": 0.4988497574658016,
+    "relative_flux": 0.9967096398844034,
+    "leakage_in_low_region": 0.4252005877738568,
+    "peak_ratio": 0.7979370880881506
+   },
+   "refined": {
+    "l1": 0.32914829455674327,
+    "relative_flux": 0.9973495676376288,
+    "leakage_in_low_region": 0.31425745836357283,
+    "peak_ratio": 1.0
+   },
+   "fixed": {
+    "l1": 0.48172376916789056,
+    "relative_flux": 0.9966109911845841,
+    "leakage_in_low_region": 0.4138972766467992,
+    "peak_ratio": 0.8635249944149661
+   },
+   "ibft2": {
+    "l1": 1.1888614663606628e-14,
+    "relative_flux": 1.0000000000000115,
+    "leakage_in_low_region": 0.10000000149011584,
+    "peak_ratio": 1.0000000000000127
+   },
+   "ibft4": {
+    "l1": 2.452911132881519e-15,
+    "relative_flux": 0.9999999999999977,
+    "leakage_in_low_region": 0.10000000149011598,
+    "peak_ratio": 0.9999999999999996
+   }
+  },
+  "two_boundaries": {
+   "coarse": {
+    "l1": 0.5903248631176602,
+    "relative_flux": 0.9918236687158413,
+    "leakage_in_low_region": 0.5551460392559378,
+    "peak_ratio": 0.48273569631761193
+   },
+   "native": {
+    "l1": 0.4794174907735477,
+    "relative_flux": 0.9899888386692768,
+    "leakage_in_low_region": 0.4348880310690887,
+    "peak_ratio": 0.6827309429822077
+   },
+   "refined": {
+    "l1": 0.4805660407321839,
+    "relative_flux": 0.9903450414655524,
+    "leakage_in_low_region": 0.370613130213297,
+    "peak_ratio": 0.7643992485128478
+   },
+   "fixed": {
+    "l1": 0.5924521778525035,
+    "relative_flux": 0.9900489695659946,
+    "leakage_in_low_region": 0.4944754551221834,
+    "peak_ratio": 0.5655739312998571
+   },
+   "ibft2": {
+    "l1": 0.5897010786820298,
+    "relative_flux": 0.9918324926536859,
+    "leakage_in_low_region": 0.3144578611007877,
+    "peak_ratio": 0.6208384811824261
+   },
+   "ibft4": {
+    "l1": 0.5897006433046452,
+    "relative_flux": 0.9918341520441509,
+    "leakage_in_low_region": 0.31445828670765386,
+    "peak_ratio": 0.6211078609971787
+   }
+  },
+  "angular_peak": {
+   "coarse": {
+    "l1": 1.4831352950624046,
+    "relative_flux": 0.998747292610248,
+    "leakage_in_low_region": 0.08913587355747034,
+    "peak_ratio": 0.08825334492511827
+   },
+   "native": {
+    "l1": 1.3504256214043084,
+    "relative_flux": 0.9918401992338929,
+    "leakage_in_low_region": 0.08195027356178924,
+    "peak_ratio": 0.1307387892585225
+   },
+   "refined": {
+    "l1": 1.3504828267624995,
+    "relative_flux": 0.9917024642949753,
+    "leakage_in_low_region": 0.08194368459382331,
+    "peak_ratio": 0.1322636180525209
+   },
+   "fixed": {
+    "l1": 1.3243910643851429,
+    "relative_flux": 0.9920430121924388,
+    "leakage_in_low_region": 0.08054517454497358,
+    "peak_ratio": 0.16569688530171053
+   },
+   "ibft2": {
+    "l1": 1.4735478357013099,
+    "relative_flux": 0.9987513130983929,
+    "leakage_in_low_region": 0.0886228049444207,
+    "peak_ratio": 0.09967737647832481
+   },
+   "ibft4": {
+    "l1": 1.4674675497700302,
+    "relative_flux": 0.9983436672004535,
+    "leakage_in_low_region": 0.08831334559966357,
+    "peak_ratio": 0.1017335130262691
+   }
+  },
+  "spatial_angular": {
+   "coarse": {
+    "l1": 0.8234386227793606,
+    "relative_flux": 0.9985633935970314,
+    "leakage_in_low_region": 0.3220839634095826,
+    "peak_ratio": 0.3390483485276827
+   },
+   "native": {
+    "l1": 0.5833928102407351,
+    "relative_flux": 0.9956126641043763,
+    "leakage_in_low_region": 0.2552783568821996,
+    "peak_ratio": 0.5981455364389704
+   },
+   "refined": {
+    "l1": 0.47306569286901634,
+    "relative_flux": 0.9965327670487426,
+    "leakage_in_low_region": 0.1921174475545535,
+    "peak_ratio": 0.7620300716863032
+   },
+   "fixed": {
+    "l1": 0.7225952063577205,
+    "relative_flux": 0.9950514574448864,
+    "leakage_in_low_region": 0.2628971267443645,
+    "peak_ratio": 0.4537082451843517
+   },
+   "ibft2": {
+    "l1": 0.41991148816506446,
+    "relative_flux": 0.9985807033130218,
+    "leakage_in_low_region": 0.09106213833458952,
+    "peak_ratio": 0.5280392883940329
+   },
+   "ibft4": {
+    "l1": 0.4199116850609732,
+    "relative_flux": 0.9985804436321151,
+    "leakage_in_low_region": 0.0910621059145301,
+    "peak_ratio": 0.5280993071053244
+   }
+  },
+  "sphere_occlusion": {
+   "coarse": {
+    "l1": 0.2723449484989308,
+    "relative_flux": 0.9973337805224356,
+    "leakage_in_low_region": 0.8624944160117525,
+    "peak_ratio": 0.8624944160117525
+   },
+   "native": {
+    "l1": 0.2722317370867721,
+    "relative_flux": 0.9972421637676148,
+    "leakage_in_low_region": 0.8618393285641701,
+    "peak_ratio": 0.8716488361761981
+   },
+   "refined": {
+    "l1": 0.24343824635618838,
+    "relative_flux": 0.9984114127224689,
+    "leakage_in_low_region": 0.7734906687919061,
+    "peak_ratio": 0.9837102299526466
+   },
+   "fixed": {
+    "l1": 0.27163605318943834,
+    "relative_flux": 0.9972413130605645,
+    "leakage_in_low_region": 0.8599314741067343,
+    "peak_ratio": 0.8853473632995559
+   },
+   "ibft2": {
+    "l1": 0.24759702573899914,
+    "relative_flux": 0.997334387264319,
+    "leakage_in_low_region": 0.7833468245265014,
+    "peak_ratio": 0.9997855289251735
+   },
+   "ibft4": {
+    "l1": 0.24447582564026896,
+    "relative_flux": 0.9974514419116921,
+    "leakage_in_low_region": 0.773738878486095,
+    "peak_ratio": 0.9999922140944961
+   }
+  }
+ },
+ "source_zero": 0.0,
+ "distinct_source_superposition_abs": 1.3322676295501878e-15,
+ "composed_operator_quadrature_relative": 8.325314223912616e-15,
+ "edit": {
+  "rebuild": 0.26257621045755725,
+  "stale": 0.27153672232471837
+ },
+ "edit_changed_boundary": true
+}

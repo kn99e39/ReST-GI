@@ -1,0 +1,94 @@
+{
+ "1": {
+  "native": {
+   "per_ray_rel_l1": 0.11421569436788559,
+   "native_target_rel_l1": 0.06454777717590332,
+   "functional_receiver_rel_l1": 0.06454777717590332,
+   "functional_receiver_split": 0.0012625886593014002,
+   "receiver_substitution_activation_relative": 0.2486426830291748,
+   "trace_violation": [
+    0.0,
+    0.0
+   ]
+  },
+  "fixed": {
+   "per_ray_rel_l1": 0.11327708512544632,
+   "native_target_rel_l1": 0.06338080018758774,
+   "functional_receiver_rel_l1": 0.055484987795352936,
+   "functional_receiver_split": 0.0011286393273621798,
+   "receiver_substitution_activation_relative": 0.24744972586631775,
+   "trace_violation": [
+    0.0,
+    0.0
+   ]
+  },
+  "ibft2": {
+   "per_ray_rel_l1": 0.11373676359653473,
+   "native_target_rel_l1": 0.06261087954044342,
+   "functional_receiver_rel_l1": 0.050763584673404694,
+   "functional_receiver_split": 0.0010527546983212233,
+   "receiver_substitution_activation_relative": 0.27462881803512573,
+   "trace_violation": [
+    0.0,
+    0.0
+   ]
+  },
+  "ibft4": {
+   "per_ray_rel_l1": 0.11414028704166412,
+   "native_target_rel_l1": 0.063059501349926,
+   "functional_receiver_rel_l1": 0.05466422438621521,
+   "functional_receiver_split": 0.0010952855227515101,
+   "receiver_substitution_activation_relative": 0.2545349895954132,
+   "trace_violation": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "2": {
+  "native": {
+   "per_ray_rel_l1": 0.11295931041240692,
+   "native_target_rel_l1": 0.06513136625289917,
+   "functional_receiver_rel_l1": 0.06513135880231857,
+   "functional_receiver_split": 0.001262588077224791,
+   "receiver_substitution_activation_relative": 0.21427910029888153,
+   "trace_violation": [
+    0.0,
+    0.0
+   ]
+  },
+  "fixed": {
+   "per_ray_rel_l1": 0.11259246617555618,
+   "native_target_rel_l1": 0.06503205746412277,
+   "functional_receiver_rel_l1": 0.05733110383152962,
+   "functional_receiver_split": 0.0011286407243460417,
+   "receiver_substitution_activation_relative": 0.21176280081272125,
+   "trace_violation": [
+    0.0,
+    0.0
+   ]
+  },
+  "ibft2": {
+   "per_ray_rel_l1": 0.11403209716081619,
+   "native_target_rel_l1": 0.06430340558290482,
+   "functional_receiver_rel_l1": 0.05299069359898567,
+   "functional_receiver_split": 0.0010527551639825106,
+   "receiver_substitution_activation_relative": 0.250179260969162,
+   "trace_violation": [
+    0.0,
+    0.0
+   ]
+  },
+  "ibft4": {
+   "per_ray_rel_l1": 0.11411752551794052,
+   "native_target_rel_l1": 0.06430613249540329,
+   "functional_receiver_rel_l1": 0.05595662072300911,
+   "functional_receiver_split": 0.001095287618227303,
+   "receiver_substitution_activation_relative": 0.21408355236053467,
+   "trace_violation": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

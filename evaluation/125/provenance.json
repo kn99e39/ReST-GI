@@ -1,0 +1,252 @@
+{
+ "stage_log": [
+  {
+   "stage": "inputs",
+   "status": "started",
+   "elapsed_s": 1.7999991541728377e-06
+  },
+  {
+   "stage": "inputs",
+   "status": "completed",
+   "elapsed_s": 2.2886578000034206
+  },
+  {
+   "stage": "synthetic",
+   "status": "started",
+   "elapsed_s": 2.2912476000055904
+  },
+  {
+   "stage": "synthetic",
+   "status": "completed",
+   "elapsed_s": 4.058602500008419,
+   "seconds": 1.7664921999967191
+  },
+  {
+   "stage": "compatibility",
+   "status": "started",
+   "elapsed_s": 4.059793300009915
+  },
+  {
+   "stage": "compatibility",
+   "status": "completed",
+   "elapsed_s": 7.430343300002278,
+   "seconds": 3.3696658999979263
+  },
+  {
+   "stage": "optical-S",
+   "status": "started",
+   "elapsed_s": 7.4308827000058955
+  },
+  {
+   "stage": "optical-S",
+   "status": "completed",
+   "elapsed_s": 35.454741900000954,
+   "seconds": 28.023373999996693
+  },
+  {
+   "stage": "optical-LZ",
+   "status": "started",
+   "elapsed_s": 35.455344500005594
+  },
+  {
+   "stage": "optical-LZ",
+   "status": "completed",
+   "elapsed_s": 78.7773959000042,
+   "seconds": 43.32168819999788
+  },
+  {
+   "stage": "optical-O",
+   "status": "started",
+   "elapsed_s": 78.77813390000665
+  },
+  {
+   "stage": "optical-O",
+   "status": "completed",
+   "elapsed_s": 84.87907380000979,
+   "seconds": 6.1005144999944605
+  },
+  {
+   "stage": "optical-S_edit",
+   "status": "started",
+   "elapsed_s": 84.87965400000394
+  },
+  {
+   "stage": "optical-S_edit",
+   "status": "completed",
+   "elapsed_s": 112.68841850000899,
+   "seconds": 27.808422600006452
+  },
+  {
+   "stage": "glossy-E2_T0",
+   "status": "started",
+   "elapsed_s": 112.68923070000892
+  },
+  {
+   "stage": "glossy-E2_T0",
+   "status": "completed",
+   "elapsed_s": 114.92405750000034,
+   "seconds": 2.2342191000061575
+  },
+  {
+   "stage": "glossy-E2_T1",
+   "status": "started",
+   "elapsed_s": 114.92456740001217
+  },
+  {
+   "stage": "glossy-E2_T1",
+   "status": "completed",
+   "elapsed_s": 117.08007820000057,
+   "seconds": 2.155212500001653
+  },
+  {
+   "stage": "acquire-train",
+   "status": "started",
+   "elapsed_s": 117.08079870000074
+  },
+  {
+   "stage": "acquire-train",
+   "status": "completed",
+   "elapsed_s": 206.87223839999933,
+   "seconds": 89.7911110999994
+  },
+  {
+   "stage": "acquire-val",
+   "status": "started",
+   "elapsed_s": 206.8727532000048
+  },
+  {
+   "stage": "acquire-val",
+   "status": "completed",
+   "elapsed_s": 239.047776899999,
+   "seconds": 32.17470599999069
+  },
+  {
+   "stage": "learn-1",
+   "status": "started",
+   "elapsed_s": 239.0483966000029
+  },
+  {
+   "stage": "learn-1",
+   "status": "completed",
+   "elapsed_s": 346.5132175000035,
+   "seconds": 107.46429730000091
+  },
+  {
+   "stage": "learn-2",
+   "status": "started",
+   "elapsed_s": 346.51374300000316
+  },
+  {
+   "stage": "learn-2",
+   "status": "completed",
+   "elapsed_s": 452.71037929999875,
+   "seconds": 106.19623870000942
+  },
+  {
+   "stage": "bench-1",
+   "status": "started",
+   "elapsed_s": 452.8221295000112
+  },
+  {
+   "stage": "bench-1",
+   "status": "completed",
+   "elapsed_s": 501.6116236000089,
+   "seconds": 48.78889559999516
+  },
+  {
+   "stage": "bench-2",
+   "status": "started",
+   "elapsed_s": 501.61209860000235
+  },
+  {
+   "stage": "bench-2",
+   "status": "completed",
+   "elapsed_s": 550.0186010000034,
+   "seconds": 48.40613499999745
+  },
+  {
+   "stage": "render-1",
+   "status": "started",
+   "elapsed_s": 550.0192155000113
+  },
+  {
+   "stage": "render-1",
+   "status": "failed",
+   "elapsed_s": 567.2487779000076,
+   "command": [
+    "C:\\Projects\\ReST-GI\\external\\8dna26\\.venv-cu128\\Scripts\\python.exe",
+    "-u",
+    "C:\\Users\\dna10\\.codex\\worktrees\\wl125-ibft\\ReST-GI\\experiments\\ecro_ibft125\\render125.py",
+    "C:\\Projects\\ReST-GI\\results\\ibft125\\primary",
+    "render",
+    "--seed",
+    "1",
+    "--res",
+    "512",
+    "--spp",
+    "4096"
+   ],
+   "code": 1
+  },
+  {
+   "stage": "inputs",
+   "status": "started",
+   "elapsed_s": 1.100008375942707e-06
+  },
+  {
+   "stage": "inputs",
+   "status": "completed",
+   "elapsed_s": 2.252828700002283
+  },
+  {
+   "stage": "render-1",
+   "status": "started",
+   "elapsed_s": 2.372305700002471
+  },
+  {
+   "stage": "render-1",
+   "status": "completed",
+   "elapsed_s": 146.36298550000356,
+   "seconds": 143.9896071000112
+  },
+  {
+   "stage": "render-2",
+   "status": "started",
+   "elapsed_s": 146.36371900000086
+  },
+  {
+   "stage": "render-2",
+   "status": "completed",
+   "elapsed_s": 304.32616920000874,
+   "seconds": 157.96209649999219
+  },
+  {
+   "stage": "image-quality",
+   "status": "started",
+   "elapsed_s": 304.32692740000493
+  },
+  {
+   "stage": "image-quality",
+   "status": "completed",
+   "elapsed_s": 328.8942465,
+   "seconds": 24.566893700000946
+  },
+  {
+   "stage": "experiment",
+   "status": "completed",
+   "elapsed_s": 328.89477199999965
+  }
+ ],
+ "checkpoints": {
+  "C:\\Projects\\ReST-GI\\results\\ibft125\\primary\\learn\\1\\fixed.pt": "045c17ebef9a4c1b6622a626a7c4b6ec058f611c205467dd39eaa01dc0b9f7fa",
+  "C:\\Projects\\ReST-GI\\results\\ibft125\\primary\\learn\\1\\ibft2.pt": "67625b3966238f352784a4ff52cad9db1befeec6d1918c7245c8c7036713251b",
+  "C:\\Projects\\ReST-GI\\results\\ibft125\\primary\\learn\\1\\ibft4.pt": "f9607668ef0561e5db537f9cc600dc2b5772c721d77dd3bfef164c917de14365",
+  "C:\\Projects\\ReST-GI\\results\\ibft125\\primary\\learn\\1\\native.pt": "5a65a99933ae86e91c008b5d791763d0aaa69e98fa57a1e4706aa79527ce48d6",
+  "C:\\Projects\\ReST-GI\\results\\ibft125\\primary\\learn\\2\\fixed.pt": "320e8bbf7fed51ed1220e689ea9f7d76563564c7cca59616b3bb99ce0450d1af",
+  "C:\\Projects\\ReST-GI\\results\\ibft125\\primary\\learn\\2\\ibft2.pt": "2cc093aa0196a7ed0113b44be25ea6520e0639058aec3c6d6f2a881dcc28f108",
+  "C:\\Projects\\ReST-GI\\results\\ibft125\\primary\\learn\\2\\ibft4.pt": "1c29867e7696da9571bac3d02bf2b86bf6c0cfd940064eb9e38699980cd877a9",
+  "C:\\Projects\\ReST-GI\\results\\ibft125\\primary\\learn\\2\\native.pt": "f953e2711281de9c6250685c8a87c8a0f83989df6c59ce0dc4d295f134541868"
+ },
+ "archive_root": "C:\\Projects\\ReST-GI\\results\\ibft125\\primary",
+ "frozen_input_record": "input_manifest.json"
+}

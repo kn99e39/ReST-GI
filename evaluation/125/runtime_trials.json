@@ -1,0 +1,4080 @@
+{
+ "1": {
+  "res": 256,
+  "spp": 64,
+  "n": 5,
+  "arms": {
+   "historical": {
+    "trials": [
+     {
+      "warm_frame": 0.04400779999559745,
+      "isolated_HIGH_lookup": 0.00035489999572746456,
+      "native_source_encode": 0.0030674000008730218,
+      "native_activation": 0.0006238000059965998,
+      "historical_final": {
+       "dense_contract": 0.0036540000000968575,
+       "legacy_child_contract": 0.007710500009125099,
+       "legacy_blend_precompute": 9.779998799785972e-05
+      },
+      "light_frame": 0.04454220000479836,
+      "light_to_frame": 0.0600719000067329,
+      "light_memory": {
+       "start": {
+        "device_used": 2822307840,
+        "device_total": 17094475776,
+        "system_used": 25988210688,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 3359178752,
+        "device_total": 17094475776,
+        "system_used": 25989341184,
+        "torch_allocated": 393629696,
+        "torch_reserved": 956301312
+       },
+       "sampled_device_peak": 3359178752,
+       "torch_peak": 854544384,
+       "samples": 2
+      },
+      "edit_build": 0.29104280000319704,
+      "edit_frame": 0.6625420000054874,
+      "edit_to_frame": 0.9644507000048179,
+      "edit_memory": {
+       "start": {
+        "device_used": 2822307840,
+        "device_total": 17094475776,
+        "system_used": 25988763648,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 5343084544,
+        "device_total": 17094475776,
+        "system_used": 26000699392,
+        "torch_allocated": 713615360,
+        "torch_reserved": 2906652672
+       },
+       "sampled_device_peak": 5343084544,
+       "torch_peak": 2697230848,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.29102840000996366
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.0025202999968314543,
+       "native_activation": 0.0004886999959126115,
+       "historical_final": {
+        "dense_contract": 0.0011663000041153282,
+        "legacy_child_contract": 0.006245099997613579,
+        "legacy_blend_precompute": 7.79999973019585e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04430259999935515,
+      "isolated_HIGH_lookup": 0.0003539999888744205,
+      "native_source_encode": 0.003012400004081428,
+      "native_activation": 0.0006473999965237454,
+      "historical_final": {
+       "dense_contract": 0.004205799996270798,
+       "legacy_child_contract": 0.007719999994151294,
+       "legacy_blend_precompute": 0.00010099999781232327
+      },
+      "light_frame": 0.04396989999804646,
+      "light_to_frame": 0.06005899999581743,
+      "light_memory": {
+       "start": {
+        "device_used": 2855862272,
+        "device_total": 17094475776,
+        "system_used": 25996804096,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 3392733184,
+        "device_total": 17094475776,
+        "system_used": 25998381056,
+        "torch_allocated": 393629696,
+        "torch_reserved": 956301312
+       },
+       "sampled_device_peak": 3392733184,
+       "torch_peak": 854544384,
+       "samples": 2
+      },
+      "edit_build": 0.3042165999941062,
+      "edit_frame": 0.6638118999981089,
+      "edit_to_frame": 0.979808599993703,
+      "edit_memory": {
+       "start": {
+        "device_used": 2855862272,
+        "device_total": 17094475776,
+        "system_used": 25997873152,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 5343084544,
+        "device_total": 17094475776,
+        "system_used": 26009866240,
+        "torch_allocated": 713615360,
+        "torch_reserved": 2906652672
+       },
+       "sampled_device_peak": 5343084544,
+       "torch_peak": 2697230848,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30420199999934994
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.002557100000558421,
+       "native_activation": 0.0005181000014999881,
+       "historical_final": {
+        "dense_contract": 0.001166299989563413,
+        "legacy_child_contract": 0.007060200005071238,
+        "legacy_blend_precompute": 9.280000813305378e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04424140001356136,
+      "isolated_HIGH_lookup": 0.00035799999022856355,
+      "native_source_encode": 0.003040399999008514,
+      "native_activation": 0.0006375000084517524,
+      "historical_final": {
+       "dense_contract": 0.0037548999971477315,
+       "legacy_child_contract": 0.007889200001955032,
+       "legacy_blend_precompute": 0.0001002000062726438
+      },
+      "light_frame": 0.04402409998874646,
+      "light_to_frame": 0.05994369999098126,
+      "light_memory": {
+       "start": {
+        "device_used": 2822307840,
+        "device_total": 17094475776,
+        "system_used": 26006388736,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 3359178752,
+        "device_total": 17094475776,
+        "system_used": 26008096768,
+        "torch_allocated": 393629696,
+        "torch_reserved": 956301312
+       },
+       "sampled_device_peak": 3359178752,
+       "torch_peak": 854544384,
+       "samples": 2
+      },
+      "edit_build": 0.3160765999928117,
+      "edit_frame": 0.682458499999484,
+      "edit_to_frame": 1.0093602999986615,
+      "edit_memory": {
+       "start": {
+        "device_used": 2822307840,
+        "device_total": 17094475776,
+        "system_used": 26007564288,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 5345181696,
+        "device_total": 17094475776,
+        "system_used": 26021847040,
+        "torch_allocated": 713615360,
+        "torch_reserved": 2906652672
+       },
+       "sampled_device_peak": 5345181696,
+       "torch_peak": 2697230848,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31606129999272525
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.002513400002499111,
+       "native_activation": 0.0004891999997198582,
+       "historical_final": {
+        "dense_contract": 0.0011694999993778765,
+        "legacy_child_contract": 0.006217000001925044,
+        "legacy_blend_precompute": 8.019999950192869e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04491859998961445,
+      "isolated_HIGH_lookup": 0.00035110001044813544,
+      "native_source_encode": 0.003079400004935451,
+      "native_activation": 0.0006190999993123114,
+      "historical_final": {
+       "dense_contract": 0.00566199999593664,
+       "legacy_child_contract": 0.011314699993818067,
+       "legacy_blend_precompute": 0.000102700010756962
+      },
+      "light_frame": 0.044322299989289604,
+      "light_to_frame": 0.06546649998927023,
+      "light_memory": {
+       "start": {
+        "device_used": 2857959424,
+        "device_total": 17094475776,
+        "system_used": 26017411072,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 3394830336,
+        "device_total": 17094475776,
+        "system_used": 26019520512,
+        "torch_allocated": 393629696,
+        "torch_reserved": 956301312
+       },
+       "sampled_device_peak": 3394830336,
+       "torch_peak": 854544384,
+       "samples": 2
+      },
+      "edit_build": 0.30715729999064934,
+      "edit_frame": 0.6597021000052337,
+      "edit_to_frame": 0.9814424999931362,
+      "edit_memory": {
+       "start": {
+        "device_used": 2857959424,
+        "device_total": 17094475776,
+        "system_used": 26018873344,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 5345181696,
+        "device_total": 17094475776,
+        "system_used": 26029170688,
+        "torch_allocated": 713615360,
+        "torch_reserved": 2906652672
+       },
+       "sampled_device_peak": 5345181696,
+       "torch_peak": 2697230848,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30714429999352433
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.002411200010101311,
+       "native_activation": 0.0004341000021668151,
+       "historical_final": {
+        "dense_contract": 0.0020561000128509477,
+        "legacy_child_contract": 0.009195799997542053,
+        "legacy_blend_precompute": 9.560000034980476e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.046548900005291216,
+      "isolated_HIGH_lookup": 0.00035349999961908907,
+      "native_source_encode": 0.0031765000021550804,
+      "native_activation": 0.0006862000009277835,
+      "historical_final": {
+       "dense_contract": 0.006145999999716878,
+       "legacy_child_contract": 0.011048000000300817,
+       "legacy_blend_precompute": 0.00010629999451339245
+      },
+      "light_frame": 0.04431649998878129,
+      "light_to_frame": 0.06583880000107456,
+      "light_memory": {
+       "start": {
+        "device_used": 2857959424,
+        "device_total": 17094475776,
+        "system_used": 26025803776,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 3394830336,
+        "device_total": 17094475776,
+        "system_used": 26028167168,
+        "torch_allocated": 393629696,
+        "torch_reserved": 956301312
+       },
+       "sampled_device_peak": 3394830336,
+       "torch_peak": 854544384,
+       "samples": 2
+      },
+      "edit_build": 0.30936459999065846,
+      "edit_frame": 0.6676319000107469,
+      "edit_to_frame": 0.991050600001472,
+      "edit_memory": {
+       "start": {
+        "device_used": 2857959424,
+        "device_total": 17094475776,
+        "system_used": 26027724800,
+        "torch_allocated": 362834944,
+        "torch_reserved": 419430400
+       },
+       "end": {
+        "device_used": 5345181696,
+        "device_total": 17094475776,
+        "system_used": 26027679744,
+        "torch_allocated": 713615360,
+        "torch_reserved": 2906652672
+       },
+       "sampled_device_peak": 5345181696,
+       "torch_peak": 2697230848,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30935029999818653
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.0024631999986013398,
+       "native_activation": 0.00049560000479687,
+       "historical_final": {
+        "dense_contract": 0.0026276999997207895,
+        "legacy_child_contract": 0.007982700000866316,
+        "legacy_blend_precompute": 9.750000026542693e-05
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040
+     },
+     "logical_payload_bytes": 343165464
+    },
+    "edit": {},
+    "geometry": {
+     "inherited_geometry_material_factors": 0.5294710000016494
+    }
+   },
+   "ibft2": {
+    "trials": [
+     {
+      "warm_frame": 0.044395600009011105,
+      "isolated_HIGH_lookup": 0.00041459999920334667,
+      "source_physical_acquisition": 0.002657100005308166,
+      "native_global_source_encode": 0.0002460999967297539,
+      "global_native_activation": 0.00025680000544525683,
+      "ibft2_encode": 0.0005256000004010275,
+      "ibft2_compose": 0.0002595999976620078,
+      "ibft2_final": {
+       "dense_contract": 0.002047999994829297,
+       "legacy_child_contract": 0.009340299991890788,
+       "legacy_blend_precompute": 9.709999721962959e-05
+      },
+      "light_frame": 0.044275299995206296,
+      "light_to_frame": 0.06007930000487249,
+      "light_memory": {
+       "start": {
+        "device_used": 3396927488,
+        "device_total": 17094475776,
+        "system_used": 26574659584,
+        "torch_allocated": 417695232,
+        "torch_reserved": 987758592
+       },
+       "end": {
+        "device_used": 3627614208,
+        "device_total": 17094475776,
+        "system_used": 26578386944,
+        "torch_allocated": 448489984,
+        "torch_reserved": 1218445312
+       },
+       "sampled_device_peak": 3627614208,
+       "torch_peak": 909404672,
+       "samples": 2
+      },
+      "edit_build": 0.4937542999978177,
+      "edit_frame": 0.6905707000114489,
+      "edit_to_frame": 1.201628900002106,
+      "edit_memory": {
+       "start": {
+        "device_used": 3396927488,
+        "device_total": 17094475776,
+        "system_used": 26579738624,
+        "torch_allocated": 417695232,
+        "torch_reserved": 987758592
+       },
+       "end": {
+        "device_used": 5435359232,
+        "device_total": 17094475776,
+        "system_used": 26591244288,
+        "torch_allocated": 799442432,
+        "torch_reserved": 2992635904
+       },
+       "sampled_device_peak": 5435359232,
+       "torch_peak": 2753810432,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.2969509999966249,
+       "relation_coordinates": 0.1308151999983238,
+       "fit_geometry_boundaries": 0.06104439999035094,
+       "ibft2_geometry_graph": 0.0027612999983830377,
+       "ibft2_coefficient_factors": 0.00039119999564718455
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004232799998135306,
+       "native_global_source_encode": 0.00018109999655280262,
+       "global_native_activation": 0.00026190000062342733,
+       "ibft2_encode": 0.00048409998998977244,
+       "ibft2_compose": 0.00027039999258704484,
+       "ibft2_final": {
+        "dense_contract": 0.002023900000494905,
+        "legacy_child_contract": 0.009296899996115826,
+        "legacy_blend_precompute": 9.40000027185306e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04529019999608863,
+      "isolated_HIGH_lookup": 0.00035319999733474106,
+      "source_physical_acquisition": 0.0026704999909270555,
+      "native_global_source_encode": 0.00023749998945277184,
+      "global_native_activation": 0.00025680000544525683,
+      "ibft2_encode": 0.0005044999998062849,
+      "ibft2_compose": 0.00026840000646188855,
+      "ibft2_final": {
+       "dense_contract": 0.006656300000031479,
+       "legacy_child_contract": 0.012354900012724102,
+       "legacy_blend_precompute": 0.00010710000060498714
+      },
+      "light_frame": 0.04398539999965578,
+      "light_to_frame": 0.0674633000016911,
+      "light_memory": {
+       "start": {
+        "device_used": 3178823680,
+        "device_total": 17094475776,
+        "system_used": 26588086272,
+        "torch_allocated": 418180096,
+        "torch_reserved": 736100352
+       },
+       "end": {
+        "device_used": 3661168640,
+        "device_total": 17094475776,
+        "system_used": 26589229056,
+        "torch_allocated": 448974848,
+        "torch_reserved": 1218445312
+       },
+       "sampled_device_peak": 3661168640,
+       "torch_peak": 909889536,
+       "samples": 2
+      },
+      "edit_build": 0.50972709999769,
+      "edit_frame": 0.6877749999985099,
+      "edit_to_frame": 1.2132528000074672,
+      "edit_memory": {
+       "start": {
+        "device_used": 3178823680,
+        "device_total": 17094475776,
+        "system_used": 26588790784,
+        "torch_allocated": 418180096,
+        "torch_reserved": 736100352
+       },
+       "end": {
+        "device_used": 5510856704,
+        "device_total": 17094475776,
+        "system_used": 26599518208,
+        "torch_allocated": 798581760,
+        "torch_reserved": 3034578944
+       },
+       "sampled_device_peak": 5510856704,
+       "torch_peak": 2753434112,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31838179999613203,
+       "relation_coordinates": 0.13072469999315217,
+       "fit_geometry_boundaries": 0.05569370000739582,
+       "ibft2_geometry_graph": 0.002770600010990165,
+       "ibft2_coefficient_factors": 0.00040550000267103314
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004158299998380244,
+       "native_global_source_encode": 0.00021070000366307795,
+       "global_native_activation": 0.00025010001263581216,
+       "ibft2_encode": 0.0005023999983677641,
+       "ibft2_compose": 0.0002477999951224774,
+       "ibft2_final": {
+        "dense_contract": 0.002031399999395944,
+        "legacy_child_contract": 0.007803600004990585,
+        "legacy_blend_precompute": 0.00012849998893216252
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04502839999622665,
+      "isolated_HIGH_lookup": 0.00034339999547228217,
+      "source_physical_acquisition": 0.002672199989319779,
+      "native_global_source_encode": 0.0002384000108577311,
+      "global_native_activation": 0.00026899999647866935,
+      "ibft2_encode": 0.0005037000082666054,
+      "ibft2_compose": 0.0006113999988883734,
+      "ibft2_final": {
+       "dense_contract": 0.0020355999877210706,
+       "legacy_child_contract": 0.0097267999954056,
+       "legacy_blend_precompute": 9.73999995039776e-05
+      },
+      "light_frame": 0.04438789999403525,
+      "light_to_frame": 0.06093669999972917,
+      "light_memory": {
+       "start": {
+        "device_used": 3503882240,
+        "device_total": 17094475776,
+        "system_used": 26596712448,
+        "torch_allocated": 417695744,
+        "torch_reserved": 1027604480
+       },
+       "end": {
+        "device_used": 3505979392,
+        "device_total": 17094475776,
+        "system_used": 26597343232,
+        "torch_allocated": 448490496,
+        "torch_reserved": 1029701632
+       },
+       "sampled_device_peak": 3505979392,
+       "torch_peak": 908946432,
+       "samples": 2
+      },
+      "edit_build": 0.4954883000027621,
+      "edit_frame": 0.6899121000024024,
+      "edit_to_frame": 1.2013585999957286,
+      "edit_memory": {
+       "start": {
+        "device_used": 3503882240,
+        "device_total": 17094475776,
+        "system_used": 26597490688,
+        "torch_allocated": 417695744,
+        "torch_reserved": 1027604480
+       },
+       "end": {
+        "device_used": 5510856704,
+        "device_total": 17094475776,
+        "system_used": 26616000512,
+        "torch_allocated": 799677952,
+        "torch_reserved": 3034578944
+       },
+       "sampled_device_peak": 5510856704,
+       "torch_peak": 2753810944,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3084579999995185,
+       "relation_coordinates": 0.12934829998994246,
+       "fit_geometry_boundaries": 0.053179299997282214,
+       "ibft2_geometry_graph": 0.0025046999944606796,
+       "ibft2_coefficient_factors": 0.0003876999981002882
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.00415820001217071,
+       "native_global_source_encode": 0.00018740000086836517,
+       "global_native_activation": 0.0002578999992692843,
+       "ibft2_encode": 0.0004997000069124624,
+       "ibft2_compose": 0.00029240000003483146,
+       "ibft2_final": {
+        "dense_contract": 0.00203719999990426,
+        "legacy_child_contract": 0.007950399987748824,
+        "legacy_blend_precompute": 0.00013479999324772507
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04367080000520218,
+      "isolated_HIGH_lookup": 0.0003428000054555014,
+      "source_physical_acquisition": 0.002670399990165606,
+      "native_global_source_encode": 0.00023219999275170267,
+      "global_native_activation": 0.0002631000097608194,
+      "ibft2_encode": 0.0005186000053072348,
+      "ibft2_compose": 0.00025690000620670617,
+      "ibft2_final": {
+       "dense_contract": 0.006730599998263642,
+       "legacy_child_contract": 0.01112160000775475,
+       "legacy_blend_precompute": 0.00010940000356640667
+      },
+      "light_frame": 0.043250800008536316,
+      "light_to_frame": 0.06555270000535529,
+      "light_memory": {
+       "start": {
+        "device_used": 3254321152,
+        "device_total": 17094475776,
+        "system_used": 26613268480,
+        "torch_allocated": 418089984,
+        "torch_reserved": 778043392
+       },
+       "end": {
+        "device_used": 3736666112,
+        "device_total": 17094475776,
+        "system_used": 26615066624,
+        "torch_allocated": 448884736,
+        "torch_reserved": 1260388352
+       },
+       "sampled_device_peak": 3736666112,
+       "torch_peak": 909799424,
+       "samples": 2
+      },
+      "edit_build": 0.5114994000032311,
+      "edit_frame": 0.6735879999905592,
+      "edit_to_frame": 1.2014089000003878,
+      "edit_memory": {
+       "start": {
+        "device_used": 3254321152,
+        "device_total": 17094475776,
+        "system_used": 26614390784,
+        "torch_allocated": 418089984,
+        "torch_reserved": 778043392
+       },
+       "end": {
+        "device_used": 5512953856,
+        "device_total": 17094475776,
+        "system_used": 26622251008,
+        "torch_allocated": 798628352,
+        "torch_reserved": 3034578944
+       },
+       "sampled_device_peak": 5512953856,
+       "torch_peak": 2752780800,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3188340999913635,
+       "relation_coordinates": 0.13144650000322144,
+       "fit_geometry_boundaries": 0.05652510000800248,
+       "ibft2_geometry_graph": 0.0027637000021059066,
+       "ibft2_coefficient_factors": 0.0004059000057168305
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003365600001416169,
+       "native_global_source_encode": 0.0001745999907143414,
+       "global_native_activation": 0.00023020000662654638,
+       "ibft2_encode": 0.0005221000028541312,
+       "ibft2_compose": 0.00038440000207629055,
+       "ibft2_final": {
+        "dense_contract": 0.0020803999941563234,
+        "legacy_child_contract": 0.008914200006984174,
+        "legacy_blend_precompute": 0.00016909999249037355
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04535289999330416,
+      "isolated_HIGH_lookup": 0.00035069999285042286,
+      "source_physical_acquisition": 0.0026259000005666167,
+      "native_global_source_encode": 0.00023520000104326755,
+      "global_native_activation": 0.000265199996647425,
+      "ibft2_encode": 0.0004896999889751896,
+      "ibft2_compose": 0.0002552999940235168,
+      "ibft2_final": {
+       "dense_contract": 0.005280000012135133,
+       "legacy_child_contract": 0.009390999999595806,
+       "legacy_blend_precompute": 0.00010089999705087394
+      },
+      "light_frame": 0.04449979998753406,
+      "light_to_frame": 0.06356720000621863,
+      "light_memory": {
+       "start": {
+        "device_used": 3180920832,
+        "device_total": 17094475776,
+        "system_used": 26618224640,
+        "torch_allocated": 417326080,
+        "torch_reserved": 736100352
+       },
+       "end": {
+        "device_used": 3663265792,
+        "device_total": 17094475776,
+        "system_used": 26619830272,
+        "torch_allocated": 448120832,
+        "torch_reserved": 1218445312
+       },
+       "sampled_device_peak": 3663265792,
+       "torch_peak": 909035520,
+       "samples": 2
+      },
+      "edit_build": 0.5072660999867367,
+      "edit_frame": 0.6721221999905538,
+      "edit_to_frame": 1.1938731999980519,
+      "edit_memory": {
+       "start": {
+        "device_used": 3180920832,
+        "device_total": 17094475776,
+        "system_used": 26619396096,
+        "torch_allocated": 417326080,
+        "torch_reserved": 736100352
+       },
+       "end": {
+        "device_used": 5471010816,
+        "device_total": 17094475776,
+        "system_used": 26629144576,
+        "torch_allocated": 798386688,
+        "torch_reserved": 2992635904
+       },
+       "sampled_device_peak": 5471010816,
+       "torch_peak": 2752580096,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31658990000141785,
+       "relation_coordinates": 0.1289281000063056,
+       "fit_geometry_boundaries": 0.05678470000566449,
+       "ibft2_geometry_graph": 0.002956700001959689,
+       "ibft2_coefficient_factors": 0.0003956000000471249
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003135199993266724,
+       "native_global_source_encode": 0.0001571000029798597,
+       "global_native_activation": 0.0002334000018890947,
+       "ibft2_encode": 0.0004056000034324825,
+       "ibft2_compose": 0.00023929998860694468,
+       "ibft2_final": {
+        "dense_contract": 0.002059099992038682,
+        "legacy_child_contract": 0.0078031000011833385,
+        "legacy_blend_precompute": 8.420000085607171e-05
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040,
+      "geometry_matrix": 3146836,
+      "boundary": 60960,
+      "generator_geometry": 2926080,
+      "live_sender_and_receiver_rgb": 975360,
+      "local_factors": 15605760
+     },
+     "logical_payload_bytes": 365880460
+    },
+    "edit": {
+     "changed_boundaries": 918,
+     "domains": 20320,
+     "coeff_rows_changed": 81280,
+     "coeff_rows": 81280,
+     "relation_nnzs": [
+      373034,
+      373107
+     ]
+    },
+    "geometry": {
+     "inherited_geometry_material_factors": 0.2723256000026595,
+     "relation_coordinates": 0.16328649999923073,
+     "fit_geometry_boundaries": 0.11230950000754092,
+     "ibft2_geometry_graph": 0.05488270000205375,
+     "ibft2_coefficient_factors": 0.00921419999212958
+    }
+   },
+   "ibft4": {
+    "trials": [
+     {
+      "warm_frame": 0.04502639999554958,
+      "isolated_HIGH_lookup": 0.0003484999906504527,
+      "source_physical_acquisition": 0.002694900002097711,
+      "native_global_source_encode": 0.0002367000124650076,
+      "global_native_activation": 0.0005348000122467056,
+      "ibft4_encode": 0.0006471999950008467,
+      "ibft4_compose": 0.0005384000105550513,
+      "ibft4_final": {
+       "dense_contract": 0.0020118999964324757,
+       "legacy_child_contract": 0.009736599997268058,
+       "legacy_blend_precompute": 0.0001303000026382506
+      },
+      "light_frame": 0.04445380000106525,
+      "light_to_frame": 0.0613965999946231,
+      "light_memory": {
+       "start": {
+        "device_used": 3893952512,
+        "device_total": 17094475776,
+        "system_used": 26653622272,
+        "torch_allocated": 508496384,
+        "torch_reserved": 1447034880
+       },
+       "end": {
+        "device_used": 3898146816,
+        "device_total": 17094475776,
+        "system_used": 26655129600,
+        "torch_allocated": 539291136,
+        "torch_reserved": 1451229184
+       },
+       "sampled_device_peak": 3898146816,
+       "torch_peak": 999747072,
+       "samples": 2
+      },
+      "edit_build": 0.5072995000082301,
+      "edit_frame": 0.6662706999923103,
+      "edit_to_frame": 1.1900518000038574,
+      "edit_memory": {
+       "start": {
+        "device_used": 3893952512,
+        "device_total": 17094475776,
+        "system_used": 26655141888,
+        "torch_allocated": 508496384,
+        "torch_reserved": 1447034880
+       },
+       "end": {
+        "device_used": 5938675712,
+        "device_total": 17094475776,
+        "system_used": 26665611264,
+        "torch_allocated": 934551040,
+        "torch_reserved": 3458203648
+       },
+       "sampled_device_peak": 5938675712,
+       "torch_peak": 2843773440,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3134308000007877,
+       "relation_coordinates": 0.12978669999574777,
+       "fit_geometry_boundaries": 0.05638199999521021,
+       "ibft4_geometry_graph": 0.005136199994012713,
+       "ibft4_coefficient_factors": 0.0009625999955460429
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0033638999884715304,
+       "native_global_source_encode": 0.00018279999494552612,
+       "global_native_activation": 0.00025630000163801014,
+       "ibft4_encode": 0.0006143000064184889,
+       "ibft4_compose": 0.0006902000022819266,
+       "ibft4_final": {
+        "dense_contract": 0.002055099990684539,
+        "legacy_child_contract": 0.008754700000281446,
+        "legacy_blend_precompute": 8.760001219343394e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04470220000075642,
+      "isolated_HIGH_lookup": 0.0003730999887920916,
+      "source_physical_acquisition": 0.002726600010646507,
+      "native_global_source_encode": 0.00023659999715164304,
+      "global_native_activation": 0.00027639999461825937,
+      "ibft4_encode": 0.0010127999994438142,
+      "ibft4_compose": 0.0005464999994728714,
+      "ibft4_final": {
+       "dense_contract": 0.0025734999944688752,
+       "legacy_child_contract": 0.008651199997984804,
+       "legacy_blend_precompute": 9.449999197386205e-05
+      },
+      "light_frame": 0.04439789999742061,
+      "light_to_frame": 0.0609827000007499,
+      "light_memory": {
+       "start": {
+        "device_used": 3841523712,
+        "device_total": 17094475776,
+        "system_used": 26663514112,
+        "torch_allocated": 507752960,
+        "torch_reserved": 1361051648
+       },
+       "end": {
+        "device_used": 3845718016,
+        "device_total": 17094475776,
+        "system_used": 26664476672,
+        "torch_allocated": 538547712,
+        "torch_reserved": 1365245952
+       },
+       "sampled_device_peak": 3845718016,
+       "torch_peak": 999003648,
+       "samples": 2
+      },
+      "edit_build": 0.49270489999616984,
+      "edit_frame": 0.6835676000046078,
+      "edit_to_frame": 1.191419800001313,
+      "edit_memory": {
+       "start": {
+        "device_used": 3841523712,
+        "device_total": 17094475776,
+        "system_used": 26664456192,
+        "torch_allocated": 507752960,
+        "torch_reserved": 1361051648
+       },
+       "end": {
+        "device_used": 5854789632,
+        "device_total": 17094475776,
+        "system_used": 26652393472,
+        "torch_allocated": 933912576,
+        "torch_reserved": 3374317568
+       },
+       "sampled_device_peak": 5854789632,
+       "torch_peak": 2842900992,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30252299999119714,
+       "relation_coordinates": 0.1298808999999892,
+       "fit_geometry_boundaries": 0.05266309999569785,
+       "ibft4_geometry_graph": 0.005121700000017881,
+       "ibft4_coefficient_factors": 0.0009771999903023243
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0032186999887926504,
+       "native_global_source_encode": 0.00015729998995084316,
+       "global_native_activation": 0.00020540000696200877,
+       "ibft4_encode": 0.0005286000086925924,
+       "ibft4_compose": 0.0006295999919530004,
+       "ibft4_final": {
+        "dense_contract": 0.002019399995333515,
+        "legacy_child_contract": 0.007806599998730235,
+        "legacy_blend_precompute": 0.0001345000055152923
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04330760000448208,
+      "isolated_HIGH_lookup": 0.0003792000061366707,
+      "source_physical_acquisition": 0.0027716999902622774,
+      "native_global_source_encode": 0.00023629999486729503,
+      "global_native_activation": 0.0005609999934677035,
+      "ibft4_encode": 0.0006416999967768788,
+      "ibft4_compose": 0.0005587000050581992,
+      "ibft4_final": {
+       "dense_contract": 0.0020374000014271587,
+       "legacy_child_contract": 0.009458400003495626,
+       "legacy_blend_precompute": 8.840000373311341e-05
+      },
+      "light_frame": 0.04278480001084972,
+      "light_to_frame": 0.0595335999969393,
+      "light_memory": {
+       "start": {
+        "device_used": 3843620864,
+        "device_total": 17094475776,
+        "system_used": 26650447872,
+        "torch_allocated": 507752960,
+        "torch_reserved": 1363148800
+       },
+       "end": {
+        "device_used": 3847815168,
+        "device_total": 17094475776,
+        "system_used": 26651066368,
+        "torch_allocated": 538547712,
+        "torch_reserved": 1367343104
+       },
+       "sampled_device_peak": 3847815168,
+       "torch_peak": 999003648,
+       "samples": 2
+      },
+      "edit_build": 0.4945599000056973,
+      "edit_frame": 0.67418099999486,
+      "edit_to_frame": 1.184979999990901,
+      "edit_memory": {
+       "start": {
+        "device_used": 3843620864,
+        "device_total": 17094475776,
+        "system_used": 26651041792,
+        "torch_allocated": 507752960,
+        "torch_reserved": 1363148800
+       },
+       "end": {
+        "device_used": 5856886784,
+        "device_total": 17094475776,
+        "system_used": 26654715904,
+        "torch_allocated": 933986816,
+        "torch_reserved": 3374317568
+       },
+       "sampled_device_peak": 5856886784,
+       "torch_peak": 2842616832,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3031258999981219,
+       "relation_coordinates": 0.13042119999590795,
+       "fit_geometry_boundaries": 0.05342559999553487,
+       "ibft4_geometry_graph": 0.005054900000686757,
+       "ibft4_coefficient_factors": 0.0010083999950438738
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003225599997676909,
+       "native_global_source_encode": 0.00015580000763293356,
+       "global_native_activation": 0.00021430000197142363,
+       "ibft4_encode": 0.0005871000030310825,
+       "ibft4_compose": 0.0006240999937290326,
+       "ibft4_final": {
+        "dense_contract": 0.002044900000328198,
+        "legacy_child_contract": 0.008893899997929111,
+        "legacy_blend_precompute": 8.800000068731606e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.043616200011456385,
+      "isolated_HIGH_lookup": 0.0003453999961493537,
+      "source_physical_acquisition": 0.002777900008368306,
+      "native_global_source_encode": 0.0002403999969828874,
+      "global_native_activation": 0.0003040000010514632,
+      "ibft4_encode": 0.0007770000083837658,
+      "ibft4_compose": 0.0007210000039776787,
+      "ibft4_final": {
+       "dense_contract": 0.0020427999988896772,
+       "legacy_child_contract": 0.010517699993215501,
+       "legacy_blend_precompute": 0.00027239999326411635
+      },
+      "light_frame": 0.04376919999776874,
+      "light_to_frame": 0.06184639999992214,
+      "light_memory": {
+       "start": {
+        "device_used": 3845718016,
+        "device_total": 17094475776,
+        "system_used": 26651987968,
+        "torch_allocated": 507752960,
+        "torch_reserved": 1363148800
+       },
+       "end": {
+        "device_used": 4078501888,
+        "device_total": 17094475776,
+        "system_used": 26654515200,
+        "torch_allocated": 538547712,
+        "torch_reserved": 1595932672
+       },
+       "sampled_device_peak": 4078501888,
+       "torch_peak": 999462400,
+       "samples": 2
+      },
+      "edit_build": 0.4906109000003198,
+      "edit_frame": 0.6760358999890741,
+      "edit_to_frame": 1.1839139000076102,
+      "edit_memory": {
+       "start": {
+        "device_used": 3845718016,
+        "device_total": 17094475776,
+        "system_used": 26654842880,
+        "torch_allocated": 507752960,
+        "torch_reserved": 1363148800
+       },
+       "end": {
+        "device_used": 5854789632,
+        "device_total": 17094475776,
+        "system_used": 26663444480,
+        "torch_allocated": 933621760,
+        "torch_reserved": 3372220416
+       },
+       "sampled_device_peak": 5854789632,
+       "torch_peak": 2842900992,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.2961968000017805,
+       "relation_coordinates": 0.1310611999942921,
+       "fit_geometry_boundaries": 0.05580659999395721,
+       "ibft4_geometry_graph": 0.00495970000338275,
+       "ibft4_coefficient_factors": 0.0010131000017281622
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0031453999981749803,
+       "native_global_source_encode": 0.00016759999562054873,
+       "global_native_activation": 0.00020530000620055944,
+       "ibft4_encode": 0.0005246000073384494,
+       "ibft4_compose": 0.0007671000057598576,
+       "ibft4_final": {
+        "dense_contract": 0.0024231999996118248,
+        "legacy_child_contract": 0.0094288999971468,
+        "legacy_blend_precompute": 8.430000161752105e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04384250000293832,
+      "isolated_HIGH_lookup": 0.0003504000051179901,
+      "source_physical_acquisition": 0.002689100001589395,
+      "native_global_source_encode": 0.00022790000366512686,
+      "global_native_activation": 0.00026399998751003295,
+      "ibft4_encode": 0.0006275000050663948,
+      "ibft4_compose": 0.0007566999993287027,
+      "ibft4_final": {
+       "dense_contract": 0.0020367999968584627,
+       "legacy_child_contract": 0.008526700010406785,
+       "legacy_blend_precompute": 8.889999298844486e-05
+      },
+      "light_frame": 0.04313220000767615,
+      "light_to_frame": 0.05874279999989085,
+      "light_memory": {
+       "start": {
+        "device_used": 3778609152,
+        "device_total": 17094475776,
+        "system_used": 26659868672,
+        "torch_allocated": 507753984,
+        "torch_reserved": 1363148800
+       },
+       "end": {
+        "device_used": 3782803456,
+        "device_total": 17094475776,
+        "system_used": 26660450304,
+        "torch_allocated": 538548736,
+        "torch_reserved": 1367343104
+       },
+       "sampled_device_peak": 3782803456,
+       "torch_peak": 999004672,
+       "samples": 2
+      },
+      "edit_build": 0.4901211999967927,
+      "edit_frame": 0.6817148999980418,
+      "edit_to_frame": 1.1868033000064315,
+      "edit_memory": {
+       "start": {
+        "device_used": 3778609152,
+        "device_total": 17094475776,
+        "system_used": 26660442112,
+        "torch_allocated": 507753984,
+        "torch_reserved": 1363148800
+       },
+       "end": {
+        "device_used": 5854789632,
+        "device_total": 17094475776,
+        "system_used": 26669412352,
+        "torch_allocated": 933814272,
+        "torch_reserved": 3372220416
+       },
+       "sampled_device_peak": 5854789632,
+       "torch_peak": 2842902016,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.2953343999979552,
+       "relation_coordinates": 0.127982099991641,
+       "fit_geometry_boundaries": 0.05916419999266509,
+       "ibft4_geometry_graph": 0.005046000005677342,
+       "ibft4_coefficient_factors": 0.0009952000109478831
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003248099994380027,
+       "native_global_source_encode": 0.00016090000281110406,
+       "global_native_activation": 0.00022370000078808516,
+       "ibft4_encode": 0.0005762000073445961,
+       "ibft4_compose": 0.0005919999966863543,
+       "ibft4_final": {
+        "dense_contract": 0.002015099991695024,
+        "legacy_child_contract": 0.00764730000810232,
+        "legacy_blend_precompute": 0.00010739998833741993
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040,
+      "geometry_matrix": 12262180,
+      "boundary": 60960,
+      "generator_geometry": 5852160,
+      "live_sender_and_receiver_rgb": 1950720,
+      "local_factors": 31211520
+     },
+     "logical_payload_bytes": 394503004
+    },
+    "edit": {
+     "changed_boundaries": 918,
+     "domains": 20320,
+     "coeff_rows_changed": 162560,
+     "coeff_rows": 162560,
+     "relation_nnzs": [
+      1492132,
+      1492422
+     ]
+    },
+    "geometry": {
+     "inherited_geometry_material_factors": 0.28044750000117347,
+     "relation_coordinates": 0.12967669998761266,
+     "fit_geometry_boundaries": 0.056975200001033954,
+     "ibft4_geometry_graph": 0.004844299997785129,
+     "ibft4_coefficient_factors": 0.0010405000066384673
+    }
+   },
+   "native": {
+    "trials": [
+     {
+      "warm_frame": 0.04399520000151824,
+      "isolated_HIGH_lookup": 0.0006166999955894426,
+      "source_physical_acquisition": 0.002640100006829016,
+      "native_global_source_encode": 0.00023380000493489206,
+      "global_native_activation": 0.0002649999951245263,
+      "native_encode": 0.0003563999925972894,
+      "native_compose": 0.0006322999979602173,
+      "native_final": {
+       "dense_contract": 0.0020303000055719167,
+       "legacy_child_contract": 0.010432399998535402,
+       "legacy_blend_precompute": 0.0001002000062726438
+      },
+      "light_frame": 0.04406479999306612,
+      "light_to_frame": 0.06119820001185872,
+      "light_memory": {
+       "start": {
+        "device_used": 3816357888,
+        "device_total": 17094475776,
+        "system_used": 26698416128,
+        "torch_allocated": 453871616,
+        "torch_reserved": 1365245952
+       },
+       "end": {
+        "device_used": 3818455040,
+        "device_total": 17094475776,
+        "system_used": 26698514432,
+        "torch_allocated": 484666368,
+        "torch_reserved": 1367343104
+       },
+       "sampled_device_peak": 3818455040,
+       "torch_peak": 945122304,
+       "samples": 2
+      },
+      "edit_build": 0.5036467000027187,
+      "edit_frame": 0.6823530999972718,
+      "edit_to_frame": 1.2017809999961173,
+      "edit_memory": {
+       "start": {
+        "device_used": 3816357888,
+        "device_total": 17094475776,
+        "system_used": 26698502144,
+        "torch_allocated": 453871616,
+        "torch_reserved": 1365245952
+       },
+       "end": {
+        "device_used": 5858983936,
+        "device_total": 17094475776,
+        "system_used": 26722787328,
+        "torch_allocated": 853611520,
+        "torch_reserved": 3374317568
+       },
+       "sampled_device_peak": 5858983936,
+       "torch_peak": 2788187648,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30562410000129603,
+       "relation_coordinates": 0.12910459999693558,
+       "fit_geometry_boundaries": 0.06396189999941271,
+       "native_geometry_graph": 0.00210460000380408,
+       "native_coefficient_factors": 0.001305300000240095
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0033048000041162595,
+       "native_global_source_encode": 0.00016759999562054873,
+       "global_native_activation": 0.000225499999942258,
+       "native_encode": 0.00036279999767430127,
+       "native_compose": 0.0005077000096207485,
+       "native_final": {
+        "dense_contract": 0.0020724000059999526,
+        "legacy_child_contract": 0.008675799996126443,
+        "legacy_blend_precompute": 8.440000237897038e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04633759999705944,
+      "isolated_HIGH_lookup": 0.0003466000052867457,
+      "source_physical_acquisition": 0.0027436000091256574,
+      "native_global_source_encode": 0.00023659999715164304,
+      "global_native_activation": 0.0002545000024838373,
+      "native_encode": 0.00035539999953471124,
+      "native_compose": 0.000625100001343526,
+      "native_final": {
+       "dense_contract": 0.0020351999992271885,
+       "legacy_child_contract": 0.008528199992724694,
+       "legacy_blend_precompute": 9.200000204145908e-05
+      },
+      "light_frame": 0.04461710000759922,
+      "light_to_frame": 0.059896099992329255,
+      "light_memory": {
+       "start": {
+        "device_used": 3847815168,
+        "device_total": 17094475776,
+        "system_used": 26720333824,
+        "torch_allocated": 454515200,
+        "torch_reserved": 1363148800
+       },
+       "end": {
+        "device_used": 3849912320,
+        "device_total": 17094475776,
+        "system_used": 26721087488,
+        "torch_allocated": 485309952,
+        "torch_reserved": 1365245952
+       },
+       "sampled_device_peak": 3849912320,
+       "torch_peak": 945765888,
+       "samples": 2
+      },
+      "edit_build": 0.4939475000137463,
+      "edit_frame": 0.6796807000064291,
+      "edit_to_frame": 1.1890165000077104,
+      "edit_memory": {
+       "start": {
+        "device_used": 3847815168,
+        "device_total": 17094475776,
+        "system_used": 26721062912,
+        "torch_allocated": 454515200,
+        "torch_reserved": 1363148800
+       },
+       "end": {
+        "device_used": 5858983936,
+        "device_total": 17094475776,
+        "system_used": 26728583168,
+        "torch_allocated": 854348800,
+        "torch_reserved": 3374317568
+       },
+       "sampled_device_peak": 5858983936,
+       "torch_peak": 2789731328,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30621110000356566,
+       "relation_coordinates": 0.12992669999948703,
+       "fit_geometry_boundaries": 0.05297630000859499,
+       "native_geometry_graph": 0.0022403000039048493,
+       "native_coefficient_factors": 0.0010080999927595258
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003283400001237169,
+       "native_global_source_encode": 0.00016519999189767987,
+       "global_native_activation": 0.00020950000907760113,
+       "native_encode": 0.00028530000417958945,
+       "native_compose": 0.0005143000016687438,
+       "native_final": {
+        "dense_contract": 0.0020284000056562945,
+        "legacy_child_contract": 0.008318000007420778,
+        "legacy_blend_precompute": 0.0001472000003559515
+       }
+      }
+     },
+     {
+      "warm_frame": 0.043726799995056354,
+      "isolated_HIGH_lookup": 0.00035430000571068376,
+      "source_physical_acquisition": 0.0026470000011613593,
+      "native_global_source_encode": 0.0002386999985901639,
+      "global_native_activation": 0.0005569999921135604,
+      "native_encode": 0.00037059999885968864,
+      "native_compose": 0.0005060999974375591,
+      "native_final": {
+       "dense_contract": 0.005951500002993271,
+       "legacy_child_contract": 0.009364500001538545,
+       "legacy_blend_precompute": 0.00024789999588392675
+      },
+      "light_frame": 0.043692499995813705,
+      "light_to_frame": 0.06401049999112729,
+      "light_memory": {
+       "start": {
+        "device_used": 3180920832,
+        "device_total": 17094475776,
+        "system_used": 26724294656,
+        "torch_allocated": 453708800,
+        "torch_reserved": 696254464
+       },
+       "end": {
+        "device_used": 3667460096,
+        "device_total": 17094475776,
+        "system_used": 26726793216,
+        "torch_allocated": 484503552,
+        "torch_reserved": 1182793728
+       },
+       "sampled_device_peak": 3667460096,
+       "torch_peak": 945418240,
+       "samples": 2
+      },
+      "edit_build": 0.5066981999989366,
+      "edit_frame": 0.6878742999979295,
+      "edit_to_frame": 1.2105265999998664,
+      "edit_memory": {
+       "start": {
+        "device_used": 3180920832,
+        "device_total": 17094475776,
+        "system_used": 26726301696,
+        "torch_allocated": 453708800,
+        "torch_reserved": 696254464
+       },
+       "end": {
+        "device_used": 5571674112,
+        "device_total": 17094475776,
+        "system_used": 26735984640,
+        "torch_allocated": 853496832,
+        "torch_reserved": 3084910592
+       },
+       "sampled_device_peak": 5571674112,
+       "torch_peak": 2788305920,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3154956999933347,
+       "relation_coordinates": 0.1297684000019217,
+       "fit_geometry_boundaries": 0.056727600007434376,
+       "native_geometry_graph": 0.00211200000194367,
+       "native_coefficient_factors": 0.0010093000018969178
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0034565000096336007,
+       "native_global_source_encode": 0.00018020000425167382,
+       "global_native_activation": 0.00022560000070370734,
+       "native_encode": 0.00032210000790655613,
+       "native_compose": 0.0005170000076759607,
+       "native_final": {
+        "dense_contract": 0.0020403999951668084,
+        "legacy_child_contract": 0.00868730001093354,
+        "legacy_blend_precompute": 9.359999967273325e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04406530001142528,
+      "isolated_HIGH_lookup": 0.00034839998988900334,
+      "source_physical_acquisition": 0.002676199990673922,
+      "native_global_source_encode": 0.00023179998970590532,
+      "global_native_activation": 0.00030870000773575157,
+      "native_encode": 0.00035319999733474106,
+      "native_compose": 0.0008084000000962988,
+      "native_final": {
+       "dense_contract": 0.0026486999995540828,
+       "legacy_child_contract": 0.009325999999418855,
+       "legacy_blend_precompute": 0.00010439999459777027
+      },
+      "light_frame": 0.04453270000522025,
+      "light_to_frame": 0.061380500002996996,
+      "light_memory": {
+       "start": {
+        "device_used": 3434676224,
+        "device_total": 17094475776,
+        "system_used": 26732429312,
+        "torch_allocated": 454282240,
+        "torch_reserved": 947912704
+       },
+       "end": {
+        "device_used": 3667460096,
+        "device_total": 17094475776,
+        "system_used": 26733391872,
+        "torch_allocated": 485076992,
+        "torch_reserved": 1180696576
+       },
+       "sampled_device_peak": 3667460096,
+       "torch_peak": 945991680,
+       "samples": 2
+      },
+      "edit_build": 0.5029196999967098,
+      "edit_frame": 0.6724991999944905,
+      "edit_to_frame": 1.1901859999925364,
+      "edit_memory": {
+       "start": {
+        "device_used": 3434676224,
+        "device_total": 17094475776,
+        "system_used": 26733420544,
+        "torch_allocated": 454282240,
+        "torch_reserved": 947912704
+       },
+       "end": {
+        "device_used": 5443747840,
+        "device_total": 17094475776,
+        "system_used": 26742824960,
+        "torch_allocated": 853706752,
+        "torch_reserved": 2956984320
+       },
+       "sampled_device_peak": 5443747840,
+       "torch_peak": 2788904960,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31194679999316577,
+       "relation_coordinates": 0.13242730000638403,
+       "fit_geometry_boundaries": 0.05366120001417585,
+       "native_geometry_graph": 0.00214540000888519,
+       "native_coefficient_factors": 0.001022600001306273
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0033146000059787184,
+       "native_global_source_encode": 0.00016899999172892421,
+       "global_native_activation": 0.0002099999983329326,
+       "native_encode": 0.0003156000020680949,
+       "native_compose": 0.0002998999989358708,
+       "native_final": {
+        "dense_contract": 0.0020071000035386533,
+        "legacy_child_contract": 0.00794510000559967,
+        "legacy_blend_precompute": 9.300000965595245e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.043876099996850826,
+      "isolated_HIGH_lookup": 0.0004343999898992479,
+      "source_physical_acquisition": 0.0027969999937340617,
+      "native_global_source_encode": 0.0002381000085733831,
+      "global_native_activation": 0.000271699987933971,
+      "native_encode": 0.00034810000215657055,
+      "native_compose": 0.000672499998472631,
+      "native_final": {
+       "dense_contract": 0.005211700001382269,
+       "legacy_child_contract": 0.009283399995183572,
+       "legacy_blend_precompute": 0.00010520000068936497
+      },
+      "light_frame": 0.04387900000438094,
+      "light_to_frame": 0.06329999999434222,
+      "light_memory": {
+       "start": {
+        "device_used": 3149463552,
+        "device_total": 17094475776,
+        "system_used": 26739507200,
+        "torch_allocated": 453893120,
+        "torch_reserved": 696254464
+       },
+       "end": {
+        "device_used": 3636002816,
+        "device_total": 17094475776,
+        "system_used": 26739871744,
+        "torch_allocated": 484687872,
+        "torch_reserved": 1182793728
+       },
+       "sampled_device_peak": 3636002816,
+       "torch_peak": 945602560,
+       "samples": 2
+      },
+      "edit_build": 0.4847122000064701,
+      "edit_frame": 0.6955333999940194,
+      "edit_to_frame": 1.1933813999930862,
+      "edit_memory": {
+       "start": {
+        "device_used": 3149463552,
+        "device_total": 17094475776,
+        "system_used": 26738757632,
+        "torch_allocated": 453893120,
+        "torch_reserved": 696254464
+       },
+       "end": {
+        "device_used": 5613617152,
+        "device_total": 17094475776,
+        "system_used": 26750603264,
+        "torch_allocated": 854511104,
+        "torch_reserved": 3126853632
+       },
+       "sampled_device_peak": 5613617152,
+       "torch_peak": 2788515840,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.2986114999948768,
+       "relation_coordinates": 0.12975269999878947,
+       "fit_geometry_boundaries": 0.052083000002312474,
+       "native_geometry_graph": 0.00207349999982398,
+       "native_coefficient_factors": 0.0006762999983038753
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0031472999980906025,
+       "native_global_source_encode": 0.0001596000074641779,
+       "global_native_activation": 0.0002226999931735918,
+       "native_encode": 0.0003004000027431175,
+       "native_compose": 0.00045540000428445637,
+       "native_final": {
+        "dense_contract": 0.0011587000044528395,
+        "legacy_child_contract": 0.007154399994760752,
+        "legacy_blend_precompute": 0.00012510000669863075
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040,
+      "geometry_matrix": 3670604,
+      "boundary": 0,
+      "generator_geometry": 5852160,
+      "live_sender_and_receiver_rgb": 1950720,
+      "local_factors": 31211520
+     },
+     "logical_payload_bytes": 385850468
+    },
+    "edit": {
+     "changed_boundaries": 918,
+     "domains": 20320,
+     "coeff_rows_changed": 162560,
+     "coeff_rows": 162560,
+     "relation_nnzs": [
+      418185,
+      418159
+     ]
+    },
+    "geometry": {
+     "inherited_geometry_material_factors": 0.2783118000079412,
+     "relation_coordinates": 0.13029300000926014,
+     "fit_geometry_boundaries": 0.0533488000073703,
+     "native_geometry_graph": 0.0019303000008221716,
+     "native_coefficient_factors": 0.0010541000083321705
+    }
+   },
+   "fixed": {
+    "trials": [
+     {
+      "warm_frame": 0.0460354999959236,
+      "isolated_HIGH_lookup": 0.00034610000147949904,
+      "source_physical_acquisition": 0.0026636000111466274,
+      "native_global_source_encode": 0.0002330999996047467,
+      "global_native_activation": 0.00026559999969322234,
+      "fixed_encode": 0.0004628000024240464,
+      "fixed_compose": 0.0007629000028828159,
+      "fixed_final": {
+       "dense_contract": 0.0020515000069281086,
+       "legacy_child_contract": 0.01162330000079237,
+       "legacy_blend_precompute": 9.989998943638057e-05
+      },
+      "light_frame": 0.04525000001012813,
+      "light_to_frame": 0.06393689999822527,
+      "light_memory": {
+       "start": {
+        "device_used": 3875078144,
+        "device_total": 17094475776,
+        "system_used": 26758742016,
+        "torch_allocated": 506751488,
+        "torch_reserved": 1384120320
+       },
+       "end": {
+        "device_used": 3879272448,
+        "device_total": 17094475776,
+        "system_used": 26760151040,
+        "torch_allocated": 537546240,
+        "torch_reserved": 1388314624
+       },
+       "sampled_device_peak": 3879272448,
+       "torch_peak": 998002176,
+       "samples": 2
+      },
+      "edit_build": 0.5090290999942226,
+      "edit_frame": 0.6973178000043845,
+      "edit_to_frame": 1.2235694999981206,
+      "edit_memory": {
+       "start": {
+        "device_used": 3875078144,
+        "device_total": 17094475776,
+        "system_used": 26760183808,
+        "torch_allocated": 506751488,
+        "torch_reserved": 1384120320
+       },
+       "end": {
+        "device_used": 5884149760,
+        "device_total": 17094475776,
+        "system_used": 26770575360,
+        "torch_allocated": 931840000,
+        "torch_reserved": 3393191936
+       },
+       "sampled_device_peak": 5884149760,
+       "torch_peak": 2840202752,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.32000910000351723,
+       "relation_coordinates": 0.13088969999807887,
+       "fit_geometry_boundaries": 0.051510900011635385,
+       "fixed_geometry_graph": 0.004012300007161684,
+       "fixed_coefficient_factors": 0.0010093000018969178
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0031981000065570697,
+       "native_global_source_encode": 0.00040439999429509044,
+       "global_native_activation": 0.0002268999960506335,
+       "fixed_encode": 0.0005804999964311719,
+       "fixed_compose": 0.000570999996853061,
+       "fixed_final": {
+        "dense_contract": 0.0020456999918678775,
+        "legacy_child_contract": 0.009650699998019263,
+        "legacy_blend_precompute": 0.00012399999832268804
+       }
+      }
+     },
+     {
+      "warm_frame": 0.044057899998733774,
+      "isolated_HIGH_lookup": 0.00034759999834932387,
+      "source_physical_acquisition": 0.002855800004908815,
+      "native_global_source_encode": 0.0005823999963467941,
+      "global_native_activation": 0.00027289999707136303,
+      "fixed_encode": 0.0004642999992938712,
+      "fixed_compose": 0.000671899993903935,
+      "fixed_final": {
+       "dense_contract": 0.0020244000043021515,
+       "legacy_child_contract": 0.009189999997033738,
+       "legacy_blend_precompute": 0.00010130000009667128
+      },
+      "light_frame": 0.043518499995116144,
+      "light_to_frame": 0.06008109998947475,
+      "light_memory": {
+       "start": {
+        "device_used": 3839426560,
+        "device_total": 17094475776,
+        "system_used": 26766553088,
+        "torch_allocated": 506074624,
+        "torch_reserved": 1382023168
+       },
+       "end": {
+        "device_used": 4076404736,
+        "device_total": 17094475776,
+        "system_used": 26765979648,
+        "torch_allocated": 536869376,
+        "torch_reserved": 1619001344
+       },
+       "sampled_device_peak": 4076404736,
+       "torch_peak": 997784064,
+       "samples": 2
+      },
+      "edit_build": 0.49964040001214016,
+      "edit_frame": 0.675436699995771,
+      "edit_to_frame": 1.1911495000094874,
+      "edit_memory": {
+       "start": {
+        "device_used": 3839426560,
+        "device_total": 17094475776,
+        "system_used": 26766274560,
+        "torch_allocated": 506074624,
+        "torch_reserved": 1382023168
+       },
+       "end": {
+        "device_used": 5886246912,
+        "device_total": 17094475776,
+        "system_used": 26772004864,
+        "torch_allocated": 930681856,
+        "torch_reserved": 3393191936
+       },
+       "sampled_device_peak": 5886246912,
+       "torch_peak": 2839525888,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31282790000841487,
+       "relation_coordinates": 0.12909180000133347,
+       "fit_geometry_boundaries": 0.05120270000770688,
+       "fixed_geometry_graph": 0.0039225999935297295,
+       "fixed_coefficient_factors": 0.0010325000039301813
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0031214000046020374,
+       "native_global_source_encode": 0.00015759999223519117,
+       "global_native_activation": 0.00022420000459533185,
+       "fixed_encode": 0.00038350000977516174,
+       "fixed_compose": 0.0005463999987114221,
+       "fixed_final": {
+        "dense_contract": 0.0020456999918678775,
+        "legacy_child_contract": 0.008965600005467422,
+        "legacy_blend_precompute": 0.0001917000045068562
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04408530000364408,
+      "isolated_HIGH_lookup": 0.0003456999984337017,
+      "source_physical_acquisition": 0.0026717000000644475,
+      "native_global_source_encode": 0.0002739000046858564,
+      "global_native_activation": 0.000528500007931143,
+      "fixed_encode": 0.0004918000049656257,
+      "fixed_compose": 0.0005350999999791384,
+      "fixed_final": {
+       "dense_contract": 0.002041499988990836,
+       "legacy_child_contract": 0.008193899993784726,
+       "legacy_blend_precompute": 0.00012850000348407775
+      },
+      "light_frame": 0.0428338000056101,
+      "light_to_frame": 0.058102499999222346,
+      "light_memory": {
+       "start": {
+        "device_used": 3841523712,
+        "device_total": 17094475776,
+        "system_used": 26768277504,
+        "torch_allocated": 506400768,
+        "torch_reserved": 1382023168
+       },
+       "end": {
+        "device_used": 3845718016,
+        "device_total": 17094475776,
+        "system_used": 26769633280,
+        "torch_allocated": 537195520,
+        "torch_reserved": 1386217472
+       },
+       "sampled_device_peak": 3845718016,
+       "torch_peak": 997651456,
+       "samples": 2
+      },
+      "edit_build": 0.5089145999954781,
+      "edit_frame": 0.6755532000097446,
+      "edit_to_frame": 1.2006189999956405,
+      "edit_memory": {
+       "start": {
+        "device_used": 3841523712,
+        "device_total": 17094475776,
+        "system_used": 26769608704,
+        "torch_allocated": 506400768,
+        "torch_reserved": 1382023168
+       },
+       "end": {
+        "device_used": 5886246912,
+        "device_total": 17094475776,
+        "system_used": 26775707648,
+        "torch_allocated": 930681856,
+        "torch_reserved": 3393191936
+       },
+       "sampled_device_peak": 5886246912,
+       "torch_peak": 2839852032,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31106730000465177,
+       "relation_coordinates": 0.13057239999761805,
+       "fit_geometry_boundaries": 0.06011640001088381,
+       "fixed_geometry_graph": 0.003936400011298247,
+       "fixed_coefficient_factors": 0.001461899999412708
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004291899997042492,
+       "native_global_source_encode": 0.0001928000128827989,
+       "global_native_activation": 0.00034529999538790435,
+       "fixed_encode": 0.0005698000022675842,
+       "fixed_compose": 0.0006533000123454258,
+       "fixed_final": {
+        "dense_contract": 0.0020536999945761636,
+        "legacy_child_contract": 0.007497200000216253,
+        "legacy_blend_precompute": 8.820000221021473e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.044797800001106225,
+      "isolated_HIGH_lookup": 0.00034779999987222254,
+      "source_physical_acquisition": 0.002726900012930855,
+      "native_global_source_encode": 0.00023859999782871455,
+      "global_native_activation": 0.000571299999137409,
+      "fixed_encode": 0.0005183000030228868,
+      "fixed_compose": 0.0005516000092029572,
+      "fixed_final": {
+       "dense_contract": 0.0020471000025281683,
+       "legacy_child_contract": 0.010389300005044788,
+       "legacy_blend_precompute": 0.00012930000957567245
+      },
+      "light_frame": 0.04459350000252016,
+      "light_to_frame": 0.062178300009691156,
+      "light_memory": {
+       "start": {
+        "device_used": 3875078144,
+        "device_total": 17094475776,
+        "system_used": 26771677184,
+        "torch_allocated": 506074624,
+        "torch_reserved": 1382023168
+       },
+       "end": {
+        "device_used": 3879272448,
+        "device_total": 17094475776,
+        "system_used": 26772893696,
+        "torch_allocated": 536869376,
+        "torch_reserved": 1386217472
+       },
+       "sampled_device_peak": 3879272448,
+       "torch_peak": 997325312,
+       "samples": 2
+      },
+      "edit_build": 0.5084669000061695,
+      "edit_frame": 0.6614346999995178,
+      "edit_to_frame": 1.1851195999915944,
+      "edit_memory": {
+       "start": {
+        "device_used": 3875078144,
+        "device_total": 17094475776,
+        "system_used": 26772951040,
+        "torch_allocated": 506074624,
+        "torch_reserved": 1382023168
+       },
+       "end": {
+        "device_used": 5888344064,
+        "device_total": 17094475776,
+        "system_used": 26785423360,
+        "torch_allocated": 930355712,
+        "torch_reserved": 3395289088
+       },
+       "sampled_device_peak": 5888344064,
+       "torch_peak": 2839525888,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3201446000020951,
+       "relation_coordinates": 0.12930680000863504,
+       "fit_geometry_boundaries": 0.052474500000244007,
+       "fixed_geometry_graph": 0.003994799990323372,
+       "fixed_coefficient_factors": 0.001031499996315688
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003407499985769391,
+       "native_global_source_encode": 0.00016339999274350703,
+       "global_native_activation": 0.00021240000205580145,
+       "fixed_encode": 0.0003656000044429675,
+       "fixed_compose": 0.0006772999913664535,
+       "fixed_final": {
+        "dense_contract": 0.0020302000048104674,
+        "legacy_child_contract": 0.00787629999103956,
+        "legacy_blend_precompute": 8.440000237897038e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04484550000051968,
+      "isolated_HIGH_lookup": 0.0003463000030023977,
+      "source_physical_acquisition": 0.0026479999942239374,
+      "native_global_source_encode": 0.00024099998699966818,
+      "global_native_activation": 0.0002669000095920637,
+      "fixed_encode": 0.00046039999870117754,
+      "fixed_compose": 0.0007442999922204763,
+      "fixed_final": {
+       "dense_contract": 0.0020173999946564436,
+       "legacy_child_contract": 0.011120600000140257,
+       "legacy_blend_precompute": 0.00019120000069960952
+      },
+      "light_frame": 0.04538280000269879,
+      "light_to_frame": 0.06348369999614079,
+      "light_memory": {
+       "start": {
+        "device_used": 3877175296,
+        "device_total": 17094475776,
+        "system_used": 26782474240,
+        "torch_allocated": 506074624,
+        "torch_reserved": 1384120320
+       },
+       "end": {
+        "device_used": 4112056320,
+        "device_total": 17094475776,
+        "system_used": 26782838784,
+        "torch_allocated": 536869376,
+        "torch_reserved": 1619001344
+       },
+       "sampled_device_peak": 4112056320,
+       "torch_peak": 997784064,
+       "samples": 2
+      },
+      "edit_build": 0.5010245000012219,
+      "edit_frame": 0.6840094000071986,
+      "edit_to_frame": 1.1999544999998761,
+      "edit_memory": {
+       "start": {
+        "device_used": 3877175296,
+        "device_total": 17094475776,
+        "system_used": 26784034816,
+        "torch_allocated": 506074624,
+        "torch_reserved": 1384120320
+       },
+       "end": {
+        "device_used": 5886246912,
+        "device_total": 17094475776,
+        "system_used": 26800173056,
+        "torch_allocated": 932024320,
+        "torch_reserved": 3393191936
+       },
+       "sampled_device_peak": 5886246912,
+       "torch_peak": 2840643072,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3056732999975793,
+       "relation_coordinates": 0.132853500006604,
+       "fit_geometry_boundaries": 0.05624829999578651,
+       "fixed_geometry_graph": 0.003666799995698966,
+       "fixed_coefficient_factors": 0.0010533000022405759
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0032070999877760187,
+       "native_global_source_encode": 0.00016029999824240804,
+       "global_native_activation": 0.00020500000391621143,
+       "fixed_encode": 0.00038279998989310116,
+       "fixed_compose": 0.0005534999945666641,
+       "fixed_final": {
+        "dense_contract": 0.0020509000023594126,
+        "legacy_child_contract": 0.007886999999755062,
+        "legacy_blend_precompute": 8.140000863932073e-05
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040,
+      "geometry_matrix": 12440724,
+      "boundary": 0,
+      "generator_geometry": 5852160,
+      "live_sender_and_receiver_rgb": 1950720,
+      "local_factors": 31211520
+     },
+     "logical_payload_bytes": 394620588
+    },
+    "edit": {
+     "changed_boundaries": 918,
+     "domains": 20320,
+     "coeff_rows_changed": 162560,
+     "coeff_rows": 162560,
+     "relation_nnzs": [
+      1514450,
+      1514274
+     ]
+    },
+    "geometry": {
+     "inherited_geometry_material_factors": 0.28551290000905283,
+     "relation_coordinates": 0.12935440000728704,
+     "fit_geometry_boundaries": 0.07732280000345781,
+     "fixed_geometry_graph": 0.0038414000009652227,
+     "fixed_coefficient_factors": 0.001015200003166683
+    }
+   }
+  }
+ },
+ "2": {
+  "res": 256,
+  "spp": 64,
+  "n": 5,
+  "arms": {
+   "fixed": {
+    "trials": [
+     {
+      "warm_frame": 0.043931599997449666,
+      "isolated_HIGH_lookup": 0.0005103000003146008,
+      "source_physical_acquisition": 0.002666699991095811,
+      "native_global_source_encode": 0.0002364000101806596,
+      "global_native_activation": 0.00026020000223070383,
+      "fixed_encode": 0.0008574999956181273,
+      "fixed_compose": 0.0005588000058196485,
+      "fixed_final": {
+       "dense_contract": 0.0011592000082600862,
+       "legacy_child_contract": 0.0069875999906798825,
+       "legacy_blend_precompute": 9.210000280290842e-05
+      },
+      "light_frame": 0.04477789999509696,
+      "light_to_frame": 0.05799279999337159,
+      "light_memory": {
+       "start": {
+        "device_used": 3539533824,
+        "device_total": 17094475776,
+        "system_used": 26543235072,
+        "torch_allocated": 506634752,
+        "torch_reserved": 1134559232
+       },
+       "end": {
+        "device_used": 3774414848,
+        "device_total": 17094475776,
+        "system_used": 26549219328,
+        "torch_allocated": 537429504,
+        "torch_reserved": 1369440256
+       },
+       "sampled_device_peak": 3774414848,
+       "torch_peak": 998344192,
+       "samples": 2
+      },
+      "edit_build": 0.47951910000119824,
+      "edit_frame": 0.6776037999952678,
+      "edit_to_frame": 1.1709226999955717,
+      "edit_memory": {
+       "start": {
+        "device_used": 3539533824,
+        "device_total": 17094475776,
+        "system_used": 26548805632,
+        "torch_allocated": 506634752,
+        "torch_reserved": 1134559232
+       },
+       "end": {
+        "device_used": 5617811456,
+        "device_total": 17094475776,
+        "system_used": 26565705728,
+        "torch_allocated": 933248512,
+        "torch_reserved": 3145728000
+       },
+       "sampled_device_peak": 5617811456,
+       "torch_peak": 2841657856,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.2877260999957798,
+       "relation_coordinates": 0.12853339999855962,
+       "fit_geometry_boundaries": 0.05744520000007469,
+       "fixed_geometry_graph": 0.00361660000635311,
+       "fixed_coefficient_factors": 0.0006843000010121614
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0034626999986357987,
+       "native_global_source_encode": 0.0001691999932518229,
+       "global_native_activation": 0.00021689999266527593,
+       "fixed_encode": 0.0003932999970857054,
+       "fixed_compose": 0.0005694999999832362,
+       "fixed_final": {
+        "dense_contract": 0.0011645000049611554,
+        "legacy_child_contract": 0.007218500002636574,
+        "legacy_blend_precompute": 0.00014119999832473695
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04395469999872148,
+      "isolated_HIGH_lookup": 0.0003495999990263954,
+      "source_physical_acquisition": 0.0026612999936332926,
+      "native_global_source_encode": 0.0002426999999443069,
+      "global_native_activation": 0.0002753000007942319,
+      "fixed_encode": 0.000447900005383417,
+      "fixed_compose": 0.0007975000044098124,
+      "fixed_final": {
+       "dense_contract": 0.0011677000002237037,
+       "legacy_child_contract": 0.006693800009088591,
+       "legacy_blend_precompute": 8.780001371633261e-05
+      },
+      "light_frame": 0.04422699999122415,
+      "light_to_frame": 0.05699250000179745,
+      "light_memory": {
+       "start": {
+        "device_used": 4239982592,
+        "device_total": 17094475776,
+        "system_used": 26564644864,
+        "torch_allocated": 506634752,
+        "torch_reserved": 1801453568
+       },
+       "end": {
+        "device_used": 4244176896,
+        "device_total": 17094475776,
+        "system_used": 26567168000,
+        "torch_allocated": 537429504,
+        "torch_reserved": 1805647872
+       },
+       "sampled_device_peak": 4244176896,
+       "torch_peak": 997885440,
+       "samples": 2
+      },
+      "edit_build": 0.4846912999928463,
+      "edit_frame": 0.6671631999925012,
+      "edit_to_frame": 1.1662554999929853,
+      "edit_memory": {
+       "start": {
+        "device_used": 4239982592,
+        "device_total": 17094475776,
+        "system_used": 26567266304,
+        "torch_allocated": 506634752,
+        "torch_reserved": 1801453568
+       },
+       "end": {
+        "device_used": 6284705792,
+        "device_total": 17094475776,
+        "system_used": 26575384576,
+        "torch_allocated": 932487680,
+        "torch_reserved": 3812622336
+       },
+       "sampled_device_peak": 6284705792,
+       "torch_peak": 2841657856,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.29421049999655224,
+       "relation_coordinates": 0.12859789999492932,
+       "fit_geometry_boundaries": 0.056389999997918494,
+       "fixed_geometry_graph": 0.0031002000032458454,
+       "fixed_coefficient_factors": 0.0006751000037183985
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004086600005393848,
+       "native_global_source_encode": 0.0001790999958757311,
+       "global_native_activation": 0.0002685000072233379,
+       "fixed_encode": 0.00044600000546779484,
+       "fixed_compose": 0.0005756000027759001,
+       "fixed_final": {
+        "dense_contract": 0.0011692000116454437,
+        "legacy_child_contract": 0.007054200003040023,
+        "legacy_blend_precompute": 0.00015870000061113387
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04516270000021905,
+      "isolated_HIGH_lookup": 0.0003816999960690737,
+      "source_physical_acquisition": 0.002831500009051524,
+      "native_global_source_encode": 0.00023629999486729503,
+      "global_native_activation": 0.00028750000637955964,
+      "fixed_encode": 0.0005024999991292134,
+      "fixed_compose": 0.0006533999985549599,
+      "fixed_final": {
+       "dense_contract": 0.0014115999947534874,
+       "legacy_child_contract": 0.007367600002908148,
+       "legacy_blend_precompute": 0.0001368000084767118
+      },
+      "light_frame": 0.04468029999407008,
+      "light_to_frame": 0.05853570000908803,
+      "light_memory": {
+       "start": {
+        "device_used": 3575185408,
+        "device_total": 17094475776,
+        "system_used": 26571501568,
+        "torch_allocated": 506634752,
+        "torch_reserved": 1136656384
+       },
+       "end": {
+        "device_used": 3807969280,
+        "device_total": 17094475776,
+        "system_used": 26573725696,
+        "torch_allocated": 537429504,
+        "torch_reserved": 1369440256
+       },
+       "sampled_device_peak": 3807969280,
+       "torch_peak": 998344192,
+       "samples": 2
+      },
+      "edit_build": 0.49366389999340754,
+      "edit_frame": 0.6875717000075383,
+      "edit_to_frame": 1.1958955000009155,
+      "edit_memory": {
+       "start": {
+        "device_used": 3575185408,
+        "device_total": 17094475776,
+        "system_used": 26573643776,
+        "torch_allocated": 506634752,
+        "torch_reserved": 1136656384
+       },
+       "end": {
+        "device_used": 5619908608,
+        "device_total": 17094475776,
+        "system_used": 26582097920,
+        "torch_allocated": 934166528,
+        "torch_reserved": 3145728000
+       },
+       "sampled_device_peak": 5619908608,
+       "torch_peak": 2842850816,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30598819999431726,
+       "relation_coordinates": 0.12895460000436287,
+       "fit_geometry_boundaries": 0.052331600003526546,
+       "fixed_geometry_graph": 0.0038721000018995255,
+       "fixed_coefficient_factors": 0.000973699992755428
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0032850999996298924,
+       "native_global_source_encode": 0.00016029999824240804,
+       "global_native_activation": 0.0002082999999402091,
+       "fixed_encode": 0.0003934999986086041,
+       "fixed_compose": 0.0005808999994769692,
+       "fixed_final": {
+        "dense_contract": 0.0020139999978709966,
+        "legacy_child_contract": 0.007469500007573515,
+        "legacy_blend_precompute": 0.0001230000052601099
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04392270000244025,
+      "isolated_HIGH_lookup": 0.0003878999996231869,
+      "source_physical_acquisition": 0.002645799992023967,
+      "native_global_source_encode": 0.00022840000747237355,
+      "global_native_activation": 0.00027689999842550606,
+      "fixed_encode": 0.0004445999948075041,
+      "fixed_compose": 0.0006872000085422769,
+      "fixed_final": {
+       "dense_contract": 0.0020382999937282875,
+       "legacy_child_contract": 0.009384200006024912,
+       "legacy_blend_precompute": 9.899999713525176e-05
+      },
+      "light_frame": 0.04338490001100581,
+      "light_to_frame": 0.05960609999601729,
+      "light_memory": {
+       "start": {
+        "device_used": 3543728128,
+        "device_total": 17094475776,
+        "system_used": 26580082688,
+        "torch_allocated": 507120640,
+        "torch_reserved": 1136656384
+       },
+       "end": {
+        "device_used": 3776512000,
+        "device_total": 17094475776,
+        "system_used": 26580566016,
+        "torch_allocated": 538481664,
+        "torch_reserved": 1369440256
+       },
+       "sampled_device_peak": 3776512000,
+       "torch_peak": 999396352,
+       "samples": 2
+      },
+      "edit_build": 0.491046399998595,
+      "edit_frame": 0.6809647999907611,
+      "edit_to_frame": 1.1902572000108194,
+      "edit_memory": {
+       "start": {
+        "device_used": 3543728128,
+        "device_total": 17094475776,
+        "system_used": 26580156416,
+        "torch_allocated": 507120640,
+        "torch_reserved": 1136656384
+       },
+       "end": {
+        "device_used": 5619908608,
+        "device_total": 17094475776,
+        "system_used": 26584424448,
+        "torch_allocated": 934030336,
+        "torch_reserved": 3145728000
+       },
+       "sampled_device_peak": 5619908608,
+       "torch_peak": 2842398720,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.2966399999859277,
+       "relation_coordinates": 0.1292894000071101,
+       "fit_geometry_boundaries": 0.05846120000933297,
+       "fixed_geometry_graph": 0.003918300004443154,
+       "fixed_coefficient_factors": 0.00100449999445118
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004176499991444871,
+       "native_global_source_encode": 0.00017220000154338777,
+       "global_native_activation": 0.00026620000426191837,
+       "fixed_encode": 0.0004569000011542812,
+       "fixed_compose": 0.000625400003627874,
+       "fixed_final": {
+        "dense_contract": 0.002057500008959323,
+        "legacy_child_contract": 0.009965799996280111,
+        "legacy_blend_precompute": 8.709999383427203e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04444270000385586,
+      "isolated_HIGH_lookup": 0.0003499000013107434,
+      "source_physical_acquisition": 0.0026867999986279756,
+      "native_global_source_encode": 0.00023350000265054405,
+      "global_native_activation": 0.0005590999935520813,
+      "fixed_encode": 0.000486999997519888,
+      "fixed_compose": 0.0005383000097936019,
+      "fixed_final": {
+       "dense_contract": 0.0020508000015979633,
+       "legacy_child_contract": 0.009346199993160553,
+       "legacy_blend_precompute": 0.0001328999933321029
+      },
+      "light_frame": 0.04440450000402052,
+      "light_to_frame": 0.06084979999286588,
+      "light_memory": {
+       "start": {
+        "device_used": 3575185408,
+        "device_total": 17094475776,
+        "system_used": 26581254144,
+        "torch_allocated": 507020288,
+        "torch_reserved": 1134559232
+       },
+       "end": {
+        "device_used": 3810066432,
+        "device_total": 17094475776,
+        "system_used": 26582908928,
+        "torch_allocated": 537815040,
+        "torch_reserved": 1369440256
+       },
+       "sampled_device_peak": 3810066432,
+       "torch_peak": 998729728,
+       "samples": 2
+      },
+      "edit_build": 0.5091993999958504,
+      "edit_frame": 0.6800598999980139,
+      "edit_to_frame": 1.2037280999938957,
+      "edit_memory": {
+       "start": {
+        "device_used": 3575185408,
+        "device_total": 17094475776,
+        "system_used": 26582622208,
+        "torch_allocated": 507020288,
+        "torch_reserved": 1134559232
+       },
+       "end": {
+        "device_used": 5622005760,
+        "device_total": 17094475776,
+        "system_used": 26585264128,
+        "torch_allocated": 933369856,
+        "torch_reserved": 3147825152
+       },
+       "sampled_device_peak": 5622005760,
+       "torch_peak": 2842043392,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3203933000040706,
+       "relation_coordinates": 0.12863170000491664,
+       "fit_geometry_boundaries": 0.0536805000010645,
+       "fixed_geometry_graph": 0.0038585000002058223,
+       "fixed_coefficient_factors": 0.0010537999914959073
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0032503000111319125,
+       "native_global_source_encode": 0.00015999999595806003,
+       "global_native_activation": 0.0002145000034943223,
+       "fixed_encode": 0.0003859000134980306,
+       "fixed_compose": 0.0006148999964352697,
+       "fixed_final": {
+        "dense_contract": 0.002012299999478273,
+        "legacy_child_contract": 0.007349199993768707,
+        "legacy_blend_precompute": 8.629998774267733e-05
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040,
+      "geometry_matrix": 12440724,
+      "boundary": 0,
+      "generator_geometry": 5852160,
+      "live_sender_and_receiver_rgb": 1950720,
+      "local_factors": 31211520
+     },
+     "logical_payload_bytes": 394620588
+    },
+    "edit": {
+     "changed_boundaries": 918,
+     "domains": 20320,
+     "coeff_rows_changed": 162560,
+     "coeff_rows": 162560,
+     "relation_nnzs": [
+      1514450,
+      1514274
+     ]
+    },
+    "geometry": {
+     "inherited_geometry_material_factors": 0.5262461000093026,
+     "relation_coordinates": 0.13196629998856224,
+     "fit_geometry_boundaries": 0.10087470000144094,
+     "fixed_geometry_graph": 0.048412100004497916,
+     "fixed_coefficient_factors": 0.00990309999906458
+    }
+   },
+   "ibft2": {
+    "trials": [
+     {
+      "warm_frame": 0.044710999995004386,
+      "isolated_HIGH_lookup": 0.0004276999970898032,
+      "source_physical_acquisition": 0.0027732000016840175,
+      "native_global_source_encode": 0.0002401000092504546,
+      "global_native_activation": 0.0002615999983390793,
+      "ibft2_encode": 0.0005231999966781586,
+      "ibft2_compose": 0.00025129999266937375,
+      "ibft2_final": {
+       "dense_contract": 0.0020404999959282577,
+       "legacy_child_contract": 0.010418799996841699,
+       "legacy_blend_precompute": 0.0003021999873453751
+      },
+      "light_frame": 0.04374629999801982,
+      "light_to_frame": 0.06097220000810921,
+      "light_memory": {
+       "start": {
+        "device_used": 3497590784,
+        "device_total": 17094475776,
+        "system_used": 26569334784,
+        "torch_allocated": 419246080,
+        "torch_reserved": 1054867456
+       },
+       "end": {
+        "device_used": 3728277504,
+        "device_total": 17094475776,
+        "system_used": 26570956800,
+        "torch_allocated": 450040832,
+        "torch_reserved": 1285554176
+       },
+       "sampled_device_peak": 3728277504,
+       "torch_peak": 910955520,
+       "samples": 2
+      },
+      "edit_build": 0.5070389000029536,
+      "edit_frame": 0.6800102000124753,
+      "edit_to_frame": 1.2019944999919971,
+      "edit_memory": {
+       "start": {
+        "device_used": 3497590784,
+        "device_total": 17094475776,
+        "system_used": 26570711040,
+        "torch_allocated": 419246080,
+        "torch_reserved": 1054867456
+       },
+       "end": {
+        "device_used": 5533925376,
+        "device_total": 17094475776,
+        "system_used": 26573144064,
+        "torch_allocated": 798956544,
+        "torch_reserved": 3057647616
+       },
+       "sampled_device_peak": 5533925376,
+       "torch_peak": 2752861184,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31653240000014193,
+       "relation_coordinates": 0.13049760001013055,
+       "fit_geometry_boundaries": 0.05548379999527242,
+       "ibft2_geometry_graph": 0.002571899996837601,
+       "ibft2_coefficient_factors": 0.00035689999640453607
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0034325000015087426,
+       "native_global_source_encode": 0.00016220001270994544,
+       "global_native_activation": 0.00040610000723972917,
+       "ibft2_encode": 0.0004398000019136816,
+       "ibft2_compose": 0.00026089999300893396,
+       "ibft2_final": {
+        "dense_contract": 0.0020068999874638394,
+        "legacy_child_contract": 0.0076951000082772225,
+        "legacy_blend_precompute": 0.00013079999189358205
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04532029999245424,
+      "isolated_HIGH_lookup": 0.0005912000051466748,
+      "source_physical_acquisition": 0.0026527000009082258,
+      "native_global_source_encode": 0.00023609999334439635,
+      "global_native_activation": 0.00026369999977760017,
+      "ibft2_encode": 0.0005085000011604279,
+      "ibft2_compose": 0.00028119998751208186,
+      "ibft2_final": {
+       "dense_contract": 0.0020541999983834103,
+       "legacy_child_contract": 0.009474699996644631,
+       "legacy_blend_precompute": 9.840000711847097e-05
+      },
+      "light_frame": 0.04342469999392051,
+      "light_to_frame": 0.059375099997851066,
+      "light_memory": {
+       "start": {
+        "device_used": 3495493632,
+        "device_total": 17094475776,
+        "system_used": 26570727424,
+        "torch_allocated": 418770944,
+        "torch_reserved": 1052770304
+       },
+       "end": {
+        "device_used": 3495493632,
+        "device_total": 17094475776,
+        "system_used": 26571382784,
+        "torch_allocated": 450158080,
+        "torch_reserved": 1052770304
+       },
+       "sampled_device_peak": 3495493632,
+       "torch_peak": 910614016,
+       "samples": 2
+      },
+      "edit_build": 0.5060942999989493,
+      "edit_frame": 0.6837887000001501,
+      "edit_to_frame": 1.2049220000044443,
+      "edit_memory": {
+       "start": {
+        "device_used": 3495493632,
+        "device_total": 17094475776,
+        "system_used": 26571542528,
+        "torch_allocated": 418770944,
+        "torch_reserved": 1052770304
+       },
+       "end": {
+        "device_used": 5533925376,
+        "device_total": 17094475776,
+        "system_used": 26573844480,
+        "torch_allocated": 798458880,
+        "torch_reserved": 3055550464
+       },
+       "sampled_device_peak": 5533925376,
+       "torch_peak": 2752436736,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31184660000144504,
+       "relation_coordinates": 0.12998830000287853,
+       "fit_geometry_boundaries": 0.05981920000340324,
+       "ibft2_geometry_graph": 0.002521199989132583,
+       "ibft2_coefficient_factors": 0.0003727000002982095
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0030898000113666058,
+       "native_global_source_encode": 0.0001542999962111935,
+       "global_native_activation": 0.0002027000009547919,
+       "ibft2_encode": 0.00038579999818466604,
+       "ibft2_compose": 0.00023809999402146786,
+       "ibft2_final": {
+        "dense_contract": 0.0025979000056395307,
+        "legacy_child_contract": 0.007906900005764328,
+        "legacy_blend_precompute": 8.659999002702534e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.0442062999936752,
+      "isolated_HIGH_lookup": 0.00034699999378062785,
+      "source_physical_acquisition": 0.0027660999912768602,
+      "native_global_source_encode": 0.00024510000366717577,
+      "global_native_activation": 0.0002640999882714823,
+      "ibft2_encode": 0.0005065000004833564,
+      "ibft2_compose": 0.0002601000014692545,
+      "ibft2_final": {
+       "dense_contract": 0.00206679999246262,
+       "legacy_child_contract": 0.011363600002368912,
+       "legacy_blend_precompute": 0.00010399999155197293
+      },
+      "light_frame": 0.04421199999342207,
+      "light_to_frame": 0.06217869999818504,
+      "light_memory": {
+       "start": {
+        "device_used": 3531145216,
+        "device_total": 17094475776,
+        "system_used": 26572296192,
+        "torch_allocated": 419567104,
+        "torch_reserved": 1052770304
+       },
+       "end": {
+        "device_used": 3761831936,
+        "device_total": 17094475776,
+        "system_used": 26572931072,
+        "torch_allocated": 450361856,
+        "torch_reserved": 1283457024
+       },
+       "sampled_device_peak": 3761831936,
+       "torch_peak": 911276544,
+       "samples": 2
+      },
+      "edit_build": 0.49908809999760706,
+      "edit_frame": 0.6946998999919742,
+      "edit_to_frame": 1.2100018999917665,
+      "edit_memory": {
+       "start": {
+        "device_used": 3531145216,
+        "device_total": 17094475776,
+        "system_used": 26572804096,
+        "torch_allocated": 419567104,
+        "torch_reserved": 1052770304
+       },
+       "end": {
+        "device_used": 5533925376,
+        "device_total": 17094475776,
+        "system_used": 26579693568,
+        "torch_allocated": 798094336,
+        "torch_reserved": 3055550464
+       },
+       "sampled_device_peak": 5533925376,
+       "torch_peak": 2753182208,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3101040000037756,
+       "relation_coordinates": 0.12984069999947678,
+       "fit_geometry_boundaries": 0.05423249999876134,
+       "ibft2_geometry_graph": 0.0027585000061662868,
+       "ibft2_coefficient_factors": 0.0004288000054657459
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004219700000248849,
+       "native_global_source_encode": 0.00044979999074712396,
+       "global_native_activation": 0.0002747999969869852,
+       "ibft2_encode": 0.0005072999920230359,
+       "ibft2_compose": 0.00027090001094620675,
+       "ibft2_final": {
+        "dense_contract": 0.0020432000019354746,
+        "legacy_child_contract": 0.007941200005006976,
+        "legacy_blend_precompute": 8.670000534038991e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04340730000694748,
+      "isolated_HIGH_lookup": 0.0006543000054080039,
+      "source_physical_acquisition": 0.0026802000065799803,
+      "native_global_source_encode": 0.00023750000400468707,
+      "global_native_activation": 0.0002624999906402081,
+      "ibft2_encode": 0.0005495999939739704,
+      "ibft2_compose": 0.0003169999981764704,
+      "ibft2_final": {
+       "dense_contract": 0.002036299993051216,
+       "legacy_child_contract": 0.009246200002962723,
+       "legacy_blend_precompute": 0.00010459999612066895
+      },
+      "light_frame": 0.04318540000531357,
+      "light_to_frame": 0.059009400007198565,
+      "light_memory": {
+       "start": {
+        "device_used": 3531145216,
+        "device_total": 17094475776,
+        "system_used": 26577076224,
+        "torch_allocated": 418691584,
+        "torch_reserved": 1052770304
+       },
+       "end": {
+        "device_used": 3761831936,
+        "device_total": 17094475776,
+        "system_used": 26577510400,
+        "torch_allocated": 449486336,
+        "torch_reserved": 1283457024
+       },
+       "sampled_device_peak": 3761831936,
+       "torch_peak": 910401024,
+       "samples": 2
+      },
+      "edit_build": 0.4993933000077959,
+      "edit_frame": 0.6760884999966947,
+      "edit_to_frame": 1.1903180999943288,
+      "edit_memory": {
+       "start": {
+        "device_used": 3531145216,
+        "device_total": 17094475776,
+        "system_used": 26576969728,
+        "torch_allocated": 418691584,
+        "torch_reserved": 1052770304
+       },
+       "end": {
+        "device_used": 5533925376,
+        "device_total": 17094475776,
+        "system_used": 26589810688,
+        "torch_allocated": 797340160,
+        "torch_reserved": 3055550464
+       },
+       "sampled_device_peak": 5533925376,
+       "torch_peak": 2752357376,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.313261599992984,
+       "relation_coordinates": 0.1307682000042405,
+       "fit_geometry_boundaries": 0.05093779999879189,
+       "ibft2_geometry_graph": 0.0024369000020669773,
+       "ibft2_coefficient_factors": 0.0003929000085918233
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003464099994744174,
+       "native_global_source_encode": 0.00016820000018924475,
+       "global_native_activation": 0.00020920000679325312,
+       "ibft2_encode": 0.00040129999979399145,
+       "ibft2_compose": 0.00023639999562874436,
+       "ibft2_final": {
+        "dense_contract": 0.002041500003542751,
+        "legacy_child_contract": 0.007843100000172853,
+        "legacy_blend_precompute": 8.72999953571707e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04342390000238083,
+      "isolated_HIGH_lookup": 0.00034579999919515103,
+      "source_physical_acquisition": 0.00274320000607986,
+      "native_global_source_encode": 0.00026679999427869916,
+      "global_native_activation": 0.000267999988864176,
+      "ibft2_encode": 0.0005073999927844852,
+      "ibft2_compose": 0.0002469000028213486,
+      "ibft2_final": {
+       "dense_contract": 0.0020521000114968047,
+       "legacy_child_contract": 0.009276600001612678,
+       "legacy_blend_precompute": 9.840000711847097e-05
+      },
+      "light_frame": 0.04314480000175536,
+      "light_to_frame": 0.05900719999044668,
+      "light_memory": {
+       "start": {
+        "device_used": 3533242368,
+        "device_total": 17094475776,
+        "system_used": 26586726400,
+        "torch_allocated": 418762240,
+        "torch_reserved": 1054867456
+       },
+       "end": {
+        "device_used": 3763929088,
+        "device_total": 17094475776,
+        "system_used": 26588258304,
+        "torch_allocated": 449556992,
+        "torch_reserved": 1285554176
+       },
+       "sampled_device_peak": 3763929088,
+       "torch_peak": 910471680,
+       "samples": 2
+      },
+      "edit_build": 0.49793000001227483,
+      "edit_frame": 0.6872288000013214,
+      "edit_to_frame": 1.200935800006846,
+      "edit_memory": {
+       "start": {
+        "device_used": 3533242368,
+        "device_total": 17094475776,
+        "system_used": 26588233728,
+        "torch_allocated": 418762240,
+        "torch_reserved": 1054867456
+       },
+       "end": {
+        "device_used": 5536022528,
+        "device_total": 17094475776,
+        "system_used": 26595713024,
+        "torch_allocated": 798772736,
+        "torch_reserved": 3057647616
+       },
+       "sampled_device_peak": 5536022528,
+       "torch_peak": 2752969216,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3133341999928234,
+       "relation_coordinates": 0.1297236999962479,
+       "fit_geometry_boundaries": 0.05054229999950621,
+       "ibft2_geometry_graph": 0.00237280000874307,
+       "ibft2_coefficient_factors": 0.0003800999984377995
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003303799996501766,
+       "native_global_source_encode": 0.00023780000628903508,
+       "global_native_activation": 0.00042219999886583537,
+       "ibft2_encode": 0.0004408999957377091,
+       "ibft2_compose": 0.00023829999554436654,
+       "ibft2_final": {
+        "dense_contract": 0.0020386000105645508,
+        "legacy_child_contract": 0.008614899998065084,
+        "legacy_blend_precompute": 8.199999865610152e-05
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040,
+      "geometry_matrix": 3146836,
+      "boundary": 60960,
+      "generator_geometry": 2926080,
+      "live_sender_and_receiver_rgb": 975360,
+      "local_factors": 15605760
+     },
+     "logical_payload_bytes": 365880460
+    },
+    "edit": {
+     "changed_boundaries": 918,
+     "domains": 20320,
+     "coeff_rows_changed": 81280,
+     "coeff_rows": 81280,
+     "relation_nnzs": [
+      373034,
+      373107
+     ]
+    },
+    "geometry": {
+     "inherited_geometry_material_factors": 0.27502600000298116,
+     "relation_coordinates": 0.1256207000114955,
+     "fit_geometry_boundaries": 0.05275139999866951,
+     "ibft2_geometry_graph": 0.0026433000020915642,
+     "ibft2_coefficient_factors": 0.0003875999973388389
+    }
+   },
+   "ibft4": {
+    "trials": [
+     {
+      "warm_frame": 0.04482789999747183,
+      "isolated_HIGH_lookup": 0.0004377000004751608,
+      "source_physical_acquisition": 0.0027083000022685155,
+      "native_global_source_encode": 0.00023689999943599105,
+      "global_native_activation": 0.0002595999976620078,
+      "ibft4_encode": 0.0006611000135308132,
+      "ibft4_compose": 0.0007340000011026859,
+      "ibft4_final": {
+       "dense_contract": 0.0020369999983813614,
+       "legacy_child_contract": 0.011665799989714287,
+       "legacy_blend_precompute": 0.00012909999350085855
+      },
+      "light_frame": 0.044911100005265325,
+      "light_to_frame": 0.063751300011063,
+      "light_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26614755328,
+        "torch_allocated": 506373632,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 4170776576,
+        "device_total": 17094475776,
+        "system_used": 26616008704,
+        "torch_allocated": 537168384,
+        "torch_reserved": 1723858944
+       },
+       "sampled_device_peak": 4170776576,
+       "torch_peak": 997624320,
+       "samples": 2
+      },
+      "edit_build": 0.4967480999912368,
+      "edit_frame": 0.6759105999954045,
+      "edit_to_frame": 1.188080899999477,
+      "edit_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26615984128,
+        "torch_allocated": 506373632,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 6209208320,
+        "device_total": 17094475776,
+        "system_used": 26627366912,
+        "torch_allocated": 931522560,
+        "torch_reserved": 3728736256
+       },
+       "sampled_device_peak": 6209208320,
+       "torch_peak": 2840475136,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3078375000040978,
+       "relation_coordinates": 0.12805839999055024,
+       "fit_geometry_boundaries": 0.053273199999239296,
+       "ibft4_geometry_graph": 0.00507969998579938,
+       "ibft4_coefficient_factors": 0.0009538000012980774
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.003187800000887364,
+       "native_global_source_encode": 0.00016280000272672623,
+       "global_native_activation": 0.0002133999951183796,
+       "ibft4_encode": 0.0005483999993884936,
+       "ibft4_compose": 0.000563900000997819,
+       "ibft4_final": {
+        "dense_contract": 0.0020032000029459596,
+        "legacy_child_contract": 0.008126000000629574,
+        "legacy_blend_precompute": 0.0001922000083141029
+       }
+      }
+     },
+     {
+      "warm_frame": 0.0453204000077676,
+      "isolated_HIGH_lookup": 0.00041170000622514635,
+      "source_physical_acquisition": 0.002705400009290315,
+      "native_global_source_encode": 0.0002327999973203987,
+      "global_native_activation": 0.0005428000004030764,
+      "ibft4_encode": 0.0006243000098038465,
+      "ibft4_compose": 0.0005259000026853755,
+      "ibft4_final": {
+       "dense_contract": 0.0020223000028636307,
+       "legacy_child_contract": 0.010033800004748628,
+       "legacy_blend_precompute": 8.919999527279288e-05
+      },
+      "light_frame": 0.04484960000263527,
+      "light_to_frame": 0.062045700004091486,
+      "light_memory": {
+       "start": {
+        "device_used": 4164485120,
+        "device_total": 17094475776,
+        "system_used": 26623553536,
+        "torch_allocated": 507116032,
+        "torch_reserved": 1717567488
+       },
+       "end": {
+        "device_used": 4168679424,
+        "device_total": 17094475776,
+        "system_used": 26624172032,
+        "torch_allocated": 537910784,
+        "torch_reserved": 1721761792
+       },
+       "sampled_device_peak": 4168679424,
+       "torch_peak": 998366720,
+       "samples": 2
+      },
+      "edit_build": 0.4974494999914896,
+      "edit_frame": 0.6847359999956097,
+      "edit_to_frame": 1.198506600005203,
+      "edit_memory": {
+       "start": {
+        "device_used": 4164485120,
+        "device_total": 17094475776,
+        "system_used": 26624831488,
+        "torch_allocated": 507116032,
+        "torch_reserved": 1717567488
+       },
+       "end": {
+        "device_used": 6211305472,
+        "device_total": 17094475776,
+        "system_used": 26642202624,
+        "torch_allocated": 931699200,
+        "torch_reserved": 3728736256
+       },
+       "sampled_device_peak": 6211305472,
+       "torch_peak": 2840567296,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30353230000764597,
+       "relation_coordinates": 0.1279484999977285,
+       "fit_geometry_boundaries": 0.05835789999400731,
+       "ibft4_geometry_graph": 0.005046799997217022,
+       "ibft4_coefficient_factors": 0.000981699995463714
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0033101000008173287,
+       "native_global_source_encode": 0.00020250001398380846,
+       "global_native_activation": 0.0002506000018911436,
+       "ibft4_encode": 0.0006263999966904521,
+       "ibft4_compose": 0.0006049999938113615,
+       "ibft4_final": {
+        "dense_contract": 0.0020299000025261194,
+        "legacy_child_contract": 0.008801100004347973,
+        "legacy_blend_precompute": 8.650000381749123e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04396979999728501,
+      "isolated_HIGH_lookup": 0.0003429000062169507,
+      "source_physical_acquisition": 0.002668199987965636,
+      "native_global_source_encode": 0.00023469999723602086,
+      "global_native_activation": 0.0002682000049389899,
+      "ibft4_encode": 0.0006502000032924116,
+      "ibft4_compose": 0.0007223000138765201,
+      "ibft4_final": {
+       "dense_contract": 0.0029460000077961013,
+       "legacy_child_contract": 0.011088700004620478,
+       "legacy_blend_precompute": 9.90999978967011e-05
+      },
+      "light_frame": 0.04510590000427328,
+      "light_to_frame": 0.06419600000663195,
+      "light_memory": {
+       "start": {
+        "device_used": 3535339520,
+        "device_total": 17094475776,
+        "system_used": 26639958016,
+        "torch_allocated": 507200512,
+        "torch_reserved": 1052770304
+       },
+       "end": {
+        "device_used": 3770220544,
+        "device_total": 17094475776,
+        "system_used": 26640429056,
+        "torch_allocated": 537995264,
+        "torch_reserved": 1287651328
+       },
+       "sampled_device_peak": 3770220544,
+       "torch_peak": 998909952,
+       "samples": 2
+      },
+      "edit_build": 0.494403600008809,
+      "edit_frame": 0.6950849999993807,
+      "edit_to_frame": 1.2065766000014264,
+      "edit_memory": {
+       "start": {
+        "device_used": 3535339520,
+        "device_total": 17094475776,
+        "system_used": 26640613376,
+        "torch_allocated": 507200512,
+        "torch_reserved": 1052770304
+       },
+       "end": {
+        "device_used": 5544411136,
+        "device_total": 17094475776,
+        "system_used": 26630422528,
+        "torch_allocated": 932770816,
+        "torch_reserved": 3061841920
+       },
+       "sampled_device_peak": 5544411136,
+       "torch_peak": 2841370624,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3002711000008276,
+       "relation_coordinates": 0.12955369999690447,
+       "fit_geometry_boundaries": 0.05569189999368973,
+       "ibft4_geometry_graph": 0.006176299997605383,
+       "ibft4_coefficient_factors": 0.0010120999941136688
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0033423000131733716,
+       "native_global_source_encode": 0.0001784999913070351,
+       "global_native_activation": 0.00021569999807979912,
+       "ibft4_encode": 0.000568500006920658,
+       "ibft4_compose": 0.0005864999984623864,
+       "ibft4_final": {
+        "dense_contract": 0.0020078000088687986,
+        "legacy_child_contract": 0.009710999991511926,
+        "legacy_blend_precompute": 8.410000009462237e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04372690001036972,
+      "isolated_HIGH_lookup": 0.0004972000024281442,
+      "source_physical_acquisition": 0.0026098999951500446,
+      "native_global_source_encode": 0.00029170000925660133,
+      "global_native_activation": 0.000562399989576079,
+      "ibft4_encode": 0.0006990000110818073,
+      "ibft4_compose": 0.00059710000641644,
+      "ibft4_final": {
+       "dense_contract": 0.002054099997621961,
+       "legacy_child_contract": 0.00938970000424888,
+       "legacy_blend_precompute": 9.390000195708126e-05
+      },
+      "light_frame": 0.04327219999686349,
+      "light_to_frame": 0.05996259998937603,
+      "light_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26627956736,
+        "torch_allocated": 506644480,
+        "torch_reserved": 1717567488
+       },
+       "end": {
+        "device_used": 4170776576,
+        "device_total": 17094475776,
+        "system_used": 26629328896,
+        "torch_allocated": 538372096,
+        "torch_reserved": 1721761792
+       },
+       "sampled_device_peak": 4170776576,
+       "torch_peak": 998828032,
+       "samples": 2
+      },
+      "edit_build": 0.5123859000013908,
+      "edit_frame": 0.6749080000008689,
+      "edit_to_frame": 1.2036382999940543,
+      "edit_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26629304320,
+        "torch_allocated": 506644480,
+        "torch_reserved": 1717567488
+       },
+       "end": {
+        "device_used": 6211305472,
+        "device_total": 17094475776,
+        "system_used": 26638340096,
+        "torch_allocated": 930456576,
+        "torch_reserved": 3728736256
+       },
+       "sampled_device_peak": 6211305472,
+       "torch_peak": 2840095744,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3171842000010656,
+       "relation_coordinates": 0.12929759999678936,
+       "fit_geometry_boundaries": 0.05749329998798203,
+       "ibft4_geometry_graph": 0.005711299992981367,
+       "ibft4_coefficient_factors": 0.0009582000056980178
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004124400002183393,
+       "native_global_source_encode": 0.00019160000374540687,
+       "global_native_activation": 0.00026810000417754054,
+       "ibft4_encode": 0.0006538000016007572,
+       "ibft4_compose": 0.0006902000022819266,
+       "ibft4_final": {
+        "dense_contract": 0.002049200003966689,
+        "legacy_child_contract": 0.007826800007023849,
+        "legacy_blend_precompute": 8.999998681247234e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.047067399995285086,
+      "isolated_HIGH_lookup": 0.00034589999995660037,
+      "source_physical_acquisition": 0.0026794000004883856,
+      "native_global_source_encode": 0.00023020000662654638,
+      "global_native_activation": 0.0005253999988781288,
+      "ibft4_encode": 0.0006740999961039051,
+      "ibft4_compose": 0.0005535000091185793,
+      "ibft4_final": {
+       "dense_contract": 0.002038999999058433,
+       "legacy_child_contract": 0.009099199989577755,
+       "legacy_blend_precompute": 0.00013159999798517674
+      },
+      "light_frame": 0.04546789999585599,
+      "light_to_frame": 0.06180189999577124,
+      "light_memory": {
+       "start": {
+        "device_used": 4200136704,
+        "device_total": 17094475776,
+        "system_used": 26634887168,
+        "torch_allocated": 506429440,
+        "torch_reserved": 1717567488
+       },
+       "end": {
+        "device_used": 4204331008,
+        "device_total": 17094475776,
+        "system_used": 26636255232,
+        "torch_allocated": 537224192,
+        "torch_reserved": 1721761792
+       },
+       "sampled_device_peak": 4204331008,
+       "torch_peak": 997680128,
+       "samples": 2
+      },
+      "edit_build": 0.5094783000095049,
+      "edit_frame": 0.6722324000002118,
+      "edit_to_frame": 1.1984272000117926,
+      "edit_memory": {
+       "start": {
+        "device_used": 4200136704,
+        "device_total": 17094475776,
+        "system_used": 26636230656,
+        "torch_allocated": 506429440,
+        "torch_reserved": 1717567488
+       },
+       "end": {
+        "device_used": 6213402624,
+        "device_total": 17094475776,
+        "system_used": 26562183168,
+        "torch_allocated": 930268672,
+        "torch_reserved": 3728736256
+       },
+       "sampled_device_peak": 6213402624,
+       "torch_peak": 2839963648,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31732600000395905,
+       "relation_coordinates": 0.12931009999010712,
+       "fit_geometry_boundaries": 0.05453910000505857,
+       "ibft4_geometry_graph": 0.005589699998381548,
+       "ibft4_coefficient_factors": 0.0010976000048685819
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0034574000019347295,
+       "native_global_source_encode": 0.00018050000653602183,
+       "global_native_activation": 0.00026259999140165746,
+       "ibft4_encode": 0.0006499000010080636,
+       "ibft4_compose": 0.0006158000032883137,
+       "ibft4_final": {
+        "dense_contract": 0.0020435999904293567,
+        "legacy_child_contract": 0.008938700004364364,
+        "legacy_blend_precompute": 0.0001247999898623675
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040,
+      "geometry_matrix": 12262180,
+      "boundary": 60960,
+      "generator_geometry": 5852160,
+      "live_sender_and_receiver_rgb": 1950720,
+      "local_factors": 31211520
+     },
+     "logical_payload_bytes": 394503004
+    },
+    "edit": {
+     "changed_boundaries": 918,
+     "domains": 20320,
+     "coeff_rows_changed": 162560,
+     "coeff_rows": 162560,
+     "relation_nnzs": [
+      1492132,
+      1492422
+     ]
+    },
+    "geometry": {
+     "inherited_geometry_material_factors": 0.28452289999404456,
+     "relation_coordinates": 0.12787820000085048,
+     "fit_geometry_boundaries": 0.054894999993848614,
+     "ibft4_geometry_graph": 0.0048605999909341335,
+     "ibft4_coefficient_factors": 0.001021600008243695
+    }
+   },
+   "historical": {
+    "trials": [
+     {
+      "warm_frame": 0.04533800001081545,
+      "isolated_HIGH_lookup": 0.00035000000207219273,
+      "native_source_encode": 0.002740500000072643,
+      "native_activation": 0.0006629999988945201,
+      "historical_final": {
+       "dense_contract": 0.002051900009973906,
+       "legacy_child_contract": 0.009541000006720424,
+       "legacy_blend_precompute": 9.289999434258789e-05
+      },
+      "light_frame": 0.04432239999005105,
+      "light_to_frame": 0.05977580000762828,
+      "light_memory": {
+       "start": {
+        "device_used": 4164485120,
+        "device_total": 17094475776,
+        "system_used": 26592763904,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 4168679424,
+        "device_total": 17094475776,
+        "system_used": 26593050624,
+        "torch_allocated": 530603008,
+        "torch_reserved": 1717567488
+       },
+       "sampled_device_peak": 4168679424,
+       "torch_peak": 991058944,
+       "samples": 2
+      },
+      "edit_build": 0.32165520000853576,
+      "edit_frame": 0.6680358000012347,
+      "edit_to_frame": 1.0032171000057133,
+      "edit_memory": {
+       "start": {
+        "device_used": 4164485120,
+        "device_total": 17094475776,
+        "system_used": 26593103872,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 6207111168,
+        "device_total": 17094475776,
+        "system_used": 26607796224,
+        "torch_allocated": 850135552,
+        "torch_reserved": 3722444800
+       },
+       "sampled_device_peak": 6207111168,
+       "torch_peak": 2833751040,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.32164139999076724
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.002517400003853254,
+       "native_activation": 0.0005337000038707629,
+       "historical_final": {
+        "dense_contract": 0.002055699995253235,
+        "legacy_child_contract": 0.007958700007293373,
+        "legacy_blend_precompute": 8.280000474769622e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04407350000110455,
+      "isolated_HIGH_lookup": 0.0004165999998804182,
+      "native_source_encode": 0.0028291999915381894,
+      "native_activation": 0.0006250000005820766,
+      "historical_final": {
+       "dense_contract": 0.0020432000019354746,
+       "legacy_child_contract": 0.008342499990249053,
+       "legacy_blend_precompute": 0.00010130000009667128
+      },
+      "light_frame": 0.04271049999806564,
+      "light_to_frame": 0.05700329999672249,
+      "light_memory": {
+       "start": {
+        "device_used": 4164485120,
+        "device_total": 17094475776,
+        "system_used": 26605117440,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 4168679424,
+        "device_total": 17094475776,
+        "system_used": 26605854720,
+        "torch_allocated": 530603008,
+        "torch_reserved": 1717567488
+       },
+       "sampled_device_peak": 4168679424,
+       "torch_peak": 991058944,
+       "samples": 2
+      },
+      "edit_build": 0.3174769000033848,
+      "edit_frame": 0.6655710000050021,
+      "edit_to_frame": 0.9964088999986416,
+      "edit_memory": {
+       "start": {
+        "device_used": 4164485120,
+        "device_total": 17094475776,
+        "system_used": 26606301184,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 6209208320,
+        "device_total": 17094475776,
+        "system_used": 26606972928,
+        "torch_allocated": 850135552,
+        "torch_reserved": 3722444800
+       },
+       "sampled_device_peak": 6209208320,
+       "torch_peak": 2833751040,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.31746460001158994
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.0024470999924233183,
+       "native_activation": 0.00044260000868234783,
+       "historical_final": {
+        "dense_contract": 0.002046399997198023,
+        "legacy_child_contract": 0.007966399993165396,
+        "legacy_blend_precompute": 9.299999510403723e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04537600000912789,
+      "isolated_HIGH_lookup": 0.00035069999285042286,
+      "native_source_encode": 0.002814500010572374,
+      "native_activation": 0.000683599995682016,
+      "historical_final": {
+       "dense_contract": 0.0020729999960167333,
+       "legacy_child_contract": 0.008405499989748932,
+       "legacy_blend_precompute": 9.43000050028786e-05
+      },
+      "light_frame": 0.04526159999659285,
+      "light_to_frame": 0.05968330000177957,
+      "light_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26603126784,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 4170776576,
+        "device_total": 17094475776,
+        "system_used": 26603319296,
+        "torch_allocated": 530603008,
+        "torch_reserved": 1717567488
+       },
+       "sampled_device_peak": 4170776576,
+       "torch_peak": 991058944,
+       "samples": 2
+      },
+      "edit_build": 0.2994793999969261,
+      "edit_frame": 0.6654399999970337,
+      "edit_to_frame": 0.9755741999979364,
+      "edit_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26603327488,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 6175653888,
+        "device_total": 17094475776,
+        "system_used": 26604728320,
+        "torch_allocated": 850135552,
+        "torch_reserved": 3722444800
+       },
+       "sampled_device_peak": 6175653888,
+       "torch_peak": 2833751040,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.2994653999921866
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.0023868999996921048,
+       "native_activation": 0.0004484000091906637,
+       "historical_final": {
+        "dense_contract": 0.0011632999958237633,
+        "legacy_child_contract": 0.006224500000826083,
+        "legacy_blend_precompute": 7.819999882485718e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04359509999630973,
+      "isolated_HIGH_lookup": 0.0003502000035950914,
+      "native_source_encode": 0.002873300007195212,
+      "native_activation": 0.000647900000330992,
+      "historical_final": {
+       "dense_contract": 0.0020514000061666593,
+       "legacy_child_contract": 0.008342499990249053,
+       "legacy_blend_precompute": 9.460000728722662e-05
+      },
+      "light_frame": 0.04316209998796694,
+      "light_to_frame": 0.05751490000693593,
+      "light_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26602139648,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 4170776576,
+        "device_total": 17094475776,
+        "system_used": 26603208704,
+        "torch_allocated": 530603008,
+        "torch_reserved": 1717567488
+       },
+       "sampled_device_peak": 4170776576,
+       "torch_peak": 991058944,
+       "samples": 2
+      },
+      "edit_build": 0.3078848000004655,
+      "edit_frame": 0.6656867999990936,
+      "edit_to_frame": 0.9879928000009386,
+      "edit_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26603188224,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 6175653888,
+        "device_total": 17094475776,
+        "system_used": 26616107008,
+        "torch_allocated": 850135552,
+        "torch_reserved": 3722444800
+       },
+       "sampled_device_peak": 6175653888,
+       "torch_peak": 2833751040,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3078720999910729
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.0026466999988770112,
+       "native_activation": 0.001066900003934279,
+       "historical_final": {
+        "dense_contract": 0.0021720999939134344,
+        "legacy_child_contract": 0.008019000000786036,
+        "legacy_blend_precompute": 0.0001336999994236976
+       }
+      }
+     },
+     {
+      "warm_frame": 0.043460300003062,
+      "isolated_HIGH_lookup": 0.00034610000147949904,
+      "native_source_encode": 0.0027566000062506646,
+      "native_activation": 0.0008002999966265634,
+      "historical_final": {
+       "dense_contract": 0.002674099989235401,
+       "legacy_child_contract": 0.008359900006325915,
+       "legacy_blend_precompute": 0.00013159999798517674
+      },
+      "light_frame": 0.04320840000582393,
+      "light_to_frame": 0.05831690000195522,
+      "light_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26613129216,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 4170776576,
+        "device_total": 17094475776,
+        "system_used": 26613854208,
+        "torch_allocated": 530603008,
+        "torch_reserved": 1717567488
+       },
+       "sampled_device_peak": 4170776576,
+       "torch_peak": 991058944,
+       "samples": 2
+      },
+      "edit_build": 0.3178665000014007,
+      "edit_frame": 0.6561075000063283,
+      "edit_to_frame": 0.9872719999984838,
+      "edit_memory": {
+       "start": {
+        "device_used": 4166582272,
+        "device_total": 17094475776,
+        "system_used": 26613886976,
+        "torch_allocated": 499808256,
+        "torch_reserved": 1713373184
+       },
+       "end": {
+        "device_used": 6175653888,
+        "device_total": 17094475776,
+        "system_used": 26615169024,
+        "torch_allocated": 850135552,
+        "torch_reserved": 3722444800
+       },
+       "sampled_device_peak": 6175653888,
+       "torch_peak": 2833751040,
+       "samples": 7
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3178536999912467
+      },
+      "edit_transport_stages": {
+       "native_source_encode": 0.0024129999947035685,
+       "native_activation": 0.00042729999404400587,
+       "historical_final": {
+        "dense_contract": 0.002053800009889528,
+        "legacy_child_contract": 0.007962499992572702,
+        "legacy_blend_precompute": 8.999998681247234e-05
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040
+     },
+     "logical_payload_bytes": 343165464
+    },
+    "edit": {},
+    "geometry": {
+     "inherited_geometry_material_factors": 0.27973999999812804
+    }
+   },
+   "native": {
+    "trials": [
+     {
+      "warm_frame": 0.045327400002861395,
+      "isolated_HIGH_lookup": 0.00035000000207219273,
+      "source_physical_acquisition": 0.0027046999894082546,
+      "native_global_source_encode": 0.00023049999435897917,
+      "global_native_activation": 0.0005359000060707331,
+      "native_encode": 0.0003617000038502738,
+      "native_compose": 0.0005461000109789893,
+      "native_final": {
+       "dense_contract": 0.002060500002698973,
+       "legacy_child_contract": 0.009456700005102903,
+       "legacy_blend_precompute": 9.760000102687627e-05
+      },
+      "light_frame": 0.04398899999796413,
+      "light_to_frame": 0.06038080000143964,
+      "light_memory": {
+       "start": {
+        "device_used": 4177068032,
+        "device_total": 17094475776,
+        "system_used": 26624397312,
+        "torch_allocated": 454774272,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 4181262336,
+        "device_total": 17094475776,
+        "system_used": 26624065536,
+        "torch_allocated": 485569024,
+        "torch_reserved": 1723858944
+       },
+       "sampled_device_peak": 4181262336,
+       "torch_peak": 946024960,
+       "samples": 2
+      },
+      "edit_build": 0.4962505000003148,
+      "edit_frame": 0.6710791999939829,
+      "edit_to_frame": 1.1836270999920089,
+      "edit_memory": {
+       "start": {
+        "device_used": 4177068032,
+        "device_total": 17094475776,
+        "system_used": 26624851968,
+        "torch_allocated": 454774272,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 6221791232,
+        "device_total": 17094475776,
+        "system_used": 26625277952,
+        "torch_allocated": 853723136,
+        "torch_reserved": 3730833408
+       },
+       "sampled_device_peak": 6221791232,
+       "torch_peak": 2788626944,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3078345999965677,
+       "relation_coordinates": 0.12886149999394547,
+       "fit_geometry_boundaries": 0.054470300005050376,
+       "native_geometry_graph": 0.00224980000348296,
+       "native_coefficient_factors": 0.0010445999942021444
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004519800000707619,
+       "native_global_source_encode": 0.0002116999967256561,
+       "global_native_activation": 0.00030079999123699963,
+       "native_encode": 0.00034529999538790435,
+       "native_compose": 0.0005361000075936317,
+       "native_final": {
+        "dense_contract": 0.0020259000011719763,
+        "legacy_child_contract": 0.007858800003305078,
+        "legacy_blend_precompute": 8.789999992586672e-05
+       }
+      }
+     },
+     {
+      "warm_frame": 0.045196899998700246,
+      "isolated_HIGH_lookup": 0.0003750999894691631,
+      "source_physical_acquisition": 0.0026510999887250364,
+      "native_global_source_encode": 0.00023359998886007816,
+      "global_native_activation": 0.0002641000028233975,
+      "native_encode": 0.0003423000016482547,
+      "native_compose": 0.0006759999960195273,
+      "native_final": {
+       "dense_contract": 0.002020900006755255,
+       "legacy_child_contract": 0.009137699991697446,
+       "legacy_blend_precompute": 0.0002150999935111031
+      },
+      "light_frame": 0.044502400007331744,
+      "light_to_frame": 0.060461100001703016,
+      "light_memory": {
+       "start": {
+        "device_used": 4177068032,
+        "device_total": 17094475776,
+        "system_used": 26622656512,
+        "torch_allocated": 455187968,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 4181262336,
+        "device_total": 17094475776,
+        "system_used": 26622107648,
+        "torch_allocated": 485982720,
+        "torch_reserved": 1723858944
+       },
+       "sampled_device_peak": 4181262336,
+       "torch_peak": 946438656,
+       "samples": 2
+      },
+      "edit_build": 0.5053498000052059,
+      "edit_frame": 0.6775708999921335,
+      "edit_to_frame": 1.1995335999963572,
+      "edit_memory": {
+       "start": {
+        "device_used": 4177068032,
+        "device_total": 17094475776,
+        "system_used": 26622930944,
+        "torch_allocated": 455187968,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 6223888384,
+        "device_total": 17094475776,
+        "system_used": 26621546496,
+        "torch_allocated": 853723136,
+        "torch_reserved": 3730833408
+       },
+       "sampled_device_peak": 6223888384,
+       "torch_peak": 2789040640,
+       "samples": 11
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.3082706999994116,
+       "relation_coordinates": 0.1281858000002103,
+       "fit_geometry_boundaries": 0.06403570000838954,
+       "native_geometry_graph": 0.0023210999934235588,
+       "native_coefficient_factors": 0.0010218999959761277
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0034177999914390966,
+       "native_global_source_encode": 0.0001841000048443675,
+       "global_native_activation": 0.0002758000046014786,
+       "native_encode": 0.00035259999276604503,
+       "native_compose": 0.0005474999925354496,
+       "native_final": {
+        "dense_contract": 0.002030399991781451,
+        "legacy_child_contract": 0.009268599998904392,
+        "legacy_blend_precompute": 0.00011890000314451754
+       }
+      }
+     },
+     {
+      "warm_frame": 0.044464199992944486,
+      "isolated_HIGH_lookup": 0.0003496999997878447,
+      "source_physical_acquisition": 0.00272019999101758,
+      "native_global_source_encode": 0.00023979999241419137,
+      "global_native_activation": 0.0002673999988473952,
+      "native_encode": 0.00035849999403581023,
+      "native_compose": 0.0007328999927267432,
+      "native_final": {
+       "dense_contract": 0.0020491000032052398,
+       "legacy_child_contract": 0.008389700000407174,
+       "legacy_blend_precompute": 0.0001272999943466857
+      },
+      "light_frame": 0.04498199999216013,
+      "light_to_frame": 0.06028079999668989,
+      "light_memory": {
+       "start": {
+        "device_used": 4212719616,
+        "device_total": 17094475776,
+        "system_used": 26619092992,
+        "torch_allocated": 454774272,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 4216913920,
+        "device_total": 17094475776,
+        "system_used": 26620735488,
+        "torch_allocated": 485569024,
+        "torch_reserved": 1723858944
+       },
+       "sampled_device_peak": 4216913920,
+       "torch_peak": 946024960,
+       "samples": 2
+      },
+      "edit_build": 0.4962725999939721,
+      "edit_frame": 0.6931922999938251,
+      "edit_to_frame": 1.2067359999928158,
+      "edit_memory": {
+       "start": {
+        "device_used": 4212719616,
+        "device_total": 17094475776,
+        "system_used": 26620710912,
+        "torch_allocated": 454774272,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 6223888384,
+        "device_total": 17094475776,
+        "system_used": 26621681664,
+        "torch_allocated": 853949440,
+        "torch_reserved": 3730833408
+       },
+       "sampled_device_peak": 6223888384,
+       "torch_peak": 2788626944,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30126509998808615,
+       "relation_coordinates": 0.12889950000680983,
+       "fit_geometry_boundaries": 0.061138999997638166,
+       "native_geometry_graph": 0.0022849000088172033,
+       "native_coefficient_factors": 0.001003199999104254
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.004197499991278164,
+       "native_global_source_encode": 0.00023759999021422118,
+       "global_native_activation": 0.00028169999131932855,
+       "native_encode": 0.0003622999938670546,
+       "native_compose": 0.0005644000048050657,
+       "native_final": {
+        "dense_contract": 0.002018400002270937,
+        "legacy_child_contract": 0.008959500002674758,
+        "legacy_blend_precompute": 0.0001429999974789098
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04498859999876004,
+      "isolated_HIGH_lookup": 0.00040699999954085797,
+      "source_physical_acquisition": 0.0026877000054810196,
+      "native_global_source_encode": 0.00023469999723602086,
+      "global_native_activation": 0.0002688000095076859,
+      "native_encode": 0.00033209999673999846,
+      "native_compose": 0.0006642999942414463,
+      "native_final": {
+       "dense_contract": 0.0029068000003462657,
+       "legacy_child_contract": 0.00850299999001436,
+       "legacy_blend_precompute": 8.919999527279288e-05
+      },
+      "light_frame": 0.044393500007572584,
+      "light_to_frame": 0.06051139999181032,
+      "light_memory": {
+       "start": {
+        "device_used": 4179165184,
+        "device_total": 17094475776,
+        "system_used": 26618327040,
+        "torch_allocated": 455414272,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 4183359488,
+        "device_total": 17094475776,
+        "system_used": 26618880000,
+        "torch_allocated": 486512640,
+        "torch_reserved": 1723858944
+       },
+       "sampled_device_peak": 4183359488,
+       "torch_peak": 946968576,
+       "samples": 2
+      },
+      "edit_build": 0.4983131999906618,
+      "edit_frame": 0.6747304999880726,
+      "edit_to_frame": 1.1880283999926178,
+      "edit_memory": {
+       "start": {
+        "device_used": 4179165184,
+        "device_total": 17094475776,
+        "system_used": 26619695104,
+        "torch_allocated": 455414272,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 6221791232,
+        "device_total": 17094475776,
+        "system_used": 26626359296,
+        "torch_allocated": 853795328,
+        "torch_reserved": 3728736256
+       },
+       "sampled_device_peak": 6221791232,
+       "torch_peak": 2789266944,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.30966510000871494,
+       "relation_coordinates": 0.1292919000115944,
+       "fit_geometry_boundaries": 0.05447100001038052,
+       "native_geometry_graph": 0.00216240000736434,
+       "native_coefficient_factors": 0.0010235999943688512
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0032356000010622665,
+       "native_global_source_encode": 0.00016320000577252358,
+       "global_native_activation": 0.00020809999841731042,
+       "native_encode": 0.0002933999930974096,
+       "native_compose": 0.0003037999995285645,
+       "native_final": {
+        "dense_contract": 0.0020290999964345247,
+        "legacy_child_contract": 0.008243400006904267,
+        "legacy_blend_precompute": 0.00011159999121446162
+       }
+      }
+     },
+     {
+      "warm_frame": 0.04570779998903163,
+      "isolated_HIGH_lookup": 0.00034350001078564674,
+      "source_physical_acquisition": 0.0028956000023754314,
+      "native_global_source_encode": 0.0002471000043442473,
+      "global_native_activation": 0.0003315999929327518,
+      "native_encode": 0.0004084000102011487,
+      "native_compose": 0.0007794999983161688,
+      "native_final": {
+       "dense_contract": 0.002059699996607378,
+       "legacy_child_contract": 0.008277400003862567,
+       "legacy_blend_precompute": 8.6499989265576e-05
+      },
+      "light_frame": 0.04370389999530744,
+      "light_to_frame": 0.05926059999910649,
+      "light_memory": {
+       "start": {
+        "device_used": 4112056320,
+        "device_total": 17094475776,
+        "system_used": 26623524864,
+        "torch_allocated": 454620160,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 4116250624,
+        "device_total": 17094475776,
+        "system_used": 26623070208,
+        "torch_allocated": 485414912,
+        "torch_reserved": 1723858944
+       },
+       "sampled_device_peak": 4116250624,
+       "torch_peak": 945870848,
+       "samples": 2
+      },
+      "edit_build": 0.5094931999919936,
+      "edit_frame": 0.6736680999892997,
+      "edit_to_frame": 1.1984763000073144,
+      "edit_memory": {
+       "start": {
+        "device_used": 4112056320,
+        "device_total": 17094475776,
+        "system_used": 26623741952,
+        "torch_allocated": 454620160,
+        "torch_reserved": 1719664640
+       },
+       "end": {
+        "device_used": 6223888384,
+        "device_total": 17094475776,
+        "system_used": 26628333568,
+        "torch_allocated": 853911552,
+        "torch_reserved": 3730833408
+       },
+       "sampled_device_peak": 6223888384,
+       "torch_peak": 2788472832,
+       "samples": 12
+      },
+      "edited_geometry_stages": {
+       "inherited_geometry_material_factors": 0.32103550000465475,
+       "relation_coordinates": 0.1301308000111021,
+       "fit_geometry_boundaries": 0.05356010000105016,
+       "native_geometry_graph": 0.0021554999984800816,
+       "native_coefficient_factors": 0.001007800005027093
+      },
+      "edit_transport_stages": {
+       "source_physical_acquisition": 0.0035290000087115914,
+       "native_global_source_encode": 0.0001660999987507239,
+       "global_native_activation": 0.00021189999824855477,
+       "native_encode": 0.00030139999580569565,
+       "native_compose": 0.0005101999995531514,
+       "native_final": {
+        "dense_contract": 0.002024800007347949,
+        "legacy_child_contract": 0.008066399997915141,
+        "legacy_blend_precompute": 8.779999916441739e-05
+       }
+      }
+     }
+    ],
+    "state": {
+     "items": {
+      "legacy_caPQ_dense": 292608000,
+      "inherited_gather": 14259560,
+      "legacy_network": 3296736,
+      "final_dense_rgb": 15605760,
+      "final_child_rgb": 14389248,
+      "final_address_blend": 162560,
+      "geometry_repr_host": 111760,
+      "generator_inputs": 1268800,
+      "source_and_activations": 1463040,
+      "geometry_matrix": 3670604,
+      "boundary": 0,
+      "generator_geometry": 5852160,
+      "live_sender_and_receiver_rgb": 1950720,
+      "local_factors": 31211520
+     },
+     "logical_payload_bytes": 385850468
+    },
+    "edit": {
+     "changed_boundaries": 918,
+     "domains": 20320,
+     "coeff_rows_changed": 162560,
+     "coeff_rows": 162560,
+     "relation_nnzs": [
+      418185,
+      418159
+     ]
+    },
+    "geometry": {
+     "inherited_geometry_material_factors": 0.2786004000081448,
+     "relation_coordinates": 0.12983199999143835,
+     "fit_geometry_boundaries": 0.05549619998782873,
+     "native_geometry_graph": 0.0025348000053782016,
+     "native_coefficient_factors": 0.001117000007070601
+    }
+   }
+  }
+ }
+}
