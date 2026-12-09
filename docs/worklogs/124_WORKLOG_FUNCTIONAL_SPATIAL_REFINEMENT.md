@@ -1,0 +1,77 @@
+
+# Worklog 124 — Functional Spatial Refinement
+
+## 2026-12-10 · Research direction and design freeze
+
+The owner proposed replacing CAR-16’s 16 spatial child factors with a learned continuous output over the same active sub-cell. This is a regular worklog because it introduces a distinct representation and asks whether it can replace CAR-16 under a controlled comparison. The experiment branches from `ecro_lr3_adapter` at `a9dcb5d0` into `codex/wl124-fsr`. The owner selected the local RTX 5080. Implicit Boundary-based Functional Transport remains a reserved direction.
+
+### Representation
+
+Let j denote the dense 4 × 4 sub-cell, x its normalized coordinate, and d one of the 64 original angular bins. The original weight w_j blends the dense factor with the active term, a tensor product of degree-one spline basis functions.
+
+```text
+CAR:  B(x,d;s) = (1-w_j) a_sub,j(d)^T y(s) + w_j a_child,j,address(x)(d)^T y(s)
+FSR:  B(x,d;s) = (1-w_j) a_sub,j(d)^T y(s) + w_j Σ_k φ_k(x) [A_j,k(d)^T y(s)]
+y(s) = y_single(s) + y_global(s)
+```
+
+The two spline resolutions use 3 × 3 and 4 × 4 knots. FSR9 uses 56.25% of CAR’s active coefficients. FSR16 matches the active coefficient count. The basis uses fixed uniform knots with zero per-geometry knot parameters. The learned head has a shared MLP and an eight-dimensional embedding per knot. Its inputs are the frozen ECRO geometry token, original direction embedding, parent positional embedding and geometry descriptor, and knot descriptors derived from the original geometry-only child descriptor samples. It generates RGB rank-16 factors through softplus. Convex weights and nonnegative activations preserve nonnegative radiance. Zero and superposition follow from the linear source application. Continuity is local to each active sub-cell. The original support and blend can still produce jumps across sub-cell and patch boundaries.
+
+The matched discrete arm trains the same MLP with a 16-entry learned position embedding and the exact native child descriptors. Both trained arms use the same optimizer, physical coordinates, train/validation geometries, light indices, and freeze policy for each seed. Seeds 1 and 2 freeze their own CAR1 or CAR2 checkpoints through the shared transport path. The supervised outputs are event 3, events 4–24, and their sum. Each arm selects the checkpoint by its own validation HIGH error from the same maximum optimization exposure. Keeping the backbone fixed isolates the output parameterization and makes feasibility conditional on information available in the current activation.
+
+```mermaid
+flowchart LR
+  SRC[Original source table] --> U[Original c and parent sender u]
+  U --> BQ[Original intermediate Bq]
+  BQ --> CG[Original geometry relation gather C_G]
+  CG --> Y1[Single HIGH activation]
+  U --> GP[Original Q and P]
+  GP --> YG[Global HIGH activation]
+  Y1 --> Y[Shared receiver activation y]
+  YG --> Y
+  G[Geometry and material token] --> CAR[CAR 16 child factors]
+  G --> FSR[FSR 9 or 16 knot factors]
+  Y --> D[Dense 4 by 4 radiance]
+  Y --> CAR
+  Y --> FSR
+  CAR --> PC[One addressed child]
+  FSR --> FUNC[Four-tap continuous query]
+  X[Camera path capture with spatial coordinate and angular bin] --> PC
+  X --> FUNC
+  PC --> W[Original CAR geometry weight and dense blend]
+  FUNC --> W
+  D --> W
+  LOW[Original physical LOW] --> FRAME[Image]
+  W --> FRAME
+```
+
+### Stage A · Selection-only physical characterization
+
+I used independent halves of the archived 32 × 32 WL115 transport integrals on six SELECTION fixtures. The pilot retains up to 384 high-variation rows per fixture where every fine cell has at least 98.5% valid draws. Across fixtures the median spatial range was 0.43–0.74 times the row mean. The median ratio of larger to smaller directional gradient energy was 1.47–3.21. Median curvature is not estimated by this pilot. Pooled finite-difference second-to-first RMS was 1.36–1.50, including Monte Carlo noise. The outer one-cell ring held the sampled maximum in 52–87% of rows. These deliberately selected rows identify stress patterns and do not estimate their scene prevalence.
+
+| Fixture | Split RMS | Constant | PC16 | FSR9 | FSR16 |
+|---|---:|---:|---:|---:|---:|
+| F0 | .0681 | .1660 | .0780 | .0719 | .0681 |
+| F1 | .0507 | .1110 | .0617 | .0628 | .0573 |
+| F2 | .0629 | .1752 | .0957 | .0999 | .0846 |
+| F3 | .0964 | .1687 | .0856 | .0776 | .0771 |
+| SEQ_A_lift_3 | .0676 | .1443 | .0744 | .0701 | .0672 |
+| SEQ_C_independent_3 | .0488 | .1075 | .0600 | .0681 | .0556 |
+
+The pilot uses footprint integrals with the exact integrated hat design. PC16 and the splines were each fit to one reference half and evaluated against the other. FSR16 was better than PC16 on these six selected fixtures, while FSR9 was mixed. Compact support and nonnegative blending made bilinear hats a tractable choice for anisotropic variation with bounded interpolation cost. Degree-one affine terms lack the local freedom seen in the pilot. Radial functions or higher-order splines would change the conditioning and query stencil and are outside this fixed capacity ladder.
+
+WL118I evaluated a joint local spatial/angular basis and reconstruction. This model changes the spatial output only while keeping the angular bin fixed. WL123A’s signed first-order residual lacked a positivity guarantee. WL123B interpolated previously estimated cell averages. WL123C queried pretrained discrete heads between addresses. WL124 supervises newly generated positive coefficients using fresh radiance at fixed, jittered positions.
+
+### Contracts, estimator and execution
+
+Stage B fits physical point targets at a fixed position, samples the original angular bin and traces the original physical probe under the WL115 validity measure through event 24. The independent test positions and path replicas allow paired comparisons. The primary metric includes the split reference and fit noise, and preserves negative signed cross-error if Monte Carlo variation exceeds the resolution of the fit. Inference never reads these physical point banks. Validation draws use independent path halves. Outside learned point qualification the approved 3% image gate retains the original full-image WL115 masks, region definitions and budgets.
+
+The experimental renderer precontracts tiles of source-independent factors into compact RGB knot values on the GPU. Each query evaluates only the active child or the four neighboring knots, after the original LOW capture. The first affine projection is split into spatial/geometry and angular parts for both matched arms. Mitsuba imports the CUDA table directly, and the receiver state uses the inherited renderer’s capture coordinates and bins. The stage comparison times geometry builds, source updates, coefficient generation/contraction, individual HIGH lookup, full frames, and measured memory with the same hardware and schedules.
+
+Development validation on the 5080 used an F0 point bank with 36,864 coordinates per split and 128 draws per half. The split RMS was 5.75%, while the signed cross-errors were small and negative for all three fits. The primary freeze increases path draws to 512 per half without changing the basis or thresholds. A representative 8,192-coordinate, four-light training shard ran in 6.7 s. A separate two-geometry development check trained and rendered all three heads. Development GPU tests reproduced the inherited activation exactly on N5 and matched direct and precontracted output within (3.0	imes10^{-7}) relative error. The point result and small training smoke establish estimator and execution bring-up only.
+
+The frozen settings, criteria, and repeat counts are in [protocol124.json](../../experiments/ecro_fsr124/protocol124.json). The runner records the exact commit, input hashes, renderer versions, and stage timings. Reproduce with the local CUDA environment:
+
+```powershell
+& C:/Projects/ReST-GI/external/8dna26/.venv-cu128/Scripts/python.exe -u experiments/ecro_fsr124/run124.py C:/Projects/ReST-GI/results/fsr124/primary
+```
