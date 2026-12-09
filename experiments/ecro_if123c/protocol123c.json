@@ -1,0 +1,110 @@
+{
+  "batch": "WL123C Internal Factor Utilization",
+  "scope": "Checkpoint-preserving internal controls following WL123B. No external neural baseline or new fit.",
+  "gpu": "RTX 5080 approved for WL123C. Original Mitsuba 3.5.1/Dr.Jit 0.4.6; Torch 2.8 cu128, FP32, TF32 disabled.",
+  "jobs": [
+    [
+      "N5",
+      "CAR1"
+    ],
+    [
+      "N5",
+      "CAR2"
+    ],
+    [
+      "N6",
+      "CAR1"
+    ],
+    [
+      "N6",
+      "CAR2"
+    ],
+    [
+      "E2_T1",
+      "8601"
+    ],
+    [
+      "E2_T1",
+      "8602"
+    ]
+  ],
+  "camera": "WL115 FRESH W0 on N5/N6, CAR1 and CAR2. Historical 512 by 512, 4096 spp per seed, two matched WL115 deep references. Descriptive camera diagnostics are retained after negative physics results. WL86 uses its native camera with 256 spp and split ER references. ",
+  "h1": "One outgoing pre-head candidate. Keep the native patch token. Use exact local physical direction and existing z/azimuth interpolated embeddings. Periodic azimuth, convex ring pole closure in the last half-bin and PC fallback behind the patch-centre hemisphere. No changes to c, global state, checkpoints or source. Same stencil for both post-head controls.",
+  "h2": "Reuse native CAR dense and active child factors with the WL115 geometric blend, evaluated with u. Only active native child addresses use a_ch. Measure actual E1 and hold the trained receiving/global terms fixed.",
+  "reference": "Native relation rays before address reduction. Ctx112 trace112 one-event with pinned exact hit. The next-event ballistic and HIGH terms are excluded. Two SSS reference halves use independent per-lane PCG streams. WL86 uses existing frozen local ER and the held-out E2_T1 fixture.",
+  "sss_samples_per_half": 256,
+  "target": "SSS sphere hits from floor patch centres within 0.38m of projected sphere centre, with positive reference signal and at least 32 events, otherwise all sphere hits. Glossy is sharp panel shape id 5. Angle diagnostics pool at 2x2 reporting subdivisions per trained bin, without changing state.",
+  "checkpoint_provenance": {
+    "CAR1": {
+      "path": "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\CAR1\\model.pt",
+      "sha256": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b",
+      "training_seed": 11330001,
+      "training_steps": 24000,
+      "training_log_sha256": "9d71f0e104fbe09c5a06a9594b8c753504e71ea443f19e6e67e4e5212af094ca"
+    },
+    "CAR2": {
+      "path": "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\CAR2\\model.pt",
+      "sha256": "9f5d35dae608c260e3c0789efd90688c48a700b46ab2e011666dd43a8f967f56",
+      "training_seed": 11330002,
+      "training_steps": 24000,
+      "training_log_sha256": "d156cf96b318e6c63199baf5e8492a14a00c796a1d353f63c56d03ae193468c2"
+    },
+    "8601": {
+      "path": "C:\\Projects\\ReST-GI\\results\\ecro86\\results\\models\\ecro_s8601.pt",
+      "sha256": "9d332cd61a7118bd39c1a042121c2b0a4917c869649ca7b5d033686bf98be978"
+    },
+    "8602": {
+      "path": "C:\\Projects\\ReST-GI\\results\\ecro86\\results\\models\\ecro_s8602.pt",
+      "sha256": "4d993121e41dd0bbc688f04c71a15cfedbed71332388e684f7eb5053020569df"
+    }
+  },
+  "existing_reference_hashes": {
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N5_W0.npz": "699e9b0af08a1fd7858432566f2d19b5cd7a1286496fb7b164393e903b6ecdff",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N5_W0_0.npz": "131dd3f8a87334fb2352a8507c9ed5576a3ecc47dcf6e704a7c8c63c40909dd4",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N5_W0_1.npz": "576ff3cc53a04cfdacf75bf4c717da238db07385d8cd55e4a635b7b1e0cfebd2",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageD\\stream_N5_W0_0.npz": "63fec43feeaed6704df79d34b1211f18f5c1e0e5e7b60d1d186af5ba3e8f95a1",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageD\\stream_N5_W0_1.npz": "892179d81c99ab84ecf9e70c13d04eb9ef81e833624478b1648dd6c4c07cd966",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N6_W0.npz": "270d0204d884ef5c8bfd7b57db031aa952b114a93f69120c3ea9ea0af5bb45e3",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N6_W0_0.npz": "ca8038b35c26fe78e8384a75f9c1fbfa395276988601220d46afee2936c57f0f",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N6_W0_1.npz": "3ff10e9c6484485e48bd81683b333c8a62672bbbdd7ae22e265b338dafc984b2",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageD\\stream_N6_W0_0.npz": "5ba64f76add89b571f08a79805902d7b3c8b80e856e9bdcfc713b755115f2ddc",
+    "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageD\\stream_N6_W0_1.npz": "91bc460ccd12aa4d877e7999a1c72368097d5f851179cb28db7ad1da7bcae9bd"
+  },
+  "rules": {
+    "physics_labels": "Exact native relation rays, frozen ER, physical one-event sender, two independent reference replicas. The existing weighted flight of the reference is the E1 observable. Contact-valid WL115 for SSS.",
+    "reference_precision": "Scope target must have nonzero physical signal. E1 inter-half relative L1 <= 0.20. Direct results must improve on each independent reference half. Raw per-ray split L1 is disclosed as an additional noise diagnostic.",
+    "meaningful": "For each draw half, candidate rel L1 must improve over the comparator by max(0.01, 5% of comparator error) on targeted direct sender and target-only E1. The unit-flux angular marginal L1 must improve by >=0.005. Whole-scene E1 pooled rel L1 deterioration must be <=0.01.",
+    "controls": "H1 comparator is coarse AND post-head radiance. Equivalent post-head factor control must pass the algebra test. H2 comparator is coarse. Both keep trained receiving c and global term unchanged.",
+    "per_family": "Support requires every declared geometry x checkpoint record in that family to pass. No passing record with valid labels is NOT_SUPPORTED. Mixed records are CONDITIONAL. No precision-qualified records is INCONCLUSIVE.",
+    "images": "Compare paired final images independently after direct reference qualification. No H1/H2 combination. Report historical WL115 3% criteria, near HIGH/complete relative L1, LOW pairing and native replay. A failed direct stage may have a descriptive camera diagnostic, not practical admission.",
+    "dielectric": "NOT_EVALUATED because no checkpoint qualified under an applicable transport and ownership contract."
+  },
+  "code_hashes": {
+    "experiments/ecro_if123c/camera123c.py": "9c78809610c2eb2a9af7a766b86bbe9e5d59c517211922a3bafed6b2eef1c0d3",
+    "experiments/ecro_if123c/factors123c.py": "4082df9205dec501c2a317ddd440da4cdaf73b10268f717263ecc38fbceef656",
+    "experiments/ecro_if123c/freeze123c.py": "c721e937e03f8390f8b6feaf1ad440821bf39559b1034c07b0bb0690b300aaae",
+    "experiments/ecro_if123c/gates123c.py": "2f95b00c1edff205303016d9e9334e96b9aeb3700a4868989ad50439e9402008",
+    "experiments/ecro_if123c/relation123c.py": "db793fde8394b26492c2dd36c8f7162962d67b1c180e413f70ad1fe9be1241dc",
+    "experiments/ecro_if123c/rigid123c.py": "1b312d07bcee0dfead337f49e50f7cf06dd647ac001ce23b3507f7c3e6dc8a1b",
+    "experiments/ecro_if123c/run123c.py": "6d4302b7a37c8792ad5c07a90660054599633e3a8d058fefc687d5a720d510f8",
+    "experiments/ecro86/model86.py": "9cb89be656cf581897dc127fb01c1ec38292d3be9c0204ad92bb6ae51cf3eead",
+    "experiments/ecro86/pt86.py": "e2a1a2f33f62aff3e91ce779278d04f23fd93450228a7eabe449f1ec91c28a31",
+    "experiments/ecro86/scene86.py": "e9116629b94c88244783f69c2f06207f40030212ec00b22183181f21cb252d0b",
+    "experiments/ecro86/protocol/ecro86.json": "5ec57d62e9e82cca28440736a4a6452872e18893e6d6fd0a6c4f58768cc28e30",
+    "experiments/ecro_sss112/model112.py": "ca47d410d3ac1a72d8e0cdb87fe1e57f0a0e00982e9d640dbf1d34ab9ebcc77e",
+    "experiments/ecro_sss112/tracer112.py": "1c159f2de52ccd49dae07f5d0275671c0a76dd9c11e67c7eb1672ee35d2d3986",
+    "experiments/ecro_sss113/model113.py": "f3c7f9f802b52ae727df3ebd05659e84c38e28e08e6ee86de20abead1dc4945a",
+    "experiments/ecro_sss113/train113.py": "b2c07f584f8397b8d9906a810def05c249ba682aa92935db9d24ba4141a82864",
+    "experiments/ecro_sr115/model115.py": "8e1c249718bd32d9492584d6d2dfe8d4b94535b058593cb1543563c60e1b413f",
+    "experiments/ecro_sr115/common115.py": "99e3c5604a636a3bd49ba175fe2d2cbc71ab7464c5f740dc69bbd43eb37c2c89",
+    "experiments/ecro_sr115/tracer115.py": "114baa2e1bbbaed7a46f335c51013682714766b1dc0aab0091c75e568a7f3a5a",
+    "experiments/ecro_sr115/train115.py": "4b90ca7c075bc0d3279e375b597163c5fb9b31c244a9705fdddb601159ddac90",
+    "experiments/ecro_sr115/candidate115.py": "23ad3c189d74ba430a2c2f64f5faea0d8390ea5ce7c7551aec4dfc262ef18238",
+    "experiments/ecro_sr115/geomdesc115.py": "9a20181030b159d646779a8b64c7575375dcadbce5acb4a7ec1ffc6c627a45dd",
+    "experiments/ecro_sr115/ref115.py": "d4d3818d3834b92e4a3f21f0a19762bb06e0f604531bd6184ae138dcdae0680d",
+    "experiments/ecro_sr115/analyzeB115.py": "4e7cfc4e919bf8e7ce112e05d4228c8104cfc1dff11869e7ec248ca44e2f4655",
+    "experiments/ecro_rt117/rt117_rep.py": "8f08ace798b2c0d9e9d8d1c97cd0618e1fd9814fd683e8ea75cd3977698673da",
+    "experiments/ecro_rt117/gen117.py": "64d175c23c3f3259ce6ccb8ec31c1a0651baa3f6bf5f6261610c01398dc12a76",
+    "experiments/ecro_if123c/chain123c.ps1": "74a03900cadcb5b8de1b98a472da0ce533a0dc20cdb3880bab6e7e10ce8888d6"
+  }
+}
