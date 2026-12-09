@@ -74,3 +74,57 @@ For the sharp panel, an independent nonnegative least-squares diagnostic uses th
 ### Render-loop cleanup correction
 
 The first primary renderer wrote both qualified F4_W0 streams before stopping in per-view cleanup. A benchmark edit had captured the prefix of the render-loop local name and attempted to release nonexistent variables. Restore cleanup of the render state and its actual representation map. The saved F4_W0 arrays and all preceding evidence are reused by the resumed runner. No estimator, gate, target, model, camera, or timing sample was changed.
+
+## 2026-12-10 · Frozen primary physics, learning and execution
+
+The exact positive affine-boundary synthetic field is reproduced. In the new ray/sphere occlusion case, held L1 is .272 for the native scalar angular layout, .248 for IBFT2, .244 for IBFT4 and .243 for the refined scalar bracket. The relocated occluder changes the selected plane. Rebuilding it reduces held L1 from .272 with the stale plane to .263 using identical current-source samples. The result is an approximate boundary representation of a curved shadow. The analytic two-transfer test has exact zero, distinct-source absolute error 1.33e-15 and relative direct-quadrature agreement 8.33e-15.
+
+### Optical oracles and qualified sharp panel
+
+Each row is the median over three registered lights. The first stage scores the historical focused region on S/LZ and floor near on O. The second stage scores the full room after the extra Lambert response and flight. E is the result of independent exact transport after applying the encoded source and before the represented first-receiver projection.
+
+| Case | Arm | E · first L1 | First represented L1 | Second represented L1 | Logical two-operator MiB |
+|---|---|---:|---:|---:|---:|
+| S | Native | .841 | .835 | 1.350 | 23.71 |
+| S | Fixed plane | .839 | .859 | 1.169 | 80.18 |
+| S | IBFT2 | .826 | .844 | 1.095 | 19.38 |
+| S | IBFT4 | .795 | .820 | 1.127 | 76.26 |
+| LZ | Native | .596 | .483 | .769 | 34.18 |
+| LZ | Fixed plane | .538 | .522 | .515 | 112.45 |
+| LZ | IBFT2 | .632 | .654 | .487 | 27.08 |
+| LZ | IBFT4 | .571 | .577 | .503 | 107.02 |
+| O | Coarse scalar | 1.722 | .787 | .312 | 6.17 |
+| O | Native | 1.862 | 1.714 | .961 | 7.59 |
+| O | IBFT2 | 1.701 | 1.024 | .449 | 6.78 |
+| O | IBFT4 | 1.704 | 1.073 | .475 | 25.87 |
+
+At primary precision the sharp sphere first-stage IBFT4 gain is small even at over 3× the original scalar operator payload. The lens IBFT4 exact-source-decoding gain over native is lost at the first represented receiver (relative L1 .577 vs .483). The positive two-tap overlap expands sparse adjacency and increases operator storage. The second-stage median split L1 is .164 on S and .122 on LZ, so small differences and any 0.05 adequacy conclusion require the separate precision diagnostic. The frozen first-field and joint-budget criteria fail independently of that question.
+
+Translating the optic by (+90 mm, 0, −60 mm) changes 110/512 object and 558/9,216 room boundary records. On the registered WL86 sharp panel the candidate's fitted positive moments are tested on 3,406/3,506 independent E2_T0/T1 relation hits. Native direct/receiving L1 is 1.021/.952 at T0 and .953/.737 at T1. IBFT4 yields 1.045/.973 and 1.141/.992. IBFT2 has fewer empty held supports than the native control, while its photometric errors are larger. These are physical sender and first-flight measurements. The learned renderer tests the SSS room. The new synthetic occluder is a controlled analytic sphere, with no assertion that it reproduces the historical owner-described fixture.
+
+### Learning and execution on the RTX 5080
+
+Physical training target acquisition took 89.8 s and validation acquisition 32.2 s. Each of 32/8 scene configurations uses two sources, with 24/64 draws per SSS sender query per half. The two reference replicas are pinned to original relation hits. Opaque lanes use the deterministic first-event measurement. Each arm has 19,552 trainable parameters. All reached 4,096 steps with best composite validation there. The CAR1 optimizer took 103.8 s and CAR2 took 102.6 s, with 472.5 MiB peak PyTorch allocation per seed.
+
+| Frozen CAR seed | Branch | Direct sender L1 | Receiving L1 in its own moments | Event-3 L1 |
+|---|---|---:|---:|---:|
+| 1 | Native | 15.26% | 5.62% | 4.93% |
+| 1 | Fixed plane | 15.23% | 4.79% | 4.97% |
+| 1 | IBFT2 | 15.29% | 4.44% | 5.18% |
+| 1 | IBFT4 | 15.33% | 4.78% | 5.04% |
+| 2 | Native | 15.01% | 5.68% | 4.81% |
+| 2 | Fixed plane | 15.02% | 4.94% | 4.90% |
+| 2 | IBFT2 | 15.09% | 4.56% | 5.11% |
+| 2 | IBFT4 | 15.04% | 4.85% | 5.00% |
+
+Direct sender error improves from 22–26% at initialization to 15.0–15.3%. The SSS sender alone retains 35–37% held L1. Receiving loss in branch-specific moments can decrease from coarser projection. Native-moment substitutions and complete images are used to check whether that decrease preserves further usable information. For all learned arms, event-3 L1 is higher at the selected checkpoint than at initialization. The common objective therefore shifts accuracy among stages. The plateau outcome and reproduced original checkpoint distinguish this finding from an assumed native architecture ceiling.
+
+| Arm | Logical MiB | Warm frame medians, seed 1 / seed 2 ms | Light-to-frame medians ms | Edit-to-frame medians ms |
+|---|---:|---:|---:|---:|
+| Historical | 327.27 | 44.30 / 44.07 | 60.07 / 58.32 | 981.44 / 987.99 |
+| Matched native CSR | 367.98 | 43.99 / 45.20 | 61.38 / 60.38 | 1193.38 / 1198.48 |
+| Fixed plane | 376.34 | 44.80 / 43.95 | 62.18 / 58.54 | 1199.95 / 1190.26 |
+| IBFT2 | 348.93 | 45.03 / 44.21 | 63.57 / 59.38 | 1201.41 / 1201.99 |
+| IBFT4 | 376.23 | 43.84 / 44.83 | 60.98 / 62.05 | 1186.80 / 1198.51 |
+
+Benchmarks use the same physical LOW and final CAR lookup at 256² and 64 spp, with one warm-up and five synchronized trials per arm and seed. Median isolated HIGH query time is about .35–.43 ms. IBFT2 saves 5.2% of listed resident state versus matched native CSR and adds 6.6% versus historical gather. No branch qualifies on complete execution utility. The edit changes 918/20,320 boundary records, and every generated local factor row changes beyond the declared 2e-6 comparison tolerance in these two seeds. The latter includes geometry-message and shared-token effects. The measured implementation recompiles the geometry graph and demonstrates parameter reuse without demonstrating selective update locality.
