@@ -137,7 +137,7 @@ def accumulate(value, index, n):
     return np.bincount(np.asarray(index), weights=np.asarray(value), minlength=n)
 
 
-def table(lr, pointers, address, spp, sd, direct_only=False):
+def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False):
     dr, mi, U = T.dr, T.mi, T.U
     a = gpu_address(address)
     n = len(address["parent"])
@@ -156,7 +156,11 @@ def table(lr, pointers, address, spp, sd, direct_only=False):
         geom_ok = dr.dot(w, si.n) > 1e-6
         direct_ok = geom_ok & (si.wi.z > 1e-6)
         horizon = dr.dot(w, pn) > 1e-3
+        if materialize:
+            dr.eval(ray, si, geom_ok, direct_ok, horizon, w, primitive, obj, parent, row)
         direct, first = T.suffix(lr, ray, si, T.rng_for(lanes, sd+20, launch), direct_ok, mi.Color3f(1.))
+        if materialize:
+            dr.eval(*direct, first)
         colour = sum(direct)
         value[0] += T.scatter(colour, row, n)
         if direct_only:
@@ -164,8 +168,12 @@ def table(lr, pointers, address, spp, sd, direct_only=False):
         incoming = mi.Ray3f(si.p + w * 2e-3, -w)
         hit, reverse_obj, reverse_parent, reverse_ok = lr.ctx.surface(incoming, horizon)
         accept = horizon & reverse_ok & (dr.norm(hit.p - si.p) < 1e-3)
+        if materialize:
+            dr.eval(incoming, hit, reverse_obj, reverse_parent, accept)
         reverse, reverse_first = T.suffix(lr, incoming, hit, T.rng_for(lanes, sd+20, launch),
                                           accept & (hit.wi.z > 1e-6), mi.Color3f(1.))
+        if materialize:
+            dr.eval(*reverse, reverse_first)
         value[1] += T.scatter(dr.select(accept, colour, 0.), row, n)
         value[2] += T.scatter(sum(reverse), row, n)
         quantities = (accept, geom_ok, direct_ok, horizon, accept & (reverse_obj != obj),
@@ -182,7 +190,7 @@ def table(lr, pointers, address, spp, sd, direct_only=False):
     return value, metrics, position
 
 
-def collision_pairs(lr, q, observed, address, pointers, spp, sd):
+def collision_pairs(lr, q, observed, address, pointers, spp, sd, materialize=False):
     mi, dr, U = T.mi, T.dr, T.U
     chosen = np.flatnonzero(address["alt_prim"] >= 0)
     n = len(chosen)
@@ -206,7 +214,11 @@ def collision_pairs(lr, q, observed, address, pointers, spp, sd):
             ray, si = exact_interaction(pointers, dr.gather(U, objs, row), dr.gather(U, indices[i], row),
                                         dr.gather(mi.Point2f, bary[i], row), dr.gather(mi.Bool, side, row), w, mi.Bool(True))
             ok = (dr.dot(w, si.n) > 1e-6) & (si.wi.z > 1e-6)
+            if materialize:
+                dr.eval(ray, si, ok, row, w)
             response, next_surface = T.suffix(lr, ray, si, T.rng_for(lanes, sd+20, launch), ok, mi.Color3f(1.))
+            if materialize:
+                dr.eval(*response, next_surface)
             sums[i] += T.scatter(sum(response), row, n)
             stats[i] += accumulate(ok, row, n)
             first.append(next_surface)
@@ -222,6 +234,7 @@ def main():
     cli.add_argument("--tier", type=int, choices=(0, 1), default=0)
     cli.add_argument("--phase", choices=("prepare", "measure", "prepare3d", "3d"), default="measure")
     cli.add_argument("--replica", type=int, choices=range(RULE["sampling"]["replicas"]))
+    cli.add_argument("--materialize", action="store_true")
     args = cli.parse_args()
     out, scene, tier = args.out, args.scene, args.tier
     out.mkdir(parents=True, exist_ok=True)
@@ -268,9 +281,9 @@ def main():
                 continue
             start = time.perf_counter()
             sd = seed(scene, tier, source, replica, 0)
-            arrays = table(lr, pointers, address, spp, sd, args.phase == "3d")
+            arrays = table(lr, pointers, address, spp, sd, args.phase == "3d", args.materialize)
             sampled = time.perf_counter() - start
-            pairs = collision_pairs(lr, q, observed, address, pointers, spp, sd+50)
+            pairs = collision_pairs(lr, q, observed, address, pointers, spp, sd+50, args.materialize)
             elapsed = time.perf_counter() - start
             T.save(dest, value=arrays[0], metrics=arrays[1], position=arrays[2], pairs=pairs[0], endpoints=pairs[1],
                    pair_stats=pairs[2], seconds=np.asarray([sampled, elapsed-sampled]), spp=spp, seed=sd)

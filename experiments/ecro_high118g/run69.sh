@@ -24,6 +24,8 @@ exitreport() {
 trap exitreport EXIT
 status "RUNNING:$$"
 workers=()
+options=()
+if [[ "${WL118G_MATERIALIZE:-0}" == 1 ]]; then options=(--materialize); fi
 scenes=("${@:3}")
 if [[ "${#scenes[@]}" == 0 ]]; then scenes=(bmw lr3 sharp); fi
 for scene in "${scenes[@]}"; do
@@ -35,13 +37,13 @@ for scene in "${scenes[@]}"; do
         mode=measure
         if [[ "$phase" == parallel3d ]]; then mode=3d; fi
         for replica in 0 1 2 3; do
-            "$interpreter" -B "$src/diagnose118g.py" "$scene" "$b/results/$scene$suffix" --phase "$mode" --tier "$tier" --replica "$replica" \
+            "$interpreter" -B "$src/diagnose118g.py" "$scene" "$b/results/$scene$suffix" --phase "$mode" --tier "$tier" --replica "$replica" "${options[@]}" \
                 > "$b/logs/${phase}_${tier}_${scene}_$replica.log" 2>&1 &
             workers+=("$!")
         done
         continue
     fi
-    "$interpreter" -B "$src/diagnose118g.py" "$scene" "$b/results/$scene$suffix" --phase "$phase" --tier "$tier" \
+    "$interpreter" -B "$src/diagnose118g.py" "$scene" "$b/results/$scene$suffix" --phase "$phase" --tier "$tier" "${options[@]}" \
         > "$b/logs/${phase}_${tier}_$scene.log" 2>&1 &
     workers+=("$!")
 done
