@@ -39,6 +39,14 @@ def check():
     state.source=.63*old
     high=state.activate({})["combined"]
     state.source=old
+    other_config=next(light for _,light in C._fresh_scene(124)
+                      if C.light_valid(light[0]["pos"],v["g"]))
+    new_source=torch.as_tensor(state.ctx.source(T.PT.Lights(other_config)),device="cuda").unsqueeze(0)
+    physical_outputs=[]
+    for source in (new_source,old+new_source):
+        state.source=source
+        physical_outputs.append(state.activate({})["combined"])
+    state.source=old
     result={"native_activation_relative":rel(y,ys),"source_zero":float(zero.abs().max()),
             "scale_relative":rel(scaled,2.75*y),"superposition_relative":rel(low+high,y)}
     report={}
@@ -83,6 +91,18 @@ def check():
                   minimum=float(actual.min()),
                   reversed_camera_order_absolute=maximum(actual,np.stack([np.asarray(x) for x in
                     state.ctx.lookup(t,{**cap,"act":cap["act"]})],-1)))
+        def transfer(activation):
+            fallback,_=state.baseline(activation,{},include_coarse=False)
+            full=state.compact(h,activation,fallback,{})
+            return np.stack([np.asarray(x) for x in state.ctx.lookup(full,cap)],-1)
+
+        zero_value=transfer(zero)
+        sum_expected=paired+transfer(physical_outputs[0])
+        sum_actual=transfer(physical_outputs[1])
+        item["decoded_zero_source_abs"]=float(np.max(np.abs(zero_value)))
+        item["decoded_two_distinct_sources_rel"]=maximum(sum_actual,sum_expected)/max(float(sum_expected.max()),1e-18)
+        assert item["decoded_zero_source_abs"] == 0
+        assert item["decoded_two_distinct_sources_rel"] < 5e-6
         if h.functional:
             g=np.arange(K)/(K-1)
             grid=np.array([(x,z) for z in g for x in g])
