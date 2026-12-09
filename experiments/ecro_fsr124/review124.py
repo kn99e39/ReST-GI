@@ -396,7 +396,10 @@ def package(primary,stage_a,out):
     files={"summary.json":evidence,"runtime.json":runtime_summary,"environment.json":env,
            "paired_quality.json":quality,
            "execution_trials.json":bench,
-           "preblend_contracts.json":load(primary/"contracts_preblend.json"),
+           "preblend_contracts.json":load((primary/"contracts_preblend.json")
+                                           if (primary/"contracts_preblend.json").exists() else (primary/"contracts.json")),
+           "decoded_source_contracts.json":load((primary/"contracts_source.json")
+                                                if (primary/"contracts_source.json").exists() else (primary/"contracts.json")),
            "same_coordinate_audit.json":load(primary/"same_coordinate_audit.json"),
            "physical.json":oracles,"training.json":train,"contracts.json":load(primary/"contracts.json"),
            "stageA.json":load(stage_a)}
