@@ -41,3 +41,27 @@ rc=0
 for pid in "${workers[@]}"; do wait "$pid" || rc=$?; done
 if [[ "$rc" != 0 ]]; then exit "$rc"; fi
 if [[ "$phase" == bank ]]; then state COMPLETE_BANK; exit 0; fi
+if [[ ! -s "$b/results/basis_analysis.json" ]]; then
+    if [[ ! -s "$b/results/basis_pilot.json" ]]; then
+        "$py" -B "$src/evaluate118i.py" "$b/results" > "$b/logs/analysis_pilot.log" 2>&1
+    fi
+    if [[ -s "$b/results/basis_pilot.json" ]]; then
+        targets=$("$py" -B -c 'import json,sys; print(*[f"{k}:{v}" for k,v in json.load(open(sys.argv[1]))["extension_requested"].items()])' "$b/results/basis_pilot.json")
+        for item in $targets; do
+            workers=()
+            for replica in 0 1 2 3; do
+                "$py" -B "$src/basis118i.py" "$b/results" --source "${item%:*}" --target "${item#*:}" --replica "$replica" \
+                    > "$b/logs/extend_${item%:*}_$replica.log" 2>&1 &
+                workers+=("$!")
+            done
+            for p in "${workers[@]}"; do wait "$p" || rc=$?; done
+            if [[ "$rc" != 0 ]]; then exit "$rc"; fi
+        done
+        "$py" -B "$src/evaluate118i.py" "$b/results" --extended > "$b/logs/analysis_final.log" 2>&1
+    fi
+fi
+if [[ ! -s "$b/results/contract.json" ]]; then
+    "$py" -B "$src/contract118i.py" "$b/results" > "$b/results/contract.tmp" 2> "$b/logs/contract.log"
+    mv "$b/results/contract.tmp" "$b/results/contract.json"
+fi
+state COMPLETE_STAGE_B

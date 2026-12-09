@@ -67,7 +67,8 @@ def geometry_layout(lr,c):
 
 
 def spatial(layout,parent,xyz,normals):
-    encoded = np.concatenate(((xyz-layout["center"][parent])/layout["scale"][parent,None],.25*normals),axis=1)
+    encoded = np.concatenate(((xyz.astype(np.float64)-layout["center"][parent])/layout["scale"][parent,None],
+                              .25*normals),axis=1)
     d2 = np.square(encoded[:,None]-layout["anchor"][parent]).sum(2)
     weight = np.exp(-(d2-d2.min(1,keepdims=True))/layout["width2"][parent,None])
     return weight/weight.sum(1,keepdims=True)
