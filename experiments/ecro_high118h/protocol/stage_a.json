@@ -1,0 +1,25 @@
+{
+  "batch": "WL118H",
+  "base": "b309550d",
+  "scope": "Stage A keeps native geometry, parent relations, bins, source and events 3–96. Pilot studies and independently evaluated point-source mechanism evidence do not change a production layout, sealed set or the WL118G stop.",
+  "A1": {
+    "population": "All 384 independent WL118G BMW27 principal and 384 other-headlight queries. Keep all identities, population/throughput weights, 301 frozen collision queries and their original other endpoints. Use four authenticated WL118F 2048-spp Qbin/Qexact replicas and the four WL118G direct point-source 8x8 replicas. Retained development queries contribute to the diagnostic survey only.",
+    "layout": "Use the same authenticated native patch pieces and AABB bounds. Compare one coefficient per parent/bin, the historical longest-two-axis 8x8 and a 4x4x4 grid on all axes. Half-open addressing, including degenerate axes, and exact triangle clipping conserve the native patch area before using any radiance. All occupied cells of surveyed parents are defined by geometry; only keys reached in the frozen survey are traced. Keep all 64 native angular bins per occupied spatial cell when accounting full-state cost on surveyed parents.",
+    "preflight": "Require 100% identity and address support on the declared query states, at least 60% of principal collision pairs and 70% of their physical bin energy assigned different new cell keys, and at most 1.25x total RGB plus lookup-bytes versus 8x8 on the survey's parents. Weight with authenticated retained point-source Qbin after geometry packing, before any new transport. If ineligible, the alternative is not a qualified test; retain the exact geometry measurements and continue the independent native estimator audit.",
+    "sampling": "D uses uniform clipped area times solid angle in the unchanged bin, zero beyond actual geometric and shading support. Independent four-replica estimates with 3072 samples per surveyed row for the new 1x1 and 4x4x4 arms. Keep the already-qualified G 8x8 bank fixed. One 12288-spp extension for the deficient new point-source layout only if its primary precision exceeds 15%, preserving all rows and references. These are surveyed oracle diagnostics."
+  },
+  "A2": {
+    "metrics": "Cross-products between replicas for noise-corrected RGB squared errors, measured separately versus Qbin and Qexact with weighted queries. Require positive signal and RMS estimator SE of each estimate <=15% of the reference before interpreting a primary contrast. Report bias, SE, residuals on separated and unseparated states, pair contrast on original and remaining collisions, sample counts, metadata and construction.",
+    "mechanism_gate": "Material useful disambiguation requires A1 pass and >=25% lower principal Qbin RMS versus the matched 8x8 on the independent point workload, with positive squared-error reduction on separated states. This threshold determines B eligibility only. No claim of complete physical HIGH fidelity follows from Qbin. Keep the historical physical thresholds for C."
+  },
+  "A3": {
+    "address": "Native parent 19251, bin 53, surveyed WL118G record 353. Authenticate the 3072 archived proposal lanes, recover largest RGB contribution and inspect the exact path, geometric and shading normal, selected BSDF lobe/PDF and gain, emitter sample/PDF/visibility, and per-event signed/finite contribution. Match suffix buckets before drawing physical conclusions. Do not amend the inherited observation.",
+    "targeted_precision": "If the historical precision bottleneck persists, add exactly eight independent 16384-sample banks to address 353 alone, with native light, unchanged uniform area/solid angle, unchanged path and no clamping. Do not resample the other addresses. Each of four combined replicas keeps its original 3072 proposals and merges two new independent banks by actual proposal counts. Report extrema, per-replica means, both new four-replica halves and combined independent precision separately. Native qualification requires combined absolute prediction and reference noise <=15% of Qbin on independent principals and each new target half <=15% on the same weighted scale; retain failed estimates. Do not promote a projection result if the rare sample's physical/arithmetic cause remains unresolved."
+  },
+  "execution": {
+    "seed_root": 1751900000,
+    "device": "LabServer69 RTX 3090",
+    "geometry_authority": "Native MeshGeom reconstructed source primitive order with exact authored triangles as in WL118G",
+    "candidate": "Only if A2 passes, freeze one bounded camera/source-independent local representation before candidate results. Native-source precision remains a separate complete qualification prerequisite. Otherwise close the bounded mechanism comparison and explicitly retain B–D NOT_RUN."
+  }
+}
