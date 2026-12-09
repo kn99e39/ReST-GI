@@ -210,7 +210,7 @@ def render(root,seed,res,spp,tags):
             npz_write(out/f"{tag}_{j}.npz",meta=json_meta(meta),
                       **{k:x.astype(np.float32) for k,x in img.items()})
             print("rendered",seed,tag,j,round(meta["seconds"],2),flush=True)
-        del st,rep,fixed_caps
+        del st,reps
         gc.collect()
 
 
