@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WL118G · Surface addressing and projection</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:44px auto;padding:0 20px;max-width:1120px;color:#18242e;background:#fafbfc}
+h1,h2{line-height:1.2} a{color:#125681} .table{overflow:auto} table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #d4dbe1} th{background:#eaf1f4} h3{margin-bottom:5px}
+@page{size:A4;margin:12mm 14mm;@bottom-right{content:counter(page) " / " counter(pages);font:9pt system-ui,sans-serif;color:#405563}}
+@media print{html{print-color-adjust:exact;-webkit-print-color-adjust:exact} body{margin:0;padding:0;max-width:none;background:white;font-size:10pt;line-height:1.4}
+h1{font-size:21pt;margin:0 0 9pt} h2{font-size:14pt;margin:10pt 0 6pt;break-after:avoid}
+p{margin:0 0 7pt} .screen{display:none} .table{overflow:visible} table{font-size:8.5pt}
+th,td{padding:4pt} tr{break-inside:avoid} .page{break-before:page} ul{columns:2}
+}
+</style>
+<h1>WL118G · Surface addressing and projection</h1><p class="screen"><a href="index.pdf">Download the PDF version</a></p>
+<p>Stage A completed its fixed precision budget. Exact surface support is complete. Replacing acceptance and reverse hits with direct physical projection changes the qualified point-source RMS from 0.714 to 0.716. At identical projected coordinates, 301 of 384 reflector queries have a second surface layer. The point-source pair contrast qualifies at 1.184 RMS. Native-source projection and full-pair precision remain insufficient. A3 and B–D were ineligible.</p>
+<h2>Independent evaluation</h2>
+<p>All projections below use the same native angular bins. R is the accepted reverse-probe mean, DA is the direct response on the same accepted draws, and D is direct on the full area × solid-angle measure. The R, DA and D columns use the exact-position bin mean as target. The live column uses the actual camera direction as target.</p>
+<div class="table"><table><thead><tr><th>Scene</th><th>Region</th><th>Source</th><th>Coverage</th><th>R</th><th>DA</th><th>D</th><th>D live</th><th>Bin precision</th></tr></thead><tbody><tr><td>BMW</td><td>principal</td><td>Native</td><td>100.0%</td><td>0.682</td><td>0.679</td><td>0.679</td><td>0.713</td><td>Limited</td></tr>
+<tr><td>BMW</td><td>other headlight</td><td>Native</td><td>100.0%</td><td>0.193</td><td>0.193</td><td>0.193</td><td>0.289</td><td>Qualified</td></tr>
+<tr><td>BMW</td><td>principal</td><td>Point</td><td>100.0%</td><td>0.714</td><td>0.714</td><td>0.716</td><td>0.743</td><td>Qualified</td></tr>
+<tr><td>BMW</td><td>other headlight</td><td>Point</td><td>100.0%</td><td>0.169</td><td>0.169</td><td>0.169</td><td>0.255</td><td>Qualified</td></tr>
+<tr><td>LR3</td><td>sofa</td><td>Native</td><td>100.0%</td><td>0.146</td><td>0.147</td><td>0.157</td><td>0.159</td><td>Qualified</td></tr>
+<tr><td>LR3</td><td>flat floor</td><td>Native</td><td>100.0%</td><td>0.159</td><td>0.159</td><td>0.159</td><td>0.166</td><td>Qualified</td></tr>
+<tr><td>LR3</td><td>sofa</td><td>Point</td><td>100.0%</td><td>0.146</td><td>0.146</td><td>0.157</td><td>0.159</td><td>Qualified</td></tr>
+<tr><td>LR3</td><td>flat floor</td><td>Point</td><td>100.0%</td><td>0.174</td><td>0.174</td><td>0.174</td><td>0.177</td><td>Qualified</td></tr>
+<tr><td>SHARP</td><td>panel</td><td>Native</td><td>100.0%</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.313</td><td>Qualified</td></tr>
+<tr><td>SHARP</td><td>distributed</td><td>Native</td><td>100.0%</td><td>0.027</td><td>0.027</td><td>0.029</td><td>0.000</td><td>Qualified</td></tr>
+<tr><td>SHARP</td><td>panel</td><td>Point</td><td>100.0%</td><td>0.004</td><td>0.004</td><td>0.004</td><td>0.311</td><td>Qualified</td></tr>
+<tr><td>SHARP</td><td>distributed</td><td>Point</td><td>100.0%</td><td>0.000</td><td>0.000</td><td>0.000</td><td>0.000</td><td>Limited</td></tr></tbody></table></div>
+<p>RMS uses independent replica cross-products. A displayed zero can be a negative squared estimate within sampling noise. The signed estimates are retained in the analysis JSON.</p>
+<h2>Principal-reflector projection components</h2>
+<p>All values are relative RMS. DA − D isolates acceptance and normalization. R − DA isolates the reverse interaction. The next three columns use the historical WL118F support cohort. The matched native R and D estimates remain precision-limited. The final column compares the exact-position bin mean with the live direction over the full new support.</p>
+<div class="table"><table><thead><tr><th>Source</th><th>DA − D</th><th>R − DA</th><th>WL118F 8×8</th><th>R matched</th><th>D matched</th><th>Bin vs live</th></tr></thead><tbody><tr><td>Native</td><td>0.012</td><td>0.023</td><td>0.711</td><td>0.678</td><td>0.674</td><td>0.336</td></tr>
+<tr><td>Point</td><td>0.006</td><td>0.021</td><td>0.724</td><td>0.721</td><td>0.723</td><td>0.346</td></tr></tbody></table></div>
+<section class="page">
+<h2>Verified 2D surface collisions</h2>
+<p>Each witness has the same projected coordinates, native parent and angular bin at two different physical points. The second point is from a different primitive at least one millimetre away along the omitted axis. The paired response estimate qualifies when both endpoint noise estimates are at most 15%.</p>
+<div class="table"><table><thead><tr><th>Region</th><th>Source</th><th>Pairs</th><th>Energy share</th><th>D residual share</th><th>Pair RMS</th><th>Max. noise</th><th>Locally disconnected</th></tr></thead><tbody><tr><td>principal</td><td>Native</td><td>301 / 384</td><td>71.2%</td><td>73.0%</td><td>1.269</td><td>18.4%</td><td>102</td></tr>
+<tr><td>other headlight</td><td>Native</td><td>0 / 384</td><td>0.0%</td><td>0.0%</td><td>—</td><td>—</td><td>0</td></tr>
+<tr><td>principal</td><td>Point</td><td>301 / 384</td><td>72.0%</td><td>79.1%</td><td>1.184</td><td>1.6%</td><td>102</td></tr>
+<tr><td>other headlight</td><td>Point</td><td>0 / 384</td><td>0.0%</td><td>0.0%</td><td>—</td><td>—</td><td>0</td></tr></tbody></table></div>
+<h2>Matched maximum coefficient budget</h2>
+<p>A3 was ineligible under the frozen address-attribution gate.</p>
+<p>See the worklog for eligibility, per-address precision, hardware counters and preserved historical outcomes.</p>
+<h2>Evidence</h2><ul><li><a href="analysis.json">analysis.json</a></li><li><a href="analysis_tier0.json">analysis_tier0.json</a></li><li><a href="decision.json">decision.json</a></li><li><a href="resource_and_provenance.json">resource_and_provenance.json</a></li><li><a href="contract.json">contract.json</a></li><li><a href="grouping.json">grouping.json</a></li><li><a href="paired_witnesses.npz">paired_witnesses.npz</a></li><li><a href="authentication.json">authentication.json</a></li><li><a href="address_replay.json">address_replay.json</a></li><li><a href="manifest.json">manifest.json</a></li></ul>
+<p><a href="../../docs/worklogs/118G_WORKLOG_SURFACE_AWARE_HIGH_AND_PROJECTION.md">Worklog and verdicts</a> ·
+<a href="../118F/index.html">Historical WL118F review</a></p>
+</section></html>

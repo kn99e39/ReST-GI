@@ -56,6 +56,8 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 
 **Status (2026-12-09, WL118F).** Stage A2 closed the bounded native-angle spatial adequacy test. Existing curvature allocation and supported children covered the retained BMW27 principal-reflector reads. Finer AABB cells reduced error across the sampled native and point-source configurations and failed the qualified BMW27 gate. The economical reusable layout remains unestablished. Matched allocation, a new candidate, dynamic validation and learning were ineligible. [WL118F worklog](worklogs/118F_WORKLOG_SPATIAL_TRANSPORT_ADEQUACY_AND_ALLOCATION.md)
 
+**Status (2026-12-09, WL118G).** Address support was restored on all declared conditional query cohorts. The BMW27 principal reflector has verified projected surface collisions and substantial point-source response contrast. Matched normalization and reverse-hit response changes are small. The full native-source inference remained precision-unqualified at the frozen budget, so the matched-budget alternative and candidate stages were ineligible. Live-direction angular error remains a separate constraint. [WL118G worklog](worklogs/118G_WORKLOG_SURFACE_AWARE_HIGH_AND_PROJECTION.md)
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

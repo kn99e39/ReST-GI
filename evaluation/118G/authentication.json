@@ -1,0 +1,84 @@
+{
+  "reviewer": {
+    "118E": {
+      "commit": "385bd352",
+      "manifest_sha256": "486f2b308500c3e5ae99a98ab972610b26947ff095bab70d60f7ef12b5ee18bc",
+      "verified_files": {
+        ".gitattributes": "265ce806af582376e4116b0ba0e57ad2c2d0672fd630d7e85253d039dddd25f3",
+        "amendment_1.json": "8bfd65bb5360488999c980ef4df31209390e7608d8539e250e8e8c6c4d4ad6c2",
+        "amendment_2.json": "8efa40a168fd41a7351149fdd3bb2b9bce73f1f4a1fb6ddc5f291dd5e04e6e2e",
+        "amendment_3.json": "77d60589e59c81684f7a64eb76924e91e6a9e13587a72caad7966c043a69bcc8",
+        "amendment_4.json": "44377c5f31c7663c98d31fb9198ba5d63a2ba161f0d1ba3189d3c6a269475274",
+        "amendment_5.json": "82705ab07d6fdf9ed075a119497b01332bfb1ba14ea71256a2faba659d4b2795",
+        "authentication.json": "1ce951467f3f80715142be34367130f9d38a19ca81eeacce6f9d5de5b39a7cad",
+        "bmw_candidate_high.png": "0fef8385531861a6d17e878066fcb489175968693d29e872a75fce91f5d11e0f",
+        "bmw_candidate_raw_buffers.npz": "d1739629c16fde3457deaa5f3c0c9b1c25d837b5bd79ec584eca0d42fb28350a",
+        "bmw_candidate_regions.png": "a84e20f17e88238bdd700535e1923e3eb24763e5ec3ac2ab95f472c9ec259a1d",
+        "bmw_crossed_states.json": "898e37fcd0f1be9031b921b12abd00fe370efe339e1afe186778d44732a02211",
+        "bmw_gi.png": "322afa7298ed72a434a6fe8869be9f48b52666f5ec5ac8e3ad24a3e5133a71c7",
+        "bmw_high.png": "db321cef9bef2e5fb03d5372c8555621caf64c7567a5824d3dff6495075ad9ff",
+        "bmw_high_regions.png": "c99fc75177a2212d2a3a1343081233a0bfae4203df14c189f23f1408e2b41a14",
+        "bmw_raw_transport_buffers.npz": "d46f80958d49e7b655d7e58d342910a2fd3431cbdba90c2df1e1104bc4907a88",
+        "bmw_total.png": "da0644b972d6752233ce2d5db9cd5289893fa6d5ced2fb8cd04cac5530353346",
+        "index.html": "37119f5002b887c8827381649f544194745d148147c4e71130dbc267b669ea1f",
+        "index.pdf": "e3c7794620117bd6eaed1429ec36d92f78cabb22040e509aebab6a1d2c974e91",
+        "lr3_candidate_high.png": "8314568b5fa1d6acec68fdcb8714e3d4a1d84ff18cd5dcb6b7f136214f1de560",
+        "lr3_candidate_raw_buffers.npz": "76b16854b08ee2d743f93694b7b645adac1b0b3c1ea3fe713b039d8e08341971",
+        "lr3_crossed_states.json": "dbb505992f9cd5b9f4f6bc17cac6681cadc124dbf453ac381f859829c32c93c7",
+        "lr3_development_views.json": "21276ec836fdf3209f266b2d31d97787a9284ff11f5025f3dcd00e4d17fda7dd",
+        "lr3_gi.png": "6f978f2741c5c1bcd81ed955b367a7f8d5159eb4014ae124a9b12cf092b467c5",
+        "lr3_high.png": "afb8478f97a16c34a3b4428ce9d237a4991f4b052001c259e09fc32e76b1db3d",
+        "lr3_raw_transport_buffers.npz": "812c0fc79cb7c2deec8feff8c502652d6eac78051880dffebaa6fe3a9de1d52d",
+        "lr3_total.png": "85c7ea8dba1132af66294c44e6fad0af2d36963bb80e70708eac37e1d16571ee",
+        "stage_a.json": "fa8266e38bb282cf9543b4e82c92399dbaa9d9c8b15428dba0e958173d5a847f",
+        "stage_a_128spp.json": "a01a3dc0783e21679913a0368bb038154591522f290bf56b96027690b35097ec",
+        "stage_a_512spp.json": "4d80b2b1e19bd998267fd98cb7be5e65e49825d07f135bf38661a64ea00bddd5",
+        "stage_bc_spatial.json": "4cc839788ff2fda267ff1eebbaf505862ebc8ee3b12fc42940c74a5f7a336150",
+        "stage_c_contract_tests.json": "3e5fa49a277b70da89bf4884926e20d054e6408fe61cd03932683f43bab6a5c9",
+        "stage_c_server_evidence.json": "b53b4c7717a454f7872c9bbd96f3f5d0413126738088a1e197adc2da70709589",
+        "stage_c_static_gate.json": "b3b604bacd15290fdbf76a57ba1c36442cceb397c818d863dac262a213c231c2",
+        "within_slot_stage_a.json": "7dad2775669f81ccd77dfd9cf1b6d878c229d3b9e7028e60597f65eb6209facd"
+      }
+    },
+    "118F": {
+      "commit": "cc541cd4",
+      "manifest_sha256": "a3a1c39bc95ada63d236cc819a6980ec958ed635453adacaa459e978ded0998c",
+      "verified_files": {
+        "authentication.json": "ee43187bfc83141138220249d05cf04fc3b885b0f8d35816fd35194775005b3c",
+        "bmw_native.png": "4b01ce7ef9bd67e51c2877c20d33f6447f91984f56a4261e424d4d9c143fa785",
+        "bmw_point.png": "52f520d29130dc92f0e8e9070f4d4f17875b709e914785bf30a5346893d4e0bd",
+        "contract.json": "db60dc4dbead059483f34cb786ae0d56e93129bccc0e401d14273e11fdb23983",
+        "decision.json": "6f5667c4125f0d8efc2444612b7b3d1866a8f954fd400f2e8996bec35346e76c",
+        "gpu_samples.csv": "fc98c539f4338e23e1918acdfd064ac5db0ecf5dfdce50ad986a03b676e28d6f",
+        "index.html": "a1ac98bae7873389a2c17dab4ecceeb88b451258e79a4d4e4289046f3257f1d0",
+        "index.pdf": "3a9046fd0c222516ebe6f0f0ecbc211aa0373106c3a000d84329cfab6c9f4fef",
+        "resource_and_provenance.json": "fb56eb0e9594ad3ebce6de0ab37974c58c62c1c0e6c1436f62f90c13f179afda",
+        "retained_analysis.json": "fe22cb0f2b1fcabc7ff1d04a3db1f61a91a9ec416624715216bd5ab7ef6617c6",
+        "retained_d_input_pairs.json": "bd15d2ebb9858358ddd22fda34147f15f35ec7a1ec367985c2e9cd5ccdb47652",
+        "sharp_native.png": "bb59069c931a3df5d771caa58813222f02061134b52d68c50150ce7b3e131c8b",
+        "status.txt": "26f9ea7f224de99390e602982a8ea051b974ee854c96045124855f9b61829d5a",
+        "status_tier0_original.txt": "9a3f3b488463beeb14fd7a0f9dc1536105dc0f98333e99d401eb40b17715928b",
+        "tier0_analysis.json": "ae3d7f393201550b3bb7c302c545a417f35e230833385e8593c805b18596bdab",
+        "tier1_analysis.json": "a613f4c0001786029f99644b3324bc2c86a4fe608e8b8bcea49eebb2eddf32d0",
+        "witness_buffers.npz": "e3380469911c8346a191e2a933b94f5a51dc7a0d574381bee9929c0e9f4c3186"
+      }
+    }
+  },
+  "ancestor_commits": [
+    "6cf0145d",
+    "2f074e74",
+    "942fd14a",
+    "9437be28",
+    "fba88b7f",
+    "cc541cd4"
+  ],
+  "unchanged_paths": [
+    "experiments/ecro_high118e",
+    "experiments/ecro_high118f",
+    "evaluation/118E",
+    "evaluation/118F",
+    "evaluation/118B",
+    "evaluation/118C",
+    "evaluation/118D"
+  ]
+}

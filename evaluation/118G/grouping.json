@@ -1,0 +1,35 @@
+{
+  "seconds": [
+    37.28509369492531,
+    13.941088605672121
+  ],
+  "differences": {
+    "rgb": {
+      "max_abs": 6.938893903907228e-18,
+      "relative_l1": 1.2538049189097263e-18
+    },
+    "support_counts": {
+      "max_abs": 0.0,
+      "relative_l1": 0.0
+    },
+    "position_sums": {
+      "max_abs": 0.0,
+      "relative_l1": 0.0
+    },
+    "pair_ids": {
+      "max_abs": 0.0,
+      "relative_l1": 0.0
+    },
+    "pair_rgb": {
+      "max_abs": 1.734723475976807e-18,
+      "relative_l1": 1.8393003163690097e-19
+    },
+    "pair_stats": {
+      "max_abs": 0.0,
+      "relative_l1": 0.0
+    }
+  },
+  "speedup": 2.674475053530279,
+  "grouped": true,
+  "equivalent": true
+}

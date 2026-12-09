@@ -1,0 +1,29 @@
+{
+  "disposition": "STOP_STAGE_A_PRECISION",
+  "primary_support": [
+    true,
+    true
+  ],
+  "primary_projection_precision": [
+    false,
+    true
+  ],
+  "primary_collision_precision": [
+    false,
+    true
+  ],
+  "qualified_point_source_collision": true,
+  "projection_candidate_eligible": false,
+  "candidate_frozen": false,
+  "adopted": false,
+  "stages": {
+    "A0": "COMPLETE",
+    "A1": "COMPLETE_NATIVE_PRECISION_LIMITED",
+    "A2": "COMPLETE_NATIVE_PRECISION_LIMITED",
+    "A3": "NOT_RUN",
+    "B": "NOT_RUN",
+    "C": "NOT_RUN",
+    "D": "NOT_RUN"
+  },
+  "review_summary": "Stage A completed its fixed precision budget. Exact surface support is complete. Replacing acceptance and reverse hits with direct physical projection changes the qualified point-source RMS from 0.714 to 0.716. At identical projected coordinates, 301 of 384 reflector queries have a second surface layer. The point-source pair contrast qualifies at 1.184 RMS. Native-source projection and full-pair precision remain insufficient. A3 and B\u2013D were ineligible."
+}
