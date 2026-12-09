@@ -29,7 +29,7 @@ def verify(out):
     normalizers = []
     for lights in ([a],[b],[a,b],[{**a,"rgb":[0,0,0]}]):
         lr.L = T.P.Lights(lights)
-        result = estimate(lr,ptr,bank,256,1769900000)
+        result = estimate(lr,ptr,bank,layout,256,1769900000)
         projections.append(coefficients(result)["J"])
         normalizers.append(result["mass"])
     a,b,ab,zero = projections
