@@ -25,7 +25,33 @@ def metrics(x,y,w):
         peak_ratio=float(x.max()/d.max().clamp_min(1e-18)))
 
 
-def glossy(root,key):
+def nnls_pairs(ids,w,values,n):
+    """Optimal positive two-node fits for the fixed regions (oracle only).
+
+    Each side has two adjacent coefficient IDs. Test the interior solution,
+    both axes and zero under the identical least-squares objective.
+    """
+    group=ids[:,0]//2
+    u,v=w.unbind(1)
+    g00,g01,g11=(w.new_zeros(n//2).index_add_(0,group,z)
+                 for z in (u.square(),u*v,v.square()))
+    p0,p1=(values.new_zeros((n//2,3)).index_add_(0,group,values*z[:,None]) for z in (u,v))
+    eps=(g00+g11).clamp_min(1.)*1e-7
+    a,b,c=(g00+eps)[:,None],g01[:,None],(g11+eps)[:,None]
+    det=(a*c-b.square()).clamp_min(1e-20)
+    x=(c*p0-b*p1)/det
+    y=(a*p1-b*p0)/det
+    zero=torch.zeros_like(x)
+    plans=torch.stack((torch.stack((x,y),-1),torch.stack((p0/a,zero),-1),
+                       torch.stack((zero,p1/c),-1),torch.stack((zero,zero),-1)))
+    x,y=plans.unbind(-1)
+    score=a*x.square()+2*b*x*y+c*y.square()-2*p0*x-2*p1*y
+    score=torch.where((plans>=0).all(-1),score,float("inf"))
+    best=score.argmin(0)
+    selected=plans.gather(0,best[None,:,:,None].expand(1,-1,-1,2))[0]
+    return selected.transpose(1,2).reshape(n,3)
+
+def glossy(root,key,fit_diagnostic=False):
     g,lightkey=pt86.config(key)
     light=pt86.Lights(pt86.S.FX["light_sets"][lightkey])
     ctx=pt86.Ctx(g)
@@ -84,6 +110,12 @@ def glossy(root,key):
                            "payload_bytes":b.nbytes+(geom.b.nbytes if k.startswith("ibft") else 0),
                            "unsupported_held":float(((mass[i[held]]<=0)*w[held]).sum()/held.sum())}
         pack[k]=pred.cpu().numpy()
+        if fit_diagnostic and k in ("fixed","ibft4"):
+            optimum=nnls_pairs(i[fit],w[fit],y[:,fit].mean(0),geom.domains*ncoef)
+            q=reconstruct(i[held],w[held],optimum)
+            e=torch.zeros_like(recv).index_add_(0,coarse,q*w0[:,None])
+            out["results"][k]["nnls_oracle_only"]={"held_direct":metrics(q,obs,torch.ones_like(q[:,:1])),
+                "one_flight_receiver":metrics(e,actual,torch.ones_like(e[:,:1])),"minimum_node":float(optimum.min())}
     npz_write(root/"glossy"/f"{key}.npz",**pack)
     json_write(root/"glossy"/f"{key}.json",out)
     print("qualified glossy holdout",key,out["independent_panel_rays"],flush=True)
@@ -93,6 +125,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("out",type=Path)
     p.add_argument("case",choices=("E2_T0","E2_T1"))
+    p.add_argument("--fit-diagnostic",action="store_true")
     a=p.parse_args()
     configure()
-    glossy(a.out,a.case)
+    glossy(a.out,a.case,a.fit_diagnostic)

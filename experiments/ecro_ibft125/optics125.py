@@ -279,10 +279,13 @@ def report_for(root,name,edit,res,nref,nsrc,pc,pr):
     # Held geometries use the same light identities. No basis selection reads them.
     cand=[E.lights("fixture")[0],*E.lights("heldout")]
     lights=[x for x in cand if E.roi_applies(name,"floor_caustic" if name!="LZ" else "focal",x)][:3]
+    boundary_horizon=[]
     sources=[]
     reads=[]
     for li,l in enumerate(lights):
         src=R.source_dense(lay,l,nsrc,12520000+li)
+        above=G.dot(src["om"],lay.PN[src["pid"]])>=0
+        boundary_horizon.append(float(src["phi"][~above].sum()/src["phi"].sum()))
         t0=direct_reference(body,lay,l,nref,12520100+li,grid)
         t1=direct_reference(body,lay,l,nref,12520200+li,grid)
         refs=[tuple(blur(x,grid) for x in tt[:2]) for tt in (t0,t1)]
@@ -292,7 +295,7 @@ def report_for(root,name,edit,res,nref,nsrc,pc,pr):
     record=dict(workload=tag,center=center.tolist(),guide_seconds=guide_sec,
                 quadrature_seconds=quadrature_sec,reference_draws=nref,
                 source_draws=nsrc,construction_per_object_domain=pc,construction_per_room_cell=pr,
-                resolution=res,lights=lights,results={})
+                resolution=res,lights=lights,below_patch_horizon_flux_fraction=boundary_horizon,results={})
     view={}
     def floor(x):
         sl,shape_,_,_=grid[-1][0]
