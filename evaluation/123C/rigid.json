@@ -1,0 +1,33 @@
+{
+ "initial": {
+  "valid_rays": 524651,
+  "same_hits": true,
+  "same_bins": true,
+  "cold_ctx_and_capture_ms": 290.8787999986089,
+  "geometric_query_bytes": 7345114
+ },
+ "lift_20mm": {
+  "valid_rays": 524599,
+  "same_hits": true,
+  "same_bins": true,
+  "cold_ctx_and_capture_ms": 216.9900000008056,
+  "geometric_query_bytes": 7344386
+ },
+ "rebuild": {
+  "valid_rays": 524599,
+  "same_hits": true,
+  "same_bins": true,
+  "cold_ctx_and_capture_ms": 85.52159999817377,
+  "geometric_query_bytes": 7344386
+ },
+ "relation_slots_changed": 4036,
+ "rebuild_equal": {
+  "hit": true,
+  "bn": true,
+  "loc": true,
+  "local": true,
+  "position": true,
+  "sub": true,
+  "child": true
+ }
+}

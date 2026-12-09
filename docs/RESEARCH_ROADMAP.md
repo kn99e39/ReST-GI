@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-09 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 completed, frozen Stage B outcome STOP_OUTPUT_DOMINANT; WL123A completed, completion class D). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-09 (branch `ecro_dielectric`: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 completed, frozen Stage B outcome STOP_OUTPUT_DOMINANT; WL123A completed, completion class D; WL123C completed, H1/H2 not supported on tested learned fixtures). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -130,6 +130,14 @@ one first-order sub-slot term (4.6x state) halves the ECRO error (0.226 / 0.267)
 non-negativity in its class-1 sender part. Stage D was not reached; practical source, EXC and learned integration are unmeasured.
 Nothing is adopted; no successor is authorised; the owner decides at this boundary. Results and scope:
 [WL123A](worklogs/123A_WORKLOG_ECRO_OUTPUT_INFORMATION_PRESERVATION.md).
+
+**WL123C — ECRO internal factor utilization (owner brief, 2026-12-09; completed).** This follows WL123B's
+same-state radiance reconstruction stop. With frozen trained checkpoints, H1 evaluated the outgoing head at the actual local
+query direction with interpolated existing embeddings. H2 used the existing CAR spatial factors with the source activation in
+the actual intermediate flight. Neither passes its fixed sender-and-E1 gate (H1 SSS 0/4, glossy 0/2, H2 SSS 0/4). H2 improves
+whole-receiver E1 in all four SSS runs while its near-contact sender and image errors do not consistently improve. The tested
+learned scope is SSS and glossy. Learned dielectric applicability and deployment frame economics remain unmeasured.
+No architecture decision or successor is authorised. [WL123C](worklogs/123C_WORKLOG_ECRO_INTERNAL_FACTOR_UTILIZATION.md).
 
 ## Current decision boundary
 

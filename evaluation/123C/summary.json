@@ -1,0 +1,225 @@
+{
+ "rules": {
+  "physics_labels": "Exact native relation rays, frozen ER, physical one-event sender, two independent reference replicas. The existing weighted flight of the reference is the E1 observable. Contact-valid WL115 for SSS.",
+  "reference_precision": "Scope target must have nonzero physical signal. E1 inter-half relative L1 <= 0.20. Direct results must improve on each independent reference half. Raw per-ray split L1 is disclosed as an additional noise diagnostic.",
+  "meaningful": "For each draw half, candidate rel L1 must improve over the comparator by max(0.01, 5% of comparator error) on targeted direct sender and target-only E1. The unit-flux angular marginal L1 must improve by >=0.005. Whole-scene E1 pooled rel L1 deterioration must be <=0.01.",
+  "controls": "H1 comparator is coarse AND post-head radiance. Equivalent post-head factor control must pass the algebra test. H2 comparator is coarse. Both keep trained receiving c and global term unchanged.",
+  "per_family": "Support requires every declared geometry x checkpoint record in that family to pass. No passing record with valid labels is NOT_SUPPORTED. Mixed records are CONDITIONAL. No precision-qualified records is INCONCLUSIVE.",
+  "images": "Compare paired final images independently after direct reference qualification. No H1/H2 combination. Report historical WL115 3% criteria, near HIGH/complete relative L1, LOW pairing and native replay. A failed direct stage may have a descriptive camera diagnostic, not practical admission.",
+  "dielectric": "NOT_EVALUATED because no checkpoint qualified under an applicable transport and ownership contract."
+ },
+ "physics": {
+  "H1_SSS": {
+   "verdict": "NOT_SUPPORTED",
+   "cases": {
+    "N5_CAR1": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      },
+      "post_radiance": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    },
+    "N5_CAR2": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      },
+      "post_radiance": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    },
+    "N6_CAR1": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": true,
+       "nonregression": true
+      },
+      "post_radiance": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    },
+    "N6_CAR2": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": true,
+       "nonregression": true
+      },
+      "post_radiance": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    }
+   }
+  },
+  "H1_GLOSSY": {
+   "verdict": "NOT_SUPPORTED",
+   "cases": {
+    "E2_T1_8601": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": true,
+       "nonregression": true
+      },
+      "post_radiance": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    },
+    "E2_T1_8602": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": true,
+       "nonregression": true
+      },
+      "post_radiance": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    }
+   }
+  },
+  "H2_SSS": {
+   "verdict": "NOT_SUPPORTED",
+   "cases": {
+    "N5_CAR1": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    },
+    "N5_CAR2": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    },
+    "N6_CAR1": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": true,
+       "shape": true,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    },
+    "N6_CAR2": {
+     "precision_ok": true,
+     "comparisons": {
+      "coarse": {
+       "direct": false,
+       "e1": false,
+       "shape": false,
+       "nonregression": true
+      }
+     },
+     "pass": false
+    }
+   }
+  }
+ },
+ "runs": {
+  "N5_CAR1": {
+   "target": "sphere_to_near_floor",
+   "n": 1185,
+   "checks": true
+  },
+  "N5_CAR2": {
+   "target": "sphere_to_near_floor",
+   "n": 1185,
+   "checks": true
+  },
+  "N6_CAR1": {
+   "target": "sphere_to_near_floor",
+   "n": 2044,
+   "checks": true
+  },
+  "N6_CAR2": {
+   "target": "sphere_to_near_floor",
+   "n": 2044,
+   "checks": true
+  },
+  "E2_T1_8601": {
+   "target": "sharp_panel",
+   "n": 10153,
+   "checks": true
+  },
+  "E2_T1_8602": {
+   "target": "sharp_panel",
+   "n": 10153,
+   "checks": true
+  }
+ },
+ "dielectric": "NOT_EVALUATED",
+ "camera_completed": [
+  "E2_T1_8601",
+  "E2_T1_8602",
+  "N5_CAR1",
+  "N5_CAR2",
+  "N6_CAR1",
+  "N6_CAR2"
+ ]
+}
