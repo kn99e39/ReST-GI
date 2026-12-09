@@ -1,6 +1,7 @@
 """Run the frozen reference ladder and crossed table/readout experiment."""
 
 import argparse
+import fcntl
 from pathlib import Path
 import time
 
@@ -34,31 +35,37 @@ def table_samples(lr, out):
 
     slots = np.arange(lr.N*T.P.NB,dtype=np.int64)
     shape = (lr.N, T.P.NB, 3)
-    for replica in range(4):
-        dst = out/f"table_{replica}.npz"
-        seed = 1963000000+replica
-        if dst.exists():
-            with np.load(dst) as d:
-                assert int(d["seed"])==seed and int(d["spp"])==512 and d["native"].shape==shape
-            continue
-        start = time.perf_counter()
-        first = np.zeros((len(slots),3),np.float64)
-        later = np.zeros_like(first)
-        counts = np.zeros(len(slots),np.int64)
-        for launch in range(128):
-            f,g,ok,_ = J.launch(T,lr,slots,4,seed,launch,"bal")
-            assert np.isfinite(f).all() and np.isfinite(g).all() and (f>=0).all() and (g>=0).all()
-            assert not np.any((f+g)[~ok])
-            first += f.reshape(4,-1,3).sum(0)
-            later += g.reshape(4,-1,3).sum(0)
-            counts += ok.reshape(4,-1).sum(0)
-            if (launch+1)%32==0:
-                print(f"OPAQUE TABLE {replica} {4*(launch+1)}/512",flush=True)
-        den = np.maximum(counts[:,None],1)
-        f2 = (first/den).reshape(shape).astype(np.float32)
-        fhF = (later/den).reshape(shape).astype(np.float32)
-        T.save(dst,native=f2+fhF,f2=f2,fhF=fhF,counts=counts.reshape(shape[:2]),seed=seed,spp=512,
-               seconds=time.perf_counter()-start)
+    with (out/"table_build.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        for replica in range(4):
+            build_table(J,lr,out,slots,shape,replica)
+
+
+def build_table(J, lr, out, slots, shape, replica):
+    dst = out/f"table_{replica}.npz"
+    seed = 1963000000+replica
+    if dst.exists():
+        with np.load(dst) as d:
+            assert int(d["seed"])==seed and int(d["spp"])==512 and d["native"].shape==shape
+        return
+    start = time.perf_counter()
+    first = np.zeros((len(slots),3),np.float64)
+    later = np.zeros_like(first)
+    counts = np.zeros(len(slots),np.int64)
+    for launch in range(128):
+        f,g,ok,_ = J.launch(T,lr,slots,4,seed,launch,"bal")
+        assert np.isfinite(f).all() and np.isfinite(g).all() and (f>=0).all() and (g>=0).all()
+        assert not np.any((f+g)[~ok])
+        first += f.reshape(4,-1,3).sum(0)
+        later += g.reshape(4,-1,3).sum(0)
+        counts += ok.reshape(4,-1).sum(0)
+        if (launch+1)%32==0:
+            print(f"OPAQUE TABLE {replica} {4*(launch+1)}/512",flush=True)
+    den = np.maximum(counts[:,None],1)
+    f2 = (first/den).reshape(shape).astype(np.float32)
+    fhF = (later/den).reshape(shape).astype(np.float32)
+    T.save(dst,native=f2+fhF,f2=f2,fhF=fhF,counts=counts.reshape(shape[:2]),seed=seed,spp=512,
+           seconds=time.perf_counter()-start)
 
 
 def reference(lr, cam, seed, spp, path):
@@ -295,6 +302,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("root",type=Path)
     ap.add_argument("variant",choices=("original","opaque"))
+    ap.add_argument("--table-only",action="store_true")
     a = ap.parse_args()
     assert load(a.root/"qualification.json")["passed"]
     variant = int(a.variant=="opaque")
@@ -307,6 +315,9 @@ def main():
     files = out if variant else OWNER
     if variant:
         table_samples(lr,out)
+        if a.table_only:
+            return
+    assert not a.table_only
     tables = {}
     table_info = []
     for i in range(4):
