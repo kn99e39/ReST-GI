@@ -364,7 +364,7 @@ a{color:#205d61}
 <p>{downloads} · <a href="manifest.json">manifest</a></p></header>
 {prose}{''.join(parts)}<h2>Figures</h2>{figures}
 </main></body></html>
-""",encoding="utf-8")
+""",encoding="utf-8",newline="\n")
 
 def portable(data):
     if isinstance(data, dict):
@@ -414,10 +414,12 @@ def package(primary,stage_a,out):
            "physical.json":oracles,"training.json":train,"contracts.json":load(primary/"contracts.json"),
            "stageA.json":load(stage_a)}
     for k,content in files.items():
-        (out/k).write_text(json.dumps(portable(content),indent=1,allow_nan=False),encoding="utf-8")
+        (out/k).write_text(json.dumps(portable(content),indent=1,allow_nan=False),encoding="utf-8",newline="\n")
     index(out,env,oracles,train,runtime_summary,quality,result)
+    (out/".gitattributes").write_text("*.json text eol=lf\n*.html text eol=lf\n.gitattributes text eol=lf\n",
+                                     encoding="utf-8",newline="\n")
     (out/"manifest.json").write_text(json.dumps({p.name:digest(p) for p in sorted(out.iterdir())
-         if p.is_file() and p.name!="manifest.json"},indent=1),encoding="utf-8")
+         if p.is_file() and p.name!="manifest.json"},indent=1),encoding="utf-8",newline="\n")
     print(json.dumps(result),flush=True)
 
 
