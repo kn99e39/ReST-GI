@@ -30,11 +30,13 @@ for scene in "${scenes[@]}"; do
     interpreter="$gpu"
     if [[ "$scene" == lr3 ]]; then interpreter="$lr3"; fi
     suffix=""
-    if [[ "$phase" == 3d ]]; then suffix="_3d"; fi
-    if [[ "$phase" == parallel ]]; then
+    if [[ "$phase" == *3d ]]; then suffix="_3d"; fi
+    if [[ "$phase" == parallel* ]]; then
+        mode=measure
+        if [[ "$phase" == parallel3d ]]; then mode=3d; fi
         for replica in 0 1 2 3; do
-            "$interpreter" -B "$src/diagnose118g.py" "$scene" "$b/results/$scene" --phase measure --tier "$tier" --replica "$replica" \
-                > "$b/logs/parallel_${tier}_${scene}_$replica.log" 2>&1 &
+            "$interpreter" -B "$src/diagnose118g.py" "$scene" "$b/results/$scene$suffix" --phase "$mode" --tier "$tier" --replica "$replica" \
+                > "$b/logs/${phase}_${tier}_${scene}_$replica.log" 2>&1 &
             workers+=("$!")
         done
         continue

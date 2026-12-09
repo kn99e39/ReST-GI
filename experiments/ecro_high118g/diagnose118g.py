@@ -220,7 +220,7 @@ def main():
     cli.add_argument("scene", choices=REGIONS)
     cli.add_argument("out", type=Path)
     cli.add_argument("--tier", type=int, choices=(0, 1), default=0)
-    cli.add_argument("--phase", choices=("prepare", "measure", "3d"), default="measure")
+    cli.add_argument("--phase", choices=("prepare", "measure", "prepare3d", "3d"), default="measure")
     cli.add_argument("--replica", type=int, choices=range(RULE["sampling"]["replicas"]))
     args = cli.parse_args()
     out, scene, tier = args.out, args.scene, args.tier
@@ -232,7 +232,7 @@ def main():
     lr, views = F.load_scene(scene, xml, cameras)
     pointers = T.mi.ShapePtr(lr.scene.shapes())
     q = pack(historical / "queries.npz")
-    grid = (4, 4, 4) if args.phase == "3d" else (8, 8)
+    grid = (4, 4, 4) if args.phase in ("prepare3d", "3d") else (8, 8)
     address_file = out / "geometry.npz"
     if address_file.exists():
         stored = pack(address_file)
@@ -255,7 +255,7 @@ def main():
     if not (json.loads((out / "support.json").read_text())["eligible"] if args.replica is not None
             else preflight(lr, q, meta, observed, address, out, grid)):
         raise SystemExit(3)
-    if args.phase == "prepare":
+    if args.phase in ("prepare", "prepare3d"):
         return
     native = lr.L
     spp = RULE["sampling"]["samples_per_surveyed_address_or_pair"][tier]
