@@ -154,7 +154,7 @@ def rng_window(lanes, sd, launches):
     return result
 
 
-def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False, group=1):
+def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False, group=1, focus=None):
     dr, mi, U = T.dr, T.mi, T.U
     a = gpu_address(address)
     n = len(address["parent"])
@@ -163,7 +163,21 @@ def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False, 
     position = np.zeros((2, n, 3))
     for lanes, launches in lane_windows(n, spp, group):
         row = dr.arange(U, lanes) % n
-        rng = rng_window(lanes, sd, launches)
+        if focus is not None:
+            full_rows, original_row = focus
+            assert n == 1
+            original_lanes = dr.arange(U, lanes) * full_rows + original_row
+
+        def generators(seed_):
+            if focus is None:
+                return rng_window(lanes, seed_, launches)
+            old = rng_window(lanes * full_rows, seed_, launches)
+            selected = mi.PCG32(size=lanes)
+            selected.state = dr.gather(mi.UInt64, old.state, original_lanes)
+            selected.inc = dr.gather(mi.UInt64, old.inc, original_lanes)
+            return selected
+
+        rng = generators(sd)
         primitive, uv = draw_piece(a, row, rng)
         parent, bn, obj = [dr.gather(U, a[k], row) for k in ("parent", "bin", "object")]
         flip = dr.gather(mi.Bool, a["side"], row)
@@ -174,7 +188,7 @@ def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False, 
         horizon = dr.dot(w, pn) > 1e-3
         if materialize:
             dr.eval(ray, si, geom_ok, direct_ok, horizon, w, primitive, obj, parent, row)
-        direct, first = T.suffix(lr, ray, si, rng_window(lanes, sd+20, launches), direct_ok, mi.Color3f(1.))
+        direct, first = T.suffix(lr, ray, si, generators(sd+20), direct_ok, mi.Color3f(1.))
         if materialize:
             dr.eval(*direct, first)
         colour = sum(direct)
@@ -186,7 +200,7 @@ def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False, 
         accept = horizon & reverse_ok & (dr.norm(hit.p - si.p) < 1e-3)
         if materialize:
             dr.eval(incoming, hit, reverse_obj, reverse_parent, accept)
-        reverse, reverse_first = T.suffix(lr, incoming, hit, rng_window(lanes, sd+20, launches),
+        reverse, reverse_first = T.suffix(lr, incoming, hit, generators(sd+20),
                                           accept & (hit.wi.z > 1e-6), mi.Color3f(1.))
         if materialize:
             dr.eval(*reverse, reverse_first)
