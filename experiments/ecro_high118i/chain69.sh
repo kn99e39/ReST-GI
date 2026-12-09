@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+b="$HOME/rest_high118i"
+src="$b/repo/experiments/ecro_high118i"
+py="$HOME/NeuralShaderDemo/external/8dna26/.venv/bin/python"
+phase="${1:-capacity}"
+mkdir -p "$b/results" "$b/logs"
+export PYTHONUNBUFFERED=1 RT117_MI_DIR="$HOME/rest_dyn101/external/mi_3.8.0"
+export LD_LIBRARY_PATH="$HOME/toolchains/xb69_gcc11/lib:${LD_LIBRARY_PATH:-}"
+export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
+state() {
+    printf '%s %s phase=%s\n' "$(date -u +%FT%TZ)" "$1" "$phase" > "$b/status_chain.tmp"
+    mv "$b/status_chain.tmp" "$b/status_chain"
+}
+nvidia-smi --query-gpu=timestamp,memory.used,memory.total,utilization.gpu --format=csv,noheader,nounits -l 5 >> "$b/logs/gpu.csv" &
+monitor=$!
+finish() {
+    rc=$?
+    if [[ "$rc" != 0 ]]; then state "FAILED:$rc"; fi
+    kill "$monitor" 2>/dev/null || true
+}
+trap finish EXIT
+state "RUNNING:$$"
+if [[ ! -s "$b/results/stage_a.json" ]]; then
+    "$py" -B "$src/retained118i.py" "$b/results" > "$b/logs/stage_a.log" 2>&1
+fi
+if [[ "$phase" == capacity ]]; then state COMPLETE_STAGE_A; exit 0; fi
+state "FAILED_UNKNOWN_PHASE"
+exit 2
