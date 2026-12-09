@@ -114,8 +114,57 @@ def inspect_path(lr, ptr, bank, seed, index, old_rows):
             weight *= gain
             row.update(step)
         events.append(row)
-    np.testing.assert_allclose(accumulated, expected_rgb, rtol=2e-5, atol=1e-9)
-    return events, expected_rgb
+    return events, expected_rgb, accumulated.tolist()
+
+
+def symbolic_event(lr, ptr, bank, seed, index, old_rows):
+    """Keep the inherited symbolic operation order and mark its peak event."""
+    mi, dr, U = T.mi, T.dr, T.U
+    launch, lane = divmod(index, 64)
+    fn = lambda sd: generators(1, sd, launch, old_rows, lane)
+    initial, si, active = input_state(lr, ptr, bank, 1, fn(seed))
+    expected, _ = T.suffix(lr, initial, si, fn(seed+20), active, mi.Color3f(1.))
+    rng = fn(seed+20)
+    ray, weight, valid, _ = T.sample(lr.ctx, si, rng, active)
+    acc = tuple(mi.Color3f(0.) for _ in T.HIGH)
+    blank = (mi.Color3f(0.), U(0), U(0), mi.Point3f(0.), mi.Vector3f(0.), mi.Vector3f(0.),
+             mi.Color3f(0.), mi.Point3f(0.), T.F(0.), T.F(0.), T.F(0.), mi.Color3f(0.),
+             mi.Color3f(0.), mi.Bool(False), mi.Bool(False))
+
+    def cond(ray, thr, valid, rng, k, acc, peak):
+        return valid & (k <= T.DEPTH)
+
+    def body(ray, thr, valid, rng, k, acc, peak):
+        si, sid, _, ok = lr.ctx.surface(ray, valid)
+        active = valid & ok & (si.wi.z > 1e-6)
+        probe = mi.PCG32(size=1)
+        probe.state, probe.inc = mi.UInt64(rng.state), mi.UInt64(rng.inc)
+        term = thr * lr.ctx.nee(si, None, lr.L, rng, active)
+        new_acc = tuple(v + dr.select(active & (k >= lo) & (k <= hi), term, 0.)
+                        for v, lo, hi in zip(acc, (3,7,13,25,49), (6,12,24,48,T.DEPTH)))
+        ds, ew = lr.scene.sample_emitter_direction(si,
+            mi.Point2f(probe.next_float32(),probe.next_float32()), True, active)
+        wo = si.to_local(ds.d)
+        on = active & (ds.pdf > 0) & (wo.z > 1e-6)
+        f = si.bsdf().eval(lr.ctx.bctx, si, dr.select(on, wo, mi.Vector3f(0,0,1)), on)
+        queried_pdf = lr.scene.pdf_emitter_direction(si, ds, on)
+        clear = ~lr.scene.ray_test(si.spawn_ray_to(ds.p), on)
+        candidate = (term,k,sid,si.p,si.n,si.sh_frame.n,thr,ds.p,ds.dist,ds.pdf,queried_pdf,ew,f,on,clear)
+        pick = active & (dr.sum(term) > dr.sum(peak[0]))
+        best = tuple(dr.select(pick,new,old) for new,old in zip(candidate,peak))
+        bounce, w, carry, _ = T.sample(lr.ctx, si, rng, active & (k < T.DEPTH))
+        return bounce, thr*w, carry, rng, k+1, new_acc, best
+
+    state = dr.while_loop((ray, weight, valid, rng, U(3), acc, blank), cond, body, mode="symbolic")
+    buckets = [vec(v) for v in state[5]]
+    expected_buckets = [vec(v) for v in expected]
+    np.testing.assert_allclose(buckets, expected_buckets, rtol=2e-5, atol=1e-9)
+    t, k, sid, p, n, sn, thr, lp, distance, sampled, queried, ew, f, active, clear = state[6]
+    return dict(event=int(scalar(k)), shape=lr.shape_ids[int(scalar(sid))], position=vec(p), geom_normal=vec(n),
+                shading_normal=vec(sn), throughput=vec(thr), contribution=vec(t), emitter_pos=vec(lp),
+                emitter_distance_m=scalar(distance), emitter_pdf=scalar(sampled), queried_emitter_pdf=scalar(queried),
+                emitter_weight=vec(ew), bsdf_eval=vec(f), valid=bool(scalar(active)), shadow_ray_clear=bool(scalar(clear)),
+                symbolic_rgb_buckets=buckets, inherited_rgb_buckets=expected_buckets)
 
 
 def audit(lr, ptr, bank, row, old, dest):
@@ -126,23 +175,26 @@ def audit(lr, ptr, bank, row, old, dest):
     record = G.pack(archive)
     count, seed = int(record["spp"]), int(record["seed"])
     old_rows = record["value"].shape[1]
-    batches = []
-    for launch in range(0, count//64, 4):
-        batches.append(sample_rgb(lr, ptr, bank, 256, seed, launch, old_rows)[0])
-    rgb = np.concatenate(batches)
-    means = rgb.mean(0, dtype=np.float64)
     target = record["value"][0,RECORD]
+    raw = dest/"historical_lanes.npz"
+    if raw.exists():
+        rgb = G.pack(raw)["rgb"]
+    else:
+        batches = [sample_rgb(lr, ptr, bank, 256, seed, launch, old_rows)[0]
+                   for launch in range(0,count//64,4)]
+        rgb = np.concatenate(batches)
+        T.save(raw, rgb=rgb, seed=seed, archived=target)
+    means = rgb.mean(0, dtype=np.float64)
     np.testing.assert_allclose(means, target, rtol=2e-6, atol=1e-10)
     lane = int(np.argmax(rgb.sum(1)))
-    events, q = inspect_path(lr, ptr, bank, seed, lane, old_rows)
+    events, q, scalar_sum = inspect_path(lr, ptr, bank, seed, lane, old_rows)
     np.testing.assert_allclose(q, rgb[lane], rtol=2e-5)
-    most = max(events[1:], key=lambda e: sum(e["contribution"]))
-    T.save(dest/"historical_lanes.npz", rgb=rgb, seed=seed, archived=target)
+    most = symbolic_event(lr, ptr, bank, seed, lane, old_rows)
     result = dict(parent=int(row["parent"][0]), bin=int(row["bin"][0]), record=RECORD,
                   source_checkpoint_sha256=T.digest(archive), audit_seconds=time.perf_counter()-tick,
                   proposals=count, seed=seed, archived=target.tolist(), reconstructed=means.tolist(),
                   peak_proposal_index=lane, peak_rgb=q, peak_fraction=float(sum(q)/rgb.sum(dtype=np.float64)),
-                  peak_event=most["event"], path=events)
+                  peak_event=most["event"], symbolic_peak=most, scalar_path_sum=scalar_sum, scalar_path=events)
     (dest/"audit.json").write_text(json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
     print("AUDIT", most, time.perf_counter()-tick, flush=True)
 
