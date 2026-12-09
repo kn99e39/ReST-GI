@@ -25,5 +25,19 @@ if [[ ! -s "$b/results/stage_a.json" ]]; then
     "$py" -B "$src/retained118i.py" "$b/results" > "$b/logs/stage_a.log" 2>&1
 fi
 if [[ "$phase" == capacity ]]; then state COMPLETE_STAGE_A; exit 0; fi
-state "FAILED_UNKNOWN_PHASE"
-exit 2
+if [[ "$phase" != basis && "$phase" != bank ]]; then exit 2; fi
+"$py" -B "$src/basis118i.py" "$b/results" > "$b/logs/layout.log" 2>&1
+workers=()
+for replica in 0 1 2 3; do
+    (
+        set -e
+        for source in 0 1; do
+            "$py" -B "$src/basis118i.py" "$b/results" --source "$source" --replica "$replica"
+        done
+    ) > "$b/logs/basis_$replica.log" 2>&1 &
+    workers+=("$!")
+done
+rc=0
+for pid in "${workers[@]}"; do wait "$pid" || rc=$?; done
+if [[ "$rc" != 0 ]]; then exit "$rc"; fi
+if [[ "$phase" == bank ]]; then state COMPLETE_BANK; exit 0; fi
