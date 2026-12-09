@@ -26,6 +26,7 @@ status "RUNNING:$$"
 workers=()
 options=()
 if [[ "${WL118G_MATERIALIZE:-0}" == 1 ]]; then options=(--materialize); fi
+if [[ "${WL118G_GROUP:-1}" == 4 ]]; then options+=(--group 4); fi
 scenes=("${@:3}")
 if [[ "${#scenes[@]}" == 0 ]]; then scenes=(bmw lr3 sharp); fi
 for scene in "${scenes[@]}"; do

@@ -137,17 +137,33 @@ def accumulate(value, index, n):
     return np.bincount(np.asarray(index), weights=np.asarray(value), minlength=n)
 
 
-def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False):
+def lane_windows(rows, spp, group):
+    assert spp % 64 == 0
+    for i in range(0, spp // 64, group):
+        ids = range(i, min(i + group, spp // 64))
+        yield rows * 64 * len(ids), ids
+
+
+def rng_window(lanes, sd, launches):
+    if len(launches) == 1:
+        return T.rng_for(lanes, sd, launches[0])
+    streams = [T.rng_for(lanes // len(launches), sd, i) for i in launches]
+    result = T.mi.PCG32(size=lanes)
+    result.state = T.dr.concat([x.state for x in streams])
+    result.inc = T.dr.concat([x.inc for x in streams])
+    return result
+
+
+def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False, group=1):
     dr, mi, U = T.dr, T.mi, T.U
     a = gpu_address(address)
     n = len(address["parent"])
     value = np.zeros((3, n, 3))
     metrics = np.zeros((9, n))
     position = np.zeros((2, n, 3))
-    for launch, done in enumerate(range(0, spp, 64)):
-        lanes = n * min(64, spp-done)
+    for lanes, launches in lane_windows(n, spp, group):
         row = dr.arange(U, lanes) % n
-        rng = T.rng_for(lanes, sd, launch)
+        rng = rng_window(lanes, sd, launches)
         primitive, uv = draw_piece(a, row, rng)
         parent, bn, obj = [dr.gather(U, a[k], row) for k in ("parent", "bin", "object")]
         flip = dr.gather(mi.Bool, a["side"], row)
@@ -158,7 +174,7 @@ def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False):
         horizon = dr.dot(w, pn) > 1e-3
         if materialize:
             dr.eval(ray, si, geom_ok, direct_ok, horizon, w, primitive, obj, parent, row)
-        direct, first = T.suffix(lr, ray, si, T.rng_for(lanes, sd+20, launch), direct_ok, mi.Color3f(1.))
+        direct, first = T.suffix(lr, ray, si, rng_window(lanes, sd+20, launches), direct_ok, mi.Color3f(1.))
         if materialize:
             dr.eval(*direct, first)
         colour = sum(direct)
@@ -170,7 +186,7 @@ def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False):
         accept = horizon & reverse_ok & (dr.norm(hit.p - si.p) < 1e-3)
         if materialize:
             dr.eval(incoming, hit, reverse_obj, reverse_parent, accept)
-        reverse, reverse_first = T.suffix(lr, incoming, hit, T.rng_for(lanes, sd+20, launch),
+        reverse, reverse_first = T.suffix(lr, incoming, hit, rng_window(lanes, sd+20, launches),
                                           accept & (hit.wi.z > 1e-6), mi.Color3f(1.))
         if materialize:
             dr.eval(*reverse, reverse_first)
@@ -190,7 +206,7 @@ def table(lr, pointers, address, spp, sd, direct_only=False, materialize=False):
     return value, metrics, position
 
 
-def collision_pairs(lr, q, observed, address, pointers, spp, sd, materialize=False):
+def collision_pairs(lr, q, observed, address, pointers, spp, sd, materialize=False, group=1):
     mi, dr, U = T.mi, T.dr, T.U
     chosen = np.flatnonzero(address["alt_prim"] >= 0)
     n = len(chosen)
@@ -205,10 +221,9 @@ def collision_pairs(lr, q, observed, address, pointers, spp, sd, materialize=Fal
     objs = U(observed["obj"][chosen].astype(np.uint32))
     indices = [U(vals.astype(np.uint32)) for vals in (observed["prim"][chosen], address["alt_prim"][chosen])]
     bary = [vec(vals, mi.Point2f) for vals in (observed["uv"][chosen], address["alt_uv"][chosen])]
-    for launch, done in enumerate(range(0, spp, 64)):
-        lanes = n * min(64, spp-done)
+    for lanes, launches in lane_windows(n, spp, group):
         row = dr.arange(U, lanes) % n
-        w, pn = directions(lr.ctx, dr.gather(U, p, row), dr.gather(U, bin_, row), T.rng_for(lanes, sd, launch))
+        w, _ = directions(lr.ctx, dr.gather(U, p, row), dr.gather(U, bin_, row), rng_window(lanes, sd, launches))
         first = []
         for i in range(2):
             ray, si = exact_interaction(pointers, dr.gather(U, objs, row), dr.gather(U, indices[i], row),
@@ -216,7 +231,7 @@ def collision_pairs(lr, q, observed, address, pointers, spp, sd, materialize=Fal
             ok = (dr.dot(w, si.n) > 1e-6) & (si.wi.z > 1e-6)
             if materialize:
                 dr.eval(ray, si, ok, row, w)
-            response, next_surface = T.suffix(lr, ray, si, T.rng_for(lanes, sd+20, launch), ok, mi.Color3f(1.))
+            response, next_surface = T.suffix(lr, ray, si, rng_window(lanes, sd+20, launches), ok, mi.Color3f(1.))
             if materialize:
                 dr.eval(*response, next_surface)
             sums[i] += T.scatter(sum(response), row, n)
@@ -235,6 +250,7 @@ def main():
     cli.add_argument("--phase", choices=("prepare", "measure", "prepare3d", "3d"), default="measure")
     cli.add_argument("--replica", type=int, choices=range(RULE["sampling"]["replicas"]))
     cli.add_argument("--materialize", action="store_true")
+    cli.add_argument("--group", type=int, choices=(1, 4), default=1)
     args = cli.parse_args()
     out, scene, tier = args.out, args.scene, args.tier
     out.mkdir(parents=True, exist_ok=True)
@@ -281,9 +297,9 @@ def main():
                 continue
             start = time.perf_counter()
             sd = seed(scene, tier, source, replica, 0)
-            arrays = table(lr, pointers, address, spp, sd, args.phase == "3d", args.materialize)
+            arrays = table(lr, pointers, address, spp, sd, args.phase == "3d", args.materialize, args.group)
             sampled = time.perf_counter() - start
-            pairs = collision_pairs(lr, q, observed, address, pointers, spp, sd+50, args.materialize)
+            pairs = collision_pairs(lr, q, observed, address, pointers, spp, sd+50, args.materialize, args.group)
             elapsed = time.perf_counter() - start
             T.save(dest, value=arrays[0], metrics=arrays[1], position=arrays[2], pairs=pairs[0], endpoints=pairs[1],
                    pair_stats=pairs[2], seconds=np.asarray([sampled, elapsed-sampled]), spp=spp, seed=sd)
