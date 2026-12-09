@@ -102,7 +102,7 @@ def reference(lr, cam, seed, spp, path):
     return data
 
 
-def guides(lr, cam, variant, view, results):
+def guides(lr, cam, variant, view, results, *, selectors=None, persist=True):
     seed = 1966000000+100*variant+view
     rng = T.rng_for(N*4,seed,0)
     sensor = T.L3.sensor(cam,RES)
@@ -115,11 +115,12 @@ def guides(lr, cam, variant, view, results):
     okay = np.asarray(active).reshape(4,*SHAPE[:2])
     back = np.asarray(z).reshape(4,*SHAPE[:2])<0
     masks = {"full":np.ones(SHAPE[:2],bool), "native_back_clamp":(okay & back).any(0)}
-    selectors = {"body":"^(Shell|Body|Hood|Bumper|Door|Fender|Trunk|Cube)",
-                 "wheel_rim_tyre":"rim|tire|tyre|wheel|brake",
-                 "floor":"^Floor",
-                 "rear_bumper":"bumper|rear",
-                 "headlight_reflector":"^lights(Interior__|Reflector|Outline)"}
+    if selectors is None:
+        selectors = {"body":"^(Shell|Body|Hood|Bumper|Door|Fender|Trunk|Cube)",
+                     "wheel_rim_tyre":"rim|tire|tyre|wheel|brake",
+                     "floor":"^Floor",
+                     "rear_bumper":"bumper|rear",
+                     "headlight_reflector":"^lights(Interior__|Reflector|Outline)"}
     import re
     for label,expr in selectors.items():
         indices = [i for i,name in enumerate(lr.shape_ids) if re.search(expr,name,re.I)]
@@ -133,7 +134,8 @@ def guides(lr, cam, variant, view, results):
         else:
             m = load_npz(results/"original/regions_cam02.npz")
             masks.update({name:mask for name,mask in m.items() if name.startswith("fender_")})
-    T.save(results/("opaque" if variant else "original")/f"regions_cam{view:02d}.npz",**masks)
+    if persist:
+        T.save(results/("opaque" if variant else "original")/f"regions_cam{view:02d}.npz",**masks)
     return masks
 
 
