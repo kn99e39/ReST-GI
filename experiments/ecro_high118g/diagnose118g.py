@@ -15,7 +15,7 @@ import diagnose118f as F
 from geometry118g import REGIONS, build
 
 T = F.T
-RULE = json.loads((HERE / "protocol/stage_a.json").read_text())
+RULE = json.loads((HERE / "protocol/stage_a.json").read_text(encoding="utf-8"))
 
 
 def args_for(scene):
