@@ -1,0 +1,20 @@
+jitc_llvm_init(): LLVM API initialization failed ..
+Traceback (most recent call last):
+  File "/home/nd/rest_high118i/repo/experiments/ecro_high118i/basis118i.py", line 176, in <module>
+    prep(a.out)
+  File "/home/nd/rest_high118i/repo/experiments/ecro_high118i/basis118i.py", line 162, in prep
+    np.testing.assert_allclose(positive.sum(1),1.,rtol=1e-7)
+  File "/home/nd/NeuralShaderDemo/external/8dna26/.venv/lib/python3.10/site-packages/numpy/testing/_private/utils.py", line 1504, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+  File "/home/nd/.local/share/uv/python/cpython-3.10-linux-x86_64-gnu/lib/python3.10/contextlib.py", line 79, in inner
+    return func(*args, **kwds)
+  File "/home/nd/NeuralShaderDemo/external/8dna26/.venv/lib/python3.10/site-packages/numpy/testing/_private/utils.py", line 797, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError: 
+Not equal to tolerance rtol=1e-07, atol=0
+
+Mismatched elements: 222 / 1344 (16.5%)
+Max absolute difference: 1.1920929e-07
+Max relative difference: 1.1920929e-07
+ x: array([1., 1., 1., ..., 1., 1., 1.], dtype=float32)
+ y: array(1.)

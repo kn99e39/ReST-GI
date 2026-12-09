@@ -1,0 +1,18 @@
+{
+  "label": "STOP_STAGE_B_INSUFFICIENT_JOINT_FIDELITY",
+  "completed": [
+    "A",
+    "B"
+  ],
+  "physical_contracts_passed": true,
+  "stage_b_checks": {
+    "precision": true,
+    "improvement": false,
+    "other_nonregression": false,
+    "cost": true,
+    "stage_c": false
+  },
+  "stage_c": "INELIGIBLE_NOT_RUN",
+  "stage_d": "INELIGIBLE_NOT_RUN",
+  "adopted": false
+}

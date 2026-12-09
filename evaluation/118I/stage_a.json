@@ -1,0 +1,509 @@
+{
+  "queries": 1344,
+  "dev_queries": 576,
+  "evaluation_queries": 768,
+  "depth_split": {
+    "collision_count": 301,
+    "separated": 274,
+    "separated_energy_fraction": 0.8812796842499276,
+    "surveyed_rows": [
+      434,
+      508
+    ],
+    "all_cell_rgb_bytes_upper_bound": 1712640
+  },
+  "sources": {
+    "0": {
+      "Qexact/principal": {
+        "projected_fit_coverage": 0.5340857553869593,
+        "split_fit_coverage": 0.4245881236953761,
+        "full_oracle": {
+          "n": 384,
+          "rms": 0.7338939270565891,
+          "residual_squared": 197.5816736985323,
+          "reference_squared": 366.84286121515646,
+          "bias": -0.3290452489796692,
+          "bias_se": 0.04011680564351181,
+          "prediction_noise": 0.08399957294683688,
+          "reference_noise": 0.08252397663993123,
+          "qualified": true
+        },
+        "projected_on_own_support": {
+          "n": 258,
+          "rms": 0.9189633524963944,
+          "residual_squared": 132.781928457465,
+          "reference_squared": 157.23259674209228,
+          "bias": 0.11185852082149138,
+          "bias_se": 0.015012250551249228,
+          "prediction_noise": 0.038761086380374156,
+          "reference_noise": 0.11767309277378923,
+          "qualified": true
+        },
+        "same_support": {
+          "oracle": {
+            "n": 232,
+            "rms": 0.8050421277973479,
+            "residual_squared": 71.89820870111318,
+            "reference_squared": 110.93813362400391,
+            "bias": -0.1607994201542862,
+            "bias_se": 0.1035211179860925,
+            "prediction_noise": 0.14715371662231616,
+            "reference_noise": 0.13641739277188072,
+            "qualified": true
+          },
+          "projected_fit": {
+            "n": 232,
+            "rms": 0.8192594559788892,
+            "residual_squared": 74.46012839048474,
+            "reference_squared": 110.93813362400391,
+            "bias": 0.17338187181794706,
+            "bias_se": 0.01689172802458689,
+            "prediction_noise": 0.04255471755356297,
+            "reference_noise": 0.13641739277188072,
+            "qualified": true
+          },
+          "split_fit": {
+            "n": 232,
+            "rms": 0.6396948141428439,
+            "residual_squared": 45.396933225759376,
+            "reference_squared": 110.93813362400391,
+            "bias": -0.00732933258883786,
+            "bias_se": 0.015102531027304692,
+            "prediction_noise": 0.047552594198522986,
+            "reference_noise": 0.13641739277188072,
+            "qualified": true
+          }
+        }
+      },
+      "Qexact/other_headlight": {
+        "projected_fit_coverage": 0.5714175509527876,
+        "split_fit_coverage": 0.5597575771831443,
+        "full_oracle": {
+          "n": 384,
+          "rms": 0.28941447536902676,
+          "residual_squared": 65.99506975741527,
+          "reference_squared": 787.8998072056747,
+          "bias": -0.10058138047133411,
+          "bias_se": 0.005166849460168426,
+          "prediction_noise": 0.02798238315887627,
+          "reference_noise": 0.03302595088976595,
+          "qualified": true
+        },
+        "projected_on_own_support": {
+          "n": 190,
+          "rms": 0.2731472151128417,
+          "residual_squared": 34.90945726926727,
+          "reference_squared": 467.8962267944553,
+          "bias": -0.0069517052008146755,
+          "bias_se": 0.0055396550962171776,
+          "prediction_noise": 0.020773321602244373,
+          "reference_noise": 0.03162115855248503,
+          "qualified": true
+        },
+        "same_support": {
+          "oracle": {
+            "n": 183,
+            "rms": 0.2942648529832791,
+            "residual_squared": 39.946016241184225,
+            "reference_squared": 461.31405668592123,
+            "bias": -0.0724739407726914,
+            "bias_se": 0.007734969547273998,
+            "prediction_noise": 0.02610633859241446,
+            "reference_noise": 0.031785703042403995,
+            "qualified": true
+          },
+          "projected_fit": {
+            "n": 183,
+            "rms": 0.27453004338575143,
+            "residual_squared": 34.76773874663323,
+            "reference_squared": 461.31405668592123,
+            "bias": -0.005614124357026187,
+            "bias_se": 0.005542181074704484,
+            "prediction_noise": 0.020884629197872723,
+            "reference_noise": 0.031785703042403995,
+            "qualified": true
+          },
+          "split_fit": {
+            "n": 183,
+            "rms": 0.27537727048415683,
+            "residual_squared": 34.982663294727665,
+            "reference_squared": 461.31405668592123,
+            "bias": -0.008679701331743296,
+            "bias_se": 0.0057793956092382975,
+            "prediction_noise": 0.02121944405018991,
+            "reference_noise": 0.031785703042403995,
+            "qualified": true
+          }
+        }
+      },
+      "Qbin/principal": {
+        "projected_fit_coverage": 0.5255747267748184,
+        "split_fit_coverage": 0.41425231775254695,
+        "full_oracle": {
+          "n": 384,
+          "rms": 0.7033458189768376,
+          "residual_squared": 166.5667650007844,
+          "reference_squared": 336.7057483091897,
+          "bias": -0.35006976702012227,
+          "bias_se": 0.03758840288857949,
+          "prediction_noise": 0.08767824510672621,
+          "reference_noise": 0.07628888825465914,
+          "qualified": true
+        },
+        "projected_on_own_support": {
+          "n": 258,
+          "rms": 0.8355849399955352,
+          "residual_squared": 100.60207154739457,
+          "reference_squared": 144.0873040899618,
+          "bias": 0.044095384836523845,
+          "bias_se": 0.015817921628677043,
+          "prediction_noise": 0.035851388564759515,
+          "reference_noise": 0.09572477013216153,
+          "qualified": true
+        },
+        "same_support": {
+          "oracle": {
+            "n": 232,
+            "rms": 0.7620710997505543,
+            "residual_squared": 59.04737026124183,
+            "reference_squared": 101.67392199997327,
+            "bias": -0.16681358996539203,
+            "bias_se": 0.09395924924175858,
+            "prediction_noise": 0.15371168196998522,
+            "reference_noise": 0.1081959620993413,
+            "qualified": false
+          },
+          "projected_fit": {
+            "n": 232,
+            "rms": 0.7524504339505993,
+            "residual_squared": 57.565909484455055,
+            "reference_squared": 101.67392199997327,
+            "bias": 0.1175091314988854,
+            "bias_se": 0.01829253129806445,
+            "prediction_noise": 0.04082832877735263,
+            "reference_noise": 0.1081959620993413,
+            "qualified": true
+          },
+          "split_fit": {
+            "n": 232,
+            "rms": 0.6402213962807016,
+            "residual_squared": 41.67445652693403,
+            "reference_squared": 101.67392199997327,
+            "bias": 0.004585595474429666,
+            "bias_se": 0.01682511791237479,
+            "prediction_noise": 0.045173602758656554,
+            "reference_noise": 0.1081959620993413,
+            "qualified": true
+          }
+        }
+      },
+      "Qbin/other_headlight": {
+        "projected_fit_coverage": 0.6041719974822349,
+        "split_fit_coverage": 0.5916682535215679,
+        "full_oracle": {
+          "n": 384,
+          "rms": 0.19295763482166453,
+          "residual_squared": 23.73277254983026,
+          "reference_squared": 637.4183221394063,
+          "bias": 0.016291642363854372,
+          "bias_se": 0.007920120637017096,
+          "prediction_noise": 0.0311105668850493,
+          "reference_noise": 0.03463117761852706,
+          "qualified": true
+        },
+        "projected_on_own_support": {
+          "n": 190,
+          "rms": 0.22529439775659377,
+          "residual_squared": 20.991484595117353,
+          "reference_squared": 413.56365936695266,
+          "bias": 0.03357584659771748,
+          "bias_se": 0.010587487050000781,
+          "prediction_noise": 0.0221875035333837,
+          "reference_noise": 0.03171632060812339,
+          "qualified": true
+        },
+        "same_support": {
+          "oracle": {
+            "n": 183,
+            "rms": 0.20176120628568472,
+            "residual_squared": 16.57158083341195,
+            "reference_squared": 407.08828817021345,
+            "bias": -0.008473527164853004,
+            "bias_se": 0.011087144956725298,
+            "prediction_noise": 0.02779073330300072,
+            "reference_noise": 0.031292560239068505,
+            "qualified": true
+          },
+          "projected_fit": {
+            "n": 183,
+            "rms": 0.22714793760645946,
+            "residual_squared": 21.00420285527226,
+            "reference_squared": 407.08828817021345,
+            "bias": 0.03501822827562997,
+            "bias_se": 0.010428529803842755,
+            "prediction_noise": 0.022226460416103284,
+            "reference_noise": 0.031292560239068505,
+            "qualified": true
+          },
+          "split_fit": {
+            "n": 183,
+            "rms": 0.22853362748178968,
+            "residual_squared": 21.261251969130466,
+            "reference_squared": 407.08828817021345,
+            "bias": 0.03235201072824112,
+            "bias_se": 0.009887762635913339,
+            "prediction_noise": 0.0230884398994462,
+            "reference_noise": 0.031292560239068505,
+            "qualified": true
+          }
+        }
+      }
+    },
+    "1": {
+      "Qexact/principal": {
+        "projected_fit_coverage": 0.5689614268892852,
+        "split_fit_coverage": 0.454379947838823,
+        "full_oracle": {
+          "n": 384,
+          "rms": 0.7429811785457741,
+          "residual_squared": 0.13665350210379837,
+          "reference_squared": 0.24755126030176589,
+          "bias": -0.39818853043144825,
+          "bias_se": 0.0015759153166748662,
+          "prediction_noise": 0.01129122013976943,
+          "reference_noise": 0.015054860491102964,
+          "qualified": true
+        },
+        "projected_on_own_support": {
+          "n": 258,
+          "rms": 0.8662151193645794,
+          "residual_squared": 0.09506978144724969,
+          "reference_squared": 0.12670418968970454,
+          "bias": 0.045830995730232166,
+          "bias_se": 0.0034365399306524476,
+          "prediction_noise": 0.02885748033492271,
+          "reference_noise": 0.015172337207064807,
+          "qualified": true
+        },
+        "same_support": {
+          "oracle": {
+            "n": 232,
+            "rms": 0.806590185113778,
+            "residual_squared": 0.05915074875199555,
+            "reference_squared": 0.09091894347598423,
+            "bias": -0.32723867309529564,
+            "bias_se": 0.0049617268420822135,
+            "prediction_noise": 0.014175149969197942,
+            "reference_noise": 0.016578394234462435,
+            "qualified": true
+          },
+          "projected_fit": {
+            "n": 232,
+            "rms": 0.7199230551329643,
+            "residual_squared": 0.04712230696197279,
+            "reference_squared": 0.09091894347598423,
+            "bias": 0.07032243638450283,
+            "bias_se": 0.00491436197775656,
+            "prediction_noise": 0.0213120491616839,
+            "reference_noise": 0.016578394234462435,
+            "qualified": true
+          },
+          "split_fit": {
+            "n": 232,
+            "rms": 0.5894866548358451,
+            "residual_squared": 0.031593834279289364,
+            "reference_squared": 0.09091894347598423,
+            "bias": -0.012168729768830181,
+            "bias_se": 0.004377956309318796,
+            "prediction_noise": 0.02330631878192354,
+            "reference_noise": 0.016578394234462435,
+            "qualified": true
+          }
+        }
+      },
+      "Qexact/other_headlight": {
+        "projected_fit_coverage": 0.6068298853947425,
+        "split_fit_coverage": 0.604775342787448,
+        "full_oracle": {
+          "n": 384,
+          "rms": 0.2552790512083201,
+          "residual_squared": 0.028639583031790053,
+          "reference_squared": 0.4394771875950998,
+          "bias": -0.05379603828643379,
+          "bias_se": 0.0048406757001958145,
+          "prediction_noise": 0.011579199911925525,
+          "reference_noise": 0.011856005749222069,
+          "qualified": true
+        },
+        "projected_on_own_support": {
+          "n": 190,
+          "rms": 0.25357313999440634,
+          "residual_squared": 0.018208229368215086,
+          "reference_squared": 0.2831791138954098,
+          "bias": 0.017456141970533044,
+          "bias_se": 0.0008676636882708805,
+          "prediction_noise": 0.0058378245476253835,
+          "reference_noise": 0.009777421337467817,
+          "qualified": true
+        },
+        "same_support": {
+          "oracle": {
+            "n": 183,
+            "rms": 0.23697120492952975,
+            "residual_squared": 0.01590015702032971,
+            "reference_squared": 0.2831458883923754,
+            "bias": -0.032482001230803255,
+            "bias_se": 0.003440830614753923,
+            "prediction_noise": 0.01104388495332622,
+            "reference_noise": 0.009742800756741086,
+            "qualified": true
+          },
+          "projected_fit": {
+            "n": 183,
+            "rms": 0.25346572945193535,
+            "residual_squared": 0.018190672491547242,
+            "reference_squared": 0.2831458883923754,
+            "bias": 0.01903959975880191,
+            "bias_se": 0.0010196660825438398,
+            "prediction_noise": 0.005806334924059562,
+            "reference_noise": 0.009742800756741086,
+            "qualified": true
+          },
+          "split_fit": {
+            "n": 183,
+            "rms": 0.25268049859516184,
+            "residual_squared": 0.01807813852635236,
+            "reference_squared": 0.2831458883923754,
+            "bias": 0.011860211966012784,
+            "bias_se": 0.001137874922858944,
+            "prediction_noise": 0.005996591124735265,
+            "reference_noise": 0.009742800756741086,
+            "qualified": true
+          }
+        }
+      },
+      "Qbin/principal": {
+        "projected_fit_coverage": 0.5846331326521857,
+        "split_fit_coverage": 0.4652662210800207,
+        "full_oracle": {
+          "n": 384,
+          "rms": 0.7159436745728162,
+          "residual_squared": 0.11646171402877666,
+          "reference_squared": 0.227208965722367,
+          "bias": -0.41660392193400647,
+          "bias_se": 0.005929307349498094,
+          "prediction_noise": 0.011785844673641974,
+          "reference_noise": 0.052440121649154785,
+          "qualified": true
+        },
+        "projected_on_own_support": {
+          "n": 258,
+          "rms": 0.7786454242883619,
+          "residual_squared": 0.07402552939268968,
+          "reference_squared": 0.12209617264456026,
+          "bias": -0.055120041488622366,
+          "bias_se": 0.01099192671605043,
+          "prediction_noise": 0.03194054196315264,
+          "reference_noise": 0.06966307223044176,
+          "qualified": true
+        },
+        "same_support": {
+          "oracle": {
+            "n": 232,
+            "rms": 0.7728295522467826,
+            "residual_squared": 0.05313366179356188,
+            "reference_squared": 0.08896154272546848,
+            "bias": -0.3630846771272381,
+            "bias_se": 0.010886119409714148,
+            "prediction_noise": 0.014330247778717416,
+            "reference_noise": 0.08088562977555964,
+            "qualified": true
+          },
+          "projected_fit": {
+            "n": 232,
+            "rms": 0.6757998208778645,
+            "residual_squared": 0.04062921676810428,
+            "reference_squared": 0.08896154272546848,
+            "bias": -0.0191101307973557,
+            "bias_se": 0.014464638226989207,
+            "prediction_noise": 0.03691384744812409,
+            "reference_noise": 0.08088562977555964,
+            "qualified": true
+          },
+          "split_fit": {
+            "n": 232,
+            "rms": 0.6419920425226305,
+            "residual_squared": 0.03666583634578269,
+            "reference_squared": 0.08896154272546848,
+            "bias": -0.04800337521520835,
+            "bias_se": 0.010772623457568378,
+            "prediction_noise": 0.019372145728555945,
+            "reference_noise": 0.08088562977555964,
+            "qualified": true
+          }
+        }
+      },
+      "Qbin/other_headlight": {
+        "projected_fit_coverage": 0.6217533062454346,
+        "split_fit_coverage": 0.6196791002988935,
+        "full_oracle": {
+          "n": 384,
+          "rms": 0.1686394058891348,
+          "residual_squared": 0.009716732658060926,
+          "reference_squared": 0.3416662860316349,
+          "bias": 0.018485991774901716,
+          "bias_se": 0.005308443650603071,
+          "prediction_noise": 0.01313244700341007,
+          "reference_noise": 0.04437000285536074,
+          "qualified": true
+        },
+        "projected_on_own_support": {
+          "n": 190,
+          "rms": 0.19374497732533066,
+          "residual_squared": 0.008476075791840955,
+          "reference_squared": 0.22580519339632485,
+          "bias": 0.05916122115880173,
+          "bias_se": 0.001916068895974458,
+          "prediction_noise": 0.007341295469938267,
+          "reference_noise": 0.012179567178665819,
+          "qualified": true
+        },
+        "same_support": {
+          "oracle": {
+            "n": 183,
+            "rms": 0.1683915287059324,
+            "residual_squared": 0.006402272796061567,
+            "reference_squared": 0.2257842772048143,
+            "bias": 0.016381094366830214,
+            "bias_se": 0.0033366985170360706,
+            "prediction_noise": 0.012367449783536202,
+            "reference_noise": 0.012152333867227754,
+            "qualified": true
+          },
+          "projected_fit": {
+            "n": 183,
+            "rms": 0.19373259204900964,
+            "residual_squared": 0.008474207115797393,
+            "reference_squared": 0.2257842772048143,
+            "bias": 0.06010409750549955,
+            "bias_se": 0.0019832326601163562,
+            "prediction_noise": 0.007328204853657277,
+            "reference_noise": 0.012152333867227754,
+            "qualified": true
+          },
+          "split_fit": {
+            "n": 183,
+            "rms": 0.19272911349154848,
+            "residual_squared": 0.00838664661053671,
+            "reference_squared": 0.2257842772048143,
+            "bias": 0.05374802156383516,
+            "bias_se": 0.0018825353949100158,
+            "prediction_noise": 0.007997993347397515,
+            "reference_noise": 0.012152333867227754,
+            "qualified": true
+          }
+        }
+      }
+    }
+  }
+}

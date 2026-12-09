@@ -1,0 +1,38 @@
+{
+  "positive_partition_of_unity": true,
+  "surface_addresses": 1344,
+  "unchanged_source_independent_mass": true,
+  "nonnegative": true,
+  "zero_source": true,
+  "two_point_superposition_relative_l1": 1.821296694448573e-08,
+  "event_partition": {
+    "e1": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "e2": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "h": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "c7_12": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "c13_24": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "c25_48": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    },
+    "c49_96": {
+      "max_abs": 0.0,
+      "rel_l1": 0.0
+    }
+  }
+}

@@ -1,0 +1,328 @@
+{
+  "branch": "ecro_lr3_adapter",
+  "baseline": "618d5804",
+  "protocols": {
+    "capacity": "cc61aa53",
+    "capacity_runner": "26ea431b",
+    "basis": "48e3f84c",
+    "physical_basis": "316a864d",
+    "float64_partition_amendment": "b69a0914",
+    "contract_call_amendment": "9be3410e"
+  },
+  "server": "LabServer69",
+  "workspace": "~/rest_high118i",
+  "chains": {
+    "stage_a_status": "2026-12-09T14:31:46Z COMPLETE_STAGE_A phase=capacity",
+    "basis_launcher": 74159,
+    "resume_launcher": 75462,
+    "completion_status": "2026-12-09T14:43:49Z COMPLETE_STAGE_B phase=basis",
+    "archived_failures": {
+      "float_weights": "2026-12-09T14:34:11Z FAILED:1 phase=bank",
+      "contract_call": "2026-12-09T14:40:54Z FAILED:1 phase=basis"
+    }
+  },
+  "environment": {
+    "os": "CentOS Linux 8",
+    "python": "3.10.21",
+    "numpy": "1.26.4",
+    "scipy": "1.14.1",
+    "mitsuba": "3.8.0",
+    "drjit": "1.3.1",
+    "gpu": "NVIDIA RTX 3090",
+    "driver": "550.54.15",
+    "gpu_total_mib": 24576,
+    "sampled_gpu_peak_mib": 6943,
+    "gpu_scope": "system-wide 5 s samples"
+  },
+  "scene": {
+    "scene": "bmw",
+    "xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e",
+    "cameras_sha256": "b9bb83343d2df203f3871943d333c0f8c901481587bb1236238490d1a9b40a5e",
+    "views": [
+      [
+        "development",
+        0,
+        {
+          "origin": [
+            -2.625732421875,
+            1.1887723207473755,
+            -2.357269287109375
+          ],
+          "target": [
+            -2.266014128923416,
+            1.0120466947555542,
+            -1.4410977959632874
+          ],
+          "up": [
+            0.023782698437571526,
+            0.9833165407180786,
+            0.1803397834300995
+          ],
+          "fov_deg": 18.180553841644645
+        }
+      ],
+      [
+        "development",
+        -4,
+        {
+          "origin": [
+            -2.5609472736254997,
+            1.1887723207473755,
+            -2.3801302190611198
+          ],
+          "target": [
+            -2.266014128923416,
+            1.0120466947555542,
+            -1.4410977959632874
+          ],
+          "up": [
+            0.023782698437571526,
+            0.9833165407180786,
+            0.1803397834300995
+          ],
+          "fov_deg": 18.180553841644645
+        }
+      ],
+      [
+        "development",
+        4,
+        {
+          "origin": [
+            -2.688765058759996,
+            1.1887723207473755,
+            -2.3299448597460026
+          ],
+          "target": [
+            -2.266014128923416,
+            1.0120466947555542,
+            -1.4410977959632874
+          ],
+          "up": [
+            0.023782698437571526,
+            0.9833165407180786,
+            0.1803397834300995
+          ],
+          "fov_deg": 18.180553841644645
+        }
+      ],
+      [
+        "evaluation",
+        -8,
+        {
+          "origin": [
+            -2.4947252407415874,
+            1.1887723207473755,
+            -2.3984162794387416
+          ],
+          "target": [
+            -2.266014128923416,
+            1.0120466947555542,
+            -1.4410977959632874
+          ],
+          "up": [
+            0.023782698437571526,
+            0.9833165407180786,
+            0.1803397834300995
+          ],
+          "fov_deg": 18.180553841644645
+        }
+      ],
+      [
+        "evaluation",
+        8,
+        {
+          "origin": [
+            -2.7497380956096036,
+            1.1887723207473755,
+            -2.2982900588344752
+          ],
+          "target": [
+            -2.266014128923416,
+            1.0120466947555542,
+            -1.4410977959632874
+          ],
+          "up": [
+            0.023782698437571526,
+            0.9833165407180786,
+            0.1803397834300995
+          ],
+          "fov_deg": 18.180553841644645
+        }
+      ],
+      [
+        "evaluation",
+        -12,
+        {
+          "origin": [
+            -2.427388950310857,
+            1.1887723207473755,
+            -2.412038380394188
+          ],
+          "target": [
+            -2.266014128923416,
+            1.0120466947555542,
+            -1.4410977959632874
+          ],
+          "up": [
+            0.023782698437571526,
+            0.9833165407180786,
+            0.1803397834300995
+          ],
+          "fov_deg": 18.180553841644645
+        }
+      ],
+      [
+        "evaluation",
+        12,
+        {
+          "origin": [
+            -2.808354477917279,
+            1.1887723207473755,
+            -2.2624591033829042
+          ],
+          "target": [
+            -2.266014128923416,
+            1.0120466947555542,
+            -1.4410977959632874
+          ],
+          "up": [
+            0.023782698437571526,
+            0.9833165407180786,
+            0.1803397834300995
+          ],
+          "fov_deg": 18.180553841644645
+        }
+      ]
+    ]
+  },
+  "lights": {
+    "0": {
+      "kind": "native"
+    },
+    "1": {
+      "kind": "point",
+      "pos": [
+        3.0,
+        2.7477088463306427,
+        -3.5199999999999996
+      ],
+      "rgb": [
+        30.0,
+        30.0,
+        30.0
+      ]
+    }
+  },
+  "reference_and_historical_hashes": {
+    "F": {
+      "queries.npz": "75682a2242923ba96da1219973a3d159f68b6ed45e2e9d13c2e2a66747314727",
+      "tier1_source0_replica0.npz": "730d54f198a3580457ff1205615850d83fb3c49ed4ba40ef51515c9e8dee439f",
+      "tier1_source0_replica1.npz": "affa621c170a400019f7f0bd253986f1fb68e236e9f1acc682ec95bf78cadd2e",
+      "tier1_source0_replica2.npz": "ba8b0fa41d73b4a8c64ac575ccec9568d82554a5226af5422d93a066eb4e6116",
+      "tier1_source0_replica3.npz": "b34e899e095ca205f515cb4eb02d8abd4522563bd34811889aa3ba77f6eae014",
+      "tier1_source1_replica0.npz": "3fc3d3189a90f1e60aa5ade062532dbda920fea93309b76cf253f9439da89430",
+      "tier1_source1_replica1.npz": "b5f6f6be0c67addd779094a885b2b061d75f58d2f7865a8b1981efbe544cc9ca",
+      "tier1_source1_replica2.npz": "a5b9b96246e5a0a2270212d90d17541b1e574e50d3392f98a6adef25c48429ae",
+      "tier1_source1_replica3.npz": "60c6c141dd81bf549d141e1f8285085bc333983553489735fba5be90c827a6fc"
+    },
+    "G": {
+      "identity.json": "3f6a0547d7dd4900543965cc3e78f1b62ac131473356e4db829280d2aeb8f2ad",
+      "geometry.npz": "52eadf52f133b3b1195d25ef8f2e2b97974db11d1736b20da9dcf84618811fef",
+      "tier1_source0_replica0.npz": "d3f690143970bff157c7d87c087c7225d4aec7389105992b3114be26ff6915b1",
+      "tier1_source0_replica1.npz": "7fb0a0d08a4c53847b1b15deaa61c68f85ebd9fa2d784dcac6552d9a96ac27f7",
+      "tier1_source0_replica2.npz": "f0184b72ceee8c1b3b3abc4f3148a44feb827c970804adecc65f508dbb1a5139",
+      "tier1_source0_replica3.npz": "479b6fcab17451f022e8e23360d02aa31d6916e694f768fdb9a6f5bb9c0a9c2d"
+    },
+    "H": {
+      "point/parent.npz": "70df251aca6431290baaea47b2a9299f4753fcc1e717a4700c1bc2f1eedfeebd",
+      "point/identities.npz": "da7a62284f235dd5ce2150b19f49bb0c87169ceae4e0adf74bc57d277cbabcf3",
+      "point_witnesses.npz": "bb53c537021d20e1c65917733ce17e5d2306b5f26469161521088d41ccb92104",
+      "native_witnesses.npz": "46e58890ae456412659bed99df9c03c8efe71e332d0ea00666438e2f10cf264e"
+    }
+  },
+  "input_archives_sha256": {
+    "bank.tar": "32e18afe4dda4a2d03af5eab830650231f281235e3ce45bbfd645a207b70c71d",
+    "complete.tar": "bd48226aaa304fddbb523297a6b1083dc4bd75fc66d0f9464ac61996b78ffe3d",
+    "contract_fix.tar": "3befe302038a4871b4b9f396d3273ac022261dc5fbe9cee407712b191c434227",
+    "stage_a.tar": "3e09022262534d21c6e5d57bf0a3f8dfa649269769f3a21ebed8b77c2bfc5be2"
+  },
+  "raw_results_sha256": {
+    "basis_analysis.json": "1e70881b0f5df9014fadc6b724dd69390aa6825d1c2107168fa779efe65cab8c",
+    "basis_witnesses.npz": "3685f1537ef2544027f495764295a306cecd959d58bdce73de295a43eda41c0f",
+    "contract.json": "f2ac60554a554865051fc51de84e4f28293a801354810b223fee5e988d345c10",
+    "layout.npz": "98a5f725af55c48ed15ac60613c3cee22dd8df18708428f2fcaf64603ebcc00e",
+    "source0_r0.npz": "63786ac5ca044dc0feb32a1b95215afab6ddda836aaf99aa280f6702bac22df1",
+    "source0_r1.npz": "b4bb5097869f54b194cb70794c6c6ecffcc990d3e85b219101b21de9f56da665",
+    "source0_r2.npz": "1ffca776e1d9a3f2a67b36991a0365fd36ff9a4d60f460d773b7d8067fe6322b",
+    "source0_r3.npz": "52876731a4c29e4a941096e7e9ed9d9656e4927f8696fe80c397d86ce3f32d81",
+    "source1_r0.npz": "228dff0fed11d90686894587d8bc0226ba07e765576adf508cb244f6910dd3f0",
+    "source1_r1.npz": "d358ebd0b39f1b8bdbe83f5fad38e2e5f7c9e94c506ec8e83536d638482d5805",
+    "source1_r2.npz": "feca3c2a03de24057017f65702ec0c0b25d42773eda08ef01ba0aa2bf0eec4c5",
+    "source1_r3.npz": "ad0ab7d3f4105338cc728440c8c8ae3cbb8913396e5d99a7cd960ffadfdd527a",
+    "stage_a.json": "6dabc5837413bda302aa22ae04805e3a99d8a2bdc5151178c4c8a069b85acd27",
+    "stage_a_witnesses.npz": "8327401e566b270b960611af3631c20bd0fb4c85f2daa0261dc111df12658f59",
+    "status_chain": "94fde7e9bc6ad8105f4265652dd2cd7a957b0435d11227e74755edf6188b9354",
+    "status_stage_a": "1b2402ec7c094fb27fbfd770e4cea2ec7dd66de1d1a963b2483749c83164f0db"
+  },
+  "layout_geometry_seconds": 0.14475485682487488,
+  "bank_timings_and_seeds": {
+    "0": [
+      {
+        "seed": 1761900000,
+        "spp": 4096,
+        "seconds": 53.743771178647876
+      },
+      {
+        "seed": 1761900100,
+        "spp": 4096,
+        "seconds": 52.97947290353477
+      },
+      {
+        "seed": 1761900200,
+        "spp": 4096,
+        "seconds": 50.81185922026634
+      },
+      {
+        "seed": 1761900300,
+        "spp": 4096,
+        "seconds": 53.776470663025975
+      }
+    ],
+    "1": [
+      {
+        "seed": 1761910000,
+        "spp": 4096,
+        "seconds": 48.12426075525582
+      },
+      {
+        "seed": 1761910100,
+        "spp": 4096,
+        "seconds": 52.411334335803986
+      },
+      {
+        "seed": 1761910200,
+        "spp": 4096,
+        "seconds": 53.22761099971831
+      },
+      {
+        "seed": 1761910300,
+        "spp": 4096,
+        "seconds": 52.307200038805604
+      }
+    ]
+  },
+  "persistent_and_temporary": {
+    "rgb_bytes": 811008,
+    "metadata_bytes": 7128,
+    "persistent_bytes": 818136,
+    "ratio_vs_8x8": 0.9543059103474822,
+    "projection_temporary_bytes_per_bank": 589824
+  },
+  "reproduction": [
+    "Verify the pinned WL118F/G/H inputs and loader at the cited revisions.",
+    "On LabServer69, run chain69.sh capacity then chain69.sh basis in the retained workspace.",
+    "On the review host, run review118i.py evaluation/118I --browser <Edge or Chrome executable>.",
+    "The two per-light traces and all comparisons completed before the original contract invocation failed.",
+    "The final chain resumed with the existing banks and analysis and ran the corrected physical contract."
+  ]
+}

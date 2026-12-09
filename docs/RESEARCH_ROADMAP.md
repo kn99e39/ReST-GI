@@ -60,6 +60,8 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 
 **Status (2026-12-09, WL118H).** The 4×4×4 oracle diagnostic separates most measured BMW27 collisions at comparable state cost and fails the frozen point-source improvement gate. The targeted native-light audit qualifies precision for the retained 8×8 and still measures substantial oracle error. Historical planar reflection qualifies for E2 sharpness. The BMW27 and planar component views distinguish system-level reflection from independently qualified HIGH. A deployable representation, learned HIGH, dynamic reuse and deployment cost remain unmeasured in this batch. [WL118H worklog](worklogs/118H_WORKLOG_SURFACE_ADDRESS_DISAMBIGUATION.md)
 
+**Status (2026-12-09, WL118I).** The matched-budget local response test closed at its Stage B gate. One fixed surface-anchor and angular-hat basis improved over parent averaging but failed BMW27 fidelity against the retained constant controls under both light conditions. Physical fixture, dynamic reuse and generator qualification were ineligible. No representation was adopted. [WL118I worklog](worklogs/118I_WORKLOG_LOCAL_HIGH_RESPONSE_RECONSTRUCTION.md)
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

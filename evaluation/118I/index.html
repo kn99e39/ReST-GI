@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WL118I local HIGH response reconstruction</title>
+<style>
+@page {size:A4; margin:12mm 14mm 11mm}
+* { box-sizing:border-box }
+body {font:15px/1.45 'Segoe UI',sans-serif; color:#172b39; margin:auto; max-width:960px; padding:24px}
+h1 {font-size:30px; line-height:1.1; margin:4px 0 9px; letter-spacing:-.6px}
+h2 {font-size:20px; line-height:1.2; margin:13px 0 7px}
+p {margin:0 0 9px}
+.meta {font-size:12px; color:#3c586c; letter-spacing:.035em}
+.lead {border-left:4px solid #39748a; padding:8px 12px; background:#edf4f7; margin:12px 0}
+.small, figcaption {font-size:12px; color:#345366}
+figure {margin:10px 0 12px; break-inside:avoid}
+figure img {display:block; width:100%; height:auto}
+figcaption {margin-top:5px}
+table {width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; margin:7px 0 10px}
+th,td {text-align:right; padding:4px 5px; border-bottom:1px solid #d8e3e8}
+th:first-child, td:first-child {text-align:left}
+thead {background:#edf4f7}
+a {color:#155575}
+.past img {max-height:92mm; object-fit:contain; object-position:left}
+@media print {body {padding:0; max-width:none; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+ section + section { break-before:page }}
+</style></head><body><main>
+<section><p class="meta">ReST-GI · ECRO research · LabServer69</p>
+<h1>Local HIGH response reconstruction</h1>
+<p class="lead"><strong>Stage B stopped before physical qualification.</strong> Failed checks were principal-reflector improvement and other-headlight fidelity. The physical requirement was at least 25% lower principal-reflector RMS
+under both lights and both readouts, with other-headlight non-regression and comparable persistent state.</p>
+<h2>Keeping surface detail and separating collisions</h2>
+<p>Splitting depth while preserving the 8 × 8 tangential grid separated 274 of 301
+collision pairs, covering 88.13% of the collision-cohort point-source energy. The additional
+division increases the full RGB table bound to 1,712,640 bytes. Development-only constant fits
+covered less than the frozen 70% of the principal-reflector energy on evaluation queries.</p>
+<h2>One local basis inside each native parent and angle bin</h2>
+<p>Eight surface nodes carry normalized Gaussian weights based on position and geometric normal. Four bilinear hats cover the
+native equal-solid-angle bin. Their products give 32 nonnegative weights that sum to one. A coefficient is the physical RGB
+average with the same weight over surface area and solid angle. Geometry defines the weights. The native bin edges remain.</p>
+<p>All 768 independent query states were addressed. One joint float32 RGB table and its spatial metadata take
+818,136 bytes over the 33 surveyed parents, 95.43% of the retained 8 × 8 allocation.
+The four independent physical replicas and positive least-squares control share the same probe measure.</p>
+<h2>What changed in the reflector</h2>
+<p>At the live direction, spatial weights reduced parent RMS from 0.933 to 0.873
+under native lights and from 0.939 to 0.887 under the point source. Angular hats
+contributed little on this support. A positive fit on the same basis recovered more energy, leaving RMS
+0.817 and 0.844. The brighter structures remained underpredicted.</p>
+<h2>Reading the visual comparisons</h2>
+<p>Each row follows the same sampled pixels through the reference, retained constant oracle, spatial-only and angular-only
+controls, and the two joint constructions. Compare the location of bright structure, then follow the signed residual at that location.
+Context images at the end show the historical separation between LOW reflection and HIGH response.</p>
+<p class="small">Evidence files <a href="stage_a.json">Stage A</a> · <a href="basis_analysis.json">Stage B</a> ·
+<a href="contract.json">physical contracts</a> · <a href="resource_and_provenance.json">reproducibility</a>.</p></section>
+<section>
+<p class="meta">WL118I · Independent BMW27 principal reflector</p>
+<h1>Native lights</h1>
+<table><thead><tr><th>Readout</th><th>8 × 8</th><th>4³</th><th>Parent</th><th>Spatial</th><th>Angular</th><th>Joint</th><th>Joint fit</th><th>Joint gain</th></tr></thead><tbody><tr><td>Qbin</td><td>0.703</td><td>—</td><td>0.928</td><td>0.858</td><td>0.928</td><td>0.858</td><td>0.798</td><td>-22.0%</td></tr><tr><td>Qexact</td><td>0.734</td><td>—</td><td>0.933</td><td>0.873</td><td>0.933</td><td>0.872</td><td>0.817</td><td>-18.8%</td></tr></tbody></table>
+<p class="small">Population-weighted RGB relative RMS from independent replica products. Joint gain is relative to the best
+retained constant arm for each readout. Other-headlight Qbin RMS was 0.339 for joint and 0.193 for 8 × 8.</p>
+<figure><img src="source0_response.png" alt="Six aligned physical and reconstructed HIGH crops">
+<figcaption>Qexact uses the actual outgoing direction. Qbin integrates over the original bin at the same surface point.
+The comparison covers sparse queries at the two retained poses. It does not qualify a full frame.</figcaption></figure>
+<figure><img src="source0_signed_error.png" alt="Signed RGB intensity error at the same sampled pixels">
+<figcaption>Native camera throughput is included once. The projected joint arm has -66.6% signed RGB flux bias
+and the same basis fitted by positive least squares has -53.0%. The fit is a source-specific oracle diagnostic.</figcaption></figure>
+</section><section>
+<p class="meta">WL118I · Independent BMW27 principal reflector</p>
+<h1>Point source</h1>
+<table><thead><tr><th>Readout</th><th>8 × 8</th><th>4³</th><th>Parent</th><th>Spatial</th><th>Angular</th><th>Joint</th><th>Joint fit</th><th>Joint gain</th></tr></thead><tbody><tr><td>Qbin</td><td>0.716</td><td>0.704</td><td>0.935</td><td>0.874</td><td>0.935</td><td>0.874</td><td>0.829</td><td>-24.2%</td></tr><tr><td>Qexact</td><td>0.743</td><td>0.737</td><td>0.939</td><td>0.887</td><td>0.939</td><td>0.886</td><td>0.844</td><td>-20.2%</td></tr></tbody></table>
+<p class="small">Population-weighted RGB relative RMS from independent replica products. Joint gain is relative to the best
+retained constant arm for each readout. Other-headlight Qbin RMS was 0.271 for joint and 0.169 for 8 × 8.</p>
+<figure><img src="source1_response.png" alt="Six aligned physical and reconstructed HIGH crops">
+<figcaption>Qexact uses the actual outgoing direction. Qbin integrates over the original bin at the same surface point.
+The comparison covers sparse queries at the two retained poses. It does not qualify a full frame.</figcaption></figure>
+<figure><img src="source1_signed_error.png" alt="Signed RGB intensity error at the same sampled pixels">
+<figcaption>Native camera throughput is included once. The projected joint arm has -67.8% signed RGB flux bias
+and the same basis fitted by positive least squares has -56.3%. The fit is a source-specific oracle diagnostic.</figcaption></figure>
+</section>
+<section><p class="meta">WL93E and WL118E/H · Retained physical renders</p>
+<h1>Reflection ownership in the existing renderer</h1>
+<figure class="past"><img src="historical_bmw_high.png" alt="Historical BMW27 HIGH image and oracle error">
+<figcaption>BMW27 at yaw +8°. HIGH carries 12.49% of physical crop energy and includes internal reflection structure.
+Reference and oracle HIGH share one exposure. The right column uses a separate common error exposure.</figcaption></figure>
+<figure class="past"><img src="historical_planar_components.png" alt="Physical and historical learned planar reflection separated by event order">
+<figcaption>In WL93E's GGX α=.01 checker ROI, qualified E2 reflection carries 71.91% of physical energy.
+G010 HIGH remained precision-limited. The historical learned row uses S1.</figcaption></figure>
+<p class="small">These archived physical renders provide scene and ownership context. A WL118I full-frame HIGH-owned fixture,
+LR3 qualification, rigid-edit reuse, generator integration, and learning require separate evidence.</p>
+</section></main></body></html>

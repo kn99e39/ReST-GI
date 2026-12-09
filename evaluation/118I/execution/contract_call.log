@@ -1,0 +1,7 @@
+jitc_llvm_init(): LLVM API initialization failed ..
+Traceback (most recent call last):
+  File "/home/nd/rest_high118i/repo/experiments/ecro_high118i/contract118i.py", line 52, in <module>
+    print(json.dumps(verify(args.out),indent=2))
+  File "/home/nd/rest_high118i/repo/experiments/ecro_high118i/contract118i.py", line 32, in verify
+    result = estimate(lr,ptr,bank,layout,256,1769900000)
+TypeError: estimate() missing 1 required positional argument: 'seed'

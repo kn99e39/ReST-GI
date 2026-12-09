@@ -1,0 +1,74 @@
+{
+  "raw_path": "evaluation/118E/bmw_candidate_raw_buffers.npz",
+  "raw_sha256": "d1739629c16fde3457deaa5f3c0c9b1c25d837b5bd79ec584eca0d42fb28350a",
+  "camera_metadata_sha256": "0a05cad24857b8e4442404be2fb7e46e2b51543e357afbdfced210892132ed87",
+  "pose_matches": {
+    "0": 4,
+    "3": 6,
+    "4": 7
+  },
+  "scene_xml_sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e",
+  "witness_sha256": "3685f1537ef2544027f495764295a306cecd959d58bdce73de295a43eda41c0f",
+  "panels": {
+    "0": {
+      "rgb_white": 0.14193041622638702,
+      "signed_white": 0.250128835439682,
+      "crops": {
+        "3": {
+          "crop_xyxy": [
+            0,
+            19,
+            112,
+            82
+          ],
+          "context_frame": 6,
+          "states": 96,
+          "pixels": 94
+        },
+        "4": {
+          "crop_xyxy": [
+            30,
+            15,
+            142,
+            78
+          ],
+          "context_frame": 7,
+          "states": 96,
+          "pixels": 94
+        }
+      }
+    },
+    "1": {
+      "rgb_white": 0.003240373684093356,
+      "signed_white": 0.006469318177551031,
+      "crops": {
+        "3": {
+          "crop_xyxy": [
+            0,
+            19,
+            112,
+            82
+          ],
+          "context_frame": 6,
+          "states": 96,
+          "pixels": 94
+        },
+        "4": {
+          "crop_xyxy": [
+            30,
+            15,
+            142,
+            78
+          ],
+          "context_frame": 7,
+          "states": 96,
+          "pixels": 94
+        }
+      }
+    }
+  },
+  "historical_wl118h_sha256": {
+    "bmw_historical_high.png": "c65894392827ba7a3121fba65e4b66a737d78f914c13b6095bfe6dfd45b9a20b",
+    "planar_historical_components.png": "67c58771f75af9d7d5d369dc7472303cf320c5a892dc574d543179541c975810"
+  }
+}

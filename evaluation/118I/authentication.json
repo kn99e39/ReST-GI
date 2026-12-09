@@ -1,0 +1,58 @@
+{
+  "manifests": {
+    "118G": {
+      "commit": "b309550d",
+      "verified": {
+        "address_replay.json": "c27be2d270859086f8471349585344996af6ef0ab65626f5848e19c0a9f4b506",
+        "analysis.json": "76e58758a97251f33833c73b2c667042afa9bdf80ab97e3accb575905e1bd9cd",
+        "analysis_tier0.json": "c6ae02f67eaea65d8c301e671bbee25543a511f7f25b9679ca627c274e70129f",
+        "authentication.json": "f02cff57425d2c3e333e43981502846d4df18b24e5d3805dc4d3e133e645eb31",
+        "bmw_projection_native.png": "bf8c9ce77b859828fff9f026ed09b8c33f202abaefafd05c463af8234935d0b6",
+        "bmw_projection_point.png": "667db121396aadf39d3d2fdd45145ec074ee2b6d0a8e7579c88dd3bef4810ecb",
+        "bmw_render_context.png": "1f6a7c2cc97d7b7dbca746debeb11d674205aeec4ec2dcf240a5013a68d9301d",
+        "bmw_surface_collisions.png": "b408b615373c9df706d103cde55f5d3d14f427214d142e705202b81bafe46745",
+        "contract.json": "1aa22edcc53fa6a76f09dd82150643bc0d69dfab85bcd5059fd844998301317e",
+        "decision.json": "30dcf16edc769280711fc0f07a9f83352cb97d86e7f70b1653da8a82e803e7c6",
+        "gpu_samples.csv": "2839732bd8f1b9ed83ae5dd7fd650330ed382461a50abe193674d064ff4bd019",
+        "grouping.json": "e61ae6c0ff58be7ee256d291f63eedada8579a8f5a97787b8faf4183d680e21a",
+        "index.html": "4a7e775b0a108f9c69f82cef7e3d293c50cb7f61dc8cc408505a12a63a7cce57",
+        "index.pdf": "55d214f6a803fd14cd37f531b7d6ab88becc7fd4659f6a79f89968a50d8649fa",
+        "lr3_sharp_controls.png": "330346a7b3d0129832f3539a05bf14b7a361394d4865d1326d1d2065cadd70b0",
+        "paired_witnesses.npz": "c0fb28a463d8cbbfd98d532aa9fd91f9ed876c26ea73503ed796f5b939c72a54",
+        "resource_and_provenance.json": "0758bb1a1467fffc1da6fa0551b99c9fcaf7aecc195891399142ba6dc9e03eb9",
+        "visual_review.json": "2039b9481e79ea7e5dfe09f82658545e6385b5b8fd8ba820da8108068ca962a1"
+      }
+    },
+    "118H": {
+      "commit": "618d5804",
+      "verified": {
+        "authentication.json": "53b0004e5a9b216f031bd5530f06240a01a29a2d52bd184647b5e575845bc912",
+        "bmw_collision_and_residual.png": "eca22d7b7fffec4db3aa2b9e1091049968ea96a8194df2edf5bfbb99ee3a25c6",
+        "bmw_historical_components.png": "c43262bcee531884c1e86a5178d7dd588ca6e22d90459e6d31331b819eecad1e",
+        "bmw_historical_high.png": "c65894392827ba7a3121fba65e4b66a737d78f914c13b6095bfe6dfd45b9a20b",
+        "bmw_point_projections.png": "f4040ee4754df156f6b40b38ddbfccbde7237a6e83ad3642618eeec668225735",
+        "contract.json": "5cd2f259726513895e1d5ef41a05e1cd7ef2b821328559f7fb2a25ad11cd4798",
+        "decision.json": "fa8eb4b3f2863600373f9943ebc7aeb33579531be446b182076e67197f9b22a6",
+        "index.html": "42454bca6975d1b973f0d3285c7e046cfe558795f203de113ad868a96352e573",
+        "index.pdf": "d0639aa9e071ea3343e7e94768d1a0f0e306f8333fd8bfe383a8d319544ec089",
+        "native_analysis.json": "f51841115a6cf3b05f6f18aa3d6290b7663ffa735dd5d532a57b10d457a1ae1d",
+        "native_path_audit.json": "acb2186df1ce4556a8454f5e64da57198c2d6aa46a859f77325546608d83bbe4",
+        "native_peak_path.png": "bda454e2d1af44582ff09d7a7dee60b8e0472d68a37ae734abfd207e901efdde",
+        "native_witnesses.npz": "46e58890ae456412659bed99df9c03c8efe71e332d0ea00666438e2f10cf264e",
+        "planar_historical_components.png": "67c58771f75af9d7d5d369dc7472303cf320c5a892dc574d543179541c975810",
+        "point_analysis.json": "42ecd783924a3c77a17a804f5c3b447319a445ae8a2b5036a46207b542403851",
+        "point_witnesses.npz": "bb53c537021d20e1c65917733ce17e5d2306b5f26469161521088d41ccb92104",
+        "resource_and_provenance.json": "1df758da8d8ab4dbd51533b8dc1a2dd172d653e37e36850349f02834835b1e1d",
+        "visual_review.json": "33bca42be71162b0c653485714b22c010de5f0c0269c5788da0fdae1e57b5aa9"
+      }
+    }
+  },
+  "ancestors": [
+    "20a57872",
+    "cd2e5d58",
+    "d1e1c45b",
+    "6b3da65b",
+    "ddf50d4d",
+    "618d5804"
+  ]
+}
