@@ -60,3 +60,7 @@ The 5080 smoke ran two-trial float64 optical operator composition, positive anal
 ```
 
 Primary evidence uses independent quadrature and physical draw seeds. Its input manifest records archive hashes, exact checkout, runtime and driver. Each stage writes a completion marker. A new seed attempt starts the deterministic training trajectory if the previous attempt did not finish. Source geometry and two registered lights each are distinct across the 32 training and eight validation geometries. The original procedure is available for reproduced states, and the planned rigid edit measures actual boundary and coefficient changes.
+
+## 2026-12-10 · Optical precision diagnostic declaration
+
+In the primary raster references the second-receiver split L1 is about 12–16% on LZ/S, and the 48-proposal room operator has a potential sampling-variance floor. Before attributing the composition result, run a separately labelled precision diagnostic on the same S/LZ cases. Object proposals increase from 512 to 2,048 per domain, room proposals from 48 to 384 per cell, and physical reference proposals from 4,194,304 to 8,388,608 per half. Keep all candidate and comparison layouts, lights, stages and physical measures. Report whether these changes account for the failure and preserve primary outcomes separately. The diagnostic emits the original 128-pixel VTL lens view of the isolated component and the peak location, neither of which changes the frozen primary decision.

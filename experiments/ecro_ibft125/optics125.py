@@ -228,7 +228,15 @@ def region_scores(name,light,x,r1,r2,grid):
     for roi in E.ROIS[name]:
         if E.roi_applies(name,roi,light):
             mask=E.roi_test(name,roi,light,ff,u,v)
-            scores[roi]=score(x,r1,r2,ar,mask)
+            one=score(x,r1,r2,ar,mask)
+            if one is not None:
+                indices=torch.nonzero(mask).flatten()
+                ip=indices[x[mask].argmax()]
+                ir=indices[((r1+r2)[mask]).argmax()]
+                one["candidate_peak"]=[int(ff[ip]),float(u[ip]),float(v[ip])]
+                one["reference_peak"]=[int(ff[ir]),float(u[ir]),float(v[ir])]
+                one["peak_distance_m_on_same_face"]=float(torch.hypot(u[ip]-u[ir],v[ip]-v[ir])) if ff[ip]==ff[ir] else None
+            scores[roi]=one
     return scores
 
 
