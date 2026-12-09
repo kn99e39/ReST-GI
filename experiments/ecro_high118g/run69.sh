@@ -31,6 +31,14 @@ for scene in "${scenes[@]}"; do
     if [[ "$scene" == lr3 ]]; then interpreter="$lr3"; fi
     suffix=""
     if [[ "$phase" == 3d ]]; then suffix="_3d"; fi
+    if [[ "$phase" == parallel ]]; then
+        for replica in 0 1 2 3; do
+            "$interpreter" -B "$src/diagnose118g.py" "$scene" "$b/results/$scene" --phase measure --tier "$tier" --replica "$replica" \
+                > "$b/logs/parallel_${tier}_${scene}_$replica.log" 2>&1 &
+            workers+=("$!")
+        done
+        continue
+    fi
     "$interpreter" -B "$src/diagnose118g.py" "$scene" "$b/results/$scene$suffix" --phase "$phase" --tier "$tier" \
         > "$b/logs/${phase}_${tier}_$scene.log" 2>&1 &
     workers+=("$!")
