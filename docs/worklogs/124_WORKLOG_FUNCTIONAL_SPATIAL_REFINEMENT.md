@@ -75,3 +75,11 @@ The frozen settings, criteria, and repeat counts are in [protocol124.json](../..
 ```powershell
 & C:/Projects/ReST-GI/external/8dna26/.venv-cu128/Scripts/python.exe -u experiments/ecro_fsr124/run124.py C:/Projects/ReST-GI/results/fsr124/primary
 ```
+
+## 2026-12-10 · Execution amendment 1
+
+The measurement path now applies the inherited geometry blend to the active RGB coefficients once after contraction. The partition of unity makes this commute with continuous evaluation. PC16 uses one child tap for active queries and FSR uses four knot taps. Both use a masked dense fallback. This common execution optimization avoids paying for an extra full-rate dense gather on active queries. It changes neither the factors nor the fitting and decision rules. Geometry/source state and coefficient ownership are the same.
+
+The initial freeze at `2804eceb` supplies point generation, fitting and training. This amendment supplies the bench and renderer. No primary runtime or image result existed when the amendment was applied. The repeated 5080 GPU contract measured preblend differences of at most 2.39e-7 absolute and direct versus precontracted differences below 3e-7 relative. The original and amended contract reports are kept separately.
+
+The paired historical comparison audit and reviewer export run after the original primary suite completes. They check the existing CAR1/CAR2 paired streams, compare the learned heads and the physical oracle at common held coordinates, verify coordinate permutation and revisit behavior, and assemble comparison figures and reproducibility files.

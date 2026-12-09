@@ -45,7 +45,8 @@ def check():
     dense,coarse=state.baseline(y,report)
     for arm in ("pc16","fsr9","fsr16"):
         h=Refinement(model,arm,124301).cuda().eval()
-        t=state.compact(h,y,dense,{})
+        t=state.compact(h,y,dense,{},blend=False)
+        resident=state.compact(h,y,dense,{})
         a=391 % len(state.ap)
         pp,ss=int(state.ap[a]),int(state.a_sub[a])
         bins=rng.integers(0,64,size=len(p),dtype=np.uint32)
@@ -59,6 +60,7 @@ def check():
         cap=dict(pid=U(pp_),bin=U(bins),a=F(qa),b=F(qb),
                  act=dr.full(T.mi.Bool,True,len(p)))
         actual=np.stack([np.asarray(x) for x in state.ctx.lookup(t,cap)],-1)
+        paired=np.stack([np.asarray(x) for x in state.ctx.lookup(resident,cap)],-1)
         cp=t["coeff_owner"].cpu().numpy()[a]
         K=h.knots
         d=design(interior,K) if h.functional else np.eye(16)[grid_index(interior)]
@@ -75,7 +77,7 @@ def check():
         own=torch.stack((y[pp],torch.zeros_like(y[pp])),0).expand(len(p),-1,-1,-1)
         direct=h.training_query(bb,own)[:,0].cpu().numpy()
         off=state.ctx.lookup({**t,"weight":F(np.zeros(state.ctx.N*16,np.float32))},cap)
-        item=dict(gpu_lookup_absolute=maximum(actual,expected),direct_relative=maximum(
+        item=dict(gpu_lookup_absolute=maximum(actual,expected),preblend_absolute=maximum(actual,paired),direct_relative=maximum(
             direct,np.sum(d[...,None]*coeff,1))/max(float(direct.max()),1e-18),
                   inactive_absolute=maximum(np.stack([np.asarray(x) for x in off],-1),fallback),
                   minimum=float(actual.min()),
@@ -97,6 +99,7 @@ def check():
                 (d@(grid[:,0]>.41)-(p[:,0]>.41))**2)))
         assert item["gpu_lookup_absolute"] <= 5e-6 * max(float(actual.max()),1)
         assert item["direct_relative"] <= 5e-6
+        assert item["preblend_absolute"] <= 5e-6 * max(float(actual.max()),1)
         assert item["inactive_absolute"] == 0 and item["minimum"] >= 0
         if h.functional:
             assert item["partition_absolute"] < 2e-7 and item["constant_absolute"] < 2e-6

@@ -40,6 +40,7 @@ class Context(T.Ctx115):
         addr = dr.gather(U, rep["address"], parent)
         w = dr.gather(F, rep["weight"], parent)
         active = cap["act"] & (w > 0)
+        preblended = rep.get("preblended", False)
         if rep["functional"]:
             px, py = (k - 1) * (x - F(ix)), (k - 1) * (y - F(iy))
             u, v = (U(dr.minimum(dr.floor(q), k - 2)) for q in (px, py))
@@ -52,7 +53,8 @@ class Context(T.Ctx115):
             offsets = (0,)
         out = []
         for c in range(3):
-            old = dr.gather(F, rep["T"], base + c, cap["act"])
+            fallback = (cap["act"] & ~active) if preblended else cap["act"]
+            old = dr.gather(F, rep["T"], base + c, fallback)
             q = [dr.gather(F, rep["coeff"], 3 * (tap + i) + c, active) for i in offsets]
             if rep["functional"]:
                 lo = dr.fma(a, q[1] - q[0], q[0])
@@ -60,7 +62,7 @@ class Context(T.Ctx115):
                 val = dr.maximum(dr.fma(b, hi - lo, lo), 0.)
             else:
                 val = q[0]
-            out.append(dr.select(active, (1 - w) * old + w * val, old))
+            out.append(dr.select(active, val if preblended else (1 - w) * old + w * val, old))
         return out
 
 
@@ -100,6 +102,7 @@ class State:
         self.pdesc = self.gs.desc[self.ap, self.a_sub]
         self.se = model.sub_emb[self.a_sub]
         self.active_token = self.token[self.ap]
+        self.blend = torch.as_tensor(ex["w"][ex["ap"],ex["asub"]],device="cuda")[:,None,None,None]
         self.uniform = {"kind": "pc", "Kp": U(np.full(self.ctx.N, 4, np.uint32)),
                         "off": U(np.arange(self.ctx.N, dtype=np.uint32) * 16 * NB)}
         self.coarse = {"kind": "pc", "Kp": U(np.ones(self.ctx.N, np.uint32)),
@@ -129,13 +132,21 @@ class State:
         dr.eval(value)
         return {**layout, key: value, key + "_owner": table}
 
-    def compact(self, head, y, dense, report):
+    def compact(self, head, y, dense, report, blend=True):
         nodes = measured(report, "basis_geometry", lambda: head.node_desc(self.gs.cdesc))
         rgb = measured(report, "generate_materialize_contract", lambda: head.contract(
             self.active_token, self.be, self.se, self.pdesc, nodes, y[self.ap]))
+        if blend:
+            measured(report, "blend_precompute", lambda: self.preblend(rgb, dense))
         layout = {**dense, "kind": "compact", "address": self.address, "weight": self.weight,
-                  "knots": head.knots, "functional": head.functional}
+                  "knots": head.knots, "functional": head.functional, "preblended": blend}
         return measured(report, "gpu_interop", lambda: self.on_gpu(rgb, layout, "coeff"))
+
+    def preblend(self, rgb, dense):
+        # The basis weights sum to one. The original per-subcell blend
+        # therefore commutes with both the PC and the functional lookup.
+        base = dense["T_owner"][self.ap,self.a_sub][:,None]
+        rgb.mul_(self.blend).add_(base * (1-self.blend))
 
     def historical(self, y, dense, report):
         def native():
@@ -143,8 +154,9 @@ class State:
             f = gen.heads_child(self.token, self.gs)
             return (f * y[self.ap,None,None]).sum(-1)
         rgb = measured(report, "legacy_child_contract", native)
+        measured(report, "legacy_blend_precompute", lambda: self.preblend(rgb, dense))
         layout = {**dense, "kind": "compact", "address": self.address, "weight": self.weight,
-                  "knots": 4, "functional": False}
+                  "knots": 4, "functional": False, "preblended": True}
         return self.on_gpu(rgb, layout, "coeff")
 
     def state_bytes(self, dense, rep, head):
@@ -158,6 +170,7 @@ class State:
                             shared_factors=sum(x.nbytes for x in self.f.values()),
                             dense_rgbs=dense_bytes,
                             blend_and_address=self.rep.extra["w"].size * 8,
+                            active_blend_values=self.blend.nbytes,
                             original_child_descriptors=self.gs.cdesc.nbytes,
                             generator_inputs=sum(x.nbytes for x in (self.active_token, self.pdesc, self.se, self.be)),
                             learned_head_parameters=sum(p.nbytes for p in head.parameters()))
