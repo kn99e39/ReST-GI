@@ -1,0 +1,133 @@
+{
+ "batch": "WL121: Relationship-centric Transport Representation, Rapid Feasibility",
+ "machine": "LabServer69 RTX 3090 24 GB; torch 2.3.1 float64 (deterministic algorithms); the RTX 5080 was not used",
+ "protocol_files": [
+  "experiments/ecro_rc121/protocol/rc121.json",
+  "experiments/ecro_rc121/protocol/rc121_amendment1.json",
+  "experiments/ecro_rc121/protocol/rc121_amendment2.json"
+ ],
+ "code_commit": "8ae2b7e5 (freeze) + d4895e90 (Amendment 1) + de8243ae (Amendment 2)",
+ "raw_root": "LabServer69 ~/rest_rc121/primary/run",
+ "review_copies": [
+  {
+   "file": "protocol_rc121_frozen.json",
+   "from": "experiments/ecro_rc121/protocol/rc121.json",
+   "sha256": "877e1ab8cbb5c0dd2ec0e305008e78ce6bc5f3f81c636baf065db919c7c09e50"
+  },
+  {
+   "file": "protocol_rc121_amendment1.json",
+   "from": "experiments/ecro_rc121/protocol/rc121_amendment1.json",
+   "sha256": "ce96ce24c3ba8a082a394b0f1bb30a261e5c079e079fdf70749e23f78306c738"
+  },
+  {
+   "file": "protocol_rc121_amendment2.json",
+   "from": "experiments/ecro_rc121/protocol/rc121_amendment2.json",
+   "sha256": "c1912e76d1dc4b33de92d32fa814606f3117bab298397cfd15d402bfc5be3644"
+  },
+  {
+   "file": "final_verdicts_and_comparison_rows.json",
+   "from": "LabServer69 ~/rest_rc121/primary/run/verdicts.json",
+   "sha256": "2a5b5717921caffb5b710fcd745a69ecb771b1d745afc1bb31f7229c33106e1c"
+  },
+  {
+   "file": "analysis_table_error_ci_bytes_per_object_estimand_arm.json",
+   "from": "LabServer69 ~/rest_rc121/primary/run/table.json",
+   "sha256": "88fb9ad0458efa931109d5b49b7c3d9afdfce0c85bf8a56ba3d4a544b7e2409a"
+  },
+  {
+   "file": "contract_tests_T1_T7.json",
+   "from": "LabServer69 ~/rest_rc121/primary/run/tests/tests.json",
+   "sha256": "5b1d2f25b5eba5790438ea7c410c1e20b5c17e319aae224919a80fbb777b0152"
+  },
+  {
+   "file": "costs_construction_storage_state_apply_query.json",
+   "from": "LabServer69 ~/rest_rc121/primary/run/bench/bench.json",
+   "sha256": "152ab218cf3ea27bb3cb2a938a2ea53a63ba28384b169de4994a065ed826c234"
+  },
+  {
+   "file": "construction_meta_glass_sphere.json",
+   "from": "LabServer69 ~/rest_rc121/primary/run/obj/meta_S.json",
+   "sha256": "07e763e43aa909ccc707069055de8dfdd9677fd8fd4a42ed33c609da9834d413"
+  },
+  {
+   "file": "construction_meta_glass_lens.json",
+   "from": "LabServer69 ~/rest_rc121/primary/run/obj/meta_LZ.json",
+   "sha256": "7e3573861e5b5959afac2d4367b79af9d61e0ce1755d11a62e9937c6b80c633b"
+  },
+  {
+   "file": "construction_meta_opaque_sphere.json",
+   "from": "LabServer69 ~/rest_rc121/primary/run/obj/meta_O.json",
+   "sha256": "dd4f95806bd9d09efe8e0a3842300b793a953ac790a6cf8147615af593f1e7bd"
+  },
+  {
+   "file": "chain_status_labserver69.txt",
+   "from": "LabServer69 ~/rest_rc121/primary/run/chain.status",
+   "sha256": "aea3f051c9f90f6120e82611ad383c97b381a0cb089bfb48e359aec30bd5a59b"
+  },
+  {
+   "file": "raw_results_sha256_labserver69.txt",
+   "from": "LabServer69 ~/rest_rc121/primary/run/raw_results_sha256_labserver69.txt",
+   "sha256": "252d5be2b8d32ccf6a0ba51f811526e666995f06176862fabc74adf71224f98a"
+  },
+  {
+   "file": "post_run_descriptive_evaluation_path_cost.json",
+   "from": "LabServer69 ~/rest_rc121/primary/post/cost.json",
+   "sha256": "0d69d82caf104d7501c06ba83c610e77d20440e7b20732217ef5964aa75a7255"
+  }
+ ],
+ "figures": [
+  {
+   "file": "quality_vs_persistent_operator_bytes_per_estimand_practical_source_scatter.png",
+   "from": "figs/fig1_quality_vs_operator_size_practical_source.png",
+   "sha256": "c889a5a15612477335344398a25038d4c7fe89e9bfb73dc79f07a474e5952f6e"
+  },
+  {
+   "file": "quality_vs_persistent_operator_bytes_per_estimand_dense_source_scatter.png",
+   "from": "figs/fig1_quality_vs_operator_size_dense_source.png",
+   "sha256": "40f38338511751dfae5fd8e500718c467ab86ec59c340e4e25964b16bbec815d"
+  },
+  {
+   "file": "error_by_arm_concentrated_estimands_practical_source_bars.png",
+   "from": "figs/fig2_errors_by_estimand_concentrated.png",
+   "sha256": "c3a1517ff80dadc98ff65c2993709066b19db6150b0805f2b94fad0ebb32dfe9"
+  },
+  {
+   "file": "error_by_arm_distributed_control_opaque_sphere_practical_source_bars.png",
+   "from": "figs/fig2_errors_by_estimand_distributed_control.png",
+   "sha256": "9d769d2a35abbc1164bb869ddcc2efad1fdc600f4c868d6cd5feba0bdacf9136"
+  },
+  {
+   "file": "glass_lens_focal_floor_zoom_object_direct_render_reference_vs_arms_matched_exposure_and_residual.png",
+   "from": "figs/fig3_render_LZ_VCL.png",
+   "sha256": "3e40ef88ff34d4a630a7b2f4ceea3aad6b2fee60b9f53fe8f5287a34d1a21e7f"
+  },
+  {
+   "file": "glass_lens_through_lens_view_object_direct_render_reference_vs_arms_matched_exposure_and_residual.png",
+   "from": "figs/fig3_render_LZ_VTL.png",
+   "sha256": "8d70f3821aa4ef4f997196ae253acf73c7c888f7a33d008680b45485bf11d0f7"
+  },
+  {
+   "file": "opaque_sphere_control_room_view_post_run_object_direct_render_reference_vs_arms_matched_exposure_and_residual.png",
+   "from": "figs/fig3_render_O_V0in.png",
+   "sha256": "07a89716ebe31e4e6dd70d08f5deb748774acaacc2e3cc0ce61d75f373a3b969"
+  },
+  {
+   "file": "glass_sphere_through_sphere_view_object_direct_render_reference_vs_arms_matched_exposure_and_residual.png",
+   "from": "figs/fig3_render_S_V0.png",
+   "sha256": "eef377ad2ca3d59b316f879b537f1c3e73a2564f06a3ed58be896ccf293cd659"
+  },
+  {
+   "file": "glass_sphere_ceiling_zoom_object_direct_render_reference_vs_arms_matched_exposure_and_residual.png",
+   "from": "figs/fig3_render_S_VCC.png",
+   "sha256": "dccd05f96cc656cbebd27d70d2f01a3c5dc2bd851c89017cff9c2bf89939362a"
+  },
+  {
+   "file": "glass_sphere_floor_caustic_zoom_object_direct_render_reference_vs_arms_matched_exposure_and_residual.png",
+   "from": "figs/fig3_render_S_VCS.png",
+   "sha256": "8d6e0c0dc427652a987955b4dbebce990001dfd144716118522085a00eb2a85e"
+  }
+ ],
+ "note": "Development runs (~/rest_rc121/dev) are not evidence. package121.py is presentation only. ~/rest_rc121/primary/post holds post-run descriptive outputs (V0in render, evaluation-path cost) that no decision reads.",
+ "index_html_sha256": "60fe4cd3a49b0c4bc2eb5141ca7299a001187d3d5fba2327af16271ce3577180",
+ "index_pdf_sha256": "8405975b2be597bc58c1e8796b4d35889d08639a899fec3888d9de01763ca56d"
+}

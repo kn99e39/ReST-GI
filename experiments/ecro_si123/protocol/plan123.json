@@ -1,0 +1,265 @@
+{
+ "workloads": {
+  "S128": [
+   "ZC",
+   "V0"
+  ],
+  "S129": [
+   "ZC",
+   "V0"
+  ],
+  "S130": [
+   "ZC",
+   "V0"
+  ],
+  "S131": [
+   "ZC",
+   "V0"
+  ],
+  "S132": [
+   "ZC",
+   "V0"
+  ],
+  "S133": [
+   "ZC",
+   "V0"
+  ],
+  "S134": [
+   "ZC",
+   "V0"
+  ],
+  "S135": [
+   "ZC",
+   "V0"
+  ],
+  "S136": [
+   "ZC",
+   "V0"
+  ],
+  "S137": [
+   "ZC",
+   "V0"
+  ],
+  "S138": [
+   "ZC",
+   "V0"
+  ],
+  "S139": [
+   "ZC",
+   "V0"
+  ],
+  "S140": [
+   "ZC",
+   "V0"
+  ],
+  "S141": [
+   "ZC",
+   "V0"
+  ],
+  "S142": [
+   "ZC",
+   "V0"
+  ],
+  "S143": [
+   "ZC",
+   "V0"
+  ],
+  "O128": [
+   "V0"
+  ],
+  "O129": [
+   "V0"
+  ],
+  "O130": [
+   "V0"
+  ],
+  "O131": [
+   "V0"
+  ],
+  "O132": [
+   "V0"
+  ],
+  "O133": [
+   "V0"
+  ],
+  "O134": [
+   "V0"
+  ],
+  "O135": [
+   "V0"
+  ],
+  "L128": [
+   "V0"
+  ],
+  "L129": [
+   "VTLL",
+   "V0"
+  ],
+  "L130": [
+   "VTLL",
+   "V0"
+  ],
+  "L131": [
+   "VTLL",
+   "V0"
+  ],
+  "L132": [
+   "VTLL",
+   "V0"
+  ],
+  "L133": [
+   "V0"
+  ],
+  "L134": [
+   "VTLL",
+   "V0"
+  ],
+  "L135": [
+   "VTLL",
+   "V0"
+  ],
+  "L136": [
+   "VTLL",
+   "V0"
+  ],
+  "L137": [
+   "VTLL",
+   "V0"
+  ],
+  "L138": [
+   "V0"
+  ],
+  "L139": [
+   "V0"
+  ],
+  "L140": [
+   "VTLL",
+   "V0"
+  ],
+  "L141": [
+   "VTLL",
+   "V0"
+  ],
+  "L142": [
+   "VTLL",
+   "V0"
+  ],
+  "L143": [
+   "V0"
+  ],
+  "L145": [
+   "VTLL"
+  ],
+  "L146": [
+   "VTLL"
+  ],
+  "L148": [
+   "VTLL"
+  ],
+  "L150": [
+   "VTLL"
+  ],
+  "L151": [
+   "VTLL"
+  ],
+  "L152": [
+   "VTLL"
+  ],
+  "L154": [
+   "VTLL"
+  ],
+  "L155": [
+   "VTLL"
+  ],
+  "L157": [
+   "VTLL"
+  ]
+ },
+ "families": {
+  "S": [
+   "S128",
+   "S129",
+   "S130",
+   "S131",
+   "S132",
+   "S133",
+   "S134",
+   "S135",
+   "S136",
+   "S137",
+   "S138",
+   "S139",
+   "S140",
+   "S141",
+   "S142",
+   "S143"
+  ],
+  "O": [
+   "O128",
+   "O129",
+   "O130",
+   "O131",
+   "O132",
+   "O133",
+   "O134",
+   "O135"
+  ],
+  "L": [
+   "L128",
+   "L129",
+   "L130",
+   "L131",
+   "L132",
+   "L133",
+   "L134",
+   "L135",
+   "L136",
+   "L137",
+   "L138",
+   "L139",
+   "L140",
+   "L141",
+   "L142",
+   "L143",
+   "L145",
+   "L146",
+   "L148",
+   "L150",
+   "L151",
+   "L152",
+   "L154",
+   "L155",
+   "L157"
+  ]
+ },
+ "spp": {
+  "S": 64,
+  "O": 64,
+  "L": 64,
+  "default": 64
+ },
+ "ndir": 65536,
+ "through_focal_lights": [
+  129,
+  130,
+  131,
+  132,
+  134,
+  135,
+  136,
+  137,
+  140,
+  141,
+  142,
+  145,
+  146,
+  148,
+  150,
+  151,
+  152,
+  154,
+  155,
+  157
+ ],
+ "note": "held-out C2 lights (WL119A C2 held-out set 128-159): sphere S 128-143 (views ZC, V0), opaque control O 128-135 (V0), lens L (the WL119B fixture lens with the same C2 light, WL121 held-out lens workloads): VTLL for the 20 lights whose through_focal ROI has >= 64 px at 256 px (geometry only: tracer_b through_floor / common_b.rois, dev123_roi.py, no transport), V0 for 128-143. Two independent camera seeds per pass, each with its own probe stream and incident-table replica. The lens fixture LZ (fixture light) was exposed in development (dev seeds) and is not part of the evidence."
+}

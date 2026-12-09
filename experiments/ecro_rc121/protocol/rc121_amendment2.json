@@ -1,0 +1,21 @@
+{
+ "amendment": 2,
+ "text": "WL121 Amendment 2 (2026-12-07, after the primary held-out LZ job stopped at light 11 with an empty focal ROI; before any LZ evidence; held-out S had completed and is unaffected): for 10 of the 32 held-out lights (indices 5, 11, 15, 16, 19, 21, 25, 28, 30, 31) the floor point of the light-to-lens-centre line lies outside the floor, so the floor-disc ROIs centred on it do not exist (the lens concentration falls on a wall). Floor-disc ROIs (floor_caustic, focal, annulus) are evaluated only for lights whose floor point lies inside the floor (eval121.roi_applies); LZ focal and LZ annulus are therefore pooled over 22 held-out lights, every other ROI and every read over all 32 (S and O: all ROIs 32). Estimands, arms, seeds, budgets, rules and thresholds are unchanged; the per-estimand light count is reported (table n_lights).",
+ "code_sha256": {
+  "geom121.py": "019b4e9cf9f7463de753b93679b31b31b4c0f3ba75c03a3df15f978dc3ee02f4",
+  "layout121.py": "332b19304b915d0d9a16ffd8d0a86c0e2ed16bce389d18253416094c315a2bd0",
+  "rep121.py": "6879b496bb2c6ac337486ef5bbe7829d9a304c276ac2746f2602d8cf9c2c23c9",
+  "eval121.py": "891f333e7cf62bc3fc2d64607ae61b04e8e78be7f44ed51497e322ca9e591831",
+  "jobs121.py": "63351d2a7693547654f0a5aa95d6511b37ab01bf95b5a452cf9d89eef657fb5f",
+  "test121.py": "212d0fe413fec801154e71cbd063141ef624b86446fc98149ea3993dd85ecf65",
+  "bench121.py": "7bd31f748c011918d27f516d2295b7056d180a93d0ce372eb84eef5cd26ded05",
+  "analyze121.py": "87a20589ad4ef76a7952952f83c8e58259e386d53ce44e102be74c9014b18aa9",
+  "verdicts121.py": "41e7bf32af5716bc293bcdc9aff4b9321852a0841bc32c1278e26dd73c62660b",
+  "chain121.sh": "c2f804cb58190f9c89ad55d9d61206230b6c367c6a7da25269f7bb6ef0576b4c",
+  "make_protocol121.py": "7b32643789099ae485e261d6dff6f00a6b5b520765e57a45773860e18581a8e0",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/lens_analytic_b.py": "87137f2218f2e84a83cac74ebf0502f6be2efd1565efe17bfe9f8322cfa417d7"
+ }
+}

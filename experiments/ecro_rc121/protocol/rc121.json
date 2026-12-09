@@ -1,0 +1,255 @@
+{
+ "batch": "WL121 relationship-centric transport representation, rapid feasibility",
+ "branch": "ecro_dielectric",
+ "objects": {
+  "S": [
+   "sphere",
+   "[0.0, 0.45, 0.0]",
+   "diel",
+   "('E', 'S', 'F')",
+   "F"
+  ],
+  "LZ": [
+   "lens",
+   "(0.45, 0.7, -0.6)",
+   "diel",
+   "('E', 'S', 'F')",
+   "F"
+  ],
+  "O": [
+   "sphere",
+   "[0.0, 0.45, 0.0]",
+   "opaque",
+   "('E1', 'S1')",
+   "S1"
+  ]
+ },
+ "rois": {
+  "S": [
+   "floor_caustic",
+   "floor_near",
+   "floor_far",
+   "walls",
+   "ceiling"
+  ],
+  "LZ": [
+   "focal",
+   "annulus",
+   "floor_rest",
+   "walls",
+   "ceiling"
+  ],
+  "O": [
+   "floor_near",
+   "floor_far",
+   "walls",
+   "ceiling"
+  ]
+ },
+ "concentrated": [
+  [
+   "LZ",
+   "annulus"
+  ],
+  [
+   "LZ",
+   "focal"
+  ],
+  [
+   "LZ",
+   "read_VTL"
+  ],
+  [
+   "S",
+   "floor_caustic"
+  ],
+  [
+   "S",
+   "read_V0"
+  ]
+ ],
+ "control": [
+  [
+   "O",
+   "ceiling"
+  ],
+  [
+   "O",
+   "floor_far"
+  ],
+  [
+   "O",
+   "floor_near"
+  ],
+  [
+   "O",
+   "walls"
+  ]
+ ],
+ "reads": {
+  "S": [
+   "V0",
+   128
+  ],
+  "LZ": [
+   "VTL",
+   128
+  ]
+ },
+ "renders": {
+  "S": [
+   "VCS",
+   "VCC",
+   "V0"
+  ],
+  "LZ": [
+   "VTL",
+   "VCL"
+  ],
+  "O": [
+   "V0"
+  ]
+ },
+ "render_res": 256,
+ "nq": 256,
+ "room_levels": [
+  1,
+  2,
+  4,
+  8
+ ],
+ "lights": {
+  "heldout": "common_d01.c2_lights()[128:160]",
+  "dev (development exposure only)": "c2_lights()[96:128] and FIX_LIGHT",
+  "fixture (renders, descriptive)": "FIX_LIGHT",
+  "dict (G_fit only)": "sample_lights(default_rng(1210601), 1536, FIX_SPHERE_C)"
+ },
+ "arms_and_sources (rep121 docstring)": "WL121: sources, the reference, the grid arm G, the relation arm C, the exact-correspondence arm O and the common evaluation.\n\nEvery arm produces a flux histogram on the room faces (geom121 bins); the estimand is its 1 cm disk average (irradiance), read at\ncontinuous query points (bin containing the point) and through the objects' exact correspondence for camera reads.\n\nSource information (all arms consume the SAME source rays of a light):\n  practical  ECRO's rule (tracer_d01.Ctx.source): PSRC = 16 fixed uniform points per object patch at layout E, 64 iid NEE samples of\n             the area light per point (uniform in the light's cone). Ray flux phi = L * Omega * cos / 64 * A_patch / 16.\n  dense      constructible dense NEE set (arm suffix _d): n uniform-area surface points over the whole object, one cone sample each; phi = L * Omega * cos * A / n.\n  G bins the rays (flux per input cell); C and O use each ray's surface point and direction.\n\nArms (all source-independent: nothing is fitted to a light except G_fit, which is fitted on dictionary lights only):\n  REF      exact first-object transport of 2 independent dense ray sets (halves A / B); its noise is removed by the debiased metric.\n  G        ECRO-compatible linear operator: input cell (patch x bin) -> room cells at a level (25 / 12.5 / 6.25 / 3.125 cm), built by\n           cell-uniform exact transport (uniform radiance over the cell: area x bin solid angle, cos-weighted); applied to the binned\n           source flux; read piecewise constant (the cell containing the point).\n  G*       oracle output grid (diagnostic): the reference's own cell average at a level (information limit of the room cells).\n  C        relation cloud: per (input cell, branch group, room face) one parent relation with a shared affine landing map J (weighted\n           least squares of the landing on dz) and a distributional response of KMIX Gaussian components (w_k, mu_k, Sigma_k), fitted by\n           weighted EM on the affine residuals; applied per source ray as KMIX Gaussian footprints of flux phi * w_k, mean mu_k + J dz,\n           covariance Sigma_k + J S J^T + sigma_min^2 I (S: the ray's share of its source stratum). Primary C: KMIX = 4.\n  C1       ablation: the same relations with one Gaussian (K = 1: mean, residual covariance).\n  C_bin    C fed only the binned source (one pseudo-ray per cell at dz = 0 with the cell-uniform covariance): isolates missing input.\n  O        exact correspondence per source ray (no stored relation): exact landing of every branch + finite-difference Jacobian,\n           footprint J S J^T + sigma_min^2 I.\n",
+ "estimands (eval121 docstring)": "WL121: workloads, light sets, ROIs, held-out query points, camera reads and the debiased metric (no renderer import).",
+ "read_camera": "Through-object read camera. S: the fixed V0 (WL119A). LZ: WL119B's VTL placed relative to the light (offset (0.035, -0.30,\n    0.035) from the light centre, aimed at the chief-ray foot, fov 40), so that through the lens it sees the light's focal region for\n    every light (by reciprocity only a camera near the light sees the lens-lit floor through the lens); identical to VTL for FIX_LIGHT.",
+ "arm naming": {
+  "C_<lv>_<s>": "primary candidate: relations with a KMIX-component mixture response",
+  "C1_<lv>_<s>": "ablation: one Gaussian per relation",
+  "Cb_<lv>_p": "C fed the binned (cell-uniform) source",
+  "G_<lv>_<room level>_<s>": "ECRO-compatible cell table",
+  "Gfit_<s>": "ridge table on ECRO input",
+  "Gstar_<room level>": "reference cell average (information limit of the room cells; diagnostic)",
+  "O_<s>": "exact per-ray correspondence (dielectric only)",
+  "<s>": "p = ECRO's practical NEE budget, d = dense constructible NEE set (2^20 rays)"
+ },
+ "development_changes_before_freeze (dev exposure: dev lights c2[96:128] + FIX_LIGHT only)": [
+  "primary C = KMIX = 4 Gaussian mixture per relation (weighted EM); K = 1 kept as ablation C1 (diffuse dev: K = 1 poor)",
+  "LZ through-lens read camera follows the light (read_camera); identical to WL119B VTL at FIX_LIGHT",
+  "dense source regime renamed _d (constructible NEE set, not an oracle field); H_SRC three-state",
+  "object job evaluates one input level at a time (LZ out of GPU memory with all levels resident)",
+  "deterministic torch algorithms + host CDF sampling (T6 failed on CUDA atomic accumulation order)",
+  "analytic 2x2 eig / Cholesky / inverse (cuSOLVER batched eigh failed at 3.8 M matrices)",
+  "C_bin splat gets the same total sample budget as C (its MC noise exceeded its error)",
+  "bootstrap seeds via crc32 (Python str hash is randomised per process)",
+  "T4 revised twice: a 2 mm single-ray criterion and then a single-ray Mahalanobis criterion replaced by a 64-ray near-axis bundle + population calibration (relations calibrated: median Mahalanobis 1.09 / 0.93; single lens ray 14.1)"
+ ],
+ "budget": {
+  "NREF": 67108864,
+  "NOR": 1048576,
+  "M": {
+   "E": 8192,
+   "S": 1024,
+   "F": 256,
+   "E1": 65536,
+   "S1": 8192
+  },
+  "NFP_P": 64,
+  "NFP_O": 8,
+  "G_LEVELS": {
+   "E": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "S": [
+    1,
+    4,
+    8
+   ],
+   "F": [
+    1,
+    4,
+    8
+   ],
+   "E1": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "S1": [
+    1,
+    4,
+    8
+   ]
+  },
+  "NDICT": 1536,
+  "NREF_DICT": 8388608,
+  "NOR_DICT": 1048576
+ },
+ "constants": {
+  "PSRC": 16,
+  "NEM": 64,
+  "SRC_POINT_SEED": 1211301,
+  "SIGMA_MIN": 0.001,
+  "R_DISK": 0.01,
+  "GROUPS_DIEL": 5,
+  "N_FIT_MIN": 16,
+  "W_MIN": 1e-06,
+  "KMIX": 4,
+  "EM_ITERS": 25,
+  "SIG_FLOOR": 2.5e-07,
+  "HB": 0.001953125,
+  "KMAX": 8,
+  "IOR": 1.5,
+  "FACE_RHO": [
+   0.5,
+   0.6,
+   0.3666666666666667,
+   0.3333333333333333,
+   0.6999999999999998
+  ]
+ },
+ "seeds": "eval121.seed121: 1211000000 + base(kind) * 10^6 + (crc32(key) mod 997) * 1000 + idx",
+ "rules": {
+  "TOL": 0.05,
+  "DIST_MARGIN": 0.02,
+  "MIN_WINS": 3,
+  "bootstrap": "cluster over the 32 held-out lights, 2000",
+  "text": {
+   "three_state": null,
+   "h_conc": "rows: per concentrated estimand dict(dlo, dhi, c_bytes, g_bytes) for C* - best G.\n    SUPPORTED     every estimand WIN (dhi < 0) and bytes(C*) <= bytes(best G) on every estimand.\n    CONDITIONAL   no LOSS (dlo > 0) and either every estimand WIN with the storage condition failing somewhere, or >= MIN_WINS WIN.\n    NOT_SUPPORTED otherwise (any LOSS, or fewer than MIN_WINS wins).",
+   "h_dist": "rows: per control estimand dict(dlo, dhi, c_state) for C*_O - best G_O.\n    SUPPORTED iff every estimand has dhi <= DIST_MARGIN or C* ADEQUATE; NOT_SUPPORTED iff some estimand has dlo > DIST_MARGIN and C*\n    is not ADEQUATE there; else INCONCLUSIVE.",
+   "h_src": "Constructible source information (brief Q4). Both source regimes are constructible NEE ray sets of the light at the object's\n    surface (no field after the object, no external higher-order tracing): 'p' = ECRO's own budget (16 points / patch x 64 emitter\n    samples; identical acquisition for G and C), 'd' = a dense set of 2^20 rays (acquisition cost reported).\n    SUPPORTED     H_CONC (practical) is SUPPORTED or CONDITIONAL (advantage at ECRO's acquisition budget).\n    CONDITIONAL   not at ECRO's budget, but H_CONC (dense) is SUPPORTED or CONDITIONAL (advantage needs more NEE rays).\n    NOT_SUPPORTED neither.",
+   "h_reloc": "Bottleneck relocation (brief Q5). By construction C reads no room grid, uses no oracle incident field when practical, and traces\n    nothing external at application. AVOIDED iff H_CONC (practical) is SUPPORTED / CONDITIONAL and on every concentrated estimand the\n    per-source state of C* (its ray list) is <= the per-source state of the best G (binned s + its room table); PARTIAL iff the\n    advantage holds but C*'s per-source state is larger somewhere; NOT_APPLICABLE iff there is no practical advantage.",
+   "material": "Brief Q1 (descriptive companion to the formulation): at the SAME input cells, C (relations + unbinned rays) vs G (cell table at\n    its best room level) and vs C_bin (the same relations fed the binned source). MATERIAL iff, on every concentrated estimand, both\n    C - G and C - C_bin have dhi < 0 at the primary level.",
+   "architecture": "Completion question (brief Q6).\n    STOPPED_INCONSISTENT  a contract test failed.\n    JUSTIFIED             conc SUPPORTED / CONDITIONAL, dist not NOT_SUPPORTED, src SUPPORTED, reloc AVOIDED or PARTIAL.\n    NOT_JUSTIFIED         conc NOT_SUPPORTED and src NOT_SUPPORTED (no advantage with either constructible source).\n    CONDITIONAL           otherwise (e.g. an advantage only with the dense source, or without distributed support)."
+  }
+ },
+ "code_sha256": {
+  "geom121.py": "019b4e9cf9f7463de753b93679b31b31b4c0f3ba75c03a3df15f978dc3ee02f4",
+  "layout121.py": "332b19304b915d0d9a16ffd8d0a86c0e2ed16bce389d18253416094c315a2bd0",
+  "rep121.py": "6879b496bb2c6ac337486ef5bbe7829d9a304c276ac2746f2602d8cf9c2c23c9",
+  "eval121.py": "ce8b3fcc2e37550f2ad7672f6ae06ece257d6aeec283765b0ce23a5942ffcdd9",
+  "jobs121.py": "fe59f048191be47a7dc25830cb81bae079c65567b6c9194256ec47db0ba327e5",
+  "test121.py": "212d0fe413fec801154e71cbd063141ef624b86446fc98149ea3993dd85ecf65",
+  "bench121.py": "7bd31f748c011918d27f516d2295b7056d180a93d0ce372eb84eef5cd26ded05",
+  "analyze121.py": "87a20589ad4ef76a7952952f83c8e58259e386d53ce44e102be74c9014b18aa9",
+  "verdicts121.py": "41e7bf32af5716bc293bcdc9aff4b9321852a0841bc32c1278e26dd73c62660b",
+  "chain121.sh": "c2f804cb58190f9c89ad55d9d61206230b6c367c6a7da25269f7bb6ef0576b4c",
+  "make_protocol121.py": "ee8b29a00c0337cd917d918ddc1318b2ceba9eca2e5993685f0cb316760dd650",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/lens_analytic_b.py": "87137f2218f2e84a83cac74ebf0502f6be2efd1565efe17bfe9f8322cfa417d7"
+ },
+ "presentation_sha256": {
+  "fig121.py": "5854e210bf91e61e4f996f3b3d0ad39d69cc9fe306e508e637c8bc6c661bfbc7"
+ }
+}

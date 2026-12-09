@@ -1,0 +1,87 @@
+{
+ "batch": "WL122 Stage B (composition), entered through the frozen Stage A gate (STAGE_A = PROCEED_TO_B, rung C11_2)",
+ "stage_a_result_known_at_this_freeze": "yes (Stage A verdicts were computed before Stage B was designed; Stage B design, rules and budgets are fixed here before any Stage B evidence)",
+ "design (stageb122 docstring)": "WL122 Stage B (composition), entered through the frozen Stage A gate (rung C11_2). Object: the glass sphere S. Two minimal\nmulti-event workloads, both outside the Stage A estimand family:\n\n  B1 (concentrated -> distributed): light -> S (exact smooth-dielectric split) -> first room hit y1 -> Lambert reflection at y1\n     (face albedo) -> second room hit y2.  Estimand: 1 cm disk-averaged irradiance of the y2 deposits.\n  B2 (distributed -> concentrated; the HIGH path family light -> diffuse -> glass -> room): light (sphere emitter) -> first room hit\n     y0 (rays that hit S first are excluded) -> Lambert reflection at y0 -> S (exact split) -> room hit y3. Estimand: y3 deposits.\n  Lambert rays from the room that hit S are excluded in B1 (another path family); in B2 only Lambert rays that hit S are kept. The\n  light sphere is not an occluder (WL121 convention).\n\nOperators (all oracle-projected from cell-uniform exact samples; no training; d = 0 is the cell-grid special case):\n  T_S   Stage A object operator (op122.construct; Stage A seeds and budgets): object-cell flux moments -> room irradiance moments.\n  T_rr  room -> room Lambert transfer: room irradiance moments b (level l_in, degree din; the room basis is orthonormal so b are the\n        expansion coefficients) -> room irradiance moments (level l_out, degree dout). K[n, m] = (A / Ns) sum rho chi_m(y) chi_n(y').\n  A_rs  room -> object-cell incident moments: c_m(i) = int_cell L cos p_m dA dw with L = rho E(y(s)) / pi, by cell-uniform samples\n        (cell measure = patch area x bin solid angle) traced backwards from the object surface to the room.\n  T_D1  directly projected composed B1 operator (object cell moments -> y2 moments; no intermediate projection), Stage A sampling\n        followed by one Lambert sample per exit branch.\n  T_D2  directly projected composed B2 operator (room moments of the direct light -> y3 moments; no projection on object cells).\nChains: B1  SEQ = T_rr . T_S (intermediate state: room moments at the rung's level);  DIR = T_D1.\n        B2  SEQ = T_S . A_rs (intermediate state: object-cell moments);  DIR = T_D2.\nGrid compositions: the same chains with d = 0 at input level lv in {E, S, F} and room level l (Stage A grid family).\nSources: B1 the practical object source of Stage A (encoded once; rays discarded); B2 the light's direct irradiance on the room, encoded\nfrom NSRC_B2 emitter rays into room moments (rays discarded). Every arm of a light consumes the same encoded source.\n",
+ "object": "S",
+ "rung (gated)": [
+  1,
+  1,
+  2
+ ],
+ "descriptive rung": [
+  2,
+  2,
+  2
+ ],
+ "grid family": {
+  "E": [
+   1,
+   2,
+   4,
+   8
+  ],
+  "S": [
+   1,
+   4,
+   8
+  ],
+  "F": [
+   1,
+   4,
+   8
+  ]
+ },
+ "budget": {
+  "NS_ROOM": 33554432,
+  "NS_ARS": 33554432,
+  "M_D1": 8192,
+  "NSRC_B2": 4194304,
+  "NREF_B1": 16777216,
+  "NREF_B2": 67108864
+ },
+ "lights": "held-out common_d01.c2_lights()[128:160] (Stage A queries: eval121.queries with the Stage A seeds)",
+ "seeds": "Stage A seeds for T_S and the practical source; stageb122.seedB for every Stage B operator, source and reference",
+ "rules": {
+  "module": "WL122 Stage B frozen decision rules (pure functions; written and frozen before any Stage B evidence).\n\nArms per scenario (B1 concentrated -> distributed, B2 distributed -> concentrated HIGH family; stageb122 docstring):\n  SEQ_C11_2   sequential application in coefficient space with the Stage B rung (gated)\n  DIR_C11_2   direct projection of the composed operator, same bases (no intermediate projection)\n  GSEQ_<lv>_<l>  grid composition (d = 0) at object input level lv and room level l (the matched-budget family)\n  SEQ_C22_2 / DIR_C22_2 / GDIR_<l>  descriptive\nBytes of an arm: the sum of the persistent bytes of its operators (int32 indices + float32 values).\nMatched-budget grid of an arm on an estimand: verdicts122.matched_grid over the GSEQ family with the arm's own bytes.\nWIN dhi < 0; LOSS dlo > 0 (paired cluster bootstrap over the held-out lights).\n",
+  "GATED": [
+   "ceiling",
+   "walls",
+   "floor_far",
+   "floor_near"
+  ],
+  "text": {
+   "h_comp": "rows: one arm vs its matched-budget grid composition on the GATED estimands of one scenario.\n    SUPPORTED every estimand WIN; CONDITIONAL no LOSS and >= half WIN; NOT_SUPPORTED otherwise.",
+   "h_inter": "Does the intermediate projection destroy the information? PRESERVED if the sequential coefficient composition keeps an\n    advantage (h_seq SUPPORTED / CONDITIONAL); DESTROYED if it does not while the directly projected composed operator does;\n    NO_INTRINSIC_ADVANTAGE if neither does.",
+   "stage_b": "COMPOSES if SEQ is SUPPORTED in both scenarios; CONDITIONAL if neither scenario is NOT_SUPPORTED; otherwise STOP with the\n    failing scenario(s) and their intermediate-projection label."
+  }
+ },
+ "tests": "WL122 Stage B contract tests (numeric criteria; written before any Stage B evidence).\n  python testb122.py <out json>\nTB1 T_rr projection exactness in expectation: a room irradiance field of degree 1 per level-2 cell, transported by T_rr (1,1,2),\n    equals an independent Monte-Carlo Lambert transport of that field (top-20 output cells rel L1 <= 0.05; total within 2 %).\nTB2 A_rs semantics: object-cell incident moments from A_rs (room level 2, degree 1 -> E cells, degree 1) equal the moments encoded\n    (op122.encode) from independent Lambert rays of the same room field that hit S (top-20 cells rel L1 <= 0.08, total within 2 %).\nTB3 composition energy accounting (d = 0, level 2): total output flux of SEQ, DIR and the physical reference agree within 3 % (B1\n    with the dense object source, B2 with the emitter source).\nTB4 zero input -> zero output for every Stage B operator kind; superposition of the generic application.\nTB5 determinism: two constructions of T_rr / A_rs / T_D1 / T_D2 with one seed are bitwise equal.",
+ "development_before_freeze (dev lights only)": [
+  "testb122 passes (TB1 0.023 / 1.000; TB2 0.040 / 0.981; TB3 B1 seq 1.026 dir 1.004, B2 seq 0.984 dir 1.010)",
+  "diagnostic of the TB2 total ratio (dev, no estimand): A_rs at input level E integrates the incident flux over the E direction bins, which are defined about the PATCH-CENTRE normal (layout121, as in Stage A), so at E part of the local outward hemisphere of a large curved patch lies in no bin: A_rs(E) total / forward-encoded total 0.979 / 0.983 (two seeds), at level S 0.996 / 1.000. Kept unchanged (it is the Stage A object-cell domain); it enters the measured SEQ - DIR intermediate-projection difference",
+  "one dev light at full scale for time / memory (development exposure: one dev light)"
+ ],
+ "code_sha256": {
+  "stageb122.py": "a1b114a07c5df33b7baec9cde26493d146fbe5be3dd37fd25c21b03efb56ead6",
+  "testb122.py": "4a3ea45bf028844f0865f7db121d0d171bd182204c6c8fcdc4d1c298d9a7219c",
+  "analyzeb122.py": "8ea56c7cee5f1d55eb547f044c887d16cd9a7e361650f5ec423b3e2e1c45bdb9",
+  "verdictsb122.py": "19ffd0f68cef22dc45237797b7ad8b665cf705bd336010c5419b052cb351b812",
+  "chainb122.sh": "fd7abb204deb15781b49c2fa306b9b0ab82f7937c21d1978d034e7096c6e90c0",
+  "make_protocolb122.py": "9a39d1519f0c3254a3993f3d73f63922a92c284919bc4a4345ea09eeca8aca2d",
+  "op122.py": "d68e5fd43a8fd7f84df8bd55566425921d2934f8103386f863c6c4bb09828c1c",
+  "jobs122.py": "7ac6c78bb214078e6a8c98efaef51a15c8bec2c4b03b50951c335ac648ce374b",
+  "analyze122.py": "d135304b529a5f3502a2374f4326dcf9b037a38ae92607b4369ce889987948ca",
+  "verdicts122.py": "18b546d029f2cb0e8a6ca89a0aab0e8346db884a07b5e6c6969408e0580c444b",
+  "../ecro_rc121/geom121.py": "019b4e9cf9f7463de753b93679b31b31b4c0f3ba75c03a3df15f978dc3ee02f4",
+  "../ecro_rc121/layout121.py": "332b19304b915d0d9a16ffd8d0a86c0e2ed16bce389d18253416094c315a2bd0",
+  "../ecro_rc121/rep121.py": "6879b496bb2c6ac337486ef5bbe7829d9a304c276ac2746f2602d8cf9c2c23c9",
+  "../ecro_rc121/eval121.py": "891f333e7cf62bc3fc2d64607ae61b04e8e78be7f44ed51497e322ca9e591831",
+  "../ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "../ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "../ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "../ecro_d01b/lens_analytic_b.py": "87137f2218f2e84a83cac74ebf0502f6be2efd1565efe17bfe9f8322cfa417d7"
+ },
+ "presentation_sha256": {
+  "figb122.py": "91c401e5fb034ed3d0bfc1f1b8611c196d9d480dc079fca3f040a704a30416e7"
+ }
+}

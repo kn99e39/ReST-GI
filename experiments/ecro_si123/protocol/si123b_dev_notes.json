@@ -1,0 +1,64 @@
+{
+ "scope": "development only: training light 0 (sphere S0 / opaque O0) and 1 (lens L1), development seeds (SI123_DEV=dev), development root results/si123/dev; no held-out light or Stage B evidence seen before the freeze",
+ "changes_before_freeze": [
+  "tracer123b first named its walk _walk_b, which overrides tracer_b.Ctx._walk_b used by camera_b (TypeError in the first test run); renamed _walk_sb",
+  "TB4 first required an EXC row sum >= 0.98 on every output slot and a 3-SE es / ec furnace test; the lens has one output slot at 0.968 (chains still inside the lens after MAXD carry tau 0 by the unchanged WL119B chain rule) and the development camera pass has one launch (no SE); TB4 now requires row sum = 1 - truncated fraction per slot (1e-6), mean row sum within 1e-3 of 1 and |es / ec - 1| <= 1e-3; jobs123b stores the truncated count per slot",
+  "the cost job gained a third encode timing (c16 only) so that ECRO and candidate source binning are timed separately",
+  "the sender re-draw first always ran its 16 tries; an early exit once every entry lane is accepted was added after the development timing (es arms 50-73 s each per pass); the re-draw streams after the exit differ, the estimator does not"
+ ],
+ "development_tests (before the changes above where marked)": {
+  "TB1": "pass: oracle sub-bin aggregation 1.8e-6 / 2.2e-6 relative, practical 6.7e-8 / 8.1e-8, EXC m16 -> m1 aggregation exact (<= 2.2e-16)",
+  "TB2": "pass: broadcast candidate = ECRO walk to <= 3e-10 (class 1 ec / es / ef), class 2 exact, fitted tables equal to 7e-16",
+  "TB3": "pass: affine identity <= 4.2e-7 (ec / es / ef)",
+  "TB4 (first criterion)": "fail only on the lens min row sum 0.968 (mean 0.99973, sphere 1.0000001); es / ec furnace -4e-8 (S) / 3.7e-5 (L); practical flux over 24 realisations 1.0058 +- 0.0066 (S; single-realisation SD 3.3 %) and 1.0012 +- 0.0017 (L; SD 0.85 %)",
+  "TB5": "pass: tables in the ECRO layout (2048 / 4608 slots), exit-face back-intersection 1.0 (S) / 0.99959 (L)"
+ },
+ "development_first_object (one light each; debiased bin metric)": {
+  "sphere S0": {
+   "c1": 0.483,
+   "d16": 0.282,
+   "p1": 0.489,
+   "pd16": 0.292
+  },
+  "lens L1": {
+   "c1": 0.474,
+   "d16": 0.097,
+   "p1": 0.478,
+   "pd16": 0.112
+  }
+ },
+ "development_probe_pass (S0 ZC, L1 VTLL, O0 V0; 2 seeds; 1 light per ROI, no CI)": {
+  "L_VTLL:through_focal HIGH": {
+   "e_A_X": 0.023,
+   "e_A_c1": 0.105,
+   "e_E_X": 0.067,
+   "e_E_c1": 0.136,
+   "e_E_cd16": 0.092,
+   "e_E_c16": 0.092,
+   "e_E_pd16": 0.094,
+   "e_F_c1": 0.134,
+   "e_F_pd16": 0.115,
+   "gid_E": 0.044,
+   "gp_E": 0.044,
+   "gf": 0.02,
+   "snd": 0.044
+  },
+  "S_ZC:floor_caustic HIGH": {
+   "e_E_X": 0.264,
+   "e_E_c1": 0.294,
+   "e_E_cd16": 0.294,
+   "e_E_c16": 0.278,
+   "gid_E": 0.0,
+   "g16_E": 0.016,
+   "snd": 0.0,
+   "note": "HIGH here is the class-2 component (Stage A: c2 0.47 vs c1 0.003), which the candidate does not change (class-2 HIGH excludes G_S)"
+  },
+  "O_V0 control": {
+   "gid_E floor_near": -0.004,
+   "gid_E receiver": 0.0
+  },
+  "sender re-draw exhaustion": 0.0,
+  "timing": "6 passes at 4 concurrent in 13.8 min before the early exit, peak 11.0 GB, GPU 42-46 %; after the early exit one L1 VTLL pass alone took 283 s (es arms 17-21 s each instead of 71-73 s); every variant total agreed with the earlier pass to <= 2.4e-4 relative (nondeterministic float accumulation; new re-draw streams for es)"
+ },
+ "primary_estimate": "about 3.5 h for the 152 probe passes at NPAR 4 (estimated from the single-pass time and the Stage A concurrency speed-up 3.5x); src / exc / cost a few minutes"
+}

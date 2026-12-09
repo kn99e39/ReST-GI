@@ -1,0 +1,32 @@
+{
+ "TB1_Trr_exact_in_expectation": {
+  "ok": true,
+  "top20_rel_l1": 0.022768389272374977,
+  "total_ratio": 0.9999287463463421
+ },
+ "TB2_Ars_semantics": {
+  "ok": true,
+  "top20_rel_l1": 0.0396101219954128,
+  "total_ratio": 0.9805264825941687
+ },
+ "TB3_composition_energy": {
+  "ok": true,
+  "B1_seq/ref": 1.0264507199689883,
+  "B1_dir/ref": 1.0040380232672224,
+  "B2_seq/ref": 0.9837167166151662,
+  "B2_dir/ref": 1.0100507657043174
+ },
+ "TB4_zero_superposition": {
+  "ok": true,
+  "zero_max": 0.0,
+  "superposition_rel": 7.881599545468605e-16
+ },
+ "TB5_deterministic": {
+  "ok": true,
+  "rr": true,
+  "d2": true,
+  "ars": true,
+  "d1": true
+ },
+ "all_ok": true
+}

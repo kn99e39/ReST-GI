@@ -1,0 +1,114 @@
+{
+ "T6_S_deterministic": {
+  "ok": true
+ },
+ "T1_S_zero": {
+  "ok": true
+ },
+ "T2_S_superposition": {
+  "ok": true,
+  "G_rel": 2.566525097330744e-16,
+  "splat_total_rel": 1.9343839762018835e-05
+ },
+ "T3_S_nonneg": {
+  "ok": true,
+  "min_w": 2.3687295563444186e-12,
+  "min_sig_eig": -2.220446049250313e-16,
+  "min_G": 8.85518979969311e-20
+ },
+ "T6_S_unchanged": {
+  "ok": true
+ },
+ "T4_S_concentrated": {
+  "ok": true,
+  "n_rays": 64,
+  "median_maha": 1.491486117600344,
+  "maha_q90": 4.157529252179684,
+  "median_landing_mm": 5.394641508159716,
+  "median_spread_cm": 0.43891016729092514,
+  "calib_median_maha": 1.0928569437919193,
+  "energy_dev": 2.220446049250313e-16
+ },
+ "T6_LZ_deterministic": {
+  "ok": true
+ },
+ "T1_LZ_zero": {
+  "ok": true
+ },
+ "T2_LZ_superposition": {
+  "ok": true,
+  "G_rel": 1.7557687107607802e-16,
+  "splat_total_rel": 4.473755791198613e-05
+ },
+ "T3_LZ_nonneg": {
+  "ok": true,
+  "min_w": 3.2407468720233527e-12,
+  "min_sig_eig": -1.1102230246251565e-16,
+  "min_G": 2.1341538657646807e-19
+ },
+ "T6_LZ_unchanged": {
+  "ok": true
+ },
+ "T4_LZ_concentrated": {
+  "ok": true,
+  "n_rays": 64,
+  "median_maha": 1.7252487413894302,
+  "maha_q90": 8.785223364786528,
+  "median_landing_mm": 5.089733196623876,
+  "median_spread_cm": 0.5135544535363268,
+  "calib_median_maha": 0.933293346742875,
+  "energy_dev": 2.220446049250313e-16
+ },
+ "T6_O_deterministic": {
+  "ok": true
+ },
+ "T1_O_zero": {
+  "ok": true
+ },
+ "T2_O_superposition": {
+  "ok": true,
+  "G_rel": 3.528146493500558e-16,
+  "splat_total_rel": 3.22442069918632e-06
+ },
+ "T3_O_nonneg": {
+  "ok": true,
+  "min_w": 1.072586651291438e-05,
+  "min_sig_eig": -6.938893903907228e-18,
+  "min_G": 1.648517861791097e-10
+ },
+ "T6_O_unchanged": {
+  "ok": true
+ },
+ "T5_O_distributed": {
+  "ok": true,
+  "faces": 4,
+  "weight": 0.4667479929745915,
+  "exact_cell": 0.468658447265625,
+  "exact_point": 0.4686298370361328,
+  "rel": 0.00407643199899623
+ },
+ "T7_lens_reference": {
+  "ok": true,
+  "flux": {
+   "numpy": 0.5304962015933445,
+   "numpy_se": 0.0011234422766439162,
+   "engine": 0.5289761476999512,
+   "engine_se": 8.14558078323347e-05,
+   "z": -1.3494899609963968
+  },
+  "cx": {
+   "numpy": 0.4500355924640814,
+   "numpy_se": 7.27374092508431e-05,
+   "engine": 0.4499765919716625,
+   "engine_se": 4.4329636877874745e-06,
+   "z": -0.8096414985704022
+  },
+  "cz": {
+   "numpy": -0.5999951446546492,
+   "numpy_se": 0.00010498695376667297,
+   "engine": -0.6000144385022299,
+   "engine_se": 1.0945631278685074e-05,
+   "z": -0.18278306458892393
+  }
+ }
+}

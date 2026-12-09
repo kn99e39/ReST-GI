@@ -1,6 +1,6 @@
 # Research Roadmap — Dynamic Learned Transport Reuse
 
-**Current as of:** 2026-12-08 (WL118D: BMW27 failure separated into target noise, loss bias, learnability and representation fidelity, Stage B stopped for an owner decision; WL118C: BMW27 training collapse attributed, one stabilisation candidate failed its short-run gate; 2026-12-07: dielectric line merged from branch `ecro_dielectric`, WL120 Phase 1 completed, its frozen gate not demonstrated). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
+**Current as of:** 2026-12-09 (WL118D: BMW27 failure separated into target noise, loss bias, learnability and representation fidelity, Stage B stopped for an owner decision; WL118C: BMW27 training collapse attributed, one stabilisation candidate failed its short-run gate; dielectric line merged from branch `ecro_dielectric` on 2026-12-07 and 2026-12-09: WL120 Phase 1 completed, its frozen gate not demonstrated; WL121 completed, frozen label CONDITIONAL; WL122 completed, frozen Stage B outcome STOP; WL123 completed, frozen Stage B outcome STOP_OUTPUT_DOMINANT; WL123A completed, completion class D; WL123B Stage A frozen). **Role:** milestone dependencies, current bounded scope and next decision gate. [Research objective](RESEARCH_CENTRIC_TOPIC.md), [architecture contracts and candidate status](Architecture.md), and [evaluation strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) have separate owners. Individual batches, their results, verdicts and amendments are recorded only in [docs/worklogs/](worklogs/).
 
 ## Current frontier
 
@@ -88,6 +88,65 @@ blockers are computational cost, external-field sufficiency with a compressed ma
 WL120: the experiment-local code (`experiments/ecro_d01`, `ecro_d01b`, `ecro_oc120`), protocols, worklogs, reviewer evidence
 (`evaluation/119A`, `119B`, `120`), the OCQ plan and these notes. The merge adopts nothing. It makes no ECRO integration and no LOW/HIGH
 change, and Phases 2 and 3 remain unauthorised.
+
+**Merge (owner instruction, 2026-12-09).** Branch `ecro_dielectric` was merged into `ecro_lr3_adapter` again. It carries WL121, WL122, WL123, WL123A and the WL123B Stage A freeze: experiment-local code (`experiments/ecro_rc121`, `ecro_cl122`, `ecro_si123`, `ecro_oi123a`, `ecro_sr123b`), protocols, worklogs, reviewer evidence (`evaluation/121`, `122`, `123`, `123A`) and the branch notes below. The merge adopts nothing and changes no shared code; WL123B is in progress on `ecro_dielectric`.
+
+**WL121 — relationship-centric transport representation, rapid feasibility (owner brief, 2026-12-07; regular batch; authorised).**
+Question: can one relationship-centric representation (transport correspondences, weights and distributional responses, instead of
+materialised discretised outgoing fields) express concentrated (smooth glass sphere, lens and through-lens) and distributed (one diffuse
+control) transport with a better quality-versus-cost than an ECRO-compatible grid, with source information accounted for? Fixed geometry,
+held-out sources and readout points; no ECRO integration, no LOW/HIGH change, no generator training, no successor.
+
+**Status (2026-12-07):** completed (freeze `8ae2b7e5`, Amendments 1–2; no stop rule fired). The frozen architecture label is
+**CONDITIONAL**: the concentrated-transport advantage is supported with constructible source information, while the distributed control
+is not supported under the same principle. Nothing is adopted; no integration or successor is authorised; the owner decides at this
+boundary. Results, scope and caveats: [WL121](worklogs/121_WORKLOG_RELATIONSHIP_CENTRIC_TRANSPORT_REPRESENTATION.md).
+
+**WL122 — continuous local transport operator, rapid feasibility (owner brief, 2026-12-07; regular batch; authorised; local RTX 5080 by
+owner placement).** Question: does a joint spatial-angular local basis on input cells with an oracle-projected coefficient operator
+(constant basis = the cell grid) represent sub-cell transport better than grid refinement at matched cost, with one contract for
+concentrated and distributed transport, with ECRO's practical source, and through composition without state growth? Fixed geometry,
+oracle projection, no generator training, no ECRO integration, no successor.
+
+**Status (2026-12-07):** completed (Stage A freeze `26b9e57c`, Stage B freeze `4a481985`; no amendment). Stage A: every capacity rung
+beats matched-byte grid refinement on the gated concentrated estimands under both source regimes, with no rung at adequate absolute
+quality. Stage B: concentrated → distributed composition NOT_SUPPORTED (no intrinsic advantage); distributed → concentrated (HIGH family)
+CONDITIONAL. Frozen outcome **STOP (B1: NO_INTRINSIC_ADVANTAGE)**. Nothing is adopted; no integration or successor is authorised; the
+owner decides at this boundary. Results, scope and caveats: [WL122](worklogs/122_WORKLOG_CONTINUOUS_LOCAL_TRANSPORT_OPERATOR.md).
+
+**Direction decision (owner, WL123 brief, 2026-12-07).** Dielectric work returns to the existing ECRO architecture. Major
+representation-replacement research is **temporarily suspended**. WL121 and WL122 are kept as historical exploratory representation
+studies, not as disproven architecture classes; all historical candidates and evidence are preserved.
+
+**WL123 — ECRO source information preservation (owner brief, 2026-12-07; regular batch; authorised).** Question: can ECRO preserve
+useful sub-cell source information at modest cost while keeping its learned transport, output state and readout? Stage A first
+attributes, on the actual ECRO transport target (HIGH, reflected incident fields), the error to binned source information, within-cell
+source information, output representation and operator fitting; Stage B (one compact source encoding with a minimal input-side
+adaptation; ideal utility, then bounded fitting) runs only if Stage A shows material source-side potential. Output representation is not
+expanded to compensate; no main-branch change, adoption or successor. **Completed 2026-12-08.** Stage A: PROCEED_B (material
+source-side potential only on the through-lens focal HIGH, recovered mainly by angular sub-bins). Stage B: frozen outcome
+**STOP_OUTPUT_DOMINANT**. With the object's sender table in the chain, an exact source still leaves 0.608 (through-lens focal HIGH) and
+0.426 (glass-sphere floor caustic HIGH) against the 0.05 tolerance. The one candidate (direct incident part at 16 angular sub-bins,
+8.5x input state, 5.5–6.8x EXC entries) gives a material gain of 0.066 that survives practical acquisition and fitted EXC tables, and
+leaves the class-2 caustic unchanged. Learned-generator behaviour is unmeasured. Nothing is adopted; no successor is authorised; the
+owner decides at this boundary. Results and scope:
+[WL123](worklogs/123_WORKLOG_ECRO_SOURCE_INFORMATION_PRESERVATION.md).
+
+**WL123A — ECRO output information preservation (owner brief, 2026-12-08; suffix batch of WL123; authorised).** Question: can
+the output-side transport information loss WL123 measured (object sender table and room readout) be resolved by a bounded modification
+of the existing ECRO representation, preserving its learned assets, with a practical quality-cost trade-off? Stage A attributes the
+loss (sender spatial / angular / joint resolution, receiver readout, interactions) with an exact source; Stage B applies the minimal
+ECRO-compatible refinement; Stage C (one additive sub-cell candidate consumed by the intermediate transport) only if B is insufficient
+and evidence supports it; Stage D checks practical source, EXC transmission, checkpoint preservation and cost for the best single
+candidate. WL123 tolerances kept. No new architecture, main-branch change, adoption or successor. **Completed 2026-12-09
+(completion class D).** Oracle level (exact source, exact local transport). Stage A: A_PARTIAL — the sphere floor-caustic loss is the
+object sender table, mainly spatial; the through-lens focal loss is the room readout plus the sender, mainly angular. Stage B:
+B_PARTIAL — selective two-tier output refinement reaches 0.027 through the lens at about 300x the ECRO output state (0.08 of uniform
+fine); on the sphere caustic it leaves 0.096, while the fine sender tier on every slot (4096x) reaches 0.033. Stage C: C_INSUFFICIENT —
+one first-order sub-slot term (4.6x state) halves the ECRO error (0.226 / 0.267) but is worse than the refinement and fails
+non-negativity in its class-1 sender part. Stage D was not reached; practical source, EXC and learned integration are unmeasured.
+Nothing is adopted; no successor is authorised; the owner decides at this boundary. Results and scope:
+[WL123A](worklogs/123A_WORKLOG_ECRO_OUTPUT_INFORMATION_PRESERVATION.md).
 
 ## Current decision boundary
 

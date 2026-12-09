@@ -1,0 +1,145 @@
+{
+ "batch": "WL123: ECRO Source Information Preservation",
+ "machine": "local RTX 5080 16 GB (driver 610.88), owner placement",
+ "code_commits": "Stage A freeze 9f52636e, amendments 1351280c / 14bc37d5 / 9759f6cf; Stage B freeze ab712240, amendments 377e48d9 / 2f50f098 (branch ecro_dielectric, not pushed)",
+ "raw_root": "results/si123/primary (worktree d01, gitignored)",
+ "figure_scripts": "experiments/ecro_si123/fig123.py, fig123b.py (presentation only), run with WL123_RES_SCALE=2.0667",
+ "residual_scale_all_render_figures": 2.0667,
+ "render_figure_index": {
+  "workloads": {
+   "S_ZC": "S128",
+   "S_V0": "S134",
+   "L_VTLL": "L132",
+   "L_V0": "L141"
+  },
+  "residual_p99_in_roi": {
+   "render_S_ZC.png": 0.629707274129614,
+   "render_S_V0.png": 0.039603956701854875,
+   "render_L_VTLL.png": 1.7568336263298985,
+   "render_L_V0.png": 0.035915660647636585
+  },
+  "residual_scale_all": 2.0667,
+  "stageB": {
+   "workloads": {
+    "S_ZC": "S128",
+    "S_V0": "S134",
+    "L_VTLL": "L132",
+    "L_V0": "L141"
+   },
+   "residual_p99_in_roi": {
+    "renderB_S_ZC.png": 0.683784482794193,
+    "renderB_S_V0.png": 0.041199408361377816,
+    "renderB_L_VTLL.png": 2.066698055565357,
+    "renderB_L_V0.png": 0.03768998996218821
+   },
+   "residual_scale_all": 2.0667
+  }
+ },
+ "review_copies": [
+  {
+   "file": "stageA_results_frozen_analysis.json",
+   "from": "results/si123/primary/A/stageA.json",
+   "sha256": "5840a7b6fdc22c6a40b646e9f1e162da89978cd41e1ee26d4aba7c87eea0c89e"
+  },
+  {
+   "file": "stageB_results_frozen_analysis.json",
+   "from": "results/si123/primary/B/stageB.json",
+   "sha256": "7f24839c6916e9357627440f89315f6b68f3a9d7da722132948db2f6b1986659"
+  },
+  {
+   "file": "stageB_cost_glass_sphere.json",
+   "from": "results/si123/primary/B/cost_S.json",
+   "sha256": "294f73eb9645ed2822ca176bc7ac77cb7714142e7f21c509f6a320b310c0546e"
+  },
+  {
+   "file": "stageB_cost_lens.json",
+   "from": "results/si123/primary/B/cost_L.json",
+   "sha256": "043ec12bcd7aa40d146eea81a449ed756bdc1dbf1251cd30a0e09d825af49cc1"
+  },
+  {
+   "file": "stageB_chain_status_local_5080.txt",
+   "from": "results/si123/primary/chainB.status",
+   "sha256": "e1096ec97671d049b31f76bf2223e2e0b880604a6ef8fb9f1f3d1eb827dd12b3"
+  },
+  {
+   "file": "protocol_stageA_si123.json",
+   "from": "experiments/ecro_si123/protocol/si123.json",
+   "sha256": "3e3fc4ab6d33972a283c77bf4d16bdd8aaf9c90303f0c410da19216f39d763eb"
+  },
+  {
+   "file": "protocol_stageB_si123b.json",
+   "from": "experiments/ecro_si123/protocol/si123b.json",
+   "sha256": "88e6e0094bb54b4ff74d3c5022a500de704da89f4b9b9d7652818075f94f81fd"
+  }
+ ],
+ "figures": [
+  {
+   "file": "stageA_HIGH_error_by_output_and_input_encoding_bars.png",
+   "from": "figs/stageA_attribution.png (fig123.py / fig123b.py)",
+   "sha256": "36e169f30186f580d82abd526376a44e153af133600f3a1a65e585cd9d8613da"
+  },
+  {
+   "file": "stageA_complete_image_error_by_output_and_input_encoding_bars.png",
+   "from": "figs/stageA_attribution_image.png (fig123.py / fig123b.py)",
+   "sha256": "3f926520743a0010c0d6d648a4d59b3e6ffc1db0d33d71f9c6b321944ea4b16b"
+  },
+  {
+   "file": "stageA_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figs/render_S_ZC.png (fig123.py / fig123b.py)",
+   "sha256": "705a732dad3a90f1060b0aa53b77d497316eff58191c7784fab0ef3cf4d80384"
+  },
+  {
+   "file": "stageA_glass_sphere_room_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figs/render_S_V0.png (fig123.py / fig123b.py)",
+   "sha256": "d881cdfc56a31c69f8973327766536afd8ef95c5efc8d7fd4f71e1311e42a576"
+  },
+  {
+   "file": "stageA_lens_through_lens_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figs/render_L_VTLL.png (fig123.py / fig123b.py)",
+   "sha256": "367df978808c4082bbaedb054024ea5970cd2c8d4d544250aee57e232a3cfbb7"
+  },
+  {
+   "file": "stageA_lens_room_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figs/render_L_V0.png (fig123.py / fig123b.py)",
+   "sha256": "b2f61a08a48f741ee153f509cb54bbf1cd15de08e1fceddb8396daeaa6a9985a"
+  },
+  {
+   "file": "stageB_HIGH_error_by_output_chain_and_input_bars.png",
+   "from": "figs/stageB_arms_high.png (fig123.py / fig123b.py)",
+   "sha256": "271c17cf4e56d447e734012a2ace8163e82f4c0bf9d96cc542fbecc617ee4532"
+  },
+  {
+   "file": "stageB_complete_image_error_by_output_chain_and_input_bars.png",
+   "from": "figs/stageB_arms_image.png (fig123.py / fig123b.py)",
+   "sha256": "15485533a24f07cd0fe78f1c0dd7eedb84fe3ff3c5670870dd12cda90c03bf4f"
+  },
+  {
+   "file": "stageB_first_object_direct_light_outgoing_table_error_bars.png",
+   "from": "figs/stageB_first_object.png (fig123.py / fig123b.py)",
+   "sha256": "10bdecce3ee2ce97fe361b987333120df6442fe4db2f99db893eb91640a97a7c"
+  },
+  {
+   "file": "stageB_glass_sphere_floor_caustic_zoom_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figs/renderB_S_ZC.png (fig123.py / fig123b.py)",
+   "sha256": "2549732ae6539582bace9a44124a1b2f3aafafd67ea339fcee159f18ca055a45"
+  },
+  {
+   "file": "stageB_glass_sphere_room_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figs/renderB_S_V0.png (fig123.py / fig123b.py)",
+   "sha256": "6837edb78cabecb5e06ba6e35bad409966ad361e79abed3d65041206770d92bb"
+  },
+  {
+   "file": "stageB_lens_through_lens_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figs/renderB_L_VTLL.png (fig123.py / fig123b.py)",
+   "sha256": "547e1af90e2ef065f0335b868184bc6e900543749dc5ab17d4ac552694c1aa6a"
+  },
+  {
+   "file": "stageB_lens_room_view_HIGH_render_reference_vs_arms_and_residual.png",
+   "from": "figs/renderB_L_V0.png (fig123.py / fig123b.py)",
+   "sha256": "3607bae366884a7fe893dff3ae95f60e95c7cdfa191b731f1fb7ef24eebda4e1"
+  }
+ ],
+ "note": "Presentation only; no decision reads this folder. Development runs are not evidence.",
+ "index_html_sha256": "c7a7e953c5ebf5087bb169ff5cbf15fb2d4a6c794e507d8d3937a152a2bea8c5",
+ "index_pdf_sha256": "b0177aabb4af8ef3e897f7ddc13736526b8377f3a1a73cad25b9274e722ee027"
+}
