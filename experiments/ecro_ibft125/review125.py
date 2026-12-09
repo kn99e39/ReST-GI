@@ -128,6 +128,42 @@ def boundaries(root,out):
          "Colors identify normal-dictionary indices · edit translates the sphere (9 cm, 0, −6 cm)",.81)
 
 
+def occluder_map(out):
+    """Visualize the analytic blocked/unblocked scene on one angular slice."""
+    import torch
+    from contracts125 import shadow
+    from state125 import decode,fit_boundary,moment,reconstruct,stencil
+
+    rng=torch.Generator().manual_seed(1255520)
+    q=torch.rand((32768,4),generator=rng,dtype=torch.float64)
+    line=(torch.arange(160,dtype=torch.float64)+.5)/160
+    v,u=torch.meshgrid(line,line,indexing="ij")
+    test=torch.stack((u.flatten(),v.flatten(),torch.full((len(u.flatten()),),.42),
+                      torch.full((len(v.flatten()),),.52)),1).double()
+    z=torch.zeros(len(q),dtype=torch.long)
+    zh=torch.zeros(len(test),dtype=torch.long)
+    w=.25+.75*q[:,2]
+    f,ax=plt.subplots(2,3,figsize=(8.7,6.9))
+    for i,x in enumerate((0.,.19)):
+        blocked=shadow(q,x)
+        boundary=fit_boundary(q[None],blocked.double()[None,:,None])
+        ids,a=stencil("ibft4",z,q,boundary)
+        beta=decode(moment(ids,a,(~blocked).double()*w,4),moment(ids,a,w,4))
+        h,b=stencil("ibft4",zh,test,boundary)
+        truth=~shadow(test,x)
+        pred=reconstruct(h,b,beta)
+        for j,(v_,color,limits) in enumerate(((truth,"Greys_r",(0,1)),(pred,"Greys_r",(0,1)),
+                                               (pred-truth.double(),"RdBu_r",(-1,1)))):
+            p=ax[i,j]
+            p.imshow(v_.reshape(160,160).numpy(),origin="lower",cmap=color,vmin=limits[0],vmax=limits[1])
+            p.set_axis_off()
+            if not i:
+                p.set_title(("Exact visibility","IBFT4 visibility","Signed error")[j])
+        ax[i,0].text(-.12,.5,("Original","Shifted")[i],rotation=90,ha="center",va="center",
+                     transform=ax[i,0].transAxes)
+    save(f,out/"controlled_occluder.png","Controlled sphere occlusion",
+         "One fixed direction · exact ray-sphere visibility against one geometry-fit plane per state",.86)
+
 def glossy_plot(root,out,glo):
     fig,ax=plt.subplots(1,2,figsize=(11,4.65),sharey=True)
     for a,key in zip(ax,glo):
@@ -276,7 +312,7 @@ def html_index(out,opt,rows):
     tables+=tbl("Integrated quality",("Seed","Arm","Near HIGH L1","R1L failures","WL115 gates"),qq)
     tables+=tbl("Synchronized execution",("Seed","Arm","State MiB","HIGH ms","Frame ms","Light update ms","Edit ms"),bb)
     names=("optical_stage_errors.png","LZ_physical.png","S_physical.png","O_physical.png","S_edit_physical.png",
-           "object_boundaries.png","glossy_sender_profile.png","learned_training.png","N5_W0_learned.png",
+           "object_boundaries.png","controlled_occluder.png","glossy_sender_profile.png","learned_training.png","N5_W0_learned.png",
            "N8_W0_learned.png","F4_W0_learned.png","near_floor_profile.png")
     figs="".join(f'<figure><img src="{k}" alt="{escape(k[:-4].replace("_"," "))}"></figure>' for k in names)
     links=" · ".join(f'<a href="{p.name}">{escape(p.stem)}</a>' for p in sorted(out.glob("*.json"))
@@ -323,6 +359,7 @@ def package(root,out):
     for k in opt:
         optical_images((precision_root if k=="LZ" and k in dense_opt else root)/"optical",out,k)
     boundaries(root,out)
+    occluder_map(out)
     glossy_plot(root,out,glo)
     training_plot(tr,out)
     for k in ("N5_W0","N8_W0","F4_W0"):
