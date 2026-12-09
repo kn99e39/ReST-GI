@@ -68,8 +68,9 @@ def observe(lr, q, pointers):
     normals = np.linalg.norm(T.rgb(direct.sh_frame.n) - T.rgb(si.sh_frame.n), axis=1)
     valid = (np.asarray(active) & (np.asarray(slot) == q["slot"]) & (offset <= 5e-6) &
              (predicted <= 5e-6) & (normals <= 1e-4) & (np.asarray(direct.prim_index) == np.asarray(si.prim_index)))
-    return dict(valid=valid, obj=np.asarray(obj), prim=np.asarray(si.prim_index), uv=T.rgb(mi.Vector3f(pi.prim_uv.x,
-                    pi.prim_uv.y, 0.))[:, :2], pos_error=predicted, normal_error=normals)
+    uv = np.column_stack((np.asarray(pi.prim_uv.x), np.asarray(pi.prim_uv.y)))
+    return dict(valid=valid, obj=np.asarray(obj), prim=np.asarray(si.prim_index), uv=uv,
+                pos_error=predicted, normal_error=normals)
 
 
 def preflight(lr, q, meta, observed, address, out, grid):
