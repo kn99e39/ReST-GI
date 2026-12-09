@@ -1,0 +1,45 @@
+
+{
+  "id": "ibft125_v1",
+  "baseline": "bdcf9184",
+  "hardware": "Local NVIDIA RTX 5080",
+  "arms": {
+    "native": "Original 64 angular bins on unchanged patch layout (matched learning includes the same residual head)",
+    "coarse": "16 parent angular domains with a single scalar coefficient, oracle control",
+    "refined": "16 parent domains, 8 regular discrete children per domain, upper budget bracket for physical operators",
+    "fixed": "Same four positive nodes with a fixed elevation split at 0.5, no fitted boundary",
+    "ibft2": "Two positive indicators with a geometry-fitted oblique plane",
+    "ibft4": "Two positive linear hats on each side of a geometry-fitted oblique plane"
+  },
+  "physics": {
+    "workloads": ["S","LZ","O","S_edit"],
+    "glossy": ["E2_T0","E2_T1"],
+    "point_measure": "Object area x solid angle times true-normal cosine. Room area and cosine-sampled Lambert transport. Deterministic smooth-dielectric pushforward uses original Fresnel split and depth.",
+    "optical_diameter": "1 cm radius disk reporting as in WL121/WL122; a sufficiently sampled 384-grid raster approximates the disk. The original target image 0.05 dielectric HIGH threshold is scored here as a component screen only. The implemented B1 family is not full-camera dielectric HIGH.",
+    "seeds": "Independent geometry-fit, operator and held-quadrature sites; archive WL121 fixture light plus first two registered held lights with the concentrated floor ROI; independent physical replicas per light.",
+    "res": 384, "reference": 4194304, "source": 524288, "object": 512, "room": 48,
+    "relative_rule": "On each S and LZ: at least 10% median first-stage relative L1 improvement over the original scalar angular representation and the fixed-boundary control in the historical concentrated ROI, then at least 10% retained at second stage on all-surface relative L1, at no more than 105% of original complete resident cost. Both stages require split noise materially below the tested gain. Also report the refined upper-budget bracket, signed cross-energy and every independent light.",
+    "absolute_component_screen": "0.05 relative L1 only if split reference supports this precision. Report the historical dielectric full HIGH gate as unmeasured on the component paths."
+  },
+  "learning": {
+    "seeds": [1,2], "train": 32, "val": 8, "lights": 2,
+    "train_draws": 24, "val_draws": 64, "sample_sender_rays": 65536,
+    "min_steps": 2048, "max_steps": 4096, "block": 16, "interval": 512,
+    "convergence": "All arms improve weighted holdout composite by less than 1% over the last two checkpoints compared with the prior two, after minimum exposure. At cap record optimization unresolved for materially changing arms.",
+    "source_owner": "Original point-source importance samples. Native flux reduction remains for Q/P. Functional moments independently drive c/a and the new C_G projection.",
+    "anchor": "CAR1 and CAR2 from WL115, rank-16 and original geometry token, Q/P and final CAR kernels frozen. Geometry-only positive residual local c and a trained for the original, fixed-boundary and both adaptive arms.",
+    "compatibility": "Exact geometry-only basis and current scene rays on original relation quadrature. Direct sender at fixed physical hits, receiver moment actions, and archived event-3 targets. Paired full-depth images use the original LOW."
+  },
+  "camera": {
+    "res": 512, "spp": 4096, "b": 64,
+    "views": ["F4_W0","N5_W0","N5_W2","N6_W0","N7_W0","N8_W0","SEQ_E_fresh_0_W0","SEQ_E_fresh_2_W0","SEQ_E_fresh_5_W0","SEQ_E_fresh_7_W0"],
+    "relative_rule": "Both seeds and every contact-valid view: near HIGH paired relative L1 at most 1.05x matched native plus 0.002, same check against historical anchor as replacement control, opaque control at most 1.10x plus 0.002, and no more than max(5,5%) added R1L failing windows. R5 uses historical same-seed B1/B2 for absolute qualification.",
+    "absolute_rule": "The inherited 3% WL115 combined gate with unchanged masks and thresholds. Explicit own-path receiver and physical sender counterfactuals are descriptive."
+  },
+  "execution": {
+    "res": 256, "spp": 64, "repetitions": 5,
+    "rule": "At least 10% improvement in logical state, peak or one complete lifecycle in both seeds, with no more than 10% regression in warm frame, source-to-frame and edit-to-frame medians. Report against both historical CAR and matched native CSR data."
+  },
+  "linear_tolerance": 0.000005,
+  "zero_max": 0
+}
