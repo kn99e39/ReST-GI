@@ -1,0 +1,1694 @@
+{
+ "protocol": "fsr124_v1",
+ "commit": "2804ecebeefd4c6d6636932274c91c2bf47f9ff5",
+ "protocol_sha256": "2ef83fecc8c9eb80a8a0412bf80ae65f783eb04472c37005098a4ac6ef897786",
+ "hardware": "NVIDIA GeForce RTX 5080",
+ "driver": "610.88",
+ "platform": "Windows-10-10.0.26300-SP0",
+ "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+ "torch": "2.8.0+cu128",
+ "cuda": "12.8",
+ "mitsuba": "3.5.1",
+ "drjit": "0.4.6",
+ "inputs": {
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\gbuffer_F4_W0.npz": "94225c7b98d356b97f672488680fdf3b36d7fe5ca77770efd597c688f6c9129f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\gbuffer_F4_W1.npz": "22b065f918c39b57afe792c3cbd2658e4c90b36c68a29e37a0f20624b74ec676",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\gbuffer_F4_W2.npz": "99d7a119403d726e8a79e0d1c48fb6d7f08ea3d079090d584e07512b15599914",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\stream_F4_W0_0.npz": "372c4130890bc6bc285ee80eb32efc4d7458b93da25a3b3a290ef5ef4afa34f2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\stream_F4_W0_1.npz": "d4a2d3773c01dd4c4ea0bb003c181e7d365f296887525572e1ddba1346ceb52f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\stream_F4_W1_0.npz": "1b8d8b2c3554b7dd29229c76da77a40b664bf01e939c8b708ab4f291b4eb6435",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\stream_F4_W1_1.npz": "aeb2d608315f620144d63e47eea8f1a32ea3a22d30be439571b3318822450939",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\stream_F4_W2_0.npz": "6fc271d7d3b0dcde69aff6632bf3c2867aaf5a0c83f6fd45d1d6bf1a21aa4e7c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\stream_F4_W2_1.npz": "5862aeaac242e075bbc19e531a49c8aee8e553c703e7353efb760714069fb847",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\tables\\oracle_F4_r0.npz": "a094e23106a7030446caf6c25bd3e95b20cd2b8ba6e0931727e005436603d763",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB\\tables\\oracle_F4_r1.npz": "569053423ecf566126fbc03f681015484634dd9caa251d0bb87a4c535a1a6862",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00000.npz": "cfbe8b98e362b25dd9203b66bb677cafaae41045bda03e83428cfb18929e9d2d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00001.npz": "12b2096494816bebdc9b85cc39625d7283f75b8dfc1c6e03a08a96e586517580",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00002.npz": "c53b1254111ae705f0233439a32865b7d8897702296c50220827000183ec6e10",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00003.npz": "124eee9953812f914bdd7cdc505faabdb13b286df61596f1d5cef4b15803ab27",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00004.npz": "a2ea85bcd7a3d12392bcdf508605e7865335046f22a05572ed2a2dc71b6f5cb7",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00005.npz": "d16caffd1f6a692f60b535b28160c3b108f937a93b0e5fdd3acc6f02dd3591ca",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00006.npz": "020cf6c33e32bc4c3333a805be297a9663412cc36ea4e534dbe29fa00cc146d6",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00007.npz": "349dc56d6d7c44d8ecbbdc512d63c7090377ca865a01db57881ac23dd011169a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00008.npz": "564469c2f924d1740dea386e8af0d3dfab6543659e5ebb4d5c662629218f329d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00009.npz": "81873f391c42bebfadcd7b9a6d580da967d96b1ad690ebebff47f22b491d02e3",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00010.npz": "f2ff9f806091ede9a2b793258dcf0539c84001a865b5ddb47751711ed340e3d4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00011.npz": "21862d18437d2befda1de302db9a1386fc6a82952d6f04278de16d0c08454dcf",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00012.npz": "602c5b1d99b408070b3b71af7dc90cea16e16f11992061e8bf2caf1c823d9257",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00013.npz": "22b1ab9c8a1dab96fc5bd2dbb96de25b2743dc32c548ad38f064af9683bf0f0d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00014.npz": "ffd937527bafe4afe7083953781cd5f73a7cc4592a438f2307ae40cd499ced43",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00015.npz": "43ac3f4ff51da4d65aa3623ce3279d40847c47f83e05890fb19603028ced7dc8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00016.npz": "55b0b55003b8d04530eb44885819dd56d57e9e871869333ae4e10f58d07c40eb",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00017.npz": "cf66dd51b5af3db6147f8802694e9583a72f87a99830d4cac87968121358bdcf",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00018.npz": "663b381040dc276aae30f8a1c97ff4a546817f3438c31ef136df3e57b1a6cbfc",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00019.npz": "221d9e752c77499078e4eeb432be16520a4992f2cdfc0e49921ae0059b0ae59d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00020.npz": "288e6b5db30faa11377793bcaa39bf50d9f2680bcdd522e141bb0732de33aa9f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00021.npz": "8b3460901601523a84a992d1616e719775d46453d11b6ea4ca75d6aa9ce14031",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00022.npz": "4b941cfb7610ab516a52b395b4513a37c4b55531f7bd7e0bb01136123e2517ab",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00023.npz": "a6fec2fb77307c7c2727fc7bedc0d5ca63fd72fb62726e3796159b9eb27d9b13",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00024.npz": "0f7487a0401e914620665b70b050339c9a98e7c24b77160476991973a1780b8f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00025.npz": "52253b79a4cc6118790116719e781aafc92883e5a36ac8122b503b86e131065e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00026.npz": "b9c11f17731479abfe6d799c231bbcc0c7c7d8184402d6f769b98bf9d039bc07",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00027.npz": "fb3d5c27252ee8dc00c0b77e705200fcd6518d8c5518929a59888d1a62dfa530",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00028.npz": "dcf4a84c4970cd23d12f2d1316ff7b9ff1a73b5bc6125b0eb6dafbfcfaca7227",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00029.npz": "22ed39beb0025c7553e4807476837a31497a1fd0b8afaab9789d04af6014e14d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00030.npz": "cf9495a74d2f6893cedf5d7476b15150f1b4cc566145cb722c8f42e249adca32",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00031.npz": "4c2a94acd4d30fe78fab8b34e49a629d3a4f3ef396de9288ded8fa19eb609cb9",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00032.npz": "5da4da51bec2b93092390272d33c4cbf2e11c390ed4febe5d2e1f21c0d7828d7",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00033.npz": "0dda6aab65966b196963911fb9c5d73044137d8f4f14f939df70b1f124f0b1a4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00034.npz": "8db001761a8af4a227936dba9cb7406f9b2a4782f290ecca90ab34038497bc8c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00035.npz": "2555398bfbcc32e2c90bd3a04021928da8f4ec15c181756c56cdce96bac6c872",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00036.npz": "2d6b7a9018c5f48023fec84b3d22bfddbdbaf9355feaf6dcb0e93bc4c89c3ab4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00037.npz": "aa02ce6108cdd421e2be269cce0a18c4281777f90e1ec85291a63ff3602d5b5c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00038.npz": "d38672dfffb87f9deaae675df48b868a31985b5ab32ac93cb76cc10626aac3a6",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00039.npz": "54323d0fbb4610e39421fc99ad17f82a0ea5975240f3139dde0b938bda3bfef1",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00040.npz": "ca785d814dad3bc9cd17c3b7fad5a0009ed48e7fbb39cdc47a4dee1874d819bf",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00041.npz": "8e858897d12c660a5081b3b2ab309040ca38665255382639cac2dce20d0ce14f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00042.npz": "2738d11107efa8c0ebfb0b0d20d9abe57db5bd9f7e548863d9db1944ee646606",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00043.npz": "b400b039d614c6dee3336becbfda15a0f66517e069cdddacd01b9b52a5771409",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00044.npz": "fb083b747ab16aeea8b1c08b8e209f6f23ead440b19c5fd4a8b721169e8912cc",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00045.npz": "c9a52769ade8fee9cb7f8d22b3ee2eae6a34498ba32df35ea127624a3fb08ee9",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00046.npz": "43443ca7c1f3a120b32a47fdee8c4a1eaf016392cbb03aa7bf6a5eb6682810f1",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00047.npz": "e726dc05d9d910d3562ead7ec474a82d197335367aa4f4554ca9717df33966d1",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00048.npz": "245f9b285bae0b1399b8014a1259ba09e680c5653f9ff2c4a0319f068ba571fc",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00049.npz": "b9ea02a39972a8667081aaa852e280df755a99e4a1b664e45ea24ab356c2555f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00050.npz": "8a591b74178fd0f8496ed623c2a92abebf8f009f0d7b590c083e942a1a069123",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00051.npz": "ad34a028f3134fe065fff3d1da457cb959fe6d28b30f168da2d35c7e48c6b2d6",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00052.npz": "1ac8b8dba23702403ea378f907808fa578214f08a14d0475f5d10fbb1c9b80fe",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00053.npz": "80bd6a2205a9e7cf7ec50aac6df3b27c840688c2fe2950593124d32fdc39b08f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00054.npz": "1d3c0d3d85cf295283c9d46a34df130d926125219280a5a5b1162b3161fe28ce",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00055.npz": "355ed4425a7651a3794d4ae89f2c4073ecbc03ee104e0f091e365fa82138a5b4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00056.npz": "0de99693205e9e8e85c613ee32cc0feee67f97bfadf1efcb7e0325dfc97b0e58",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00057.npz": "d35ce4bef8b94afb38760831c52aaee822bddca88b6bce681cd2b16b8f6f33e3",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00058.npz": "4c4285cde15796ed09987e5c5cffdfed458d87fac2da89baebfa26f8db2b5dea",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00059.npz": "7c002f4d2ddddd9e3c0cbd96a1de927710dc55dad6949542a4ee458b9b851f19",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00060.npz": "0d42120767ef70d6085b7874baf0cae4fdfefed02e4e7e2ee0d0dbf9b224740e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00061.npz": "26096d01a74efec1f6ddc588d6b8c4e03db7c757dbd8d1549e3a63499c48e659",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00062.npz": "4c139ff980e0fbdb0ff707f8eb6e2c720ae0ff663f759972456504963c6a1ecb",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00063.npz": "e43232c2ca28eaf76593a5a14ff14b240b3121c4cb79aa5bd6e91b1e28e7e718",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00064.npz": "6f9c297b2d9ac32b284dd519cde6adf4d46b0fae4d49ceec3849d8210a1b08ea",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00065.npz": "f8f36876c6857f82fbd01608c5055e9c3e135631afcc07cb155e2653b9ef2151",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00066.npz": "89faaa93dbfb3c544aa5f68b1195bacd610756ccb3a9ccca1c3ed711316cc337",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00067.npz": "e8b5c946a3cfde424589b68cf36dee595d13abb3eec1cab49289b6cda10ab0c3",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00068.npz": "1b7398954094243a4d9d63d56c6dcfdbc7ece0ece7dd9b977934bfbf56193734",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00069.npz": "8d36ae92e361f22400f325817848d2dbba37c5f9d69a5f5f34f5c9d81daec601",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00070.npz": "76140cf3e7ee6825b7c1933bba942581bfd0a03f363d7e6bef8501bfdcb9eb7b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00071.npz": "0d7ef6d6d36babd38b3f21ea279aa2f302fe2782bf527cc625f1ed37c7a82d77",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00072.npz": "a2f26e16f2971d9d4aee0b495f98367a1bd5faa1a52d5260cfb1f887a3e58501",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00073.npz": "7d9d406733ed6695962943488c995837229b380a0c7cd82d0fa6dd0330dc8cbe",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00074.npz": "9ccd033d196933a3f6416b6efc9d08097e97365fa87f92740588e523e5e69f82",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00075.npz": "d8ff1e5b524abb008ec64182c42f1994aecb3c3d88a28ba708ac9869efcacdcb",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00076.npz": "8c0b93cd390b8ff705e2ecfe28af58059853d0e2295a159af816c443a949c9f4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00077.npz": "9673a0e89cd0980dcd4956c784c98f57e5657c6d5dff9ef6940541ead63ed29d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00078.npz": "3b1e510cd0e6ac82d543bcc1e6ff59f9b215c7c23e2c4cd0f1a73cf4fbe85a5d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00079.npz": "6b13bea346b4dc658506319140e01cc57fb95c431d59f7d1b5a58e1dd8ab1d2d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00080.npz": "2529c73b10ee4e41c0f1086b7ab2d20cb04e5f9767da2ae9abaa891e3c0aed3f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00081.npz": "f15f0576e69e48add91e5f4ad25b0c4320037bf11f79849e66cc85f6ed8c738b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00082.npz": "4e524a131711f65c28579fd4a30c4564c60ea86c5ba15a571fb291cab76bacdb",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00083.npz": "b7260e3d2917f2472451bfcce0bed5e8752e354cc5df560f5acda20fede5978e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00084.npz": "e284b4581abe2eab471ee53490ef209c1e56af20ac9579e1b91f40e62cd62cd7",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00085.npz": "8c929c6ff453cb90d4eb9809dc2badf7fe517c8331ff113df11a83b7dcd7c855",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00086.npz": "460a51e9adb805e29d8cfac518eeb68d361c15a28caac90ec5c0d5f805cabbac",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00087.npz": "e6274fceb5e945901f891e247534e7b1f5d1ee7355be635f014a13ac71e415f1",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00088.npz": "5a5903ba408b13df188258c24c15f532d2d459551c9878bfe43995dee5b571cc",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00089.npz": "ea014ba98b9d51e9da82b2e26569ce3e0a72076421b394f349a2162c0ef6ba69",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00090.npz": "1dd94757d50f6498b81327c9dec0f4a0bc40589eefc15c3b781e3cc8c39429de",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00091.npz": "45240e8f04c15c154fbba759905850ec99ee8035be47b23c5ed5dc0458f85f2d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00092.npz": "e639553cd84b192ed3e85222ca4da8e9243a9cb68cbc7695b9bc4f1dcbb2355d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00093.npz": "a56ad3ace9072f321ec8006c8263e0f35ed9ea6688f58b5fa487f13f249123f1",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00094.npz": "2cb7a13f926749621a0bf437638fabf9be302bb364f0c22d7c2e8df2c005d347",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\train\\g00095.npz": "fcd7da78ef66a12ca7e07645ecc3aeab501ab683232ee1825476fe4192e04fd6",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00000.npz": "8a6965414c5ec93af324702fbb867b9b72d0430f7cbb8f3cd5ee727b7dd8952e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00001.npz": "20c45e00c7bf6b9b01c6befd78180b0806146988f9b74e3dd5ceaa1b179a68a0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00002.npz": "1e83cea8211b89699e7e23c11dfe3bff105757fdfe5796f035f73e1f10f2dac0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00003.npz": "5ae7a1eaceba70807f6438cc621ea1d18cd67af4dfe2f91816ac3e205d402548",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00004.npz": "3d270a20a1f589d1053af1c70e251cdec3250d0788311760a6605df1e7e6e099",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00005.npz": "2c4c1870aacdfede8620059ab174e34ab72af9a07296451fd4a39d3a2ee4699d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00006.npz": "200a5a8346ea80daf0ad53ef2f259b38a0de327091c41c3c00f68fad75483991",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00007.npz": "765a7dc06d10c3fa48e41fe4fe5c981c7488806f868bd8575fc7e065ecf8b31e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00008.npz": "063ca771bf8bf1fb6f7bf665bab9e027ef99549fa8c50c34928547def745d6c9",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00009.npz": "c9227bc8cd9f61f7d5ceaf679a3415950420c2e318a000924302059354869643",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00010.npz": "cabd01b4abaceb973742d25eab9e3f5320ce81d21babf9090c9929a168b2feaa",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00011.npz": "7516e6aa8a571763fde88c53b1419d9e09e1b8e5bab4cd09bcc0ccad054c4f03",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00012.npz": "7fe45bbf0ec2d6f6015b153c9551e044eb500a2e28687cd4d3307363e5ef3464",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00013.npz": "e369ce390244a760ca5e10946fd7b55005459a189ae200cd3baa5f26ef613e91",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00014.npz": "fa6e0f82752dfb3611d78c0b9343e095b23b078bd1280b3255098ab74b470106",
+  "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageC\\data\\val\\g00015.npz": "67d7cce1b3e0cff52a95a4ae2807937043ab8ea55110d769e50a19ed9159f23a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N5_W0.npz": "699e9b0af08a1fd7858432566f2d19b5cd7a1286496fb7b164393e903b6ecdff",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N5_W2.npz": "f9df610bb64509c32e9b000748299d43eb7e08101fed93781d785843b60db907",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N6_W0.npz": "270d0204d884ef5c8bfd7b57db031aa952b114a93f69120c3ea9ea0af5bb45e3",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N6_W2.npz": "2e7b58850db02a6a1c081075b41e789e0ae7ba47fea5d72f46cc612c066675f8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N7_W0.npz": "6245ed4b11d199efa36bebd22bceb4253eeaa6cbeb69016536fb642f0934973b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N7_W2.npz": "8b3f634ff1f7f05ac592f031f70700d48c03507fea7268f26b9bd8b57f7db020",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N8_W0.npz": "d6a7ffcaa93df81fc6ffe60604e2a4901cb34233798359d5ddc60bd5a76b16ab",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_N8_W2.npz": "bdb0e035221ab9439ce5caf9b2a50ce0ec402ba23b7ff237ad26cabb1a03330d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_SEQ_E_fresh_0_W0.npz": "009db84b9cf298287fa41b57decc2b5bf5ff79ac7b9243421c1fa3d572a9f603",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_SEQ_E_fresh_1_W0.npz": "4fbcdf7abf9f060d8b593f177b48a6277f9cd06476cd71984d08bc881e0839a6",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_SEQ_E_fresh_2_W0.npz": "87d6d740092d250780e638c51e894319663877ca01b71dbcb7859c2bcb779559",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_SEQ_E_fresh_3_W0.npz": "49188ece03143ebff10507fe771f64e38a7d8cf0651aa451398ca9e46f9a2cfb",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_SEQ_E_fresh_4_W0.npz": "150224111e3f967cf7bc59c97928361f1f6a9bc6301919267f248a2d0c6868d5",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_SEQ_E_fresh_5_W0.npz": "c03b42df294d949fe9714e1866f7d4524ed5ad7e06dfbcb5e0c4f39629652b5c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_SEQ_E_fresh_6_W0.npz": "87d6d740092d250780e638c51e894319663877ca01b71dbcb7859c2bcb779559",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\gbuffer_SEQ_E_fresh_7_W0.npz": "009db84b9cf298287fa41b57decc2b5bf5ff79ac7b9243421c1fa3d572a9f603",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N5_W0_0.npz": "131dd3f8a87334fb2352a8507c9ed5576a3ecc47dcf6e704a7c8c63c40909dd4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N5_W0_1.npz": "576ff3cc53a04cfdacf75bf4c717da238db07385d8cd55e4a635b7b1e0cfebd2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N5_W2_0.npz": "5311131112541f136f2bfc1650c86b51361aa8ec04c4ffddaf88b6b1fc5a50ab",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N5_W2_1.npz": "3d2b0449e91da297b8566cc007469f6dda28ed688cb63bacc00a248d156cc48e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N6_W0_0.npz": "ca8038b35c26fe78e8384a75f9c1fbfa395276988601220d46afee2936c57f0f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N6_W0_1.npz": "3ff10e9c6484485e48bd81683b333c8a62672bbbdd7ae22e265b338dafc984b2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N6_W2_0.npz": "4a5bdb7952f5d13a88ca5ce1196dc243fa4b2a57d6e2f3c186c151e532554bf4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N6_W2_1.npz": "2117feec95ec79aed747c33f78fabeeda6a67a874f53f6156c7d6ad318fbf9e2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N7_W0_0.npz": "fd869bcf14d81ad6ed1ae20bd715314f29530ab56347d62e4cb20b8ca5b087b6",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N7_W0_1.npz": "dfb2e06cb8ffb5998dac9d34331368625a852d711528446ccce5aca9b4588d70",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N7_W2_0.npz": "0369d7918e0122e1c7bf7177b458e1ba13a45f201258f52f79e994755a36ed7e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N7_W2_1.npz": "6853774a9039833a370c2a126d5f914c30f9720c996bf29e35606adfa8daaae8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N8_W0_0.npz": "1b42455ae1aa284ed1952dc0d9937fec32b7e6e738fe0ec98b577b8f073e0643",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N8_W0_1.npz": "951bd75b22f0c58686fdcb839e054d89ff66a5fb3c389c4a744f73cc8bf87c38",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N8_W2_0.npz": "06520bc1d45ab4a5a50ae6d86b8a874c13b38fa9351ad180b66a61faccbfddb8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_N8_W2_1.npz": "400403ad2acfd5e883fc16106a765d2ffadefb6217927dda9e087f3a209111ed",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_0_W0_0.npz": "de2ef6137548d0b7b58717c3e578d7c4cb6468fdc9a67d38126ce3b817d986fd",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_0_W0_1.npz": "fe5abf80e93edc22ee0fc39dede50f1a343271f6162cdc3e444ffdf2ff8c65d9",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_1_W0_0.npz": "e0f50f4342b86baf89a6fdc62a1a3274212581ef80fba736606937e1a21552c3",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_1_W0_1.npz": "1bc29cf06ab39a6e17b7280915f356df36a647ba7da239db3c01069d879634e9",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_2_W0_0.npz": "762d930f00f0709d41446028c1c239705f4d1ccc99a1d7a49ac97ddc1a32b202",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_2_W0_1.npz": "554e97c4c7efb67e8641e7672b58b3487458746d417f3799778888ee3fe65705",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_3_W0_0.npz": "341d37e742ada7f239470b64826445034b9bd880f810eeb59991444f3ffef206",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_3_W0_1.npz": "feb08c42498e9e9e6280db58ef8e406674458551daaed4015de5ef4d61d8926e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_4_W0_0.npz": "a0aa3142d37f0e7549736be57e956791c8fcf1d6b05513f96decbd3a6a72a2b7",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_4_W0_1.npz": "98e39547029a58e3009fb743e72091b33778b9d00765edf07a5f31657e3e6f42",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_5_W0_0.npz": "aa1e7086e4e5130de46598ac8f534cd7be78d11eee98e5775bbed356ba85eb8a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_5_W0_1.npz": "c9a17dad519744a8ae72b5cc7c416bc3b405cd7b1af3adab7f41f435af1f407f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_6_W0_0.npz": "edf801f2e8a62430b7f22b118dfbf519cfa205d485f3a3c3a1c42776a756f954",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_6_W0_1.npz": "72a5ab3767bcaf8ea7137b21360a7d5b28233d5b61b2558918f12ccc70f07a04",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_7_W0_0.npz": "4f9d32233f310a01c3fe751e271515d71e657406d3dad5021acc66d86d0a5840",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\refs\\ref_SEQ_E_fresh_7_W0_1.npz": "0479ae93621239c40dfcfc9b270483f494ac0a0353ba95525fddbd60b74213d8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\con\\car_58433baff411e56f.npz": "a1f4620a1496915835d781a2b87201628adf3ebe29e34c8d2794d04fd26fc821",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\con\\car_5c1f132c49c46ee2.npz": "1972ff8e082ab8a43cb27cd40186bb15c9998d7d18588ee45396b2c670951043",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\con\\car_9e0edb11a6d32761.npz": "e7288d50213a258dc64e390f07cb20f6dcea46eb29fcdf027da19f2eaf47f841",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\con\\car_ac9c377fcac5cee3.npz": "196403f0f98a61edefcaeceaa7e6e48ff1427b3a7e85fa85f88762d1b01de68e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\con\\car_d863500d60e1fdac.npz": "153a3ee5c004f2eb31523b2087875641c6e25952c99b7d18075fc12efd83a69f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_F4_W0_0.npz": "687b415ab06307ba84a37bfd584062d4bc64a9f69fb68c518864913ced470ae0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_F4_W0_1.npz": "b926531d42083c30a199373d64b8f19816bd76c92a682dc1e80874931e15e50f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_F4_W1_0.npz": "a5db2ba3b4df2ed204dca49c3f25dad0fad4dc140cbca7db921e765e1e054a67",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_F4_W1_1.npz": "a7d6430c649ced72cf788e69b3ee897df26b876323848195747eeb2ec1cb7c89",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_F4_W2_0.npz": "ef043732a5f14bbcc126c68b685ae8cb8948c0918335104cc3b526c0acf76bd8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_F4_W2_1.npz": "6b3c9bdff9a83f3d7d3f496adacb8e7d6ca17dea259c938c8965081df7b779b0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N5_W0_0.npz": "b15406c2d69c8a2623ba24a316e257d3717401963e2d8a1d13dc9fff4ea3953b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N5_W0_1.npz": "690bbe60ad69c34a5244a2fa1968d7a1860ca49f2dc7758324e7b5f752d79d32",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N5_W2_0.npz": "fa703395f5ff65ae7b2f6aef8476b915083bc32f37823a09936b2f31a9aaade1",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N5_W2_1.npz": "c5e427612c976cb2a7df6a5975b6b88464e2360daddb7a7d686b81261ac70a09",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N6_W0_0.npz": "5c8d3f05c89df00beae864d995daa0e473cf0027a527ac3ae1df9a3e665968d8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N6_W0_1.npz": "99d507742a35080f4307ffe4d9eb11693e295eff9d2484792566b22cb0b026fe",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N6_W2_0.npz": "a65199cc635c7a03653ce6ebd9c2b7cc89ec0b60969ad752e8498a54bc17d9bd",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N6_W2_1.npz": "4beee87f6731b54d56f59e56d3029199beb4edd34bf6c62e36e25ef7f3c33794",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N7_W0_0.npz": "311f1e8a3dfa467a9e70add4eee0bd7b669eaebc9d2a4b1806d64e8d0e59bc84",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N7_W0_1.npz": "6811692caeac77c371b4e937a840b50969bbac452e860f7c6dc8c3f97ec3173b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N7_W2_0.npz": "326b541f55aadc39280152751dd9da17a64a4fabf69cef57f8d9cdcffa0565f8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N7_W2_1.npz": "d9d9e31b5f993a4e331fb84d54c728950eb16ad5c728ef3d6047cb751995f82f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N8_W0_0.npz": "c94a436cc8a2a302618ebe33118bbf958b960966b741742ca2d246901d63a109",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N8_W0_1.npz": "aa51d970e0009f3be83eaf1d420090ccd396853d1156b4aec76997035b055f83",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N8_W2_0.npz": "0e42cbaf14c5997351759058b05177a395144390652218e102dee52eb23a9cbb",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_N8_W2_1.npz": "92f7e7ab03cc8c5c9ed4cde024cc08b2f6a0eefdb3c87fd77de534c24a397bfc",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_0_W0_0.npz": "a0f83173bf9c5979a9e7b62503724b25fe6c0625aff8b6d2a0c4becc4e0f59b5",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_0_W0_1.npz": "4d5674a997736ae43049d1309fb0f596b8d8bf7c47cea61444a13124d6d05930",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_1_W0_0.npz": "98d65acb6c9ea3439f300bdfd7bf761b24adc3b610101403d9c139aeacab4efe",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_1_W0_1.npz": "5c0cbfdfad91c26bb14b50d61b3332171e5d61652cfe9a6a08f7ff8ab6b3e6d7",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_2_W0_0.npz": "072a3ea2596fba0091054a8f4173278dd22552ff6da73d46dc789739d9b91502",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_2_W0_1.npz": "a9cdf4f54a965a00ade44bf66be2fed4dbbf460abddcbfb8cc4072a1bbdfd871",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_3_W0_0.npz": "7222d791a1167f2e14b26ef2759e249b885aa947af1fe1e2f211ad8e9abfe132",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_3_W0_1.npz": "2238a7389dc77a793aacc686b02a8ec7c829e8e167a8507bf1904008f1292fa2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_4_W0_0.npz": "726eabfc66e3832c1abf96aaf836b3b6977f7150da9affc1193bd4a20359882c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_4_W0_1.npz": "911fc0db058a9070cd53784ab8f852a162edec21c3a78a38d4ba7838fbd68d50",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_5_W0_0.npz": "ef5b59377e583ae9f19e9d72089b1d71fcd55f5585e5515dc549b708812c07f2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_5_W0_1.npz": "77f31e568fef969c6dfe95008a5420b96f48a70b19fe872e8a792e971e121d8d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_6_W0_0.npz": "a2ce658f1c8d926a22476074c28555d2807a84e4ca70899f805ec78f5f4b2383",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_6_W0_1.npz": "d0ffc85874d5e4f037985d872638997a031eec205befab86a7a1f21b88178d3e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_7_W0_0.npz": "595341981c34b7d196bc285f3a6794bc08fcdb157439c450314a526d88f56120",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageB\\streams\\stream_SEQ_E_fresh_7_W0_1.npz": "e7cf02bdeeac13053a0160a6e603dc88e719f11a1ad0ad03aba2985ab1221999",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\CAR1\\model.pt": "816f5c5da073d2e77f3f5b155a85a7a4b016b6bf17bbb90d32688fde53005b5b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\CAR2\\model.pt": "9f5d35dae608c260e3c0789efd90688c48a700b46ab2e011666dd43a8f967f56",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00000.npz": "86318bcbd50f22bee0c5713dea1cb708afda7366748ff2877e3a37d5aa0f8b4e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00001.npz": "cdd3950c4429bed42ebe71f3004bc0a95d2e43bf7d66aef6dbd417971eaa5d89",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00002.npz": "58fe563815999ccf7b4658dbf66a130e5317c8fc43ab3d3626c6f2d7e848cf8a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00003.npz": "bbacdc292fb76431f586402f6a4b7304040da8c437929cf534a01473a3ffbc3e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00004.npz": "51b565368d6c2029b206c0799021c46970426979e7f4e53d0170b8afaee69f52",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00005.npz": "a9eac9781aa25a2a54142515e3005c701948314a50a368987a38ffaed69afe41",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00006.npz": "fa0c43c8f81aa5deada58a5558339f0b259e0f882e6d8c39dd6422e258a391e0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00007.npz": "f8d627c8dc1944d76353720f441f1e405ae97756368272cbdf659f82154766ab",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00008.npz": "c626887b47d3d7e01ed500d438d065f8b852c44a3d84224ac8197f8af38ad6a8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00009.npz": "2ff98b4d33c2b48d0477a17467f5b198311aaf5d05ee55fda5c0e946010363e2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00010.npz": "6fddc26d394981ce3a127eaf74e988ee2013976d21a160aaa81548fc228b9cd6",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00011.npz": "dcf2980aacd6140d8dfb31b61ad74f98d1d6386f7e02e489236f9adaf3114c60",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00012.npz": "ac17af049f8629e522d1c53d14daf355dd9d0e04aa23173585ec67b6ae1e3729",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00013.npz": "25d3096b225ac0f350a7d162b9a76363ffaa765f58801034fe71fe3e9beb936f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00014.npz": "2b0a787ffce3fdd01217e1d01f74ae0fb27931d97172cd19ee5574bf87ecd05f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00015.npz": "c62fc3257f18c18d7cf60a6600484a0406bdf611bd0405fdc5923626e254af62",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00016.npz": "a2821c7cb639f3eade5e197c035c4020f8da3fa5e77023af6949dd74c7549bef",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00017.npz": "0b55d551670df741dd1321a80b78f94f5b24b8b2cdf1cf3e9f3892edfc9d6a8c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00018.npz": "5aac5881f31861b9200a304c875b0e6af107016a510e3eecb20522ee54f54a7b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00019.npz": "4b56ff27b3cedc34265e77598a3be1e4354ed54caa6c2fee1f10816542e2b6d0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00020.npz": "9dba7bc1cfa311c7aec288d59e0d777128fe9d3ae46bcd70e9bdaf2fa15dd703",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00021.npz": "65d6eb19adb7d41a533bd1f2928bd57c87aa275e2680fe387d67f89f40043608",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00022.npz": "609808dcd75ef3ff7c499f754343663dbfc77295e85373cdfd77a06db66b550c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00023.npz": "7b4956b7054dfb30aa9b887495b838adf2c0f83b65e58067c13785e92cfdd56a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00024.npz": "77d46fb10907c472cbc4c051fe4448b0a4a0749f2b14f34cfb0bb38978b7cb1e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00025.npz": "2d3e4531cfed2d6d8f1f51a7eb74f1946d5b3dc2569cd1fe562c8ebfd76a02cd",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00026.npz": "50a0c17281ec2bd15899615ad319768bc1eea0b3112f286bb663962dae6535a0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00027.npz": "392e165fe7be95fcd697b567bd969d1a1689916a9a4f967a6d57d4ee70bac559",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00028.npz": "12e43f3ee666473df56d110c88043f6e4214870b9645e32464d1985b56613c33",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00029.npz": "85e5b487726bbc19edce77e36a1252f33f69207b4fc798ddaeee6cca0ba0aff1",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00030.npz": "e8c2528b53bcf3df371b99e7422d8ea00637c437dc8a89645052484077f5d93b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00031.npz": "61c89f21d9b948af9501595b6b5456cca6e9e0b5b2476eb6296b318f6ae0dbc8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00032.npz": "ffe4195164be63a6a1cf712cb912bcfe89237ba279f1af0fa97bf9531a8ada29",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00033.npz": "f86e67745630ee09bae784bb18878676931293996180a974507998ac0434779a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00034.npz": "8eae3a2858f980d02f6c236c9481b1af1b72d5751ab3909b3af45e6fd626ff1a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00035.npz": "328aa7e268215de73176f4df3a9865d404f29b85a14f4f2406f54a7122b888f3",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00036.npz": "086b67a14d5621ed3f597fa098101e08f0b5ac2d073df102e16befbd86072ba4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00037.npz": "2366f7d63aa113e68e62b13b4fe0596f622cc2165e591f33339e020808ca146e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00038.npz": "1730d9b6075659479889dd94f7ec51ccb804489ef842974571187f803bddbbc0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00039.npz": "06822bf6958c03f7a25650a0b41a7dc26e1ad6037bf9046016823882b377b83c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00040.npz": "d8dc8e22d3cfd4c3402c155a95e9af38ef15bb6d6fc65ef8ed1582cd625fd7fe",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00041.npz": "e8a197183c7d277fd39ef0da563ae4828b7215a438509a3359a2519a0226d671",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00042.npz": "e2c1bdc11ff9d742769f4837e168744ae1c9415ddd3fba424783ef0ccd13c7f6",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00043.npz": "d349096ea3dc2ddbf056aa3bd4a7b3910a29575da01939530a7ec55682cef775",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00044.npz": "29378f24503e6d171ad5ba5eda320dec0e82e7ea986f76d621d9e6b4b5dbb112",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00045.npz": "521b67ccee7cc15ccf092e66dbda68431b6451926fe2d0358c7dede5a399c55a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00046.npz": "6411f20481b4dc8fdfb45acb8d465a195e05e9e7d22042fe79c87c69eadef974",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00047.npz": "efc3d5a2ee7745d8e5dc008490fd1864fadee81f4a5ac60f434adf2215387ab5",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00048.npz": "110af772217f9f04f5ff518d3e4886a01af5d145c82cbb70af5e6a0b6c4ec00b",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00049.npz": "bac344af05d0f05f273f141dd0ffb9ee93068da663ccc460ee227f2e94623287",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00050.npz": "d455cb940dd97ed81a930c467f72536b97d69ea7dc88a8525872dac1d640222f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00051.npz": "46c189bd9af12e8b973cd0119a800bcfe4e2c7d0d4ecc9d43876233689eb0f4e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00052.npz": "ee99bb1ead4c5435a625d7f38e9a69c8199722377f11577d2eb2911ed5d0f051",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00053.npz": "2bfcace363b8b87b46a073f5a77cbb3d2f0ca0edbadf753fb6ade57f0c2034de",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00054.npz": "d79ae952cc393686ce6727530f86b535faf45010bef334370c4ec377881b23a2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00055.npz": "f7f0e4ca0330be914afc5cdea6c29017609744643812da7d45c06b112a3f495a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00056.npz": "10a3f4d8c4027d372812b41a84861cfb82fafceaa0bf7cbfd7dde6ee005b84d2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00057.npz": "1cb395ce8c0f9d3812bc46304e6482e764b3ff6bd064a2585a4dbb20b4db4cca",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00058.npz": "fb156ff8e96d15cbee31b21d555c4d1c6c309d73d13c438d8a2d889cfdff5936",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00059.npz": "1574b2c8f728cd1dc5d69051c46b3f1d747a2a2ecf1c16a7393a4f41415c28ff",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00060.npz": "0840c20df1b16c048d9253659735510667bf59a15e07233b0114b877e09462c3",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00061.npz": "90c13a1e463b41966c0df98b58c829d49c5b8960c650f16153a17b7f2c87a28d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00062.npz": "603495f844d5a6d54d3d9a312df2defa97d453cac43edde99ca1157aec29913c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00063.npz": "01785aa042fc16fda5ba382fea802cf43a3234e5ace367da2abac2f6a65c6d3e",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00064.npz": "4908cb608e5c361c9a9dd4aeca44b918dbbbb77ade8e8af7302cac9958fd626c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00065.npz": "bbc4808e4bc9f24b81748b9e56f9ae3362be8dfb281a0afccaf8b5119c7f5034",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00066.npz": "46edbf229500fad4e401ec6453eb75048f80a5418084cad75b7cdd0b5280308d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00067.npz": "53019b83f967c17f45433ff0f50355b47298ed8aa693233c382ea6083eda119a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00068.npz": "37a37b87051f404eca47f94b3cf0f25b52cc60044e860250515050bf26b6efef",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00069.npz": "34c626954e3ad7d0d347c106216df8112dd1b2bb750aee6d249492c5f3953acd",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00070.npz": "56013353c5d64cd1c708cf3cbfbbc7ed969e9b493055ebeb0430730d77a41ca2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00071.npz": "f8db2bdd9665590ab3b0ad6d32eba32d9fedd3990f647102efbc079414ab5b56",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00072.npz": "9e66f9127fc89880dc11f1960b9edc4deab65fbf585e697bd72066878c79d9b4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00073.npz": "c635c351c18278ccaf1dc0cc4aeb063b98739164f348011b448d0898a5f1783d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00074.npz": "c8f4c1cc8b441f23eb35c47ff633b54876a78e84482d4e30abe14eea2769095d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00075.npz": "3dd15c869a6de686752981171f59749a2630d23838924bd51d8635afbc038500",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00076.npz": "c34bbef68a4fb4e25d41fd4e290d8a7d617336f30cd920e6a83df2b89a30f059",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00077.npz": "658a25def7056236da197a142774ce9515809fc90b82195fdab3965393ac0828",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00078.npz": "8dbb133b75d7f0dbbe4fbf8e1e084d747fbdbbd5963e00fdcb25083147fbfec2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00079.npz": "36a051ae7b3e0b20233ceb0352be215d795a99fbdae9dc8a1b3f2235abea2d91",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00080.npz": "937b09c3c1a114a1942a539cea218451cede8ff31ff1dab0aedd98ec4b746cde",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00081.npz": "8535ffbb83f1e9bb96aa06757124700522cf79cf41888ef7ee8c199844151328",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00082.npz": "1d72969949c5481cadbc680ce7aed5ad06ffa7101a5bbc42eff6d17805564bfd",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00083.npz": "18847ba4253c9993e53b4e9c8dcf7a5081d210a179093f1d5c42e556d2f24235",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00084.npz": "5d1f21bb16dff25017154434849df27e7a8fe0a1ddf67f88a801d22b7ddaf28f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00085.npz": "51b2f4689c09b5fb75624d7dd862c4ea5c4387651b36f6b950962d6e90510eca",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00086.npz": "b1e00a6ebe1d0761cd15945f8c04384faf1294c69d18ed05c67eefbf60c90da8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00087.npz": "68b1142e9011ae34b8e9460c29daf695bdaace36afc163cf41d1883f67601df2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00088.npz": "2e0246dbbf3e29e9b1490481d91e796272389c23d4aef6f4dc1bb9de44b4c2c0",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00089.npz": "2ce7d3a18295569a925c4d36f363e92325492567b101af3c6ea4194fe93a12ac",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00090.npz": "c9a6d258e05bb5a28ea09f21236d10027926efd8f9c86c1fca22fde039014ff7",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00091.npz": "484466f4e5d3896970d4c69ef5424aba23177f2d34fa28e8ed1ab1d7cf6570e2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00092.npz": "6e821e1f037a080810f8c747326cb7df0f490f794052452817064444e609b8dc",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00093.npz": "0875dde0cd94a4f0509eb0319c4c7e2a7c08c6c6d29d825f8caef5d06b676cd2",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00094.npz": "b3475e6886a3c658d96cb5056dfede5e4670c6dbd711676f6e3c50bf4c7bc307",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\train\\g00095.npz": "aa19a2338fd9f82b88f547438515200e293d1872d7b13de7b14f3bdc90bf5d3a",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00000.npz": "db5387fa22f0e105e3a6a1ad9dd073da00d02fe3d7254920914175d62ef4fa19",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00001.npz": "44527b10c06de8f7ce42add357404287084ac061d4248297ef52fba9fd619810",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00002.npz": "ec9b5209ee1d88db653dcb7d464690003a0f8833b6b578722fbd285596c672f8",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00003.npz": "33a8eafff20dc7aba009d04bbae6fe46a8dd02e49d1e44cf89e0e2fa09f19d5c",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00004.npz": "69e2838633cebf5507b5e7d411c9e3e0ddf87ed8f20822a701a5f06d16af6449",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00005.npz": "e88053a3e73f46280eb2d0b44780a0116be977423eb6e70bf6c13b6e066f005d",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00006.npz": "22805a10c7a15e8576fe83b64e05b5cb12072c52ed8dec45f8a0618a7cb02a81",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00007.npz": "0e84ab2fd4f31a57c9eac42bb21393a8308d5030bd14fb3083beb99b6626d6ce",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00008.npz": "9409b4c3df2b193ba7d8d83c09b11dde2ebea4cdcd9ba7c82df926def913fa7f",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00009.npz": "bcdb482a974e885e8bb23edef47b1d7737edec9c0795f283b8f7521cba56d6e9",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00010.npz": "6fc2139770eb826258242975f81634a8c905f0c296134490de48c6461704d2c5",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00011.npz": "0b4c0b59df9debb0c02093bc794b6f697994ee772fdef87203a82465979be252",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00012.npz": "9446a12451d1ad6bf228aac3e9db36849dba83a81c08e420148ab9456ad73db4",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00013.npz": "5fea0ec58c7bb3a22807e9349400c497b903e6a8577585517e1126d711c5b692",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00014.npz": "fab6a030c55f14be971056ecdb0ac2a02cc9c8fb71b474c361b8112b6e4d5927",
+  "C:\\Projects\\ReST-GI\\results\\ecro_sr115\\primary\\stageC\\d115\\val\\g00015.npz": "e9124e423aafcacde8375c2c5f113341a21c4e65c8e9ca377d799c4a7394731b"
+ },
+ "views": {
+  "F4_W0": {
+   "key": "F4",
+   "cls": "HELD_SEEN",
+   "g": {
+    "A": {
+     "c": [
+      -0.024797627844243997,
+      0.7035952963478032,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.3332222786333737
+    },
+    "B": {
+     "c": [
+      1.5751320185967121,
+      1.1992412494878373,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.03986219600490319
+    },
+    "S": {
+     "c": [
+      1.1,
+      0.55,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      1.3050817833451376,
+      1.220764173174343,
+      1.6731549409163948
+     ],
+     "rgb": [
+      30.398125255193968,
+      30.398125255193968,
+      30.398125255193968
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     1.1,
+     -2.25,
+     1.0481184079609058
+    ],
+    "target": [
+     1.1,
+     0.55,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11310400,
+    11310401
+   ],
+   "ref": "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB"
+  },
+  "F4_W1": {
+   "key": "F4",
+   "cls": "HELD_SEEN",
+   "g": {
+    "A": {
+     "c": [
+      -0.024797627844243997,
+      0.7035952963478032,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.3332222786333737
+    },
+    "B": {
+     "c": [
+      1.5751320185967121,
+      1.1992412494878373,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.03986219600490319
+    },
+    "S": {
+     "c": [
+      1.1,
+      0.55,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      1.3050817833451376,
+      1.220764173174343,
+      1.6731549409163948
+     ],
+     "rgb": [
+      30.398125255193968,
+      30.398125255193968,
+      30.398125255193968
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     -0.4556349186104047,
+     -1.0056349186104048,
+     1.0648233317123939
+    ],
+    "target": [
+     1.1,
+     0.55,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11310410,
+    11310411
+   ],
+   "ref": "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB"
+  },
+  "F4_W2": {
+   "key": "F4",
+   "cls": "HELD_SEEN",
+   "g": {
+    "A": {
+     "c": [
+      -0.024797627844243997,
+      0.7035952963478032,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.3332222786333737
+    },
+    "B": {
+     "c": [
+      1.5751320185967121,
+      1.1992412494878373,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.03986219600490319
+    },
+    "S": {
+     "c": [
+      1.1,
+      0.55,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      1.3050817833451376,
+      1.220764173174343,
+      1.6731549409163948
+     ],
+     "rgb": [
+      30.398125255193968,
+      30.398125255193968,
+      30.398125255193968
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     1.6130302149885032,
+     -0.8595389311788626,
+     0.9560393387527352
+    ],
+    "target": [
+     1.1,
+     0.55,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11310420,
+    11310421
+   ],
+   "ref": "C:\\Projects\\ReST-GI\\results\\ecro_fd114\\primary\\stageB"
+  },
+  "N5_W0": {
+   "key": "N5",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      0.001370825075362403,
+      0.6458760396599361,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.057599596328905635
+    },
+    "B": {
+     "c": [
+      1.6455557191329175,
+      1.1426424346806248,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.03217169837110374
+    },
+    "S": {
+     "c": [
+      1.0,
+      0.5,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.447814031155638,
+      1.1286519487724438,
+      1.3593914656137038
+     ],
+     "rgb": [
+      22.732543582895232,
+      22.732543582895232,
+      22.732543582895232
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     1.0,
+     -2.3,
+     1.0481184079609058
+    ],
+    "target": [
+     1.0,
+     0.5,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11530000,
+    11530001
+   ],
+   "ref": null
+  },
+  "N5_W2": {
+   "key": "N5",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      0.001370825075362403,
+      0.6458760396599361,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.057599596328905635
+    },
+    "B": {
+     "c": [
+      1.6455557191329175,
+      1.1426424346806248,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.03217169837110374
+    },
+    "S": {
+     "c": [
+      1.0,
+      0.5,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.447814031155638,
+      1.1286519487724438,
+      1.3593914656137038
+     ],
+     "rgb": [
+      22.732543582895232,
+      22.732543582895232,
+      22.732543582895232
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     1.513030214988503,
+     -0.9095389311788626,
+     0.9560393387527352
+    ],
+    "target": [
+     1.0,
+     0.5,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11530010,
+    11530011
+   ],
+   "ref": null
+  },
+  "N6_W0": {
+   "key": "N6",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.2877594230237095,
+      0.27567092893222955,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.37744438968675964
+    },
+    "B": {
+     "c": [
+      1.5013460681331312,
+      0.9961883730470031,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.15369576045988598
+    },
+    "S": {
+     "c": [
+      0.625,
+      0.375,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      1.4646191859515412,
+      1.4712885668405669,
+      1.269873280642284
+     ],
+     "rgb": [
+      30.348541713222577,
+      30.348541713222577,
+      30.348541713222577
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.625,
+     -2.425,
+     1.0481184079609058
+    ],
+    "target": [
+     0.625,
+     0.375,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11530100,
+    11530101
+   ],
+   "ref": null
+  },
+  "N6_W2": {
+   "key": "N6",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.2877594230237095,
+      0.27567092893222955,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.37744438968675964
+    },
+    "B": {
+     "c": [
+      1.5013460681331312,
+      0.9961883730470031,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.15369576045988598
+    },
+    "S": {
+     "c": [
+      0.625,
+      0.375,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      1.4646191859515412,
+      1.4712885668405669,
+      1.269873280642284
+     ],
+     "rgb": [
+      30.348541713222577,
+      30.348541713222577,
+      30.348541713222577
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     1.6287587636143306,
+     -1.0585160775057356,
+     0.9869479099658541
+    ],
+    "target": [
+     0.625,
+     0.375,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11530110,
+    11530111
+   ],
+   "ref": null
+  },
+  "N7_W0": {
+   "key": "N7",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.03522409415376776,
+      0.4697530112160903,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.13742459361464374
+    },
+    "B": {
+     "c": [
+      1.6038971418093162,
+      0.8445666380471533,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.2676863576415303
+    },
+    "S": {
+     "c": [
+      1.2,
+      0.3,
+      0.40800000000000003
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.9005819429629598,
+      1.030867294380086,
+      1.0121153751482863
+     ],
+     "rgb": [
+      22.652395013559026,
+      22.652395013559026,
+      22.652395013559026
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     1.2,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     1.2,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11530200,
+    11530201
+   ],
+   "ref": null
+  },
+  "N7_W2": {
+   "key": "N7",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.03522409415376776,
+      0.4697530112160903,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.13742459361464374
+    },
+    "B": {
+     "c": [
+      1.6038971418093162,
+      0.8445666380471533,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.2676863576415303
+    },
+    "S": {
+     "c": [
+      1.2,
+      0.3,
+      0.40800000000000003
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.9005819429629598,
+      1.030867294380086,
+      1.0121153751482863
+     ],
+     "rgb": [
+      22.652395013559026,
+      22.652395013559026,
+      22.652395013559026
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     1.713030214988503,
+     -1.1095389311788626,
+     0.9560393387527352
+    ],
+    "target": [
+     1.2,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11530210,
+    11530211
+   ],
+   "ref": null
+  },
+  "N8_W0": {
+   "key": "N8",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.3155577625530856,
+      0.3396042152447468,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.21889009355043376
+    },
+    "B": {
+     "c": [
+      1.5662231823261683,
+      0.8712040220234185,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.21076640751819936
+    },
+    "S": {
+     "c": [
+      0.8,
+      0.55,
+      0.445
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.7667653966488359,
+      1.4051850670606323,
+      1.3011550813170512
+     ],
+     "rgb": [
+      21.431337435522106,
+      21.431337435522106,
+      21.431337435522106
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.8,
+     -2.25,
+     1.0481184079609058
+    ],
+    "target": [
+     0.8,
+     0.55,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11530300,
+    11530301
+   ],
+   "ref": null
+  },
+  "N8_W2": {
+   "key": "N8",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.3155577625530856,
+      0.3396042152447468,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.21889009355043376
+    },
+    "B": {
+     "c": [
+      1.5662231823261683,
+      0.8712040220234185,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.21076640751819936
+    },
+    "S": {
+     "c": [
+      0.8,
+      0.55,
+      0.445
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.7667653966488359,
+      1.4051850670606323,
+      1.3011550813170512
+     ],
+     "rgb": [
+      21.431337435522106,
+      21.431337435522106,
+      21.431337435522106
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     1.8037587636143306,
+     -0.8835160775057356,
+     0.9869479099658541
+    ],
+    "target": [
+     0.8,
+     0.55,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11530310,
+    11530311
+   ],
+   "ref": null
+  },
+  "SEQ_E_fresh_0_W0": {
+   "key": "SEQ_E_fresh_0",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.10269610625829131,
+      0.4917232612951762,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.17203012706322585
+    },
+    "B": {
+     "c": [
+      1.5755945154042785,
+      1.0467999198255689,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.29980573675076133
+    },
+    "S": {
+     "c": [
+      0.62,
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.6382020808863527,
+      0.8613535515067265,
+      1.0546622661751812
+     ],
+     "rgb": [
+      23.506715775431264,
+      23.506715775431264,
+      23.506715775431264
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.7,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     0.7,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11535000,
+    11535001
+   ],
+   "ref": null
+  },
+  "SEQ_E_fresh_1_W0": {
+   "key": "SEQ_E_fresh_1",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.10269610625829131,
+      0.4917232612951762,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.17203012706322585
+    },
+    "B": {
+     "c": [
+      1.5755945154042785,
+      1.0467999198255689,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.29980573675076133
+    },
+    "S": {
+     "c": [
+      0.7,
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.6382020808863527,
+      0.8613535515067265,
+      1.0546622661751812
+     ],
+     "rgb": [
+      23.506715775431264,
+      23.506715775431264,
+      23.506715775431264
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.7,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     0.7,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11535010,
+    11535011
+   ],
+   "ref": null
+  },
+  "SEQ_E_fresh_2_W0": {
+   "key": "SEQ_E_fresh_2",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.10269610625829131,
+      0.4917232612951762,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.17203012706322585
+    },
+    "B": {
+     "c": [
+      1.5755945154042785,
+      1.0467999198255689,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.29980573675076133
+    },
+    "S": {
+     "c": [
+      0.78,
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.6382020808863527,
+      0.8613535515067265,
+      1.0546622661751812
+     ],
+     "rgb": [
+      23.506715775431264,
+      23.506715775431264,
+      23.506715775431264
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.7,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     0.7,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11535020,
+    11535021
+   ],
+   "ref": null
+  },
+  "SEQ_E_fresh_3_W0": {
+   "key": "SEQ_E_fresh_3",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.10269610625829131,
+      0.4917232612951762,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.17203012706322585
+    },
+    "B": {
+     "c": [
+      1.5755945154042785,
+      1.0467999198255689,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.29980573675076133
+    },
+    "S": {
+     "c": [
+      0.78,
+      0.3,
+      0.405
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.6382020808863527,
+      0.8613535515067265,
+      1.0546622661751812
+     ],
+     "rgb": [
+      23.506715775431264,
+      23.506715775431264,
+      23.506715775431264
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.7,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     0.7,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11535030,
+    11535031
+   ],
+   "ref": null
+  },
+  "SEQ_E_fresh_4_W0": {
+   "key": "SEQ_E_fresh_4",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.10269610625829131,
+      0.4917232612951762,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.17203012706322585
+    },
+    "B": {
+     "c": [
+      1.5755945154042785,
+      1.0467999198255689,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.29980573675076133
+    },
+    "S": {
+     "c": [
+      0.78,
+      0.3,
+      0.42000000000000004
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.6382020808863527,
+      0.8613535515067265,
+      1.0546622661751812
+     ],
+     "rgb": [
+      23.506715775431264,
+      23.506715775431264,
+      23.506715775431264
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.7,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     0.7,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11535040,
+    11535041
+   ],
+   "ref": null
+  },
+  "SEQ_E_fresh_5_W0": {
+   "key": "SEQ_E_fresh_5",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.10269610625829131,
+      0.4917232612951762,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.17203012706322585
+    },
+    "B": {
+     "c": [
+      1.5755945154042785,
+      1.0467999198255689,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.29980573675076133
+    },
+    "S": {
+     "c": [
+      0.78,
+      0.3,
+      0.47000000000000003
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.6382020808863527,
+      0.8613535515067265,
+      1.0546622661751812
+     ],
+     "rgb": [
+      23.506715775431264,
+      23.506715775431264,
+      23.506715775431264
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.7,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     0.7,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11535050,
+    11535051
+   ],
+   "ref": null
+  },
+  "SEQ_E_fresh_6_W0": {
+   "key": "SEQ_E_fresh_6",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.10269610625829131,
+      0.4917232612951762,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.17203012706322585
+    },
+    "B": {
+     "c": [
+      1.5755945154042785,
+      1.0467999198255689,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.29980573675076133
+    },
+    "S": {
+     "c": [
+      0.78,
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.6382020808863527,
+      0.8613535515067265,
+      1.0546622661751812
+     ],
+     "rgb": [
+      23.506715775431264,
+      23.506715775431264,
+      23.506715775431264
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.7,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     0.7,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11535060,
+    11535061
+   ],
+   "ref": null
+  },
+  "SEQ_E_fresh_7_W0": {
+   "key": "SEQ_E_fresh_7",
+   "cls": "FRESH",
+   "g": {
+    "A": {
+     "c": [
+      -0.10269610625829131,
+      0.4917232612951762,
+      0.75
+     ],
+     "h": [
+      0.22,
+      0.35,
+      0.5
+     ],
+     "yaw": 0.17203012706322585
+    },
+    "B": {
+     "c": [
+      1.5755945154042785,
+      1.0467999198255689,
+      0.35
+     ],
+     "h": [
+      0.15,
+      0.18,
+      0.35
+     ],
+     "yaw": 0.29980573675076133
+    },
+    "S": {
+     "c": [
+      0.62,
+      0.3,
+      0.4
+     ]
+    }
+   },
+   "l": [
+    {
+     "pos": [
+      0.6382020808863527,
+      0.8613535515067265,
+      1.0546622661751812
+     ],
+     "rgb": [
+      23.506715775431264,
+      23.506715775431264,
+      23.506715775431264
+     ]
+    }
+   ],
+   "cam": {
+    "origin": [
+     0.7,
+     -2.5,
+     1.0481184079609058
+    ],
+    "target": [
+     0.7,
+     0.3,
+     0.35
+    ],
+    "fov_deg": 32.0
+   },
+   "seeds": [
+    11535070,
+    11535071
+   ],
+   "ref": null
+  }
+ }
+}

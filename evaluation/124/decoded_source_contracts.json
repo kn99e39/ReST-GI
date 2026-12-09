@@ -1,0 +1,46 @@
+{
+ "native_activation_relative": 0.0,
+ "source_zero": 0.0,
+ "scale_relative": 6.893233717164549e-08,
+ "superposition_relative": 9.478196716372622e-08,
+ "pc16": {
+  "gpu_lookup_absolute": 5.9589808643067954e-08,
+  "preblend_absolute": 1.1920928955078125e-07,
+  "direct_relative": 2.0327742153974312e-07,
+  "inactive_absolute": 0.0,
+  "minimum": 1.21010160446167,
+  "reversed_camera_order_absolute": 0.0,
+  "decoded_zero_source_abs": 0.0,
+  "decoded_two_distinct_sources_rel": 1.2887645889762428e-07
+ },
+ "fsr9": {
+  "gpu_lookup_absolute": 1.1401772681551847e-07,
+  "preblend_absolute": 2.384185791015625e-07,
+  "direct_relative": 2.6666683666074955e-07,
+  "inactive_absolute": 0.0,
+  "minimum": 1.2103378772735596,
+  "reversed_camera_order_absolute": 0.0,
+  "decoded_zero_source_abs": 0.0,
+  "decoded_two_distinct_sources_rel": 1.9332166443766787e-07,
+  "partition_absolute": 0.0,
+  "constant_absolute": 0.0,
+  "bilinear_field_absolute": 7.981109675370135e-07,
+  "localized_seam_absolute": 0.0,
+  "sharp_jump_fit_rmse": 0.3086700185688063
+ },
+ "fsr16": {
+  "gpu_lookup_absolute": 1.1684817025070515e-07,
+  "preblend_absolute": 2.384185791015625e-07,
+  "direct_relative": 2.4432915712132654e-07,
+  "inactive_absolute": 0.0,
+  "minimum": 1.2101924419403076,
+  "reversed_camera_order_absolute": 0.0,
+  "decoded_zero_source_abs": 0.0,
+  "decoded_two_distinct_sources_rel": 1.933228354737608e-07,
+  "partition_absolute": 0.0,
+  "constant_absolute": 0.0,
+  "bilinear_field_absolute": 9.812675774156787e-07,
+  "localized_seam_absolute": 0.0,
+  "sharp_jump_fit_rmse": 0.22116581720698372
+ }
+}

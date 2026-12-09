@@ -1,0 +1,3392 @@
+{
+ "1": {
+  "seed": 1,
+  "res": 256,
+  "spp": 64,
+  "lookup_spp": 16,
+  "replicates": 7,
+  "arms": {
+   "pc16": {
+    "frames": [
+     0.05166560000361642,
+     0.047739400004502386,
+     0.04808439999760594,
+     0.05066120000265073,
+     0.05080170000292128,
+     0.04541560000507161,
+     0.04890660000091884
+    ],
+    "lookup": [
+     0.0003721000030054711,
+     0.0003198000049451366,
+     0.0003129999968223274,
+     0.0003398000044398941,
+     0.0003036999987671152,
+     0.0002967999971588142,
+     0.0003409999990253709,
+     0.0003102999980910681,
+     0.00030810000316705555,
+     0.0007069999992381781,
+     0.00031960000342223793,
+     0.00031820000003790483,
+     0.0005863999977009371,
+     0.0003330000035930425,
+     0.0006232000014279038,
+     0.00034160000359406695,
+     0.00030110000079730526,
+     0.00029969999741297215,
+     0.0003395999956410378,
+     0.00033230000553885475,
+     0.0004470999992918223
+    ],
+    "light_updates": [
+     {
+      "source_encode": 0.002839700006006751,
+      "activation": 0.0010456999953021295,
+      "dense_contract": 0.004614400000718888,
+      "basis_geometry": 5.799993232358247e-06,
+      "generate_materialize_contract": 0.012623199996596668,
+      "blend_precompute": 0.0002576000042608939,
+      "gpu_interop": 8.800000068731606e-05,
+      "frame": 0.04755459999432787,
+      "total": 0.06953909999720054,
+      "memory": {
+       "start": {
+        "device_used": 2446917632,
+        "device_total": 17094475776,
+        "system_used": 24915509248,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2920873984,
+        "device_total": 17094475776,
+        "system_used": 24914628608,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2920873984,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0028655999994953163,
+      "activation": 0.00105230000190204,
+      "dense_contract": 0.005984400006127544,
+      "basis_geometry": 5.599998985417187e-06,
+      "generate_materialize_contract": 0.011767199997848365,
+      "blend_precompute": 0.00012070000229869038,
+      "gpu_interop": 8.040000102482736e-05,
+      "frame": 0.04705870000179857,
+      "total": 0.06955279999965569,
+      "memory": {
+       "start": {
+        "device_used": 2449014784,
+        "device_total": 17094475776,
+        "system_used": 24939008000,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2922971136,
+        "device_total": 17094475776,
+        "system_used": 24949702656,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2922971136,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0029016999978921376,
+      "activation": 0.0010531000007176772,
+      "dense_contract": 0.005769800001871772,
+      "basis_geometry": 5.699999746866524e-06,
+      "generate_materialize_contract": 0.011940500000491738,
+      "blend_precompute": 0.0001258000047528185,
+      "gpu_interop": 8.119999984046444e-05,
+      "frame": 0.045951400003104936,
+      "total": 0.06831500000407686,
+      "memory": {
+       "start": {
+        "device_used": 2449014784,
+        "device_total": 17094475776,
+        "system_used": 24928497664,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2922971136,
+        "device_total": 17094475776,
+        "system_used": 24928387072,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2922971136,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0029246999984025024,
+      "activation": 0.0011662999968393706,
+      "dense_contract": 0.004632699994544964,
+      "basis_geometry": 5.699999746866524e-06,
+      "generate_materialize_contract": 0.012978500002645887,
+      "blend_precompute": 0.00016570000298088416,
+      "gpu_interop": 9.1200003225822e-05,
+      "frame": 0.04811340000014752,
+      "total": 0.07060319999436615,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 24924958720,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 24924348416,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002928999994765036,
+      "activation": 0.001048600002832245,
+      "dense_contract": 0.0053222999995341524,
+      "basis_geometry": 5.400004738476127e-06,
+      "generate_materialize_contract": 0.013322900005732663,
+      "blend_precompute": 0.00016319999849656597,
+      "gpu_interop": 8.820000221021473e-05,
+      "frame": 0.0509779999993043,
+      "total": 0.07445580000057817,
+      "memory": {
+       "start": {
+        "device_used": 2453209088,
+        "device_total": 17094475776,
+        "system_used": 24956014592,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2927165440,
+        "device_total": 17094475776,
+        "system_used": 24954372096,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2927165440,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0027931000004173256,
+      "activation": 0.0010386000067228451,
+      "dense_contract": 0.003835600000456907,
+      "basis_geometry": 4.1000021155923605e-06,
+      "generate_materialize_contract": 0.008589999997639097,
+      "blend_precompute": 0.00012830000196117908,
+      "gpu_interop": 8.420000085607171e-05,
+      "frame": 0.04478199999721255,
+      "total": 0.061815300003218,
+      "memory": {
+       "start": {
+        "device_used": 2453209088,
+        "device_total": 17094475776,
+        "system_used": 24967999488,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2927165440,
+        "device_total": 17094475776,
+        "system_used": 24969756672,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2927165440,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0031596999979228713,
+      "activation": 0.0010731000002124347,
+      "dense_contract": 0.00510740000026999,
+      "basis_geometry": 6.900001608300954e-06,
+      "generate_materialize_contract": 0.012919599997985642,
+      "blend_precompute": 0.0003652000013971701,
+      "gpu_interop": 9.539999882690609e-05,
+      "frame": 0.047661900003731716,
+      "total": 0.07114590000128374,
+      "memory": {
+       "start": {
+        "device_used": 2455306240,
+        "device_total": 17094475776,
+        "system_used": 24970592256,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2929262592,
+        "device_total": 17094475776,
+        "system_used": 24969351168,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2929262592,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     }
+    ],
+    "geometry_edits": [
+     {
+      "activation": 0.0007005000006756745,
+      "dense_contract": 0.0011694999993778765,
+      "basis_geometry": 6.100002792663872e-06,
+      "generate_materialize_contract": 0.008888299998943694,
+      "blend_precompute": 0.0001303999961237423,
+      "gpu_interop": 8.879999950295314e-05,
+      "frame": 0.7094194000019343,
+      "total": 1.0523212000043713,
+      "geometry_stages": {
+       "context_build_ms": 0.029470200002833735,
+       "relation_rays_ms": 0.0656818999996176,
+       "geostate_upload_ms": 0.0010830999963218346,
+       "source_ms": 0.002891500000259839,
+       "dense_descriptors_ms": 0.04926510000223061,
+       "car_support_ms": 0.04982360000576591,
+       "car_child_descriptors_ms": 0.10187150000274414,
+       "shared_layout": 0.000313000004098285,
+       "shared_token": 0.0014477000004262663,
+       "shared_factor": 0.027456800002255477
+      },
+      "memory": {
+       "start": {
+        "device_used": 2415460352,
+        "device_total": 17094475776,
+        "system_used": 24913678336,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5320015872,
+        "device_total": 17094475776,
+        "system_used": 24920014848,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5320015872,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006649999995715916,
+      "dense_contract": 0.002029199997195974,
+      "basis_geometry": 5.200003215577453e-06,
+      "generate_materialize_contract": 0.011097000002337154,
+      "blend_precompute": 0.00011340000492054969,
+      "gpu_interop": 8.069999603321776e-05,
+      "frame": 0.7087868000016897,
+      "total": 1.075324899997213,
+      "geometry_stages": {
+       "context_build_ms": 0.02478700000210665,
+       "relation_rays_ms": 0.07525490000261925,
+       "geostate_upload_ms": 0.0010065000024042092,
+       "source_ms": 0.002962800004752353,
+       "dense_descriptors_ms": 0.04560540000238689,
+       "car_support_ms": 0.04911510000238195,
+       "car_child_descriptors_ms": 0.1017273000034038,
+       "shared_layout": 0.00029879999783588573,
+       "shared_token": 0.0011854000040329993,
+       "shared_factor": 0.048504400001547765
+      },
+      "memory": {
+       "start": {
+        "device_used": 2417557504,
+        "device_total": 17094475776,
+        "system_used": 24949047296,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5322113024,
+        "device_total": 17094475776,
+        "system_used": 24950161408,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5322113024,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006986000007600524,
+      "dense_contract": 0.0011685000063152984,
+      "basis_geometry": 5.399997462518513e-06,
+      "generate_materialize_contract": 0.008270800004538614,
+      "blend_precompute": 8.939999679569155e-05,
+      "gpu_interop": 8.289999823318794e-05,
+      "frame": 0.6810992000027909,
+      "total": 1.0369146000011824,
+      "geometry_stages": {
+       "context_build_ms": 0.027563300005567726,
+       "relation_rays_ms": 0.07658829999854788,
+       "geostate_upload_ms": 0.0011287999950582162,
+       "source_ms": 0.0029284999982337467,
+       "dense_descriptors_ms": 0.04580149999674177,
+       "car_support_ms": 0.05053039999620523,
+       "car_child_descriptors_ms": 0.10296139999991283,
+       "shared_layout": 0.0005512000061571598,
+       "shared_token": 0.0014712999982293695,
+       "shared_factor": 0.033839700001408346
+      },
+      "memory": {
+       "start": {
+        "device_used": 2417557504,
+        "device_total": 17094475776,
+        "system_used": 24927559680,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 24924479488,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0007736999978078529,
+      "dense_contract": 0.0011763000002247281,
+      "basis_geometry": 8.999995770864189e-06,
+      "generate_materialize_contract": 0.008944099994550925,
+      "blend_precompute": 0.00012900000001536682,
+      "gpu_interop": 9.080000018002465e-05,
+      "frame": 0.7117698000001837,
+      "total": 1.0779187000007369,
+      "geometry_stages": {
+       "context_build_ms": 0.03119650000007823,
+       "relation_rays_ms": 0.07664829999703215,
+       "geostate_upload_ms": 0.0010691000061342493,
+       "source_ms": 0.0034375000032014214,
+       "dense_descriptors_ms": 0.052094999999098945,
+       "car_support_ms": 0.05036140000447631,
+       "car_child_descriptors_ms": 0.10531809999520192,
+       "shared_layout": 0.0004193999993731268,
+       "shared_token": 0.001621700001123827,
+       "shared_factor": 0.030602499995438848
+      },
+      "memory": {
+       "start": {
+        "device_used": 2419654656,
+        "device_total": 17094475776,
+        "system_used": 24923566080,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 24926466048,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006112000046414323,
+      "dense_contract": 0.0011632999958237633,
+      "basis_geometry": 4.6000059228390455e-06,
+      "generate_materialize_contract": 0.009444499999517575,
+      "blend_precompute": 0.00020110000332351774,
+      "gpu_interop": 8.650000381749123e-05,
+      "frame": 0.7164741000015056,
+      "total": 1.0735043000022415,
+      "geometry_stages": {
+       "context_build_ms": 0.027917500003241003,
+       "relation_rays_ms": 0.07765649999782909,
+       "geostate_upload_ms": 0.0011384999961592257,
+       "source_ms": 0.0029871000006096438,
+       "dense_descriptors_ms": 0.05003420000139158,
+       "car_support_ms": 0.04874759999802336,
+       "car_child_descriptors_ms": 0.10467530000460101,
+       "shared_layout": 0.0003003999954671599,
+       "shared_token": 0.0012032000013277866,
+       "shared_factor": 0.028594399998837616
+      },
+      "memory": {
+       "start": {
+        "device_used": 2421751808,
+        "device_total": 17094475776,
+        "system_used": 24955109376,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5326307328,
+        "device_total": 17094475776,
+        "system_used": 24966164480,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5326307328,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006754999994882382,
+      "dense_contract": 0.0011766999959945679,
+      "basis_geometry": 5.800000508315861e-06,
+      "generate_materialize_contract": 0.00835920000099577,
+      "blend_precompute": 9.380000119563192e-05,
+      "gpu_interop": 8.019999950192869e-05,
+      "frame": 0.6897967999975663,
+      "total": 1.0297295999989728,
+      "geometry_stages": {
+       "context_build_ms": 0.027334799997333903,
+       "relation_rays_ms": 0.06536869999399642,
+       "geostate_upload_ms": 0.001177799997094553,
+       "source_ms": 0.002857499996025581,
+       "dense_descriptors_ms": 0.048103099994477816,
+       "car_support_ms": 0.051519399996323045,
+       "car_child_descriptors_ms": 0.10076349999872036,
+       "shared_layout": 0.00029659999563591555,
+       "shared_token": 0.0012071000019204803,
+       "shared_factor": 0.02874790000350913
+      },
+      "memory": {
+       "start": {
+        "device_used": 2388197376,
+        "device_total": 17094475776,
+        "system_used": 24968392704,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5326307328,
+        "device_total": 17094475776,
+        "system_used": 24974516224,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5326307328,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006064000044716522,
+      "dense_contract": 0.0011752000064007007,
+      "basis_geometry": 5.799993232358247e-06,
+      "generate_materialize_contract": 0.00869070000044303,
+      "blend_precompute": 0.00012689999857684597,
+      "gpu_interop": 8.890000026440248e-05,
+      "frame": 0.6913293999969028,
+      "total": 1.0449581000066246,
+      "geometry_stages": {
+       "context_build_ms": 0.028563600004417822,
+       "relation_rays_ms": 0.07581789999676403,
+       "geostate_upload_ms": 0.0012875999964307994,
+       "source_ms": 0.0030016000018804334,
+       "dense_descriptors_ms": 0.04803869999886956,
+       "car_support_ms": 0.05208459999994375,
+       "car_child_descriptors_ms": 0.10010070000134874,
+       "shared_layout": 0.0002873999983421527,
+       "shared_token": 0.0011815000034403056,
+       "shared_factor": 0.030387500002689194
+      },
+      "memory": {
+       "start": {
+        "device_used": 2390294528,
+        "device_total": 17094475776,
+        "system_used": 24968261632,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5328404480,
+        "device_total": 17094475776,
+        "system_used": 24970764288,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5328404480,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     }
+    ],
+    "state": {
+     "active_subcells": 1171,
+     "basis_geometry_parameters": 0,
+     "coefficients": 1199104,
+     "factor_equivalent_bytes": 230227968,
+     "factor_peak_tile_payload_bytes": 6291456,
+     "contracted_bytes": 14389248,
+     "common_accounted": {
+      "relation_rays": 10403840,
+      "source": 975360,
+      "patch_geom": 111760,
+      "shared_factors": 292608000,
+      "relation_layout": 14259560,
+      "parent_decoder_descriptors": 243840,
+      "shared_network": 3296736,
+      "device_patch_metadata": 15240,
+      "readout_patch_indices": 10160,
+      "dense_rgbs": 15605760,
+      "blend_and_address": 162560,
+      "active_blend_values": 4684,
+      "original_child_descriptors": 374720,
+      "generator_inputs": 655172,
+      "learned_head_parameters": 177856
+     },
+     "readout_representation_bytes": 30167728,
+     "transport_payload_lower_bound_bytes": 353294496
+    }
+   },
+   "fsr9": {
+    "frames": [
+     0.04589670000132173,
+     0.045315600000321865,
+     0.0492727000018931,
+     0.04810590000124648,
+     0.04735660000005737,
+     0.04807149999396643,
+     0.04725479999615345
+    ],
+    "lookup": [
+     0.000596800004132092,
+     0.0005044999998062849,
+     0.0005120999994687736,
+     0.0005304000005708076,
+     0.0004990000015823171,
+     0.000497599998197984,
+     0.0008917999948607758,
+     0.0007607000006828457,
+     0.0007757999992463738,
+     0.0007750000004307367,
+     0.0007526999979745597,
+     0.000731100000848528,
+     0.000534699996933341,
+     0.0004984000042895786,
+     0.0004993999973521568,
+     0.0005766000031144358,
+     0.0005242999977781437,
+     0.000531300000147894,
+     0.0005504000000655651,
+     0.0005010999957448803,
+     0.000498699999297969
+    ],
+    "light_updates": [
+     {
+      "source_encode": 0.0037492999981623143,
+      "activation": 0.0011481000037747435,
+      "dense_contract": 0.0037893999979132786,
+      "basis_geometry": 0.0005985000025248155,
+      "generate_materialize_contract": 0.005018099996959791,
+      "blend_precompute": 0.00010270000348100439,
+      "gpu_interop": 0.000112900001113303,
+      "frame": 0.046259499998996034,
+      "total": 0.061421999998856336,
+      "memory": {
+       "start": {
+        "device_used": 2446917632,
+        "device_total": 17094475776,
+        "system_used": 26153164800,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2920873984,
+        "device_total": 17094475776,
+        "system_used": 26157154304,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2920873984,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0028396999987307936,
+      "activation": 0.0010164999985136092,
+      "dense_contract": 0.00372590000188211,
+      "basis_geometry": 0.00045959999988554046,
+      "generate_materialize_contract": 0.0049010000002454035,
+      "blend_precompute": 0.00019159999646944925,
+      "gpu_interop": 8.910000178730115e-05,
+      "frame": 0.04542110000329558,
+      "total": 0.059109200003149454,
+      "memory": {
+       "start": {
+        "device_used": 2446917632,
+        "device_total": 17094475776,
+        "system_used": 24911867904,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2920873984,
+        "device_total": 17094475776,
+        "system_used": 24923844608,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2920873984,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0033093000020016916,
+      "activation": 0.001075999993190635,
+      "dense_contract": 0.006254500003706198,
+      "basis_geometry": 0.0004949999929522164,
+      "generate_materialize_contract": 0.007019500000751577,
+      "blend_precompute": 0.00012550000246847048,
+      "gpu_interop": 8.970000635599717e-05,
+      "frame": 0.04876389999844832,
+      "total": 0.06771480000315933,
+      "memory": {
+       "start": {
+        "device_used": 2449014784,
+        "device_total": 17094475776,
+        "system_used": 24953475072,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2922971136,
+        "device_total": 17094475776,
+        "system_used": 24952434688,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2922971136,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0029066999995848164,
+      "activation": 0.0010775999980978668,
+      "dense_contract": 0.005455200000142213,
+      "basis_geometry": 0.00044920000073034316,
+      "generate_materialize_contract": 0.006420999998226762,
+      "blend_precompute": 9.159999899566174e-05,
+      "gpu_interop": 8.329999400302768e-05,
+      "frame": 0.04605019999871729,
+      "total": 0.06305639999482082,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 24927068160,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 24933994496,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002789399994071573,
+      "activation": 0.0010536999980104156,
+      "dense_contract": 0.005823599996801931,
+      "basis_geometry": 0.0004579999949783087,
+      "generate_materialize_contract": 0.006388800000422634,
+      "blend_precompute": 9.180000051856041e-05,
+      "gpu_interop": 8.209999941755086e-05,
+      "frame": 0.04712609999842243,
+      "total": 0.0642941999976756,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 24930754560,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 24929968128,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0029702999963774346,
+      "activation": 0.0010583999974187464,
+      "dense_contract": 0.005749399999331217,
+      "basis_geometry": 0.00046969999675638974,
+      "generate_materialize_contract": 0.006330199998046737,
+      "blend_precompute": 8.910000178730115e-05,
+      "gpu_interop": 8.320000051753595e-05,
+      "frame": 0.047923400001309346,
+      "total": 0.06526269999449141,
+      "memory": {
+       "start": {
+        "device_used": 2453209088,
+        "device_total": 17094475776,
+        "system_used": 24962076672,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2927165440,
+        "device_total": 17094475776,
+        "system_used": 24960872448,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2927165440,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0028088999970350415,
+      "activation": 0.0010461999991093762,
+      "dense_contract": 0.005542099999729544,
+      "basis_geometry": 0.0004467000035219826,
+      "generate_materialize_contract": 0.006360100000165403,
+      "blend_precompute": 9.620000491850078e-05,
+      "gpu_interop": 8.060000254772604e-05,
+      "frame": 0.050198100005218294,
+      "total": 0.0671100000035949,
+      "memory": {
+       "start": {
+        "device_used": 2455306240,
+        "device_total": 17094475776,
+        "system_used": 24970743808,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2929262592,
+        "device_total": 17094475776,
+        "system_used": 24980987904,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2929262592,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     }
+    ],
+    "geometry_edits": [
+     {
+      "activation": 0.0008486000006087124,
+      "dense_contract": 0.0011786999966716394,
+      "basis_geometry": 0.0005538000041269697,
+      "generate_materialize_contract": 0.004794100001163315,
+      "blend_precompute": 0.00010520000068936497,
+      "gpu_interop": 0.00011800000356743112,
+      "frame": 0.6863889000014751,
+      "total": 1.0373893000069074,
+      "geometry_stages": {
+       "context_build_ms": 0.02775429999746848,
+       "relation_rays_ms": 0.0649450999990222,
+       "geostate_upload_ms": 0.0010040999986813404,
+       "source_ms": 0.002666000000317581,
+       "dense_descriptors_ms": 0.05140899999969406,
+       "car_support_ms": 0.05226029999903403,
+       "car_child_descriptors_ms": 0.1078064999965136,
+       "shared_layout": 0.0003282000034232624,
+       "shared_token": 0.0011754000006476417,
+       "shared_factor": 0.031534200003079604
+      },
+      "memory": {
+       "start": {
+        "device_used": 2415460352,
+        "device_total": 17094475776,
+        "system_used": 25966792704,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5320015872,
+        "device_total": 17094475776,
+        "system_used": 24927076352,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5320015872,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006352000054903328,
+      "dense_contract": 0.0011613000024226494,
+      "basis_geometry": 0.0004312999953981489,
+      "generate_materialize_contract": 0.004859499997110106,
+      "blend_precompute": 8.24999951873906e-05,
+      "gpu_interop": 8.720000187167898e-05,
+      "frame": 0.6902772999965237,
+      "total": 1.0363589999979013,
+      "geometry_stages": {
+       "context_build_ms": 0.025696400000015274,
+       "relation_rays_ms": 0.07524089999787975,
+       "geostate_upload_ms": 0.001018900002236478,
+       "source_ms": 0.0029228999992483296,
+       "dense_descriptors_ms": 0.048717699995904695,
+       "car_support_ms": 0.04950990000361344,
+       "car_child_descriptors_ms": 0.1041590000022552,
+       "shared_layout": 0.00032839999767020345,
+       "shared_token": 0.0012225000027683564,
+       "shared_factor": 0.02779539999755798
+      },
+      "memory": {
+       "start": {
+        "device_used": 2381905920,
+        "device_total": 17094475776,
+        "system_used": 24923009024,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5322113024,
+        "device_total": 17094475776,
+        "system_used": 24928161792,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5322113024,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006769000028725713,
+      "dense_contract": 0.00117379999574041,
+      "basis_geometry": 0.0004247999968356453,
+      "generate_materialize_contract": 0.005392499995650724,
+      "blend_precompute": 0.00011959999392274767,
+      "gpu_interop": 8.820000221021473e-05,
+      "frame": 0.724261999996088,
+      "total": 1.073854800000845,
+      "geometry_stages": {
+       "context_build_ms": 0.030174599996826146,
+       "relation_rays_ms": 0.06766010000137612,
+       "geostate_upload_ms": 0.0013994999972055666,
+       "source_ms": 0.002932999996119179,
+       "dense_descriptors_ms": 0.05212129999563331,
+       "car_support_ms": 0.04880549999506911,
+       "car_child_descriptors_ms": 0.10521800000424264,
+       "shared_layout": 0.0003189999988535419,
+       "shared_token": 0.0011961999989580363,
+       "shared_factor": 0.029768000000331085
+      },
+      "memory": {
+       "start": {
+        "device_used": 2384003072,
+        "device_total": 17094475776,
+        "system_used": 24951730176,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5322113024,
+        "device_total": 17094475776,
+        "system_used": 24918216704,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5322113024,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006244000032893382,
+      "dense_contract": 0.0020552000059979036,
+      "basis_geometry": 0.00044379999599186704,
+      "generate_materialize_contract": 0.0065373000034014694,
+      "blend_precompute": 8.919999527279288e-05,
+      "gpu_interop": 8.189999789465219e-05,
+      "frame": 0.7024881999968784,
+      "total": 1.0627759999988484,
+      "geometry_stages": {
+       "context_build_ms": 0.0260846999954083,
+       "relation_rays_ms": 0.075374499996542,
+       "geostate_upload_ms": 0.0009454999963054433,
+       "source_ms": 0.0032487999997101724,
+       "dense_descriptors_ms": 0.04656780000368599,
+       "car_support_ms": 0.050785899999027606,
+       "car_child_descriptors_ms": 0.0996649000007892,
+       "shared_layout": 0.00030780000088270754,
+       "shared_token": 0.0010896000021602958,
+       "shared_factor": 0.04435080000257585
+      },
+      "memory": {
+       "start": {
+        "device_used": 2419654656,
+        "device_total": 17094475776,
+        "system_used": 24933396480,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 24936284160,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006159999975352548,
+      "dense_contract": 0.00207129999762401,
+      "basis_geometry": 0.0004180000032647513,
+      "generate_materialize_contract": 0.006445899998652749,
+      "blend_precompute": 9.199999476550147e-05,
+      "gpu_interop": 8.900000102585182e-05,
+      "frame": 0.6925571999963722,
+      "total": 1.038888399998541,
+      "geometry_stages": {
+       "context_build_ms": 0.02729209999961313,
+       "relation_rays_ms": 0.0627840000015567,
+       "geostate_upload_ms": 0.0009744999988470227,
+       "source_ms": 0.0029313999984879047,
+       "dense_descriptors_ms": 0.048468599998159334,
+       "car_support_ms": 0.045518500002799556,
+       "car_child_descriptors_ms": 0.0976583000010578,
+       "shared_layout": 0.0003228999994462356,
+       "shared_token": 0.0012420999992173165,
+       "shared_factor": 0.04736100000445731
+      },
+      "memory": {
+       "start": {
+        "device_used": 2386100224,
+        "device_total": 17094475776,
+        "system_used": 24929120256,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5326307328,
+        "device_total": 17094475776,
+        "system_used": 24938721280,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5326307328,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0005861000026925467,
+      "dense_contract": 0.002052100004220847,
+      "basis_geometry": 0.00042689999827416614,
+      "generate_materialize_contract": 0.006286700001510326,
+      "blend_precompute": 9.239999781129882e-05,
+      "gpu_interop": 8.449999586446211e-05,
+      "frame": 0.6889519000033033,
+      "total": 1.0407820000036736,
+      "geometry_stages": {
+       "context_build_ms": 0.026335399998060893,
+       "relation_rays_ms": 0.061559699999634176,
+       "geostate_upload_ms": 0.001022600001306273,
+       "source_ms": 0.0029722000035690144,
+       "dense_descriptors_ms": 0.04915350000374019,
+       "car_support_ms": 0.05074089999834541,
+       "car_child_descriptors_ms": 0.10138580000057118,
+       "shared_layout": 0.0002858000007108785,
+       "shared_token": 0.001104899994970765,
+       "shared_factor": 0.0457276000015554
+      },
+      "memory": {
+       "start": {
+        "device_used": 2421751808,
+        "device_total": 17094475776,
+        "system_used": 24960233472,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5328404480,
+        "device_total": 17094475776,
+        "system_used": 24972967936,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5328404480,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.000931700000364799,
+      "dense_contract": 0.002056999997876119,
+      "basis_geometry": 0.00048349999997299165,
+      "generate_materialize_contract": 0.006301800000073854,
+      "blend_precompute": 8.399999933317304e-05,
+      "gpu_interop": 8.07999967946671e-05,
+      "frame": 0.6721181000029901,
+      "total": 1.0283127000002423,
+      "geometry_stages": {
+       "context_build_ms": 0.027812700005597435,
+       "relation_rays_ms": 0.06781510000291746,
+       "geostate_upload_ms": 0.000992400004179217,
+       "source_ms": 0.0028894999995827675,
+       "dense_descriptors_ms": 0.04715720000240253,
+       "car_support_ms": 0.04969149999669753,
+       "car_child_descriptors_ms": 0.10000819999550004,
+       "shared_layout": 0.0003178999977535568,
+       "shared_token": 0.0011933999994653277,
+       "shared_factor": 0.046116799996525515
+      },
+      "memory": {
+       "start": {
+        "device_used": 2423848960,
+        "device_total": 17094475776,
+        "system_used": 24980148224,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5328404480,
+        "device_total": 17094475776,
+        "system_used": 24983371776,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5328404480,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     }
+    ],
+    "state": {
+     "active_subcells": 1171,
+     "basis_geometry_parameters": 0,
+     "coefficients": 674496,
+     "factor_equivalent_bytes": 129503232,
+     "factor_peak_tile_payload_bytes": 6291456,
+     "contracted_bytes": 8093952,
+     "common_accounted": {
+      "relation_rays": 10403840,
+      "source": 975360,
+      "patch_geom": 111760,
+      "shared_factors": 292608000,
+      "relation_layout": 14259560,
+      "parent_decoder_descriptors": 243840,
+      "shared_network": 3296736,
+      "device_patch_metadata": 15240,
+      "readout_patch_indices": 10160,
+      "dense_rgbs": 15605760,
+      "blend_and_address": 162560,
+      "active_blend_values": 4684,
+      "original_child_descriptors": 374720,
+      "generator_inputs": 655172,
+      "learned_head_parameters": 177632
+     },
+     "readout_representation_bytes": 23872432,
+     "transport_payload_lower_bound_bytes": 346998976
+    }
+   },
+   "fsr16": {
+    "frames": [
+     0.04730530000233557,
+     0.04746850000083214,
+     0.048555200002738275,
+     0.04749739999533631,
+     0.050614400002814364,
+     0.04720699999597855,
+     0.04648270000325283
+    ],
+    "lookup": [
+     0.0005361000003176741,
+     0.0005586999977822416,
+     0.0005210000017541461,
+     0.0005702000053133816,
+     0.0004971000016666949,
+     0.0005785999965155497,
+     0.0005345999961718917,
+     0.0005029999956605025,
+     0.000501900001836475,
+     0.0005392000020947307,
+     0.0005033999987062998,
+     0.0005176999984541908,
+     0.0006589999975403771,
+     0.000548699994396884,
+     0.0005105999953229912,
+     0.0005321999997249804,
+     0.0005256000004010275,
+     0.0005070999977760948,
+     0.0005261999976937659,
+     0.000497599998197984,
+     0.0005075000008218922
+    ],
+    "light_updates": [
+     {
+      "source_encode": 0.0027789999949163757,
+      "activation": 0.000997700000880286,
+      "dense_contract": 0.0057916000005207025,
+      "basis_geometry": 0.0008119999984046444,
+      "generate_materialize_contract": 0.01198360000125831,
+      "blend_precompute": 0.00016190000314963982,
+      "gpu_interop": 8.480000542476773e-05,
+      "frame": 0.04772619999857852,
+      "total": 0.07084409999515628,
+      "memory": {
+       "start": {
+        "device_used": 2413363200,
+        "device_total": 17094475776,
+        "system_used": 24931528704,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2920873984,
+        "device_total": 17094475776,
+        "system_used": 24931008512,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2920873984,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002820499998051673,
+      "activation": 0.0011941999982809648,
+      "dense_contract": 0.005073499996797182,
+      "basis_geometry": 0.0004905000023427419,
+      "generate_materialize_contract": 0.012002399998891633,
+      "blend_precompute": 0.00015949999942677096,
+      "gpu_interop": 8.569999772589654e-05,
+      "frame": 0.04622699999890756,
+      "total": 0.0685520999977598,
+      "memory": {
+       "start": {
+        "device_used": 2449014784,
+        "device_total": 17094475776,
+        "system_used": 24923750400,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2922971136,
+        "device_total": 17094475776,
+        "system_used": 24919257088,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2922971136,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002828099997714162,
+      "activation": 0.001088100005290471,
+      "dense_contract": 0.00583819999883417,
+      "basis_geometry": 0.0004858999964199029,
+      "generate_materialize_contract": 0.011671500004013069,
+      "blend_precompute": 0.00016139999934239313,
+      "gpu_interop": 8.759999764151871e-05,
+      "frame": 0.04741759999888018,
+      "total": 0.07009139999718172,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 24916946944,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 24915779584,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0027278999987174757,
+      "activation": 0.0010172000038437545,
+      "dense_contract": 0.005530899994482752,
+      "basis_geometry": 0.00047619999531889334,
+      "generate_materialize_contract": 0.011895600000570994,
+      "blend_precompute": 0.00012310000602155924,
+      "gpu_interop": 8.059999527176842e-05,
+      "frame": 0.04729360000055749,
+      "total": 0.06961549999687122,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 24923791360,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 24922185728,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0028674999994109385,
+      "activation": 0.001040299997839611,
+      "dense_contract": 0.005783400003565475,
+      "basis_geometry": 0.00046350000047823414,
+      "generate_materialize_contract": 0.011953699999139644,
+      "blend_precompute": 0.00011969999468419701,
+      "gpu_interop": 8.069999603321776e-05,
+      "frame": 0.047161999995296355,
+      "total": 0.0699705000006361,
+      "memory": {
+       "start": {
+        "device_used": 2453209088,
+        "device_total": 17094475776,
+        "system_used": 24946946048,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2927165440,
+        "device_total": 17094475776,
+        "system_used": 24945823744,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2927165440,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002787700002954807,
+      "activation": 0.00108380000165198,
+      "dense_contract": 0.005805500004498754,
+      "basis_geometry": 0.00046329999895533547,
+      "generate_materialize_contract": 0.011966000005486421,
+      "blend_precompute": 0.00012460000289138407,
+      "gpu_interop": 8.189999789465219e-05,
+      "frame": 0.04624100000364706,
+      "total": 0.06904239999857964,
+      "memory": {
+       "start": {
+        "device_used": 2455306240,
+        "device_total": 17094475776,
+        "system_used": 24979988480,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2929262592,
+        "device_total": 17094475776,
+        "system_used": 24978874368,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2929262592,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002875600002880674,
+      "activation": 0.0011229000010644086,
+      "dense_contract": 0.005951499995717313,
+      "basis_geometry": 0.0004265999959898181,
+      "generate_materialize_contract": 0.011735799998859875,
+      "blend_precompute": 0.00012840000272262841,
+      "gpu_interop": 8.38999985717237e-05,
+      "frame": 0.05087279999861494,
+      "total": 0.07370239999727346,
+      "memory": {
+       "start": {
+        "device_used": 2455306240,
+        "device_total": 17094475776,
+        "system_used": 24990334976,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2929262592,
+        "device_total": 17094475776,
+        "system_used": 24994365440,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2929262592,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     }
+    ],
+    "geometry_edits": [
+     {
+      "activation": 0.0006656000041402876,
+      "dense_contract": 0.002057900004729163,
+      "basis_geometry": 0.0004950999937136658,
+      "generate_materialize_contract": 0.011505799993756227,
+      "blend_precompute": 0.0001520000005257316,
+      "gpu_interop": 8.64000030560419e-05,
+      "frame": 0.6976317000007839,
+      "total": 1.067586899996968,
+      "geometry_stages": {
+       "context_build_ms": 0.027726400003302842,
+       "relation_rays_ms": 0.07749799999874085,
+       "geostate_upload_ms": 0.0010413999989395961,
+       "source_ms": 0.0033072000005631708,
+       "dense_descriptors_ms": 0.046520700001565274,
+       "car_support_ms": 0.048556900001131,
+       "car_child_descriptors_ms": 0.10333969999919645,
+       "shared_layout": 0.00030420000257436186,
+       "shared_token": 0.0011438000001362525,
+       "shared_factor": 0.04327870000270195
+      },
+      "memory": {
+       "start": {
+        "device_used": 2415460352,
+        "device_total": 17094475776,
+        "system_used": 24930238464,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5320015872,
+        "device_total": 17094475776,
+        "system_used": 24922034176,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5320015872,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006531999970320612,
+      "dense_contract": 0.0020596000031218864,
+      "basis_geometry": 0.0004695000025094487,
+      "generate_materialize_contract": 0.01105499999539461,
+      "blend_precompute": 0.00012290000449866056,
+      "gpu_interop": 8.140000136336312e-05,
+      "frame": 0.6695869000031962,
+      "total": 1.0366339999964111,
+      "geometry_stages": {
+       "context_build_ms": 0.026828900001419242,
+       "relation_rays_ms": 0.07304870000371011,
+       "geostate_upload_ms": 0.0010908000040217303,
+       "source_ms": 0.003372999999555759,
+       "dense_descriptors_ms": 0.04615239999839105,
+       "car_support_ms": 0.04993649999960326,
+       "car_child_descriptors_ms": 0.1029666000031284,
+       "shared_layout": 0.00027209999825572595,
+       "shared_token": 0.0010701999999582767,
+       "shared_factor": 0.04571579999901587
+      },
+      "memory": {
+       "start": {
+        "device_used": 2417557504,
+        "device_total": 17094475776,
+        "system_used": 24919359488,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5322113024,
+        "device_total": 17094475776,
+        "system_used": 24943980544,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5322113024,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0005730999982915819,
+      "dense_contract": 0.002033000004303176,
+      "basis_geometry": 0.00040609999996377155,
+      "generate_materialize_contract": 0.011071700006141327,
+      "blend_precompute": 0.00012650000280700624,
+      "gpu_interop": 8.689999958733097e-05,
+      "frame": 0.6925705000030575,
+      "total": 1.0552210000023479,
+      "geometry_stages": {
+       "context_build_ms": 0.027524800003448036,
+       "relation_rays_ms": 0.06418330000451533,
+       "geostate_upload_ms": 0.001022900003590621,
+       "source_ms": 0.002900300001783762,
+       "dense_descriptors_ms": 0.048707900001318194,
+       "car_support_ms": 0.04885239999566693,
+       "car_child_descriptors_ms": 0.10282580000057351,
+       "shared_layout": 0.00030809999589109793,
+       "shared_token": 0.0011441999959060922,
+       "shared_factor": 0.04885099999955855
+      },
+      "memory": {
+       "start": {
+        "device_used": 2419654656,
+        "device_total": 17094475776,
+        "system_used": 24915030016,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 24918740992,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006142999991425313,
+      "dense_contract": 0.002271500001370441,
+      "basis_geometry": 0.00041929999861167744,
+      "generate_materialize_contract": 0.01109530000394443,
+      "blend_precompute": 0.00011999999696854502,
+      "gpu_interop": 8.440000237897038e-05,
+      "frame": 0.6987188999992213,
+      "total": 1.0709748000008403,
+      "geometry_stages": {
+       "context_build_ms": 0.02677899999980582,
+       "relation_rays_ms": 0.07110629999806406,
+       "geostate_upload_ms": 0.001006700003927108,
+       "source_ms": 0.002822599999490194,
+       "dense_descriptors_ms": 0.05019610000454122,
+       "car_support_ms": 0.05126149999705376,
+       "car_child_descriptors_ms": 0.10387649999756832,
+       "shared_layout": 0.00032640000426908955,
+       "shared_token": 0.0012421000064932741,
+       "shared_factor": 0.04689930000313325
+      },
+      "memory": {
+       "start": {
+        "device_used": 2386100224,
+        "device_total": 17094475776,
+        "system_used": 24920838144,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 24916652032,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006022000015946105,
+      "dense_contract": 0.002070299997285474,
+      "basis_geometry": 0.0004844000068260357,
+      "generate_materialize_contract": 0.011592399998335168,
+      "blend_precompute": 0.0001229999979841523,
+      "gpu_interop": 8.819999493425712e-05,
+      "frame": 0.6985630000053789,
+      "total": 1.0754336999962106,
+      "geometry_stages": {
+       "context_build_ms": 0.027338200001395307,
+       "relation_rays_ms": 0.07360910000716103,
+       "geostate_upload_ms": 0.0010707999972510152,
+       "source_ms": 0.0028983000011066906,
+       "dense_descriptors_ms": 0.05312100000446662,
+       "car_support_ms": 0.050880700000561774,
+       "car_child_descriptors_ms": 0.10328229999868199,
+       "shared_layout": 0.00030780000088270754,
+       "shared_token": 0.0011773999940487556,
+       "shared_factor": 0.04602139999769861
+      },
+      "memory": {
+       "start": {
+        "device_used": 2421751808,
+        "device_total": 17094475776,
+        "system_used": 24945131520,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5326307328,
+        "device_total": 17094475776,
+        "system_used": 24962138112,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5326307328,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006626000031246804,
+      "dense_contract": 0.0020641000010073185,
+      "basis_geometry": 0.00044889999844599515,
+      "generate_materialize_contract": 0.010980500002915505,
+      "blend_precompute": 0.00015940000594127923,
+      "gpu_interop": 9.069999941857532e-05,
+      "frame": 0.7282799000022351,
+      "total": 1.093246899996302,
+      "geometry_stages": {
+       "context_build_ms": 0.02645199999824399,
+       "relation_rays_ms": 0.07321510000474518,
+       "geostate_upload_ms": 0.0012149000031058677,
+       "source_ms": 0.002902400003222283,
+       "dense_descriptors_ms": 0.04840430000331253,
+       "car_support_ms": 0.04504189999715891,
+       "car_child_descriptors_ms": 0.10236820000136504,
+       "shared_layout": 0.0003304999991087243,
+       "shared_token": 0.0012275999979465269,
+       "shared_factor": 0.04710029999841936
+      },
+      "memory": {
+       "start": {
+        "device_used": 2423848960,
+        "device_total": 17094475776,
+        "system_used": 24978194432,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5328404480,
+        "device_total": 17094475776,
+        "system_used": 24977719296,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5328404480,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0005917999951634556,
+      "dense_contract": 0.0020596000031218864,
+      "basis_geometry": 0.0004335999983595684,
+      "generate_materialize_contract": 0.011022599996067584,
+      "blend_precompute": 0.0001503000021330081,
+      "gpu_interop": 9.110000246437266e-05,
+      "frame": 0.6858770999970147,
+      "total": 1.0447529000011855,
+      "geometry_stages": {
+       "context_build_ms": 0.02823070000158623,
+       "relation_rays_ms": 0.06280749999859836,
+       "geostate_upload_ms": 0.000971399997069966,
+       "source_ms": 0.0029099000021233223,
+       "dense_descriptors_ms": 0.04917520000162767,
+       "car_support_ms": 0.05164399999921443,
+       "car_child_descriptors_ms": 0.09748140000010608,
+       "shared_layout": 0.00031569999555358663,
+       "shared_token": 0.0014155999961076304,
+       "shared_factor": 0.04759370000101626
+      },
+      "memory": {
+       "start": {
+        "device_used": 2423848960,
+        "device_total": 17094475776,
+        "system_used": 24993849344,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5330501632,
+        "device_total": 17094475776,
+        "system_used": 24993333248,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5330501632,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     }
+    ],
+    "state": {
+     "active_subcells": 1171,
+     "basis_geometry_parameters": 0,
+     "coefficients": 1199104,
+     "factor_equivalent_bytes": 230227968,
+     "factor_peak_tile_payload_bytes": 6291456,
+     "contracted_bytes": 14389248,
+     "common_accounted": {
+      "relation_rays": 10403840,
+      "source": 975360,
+      "patch_geom": 111760,
+      "shared_factors": 292608000,
+      "relation_layout": 14259560,
+      "parent_decoder_descriptors": 243840,
+      "shared_network": 3296736,
+      "device_patch_metadata": 15240,
+      "readout_patch_indices": 10160,
+      "dense_rgbs": 15605760,
+      "blend_and_address": 162560,
+      "active_blend_values": 4684,
+      "original_child_descriptors": 374720,
+      "generator_inputs": 655172,
+      "learned_head_parameters": 177856
+     },
+     "readout_representation_bytes": 30167728,
+     "transport_payload_lower_bound_bytes": 353294496
+    }
+   }
+  }
+ },
+ "2": {
+  "seed": 2,
+  "res": 256,
+  "spp": 64,
+  "lookup_spp": 16,
+  "replicates": 7,
+  "arms": {
+   "pc16": {
+    "frames": [
+     0.045412200001010206,
+     0.049972800006798934,
+     0.046856400003889576,
+     0.04840479999984382,
+     0.04845980000391137,
+     0.049479499997687526,
+     0.04984030000196071
+    ],
+    "lookup": [
+     0.000338400001055561,
+     0.00030479999986710027,
+     0.0002959000048576854,
+     0.00039929999911691993,
+     0.000319799997669179,
+     0.0003873000023304485,
+     0.0004972000024281442,
+     0.0003603000004659407,
+     0.00030249999690568075,
+     0.0003435000035096891,
+     0.0003045999983442016,
+     0.0003001000004587695,
+     0.0003345000004628673,
+     0.00030479999986710027,
+     0.0002984999955515377,
+     0.00034159999631810933,
+     0.00030500000138999894,
+     0.00030300000071292743,
+     0.00034359999699518085,
+     0.0003023999961442314,
+     0.00029660000291187316
+    ],
+    "light_updates": [
+     {
+      "source_encode": 0.0028699000031338073,
+      "activation": 0.0010429999965708703,
+      "dense_contract": 0.005626699996355455,
+      "basis_geometry": 5.800000508315861e-06,
+      "generate_materialize_contract": 0.012018999994324986,
+      "blend_precompute": 0.0001596000001882203,
+      "gpu_interop": 8.670000534038991e-05,
+      "frame": 0.0479743999967468,
+      "total": 0.0702990999998292,
+      "memory": {
+       "start": {
+        "device_used": 2413363200,
+        "device_total": 17094475776,
+        "system_used": 24890785792,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2920873984,
+        "device_total": 17094475776,
+        "system_used": 24901087232,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2920873984,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002998199997819029,
+      "activation": 0.0011803000015788712,
+      "dense_contract": 0.0055162999997264706,
+      "basis_geometry": 5.200003215577453e-06,
+      "generate_materialize_contract": 0.013122500000463333,
+      "blend_precompute": 0.00018619999900693074,
+      "gpu_interop": 0.00013839999883202836,
+      "frame": 0.051055099997029174,
+      "total": 0.07484590000240132,
+      "memory": {
+       "start": {
+        "device_used": 2446917632,
+        "device_total": 17094475776,
+        "system_used": 24982999040,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2920873984,
+        "device_total": 17094475776,
+        "system_used": 24986554368,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2920873984,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0028734000006807037,
+      "activation": 0.0010526999976718798,
+      "dense_contract": 0.0039557999989483505,
+      "basis_geometry": 5.599998985417187e-06,
+      "generate_materialize_contract": 0.008814300002995878,
+      "blend_precompute": 0.0001354000050923787,
+      "gpu_interop": 8.549999620299786e-05,
+      "frame": 0.0465602000040235,
+      "total": 0.06409269999858225,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 24977235968,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 24980234240,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002952399998321198,
+      "activation": 0.0015729000006103888,
+      "dense_contract": 0.005915500005357899,
+      "basis_geometry": 5.599998985417187e-06,
+      "generate_materialize_contract": 0.012647199997445568,
+      "blend_precompute": 0.00016830000095069408,
+      "gpu_interop": 9.859999408945441e-05,
+      "frame": 0.04935939999995753,
+      "total": 0.0734465999994427,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 26170306560,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 26210557952,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0029284999982337467,
+      "activation": 0.0010562000024947338,
+      "dense_contract": 0.006035999998857733,
+      "basis_geometry": 4.899993655271828e-06,
+      "generate_materialize_contract": 0.011932100002013613,
+      "blend_precompute": 0.00016429999959655106,
+      "gpu_interop": 9.06000059330836e-05,
+      "frame": 0.04717949999758275,
+      "total": 0.0699596999984351,
+      "memory": {
+       "start": {
+        "device_used": 2453209088,
+        "device_total": 17094475776,
+        "system_used": 25027432448,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2927165440,
+        "device_total": 17094475776,
+        "system_used": 25036292096,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2927165440,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002892299999075476,
+      "activation": 0.001104700000723824,
+      "dense_contract": 0.0054579999996349216,
+      "basis_geometry": 5.699999746866524e-06,
+      "generate_materialize_contract": 0.011737699998775497,
+      "blend_precompute": 0.00018600000475998968,
+      "gpu_interop": 8.779999916441739e-05,
+      "frame": 0.04680699999880744,
+      "total": 0.06878649999998743,
+      "memory": {
+       "start": {
+        "device_used": 2453209088,
+        "device_total": 17094475776,
+        "system_used": 25005830144,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2927165440,
+        "device_total": 17094475776,
+        "system_used": 25000775680,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2927165440,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0029014000028837472,
+      "activation": 0.0010704000014811754,
+      "dense_contract": 0.0063159999990602955,
+      "basis_geometry": 4.800000169780105e-06,
+      "generate_materialize_contract": 0.012203000005683862,
+      "blend_precompute": 0.00017929999739862978,
+      "gpu_interop": 0.00012290000449866056,
+      "frame": 0.0491972000017995,
+      "total": 0.07255140000052052,
+      "memory": {
+       "start": {
+        "device_used": 2455306240,
+        "device_total": 17094475776,
+        "system_used": 25005441024,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2929262592,
+        "device_total": 17094475776,
+        "system_used": 25013915648,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2929262592,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     }
+    ],
+    "geometry_edits": [
+     {
+      "activation": 0.000654199997370597,
+      "dense_contract": 0.0011735000007320195,
+      "basis_geometry": 5.500005499925464e-06,
+      "generate_materialize_contract": 0.008668099995702505,
+      "blend_precompute": 0.00021439999545691535,
+      "gpu_interop": 8.099999831756577e-05,
+      "frame": 0.6804419999971287,
+      "total": 1.0201441000026534,
+      "geometry_stages": {
+       "context_build_ms": 0.026729699995485134,
+       "relation_rays_ms": 0.062493800003721844,
+       "geostate_upload_ms": 0.0009824000007938594,
+       "source_ms": 0.0029282000032253563,
+       "dense_descriptors_ms": 0.049980999996478204,
+       "car_support_ms": 0.04685869999957504,
+       "car_child_descriptors_ms": 0.10167990000627469,
+       "shared_layout": 0.0003099000023212284,
+       "shared_token": 0.0012713999967672862,
+       "shared_factor": 0.03350779999891529
+      },
+      "memory": {
+       "start": {
+        "device_used": 2415460352,
+        "device_total": 17094475776,
+        "system_used": 24900325376,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5320015872,
+        "device_total": 17094475776,
+        "system_used": 24917446656,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5320015872,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0010074000019812956,
+      "dense_contract": 0.0011831999945570715,
+      "basis_geometry": 6.200003554113209e-06,
+      "generate_materialize_contract": 0.008788999999524094,
+      "blend_precompute": 0.00012989999959245324,
+      "gpu_interop": 8.70000003487803e-05,
+      "frame": 0.7254672000053688,
+      "total": 1.077916499998537,
+      "geometry_stages": {
+       "context_build_ms": 0.027698900004907046,
+       "relation_rays_ms": 0.06873649999761255,
+       "geostate_upload_ms": 0.0011049000022467226,
+       "source_ms": 0.0030721000002813525,
+       "dense_descriptors_ms": 0.05073690000426723,
+       "car_support_ms": 0.052056100001209415,
+       "car_child_descriptors_ms": 0.10336390000156825,
+       "shared_layout": 0.0004149000014876947,
+       "shared_token": 0.001240400000824593,
+       "shared_factor": 0.03060340000229189
+      },
+      "memory": {
+       "start": {
+        "device_used": 2381905920,
+        "device_total": 17094475776,
+        "system_used": 24985624576,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5322113024,
+        "device_total": 17094475776,
+        "system_used": 24945504256,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5322113024,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0007342000026255846,
+      "dense_contract": 0.0011749999976018444,
+      "basis_geometry": 6.499998562503606e-06,
+      "generate_materialize_contract": 0.008507700003974605,
+      "blend_precompute": 9.390000195708126e-05,
+      "gpu_interop": 8.379999781027436e-05,
+      "frame": 0.6876083999959519,
+      "total": 1.039518899997347,
+      "geometry_stages": {
+       "context_build_ms": 0.02732619999733288,
+       "relation_rays_ms": 0.07407149999926332,
+       "geostate_upload_ms": 0.0009845000022323802,
+       "source_ms": 0.0029180999990785494,
+       "dense_descriptors_ms": 0.04608810000354424,
+       "car_support_ms": 0.05089890000090236,
+       "car_child_descriptors_ms": 0.10526409999874886,
+       "shared_layout": 0.000298400002066046,
+       "shared_token": 0.0016386999996029772,
+       "shared_factor": 0.029586799995740876
+      },
+      "memory": {
+       "start": {
+        "device_used": 2419654656,
+        "device_total": 17094475776,
+        "system_used": 24979738624,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 24990228480,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0008980999991763383,
+      "dense_contract": 0.0011758999971789308,
+      "basis_geometry": 6.900001608300954e-06,
+      "generate_materialize_contract": 0.008950800001912285,
+      "blend_precompute": 0.00013559999933931977,
+      "gpu_interop": 0.00011300000187475234,
+      "frame": 0.8805245000039577,
+      "total": 1.2372902999995858,
+      "geometry_stages": {
+       "context_build_ms": 0.02833210000244435,
+       "relation_rays_ms": 0.0691616000040085,
+       "geostate_upload_ms": 0.0011183000024175271,
+       "source_ms": 0.002978200005600229,
+       "dense_descriptors_ms": 0.05038390000117943,
+       "car_support_ms": 0.050439800004824065,
+       "car_child_descriptors_ms": 0.10866570000507636,
+       "shared_layout": 0.0003302000041003339,
+       "shared_token": 0.0012513999972725287,
+       "shared_factor": 0.030346799998369534
+      },
+      "memory": {
+       "start": {
+        "device_used": 2419654656,
+        "device_total": 17094475776,
+        "system_used": 26216026112,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 25208053760,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0005903000055695884,
+      "dense_contract": 0.002252499994938262,
+      "basis_geometry": 5.100002454128116e-06,
+      "generate_materialize_contract": 0.011102500000561122,
+      "blend_precompute": 0.0001295000038226135,
+      "gpu_interop": 8.520000119460747e-05,
+      "frame": 0.674337900003593,
+      "total": 1.0387017999964883,
+      "geometry_stages": {
+       "context_build_ms": 0.03608969999913825,
+       "relation_rays_ms": 0.06473439999535913,
+       "geostate_upload_ms": 0.0011354999951436184,
+       "source_ms": 0.0030304999963846058,
+       "dense_descriptors_ms": 0.05011479999666335,
+       "car_support_ms": 0.04554189999907976,
+       "car_child_descriptors_ms": 0.10197360000165645,
+       "shared_layout": 0.00025150000146823004,
+       "shared_token": 0.0009030000001075678,
+       "shared_factor": 0.04452319999836618
+      },
+      "memory": {
+       "start": {
+        "device_used": 2421751808,
+        "device_total": 17094475776,
+        "system_used": 25035608064,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5326307328,
+        "device_total": 17094475776,
+        "system_used": 25030856704,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5326307328,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006012000012560748,
+      "dense_contract": 0.0020703000045614317,
+      "basis_geometry": 6.399997801054269e-06,
+      "generate_materialize_contract": 0.011269300004641991,
+      "blend_precompute": 0.00015159999747993425,
+      "gpu_interop": 8.919999527279288e-05,
+      "frame": 0.6925604999996722,
+      "total": 1.0602633000016795,
+      "geometry_stages": {
+       "context_build_ms": 0.027661100000841543,
+       "relation_rays_ms": 0.07604309999442194,
+       "geostate_upload_ms": 0.001007200000458397,
+       "source_ms": 0.00293690000398783,
+       "dense_descriptors_ms": 0.04833599999983562,
+       "car_support_ms": 0.04768790000525769,
+       "car_child_descriptors_ms": 0.10191649999615038,
+       "shared_layout": 0.00026899999647866935,
+       "shared_token": 0.0010105000037583522,
+       "shared_factor": 0.044553599997016136
+      },
+      "memory": {
+       "start": {
+        "device_used": 2421751808,
+        "device_total": 17094475776,
+        "system_used": 25000054784,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5328404480,
+        "device_total": 17094475776,
+        "system_used": 25042452480,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5328404480,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0007244000007631257,
+      "dense_contract": 0.0014002999960212037,
+      "basis_geometry": 6.70000008540228e-06,
+      "generate_materialize_contract": 0.009502200002316386,
+      "blend_precompute": 9.169999975711107e-05,
+      "gpu_interop": 0.00011299999459879473,
+      "frame": 0.7092128000003868,
+      "total": 1.0590144000016153,
+      "geometry_stages": {
+       "context_build_ms": 0.029054999999061693,
+       "relation_rays_ms": 0.06824929999856977,
+       "geostate_upload_ms": 0.000963999998930376,
+       "source_ms": 0.0029734999989159405,
+       "dense_descriptors_ms": 0.04911770000035176,
+       "car_support_ms": 0.047132699997746386,
+       "car_child_descriptors_ms": 0.1062683999989531,
+       "shared_layout": 0.00031009999656816944,
+       "shared_token": 0.0011895999996340834,
+       "shared_factor": 0.030343200000061188
+      },
+      "memory": {
+       "start": {
+        "device_used": 2423848960,
+        "device_total": 17094475776,
+        "system_used": 25012985856,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5328404480,
+        "device_total": 17094475776,
+        "system_used": 25016823808,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5328404480,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     }
+    ],
+    "state": {
+     "active_subcells": 1171,
+     "basis_geometry_parameters": 0,
+     "coefficients": 1199104,
+     "factor_equivalent_bytes": 230227968,
+     "factor_peak_tile_payload_bytes": 6291456,
+     "contracted_bytes": 14389248,
+     "common_accounted": {
+      "relation_rays": 10403840,
+      "source": 975360,
+      "patch_geom": 111760,
+      "shared_factors": 292608000,
+      "relation_layout": 14259560,
+      "parent_decoder_descriptors": 243840,
+      "shared_network": 3296736,
+      "device_patch_metadata": 15240,
+      "readout_patch_indices": 10160,
+      "dense_rgbs": 15605760,
+      "blend_and_address": 162560,
+      "active_blend_values": 4684,
+      "original_child_descriptors": 374720,
+      "generator_inputs": 655172,
+      "learned_head_parameters": 177856
+     },
+     "readout_representation_bytes": 30167728,
+     "transport_payload_lower_bound_bytes": 353294496
+    }
+   },
+   "fsr9": {
+    "frames": [
+     0.047947899998689536,
+     0.047173400002066046,
+     0.04979230000026291,
+     0.04726970000047004,
+     0.0547599000055925,
+     0.04651049999665702,
+     0.05035489999863785
+    ],
+    "lookup": [
+     0.0010551000013947487,
+     0.0007116000051610172,
+     0.0005385999975260347,
+     0.0005300999982864596,
+     0.0004952999952365644,
+     0.0004945999971823767,
+     0.0005354000022634864,
+     0.0005915000001550652,
+     0.0005139999993843958,
+     0.0006085999993956648,
+     0.0007697000037296675,
+     0.0005584999962593429,
+     0.0006594000005861744,
+     0.0005075000008218922,
+     0.0004993000038666651,
+     0.0005286999949021265,
+     0.0004971000016666949,
+     0.0004979999939678237,
+     0.0005784000022686087,
+     0.0005208000002312474,
+     0.0005033000052208081
+    ],
+    "light_updates": [
+     {
+      "source_encode": 0.0028342000005068257,
+      "activation": 0.0012443999949027784,
+      "dense_contract": 0.003688100005092565,
+      "basis_geometry": 0.0004937999983667396,
+      "generate_materialize_contract": 0.00522149999596877,
+      "blend_precompute": 8.569999772589654e-05,
+      "gpu_interop": 8.750000415602699e-05,
+      "frame": 0.04709490000095684,
+      "total": 0.061542700001155026,
+      "memory": {
+       "start": {
+        "device_used": 2446917632,
+        "device_total": 17094475776,
+        "system_used": 24898166784,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2920873984,
+        "device_total": 17094475776,
+        "system_used": 24896835584,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2920873984,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002781100003630854,
+      "activation": 0.0010279999987687916,
+      "dense_contract": 0.0057483999989926815,
+      "basis_geometry": 0.0004633999997167848,
+      "generate_materialize_contract": 0.006362799998896662,
+      "blend_precompute": 0.00012099999730708078,
+      "gpu_interop": 8.569999772589654e-05,
+      "frame": 0.0471622999975807,
+      "total": 0.06424710000283085,
+      "memory": {
+       "start": {
+        "device_used": 2449014784,
+        "device_total": 17094475776,
+        "system_used": 24937476096,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2922971136,
+        "device_total": 17094475776,
+        "system_used": 24943173632,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2922971136,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0032299000013154,
+      "activation": 0.0014162000006763265,
+      "dense_contract": 0.005825200001709163,
+      "basis_geometry": 0.0007571000023745,
+      "generate_materialize_contract": 0.006415500000002794,
+      "blend_precompute": 0.0004057000041939318,
+      "gpu_interop": 8.940000407164916e-05,
+      "frame": 0.04940609999903245,
+      "total": 0.06810409999889089,
+      "memory": {
+       "start": {
+        "device_used": 2449014784,
+        "device_total": 17094475776,
+        "system_used": 24941359104,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2922971136,
+        "device_total": 17094475776,
+        "system_used": 24940974080,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2922971136,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.003087100005359389,
+      "activation": 0.0011010999951395206,
+      "dense_contract": 0.005895499998587184,
+      "basis_geometry": 0.0005522999999811873,
+      "generate_materialize_contract": 0.006684800006041769,
+      "blend_precompute": 8.689999958733097e-05,
+      "gpu_interop": 8.369999704882503e-05,
+      "frame": 0.04781290000391891,
+      "total": 0.06579339999734657,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 25609990144,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 25656381440,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0029792999994242564,
+      "activation": 0.0010437999953865074,
+      "dense_contract": 0.005766000002040528,
+      "basis_geometry": 0.0004917000042041764,
+      "generate_materialize_contract": 0.0063515000001643784,
+      "blend_precompute": 9.340000542579219e-05,
+      "gpu_interop": 8.309999975608662e-05,
+      "frame": 0.04883940000581788,
+      "total": 0.06613589999324176,
+      "memory": {
+       "start": {
+        "device_used": 2453209088,
+        "device_total": 17094475776,
+        "system_used": 25031577600,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2927165440,
+        "device_total": 17094475776,
+        "system_used": 25030242304,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2927165440,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002800299997034017,
+      "activation": 0.0011033999981009401,
+      "dense_contract": 0.004663200001232326,
+      "basis_geometry": 0.00046909999946365133,
+      "generate_materialize_contract": 0.006477299997641239,
+      "blend_precompute": 7.670000195503235e-05,
+      "gpu_interop": 8.019999950192869e-05,
+      "frame": 0.04689759999746457,
+      "total": 0.06305419999989681,
+      "memory": {
+       "start": {
+        "device_used": 2455306240,
+        "device_total": 17094475776,
+        "system_used": 25037049856,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2929262592,
+        "device_total": 17094475776,
+        "system_used": 25036070912,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2929262592,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002924599997641053,
+      "activation": 0.0010364999980083667,
+      "dense_contract": 0.0057000999950105324,
+      "basis_geometry": 0.000480200003948994,
+      "generate_materialize_contract": 0.006365000001096632,
+      "blend_precompute": 0.00012240000069141388,
+      "gpu_interop": 8.569999772589654e-05,
+      "frame": 0.04793650000647176,
+      "total": 0.0651510000025155,
+      "memory": {
+       "start": {
+        "device_used": 2455306240,
+        "device_total": 17094475776,
+        "system_used": 25006845952,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2929262592,
+        "device_total": 17094475776,
+        "system_used": 25005420544,
+        "torch_allocated": 357734400,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2929262592,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     }
+    ],
+    "geometry_edits": [
+     {
+      "activation": 0.0006299999949987978,
+      "dense_contract": 0.0011732999992091209,
+      "basis_geometry": 0.0004530000005615875,
+      "generate_materialize_contract": 0.004705499995907303,
+      "blend_precompute": 7.259999983943999e-05,
+      "gpu_interop": 8.410000009462237e-05,
+      "frame": 0.7021590000003926,
+      "total": 1.0388080000047921,
+      "geometry_stages": {
+       "context_build_ms": 0.0296336000028532,
+       "relation_rays_ms": 0.06279709999944316,
+       "geostate_upload_ms": 0.0010320000001229346,
+       "source_ms": 0.002928599998995196,
+       "dense_descriptors_ms": 0.050878000001830515,
+       "car_support_ms": 0.0494200000030105,
+       "car_child_descriptors_ms": 0.10135319999972126,
+       "shared_layout": 0.0003097000007983297,
+       "shared_token": 0.0011837000056402758,
+       "shared_factor": 0.027731999995012302
+      },
+      "memory": {
+       "start": {
+        "device_used": 2415460352,
+        "device_total": 17094475776,
+        "system_used": 24895856640,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5320015872,
+        "device_total": 17094475776,
+        "system_used": 24896323584,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5320015872,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006279000008362345,
+      "dense_contract": 0.0022759999992558733,
+      "basis_geometry": 0.0004926000037812628,
+      "generate_materialize_contract": 0.006260399997700006,
+      "blend_precompute": 8.660000457894057e-05,
+      "gpu_interop": 8.499999967170879e-05,
+      "frame": 0.6815743999977713,
+      "total": 1.0344869000036852,
+      "geometry_stages": {
+       "context_build_ms": 0.027727400003641378,
+       "relation_rays_ms": 0.0654216000039014,
+       "geostate_upload_ms": 0.0009671000007074326,
+       "source_ms": 0.002972900001623202,
+       "dense_descriptors_ms": 0.04855149999639252,
+       "car_support_ms": 0.05100750000565313,
+       "car_child_descriptors_ms": 0.09541199999512173,
+       "shared_layout": 0.0002947999964817427,
+       "shared_token": 0.001145800000813324,
+       "shared_factor": 0.047367200000735465
+      },
+      "memory": {
+       "start": {
+        "device_used": 2417557504,
+        "device_total": 17094475776,
+        "system_used": 24942530560,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5322113024,
+        "device_total": 17094475776,
+        "system_used": 24954249216,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5322113024,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0008385000037378632,
+      "dense_contract": 0.0011767999967560172,
+      "basis_geometry": 0.0006455999973695725,
+      "generate_materialize_contract": 0.005742699999245815,
+      "blend_precompute": 0.0001320000010309741,
+      "gpu_interop": 9.549999958835542e-05,
+      "frame": 0.7263473999992129,
+      "total": 1.0648423000020557,
+      "geometry_stages": {
+       "context_build_ms": 0.028310800000326708,
+       "relation_rays_ms": 0.0655209999968065,
+       "geostate_upload_ms": 0.001116100000217557,
+       "source_ms": 0.0030369000014616176,
+       "dense_descriptors_ms": 0.04933799999707844,
+       "car_support_ms": 0.049368499996489845,
+       "car_child_descriptors_ms": 0.10021410000626929,
+       "shared_layout": 0.00024839999969117343,
+       "shared_token": 0.0009950999956345186,
+       "shared_factor": 0.029214299996965565
+      },
+      "memory": {
+       "start": {
+        "device_used": 2417557504,
+        "device_total": 17094475776,
+        "system_used": 24940335104,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 24977895424,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006452000015997328,
+      "dense_contract": 0.002051199997367803,
+      "basis_geometry": 0.0004085000036866404,
+      "generate_materialize_contract": 0.00647680000110995,
+      "blend_precompute": 7.860000187065452e-05,
+      "gpu_interop": 8.180000440916047e-05,
+      "frame": 0.733428699997603,
+      "total": 1.1033516000024974,
+      "geometry_stages": {
+       "context_build_ms": 0.027653799996187445,
+       "relation_rays_ms": 0.07394249999924796,
+       "geostate_upload_ms": 0.0012134999997215346,
+       "source_ms": 0.0029477999996743165,
+       "dense_descriptors_ms": 0.05016299999988405,
+       "car_support_ms": 0.05156920000445098,
+       "car_child_descriptors_ms": 0.10298460000194609,
+       "shared_layout": 0.0003045999983442016,
+       "shared_token": 0.0012830000050598755,
+       "shared_factor": 0.04583439999987604
+      },
+      "memory": {
+       "start": {
+        "device_used": 2419654656,
+        "device_total": 17094475776,
+        "system_used": 25661431808,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 26135740416,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006396000026143156,
+      "dense_contract": 0.0011750999983632937,
+      "basis_geometry": 0.00042249999387422577,
+      "generate_materialize_contract": 0.0046928999945521355,
+      "blend_precompute": 8.509999315720052e-05,
+      "gpu_interop": 8.260000322479755e-05,
+      "frame": 0.7104902999999467,
+      "total": 1.0600032000002102,
+      "geometry_stages": {
+       "context_build_ms": 0.027751900001021568,
+       "relation_rays_ms": 0.06824009999400005,
+       "geostate_upload_ms": 0.0009662999946158379,
+       "source_ms": 0.002973900001961738,
+       "dense_descriptors_ms": 0.050183200000901707,
+       "car_support_ms": 0.05130960000678897,
+       "car_child_descriptors_ms": 0.10298969999712426,
+       "shared_layout": 0.00031030000536702573,
+       "shared_token": 0.0011985999954049475,
+       "shared_factor": 0.0343566000010469
+      },
+      "memory": {
+       "start": {
+        "device_used": 2421751808,
+        "device_total": 17094475776,
+        "system_used": 25029537792,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5326307328,
+        "device_total": 17094475776,
+        "system_used": 25007333376,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5326307328,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0005850999950780533,
+      "dense_contract": 0.002064399996015709,
+      "basis_geometry": 0.0004413999995449558,
+      "generate_materialize_contract": 0.00669499999639811,
+      "blend_precompute": 0.00012459999561542645,
+      "gpu_interop": 8.879999950295314e-05,
+      "frame": 0.6804082000016933,
+      "total": 1.033260500000324,
+      "geometry_stages": {
+       "context_build_ms": 0.02705660000356147,
+       "relation_rays_ms": 0.062273700001242105,
+       "geostate_upload_ms": 0.0010470999986864626,
+       "source_ms": 0.0029544999997597188,
+       "dense_descriptors_ms": 0.049262100001215,
+       "car_support_ms": 0.051441999996313825,
+       "car_child_descriptors_ms": 0.09843520000140416,
+       "shared_layout": 0.00029469999572029337,
+       "shared_token": 0.001709399999526795,
+       "shared_factor": 0.04573700000037206
+      },
+      "memory": {
+       "start": {
+        "device_used": 2423848960,
+        "device_total": 17094475776,
+        "system_used": 25035337728,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5328404480,
+        "device_total": 17094475776,
+        "system_used": 25047855104,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5328404480,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0005775000026915222,
+      "dense_contract": 0.0020673000035458244,
+      "basis_geometry": 0.000428999999712687,
+      "generate_materialize_contract": 0.006265000003622845,
+      "blend_precompute": 0.0001269999993382953,
+      "gpu_interop": 9.080000018002465e-05,
+      "frame": 0.705324999995355,
+      "total": 1.0603256999966106,
+      "geometry_stages": {
+       "context_build_ms": 0.027648000002955087,
+       "relation_rays_ms": 0.07315820000076201,
+       "geostate_upload_ms": 0.0010578999936114997,
+       "source_ms": 0.00348659999872325,
+       "dense_descriptors_ms": 0.04916640000010375,
+       "car_support_ms": 0.047303900006227195,
+       "car_child_descriptors_ms": 0.09537379999528639,
+       "shared_layout": 0.00029230000654933974,
+       "shared_token": 0.0013268999973661266,
+       "shared_factor": 0.04451609999523498
+      },
+      "memory": {
+       "start": {
+        "device_used": 2390294528,
+        "device_total": 17094475776,
+        "system_used": 25004621824,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5328404480,
+        "device_total": 17094475776,
+        "system_used": 25012981760,
+        "torch_allocated": 678814720,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5328404480,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     }
+    ],
+    "state": {
+     "active_subcells": 1171,
+     "basis_geometry_parameters": 0,
+     "coefficients": 674496,
+     "factor_equivalent_bytes": 129503232,
+     "factor_peak_tile_payload_bytes": 6291456,
+     "contracted_bytes": 8093952,
+     "common_accounted": {
+      "relation_rays": 10403840,
+      "source": 975360,
+      "patch_geom": 111760,
+      "shared_factors": 292608000,
+      "relation_layout": 14259560,
+      "parent_decoder_descriptors": 243840,
+      "shared_network": 3296736,
+      "device_patch_metadata": 15240,
+      "readout_patch_indices": 10160,
+      "dense_rgbs": 15605760,
+      "blend_and_address": 162560,
+      "active_blend_values": 4684,
+      "original_child_descriptors": 374720,
+      "generator_inputs": 655172,
+      "learned_head_parameters": 177632
+     },
+     "readout_representation_bytes": 23872432,
+     "transport_payload_lower_bound_bytes": 346998976
+    }
+   },
+   "fsr16": {
+    "frames": [
+     0.04814729999634437,
+     0.047984299999370705,
+     0.04825179999897955,
+     0.04847249999875203,
+     0.06594429999677232,
+     0.049102000004495494,
+     0.04865279999648919
+    ],
+    "lookup": [
+     0.0006091000032029115,
+     0.0005114000014145859,
+     0.000502099996083416,
+     0.0008316000021295622,
+     0.0007552000024588779,
+     0.0007881000055931509,
+     0.0005975999956717715,
+     0.000545599999895785,
+     0.0005047999948146753,
+     0.0005444999987957999,
+     0.0005733000070904382,
+     0.0005091999992146157,
+     0.0008413999967160635,
+     0.0005883000048925169,
+     0.0005180999942240305,
+     0.0008904999995138496,
+     0.0005878999945707619,
+     0.000571600001421757,
+     0.0005383000025176443,
+     0.0004969000001437962,
+     0.0004991000023437664
+    ],
+    "light_updates": [
+     {
+      "source_encode": 0.0029008999990765005,
+      "activation": 0.0010379000013926998,
+      "dense_contract": 0.0058286999992560595,
+      "basis_geometry": 0.0004887999966740608,
+      "generate_materialize_contract": 0.011680800002068281,
+      "blend_precompute": 0.00015839999832678586,
+      "gpu_interop": 8.670000534038991e-05,
+      "frame": 0.04728679999971064,
+      "total": 0.06995770000503398,
+      "memory": {
+       "start": {
+        "device_used": 2446917632,
+        "device_total": 17094475776,
+        "system_used": 24920715264,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2920873984,
+        "device_total": 17094475776,
+        "system_used": 24920375296,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2920873984,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.008747699997911695,
+      "activation": 0.001094700004614424,
+      "dense_contract": 0.005551899994316045,
+      "basis_geometry": 0.00045050000335322693,
+      "generate_materialize_contract": 0.011955599999055266,
+      "blend_precompute": 0.0001571000029798597,
+      "gpu_interop": 8.64000030560419e-05,
+      "frame": 0.0475049999949988,
+      "total": 0.07611550000001444,
+      "memory": {
+       "start": {
+        "device_used": 2449014784,
+        "device_total": 17094475776,
+        "system_used": 24946274304,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2922971136,
+        "device_total": 17094475776,
+        "system_used": 24949841920,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2922971136,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0029162999999243766,
+      "activation": 0.0011442999966675416,
+      "dense_contract": 0.005260999998426996,
+      "basis_geometry": 0.0004354999982751906,
+      "generate_materialize_contract": 0.01168649999453919,
+      "blend_precompute": 0.0001542999962111935,
+      "gpu_interop": 8.749999688006938e-05,
+      "frame": 0.04676330000074813,
+      "total": 0.06892510000034235,
+      "memory": {
+       "start": {
+        "device_used": 2449014784,
+        "device_total": 17094475776,
+        "system_used": 24950714368,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2922971136,
+        "device_total": 17094475776,
+        "system_used": 24953487360,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2922971136,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.0033423999993829057,
+      "activation": 0.0011096000016550533,
+      "dense_contract": 0.004849999997531995,
+      "basis_geometry": 0.0004732000015792437,
+      "generate_materialize_contract": 0.012174000003142282,
+      "blend_precompute": 0.00013469999976223335,
+      "gpu_interop": 8.990000060293823e-05,
+      "frame": 0.04835050000110641,
+      "total": 0.07136329999775626,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 25019805696,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 25077030912,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.003495099997962825,
+      "activation": 0.0011333000002196059,
+      "dense_contract": 0.004829999998037238,
+      "basis_geometry": 0.000480500006233342,
+      "generate_materialize_contract": 0.01192349999473663,
+      "blend_precompute": 0.00016399999731220305,
+      "gpu_interop": 9.410000347997993e-05,
+      "frame": 0.04902109999966342,
+      "total": 0.07187890000204789,
+      "memory": {
+       "start": {
+        "device_used": 2451111936,
+        "device_total": 17094475776,
+        "system_used": 25023016960,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2925068288,
+        "device_total": 17094475776,
+        "system_used": 25026162688,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2925068288,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.002924899999925401,
+      "activation": 0.0010840000031748787,
+      "dense_contract": 0.005022900004405528,
+      "basis_geometry": 0.0004589000018313527,
+      "generate_materialize_contract": 0.012831299995013978,
+      "blend_precompute": 0.0001616000008652918,
+      "gpu_interop": 8.769999840296805e-05,
+      "frame": 0.04742880000412697,
+      "total": 0.07050370000069961,
+      "memory": {
+       "start": {
+        "device_used": 2453209088,
+        "device_total": 17094475776,
+        "system_used": 24997593088,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2927165440,
+        "device_total": 17094475776,
+        "system_used": 25006641152,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2927165440,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     },
+     {
+      "source_encode": 0.003119100001640618,
+      "activation": 0.0010525000034249388,
+      "dense_contract": 0.005531300004804507,
+      "basis_geometry": 0.0004808000012417324,
+      "generate_materialize_contract": 0.011709599995811004,
+      "blend_precompute": 0.00016280000272672623,
+      "gpu_interop": 8.959999831859022e-05,
+      "frame": 0.04827819999627536,
+      "total": 0.07096230000024661,
+      "memory": {
+       "start": {
+        "device_used": 2455306240,
+        "device_total": 17094475776,
+        "system_used": 25010024448,
+        "torch_allocated": 333059072,
+        "torch_reserved": 377487360
+       },
+       "end": {
+        "device_used": 2929262592,
+        "device_total": 17094475776,
+        "system_used": 25008668672,
+        "torch_allocated": 364029440,
+        "torch_reserved": 650117120
+       },
+       "sampled_device_peak": 2929262592,
+       "torch_peak": 599576576,
+       "samples": 2
+      }
+     }
+    ],
+    "geometry_edits": [
+     {
+      "activation": 0.0007383999982266687,
+      "dense_contract": 0.002045200002612546,
+      "basis_geometry": 0.0004006000017398037,
+      "generate_materialize_contract": 0.01104250000207685,
+      "blend_precompute": 0.00015329999587265775,
+      "gpu_interop": 8.739999611862004e-05,
+      "frame": 0.7040641999992658,
+      "total": 1.0753793000039877,
+      "geometry_stages": {
+       "context_build_ms": 0.027878799999598414,
+       "relation_rays_ms": 0.07495740000013029,
+       "geostate_upload_ms": 0.0010237000024062581,
+       "source_ms": 0.003049999999348074,
+       "dense_descriptors_ms": 0.050691999997070525,
+       "car_support_ms": 0.04975249999552034,
+       "car_child_descriptors_ms": 0.10098719999950845,
+       "shared_layout": 0.00029830000130459666,
+       "shared_token": 0.001229499997862149,
+       "shared_factor": 0.04475790000287816
+      },
+      "memory": {
+       "start": {
+        "device_used": 2415460352,
+        "device_total": 17094475776,
+        "system_used": 24919519232,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5320015872,
+        "device_total": 17094475776,
+        "system_used": 24950992896,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5320015872,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0007619000025442801,
+      "dense_contract": 0.0011708000020007603,
+      "basis_geometry": 0.00045810000301571563,
+      "generate_materialize_contract": 0.008215000001655426,
+      "blend_precompute": 8.900000102585182e-05,
+      "gpu_interop": 8.189999789465219e-05,
+      "frame": 0.673353699996369,
+      "total": 1.039543799997773,
+      "geometry_stages": {
+       "context_build_ms": 0.038118099997518584,
+       "relation_rays_ms": 0.07719949999591336,
+       "geostate_upload_ms": 0.0010344999973312952,
+       "source_ms": 0.00293989999772748,
+       "dense_descriptors_ms": 0.04701489999570185,
+       "car_support_ms": 0.05015350000030594,
+       "car_child_descriptors_ms": 0.10131060000276193,
+       "shared_layout": 0.0002978000047733076,
+       "shared_token": 0.0011700000031851232,
+       "shared_factor": 0.033958899999561254
+      },
+      "memory": {
+       "start": {
+        "device_used": 2417557504,
+        "device_total": 17094475776,
+        "system_used": 24944164864,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5322113024,
+        "device_total": 17094475776,
+        "system_used": 24939499520,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5322113024,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0007150000019464642,
+      "dense_contract": 0.0011720000038621947,
+      "basis_geometry": 0.0004456999959074892,
+      "generate_materialize_contract": 0.008229699997173157,
+      "blend_precompute": 8.349999552592635e-05,
+      "gpu_interop": 8.27999974717386e-05,
+      "frame": 0.6836247000028379,
+      "total": 1.0334356999956071,
+      "geometry_stages": {
+       "context_build_ms": 0.027399300000979565,
+       "relation_rays_ms": 0.06290910000097938,
+       "geostate_upload_ms": 0.0010050999990198761,
+       "source_ms": 0.0029364000001805834,
+       "dense_descriptors_ms": 0.05192930000339402,
+       "car_support_ms": 0.05125729999417672,
+       "car_child_descriptors_ms": 0.10378680000576423,
+       "shared_layout": 0.00033940000139409676,
+       "shared_token": 0.0011950999978580512,
+       "shared_factor": 0.03418660000170348
+      },
+      "memory": {
+       "start": {
+        "device_used": 2384003072,
+        "device_total": 17094475776,
+        "system_used": 24952758272,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5322113024,
+        "device_total": 17094475776,
+        "system_used": 24950001664,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5322113024,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006395000018528663,
+      "dense_contract": 0.0022611999957007356,
+      "basis_geometry": 0.00045369999861577526,
+      "generate_materialize_contract": 0.011203300004126504,
+      "blend_precompute": 0.00011829999857582152,
+      "gpu_interop": 8.549999620299786e-05,
+      "frame": 0.6839228999961051,
+      "total": 1.0481658999997308,
+      "geometry_stages": {
+       "context_build_ms": 0.02746359999582637,
+       "relation_rays_ms": 0.06747360000008484,
+       "geostate_upload_ms": 0.0010515999965718947,
+       "source_ms": 0.0030350000015459955,
+       "dense_descriptors_ms": 0.04868300000089221,
+       "car_support_ms": 0.052433899996685795,
+       "car_child_descriptors_ms": 0.09992269999929704,
+       "shared_layout": 0.0004757999995490536,
+       "shared_token": 0.0013102000011713244,
+       "shared_factor": 0.045460800000000745
+      },
+      "memory": {
+       "start": {
+        "device_used": 2386100224,
+        "device_total": 17094475776,
+        "system_used": 25083449344,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5324210176,
+        "device_total": 17094475776,
+        "system_used": 25557512192,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5324210176,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0005959999980404973,
+      "dense_contract": 0.0020571999993990175,
+      "basis_geometry": 0.00043339999683666974,
+      "generate_materialize_contract": 0.011539500002982095,
+      "blend_precompute": 0.0001190999973914586,
+      "gpu_interop": 8.410000009462237e-05,
+      "frame": 0.6809253999963403,
+      "total": 1.0399477000028128,
+      "geometry_stages": {
+       "context_build_ms": 0.027375300000130665,
+       "relation_rays_ms": 0.06601120000414085,
+       "geostate_upload_ms": 0.0009857999975793064,
+       "source_ms": 0.002988699998240918,
+       "dense_descriptors_ms": 0.04807049999362789,
+       "car_support_ms": 0.05042890000186162,
+       "car_child_descriptors_ms": 0.10048819999792613,
+       "shared_layout": 0.00029399999766610563,
+       "shared_token": 0.0011547999965841882,
+       "shared_factor": 0.04440370000520488
+      },
+      "memory": {
+       "start": {
+        "device_used": 2386100224,
+        "device_total": 17094475776,
+        "system_used": 25025503232,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5326307328,
+        "device_total": 17094475776,
+        "system_used": 25026097152,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5326307328,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006416000032913871,
+      "dense_contract": 0.0011790999997174367,
+      "basis_geometry": 0.0004626000009011477,
+      "generate_materialize_contract": 0.008788099999947008,
+      "blend_precompute": 9.090000094147399e-05,
+      "gpu_interop": 8.969999908003956e-05,
+      "frame": 0.7309162999954424,
+      "total": 1.0722477000017534,
+      "geometry_stages": {
+       "context_build_ms": 0.027513499997439794,
+       "relation_rays_ms": 0.06557069999689702,
+       "geostate_upload_ms": 0.0014345999952638522,
+       "source_ms": 0.002979999997478444,
+       "dense_descriptors_ms": 0.045858399993448984,
+       "car_support_ms": 0.05071740000130376,
+       "car_child_descriptors_ms": 0.10241459999815561,
+       "shared_layout": 0.0003071999963140115,
+       "shared_token": 0.001235900002939161,
+       "shared_factor": 0.029589300000225194
+      },
+      "memory": {
+       "start": {
+        "device_used": 2388197376,
+        "device_total": 17094475776,
+        "system_used": 25005887488,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5326307328,
+        "device_total": 17094475776,
+        "system_used": 25008750592,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5326307328,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     },
+     {
+      "activation": 0.0006462000019382685,
+      "dense_contract": 0.002067200002784375,
+      "basis_geometry": 0.0004365999993751757,
+      "generate_materialize_contract": 0.011067999999795575,
+      "blend_precompute": 0.0001548000000184402,
+      "gpu_interop": 9.57000011112541e-05,
+      "frame": 0.7066865000015241,
+      "total": 1.0806232000031741,
+      "geometry_stages": {
+       "context_build_ms": 0.02816720000555506,
+       "relation_rays_ms": 0.07592830000066897,
+       "geostate_upload_ms": 0.0010270999991917051,
+       "source_ms": 0.0029511999964597635,
+       "dense_descriptors_ms": 0.053220399997371715,
+       "car_support_ms": 0.047161599999526516,
+       "car_child_descriptors_ms": 0.10057100000267383,
+       "shared_layout": 0.00029039999935775995,
+       "shared_token": 0.0012133999989600852,
+       "shared_factor": 0.04660680000233697
+      },
+      "memory": {
+       "start": {
+        "device_used": 2423848960,
+        "device_total": 17094475776,
+        "system_used": 25007755264,
+        "torch_allocated": 334034432,
+        "torch_reserved": 379584512
+       },
+       "end": {
+        "device_used": 5330501632,
+        "device_total": 17094475776,
+        "system_used": 25024331776,
+        "torch_allocated": 684921856,
+        "torch_reserved": 2881486848
+       },
+       "sampled_device_peak": 5330501632,
+       "torch_peak": 2668152320,
+       "samples": 10
+      }
+     }
+    ],
+    "state": {
+     "active_subcells": 1171,
+     "basis_geometry_parameters": 0,
+     "coefficients": 1199104,
+     "factor_equivalent_bytes": 230227968,
+     "factor_peak_tile_payload_bytes": 6291456,
+     "contracted_bytes": 14389248,
+     "common_accounted": {
+      "relation_rays": 10403840,
+      "source": 975360,
+      "patch_geom": 111760,
+      "shared_factors": 292608000,
+      "relation_layout": 14259560,
+      "parent_decoder_descriptors": 243840,
+      "shared_network": 3296736,
+      "device_patch_metadata": 15240,
+      "readout_patch_indices": 10160,
+      "dense_rgbs": 15605760,
+      "blend_and_address": 162560,
+      "active_blend_values": 4684,
+      "original_child_descriptors": 374720,
+      "generator_inputs": 655172,
+      "learned_head_parameters": 177856
+     },
+     "readout_representation_bytes": 30167728,
+     "transport_payload_lower_bound_bytes": 353294496
+    }
+   }
+  }
+ }
+}

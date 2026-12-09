@@ -135,3 +135,44 @@ The bench measures a synchronized, randomly ordered single-arm workload of 256 �
 FSR9 reduces active RGB payload by 43.75%, the complete readout representation by 20.9%, and the listed full transport payload by 1.8%. Light-update coefficient generation, materialization and contraction took 6.36–6.37 ms on FSR9 versus 12.02–12.62 ms on PC16, with the FSR9 node descriptors adding approximately 0.46–0.49 ms. The isolated lookup increases by 60–74% for FSR9 and 58–87% for FSR16. FSR9 light-update-to-frame improves by about 7–8% with complete-frame and edit changes under 4%. Its frozen execution boundary passes on readout state alone. FSR16 does not demonstrate the required 10% benefit in any measured dimension.
 
 Shared geometry preparation dominates first edited frames. The registered edit uses approximately 27–28 ms for context, 65–76 ms for relation rays, 48–51 ms for dense descriptors, 48–51 ms for support, 101–103 ms for child descriptors, and approximately 684–709 ms for the first frame on the newly built context. Median PyTorch peaks are about 572 MiB on light updates and 2,545 MiB on geometry edits across all arms. Driver sampling finds no repeatable peak reduction. The trial JSON retains timing spread, per-stage components, raw state categories and memory samples.
+
+## 2026-12-10 · Integrated quality and decision
+
+The primary runner completed in 2,676 s. It rendered two trained seeds and two paired 4,096-spp, 512 × 512 streams per view for 3 HELD_SEEN and 16 FRESH views. FRESH includes the eight original SEQ_E geometry states. The maximum relative LOW pairing error was 1.22e-8. The historical CAR checkpoint reproduced the archived CAR1/CAR2 HIGH streams within 1.98e-8 relative L1. Historical trained B1/B2, inherited coarse and dense outputs, and the original physical dense and CAR streams are all reported.
+
+| Seed | Arm | Median near HIGH L1 | R1L failing windows | Complete historical gates |
+|---|---|---:|---:|---:|
+| 1 | Historical CAR1 | 2.422% | 3,010 | 0 / 19 |
+| 1 | Matched PC16 | 2.442% | 10,852 | 0 / 19 |
+| 1 | FSR9 | 2.439% | 10,321 | 0 / 19 |
+| 1 | FSR16 | 2.442% | 10,166 | 0 / 19 |
+| 2 | Historical CAR2 | 2.446% | 4,234 | 0 / 19 |
+| 2 | Matched PC16 | 2.483% | 20,026 | 0 / 19 |
+| 2 | FSR9 | 2.474% | 19,757 | 0 / 19 |
+| 2 | FSR16 | 2.470% | 19,708 | 0 / 19 |
+
+The integrated evaluation uses historical B1/B2 for WL115 learned R5 and PC4-oracle for its physical counterpart. The original analysis with matched-PC R5 is preserved in `quality.json`, and the historical-control analysis is `quality_historical.json`. The prospective matched acceptance comparisons still use PC16. Changing the historical R5 comparator does not change the combined absolute gate outcome in this suite. The original physical CAR oracle passes every requirement in 2/19 views.
+
+Both splines meet the matched near HIGH, opaque HIGH, silhouette, and off-target error limits in 38/38 evaluated view/seed pairs. Each exceeds the allowed local R1L failing-window count in 4/38. For FSR9 those pairs are seed 1 F4_W2 (95 → 102) and SEQ_E state 4 W0 (494 → 523), and seed 2 N7_W0 (613 → 701) and N7_W2 (199 → 245). FSR16 exceeds the limit in seed 1 F4_W2 (95 → 140) and N5_W2 (1,088 → 1,212), and seed 2 N7_W0 (613 → 678) and N7_W2 (199 → 219). Aggregate window counts improve slightly against the matched arm, and the historical trained CAR counts remain substantially lower than the newly fitted arms. The N5 near crop shows a persistent positive HIGH residual along the floor contact in the three matched heads. The comparable change more often appears in small regions and residual maps than in the complete LOW+HIGH images.
+
+On N5_W0 the paired physical event-3 and event-4–24 images measure the two OWN outputs separately. Single-output near HIGH L1 is about 2.95–3.11%, global-tail error about 2.42–2.47%, and numerical closure of the two learned images is below 2.9e-8 relative L1. The reserved same-geometry light gives near HIGH L1 of 4.430% and 4.346% for FSR9 across the two seeds, compared with 4.432% and 4.352% for matched PC16 and 4.398% and 4.322% for the historical anchor. The original 512-pixel mask helper had a size-bound erosion in this 256-pixel supplemental diagnostic. The diagnostic now evaluates its unchanged world-space near predicate directly. The primary masks and images are preserved.
+
+At the exact held probe positions, the matched learned heads give 5.66–13.77% L1 across arms/fixtures, while paired physical fits give 2.91–6.89%. Limited spline expressivity alone cannot account for this gap. The current frozen activations, geometry-only coefficient generator and sampled OWN training pipeline have not been separately intervened on, so the gap does not identify which of them binds. FSR9's physical boundary-band benefit does not establish global continuity. The candidate is continuous inside an active sub-cell, and the original geometry-weighted support and patch boundaries remain.
+
+### Architecture verdict
+
+| Question | Bounded finding |
+|---|---|
+| Physical representation efficiency | **Supported** on the sampled active domains. FSR9 uses fewer local coefficients with improved held-point fidelity. FSR16 improves held-point fidelity at the same coefficient count. |
+| Learned representation viability | **Trained and executable.** Both seeds plateau and meet broad image error margins. Both spline configurations miss full learned non-inferiority on R1L. |
+| Execution efficiency | **Supported for FSR9 readout storage.** The complete readout is 20.9% smaller, and whole listed transport payload is 1.8% smaller. The individual HIGH lookup is 60–74% slower. The complete light-update improvement is 7–8%, and no peak-memory gain was resolved. FSR16 misses the execution-benefit criterion. |
+| Absolute physical adequacy | **Not demonstrated.** Both FSR arms pass 0/38 complete original gates. The qualified historical learned CAR anchor also passes 0/38 under this suite. |
+| Preserved ECRO contract | **Supported in tested scope.** Native activation equality, baseline replay, support-off, permutation invariance, ownership closure, exact zero and distinct-source superposition are verified. Maximum decoded source-superposition relative error is 1.94e-7. Revisited contracted tables reproduce within 5.83e-7 relative. |
+
+**Replacement decision: not supported for the tested spline family and frozen backbone.** FSR9 qualifies as a compressed experimental decoder on the sampled domains. The comparison leaves open the achievable image accuracy under alternate continuous supervision or separately isolated shared-activation constraints. Implicit Boundary-based Functional Transport remains a reserved research direction.
+
+### Reproduction and evidence
+
+Point targets and learned runs use the `2804eceb` freeze. Render and benchmark execution use the amended path from `48531889` with the complete state inventory at `2a991739`. Historical R5 replay uses `6e1627c4`, and the separate decoded-source contract is `5f4b1626`. The input manifest identifies all archived training geometry snapshots, references, checkpoints and renderer versions. Raw targets, stage markers, checkpoint/resume files, paired image arrays and audit logs are under `C:/Projects/ReST-GI/results/fsr124/primary`.
+
+[Reviewer packet](../../evaluation/124/index.html) includes shared-scale residual maps, near crops, radial profiles, separate OWN views, training curves, stage costs and the full paired regional metrics. The [packet manifest](../../evaluation/124/manifest.json) hashes the portable files. Run the main script as shown above, then run `finish124.ps1` with the same output path and the Stage A JSON produced by `characterize124.py` on `results/ecro_sr115/primary/stageA/conF` to reproduce the reviewer package.
