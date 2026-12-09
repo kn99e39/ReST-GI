@@ -14,7 +14,7 @@ from oracle124 import read
 import analyzeB115 as AB
 
 SPP=4096
-ARMS=("coarse","dense4","car_historical","pc4_oracle","car_oracle","pc16","fsr9","fsr16")
+ARMS=("coarse","dense4","dense_historical","car_historical","pc4_oracle","car_oracle","pc16","fsr9","fsr16")
 LUM=np.array([.2126,.7152,.0722])
 
 
@@ -55,6 +55,11 @@ def evaluate_view(root,seed,tag,v,save):
     for i,o in enumerate(hist):
         m=json.loads(str(o["meta"]))
         assert (m["spp"],m["res"],m["seed"])==(SPP,C.RES,v["seeds"][i])
+    for i,d in enumerate(hist):
+        old=read(D115/"stageD"/f"stream_{tag}_{i}.npz")
+        for k in ("ro_e1","ro_e2"):
+            assert np.abs(d[k]-old[k]).sum()/max(float(np.abs(old[k]).sum()),1e-18)<1e-5
+        d["hl|dense_historical"]=old[f"hl|B{seed}"]
     ref,gb=AB.load_refs(D115,tag,v)
     row,g,reg,rf,mc,kap=AB.view_gate(ref,gb,v,ARMS,hist)
     rh=[a["phys_h"]+a["phys_c7_12"]+a["phys_c13_24"] for a in ref]
@@ -63,7 +68,8 @@ def evaluate_view(root,seed,tag,v,save):
     far=g["wall"]|((g["off_target"]) & np.isin(gb["sid"],[0,1,2,3,4]))
     assert mask.any() and far.any()
     for arm in ARMS:
-        row["arms"][arm]=AB.arm_metrics(mc[arm],rf,g,kap,mc["pc16"],row["contact_valid"])
+        historical_ctrl=mc["pc4_oracle"] if arm.endswith("_oracle") else mc["dense_historical"]
+        row["arms"][arm]=AB.arm_metrics(mc[arm],rf,g,kap,historical_ctrl,row["contact_valid"])
         row["arms"][arm]["near_HIGH"]=high_metrics(radiance[arm],rh,mask)
         row["arms"][arm]["opaque_far_HIGH"]=high_metrics(radiance[arm],rh,far)
     for a in ("fsr9","fsr16"):
@@ -73,7 +79,8 @@ def evaluate_view(root,seed,tag,v,save):
             near_high=subset(x["near_HIGH"]["rel_l1"],p["near_HIGH"]["rel_l1"],1.05,.002),
             far_high=subset(x["opaque_far_HIGH"]["rel_l1"],p["opaque_far_HIGH"]["rel_l1"],1.10,.002),
             window=x["R1L"]["failing"]<=p["R1L"]["failing"]+max(5,.05*p["R1L"]["failing"]),
-            silhouette=x["pass"]["R5a_rmse"],off_target=x["pass"]["R5b_rmse"])
+            silhouette=x["R5a_sil_rmse"]<=1.10*p["R5a_sil_rmse"]+1e-9,
+            off_target=x["R5b_off_rmse"]<=1.10*p["R5b_off_rmse"]+1e-9)
     if tag==OWN_CASE:
         own=[read(root/f"physical_e3_{j}.npz") for j in range(2)]
         for j in range(2):
@@ -127,7 +134,7 @@ def evaluate(root, seeds=(1,2)):
                     k:sum(r["arms"][a]["matched_noninferior"][k] for r in test)
                     for k in test[0]["arms"][a]["matched_noninferior"]}
         data["counts"][seed]=out
-    (root/"quality.json").write_text(json.dumps(data,indent=1),encoding="utf-8")
+    (root/"quality_historical.json").write_text(json.dumps(data,indent=1),encoding="utf-8")
     print("analyzed paired camera views",len(rows),flush=True)
 
 
