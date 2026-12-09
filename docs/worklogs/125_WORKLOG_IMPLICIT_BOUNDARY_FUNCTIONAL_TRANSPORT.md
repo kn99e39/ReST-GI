@@ -128,3 +128,34 @@ Direct sender error improves from 22–26% at initialization to 15.0–15.3%. Th
 | IBFT4 | 376.23 | 43.84 / 44.83 | 60.98 / 62.05 | 1186.80 / 1198.51 |
 
 Benchmarks use the same physical LOW and final CAR lookup at 256² and 64 spp, with one warm-up and five synchronized trials per arm and seed. Median isolated HIGH query time is about .35–.43 ms. IBFT2 saves 5.2% of listed resident state versus matched native CSR and adds 6.6% versus historical gather. No branch qualifies on complete execution utility. The edit changes 918/20,320 boundary records, and every generated local factor row changes beyond the declared 2e-6 comparison tolerance in these two seeds. The latter includes geometry-message and shared-token effects. The measured implementation recompiles the geometry graph and demonstrates parameter reuse without demonstrating selective update locality.
+
+## 2026-12-10 · Precision and integrated rendering evidence
+
+### Precision and fitting substitutions
+
+The higher-count S/LZ run reduces second-reference split L1 from .164/.122 to .116/.086. The higher geometry counts materially reduce composed errors, so the initial numerical values cannot be interpreted as a pure representation floor. At the higher counts the first S error remains .837 native, .840 fixed, .831 IBFT2 and .811 IBFT4, with first-reference split L1 .0049. The first LZ errors are .394, .463, .627 and .588 respectively, with split .0176. These depart from the 0.05 component screen by much more than sampled reference disagreement. The coarse scalar second-field L1 is .401/.229 for S/LZ, versus .581/.237 for IBFT2 and .602/.236 for IBFT4. IBFT2 improves the dense native second-field aggregate at lower cost, while the one-coefficient scalar control performs at least as well at lower cost again. This is no sustained advantage under the frozen joint rule. The lens VTL focused camera component has first-stage L1 .322 native, .429 IBFT2 and .416 IBFT4. The precise physical image retains a much brighter focused region and less granular second-receiver structure. The full dielectric HIGH camera criterion remains unmeasured.
+
+The high-count source probe records about .97–1.35% of S incident flux below the patch-centre horizon and up to .125% on LZ. The constant and functional candidates use the same original clamped horizon. The recorded fraction is too small to explain the focal errors through flux loss alone, but relocation of grazing energy may affect a concentrated ROI.
+
+On the held sharp-panel rays, nonnegative least-squares fitting reduces IBFT4 direct/receiving L1 from 1.045/.973 to .908/.841 at T0, and from 1.141/.992 to 1.084/.922 at T1, with geometry, domains, basis and test rays held fixed. This diagnoses a material effect from lumped projection. T0 improves over the native scalar fit, while T1 still trails it. Opaque and dielectric optical qualification uses the positive linear moment encoder. The additional sharp-panel per-source fit measures oracle expressiveness only.
+
+### Actual SSS renderer
+
+The two seeds render one HELD_SEEN and nine FRESH views at 512², with paired 4,096-spp seeds and original WL115 depth through event 24. Compared with the archived CAR1/CAR2 output, the historical arm reproduces HIGH within 2.83e-8 relative L1 over all streams. LOW pairing with the physical references has relative L1 at most 1.22e-8. The preserved Q/P branch is active in every learned frame. No test target or camera query enters the learned factor generator.
+
+| Seed | Branch | Median near HIGH L1 | R1L failing windows aggregate | Complete 3% gate |
+|---|---|---:|---:|---:|
+| 1 | Historical | 2.419% | 2,177 | 0 / 10 |
+| 1 | Matched native | 2.350% | 5,164 | 1 / 10 |
+| 1 | Fixed plane | 2.359% | 5,958 | 0 / 10 |
+| 1 | IBFT2 | 2.480% | 14,716 | 0 / 10 |
+| 1 | IBFT4 | 2.411% | 11,102 | 0 / 10 |
+| 2 | Historical | 2.444% | 3,446 | 0 / 10 |
+| 2 | Matched native | 2.331% | 4,152 | 0 / 10 |
+| 2 | Fixed plane | 2.354% | 4,173 | 0 / 10 |
+| 2 | IBFT2 | 2.566% | 16,395 | 0 / 10 |
+| 2 | IBFT4 | 2.455% | 10,589 | 0 / 10 |
+
+Against the trained native comparator, IBFT2 exceeds the R1L margin in 18/20 view–seed pairs and IBFT4 in 14/20. The opaque HIGH region passes the matched margin in all 20; compared with historical CAR, IBFT2 exceeds the opaque margin twice and IBFT4 four times. The matched native branch improves median near HIGH versus the historical anchor and worsens aggregate local windows on both seeds. The comparison therefore retains both anchors. Near contact in N5, the common signed residual maps show additional darkening beneath the ball and a larger positive patch on the floor to the left in the adaptive arms.
+
+At N5, IBFT2's native-projected receiver error is 6.26%/6.43% versus matched native 6.45%/6.51%. The branch-specific moment metric shows 5.08%/5.30% because it also reflects the receiving test layout. Per-ray physical sender L1 stays near 11.3–11.4% for all arms. Substituting the exact sampled physical sender through the frozen native receiver increases near HIGH error from the historical 1.99%/1.98% to 2.56%/2.45%. Projecting the IBFT4 sender into the native receiver increases near L1 from 2.28%/2.07% to 2.53%/2.24%. A more physical sender alone does not qualify the inherited receiver and CAR head under changed incident state. These interventions show an interface-compatibility issue. They do not identify the individual contributions of latent sufficiency, receiver calibration and the fixed multi-flight input.
