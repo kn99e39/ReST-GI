@@ -333,6 +333,13 @@ def package(root,out):
            "training.json":tr,"runtime_trials.json":run,"paired_quality.json":quality,"substitutions.json":extra,
            "contracts.json":obj(root/"contracts.json"),"native_contracts.json":obj(root/"native_contracts.json"),
            "input_manifest.json":obj(root/"input_manifest.json"),"protocol125.json":obj(HERE/"protocol125.json")}
+    stage_log=[json.loads(x) for x in (root/"stages.jsonl").read_text(encoding="utf-8").splitlines()]
+    checkpoints={str(p):sha(p) for p in sorted((root/"learn").glob("*/*.pt"))}
+    files["provenance.json"]=dict(stage_log=stage_log,checkpoints=checkpoints,
+                                   archive_root=str(root),frozen_input_record="input_manifest.json")
+    fit_diagnostic=root/"precision"/"glossy"
+    if all((fit_diagnostic/f"{k}.json").is_file() for k in glo):
+        files["glossy_fit_diagnostic.json"]={k:obj(fit_diagnostic/f"{k}.json") for k in glo}
     if dense_opt:
         files["optical_quadrature_diagnostic.json"]={"detail":dense_opt,
               "summary":optical_summary(dense_opt)}
