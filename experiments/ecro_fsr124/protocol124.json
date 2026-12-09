@@ -1,0 +1,55 @@
+
+{
+  "id": "fsr124_v1",
+  "approved_direction": "Functional Spatial Refinement",
+  "base_commit": "a9dcb5d0",
+  "hardware": "Local NVIDIA RTX 5080",
+  "active_domain": "Original CAR active subcell inside each dense 4x4 patch. Keep original w.",
+  "arms": {"pc16": "4x4 piecewise constant, matched", "fsr9": "3x3 bilinear hats", "fsr16": "4x4 bilinear hats"},
+  "physical": {
+    "fixtures": ["F4", "N5", "N6", "N7", "N8"],
+    "domains": 9,
+    "spatial": 64,
+    "draws_per_half": 512,
+    "halves": 2,
+    "held_coordinates": "New independently jittered 8x8 spatial strata per domain/bin; use validity weights and include every one of 64 fixed bins",
+    "efficiency_rule": "At least 0.99 test-energy coverage; FSR9 and FSR16 evaluated individually. For each test case, held relative radiance L1 at most PC16*1.05+0.002 and absolute flux bias no worse than PC16 by >0.02. Require FSR9 state benefit, or for FSR16 require >=10% reduction in median noise-debiased squared-error difference with a resolved positive PC16 cross-error. Published independent fixture and angular/spatial breakdown governs scope. Negative cross-error is retained and means reference precision is insufficient to resolve absolute RMS."
+  },
+  "training": {
+    "seeds": [1, 2],
+    "train": 96,
+    "val": 16,
+    "rows_per_geometry": 8192,
+    "train_draws": 64,
+    "validation_draws_per_half": 128,
+    "min_steps": 12288,
+    "max_steps": 24576,
+    "interval": 2048,
+    "batch": 2048,
+    "learning_rate": 0.0003,
+    "max_convergence_shortfall": "At cap without common plateau: report unresolved optimization whenever learning curves or seed sensitivity prevent attribution."
+  },
+  "render": {
+    "resolution": 512,
+    "spp": 4096,
+    "launch": 64,
+    "classes": "WL115 HELD_SEEN F4 registered cameras and FRESH N5-N8 registered cameras plus all 8 SEQ_E_fresh W0 states",
+    "physical": "Use paired historical K*=24 references and original regions. Regenerate paired depth-3 N5_W0 streams for component attribution.",
+    "matched_noninferiority": {
+      "near_high_l1_mult": 1.05,
+      "near_high_l1_add": 0.002,
+      "far_opaque_high_l1_mult": 1.10,
+      "far_opaque_high_l1_add": 0.002,
+      "R1L_failing_extra": "max(5 windows, 5% of matched PC16 failing windows)",
+      "R5_rmse_mult": 1.10,
+      "scope": "Every contact-valid view for near and R1L, all views for the off-target and far limits, and both seeds. Report the absolute unchanged 3% composite gate separately."
+    }
+  },
+  "runtime": {
+    "resolution": 256,
+    "spp": 64,
+    "repeats_per_seed_and_arm": 7,
+    "rule": "At least 10% improvement in measured warm representation bytes, measured peak, or a complete median frame/update lifecycle in both seeds. Neither complete median frame nor edit nor light-update may regress >10%. Declare isolated lookup differences, timing spread, and platform and allocator limitations separately."
+  },
+  "numerics": {"relative_transport": 0.000005, "absolute_zero": 0, "low_pair_rel_l1": 0.00001}
+}

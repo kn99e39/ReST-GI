@@ -6,6 +6,10 @@
 
 The approved research milestone is **GM1** (below), with ECRO as the learned-global-transport implementation base and the learned ER closure as the local-scattering baseline. The dedicated Certified ER fidelity investigation is closed. Every further batch needs its own human decision.
 
+### Functional Spatial Refinement (LR3)
+
+WL124 completed the isolated CAR-16 replacement comparison on the LR3 lineage. FSR9 remains a research-only compressed HIGH readout. The tested learned decoders did not satisfy the complete replacement criteria. See [Worklog 124](worklogs/124_WORKLOG_FUNCTIONAL_SPATIAL_REFINEMENT.md) for the evidence and [reviewer packet](../evaluation/124/index.html) for comparisons. Implicit Boundary-based Functional Transport remains reserved for an owner decision.
+
 ### Deferred validation — not a milestone or authorised batch
 
 - **Material-distribution transfer (deferred falsification question).** An ECRO model trained on a near-mirror panel, evaluated without retraining on the original sharp-panel material, showed promising system-level robustness. How much of that apparent transfer comes from physically recomputed LOW versus genuinely reusable learned HIGH, and how much from the direction of the sharp-to-rough material shift? With frozen weights and unchanged geometry/light/readout controls, compare trained near-mirror and original conditions using independent physical LOW/HIGH references, separate LOW/HIGH/full errors, a fixed reflection ROI, uncertainty-qualified sampling and a declared roughness-shift test. Do not infer simultaneous geometry + material-edit coverage from it.

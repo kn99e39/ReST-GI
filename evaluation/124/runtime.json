@@ -1,0 +1,372 @@
+{
+ "1": {
+  "pc16": {
+   "state": {
+    "active_subcells": 1171,
+    "basis_geometry_parameters": 0,
+    "coefficients": 1199104,
+    "factor_equivalent_bytes": 230227968,
+    "factor_peak_tile_payload_bytes": 6291456,
+    "contracted_bytes": 14389248,
+    "common_accounted": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 292608000,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "learned_head_parameters": 177856
+    },
+    "readout_representation_bytes": 30167728,
+    "transport_payload_lower_bound_bytes": 353294496
+   },
+   "timing_ms_q10_p50_q90": {
+    "lookup": [
+     0.30110000079730526,
+     0.33230000553885475,
+     0.5863999977009371
+    ],
+    "frames": [
+     46.809880004730076,
+     48.90660000091884,
+     51.147260003199335
+    ],
+    "light_updates": [
+     65.71512000373332,
+     69.55279999965569,
+     72.4698600010015
+    ],
+    "geometry_edits": [
+     1034.0406000002986,
+     1052.3212000043713,
+     1076.3624199986225
+    ]
+   },
+   "peak": {
+    "light_updates": {
+     "sampled_device_peak": 2925068288,
+     "torch_peak": 599576576
+    },
+    "geometry_edits": {
+     "sampled_device_peak": 5324210176,
+     "torch_peak": 2668152320
+    }
+   }
+  },
+  "fsr9": {
+   "state": {
+    "active_subcells": 1171,
+    "basis_geometry_parameters": 0,
+    "coefficients": 674496,
+    "factor_equivalent_bytes": 129503232,
+    "factor_peak_tile_payload_bytes": 6291456,
+    "contracted_bytes": 8093952,
+    "common_accounted": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 292608000,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "learned_head_parameters": 177632
+    },
+    "readout_representation_bytes": 23872432,
+    "transport_payload_lower_bound_bytes": 346998976
+   },
+   "timing_ms_q10_p50_q90": {
+    "lookup": [
+     0.49869999929796904,
+     0.531300000147894,
+     0.7750000004307367
+    ],
+    "frames": [
+     45.664260000921786,
+     47.35660000005737,
+     48.57262000150513
+    ],
+    "light_updates": [
+     60.49688000057358,
+     64.2941999976756,
+     67.35192000342067
+    ],
+    "geometry_edits": [
+     1033.1404799988377,
+     1038.888399998541,
+     1067.207519999647
+    ]
+   },
+   "peak": {
+    "light_updates": {
+     "sampled_device_peak": 2925068288,
+     "torch_peak": 599576576
+    },
+    "geometry_edits": {
+     "sampled_device_peak": 5324210176,
+     "torch_peak": 2668152320
+    }
+   }
+  },
+  "fsr16": {
+   "state": {
+    "active_subcells": 1171,
+    "basis_geometry_parameters": 0,
+    "coefficients": 1199104,
+    "factor_equivalent_bytes": 230227968,
+    "factor_peak_tile_payload_bytes": 6291456,
+    "contracted_bytes": 14389248,
+    "common_accounted": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 292608000,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "learned_head_parameters": 177856
+    },
+    "readout_representation_bytes": 30167728,
+    "transport_payload_lower_bound_bytes": 353294496
+   },
+   "timing_ms_q10_p50_q90": {
+    "lookup": [
+     0.501900001836475,
+     0.5256000004010275,
+     0.5702000053133816
+    ],
+    "frames": [
+     46.91727999888826,
+     47.46850000083214,
+     49.37888000276871
+    ],
+    "light_updates": [
+     68.8462799982517,
+     69.9705000006361,
+     71.98741999600315
+    ],
+    "geometry_edits": [
+     1041.5053399992757,
+     1067.586899996968,
+     1082.5589799962472
+    ]
+   },
+   "peak": {
+    "light_updates": {
+     "sampled_device_peak": 2925068288,
+     "torch_peak": 599576576
+    },
+    "geometry_edits": {
+     "sampled_device_peak": 5324210176,
+     "torch_peak": 2668152320
+    }
+   }
+  }
+ },
+ "2": {
+  "pc16": {
+   "state": {
+    "active_subcells": 1171,
+    "basis_geometry_parameters": 0,
+    "coefficients": 1199104,
+    "factor_equivalent_bytes": 230227968,
+    "factor_peak_tile_payload_bytes": 6291456,
+    "contracted_bytes": 14389248,
+    "common_accounted": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 292608000,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "learned_head_parameters": 177856
+    },
+    "readout_representation_bytes": 30167728,
+    "transport_payload_lower_bound_bytes": 353294496
+   },
+   "timing_ms_q10_p50_q90": {
+    "lookup": [
+     0.2984999955515377,
+     0.30500000138999894,
+     0.3873000023304485
+    ],
+    "frames": [
+     46.27872000273783,
+     48.45980000391137,
+     49.893300003896
+    ],
+    "light_updates": [
+     66.90897999942536,
+     70.2990999998292,
+     74.00632000062615
+    ],
+    "geometry_edits": [
+     1031.2787199989543,
+     1059.0144000016153,
+     1141.6660199989565
+    ]
+   },
+   "peak": {
+    "light_updates": {
+     "sampled_device_peak": 2925068288,
+     "torch_peak": 599576576
+    },
+    "geometry_edits": {
+     "sampled_device_peak": 5324210176,
+     "torch_peak": 2668152320
+    }
+   }
+  },
+  "fsr9": {
+   "state": {
+    "active_subcells": 1171,
+    "basis_geometry_parameters": 0,
+    "coefficients": 674496,
+    "factor_equivalent_bytes": 129503232,
+    "factor_peak_tile_payload_bytes": 6291456,
+    "contracted_bytes": 8093952,
+    "common_accounted": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 292608000,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "learned_head_parameters": 177632
+    },
+    "readout_representation_bytes": 23872432,
+    "transport_payload_lower_bound_bytes": 346998976
+   },
+   "timing_ms_q10_p50_q90": {
+    "lookup": [
+     0.4971000016666949,
+     0.5300999982864596,
+     0.7116000051610172
+    ],
+    "frames": [
+     46.908239999902435,
+     47.947899998689536,
+     52.11690000141971
+    ],
+    "light_updates": [
+     62.449600000400096,
+     65.1510000025155,
+     66.92317999550141
+    ],
+    "geometry_edits": [
+     1033.9963400023407,
+     1060.0032000002102,
+     1080.2460200022324
+    ]
+   },
+   "peak": {
+    "light_updates": {
+     "sampled_device_peak": 2925068288,
+     "torch_peak": 599576576
+    },
+    "geometry_edits": {
+     "sampled_device_peak": 5324210176,
+     "torch_peak": 2668152320
+    }
+   }
+  },
+  "fsr16": {
+   "state": {
+    "active_subcells": 1171,
+    "basis_geometry_parameters": 0,
+    "coefficients": 1199104,
+    "factor_equivalent_bytes": 230227968,
+    "factor_peak_tile_payload_bytes": 6291456,
+    "contracted_bytes": 14389248,
+    "common_accounted": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 292608000,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "learned_head_parameters": 177856
+    },
+    "readout_representation_bytes": 30167728,
+    "transport_payload_lower_bound_bytes": 353294496
+   },
+   "timing_ms_q10_p50_q90": {
+    "lookup": [
+     0.502099996083416,
+     0.571600001421757,
+     0.8316000021295622
+    ],
+    "frames": [
+     48.082099997554906,
+     48.47249999875203,
+     55.83892000140623
+    ],
+    "light_updates": [
+     69.54466000315733,
+     70.96230000024661,
+     73.5735400012345
+    ],
+    "geometry_edits": [
+     1037.1005599969067,
+     1048.1658999997308,
+     1077.4768600036623
+    ]
+   },
+   "peak": {
+    "light_updates": {
+     "sampled_device_peak": 2925068288,
+     "torch_peak": 599576576
+    },
+    "geometry_edits": {
+     "sampled_device_peak": 5324210176,
+     "torch_peak": 2668152320
+    }
+   }
+  }
+ }
+}

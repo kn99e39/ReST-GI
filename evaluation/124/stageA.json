@@ -1,0 +1,155 @@
+{
+ "scope": "historical selection; uniform-footprint pilot only",
+ "fixtures": [
+  {
+   "fixture": "F0",
+   "physical_file": "cf_11a6be0a7e00b10a.npz",
+   "selected_rows": 384,
+   "available_complete_rows": 14673,
+   "range_p50_relative_to_mean": 0.691805875290044,
+   "anisotropy_p50": 3.0577496514719273,
+   "curvature_to_gradient_rms": 1.3585703958507602,
+   "boundary_peak_fraction": 0.8723958333333334,
+   "split_relative_rms": 0.06812550282931287,
+   "constant_and_PC16_pilot_rms": [
+    0.16603944592800712,
+    0.07804617583754461
+   ],
+   "degree1_knots_3": {
+    "rms": 0.07192412621866094,
+    "design_condition": 3.9482881810699664,
+    "kkt_max": 1.5460121525872904e-16
+   },
+   "degree1_knots_4": {
+    "rms": 0.06813778373374797,
+    "design_condition": 4.2903163048773765,
+    "kkt_max": 1.9144763883928968e-16
+   }
+  },
+  {
+   "fixture": "SEQ_A_lift_3",
+   "physical_file": "cf_3aa9b8c6835e7d9f.npz",
+   "selected_rows": 384,
+   "available_complete_rows": 14732,
+   "range_p50_relative_to_mean": 0.631034877557606,
+   "anisotropy_p50": 1.717491070849968,
+   "curvature_to_gradient_rms": 1.4385517122119178,
+   "boundary_peak_fraction": 0.8307291666666666,
+   "split_relative_rms": 0.06757512423878093,
+   "constant_and_PC16_pilot_rms": [
+    0.14431537965131688,
+    0.07436367392570786
+   ],
+   "degree1_knots_3": {
+    "rms": 0.07014836408680464,
+    "design_condition": 3.9482881810699664,
+    "kkt_max": 3.0409554929601024e-16
+   },
+   "degree1_knots_4": {
+    "rms": 0.0671917379891449,
+    "design_condition": 4.2903163048773765,
+    "kkt_max": 2.6675133417012006e-16
+   }
+  },
+  {
+   "fixture": "F2",
+   "physical_file": "cf_5decdb505a80d27b.npz",
+   "selected_rows": 384,
+   "available_complete_rows": 15756,
+   "range_p50_relative_to_mean": 0.7357440840102052,
+   "anisotropy_p50": 1.8138570049099985,
+   "curvature_to_gradient_rms": 1.3842971913215614,
+   "boundary_peak_fraction": 0.5208333333333334,
+   "split_relative_rms": 0.06288102955370249,
+   "constant_and_PC16_pilot_rms": [
+    0.17524242750911612,
+    0.09571286369507498
+   ],
+   "degree1_knots_3": {
+    "rms": 0.0999126529588119,
+    "design_condition": 3.9482881810699664,
+    "kkt_max": 1.6368245694868277e-16
+   },
+   "degree1_knots_4": {
+    "rms": 0.08458126031117373,
+    "design_condition": 4.2903163048773765,
+    "kkt_max": 1.8239917108788138e-16
+   }
+  },
+  {
+   "fixture": "F3",
+   "physical_file": "cf_dbc7a8871dbdc9db.npz",
+   "selected_rows": 384,
+   "available_complete_rows": 15745,
+   "range_p50_relative_to_mean": 0.705965062717516,
+   "anisotropy_p50": 1.469980378196999,
+   "curvature_to_gradient_rms": 1.37778835739839,
+   "boundary_peak_fraction": 0.796875,
+   "split_relative_rms": 0.09643425628093555,
+   "constant_and_PC16_pilot_rms": [
+    0.1686648975162275,
+    0.0856036559045249
+   ],
+   "degree1_knots_3": {
+    "rms": 0.07759027881807755,
+    "design_condition": 3.9482881810699664,
+    "kkt_max": 2.2188565194999307e-16
+   },
+   "degree1_knots_4": {
+    "rms": 0.07714489142923617,
+    "design_condition": 4.2903163048773765,
+    "kkt_max": 2.409038511262663e-16
+   }
+  },
+  {
+   "fixture": "F1",
+   "physical_file": "cf_e745d11e87a33dbe.npz",
+   "selected_rows": 384,
+   "available_complete_rows": 15742,
+   "range_p50_relative_to_mean": 0.4347729279668764,
+   "anisotropy_p50": 2.3554603793996307,
+   "curvature_to_gradient_rms": 1.4405604534455574,
+   "boundary_peak_fraction": 0.7109375,
+   "split_relative_rms": 0.05071320908219434,
+   "constant_and_PC16_pilot_rms": [
+    0.11102605817516335,
+    0.06169119858335792
+   ],
+   "degree1_knots_3": {
+    "rms": 0.06281481367719792,
+    "design_condition": 3.9482881810699664,
+    "kkt_max": 2.274356494974007e-16
+   },
+   "degree1_knots_4": {
+    "rms": 0.057257240879389146,
+    "design_condition": 4.2903163048773765,
+    "kkt_max": 2.7493366914380843e-16
+   }
+  },
+  {
+   "fixture": "SEQ_C_independent_3",
+   "physical_file": "cf_eae1c4d5ad4c1b40.npz",
+   "selected_rows": 384,
+   "available_complete_rows": 15755,
+   "range_p50_relative_to_mean": 0.4257184908906988,
+   "anisotropy_p50": 3.2142501264353123,
+   "curvature_to_gradient_rms": 1.497068065171444,
+   "boundary_peak_fraction": 0.5677083333333334,
+   "split_relative_rms": 0.04883121280015336,
+   "constant_and_PC16_pilot_rms": [
+    0.10750112223194541,
+    0.06000908500131993
+   ],
+   "degree1_knots_3": {
+    "rms": 0.06805376886485803,
+    "design_condition": 3.9482881810699664,
+    "kkt_max": 2.1781995689876304e-16
+   },
+   "degree1_knots_4": {
+    "rms": 0.055638441070232136,
+    "design_condition": 4.2903163048773765,
+    "kkt_max": 2.3879850015069016e-16
+   }
+  }
+ ]
+}
