@@ -42,7 +42,7 @@ def vec(a, kind):
 
 def exact_interaction(pointers, obj, prim, uv, side, direction, active):
     mi, dr = T.mi, T.dr
-    pi = mi.PreliminaryIntersection3f()
+    pi = dr.zeros(mi.PreliminaryIntersection3f, dr.width(prim))
     pi.t = T.F(1.)
     pi.prim_index = prim
     pi.prim_uv = uv
