@@ -340,6 +340,11 @@ def package(root,out):
     fit_diagnostic=root/"precision"/"glossy"
     if all((fit_diagnostic/f"{k}.json").is_file() for k in glo):
         files["glossy_fit_diagnostic.json"]={k:obj(fit_diagnostic/f"{k}.json") for k in glo}
+    learn_diag=root/"optimization_sensitivity"
+    if (learn_diag/"quality.json").is_file():
+        files["optimization_sensitivity.json"]={
+            "training":obj(learn_diag/"learn/2/summary.json"),"quality":obj(learn_diag/"quality.json"),
+            "checkpoint_sha256":{str(p):sha(p) for p in (learn_diag/"learn/2").glob("*.pt")}}
     if dense_opt:
         files["optical_quadrature_diagnostic.json"]={"detail":dense_opt,
               "summary":optical_summary(dense_opt)}

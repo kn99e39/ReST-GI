@@ -166,7 +166,8 @@ def validation(root,heads,anchors):
                        np.mean(v,axis=0).tolist())) for k,v in scores.items()}
 
 
-def train(root,seed,nt,nv,lo,hi,step_block,interval):
+def train(root,seed,nt,nv,lo,hi,step_block,interval,data_root=None):
+    data_root=root if data_root is None else data_root
     out=root/"learn"/str(seed)
     summary=out/"summary.json"
     if summary.exists():
@@ -184,7 +185,7 @@ def train(root,seed,nt,nv,lo,hi,step_block,interval):
         heads[k]=FactorHead(model).to(DEV)
     optim={k:torch.optim.AdamW(h.parameters(),lr=3e-4,weight_decay=1e-5) for k,h in heads.items()}
     best=dict.fromkeys(heads,float("inf"))
-    initial=validation(root,heads,val_a)
+    initial=validation(data_root,heads,val_a)
     running=dict.fromkeys(heads,0.0)
     history=[]
     begin=time.perf_counter()
@@ -195,7 +196,7 @@ def train(root,seed,nt,nv,lo,hi,step_block,interval):
     while not done:
         order=np.random.default_rng(1254040+epoch+37*seed).permutation(nt)
         for i in order:
-            this=device_case(root,"train",int(i),train_a[i])
+            this=device_case(data_root,"train",int(i),train_a[i])
             for ix in range(step_block):
                 step+=1
                 j=(step+seed)%NLIGHT
@@ -210,7 +211,7 @@ def train(root,seed,nt,nv,lo,hi,step_block,interval):
                     o.step()
                     running[k]+=float(loss.detach())
                 if step%interval==0:
-                    v=validation(root,heads,val_a)
+                    v=validation(data_root,heads,val_a)
                     pick={k:.4*v[k]["direct"]+.25*v[k]["receiver"]+.35*v[k]["event3"] for k in heads}
                     history.append(dict(step=step,train_loss={k:x/interval for k,x in running.items()},validation_rows=v,score=pick))
                     running=dict.fromkeys(heads,0.0)
@@ -255,10 +256,11 @@ if __name__=="__main__":
     p.add_argument("--max",type=int,default=4096)
     p.add_argument("--block",type=int,default=16)
     p.add_argument("--interval",type=int,default=512)
+    p.add_argument("--data-root",type=Path)
     a=p.parse_args()
     configure()
     if a.mode=="train":
-        train(a.out,a.seed,a.cases,a.validation,a.min,a.max,a.block,a.interval)
+        train(a.out,a.seed,a.cases,a.validation,a.min,a.max,a.block,a.interval,a.data_root)
     else:
         for i in range(a.cases):
             gen_case(a.out,a.split,i,a.draws,a.rays)

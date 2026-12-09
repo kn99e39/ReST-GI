@@ -219,10 +219,12 @@ def json_meta(obj):
     return json.dumps(obj)
 
 
-def evaluate(root):
+def evaluate(root,tags=None,seeds=(1,2)):
     R=[]
-    for seed in (1,2):
+    for seed in seeds:
         for tag,v in registry().items():
+            if tags and tag not in tags:
+                continue
             d=root/"render"/str(seed)
             ref,gb=AB.load_refs(D115,tag,v)
             truth=[x["phys_h"]+x["phys_c7_12"]+x["phys_c13_24"] for x in ref]
@@ -379,6 +381,7 @@ if __name__=="__main__":
     p.add_argument("--spp",type=int,default=4096)
     p.add_argument("--tags",nargs="+")
     p.add_argument("--n",type=int,default=5)
+    p.add_argument("--quality-seeds",nargs="+",type=int,default=(1,2))
     a=p.parse_args()
     configure()
     if a.mode=="render":
@@ -386,4 +389,4 @@ if __name__=="__main__":
     elif a.mode=="bench":
         bench(a.root,a.seed,a.n,a.res,a.spp)
     else:
-        {"quality":evaluate,"contracts":compatibility}[a.mode](a.root)
+        evaluate(a.root,a.tags,a.quality_seeds) if a.mode=="quality" else compatibility(a.root)
