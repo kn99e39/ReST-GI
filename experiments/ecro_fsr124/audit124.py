@@ -7,9 +7,10 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from backend124 import D115, F, U, dr, mi
+from backend124 import C, D115, F, U, dr, mi, deflate
 from basis124 import design, grid_index
 from oracle124 import metrics, read
+from evaluate124 import high_metrics
 from render124 import State, configure, load_heads, views
 from train124 import load_base
 
@@ -101,6 +102,50 @@ def hist_streams(root,seed):
     return rows
 
 
+@torch.no_grad()
+def independent_light(root):
+    """Same N5 geometry and camera, one source drawn from a reserved seed."""
+    base=views()["N5_W0"]
+    gen=C._fresh_scene(124)
+    light=next(l for _,l in gen if C.light_valid(l[0]["pos"],base["g"]))
+    view={**base,"l":light}
+    res,spp=256,1024
+    seeds=(12499110,12499111)
+    cam=dict(view["cam"],res=res)
+    models={seed:load_base(seed) for seed in (1,2)}
+    reference=[]
+    states={seed:State(view,m) for seed,m in models.items()}
+    state=states[1]
+    gb=state.ctx.gbuffer(cam,res)
+    masks,_=C.masks(gb,view["g"],light[0]["pos"])
+    near=masks["near"] | (masks["sphere"] & (gb["p"][...,2]<view["g"]["S"]["c"][2]))
+    for j,draw in enumerate(seeds):
+        path=root/f"independent_light_ref_{j}.npz"
+        if path.exists():
+            ref=read(path)
+        else:
+            img,_=state.ctx.deep_pass(state.light,cam,res,spp,draw,24,b=64)
+            ref={"high":img["h"]+img["c7_12"]+img["c13_24"],"e1":img["e1"],"e2":img["e2"]}
+            deflate(path,ref)
+        reference.append(ref)
+    report={"geometry":"N5","camera":"W0","res":res,"spp":spp,"seeds":seeds,"new_source":light,
+            "arms":{}}
+    for seed,model in models.items():
+        state=states[seed]
+        y=state.activate({})["combined"]
+        dense,_=state.baseline(y,{})
+        reps={k:state.compact(h,y,dense,{}) for k,h in load_heads(root,seed,model).items()}
+        reps["car_historical"]=state.historical(y,dense,{})
+        torch.cuda.empty_cache()
+        prediction=[state.ctx.readout_multi(state.light,cam,res,spp,draw,reps,b=64)
+                    for draw in seeds]
+        report["arms"][seed]={k:high_metrics([p[k] for p in prediction],[r["high"] for r in reference],near)
+                              for k in reps}
+        report["arms"][seed]["low_pair_error"]=max(
+            float(np.abs(p[k]-r[k]).sum()/np.maximum(np.abs(r[k]).sum(),1e-20))
+            for p,r in zip(prediction,reference) for k in ("e1","e2"))
+    return report
+
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("root",type=Path)
@@ -109,4 +154,5 @@ if __name__=="__main__":
     out={}
     for seed in (1,2):
         out[seed]=dict(same_query=geometry(args.root,seed),historical=hist_streams(args.root,seed))
+    out["fixed_geometry_independent_light"]=independent_light(args.root)
     (args.root/"same_coordinate_audit.json").write_text(json.dumps(out,indent=1),encoding="utf-8")
