@@ -323,7 +323,7 @@ def index(out,env,oracles,trains,perf,quality,result):
     for seed in (1,2):
         rr=[r for r in quality["rows"] if r["seed"]==seed]
         for arm in MODEL_ARMS:
-            e=quality["counts"][seed]["ALL"][arm]
+            e=quality["counts"][str(seed)]["ALL"][arm]
             n=[np.mean(x["arms"][arm]["near_HIGH"]["rel_l1"]) for x in rr]
             a=str(e["all_pass"])+"/"+str(e["n"])
             rows.append(row(seed,NAMES[arm],f"{np.median(n):.3%}",e["R1L_failing_total"],a))
