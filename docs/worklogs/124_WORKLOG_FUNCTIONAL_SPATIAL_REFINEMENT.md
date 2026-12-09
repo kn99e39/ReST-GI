@@ -85,3 +85,21 @@ The initial freeze at `2804eceb` supplies point generation, fitting and training
 The paired historical comparison audit and reviewer export run after the original primary suite completes. They check the existing CAR1/CAR2 paired streams, compare the learned heads and the physical oracle at common held coordinates, verify coordinate permutation and revisit behavior, and assemble comparison figures and reproducibility files.
 
 Benchmark accounting records the resident relation layout, shared-network weights and buffers, original decoder descriptors and device-side patch/address arrays alongside RGB tables, factor tiles and allocator peaks. Single-arm benchmarks contract the required dense fallback and active table. The coarse isolation arm remains in the full quality suite.
+
+## 2026-12-10 · Stage B physical qualification
+
+The five frozen fixtures each contributed 36,864 fit and 36,864 disjoint held positions. Each bank used two independent halves of 512 direction/path draws per position. Geometry-only selection included floor, sphere and other-material domains, with all 64 retained angular bins. Held energy coverage was 100% on the sampled domains, and the probes recorded zero inside-origin or below-floor violations. Total point sampling and fitting took about 621 s on the local RTX 5080.
+
+The following are noise-debiased relative RMS percentages for unblended active-domain output. Historical controls use the original physical U tables. Matched PC16 and FSR use the same newly generated fit points.
+
+| Fixture | Historical coarse | Historical dense 4 × 4 | Historical CAR-16 | Matched PC16 | FSR9 | FSR16 | Reference split noise |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| F4 · HELD_SEEN | 28.98 | 10.07 | 5.05 | 3.48 | 1.90 | 1.03 | 4.00 |
+| N5 · corner contact | 22.66 | 9.41 | 5.41 | 4.28 | 3.14 | 2.29 | 3.76 |
+| N6 · centre contact | 43.17 | 11.48 | 8.58 | 5.36 | 4.04 | 3.60 | 7.29 |
+| N7 · 8 mm lift | 24.12 | 6.23 | 3.36 | 1.53 | unresolved | unresolved | 3.29 |
+| N8 · 45 mm lift | 30.04 | 6.99 | 4.44 | 2.23 | 1.07 | unresolved | 3.78 |
+
+Both spline configurations pass the frozen held-point L1 and flux checks in all five fixtures. Raw held L1 is lower for both in all five, including the noise-limited cases. FSR9 uses 9 versus 16 coefficient vectors per bin and domain. FSR16 improves the signed cross-error in all five at the same local coefficient count. The signed estimates below zero for N7 and FSR16 on N8 are retained in the raw evidence and do not resolve their absolute RMS. The largest 99th-percentile KKT residual across these fits was 7.34e-6. FSR9 also lowers raw boundary-band L1 on all five fixtures. FSR16 slightly increases this value on N6 (7.05% versus 7.03% for PC16). This supports representation efficiency within the sampled active domains. Rate, accuracy of the shared learned activations, and the original complete-image gate are separate measurements.
+
+The supplemental review includes a reserved-seed held light on the fixed N5 geometry and camera. This independently varies illumination from geometry, with its own paired reference and 256², 1,024-spp diagnostic workload. It does not enter the frozen acceptance counts.
