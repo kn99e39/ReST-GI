@@ -183,12 +183,17 @@ class Modules:
     def scale_rx(self,p):
         return None if self.calibration is None else self.calibration[1][p.code](self.token)
 
-    def sss_reps(self,paths,fsr):
+    def sss_reps(self,paths,fsr,global_=None):
         s=self.state
         s.ctx.__class__=SplitContext
-        global_=original(s,self.global_)
+        if global_ is None:
+            global_=original(s,self.global_)
         choices={}
-        shapes,norm=read_shapes(s,fsr) if any(p.receiver or self.calibration for p in paths) else (None,None)
+        shapes,norm=None,None
+        if any(p.receiver for p in paths):
+            if not hasattr(s,"ablation_shapes"):
+                s.ablation_shapes=read_shapes(s,fsr)
+            shapes,norm=s.ablation_shapes
         for p in paths:
             y=self.local(p)
             scale=self.scale_rx(p)
