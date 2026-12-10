@@ -19,6 +19,10 @@ WL125 completed a geometry-conditioned boundary experiment on the LR3 lineage. T
 
 The local transport interface keeps the original 64 incident and outgoing addresses. Functional blocks are an experimental sender representation under the existing coupling, receiver, and global contracts. Candidate status and decision evidence are recorded in [Worklog 125A](worklogs/125A_WORKLOG_RESOLUTION_PRESERVING_FUNCTIONAL_TRANSPORT_COMPRESSION.md) and its [reviewer package](../evaluation/125A/index.html).
 
+### Functional source and bidirectional transport (LR3)
+
+Within-domain source coefficients are experimental. Controlled physical actions distinguish sources that have identical scalar inputs. Native 64-address communication, the receiver's scalar restriction, and the spatial decoder remain constraints on application. The measured bidirectional and FSR9 variants missed the held image gate. [Worklog 125B](worklogs/125B_WORKLOG_RESOLUTION_PRESERVING_FUNCTIONAL_SOURCE_ENCODING.md) · [Reviewer package](../evaluation/125B/index.html)
+
 ### Deferred validation — not a milestone or authorised batch
 
 - **Material-distribution transfer (deferred falsification question).** An ECRO model trained on a near-mirror panel, evaluated without retraining on the original sharp-panel material, showed promising system-level robustness. How much of that apparent transfer comes from physically recomputed LOW versus genuinely reusable learned HIGH, and how much from the direction of the sharp-to-rough material shift? With frozen weights and unchanged geometry/light/readout controls, compare trained near-mirror and original conditions using independent physical LOW/HIGH references, separate LOW/HIGH/full errors, a fixed reflection ROI, uncertainty-qualified sampling and a declared roughness-shift test. Do not infer simultaneous geometry + material-edit coverage from it.

@@ -73,7 +73,11 @@ def camera(directory,lr,spp):
     with np.load(p) as z:
         tables={k:lr.handoff(torch.as_tensor(z[k],device=R.DEV)) for k in z.files}
     out={}
-    for i,seed in enumerate((8,829)):
+    for i,seed in enumerate((5001,5002)):
+        a,_=lr.ctx.render_deep(lr.L,spp,seed,24,b=4)
+        ref=R.P.pack(a,lr.W,lr.H,spp)
+        out[f"ref_high_{i}"]=sum(ref[x] for x in ("h","c7_12","c13_24"))
+        out[f"ref_full_{i}"]=ref["e1"]+ref["e2"]+out[f"ref_high_{i}"]
         for k,tab in tables.items():
             frame=lr.readout(tab,spp,seed,b=4)
             for band,im in frame.items():

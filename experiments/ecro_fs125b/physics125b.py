@@ -147,7 +147,7 @@ def cases(root):
             result["tent_density_shadow_leakage"]=float(approx[~reg.reshape(128,128)].sum()/approx.sum())
         if name in ("edge","disk"):
             full=encode(atom(q),1)[0,35,:,0].reshape(SHAPE).sum((2,3))
-            occupancy=(beta/full.clamp_min(1e-8)).flatten()
+            occupancy=(beta/(full/len(q)).clamp_min(1e-8)).flatten()
             projection=(occupancy[sxy//9]*weight).sum(-1).reshape(128,128)>=.5
             boundary=torch.zeros_like(projection)
             boundary[:-1]|=projection[:-1]!=projection[1:]
@@ -156,7 +156,8 @@ def cases(root):
             distance=(x-.29-.31*y).abs()/(1+.31**2)**.5 if name=="edge" else (
                 (x-.44).square()+(y-.51).square()).sqrt().sub(.27).abs()
             z=distance.reshape(128,128)[boundary]
-            result.update(boundary_mean_distance=float(z.mean()),boundary_p95_distance=float(z.quantile(.95)),
+            result.update(boundary_mean_distance=float(z.mean()) if len(z) else None,
+                          boundary_p95_distance=float(z.quantile(.95)) if len(z) else None,
                           visibility_pixel_error=float((projection!=reg.reshape(128,128)).float().mean()))
         if name=="narrow":
             angular=encode(s,1)[0,35,:,0].reshape(SHAPE).sum((0,1))

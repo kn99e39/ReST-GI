@@ -1,0 +1,119 @@
+{
+  "batch": "WL125B source amendment",
+  "base": "91140ee3",
+  "branch": "ecro_lr3_adapter, owner-requested existing work branch",
+  "hardware": "Local RTX 5080 CUDA 12.8",
+  "invariants": {
+    "nativeBins": 64,
+    "nativeRaysPerBin": 8,
+    "sourceLanes": "PT.PSRC, identical position/direction/visibility/power for native scalar projection and enriched encoding",
+    "unchanged": [
+      "C_G",
+      "parent lattice",
+      "equal solid angle",
+      "native scalar global c/Q/P",
+      "physical LOW",
+      "CAR support and blending",
+      "historical weights"
+    ]
+  },
+  "source": {
+    "coordinates": [
+      "native patch u",
+      "native patch v",
+      "fractional cos zenith in original bin",
+      "fractional azimuth in original bin"
+    ],
+    "nodes": [
+      7,
+      7,
+      3,
+      3
+    ],
+    "semantics": "Positive tensor hats test the additive atomic irradiance measure. Visible and occluded samples remain separately identifiable during acquisition. No inverse mass-lumped reconstruction is used.",
+    "acq": [
+      "point emitter rows before accumulation",
+      "same original sample budget",
+      "validity per emitter and point",
+      "scalar uses sum over beta"
+    ],
+    "lifecycle": "Reuse geometry, parameters, and unit-power visibility records for intensity changes; light addition concatenates records; position/geometry updates refresh physical lane validity and direction.",
+    "enriched": "Positive geometry/bin/output-ring separable weighting of all joint coefficients followed by WL125A block M or matched native rank16. No new directional transport addresses."
+  },
+  "arms": {
+    "A": "scalar/native/CAR",
+    "B": "scalar/native/FSR9 event3/common CAR global",
+    "C": "scalar/B7 sender/native receiver/CAR",
+    "D": "scalar/B7 sender/B7 receiver/CAR",
+    "E": "scalar/B7 sender/B7 receiver/FSR9",
+    "F": "functional source/B7 sender/B7 receiver/CAR",
+    "G": "functional source/B7 sender/B7 receiver/FSR9",
+    "H": "functional source/matched trained rank16 sender/shared B7 receiver/CAR"
+  },
+  "renderer": {
+    "SSS": "CAR1/2 matched 512² 4096 spp independent halves, inherited WL115 quality gates for registered views",
+    "ER": "E2 T0/T1 256² 1024 spp two paired halves; native WL86 coarse camera decoder uses only A,C,D,F,H, since no historical CAR/FSR support applies",
+    "LR3": "Trace existing pillar fixture if the original scene, references and decoder support can be bound; otherwise record exact missing evidence.",
+    "global": "Render the inherited CAR global branch once, identical for all primary arms. B/E/G use FSR9 only for event3."
+  },
+  "train": {
+    "seeds": [
+      1,
+      2
+    ],
+    "steps": 800,
+    "SSS": {
+      "train": 16,
+      "held": 4,
+      "lights": 2,
+      "targets": [
+        "WL125 pinned Bq and E1 archive",
+        "WL114 coarse event3",
+        "WL124 observed physical spatial event3"
+      ]
+    },
+    "ER": {
+      "train": 12,
+      "held": 4,
+      "targets": "WL125A planar ER, independent within-bin unit probe geometries and lights; receiver target is planar-operator action on native E1, with exact E2 camera held out."
+    },
+    "checkpoint": "final at fixed horizon",
+    "freeze": "old B7/rank16 sender weights; source modifiers and shared receiver trained"
+  },
+  "physical": {
+    "equalBin": 35,
+    "unitDirections": [
+      0.1,
+      0.9
+    ],
+    "drawsPerIndependentEROracle": 2048,
+    "cases": [
+      "smooth irradiance",
+      "slanted edge",
+      "disk occlusion",
+      "two independently additive fields",
+      "narrow angular stop",
+      "spatial-angular correlated stop"
+    ],
+    "budgets": [
+      32768,
+      65536
+    ],
+    "diagnostics": [
+      "exact atomic action",
+      "spatial-only",
+      "angular-only",
+      "joint",
+      "native scalar",
+      "between-physical-half uncertainty"
+    ]
+  },
+  "decision": {
+    "numerics": "5e-6 relative projection/native replay/additivity and geometry contract, exact zero",
+    "sourceOracle": "Correct change direction on ER materials 0,1,2; lower L1 than optimal shared scalar oracle; >=10% relative improvement in >=4 controlled action probes",
+    "delivery": ">=10% relative held Bq and E1 gain vs scalar with the same operator; reject regressions in matched rendered controls",
+    "image": "Evaluate complete original WL115 gate and separate HIGH; >=10% relative HIGH gain in targeted held regions and <=3% relative regression on opaque controls before calling it useful transfer. ER results bounded by reference precision and coverage.",
+    "compression": "Measured, no admission threshold"
+  },
+  "amendment": "The owner added joint within-patch/within-bin source encoding. No pre-existing WL125B protocol or run was available in this checkout or matching attachments; the restated A–E arms and contract in the provided brief are the authority."
+}

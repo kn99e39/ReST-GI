@@ -1,0 +1,66 @@
+{
+ "S": {
+  "native_patch": 24,
+  "native_bin": 51,
+  "patches": 32,
+  "original_bins": 64,
+  "seed_rule": "2048 native-input atom samples, two independent 6144 sample physical halves per case",
+  "split_l1": [
+   0.0005211427924223244,
+   0.0001524048566352576
+  ],
+  "scalar_uniform_l1": [
+   1.5252652168273926,
+   1.1921401023864746
+  ],
+  "scalar_equal_source_oracle_l1": [
+   0.9996551275253296,
+   0.9996552467346191
+  ],
+  "functional_oracle_l1": [
+   0.9376814365386963,
+   1.113247036933899
+  ],
+  "relative_deposited_energy_error": [
+   2.0027158825541846e-05,
+   1.1920928955078125e-07
+  ],
+  "native_atom_oracle_l1": [
+   0.00048100491403602064,
+   0.0002516075619496405
+  ],
+  "reference_action_difference": 1.9993104934692383
+ },
+ "LZ": {
+  "native_patch": 0,
+  "native_bin": 51,
+  "patches": 72,
+  "original_bins": 64,
+  "seed_rule": "2048 native-input atom samples, two independent 6144 sample physical halves per case",
+  "split_l1": [
+   0.00025754282251000404,
+   7.260142592713237e-05
+  ],
+  "scalar_uniform_l1": [
+   1.4111473560333252,
+   1.0364763736724854
+  ],
+  "scalar_equal_source_oracle_l1": [
+   0.8688158988952637,
+   0.8688160181045532
+  ],
+  "functional_oracle_l1": [
+   1.1685080528259277,
+   1.5849223136901855
+  ],
+  "relative_deposited_energy_error": [
+   1.1920927533992653e-07,
+   1.1920928955078125e-07
+  ],
+  "native_atom_oracle_l1": [
+   0.0003345865698065609,
+   0.00013077494804747403
+  ],
+  "reference_action_difference": 1.7376320362091064
+ }
+}

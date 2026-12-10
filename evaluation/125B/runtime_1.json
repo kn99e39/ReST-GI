@@ -1,0 +1,3002 @@
+{
+ "seed": 1,
+ "res": 256,
+ "spp": 32,
+ "repeats": 3,
+ "arms": {
+  "A": {
+   "stages": {
+    "intensity": {
+     "native_scalar_projection": {
+      "median_s": 0.0001289999927394092,
+      "min_s": 0.00012870000500697643,
+      "max_s": 0.0003893000102834776
+     },
+     "native_sender": {
+      "median_s": 0.0002027000009547919,
+      "min_s": 0.00020000000949949026,
+      "max_s": 0.00021320000814739615
+     },
+     "native_global": {
+      "median_s": 0.00015730000450275838,
+      "min_s": 0.00015700000221841037,
+      "max_s": 0.0003237999917473644
+     },
+     "native_coupling": {
+      "median_s": 8.860000525601208e-05,
+      "min_s": 8.480000542476773e-05,
+      "max_s": 8.860000525601208e-05
+     },
+     "native_receiver": {
+      "median_s": 6.320000102277845e-05,
+      "min_s": 6.220000796020031e-05,
+      "max_s": 6.380000559147447e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.01640150000457652,
+      "min_s": 0.01602780001121573,
+      "max_s": 0.02368640000349842
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03612829999474343,
+      "min_s": 0.03577600000426173,
+      "max_s": 0.03675529999600258
+     },
+     "to_frame": {
+      "median_s": 0.05298930000572,
+      "min_s": 0.05296469999302644,
+      "max_s": 0.0616889000084484
+     }
+    },
+    "position": {
+     "native_source_acquisition": {
+      "median_s": 0.002720100004808046,
+      "min_s": 0.002653100003954023,
+      "max_s": 0.0027394000062486157
+     },
+     "native_sender": {
+      "median_s": 0.00021389999892562628,
+      "min_s": 0.00021109999215696007,
+      "max_s": 0.00022650000755675137
+     },
+     "native_global": {
+      "median_s": 0.0001765000051818788,
+      "min_s": 0.0001562000106787309,
+      "max_s": 0.0001841000048443675
+     },
+     "native_coupling": {
+      "median_s": 9.380000119563192e-05,
+      "min_s": 8.38999985717237e-05,
+      "max_s": 0.00010490001295693219
+     },
+     "native_receiver": {
+      "median_s": 6.19000056758523e-05,
+      "min_s": 6.089999806135893e-05,
+      "max_s": 6.199999188538641e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.016312799998559058,
+      "min_s": 0.0162797000084538,
+      "max_s": 0.01886989999911748
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03535220000776462,
+      "min_s": 0.03504539999994449,
+      "max_s": 0.03588419999869075
+     },
+     "to_frame": {
+      "median_s": 0.055656299999100156,
+      "min_s": 0.05472909999662079,
+      "max_s": 0.05765110001084395
+     }
+    },
+    "geometry": {
+     "legacy_geometry_and_native_factors": {
+      "median_s": 0.28236959999776445,
+      "min_s": 0.2735632000112673,
+      "max_s": 0.2834361999994144
+     },
+     "native_source_acquisition": {
+      "median_s": 0.0024476999969920143,
+      "min_s": 0.0024009999906411394,
+      "max_s": 0.0028748000040650368
+     },
+     "native_sender": {
+      "median_s": 0.00022190000163391232,
+      "min_s": 0.000189200000022538,
+      "max_s": 0.00023360000341199338
+     },
+     "native_global": {
+      "median_s": 0.00016599999798927456,
+      "min_s": 0.00016290000348817557,
+      "max_s": 0.0003012000088347122
+     },
+     "native_coupling": {
+      "median_s": 8.72999953571707e-05,
+      "min_s": 7.860000187065452e-05,
+      "max_s": 0.00015350000467151403
+     },
+     "native_receiver": {
+      "median_s": 6.19000056758523e-05,
+      "min_s": 5.880001117475331e-05,
+      "max_s": 9.09000082174316e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.016011899992008694,
+      "min_s": 0.015470500002265908,
+      "max_s": 0.01610560000699479
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.6666859999968437,
+      "min_s": 0.6640843999921344,
+      "max_s": 0.6693727999954717
+     },
+     "to_frame": {
+      "median_s": 0.9684459999989485,
+      "min_s": 0.9604629999957979,
+      "max_s": 0.9734400000015739
+     }
+    }
+   },
+   "memory": {
+    "intensity": [
+     {
+      "start": {
+       "device_used": 2379808768,
+       "device_total": 17094475776,
+       "system_used": 24446963712,
+       "torch_allocated": 334691840,
+       "torch_reserved": 379584512
+      },
+      "end": {
+       "device_used": 3153657856,
+       "device_total": 17094475776,
+       "system_used": 24448458752,
+       "torch_allocated": 395792896,
+       "torch_reserved": 1119879168
+      },
+      "sampled_device_peak": 3153657856,
+      "torch_peak": 860122112,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5477302272,
+       "device_total": 17094475776,
+       "system_used": 24471572480,
+       "torch_allocated": 409378304,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5477302272,
+       "device_total": 17094475776,
+       "system_used": 24471764992,
+       "torch_allocated": 410489344,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5477302272,
+      "torch_peak": 934808576,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5479399424,
+       "device_total": 17094475776,
+       "system_used": 24497704960,
+       "torch_allocated": 424074752,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24498462720,
+       "torch_allocated": 439575040,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5479399424,
+      "torch_peak": 949505024,
+      "samples": 2
+     }
+    ],
+    "position": [
+     {
+      "start": {
+       "device_used": 3153657856,
+       "device_total": 17094475776,
+       "system_used": 24448724992,
+       "torch_allocated": 394681856,
+       "torch_reserved": 1119879168
+      },
+      "end": {
+       "device_used": 3405316096,
+       "device_total": 17094475776,
+       "system_used": 24449728512,
+       "torch_allocated": 395792896,
+       "torch_reserved": 1371537408
+      },
+      "sampled_device_peak": 3405316096,
+      "torch_peak": 920112128,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5477302272,
+       "device_total": 17094475776,
+       "system_used": 24473468928,
+       "torch_allocated": 410489344,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5477302272,
+       "device_total": 17094475776,
+       "system_used": 24475570176,
+       "torch_allocated": 409378304,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5477302272,
+      "torch_peak": 935919616,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24498892800,
+       "torch_allocated": 439575040,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24498339840,
+       "torch_allocated": 500676096,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5445844992,
+      "torch_peak": 965005312,
+      "samples": 2
+     }
+    ],
+    "geometry": [
+     {
+      "start": {
+       "device_used": 3405316096,
+       "device_total": 17094475776,
+       "system_used": 24449753088,
+       "torch_allocated": 394681856,
+       "torch_reserved": 1371537408
+      },
+      "end": {
+       "device_used": 5477302272,
+       "device_total": 17094475776,
+       "system_used": 24471506944,
+       "torch_allocated": 409378304,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5477302272,
+      "torch_peak": 2728783360,
+      "samples": 9
+     },
+     {
+      "start": {
+       "device_used": 5477302272,
+       "device_total": 17094475776,
+       "system_used": 24475762688,
+       "torch_allocated": 409378304,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5479399424,
+       "device_total": 17094475776,
+       "system_used": 24497709056,
+       "torch_allocated": 424074752,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5479399424,
+      "torch_peak": 2743479808,
+      "samples": 6
+     },
+     {
+      "start": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24498741248,
+       "torch_allocated": 438464000,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5479399424,
+       "device_total": 17094475776,
+       "system_used": 24547037184,
+       "torch_allocated": 453160448,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5479399424,
+      "torch_peak": 2772565504,
+      "samples": 8
+     }
+    ]
+   },
+   "payload": {
+    "bytes_by_component": {
+     "native_factors": 292608000,
+     "native_relation_cache": 14259560,
+     "native_model": 3296736,
+     "geometry_tokens": 650240,
+     "native_relation_addresses": 10403840,
+     "geometry_metadata": 60960,
+     "native_source": 975360,
+     "global_rgb": 29995008,
+     "local_rgb": 29995008,
+     "retained_atomic_light_state": 751840
+    },
+    "sum_bytes": 382996552,
+    "logical_unstreamed_beta": null,
+    "resident_beta_bytes": 0
+   },
+   "beta_control": null
+  },
+  "B": {
+   "stages": {
+    "intensity": {
+     "native_scalar_projection": {
+      "median_s": 0.00012700000661425292,
+      "min_s": 0.00012430000060703605,
+      "max_s": 0.00040360000275541097
+     },
+     "native_sender": {
+      "median_s": 0.00021969999943394214,
+      "min_s": 0.0002145999897038564,
+      "max_s": 0.0002317000034963712
+     },
+     "native_global": {
+      "median_s": 0.000179000009666197,
+      "min_s": 0.00015629999688826501,
+      "max_s": 0.00029579999682027847
+     },
+     "native_coupling": {
+      "median_s": 9.610000415705144e-05,
+      "min_s": 8.959999831859022e-05,
+      "max_s": 0.00010340000153519213
+     },
+     "native_receiver": {
+      "median_s": 6.399999256245792e-05,
+      "min_s": 6.390000635292381e-05,
+      "max_s": 6.58999924780801e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.020119900000281632,
+      "min_s": 0.019920899998396635,
+      "max_s": 0.03275800000119489
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.036301000000094064,
+      "min_s": 0.036229600009392016,
+      "max_s": 0.03671290000784211
+     },
+     "to_frame": {
+      "median_s": 0.057301799999549985,
+      "min_s": 0.05697109999891836,
+      "max_s": 0.07071060000453144
+     }
+    },
+    "position": {
+     "native_source_acquisition": {
+      "median_s": 0.0027880000125151128,
+      "min_s": 0.002766200006590225,
+      "max_s": 0.005801100007374771
+     },
+     "native_sender": {
+      "median_s": 0.0002398999931756407,
+      "min_s": 0.00022499999613501132,
+      "max_s": 0.00024310000299010426
+     },
+     "native_global": {
+      "median_s": 0.00017809998826123774,
+      "min_s": 0.00015659999917261302,
+      "max_s": 0.00026879999495577067
+     },
+     "native_coupling": {
+      "median_s": 9.600000339560211e-05,
+      "min_s": 9.200000204145908e-05,
+      "max_s": 9.65999934123829e-05
+     },
+     "native_receiver": {
+      "median_s": 6.289999873843044e-05,
+      "min_s": 5.810000584460795e-05,
+      "max_s": 6.550000398419797e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.01955699999234639,
+      "min_s": 0.019499600006383844,
+      "max_s": 0.024069099992630072
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03659810000681318,
+      "min_s": 0.036263600006350316,
+      "max_s": 0.03688280000642408
+     },
+     "to_frame": {
+      "median_s": 0.059902000008150935,
+      "min_s": 0.05945570000039879,
+      "max_s": 0.0672884000086924
+     }
+    },
+    "geometry": {
+     "legacy_geometry_and_native_factors": {
+      "median_s": 0.2874461000028532,
+      "min_s": 0.2760428000037791,
+      "max_s": 0.30726159999903757
+     },
+     "native_source_acquisition": {
+      "median_s": 0.002562599998782389,
+      "min_s": 0.0024234000011347234,
+      "max_s": 0.002622600004542619
+     },
+     "native_sender": {
+      "median_s": 0.0002486000012140721,
+      "min_s": 0.0002108000044245273,
+      "max_s": 0.00029569999605882913
+     },
+     "native_global": {
+      "median_s": 0.00016549999418202788,
+      "min_s": 0.00015829999756533653,
+      "max_s": 0.0001728000061120838
+     },
+     "native_coupling": {
+      "median_s": 9.48999950196594e-05,
+      "min_s": 7.729999197181314e-05,
+      "max_s": 0.00010379999002907425
+     },
+     "native_receiver": {
+      "median_s": 6.210000719875097e-05,
+      "min_s": 5.990000499878079e-05,
+      "max_s": 6.459999713115394e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.019233699989854358,
+      "min_s": 0.014240499993320554,
+      "max_s": 0.02045360000920482
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.6992729000048712,
+      "min_s": 0.6962686000042595,
+      "max_s": 0.7073200000013458
+     },
+     "to_frame": {
+      "median_s": 1.0081320000026608,
+      "min_s": 1.002407799998764,
+      "max_s": 1.0320575000077952
+     }
+    }
+   },
+   "memory": {
+    "intensity": [
+     {
+      "start": {
+       "device_used": 2381905920,
+       "device_total": 17094475776,
+       "system_used": 24588640256,
+       "torch_allocated": 334691840,
+       "torch_reserved": 379584512
+      },
+      "end": {
+       "device_used": 3155755008,
+       "device_total": 17094475776,
+       "system_used": 24590856192,
+       "torch_allocated": 389628928,
+       "torch_reserved": 1119879168
+      },
+      "sampled_device_peak": 3155755008,
+      "torch_peak": 829571584,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 24744071168,
+       "torch_allocated": 403083264,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 24739545088,
+       "torch_allocated": 403638784,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5481496576,
+      "torch_peak": 897963008,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 25133182976,
+       "torch_allocated": 417779712,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 25167335424,
+       "torch_allocated": 418335232,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5481496576,
+      "torch_peak": 912659456,
+      "samples": 2
+     }
+    ],
+    "position": [
+     {
+      "start": {
+       "device_used": 3155755008,
+       "device_total": 17094475776,
+       "system_used": 24591405056,
+       "torch_allocated": 389073408,
+       "torch_reserved": 1119879168
+      },
+      "end": {
+       "device_used": 3407413248,
+       "device_total": 17094475776,
+       "system_used": 24593326080,
+       "torch_allocated": 388942336,
+       "torch_reserved": 1371537408
+      },
+      "sampled_device_peak": 3407413248,
+      "torch_peak": 883953152,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 24739536896,
+       "torch_allocated": 403638784,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 24754520064,
+       "torch_allocated": 457889280,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5481496576,
+      "torch_peak": 898518528,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 25167454208,
+       "torch_allocated": 418335232,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 25211408384,
+       "torch_allocated": 472585728,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5481496576,
+      "torch_peak": 913214976,
+      "samples": 2
+     }
+    ],
+    "geometry": [
+     {
+      "start": {
+       "device_used": 3407413248,
+       "device_total": 17094475776,
+       "system_used": 24593313792,
+       "torch_allocated": 388386816,
+       "torch_reserved": 1371537408
+      },
+      "end": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 24743956480,
+       "torch_allocated": 403083264,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5481496576,
+      "torch_peak": 2722488320,
+      "samples": 10
+     },
+     {
+      "start": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 24754905088,
+       "torch_allocated": 403083264,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 25133182976,
+       "torch_allocated": 417779712,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5481496576,
+      "torch_peak": 2737184768,
+      "samples": 7
+     },
+     {
+      "start": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 25212035072,
+       "torch_allocated": 472585728,
+       "torch_reserved": 3376414720
+      },
+      "end": {
+       "device_used": 5481496576,
+       "device_total": 17094475776,
+       "system_used": 25663000576,
+       "torch_allocated": 432476160,
+       "torch_reserved": 3376414720
+      },
+      "sampled_device_peak": 5481496576,
+      "torch_peak": 2751881216,
+      "samples": 10
+     }
+    ]
+   },
+   "payload": {
+    "bytes_by_component": {
+     "native_factors": 292608000,
+     "native_relation_cache": 14259560,
+     "native_model": 3296736,
+     "geometry_tokens": 650240,
+     "native_relation_addresses": 10403840,
+     "geometry_metadata": 60960,
+     "native_source": 975360,
+     "global_rgb": 29995008,
+     "local_rgb": 23699712,
+     "retained_atomic_light_state": 751840
+    },
+    "sum_bytes": 376701256,
+    "logical_unstreamed_beta": null,
+    "resident_beta_bytes": 0
+   },
+   "beta_control": null
+  },
+  "C": {
+   "stages": {
+    "intensity": {
+     "native_scalar_projection": {
+      "median_s": 0.00014509999891743064,
+      "min_s": 0.00014060000830795616,
+      "max_s": 0.00019969999266322702
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.00018000000272877514,
+      "min_s": 0.00017329999536741525,
+      "max_s": 0.00024029999622143805
+     },
+     "native_global": {
+      "median_s": 0.00031879999733064324,
+      "min_s": 0.0002800000074785203,
+      "max_s": 0.000513100007083267
+     },
+     "native_coupling": {
+      "median_s": 9.210000280290842e-05,
+      "min_s": 8.410000009462237e-05,
+      "max_s": 9.359999967273325e-05
+     },
+     "native_receiver": {
+      "median_s": 6.6100008552894e-05,
+      "min_s": 6.599999323952943e-05,
+      "max_s": 6.910000229254365e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.02163740000105463,
+      "min_s": 0.021494900007382967,
+      "max_s": 0.033947199990507215
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03656819999741856,
+      "min_s": 0.03619729999627452,
+      "max_s": 0.03697499999543652
+     },
+     "to_frame": {
+      "median_s": 0.059196000001975335,
+      "min_s": 0.05877320001309272,
+      "max_s": 0.07210820000909735
+     }
+    },
+    "position": {
+     "native_source_acquisition": {
+      "median_s": 0.002803199997288175,
+      "min_s": 0.0027489000058267266,
+      "max_s": 0.0028572000010171905
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.00017929999739862978,
+      "min_s": 0.0001664000010350719,
+      "max_s": 0.00017980000120587647
+     },
+     "native_global": {
+      "median_s": 0.00029409999842755497,
+      "min_s": 0.0002806999982567504,
+      "max_s": 0.0003012999950442463
+     },
+     "native_coupling": {
+      "median_s": 9.73999995039776e-05,
+      "min_s": 9.669999417383224e-05,
+      "max_s": 0.00010679999832063913
+     },
+     "native_receiver": {
+      "median_s": 7.449999975506216e-05,
+      "min_s": 7.319998985622078e-05,
+      "max_s": 8.879999222699553e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.021785600009025075,
+      "min_s": 0.02155520000087563,
+      "max_s": 0.026146599993808195
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03688129999500234,
+      "min_s": 0.036408199986908585,
+      "max_s": 0.03733920000377111
+     },
+     "to_frame": {
+      "median_s": 0.06258410000009462,
+      "min_s": 0.06186060000618454,
+      "max_s": 0.0666856000025291
+     }
+    },
+    "geometry": {
+     "legacy_geometry_and_native_factors": {
+      "median_s": 0.30675740000151563,
+      "min_s": 0.29006280000612605,
+      "max_s": 0.31902229999832343
+     },
+     "functional_sender_coefficients": {
+      "median_s": 0.0027707999979611486,
+      "min_s": 0.0023000000073807314,
+      "max_s": 0.002785300006507896
+     },
+     "native_source_acquisition": {
+      "median_s": 0.003253800008678809,
+      "min_s": 0.002549099997850135,
+      "max_s": 0.0032706999918445945
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.00017769999976735562,
+      "min_s": 0.00015360000543296337,
+      "max_s": 0.00018560000171419233
+     },
+     "native_global": {
+      "median_s": 0.00029340000764932483,
+      "min_s": 0.00024480000138282776,
+      "max_s": 0.0003048000071430579
+     },
+     "native_coupling": {
+      "median_s": 9.250000584870577e-05,
+      "min_s": 8.81000014487654e-05,
+      "max_s": 9.520001185592264e-05
+     },
+     "native_receiver": {
+      "median_s": 7.080000068526715e-05,
+      "min_s": 6.249999569263309e-05,
+      "max_s": 7.080000068526715e-05
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.020686599993496202,
+      "min_s": 0.020182000007480383,
+      "max_s": 0.021012500001234002
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.7036299999890616,
+      "min_s": 0.6939586999942549,
+      "max_s": 0.7222444999933941
+     },
+     "to_frame": {
+      "median_s": 1.051397300005192,
+      "min_s": 1.0129866000061156,
+      "max_s": 1.0584402999957092
+     }
+    }
+   },
+   "memory": {
+    "intensity": [
+     {
+      "start": {
+       "device_used": 2463694848,
+       "device_total": 17094475776,
+       "system_used": 24979566592,
+       "torch_allocated": 362327040,
+       "torch_reserved": 423624704
+      },
+      "end": {
+       "device_used": 3201892352,
+       "device_total": 17094475776,
+       "system_used": 25057513472,
+       "torch_allocated": 423428096,
+       "torch_reserved": 1161822208
+      },
+      "sampled_device_peak": 3201892352,
+      "torch_peak": 887757312,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 25654710272,
+       "torch_allocated": 438004736,
+       "torch_reserved": 3418357760
+      },
+      "end": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 25692155904,
+       "torch_allocated": 439115776,
+       "torch_reserved": 3418357760
+      },
+      "sampled_device_peak": 5525536768,
+      "torch_peak": 963435008,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 24857169920,
+       "torch_allocated": 452701184,
+       "torch_reserved": 3418357760
+      },
+      "end": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 24844947456,
+       "torch_allocated": 453812224,
+       "torch_reserved": 3418357760
+      },
+      "sampled_device_peak": 5525536768,
+      "torch_peak": 978131456,
+      "samples": 2
+     }
+    ],
+    "position": [
+     {
+      "start": {
+       "device_used": 3201892352,
+       "device_total": 17094475776,
+       "system_used": 25057624064,
+       "torch_allocated": 422317056,
+       "torch_reserved": 1161822208
+      },
+      "end": {
+       "device_used": 3453550592,
+       "device_total": 17094475776,
+       "system_used": 25112678400,
+       "torch_allocated": 423428096,
+       "torch_reserved": 1413480448
+      },
+      "sampled_device_peak": 3453550592,
+      "torch_peak": 947747328,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 25692516352,
+       "torch_allocated": 439115776,
+       "torch_reserved": 3418357760
+      },
+      "end": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 25727131648,
+       "torch_allocated": 500216832,
+       "torch_reserved": 3418357760
+      },
+      "sampled_device_peak": 5525536768,
+      "torch_peak": 964546048,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 24846241792,
+       "torch_allocated": 453812224,
+       "torch_reserved": 3418357760
+      },
+      "end": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 24893714432,
+       "torch_allocated": 514913280,
+       "torch_reserved": 3418357760
+      },
+      "sampled_device_peak": 5525536768,
+      "torch_peak": 979242496,
+      "samples": 2
+     }
+    ],
+    "geometry": [
+     {
+      "start": {
+       "device_used": 3453550592,
+       "device_total": 17094475776,
+       "system_used": 25112821760,
+       "torch_allocated": 422317056,
+       "torch_reserved": 1413480448
+      },
+      "end": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 25654657024,
+       "torch_allocated": 438004736,
+       "torch_reserved": 3418357760
+      },
+      "sampled_device_peak": 5525536768,
+      "torch_peak": 2757409792,
+      "samples": 10
+     },
+     {
+      "start": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 25727135744,
+       "torch_allocated": 438004736,
+       "torch_reserved": 3418357760
+      },
+      "end": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 24857169920,
+       "torch_allocated": 452701184,
+       "torch_reserved": 3418357760
+      },
+      "sampled_device_peak": 5525536768,
+      "torch_peak": 2772106240,
+      "samples": 7
+     },
+     {
+      "start": {
+       "device_used": 5525536768,
+       "device_total": 17094475776,
+       "system_used": 24893865984,
+       "torch_allocated": 514913280,
+       "torch_reserved": 3418357760
+      },
+      "end": {
+       "device_used": 5527633920,
+       "device_total": 17094475776,
+       "system_used": 25444933632,
+       "torch_allocated": 467397632,
+       "torch_reserved": 3420454912
+      },
+      "sampled_device_peak": 5527633920,
+      "torch_peak": 2786802688,
+      "samples": 10
+     }
+    ]
+   },
+   "payload": {
+    "bytes_by_component": {
+     "native_factors": 292608000,
+     "native_relation_cache": 14259560,
+     "native_model": 3296736,
+     "geometry_tokens": 650240,
+     "native_relation_addresses": 10403840,
+     "geometry_metadata": 60960,
+     "native_source": 975360,
+     "global_rgb": 29995008,
+     "local_rgb": 29995008,
+     "retained_atomic_light_state": 751840,
+     "generated_functional_sender": 27635200
+    },
+    "sum_bytes": 410631752,
+    "logical_unstreamed_beta": null,
+    "resident_beta_bytes": 0
+   },
+   "beta_control": null
+  },
+  "D": {
+   "stages": {
+    "intensity": {
+     "native_scalar_projection": {
+      "median_s": 0.00012820000119972974,
+      "min_s": 0.00012749999586958438,
+      "max_s": 0.00014170000213198364
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.00016879999020602554,
+      "min_s": 0.00016709999181330204,
+      "max_s": 0.00047650000487919897
+     },
+     "native_global": {
+      "median_s": 0.0002759000053629279,
+      "min_s": 0.0002666000073077157,
+      "max_s": 0.0002876999933505431
+     },
+     "native_coupling": {
+      "median_s": 8.359999628737569e-05,
+      "min_s": 7.749999349471182e-05,
+      "max_s": 9.329999738838524e-05
+     },
+     "native_receiver": {
+      "median_s": 6.330000178422779e-05,
+      "min_s": 6.320000102277845e-05,
+      "max_s": 0.0002877000079024583
+     },
+     "functional_receiver": {
+      "median_s": 0.00012670000432990491,
+      "min_s": 0.00012540000898297876,
+      "max_s": 0.0001314000110141933
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.010828499987837858,
+      "min_s": 0.010364699992351234,
+      "max_s": 0.016228399996180087
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03613520000362769,
+      "min_s": 0.03590069999336265,
+      "max_s": 0.03621410000778269
+     },
+     "to_frame": {
+      "median_s": 0.04807020000589546,
+      "min_s": 0.047514999998384155,
+      "max_s": 0.05372409999836236
+     }
+    },
+    "position": {
+     "physical_source_and_visibility": {
+      "median_s": 0.002763500000583008,
+      "min_s": 0.0027420999977039173,
+      "max_s": 0.00276990000566002
+     },
+     "native_scalar_projection": {
+      "median_s": 6.620000931434333e-05,
+      "min_s": 6.58999924780801e-05,
+      "max_s": 6.930000381544232e-05
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.0001438000035705045,
+      "min_s": 0.00014350000128615648,
+      "max_s": 0.00016160000814124942
+     },
+     "native_global": {
+      "median_s": 0.000265499998931773,
+      "min_s": 0.0002555999963078648,
+      "max_s": 0.0002753000007942319
+     },
+     "native_coupling": {
+      "median_s": 8.870000601746142e-05,
+      "min_s": 7.489998824894428e-05,
+      "max_s": 9.410000347997993e-05
+     },
+     "native_receiver": {
+      "median_s": 6.730000313837081e-05,
+      "min_s": 6.029999349266291e-05,
+      "max_s": 6.930000381544232e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.00012739999510813504,
+      "min_s": 0.00012169999536126852,
+      "max_s": 0.00013169999874662608
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.010975400000461377,
+      "min_s": 0.01020530000096187,
+      "max_s": 0.016124800007673912
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.035708999988855794,
+      "min_s": 0.03564619999087881,
+      "max_s": 0.03576089999114629
+     },
+     "to_frame": {
+      "median_s": 0.05030980000447016,
+      "min_s": 0.049606900007347576,
+      "max_s": 0.05564420000882819
+     }
+    },
+    "geometry": {
+     "legacy_geometry_and_native_factors": {
+      "median_s": 0.3038288000097964,
+      "min_s": 0.30243480000353884,
+      "max_s": 0.3209900999936508
+     },
+     "functional_sender_coefficients": {
+      "median_s": 0.002397100004600361,
+      "min_s": 0.0023111999907996505,
+      "max_s": 0.0027902000001631677
+     },
+     "functional_receiver_coefficients": {
+      "median_s": 0.0025181000091833994,
+      "min_s": 0.0023539999965578318,
+      "max_s": 0.0029722000035690144
+     },
+     "car_and_fsr_shape_prepare": {
+      "median_s": 0.01921559999755118,
+      "min_s": 0.018885699988459237,
+      "max_s": 0.01939870000933297
+     },
+     "physical_source_and_visibility": {
+      "median_s": 0.0023071000032359734,
+      "min_s": 0.0022929999977350235,
+      "max_s": 0.002657100005308166
+     },
+     "native_scalar_projection": {
+      "median_s": 5.43000060133636e-05,
+      "min_s": 4.850000550504774e-05,
+      "max_s": 5.780000356025994e-05
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.0001697999978205189,
+      "min_s": 0.00016450000111944973,
+      "max_s": 0.001339199996436946
+     },
+     "native_global": {
+      "median_s": 0.00023579999106004834,
+      "min_s": 0.00022839999292045832,
+      "max_s": 0.00024029999622143805
+     },
+     "native_coupling": {
+      "median_s": 7.389999518636614e-05,
+      "min_s": 7.289998757187277e-05,
+      "max_s": 8.509999315720052e-05
+     },
+     "native_receiver": {
+      "median_s": 7.110000296961516e-05,
+      "min_s": 6.299999949987978e-05,
+      "max_s": 0.00026029998844023794
+     },
+     "functional_receiver": {
+      "median_s": 0.00012229999992996454,
+      "min_s": 0.00011720000475179404,
+      "max_s": 0.00012540000898297876
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.010236200003419071,
+      "min_s": 0.009939700001268648,
+      "max_s": 0.010360300002503209
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.6996645999897737,
+      "min_s": 0.6930656000040472,
+      "max_s": 0.7023891999997431
+     },
+     "to_frame": {
+      "median_s": 1.0441197999898577,
+      "min_s": 1.0367648999963421,
+      "max_s": 1.06164980000176
+     }
+    }
+   },
+   "memory": {
+    "intensity": [
+     {
+      "start": {
+       "device_used": 2591621120,
+       "device_total": 17094475776,
+       "system_used": 25411227648,
+       "torch_allocated": 445562880,
+       "torch_reserved": 549453824
+      },
+      "end": {
+       "device_used": 3080257536,
+       "device_total": 17094475776,
+       "system_used": 25424642048,
+       "torch_allocated": 506108416,
+       "torch_reserved": 1038090240
+      },
+      "sampled_device_peak": 3080257536,
+      "torch_peak": 941417984,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 25880715264,
+       "torch_allocated": 522615296,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 25897779200,
+       "torch_allocated": 522418176,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5659754496,
+      "torch_peak": 1018470400,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 24882483200,
+       "torch_allocated": 538551296,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 24899096576,
+       "torch_allocated": 538354176,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5659754496,
+      "torch_peak": 1034406400,
+      "samples": 2
+     }
+    ],
+    "position": [
+     {
+      "start": {
+       "device_used": 3080257536,
+       "device_total": 17094475776,
+       "system_used": 25427337216,
+       "torch_allocated": 505552896,
+       "torch_reserved": 1038090240
+      },
+      "end": {
+       "device_used": 3334012928,
+       "device_total": 17094475776,
+       "system_used": 25456545792,
+       "torch_allocated": 506861056,
+       "torch_reserved": 1291845632
+      },
+      "sampled_device_peak": 3334012928,
+      "torch_peak": 1002160640,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 25898274816,
+       "torch_allocated": 522418176,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 25921495040,
+       "torch_allocated": 583716352,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5659754496,
+      "torch_peak": 1019025920,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 24899190784,
+       "torch_allocated": 538354176,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 24901730304,
+       "torch_allocated": 599652352,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5659754496,
+      "torch_peak": 1034961920,
+      "samples": 2
+     }
+    ],
+    "geometry": [
+     {
+      "start": {
+       "device_used": 3334012928,
+       "device_total": 17094475776,
+       "system_used": 25456521216,
+       "torch_allocated": 506305536,
+       "torch_reserved": 1291845632
+      },
+      "end": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 25880616960,
+       "torch_allocated": 522615296,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5659754496,
+      "torch_peak": 2842020352,
+      "samples": 9
+     },
+     {
+      "start": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 25921961984,
+       "torch_allocated": 522615296,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 24882278400,
+       "torch_allocated": 538551296,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5659754496,
+      "torch_peak": 2858027008,
+      "samples": 11
+     },
+     {
+      "start": {
+       "device_used": 5659754496,
+       "device_total": 17094475776,
+       "system_used": 24902762496,
+       "torch_allocated": 599652352,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5661851648,
+       "device_total": 17094475776,
+       "system_used": 25441886208,
+       "torch_allocated": 664790528,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5661851648,
+      "torch_peak": 2872639488,
+      "samples": 11
+     }
+    ]
+   },
+   "payload": {
+    "bytes_by_component": {
+     "native_factors": 292608000,
+     "native_relation_cache": 14259560,
+     "native_model": 3296736,
+     "geometry_tokens": 650240,
+     "native_relation_addresses": 10403840,
+     "geometry_metadata": 60960,
+     "native_source": 975360,
+     "global_rgb": 29995008,
+     "local_rgb": 29995008,
+     "retained_atomic_light_state": 751840,
+     "generated_functional_sender": 27635200,
+     "generated_functional_receiver": 27635200,
+     "resident_spatial_shape_tables": 54670080
+    },
+    "sum_bytes": 492937032,
+    "logical_unstreamed_beta": null,
+    "resident_beta_bytes": 0
+   },
+   "beta_control": null
+  },
+  "E": {
+   "stages": {
+    "intensity": {
+     "native_scalar_projection": {
+      "median_s": 0.0001323999895248562,
+      "min_s": 0.00012250000145286322,
+      "max_s": 0.00014649999502580613
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.0001686000032350421,
+      "min_s": 0.00016650000179652125,
+      "max_s": 0.0004504999960772693
+     },
+     "native_global": {
+      "median_s": 0.00025769999774638563,
+      "min_s": 0.0002570999931776896,
+      "max_s": 0.00028839999868068844
+     },
+     "native_coupling": {
+      "median_s": 8.840000373311341e-05,
+      "min_s": 8.569999772589654e-05,
+      "max_s": 9.780000254977494e-05
+     },
+     "native_receiver": {
+      "median_s": 6.92999892635271e-05,
+      "min_s": 6.230000872164965e-05,
+      "max_s": 0.00027740000223275274
+     },
+     "functional_receiver": {
+      "median_s": 0.00012430000060703605,
+      "min_s": 0.0001221999991685152,
+      "max_s": 0.00012459998833946884
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.011043300008168444,
+      "min_s": 0.010954099998343736,
+      "max_s": 0.016091999990749173
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03613900000345893,
+      "min_s": 0.03598130001046229,
+      "max_s": 0.03637739999976475
+     },
+     "to_frame": {
+      "median_s": 0.04818290000548586,
+      "min_s": 0.04795550000562798,
+      "max_s": 0.054023799995775335
+     }
+    },
+    "position": {
+     "physical_source_and_visibility": {
+      "median_s": 0.002628500005812384,
+      "min_s": 0.0026018999924417585,
+      "max_s": 0.002644499996677041
+     },
+     "native_scalar_projection": {
+      "median_s": 6.250001024454832e-05,
+      "min_s": 6.019999273121357e-05,
+      "max_s": 6.679999933112413e-05
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.0001396000006934628,
+      "min_s": 0.00013610000314656645,
+      "max_s": 0.00015910000365693122
+     },
+     "native_global": {
+      "median_s": 0.00024110000231303275,
+      "min_s": 0.00022390000231098384,
+      "max_s": 0.00025329999334644526
+     },
+     "native_coupling": {
+      "median_s": 7.930000720079988e-05,
+      "min_s": 7.119998917914927e-05,
+      "max_s": 8.420000085607171e-05
+     },
+     "native_receiver": {
+      "median_s": 6.310000026132911e-05,
+      "min_s": 6.199999188538641e-05,
+      "max_s": 6.330000178422779e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.00012320000678300858,
+      "min_s": 0.00011799999629147351,
+      "max_s": 0.00012540000898297876
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.010331700003007427,
+      "min_s": 0.01032520001172088,
+      "max_s": 0.015500000008614734
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03509710000071209,
+      "min_s": 0.03509039999335073,
+      "max_s": 0.03540249999787193
+     },
+     "to_frame": {
+      "median_s": 0.04922510001051705,
+      "min_s": 0.04890959999465849,
+      "max_s": 0.05418229999486357
+     }
+    },
+    "geometry": {
+     "legacy_geometry_and_native_factors": {
+      "median_s": 0.2878838999895379,
+      "min_s": 0.27653670001018327,
+      "max_s": 0.3176951000059489
+     },
+     "functional_sender_coefficients": {
+      "median_s": 0.002605099987704307,
+      "min_s": 0.0021341999963624403,
+      "max_s": 0.002816099993651733
+     },
+     "functional_receiver_coefficients": {
+      "median_s": 0.0024794000055408105,
+      "min_s": 0.0019496000022627413,
+      "max_s": 0.0026497999933781102
+     },
+     "car_and_fsr_shape_prepare": {
+      "median_s": 0.01944299999740906,
+      "min_s": 0.01918229999137111,
+      "max_s": 0.0194956000050297
+     },
+     "physical_source_and_visibility": {
+      "median_s": 0.002326100002392195,
+      "min_s": 0.0021243000082904473,
+      "max_s": 0.0027670999988913536
+     },
+     "native_scalar_projection": {
+      "median_s": 4.990000161342323e-05,
+      "min_s": 4.5900000259280205e-05,
+      "max_s": 5.950000195298344e-05
+     },
+     "functional_scalar_sender": {
+      "median_s": 0.00016799999866634607,
+      "min_s": 0.00016709999181330204,
+      "max_s": 0.0014424999972106889
+     },
+     "native_global": {
+      "median_s": 0.00022230000467970967,
+      "min_s": 0.00021540001034736633,
+      "max_s": 0.00025409999943803996
+     },
+     "native_coupling": {
+      "median_s": 8.3099992480129e-05,
+      "min_s": 6.900000153109431e-05,
+      "max_s": 8.830000297166407e-05
+     },
+     "native_receiver": {
+      "median_s": 7.03999976394698e-05,
+      "min_s": 6.390000635292381e-05,
+      "max_s": 0.0003318000090075657
+     },
+     "functional_receiver": {
+      "median_s": 0.0001252000074600801,
+      "min_s": 0.0001201999984914437,
+      "max_s": 0.0001252999936696142
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.009921999997459352,
+      "min_s": 0.009894100003293715,
+      "max_s": 0.010637300001690164
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.6685778000100981,
+      "min_s": 0.6624078000022564,
+      "max_s": 0.6698132999881636
+     },
+     "to_frame": {
+      "median_s": 0.990241599996807,
+      "min_s": 0.9829991000005975,
+      "max_s": 1.0296046000003116
+     }
+    }
+   },
+   "memory": {
+    "intensity": [
+     {
+      "start": {
+       "device_used": 2593718272,
+       "device_total": 17094475776,
+       "system_used": 24850264064,
+       "torch_allocated": 445562880,
+       "torch_reserved": 549453824
+      },
+      "end": {
+       "device_used": 3082354688,
+       "device_total": 17094475776,
+       "system_used": 24864862208,
+       "torch_allocated": 500158976,
+       "torch_reserved": 1038090240
+      },
+      "sampled_device_peak": 3082354688,
+      "torch_peak": 941417984,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5410193408,
+       "device_total": 17094475776,
+       "system_used": 24753688576,
+       "torch_allocated": 516320256,
+       "torch_reserved": 3298820096
+      },
+      "end": {
+       "device_used": 5410193408,
+       "device_total": 17094475776,
+       "system_used": 24753729536,
+       "torch_allocated": 516123136,
+       "torch_reserved": 3298820096
+      },
+      "sampled_device_peak": 5410193408,
+      "torch_peak": 1012175360,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 6079184896,
+       "device_total": 17094475776,
+       "system_used": 24760991744,
+       "torch_allocated": 532256256,
+       "torch_reserved": 3965714432
+      },
+      "end": {
+       "device_used": 6079184896,
+       "device_total": 17094475776,
+       "system_used": 24760872960,
+       "torch_allocated": 532059136,
+       "torch_reserved": 3965714432
+      },
+      "sampled_device_peak": 6079184896,
+      "torch_peak": 1028111360,
+      "samples": 2
+     }
+    ],
+    "position": [
+     {
+      "start": {
+       "device_used": 3082354688,
+       "device_total": 17094475776,
+       "system_used": 24866439168,
+       "torch_allocated": 499603456,
+       "torch_reserved": 1038090240
+      },
+      "end": {
+       "device_used": 3336110080,
+       "device_total": 17094475776,
+       "system_used": 24867328000,
+       "torch_allocated": 500566016,
+       "torch_reserved": 1291845632
+      },
+      "sampled_device_peak": 3336110080,
+      "torch_peak": 996211200,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5410193408,
+       "device_total": 17094475776,
+       "system_used": 24753729536,
+       "torch_allocated": 516123136,
+       "torch_reserved": 3298820096
+      },
+      "end": {
+       "device_used": 5410193408,
+       "device_total": 17094475776,
+       "system_used": 24754249728,
+       "torch_allocated": 571126272,
+       "torch_reserved": 3298820096
+      },
+      "sampled_device_peak": 5410193408,
+      "torch_peak": 1012730880,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 6079184896,
+       "device_total": 17094475776,
+       "system_used": 24760967168,
+       "torch_allocated": 532059136,
+       "torch_reserved": 3965714432
+      },
+      "end": {
+       "device_used": 6079184896,
+       "device_total": 17094475776,
+       "system_used": 24761503744,
+       "torch_allocated": 587062272,
+       "torch_reserved": 3965714432
+      },
+      "sampled_device_peak": 6079184896,
+      "torch_peak": 1028666880,
+      "samples": 2
+     }
+    ],
+    "geometry": [
+     {
+      "start": {
+       "device_used": 3336110080,
+       "device_total": 17094475776,
+       "system_used": 24867528704,
+       "torch_allocated": 500010496,
+       "torch_reserved": 1291845632
+      },
+      "end": {
+       "device_used": 5410193408,
+       "device_total": 17094475776,
+       "system_used": 24753688576,
+       "torch_allocated": 516320256,
+       "torch_reserved": 3298820096
+      },
+      "sampled_device_peak": 5410193408,
+      "torch_peak": 2835725312,
+      "samples": 9
+     },
+     {
+      "start": {
+       "device_used": 5410193408,
+       "device_total": 17094475776,
+       "system_used": 24754491392,
+       "torch_allocated": 516320256,
+       "torch_reserved": 3298820096
+      },
+      "end": {
+       "device_used": 6079184896,
+       "device_total": 17094475776,
+       "system_used": 24760991744,
+       "torch_allocated": 532256256,
+       "torch_reserved": 3965714432
+      },
+      "sampled_device_peak": 6079184896,
+      "torch_peak": 2851648000,
+      "samples": 6
+     },
+     {
+      "start": {
+       "device_used": 6079184896,
+       "device_total": 17094475776,
+       "system_used": 24761692160,
+       "torch_allocated": 532256256,
+       "torch_reserved": 3965714432
+      },
+      "end": {
+       "device_used": 6079184896,
+       "device_total": 17094475776,
+       "system_used": 24921141248,
+       "torch_allocated": 546952704,
+       "torch_reserved": 3965714432
+      },
+      "sampled_device_peak": 6079184896,
+      "torch_peak": 2866344448,
+      "samples": 7
+     }
+    ]
+   },
+   "payload": {
+    "bytes_by_component": {
+     "native_factors": 292608000,
+     "native_relation_cache": 14259560,
+     "native_model": 3296736,
+     "geometry_tokens": 650240,
+     "native_relation_addresses": 10403840,
+     "geometry_metadata": 60960,
+     "native_source": 975360,
+     "global_rgb": 29995008,
+     "local_rgb": 23699712,
+     "retained_atomic_light_state": 751840,
+     "generated_functional_sender": 27635200,
+     "generated_functional_receiver": 27635200,
+     "resident_spatial_shape_tables": 54670080
+    },
+    "sum_bytes": 486641736,
+    "logical_unstreamed_beta": null,
+    "resident_beta_bytes": 0
+   },
+   "beta_control": null
+  },
+  "F": {
+   "stages": {
+    "intensity": {
+     "native_scalar_projection": {
+      "median_s": 0.00012450000212993473,
+      "min_s": 0.00012080000306013972,
+      "max_s": 0.00014800000644754618
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.009525400004349649,
+      "min_s": 0.009511700001894496,
+      "max_s": 0.009927999984938651
+     },
+     "enriched_sender_application": {
+      "median_s": 0.00283210001362022,
+      "min_s": 0.0027863999421242625,
+      "max_s": 0.0028704999713227153
+     },
+     "native_global": {
+      "median_s": 0.00021270000434014946,
+      "min_s": 0.00020229999790899456,
+      "max_s": 0.0002459999959683046
+     },
+     "native_coupling": {
+      "median_s": 7.730000652372837e-05,
+      "min_s": 7.389999518636614e-05,
+      "max_s": 8.089999028015882e-05
+     },
+     "native_receiver": {
+      "median_s": 6.289999873843044e-05,
+      "min_s": 6.200000643730164e-05,
+      "max_s": 6.930000381544232e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.00011910000466741621,
+      "min_s": 0.00011890000314451754,
+      "max_s": 0.00012199999764561653
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.010654700003215112,
+      "min_s": 0.010205699989455752,
+      "max_s": 0.016100799999549054
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03628630000457633,
+      "min_s": 0.03610569999727886,
+      "max_s": 0.03748119999363553
+     },
+     "to_frame": {
+      "median_s": 0.06272859999444336,
+      "min_s": 0.06218629999784753,
+      "max_s": 0.0697851000004448
+     }
+    },
+    "position": {
+     "physical_source_and_visibility": {
+      "median_s": 0.0026590000052237883,
+      "min_s": 0.002637700003106147,
+      "max_s": 0.0027738000062527135
+     },
+     "native_scalar_projection": {
+      "median_s": 6.259999645408243e-05,
+      "min_s": 5.4799995268695056e-05,
+      "max_s": 6.669999856967479e-05
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.009500999978627078,
+      "min_s": 0.009372500033350661,
+      "max_s": 0.009573100003763102
+     },
+     "enriched_sender_application": {
+      "median_s": 0.002724399935686961,
+      "min_s": 0.002708800006075762,
+      "max_s": 0.002785799966659397
+     },
+     "native_global": {
+      "median_s": 0.0002125000028172508,
+      "min_s": 0.0001984999980777502,
+      "max_s": 0.0002175999979954213
+     },
+     "native_coupling": {
+      "median_s": 7.829999958630651e-05,
+      "min_s": 6.289999873843044e-05,
+      "max_s": 8.05000017862767e-05
+     },
+     "native_receiver": {
+      "median_s": 6.0999998822808266e-05,
+      "min_s": 5.7900004321709275e-05,
+      "max_s": 6.800000846851617e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.000119399992399849,
+      "min_s": 0.00011870000162161887,
+      "max_s": 0.00012199999764561653
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.01089660001161974,
+      "min_s": 0.010085600006277673,
+      "max_s": 0.016263599987723865
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03539190000446979,
+      "min_s": 0.03492379999079276,
+      "max_s": 0.03663360000064131
+     },
+     "to_frame": {
+      "median_s": 0.06376079999608919,
+      "min_s": 0.06360439999843948,
+      "max_s": 0.07130519999191165
+     }
+    },
+    "geometry": {
+     "legacy_geometry_and_native_factors": {
+      "median_s": 0.2910940000001574,
+      "min_s": 0.27958800000487827,
+      "max_s": 0.3185611999942921
+     },
+     "functional_sender_coefficients": {
+      "median_s": 0.0022434999991673976,
+      "min_s": 0.002181200004997663,
+      "max_s": 0.0022764999885112047
+     },
+     "functional_receiver_coefficients": {
+      "median_s": 0.0021230999991530553,
+      "min_s": 0.0020087000011699274,
+      "max_s": 0.0023080000100890175
+     },
+     "car_and_fsr_shape_prepare": {
+      "median_s": 0.018925100011983886,
+      "min_s": 0.018450000003213063,
+      "max_s": 0.019161899996106513
+     },
+     "physical_source_and_visibility": {
+      "median_s": 0.002302699998836033,
+      "min_s": 0.0022849000088172033,
+      "max_s": 0.002554599996074103
+     },
+     "native_scalar_projection": {
+      "median_s": 4.7299996367655694e-05,
+      "min_s": 4.700000863522291e-05,
+      "max_s": 4.980000085197389e-05
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.009482300010859035,
+      "min_s": 0.009466499977861531,
+      "max_s": 0.011288499983493239
+     },
+     "enriched_sender_application": {
+      "median_s": 0.0029623000154970214,
+      "min_s": 0.002760000017588027,
+      "max_s": 0.0032420999777968973
+     },
+     "native_global": {
+      "median_s": 0.0002263000060338527,
+      "min_s": 0.00020670000230893493,
+      "max_s": 0.00024959999427665025
+     },
+     "native_coupling": {
+      "median_s": 8.240000170189887e-05,
+      "min_s": 7.88000033935532e-05,
+      "max_s": 8.460000390186906e-05
+     },
+     "native_receiver": {
+      "median_s": 6.709998706355691e-05,
+      "min_s": 6.340000254567713e-05,
+      "max_s": 6.740000389982015e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.00012329999299254268,
+      "min_s": 0.00012089998926967382,
+      "max_s": 0.00012489999062381685
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.010090099996887147,
+      "min_s": 0.009808100003283471,
+      "max_s": 0.01045190000149887
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.6667797999980394,
+      "min_s": 0.661535899998853,
+      "max_s": 0.6726144000131171
+     },
+     "to_frame": {
+      "median_s": 1.012016799999401,
+      "min_s": 1.0053082999947947,
+      "max_s": 1.0345827999990433
+     }
+    }
+   },
+   "memory": {
+    "intensity": [
+     {
+      "start": {
+       "device_used": 2595815424,
+       "device_total": 17094475776,
+       "system_used": 26076954624,
+       "torch_allocated": 445562880,
+       "torch_reserved": 549453824
+      },
+      "end": {
+       "device_used": 3084451840,
+       "device_total": 17094475776,
+       "system_used": 26103214080,
+       "torch_allocated": 506108416,
+       "torch_reserved": 1038090240
+      },
+      "sampled_device_peak": 3084451840,
+      "torch_peak": 941417984,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24857374720,
+       "torch_allocated": 522615296,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24858169344,
+       "torch_allocated": 522418176,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5666045952,
+      "torch_peak": 1018470400,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24806166528,
+       "torch_allocated": 538551296,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24805400576,
+       "torch_allocated": 538354176,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5666045952,
+      "torch_peak": 1034406400,
+      "samples": 2
+     }
+    ],
+    "position": [
+     {
+      "start": {
+       "device_used": 3084451840,
+       "device_total": 17094475776,
+       "system_used": 26103214080,
+       "torch_allocated": 505552896,
+       "torch_reserved": 1038090240
+      },
+      "end": {
+       "device_used": 3338207232,
+       "device_total": 17094475776,
+       "system_used": 26118574080,
+       "torch_allocated": 506861056,
+       "torch_reserved": 1291845632
+      },
+      "sampled_device_peak": 3338207232,
+      "torch_peak": 1002160640,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24858144768,
+       "torch_allocated": 522418176,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24858042368,
+       "torch_allocated": 523170816,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5666045952,
+      "torch_peak": 1018470400,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24805400576,
+       "torch_allocated": 538354176,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24805089280,
+       "torch_allocated": 599652352,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5666045952,
+      "torch_peak": 1034961920,
+      "samples": 2
+     }
+    ],
+    "geometry": [
+     {
+      "start": {
+       "device_used": 3338207232,
+       "device_total": 17094475776,
+       "system_used": 26118778880,
+       "torch_allocated": 506305536,
+       "torch_reserved": 1291845632
+      },
+      "end": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24857374720,
+       "torch_allocated": 522615296,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5666045952,
+      "torch_peak": 2842020352,
+      "samples": 8
+     },
+     {
+      "start": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24858173440,
+       "torch_allocated": 523170816,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24806166528,
+       "torch_allocated": 538551296,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5666045952,
+      "torch_peak": 2858582528,
+      "samples": 11
+     },
+     {
+      "start": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24805359616,
+       "torch_allocated": 538551296,
+       "torch_reserved": 3550478336
+      },
+      "end": {
+       "device_used": 5666045952,
+       "device_total": 17094475776,
+       "system_used": 24807665664,
+       "torch_allocated": 553247744,
+       "torch_reserved": 3550478336
+      },
+      "sampled_device_peak": 5666045952,
+      "torch_peak": 2872639488,
+      "samples": 8
+     }
+    ]
+   },
+   "payload": {
+    "bytes_by_component": {
+     "native_factors": 292608000,
+     "native_relation_cache": 14259560,
+     "native_model": 3296736,
+     "geometry_tokens": 650240,
+     "native_relation_addresses": 10403840,
+     "geometry_metadata": 60960,
+     "native_source": 975360,
+     "global_rgb": 29995008,
+     "local_rgb": 29995008,
+     "retained_atomic_light_state": 751840,
+     "generated_functional_sender": 27635200,
+     "generated_functional_receiver": 27635200,
+     "resident_spatial_shape_tables": 54670080,
+     "sources_gain_weights": 35264
+    },
+    "sum_bytes": 492972296,
+    "logical_unstreamed_beta": 430133760,
+    "resident_beta_bytes": 0
+   },
+   "beta_control": {
+    "beta_materialize": {
+     "median_s": 0.00036020000698044896,
+     "min_s": 0.0003318999952170998,
+     "max_s": 0.007508000009693205
+    },
+    "beta_weight": {
+     "median_s": 0.0006182999932207167,
+     "min_s": 0.0005890000029467046,
+     "max_s": 0.0010787999926833436
+    },
+    "fused_weight": {
+     "median_s": 0.0006557000015163794,
+     "min_s": 0.0006078000005800277,
+     "max_s": 0.0007782000029692426
+    },
+    "diagnostic_beta_bytes": {
+     "median_s": 32514048,
+     "min_s": 32514048,
+     "max_s": 32514048
+    }
+   }
+  },
+  "G": {
+   "stages": {
+    "intensity": {
+     "native_scalar_projection": {
+      "median_s": 0.00012569999671541154,
+      "min_s": 0.0001201999984914437,
+      "max_s": 0.00014189998910296708
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.00958359993819613,
+      "min_s": 0.009256099991034716,
+      "max_s": 0.009954999972251244
+     },
+     "enriched_sender_application": {
+      "median_s": 0.0027092000673292205,
+      "min_s": 0.002673300012247637,
+      "max_s": 0.002765200042631477
+     },
+     "native_global": {
+      "median_s": 0.0002043999993475154,
+      "min_s": 0.00019949999114032835,
+      "max_s": 0.00021209999977145344
+     },
+     "native_coupling": {
+      "median_s": 7.419999747071415e-05,
+      "min_s": 7.329999061767012e-05,
+      "max_s": 7.589999586343765e-05
+     },
+     "native_receiver": {
+      "median_s": 6.310000026132911e-05,
+      "min_s": 6.0999998822808266e-05,
+      "max_s": 6.47000124445185e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.0001188000023830682,
+      "min_s": 0.00011829999857582152,
+      "max_s": 0.00012209999840706587
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.011089399995398708,
+      "min_s": 0.010247000012896024,
+      "max_s": 0.01561760000186041
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.036324300002888776,
+      "min_s": 0.03575010001077317,
+      "max_s": 0.037406699993880466
+     },
+     "to_frame": {
+      "median_s": 0.06420570000773296,
+      "min_s": 0.061293400009162724,
+      "max_s": 0.0680139999894891
+     }
+    },
+    "position": {
+     "physical_source_and_visibility": {
+      "median_s": 0.002592799995909445,
+      "min_s": 0.0025889999960782006,
+      "max_s": 0.0025965999957406893
+     },
+     "native_scalar_projection": {
+      "median_s": 6.61999947624281e-05,
+      "min_s": 5.360000068321824e-05,
+      "max_s": 6.669999856967479e-05
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.00932069998816587,
+      "min_s": 0.009174399994662963,
+      "max_s": 0.009461300011025742
+     },
+     "enriched_sender_application": {
+      "median_s": 0.0026972000196110457,
+      "min_s": 0.0026602999860187992,
+      "max_s": 0.0027795000205514953
+     },
+     "native_global": {
+      "median_s": 0.00020110000332351774,
+      "min_s": 0.00019690000044647604,
+      "max_s": 0.00022060000628698617
+     },
+     "native_coupling": {
+      "median_s": 7.310000364668667e-05,
+      "min_s": 7.03999976394698e-05,
+      "max_s": 7.819999882485718e-05
+     },
+     "native_receiver": {
+      "median_s": 6.19000056758523e-05,
+      "min_s": 6.090001261327416e-05,
+      "max_s": 6.390000635292381e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.00011860000086016953,
+      "min_s": 0.00011839999933727086,
+      "max_s": 0.00012029999925289303
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.0108497999899555,
+      "min_s": 0.010819299990544096,
+      "max_s": 0.01589369999419432
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.036245299997972324,
+      "min_s": 0.03499559999909252,
+      "max_s": 0.03625669999746606
+     },
+     "to_frame": {
+      "median_s": 0.06490519999351818,
+      "min_s": 0.06366359999810811,
+      "max_s": 0.07011610000336077
+     }
+    },
+    "geometry": {
+     "legacy_geometry_and_native_factors": {
+      "median_s": 0.28413679999357555,
+      "min_s": 0.2827664999931585,
+      "max_s": 0.32601010000507813
+     },
+     "functional_sender_coefficients": {
+      "median_s": 0.002731299988226965,
+      "min_s": 0.002217400004155934,
+      "max_s": 0.0027855999942403287
+     },
+     "functional_receiver_coefficients": {
+      "median_s": 0.0024993999977596104,
+      "min_s": 0.0019470999977784231,
+      "max_s": 0.0026421999937156215
+     },
+     "car_and_fsr_shape_prepare": {
+      "median_s": 0.019129699998302385,
+      "min_s": 0.019028099995921366,
+      "max_s": 0.019175199995515868
+     },
+     "physical_source_and_visibility": {
+      "median_s": 0.002483599993865937,
+      "min_s": 0.0022394999978132546,
+      "max_s": 0.0030647999956272542
+     },
+     "native_scalar_projection": {
+      "median_s": 4.949999856762588e-05,
+      "min_s": 4.6999994083307683e-05,
+      "max_s": 5.839999357704073e-05
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.009689199985587038,
+      "min_s": 0.009582699989550747,
+      "max_s": 0.01211879997572396
+     },
+     "enriched_sender_application": {
+      "median_s": 0.002802000046358444,
+      "min_s": 0.0027890000492334366,
+      "max_s": 0.003439600026467815
+     },
+     "native_global": {
+      "median_s": 0.00019459999748505652,
+      "min_s": 0.00018819999240804464,
+      "max_s": 0.00020589999621734023
+     },
+     "native_coupling": {
+      "median_s": 7.929999264888465e-05,
+      "min_s": 7.899999036453664e-05,
+      "max_s": 7.96000094851479e-05
+     },
+     "native_receiver": {
+      "median_s": 7.03999976394698e-05,
+      "min_s": 6.61999947624281e-05,
+      "max_s": 7.249999907799065e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.00012090000382158905,
+      "min_s": 0.00011789999553002417,
+      "max_s": 0.00012150000839028507
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.010142700004507788,
+      "min_s": 0.009919000003719702,
+      "max_s": 0.010452399990754202
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.6696570999920368,
+      "min_s": 0.6645977000007406,
+      "max_s": 0.6950588999898173
+     },
+     "to_frame": {
+      "median_s": 1.0069839999923715,
+      "min_s": 1.0021682999940822,
+      "max_s": 1.0795043000107398
+     }
+    }
+   },
+   "memory": {
+    "intensity": [
+     {
+      "start": {
+       "device_used": 2629369856,
+       "device_total": 17094475776,
+       "system_used": 25615777792,
+       "torch_allocated": 477204480,
+       "torch_reserved": 578813952
+      },
+      "end": {
+       "device_used": 3118006272,
+       "device_total": 17094475776,
+       "system_used": 25646972928,
+       "torch_allocated": 531454976,
+       "torch_reserved": 1067450368
+      },
+      "sampled_device_peak": 3118006272,
+      "torch_peak": 973059584,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 26130452480,
+       "torch_allocated": 546483200,
+       "torch_reserved": 3328180224
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 26148507648,
+       "torch_allocated": 546286080,
+       "torch_reserved": 3328180224
+      },
+      "sampled_device_peak": 5445844992,
+      "torch_peak": 1042338304,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24865476608,
+       "torch_allocated": 561179648,
+       "torch_reserved": 3328180224
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24865656832,
+       "torch_allocated": 560982528,
+       "torch_reserved": 3328180224
+      },
+      "sampled_device_peak": 5445844992,
+      "torch_peak": 1057034752,
+      "samples": 2
+     }
+    ],
+    "position": [
+     {
+      "start": {
+       "device_used": 3118006272,
+       "device_total": 17094475776,
+       "system_used": 25648508928,
+       "torch_allocated": 530899456,
+       "torch_reserved": 1067450368
+      },
+      "end": {
+       "device_used": 3371761664,
+       "device_total": 17094475776,
+       "system_used": 25714499584,
+       "torch_allocated": 532207616,
+       "torch_reserved": 1321205760
+      },
+      "sampled_device_peak": 3371761664,
+      "torch_peak": 1027507200,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 26148671488,
+       "torch_allocated": 546286080,
+       "torch_reserved": 3328180224
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 26152902656,
+       "torch_allocated": 547038720,
+       "torch_reserved": 3328180224
+      },
+      "sampled_device_peak": 5445844992,
+      "torch_peak": 1042338304,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24865787904,
+       "torch_allocated": 560982528,
+       "torch_reserved": 3328180224
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24865406976,
+       "torch_allocated": 615985664,
+       "torch_reserved": 3328180224
+      },
+      "sampled_device_peak": 5445844992,
+      "torch_peak": 1057590272,
+      "samples": 2
+     }
+    ],
+    "geometry": [
+     {
+      "start": {
+       "device_used": 3371761664,
+       "device_total": 17094475776,
+       "system_used": 25714667520,
+       "torch_allocated": 531652096,
+       "torch_reserved": 1321205760
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 26130448384,
+       "torch_allocated": 546483200,
+       "torch_reserved": 3328180224
+      },
+      "sampled_device_peak": 5445844992,
+      "torch_peak": 2867338240,
+      "samples": 8
+     },
+     {
+      "start": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 26153103360,
+       "torch_allocated": 547038720,
+       "torch_reserved": 3328180224
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24865476608,
+       "torch_allocated": 561179648,
+       "torch_reserved": 3328180224
+      },
+      "sampled_device_peak": 5445844992,
+      "torch_peak": 2882034176,
+      "samples": 11
+     },
+     {
+      "start": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24865746944,
+       "torch_allocated": 561179648,
+       "torch_reserved": 3328180224
+      },
+      "end": {
+       "device_used": 5445844992,
+       "device_total": 17094475776,
+       "system_used": 24867549184,
+       "torch_allocated": 576770048,
+       "torch_reserved": 3328180224
+      },
+      "sampled_device_peak": 5445844992,
+      "torch_peak": 2896466432,
+      "samples": 8
+     }
+    ]
+   },
+   "payload": {
+    "bytes_by_component": {
+     "native_factors": 292608000,
+     "native_relation_cache": 14259560,
+     "native_model": 3296736,
+     "geometry_tokens": 650240,
+     "native_relation_addresses": 10403840,
+     "geometry_metadata": 60960,
+     "native_source": 975360,
+     "global_rgb": 29995008,
+     "local_rgb": 23699712,
+     "retained_atomic_light_state": 751840,
+     "generated_functional_sender": 27635200,
+     "generated_functional_receiver": 27635200,
+     "resident_spatial_shape_tables": 54670080,
+     "sources_gain_weights": 35264
+    },
+    "sum_bytes": 486677000,
+    "logical_unstreamed_beta": 430133760,
+    "resident_beta_bytes": 0
+   },
+   "beta_control": {
+    "beta_materialize": {
+     "median_s": 0.00038139999378472567,
+     "min_s": 0.00036219999310560524,
+     "max_s": 0.00046749999455641955
+    },
+    "beta_weight": {
+     "median_s": 0.0006274000043049455,
+     "min_s": 0.0005982000002404675,
+     "max_s": 0.0006884000031277537
+    },
+    "fused_weight": {
+     "median_s": 0.000644200001261197,
+     "min_s": 0.0006258000066736713,
+     "max_s": 0.0006457000126829371
+    },
+    "diagnostic_beta_bytes": {
+     "median_s": 32514048,
+     "min_s": 32514048,
+     "max_s": 32514048
+    }
+   }
+  },
+  "H": {
+   "stages": {
+    "intensity": {
+     "native_scalar_projection": {
+      "median_s": 0.0001235000090673566,
+      "min_s": 0.00012060000153724104,
+      "max_s": 0.00039450000622309744
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.009273899981053546,
+      "min_s": 0.009152900005574338,
+      "max_s": 0.009661100004450418
+     },
+     "enriched_sender_application": {
+      "median_s": 0.005891300024813972,
+      "min_s": 0.005838399985805154,
+      "max_s": 0.0060147000185679644
+     },
+     "native_global": {
+      "median_s": 0.0001728000061120838,
+      "min_s": 0.00016820000018924475,
+      "max_s": 0.00017810000281315297
+     },
+     "native_coupling": {
+      "median_s": 7.530000584665686e-05,
+      "min_s": 7.029999687802047e-05,
+      "max_s": 8.159999561030418e-05
+     },
+     "native_receiver": {
+      "median_s": 6.0300008044578135e-05,
+      "min_s": 6.02000072831288e-05,
+      "max_s": 7.449999975506216e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.00016540000797249377,
+      "min_s": 0.00016539999342057854,
+      "max_s": 0.00016630000027362257
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.011047199994209222,
+      "min_s": 0.010976099991239607,
+      "max_s": 0.016630199999781325
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03574110000045039,
+      "min_s": 0.03546920001099352,
+      "max_s": 0.03608160000294447
+     },
+     "to_frame": {
+      "median_s": 0.06551570000010543,
+      "min_s": 0.065390199990361,
+      "max_s": 0.07123620000493247
+     }
+    },
+    "position": {
+     "physical_source_and_visibility": {
+      "median_s": 0.003023199999006465,
+      "min_s": 0.0024759999942034483,
+      "max_s": 0.0030285999964689836
+     },
+     "native_scalar_projection": {
+      "median_s": 5.7999990531243384e-05,
+      "min_s": 5.269999383017421e-05,
+      "max_s": 6.919998850207776e-05
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.009370600018883124,
+      "min_s": 0.009312899986980483,
+      "max_s": 0.009504000016022474
+     },
+     "enriched_sender_application": {
+      "median_s": 0.005986900025163777,
+      "min_s": 0.005871999979717657,
+      "max_s": 0.006022199988365173
+     },
+     "native_global": {
+      "median_s": 0.00015990000974852592,
+      "min_s": 0.000159399991389364,
+      "max_s": 0.0001644000003580004
+     },
+     "native_coupling": {
+      "median_s": 7.650000043213367e-05,
+      "min_s": 7.639999967068434e-05,
+      "max_s": 7.860000187065452e-05
+     },
+     "native_receiver": {
+      "median_s": 7.040001219138503e-05,
+      "min_s": 6.830001075286418e-05,
+      "max_s": 9.679999493528157e-05
+     },
+     "functional_receiver": {
+      "median_s": 0.0001571000029798597,
+      "min_s": 0.00014289999671746045,
+      "max_s": 0.0001584999990882352
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.011166100011905655,
+      "min_s": 0.010982199994032271,
+      "max_s": 0.011925599988899194
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.03521800000453368,
+      "min_s": 0.034838300009141676,
+      "max_s": 0.03661830000055488
+     },
+     "to_frame": {
+      "median_s": 0.06825899999239482,
+      "min_s": 0.06734760000836104,
+      "max_s": 0.06970749999163672
+     }
+    },
+    "geometry": {
+     "legacy_geometry_and_native_factors": {
+      "median_s": 0.2775989999936428,
+      "min_s": 0.2737022999936016,
+      "max_s": 0.31067790000815876
+     },
+     "functional_sender_coefficients": {
+      "median_s": 0.002222099996288307,
+      "min_s": 0.002037800004472956,
+      "max_s": 0.0022865999926580116
+     },
+     "enriched_native_factor_coefficients": {
+      "median_s": 0.0004912000003969297,
+      "min_s": 0.0004908000119030476,
+      "max_s": 0.0004967999993823469
+     },
+     "functional_receiver_coefficients": {
+      "median_s": 0.001985499999136664,
+      "min_s": 0.0019441000040387735,
+      "max_s": 0.002270400000270456
+     },
+     "car_and_fsr_shape_prepare": {
+      "median_s": 0.019339799997396767,
+      "min_s": 0.018752100004348904,
+      "max_s": 0.0201251999969827
+     },
+     "physical_source_and_visibility": {
+      "median_s": 0.00223349999578204,
+      "min_s": 0.002175999994506128,
+      "max_s": 0.00295949999417644
+     },
+     "native_scalar_projection": {
+      "median_s": 5.0000002374872565e-05,
+      "min_s": 4.470000567380339e-05,
+      "max_s": 6.310000026132911e-05
+     },
+     "functional_encode_and_weight": {
+      "median_s": 0.00950449999072589,
+      "min_s": 0.009320700002717786,
+      "max_s": 0.010580799978924915
+     },
+     "enriched_sender_application": {
+      "median_s": 0.006338000006508082,
+      "min_s": 0.005690600039088167,
+      "max_s": 0.006957500023418106
+     },
+     "native_global": {
+      "median_s": 0.00017290000687353313,
+      "min_s": 0.00017070000467356294,
+      "max_s": 0.00018659999477677047
+     },
+     "native_coupling": {
+      "median_s": 7.720000576227903e-05,
+      "min_s": 5.780000356025994e-05,
+      "max_s": 7.900000491645187e-05
+     },
+     "native_receiver": {
+      "median_s": 7.189999450929463e-05,
+      "min_s": 6.669999856967479e-05,
+      "max_s": 0.00026929999876301736
+     },
+     "functional_receiver": {
+      "median_s": 0.0001706000039121136,
+      "min_s": 0.00012830000196117908,
+      "max_s": 0.00018180000188294798
+     },
+     "spatial_refinement_and_global_decoder": {
+      "median_s": 0.010401200008345768,
+      "min_s": 0.00800080000772141,
+      "max_s": 0.01058980000379961
+     },
+     "camera_low_plus_high": {
+      "median_s": 0.6975185999908717,
+      "min_s": 0.6785648000077344,
+      "max_s": 0.7014305999909993
+     },
+     "to_frame": {
+      "median_s": 1.036448400001973,
+      "min_s": 1.031474999996135,
+      "max_s": 1.0439525000110734
+     }
+    }
+   },
+   "memory": {
+    "intensity": [
+     {
+      "start": {
+       "device_used": 2631467008,
+       "device_total": 17094475776,
+       "system_used": 24882032640,
+       "torch_allocated": 508416000,
+       "torch_reserved": 578813952
+      },
+      "end": {
+       "device_used": 3153657856,
+       "device_total": 17094475776,
+       "system_used": 24884379648,
+       "torch_allocated": 568961536,
+       "torch_reserved": 1101004800
+      },
+      "sampled_device_peak": 3153657856,
+      "torch_peak": 1004271104,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24859279360,
+       "torch_allocated": 584146432,
+       "torch_reserved": 3592421376
+      },
+      "end": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24859627520,
+       "torch_allocated": 583949312,
+       "torch_reserved": 3592421376
+      },
+      "sampled_device_peak": 5714280448,
+      "torch_peak": 1080001536,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24882552832,
+       "torch_allocated": 598842880,
+       "torch_reserved": 3592421376
+      },
+      "end": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24882073600,
+       "torch_allocated": 598645760,
+       "torch_reserved": 3592421376
+      },
+      "sampled_device_peak": 5714280448,
+      "torch_peak": 1094697984,
+      "samples": 2
+     }
+    ],
+    "position": [
+     {
+      "start": {
+       "device_used": 3153657856,
+       "device_total": 17094475776,
+       "system_used": 24884588544,
+       "torch_allocated": 568406016,
+       "torch_reserved": 1101004800
+      },
+      "end": {
+       "device_used": 3386441728,
+       "device_total": 17094475776,
+       "system_used": 24884621312,
+       "torch_allocated": 569714176,
+       "torch_reserved": 1333788672
+      },
+      "sampled_device_peak": 3386441728,
+      "torch_peak": 1065013760,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24859721728,
+       "torch_allocated": 583949312,
+       "torch_reserved": 3592421376
+      },
+      "end": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24870793216,
+       "torch_allocated": 584146432,
+       "torch_reserved": 3592421376
+      },
+      "sampled_device_peak": 5714280448,
+      "torch_peak": 1080557056,
+      "samples": 2
+     },
+     {
+      "start": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24882323456,
+       "torch_allocated": 598645760,
+       "torch_reserved": 3592421376
+      },
+      "end": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24881950720,
+       "torch_allocated": 659943936,
+       "torch_reserved": 3592421376
+      },
+      "sampled_device_peak": 5714280448,
+      "torch_peak": 1095253504,
+      "samples": 2
+     }
+    ],
+    "geometry": [
+     {
+      "start": {
+       "device_used": 3386441728,
+       "device_total": 17094475776,
+       "system_used": 24884678656,
+       "torch_allocated": 569158656,
+       "torch_reserved": 1333788672
+      },
+      "end": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24859279360,
+       "torch_allocated": 584146432,
+       "torch_reserved": 3592421376
+      },
+      "sampled_device_peak": 5714280448,
+      "torch_peak": 2904445440,
+      "samples": 9
+     },
+     {
+      "start": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24870932480,
+       "torch_allocated": 584146432,
+       "torch_reserved": 3592421376
+      },
+      "end": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24882552832,
+       "torch_allocated": 598842880,
+       "torch_reserved": 3592421376
+      },
+      "sampled_device_peak": 5714280448,
+      "torch_peak": 2919141888,
+      "samples": 11
+     },
+     {
+      "start": {
+       "device_used": 5714280448,
+       "device_total": 17094475776,
+       "system_used": 24882364416,
+       "torch_allocated": 659943936,
+       "torch_reserved": 3592421376
+      },
+      "end": {
+       "device_used": 5716377600,
+       "device_total": 17094475776,
+       "system_used": 25036140544,
+       "torch_allocated": 696172032,
+       "torch_reserved": 3592421376
+      },
+      "sampled_device_peak": 5716377600,
+      "torch_peak": 2994939392,
+      "samples": 11
+     }
+    ]
+   },
+   "payload": {
+    "bytes_by_component": {
+     "native_factors": 292608000,
+     "native_relation_cache": 14259560,
+     "native_model": 3296736,
+     "geometry_tokens": 650240,
+     "native_relation_addresses": 10403840,
+     "geometry_metadata": 60960,
+     "native_source": 975360,
+     "global_rgb": 29995008,
+     "local_rgb": 29995008,
+     "retained_atomic_light_state": 751840,
+     "generated_functional_sender": 27635200,
+     "generated_functional_receiver": 27635200,
+     "generated_enriched_factors": 31211520,
+     "resident_spatial_shape_tables": 54670080,
+     "sources_gain_weights": 35264
+    },
+    "sum_bytes": 524183816,
+    "logical_unstreamed_beta": 430133760,
+    "resident_beta_bytes": 0
+   },
+   "beta_control": {
+    "beta_materialize": {
+     "median_s": 0.00040190000436268747,
+     "min_s": 0.00037229999725241214,
+     "max_s": 0.00047470000572502613
+    },
+    "beta_weight": {
+     "median_s": 0.0006055999983800575,
+     "min_s": 0.00060299999313429,
+     "max_s": 0.0006908000068506226
+    },
+    "fused_weight": {
+     "median_s": 0.0007331999950110912,
+     "min_s": 0.00068299999111332,
+     "max_s": 0.0007624999998370185
+    },
+    "diagnostic_beta_bytes": {
+     "median_s": 32514048,
+     "min_s": 32514048,
+     "max_s": 32514048
+    }
+   }
+  }
+ }
+}

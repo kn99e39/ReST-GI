@@ -1,0 +1,48 @@
+{
+ "per_ring_rank1_best_relative_Frobenius": {
+  "0": 0.1583590805530548,
+  "1": 0.3263043165206909,
+  "2": 0.2922161817550659,
+  "3": 7.342130555892538e-17,
+  "4": 1.381778611141333e-16,
+  "5": 0.0
+ },
+ "independent_ray_cross_projection": {
+  "N5": {
+   "all": {
+    "two_half_reference_l1": 0.001255841227248311,
+    "cross_projected_means_ray_l1": [
+     0.09121595323085785,
+     0.09121650457382202
+    ],
+    "rays": 524766
+   },
+   "stress": {
+    "two_half_reference_l1": 0.08247677236795425,
+    "cross_projected_means_ray_l1": [
+     0.28166550397872925,
+     0.2818593680858612
+    ],
+    "rays": 13862
+   }
+  },
+  "E2_T1": {
+   "all": {
+    "two_half_reference_l1": 0.0,
+    "cross_projected_means_ray_l1": [
+     0.0908941999077797,
+     0.0908941999077797
+    ],
+    "rays": 522830
+   },
+   "stress": {
+    "two_half_reference_l1": 0.0,
+    "cross_projected_means_ray_l1": [
+     0.5859149098396301,
+     0.5859149098396301
+    ],
+    "rays": 10153
+   }
+  }
+ }
+}
