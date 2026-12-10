@@ -1,0 +1,279 @@
+{
+ "E2_T0": {
+  "fixture": "E2_T0",
+  "physical_inputs": {
+   "regenerated": "pt86 ER, native pinned-prefix relation rays",
+   "seeds": [
+    1251200,
+    1985203
+   ]
+  },
+  "fit_rays": 339747,
+  "independent_panel_rays": 3406,
+  "results": {
+   "coarse": {
+    "held_direct": {
+     "l1": 1.2588638067245483,
+     "flux_ratio": 0.9694908857345581,
+     "split_relative": 0.0,
+     "peak_ratio": 0.20434562861919403
+    },
+    "one_flight_receiver": {
+     "l1": 1.183388590812683,
+     "flux_ratio": 1.0112860202789307,
+     "split_relative": 7.502147236770895e-10,
+     "peak_ratio": 0.35067206621170044
+    },
+    "payload_bytes": 243840,
+    "unsupported_held": 0.003816793905571103
+   },
+   "native": {
+    "held_direct": {
+     "l1": 1.0206786394119263,
+     "flux_ratio": 0.7285974025726318,
+     "split_relative": 0.0,
+     "peak_ratio": 0.5336781144142151
+    },
+    "one_flight_receiver": {
+     "l1": 0.9518943428993225,
+     "flux_ratio": 0.6938032507896423,
+     "split_relative": 8.539599583023971e-10,
+     "peak_ratio": 0.5336781740188599
+    },
+    "payload_bytes": 975360,
+    "unsupported_held": 0.0789782702922821
+   },
+   "refined": {
+    "held_direct": {
+     "l1": 1.064276099205017,
+     "flux_ratio": 0.6731805205345154,
+     "split_relative": 0.0,
+     "peak_ratio": 0.5336781144142151
+    },
+    "one_flight_receiver": {
+     "l1": 0.9618513584136963,
+     "flux_ratio": 0.6358113884925842,
+     "split_relative": 2.381774333315434e-09,
+     "peak_ratio": 0.5336781740188599
+    },
+    "payload_bytes": 1950720,
+    "unsupported_held": 0.21197886765003204
+   },
+   "fixed": {
+    "held_direct": {
+     "l1": 1.1945140361785889,
+     "flux_ratio": 0.7847300171852112,
+     "split_relative": 0.0,
+     "peak_ratio": 0.3513459265232086
+    },
+    "one_flight_receiver": {
+     "l1": 1.1606131792068481,
+     "flux_ratio": 0.8051536083221436,
+     "split_relative": 3.8188083251178284e-10,
+     "peak_ratio": 0.4125956892967224
+    },
+    "payload_bytes": 975360,
+    "unsupported_held": 0.028772754594683647,
+    "nnls_oracle_only": {
+     "held_direct": {
+      "l1": 1.3237063884735107,
+      "flux_ratio": 0.8878172636032104,
+      "split_relative": 0.0,
+      "peak_ratio": 0.5135522484779358
+     },
+     "one_flight_receiver": {
+      "l1": 1.2706787586212158,
+      "flux_ratio": 0.9065806269645691,
+      "split_relative": 3.8188083251178284e-10,
+      "peak_ratio": 0.6007674932479858
+     },
+     "minimum_node": 0.0
+    }
+   },
+   "ibft2": {
+    "held_direct": {
+     "l1": 1.1026325225830078,
+     "flux_ratio": 0.8964222073554993,
+     "split_relative": 0.0,
+     "peak_ratio": 0.5553056001663208
+    },
+    "one_flight_receiver": {
+     "l1": 1.0153412818908691,
+     "flux_ratio": 0.8718974590301514,
+     "split_relative": 1.4314247009927783e-10,
+     "peak_ratio": 1.176267385482788
+    },
+    "payload_bytes": 548640,
+    "unsupported_held": 0.02143276482820511
+   },
+   "ibft4": {
+    "held_direct": {
+     "l1": 1.0451909303665161,
+     "flux_ratio": 0.8800831437110901,
+     "split_relative": 0.0,
+     "peak_ratio": 0.5553056001663208
+    },
+    "one_flight_receiver": {
+     "l1": 0.9731044173240662,
+     "flux_ratio": 0.8646010756492615,
+     "split_relative": 5.711146555675839e-10,
+     "peak_ratio": 1.176267385482788
+    },
+    "payload_bytes": 1036320,
+    "unsupported_held": 0.02143276482820511,
+    "nnls_oracle_only": {
+     "held_direct": {
+      "l1": 0.9083622097969055,
+      "flux_ratio": 0.8918468952178955,
+      "split_relative": 0.0,
+      "peak_ratio": 0.6951761841773987
+     },
+     "one_flight_receiver": {
+      "l1": 0.8408164978027344,
+      "flux_ratio": 0.8900590538978577,
+      "split_relative": 5.711146555675839e-10,
+      "peak_ratio": 0.9817006587982178
+     },
+     "minimum_node": 0.0
+    }
+   }
+  }
+ },
+ "E2_T1": {
+  "fixture": "E2_T1",
+  "physical_inputs": {
+   "archive": "C:\\Projects\\ReST-GI\\.claude\\worktrees\\d01\\results\\if123c\\primary\\physical_E2_T1_d256.npz",
+   "sha256": "86d0d32057e49285882eec4ef70b52ef3fba360ffdd87bba2317a77432063630"
+  },
+  "fit_rays": 339786,
+  "independent_panel_rays": 3506,
+  "results": {
+   "coarse": {
+    "held_direct": {
+     "l1": 1.2303909063339233,
+     "flux_ratio": 1.0168652534484863,
+     "split_relative": 0.0,
+     "peak_ratio": 0.5858923196792603
+    },
+    "one_flight_receiver": {
+     "l1": 1.071432113647461,
+     "flux_ratio": 1.0324357748031616,
+     "split_relative": 2.186592240605023e-09,
+     "peak_ratio": 0.8253416419029236
+    },
+    "payload_bytes": 243840,
+    "unsupported_held": 0.0054192813113331795
+   },
+   "native": {
+    "held_direct": {
+     "l1": 0.9525212645530701,
+     "flux_ratio": 0.7429500222206116,
+     "split_relative": 0.0,
+     "peak_ratio": 0.8938156962394714
+    },
+    "one_flight_receiver": {
+     "l1": 0.7369483709335327,
+     "flux_ratio": 0.7200698256492615,
+     "split_relative": 9.613823070964145e-10,
+     "peak_ratio": 1.2311084270477295
+    },
+    "payload_bytes": 975360,
+    "unsupported_held": 0.07672560960054398
+   },
+   "refined": {
+    "held_direct": {
+     "l1": 1.0224072933197021,
+     "flux_ratio": 0.4822774827480316,
+     "split_relative": 0.0,
+     "peak_ratio": 1.103117823600769
+    },
+    "one_flight_receiver": {
+     "l1": 0.9432071447372437,
+     "flux_ratio": 0.4427662789821625,
+     "split_relative": 1.5247905160720165e-09,
+     "peak_ratio": 0.5802327394485474
+    },
+    "payload_bytes": 1950720,
+    "unsupported_held": 0.20678836107254028
+   },
+   "fixed": {
+    "held_direct": {
+     "l1": 1.207892894744873,
+     "flux_ratio": 0.8769949674606323,
+     "split_relative": 0.0,
+     "peak_ratio": 0.8938156962394714
+    },
+    "one_flight_receiver": {
+     "l1": 0.9952935576438904,
+     "flux_ratio": 0.8574258685112,
+     "split_relative": 2.2780706210312474e-09,
+     "peak_ratio": 0.6796361207962036
+    },
+    "payload_bytes": 975360,
+    "unsupported_held": 0.029092984274029732,
+    "nnls_oracle_only": {
+     "held_direct": {
+      "l1": 1.1813865900039673,
+      "flux_ratio": 0.8075119256973267,
+      "split_relative": 0.0,
+      "peak_ratio": 0.7167666554450989
+     },
+     "one_flight_receiver": {
+      "l1": 1.07732093334198,
+      "flux_ratio": 0.8285964727401733,
+      "split_relative": 2.2780706210312474e-09,
+      "peak_ratio": 0.5912638306617737
+     },
+     "minimum_node": 0.0
+    }
+   },
+   "ibft2": {
+    "held_direct": {
+     "l1": 1.1549679040908813,
+     "flux_ratio": 1.0520381927490234,
+     "split_relative": 0.0,
+     "peak_ratio": 1.3767577409744263
+    },
+    "one_flight_receiver": {
+     "l1": 1.010987401008606,
+     "flux_ratio": 1.0340242385864258,
+     "split_relative": 1.2218702716282337e-09,
+     "peak_ratio": 1.655264139175415
+    },
+    "payload_bytes": 548640,
+    "unsupported_held": 0.023958927020430565
+   },
+   "ibft4": {
+    "held_direct": {
+     "l1": 1.1409895420074463,
+     "flux_ratio": 1.0623283386230469,
+     "split_relative": 0.0,
+     "peak_ratio": 1.3767577409744263
+    },
+    "one_flight_receiver": {
+     "l1": 0.9916556477546692,
+     "flux_ratio": 1.050013780593872,
+     "split_relative": 1.36073163847783e-09,
+     "peak_ratio": 1.6555378437042236
+    },
+    "payload_bytes": 1036320,
+    "unsupported_held": 0.023958927020430565,
+    "nnls_oracle_only": {
+     "held_direct": {
+      "l1": 1.0841145515441895,
+      "flux_ratio": 1.06914222240448,
+      "split_relative": 0.0,
+      "peak_ratio": 1.7235360145568848
+     },
+     "one_flight_receiver": {
+      "l1": 0.9216665029525757,
+      "flux_ratio": 1.0617773532867432,
+      "split_relative": 1.36073163847783e-09,
+      "peak_ratio": 1.3806949853897095
+     },
+     "minimum_node": 0.0
+    }
+   }
+  }
+ }
+}

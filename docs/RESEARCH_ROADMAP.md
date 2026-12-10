@@ -10,6 +10,11 @@ The approved research milestone is **GM1** (below), with ECRO as the learned-glo
 
 WL124 completed the isolated CAR-16 replacement comparison on the LR3 lineage. FSR9 remains a research-only compressed HIGH readout. The tested learned decoders did not satisfy the complete replacement criteria. See [Worklog 124](worklogs/124_WORKLOG_FUNCTIONAL_SPATIAL_REFINEMENT.md) for the evidence and [reviewer packet](../evaluation/124/index.html) for comparisons. Implicit Boundary-based Functional Transport remains reserved for an owner decision.
 
+### Implicit Boundary-based Functional Transport (LR3)
+
+WL125 completed a geometry-conditioned boundary experiment on the LR3 lineage. The measured optical and learned SSS paths support positive functional communication as an implemented research candidate. The tested one-plane family missed the combined fidelity and practical replacement criteria. The architecture remains experimental. [Worklog 125](worklogs/125_WORKLOG_IMPLICIT_BOUNDARY_FUNCTIONAL_TRANSPORT.md) · [Reviewer package](../evaluation/125/index.html)
+
+
 ### Deferred validation — not a milestone or authorised batch
 
 - **Material-distribution transfer (deferred falsification question).** An ECRO model trained on a near-mirror panel, evaluated without retraining on the original sharp-panel material, showed promising system-level robustness. How much of that apparent transfer comes from physically recomputed LOW versus genuinely reusable learned HIGH, and how much from the direction of the sharp-to-rough material shift? With frozen weights and unchanged geometry/light/readout controls, compare trained near-mirror and original conditions using independent physical LOW/HIGH references, separate LOW/HIGH/full errors, a fixed reflection ROI, uncertainty-qualified sampling and a declared roughness-shift test. Do not infer simultaneous geometry + material-edit coverage from it.
