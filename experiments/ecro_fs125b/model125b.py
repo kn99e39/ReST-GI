@@ -41,6 +41,24 @@ class SourceGain(nn.Module):
         return torch.einsum("nrdi,nrdj,nrdk,nrdl,ndijklc->nrdc",a,b,c,d,beta)
 
 
+def apply_atoms(gain,source,token):
+    """Exactly commute the positive coefficients' sum through the basis tests."""
+    segments=gain.switches(token).permute(0,2,1,3).flatten(0,1)
+    row=segments[source.slot]
+    hi=torch.tensor(SHAPE,device=token.device)-1
+    p=source.uv*hi
+    i=torch.minimum(p.floor().long(),hi-1)
+    f=(p-i)[:,None,:]
+    weight=torch.ones_like(row[...,0])
+    for j,q in enumerate(row.split(SHAPE,-1)):
+        coordinate=i[:,None,j:j+1].expand(-1,RINGS,-1)
+        a=q.gather(-1,coordinate).squeeze(-1)
+        b=q.gather(-1,coordinate+1).squeeze(-1)
+        weight*=a*(1-f[:,:,j])+b*f[:,:,j]
+    vals=weight[...,None]*source.power[:,None]
+    out=vals.new_zeros((len(token)*NB,RINGS,3))
+    return out.index_add_(0,source.slot,vals).reshape(len(token),NB,RINGS,3).transpose(1,2)
+
 def distinct_out(x):
     # Four evaluations predict the four original 16-address output rings.
     return torch.cat([v[:,i*16:(i+1)*16] for i,v in enumerate(x)],dim=1)
