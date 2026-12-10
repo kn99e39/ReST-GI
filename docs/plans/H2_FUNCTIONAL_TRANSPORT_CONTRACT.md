@@ -30,7 +30,7 @@ One originally discussed boundary-aware representation was phi_(k,G)(z) = H(f_(k
 ## 2. Preserved contracts
 
 - ECRO remains the main development baseline; preserve the existing local intrinsic-response/free-space coupling ownership (K/C, ER). Frozen reusable learned parameters must not become light- or pose-specific refits on evaluation edits.
-- Preserve the native parent patch lattice (nominal 25 cm), 64 angular bins, equal-solid-angle partition, existing relation address map and eight relation rays per bin (512 per parent patch). A storage block may not merge or replace the 64 logical angular addresses.
+- Preserve the native parent patch lattice (nominal 25 cm), 64 angular bins, equal-solid-angle partition, existing relation address map and eight relation rays per bin (512 per parent patch). A storage block may not merge or replace the 64 logical geometry addresses. Transport bases may span multiple bins or the entire patch without changing those addresses.
 - Preserve existing relation discovery and physical free-space semantics. A functional transfer on the same addresses is an **open representation hypothesis**, not a claim that the existing scalar C_G arithmetic must remain unchanged forever. Do not change relation coverage, ray budget or partition without evidence that native support is a binding limitation and a separate owner decision.
 - Keep physical LOW (camera events 1–2), existing Event-3 and native Q/P global-tail ownership, and historical CAR/native checkpoints as comparison anchors. Hold the global output fixed for the primary single-flight comparisons. This does not establish that the global-tail representation is adequate or that full end-to-end higher-order functional transport has been solved.
 - Preserve source superposition, zero response, homogeneity, physically meaningful nonnegative radiance, relevant passivity/reciprocity requirements and edit/rebuild semantics. Signed basis coefficients are not themselves negative radiance. Do not hide errors by post-hoc clamping, changing event ownership, or substituting explicit HIGH.
@@ -43,7 +43,7 @@ One originally discussed boundary-aware representation was phi_(k,G)(z) = H(f_(k
 | Physical source acquisition | WL125B retained original visible atoms and their joint coordinates; exact-atom optical control supports acquisition on tested samples. Not a complete dielectric renderer. | Distinguish sampling/coverage from representation and operator loss. |
 | Functional source | WL125B joint 7x7x3x3 positive hat moments and fused consumption support useful information preservation and algebraic linearity on tested cases. The sharp dielectric projected action remains inadequate. | Boundary-aware and sharp-footprint action accuracy, practical cost, and consumption by a more expressive operator. |
 | Functional response kernel | WL125A B7 represents blocks of the logical 64x64 response without changing addresses. WL125B's four cosine-ring gains restrict each single-input-bin/channel ring to a fixed azimuth profile; the measured rank-one limit is not a general functional-kernel limit. | A source-independent linear operator that permits input-coordinate-dependent shifts/shape changes, not only ring gains. |
-| Functional outgoing state Bq | WL125B exports native scalar Bq[patch,64,RGB]. Physical scalar-mean replay loses substantial variation on pinned stress rays. | A state encoding within the native patch/bin that allows distinct spatial/angular outgoing responses to remain distinguishable at actual relation queries. |
+| Functional outgoing state Bq | WL125B exports native scalar Bq[patch,64,RGB]. Physical scalar-mean replay loses substantial variation on pinned stress rays. | A state encoding on the native patch support (bin-local or patch-wide) that allows distinct spatial/angular outgoing responses to remain distinguishable at actual relation queries. |
 | Functional composition and E1 | WL125B uses original scalar C_G and scalar E1. Earlier WL122 and WL125 did test other functional composition families; neither establishes resolution-preserving full ECRO H2. | Transfer/evaluate/project on native relations with adequate incident-state information; qualify physical composition, support and bounded cost. |
 | Receiver/readout | WL125B functional receiver directly consumes scalar E1; physical held fitting improves, but camera and matched removal tests do not support adoption. | A receiver that actually consumes the functional incident state, with source-independent response and actual held camera fidelity. |
 | H1 / FSR9 | WL124 physical efficiency and WL125B mixed small effects do not qualify FSR9 for adoption. | Revisit only with a justified upstream state and matched CAR control; not a prerequisite to proving H2. |
@@ -61,6 +61,44 @@ WL125B's integrated candidate and modular ablation do not support replacement: r
 5. **Spatial refinement and economics.** Once a meaningful upstream response exists, reassess CAR vs FSR9 with compatible geometry and matched controls. Measure the cost of the new state, generator, transfer, receiver and final rendering, including actual update lifecycles. Avoid assuming dense coefficient tensors or future optimization will satisfy the runtime target.
 
 Questions 1–3 are a coupled interface problem, not a mandate for three independent batches. A later owner-approved bounded experiment may combine them with predeclared physical/learned gates and modular ablations. Question 4 may become binding earlier if the physical stress cases fail. No successor batch number, parameter sweep, training budget, threshold or schedule is frozen by this document.
+
+### 4.1. Candidate: patch-wide SH ports + functional response tables (owner direction, 2026-12-10)
+
+**Disposition: evaluation candidate only.** The owner requested retaining this option for future verification, not adopting it or starting a new batch.
+
+Separate three architectural layers:
+
+- **Geometry addressing:** retain the native parent patches, 64 equal-solid-angle bins, eight rays per bin, relation discovery and visibility semantics. The bins are sampling/address domains, not a mandatory basis for the transported field.
+- **Transport ports:** represent each patch's incoming and outgoing directional field using a patch-wide spherical harmonic (SH) expansion, independent of bin boundaries. Evaluate at the actual ray direction rather than reading a scalar bin mean. A spatial basis times SH is the joint spatial-angular extension; angular-only SH is an isolation control, not a solution to within-patch spatial loss.
+- **Intrinsic response:** permit bounded functional blocks or another suitable parameterization of the sender/receiver response kernel acting on these ports. The legacy rank-16 M = A C^T (64 x 64 logical response, per channel) is a baseline, **not an invariant**. Replacing the local factorization is admissible as a candidate if it improves physical response and learned reuse. This does not authorize changing native Q/P global-tail ownership or silently changing the common global comparison.
+
+For example, define Psi_j(z) as a patch-wide angular basis Y_lm(omega), or a joint basis phi_k(x) Y_lm(omega). Use compatible source, outgoing and incident coefficient spaces, not necessarily identical ones:
+
+    s(z) = Psi_i(z)^T alpha
+    Bq(z) = Psi_o(z)^T b
+    b = T_S alpha
+    e = C_F(G) b
+    B_single(z) = R_F(z) e
+
+A ray-based transfer can evaluate the outgoing field at its actual sender endpoint and accumulate receiver moments:
+
+    m_r = sum_q w_q Psi_r(z_rq) [Psi_o(z_sq)^T b_sq]
+    e_r = G_r^(-1) m_r    (if expansion coefficients require a Gram solve)
+
+Here G_r is the Gram operator for the chosen receiver measure, not the scene geometry G; alternatively use dual/orthonormal bases or keep moments with a compatible downstream operator. The weights must match the incident radiometric quantity, sampling PDF and integration measure. Full-sphere SH is orthogonal on the sphere, not automatically on a front hemisphere or cosine-weighted domain. Define the domain/extension, basis conditioning, local frames, coordinate transforms and validity on edits explicitly. Do not infer a full-sphere dielectric interior path contract from use of SH.
+
+Potential advantages: direction-continuous queries, cross-bin sharing of the 512 native samples per patch, source-linear fixed-basis composition, and independent angular state resolution. With maximum degree L, ordinary full-sphere SH uses (L+1)^2 coefficients per spatial mode/channel; L=7 has 64 coefficients, matching one native angular state in scalar count only. This does not imply equal fidelity, stable reconstruction, or equal operator/runtime cost. The finite relation support may still be rank- or coverage-limited.
+
+Functional table design must allow input-dependent outgoing shape and peak motion rather than WL125B ring-shared gain only. A block function over physical coordinates or a structured coefficient-space operator is a candidate; SH coefficient indices are not themselves physical spatial/angular coordinates. Do not mandate interpolation between degree/order indices, B7, a particular SH degree, or dense storage. Preserve linearity in source for fixed geometry, physical radiance nonnegativity/passivity as applicable, and source/pose-independent learned rules. Signed SH coefficients are allowed; negative reconstructed radiance, ringing, and narrow-lobe smearing must be measured rather than hidden by nonlinear clamping.
+
+**Evidence required before adoption:**
+
+- First isolate representation with identical physical reference fields, native pinned relation rays and independent reference halves: native scalar, patch-wide SH, spatial-only functional baseline where feasible, and spatial basis x SH. Include a bin-local functional candidate where useful to distinguish global versus local basis effects. Use both matched state-budget comparisons and fidelity/cost accounting; do not equate coefficient count with total memory.
+- Separate outgoing reconstruction error, receiver projection and relation sampling/coverage. Evaluate held ray queries, sharp glossy and dielectric footprint stress tests, distributed controls and SSS contact regions. WL125B's 58.59% glossy and approximately 28.18% sphere stress-ray scalar-mean mismatch are motivating diagnostic references, not acceptance thresholds or final camera errors.
+- If physical evidence qualifies, compare functional response tables with the native rank-16 baseline and compatible matched alternatives under declared training/data controls. Separate port changes from operator changes with modular comparisons; test actual source-dependent response changes and Event-3/HIGH camera quality, not only coefficient fit. Keep the common native global tail and LOW in these comparisons. Report geometry-edit parameter reuse and actual lifecycle costs.
+- Account for SH evaluation/projection, Gram conditioning, persistent/temporary state, relation-coordinate/basis cache, operator cost and bandwidth. Do not assume precomputing dense patch-pair SH matrices is economical; ray-wise cached or fused evaluation remains an implementation option.
+
+No candidate selection, specific numerical degree, new batch, relation-ray change, global-tail redesign or experimental threshold is approved by this addition.
 
 ## 5. Decision evidence
 
