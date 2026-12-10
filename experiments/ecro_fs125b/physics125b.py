@@ -145,6 +145,27 @@ def cases(root):
             approx=approx.reshape(128,128)
             source_maps[name+"_projected"]=approx.cpu().numpy()
             result["tent_density_shadow_leakage"]=float(approx[~reg.reshape(128,128)].sum()/approx.sum())
+        if name in ("edge","disk"):
+            full=encode(atom(q),1)[0,35,:,0].reshape(SHAPE).sum((2,3))
+            occupancy=(beta/full.clamp_min(1e-8)).flatten()
+            projection=(occupancy[sxy//9]*weight).sum(-1).reshape(128,128)>=.5
+            boundary=torch.zeros_like(projection)
+            boundary[:-1]|=projection[:-1]!=projection[1:]
+            boundary[:,:-1]|=projection[:,:-1]!=projection[:,1:]
+            x,y=map_xy.unbind(1)
+            distance=(x-.29-.31*y).abs()/(1+.31**2)**.5 if name=="edge" else (
+                (x-.44).square()+(y-.51).square()).sqrt().sub(.27).abs()
+            z=distance.reshape(128,128)[boundary]
+            result.update(boundary_mean_distance=float(z.mean()),boundary_p95_distance=float(z.quantile(.95)),
+                          visibility_pixel_error=float((projection!=reg.reshape(128,128)).float().mean()))
+        if name=="narrow":
+            angular=encode(s,1)[0,35,:,0].reshape(SHAPE).sum((0,1))
+            nodes=torch.cartesian_prod(torch.linspace(0,1,3,device=DEV),torch.linspace(0,1,3,device=DEV))
+            centroid=(angular.flatten()[:,None]*nodes).sum(0)/angular.sum()
+            result.update(angle_centroid=centroid.cpu().tolist(),
+                          angle_centroid_ref=((hi[:,None]*q2[:,2:]).sum(0)/hi.sum()).cpu().tolist(),
+                          peak_test_location=nodes[angular.argmax()].cpu().tolist(),
+                          peak_test_mass_fraction=float(angular.max()/angular.sum()))
         rows[name]=result
     npz_write(root/"plots"/"physical_source.npz",**source_maps)
     return rows

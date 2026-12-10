@@ -86,7 +86,7 @@ class Pipeline:
 
     def run(self,cfg,modes=ARMS,record=None,stored=None,bench=False):
         adj=lambda k,fn:fn() if record is None else measured(record,k,fn)
-        if bench and set(modes)<=set("ABC"):
+        if bench and stored is None and set(modes)<=set("ABC"):
             s=adj("native_source_acquisition",lambda:torch.as_tensor(self.st.ctx.source(T.PT.Lights(cfg)),device=DEV))
             src=None
         else:
@@ -152,7 +152,7 @@ def build_sss(pipe,o,yg,fsr,requested=ARMS):
     state.ctx.__class__=SplitContext
     refine=any(k not in "ABC" for k in requested)
     if refine:
-        shapes,norm=read_shapes(state,fsr)
+        shapes,norm=pipe.cache_shapes if hasattr(pipe,"cache_shapes") else read_shapes(state,fsr)
     global_=original(state,yg)
     small={}
     for k in requested:
