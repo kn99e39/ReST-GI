@@ -285,7 +285,7 @@ if __name__=="__main__":
     if any(f is not None for f in flags):
         if a.paths:
             q.error("Choose either the named module flags or --paths")
-        a.paths=(PathChoice(a.source=="functional",a.sender=="functional",a.receiver=="functional",a.spatial=="fsr9"),)
+        a.paths=(PathChoice(*(int(f==target) for f,target in zip(flags,("functional","functional","functional","fsr9")))),)
     if a.paths and a.mode=="both":
         a.mode="frozen"
     configure()

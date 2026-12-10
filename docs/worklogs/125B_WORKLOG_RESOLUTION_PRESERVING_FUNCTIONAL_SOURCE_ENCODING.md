@@ -127,3 +127,32 @@ The naturally overlapping sender pair is trained or applied once per scene/light
 The registered masks and SSS gate remain the original primary targets. For component crops, the SSS pillar-base mask is the existing floor-standing Box B and the floor within 120 mm of its oriented footprint. The box mask includes its bottom 120 mm. This geometry rule was selected from the fixture and mask registry before reading the new image results. The LR3 painted floor-contact proxy is included separately without identifying it as the owner's intended pillar. The sharp crop uses the original E2 mirror-change mask, with a geometry-defined fixed view of its strongest connected support.
 
 The prospectively selected matched ablation freezes at `1ecd9956`, and the common camera path at `5ffbc685`. A frozen native-sender substitution within the richer source condition applies the pre-existing rank16 source modulator to the original native factors. This runs with a compatible tensor interface, but the weights were trained with a refitted factorized sender. The matched stage calibrates that module pairing directly and is the appropriate viability comparison. Positive and negative contrasts are computed on paired reference errors. Interaction contrasts are difference-in-differences across the full frozen cube, including all held contexts.
+
+### Modular results
+
+Thirty paired camera streams were verified: 20 SSS, eight E2, and two LR3. The maximum relative physical LOW replay difference is 2.11e−8. The maximum discrepancy against overlapping original A–G/ER or LR3 combined HIGH is 3.01e−8. A named CLI run with functional source, native sender, functional receiver and FSR9 separately rendered only F1011. The two frozen LOW and Q/P paths are shared by the cube. In the signed image interactions their residuals are exactly zero. The original 125B review packet and historical render streams were left intact.
+
+| Scene and fixed HIGH region | Frozen historical | Frozen full | Matched native | Matched full | Matched full minus functional receiver |
+|---|---:|---:|---:|---:|---:|
+| SSS sphere/contact | 2.318% | 2.914% | 2.269% | 2.831% | 2.311% |
+| SSS Box B base | 1.878% | 2.656% | 1.845% | 2.534% | 2.041% |
+| E2 reflective change | 12.282% | 12.500% | 13.626% | 11.858% | 11.846% |
+| LR3 painted-contact proxy | 17.346% | 18.228% | — | — | — |
+
+The frozen SSS receiver alone increases near HIGH error by 1.144 percentage points. Restoring it to the already enriched, matched sender and FSR9 arm increases near HIGH error by 0.520 points and Box B base error by 0.493 points. SSS source enrichment is small and context-dependent. Adding it last lowers the matched near HIGH error from 2.850% to 2.831%. The spatial effect changes sign by region. In the matched full architecture swapping CAR for FSR9 gives 2.801→2.831% near the sphere and 2.558→2.534% at the Box B base. No arm passes the complete historical SSS camera gate on the ten camera/checkpoint cases. The component maps show an event-3 halo near the sphere-to-floor contact and a stronger edge residual at the Box B base under the functional receiver. The matched native-receiver removal reduces both at common exposure.
+
+The frozen B7 sender alone improves the E2 reflective-region HIGH error from 12.282% to 10.381%. Frozen receiver substitution alone worsens it to 14.837%. The matched full coarse model improves over the matched native control in the reflective region by 13.0% relative. It is essentially tied with its matched native-receiver removal and remains behind the frozen sender-only control on that region. The two reference halves disagree by 12.96–14.85% in the same region. These paired comparisons support a scoped B7-sender effect, with no extra reflection benefit demonstrated from the matched functional receiver. The LR3 no-refit cube remains exploratory. Its full arm increases the painted-contact-proxy HIGH error, and spatial swaps have no compatible support in that room.
+
+The mean frozen sender×receiver interaction on paired HIGH error is −0.593 points on SSS sphere/contact, −0.813 on the E2 reflection mask, and +0.310 on the LR3 painted-contact proxy. For SSS this means the B7 sender partly offsets the receiver's penalty when combined. It does not cancel that penalty. On E2 it reduces the loss associated with the receiver swap, but the isolated B7 sender remains stronger. The complementary signed image contrast fixes rich source and the relevant spatial path. Its event-3 norm is 0.337% of physical event-3 luminance over the displayed SSS sphere mask, 0.386% at the Box B base, 1.346% at E2 T1 and 5.023% on the LR3 proxy. Differences in sign and scale are visible in the component residual maps. Level-of-error and signed image interactions are reported separately.
+
+The full WL125B candidate remains below the combined delivery and camera-quality criteria. Individual frozen substitutions provide compatibility evidence. The matched endpoint and single removals give the bounded refit conclusion under the same training schedule. The model family and decoder support remained as specified in the addendum.
+
+```powershell
+& C:/Projects/ReST-GI/external/8dna26/.venv-cu128/Scripts/python.exe -u experiments/ecro_fs125b/run_ablation125b.py results/fs125b/ablation
+& C:/Projects/ReST-GI/external/8dna26/.venv-cu128/Scripts/python.exe -u experiments/ecro_fs125b/camera_ablation125b.py results/fs125b/ablation sss --source functional --sender native --receiver functional --spatial fsr9
+& C:/Projects/ReST-GI/external/8dna26/.venv-cu128/Scripts/python.exe -u experiments/ecro_fs125b/review_ablation125b.py results/fs125b/ablation evaluation/125B/ablation
+```
+
+The review package includes the full per-view component scores, paired single-removal and incremental contrasts, factorial context ranges, signed photometric interaction, and component crops and residuals. The 17-page PDF is rendered from the review HTML. The SSS Box B pillar base and LR3 painted-contact proxy are explicitly distinguished in the region maps.
+
+[Modular reviewer HTML](../../evaluation/125B/ablation/index.html) · [Modular reviewer PDF](../../evaluation/125B/ablation/index.pdf) · [Contrast data](../../evaluation/125B/ablation/effects.json)

@@ -42,7 +42,7 @@ class PathChoice:
 
     @property
     def code(self):
-        return "".join(map(str,self.bits))
+        return "".join(str(int(k)) for k in self.bits)
 
     @classmethod
     def parse(cls,code):
@@ -82,7 +82,7 @@ def params(root,scene,seed,paths):
     pairs={}
     rec={}
     for p in paths:
-        key="".join(map(str,p.pair))
+        key=p.code[:2]
         if key not in pairs:
             d=torch.load(root/"training"/scene/str(seed)/f"tx_{key}.pt",map_location=DEV,weights_only=True)
             scale=DirectionScale(tdim).to(DEV)
@@ -148,7 +148,7 @@ class Modules:
             return self.cached[pair]
         s=self.state
         f=s.f
-        key="".join(map(str,pair))
+        key=p.code[:2]
         scale,gain=self.calibration[0][key] if self.calibration is not None else (None,self.gain[p.sender])
         if not p.source:
             bq=self.project(self.scalar,self.sender if p.sender else (f["a"],f["c"]),p.sender)

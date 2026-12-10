@@ -1,0 +1,128 @@
+{
+ "work": "er",
+ "seed": 1,
+ "steps_each_stage": 240,
+ "train_cases": 12,
+ "held_cases": 4,
+ "prepared_seconds": 4.245588600009796,
+ "sender_fit_seconds": 5.202126999996835,
+ "delivery_cache_seconds": 1.5994561999978032,
+ "receiver_fit_seconds": 1.7318016000062926,
+ "rx_0000": {
+  "held": [
+   {
+    "coarse": 0.10144919199120829,
+    "spatial": null
+   },
+   {
+    "coarse": 0.07205848386692149,
+    "spatial": null
+   },
+   {
+    "coarse": 0.06740457283306314,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "rx_0110": {
+  "held": [
+   {
+    "coarse": 0.07957798170534873,
+    "spatial": null
+   },
+   {
+    "coarse": 0.0720355407947719,
+    "spatial": null
+   },
+   {
+    "coarse": 0.07135729291563403,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "rx_1010": {
+  "held": [
+   {
+    "coarse": 0.061904302180253536,
+    "spatial": null
+   },
+   {
+    "coarse": 0.05408385473589392,
+    "spatial": null
+   },
+   {
+    "coarse": 0.05354194430779254,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "rx_1100": {
+  "held": [
+   {
+    "coarse": 0.12342868629083811,
+    "spatial": null
+   },
+   {
+    "coarse": 0.10025756217452095,
+    "spatial": null
+   },
+   {
+    "coarse": 0.0988803335740651,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "rx_1110": {
+  "held": [
+   {
+    "coarse": 0.07960639525907029,
+    "spatial": null
+   },
+   {
+    "coarse": 0.07189139271419429,
+    "spatial": null
+   },
+   {
+    "coarse": 0.07139931148228162,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "tx_00": {
+  "held": [
+   0.1738604124209856,
+   0.15403986848001272,
+   0.13147365018256724
+  ],
+  "parameters": 4707
+ },
+ "tx_01": {
+  "held": [
+   0.056794754710370994,
+   0.05665878325397891,
+   0.05563096633385664
+  ],
+  "parameters": 4707
+ },
+ "tx_10": {
+  "held": [
+   0.17386041864499716,
+   0.12889072895377143,
+   0.12309856621664407
+  ],
+  "parameters": 13523
+ },
+ "tx_11": {
+  "held": [
+   0.05679475380980768,
+   0.06196541372161986,
+   0.05890156478225871
+  ],
+  "parameters": 13523
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "SSS sphere": {
+  "arms": [
+   "F1111",
+   "F1101",
+   "F1011",
+   "F1001"
+  ],
+  "bands": {
+   "low": {
+    "relative_l1": 0.0,
+    "signed_bias": 0.0
+   },
+   "event3": {
+    "relative_l1": 0.0033699048836238047,
+    "signed_bias": 0.00020115282337243115
+   },
+   "tail": {
+    "relative_l1": 0.0,
+    "signed_bias": 0.0
+   },
+   "high": {
+    "relative_l1": 0.0014878890477870521,
+    "signed_bias": 8.881361564437392e-05
+   },
+   "full": {
+    "relative_l1": 0.0005755999012802162,
+    "signed_bias": 3.435810894121874e-05
+   }
+  }
+ },
+ "SSS Box B base": {
+  "arms": [
+   "F1111",
+   "F1101",
+   "F1011",
+   "F1001"
+  ],
+  "bands": {
+   "low": {
+    "relative_l1": 0.0,
+    "signed_bias": 0.0
+   },
+   "event3": {
+    "relative_l1": 0.0038580309244759764,
+    "signed_bias": 0.0029552564262563846
+   },
+   "tail": {
+    "relative_l1": 0.0,
+    "signed_bias": 0.0
+   },
+   "high": {
+    "relative_l1": 0.0016092242481463507,
+    "signed_bias": 0.0012326674437657848
+   },
+   "full": {
+    "relative_l1": 0.0006803052808389712,
+    "signed_bias": 0.0005211129901563385
+   }
+  }
+ },
+ "E2 sharp reflection": {
+  "arms": [
+   "F1110",
+   "F1100",
+   "F1010",
+   "F1000"
+  ],
+  "bands": {
+   "low": {
+    "relative_l1": 0.0,
+    "signed_bias": 0.0
+   },
+   "event3": {
+    "relative_l1": 0.013454669233869182,
+    "signed_bias": -0.01314314265898225
+   },
+   "tail": {
+    "relative_l1": 0.0,
+    "signed_bias": 0.0
+   },
+   "high": {
+    "relative_l1": 0.007126140248023024,
+    "signed_bias": -0.006961142747099659
+   },
+   "full": {
+    "relative_l1": 0.005164278025391123,
+    "signed_bias": -0.005044704877995288
+   }
+  }
+ },
+ "LR3 contact proxy": {
+  "arms": [
+   "F1110",
+   "F1100",
+   "F1010",
+   "F1000"
+  ],
+  "bands": {
+   "low": {
+    "relative_l1": 0.0,
+    "signed_bias": 0.0
+   },
+   "event3": {
+    "relative_l1": 0.05023140356855679,
+    "signed_bias": -0.03844943934717601
+   },
+   "tail": {
+    "relative_l1": 0.0,
+    "signed_bias": 0.0
+   },
+   "high": {
+    "relative_l1": 0.011295956087773538,
+    "signed_bias": -0.00864644639262273
+   },
+   "full": {
+    "relative_l1": 0.007718380432967745,
+    "signed_bias": -0.005908005353078481
+   }
+  }
+ }
+}

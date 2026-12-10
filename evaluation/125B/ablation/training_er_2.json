@@ -1,0 +1,128 @@
+{
+ "work": "er",
+ "seed": 2,
+ "steps_each_stage": 240,
+ "train_cases": 12,
+ "held_cases": 4,
+ "prepared_seconds": 3.536160800009384,
+ "sender_fit_seconds": 5.295697499997914,
+ "delivery_cache_seconds": 1.6147568999876967,
+ "receiver_fit_seconds": 1.8048383000132162,
+ "rx_0000": {
+  "held": [
+   {
+    "coarse": 0.10453937894381132,
+    "spatial": null
+   },
+   {
+    "coarse": 0.0735409386016897,
+    "spatial": null
+   },
+   {
+    "coarse": 0.0677347656147861,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "rx_0110": {
+  "held": [
+   {
+    "coarse": 0.07916078000787466,
+    "spatial": null
+   },
+   {
+    "coarse": 0.07978184270817934,
+    "spatial": null
+   },
+   {
+    "coarse": 0.0712003065025514,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "rx_1010": {
+  "held": [
+   {
+    "coarse": 0.06325176522096831,
+    "spatial": null
+   },
+   {
+    "coarse": 0.061100086531879406,
+    "spatial": null
+   },
+   {
+    "coarse": 0.0538239995788089,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "rx_1100": {
+  "held": [
+   {
+    "coarse": 0.12705717266540978,
+    "spatial": null
+   },
+   {
+    "coarse": 0.10772709424521765,
+    "spatial": null
+   },
+   {
+    "coarse": 0.09915494856622138,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "rx_1110": {
+  "held": [
+   {
+    "coarse": 0.07896809707753902,
+    "spatial": null
+   },
+   {
+    "coarse": 0.08192042979290874,
+    "spatial": null
+   },
+   {
+    "coarse": 0.07237765845870066,
+    "spatial": null
+   }
+  ],
+  "parameters": 4707
+ },
+ "tx_00": {
+  "held": [
+   0.1780986767686592,
+   0.13876719439043375,
+   0.13526230456480023
+  ],
+  "parameters": 4707
+ },
+ "tx_01": {
+  "held": [
+   0.05628966993142391,
+   0.056088016096830326,
+   0.05602261463080993
+  ],
+  "parameters": 4707
+ },
+ "tx_10": {
+  "held": [
+   0.1780986752339714,
+   0.13332244368615787,
+   0.12372367545351703
+  ],
+  "parameters": 13523
+ },
+ "tx_11": {
+  "held": [
+   0.05628966833012641,
+   0.06071878536101837,
+   0.06038993875023532
+  ],
+  "parameters": 13523
+ }
+}
