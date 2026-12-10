@@ -1,0 +1,32 @@
+{
+  "batch": "WL118K-S",
+  "lineage": "suffix control of WL118K (smooth-shading control); WL118K protocol, estimator, precision and decision rules unchanged",
+  "server": "LabServer69 (same RTX 3090 as WL118K; flat baseline banks reused from ~/rest_mis118k/results/opaque)",
+  "scene": {
+    "owner_smooth_procedure": "Owner 2026-12-10 00:18 (LabServer69 shell history): sed s/name=\"face_normals\" value=\"true\"/name=\"face_normals\" value=\"false\"/g scene_bmw118b.xml > scene_bmw118b_smooth.xml (original, with glass). PLY files carry no normals, so Mitsuba computes vertex normals from shared vertices.",
+    "control": "smooth + no-glass = the same face_normals substitution applied to the WL118K opaque XML; cross-checked as byte-identical to the WL118K no-glass rule applied to the owner smooth XML. Meshes byte-identical, cameras and emitter shared.",
+    "path": "~/bmw27_scenes/scene_v2_noglass_smooth/scene_bmw27_noglass_smooth.xml"
+  },
+  "unchanged": "camera118k Balance MIS estimator and event ownership, native layout slot = parent x 64 + bin, 512-proposal Balance MIS probe tables (launch 4, accepted-count denominator), 4 x 4 crossed 128-spp readouts, reference ladder 128/384/1024 spp x 4 replicas with the WL118K stop rule, 640x360 cameras 00/02/03, scales 1/4/16, qualification <=10% per SE term and <=8% half energy, supported residual rule.",
+  "seeds": {
+    "tables": "1973000000 + replica",
+    "references": "1971000000 + 10000 * view + 100 * replica + tier",
+    "readouts": "1974000000 + 10000 * view + replica",
+    "region_prefix": "1966000100 + view (identical to the WL118K opaque prefix, so first-hit shape masks are paired by construction; asserted equal to the flat masks)",
+    "readout_identity": "1967000000 (WL118K value)"
+  },
+  "regions": "full; Cam02 fender_parent_16682 / fender_slot_1067650 from the WL118K original screen masks; WL118K region_audit shape masks (painted_car_shell, wheel_rims, tyres, wheel_assembly, floor, rear_diffuser_exhaust, rear_lamps, opaque_headlight_reflectors). native_back_clamp depends on shading normals and is evaluated with each scene's own mask: descriptive, not paired.",
+  "delta_rules": {
+    "scope": "region/scale pairs where both flat and smooth are qualified (WL118K rule)",
+    "U": "sum of the six normalized SE terms (reference, table, readout of flat and of smooth)",
+    "split_halves": "Delta_A uses reference replicas 0-1, tables 0-1, readouts 0-1 of both scenes; Delta_B uses 2-3",
+    "supported_change": "|Delta rel L1| > 2U and sign(Delta_A) = sign(Delta_B) = sign(Delta)",
+    "material_reduction": "supported change with Delta <= -0.25 x flat rel L1",
+    "no_resolvable_change": "|Delta rel L1| <= U",
+    "otherwise": "unresolved",
+    "signed_bias": "supported if |Delta bias| > 2 sqrt(SEe_flat^2 + SEe_smooth^2); SEe from replica energy totals (reference var/4 + table-mean var/4 + readout-mean var/4)",
+    "descriptive": "energy-matched rel L1 (native HIGH scaled to physical HIGH energy) and its delta, residual status change"
+  },
+  "resource": "Same maximum: 1024 spp x 4 reference replicas per view; 4 tables x 512 proposals per slot.",
+  "not_changed": "No generator, representation, patch/bin resolution, material (beyond the WL118K no-glass rule), exposure or metric change."
+}
