@@ -8,12 +8,16 @@ The approved research milestone is **GM1** (below), with ECRO as the learned-glo
 
 ### Functional Spatial Refinement (LR3)
 
-WL124 completed the isolated CAR-16 replacement comparison on the LR3 lineage. FSR9 remains a research-only compressed HIGH readout. The tested learned decoders did not satisfy the complete replacement criteria. See [Worklog 124](worklogs/124_WORKLOG_FUNCTIONAL_SPATIAL_REFINEMENT.md) for the evidence and [reviewer packet](../evaluation/124/index.html) for comparisons. Implicit Boundary-based Functional Transport remains reserved for an owner decision.
+WL124 completed the isolated CAR-16 replacement comparison on the LR3 lineage. FSR9 remains a research-only compressed HIGH readout. The tested learned decoders did not satisfy the complete replacement criteria. See [Worklog 124](worklogs/124_WORKLOG_FUNCTIONAL_SPATIAL_REFINEMENT.md) for the evidence and [reviewer packet](../evaluation/124/index.html) for comparisons.
 
 ### Implicit Boundary-based Functional Transport (LR3)
 
 WL125 completed a geometry-conditioned boundary experiment on the LR3 lineage. The measured optical and learned SSS paths support positive functional communication as an implemented research candidate. The tested one-plane family missed the combined fidelity and practical replacement criteria. The architecture remains experimental. [Worklog 125](worklogs/125_WORKLOG_IMPLICIT_BOUNDARY_FUNCTIONAL_TRANSPORT.md) · [Reviewer package](../evaluation/125/index.html)
 
+
+### Resolution-preserving Functional Transport Compression (LR3)
+
+The local transport interface keeps the original 64 incident and outgoing addresses. Functional blocks are an experimental sender representation under the existing coupling, receiver, and global contracts. Candidate status and decision evidence are recorded in [Worklog 125A](worklogs/125A_WORKLOG_RESOLUTION_PRESERVING_FUNCTIONAL_TRANSPORT_COMPRESSION.md) and its [reviewer package](../evaluation/125A/index.html).
 
 ### Deferred validation — not a milestone or authorised batch
 

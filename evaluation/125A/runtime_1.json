@@ -1,0 +1,1211 @@
+{
+ "seed": 1,
+ "res": 256,
+ "spp": 64,
+ "repeats": 5,
+ "arms": {
+  "historical": {
+   "light": {
+    "source_encoding": {
+     "median_s": 0.0029497000068658963,
+     "min_s": 0.00282320000405889,
+     "max_s": 0.0030353999900398776
+    },
+    "operator_apply": {
+     "median_s": 0.0002401000092504546,
+     "min_s": 0.000225499999942258,
+     "max_s": 0.00027040000713896006
+    },
+    "C_G": {
+     "median_s": 9.48999950196594e-05,
+     "min_s": 8.889999298844486e-05,
+     "max_s": 0.0003536000003805384
+    },
+    "receiver": {
+     "median_s": 6.680001388303936e-05,
+     "min_s": 5.780000356025994e-05,
+     "max_s": 7.520000508520752e-05
+    },
+    "native_global": {
+     "median_s": 0.00015579999308101833,
+     "min_s": 0.00015279999934136868,
+     "max_s": 0.00016419999883510172
+    },
+    "decode_high": {
+     "median_s": 0.011053700000047684,
+     "min_s": 0.010153900002478622,
+     "max_s": 0.013039000012213364
+    },
+    "complete_camera": {
+     "median_s": 0.07019240000227,
+     "min_s": 0.06945909999194555,
+     "max_s": 0.07246530000702478
+    },
+    "light_update_to_frame": {
+     "median_s": 0.08485949999885634,
+     "min_s": 0.083262600004673,
+     "max_s": 0.08944619999965653
+    },
+    "HIGH_camera_lookup": {
+     "median_s": 0.00036890000046696514,
+     "min_s": 0.00036610000825021416,
+     "max_s": 0.009139000001596287
+    }
+   },
+   "edit": {
+    "geometry_original_including_native_heads": {
+     "median_s": 0.31119249999755993,
+     "min_s": 0.30693750000500586,
+     "max_s": 0.3159038000012515
+    },
+    "native_factor_generation": {
+     "median_s": 0.01938769999833312,
+     "min_s": 0.01918889999797102,
+     "max_s": 0.02650069999799598
+    },
+    "source_encoding": {
+     "median_s": 0.0029898000066168606,
+     "min_s": 0.00295580000965856,
+     "max_s": 0.003177000005962327
+    },
+    "operator_apply": {
+     "median_s": 0.0002356000040890649,
+     "min_s": 0.0001917000045068562,
+     "max_s": 0.0002442999975755811
+    },
+    "C_G": {
+     "median_s": 9.370000043418258e-05,
+     "min_s": 8.120000711642206e-05,
+     "max_s": 0.0001007999962894246
+    },
+    "receiver": {
+     "median_s": 7.090000144671649e-05,
+     "min_s": 6.880000000819564e-05,
+     "max_s": 7.189999450929463e-05
+    },
+    "native_global": {
+     "median_s": 0.00020119998953305185,
+     "min_s": 0.00019180000526830554,
+     "max_s": 0.00022119999630376697
+    },
+    "decode_high": {
+     "median_s": 0.010133300005691126,
+     "min_s": 0.008323800007929094,
+     "max_s": 0.010493699999642558
+    },
+    "complete_camera": {
+     "median_s": 1.4049391000007745,
+     "min_s": 1.3756403000006685,
+     "max_s": 1.4480405000067549
+    },
+    "geometry_edit_to_frame": {
+     "median_s": 1.7310237000056077,
+     "min_s": 1.6968706999905407,
+     "max_s": 1.7714007000031415
+    }
+   },
+   "runs": [
+    {
+     "start": {
+      "device_used": 2480472064,
+      "device_total": 17094475776,
+      "system_used": 26181099520,
+      "torch_allocated": 333479424,
+      "torch_reserved": 379584512
+     },
+     "end": {
+      "device_used": 2967011328,
+      "device_total": 17094475776,
+      "system_used": 26181578752,
+      "torch_allocated": 364029952,
+      "torch_reserved": 866123776
+     },
+     "sampled_device_peak": 2967011328,
+     "torch_peak": 828603392,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5292752896,
+      "device_total": 17094475776,
+      "system_used": 26195320832,
+      "torch_allocated": 407689216,
+      "torch_reserved": 3122659328
+     },
+     "end": {
+      "device_used": 5292752896,
+      "device_total": 17094475776,
+      "system_used": 26196369408,
+      "torch_allocated": 364029952,
+      "torch_reserved": 3122659328
+     },
+     "sampled_device_peak": 5292752896,
+     "torch_peak": 858598400,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5993201664,
+      "device_total": 17094475776,
+      "system_used": 26241060864,
+      "torch_allocated": 378170880,
+      "torch_reserved": 3789553664
+     },
+     "end": {
+      "device_used": 5993201664,
+      "device_total": 17094475776,
+      "system_used": 26241925120,
+      "torch_allocated": 378726400,
+      "torch_reserved": 3789553664
+     },
+     "sampled_device_peak": 5993201664,
+     "torch_peak": 873294848,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5961744384,
+      "device_total": 17094475776,
+      "system_used": 26152992768,
+      "torch_allocated": 422385664,
+      "torch_reserved": 3791650816
+     },
+     "end": {
+      "device_used": 5961744384,
+      "device_total": 17094475776,
+      "system_used": 26151129088,
+      "torch_allocated": 422941184,
+      "torch_reserved": 3791650816
+     },
+     "sampled_device_peak": 5961744384,
+     "torch_peak": 917050880,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5963841536,
+      "device_total": 17094475776,
+      "system_used": 26157473792,
+      "torch_allocated": 468822016,
+      "torch_reserved": 3791650816
+     },
+     "end": {
+      "device_used": 5963841536,
+      "device_total": 17094475776,
+      "system_used": 26157965312,
+      "torch_allocated": 393422848,
+      "torch_reserved": 3791650816
+     },
+     "sampled_device_peak": 5963841536,
+     "torch_peak": 887991296,
+     "samples": 2
+    }
+   ],
+   "storage": {
+    "accounted_resident": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 0,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "child_rgbs": 14389248,
+     "native_receiver_c": 15605760,
+     "native_global_PQ": 11704320,
+     "native_dense_decoder": 249692160,
+     "sender_payload": 15605760
+    },
+    "logical_payload_bytes": 353116640,
+    "isolated_operator_bytes": 31211520,
+    "notes": "Enumerated patch/operator/decoder storage. Device samples include renderer and allocator state."
+   },
+   "dense_control": null
+  },
+  "rank16": {
+   "light": {
+    "source_encoding": {
+     "median_s": 0.0028691000043181702,
+     "min_s": 0.0027605999930528924,
+     "max_s": 0.0030667000100947917
+    },
+    "operator_apply": {
+     "median_s": 0.00024670000129844993,
+     "min_s": 0.00024169999232981354,
+     "max_s": 0.000287600007141009
+    },
+    "C_G": {
+     "median_s": 9.970000246539712e-05,
+     "min_s": 9.370000043418258e-05,
+     "max_s": 0.0004661999992094934
+    },
+    "receiver": {
+     "median_s": 9.129999671131372e-05,
+     "min_s": 8.440000237897038e-05,
+     "max_s": 0.0001100999943446368
+    },
+    "native_global": {
+     "median_s": 0.0001598999951966107,
+     "min_s": 0.00015659999917261302,
+     "max_s": 0.0002899999963119626
+    },
+    "decode_high": {
+     "median_s": 0.010882699993089773,
+     "min_s": 0.010607699994579889,
+     "max_s": 0.01676670000597369
+    },
+    "complete_camera": {
+     "median_s": 0.07102360000135377,
+     "min_s": 0.07012650000979193,
+     "max_s": 0.07139089998963755
+    },
+    "light_update_to_frame": {
+     "median_s": 0.08524620000389405,
+     "min_s": 0.0846566999971401,
+     "max_s": 0.09236759999475908
+    },
+    "HIGH_camera_lookup": {
+     "median_s": 0.000367300002835691,
+     "min_s": 0.00036130000080447644,
+     "max_s": 0.00037820001307409257
+    }
+   },
+   "edit": {
+    "geometry_original_including_native_heads": {
+     "median_s": 0.3167232999985572,
+     "min_s": 0.30942820000927895,
+     "max_s": 0.34384200000204146
+    },
+    "native_factor_generation": {
+     "median_s": 0.019552400000975467,
+     "min_s": 0.019359500001883134,
+     "max_s": 0.045964499993715435
+    },
+    "candidate_generation": {
+     "median_s": 0.0005301000055624172,
+     "min_s": 0.0005151999939698726,
+     "max_s": 0.0005510000046342611
+    },
+    "source_encoding": {
+     "median_s": 0.0029746999935014173,
+     "min_s": 0.0029489000007743016,
+     "max_s": 0.0030011000053491443
+    },
+    "operator_apply": {
+     "median_s": 0.00020969999604858458,
+     "min_s": 0.00020680000307038426,
+     "max_s": 0.00024679998750798404
+    },
+    "C_G": {
+     "median_s": 0.00010570000449661165,
+     "min_s": 9.770000178832561e-05,
+     "max_s": 0.00011629999789875001
+    },
+    "receiver": {
+     "median_s": 0.0001066999975591898,
+     "min_s": 0.00010229999315924942,
+     "max_s": 0.00011049999739043415
+    },
+    "native_global": {
+     "median_s": 0.00020460000087041408,
+     "min_s": 0.00019669999892357737,
+     "max_s": 0.0002482999989297241
+    },
+    "decode_high": {
+     "median_s": 0.010438600002089515,
+     "min_s": 0.009787000002688728,
+     "max_s": 0.011661899989121594
+    },
+    "complete_camera": {
+     "median_s": 1.402478500007419,
+     "min_s": 1.3914203000022098,
+     "max_s": 1.4278400000039255
+    },
+    "geometry_edit_to_frame": {
+     "median_s": 1.7362296000064816,
+     "min_s": 1.7236460999993142,
+     "max_s": 1.772932399995625
+    }
+   },
+   "runs": [
+    {
+     "start": {
+      "device_used": 2545483776,
+      "device_total": 17094475776,
+      "system_used": 26198163456,
+      "torch_allocated": 349085184,
+      "torch_reserved": 404750336
+     },
+     "end": {
+      "device_used": 3115909120,
+      "device_total": 17094475776,
+      "system_used": 26201247744,
+      "torch_allocated": 379635712,
+      "torch_reserved": 941621248
+     },
+     "sampled_device_peak": 3115909120,
+     "torch_peak": 844209152,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5154340864,
+      "device_total": 17094475776,
+      "system_used": 26214850560,
+      "torch_allocated": 424272896,
+      "torch_reserved": 2946498560
+     },
+     "end": {
+      "device_used": 5154340864,
+      "device_total": 17094475776,
+      "system_used": 26215469056,
+      "torch_allocated": 379635712,
+      "torch_reserved": 2946498560
+     },
+     "sampled_device_peak": 5154340864,
+     "torch_peak": 874204160,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5122883584,
+      "device_total": 17094475776,
+      "system_used": 26222338048,
+      "torch_allocated": 423850496,
+      "torch_reserved": 2946498560
+     },
+     "end": {
+      "device_used": 5122883584,
+      "device_total": 17094475776,
+      "system_used": 26222825472,
+      "torch_allocated": 379635712,
+      "torch_reserved": 2946498560
+     },
+     "sampled_device_peak": 5122883584,
+     "torch_peak": 874204160,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5789777920,
+      "device_total": 17094475776,
+      "system_used": 26230480896,
+      "torch_allocated": 393776640,
+      "torch_reserved": 3613392896
+     },
+     "end": {
+      "device_used": 5789777920,
+      "device_total": 17094475776,
+      "system_used": 26230968320,
+      "torch_allocated": 394332160,
+      "torch_reserved": 3613392896
+     },
+     "sampled_device_peak": 5789777920,
+     "torch_peak": 888900608,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5825429504,
+      "device_total": 17094475776,
+      "system_used": 26242211840,
+      "torch_allocated": 408473088,
+      "torch_reserved": 3615490048
+     },
+     "end": {
+      "device_used": 5825429504,
+      "device_total": 17094475776,
+      "system_used": 26227814400,
+      "torch_allocated": 409028608,
+      "torch_reserved": 3615490048
+     },
+     "sampled_device_peak": 5825429504,
+     "torch_peak": 903597056,
+     "samples": 2
+    }
+   ],
+   "storage": {
+    "accounted_resident": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 0,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "child_rgbs": 14389248,
+     "native_receiver_c": 15605760,
+     "native_global_PQ": 11704320,
+     "native_dense_decoder": 249692160,
+     "sender_payload": 31211520,
+     "candidate_network_and_buffers": 831748
+    },
+    "logical_payload_bytes": 369554148,
+    "isolated_operator_bytes": 31211520,
+    "notes": "Enumerated patch/operator/decoder storage. Device samples include renderer and allocator state."
+   },
+   "dense_control": null
+  },
+  "B4": {
+   "light": {
+    "source_encoding": {
+     "median_s": 0.0029993000061949715,
+     "min_s": 0.0029408999980660155,
+     "max_s": 0.003254100010963157
+    },
+    "operator_apply": {
+     "median_s": 0.0001829999964684248,
+     "min_s": 0.0001610000035725534,
+     "max_s": 0.00025830000231508166
+    },
+    "C_G": {
+     "median_s": 0.0001348999940091744,
+     "min_s": 0.00011019999510608613,
+     "max_s": 0.00020059999951627105
+    },
+    "receiver": {
+     "median_s": 0.00018319999799132347,
+     "min_s": 0.0001357000001007691,
+     "max_s": 0.0003836999967461452
+    },
+    "native_global": {
+     "median_s": 0.00024110000231303275,
+     "min_s": 0.00015150000399444252,
+     "max_s": 0.00042010001197922975
+    },
+    "decode_high": {
+     "median_s": 0.010976899997331202,
+     "min_s": 0.010470099994563498,
+     "max_s": 0.016740999999456108
+    },
+    "complete_camera": {
+     "median_s": 0.07045169999764767,
+     "min_s": 0.06923320000350941,
+     "max_s": 0.07159230000979733
+    },
+    "light_update_to_frame": {
+     "median_s": 0.08543819999613333,
+     "min_s": 0.08437120000598952,
+     "max_s": 0.0924486000003526
+    },
+    "HIGH_camera_lookup": {
+     "median_s": 0.0003769999893847853,
+     "min_s": 0.00036279999767430127,
+     "max_s": 0.0004262000002199784
+    }
+   },
+   "edit": {
+    "geometry_original_including_native_heads": {
+     "median_s": 0.3163312999968184,
+     "min_s": 0.30945230000361335,
+     "max_s": 0.3264273999957368
+    },
+    "native_factor_generation": {
+     "median_s": 0.019342300001881085,
+     "min_s": 0.019257899999502115,
+     "max_s": 0.04679310000210535
+    },
+    "candidate_generation": {
+     "median_s": 0.002659599995240569,
+     "min_s": 0.0026005999970948324,
+     "max_s": 0.0028812999953515828
+    },
+    "source_encoding": {
+     "median_s": 0.003046300000278279,
+     "min_s": 0.0029938999941805378,
+     "max_s": 0.00307579999207519
+    },
+    "operator_apply": {
+     "median_s": 0.00014859999646432698,
+     "min_s": 0.00013040000339969993,
+     "max_s": 0.00017179999849759042
+    },
+    "C_G": {
+     "median_s": 9.729999874252826e-05,
+     "min_s": 9.429999045096338e-05,
+     "max_s": 0.0001568000006955117
+    },
+    "receiver": {
+     "median_s": 0.00012709999282378703,
+     "min_s": 0.00012299999070819467,
+     "max_s": 0.0008067000017035753
+    },
+    "native_global": {
+     "median_s": 0.00021270000434014946,
+     "min_s": 0.00018829999316949397,
+     "max_s": 0.000367300002835691
+    },
+    "decode_high": {
+     "median_s": 0.010467699990840629,
+     "min_s": 0.01005569999688305,
+     "max_s": 0.011076199996750802
+    },
+    "complete_camera": {
+     "median_s": 1.4028026000014506,
+     "min_s": 1.3688027000025613,
+     "max_s": 1.7318918999953894
+    },
+    "geometry_edit_to_frame": {
+     "median_s": 1.7415655000077095,
+     "min_s": 1.69625970000925,
+     "max_s": 2.076026800001273
+    }
+   },
+   "runs": [
+    {
+     "start": {
+      "device_used": 2520317952,
+      "device_total": 17094475776,
+      "system_used": 26280255488,
+      "torch_allocated": 333804544,
+      "torch_reserved": 406847488
+     },
+     "end": {
+      "device_used": 3073966080,
+      "device_total": 17094475776,
+      "system_used": 26280615936,
+      "torch_allocated": 364355072,
+      "torch_reserved": 926941184
+     },
+     "sampled_device_peak": 3073966080,
+     "torch_peak": 828928512,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5110300672,
+      "device_total": 17094475776,
+      "system_used": 26355023872,
+      "torch_allocated": 408014336,
+      "torch_reserved": 2929721344
+     },
+     "end": {
+      "device_used": 5110300672,
+      "device_total": 17094475776,
+      "system_used": 26355609600,
+      "torch_allocated": 364355072,
+      "torch_reserved": 2929721344
+     },
+     "sampled_device_peak": 5110300672,
+     "torch_peak": 858923520,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5779292160,
+      "device_total": 17094475776,
+      "system_used": 26474020864,
+      "torch_allocated": 378496000,
+      "torch_reserved": 3598712832
+     },
+     "end": {
+      "device_used": 5779292160,
+      "device_total": 17094475776,
+      "system_used": 26471936000,
+      "torch_allocated": 379051520,
+      "torch_reserved": 3598712832
+     },
+     "sampled_device_peak": 5779292160,
+     "torch_peak": 873619968,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5781389312,
+      "device_total": 17094475776,
+      "system_used": 27362660352,
+      "torch_allocated": 422710784,
+      "torch_reserved": 3598712832
+     },
+     "end": {
+      "device_used": 5781389312,
+      "device_total": 17094475776,
+      "system_used": 27408805888,
+      "torch_allocated": 423266304,
+      "torch_reserved": 3598712832
+     },
+     "sampled_device_peak": 5781389312,
+     "torch_peak": 917376000,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5781389312,
+      "device_total": 17094475776,
+      "system_used": 26368884736,
+      "torch_allocated": 467615744,
+      "torch_reserved": 3598712832
+     },
+     "end": {
+      "device_used": 5781389312,
+      "device_total": 17094475776,
+      "system_used": 26368020480,
+      "torch_allocated": 393747968,
+      "torch_reserved": 3598712832
+     },
+     "sampled_device_peak": 5781389312,
+     "torch_peak": 888316416,
+     "samples": 2
+    }
+   ],
+   "storage": {
+    "accounted_resident": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 0,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "child_rgbs": 14389248,
+     "native_receiver_c": 15605760,
+     "native_global_PQ": 11704320,
+     "native_dense_decoder": 249692160,
+     "sender_payload": 15930880,
+     "candidate_network_and_buffers": 34704,
+     "packed_mask_bank": 11776,
+     "compiled_storage_address_maps": 512
+    },
+    "logical_payload_bytes": 353488752,
+    "isolated_operator_bytes": 15930880,
+    "notes": "Enumerated patch/operator/decoder storage. Device samples include renderer and allocator state."
+   },
+   "dense_control": {
+    "dense_expansion": {
+     "median_s": 0.0022056000016164035,
+     "min_s": 0.0022009999956935644,
+     "max_s": 0.0022394999978132546
+    },
+    "dense_only_application": {
+     "median_s": 0.000460899987956509,
+     "min_s": 0.00044809999235440046,
+     "max_s": 0.0004658999969251454
+    },
+    "dense_materialized_bytes": {
+     "median_s": 62423040,
+     "min_s": 62423040,
+     "max_s": 62423040
+    }
+   }
+  },
+  "B7": {
+   "light": {
+    "source_encoding": {
+     "median_s": 0.0029683000029763207,
+     "min_s": 0.0029272999963723123,
+     "max_s": 0.003862099998514168
+    },
+    "operator_apply": {
+     "median_s": 0.00018509999790694565,
+     "min_s": 0.00016569999570492655,
+     "max_s": 0.00019380000594537705
+    },
+    "C_G": {
+     "median_s": 0.00011140000424347818,
+     "min_s": 0.00010639999527484179,
+     "max_s": 0.00011870000162161887
+    },
+    "receiver": {
+     "median_s": 0.00013559999933931977,
+     "min_s": 0.00013380000018514693,
+     "max_s": 0.0004335999983595684
+    },
+    "native_global": {
+     "median_s": 0.00017020000086631626,
+     "min_s": 0.00016549999418202788,
+     "max_s": 0.0001756999990902841
+    },
+    "decode_high": {
+     "median_s": 0.010947999995551072,
+     "min_s": 0.010775899994769134,
+     "max_s": 0.016002099990146235
+    },
+    "complete_camera": {
+     "median_s": 0.07150720000208821,
+     "min_s": 0.06997630000114441,
+     "max_s": 0.07215600000927225
+    },
+    "light_update_to_frame": {
+     "median_s": 0.08672479999950156,
+     "min_s": 0.0844236999982968,
+     "max_s": 0.09063399999286048
+    },
+    "HIGH_camera_lookup": {
+     "median_s": 0.000375000003259629,
+     "min_s": 0.00036859999818261713,
+     "max_s": 0.00039539999852422625
+    }
+   },
+   "edit": {
+    "geometry_original_including_native_heads": {
+     "median_s": 0.31185009999899194,
+     "min_s": 0.30060680001042783,
+     "max_s": 0.34432070000912063
+    },
+    "native_factor_generation": {
+     "median_s": 0.01948410000477452,
+     "min_s": 0.019382800004677847,
+     "max_s": 0.04631150000204798
+    },
+    "candidate_generation": {
+     "median_s": 0.0026772999990498647,
+     "min_s": 0.002578600004198961,
+     "max_s": 0.002785699995001778
+    },
+    "source_encoding": {
+     "median_s": 0.0030775000050198287,
+     "min_s": 0.0029673999961232767,
+     "max_s": 0.003118900000117719
+    },
+    "operator_apply": {
+     "median_s": 0.00015069999790284783,
+     "min_s": 0.00012650000280700624,
+     "max_s": 0.0001571000029798597
+    },
+    "C_G": {
+     "median_s": 0.00010350000229664147,
+     "min_s": 0.00010089999705087394,
+     "max_s": 0.000668499997118488
+    },
+    "receiver": {
+     "median_s": 0.00011360000644344836,
+     "min_s": 0.00011079999967478216,
+     "max_s": 0.00012379999679978937
+    },
+    "native_global": {
+     "median_s": 0.00019639999663922936,
+     "min_s": 0.00019540000357665122,
+     "max_s": 0.00021040000137872994
+    },
+    "decode_high": {
+     "median_s": 0.010004399999161251,
+     "min_s": 0.009677299996837974,
+     "max_s": 0.011632099995040335
+    },
+    "complete_camera": {
+     "median_s": 1.396136800001841,
+     "min_s": 1.387738099991111,
+     "max_s": 1.412303899996914
+    },
+    "geometry_edit_to_frame": {
+     "median_s": 1.7269078000099398,
+     "min_s": 1.7061531000072137,
+     "max_s": 1.7605310000071768
+    }
+   },
+   "runs": [
+    {
+     "start": {
+      "device_used": 2759393280,
+      "device_total": 17094475776,
+      "system_used": 26441027584,
+      "torch_allocated": 424239616,
+      "torch_reserved": 641728512
+     },
+     "end": {
+      "device_used": 3279486976,
+      "device_total": 17094475776,
+      "system_used": 26443042816,
+      "torch_allocated": 455033856,
+      "torch_reserved": 1128267776
+     },
+     "sampled_device_peak": 3279486976,
+     "torch_peak": 919607296,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5320015872,
+      "device_total": 17094475776,
+      "system_used": 26406825984,
+      "torch_allocated": 498693120,
+      "torch_reserved": 3133145088
+     },
+     "end": {
+      "device_used": 5320015872,
+      "device_total": 17094475776,
+      "system_used": 26405732352,
+      "torch_allocated": 455033856,
+      "torch_reserved": 3133145088
+     },
+     "sampled_device_peak": 5320015872,
+     "torch_peak": 949846016,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5320015872,
+      "device_total": 17094475776,
+      "system_used": 26412265472,
+      "torch_allocated": 469174784,
+      "torch_reserved": 3133145088
+     },
+     "end": {
+      "device_used": 5320015872,
+      "device_total": 17094475776,
+      "system_used": 26412548096,
+      "torch_allocated": 469730304,
+      "torch_reserved": 3133145088
+     },
+     "sampled_device_peak": 5320015872,
+     "torch_peak": 964542464,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5320015872,
+      "device_total": 17094475776,
+      "system_used": 26417401856,
+      "torch_allocated": 513389568,
+      "torch_reserved": 3133145088
+     },
+     "end": {
+      "device_used": 5320015872,
+      "device_total": 17094475776,
+      "system_used": 26417356800,
+      "torch_allocated": 513701376,
+      "torch_reserved": 3133145088
+     },
+     "sampled_device_peak": 5320015872,
+     "torch_peak": 1008054784,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5991104512,
+      "device_total": 17094475776,
+      "system_used": 26439970816,
+      "torch_allocated": 558294528,
+      "torch_reserved": 3802136576
+     },
+     "end": {
+      "device_used": 5991104512,
+      "device_total": 17094475776,
+      "system_used": 26441170944,
+      "torch_allocated": 484426752,
+      "torch_reserved": 3802136576
+     },
+     "sampled_device_peak": 5991104512,
+     "torch_peak": 978995200,
+     "samples": 2
+    }
+   ],
+   "storage": {
+    "accounted_resident": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 0,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "child_rgbs": 14389248,
+     "native_receiver_c": 15605760,
+     "native_global_PQ": 11704320,
+     "native_dense_decoder": 249692160,
+     "sender_payload": 27635200,
+     "candidate_network_and_buffers": 35892,
+     "packed_mask_bank": 11776,
+     "compiled_storage_address_maps": 512
+    },
+    "logical_payload_bytes": 365194260,
+    "isolated_operator_bytes": 27635200,
+    "notes": "Enumerated patch/operator/decoder storage. Device samples include renderer and allocator state."
+   },
+   "dense_control": {
+    "dense_expansion": {
+     "median_s": 0.002337500001885928,
+     "min_s": 0.002273400008562021,
+     "max_s": 0.0024600000033387914
+    },
+    "dense_only_application": {
+     "median_s": 0.00046490000386256725,
+     "min_s": 0.0004604999994626269,
+     "max_s": 0.0004668000037781894
+    },
+    "dense_materialized_bytes": {
+     "median_s": 62423040,
+     "min_s": 62423040,
+     "max_s": 62423040
+    }
+   }
+  },
+  "smooth7": {
+   "light": {
+    "source_encoding": {
+     "median_s": 0.0028630000015255064,
+     "min_s": 0.002824099996360019,
+     "max_s": 0.0034127000108128414
+    },
+    "operator_apply": {
+     "median_s": 0.0001824999926611781,
+     "min_s": 0.00016569999570492655,
+     "max_s": 0.0002015000063693151
+    },
+    "C_G": {
+     "median_s": 0.00011369999265298247,
+     "min_s": 0.00010849999671336263,
+     "max_s": 0.00030679999326821417
+    },
+    "receiver": {
+     "median_s": 0.00013359999866224825,
+     "min_s": 0.00013259999104775488,
+     "max_s": 0.00013929999840911478
+    },
+    "native_global": {
+     "median_s": 0.00016710000636521727,
+     "min_s": 0.0001588000013725832,
+     "max_s": 0.00017810000281315297
+    },
+    "decode_high": {
+     "median_s": 0.010887099997489713,
+     "min_s": 0.010228899991489016,
+     "max_s": 0.01601339998887852
+    },
+    "complete_camera": {
+     "median_s": 0.06999960000393912,
+     "min_s": 0.0697647000051802,
+     "max_s": 0.072980800003279
+    },
+    "light_update_to_frame": {
+     "median_s": 0.08464590000221506,
+     "min_s": 0.08436330000404269,
+     "max_s": 0.09106120000069495
+    },
+    "HIGH_camera_lookup": {
+     "median_s": 0.0003842000005533919,
+     "min_s": 0.0003586000093491748,
+     "max_s": 0.0004307000053813681
+    }
+   },
+   "edit": {
+    "geometry_original_including_native_heads": {
+     "median_s": 0.3264233000081731,
+     "min_s": 0.31552279999596067,
+     "max_s": 0.33849549999285955
+    },
+    "native_factor_generation": {
+     "median_s": 0.02020260000426788,
+     "min_s": 0.01916920000803657,
+     "max_s": 0.04638850000628736
+    },
+    "candidate_generation": {
+     "median_s": 0.0025353000091854483,
+     "min_s": 0.002431500004604459,
+     "max_s": 0.00259580000420101
+    },
+    "source_encoding": {
+     "median_s": 0.0030731000006198883,
+     "min_s": 0.0029596000094898045,
+     "max_s": 0.0030780000088270754
+    },
+    "operator_apply": {
+     "median_s": 0.00013890000991523266,
+     "min_s": 0.00013600000238511711,
+     "max_s": 0.00015740000526420772
+    },
+    "C_G": {
+     "median_s": 0.00010039999324362725,
+     "min_s": 9.820000559557229e-05,
+     "max_s": 0.00010279999696649611
+    },
+    "receiver": {
+     "median_s": 0.00011300000187475234,
+     "min_s": 0.00010980000661220402,
+     "max_s": 0.00015079999866429716
+    },
+    "native_global": {
+     "median_s": 0.0001945000112755224,
+     "min_s": 0.00019309998606331646,
+     "max_s": 0.00022190000163391232
+    },
+    "decode_high": {
+     "median_s": 0.010545800003455952,
+     "min_s": 0.009685600001830608,
+     "max_s": 0.012153800009400584
+    },
+    "complete_camera": {
+     "median_s": 1.4213058000023011,
+     "min_s": 1.4076226000033785,
+     "max_s": 1.6126504000130808
+    },
+    "geometry_edit_to_frame": {
+     "median_s": 1.7674024000007194,
+     "min_s": 1.744027199994889,
+     "max_s": 1.9684187999955611
+    }
+   },
+   "runs": [
+    {
+     "start": {
+      "device_used": 2799239168,
+      "device_total": 17094475776,
+      "system_used": 26459504640,
+      "torch_allocated": 435943936,
+      "torch_reserved": 639631360
+     },
+     "end": {
+      "device_used": 3321430016,
+      "device_total": 17094475776,
+      "system_used": 26460442624,
+      "torch_allocated": 466738176,
+      "torch_reserved": 1128267776
+     },
+     "sampled_device_peak": 3321430016,
+     "torch_peak": 931311616,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5326307328,
+      "device_total": 17094475776,
+      "system_used": 26468143104,
+      "torch_allocated": 510397440,
+      "torch_reserved": 3133145088
+     },
+     "end": {
+      "device_used": 5326307328,
+      "device_total": 17094475776,
+      "system_used": 26468573184,
+      "torch_allocated": 466738176,
+      "torch_reserved": 3133145088
+     },
+     "sampled_device_peak": 5326307328,
+     "torch_peak": 961550336,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5328404480,
+      "device_total": 17094475776,
+      "system_used": 26561089536,
+      "torch_allocated": 481257472,
+      "torch_reserved": 3133145088
+     },
+     "end": {
+      "device_used": 5328404480,
+      "device_total": 17094475776,
+      "system_used": 26578448384,
+      "torch_allocated": 482121728,
+      "torch_reserved": 3133145088
+     },
+     "sampled_device_peak": 5328404480,
+     "torch_peak": 976933888,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 6028853248,
+      "device_total": 17094475776,
+      "system_used": 26894086144,
+      "torch_allocated": 525780992,
+      "torch_reserved": 3800039424
+     },
+     "end": {
+      "device_used": 6028853248,
+      "device_total": 17094475776,
+      "system_used": 26977128448,
+      "torch_allocated": 525784064,
+      "torch_reserved": 3800039424
+     },
+     "sampled_device_peak": 6028853248,
+     "torch_peak": 1020904960,
+     "samples": 2
+    },
+    {
+     "start": {
+      "device_used": 5997395968,
+      "device_total": 17094475776,
+      "system_used": 27797479424,
+      "torch_allocated": 570604032,
+      "torch_reserved": 3802136576
+     },
+     "end": {
+      "device_used": 5997395968,
+      "device_total": 17094475776,
+      "system_used": 27813593088,
+      "torch_allocated": 496265728,
+      "torch_reserved": 3802136576
+     },
+     "sampled_device_peak": 5997395968,
+     "torch_peak": 990834176,
+     "samples": 2
+    }
+   ],
+   "storage": {
+    "accounted_resident": {
+     "relation_rays": 10403840,
+     "source": 975360,
+     "patch_geom": 111760,
+     "shared_factors": 0,
+     "relation_layout": 14259560,
+     "parent_decoder_descriptors": 243840,
+     "shared_network": 3296736,
+     "device_patch_metadata": 15240,
+     "readout_patch_indices": 10160,
+     "dense_rgbs": 15605760,
+     "blend_and_address": 162560,
+     "active_blend_values": 4684,
+     "original_child_descriptors": 374720,
+     "generator_inputs": 655172,
+     "child_rgbs": 14389248,
+     "native_receiver_c": 15605760,
+     "native_global_PQ": 11704320,
+     "native_dense_decoder": 249692160,
+     "sender_payload": 27635200,
+     "candidate_network_and_buffers": 32856,
+     "packed_mask_bank": 11776,
+     "compiled_storage_address_maps": 512
+    },
+    "logical_payload_bytes": 365191224,
+    "isolated_operator_bytes": 27635200,
+    "notes": "Enumerated patch/operator/decoder storage. Device samples include renderer and allocator state."
+   },
+   "dense_control": {
+    "dense_expansion": {
+     "median_s": 0.0022224999993341044,
+     "min_s": 0.0021880000131204724,
+     "max_s": 0.0022871999972267076
+    },
+    "dense_only_application": {
+     "median_s": 0.0004533000028459355,
+     "min_s": 0.00045080001291353256,
+     "max_s": 0.0004588000010699034
+    },
+    "dense_materialized_bytes": {
+     "median_s": 62423040,
+     "min_s": 62423040,
+     "max_s": 62423040
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,96 @@
+{
+  "id": "WL125A",
+  "branch": "ecro_lr3_adapter; explicit owner instruction to reuse the working branch",
+  "base": "2479479a; unrelated WL118K-S freeze was already at HEAD",
+  "operator": {
+    "shape": "N x 64 x 3 -> N x 64 x 3",
+    "map": "2 cosine rings × 2 azimuths per group, order in block125a.MAP",
+    "ranksUnchanged": [
+      16
+    ],
+    "integration": "Bq only, native C_G, c, global u/Q/P, CAR and physical LOW",
+    "extra": "ER legacy final a includes coarse readout and is retained in that fixture"
+  },
+  "controls": {
+    "C0": "historical CAR1/2 and ER86 8601/8602",
+    "C1": "explicit dense native",
+    "C2": "nonnegative rank 8 and 14, plus rank 16 for physical ER capacity",
+    "C3": "trained multiplicative rank16 residual sender, initialized natively",
+    "C4": "smooth7 without localized support",
+    "candidate": [
+      "B4",
+      "B7"
+    ]
+  },
+  "fit": {
+    "iterations": 120,
+    "mask_shortlist": 5,
+    "physicalERDrawsPerIndependentMatrix": 256,
+    "physicalSSSPerLight": 64,
+    "ssslights": 16,
+    "physicalSSSFitLights": 12,
+    "physicalSSSHeldLights": 4,
+    "physicalSSSPatchesPerMaterial": 16,
+    "nativePatchesPerMaterial": 12
+  },
+  "train": {
+    "seeds": [
+      1,
+      2
+    ],
+    "sssTrainVal": [
+      32,
+      8
+    ],
+    "erTrainVal": [
+      12,
+      4
+    ],
+    "steps": 1400,
+    "validationInterval": 200,
+    "patchBatch": 64,
+    "physicalSSS": "Immutable WL125 exact prefix ray reference and exact WL114 originals, verify sampling and geometry hashes",
+    "er": "WL86 native geometry distribution, disjoint geometry and light seeds, original source actions and controlled one-hot/narrow sources, independent quadrature streams, local tangent response target"
+  },
+  "render": {
+    "sss": {
+      "views": [
+        "F4_W0",
+        "N5_W0",
+        "N5_W2",
+        "N6_W0",
+        "N7_W0",
+        "N8_W0",
+        "SEQ_E_fresh_0_W0",
+        "SEQ_E_fresh_2_W0",
+        "SEQ_E_fresh_5_W0",
+        "SEQ_E_fresh_7_W0"
+      ],
+      "res": 512,
+      "spp": 4096,
+      "halves": 2,
+      "masks": "WL115 native historical masks and gates",
+      "components": "explicit event 3 / global / combined on N5_W0, common pinned-ray physical substitution"
+    },
+    "er": {
+      "views": [
+        "E2_T0",
+        "E2_T1"
+      ],
+      "res": 256,
+      "spp": 1024,
+      "halves": 2,
+      "masks": "qualified WL86 E2 ROI",
+      "scope": "1024 spp paired controls, confidence from measured paired splits"
+    }
+  },
+  "decision": {
+    "numerics": "all mapped entries, 64 one-hots, positivity, exact zero, split linearity and inherited activation replay; <= 5e-6 relative roundoff",
+    "compression": "<= 0.03 action L1 actual and concentrated, no material regression, and lower complete resident bytes",
+    "physicalFit": "at least 10% relative reduction vs matched isolated storage control on independently held physical actions, reference split smaller than measured gain; stratify materials",
+    "intermediate": "10% relative Bq and E1 improvements over historical and retrained rank16 on both checkpoint seeds",
+    "render": "WL115 paired gate where valid; no HIGH regression >3% relative L1 over rank16, paired crops and separate physical split for ER",
+    "execution": "5 synchronized warmed trials with median plus min/max; no claimed system gain without lower cost after retained state"
+  },
+  "repro": "Run from repository root using the referenced CUDA 12.8 virtual environment. Archive per-stage WALL outputs. No calibration or following hypothesis."
+}

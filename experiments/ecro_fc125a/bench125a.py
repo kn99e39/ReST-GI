@@ -26,7 +26,9 @@ def timings(rows):
 
 def account(state,send,rep_,mode,heads):
     # Use a parameter-free placeholder because state_bytes expects a learned head.
-    data=state.state_bytes(rep_,rep_,torch.nn.Identity())
+    holder=torch.nn.Identity()
+    holder.knots=rep_["knots"]
+    data=state.state_bytes(rep_,rep_,holder)
     common=data["common_accounted"]
     common.pop("learned_head_parameters")
     common["dense_rgbs"]=rep_["T_owner"].nbytes

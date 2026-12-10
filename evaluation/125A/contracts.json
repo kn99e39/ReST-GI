@@ -1,0 +1,249 @@
+{
+ "contracts": {
+  "B4": {
+   "onehot_maximum": 1.1920928955078125e-07,
+   "compact_equivalence": 2.7393826940169674e-07,
+   "positive": true,
+   "zero": 0.0,
+   "two_sources_relative": 2.2828190537893533e-07,
+   "train_vs_dense": 2.7393826940169674e-07,
+   "independent_same_group": true
+  },
+  "B7": {
+   "onehot_maximum": 1.1920928955078125e-07,
+   "compact_equivalence": 2.675854204881034e-07,
+   "positive": true,
+   "zero": 0.0,
+   "two_sources_relative": 2.2298787882846227e-07,
+   "train_vs_dense": 2.675854204881034e-07,
+   "independent_same_group": true
+  },
+  "smooth7": {
+   "onehot_maximum": 1.7881393432617188e-07,
+   "compact_equivalence": 2.508595002836955e-07,
+   "positive": true,
+   "zero": 0.0,
+   "two_sources_relative": 2.717644633776217e-07,
+   "train_vs_dense": 2.508595002836955e-07,
+   "independent_same_group": true
+  }
+ },
+ "synthetic_capacity": {
+  "B4": {
+   "smooth": {
+    "l1": 0.06944142282009125,
+    "frobenius": 0.08163418620824814,
+    "entry_p95_absolute": 0.08555379509925842,
+    "energetic_entry_l1": 0.06944142282009125,
+    "one_hot_relative_median": 0.06718248873949051,
+    "one_hot_worst": 0.12412646412849426,
+    "angular_peak_absolute_match_fraction": 0.125,
+    "angular_peak_value_l1": 0.06372024863958359,
+    "integrated_response_l1": 0.04088639095425606,
+    "action_l1": [
+     0.04169175773859024
+    ]
+   },
+   "diagonal_peak": {
+    "l1": 0.10317790508270264,
+    "frobenius": 0.35335907340049744,
+    "entry_p95_absolute": 0.0004438832402229309,
+    "energetic_entry_l1": 0.10317790508270264,
+    "one_hot_relative_median": 0.0007044641533866525,
+    "one_hot_worst": 0.30033713579177856,
+    "angular_peak_absolute_match_fraction": 0.875,
+    "angular_peak_value_l1": 0.14402751624584198,
+    "integrated_response_l1": 0.024029947817325592,
+    "action_l1": [
+     0.043890729546546936
+    ]
+   },
+   "curved_boundary": {
+    "l1": 0.262555867433548,
+    "frobenius": 0.35380664467811584,
+    "entry_p95_absolute": 0.42185938358306885,
+    "energetic_entry_l1": 0.262555867433548,
+    "one_hot_relative_median": 0.24282050132751465,
+    "one_hot_worst": 0.31673479080200195,
+    "angular_peak_absolute_match_fraction": 0.03125,
+    "angular_peak_value_l1": 0.039912328124046326,
+    "integrated_response_l1": 0.020868176594376564,
+    "action_l1": [
+     0.07399215549230576
+    ]
+   },
+   "localized_jump": {
+    "l1": 0.20830507576465607,
+    "frobenius": 0.28425130248069763,
+    "entry_p95_absolute": 0.268271267414093,
+    "energetic_entry_l1": 0.20830507576465607,
+    "one_hot_relative_median": 0.23098686337471008,
+    "one_hot_worst": 0.41535675525665283,
+    "angular_peak_absolute_match_fraction": 0.0,
+    "angular_peak_value_l1": 0.08744928985834122,
+    "integrated_response_l1": 0.11784330010414124,
+    "action_l1": [
+     0.14475232362747192
+    ]
+   },
+   "direction_correlated": {
+    "l1": 0.26013419032096863,
+    "frobenius": 0.2520618736743927,
+    "entry_p95_absolute": 0.09032629430294037,
+    "energetic_entry_l1": 0.21608257293701172,
+    "one_hot_relative_median": 0.23901328444480896,
+    "one_hot_worst": 0.34387901425361633,
+    "angular_peak_absolute_match_fraction": 0.875,
+    "angular_peak_value_l1": 0.0799996629357338,
+    "integrated_response_l1": 0.05807485431432724,
+    "action_l1": [
+     0.0609639510512352
+    ]
+   }
+  },
+  "B7": {
+   "smooth": {
+    "l1": 0.05347280204296112,
+    "frobenius": 0.05896831676363945,
+    "entry_p95_absolute": 0.05510526895523071,
+    "energetic_entry_l1": 0.05347280204296112,
+    "one_hot_relative_median": 0.05244935676455498,
+    "one_hot_worst": 0.10703715682029724,
+    "angular_peak_absolute_match_fraction": 0.25,
+    "angular_peak_value_l1": 0.04064952954649925,
+    "integrated_response_l1": 0.0326358936727047,
+    "action_l1": [
+     0.03404230624437332
+    ]
+   },
+   "diagonal_peak": {
+    "l1": 0.10567188262939453,
+    "frobenius": 0.35068440437316895,
+    "entry_p95_absolute": 0.0003581792116165161,
+    "energetic_entry_l1": 0.10567188262939453,
+    "one_hot_relative_median": 0.0007368940860033035,
+    "one_hot_worst": 0.30189332365989685,
+    "angular_peak_absolute_match_fraction": 0.875,
+    "angular_peak_value_l1": 0.14147546887397766,
+    "integrated_response_l1": 0.01757403463125229,
+    "action_l1": [
+     0.04231714457273483
+    ]
+   },
+   "curved_boundary": {
+    "l1": 0.19133269786834717,
+    "frobenius": 0.2566932439804077,
+    "entry_p95_absolute": 0.23443040251731873,
+    "energetic_entry_l1": 0.19133269786834717,
+    "one_hot_relative_median": 0.18699036538600922,
+    "one_hot_worst": 0.23317605257034302,
+    "angular_peak_absolute_match_fraction": 0.015625,
+    "angular_peak_value_l1": 0.11063970625400543,
+    "integrated_response_l1": 0.029470831155776978,
+    "action_l1": [
+     0.040496934205293655
+    ]
+   },
+   "localized_jump": {
+    "l1": 0.1009930744767189,
+    "frobenius": 0.14351719617843628,
+    "entry_p95_absolute": 0.12184780836105347,
+    "energetic_entry_l1": 0.1009930744767189,
+    "one_hot_relative_median": 0.08054723590612411,
+    "one_hot_worst": 0.2538272440433502,
+    "angular_peak_absolute_match_fraction": 0.0,
+    "angular_peak_value_l1": 0.14156638085842133,
+    "integrated_response_l1": 0.02846621721982956,
+    "action_l1": [
+     0.05810801684856415
+    ]
+   },
+   "direction_correlated": {
+    "l1": 0.2141270488500595,
+    "frobenius": 0.2170797437429428,
+    "entry_p95_absolute": 0.05784405395388603,
+    "energetic_entry_l1": 0.19045239686965942,
+    "one_hot_relative_median": 0.17929761111736298,
+    "one_hot_worst": 0.3082636892795563,
+    "angular_peak_absolute_match_fraction": 0.875,
+    "angular_peak_value_l1": 0.05557595193386078,
+    "integrated_response_l1": 0.02693816088140011,
+    "action_l1": [
+     0.03227180987596512
+    ]
+   }
+  },
+  "smooth7": {
+   "smooth": {
+    "l1": 0.06513640284538269,
+    "frobenius": 0.07061132043600082,
+    "entry_p95_absolute": 0.06062197685241699,
+    "energetic_entry_l1": 0.06513640284538269,
+    "one_hot_relative_median": 0.06103009730577469,
+    "one_hot_worst": 0.11764845997095108,
+    "angular_peak_absolute_match_fraction": 0.0,
+    "angular_peak_value_l1": 0.05744623765349388,
+    "integrated_response_l1": 0.04687512665987015,
+    "action_l1": [
+     0.04714623838663101
+    ]
+   },
+   "diagonal_peak": {
+    "l1": 0.3028304874897003,
+    "frobenius": 0.5902406573295593,
+    "entry_p95_absolute": 0.03999999910593033,
+    "energetic_entry_l1": 0.3028304874897003,
+    "one_hot_relative_median": 0.21649520099163055,
+    "one_hot_worst": 0.3893665075302124,
+    "angular_peak_absolute_match_fraction": 1.0,
+    "angular_peak_value_l1": 0.40371978282928467,
+    "integrated_response_l1": 0.09700434654951096,
+    "action_l1": [
+     0.0972413569688797
+    ]
+   },
+   "curved_boundary": {
+    "l1": 0.3770768344402313,
+    "frobenius": 0.398061066865921,
+    "entry_p95_absolute": 0.3314237594604492,
+    "energetic_entry_l1": 0.3770768344402313,
+    "one_hot_relative_median": 0.356701523065567,
+    "one_hot_worst": 0.41639208793640137,
+    "angular_peak_absolute_match_fraction": 0.015625,
+    "angular_peak_value_l1": 0.1149861067533493,
+    "integrated_response_l1": 0.05084092170000076,
+    "action_l1": [
+     0.06329500675201416
+    ]
+   },
+   "localized_jump": {
+    "l1": 0.13429898023605347,
+    "frobenius": 0.18552495539188385,
+    "entry_p95_absolute": 0.16516956686973572,
+    "energetic_entry_l1": 0.13429898023605347,
+    "one_hot_relative_median": 0.10831096023321152,
+    "one_hot_worst": 0.3130948543548584,
+    "angular_peak_absolute_match_fraction": 0.0,
+    "angular_peak_value_l1": 0.11848405003547668,
+    "integrated_response_l1": 0.03751133382320404,
+    "action_l1": [
+     0.07794360816478729
+    ]
+   },
+   "direction_correlated": {
+    "l1": 0.3103290796279907,
+    "frobenius": 0.3018527030944824,
+    "entry_p95_absolute": 0.10746397078037262,
+    "energetic_entry_l1": 0.27723991870880127,
+    "one_hot_relative_median": 0.2647175192832947,
+    "one_hot_worst": 0.37393730878829956,
+    "angular_peak_absolute_match_fraction": 0.5,
+    "angular_peak_value_l1": 0.054637327790260315,
+    "integrated_response_l1": 0.0428600087761879,
+    "action_l1": [
+     0.05066431313753128
+    ]
+   }
+  }
+ }
+}

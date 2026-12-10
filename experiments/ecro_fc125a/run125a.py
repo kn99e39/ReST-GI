@@ -45,6 +45,7 @@ def run(root,phase):
         stage("targets-and-training","acquire_train125a.py")
     if phase in ("all","evaluate"):
         stage("capacity","oracle125a.py")
+        stage("source-alias","source_probe125a.py")
         for seed in ("1","2"):
             stage("runtime-"+seed,"bench125a.py",("--seed",seed))
         for seed in ("1","2"):

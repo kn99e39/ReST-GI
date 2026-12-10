@@ -1,0 +1,66 @@
+{
+ "draws_per_half": 1024,
+ "material": {
+  "0": {
+   "equal_input_address": 35,
+   "relative_output_difference": 0.240226149559021,
+   "independent_error": 0.0045905327424407005,
+   "directional_peaks": [
+    27,
+    27
+   ],
+   "minimum_joint_L1": 0.12010319530963898
+  },
+  "1": {
+   "equal_input_address": 35,
+   "relative_output_difference": 0.6722465753555298,
+   "independent_error": 0.03854655846953392,
+   "directional_peaks": [
+    43,
+    43
+   ],
+   "minimum_joint_L1": 0.33454445004463196
+  },
+  "2": {
+   "equal_input_address": 35,
+   "relative_output_difference": 0.514055609703064,
+   "independent_error": 0.014208228327333927,
+   "directional_peaks": [
+    43,
+    43
+   ],
+   "minimum_joint_L1": 0.2568211853504181
+  },
+  "3": {
+   "equal_input_address": 35,
+   "relative_output_difference": 0.0,
+   "independent_error": 0.0,
+   "directional_peaks": [
+    0,
+    0
+   ],
+   "minimum_joint_L1": 0.0
+  },
+  "4": {
+   "equal_input_address": 35,
+   "relative_output_difference": 0.0,
+   "independent_error": 0.0,
+   "directional_peaks": [
+    0,
+    0
+   ],
+   "minimum_joint_L1": 0.0
+  },
+  "5": {
+   "equal_input_address": 35,
+   "relative_output_difference": 0.0,
+   "independent_error": 0.0,
+   "directional_peaks": [
+    0,
+    0
+   ],
+   "minimum_joint_L1": 0.0
+  }
+ },
+ "scope": "Local planar ER at fixed incident irradiance; azimuth offsets 0.1 and 0.9 inside the same existing bin."
+}
