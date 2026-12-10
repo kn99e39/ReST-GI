@@ -1,0 +1,110 @@
+{
+  "label": "WL125B modular ablation addendum",
+  "historical": "07e96fb4",
+  "branch": "ecro_lr3_adapter",
+  "bitOrder": [
+    "scalar / functional source",
+    "native / B7 sender",
+    "native / B7 receiver",
+    "CAR-16 / FSR9"
+  ],
+  "frozen": {
+    "sss": "Complete 2^4 cube, no weight change",
+    "er": "Complete source/sender/receiver 2^3 cube with native coarse readout",
+    "lr3": "Same coarse 2^3 cube, no-refit transfer from ER seed 1, exploratory",
+    "sourceNativeSender": "Use historical native a,c with the frozen rank16 source modulation. This is a deliberately compatible shape with mismatched training; matched refit separates this limitation.",
+    "increment": [
+      "0000",
+      "1000",
+      "1100",
+      "1110",
+      "1111"
+    ],
+    "historicalMapped": "Recheck A–G overlaps from WL125B on identical streams. H remains a different fitted rank-factorized sender control."
+  },
+  "trained": {
+    "sss": [
+      "0000",
+      "0111",
+      "1011",
+      "1101",
+      "1110",
+      "1111"
+    ],
+    "er": [
+      "0000",
+      "0110",
+      "1010",
+      "1100",
+      "1110"
+    ],
+    "why": "Matched endpoint and each single removal from the integrated candidate. Spatial removals refit with the corresponding spatial loss. Identical sender arms reuse one training result.",
+    "seeds": [
+      1,
+      2
+    ],
+    "trainCases": 12,
+    "validationCases": 4,
+    "stepsPerStage": 240,
+    "batchPatches": 48,
+    "adamw": 0.001,
+    "weights": "Frozen original backbone, native or B7 operators, native CAR/FSR9 geometry shapes and global Q/P. Equal geometry-only output multipliers in each sender/receiver. Extra matched SourceGain only where added input exists. Train native-E1 receiver calibration on each arm's own delivered E1. All arms share Bq and event-3 supervision/geometry samples, final fixed-horizon checkpoints."
+  },
+  "cameras": {
+    "sss": {
+      "tags": [
+        "F4_W0",
+        "N5_W0",
+        "N7_W0",
+        "SEQ_E_fresh_0_W0",
+        "SEQ_E_fresh_2_W0"
+      ],
+      "res": 512,
+      "sppPerHalf": 4096,
+      "seeds": [
+        1,
+        2
+      ],
+      "reference": "WL115 full depth plus independently cached depth-3 trace; ROI near/window sphere and opaque, historical unchanged quality gates"
+    },
+    "er": {
+      "tags": [
+        "E2_T0",
+        "E2_T1"
+      ],
+      "res": 256,
+      "sppPerHalf": 1024,
+      "seeds": [
+        1,
+        2
+      ],
+      "reference": "ER qualified original masks, original seeds 869201/869753, exact depth-3 and full reference paired"
+    },
+    "lr3": {
+      "resolution": [
+        640,
+        360
+      ],
+      "sppPerHalf": 128,
+      "seeds": [
+        5001,
+        5002
+      ],
+      "reference": "Authenticated LR3 VDEN field, reuse paired existing LOW/high/full from WL125B, independently trace depth 3; geometrically defined lower white-paint contact proxy, owner pillar ROI unspecified"
+    },
+    "output": [
+      "physical LOW",
+      "event 3",
+      "global tail",
+      "combined HIGH",
+      "complete"
+    ]
+  },
+  "analysis": {
+    "endpoint": "Mean paired relative L1 in the fixed near/glossy/contact ROI and opaque controls. Qualify the main SSS gate separately. Anchor each trained contrast to matched trained baseline or single-removal arm. Negative change in L1 is beneficial. Compare all pairs by averaged difference-in-differences and by context across the frozen cube. Report image-plane interactions separately from error-scale effects.",
+    "numerical": "Original 64 bins and 8 rays per bin; cumulative component closure <=5e-6; original Lowe replay metrics and same-sample checks; exact legacy overlap to normal floating point accuracy",
+    "clinical": "Architecture viability requires at least 10% relative target HIGH improvement under the matched source/receiver comparisons and <=3% relative opaque deterioration, plus the historical SSS gate. No acceptance from a frozen incompatible swap alone.",
+    "visual": "Common exposure within each component, centered residual scales fixed from baseline-independent physical reference or the historical error; identical crops per scene and arm; never tune scale per method."
+  },
+  "provenance": "All results in results/fs125b/ablation, report under evaluation/125B/ablation, original evidence append-only. LR3 coarse has no CAR/FSR9 checkpoint support; no fabricated spatial comparison."
+}
