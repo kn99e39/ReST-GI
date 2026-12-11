@@ -1,0 +1,25 @@
+{
+  "inherits": "protocol126.json",
+  "stage": "B",
+  "stageA_admitted": "A4_local441",
+  "stimulus": "Physical outgoing contribution of the Stage A selected sphere or panel source patches, and a separately masked broad opaque sender control. All other emitters at the outgoing interface contribute zero in this isolated flight. Same source and same geometry for every arm.",
+  "receivers": "16 Lambertian receiver patches per stress or broad opaque cohort, selected by highest native geometry hit count to the cohort source patches with patch ID tie break. Exclude non-Lambertian receiver materials. This is a favorable geometry-support selection, not a population estimate.",
+  "paired_physical_arms": {
+    "B0": "Physical outgoing on dense native-semantics rays",
+    "B1": "Physical outgoing on original native relation table",
+    "B2": "Frozen Stage A functional outgoing on matched dense rays",
+    "B3": "Frozen Stage A functional outgoing on original native relation table",
+    "scalar": "Stage A native scalar outgoing on original relation table and bin-mean receiver broadcast"
+  },
+  "native": "Exact 8 rays per address, pinned Stage A physical endpoints, weight z * (2 pi / 64) / 8 from model86. Native shader/discovery visibility tests unchanged.",
+  "dense_diagnostic_only": "Independent stratified scrambled Sobol 128-ray banks per original address, paired within each bank; report nested first 64 vs 128. Two separate halves with two banks per SSS half or eight per ER half. Physical SSS uses 128 random paths per stochastic half per ray. One separate holdout bank for point reconstruction. Geometry, endpoint coordinates and bank seeds hashed.",
+  "receiver": "Same 16-dimensional (2 x 2 bilinear spatial hats) tensor (real SH through l=1) expansion for B0-B3, using a fixed independent 1024-rays-per-address FP64 cosine-weighted Gram and its physical Lambertian readout. Report weighted signed mass, independent pointwise incident error, lit-hit matrix rank, raw moment discrepancies, and cosine-weighted dense flux in receiver patch/bin/sender patch keys absent from native geometry.",
+  "physical_next_response": "Actual receiver Lambert albedo/pi times integrated incident cosine-weighted flux over four bilinear spatial tests per patch, measured with independent dense physical arms. Decode B0-B3 from Gram expansion using the same physical tests. The test functions lie in the receiver expansion, so compare decoded vs directly accumulated actions to identify numerical/projection discrepancies. This is controlled single-flight diffuse response, not camera HIGH.",
+  "gate": {
+    "precision": "Relative L1 of independent reference halves on the physical next response is at most 10% on both cohorts to qualify a fixture. Report nested 64-to-128 moment convergence independently.",
+    "gain": "Gain = scalar native physical-next-response L1 minus functional arm physical-next-response L1; dense gain > 0 and B3 keeps at least 50% of B2 gain.",
+    "absolute": "B3 stress physical-next-response relative L1 <= 20%",
+    "opaque": "B3 opaque physical-next-response relative L1 <= native scalar +3 percentage points",
+    "conjunction": "All fixtures must pass. A qualified failure falsifies the tested combination even if a different fixture is reference-limited; report each unqualified fixture explicitly."
+  }
+}

@@ -170,5 +170,5 @@ if __name__=="__main__":
     configure()
     json_write(a.root/"contracts.json",contracts())
     if not a.no_optics:
-        json_write(a.root/"footprint.json",footprint())
+        json_write(a.root/"footprint.json",footprint(a.root))
     print("Port contracts and physical footprint finished",flush=True)
