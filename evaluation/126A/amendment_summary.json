@@ -1,0 +1,110 @@
+{
+  "batch": "WL126A amendment",
+  "commit": "24dd0fa98a32ba6de85fd0469ac1f0187012198c",
+  "cases": {
+    "BMW27": {
+      "scene": "BMW27",
+      "total_parent_patches": 20911,
+      "patch_rule": "MeshGeom: 25 cm world grid, object + dominant-normal class",
+      "extraction_status": "exact host replay of active patch_of",
+      "views": {
+        "Camera": {
+          "camera_index": 0,
+          "resolution": [
+            640,
+            360
+          ],
+          "visible_parent_patches": 2741,
+          "extraction_status": "exact"
+        },
+        "Camera.001": {
+          "camera_index": 1,
+          "resolution": [
+            640,
+            360
+          ],
+          "visible_parent_patches": 1414,
+          "extraction_status": "exact"
+        },
+        "Camera.002": {
+          "camera_index": 2,
+          "resolution": [
+            640,
+            360
+          ],
+          "visible_parent_patches": 197,
+          "extraction_status": "exact"
+        },
+        "Camera.003": {
+          "camera_index": 3,
+          "resolution": [
+            640,
+            360
+          ],
+          "visible_parent_patches": 139,
+          "extraction_status": "exact"
+        },
+        "Camera.004": {
+          "camera_index": 4,
+          "resolution": [
+            640,
+            360
+          ],
+          "visible_parent_patches": 44,
+          "extraction_status": "exact"
+        },
+        "Camera.005": {
+          "camera_index": 5,
+          "resolution": [
+            640,
+            360
+          ],
+          "visible_parent_patches": 1962,
+          "extraction_status": "exact"
+        }
+      }
+    },
+    "LR3": {
+      "scene": "LR3",
+      "view": "V0",
+      "resolution": [
+        1280,
+        720
+      ],
+      "total_parent_patches": 8051,
+      "extraction_status": "LIMITED: exact primary-ray patch assignment blocked by LR3 3.5.1 context build",
+      "per_object_patch_counts": {
+        "Vase_0001": 20,
+        "Vase_0002": 12,
+        "Vase_0003": 20,
+        "Vase_0004": 20,
+        "Twigs": 182,
+        "Fruits": 56,
+        "Picture": 104,
+        "WhitePaint_0001": 402,
+        "WhitePaint_0002": 172,
+        "WhitePaint_0003": 88,
+        "WhitePaint_0004": 116,
+        "Sofa_0001": 284,
+        "Cushions_0001": 102,
+        "Cushions_0002": 96,
+        "Sofa_0002": 151,
+        "Sofa_0003": 236,
+        "Legs_0001": 96,
+        "Cushions_0003": 98,
+        "WhitePaint_0005": 52,
+        "Legs_0002": 64,
+        "Floor": 1458,
+        "Walls": 3240,
+        "Rug": 140,
+        "WhitePaint_0006": 818,
+        "_unnamed_20": 24
+      },
+      "patch_area_m2": {
+        "min": 6.818000262522432e-09,
+        "median": 0.0625,
+        "max": 0.0649562473998618
+      }
+    }
+  }
+}
