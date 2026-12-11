@@ -1,0 +1,61 @@
+{
+  "batch": "WL126 DFT",
+  "base": "4515a0d6",
+  "branch": "ecro_lr3_adapter",
+  "gpu": "local NVIDIA RTX 5080",
+  "ownership": {
+    "parent": "original",
+    "nativeAngular": 64,
+    "relationRaysPerAddress": 8,
+    "visibility": "native. No change to LOW, intrinsic/external free-space roles or global Q/P in later controlled integration."
+  },
+  "physical": {
+    "cases": [
+      "N5",
+      "N7",
+      "E2_T0",
+      "E2_T1"
+    ],
+    "patchSelection": "Geometry/support only, minimum 12 pinned hits, sorted geometric quantiles. SSS 8 sphere, 6 Box B, 5 near floor; E2 10 mirror panel and 5 floor. Fixed first-event field at each registered source, exact original endpoint replay.",
+    "construction": "768 independent scrambled Sobol positions/directions per patch/bin and 24 draws per half on SSS sphere",
+    "independentQueries": "128 independent Sobol lanes per patch/bin and 128 draws per half on SSS sphere",
+    "pinned": "all native pinned support to the selected parent patches, 256 samples per independent SSS half, deterministic ER",
+    "measure": "Outgoing radiance per native-area and solid-angle strata. In spherical lowest ring test actual hemisphere excursion as WL115 U; include both signs and weights for z [-1,.25] under true-front/valid/visibility masks. No accepted pinned query is cut off for parent-frame horizon.",
+    "tests": "Controlled constant/zero/additive/directional/shifted/joint fields and cosine-weighted Gram roundtrip. Exact WL121 dielectric sphere/lens footprints spatial quotient at 131072 samples per bank, independent fit/held/held on old unit-energy distributions."
+  },
+  "arms": {
+    "A0_scalar": "64 patch-bin averages on identical valid acquisition",
+    "A1_SH7": "64 true patch-wide real SH",
+    "A2_spatial8": "64 spatial hats only",
+    "A3_xy2_SH3": "64 joint expansion",
+    "A3_xy3_SH5": "324 joint expansion",
+    "A4_local81": "5184 positive local four-axis hats",
+    "A4_local441": "28224 positive local four-axis hats. Both local fits use 48 projected iterations and diagonal regularization toward the physical bin mean."
+  },
+  "gateA": {
+    "eligible": [
+      "A3_xy2_SH3",
+      "A3_xy3_SH5",
+      "A4_local81",
+      "A4_local441"
+    ],
+    "ordered": "Choose first qualifying arm as smaller/fewer costs. Distinct measured state and execution costs.",
+    "absoluteL1": {
+      "sphere": 0.3,
+      "panel": 0.36
+    },
+    "relativeGainVsScalar": 0.2,
+    "minGainRelativeToReferenceSplit": 0.5,
+    "referenceHalfL1Max": 0.125,
+    "minQueryCount": 128,
+    "negativeMassMax": 0.02,
+    "opaqueNonregressionL1": 0.03,
+    "required": "Both query families in each of the four scenes. Absolute non-regression on pinned Box B and floor cohorts. Dielectric footprint is separately judged component evidence and does not imply dielectric transport.",
+    "otherwise": "STOP_PORT_CAPACITY if reference qualifies, INCONCLUSIVE_REFERENCE if it does not. No downstream major training in either case."
+  },
+  "gateB": {
+    "ifA": "Same admitted joint basis. Native (8 rays/address) vs diagnostic dense independent 64/128 rays/address estimates with identical visibility/ray estimator and explicit coverage; dense excluded from candidate. B0/B1 exact first-event field, B2/B3 admitted outgoing port. Receiver moment vs Gram-projected reconstruction and physical next-response check.",
+    "rule": "Native B3 must preserve >= half of the gain of the dense projected candidate relative to a scalar delivered field, remain within 20% on the physical next-response estimator, show <=10% split discrepancy on required held real-scene cohorts, and not regress opaque response >3pp. Otherwise stop or report inconclusive for an unqualified diagnostic."
+  },
+  "remaining": "C and D eligible only after prior gates. Use one source-linear learned response family with positive/physical-rule constraints and a compatible equal-port rank-constrained control, common LOW and native Q/P; fixed learned weights across registered edits. Freeze executable stage details before their evidence. No population-wide or adoption claim."
+}
