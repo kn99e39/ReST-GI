@@ -1,0 +1,74 @@
+{
+  "inherited_wl118k": "aa949640",
+  "frozen_control": "2479479a",
+  "layout_audit": "dea43264",
+  "execution_status_utc": "2026-12-10T06:14:18Z COMPLETE phase=all",
+  "environment": [
+    "961355890\t/home/nd/rest_mis118ks/results/smooth_opaque",
+    "Python 3.10.21",
+    "NVIDIA GeForce RTX 3090, 550.54.15, 24576 MiB",
+    "PRETTY_NAME=\"CentOS Linux 8\"",
+    "  \"mitsuba\": \"3.8.0\",",
+    "  \"drjit\": \"1.3.1\",",
+    "  \"variant\": \"cuda_ad_rgb\"",
+    "2026-12-10T01:48:17Z COMPLETE_SCENE phase=scene",
+    "jitc_llvm_init(): LLVM API initialization failed ..",
+    "cam00 1 0.383 0.368 no_resolvable_change",
+    "cam00 4 0.301 0.293 no_resolvable_change",
+    "cam00 16 0.246 0.241 no_resolvable_change",
+    "cam02 1 0.408 0.421 not_comparable",
+    "cam02 4 0.344 0.345 no_resolvable_change",
+    "cam02 16 0.306 0.307 no_resolvable_change",
+    "cam03 1 0.259 0.258 not_comparable",
+    "cam03 4 0.206 0.207 no_resolvable_change",
+    "cam03 16 0.192 0.191 no_resolvable_change"
+  ],
+  "peak_gpu_mib_system_wide": 18525,
+  "scene_validation_started_in": "~/rest_mis118ks",
+  "table_seconds": [
+    192.45306325145066,
+    193.63702634349465,
+    192.39384002797306,
+    194.8357878047973
+  ],
+  "reference_seconds": {
+    "cam00": 219.0487479530275,
+    "cam02": 230.89996647275984,
+    "cam03": 234.83966296166182
+  },
+  "baseline_files_sha256": {
+    "noglass_manifest.json": "c87de23b7151c16e4e99a03c36c64c7d4d6f44cbc5e229b7efca7d03030b7e7e",
+    "scene_bmw27_noglass.xml": "02ed7cfce75b6611b84d9ca7f3dfee712aacd0d2d194f38cda973e1fb52c1ccb",
+    "visual_scales.json": "6916c0c703c54de09d9cc482ec6b46235739df4dee9ffd430bf7b56a3d69339b",
+    "owner_scene_validation.json": "d549d8964cee29cb04d456662a0a55ff9dbeb18fa08ff939c17ba6263a561126",
+    "qualification.json": "6a369c6ee45e195db99989a36eb8bc55d59357926967222de25f08db0b3fa924"
+  },
+  "full_frame_comparison": {
+    "cam00": {
+      "1": "no_resolvable_change",
+      "4": "no_resolvable_change",
+      "16": "no_resolvable_change"
+    },
+    "cam02": {
+      "1": "not_comparable",
+      "4": "no_resolvable_change",
+      "16": "no_resolvable_change"
+    },
+    "cam03": {
+      "1": "not_comparable",
+      "4": "no_resolvable_change",
+      "16": "no_resolvable_change"
+    }
+  },
+  "raw_smooth_path": "LabServer69:~/rest_mis118ks/results/smooth_opaque",
+  "baseline_raw_path": "LabServer69:~/rest_mis118k/results/opaque",
+  "seed_and_precision_policy": "experiments/ecro_mis118ks/protocol.json",
+  "commands": [
+    "bash ~/rest_mis118ks/repo/experiments/ecro_mis118ks/chain69.sh all",
+    "$PY -B ~/rest_mis118ks/repo/experiments/ecro_mis118ks/audit118ks.py ~/rest_mis118ks/results",
+    "py -3.14 experiments/ecro_mis118ks/review118ks.py <flat_maps> <raw_smooth> evaluation/118KS --browser <Edge>",
+    "py -3.14 experiments/ecro_mis118ks/package118ks.py <flat_maps> <raw_smooth> evaluation/118KS"
+  ],
+  "render_exposure": "All scales and crop bounds are from evaluation/118K/visual_scales.json opaque records.",
+  "pdf_pages": 7
+}

@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>WL118K-S smooth BMW27 control</title>
+<style>
+@page {size:A4; margin:12mm 13mm}
+*{box-sizing:border-box}
+body{font:15px/1.42 'Segoe UI',sans-serif;color:#172b39;max-width:960px;margin:auto;padding:23px}
+h1{font-size:29px;letter-spacing:-.5px;line-height:1.1;margin:4px 0 8px}
+h2{font-size:18px;line-height:1.2;margin:12px 0 5px}
+p{margin:0 0 8px}
+.eyebrow{font-size:12px;color:#496377;letter-spacing:.04em}
+.lead{border-left:4px solid #39748a;padding:8px 12px;background:#edf4f7;margin:11px 0}
+figure{margin:9px 0;break-inside:avoid}
+img{display:block;width:100%;height:auto}
+figcaption,.small{font-size:12px;color:#345366;margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;margin:7px 0 10px}
+td,th{padding:4px;text-align:right;border-bottom:1px solid #d8e3e8}
+td:first-child,th:first-child{text-align:left}thead{background:#edf4f7}
+a{color:#155575}
+@media print{body{padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section+section{break-before:page}}
+</style></head><body><section><p class="eyebrow">ReST-GI · ECRO · LabServer69</p>
+<h1>Does smooth shading reduce BMW27 HIGH error?</h1>
+<p class="lead">0 of six full-frame 4×4 and 16×16 comparisons meet the frozen material-reduction rule. 6 of six smooth results retain a supported HIGH residual.</p>
+<h2>Scene control</h2>
+<p>The owner’s smooth XML toggles face normals off, so Mitsuba interpolates vertex normals computed from the same triangles.
+The opaque control composes that substitution with the same eight-shape dielectric removal used in WL118K.
+The change applies to 134 shapes, with measured normal deviation on 132. Both scenes have
+668,904 triangles and 19,882 native patches. The scene, cameras, meshes and layout checks are recorded below.</p>
+<h2>Physical comparison</h2>
+<p>Both scenes use the qualified camera Balance MIS, native HIGH ownership and identical sampling policy.
+Relative L1, signed bias and the three uncertainty terms use matched first-hit masks and camera settings.
+Residual qualification is evaluated separately from detection of a flat-to-smooth change.</p>
+<p>A material reduction requires at least 25% lower relative L1, a change greater than twice the sum of
+the six uncertainty components, and a consistent direction in the independent halves.
+The report uses the original WL118K opaque exposure and crop settings.</p>
+<h2>Read the image comparisons</h2>
+<p>Each camera page compares like components in the same view. Its second page shows the first-hit material regions,
+uncertainty maps, and a consistent crop. Cam02 uses the historical fender footprint for its crop.</p>
+<p class="small"><a href="smooth_scene_validation.json">Scene validation</a> ·
+<a href="control_integrity.json">Native layout and physical checks</a> ·
+<a href="flat_vs_smooth.json">Paired metrics</a> ·
+<a href="resource_and_provenance.json">Reproduction and budgets</a></p></section><section><p class="eyebrow">WL118K-S · Opaque BMW27</p><h1>Camera 00</h1>
+<table><thead><tr><th>Scale</th><th>Flat L1</th><th>Smooth L1</th><th>Δ L1</th><th>Δ bias</th><th>Comparison rule</th></tr></thead><tbody><tr><td>1×1</td><td>0.3832</td><td>0.3684</td><td>-0.0148</td><td>+0.4 pp</td><td>No resolvable change</td></tr><tr><td>4×4</td><td>0.3014</td><td>0.2931</td><td>-0.0083</td><td>+0.4 pp</td><td>No resolvable change</td></tr><tr><td>16×16</td><td>0.2456</td><td>0.2411</td><td>-0.0045</td><td>+0.4 pp</td><td>No resolvable change</td></tr></tbody></table>
+<p class="small">At 16×16, reference / table / readout SE is 0.70% / 1.24% / 0.56% flat and 0.76% / 1.42% / 0.53% smooth.
+HIGH residual status (flat → smooth) · 1×1 supported → unresolved · 4×4 supported → supported · 16×16 supported → supported.</p>
+<figure><img src="cam00_frames.png" alt="Flat and smooth BMW27 matched TOTAL, HIGH, and error frames"></figure>
+<p class="small">L1 and bias use linear HDR. Pixel values come from the two independent physical reference and native readout experiments.
+<a href="flat_vs_smooth.json">Full scales and residual status</a></p></section>
+<section><p class="eyebrow">WL118K-S · Opaque BMW27 · Camera 00</p><h1>Surface regions and uncertainty</h1>
+<table><thead><tr><th>First-hit region · 16×16</th><th>Flat L1</th><th>Smooth L1</th><th>Δ L1</th><th>Δ bias</th><th>Comparison rule</th></tr></thead><tbody><tr><td>Painted shell</td><td>0.1989</td><td>0.1901</td><td>-0.0088</td><td>-0.9 pp</td><td>No resolvable change</td></tr><tr><td>Legacy Cube mask</td><td>0.3131</td><td>0.2996</td><td>-0.0135</td><td>+9.6 pp</td><td>No resolvable change</td></tr><tr><td>Wheel rims</td><td>0.1673</td><td>0.1776</td><td>+0.0103</td><td>+0.5 pp</td><td>No resolvable change</td></tr><tr><td>Tyres</td><td>0.1070</td><td>0.1207</td><td>+0.0137</td><td>-0.4 pp</td><td>No resolvable change</td></tr><tr><td>Floor</td><td>0.1679</td><td>0.1460</td><td>-0.0219</td><td>+1.3 pp</td><td>No resolvable change</td></tr><tr><td>Rear diffuser / exhaust</td><td>0.2069</td><td>0.1095</td><td>-0.0974</td><td>-9.2 pp</td><td>No resolvable change</td></tr><tr><td>Opaque headlight reflectors</td><td>0.3506</td><td>0.3696</td><td>+0.0190</td><td>-1.1 pp</td><td>No resolvable change</td></tr></tbody></table>
+
+<figure><img src="cam00_uncertainty.png" alt="Paired reference, table and camera readout standard-error maps"></figure>
+<figure><img src="cam00_detail.png" alt="Fixed region crop with flat and smooth physical HIGH, native HIGH, and signed error"></figure>
+</section><section><p class="eyebrow">WL118K-S · Opaque BMW27</p><h1>Camera 02</h1>
+<table><thead><tr><th>Scale</th><th>Flat L1</th><th>Smooth L1</th><th>Δ L1</th><th>Δ bias</th><th>Comparison rule</th></tr></thead><tbody><tr><td>1×1</td><td>0.4083</td><td>0.4208</td><td>+0.0126</td><td>-2.9 pp</td><td>Precision unresolved</td></tr><tr><td>4×4</td><td>0.3436</td><td>0.3455</td><td>+0.0019</td><td>-2.9 pp</td><td>No resolvable change</td></tr><tr><td>16×16</td><td>0.3064</td><td>0.3068</td><td>+0.0005</td><td>-2.9 pp</td><td>No resolvable change</td></tr></tbody></table>
+<p class="small">At 16×16, reference / table / readout SE is 0.95% / 2.45% / 0.82% flat and 1.02% / 2.16% / 0.92% smooth.
+HIGH residual status (flat → smooth) · 1×1 unqualified → unqualified · 4×4 supported → supported · 16×16 supported → supported.</p>
+<figure><img src="cam02_frames.png" alt="Flat and smooth BMW27 matched TOTAL, HIGH, and error frames"></figure>
+<p class="small">L1 and bias use linear HDR. Pixel values come from the two independent physical reference and native readout experiments.
+<a href="flat_vs_smooth.json">Full scales and residual status</a></p></section>
+<section><p class="eyebrow">WL118K-S · Opaque BMW27 · Camera 02</p><h1>Surface regions and uncertainty</h1>
+<table><thead><tr><th>First-hit region · 16×16</th><th>Flat L1</th><th>Smooth L1</th><th>Δ L1</th><th>Δ bias</th><th>Comparison rule</th></tr></thead><tbody><tr><td>Painted shell</td><td>0.3928</td><td>0.3696</td><td>-0.0232</td><td>-2.6 pp</td><td>No resolvable change</td></tr><tr><td>Legacy Cube mask</td><td>0.3758</td><td>0.1625</td><td>-0.2133</td><td>-21.2 pp</td><td>Unresolved change</td></tr><tr><td>Wheel rims</td><td>0.2148</td><td>0.2421</td><td>+0.0273</td><td>-0.8 pp</td><td>No resolvable change</td></tr><tr><td>Tyres</td><td>0.1680</td><td>0.1469</td><td>-0.0210</td><td>+1.4 pp</td><td>No resolvable change</td></tr><tr><td>Floor</td><td>0.1932</td><td>0.1714</td><td>-0.0218</td><td>-1.9 pp</td><td>No resolvable change</td></tr><tr><td>Cam02 fender parent</td><td>0.8734</td><td>0.8049</td><td>-0.0685</td><td>-4.4 pp</td><td>Precision unresolved</td></tr><tr><td>Cam02 fender slot</td><td>0.9886</td><td>0.8759</td><td>-0.1128</td><td>-13.0 pp</td><td>Precision unresolved</td></tr></tbody></table>
+<p class="small">The legacy mask covers 1,221 pixels on eight Cube shapes. Its apparent L1 reduction falls below the frozen support threshold. The painted shell has its own first-hit mask.</p>
+<figure><img src="cam02_uncertainty.png" alt="Paired reference, table and camera readout standard-error maps"></figure>
+<figure><img src="cam02_detail.png" alt="Fixed region crop with flat and smooth physical HIGH, native HIGH, and signed error"></figure>
+</section><section><p class="eyebrow">WL118K-S · Opaque BMW27</p><h1>Camera 03</h1>
+<table><thead><tr><th>Scale</th><th>Flat L1</th><th>Smooth L1</th><th>Δ L1</th><th>Δ bias</th><th>Comparison rule</th></tr></thead><tbody><tr><td>1×1</td><td>0.2593</td><td>0.2576</td><td>-0.0017</td><td>-1.2 pp</td><td>Precision unresolved</td></tr><tr><td>4×4</td><td>0.2060</td><td>0.2068</td><td>+0.0009</td><td>-1.2 pp</td><td>No resolvable change</td></tr><tr><td>16×16</td><td>0.1922</td><td>0.1912</td><td>-0.0011</td><td>-1.2 pp</td><td>No resolvable change</td></tr></tbody></table>
+<p class="small">At 16×16, reference / table / readout SE is 0.70% / 1.13% / 0.62% flat and 0.75% / 1.22% / 0.56% smooth.
+HIGH residual status (flat → smooth) · 1×1 unqualified → unqualified · 4×4 supported → supported · 16×16 supported → supported.</p>
+<figure><img src="cam03_frames.png" alt="Flat and smooth BMW27 matched TOTAL, HIGH, and error frames"></figure>
+<p class="small">L1 and bias use linear HDR. Pixel values come from the two independent physical reference and native readout experiments.
+<a href="flat_vs_smooth.json">Full scales and residual status</a></p></section>
+<section><p class="eyebrow">WL118K-S · Opaque BMW27 · Camera 03</p><h1>Surface regions and uncertainty</h1>
+<table><thead><tr><th>First-hit region · 16×16</th><th>Flat L1</th><th>Smooth L1</th><th>Δ L1</th><th>Δ bias</th><th>Comparison rule</th></tr></thead><tbody><tr><td>Painted shell</td><td>0.1497</td><td>0.1546</td><td>+0.0048</td><td>-2.3 pp</td><td>No resolvable change</td></tr><tr><td>Tyres</td><td>0.0602</td><td>0.2247</td><td>+0.1644</td><td>+26.8 pp</td><td>Precision unresolved</td></tr><tr><td>Floor</td><td>0.4474</td><td>0.4022</td><td>-0.0452</td><td>+4.8 pp</td><td>No resolvable change</td></tr><tr><td>Rear diffuser / exhaust</td><td>0.3147</td><td>0.3004</td><td>-0.0143</td><td>+1.8 pp</td><td>No resolvable change</td></tr></tbody></table>
+
+<figure><img src="cam03_uncertainty.png" alt="Paired reference, table and camera readout standard-error maps"></figure>
+<figure><img src="cam03_detail.png" alt="Fixed region crop with flat and smooth physical HIGH, native HIGH, and signed error"></figure>
+</section></body></html>

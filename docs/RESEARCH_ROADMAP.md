@@ -81,6 +81,8 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 
 **Status (2026-12-10, WL118K).** Camera Balance MIS qualifies for the inherited physical scatter contract. All three opaque BMW27 views retain a precision-qualified native HIGH residual at 4×4 and 16×16 spatial aggregation. Per-pixel precision qualifies only on Cam00. The run uses the validated owner-prepared scenes. The partition, angular and projection contributions to the residual remain unresolved. The result is evidence for the existing oracle and does not select a successor or change production. [WL118K worklog](worklogs/118K_WORKLOG_MIS_PHYSICAL_REFERENCE_AND_OPAQUE_BMW27.md)
 
+**Status (2026-12-10, WL118K-S).** The opaque smooth-shading control retains a supported native HIGH residual on all three BMW27 views at both 4×4 and 16×16. Every full-frame paired change at those scales is within the declared uncertainty. The experiment bounds the effect of the tested shading-normal treatment. Spatial, angular, projection and readout contributions remain unresolved. [WL118K-S worklog](worklogs/118KS_WORKLOG_SMOOTH_OPAQUE_BMW27_CONTROL.md)
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:
