@@ -1,0 +1,28 @@
+{
+  "batch": "WL127 — MIS-based cross-scene learnability and training stability",
+  "historical_base": "9ee7acbf",
+  "server": "LabServer69 / RTX 3090",
+  "scope": "Pre-dielectric ECRO with historical OWN. Source estimator change only, using an accounted resident fixture for the new area-source distribution. Historical point-light runs are descriptive.",
+  "fixture": {
+    "source": "Authenticated Smooth NoGlass BMW27 and historical LR3 XML. Each retains its original shapes, materials, and patch geometry; append twenty immutable black two-triangle area panels. These are part of visibility and geometry-conditioned state in both arms, including when dark.",
+    "panels": "20 square panels of side 0.20 m. Position seeded by 127202600 BMW27 or 127202601 LR3 with the historical uniform free-volume sampler, 0.15 m clearance at each centre and corner, separation 0.6 m from other panels and historic emitter centres. Each normal points toward the original scene AABB centre. One panel active per illumination; historic emitters and remaining panels emit zero for these configurations. Radiance 750 RGB before a fixed light-specific scalar; normal-axis intensity 30 in the historic white point's units.",
+    "split": "Panel indices 0–11 training, 12–15 development and 16–19 held-out. Fixed predeclared seeded order and white emission scalars in [0.85,1.15]. All emitter geometry present for all splits; novel within-scene light response, not novel geometry.",
+    "isolation": "The active light is sampled directly to avoid wasting proposals on dark emitters. The BSDF hit can match only the same emitter; standard area-direct PDF is in solid angle, with binary scene visibility. All other geometry remains present. The source table uses native cosine/bin measure and fixed patch source points, with 128 independent emitter draws per point."
+  },
+  "preflight": {
+    "rules": "Exact historical trainer and point NEE route equality. Geometry and radiometric linearity, matched accepted counts, event contribution closure <=2e-6, area PDF Jacobian <=2e-4. Independent source tables for fixed panel on 512 uniform patches must satisfy L1 <=0.18 and energy ratio 0.9..1.1 against 1024 draws. If an execution fault occurs, preserve logs and repair without tuning panel design or thresholds.",
+    "physical": "On predeclared independent slot sets, compare conditional NEE and Balance MIS with the legacy scene mixture estimator with other radiances set to zero. Include a BSDF-only independent estimator where precision allows. Record proposal and strategy accounting; hold training for an unreconciled integral."
+  },
+  "measurements": {
+    "pilot": "Training panels 0 and 5 in each scene. Four independent 64-proposal whole-table replicas per estimator; two independent 512-proposal Balance MIS predictor halves. Report total/Single Flight/Global replica L1, RMS variance, support/zero counts, per-patch and per-slot concentration, max-contribution share, cross-replica predictor precision, and actual time.",
+    "own": "Evaluate fixed high-precision estimates from independent MIS streams against each 64-proposal outcome at original VDEN weighting. Report common and component gamma*, loss(prediction)/loss(0), and gamma* with denominator from the independent held predictor as diagnostic only.",
+    "quality_gate": "Require passed physical and source contracts. Cap reference noise at 0.35 split-half L1 on whole tables for qualification of predictor precision; high-noise components labelled unresolved. No primary claim of improved variance requires only training performance. The training probes remain informative if physical correctness passes and predictor precision is sufficient despite severe loss bias."
+  },
+  "training": {
+    "recipe": "train118c BASE OWN k=1, three unit-weight terms, g=.5, Adam 1e-3 with 500-step warm-up and full 24k cosine horizon to 1e-5, clip 10, 735664 parameters. Matched seeds 10202 and 10203. Independent short-run full-depth tables: 12 x 4 lights x 64 proposals per arm and scene; 4 development items with two independent 512-proposal MIS reference halves per light. Preserve matched accepted-count draws within A0/A1 and independent evaluation seeds.",
+    "stop": "Historical prediction/target <.05 for 1000 consecutive steps, or nonfinite training. Short probe cap 3000. Independent validation and checkpoints every 500 steps. More than one stimulus per validation panel through recorded radiance scales.",
+    "continue": "Both BMW27 A1 seeds finish at 3000, whole independent relative L1 <.95 and below the arithmetic per-slot average training field, energy ratio .1..2.0, improvement at least .02 from 2000 to 3000, and a mean of final losses no worse than 1.25x its best recorded 500-step mean. Both LR3 A1 seeds meet the same reliability gate and are within 0.05 relative L1 of a viable matched A0 seed. If A0 is dead it is not kept for nominal step counts. Full continuation is 128 train /16 validation items, 24000 steps with the identical resident scene panels and seed/recipe rules projected from the bounded run.",
+    "render": "On full eligible models, held light panels 16–19, unchanged native frame9, independent camera Balance MIS and matching new oracle. Separate native approximation and generator error. Report HIGH-only and full frames, Single/Global tables, structural errors and inference tensor/cost check."
+  },
+  "budget": "Phase boundaries are resumable. Keep every physically valid sample, all seeds and stop reasons. No estimator transfer to canonical production, representation redesign, loss rescue or future milestone."
+}
