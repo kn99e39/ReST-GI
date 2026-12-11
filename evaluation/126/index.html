@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WL126 · Decoupled Functional Transport</title>
+<style>
+:root{color-scheme:light;--ink:#1d2939;--muted:#43536a;--line:#cbd5e1;--green:#07685b;--red:#87392c}
+*{box-sizing:border-box}
+body{padding:0;margin:0;background:#edf1f5;color:var(--ink);font:15px/1.43 "Segoe UI",Arial,sans-serif}
+main{max-width:950px;margin:24px auto 50px}
+section{background:white;padding:35px 42px;margin:0 0 19px;border:1px solid var(--line)}
+h1,h2,h3{color:#13223c;line-height:1.12}
+h1{font-size:38px;letter-spacing:-1.2px;margin:8px 0}
+h2{font-size:26px;letter-spacing:-.5px;margin:2px 0 10px}
+h3{font-size:16px;margin:22px 0 6px}
+p{margin:8px 0}
+strong{color:#18253b}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.standfirst{font-size:17px;margin-bottom:16px;max-width:63ch}
+.callout{background:#f5f7fa;border-left:4px solid #ad5b45;padding:9px 14px;margin:15px 0}
+table{width:100%;border-collapse:collapse;margin:9px 0;font-size:12.5px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:700;font-size:13px;margin-bottom:5px}
+th,td{text-align:right;padding:5px 7px;border-bottom:1px solid #d5dce5;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead{background:#e9eff6}
+tr.pass{background:#e6f2ee}
+tr.weak{color:#81473c}
+figure{margin:10px 0 9px;break-inside:avoid}
+img{width:100%;height:auto;display:block}
+figcaption,.note{color:var(--muted);font-size:12px;line-height:1.37}
+figcaption{margin:5px 0 0}
+figure.optics img{max-height:325px;object-fit:contain}
+code{font-family:Consolas,monospace}
+a{color:#1b4d87}
+ol{margin:7px 0 6px;padding-left:22px}
+li{margin:3px 0}
+@media(max-width:690px){main{margin:0}section{padding:18px;overflow-x:auto}h1{font-size:30px}}
+@page{size:A4;margin:12mm 12mm 12mm}
+@media print{
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:13px}
+  main{margin:0;max-width:none}
+  section{margin:0;padding:0;border:0}
+  section+section{break-before:page}
+  h1{font-size:34px}
+  h3{margin-top:13px}
+  td,th{padding:4px 6px}
+  figure img{max-height:357px;object-fit:contain}
+  figure.flow img{max-height:318px}
+  figure.box img{max-height:285px}
+  figure.optics img{max-height:302px}
+}
+</style>
+</head>
+<body>
+<main>
+<section>
+<header>
+<p class="eyebrow">ReST-GI · Worklog 126 · 2026-12-11 KST</p>
+<h1>Decoupled Functional Transport</h1>
+<p class="standfirst">The bin-local field passed physical port qualification. Its advantage failed to survive one flight on the original eight-ray geometry table in two independently qualified stress fixtures.</p>
+</header>
+<div class="callout"><strong>Decision</strong> · Stop after Stage B under the frozen protocol. Native sampling and the tested compact incident projection both contribute to the unresolved H2 transport problem. Stage C learning and Stage D camera integration are ineligible.</div>
+<h3>Outgoing field on native endpoints</h3>
+<p>All arms fit linear RGB from the same independently sampled first-event fields. Parent patches, 64 addresses and their eight pinned relation rays stay fixed. The candidate port evaluates the actual endpoint’s surface coordinates, patch-frame cosine and azimuth.</p>
+<table>
+<caption>Pinned / independent-query relative L1 (%) · smaller is better</caption>
+<thead><tr><th scope="col">Outgoing port</th><th scope="col">Coeffs/patch/ch.</th><th scope="col">N5 SSS</th><th scope="col">N7 SSS</th><th scope="col">E2 T0 panel</th><th scope="col">E2 T1 panel</th></tr></thead>
+<tbody>
+<tr><th scope="row">A0 · Scalar</th><td>64</td><td>36.77 / 38.13</td><td>45.86 / 43.78</td><td>83.85 / 85.75</td><td>84.29 / 85.41</td></tr>
+<tr><th scope="row">A1 · Patch-wide SH7</th><td>64</td><td>36.45 / 37.00</td><td>45.59 / 42.78</td><td>182.28 / 170.65</td><td>191.61 / 171.11</td></tr>
+<tr><th scope="row">A2 · Spatial hats</th><td>64</td><td>21.11 / 25.63</td><td>23.26 / 28.71</td><td>224.67 / 174.51</td><td>237.03 / 175.26</td></tr>
+<tr><th scope="row">A3 · 2×2 XY × SH3</th><td>64</td><td>9.21 / 12.03</td><td>9.99 / 13.55</td><td>228.36 / 201.15</td><td>250.96 / 201.81</td></tr>
+<tr><th scope="row">A3 · 3×3 XY × SH5</th><td>324</td><td>5.19 / 7.64</td><td>5.99 / 8.70</td><td>205.55 / 187.60</td><td>226.28 / 188.12</td></tr>
+<tr><th scope="row">A4 · Local 81/address</th><td>5,184</td><td>6.35 / 10.13</td><td>7.30 / 11.25</td><td>31.29 / 44.53</td><td>41.01 / 45.11</td></tr>
+<tr class="pass"><th scope="row">A4 · Local 441/address</th><td>28,224</td><td>10.05 / 12.82</td><td>11.20 / 14.61</td><td>16.82 / 16.60</td><td>13.93 / 17.90</td></tr>
+</tbody></table>
+<p class="note">Reference split discrepancy on pinned / independent stress queries was 6.26 / 9.20% in N5 and 6.73 / 9.41% in N7. E2 repeated the deterministic event at each query. The Stage A gate required at most 30% SSS and 36% panel error, qualified precision, improvement over A0, limited negative mass and opaque non-regression.</p>
+<h3>Representation is material- and field-dependent</h3>
+<p>The matched-budget joint port substantially improved SSS over either spatial-only or angular-only fits. The panel required a much finer joint local representation. A3 SH reconstruction had 44–68% negative mass on panel stress queries. The admitted A4 had zero reconstructed negative mass. Its narrower synthetic joint shadow remained difficult.</p>
+<p>The selected port uses 338,688 bytes per FP32 RGB patch (441× native scalar storage). Across 15–19 measured patches per fixture, it took 0.41–0.53 s to fit and 18.7–24.4 ms to evaluate the held batches on the RTX 5080. These timings cover the physical port probe.</p>
+</section>
+<section>
+<p class="eyebrow">Stage A · Query-level evidence</p>
+<h2>Near-contact field and sharp reflection</h2>
+<p>Each row uses the same physical held samples for every arm. Grey cells lack valid support. The plotted mean marginalizes the other two coordinates, while the gate used the full four-coordinate RGB queries. Absolute residuals are the magnitudes of the displayed signed grid errors.</p>
+<figure><img src="near_contact.png" alt="N5 sphere physical outgoing field, three port estimates, signed and absolute residuals on the patch surface">
+<figcaption>The N5 sphere panel uses the middle patch in the frozen selection. Surface-only smoothing leaves spatial structure in the scalar residual. Joint XY × SH and the bin-local joint port recover the central transition better.</figcaption></figure>
+<figure><img src="sharp_reflection.png" alt="E2 T1 outgoing panel lobe with physical reference and three port reconstructions, signed and absolute residuals">
+<figcaption>The E2 T1 panel uses the middle patch in the frozen selection. The comparison spans the parent-frame hemisphere and retains lobe position. Joint SH blurs the peak and rings outside it. The local port better recovers the concentrated support.</figcaption></figure>
+</section>
+<section>
+<p class="eyebrow">Stage B · Paired physical composition</p>
+<h2>What survives the original relation table</h2>
+<p>B0 and B1 evaluate physical outgoing radiance on dense diagnostic and native rays, respectively. B2 and B3 replay the frozen functional port on the same two tables. All four estimate the same Lambertian action using four spatial tests on each of 16 receivers per cohort.</p>
+<table>
+<caption>Physical downstream action relative L1 (%)</caption>
+<thead><tr><th scope="col">Stress fixture</th><th scope="col">Dense split</th><th scope="col">Scalar native</th><th scope="col">B1 physical native</th><th scope="col">B2 functional dense</th><th scope="col">B3 functional native</th></tr></thead>
+<tbody>
+<tr><th scope="row">N5 · Fail</th><td>5.72</td><td>39.94</td><td>39.06</td><td>0.80</td><td>38.87</td></tr>
+<tr class="pass"><th scope="row">N7 · Pass</th><td>1.68</td><td>34.22</td><td>13.67</td><td>1.01</td><td>14.50</td></tr>
+<tr class="weak"><th scope="row">E2 T0 · Reference-limited</th><td>10.48</td><td>96.21</td><td>91.03</td><td>1.05</td><td>89.97</td></tr>
+<tr><th scope="row">E2 T1 · Fail</th><td>9.41</td><td>87.86</td><td>77.03</td><td>1.31</td><td>79.17</td></tr>
+</tbody></table>
+<p class="note">E2 T0 misses the 10% precision gate. The qualified failures are N5 and E2 T1. B3 needs ≤20% absolute error and at least half of the B2 gain over native scalar. The opaque controls pass on all four fixtures.</p>
+<figure class="flow"><img src="composition.png" alt="Receiver-patch Lambertian action and signed residual profiles for N5, N7 and E2 T0/T1">
+<figcaption>Profiles show the same 16 receivers per fixture, ordered by B0 action. Each fixture uses its own physical peak for display. E2 T1 has large signed per-patch errors even though the pooled signed bias of the physical native arm is only −4.86%.</figcaption></figure>
+<table>
+<caption>Physical native error attribution, as shares of dense action (%)</caption>
+<thead><tr><th scope="col">Fixture</th><th scope="col">Omitted keys</th><th scope="col">Within observed keys L1</th><th scope="col">Within observed keys signed</th><th scope="col">Combined L1</th></tr></thead>
+<tbody>
+<tr><th scope="row">N5</th><td>23.65</td><td>40.85</td><td>+37.63</td><td>39.06</td></tr>
+<tr><th scope="row">N7</th><td>8.55</td><td>13.42</td><td>+10.83</td><td>13.67</td></tr>
+<tr class="weak"><th scope="row">E2 T0</th><td>69.77</td><td>49.15</td><td>+34.33</td><td>91.03</td></tr>
+<tr><th scope="row">E2 T1</th><td>29.51</td><td>65.44</td><td>+24.65</td><td>77.03</td></tr>
+</tbody></table>
+<p class="note">A key is a receiver patch, incoming bin and sender patch. The coverage diagnostic replays the frozen banks. The effects add as signed actions, so their L1 norms need not add. Omitted keys refer to the realized ray table.</p>
+<p>Even with dense physical outgoing, the compact receiver expansion has 153–230% pointwise L1 and 12.6–15.4% negative share on the qualified stress fixtures. Gram conversion reproduces the four diffuse test actions to below 10⁻⁶ relative error. That test integrates away structure which a more directional receiver would consume.</p>
+</section>
+<section>
+<p class="eyebrow">Boundary checks · Scope of the decision</p>
+<h2>Opaque control and concentrated optical footprint</h2>
+<figure class="box"><img src="box_b.png" alt="Box B lowest native selected patch, comparable outgoing reconstructions with signed and absolute residuals">
+<figcaption>Lowest Box B patch in the frozen N5 geometry-selected cohort. This is a patch-space diagnostic. Across the N5 Box B cohort, A4 lowers pinned field error from 7.71% to 0.24%.</figcaption></figure>
+<figure class="optics"><img src="optical_footprints.png" alt="Independent dielectric sphere and lens footprint fields, scalar estimates, finer spatial estimates and signed residuals">
+<figcaption>Inherited WL121 unit-energy sphere/lens controls on the room surface. Both incident fields use one original patch and bin 51. Each row shares a crop based on the physical and scalar footprints, with common exposure and a symmetric residual scale. The independent physical halves differ by 0.81–1.42%. Scalar footprint L1 is 153–177% and the admitted port’s spatial quotient remains at 91–155%. The finer 8×8 spatial control reaches 15–66% with signed negative lobes.</figcaption></figure>
+<h3>Architecture status</h3>
+<p>Outgoing functional ports and their sharp-lobe retention have qualified component evidence. The tested native single-flight combination failed its gate. Learned operator family and rank-16 necessity, actual HIGH fidelity and structured camera artifacts, fixed-weight geometry-edit reuse and full lifecycle economics remain unevaluated. Native LOW and Q/P were outside the component probes.</p>
+<p class="note">Frozen Stage A <code>0acdf099</code> · Frozen Stage B <code>885fe417</code> · Local RTX 5080. The worklog provides code, commands, gate tables, ownership boundaries and raw-artifact locations. <a href="../../docs/worklogs/126_WORKLOG_DECOUPLED_FUNCTIONAL_TRANSPORT.md">WL126 worklog</a> · <a href="provenance.json">Artifact provenance</a></p>
+</section>
+</main>
+</body>
+</html>

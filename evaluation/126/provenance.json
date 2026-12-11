@@ -1,0 +1,446 @@
+{
+  "batch": "WL126",
+  "branch": "ecro_lr3_adapter",
+  "base": "4515a0d652cba1ddb49b68b8531f1265198a4e80",
+  "stage_a_freeze": "0acdf0990530b8878b73acd53da9d055698765b9",
+  "stage_b_freeze_including_optics_cli_amendment": "885fe417e1718d4fb77007a6fb77194d0239c744",
+  "closeout": "The commit containing this provenance file",
+  "stage_a": "PASS A4_local441",
+  "stage_b": "STOP_NATIVE_COMPOSITION",
+  "stages_c_and_d": "Not evaluated after Stage B stop",
+  "checkpoints_loaded": [],
+  "device": {
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "gpu_memory_mib": 16303,
+    "driver": "610.88",
+    "host": "Windows build 26300",
+    "python": "3.11.9",
+    "pytorch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "mitsuba": "3.5.1 cuda_ad_rgb",
+    "drjit": "0.4.6",
+    "numpy": "1.26.4"
+  },
+  "candidate_precision": "FP32 port fit and evaluation; FP64 receiver Gram and optical accumulation",
+  "source_and_seed_provenance": "Port banks use physical126.py and its frozen fixture/seed selection. Composition records serialized receiver IDs, SHA256 of the native and dense geometry query arrays and all dense bank seeds in evidence.json. Coverage attribution replays the frozen banks.",
+  "code_protocol_and_physical_inputs": {
+    "experiments/ecro86/protocol/ecro86.json": {
+      "sha256": "ecca67246ef013d798fa4bbec2cd93aef4f0430b43d51429b6953821ce2451b5",
+      "bytes": 16968,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro86/data/mats86.npz": {
+      "sha256": "d3c5be854d80665b11f476eff0333a0232828293d31b28a6069f4dbd81371b3f",
+      "bytes": 2940,
+      "encoding": "raw"
+    },
+    "experiments/ecro86/pt86.py": {
+      "sha256": "912e68acd314d79ef0cc270784d99f79ed8024caf856527a127f31e6ccd6c983",
+      "bytes": 24788,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro86/model86.py": {
+      "sha256": "72a728b81e490fb7743f17a4dbbe5e33a771915227b615793befee66c5479d3c",
+      "bytes": 6577,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro86/scene86.py": {
+      "sha256": "b75a2d9cbae1f738429e16fa32095a1c3cdf346bff5f5e55d5576ad14ce39e69",
+      "bytes": 11223,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_ibft125/ecro125.py": {
+      "sha256": "c5b4beca133cbcbaa6cc0c7806d6b135fbc2307e428348f5f022149747a30f0d",
+      "bytes": 11766,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_sr115/common115.py": {
+      "sha256": "b2338cf77b505e3c90c7f5bc62050a4e43ef0ac5c8de6927adcf01ec438e2998",
+      "bytes": 6568,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_sr115/tracer115.py": {
+      "sha256": "8ef1018f7b0bf249dcf2aa182f18322006113bc595264f9eaa243dc90c9676a1",
+      "bytes": 27564,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_sr115/protocol/sr115.json": {
+      "sha256": "df1978c3eb8bae0dc54123a25206e2be5cea359ed47ff4c7f86912a925e1fe85",
+      "bytes": 15338,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_fd114/common114.py": {
+      "sha256": "b31a23befe7470297c93bcfce9de0219e0f7093bb479767a8e09367439d70c23",
+      "bytes": 3857,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_sss112/tracer112.py": {
+      "sha256": "4f4d8a5ab745c7b82406d2cdde8c65f5ff98f33d91679776dda3e33fe9fa1c6b",
+      "bytes": 26406,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_rc121/geom121.py": {
+      "sha256": "019b4e9cf9f7463de753b93679b31b31b4c0f3ba75c03a3df15f978dc3ee02f4",
+      "bytes": 14972,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/controls126.py": {
+      "sha256": "5792d207635b845525996f82fb0195cfec16f3ce984c3e9848ac0bd0b0d273f4",
+      "bytes": 7592,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/couple126.py": {
+      "sha256": "cc7eca8d015d995ad7aa06c888e66e7aea1ff66b4c6dac458075afc8f7bc8e7c",
+      "bytes": 14999,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/coverage126.py": {
+      "sha256": "0747a1e32e67ca8c8dad723c3bec8c583f69f1668ac3bde0d597541584e2c9e2",
+      "bytes": 3460,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/measure126.py": {
+      "sha256": "b5303cdaaebb487e85c63259b16b8f604691ad61aa113cf6020095efcea15fac",
+      "bytes": 6313,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/physical126.py": {
+      "sha256": "97b2fd6f9d2f1e256879efb8b2c133941f4b843909790c79e6bf6eaab0ef502b",
+      "bytes": 7387,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/plots126.py": {
+      "sha256": "25029a879e752d1cfdd877aa48c825ec5a71a3b45f498e036ba9a7e822cb9e40",
+      "bytes": 7857,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/ports126.py": {
+      "sha256": "cc9b2a5e0a5844fc5e305b8aee8324fe9dd7420cdfccbd8c9d8c261d969aacaa",
+      "bytes": 7001,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/protocol126.json": {
+      "sha256": "b0514c8ace759056bc8f7cb7b2240633a6cc0456251950fada8c1723b8c2b6cb",
+      "bytes": 4090,
+      "encoding": "LF-normalized"
+    },
+    "experiments/ecro_dft126/protocolB126.json": {
+      "sha256": "93b7659d1188916bd4a41b05a66e1de430a6e3371470f7e4a66e039200109908",
+      "bytes": 3341,
+      "encoding": "LF-normalized"
+    }
+  },
+  "local_primary_artifacts": {
+    "results/dft126/primary/contracts.json": {
+      "sha256": "9ee95c0eec2b7f9c631fbffb9e908ac676b4f9440b8cf100e1e5a297406870d8",
+      "bytes": 4135,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/coverage_attribution.json": {
+      "sha256": "4f50ef56839050ef48a5658c9af882aec93ae9ef91a322857a9eed643f00eff8",
+      "bytes": 1571,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/decisionA.json": {
+      "sha256": "1cc47bf8aede528062a1bac5b5d2692f74f7e3a4dde16d20d73320e58bef5fdc",
+      "bytes": 8150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/decisionB.json": {
+      "sha256": "1bb231b0ff6db71e9e127a7292bed6461b00ecc6c66e5a8082a75d59e2487c1f",
+      "bytes": 584,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/footprint.json": {
+      "sha256": "d0e9c3ebea4018374a499ea1dd62ab30ee7a172b0e41220beff11173055f0cfe",
+      "bytes": 4652,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/stageA_E2_T0.json": {
+      "sha256": "848255b5c6869d9897dddc05ae5298220c6618ecafb3ea58437680f689fc37cd",
+      "bytes": 12928,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/stageA_E2_T1.json": {
+      "sha256": "3bfd22023528372ecf0ea9b1b5c1c5a88774795d076dd51427b1b8e9475e0e7f",
+      "bytes": 12826,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/stageA_N5.json": {
+      "sha256": "c074164c54c0bab243d7da320eb895f86da7418db92edf2094c5bc696b03ede9",
+      "bytes": 19658,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/stageA_N7.json": {
+      "sha256": "98345b36b161eb3cd320a666bfbe45a5e50f012dbe0ea71b243b1326108f972b",
+      "bytes": 19656,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/stageB_E2_T0.json": {
+      "sha256": "598dcf7b02e8f0e2664e7c22f260cfc8dde6552ff9b9eec6ecc2fca79365ea37",
+      "bytes": 8447,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/stageB_E2_T1.json": {
+      "sha256": "dce6d76aa8c476a72bf4daeedfe72043694cef1d1d04678c3824e3e1f879cbf9",
+      "bytes": 8467,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/stageB_N5.json": {
+      "sha256": "d17dd0a20ac58ad6fcc64b67562a06402e0986efe0c88ac5ffd1ab04ded2b542",
+      "bytes": 5367,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/stageB_N7.json": {
+      "sha256": "4d568283ba04b36adafe6a22b845eabb7599029b6704e56d45b469b58ef80901",
+      "bytes": 5369,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T0/A0_scalar.npz": {
+      "sha256": "d2c4810379d14ac1cf88496ea92e3d41b2d4cdca328970cf03f81439763788d2",
+      "bytes": 12150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T0/A1_SH7.npz": {
+      "sha256": "5814263579be947d44bb5bf2a0b680ffff22fbafbf8d4d4921194c835be53511",
+      "bytes": 12150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T0/A2_spatial8.npz": {
+      "sha256": "a1b52cfe55dadfe39f262e70668b75ef602a7826630c5283fc03faf120010194",
+      "bytes": 12150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T0/A3_xy2_SH3.npz": {
+      "sha256": "e029631732cb390567556bc2c8b4f947f5c7e755630e5c09fe3abb0f2f7e4fcf",
+      "bytes": 12150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T0/A3_xy3_SH5.npz": {
+      "sha256": "e787d8f93a70c96ccdeddfff3e5a63bb2b5d665cf8553e300edbbe1af96a290e",
+      "bytes": 58950,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T0/A4_local441.npz": {
+      "sha256": "dacd28c38727850ff5896aacde60eece494de72640bb0cabe2574c964f123335",
+      "bytes": 5080950,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T0/A4_local81.npz": {
+      "sha256": "a2a3df2e44303211c682e25ef63f505a28190920913400294323e43339df43a0",
+      "bytes": 933750,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T1/A0_scalar.npz": {
+      "sha256": "519a5300b37efce86092ebea31cbffb8c7e98eb9c0ae3cf8123e7585c036e523",
+      "bytes": 12150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T1/A1_SH7.npz": {
+      "sha256": "95356be4250082cfd2a81ca0feeaf86baa5c28438142c2ce07e17689fe961eae",
+      "bytes": 12150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T1/A2_spatial8.npz": {
+      "sha256": "2425d9f7c333d4e868abe6c75dd5eab8bb47eab9afaa5d2a62c498c74807e75e",
+      "bytes": 12150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T1/A3_xy2_SH3.npz": {
+      "sha256": "468ae6a2ff092219bebb05813bdc097a7c2cdae766428f3b165084e6dc9e6b2a",
+      "bytes": 12150,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T1/A3_xy3_SH5.npz": {
+      "sha256": "5ae4c7c8442e8fed79b00fd9cb32a63acf18d4a04971f2461c784386afd18be2",
+      "bytes": 58950,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T1/A4_local441.npz": {
+      "sha256": "7d91ce9ea3a9a306f8c1a291a1b8b53ab826949ae76e51a9a8e7f0ef131b1301",
+      "bytes": 5080950,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/E2_T1/A4_local81.npz": {
+      "sha256": "02f75cda85169404df49d2606be357e62c5f0d50f1f47a6ae8a03d4a9c695300",
+      "bytes": 933750,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N5/A0_scalar.npz": {
+      "sha256": "61cc0c3287757b807c1ba984af3c34d023b4c0088bbb3890b6beeda5877a029d",
+      "bytes": 15254,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N5/A1_SH7.npz": {
+      "sha256": "73108235e124d19e11503cfd1325e64b92d0e25e86958ad10a7886aff0cddbb4",
+      "bytes": 15254,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N5/A2_spatial8.npz": {
+      "sha256": "45efc49b2d02f01ddb5582958415cb924dbd8aa6f1195c8c093b74e3fc6ccf4c",
+      "bytes": 15254,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N5/A3_xy2_SH3.npz": {
+      "sha256": "9e062956bbc258e7e985854f4cf36d9800c1e4ace559b16bb18c9d8edd69ee34",
+      "bytes": 15254,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N5/A3_xy3_SH5.npz": {
+      "sha256": "8d4eb772d6b0102f48b2f55908a70705fc92c231de9e9977a313db04d382a4ba",
+      "bytes": 74534,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N5/A4_local441.npz": {
+      "sha256": "fe0c663756c7b699941c32ea546e5e29c9e391af37778fd47c56ee4c1f27a583",
+      "bytes": 6435734,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N5/A4_local81.npz": {
+      "sha256": "00444eaee06e5b689a9015f91d18e8124d3fc07ad5d3e1459ef6869b19919247",
+      "bytes": 1182614,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N7/A0_scalar.npz": {
+      "sha256": "73aad20dfbcf68cbf57e83503ba174a6ee8498e1988e4d45637b3e3ad97f0ce0",
+      "bytes": 15254,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N7/A1_SH7.npz": {
+      "sha256": "f4a19f5d83372b851613e89b9ba1dba9b8decc2c30e510cfb98a29f41424030b",
+      "bytes": 15254,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N7/A2_spatial8.npz": {
+      "sha256": "5f4ce4cbbe683cc57215336fc72b2a01362d95442c72c28c14a8289875d5c62e",
+      "bytes": 15254,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N7/A3_xy2_SH3.npz": {
+      "sha256": "d9ee6512e89ca803029f298959cf9eab65d72c0dddac57984231ac8194cb1e6c",
+      "bytes": 15254,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N7/A3_xy3_SH5.npz": {
+      "sha256": "c3f1a94e1d60ffd47f81df55517dc4f5cfb5a545aa02aaf80f241b88d2a776d7",
+      "bytes": 74534,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N7/A4_local441.npz": {
+      "sha256": "6db77a66ef3918dfad291c4c6ad45761b73d902c6ac18c52e35a158b63a00a12",
+      "bytes": 6435734,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/fits/N7/A4_local81.npz": {
+      "sha256": "72228761a56264dba12194f18fa5eee7c0245b408ba853aa8df3ba6beeac0c6b",
+      "bytes": 1182614,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/physical/E2_T0.npz": {
+      "sha256": "5487d36c97e003d238c44c8ee106659b02a313d8d48d491e46fb78e6fa6587b9",
+      "bytes": 45024140,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/physical/E2_T1.npz": {
+      "sha256": "558d644508fb324a628562abdf0675a9117e78426b4b69efcaf99a736282b1aa",
+      "bytes": 45030308,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/physical/N5.npz": {
+      "sha256": "494c3a36fd57423a581f16f49a8795525d80246486d137644ebe264b46cf9729",
+      "bytes": 57088120,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/physical/N7.npz": {
+      "sha256": "dc95d7ee97dd4e528e39d8f970423328a96d4d88cb9121701f9fdf3c3e69dccc",
+      "bytes": 57077784,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/composition_E2_T0_opaque.npz": {
+      "sha256": "72dec5da7735b80735567797aca14d981cac38bb7a1a7778f848b4b38daeac5f",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/composition_E2_T0_stress.npz": {
+      "sha256": "524da271ed2b651cb780ef933acbf3ef084abade2ff8a0abca847dd30512d1bc",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/composition_E2_T1_opaque.npz": {
+      "sha256": "de8631125cc1468a3a10a3cb266f52a5e642c0776915a6d23a7564a39fba2471",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/composition_E2_T1_stress.npz": {
+      "sha256": "3f25879877684aa780d260e588a09a3842a1cfd7af7b23804568703e40e2e350",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/composition_N5_opaque.npz": {
+      "sha256": "22c34952af5ab8095f8f339eb9b0114138191f62e9ca0db490ed38dca864caec",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/composition_N5_stress.npz": {
+      "sha256": "d12ae3e9c949fc819d7b320b4c460b8b579ce7b5994bd445e05d83109a0ef524",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/composition_N7_opaque.npz": {
+      "sha256": "c21cc9277b316cc85c13afeff3b035b7b3f2adb34ca2f003c1c05446e974e73f",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/composition_N7_stress.npz": {
+      "sha256": "e01a0bf6752cf119cfff979a876ccfd96739f92e46ab597d9a217bd684c59770",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/coverage_E2_T0.npz": {
+      "sha256": "47ca990641197ffbf9456157a20a058852bf2fa2f49fa23e36db08a2673d6f7b",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/coverage_E2_T1.npz": {
+      "sha256": "21851390d18f19aa892c0b0eda9a7c8f3402f7578bbf1b190b4d193c42519bf0",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/coverage_N5.npz": {
+      "sha256": "a957d2942cbc70c1c1367cce8ae0ec97b5eba828840372881b8376735d725056",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/coverage_N7.npz": {
+      "sha256": "d9da6ddfdcdeb1f2914cfafff43bbb44682f4c9310aa7e76da71b73772ca4bea",
+      "bytes": 5422,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/E2_T0.npz": {
+      "sha256": "c7204dcb239658cfc2c7d302f81cae0d61363c044a1b9e7a56f20644538f7c22",
+      "bytes": 16439800,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/E2_T1.npz": {
+      "sha256": "9464b1b8b207920accd721bf904a1a18832b7d5fc7224672781db394081e089e",
+      "bytes": 16454768,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/footprint.npz": {
+      "sha256": "be2a3ff8b7f02f9368a9a7b8282bf2e95286f4c35c6d0d5802776932f43c54bf",
+      "bytes": 2363446,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/N5.npz": {
+      "sha256": "551f90167f6e6ab18216e8f48edf4e6ba7b2a10c2f8a85245ea52579821b664c",
+      "bytes": 20964692,
+      "encoding": "raw"
+    },
+    "results/dft126/primary/plots/N7.npz": {
+      "sha256": "d6bad7619d3757e53fdd4cf0fd5bc659f6e42eb15c3ec24af9cb013574910905",
+      "bytes": 20939636,
+      "encoding": "raw"
+    }
+  },
+  "review_pdf": "Edge HTML print, A4 four pages, rendered at 95 dpi with Poppler for visual review"
+}

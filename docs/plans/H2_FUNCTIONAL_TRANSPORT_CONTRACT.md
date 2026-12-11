@@ -1,6 +1,7 @@
 # H2 — Resolution-preserving Functional Transport: architecture contract and open questions
 
-**Current as of:** 2026-12-10 KST (owner/assistant review after WL125B and its modular ablation).  
+**Current as of:** 2026-12-11 KST (WL126 physical port and composition evidence).
+
 **Status:** open research hypothesis within ECRO; not an adopted representation, executable protocol, batch authorization, or successor to the central physical contract.  
 **Authority:** [Architecture](../Architecture.md) owns the current physical/representation contracts; [document ownership](../README.md) governs changes. Historical evidence remains in the Worklogs.
 
@@ -100,6 +101,13 @@ Functional table design must allow input-dependent outgoing shape and peak motio
 
 No candidate selection, specific numerical degree, new batch, relation-ray change, global-tail redesign or experimental threshold is approved by this addition.
 
+### 4.2. WL126 physical evidence and open limits
+
+- **Outgoing port.** WL126 kept the native parent patches, 64 equal-solid-angle addresses, eight relation rays per address and native visibility. A positive bin-local joint outgoing field qualified on held SSS and E2 physical sender queries. The 64-coefficient spatial × SH arm improved SSS and failed sharp ER fidelity. Increasing that SH arm to 324 coefficients still produced substantial negative radiance and lobe smearing. The qualified local port uses 28,224 coefficients per patch/channel and had substantial residuals on the independent optical footprints.
+- **Native composition.** The tested one-flight pipeline evaluates the full outgoing field at the sender endpoint and projects cosine-weighted receiver endpoint moments through an explicit Gram. Dense diagnostic rays preserve the advantage for the measured Lambertian action. The original native table fails the qualified N5 and E2 T1 stress cases even with exact physical outgoing. The frozen ray table both omits contributing receiver/bin/sender keys and misintegrates flux on sampled keys. N7 passes. E2 T0 remains reference-limited. Native support adequacy is unresolved outside these cohorts.
+- **Incident projection and learning.** The tested compact expansion preserves four projected diffuse actions while losing pointwise incident structure, including negative reconstruction even under dense physical input. The actual learned sender/receiver, need to replace rank-16, camera HIGH, geometry-edit reuse and lifecycle cost remain open. WL126 stopped at its physical gate. The native ECRO contracts remain the development baseline.
+- **Deferred internal optical-domain compatibility.** An intrinsic optical-domain response may connect separate incident and outgoing boundary patches within the same optical domain. The external ports address those patches independently and editable external coupling continues to own only free-space flight. WL126 adds no internal dielectric mechanism or authorization.
+
 ## 5. Decision evidence
 
 A credible closure distinguishes synthetic semantics, physical oracle action/delivery, learned held response, actual camera fidelity, edit reuse and engineering feasibility. Use original held SSS/contact and glossy E2 controls where compatible; report Event-3, unchanged global tail, HIGH-only and complete LOW+HIGH separately. Include sharp optical component controls and a distributed control, and report reference uncertainty. Analyze named artifact ROIs with provenance; do not equate LR3's painted-contact proxy with an owner-identified pillar. Preserve all historical comparison arms and use matched supervision, split, schedule and seed controls when attributing architecture effects. Real-scene and geometry-edit claims require actual corresponding evidence.
@@ -117,5 +125,6 @@ Stop or return to the owner when the native support cannot deliver the required 
 - [WL125A: Resolution-preserving functional transport compression](../worklogs/125A_WORKLOG_RESOLUTION_PRESERVING_FUNCTIONAL_TRANSPORT_COMPRESSION.md)
 - [WL125B: Resolution-preserving functional source encoding and modular ablation](../worklogs/125B_WORKLOG_RESOLUTION_PRESERVING_FUNCTIONAL_SOURCE_ENCODING.md)
 - [WL125B reviewer package](../../evaluation/125B/index.pdf) and [modular ablation](../../evaluation/125B/ablation/index.pdf)
+- [WL126: Decoupled Functional Transport](../worklogs/126_WORKLOG_DECOUPLED_FUNCTIONAL_TRANSPORT.md) and [reviewer package](../../evaluation/126/index.pdf)
 
 Original H2 intent is restored from the owner-supplied pre-batch design diagram and session handoff, cross-checked against the above Worklogs. This is a living design question, not a new experimental result or a repository-wide implementation audit.
