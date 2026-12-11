@@ -65,7 +65,7 @@ def area_pdf(lr,panel,emitter):
     below=np.array(panel["center"])+normal*.065
     size=4096
     si=dr.zeros(mi.Interaction3f,size)
-    si.p=mi.Point3f(*below)
+    si.p=mi.Point3f(*below.tolist())
     rng=T.rng_for(size,127781,0)
     ds,weight,clear=direct(lr.scene,emitter,si,mi.Point2f(rng.next_float32(),rng.next_float32()),mi.Bool(True))
     cosine=np.abs(np.asarray(dr.dot(ds.n,ds.d)))
