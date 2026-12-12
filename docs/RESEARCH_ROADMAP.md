@@ -83,6 +83,13 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 
 **Status (2026-12-10, WL118K-S).** The opaque smooth-shading control retains a supported native HIGH residual on all three BMW27 views at both 4×4 and 16×16. Every full-frame paired change at those scales is within the declared uncertainty. The experiment bounds the effect of the tested shading-normal treatment. Spatial, angular, projection and readout contributions remain unresolved. [WL118K-S worklog](worklogs/118KS_WORKLOG_SMOOTH_OPAQUE_BMW27_CONTROL.md)
 
+**Owner decisions (2026-12-12, WL127 brief "MIS-based Cross-scene Learnability and Training Stability").** These are owner decisions, not measured results:
+1. The current Smooth NoGlass BMW27 native oracle is an accepted static native-fidelity development benchmark. It is not an unfinished static-rendering optimisation problem, and further BMW27 static native-fidelity optimisation is closed at this quality level. The WL118K / WL118K-S residuals and verdicts stay recorded unchanged.
+2. Structural and dynamic fidelity take priority over isolated radiance-magnitude discrepancies. These include transport discontinuities, light leakage, contact artifacts, staircase / patch-boundary patterns and loss of important reflection structure. Quantitative errors remain documented; a static radiance error alone is not a reason to redesign the representation.
+3. H1 (functional spatial refinement) and H2 (functional transport) remain independent functional-representation tracks.
+4. Persistent object-local spatial carriers, Adaptive Patch Assignment, and incremental generator / global-factor state updates remain independent future milestones of this development track. Cross-scene learnability is the first of them.
+5. The status of MIS in training must follow the evidence and keep two things separate: estimator qualification (WL118J / WL118K) and learnability under the unchanged ECRO / OWN recipe. WL127 tests the latter. Neither the experimental estimator nor any training recipe is canonical without qualification and owner adoption.
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:
