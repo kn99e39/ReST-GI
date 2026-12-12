@@ -264,6 +264,13 @@ def case(root, tag, proto):
     return out
 
 
+def amended(proto, amend):
+    out = json.loads(json.dumps(proto))
+    out["banks_per_half"] = dict(out["banks_per_half"], **amend.get("banks_per_half", {}))
+    out["seed_base"] = amend.get("seed_base", out["seed_base"])
+    return out
+
+
 def run_config(proto):
     return dict(dev=bool(proto.get("dev_banks")), dev_banks=int(proto.get("dev_banks") or 0),
                 banks_per_half=proto["banks_per_half"], seed_base=proto["seed_base"],
@@ -295,8 +302,11 @@ def linearity_contract():
 DIRECTIONAL = ("shifted", "narrow", "correlated")
 
 
-def decide(root, proto, contract):
-    """Gate instances and the Stage B'' decision from the stored measurements."""
+def decide(root, proto, contract, override=None):
+    """Gate instances and the Stage B'' decision from the stored measurements.
+
+    override maps a fixture to (directory, protocol variant) for an amended re-measurement."""
+    override = override or {}
     inst = []
 
     def add(gate, where, value, bound, kind, qualified, resolvable=True):
@@ -316,12 +326,13 @@ def decide(root, proto, contract):
     inst.append(dict(gate="G_linear", where="contract", value=lin, status="PASS" if lin_ok else "FAIL"))
     data, invalid = {}, []
     for tag in proto["fixtures"]:
-        path = Path(root) / f"stageBpp_{tag}.json"
+        where, variant = override.get(tag, (root, proto))
+        path = Path(where) / f"stageBpp_{tag}.json"
         if not path.exists():
             invalid.append(f"missing {tag}")
             continue
         data[tag] = json.loads(path.read_text())
-        if data[tag].get("run") != run_config(proto):
+        if data[tag].get("run") != run_config(variant):
             invalid.append(f"run configuration {tag}")
     for tag, d in data.items():
         er = tag.startswith("E2")
@@ -378,10 +389,29 @@ def main():
     p.add_argument("--protocol", type=Path, default=HERE / "protocol126D.json")
     p.add_argument("--tags", nargs="+", default=list(PRIMARY))
     p.add_argument("--dev-banks", type=int, default=0, help="development smoke: banks per half, dev seeds")
+    p.add_argument("--amendment", default="", help="protocol amendment key whose fixture re-measurement to run")
     a = p.parse_args()
     configure()
     proto = json.loads(a.protocol.read_text())["stageBpp"]
     proto["dev_banks"] = a.dev_banks
+    if a.amendment:
+        full = json.loads(a.protocol.read_text())
+        amend = full["stageBpp_amendments"][a.amendment]
+        base = dict(proto)
+        proto = amended(proto, amend)
+        a.tags = amend["fixtures"]
+        a.root.mkdir(parents=True, exist_ok=True)
+        for tag in a.tags:
+            path = a.root / f"stageBpp_{tag}.json"
+            if path.exists():
+                assert json.loads(path.read_text()).get("run") == run_config(proto)
+                continue
+            json_write(path, case(a.root, tag, proto))
+        contract = json.loads((Path(base["output"]) / "contract_linear_local.json").read_text())
+        override = {tag: (a.root, proto) for tag in a.tags}
+        json_write(a.root / "decision_stageBpp.json", decide(base["output"], base, contract, override))
+        print("Stage B'' amendment finished", flush=True)
+        return
     a.root.mkdir(parents=True, exist_ok=True)
     json_write(a.root / "contract_linear_local.json", linearity_contract())
     for tag in a.tags:

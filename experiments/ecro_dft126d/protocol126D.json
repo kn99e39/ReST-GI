@@ -97,5 +97,23 @@
   "experiments/ecro_dft126c/incident126c.py": "55fb511f9a9b8b6ca7a047120b5ffc4184455e0a8c018a2468f3c9acd43eb29a",
   "experiments/ecro_dft126c/learn126c.py": "f4e2c8728c777e4a34f6f9aaab5dd9e81faa4930130c1871410ab1f2af30f72a",
   "experiments/ecro_dft126c/protocol126C.json": "e8ef9dad6cd670328d92bf170515be9633e18998804c467467f8ae800bf3f9b3"
+ },
+ "stageBpp_amendments": {
+  "A1": {
+   "date": "2026-12-12",
+   "type": "execution amendment (sample size), before any N5 re-measurement",
+   "reason": "The frozen Stage B'' run (commit 6dafc442, results/dft126d/stageBpp) decided INCONCLUSIVE: 50 gate instances PASS, 0 FAIL, 3 NOT_QUALIFIED, all on N5 stress narrow, whose precision_split 0.127 exceeds 0.10 at 16 banks per half. The inequalities of those three instances hold (0.114 <= 0.346 / 0.357; chain 0.121 <= 0.399), so a larger sample can qualify, keep unqualified, or reveal a FAIL; it cannot turn a FAIL into a PASS.",
+   "change": "N5 only is re-measured with 64 banks per half (4x; expected split about 0.064 if it scales as 1/sqrt(m)) on a fresh seed base; seed rule, half stride, arms, actions, gates, resolution and decision rules are unchanged",
+   "fixtures": [
+    "N5"
+   ],
+   "banks_per_half": {
+    "sss": 64
+   },
+   "seed_base": 1266801,
+   "output": "results/dft126d/stageBpp_A1",
+   "decision": "decide() over the original N7 / E2_T0 / E2_T1 measurements and the amended N5 measurement; one shot: if an instance stays NOT_QUALIFIED the Stage B'' outcome stays INCONCLUSIVE and WL126D stops there",
+   "preserved": "the original stageBpp outputs and decision_stageBpp.json (INCONCLUSIVE) are kept unchanged"
+  }
  }
 }
