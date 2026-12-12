@@ -115,5 +115,89 @@
    "decision": "decide() over the original N7 / E2_T0 / E2_T1 measurements and the amended N5 measurement; one shot: if an instance stays NOT_QUALIFIED the Stage B'' outcome stays INCONCLUSIVE and WL126D stops there",
    "preserved": "the original stageBpp outputs and decision_stageBpp.json (INCONCLUSIVE) are kept unchanged"
   }
+ },
+ "stageC0": {
+  "status": "draft (appended before C0 evidence; frozen by its own commit)",
+  "script": "experiments/ecro_dft126d/workload126d.py",
+  "output": "results/dft126d/stageC0",
+  "physical_root": "results/dft126/primary",
+  "contract": "a workload instance is a source configuration on a fixed sender cohort; its scalar projection P_scalar is the native ECRO scalar source s[p, bin] (sum of WL125B source atoms per native address), its functional encoding the WL125B 7x7x3x3 hat moment alpha[p, bin, 441]; the physical target T is the 21 receiver test functionals (4 single-cosine diffuse probes x RGB, 3 receiver lobes x RGB) of the physical single-flight incident field on 16 Lambertian receivers, evaluated on dense native-semantics banks fixed per geometry (all configurations of a cohort share one quadrature)",
+  "banks_per_half": {
+   "er": 64,
+   "sss": 32
+  },
+  "seed_base": 1267301,
+  "dev_seed_base": 1269301,
+  "seed_rule": "banks as Stage B'' (index(f)*1207723 + cohort*137743 + h*2500027 + k*172279, Sobol receiver seeds + r*173); sender queries base + 7733299 (+ j*47 per patch); configuration c of family F: seed_base + index(F)*104729 + c*7919; part p (0 half A, 1 half B, 2 sender) adds p*4000037; SSS sender chunk k adds a further (k+1)*4096*4000037; inside reference_sender_batched: + i*1000003 + start*131. An enumeration over primary and dev seeds, both SSS fixtures, 64 configurations, i in {0,1}, start 0..127 and 8 sender chunks finds no PCG initstate collision (pre-freeze review)",
+  "sender_queries_per_bin": 16,
+  "sss_draws": 128,
+  "beam_E": 1.0,
+  "families": {
+   "BEAM": "E2_T0 glossy panel (stress cohort, 10 patches, one shared frame, material 1, actual ER closure): collimated known incident field of patch-mean irradiance E = 1; masks split the patch at a = 9/16 (left / right) and b = 6/16 (low / high), where the 16 fixed native source points split exactly in proportion to area (9/7 and 6/10, asserted), and the lit part carries E / area, so the physical patch-mean irradiance and the native 16-point estimate both equal E for every member. Groups = 15 native bins around the mirror directions of the 16 stress receivers ((2,12),(2,13),(2,14),(2,2),(2,3),(2,4),(3,12),(3,13),(3,14),(3,15),(3,0),(3,1),(3,6),(3,7),(3,8)); members = 3x3 within-bin directions (offsets 1/6, 1/2, 5/6) x 5 spatial masks (full, left, right, low, high) = 45 per group, 675 configurations; exact scalar ambiguity within a group",
+   "SYNTH": "BEAM sources, known analytic Phong response (exponent 200, albedo 0.5) about the mirror direction: synthetic ambiguity with a known operator",
+   "SYNTHL": "BEAM sources, known Lambertian response (albedo 0.5): diffuse control; within-bin direction carries no information, masks do",
+   "BEAMD": "BEAM construction on the E2_T0 floor cohort (opaque cohort, 5 patches, one frame, material 0) with its 16 opaque receivers; groups = 10 bins around their mirror directions ((0,1),(0,2),(0,3),(0,5),(0,10),(1,1),(1,2),(1,3),(1,5),(1,10)); 450 configurations",
+   "LIGHT": "E2_T0 point light (rgb as the fixture) moved over a scrambled-Sobol box x in [-1.35,-0.3], y in [-1.8,-0.6], z in [1.7,2.9] (contains the fixture light (-0.9,-1.2,2.3)); positions inside a box or the sphere (clearance 0.2 m) or outside the room interior are skipped; 128 configurations, the last 32 held; one-event ER with shadowing (deterministic); room interior for valid positions |x|, |y| < 1.9 m, 0.15 < z < 2.85 m",
+   "SSS_N5": "N5 point light moved over the fixture position +-0.5 m per axis, clearance 0.25 m; 64 configurations, the last 16 held; one-event SSS reference_sender with 128 pinned draws; source atoms, s and alpha are recorded on all 32 sphere patches (one-event SSS exitance at the cohort depends on irradiance anywhere on the sphere); reference labels average the two internal 128-draw halves of reference_sender (2 x 128 draws)",
+   "SSS_N7": "as SSS_N5 on N7"
+  },
+  "light_families": {
+   "E2_T0": {
+    "lo": [
+     -1.35,
+     -1.8,
+     1.7
+    ],
+    "hi": [
+     -0.3,
+     -0.6,
+     2.9
+    ],
+    "configs": 128,
+    "held": 32,
+    "sobol_seed": 1267401,
+    "clearance": 0.2
+   },
+   "N5": {
+    "half": 0.5,
+    "configs": 64,
+    "held": 16,
+    "sobol_seed": 1267402,
+    "clearance": 0.25
+   },
+   "N7": {
+    "half": 0.5,
+    "configs": 64,
+    "held": 16,
+    "sobol_seed": 1267403,
+    "clearance": 0.25
+   }
+  },
+  "splits": "beam families: held_bin = every fifth bin in native order starting at the third ((2,4),(3,1),(3,13) on the panel; (0,3),(1,2) on the floor), all 45 members; held_member = offsets (i+j) mod 3 = 1 in the other bins; train = the rest. Light families: last quarter held",
+  "statistics": {
+   "precision": "relative L1 between half-A and half-B targets pooled over held configurations and receivers, per kind (diffuse 12 columns, each lobe 3, directional 9)",
+   "exact_scalar_deviation": "max over groups of max |s_member - s_first| / max |s| (beam families)",
+   "subgroups": "beam families, held configurations only: 'address' = all held members of a bin group, 'direction' = fixed bin and mask (only the within-bin direction varies), 'mask' = fixed bin and within-bin direction (only the spatial mask varies). Per subgroup type and kind: range_pooled_a / _b = sum over subgroups and member pairs of the receiver-pooled L1 difference divided by the sum of pair mean L1 norms, on half A and half B separately (a new pooled range definition; WL126C used an absolute element-wise max - min over all held configurations); floor = scalar ambiguity floor, pooled L1 deviation of half-mean targets from the subgroup median over the pooled L1 norm (the irreducible relative L1 of any predictor whose input is the subgroup's shared native scalar); floor_crosshalf = half-A median, half-B deviations over the half-B norm; max_pair_ratio_median descriptive",
+   "linear_witness": "dual ridge with intercept, lambda by 5-fold CV with shuffled folds (fixed seed) inside train, trained on half-A targets of train configurations, scored against half-B targets on held_member and light held splits: functional_alpha (input alpha) and scalar_s (input s); for chains linear in s the scalar_s witness is the linear scalar floor. held_bin is reported as not applicable (unseen address columns are orthogonal to every training row)",
+   "targets_equivalence": "fast linear target functionals vs physical126d.actions on random positive hit values of both halves, max relative L1 over the four kinds; <= 1e-4 required"
+  },
+  "gates": {
+   "G_exact": "every beam family: exact_scalar_deviation <= 1e-5",
+   "G_equivalence": "every family: targets_equivalence <= 1e-4",
+   "G_control": "SYNTHL (Lambert response, no within-bin direction information): direction-subgroup floor <= 1e-4 for every kind",
+   "G_precision": "an estimand (family, kind) is qualified if precision <= 0.10",
+   "G_direction": "BEAM directional kind k is direction-distinguishable if qualified, the direction-subgroup pooled range is >= 0.10 on half A and on half B (the 0.10 gate kept, now on within-bin direction alone) and the direction-subgroup floor is >= 2 x precision[k]",
+   "G_real": "at least one of LIGHT, SSS_N5, SSS_N7 has a qualified directional kind (real-scene families are gated on precision only; their functional-vs-scalar linear witness gap is reported, not gated)"
+  },
+  "decision": {
+   "precedence": "INVALID_EXPERIMENT > WORKLOAD_UNQUALIFIED > QUALIFIED",
+   "INVALID_EXPERIMENT": "G_exact, G_equivalence or G_control fails, or a family is missing",
+   "WORKLOAD_UNQUALIFIED": "no BEAM directional kind is direction-distinguishable, or G_real fails",
+   "QUALIFIED": "otherwise -> Stage C1. Classes: SYNTH / SYNTHL are synthetic operators; BEAM / BEAMD are the physical E2 operator under constructed illumination; LIGHT / SSS are real-scene variation. QUALIFIED rests on BEAM (physical operator) and a precision-qualified real-scene family, never on SYNTH alone. The mask-subgroup statistics, scalar ambiguity floors and real-scene linear witness gaps bound the interpretation of C1 and D: a family or kind whose floor is below 2 x precision cannot show a functional advantage, and a real-scene family whose functional witness does not beat its scalar witness by more than its precision provides no real-scene evidence for functional information",
+   "evaluator": "decide_c0() in workload126d.py writes decision_stageC0.json (primary runs only; any --dev-banks or --dev-configs run is dev)"
+  },
+  "banks_note": "64 / 32 banks per half: the dev smoke (2 banks) gave E2 directional precision 0.26-0.34 and N5 narrow 0.26; 1/sqrt(m) scaling puts them near 0.05-0.07; Stage B'' needed 64 SSS banks for N5 narrow; SSS stays at 32 banks per half although Stage B'' A1 needed 64 for N5 narrow: SSS directional kinds may remain unqualified, which can only remove estimands, not qualify the workload",
+  "sss_reference": "reference_sender_batched in workload126d.py: ecro125.reference_sender with a 2^21 lane budget per launch (same pinned one-event labels and seed rule, identical expectation, about 10x faster; dev check mean 0.1260 vs 0.1259)",
+  "storage": "c0_{family}.npz: configurations, targets T [C, 2, 16, 21], native scalar s on the source patches, WL125B atoms (slot, uv, power, offsets), sender-query values and geometry, cohort / source patches, receivers, albedo, per-half bank geometry sha256 (later stages regenerate the banks deterministically and assert the digest); SSS families also store the half-A / half-B hit values"
  }
 }

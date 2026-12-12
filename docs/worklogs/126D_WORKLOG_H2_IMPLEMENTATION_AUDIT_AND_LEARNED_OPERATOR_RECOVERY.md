@@ -246,3 +246,127 @@ Development smoke (dev seeds, 3 banks, E2_T0 and N5; not evidence): linearity co
 superposition 5.5e-8, zero exact, constant 2.4e-7, positive; the evaluator runs on every
 gate path. With 3 banks the E2_T0 stress diffuse and correlated estimands have split
 0.24 / 0.23 (unqualified); 32 banks are expected near 0.07 if the split scales as 1/sqrt(m).
+
+## 2026-12-12 KST · Stage B'' result
+
+Freeze commit `6dafc442`. Primary run `results/dft126d/stageBpp` on the local RTX 5080 (the WL126
+stack asserts it), E2 fixtures about 15 s each, N5 / N7 77–110 s.
+
+**Frozen decision: INCONCLUSIVE.** 50 gate instances passed, 0 failed, and 3 were NOT_QUALIFIED.
+All three are N5 stress narrow. Its half-to-half precision split was 0.127 at 16 banks per half,
+above the 0.10 rule. Its inequalities held: 0.114 vs bound 0.346.
+
+**Amendment A1** (commit `2ebee250`, committed before the re-measurement) changes execution only:
+
+- It re-measures N5 alone at 64 banks per half on the fresh seed base 1266801.
+- Gates and rules are unchanged, and it ran once.
+- It cannot turn a FAIL into a PASS.
+
+Result `results/dft126d/stageBpp_A1`: N5 stress splits 0.008 / 0.007 / 0.027 / 0.004. The 16-bank
+narrow split of 0.127 was a high draw; the 1/sqrt(m) expectation for 64 banks was about 0.064.
+**Decision with the amended N5: PASS** (53 / 53 instances pass, none unresolved or unqualified).
+The original INCONCLUSIVE decision file is kept unchanged.
+
+Stress cohort, physical sources (half-A construction, half-B evaluation; relative L1). Field L1 is
+pointwise; P3* = the stronger of the 256- and 324-coefficient SH arms:
+
+| Fixture | precision split d / s / n / c | field P1 / P2 / P3 / P3c / P4n / P4L |
+|---|---|---|
+| N5 (A1) | 0.008 / 0.007 / 0.027 / 0.004 | 1.32 / 1.93 / 1.83 / 1.61 / 0.71 / 0.86 |
+| N7 | 0.007 / 0.015 / 0.047 / 0.014 | 1.10 / 1.54 / 1.17 / 0.97 / 0.54 / 0.66 |
+| E2_T0 | 0.053 / 0.024 / 0.033 / 0.054 | 1.76 / 2.38 / 2.90 / 3.19 / 1.04 / 1.20 |
+| E2_T1 | 0.040 / 0.019 / 0.041 / 0.036 | 1.60 / 2.30 / 2.74 / 2.96 / 0.95 / 1.10 |
+
+| Fixture | kind | P1 | P3* | P4n | P4L | chain A0 + P1 | chain A4 + P4L |
+|---|---|---|---|---|---|---|---|
+| N5 (A1) | diffuse | 0.128 | 0.008 | 0.117 | 0.044 | 0.179 | 0.044 |
+| N5 (A1) | shifted | 0.274 | 0.413 | 0.097 | 0.018 | 0.361 | 0.014 |
+| N5 (A1) | narrow | 0.399 | 0.412 | 0.134 | 0.036 | 0.428 | 0.030 |
+| N5 (A1) | correlated | 0.267 | 0.537 | 0.062 | 0.096 | 0.301 | 0.089 |
+| N7 | diffuse | 0.165 | 0.007 | 0.100 | 0.055 | 0.273 | 0.054 |
+| N7 | shifted | 0.440 | 0.610 | 0.135 | 0.029 | 0.262 | 0.022 |
+| N7 | narrow | 0.129 | 0.316 | 0.181 | 0.050 | 0.178 | 0.072 |
+| N7 | correlated | 0.197 | 0.415 | 0.094 | 0.052 | 0.101 | 0.059 |
+| E2_T0 | diffuse | 0.166 | 0.053 | 0.226 | 0.069 | 0.379 | 0.066 |
+| E2_T0 | shifted | 1.817 | 418.9 | 0.253 | 0.079 | 2.853 | 0.081 |
+| E2_T0 | narrow | 1.465 | 54.87 | 0.233 | 0.122 | 1.934 | 0.126 |
+| E2_T0 | correlated | 0.799 | 150.1 | 0.207 | 0.058 | 1.701 | 0.060 |
+| E2_T1 | diffuse | 0.134 | 0.040 | 0.174 | 0.060 | 0.181 | 0.057 |
+| E2_T1 | shifted | 2.038 | 5.069 | 0.176 | 0.077 | 4.038 | 0.087 |
+| E2_T1 | narrow | 0.724 | 2.583 | 0.138 | 0.044 | 1.391 | 0.043 |
+| E2_T1 | correlated | 1.195 | 2.349 | 0.156 | 0.040 | 2.477 | 0.051 |
+
+Observations (descriptive):
+
+- **Directional receiver actions.** On every fixture the linear local441 incident projection P4L
+  reproduces the directional actions within 0.018–0.122. Scalar64 and the SH arms are 0.13–2.0 and
+  0.3–419 respectively. The SH arms ring on the narrow E2 field.
+- **Negative fractions.** P4L and P4n are never negative. P2 / P3 / P3c have negative fractions of
+  0.07–0.27.
+- **Diffuse probes.** The SH arms are best here (0.007–0.053). P4L is 0.044–0.069, better than
+  scalar64 (0.128–0.166) but not the best diffuse representation.
+- **Projection.** The linear projection P4L beats the historical non-linear fit P4n on receiver
+  actions in 15 of 16 cells (all kinds); the exception is N5 correlated. P4n is better on pointwise field L1.
+- **Physical chain.** Frozen A4 outgoing plus P4L reproduces the physical-source P4L actions within
+  0.022. The frozen scalar chain A0 + P1 is 0.10–4.0.
+- **Pointwise error.** Field L1 stays at 0.66–1.20 for P4L on every stress fixture: the
+  per-ray incident field is not reproduced pointwise. Only the measured receiver functionals are.
+- **Unobserved hats.** 10.7 % of local hats are never observed, a structural effect of the bin-0
+  z range (the review confirmed these hats are never read at receiver samples).
+
+## 2026-12-12 KST · Stage C0 design and pre-freeze review
+
+Stage C0 (`experiments/ecro_dft126d/workload126d.py`, protocol section `stageC0`) builds the
+workload that WL126C Stage C lacked. Its contract is P_scalar(L_a) = P_scalar(L_b) while
+T_physical(L_a) ≠ T_physical(L_b):
+
+- **P_scalar** is the native ECRO scalar source s[p, bin].
+- **The functional encoding** is the WL125B 441 hat moment alpha.
+- **T** is the 21 receiver test functionals of the physical single-flight incident field on 16
+  Lambertian receivers, on paired dense banks: 64 per half on E2, 32 on SSS.
+
+| Family | Class | Construction |
+|---|---|---|
+| BEAM | physical operator, constructed illumination | known collimated fields on the actual E2 glossy panel with the actual ER closure; 15 bin groups around the receivers' mirror directions x 3x3 within-bin directions x 5 spatial masks = 675; exact scalar equality within a group |
+| SYNTH | synthetic | the same sources, analytic Phong 200 response |
+| SYNTHL | synthetic diffuse control | the same sources, Lambert response (no within-bin direction information) |
+| BEAMD | physical operator, constructed illumination | BEAM on the glossy floor cohort (10 bins, 450) |
+| LIGHT | real-scene variation | E2 point light moved over a Sobol box (128, 32 held), one-event ER with shadowing |
+| SSS_N5 / SSS_N7 | real-scene variation | point light moved +-0.5 m (64, 16 held), one-event SSS reference (2 x 128 draws); atoms on all 32 sphere patches |
+
+The held splits are fixed by rule: three panel bins and two floor bins are held whole; three of
+the nine within-bin directions are held in the other bins; the last quarter of each light family
+is held.
+
+**Statistics.** The protocol computes:
+- half-to-half precision;
+- the scalar ambiguity floor, the irreducible error of any predictor from the shared scalar,
+  separately for direction-only, mask-only and whole-address subgroups;
+- pooled pairwise ranges per half;
+- linear functional-vs-scalar ridge witnesses.
+
+**Gates.** G_exact, G_equivalence, G_control (the SYNTHL direction-only floor must vanish),
+G_precision, G_direction (BEAM, within-bin direction alone, range >= 0.10 on both halves and
+floor >= 2 x precision) and G_real (a real-scene family with a qualified directional kind).
+
+**SSS reference.** It uses a copy of `reference_sender` with a 2^21-lane launch budget (dev check:
+same mean 0.1260 vs 0.1259, about 10x faster). Rays are concatenated per part and re-intersected,
+with the hit position asserted equal.
+
+**Pre-freeze review (subagent) and dispositions:**
+
+| Finding | Disposition |
+|---|---|
+| Spatial masks split the 16 fixed native source points 9/7 and 7/9 at 0.5, so members with equal s differed by up to 1.29x in physical power (false functional information) | split lines moved to a = 9/16 and b = 6/16, where the point counts equal 16 x area exactly (asserted); the lit part carries E / area, so the physical and native patch means both equal E |
+| The "directional" range could be met by masks alone; SYNTH / SYNTHL unused | statistics per direction-only / mask-only / address subgroup; G_direction uses direction-only subgroups; SYNTHL is a gated negative control |
+| Median of per-group ratios lets near-zero groups pass | pooled pairwise ranges, required on each half |
+| G_real trivially met | requires a qualified directional kind; the protocol states that real-scene families are gated on precision only and that their witness gap bounds interpretation |
+| CV folds aligned with masks | shuffled folds with a fixed seed |
+| npz insufficient for later stages; SSS atoms only on the cohort | per-half bank geometry digest (deterministic regeneration); SSS atoms / s on all 32 sphere patches |
+| Seed rule text, range-definition label, dev flag, stale-JSON identity, held_bin witness, equivalence check, documentation | fixed: text corrected (no PCG collision in the reviewer's enumeration), new range labelled as new, any dev option makes a run dev, run identity includes protocol / script hashes, held_bin witness not applicable, random-value equivalence per kind, room bounds and 2 x 128 draws documented |
+
+Development smoke (dev seeds, 2 banks, 8 configurations per split; not evidence):
+- every gate path runs, and the equivalence check is <= 7e-8;
+- the exact-scalar deviation is 1.2e-7;
+- the SYNTHL direction-only floor is exactly 0;
+- at 2 banks, BEAM precision of 0.25–0.39 leaves it unqualified.
