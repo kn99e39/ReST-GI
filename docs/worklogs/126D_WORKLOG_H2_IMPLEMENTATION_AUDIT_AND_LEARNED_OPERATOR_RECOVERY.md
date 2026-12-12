@@ -728,3 +728,249 @@ loss), so C1 does not measure transfer to other receivers or to rendering. Stage
 **Unresolved.**
 - Why the SYN sender collapses (initial output scale vs target for the synthetic family) was not isolated.
 - Whether a stabilised recipe learns SYNTH was not measured.
+
+## 2026-12-13 KST · Stage D / E design, development and pre-freeze review
+
+Stage D and Stage E (`experiments/ecro_dft126d/render126d.py`; protocol sections `stageD` and `stageE`, appended by
+dated amendment before any Stage D / E evidence) render the frozen C1 chain through the actual ECRO readout.
+
+**Estimand.** ECRO HIGH at a pixel is thr(x1) · B[patch(x2), bin(x2 → x1)], where B is the outgoing radiance of x2
+made of two or more scattering events. It is split as
+
+    B = REST + COH + TAIL
+
+- COH is the single-flight Event-3 part of B at the cohort's 16 Lambert receivers, carried by light leaving the
+  cohort's sender patches. This is the C1 chain's estimand.
+- REST is the native Event-3 of every other (sender, receiver) pair. By linearity it equals
+  B3(b) − B3(b restricted to the cohort senders, at the cohort receivers) exactly.
+- TAIL is the native Q/P global tail.
+
+Every arm differs only in COH. LOW (e1, e2), camera paths, REST and TAIL are shared within one paired readout pass
+per draw and native seed. Event ownership is unchanged: REST + native COH + TAIL reproduces the historical native
+image, which is a contract against WL125B arm A.
+
+**Readouts.** For a Lambert receiver the outgoing radiance does not depend on direction, so a chain's COH rows are
+its four bilinear diffuse probes.
+- Patch readout (primary): one value per receiver patch, the sum of the four probes, used for every bin and
+  subcell.
+- Sub readout (secondary): 4 × 4 subcell averages of the L2 bilinear reconstruction.
+- The physical oracle rows come from the dense-bank incident hit values of two independent halves. Half B is the
+  reference and half A gives its precision. The subcell oracle bins those hits by subcell.
+
+**Arms.**
+- D0: the native ECRO cohort flight, seeds 1 and 2. For SSS views D0 has three forms: CAR historical, coarse per
+  bin, and the a_sub subcell table.
+- D1_SS: the scalar chain on dense coupling.
+- D2_FF_r16 and D2_FF_r256: the rank-constrained functional chains, seed 1268101, E2P and N5 only. No N7 checkpoint
+  exists.
+- D3_FF: the functional chain on dense coupling.
+- D4_FF_native and D4_SS_native: diagnostic. The same senders and receivers run on the native relation rays (8 per
+  receiver address, the native ray budget) instead of the dense banks.
+- Oracles, for attribution only:
+  - OPB and OPA: physical halves B and A.
+  - OPB_bin: physical hits binned by subcell.
+  - OPB_sub: bilinear reconstruction of the physical probes.
+  - Physical incident read by the learned receiver.
+  - Learned sender read by the exact functionals.
+
+**Views.**
+
+| View | Stage | Light | References |
+|---|---|---|---|
+| E2_T0_fix | D | WL125B fixture | WL125B ER files (camera path tracer of the same draw; HIGH = camera events 3..6, Event-3 = exactly 3) |
+| E2_T0_L119 | D | C0 LIGHT configuration 119 (C1 held) | rendered here with the WL125B estimator |
+| N5_W0, N5_W2, N7_W0 | D | view light | D115 streams (two independent draws); N5_W0 also WL124 physical Event-3 |
+| E2_T1_fix | E | WL125B fixture | WL125B ER files |
+| E2_T1_L119 | E | configuration 119 | rendered here |
+
+Render settings:
+- E2: 256², 1024 spp, draws 869201 and 869753.
+- SSS: 512², 4096 spp, the registry seeds.
+- Arm composites use native seed 1. Native seed 2 renders the native components only, for the D0 spread.
+
+**Coverage, measured before the freeze, arm-blind.** These development scripts ran only native and physical
+quantities at the fixture views:
+
+| View | Physical cohort share of HIGH (frame) | Max per pixel | Pixels ≥ 0.5 % / 1 % / 5 % of HIGH | Component precision (OPA vs OPB image) |
+|---|---|---|---|---|
+| E2_T0 fixture | 2.2e-4 | 0.5 % | – / – / 0 | 0.014 |
+| E2_T0 configuration 119 | 5.4e-4 | – | – / – / 1–2 | 0.020 |
+| N5_W0 | 3.8e-4 | 2.2 % | 3,933 / 211 / 0 | 0.0032 |
+| N5_W2 | 5.9e-4 | 1.8 % | 2,887 / 373 / 0 | 0.0037 |
+| N7_W0 | 2.9e-4 | 1.2 % | 2,272 / 85 / 0 | 0.0023 |
+| E2_T1 fixture | 1.3e-3 | – | – / – / 268 | – |
+
+- The SSS HIGH reference precision on the frame is 2.1–2.3 %.
+- The learned chain exists only for each cohort's 16 receivers, so at these views its effect on the frame is far
+  below the reference precision.
+- Stage D therefore measures the learned HIGH primarily as the rendered cohort component through the actual
+  readout, paired with the physical oracle under the same camera paths.
+- HIGH, Event-3 and complete-frame errors against the independent references are reported. A predeclared
+  resolvability rule (G_D_frame) states when the frame can separate the arms at all.
+- The chain is not extended to other receivers or senders. That would mean untrained transfer and an
+  event-ownership change.
+
+Other arm-blind facts:
+- Native ECRO cohort flight against the physical oracle (component image): 0.52 (N5_W2) and 0.62 (N7_W0).
+- E2_T0 fixture: the physical cohort rows sum to 0.209 against 0.033 for the native rows.
+
+**Gates and decisions (frozen).**
+- Qualification: a view qualifies if its contracts pass and its component precision is ≤ 0.10.
+- G_D_component (patch readout against OPB_patch, per seed): ADVANTAGE if FF ≤ 0.9 × SS; REGRESSION if
+  FF > SS + 0.03; NON_INFERIOR otherwise. Statuses combine across seeds as in C1.
+- G_D_spatial: the same classification applied to the sub readout against the physical 4 × 4 subcell oracle
+  OPB_bin. A view is NOT_QUALIFIED for this gate if its binned precision exceeds 0.10.
+- G_D_frame:
+  - NOT_RESOLVED if the cohort ROI (OPB ≥ 5 % of the HIGH reference in both draws) has fewer than 100 pixels, or if
+    the matched frame impact of SS and FF differs by less than the HIGH reference precision on that ROI.
+  - Otherwise SURVIVES or CONTRADICTED, from the HIGH errors against the reference.
+- Stage D precedence: IMPLEMENTATION_DEFECT > WORKLOAD_UNQUALIFIED > NUMERICAL_LIMIT > RENDERED_REGRESSION
+  (REGRESSION in the component or spatial gate, or CONTRADICTED) > INCONCLUSIVE > MIXED_RENDERED_NON_INFERIOR >
+  PASS_RENDERED_H2_ADVANTAGE (every qualified view ADVANTAGE in the component gate).
+- Stage E: frozen parameters and receiver node measure. Only the permitted geometry-dependent state is rebuilt:
+  dense banks with the T0 seeds, coupling, native relation rays, sender spatial nodes, sources, native state and
+  physical oracle.
+- The stale control reuses the paired T0 chain output unchanged.
+- G_E_retention, per seed: RETAINED if FF's moved-class patch table error at T1 is ≤ its T0 value + 0.05 and its
+  component image error is ≤ its T0 value + 0.05. DEGRADED if both exceed that margin.
+- Stage E precedence: … > REUSE_DEGRADED > INCONCLUSIVE > PASS_FROZEN_EDIT_REUSE.
+- Economics are measured at E2_T0_fix and N5_W0 as busy time under the duty cap on a shared GPU. These are
+  contended indications, labelled as such. Intrinsic mechanism cost (encoding, sender, receiver, projection) is
+  separated from the experimental dense-coupling cost (bank trace, coupling build, couple).
+
+**Contracts verified in development** (arm-blind at the fixture views; learned arms only on C0 train
+configurations):
+- Dense coupling equals the C1 group coupling exactly (E2, N5, N7).
+- Native relation-bank hit agreement is 1.0. Native hits: 196 (E2), 899 (N5), 1,085 (N7); dense hits: 182,665,
+  –, 531,483.
+- Source regeneration ≤ 1.9e-6; physical regeneration 0.
+- Chain equals the C1 group path to ≤ 1.3e-7.
+- LOW pairing ≤ 1.5e-9 against WL125B. D0 against WL125B arm A ≤ 1.6e-8 (E2_T0, E2_T1, N5_W0, N5_W2, N7_W0).
+- Composition closure ≤ 3.1e-8.
+- Held-light LOW pairing against the in-run camera path tracer: 7.8e-9.
+- E2_T1 edit cohort: bank sample coordinates and receiver node measure equal to T0; sender nodes unchanged (the
+  panel is static); dense hits 182,665 → 434,623.
+
+Train-configuration table errors (patch readout, development only):
+
+| Cohort | SS | FF | FF_r16 | FF_r256 | D4 (native relation rays) |
+|---|---|---|---|---|---|
+| E2 LIGHT | 0.40–0.44 | 0.077–0.085 | 0.30 | 0.12 | 0.53–0.62 |
+| N5 | 0.048–0.052 | 0.021–0.022 | 0.024 | 0.022 | 0.29–0.31 |
+| N7 | 0.216–0.220 | 0.044–0.046 | – | – | 0.13–0.27 |
+
+**Development changes before the freeze.**
+- The coupling-equality check compared CSR matrices through dense copies. N7's 0.5 GB P1 overflowed the 0.4 memory
+  cap, so the check now compares CSR components exactly.
+- No E2 held LIGHT configuration gives a visible cohort ROI. Configuration 119 was kept as the C1-held view, chosen
+  by an arm-blind ROI score.
+- The 5 % ROI rule and the resolvability clause were written after the coverage table above, which is arm-blind.
+- The full driver ran in development mode (`results/dft126d/dev_D`): every view's light replaced by C0 train
+  configuration 3, 64 spp (E2) and 256 spp (SSS), E2 references rendered here, SSS D115 streams of the fixture light
+  (light-mismatched). Exit 0. Every contract held (≤ 8.4e-8) except the SSS LOW against the D115 streams, which
+  fails by construction under the light substitution. Peak torch memory per view was ≤ 3.9 GB.
+  - On the moved receivers of E2_T1, at the train configuration, the physical subcell oracle differs from its patch
+    mean by 0.54.
+  - The FF sub readout followed this structure (0.13 against OPB_bin; SS sub 0.56).
+  - This development observation, on a train configuration, led to G_D_spatial being added as a gate before the
+    freeze. It had been a reported-only line.
+- Development figures (train configuration only, not evidence):
+  - FF component 0.012–0.074 against SS 0.037–0.42.
+  - Stage E retention held for both seeds. The stale control was 0.84 against 0.053 for the rebuilt chain.
+
+### Pre-freeze review
+
+An independent read-only review subagent checked the driver against the protocol sections, the C1 / C0 code, the
+pt86, tracer115 and masks86 readouts, the WL125B reference production and the development outputs. It found no
+defect that would misapply the decision when every value is finite and every contract passes. It confirmed:
+- the gate thresholds, seed pairing, status combination and precedence;
+- the reference pairing: WL125B `er/1/{geometry}_{i}` corresponds to draws 869201 and 869753; the D115 streams
+  and WL124 physical Event-3 correspond to the registry seeds;
+- the readout indexing;
+- the edit cohort identity and the stale control.
+
+| Finding | Disposition |
+|---|---|
+| A non-finite arm value made the view JSON write raise, so NON_FINITE / NUMERICAL_LIMIT could not be reached (blocking) | Views and decisions are written with NaN / Infinity literals. The finiteness test treats null as non-finite. Protocol `metrics.non_finite` |
+| A view with an all-zero physical component would pass as ADVANTAGE (0 ≤ 0.9 × 0) | A view qualifies only with a non-zero OPB component (`component_signal`) |
+| The per-view `qualified` flag ignored contracts (the outcome was unaffected) | `qualified` now requires the view's contracts too |
+| E2 had no native-source contract | Added the WL125B render_er check of the native scalar source against `ctx.source` |
+| Economics: render cost included JIT compilation (adding one table appeared cheaper); dense bank trace not timed | One warm-up launch excluded and the mean of 8 launches taken; cohort construction (dense banks + sender queries) timed |
+| Throttle: no error handling on the control file, duty not clamped, primary did not require the cap | Partly written file keeps the previous setting; duty clamped to [0.05, 1]; primary refuses to start without the control file |
+| In-run references and masks not hashed; table / mask writes not atomic | Hashed into `reference_files`; atomic writes |
+| `zip` could truncate the bank equality check | Bank counts compared first |
+| Matched impact of sub readouts used OPB_patch | Readout-matched (OPB_bin for sub) |
+| WL125B / D115 reference contracts never ran through this driver in development | `--dev-arm-blind` runs the fixture views at full samples with native and physical tables only |
+| Stage E: WORKLOAD_UNQUALIFIED / NUMERICAL_LIMIT undefined; pair qualification; T0 / T1 component support differs | Defined; a Stage E view also needs its E2_T0 pair qualified; support difference stated in `stageE.gates.support_note` |
+| Physical seed family 1268801 near the C0 SSS seeds | Base moved to 21268801 |
+| G_D_frame is expected to be NOT_RESOLVED on the Stage D views | Stated in the gate text: CONTRADICTED can arise only where an ROI exists (E2_T1) |
+| D0 seed spread was not a statistic | `native_seed_spread_high` per mask |
+
+Disclosed (review finding 11): development ran the learned arms on the edited E2_T1 geometry at C0 train
+configuration 3. At that train configuration the chain retained its error after the rebuild (FF component 0.053 /
+0.059 against SS 0.175 / 0.178; stale 0.84), so the direction of the Stage E result at the frozen lights was
+foreseeable. G_D_spatial was added after these development numbers. No held configuration and no fixture light was
+evaluated with learned arms.
+
+### Development runs with the reviewed driver
+
+Both runs used the reviewed driver under the owner's GPU cap (duty 0.5, torch memory fraction 0.4).
+
+**Arm-blind run** (`results/dft126d/dev_D_armblind`, exit 0). Every view ran at its frozen light and full sample
+count, with native and physical tables only and no learned arm.
+
+| View | LOW pairing | D0 vs WL125B arm A | LOW vs D115 streams | Native source | Closure | Component precision patch / bin | ROI pixels | HIGH reference precision (frame) | Native seed spread (frame) |
+|---|---|---|---|---|---|---|---|---|---|
+| E2_T0_fix | 8.0e-9 | 1.1e-8 | – | 3.2e-8 | 2.3e-8 | 0.014 / 0.042 | 0 | 0.075 | 0.007 |
+| E2_T0_L119 | 7.6e-9 | – | – | 3.1e-8 | 2.3e-8 | 0.020 / 0.049 | 0 | 0.076 | 0.005 |
+| E2_T1_fix | 8.0e-9 | 1.6e-8 | – | 3.3e-8 | 2.2e-8 | 0.014 / 0.025 | 242 | 0.075 | 0.007 |
+| E2_T1_L119 | 7.7e-9 | – | – | 3.2e-8 | 2.2e-8 | 0.019 / 0.030 | 203 | 0.076 | 0.005 |
+| N5_W0 | 1.4e-9 | 9.0e-9 | 1.1e-8 | 3.5e-8 | 2.7e-8 | 0.003 / 0.004 | 0 | 0.020 | 0.002 |
+| N5_W2 | 1.4e-9 | 1.0e-8 | 1.1e-8 | 3.4e-8 | 3.2e-8 | 0.003 / 0.006 | 0 | 0.023 | 0.002 |
+| N7_W0 | 1.6e-9 | 1.1e-8 | 1.2e-8 | 3.4e-8 | 2.8e-8 | 0.002 / 0.004 | 0 | 0.021 | 0.004 |
+
+Reading the table:
+- LOW pairing for E2 is against the camera path tracer of the same draw; for SSS it is against the WL125B files.
+- Every WL125B and D115 reference contract holds, which the earlier development runs could not test.
+- Every view qualifies on precision.
+- The Stage D views have no cohort ROI, so G_D_frame is NOT_RESOLVED there by construction.
+
+**Learned-arm development run** (`results/dft126d/dev_D2`, exit 0). Every light was replaced by C0 train
+configuration 3, at 64 spp for E2 and 256 spp for SSS.
+- The run's development decision reads IMPLEMENTATION_DEFECT for both stages. The only failing contract is the SSS
+  LOW against the D115 streams on N5_W0, N5_W2 and N7_W0. It fails by construction: those streams belong to the
+  frozen view light, and development substitutes the train configuration. The arm-blind run above passes it at the
+  frozen light.
+- Every other contract passed.
+- At the train configuration (development only, not evidence):
+  - G_D_component was ADVANTAGE on every view.
+  - G_D_spatial was ADVANTAGE on E2 and not qualified on SSS, because the SSS binned precision at 256 spp exceeds
+    0.10.
+  - Stage E was RETAINED for both seeds: FF 0.053 / 0.059 against stale 0.84.
+- Peak torch memory per view was ≤ 3.9 GB.
+
+**Readout launch costs** (contended, under the cap):
+
+| Workload | Launch | 3 native tables | Plus 1 learned table |
+|---|---|---|---|
+| E2 | 16 spp, 256² | 72.0 ms | 71.5 ms |
+| N5 | 64 spp, 512² | 132.4 ms | 134.9 ms |
+
+**Reviewer package.** `package126d.py` was run on the `dev_D2` output into the session scratch directory, not into
+`evaluation/126D`. The output is 37 figures and a 40-page PDF, one figure per page with its caption. Changes after
+viewing it:
+- Titles wrapped.
+- The rank-constrained arms D2_FF_r16 and D2_FF_r256 added to the component dot plots, as hollow FF-coloured
+  markers.
+- The stale control re-encoded as an FF marker; it had used the native colour.
+- Economics bars grouped into intrinsic mechanism, native ECRO, experimental dense-coupling apparatus and readout
+  launch.
+- The orphan "Figures" heading hidden in print.
+
+**Protocol text clarification before the freeze.** The G_D_frame text now states that E2_T1 frame statuses are a
+descriptive Stage E line and do not enter the Stage D outcome. `decide()` already used Stage D views only, so no code
+changed.
+
+**Dependency check.** Every repository module the driver and the package builder import is tracked, except
+`experiments/ecro_dft126c/incident126c.py`. That file is untracked, belongs to another session and is imported
+read-only. Its sha256 is `55fb511f…`, equal to the value recorded in the protocol's dependency table.

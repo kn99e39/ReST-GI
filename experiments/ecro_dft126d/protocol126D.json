@@ -278,5 +278,239 @@
   "development": "development runs (--dev) train on four fifths of each family's train configurations and evaluate only on the remaining fifth (fixed draw per family, dev_split); they never evaluate held splits. One earlier 60-step plumbing smoke (untrained models) printed composed errors on four held configurations per split before this rule was written; it informed nothing but the code path and is disclosed in the worklog",
   "comparator_note": "with the adopted sender loss the learned SS reaches the scalar-information level in development (LIGHT lobes near the C0 scalar ridge; BEAM directional near the scalar floors), so the non-inferiority gates compare FF with a strong scalar chain. G_C1_direction bounds FF by min(SS, direction-only floor), so a weak SS still cannot pass FF",
   "reproducibility": "run_identity.json records the stageC1 and stageC0 protocol hashes, the hashes of learn126d, workload126d, ports126 and every loaded module under experiments/ (alpha encoding, coupling, backends), and the hashes of every C0 npz / json and the C0 decision. Every per-run JSON (runs/), run checkpoint, cohort receiver checkpoint and group JSON stores this identity and is asserted against it when reused; a reused modular run must also carry the current cohort receiver's parameter digest, and a reloaded receiver must match its configuration list and digest. Checkpoints and per-run JSON are written atomically (temporary file, then rename). The primary output path is asserted to be 'output'; development runs may not write there"
- }
+ },
+ "stageD": {
+  "status": "frozen before any Stage D / E evidence (appended 2026-12-13 after the C1 decision PASS_LEARNED_H2_RECOVERY); the freeze commit is recorded in the worklog and in results/dft126d/stageD.commit",
+  "script": "experiments/ecro_dft126d/render126d.py",
+  "output": "results/dft126d/stageD",
+  "requires_stageC1_outcome": "PASS_LEARNED_H2_RECOVERY",
+  "estimand": "ECRO HIGH at a pixel is thr(x1) * B[patch(x2), bin(x2 -> x1)] (pt86 ER / tracer115 SSS event-2 readout). B = REST + COH + TAIL: COH = the single-flight Event-3 part of B at the 16 cohort receivers carried by light leaving the cohort's sender patches (the C1 chain's estimand: a Lambert receiver's outgoing radiance, its four bilinear diffuse probes T_s); REST = native Event-3 of every other (sender, receiver) pair, REST = B3(b) - B3(b restricted to cohort senders, at cohort receivers) exactly by linearity; TAIL = native Q/P global tail. Every arm differs only in COH; LOW (e1, e2), camera paths, REST and TAIL are shared in one paired readout pass per draw and native seed. Event ownership is unchanged: REST + native COH + TAIL is the historical native image (contract D0_vs_wl125b_A), and an arm replaces exactly the native cohort flight",
+  "coverage": "The learned chain exists only for each C1 receiver cohort (16 Lambert receivers, the cohort's sender patches); its transfer to other receivers is not trained or measured (stageC1.training). Arm-blind development (native and physical only, fixture lights) measured the physical cohort component at 0.02-0.06 % of the HIGH image (E2_T0 2.2e-4, N5_W0 3.8e-4, N5_W2 5.9e-4, N7_W0 2.9e-4), at most 0.5-2.2 % of HIGH at any pixel, 0-2 pixels where it reaches 5 % of HIGH, against a HIGH reference precision of about 2 % (SSS frame); on the E2_T1 edit it reaches 5 % on 268 pixels. Stage D therefore measures the learned HIGH primarily as the rendered cohort component through the actual readout (paired with the physical oracle), and reports HIGH / Event-3 / complete frame against the independent references with a predeclared resolvability rule; the learned chain is not extended to other receivers or senders (no event-ownership change, no new training)",
+  "views": [
+   {
+    "view": "E2_T0_fix",
+    "stage": "D",
+    "geometry": "E2_T0",
+    "light": "fixture",
+    "refs": "wl125b",
+    "economics": true,
+    "family": "er",
+    "group": "E2P",
+    "res": 256,
+    "spp": 1024,
+    "b": 16,
+    "draws": [
+     869201,
+     869753
+    ]
+   },
+   {
+    "view": "E2_T0_L119",
+    "stage": "D",
+    "geometry": "E2_T0",
+    "light": 119,
+    "refs": "in_run",
+    "family": "er",
+    "group": "E2P",
+    "res": 256,
+    "spp": 1024,
+    "b": 16,
+    "draws": [
+     869201,
+     869753
+    ]
+   },
+   {
+    "view": "E2_T1_fix",
+    "stage": "E",
+    "geometry": "E2_T1",
+    "light": "fixture",
+    "refs": "wl125b",
+    "stale_from": "E2_T0_fix",
+    "family": "er",
+    "group": "E2P",
+    "res": 256,
+    "spp": 1024,
+    "b": 16,
+    "draws": [
+     869201,
+     869753
+    ]
+   },
+   {
+    "view": "E2_T1_L119",
+    "stage": "E",
+    "geometry": "E2_T1",
+    "light": 119,
+    "refs": "in_run",
+    "stale_from": "E2_T0_L119",
+    "family": "er",
+    "group": "E2P",
+    "res": 256,
+    "spp": 1024,
+    "b": 16,
+    "draws": [
+     869201,
+     869753
+    ]
+   },
+   {
+    "view": "N5_W0",
+    "stage": "D",
+    "geometry": "N5",
+    "group": "N5",
+    "light": "fixture",
+    "registry": "N5_W0",
+    "event3": "results/fsr124/primary/physical_e3_{j}.npz",
+    "economics": true,
+    "family": "sss",
+    "res": 512,
+    "spp": 4096,
+    "b": 64,
+    "refs": "d115"
+   },
+   {
+    "view": "N5_W2",
+    "stage": "D",
+    "geometry": "N5",
+    "group": "N5",
+    "light": "fixture",
+    "registry": "N5_W2",
+    "family": "sss",
+    "res": 512,
+    "spp": 4096,
+    "b": 64,
+    "refs": "d115"
+   },
+   {
+    "view": "N7_W0",
+    "stage": "D",
+    "geometry": "N7",
+    "group": "N7",
+    "light": "fixture",
+    "registry": "N7_W0",
+    "family": "sss",
+    "res": 512,
+    "spp": 4096,
+    "b": 64,
+    "refs": "d115"
+   }
+  ],
+  "view_notes": {
+   "E2_T0_fix / E2_T1_fix": "the WL125B E2 fixture light; references = the WL125B ER files results/fs125b/primary/render/er/1/{geometry}_{0,1}.npz (camera path tracer of the same draw: high = camera events 3..6, event3_ref = exactly 3, e1, e2, A = native ECRO)",
+   "E2_T0_L119 / E2_T1_L119": "C0 LIGHT configuration 119 (C1 held split), chosen arm-blind in development as the held configuration with the most pixels where the physical cohort component reaches 5 % of native D0 HIGH (64 spp; 2 pixels); references rendered here with the WL125B estimator (pt86 camera path tracer of the same draw, kmax 6 for HIGH and 3 for Event-3)",
+   "N5_W0 / N5_W2 / N7_W0": "SSS fixture views (view light); references = the D115 reference streams (two independent draws: phys_e1, phys_e2, HIGH = phys_h + phys_c7_12 + phys_c13_24); N5_W0 also the WL124 physical Event-3 (physical_e3_{j}, phys_single); LOW and native A paired with the WL125B SSS files results/fs125b/primary/render/sss/1/{view}_{j}.npz",
+   "draws": "E2: 869201 and 869753 (WL125B); SSS: the view's two registry seeds (D115 / WL125B)"
+  },
+  "native_seeds": [
+   1,
+   2
+  ],
+  "native_seed_rule": "arm composites use native seed 1 (REST, TAIL); native seed 2 renders the native components only (D0 seed spread); native ECRO = WL125B setup (E2: load_glossy(seed), anchors, Gen117 coarse; SSS: load_base(seed), State, SplitContext)",
+  "physical_seed_base": 21268801,
+  "physical_seed_rule": "physical oracle values of view index i (order of views) use seed physical_seed_base + i * 104729 (base chosen far from the C0 / C1 seed families) (Cohort.values; SSS 128 draws per C0); halves A and B are the C0 dense-bank halves (Stage C0 bank seeds unchanged); E2_T1 banks are traced on the edited geometry with the E2_T0 bank seeds (EditCohort)",
+  "arms": {
+   "D0_hist / NC_hist": "historical native ECRO cohort flight (SSS: CAR original(); E2: the per-bin native table rows, identical to NC_patch)",
+   "D0_patch / NC_patch": "native cohort flight read per bin from the coarse native table (f['a'] y_coh), every subcell",
+   "D0_sub / NC_sub": "SSS only: native subcell table (f['a_sub'] y_coh)",
+   "D1_SS": "C1 SS sender (scalar source, scalar output, rank 2) + dense coupling + scalar receiver, seeds 1268101 and 1268102",
+   "D2_FF_r16 / D2_FF_r256": "C1 rank-constrained functional senders + dense coupling + functional receiver, seed 1268101 (E2P and N5; no N7 checkpoint)",
+   "D3_FF": "C1 FF sender (functional alpha, functional output) + dense coupling + functional receiver, both seeds",
+   "D4_FF_native / D4_SS_native": "diagnostic: the same senders and receivers on the native relation rays (8 per receiver address, u_state offsets; the native ray budget) instead of the dense banks; not required to overcome the native relation limit",
+   "oracles (attribution only)": "OPB = physical half B (reference), OPA = physical half A (precision), OPB_bin / OPA_bin = physical hits binned by 4 x 4 subcell, OPB_sub = bilinear subcell reconstruction of the physical probes; O_phys_to_{SS,FF}_receiver = physical half-A incident -> learned receiver; O_{SS,FF}_sender_to_exact = learned sender -> exact half-A functionals"
+  },
+  "readouts": "patch (primary): one value per receiver patch, sum_s T_s, at every bin and subcell; sub (secondary): 4 x 4 subcell averages of the L2 bilinear reconstruction from the four probes (BIL); native components per bin as tabulated. Tables enter the readout as 'pc' representations (Kp = 4 at cohort receivers, zero elsewhere)",
+  "metrics": {
+   "component": "per view, rendered component image of every arm vs OPB_patch and vs OPB_bin: relative L1 of luminance over the frame, per draw (native seed 1 pass), mean of the two draws",
+   "component_precision": "OPA_patch vs OPB_patch (qualification); OPA_bin vs OPB_bin and OPA_sub vs OPB_sub reported",
+   "tables": "C1 table errors (patch, probes, all21) of every arm / oracle vs T half B; E2 views also per receiver class (moved = receivers on box B, the E2_T1 mover; stationary = the others)",
+   "frame": "HIGH = REST + C + TAIL vs the HIGH reference, Event-3 = REST + C vs the Event-3 reference (where available), complete frame = LOW + HIGH vs reference LOW + HIGH: relative L1 of luminance on the frame, the scene masks (E2: masks86.compute('E2') for the view light; SSS: metrics113.gate_masks) and ROI_coh = pixels where lum(OPB_patch) >= 0.05 lum(HIGH reference) in both draws; bias on ROI_coh; reference precision = relative L1 between the two reference draws per mask",
+   "matched_impact": "I(arm, mask) = sum_mask |lum(C_arm - C_OPB)| (readout-matched: OPB_patch for patch readouts, OPB_bin for sub readouts) / sum_mask lum(HIGH reference): the frame-level HIGH deviation caused by the arm's cohort component (exact decomposition: REST and TAIL are shared)",
+   "cohort_share": "sum lum(OPB_patch) / sum lum(HIGH reference) on the frame and on ROI_coh",
+   "native_seed_spread": "relative L1 between the native seed 2 and seed 1 D0 HIGH composites per mask (mean of the draws)",
+   "non_finite": "non-finite values are written as NaN / Infinity JSON literals (read back by json.loads) and map to NON_FINITE; the run does not stop on them"
+  },
+  "contract_tolerances": {
+   "low_pairing": 1e-06,
+   "readout": 1e-05,
+   "native": 1e-05,
+   "binned": 0.0001,
+   "note": "IMPLEMENTATION_DEFECT if any fails: checkpoint digests (asserted); dense coupling equal to the C1 group coupling (T0 cohorts) or bank q / node mass equal to E2_T0 (edit cohort); native relation bank hit agreement = 1 with the native state rays; LOW pairing with the reference LOW (E2) or with the WL125B LOW and the D115 streams (SSS); D0_direct vs WL125B arm A (fixture references); REST + native COH + TAIL = D0_direct; native activation / closure / source checks (E2: the WL125B render_er check of the native scalar source against ctx.source; SSS: against ctx.source of the view light); binned subcell mean = patch rows"
+  },
+  "qualification": {
+   "component_precision_max": 0.1,
+   "roi_min_pixels": 100,
+   "rule": "a view is qualified if every one of its contracts passes, its physical OPB component image is non-zero (both draws) and its component precision (patch) <= 0.10"
+  },
+  "gates": {
+   "G_D_component": "per qualified view, patch readout vs OPB_patch, per seed s: ADVANTAGE if D3_FF/s <= 0.9 x D1_SS/s; REGRESSION if D3_FF/s > D1_SS/s + 0.03; NON_INFERIOR otherwise. View status: ADVANTAGE (both seeds), REGRESSION (both), SEED_DISAGREE (one REGRESSION), NON_INFERIOR otherwise; NON_FINITE if a compared value is non-finite.",
+   "G_D_frame": "per qualified view and seed: NOT_RESOLVED if |ROI_coh| < 100 pixels or |I(D1_SS) - I(D3_FF)| on ROI_coh < the HIGH reference precision on ROI_coh; otherwise SURVIVES if D3_FF HIGH error < D1_SS HIGH error on ROI_coh, CONTRADICTED if it exceeds it by more than the reference precision, NOT_RESOLVED otherwise; view status = the common seed status, else NOT_RESOLVED. By the coverage figures the Stage D views are expected to have fewer than 100 ROI pixels, so G_D_frame is expected to be NOT_RESOLVED there; CONTRADICTED can then arise only on views with an ROI (the E2_T1 views report it as a descriptive Stage E line; it does not enter the Stage D outcome)",
+   "descriptive": "D3_FF vs the native components (D0_hist / D0_patch / D0_sub); D4 vs D3 (dense vs native relation rays); D2 vs D3 (rank); sender-only / receiver-only oracles; sub readout; HIGH / Event-3 / complete-frame errors and their reference precision on every mask; native seed spread",
+   "G_D_spatial": "per qualified view whose binned physical precision (OPA_bin vs OPB_bin) <= 0.10: the same classification on the sub readout (bilinear subcell averages of D3_FF vs D1_SS) against OPB_bin (the physical 4 x 4 subcell oracle); NOT_QUALIFIED otherwise. Added before the freeze after development on a C0 train configuration showed within-patch structure on the moved receivers (OPB_bin vs OPB_patch 0.54) that only a spatially resolving readout can follow"
+  },
+  "decision": {
+   "views": "Stage D views: E2_T0_fix, E2_T0_L119, N5_W0, N5_W2, N7_W0",
+   "precedence": "IMPLEMENTATION_DEFECT > WORKLOAD_UNQUALIFIED > NUMERICAL_LIMIT > RENDERED_REGRESSION > INCONCLUSIVE > MIXED_RENDERED_NON_INFERIOR > PASS_RENDERED_H2_ADVANTAGE",
+   "IMPLEMENTATION_DEFECT": "any contract of any view (Stage D or E) fails",
+   "WORKLOAD_UNQUALIFIED": "no Stage D view is qualified",
+   "NUMERICAL_LIMIT": "a G_D_component or G_D_spatial view status is NON_FINITE",
+   "RENDERED_REGRESSION": "a qualified view has G_D_component or G_D_spatial REGRESSION, or G_D_frame CONTRADICTED (stop class LEARNED_OPERATOR_LIMIT: the C1 advantage does not survive the rendered readout)",
+   "INCONCLUSIVE": "a qualified view has SEED_DISAGREE in G_D_component or G_D_spatial",
+   "PASS_RENDERED_H2_ADVANTAGE": "every qualified view has G_D_component ADVANTAGE (G_D_spatial reported with the outcome)",
+   "MIXED_RENDERED_NON_INFERIOR": "otherwise",
+   "frame_note": "the frame-level status is reported with the outcome; NOT_RESOLVED means the cohort component's effect on HIGH is below the reference precision, not that it is absent",
+   "evaluator": "decide() in render126d.py writes decision_stageDE.json (primary run over every view only)"
+  },
+  "economics": {
+   "views": "E2_T0_fix and N5_W0",
+   "measured": "busy seconds (synchronised median of 3 runs, throttle sleep outside the timing) of: functional source encoding (alpha and s), sender, coupling (couple), projection, receiver per dense arm (seed 1268101); cohort construction (dense banks of both halves and the sender query geometry), dense coupling build, native relation-bank trace and native coupling build; one native ECRO evaluation of the whole scene; readout busy seconds per launch (one warm-up launch excluded, mean of 8 launches) with no table, the three native tables, and one more learned table. Storage: alpha and s bytes, sender and receiver parameter counts, response rows (21 functionals per receiver), rendered cohort table bytes (16 subcells x 64 bins x 3), native full table bytes, dense / native coupling bytes and hit counts; peak torch memory per view",
+   "labels": "intrinsic mechanism cost = encoding + sender + receiver (+ projection of the delivered field); experimental dense-coupling cost = dense bank trace + coupling build + couple; the 10 / 15 / 20 ms targets are context only. The RTX 5080 is shared with the owner's interactive workload under the duty cap (owner decision): timings are contended indications, not uncontended measurements"
+  },
+  "gpu_cap": "owner decision 2026-12-12: duty 0.5 and torch memory fraction 0.4 through results/dft126d/stageD.control.json (Throttle; re-read when it changes); Dr.Jit memory is outside the torch fraction; the primary run refuses to start without the control file; duty is clamped to [0.05, 1] and a partly written control file keeps the previous setting",
+  "development": {
+   "rule": "development runs (--dev) replace every view light by the cohort family's C0 train configuration 3 (no held configuration, no fixture light with learned arms), use fewer samples, render the E2 references here and read the SSS D115 streams of the fixture light (light-mismatched: plumbing only, not evidence); they write outside the primary output. Earlier arm-blind development scripts (scratchpad dev_d1..dev_d4) evaluated learned arms only on C0 train configurations and the fixture views only natively / physically; their findings shaped the coverage statement, the held-light choice and the ROI rule (disclosed in the worklog)",
+   "light": {
+    "E2P": 3,
+    "N5": 3,
+    "N7": 3
+   },
+   "spp": {
+    "er": 64,
+    "sss": 256
+   },
+   "arm_blind": "--dev-arm-blind: the fixture views at full samples with native and physical tables only (no learned arm evaluated), to exercise the WL125B / D115 reference contracts of this driver before the primary run; output outside the primary root"
+  },
+  "not_changed": "C1 senders, receivers, C0 banks, projections and gates are reused unchanged; no training, no basis search, no capacity or SH escalation, incident16/256 not used, no production geometry relation / hierarchy / patch partition change, native ray budget unchanged (D4 uses it), no dielectric, Q/P tail or FSR9 change"
+ },
+ "stageE": {
+  "status": "frozen with stageD (same freeze commit, before any Stage D / E evidence)",
+  "edit": "E2_T0 -> E2_T1: box B (sid 8) translates and yaws (WL125B / pt86 E2 fixture); the cohort's sender patches (the stress panel) are static; 14 of the 16 cohort receivers lie on box B and move with it, 2 are stationary (box A, ceiling). Development measured the physical cohort flight onto the moved receivers rising from 0.21 to 0.88 (fixture light; 0.61 to 1.19 at configuration 119) and onto the stationary receivers at about 1e-4 of that",
+  "views": "E2_T1_fix (pair E2_T0_fix) and E2_T1_L119 (pair E2_T0_L119)",
+  "pairs": {
+   "E2_T1_fix": "E2_T0_fix",
+   "E2_T1_L119": "E2_T0_L119"
+  },
+  "frozen": "every C1 sender and receiver parameter (digests asserted) and the receiver node quadrature measure (equal to E2_T0, asserted: the edit cohort reuses the T0 bank sample coordinates)",
+  "rebuilt": "the permitted geometry-dependent state only: dense banks traced on the E2_T1 geometry with the E2_T0 bank seeds, the coupling (Qh, Pm, P1, seen), the native relation rays, the sender spatial nodes (from the T1 patch geometry), the light sources (T1 acquisition), the native ECRO state of E2_T1 (WL125B setup) and the physical oracle at T1",
+  "stale_control": "STALE_D1_SS / STALE_D3_FF = the paired E2_T0 view's chain outputs reused unchanged at T1 (no state rebuild)",
+  "receiver_classes": "moved = cohort receivers on box B, stationary = the others (table level); image masks masks86 mover, stationary_all, C_footprint, ... and ROI_coh",
+  "retention_margin": 0.05,
+  "gates": {
+   "G_E_retention": "per qualified E view and seed s: RETAINED if D3_FF/s at T1 has moved-class patch table error <= its E2_T0 value (same light, same seed) + 0.05 AND component image error (patch vs OPB_patch) <= its E2_T0 value + 0.05; DEGRADED if both exceed by more than 0.05; SPLIT otherwise. View status: RETAINED / DEGRADED if both seeds agree, SEED_DISAGREE otherwise (SPLIT counts as disagreement); NON_FINITE if non-finite",
+   "qualification": "a Stage E view is qualified if the Stage D view rule holds for it and for its paired E2_T0 view, and its moved-class physical precision (patch, half A vs B) <= 0.10",
+   "descriptive": "G_D_component and G_D_frame at T1, stale vs rebuilt, stationary class, HIGH / Event-3 / complete frame on the masks",
+   "support_note": "the table-level retention term compares the same 16 receivers at T0 and T1; the component-image term compares relative errors over different pixel supports (the moved receivers are seen through other pixels at T1)"
+  },
+  "decision": {
+   "precedence": "IMPLEMENTATION_DEFECT > WORKLOAD_UNQUALIFIED > NUMERICAL_LIMIT > REUSE_DEGRADED > INCONCLUSIVE > PASS_FROZEN_EDIT_REUSE",
+   "REUSE_DEGRADED": "a qualified E view has G_E_retention DEGRADED",
+   "INCONCLUSIVE": "a qualified E view has SEED_DISAGREE",
+   "PASS_FROZEN_EDIT_REUSE": "every qualified E view RETAINED",
+   "scope": "a conditional reuse witness on one rigid edit of one scene, not a production claim",
+   "WORKLOAD_UNQUALIFIED": "no Stage E view is qualified",
+   "NUMERICAL_LIMIT": "a qualified Stage E view has retention NON_FINITE",
+   "IMPLEMENTATION_DEFECT": "any contract of any view (Stage D or E) fails"
+  }
+ },
+ "later_stages_amendment_2026_12_13": "Stage D and Stage E protocols appended (stageD, stageE) before any Stage D / E evidence, after the C1 decision PASS_LEARNED_H2_RECOVERY; earlier sections unchanged"
 }
