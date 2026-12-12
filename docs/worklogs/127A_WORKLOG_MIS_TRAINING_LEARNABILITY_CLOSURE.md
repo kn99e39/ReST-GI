@@ -225,3 +225,27 @@ Both scenes are labelled **resolved**, because the predictor qualified.
 - **Observation.** With the qualified predictor, the BMW27 OWN optimum against a 64-proposal target is still far below 1: γ* 0.12–0.18, and predicting the predictor's own value costs 3.3–6.5× the loss of predicting zero. The bias is concentrated in < 1 % of slots, the persistent high-energy class. With the independent denominator, γ* is 0.67–2.3 and the loss ratio 0.93–1.00. LR3 is unaffected (γ* ≈ 1, loss ratio 0.05).
 - **Interpretation (labelled).** This is consistent with the OWN loss at 64 proposals being dominated, on BMW27, by the target's own variance in rare high-energy slots, rather than by predictor noise: qualifying the predictor raised γ* from ~0.07 (WL127) to ~0.15, but it stayed far below 1, so the WL127 values were not only an artefact of the unqualified predictor. Whether training under this recipe learns BMW27 is the phase-B question; these diagnostics do not answer it.
 - **Unresolved.** The BMW27 Global component remains above the cap on 4 of 6 panels at the frozen maximum, and no component claim is made for it. The OWN diagnostics have two panels and four replicas per arm.
+
+## Amendment 1 — phase B placement on LabServer69 (execution only; 2026-12-13)
+
+**Why the placement changed.**
+- At 00:40 KST, vislab70's 3090 was committed to the VisModeling session's L training until about 08:30 KST.
+- Phase B cannot run on the 3080 Ti. The BMW27 trainer peaked at 12,835 MiB allocated in the development test, while the 3080 Ti holds 12,288 MiB in total (11.76 GiB usable).
+- The owner then asked for phase B to be placed on LabServer69 by agreement with the TransGI session, which is using that GPU. TransGI agreed to share the 3090. Their data generation used about 5.3 GB at the time, and their chain admits new jobs only when enough GPU memory is free.
+
+**What changed (execution only).**
+- **Code and results.** The frozen tree (`~/rest_mis127a/repo`, the `ecro_mis127` symlink and `FREEZE_3cd682c5.sha256`), the complete phase-A results directory and `~/rest_mis127/env70.sh` were copied from vislab70 to the same paths on LabServer69.
+  - All 170 files are byte-identical (sha256).
+  - The WL127A frozen code checks OK against `FREEZE_3cd682c5.sha256`, and the WL127 frozen code checks OK against `FREEZE_6e0ad0be.sha256`.
+  - The WL127 prior results on LabServer69 are the originals that the vislab70 copy was verified against.
+- **Launch.** Phase B runs on the LabServer69 host with the unchanged `chain70a.sh B`, without a container. LabServer69 runs Mitsuba 3.8 / Dr.Jit 1.3.1 natively; the interpreter and library paths are those of `env70.sh`, which are the LabServer69 paths.
+- **Labels.** `WL127A_HOST_GPU=69`, so the placement log and the GPU log `gpu69_B.csv` identify the machine.
+- **Allocator setting.** `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` is set, because the shared total is about 23.5 of 24 GB. It changes PyTorch's memory allocator only, not the computation.
+
+**Scientific impact.** None intended.
+- The A0 / A1 pairs, seeds, datasets, trainer, gate and every threshold are unchanged.
+- Both arms of every pair train on the same machine.
+- The validation predictors are the phase-A pools produced on vislab70, which the protocol already pools across devices as they are. They are used as copied.
+- BMW27 training is not bitwise across machines (WL127 setup check). Phase-B numbers are therefore LabServer69 numbers, and they are not compared with any vislab70 training.
+
+**If the job runs out of memory** on the shared GPU, it is relaunched: datasets skip existing files and training resumes from checkpoints. Any relaunch is recorded in `results/logs/placement.log`.
