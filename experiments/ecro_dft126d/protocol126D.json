@@ -199,5 +199,84 @@
   "banks_note": "64 / 32 banks per half: the dev smoke (2 banks) gave E2 directional precision 0.26-0.34 and N5 narrow 0.26; 1/sqrt(m) scaling puts them near 0.05-0.07; Stage B'' needed 64 SSS banks for N5 narrow; SSS stays at 32 banks per half although Stage B'' A1 needed 64 for N5 narrow: SSS directional kinds may remain unqualified, which can only remove estimands, not qualify the workload",
   "sss_reference": "reference_sender_batched in workload126d.py: ecro125.reference_sender with a 2^21 lane budget per launch (same pinned one-event labels and seed rule, identical expectation, about 10x faster; dev check mean 0.1260 vs 0.1259)",
   "storage": "c0_{family}.npz: configurations, targets T [C, 2, 16, 21], native scalar s on the source patches, WL125B atoms (slot, uv, power, offsets), sender-query values and geometry, cohort / source patches, receivers, albedo, per-half bank geometry sha256 (later stages regenerate the banks deterministically and assert the digest); SSS families also store the half-A / half-B hit values"
+ },
+ "stageC1": {
+  "status": "frozen before any C1 evidence (appended after the C0 decision); the freeze commit is recorded in the worklog and in results/dft126d/stageC1.commit",
+  "script": "experiments/ecro_dft126d/learn126d.py",
+  "output": "results/dft126d/stageC1",
+  "c0_root": "results/dft126d/stageC0",
+  "requires_stageC0_outcome": "QUALIFIED",
+  "chain": "alpha = FunctionalSourceEncoding(source) (WL125B 7x7 spatial x 3x3 within-bin hat moments on the cohort source patches); b = LearnedFunctionalSender(alpha) (local441 coefficients: 3x3 spatial x 7x7 angular nodes per native address); e = QualifiedGeometryCoupling(G, b) (b evaluated at the regenerated half-A dense-bank endpoints of C0, then the Stage B'' P4L linear normalised hat projection, unseen hats fall back to the bin mean); T = LearnedFunctionalReceiver(e) (the 21 Stage B'' receiver test functionals). Every learned operator is linear in its input; no oracle outgoing is used as learned output; no explicit transport replaces the learned sender",
+  "sender_family": "b(x_o, w_o) = sum_{r<2} sum_i sum_j S_r(x_o, x_i) A_r(w_i, w_o) x(x_i, w_i): S_r = softplus(MLP 7->64->64->64->2) over node-pair geometry (local offset in the output patch frame x10, distance x10, normal cosine, same-patch flag, log source-node mass); A_r = exp(MLP 11->64->64->64->6) over direction pairs (w_i, w_o, mirror cosine, half-vector z, log source-node mass, log(1 - mirror cosine + 1e-3), log(1 - half-vector z + 1e-3)), per RGB channel ('full'), or the rank-l product sum_l softplus(U(w_i, mass)) softplus(V(w_o)) / l ('rank l'; U and V start at bias -1.386 so that softplus^2 = exp(-3), the initial scale of the full arm's exp(-3)). Non-negative by construction; kernel MLPs are evaluated in checkpointed chunks of 2^19 pairs (identical values). The two log-proximity features were added in development (dev split only) because the sharp glossy E2 lobe was not learned from raw direction features; every full-operator arm uses the same pair features (rank arms factor U(w_i, mass) V(w_o) and have no pair features)",
+  "arms": {
+   "SS": "scalar input (native s, bin-centre nodes) -> scalar output (one value per native address), P1 incident, scalar receiver: the scalar chain of the same family",
+   "SS_r16": "SS with rank-16 angular operator",
+   "SF": "scalar input -> functional local441 output, P4L incident, functional receiver (output capacity without input information)",
+   "FS": "functional alpha input -> scalar output, P1 incident, scalar receiver (input information without output capacity)",
+   "FF": "functional input -> functional output, full angular operator: the proposed chain (C2)",
+   "FF_r16": "FF with rank-16 angular operator (rank witness, C1 of the brief)",
+   "FF_r256": "FF with rank-256 angular operator (rank witness)",
+   "e2e": "supervision attribution: SS and FF senders and receivers trained jointly on half-A targets only (E2 panel group)"
+  },
+  "parameters": "SS, SF, FS and FF senders have identical parameter counts (same S and A MLPs; the arms differ in node sets only). Receivers differ: the scalar receiver has 64 x 7 = 448 free log densities, the functional receiver an MLP with about 4e4 parameters, so an FF-vs-SS difference is a joint effect of input information, output capacity and receiver capacity; the SF / FS arms and the receiver-only term (physical half-A hits + learned receiver) separate them descriptively. Rank arms have their own sender counts; every run reports its sender and receiver counts",
+  "receivers": "one scalar and one functional receiver per receiver cohort (E2 stress panel; E2 opaque floor; N5 sphere; N7 sphere): T[r, j, c] = albedo[r, c] sum_n m_n g_j(n) e[r, n, c], m_n the bank quadrature measure of node n (mean over the cohort receivers of the cosine-weighted half-A sample mass of the local441 hat, or of the native bin; geometry only), g = exp(MLP 46->128->128->128->7) over the node's in-bin coordinates, spatial position and direction with sin / cos features (4 octaves of a, b, z; 8 azimuth harmonics) for the functional receiver, and a free per-bin log density for the scalar receiver (64 x 7: the optimum of the family on the scalar space; the MLP on 64 bin centres stalls in a collapsed-lobe minimum in development, which would weaken the scalar comparator). Trained once per cohort, full batch, on the projected physical half-A incident states of train configurations: an equal quota receiver_configs / (number of cohort families) per family (all if fewer; receiver_pick_seed), target T half A, family-balanced loss. The e2e arms train their own receivers jointly on the group's train configurations",
+  "groups": {
+   "E2P": "BEAM + LIGHT (E2 stress panel): SS, SS_r16, SF, FS, FF_r16, FF_r256, FF; e2e SS and FF",
+   "SYN": "SYNTH: SS, FF",
+   "SYNL": "SYNTHL (Lambert control): SS, FF",
+   "FLOOR": "BEAMD (E2 opaque floor): SS, FF",
+   "N5": "SSS_N5: SS, SS_r16, SF, FS, FF_r16, FF_r256, FF",
+   "N7": "SSS_N7: SS, FF"
+  },
+  "training": {
+   "seeds": [
+    1268101,
+    1268102
+   ],
+   "seed_rule": "SS and FF modular runs use both seeds; every other arm and the e2e runs use the first seed",
+   "sender_supervision": "modular arms, every arm alike: per-configuration relative squared error to the physical C0 sender-query values (half-independent sender geometry) plus the family-balanced action loss (receiver_supervision) of the sender output coupled to the half-A dense-bank hits and read by the exact half-A receiver test functionals, against T half A of the train configurations. The exact functionals appear only in this training loss; the composed chain is always read by the learned receiver. The sender is therefore fitted partly in the action space of the same 16 receivers' 21 functionals; transfer to other receivers is not measured in C1",
+   "receiver_supervision": "family-balanced: mean over the families present of the mean over the four action kinds of the relative L1 to T half A pooled within the family; a kind's denominator is floored at 1e-3 x (the family's all-column magnitude per column) x its column count (per-configuration normalisation is ill-conditioned: single configurations can have a vanishing lobe reference; the floor keeps near-signal-free kinds such as the opaque-floor lobes, 1e-9, from dominating shared weights; the family balance keeps a low-magnitude family such as LIGHT, whose lobes are 1e-4 of BEAM's, from vanishing from the loss)",
+   "e2e_supervision": "the same family-balanced loss on the composed chain against T half A",
+   "optimizer": "Adam, OneCycle (pct_start 0.05)",
+   "lr": 0.002,
+   "batch": 8,
+   "e2e_batch": 4,
+   "sender_steps": 8000,
+   "e2e_steps": 8000,
+   "receiver_steps": 8000,
+   "receiver_configs": 256,
+   "receiver_pick_seed": 1268199,
+   "receiver_seed": 1268111,
+   "dev_steps": 60,
+   "receiver_lr": {
+    "functional": 0.003,
+    "scalar": 0.01
+   },
+   "receiver_batch": "full batch (all receiver configurations every step)",
+   "development_record": "dev split (train-internal) on the E2 panel, composed error with exact actions vs T half B (diffuse / shifted / narrow / correlated): physical sender 0.038 / 0.060 / 0.087 / 0.085; local441 moment oracle from half-A hits 0.057 / 0.154 / 0.231 / 0.174; scalar per-configuration query-mean oracle 0.30 / 0.63 / 0.72 / 0.90; learned FF (8000 steps, lr 2e-3) 0.232 / 0.452 / 0.454 / 0.400 (lr 5e-4: 0.232 / 0.485 / 0.461 / 0.486); learned SS 0.363 / 1.137 / 0.950 / 1.513. The loss plateaus within about 2000 steps (batch-to-batch noise is configuration heterogeneity). Pre-freeze review and dev diagnostics (dev split, 2000 steps, learned sender + exact actions, dev_val vs T half B): with unstratified batches and the query loss alone the LIGHT directional kinds were not learned (FF 8000 steps 0.99 / 1.00 / 1.00; the learned receiver on physical hits reached 0.03 / 0.035 / 0.037, so the sender was the limit; LIGHT lobes are 1e-4 of the diffuse magnitude, invisible to a query L2). FF BEAM | LIGHT: query MSE, family-stratified 0.252 / 0.336 / 0.358 / 0.377 | 0.132 / 0.551 / 0.463 / 0.550; per-query relative L1 0.999 / 0.997 / 0.997 / 0.996 | 0.925 / 0.087 / 0.071 / 0.110 (rejected); action loss alone 0.333 / 0.259 / 0.376 / 0.309 | 0.132 / 0.076 / 0.088 / 0.090; query MSE + action 0.264 / 0.207 / 0.260 / 0.268 | 0.130 / 0.069 / 0.075 / 0.083 (adopted). SS: query MSE 0.328 / 0.984 / 0.890 / 1.251 | 0.382 / 3.316 / 1.410 / 5.185; action 0.354 / 0.713 / 0.788 / 0.674 | 0.432 / 0.157 / 0.155 / 0.179; query MSE + action 0.330 / 0.721 / 0.769 / 0.733 | 0.380 / 0.158 / 0.155 / 0.179 (the C0 scalar ridge on LIGHT held reaches 0.135-0.145, so the adopted loss makes the scalar comparator strong). Final full-length development check with the frozen code path (8000 steps, learned receivers, composed chain, dev_val vs T half B, seeds 1268101 / 1268102): FLOOR SS diffuse 0.312 / 0.312, FF 0.084 / 0.077; E2P SS BEAM 0.350 / 0.766 / 0.842 / 0.724 and 0.351 / 0.770 / 0.841 / 0.731, LIGHT 0.395 / 0.650 / 0.418 / 0.311 and 0.399 / 0.633 / 0.413 / 0.306; FF BEAM 0.231 / 0.185 / 0.239 / 0.219 and 0.231 / 0.189 / 0.225 / 0.225, LIGHT 0.096 / 0.026 / 0.036 / 0.044 and 0.099 / 0.029 / 0.035 / 0.045; no non-finite run. Run time per 8000 steps: E2 FF about 410 s, FLOOR FF about 650 s",
+   "sampling": "every sender and e2e step draws batch / (number of group families) train configurations of each family of the group (without replacement within the family, numpy default_rng(seed)); single-family groups draw as unstratified",
+   "non_finite": "the loss is checked at every history point (every 200 steps and the last step); at the first non-finite value training stops, the run is evaluated and reported with non_finite = true (non-finite values are written as null); no rescue, restart or learning-rate change. For the gates, the values of a run with non_finite = true, and of a modular run whose cohort receiver has non_finite = true, count as non-finite (NON_FINITE status)"
+  },
+  "evaluation": "every held split of every group family is scored against T half B (configurations never trained on): composed chain; learned sender + exact actions on the half-A dense bank (sender-only; partly the sender's training objective on train configurations); physical half-A hits + learned receiver (receiver-only, incl. projection); physical half A vs half B (precision); relative error to the physical sender-query values. Beam families also report, per held split, the cross-half scalar floors (half-A subgroup statistic vs half B, pooled): address subgroups (every member sharing the native scalar) and direction-only subgroups (address and spatial mask fixed, only the within-bin direction varies), each with the median (L1-optimal constant) and the mean (L2-optimal constant). Diagnostics: share of the local441 stencil weight on below-horizon row-0 nodes (sender: |Qh| over the bank hits; receiver: |Pm| entries weighted by the receiver node quadrature measure), peak GPU memory per run, sender / receiver parameter digests; sender parameters (and e2e receiver parameters) of every run and the cohort receivers are saved under checkpoints/",
+  "gates": {
+   "G_C1_direction": "for every C0 direction-distinguishable BEAM kind k: FF composed error on BEAM held_member <= 0.9 x min(SS composed error, held_member direction-only cross-half median floor[k]) for both seeds. The direction-only floor (address and mask fixed) is the error of the best constant that knows everything but the within-bin direction, so passing it requires recovering direction, not only the spatial mask; the address floor and the mean floors are reported alongside",
+   "G_C1_diffuse": "every group family split with a precision-qualified diffuse kind: FF composed diffuse error <= SS + 0.03 for both seeds (non-inferiority)",
+   "G_C1_real": "LIGHT, SSS_N5, SSS_N7 held: every precision-qualified directional kind, FF composed error <= SS + 0.03 for both seeds (non-inferiority)",
+   "status": "PASS both seeds; FAIL both seeds; SEED_DISAGREE otherwise; NON_FINITE if a compared value is non-finite; NOT_QUALIFIED if the C0 precision of the estimand exceeds 0.10 (the C0 family-level precision pooled over all held configurations of the family, used for every split of the family)"
+  },
+  "decision": {
+   "precedence": "STOP_LEARNED_OPERATOR_LIMIT > STOP_REPRESENTATION_LIMIT > STOP_NUMERICAL_LIMIT > INCONCLUSIVE > PASS_LEARNED_H2_RECOVERY",
+   "STOP_LEARNED_OPERATOR_LIMIT": "a G_C1_diffuse or G_C1_real instance FAILs, or a G_C1_direction instance FAILs where the C0 functional linear witness on BEAM held_member is <= 0.9 x the direction-only floor (the information is in alpha but the learned chain does not recover it)",
+   "STOP_REPRESENTATION_LIMIT": "a G_C1_direction instance FAILs where the C0 functional linear witness does not beat 0.9 x the floor",
+   "INCONCLUSIVE": "no direction-distinguishable kind, or any SEED_DISAGREE",
+   "PASS_LEARNED_H2_RECOVERY": "otherwise -> Stage D",
+   "evaluator": "decide_c1() in learn126d.py writes decision_stageC1.json (primary runs over every group only)",
+   "attribution": "descriptive, not gated: input information FS vs SS and FF vs SF; output capacity SF vs SS and FF vs FS; operator structure FF_r16 / FF_r256 vs FF (and SS_r16 vs SS); parameters (equal sender counts across SS / SF / FS / FF; receivers differ, reported); supervision e2e vs modular; the sender-only / receiver-only / precision terms locate the composed error",
+   "STOP_NUMERICAL_LIMIT": "no FAIL, and a gate instance is NON_FINITE"
+  },
+  "not_changed": "C0 data, banks, projections, gates and the 0.10 gate are reused unchanged; no basis search, no SH degree or capacity escalation, incident16/256 not used",
+  "development": "development runs (--dev) train on four fifths of each family's train configurations and evaluate only on the remaining fifth (fixed draw per family, dev_split); they never evaluate held splits. One earlier 60-step plumbing smoke (untrained models) printed composed errors on four held configurations per split before this rule was written; it informed nothing but the code path and is disclosed in the worklog",
+  "comparator_note": "with the adopted sender loss the learned SS reaches the scalar-information level in development (LIGHT lobes near the C0 scalar ridge; BEAM directional near the scalar floors), so the non-inferiority gates compare FF with a strong scalar chain. G_C1_direction bounds FF by min(SS, direction-only floor), so a weak SS still cannot pass FF",
+  "reproducibility": "run_identity.json records the stageC1 and stageC0 protocol hashes, the hashes of learn126d, workload126d, ports126 and every loaded module under experiments/ (alpha encoding, coupling, backends), and the hashes of every C0 npz / json and the C0 decision. Every per-run JSON (runs/), run checkpoint, cohort receiver checkpoint and group JSON stores this identity and is asserted against it when reused; a reused modular run must also carry the current cohort receiver's parameter digest, and a reloaded receiver must match its configuration list and digest. Checkpoints and per-run JSON are written atomically (temporary file, then rename). The primary output path is asserted to be 'output'; development runs may not write there"
  }
 }

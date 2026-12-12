@@ -370,3 +370,244 @@ Development smoke (dev seeds, 2 banks, 8 configurations per split; not evidence)
 - the exact-scalar deviation is 1.2e-7;
 - the SYNTHL direction-only floor is exactly 0;
 - at 2 banks, BEAM precision of 0.25–0.39 leaves it unqualified.
+
+## 2026-12-12 KST · Stage C0 result
+
+**Execution.**
+- Primary run: `workload126d.py results/dft126d/stageC0` at commit 966c4023, local RTX 5080
+  (owner's placement decision).
+- The first attempt completed six families. While building the SSS_N7 cohort it stopped on a
+  Dr.Jit OptiX module compile failure: `jit_optix_compile` returned compilation state 0x2363
+  (`stageC0.log`, exit file `stageC0.exit`, 127). At that time C1 development jobs were sharing
+  the GPU (about 15.9 of 16.3 GB in use).
+- This was an execution failure; no evidence came out of it. The run was resumed unchanged:
+  - `stageC0_resume.log`, exit 0;
+  - `workload126d.py`, `physical126d.py` and the `stageC0` protocol section were verified
+    identical to 966c4023;
+  - the six completed families were reused through the run-identity check;
+  - SSS_N7 ran from scratch.
+- Development jobs then ran under a per-process memory cap.
+
+**Decision: QUALIFIED** (`results/dft126d/stageC0/decision_stageC0.json`).
+
+| Gate | Result |
+|---|---|
+| G_exact | exact-scalar deviation 1.2e-7 on every beam family |
+| G_equivalence | fast functionals vs `physical126d.actions` <= 2.4e-7 |
+| G_control | SYNTHL direction-only floor exactly 0 for every kind |
+| G_direction | BEAM shifted, narrow and correlated are direction-distinguishable |
+| G_real | LIGHT, SSS_N5 and SSS_N7 each have qualified directional kinds |
+
+Precision (half A vs half B, held configurations), diffuse / shifted / narrow / correlated:
+
+| Family | Configs (train / held) | Precision |
+|---|---|---|
+| BEAM | 360 / 315 | 0.029 / 0.051 / 0.062 / 0.075 |
+| SYNTH | 360 / 315 | 0.044 / 0.059 / 0.064 / 0.093 |
+| SYNTHL | 360 / 315 | 0.012 / 0.056 / 0.073 / 0.077 |
+| BEAMD | 240 / 210 | 0.006 / 0.142 / 0.579 / 0.233 (directional kinds unqualified; lobe magnitudes 2e-9 to 1e-5) |
+| LIGHT | 96 / 32 | 0.040 / 0.020 / 0.033 / 0.038 |
+| SSS_N5 | 48 / 16 | 0.011 / 0.015 / 0.017 / 0.009 |
+| SSS_N7 | 48 / 16 | 0.004 / 0.022 / 0.056 / 0.048 |
+
+BEAM subgroup statistics (pooled pairwise range on half A / half B; scalar ambiguity floor):
+
+| Subgroup | diffuse | shifted | narrow | correlated |
+|---|---|---|---|---|
+| direction only: range | 0.48 / 0.48 | 1.06 / 1.06 | 0.84 / 0.84 | 1.14 / 1.14 |
+| direction only: floor | 0.278 | 0.599 | 0.486 | 0.623 |
+| mask only: floor | 0.090 | 0.149 | 0.156 | 0.169 |
+| whole address: floor | 0.300 | 0.633 | 0.553 | 0.656 |
+
+Linear ridge witnesses: trained on half A of the train configurations, scored on held
+configurations against half B.
+
+| Family / split | Functional alpha | Scalar s |
+|---|---|---|
+| BEAM held_member | 0.266 / 0.437 / 0.549 / 0.455 | 0.311 / 0.751 / 0.727 / 0.754 |
+| SYNTHL held_member | 0.014 / 0.065 / 0.076 / 0.086 | 0.031 / 0.208 / 0.142 / 0.169 |
+| BEAMD held_member | 0.096 / 0.331 / 0.877 / 0.359 | 0.301 / 0.507 / 0.946 / 0.535 |
+| LIGHT held | 0.165 / 0.155 / 0.154 / 0.162 | 0.226 / 0.135 / 0.139 / 0.145 |
+| SSS_N5 held | 0.293 / 0.309 / 0.316 / 0.303 | 0.092 / 0.084 / 0.083 / 0.089 |
+| SSS_N7 held | 0.397 / 0.398 / 0.389 / 0.384 | 0.168 / 0.170 / 0.179 / 0.174 |
+
+**Observations.**
+- The constructed physical-operator workload is qualified as the contract requires. On BEAM,
+  members that share the native scalar exactly differ by 0.84–1.14 pooled (directional kinds),
+  from the within-bin direction alone. Their scalar floor (0.49–0.62) is 8–12 times the
+  precision.
+- On the BEAM held_member split, the linear functional witness beats the linear scalar witness
+  on every kind. Against 0.9 x the whole-address floor over all held configurations it is below for
+  shifted (0.437 vs 0.570) and correlated (0.455 vs 0.590), but not for narrow (0.549 vs
+  0.498). C1 recomputes the floor on held_member alone.
+- The real-scene families are precision-qualified. On them the linear functional witness does
+  not beat the scalar witness:
+  - on LIGHT the directional kinds are within 0.02;
+  - on SSS_N5 / N7 the high-dimensional alpha ridge (48 training configurations) is 2–3 times
+    worse than the scalar ridge.
+  - By the C0 interpretation rule, real-scene families provide no linear-witness evidence for
+    functional information. Their C1 role is the non-inferiority gate.
+
+## 2026-12-12 KST · Stage C1 design, development and pre-freeze review
+
+Stage C1 (`experiments/ecro_dft126d/learn126d.py`, protocol section `stageC1`) trains the
+learned chain on the qualified C0 workload:
+
+    alpha = FunctionalSourceEncoding(source)      WL125B 7x7 spatial x 3x3 within-bin hat moments
+    b     = LearnedFunctionalSender(alpha)        local441 coefficients (3x3 spatial x 7x7 angular per native bin)
+    e     = QualifiedGeometryCoupling(G, b)       b at the regenerated half-A dense-bank hits, then Stage B'' P4L
+    T     = LearnedFunctionalReceiver(e)          the 21 Stage B'' receiver test functionals
+
+Every learned operator is linear in its input and non-negative. No oracle outgoing is used as
+learned output, and no explicit transport replaces the learned sender.
+
+**Sender family.** b = sum over r < 2 of S_r(x_o, x_i) A_r(w_i, w_o), applied to the input.
+- S is an MLP over node-pair geometry.
+- A is either exp(MLP) over direction-pair features or a rank-l product of softplus factors.
+- The scalar arms use the same family on patch-centre / bin-centre nodes.
+- SS, SF, FS and FF have identical sender parameter counts. Receivers differ: 448 scalar
+  densities vs an MLP of about 4e4 parameters, so FF vs SS is a joint effect of input
+  information, output capacity and receiver capacity. The SF / FS arms and the receiver-only
+  term separate these descriptively.
+
+**Receiver.** T = albedo x sum over nodes of m_n g(node) e_n.
+- m_n is the cosine-weighted bank quadrature measure of the node (geometry only).
+- For the functional receiver, g = exp(MLP) over in-bin coordinates, position and direction
+  with sin / cos features.
+- For the scalar receiver, g is a free per-bin density.
+- One scalar and one functional receiver per receiver cohort, trained full batch on projected
+  physical half-A states of train configurations. Each cohort family gets an equal quota, and
+  the loss is family-balanced.
+
+**Supervision.**
+- Modular sender, every arm alike: relative squared error to the physical C0 sender-query
+  values, plus a family-balanced action loss. The action loss reads the sender output, coupled
+  to the half-A bank, through the exact half-A receiver functionals and compares it with
+  T half A of train configurations.
+- The exact functionals appear only in this training loss. The composed chain is always read by
+  the learned receiver.
+- The sender is therefore fitted partly in the action space of the same 16 receivers. C1 does
+  not measure transfer to other receivers.
+- e2e arms train sender and receiver jointly on T half A only.
+- Batches draw an equal number of configurations from each family of the group.
+
+**Arms.**
+- SS: scalar chain.
+- SF / FS: output capacity without input information, and input information without output
+  capacity.
+- FF: proposed chain.
+- FF_r16 / FF_r256: rank witnesses.
+- SS_r16.
+- e2e SS / FF: supervision attribution.
+- Groups: E2 panel (BEAM + LIGHT), SYNTH, SYNTHL, BEAMD, SSS_N5, SSS_N7.
+- Main arms SS and FF run with two seeds.
+
+**Gates.**
+- G_C1_direction: on BEAM held_member, FF ≤ 0.9 x min(SS, floor) for every C0
+  direction-distinguishable kind, both seeds. The floor is the direction-only cross-half median
+  floor: address and spatial mask fixed, only the within-bin direction varies. The address floor
+  and the mean floors are reported alongside.
+- G_C1_diffuse and G_C1_real: non-inferiority FF ≤ SS + 0.03.
+- Decision precedence: STOP_LEARNED_OPERATOR_LIMIT > STOP_REPRESENTATION_LIMIT >
+  STOP_NUMERICAL_LIMIT > INCONCLUSIVE > PASS.
+- The C0 functional linear witness separates information that is present in alpha from
+  information that is not.
+- A non-finite training loss stops that run. The run is reported with `non_finite`, and its
+  gate instances become NON_FINITE. Nothing is rescued.
+
+### Development (train-internal split only)
+
+A first 60-step plumbing smoke (untrained models) printed composed errors on four held
+configurations per split before the development rule was written. Those numbers carry no
+information and informed nothing but the code path. Every later development run evaluated only
+a fixed fifth of each family's train configurations (`dev_split`).
+
+| Finding (dev split) | Change before freeze |
+|---|---|
+| Receiver MLP over raw node directions: 0.42 train loss vs analytic P4L readout 0.06–0.14 (projection verified correct) | measure-weighted density m_n g(node); g = exp(MLP) with in-bin coordinates and sin / cos features; full-batch training |
+| Per-configuration relative loss diverged (single configurations with vanishing lobe reference) | kind-balanced, batch-pooled relative L1 |
+| Opaque-floor scalar receiver loss 1.3e5 from lobe kinds with magnitude 1e-9 | kind denominator floored at 1e-3 of the all-column magnitude |
+| Scalar receiver MLP on 64 bin centres stalls in a collapsed-lobe minimum (0.515) | free per-bin density, which reaches the scalar optimum (0.397); this strengthens the scalar comparator |
+| Sender A kernel did not learn the sharp glossy lobe from raw directions (FF composed 0.355 / 0.588 / 0.577 / 0.687) | two log-proximity features (mirror cosine, half-vector z), same for every full-operator arm: 0.232 / 0.452 / 0.454 / 0.400 |
+| FF out of memory under a shared-GPU cap | checkpointed kernel chunks (identical values) |
+| LIGHT directional kinds not learned at full length (FF 8000 steps 0.99 / 1.00 / 1.00); the learned receiver on physical hits reached 0.03 / 0.035 / 0.037, so the sender was the limit | family-stratified batches and family-balanced losses; sender action loss (table below) |
+
+Sender-supervision diagnostic: dev split, 2000 steps, learned sender read by the exact actions,
+dev_val vs T half B. LIGHT lobes are about 1e-4 of the diffuse magnitude, so a query L2 does
+not see them.
+
+| Loss | FF BEAM | FF LIGHT |
+|---|---|---|
+| query MSE, family-stratified | 0.252 / 0.336 / 0.358 / 0.377 | 0.132 / 0.551 / 0.463 / 0.550 |
+| per-query relative L1 (rejected) | 0.999 / 0.997 / 0.997 / 0.996 | 0.925 / 0.087 / 0.071 / 0.110 |
+| action loss alone | 0.333 / 0.259 / 0.376 / 0.309 | 0.132 / 0.076 / 0.088 / 0.090 |
+| query MSE + action (adopted) | 0.264 / 0.207 / 0.260 / 0.268 | 0.130 / 0.069 / 0.075 / 0.083 |
+
+| Loss | SS BEAM | SS LIGHT |
+|---|---|---|
+| query MSE | 0.328 / 0.984 / 0.890 / 1.251 | 0.382 / 3.316 / 1.410 / 5.185 |
+| action loss alone | 0.354 / 0.713 / 0.788 / 0.674 | 0.432 / 0.157 / 0.155 / 0.179 |
+| query MSE + action (adopted) | 0.330 / 0.721 / 0.769 / 0.733 | 0.380 / 0.158 / 0.155 / 0.179 |
+
+With the adopted loss, the scalar chain reaches the scalar-information level in development.
+Its LIGHT lobes are near the C0 scalar ridge (0.135–0.145 on held), so the non-inferiority
+gates compare FF with a strong scalar chain.
+
+Earlier development floors on the same split (E2 panel pooled, exact actions vs T half B):
+
+| Sender | Composed error |
+|---|---|
+| physical | 0.038 / 0.060 / 0.087 / 0.085 |
+| local441 moment oracle from half-A hits | 0.057 / 0.154 / 0.231 / 0.174 |
+| scalar per-configuration query-mean oracle | 0.30 / 0.63 / 0.72 / 0.90 |
+
+### Pre-freeze review
+
+A code-review subagent read the code and protocol. Its findings and dispositions:
+
+| Finding | Disposition |
+|---|---|
+| Receiver / e2e losses dominated by BEAM / SYNTH; LIGHT about 0.6 % of the directional loss | family-balanced losses, equal receiver quota per family, stratified batches |
+| G_C1_direction used the address floor; a chain could pass by resolving the spatial mask alone | direction-only (group, mask) floor in the gate and in witness_beats_floor; address and mean floors reported |
+| No non-finite handling (JSON writer rejects NaN), no per-run save | first non-finite loss stops the run; NaN written as null; NON_FINITE status and STOP_NUMERICAL_LIMIT; per-run JSON and checkpoints for resume |
+| Physical hits regenerated in every evaluation | host cache per configuration |
+| Previous cohort kept alive (out of memory at FLOOR) | released before the next cohort |
+| Below-horizon row-0 stencil weight on spheres not reported | `below_horizon` diagnostic (sender Qh, receiver Pm) |
+| Parity wording ("not a parameter-count effect", "every arm uses the same features"); rank-arm initial scale differed | wording corrected; rank factors start at softplus^2 = exp(-3) |
+| Development runs computed floors on held targets | floors skipped in development runs |
+| Run identity incomplete; receivers not resumable | C0 protocol, data and decision hashes, script hashes; output path asserted; receiver checkpoints reloaded with configuration and digest checks |
+
+A second review read the changed code (family balance, sender action loss, rank initialisation,
+non-finite handling, floors, resume, hit cache, below-horizon decoding, decision). It found no
+blocking defect. It recomputed the floors on CPU against `workload126d.subgroup_stats`: the
+maximum difference was 0. Its low-severity findings and their dispositions:
+
+| Finding | Disposition |
+|---|---|
+| A run that stopped at a non-finite loss could still be gated on finite errors | values of a non-finite run, or of a modular run whose cohort receiver is non-finite, count as NON_FINITE |
+| A reused per-run result was not checked against the current cohort receiver | the reused modular run must carry the current receiver digest |
+| Identity did not hash the alpha-encoding / coupling / backend modules | every loaded module under `experiments/` is hashed |
+| A development run could write into the primary output | asserted against |
+| The receiver below-horizon share was a share of normalised Pm rows | weighted by the receiver node quadrature measure and renamed |
+| Receiver checkpoints did not carry the run identity; writes not atomic | identity stored and asserted; atomic writes |
+
+### Final development check (frozen code path, dev split)
+
+8000 steps, learned receivers, composed chain, dev_val vs T half B (diffuse / shifted / narrow /
+correlated), seeds 1268101 and 1268102. No run was non-finite.
+
+| Group / arm | Seed 1268101 | Seed 1268102 |
+|---|---|---|
+| FLOOR SS | 0.312 diffuse | 0.312 diffuse |
+| FLOOR FF | 0.084 diffuse | 0.077 diffuse |
+| E2P SS, BEAM | 0.350 / 0.766 / 0.842 / 0.724 | 0.351 / 0.770 / 0.841 / 0.731 |
+| E2P SS, LIGHT | 0.395 / 0.650 / 0.418 / 0.311 | 0.399 / 0.633 / 0.413 / 0.306 |
+| E2P FF, BEAM | 0.231 / 0.185 / 0.239 / 0.219 | 0.231 / 0.189 / 0.225 / 0.225 |
+| E2P FF, LIGHT | 0.096 / 0.026 / 0.036 / 0.044 | 0.099 / 0.029 / 0.035 / 0.045 |
+
+BEAMD directional kinds are not precision-qualified in C0, so FLOOR is gated on diffuse only.
+These are development numbers on train-internal configurations, not evidence. The primary run
+evaluates the held splits once.
+
+Run time per 8000 steps: about 410 s for E2 FF and about 650 s for FLOOR FF. The whole primary
+run is expected to take about 3 hours on the local RTX 5080.
