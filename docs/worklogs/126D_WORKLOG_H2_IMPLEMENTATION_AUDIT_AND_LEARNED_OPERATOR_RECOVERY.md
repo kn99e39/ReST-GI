@@ -611,3 +611,120 @@ evaluates the held splits once.
 
 Run time per 8000 steps: about 410 s for E2 FF and about 650 s for FLOOR FF. The whole primary
 run is expected to take about 3 hours on the local RTX 5080.
+
+## 2026-12-12 KST · Stage C1 result
+
+**Execution.**
+- Freeze commit `7a837d2d`. Primary `results/dft126d/stageC1` on the local RTX 5080, launched about 20:20 KST.
+- Exit 0 at 23:27:36. 36 runs; no run was non-finite.
+- `decision_stageC1.json` sha256 `383bf994…`, `run_identity.json` `0f12a7cc…`.
+- At 20:44:24, after 8 completed runs, the owner wanted to share the GPU with interactive use. The direct process was
+  stopped at a run boundary and resumed through an execution wrapper, `c1_throttle.py`.
+  - The wrapper is committed byte-identical as `experiments/ecro_dft126d/c1_throttle.py`; the executed copy was
+    `results/dft126d/c1_throttle.py`, sha256 `a94cf81a…`.
+  - It runs the frozen script unchanged through `runpy` and adds an optimizer-step post hook that reads a control
+    file: a duty-cycle wait and a PyTorch allocator cap.
+  - A development test showed the run identity is identical to a direct launch once the `__mp_main__` alias is
+    reproduced; a first attempt without it was refused by the identity check. Receivers and completed runs were
+    reloaded by digest.
+  - In the same test, a run retrained through the wrapper at duty 0.5 reproduced the direct run's errors to four
+    decimals (bit-level parameters differ, as between any two GPU runs).
+- From 20:44 the wrapper ran at full speed. From 22:42:03 it ran at duty 0.5 with a PyTorch cap of 0.3 of VRAM, at
+  the owner's request. That covers part of N7 SS seed 1268102 and both N7 FF runs.
+- C1 `train_seconds` were therefore measured on a GPU shared with the owner's interactive use and, for those N7 runs,
+  under the duty cycle. They are not an economics measurement.
+
+**Frozen decision: PASS_LEARNED_H2_RECOVERY.** Direction-distinguishable kinds (from C0): shifted, narrow and
+correlated. 23 of 23 gate instances passed; there was no FAIL, SEED_DISAGREE, NON_FINITE or NOT_QUALIFIED.
+
+| Gate instance | FF (seeds 1268101 / 1268102) | Bound | Status |
+|---|---|---|---|
+| G_C1_direction BEAM held_member shifted | 0.194 / 0.189 | 0.569 | PASS |
+| G_C1_direction BEAM held_member narrow | 0.180 / 0.178 | 0.476 | PASS |
+| G_C1_direction BEAM held_member correlated | 0.198 / 0.195 | 0.587 | PASS |
+| G_C1_diffuse BEAM held_bin / held_member | 0.256 / 0.255; 0.223 / 0.218 | 0.427; 0.378 | PASS |
+| G_C1_diffuse LIGHT held | 0.109 / 0.114 | 0.415 / 0.412 | PASS |
+| G_C1_real LIGHT held shifted / narrow / correlated | 0.026 / 0.027; 0.032 / 0.034; 0.041 / 0.041 | 0.483; 0.454; 0.290 | PASS |
+| G_C1_diffuse SYNTH held_bin / held_member | 1.000 / 1.000 (both) | 1.03 | PASS (vacuous, see below) |
+| G_C1_diffuse SYNTHL held_bin / held_member | 0.022 / 0.021 (both) | 0.062 | PASS |
+| G_C1_diffuse BEAMD held_bin / held_member | 0.255 / 0.255; 0.269 / 0.266 | 0.372; 0.369 | PASS |
+| G_C1_diffuse / real SSS_N5 held (d / s / n / c) | 0.032 / 0.035; 0.028 / 0.029; 0.035 / 0.037; 0.021 / 0.022 | 0.113; 0.207; 0.295; 0.209 | PASS |
+| G_C1_diffuse / real SSS_N7 held (d / s / n / c) | 0.033 / 0.033; 0.035 / 0.036; 0.070 / 0.070; 0.063 / 0.063 | 0.172; 0.125; 0.198; 0.182 | PASS |
+
+Bounds are given for the first seed; the second-seed bound differs by at most 0.003. G_C1_direction uses
+0.9 x min(SS, direction-only floor). The binding term was the floor: 0.632 / 0.529 / 0.652 against SS
+0.769 / 0.842 / 0.765. The C0 functional linear witness beats 0.9 x that floor for shifted and correlated but not for
+narrow, so a narrow FAIL would have mapped to STOP_REPRESENTATION_LIMIT.
+
+**SYNTH training collapsed (disclosed, decision not relabelled).**
+- On SYN, the modular sender of both arms and both seeds ended at zero output: composed, sender-only and query
+  errors are exactly 1.000.
+- The training loss started at 36–46 (action term about 45, i.e. predictions about 45 times the target; BEAM started
+  near 8). It fell to 1.25–1.8 and then settled at 2.0, the zero-output value of the two loss terms. The exp /
+  softplus kernels were driven to zero and did not recover.
+- The functional receiver on physical SYNTH hits is not the cause: FF receiver-only 0.049 / 0.069 / 0.071 / 0.093 on
+  held_member.
+- The frozen decision rule has no clause for both arms collapsing. The two SYNTH G_C1_diffuse instances therefore
+  pass as 1.000 <= 1.000 + 0.03 and carry no information; the other 21 instances are informative.
+- The 300-step all-group verification run had already shown SYN at 1.0. That output was not inspected before the
+  freeze, and the full-length development check covered only E2P and FLOOR.
+
+**Attribution (held splits; composed error, diffuse / shifted / narrow / correlated).**
+
+| Arm | BEAM held_member | BEAM held_bin | LIGHT held | SSS_N5 held |
+|---|---|---|---|---|
+| SS (two seeds) | 0.348 / 0.769 / 0.842 / 0.765 | 0.397 / 0.538 / 0.593 / 0.501 | 0.385 / 0.453 / 0.424 / 0.260 | 0.083 / 0.177 / 0.265 / 0.179 |
+| SS_r16 | 0.371 / 0.791 / 0.823 / 0.798 | 0.512 / 0.572 / 0.689 / 0.540 | 0.389 / 0.477 / 0.449 / 0.260 | 0.086 / 0.172 / 0.265 / 0.195 |
+| SF (output capacity only) | 0.326 / 0.770 / 0.764 / 0.779 | 0.342 / 0.498 / 0.486 / 0.513 | 0.344 / 0.099 / 0.103 / 0.119 | 0.042 / 0.035 / 0.046 / 0.026 |
+| FS (input information only) | 0.387 / 0.603 / 0.640 / 0.626 | 0.458 / 0.377 / 0.611 / 0.284 | 0.348 / 0.457 / 0.441 / 0.228 | 0.083 / 0.175 / 0.264 / 0.182 |
+| FF_r16 | 0.367 / 0.304 / 0.313 / 0.352 | 0.493 / 0.228 / 0.327 / 0.190 | 0.232 / 0.024 / 0.036 / 0.043 | 0.035 / 0.024 / 0.032 / 0.017 |
+| FF_r256 | 0.294 / 0.245 / 0.395 / 0.255 | 0.394 / 0.250 / 0.308 / 0.221 | 0.108 / 0.021 / 0.036 / 0.041 | 0.033 / 0.024 / 0.033 / 0.017 |
+| FF (seed 1268101) | 0.223 / 0.194 / 0.180 / 0.198 | 0.256 / 0.134 / 0.176 / 0.129 | 0.109 / 0.026 / 0.032 / 0.041 | 0.032 / 0.028 / 0.035 / 0.021 |
+| SS e2e | 0.922 / 0.846 / 0.841 / 0.874 | 0.943 / 0.507 / 0.629 / 0.532 | 0.984 / 0.114 / 0.297 / 0.169 | – |
+| FF e2e | 0.551 / 0.654 / 0.538 / 0.776 | 0.553 / 0.267 / 0.250 / 0.310 | 0.665 / 0.042 / 0.055 / 0.052 | – |
+| precision (half A vs B) | 0.030 / 0.052 / 0.061 / 0.076 | 0.029 / 0.046 / 0.064 / 0.069 | 0.040 / 0.020 / 0.033 / 0.038 | 0.011 / 0.015 / 0.017 / 0.009 |
+| direction-only floor (median) | 0.261 / 0.632 / 0.529 / 0.652 | 0.314 / 0.413 / 0.398 / 0.455 | – | – |
+
+Other groups:
+- SSS_N7 held: SS 0.142 / 0.095 / 0.168 / 0.152 (seed 1268101), FF 0.033 / 0.035 / 0.070 / 0.063;
+  precision 0.004 / 0.022 / 0.056 / 0.048.
+- SYNTHL held_member (Lambert control): SS 0.032 / 0.260 / 0.335 / 0.242, FF 0.022 / 0.049 / 0.085 / 0.092;
+  precision 0.012 / 0.056 / 0.073 / 0.077, equal to its direction-only floor.
+- BEAMD held_member: SS diffuse 0.339, FF diffuse 0.269. FF sender-only diffuse is 0.076 and FF receiver-only
+  diffuse 0.227, so the functional receiver is the larger diffuse term on the floor.
+- SS receiver-only on BEAMD lobes reaches about 1e4. Those lobe targets are about 1e-9 and C0 does not qualify them;
+  they are not gated.
+- Parameters: senders 18,440 for SS / SF / FS / FF, 38,658 for rank 16, 225,858 for rank 256; receivers 448
+  (scalar) and 39,943 (functional).
+- Peak PyTorch memory per run: at most 3.43 GB.
+- Below-horizon row-0 stencil share on the sender side: 0.76 % (N5) and 0.63 % (N7); 0 on the E2 panels.
+- The e2e intermediates are not physically calibrated: sender-only about 1.0 and receiver-only from 0.8 to 165. Only
+  their composed errors are comparable.
+
+**Observations.**
+- On BEAM held_member the learned FF chain is below the direction-only scalar floor by a factor of 2.9–3.3 on
+  every directional kind, with both seeds. It is also below the C0 functional linear witness
+  (0.437 / 0.549 / 0.455). On held_bin (native bins never trained on) FF is 0.13–0.18 against SS 0.50–0.59.
+- On BEAM, neither input information alone (FS) nor output capacity alone (SF) recovers direction: SF equals SS and
+  FS reaches 0.60–0.64. FF needs both.
+- On SSS_N5 the gain comes with the functional output and receiver: SF is close to FF, and FS equals SS.
+- On LIGHT, SF removes most of the SS lobe error (0.10–0.12 against 0.26–0.45) and FF reaches 0.03–0.04. FS equals
+  SS composed. Its sender-only error is low (0.03–0.08), but the scalar receiver caps it (receiver-only 0.43).
+- On these workloads the rank-16 and rank-256 angular operators do not beat the full operator on BEAM held_member
+  directional kinds (0.24–0.40 against 0.18–0.20). They match it on LIGHT lobes and SSS_N5.
+- e2e training on targets alone is worse than modular supervision in diffuse for both arms (0.55–0.98 against
+  0.11–0.40), and worse for FF on every directional entry.
+- SS e2e is better than SS modular on LIGHT lobes (0.11–0.30 against 0.26–0.45) and mixed on BEAM.
+- Distance of FF composed errors from the half-to-half precision: at most 0.006 on LIGHT lobes, 0.012–0.021 on
+  SSS_N5 and 0.013–0.029 on SSS_N7.
+
+**Interpretation (scoped).** On the C0-qualified workload, with the frozen recipe, the learned functional chain
+(alpha -> learned sender -> qualified coupling -> learned receiver) recovers within-bin direction information that the
+scalar chain cannot represent. It is non-inferior to the scalar chain on the real families, and better on each of
+them, on held configurations with both seeds. SYNTH is the exception: the training of both arms collapsed. The
+sender was fitted partly in the action space of the same 16 receivers (exact half-A functionals in the training
+loss), so C1 does not measure transfer to other receivers or to rendering. Stage D and Stage E address those.
+
+**Unresolved.**
+- Why the SYN sender collapses (initial output scale vs target for the synthetic family) was not isolated.
+- Whether a stabilised recipe learns SYNTH was not measured.
