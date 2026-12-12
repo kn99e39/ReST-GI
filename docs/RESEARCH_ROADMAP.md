@@ -90,6 +90,15 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 4. Persistent object-local spatial carriers, Adaptive Patch Assignment, and incremental generator / global-factor state updates remain independent future milestones of this development track. Cross-scene learnability is the first of them.
 5. The status of MIS in training must follow the evidence and keep two things separate: estimator qualification (WL118J / WL118K) and learnability under the unchanged ECRO / OWN recipe. WL127 tests the latter. Neither the experimental estimator nor any training recipe is canonical without qualification and owner adoption.
 
+**Status (2026-12-12, WL127).** WL127 stopped at its frozen qualification gate with outcome TRAINING_INELIGIBLE.
+- **Estimator correctness.** In both scenes, conditional area-light Balance MIS and NEE agree with the native scene-mixture estimator and with BSDF-only sampling.
+- **Predictor precision.** The independent BMW27 predictor (2 × 512 Balance MIS proposals per slot) has whole-table split-half L1 0.40–0.62, above the frozen 0.35 cap. LR3 has 0.07.
+- **Training targets.** At the 64-proposal training budget on BMW27, MIS lowers the second-moment and extreme-sample variance by 3–11×. It does not lower the L1 noise, the zero support or the slot concentration of the targets.
+- **OWN diagnostics.** The OWN scale diagnostics are alike in both arms (γ* ≈ 0.06–0.08). They are unresolved, because the predictor is above the cap.
+- **Learnability.** No training ran. The learnability of the unchanged ECRO / OWN recipe under MIS supervision is unmeasured.
+
+For training, MIS remains an experimental estimator: it is not canonical and not adopted. No successor is authorised. [WL127 worklog](worklogs/127_WORKLOG_MIS_CROSS_SCENE_LEARNABILITY.md)
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "seconds": 57.38155255652964,
+  "point": {
+    "arm_p1_equivalent": true,
+    "maximum_abs_delta": 0.0,
+    "slots": 512
+  },
+  "source": {
+    "patches": 512,
+    "low_spp": 128,
+    "high_spp": 1024,
+    "l1": 0.009176493799261179,
+    "energy_ratio": 0.9999365315969151
+  },
+  "pdf": {
+    "n": 4096,
+    "jacobian_max_rel": 1.2697566944552818e-06
+  },
+  "exact_fixed_scene_source_linearity": true,
+  "event_closure": 3.1383228792322074e-08,
+  "conditional_bsdf_hit_rgb": 12.602176547050476,
+  "scene_xml": "ce169caf25d529816104b8c6197a71a3d1f32f3ea3d915fb73d4a83058ff6934",
+  "variant": "cuda_ad_rgb",
+  "mitsuba": "3.8.0",
+  "drjit": "1.3.1"
+}

@@ -1,0 +1,144 @@
+{
+ "batch": "WL127: MIS-based Cross-scene Learnability and Training Stability",
+ "machine": "LabServer69 RTX 3090 24 GB",
+ "code_commits": "protocol c17262c6, qualification fix 24dd0fa9, implementation freeze 6e0ad0be",
+ "raw_root": "LabServer69 ~/rest_mis127 (local copy results/mis127, gitignored)",
+ "figure_script": "experiments/ecro_mis127/package127.py (presentation only); camera readouts viz127.py",
+ "error_map_scale_M": 0.43711015126124647,
+ "error_map_display": "log, [M*1e-4, M], mean over RGB of |difference| after 4x4 block mean",
+ "copies": [
+  {
+   "file": "bmw_pilot.json",
+   "source": "LabServer69 ~/rest_mis127/results/bmw/pilot.json",
+   "sha256": "9fdf903755d30ea039609ec20992411ef4b77a3c9aa5843548e91fd9fb1e8f27"
+  },
+  {
+   "file": "lr3_pilot.json",
+   "source": "LabServer69 ~/rest_mis127/results/lr3/pilot.json",
+   "sha256": "8ba45c0cce389ffd9e869a81e6151aadc03f2fa5a196e320dbacf5de289dd9d7"
+  },
+  {
+   "file": "decision.json",
+   "source": "LabServer69 ~/rest_mis127/results/decision.json",
+   "sha256": "295aeb8d285b8aa45af56a7e5e0b5798193142085ebde5ef59a6e6debc195054"
+  },
+  {
+   "file": "progress.log",
+   "source": "LabServer69 ~/rest_mis127/results/progress.log",
+   "sha256": "a73b4ae6d0a7ddc4b5f374df1a97488bce967540d593011f43591fb7339b7795"
+  },
+  {
+   "file": "qualification_bmw.json",
+   "source": "LabServer69 ~/rest_mis127/results/qualification_bmw.json",
+   "sha256": "da7e3bc22cc5563c7a9991ff62987bf1c789972e019fb43683f0c26c136f0892"
+  },
+  {
+   "file": "qualification_lr3.json",
+   "source": "LabServer69 ~/rest_mis127/results/qualification_lr3.json",
+   "sha256": "6f9d59a43103556b17e5ab32975f7744ef79ab9a24662b80cc9865a14d9f8956"
+  },
+  {
+   "file": "historical.json",
+   "source": "LabServer69 ~/rest_mis127/results/historical.json",
+   "sha256": "602ce2506f33427c53d10345e4b39bc1310be8f7304e3c4d734304494800ba18"
+  },
+  {
+   "file": "camera_readout_statistics.json",
+   "source": "package127.py from results/mis127/viz (post hoc)",
+   "sha256": "d41cd12e45d2f3d878b6ff0dffab74d6b33bcd78b52939ad809cbcaef6b2a26e"
+  }
+ ],
+ "figures": [
+  {
+   "file": "physical_integral_agreement_both_scenes.png",
+   "sha256": "8980e4ba38757c68ceac8a2dc75f005096001ef2ad95963109862d41dc67b2b2"
+  },
+  {
+   "file": "predictor_precision_split_half_l1.png",
+   "sha256": "1753340db0c85a5c9f4775fa3c3d38c824abe14f23c7ee1edd905ceea6a06570"
+  },
+  {
+   "file": "training_target_noise_nee_vs_mis.png",
+   "sha256": "66b3d19f850d3673e6890cb24173d75037b8ef66047bccaf2af0f989f251a685"
+  },
+  {
+   "file": "extreme_sample_share_nee_vs_mis.png",
+   "sha256": "b86b113d97a98b43cbb9bbe32287a9da057fa565109965169d82e08bde30db23"
+  },
+  {
+   "file": "concentration_and_zero_support.png",
+   "sha256": "3b7c07fd9de4265d95ad95bed570235c4edb2bd80929563914121ce46139275d"
+  },
+  {
+   "file": "own_objective_scale_bias.png",
+   "sha256": "899ba0ebdbdbdc8d48b030e03bebf5ec61635ca833dab6993dec8f33edf4bb2a"
+  },
+  {
+   "file": "bmw27_panel00_view0_camera_readouts.jpg",
+   "sha256": "77f3cc9799c23e64f31675988e8e26ad45d0af2414af0c7f1e15307605c5e431"
+  },
+  {
+   "file": "bmw27_panel00_view0_error_maps.png",
+   "sha256": "0f2099e719dc3c9fe2beb60ec005e08285c73088a6607aa5e921674933f02ad9"
+  },
+  {
+   "file": "bmw27_panel00_view2_camera_readouts.jpg",
+   "sha256": "c12a5cdf51992391a8866d86185fa6346ea8cd431edd4aadfb53f3b55cb6011a"
+  },
+  {
+   "file": "bmw27_panel00_view2_error_maps.png",
+   "sha256": "56cc0a5389509a37d0eaee4a42c9b407994301d6f80e18b1a3d5b06ef79227d0"
+  },
+  {
+   "file": "bmw27_panel00_view3_camera_readouts.jpg",
+   "sha256": "34a53952ea17a04295786fab1f1b8ac3c86d01c3bc116eef00fd7d6bde603d68"
+  },
+  {
+   "file": "bmw27_panel00_view3_error_maps.png",
+   "sha256": "ba520507d254af4b103917277936cbd170c88a105525ea307fdb4f22e115bf22"
+  },
+  {
+   "file": "bmw27_panel05_view0_camera_readouts.jpg",
+   "sha256": "0d8d03372c4e808c3a7148815836ca89e6cd54ee05a6b76b43d8fc77c0bc235b"
+  },
+  {
+   "file": "bmw27_panel05_view0_error_maps.png",
+   "sha256": "8ae1621a86bcddb58982fde4e77002b7dadec57568454748ab943410d7c9f91a"
+  },
+  {
+   "file": "bmw27_panel05_view2_camera_readouts.jpg",
+   "sha256": "81714fc79ca5e30d4e9c82ecd1c54d6d53586b5aef2d09899acc6c61bfedc59d"
+  },
+  {
+   "file": "bmw27_panel05_view2_error_maps.png",
+   "sha256": "5e476b21f6569c27b35a3c2303b514e9857db74d35d9b3f48e90b1b6c4659879"
+  },
+  {
+   "file": "bmw27_panel05_view3_camera_readouts.jpg",
+   "sha256": "8d90b30b8fe5e8c7b85c8ebdb42e555d5fc68921f9b387c2911c5d71ea0f4b10"
+  },
+  {
+   "file": "bmw27_panel05_view3_error_maps.png",
+   "sha256": "07b8d02de351a8da98ef6db0b03d1a13cf7d5c9786a08e461423849f88467b42"
+  },
+  {
+   "file": "lr3_panel00_view0_camera_readouts.jpg",
+   "sha256": "9d4a01703ef895a80070ef7054911703ed6c5d658424fad636f7ed2268c2a604"
+  },
+  {
+   "file": "lr3_panel00_view0_error_maps.png",
+   "sha256": "ee009cbd14dea45f079dcefbcecf0829966ffa6100a93ea9a39a54234a8e7c2d"
+  },
+  {
+   "file": "lr3_panel05_view0_camera_readouts.jpg",
+   "sha256": "18a94399d023d3bfc759dae44438c57471f9b059a72bfc04e1b84e210ce03165"
+  },
+  {
+   "file": "lr3_panel05_view0_error_maps.png",
+   "sha256": "b3c45985db64da5d4db965ce17037e8569193145b8294463b58bedffcac8ae40"
+  }
+ ],
+ "note": "Presentation only; no decision reads this folder.",
+ "index_html_sha256": "335dfbc1a0b2ab7a89a6f19aa20b59f5f977c7c656c25b2ba04c71948f5798c5",
+ "index_pdf_sha256": "4d04ba931193aafd012bd616a56035a243619ff66eae3081b86aaa1bba652876"
+}

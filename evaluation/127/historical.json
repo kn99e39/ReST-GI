@@ -1,0 +1,54 @@
+{
+  "passed": {
+    "bmw": {
+      "file_sha256": "12b664d470b9935260ec97057f82de44c05351ac7a1375fea087eec3aa000586",
+      "auth": {
+        "scene": "bmw",
+        "seconds_128spp": 10.511579181998968,
+        "source_equal": true,
+        "repeat_call_bitwise_equal": true,
+        "f2": {
+          "bitwise_equal_to_stored_half0": false,
+          "rel_l1_regen_vs_stored_half0": 1.1511243887643564e-06,
+          "rel_l1_stored_half1_vs_half0": 0.7688476957983401,
+          "sum_regen_over_half0": 1.000001311302185
+        },
+        "fhF": {
+          "bitwise_equal_to_stored_half0": false,
+          "rel_l1_regen_vs_stored_half0": 2.4716280737196157e-06,
+          "rel_l1_stored_half1_vs_half0": 0.8931857066310573,
+          "sum_regen_over_half0": 1.000002384185791
+        }
+      }
+    },
+    "lr3": {
+      "file_sha256": "7f1d19479b1a9064393b9081294eb5a0701932209fc69a08337ef21405ad7dd0",
+      "auth": {
+        "scene": "lr3",
+        "seconds_128spp": 11.367742158472538,
+        "source_equal": true,
+        "repeat_call_bitwise_equal": true,
+        "f2": {
+          "bitwise_equal_to_stored_half0": false,
+          "rel_l1_regen_vs_stored_half0": 0.00011221050226595253,
+          "rel_l1_stored_half1_vs_half0": 0.15494178235530853,
+          "sum_regen_over_half0": 1.0000202655792236
+        },
+        "fhF": {
+          "bitwise_equal_to_stored_half0": false,
+          "rel_l1_regen_vs_stored_half0": 0.0007628327002748847,
+          "rel_l1_stored_half1_vs_half0": 0.16264091432094574,
+          "sum_regen_over_half0": 0.9998947381973267
+        }
+      }
+    }
+  },
+  "implementation": {
+    "ecro_stab118c/train118c.py": "3dcbbaddd1357d01eb7ddb04ff72c18217540e79d88c81af9ddbd5b737e093a0",
+    "ecro_lr3_114c/train114c.py": "206b999baa2b8f1b0fc52faa9445224695546798bc6a031c6a6b563189a59a95",
+    "ecro_lr3_114c/loss114c.py": "5748558528d1e1dc95315084d653969fe7acc6d913f9a31d1f721617cf7fe829",
+    "ecro86/model86.py": "72a728b81e490fb7743f17a4dbbe5e33a771915227b615793befee66c5479d3c",
+    "ecro_mis118j/mis118j.py": "4dc70e2f33e9bea220a57ed2151b7f0ae5cfc111fd34b5eb81436762123f10e6"
+  },
+  "wl118d_rules": "48e01186f24866db3d589a56c5c1713d0f582cecd9a7c7d87dd48446918cf99b"
+}

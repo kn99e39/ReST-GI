@@ -1,0 +1,42 @@
+{
+ "bmw27_panel00_view0": {
+  "predictor_split_half_high_l1_4x4": 0.3571024962885753,
+  "physical_split_half_high_l1_4x4": 1.1219601519120879,
+  "predictor_readout_over_physical_high": 0.739814469131471
+ },
+ "bmw27_panel00_view2": {
+  "predictor_split_half_high_l1_4x4": 0.27710472117890067,
+  "physical_split_half_high_l1_4x4": 1.5621938787304774,
+  "predictor_readout_over_physical_high": 0.9781249758593553
+ },
+ "bmw27_panel00_view3": {
+  "predictor_split_half_high_l1_4x4": 0.12058718771198867,
+  "physical_split_half_high_l1_4x4": 0.5688810188511053,
+  "predictor_readout_over_physical_high": 0.7818940268635709
+ },
+ "bmw27_panel05_view0": {
+  "predictor_split_half_high_l1_4x4": 0.11265111629745066,
+  "physical_split_half_high_l1_4x4": 0.5863168000805854,
+  "predictor_readout_over_physical_high": 0.8402188337335582
+ },
+ "bmw27_panel05_view2": {
+  "predictor_split_half_high_l1_4x4": 0.4305742417932939,
+  "physical_split_half_high_l1_4x4": 1.364377019805222,
+  "predictor_readout_over_physical_high": 0.7904896380002084
+ },
+ "bmw27_panel05_view3": {
+  "predictor_split_half_high_l1_4x4": 0.4404106736160657,
+  "physical_split_half_high_l1_4x4": 1.0408789903291529,
+  "predictor_readout_over_physical_high": 1.4598210887977836
+ },
+ "lr3_panel00_view0": {
+  "predictor_split_half_high_l1_4x4": 0.004746023765169339,
+  "physical_split_half_high_l1_4x4": 0.06405149396965215,
+  "predictor_readout_over_physical_high": 0.9792021181153655
+ },
+ "lr3_panel05_view0": {
+  "predictor_split_half_high_l1_4x4": 0.004142533264625377,
+  "physical_split_half_high_l1_4x4": 0.05978875650687863,
+  "predictor_readout_over_physical_high": 0.9743029895567146
+ }
+}
