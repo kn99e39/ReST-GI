@@ -1,0 +1,245 @@
+{
+ "batch": "WL126D Stages D and E",
+ "run_root": "results\\dft126d\\stageD",
+ "decision": "decision_stageDE.json",
+ "error_map_scale_M": 0.39117864030003546,
+ "error_map_display": "log, [M*1e-5, M], |luminance difference| (Rec. 709 weights), one M for every error map",
+ "image_panels": "seed 1268101, native seed 1, draw 1; tables average both draws",
+ "copies": [
+  {
+   "file": "decision_stageDE.json",
+   "from": "results\\dft126d\\stageD\\decision_stageDE.json",
+   "sha256": "465fe979f6e0b7ac43af75f0f30dcc56eace332fe8e2554fdc76739b47aef04b"
+  },
+  {
+   "file": "run_identity.json",
+   "from": "results\\dft126d\\stageD\\run_identity.json",
+   "sha256": "c8beec6c1a69db8194074339c9ee825fdef3b68228d79bf06d3e5cbc47c70360"
+  },
+  {
+   "file": "view_E2_T0_fix.json",
+   "from": "results\\dft126d\\stageD\\views\\E2_T0_fix.json",
+   "sha256": "e80a3df7d84ffa2156c4dfc20f0264b158d43e6783d35a01a3ca4a9fbc1a9c7a"
+  },
+  {
+   "file": "view_E2_T0_L119.json",
+   "from": "results\\dft126d\\stageD\\views\\E2_T0_L119.json",
+   "sha256": "79dffca1f36fb51fce233114a704ef466f45af9ad573407f08edfecd8c219c41"
+  },
+  {
+   "file": "view_E2_T1_fix.json",
+   "from": "results\\dft126d\\stageD\\views\\E2_T1_fix.json",
+   "sha256": "1f9e479bfa5d2903b2e1e3ad1e9628eb4aafbfd55d04bdf788a68b8fc1b1fd62"
+  },
+  {
+   "file": "view_E2_T1_L119.json",
+   "from": "results\\dft126d\\stageD\\views\\E2_T1_L119.json",
+   "sha256": "61f3bea140a84d9d9833bc16a0371a991bf53a4226556ce52e4e2cc9b98261c7"
+  },
+  {
+   "file": "view_N5_W0.json",
+   "from": "results\\dft126d\\stageD\\views\\N5_W0.json",
+   "sha256": "c58181dd8c76c1456c35bce1952e2050c7c62f1958fe14a0ee4e38f6544312aa"
+  },
+  {
+   "file": "view_N5_W2.json",
+   "from": "results\\dft126d\\stageD\\views\\N5_W2.json",
+   "sha256": "f770fae0e5223c989f619fb485d55582820498146644261fc22c2051176641f8"
+  },
+  {
+   "file": "view_N7_W0.json",
+   "from": "results\\dft126d\\stageD\\views\\N7_W0.json",
+   "sha256": "404afc1f3b82227f9abf16d56afd5eb87ea8950dc730398e6d1d16a00265bc28"
+  }
+ ],
+ "figures": [
+  {
+   "file": "cohort_component_error_patch_readout_by_view.png",
+   "title": "Rendered cohort component: error by view and arm (patch readout, primary gate)",
+   "sha256": "a74543d25ea8408fd061fe53da649402974ae2eab29ddf955a448ce09a6a4fd4"
+  },
+  {
+   "file": "cohort_component_error_subcell_readout_by_view.png",
+   "title": "Rendered cohort component: subcell readout (G_D_spatial)",
+   "sha256": "6ae5623001f28199b5ac73908a30dbb2e07e29a6e8a76af62087a33832745439"
+  },
+  {
+   "file": "frame_level_effect_of_cohort_component_vs_reference_precision.png",
+   "title": "Frame level: is the cohort component visible in HIGH?",
+   "sha256": "74f7389c8ed4854d63f44dc07acf4ae430330582502c4a2ff1c94797cede3b05"
+  },
+  {
+   "file": "stage_e_box_b_edit_frozen_weight_retention.png",
+   "title": "Stage E: retention on the moved receivers",
+   "sha256": "b34f3cf69d98ebc9d6b3dcbcbc5584d7a152173485ce76f9c731e55e81c8d2f0"
+  },
+  {
+   "file": "stage_e_box_b_edit_component_before_after_stale.png",
+   "title": "Stage E: cohort component before and after the edit",
+   "sha256": "1f3bfd577e281a84bc7401d104025d83217e3c02f1e384afc9093d4d644293e5"
+  },
+  {
+   "file": "economics_busy_time_per_stage.png",
+   "title": "Economics (contended indications)",
+   "sha256": "f9f30efe989dc823b0a2f86618b2ae0f80a0fb203721bcc896e4a9dd498e7f08"
+  },
+  {
+   "file": "e2_fixture_light_high_full_frame_reference_native_ss_ff.png",
+   "title": "E2 glossy room, fixture light: full-frame HIGH",
+   "sha256": "55615ca125db35160f512cd9c085de5674a5bedc673bcf5d2b0ee57cc845cd77"
+  },
+  {
+   "file": "e2_fixture_light_cohort_component_physical_native_ss_ff.png",
+   "title": "E2 glossy room, fixture light: cohort component alone",
+   "sha256": "9faf2e1ddf65a2e43b9ad331f888de79dafd3b6b3fd2804944aad4c5cb22b2bd"
+  },
+  {
+   "file": "e2_fixture_light_cohort_component_subcell_readout.png",
+   "title": "E2 glossy room, fixture light: subcell readout",
+   "sha256": "d153c6ed2fd1b5706a722d63a9fe75c634881c8d8de1e615e4bc520aafbfe018"
+  },
+  {
+   "file": "e2_fixture_light_crop_component_peak.png",
+   "title": "E2 glossy room, fixture light: crop on the pixels where the physical cohort component is largest (top 0.5 %)",
+   "sha256": "9a6f22efef2a15537f13f49cdc4f6aa51cd4b33941c136a641461cf1f517e234"
+  },
+  {
+   "file": "e2_held_light_119_high_full_frame_reference_native_ss_ff.png",
+   "title": "E2 glossy room, held light 119: full-frame HIGH",
+   "sha256": "45fa329e4c8a2c049a02b0de0373ffa49a521f2e6f6025e48c6ecf105ad6017c"
+  },
+  {
+   "file": "e2_held_light_119_cohort_component_physical_native_ss_ff.png",
+   "title": "E2 glossy room, held light 119: cohort component alone",
+   "sha256": "842d3d1bb63258aa05b021632f61b25eeeab087f0f484fdba0de88cfafa4d423"
+  },
+  {
+   "file": "e2_held_light_119_cohort_component_subcell_readout.png",
+   "title": "E2 glossy room, held light 119: subcell readout",
+   "sha256": "a19af7086158eba26ab2d3c64d25702cc5aedc9a3d6b7c8535669fdabbfefce1"
+  },
+  {
+   "file": "e2_held_light_119_crop_component_peak.png",
+   "title": "E2 glossy room, held light 119: crop on the pixels where the physical cohort component is largest (top 0.5 %)",
+   "sha256": "0c7ca1e48c7aba610ef7c84ad77e0b765ae91a2a89471e801a5ea95aa163d469"
+  },
+  {
+   "file": "e2_after_edit_fixture_light_high_full_frame_reference_native_ss_ff.png",
+   "title": "E2 after the box-B edit, fixture light: full-frame HIGH",
+   "sha256": "331cd04ec385e44e7faeed9d4aa6db4541cb78c607be0aaed7ea68bdff2c3f1d"
+  },
+  {
+   "file": "e2_after_edit_fixture_light_cohort_component_physical_native_ss_ff.png",
+   "title": "E2 after the box-B edit, fixture light: cohort component alone",
+   "sha256": "8846d51d7c1cec27cf978bd7f0505c82321f3df395a5fbe10ff684c58db77a3a"
+  },
+  {
+   "file": "e2_after_edit_fixture_light_cohort_component_subcell_readout.png",
+   "title": "E2 after the box-B edit, fixture light: subcell readout",
+   "sha256": "41ed741be7fa83a70b9c597aa5482aa12cbced6109d6108a2c0b4127e4865c88"
+  },
+  {
+   "file": "e2_after_edit_fixture_light_crop_component_peak.png",
+   "title": "E2 after the box-B edit, fixture light: crop on the pixels where the physical cohort component is largest (top 0.5 %)",
+   "sha256": "f38ef7d0b7c9483a50d18482ae494eb6c907d8880b43b5e4ee0012892b284a05"
+  },
+  {
+   "file": "e2_after_edit_held_light_119_high_full_frame_reference_native_ss_ff.png",
+   "title": "E2 after the box-B edit, held light 119: full-frame HIGH",
+   "sha256": "d2bd96354c55536c3b95b58827bf11f45e8db3d41dc72f45e974d8ddbfc56bc3"
+  },
+  {
+   "file": "e2_after_edit_held_light_119_cohort_component_physical_native_ss_ff.png",
+   "title": "E2 after the box-B edit, held light 119: cohort component alone",
+   "sha256": "80078f0be669ee4e0e95cc285d414f7aa913fececefab7667f672a367f08575f"
+  },
+  {
+   "file": "e2_after_edit_held_light_119_cohort_component_subcell_readout.png",
+   "title": "E2 after the box-B edit, held light 119: subcell readout",
+   "sha256": "5e1f67d26fda6ca95d73577b86ece747ec2ba376624a0ed2d2b428e3200f374c"
+  },
+  {
+   "file": "e2_after_edit_held_light_119_crop_component_peak.png",
+   "title": "E2 after the box-B edit, held light 119: crop on the pixels where the physical cohort component is largest (top 0.5 %)",
+   "sha256": "5ebcdcb5d6389e2e19ea119e749ec933e125c7b25e629b993279a8572e35abeb"
+  },
+  {
+   "file": "n5_view_w0_high_full_frame_reference_native_ss_ff.png",
+   "title": "N5 subsurface sphere near contact, view W0: full-frame HIGH",
+   "sha256": "9411bbda52a206f02ea0b469c55c0879470aea1bc97949535effeea123f5e488"
+  },
+  {
+   "file": "n5_view_w0_cohort_component_physical_native_ss_ff.png",
+   "title": "N5 subsurface sphere near contact, view W0: cohort component alone",
+   "sha256": "23e309f6e3940ea304749cf1538b5e01503d0af9d029507d0cdc7dd296be2564"
+  },
+  {
+   "file": "n5_view_w0_cohort_component_subcell_readout.png",
+   "title": "N5 subsurface sphere near contact, view W0: subcell readout",
+   "sha256": "e92bebc625036df160179ba6dab492115ee592bb7f45193770f559206c693a48"
+  },
+  {
+   "file": "n5_view_w0_crop_component_peak.png",
+   "title": "N5 subsurface sphere near contact, view W0: crop on the pixels where the physical cohort component is largest (top 0.5 %)",
+   "sha256": "06cb97882bbc3843f7472e6d7ce007943de0aa77945be1fb9afd2e28d100edc6"
+  },
+  {
+   "file": "n5_view_w0_crop_near_contact.png",
+   "title": "N5 subsurface sphere near contact, view W0: crop on the sphere-floor near-contact region",
+   "sha256": "8382521f9975e0b351ca0a35bfafcba9d9f516b3fc03b0c9f7ba275bc4ec97e5"
+  },
+  {
+   "file": "n5_view_w2_high_full_frame_reference_native_ss_ff.png",
+   "title": "N5 subsurface sphere near contact, view W2: full-frame HIGH",
+   "sha256": "f1185d16a09fc65292428b201714b114fb95ebb9d01adc79d0e6a78f45703d4e"
+  },
+  {
+   "file": "n5_view_w2_cohort_component_physical_native_ss_ff.png",
+   "title": "N5 subsurface sphere near contact, view W2: cohort component alone",
+   "sha256": "b455ed1a29963dd9565086f2ddb19c739a12b1d0b1fd8987ecc456f91c1a7c5a"
+  },
+  {
+   "file": "n5_view_w2_cohort_component_subcell_readout.png",
+   "title": "N5 subsurface sphere near contact, view W2: subcell readout",
+   "sha256": "0c88e91dfb0986e3ef07f4937cc16e60d174249077a101bdda010b590d143d8c"
+  },
+  {
+   "file": "n5_view_w2_crop_component_peak.png",
+   "title": "N5 subsurface sphere near contact, view W2: crop on the pixels where the physical cohort component is largest (top 0.5 %)",
+   "sha256": "f4e8868e99f633d885ad23c2869104b30a33662b6f73cf8998e815752ce83d87"
+  },
+  {
+   "file": "n5_view_w2_crop_near_contact.png",
+   "title": "N5 subsurface sphere near contact, view W2: crop on the sphere-floor near-contact region",
+   "sha256": "852690641592f25e77a1aa45a7c2c0f372eff12204d3de0d47a83a50353c0809"
+  },
+  {
+   "file": "n7_view_w0_high_full_frame_reference_native_ss_ff.png",
+   "title": "N7 subsurface sphere at 8 mm gap, view W0: full-frame HIGH",
+   "sha256": "4b963e09def1a1c3382b251015563d9f76cf76e72cf5ed3f4d46fd74c768f9c9"
+  },
+  {
+   "file": "n7_view_w0_cohort_component_physical_native_ss_ff.png",
+   "title": "N7 subsurface sphere at 8 mm gap, view W0: cohort component alone",
+   "sha256": "b79fb5f6203cc66405053400e86e8bd448af48d826d8dde55e80121b34f5900f"
+  },
+  {
+   "file": "n7_view_w0_cohort_component_subcell_readout.png",
+   "title": "N7 subsurface sphere at 8 mm gap, view W0: subcell readout",
+   "sha256": "b46b1cfd9c6af4df17c77434299873ed5e5048b05931d59ce5c8f203f70f4125"
+  },
+  {
+   "file": "n7_view_w0_crop_component_peak.png",
+   "title": "N7 subsurface sphere at 8 mm gap, view W0: crop on the pixels where the physical cohort component is largest (top 0.5 %)",
+   "sha256": "b02f3251a2e18a82e06a9865969e256a1854926355bf6bebb255667997a35c91"
+  },
+  {
+   "file": "n7_view_w0_crop_near_contact.png",
+   "title": "N7 subsurface sphere at 8 mm gap, view W0: crop on the sphere-floor near-contact region",
+   "sha256": "2a9c6669cede268550001efd1238730f4582cac5c192ce5309c6b6a92dc2def2"
+  }
+ ],
+ "index_html_sha256": "387e0754d3ce3dbed4ea2269a1685aa4fb18fa03a69655bd79eb8b697685f64a",
+ "index_pdf_sha256": "312afa9fdcd28127a94cadf4badb2657981d154ea5a64bc331032d1e623b834f",
+ "note": "Presentation only; no decision reads this folder."
+}

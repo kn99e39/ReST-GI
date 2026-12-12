@@ -1,0 +1,239 @@
+{
+ "stageD": {
+  "outcome": "PASS_RENDERED_H2_ADVANTAGE",
+  "views": {
+   "E2_T0_fix": {
+    "stage": "D",
+    "qualified": true,
+    "component_precision": 0.014181492892247235,
+    "component": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "spatial": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "frame": {
+     "per_seed": {
+      "1268101": "NOT_RESOLVED",
+      "1268102": "NOT_RESOLVED"
+     },
+     "status": "NOT_RESOLVED",
+     "roi_pixels": 0,
+     "reference_precision": 0.0
+    },
+    "cohort_share": {
+     "frame": 0.00021793199449059327,
+     "coh": 0.0
+    },
+    "roi_pixels": 0
+   },
+   "E2_T0_L119": {
+    "stage": "D",
+    "qualified": true,
+    "component_precision": 0.020014250641250432,
+    "component": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "spatial": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "frame": {
+     "per_seed": {
+      "1268101": "NOT_RESOLVED",
+      "1268102": "NOT_RESOLVED"
+     },
+     "status": "NOT_RESOLVED",
+     "roi_pixels": 0,
+     "reference_precision": 0.0
+    },
+    "cohort_share": {
+     "frame": 0.0005436448144598256,
+     "coh": 0.0
+    },
+    "roi_pixels": 0
+   },
+   "N5_W0": {
+    "stage": "D",
+    "qualified": true,
+    "component_precision": 0.0033199266558874745,
+    "component": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "spatial": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "frame": {
+     "per_seed": {
+      "1268101": "NOT_RESOLVED",
+      "1268102": "NOT_RESOLVED"
+     },
+     "status": "NOT_RESOLVED",
+     "roi_pixels": 0,
+     "reference_precision": 0.0
+    },
+    "cohort_share": {
+     "frame": 0.00038060565312436623,
+     "coh": 0.0
+    },
+    "roi_pixels": 0
+   },
+   "N5_W2": {
+    "stage": "D",
+    "qualified": true,
+    "component_precision": 0.003099001023667346,
+    "component": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "spatial": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "frame": {
+     "per_seed": {
+      "1268101": "NOT_RESOLVED",
+      "1268102": "NOT_RESOLVED"
+     },
+     "status": "NOT_RESOLVED",
+     "roi_pixels": 0,
+     "reference_precision": 0.0
+    },
+    "cohort_share": {
+     "frame": 0.0005865138142213085,
+     "coh": 0.0
+    },
+    "roi_pixels": 0
+   },
+   "N7_W0": {
+    "stage": "D",
+    "qualified": true,
+    "component_precision": 0.002350314213864418,
+    "component": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "spatial": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "frame": {
+     "per_seed": {
+      "1268101": "NOT_RESOLVED",
+      "1268102": "NOT_RESOLVED"
+     },
+     "status": "NOT_RESOLVED",
+     "roi_pixels": 0,
+     "reference_precision": 0.0
+    },
+    "cohort_share": {
+     "frame": 0.0002851000447491334,
+     "coh": 0.0
+    },
+    "roi_pixels": 0
+   }
+  }
+ },
+ "stageE": {
+  "outcome": "PASS_FROZEN_EDIT_REUSE",
+  "views": {
+   "E2_T1_fix": {
+    "qualified": true,
+    "moved_class_precision": 0.02044280804693699,
+    "retention_per_seed": {
+     "1268101": "RETAINED",
+     "1268102": "RETAINED"
+    },
+    "retention": "RETAINED",
+    "advantage_at_T1": {
+     "per_seed": {
+      "1268101": "NON_INFERIOR",
+      "1268102": "NON_INFERIOR"
+     },
+     "status": "NON_INFERIOR"
+    },
+    "stale_vs_rebuilt": {
+     "1268101": {
+      "fresh": 0.058578201294212984,
+      "stale": 0.7718893045776432
+     },
+     "1268102": {
+      "fresh": 0.06706544476267576,
+      "stale": 0.7678320388075279
+     }
+    }
+   },
+   "E2_T1_L119": {
+    "qualified": true,
+    "moved_class_precision": 0.02930174581706524,
+    "retention_per_seed": {
+     "1268101": "RETAINED",
+     "1268102": "RETAINED"
+    },
+    "retention": "RETAINED",
+    "advantage_at_T1": {
+     "per_seed": {
+      "1268101": "ADVANTAGE",
+      "1268102": "ADVANTAGE"
+     },
+     "status": "ADVANTAGE"
+    },
+    "stale_vs_rebuilt": {
+     "1268101": {
+      "fresh": 0.06635085108472144,
+      "stale": 0.6626153522851322
+     },
+     "1268102": {
+      "fresh": 0.06664744846098353,
+      "stale": 0.6591178907984256
+     }
+    }
+   }
+  }
+ },
+ "contract_failures": {
+  "E2_T0_fix": [],
+  "E2_T0_L119": [],
+  "E2_T1_fix": [],
+  "E2_T1_L119": [],
+  "N5_W0": [],
+  "N5_W2": [],
+  "N7_W0": []
+ },
+ "evaluator": "decide() in render126d.py"
+}

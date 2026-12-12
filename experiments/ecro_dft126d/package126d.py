@@ -299,6 +299,16 @@ def dotplot(rows, series, xlabel, title, out, ref_marks=None):
     plt.close(fig)
 
 
+def patch_mean_floor(run, name):
+    """Relative L1 of the physical patch-mean component against the binned physical subcell oracle, mean of the
+    two draws (computed from the stored images; the view JSON has no such entry)."""
+    v = []
+    for i in range(2):
+        im = R.read(Path(run) / "images" / f"{name}__n1__{i}.npz")
+        v.append(R.rel_l1_img(im["hl|OPB_patch"], im["hl|OPB_bin"]))
+    return float(np.mean(v))
+
+
 def comp_rows(res, readout, ref):
     rows = []
     for name, r in res.items():
@@ -312,7 +322,7 @@ def comp_rows(res, readout, ref):
                                    "FF, rank-constrained coupling r256": g(f"D2_FF_r256/{SEEDS[0]}|{readout}"),
                                    "FF on native relation rays": [g(f"D4_FF_native/{s}|{readout}") for s in SEEDS],
                                    "prec": g("OPA_patch") if readout == "patch" else g("OPA_bin"),
-                                   "floor": g("OPB_patch") if readout == "sub" else None}))
+                                   "floor": r.get("_floor") if readout == "sub" else None}))
     return rows
 
 
@@ -460,6 +470,7 @@ def main(run, E):
     for name in specs:
         r = json.loads((run / "views" / f"{name}.json").read_text())
         r["_dev"] = ident.get("dev")
+        r["_floor"] = patch_mean_floor(run, name)
         res[name] = r
     views = {n: View(run, specs[n], res[n]) for n in specs}
     M = error_maps(views)
@@ -471,13 +482,14 @@ def main(run, E):
     dotplot(comp_rows(res, "sub", "OPB_bin"), SERIES, "relative L1 against the physical 4 x 4 subcell oracle (log)",
             "Spatial structure inside receiver patches: subcell readout against the binned physical oracle",
             E / "cohort_component_error_subcell_readout_by_view.png",
-            {"prec": ("physical half A vs half B (precision)", "-"), "floor": ("physical patch mean (no subcell structure)", ":")})
+            {"prec": ("physical half A vs half B (precision)", "-"), "floor": ("physical patch mean (floor)", ":")})
     add("cohort_component_error_patch_readout_by_view.png", "Rendered cohort component: error by view and arm (patch readout, primary gate)",
         "Each dot: one learned seed (native ECRO: one table). The grey bar is the physical oracle's own precision (half A vs half B). The "
         "G_D_component gate compares FF with SS per seed (ADVANTAGE if FF <= 0.9 x SS).")
     add("cohort_component_error_subcell_readout_by_view.png", "Rendered cohort component: subcell readout (G_D_spatial)",
-        "Against the physical hits binned by 4 x 4 subcell. The dotted bar is the error of the physical patch mean itself, i.e. what a "
-        "representation without within-patch structure cannot go below; the grey bar is the binned oracle's precision.")
+        "Against the physical hits binned by 4 x 4 subcell. The dotted bar is the error of the exact physical patch mean, i.e. of a "
+        "perfect readout without within-patch structure: an arm left of it resolves within-patch structure. The grey bar is the "
+        "binned oracle's precision.")
     add("frame_level_effect_of_cohort_component_vs_reference_precision.png", "Frame level: is the cohort component visible in HIGH?",
         "The deviation each arm's cohort component causes in the full HIGH image (exact: rest and tail are shared), against the "
         "draw-to-draw precision of the HIGH reference. Where every dot lies left of the bar, no frame-level comparison against the "

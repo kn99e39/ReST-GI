@@ -974,3 +974,493 @@ changed.
 **Dependency check.** Every repository module the driver and the package builder import is tracked, except
 `experiments/ecro_dft126c/incident126c.py`. That file is untracked, belongs to another session and is imported
 read-only. Its sha256 is `55fb511f…`, equal to the value recorded in the protocol's dependency table.
+
+## 2026-12-13 KST · Stages D and E result
+
+**Execution.**
+- Freeze commit `735c6a2e`. The primary `render126d.py results/dft126d/stageD --control results/dft126d/stageD.control.json`
+  was launched detached through `results/dft126d/stageD.sh`. The launcher verified that `experiments/ecro_dft126d` equals
+  the freeze and that the `incident126c.py` hash matches.
+- Local RTX 5080 under the owner's cap (duty 0.5, PyTorch memory fraction 0.4) from 01:30:38 to 01:44:19 KST, exit 0.
+- `decision_stageDE.json` sha256 `465fe979…`, `run_identity.json` `c8beec6c…`.
+- Peak PyTorch memory per view was at most 3.86 GB. No arm value was non-finite.
+
+**Frozen decisions.**
+- Stage D: **PASS_RENDERED_H2_ADVANTAGE**. Every qualified Stage D view (5 of 5) is ADVANTAGE in G_D_component and in
+  G_D_spatial, with both seeds. G_D_frame is NOT_RESOLVED on every view, as predeclared.
+- Stage E: **PASS_FROZEN_EDIT_REUSE**. Both edit views are qualified and RETAINED with both seeds.
+- No contract failed.
+
+**Contracts** (primary, every view):
+- Dense coupling equals the C1 group coupling in every field. Native relation-bank hit agreement is 1.0.
+- Binned subcell mean equals the patch value to ≤ 1.4e-7.
+- LOW pairing ≤ 8.1e-9 against the in-run camera path tracer and ≤ 1.7e-9 against WL125B. SSS LOW against the D115
+  streams ≤ 1.2e-8.
+- D0 against WL125B arm A ≤ 1.4e-8.
+- Composition closure ≤ 3.2e-8. Native source ≤ 3.6e-8.
+- Stage E bank sample coordinates and receiver node measure equal T0.
+
+### Measurement
+
+Rendered cohort component, patch readout (relative L1 against the physical half-B oracle; mean of two draws; seeds
+1268101 / 1268102):
+
+| View | Precision (A vs B) | Native ECRO | SS | FF | FF_r16 | FF_r256 | D4 FF (native rays) | D4 SS (native rays) |
+|---|---|---|---|---|---|---|---|---|
+| E2_T0 fixture | 0.014 | 0.838 | 0.197 / 0.190 | 0.080 / 0.100 | 0.093 | 0.050 | 0.406 / 0.387 | 0.514 / 0.495 |
+| E2_T0 light 119 | 0.020 | 0.778 | 0.410 / 0.404 | 0.038 / 0.042 | 0.064 | 0.026 | 0.412 / 0.392 | 0.443 / 0.445 |
+| N5_W0 | 0.003 | 0.436 | 0.029 / 0.030 | 0.007 / 0.008 | 0.014 | 0.012 | 0.129 / 0.133 | 0.136 / 0.139 |
+| N5_W2 | 0.003 | 0.525 | 0.039 / 0.043 | 0.012 / 0.013 | 0.020 | 0.017 | 0.160 / 0.166 | 0.147 / 0.152 |
+| N7_W0 | 0.002 | 0.610 | 0.091 / 0.089 | 0.038 / 0.039 | – | – | 0.067 / 0.069 | 0.159 / 0.154 |
+| E2_T1 fixture (E) | 0.014 | 0.847 | 0.064 / 0.063 | 0.059 / 0.067 | 0.043 | 0.024 | 0.374 / 0.385 | 0.518 / 0.530 |
+| E2_T1 light 119 (E) | 0.019 | 0.673 | 0.384 / 0.396 | 0.066 / 0.067 | 0.097 | 0.059 | 0.381 / 0.371 | 0.364 / 0.362 |
+
+Rank arms have one seed, and N7 has no rank checkpoint.
+
+Attribution oracles, patch readout:
+
+| View | physical incident → SS receiver | physical incident → FF receiver | SS sender → exact functionals | FF sender → exact functionals |
+|---|---|---|---|---|
+| E2_T0 fixture | 0.013 | 0.014 | 0.197 / 0.189 | 0.079 / 0.100 |
+| E2_T0 light 119 | 0.022 | 0.021 | 0.411 / 0.404 | 0.038 / 0.041 |
+| N5_W0 | 0.010 | 0.003 | 0.018 / 0.015 | 0.007 / 0.008 |
+| N5_W2 | 0.015 | 0.003 | 0.020 / 0.018 | 0.012 / 0.013 |
+| N7_W0 | 0.007 | 0.005 | 0.082 / 0.081 | 0.038 / 0.039 |
+| E2_T1 fixture | 0.034 | 0.016 | 0.092 / 0.091 | 0.069 / 0.078 |
+| E2_T1 light 119 | 0.287 | 0.024 | 0.281 / 0.276 | 0.068 / 0.071 |
+
+Subcell readout against the physical hits binned by 4 × 4 subcell:
+
+| View | Binned precision | Physical patch mean (no within-patch structure) | Bilinear of physical probes | SS | FF | FF_r16 | FF_r256 | Native ECRO (SSS, coarse per bin) |
+|---|---|---|---|---|---|---|---|---|
+| E2_T0 fixture | 0.042 | 0.086 | 0.037 | 0.215 / 0.210 | 0.089 / 0.107 | 0.098 | 0.069 | – |
+| E2_T0 light 119 | 0.049 | 0.102 | 0.030 | 0.416 / 0.410 | 0.069 / 0.070 | 0.080 | 0.048 | – |
+| N5_W0 | 0.004 | 0.043 | 0.008 | 0.036 / 0.036 | 0.012 / 0.012 | 0.017 | 0.015 | 0.430 |
+| N5_W2 | 0.006 | 0.068 | 0.018 | 0.052 / 0.056 | 0.025 / 0.025 | 0.029 | 0.027 | 0.518 |
+| N7_W0 | 0.004 | 0.071 | 0.030 | 0.104 / 0.104 | 0.053 / 0.054 | – | – | 0.611 |
+| E2_T1 fixture | 0.025 | 0.140 | 0.097 | 0.251 / 0.251 | 0.126 / 0.130 | 0.131 | 0.107 | – |
+| E2_T1 light 119 | 0.030 | 0.312 | 0.044 | 0.567 / 0.577 | 0.102 / 0.105 | 0.128 | 0.096 | – |
+
+The physical patch-mean column was computed after the run from the stored component images. The view JSON has no
+such entry; see the package note below.
+
+Frame level, with native seed 1 composites:
+- The arms change the frame-level HIGH by the matched impact Σ|C − C_phys| / Σ HIGH:
+  - FF: 2.6e-6–2.1e-5;
+  - SS: 1.1e-5–2.0e-4;
+  - native ECRO: 2e-4–4e-4.
+- These are against a HIGH reference precision on the frame of 0.075–0.076 (E2) and 0.020–0.023 (SSS).
+- The HIGH frame error is therefore identical to three decimals in every arm: 0.053 / 0.053 (E2_T0), 0.014 (N5_W0),
+  0.016 (N5_W2), 0.015 (N7_W0).
+- Complete-frame errors are 0.013 (E2) and 0.004–0.006 (SSS), equal across arms.
+- The native seed spread of HIGH on the frame is 0.002–0.007.
+- Every per-mask HIGH, Event-3 and complete-frame value for every arm, including the near-contact, flank, disk,
+  silhouette and contact-shadow masks, is in the view JSON.
+  - Arms differ there by at most 0.001.
+  - Example: N7_W0 near-contact HIGH is 0.036 for every arm, against a reference precision of 0.031. The residual
+    there is in the shared native rest and tail.
+
+Cohort ROI (pixels where the physical cohort component is ≥ 5 % of the HIGH reference in both draws): it exists only
+after the edit, with 242 pixels (E2_T1 fixture) and 203 (E2_T1 light 119). The cohort share of HIGH in the ROI is
+8.8 % / 7.0 %.
+
+| E2_T1 ROI | Native ECRO | SS | FF (two seeds) | HIGH reference precision |
+|---|---|---|---|---|
+| Matched impact, fixture | 0.081 | 0.0036 / 0.0034 | 0.0041 / 0.0046 | 0.134 |
+| HIGH error, fixture | 0.137 | 0.100 / 0.100 | 0.099 / 0.098 | 0.134 |
+| HIGH signed bias, fixture | −0.121 | −0.043 | −0.037 | |
+| Event-3 error, fixture | 0.365 | | 0.238 | not measured |
+| Matched impact, light 119 | 0.049 | 0.020 / 0.020 | 0.0050 / 0.0048 | 0.146 |
+| HIGH error, light 119 | 0.158 | 0.138 / 0.137 | 0.126 / 0.126 | 0.146 |
+| HIGH signed bias, light 119 | −0.136 | −0.096 | −0.082 | |
+| Event-3 error, light 119 | 0.369 | | 0.290 | not measured |
+
+By the frozen rule both E2_T1 views are NOT_RESOLVED for G_D_frame, a descriptive Stage E line: |I_SS − I_FF| is
+below the ROI reference precision.
+
+Stage E, frozen weights, box-B edit. Moved class: the 14 cohort receivers on box B. Stationary class: 2 receivers.
+
+| View | Seed | FF moved-class table T0 → T1 | FF component T0 → T1 | Retention | Stale FF component | SS component at T1 |
+|---|---|---|---|---|---|---|
+| fixture | 1268101 | 0.086 → 0.065 | 0.080 → 0.059 | RETAINED | 0.772 | 0.064 |
+| fixture | 1268102 | 0.104 → 0.074 | 0.100 → 0.067 | RETAINED | 0.768 | 0.063 |
+| light 119 | 1268101 | 0.102 → 0.128 | 0.038 → 0.066 | RETAINED | 0.663 | 0.384 |
+| light 119 | 1268102 | 0.113 → 0.127 | 0.042 → 0.067 | RETAINED | 0.659 | 0.396 |
+
+- G_D_component at T1 (descriptive): NON_INFERIOR on the fixture light (FF 0.059 / 0.067 against SS 0.064 / 0.063) and
+  ADVANTAGE on light 119.
+- Moved-class physical precision: 0.020 / 0.029.
+- The stationary class carries a physical cohort signal of 1.7e-4 and 3.5e-4. The moved class carries 0.88 and 1.19.
+  Its relative errors (SS 1.7–2.1, FF 0.12–0.38, stale FF 0.20–0.48) are ill-conditioned and are not interpreted.
+
+**Economics.** Busy time is the median of three runs on the shared GPU under the duty cap: contended indications.
+Scope: the cohort chain covers the 16 receivers and the cohort senders (10 sender patches on E2, 32 on N5); the native
+evaluation covers the whole scene.
+
+| Item | E2_T0 fixture | N5_W0 |
+|---|---|---|
+| Functional source encoding (alpha and s) | 5.2 ms | 6.1 ms |
+| Sender FF / SS / FF_r16 / FF_r256 | 9.7 / 0.86 / 1.07 / 1.38 ms | 9.0 / 0.62 / 1.47 / 1.50 ms |
+| Projection FF / SS | 1.84 / 0.17 ms | 1.53 / 0.22 ms |
+| Receiver FF / SS | 0.43 / 0.29 ms | 0.46 / 0.26 ms |
+| Intrinsic FF chain (encode + sender + projection + receiver) | about 17 ms | about 17 ms |
+| Native ECRO whole-scene evaluation | 1.13 ms | 0.95 ms |
+| Experimental apparatus: dense coupling application FF | 0.31 ms | 0.70 ms |
+| Experimental apparatus: dense coupling build | 137 ms | 146 ms |
+| Experimental apparatus: cohort dense banks + sender queries | 5.1 s | 3.9 s |
+| Readout launch: LOW only / 3 native tables / + 1 learned table | 49.8 / 63.4 / 65.5 ms (16 spp, 256²) | 101.0 / 116.6 / 115.5 ms (64 spp, 512²) |
+| Functional source state alpha / scalar s | 3.39 MB / 7.7 KB | 10.8 MB / 24.6 KB |
+| Dense coupling Qh + Pm + P1 / native | 77.4 MB / 3.70 MB | 179.6 MB / 3.98 MB |
+| Dense / native hits | 182,665 / 196 | 435,571 / 899 |
+
+- Parameters: sender 18,440 (rank 16: 38,658; rank 256: 225,858); functional receiver 39,943; scalar receiver 448.
+- Receiver output: 21 functionals per receiver, 84 bytes. The rendered cohort subcell table is 196,608 bytes; the
+  native full table is 975,360 bytes.
+
+### Observation
+
+- **The rendered component follows the C1 ordering.** In the actual camera readout the FF cohort component is closer
+  to the physical oracle than the SS component on every Stage D view, with both seeds, by a factor of 1.9–10.7 (SS / FF). Native
+  ECRO's cohort flight is 0.44–0.85 on every view.
+- **Where the chain's error sits.**
+  - The learned functional receiver, given the physical incident, is within 0.003–0.024 of the oracle: at or near the
+    oracle's precision.
+  - The FF sender read by the exact functionals reproduces the composed FF error to within 0.0005 on the Stage D views
+    and within 0.011 after the edit.
+  - The rendered residual is therefore the learned sender's.
+  - The scalar receiver given the physical incident is also near precision before the edit, but it reaches 0.287 on
+    E2_T1 light 119. There the moved receivers see an incident distribution that its per-bin densities do not
+    represent; the FF receiver gives 0.024.
+- **Within-patch structure.**
+  - On six of seven views the FF subcell readout is below the physical patch-mean floor. The largest margin is on
+    E2_T1 light 119: 0.102 against 0.312.
+  - On E2_T0 fixture it is not: 0.089 / 0.107 against 0.086. The FF subcell readout there shows no within-patch
+    structure beyond a correct patch mean.
+  - SS subcell readouts are above the floor on every view.
+- **Rank-constrained operators.**
+  - In rendering, on the E2 cohort, FF_r256 (one seed) is below FF on every E2 view: 0.050 against 0.080 / 0.100, and
+    0.024 against 0.059 / 0.067. FF_r16 is mixed.
+  - On N5 FF is below both rank arms.
+  - In C1 (BEAM held_member) FF was below both rank arms on every directional kind.
+- **Native relation rays (D4).**
+  - With the same learned sender and receivers on the native eight relation rays, FF is 0.07–0.41 and SS 0.14–0.53.
+  - E2 and N5 carry about 0.4 and 0.13–0.17 of error. N7 keeps a partial FF advantage (0.067 against SS-native 0.16).
+- **Edit.**
+  - After the box-B edit the rebuilt chain keeps its error level on the moved receivers. On the fixture light it
+    improves.
+  - Reusing the before-edit output (stale) gives 0.66–0.77.
+  - On the fixture light the T1 SS component (0.063) is as close as FF; on light 119 SS is 0.38–0.40.
+- **Visual** (reviewer package).
+  - In the component crops the FF cohort component reproduces the physical within-patch gradients on the moved
+    box-B face (E2_T1) and on the N5 / N7 sphere near the contact. Native ECRO's cohort flight is visibly dimmer and
+    smoother.
+  - The FF error map on E2_T1 light 119 is concentrated on the lit box-B face.
+  - In the full HIGH frames, crops and near-contact regions the arms cannot be told apart. Every HIGH error map is
+    dominated by the reference noise and by the shared native rest and tail. On N7 this includes a streak along the
+    sphere–floor contact line in every arm.
+  - No stair-step, halo or discontinuity specific to a learned arm is visible at frame level. At component level the
+    cohort's patch-support boundary is visible equally in the physical oracle and the learned arms.
+
+### Interpretation (scoped)
+
+- Under dense coupling and the C0-qualified workload, the learned functional chain's advantage over the scalar chain
+  and native ECRO survives the actual ECRO camera readout as a rendered component on all five Stage D views. It also
+  survives a frozen-weight geometry edit on the moved receivers.
+- At frame level the comparison cannot resolve the arms. The chain replaces a single-flight component that is
+  0.02–0.13 % of HIGH on these views, and at most about 9 % in the 200–240 post-edit ROI pixels. The arms' frame-level
+  differences are 3e-4 to 3e-3 of the HIGH reference precision. NOT_RESOLVED is a coverage and
+  precision property of this experiment, not evidence for or against a frame-level effect.
+- The binding learned term is the sender. The functional receiver is near oracle precision.
+- The rendered advantage is conditional on dense coupling. With the native relation rays most of it is lost on E2 and
+  N5. This is consistent with WL126's native-composition finding, which is outside the H2 scope here.
+- Rank-256 is not worse than the full operator in rendering on E2 (one seed). The full operator's advantage over the
+  rank-constrained arms is therefore not established in rendering.
+
+**Disclosures.**
+- `package126d.py` was changed after the freeze, before it was run on the primary output. It is presentation only;
+  the evidence computation and the decision are unaffected.
+  - The physical patch-mean floor of the subcell plot had pointed at a non-existent JSON key and was not drawn. It is
+    now computed from the stored images.
+  - A legend label and the caption of that plot were edited.
+  - Both changes are in the result commit.
+- The rank arms were run with one seed (C1 trained them with one seed).
+
+## 2026-12-13 KST · Final report
+
+This section closes WL126D. It summarises the evidence of the sections above, which hold the full tables, and gives
+the scoped verdicts the brief requires. Labels:
+- **Measured**: a frozen primary run of this batch.
+- **Development**: train-internal or train-configuration runs; not evidence.
+- **Historical**: WL126 / WL126B / WL126C records, unchanged.
+
+### Implementation Fact
+
+**What WL126B / WL126C implemented** (Stage 0 audit, this worklog).
+- WL126B tested a 256-coefficient incident candidate (4 × 4 spatial hats × real SH degree 3) against scalar64 and
+  incident16.
+  - Its synthetic "scalar64" arm one-hot encoded only four cosine rings.
+  - Its learned "rank16" was a full 64 × 64 linear map.
+  - Its real-basis "pointwise L1" averaged in-sample fits of two banks with different ray coordinates. It was not a
+    held reconstruction error.
+- WL126C kept the native parent patches, the 64 bins, the eight relation rays and the native LOW / Q/P tail.
+  - Stage B' measured the bin-local positive `A4_local441` incident representation, 3 × 3 spatial × 7 × 7 angular
+    hats per native bin. It used a non-linear projected-gradient positive fit, one 128-ray bank per address and a
+    cos²-weighted "diffuse" probe. Its synthetic action gate was a copy of the field gate.
+  - Its "P3_incident256" arm was the 324-coefficient 3 × 3 × SH5 basis.
+  - Stage C did not implement the H2 chain:
+    - the "functional" sender received the 64 scalar bin means;
+    - the source family removed the scalar information;
+    - there was no geometry coupling, and the receiver was a non-linear SiLU MLP;
+    - 7.27 M + 14.52 M parameters were trained on 96 samples for 200 steps;
+    - the rank controls were unconstrained linear maps;
+    - the code changed after the run, and the protocol was written after the evidence.
+
+**Retained.** The following are retained:
+- the native contracts (parent patches, 64 equal-solid-angle bins, eight relation rays per address, native LOW, native
+  Q/P global tail, native ray budget);
+- the WL125B 441 hat-moment functional source encoding;
+- the `A4_local441` bin-local incident basis.
+
+**Corrected** (Stage B'', Stage C0).
+- Independent construction and evaluation halves, with a precision split that qualifies every estimand.
+- A single-cosine diffuse measure.
+- The P1 baseline fitted on half A.
+- A **linear** normalised hat-moment projection P4L replaces the non-linear positive fit for the runtime state. The
+  positive fit is kept as the diagnostic P4n.
+- The synthetic action is computed.
+- The P3* comparator is the stronger of the 256- and 324-coefficient arms.
+- A qualified learned workload: exact native-scalar equality within groups (BEAM), with a direction-only scalar
+  ambiguity floor.
+
+**Replaced.** The WL126C Stage C learned trial is replaced by the C1 chain, and its unconstrained rank controls by
+angular rank-l operators of the same sender family.
+
+**The actual learned H2 chain** (Stage C1, executed unchanged in Stages D and E).
+
+    alpha = FunctionalSourceEncoding(source)     WL125B: 7 × 7 spatial × 3 × 3 within-bin hat moments per (patch, bin)
+    b     = LearnedFunctionalSender(alpha)       local441 outgoing coefficients per (patch, bin)
+    e     = QualifiedGeometryCoupling(G, b)      b at the dense-bank hits (current geometry), then the P4L projection
+    T     = LearnedFunctionalReceiver(e)         receiver functionals
+
+- **Sender.** b = Σ_{r<2} S_r(x_o, x_i) A_r(ω_i, ω_o) applied to alpha.
+  - S is an MLP over node-pair geometry.
+  - A is exp(MLP) over direction-pair features, including two log-proximity features (mirror cosine, half-vector z).
+  - The rank-constrained arms D2_FF_r16 / r256 replace A with a rank-l product of softplus factors.
+  - The operator is linear in alpha and non-negative. It has 18,440 parameters (rank 16: 38,658; rank 256: 225,858).
+- **Receiver.** T = albedo · Σ_n m_n g(node) e_n.
+  - m_n is the geometric cosine-weighted bank quadrature measure.
+  - g = exp(MLP) over in-bin coordinates, position and direction with sin / cos features: 39,943 parameters.
+  - The scalar receiver is a free per-bin density with 448 parameters.
+- **Scalar chain (SS).** The same sender family on patch-centre / bin-centre nodes, with the scalar receiver.
+- **Training.** Modular supervision against the physical C0 sender queries, plus a family-balanced action loss. The
+  exact half-A functionals of the same 16 receivers appear only in that loss.
+- **Rendering integration (Stages D and E).**
+  - The cohort's 16 receivers are Lambertian, so their outgoing radiance is the learned receiver's four bilinear
+    diffuse probes.
+  - The single-flight cohort component COH replaces the native cohort flight inside
+    HIGH = thr(x1) · B[patch(x2), bin(x2 → x1)], with B = REST + COH + TAIL.
+  - REST is the native Event-3 of every other (sender, receiver) pair (exact by linearity). TAIL is the native Q/P
+    global tail.
+  - Every arm shares LOW, REST, TAIL and the camera paths.
+  - Native relation rays (D4) or dense banks (D1–D3) carry the coupling. Only the geometry-dependent state is rebuilt
+    after an edit. No oracle output enters a learned arm.
+
+### Measurement
+
+| Question | Evidence (measured unless labelled) |
+|---|---|
+| Physical qualification | Stage B'' PASS after amendment A1: 53 / 53 gate instances with independent halves. The linear P4L incident projection reproduces directional receiver actions within 0.018–0.122 on N5 / N7 / E2_T0 / E2_T1. Scalar64 gives 0.13–2.0; the SH arms give 0.3–419 and have negative fractions of 0.07–0.27. The frozen A4 outgoing + P4L chain is within 0.022 of the physical-source actions. Pointwise incident field L1 stays at 0.66–1.20. |
+| Learned workload qualification | Stage C0 QUALIFIED. On BEAM, members with exactly equal native scalar sources (deviation 1.2e-7) differ by 0.84–1.14 in pooled range from the within-bin direction alone. Their direction-only scalar floor is 0.49–0.62, 8–12 × the precision. SYNTHL control floor is exactly 0. LIGHT / SSS_N5 / SSS_N7 are precision-qualified; their linear functional witness does not beat the scalar witness. |
+| Scalar ambiguity | BEAM direction-only floor (median, held_member) 0.632 / 0.529 / 0.652 (shifted / narrow / correlated). The learned SS chain is 0.769 / 0.842 / 0.765. |
+| Learned sender | C1, BEAM held_member, seed 1268101: the learned FF sender read by the exact receiver functionals gives 0.222 / 0.196 / 0.181 / 0.200 (diffuse / shifted / narrow / correlated), against composed 0.223 / 0.194 / 0.180 / 0.198. Stage D: the FF sender read by the exact functionals gives 0.007–0.10 against the rendered oracle and accounts for the composed error (within 0.0005 at T0, within 0.011 after the edit). |
+| Learned receiver | C1, BEAM held_member: physical sender with the learned functional receiver gives 0.032 / 0.055 / 0.062 / 0.073, against precision 0.030 / 0.052 / 0.061 / 0.076. Stage D: the functional receiver on the physical incident gives 0.003–0.024, against oracle precision 0.002–0.020. The scalar receiver on the physical incident gives 0.007–0.034, except 0.287 on E2_T1 light 119. |
+| Joint functional composition | C1 PASS_LEARNED_H2_RECOVERY, 23 / 23. BEAM held_member FF 0.178–0.198 against bounds 0.476–0.587 with both seeds; FF is 2.9–3.3 × below the direction-only floor. Real families are non-inferior and better: LIGHT lobes 0.026–0.041; SSS_N5 0.021–0.037; SSS_N7 0.033–0.070. SYNTH collapsed in both arms (vacuous instances, disclosed). |
+| Rank-constrained controls | C1 BEAM held_member directional kinds: FF_r16 0.30–0.35 and FF_r256 0.25–0.40, against FF 0.18–0.20. Stage D rendering (one seed): FF_r256 0.024–0.059 on E2, below FF (0.038–0.100); on N5 FF is below both rank arms. |
+| Real Event-3 / HIGH | Stage D PASS_RENDERED_H2_ADVANTAGE. The FF component is closer to the physical oracle than SS by 1.9–10.7 × on 5 / 5 views with both seeds; native ECRO cohort flight is 0.44–0.85. G_D_frame is NOT_RESOLVED everywhere (component 0.02–0.13 % of HIGH). In the post-edit ROI the HIGH errors are FF 0.099 / 0.126, SS 0.100 / 0.138 and native 0.137 / 0.158, against reference precision 0.134 / 0.146. |
+| Geometry-edit reuse | Stage E PASS_FROZEN_EDIT_REUSE. The moved-class FF table goes from 0.086–0.113 at T0 to 0.065–0.128 at T1, and the FF component from 0.038–0.100 to 0.059–0.067. The stale reuse is 0.66–0.77. The stationary class (2 receivers) is ill-conditioned. |
+| Resources | Parameters: sender 18,440, functional receiver 39,943, scalar receiver 448. The cohort-scope intrinsic FF chain takes about 17 ms (contended), against 0.95–1.13 ms for the native whole-scene evaluation. alpha is 441 × the scalar state. The dense apparatus takes 3.9–5.1 s plus 0.14 s and 77–180 MB per cohort. C1 training was about 3 h for all arms on a shared GPU, not an economics measurement. |
+
+Controls and their status:
+- Required controls run: D0 native, D1 SS, D2 rank 16 / 256, D3 FF, D4 native coupling, physical oracle halves,
+  receiver-only and sender-only oracles, the stale control, and the native seed spread.
+- Rank arms were run with one seed. N7 has no rank checkpoint.
+- No dense control exists for the receivers outside the cohort, because no learned chain exists for them.
+
+### Observation
+
+- The learned FF sender and receiver reproduce within-bin directional actions that the scalar chain cannot represent
+  (C1). In rendering, the FF cohort component reproduces the physical within-patch gradients on the moved box-B face
+  and on the SSS sphere near the floor contact.
+- Native ECRO's cohort flight is uniformly dimmer than the physical component: −12 % / −14 % HIGH bias in the post-edit
+  ROI against −4 % / −8 % for FF.
+- At frame level, in full HIGH frames, ROI crops and near-contact regions, the arms cannot be told apart. The HIGH
+  error maps show the reference noise and the shared native rest and tail. Example: N7's streak along the sphere–floor
+  contact line, identical in every arm.
+- No learned-arm stair-step, halo, reflection misplacement or discontinuity is visible at frame level. At component
+  level the cohort's patch-support boundary is equally visible in the physical oracle.
+- The FF subcell readout resolves within-patch structure on 6 of 7 views. It does not on E2_T0 fixture.
+- Under the edit the rebuilt FF chain keeps its error level, while the stale output does not.
+
+### Interpretation
+
+Each line is one class of explanation.
+- **Historical invalid experiments.** WL126C Stage C was not a test of the learned H2 operator: scalar-only input, no
+  coupling, non-linear receiver, a workload stripped of scalar information. Its numbers stand as records. The
+  architecture-level conclusion ("information or operator limit") was not supported and is replaced by the C1 / D / E
+  evidence of this batch.
+- **Physical representation limits.**
+  - The bin-local incident projection preserves the measured receiver functionals but not the pointwise incident field
+    (field L1 0.66–1.20).
+  - Its diffuse probes are worse than the SH arms'.
+  - On E2_T0 fixture the FF subcell readout carries no within-patch structure beyond the patch mean. Whether this is
+    representation or sender-learning is not isolated.
+- **Numerical limits.**
+  - The WL126C estimators at 128 rays per address could not qualify actions.
+  - In this batch: BEAMD lobes and the stationary edit class are unqualified or ill-conditioned.
+  - Frame-level HIGH comparisons are limited by reference precision at this coverage.
+- **Learning and supervision limits.**
+  - The sender is the binding learned term.
+  - The modular sender loss uses the exact functionals of the same 16 receivers, so transfer to other receivers is
+    unmeasured.
+  - SYNTH training collapsed in both arms.
+  - End-to-end training without modular supervision was worse.
+- **Operator capacity.**
+  - The full angular operator beat the rank-constrained ones on the constructed BEAM workload (C1), but not in
+    rendering on E2 (rank 256, one seed).
+  - Capacity is not shown to be the limit on any rendered view.
+- **Geometry coupling limits.**
+  - With the native eight relation rays (196 / 899 hits against 182,665 / 435,571 dense) most of the rendered advantage
+    is lost.
+  - Every positive H2 result here is conditional on dense coupling. That coupling is an experimental apparatus, not a
+    production relation.
+- **Rendering integration limits.**
+  - The chain covers one 16-receiver Lambertian cohort per view.
+  - Only the diffuse probes of the learned receiver enter the readout.
+  - The component is too small a share of HIGH for frame-level resolution.
+  - Event ownership is unchanged, and LOW, REST and TAIL are bit-paired.
+- **Engineering economics.**
+  - At cohort scope the intrinsic functional chain costs 15–18 × the native whole-scene evaluation (contended). It is
+    dominated by the full-operator sender: 9–10 ms against 1.1–1.5 ms for the rank arms and 0.6–0.9 ms for SS.
+  - The dense apparatus costs seconds per cohort.
+  - Whole-scene and uncontended costs were not measured. Their difference from the dense apparatus is not a production
+    latency.
+
+### Unresolved Question
+
+1. **Frame-level effect.**
+   - Does the rendered component advantage change HIGH or the complete frame where the learned component is a
+     resolvable share?
+   - Missing evidence: a workload or coverage where the cohort is a large share of HIGH, with a HIGH reference whose
+     precision is below the expected arm difference.
+2. **Transfer.**
+   - Does the learned sender / receiver transfer to receivers and senders outside the trained cohort?
+   - Missing evidence: held receivers that are absent from the sender's action loss.
+3. **Non-Lambertian receivers in the readout.**
+   - Only diffuse probes entered the camera readout.
+   - Missing evidence: rendered glossy receivers of the learned chain.
+4. **Production geometry coupling.**
+   - The advantage depends on dense coupling; the native relation rays lose most of it.
+   - This belongs to the separate geometry-coupling track.
+5. **Full versus rank-constrained operator in rendering.**
+   - Missing evidence: rank arms with two or more seeds on rendered views.
+6. **SYNTH collapse.**
+   - The cause was not isolated: initial output scale against the target was suspected.
+   - Whether a stabilised recipe learns SYNTH was not measured.
+7. **Edit scope.**
+   - One edit, a moved receiver box with static senders.
+   - Missing evidence: stationary receivers with a qualified signal, and a sender-moving edit.
+8. **E2_T0 fixture.**
+   - Why the FF subcell readout carries no within-patch structure there was not attributed.
+9. **Economics.**
+   - Missing evidence: uncontended, whole-scene intrinsic cost.
+
+### Architecture Verdict
+
+Every verdict is scoped to the measured fixtures: E2 glossy room, N5, N7 and one E2 box edit. It is also scoped to
+dense experimental coupling, Lambertian cohort receivers and the frozen C1 recipe.
+
+| # | Item | Verdict | Basis |
+|---|---|---|---|
+| 1 | Independent functional outgoing transport | CONDITIONALLY SUPPORTED | WL126 Stage A outgoing port qualified (historical). B'' A4 outgoing + P4L within 0.022 of the physical source. A learned FF sender realises it (C1, D). Conditional on dense coupling. |
+| 2 | Local functional incident transport | SUPPORTED for receiver actions; NOT SUPPORTED for pointwise reconstruction | B'' 53 / 53. Directional actions within 0.018–0.122; field L1 0.66–1.20 (pointwise fidelity not required by the contract). |
+| 3 | Physical directional response | SUPPORTED | C0: within-bin direction alone separates scalar-equal sources (0.84–1.14, floor 8–12 × precision). B'' P4L preserves it. Real-scene families are precision-qualified but carry no linear-witness gain. |
+| 4 | Functional composition | CONDITIONALLY SUPPORTED | Physical chain (B'') and learned chain (C1 23 / 23; D 5 / 5) on dense coupling. Under native relation rays most of the advantage is lost (D4). |
+| 5 | Learned functional sender | CONDITIONALLY SUPPORTED | Below the scalar floor on BEAM and non-inferior or better on the real families with both seeds. It is the binding rendered residual. SYNTH training collapsed. The action loss uses the evaluated receivers, so transfer is unmeasured. |
+| 6 | Learned functional receiver | SUPPORTED (cohort receivers) | On the physical incident: 0.003–0.024, near oracle precision, including the moved receivers after the edit, where the scalar receiver reaches 0.287. |
+| 7 | Functional response-table utility | CONDITIONALLY SUPPORTED at component level; INCONCLUSIVE at frame level | Subcell readout better than SS on 7 / 7 views and below the patch-mean floor on 6 / 7. No frame-level resolution. |
+| 8 | Rank-constrained versus proposed operator utility | INCONCLUSIVE | Full operator better on BEAM in C1; rank 256 not worse in E2 rendering and FF better on N5 (one rank seed). |
+| 9 | Actual Event-3 / HIGH fidelity | SUPPORTED for the rendered cohort component; INCONCLUSIVE for frame-level HIGH | PASS_RENDERED_H2_ADVANTAGE 5 / 5. G_D_frame NOT_RESOLVED on every view (component 0.02–0.13 % of HIGH). Post-edit ROI differences are within reference precision. |
+| 10 | Frozen-weight geometry-edit reuse | CONDITIONALLY SUPPORTED | PASS_FROZEN_EDIT_REUSE, one edit, moved receivers. Stale 0.66–0.77 against rebuilt 0.06–0.07. The stationary class is not interpretable. |
+| 11 | Intrinsic mechanism economics | INCONCLUSIVE | Cohort-scope intrinsic chain about 17 ms contended, already above the 10 / 15 ms objectives for one 16-receiver cohort, and 15–18 × the native whole-scene evaluation. Whole-scene and uncontended cost are unmeasured. The dense apparatus (seconds per cohort) is not a mechanism cost. |
+
+**Final conditional H2 verdict: CONDITIONALLY SUPPORTED (component level, dense coupling).**
+
+The completion question is: "Under sufficiently accurate geometry coupling and a qualified physical workload, does
+the actual learned H2 architecture preserve useful spatial-angular transport information beyond native scalar ECRO,
+and does that advantage survive learned composition and actual HIGH rendering?"
+- On the measured workloads, with the actual learned sender and receiver and dense geometry coupling, it preserves
+  within-bin transport information beyond native scalar ECRO and beyond a learned scalar chain.
+- The advantage survives learned composition (C1) and the actual ECRO camera readout as a rendered HIGH component
+  (Stage D). It also survives a frozen-weight geometry edit on the moved receivers (Stage E).
+- Whether it changes the complete HIGH frame is unresolved: at this coverage the frame cannot separate the arms.
+- The condition is binding. Under the native relation rays most of the advantage is lost.
+- Production geometry-coupling feasibility, transfer beyond the trained cohort, non-Lambertian readout and
+  production cost remain separate unresolved questions.
+- H2 is not adopted. Nothing in this batch is merged or authorised as a successor.
+
+### Scoped interpretation of WL126C Stage C (restated)
+
+- The executed WL126C learned workload did not meet its declared distinguishability condition: held range
+  0.0259 / 0.0251 < 0.10.
+- It did not instantiate the H2 chain: no functional source reached any arm, there was no coupling, and the receiver
+  was non-linear.
+- Its numerical failure remains historical evidence. Its architecture-level conclusion is not supported by that
+  experiment.
+- The qualified learned experiment of this batch (C0 / C1 / D / E) is the evidence for the learned H2 question.
+
+### Tracks kept separate
+
+1. **H2 conditional functional transport viability.** This batch.
+2. **Production geometry-coupling redesign.** Not touched.
+   - This batch records the dependency: the H2 advantage measured here requires dense coupling, and the native eight
+     relation rays lose most of it (D4).
+   - Whether a production relation can deliver the required coupling is the deferred question of that track.
+3. **Mesh-space patch partitioning.** Not touched.
+4. **Future internal dielectric transport.** Not touched.
+
+No track is implemented or authorised here.
+
+### Living documents
+
+- `docs/plans/H2_FUNCTIONAL_TRANSPORT_CONTRACT.md` receives an appended WL126D section. Another session's
+  uncommitted edits to that file are left in the working tree and are not committed by this batch.
+- `docs/Architecture.md` already lists H2 as an open, unadopted candidate contract and links the plan. No contract
+  changed, so it is not edited.
+- The roadmap and baseline documents are not changed.
+
+### Reproducibility
+
+- **Branch and base.** Branch `ecro_lr3_adapter`, base `8f639232`.
+- **Commits.**
+  - Stage B'': freeze `6dafc442`; amendment A1 `2ebee250`.
+  - C0: freeze `966c4023`.
+  - C1: freeze `7a837d2d`; result `714ff9b7`.
+  - Stages D / E: freeze `735c6a2e`; result: this commit.
+- **Protocol.** `experiments/ecro_dft126d/protocol126D.json`, sections `stageBpp`, `stageC0`, `stageC1`, `stageD`,
+  `stageE`. Each run records hashes of its protocol section, modules and inputs in `run_identity.json`.
+- **Commands.**
+  - `render126d.py results/dft126d/stageD --control results/dft126d/stageD.control.json`, through
+    `results/dft126d/stageD.sh`.
+  - Earlier stages: see their sections.
+  - Package: `package126d.py results/dft126d/stageD evaluation/126D`.
+- **Checkpoints.** `results/dft126d/stageC1/checkpoints/*.pt`, hashed in `results/dft126d/stageD/run_identity.json`.
+- **Seeds.** Learned seeds 1268101 and 1268102. Native seeds 1 and 2. Physical seed base 21268801 + index · 104729.
+- **Draws.** E2 draws 869201 and 869753. SSS registry seeds.
+- **Environment.** Local RTX 5080 (16 GB, driver 610.88), Python 3.11.9, PyTorch 2.8.0+cu128, Mitsuba 3.5.1, Dr.Jit
+  0.4.6, NumPy 1.26.4. Shared with the owner's interactive use under the duty cap.
+- **External inputs.** `experiments/ecro_dft126c/incident126c.py` (another session's uncommitted file), sha256
+  `55fb511f…`, recorded in the protocol.
+- **Raw data.** Local `results/dft126d/{audit, stageBpp, stageBpp_A1, stageC0, stageC1, stageD}`. Development runs in
+  `results/dft126d/dev_*`.
+- **Reviewer package.** `evaluation/126D/index.html` and `index.pdf`, sha256 `312afa9f…`. The manifest lists every
+  file with its sha256.

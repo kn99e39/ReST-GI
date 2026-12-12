@@ -128,3 +128,60 @@ Stop or return to the owner when the native support cannot deliver the required 
 - [WL126: Decoupled Functional Transport](../worklogs/126_WORKLOG_DECOUPLED_FUNCTIONAL_TRANSPORT.md) and [reviewer package](../../evaluation/126/index.pdf)
 
 Original H2 intent is restored from the owner-supplied pre-batch design diagram and session handoff, cross-checked against the above Worklogs. This is a living design question, not a new experimental result or a repository-wide implementation audit.
+
+## 7. WL126D: implementation audit, learned recovery and rendered evidence (2026-12-13 KST)
+
+Appended by WL126D; the sections above are unchanged. Full evidence: [WL126D Worklog](../worklogs/126D_WORKLOG_H2_IMPLEMENTATION_AUDIT_AND_LEARNED_OPERATOR_RECOVERY.md) and [reviewer package](../../evaluation/126D/index.pdf).
+
+**Audit of WL126B / WL126C (verified).**
+- The WL126C Stage C learned trial did not implement the H2 chain:
+  - the "functional" sender received the scalar bin means;
+  - the source family removed the scalar information;
+  - there was no geometry coupling, and the receiver was non-linear;
+  - the rank controls were unconstrained.
+- Its STOP is kept as a record of an unqualified workload. It is not evidence about the learned operator.
+- Stage B' reproduced exactly. Its receiver-action PASS was not precision-qualified at 128 rays per address, and its
+  projection was non-linear.
+
+**Re-qualified physical contract (WL126D Stage B'').**
+- The linear bin-local `A4_local441` incident projection (P4L), with independent halves, reproduces directional
+  receiver actions within 0.018–0.122 on N5 / N7 / E2_T0 / E2_T1. Scalar64 gives 0.13–2.0; the SH arms give 0.3–419,
+  with negative reconstruction.
+- It does not reproduce the pointwise incident field (L1 0.66–1.20).
+
+**Qualified learned workload (C0) and learned chain (C1).**
+- C0: exact native-scalar equality within groups, with a within-bin direction-only range of 0.84–1.14 against a
+  scalar floor of 0.49–0.62.
+- C1, the learned chain alpha → linear non-negative learned sender → dense geometry coupling + P4L → learned receiver:
+  - on BEAM, 2.9–3.3 × below the scalar floor with both seeds;
+  - non-inferior and better on the LIGHT, SSS_N5 and SSS_N7 families;
+  - SYNTH training collapsed in both arms (disclosed).
+
+**Rendered evidence (Stages D and E).**
+- The learned chain replaces the native single-flight cohort component inside the actual ECRO HIGH readout, with LOW,
+  native rest, native tail and camera paths shared.
+- On 5 / 5 views (E2 glossy room with two lights, N5 two views, N7) and both seeds, the functional component is
+  1.9–10.7 × closer to the physical oracle than the learned scalar chain. Native ECRO's cohort flight is 0.44–0.85.
+- After a box edit, with frozen weights and only the geometry-dependent state rebuilt, the moved receivers keep their
+  error level (0.06–0.07). Stale reuse gives 0.66–0.77.
+- With the native eight relation rays instead of dense coupling, most of the advantage is lost.
+- The learned component is 0.02–0.13 % of HIGH, so the complete frame cannot separate the arms at this coverage.
+
+**Scoped verdict.**
+- CONDITIONALLY SUPPORTED at component level under dense coupling: the actual learned H2 chain preserves within-bin
+  transport information beyond native scalar ECRO through composition, rendering and a frozen-weight edit.
+- Frame-level HIGH effect, full versus rank-constrained operator, and intrinsic cost are INCONCLUSIVE. The cohort-scope
+  intrinsic chain takes about 17 ms (contended), 15–18 × the native whole-scene evaluation.
+
+**Remaining uncertainties.**
+- Frame-level effect where the learned component is a resolvable share of HIGH.
+- Transfer to receivers outside the trained cohort: the sender's action loss used the evaluated receivers.
+- Non-Lambertian receivers in the readout.
+- Rank arms with more than one seed.
+- Cause of the SYNTH collapse.
+- Stationary receivers and sender-moving edits.
+- Uncontended whole-scene cost.
+
+**Geometry-coupling dependency (deferred track).** The measured advantage requires dense coupling. Whether a
+production relation can deliver it belongs to the separate geometry-coupling track, which WL126D neither implements
+nor authorises. H2 is not adopted, and no successor is authorised.
