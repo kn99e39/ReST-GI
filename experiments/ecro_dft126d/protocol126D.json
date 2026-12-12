@@ -1,0 +1,101 @@
+{
+ "batch": "WL126D",
+ "title": "H2 Implementation Audit, Learned Operator Recovery and Conditional Closure",
+ "class": "suffix continuation of WL126/WL126B/WL126C (numbering policy: dependent evidence-gap follow-up)",
+ "branch": "ecro_lr3_adapter",
+ "base_commit": "8f639232",
+ "preserve": [
+  "WL126 Stage A admission of A4_local441 and Stage B STOP_NATIVE_COMPOSITION",
+  "WL126B STOP_NEW_INCIDENT_PHYSICAL_LIMIT",
+  "WL126C PASS_STAGE_B_PRIME and STOP_LEARNED_H2_INFORMATION_OR_OPERATOR_LIMIT as records",
+  "native parent patches, 64 equal-solid-angle bins, 8 relation rays per address, native relation discovery and visibility",
+  "native LOW (camera events 1-2) and native Q/P global tail",
+  "source linearity and fixed learned parameters under geometry edits"
+ ],
+ "not_authorised": [
+  "rewriting WL126/B/C evidence",
+  "incident16 or incident256 as primary candidates",
+  "basis search, SH-degree search or indiscriminate capacity escalation",
+  "lowering any inherited gate",
+  "synthetic-only qualification",
+  "explicit transport substituted for learned HIGH",
+  "oracle outgoing used as a learned output",
+  "geometry relation redesign, hierarchical discovery, patch partition or native ray-budget change",
+  "internal dielectric transport, Q/P global-tail redesign, generator/FSR9 optimisation",
+  "adopting or merging H2, starting another hypothesis"
+ ],
+ "stage0": {
+  "script": "experiments/ecro_dft126d/audit126d.py",
+  "output": "results/dft126d/audit",
+  "historical_seeds": true,
+  "status": "complete before this freeze; evidence in the Worklog Stage 0 section"
+ },
+ "stageBpp": {
+  "script": "experiments/ecro_dft126d/physical126d.py",
+  "output": "results/dft126d/stageBpp",
+  "inputs": {
+   "physical_root": "results/dft126/primary",
+   "fits_root": "results/dft126/primary/fits",
+   "note": "WL126 primary physical group metadata and frozen Stage A A0/A4 outgoing tables; WL126C's named dft126b physical directory is empty"
+  },
+  "fixtures": [
+   "N5",
+   "N7",
+   "E2_T0",
+   "E2_T1"
+  ],
+  "cohorts": "stress (sphere or panel) and opaque (all other selected groups) source patches; 16 Lambertian receivers each by native hit count (WL126 receiver_selection)",
+  "banks": "trace_bank 128 rays per native address per bank; construction half A and evaluation half B use disjoint seeds",
+  "banks_per_half": {
+   "sss": 16,
+   "er": 32
+  },
+  "seed_base": 1266401,
+  "dev_seed_base": 1269901,
+  "seed_rule": "bank k of half h for fixture f, cohort j: seed_base + index(f)*1207723 + j*137743 + h*2500027 + k*172279; the half stride differs from reference_sender's internal 1000003 stream stride; enumeration over primary and dev seeds (m <= 16, both cohorts, four fixtures) finds no PCG initstate coincidence within the pinned-draw window (multiples of 131 below 128*131) and no Sobol receiver-seed coincidence",
+  "arms": {
+   "P0": "direct physical receiver action on half B",
+   "P1_scalar64": "cosine-weighted bin mean of half A",
+   "P2_incident16": "2x2 spatial hats x real SH degree 1, sampled-Gram least squares on half A (WL126B/C fit_linear)",
+   "P3_incident256": "4x4 spatial hats x real SH degree 3 = 256 coefficients (WL126B definition), sampled-Gram least squares on half A",
+   "P4n_local441_fit": "historical WL126C non-linear positive 48-step oracle fit of A4_local441 on half A",
+   "P4L_local441_linear": "A4_local441 normalised hat moments on half A, cosine-bin-mean fallback for hats with no mass; linear in the incident field",
+   "P3c_incident324": "3x3 spatial hats x real SH degree 5 = 324 coefficients: the arm WL126C actually ran under the name incident256, same fit"
+  },
+  "sources": {
+   "phys": "physical per-ray sender outgoing (receiver representation isolated)",
+   "A4": "frozen WL126 Stage A A4_local441 outgoing evaluated at exact sender endpoints (physical functional chain)",
+   "A0": "frozen WL126 Stage A scalar64 outgoing at sender endpoints (physical scalar chain)"
+  },
+  "actions": "WL126C receiver test functionals: four bilinear spatial diffuse probes with albedo/pi and a single cosine (ww = cos d omega), and the shifted / narrow / correlated Gaussian receiver lobes in radians phi = 2 pi p - pi",
+  "metrics": "action_l1: relative L1 pooled over the 16 receivers per kind (diffuse pools the 4 probes x 3 channels); field_l1: pointwise relative L1 on half B with weights ww, pooled over the 16 receivers; negative_fraction: share of weighted reconstructed half-B samples below -1e-7, mean over receivers; P3* denotes min(P3_incident256, P3c_incident324) for each metric",
+  "qualification": "an action estimand (fixture, cohort, kind) is qualified if precision_split = relative L1 between the half-A and half-B direct physical actions is <= 0.10 (the WL126C physical_precision rule, now computed)",
+  "gates": {
+   "G_linear": "P4L projection: superposition relative error <= 1e-5, exact zero, constant reproduction <= 1e-5, non-negative coefficients for non-negative input",
+   "G_field": "each of N5, N7, E2_T0, E2_T1 stress: field_l1[phys][P4L] <= 0.9 * min(field_l1[phys][P1, P2, P3_incident256, P3c_incident324])",
+   "G_narrow_inherited": "each of the four stress fixtures (WL126C gate, retained on all four, comparator the stronger of both P3 arms): action_l1[phys][P4L][narrow] <= 0.9 * action_l1[phys][P3*][narrow]",
+   "G_directional": "each stress fixture, each directional kind (shifted, narrow, correlated): E2_T0 / E2_T1: action_l1[phys][P4L] <= 0.9 * min(action_l1[phys][P1], action_l1[phys][P3*]); N5 / N7: action_l1[phys][P4L] <= min(P1, P3*) + 0.03 (new gate; non-inferiority on SSS because the Yellow-type SSS exitance is near-isotropic, WL47)",
+   "G_diffuse": "every diffuse estimand of both cohorts on all four fixtures: action_l1[phys][P4L][diffuse] <= action_l1[phys][P1][diffuse] + 0.03",
+   "G_negative": "each stress fixture: negative_fraction[phys][P4L] <= negative_fraction[phys][P3*] + 0.02",
+   "G_chain": "each stress fixture, each directional kind: E2: action_l1[A4][P4L] <= 0.9 * action_l1[A0][P1]; N5 / N7: action_l1[A4][P4L] <= action_l1[A0][P1] + 0.03; every diffuse estimand of both cohorts: action_l1[A4][P4L][diffuse] <= action_l1[A0][P1][diffuse] + 0.03"
+  },
+  "decision": {
+   "precedence": "INVALID_EXPERIMENT > STOP_REPRESENTATION_LIMIT > INCONCLUSIVE > PASS; a single qualified contradiction is sufficient for STOP (WL126B rule); every instance of every gate is required (no coverage exemption)",
+   "INVALID_EXPERIMENT": "G_linear fails, a fixture is missing, or a stored run configuration differs from this protocol",
+   "STOP_REPRESENTATION_LIMIT": "any instance of G_field, G_narrow_inherited, G_directional, G_diffuse, G_negative or G_chain is a FAIL; the failing gates and instances are named",
+   "INCONCLUSIVE": "no FAIL, but at least one required instance is NOT_QUALIFIED or UNRESOLVED",
+   "PASS": "every instance of every gate passes -> Stage C0",
+   "diagnostic": "P4n is reported beside P4L to separate the linear projection from the representation; P4n does not enter the decision",
+   "evaluator": "decide() in physical126d.py writes decision_stageBpp.json from the stored measurements"
+  },
+  "half_stride": 2500027,
+  "resolution": "a ratio-gate instance (bound 0.9 x C) whose inequality fails is a FAIL only if its estimand is qualified and the comparator C >= 2 x precision_split of that estimand (for G_field: C >= 2 x pointwise_noise_floor); otherwise it is UNRESOLVED. A margin-gate instance (+0.03 / +0.02) that fails is a FAIL if its estimand is qualified. An instance on an unqualified estimand is NOT_QUALIFIED whether or not its inequality holds"
+ },
+ "later_stages": "Stage C0, C1, D and E protocols are appended to this file by dated amendment before their primary evidence; no later-stage rule is fixed by this freeze",
+ "untracked_dependencies": {
+  "note": "WL126C files of another session, uncommitted on this branch and read-only here; WL126D imports them unchanged (PYTHONDONTWRITEBYTECODE=1). sha256 at the Stage B'' freeze:",
+  "experiments/ecro_dft126c/incident126c.py": "55fb511f9a9b8b6ca7a047120b5ffc4184455e0a8c018a2468f3c9acd43eb29a",
+  "experiments/ecro_dft126c/learn126c.py": "f4e2c8728c777e4a34f6f9aaab5dd9e81faa4930130c1871410ab1f2af30f72a",
+  "experiments/ecro_dft126c/protocol126C.json": "e8ef9dad6cd670328d92bf170515be9633e18998804c467467f8ae800bf3f9b3"
+ }
+}
