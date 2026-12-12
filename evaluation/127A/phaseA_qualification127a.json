@@ -1,0 +1,29 @@
+{
+  "eligible": true,
+  "scenes": {
+    "bmw": {
+      "predictor": "PREDICTOR_QUALIFIED",
+      "validation": "VALIDATION_QUALIFIED",
+      "final_tier": {
+        "0": 4096,
+        "5": 4096,
+        "12": 4096,
+        "13": 4096,
+        "14": 4096,
+        "15": 4096
+      }
+    },
+    "lr3": {
+      "predictor": "PREDICTOR_QUALIFIED",
+      "validation": "VALIDATION_QUALIFIED",
+      "final_tier": {
+        "0": 512,
+        "5": 512,
+        "12": 512,
+        "13": 512,
+        "14": 512,
+        "15": 512
+      }
+    }
+  }
+}

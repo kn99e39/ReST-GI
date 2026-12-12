@@ -99,6 +99,21 @@ Preserve physical ownership, source linearity, fixed-parameter geometry reuse, r
 
 For training, MIS remains an experimental estimator: it is not canonical and not adopted. No successor is authorised. [WL127 worklog](worklogs/127_WORKLOG_MIS_CROSS_SCENE_LEARNABILITY.md)
 
+**Status (2026-12-13, WL127A).** WL127A closed WL127's evaluation gap. Its frozen continuation gate failed, with outcome FULL_TRAINING_INELIGIBLE.
+- **Predictor precision.** The independent BMW27 predictor qualifies at 2 × 4,096 Balance MIS proposals per slot: whole-table split-half 0.21–0.30. Global stays above the cap on 4 of 6 panels.
+- **OWN diagnostics.** With the qualified predictor, the OWN scale suppression persists in both arms: γ* 0.12–0.18, and loss(1) / loss(0) 3.3–6.5.
+- **Matched training probes** (unchanged ECRO BASE / OWN recipe, 64-proposal targets, 3,000 steps, two seeds).
+  - Every BMW27 run collapses to a near-zero output during the learning-rate warm-up (steps 74–79) and is stopped by the dead rule, under NEE and MIS alike, with the same dynamics per seed. The independent relative L1 is 1.000.
+  - LR3 learns in both arms (whole 0.078–0.095). One seed per arm misses the progress clause.
+- **Separation of the MIS questions.**
+  - Physical estimator: qualified (WL118J / WL118K / WL127).
+  - Variance reduction of the training targets: measured in WL127.
+  - Training stabilisation on BMW27 at this recipe and budget: not supported.
+  - Learned BMW27 transport fidelity: not achieved with either estimator.
+  - Production or training adoption: none.
+
+This does not show that ECRO cannot learn BMW27 under another objective, initialisation or estimator; none of those was tested. Full training and rendering were not run. No successor is authorised. [WL127A worklog](worklogs/127A_WORKLOG_MIS_TRAINING_LEARNABILITY_CLOSURE.md)
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

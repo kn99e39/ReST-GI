@@ -1,0 +1,31 @@
+2026-12-12T12:49:12Z launch phase=A workers=3 host_gpu=0 name=NVIDIA GeForce RTX 3090 total_mib=24576
+2026-12-12T13:23:47Z move: wl127a-A stopped on host GPU 0 at the VisModeling session's request (owner sharing rule); chunk files present at the move (produced on host GPU 0):
+  2026-12-12T22:04:13 /home/nd/rest_mis127a/results/bmw/banks/validation_12_0.npz
+  2026-12-12T22:04:10 /home/nd/rest_mis127a/results/bmw/banks/validation_12_1.npz
+  2026-12-12T22:04:22 /home/nd/rest_mis127a/results/bmw/banks/validation_13_0.npz
+  2026-12-12T22:11:40 /home/nd/rest_mis127a/results/bmw/banks/validation_13_1.npz
+  2026-12-12T22:11:38 /home/nd/rest_mis127a/results/bmw/banks/validation_14_0.npz
+  2026-12-12T22:11:45 /home/nd/rest_mis127a/results/bmw/banks/validation_14_1.npz
+  2026-12-12T22:15:10 /home/nd/rest_mis127a/results/bmw/banks/validation_15_0.npz
+  2026-12-12T22:15:09 /home/nd/rest_mis127a/results/bmw/banks/validation_15_1.npz
+  2026-12-12T22:15:17 /home/nd/rest_mis127a/results/bmw/ladder/panel00_h0_c1.npz
+  2026-12-12T22:19:32 /home/nd/rest_mis127a/results/bmw/ladder/panel00_h1_c1.npz
+  2026-12-12T22:19:33 /home/nd/rest_mis127a/results/bmw/ladder/panel05_h0_c1.npz
+  2026-12-12T22:19:47 /home/nd/rest_mis127a/results/bmw/ladder/panel05_h1_c1.npz
+  partial files removed: 0
+2026-12-12T13:23:54Z launch phase=A workers=2 host_gpu=1 name=NVIDIA GeForce RTX 3080 Ti total_mib=12288
+2026-12-12T13:24:55Z restart on host GPU 1 with 3 workers (VisModeling 3080 Ti use < 1 GB); wl127a-A1 ran 13:23:54-now and completed no chunk; chunk files present: 12 (unchanged); partial files removed: 0
+2026-12-12T13:24:55Z launch phase=A workers=3 host_gpu=1 name=NVIDIA GeForce RTX 3080 Ti total_mib=12288
+2026-12-12T15:58:15Z move: phase B placed on LabServer69 host GPU 0 (RTX 3090, shared with the TransGI session by agreement; vislab70 3090 held by VisModeling until ~08:30 KST, 3080 Ti too small for the BMW27 trainer); Amendment 1 b442dbeb; frozen tree + phase-A results copied from vislab70, 170 files sha256-identical; PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+2026-12-12T15:58:15Z launch phase=B workers=3 host_gpu=69 name=NVIDIA GeForce RTX 3090 (LabServer69) total_mib=24576
+2026-12-12T18:51:12Z OOM: bmw_probe_mis_10203 died at start (2026-12-12T18:07:53Z, torch.cuda.OutOfMemoryError, 624 MiB, shared 3090 with TransGI jobs); lr3 queue finished 18:47:44Z, chain FAILED:1. Completed runs kept (bmw nee/mis_10202, nee_10203 STOP_DEAD_1000; lr3 4/4 completed); mis_10203 had no checkpoint (steps.jsonl empty) and restarts at step 0. Relaunch per Amendment 1 via relaunch69_oom.sh (sha256 e8f00517ccb8...; waits for >= 14500 MiB free, unchanged chain70a.sh B)
+2026-12-12T18:51:12Z relaunch try=1 waiting: free 6715 MiB < 14500 MiB
+2026-12-12T19:01:13Z relaunch try=1 waiting: free 6523 MiB < 14500 MiB
+2026-12-12T19:11:13Z relaunch try=1 waiting: free 6815 MiB < 14500 MiB
+2026-12-12T19:21:14Z relaunch try=1 waiting: free 6399 MiB < 14500 MiB
+2026-12-12T19:31:14Z relaunch try=1 waiting: free 6523 MiB < 14500 MiB
+2026-12-12T19:41:15Z relaunch try=1 waiting: free 7139 MiB < 14500 MiB
+2026-12-12T19:51:15Z relaunch try=1 waiting: free 6889 MiB < 14500 MiB
+2026-12-12T19:51:45Z relaunch try=1: free 18739 MiB; launching chain70a.sh B (unchanged)
+2026-12-12T19:51:45Z launch phase=B workers=3 host_gpu=69 name=NVIDIA GeForce RTX 3090 (LabServer69) total_mib=24576
+2026-12-12T20:02:02Z relaunch try=1: chain ended rc=0

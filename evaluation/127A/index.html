@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WL127A reviewer package</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:16px auto;max-width:1400px;padding:0 16px;background:#fff;color:#191919;line-height:1.45}
+h1{font-size:22px} h2{font-size:17px;margin-top:28px;border-bottom:1px solid #ddd;padding-bottom:4px}
+table{border-collapse:collapse;font-size:12px;margin:8px 0 14px} td,th{border:1px solid #ccc;padding:3px 6px;text-align:left}
+th{background:#f3f3f3}
+.box{background:#f6f6f6;border-left:4px solid #257de0;padding:8px 12px;margin:10px 0}
+pre{font-size:11.5px;background:#f6f6f6;padding:6px 10px;white-space:pre-wrap}
+figure{margin:0 0 28px;break-inside:avoid;page-break-inside:avoid} img{max-width:100%;height:auto;border:1px solid #ddd} figcaption{font-size:13px;margin-top:6px}
+.defs{font-size:13px;background:#f6f6f6;padding:8px 12px 8px 28px}
+@page{size:A4;margin:12mm}
+@media print{body{max-width:none;margin:0} h2{break-after:avoid} table{break-inside:avoid}
+figure{break-before:page;break-inside:avoid;page-break-inside:avoid;margin:0}
+img{display:block;max-width:100%;max-height:200mm;width:auto;height:auto;object-fit:contain}
+figcaption{break-inside:avoid;page-break-inside:avoid} h2.newpage{break-before:page}
+figure.wide{page:wide} figure.wide img{max-height:150mm}
+.widepage{page:wide}}
+@page wide{size:A4 landscape;margin:10mm}
+</style></head><body>
+<h1>WL127A: MIS training learnability qualification closure</h1>
+<p>Worklog: docs/worklogs/127A_WORKLOG_MIS_TRAINING_LEARNABILITY_CLOSURE.md. Code: experiments/ecro_mis127a/ (WL127 implementation freeze 6e0ad0be (imported unchanged); WL127A freeze 3cd682c5, phase A result 70db7d43, Amendment 1 b442dbeb).
+Phase A on vislab70 (RTX 3090 and RTX 3080 Ti), phase B on LabServer69 (RTX 3090 shared with the TransGI session; Amendment 1).
+Scenes: Smooth NoGlass BMW27 (primary) and LR3 (control).</p>
+<div class="box">Phase A: both scenes PREDICTOR_QUALIFIED and VALIDATION_QUALIFIED (BMW27 at 4,096 proposals per half, LR3 at 512). Phase B: all four BMW27 probes (NEE- and MIS-trained, two seeds) collapsed to ~1e-8 of the target by step 79 and were stopped by the frozen dead rule at ~1,078 steps; LR3 trained in all four runs (whole relative L1 0.078-0.095) but one MIS-trained seed missed the frozen progress clause. Frozen continuation gate: failed. Decision FULL_TRAINING_INELIGIBLE; phase C (full training and held-out render) was not run. Nothing is adopted; no successor is authorised.</div>
+<h2>Phase A: evaluation predictor qualification</h2>
+<table><tr><th>scene</th><th>predictor</th><th>validation</th><th>final tier (per half)</th><th>pilot whole split (panels 0 / 5)</th><th>validation whole split (12-15)</th></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>PREDICTOR_QUALIFIED</td><td>VALIDATION_QUALIFIED</td><td>4096</td><td>0.303 / 0.210</td><td>0.208-0.293</td></tr><tr><td>LR3</td><td>PREDICTOR_QUALIFIED</td><td>VALIDATION_QUALIFIED</td><td>512</td><td>0.068 / 0.066</td><td>0.059-0.074</td></tr></table><p>Phase-A decision: eligible = True, outcome HOLD_BEFORE_TRAINING. OWN diagnostics: see the worklog table and phaseA_*_own.json.</p>
+<div class="widepage">
+<h2>Phase B: frozen continuation gate, every clause</h2>
+<table><tr><th>scene</th><th>arm</th><th>seed</th><th>status</th><th>last step</th><th>completed 3,000</th><th>independent error &lt; .95 and &lt; average field</th><th>scale in [0.1, 2]</th><th>progress 2,000 to 3,000 &gt;= .02</th><th>objective progress</th><th>run</th><th>independent rel L1 whole / Single / Global</th><th>pred / target (whole)</th><th>average-field rel L1</th><th>half-difference level (whole)</th></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>NEE-trained (A0)</td><td>10202</td><td>STOP_DEAD_1000</td><td>1079</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>pass</td><td>FAIL</td><td>1.0000 / 1.0000 / 1.0000</td><td>1.35e-08</td><td>1.4458</td><td>0.1189</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>NEE-trained (A0)</td><td>10203</td><td>STOP_DEAD_1000</td><td>1077</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>pass</td><td>FAIL</td><td>1.0000 / 1.0000 / 1.0000</td><td>1.9e-09</td><td>1.4458</td><td>0.1189</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>MIS-trained (A1)</td><td>10202</td><td>STOP_DEAD_1000</td><td>1079</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>pass</td><td>FAIL</td><td>1.0000 / 1.0000 / 1.0000</td><td>1.82e-08</td><td>1.4742</td><td>0.1189</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>MIS-trained (A1)</td><td>10203</td><td>STOP_DEAD_1000</td><td>1077</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>FAIL</td><td>pass</td><td>FAIL</td><td>1.0000 / 1.0000 / 1.0000</td><td>4.15e-10</td><td>1.4742</td><td>0.1189</td></tr><tr><td>LR3</td><td>NEE-trained (A0)</td><td>10202</td><td>completed</td><td>3000</td><td>pass</td><td>pass</td><td>pass</td><td>FAIL</td><td>pass</td><td>FAIL</td><td>0.0952 / 0.1298 / 0.1104</td><td>1.02</td><td>0.2302</td><td>0.0331</td></tr><tr><td>LR3</td><td>NEE-trained (A0)</td><td>10203</td><td>completed</td><td>3000</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td><td>PASS</td><td>0.0779 / 0.1295 / 0.0881</td><td>0.988</td><td>0.2302</td><td>0.0331</td></tr><tr><td>LR3</td><td>MIS-trained (A1)</td><td>10202</td><td>completed</td><td>3000</td><td>pass</td><td>pass</td><td>pass</td><td>FAIL</td><td>pass</td><td>FAIL</td><td>0.0825 / 0.1204 / 0.0987</td><td>1.03</td><td>0.2302</td><td>0.0331</td></tr><tr><td>LR3</td><td>MIS-trained (A1)</td><td>10203</td><td>completed</td><td>3000</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td><td>pass</td><td>PASS</td><td>0.0796 / 0.1277 / 0.0908</td><td>0.987</td><td>0.2302</td><td>0.0331</td></tr></table>
+<p>Frozen continuation gate: passed = False (needs every A1 seed of both scenes to pass and LR3 non-regression; LR3 non-regression = True). Decision: FULL_TRAINING_INELIGIBLE.</p>
+<h3>LR3 non-regression (frozen definition)</h3>
+<table><tr><th>LR3 seed</th><th>A0 viable</th><th>A1 within 0.05 of A0 (whole rel L1)</th><th>A1 - A0</th></tr><tr><td>10202</td><td>True</td><td>True</td><td>-0.0127</td></tr><tr><td>10203</td><td>True</td><td>True</td><td>+0.0017</td></tr></table>
+<h2>Training dynamics summary (training-item prediction scale, per-step log)</h2>
+<table><tr><th>scene</th><th>arm</th><th>seed</th><th>pred / target at step 1</th><th>gamma* at step 1</th><th>last step with pred / target &gt;= 0.05</th><th>minimum pred / target</th><th>share of head c / a outputs below 1e-6 at the last logged step</th><th>gradient norm at the last logged step</th><th>pred / target at the last logged step</th></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>NEE-trained (A0)</td><td>10202</td><td>80.4</td><td>0.00042</td><td>79</td><td>6.2e-09</td><td>0.82 / 0.51</td><td>5.8e-07</td><td>8.6e-09</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>NEE-trained (A0)</td><td>10203</td><td>87.4</td><td>0.00032</td><td>77</td><td>1.4e-09</td><td>0.81 / 0.80</td><td>7.7e-08</td><td>2.3e-09</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>MIS-trained (A1)</td><td>10202</td><td>79.6</td><td>0.00042</td><td>79</td><td>7.5e-09</td><td>0.83 / 0.52</td><td>8.9e-07</td><td>1.1e-08</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>MIS-trained (A1)</td><td>10203</td><td>85.1</td><td>0.00033</td><td>77</td><td>2.4e-10</td><td>0.98 / 0.99</td><td>6.8e-08</td><td>2.4e-10</td></tr><tr><td>LR3</td><td>NEE-trained (A0)</td><td>10202</td><td>0.813</td><td>0.17</td><td>3000</td><td>0.037</td><td>0.00 / 0.01</td><td>0.15</td><td>0.97</td></tr><tr><td>LR3</td><td>NEE-trained (A0)</td><td>10203</td><td>0.653</td><td>0.19</td><td>3000</td><td>0.027</td><td>0.00 / 0.06</td><td>0.093</td><td>0.99</td></tr><tr><td>LR3</td><td>MIS-trained (A1)</td><td>10202</td><td>0.813</td><td>0.17</td><td>3000</td><td>0.037</td><td>0.00 / 0.01</td><td>0.13</td><td>0.96</td></tr><tr><td>LR3</td><td>MIS-trained (A1)</td><td>10203</td><td>0.653</td><td>0.19</td><td>3000</td><td>0.027</td><td>0.00 / 0.08</td><td>0.083</td><td>0.97</td></tr></table>
+<h2>Cost per probe run</h2>
+<table><tr><th>scene</th><th>arm</th><th>seed</th><th>training seconds (shared GPU, contended)</th><th>peak allocated MiB</th><th>final checkpoint sha256 (first 16)</th></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>NEE-trained (A0)</td><td>10202</td><td>3344</td><td>12826</td><td>151aeabbb20f38c3</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>NEE-trained (A0)</td><td>10203</td><td>1318</td><td>12826</td><td>ae332cb3ddadee91</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>MIS-trained (A1)</td><td>10202</td><td>2022</td><td>12826</td><td>ca576e465b1da76e</td></tr><tr><td>BMW27 (Smooth NoGlass)</td><td>MIS-trained (A1)</td><td>10203</td><td>558</td><td>12826</td><td>28b7b663eb0387f7</td></tr><tr><td>LR3</td><td>NEE-trained (A0)</td><td>10202</td><td>3574</td><td>4501</td><td>eb639471be8c316b</td></tr><tr><td>LR3</td><td>NEE-trained (A0)</td><td>10203</td><td>1320</td><td>4501</td><td>b3a5d02ea60a3e4b</td></tr><tr><td>LR3</td><td>MIS-trained (A1)</td><td>10202</td><td>2076</td><td>4501</td><td>04c95df89b900abf</td></tr><tr><td>LR3</td><td>MIS-trained (A1)</td><td>10203</td><td>2103</td><td>4501</td><td>d88ee42e0d315402</td></tr></table>
+</div>
+<h2>Chain progress (frozen orchestrator, phase B)</h2>
+<pre>2026-12-12T12:49:15 AUTH ok frozen=11 evidence=92 WL127=TRAINING_INELIGIBLE
+2026-12-12T12:49:15 LADDER_START bmw workers=3
+2026-12-12T13:23:57 AUTH ok frozen=11 evidence=92 WL127=TRAINING_INELIGIBLE
+2026-12-12T13:23:57 LADDER_START bmw workers=2
+2026-12-12T13:24:57 AUTH ok frozen=11 evidence=92 WL127=TRAINING_INELIGIBLE
+2026-12-12T13:24:57 LADDER_START bmw workers=3
+2026-12-12T15:30:42 LADDER_DONE bmw predictor=PREDICTOR_QUALIFIED validation=VALIDATION_QUALIFIED
+2026-12-12T15:30:42 LADDER_START lr3 workers=3
+2026-12-12T15:33:16 LADDER_DONE lr3 predictor=PREDICTOR_QUALIFIED validation=VALIDATION_QUALIFIED
+2026-12-12T15:33:16 OWN_START bmw
+2026-12-12T15:34:36 OWN_DONE bmw label=resolved
+2026-12-12T15:34:36 OWN_START lr3
+2026-12-12T15:35:04 OWN_DONE lr3 label=resolved
+2026-12-12T15:35:04 HOLD_BEFORE_TRAINING (release: launch phase B)
+2026-12-13T00:58:15 DATASET_START bmw probe
+2026-12-13T01:10:51 DATASET_START lr3 probe
+2026-12-13T01:16:02 PROBE_TRAINING_START
+2026-12-13T01:16:02 TRAIN_START lr3_probe_nee_10202
+2026-12-13T01:16:02 TRAIN_START bmw_probe_nee_10202
+2026-12-13T02:11:57 TRAIN_DONE bmw_probe_nee_10202 status=STOP_DEAD_1000 last_step=1079
+2026-12-13T02:11:57 TRAIN_START bmw_probe_mis_10202
+2026-12-13T02:15:45 TRAIN_DONE lr3_probe_nee_10202 status=completed last_step=3000
+2026-12-13T02:15:45 TRAIN_START lr3_probe_mis_10202
+2026-12-13T02:45:47 TRAIN_DONE bmw_probe_mis_10202 status=STOP_DEAD_1000 last_step=1079
+2026-12-13T02:45:47 TRAIN_START bmw_probe_nee_10203
+2026-12-13T02:50:28 TRAIN_DONE lr3_probe_mis_10202 status=completed last_step=3000
+2026-12-13T02:50:28 TRAIN_START lr3_probe_nee_10203
+2026-12-13T03:07:53 TRAIN_DONE bmw_probe_nee_10203 status=STOP_DEAD_1000 last_step=1077
+2026-12-13T03:07:53 TRAIN_START bmw_probe_mis_10203
+2026-12-13T03:12:33 TRAIN_DONE lr3_probe_nee_10203 status=completed last_step=3000
+2026-12-13T03:12:33 TRAIN_START lr3_probe_mis_10203
+2026-12-13T03:47:44 TRAIN_DONE lr3_probe_mis_10203 status=completed last_step=3000
+2026-12-13T04:51:45 DATASET_START bmw probe
+2026-12-13T04:52:19 DATASET_START lr3 probe
+2026-12-13T04:52:28 PROBE_TRAINING_START
+2026-12-13T04:52:28 TRAIN_DONE bmw_probe_nee_10202 status=STOP_DEAD_1000 last_step=1079
+2026-12-13T04:52:28 TRAIN_DONE lr3_probe_nee_10202 status=completed last_step=3000
+2026-12-13T04:52:28 TRAIN_DONE bmw_probe_mis_10202 status=STOP_DEAD_1000 last_step=1079
+2026-12-13T04:52:28 TRAIN_DONE lr3_probe_mis_10202 status=completed last_step=3000
+2026-12-13T04:52:28 TRAIN_DONE bmw_probe_nee_10203 status=STOP_DEAD_1000 last_step=1077
+2026-12-13T04:52:28 TRAIN_DONE lr3_probe_nee_10203 status=completed last_step=3000
+2026-12-13T04:52:28 TRAIN_START bmw_probe_mis_10203
+2026-12-13T04:52:28 TRAIN_DONE lr3_probe_mis_10203 status=completed last_step=3000
+2026-12-13T05:01:52 TRAIN_DONE bmw_probe_mis_10203 status=STOP_DEAD_1000 last_step=1077
+2026-12-13T05:02:02 GATE passed=False
+2026-12-13T05:02:02 DECISION FULL_TRAINING_INELIGIBLE</pre>
+<h2>How to read the figures</h2>
+<ul class="defs"><li>Arms: A0 = NEE-trained (area-light next-event estimation targets), A1 = MIS-trained (Balance MIS targets); both use 64 proposals per training slot, the unchanged ECRO generator (BASE), the VDEN OWN loss, seeds 10202 (seed 1) and 10203 (seed 2), 3,000-step probes. Colours: blue = NEE-trained, orange = MIS-trained; solid = seed 1, dashed = seed 2.</li><li>Validation items (both arms): the qualified phase-A predictor halves (BMW27 4,096, LR3 512 proposals per half) times the frozen scale. Relative L1 = sum |p - t| / sum t with t the mean of the halves; 1.000 is the zero-output score.</li><li>Dead rule (frozen): a training step is dead when its prediction / target energy is below 0.05; 1,000 consecutive dead steps stop the run (STOP_DEAD_1000).</li><li>Patch maps are a post hoc illustration (patchmaps127a.py, CPU, run after the decision): mean over the 64 direction bins per patch, splatted at patch centres; error panels use one absolute scale M for the whole worklog (recorded in manifest.json), log display over [M x 1e-4, M], inferno colour map.</li><li>All timings are from LabServer69&#x27;s RTX 3090 shared with the TransGI session&#x27;s jobs and with the concurrent other-scene trainer: contended, not isolated, measurements.</li></ul>
+<figure class="wide"><img src="bmw27_evaluation_predictor_split_half_error_vs_budget.png" alt="BMW27 evaluation predictor: split-half error against predictor budget (phase A)"><figcaption><b>BMW27 evaluation predictor: split-half error against predictor budget (phase A)</b><br>Blue = pilot panels 0 and 5 (decide PREDICTOR_QUALIFIED), grey = validation panels 12-15 (decide VALIDATION_QUALIFIED). At 4,096 proposals per half every panel&#x27;s whole table is below the cap; the Global component stays above it on panels 0, 5, 12 and 13 (labelled unresolved). LR3 qualified at 512 (0.059-0.074) and is not plotted.</figcaption></figure>
+<figure class="wide"><img src="bmw27_and_lr3_training_prediction_scale_per_step_nee_vs_mis.png" alt="Training prediction scale per step, BMW27 and LR3, NEE- vs MIS-trained"><figcaption><b>Training prediction scale per step, BMW27 and LR3, NEE- vs MIS-trained</b><br>Logged every step to 1,000, then every 25. All four BMW27 runs fall from 80-87x the target to below 0.05 at steps 74-79, stay dead and are stopped by the frozen 1,000-step dead rule at steps 1,077-1,079. The NEE and MIS curves of one seed lie on top of each other. LR3 dips to 0.03-0.04 around step 75, recovers by step 500 and ends at 0.955-0.988.</figcaption></figure>
+<figure><img src="bmw27_first_200_steps_collapse_dynamics_nee_vs_mis.png" alt="BMW27 collapse dynamics in the first 200 steps (gradient, head saturation, loss-optimal scale)"><figcaption><b>BMW27 collapse dynamics in the first 200 steps (gradient, head saturation, loss-optimal scale)</b><br>Head c&#x27;s dead share is the fraction of its softplus outputs below 1e-6 (pre-activation below about -13.8), as logged by the trainer. The learning-rate warm-up starts at 2e-6. Up to step ~50 the output stays 45-88x too bright (gamma* ~3-5e-4); by step 100 it is 1e-6 of the target, 59-64 % of head c&#x27;s outputs are below 1e-6 and the gradient norm has fallen from ~2-3e4 to ~5e-5. The NEE- and MIS-trained runs of one seed follow the same path.</figcaption></figure>
+<figure class="wide"><img src="lr3_validation_error_per_checkpoint_nee_vs_mis.png" alt="LR3 independent validation error at each checkpoint, NEE- vs MIS-trained"><figcaption><b>LR3 independent validation error at each checkpoint, NEE- vs MIS-trained</b><br>Validation items are the qualified phase-A predictor halves times the frozen scale (identical for both arms). The frozen progress clause needs a drop of at least 0.02 in whole relative L1 from step 2,000 to 3,000: seed 1 misses it in both arms (NEE +0.007, MIS -0.007), seed 2 meets it in both (-0.025, -0.024). Every BMW27 run scores 1.000 in all three components at steps 500 and 1,000 (not plotted).</figcaption></figure>
+<figure class="wide"><img src="bmw27_validation_patch_energy_target_vs_nee_and_mis_trained.png" alt="BMW27 (Smooth NoGlass): per-patch outgoing energy of one validation light, target vs NEE- and MIS-trained models"><figcaption><b>BMW27 (Smooth NoGlass): per-patch outgoing energy of one validation light, target vs NEE- and MIS-trained models</b><br>Patch-centre splat of the transport table (not a rendered image): each patch facing the viewer is drawn, in painter&#x27;s order, as a square of its size with the mean over its 64 direction bins. Oblique view of the two cars and the floor within 1 m of them; patches above 2 m hidden. Validation file g000, light 0; models of seed 1 (10202). RGB panels share one exposure (99th percentile of the target). Both trained BMW27 models output ~1e-8 of the target, so their panels are black and the error equals the target.</figcaption></figure>
+<figure class="wide"><img src="lr3_validation_patch_energy_target_vs_nee_and_mis_trained.png" alt="LR3: per-patch outgoing energy of one validation light, target vs NEE- and MIS-trained models"><figcaption><b>LR3: per-patch outgoing energy of one validation light, target vs NEE- and MIS-trained models</b><br>Patch-centre splat of the transport table (not a rendered image): each patch facing the viewer is drawn, in painter&#x27;s order, as a square of its size with the mean over its 64 direction bins. Near top-down view of up-facing surfaces; ceiling (above 2.6 m) and walls hidden. Validation file g000, light 0; models of seed 1 (10202). RGB panels share one exposure (99th percentile of the target). The NEE- and MIS-trained models reproduce the target&#x27;s structure; the error is concentrated at bright direct-lit patches.</figcaption></figure>
+<h2 class="newpage">Result files</h2><p><a href="phaseA_qualification127a.json">phaseA_qualification127a.json</a> | <a href="phaseA_bmw27_ladder.json">phaseA_bmw27_ladder.json</a> | <a href="phaseA_lr3_ladder.json">phaseA_lr3_ladder.json</a> | <a href="phaseA_bmw27_own.json">phaseA_bmw27_own.json</a> | <a href="phaseA_lr3_own.json">phaseA_lr3_own.json</a> | <a href="phaseB_training_gate.json">phaseB_training_gate.json</a> | <a href="phaseB_decision.json">phaseB_decision.json</a> | <a href="phaseB_progress.log">phaseB_progress.log</a> | <a href="placement.log">placement.log</a> | <a href="protocol127a.json">protocol127a.json</a></p>
+<p>Raw results stay on LabServer69 (~/rest_mis127a/results) and vislab70 (~/rest_mis127a/results, phase A), with the gitignored
+local copy results/mis127a. manifest.json lists every file of this folder with its sha256.</p>
+</body></html>

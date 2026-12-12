@@ -1,0 +1,1195 @@
+{
+  "passed": false,
+  "criteria": "frozen WL127 protocol.json training.continue",
+  "lr3_nonreg": true,
+  "lr3_nonreg_per_seed": {
+    "10202": {
+      "a0_viable": true,
+      "applicable": true,
+      "within_0p05": true
+    },
+    "10203": {
+      "a0_viable": true,
+      "applicable": true,
+      "within_0p05": true
+    }
+  },
+  "results": {
+    "bmw": {
+      "nee": {
+        "10202": {
+          "passed": false,
+          "checks": {
+            "completed": false,
+            "independent_error": false,
+            "scale": false,
+            "progress": false,
+            "objective_progress": true
+          },
+          "metrics": {
+            "checkpoint": "/home/nd/rest_mis127a/results/bmw/probe/runs/nee_10202",
+            "step": "final",
+            "loss_arm": "own",
+            "seed": 10202,
+            "k": 1.0,
+            "whole": {
+              "rel_l1": 0.999999990750763,
+              "floor": 0.1188781723565821,
+              "progress_thr": 0.5594390861782911,
+              "pred_over_target": 1.3549857987262904e-08,
+              "nc_rel_rmse": 0.9999999999782998,
+              "noise_rel_rmse": 0.14409891115398,
+              "raw_rel_rmse": 0.9999999999787504
+            },
+            "single": {
+              "rel_l1": 0.9999999999999991,
+              "floor": 0.1279412315112186,
+              "progress_thr": 0.5639706157556093,
+              "pred_over_target": 2.146111566172361e-15,
+              "nc_rel_rmse": 1.0,
+              "noise_rel_rmse": 0.149576115664782,
+              "raw_rel_rmse": 1.0
+            },
+            "global": {
+              "rel_l1": 0.9999999677607705,
+              "floor": 0.15270004207356036,
+              "progress_thr": 0.5763500210367802,
+              "pred_over_target": 5.017112241592798e-08,
+              "nc_rel_rmse": 0.9999999999474557,
+              "noise_rel_rmse": 0.18611765093868665,
+              "raw_rel_rmse": 0.9999999999492758
+            },
+            "concentrated": {
+              "pred_over_h1": 1.3043440277177378e-10,
+              "rel_l1_vs_h1": 0.999999999869626,
+              "h1_over_h0": 0.9536502657675694
+            },
+            "low_positive": {
+              "pred_over_h1": 1.0962221516589833e-05,
+              "rel_l1_vs_h1": 0.9999927636563529,
+              "h1_over_h0": 15.062686742696233
+            },
+            "zero_cells_pred_energy_share": 0.13567148246982066
+          },
+          "run": {
+            "status": "STOP_DEAD_1000",
+            "last_step": 1079,
+            "init_sha256": "187e1dd922f637e0f84548f393c02a26fb2e7f76713ee672978dd3e1464d854f",
+            "item_files": [
+              "g000.npz",
+              "g001.npz",
+              "g002.npz",
+              "g003.npz",
+              "g004.npz",
+              "g005.npz",
+              "g006.npz",
+              "g007.npz",
+              "g008.npz",
+              "g009.npz",
+              "g010.npz",
+              "g011.npz"
+            ],
+            "seconds": 3344.353300023824,
+            "peak_mib": 12825.55029296875,
+            "val_history": [
+              {
+                "step": 500,
+                "rel_l1_whole_single_global": [
+                  0.9999998189002136,
+                  0.9999999793244457,
+                  0.9999994132608004
+                ],
+                "pred_over_target": 2.189036273293224e-07,
+                "pred_over_target_whole_single_global": [
+                  2.189036273293224e-07,
+                  2.601793252450212e-14,
+                  8.105355161665794e-07
+                ],
+                "seconds": 1627.2048850674182
+              },
+              {
+                "step": 1000,
+                "rel_l1_whole_single_global": [
+                  0.9999999849083512,
+                  0.9999999793244457,
+                  0.9999999580900572
+                ],
+                "pred_over_target": 1.3498252758743478e-08,
+                "pred_over_target_whole_single_global": [
+                  1.3498252758743478e-08,
+                  2.1441676905207854e-15,
+                  4.998004219578056e-08
+                ],
+                "seconds": 3198.716209895909
+              }
+            ]
+          },
+          "average_field_l1": 1.4457808970948727,
+          "training_block_losses": [
+            3635.259458211437,
+            2.396583519503474,
+            2.5738680213689804
+          ]
+        },
+        "10203": {
+          "passed": false,
+          "checks": {
+            "completed": false,
+            "independent_error": false,
+            "scale": false,
+            "progress": false,
+            "objective_progress": true
+          },
+          "metrics": {
+            "checkpoint": "/home/nd/rest_mis127a/results/bmw/probe/runs/nee_10203",
+            "step": "final",
+            "loss_arm": "own",
+            "seed": 10203,
+            "k": 1.0,
+            "whole": {
+              "rel_l1": 0.9999999986920465,
+              "floor": 0.1188781723565821,
+              "progress_thr": 0.5594390861782911,
+              "pred_over_target": 1.904623603423965e-09,
+              "nc_rel_rmse": 0.9999999999975311,
+              "noise_rel_rmse": 0.14409891115398,
+              "raw_rel_rmse": 0.9999999999975823
+            },
+            "single": {
+              "rel_l1": 0.9999999999999971,
+              "floor": 0.1279412315112186,
+              "progress_thr": 0.5639706157556093,
+              "pred_over_target": 6.160382476135362e-15,
+              "nc_rel_rmse": 1.0,
+              "noise_rel_rmse": 0.149576115664782,
+              "raw_rel_rmse": 1.0
+            },
+            "global": {
+              "rel_l1": 0.999999995426188,
+              "floor": 0.15270004207356036,
+              "progress_thr": 0.5763500210367802,
+              "pred_over_target": 7.0522428468552294e-09,
+              "nc_rel_rmse": 0.9999999999948243,
+              "noise_rel_rmse": 0.18611765093868665,
+              "raw_rel_rmse": 0.9999999999950036
+            },
+            "concentrated": {
+              "pred_over_h1": 1.6100321878636e-11,
+              "rel_l1_vs_h1": 0.9999999999839096,
+              "h1_over_h0": 0.9536502657675694
+            },
+            "low_positive": {
+              "pred_over_h1": 1.5032588029133676e-06,
+              "rel_l1_vs_h1": 0.9999989964409987,
+              "h1_over_h0": 15.062686742696233
+            },
+            "zero_cells_pred_energy_share": 0.13635604087626518
+          },
+          "run": {
+            "status": "STOP_DEAD_1000",
+            "last_step": 1077,
+            "init_sha256": "30a8ec2a903f39040b221b82b4b6daea7696f38e7713692ad906cb36a576e6b7",
+            "item_files": [
+              "g000.npz",
+              "g001.npz",
+              "g002.npz",
+              "g003.npz",
+              "g004.npz",
+              "g005.npz",
+              "g006.npz",
+              "g007.npz",
+              "g008.npz",
+              "g009.npz",
+              "g010.npz",
+              "g011.npz"
+            ],
+            "seconds": 1318.2834772877395,
+            "peak_mib": 12825.55029296875,
+            "val_history": [
+              {
+                "step": 500,
+                "rel_l1_whole_single_global": [
+                  0.9999998038085647,
+                  0.9999999793244457,
+                  0.9999993434108957
+                ],
+                "pred_over_target": 3.0282309621902357e-07,
+                "pred_over_target_whole_single_global": [
+                  3.0282309621902357e-07,
+                  2.696817997702143e-14,
+                  1.1212645401691246e-06
+                ],
+                "seconds": 614.52344725281
+              },
+              {
+                "step": 1000,
+                "rel_l1_whole_single_global": [
+                  0.9999942500817817,
+                  0.9999999793244457,
+                  0.9999848425706782
+                ],
+                "pred_over_target": 1.016005076065662e-05,
+                "pred_over_target_whole_single_global": [
+                  1.016005076065662e-05,
+                  6.539758689055462e-15,
+                  3.761967078443977e-05
+                ],
+                "seconds": 1242.620963037014
+              }
+            ]
+          },
+          "average_field_l1": 1.4457808970948727,
+          "training_block_losses": [
+            3954.0133698239924,
+            2.4299780074507,
+            2.286435474952062
+          ]
+        }
+      },
+      "mis": {
+        "10202": {
+          "passed": false,
+          "checks": {
+            "completed": false,
+            "independent_error": false,
+            "scale": false,
+            "progress": false,
+            "objective_progress": true
+          },
+          "metrics": {
+            "checkpoint": "/home/nd/rest_mis127a/results/bmw/probe/runs/mis_10202",
+            "step": "final",
+            "loss_arm": "own",
+            "seed": 10202,
+            "k": 1.0,
+            "whole": {
+              "rel_l1": 0.9999999875865392,
+              "floor": 0.1188781723565821,
+              "progress_thr": 0.5594390861782911,
+              "pred_over_target": 1.817662304922595e-08,
+              "nc_rel_rmse": 0.9999999999705117,
+              "noise_rel_rmse": 0.14409891115398,
+              "raw_rel_rmse": 0.999999999971124
+            },
+            "single": {
+              "rel_l1": 0.9999999999999992,
+              "floor": 0.1279412315112186,
+              "progress_thr": 0.5639706157556093,
+              "pred_over_target": 1.4761053701045125e-15,
+              "nc_rel_rmse": 1.0,
+              "noise_rel_rmse": 0.149576115664782,
+              "raw_rel_rmse": 1.0
+            },
+            "global": {
+              "rel_l1": 0.9999999567726517,
+              "floor": 0.15270004207356036,
+              "progress_thr": 0.5763500210367802,
+              "pred_over_target": 6.73026707620748e-08,
+              "nc_rel_rmse": 0.9999999999287523,
+              "noise_rel_rmse": 0.18611765093868665,
+              "raw_rel_rmse": 0.9999999999312204
+            },
+            "concentrated": {
+              "pred_over_h1": 1.7910609625362972e-10,
+              "rel_l1_vs_h1": 0.9999999998209738,
+              "h1_over_h0": 0.9536502657675694
+            },
+            "low_positive": {
+              "pred_over_h1": 1.4651272646984031e-05,
+              "rel_l1_vs_h1": 0.9999903704980134,
+              "h1_over_h0": 15.062686742696233
+            },
+            "zero_cells_pred_energy_share": 0.13459651512115714
+          },
+          "run": {
+            "status": "STOP_DEAD_1000",
+            "last_step": 1079,
+            "init_sha256": "187e1dd922f637e0f84548f393c02a26fb2e7f76713ee672978dd3e1464d854f",
+            "item_files": [
+              "g000.npz",
+              "g001.npz",
+              "g002.npz",
+              "g003.npz",
+              "g004.npz",
+              "g005.npz",
+              "g006.npz",
+              "g007.npz",
+              "g008.npz",
+              "g009.npz",
+              "g010.npz",
+              "g011.npz"
+            ],
+            "seconds": 2021.9073064792901,
+            "peak_mib": 12825.55029296875,
+            "val_history": [
+              {
+                "step": 500,
+                "rel_l1_whole_single_global": [
+                  0.9999998189002136,
+                  0.9999999793244457,
+                  0.9999994132608004
+                ],
+                "pred_over_target": 2.2036101729170187e-07,
+                "pred_over_target_whole_single_global": [
+                  2.2036101729170187e-07,
+                  3.013373170361549e-14,
+                  8.159317746262987e-07
+                ],
+                "seconds": 986.0458315350115
+              },
+              {
+                "step": 1000,
+                "rel_l1_whole_single_global": [
+                  0.9999999849083512,
+                  0.9999999793244457,
+                  0.9999999301500953
+                ],
+                "pred_over_target": 1.805517265188644e-08,
+                "pred_over_target_whole_single_global": [
+                  1.805517265188644e-08,
+                  1.4747888610940346e-15,
+                  6.685297478141532e-08
+                ],
+                "seconds": 1934.5711377430707
+              }
+            ]
+          },
+          "average_field_l1": 1.474169003266353,
+          "training_block_losses": [
+            3635.946069698781,
+            2.431969561427832,
+            2.641378882030646
+          ]
+        },
+        "10203": {
+          "passed": false,
+          "checks": {
+            "completed": false,
+            "independent_error": false,
+            "scale": false,
+            "progress": false,
+            "objective_progress": true
+          },
+          "metrics": {
+            "checkpoint": "/home/nd/rest_mis127a/results/bmw/probe/runs/mis_10203",
+            "step": "final",
+            "loss_arm": "own",
+            "seed": 10203,
+            "k": 1.0,
+            "whole": {
+              "rel_l1": 0.9999999997128135,
+              "floor": 0.1188781723565821,
+              "progress_thr": 0.5594390861782911,
+              "pred_over_target": 4.1522596771709546e-10,
+              "nc_rel_rmse": 0.9999999999997112,
+              "noise_rel_rmse": 0.14409891115398,
+              "raw_rel_rmse": 0.9999999999997172
+            },
+            "single": {
+              "rel_l1": 1.0,
+              "floor": 0.1279412315112186,
+              "progress_thr": 0.5639706157556093,
+              "pred_over_target": 4.93585508811806e-31,
+              "nc_rel_rmse": 1.0,
+              "noise_rel_rmse": 0.149576115664782,
+              "raw_rel_rmse": 1.0
+            },
+            "global": {
+              "rel_l1": 0.9999999990093359,
+              "floor": 0.15270004207356036,
+              "progress_thr": 0.5763500210367802,
+              "pred_over_target": 1.5374593003478282e-09,
+              "nc_rel_rmse": 0.9999999999994869,
+              "noise_rel_rmse": 0.18611765093868665,
+              "raw_rel_rmse": 0.9999999999995046
+            },
+            "concentrated": {
+              "pred_over_h1": 1.4612960820277194e-12,
+              "rel_l1_vs_h1": 0.9999999999985401,
+              "h1_over_h0": 0.9536502657675694
+            },
+            "low_positive": {
+              "pred_over_h1": 3.408021692047974e-07,
+              "rel_l1_vs_h1": 0.9999997805482517,
+              "h1_over_h0": 15.062686742696233
+            },
+            "zero_cells_pred_energy_share": 0.1319783942892111
+          },
+          "run": {
+            "status": "STOP_DEAD_1000",
+            "last_step": 1077,
+            "init_sha256": "30a8ec2a903f39040b221b82b4b6daea7696f38e7713692ad906cb36a576e6b7",
+            "item_files": [
+              "g000.npz",
+              "g001.npz",
+              "g002.npz",
+              "g003.npz",
+              "g004.npz",
+              "g005.npz",
+              "g006.npz",
+              "g007.npz",
+              "g008.npz",
+              "g009.npz",
+              "g010.npz",
+              "g011.npz"
+            ],
+            "seconds": 557.5396261066198,
+            "peak_mib": 12825.55029296875,
+            "val_history": [
+              {
+                "step": 500,
+                "rel_l1_whole_single_global": [
+                  0.9999998038085647,
+                  0.9999999793244457,
+                  0.9999992595910101
+                ],
+                "pred_over_target": 3.260483455588351e-07,
+                "pred_over_target_whole_single_global": [
+                  3.260483455588351e-07,
+                  2.865905269346387e-14,
+                  1.2072607604550236e-06
+                ],
+                "seconds": 262.0413711704314
+              },
+              {
+                "step": 1000,
+                "rel_l1_whole_single_global": [
+                  0.9999978871691586,
+                  0.9999999793244457,
+                  0.9999935598387859
+                ],
+                "pred_over_target": 3.366454730243334e-06,
+                "pred_over_target_whole_single_global": [
+                  3.366454730243334e-06,
+                  7.688252752739803e-15,
+                  1.2464988772781433e-05
+                ],
+                "seconds": 519.5419435612857
+              }
+            ]
+          },
+          "average_field_l1": 1.474169003266353,
+          "training_block_losses": [
+            3701.212701179832,
+            2.4738049753010274,
+            2.315844183166822
+          ]
+        }
+      }
+    },
+    "lr3": {
+      "nee": {
+        "10202": {
+          "passed": false,
+          "checks": {
+            "completed": true,
+            "independent_error": true,
+            "scale": true,
+            "progress": false,
+            "objective_progress": true
+          },
+          "metrics": {
+            "checkpoint": "/home/nd/rest_mis127a/results/lr3/probe/runs/nee_10202",
+            "step": "final",
+            "loss_arm": "own",
+            "seed": 10202,
+            "k": 1.0,
+            "whole": {
+              "rel_l1": 0.09520408940349447,
+              "floor": 0.03313829250332918,
+              "progress_thr": 0.5165691462516646,
+              "pred_over_target": 1.0243439186415115,
+              "nc_rel_rmse": 0.10394397724070047,
+              "noise_rel_rmse": 0.038636085933707265,
+              "raw_rel_rmse": 0.11081953518115047
+            },
+            "single": {
+              "rel_l1": 0.1297931231908805,
+              "floor": 0.044402919300862716,
+              "progress_thr": 0.5222014596504314,
+              "pred_over_target": 1.0120847780101276,
+              "nc_rel_rmse": 0.16315461988335003,
+              "noise_rel_rmse": 0.05806190476239609,
+              "raw_rel_rmse": 0.17291869695484757
+            },
+            "global": {
+              "rel_l1": 0.11036459726106287,
+              "floor": 0.0392800519120056,
+              "progress_thr": 0.5196400259560028,
+              "pred_over_target": 1.0285763702674509,
+              "nc_rel_rmse": 0.11718337921771677,
+              "noise_rel_rmse": 0.045118466982799435,
+              "raw_rel_rmse": 0.1254578281229227
+            },
+            "concentrated": {
+              "pred_over_h1": 0.9477489925046193,
+              "rel_l1_vs_h1": 0.08696210563240854,
+              "h1_over_h0": 0.9773746048992474
+            },
+            "low_positive": {
+              "pred_over_h1": 1.0806148112475105,
+              "rel_l1_vs_h1": 0.4229884758350011,
+              "h1_over_h0": 1.018703172774494
+            },
+            "zero_cells_pred_energy_share": 0.0011222307423571873
+          },
+          "run": {
+            "status": "completed",
+            "last_step": 3000,
+            "init_sha256": "7233f28fd223f55cf5fde7fbd03ac657cb52628858989a81433553e966a0f20e",
+            "item_files": [
+              "g000.npz",
+              "g001.npz",
+              "g002.npz",
+              "g003.npz",
+              "g004.npz",
+              "g005.npz",
+              "g006.npz",
+              "g007.npz",
+              "g008.npz",
+              "g009.npz",
+              "g010.npz",
+              "g011.npz"
+            ],
+            "seconds": 3573.793101955205,
+            "peak_mib": 4500.8623046875,
+            "val_history": [
+              {
+                "step": 500,
+                "rel_l1_whole_single_global": [
+                  0.31127178294877555,
+                  0.581344299409505,
+                  0.25919270471669786
+                ],
+                "pred_over_target": 0.7375651009814477,
+                "pred_over_target_whole_single_global": [
+                  0.7375651009814477,
+                  0.451534932742914,
+                  0.8363166623016189
+                ],
+                "seconds": 1034.4022938534617
+              },
+              {
+                "step": 1000,
+                "rel_l1_whole_single_global": [
+                  0.1413009886811612,
+                  0.15258264478093672,
+                  0.1684917233627979
+                ],
+                "pred_over_target": 0.9346440255329986,
+                "pred_over_target_whole_single_global": [
+                  0.9346440255329986,
+                  0.9829243213904469,
+                  0.9179752865471772
+                ],
+                "seconds": 2063.0904213879257
+              },
+              {
+                "step": 1500,
+                "rel_l1_whole_single_global": [
+                  0.11624453006357977,
+                  0.13660984508693005,
+                  0.13509527050392411
+                ],
+                "pred_over_target": 0.9299876691272791,
+                "pred_over_target_whole_single_global": [
+                  0.9299876691272791,
+                  0.9629064553408432,
+                  0.918622443239351
+                ],
+                "seconds": 2512.2965260632336
+              },
+              {
+                "step": 2000,
+                "rel_l1_whole_single_global": [
+                  0.08820478272294312,
+                  0.13066191474854527,
+                  0.10144202432498446
+                ],
+                "pred_over_target": 0.9936299333616083,
+                "pred_over_target_whole_single_global": [
+                  0.9936299333616083,
+                  0.9947165453684136,
+                  0.9932547345058467
+                ],
+                "seconds": 2889.439106233418
+              },
+              {
+                "step": 2500,
+                "rel_l1_whole_single_global": [
+                  0.0888494883352034,
+                  0.12781405075934657,
+                  0.1023829329748237
+                ],
+                "pred_over_target": 0.957134442234361,
+                "pred_over_target_whole_single_global": [
+                  0.957134442234361,
+                  0.9865725304506467,
+                  0.9469709765097594
+                ],
+                "seconds": 3260.7110313158482
+              },
+              {
+                "step": 3000,
+                "rel_l1_whole_single_global": [
+                  0.09520408746600768,
+                  0.12979312704493232,
+                  0.11036459744516398
+                ],
+                "pred_over_target": 1.02434393568603,
+                "pred_over_target_whole_single_global": [
+                  1.02434393568603,
+                  1.0120847442932746,
+                  1.02857634299588
+                ],
+                "seconds": 3573.761515520513
+              }
+            ]
+          },
+          "average_field_l1": 0.2302013362526155,
+          "training_block_losses": [
+            0.3761100145056844,
+            0.09107691925019026,
+            0.06277010432677343,
+            0.04987343036336824,
+            0.0427005807752721,
+            0.04053586933296174
+          ]
+        },
+        "10203": {
+          "passed": true,
+          "checks": {
+            "completed": true,
+            "independent_error": true,
+            "scale": true,
+            "progress": true,
+            "objective_progress": true
+          },
+          "metrics": {
+            "checkpoint": "/home/nd/rest_mis127a/results/lr3/probe/runs/nee_10203",
+            "step": "final",
+            "loss_arm": "own",
+            "seed": 10203,
+            "k": 1.0,
+            "whole": {
+              "rel_l1": 0.07789607796616975,
+              "floor": 0.03313829250332918,
+              "progress_thr": 0.5165691462516646,
+              "pred_over_target": 0.9882249665970451,
+              "nc_rel_rmse": 0.08900963969451736,
+              "noise_rel_rmse": 0.038636085933707265,
+              "raw_rel_rmse": 0.0969723490654215
+            },
+            "single": {
+              "rel_l1": 0.1295242014250411,
+              "floor": 0.044402919300862716,
+              "progress_thr": 0.5222014596504314,
+              "pred_over_target": 0.9494918816349547,
+              "nc_rel_rmse": 0.16272468400912185,
+              "noise_rel_rmse": 0.05806190476239609,
+              "raw_rel_rmse": 0.1725144657135247
+            },
+            "global": {
+              "rel_l1": 0.08810428816587595,
+              "floor": 0.0392800519120056,
+              "progress_thr": 0.5196400259560028,
+              "pred_over_target": 1.0015975114465003,
+              "nc_rel_rmse": 0.09602786822102279,
+              "noise_rel_rmse": 0.045118466982799435,
+              "raw_rel_rmse": 0.10601064028429828
+            },
+            "concentrated": {
+              "pred_over_h1": 0.924851700318915,
+              "rel_l1_vs_h1": 0.09049309157992445,
+              "h1_over_h0": 0.9773746048992474
+            },
+            "low_positive": {
+              "pred_over_h1": 1.0197488879070553,
+              "rel_l1_vs_h1": 0.3488330496150084,
+              "h1_over_h0": 1.018703172774494
+            },
+            "zero_cells_pred_energy_share": 0.0008844663650121717
+          },
+          "run": {
+            "status": "completed",
+            "last_step": 3000,
+            "init_sha256": "f424ba85293dbc06ea70092c9ec07c5df7e47e2a5b1cab597cd28db2eeb0a095",
+            "item_files": [
+              "g000.npz",
+              "g001.npz",
+              "g002.npz",
+              "g003.npz",
+              "g004.npz",
+              "g005.npz",
+              "g006.npz",
+              "g007.npz",
+              "g008.npz",
+              "g009.npz",
+              "g010.npz",
+              "g011.npz"
+            ],
+            "seconds": 1319.536660604179,
+            "peak_mib": 4500.8623046875,
+            "val_history": [
+              {
+                "step": 500,
+                "rel_l1_whole_single_global": [
+                  0.24758557534946518,
+                  0.4988914349976718,
+                  0.235435827995798
+                ],
+                "pred_over_target": 0.8113096613193734,
+                "pred_over_target_whole_single_global": [
+                  0.8113096613193734,
+                  0.5720016396445214,
+                  0.893930416108459
+                ],
+                "seconds": 299.5700839366764
+              },
+              {
+                "step": 1000,
+                "rel_l1_whole_single_global": [
+                  0.12859667582821702,
+                  0.1496559522972333,
+                  0.15018856720173054
+                ],
+                "pred_over_target": 0.9721638223226786,
+                "pred_over_target_whole_single_global": [
+                  0.9721638223226786,
+                  1.0078418682005523,
+                  0.9598460194224374
+                ],
+                "seconds": 598.2986414395273
+              },
+              {
+                "step": 1500,
+                "rel_l1_whole_single_global": [
+                  0.1099585152359139,
+                  0.13830415100116059,
+                  0.1309289507164408
+                ],
+                "pred_over_target": 0.9376932698043229,
+                "pred_over_target_whole_single_global": [
+                  0.9376932698043229,
+                  0.9804200760584382,
+                  0.9229418654643071
+                ],
+                "seconds": 784.5492298994213
+              },
+              {
+                "step": 2000,
+                "rel_l1_whole_single_global": [
+                  0.10252351051028089,
+                  0.1516977925259866,
+                  0.11038205264176738
+                ],
+                "pred_over_target": 0.946702388639818,
+                "pred_over_target_whole_single_global": [
+                  0.946702388639818,
+                  0.9105554976371425,
+                  0.9591820272850807
+                ],
+                "seconds": 971.458769030869
+              },
+              {
+                "step": 2500,
+                "rel_l1_whole_single_global": [
+                  0.08492622293777231,
+                  0.1271063672040323,
+                  0.09701802075042172
+                ],
+                "pred_over_target": 0.9892479496066401,
+                "pred_over_target_whole_single_global": [
+                  0.9892479496066401,
+                  0.9688064731240426,
+                  0.9963053008278844
+                ],
+                "seconds": 1134.8234365433455
+              },
+              {
+                "step": 3000,
+                "rel_l1_whole_single_global": [
+                  0.0778960793689263,
+                  0.1295242042363467,
+                  0.08810428589844042
+                ],
+                "pred_over_target": 0.9882249804705155,
+                "pred_over_target_whole_single_global": [
+                  0.9882249804705155,
+                  0.9494918670219098,
+                  1.001597514848563
+                ],
+                "seconds": 1319.5018507968634
+              }
+            ]
+          },
+          "average_field_l1": 0.2302013362526155,
+          "training_block_losses": [
+            0.36668612686917185,
+            0.08999291516374797,
+            0.060342681407928464,
+            0.049791421415284275,
+            0.046960026328451934,
+            0.044445038575213404
+          ]
+        }
+      },
+      "mis": {
+        "10202": {
+          "passed": false,
+          "checks": {
+            "completed": true,
+            "independent_error": true,
+            "scale": true,
+            "progress": false,
+            "objective_progress": true
+          },
+          "metrics": {
+            "checkpoint": "/home/nd/rest_mis127a/results/lr3/probe/runs/mis_10202",
+            "step": "final",
+            "loss_arm": "own",
+            "seed": 10202,
+            "k": 1.0,
+            "whole": {
+              "rel_l1": 0.08252169185215442,
+              "floor": 0.03313829250332918,
+              "progress_thr": 0.5165691462516646,
+              "pred_over_target": 1.0255947960953327,
+              "nc_rel_rmse": 0.0925757593587615,
+              "noise_rel_rmse": 0.038636085933707265,
+              "raw_rel_rmse": 0.10025081101570245
+            },
+            "single": {
+              "rel_l1": 0.12039562740089516,
+              "floor": 0.044402919300862716,
+              "progress_thr": 0.5222014596504314,
+              "pred_over_target": 0.9817583842649177,
+              "nc_rel_rmse": 0.15452253747118067,
+              "noise_rel_rmse": 0.05806190476239609,
+              "raw_rel_rmse": 0.16482689364498848
+            },
+            "global": {
+              "rel_l1": 0.09871232720167746,
+              "floor": 0.0392800519120056,
+              "progress_thr": 0.5196400259560028,
+              "pred_over_target": 1.0407292575851068,
+              "nc_rel_rmse": 0.10710661815475873,
+              "noise_rel_rmse": 0.045118466982799435,
+              "raw_rel_rmse": 0.1161212762179158
+            },
+            "concentrated": {
+              "pred_over_h1": 0.969070569393353,
+              "rel_l1_vs_h1": 0.07413433521929343,
+              "h1_over_h0": 0.9773746048992474
+            },
+            "low_positive": {
+              "pred_over_h1": 1.041958845140242,
+              "rel_l1_vs_h1": 0.34390832537987565,
+              "h1_over_h0": 1.018703172774494
+            },
+            "zero_cells_pred_energy_share": 0.0007353943660531977
+          },
+          "run": {
+            "status": "completed",
+            "last_step": 3000,
+            "init_sha256": "7233f28fd223f55cf5fde7fbd03ac657cb52628858989a81433553e966a0f20e",
+            "item_files": [
+              "g000.npz",
+              "g001.npz",
+              "g002.npz",
+              "g003.npz",
+              "g004.npz",
+              "g005.npz",
+              "g006.npz",
+              "g007.npz",
+              "g008.npz",
+              "g009.npz",
+              "g010.npz",
+              "g011.npz"
+            ],
+            "seconds": 2076.445442017168,
+            "peak_mib": 4500.8623046875,
+            "val_history": [
+              {
+                "step": 500,
+                "rel_l1_whole_single_global": [
+                  0.2184037080585894,
+                  0.3025462622091823,
+                  0.2393903494379168
+                ],
+                "pred_over_target": 0.852552797649269,
+                "pred_over_target_whole_single_global": [
+                  0.852552797649269,
+                  0.7910625565218232,
+                  0.873782202079499
+                ],
+                "seconds": 622.943943221122
+              },
+              {
+                "step": 1000,
+                "rel_l1_whole_single_global": [
+                  0.13829548273953224,
+                  0.1497329733756014,
+                  0.16008581691110116
+                ],
+                "pred_over_target": 0.9495649647367659,
+                "pred_over_target_whole_single_global": [
+                  0.9495649647367659,
+                  0.9777313312653008,
+                  0.9398405525338626
+                ],
+                "seconds": 1130.950043067336
+              },
+              {
+                "step": 1500,
+                "rel_l1_whole_single_global": [
+                  0.10813272410954138,
+                  0.13548783172497134,
+                  0.122332225526534
+                ],
+                "pred_over_target": 0.9444010320899157,
+                "pred_over_target_whole_single_global": [
+                  0.9444010320899157,
+                  0.9576831657211718,
+                  0.9398153810915504
+                ],
+                "seconds": 1406.6898456495255
+              },
+              {
+                "step": 2000,
+                "rel_l1_whole_single_global": [
+                  0.08966275446853396,
+                  0.13050460543439976,
+                  0.10253360578241424
+                ],
+                "pred_over_target": 0.9945223076771044,
+                "pred_over_target_whole_single_global": [
+                  0.9945223076771044,
+                  0.9958767832391718,
+                  0.9940546360865969
+                ],
+                "seconds": 1684.438370032236
+              },
+              {
+                "step": 2500,
+                "rel_l1_whole_single_global": [
+                  0.08597676299160273,
+                  0.12368213472958244,
+                  0.09888528581001348
+                ],
+                "pred_over_target": 0.9659258490344124,
+                "pred_over_target_whole_single_global": [
+                  0.9659258490344124,
+                  0.9918077741677674,
+                  0.9569900959091884
+                ],
+                "seconds": 1891.5376300401986
+              },
+              {
+                "step": 3000,
+                "rel_l1_whole_single_global": [
+                  0.08252169313825773,
+                  0.12039562588527637,
+                  0.09871232749048947
+                ],
+                "pred_over_target": 1.025594823058497,
+                "pred_over_target_whole_single_global": [
+                  1.025594823058497,
+                  0.9817584023644652,
+                  1.0407292461049509
+                ],
+                "seconds": 2076.4129113722593
+              }
+            ]
+          },
+          "average_field_l1": 0.23018286786094028,
+          "training_block_losses": [
+            0.3655856331111863,
+            0.08940960683394224,
+            0.0619200719636865,
+            0.05174813977209851,
+            0.042128348408732565,
+            0.04000432478496805
+          ]
+        },
+        "10203": {
+          "passed": true,
+          "checks": {
+            "completed": true,
+            "independent_error": true,
+            "scale": true,
+            "progress": true,
+            "objective_progress": true
+          },
+          "metrics": {
+            "checkpoint": "/home/nd/rest_mis127a/results/lr3/probe/runs/mis_10203",
+            "step": "final",
+            "loss_arm": "own",
+            "seed": 10203,
+            "k": 1.0,
+            "whole": {
+              "rel_l1": 0.07961282427681456,
+              "floor": 0.03313829250332918,
+              "progress_thr": 0.5165691462516646,
+              "pred_over_target": 0.9874060010198038,
+              "nc_rel_rmse": 0.09109321058838801,
+              "noise_rel_rmse": 0.038636085933707265,
+              "raw_rel_rmse": 0.09888545583715397
+            },
+            "single": {
+              "rel_l1": 0.12769429004724323,
+              "floor": 0.044402919300862716,
+              "progress_thr": 0.5222014596504314,
+              "pred_over_target": 0.9694186894226778,
+              "nc_rel_rmse": 0.16155252741750445,
+              "noise_rel_rmse": 0.05806190476239609,
+              "raw_rel_rmse": 0.17141300595126885
+            },
+            "global": {
+              "rel_l1": 0.09080618780665016,
+              "floor": 0.0392800519120056,
+              "progress_thr": 0.5196400259560028,
+              "pred_over_target": 0.9936160958642533,
+              "nc_rel_rmse": 0.0996884214564853,
+              "noise_rel_rmse": 0.045118466982799435,
+              "raw_rel_rmse": 0.10933081602048762
+            },
+            "concentrated": {
+              "pred_over_h1": 0.9263502784608231,
+              "rel_l1_vs_h1": 0.08820523798224107,
+              "h1_over_h0": 0.9773746048992474
+            },
+            "low_positive": {
+              "pred_over_h1": 1.0334998104625674,
+              "rel_l1_vs_h1": 0.3616241646917483,
+              "h1_over_h0": 1.018703172774494
+            },
+            "zero_cells_pred_energy_share": 0.0009367833531327802
+          },
+          "run": {
+            "status": "completed",
+            "last_step": 3000,
+            "init_sha256": "f424ba85293dbc06ea70092c9ec07c5df7e47e2a5b1cab597cd28db2eeb0a095",
+            "item_files": [
+              "g000.npz",
+              "g001.npz",
+              "g002.npz",
+              "g003.npz",
+              "g004.npz",
+              "g005.npz",
+              "g006.npz",
+              "g007.npz",
+              "g008.npz",
+              "g009.npz",
+              "g010.npz",
+              "g011.npz"
+            ],
+            "seconds": 2102.520661074668,
+            "peak_mib": 4500.8623046875,
+            "val_history": [
+              {
+                "step": 500,
+                "rel_l1_whole_single_global": [
+                  0.27800235244830557,
+                  0.38664283474653716,
+                  0.25754939636756474
+                ],
+                "pred_over_target": 0.7630645851632943,
+                "pred_over_target_whole_single_global": [
+                  0.7630645851632943,
+                  0.6423291138591288,
+                  0.8047483773818137
+                ],
+                "seconds": 189.1668417751789
+              },
+              {
+                "step": 1000,
+                "rel_l1_whole_single_global": [
+                  0.13001438092182407,
+                  0.16247014804439547,
+                  0.15098866288045315
+                ],
+                "pred_over_target": 0.9892886529078438,
+                "pred_over_target_whole_single_global": [
+                  0.9892886529078438,
+                  1.0367391036971596,
+                  0.9729064565457818
+                ],
+                "seconds": 566.9471323918551
+              },
+              {
+                "step": 1500,
+                "rel_l1_whole_single_global": [
+                  0.10466542554673647,
+                  0.1361460862709065,
+                  0.12246038807717041
+                ],
+                "pred_over_target": 0.9569153126710146,
+                "pred_over_target_whole_single_global": [
+                  0.9569153126710146,
+                  0.9627268677118348,
+                  0.9549088752925567
+                ],
+                "seconds": 962.4430261328816
+              },
+              {
+                "step": 2000,
+                "rel_l1_whole_single_global": [
+                  0.10371246710120242,
+                  0.15498554165721862,
+                  0.11072357313200247
+                ],
+                "pred_over_target": 0.9438595566815137,
+                "pred_over_target_whole_single_global": [
+                  0.9438595566815137,
+                  0.9025375530771297,
+                  0.9581258755180645
+                ],
+                "seconds": 1363.349950555712
+              },
+              {
+                "step": 2500,
+                "rel_l1_whole_single_global": [
+                  0.08479862517613797,
+                  0.13631966479606084,
+                  0.09664663300903399
+                ],
+                "pred_over_target": 1.005516613589022,
+                "pred_over_target_whole_single_global": [
+                  1.005516613589022,
+                  1.0279278489341375,
+                  0.9977791922941824
+                ],
+                "seconds": 1750.3922217786312
+              },
+              {
+                "step": 3000,
+                "rel_l1_whole_single_global": [
+                  0.07961282716138984,
+                  0.12769428786472695,
+                  0.09080618586015476
+                ],
+                "pred_over_target": 0.987405993599578,
+                "pred_over_target_whole_single_global": [
+                  0.987405993599578,
+                  0.9694186767780709,
+                  0.993616070015402
+                ],
+                "seconds": 2102.4902415797114
+              }
+            ]
+          },
+          "average_field_l1": 0.23018286786094028,
+          "training_block_losses": [
+            0.36875516176223755,
+            0.08797719003632665,
+            0.0607577494927682,
+            0.0502844839473255,
+            0.05134725080570206,
+            0.04441037336364388
+          ]
+        }
+      }
+    }
+  }
+}

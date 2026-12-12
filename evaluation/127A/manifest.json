@@ -1,0 +1,90 @@
+{
+ "batch": "WL127A: MIS Training Learnability Qualification Closure",
+ "machines": "phase A vislab70 RTX 3090 / RTX 3080 Ti; phase B LabServer69 RTX 3090 (shared)",
+ "code_commits": "WL127 implementation freeze 6e0ad0be (imported unchanged); WL127A freeze 3cd682c5, phase A result 70db7d43, Amendment 1 b442dbeb",
+ "raw_root": "LabServer69 ~/rest_mis127a/results (local copy results/mis127a, gitignored)",
+ "figure_script": "experiments/ecro_mis127a/package127a.py (presentation only); patch maps patchmaps127a.py (CPU, post hoc)",
+ "error_map_scale_M": 0.21036680042743683,
+ "error_map_display": "log, [M*1e-4, M], mean over RGB of |difference| per patch (mean over 64 bins)",
+ "copies": [
+  {
+   "file": "phaseA_qualification127a.json",
+   "source": "results/mis127a/qualification127a.json",
+   "sha256": "c46662901058a84b4ed14563817820a51f8cb6fb873d3147f99d8803d1892fb2"
+  },
+  {
+   "file": "phaseA_bmw27_ladder.json",
+   "source": "results/mis127a/bmw/ladder.json",
+   "sha256": "5e28dffd87d12647faf961fded5ce3a1880fa04601981194b0092f32f19ff716"
+  },
+  {
+   "file": "phaseA_lr3_ladder.json",
+   "source": "results/mis127a/lr3/ladder.json",
+   "sha256": "df62aab1f726b8ae16231fbb2bf0ebad0965acdd1e2b35c06708d3d56d1675d1"
+  },
+  {
+   "file": "phaseA_bmw27_own.json",
+   "source": "results/mis127a/bmw/own.json",
+   "sha256": "5fe53592a23ff3569c3a80ca85c6af8bbad2d63b56cf9cc25c5598bccda45226"
+  },
+  {
+   "file": "phaseA_lr3_own.json",
+   "source": "results/mis127a/lr3/own.json",
+   "sha256": "24309f928abe9727dd7ccfb58d2c5032263f41053deaa1279535e94f827bca4b"
+  },
+  {
+   "file": "phaseB_training_gate.json",
+   "source": "results/mis127a/phaseB/training_gate.json",
+   "sha256": "4a98d301f458e01a62225a643ef926f830d03027054f8614755666d3f3c818dc"
+  },
+  {
+   "file": "phaseB_decision.json",
+   "source": "results/mis127a/phaseB/decision.json",
+   "sha256": "6dd12391761f145bb199727b5a7e33d2f0ccfa994b4c231c56c06072e4b5449f"
+  },
+  {
+   "file": "phaseB_progress.log",
+   "source": "results/mis127a/phaseB/progress.log",
+   "sha256": "f43264307a953d541a8483225f3c78a2f6c96ad1536fc794d6c9f06ca78a7404"
+  },
+  {
+   "file": "placement.log",
+   "source": "results/mis127a/phaseB/logs/placement.log",
+   "sha256": "314f66efe0d4e502ae86a6b9a68059890304cf607a8d04f60445632e8a49d1e1"
+  },
+  {
+   "file": "protocol127a.json",
+   "source": "experiments/ecro_mis127a/protocol127a.json",
+   "sha256": "7a1543c3637eb0e27ea5ee7cc769c707b77ac81518f74013190c7f72ab0d7e86"
+  }
+ ],
+ "figures": [
+  {
+   "file": "bmw27_evaluation_predictor_split_half_error_vs_budget.png",
+   "sha256": "0d48d5c05a3858b1aa2b45c5e17ca64918691453ac888bf3678f781c9afa9628"
+  },
+  {
+   "file": "bmw27_and_lr3_training_prediction_scale_per_step_nee_vs_mis.png",
+   "sha256": "b28ec8fb5c2f4fa861adce2f69144d4329dc4c63b114799883f642e61429d619"
+  },
+  {
+   "file": "bmw27_first_200_steps_collapse_dynamics_nee_vs_mis.png",
+   "sha256": "5715c629acc1c77cdc05279ca5c0cc563b3ad6ed1cb850dfce8737c15b219536"
+  },
+  {
+   "file": "lr3_validation_error_per_checkpoint_nee_vs_mis.png",
+   "sha256": "0bed228b2891a20e16bb70165c49edc9c90e829f19218cd956bc41c343b65f9c"
+  },
+  {
+   "file": "bmw27_validation_patch_energy_target_vs_nee_and_mis_trained.png",
+   "sha256": "958ac3ec4d408fac79182cc2e9cfdcc132f84302c2ba42960bb1805f69813ad7"
+  },
+  {
+   "file": "lr3_validation_patch_energy_target_vs_nee_and_mis_trained.png",
+   "sha256": "c2618ce868398f3438dce717c80a56fe3c96471698c33723a17ce82dd365fdaf"
+  }
+ ],
+ "note": "Presentation only; no decision reads this folder.",
+ "index_html_sha256": "92d4395caf3201e978b97404b9fbeef5883b591a90996ee83388b63107451335",
+ "index_pdf_sha256": "7af1383833e183d8c8544aaf7a1e1ec76effa1872cd76e463f80cb1298c8a2bd"
+}

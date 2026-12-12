@@ -1,0 +1,516 @@
+{
+  "scene": "lr3",
+  "fixture": "ce169caf25d529816104b8c6197a71a3d1f32f3ea3d915fb73d4a83058ff6934",
+  "chunk": 512,
+  "tiers": [
+    512,
+    2048,
+    4096
+  ],
+  "cap": 0.35,
+  "panels": {
+    "0": {
+      "final_tier": 512,
+      "tiers": {
+        "512": {
+          "split_rel_l1": {
+            "whole": 0.06818521169229676,
+            "single": 0.08813721698205504,
+            "global": 0.08137569705667733
+          },
+          "symmetric_rel_l1": {
+            "whole": 0.06819460528206477,
+            "single": 0.08814438622184229,
+            "global": 0.0813884566027875
+          },
+          "signed_energy_difference": {
+            "whole": -0.0002754936326458156,
+            "single": -0.0001626703660787135,
+            "global": -0.00031354682574832377
+          },
+          "zero_slot_fraction": [
+            0.38610910404624277,
+            0.3862935832000984
+          ],
+          "zero_both_fraction": 0.38025573422703235,
+          "no_accepted_fraction": [
+            0.0,
+            0.0
+          ],
+          "support_jaccard": 0.9808127005782856,
+          "top_0p1pct_slot_share": [
+            0.006182167322307104,
+            0.006178324315701366
+          ],
+          "top_1pct_patch_share": [
+            0.0481940270160824,
+            0.04817912869408184
+          ],
+          "max_sample_share": [
+            6.854250994759441e-06,
+            7.98094244119902e-06
+          ],
+          "accepted": [
+            262430234,
+            262432715
+          ],
+          "proposals_per_half": 266436608,
+          "seconds": [
+            31.12447552755475,
+            31.243890527635813
+          ]
+        }
+      },
+      "seeds": {
+        "half0": [
+          1278100100
+        ],
+        "half1": [
+          1278100101
+        ]
+      },
+      "chunk_sha256": {
+        "half0": [
+          "4431e298ea1b019b53f552a0dd322efbeb5009111a61950620f80c38613c67d2"
+        ],
+        "half1": [
+          "22ce58391de86c02415d971d1b60da3dd64638ec5606a98d927ee2a1ddcb3ba9"
+        ]
+      },
+      "zero_classes_final": {
+        "no_accepted_sample_fraction": 0.0,
+        "zero_in_both_halves_at_final_fraction": 0.38025573422703235,
+        "zero_at_512_positive_at_final_fraction": 0.005853369819210429,
+        "zero_at_512_positive_at_final_energy_share": 1.4616446810155174e-05,
+        "note": "zero in both halves at the final tier is unresolved, not inferred physically zero"
+      },
+      "qualified_whole": true,
+      "component_label": {
+        "whole": "qualified",
+        "single": "qualified",
+        "global": "qualified"
+      }
+    },
+    "5": {
+      "final_tier": 512,
+      "tiers": {
+        "512": {
+          "split_rel_l1": {
+            "whole": 0.06600580872913014,
+            "single": 0.08781097078496451,
+            "global": 0.07850151375576263
+          },
+          "symmetric_rel_l1": {
+            "whole": 0.06599821058547256,
+            "single": 0.0877909961581569,
+            "global": 0.07849549880459525
+          },
+          "signed_energy_difference": {
+            "whole": 0.00023025302020108086,
+            "single": 0.0004550495536384147,
+            "global": 0.00015325595120677392
+          },
+          "zero_slot_fraction": [
+            0.38681435247817,
+            0.38719099741729185
+          ],
+          "zero_both_fraction": 0.38089948960767434,
+          "no_accepted_fraction": [
+            0.0,
+            0.0
+          ],
+          "support_jaccard": 0.9802837011515659,
+          "top_0p1pct_slot_share": [
+            0.005347948662480036,
+            0.0053434999844541265
+          ],
+          "top_1pct_patch_share": [
+            0.04692660663539276,
+            0.04691969589599249
+          ],
+          "max_sample_share": [
+            3.1459484361614633e-06,
+            2.889342024466568e-06
+          ],
+          "accepted": [
+            262432487,
+            262436369
+          ],
+          "proposals_per_half": 266436608,
+          "seconds": [
+            31.067127792164683,
+            31.025004552677274
+          ]
+        }
+      },
+      "seeds": {
+        "half0": [
+          1278105100
+        ],
+        "half1": [
+          1278105101
+        ]
+      },
+      "chunk_sha256": {
+        "half0": [
+          "d829b85b06e79960c8f7176856429730bfbaacbaaf65159bea6d9ccacbe7b2db"
+        ],
+        "half1": [
+          "15f4781e3b32f1014aa8b87152560bcf8ed3a6741238bc3d5f229e98f7c960e1"
+        ]
+      },
+      "zero_classes_final": {
+        "no_accepted_sample_fraction": 0.0,
+        "zero_in_both_halves_at_final_fraction": 0.38089948960767434,
+        "zero_at_512_positive_at_final_fraction": 0.005914862870495634,
+        "zero_at_512_positive_at_final_energy_share": 1.3794772482651212e-05,
+        "note": "zero in both halves at the final tier is unresolved, not inferred physically zero"
+      },
+      "qualified_whole": true,
+      "component_label": {
+        "whole": "qualified",
+        "single": "qualified",
+        "global": "qualified"
+      }
+    },
+    "12": {
+      "final_tier": 512,
+      "tiers": {
+        "512": {
+          "split_rel_l1": {
+            "whole": 0.05878719000356318,
+            "single": 0.07404949018811188,
+            "global": 0.0698870796694544
+          },
+          "symmetric_rel_l1": {
+            "whole": 0.05878629854059307,
+            "single": 0.07406083692062174,
+            "global": 0.06988201934308963
+          },
+          "signed_energy_difference": {
+            "whole": 3.0328936920278934e-05,
+            "single": -0.0003064165348822761,
+            "global": 0.00014482484657288785
+          },
+          "zero_slot_fraction": [
+            0.38570555589718364,
+            0.38524051469683923
+          ],
+          "zero_both_fraction": 0.37944671627106136,
+          "no_accepted_fraction": [
+            0.0,
+            0.0
+          ],
+          "support_jaccard": 0.9805775936282616,
+          "top_0p1pct_slot_share": [
+            0.004774268376912687,
+            0.004773873133063423
+          ],
+          "top_1pct_patch_share": [
+            0.04124001388187367,
+            0.04124933963977823
+          ],
+          "max_sample_share": [
+            4.089809519044467e-06,
+            4.152621793263195e-06
+          ],
+          "accepted": [
+            262433896,
+            262427774
+          ],
+          "proposals_per_half": 266436608,
+          "seconds": [
+            41.88731609703973,
+            41.747761905018706
+          ]
+        }
+      },
+      "seeds": {
+        "half0": [
+          1281800120
+        ],
+        "half1": [
+          1281800121
+        ]
+      },
+      "chunk_sha256": {
+        "half0": [
+          "ae65d0ec63aa6b2e536c78ab909a40cebe0c343da5ea50405d8a1e3a7e252707"
+        ],
+        "half1": [
+          "9375118556e4d5d31c7437b8e089f9c0be2a163823051159f2d3dc054cdf2ba5"
+        ]
+      },
+      "zero_classes_final": {
+        "no_accepted_sample_fraction": 0.0,
+        "zero_in_both_halves_at_final_fraction": 0.37944671627106136,
+        "zero_at_512_positive_at_final_fraction": 0.006258839626122248,
+        "zero_at_512_positive_at_final_energy_share": 1.6425823167348893e-05,
+        "note": "zero in both halves at the final tier is unresolved, not inferred physically zero"
+      },
+      "qualified_whole": true,
+      "component_label": {
+        "whole": "qualified",
+        "single": "qualified",
+        "global": "qualified"
+      }
+    },
+    "13": {
+      "final_tier": 512,
+      "tiers": {
+        "512": {
+          "split_rel_l1": {
+            "whole": 0.07403755203070997,
+            "single": 0.10623274193798578,
+            "global": 0.08646131433265869
+          },
+          "symmetric_rel_l1": {
+            "whole": 0.07402483922207861,
+            "single": 0.1061888967598283,
+            "global": 0.0864537916008264
+          },
+          "signed_energy_difference": {
+            "whole": 0.00034347413016919446,
+            "single": 0.0008257959070173226,
+            "global": 0.00017402896259337232
+          },
+          "zero_slot_fraction": [
+            0.38508486041077356,
+            0.38525012298610256
+          ],
+          "zero_both_fraction": 0.3791988224080679,
+          "no_accepted_fraction": [
+            0.0,
+            0.0
+          ],
+          "support_jaccard": 0.9807710761325471,
+          "top_0p1pct_slot_share": [
+            0.004862582150127509,
+            0.004875274703349622
+          ],
+          "top_1pct_patch_share": [
+            0.04136063808578879,
+            0.04131086164735876
+          ],
+          "max_sample_share": [
+            2.9597698219888065e-06,
+            3.510407917972492e-06
+          ],
+          "accepted": [
+            262437882,
+            262432023
+          ],
+          "proposals_per_half": 266436608,
+          "seconds": [
+            42.81510601303307,
+            40.723315674986225
+          ]
+        }
+      },
+      "seeds": {
+        "half0": [
+          1281800130
+        ],
+        "half1": [
+          1281800131
+        ]
+      },
+      "chunk_sha256": {
+        "half0": [
+          "6ff7ed4737c40c87ad8c67998ac250f2ac6dd4b6bd7e4cbc144a39f1b17e415b"
+        ],
+        "half1": [
+          "c4ffc4e8cc196f479a800d9652705e1a0991c23ed5c8f15c15878ab8a3f1465b"
+        ]
+      },
+      "zero_classes_final": {
+        "no_accepted_sample_fraction": 0.0,
+        "zero_in_both_halves_at_final_fraction": 0.3791988224080679,
+        "zero_at_512_positive_at_final_fraction": 0.005886038002705694,
+        "zero_at_512_positive_at_final_energy_share": 1.5556839321819336e-05,
+        "note": "zero in both halves at the final tier is unresolved, not inferred physically zero"
+      },
+      "qualified_whole": true,
+      "component_label": {
+        "whole": "qualified",
+        "single": "qualified",
+        "global": "qualified"
+      }
+    },
+    "14": {
+      "final_tier": 512,
+      "tiers": {
+        "512": {
+          "split_rel_l1": {
+            "whole": 0.06565137397494836,
+            "single": 0.08477001890115009,
+            "global": 0.078606669580604
+          },
+          "symmetric_rel_l1": {
+            "whole": 0.06564595470962924,
+            "single": 0.08474228305360043,
+            "global": 0.07860668893407821
+          },
+          "signed_energy_difference": {
+            "whole": 0.00016510584218308314,
+            "single": 0.0006545928797342265,
+            "global": -4.924129099533472e-07
+          },
+          "zero_slot_fraction": [
+            0.3862378551223712,
+            0.3859169382609765
+          ],
+          "zero_both_fraction": 0.3799905454433649,
+          "no_accepted_fraction": [
+            0.0,
+            0.0
+          ],
+          "support_jaccard": 0.9803652953884014,
+          "top_0p1pct_slot_share": [
+            0.005586253119697798,
+            0.005578523882506408
+          ],
+          "top_1pct_patch_share": [
+            0.04709493634155768,
+            0.04702928838087375
+          ],
+          "max_sample_share": [
+            3.5340155164566697e-06,
+            3.341659082667385e-06
+          ],
+          "accepted": [
+            262437452,
+            262433886
+          ],
+          "proposals_per_half": 266436608,
+          "seconds": [
+            40.697732928034384,
+            40.775767871004064
+          ]
+        }
+      },
+      "seeds": {
+        "half0": [
+          1281800140
+        ],
+        "half1": [
+          1281800141
+        ]
+      },
+      "chunk_sha256": {
+        "half0": [
+          "1e39fbc16675341f3c02af9439c59c05fefdec7976e732080976a63cd9039268"
+        ],
+        "half1": [
+          "d5b8665b07e7b32150322e4dc3852951cfbc8e34566ebb3eb2654712ab96800a"
+        ]
+      },
+      "zero_classes_final": {
+        "no_accepted_sample_fraction": 0.0,
+        "zero_in_both_halves_at_final_fraction": 0.3799905454433649,
+        "zero_at_512_positive_at_final_fraction": 0.006247309679006273,
+        "zero_at_512_positive_at_final_energy_share": 1.7572420440129513e-05,
+        "note": "zero in both halves at the final tier is unresolved, not inferred physically zero"
+      },
+      "qualified_whole": true,
+      "component_label": {
+        "whole": "qualified",
+        "single": "qualified",
+        "global": "qualified"
+      }
+    },
+    "15": {
+      "final_tier": 512,
+      "tiers": {
+        "512": {
+          "split_rel_l1": {
+            "whole": 0.06786598634130478,
+            "single": 0.09242104333348489,
+            "global": 0.0807928625245733
+          },
+          "symmetric_rel_l1": {
+            "whole": 0.0678631060589651,
+            "single": 0.09240727560836656,
+            "global": 0.08079248142526443
+          },
+          "signed_energy_difference": {
+            "whole": 8.488507252146549e-05,
+            "single": 0.00029797924519882,
+            "global": 9.434029061492047e-06
+          },
+          "zero_slot_fraction": [
+            0.3871852324437339,
+            0.3871833107858812
+          ],
+          "zero_both_fraction": 0.3807899551100726,
+          "no_accepted_fraction": [
+            0.0,
+            0.0
+          ],
+          "support_jaccard": 0.979346857960382,
+          "top_0p1pct_slot_share": [
+            0.005286531973440668,
+            0.0052687254165741685
+          ],
+          "top_1pct_patch_share": [
+            0.0442699314573959,
+            0.044276436623478216
+          ],
+          "max_sample_share": [
+            8.984399528353146e-07,
+            1.408326971471093e-06
+          ],
+          "accepted": [
+            262432080,
+            262432922
+          ],
+          "proposals_per_half": 266436608,
+          "seconds": [
+            42.83643308200408,
+            42.95661699899938
+          ]
+        }
+      },
+      "seeds": {
+        "half0": [
+          1281800150
+        ],
+        "half1": [
+          1281800151
+        ]
+      },
+      "chunk_sha256": {
+        "half0": [
+          "2630d481c8ce6d40291aac51c7d4c84cd00e2d98d0445ff1b5df2534a322ff23"
+        ],
+        "half1": [
+          "5709a6960ca05742ee788d95fa356c53c8dd7e987326b805d5cfb69ab8d65aac"
+        ]
+      },
+      "zero_classes_final": {
+        "no_accepted_sample_fraction": 0.0,
+        "zero_in_both_halves_at_final_fraction": 0.3807899551100726,
+        "zero_at_512_positive_at_final_fraction": 0.006395277333661296,
+        "zero_at_512_positive_at_final_energy_share": 1.859152857038167e-05,
+        "note": "zero in both halves at the final tier is unresolved, not inferred physically zero"
+      },
+      "qualified_whole": true,
+      "component_label": {
+        "whole": "qualified",
+        "single": "qualified",
+        "global": "qualified"
+      }
+    }
+  },
+  "predictor": "PREDICTOR_QUALIFIED",
+  "validation": "VALIDATION_QUALIFIED",
+  "final_tier": {
+    "0": 512,
+    "5": 512,
+    "12": 512,
+    "13": 512,
+    "14": 512,
+    "15": 512
+  },
+  "workers": 3
+}

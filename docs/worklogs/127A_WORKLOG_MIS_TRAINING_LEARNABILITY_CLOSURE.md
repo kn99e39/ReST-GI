@@ -1,4 +1,4 @@
-# Worklog — WL127A MIS training learnability qualification closure (2026-12-12 – )
+# Worklog — WL127A MIS training learnability qualification closure (2026-12-12 – 2026-12-13)
 
 `ecro_lr3_adapter` · vislab70 (RTX 3090, host GPU 0; RTX 3080 Ti, host GPU 1, by the sharing rule) in the `run70a.sh` container · suffix continuation of WL127
 
@@ -249,3 +249,234 @@ Both scenes are labelled **resolved**, because the predictor qualified.
 - BMW27 training is not bitwise across machines (WL127 setup check). Phase-B numbers are therefore LabServer69 numbers, and they are not compared with any vislab70 training.
 
 **If the job runs out of memory** on the shared GPU, it is relaunched: datasets skip existing files and training resumes from checkpoints. Any relaunch is recorded in `results/logs/placement.log`.
+
+## Phase B execution (2026-12-13, LabServer69)
+
+**Launch.** The unchanged `chain70a.sh B` started at 2026-12-12 15:58:15 UTC (00:58 KST) on the LabServer69 host under Amendment 1.
+- The probe datasets took 12.6 min (BMW27) and 5.2 min (LR3).
+- The two scene queues then trained concurrently on the one 3090, in the frozen order: per seed, A0 then A1.
+
+**Out-of-memory failure and relaunch (execution only).**
+- At 03:07:53 KST, `bmw_probe_mis_10203` (the last BMW27 probe) died before its first step with `torch.cuda.OutOfMemoryError` (624 MiB requested).
+  - At that moment the TransGI session's jobs held ~17.5 GB of the shared card. The LR3 trainer was also running.
+  - The LR3 queue finished at 03:47:44 KST, and then the chain ended with `FAILED:1`.
+  - The failed run had written no checkpoint and no step record.
+- The relaunch followed the Amendment 1 rule.
+  - The wrapper `relaunch69_oom.sh` (repository copy `experiments/ecro_mis127a/relaunch69_oom.sh`, sha256 `e8f00517…`) was deployed outside the frozen tree as `~/rest_mis127a/relaunch69_oom.sh`.
+  - It waits until the GPU has at least 14,500 MiB free, then runs the unchanged `chain70a.sh B`.
+  - It retries only when a training or evaluation log written during the attempt ends in an out-of-memory error; any other failure ends it.
+  - It changes nothing the chain computes. Its notes are in `results/logs/placement.log`.
+- **GPU coordination.** The TransGI session could not free 14.5 GB before its data generation ended. It offered to hold its admissions at that point until our trainer had run for 3 minutes; this was accepted, because all 12 BMW27 items occur in a trainer's first 12 steps, so the peak memory is reached within that time. In the event, TransGI stopped that generation early at 04:51 KST.
+- **Relaunch.** The relaunch started at 04:51:45 KST with 18,739 MiB free.
+  - The dataset stages found every file present (34 s and 9 s).
+  - The seven finished runs were skipped through their `result.json`.
+  - `bmw_probe_mis_10203` started from step 0 at 04:52:28 KST. It held 13,464 MiB and ran alone at ~0.6 s / step.
+- **Completion.** The chain ended at 05:02:02 KST with `DONE:FULL_TRAINING_INELIGIBLE phase=B gpu=69`. The TransGI session was told that the card was free.
+- **Scientific impact.** None. A0 and A1 of each pair trained on the same machine with the frozen inputs. The restarted run began from the frozen initialisation and item order: its `init_sha256` `30a8ec2a…` equals that of its A0 pair.
+
+## Phase B result (2026-12-13)
+
+**Decision** (`results/decision.json`): stage `short probes`, outcome **FULL_TRAINING_INELIGIBLE**; `training_gate.json` `passed: false`. Phase C (full datasets, full training, held-out render) is not run.
+
+### Continuation gate, every clause (frozen WL127 rule)
+
+| Scene | Arm | Seed | Status (last step) | Completed 3,000 | Independent error < 0.95 and < average field | Scale in [0.1, 2] | Progress 2,000 → 3,000 ≥ 0.02 | Objective progress | Run |
+|---|---|---|---|---|---|---|---|---|---|
+| BMW27 | A0 NEE | 10202 | STOP_DEAD_1000 (1,079) | FAIL | FAIL | FAIL | FAIL | pass | FAIL |
+| BMW27 | A0 NEE | 10203 | STOP_DEAD_1000 (1,077) | FAIL | FAIL | FAIL | FAIL | pass | FAIL |
+| BMW27 | A1 MIS | 10202 | STOP_DEAD_1000 (1,079) | FAIL | FAIL | FAIL | FAIL | pass | FAIL |
+| BMW27 | A1 MIS | 10203 | STOP_DEAD_1000 (1,077) | FAIL | FAIL | FAIL | FAIL | pass | FAIL |
+| LR3 | A0 NEE | 10202 | completed (3,000) | pass | pass | pass | FAIL (+0.0070) | pass | FAIL |
+| LR3 | A0 NEE | 10203 | completed (3,000) | pass | pass | pass | pass (−0.0247) | pass | PASS |
+| LR3 | A1 MIS | 10202 | completed (3,000) | pass | pass | pass | FAIL (−0.0071) | pass | FAIL |
+| LR3 | A1 MIS | 10203 | completed (3,000) | pass | pass | pass | pass (−0.0241) | pass | PASS |
+
+- **Progress values.** The bracketed value is the change in whole validation relative L1 from step 2,000 to step 3,000; the clause needs a drop of at least 0.02.
+- **Objective progress on BMW27.** The clause passes on BMW27 only because the training loss of a dead model stays flat.
+- **LR3 non-regression** (frozen definition): passed for both seeds. Both A0 seeds are viable. A1 − A0 whole relative L1 is −0.0127 (seed 10202) and +0.0017 (seed 10203).
+- **Why the gate fails.** The gate needs every A1 seed of both scenes to pass. It fails on BMW27 A1 (both seeds) and on LR3 A1 seed 10202.
+
+### Independent validation metrics (final checkpoints; validation = the qualified phase-A predictor halves × the frozen scale, identical for both arms)
+
+| Scene | Arm | Seed | Relative L1 whole / Single / Global | Pred / target (whole) | Noise-corrected relative RMS (whole) |
+|---|---|---|---|---|---|
+| BMW27 | A0 NEE | 10202 | 1.0000 / 1.0000 / 1.0000 | 1.4e-8 | 1.000 |
+| BMW27 | A0 NEE | 10203 | 1.0000 / 1.0000 / 1.0000 | 1.9e-9 | 1.000 |
+| BMW27 | A1 MIS | 10202 | 1.0000 / 1.0000 / 1.0000 | 1.8e-8 | 1.000 |
+| BMW27 | A1 MIS | 10203 | 1.0000 / 1.0000 / 1.0000 | 4.2e-10 | 1.000 |
+| LR3 | A0 NEE | 10202 | 0.0952 / 0.1298 / 0.1104 | 1.02 | 0.104 |
+| LR3 | A0 NEE | 10203 | 0.0779 / 0.1295 / 0.0881 | 0.988 | 0.089 |
+| LR3 | A1 MIS | 10202 | 0.0825 / 0.1204 / 0.0987 | 1.03 | 0.093 |
+| LR3 | A1 MIS | 10203 | 0.0796 / 0.1277 / 0.0908 | 0.987 | 0.091 |
+
+**Reference levels.**
+- **Zero output** scores 1.000 in every component.
+- **Average-field baseline** (whole relative L1): BMW27 1.446 (A0 items) / 1.474 (A1 items); LR3 0.230.
+- **Half-difference level** of the validation target (whole), which is the noise of the comparison, not a floor of the prediction: BMW27 0.119, LR3 0.033.
+- **BMW27 vs those levels.** Every BMW27 model sits at the zero-output score, far above the half-difference level. The evaluation precision therefore does not limit this comparison.
+
+### Training trajectories (per-step log of the unchanged trainer; Measurement)
+
+**BMW27, all four runs.**
+- **Steps 1–50.** At step 1 the prediction on the training item is 80–87× the target, with γ* 3.2–4.2e-4, a pre-clip gradient norm of 1.7–3.3e4 and OWN losses of ~1.9–3.4e4. The learning rate warms up from 2e-6 (1e-4 at step 50, 2e-4 at step 100, 1e-3 at step 500), and through step 50 the output stays 45–88× too bright.
+- **Steps 74–79.** The output falls through 1 at steps 74–77, and its last step at or above 0.05 is step 77 or 79.
+- **Step 100.** The output is (6.6–9.2)e-7 of the target, and the gradient norm is (3–7)e-5.
+  - Head c: 59–64 % of outputs below 1e-6; head a: 32–53 %; heads Q and P: 34–60 %.
+  - γ* (the loss-optimal scale of the current output) is 2.6e3–7.5e3.
+- **To the stop.** The output stays dead and is never above 0.0115 after step 100. The transient peaks of 0.007–0.012 come at steps 800–860. At the last logged step (1,075), heads c and a have 81–98 % and 51–99 % of outputs below 1e-6.
+- **Stop.** The frozen dead rule stops every run after 1,000 consecutive dead steps, at step 1,077 or 1,079.
+- **Validation.** At steps 500 and 1,000 the validation scores are 1.0000 in all three components.
+
+**A0 vs A1 on BMW27.** The two estimator arms of one seed follow the same path:
+- step of crossing 1: 77 / 77 (seed 10202) and 74 / 74 (seed 10203);
+- pred / target at step 75: 1.69 / 1.64 and 0.416 / 0.408;
+- dead shares at step 1,000: within 0.02.
+
+**LR3, all four runs.**
+- At step 1 the output is 0.65–0.81× the target (γ* 0.17–0.19).
+- At the same point of the warm-up it dips below 0.05 for 7–12 logged steps (steps 70–81; minimum 0.027–0.037).
+- It recovers to 0.87–0.90 by step 500 and ends at 0.955–0.988.
+- No head saturates: at step 3,000, at most 8 % of head a and 17 % of head P outputs are below 1e-6.
+- The A0 and A1 trajectories of one seed agree within 0.02 % in prediction scale through step 100 and then diverge: per-step training-item values differ by up to 0.55, and the final whole validation error differs by ≤ 0.013.
+
+**CPU re-evaluation (post hoc illustration).** `patchmaps127a.py` re-evaluated every final checkpoint on the CPU and reproduces the independent pred / target values: LR3 1.024 / 0.988 / 1.026 / 0.987; BMW27 1.4e-8 / 1.9e-9 / 1.8e-8 / 4.2e-10.
+
+### Cost (Measurement; LabServer69 RTX 3090 shared with the TransGI session and with the other scene's trainer, so contended)
+
+| Item | BMW27 | LR3 |
+|---|---|---|
+| Probe dataset build (both arms, 12 train + 4 validation items each) | 12.6 min | 5.2 min |
+| Probe dataset size on disk, per arm | 2.6 GB | 1.1 GB |
+| Training time per run, contended | 1,318–3,344 s; 558 s alone (mis_10203 after the relaunch) | 1,320–3,574 s |
+| Peak allocated GPU memory | 12,826 MiB | 4,501 MiB |
+| Run directories (checkpoints, logs) | 156 MB | 289 MB |
+
+- **Phase A cost.** Predictor generation is reported in the phase-A section above. A 4,096-proposal BMW27 half took ~2,000 s of summed chunk time.
+- **Total.** The WL127A results directory on LabServer69 holds 14 GB.
+- **Inference.** Inference cost was not measured; no render was run.
+
+## Reviewer package (evaluation/127A)
+
+- **Builder.** `experiments/ecro_mis127a/package127a.py` (presentation only, written after the decision) builds `evaluation/127A/`. It produces `index.html` and its PDF, six figures, copies of the decision and gate files, the protocol and the placement log, and `manifest.json` with the sha256 of every file.
+- **Patch maps.** These come from `patchmaps127a.py`, run on the LabServer69 CPU after the decision. They are not evidence. Each map is a patch-centre splat of one validation light's per-patch outgoing energy for the target, the NEE- and MIS-trained models (seed 10202), and the whole / Single / Global error.
+  - The error panels share one absolute scale M = 0.210 (table units, log display over [M·1e-4, M]).
+  - Both BMW27 models are black, so the error equals the target.
+- **No camera render.** Rendered utility is gated behind phase C, which the frozen gate did not authorise.
+
+## FINAL REPORT
+
+### Implementation Fact
+
+- **Evaluation precision (the only change in the evaluation).** The independent predictor was extended from WL127's 2 × 512 to 2 × 4,096 Balance MIS proposals per slot on BMW27. It uses accepted-count-weighted pooling of disjoint 512-proposal chunks with a new seed block. LR3 stayed at 512.
+- **Execution changes.**
+  - Phase A ran on vislab70 in a container: 12 chunk files on the 3090, then all others on the 3080 Ti.
+  - Phase B ran on the LabServer69 host (Amendment 1, execution only), with one out-of-memory relaunch.
+  - Cross-device chunks are pooled as they are, as frozen.
+- **Preserved WL127 contracts.**
+  - Fixtures, estimators and the event decomposition.
+  - The generator (ECRO BASE, 735,664 parameters), the OWN loss, the optimizer and its schedule.
+  - Seeds 10202 / 10203, initialisation (equal `init_sha256` across arms), item order and items.
+  - The dead rule, the continuation gate (with the WL127 viable-A0 definition), the full plan and the render code.
+  - The frozen `ecro_mis127` files are imported unchanged and checked against `FREEZE_6e0ad0be.sha256`.
+- **Training targets.** Unchanged: 64 proposals per slot with the frozen WL127 seeds. Only the validation items take the qualified predictor halves, the same for both arms.
+
+### Measurement
+
+- **Predictor convergence and precision (phase A).**
+  - BMW27 whole-table split-half at 4,096: 0.303 / 0.210 on the pilot panels and 0.208–0.293 on validation panels 12–15. PREDICTOR_ and VALIDATION_QUALIFIED.
+  - Single Flight is qualified on every panel.
+  - Global is above the cap on panels 0, 5, 12 and 13 (0.35–0.45) and labelled unresolved.
+  - The whole split-half falls by ×0.48–0.54 from 512 to 4,096 (N^-1/2 predicts ×0.35).
+  - LR3 qualified at 512 (0.059–0.074).
+- **OWN scale diagnostics (phase A).** Against the qualified predictor, BMW27 has γ* 0.124–0.182 (NEE) and 0.135–0.182 (MIS). loss(1) / loss(0) is 3.30–6.48 (NEE) and 3.26–4.92 (MIS). With the independent denominator, γ* is 0.67–2.28 and the loss ratio 0.93–1.00. LR3 has γ* ≈ 0.995 and a loss ratio of 0.05.
+- **Matched learning trajectories.** On BMW27, all four runs collapse at steps 74–79 and are stopped at steps 1,077–1,079 (STOP_DEAD_1000), with A0 and A1 following the same path per seed. LR3 trains in all four runs. Numbers are in the phase-B trajectory section.
+- **Independent validation.**
+  - BMW27: 1.000 in every component for every run, with pred / target ≤ 1.8e-8.
+  - LR3: whole 0.078–0.095, Single Flight 0.120–0.130, Global 0.088–0.110; pred / target 0.987–1.03.
+  - Against the baselines: LR3 is below zero output (1.000) and below the average field (0.230). On BMW27 the average-field baseline (1.45–1.47) is worse than zero output.
+- **Continuation gate.** FAILED (FULL_TRAINING_INELIGIBLE). The failed clauses:
+  - BMW27, both arms and seeds: completed, independent error, scale and progress.
+  - LR3 seed 10202, both arms: progress. A1 −0.0071 and A0 +0.0070, against −0.02 required.
+  - LR3 non-regression passed.
+- **Rendered utility.** NOT_RUN (gated).
+- **Resource costs.** See the cost table above. BMW27 probe training peaks at 12.8 GB, and all timings are contended.
+
+### Observation
+
+- **Collapse.** Every BMW27 run collapsed to a near-zero output (≤ 1e-6 of the target by step 100) during the learning-rate warm-up. Its output heads stayed saturated: 81–98 % of head c's outputs were below 1e-6 at the last logged step. Small transient excursions (≤ 0.012) did not lead to recovery. There was no recovery and no persistent partial suppression.
+- **Seeds.** The two seeds differ in detail but not in outcome. Seed 10203 crosses 1 three steps earlier, and at step 100 it has saturated more of head a (53 vs 32 %) and less of head c (59 vs 64 %).
+- **Transport learning.** None on BMW27 in either component. On LR3 both components are learned in all four runs (Single Flight 0.12–0.13, Global 0.09–0.11).
+- **A0 vs A1.** No difference on BMW27. On LR3 the differences are small, within ±0.013 whole relative L1.
+- **Qualitative structure** (patch maps, post hoc). The LR3 models reproduce the target's spatial structure, with the largest errors at bright direct-lit patches. The BMW27 models output nothing.
+
+### Interpretation (labelled; evidence from two scenes, two seeds, 3,000-step probes)
+
+- **Does MIS reduce the statistical conditions associated with the OWN collapse?** Only partly.
+  - At 64 proposals, MIS lowers the second moment and extreme-sample variance of the BMW27 targets by 3–11× (WL127). It does not lower the L1 noise, the zero support or the slot concentration.
+  - With a qualified predictor, the OWN optimum stays far below 1 in both arms (γ* ~0.15). MIS narrows the upper range of loss(1) / loss(0) (4.9 vs 6.5) but does not remove the scale suppression.
+- **Does MIS improve training stability?** Not at this budget and recipe. Both arms collapse at the same steps with indistinguishable dynamics.
+- **Does stability translate into learnability?** Not testable on BMW27, because there was no stable run.
+- **Isolation of MIS.**
+  - The comparison isolates the estimator. Initialisation, item order, items, scales, emitter panels and validation items are matched, and only the target estimator differs.
+  - Evaluation precision is qualified, so the BMW27 result is not an evaluation-precision artefact.
+  - The emitter distribution is the same area-emitter panels in both arms. Historical point-light results remain descriptive and are not matched.
+- **Mechanism (descriptive, not attributed).** The BMW27 collapse begins from an initial output 80–87× too bright and ends in softplus saturation once the OWN gradient has driven the scale down by about 8 decades within ~50 warm-up steps. LR3 starts at 0.65–0.81× and shows a brief dip at the same point but recovers. This is consistent with the collapse being set by the initial scale mismatch together with the OWN / optimizer dynamics, rather than by the target estimator's variance. No experiment here varied initialisation, scale unit or learning-rate schedule, so this is not an attribution.
+- **Outcome class.** This is brief outcome IV ("both A0 and A1 collapse or fail to learn"). It is not outcome V: predictor precision is qualified.
+
+### Unresolved Question
+
+- **Global predictor precision.** On BMW27 the Global component of the predictor is above the cap on 4 of 6 panels, so no Global-specific predictor claim is made. This does not affect the BMW27 training result, which is 1.000 in every component.
+- **Statistical breadth.** There are two seeds per arm and 3,000-step probes. The OWN diagnostics have two panels and four replicas per arm.
+- **LR3 progress clause.** The 0.02 drop from step 2,000 to 3,000 is missed by seed 10202 in both arms. Whether that is seed noise or a plateau is not resolved with two seeds.
+- **Collapse mechanism.** The role of the initial output scale, the scale unit (`kunit 1`) and the warm-up schedule in the collapse was not tested. Neither was whether MIS would matter under a different objective or initialisation. Neither was implemented (not authorised).
+- **Out of scope.** Point lights, other scenes, zero-shot generalisation, geometry-edit behaviour and full-length (24,000-step) training are untested. No conclusion about them follows.
+- **Larger training budgets.** The effect of a training budget above 64 proposals was not tested (prohibited).
+
+### Architecture Verdict (scoped)
+
+1. **Evaluation predictor qualification:** SUPPORTED for the whole table in both scenes (BMW27 at 4,096, LR3 at 512). Global on BMW27 is INCONCLUSIVE on 4 of 6 panels.
+2. **OWN scale suppression after qualification:** SUPPORTED. It persists in both arms on BMW27 (γ* 0.12–0.18); it is absent on LR3.
+3. **MIS training stabilisation on BMW27 (unchanged ECRO / OWN recipe, 64 proposals, 3,000-step probe):** NOT_SUPPORTED. 0 of 2 A1 seeds avoid collapse, identical to A0.
+4. **BMW27 learnability under this recipe with either estimator:** NOT_SUPPORTED at the tested budget. This does not show that ECRO cannot learn BMW27 under any objective, estimator or initialisation.
+5. **LR3 control:** both arms learn (independent whole 0.078–0.095). The frozen gate is CONDITIONAL for A1 (one of two seeds misses the progress clause). LR3 non-regression A1 vs A0 is SUPPORTED.
+6. **Full training and rendered utility:** NOT_RUN (gate failed).
+7. **Is MIS sufficient for stable and useful learning under the unchanged ECRO / OWN recipe at the tested budget?** No.
+8. **MIS status.** MIS remains a qualified physical estimator with measured target-variance reduction (WL118J, WL118K, WL127). No training-baseline utility is demonstrated. It is not adopted for training and not canonical.
+
+No successor, redesign or adoption is implied or authorised.
+
+### Reproducibility
+
+- **Commits** (`ecro_lr3_adapter`, not pushed):
+  - WL127 implementation freeze `6e0ad0be` (imported unchanged);
+  - WL127A freeze `3cd682c5`;
+  - phase-A result `70db7d43`;
+  - Amendment 1 `b442dbeb`;
+  - this close-out commit, which adds `relaunch69_oom.sh`, `patchmaps127a.py`, `package127a.py` and `evaluation/127A`.
+- **Server hashes.** `~/rest_mis127a/FREEZE_3cd682c5.sha256` (vislab70 and LabServer69, identical) and `~/rest_mis127/FREEZE_6e0ad0be.sha256`.
+- **Seeds.**
+  - Training seeds 10202 / 10203. Initialisation sha256 BMW27 `187e1dd9…` / `30a8ec2a…`, LR3 `7233f28f…` / `f424ba85…`, equal across arms.
+  - Predictor chunks: chunk 0 is the WL127 pilot bank or the dataset127 validation bank. Chunks 1–7 use 1274000000 + 100000·lr3 + 1000·panel + 100·half + chunk.
+  - OWN replicas: the WL127 pilot replicas (seed 1278000000 + replica).
+  - Development seeds: frozen + 700,000,000.
+- **Datasets** (sha256 of the sorted per-file sha256 list, train + val):
+  - BMW27 NEE `c6096554…`, MIS `0a7fe98d…`;
+  - LR3 NEE `b556ba56…`, MIS `fb6f4b1d…`;
+  - geometry BMW27 `95e9b74e…`, LR3 `f96c0106…`.
+- **Final checkpoints** (`model.pt` sha256):
+  - BMW27: nee_10202 `151aeabb…`, nee_10203 `ae332cb3…`, mis_10202 `ca576e46…`, mis_10203 `28b7b663…`;
+  - LR3: nee_10202 `eb639471…`, nee_10203 `b3a5d02e…`, mis_10202 `04c95df8…`, mis_10203 `d88ee42e…`.
+- **Environment.**
+  - Interpreter `~/NeuralShaderDemo/external/8dna26/.venv/bin/python` (torch 2.3.1+cu121) with Mitsuba 3.8.0 / Dr.Jit 1.3.1 (`~/rest_dyn101/external/mi_3.8.0`).
+  - Phase A: vislab70 in an Ubuntu 22.04 container (RTX 3090 / RTX 3080 Ti).
+  - Phase B: LabServer69 host (RTX 3090, driver 550.54), `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
+- **Commands.**
+  - Phase A: `run70a.sh GPU wl127a-A… chain70a.sh A 3` on vislab70.
+  - Phase B: `WL127A_HOST_GPU=69 … chain70a.sh B` on LabServer69, then `relaunch69_oom.sh`.
+  - Package: `python experiments/ecro_mis127a/package127a.py`.
+- **Artifacts.**
+  - Raw results on LabServer69: `~/rest_mis127a/results`, with phase A also on vislab70 at `~/rest_mis127a/results`.
+  - Post hoc patch maps: `~/rest_mis127a/results/review`.
+  - Local gitignored copy: `results/mis127a`.
+  - Reviewer package: `evaluation/127A` (index.html, index.pdf, manifest.json).
+  - Raw data is kept on both servers.
