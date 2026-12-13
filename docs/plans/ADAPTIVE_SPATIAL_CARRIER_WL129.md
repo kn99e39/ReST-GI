@@ -125,3 +125,46 @@ designated development fixtures D1 / D2. The selection rule was fixed before tha
 - **H: tessellation robustness** (C3).
 - **Economics:** construction, lookup, memory and update / rebuild costs. They are reported only as measured; there is
   no runtime claim beyond that.
+
+## 6. WL129A addendum: B1-Q qualification candidate (2026-12-14)
+
+WL129A (a suffix batch of WL129) closes the numerical-correctness and dynamic-validity questions that WL129 left open for the
+B1 persistent carrier. It adds no new partition and changes no support, patch count, bin layout or ray budget. Protocol:
+`experiments/ecro_cq129a/protocol/cq129a.json`. Code: `experiments/ecro_cq129a/`. Batch record:
+`docs/worklogs/129A_WORKLOG_PERSISTENT_CARRIER_QUALIFICATION.md`. This section records the candidate's design. The results
+are in the worklog.
+
+**Arms.**
+- B1-Historical is unchanged.
+- B1-Q is an isolated candidate derived from B1.
+- B0 is the identity control only.
+- A1 stays archived.
+
+**Where B1-Q differs from B1.** The tables, the piece-to-patch lookup and the relation statement are bitwise B1. The only
+change is coincident-surface canonical addressing (CSA) of the receiver:
+- **Coincidence tables.** These are pairs of triangles that are coplanar within DELTA = 2 ulp32(scene diagonal) and overlap
+  with positive area, whatever their orientation or object. They are detected per pose on the renderer's float32 vertices.
+  Under an edit the tables are updated incrementally: the static pairs plus a detection focused on the mover's triangles.
+- **Candidates.** If the reported primitive has partners, the candidates are the members of its connected component in the
+  partner graph whose triangle contains the ray's plane intersection within EPS_X = DELTA. This is a float64 edge-line test.
+  Partnership is not transitive, so the component makes the candidate set independent of which member the tracer reports.
+- **Canonical primitive.** It is the candidate with the smallest key: the global triangle id, plus 2^31 if the candidate's
+  geometric normal does not face the ray. A ray meets the side of a surface that faces it, so of two back-to-back coincident
+  triangles the facing one is kept. The canonical primitive is used only for a tie (two or more candidates) or a residual (the
+  reported primitive fails its own test). The receiver address is the B1 lookup of the
+  canonical primitive at its plane distance; the side comes from its geometric normal. Every other record keeps the
+  historical address and end point bit for bit.
+- **Residual flag.** A residual record is flagged. The flag is persistent state, and the invalidation rule treats a flagged
+  record as invalid at every update.
+
+**Record definition.** A record is (receiver patch, bin on a hit record, segment). The bin of a non-hit record is not part of
+the relation; WL129 computes it from patch 0's frame.
+
+**Legit invalidation rule.** The rule uses only the stored state and the mover poses. A record is invalid if any of the
+following holds:
+- its sender is on a mover;
+- its stored receiver is on a mover;
+- its stored segment meets the previous or the current mover box, padded by 1 mm;
+- its stored record is flagged residual.
+
+This replaces, for any validity claim, the WL129 frozen rule. That rule also read the full rebuild's receiver and segment.
