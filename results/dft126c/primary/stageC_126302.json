@@ -1,0 +1,20 @@
+{
+  "joint_action_l1": 0.14834347367286682,
+  "scalar_action_l1": 0.022876814007759094,
+  "rank16_action_l1": 0.02270166017115116,
+  "rank256_action_l1": 0.12118706107139587,
+  "joint_coeff_l1": 0.3106672167778015,
+  "held_target_range": 0.025134006515145302,
+  "traces": [
+    {
+      "step": 0,
+      "coefficient_loss": 0.513014554977417,
+      "action_loss": 0.18334168195724487
+    },
+    {
+      "step": 199,
+      "coefficient_loss": 0.1664123237133026,
+      "action_loss": 0.031985264271497726
+    }
+  ]
+}

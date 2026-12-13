@@ -1,0 +1,68 @@
+{
+  "batch": "WL126B",
+  "owner_scope": "Conditional H2 closure under qualified geometry coupling",
+  "historical_base": "4515a0d6",
+  "branch": "ecro_lr3_adapter",
+  "inherit": "experiments/ecro_dft126/protocol126.json",
+  "stageB126_stop": "STOP_NATIVE_COMPOSITION",
+  "purpose": "Separate intrinsic functional transport viability from production relation quality using a qualified dense geometry-coupling control.",
+  "change_only": [
+    "qualified dense coupling",
+    "incident functional representation",
+    "bounded outgoing-port comparisons",
+    "functional sender/receiver operators",
+    "isolated training/composition/rendering infrastructure"
+  ],
+  "do_not": [
+    "change native relation discovery",
+    "optimize geometry hierarchy",
+    "change patch partition",
+    "change relation ray budget",
+    "modify historical WL126 gates",
+    "change held tests or masks after observing evidence",
+    "use oracle output as integrated learned sender output",
+    "adopt a candidate without owner approval"
+  ],
+  "qualification": {
+    "dense": "Dense samples must use the same visibility semantics and native surface partition, remain linear at fixed geometry, and converge independently of held learned outputs.",
+    "state": "No incident state may collapse to the native 64-bin scalar interface before a directional receiver consumes it.",
+    "physical_response": "Diffuse and directional actions must be evaluated, including smooth shifted, narrow, and spatial-angular correlation probes.",
+    "learned": "Matched source, sender, receiver and rank-constrained controls must use the same splits, seeds, checkpoints and training budget.",
+    "economics": "Report dense-coupling cost separately from functional state and operator cost."
+  },
+  "evidence": {
+    "primary": [
+      "results/dft126/primary",
+      "evaluation/126/evidence.json"
+    ],
+    "output": "results/dft126b/primary",
+    "review": "evaluation/126B"
+  },
+  "stages": [
+    "B_prime",
+    "C",
+    "D",
+    "E"
+  ],
+  "continuation_status": {
+    "stageB_prime": "complete_stop_new_incident_physical_limit",
+    "new_incident_candidate": "4x4 spatial hats x degree-3 real SH",
+    "new_incident_coefficients": 256,
+    "historical_16d": "preserved",
+    "stageC": "not_eligible",
+    "stageD": "not_eligible",
+    "stageE": "not_eligible",
+    "real_replay": "N5/N7/E2_T0/E2_T1 development banks",
+    "primary_gate": "unchanged_not_replaced"
+  },
+  "stop": [
+    "NO_QUALIFIED_PHYSICAL_COMPARISON",
+    "NO_FUNCTIONAL_ADVANTAGE",
+    "INCIDENT_DIRECTION_LOSS_BINDING",
+    "STOP_NEW_INCIDENT_PHYSICAL_LIMIT",
+    "LEARNED_OPERATOR_NO_INFORMATION_GAIN",
+    "OWNERSHIP_OR_LINEARITY_FAILURE",
+    "ECONOMICALLY_NONCOMPARABLE",
+    "MATERIALLY_DIFFERENT_HYPOTHESIS_REQUIRED"
+  ]
+}

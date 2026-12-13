@@ -1,0 +1,179 @@
+{
+  "batch": "WL126B",
+  "stage": "B_prime_and_learned_synthetic_probe",
+  "historical_dense_composition": {
+    "N5": {
+      "scalar_next_l1": 0.39941951632499695,
+      "functional_dense_next_l1": 0.008053854281409008,
+      "physical_dense_point_l1": 1.8942363262176514,
+      "compact_incident_point_l1": 1.8942363262176514,
+      "compact_signed_share": 0.1396227777004242,
+      "native_functional_next_l1": 0.3887311594386822,
+      "gain_dense": 0.3913656620435879,
+      "gain_native": 0.010688356886314754,
+      "nested64_vs128_moment_l1": 0.02146153710782528,
+      "dense_uncovered_flux_share": 0.22265077003620326
+    },
+    "N7": {
+      "scalar_next_l1": 0.34223830699920654,
+      "functional_dense_next_l1": 0.010105691304872946,
+      "physical_dense_point_l1": 1.5301692485809326,
+      "compact_incident_point_l1": 1.5301692485809326,
+      "compact_signed_share": 0.12583933770656586,
+      "native_functional_next_l1": 0.14503686159867477,
+      "gain_dense": 0.3321326156943336,
+      "gain_native": 0.19720144540053178,
+      "nested64_vs128_moment_l1": 0.01764017343521118,
+      "dense_uncovered_flux_share": 0.08672183454478699
+    },
+    "E2_T0": {
+      "scalar_next_l1": 0.9620977640151978,
+      "functional_dense_next_l1": 0.010510999660443046,
+      "physical_dense_point_l1": 2.5688893795013428,
+      "compact_incident_point_l1": 2.5688893795013428,
+      "compact_signed_share": 0.16389045119285583,
+      "native_functional_next_l1": 0.8997335880796884,
+      "gain_dense": 0.9515867643547548,
+      "gain_native": 0.06236417593550936,
+      "nested64_vs128_moment_l1": 0.06255824863910675,
+      "dense_uncovered_flux_share": 0.6977254256503505
+    },
+    "E2_T1": {
+      "scalar_next_l1": 0.8786095976829529,
+      "functional_dense_next_l1": 0.013062048285527265,
+      "physical_dense_point_l1": 2.304124593734741,
+      "compact_incident_point_l1": 2.304124593734741,
+      "compact_signed_share": 0.15403994917869568,
+      "native_functional_next_l1": 0.7917405829987978,
+      "gain_dense": 0.8655475493974256,
+      "gain_native": 0.08686901468415509,
+      "nested64_vs128_moment_l1": 0.04326166957616806,
+      "dense_uncovered_flux_share": 0.2951025435699739
+    }
+  },
+  "real_dev_replay": {
+    "N5": {
+      "dev_replay": true,
+      "reference_split": 0.057212162762880325,
+      "nested64_vs128_moment_l1": 0.02146153710782528,
+      "scalar_next_l1": 0.40456926822662354,
+      "dense_functional_next_l1": 0.07642087662783023,
+      "native_functional_next_l1": 0.39592304723487437,
+      "gain_dense": 0.3281483915987933,
+      "gain_native": 0.008646220991749165,
+      "dense_uncovered_flux_share": 0.22265077003620326,
+      "compact_incident_point_l1": 1.8942363262176514,
+      "compact_signed_share": 0.1396227777004242,
+      "coverage_missing_action_share": 0.23646675050258636,
+      "coverage_observed_key_quadrature_l1": 0.4138980507850647
+    },
+    "N7": {
+      "dev_replay": true,
+      "reference_split": 0.016788281500339508,
+      "nested64_vs128_moment_l1": 0.01764017343521118,
+      "scalar_next_l1": 0.3445706069469452,
+      "dense_functional_next_l1": 0.13899312059703992,
+      "native_functional_next_l1": 0.22873286216017533,
+      "gain_dense": 0.20557748634990528,
+      "gain_native": 0.11583774478676986,
+      "dense_uncovered_flux_share": 0.08672183454478699,
+      "compact_incident_point_l1": 1.5301692485809326,
+      "compact_signed_share": 0.12583933770656586,
+      "coverage_missing_action_share": 0.08551596850156784,
+      "coverage_observed_key_quadrature_l1": 0.13197852671146393
+    },
+    "E2_T0": {
+      "dev_replay": true,
+      "reference_split": 0.10482761263847351,
+      "nested64_vs128_moment_l1": 0.06255824863910675,
+      "scalar_next_l1": 0.9826433062553406,
+      "dense_functional_next_l1": 0.1493188472727079,
+      "native_functional_next_l1": 0.9596633085942579,
+      "gain_dense": 0.8333244589826327,
+      "gain_native": 0.02297999766108272,
+      "dense_uncovered_flux_share": 0.6977254256503505,
+      "compact_incident_point_l1": 2.5688893795013428,
+      "compact_signed_share": 0.16389045119285583,
+      "coverage_missing_action_share": 0.6977390050888062,
+      "coverage_observed_key_quadrature_l1": 0.4915330708026886
+    },
+    "E2_T1": {
+      "dev_replay": true,
+      "reference_split": 0.0940956398844719,
+      "nested64_vs128_moment_l1": 0.04326166957616806,
+      "scalar_next_l1": 0.8751579523086548,
+      "dense_functional_next_l1": 0.10053609563165841,
+      "native_functional_next_l1": 0.9716844676267468,
+      "gain_dense": 0.7746218566769963,
+      "gain_native": -0.09652651531809198,
+      "dense_uncovered_flux_share": 0.2951025435699739,
+      "compact_incident_point_l1": 2.304124593734741,
+      "compact_signed_share": 0.15403994917869568,
+      "coverage_missing_action_share": 0.2951025664806366,
+      "coverage_observed_key_quadrature_l1": 0.6544023156166077
+    }
+  },
+  "qualified_dense_witness": true,
+  "synthetic_incident_projection": {
+    "smooth": {
+      "scalar64": {
+        "incident_point_l1": 0.09629250317811966,
+        "negative_fraction": 0.0
+      },
+      "spatial2_SH1": {
+        "incident_point_l1": 0.2182539999485016,
+        "negative_fraction": 0.0
+      },
+      "spatial4_SH7": {
+        "incident_point_l1": 0.12940137088298798,
+        "negative_fraction": 0.0
+      }
+    },
+    "shifted": {
+      "scalar64": {
+        "incident_point_l1": 0.7596723437309265,
+        "negative_fraction": 0.0
+      },
+      "spatial2_SH1": {
+        "incident_point_l1": 1.1074427366256714,
+        "negative_fraction": 0.090087890625
+      },
+      "spatial4_SH7": {
+        "incident_point_l1": 1.2326873540878296,
+        "negative_fraction": 0.2403564453125
+      }
+    },
+    "correlated": {
+      "scalar64": {
+        "incident_point_l1": 1.3565598726272583,
+        "negative_fraction": 0.0
+      },
+      "spatial2_SH1": {
+        "incident_point_l1": 1.8996121883392334,
+        "negative_fraction": 0.326904296875
+      },
+      "spatial4_SH7": {
+        "incident_point_l1": 0.7819868922233582,
+        "negative_fraction": 0.390380859375
+      }
+    }
+  },
+  "synthetic_learned_operator": {
+    "rank16_held_l1": 0.09659463912248611,
+    "functional_held_l1": 0.0973605215549469,
+    "functional_parameter_count": 16384,
+    "rank16_parameter_count": 4096,
+    "scope": "synthetic linear information-use control only; not a real-scene learned qualification"
+  },
+  "incident_direction_information_gain": false,
+  "verdict": {
+    "independent_functional_outgoing": "supported_at_physical_port_level",
+    "compact_incident_port": "not_supported",
+    "joint_spatial_angular_state": "inconclusive_pending_real_directional_oracle",
+    "functional_composition_under_dense_control": "supported_for_diffuse_action_only",
+    "learned_sender": "not_qualified_real_scene",
+    "learned_receiver": "not_qualified_real_scene",
+    "integrated_HIGH": "not_measured",
+    "geometry_edit_reuse": "not_measured"
+  }
+}

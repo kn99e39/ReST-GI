@@ -1,0 +1,34 @@
+{
+ "stage": "B",
+ "result": "STOP_NATIVE_COMPOSITION",
+ "checks": {
+  "N5": {
+   "precision": true,
+   "dense_gain": true,
+   "gain_retained": false,
+   "absolute": false,
+   "opaque": true
+  },
+  "N7": {
+   "precision": true,
+   "dense_gain": true,
+   "gain_retained": true,
+   "absolute": false,
+   "opaque": true
+  },
+  "E2_T0": {
+   "precision": false,
+   "dense_gain": true,
+   "gain_retained": false,
+   "absolute": false,
+   "opaque": true
+  },
+  "E2_T1": {
+   "precision": true,
+   "dense_gain": true,
+   "gain_retained": false,
+   "absolute": false,
+   "opaque": true
+  }
+ }
+}

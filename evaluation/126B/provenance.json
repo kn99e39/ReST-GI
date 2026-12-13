@@ -1,0 +1,11 @@
+{
+  "batch": "WL126B",
+  "historical_evidence": "../../evaluation/126/evidence.json",
+  "isolated_probe": "../../experiments/ecro_dft126b/h2_126b.py",
+  "protocol": "../../experiments/ecro_dft126b/protocol126B.json",
+  "branch": "ecro_lr3_adapter",
+  "base": "4515a0d652cba1ddb49b68b8531f1265198a4e80",
+  "result": "../../results/dft126b/primary/evidence126B.json",
+  "new_incident_probe": "../../experiments/ecro_dft126b/incident126b.py",
+  "new_incident_result": "../../results/dft126b/primary/incident126B.json"
+}

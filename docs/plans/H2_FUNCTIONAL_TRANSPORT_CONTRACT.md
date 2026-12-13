@@ -2,7 +2,7 @@
 
 **Current as of:** 2026-12-11 KST (WL126 physical port and composition evidence).
 
-**Status:** open research hypothesis within ECRO; not an adopted representation, executable protocol, batch authorization, or successor to the central physical contract.  
+**Status:** open research hypothesis within ECRO; not an adopted representation. WL126B added a qualified dense-control witness and stopped at compact incident-state insufficiency; it did not authorize a successor representation or implementation track.
 **Authority:** [Architecture](../Architecture.md) owns the current physical/representation contracts; [document ownership](../README.md) governs changes. Historical evidence remains in the Worklogs.
 
 ## 1. Restore the original research question
@@ -106,6 +106,9 @@ No candidate selection, specific numerical degree, new batch, relation-ray chang
 - **Outgoing port.** WL126 kept the native parent patches, 64 equal-solid-angle addresses, eight relation rays per address and native visibility. A positive bin-local joint outgoing field qualified on held SSS and E2 physical sender queries. The 64-coefficient spatial × SH arm improved SSS and failed sharp ER fidelity. Increasing that SH arm to 324 coefficients still produced substantial negative radiance and lobe smearing. The qualified local port uses 28,224 coefficients per patch/channel and had substantial residuals on the independent optical footprints.
 - **Native composition.** The tested one-flight pipeline evaluates the full outgoing field at the sender endpoint and projects cosine-weighted receiver endpoint moments through an explicit Gram. Dense diagnostic rays preserve the advantage for the measured Lambertian action. The original native table fails the qualified N5 and E2 T1 stress cases even with exact physical outgoing. The frozen ray table both omits contributing receiver/bin/sender keys and misintegrates flux on sampled keys. N7 passes. E2 T0 remains reference-limited. Native support adequacy is unresolved outside these cohorts.
 - **Incident projection and learning.** The tested compact expansion preserves four projected diffuse actions while losing pointwise incident structure, including negative reconstruction even under dense physical input. The actual learned sender/receiver, need to replace rank-16, camera HIGH, geometry-edit reuse and lifecycle cost remain open. WL126 stopped at its physical gate. The native ECRO contracts remain the development baseline.
+- **WL126B dense-control closeout.** The historical dense functional flight retains a diffuse action advantage over scalar/native transport, while native functional composition remains dominated by missing relation support. The compact 16-D receiver is not sufficient for directional pointwise incident reconstruction.
+- **WL126B richer incident candidate.** The owner-authorized 4×4 spatial × degree-3 real-SH candidate was tested against scalar64 and incident16 under independent dense halves. It improved N5/N7 stress reconstruction but regressed E2 T0/T1 and failed the required synthetic directional and all-fixture real gates; its negative reconstruction fraction also increased. Candidate not adopted. Stage C/D/E remain ineligible, and no successor representation is authorized.
+- **WL126C local incident closure.** The bin-local `A4_local441` incident candidate passed synthetic and real N5/N7/E2 dense-coupling field/action gates. It reduced stress field L1 versus incident256 and reproduced the direct narrow-lobe action more accurately. The matched learned sender/receiver trial failed two seeds against scalar64/rank16/rank256 controls, so Stage C stopped and Stage D/E were not run. The local representation is not adopted, and no later candidate or relation redesign is authorized.
 - **Deferred internal optical-domain compatibility.** An intrinsic optical-domain response may connect separate incident and outgoing boundary patches within the same optical domain. The external ports address those patches independently and editable external coupling continues to own only free-space flight. WL126 adds no internal dielectric mechanism or authorization.
 
 ## 5. Decision evidence
@@ -126,6 +129,7 @@ Stop or return to the owner when the native support cannot deliver the required 
 - [WL125B: Resolution-preserving functional source encoding and modular ablation](../worklogs/125B_WORKLOG_RESOLUTION_PRESERVING_FUNCTIONAL_SOURCE_ENCODING.md)
 - [WL125B reviewer package](../../evaluation/125B/index.pdf) and [modular ablation](../../evaluation/125B/ablation/index.pdf)
 - [WL126: Decoupled Functional Transport](../worklogs/126_WORKLOG_DECOUPLED_FUNCTIONAL_TRANSPORT.md) and [reviewer package](../../evaluation/126/index.pdf)
+- [WL126B: Conditional H2 Closure under Qualified Geometry Coupling](../worklogs/126B_WORKLOG_QUALIFIED_H2_FUNCTIONAL_TRANSPORT.md)
 
 Original H2 intent is restored from the owner-supplied pre-batch design diagram and session handoff, cross-checked against the above Worklogs. This is a living design question, not a new experimental result or a repository-wide implementation audit.
 

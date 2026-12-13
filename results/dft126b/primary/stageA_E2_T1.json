@@ -1,0 +1,603 @@
+{
+ "metadata": {
+  "phase": "dev",
+  "tag": "E2_T1",
+  "groups": {
+   "panel": [
+    1088,
+    1092,
+    1097,
+    1101,
+    1106,
+    1110,
+    1115,
+    1119,
+    1124,
+    1129
+   ],
+   "opaque": [
+    0,
+    243,
+    8,
+    251,
+    255
+   ]
+  },
+  "fixture_source": [
+   {
+    "pos": [
+     -0.9,
+     -1.2,
+     2.3
+    ],
+    "rgb": [
+     30.0,
+     30.0,
+     30.0
+    ]
+   }
+  ],
+  "geometry_patches": 1270,
+  "native_rays": 650240,
+  "native_valid_hit": 522830,
+  "independent": {
+   "fit": {
+    "requested": 46080,
+    "valid": 46017,
+    "draws_per_half": 8,
+    "invalid_bin": 0,
+    "bad_origins": [
+     0.0,
+     0.0
+    ]
+   },
+   "held": {
+    "requested": 23040,
+    "valid": 23008,
+    "draws_per_half": 16,
+    "invalid_bin": 0,
+    "bad_origins": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "seconds": 0.4352866000008362
+ },
+ "fits": {
+  "A0_scalar": {
+   "coefficients_per_patch_channel": 64,
+   "stored_bytes": 11520,
+   "fit_s": 0.007454599999618949,
+   "read_s": 0.03577279999990424,
+   "observed_increase_peak_bytes": 1731072,
+   "groups": {
+    "panel": {
+     "independent": {
+      "l1": 0.8418316841125488,
+      "bias": 0.024134226143360138,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 32731.087890625,
+      "queries": 15336
+     },
+     "pinned": {
+      "l1": 0.8106401562690735,
+      "bias": 0.30807366967201233,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 2743.2529296875,
+      "queries": 2416
+     }
+    },
+    "opaque": {
+     "independent": {
+      "l1": 0.10547994077205658,
+      "bias": 1.7567816030350514e-05,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 5156.34423828125,
+      "queries": 7672
+     },
+     "pinned": {
+      "l1": 0.12756161391735077,
+      "bias": 0.01799883134663105,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 1355.4830322265625,
+      "queries": 2862
+     }
+    }
+   },
+   "diagnostics": [
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+   ]
+  },
+  "A1_SH7": {
+   "coefficients_per_patch_channel": 64,
+   "stored_bytes": 11520,
+   "fit_s": 0.3973078999988502,
+   "read_s": 0.7384626999992179,
+   "observed_increase_peak_bytes": 2402816,
+   "groups": {
+    "panel": {
+     "independent": {
+      "l1": 1.7176283597946167,
+      "bias": 0.017911124974489212,
+      "split": 0.0,
+      "negative_mass": 0.4625016450881958,
+      "negative_fraction": 0.4792644679546356,
+      "exposure": 32731.087890625,
+      "queries": 15336
+     },
+     "pinned": {
+      "l1": 1.8488749265670776,
+      "bias": 0.29623690247535706,
+      "split": 0.0,
+      "negative_mass": 0.5227839350700378,
+      "negative_fraction": 0.48054635524749756,
+      "exposure": 2743.2529296875,
+      "queries": 2416
+     }
+    },
+    "opaque": {
+     "independent": {
+      "l1": 0.046908289194107056,
+      "bias": 0.00013845005014445633,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 5156.34423828125,
+      "queries": 7672
+     },
+     "pinned": {
+      "l1": 0.04945288598537445,
+      "bias": 0.008621583692729473,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 1355.4830322265625,
+      "queries": 2862
+     }
+    }
+   },
+   "diagnostics": [
+    {
+     "gram_effective_rank": 58,
+     "gram_condition_at_cut": 38491.3828125
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+   ]
+  },
+  "A2_spatial8": {
+   "coefficients_per_patch_channel": 64,
+   "stored_bytes": 11520,
+   "fit_s": 0.0874989000003552,
+   "read_s": 0.10421110000061162,
+   "observed_increase_peak_bytes": 2402816,
+   "groups": {
+    "panel": {
+     "independent": {
+      "l1": 1.8728604316711426,
+      "bias": 0.021797209978103638,
+      "split": 0.0,
+      "negative_mass": 0.04407317936420441,
+      "negative_fraction": 0.16001564264297485,
+      "exposure": 32731.087890625,
+      "queries": 15336
+     },
+     "pinned": {
+      "l1": 2.5987274646759033,
+      "bias": 0.8403898477554321,
+      "split": 0.0,
+      "negative_mass": 0.09701165556907654,
+      "negative_fraction": 0.1709437072277069,
+      "exposure": 2743.2529296875,
+      "queries": 2416
+     }
+    },
+    "opaque": {
+     "independent": {
+      "l1": 0.5054904222488403,
+      "bias": 0.0002626902423799038,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 5156.34423828125,
+      "queries": 7672
+     },
+     "pinned": {
+      "l1": 0.44858813285827637,
+      "bias": -0.035033948719501495,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 1355.4830322265625,
+      "queries": 2862
+     }
+    }
+   },
+   "diagnostics": [
+    {
+     "gram_effective_rank": 64,
+     "gram_condition_at_cut": 15.644489288330078
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+   ]
+  },
+  "A3_xy2_SH3": {
+   "coefficients_per_patch_channel": 64,
+   "stored_bytes": 11520,
+   "fit_s": 0.17244840000057593,
+   "read_s": 0.2756394999996701,
+   "observed_increase_peak_bytes": 2402816,
+   "groups": {
+    "panel": {
+     "independent": {
+      "l1": 2.047816038131714,
+      "bias": 0.024266988039016724,
+      "split": 0.0,
+      "negative_mass": 0.4572049081325531,
+      "negative_fraction": 0.4610067903995514,
+      "exposure": 32731.087890625,
+      "queries": 15336
+     },
+     "pinned": {
+      "l1": 2.505596876144409,
+      "bias": 0.3604907989501953,
+      "split": 0.0,
+      "negative_mass": 0.6771266460418701,
+      "negative_fraction": 0.4726821184158325,
+      "exposure": 2743.2529296875,
+      "queries": 2416
+     }
+    },
+    "opaque": {
+     "independent": {
+      "l1": 0.06695310026407242,
+      "bias": -0.00020939660316798836,
+      "split": 0.0,
+      "negative_mass": 5.426786174211884e-06,
+      "negative_fraction": 0.0020855057518929243,
+      "exposure": 5156.34423828125,
+      "queries": 7672
+     },
+     "pinned": {
+      "l1": 0.05680939182639122,
+      "bias": 0.005350075662136078,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 1355.4830322265625,
+      "queries": 2862
+     }
+    }
+   },
+   "diagnostics": [
+    {
+     "gram_effective_rank": 64,
+     "gram_condition_at_cut": 55185.93359375
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+   ]
+  },
+  "A3_xy3_SH5": {
+   "coefficients_per_patch_channel": 324,
+   "stored_bytes": 58320,
+   "fit_s": 0.3023288999993383,
+   "read_s": 0.5044780999996874,
+   "observed_increase_peak_bytes": 13300224,
+   "groups": {
+    "panel": {
+     "independent": {
+      "l1": 2.046154499053955,
+      "bias": 0.01785375364124775,
+      "split": 0.0,
+      "negative_mass": 0.5495232939720154,
+      "negative_fraction": 0.4852634370326996,
+      "exposure": 32731.087890625,
+      "queries": 15336
+     },
+     "pinned": {
+      "l1": 2.525096893310547,
+      "bias": 0.34012457728385925,
+      "split": 0.0,
+      "negative_mass": 0.7433581352233887,
+      "negative_fraction": 0.5086920261383057,
+      "exposure": 2743.2529296875,
+      "queries": 2416
+     }
+    },
+    "opaque": {
+     "independent": {
+      "l1": 0.021483680233359337,
+      "bias": -0.00010364079207647592,
+      "split": 0.0,
+      "negative_mass": 1.8323451058677165e-06,
+      "negative_fraction": 0.00013034410949330777,
+      "exposure": 5156.34423828125,
+      "queries": 7672
+     },
+     "pinned": {
+      "l1": 0.01672595925629139,
+      "bias": -0.0007442743517458439,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 1355.4830322265625,
+      "queries": 2862
+     }
+    }
+   },
+   "diagnostics": [
+    {
+     "gram_effective_rank": 299,
+     "gram_condition_at_cut": 78763.6328125
+    },
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {},
+    {}
+   ]
+  },
+  "A4_local81": {
+   "coefficients_per_patch_channel": 5184,
+   "stored_bytes": 933120,
+   "fit_s": 3.2774342999982764,
+   "read_s": 0.13569290000123146,
+   "observed_increase_peak_bytes": 4026368,
+   "groups": {
+    "panel": {
+     "independent": {
+      "l1": 0.5644655227661133,
+      "bias": 0.10674809664487839,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 32731.087890625,
+      "queries": 15336
+     },
+     "pinned": {
+      "l1": 0.6170567870140076,
+      "bias": 0.3962514102458954,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 2743.2529296875,
+      "queries": 2416
+     }
+    },
+    "opaque": {
+     "independent": {
+      "l1": 0.02123047038912773,
+      "bias": -0.0005963006406091154,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 5156.34423828125,
+      "queries": 7672
+     },
+     "pinned": {
+      "l1": 0.029725568369030952,
+      "bias": 0.004476682282984257,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 1355.4830322265625,
+      "queries": 2862
+     }
+    }
+   },
+   "diagnostics": [
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    },
+    {
+     "unobserved_coefficient_fraction": 0.0833333358168602
+    }
+   ]
+  },
+  "A4_local441": {
+   "coefficients_per_patch_channel": 28224,
+   "stored_bytes": 5080320,
+   "fit_s": 1.5781948999992892,
+   "read_s": 0.1319519999997283,
+   "observed_increase_peak_bytes": 19075584,
+   "groups": {
+    "panel": {
+     "independent": {
+      "l1": 0.46621173620224,
+      "bias": 0.03580627217888832,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 32731.087890625,
+      "queries": 15336
+     },
+     "pinned": {
+      "l1": 0.5436209440231323,
+      "bias": 0.29707634449005127,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 2743.2529296875,
+      "queries": 2416
+     }
+    },
+    "opaque": {
+     "independent": {
+      "l1": 0.05186767131090164,
+      "bias": -0.0006853724480606616,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 5156.34423828125,
+      "queries": 7672
+     },
+     "pinned": {
+      "l1": 0.06648735702037811,
+      "bias": 0.012537987902760506,
+      "split": 0.0,
+      "negative_mass": 0.0,
+      "negative_fraction": 0.0,
+      "exposure": 1355.4830322265625,
+      "queries": 2862
+     }
+    }
+   },
+   "diagnostics": [
+    {
+     "unobserved_coefficient_fraction": 0.2528699040412903
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2599206566810608
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2613733112812042
+    },
+    {
+     "unobserved_coefficient_fraction": 0.25276362895965576
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2594245970249176
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2603103816509247
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2608772814273834
+    },
+    {
+     "unobserved_coefficient_fraction": 0.25325965881347656
+    },
+    {
+     "unobserved_coefficient_fraction": 0.25478318333625793
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2579365074634552
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2587868571281433
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2621527910232544
+    },
+    {
+     "unobserved_coefficient_fraction": 0.26431405544281006
+    },
+    {
+     "unobserved_coefficient_fraction": 0.2570507228374481
+    },
+    {
+     "unobserved_coefficient_fraction": 0.25747591257095337
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,323 @@
+{
+ "stress": {
+  "receiver_patches": [
+   1191,
+   1192,
+   1185,
+   1189,
+   1188,
+   1212,
+   1213,
+   1186,
+   1216,
+   1211,
+   1215,
+   1219,
+   1187,
+   1214,
+   1190,
+   1184
+  ],
+  "receiver_coefficients": 16,
+  "receiver_gram_condition": 319.23519998937525,
+  "reference_split": 0.0940956398844719,
+  "nested64_vs128_moment_l1": 0.04326166957616806,
+  "ref_samples_per_half": 65536,
+  "dense_uncovered_flux_share": 0.2951025435699739,
+  "native_selected_hits": 655,
+  "native_rank": {
+   "all_native_queries": {
+    "min": 16,
+    "median": 16.0,
+    "max": 16,
+    "worst_full_condition": 18.481806993822943
+   },
+   "native_queries_with_selected_source_hit": {
+    "min": 16,
+    "median": 16.0,
+    "max": 16,
+    "worst_full_condition": 795.1958866431712
+   }
+  },
+  "physical_draw_split_max": 0.0,
+  "native_angular_fit_error": 0.43767049908638,
+  "scalar_next_l1": 0.8751579523086548,
+  "gain_dense": 0.7746218566769963,
+  "gain_native": -0.09652651531809198,
+  "arms": {
+   "B0": {
+    "next_l1": 6.262350882265487e-08,
+    "moment_l1": 0.0,
+    "independent_point_l1": 2.304124593734741,
+    "projection_action_roundoff": 6.262350882265487e-08,
+    "signed_share": 0.15403994917869568
+   },
+   "B1": {
+    "next_l1": 0.7702842513696356,
+    "moment_l1": 0.7855067253112793,
+    "independent_point_l1": 2.576996326446533,
+    "projection_action_roundoff": 1.3925657584350157e-07,
+    "signed_share": 0.22204887866973877
+   },
+   "B2": {
+    "next_l1": 0.10053609563165841,
+    "moment_l1": 0.1047028973698616,
+    "independent_point_l1": 2.3008532524108887,
+    "projection_action_roundoff": 7.478285385887582e-08,
+    "signed_share": 0.15367180109024048
+   },
+   "B3": {
+    "next_l1": 0.9716844676267468,
+    "moment_l1": 0.9967696070671082,
+    "independent_point_l1": 2.9321324825286865,
+    "projection_action_roundoff": 8.399004747747774e-08,
+    "signed_share": 0.21689891815185547
+   }
+  },
+  "native_geometry_hash": "5c40808db9c95e652e5d254143daa09892bcbe2bc485f4e98abbd5ff02e9db3b",
+  "dense_geometry_banks": [
+   {
+    "seed": 4888690,
+    "hits": 10465,
+    "hash": "9ff8ee749108cd6f4325a5936bb09ae62d68fb57f74c1bceb90ac43342a74eae"
+   },
+   {
+    "seed": 5060969,
+    "hits": 10479,
+    "hash": "249e3d1200fbfacad66460023f184a2e8227d3878decaf51e8012ec6b9490d31"
+   },
+   {
+    "seed": 5233248,
+    "hits": 10464,
+    "hash": "23e1d0a79ccc5cee31669bc74115d9b6c3664d302714e470b4523783c9566b12"
+   },
+   {
+    "seed": 5405527,
+    "hits": 10464,
+    "hash": "6a2d6d715f5eac99e0a324dd23be3427faef667ac54ada3474c63f72fb9136f5"
+   },
+   {
+    "seed": 5577806,
+    "hits": 10580,
+    "hash": "c632dd13293f128085797affb5e494228be56e4d9bdeb0d2eea4ed5340133a69"
+   },
+   {
+    "seed": 5750085,
+    "hits": 10474,
+    "hash": "154f6ba5e78bb8bc90fa301285383ae97c3a560cd0a943e2ae69746eccf34920"
+   },
+   {
+    "seed": 5922364,
+    "hits": 10436,
+    "hash": "1b6f160b5f11d32e85d5ea67ce977602e9282475e57b70c979e4f31051dda1f2"
+   },
+   {
+    "seed": 6094643,
+    "hits": 10534,
+    "hash": "1072d91c17d6f7045702341d31c6ef0b7b399a8b893ac782c83d6cfc5c37bcbb"
+   },
+   {
+    "seed": 5888693,
+    "hits": 10450,
+    "hash": "61476e870a8b3e6533f87f1a11fd719a64b9ec09f3d99012e779c5894c011c4a"
+   },
+   {
+    "seed": 6060972,
+    "hits": 10366,
+    "hash": "f3474c47d1b3577deb123e8a7aae7817cd3b5c47c46f673ac99ca4f581ba1401"
+   },
+   {
+    "seed": 6233251,
+    "hits": 10477,
+    "hash": "e1a40874622bed853b1946334f217979a2b809543941bd1e817187311c1b481e"
+   },
+   {
+    "seed": 6405530,
+    "hits": 10447,
+    "hash": "edab148339c897bc2dacb2faaf1a442a5b9a2ae2346ae691c4f6ffd1ab7033d3"
+   },
+   {
+    "seed": 6577809,
+    "hits": 10444,
+    "hash": "5949da6868bdcce0a5b31c304906f51802471c483897f0f53b08fa03acd35723"
+   },
+   {
+    "seed": 6750088,
+    "hits": 10460,
+    "hash": "12193fca76733230c07e9f66448b7cab30c5ccc9b3f028e0bf39e632bd44d846"
+   },
+   {
+    "seed": 6922367,
+    "hits": 10402,
+    "hash": "7c236788e93f43dfcb4dc97f8b00fb399dda774c5ddb8582b4d67a87c70acd2a"
+   },
+   {
+    "seed": 7094646,
+    "hits": 10501,
+    "hash": "46630e4a44c2a0457144b0ee5ed67893b8334c1f093fcd58a70234f7aff62c7c"
+   }
+  ],
+  "held_geometry_hash": "2eda37e1db330b941727dfc35f066b8399a46c7a462e15d53e954055d4678024"
+ },
+ "opaque": {
+  "receiver_patches": [
+   515,
+   523,
+   527,
+   704,
+   1076,
+   526,
+   539,
+   543,
+   514,
+   522,
+   531,
+   720,
+   1077,
+   524,
+   516,
+   705
+  ],
+  "receiver_coefficients": 16,
+  "receiver_gram_condition": 319.23519998937525,
+  "reference_split": 0.009703080169856548,
+  "nested64_vs128_moment_l1": 0.005554873030632734,
+  "ref_samples_per_half": 65536,
+  "dense_uncovered_flux_share": 0.05648949920566182,
+  "native_selected_hits": 913,
+  "native_rank": {
+   "all_native_queries": {
+    "min": 16,
+    "median": 16.0,
+    "max": 16,
+    "worst_full_condition": 18.481806993822943
+   },
+   "native_queries_with_selected_source_hit": {
+    "min": 16,
+    "median": 16.0,
+    "max": 16,
+    "worst_full_condition": 783.2649141298839
+   }
+  },
+  "physical_draw_split_max": 0.0,
+  "native_angular_fit_error": 0.04793629050254822,
+  "scalar_next_l1": 0.27263879776000977,
+  "gain_dense": 0.26422792158922503,
+  "gain_native": 0.14078773478539428,
+  "arms": {
+   "B0": {
+    "next_l1": 8.345257513256543e-08,
+    "moment_l1": 0.0,
+    "independent_point_l1": 1.428966999053955,
+    "projection_action_roundoff": 8.345257513256543e-08,
+    "signed_share": 0.14987975358963013
+   },
+   "B1": {
+    "next_l1": 0.13131746101822014,
+    "moment_l1": 0.14268815517425537,
+    "independent_point_l1": 1.5183000564575195,
+    "projection_action_roundoff": 8.172717685932826e-08,
+    "signed_share": 0.16151554882526398
+   },
+   "B2": {
+    "next_l1": 0.008410876170784743,
+    "moment_l1": 0.010170201770961285,
+    "independent_point_l1": 1.426695704460144,
+    "projection_action_roundoff": 6.931591892368804e-08,
+    "signed_share": 0.14960351586341858
+   },
+   "B3": {
+    "next_l1": 0.1318510629746155,
+    "moment_l1": 0.1427028924226761,
+    "independent_point_l1": 1.5191940069198608,
+    "projection_action_roundoff": 9.155506587982433e-08,
+    "signed_share": 0.16165554523468018
+   }
+  },
+  "native_geometry_hash": "077c06170c7fff8f3383b661fe3f1f56bc95ecff9802df600dfc9195e02ff135",
+  "dense_geometry_banks": [
+   {
+    "seed": 5026433,
+    "hits": 14319,
+    "hash": "c04bd126b690ff56413ddfcb038a78632db47c55dd50d078b9b1d40adfb497a5"
+   },
+   {
+    "seed": 5198712,
+    "hits": 14262,
+    "hash": "5b2d6a682843882ead70ad1cb8f91d5511367a630442a95bac7c8caaa95b8bcf"
+   },
+   {
+    "seed": 5370991,
+    "hits": 14324,
+    "hash": "ae1897fe08892413aa2aa16d6f2fcbf00d145e4bb81afefb51c28c880581a0ca"
+   },
+   {
+    "seed": 5543270,
+    "hits": 14300,
+    "hash": "1cc0e9cb064aee0f7f5eddcee47196327722c03a1a014c8705273c055b4e86d4"
+   },
+   {
+    "seed": 5715549,
+    "hits": 14246,
+    "hash": "3aad85e0a193e7df1a86e53b3cf557496f43ba208931100665c03d7669ea774c"
+   },
+   {
+    "seed": 5887828,
+    "hits": 14330,
+    "hash": "0ced1b9daf36ab337d875c3b970a5ca8b846f2050f0dca185efbcfb9132ab835"
+   },
+   {
+    "seed": 6060107,
+    "hits": 14190,
+    "hash": "3141268eae836192db9169a27d43fcfeac84d10b58608474874b0848492c6f39"
+   },
+   {
+    "seed": 6232386,
+    "hits": 14244,
+    "hash": "0640947f8955151d90c5172bc0f64fac89d2cedf3aab34c3067f1110735db054"
+   },
+   {
+    "seed": 6026436,
+    "hits": 14278,
+    "hash": "2bfbebd8c3fe28f5a8455997683a14c91f9647cc5e79c5fb107315a029ded4fd"
+   },
+   {
+    "seed": 6198715,
+    "hits": 14300,
+    "hash": "2f9f8d17058b8b0f201104f5b2c3ad671dc98c45767a772cf5e5477a52fcb8d5"
+   },
+   {
+    "seed": 6370994,
+    "hits": 14191,
+    "hash": "1278fb87e33ed1ebceba8bdaaae8eb24c30964cb30cd4d181ebf29ebdf9b5448"
+   },
+   {
+    "seed": 6543273,
+    "hits": 14303,
+    "hash": "dcf0857ac97b30b82adb127d542f2178d731c8455bed28953687fa68bd700410"
+   },
+   {
+    "seed": 6715552,
+    "hits": 14195,
+    "hash": "aa17687a11dfd008b96cefdc0481c6e585581b80ac1f5ad8fe5a207f96a5da19"
+   },
+   {
+    "seed": 6887831,
+    "hits": 14323,
+    "hash": "9dd49b6eb055f101a2005296eeb6a3b4ea8a84bb367e757f7786afbbf3aba87e"
+   },
+   {
+    "seed": 7060110,
+    "hits": 14232,
+    "hash": "b60734597099b88d2029d5b5f9d99982a33133ad5f42d35aa42ca113cbb7d226"
+   },
+   {
+    "seed": 7232389,
+    "hits": 14284,
+    "hash": "24719bf6fe3397f46fe685c3fd47fc049b22c8123fa0bd961675706a2fae107d"
+   }
+  ],
+  "held_geometry_hash": "a96b3e7a06fdeafc5a7502329b120be808ef59fb8d20b0a44195fc10a49d3b7b"
+ },
+ "case_s": 7.324068100000659
+}

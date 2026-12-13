@@ -1,0 +1,13 @@
+{
+  "batch": "WL126C",
+  "status": "STOP_LEARNED_H2_INFORMATION_OR_OPERATOR_LIMIT",
+  "stageB_prime": "PASS",
+  "stageC": "STOP",
+  "stageD": "NOT_RUN",
+  "stageE": "NOT_RUN",
+  "candidate": "A4_local441",
+  "candidate_coefficients_per_patch_channel": 28224,
+  "machine_physical_evidence": "../../results/dft126c/primary/incident126C.json",
+  "machine_learned_evidence": "../../results/dft126c/primary/stageC.json",
+  "worklog": "../../docs/worklogs/126C_WORKLOG_LOCAL_FUNCTIONAL_INCIDENT_CLOSURE.md"
+}

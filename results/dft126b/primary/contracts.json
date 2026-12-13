@@ -1,0 +1,188 @@
+{
+ "bases": {
+  "A0_scalar": {
+   "controlled": {
+    "constant": {
+     "error": 0.0,
+     "negative_fraction": 0.0
+    },
+    "spatial": {
+     "error": 0.1469772458076477,
+     "negative_fraction": 0.0
+    },
+    "angular_smooth": {
+     "error": 0.06896131485700607,
+     "negative_fraction": 0.0
+    },
+    "sharp_shifted": {
+     "error": 0.5253670811653137,
+     "negative_fraction": 0.0
+    },
+    "joint_shadow": {
+     "error": 1.4132243394851685,
+     "negative_fraction": 0.0
+    }
+   },
+   "linear": 0.0,
+   "zero": 0.0
+  },
+  "A1_SH7": {
+   "controlled": {
+    "constant": {
+     "error": 1.1920928955078125e-07,
+     "negative_fraction": 0.0
+    },
+    "spatial": {
+     "error": 0.14697875082492828,
+     "negative_fraction": 0.0
+    },
+    "angular_smooth": {
+     "error": 0.0038034520111978054,
+     "negative_fraction": 0.0
+    },
+    "sharp_shifted": {
+     "error": 0.7335997223854065,
+     "negative_fraction": 0.0391438789665699
+    },
+    "joint_shadow": {
+     "error": 2.1792173385620117,
+     "negative_fraction": 0.478271484375
+    }
+   },
+   "linear": 4.5834187289983674e-07,
+   "zero": 0.0
+  },
+  "A2_spatial8": {
+   "controlled": {
+    "constant": {
+     "error": 1.838391994191113e-09,
+     "negative_fraction": 0.0
+    },
+    "spatial": {
+     "error": 3.3979308682319243e-06,
+     "negative_fraction": 0.0
+    },
+    "angular_smooth": {
+     "error": 0.28788432478904724,
+     "negative_fraction": 0.0
+    },
+    "sharp_shifted": {
+     "error": 0.7788615226745605,
+     "negative_fraction": 0.0
+    },
+    "joint_shadow": {
+     "error": 1.9641742706298828,
+     "negative_fraction": 0.013020833022892475
+    }
+   },
+   "linear": 3.6043370954530474e-08,
+   "zero": 0.0
+  },
+  "A3_xy2_SH3": {
+   "controlled": {
+    "constant": {
+     "error": 8.89413058757782e-08,
+     "negative_fraction": 0.0
+    },
+    "spatial": {
+     "error": 0.00020538881653919816,
+     "negative_fraction": 0.0
+    },
+    "angular_smooth": {
+     "error": 0.009565412066876888,
+     "negative_fraction": 0.0
+    },
+    "sharp_shifted": {
+     "error": 1.0479481220245361,
+     "negative_fraction": 0.1822102814912796
+    },
+    "joint_shadow": {
+     "error": 2.7707841396331787,
+     "negative_fraction": 0.492919921875
+    }
+   },
+   "linear": 1.980083226271745e-07,
+   "zero": 0.0
+  },
+  "A3_xy3_SH5": {
+   "controlled": {
+    "constant": {
+     "error": 8.610368240624666e-08,
+     "negative_fraction": 0.0
+    },
+    "spatial": {
+     "error": 5.026168219046667e-05,
+     "negative_fraction": 0.0
+    },
+    "angular_smooth": {
+     "error": 0.005029010586440563,
+     "negative_fraction": 0.0
+    },
+    "sharp_shifted": {
+     "error": 1.0387957096099854,
+     "negative_fraction": 0.2259114533662796
+    },
+    "joint_shadow": {
+     "error": 2.741551160812378,
+     "negative_fraction": 0.4947916567325592
+    }
+   },
+   "linear": 2.5357942945447576e-07,
+   "zero": 0.0
+  },
+  "A4_local81": {
+   "controlled": {
+    "constant": {
+     "error": 6.441017035285768e-07,
+     "negative_fraction": 0.0
+    },
+    "spatial": {
+     "error": 0.001603113953024149,
+     "negative_fraction": 0.0
+    },
+    "angular_smooth": {
+     "error": 0.000863283290527761,
+     "negative_fraction": 0.0
+    },
+    "sharp_shifted": {
+     "error": 0.22889643907546997,
+     "negative_fraction": 0.0
+    },
+    "joint_shadow": {
+     "error": 0.7332804799079895,
+     "negative_fraction": 0.0
+    }
+   },
+   "linear": 3.7832968757811614e-08,
+   "zero": 0.0
+  },
+  "A4_local441": {
+   "controlled": {
+    "constant": {
+     "error": 9.088253136724234e-07,
+     "negative_fraction": 0.0
+    },
+    "spatial": {
+     "error": 0.011256701312959194,
+     "negative_fraction": 0.0
+    },
+    "angular_smooth": {
+     "error": 0.004047683905810118,
+     "negative_fraction": 0.0
+    },
+    "sharp_shifted": {
+     "error": 0.25463712215423584,
+     "negative_fraction": 0.0
+    },
+    "joint_shadow": {
+     "error": 0.8042739629745483,
+     "negative_fraction": 0.0
+    }
+   },
+   "linear": 3.2409495531737775e-08,
+   "zero": 0.0
+  }
+ },
+ "cosine_weighted_gram_replay": 1.3825582466566538e-14,
+ "receiver_gram_condition": 8613.600990176203
+}

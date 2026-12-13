@@ -1,0 +1,11 @@
+{
+  "batch": "WL126C",
+  "protocol": "../../experiments/ecro_dft126c/protocol126C.json",
+  "physical_probe": "../../experiments/ecro_dft126c/incident126c.py",
+  "learned_probe": "../../experiments/ecro_dft126c/learn126c.py",
+  "physical_source": "../../results/dft126b/primary",
+  "physical_result": "../../results/dft126c/primary/incident126C.json",
+  "learned_result": "../../results/dft126c/primary/stageC.json",
+  "base": "4515a0d6",
+  "branch": "ecro_lr3_adapter"
+}

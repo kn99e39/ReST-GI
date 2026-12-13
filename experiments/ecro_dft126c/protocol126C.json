@@ -1,0 +1,76 @@
+{
+  "batch": "WL126C",
+  "owner_scope": "Local Functional Incident Closure",
+  "continues": "WL126B",
+  "branch": "ecro_lr3_adapter",
+  "historical_base": "4515a0d6",
+  "inherit": [
+    "experiments/ecro_dft126/protocol126.json",
+    "experiments/ecro_dft126/protocolB126.json",
+    "experiments/ecro_dft126b/protocol126B.json"
+  ],
+  "preserve": [
+    "historical WL126 and WL126B STOP verdicts",
+    "native parent patches",
+    "64 native angular bins",
+    "8 relation rays per native address",
+    "native visibility and relation discovery",
+    "native LOW and Q/P global-tail ownership",
+    "source linearity",
+    "fixed learned-parameter geometry reuse"
+  ],
+  "incident_candidate": {
+    "kind": "bin-local joint spatial-angular",
+    "basis": "A4_local441",
+    "per_bin_coefficients": 441,
+    "coefficients_per_patch_channel": 28224,
+    "physical_capacity_role": "high-capacity reference",
+    "economic_role": "measure only",
+    "storage_fp32_bytes_per_patch_channel": 112896
+  },
+  "comparison_arms": [
+    "P0_physical_direct",
+    "P1_scalar64_dense",
+    "P2_incident16_dense",
+    "P3_incident256_dense",
+    "P4_local441_dense"
+  ],
+  "physical_oracle": {
+    "direct_response": "Required; the receiver response is evaluated from independent physical incident samples before projection.",
+    "diffuse": "Cosine-weighted Lambertian response",
+    "glossy": "Narrow, shifted, spatial-angular correlated synthetic receiver kernels",
+    "real": "N5, N7, E2_T0, E2_T1",
+    "synthetic": "constant, smooth, shifted, narrow, correlated"
+  },
+  "freeze_before_evidence": {
+    "fixture": "N5/N7/E2_T0/E2_T1",
+    "dense_samples_per_address": 128,
+    "independent_dense_halves": 2,
+    "field_gate": {
+      "min_gain_vs_p1_p2_p3": 0.10,
+      "negative_fraction_increase_vs_p3": 0.02
+    },
+    "directional_action_gate": {
+      "all_real_stress_fixtures": "P4 action L1 improves over P3 in every fixture",
+      "minimum_action_gain_vs_p3": 0.10,
+      "narrow_shifted_synthetic_gain_vs_p3": 0.10,
+      "all_synthetic_required": true
+    },
+    "physical_precision": "Independent reference halves must agree within 10%",
+    "stage_c_entry": "Both field and directional action gates must pass"
+  },
+  "stage_scope": [
+    "Stage B_prime",
+    "Stage C if eligible",
+    "Stage D if eligible",
+    "Stage E if eligible"
+  ],
+  "stage_status": {
+    "stageB_prime": "PASS",
+    "stageC": "STOP_LEARNED_H2_INFORMATION_OR_OPERATOR_LIMIT",
+    "stageD": "NOT_RUN",
+    "stageE": "NOT_RUN"
+  },
+  "output": "results/dft126c/primary",
+  "review": "evaluation/126C"
+}
