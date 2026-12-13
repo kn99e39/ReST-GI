@@ -1,0 +1,17 @@
+{
+ "env": {
+  "python": "3.11.9",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "head": "de2c46ad1548add43e6dd20832e34a3a69757c6a",
+  "protocol_sha256": "93c614c5e0d806c89c7b9ee83f503979518e7a89bfb241e639e69c2712b1ba6c",
+  "dev_mode": false
+ },
+ "edit": "PRISM_moved",
+ "not_run": true,
+ "prerequisites": {
+  "G_C": false,
+  "G_D": false
+ }
+}

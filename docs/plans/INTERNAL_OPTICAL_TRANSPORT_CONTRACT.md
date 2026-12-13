@@ -143,3 +143,24 @@ response and are outside the reuse claim.
 ## 9. WL128 results
 
 To be appended by WL128 after the frozen run (append-only).
+
+**2026-12-13 KST, protocol `opt128_v1` + Amendment 1 (frozen; run head `de2c46ad`).** Full evidence and numbers are in
+the [WL128 worklog](../worklogs/128_WORKLOG_OBJECT_LOCAL_BOUNDARY_TO_BOUNDARY_FUNCTIONAL_OPTICAL_TRANSPORT.md). The
+reviewer package is in `evaluation/128/`.
+
+- **Measured.**
+  - The two-sided boundary contract and the oracle hold (V1).
+  - The explicit lattice composition's ledger closes. B2f matches the oracle except on the prism at two lights, the TIR
+    resampling effect (V2 CONDITIONALLY_SUPPORTED).
+  - The learned response C3 passes G_C on the slab and both spheres. In actual rendering it recovers the oracle
+    improvement (R ≈ 1.0, V10 SUPPORTED on those fixtures), and it is reused bit-identically after a rigid edit
+    (V12 CONDITIONALLY_SUPPORTED; the prism edit was not run).
+- **Not supported.**
+  - V8 (prism G_C validity: learned-contract superposition 4.4e-5 > 1e-9; one rough-sphere seed misses beyond-C4).
+  - V4 (family-level TRT / TRkT spatial error > 0.15 on the prism and rough sphere; B2f misses on the prism).
+  - V3 (correspondence and receiver placement).
+  - V6 (the 7 × 3 H2 source interface is inadequate on every fixture; 7 × 7 only on the slab).
+  - Central: NOT_SUPPORTED.
+- **Post hoc (labelled, not a gate change).** The prism superposition value is float32 kernel selection by batch row
+  count; fixed-shape evaluation of the same network gives 7e-17. The prism's rendered and edit behaviour is unmeasured.
+- The contract is not adopted, and no successor is authorised.

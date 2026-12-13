@@ -204,3 +204,14 @@ representation/runtime optimisation.
 - Tracks kept distinct: H2 functional transport viability; internal optical transport; production external geometry
   coupling; mesh-space partitioning; scene-wide H2 transfer and coverage; representation/runtime economics; denoiser
   requalification and final reconstruction.
+
+**WL128 result (2026-12-13 KST; frozen `opt128_v1`).** Central verdict NOT_SUPPORTED.
+- **V6 H2 compatibility: NOT_SUPPORTED.**
+  - The learned excess over the same-interface physical capacity is within 0.10 on every G_C fixture.
+  - The H2 7 × 3 source state (B0a) is inadequate on every fixture: bias_3.125 0.15–0.87.
+  - The 7 × 7 source state is adequate only on the slab.
+- **V7 ordinary vs correspondence: CONDITIONALLY_SUPPORTED.** Correspondence-aware is lower in 48 / 60 comparisons.
+- The deferred "internal optical-domain compatibility" item is therefore measured as **not satisfied by the 7 × 3
+  source interface** on these fixtures.
+- Nothing in §1–§7 changes, and no H2 decision follows. Details:
+  [WL128 worklog](../worklogs/128_WORKLOG_OBJECT_LOCAL_BOUNDARY_TO_BOUNDARY_FUNCTIONAL_OPTICAL_TRANSPORT.md).

@@ -296,3 +296,152 @@ All 85 tests pass under the stage's memory cap, with a peak of 1.2 GB. No protoc
 seed or arm changed. The protocol file is unchanged, so its sha256 matches the freeze. `sample_cells` is used only by
 this test. The outputs of the stopped start are kept in `results/opt128/attempt0_stageA_oom/`. The chain was restarted
 from Stage A.
+
+
+## 2026-12-13 KST · Primary run (protocol `opt128_v1`, frozen; local RTX 5080)
+
+Execution facts:
+
+- Code: freeze commit `51c2f049` plus Amendment 1 `de2c46ad` (run head `de2c46ad`). Protocol sha256
+  `93c614c5e0d806c89c7b9ee83f503979518e7a89bfb241e639e69c2712b1ba6c`, unchanged since the freeze.
+- Chain: `experiments/ecro_opt128/run128.sh`, started 17:49:41 KST, `chain DONE` 22:13:13 KST (4 h 24 min). It was
+  launched detached and wrote `results/opt128/verdicts.json` and `evaluation/128/` itself.
+- Run root: `results/opt128/` (`stageA`, `stageBC/<fixture>`, `stageD/<fixture>[_moved]`, `stageE/<fixture>_moved`,
+  `logs/`, `chain.status`).
+- Seeds 12801 and 12802. Lights FIX / H1 / H2 / H3, two views per fixture. Nothing was tuned after a result.
+- Stage return codes:
+
+  | Stage | rc = 0 | rc = 3 |
+  |---|---|---|
+  | A | all fixtures | — |
+  | BC | SLAB, SPH, RSPH | PRISM (G_C) |
+  | D | SLAB, SPH, RSPH, SPH_moved, RSPH_moved | PRISM (no learned arm qualified) |
+  | E | SPH, RSPH | PRISM (prerequisites) |
+
+### Gates
+
+- **G_A: pass.** 85 / 85 analytic tests pass. On all four fixtures the oracle agrees with the Mitsuba light tracer:
+  flux within 0.06 %, families within 0.21 %.
+- **G_B: pass on every fixture.**
+  - The B2 / B2f ledgers close on the channel sum to ≤ 2.4e-16.
+  - The truncated share is ≤ 0.29 % (SLAB, SPH) and ≤ 6e-6 (PRISM, RSPH).
+  - C0 capacity holds.
+  - B2f-vs-oracle agreement (descriptive, feeds V2) fails only on PRISM at FIX and H1:
+    - TRT −21.1 % at FIX and +19.0 % at H1;
+    - TRkT +10.3 % at FIX.
+- **G_C**, both seeds; C3 bias_3.125 per light (FIX / H1 / H2 / H3):
+
+  | Fixture | Result | C3 bias_3.125 | Flux |
+  |---|---|---|---|
+  | SLAB | pass | 0.021–0.045 | within 0.4 % |
+  | SPH | pass | 0.001 | within 1e-4 |
+  | RSPH | pass | 0.072–0.095 | within 0.4 % |
+  | PRISM | **fail on validity** (accuracy passes) | 0.054–0.093 | within 0.08 % |
+
+  - On PRISM every other validity item passes: tau within 0.4 %, std ratio ≈ 1.0, face agreement 0.966–0.993 for
+    k = 0–3. The failing item is the learned contract's superposition: 4.38e-5 (seed 12801) and 3.66e-5 (seed 12802),
+    against the frozen ≤ 1e-9.
+  - Consequence under the frozen rules: no PRISM learned arm is rendered in Stage D, and E PRISM is not run.
+- **G_D**, primary learned arm C3, both seeds, both views; qualified ROI ≥ 3,425 px everywhere:
+
+  | Fixture | Result | C3 R |
+  |---|---|---|
+  | SLAB | pass | 0.9999–1.001 |
+  | SPH | pass | 1.000 |
+  | RSPH | pass | 1.004–1.007 |
+  | PRISM | fail (no qualified learned arm) | — |
+
+  PRISM physical arms (descriptive):
+
+  | Arm | R |
+  |---|---|
+  | B0af | 0.90–0.94 |
+  | B3f | 0.91 |
+  | B4f | 0.89–0.93 |
+  | B2f | 0.86–0.90 |
+  | B0a | 0.68–0.73 |
+  | C1 | 0.38–0.41 |
+  | C4a | 0.24–0.30 |
+
+  The PRISM Q reference took about 630 s per view.
+- **G_E: pass on SPH and RSPH; PRISM not run (prerequisites).**
+  - Checkpoint sha256, parameter hash, domain identity and the C1 table are unchanged before, during and after the edit.
+  - The rigid edit moves the object by (−0.45, 0, +0.25) m. It changes 61 / 88 receiver cells, and the stale oracle's
+    changed-region rel L1 is 2.57 / 2.50.
+  - Moved-scene Stage D, C3 R and the stale control of the same seed:
+
+    | Fixture | C3 R | Stale R |
+    |---|---|---|
+    | SPH | 1.000 | 0.020 |
+    | RSPH | 1.005–1.012 | 0.014 |
+
+### Scoped verdicts (frozen rules, `results/opt128/verdicts.json`)
+
+| Item | Label | Measured basis |
+|---|---|---|
+| V1 two-sided boundary contract | SUPPORTED | 85 / 85 tests; G_A on all four fixtures |
+| V2 object-local internal geometry coupling | CONDITIONALLY_SUPPORTED | 12 rigid tests pass; ledgers close on all four; B2f agrees with the oracle on 3 / 4 fixtures (PRISM fails at FIX, H1) |
+| V3 cross-boundary correspondence | NOT_SUPPORTED | (a) SLAB held branch 2: face agreement 0.936 / 0.939 < 0.95 (position 0.79 / 0.82 cm, angle 1.10 / 1.15° pass); PRISM and SPH pass. (b) receiver placement: SPH passes; SLAB H1 TRkT displacement 8.7–9.3 cm, spread 0.64–0.65; PRISM FIX TRkT 2.2–2.5 cm; RSPH TRT 6.2–9.9 cm, TRkT 2.0–4.0 cm (spread 0.96–1.04) |
+| V4 repeated internal interaction composition | NOT_SUPPORTED | qualifying: PRISM (TRT + TRkT 75 % at FIX), RSPH (14 %). PRISM: B2f fails (above); C3 family flux within 0.8 % but TRkT family bias_3.125 0.13–0.26 > 0.15. RSPH: B2f passes (≤ 0.7 %); C3 TRT family bias_3.125 0.32–0.33, TRkT 0.20–0.22 > 0.15 |
+| V5 effective compiled response | SUPPORTED | C3 (both seeds) bias_3.125 ≤ 0.10 and ≤ B2f at every light on every fixture; B4f misses on all smooth fixtures |
+| V6 H2 compatibility | NOT_SUPPORTED | (a) learned excess over the same-interface physical capacity ≤ 0.10 on every G_C fixture; (b) SRC 7×3 interface fails everywhere (B0a bias_3.125 0.15–0.87); SRCF 7×7 passes only on SLAB (0.03–0.09); SPH 0.30–0.41, RSPH 0.20–0.27, PRISM 0.05–0.43 |
+| V7 ordinary vs correspondence | CONDITIONALLY_SUPPORTED | correspondence-aware lower in 48 / 60 comparisons: learned C2/C3 pairs on SPH, RSPH and SLAB 7×7 all lower; SLAB 7×3 4 / 8; physical B3f vs B4f lower on SPH 4 / 4, but 0 / 4 on SLAB and PRISM |
+| V8 actual learned response | NOT_SUPPORTED | G_C fails on PRISM; RSPH seed 12801 misses beyond_C4 at H2 (C3 flux −0.39 % vs the required ≤ |C4| / 3 = 0.30 %; bias_3.125 0.088 vs 0.5 × C4 0.437 passes); SLAB and SPH pass |
+| V9 event ownership | SUPPORTED | null-optics tests, ledger closure, ownership check on all 12 rendered views |
+| V10 rendered optical contribution | SUPPORTED | G_D on every G_C fixture (SLAB, SPH, RSPH); PRISM NOT_TESTED |
+| V11 whole-frame utility | INCONCLUSIVE | the receiver-region difference native − B0 is ≤ 2 noise on all 12 entries (R_recv 0.993–1.000, not resolvable) |
+| V12 rigid-motion reuse | CONDITIONALLY_SUPPORTED | G_E pass on SPH and RSPH; PRISM not run |
+| V13 intrinsic response economics | SUPPORTED | learned 2.29–2.37 MB vs B4f 2.0–5.5 GB; C3 config evaluation 7.4 s vs B0 14.2 s (SLAB FIX); training 7.4–9.6 min per seed; timings taken inside the chain on a possibly shared GPU (context, not an uncontended benchmark) |
+| **central** | **NOT_SUPPORTED** | rule: V8 NOT_SUPPORTED on a qualified workload; physical-only partial evidence flag true (V2, V5) |
+
+### Post hoc diagnostic: the PRISM superposition value (labelled; not evidence for a gate change)
+
+Scripts: `experiments/ecro_opt128/posthoc/sup_diag*.py`; outputs: `results/opt128/posthoc_prism_superposition/`, run after G_C was recorded, with the frozen
+checkpoints.
+
+- PRISM has 53,241 lit atoms at the contract light. The contract compares the full batch with two halves of 26,620 /
+  26,621 rows.
+- With identical inputs, the network output differs between those batch sizes by up to 4.6e-5 in `w`, 3.8e-6 in `p`
+  and 3.8e-6 in `tau`. The features and the first Linear layer are bit-identical; the difference first appears in the
+  later 384 × 384 layers.
+- A rerun of the same batch shape is bit-identical, as is base vs base (3.8e-17).
+- 99 % of the map difference lies in family TRT, where small direction changes move flux across bins.
+- Control: the same frozen network evaluated in zero-padded fixed 4,096-row blocks, so that every row passes through
+  the same GEMM shape. The contract then gives superposition 6.5e-17 / 7.0e-17 and homogeneity 3.8e-17 / 4.5e-17.
+- SLAB at the same light is bit-identical between batch sizes (superposition 4e-17), and SPH gives 1.7e-16.
+- Interpretation:
+  - The measured superposition defect is float32 kernel selection by row count, not a non-linearity of the learned
+    response in the source flux.
+  - The frozen test confounds the two, and its 1e-9 threshold presumed bit-identical evaluation across batch shapes.
+- The frozen G_C outcome and every verdict depending on it stand. No amendment was made. Re-evaluating PRISM under a
+  shape-invariant contract would be a protocol change and is the owner's decision.
+
+### Open questions (facts, no direction)
+
+- Whether the PRISM learned arms would pass G_D and G_E is unmeasured; they were not rendered under the frozen rules.
+- The PRISM lattice composition (B2f) misses the oracle at FIX and H1. This is the TIR critical-angle resampling effect
+  recorded in development; it was not attributed further.
+- The C3 family-level spatial error (TRT / TRkT bias_3.125 0.13–0.33 on PRISM and RSPH) coexists with total
+  bias_3.125 ≤ 0.10 and rendered R ≈ 1.0. Which share of the rendered ROI the failing families carry was not isolated.
+- The receiver-region (whole-frame) effect is below 2 noise in every view (V11); a resolvable test was not designed.
+
+### Reproducibility and reviewer package
+
+- Commits: freeze `51c2f049`, Amendment 1 `de2c46ad`; this close-out commit adds results documents only.
+- Command:
+
+  ```
+  PowerShell Start-Process -WindowStyle Hidden 'C:\Program Files\Git\bin\bash.exe' experiments/ecro_opt128/run128.sh
+  ```
+
+  The script uses `external/8dna26/.venv-cu128` (torch 2.8.0+cu128, CUDA 12.8, mitsuba 3.5.1). It runs stages A, BC,
+  D and E, then `verdict128.py` and `package128.py`.
+- Checkpoints: `results/opt128/stageBC/<fixture>/C3_seed{12801,12802}.pt`. The sha256 values are in each
+  `stageBC.json`.
+- Reviewer package: `evaluation/128/` contains `index.html`, a 63-page `index.pdf` with one figure per page, and
+  `manifest.json` with sha256 hashes. One absolute error scale is used, M = 60 W m⁻² sr⁻¹ (log on [M·1e-5, M]). The
+  package was generated by the frozen `package128.py` inside the chain; the post hoc diagnostic above is not part of
+  it.
+- Raw data stays local in `results/opt128/` (gitignored).
+
+Nothing is adopted or merged, and no successor is authorised.

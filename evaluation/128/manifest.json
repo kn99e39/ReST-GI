@@ -1,0 +1,384 @@
+{
+ "batch": "WL128",
+ "run_root": "C:\\Projects\\ReST-GI\\results\\opt128",
+ "error_map_scale_M": 60.0,
+ "error_map_display": "|luminance difference| of radiance (W m^-2 sr^-1, Rec. 709 weights), log on [M*1e-5, M], one M for every error map",
+ "receiver_display": "optical families, Lambert radiance rho / pi E per 1.5625 cm cell, cropped to the oracle support",
+ "copies": [
+  {
+   "file": "verdicts.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\verdicts.json",
+   "sha256": "dda3dfb77dac4d40ed158ff48c84d56521b07acb1c0a9edd9fdefe3ea8c7fcfe"
+  },
+  {
+   "file": "stageA_stageA.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageA\\stageA.json",
+   "sha256": "7e82129bec1547024265a9bdeca6549f26f7653defd22c63114b4ed2591af9be"
+  },
+  {
+   "file": "stageBC_SLAB_stageBC.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageBC\\SLAB\\stageBC.json",
+   "sha256": "611b2adbd3ab5a7d14903b51a2adfd3623cf1d98c6853e839df64434118e82d3"
+  },
+  {
+   "file": "stageBC_PRISM_stageBC.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageBC\\PRISM\\stageBC.json",
+   "sha256": "97aaedcb7406b2354e4de9d911dd1a9a0766a91c38b3105cd4fa1beb155156e2"
+  },
+  {
+   "file": "stageBC_SPH_stageBC.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageBC\\SPH\\stageBC.json",
+   "sha256": "b352ea3bee71174dbdfcbdf3137698fb37ea5a45db48ecdc2266fa18fecf847a"
+  },
+  {
+   "file": "stageBC_RSPH_stageBC.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageBC\\RSPH\\stageBC.json",
+   "sha256": "679b6d3cb33f435e0a8cf30f6eb5f8fbc25e20e8375a0924cb545af0e04c0d62"
+  },
+  {
+   "file": "stageD_SLAB_stageD.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageD\\SLAB\\stageD.json",
+   "sha256": "6eaad4ec869ab32cb946179644a24a2a712daa16ebbde25a9ab404a34f693deb"
+  },
+  {
+   "file": "stageD_PRISM_stageD.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageD\\PRISM\\stageD.json",
+   "sha256": "7af0b32c5b7cefca3df1d8d502ac9d1d180a1caed95b981014d05bcd5bf9854e"
+  },
+  {
+   "file": "stageD_SPH_stageD.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageD\\SPH\\stageD.json",
+   "sha256": "81878e4ca881a0a7bdd6861eaad64a2b0c347f140bff178002247a317b11472c"
+  },
+  {
+   "file": "stageD_RSPH_stageD.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageD\\RSPH\\stageD.json",
+   "sha256": "7ce37b3713e9bdac415e27e4800e90ee4eeded5abd092dec6bc5de45f82540cb"
+  },
+  {
+   "file": "stageD_SPH_moved_stageD.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageD\\SPH_moved\\stageD.json",
+   "sha256": "944d3955da0561d5f6c07a34036d8f29b4e3c6044ef43dad0c86fb91536f9a3c"
+  },
+  {
+   "file": "stageD_RSPH_moved_stageD.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageD\\RSPH_moved\\stageD.json",
+   "sha256": "e25884647d8ccb2deac70b9b4043c4288b7afe1d86a61aee2d61be69c2ca8c29"
+  },
+  {
+   "file": "stageE_PRISM_moved_stageE.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageE\\PRISM_moved\\stageE.json",
+   "sha256": "222529f5b0e2adfed671fe0afacfd33ebaa3f7df1f95473257185077824f22c8"
+  },
+  {
+   "file": "stageE_SPH_moved_stageE.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageE\\SPH_moved\\stageE.json",
+   "sha256": "8e84cb1c5b51bf398e2eb1a9c361076038f9ff1fc8171535eaa0b54651149cf3"
+  },
+  {
+   "file": "stageE_RSPH_moved_stageE.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\opt128\\stageE\\RSPH_moved\\stageE.json",
+   "sha256": "3716db8860be054ad2691e45f6b576704f3be4e76bbdb262f3f6cbc71a054371"
+  }
+ ],
+ "figures": [
+  {
+   "file": "stage_a_oracle_flux_by_internal_reflection_count.png",
+   "title": "Stage A: where the optical flux goes, by internal reflection count",
+   "sha256": "0dac378f94d7cfa11161838e7099f761fbfc6c81d8be8b51d8ddacf6be584862"
+  },
+  {
+   "file": "stage_a_glass_slab_oracle_vs_mitsuba_light_tracer_receiver_radiance.png",
+   "title": "Stage A, glass slab: oracle against the independent Mitsuba light tracer",
+   "sha256": "7c70898eddd16944cd61715b662ee26e7206f9bfe35a8226b55f20e79c10781a"
+  },
+  {
+   "file": "stage_a_tinted_prism_oracle_vs_mitsuba_light_tracer_receiver_radiance.png",
+   "title": "Stage A, tinted glass prism (internal reflection): oracle against the independent Mitsuba light tracer",
+   "sha256": "d0e82bbc96c218e291d02e65f60b15c7b41cba155bad97b8775929d89cfb3cb6"
+  },
+  {
+   "file": "stage_a_smooth_sphere_oracle_vs_mitsuba_light_tracer_receiver_radiance.png",
+   "title": "Stage A, smooth glass sphere: oracle against the independent Mitsuba light tracer",
+   "sha256": "ada99af4fbc8876ef33d86245fe2d7d1a5bba407e0140d55bd59dc3c15f340c3"
+  },
+  {
+   "file": "stage_a_rough_sphere_oracle_vs_mitsuba_light_tracer_receiver_radiance.png",
+   "title": "Stage A, rough glass sphere: oracle against the independent Mitsuba light tracer",
+   "sha256": "3e8406d2230e520306009c2ba0a05b3f5dd3870c74eb4bb988dd1d7738033f1e"
+  },
+  {
+   "file": "stage_bc_glass_slab_receiver_error_every_arm_every_light.png",
+   "title": "Stage B / C, glass slab: receiver error of every arm",
+   "sha256": "fe7ee7ca4247e1f61524b92e225c39aa518f15e7dba807037db6fc1d0b8ea09c"
+  },
+  {
+   "file": "stage_b_glass_slab_receiver_radiance_physical_arms_fixed_light.png",
+   "title": "Stage B, glass slab: physical arms on the receivers",
+   "sha256": "d9a508fb51595f16126a87f858030ff8d81c3d2d2903019bd5d4f3601b413b8c"
+  },
+  {
+   "file": "stage_c_glass_slab_receiver_radiance_learned_arms_fixed_light.png",
+   "title": "Stage C, glass slab: learned arms on the receivers",
+   "sha256": "3ebecc639fbf21e9584e3dccbfd1ee1e93c6a9d81cd11a67bbcae8007c6d41d5"
+  },
+  {
+   "file": "stage_bc_tinted_prism_receiver_error_every_arm_every_light.png",
+   "title": "Stage B / C, tinted glass prism (internal reflection): receiver error of every arm",
+   "sha256": "1352417679dccdb7c6bfc6b1b4d8da2fc20d0271354c909ebc99809cc657f4de"
+  },
+  {
+   "file": "stage_b_tinted_prism_receiver_radiance_physical_arms_fixed_light.png",
+   "title": "Stage B, tinted glass prism (internal reflection): physical arms on the receivers",
+   "sha256": "7d3ff55f6ad6ccbb5889c0c0007ae6dad5020a379037e81f07d555bd4847dbca"
+  },
+  {
+   "file": "stage_c_tinted_prism_receiver_radiance_learned_arms_fixed_light.png",
+   "title": "Stage C, tinted glass prism (internal reflection): learned arms on the receivers",
+   "sha256": "3586ec24c0a0fb8864ba2bef4da9b0691175f22eb5a2bdb731cef0fce31d404a"
+  },
+  {
+   "file": "stage_bc_smooth_sphere_receiver_error_every_arm_every_light.png",
+   "title": "Stage B / C, smooth glass sphere: receiver error of every arm",
+   "sha256": "63b92e4528e5897b497f27f235bbabacc5ced4b17c985eda90962779f3ee5050"
+  },
+  {
+   "file": "stage_b_smooth_sphere_receiver_radiance_physical_arms_fixed_light.png",
+   "title": "Stage B, smooth glass sphere: physical arms on the receivers",
+   "sha256": "e989ccb75aea62e5742c69b8b36bf12a6fe9ed03747f4278286cc9c3d2522557"
+  },
+  {
+   "file": "stage_c_smooth_sphere_receiver_radiance_learned_arms_fixed_light.png",
+   "title": "Stage C, smooth glass sphere: learned arms on the receivers",
+   "sha256": "8a358b8d59899ae29c154e937a7b935ee2edbbcf4d64cb3adbf5881756cf47fd"
+  },
+  {
+   "file": "stage_bc_rough_sphere_receiver_error_every_arm_every_light.png",
+   "title": "Stage B / C, rough glass sphere: receiver error of every arm",
+   "sha256": "bcf9249b4dc4f033142b3f7e8898d02cb794ea1913230fbe30b7db8da4dc8a0e"
+  },
+  {
+   "file": "stage_b_rough_sphere_receiver_radiance_physical_arms_fixed_light.png",
+   "title": "Stage B, rough glass sphere: physical arms on the receivers",
+   "sha256": "cd3409ca574b4d954d16acfb00e4a5ceee80feba5cf6e1373ae1f3b8822fd569"
+  },
+  {
+   "file": "stage_c_rough_sphere_receiver_radiance_learned_arms_fixed_light.png",
+   "title": "Stage C, rough glass sphere: learned arms on the receivers",
+   "sha256": "64f11b17796248be9d33fc332fd66e15c5276440a723ba0fbacf5a197ab3a37c"
+  },
+  {
+   "file": "stage_bc_beam_pair_position_resolution_by_arm.png",
+   "title": "Scalar ambiguity witness: two beams, same port cell, same direction",
+   "sha256": "c334fb8d3573f38adbd918afc96e13032048a5003880e5cd7b2aeeb4fdbd89da"
+  },
+  {
+   "file": "stage_c_training_loss_by_fixture.png",
+   "title": "Stage C: training curves",
+   "sha256": "c09ea8ec8b06801598122fcc761153562f4ff1b04e0609e813188f89f231ec07"
+  },
+  {
+   "file": "stage_d_recovery_by_arm_fixture_view.png",
+   "title": "Stage D: recovery by arm, fixture and view",
+   "sha256": "141636b18d5998746c989a06c183001eb6244413ba47f9d078ddc4981819a670"
+  },
+  {
+   "file": "glass_slab_view_v0_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage D, glass slab, view V0: full frame",
+   "sha256": "eb589bbf84dceb98e035d196ce2137de1e16b0c0b2df03e74de73c7839229bd3"
+  },
+  {
+   "file": "glass_slab_view_v0_optical_component_by_arm.png",
+   "title": "Stage D, glass slab, view V0: optical component by arm",
+   "sha256": "edac3808fbc45d156dda800f2791d94aca5b56803a410d75dc432560df09abdc"
+  },
+  {
+   "file": "glass_slab_view_v0_crop_on_optical_roi.png",
+   "title": "Stage D, glass slab, view V0: crop on the ROI",
+   "sha256": "cff755974bfd8729e754e8c5529d1e5730313ce7d914488a1cfe7fb7748ab060"
+  },
+  {
+   "file": "glass_slab_view_v1_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage D, glass slab, view V1: full frame",
+   "sha256": "6f838c54c997f5025ea6c7b9318518b14f2301b80aeac37f6af721fc150fc6aa"
+  },
+  {
+   "file": "glass_slab_view_v1_optical_component_by_arm.png",
+   "title": "Stage D, glass slab, view V1: optical component by arm",
+   "sha256": "395d47c354d09c3d66478fb3c51a32e36b88e050b6e0895d17b976a6d175646f"
+  },
+  {
+   "file": "glass_slab_view_v1_crop_on_optical_roi.png",
+   "title": "Stage D, glass slab, view V1: crop on the ROI",
+   "sha256": "256f929a06ef739aa9b6a68c0711ee96dbcff51efd26626c85503626f3d0f2a9"
+  },
+  {
+   "file": "tinted_prism_view_v0_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage D, tinted glass prism (internal reflection), view V0: full frame",
+   "sha256": "fb9af64d53097deed05b4206d282fea58aace93b43db8f9a6819cc1bcbea577f"
+  },
+  {
+   "file": "tinted_prism_view_v0_optical_component_by_arm.png",
+   "title": "Stage D, tinted glass prism (internal reflection), view V0: optical component by arm",
+   "sha256": "67d678ddf5ee32b89ccb1b9c420ce3bea619d159339bd7f2adbd32bf367bf4fc"
+  },
+  {
+   "file": "tinted_prism_view_v0_crop_on_optical_roi.png",
+   "title": "Stage D, tinted glass prism (internal reflection), view V0: crop on the ROI",
+   "sha256": "6b5874c5b2558e33b275176dcb6ce2a6214a838797307f9d51e13e37088e0fac"
+  },
+  {
+   "file": "tinted_prism_view_v1_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage D, tinted glass prism (internal reflection), view V1: full frame",
+   "sha256": "8b97935452afad7deaec9125b0e458bb947b2849e65e0fbc043c970faf02ce60"
+  },
+  {
+   "file": "tinted_prism_view_v1_optical_component_by_arm.png",
+   "title": "Stage D, tinted glass prism (internal reflection), view V1: optical component by arm",
+   "sha256": "1db0485b2a8f394bae9e6b272b09719faba607331130b75448e96c13c74a36e9"
+  },
+  {
+   "file": "tinted_prism_view_v1_crop_on_optical_roi.png",
+   "title": "Stage D, tinted glass prism (internal reflection), view V1: crop on the ROI",
+   "sha256": "29fcbbec510166a2258d79d62845a811c26048f398821738edd337514722dec5"
+  },
+  {
+   "file": "smooth_sphere_view_v0_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage D, smooth glass sphere, view V0: full frame",
+   "sha256": "97fa19612fb94497e54bfa1f693e62ff0e632bff0863cac42a6c0c794e7aa6c4"
+  },
+  {
+   "file": "smooth_sphere_view_v0_optical_component_by_arm.png",
+   "title": "Stage D, smooth glass sphere, view V0: optical component by arm",
+   "sha256": "fb9c31dcdaee1c96fb3de6e454bbf0af54ff75b303241c8c5843fe11c39f806f"
+  },
+  {
+   "file": "smooth_sphere_view_v0_crop_on_optical_roi.png",
+   "title": "Stage D, smooth glass sphere, view V0: crop on the ROI",
+   "sha256": "f82ed6533c7372b30c80a2c69436e7c435efa624bba9abf6c08b2496faa1bae3"
+  },
+  {
+   "file": "smooth_sphere_view_v1_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage D, smooth glass sphere, view V1: full frame",
+   "sha256": "9541d48f30701183d6bd04d2cd0755d0aade11f0d82f5c3e11e976567dad1996"
+  },
+  {
+   "file": "smooth_sphere_view_v1_optical_component_by_arm.png",
+   "title": "Stage D, smooth glass sphere, view V1: optical component by arm",
+   "sha256": "d82ae3ecb3ef54098a175a5d6c14c956067eb1355134115a2969b7b9f4004d2b"
+  },
+  {
+   "file": "smooth_sphere_view_v1_crop_on_optical_roi.png",
+   "title": "Stage D, smooth glass sphere, view V1: crop on the ROI",
+   "sha256": "60146e959b31708a6d4ff7ed70f04e089d9a359435b2f847c77738dc89d55ffd"
+  },
+  {
+   "file": "rough_sphere_view_v0_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage D, rough glass sphere, view V0: full frame",
+   "sha256": "a7e5e4e147bf4f1cda5852c26a286e750881b4abc47c144dd75ce55f81caffa2"
+  },
+  {
+   "file": "rough_sphere_view_v0_optical_component_by_arm.png",
+   "title": "Stage D, rough glass sphere, view V0: optical component by arm",
+   "sha256": "194932f424be4b8d640131cb44cd4273c9608e6e163bcd5f56c9b5fc95ce7058"
+  },
+  {
+   "file": "rough_sphere_view_v0_crop_on_optical_roi.png",
+   "title": "Stage D, rough glass sphere, view V0: crop on the ROI",
+   "sha256": "9914c45173dd4f3dc12e207f4d1e26fa45d5d3aeb4bc13c5503ed15daceb6398"
+  },
+  {
+   "file": "rough_sphere_view_v1_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage D, rough glass sphere, view V1: full frame",
+   "sha256": "fb7e5fd224c12bbad38ed43d607782ec34b27e8c79b5c5f0e85fd9da54d03816"
+  },
+  {
+   "file": "rough_sphere_view_v1_optical_component_by_arm.png",
+   "title": "Stage D, rough glass sphere, view V1: optical component by arm",
+   "sha256": "b5e62a997101546d9f3ab8534c7825de18ea3b0eaf3a30711522d5e27f82d5ba"
+  },
+  {
+   "file": "rough_sphere_view_v1_crop_on_optical_roi.png",
+   "title": "Stage D, rough glass sphere, view V1: crop on the ROI",
+   "sha256": "0cca326a9564dae72e11785f93d984822c99d57c3f0ef5fd0a5f049bce6c6aa9"
+  },
+  {
+   "file": "stage_e_smooth_sphere_rigid_edit_receivers_after_edit_reused_vs_stale.png",
+   "title": "Stage E, smooth glass sphere: rigid edit on the receivers",
+   "sha256": "1d8fdcbc2ad28d067175816ee64057996ffacedbb14a5af4d29f0b1357713f28"
+  },
+  {
+   "file": "stage_e_rough_sphere_rigid_edit_receivers_after_edit_reused_vs_stale.png",
+   "title": "Stage E, rough glass sphere: rigid edit on the receivers",
+   "sha256": "8e35ee3a0a9deb13693cccb2191a9dd1ffa04cbd14be65fb59b59f5ee58190ce"
+  },
+  {
+   "file": "stage_e_rendered_recovery_after_rigid_edit.png",
+   "title": "Stage E: rendered recovery after the edit (reused vs stale)",
+   "sha256": "af94ce556a1c431941f1378d3ae30ff1dfd8510e1f5405e7a2120458e0aba779"
+  },
+  {
+   "file": "smooth_sphere_after_rigid_edit_view_v0_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage E, smooth glass sphere, after the rigid edit, view V0: full frame",
+   "sha256": "033c99a204968702284229ee14b34391025e26f05fc397485f6f02760f1ed82d"
+  },
+  {
+   "file": "smooth_sphere_after_rigid_edit_view_v0_optical_component_by_arm.png",
+   "title": "Stage E, smooth glass sphere, after the rigid edit, view V0: optical component by arm",
+   "sha256": "c61a841cfd898903e93a7e5ecd0467804d74bc7a4af5a71f9baa5b5694c2ea19"
+  },
+  {
+   "file": "smooth_sphere_after_rigid_edit_view_v0_crop_on_optical_roi.png",
+   "title": "Stage E, smooth glass sphere, after the rigid edit, view V0: crop on the ROI",
+   "sha256": "311e75cf51984ac239c3ecdad18fed95a0e72d8aef7885f1cef5105e3eafaed0"
+  },
+  {
+   "file": "smooth_sphere_after_rigid_edit_view_v1_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage E, smooth glass sphere, after the rigid edit, view V1: full frame",
+   "sha256": "bb272b5f40d206d79dbecb9a6df1451e88b205c81e79fcd8a1b5c45c8a2eec25"
+  },
+  {
+   "file": "smooth_sphere_after_rigid_edit_view_v1_optical_component_by_arm.png",
+   "title": "Stage E, smooth glass sphere, after the rigid edit, view V1: optical component by arm",
+   "sha256": "2eb334428ffbd1b875e95166eeadf0404223ea8b732bc21fba6b170e2b800014"
+  },
+  {
+   "file": "smooth_sphere_after_rigid_edit_view_v1_crop_on_optical_roi.png",
+   "title": "Stage E, smooth glass sphere, after the rigid edit, view V1: crop on the ROI",
+   "sha256": "f0c6d4c6470cab1f49f535b3ddb03c8812dbb4892ff2c7cdbb485a28787ab730"
+  },
+  {
+   "file": "rough_sphere_after_rigid_edit_view_v0_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage E, rough glass sphere, after the rigid edit, view V0: full frame",
+   "sha256": "c3e9434d7f0c5f3dce3763153af9711574abd0b1b2bef44e5f7b8f545c1e8b05"
+  },
+  {
+   "file": "rough_sphere_after_rigid_edit_view_v0_optical_component_by_arm.png",
+   "title": "Stage E, rough glass sphere, after the rigid edit, view V0: optical component by arm",
+   "sha256": "0909a5584dc92590959feb729f96a447fbe830ab882661a9e418c4849788a588"
+  },
+  {
+   "file": "rough_sphere_after_rigid_edit_view_v0_crop_on_optical_roi.png",
+   "title": "Stage E, rough glass sphere, after the rigid edit, view V0: crop on the ROI",
+   "sha256": "e5142248ff210bf0743e129378c394f04cbb835ba4bb3bf1642f47481298a133"
+  },
+  {
+   "file": "rough_sphere_after_rigid_edit_view_v1_full_frame_reference_native_oracle_learned.png",
+   "title": "Stage E, rough glass sphere, after the rigid edit, view V1: full frame",
+   "sha256": "d2b6552f2f50e1c16ebc2ac5aa9e027587f0cceea5f69d234a14a1b5ca28fe0a"
+  },
+  {
+   "file": "rough_sphere_after_rigid_edit_view_v1_optical_component_by_arm.png",
+   "title": "Stage E, rough glass sphere, after the rigid edit, view V1: optical component by arm",
+   "sha256": "4816bc3f3ba73a13ce79decb3ca2caa04c671ad5858b7bc61f6c165ba0f8bdf8"
+  },
+  {
+   "file": "rough_sphere_after_rigid_edit_view_v1_crop_on_optical_roi.png",
+   "title": "Stage E, rough glass sphere, after the rigid edit, view V1: crop on the ROI",
+   "sha256": "67bceefe83834630afd2cb05cc98ebc6d93d8719a1b83c971077d52948ef1773"
+  }
+ ],
+ "index_html_sha256": "e8ca0e0164f0f47e58c0577434a447c040bb0a9a9708bd6907b052d3a02a9863",
+ "index_pdf_sha256": "4c59bea58bb4215684422ac782124361039212a474be4d23c7fee24f640c0260",
+ "note": "Presentation only; no decision reads this folder."
+}

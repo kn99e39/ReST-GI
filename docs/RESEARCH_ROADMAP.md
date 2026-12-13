@@ -128,6 +128,20 @@ This does not show that ECRO cannot learn BMW27 under another objective, initial
 
 Generator training and learned inference were not run. Nothing is adopted. No successor is authorised. [WL129 worklog](worklogs/129_WORKLOG_ADAPTIVE_PATCH_FITTING.md)
 
+**Status (2026-12-13, WL128).** WL128 tested an object-local learned boundary-to-boundary response for dielectric internal optical transport on four fixtures (glass slab, tinted absorbing prism with total internal reflection, smooth sphere, rough sphere), protocol `opt128_v1` + Amendment 1, local RTX 5080. **Central verdict: NOT_SUPPORTED** (frozen rule: V8 actual learned response NOT_SUPPORTED).
+- **Gates.** The oracle matches the Mitsuba light tracer (flux within 0.06 %). The lattice composition ledger closes to 1e-16. The learned response (C3, two seeds) passes G_C on the slab and both spheres (bias_3.125 0.001–0.095). G_C fails on the prism on the learned-contract superposition item: 4.4e-5 / 3.7e-5 against ≤ 1e-9. Accuracy passes (bias_3.125 0.054–0.093, flux within 0.08 %).
+  - A labelled post hoc diagnostic attributes the superposition value to float32 kernel selection by batch row count: fixed-shape evaluation gives 7e-17.
+  - Under the frozen rules the prism's learned response was not rendered or edited.
+- **Rendering and reuse.** In actual ECRO rendering C3 recovers the oracle improvement on every rendered fixture (R 0.9999–1.012). After a rigid edit with frozen weights, the reused response gives R 1.000–1.012 against stale 0.014–0.020 (G_E pass on both spheres).
+- **Scoped verdicts.**
+  - SUPPORTED: V1, V5, V9, V10, V13.
+  - CONDITIONALLY_SUPPORTED: V2, V7, V12.
+  - INCONCLUSIVE: V11 (receiver region below 2 noise).
+  - NOT_SUPPORTED: V3, V4, V6, V8.
+  - Specifics: per-family spatial error on the prism and rough sphere (TRT / TRkT bias_3.125 0.13–0.33 > 0.15); the H2 7 × 3 source interface inadequate on every fixture; 7 × 7 adequate only on the slab; one rough-sphere seed misses the beyond-C4 flux criterion.
+
+Nothing is adopted. No successor is authorised. [WL128 worklog](worklogs/128_WORKLOG_OBJECT_LOCAL_BOUNDARY_TO_BOUNDARY_FUNCTIONAL_OPTICAL_TRANSPORT.md)
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:
