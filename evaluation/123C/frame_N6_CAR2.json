@@ -1,0 +1,127 @@
+{
+ "scene": "N6",
+ "checkpoint": "CAR2",
+ "camera": "N6_W0",
+ "spp": 4096,
+ "seeds": [
+  11530100,
+  11530101
+ ],
+ "seconds_per_seed": [
+  7.983731000000262,
+  6.603674300000421
+ ],
+ "paired_low_relative_l1": 2.4188180916736816e-08,
+ "historical_native_replay_rel_l1": [
+  2.6102626894090758e-08,
+  2.6144019595447233e-08
+ ],
+ "by_arm": {
+  "native": {
+   "near_HIGH_rel_l1": 0.02686096945083126,
+   "near_complete_rel_l1": 0.022726554914299365,
+   "far_HIGH_rel_l1": 0.015031443450589188,
+   "HIGH_full_rel_l1": 0.016563707220175732,
+   "complete_full_rel_l1": 0.004190322939163969,
+   "R1_near_bias": 0.004085466851225549,
+   "R1L_failing": 45,
+   "historical_passes": {
+    "R1": true,
+    "R1L": false,
+    "R2": true,
+    "R3_bias": true,
+    "R4": false,
+    "R5a_bias": true,
+    "R5b_bias": true,
+    "R5a_rmse": true,
+    "R5b_rmse": true
+   },
+   "all_pass": false
+  },
+  "h1": {
+   "near_HIGH_rel_l1": 0.026526014670956048,
+   "near_complete_rel_l1": 0.022443156028150276,
+   "far_HIGH_rel_l1": 0.016152911882638506,
+   "HIGH_full_rel_l1": 0.017272848171205384,
+   "complete_full_rel_l1": 0.00436972296188811,
+   "R1_near_bias": 0.00185565702979244,
+   "R1L_failing": 38,
+   "historical_passes": {
+    "R1": true,
+    "R1L": false,
+    "R2": true,
+    "R3_bias": true,
+    "R4": false,
+    "R5a_bias": true,
+    "R5b_bias": true,
+    "R5a_rmse": true,
+    "R5b_rmse": false
+   },
+   "all_pass": false
+  },
+  "h2_both": {
+   "near_HIGH_rel_l1": 0.031915541709842864,
+   "near_complete_rel_l1": 0.027003132321704565,
+   "far_HIGH_rel_l1": 0.023808035297062314,
+   "HIGH_full_rel_l1": 0.02259427769453741,
+   "complete_full_rel_l1": 0.005715949812494452,
+   "R1_near_bias": -0.01733316411995958,
+   "R1L_failing": 6,
+   "historical_passes": {
+    "R1": true,
+    "R1L": false,
+    "R2": true,
+    "R3_bias": true,
+    "R4": true,
+    "R5a_bias": true,
+    "R5b_bias": true,
+    "R5a_rmse": false,
+    "R5b_rmse": false
+   },
+   "all_pass": false
+  },
+  "pc": {
+   "near_HIGH_rel_l1": 0.27030766131300177,
+   "near_complete_rel_l1": 0.22870216658988762,
+   "far_HIGH_rel_l1": 0.01861356632287062,
+   "HIGH_full_rel_l1": 0.020780469102538876,
+   "complete_full_rel_l1": 0.005257088547172316,
+   "R1_near_bias": 0.2329086761956539,
+   "R1L_failing": 5266,
+   "historical_passes": {
+    "R1": false,
+    "R1L": false,
+    "R2": false,
+    "R3_bias": false,
+    "R4": false,
+    "R5a_bias": true,
+    "R5b_bias": true,
+    "R5a_rmse": false,
+    "R5b_rmse": false
+   },
+   "all_pass": false
+  },
+  "h2_intermediate": {
+   "near_HIGH_rel_l1": 0.22802909365931132,
+   "near_complete_rel_l1": 0.19293107530214681,
+   "far_HIGH_rel_l1": 0.028044354229983963,
+   "HIGH_full_rel_l1": 0.02629905481563819,
+   "complete_full_rel_l1": 0.006653192428039905,
+   "R1_near_bias": 0.196566423154906,
+   "R1L_failing": 4165,
+   "historical_passes": {
+    "R1": false,
+    "R1L": false,
+    "R2": false,
+    "R3_bias": false,
+    "R4": false,
+    "R5a_bias": true,
+    "R5b_bias": true,
+    "R5a_rmse": false,
+    "R5b_rmse": false
+   },
+   "all_pass": false
+  }
+ },
+ "scope": "Same checkpoint. H1 changes the sender only. H2 intermediate only uses a coarse final read. H2 both keeps the native refined final read."
+}

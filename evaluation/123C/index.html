@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<title>WL123C ECRO Internal Factor Utilization</title><style>
+@page {size:A4 landscape;margin:13mm}
+body {font:15px/1.45 system-ui,sans-serif;color:#192836;max-width:1100px;margin:22px auto}
+h1 {font-size:2rem;margin:0 0 14px} h2 {font-size:1.25rem;margin:0 0 10px}
+table {border-collapse:collapse;width:100%;margin:12px 0} th,td {border-bottom:1px solid #ccd5dd;padding:5px 8px;text-align:right}
+th:first-child {text-align:left} small {color:#53677a} figure {margin:30px 0 0}
+figure img {display:block;max-height:143mm;max-width:100%;object-fit:contain;margin:auto} figcaption {margin-top:8px}
+@media print {body {margin:0} figure {break-before:page;break-inside:avoid;margin:0}}
+</style>
+<body><small>ReST-GI / dielectric research line / learned SSS and glossy fixtures</small>
+<h1>WL123C ECRO Internal Factor Utilization</h1>
+<p><strong>H1 SSS NOT SUPPORTED · H1 GLOSSY NOT SUPPORTED · H2 SSS NOT SUPPORTED</strong></p>
+<p>Freeze <code>5c06f7c6</code>. Both interventions use existing weights and source state.
+Dielectric checkpoint behavior was unmeasured. The table reports SSS and glossy oracle-reference quality.</p>
+<table><thead><tr><th>Fixture</th><th>Coarse</th><th>Radiance interp.</th><th>Pre-head</th><th>Refined sender</th></tr></thead>
+<tbody><tr><th>N5 / CAR1</th><td>1.148 / 1.040</td><td>1.148 / 1.040</td><td>1.148 / 1.040</td><td>1.622 / 1.515</td></tr><tr><th>N5 / CAR2</th><td>1.139 / 1.031</td><td>1.139 / 1.031</td><td>1.139 / 1.031</td><td>1.632 / 1.525</td></tr><tr><th>N6 / CAR1</th><td>0.837 / 0.680</td><td>0.822 / 0.672</td><td>0.827 / 0.677</td><td>0.801 / 0.602</td></tr><tr><th>N6 / CAR2</th><td>0.811 / 0.633</td><td>0.796 / 0.626</td><td>0.795 / 0.627</td><td>0.828 / 0.677</td></tr><tr><th>E2_T1_8601</th><td>1.280 / 1.236</td><td>1.268 / 1.231</td><td>1.238 / 1.201</td><td>—</td></tr><tr><th>E2_T1_8602</th><td>1.206 / 1.159</td><td>1.190 / 1.147</td><td>1.162 / 1.119</td><td>—</td></tr></tbody></table>
+<p>Each cell gives target direct sender / incident E1 relative L1. The case records include split agreement and measured RTX 5080 costs.
+Displayed absolute residuals share the scale [0, 0.46875] in linear luminance.</p>
+<p><a href="protocol123c.json">Protocol</a> · <a href="summary.json">Gate results</a> ·
+<a href="manifest.json">Evidence manifest</a></p><figure><h2>Direct sender and receiver incident error</h2><img src="physical_sender_and_E1_error.png" alt="Direct sender and receiver incident error"><figcaption>Target positions and physical labels are shared. Lower is better. Reference precision is reported in the case records.</figcaption></figure>
+<figure><h2>SSS contact room sender direction profile</h2><img src="sss_near_floor_sender_angle_reference_and_arms.png" alt="SSS contact room sender direction profile"><figcaption>Weighted samples projected into local direction coordinates. The cells shown are reporting bins.</figcaption></figure>
+<figure><h2>Sharp panel sender direction profile</h2><img src="glossy_sharp_panel_sender_angle_reference_and_arms.png" alt="Sharp panel sender direction profile"><figcaption>Weighted samples projected into local direction coordinates. The cells shown are reporting bins.</figcaption></figure>
+<figure><h2>SSS near-contact room HIGH</h2><img src="sss_near_contact_high_physical_reference_learned_arms_and_residual.png" alt="SSS near-contact room HIGH"><figcaption>View exposure is matched across arms. Absolute residuals share the same scale.</figcaption></figure>
+<figure><h2>SSS near-contact room COMPLETE</h2><img src="sss_near_contact_complete_physical_reference_learned_arms_and_residual.png" alt="SSS near-contact room COMPLETE"><figcaption>View exposure is matched across arms. Absolute residuals share the same scale.</figcaption></figure>
+<figure><h2>Sharp glossy room HIGH</h2><img src="glossy_sharp_panel_high_physical_reference_learned_arms_and_residual.png" alt="Sharp glossy room HIGH"><figcaption>View exposure is matched across arms. Absolute residuals share the same scale.</figcaption></figure>
+<figure><h2>Sharp glossy room COMPLETE</h2><img src="glossy_sharp_panel_complete_physical_reference_learned_arms_and_residual.png" alt="Sharp glossy room COMPLETE"><figcaption>View exposure is matched across arms. Absolute residuals share the same scale.</figcaption></figure></body></html>
