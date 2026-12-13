@@ -205,7 +205,7 @@ def reference(ctx, field, xw, frames, R, seed, chunk_lanes=1 << 22):
         n = m * per_q
         lane = dr.arange(U, n)
         qi = lane // per_q; rem = lane % per_q; bn = rem // R; r = rem % R
-        rng = mi.PCG32(size=n, initstate=mi.UInt64(seed * 1000003 + q0), initseq=mi.UInt64(0))
+        rng = mi.PCG32(size=n, initstate=dr.opaque(mi.UInt64, seed * 1000003 + q0), initseq=mi.UInt64(0))
         g = lambda arr, k: dr.gather(F, fl(arr[q0:q1]), qi * 3 + k)
         t = mi.Vector3f(g(Tq, 0), g(Tq, 1), g(Tq, 2)); b = mi.Vector3f(g(Bq, 0), g(Bq, 1), g(Bq, 2))
         nn = mi.Vector3f(g(Nq, 0), g(Nq, 1), g(Nq, 2))
@@ -225,7 +225,7 @@ def reference(ctx, field, xw, frames, R, seed, chunk_lanes=1 << 22):
             for name, buf in ctx.proj_tables.items():
                 vals[name] = mi.Color3f(*(dr.gather(F, buf, slot * 3 + c, okp) for c in range(3))) * wgt
         half = (r >= R // 2)
-        idx = (dr.select(half, U(m), U(0)) + qi) * NB + bn
+        idx = (dr.select(half, dr.opaque(U, m), U(0)) + qi) * NB + bn
         res = {}
         for name, c in vals.items():
             res[name] = np.stack([_scatter(ch, idx, 2 * m * NB) for ch in (c.x, c.y, c.z)], -1).reshape(2, m, NB, 3)
@@ -258,9 +258,9 @@ def project(ctx, field, S_, seed, chunk_lanes=1 << 22):
             s1 = min(ns, s0 + (chunk_lanes if ns > chunk_lanes else ns))
             n = (s1 - s0) * bb
             lane = dr.arange(U, n)
-            slot = U(s0) + lane % U(s1 - s0)
+            slot = dr.opaque(U, s0) + lane % dr.opaque(U, s1 - s0)
             pid = slot // NB; bn = slot % NB
-            rng = mi.PCG32(size=n, initstate=mi.UInt64(seed * 1000003 + launch), initseq=mi.UInt64(0)); launch += 1
+            rng = mi.PCG32(size=n, initstate=dr.opaque(mi.UInt64, seed * 1000003 + launch), initseq=mi.UInt64(0)); launch += 1
             p, nn, (t, b, n_) = ctx.patch_point(pid, rng.next_float32(), rng.next_float32())
             loc = ctx.dir_in_bin(bn, rng.next_float32(), rng.next_float32())
             w = t * loc.x + b * loc.y + n_ * loc.z
@@ -270,7 +270,7 @@ def project(ctx, field, S_, seed, chunk_lanes=1 << 22):
             ok &= dr.norm(si.p - p) < 1e-3
             c = field.eval(ctx, si, sid, ok, rng)
             for k, ch in enumerate((c.x, c.y, c.z)):
-                tot[s0:s1, k] += _scatter(ch, slot - U(s0), s1 - s0)
+                tot[s0:s1, k] += _scatter(ch, slot - dr.opaque(U, s0), s1 - s0)
             cnt[s0:s1] += bb
         done += bb
     return (tot / np.maximum(cnt, 1)[:, None]).reshape(ctx.N, NB, 3)
@@ -291,7 +291,7 @@ def relation(ctx, kappa, offsets, pids=None, chunk_lanes=1 << 22):
         li = lane // K; k = lane % K
         pid = dr.gather(U, U(pp.astype(np.uint32)), li)
         if isinstance(offsets, int):                      # iid per-ray offsets generated on the GPU from a seed
-            rng = mi.PCG32(size=m * K, initstate=mi.UInt64(offsets * 1000003 + c0), initseq=mi.UInt64(0))
+            rng = mi.PCG32(size=m * K, initstate=dr.opaque(mi.UInt64, offsets * 1000003 + c0), initseq=mi.UInt64(0))
             us = [rng.next_float32() for _ in range(4)]
             ug = lambda j: us[j]
         elif offsets.shape[1] == 1:

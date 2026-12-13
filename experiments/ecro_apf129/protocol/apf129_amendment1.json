@@ -1,0 +1,20 @@
+{
+  "amendment": "WL129 Amendment 1",
+  "protocol": "apf129_v1",
+  "date": "2026-12-13",
+  "class": "execution fix (non-scientific); approved under the same ongoing protocol; no hypothesis, arm, budget, seed, precision, field, split or acceptance rule changed",
+  "timing": "after the frozen probe stage E_bmw failed and before any primary Module E/F/G/H result existed (carriers and contracts outputs were complete and are unchanged)",
+  "failure": {
+    "stage": "E_bmw (full-scale Module E on BMW27)",
+    "symptom": "Dr.Jit fatal CUDA_ERROR_ILLEGAL_ADDRESS after ~20 min of CPU-bound running (GPU ~5 %); a full-scale Dr.Jit debug-mode rerun localised it to the B1 projection: OptiX validation 'attempted to execute a shader that is not part of the pipeline' (OPTIX_ERROR_VALIDATION_FAILURE)",
+    "reduced_debug_run": "Q 256, R 16, S 4, kappa_dense 16, 1 spot: no out-of-bounds report, completed"
+  },
+  "cause": "per-launch Python scalars (PCG32 initstate seed offsets, chunk start / length, half offset) were passed as Dr.Jit literals, which are baked into the kernel source, so every launch compiled a new kernel / OptiX pipeline (verified: 5 launches -> 5 cache misses as literals, 1 miss + 4 hits as dr.opaque). Thousands of OptiX pipeline compilations made the run CPU-bound and ended in the OptiX pipeline failure.",
+  "fix": "eval129.reference / project / relation and ctx129.coupling_length pass those scalars with dr.opaque(...) (same values, not baked into the kernel). No other change.",
+  "equivalence_check": {
+    "case": "D1 (dev) Module E, same carriers, pre-amendment smoke vs amended code",
+    "result": "all 168 per-query arrays agree to max relative difference 1.56e-15 (float64 atomic scatter-add order, the same effect as the frozen CRN tolerance); A1 reference time per spot field 30-33 s -> 0.48 s",
+    "A1_rebuild_determinism": "BMW27 A1 rebuilt from scratch by the diagnostic equals the frozen carrier bitwise (TRI_GROUP, ROOT, NODE_*, G2P, PC)"
+  },
+  "diagnostic_files": ["diagE129.py (execution diagnostic only; its outputs results/diagE, results/Ediag are not evidence)"]
+}

@@ -182,7 +182,7 @@ def coupling_length(scene, so, sx, sn, objs, cfg, seed=129002, chunk=1 << 21):
             ii = idx[c0:c0 + max(1, chunk // K)]
             m = len(ii)
             lane = dr.arange(U, m * K)
-            rng = mi.PCG32(size=m * K, initstate=mi.UInt64(seed + side + 7 * c0), initseq=mi.UInt64(0))
+            rng = mi.PCG32(size=m * K, initstate=dr.opaque(mi.UInt64, seed + side + 7 * c0), initseq=mi.UInt64(0))
             s = lane // K
             g = lambda arr, k: dr.gather(F, fl(arr[ii]), s * 3 + k)
             nn = mi.Vector3f(g(sns, 0), g(sns, 1), g(sns, 2))
