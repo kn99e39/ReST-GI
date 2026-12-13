@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # WL130 Amendment 1 continuation chain (primary only). Stages A, T, B and C of the primary chain (run130.sh) are complete
 # and are not rerun. Stage D and moved-scene D run one fixture at a time: Mitsuba / Dr.Jit rendering in four concurrent
-# processes stalled (no Stage D view completed in 80 min against ~1.5 min per view single-process in WL128).
+# processes stalled (no Stage D view completed in 51 min against ~1.5 min per view single-process in WL128).
 # Stage E keeps four concurrent processes (host-bound composition, as Stages B / C).
 #   [D x1 each] -> [E x4] -> [moved-scene D x1 each] -> R -> verdict -> package
 set -uo pipefail

@@ -294,7 +294,7 @@ No threshold was changed after a development failure:
 - The primary chain (`run130.sh`, launched 03:32 KST on the local RTX 5080) completed Stages A, T, B and C.
 - Every gate passed: G_A, G_T, G_B and G_C on all four fixtures. These results are recorded below with the full results; they are not changed by this amendment.
 - Stage D started at 07:14 with four concurrent processes.
-- By 08:35, no Stage D view had completed, and no Stage D output file had been written. WL128 rendered each Stage D view in about 1.5 min with a single process.
+- By 08:05 (51 min later), no Stage D view had completed, and no Stage D output file had been written. WL128 rendered each Stage D view in about 1.5 min with a single process.
 
 **Two execution defects were found.**
 
@@ -305,7 +305,7 @@ No threshold was changed after a development failure:
    - Fix: compare in JSON form (`stage130.py`, one line).
 
 2. **Concurrent rendering stalled.**
-   - Observation: four concurrent Mitsuba / Dr.Jit rendering processes made almost no progress. A stack dump showed every process still in its first view's reference or native render after 80 min.
+   - Observation: four concurrent Mitsuba / Dr.Jit rendering processes made almost no progress. A stack dump showed every process still in its first view's reference or native render after about 50 min.
    - This rendering step had not been run at full scale before the freeze. The development runs rendered at 128 px.
 
 **Action.**
