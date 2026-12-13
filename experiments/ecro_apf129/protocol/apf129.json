@@ -1,0 +1,624 @@
+{
+ "protocol": "apf129_v1",
+ "worklog": "WL129 (regular numbered batch)",
+ "title": "Adaptive Patch Fitting: Persistent Spatial Carrier and Budget-controlled Geometric Coupling",
+ "design": "docs/plans/ADAPTIVE_SPATIAL_CARRIER_WL129.md",
+ "placement": "LabServer69 for the whole batch (owner decision); RTX 3090 shared with TransGI under its yield protocol",
+ "runtime": {
+  "mitsuba": "3.8.0 (env117, ~/rest_dyn101/external/mi_3.8.0)",
+  "drjit": "1.3.1",
+  "python": "~/NeuralShaderDemo/external/8dna26/.venv/bin/python",
+  "scene_loading": "optimize=False"
+ },
+ "scenes": {
+  "bmw": {
+   "path": "~/bmw27_scenes/scene_v2_noglass_smooth/scene_bmw27_noglass_smooth.xml",
+   "sha256": "dc28384d33aaaf467cb130343f636a37a37457688a202f9bd866323ee237b994",
+   "B0_N": 19882
+  },
+  "lr3": {
+   "path": "~/TransGI-Reproduction-data/scenes/living-room-3/scene_transgi.xml",
+   "sha256": "62583fb9faa68c87109ab4bcfbe84e67b2ed48cb9dc898c1cfadc1f4a4c0969d",
+   "B0_N": 8051,
+   "note": "GlassBSDF (dielectric) is declared but referenced by no shape; no dielectric surface is present"
+  }
+ },
+ "split": {
+  "development": [
+   "D1",
+   "D2"
+  ],
+  "development_use": "pipeline debugging, precision sizing and the A1 (ell_power, ell_min) calibration only; no held-out case was evaluated before the freeze",
+  "held_out": [
+   "H1",
+   "H2",
+   "H3",
+   "bmw",
+   "lr3"
+  ],
+  "tessellation_families": [
+   "plane",
+   "boundary",
+   "fold"
+  ],
+  "pre_freeze_held_out_contact": "Stage A (B0 authentication, geometry and relation statistics, no radiance) on bmw and lr3, and an A1 construction timing probe on bmw and lr3 (timings and counts only, no allocation statistics read) ran before the freeze"
+ },
+ "arms": {
+  "B0": "historical world grid mesh102.MeshGeom; rebuilt per pose",
+  "B1": "B0 partition of T0 held in the object frame (persistent control)",
+  "A1": "adaptive object-local partition (design doc section 3), fitted once at T0 at exactly the B1 count, kept under rigid edits",
+  "R_control": "relation placement on the B1 support at the native budget (512 rays per patch)"
+ },
+ "A1": {
+  "config": {
+   "mu": 1.0,
+   "ell_min": 0.05,
+   "ell_max": 4.0,
+   "ell_power": 0.5,
+   "ell_rays": 32,
+   "samples_per_patch": 256,
+   "min_samples_object": 64,
+   "min_samples_leaf": 8,
+   "pos_gap": 1e-06,
+   "plane_avoid": 1e-05,
+   "normal_gap": 0.0001,
+   "cone_deg": 54.7356,
+   "seed": 129001,
+   "sampler": "lattice"
+  },
+  "a_priori": "mu, ell_max, ell_rays, samples_per_patch, min_samples_*, gaps, seed fixed before any evaluation; cone_deg = arccos(1/sqrt(3)) added after the development allocation showed opposite faces merged (D1 / D2 only)",
+  "development_calibration": {
+   "fixtures": [
+    "D1",
+    "D2"
+   ],
+   "grid": {
+    "ell_power": [
+     0.5,
+     1.0,
+     2.0
+    ],
+    "ell_min": [
+     0.01,
+     0.05
+    ]
+   },
+   "diagnostic_not_eligible": {
+    "ell_power": 0.0,
+    "ell_min": 0.01
+   },
+   "rule_fixed_before_run": "minimum mean over D1, D2 of the Physical-field Module E total L1 (Q 4096, R 1024, S 512, kappa_dense 512); tie within 0.002 -> smaller ell_power",
+   "result_file": "results/devsweep/sweep.json (lattice sampler); superseded run with the area-CDF sampler kept at results/devsweep_cdf_sampler/sweep.json",
+   "selected": "p0.5_lmin0.05 (both runs; lattice run: A1 0.1422 vs B1 0.1439 mean Physical total L1 on D1/D2)"
+  },
+  "budget": "patch count equals the B1 count exactly (|dN| = 0)",
+  "pre_freeze_changes": [
+   "cone_deg admissibility constraint (D1/D2 allocation showed opposite faces of thin boxes merged)",
+   "sampler: area-CDF stratified -> tessellation-independent dominant-axis lattice with canonical sample order, plus deterministic tie handling (relative 1e-9) of candidate directions and heap gains. Trigger: the D1 pipeline smoke ran Module H (held-out tessellation family) with the CDF sampler before it was stopped; exposed rows: plane L1/L2 regular and jitter, boundary L1 regular and jitter (A1 best-match IoU 1.0, 1.0, 0.769, 0.828, 1.0, 1.0). The change is a contract (C3) correction, not a parameter change; the (ell_power, ell_min) calibration was rerun with the new sampler on D1/D2 with the same rule and selected the same values."
+  ]
+ },
+ "R_control": {
+  "kinds": [
+   "iid",
+   "S",
+   "A",
+   "SA"
+  ],
+  "primary": "SA",
+  "note": "independent iid offsets per patch; S spatial jittered strata (2 x 4 per bin) on the patch-point unit square; A angular jittered strata within the bin; SA both with a random spatial-angular permutation per (patch, bin)"
+ },
+ "seeds": {
+  "queries": 129300,
+  "projection": 129400,
+  "reference": 129500,
+  "rcontrol": 129600,
+  "dense": 129700,
+  "case_offset": "1000 x case index (H1 1, H2 2, H3 3, bmw 4, lr3 5)",
+  "moduleF": "WL118K-S frozen: tables 1973000000 + replica, readouts 1974000000 + 10000 view + r"
+ },
+ "moduleE": {
+  "cases": [
+   "H1",
+   "H2",
+   "H3",
+   "bmw",
+   "lr3"
+  ],
+  "Q": 4096,
+  "R_ref": 1024,
+  "S_proj": 512,
+  "kappa_dense": 512,
+  "fields": [
+   "diffuse",
+   "lobe",
+   "physical",
+   "spot0",
+   "spot1",
+   "spot2",
+   "spot3"
+  ],
+  "primary_field": "physical",
+  "lobe_dir": [
+   0.3,
+   0.8,
+   0.5
+  ],
+  "lobe_kappa": 100.0,
+  "n_spots": 4,
+  "spot_sigma_m": 0.1,
+  "metric": "relative L1 over queries x 64 query-frame bins x RGB of NATIVE - REF, normalised by the REF total; decomposition relation / readout / projection",
+  "bootstrap": {
+   "resamples": 2000,
+   "seed": 129800,
+   "unit": "query (paired across arms; common reference)",
+   "ci": 0.95
+  }
+ },
+ "moduleF": {
+  "scene": "bmw (WL118K-S smooth opaque)",
+  "cameras": [
+   0,
+   2,
+   3
+  ],
+  "references": "retained WL118K-S partition-independent references (4 replicas, ladder 128 / 384 / 1024 spp) and region masks, read only",
+  "authentication": "B1 tables and readouts must equal the WL118K-S files bit for bit",
+  "primary": "region full, scale 4, relative_l1",
+  "lr3": "NOT_RUN by design: no qualified LR3 Balance-MIS camera reference pipeline exists; LR3 transport fidelity is covered by Module E single flight only"
+ },
+ "moduleG": {
+  "aabb_pad_m": 0.001,
+  "lookup_rays": 262144,
+  "edits": {
+   "H1": [
+    {
+     "id": "stool_translate",
+     "movers": {
+      "objects": [
+       "stool"
+      ]
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        0.1,
+        0,
+        0
+       ],
+       "moduleE": true
+      },
+      {
+       "op": "translate",
+       "d": [
+        0.2,
+        0,
+        0
+       ]
+      },
+      {
+       "op": "translate",
+       "d": [
+        -0.3,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "mirror_rotate",
+     "movers": {
+      "objects": [
+       "mirror0"
+      ]
+     },
+     "steps": [
+      {
+       "op": "rotate",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "deg": 30.0
+      },
+      {
+       "op": "rotate",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "deg": -30.0
+      }
+     ]
+    },
+    {
+     "id": "stool_consecutive",
+     "movers": {
+      "objects": [
+       "stool"
+      ]
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        0,
+        0,
+        0.15
+       ]
+      },
+      {
+       "op": "rotate",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "deg": 20.0
+      },
+      {
+       "op": "translate",
+       "d": [
+        -0.1,
+        0,
+        0.05
+       ]
+      },
+      {
+       "op": "identity"
+      }
+     ]
+    }
+   ],
+   "H2": [
+    {
+     "id": "block_near_contact",
+     "movers": {
+      "objects": [
+       "block"
+      ]
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        0,
+        -0.009,
+        0
+       ],
+       "moduleE": true
+      },
+      {
+       "op": "translate",
+       "d": [
+        0,
+        0.009,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "tbox_away_back",
+     "movers": {
+      "objects": [
+       "tbox"
+      ]
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        -0.1,
+        0,
+        0.1
+       ]
+      },
+      {
+       "op": "translate",
+       "d": [
+        0.1,
+        0,
+        -0.1
+       ]
+      }
+     ]
+    }
+   ],
+   "H3": [
+    {
+     "id": "blocker_occlusion",
+     "movers": {
+      "objects": [
+       "blocker"
+      ]
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        0,
+        0,
+        0.6
+       ],
+       "moduleE": true
+      },
+      {
+       "op": "translate",
+       "d": [
+        0,
+        0,
+        0.6
+       ]
+      },
+      {
+       "op": "translate",
+       "d": [
+        0,
+        0,
+        -1.2
+       ]
+      }
+     ]
+    }
+   ],
+   "lr3": [
+    {
+     "id": "cushion_translate",
+     "movers": {
+      "objects": [
+       "Cushions_0001"
+      ]
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        0.1,
+        0,
+        0
+       ]
+      },
+      {
+       "op": "translate",
+       "d": [
+        0.2,
+        0,
+        0
+       ],
+       "moduleE": true
+      },
+      {
+       "op": "translate",
+       "d": [
+        -0.3,
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "vase_rotate",
+     "movers": {
+      "objects": [
+       "Vase_0001"
+      ]
+     },
+     "steps": [
+      {
+       "op": "rotate",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "deg": 45.0
+      },
+      {
+       "op": "rotate",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "deg": -45.0
+      }
+     ]
+    },
+    {
+     "id": "sofa_consecutive",
+     "movers": {
+      "objects": [
+       "Sofa_0001"
+      ]
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        0,
+        0,
+        0.05
+       ]
+      },
+      {
+       "op": "rotate",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "deg": 10.0
+      },
+      {
+       "op": "translate",
+       "d": [
+        0.05,
+        0,
+        0
+       ]
+      },
+      {
+       "op": "identity"
+      }
+     ]
+    }
+   ],
+   "bmw": [
+    {
+     "id": "wheel_lift",
+     "movers": {
+      "group_anchor": "TireRubber__00__TireRubber",
+      "group_pad_m": 0.01
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        0,
+        0.05,
+        0
+       ],
+       "moduleE": true
+      },
+      {
+       "op": "translate",
+       "d": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "op": "translate",
+       "d": [
+        0,
+        -0.15,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "D1": [
+    {
+     "id": "dev_box",
+     "movers": {
+      "objects": [
+       "box"
+      ]
+     },
+     "steps": [
+      {
+       "op": "translate",
+       "d": [
+        0.2,
+        0,
+        0
+       ],
+       "moduleE": true
+      },
+      {
+       "op": "rotate",
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "deg": 30.0
+      },
+      {
+       "op": "identity"
+      }
+     ]
+    }
+   ]
+  },
+  "fresh_reference": "each pose: relation rebuilt from scratch on the posed scene (C7 full rebuild); B0 re-partitioned from the posed Mitsuba vertices",
+  "dev_cases": [
+   "D1"
+  ]
+ },
+ "moduleH": {
+  "kinds": [
+   "plane",
+   "boundary",
+   "fold"
+  ],
+  "levels": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   8
+  ],
+  "patterns": [
+   "regular",
+   "alternate",
+   "jitter"
+  ],
+  "reference_member": "level 1 regular",
+  "points": 400000,
+  "seed": 129900,
+  "blind_note": "levels 3 and 5 were added after the exposure so that part of the C3 evidence uses tessellations never evaluated; every member is reported and every plane / boundary member enters the C3 rule"
+ },
+ "contracts": {
+  "area_rel_tol": 1e-06
+ },
+ "acceptance": {
+  "contract_failed": "A1 fails C1, C4 or C5 on any held-out case, or its cone constraint is violated -> APF-H1 CONTRACT_FAILED; A1 or B1 fails a C2 identity / posed-geometry / lookup / return-to-T0 check or a C7 coverage check -> APF-H2 CONTRACT_FAILED",
+  "tolerances": {
+   "posed_plane_dist_max_m": 1e-05,
+   "posed_bary_excess_max": 1e-05,
+   "frame_transport_err_max": 1e-06,
+   "gpu_lookup_agree_min": 0.9999,
+   "invalidation_coverage": 1.0
+  },
+  "moduleE_case_outcome": "ratio r = total_L1(A1) / total_L1(B1), physical field, paired bootstrap 95% CI: IMPROVE if r <= 0.95 and CI upper < 1; DEGRADE if r >= 1.05 and CI lower > 1; otherwise EQUIVALENT",
+  "moduleF_camera_outcome": "region full, scale 4: d = rel_L1(A1) - rel_L1(B1); s = reference_se + table_se(A1) + readout_se(A1) + table_se(B1) + readout_se(B1); IMPROVE if d < -2 s; DEGRADE if d > 2 s; else EQUIVALENT",
+  "APF_H1": {
+   "SUPPORTED": "no contract failure; Module E IMPROVE on bmw and lr3 and on at least 2 of H1-H3; no Module E DEGRADE on any held-out case; Module F IMPROVE on at least 2 of 3 cameras and DEGRADE on none; C3 PASS",
+   "NOT_SUPPORTED": "no contract failure, and (Module E DEGRADE on bmw or lr3) or (Module E IMPROVE on neither bmw nor lr3 and Module F IMPROVE on fewer than 2 cameras)",
+   "INCONCLUSIVE": "otherwise (including SUPPORTED conditions met except C3)"
+  },
+  "C3": "PASS if the A1 area-weighted best-match IoU against the reference member is >= 0.80 for every plane and boundary member; fold reported with the same statistic",
+  "APF_H2": {
+   "SUPPORTED": "for B1 and A1, on every edit step of every case: N, ids and areas identical; posed-geometry and frame tolerances met; GPU lookup agreement >= 0.9999; invalidation coverage = 1; every return-to-T0 step reproduces the T0 relation exactly",
+   "CONTRACT_FAILED": "any of these fails for A1 or B1",
+   "note": "B0 re-partition (patch count change, stationary id shifts) is reported as the motivating control, not part of the verdict"
+  },
+  "APF_H3": {
+   "definition": "on bmw and lr3, physical field: gain_A1 = L1(B1) - L1(A1); gain_R = L1(B1) - L1(R_SA); paired bootstrap CI of gain_A1 - gain_R",
+   "SUPPORTED": "gain_A1 > 0 with CI excluding 0 and gain_A1 - gain_R > 0 with CI excluding 0 on both scenes",
+   "NOT_SUPPORTED": "gain_R - gain_A1 > 0 with CI excluding 0 on both scenes",
+   "INCONCLUSIVE": "otherwise",
+   "scope": "attribution only: decomposition components reported for all arms and R-Control variants"
+  }
+ },
+ "economics": "construction times (B1, A1, coupling length), lookup cost, metadata bytes, relation rebuild time per pose; measured only, no runtime claim",
+ "not_run_by_design": [
+  "generator training",
+  "full learned inference",
+  "H1 / H2 implementation",
+  "dielectric transport",
+  "dynamic repartitioning",
+  "non-rigid support",
+  "Module F on LR3"
+ ],
+ "carriers": {
+  "cases": [
+   "H1",
+   "H2",
+   "H3",
+   "bmw",
+   "lr3"
+  ],
+  "store": "results/carriers/A1_<case>.pkl",
+  "note": "built once at T0 with A1.config before any held-out evaluation; the pickle is the carrier every later stage uses"
+ }
+}
