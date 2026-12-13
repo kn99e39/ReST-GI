@@ -16,5 +16,12 @@
     "result": "all 168 per-query arrays agree to max relative difference 1.56e-15 (float64 atomic scatter-add order, the same effect as the frozen CRN tolerance); A1 reference time per spot field 30-33 s -> 0.48 s",
     "A1_rebuild_determinism": "BMW27 A1 rebuilt from scratch by the diagnostic equals the frozen carrier bitwise (TRI_GROUP, ROOT, NODE_*, G2P, PC)"
   },
-  "diagnostic_files": ["diagE129.py (execution diagnostic only; its outputs results/diagE, results/Ediag are not evidence)"]
+  "diagnostic_files": [
+    "diagE129.py (execution diagnostic only; its outputs results/diagE, results/Ediag are not evidence)"
+  ],
+  "additional_execution_changes": {
+    "fixtures129.write_ply": "writes to a temporary file and renames it (atomic); identical bytes. Needed because concurrent stages may regenerate the same fixture PLY.",
+    "chain129m.sh": "main phase scheduled as three concurrent groups (E lr3/H1-H3 then H; F bmw; G lr3/bmw/H1-H3) instead of one sequence; same stages, scripts, arguments and outputs. Reason: E_bmw probe took 13 min at mean 2.8 % GPU utilisation (single-thread Python tracing), peak GPU memory 2.3 GB.",
+    "probe_review": "E_bmw probe completed under the amended code: timing 13 min, peak GPU memory 2.3 GB, cross-arm CRN reference max relative difference 2.8e-16, query_without_patch 0 for both arms."
+  }
 }

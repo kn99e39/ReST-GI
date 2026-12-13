@@ -106,10 +106,12 @@ def tess_family(kind, level, pattern):
 def write_ply(path, V, F):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, 'wb') as f:
+    tmp = path.with_name(f'{path.name}.tmp{os.getpid()}')         # atomic: concurrent stages may write the same fixture
+    with open(tmp, 'wb') as f:
         f.write((f'ply\nformat binary_little_endian 1.0\nelement vertex {len(V)}\nproperty float x\nproperty float y\n'
                  f'property float z\nelement face {len(F)}\nproperty list uchar int vertex_indices\nend_header\n').encode())
         f.write(np.asarray(V, '<f4').tobytes())
         rec = np.zeros(len(F), dtype=[('n', 'u1'), ('i', '<i4', 3)])
         rec['n'] = 3; rec['i'] = F
         f.write(rec.tobytes())
+    os.replace(tmp, path)
