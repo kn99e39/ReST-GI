@@ -287,3 +287,37 @@ The protocol `mch130_v1` (`experiments/ecro_mch130/protocol/protocol130.json`) i
 No threshold was changed after a development failure:
 - fam_bias3 0.15 comes from WL128.
 - Order flux 0.05 / 0.15 and the remaining thresholds were declared before the development runs.
+
+## 2026-12-14 KST · Amendment 1 — Stage D execution fix (non-scientific)
+
+**What happened.**
+- The primary chain (`run130.sh`, launched 03:32 KST on the local RTX 5080) completed Stages A, T, B and C.
+- Every gate passed: G_A, G_T, G_B and G_C on all four fixtures. These results are recorded below with the full results; they are not changed by this amendment.
+- Stage D started at 07:14 with four concurrent processes.
+- By 08:35, no Stage D view had completed, and no Stage D output file had been written. WL128 rendered each Stage D view in about 1.5 min with a single process.
+
+**Two execution defects were found.**
+
+1. **Reference reuse never triggered.**
+   - Rule: the frozen protocol (`stageD.reference_reuse`) reuses the WL128 Q / N reference halves wherever the placement, light, view and resolution are identical.
+   - Defect: the code compared WL128's JSON-loaded placement (lists) with the in-memory `Placement.ident()` (tuples). The comparison was therefore always false, and the references were being re-rendered.
+   - Check: in JSON form the placements are identical for SLAB, PRISM, SPH, RSPH, SPH_moved and RSPH_moved, and all of these WL128 npz files hold Q0, Q1, N0 and N1 at 512².
+   - Fix: compare in JSON form (`stage130.py`, one line).
+
+2. **Concurrent rendering stalled.**
+   - Observation: four concurrent Mitsuba / Dr.Jit rendering processes made almost no progress. A stack dump showed every process still in its first view's reference or native render after 80 min.
+   - This rendering step had not been run at full scale before the freeze. The development runs rendered at 128 px.
+
+**Action.**
+- The agent stopped its own chain and the Stage D processes, by PID. Stages A–C outputs are untouched.
+- The continuation chain `run130_a1.sh` reruns Stage D and moved-scene D one fixture at a time.
+- Stage E keeps four concurrent processes.
+- R, verdict and package follow as in `run130.sh`.
+
+**Scope.**
+- No protocol value, gate, threshold, arm, seed or metric was changed.
+- No Stage D, E or moved-scene result had been produced or seen before the change.
+- The fix makes the execution follow the frozen reuse rule.
+- PRISM_moved and SLAB_moved have no WL128 reference. They are rendered here with `seed_q` / `seed_n`, as the protocol states.
+
+Chain log: `results/mch130/chain.log`, which records the stop and the continuation.

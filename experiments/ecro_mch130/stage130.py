@@ -434,7 +434,7 @@ def stage_d(pr, name, edit=None):
         reuse = False
         if f128.exists():
             j128 = json.loads((ref_dir / 'stageD.json').read_text())
-            reuse = j128['placement'] == pl.ident()
+            reuse = j128['placement'] == json.loads(json.dumps(pl.ident()))     # Amendment 1: compare in JSON form (tuples vs lists)
         if reuse and not CM.DEV_MODE:
             z = np.load(f128)
             Qh = [z['Q0'], z['Q1']]; Nh = [z['N0'], z['N1']]
