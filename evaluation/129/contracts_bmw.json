@@ -1,0 +1,2442 @@
+{
+ "case": "bmw",
+ "N_B1": 19882,
+ "N_A1": 19882,
+ "B1": {
+  "coverage": {
+   "side1_max_rel_area_err": 2.394436845072324e-15,
+   "side-1_max_rel_area_err": 7.134031125945422e-16,
+   "triangle_max_rel_area_err": 1.7903216984729797e-09,
+   "piece_object_consistent": true,
+   "patch_area_matches_pieces": 2.272009631078818e-15
+  },
+  "roundtrip": {
+   "agree": 0.9999948600256485,
+   "disagree": 18,
+   "points": 3501963
+  },
+  "gpu_lookup": {
+   "rays": 1048576,
+   "hits": 770965,
+   "agree": 1.0,
+   "disagree": 0,
+   "gpu_minus1": 0.16581038049716912
+  },
+  "alloc": {
+   "N": 19882,
+   "N_back": 2647,
+   "total_area_m2": 587.0378910213295,
+   "patch_area_m2": {
+    "p00": 2.7033556384832287e-11,
+    "p01": 7.407923573876492e-06,
+    "p10": 0.0004502124145765187,
+    "p50": 0.018165081349254306,
+    "p90": 0.0625,
+    "p99": 0.06802732648298275,
+    "p100": 0.12571415741128977
+   },
+   "rms_radius_m": {
+    "p00": 2.9020056377138574e-05,
+    "p01": 0.002056901674410993,
+    "p10": 0.017348696583136092,
+    "p50": 0.08075335905516394,
+    "p90": 0.10206207261596285,
+    "p99": 0.11504710513330299,
+    "p100": 0.17474162111645367
+   },
+   "max_radius_m": {
+    "p00": 7.853521033246986e-05,
+    "p01": 0.005081463229505805,
+    "p10": 0.03795896668964754,
+    "p50": 0.15736685756217078,
+    "p90": 0.17874473646646838,
+    "p99": 0.23150208226621258,
+    "p100": 0.33627690337479144
+   },
+   "mean_cos_to_patch_normal": {
+    "p00": 0.7020613300854999,
+    "p01": 0.8105178534190641,
+    "p10": 0.9118231940813722,
+    "p50": 0.9970015507930357,
+    "p90": 1.0,
+    "p99": 1.0,
+    "p100": 1.0000000000000004
+   },
+   "max_normal_dev_deg": {
+    "p00": 0.0,
+    "p01": 0.0,
+    "p10": 0.0,
+    "p50": 10.483497132939096,
+    "p90": 54.67188606432828,
+    "p99": 78.93499413554012,
+    "p100": 99.15264945168822
+   },
+   "small_patches": {
+    "lt_1cm2": 894,
+    "lt_10cm2": 3078,
+    "lt_1pct_median": 1224,
+    "area_share_lt_10cm2": 0.0018248591527961486
+   },
+   "components_per_patch": {
+    "mean": 2.1011467659189216,
+    "frac_gt1": 0.2705965194648426,
+    "area_share_gt1": 0.13624622591369778,
+    "max": 36
+   },
+   "rays_per_m2": {
+    "p00": 4072.7314293244413,
+    "p01": 7526.387269436064,
+    "p10": 8192.0,
+    "p50": 28185.945890135972,
+    "p90": 1137241.5936240098,
+    "p99": 69118988.27369761,
+    "p100": 18939424495671.156
+   },
+   "state_floats_per_m2": {
+    "p00": 1527.2742859966654,
+    "p01": 2822.395226038524,
+    "p10": 3072.0,
+    "p50": 10569.72970880099,
+    "p90": 426465.5976090036,
+    "p99": 25919620.602636606,
+    "p100": 7102284185876.684
+   },
+   "normal_dev_gt45deg_frac": 0.18916607987124032,
+   "per_object": [
+    {
+     "id": "Cube__00__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 10,
+     "area": 0.07385916249467579,
+     "median_patch_area": 0.003443638703602779
+    },
+    {
+     "id": "Cube__01__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 10,
+     "area": 0.07385918360663761,
+     "median_patch_area": 0.0034436386980342014
+    },
+    {
+     "id": "Cube__02__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 16,
+     "area": 0.082259258989288,
+     "median_patch_area": 0.0031026809469524835
+    },
+    {
+     "id": "Cube__03__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 16,
+     "area": 0.08225928588739603,
+     "median_patch_area": 0.0030797571780391206
+    },
+    {
+     "id": "Cube__04__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 17,
+     "area": 0.07385922982376147,
+     "median_patch_area": 0.00217565843095664
+    },
+    {
+     "id": "Cube__05__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 17,
+     "area": 0.07385923416903499,
+     "median_patch_area": 0.002015808453695508
+    },
+    {
+     "id": "Cube__06__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 10,
+     "area": 0.08225924614308915,
+     "median_patch_area": 0.0051448763238535426
+    },
+    {
+     "id": "Cube__07__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 10,
+     "area": 0.08225928104516779,
+     "median_patch_area": 0.005144883555517095
+    },
+    {
+     "id": "Floor__00__Floor",
+     "tris": 2,
+     "sides": 1,
+     "patches": 4608,
+     "area": 288.0,
+     "median_patch_area": 0.0625
+    },
+    {
+     "id": "Interior__00__Interior",
+     "tris": 15168,
+     "sides": 1,
+     "patches": 1096,
+     "area": 30.07963284728142,
+     "median_patch_area": 0.021733374208390027
+    },
+    {
+     "id": "Interior__01__Interior",
+     "tris": 15168,
+     "sides": 1,
+     "patches": 1197,
+     "area": 30.07963358917292,
+     "median_patch_area": 0.017073479651151354
+    },
+    {
+     "id": "Light__00__Emit",
+     "tris": 2,
+     "sides": 1,
+     "patches": 1440,
+     "area": 82.65242245821139,
+     "median_patch_area": 0.0625
+    },
+    {
+     "id": "LowerIntake__00__MatteBlack",
+     "tris": 1408,
+     "sides": 2,
+     "patches": 144,
+     "area": 1.1853410664457948,
+     "median_patch_area": 0.0018990203732061623
+    },
+    {
+     "id": "LowerIntake__01__MatteBlack",
+     "tris": 1408,
+     "sides": 2,
+     "patches": 136,
+     "area": 1.1853411772405613,
+     "median_patch_area": 0.0027849433071424822
+    },
+    {
+     "id": "MStreak__00__Chrome",
+     "tris": 1536,
+     "sides": 1,
+     "patches": 20,
+     "area": 0.07027392518327533,
+     "median_patch_area": 0.00325724623282352
+    },
+    {
+     "id": "MStreak__01__Chrome",
+     "tris": 1536,
+     "sides": 1,
+     "patches": 24,
+     "area": 0.07027397288028572,
+     "median_patch_area": 0.0016368628116288186
+    },
+    {
+     "id": "Platform__00__Interior",
+     "tris": 232,
+     "sides": 1,
+     "patches": 570,
+     "area": 18.397009662039828,
+     "median_patch_area": 0.03313124845086086
+    },
+    {
+     "id": "Platform__01__Interior",
+     "tris": 232,
+     "sides": 1,
+     "patches": 590,
+     "area": 18.397010445461923,
+     "median_patch_area": 0.027321575559356923
+    },
+    {
+     "id": "RoundelBack__00__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.011762608824987393,
+     "median_patch_area": 0.0029406522062468484
+    },
+    {
+     "id": "RoundelBack__00__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.0042079568732754525,
+     "median_patch_area": 0.00010679964362899966
+    },
+    {
+     "id": "RoundelBack__00__BMWSilver",
+     "tris": 3968,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.00808133523019602,
+     "median_patch_area": 0.0005832252126036497
+    },
+    {
+     "id": "RoundelBack__00__BMWWhite",
+     "tris": 472,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.006937162995299789,
+     "median_patch_area": 0.00034828615458371194
+    },
+    {
+     "id": "RoundelBack__01__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.011762571880333356,
+     "median_patch_area": 0.002940642970083339
+    },
+    {
+     "id": "RoundelBack__01__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.004207949565113694,
+     "median_patch_area": 0.00016491955747409496
+    },
+    {
+     "id": "RoundelBack__01__BMWSilver",
+     "tris": 3968,
+     "sides": 1,
+     "patches": 10,
+     "area": 0.008081321149289479,
+     "median_patch_area": 0.0009239107029266624
+    },
+    {
+     "id": "RoundelBack__01__BMWWhite",
+     "tris": 472,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.006937184919230738,
+     "median_patch_area": 0.0007021207133384434
+    },
+    {
+     "id": "RoundelFront__00__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 8,
+     "area": 0.01452175211802341,
+     "median_patch_area": 0.0018152213404723158
+    },
+    {
+     "id": "RoundelFront__00__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 18,
+     "area": 0.005195009705462983,
+     "median_patch_area": 0.00011002583250588635
+    },
+    {
+     "id": "RoundelFront__00__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 24,
+     "area": 0.01334634639036611,
+     "median_patch_area": 0.0005554253024750114
+    },
+    {
+     "id": "RoundelFront__00__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 15,
+     "area": 0.005194995012038771,
+     "median_patch_area": 0.00011959792083950937
+    },
+    {
+     "id": "RoundelFront__01__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 12,
+     "area": 0.014521741081858568,
+     "median_patch_area": 0.00043730551226798083
+    },
+    {
+     "id": "RoundelFront__01__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 10,
+     "area": 0.005195023727018914,
+     "median_patch_area": 0.00015038156387279372
+    },
+    {
+     "id": "RoundelFront__01__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 35,
+     "area": 0.013346355161907051,
+     "median_patch_area": 0.00012912297821357458
+    },
+    {
+     "id": "RoundelFront__01__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 10,
+     "area": 0.005195002827209405,
+     "median_patch_area": 0.0001461512660804738
+    },
+    {
+     "id": "SideMirror__00__Chrome",
+     "tris": 128,
+     "sides": 2,
+     "patches": 8,
+     "area": 0.11290926775389634,
+     "median_patch_area": 0.014113652779326634
+    },
+    {
+     "id": "SideMirror__01__Chrome",
+     "tris": 128,
+     "sides": 2,
+     "patches": 10,
+     "area": 0.11290928682324981,
+     "median_patch_area": 0.008998307964161673
+    },
+    {
+     "id": "TireBolts__00__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 23,
+     "area": 0.031355195984773036,
+     "median_patch_area": 0.001258423788364831
+    },
+    {
+     "id": "TireBolts__01__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.02623984116276257,
+     "median_patch_area": 0.001393275954343384
+    },
+    {
+     "id": "TireBolts__02__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 22,
+     "area": 0.0262398368622774,
+     "median_patch_area": 0.0006091142101783351
+    },
+    {
+     "id": "TireBolts__03__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 23,
+     "area": 0.03135519200202318,
+     "median_patch_area": 0.0012584267111837278
+    },
+    {
+     "id": "TireBolts__04__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 22,
+     "area": 0.03135517502512219,
+     "median_patch_area": 0.0009063687431219809
+    },
+    {
+     "id": "TireBolts__05__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 18,
+     "area": 0.026239838570769055,
+     "median_patch_area": 0.001086314615842973
+    },
+    {
+     "id": "TireBolts__06__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 22,
+     "area": 0.02623984432908852,
+     "median_patch_area": 0.0010631644933249923
+    },
+    {
+     "id": "TireBolts__07__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.03135518834662247,
+     "median_patch_area": 0.0014573196058093544
+    },
+    {
+     "id": "TireRim__00__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 250,
+     "area": 3.112470314653974,
+     "median_patch_area": 0.005738544977725536
+    },
+    {
+     "id": "TireRim__01__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 240,
+     "area": 2.655221667346071,
+     "median_patch_area": 0.007297077401725543
+    },
+    {
+     "id": "TireRim__02__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 272,
+     "area": 2.6552215582619594,
+     "median_patch_area": 0.005717655482935319
+    },
+    {
+     "id": "TireRim__03__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 250,
+     "area": 3.112470216719887,
+     "median_patch_area": 0.005738554064205353
+    },
+    {
+     "id": "TireRim__04__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 290,
+     "area": 3.1124703325569527,
+     "median_patch_area": 0.005258861772435678
+    },
+    {
+     "id": "TireRim__05__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 238,
+     "area": 2.655220952800458,
+     "median_patch_area": 0.007193407253472176
+    },
+    {
+     "id": "TireRim__06__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 250,
+     "area": 2.655221762076251,
+     "median_patch_area": 0.006453030199055339
+    },
+    {
+     "id": "TireRim__07__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 260,
+     "area": 3.1124703692066573,
+     "median_patch_area": 0.006210024941984423
+    },
+    {
+     "id": "TireRoundel__00__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.006796536176553392,
+     "median_patch_area": 0.0016991340441383479
+    },
+    {
+     "id": "TireRoundel__00__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.0024314010123159327,
+     "median_patch_area": 6.61786616249736e-05
+    },
+    {
+     "id": "TireRoundel__00__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.00414080390986128,
+     "median_patch_area": 0.00033968575886847744
+    },
+    {
+     "id": "TireRoundel__00__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.00243139272976308,
+     "median_patch_area": 8.174453012859767e-05
+    },
+    {
+     "id": "TireRoundel__01__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006746483924272628,
+     "median_patch_area": 0.003373241962136314
+    },
+    {
+     "id": "TireRoundel__01__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0023516095359819985,
+     "median_patch_area": 8.457883783581887e-05
+    },
+    {
+     "id": "TireRoundel__01__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.003596319014641855,
+     "median_patch_area": 0.0005648038551819865
+    },
+    {
+     "id": "TireRoundel__01__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0023516083859196593,
+     "median_patch_area": 8.457820829794166e-05
+    },
+    {
+     "id": "TireRoundel__02__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006746484368189187,
+     "median_patch_area": 0.0033732421840945936
+    },
+    {
+     "id": "TireRoundel__02__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0023516093879779295,
+     "median_patch_area": 8.457913923736557e-05
+    },
+    {
+     "id": "TireRoundel__02__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.003596321081623336,
+     "median_patch_area": 0.0005648031997792814
+    },
+    {
+     "id": "TireRoundel__02__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0023516116561633172,
+     "median_patch_area": 8.458044265746684e-05
+    },
+    {
+     "id": "TireRoundel__03__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.006796535350793408,
+     "median_patch_area": 0.001699133837698352
+    },
+    {
+     "id": "TireRoundel__03__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.00243139292133453,
+     "median_patch_area": 6.613285603639942e-05
+    },
+    {
+     "id": "TireRoundel__03__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.004140818837045767,
+     "median_patch_area": 0.0003250822685348725
+    },
+    {
+     "id": "TireRoundel__03__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.0024313988875716256,
+     "median_patch_area": 8.170176377939494e-05
+    },
+    {
+     "id": "TireRoundel__04__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.0067965410536780495,
+     "median_patch_area": 0.0033982705268390248
+    },
+    {
+     "id": "TireRoundel__04__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.002431403261563319,
+     "median_patch_area": 0.00010576437159290419
+    },
+    {
+     "id": "TireRoundel__04__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.004140799047391156,
+     "median_patch_area": 0.0007188960581589213
+    },
+    {
+     "id": "TireRoundel__04__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0024313908255530732,
+     "median_patch_area": 0.0001057624532010885
+    },
+    {
+     "id": "TireRoundel__05__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006746479375237137,
+     "median_patch_area": 0.0033732396876185685
+    },
+    {
+     "id": "TireRoundel__05__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0023516269991211538,
+     "median_patch_area": 8.458182851144347e-05
+    },
+    {
+     "id": "TireRoundel__05__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0035963020258624073,
+     "median_patch_area": 0.0005452781599155525
+    },
+    {
+     "id": "TireRoundel__05__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0023516015188640347,
+     "median_patch_area": 8.457303957105384e-05
+    },
+    {
+     "id": "TireRoundel__06__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.0067464732043510875,
+     "median_patch_area": 0.0016866183010877719
+    },
+    {
+     "id": "TireRoundel__06__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.002351610250703676,
+     "median_patch_area": 5.080466132237359e-05
+    },
+    {
+     "id": "TireRoundel__06__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.0035962930004266648,
+     "median_patch_area": 0.0002833801417648932
+    },
+    {
+     "id": "TireRoundel__06__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.0023515954518862183,
+     "median_patch_area": 6.33165877750116e-05
+    },
+    {
+     "id": "TireRoundel__07__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006796545108091835,
+     "median_patch_area": 0.0033982725540459176
+    },
+    {
+     "id": "TireRoundel__07__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0024313924832631245,
+     "median_patch_area": 0.00010576271258072992
+    },
+    {
+     "id": "TireRoundel__07__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.00414082559818906,
+     "median_patch_area": 0.0007189029256296715
+    },
+    {
+     "id": "TireRoundel__07__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.002431385551754116,
+     "median_patch_area": 0.00010576067983349036
+    },
+    {
+     "id": "TireRubber__00__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 172,
+     "area": 1.9483455864940051,
+     "median_patch_area": 0.003405599476272271
+    },
+    {
+     "id": "TireRubber__01__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 222,
+     "area": 1.6714144280421361,
+     "median_patch_area": 0.002506628375533194
+    },
+    {
+     "id": "TireRubber__02__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 221,
+     "area": 1.671414259096459,
+     "median_patch_area": 0.002693980033683649
+    },
+    {
+     "id": "TireRubber__03__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 172,
+     "area": 1.9483454723492617,
+     "median_patch_area": 0.003405553129190564
+    },
+    {
+     "id": "TireRubber__04__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 253,
+     "area": 1.9483452788532958,
+     "median_patch_area": 0.002447282009053809
+    },
+    {
+     "id": "TireRubber__05__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 196,
+     "area": 1.6714150057805097,
+     "median_patch_area": 0.0030539806700665873
+    },
+    {
+     "id": "TireRubber__06__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 173,
+     "area": 1.6714144315894928,
+     "median_patch_area": 0.0033517063394050434
+    },
+    {
+     "id": "TireRubber__07__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 284,
+     "area": 1.9483452928647766,
+     "median_patch_area": 0.002089518840010624
+    },
+    {
+     "id": "brakeAssembly__00__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 54,
+     "area": 0.4801554870410453,
+     "median_patch_area": 0.0034120947463370387
+    },
+    {
+     "id": "brakeAssembly__01__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 54,
+     "area": 0.4801554853496228,
+     "median_patch_area": 0.0034120944604131144
+    },
+    {
+     "id": "brakeAssembly__02__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 40,
+     "area": 0.4983498530877464,
+     "median_patch_area": 0.004132327467660682
+    },
+    {
+     "id": "brakeAssembly__03__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 40,
+     "area": 0.49834988748890163,
+     "median_patch_area": 0.0041322925547005365
+    },
+    {
+     "id": "brakeAssembly__04__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 62,
+     "area": 0.48015555129108384,
+     "median_patch_area": 0.001987278445382766
+    },
+    {
+     "id": "brakeAssembly__05__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 58,
+     "area": 0.48015543134665806,
+     "median_patch_area": 0.0026321138332245538
+    },
+    {
+     "id": "brakeAssembly__06__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 74,
+     "area": 0.49835002544325846,
+     "median_patch_area": 0.0014233871792502988
+    },
+    {
+     "id": "brakeAssembly__07__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 60,
+     "area": 0.4983499107282313,
+     "median_patch_area": 0.003092367191534699
+    },
+    {
+     "id": "carShell_001__00__MatteBlack",
+     "tris": 512,
+     "sides": 2,
+     "patches": 8,
+     "area": 0.05045398298834503,
+     "median_patch_area": 0.006306751165232695
+    },
+    {
+     "id": "carShell_001__01__MatteBlack",
+     "tris": 512,
+     "sides": 2,
+     "patches": 14,
+     "area": 0.05045411612396875,
+     "median_patch_area": 0.0005968264079008615
+    },
+    {
+     "id": "carShell__00__CarShellNew",
+     "tris": 99488,
+     "sides": 1,
+     "patches": 1178,
+     "area": 22.256049597498517,
+     "median_patch_area": 0.006261764119550246
+    },
+    {
+     "id": "carShell__01__CarShellNew",
+     "tris": 99488,
+     "sides": 1,
+     "patches": 1239,
+     "area": 22.256048330609882,
+     "median_patch_area": 0.006180146297570349
+    },
+    {
+     "id": "exhaust__00__Chrome",
+     "tris": 1270,
+     "sides": 2,
+     "patches": 198,
+     "area": 4.371178843331595,
+     "median_patch_area": 0.011787380832997324
+    },
+    {
+     "id": "exhaust__01__Chrome",
+     "tris": 1270,
+     "sides": 2,
+     "patches": 192,
+     "area": 4.371178407777963,
+     "median_patch_area": 0.010360939472820567
+    },
+    {
+     "id": "kidneyBars__00__BlackPlastic",
+     "tris": 3264,
+     "sides": 2,
+     "patches": 72,
+     "area": 0.8674913827750033,
+     "median_patch_area": 0.0013470033577868848
+    },
+    {
+     "id": "kidneyBars__01__BlackPlastic",
+     "tris": 3264,
+     "sides": 2,
+     "patches": 86,
+     "area": 0.8674916938402504,
+     "median_patch_area": 0.0020451441505294943
+    },
+    {
+     "id": "kidneyChrome__00__Chrome",
+     "tris": 720,
+     "sides": 2,
+     "patches": 72,
+     "area": 0.176848085479127,
+     "median_patch_area": 0.002315515175178507
+    },
+    {
+     "id": "kidneyChrome__01__Chrome",
+     "tris": 720,
+     "sides": 2,
+     "patches": 42,
+     "area": 0.17684797094054103,
+     "median_patch_area": 0.0033454725289665077
+    },
+    {
+     "id": "lightsAngelEyes__00__HeadLightAngelEye",
+     "tris": 3072,
+     "sides": 2,
+     "patches": 12,
+     "area": 0.02729984266609381,
+     "median_patch_area": 0.0023846552766214743
+    },
+    {
+     "id": "lightsAngelEyes__01__HeadLightAngelEye",
+     "tris": 3072,
+     "sides": 2,
+     "patches": 14,
+     "area": 0.027299867075502703,
+     "median_patch_area": 0.0019719505729718302
+    },
+    {
+     "id": "lightsBulb__00__HeadLightGlass",
+     "tris": 416,
+     "sides": 2,
+     "patches": 20,
+     "area": 0.012700719037575452,
+     "median_patch_area": 6.0668384578657585e-05
+    },
+    {
+     "id": "lightsBulb__01__HeadLightGlass",
+     "tris": 416,
+     "sides": 2,
+     "patches": 22,
+     "area": 0.012700722425316216,
+     "median_patch_area": 9.099984049687517e-05
+    },
+    {
+     "id": "lightsInterior__00__HeadlightChrome",
+     "tris": 816,
+     "sides": 2,
+     "patches": 106,
+     "area": 0.9986315763613954,
+     "median_patch_area": 0.003334878278924484
+    },
+    {
+     "id": "lightsInterior__01__HeadlightChrome",
+     "tris": 816,
+     "sides": 2,
+     "patches": 80,
+     "area": 0.998631493662826,
+     "median_patch_area": 0.007953108975469012
+    },
+    {
+     "id": "lightsOutline__00__HeadlightChrome",
+     "tris": 832,
+     "sides": 1,
+     "patches": 68,
+     "area": 0.39544512261787573,
+     "median_patch_area": 0.002213817746367319
+    },
+    {
+     "id": "lightsOutline__01__HeadlightChrome",
+     "tris": 832,
+     "sides": 1,
+     "patches": 82,
+     "area": 0.39544482295140554,
+     "median_patch_area": 0.001309314171464555
+    },
+    {
+     "id": "lightsReflector__00__HeadlightChrome",
+     "tris": 20480,
+     "sides": 2,
+     "patches": 56,
+     "area": 2.313604714440829,
+     "median_patch_area": 0.0356873068845712
+    },
+    {
+     "id": "lightsReflector__01__HeadlightChrome",
+     "tris": 20480,
+     "sides": 2,
+     "patches": 90,
+     "area": 2.31360495100681,
+     "median_patch_area": 0.014859998934126602
+    },
+    {
+     "id": "lightsSeparator__00__ChromeMatte",
+     "tris": 864,
+     "sides": 1,
+     "patches": 32,
+     "area": 0.06538085761222892,
+     "median_patch_area": 0.0013211436934294457
+    },
+    {
+     "id": "lightsSeparator__01__ChromeMatte",
+     "tris": 864,
+     "sides": 1,
+     "patches": 27,
+     "area": 0.06538086739910444,
+     "median_patch_area": 0.0014517300834456875
+    },
+    {
+     "id": "lowerIntake__00__MatteBlack",
+     "tris": 1408,
+     "sides": 2,
+     "patches": 144,
+     "area": 1.1853410664457948,
+     "median_patch_area": 0.0018990203732061623
+    },
+    {
+     "id": "lowerIntake__01__MatteBlack",
+     "tris": 1408,
+     "sides": 2,
+     "patches": 136,
+     "area": 1.1853411772405613,
+     "median_patch_area": 0.0027849433071424822
+    },
+    {
+     "id": "plate__00__MatteBlack",
+     "tris": 72,
+     "sides": 1,
+     "patches": 28,
+     "area": 0.32441683870050786,
+     "median_patch_area": 0.008941344025447794
+    },
+    {
+     "id": "plate__00__Plate",
+     "tris": 60,
+     "sides": 1,
+     "patches": 18,
+     "area": 0.16059252489320308,
+     "median_patch_area": 0.0017890545143187798
+    },
+    {
+     "id": "plate__01__MatteBlack",
+     "tris": 72,
+     "sides": 1,
+     "patches": 37,
+     "area": 0.3244167565725292,
+     "median_patch_area": 0.004762549314882297
+    },
+    {
+     "id": "plate__01__Plate",
+     "tris": 60,
+     "sides": 1,
+     "patches": 20,
+     "area": 0.16059249543269782,
+     "median_patch_area": 0.0015947132566250673
+    },
+    {
+     "id": "rearDiffuser__00__BlackPlastic",
+     "tris": 2496,
+     "sides": 2,
+     "patches": 108,
+     "area": 1.4121800097415655,
+     "median_patch_area": 0.007208690602057168
+    },
+    {
+     "id": "rearDiffuser__01__BlackPlastic",
+     "tris": 2496,
+     "sides": 2,
+     "patches": 136,
+     "area": 1.4121798549328108,
+     "median_patch_area": 0.0051385043776170855
+    },
+    {
+     "id": "taillight__00__Tailight",
+     "tris": 6720,
+     "sides": 2,
+     "patches": 56,
+     "area": 0.39813694472442374,
+     "median_patch_area": 0.003113680932919737
+    },
+    {
+     "id": "taillight__01__Tailight",
+     "tris": 6720,
+     "sides": 2,
+     "patches": 44,
+     "area": 0.39813698327555846,
+     "median_patch_area": 0.004229827952437997
+    },
+    {
+     "id": "trimming__00__BlackPlastic",
+     "tris": 2080,
+     "sides": 2,
+     "patches": 348,
+     "area": 2.0415347951290497,
+     "median_patch_area": 0.004812890529045844
+    },
+    {
+     "id": "trimming__01__BlackPlastic",
+     "tris": 2080,
+     "sides": 2,
+     "patches": 398,
+     "area": 2.0415344428153497,
+     "median_patch_area": 0.0026269146160645953
+    }
+   ]
+  },
+  "C1_pass": false,
+  "C4_pass": true,
+  "relation_record": {
+   "fields": [
+    "i",
+    "x_i",
+    "omega_i",
+    "j",
+    "x_j",
+    "w_r"
+   ],
+   "n": 4096,
+   "shapes": {
+    "i": [
+     4096
+    ],
+    "x_i": [
+     4096,
+     3
+    ],
+    "omega_i": [
+     4096,
+     3
+    ],
+    "j": [
+     4096
+    ],
+    "x_j": [
+     4096,
+     3
+    ]
+   },
+   "hit_frac": 0.61865234375
+  }
+ },
+ "A1": {
+  "coverage": {
+   "side1_max_rel_area_err": 3.03295333709161e-15,
+   "side-1_max_rel_area_err": 1.143780312198054e-15,
+   "triangle_max_rel_area_err": 2.935876137255313e-10,
+   "piece_object_consistent": true,
+   "patch_area_matches_pieces": 0.0
+  },
+  "roundtrip": {
+   "agree": 1.0,
+   "disagree": 0,
+   "points": 3187284
+  },
+  "gpu_lookup": {
+   "rays": 1048576,
+   "hits": 804241,
+   "agree": 1.0,
+   "disagree": 0,
+   "gpu_minus1": 0.16224738604473038
+  },
+  "alloc": {
+   "N": 19882,
+   "N_back": 3137,
+   "total_area_m2": 587.0378910213295,
+   "patch_area_m2": {
+    "p00": 4.1820836371257315e-10,
+    "p01": 0.000249015347487378,
+    "p10": 0.002148003004298139,
+    "p50": 0.017931376495057834,
+    "p90": 0.07890534066235978,
+    "p99": 0.09979773584810636,
+    "p100": 0.12895851696634988
+   },
+   "rms_radius_m": {
+    "p00": 0.0004735713331841448,
+    "p01": 0.019588744138952098,
+    "p10": 0.05182100441759877,
+    "p50": 0.09284907065738751,
+    "p90": 0.13216759065880915,
+    "p99": 0.4494308973415735,
+    "p100": 1.2476277398851199
+   },
+   "max_radius_m": {
+    "p00": 0.0013226943497791327,
+    "p01": 0.03740840262717483,
+    "p10": 0.095587539968986,
+    "p50": 0.18252909818648191,
+    "p90": 0.3275890035369599,
+    "p99": 1.3637693021248558,
+    "p100": 3.459380733673812
+   },
+   "mean_cos_to_patch_normal": {
+    "p00": 0.6551052502401196,
+    "p01": 0.9287089997734946,
+    "p10": 0.9740824558029729,
+    "p50": 0.9976553471804059,
+    "p90": 1.0,
+    "p99": 1.0,
+    "p100": 1.0000000000000004
+   },
+   "max_normal_dev_deg": {
+    "p00": 0.0,
+    "p01": 0.0,
+    "p10": 0.0,
+    "p50": 9.759548554068626,
+    "p90": 34.67337503644927,
+    "p99": 49.8108851874831,
+    "p100": 54.68393026252638
+   },
+   "small_patches": {
+    "lt_1cm2": 87,
+    "lt_10cm2": 754,
+    "lt_1pct_median": 162,
+    "area_share_lt_10cm2": 0.000686748126304875
+   },
+   "components_per_patch": {
+    "mean": 3.1314254099185193,
+    "frac_gt1": 0.4071521979680113,
+    "area_share_gt1": 0.1559150234250308,
+    "max": 43
+   },
+   "rays_per_m2": {
+    "p00": 3970.268982959846,
+    "p01": 5130.376929573362,
+    "p10": 6488.787661499261,
+    "p50": 28553.30406757406,
+    "p90": 238361.12405693182,
+    "p99": 2056098.16891287,
+    "p100": 1224270111326.3438
+   },
+   "state_floats_per_m2": {
+    "p00": 1488.8508686099422,
+    "p01": 1923.8913485900107,
+    "p10": 2433.295373062223,
+    "p50": 10707.489025340274,
+    "p90": 89385.42152134943,
+    "p99": 771036.8133423263,
+    "p100": 459101291747.3789
+   },
+   "normal_dev_gt45deg_frac": 0.030882205009556383,
+   "per_object": [
+    {
+     "id": "Cube__00__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 13,
+     "area": 0.07385916249467579,
+     "median_patch_area": 0.004829935544308702
+    },
+    {
+     "id": "Cube__01__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.07385918360663764,
+     "median_patch_area": 0.005442516500700432
+    },
+    {
+     "id": "Cube__02__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 13,
+     "area": 0.082259258989288,
+     "median_patch_area": 0.005377591048674633
+    },
+    {
+     "id": "Cube__03__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.08225928588739602,
+     "median_patch_area": 0.005492287642961167
+    },
+    {
+     "id": "Cube__04__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.07385922982376143,
+     "median_patch_area": 0.004718181632370788
+    },
+    {
+     "id": "Cube__05__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 11,
+     "area": 0.073859234169035,
+     "median_patch_area": 0.0054425348458848645
+    },
+    {
+     "id": "Cube__06__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 14,
+     "area": 0.08225924614308913,
+     "median_patch_area": 0.005267498277810059
+    },
+    {
+     "id": "Cube__07__Material",
+     "tris": 108,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.08225928104516779,
+     "median_patch_area": 0.005492304015234853
+    },
+    {
+     "id": "Floor__00__Floor",
+     "tris": 2,
+     "sides": 1,
+     "patches": 4388,
+     "area": 288.0,
+     "median_patch_area": 0.06467151681792369
+    },
+    {
+     "id": "Interior__00__Interior",
+     "tris": 15168,
+     "sides": 1,
+     "patches": 1436,
+     "area": 30.07963284728142,
+     "median_patch_area": 0.01858595710383191
+    },
+    {
+     "id": "Interior__01__Interior",
+     "tris": 15168,
+     "sides": 1,
+     "patches": 1437,
+     "area": 30.07963358917292,
+     "median_patch_area": 0.01831330043893325
+    },
+    {
+     "id": "Light__00__Emit",
+     "tris": 2,
+     "sides": 1,
+     "patches": 1024,
+     "area": 82.65242245821139,
+     "median_patch_area": 0.08076077331860432
+    },
+    {
+     "id": "LowerIntake__00__MatteBlack",
+     "tris": 1408,
+     "sides": 2,
+     "patches": 106,
+     "area": 1.1853410664457946,
+     "median_patch_area": 0.008570454829282738
+    },
+    {
+     "id": "LowerIntake__01__MatteBlack",
+     "tris": 1408,
+     "sides": 2,
+     "patches": 110,
+     "area": 1.1853411772405613,
+     "median_patch_area": 0.006604242588791381
+    },
+    {
+     "id": "MStreak__00__Chrome",
+     "tris": 1536,
+     "sides": 1,
+     "patches": 31,
+     "area": 0.07027392518327533,
+     "median_patch_area": 0.0011486798033116675
+    },
+    {
+     "id": "MStreak__01__Chrome",
+     "tris": 1536,
+     "sides": 1,
+     "patches": 29,
+     "area": 0.07027397288028571,
+     "median_patch_area": 0.0012617533797170085
+    },
+    {
+     "id": "Platform__00__Interior",
+     "tris": 232,
+     "sides": 1,
+     "patches": 533,
+     "area": 18.39700966203983,
+     "median_patch_area": 0.03300269818454754
+    },
+    {
+     "id": "Platform__01__Interior",
+     "tris": 232,
+     "sides": 1,
+     "patches": 536,
+     "area": 18.397010445461923,
+     "median_patch_area": 0.03227395820232963
+    },
+    {
+     "id": "RoundelBack__00__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.011762608824987399,
+     "median_patch_area": 0.005881304412493699
+    },
+    {
+     "id": "RoundelBack__00__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.004207956873275459,
+     "median_patch_area": 0.0010519894972090002
+    },
+    {
+     "id": "RoundelBack__00__BMWSilver",
+     "tris": 3968,
+     "sides": 1,
+     "patches": 16,
+     "area": 0.00808133523019602,
+     "median_patch_area": 0.0005049326632917975
+    },
+    {
+     "id": "RoundelBack__00__BMWWhite",
+     "tris": 472,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.0069371629952997916,
+     "median_patch_area": 0.0005854290158330635
+    },
+    {
+     "id": "RoundelBack__01__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.01176257188033336,
+     "median_patch_area": 0.00588128594016668
+    },
+    {
+     "id": "RoundelBack__01__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.004207949565113694,
+     "median_patch_area": 0.0010519876037326033
+    },
+    {
+     "id": "RoundelBack__01__BMWSilver",
+     "tris": 3968,
+     "sides": 1,
+     "patches": 16,
+     "area": 0.008081321149289479,
+     "median_patch_area": 0.000504929667277172
+    },
+    {
+     "id": "RoundelBack__01__BMWWhite",
+     "tris": 472,
+     "sides": 1,
+     "patches": 6,
+     "area": 0.006937184919230738,
+     "median_patch_area": 0.0005854298730342906
+    },
+    {
+     "id": "RoundelFront__00__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.01452175211802341,
+     "median_patch_area": 0.007260876059011705
+    },
+    {
+     "id": "RoundelFront__00__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0051950097054629845,
+     "median_patch_area": 0.001298752383670242
+    },
+    {
+     "id": "RoundelFront__00__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 15,
+     "area": 0.013346346390366108,
+     "median_patch_area": 0.0006784006639064352
+    },
+    {
+     "id": "RoundelFront__00__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.005194995012038762,
+     "median_patch_area": 0.0012987488425191013
+    },
+    {
+     "id": "RoundelFront__01__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.01452174108185856,
+     "median_patch_area": 0.00726087054092928
+    },
+    {
+     "id": "RoundelFront__01__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.005195023727018925,
+     "median_patch_area": 0.0012987560362164757
+    },
+    {
+     "id": "RoundelFront__01__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 15,
+     "area": 0.013346355161907053,
+     "median_patch_area": 0.0006783998390576169
+    },
+    {
+     "id": "RoundelFront__01__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.005195002827209396,
+     "median_patch_area": 0.0012987467376175718
+    },
+    {
+     "id": "SideMirror__00__Chrome",
+     "tris": 128,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.11290926775389634,
+     "median_patch_area": 0.028227316938474085
+    },
+    {
+     "id": "SideMirror__01__Chrome",
+     "tris": 128,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.11290928682324979,
+     "median_patch_area": 0.028227321705812446
+    },
+    {
+     "id": "TireBolts__00__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 20,
+     "area": 0.03135519598477304,
+     "median_patch_area": 0.0009379929370953804
+    },
+    {
+     "id": "TireBolts__01__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 28,
+     "area": 0.026239841162762567,
+     "median_patch_area": 0.0007200402084974537
+    },
+    {
+     "id": "TireBolts__02__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 28,
+     "area": 0.0262398368622774,
+     "median_patch_area": 0.0007200397042441013
+    },
+    {
+     "id": "TireBolts__03__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 20,
+     "area": 0.03135519200202317,
+     "median_patch_area": 0.0009379922260519958
+    },
+    {
+     "id": "TireBolts__04__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 20,
+     "area": 0.03135517502512218,
+     "median_patch_area": 0.0009379921532728524
+    },
+    {
+     "id": "TireBolts__05__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 28,
+     "area": 0.026239838570769048,
+     "median_patch_area": 0.0007212587739596746
+    },
+    {
+     "id": "TireBolts__06__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 28,
+     "area": 0.026239844329088522,
+     "median_patch_area": 0.0007200414904560078
+    },
+    {
+     "id": "TireBolts__07__ChromeMatte",
+     "tris": 4480,
+     "sides": 1,
+     "patches": 20,
+     "area": 0.03135518834662247,
+     "median_patch_area": 0.0009379904256735629
+    },
+    {
+     "id": "TireRim__00__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 354,
+     "area": 3.112470314653974,
+     "median_patch_area": 0.006497421932223077
+    },
+    {
+     "id": "TireRim__01__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 342,
+     "area": 2.6552216673460713,
+     "median_patch_area": 0.005896323408746757
+    },
+    {
+     "id": "TireRim__02__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 344,
+     "area": 2.6552215582619594,
+     "median_patch_area": 0.005673504501533453
+    },
+    {
+     "id": "TireRim__03__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 356,
+     "area": 3.112470216719886,
+     "median_patch_area": 0.006265207553463634
+    },
+    {
+     "id": "TireRim__04__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 358,
+     "area": 3.112470332556953,
+     "median_patch_area": 0.006154166521664792
+    },
+    {
+     "id": "TireRim__05__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 348,
+     "area": 2.655220952800458,
+     "median_patch_area": 0.005862131058324
+    },
+    {
+     "id": "TireRim__06__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 344,
+     "area": 2.655221762076251,
+     "median_patch_area": 0.005738557596064672
+    },
+    {
+     "id": "TireRim__07__ChromeMatte",
+     "tris": 13600,
+     "sides": 2,
+     "patches": 354,
+     "area": 3.1124703692066573,
+     "median_patch_area": 0.00649034685662089
+    },
+    {
+     "id": "TireRoundel__00__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.0067965361765533906,
+     "median_patch_area": 0.0033982680882766953
+    },
+    {
+     "id": "TireRoundel__00__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0024314010123159336,
+     "median_patch_area": 0.0006078504677069343
+    },
+    {
+     "id": "TireRoundel__00__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 17,
+     "area": 0.00414080390986128,
+     "median_patch_area": 0.00027071850381312135
+    },
+    {
+     "id": "TireRoundel__00__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.002431392729763081,
+     "median_patch_area": 0.0006078479628690512
+    },
+    {
+     "id": "TireRoundel__01__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006746483924272629,
+     "median_patch_area": 0.0033732419621363145
+    },
+    {
+     "id": "TireRoundel__01__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.002351609535981999,
+     "median_patch_area": 0.0005879023788837145
+    },
+    {
+     "id": "TireRoundel__01__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 15,
+     "area": 0.003596319014641856,
+     "median_patch_area": 0.00016111089918184672
+    },
+    {
+     "id": "TireRoundel__01__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0023516083859196593,
+     "median_patch_area": 0.0005879021492439118
+    },
+    {
+     "id": "TireRoundel__02__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006746484368189188,
+     "median_patch_area": 0.003373242184094594
+    },
+    {
+     "id": "TireRoundel__02__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.00235160938797793,
+     "median_patch_area": 0.0005879021632175232
+    },
+    {
+     "id": "TireRoundel__02__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 15,
+     "area": 0.003596321081623336,
+     "median_patch_area": 0.0001611098701033653
+    },
+    {
+     "id": "TireRoundel__02__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.002351611656163317,
+     "median_patch_area": 0.0005879030837358261
+    },
+    {
+     "id": "TireRoundel__03__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006796535350793409,
+     "median_patch_area": 0.0033982676753967047
+    },
+    {
+     "id": "TireRoundel__03__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.00243139292133453,
+     "median_patch_area": 0.0006078487184743633
+    },
+    {
+     "id": "TireRoundel__03__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 17,
+     "area": 0.004140818837045767,
+     "median_patch_area": 0.0002707235246232365
+    },
+    {
+     "id": "TireRoundel__03__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0024313988875716256,
+     "median_patch_area": 0.0006078499913182744
+    },
+    {
+     "id": "TireRoundel__04__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006796541053678048,
+     "median_patch_area": 0.003398270526839024
+    },
+    {
+     "id": "TireRoundel__04__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.002431403261563319,
+     "median_patch_area": 0.000607850852575156
+    },
+    {
+     "id": "TireRoundel__04__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 17,
+     "area": 0.004140799047391154,
+     "median_patch_area": 0.00027071954780606136
+    },
+    {
+     "id": "TireRoundel__04__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0024313908255530737,
+     "median_patch_area": 0.0006078485946852306
+    },
+    {
+     "id": "TireRoundel__05__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006746479375237136,
+     "median_patch_area": 0.003373239687618568
+    },
+    {
+     "id": "TireRoundel__05__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0023516269991211533,
+     "median_patch_area": 0.0005879056421350949
+    },
+    {
+     "id": "TireRoundel__05__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 15,
+     "area": 0.0035963020258624064,
+     "median_patch_area": 0.0001611180514264142
+    },
+    {
+     "id": "TireRoundel__05__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0023516015188640347,
+     "median_patch_area": 0.0005879027643301861
+    },
+    {
+     "id": "TireRoundel__06__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006746473204351089,
+     "median_patch_area": 0.0033732366021755446
+    },
+    {
+     "id": "TireRoundel__06__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.002351610250703672,
+     "median_patch_area": 0.0005879040389989952
+    },
+    {
+     "id": "TireRoundel__06__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 12,
+     "area": 0.0035962930004266635,
+     "median_patch_area": 0.00022071612650945166
+    },
+    {
+     "id": "TireRoundel__06__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.002351595451886217,
+     "median_patch_area": 0.0005878973132681124
+    },
+    {
+     "id": "TireRoundel__07__BMWBlack",
+     "tris": 128,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.006796545108091835,
+     "median_patch_area": 0.0033982725540459176
+    },
+    {
+     "id": "TireRoundel__07__BMWBlue",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0024313924832631245,
+     "median_patch_area": 0.0006078484024976461
+    },
+    {
+     "id": "TireRoundel__07__BMWSilver",
+     "tris": 4368,
+     "sides": 1,
+     "patches": 17,
+     "area": 0.00414082559818906,
+     "median_patch_area": 0.0002707158991752838
+    },
+    {
+     "id": "TireRoundel__07__BMWWhite",
+     "tris": 72,
+     "sides": 1,
+     "patches": 4,
+     "area": 0.0024313855517541162,
+     "median_patch_area": 0.0006078463724391045
+    },
+    {
+     "id": "TireRubber__00__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 198,
+     "area": 1.9483455864940051,
+     "median_patch_area": 0.006895629920401102
+    },
+    {
+     "id": "TireRubber__01__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 184,
+     "area": 1.6714144280421364,
+     "median_patch_area": 0.006242400481706851
+    },
+    {
+     "id": "TireRubber__02__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 193,
+     "area": 1.6714142590964594,
+     "median_patch_area": 0.006228777212654734
+    },
+    {
+     "id": "TireRubber__03__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 194,
+     "area": 1.948345472349262,
+     "median_patch_area": 0.007445153969259398
+    },
+    {
+     "id": "TireRubber__04__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 201,
+     "area": 1.9483452788532958,
+     "median_patch_area": 0.006754236195668103
+    },
+    {
+     "id": "TireRubber__05__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 171,
+     "area": 1.67141500578051,
+     "median_patch_area": 0.006844488202308653
+    },
+    {
+     "id": "TireRubber__06__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 190,
+     "area": 1.6714144315894925,
+     "median_patch_area": 0.006405220966833905
+    },
+    {
+     "id": "TireRubber__07__TireRubber",
+     "tris": 17384,
+     "sides": 1,
+     "patches": 201,
+     "area": 1.9483452928647769,
+     "median_patch_area": 0.006785909530222374
+    },
+    {
+     "id": "brakeAssembly__00__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 32,
+     "area": 0.4801554870410454,
+     "median_patch_area": 0.012541352472139188
+    },
+    {
+     "id": "brakeAssembly__01__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 32,
+     "area": 0.4801554853496229,
+     "median_patch_area": 0.012410245677685151
+    },
+    {
+     "id": "brakeAssembly__02__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 34,
+     "area": 0.4983498530877464,
+     "median_patch_area": 0.009940936225338648
+    },
+    {
+     "id": "brakeAssembly__03__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 34,
+     "area": 0.49834988748890163,
+     "median_patch_area": 0.010006084617733349
+    },
+    {
+     "id": "brakeAssembly__04__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 32,
+     "area": 0.4801555512910838,
+     "median_patch_area": 0.01268690728115572
+    },
+    {
+     "id": "brakeAssembly__05__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 32,
+     "area": 0.48015543134665795,
+     "median_patch_area": 0.011958137500749819
+    },
+    {
+     "id": "brakeAssembly__06__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 34,
+     "area": 0.4983500254432584,
+     "median_patch_area": 0.010548504918701315
+    },
+    {
+     "id": "brakeAssembly__07__Brake",
+     "tris": 320,
+     "sides": 2,
+     "patches": 36,
+     "area": 0.4983499107282311,
+     "median_patch_area": 0.009928357805929176
+    },
+    {
+     "id": "carShell_001__00__MatteBlack",
+     "tris": 512,
+     "sides": 2,
+     "patches": 8,
+     "area": 0.05045398298834503,
+     "median_patch_area": 0.006306744581853565
+    },
+    {
+     "id": "carShell_001__01__MatteBlack",
+     "tris": 512,
+     "sides": 2,
+     "patches": 8,
+     "area": 0.050454116123968745,
+     "median_patch_area": 0.006306760327519719
+    },
+    {
+     "id": "carShell__00__CarShellNew",
+     "tris": 99488,
+     "sides": 1,
+     "patches": 922,
+     "area": 22.256049597498517,
+     "median_patch_area": 0.01724346646955991
+    },
+    {
+     "id": "carShell__01__CarShellNew",
+     "tris": 99488,
+     "sides": 1,
+     "patches": 918,
+     "area": 22.25604833060988,
+     "median_patch_area": 0.01747051725590188
+    },
+    {
+     "id": "exhaust__00__Chrome",
+     "tris": 1270,
+     "sides": 2,
+     "patches": 368,
+     "area": 4.371178843331595,
+     "median_patch_area": 0.014106550559957517
+    },
+    {
+     "id": "exhaust__01__Chrome",
+     "tris": 1270,
+     "sides": 2,
+     "patches": 364,
+     "area": 4.371178407777963,
+     "median_patch_area": 0.014016003414198227
+    },
+    {
+     "id": "kidneyBars__00__BlackPlastic",
+     "tris": 3264,
+     "sides": 2,
+     "patches": 78,
+     "area": 0.8674913827750032,
+     "median_patch_area": 0.006234965589379277
+    },
+    {
+     "id": "kidneyBars__01__BlackPlastic",
+     "tris": 3264,
+     "sides": 2,
+     "patches": 80,
+     "area": 0.8674916938402504,
+     "median_patch_area": 0.005704602249117103
+    },
+    {
+     "id": "kidneyChrome__00__Chrome",
+     "tris": 720,
+     "sides": 2,
+     "patches": 48,
+     "area": 0.176848085479127,
+     "median_patch_area": 0.0033273977834068188
+    },
+    {
+     "id": "kidneyChrome__01__Chrome",
+     "tris": 720,
+     "sides": 2,
+     "patches": 46,
+     "area": 0.176847970940541,
+     "median_patch_area": 0.0037123267955264327
+    },
+    {
+     "id": "lightsAngelEyes__00__HeadLightAngelEye",
+     "tris": 3072,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.027299842666093834,
+     "median_patch_area": 0.006824960666523459
+    },
+    {
+     "id": "lightsAngelEyes__01__HeadLightAngelEye",
+     "tris": 3072,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.027299867075502696,
+     "median_patch_area": 0.006824966768875674
+    },
+    {
+     "id": "lightsBulb__00__HeadLightGlass",
+     "tris": 416,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.012700719037575449,
+     "median_patch_area": 0.0031751797593938627
+    },
+    {
+     "id": "lightsBulb__01__HeadLightGlass",
+     "tris": 416,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.012700722425316217,
+     "median_patch_area": 0.0031751806063290543
+    },
+    {
+     "id": "lightsInterior__00__HeadlightChrome",
+     "tris": 816,
+     "sides": 2,
+     "patches": 124,
+     "area": 0.9986315763613954,
+     "median_patch_area": 0.0051687266730900345
+    },
+    {
+     "id": "lightsInterior__01__HeadlightChrome",
+     "tris": 816,
+     "sides": 2,
+     "patches": 124,
+     "area": 0.9986314936628263,
+     "median_patch_area": 0.005106942043086744
+    },
+    {
+     "id": "lightsOutline__00__HeadlightChrome",
+     "tris": 832,
+     "sides": 1,
+     "patches": 67,
+     "area": 0.3954451226178756,
+     "median_patch_area": 0.002475044782539159
+    },
+    {
+     "id": "lightsOutline__01__HeadlightChrome",
+     "tris": 832,
+     "sides": 1,
+     "patches": 67,
+     "area": 0.39544482295140565,
+     "median_patch_area": 0.002475090418920047
+    },
+    {
+     "id": "lightsReflector__00__HeadlightChrome",
+     "tris": 20480,
+     "sides": 2,
+     "patches": 244,
+     "area": 2.313604714440829,
+     "median_patch_area": 0.010033879518120771
+    },
+    {
+     "id": "lightsReflector__01__HeadlightChrome",
+     "tris": 20480,
+     "sides": 2,
+     "patches": 244,
+     "area": 2.3136049510068104,
+     "median_patch_area": 0.010027165760910199
+    },
+    {
+     "id": "lightsSeparator__00__ChromeMatte",
+     "tris": 864,
+     "sides": 1,
+     "patches": 21,
+     "area": 0.06538085761222893,
+     "median_patch_area": 0.00290221897228286
+    },
+    {
+     "id": "lightsSeparator__01__ChromeMatte",
+     "tris": 864,
+     "sides": 1,
+     "patches": 20,
+     "area": 0.06538086739910445,
+     "median_patch_area": 0.002902217950785239
+    },
+    {
+     "id": "lowerIntake__00__MatteBlack",
+     "tris": 1408,
+     "sides": 2,
+     "patches": 104,
+     "area": 1.1853410664457948,
+     "median_patch_area": 0.007587339091888499
+    },
+    {
+     "id": "lowerIntake__01__MatteBlack",
+     "tris": 1408,
+     "sides": 2,
+     "patches": 106,
+     "area": 1.1853411772405609,
+     "median_patch_area": 0.008780210907492265
+    },
+    {
+     "id": "plate__00__MatteBlack",
+     "tris": 72,
+     "sides": 1,
+     "patches": 16,
+     "area": 0.32441683870050775,
+     "median_patch_area": 0.02228204614702184
+    },
+    {
+     "id": "plate__00__Plate",
+     "tris": 60,
+     "sides": 1,
+     "patches": 18,
+     "area": 0.16059252489320316,
+     "median_patch_area": 0.0022105070264603274
+    },
+    {
+     "id": "plate__01__MatteBlack",
+     "tris": 72,
+     "sides": 1,
+     "patches": 18,
+     "area": 0.3244167565725291,
+     "median_patch_area": 0.022192327519570995
+    },
+    {
+     "id": "plate__01__Plate",
+     "tris": 60,
+     "sides": 1,
+     "patches": 18,
+     "area": 0.16059249543269793,
+     "median_patch_area": 0.0021965624330796277
+    },
+    {
+     "id": "rearDiffuser__00__BlackPlastic",
+     "tris": 2496,
+     "sides": 2,
+     "patches": 134,
+     "area": 1.4121800097415655,
+     "median_patch_area": 0.005924571936761776
+    },
+    {
+     "id": "rearDiffuser__01__BlackPlastic",
+     "tris": 2496,
+     "sides": 2,
+     "patches": 134,
+     "area": 1.412179854932811,
+     "median_patch_area": 0.00588383467745511
+    },
+    {
+     "id": "taillight__00__Tailight",
+     "tris": 6720,
+     "sides": 2,
+     "patches": 34,
+     "area": 0.3981369447244238,
+     "median_patch_area": 0.00802361359240537
+    },
+    {
+     "id": "taillight__01__Tailight",
+     "tris": 6720,
+     "sides": 2,
+     "patches": 34,
+     "area": 0.39813698327555846,
+     "median_patch_area": 0.007928629479868717
+    },
+    {
+     "id": "trimming__00__BlackPlastic",
+     "tris": 2080,
+     "sides": 2,
+     "patches": 332,
+     "area": 2.0415347951290492,
+     "median_patch_area": 0.0041665431589841
+    },
+    {
+     "id": "trimming__01__BlackPlastic",
+     "tris": 2080,
+     "sides": 2,
+     "patches": 330,
+     "area": 2.04153444281535,
+     "median_patch_area": 0.0039175958384123685
+    }
+   ]
+  },
+  "C1_pass": true,
+  "C4_pass": true,
+  "relation_record": {
+   "fields": [
+    "i",
+    "x_i",
+    "omega_i",
+    "j",
+    "x_j",
+    "w_r"
+   ],
+   "n": 4096,
+   "shapes": {
+    "i": [
+     4096
+    ],
+    "x_i": [
+     4096,
+     3
+    ],
+    "omega_i": [
+     4096,
+     3
+    ],
+    "j": [
+     4096
+    ],
+    "x_j": [
+     4096,
+     3
+    ]
+   },
+   "hit_frac": 0.62890625
+  },
+  "max_normal_dev_deg_max": 54.68393026252638,
+  "cone_pass": true
+ },
+ "refine_coarsen": {
+  "objects_refined": 42,
+  "objects_coarsened": 83,
+  "objects_equal": 9
+ },
+ "C5": {
+  "N_P_equal": true,
+  "N_R": 10179584,
+  "N_F": 3817344,
+  "metadata_bytes": {
+   "B1_key_tables": 5764872,
+   "A1_tree": 3876968
+  }
+ },
+ "C5_pass": true
+}

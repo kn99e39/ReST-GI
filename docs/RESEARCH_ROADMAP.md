@@ -114,6 +114,20 @@ For training, MIS remains an experimental estimator: it is not canonical and not
 
 This does not show that ECRO cannot learn BMW27 under another objective, initialisation or estimator; none of those was tested. Full training and rendering were not run. No successor is authorised. [WL127A worklog](worklogs/127A_WORKLOG_MIS_TRAINING_LEARNABILITY_CLOSURE.md)
 
+**Status (2026-12-13, WL129).** WL129 tested adaptive patch fitting on the ECRO spatial carrier at an equal budget (patch count, relation rays, angular bins), on held-out BMW27 smooth NoGlass, LR3 and three synthetic scenes. Frozen verdicts:
+- **APF-H1, adaptive spatial allocation: CONTRACT_FAILED.**
+  - A1 fails the C1 lookup contract on two synthetic scenes (1–2 float32 boundary ties in 2^20 rays).
+  - Physical-field single-flight error A1 / B1 is 0.98–1.02, EQUIVALENT on all five cases.
+  - BMW27 camera-level oracle error is EQUIVALENT on all three cameras.
+- **APF-H2, persistent spatial identity: CONTRACT_FAILED** for both persistent carriers.
+  - Lookup, frames, areas and bitwise return to T0 hold under rigid edits.
+  - The frozen conservative invalidation misses 2–981 changed relation records per affected step on BMW27 and LR3 (same endpoint, different receiver label).
+  - Posed barycentric excess exceeds its tolerance on those production meshes.
+  - The historical grid re-partitions stationary patches under rigid edits (up to 9,379 id changes); the persistent carriers do not.
+- **APF-H3: NOT_SUPPORTED.** Stratifying the relation rays in angle on the unchanged support reduces the error by 10–17 %, more than A1.
+
+Generator training and learned inference were not run. Nothing is adopted. No successor is authorised. [WL129 worklog](worklogs/129_WORKLOG_ADAPTIVE_PATCH_FITTING.md)
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

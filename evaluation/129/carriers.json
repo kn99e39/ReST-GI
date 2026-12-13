@@ -1,0 +1,52 @@
+{
+ "bmw": {
+  "N": 19882,
+  "A1_N": 19882,
+  "seconds_load_and_build": 252.34026399068534,
+  "prebuilt": false,
+  "sha256": "690cc0b720a432d721c62223b232f775222d826bcc393b5c06c0e7a1331fcf9d",
+  "n_split": 16611,
+  "maxdepth": 16,
+  "metadata_bytes": 3876968
+ },
+ "lr3": {
+  "N": 8051,
+  "A1_N": 8051,
+  "seconds_load_and_build": 87.51650989614427,
+  "prebuilt": false,
+  "sha256": "29d58746485ff0279f8441233fad23767e8dd49574d63e1aa27ce35e6da9b4fe",
+  "n_split": 4227,
+  "maxdepth": 13,
+  "metadata_bytes": 2335040
+ },
+ "H1": {
+  "N": 1316,
+  "A1_N": 1316,
+  "seconds_load_and_build": 9.33300725184381,
+  "prebuilt": false,
+  "sha256": "6da699bffca733de175394fe93b148d83cbff199dba95aa9123e1413bfc34dc1",
+  "n_split": 1299,
+  "maxdepth": 9,
+  "metadata_bytes": 94760
+ },
+ "H2": {
+  "N": 1412,
+  "A1_N": 1412,
+  "seconds_load_and_build": 10.123742643743753,
+  "prebuilt": false,
+  "sha256": "812e65bf2b4518945e8bc1bd221f0c38bca2000ab1a1fc3df3c2cf109ca2b3e6",
+  "n_split": 1402,
+  "maxdepth": 10,
+  "metadata_bytes": 102696
+ },
+ "H3": {
+  "N": 1416,
+  "A1_N": 1416,
+  "seconds_load_and_build": 9.808523040264845,
+  "prebuilt": false,
+  "sha256": "0f6f717498e348e2a0f92c87d8d2b72a1daca901c0e88ea4a522fd43d35302e3",
+  "n_split": 1342,
+  "maxdepth": 9,
+  "metadata_bytes": 97528
+ }
+}

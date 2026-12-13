@@ -1,6 +1,6 @@
 # Adaptive spatial carrier: design and contracts (WL129)
 
-Status: **design under test in WL129; not adopted.** Batch record: `docs/worklogs/129_WORKLOG_ADAPTIVE_PATCH_FITTING.md`.
+Status: **tested in WL129 (closed 2026-12-13); not adopted.** Frozen verdicts: APF-H1 CONTRACT_FAILED, APF-H2 CONTRACT_FAILED, APF-H3 NOT_SUPPORTED. Batch record: `docs/worklogs/129_WORKLOG_ADAPTIVE_PATCH_FITTING.md`.
 Protocol: `experiments/ecro_apf129/protocol/apf129.json`. Code: `experiments/ecro_apf129/`.
 
 This document defines the spatial carrier arms compared in WL129 and the contracts C1–C7 each arm must meet. It does not
@@ -118,7 +118,8 @@ designated development fixtures D1 / D2. The selection rule was fixed before tha
   lights, NEE only for delta lights).
 - **F: physical oracle transport.** WL118J MIS tables built on each carrier with the frozen seeds. They are read out
   through the frozen WL118K camera pipeline and compared with the qualified partition-independent references (BMW27 smooth
-  opaque, LR3 opaque).
+  opaque, LR3 opaque). The frozen protocol ran Module F on BMW27 only; LR3 Module F was NOT_RUN, because no qualified LR3 MIS
+  camera pipeline exists.
 - **G: rigid-edit persistence and coupling correctness.** Edit sequences (grid-crossing translations, rotations,
   reversal, near contact, occlusion, stationary-endpoint visibility, consecutive edits) against a fresh rebuild.
 - **H: tessellation robustness** (C3).

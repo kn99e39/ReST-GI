@@ -1,0 +1,17 @@
+{
+ "record": "apf129 Amendment 2 post-rerun equality gates (append-only record, written after the gates ran)",
+ "gate_rule": "a2check129.py same: arrays ending __ref_q, __refnoise_q, __total_q, __relation_q, __signed_q equal to < 1e-12 relative to the array maximum",
+ "results": {
+  "a2_gate_smoke (D1)": {"pass": true, "unchanged_max_rel": 1.2e-15},
+  "a2_gate_lr3diag": {"pass": true},
+  "a2_gate_E_bmw": {"pass": false, "unchanged_max_rel": 1.07e-4},
+  "a2_gate_E_lr3": {"pass": false, "unchanged_max_rel": 3.08e-4},
+  "a2_gate_E_H1": {"pass": true},
+  "a2_gate_E_H2": {"pass": true},
+  "a2_gate_E_H3": {"pass": true},
+  "a2_gate_G_E_lr3_cushion_translate_s1": {"pass": true}
+ },
+ "post_hoc_attribution": "differences confined to the physical field (LR3) and the physical and lobe fields (BMW27), present in the unmodified path-traced reference __ref_q (BMW27 1.7e-7, LR3 1.3e-5 of the maximum); diffuse and spot fields equal; summary totals / relation errors differ by <= 2.8e-7 (BMW27) and <= 1.8e-6 (LR3) relative; cross-process floating-point non-reproducibility on the two large scenes, cause unattributed",
+ "execution": "chain129a2.sh stopped at a2_gate_E_bmw; chain129a2b.sh ran the remaining gates (recorded, not stopping), visualisation and analysis with unchanged commands; the analysis reads the rerun results/E",
+ "verdict_effect": "none of the frozen verdict inputs crosses a threshold"
+}

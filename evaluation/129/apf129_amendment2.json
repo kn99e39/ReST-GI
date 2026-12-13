@@ -1,0 +1,17 @@
+{
+  "amendment": "WL129 Amendment 2",
+  "protocol": "apf129_v1",
+  "date": "2026-12-13",
+  "class": "implementation defect correction in a decomposition component; found AFTER the Module E results of all five held-out cases had been read (disclosed). No hypothesis, arm, budget, seed, precision, field, split, acceptance rule or verdict input changed.",
+  "defect": "eval129.reference evaluated the projected reference C_ref[P f] by a patch lookup on the surface interaction returned by surface_ref, whose normal is flipped toward the ray origin. patch_of's side test (si.n . (-w) > 0) was therefore always 'front': a hit on the back side of a two-sided object read the FRONT patch's table, in the bin of a direction below that patch's surface.",
+  "how_found": "numeric sanity review of the Module E outputs: on LR3 (91 % of the surface area two-sided, against 5 % on BMW27) the readout and projection components of the directional fields were 0.99-1.09 of the reference L1 while the total error was 0.2-0.4.",
+  "affected_quantities": "only the arrays that read C_ref[P f]: per-query readout (dense - P ref) and projection (P ref - ref) components of Module E, at T0 (Module E) and at T1 (Module E inside Module G). Every two-sided case is affected, most strongly LR3.",
+  "unaffected_quantities": "the reference itself, its noise estimate, the native / dense / R-Control relation errors, total errors, signed bias, all bootstrap inputs of the APF-H1 / H3 verdict mapping (A1/B1 total ratio, gains), Module F (frozen WL118K-S pipeline), Module H, contracts, carriers and every Module G geometry / lookup / coverage check. These are computed on paths that never read C_ref[P f].",
+  "fix": "surface_ref(..., return_front=True) also returns the unflipped side test front0; the projected lookup calls patch_of(si, sid, select(front0, -w, w)), which reproduces the original side for both front and back hits.",
+  "rerun": "pre-fix outputs are kept under results/E_preA2 and results/G_preA2 (G_lr3 complete; G_bmw stopped by hand at the time the defect was found). Module E (5 cases) and Module G (5 cases) are rerun with the fix (chain129a2.sh).",
+  "gates": [
+    "D1 Module E with the fix against the pre-amendment smoke: every array not reading C_ref[P f] equal to 1e-12 relative",
+    "reduced LR3 run (Q 512, R 64, S 32, kappa_dense 32): physical and lobe readout_l1 and projection_l1 below 0.5 for B1 and A1",
+    "after the rerun: for every case, every array not reading C_ref[P f] equal to the pre-fix run to 1e-12 relative (and the completed pre-fix G_lr3 Module E outputs likewise)"
+  ]
+}

@@ -1,0 +1,224 @@
+{
+ "batch": "WL129 Adaptive Patch Fitting",
+ "results_mirror": "results\\apf129",
+ "server_run_root": "LabServer69:~/rest_apf129/results",
+ "error_map_scale_M": 0.8236600811004638,
+ "error_map_display": "log, [M*1e-5, M], |luminance difference| (Rec. 709 weights), one M for every error map",
+ "copies": [
+  {
+   "file": "analysis.json",
+   "from": "analysis\\analysis.json",
+   "sha256": "c7a4813bf41dad2d5d43457af9b1885c01660597b56c4614177dcfc0188d62a2"
+  },
+  {
+   "file": "E_bmw_T0.json",
+   "from": "E\\E_bmw_T0.json",
+   "sha256": "5eae0568c35359f81a6e3f7f688881442ba8d13ba4e337c7564c471157c8f074"
+  },
+  {
+   "file": "E_lr3_T0.json",
+   "from": "E\\E_lr3_T0.json",
+   "sha256": "c0b8dd6416198c7db289877090f159e16bceaac65039fbc9f9429c3e80d8c16e"
+  },
+  {
+   "file": "E_H1_T0.json",
+   "from": "E\\E_H1_T0.json",
+   "sha256": "dec67cbac2b6a495f53993783ecc6f8a44b8ac59f00df719b2f0b7c627b96de3"
+  },
+  {
+   "file": "E_H2_T0.json",
+   "from": "E\\E_H2_T0.json",
+   "sha256": "0024d1cda2a2d913821906f0506c2db37c21e67360d82cc48fb252e25ba5657d"
+  },
+  {
+   "file": "E_H3_T0.json",
+   "from": "E\\E_H3_T0.json",
+   "sha256": "c30460ba21d7f4c28a2c595d7a83d56908076ca4d247a40c6d31369294451c5b"
+  },
+  {
+   "file": "contracts_bmw.json",
+   "from": "contracts\\contracts_bmw.json",
+   "sha256": "31c7e743057445a721902171740caa9c7d4d919215eb87e002970181b6e94ae6"
+  },
+  {
+   "file": "contracts_lr3.json",
+   "from": "contracts\\contracts_lr3.json",
+   "sha256": "d392f6d41f473a003625112ea5a07777f094142602202217a165c697a7dd352f"
+  },
+  {
+   "file": "contracts_H1.json",
+   "from": "contracts\\contracts_H1.json",
+   "sha256": "15dc1083f48273c6a1d0b42db3fc3510c5347502d783d8bdcb26a309fbe8d850"
+  },
+  {
+   "file": "contracts_H2.json",
+   "from": "contracts\\contracts_H2.json",
+   "sha256": "9b3be5d5907a7941003c2311f655c5b095a01b1d1ed379d9978e79f6f4ccc3a0"
+  },
+  {
+   "file": "contracts_H3.json",
+   "from": "contracts\\contracts_H3.json",
+   "sha256": "907deb5b7417091998f65108bec91d75e9a6e46a0574e4c84d3b58052fdf617e"
+  },
+  {
+   "file": "G_bmw.json",
+   "from": "G\\G_bmw.json",
+   "sha256": "d556525b1dfcd2a5014beae6785ba9a685b0de011eaf42fea0c4da74d1ba2f69"
+  },
+  {
+   "file": "G_H1.json",
+   "from": "G\\G_H1.json",
+   "sha256": "ba8ccec970951a6b171d0f8898be1ed5b67879ea6b7b2651f1c95df7ee165fed"
+  },
+  {
+   "file": "G_H2.json",
+   "from": "G\\G_H2.json",
+   "sha256": "c2f2a2a3d1a6ba6890cdbebcea30fd63b404df2fea046db632257fac328cad53"
+  },
+  {
+   "file": "G_H3.json",
+   "from": "G\\G_H3.json",
+   "sha256": "86d98e6e38c3ec10e78c30d216ccbb886ee01606fd3d7d4c856252c7e139930c"
+  },
+  {
+   "file": "G_lr3.json",
+   "from": "G\\G_lr3.json",
+   "sha256": "a870b35205fff1ddc570410a1a030dd4dc4f784ea42762245b93ee5f4b52af86"
+  },
+  {
+   "file": "H.json",
+   "from": "H\\H.json",
+   "sha256": "651b4e03ed6f0ab54d3d330c60e05aada2df0b66511e4bfde4ddd50227e6e617"
+  },
+  {
+   "file": "F_bmw.json",
+   "from": "F\\F_bmw.json",
+   "sha256": "951d57075f61845c28a25a258c092610e4782e2c6cb5faa5712a1ef5ab02b7a4"
+  },
+  {
+   "file": "carriers.json",
+   "from": "carriers\\carriers.json",
+   "sha256": "fcd0c0b0e540b2162c23f9cc1485640e33014b6926eafab656b62e8d7f1ed2a4"
+  },
+  {
+   "file": "apf129.json",
+   "from": "experiments\\ecro_apf129\\protocol\\apf129.json",
+   "sha256": "4c818f9ac765dbe946858647f65436719cc00353cbf35a187c071c8b04fc5c0e"
+  },
+  {
+   "file": "apf129_amendment1.json",
+   "from": "experiments\\ecro_apf129\\protocol\\apf129_amendment1.json",
+   "sha256": "5e45078a7108a1278ea8a8ea16857d42c1451631178305f407f9ccfd5404e915"
+  },
+  {
+   "file": "apf129_amendment2.json",
+   "from": "experiments\\ecro_apf129\\protocol\\apf129_amendment2.json",
+   "sha256": "906ec64267bb8c3b8485b7de1929dd22e304139da98002166432c0fb1f32adaf"
+  },
+  {
+   "file": "apf129_amendment2_gate_record.json",
+   "from": "experiments\\ecro_apf129\\protocol\\apf129_amendment2_gate_record.json",
+   "sha256": "7bc34ccd4ac888cd7d45ebdb7de78b16b1ea9af9575706830112e7370c27bf26"
+  }
+ ],
+ "figures": [
+  {
+   "file": "moduleE_primary_total_error_by_arm.png",
+   "title": "Module E primary field: total error per arm and case",
+   "sha256": "7f92c960d2f77ab94dd108045240c258ea6e6e66f6da6961f07d0b055c52bc74"
+  },
+  {
+   "file": "moduleE_A1_over_B1_ratio_by_field.png",
+   "title": "Module E: A1 / B1 error ratio per field and case",
+   "sha256": "4b3e825f3db503e6c49656f723b464d53d08fd3dbaa492c7e8ade8cdec685988"
+  },
+  {
+   "file": "moduleE_error_components_primary_field.png",
+   "title": "Module E: error components of the primary field",
+   "sha256": "0288fd322e19391668053d408cb5e3b7b1b2419deb1e5aade576f91ace127c13"
+  },
+  {
+   "file": "allocation_statistics_by_case.png",
+   "title": "Allocation statistics (contracts stage)",
+   "sha256": "3edc622afc36712a3cfa9f7cb383e113a96e3e6d6df10fddb88e5e258a6d2095"
+  },
+  {
+   "file": "moduleF_bmw_camera_relative_l1.png",
+   "title": "Module F: camera-level physical oracle error",
+   "sha256": "5f4b69ae5c5cc1db4a3effe445c1b9035cdbdf21692853fe88c0d5c64b31592d"
+  },
+  {
+   "file": "moduleF_bmw_cam00_error_maps.png",
+   "title": "Module F error maps, camera 00",
+   "sha256": "4fa47555bac2c1d7a640e9508b862800fe8580cc921fa37b74ac82f2b9419f60"
+  },
+  {
+   "file": "moduleF_bmw_cam02_error_maps.png",
+   "title": "Module F error maps, camera 02",
+   "sha256": "a4558cdd77d76f9eb88556391abe1827ca253ffaa8c83b8621391e6f75cc9c6f"
+  },
+  {
+   "file": "moduleF_bmw_cam03_error_maps.png",
+   "title": "Module F error maps, camera 03",
+   "sha256": "1ba97fda52b0e723fe39a6ccac79ade410e1e9ea4dba01a3f77fe4463c25ad58"
+  },
+  {
+   "file": "patch_support_bmw_cam00.png",
+   "title": "Patch support, BMW27 smooth NoGlass, camera cam00",
+   "sha256": "1c4c5a7c53f45a514d4d29fd79497573e722e24bc9990f7a9ab6c314a79e46e2"
+  },
+  {
+   "file": "patch_support_bmw_cam02.png",
+   "title": "Patch support, BMW27 smooth NoGlass, camera cam02",
+   "sha256": "967f2b0b5938cd984f94ddc15490ee5b3e08a1325e8c48d6a8c5616717500c1d"
+  },
+  {
+   "file": "patch_support_bmw_cam03.png",
+   "title": "Patch support, BMW27 smooth NoGlass, camera cam03",
+   "sha256": "b242dc68e36cfaa08cf97d958f7ffea419ae6f8d10950988e02f42dc7c6df1ef"
+  },
+  {
+   "file": "patch_support_lr3_LD00.png",
+   "title": "Patch support, LR3 living room, camera LD00",
+   "sha256": "eb2d662be13c5c28c6a9165a80a41c111c9e3e1cb56b8573a827aeba1d49d7ed"
+  },
+  {
+   "file": "patch_support_lr3_LD02.png",
+   "title": "Patch support, LR3 living room, camera LD02",
+   "sha256": "054563571828ee8983bb35497700fe67cc6ba3dc62d097b45fbe7163d14457ef"
+  },
+  {
+   "file": "patch_support_H1_corner.png",
+   "title": "Patch support, H1 synthetic: small reflectors in a room, camera corner",
+   "sha256": "e2f5ea7029b93df208fa408f200d85a20d56131aaeb67245eab28a71539f2c9d"
+  },
+  {
+   "file": "patch_support_H1_front.png",
+   "title": "Patch support, H1 synthetic: small reflectors in a room, camera front",
+   "sha256": "4084ea99421d3c3d1af894ea7b9edf7473a08746eeff0e40dff4c85a19120418"
+  },
+  {
+   "file": "patch_support_H2_corner.png",
+   "title": "Patch support, H2 synthetic, camera corner",
+   "sha256": "f43ef060d3594b2f7324dbdf7d028979fd633c0bbb95c41d5170cebe278b4f12"
+  },
+  {
+   "file": "patch_support_H2_front.png",
+   "title": "Patch support, H2 synthetic, camera front",
+   "sha256": "2226f0086c56c943825d4e2df3980a80f52f858a937bcae17da4b2b37fb66ef8"
+  },
+  {
+   "file": "patch_support_H3_corner.png",
+   "title": "Patch support, H3 synthetic, camera corner",
+   "sha256": "e38388aecf599055a05b0c6b917d823bfd82d7c6e02906db654c1b43a0ab301d"
+  },
+  {
+   "file": "patch_support_H3_front.png",
+   "title": "Patch support, H3 synthetic, camera front",
+   "sha256": "9cb9de6f1c04a96e295d6caf4bcd4e1581cfdae7ff3e542625590b3e94e93cd2"
+  }
+ ],
+ "index_html_sha256": "6993c16a72135b470abb9ff3506d4f307231f4f580713838f68fbb0c22a49a4a",
+ "index_pdf_sha256": "73b29526e416b8c8423fff2ddaea77ead00d8b308fe4cd9d57b2be39f16e0432",
+ "note": "Presentation only; no decision reads this folder."
+}

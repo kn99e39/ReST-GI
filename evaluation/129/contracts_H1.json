@@ -1,0 +1,506 @@
+{
+ "case": "H1",
+ "N_B1": 1316,
+ "N_A1": 1316,
+ "B1": {
+  "coverage": {
+   "side1_max_rel_area_err": 0.0,
+   "side-1_max_rel_area_err": 0.0,
+   "triangle_max_rel_area_err": 2.081668000566178e-16,
+   "piece_object_consistent": true,
+   "patch_area_matches_pieces": 1.8503716341814317e-16
+  },
+  "roundtrip": {
+   "agree": 1.0,
+   "disagree": 0,
+   "points": 9624
+  },
+  "gpu_lookup": {
+   "rays": 1048576,
+   "hits": 1040494,
+   "agree": 1.0,
+   "disagree": 0,
+   "gpu_minus1": 0.010775650796640826
+  },
+  "alloc": {
+   "N": 1316,
+   "N_back": 6,
+   "total_area_m2": 76.85519853324608,
+   "patch_area_m2": {
+    "p00": 0.002399997771474554,
+    "p01": 0.012500002980232239,
+    "p10": 0.03750000149011612,
+    "p50": 0.0625,
+    "p90": 0.0625,
+    "p99": 0.0625,
+    "p100": 0.06250000000000003
+   },
+   "rms_radius_m": {
+    "p00": 0.03511884579606231,
+    "p01": 0.04944757446544375,
+    "p10": 0.08416254203827825,
+    "p50": 0.10206207261596285,
+    "p90": 0.10206207261596503,
+    "p99": 0.10206207261597156,
+    "p100": 0.10206207261597156
+   },
+   "max_radius_m": {
+    "p00": 0.060827625221967656,
+    "p01": 0.08564571128519373,
+    "p10": 0.14577379890444936,
+    "p50": 0.1767766952966369,
+    "p90": 0.1767766952966369,
+    "p99": 0.17677669529663703,
+    "p100": 0.1767766952966372
+   },
+   "mean_cos_to_patch_normal": {
+    "p00": 0.9999999999999998,
+    "p01": 1.0,
+    "p10": 1.0,
+    "p50": 1.0,
+    "p90": 1.0,
+    "p99": 1.0,
+    "p100": 1.0
+   },
+   "max_normal_dev_deg": {
+    "p00": 0.0,
+    "p01": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p99": 0.0,
+    "p100": 1.2074182697257333e-06
+   },
+   "small_patches": {
+    "lt_1cm2": 0,
+    "lt_10cm2": 0,
+    "lt_1pct_median": 0,
+    "area_share_lt_10cm2": 0.0
+   },
+   "components_per_patch": {
+    "mean": 1.0,
+    "frac_gt1": 0.0,
+    "area_share_gt1": 0.0,
+    "max": 1
+   },
+   "rays_per_m2": {
+    "p00": 8191.999999999996,
+    "p01": 8192.0,
+    "p10": 8192.0,
+    "p50": 8192.0,
+    "p90": 13653.332790798633,
+    "p99": 40959.99023437733,
+    "p100": 213333.53142466804
+   },
+   "state_floats_per_m2": {
+    "p00": 3071.9999999999986,
+    "p01": 3072.0,
+    "p10": 3072.0,
+    "p50": 3072.0,
+    "p90": 5119.999796549488,
+    "p99": 15359.996337891498,
+    "p100": 80000.07428425051
+   },
+   "normal_dev_gt45deg_frac": 0.0,
+   "per_object": [
+    {
+     "id": "floor",
+     "tris": 2,
+     "sides": 1,
+     "patches": 256,
+     "area": 16.0,
+     "median_patch_area": 0.0625
+    },
+    {
+     "id": "ceiling",
+     "tris": 2,
+     "sides": 1,
+     "patches": 256,
+     "area": 16.0,
+     "median_patch_area": 0.0625
+    },
+    {
+     "id": "wall_back",
+     "tris": 2,
+     "sides": 1,
+     "patches": 176,
+     "area": 10.399999618530273,
+     "median_patch_area": 0.0625
+    },
+    {
+     "id": "wall_front",
+     "tris": 2,
+     "sides": 1,
+     "patches": 176,
+     "area": 10.399999618530273,
+     "median_patch_area": 0.0625
+    },
+    {
+     "id": "wall_left",
+     "tris": 2,
+     "sides": 1,
+     "patches": 176,
+     "area": 10.399999618530273,
+     "median_patch_area": 0.0625
+    },
+    {
+     "id": "wall_right",
+     "tris": 2,
+     "sides": 1,
+     "patches": 176,
+     "area": 10.399999618530273,
+     "median_patch_area": 0.0625
+    },
+    {
+     "id": "mirror0",
+     "tris": 2,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.02880000186792486,
+     "median_patch_area": 0.01440000093396243
+    },
+    {
+     "id": "mirror1",
+     "tris": 2,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.02880000327337838,
+     "median_patch_area": 0.007200000818344594
+    },
+    {
+     "id": "mirror2",
+     "tris": 2,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.02880000323995445,
+     "median_patch_area": 0.014400001619977225
+    },
+    {
+     "id": "mirror3",
+     "tris": 2,
+     "sides": 2,
+     "patches": 4,
+     "area": 0.02880000186792486,
+     "median_patch_area": 0.007200000466981215
+    },
+    {
+     "id": "pillar",
+     "tris": 108,
+     "sides": 1,
+     "patches": 40,
+     "area": 1.3800000619888309,
+     "median_patch_area": 0.03750000149011612
+    },
+    {
+     "id": "stool",
+     "tris": 48,
+     "sides": 1,
+     "patches": 32,
+     "area": 1.1199999678134915,
+     "median_patch_area": 0.0312499962747097
+    },
+    {
+     "id": "light",
+     "tris": 2,
+     "sides": 1,
+     "patches": 16,
+     "area": 0.6400000190734865,
+     "median_patch_area": 0.03750000149011612
+    }
+   ]
+  },
+  "C1_pass": true,
+  "C4_pass": true,
+  "relation_record": {
+   "fields": [
+    "i",
+    "x_i",
+    "omega_i",
+    "j",
+    "x_j",
+    "w_r"
+   ],
+   "n": 4096,
+   "shapes": {
+    "i": [
+     4096
+    ],
+    "x_i": [
+     4096,
+     3
+    ],
+    "omega_i": [
+     4096,
+     3
+    ],
+    "j": [
+     4096
+    ],
+    "x_j": [
+     4096,
+     3
+    ]
+   },
+   "hit_frac": 0.977783203125
+  }
+ },
+ "A1": {
+  "coverage": {
+   "side1_max_rel_area_err": 5.551115123125783e-16,
+   "side-1_max_rel_area_err": 0.0,
+   "triangle_max_rel_area_err": 1.4432899320127035e-15,
+   "piece_object_consistent": true,
+   "patch_area_matches_pieces": 0.0
+  },
+  "roundtrip": {
+   "agree": 1.0,
+   "disagree": 0,
+   "points": 28062
+  },
+  "gpu_lookup": {
+   "rays": 1048576,
+   "hits": 1045404,
+   "agree": 1.0,
+   "disagree": 0,
+   "gpu_minus1": 0.02320825250333842
+  },
+  "alloc": {
+   "N": 1316,
+   "N_back": 4,
+   "total_area_m2": 76.8551985332461,
+   "patch_area_m2": {
+    "p00": 0.00017772439872569095,
+    "p01": 0.01862396214775647,
+    "p10": 0.031797692304701225,
+    "p50": 0.05611231210609087,
+    "p90": 0.08993706831661669,
+    "p99": 0.09699562935975808,
+    "p100": 0.09934081943976586
+   },
+   "rms_radius_m": {
+    "p00": 0.048989796444362875,
+    "p01": 0.05782509333632282,
+    "p10": 0.0744847204526125,
+    "p50": 0.10086643055870163,
+    "p90": 0.1254764616481513,
+    "p99": 0.13307436652554533,
+    "p100": 0.1407161130957951
+   },
+   "max_radius_m": {
+    "p00": 0.08485281649409886,
+    "p01": 0.11285402511552738,
+    "p10": 0.13287085062265308,
+    "p50": 0.1858590550852599,
+    "p90": 0.23093693204372961,
+    "p99": 0.2953172838459427,
+    "p100": 0.3144298118160142
+   },
+   "mean_cos_to_patch_normal": {
+    "p00": 0.9999999999999999,
+    "p01": 1.0,
+    "p10": 1.0,
+    "p50": 1.0,
+    "p90": 1.0,
+    "p99": 1.0,
+    "p100": 1.0
+   },
+   "max_normal_dev_deg": {
+    "p00": 0.0,
+    "p01": 0.0,
+    "p10": 0.0,
+    "p50": 0.0,
+    "p90": 0.0,
+    "p99": 0.0,
+    "p100": 8.537736462515939e-07
+   },
+   "small_patches": {
+    "lt_1cm2": 0,
+    "lt_10cm2": 1,
+    "lt_1pct_median": 1,
+    "area_share_lt_10cm2": 2.312457740237451e-06
+   },
+   "components_per_patch": {
+    "mean": 1.0,
+    "frac_gt1": 0.0,
+    "area_share_gt1": 0.0,
+    "max": 1
+   },
+   "rays_per_m2": {
+    "p00": 5153.97399465227,
+    "p01": 5278.590356206206,
+    "p10": 5692.86966290061,
+    "p50": 9124.560113182442,
+    "p90": 16101.8451081689,
+    "p99": 27500.88779015287,
+    "p100": 2880865.000366367
+   },
+   "state_floats_per_m2": {
+    "p00": 1932.7402479946015,
+    "p01": 1979.471383577327,
+    "p10": 2134.826123587728,
+    "p50": 3421.7100424434157,
+    "p90": 6038.191915563337,
+    "p99": 10312.832921307327,
+    "p100": 1080324.3751373875
+   },
+   "normal_dev_gt45deg_frac": 0.0,
+   "per_object": [
+    {
+     "id": "floor",
+     "tris": 2,
+     "sides": 1,
+     "patches": 265,
+     "area": 16.0,
+     "median_patch_area": 0.06298052751338983
+    },
+    {
+     "id": "ceiling",
+     "tris": 2,
+     "sides": 1,
+     "patches": 307,
+     "area": 16.0,
+     "median_patch_area": 0.05046810066471513
+    },
+    {
+     "id": "wall_back",
+     "tris": 2,
+     "sides": 1,
+     "patches": 174,
+     "area": 10.399999618530273,
+     "median_patch_area": 0.049826173625101194
+    },
+    {
+     "id": "wall_front",
+     "tris": 2,
+     "sides": 1,
+     "patches": 170,
+     "area": 10.399999618530273,
+     "median_patch_area": 0.056848100186629114
+    },
+    {
+     "id": "wall_left",
+     "tris": 2,
+     "sides": 1,
+     "patches": 167,
+     "area": 10.399999618530273,
+     "median_patch_area": 0.06358348868507364
+    },
+    {
+     "id": "wall_right",
+     "tris": 2,
+     "sides": 1,
+     "patches": 174,
+     "area": 10.399999618530273,
+     "median_patch_area": 0.05021279329098183
+    },
+    {
+     "id": "mirror0",
+     "tris": 2,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.02880000186792486,
+     "median_patch_area": 0.01440000093396243
+    },
+    {
+     "id": "mirror1",
+     "tris": 2,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.028800003273378377,
+     "median_patch_area": 0.014400001636689188
+    },
+    {
+     "id": "mirror2",
+     "tris": 2,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.02880000323995445,
+     "median_patch_area": 0.014400001619977225
+    },
+    {
+     "id": "mirror3",
+     "tris": 2,
+     "sides": 2,
+     "patches": 2,
+     "area": 0.02880000186792486,
+     "median_patch_area": 0.01440000093396243
+    },
+    {
+     "id": "pillar",
+     "tris": 108,
+     "sides": 1,
+     "patches": 22,
+     "area": 1.3800000619888309,
+     "median_patch_area": 0.07379694798935947
+    },
+    {
+     "id": "stool",
+     "tris": 48,
+     "sides": 1,
+     "patches": 21,
+     "area": 1.1199999678134915,
+     "median_patch_area": 0.0546908409481469
+    },
+    {
+     "id": "light",
+     "tris": 2,
+     "sides": 1,
+     "patches": 8,
+     "area": 0.6400000190734865,
+     "median_patch_area": 0.07983297729612293
+    }
+   ]
+  },
+  "C1_pass": true,
+  "C4_pass": true,
+  "relation_record": {
+   "fields": [
+    "i",
+    "x_i",
+    "omega_i",
+    "j",
+    "x_j",
+    "w_r"
+   ],
+   "n": 4096,
+   "shapes": {
+    "i": [
+     4096
+    ],
+    "x_i": [
+     4096,
+     3
+    ],
+    "omega_i": [
+     4096,
+     3
+    ],
+    "j": [
+     4096
+    ],
+    "x_j": [
+     4096,
+     3
+    ]
+   },
+   "hit_frac": 0.97216796875
+  },
+  "max_normal_dev_deg_max": 8.537736462515939e-07,
+  "cone_pass": true
+ },
+ "refine_coarsen": {
+  "objects_refined": 2,
+  "objects_coarsened": 9,
+  "objects_equal": 2
+ },
+ "C5": {
+  "N_P_equal": true,
+  "N_R": 673792,
+  "N_F": 252672,
+  "metadata_bytes": {
+   "B1_key_tables": 32864,
+   "A1_tree": 94760
+  }
+ },
+ "C5_pass": true
+}
