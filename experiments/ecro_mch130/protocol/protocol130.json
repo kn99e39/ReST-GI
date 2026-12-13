@@ -1,0 +1,124 @@
+{
+ "protocol": "mch130_v1",
+ "worklog": 130,
+ "title": "WL130 Medium-aware Composable H2 Transport (brief titled WL129; numbered 130 by the owner)",
+ "date": "2026-12-14",
+ "base_revision": "cb933bb0",
+ "status": "FROZEN 2026-12-14 KST before any primary evidence (protocol, gates, verdict rules, stage130.py and verdict130.py frozen together; development numbers in worklog 130 are calibration only; protocol130_dev.json is the development-only derivative)",
+ "placement_note": "all compute on the local RTX 5080 (owner 2026-12-14); optional duty cap via results/mch130/control.json {'duty'}",
+ "owner_direction": "Extend the existing H2-ECRO functional response and geometry coupling to support internal optical transport. Do not select an independent object-level optical MLP as the primary development architecture.",
+ "fixtures": ["SLAB", "PRISM", "SPH", "RSPH"],
+ "fixture_definitions": "WL128 fixtures unchanged (protocol128.json fixture_definitions; optics128 / scene128 imported unchanged)",
+ "lights": {
+  "FIX": "C.FIX_LIGHT (WL128)",
+  "held": {"seed": 1280101, "n": 3, "note": "WL128 held lights H1-H3"},
+  "dev": {"seed": 1280001, "n": 4, "note": "development only; never primary"},
+  "training_independence": "C2 is trained on object-local interface inputs (incidence cosine, side); no light, room or fixture placement enters training, so every evaluation configuration is held"
+ },
+ "beams": {"phi": 1.0, "radius": 0.005, "incl_deg": 15.0, "rule": "WL128 beam_pair: two collimated beams into the same exterior (patch, incident bin) cell at +- a quarter patch extent (same-cell distinguishability witness)"},
+ "tir_beams": {"offsets_deg": [1.0, -1.0], "rule": "PRISM only: collimated beams whose first interior hypotenuse incidence is theta_c + 1 deg (TIR_P, total internal reflection) and theta_c - 1 deg (TIR_M, partial transmission), couple130.tir_beams; actual angle recorded"},
+ "bounce": {
+  "m_per_cell": 64,
+  "room_seed": 1302500,
+  "rule": "BOUNCE family = emitter -> room Lambert receiver (emitter-to-point visibility includes the domain) -> domain entry -> internal composition -> exit -> room receivers. The room's opaque outgoing state is the H2 scalar cell state at 3.125 cm (RoomState: Lambert radiance per cell); the gather coupling turns it into dielectric incident atoms. B0 uses the exact per-hit irradiance (independent stream); MIX = FIX light + BOUNCE"
+ },
+ "state": {
+  "selected": "boundary-type-dependent medium-aware state z = (boundary, side, medium, x, omega): dielectric (singular-response) ports carry the concentrated atom state for every incident field (emitter, gathered opaque light, all dielectric outputs; one continuation per atom per order, no support growth); opaque ports carry H2 moments (scalar Lambert cell state); gather coupling converts opaque moments to dielectric incident atoms",
+  "selection_evidence": "development witness and dev harness (worklog 130): projecting the gathered BOUNCE field onto SRC moments loses 0.054 bias_3.125 on PRISM because smooth dielectrics map incident angle onto receiver position; direct atoms are exact",
+  "controls": {"B3": "SRC 7x3 -> OUT 3x7 moment-only composition (existing H2 state)", "B4d": "SRCF 7x7 -> OUTF 5x11 moment-only", "B4m": "selected state but the gathered (distributed) component projected onto SRC moments"}
+ },
+ "response": {
+  "interface": "interact(d, n_out, inside, gen) -> (w_r, wt_r, w_t, wt_t, tir) for every arm (PhysK exact WL128 physics; LearnK; PriorK)",
+  "LearnK": "material network (SMOOTH shared by SLAB / PRISM / SPH, ROUGH for RSPH); features cos_i, side, cos_t, tir flag, sin theta, Fourier (4 octaves), 21 inputs; MLP 3 x 64 SiLU; outputs total and split logits (passive by construction; smooth TIR forces split = 1); rough lobe = elliptical bivariate Student-t of the facet slope per branch with mirror / Snell about the sampled facet as kinematic prior; batch-invariant evaluation over fixed 4096-row blocks",
+  "PriorK_C4": "constant tau_R = F0 = 0.04 (1 under TIR), singular lobe (structural-prior control)",
+  "OpaqueK": "WL126D Sender wrapped behind the same interface (regression only)"
+ },
+ "coupling": {"C_int": "analytic convex chord with Beer attenuation (geometry only, object-local, rigid-invariant)", "C_ext": "exact flight to the room receivers (WL128 Sink)", "ORD_MAX": 64, "order_groups": "R, k = 0..6, >= 7 (NORD 9)"},
+ "linearity_procedure": "declared in tests130.py docstring before primary evidence: mathematical source-linearity on fixed random streams (superposition / homogeneity) at float64 rtol 1e-12; learned-network float32 batch-shape effects isolated by the fixed-block evaluation and reported separately; stochastic estimator variation by halves noise; receiver accumulation differences (index_add order) bounded at 1e-12 relative",
+ "stageA": {
+  "test_net_seed": 1300100,
+  "n_half_diag": 1048576,
+  "seed_diag": 1301000,
+  "seed_bounce": 1301100,
+  "n_half_bounce_gather": 4194304,
+  "n_half_bounce_forward": 67108864,
+  "gate_bounce": {"flux_rel": 0.01, "bias_6.25": 0.03, "bias_25.0": 0.01},
+  "gate_opaque": {"max_metric_rel_diff": 1e-05},
+  "definition": "G_A = all focused tests pass AND the WL126D opaque regression passes (wrapped b / y / T bitwise given the same state, end-to-end within the WL126D same-path rerun control, parameters and digests unchanged, stored metrics reproduced within max_metric_rel_diff) AND on every fixture the BOUNCE physical reference qualifies: per-hit gather estimator (B0 input) vs the independent forward estimator |flux_rel| <= 0.01, bias_6.25 <= 0.03, bias_25.0 <= 0.01. The source-information diagnosis (SRC / SRCF / L441 / L511 lattices, decoding lm / nd, spatial / angular witnesses, sweeps) at FIX, H1, BEAM_A, TIR_P / TIR_M (PRISM) and BOUNCE is reported, not gated"
+ },
+ "stageB": {
+  "n_half": 4194304,
+  "seed": 1302000,
+  "arms": ["B0", "B1", "B2", "B3", "B4", "B4d", "B4m"],
+  "gate": {"equiv": 1e-09, "bounce_flux_rel": 0.02, "bounce_bias25": 0.02, "closure": 1e-09},
+  "definition": "G_B = on every light / beam configuration B4 (selected state, physical response, internal coupling) equals B0: |flux_rel| <= equiv and L1_3.125 <= equiv; BOUNCE and MIX: B4 vs B0 |flux_rel| <= bounce_flux_rel and bias_25.0 <= bounce_bias25 (opaque cell-state discretization; 25 cm because at 3.125 / 6.25 cm the BOUNCE halves noise of the two independent estimators exceeds the bias threshold several-fold, development measurement; the finer scales are reported with their noise); every composition ledger closes (closure_rel <= closure). Per-order receiver / exit errors of B3 / B4d / B4m are reported (B2 is the WL128 lattice composition writing through the WL128 sink: family-level, no per-order record) (attribution of source-state loss, projection, repeated resampling)"
+ },
+ "stageT": {
+  "seeds": [13001, 13002],
+  "n_train": 1048576,
+  "n_val": 65536,
+  "steps": 30000,
+  "batch": 8192,
+  "lr": 0.002,
+  "M_tau": 256,
+  "M_eval": 8192,
+  "n_grid": 1024,
+  "gate": {
+   "smooth": {"mae": 0.003, "max_abs": 0.03, "near_critical_mae": 0.005, "std_ratio": [0.95, 1.05]},
+   "rough": {"mae": 0.015, "max_abs": 0.12, "near_critical_mae": 0.04, "std_ratio": [0.9, 1.1], "lobe_q50_rel": 0.15, "lobe_q90_rel": 0.3}
+  },
+  "definition": "G_T per material and seed on the held dense interface grid: blocks K_ee (exterior reflection), K_ie (entry transmission), K_ii (interior reflection), K_ei (exit transmission) MAE / max |error| of the branch throughput, non-collapse (pred std / target std within std_ratio), near-critical band (|cos - cos_c| < 0.02) MAE for interior blocks, passivity (total <= 1), smooth TIR transmits nothing; rough lobes: throughput-weighted q50 / q90 angular deviation MAE <= rel x target. Rough targets are Monte Carlo (M_eval samples per input; target noise included in the MAE)"
+ },
+ "stageC": {
+  "arms": "B0, B4 (= C0), C1 (WL128 scalar table), C2_s13001, C2_s13002, C3_s12801, C3_s12802 (WL128 historical), C4 (prior)",
+  "accuracy_configs": ["FIX", "H1", "H2", "H3", "BOUNCE", "MIX"],
+  "gate": {
+   "smooth": {"flux_rel": 0.01, "bias3": 0.02, "fam_bias3": 0.05, "order_flux_rel": 0.05},
+   "rough": {"flux_rel": 0.02, "bias3": 0.05, "fam_bias3": 0.15, "order_flux_rel": 0.15},
+   "beyond_c4_ratio": 0.5
+  },
+  "definition": "prerequisites G_B (fixture) and G_T of the fixture material (both seeds); per C2 seed at every accuracy configuration: |flux_rel| <= flux_rel and bias_3.125 <= bias3 (light configurations vs B0; BOUNCE / MIX vs B4 on the same state), interior families TRT / TRkT with share >= 5 %: fam_bias3 <= fam_bias3, per-order flux relative to B4 for order groups with share >= 1 %: |ratio - 1| <= order_flux_rel + 2 x the halves noise of the group flux difference (actual repeated learned composition, the network's own outputs as the next order's input), and where TRT + TRkT share >= 10 %: C2 bias_3.125 <= beyond_c4_ratio x C4 bias_3.125. G_C = pass for both seeds. Beams / TIR beams, C2 vs B4 capacity, C3 / C1 comparisons and beam separation are reported"
+ },
+ "stageD": {
+  "views": ["V0", "V1"],
+  "res": 512,
+  "spp_q_half": 4096,
+  "spp_n_half": 1024,
+  "opt_spp1": 16,
+  "opt_spp2": 256,
+  "seed_q": 1304000,
+  "seed_n": 1304100,
+  "seed_opt": 1304200,
+  "roi_frac": 0.1,
+  "emit_dilate": 3,
+  "reference_reuse": "WL128 Stage D Q / N half images are reused where the placement, light, view and resolution are identical (SLAB, PRISM, SPH, RSPH, SPH_moved, RSPH_moved); PRISM_moved / SLAB_moved are rendered here with seeds seed_q / seed_n",
+  "arms": ["B0", "B2", "B3", "B4", "C1", "C2_s13001", "C2_s13002", "C3_s12801", "C3_s12802", "C4"],
+  "gate": {"min_roi_px": 500, "recovery_pass": 0.8, "recovery_conditional": 0.5},
+  "definition": "frames N + OPT_arm (FIX maps) and N + OPT_arm + OPT_arm(BOUNCE) (extension source -> opaque -> dielectric entry -> internal -> exit -> receiver), each vs the Mitsuba reference Q; R = (b_N - b_arm) / (b_N - b_B0[+BOUNCE]) on the 4x4-pooled ROI; G_D = R >= recovery_pass for both C2 seeds on every qualified view in both frames, and the ownership check (Q - N - OPT_B0[+BOUNCE] >= -2 noise on the ROI) holds; learned arms are rendered only when G_C passed"
+ },
+ "stageE": {
+  "edits": ["PRISM", "SLAB", "SPH", "RSPH"],
+  "seed": 1305000,
+  "slab_moved": {"yaw": 0.8736, "t": [0.25, 0.55, -0.2], "definition": "SLAB yaw 0.35 + 30 deg (0.8736 rad) about +y, centre (0.25, 0.55, -0.20): rotation + translation of a non-symmetric fixture"},
+  "edit_definitions": {"PRISM": "WL128 rotation 25 deg about +y + translation (0.35, 0, -0.25) m", "SLAB": "slab_moved", "SPH": "WL128 translation to C.FIX_SPHERE_C_MOVED", "RSPH": "as SPH"},
+  "gate": {"reuse_vs_stale_ratio": 0.5, "t1_bias_factor": 1.5, "t1_bias_floor": 0.02},
+  "definition": "prerequisites G_C and G_D of the unmoved fixture; per C2 seed (frozen checkpoint, parameter hash and file hash unchanged before / after) at FIX and BOUNCE: changed-region relL1 at 3.125 cm vs the after-edit oracle <= reuse_vs_stale_ratio x the stale before-edit oracle, and T1 bias_3.125 <= t1_bias_factor x max(T0 bias_3.125, t1_bias_floor); domain identity unchanged; domain inside the room. Changed region = union of the T0 / T1 oracle 50 % flux cores. Moved-scene rendering (Stage D) follows G_E"
+ },
+ "verdict_rules": {
+  "labels": ["SUPPORTED", "CONDITIONALLY_SUPPORTED", "NOT_SUPPORTED", "INCONCLUSIVE", "NOT_TESTED"],
+  "V1_optical_compatible_functional_source": "SUPPORTED if G_B equivalence (B4 = B0 on every light / beam / TIR configuration) and the BOUNCE B4 gate hold on every fixture and the BOUNCE reference qualifies (G_A); CONDITIONALLY_SUPPORTED if equivalence holds on every fixture and BOUNCE on >= 3; else NOT_SUPPORTED. The moment-state diagnosis (B3 / B4d / B4m, Stage A) is reported as the source-information evidence",
+  "V2_medium_aware_transport_state": "SUPPORTED if the boundary-side / medium / Snell / TIR focused tests pass and G_B passes on every fixture; CONDITIONALLY_SUPPORTED if the tests pass and G_B passes on PRISM and RSPH; else NOT_SUPPORTED",
+  "V3_unified_reflection_transmission_response": "SUPPORTED if G_T passes for SMOOTH and ROUGH, both seeds; CONDITIONALLY_SUPPORTED if SMOOTH passes for both seeds; else NOT_SUPPORTED",
+  "V4_internal_functional_geometry_coupling": "SUPPORTED if the chord / Beer / rigid-reuse tests pass and G_B passes on every fixture; CONDITIONALLY_SUPPORTED if the tests pass and G_B passes on >= 3 fixtures; else NOT_SUPPORTED",
+  "V5_repeated_physical_composition": "SUPPORTED if G_B passes on every fixture (per-order equivalence, ledger closure) including the PRISM and RSPH internal-reflection stress cases; CONDITIONALLY_SUPPORTED if on PRISM and RSPH; else NOT_SUPPORTED",
+  "V6_repeated_learned_composition": "per fixture: the per-order component of G_C for both seeds at every accuracy configuration. SUPPORTED if on every fixture; CONDITIONALLY_SUPPORTED if on PRISM and >= 2 fixtures; NOT_TESTED if Stage C ran on no fixture; else NOT_SUPPORTED",
+  "V7_concentrated_optical_information": "C2 (both seeds) at BEAM_A / BEAM_B (and TIR_P / TIR_M on PRISM): bias_3.125 <= the Stage C bias3 gate of the material and beam-separation error <= 0.10. SUPPORTED if on every fixture with Stage C; CONDITIONALLY_SUPPORTED if on >= 2 fixtures including PRISM; NOT_TESTED if Stage C ran on no fixture; else NOT_SUPPORTED",
+  "V8_tir_and_repeated_internal_reflection": "C2 (both seeds) on PRISM (FIX, TIR_P, TIR_M) and RSPH (FIX, H1-H3): TRT / TRkT fam_bias3 (share >= 5 %) <= the material gate and |tir_rel| <= 0.05 where the TIR share >= 2 %. SUPPORTED if PRISM and RSPH; CONDITIONALLY_SUPPORTED if PRISM only; NOT_TESTED if Stage C ran on neither; else NOT_SUPPORTED",
+  "V9_existing_opaque_h2_compatibility": "SUPPORTED if the WL126D opaque regression passes (scope: the regression group recorded in stageA.json); else NOT_SUPPORTED. The optical-scene opaque state is the scalar H2 cell state (not the WL126D learned sender); this integration scope is reported",
+  "V10_comparison_with_wl128_c3": "per fixture at FIX, H1-H3: C2 (worse seed) bias_3.125 <= max(1.25 x C3 (better seed) bias_3.125, material bias3 gate). SUPPORTED if on every fixture with Stage C; CONDITIONALLY_SUPPORTED if on PRISM and >= 2 fixtures; NOT_TESTED if Stage C ran on no fixture; else NOT_SUPPORTED. Descriptive gains / losses reported",
+  "V11_actual_optical_rendering": "SUPPORTED if G_D passes on every fixture (both frames); CONDITIONALLY_SUPPORTED if R >= recovery_conditional for both seeds on every qualified view in both frames on every rendered fixture, or G_D passes on PRISM and RSPH; NOT_TESTED where G_C failed on every fixture; else NOT_SUPPORTED",
+  "V12_frozen_weight_rigid_motion_reuse": "SUPPORTED if G_E passes on every edit and the moved-scene recovery R >= recovery_pass (both seeds, both frames) with the stale arm of the same seed below it, on PRISM and SLAB (non-symmetric rotation + translation); CONDITIONALLY_SUPPORTED if G_E passes on PRISM or SLAB; NOT_TESTED if prerequisites fail on every edit; else NOT_SUPPORTED",
+  "V13_intrinsic_mechanism_economics": "descriptive resource accounting; SUPPORTED if the C2 parameter count <= the WL128 C3 parameter count and the learned composition time per atom <= 2 x the physical (PhysK) composition time; CONDITIONALLY_SUPPORTED if one holds; else NOT_SUPPORTED. 10 / 15 / 20 ms production objectives are context, not a gate",
+  "central": "required V1, V2, V3, V4, V5, V6, V8, V9, V11, V12. Evaluation order: NOT_SUPPORTED if any required item is NOT_SUPPORTED; INCONCLUSIVE if any required item is INCONCLUSIVE or NOT_TESTED (exact gap stated); SUPPORTED if every required item is SUPPORTED; CONDITIONALLY_SUPPORTED otherwise. A physical-only success is partial evidence, not a positive learned verdict. Computed by verdict130.py (frozen with this protocol)"
+ }
+}

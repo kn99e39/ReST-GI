@@ -164,3 +164,29 @@ reviewer package is in `evaluation/128/`.
 - **Post hoc (labelled, not a gate change).** The prism superposition value is float32 kernel selection by batch row
   count; fixed-shape evaluation of the same network gives 7e-17. The prism's rendered and edit behaviour is unmeasured.
 - The contract is not adopted, and no successor is authorised.
+
+## 10. WL130: internal optical transport inside the H2 chain (2026-12-14 KST; in progress)
+
+Appended by WL130; §1–§9 are unchanged. Full record:
+[WL130 worklog](../worklogs/130_WORKLOG_MEDIUM_AWARE_COMPOSABLE_H2_TRANSPORT.md).
+
+**Direction (owner-approved).** The object-level compiled optical MLP (WL128 C3) is no longer the primary development
+architecture. WL130 instead tests internal optical transport as repeated composition of a learned interface-level H2
+boundary response: exterior reflection, entry transmission, interior reflection and exit transmission. These are joined by
+a geometry-only internal chord coupling. The learned response consumes its own outputs from order to order, up to 64
+orders.
+
+**Historical arms kept.** WL128 C3 is kept as historical evidence and as a comparison arm. The WL128 C1 scalar table and the
+B2 lattice composition are kept as controls.
+
+**Ownership.**
+- Every boundary event goes through the response interface.
+- The internal coupling carries only the in-medium chord, with Beer attenuation.
+- Exterior coupling is exact flight to the receivers.
+- The BOUNCE family (source → opaque → dielectric → receiver) is the witness that the same interface carries indirect light
+  into and out of the medium.
+
+**Rigid-edit contract.** Unchanged from §7. Interface parameters and the object-local chord geometry are reused; only the
+world mapping and the external source state are updated.
+
+Results follow after the frozen run.

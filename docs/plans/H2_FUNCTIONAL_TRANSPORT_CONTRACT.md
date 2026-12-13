@@ -215,3 +215,37 @@ representation/runtime optimisation.
   source interface** on these fixtures.
 - Nothing in §1–§7 changes, and no H2 decision follows. Details:
   [WL128 worklog](../worklogs/128_WORKLOG_OBJECT_LOCAL_BOUNDARY_TO_BOUNDARY_FUNCTIONAL_OPTICAL_TRANSPORT.md).
+
+## 9. WL130: medium-aware composable H2 (2026-12-14 KST; in progress)
+
+Appended by WL130. The sections above are unchanged. Full record:
+[WL130 worklog](../worklogs/130_WORKLOG_MEDIUM_AWARE_COMPOSABLE_H2_TRANSPORT.md).
+
+**Owner-approved design direction (2026-12-14), recorded as given:**
+
+> "Extend the existing H2–ECRO functional response and geometry coupling to support internal optical transport. Do not
+> select an independent object-level optical MLP as the primary development architecture."
+
+This is a direction for development. It is not an adoption.
+
+**Unified hypothesis.** One H2 transport chain carries both exterior and interior propagation:
+
+source → boundary response → outgoing → coupling → incident
+
+**Candidate under test.** Nothing here is adopted.
+- **State.** The medium-aware state is z = (boundary, side, medium, x, ω). Its representation depends on the response
+  type of the boundary:
+  - Opaque ports keep H2 moments.
+  - Dielectric (singular-response) ports carry the concentrated atom state for every incident field.
+  - The gather coupling converts opaque moments into dielectric incident atoms.
+- **Boundary response.** One interface, `interact(d, n_out, inside)`, serves physical, learned, prior and opaque (WL126D
+  sender) responses.
+- **Internal coupling.** A geometry-only convex chord with Beer attenuation.
+
+**Development evidence that shaped the state rule** (labelled development, not primary evidence):
+- Moment source states lose concentrated optical information. For SRC 7×3 → OUT 3×7 the loss is bias_3.125 0.21–1.10
+  across the four fixtures, and it grows with order.
+- Projecting a distributed gathered field onto SRC moments also costs about 0.05 on PRISM, because a smooth dielectric maps
+  incident angle onto receiver position.
+
+**Measurement status.** Primary results follow in this section after the frozen run.
