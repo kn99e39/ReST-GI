@@ -259,9 +259,10 @@ class Lattice:
     def density(self, m, cell, q):
         """Lumped-mass reconstructed flux density in q space at (cell, q): sum_n (m_n / V_n) hat_n(q)."""
         ix, w = self.stencil(q)
-        c = m.view(-1, self.per, m.shape[-1])[cell]              # [n, per, C]
-        cn = c / self.vol[None, :, None]
-        return (torch.gather(cn, 1, ix[:, :, None].expand(-1, -1, m.shape[-1])) * w[:, :, None]).sum(1)
+        # gather only the 16 stencil nodes of each cell ([n, 16, C]); identical to indexing the full [n, per, C] block, without
+        # its memory (n = 2^23 samples x per nodes does not fit the card)
+        c = m[cell[:, None] * self.per + ix]                     # [n, 16, C]
+        return (c / self.vol[ix][:, :, None] * w[:, :, None]).sum(1)
 
 
 def sample_cells(lat, NP, m, M, gen, max_rays=1 << 23):

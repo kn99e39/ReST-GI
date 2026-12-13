@@ -280,3 +280,19 @@ are not reported as results. The decisions they caused are listed here so they c
 - After `chain DONE` the chain runs `verdict128.py` and `package128.py` itself, so the evidence is complete even
   without this session.
 
+
+## 2026-12-13 KST · Amendment 1: execution fix before any primary evidence
+
+Freeze commit `51c2f049`. The first primary start (17:48:08 KST) stopped after 6 s, inside the Stage A analytic tests,
+before any test result or oracle / Mitsuba comparison was written. `t_lattice` → `ports128.sample_cells` →
+`Lattice.density` gathered the full `[n, per, C]` node block for up to 2²³ samples, an 18.8 GiB allocation. The stage
+process caps torch at 85 % of the card (`common128.GPU_MEM_FRACTION`, added during development to prevent the shared
+memory spill), so the allocation raised `OutOfMemoryError`. The stand-alone test runs had no cap and passed by spilling
+into shared memory.
+
+Fix: `Lattice.density` gathers only the 16 stencil nodes of each sample. The arithmetic is identical: the three
+`lattice_resample_mass` test values agree with the earlier runs to every printed digit (3.006e-3, 3.497e-4, 7.949e-3).
+All 85 tests pass under the stage's memory cap, with a peak of 1.2 GB. No protocol value, gate, verdict rule, fixture,
+seed or arm changed. The protocol file is unchanged, so its sha256 matches the freeze. `sample_cells` is used only by
+this test. The outputs of the stopped start are kept in `results/opt128/attempt0_stageA_oom/`. The chain was restarted
+from Stage A.
