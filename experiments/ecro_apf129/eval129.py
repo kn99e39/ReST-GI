@@ -33,9 +33,10 @@ ZBAR = (np.arange(NB) // NPHI + 0.5) / NZ                   # mean cosine of eac
 
 
 # ---------------------------------------------------------------------------------------------------------------- surface
-def surface_ref(ctx, ray, active):
+def surface_ref(ctx, ray, active, return_front=False):
     """Carrier-independent first hit: pt114a.surface's two-sided handling without a patch lookup. A hit is valid if it is a front
-    face, or a back face of an object that owns a back side (two-sided and open)."""
+    face, or a back face of an object that owns a back side (two-sided and open). The returned si is flipped to face the ray
+    origin; return_front=True also returns the ORIGINAL (unflipped) side test, needed for any patch lookup (Amendment 2)."""
     si = ctx.scene.ray_intersect(ray, active)
     sid = ctx.shape_id(si)
     front = dr.dot(si.n, -ray.d) > 0
@@ -45,6 +46,8 @@ def surface_ref(ctx, ray, active):
     si.n = dr.select(flip, -si.n, si.n)
     si.sh_frame = mi.Frame3f(dr.select(flip, -si.sh_frame.n, si.sh_frame.n))
     si.wi = si.to_local(-ray.d)
+    if return_front:
+        return si, sid, ok, front
     return si, sid, ok
 
 
@@ -213,11 +216,13 @@ def reference(ctx, field, xw, frames, R, seed, chunk_lanes=1 << 22):
         loc = ctx.dir_in_bin(bn, rng.next_float32(), rng.next_float32())
         w = t * loc.x + b * loc.y + nn * loc.z
         ray = mi.Ray3f(o, w)
-        si, sid, ok = surface_ref(ctx, ray, mi.Bool(True))
+        si, sid, ok, front0 = surface_ref(ctx, ray, mi.Bool(True), return_front=True)
         wgt = loc.z * (DOMEGA / (R // 2))
         vals = {'ref': field.eval(ctx, si, sid, ok, rng) * wgt}
         if getattr(ctx, 'proj_tables', None):
-            pid, front = ctx.patch_of(si, sid, -w)
+            # si.n is flipped toward the ray origin, so patch_of's side test (si.n . arg > 0) must be given the direction that
+            # reproduces the original side: -w on a front hit, w on a back hit (Amendment 2; the unflipped test is front0)
+            pid, front = ctx.patch_of(si, sid, dr.select(front0, -w, w))
             okp = ok & (pid >= 0)
             pu = U(dr.maximum(pid, 0))
             x_, y_, z_ = [dr.dot(-w, a) for a in ctx.patch_frame(pu)]
