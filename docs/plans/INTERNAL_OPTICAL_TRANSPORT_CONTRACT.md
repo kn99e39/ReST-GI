@@ -1,0 +1,145 @@
+# Internal Optical Transport — object-local boundary-to-boundary contract (WL128 candidate)
+
+**Current as of:** 2026-12-13 KST (WL128 design and implementation, before primary evidence).
+
+**Status:** experimental candidate contract for WL128. Nothing here is an adopted production architecture, a change of the
+LOW/HIGH contract, or an authorisation of later work. The frozen numerical rules live in
+`experiments/ecro_opt128/protocol/protocol128.json`; where this text and the frozen protocol differ, the protocol governs.
+**Authority:** [Architecture](../Architecture.md) owns the adopted contracts; [document ownership](../README.md) governs
+changes. Relation to H2: [H2 functional transport contract](H2_FUNCTIONAL_TRANSPORT_CONTRACT.md). Earlier dielectric
+design: [OCQ v1 (WL120)](OPTICAL_CORRESPONDENCE_DIELECTRIC_V1.md), a historical candidate that this document does not replace.
+
+**Owner-approved development priority (2026-12-13):** internal optical transport precedes general H2
+representation/runtime optimisation.
+
+## 1. Question
+
+Can dielectric internal optical transport be represented as a physically credible, reusable, learned functional response?
+This includes cross-boundary transmission and repeated internal reflection. The response must be compatible with H2, and
+learned HIGH must not be replaced by explicit physical transport.
+
+## 2. Optical domain
+
+An optical domain D is one dielectric object with a convex boundary, defined in object-local coordinates by the
+intersection of half-spaces (planes `n·x ≤ d`) and balls. Boundary faces are the constraints. The local normal is taken
+at the hit point; there is no shared patch normal.
+
+- **Media:** outside is air. Inside is glass with ior η and optional Beer absorption σ_a (RGB).
+- **Interfaces:** smooth (unpolarised Fresnel, Snell, TIR) or rough. A rough interface is GGX α with VNDF sampling and a
+  splitting estimator with weights F·G1 and (1 − F)·G1, in importance (light-tracing) transport.
+  - The η² radiance factors of entry and exit cancel for air → glass → air.
+  - The single-scatter masking loss 1 − F·G1 − (1 − F)·G1 is recorded as `masked`, matching Mitsuba's roughdielectric.
+- **Placement:** a rigid transform x_w = R x_l + t. The domain definition (shape, η, σ_a, α) has an identity hash that
+  does not depend on placement.
+- **Fixtures (WL128):**
+  - SLAB: the D01 slab.
+  - PRISM: a right isosceles prism with tint and TIR.
+  - SPH: the D01 sphere.
+  - RSPH: the D01 rough sphere, α 0.10.
+
+## 3. Boundary ports and functional states
+
+Exterior and interior ports are addressed by (patch, angular bin).
+
+- **Patches:** a fixed per-face partition. Sphere 8×4; slab ±x 3×1, top/bottom 4×3, ±z 4×1; prism legs and hypotenuse
+  2×2, caps 1×1.
+- **Bins:** 64 equal-solid-angle bins in the local frame at the point.
+- **Bin-local functional states:** multilinear hat lattices over q = (u_p, v_p, zz, pp), with (n_xy, n_ang) =
+
+  | State | Lattice |
+  |---|---|
+  | H2 source SRC | (7, 3), the WL125B encoding |
+  | Refined source SRCF | (7, 7) |
+  | Outgoing OUT | (3, 7), WL126 local441 |
+  | Refined outgoing OUTF | (5, 11) |
+  | Interior INT / INTF | (3, 7) / (5, 11) |
+
+  Moments are hat-weighted flux. Decoding uses lumped-mass importance sampling.
+
+## 4. Path families and the exact oracle
+
+For an exterior incident ray at boundary point x with direction ω, the domain response is a finite sum of branches:
+
+- b = 0: external reflection R.
+- b = 1 + k: T Rᵏ T (k internal reflections).
+
+The families are R, TT, TRT and TRkT (k ≥ 2), plus a TIR tag. The independent exact oracle traces up to k = 63. It keeps a
+ledger of exit, trapped (remaining after 64 orders), absorbed (Beer) and masked (rough) flux, and closes energy to ≤ 1e-9.
+It is checked against an independent Mitsuba 3.5.1 light tracer (Stage A).
+
+**Event semantics (renderer-derived, not notation).**
+- An internal propagation segment does not add a scattering event.
+- Under the R0 convention every interface interaction is an event: an optical excursion followed by a Lambert receiver x1
+  seen by the camera is R at event 2, and T Rᵏ T at event k + 3. A second receiver x2 adds 1.
+- Under the R1 convention one excursion is one event: x1 is event 2 (LOW), x2 is event 3 (HIGH).
+- Both labellings are reported. The physical paths are not collapsed.
+
+## 5. Candidate mechanisms
+
+| Arm | Mechanism | Role |
+|---|---|---|
+| B0 | exact oracle | physical reference |
+| C0 | exact response truncated to KB = 24 transmitted branches, replaying B0's random stream (paired) | physical capacity of the learned branch response |
+| B0a / B0af | exact response fed by the SRC / SRCF source state | H2 source-interface capacity |
+| B2 / B2f | explicit two-sided composition: interior outgoing state on INT / INTF, exact object-local chord to the next boundary point, interface split, Neumann orders until the remainder < 1e-6 or 64 orders | explicit composition reference |
+| B3 / B3f | exact exits projected onto the OUT / OUTF outgoing state | ordinary compiled response |
+| B4 / B4f | exact branches stored at SRC / SRCF input-lattice nodes, multilinear interpolation over nodes sharing the nearest node's exit face, exits projected onto that face | correspondence-aware compiled table |
+| C1 | scalar (patch, bin) → (patch, bin) table per family (uniform-radiance cells) | scalar optical response with internal paths |
+| C4 / C4a | exact R + TT only | correspondence-only control without internal reflection |
+| C3 | learned branch response | learned compiled response |
+| C3a / C3af | C3 fed by the SRC / SRCF H2 source state | learned response through the H2 interface |
+| C2a / C2af | as C3a / C3af, output projected onto OUT | ordinary learned functional response |
+| C3h | exact TT + learned k ≥ 1 | hybrid diagnostic |
+
+**Learned response C3 (object-local, source-independent).**
+- An MLP (4×384, SiLU, 6-octave Fourier features of x / R_s, the transmitted direction and ω) maps an exterior incident
+  state to KB transmitted branches. Each branch gives an exit point, an exit direction and an RGB throughput (sigmoid).
+- For rough domains each branch also gives position and angular spreads, which are drawn as Gaussian footprints.
+- External reflection is the analytic interface response.
+- Exit points are snapped onto the boundary (selecting the exit face), and directions are forced outward.
+- Training uses exact-physics branch targets on object-local inputs: area-uniform boundary points and cosine incident
+  directions. No light and no scene are involved. The pool is refreshed during training.
+- The response is linear in source flux by construction; the throughput is a per-input multiplier.
+- The learned parameters are frozen after training and reused under rigid edits.
+
+## 6. Ownership in rendering
+
+- The native ECRO image N (tracer_d01, pt86 rules) contains no light → domain → receiver path: NEE through the domain is
+  occluded, and a transmission ends the path.
+- The optical component OPT of an arm is read from its receiver flux maps at camera vertex x1 (OPT1) and at a second
+  receiver x2 reached by cosine sampling (OPT2). It is added as a disjoint path set: frame = N + OPT.
+- Paths outside the evaluated scope remain in the reference residual Q − N − OPT(B0):
+  - room light entering the domain;
+  - optical transport after two or more diffuse bounces;
+  - the camera-seen domain surface.
+- An ownership check requires that residual to be non-negative within noise.
+- A null-optics control (an η = 1 domain) must reproduce exactly the direct light that it removes as a shadow.
+
+## 7. Rigid-edit reuse contract
+
+Under a rigid placement change, the following are reused unchanged:
+- the domain identity;
+- the learned parameters;
+- the object-local tables (C1).
+
+Only these are updated:
+- the world/local mapping;
+- the external illumination (new source atoms);
+- the external flight and visibility to the receivers.
+
+Nonrigid deformation, nonuniform scale, changed η / σ_a / α, or changed internal geometry would alter the intrinsic
+response and are outside the reuse claim.
+
+## 8. Open questions recorded before evidence
+
+- Whether an explicit composition with lattice interior states can preserve concentrated structure.
+  - Development: it conserves energy but spreads a sphere caustic.
+- Whether the H2 source encoding (7×3) is adequate for concentrated optical sources.
+  - Development: B0a loses most of the caustic structure; the refined 7×7 encoding loses less.
+- Whether the learned branch response generalises to held lights, beams and rigid edits with a meaningful rendered effect.
+- Production external coupling, scene-wide transfer, room light entering the domain, and cost at the 10 / 15 / 20 ms
+  targets are separate tracks.
+
+## 9. WL128 results
+
+To be appended by WL128 after the frozen run (append-only).

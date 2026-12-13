@@ -189,3 +189,18 @@ Appended by WL126D; the sections above are unchanged. Full evidence: [WL126D Wor
 **Geometry-coupling dependency (deferred track).** The measured advantage requires dense coupling. Whether a
 production relation can deliver it belongs to the separate geometry-coupling track, which WL126D neither implements
 nor authorises. H2 is not adopted, and no successor is authorised.
+
+## 8. WL128: internal optical transport and H2 (2026-12-13 KST; in progress)
+
+**Owner-approved development priority (2026-12-13):** internal optical transport precedes general H2
+representation/runtime optimisation.
+
+- WL128 (`docs/worklogs/128_WORKLOG_OBJECT_LOCAL_BOUNDARY_TO_BOUNDARY_FUNCTIONAL_OPTICAL_TRANSPORT.md`) tests an
+  object-local optical domain with a learned boundary-to-boundary branch response, and its compatibility with the H2
+  source state (the WL125B 7 × 3 encoding) and the WL126 local441 outgoing state. The candidate contract is
+  [Internal optical transport](INTERNAL_OPTICAL_TRANSPORT_CONTRACT.md).
+- The deferred item of §4 ("internal optical-domain compatibility") is the question WL128 measures. Until WL128
+  reports, nothing in this document changes, and no H2 representation, runtime or coupling decision follows from it.
+- Tracks kept distinct: H2 functional transport viability; internal optical transport; production external geometry
+  coupling; mesh-space partitioning; scene-wide H2 transfer and coverage; representation/runtime economics; denoiser
+  requalification and final reconstruction.

@@ -1,0 +1,215 @@
+{
+ "protocol": "opt128_v1",
+ "worklog": 128,
+ "title": "WL128 Object-local Boundary-to-Boundary Functional Optical Transport",
+ "date": "2026-12-13",
+ "base_revision": "2b6da7c4",
+ "status": "FROZEN 2026-12-13 KST before any primary evidence (protocol, gates, verdict rules and verdict128.py frozen together; development numbers in worklog 128 are calibration only)",
+ "placement_note": "all compute on the local RTX 5080 (owner 2026-12-13); optional duty cap via results/opt128/control.json {'duty'}",
+ "fixtures": [
+  "SLAB",
+  "PRISM",
+  "SPH",
+  "RSPH"
+ ],
+ "fixture_definitions": {
+  "SLAB": "D01 L slab: box half extents (0.40, 0.02, 0.30) m, glass ior 1.5, no absorption, yaw 0.35 rad about +y, centre (0, 0.55, 0)",
+  "PRISM": "right isosceles triangular prism, legs 0.30 m, length 0.40 m, ior 1.5, Beer sigma_a (0.4, 1.2, 3.0) 1/m (tinted), leg_left facing the fixed light, centre (-0.30, 0.45, 0.20), tilt 0; TIR at the hypotenuse for the fixed light",
+  "SPH": "D01 S sphere radius 0.30 m, ior 1.5, centre C.FIX_SPHERE_C",
+  "RSPH": "D01 R rough sphere: GGX alpha 0.10 (Mitsuba roughdielectric, VNDF splitting estimator), radius 0.30 m, ior 1.5"
+ },
+ "families": {
+  "R": "external reflection (b = 0)",
+  "TT": "T R^0 T",
+  "TRT": "T R^1 T",
+  "TRkT": "T R^k T, k >= 2 (oracle up to k = 63, KB-truncated capacity C0 and learned up to KB - 1 = 23)",
+  "TIR": "tag: any internal reflection at or above the critical angle"
+ },
+ "receivers": "D01 room faces (floor, back, left, right, ceiling), 0.78125 cm bins, RGB flux; scales 0.78125 / 1.5625 / 3.125 / 6.25 / 25 cm",
+ "lights": {
+  "FIX": "C.FIX_LIGHT (0.45, 1.65, -0.60), L = 60, radius 0.15",
+  "held": {
+   "seed": 1280101,
+   "n": 3,
+   "rule": "D01 LIGHT_BOX / L_RANGE sampling, keep-outs scene128.LIGHT_AVOID, min distance 0.45 m"
+  },
+  "dev": {
+   "seed": 1280001,
+   "n": 2,
+   "note": "development only; never primary"
+  },
+  "training_independence": "C3 training inputs are object-local (area-uniform boundary point, cosine incident direction); no light is used for training, so FIX and H1-H3 are all held source configurations"
+ },
+ "beams": {
+  "phi": 1.0,
+  "radius": 0.005,
+  "incl_deg": 15.0,
+  "rule": "two collimated beams into the same exterior port cell (patch, incident bin) at +- a quarter patch extent with the same object-local direction (scene128.beam_pair)"
+ },
+ "lattices": {
+  "SRC": [
+   7,
+   3
+  ],
+  "SRCF": [
+   7,
+   7
+  ],
+  "OUT": [
+   3,
+   7
+  ],
+  "OUTF": [
+   5,
+   11
+  ],
+  "INT": [
+   3,
+   7
+  ],
+  "INTF": [
+   5,
+   11
+  ],
+  "KB": 24,
+  "ORD_MAX": 64
+ },
+ "stageA": {
+  "n_oracle": 67108864,
+  "n_mitsuba": 67108864,
+  "seed_oracle": 1281000,
+  "seed_mitsuba": 1281100,
+  "gate": {
+   "flux_rel": 0.005,
+   "fam_rel": 0.01,
+   "bias_3.125": 0.02,
+   "bias_25.0": 0.01,
+   "closure": 1e-09,
+   "tests": "all analytic / synthetic tests pass"
+  }
+ },
+ "stageB": {
+  "n_half": 4194304,
+  "seed": 1282000,
+  "table_seed": 1282500,
+  "c1_per_cell": 256,
+  "gate": {
+   "b2_closure": 1e-09,
+   "b2_flux_rel": 0.01,
+   "b2_fam_rel": 0.05,
+   "c0_flux_rel": 0.01,
+   "c0_bias3": 0.01,
+   "b3_loss_factor": 3.0,
+   "definition": "pass = at FIX, H1, H2, H3: the B2 and B2f composition ledgers close (|input - exit - absorbed - masked - lost - truncated| / input <= b2_closure on the channel sum; the lattice resampling conserves the channel sum exactly and each channel in expectation), and C0 (exact response truncated to KB = 24 transmitted branches, replaying the B0 random stream) |flux_rel| <= c0_flux_rel and bias_3.125 <= c0_bias3. Reported, not gated: B2f vs oracle (|flux_rel| <= b2_flux_rel, |fam_rel| <= b2_fam_rel for families with oracle share >= 5 %; input to V2 / V4), the truncated trapped share, and ordinary_loss_B3"
+  }
+ },
+ "stageC": {
+  "seeds": [
+   12801,
+   12802
+  ],
+  "n_train": 4194304,
+  "n_train_rough": 1048576,
+  "n_val": 262144,
+  "steps": 100000,
+  "batch": 16384,
+  "lr": 0.002,
+  "refresh_every": 2000,
+  "refresh_frac": 0.125,
+  "rough_moment_samples": 32,
+  "gate": {
+   "tau_mean_rel": 0.05,
+   "pos_std_ratio": [
+    0.8,
+    1.25
+   ],
+   "face_agree": 0.95,
+   "c3_flux_rel": 0.03,
+   "c3_bias3": 0.1,
+   "beyond_c4_ratio": 0.5,
+   "pos_std_definition": "throughput-weighted (weight = branch target luminance) spread of exit positions, predicted vs target, per held validation branch with tau_mean >= 0.02"
+  }
+ },
+ "stageD": {
+  "views": [
+   "V0",
+   "V1"
+  ],
+  "res": 512,
+  "spp_q_half": 4096,
+  "spp_n_half": 1024,
+  "opt_spp1": 16,
+  "opt_spp2": 256,
+  "seed_q": 1284000,
+  "seed_n": 1284100,
+  "seed_opt": 1284200,
+  "roi_frac": 0.1,
+  "emit_dilate": 3,
+  "arms_physical": [
+   "B0",
+   "B0a",
+   "B0af",
+   "B2f",
+   "B3f",
+   "B4f",
+   "C1",
+   "C4a"
+  ],
+  "arms_learned": [
+   "C3",
+   "C3a",
+   "C3af",
+   "C2a"
+  ],
+  "gate": {
+   "min_roi_px": 500,
+   "recovery_pass": 0.8,
+   "recovery_conditional": 0.5,
+   "definition": "per qualified view (ROI >= min_roi_px) and seed: R = (b_N - b_arm) / (b_N - b_B0) on the 4x4-pooled ROI frame bias (b = sqrt(max(relL1^2 - noise^2, 0)) of N + OPT_arm - Q); pass = R >= recovery_pass for the primary learned arm on every qualified view and seed, and the ownership check (Q - N - OPT_B0 >= -2 noise on the ROI) holds on every view"
+  },
+  "primary_learned_arm": "C3"
+ },
+ "stageE": {
+  "edits": [
+   "PRISM",
+   "SPH",
+   "RSPH"
+  ],
+  "seed": 1285000,
+  "edit_definitions": {
+   "PRISM": "rotation 25 deg about +y (applied after the T0 orientation) + translation (0.35, 0, -0.25) m",
+   "SPH": "translation to C.FIX_SPHERE_C_MOVED (D01 moved placement)",
+   "RSPH": "translation to C.FIX_SPHERE_C_MOVED (as SPH)"
+  },
+  "gate": {
+   "reuse_vs_stale_ratio": 0.5,
+   "t1_bias_factor": 1.5,
+   "t1_bias_floor": 0.02,
+   "definition": "per seed of the primary learned arm (frozen checkpoint): changed-region relL1 at 3.125 cm vs the after-edit oracle <= reuse_vs_stale_ratio x the stale before-edit oracle output, and T1 bias_3.125 <= t1_bias_factor x max(T0 bias_3.125, t1_bias_floor); plus checkpoint / parameter hashes unchanged, domain identity unchanged, C1 table hash unchanged (no intrinsic rebuild); changed region = union of the T0 and T1 oracle 50 % flux cores at 3.125 cm"
+  }
+ },
+ "verdict_rules": {
+  "labels": [
+   "SUPPORTED",
+   "CONDITIONALLY_SUPPORTED",
+   "NOT_SUPPORTED",
+   "INCONCLUSIVE",
+   "NOT_TESTED"
+  ],
+  "V1_two_sided_boundary_contract": "SUPPORTED if all Stage A analytic tests pass and G_A passes on every fixture; CONDITIONALLY_SUPPORTED if tests pass and G_A fails only on the rough fixture by the bias rule; else NOT_SUPPORTED",
+  "V2_object_local_internal_geometry_coupling": "SUPPORTED if the Stage A rigid tests pass, the B2 / B2f ledgers close (G_B accounting) on every fixture and B2f agrees with the oracle (flux within b2_flux_rel, families with share >= 5 % within b2_fam_rel) at the four lights on every fixture; CONDITIONALLY_SUPPORTED if the rigid tests pass, the ledgers close on every fixture and B2f agrees with the oracle on >= 3 of 4 fixtures; else NOT_SUPPORTED. The lattice-composition spatial fidelity (B2 / B2f bias) is reported, not gated",
+  "V3_cross_boundary_correspondence": "(a) learned correspondence: for every smooth fixture and both seeds, held validation branches with tau_mean >= 0.02 have tau-weighted exit position error <= 1 cm, angle error <= 2 deg and exit-face agreement >= 0.95; (b) receiver placement: C3 TT / TRT / TRkT (share >= 5 %) centroid displacement <= 1 cm and spread ratio in [0.8, 1.25] at FIX, H1, H2, H3. SUPPORTED if (a) and (b); CONDITIONALLY_SUPPORTED if one; else NOT_SUPPORTED. B4f (physical correspondence table) reported",
+  "V4_repeated_internal_interaction_composition": "on fixtures with TRT + TRkT oracle share >= 10 % at FIX: B2f family rel <= 0.05 and C3 (both seeds) family rel <= 0.05 and family bias_3.125 <= 0.15 for TRT and TRkT where share >= 5 % at all four lights -> SUPPORTED; physical only (B2f) -> CONDITIONALLY_SUPPORTED with the learned part reported under V8; neither -> NOT_SUPPORTED",
+  "V5_effective_compiled_response": "compiled responses (physical table B4f on smooth fixtures; learned C3, both seeds, on all) vs explicit composition B2f: per fixture, compiled OK if some compiled response has bias_3.125 <= 0.10 and <= the B2f bias_3.125 at FIX, H1, H2, H3. SUPPORTED if on every fixture; CONDITIONALLY_SUPPORTED if on >= 2 fixtures including PRISM; else NOT_SUPPORTED",
+  "V6_h2_compatibility": "(a) operator compatibility: learned excess over the same-interface physical capacity (C3a vs B0a and C3af vs B0af) bias_3.125 <= 0.10 at FIX, H1, H2, H3 for both seeds; (b) interface adequacy: B0a (SRC 7x3) or B0af (SRCF 7x7) vs B0 bias_3.125 <= 0.10 at the four lights. SUPPORTED if (a) and (b)-SRC on every G_C fixture; CONDITIONALLY_SUPPORTED if (a) on every G_C fixture and (b)-SRCF on PRISM and >= 1 other fixture; NOT_SUPPORTED otherwise (per-fixture table reported)",
+  "V7_ordinary_vs_correspondence": "pairs at bias_1.5625: physical B3f vs B4f (smooth fixtures), learned C2a vs C3a and C2af vs C3af (all fixtures with G_C, both seeds), at FIX, H1, H2, H3. SUPPORTED (correspondence-aware advantage) if correspondence-aware is lower in every comparison; NOT_SUPPORTED if ordinary is lower or equal in a majority; else CONDITIONALLY_SUPPORTED (orderings reported per fixture)",
+  "V8_actual_learned_response": "per fixture: G_C pass (validity + accuracy, both seeds) and beyond_C4 true for both seeds where applicable (TRT + TRkT >= 10 % at a light). SUPPORTED if on all fixtures; CONDITIONALLY_SUPPORTED if on PRISM and >= 1 other; NOT_TESTED if Stage C did not run on PRISM (G_B); otherwise NOT_SUPPORTED (in particular if G_C fails on PRISM or beyond_C4 fails)",
+  "V9_event_ownership": "SUPPORTED if t_null_optics passes, oracle ledger closure holds, and the Stage D ownership check holds on every rendered view; NOT_SUPPORTED if any ownership check fails",
+  "V10_rendered_optical_contribution": "G_D (primary learned arm, R >= 0.8 on every qualified view and seed) on every fixture with G_C pass -> SUPPORTED; R >= 0.5 everywhere -> CONDITIONALLY_SUPPORTED; else NOT_SUPPORTED; NOT_TESTED where G_C fails",
+  "V11_whole_frame_utility": "receiver-region (all pure receiver pixels) recovery R_recv of the primary learned arm: INCONCLUSIVE where not resolvable (b_N - b_B0 <= 2 noise); where resolvable SUPPORTED if R_recv >= 0.8, CONDITIONALLY_SUPPORTED if >= 0.5, else NOT_SUPPORTED",
+  "V12_rigid_motion_reuse": "G_E pass on every edit (PRISM, SPH, RSPH) and the moved-scene Stage D recovery R of the primary learned arm >= 0.8 on every qualified view and seed with the stale arm of the same seed below it -> SUPPORTED; G_E pass on at least one edit -> CONDITIONALLY_SUPPORTED; else NOT_SUPPORTED; NOT_TESTED if the prerequisites (G_C and G_D of the unmoved fixture) fail on every edit",
+  "V13_intrinsic_response_economics": "descriptive resource accounting (parameters, tables, preparation, training, per-atom evaluation, rendering readout); SUPPORTED only if learned storage <= the physical correspondence table (B4f) and learned per-atom evaluation <= exact oracle tracing; CONDITIONALLY_SUPPORTED if one holds; NOT_SUPPORTED if neither; the 10 / 15 / 20 ms targets are context, not a gate",
+  "central": "SUPPORTED requires V1, V2, V4, V8, V9, V10 and V12 at least CONDITIONALLY_SUPPORTED with V8 and V10 SUPPORTED on PRISM (repeated internal reflection) and SPH (curved transmission) per fixture; CONDITIONALLY_SUPPORTED if all required items are at least CONDITIONALLY_SUPPORTED; NOT_SUPPORTED if V8 or V10 is NOT_SUPPORTED on a qualified workload; INCONCLUSIVE if a required item is INCONCLUSIVE / NOT_TESTED for an execution reason (with the exact gap stated); otherwise NOT_SUPPORTED (a required item NOT_SUPPORTED). Evaluation order: NOT (V8 / V10), INCONCLUSIVE, SUPPORTED, CONDITIONALLY_SUPPORTED, NOT. A physical-only success (V2, V4, V5 without V8) is reported as partial evidence, not a positive learned verdict. Computed by verdict128.py (frozen with this protocol)"
+ },
+ "kb_rationale": "KB = 24: on the training input distribution the oracle flux in branches k >= 8 / 16 / 24 is 3.3 / 0.49 / 0.20 % (SLAB), 2.95 / 0.75 / 0.19 % (RSPH), <= 0.16 % (PRISM, SPH) (development measurement, 2026-12-13); the truncated remainder is reported as C0 capacity loss"
+}
