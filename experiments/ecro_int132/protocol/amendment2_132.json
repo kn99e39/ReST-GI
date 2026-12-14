@@ -1,0 +1,23 @@
+{
+ "amendment": "WL132 Amendment 2 (execution placement / memory / scheduling; protocol int132_v1 frozen at 67bc609e)",
+ "date": "2026-12-15",
+ "approved_by": "owner, 2026-12-14/15 chat: asked to move training to LabServer69 (\"학습에 30시간은 나도 좀 힘든데\"), then approved this plan (\"데이터 생성까지만 여기서 하고 그 결과를 69번으로 넘긴 다음 이어서 진행되도록 해줘\")",
+ "class": "same-run approved protocol/execution correction (AGENTS.md numbering policy, priority 3); no hypothesis, metric, threshold, seed, step budget, recipe, data, arm or verdict rule changes",
+ "before_any_training": "yes: the phase-1 chain was stopped during Stage B (B_xri_selftest); no training step, checkpoint or evaluation existed",
+ "measured_reason": {
+  "memory": "LR3 training on the real relation132_lr3.pt (LabServer69, torch 2.8.0+cu128, 2-item probe, 60 steps, no cap): h2 peak allocated 22,034 MiB, scalar 12,111 MiB (stable from step 1). With --mem-gb 12 (frozen chain value) the h2 run fails with CUDA OOM in core132.flight. The pre-freeze estimate (7.9 GB h2 / 4.6 GB scalar) came from train132_selftest part 'real', which uses a synthetic geometry; it does not represent the LR3 relation. LR3 h2 training therefore cannot run on the local RTX 5080 (16 GB) at all.",
+  "speed_3090": "h2 2.49 s/step alone (uncapped), scalar 1.45 s/step alone (probe, 2 items); two concurrent h2 runs do not fit in 24 GB."
+ },
+ "changes": {
+  "placement": "Stage B and data generation (LR3 sidecars train 0:128 / val 0:16, m 4; D01 gen train 0:128 / val 0:16) stay on the local RTX 5080 (Mitsuba 3.9.1 / 3.5.1 stacks exist only there; chain132_local2.sh). All Stage C / D training runs on LabServer69 (RTX 3090 24 GB, ~/NeuralShaderDemo/external/relightable-neural-assets/.venv, torch 2.8.0+cu128 = the local torch version), from a staged copy ~/rest_int132/repo (git archive of the committed sources + COMMIT file). Data are transferred by xfer132.sh and verified file by file with sha256 before training starts. Evaluation (phase 2) stays local; trained checkpoints are copied back and sha256-verified. Nothing runs on the two machines at the same time.",
+  "memory_caps": "LR3 h2 and scalar runs: no --mem-gb cap (was 12). D01 runs keep --mem-gb 4. (mem_gb is not part of the train132 resume key.)",
+  "scheduling": "chain132_69.sh: LR3 h2 probe s13201 alone; then group [D01 D3 / D3S x 13211 / 13212 concurrently with LR3 scalar probe s13201 -> gate132_probe -> LR3 scalar s13201 resume, then s13202]; then LR3 h2 s13201 resume, then s13202, each alone. The order of the frozen chain is kept; only LR3 scalar full runs run inside the group (as before) and each h2 run has the GPU to itself (as before).",
+  "estimated_duration": "~53 h of training on LabServer69 plus ~2 h transfer"
+ },
+ "execution_defects_disclosed": [
+  "lr3_132 --selftest with a repo-relative --out wrote its stage-P subprocess record under experiments/ecro_int132/results/... (subprocess cwd = experiments/ecro_int132), so the parent reported 'no record' and exited 1 (B_lr3_selftest rc 1). The misplaced record shows stage P passed (rtlr3_r117 parity bitwise at spp 1/3/4, no failures); it was copied to results/int132/primary/stageB/ with COPY_NOTE. chain132_local2.sh re-runs the selftest with an absolute --out (B_lr3_selftest_abs). Frozen code unchanged.",
+  "The first chain132_local2.sh launch waited for the orphaned xri_132 selftest with a PowerShell process query whose own command line matched the pattern (self-match); it never left the loop and was stopped and relaunched without the wait (the selftest had finished).",
+  "The phase-1 chain's xri_132 selftest (B_xri_selftest) finished after the chain was stopped; it has no steps.tsv row (its JSON and log are complete)."
+ ],
+ "files": ["experiments/ecro_int132/chain132_local2.sh", "experiments/ecro_int132/xfer132.sh", "experiments/ecro_int132/chain132_69.sh"]
+}
