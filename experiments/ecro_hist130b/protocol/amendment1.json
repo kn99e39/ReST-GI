@@ -1,0 +1,9 @@
+{
+ "amendment": "hist130b_v1 Amendment 1 (execution only; same run)",
+ "date": "2026-12-15",
+ "trigger": "primary chain step qref_S128 returned rc 139 at 02:18:02 KST after its log printed 'done qref S128' and q_S128.npz was written atomically (loads, finite, 256x256x3): a segfault at interpreter exit (Dr.Jit jit_shutdown reports variable leaks). The same exit crash occurred unnoticed in development (rc hidden by a pipe). The chain stopped (FAILED qref_S128).",
+ "change": "chain130b_a1.sh = chain130b.sh plus: a qref step with rc != 0 is accepted iff its log contains 'done qref WL' and q_WL.npz loads with a finite, non-empty Q (logged as ACCEPT ... (Amendment 1)); vram.tsv appended, not truncated. Completed outputs (pr_S128_s0 / s1, q_S128) are reused: every job skips an existing output.",
+ "not_changed": "every estimator, analysis, package and test file; protocol130b.json (criteria, seeds, budgets); chain130b.sh. The qref frame is context only (no metric, no verdict).",
+ "chain130b_a1_sha256": "95d9f042966e11f8a1c011fcb27ed3329ae93c7e574ce2f3755c688fa1d6aeb0",
+ "scientific_impact": "none"
+}
