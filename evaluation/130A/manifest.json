@@ -1,0 +1,265 @@
+{
+ "batch": "WL130A",
+ "development_run": false,
+ "run_root": "C:\\Projects\\ReST-GI\\results\\cam130a",
+ "protocol_file": "protocol130a.json",
+ "error_map_scale_M": 2.6514287399520646,
+ "error_map_scale_rule": "99.9th percentile of the reference luminance outside the dilated emitter over every displayed view",
+ "error_map_scale_n_values": 8273659,
+ "frame_exposure_rule": "per scene: white = 99th percentile of the reference luminance outside the dilated emitter (both views); linear radiance, display gamma 2.2",
+ "n_figures": 45,
+ "figure_seconds": 77.59415864944458,
+ "copies": [
+  {
+   "file": "analysis.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\cam130a\\analysis.json",
+   "sha256": "802343a96a06c59872c12254badfbbd99820ae3610092c215028740ccd4387a1"
+  },
+  {
+   "file": "verdict130a.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\cam130a\\verdict130a.json",
+   "sha256": "c3379dbd756036e5138b4cbc8406a572fa1f9c2c650d02c5ec4555e2162f76af"
+  },
+  {
+   "file": "tests.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\cam130a\\tests\\tests.json",
+   "sha256": "f99876354ff2f8866053a713e5a9672fe0ebf43d73d6270bfe1317cba6e8e3b6"
+  },
+  {
+   "file": "resource.json",
+   "from": "C:\\Projects\\ReST-GI\\results\\cam130a\\resource\\resource.json",
+   "sha256": "f4180011a7360a0b89d24ef6f1e10c6390cd972e65b0df6decef0d2d3fb64e72"
+  }
+ ],
+ "figures": [
+  {
+   "file": "frames_a_sph_smooth_glass_sphere.png",
+   "title": "smooth glass sphere, plain room (WL130 fixture): frames",
+   "sha256": "71315f9df1305b76c2a8804f8a20c91a5e02ad3bfb272e9a031a77922b0d6f56"
+  },
+  {
+   "file": "errors_a_sph_smooth_glass_sphere.png",
+   "title": "smooth glass sphere, plain room (WL130 fixture): error maps",
+   "sha256": "a4548c4c716b4424b24d4f017135e90068073f4d584be64de8a04a0e1e11b175"
+  },
+  {
+   "file": "frames_a_rsph_rough_glass_sphere.png",
+   "title": "rough glass sphere, plain room (WL130 fixture): frames",
+   "sha256": "a6d8bbe98f16f68330e339bf7ed57649b7289923621ee6a36739df6aa1769ff1"
+  },
+  {
+   "file": "errors_a_rsph_rough_glass_sphere.png",
+   "title": "rough glass sphere, plain room (WL130 fixture): error maps",
+   "sha256": "7bca8cca8913763d329e86dc3668c23e5a95e444b4a7ae971b1e181027ed1e87"
+  },
+  {
+   "file": "frames_a_slab_glass_slab.png",
+   "title": "glass slab, plain room (WL130 fixture): frames",
+   "sha256": "6cdeba329ab33d0ee405691ec7ce6cfebc3e43a7f105c0b8228bb4ad5030598e"
+  },
+  {
+   "file": "errors_a_slab_glass_slab.png",
+   "title": "glass slab, plain room (WL130 fixture): error maps",
+   "sha256": "df237b43325a4c7d2f2d54e42782ef71eaa192e09a2cc296eaa3722a178db36a"
+  },
+  {
+   "file": "frames_a_prism_tinted_glass_prism.png",
+   "title": "tinted glass prism, plain room (WL130 fixture): frames",
+   "sha256": "6c938501c69b8c58340cf786b9caf95f764f7961cbffedf23fc5d184ecd1b3d8"
+  },
+  {
+   "file": "errors_a_prism_tinted_glass_prism.png",
+   "title": "tinted glass prism, plain room (WL130 fixture): error maps",
+   "sha256": "e86e8052239c25a020c9d2d489562f5ff275871981a20be12faa1ebc318b7519"
+  },
+  {
+   "file": "separated_outputs_a_prism_tinted_glass_prism.png",
+   "title": "tinted glass prism, plain room (WL130 fixture): separated outputs (learned, run 1)",
+   "sha256": "046751284601bae30211e5f024cf71aa2f44cc1e53624407e2d4f088a80b14fd"
+  },
+  {
+   "file": "frames_b_sph_smooth_glass_sphere.png",
+   "title": "smooth glass sphere, checkerboard room: frames",
+   "sha256": "e14fcdc2aae50960d302888d698f1434deb15c481dcf76e12ba3aee65efeaf64"
+  },
+  {
+   "file": "errors_b_sph_smooth_glass_sphere.png",
+   "title": "smooth glass sphere, checkerboard room: error maps",
+   "sha256": "45c24dd116705852c39baa18678439e839204c39278a9310f27a0348372e6fd0"
+  },
+  {
+   "file": "separated_outputs_b_sph_smooth_glass_sphere.png",
+   "title": "smooth glass sphere, checkerboard room: separated outputs (learned, run 1)",
+   "sha256": "c9673ab03faad4e8e1c04bfc2f42a296f17702bfcb26ece019f0763c07d7c1f5"
+  },
+  {
+   "file": "frames_b_rsph_rough_glass_sphere.png",
+   "title": "rough glass sphere, checkerboard room: frames",
+   "sha256": "424ca539396b55cd16d2990766de2f9a66966fa0613dea98cd310cd960f6d269"
+  },
+  {
+   "file": "errors_b_rsph_rough_glass_sphere.png",
+   "title": "rough glass sphere, checkerboard room: error maps",
+   "sha256": "b07555fdedb30633f530d748e0d9f4f9f82599c0736d660b1625b55b0f08d5ce"
+  },
+  {
+   "file": "separated_outputs_b_rsph_rough_glass_sphere.png",
+   "title": "rough glass sphere, checkerboard room: separated outputs (learned, run 1)",
+   "sha256": "f2a1d6f567b51335495912939d3d322676ea4fd86aba4d116c8bcfe94db89cde"
+  },
+  {
+   "file": "frames_c1_rgb_smooth_sphere.png",
+   "title": "smooth sphere, red + green + blue lights: frames",
+   "sha256": "739c58d945946b0fc9ea54611a38b446e30c82c935bf274f15eeea513f47480d"
+  },
+  {
+   "file": "errors_c1_rgb_smooth_sphere.png",
+   "title": "smooth sphere, red + green + blue lights: error maps",
+   "sha256": "ff7b3f8c7a0580995f75b27c0a33957e4ac1d44af938da4b2df031ae0bcb20cc"
+  },
+  {
+   "file": "separated_outputs_c1_rgb_smooth_sphere.png",
+   "title": "smooth sphere, red + green + blue lights: separated outputs (learned, run 1)",
+   "sha256": "dd29105df3205374c8aae0d648a466f9f68dcb2f6168a96c93d5f20383633a61"
+  },
+  {
+   "file": "frames_c2_tsph_tinted_smooth_sphere_absorbing_interior.png",
+   "title": "tinted smooth sphere (absorbing interior): frames",
+   "sha256": "a44d27a4f46785ba6fb8137bca6b50b3cc0f3274e9a8d12d2bb113c1360cc4a4"
+  },
+  {
+   "file": "errors_c2_tsph_tinted_smooth_sphere_absorbing_interior.png",
+   "title": "tinted smooth sphere (absorbing interior): error maps",
+   "sha256": "5e0940ea0755cc4ffbd1f4cde1af6a19be6b8c6c534a7496d69daef46ac29149"
+  },
+  {
+   "file": "separated_outputs_c2_tsph_tinted_smooth_sphere_absorbing_interior.png",
+   "title": "tinted smooth sphere (absorbing interior): separated outputs (learned, run 1)",
+   "sha256": "4e47f8409eae9a7452c012b027a4174200eda2aeef4c3dd796eea1e8823c0bac"
+  },
+  {
+   "file": "frames_c3_cchk_smooth_sphere.png",
+   "title": "smooth sphere, coloured checkerboard room: frames",
+   "sha256": "63cc87b7bb774ddb4aaf27c7028f157f077356e230ffef54cbd08237dab3e128"
+  },
+  {
+   "file": "errors_c3_cchk_smooth_sphere.png",
+   "title": "smooth sphere, coloured checkerboard room: error maps",
+   "sha256": "5b9547b024adee583f98249585eda1266ee1c6371076201b59db14f88043ad5b"
+  },
+  {
+   "file": "frames_c4_rtsph_tinted_rough_sphere.png",
+   "title": "tinted rough sphere: frames",
+   "sha256": "7f2cfa7e5d79108150ab9c76f5ef4f5e3f0ce8dac98d7dd6ecc9acdc045b2739"
+  },
+  {
+   "file": "errors_c4_rtsph_tinted_rough_sphere.png",
+   "title": "tinted rough sphere: error maps",
+   "sha256": "9dac4632b43c63c1266910cff4d36773f2f07a37136cc9c655bfcc7b4874f454"
+  },
+  {
+   "file": "frames_e1_col_light_colour_changed_warm.png",
+   "title": "edit: light colour changed (warm): frames",
+   "sha256": "946825c9d3f946780cea031436abeb8c426c4dbf337388defc794bb278c2dda6"
+  },
+  {
+   "file": "errors_e1_col_light_colour_changed_warm.png",
+   "title": "edit: light colour changed (warm): error maps",
+   "sha256": "2b708368534c230035ca8b484af5d09394c39354989193e0c6e1e88ddf337fd2"
+  },
+  {
+   "file": "frames_e2_mov_sphere_moved.png",
+   "title": "edit: sphere moved: frames",
+   "sha256": "12eecc8b344e654122ad71c4c96c05f8491098ab9fbd1aa73ce68e34af745dc3"
+  },
+  {
+   "file": "errors_e2_mov_sphere_moved.png",
+   "title": "edit: sphere moved: error maps",
+   "sha256": "54fdf9ca5666a2b7394071d2cd0f0cab8cf23bba395d1b65dacd2155045a8cf5"
+  },
+  {
+   "file": "frames_e3_l1_light_1_alone.png",
+   "title": "two-light mix: light 1 alone: frames",
+   "sha256": "a0aea13a1c06d7cbe0bd094c0806d164ab2fc1f852b029e0f2fcf59ae53dea77"
+  },
+  {
+   "file": "errors_e3_l1_light_1_alone.png",
+   "title": "two-light mix: light 1 alone: error maps",
+   "sha256": "d25efbb354190c42dd690e670209b9d07d5f9765fed02bc9dc106d5c9a215d74"
+  },
+  {
+   "file": "frames_e3_l2_light_2_alone.png",
+   "title": "two-light mix: light 2 alone: frames",
+   "sha256": "a318748fb83427b5557a13a09bafa826d7c7ed80d86f36ffee2bbc7c77a8f5c5"
+  },
+  {
+   "file": "errors_e3_l2_light_2_alone.png",
+   "title": "two-light mix: light 2 alone: error maps",
+   "sha256": "96347337fba7f4820220c99a10a66e7085dbab724dfe99f90cfff09d675f5436"
+  },
+  {
+   "file": "frames_e3_mix_both_lights.png",
+   "title": "two-light mix: both lights: frames",
+   "sha256": "48f14a6301c9da2261eeb23d5ccfd3c4e4185fc03f8a5c2770ba5392cb9ee5cc"
+  },
+  {
+   "file": "errors_e3_mix_both_lights.png",
+   "title": "two-light mix: both lights: error maps",
+   "sha256": "7b77568081dfdace321c3e98b4689251ffef7ea494e32628e308e7768565efd1"
+  },
+  {
+   "file": "frames_e4_tsph2_interior_absorption_changed.png",
+   "title": "edit: interior absorption changed: frames",
+   "sha256": "50ef0ea22c10cc5f6d1f7f26fd7fa2b159d594b0d37dc99a79822599429e3be1"
+  },
+  {
+   "file": "errors_e4_tsph2_interior_absorption_changed.png",
+   "title": "edit: interior absorption changed: error maps",
+   "sha256": "1a5bdf8a9b10d1c180aff736569c6d5fca0af26b5778aba6024d19d55276ba26"
+  },
+  {
+   "file": "regions_smooth_sphere_view_v0.png",
+   "title": "Evaluation regions (example)",
+   "sha256": "d6e38ef2ba0cd30ec5dc5623ed4563dea4102df2dba81971db78ea2ad8062d90"
+  },
+  {
+   "file": "object_energy_ratio_per_channel_all_scenes.png",
+   "title": "Object region energy ratio per channel, every scene-view",
+   "sha256": "aa103eed2f47942b0c74a4497a2badbc4cf8d8406116eb99da5fe23c2b8d424c"
+  },
+  {
+   "file": "region_bias_all_scenes.png",
+   "title": "Region-qualified bias, every scene-view",
+   "sha256": "e60f7ddc7faa7f49493fbcfc7f40486e4030edeb2de0a3227fc93a23e70682ed"
+  },
+  {
+   "file": "camera_components_vs_tagged_reference.png",
+   "title": "Camera-side reflection, transmission and internal reflection vs the tagged reference",
+   "sha256": "c87f407a9381060419f123b69386e85fd0abb30b7604d5e9c9e33980ff563c18"
+  },
+  {
+   "file": "chromaticity_error_rgb_scenes.png",
+   "title": "Chromaticity error on lit cells, RGB scenes",
+   "sha256": "7eb3c2ef93f66b134ab98613917afe5a0e61ed752a9bf192565f19aa9a591c5c"
+  },
+  {
+   "file": "absorption_sigma_fit_per_channel.png",
+   "title": "Absorption vs chord length",
+   "sha256": "159ad7ca1275f7406cd6211115d1874dd5ae9c47f5129db629eaf2d63d9c7c6f"
+  },
+  {
+   "file": "frozen_weight_edits_bias.png",
+   "title": "Frozen-weight edits",
+   "sha256": "a8357cb37f08621109eab6da624ab4e961bfebeafc3fc2ac95798926d0562012"
+  },
+  {
+   "file": "resource_timings_and_shared_chain.png",
+   "title": "Resource accounting: component times and the shared smooth chain",
+   "sha256": "0d69758520f7791a1c74afe8ece1a24a35c640a2d2b39b0b41db24d990460dd2"
+  }
+ ],
+ "not_run_pages": [],
+ "index_html_sha256": "91e307b794e8ee56d435359bd26933c1689f21005325a0e82af0d0667b00904e",
+ "index_pdf_sha256": "04b2af6a1d1de025838f2d956131821a7794831d1cdf708e1eb02970b4acf265",
+ "note": "Presentation only; written while the primary chain ran; no gate or verdict reads this folder."
+}

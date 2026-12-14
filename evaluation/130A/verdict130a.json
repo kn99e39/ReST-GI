@@ -1,0 +1,278 @@
+{
+ "protocol": "cam130a_v1",
+ "reference_qualification": {
+  "A_PRISM:V0": true,
+  "A_PRISM:V1": true,
+  "A_RSPH:V0": true,
+  "A_RSPH:V1": true,
+  "A_SLAB:V0": true,
+  "A_SLAB:V1": true,
+  "A_SPH:V0": true,
+  "A_SPH:V1": true,
+  "B_RSPH:V0": true,
+  "B_RSPH:V1": true,
+  "B_SPH:V0": true,
+  "B_SPH:V1": true,
+  "C1_RGB:V0": true,
+  "C1_RGB:V1": true,
+  "C2_TSPH:V0": true,
+  "C2_TSPH:V1": true,
+  "C3_CCHK:V0": true,
+  "C3_CCHK:V1": true,
+  "C4_RTSPH:V0": true,
+  "C4_RTSPH:V1": true,
+  "E1_COL:V0": true,
+  "E1_COL:V1": true,
+  "E2_MOV:V0": true,
+  "E2_MOV:V1": true,
+  "E3_L1:V0": true,
+  "E3_L1:V1": true,
+  "E3_L2:V0": true,
+  "E3_L2:V1": true,
+  "E3_MIX:V0": true,
+  "E3_MIX:V1": true,
+  "E4_TSPH2:V0": true,
+  "E4_TSPH2:V1": true
+ },
+ "V": {
+  "V1_emitter": {
+   "verdict": "SUPPORTED",
+   "checks": 384
+  },
+  "V2_smooth_reflection": {
+   "verdict": "SUPPORTED",
+   "checks": 312
+  },
+  "V3_smooth_transmission": {
+   "verdict": "SUPPORTED",
+   "checks": 520
+  },
+  "V4_internal_reflection": {
+   "verdict": "SUPPORTED",
+   "checks": 312
+  },
+  "V5_rough": {
+   "verdict": "CONDITIONALLY_SUPPORTED",
+   "checks": 204,
+   "failures_at_1x": [
+    {
+     "what": "C4_RTSPH:V0 B3_s13001 IR ratio c1",
+     "value": 0.15075401962689794,
+     "limit": 0.15
+    },
+    {
+     "what": "C4_RTSPH:V0 B3_s13001 IR ratio c2",
+     "value": 0.21416721378983744,
+     "limit": 0.15
+    },
+    {
+     "what": "C4_RTSPH:V0 B3_s13002 IR ratio c2",
+     "value": 0.2118116164736209,
+     "limit": 0.15
+    },
+    {
+     "what": "C4_RTSPH:V1 B3_s13001 IR ratio c2",
+     "value": 0.1780525398943644,
+     "limit": 0.15
+    },
+    {
+     "what": "C4_RTSPH:V1 B3_s13002 IR ratio c2",
+     "value": 0.1773687350059668,
+     "limit": 0.15
+    }
+   ],
+   "n_fail_1x": 5,
+   "failures_at_2x": [],
+   "n_fail_2x": 0
+  },
+  "V6_refracted_background": {
+   "verdict": "NOT_SUPPORTED",
+   "checks": 208,
+   "failures_at_1x": [
+    {
+     "what": "A_PRISM:V1 B3_s13001 1 - correspondence ratio",
+     "value": 0.05431897363613192,
+     "limit": 0.05
+    },
+    {
+     "what": "A_PRISM:V1 B3_s13002 1 - correspondence ratio",
+     "value": 0.054185290286947185,
+     "limit": 0.05
+    },
+    {
+     "what": "A_SLAB:V1 B3_s13001 1 - correspondence ratio",
+     "value": 0.08174334085844726,
+     "limit": 0.05
+    },
+    {
+     "what": "A_SLAB:V1 B3_s13002 1 - correspondence ratio",
+     "value": 0.08173320705125364,
+     "limit": 0.05
+    }
+   ],
+   "n_fail_1x": 4,
+   "failures_at_2x": [
+    {
+     "what": "A_PRISM:V1 B3_s13001 1 - correspondence ratio",
+     "value": 0.05431897363613192,
+     "limit": 0.05
+    },
+    {
+     "what": "A_PRISM:V1 B3_s13002 1 - correspondence ratio",
+     "value": 0.054185290286947185,
+     "limit": 0.05
+    },
+    {
+     "what": "A_SLAB:V1 B3_s13001 1 - correspondence ratio",
+     "value": 0.08174334085844726,
+     "limit": 0.05
+    },
+    {
+     "what": "A_SLAB:V1 B3_s13002 1 - correspondence ratio",
+     "value": 0.08173320705125364,
+     "limit": 0.05
+    }
+   ],
+   "n_fail_2x": 4
+  },
+  "V7_learned_consumption": {
+   "verdict": "SUPPORTED",
+   "failures": []
+  },
+  "V8_rgb_source": {
+   "verdict": "NOT_SUPPORTED",
+   "checks": 110,
+   "failures_at_1x": [
+    {
+     "what": "C1_RGB:V0 B3_s13001 CAUSTIC chroma",
+     "value": 0.019799873490771745,
+     "limit": 0.01
+    },
+    {
+     "what": "C1_RGB:V0 B3_s13002 CAUSTIC chroma",
+     "value": 0.019800008615915,
+     "limit": 0.01
+    },
+    {
+     "what": "C1_RGB:V1 B3_s13001 CAUSTIC chroma",
+     "value": 0.020746976581030342,
+     "limit": 0.01
+    },
+    {
+     "what": "C1_RGB:V1 B3_s13002 CAUSTIC chroma",
+     "value": 0.02074713456294227,
+     "limit": 0.01
+    }
+   ],
+   "n_fail_1x": 4,
+   "failures_at_2x": [
+    {
+     "what": "C1_RGB:V1 B3_s13001 CAUSTIC chroma",
+     "value": 0.020746976581030342,
+     "limit": 0.02
+    },
+    {
+     "what": "C1_RGB:V1 B3_s13002 CAUSTIC chroma",
+     "value": 0.02074713456294227,
+     "limit": 0.02
+    }
+   ],
+   "n_fail_2x": 2
+  },
+  "V9_tinted_absorption": {
+   "verdict": "SUPPORTED",
+   "checks": 96
+  },
+  "V10_ownership": {
+   "verdict": "SUPPORTED",
+   "failures": []
+  },
+  "V11_external_preservation": {
+   "verdict": "SUPPORTED",
+   "checks": 128
+  },
+  "V12_complete_appearance": {
+   "verdict": "SUPPORTED",
+   "checks": 150
+  },
+  "V13_color_edit_reuse": {
+   "verdict": "SUPPORTED",
+   "checks": 48
+  },
+  "V14_geometry_edit_reuse": {
+   "verdict": "SUPPORTED",
+   "checks": 16
+  },
+  "V15_economics": {
+   "verdict": "CONDITIONALLY_SUPPORTED",
+   "shared_chain_exact": true,
+   "speedup": 2.0996452300886514,
+   "learned_over_physical_camera_side": {
+    "B_SPH": {
+     "B3_s13001": 1.464066467619192,
+     "B3_s13002": 1.469824331084323
+    },
+    "B_RSPH": {
+     "B3_s13001": 3.9546066792005483,
+     "B3_s13002": 3.9738615780795454
+    }
+   }
+  }
+ },
+ "diagnostics": {
+  "exit_class_agreement_min_per_view": {
+   "A_PRISM:V0": 0.602555492466195,
+   "A_PRISM:V1": 0.7197727909627489,
+   "A_RSPH:V0": 0.9999250236616413,
+   "A_RSPH:V1": 0.9999257208850866,
+   "A_SLAB:V0": 0.8879162666045487,
+   "A_SLAB:V1": 0.8960136869398183,
+   "A_SPH:V0": 1.0,
+   "A_SPH:V1": 0.9999999579974265,
+   "B_RSPH:V0": 0.9999252525622115,
+   "B_RSPH:V1": 0.9999250861865642,
+   "B_SPH:V0": 1.0,
+   "B_SPH:V1": 0.9999999580090795,
+   "C1_RGB:V0": 1.0,
+   "C1_RGB:V1": 0.9999995800919406,
+   "C2_TSPH:V0": 1.0,
+   "C2_TSPH:V1": 0.9999999092237354,
+   "C3_CCHK:V0": 1.0,
+   "C3_CCHK:V1": 1.0,
+   "C4_RTSPH:V0": 0.9999266728526711,
+   "C4_RTSPH:V1": 0.9999257854488295,
+   "E1_COL:V0": 1.0,
+   "E1_COL:V1": 0.9999999580072474,
+   "E2_MOV:V0": 1.0,
+   "E2_MOV:V1": 1.0,
+   "E3_L1:V0": 1.0,
+   "E3_L1:V1": 0.9999999580204404,
+   "E3_L2:V0": 1.0,
+   "E3_L2:V1": 1.0,
+   "E3_MIX:V0": 1.0,
+   "E3_MIX:V1": 0.9999999580023234,
+   "E4_TSPH2:V0": 0.999999956147248,
+   "E4_TSPH2:V1": 0.9999999557998097
+  },
+  "exit_class_agreement_min": 0.602555492466195
+ },
+ "summary": {
+  "V1": "SUPPORTED",
+  "V2": "SUPPORTED",
+  "V3": "SUPPORTED",
+  "V4": "SUPPORTED",
+  "V5": "CONDITIONALLY_SUPPORTED",
+  "V6": "NOT_SUPPORTED",
+  "V7": "SUPPORTED",
+  "V8": "NOT_SUPPORTED",
+  "V9": "SUPPORTED",
+  "V10": "SUPPORTED",
+  "V11": "SUPPORTED",
+  "V12": "SUPPORTED",
+  "V13": "SUPPORTED",
+  "V14": "SUPPORTED",
+  "V15": "CONDITIONALLY_SUPPORTED"
+ },
+ "central": "PARTIALLY_SUPPORTED",
+ "stop": []
+}

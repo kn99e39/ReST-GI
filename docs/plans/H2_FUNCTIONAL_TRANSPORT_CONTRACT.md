@@ -273,7 +273,7 @@ The scope is four convex homogeneous fixtures and two interface materials.
 
 Nothing is adopted. No successor is authorised.
 
-## 10. WL130A: camera-visible optical appearance and RGB (2026-12-14 KST; in progress)
+## 10. WL130A: camera-visible optical appearance and RGB (2026-12-14 KST; completed)
 
 **Classification.** WL130A is a suffix batch of WL130. It extends the WL130 mechanism (medium-aware state, interface
 response, chord coupling, repeated composition) to the camera side and to RGB evaluation. No new learned mechanism is
@@ -290,3 +290,29 @@ introduced, and the WL130 checkpoints are used frozen.
 
 Evidence and the batch narrative: `docs/worklogs/130A_WORKLOG_CAMERA_VISIBLE_OPTICAL_APPEARANCE_AND_RGB_TRANSPORT.md`.
 This section records priorities and a scope; it is not an adoption or a successor authorisation.
+
+**Result (2026-12-14, protocol `cam130a_v1`, freeze `d350c4fe`; central PARTIALLY_SUPPORTED).**
+
+Supported by the predeclared rules:
+- Corrected camera readout: every camera sample is owned by its first hit (room, emitter or optical domain).
+- The directly visible emitter is exact (bias 0.0000–0.0001). The original WL130 frame left it black.
+- The camera-visible dielectric changes from OBJ energy ratio 0.06–0.21 (original frame) to 0.983–1.007 per channel
+  with the learned response (bias <= 0.016).
+- Reflection, transmission and internal reflection on smooth interfaces match the tagged reference (0.97–1.00).
+- Per-channel absorption is recovered against chord length within 2 %.
+- Colour, two-light, move and absorption edits are reused with frozen weights.
+- Pure-room pixels equal the WL130 frame exactly.
+- Smooth camera chain: sharing it across arms is exact and 2.1x faster.
+
+Not supported:
+- V6: the refracted-background correspondence on the slab and prism second view is 0.918 / 0.946 (rule 0.95). The
+  physical arm gives the same values.
+- V8: the C1 CAUSTIC chromaticity is 0.030 vs floor 0.011 in every arm, the original WL130 frame included. That region
+  is the unchanged room-first receiver readout.
+
+Conditionally supported:
+- V5: the rough learned internal-reflection component is 0.82–0.86 of the reference (physical 0.98–1.00).
+- V15: the rough learned camera side costs 3.95x the physical one.
+
+On smooth interfaces the learned camera excursion equals the physical one to <= 1e-4 (OBJ bias). Nothing is adopted.
+No successor is authorised.

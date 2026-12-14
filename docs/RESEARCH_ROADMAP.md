@@ -157,6 +157,21 @@ No successor is authorised. [WL129A worklog](worklogs/129A_WORKLOG_PERSISTENT_CA
 
 Owner-approved direction (2026-12-14), recorded verbatim: "Extend the existing H2–ECRO functional response and geometry coupling to support internal optical transport. Do not select an independent object-level optical MLP as the primary development architecture." Nothing is adopted or merged. BMW27 Glass stays downstream and not authorised. No successor is authorised. [WL130 worklog](worklogs/130_WORKLOG_MEDIUM_AWARE_COMPOSABLE_H2_TRANSPORT.md)
 
+**Status (2026-12-14, WL130A).** WL130A is a suffix batch of WL130. It covers camera-visible optical appearance and RGB
+transport. Protocol `cam130a_v1`; local RTX 5080; 16 scenes x 2 views; WL130 checkpoints frozen.
+**Central verdict: PARTIALLY_SUPPORTED.**
+- V1–V4, V7, V9–V14 SUPPORTED; V5 and V15 CONDITIONALLY_SUPPORTED.
+- V6 NOT_SUPPORTED: slab and prism refracted-background correspondence 0.918 / 0.946; the physical arm gives the same
+  values.
+- V8 NOT_SUPPORTED: C1 CAUSTIC chromaticity. It is identical in the original WL130 room-first readout.
+
+Owner-approved priorities (2026-12-14):
+1. Complete camera-visible optical appearance and RGB validation before BMW27 Glass.
+2. Continue quality development alongside gradual representation and execution-cost reduction.
+
+Nothing is adopted or merged. No successor is authorised.
+[WL130A worklog](worklogs/130A_WORKLOG_CAMERA_VISIBLE_OPTICAL_APPEARANCE_AND_RGB_TRANSPORT.md)
+
 **Status (2026-12-13, WL128).** WL128 tested an object-local learned boundary-to-boundary response for dielectric internal optical transport on four fixtures (glass slab, tinted absorbing prism with total internal reflection, smooth sphere, rough sphere), protocol `opt128_v1` + Amendment 1, local RTX 5080. **Central verdict: NOT_SUPPORTED** (frozen rule: V8 actual learned response NOT_SUPPORTED).
 - **Gates.** The oracle matches the Mitsuba light tracer (flux within 0.06 %). The lattice composition ledger closes to 1e-16. The learned response (C3, two seeds) passes G_C on the slab and both spheres (bias_3.125 0.001–0.095). G_C fails on the prism on the learned-contract superposition item: 4.4e-5 / 3.7e-5 against ≤ 1e-9. Accuracy passes (bias_3.125 0.054–0.093, flux within 0.08 %).
   - A labelled post hoc diagnostic attributes the superposition value to float32 kernel selection by batch row count: fixed-shape evaluation gives 7e-17.

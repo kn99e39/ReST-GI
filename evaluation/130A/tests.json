@@ -1,0 +1,130 @@
+{
+ "env": {
+  "python": "3.11.9",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "head": "d350c4fec1ef55e590b1e0054595d03c6cbf20b9",
+  "protocol_sha256": "11b3260f57975a981c76ffab96cd411805539bf6f64387c6014182d72709160d",
+  "dev_mode": false,
+  "modules_sha256": {
+   "common130.py": "51e0c9d6ad411d175fbcda68d90571c2d5cfbbee722348e9f1bc4009fbc75b9c",
+   "compose130.py": "3cc720eff14ac8d17af025dc5fc2ad667905163c60defdbd188032034d43ae3b",
+   "couple130.py": "6ba15f5f94cad9f1a2825cf9e6b71e526074039e2b86e9f30f73dce2ec55701a",
+   "dev_eval130.py": "138b5a6d26390c751370ebabd4a45757b880c8f40a47f39515854b922dc2713e",
+   "dev_k130.py": "56836fcab322336bd2b9e6c866c6a3f4acfce30c4483cdc566cc63ad5150e189",
+   "dev_src130.py": "43a05134973f788c0e1144dd99fc21b0386b55dd2e07f7cc216014ef4444f057",
+   "dev_wit130.py": "f143433994a66c31c6039b3362c7e6ecaf029c1cda8916257377e921267181c2",
+   "diag130.py": "aabfbcb8b6f55ef8156b5516c40b8785959fae12d21cbb8be2e4e92ce68443b8",
+   "eval130.py": "84b1be4938bf7ca1d3f901ffe805cfbdc4cccbdc2025db6342d2f0c0757be726",
+   "learn130.py": "58b2997edc55e3763fbd29acd8f3adb8329d6e33dbf2a0b86e85df999dea8988",
+   "opaque130.py": "e6ebd7b341ead3ba5836b62fea131359a9f8e8be27926a9729520117cb732474",
+   "package130.py": "fbb5aee10c13de14bfd97b2c06ee1abbfe237ec2ba2dc0f608f2edc394a0e4d6",
+   "response130.py": "360d5572bcd430bbc09824038e2616b13b8e56fa056c049376af17002655c6e4",
+   "stage130.py": "5ee19288392bf834ff6098ef561f08c38be5965b0850a76b18173c130325cd81",
+   "tests130.py": "209f886e4f9202e76e0359c207260530aeb2a332f2f41c096eca9cd99acc76bd",
+   "verdict130.py": "0bd984768f5d15f2af8621666f78c5c2c88d9ea31ec8183af6fbaf5f85ceaab0"
+  },
+  "protocol130a_sha256": "dce6480571ce417179a1ae8925c2e0ea861b503613d54af0c2ee3720c12b9ba1",
+  "modules130a_sha256": {
+   "camopt130a.py": "1a37a78988a76bca97c1855312e958dc2e423fc4b2f020adacf0e7d0137ace4b",
+   "dev_cam130a.py": "2b07bc70f983dcc79d69ba9c115b460bdac1cdb12f2d897dab079b989d3f64f9",
+   "eval130a.py": "9121c3deb398a713dc4f2da3c8e30fcdef8fb7ebf0c2570a5e7525704d36967a",
+   "package130a.py": "9b0da6056a8015539e95898ec1818509df559ac3098ada4acd51af980df9eec6",
+   "scene130a.py": "7ed673ecb1487321356232a53164d1eb803cda124ddc7b40366c4a28514d9977",
+   "stage130a.py": "905674d2c99671ddb125138bd4892840dba554c28d1030edd4652274d8aa2a9b",
+   "tests130a.py": "fc99b8f9ca65c10c938d7de8b2cca2e132a240e079e5651e298080398e9baa3f",
+   "verdict130a.py": "dfd824e1706be3d7df3fabffec6e01b3931e229e2c4c0fa8ab34bbc307ba0e03",
+   "walk130a.py": "d0f00b75a1250e3e5aa477dee48eeb2b96a2e2fba4f8bf934a10466d49019975"
+  },
+  "dev_mode130a": false
+ },
+ "tests": {
+  "nsplit": {
+   "A_SPH": {
+    "max_abs_diff_total": 1.4901161193847656e-07,
+    "max_abs_events": 8.642673492431641e-07,
+    "N_obj_share": 0.0033765218533214573,
+    "pass": true
+   },
+   "A_RSPH": {
+    "max_abs_diff_total": 6.332993507385254e-08,
+    "max_abs_events": 8.642673492431641e-07,
+    "N_obj_share": 0.0033665634383902784,
+    "pass": true
+   },
+   "A_SLAB": {
+    "max_abs_diff_total": 4.470348358154297e-08,
+    "max_abs_events": 7.301568984985352e-07,
+    "N_obj_share": 0.0060700781520796245,
+    "pass": true
+   },
+   "A_PRISM": {
+    "max_abs_diff_total": 1.210719347000122e-08,
+    "max_abs_events": 8.642673492431641e-07,
+    "N_obj_share": 0.00099443280865951,
+    "pass": true
+   },
+   "seconds": 1.2107818126678467
+  },
+  "opt_regression": {
+   "B0": {
+    "max_rel": 1.1737927836935805e-16
+   },
+   "C2": {
+    "max_rel": 2.347583736025814e-16
+   },
+   "clsmap_equal": true,
+   "pass": true,
+   "seconds": 0.7495183944702148
+  },
+  "texture": {
+   "chk": {
+    "n": 3705,
+    "max_abs": 1.1920928910669204e-08,
+    "pass": true
+   },
+   "cchk": {
+    "n": 3705,
+    "max_abs": 2.384185793236071e-08,
+    "pass": true
+   },
+   "seconds": 0.04301023483276367
+  },
+  "multilight": {
+   "single_light_identical": true,
+   "second_sphere_blocks": true,
+   "n_blocked": 488,
+   "pass": true,
+   "seconds": 0.019006967544555664
+  },
+  "qd": {
+   "B_SPH": {
+    "sum_ratio_qd_over_mitsuba": 0.999623002564512,
+    "relL1": 0.034969790097128875,
+    "noise_relL1": 0.02574830986407678,
+    "bucket_closure": 1.4142133295536041e-06,
+    "unclassified_share": 0.0,
+    "pass": true
+   },
+   "C2_TSPH": {
+    "sum_ratio_qd_over_mitsuba": 0.9996339268414042,
+    "relL1": 0.03393730165111179,
+    "noise_relL1": 0.024966807013435444,
+    "bucket_closure": 1.8631108105182648e-06,
+    "unclassified_share": 0.0,
+    "pass": true
+   },
+   "B_RSPH": {
+    "sum_ratio_qd_over_mitsuba": 1.0001611085471882,
+    "relL1": 0.033802824295559315,
+    "noise_relL1": 0.02472662410547112,
+    "bucket_closure": 2.0442530512809753e-06,
+    "unclassified_share": 0.0,
+    "pass": true
+   },
+   "pass": true,
+   "seconds": 20.241143703460693
+  }
+ }
+}

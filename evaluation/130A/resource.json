@@ -1,0 +1,226 @@
+{
+ "env": {
+  "python": "3.11.9",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "head": "fd165fe89036e15ddfc2bd73f39b5cea1fd0903e",
+  "protocol_sha256": "11b3260f57975a981c76ffab96cd411805539bf6f64387c6014182d72709160d",
+  "dev_mode": false,
+  "modules_sha256": {
+   "common130.py": "51e0c9d6ad411d175fbcda68d90571c2d5cfbbee722348e9f1bc4009fbc75b9c",
+   "compose130.py": "3cc720eff14ac8d17af025dc5fc2ad667905163c60defdbd188032034d43ae3b",
+   "couple130.py": "6ba15f5f94cad9f1a2825cf9e6b71e526074039e2b86e9f30f73dce2ec55701a",
+   "dev_eval130.py": "138b5a6d26390c751370ebabd4a45757b880c8f40a47f39515854b922dc2713e",
+   "dev_k130.py": "56836fcab322336bd2b9e6c866c6a3f4acfce30c4483cdc566cc63ad5150e189",
+   "dev_src130.py": "43a05134973f788c0e1144dd99fc21b0386b55dd2e07f7cc216014ef4444f057",
+   "dev_wit130.py": "f143433994a66c31c6039b3362c7e6ecaf029c1cda8916257377e921267181c2",
+   "diag130.py": "aabfbcb8b6f55ef8156b5516c40b8785959fae12d21cbb8be2e4e92ce68443b8",
+   "eval130.py": "84b1be4938bf7ca1d3f901ffe805cfbdc4cccbdc2025db6342d2f0c0757be726",
+   "learn130.py": "58b2997edc55e3763fbd29acd8f3adb8329d6e33dbf2a0b86e85df999dea8988",
+   "opaque130.py": "e6ebd7b341ead3ba5836b62fea131359a9f8e8be27926a9729520117cb732474",
+   "package130.py": "fbb5aee10c13de14bfd97b2c06ee1abbfe237ec2ba2dc0f608f2edc394a0e4d6",
+   "response130.py": "360d5572bcd430bbc09824038e2616b13b8e56fa056c049376af17002655c6e4",
+   "stage130.py": "5ee19288392bf834ff6098ef561f08c38be5965b0850a76b18173c130325cd81",
+   "tests130.py": "209f886e4f9202e76e0359c207260530aeb2a332f2f41c096eca9cd99acc76bd",
+   "verdict130.py": "0bd984768f5d15f2af8621666f78c5c2c88d9ea31ec8183af6fbaf5f85ceaab0"
+  },
+  "protocol130a_sha256": "dce6480571ce417179a1ae8925c2e0ea861b503613d54af0c2ee3720c12b9ba1",
+  "modules130a_sha256": {
+   "camopt130a.py": "1a37a78988a76bca97c1855312e958dc2e423fc4b2f020adacf0e7d0137ace4b",
+   "dev_cam130a.py": "2b07bc70f983dcc79d69ba9c115b460bdac1cdb12f2d897dab079b989d3f64f9",
+   "eval130a.py": "9121c3deb398a713dc4f2da3c8e30fcdef8fb7ebf0c2570a5e7525704d36967a",
+   "package130a.py": "9b0da6056a8015539e95898ec1818509df559ac3098ada4acd51af980df9eec6",
+   "scene130a.py": "7ed673ecb1487321356232a53164d1eb803cda124ddc7b40366c4a28514d9977",
+   "stage130a.py": "905674d2c99671ddb125138bd4892840dba554c28d1030edd4652274d8aa2a9b",
+   "tests130a.py": "fc99b8f9ca65c10c938d7de8b2cca2e132a240e079e5651e298080398e9baa3f",
+   "verdict130a.py": "dfd824e1706be3d7df3fabffec6e01b3931e229e2c4c0fa8ab34bbc307ba0e03",
+   "walk130a.py": "d0f00b75a1250e3e5aa477dee48eeb2b96a2e2fba4f8bf934a10466d49019975"
+  },
+  "dev_mode130a": false
+ },
+ "cases": {
+  "B_SPH": {
+   "after_shared_chain": {
+    "seconds": 2.217453956604004,
+    "diag": {
+     "exits": 3003556,
+     "class_agree_torch_drjit": 1.0,
+     "n_domain_reentry": 0,
+     "k_seconds": {
+      "B2": 0.4315064549446106,
+      "B3_s13001": 0.4315064549446106,
+      "B3_s13002": 0.4315064549446106,
+      "B4": 0.4315064549446106
+     },
+     "cont_seconds": 0.35991811752319336
+    }
+   },
+   "before_per_arm": {
+    "seconds": 4.655866622924805,
+    "diag": {
+     "B2": {
+      "exits": 3003556,
+      "class_agree_torch_drjit": 1.0,
+      "n_domain_reentry": 0,
+      "k_seconds": {
+       "B2": 0.4610464572906494
+      },
+      "cont_seconds": 0.3148918151855469
+     },
+     "B3_s13001": {
+      "exits": 3003556,
+      "class_agree_torch_drjit": 1.0,
+      "n_domain_reentry": 0,
+      "k_seconds": {
+       "B3_s13001": 0.8659238815307617
+      },
+      "cont_seconds": 0.3115251064300537
+     },
+     "B3_s13002": {
+      "exits": 3003556,
+      "class_agree_torch_drjit": 1.0,
+      "n_domain_reentry": 0,
+      "k_seconds": {
+       "B3_s13002": 0.8625650405883789
+      },
+      "cont_seconds": 0.31642675399780273
+     },
+     "B4": {
+      "exits": 3003556,
+      "class_agree_torch_drjit": 1.0,
+      "n_domain_reentry": 0,
+      "k_seconds": {
+       "B4": 0.8665850162506104
+      },
+      "cont_seconds": 0.3133738040924072
+     }
+    }
+   },
+   "max_abs_diff": {
+    "B2": 2.6645352591003757e-15,
+    "B3_s13001": 4.440892098500626e-16,
+    "B3_s13002": 8.881784197001252e-16,
+    "B4": 4.440892098500626e-16
+   },
+   "max_abs_value": {
+    "B2": 5.7291984425616125,
+    "B3_s13001": 5.730844214558601,
+    "B3_s13002": 5.728831775486469,
+    "B4": 5.730844214558601
+   },
+   "speedup": 2.0996452300886514,
+   "timings": {
+    "N_split_64spp": 0.8089470863342285,
+    "OPT_room_first_3maps": 1.3985586166381836,
+    "camera_side_B2": {
+     "seconds": 0.864091157913208,
+     "k_seconds": 0.46805477142333984,
+     "continuation_seconds": 0.31302952766418457,
+     "invocations": 6001456,
+     "exits": 3000728
+    },
+    "camera_side_B3_s13001": {
+     "seconds": 1.2650868892669678,
+     "k_seconds": 0.8625490665435791,
+     "continuation_seconds": 0.3140382766723633,
+     "invocations": 6001456,
+     "exits": 3000728
+    },
+    "camera_side_B3_s13002": {
+     "seconds": 1.2700622081756592,
+     "k_seconds": 0.8675332069396973,
+     "continuation_seconds": 0.3155219554901123,
+     "invocations": 6001456,
+     "exits": 3000728
+    },
+    "camera_side_B4": {
+     "seconds": 1.2569701671600342,
+     "k_seconds": 0.8644115924835205,
+     "continuation_seconds": 0.31204867362976074,
+     "invocations": 6001456,
+     "exits": 3000728
+    }
+   },
+   "spp": 32,
+   "res": 512
+  },
+  "B_RSPH": {
+   "before_per_arm": {
+    "seconds": 12.84271788597107,
+    "diag": {
+     "B2": {
+      "exits": 2327629,
+      "class_agree_torch_drjit": 0.9999987111348071,
+      "n_domain_reentry": 0,
+      "k_seconds": {
+       "B2": 0.6050524711608887
+      },
+      "cont_seconds": 0.3083820343017578
+     },
+     "B3_s13001": {
+      "exits": 15557257,
+      "class_agree_torch_drjit": 0.9999335358411833,
+      "n_domain_reentry": 0,
+      "k_seconds": {
+       "B3_s13001": 2.3226661682128906
+      },
+      "cont_seconds": 1.5280470848083496
+     },
+     "B3_s13002": {
+      "exits": 15560356,
+      "class_agree_torch_drjit": 0.9998948610173186,
+      "n_domain_reentry": 0,
+      "k_seconds": {
+       "B3_s13002": 2.3307180404663086
+      },
+      "cont_seconds": 1.5254662036895752
+     },
+     "B4": {
+      "exits": 15557257,
+      "class_agree_torch_drjit": 0.9999335358411833,
+      "n_domain_reentry": 0,
+      "k_seconds": {
+       "B4": 2.3302714824676514
+      },
+      "cont_seconds": 1.5180563926696777
+     }
+    }
+   },
+   "timings": {
+    "N_split_64spp": 0.8478937149047852,
+    "OPT_room_first_3maps": 1.3950304985046387,
+    "camera_side_B2": {
+     "seconds": 0.9981439113616943,
+     "k_seconds": 0.6041812896728516,
+     "continuation_seconds": 0.3133270740509033,
+     "invocations": 4594889,
+     "exits": 2324518
+    },
+    "camera_side_B3_s13001": {
+     "seconds": 3.9472665786743164,
+     "k_seconds": 2.3196797370910645,
+     "continuation_seconds": 1.5300729274749756,
+     "invocations": 15564098,
+     "exits": 15564098
+    },
+    "camera_side_B3_s13002": {
+     "seconds": 3.9664857387542725,
+     "k_seconds": 2.3311076164245605,
+     "continuation_seconds": 1.5373632907867432,
+     "invocations": 15564393,
+     "exits": 15564393
+    },
+    "camera_side_B4": {
+     "seconds": 3.9557461738586426,
+     "k_seconds": 2.322237730026245,
+     "continuation_seconds": 1.5384929180145264,
+     "invocations": 15564098,
+     "exits": 15564098
+    }
+   },
+   "spp": 32,
+   "res": 512
+  }
+ }
+}
