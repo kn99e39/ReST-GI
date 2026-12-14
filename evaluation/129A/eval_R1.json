@@ -1,0 +1,3505 @@
+{
+ "case": "R1",
+ "protocol": "cq129a_v1",
+ "mitsuba": "3.8.0",
+ "drjit": "1.3.1",
+ "N": 3636,
+ "records": 1861632,
+ "triangles": 139,
+ "delta_m": 1.9073486328125e-06,
+ "eps_x_m": 1.9073486328125e-06,
+ "started": "2026-12-14T01:39:15",
+ "addressing": {
+  "roundtrip": {
+   "points": 23913,
+   "disagree": 0,
+   "summary": {
+    "point_outside_own_key_cell": 0,
+    "class_differs": 0,
+    "got_minus1": 0
+   }
+  },
+  "exact_reclip": {
+   "artifact_pieces": 0,
+   "records_total": 0,
+   "same_object_and_class": 0,
+   "unmatched_float_area_m2_max": 0.0,
+   "piece_area_m2_max": 0.0
+  },
+  "gpu_lookup_T0_H": {
+   "rays": 1048576,
+   "hits": 1042538,
+   "agree": 1.0,
+   "disagree": 0,
+   "gpu_minus1": 0.010712319359102497
+  },
+  "gpu_lookup_T0_Q": {
+   "rays": 1048576,
+   "hits": 1042538,
+   "explicit_vs_historical_disagree": 0,
+   "explicit_vs_cpu_disagree": 0,
+   "agree": 1.0
+  }
+ },
+ "coincidence_T0": {
+  "pairs": 46,
+  "triangles": 48,
+  "MAXP": 12,
+  "bytes": 4860
+ },
+ "tables_hash": "815da596b0b460d38a5abcd57dc55fe1ee3c95fb146c25ccd67a0a28178d5d4a",
+ "tables_pairs_hash": "9df5efb198789c9d33b925ad913091d61fa2e9d3d689e2ed58bf49162dbaaffb",
+ "T0": {
+  "H_repeat_equal": true,
+  "Q_repeat_equal": true,
+  "Q_vs_H": {
+   "record_exact": false,
+   "hit_equal": false,
+   "bin_on_hit_equal": false,
+   "seg_equal": false,
+   "records_diff": 12392,
+   "seg_maxabs": 1.1920928955078125e-06,
+   "operator_maxabs": 0.05414559451537515,
+   "operator_equal": false,
+   "operator_rel_l1": 0.004144254498627514
+  },
+  "Q_vs_H_classes": {
+   "differ": 12392,
+   "H_miss_Q_hit": 5191,
+   "H_hit_Q_miss": 0,
+   "same_patch_bin_differs": 0,
+   "different_patch_same_object": 0,
+   "different_object": 7201,
+   "same_side_as_H": 7201,
+   "seg_differs_records_same": 3499
+  },
+  "Q_flags": {
+   "coincident": 681792,
+   "canon_differs": 12392,
+   "residual": 0,
+   "tie": 20418
+  },
+  "hash_H": "cd9bcec5075e1746d5535d23f25bad6f45b80a3519d9421d78e24bd3b4e5c4dd",
+  "hash_Q": "bcba8a7f46b6dedddf00cb2597761789cacf1aeda0cab80625e75899129a160e",
+  "identity": {
+   "N": 3636,
+   "N_T0": 3636,
+   "ids_equal": true,
+   "area_identical": true,
+   "frame_transport_err_max": 0.0,
+   "posed_plane_dist_max_m": 0.0,
+   "posed_bary_excess_max": 9.395606423274052e-16
+  },
+  "correspondence": {
+   "vertices": 23913,
+   "exact_evaluated": 23,
+   "fail_exact": 0,
+   "fail_renderer": 0,
+   "max_ratio_exact": 0.00976562485448085,
+   "max_ratio_renderer": 0.00976562485448085,
+   "max_dist_exact_m": 4.965068306494546e-16,
+   "max_dist_renderer_m": 4.965068306494546e-16,
+   "max_vertex_rounding_m": 0.0,
+   "float64_screen_fail_exact": 0,
+   "float64_screen_fail_renderer": 0,
+   "worst": []
+  },
+  "correspondence_original_attrib": {
+   "bary_excess_max_frozen": 9.395606423274052e-16,
+   "pieces_vertices": 23913,
+   "excess_gt_1e-5": 0,
+   "top": [
+    {
+     "object": "wall_front",
+     "moved": false,
+     "triangle_global": 6,
+     "piece": 5311,
+     "piece_vertex": 2,
+     "excess_frozen": 9.395606423274052e-16,
+     "bary_frozen": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+     "excess_vs_object_frame_T0": 9.395606423274052e-16,
+     "bary_object_frame_T0": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 3.3306690738754696e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      8.0,
+      2.75,
+      8.459462157844316
+     ],
+     "area_m2": 11.0,
+     "height_min_m": 2.6006381480883833,
+     "aspect": 3.252840909090909,
+     "world_coord_abs_max": 4.0,
+     "object_coord_abs_max": 4.0
+    },
+    {
+     "object": "wall_front",
+     "moved": false,
+     "triangle_global": 6,
+     "piece": 5307,
+     "piece_vertex": 2,
+     "excess_frozen": 9.395606423274052e-16,
+     "bary_frozen": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+     "excess_vs_object_frame_T0": 9.395606423274052e-16,
+     "bary_object_frame_T0": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 3.3306690738754696e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      8.0,
+      2.75,
+      8.459462157844316
+     ],
+     "area_m2": 11.0,
+     "height_min_m": 2.6006381480883833,
+     "aspect": 3.252840909090909,
+     "world_coord_abs_max": 4.0,
+     "object_coord_abs_max": 4.0
+    },
+    {
+     "object": "wall_front",
+     "moved": false,
+     "triangle_global": 6,
+     "piece": 5308,
+     "piece_vertex": 1,
+     "excess_frozen": 9.395606423274052e-16,
+     "bary_frozen": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+     "excess_vs_object_frame_T0": 9.395606423274052e-16,
+     "bary_object_frame_T0": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 3.3306690738754696e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      8.0,
+      2.75,
+      8.459462157844316
+     ],
+     "area_m2": 11.0,
+     "height_min_m": 2.6006381480883833,
+     "aspect": 3.252840909090909,
+     "world_coord_abs_max": 4.0,
+     "object_coord_abs_max": 4.0
+    },
+    {
+     "object": "wall_back",
+     "moved": false,
+     "triangle_global": 4,
+     "piece": 4451,
+     "piece_vertex": 2,
+     "excess_frozen": 9.395606423274052e-16,
+     "bary_frozen": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+     "excess_vs_object_frame_T0": 9.395606423274052e-16,
+     "bary_object_frame_T0": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 3.3306690738754696e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      8.0,
+      2.75,
+      8.459462157844316
+     ],
+     "area_m2": 11.0,
+     "height_min_m": 2.6006381480883833,
+     "aspect": 3.252840909090909,
+     "world_coord_abs_max": 4.0,
+     "object_coord_abs_max": 4.0
+    },
+    {
+     "object": "wall_back",
+     "moved": false,
+     "triangle_global": 4,
+     "piece": 4447,
+     "piece_vertex": 2,
+     "excess_frozen": 9.395606423274052e-16,
+     "bary_frozen": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+     "excess_vs_object_frame_T0": 9.395606423274052e-16,
+     "bary_object_frame_T0": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 3.3306690738754696e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      8.0,
+      2.75,
+      8.459462157844316
+     ],
+     "area_m2": 11.0,
+     "height_min_m": 2.6006381480883833,
+     "aspect": 3.252840909090909,
+     "world_coord_abs_max": 4.0,
+     "object_coord_abs_max": 4.0
+    },
+    {
+     "object": "wall_back",
+     "moved": false,
+     "triangle_global": 4,
+     "piece": 4448,
+     "piece_vertex": 1,
+     "excess_frozen": 9.395606423274052e-16,
+     "bary_frozen": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+     "excess_vs_object_frame_T0": 9.395606423274052e-16,
+     "bary_object_frame_T0": [
+      0.5454545454545459,
+      -9.395606423274052e-16,
+      0.45454545454545503
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 3.3306690738754696e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      8.0,
+      2.75,
+      8.459462157844316
+     ],
+     "area_m2": 11.0,
+     "height_min_m": 2.6006381480883833,
+     "aspect": 3.252840909090909,
+     "world_coord_abs_max": 4.0,
+     "object_coord_abs_max": 4.0
+    },
+    {
+     "object": "sheet",
+     "moved": false,
+     "triangle_global": 31,
+     "piece": 7398,
+     "piece_vertex": 1,
+     "excess_frozen": 5.07646427923759e-16,
+     "bary_frozen": [
+      0.3333333222954366,
+      0.6666666777045639,
+      -5.07646427923759e-16
+     ],
+     "excess_vs_exact_float64_posed": 5.07646427923759e-16,
+     "excess_vs_object_frame_T0": 5.07646427923759e-16,
+     "bary_object_frame_T0": [
+      0.3333333222954366,
+      0.6666666777045639,
+      -5.07646427923759e-16
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 5.551115123125783e-17,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.6363961441610706,
+      0.45000001043081284,
+      0.4500000476837158
+     ],
+     "area_m2": 0.1012500130757692,
+     "height_min_m": 0.31819807208053424,
+     "aspect": 2.0000000000000067,
+     "world_coord_abs_max": 1.600000023841858,
+     "object_coord_abs_max": 1.600000023841858
+    },
+    {
+     "object": "sheet",
+     "moved": false,
+     "triangle_global": 31,
+     "piece": 7403,
+     "piece_vertex": 0,
+     "excess_frozen": 5.07646427923759e-16,
+     "bary_frozen": [
+      0.3333333222954366,
+      0.6666666777045639,
+      -5.07646427923759e-16
+     ],
+     "excess_vs_exact_float64_posed": 5.07646427923759e-16,
+     "excess_vs_object_frame_T0": 5.07646427923759e-16,
+     "bary_object_frame_T0": [
+      0.3333333222954366,
+      0.6666666777045639,
+      -5.07646427923759e-16
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 5.551115123125783e-17,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.6363961441610706,
+      0.45000001043081284,
+      0.4500000476837158
+     ],
+     "area_m2": 0.1012500130757692,
+     "height_min_m": 0.31819807208053424,
+     "aspect": 2.0000000000000067,
+     "world_coord_abs_max": 1.600000023841858,
+     "object_coord_abs_max": 1.600000023841858
+    },
+    {
+     "object": "crate",
+     "moved": false,
+     "triangle_global": 50,
+     "piece": 7543,
+     "piece_vertex": 2,
+     "excess_frozen": 4.283268863128911e-16,
+     "bary_frozen": [
+      0.16666669978035697,
+      -4.283268863128911e-16,
+      0.8333333002196435
+     ],
+     "excess_vs_exact_float64_posed": 4.283268863128911e-16,
+     "excess_vs_object_frame_T0": 4.283268863128911e-16,
+     "bary_object_frame_T0": [
+      0.16666669978035697,
+      -4.283268863128911e-16,
+      0.8333333002196435
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 5.551115123125783e-17,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.30000001192092896,
+      0.2999999523162842,
+      0.4242640434238215
+     ],
+     "area_m2": 0.044999994635581686,
+     "height_min_m": 0.21213202171190657,
+     "aspect": 2.0000000000000395,
+     "world_coord_abs_max": 1.5,
+     "object_coord_abs_max": 1.5
+    },
+    {
+     "object": "crate",
+     "moved": false,
+     "triangle_global": 50,
+     "piece": 7544,
+     "piece_vertex": 1,
+     "excess_frozen": 4.283268863128911e-16,
+     "bary_frozen": [
+      0.16666669978035697,
+      -4.283268863128911e-16,
+      0.8333333002196435
+     ],
+     "excess_vs_exact_float64_posed": 4.283268863128911e-16,
+     "excess_vs_object_frame_T0": 4.283268863128911e-16,
+     "bary_object_frame_T0": [
+      0.16666669978035697,
+      -4.283268863128911e-16,
+      0.8333333002196435
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 5.551115123125783e-17,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.30000001192092896,
+      0.2999999523162842,
+      0.4242640434238215
+     ],
+     "area_m2": 0.044999994635581686,
+     "height_min_m": 0.21213202171190657,
+     "aspect": 2.0000000000000395,
+     "world_coord_abs_max": 1.5,
+     "object_coord_abs_max": 1.5
+    },
+    {
+     "object": "crate",
+     "moved": false,
+     "triangle_global": 50,
+     "piece": 7522,
+     "piece_vertex": 1,
+     "excess_frozen": 4.283268863128911e-16,
+     "bary_frozen": [
+      0.16666669978035697,
+      -4.283268863128911e-16,
+      0.8333333002196435
+     ],
+     "excess_vs_exact_float64_posed": 4.283268863128911e-16,
+     "excess_vs_object_frame_T0": 4.283268863128911e-16,
+     "bary_object_frame_T0": [
+      0.16666669978035697,
+      -4.283268863128911e-16,
+      0.8333333002196435
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 5.551115123125783e-17,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.30000001192092896,
+      0.2999999523162842,
+      0.4242640434238215
+     ],
+     "area_m2": 0.044999994635581686,
+     "height_min_m": 0.21213202171190657,
+     "aspect": 2.0000000000000395,
+     "world_coord_abs_max": 1.5,
+     "object_coord_abs_max": 1.5
+    },
+    {
+     "object": "crate",
+     "moved": false,
+     "triangle_global": 45,
+     "piece": 7477,
+     "piece_vertex": 1,
+     "excess_frozen": 4.283268863128911e-16,
+     "bary_frozen": [
+      0.16666669978035695,
+      0.8333333002196435,
+      -4.283268863128911e-16
+     ],
+     "excess_vs_exact_float64_posed": 4.283268863128911e-16,
+     "excess_vs_object_frame_T0": 4.283268863128911e-16,
+     "bary_object_frame_T0": [
+      0.16666669978035695,
+      0.8333333002196435,
+      -4.283268863128911e-16
+     ],
+     "plane_dist_frozen_m": 0.0,
+     "displacement_m": 5.551115123125783e-17,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.4242640434238215,
+      0.2999999523162842,
+      0.30000001192092896
+     ],
+     "area_m2": 0.044999994635581686,
+     "height_min_m": 0.21213202171190657,
+     "aspect": 2.0000000000000395,
+     "world_coord_abs_max": 1.850000023841858,
+     "object_coord_abs_max": 1.850000023841858
+    }
+   ],
+   "excess_gt_1e-5_on_moved": 0,
+   "excess_gt_1e-5_on_stationary": 0,
+   "violators_reference": {
+    "bary_excess_max_vs_exact_float64_posed": 0.0,
+    "bary_excess_max_vs_object_frame_T0": 0.0,
+    "displacement_max_m_from_float32_posed_triangle": 0.0,
+    "displacement_over_vertex_rounding_max_moved": 0.0
+   }
+  },
+  "csa_reference": {
+   "records": 681792,
+   "canon_disagree": 0,
+   "canon_disagree_in_margin": 0,
+   "npass_disagree": 0,
+   "npass_disagree_in_margin": 0,
+   "resid_disagree": 0,
+   "resid_disagree_in_margin": 0,
+   "address_checked": 20418,
+   "address_disagree": 0,
+   "ties": 20418,
+   "residual": 0,
+   "canon_disagree_outside_margin": 0,
+   "npass_disagree_outside_margin": 0,
+   "resid_disagree_outside_margin": 0
+  }
+ },
+ "edits": [
+  {
+   "id": "mover_sequence",
+   "movers": [
+    "mover"
+   ],
+   "steps": [
+    {
+     "step": 0,
+     "op": {
+      "op": "translate",
+      "d": [
+       0.3,
+       0,
+       0.2
+      ]
+     },
+     "coincidence": {
+      "pairs_incremental": 46,
+      "pairs_full": 46,
+      "incremental_equals_full": true,
+      "MAXP": 12,
+      "MAXC": 18
+     },
+     "pairs_hash": "cbb3753609b12484c050e270fe8f76daa27c312f3beba8adb956e2cb6d0cbedd",
+     "pose_is_identity": false,
+     "pose_max_dev_from_identity": 0.3,
+     "identity": {
+      "N": 3636,
+      "N_T0": 3636,
+      "ids_equal": true,
+      "area_identical": true,
+      "frame_transport_err_max": 0.0,
+      "posed_plane_dist_max_m": 1.788139347702611e-08,
+      "posed_bary_excess_max": 0.06667514411664971
+     },
+     "correspondence": {
+      "vertices": 23913,
+      "exact_evaluated": 446,
+      "fail_exact": 0,
+      "fail_renderer": 0,
+      "max_ratio_exact": 0.00976562485448085,
+      "max_ratio_renderer": 0.9999994411467421,
+      "max_dist_exact_m": 4.965068306494546e-16,
+      "max_dist_renderer_m": 2.5288109169340117e-08,
+      "max_vertex_rounding_m": 2.5288109169340117e-08,
+      "float64_screen_fail_exact": 0,
+      "float64_screen_fail_renderer": 2,
+      "worst": []
+     },
+     "correspondence_original_attrib": {
+      "bary_excess_max_frozen": 0.06667514411664971,
+      "pieces_vertices": 23913,
+      "excess_gt_1e-5": 7,
+      "top": [
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7853,
+        "piece_vertex": 1,
+        "excess_frozen": 0.06667514411664971,
+        "bary_frozen": [
+         0.4332400813835198,
+         0.6334350627331299,
+         -0.06667514411664971
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.5,
+         0.5,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.1920939624326156e-08,
+        "vertex_rounding_m": 1.6858739380806225e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.9499999761581421,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7874,
+        "piece_vertex": 0,
+        "excess_frozen": 0.06667514411664971,
+        "bary_frozen": [
+         0.4332400813835198,
+         0.6334350627331299,
+         -0.06667514411664971
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.5,
+         0.5,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.1920939624326156e-08,
+        "vertex_rounding_m": 1.6858739380806225e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.9499999761581421,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7873,
+        "piece_vertex": 0,
+        "excess_frozen": 0.06667514411664971,
+        "bary_frozen": [
+         0.4332400813835198,
+         0.6334350627331299,
+         -0.06667514411664971
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.5,
+         0.5,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.1920939624326156e-08,
+        "vertex_rounding_m": 1.6858739380806225e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.9499999761581421,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7853,
+        "piece_vertex": 0,
+        "excess_frozen": 0.0666694510342833,
+        "bary_frozen": [
+         0.9333307079114361,
+         0.13333874312284721,
+         -0.0666694510342833
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.6858739380806225e-08,
+        "vertex_rounding_m": 1.6858739380806225e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.9499999761581421,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7873,
+        "piece_vertex": 2,
+        "excess_frozen": 0.06663275686673442,
+        "bary_frozen": [
+         -0.06663275686673442,
+         0.13326551373346898,
+         0.9333672431332655
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.1920918308044083e-08,
+        "vertex_rounding_m": 1.6858739380806225e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.9499999761581421,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7874,
+        "piece_vertex": 1,
+        "excess_frozen": 0.06663275686673442,
+        "bary_frozen": [
+         -0.06663275686673442,
+         0.13326551373346898,
+         0.9333672431332655
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.1920918308044083e-08,
+        "vertex_rounding_m": 1.6858739380806225e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.9499999761581421,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7873,
+        "piece_vertex": 1,
+        "excess_frozen": 0.0665479823669041,
+        "bary_frozen": [
+         -0.0665479823669041,
+         1.1330959647338081,
+         -0.06654798236690404
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.1920939624326156e-08,
+        "vertex_rounding_m": 1.6858739380806225e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.9499999761581421,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 116,
+        "piece": 7851,
+        "piece_vertex": 0,
+        "excess_frozen": 1.7881391878305485e-07,
+        "bary_frozen": [
+         1.0000000894069727,
+         -1.7881391878305485e-07,
+         8.940694606885347e-08
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 2.5288109169340398e-08,
+        "vertex_rounding_m": 2.5288109169340117e-08,
+        "edges_m": [
+         0.20000001788139343,
+         0.20000001788139343,
+         0.2828427377627281
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.900000023841858,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 107,
+        "piece": 7808,
+        "piece_vertex": 0,
+        "excess_frozen": 1.7881391878305485e-07,
+        "bary_frozen": [
+         1.0000000894069727,
+         8.940694606885347e-08,
+         -1.7881391878305485e-07
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 2.5288109169340398e-08,
+        "vertex_rounding_m": 2.5288109169340117e-08,
+        "edges_m": [
+         0.2828427377627281,
+         0.20000001788139343,
+         0.20000001788139343
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.900000023841858,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 119,
+        "piece": 7889,
+        "piece_vertex": 1,
+        "excess_frozen": 1.192092959874717e-07,
+        "bary_frozen": [
+         5.960464810345661e-08,
+         1.0000000596046479,
+         -1.192092959874717e-07
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.6858739341553915e-08,
+        "vertex_rounding_m": 2.1490760311665588e-08,
+        "edges_m": [
+         0.28284271668930466,
+         0.20000001788139343,
+         0.19999998807907104
+        ],
+        "area_m2": 0.02000000059604634,
+        "height_min_m": 0.14142135834465075,
+        "aspect": 2.0000000000000226,
+        "world_coord_abs_max": 1.100000011920929,
+        "object_coord_abs_max": 0.800000011920929
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 110,
+        "piece": 7841,
+        "piece_vertex": 1,
+        "excess_frozen": 1.192092959874717e-07,
+        "bary_frozen": [
+         5.96046481060597e-08,
+         -1.192092959874717e-07,
+         1.0000000596046479
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.6858739341553915e-08,
+        "vertex_rounding_m": 2.1490760311665588e-08,
+        "edges_m": [
+         0.19999998807907104,
+         0.20000001788139343,
+         0.28284271668930466
+        ],
+        "area_m2": 0.02000000059604634,
+        "height_min_m": 0.14142135834465075,
+        "aspect": 2.0000000000000226,
+        "world_coord_abs_max": 1.100000011920929,
+        "object_coord_abs_max": 0.800000011920929
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 117,
+        "piece": 7876,
+        "piece_vertex": 1,
+        "excess_frozen": 1.1920927833015973e-07,
+        "bary_frozen": [
+         5.960463000205542e-08,
+         1.0000000596046483,
+         -1.1920927833015973e-07
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.68587393415541e-08,
+        "vertex_rounding_m": 2.5288109169340117e-08,
+        "edges_m": [
+         0.2828427377627281,
+         0.20000001788139343,
+         0.20000001788139343
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.900000023841858,
+        "object_coord_abs_max": 0.6000000238418579
+       }
+      ],
+      "excess_gt_1e-5_on_moved": 7,
+      "excess_gt_1e-5_on_stationary": 0,
+      "violators_reference": {
+       "bary_excess_max_vs_exact_float64_posed": 0.0,
+       "bary_excess_max_vs_object_frame_T0": 0.0,
+       "displacement_max_m_from_float32_posed_triangle": 1.6858739380806225e-08,
+       "displacement_over_vertex_rounding_max_moved": 1.0
+      }
+     },
+     "lookup_H": {
+      "rays": 262144,
+      "hits": 260638,
+      "agree": 1.0,
+      "disagree": 0,
+      "gpu_minus1": 0.010524175292935029
+     },
+     "lookup_Q": {
+      "rays": 262144,
+      "hits": 260638,
+      "explicit_vs_historical_disagree": 0,
+      "explicit_vs_cpu_disagree": 0,
+      "agree": 1.0
+     },
+     "B0": {
+      "N_T0": 3636,
+      "N_T1": 3636,
+      "mover_patches_T0": 42,
+      "mover_patches_T1": 42,
+      "stationary_patches": 3594,
+      "stationary_id_shift": 16,
+      "stationary_unmatched": 0
+     },
+     "repeat": {
+      "H": true,
+      "Q": true
+     },
+     "Q_flags": {
+      "coincident": 681722,
+      "canon_differs": 12427,
+      "residual": 0,
+      "tie": 20408
+     },
+     "csa_reference": {
+      "records": 681722,
+      "canon_disagree": 0,
+      "canon_disagree_in_margin": 0,
+      "npass_disagree": 0,
+      "npass_disagree_in_margin": 0,
+      "resid_disagree": 0,
+      "resid_disagree_in_margin": 0,
+      "address_checked": 20408,
+      "address_disagree": 0,
+      "ties": 20408,
+      "residual": 0,
+      "canon_disagree_outside_margin": 0,
+      "npass_disagree_outside_margin": 0,
+      "resid_disagree_outside_margin": 0
+     },
+     "hash_H": "f99c190d1963489533ec399c7759099c70f07f93209193f917b494d785e1070e",
+     "hash_Q": "e8016e2096d7d529d42b06b61133b9cd6dbb823c3480087fac67beb8a4191fea",
+     "wl129_frozen_relation_H": {
+      "records": 1861632,
+      "changed": 31147,
+      "changed_frac": 0.0167310188050055,
+      "changed_by_T0_class": {
+       "sender_on_mover": 16047,
+       "T0_receiver_on_mover": 8289,
+       "T0_stationary_stationary_or_miss": 6811
+      },
+      "stationary_sender_changed_to_mover": 5056,
+      "invalidated": 37718,
+      "invalidated_frac": 0.0202607174779978,
+      "invalidated_stationary_stationary_T0": 7209,
+      "coverage": 1.0,
+      "uncovered": 0
+     },
+     "H": {
+      "consecutive": {
+       "legit": {
+        "records": 1861632,
+        "changed": 31147,
+        "invalidated": 37718,
+        "covered": 31147,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.0202607174779978,
+        "invalidated_unchanged": 6571,
+        "changed_frac": 0.0167310188050055
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 31147,
+        "invalidated": 37718,
+        "covered": 31147,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.0202607174779978,
+        "invalidated_unchanged": 6571,
+        "changed_frac": 0.0167310188050055
+       },
+       "selectivity_changed_over_invalidated": 0.8257860968237977,
+       "partial_s": 0.010985266417264938,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 1861632,
+        "changed": 31147,
+        "invalidated": 37718,
+        "covered": 31147,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.0202607174779978,
+        "invalidated_unchanged": 6571,
+        "changed_frac": 0.0167310188050055
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 31147,
+        "invalidated": 37718,
+        "covered": 31147,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.0202607174779978,
+        "invalidated_unchanged": 6571,
+        "changed_frac": 0.0167310188050055
+       },
+       "selectivity_changed_over_invalidated": 0.8257860968237977,
+       "partial_s": 0.009415484964847565,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 31147,
+       "unexplained": 0,
+       "dependency_set": 37718
+      },
+      "stability_vs_T0": {
+       "changed": 31147,
+       "unexplained": 0,
+       "dependency_set": 37718
+      }
+     },
+     "Q": {
+      "consecutive": {
+       "legit": {
+        "records": 1861632,
+        "changed": 31149,
+        "invalidated": 37718,
+        "covered": 31149,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.0202607174779978,
+        "invalidated_unchanged": 6569,
+        "changed_frac": 0.01673209313118812
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 31149,
+        "invalidated": 37718,
+        "covered": 31149,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.0202607174779978,
+        "invalidated_unchanged": 6569,
+        "changed_frac": 0.01673209313118812
+       },
+       "selectivity_changed_over_invalidated": 0.8258391219046609,
+       "partial_s": 0.01571647822856903,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 1861632,
+        "changed": 31149,
+        "invalidated": 37718,
+        "covered": 31149,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.0202607174779978,
+        "invalidated_unchanged": 6569,
+        "changed_frac": 0.01673209313118812
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 31149,
+        "invalidated": 37718,
+        "covered": 31149,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.0202607174779978,
+        "invalidated_unchanged": 6569,
+        "changed_frac": 0.01673209313118812
+       },
+       "selectivity_changed_over_invalidated": 0.8258391219046609,
+       "partial_s": 0.015460511669516563,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 31149,
+       "unexplained": 0,
+       "dependency_set": 37718,
+       "residual_outside_dependency_full": 0
+      },
+      "stability_vs_T0": {
+       "changed": 31149,
+       "unexplained": 0,
+       "dependency_set": 37718,
+       "residual_outside_dependency_full": 0
+      }
+     },
+     "timing_s": {
+      "detect_incremental": 0.2626016363501549,
+      "detect_full": 0.7969593871384859,
+      "H_full": 0.04725784808397293,
+      "Q_full": 0.12535850331187248,
+      "csa_reference": 7.9564076121896505
+     }
+    },
+    {
+     "step": 1,
+     "op": {
+      "op": "rotate",
+      "axis": [
+       0,
+       1,
+       0
+      ],
+      "deg": 35.0
+     },
+     "coincidence": {
+      "pairs_incremental": 46,
+      "pairs_full": 46,
+      "incremental_equals_full": true,
+      "MAXP": 12,
+      "MAXC": 18
+     },
+     "pairs_hash": "cbb3753609b12484c050e270fe8f76daa27c312f3beba8adb956e2cb6d0cbedd",
+     "pose_is_identity": false,
+     "pose_max_dev_from_identity": 0.6164850512030777,
+     "identity": {
+      "N": 3636,
+      "N_T0": 3636,
+      "ids_equal": true,
+      "area_identical": true,
+      "frame_transport_err_max": 0.0,
+      "posed_plane_dist_max_m": 3.2368606947552614e-08,
+      "posed_bary_excess_max": 0.21046323763357627
+     },
+     "correspondence": {
+      "vertices": 23913,
+      "exact_evaluated": 458,
+      "fail_exact": 0,
+      "fail_renderer": 0,
+      "max_ratio_exact": 0.014533541296902076,
+      "max_ratio_renderer": 0.999999629748857,
+      "max_dist_exact_m": 4.965068306494546e-16,
+      "max_dist_renderer_m": 4.0957984804226486e-08,
+      "max_vertex_rounding_m": 4.0957985023308666e-08,
+      "float64_screen_fail_exact": 0,
+      "float64_screen_fail_renderer": 3,
+      "worst": []
+     },
+     "correspondence_original_attrib": {
+      "bary_excess_max_frozen": 0.21046323763357627,
+      "pieces_vertices": 23913,
+      "excess_gt_1e-5": 6,
+      "top": [
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7853,
+        "piece_vertex": 0,
+        "excess_frozen": 0.21046323763357627,
+        "bary_frozen": [
+         1.105231483272604,
+         -0.21046323763357627,
+         0.10523175436097222
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.49047069377065e-08,
+        "vertex_rounding_m": 2.6771207483220857e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.8549211117709588,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7874,
+        "piece_vertex": 2,
+        "excess_frozen": 0.13175675675675674,
+        "bary_frozen": [
+         0.8158783783783784,
+         -0.13175675675675674,
+         0.3158783783783784
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.75,
+         0.0,
+         0.25
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 9.329579098613698e-09,
+        "vertex_rounding_m": 2.6771207483220857e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.8549211117709588,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7853,
+        "piece_vertex": 2,
+        "excess_frozen": 0.1316216216216216,
+        "bary_frozen": [
+         0.8158783783783785,
+         -0.1316216216216216,
+         0.31574324324324327
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.75,
+         0.0,
+         0.25
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 9.329579253237624e-09,
+        "vertex_rounding_m": 2.6771207483220857e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.8549211117709588,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7873,
+        "piece_vertex": 1,
+        "excess_frozen": 0.10486486486486486,
+        "bary_frozen": [
+         -0.10459459459459457,
+         1.2094594594594594,
+         -0.10486486486486486
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.4845758134594114e-08,
+        "vertex_rounding_m": 2.6771207483220857e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.8549211117709588,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7873,
+        "piece_vertex": 2,
+        "excess_frozen": 0.05243243243243245,
+        "bary_frozen": [
+         -0.05243243243243245,
+         0.10486486486486486,
+         0.9475675675675675
+        ],
+        "excess_vs_exact_float64_posed": 0.00016954899966092896,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 9.593285292274547e-09,
+        "vertex_rounding_m": 2.6771207483220857e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.8549211117709588,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7874,
+        "piece_vertex": 1,
+        "excess_frozen": 0.05243243243243245,
+        "bary_frozen": [
+         -0.05243243243243245,
+         0.10486486486486486,
+         0.9475675675675675
+        ],
+        "excess_vs_exact_float64_posed": 0.00016954899966092896,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 9.593285292274547e-09,
+        "vertex_rounding_m": 2.6771207483220857e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.8549211117709588,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 108,
+        "piece": 7836,
+        "piece_vertex": 1,
+        "excess_frozen": 1.618430452987596e-07,
+        "bary_frozen": [
+         -1.618430452987596e-07,
+         3.636092523979638e-08,
+         1.00000012548212
+        ],
+        "excess_vs_exact_float64_posed": 0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 4.095798479882712e-08,
+        "vertex_rounding_m": 4.0957985023308666e-08,
+        "edges_m": [
+         0.19999998807907104,
+         0.20000000298023224,
+         0.28284270615259194
+        ],
+        "area_m2": 0.01999999910593031,
+        "height_min_m": 0.14142135307629558,
+        "aspect": 2.0000000000000058,
+        "world_coord_abs_max": 1.0638304165809065,
+        "object_coord_abs_max": 0.800000011920929
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 115,
+        "piece": 7884,
+        "piece_vertex": 1,
+        "excess_frozen": 1.6184304526784953e-07,
+        "bary_frozen": [
+         -1.6184304526784953e-07,
+         1.00000012548212,
+         3.636092523979638e-08
+        ],
+        "excess_vs_exact_float64_posed": 0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 4.095798479882712e-08,
+        "vertex_rounding_m": 4.0957985023308666e-08,
+        "edges_m": [
+         0.28284270615259194,
+         0.20000000298023224,
+         0.19999998807907104
+        ],
+        "area_m2": 0.01999999910593031,
+        "height_min_m": 0.14142135307629558,
+        "aspect": 2.0000000000000058,
+        "world_coord_abs_max": 1.0638304165809065,
+        "object_coord_abs_max": 0.800000011920929
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 119,
+        "piece": 7886,
+        "piece_vertex": 1,
+        "excess_frozen": 1.6184302020771923e-07,
+        "bary_frozen": [
+         -1.6184302020771923e-07,
+         1.2548210922101203e-07,
+         1.000000036360911
+        ],
+        "excess_vs_exact_float64_posed": 6.776263174137713e-16,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.2368596757347524e-08,
+        "vertex_rounding_m": 4.0957985023308666e-08,
+        "edges_m": [
+         0.28284271668930466,
+         0.20000001788139343,
+         0.19999998807907104
+        ],
+        "area_m2": 0.02000000059604634,
+        "height_min_m": 0.14142135834465075,
+        "aspect": 2.0000000000000226,
+        "world_coord_abs_max": 1.1785457141074613,
+        "object_coord_abs_max": 0.800000011920929
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 110,
+        "piece": 7839,
+        "piece_vertex": 1,
+        "excess_frozen": 1.6184301991028346e-07,
+        "bary_frozen": [
+         -1.6184301991028346e-07,
+         1.0000000363609103,
+         1.2548210962758784e-07
+        ],
+        "excess_vs_exact_float64_posed": 5.42101053931017e-16,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.2368596757347524e-08,
+        "vertex_rounding_m": 4.0957985023308666e-08,
+        "edges_m": [
+         0.19999998807907104,
+         0.20000001788139343,
+         0.28284271668930466
+        ],
+        "area_m2": 0.02000000059604634,
+        "height_min_m": 0.14142135834465075,
+        "aspect": 2.0000000000000226,
+        "world_coord_abs_max": 1.1785457141074613,
+        "object_coord_abs_max": 0.800000011920929
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 117,
+        "piece": 7868,
+        "piece_vertex": 2,
+        "excess_frozen": 1.569595466808777e-07,
+        "bary_frozen": [
+         1.6417425197090552e-09,
+         -1.569595466808777e-07,
+         1.0000001553178042
+        ],
+        "excess_vs_exact_float64_posed": 4.440892098500626e-16,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.1391907309446574e-08,
+        "vertex_rounding_m": 3.139362461176998e-08,
+        "edges_m": [
+         0.2828427377627281,
+         0.20000001788139343,
+         0.20000001788139343
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 1.0147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 117,
+        "piece": 7869,
+        "piece_vertex": 1,
+        "excess_frozen": 1.569595466808777e-07,
+        "bary_frozen": [
+         1.6417425197090552e-09,
+         -1.569595466808777e-07,
+         1.0000001553178042
+        ],
+        "excess_vs_exact_float64_posed": 4.440892098500626e-16,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.1391907309446574e-08,
+        "vertex_rounding_m": 3.139362461176998e-08,
+        "edges_m": [
+         0.2828427377627281,
+         0.20000001788139343,
+         0.20000001788139343
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 1.0147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       }
+      ],
+      "excess_gt_1e-5_on_moved": 6,
+      "excess_gt_1e-5_on_stationary": 0,
+      "violators_reference": {
+       "bary_excess_max_vs_exact_float64_posed": 0.00016954899966092896,
+       "bary_excess_max_vs_object_frame_T0": 0.0,
+       "displacement_max_m_from_float32_posed_triangle": 1.49047069377065e-08,
+       "displacement_over_vertex_rounding_max_moved": 0.5567439177724123
+      }
+     },
+     "lookup_H": {
+      "rays": 262144,
+      "hits": 260636,
+      "agree": 1.0,
+      "disagree": 0,
+      "gpu_minus1": 0.010512745745023712
+     },
+     "lookup_Q": {
+      "rays": 262144,
+      "hits": 260636,
+      "explicit_vs_historical_disagree": 0,
+      "explicit_vs_cpu_disagree": 0,
+      "agree": 1.0
+     },
+     "B0": {
+      "N_T0": 3636,
+      "N_T1": 3634,
+      "mover_patches_T0": 42,
+      "mover_patches_T1": 40,
+      "stationary_patches": 3594,
+      "stationary_id_shift": 32,
+      "stationary_unmatched": 0
+     },
+     "repeat": {
+      "H": true,
+      "Q": true
+     },
+     "Q_flags": {
+      "coincident": 681812,
+      "canon_differs": 12425,
+      "residual": 0,
+      "tie": 20444
+     },
+     "csa_reference": {
+      "records": 681812,
+      "canon_disagree": 0,
+      "canon_disagree_in_margin": 0,
+      "npass_disagree": 0,
+      "npass_disagree_in_margin": 0,
+      "resid_disagree": 0,
+      "resid_disagree_in_margin": 0,
+      "address_checked": 20444,
+      "address_disagree": 0,
+      "ties": 20444,
+      "residual": 0,
+      "canon_disagree_outside_margin": 0,
+      "npass_disagree_outside_margin": 0,
+      "resid_disagree_outside_margin": 0
+     },
+     "hash_H": "5836943101b5ccd300f8fa09f9b79874c55a87f49339f93300657db15c98df2f",
+     "hash_Q": "3739503288b6f8d24a678a1afb4c362fb319d49558db5c54ba034f3814485d53",
+     "wl129_frozen_relation_H": {
+      "records": 1861632,
+      "changed": 32644,
+      "changed_frac": 0.01753515195269527,
+      "changed_by_T0_class": {
+       "sender_on_mover": 16830,
+       "T0_receiver_on_mover": 9003,
+       "T0_stationary_stationary_or_miss": 6811
+      },
+      "stationary_sender_changed_to_mover": 5031,
+      "invalidated": 41105,
+      "invalidated_frac": 0.022080088868261825,
+      "invalidated_stationary_stationary_T0": 10596,
+      "coverage": 1.0,
+      "uncovered": 0
+     },
+     "H": {
+      "consecutive": {
+       "legit": {
+        "records": 1861632,
+        "changed": 27064,
+        "invalidated": 37298,
+        "covered": 27064,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020035108979647966,
+        "invalidated_unchanged": 10234,
+        "changed_frac": 0.014537781903190319
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9060
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 27064,
+        "invalidated": 37298,
+        "covered": 27064,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020035108979647966,
+        "invalidated_unchanged": 10234,
+        "changed_frac": 0.014537781903190319
+       },
+       "selectivity_changed_over_invalidated": 0.7256153144940748,
+       "partial_s": 0.00926385261118412,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 1861632,
+        "changed": 32644,
+        "invalidated": 41105,
+        "covered": 32644,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.022080088868261825,
+        "invalidated_unchanged": 8461,
+        "changed_frac": 0.01753515195269527
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 32644,
+        "invalidated": 41105,
+        "covered": 32644,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.022080088868261825,
+        "invalidated_unchanged": 8461,
+        "changed_frac": 0.01753515195269527
+       },
+       "selectivity_changed_over_invalidated": 0.794161294246442,
+       "partial_s": 0.009195143356919289,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 27064,
+       "unexplained": 0,
+       "dependency_set": 37298
+      },
+      "stability_vs_T0": {
+       "changed": 32644,
+       "unexplained": 0,
+       "dependency_set": 41105
+      }
+     },
+     "Q": {
+      "consecutive": {
+       "legit": {
+        "records": 1861632,
+        "changed": 27066,
+        "invalidated": 37298,
+        "covered": 27066,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020035108979647966,
+        "invalidated_unchanged": 10232,
+        "changed_frac": 0.014538856229372937
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9060,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 27066,
+        "invalidated": 37298,
+        "covered": 27066,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020035108979647966,
+        "invalidated_unchanged": 10232,
+        "changed_frac": 0.014538856229372937
+       },
+       "selectivity_changed_over_invalidated": 0.7256689366722077,
+       "partial_s": 0.015621695667505264,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 1861632,
+        "changed": 32649,
+        "invalidated": 41105,
+        "covered": 32649,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.022080088868261825,
+        "invalidated_unchanged": 8456,
+        "changed_frac": 0.017537837768151814
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 32649,
+        "invalidated": 41105,
+        "covered": 32649,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.022080088868261825,
+        "invalidated_unchanged": 8456,
+        "changed_frac": 0.017537837768151814
+       },
+       "selectivity_changed_over_invalidated": 0.7942829339496411,
+       "partial_s": 0.01620626263320446,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 27066,
+       "unexplained": 0,
+       "dependency_set": 37298,
+       "residual_outside_dependency_full": 0
+      },
+      "stability_vs_T0": {
+       "changed": 32649,
+       "unexplained": 0,
+       "dependency_set": 41105,
+       "residual_outside_dependency_full": 0
+      }
+     },
+     "timing_s": {
+      "detect_incremental": 0.5019099246710539,
+      "detect_full": 0.9889246691018343,
+      "H_full": 0.05796845257282257,
+      "Q_full": 0.14563794434070587,
+      "csa_reference": 7.961140217259526
+     }
+    },
+    {
+     "step": 2,
+     "op": {
+      "op": "translate",
+      "d": [
+       -0.3,
+       0,
+       -0.2
+      ]
+     },
+     "coincidence": {
+      "pairs_incremental": 46,
+      "pairs_full": 46,
+      "incremental_equals_full": true,
+      "MAXP": 12,
+      "MAXC": 18
+     },
+     "pairs_hash": "cbb3753609b12484c050e270fe8f76daa27c312f3beba8adb956e2cb6d0cbedd",
+     "pose_is_identity": false,
+     "pose_max_dev_from_identity": 0.573576436351046,
+     "identity": {
+      "N": 3636,
+      "N_T0": 3636,
+      "ids_equal": true,
+      "area_identical": true,
+      "frame_transport_err_max": 0.0,
+      "posed_plane_dist_max_m": 1.8749024055519925e-08,
+      "posed_bary_excess_max": 0.10764840589087264
+     },
+     "correspondence": {
+      "vertices": 23913,
+      "exact_evaluated": 448,
+      "fail_exact": 0,
+      "fail_renderer": 0,
+      "max_ratio_exact": 0.01007271902929814,
+      "max_ratio_renderer": 0.9999993502291412,
+      "max_dist_exact_m": 4.965068306494546e-16,
+      "max_dist_renderer_m": 2.1879485530377534e-08,
+      "max_vertex_rounding_m": 2.187948553618416e-08,
+      "float64_screen_fail_exact": 2,
+      "float64_screen_fail_renderer": 3,
+      "worst": []
+     },
+     "correspondence_original_attrib": {
+      "bary_excess_max_frozen": 0.10764840589087264,
+      "pieces_vertices": 23913,
+      "excess_gt_1e-5": 5,
+      "top": [
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7853,
+        "piece_vertex": 0,
+        "excess_frozen": 0.10764840589087264,
+        "bary_frozen": [
+         1.053824204124741,
+         -0.10764840589087264,
+         0.053824201766131584
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.0846109971137986e-08,
+        "vertex_rounding_m": 2.1879485537397657e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.5549211117709587,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7873,
+        "piece_vertex": 2,
+        "excess_frozen": 0.08525149190110826,
+        "bary_frozen": [
+         -0.08525149190110826,
+         0.1707871554418869,
+         0.9144643364592213
+        ],
+        "excess_vs_exact_float64_posed": 0.0006783110055960658,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 2.1879485530377534e-08,
+        "vertex_rounding_m": 2.1879485537397657e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.5549211117709587,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7874,
+        "piece_vertex": 1,
+        "excess_frozen": 0.08525149190110826,
+        "bary_frozen": [
+         -0.08525149190110826,
+         0.1707871554418869,
+         0.9144643364592213
+        ],
+        "excess_vs_exact_float64_posed": 0.0006783110055960658,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 2.1879485530377534e-08,
+        "vertex_rounding_m": 2.1879485537397657e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.5549211117709587,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7853,
+        "piece_vertex": 2,
+        "excess_frozen": 0.03815004262574595,
+        "bary_frozen": [
+         0.7691105427678318,
+         -0.03815004262574595,
+         0.2690394998579142
+        ],
+        "excess_vs_exact_float64_posed": 8.478887569950823e-05,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.75,
+         0.0,
+         0.25
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.716448179397049e-09,
+        "vertex_rounding_m": 2.1879485537397657e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.5549211117709587,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 136,
+        "piece": 7874,
+        "piece_vertex": 2,
+        "excess_frozen": 0.03793691389599318,
+        "bary_frozen": [
+         0.7689329354930377,
+         -0.03793691389599318,
+         0.26900397840295537
+        ],
+        "excess_vs_exact_float64_posed": 8.478887569950823e-05,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.75,
+         0.0,
+         0.25
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.7164482567090123e-09,
+        "vertex_rounding_m": 2.1879485537397657e-08,
+        "edges_m": [
+         0.10000002384189788,
+         0.0999999642372531,
+         0.19999998807907104
+        ],
+        "area_m2": 8.940696183401542e-09,
+        "height_min_m": 8.940696716308594e-08,
+        "aspect": 2236962.0,
+        "world_coord_abs_max": 0.5549211117709587,
+        "object_coord_abs_max": 0.6499999761581421
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 116,
+        "piece": 7851,
+        "piece_vertex": 0,
+        "excess_frozen": 1.2516174870936892e-07,
+        "bary_frozen": [
+         1.0000000755667982,
+         -1.2516174870936892e-07,
+         4.959495054431116e-08
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.807760947999836e-08,
+        "vertex_rounding_m": 1.8726253947919627e-08,
+        "edges_m": [
+         0.20000001788139343,
+         0.20000001788139343,
+         0.2828427377627281
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.7147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 107,
+        "piece": 7808,
+        "piece_vertex": 0,
+        "excess_frozen": 1.2516174870936892e-07,
+        "bary_frozen": [
+         1.0000000755667982,
+         4.959495054431116e-08,
+         -1.2516174870936892e-07
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.807760947999836e-08,
+        "vertex_rounding_m": 1.8726253947919627e-08,
+        "edges_m": [
+         0.2828427377627281,
+         0.20000001788139343,
+         0.20000001788139343
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.7147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 116,
+        "piece": 7855,
+        "piece_vertex": 2,
+        "excess_frozen": 1.1742557612579225e-07,
+        "bary_frozen": [
+         0.5000001211679086,
+         -1.1742557612579225e-07,
+         0.49999999625766756
+        ],
+        "excess_vs_exact_float64_posed": 2.710504461861699e-16,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.5000000745057993,
+         0.0,
+         0.49999992549420075
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.6606482865500573e-08,
+        "vertex_rounding_m": 1.8726253947919627e-08,
+        "edges_m": [
+         0.20000001788139343,
+         0.20000001788139343,
+         0.2828427377627281
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.7147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 107,
+        "piece": 7829,
+        "piece_vertex": 0,
+        "excess_frozen": 1.1742557612579225e-07,
+        "bary_frozen": [
+         0.5000001211679086,
+         0.49999999625766756,
+         -1.1742557612579225e-07
+        ],
+        "excess_vs_exact_float64_posed": 2.710504461861699e-16,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.5000000745057993,
+         0.49999992549420075,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.6606482865500573e-08,
+        "vertex_rounding_m": 1.8726253947919627e-08,
+        "edges_m": [
+         0.2828427377627281,
+         0.20000001788139343,
+         0.20000001788139343
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.7147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 107,
+        "piece": 7810,
+        "piece_vertex": 0,
+        "excess_frozen": 1.1742557612579225e-07,
+        "bary_frozen": [
+         0.5000001211679086,
+         0.49999999625766756,
+         -1.1742557612579225e-07
+        ],
+        "excess_vs_exact_float64_posed": 2.710504461861699e-16,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.5000000745057993,
+         0.49999992549420075,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.6606482865500573e-08,
+        "vertex_rounding_m": 1.8726253947919627e-08,
+        "edges_m": [
+         0.2828427377627281,
+         0.20000001788139343,
+         0.20000001788139343
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.7147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 107,
+        "piece": 7809,
+        "piece_vertex": 0,
+        "excess_frozen": 1.1742557612579225e-07,
+        "bary_frozen": [
+         0.5000001211679086,
+         0.49999999625766756,
+         -1.1742557612579225e-07
+        ],
+        "excess_vs_exact_float64_posed": 2.710504461861699e-16,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.5000000745057993,
+         0.49999992549420075,
+         0.0
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.6606482865500573e-08,
+        "vertex_rounding_m": 1.8726253947919627e-08,
+        "edges_m": [
+         0.2828427377627281,
+         0.20000001788139343,
+         0.20000001788139343
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.7147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       },
+       {
+        "object": "mover",
+        "moved": true,
+        "triangle_global": 116,
+        "piece": 7875,
+        "piece_vertex": 2,
+        "excess_frozen": 1.1742557571921639e-07,
+        "bary_frozen": [
+         0.5000001211679088,
+         -1.1742557571921639e-07,
+         0.4999999962576669
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.5000000745057993,
+         0.0,
+         0.49999992549420075
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 1.660648288477939e-08,
+        "vertex_rounding_m": 1.8726253947919627e-08,
+        "edges_m": [
+         0.20000001788139343,
+         0.20000001788139343,
+         0.2828427377627281
+        ],
+        "area_m2": 0.020000003576278846,
+        "height_min_m": 0.14142136888136406,
+        "aspect": 2.0,
+        "world_coord_abs_max": 0.7147153150147163,
+        "object_coord_abs_max": 0.6000000238418579
+       }
+      ],
+      "excess_gt_1e-5_on_moved": 5,
+      "excess_gt_1e-5_on_stationary": 0,
+      "violators_reference": {
+       "bary_excess_max_vs_exact_float64_posed": 0.0006783110055960658,
+       "bary_excess_max_vs_object_frame_T0": 0.0,
+       "displacement_max_m_from_float32_posed_triangle": 2.1879485530377534e-08,
+       "displacement_over_vertex_rounding_max_moved": 0.9999999996791459
+      }
+     },
+     "lookup_H": {
+      "rays": 262144,
+      "hits": 260618,
+      "agree": 1.0,
+      "disagree": 0,
+      "gpu_minus1": 0.010482775556561711
+     },
+     "lookup_Q": {
+      "rays": 262144,
+      "hits": 260618,
+      "explicit_vs_historical_disagree": 0,
+      "explicit_vs_cpu_disagree": 0,
+      "agree": 1.0
+     },
+     "B0": {
+      "N_T0": 3636,
+      "N_T1": 3634,
+      "mover_patches_T0": 42,
+      "mover_patches_T1": 40,
+      "stationary_patches": 3594,
+      "stationary_id_shift": 32,
+      "stationary_unmatched": 0
+     },
+     "repeat": {
+      "H": true,
+      "Q": true
+     },
+     "Q_flags": {
+      "coincident": 681825,
+      "canon_differs": 12396,
+      "residual": 0,
+      "tie": 20401
+     },
+     "csa_reference": {
+      "records": 681825,
+      "canon_disagree": 0,
+      "canon_disagree_in_margin": 0,
+      "npass_disagree": 0,
+      "npass_disagree_in_margin": 0,
+      "resid_disagree": 0,
+      "resid_disagree_in_margin": 0,
+      "address_checked": 20401,
+      "address_disagree": 0,
+      "ties": 20401,
+      "residual": 0,
+      "canon_disagree_outside_margin": 0,
+      "npass_disagree_outside_margin": 0,
+      "resid_disagree_outside_margin": 0
+     },
+     "hash_H": "46016af6d0561584f1ab301db75d7696dd76e539e32214a2ead12c3a00c831c5",
+     "hash_Q": "3495ed91ab63dade651c7da5d04376bcdb4f97bc18fe63fc5954ac7034c1d967",
+     "wl129_frozen_relation_H": {
+      "records": 1861632,
+      "changed": 27053,
+      "changed_frac": 0.014531873109185918,
+      "changed_by_T0_class": {
+       "sender_on_mover": 16830,
+       "T0_receiver_on_mover": 8969,
+       "T0_stationary_stationary_or_miss": 1254
+      },
+      "stationary_sender_changed_to_mover": 1007,
+      "invalidated": 37319,
+      "invalidated_frac": 0.020046389404565455,
+      "invalidated_stationary_stationary_T0": 6810,
+      "coverage": 1.0,
+      "uncovered": 0
+     },
+     "H": {
+      "consecutive": {
+       "legit": {
+        "records": 1861632,
+        "changed": 31328,
+        "invalidated": 44052,
+        "covered": 31328,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.023663108498349836,
+        "invalidated_unchanged": 12724,
+        "changed_frac": 0.01682824532453245
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 8999
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 31328,
+        "invalidated": 44052,
+        "covered": 31328,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.023663108498349836,
+        "invalidated_unchanged": 12724,
+        "changed_frac": 0.01682824532453245
+       },
+       "selectivity_changed_over_invalidated": 0.711159538726959,
+       "partial_s": 0.009759156033396721,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 1861632,
+        "changed": 27053,
+        "invalidated": 37319,
+        "covered": 27053,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020046389404565455,
+        "invalidated_unchanged": 10266,
+        "changed_frac": 0.014531873109185918
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 27053,
+        "invalidated": 37319,
+        "covered": 27053,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020046389404565455,
+        "invalidated_unchanged": 10266,
+        "changed_frac": 0.014531873109185918
+       },
+       "selectivity_changed_over_invalidated": 0.7249122430933305,
+       "partial_s": 0.008963234722614288,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 31328,
+       "unexplained": 0,
+       "dependency_set": 44052
+      },
+      "stability_vs_T0": {
+       "changed": 27053,
+       "unexplained": 0,
+       "dependency_set": 37319
+      }
+     },
+     "Q": {
+      "consecutive": {
+       "legit": {
+        "records": 1861632,
+        "changed": 31333,
+        "invalidated": 44052,
+        "covered": 31333,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.023663108498349836,
+        "invalidated_unchanged": 12719,
+        "changed_frac": 0.016830931139989
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 8999,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 31333,
+        "invalidated": 44052,
+        "covered": 31333,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.023663108498349836,
+        "invalidated_unchanged": 12719,
+        "changed_frac": 0.016830931139989
+       },
+       "selectivity_changed_over_invalidated": 0.7112730409516026,
+       "partial_s": 0.01604917086660862,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 1861632,
+        "changed": 27053,
+        "invalidated": 37319,
+        "covered": 27053,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020046389404565455,
+        "invalidated_unchanged": 10266,
+        "changed_frac": 0.014531873109185918
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 27053,
+        "invalidated": 37319,
+        "covered": 27053,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020046389404565455,
+        "invalidated_unchanged": 10266,
+        "changed_frac": 0.014531873109185918
+       },
+       "selectivity_changed_over_invalidated": 0.7249122430933305,
+       "partial_s": 0.015001615509390831,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 31333,
+       "unexplained": 0,
+       "dependency_set": 44052,
+       "residual_outside_dependency_full": 0
+      },
+      "stability_vs_T0": {
+       "changed": 27053,
+       "unexplained": 0,
+       "dependency_set": 37319,
+       "residual_outside_dependency_full": 0
+      }
+     },
+     "timing_s": {
+      "detect_incremental": 0.502456096932292,
+      "detect_full": 0.9845516625791788,
+      "H_full": 0.04561303183436394,
+      "Q_full": 0.11546400003135204,
+      "csa_reference": 7.826479179784656
+     }
+    },
+    {
+     "step": 3,
+     "op": {
+      "op": "identity"
+     },
+     "coincidence": {
+      "pairs_incremental": 46,
+      "pairs_full": 46,
+      "incremental_equals_full": true,
+      "MAXP": 12,
+      "MAXC": 18
+     },
+     "pairs_hash": "cbb3753609b12484c050e270fe8f76daa27c312f3beba8adb956e2cb6d0cbedd",
+     "pose_is_identity": true,
+     "pose_max_dev_from_identity": 0.0,
+     "identity": {
+      "N": 3636,
+      "N_T0": 3636,
+      "ids_equal": true,
+      "area_identical": true,
+      "frame_transport_err_max": 0.0,
+      "posed_plane_dist_max_m": 0.0,
+      "posed_bary_excess_max": 9.395606423274052e-16
+     },
+     "correspondence": {
+      "vertices": 23913,
+      "exact_evaluated": 23,
+      "fail_exact": 0,
+      "fail_renderer": 0,
+      "max_ratio_exact": 0.00976562485448085,
+      "max_ratio_renderer": 0.00976562485448085,
+      "max_dist_exact_m": 4.965068306494546e-16,
+      "max_dist_renderer_m": 4.965068306494546e-16,
+      "max_vertex_rounding_m": 0.0,
+      "float64_screen_fail_exact": 0,
+      "float64_screen_fail_renderer": 0,
+      "worst": []
+     },
+     "correspondence_original_attrib": {
+      "bary_excess_max_frozen": 9.395606423274052e-16,
+      "pieces_vertices": 23913,
+      "excess_gt_1e-5": 0,
+      "top": [
+       {
+        "object": "wall_front",
+        "moved": false,
+        "triangle_global": 6,
+        "piece": 5311,
+        "piece_vertex": 2,
+        "excess_frozen": 9.395606423274052e-16,
+        "bary_frozen": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+        "excess_vs_object_frame_T0": 9.395606423274052e-16,
+        "bary_object_frame_T0": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.3306690738754696e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         8.0,
+         2.75,
+         8.459462157844316
+        ],
+        "area_m2": 11.0,
+        "height_min_m": 2.6006381480883833,
+        "aspect": 3.252840909090909,
+        "world_coord_abs_max": 4.0,
+        "object_coord_abs_max": 4.0
+       },
+       {
+        "object": "wall_front",
+        "moved": false,
+        "triangle_global": 6,
+        "piece": 5307,
+        "piece_vertex": 2,
+        "excess_frozen": 9.395606423274052e-16,
+        "bary_frozen": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+        "excess_vs_object_frame_T0": 9.395606423274052e-16,
+        "bary_object_frame_T0": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.3306690738754696e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         8.0,
+         2.75,
+         8.459462157844316
+        ],
+        "area_m2": 11.0,
+        "height_min_m": 2.6006381480883833,
+        "aspect": 3.252840909090909,
+        "world_coord_abs_max": 4.0,
+        "object_coord_abs_max": 4.0
+       },
+       {
+        "object": "wall_front",
+        "moved": false,
+        "triangle_global": 6,
+        "piece": 5308,
+        "piece_vertex": 1,
+        "excess_frozen": 9.395606423274052e-16,
+        "bary_frozen": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+        "excess_vs_object_frame_T0": 9.395606423274052e-16,
+        "bary_object_frame_T0": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.3306690738754696e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         8.0,
+         2.75,
+         8.459462157844316
+        ],
+        "area_m2": 11.0,
+        "height_min_m": 2.6006381480883833,
+        "aspect": 3.252840909090909,
+        "world_coord_abs_max": 4.0,
+        "object_coord_abs_max": 4.0
+       },
+       {
+        "object": "wall_back",
+        "moved": false,
+        "triangle_global": 4,
+        "piece": 4451,
+        "piece_vertex": 2,
+        "excess_frozen": 9.395606423274052e-16,
+        "bary_frozen": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+        "excess_vs_object_frame_T0": 9.395606423274052e-16,
+        "bary_object_frame_T0": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.3306690738754696e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         8.0,
+         2.75,
+         8.459462157844316
+        ],
+        "area_m2": 11.0,
+        "height_min_m": 2.6006381480883833,
+        "aspect": 3.252840909090909,
+        "world_coord_abs_max": 4.0,
+        "object_coord_abs_max": 4.0
+       },
+       {
+        "object": "wall_back",
+        "moved": false,
+        "triangle_global": 4,
+        "piece": 4447,
+        "piece_vertex": 2,
+        "excess_frozen": 9.395606423274052e-16,
+        "bary_frozen": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+        "excess_vs_object_frame_T0": 9.395606423274052e-16,
+        "bary_object_frame_T0": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.3306690738754696e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         8.0,
+         2.75,
+         8.459462157844316
+        ],
+        "area_m2": 11.0,
+        "height_min_m": 2.6006381480883833,
+        "aspect": 3.252840909090909,
+        "world_coord_abs_max": 4.0,
+        "object_coord_abs_max": 4.0
+       },
+       {
+        "object": "wall_back",
+        "moved": false,
+        "triangle_global": 4,
+        "piece": 4448,
+        "piece_vertex": 1,
+        "excess_frozen": 9.395606423274052e-16,
+        "bary_frozen": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "excess_vs_exact_float64_posed": 9.395606423274052e-16,
+        "excess_vs_object_frame_T0": 9.395606423274052e-16,
+        "bary_object_frame_T0": [
+         0.5454545454545459,
+         -9.395606423274052e-16,
+         0.45454545454545503
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 3.3306690738754696e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         8.0,
+         2.75,
+         8.459462157844316
+        ],
+        "area_m2": 11.0,
+        "height_min_m": 2.6006381480883833,
+        "aspect": 3.252840909090909,
+        "world_coord_abs_max": 4.0,
+        "object_coord_abs_max": 4.0
+       },
+       {
+        "object": "sheet",
+        "moved": false,
+        "triangle_global": 31,
+        "piece": 7398,
+        "piece_vertex": 1,
+        "excess_frozen": 5.07646427923759e-16,
+        "bary_frozen": [
+         0.3333333222954366,
+         0.6666666777045639,
+         -5.07646427923759e-16
+        ],
+        "excess_vs_exact_float64_posed": 5.07646427923759e-16,
+        "excess_vs_object_frame_T0": 5.07646427923759e-16,
+        "bary_object_frame_T0": [
+         0.3333333222954366,
+         0.6666666777045639,
+         -5.07646427923759e-16
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 5.551115123125783e-17,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.6363961441610706,
+         0.45000001043081284,
+         0.4500000476837158
+        ],
+        "area_m2": 0.1012500130757692,
+        "height_min_m": 0.31819807208053424,
+        "aspect": 2.0000000000000067,
+        "world_coord_abs_max": 1.600000023841858,
+        "object_coord_abs_max": 1.600000023841858
+       },
+       {
+        "object": "sheet",
+        "moved": false,
+        "triangle_global": 31,
+        "piece": 7403,
+        "piece_vertex": 0,
+        "excess_frozen": 5.07646427923759e-16,
+        "bary_frozen": [
+         0.3333333222954366,
+         0.6666666777045639,
+         -5.07646427923759e-16
+        ],
+        "excess_vs_exact_float64_posed": 5.07646427923759e-16,
+        "excess_vs_object_frame_T0": 5.07646427923759e-16,
+        "bary_object_frame_T0": [
+         0.3333333222954366,
+         0.6666666777045639,
+         -5.07646427923759e-16
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 5.551115123125783e-17,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.6363961441610706,
+         0.45000001043081284,
+         0.4500000476837158
+        ],
+        "area_m2": 0.1012500130757692,
+        "height_min_m": 0.31819807208053424,
+        "aspect": 2.0000000000000067,
+        "world_coord_abs_max": 1.600000023841858,
+        "object_coord_abs_max": 1.600000023841858
+       },
+       {
+        "object": "crate",
+        "moved": false,
+        "triangle_global": 50,
+        "piece": 7543,
+        "piece_vertex": 2,
+        "excess_frozen": 4.283268863128911e-16,
+        "bary_frozen": [
+         0.16666669978035697,
+         -4.283268863128911e-16,
+         0.8333333002196435
+        ],
+        "excess_vs_exact_float64_posed": 4.283268863128911e-16,
+        "excess_vs_object_frame_T0": 4.283268863128911e-16,
+        "bary_object_frame_T0": [
+         0.16666669978035697,
+         -4.283268863128911e-16,
+         0.8333333002196435
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 5.551115123125783e-17,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.30000001192092896,
+         0.2999999523162842,
+         0.4242640434238215
+        ],
+        "area_m2": 0.044999994635581686,
+        "height_min_m": 0.21213202171190657,
+        "aspect": 2.0000000000000395,
+        "world_coord_abs_max": 1.5,
+        "object_coord_abs_max": 1.5
+       },
+       {
+        "object": "crate",
+        "moved": false,
+        "triangle_global": 50,
+        "piece": 7544,
+        "piece_vertex": 1,
+        "excess_frozen": 4.283268863128911e-16,
+        "bary_frozen": [
+         0.16666669978035697,
+         -4.283268863128911e-16,
+         0.8333333002196435
+        ],
+        "excess_vs_exact_float64_posed": 4.283268863128911e-16,
+        "excess_vs_object_frame_T0": 4.283268863128911e-16,
+        "bary_object_frame_T0": [
+         0.16666669978035697,
+         -4.283268863128911e-16,
+         0.8333333002196435
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 5.551115123125783e-17,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.30000001192092896,
+         0.2999999523162842,
+         0.4242640434238215
+        ],
+        "area_m2": 0.044999994635581686,
+        "height_min_m": 0.21213202171190657,
+        "aspect": 2.0000000000000395,
+        "world_coord_abs_max": 1.5,
+        "object_coord_abs_max": 1.5
+       },
+       {
+        "object": "crate",
+        "moved": false,
+        "triangle_global": 50,
+        "piece": 7522,
+        "piece_vertex": 1,
+        "excess_frozen": 4.283268863128911e-16,
+        "bary_frozen": [
+         0.16666669978035697,
+         -4.283268863128911e-16,
+         0.8333333002196435
+        ],
+        "excess_vs_exact_float64_posed": 4.283268863128911e-16,
+        "excess_vs_object_frame_T0": 4.283268863128911e-16,
+        "bary_object_frame_T0": [
+         0.16666669978035697,
+         -4.283268863128911e-16,
+         0.8333333002196435
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 5.551115123125783e-17,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.30000001192092896,
+         0.2999999523162842,
+         0.4242640434238215
+        ],
+        "area_m2": 0.044999994635581686,
+        "height_min_m": 0.21213202171190657,
+        "aspect": 2.0000000000000395,
+        "world_coord_abs_max": 1.5,
+        "object_coord_abs_max": 1.5
+       },
+       {
+        "object": "crate",
+        "moved": false,
+        "triangle_global": 45,
+        "piece": 7477,
+        "piece_vertex": 1,
+        "excess_frozen": 4.283268863128911e-16,
+        "bary_frozen": [
+         0.16666669978035695,
+         0.8333333002196435,
+         -4.283268863128911e-16
+        ],
+        "excess_vs_exact_float64_posed": 4.283268863128911e-16,
+        "excess_vs_object_frame_T0": 4.283268863128911e-16,
+        "bary_object_frame_T0": [
+         0.16666669978035695,
+         0.8333333002196435,
+         -4.283268863128911e-16
+        ],
+        "plane_dist_frozen_m": 0.0,
+        "displacement_m": 5.551115123125783e-17,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.4242640434238215,
+         0.2999999523162842,
+         0.30000001192092896
+        ],
+        "area_m2": 0.044999994635581686,
+        "height_min_m": 0.21213202171190657,
+        "aspect": 2.0000000000000395,
+        "world_coord_abs_max": 1.850000023841858,
+        "object_coord_abs_max": 1.850000023841858
+       }
+      ],
+      "excess_gt_1e-5_on_moved": 0,
+      "excess_gt_1e-5_on_stationary": 0,
+      "violators_reference": {
+       "bary_excess_max_vs_exact_float64_posed": 0.0,
+       "bary_excess_max_vs_object_frame_T0": 0.0,
+       "displacement_max_m_from_float32_posed_triangle": 0.0,
+       "displacement_over_vertex_rounding_max_moved": 0.0
+      }
+     },
+     "lookup_H": {
+      "rays": 262144,
+      "hits": 260699,
+      "agree": 1.0,
+      "disagree": 0,
+      "gpu_minus1": 0.010234024679803144
+     },
+     "lookup_Q": {
+      "rays": 262144,
+      "hits": 260699,
+      "explicit_vs_historical_disagree": 0,
+      "explicit_vs_cpu_disagree": 0,
+      "agree": 1.0
+     },
+     "B0": {
+      "N_T0": 3636,
+      "N_T1": 3636,
+      "mover_patches_T0": 0,
+      "mover_patches_T1": 0,
+      "stationary_patches": 3636,
+      "stationary_id_shift": 16,
+      "stationary_unmatched": 0
+     },
+     "repeat": {
+      "H": true,
+      "Q": true
+     },
+     "Q_flags": {
+      "coincident": 681792,
+      "canon_differs": 12392,
+      "residual": 0,
+      "tie": 20418
+     },
+     "csa_reference": {
+      "records": 681792,
+      "canon_disagree": 0,
+      "canon_disagree_in_margin": 0,
+      "npass_disagree": 0,
+      "npass_disagree_in_margin": 0,
+      "resid_disagree": 0,
+      "resid_disagree_in_margin": 0,
+      "address_checked": 20418,
+      "address_disagree": 0,
+      "ties": 20418,
+      "residual": 0,
+      "canon_disagree_outside_margin": 0,
+      "npass_disagree_outside_margin": 0,
+      "resid_disagree_outside_margin": 0
+     },
+     "hash_H": "cd9bcec5075e1746d5535d23f25bad6f45b80a3519d9421d78e24bd3b4e5c4dd",
+     "hash_Q": "bcba8a7f46b6dedddf00cb2597761789cacf1aeda0cab80625e75899129a160e",
+     "wl129_frozen_relation_H": {
+      "records": 1861632,
+      "changed": 0,
+      "changed_frac": 0.0,
+      "changed_by_T0_class": {
+       "sender_on_mover": 0,
+       "T0_receiver_on_mover": 0,
+       "T0_stationary_stationary_or_miss": 0
+      },
+      "stationary_sender_changed_to_mover": 0,
+      "invalidated": 31963,
+      "invalidated_frac": 0.01716934388751375,
+      "invalidated_stationary_stationary_T0": 1454,
+      "coverage": 1.0,
+      "uncovered": 0
+     },
+     "H": {
+      "consecutive": {
+       "legit": {
+        "records": 1861632,
+        "changed": 27053,
+        "invalidated": 37319,
+        "covered": 27053,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020046389404565455,
+        "invalidated_unchanged": 10266,
+        "changed_frac": 0.014531873109185918
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9029
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 27053,
+        "invalidated": 37319,
+        "covered": 27053,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020046389404565455,
+        "invalidated_unchanged": 10266,
+        "changed_frac": 0.014531873109185918
+       },
+       "selectivity_changed_over_invalidated": 0.7249122430933305,
+       "partial_s": 0.00919802300632,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 1861632,
+        "changed": 0,
+        "invalidated": 31963,
+        "covered": 0,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.01716934388751375,
+        "invalidated_unchanged": 31963,
+        "changed_frac": 0.0
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 0,
+        "invalidated": 31963,
+        "covered": 0,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.01716934388751375,
+        "invalidated_unchanged": 31963,
+        "changed_frac": 0.0
+       },
+       "selectivity_changed_over_invalidated": 0.0,
+       "partial_s": 0.008817076683044434,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 27053,
+       "unexplained": 0,
+       "dependency_set": 37319
+      },
+      "stability_vs_T0": {
+       "changed": 0,
+       "unexplained": 0,
+       "dependency_set": 31963
+      },
+      "return_to_T0": {
+       "record_exact": true,
+       "hit_equal": true,
+       "bin_on_hit_equal": true,
+       "seg_equal": true,
+       "records_diff": 0,
+       "seg_maxabs": 0.0,
+       "operator_maxabs": 0.0,
+       "operator_equal": true,
+       "operator_rel_l1": 0.0
+      }
+     },
+     "Q": {
+      "consecutive": {
+       "legit": {
+        "records": 1861632,
+        "changed": 27053,
+        "invalidated": 37319,
+        "covered": 27053,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020046389404565455,
+        "invalidated_unchanged": 10266,
+        "changed_frac": 0.014531873109185918
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9029,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 27053,
+        "invalidated": 37319,
+        "covered": 27053,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.020046389404565455,
+        "invalidated_unchanged": 10266,
+        "changed_frac": 0.014531873109185918
+       },
+       "selectivity_changed_over_invalidated": 0.7249122430933305,
+       "partial_s": 0.015819843858480453,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 1861632,
+        "changed": 0,
+        "invalidated": 31963,
+        "covered": 0,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.01716934388751375,
+        "invalidated_unchanged": 31963,
+        "changed_frac": 0.0
+       },
+       "legit_parts": {
+        "sender_on_mover": 21504,
+        "prev_receiver_on_mover": 9005,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 1861632,
+        "changed": 0,
+        "invalidated": 31963,
+        "covered": 0,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.01716934388751375,
+        "invalidated_unchanged": 31963,
+        "changed_frac": 0.0
+       },
+       "selectivity_changed_over_invalidated": 0.0,
+       "partial_s": 0.015222445130348206,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 27053,
+       "unexplained": 0,
+       "dependency_set": 37319,
+       "residual_outside_dependency_full": 0
+      },
+      "stability_vs_T0": {
+       "changed": 0,
+       "unexplained": 0,
+       "dependency_set": 31963,
+       "residual_outside_dependency_full": 0
+      },
+      "return_to_T0": {
+       "record_exact": true,
+       "hit_equal": true,
+       "bin_on_hit_equal": true,
+       "seg_equal": true,
+       "records_diff": 0,
+       "seg_maxabs": 0.0,
+       "operator_maxabs": 0.0,
+       "operator_equal": true,
+       "operator_rel_l1": 0.0,
+       "residual_flag_equal": true
+      }
+     },
+     "timing_s": {
+      "detect_incremental": 0.2657862603664398,
+      "detect_full": 0.7866089455783367,
+      "H_full": 0.04388176463544369,
+      "Q_full": 0.11938115581870079,
+      "csa_reference": 7.807039175182581
+     }
+    }
+   ]
+  }
+ ],
+ "final_T0": {
+  "H_equal_T0": true,
+  "Q_equal_T0": true,
+  "Q_all_flag_bits_equal_T0": true,
+  "hash_H": "cd9bcec5075e1746d5535d23f25bad6f45b80a3519d9421d78e24bd3b4e5c4dd",
+  "hash_Q": "bcba8a7f46b6dedddf00cb2597761789cacf1aeda0cab80625e75899129a160e"
+ },
+ "timing_s": {
+  "load": 0.11985603161156178,
+  "roundtrip": 2.1715813148766756,
+  "detect_T0": 0.8086981568485498,
+  "H_full_T0_first": 0.06514570489525795,
+  "Q_full_T0_first": 0.15261337347328663,
+  "Q_full_T0": 0.12722173146903515,
+  "csa_reference_T0": 7.912645472213626
+ },
+ "finished": "2026-12-14T01:41:08"
+}

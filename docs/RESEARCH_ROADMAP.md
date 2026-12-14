@@ -128,6 +128,26 @@ This does not show that ECRO cannot learn BMW27 under another objective, initial
 
 Generator training and learned inference were not run. Nothing is adopted. No successor is authorised. [WL129 worklog](worklogs/129_WORKLOG_ADAPTIVE_PATCH_FITTING.md)
 
+**Spatial-carrier direction (owner decision, 2026-12-14; approved direction, not an authorised batch or implementation).** The owner set this order for the spatial-carrier line after WL129:
+1. **Carrier qualification**: WL129A, a suffix of WL129, authorised 2026-12-14. It closes the numerical-correctness and dynamic-validity contracts of the B1 persistent carrier.
+2. **Angular Stratification**: kept as the later comparison baseline (WL129 APF-H3 evidence). It is not implemented as a candidate.
+3. **Adaptive Relation Sampling**: the next independent hypothesis. It would get its own regular Worklog number. **It is not authorised.**
+4. **Transport-aware APF**: later.
+5. **Incremental Generator**: later.
+
+None of items 2–5 is implemented or authorised by this record. Each needs its own owner brief.
+
+**Status (2026-12-14, WL129A).** WL129A (suffix of WL129; protocol `cq129a_v1`, frozen `cb933bb0`; LabServer69) qualified the B1 persistent carrier with one isolated candidate, B1-Q: B1 plus coincident-surface canonical receiver addressing. It ran on the 28 WL129 edit steps plus a 4-step numerical-boundary fixture.
+- **Frozen verdicts.** All seven are SUPPORTED: persistent identity, surface addressing, rigid correspondence, receiver-label stability, conservative relation validity, selective invalidation utility and cross-process reproducibility.
+- **Attribution.** Every WL129 failure was a numerical-boundary effect, not a missed dependency:
+  - BMW27 round trip: float clip slivers of zero area;
+  - posed barycentric excess: float32 vertex rounding on thin and needle triangles;
+  - uncovered relation records: coincident primitives tying at the same ray distance, resolved differently after an acceleration-structure rebuild.
+- **Original WL129 contract.** Not closed as written: the original C1 and barycentric criteria still fail. The replacement criteria are recorded separately.
+- **Status of B1-Q.** It is qualified as a spatial research baseline. Selective validity is qualified separately. Production adoption is pending.
+
+No successor is authorised. [WL129A worklog](worklogs/129A_WORKLOG_PERSISTENT_CARRIER_QUALIFICATION.md)
+
 **Status (2026-12-13, WL128).** WL128 tested an object-local learned boundary-to-boundary response for dielectric internal optical transport on four fixtures (glass slab, tinted absorbing prism with total internal reflection, smooth sphere, rough sphere), protocol `opt128_v1` + Amendment 1, local RTX 5080. **Central verdict: NOT_SUPPORTED** (frozen rule: V8 actual learned response NOT_SUPPORTED).
 - **Gates.** The oracle matches the Mitsuba light tracer (flux within 0.06 %). The lattice composition ledger closes to 1e-16. The learned response (C3, two seeds) passes G_C on the slab and both spheres (bias_3.125 0.001–0.095). G_C fails on the prism on the learned-contract superposition item: 4.4e-5 / 3.7e-5 against ≤ 1e-9. Accuracy passes (bias_3.125 0.054–0.093, flux within 0.08 %).
   - A labelled post hoc diagnostic attributes the superposition value to float32 kernel selection by batch row count: fixed-shape evaluation gives 7e-17.

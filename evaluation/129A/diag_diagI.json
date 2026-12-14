@@ -1,0 +1,1984 @@
+{
+ "bmw": {
+  "case": "bmw",
+  "points": 3501963,
+  "disagree": 18,
+  "records": [
+   {
+    "point_index": 7665,
+    "piece": 2555,
+    "patch": 673,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     -16,
+     0,
+     7
+    ],
+    "point": [
+     -3.75,
+     0.0,
+     1.9736064217187583
+    ],
+    "point_cell": [
+     -15,
+     0,
+     7
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.22360642171875833
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.02639357828124167
+    ],
+    "piece_vertices": [
+     [
+      -3.750000000000001,
+      0.0,
+      2.0
+     ],
+     [
+      -3.75,
+      0.0,
+      1.9999999999999991
+     ],
+     [
+      -3.75,
+      0.0,
+      1.75
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      -16,
+      0,
+      8
+     ],
+     [
+      -15,
+      0,
+      7
+     ],
+     [
+      -15,
+      0,
+      7
+     ]
+    ],
+    "piece_area": 1.1102230246251526e-16,
+    "piece_edges": [
+     1.2560739669470201e-15,
+     0.2499999999999991,
+     0.25
+    ],
+    "piece_min_height": 8.881784197001221e-16,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ],
+     [
+      -6.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     24.08318915758459,
+     18.0,
+     16.0
+    ],
+    "triangle_area": 144.0,
+    "got": 737,
+    "got_key_class": 3,
+    "got_key_cell": [
+     -15,
+     0,
+     7
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 7666,
+    "piece": 2555,
+    "patch": 673,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     -16,
+     0,
+     7
+    ],
+    "point": [
+     -3.75,
+     0.0,
+     1.9354677754470564
+    ],
+    "point_cell": [
+     -15,
+     0,
+     7
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.1854677754470564
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.0645322245529436
+    ],
+    "piece_vertices": [
+     [
+      -3.750000000000001,
+      0.0,
+      2.0
+     ],
+     [
+      -3.75,
+      0.0,
+      1.9999999999999991
+     ],
+     [
+      -3.75,
+      0.0,
+      1.75
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      -16,
+      0,
+      8
+     ],
+     [
+      -15,
+      0,
+      7
+     ],
+     [
+      -15,
+      0,
+      7
+     ]
+    ],
+    "piece_area": 1.1102230246251526e-16,
+    "piece_edges": [
+     1.2560739669470201e-15,
+     0.2499999999999991,
+     0.25
+    ],
+    "piece_min_height": 8.881784197001221e-16,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ],
+     [
+      -6.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     24.08318915758459,
+     18.0,
+     16.0
+    ],
+    "triangle_area": 144.0,
+    "got": 737,
+    "got_key_class": 3,
+    "got_key_cell": [
+     -15,
+     0,
+     7
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 14673,
+    "piece": 4891,
+    "patch": 1809,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     2,
+     0,
+     -9
+    ],
+    "point": [
+     0.7499999999999997,
+     0.0,
+     -2.0
+    ],
+    "point_cell": [
+     2,
+     0,
+     -8
+    ],
+    "point_minus_cell_lo": [
+     0.24999999999999967,
+     0.0,
+     0.25
+    ],
+    "cell_hi_minus_point": [
+     3.3306690738754696e-16,
+     0.25,
+     0.0
+    ],
+    "piece_vertices": [
+     [
+      0.75,
+      0.0,
+      -2.0
+     ],
+     [
+      0.75,
+      0.0,
+      -2.0000000000000018
+     ],
+     [
+      0.749999999999998,
+      0.0,
+      -2.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      3,
+      0,
+      -8
+     ],
+     [
+      3,
+      0,
+      -9
+     ],
+     [
+      2,
+      0,
+      -8
+     ]
+    ],
+    "piece_area": 1.7749370367472766e-30,
+    "piece_edges": [
+     1.7763568394002505e-15,
+     2.673771110915334e-15,
+     1.9984014443252818e-15
+    ],
+    "piece_min_height": 1.3276656550752003e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 1810,
+    "got_key_class": 3,
+    "got_key_cell": [
+     2,
+     0,
+     -8
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 15073,
+    "piece": 5024,
+    "patch": 1873,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     3,
+     0,
+     -9
+    ],
+    "point": [
+     0.8086864099989348,
+     0.0,
+     -2.0
+    ],
+    "point_cell": [
+     3,
+     0,
+     -8
+    ],
+    "point_minus_cell_lo": [
+     0.05868640999893482,
+     0.0,
+     0.25
+    ],
+    "cell_hi_minus_point": [
+     0.19131359000106518,
+     0.25,
+     0.0
+    ],
+    "piece_vertices": [
+     [
+      1.0,
+      0.0,
+      -2.0
+     ],
+     [
+      0.75,
+      0.0,
+      -2.0000000000000018
+     ],
+     [
+      0.75,
+      0.0,
+      -2.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      4,
+      0,
+      -8
+     ],
+     [
+      3,
+      0,
+      -9
+     ],
+     [
+      3,
+      0,
+      -8
+     ]
+    ],
+    "piece_area": 2.220446049250313e-16,
+    "piece_edges": [
+     0.25,
+     1.7763568394002505e-15,
+     0.25
+    ],
+    "piece_min_height": 1.7763568394002505e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 1874,
+    "got_key_class": 3,
+    "got_key_cell": [
+     3,
+     0,
+     -8
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 18183,
+    "piece": 6061,
+    "patch": 2377,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     11,
+     0,
+     -17
+    ],
+    "point": [
+     3.0,
+     0.0,
+     -4.000000000000001
+    ],
+    "point_cell": [
+     12,
+     0,
+     -17
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.2499999999999991
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     8.881784197001252e-16
+    ],
+    "piece_vertices": [
+     [
+      3.0,
+      0.0,
+      -4.0
+     ],
+     [
+      3.0,
+      0.0,
+      -4.000000000000002
+     ],
+     [
+      2.999999999999998,
+      0.0,
+      -4.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      12,
+      0,
+      -16
+     ],
+     [
+      12,
+      0,
+      -17
+     ],
+     [
+      11,
+      0,
+      -16
+     ]
+    ],
+    "piece_area": 1.9721522630525295e-30,
+    "piece_edges": [
+     1.7763568394002505e-15,
+     2.8435583831733384e-15,
+     2.220446049250313e-15
+    ],
+    "piece_min_height": 1.387101650328458e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 2441,
+    "got_key_class": 3,
+    "got_key_cell": [
+     12,
+     0,
+     -17
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 18184,
+    "piece": 6061,
+    "patch": 2377,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     11,
+     0,
+     -17
+    ],
+    "point": [
+     2.999999999999999,
+     0.0,
+     -4.0
+    ],
+    "point_cell": [
+     11,
+     0,
+     -16
+    ],
+    "point_minus_cell_lo": [
+     0.2499999999999991,
+     0.0,
+     0.25
+    ],
+    "cell_hi_minus_point": [
+     8.881784197001252e-16,
+     0.25,
+     0.0
+    ],
+    "piece_vertices": [
+     [
+      3.0,
+      0.0,
+      -4.0
+     ],
+     [
+      3.0,
+      0.0,
+      -4.000000000000002
+     ],
+     [
+      2.999999999999998,
+      0.0,
+      -4.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      12,
+      0,
+      -16
+     ],
+     [
+      12,
+      0,
+      -17
+     ],
+     [
+      11,
+      0,
+      -16
+     ]
+    ],
+    "piece_area": 1.9721522630525295e-30,
+    "piece_edges": [
+     1.7763568394002505e-15,
+     2.8435583831733384e-15,
+     2.220446049250313e-15
+    ],
+    "piece_min_height": 1.387101650328458e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 2378,
+    "got_key_class": 3,
+    "got_key_cell": [
+     11,
+     0,
+     -16
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 18185,
+    "piece": 6061,
+    "patch": 2377,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     11,
+     0,
+     -17
+    ],
+    "point": [
+     2.9999999999999982,
+     0.0,
+     -4.0
+    ],
+    "point_cell": [
+     11,
+     0,
+     -16
+    ],
+    "point_minus_cell_lo": [
+     0.24999999999999822,
+     0.0,
+     0.25
+    ],
+    "cell_hi_minus_point": [
+     1.7763568394002505e-15,
+     0.25,
+     0.0
+    ],
+    "piece_vertices": [
+     [
+      3.0,
+      0.0,
+      -4.0
+     ],
+     [
+      3.0,
+      0.0,
+      -4.000000000000002
+     ],
+     [
+      2.999999999999998,
+      0.0,
+      -4.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      12,
+      0,
+      -16
+     ],
+     [
+      12,
+      0,
+      -17
+     ],
+     [
+      11,
+      0,
+      -16
+     ]
+    ],
+    "piece_area": 1.9721522630525295e-30,
+    "piece_edges": [
+     1.7763568394002505e-15,
+     2.8435583831733384e-15,
+     2.220446049250313e-15
+    ],
+    "piece_min_height": 1.387101650328458e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 2378,
+    "got_key_class": 3,
+    "got_key_cell": [
+     11,
+     0,
+     -16
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 18188,
+    "piece": 6062,
+    "patch": 2377,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     11,
+     0,
+     -17
+    ],
+    "point": [
+     3.0,
+     0.0,
+     -4.121924324499012
+    ],
+    "point_cell": [
+     12,
+     0,
+     -17
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.12807567550098842
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.12192432449901158
+    ],
+    "piece_vertices": [
+     [
+      2.999999999999999,
+      0.0,
+      -4.0
+     ],
+     [
+      3.0,
+      0.0,
+      -4.000000000000001
+     ],
+     [
+      3.0,
+      0.0,
+      -4.25
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      11,
+      0,
+      -16
+     ],
+     [
+      12,
+      0,
+      -17
+     ],
+     [
+      12,
+      0,
+      -17
+     ]
+    ],
+    "piece_area": 1.1102230246251526e-16,
+    "piece_edges": [
+     1.2560739669470201e-15,
+     0.2499999999999991,
+     0.25
+    ],
+    "piece_min_height": 8.881784197001221e-16,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ],
+     [
+      -6.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     24.08318915758459,
+     18.0,
+     16.0
+    ],
+    "triangle_area": 144.0,
+    "got": 2441,
+    "got_key_class": 3,
+    "got_key_cell": [
+     12,
+     0,
+     -17
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 21694,
+    "piece": 7231,
+    "patch": 2945,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     20,
+     0,
+     -25
+    ],
+    "point": [
+     5.25,
+     0.0,
+     -6.119493361049694
+    ],
+    "point_cell": [
+     21,
+     0,
+     -25
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.13050663895030556
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.11949336104969444
+    ],
+    "piece_vertices": [
+     [
+      5.249999999999998,
+      0.0,
+      -6.0
+     ],
+     [
+      5.25,
+      0.0,
+      -6.000000000000002
+     ],
+     [
+      5.25,
+      0.0,
+      -6.25
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      20,
+      0,
+      -24
+     ],
+     [
+      21,
+      0,
+      -25
+     ],
+     [
+      21,
+      0,
+      -25
+     ]
+    ],
+    "piece_area": 2.2204460492502973e-16,
+    "piece_edges": [
+     2.5121479338940403e-15,
+     0.24999999999999822,
+     0.25
+    ],
+    "piece_min_height": 1.7763568394002378e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ],
+     [
+      -6.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     24.08318915758459,
+     18.0,
+     16.0
+    ],
+    "triangle_area": 144.0,
+    "got": 3009,
+    "got_key_class": 3,
+    "got_key_cell": [
+     21,
+     0,
+     -25
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 21702,
+    "piece": 7234,
+    "patch": 2946,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     20,
+     0,
+     -24
+    ],
+    "point": [
+     5.25,
+     0.0,
+     -6.000000000000001
+    ],
+    "point_cell": [
+     21,
+     0,
+     -25
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     -8.881784197001252e-16
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.2500000000000009
+    ],
+    "piece_vertices": [
+     [
+      5.25,
+      0.0,
+      -6.0
+     ],
+     [
+      5.25,
+      0.0,
+      -6.000000000000002
+     ],
+     [
+      5.249999999999998,
+      0.0,
+      -6.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      21,
+      0,
+      -24
+     ],
+     [
+      21,
+      0,
+      -25
+     ],
+     [
+      20,
+      0,
+      -24
+     ]
+    ],
+    "piece_area": 1.5777218104420236e-30,
+    "piece_edges": [
+     1.7763568394002505e-15,
+     2.5121479338940403e-15,
+     1.7763568394002505e-15
+    ],
+    "piece_min_height": 1.25607396694702e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 3009,
+    "got_key_class": 3,
+    "got_key_cell": [
+     21,
+     0,
+     -25
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 21703,
+    "piece": 7234,
+    "patch": 2946,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     20,
+     0,
+     -24
+    ],
+    "point": [
+     5.25,
+     0.0,
+     -6.000000000000001
+    ],
+    "point_cell": [
+     21,
+     0,
+     -25
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     -8.881784197001252e-16
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.2500000000000009
+    ],
+    "piece_vertices": [
+     [
+      5.25,
+      0.0,
+      -6.0
+     ],
+     [
+      5.25,
+      0.0,
+      -6.000000000000002
+     ],
+     [
+      5.249999999999998,
+      0.0,
+      -6.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      21,
+      0,
+      -24
+     ],
+     [
+      21,
+      0,
+      -25
+     ],
+     [
+      20,
+      0,
+      -24
+     ]
+    ],
+    "piece_area": 1.5777218104420236e-30,
+    "piece_edges": [
+     1.7763568394002505e-15,
+     2.5121479338940403e-15,
+     1.7763568394002505e-15
+    ],
+    "piece_min_height": 1.25607396694702e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 3009,
+    "got_key_class": 3,
+    "got_key_cell": [
+     21,
+     0,
+     -25
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 21704,
+    "piece": 7234,
+    "patch": 2946,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     20,
+     0,
+     -24
+    ],
+    "point": [
+     5.249999999999999,
+     0.0,
+     -6.000000000000001
+    ],
+    "point_cell": [
+     20,
+     0,
+     -25
+    ],
+    "point_minus_cell_lo": [
+     0.2499999999999991,
+     0.0,
+     -8.881784197001252e-16
+    ],
+    "cell_hi_minus_point": [
+     8.881784197001252e-16,
+     0.25,
+     0.2500000000000009
+    ],
+    "piece_vertices": [
+     [
+      5.25,
+      0.0,
+      -6.0
+     ],
+     [
+      5.25,
+      0.0,
+      -6.000000000000002
+     ],
+     [
+      5.249999999999998,
+      0.0,
+      -6.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      21,
+      0,
+      -24
+     ],
+     [
+      21,
+      0,
+      -25
+     ],
+     [
+      20,
+      0,
+      -24
+     ]
+    ],
+    "piece_area": 1.5777218104420236e-30,
+    "piece_edges": [
+     1.7763568394002505e-15,
+     2.5121479338940403e-15,
+     1.7763568394002505e-15
+    ],
+    "piece_min_height": 1.25607396694702e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 2945,
+    "got_key_class": 3,
+    "got_key_cell": [
+     20,
+     0,
+     -25
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 21705,
+    "piece": 7235,
+    "patch": 2946,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     20,
+     0,
+     -24
+    ],
+    "point": [
+     5.25,
+     0.0,
+     -5.828546084431169
+    ],
+    "point_cell": [
+     21,
+     0,
+     -24
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.17145391556883105
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.07854608443116895
+    ],
+    "piece_vertices": [
+     [
+      5.25,
+      0.0,
+      -5.75
+     ],
+     [
+      5.25,
+      0.0,
+      -6.0
+     ],
+     [
+      5.249999999999998,
+      0.0,
+      -6.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      21,
+      0,
+      -23
+     ],
+     [
+      21,
+      0,
+      -24
+     ],
+     [
+      20,
+      0,
+      -24
+     ]
+    ],
+    "piece_area": 2.220446049250313e-16,
+    "piece_edges": [
+     0.25,
+     1.7763568394002505e-15,
+     0.25
+    ],
+    "piece_min_height": 1.7763568394002505e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 3010,
+    "got_key_class": 3,
+    "got_key_cell": [
+     21,
+     0,
+     -24
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 25203,
+    "piece": 8401,
+    "patch": 3513,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     29,
+     0,
+     -33
+    ],
+    "point": [
+     7.5,
+     0.0,
+     -8.000000000000002
+    ],
+    "point_cell": [
+     30,
+     0,
+     -33
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.24999999999999822
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     1.7763568394002505e-15
+    ],
+    "piece_vertices": [
+     [
+      7.5,
+      0.0,
+      -8.0
+     ],
+     [
+      7.5,
+      0.0,
+      -8.000000000000004
+     ],
+     [
+      7.4999999999999964,
+      0.0,
+      -8.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      30,
+      0,
+      -32
+     ],
+     [
+      30,
+      0,
+      -33
+     ],
+     [
+      29,
+      0,
+      -32
+     ]
+    ],
+    "piece_area": 6.310887241768095e-30,
+    "piece_edges": [
+     3.552713678800501e-15,
+     5.0242958677880805e-15,
+     3.552713678800501e-15
+    ],
+    "piece_min_height": 2.51214793389404e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 3577,
+    "got_key_class": 3,
+    "got_key_cell": [
+     30,
+     0,
+     -33
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 25206,
+    "piece": 8402,
+    "patch": 3513,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     29,
+     0,
+     -33
+    ],
+    "point": [
+     7.5,
+     0.0,
+     -8.095223133761175
+    ],
+    "point_cell": [
+     30,
+     0,
+     -33
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.1547768662388247
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.0952231337611753
+    ],
+    "piece_vertices": [
+     [
+      7.499999999999998,
+      0.0,
+      -8.0
+     ],
+     [
+      7.5,
+      0.0,
+      -8.000000000000002
+     ],
+     [
+      7.5,
+      0.0,
+      -8.25
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      29,
+      0,
+      -32
+     ],
+     [
+      30,
+      0,
+      -33
+     ],
+     [
+      30,
+      0,
+      -33
+     ]
+    ],
+    "piece_area": 2.2204460492502973e-16,
+    "piece_edges": [
+     2.5121479338940403e-15,
+     0.24999999999999822,
+     0.25
+    ],
+    "piece_min_height": 1.7763568394002378e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ],
+     [
+      -6.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     24.08318915758459,
+     18.0,
+     16.0
+    ],
+    "triangle_area": 144.0,
+    "got": 3577,
+    "got_key_class": 3,
+    "got_key_cell": [
+     30,
+     0,
+     -33
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 25208,
+    "piece": 8402,
+    "patch": 3513,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     29,
+     0,
+     -33
+    ],
+    "point": [
+     7.5,
+     0.0,
+     -8.098214890336859
+    ],
+    "point_cell": [
+     30,
+     0,
+     -33
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.15178510966314107
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.09821489033685893
+    ],
+    "piece_vertices": [
+     [
+      7.499999999999998,
+      0.0,
+      -8.0
+     ],
+     [
+      7.5,
+      0.0,
+      -8.000000000000002
+     ],
+     [
+      7.5,
+      0.0,
+      -8.25
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      29,
+      0,
+      -32
+     ],
+     [
+      30,
+      0,
+      -33
+     ],
+     [
+      30,
+      0,
+      -33
+     ]
+    ],
+    "piece_area": 2.2204460492502973e-16,
+    "piece_edges": [
+     2.5121479338940403e-15,
+     0.24999999999999822,
+     0.25
+    ],
+    "piece_min_height": 1.7763568394002378e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ],
+     [
+      -6.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     24.08318915758459,
+     18.0,
+     16.0
+    ],
+    "triangle_area": 144.0,
+    "got": 3577,
+    "got_key_class": 3,
+    "got_key_cell": [
+     30,
+     0,
+     -33
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 25216,
+    "piece": 8405,
+    "patch": 3514,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     29,
+     0,
+     -32
+    ],
+    "point": [
+     7.5,
+     0.0,
+     -7.897207705439666
+    ],
+    "point_cell": [
+     30,
+     0,
+     -32
+    ],
+    "point_minus_cell_lo": [
+     0.25,
+     0.0,
+     0.10279229456033434
+    ],
+    "cell_hi_minus_point": [
+     0.0,
+     0.25,
+     0.14720770543966566
+    ],
+    "piece_vertices": [
+     [
+      7.5,
+      0.0,
+      -7.75
+     ],
+     [
+      7.5,
+      0.0,
+      -8.0
+     ],
+     [
+      7.4999999999999964,
+      0.0,
+      -8.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      30,
+      0,
+      -31
+     ],
+     [
+      30,
+      0,
+      -32
+     ],
+     [
+      29,
+      0,
+      -32
+     ]
+    ],
+    "piece_area": 4.440892098500626e-16,
+    "piece_edges": [
+     0.25,
+     3.552713678800501e-15,
+     0.25
+    ],
+    "piece_min_height": 3.552713678800501e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 3578,
+    "got_key_class": 3,
+    "got_key_cell": [
+     30,
+     0,
+     -32
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   },
+   {
+    "point_index": 25604,
+    "piece": 8534,
+    "patch": 3577,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "triangle_class": 3,
+    "key_class": 3,
+    "key_cell": [
+     30,
+     0,
+     -33
+    ],
+    "point": [
+     7.575037215471146,
+     0.0,
+     -8.0
+    ],
+    "point_cell": [
+     30,
+     0,
+     -32
+    ],
+    "point_minus_cell_lo": [
+     0.07503721547114584,
+     0.0,
+     0.25
+    ],
+    "cell_hi_minus_point": [
+     0.17496278452885416,
+     0.25,
+     0.0
+    ],
+    "piece_vertices": [
+     [
+      7.75,
+      0.0,
+      -8.0
+     ],
+     [
+      7.5,
+      0.0,
+      -8.000000000000004
+     ],
+     [
+      7.5,
+      0.0,
+      -8.0
+     ]
+    ],
+    "piece_vertex_cells": [
+     [
+      31,
+      0,
+      -32
+     ],
+     [
+      30,
+      0,
+      -33
+     ],
+     [
+      30,
+      0,
+      -32
+     ]
+    ],
+    "piece_area": 4.440892098500626e-16,
+    "piece_edges": [
+     0.25,
+     3.552713678800501e-15,
+     0.25
+    ],
+    "piece_min_height": 3.552713678800501e-15,
+    "triangle_vertices": [
+     [
+      -6.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      4.0
+     ],
+     [
+      12.0,
+      0.0,
+      -12.0
+     ]
+    ],
+    "triangle_edges": [
+     18.0,
+     16.0,
+     24.08318915758459
+    ],
+    "triangle_area": 144.0,
+    "got": 3578,
+    "got_key_class": 3,
+    "got_key_cell": [
+     30,
+     0,
+     -32
+    ],
+    "got_object": "Floor__00__Floor",
+    "note": "lookup tries the point cell, then -1 / +1 along the triangle class axis; first existing key wins"
+   }
+  ],
+  "summary": {
+   "point_outside_own_key_cell": 18,
+   "class_differs": 0,
+   "got_minus1": 0
+  }
+ },
+ "lr3": {
+  "case": "lr3",
+  "points": 2835156,
+  "disagree": 0,
+  "records": [],
+  "summary": {
+   "point_outside_own_key_cell": 0,
+   "class_differs": 0,
+   "got_minus1": 0
+  }
+ },
+ "H1": {
+  "case": "H1",
+  "points": 9624,
+  "disagree": 0,
+  "records": [],
+  "summary": {
+   "point_outside_own_key_cell": 0,
+   "class_differs": 0,
+   "got_minus1": 0
+  }
+ },
+ "H2": {
+  "case": "H2",
+  "points": 12180,
+  "disagree": 0,
+  "records": [],
+  "summary": {
+   "point_outside_own_key_cell": 0,
+   "class_differs": 0,
+   "got_minus1": 0
+  }
+ },
+ "H3": {
+  "case": "H3",
+  "points": 10992,
+  "disagree": 0,
+  "records": [],
+  "summary": {
+   "point_outside_own_key_cell": 0,
+   "class_differs": 0,
+   "got_minus1": 0
+  }
+ }
+}

@@ -168,3 +168,7 @@ following holds:
 - its stored record is flagged residual.
 
 This replaces, for any validity claim, the WL129 frozen rule. That rule also read the full rebuild's receiver and segment.
+
+## 7. WL129A outcome (2026-12-14)
+
+The candidate in §6 was evaluated under the frozen protocol `cq129a_v1` and is not changed by this record. All seven WL129A items are SUPPORTED. The original WL129 C1 round trip and the posed barycentric test still fail as written; the replacement criteria are recorded separately. B1-Q is qualified as a spatial research baseline, and selective validity is qualified separately. Production adoption is pending. Measurements, limits and open questions: [WL129A worklog](../worklogs/129A_WORKLOG_PERSISTENT_CARRIER_QUALIFICATION.md).

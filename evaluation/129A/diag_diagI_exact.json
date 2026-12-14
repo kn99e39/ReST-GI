@@ -1,0 +1,531 @@
+{
+ "bmw": {
+  "case": "bmw",
+  "records": [
+   {
+    "point_index": 7665,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "key_cell": [
+     -16,
+     0,
+     7
+    ],
+    "point_cell": [
+     -15,
+     0,
+     7
+    ],
+    "separating_axis": 0,
+    "separating_plane": -3.75,
+    "piece_vertex_offsets_from_plane_m": [
+     -8.881784197001252e-16,
+     0.0,
+     0.0
+    ],
+    "float64_piece_area_m2": 1.1102230246251526e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4734,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 6,
+    "triangle_unmatched_float_area_m2": 8.881784197001204e-16
+   },
+   {
+    "point_index": 7666,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "key_cell": [
+     -16,
+     0,
+     7
+    ],
+    "point_cell": [
+     -15,
+     0,
+     7
+    ],
+    "separating_axis": 0,
+    "separating_plane": -3.75,
+    "piece_vertex_offsets_from_plane_m": [
+     -8.881784197001252e-16,
+     0.0,
+     0.0
+    ],
+    "float64_piece_area_m2": 1.1102230246251526e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4734,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 6,
+    "triangle_unmatched_float_area_m2": 8.881784197001204e-16
+   },
+   {
+    "point_index": 14673,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     2,
+     0,
+     -9
+    ],
+    "point_cell": [
+     2,
+     0,
+     -8
+    ],
+    "separating_axis": 2,
+    "separating_plane": -2.0,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     -1.7763568394002505e-15,
+     0.0
+    ],
+    "float64_piece_area_m2": 1.7749370367472766e-30,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 15073,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     3,
+     0,
+     -9
+    ],
+    "point_cell": [
+     3,
+     0,
+     -8
+    ],
+    "separating_axis": 2,
+    "separating_plane": -2.0,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     -1.7763568394002505e-15,
+     0.0
+    ],
+    "float64_piece_area_m2": 2.220446049250313e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 18183,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     11,
+     0,
+     -17
+    ],
+    "point_cell": [
+     12,
+     0,
+     -17
+    ],
+    "separating_axis": 0,
+    "separating_plane": 3.0,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     0.0,
+     -2.220446049250313e-15
+    ],
+    "float64_piece_area_m2": 1.9721522630525295e-30,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 18184,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     11,
+     0,
+     -17
+    ],
+    "point_cell": [
+     11,
+     0,
+     -16
+    ],
+    "separating_axis": 2,
+    "separating_plane": -4.0,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     -1.7763568394002505e-15,
+     0.0
+    ],
+    "float64_piece_area_m2": 1.9721522630525295e-30,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 18185,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     11,
+     0,
+     -17
+    ],
+    "point_cell": [
+     11,
+     0,
+     -16
+    ],
+    "separating_axis": 2,
+    "separating_plane": -4.0,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     -1.7763568394002505e-15,
+     0.0
+    ],
+    "float64_piece_area_m2": 1.9721522630525295e-30,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 18188,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "key_cell": [
+     11,
+     0,
+     -17
+    ],
+    "point_cell": [
+     12,
+     0,
+     -17
+    ],
+    "separating_axis": 0,
+    "separating_plane": 3.0,
+    "piece_vertex_offsets_from_plane_m": [
+     -8.881784197001252e-16,
+     0.0,
+     0.0
+    ],
+    "float64_piece_area_m2": 1.1102230246251526e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4734,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 6,
+    "triangle_unmatched_float_area_m2": 8.881784197001204e-16
+   },
+   {
+    "point_index": 21694,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "key_cell": [
+     20,
+     0,
+     -25
+    ],
+    "point_cell": [
+     21,
+     0,
+     -25
+    ],
+    "separating_axis": 0,
+    "separating_plane": 5.25,
+    "piece_vertex_offsets_from_plane_m": [
+     -1.7763568394002505e-15,
+     0.0,
+     0.0
+    ],
+    "float64_piece_area_m2": 2.2204460492502973e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4734,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 6,
+    "triangle_unmatched_float_area_m2": 8.881784197001204e-16
+   },
+   {
+    "point_index": 21702,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     20,
+     0,
+     -24
+    ],
+    "point_cell": [
+     21,
+     0,
+     -25
+    ],
+    "separating_axis": 0,
+    "separating_plane": 5.25,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     0.0,
+     -1.7763568394002505e-15
+    ],
+    "float64_piece_area_m2": 1.5777218104420236e-30,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 21703,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     20,
+     0,
+     -24
+    ],
+    "point_cell": [
+     21,
+     0,
+     -25
+    ],
+    "separating_axis": 0,
+    "separating_plane": 5.25,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     0.0,
+     -1.7763568394002505e-15
+    ],
+    "float64_piece_area_m2": 1.5777218104420236e-30,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 21704,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     20,
+     0,
+     -24
+    ],
+    "point_cell": [
+     20,
+     0,
+     -25
+    ],
+    "separating_axis": 2,
+    "separating_plane": -6.0,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     -1.7763568394002505e-15,
+     0.0
+    ],
+    "float64_piece_area_m2": 1.5777218104420236e-30,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 21705,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     20,
+     0,
+     -24
+    ],
+    "point_cell": [
+     21,
+     0,
+     -24
+    ],
+    "separating_axis": 0,
+    "separating_plane": 5.25,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     0.0,
+     -1.7763568394002505e-15
+    ],
+    "float64_piece_area_m2": 2.220446049250313e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 25203,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     29,
+     0,
+     -33
+    ],
+    "point_cell": [
+     30,
+     0,
+     -33
+    ],
+    "separating_axis": 0,
+    "separating_plane": 7.5,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     0.0,
+     -3.552713678800501e-15
+    ],
+    "float64_piece_area_m2": 6.310887241768095e-30,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 25206,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "key_cell": [
+     29,
+     0,
+     -33
+    ],
+    "point_cell": [
+     30,
+     0,
+     -33
+    ],
+    "separating_axis": 0,
+    "separating_plane": 7.5,
+    "piece_vertex_offsets_from_plane_m": [
+     -1.7763568394002505e-15,
+     0.0,
+     0.0
+    ],
+    "float64_piece_area_m2": 2.2204460492502973e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4734,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 6,
+    "triangle_unmatched_float_area_m2": 8.881784197001204e-16
+   },
+   {
+    "point_index": 25208,
+    "object": "Floor__00__Floor",
+    "triangle_local": 1,
+    "key_cell": [
+     29,
+     0,
+     -33
+    ],
+    "point_cell": [
+     30,
+     0,
+     -33
+    ],
+    "separating_axis": 0,
+    "separating_plane": 7.5,
+    "piece_vertex_offsets_from_plane_m": [
+     -1.7763568394002505e-15,
+     0.0,
+     0.0
+    ],
+    "float64_piece_area_m2": 2.2204460492502973e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4734,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 6,
+    "triangle_unmatched_float_area_m2": 8.881784197001204e-16
+   },
+   {
+    "point_index": 25216,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     29,
+     0,
+     -32
+    ],
+    "point_cell": [
+     30,
+     0,
+     -32
+    ],
+    "separating_axis": 0,
+    "separating_plane": 7.5,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     0.0,
+     -3.552713678800501e-15
+    ],
+    "float64_piece_area_m2": 4.440892098500626e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   },
+   {
+    "point_index": 25604,
+    "object": "Floor__00__Floor",
+    "triangle_local": 0,
+    "key_cell": [
+     30,
+     0,
+     -33
+    ],
+    "point_cell": [
+     30,
+     0,
+     -32
+    ],
+    "separating_axis": 2,
+    "separating_plane": -8.0,
+    "piece_vertex_offsets_from_plane_m": [
+     0.0,
+     -3.552713678800501e-15,
+     0.0
+    ],
+    "float64_piece_area_m2": 4.440892098500626e-16,
+    "piece_found_in_float_rerun": true,
+    "piece_has_exact_counterpart": false,
+    "triangle_float_fans": 4743,
+    "triangle_exact_fans": 4728,
+    "triangle_unmatched_float_fans": 15,
+    "triangle_unmatched_float_area_m2": 5.107025913275731e-15
+   }
+  ],
+  "artifact_pieces": 18,
+  "records_total": 18
+ }
+}

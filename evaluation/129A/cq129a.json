@@ -1,0 +1,164 @@
+{
+  "id": "cq129a_v1",
+  "title": "WL129A Persistent Spatial Carrier and Relation Addressing Qualification",
+  "batch_class": "suffix of WL129 (dependent evidence-gap follow-up; WL129 contracts preserved)",
+  "frozen_before_primary_evidence": true,
+  "parent": {
+    "worklog": "docs/worklogs/129_WORKLOG_ADAPTIVE_PATCH_FITTING.md",
+    "protocol": "experiments/ecro_apf129/protocol/apf129.json",
+    "close_out_commit": "5da16e53",
+    "raw_results": "LabServer69 ~/rest_apf129/results"
+  },
+  "arms": {
+    "B1_historical": "experiments/ecro_apf129/ctx129.py Ctx129 kind 'B1', unchanged (tables, lookup, relation statement)",
+    "B1_Q": "experiments/ecro_cq129a/b1q129a.py CtxQ: B1 tables and lookup bitwise; coincident-surface canonical receiver addressing (CSA): candidates = members of the reported primitive's coincidence component containing the ray's plane hit within EPS_X; canonical = smallest key (global id, +2^31 if not facing the ray); used only on a tie or a residual; residual flag",
+    "B0": "moduleG129.b0_report: identity control only (stationary id shift under rebuild)",
+    "A1": "archived; not run, not modified"
+  },
+  "unchanged": [
+    "25 cm cell support",
+    "patch count",
+    "64 angular bins, kappa 8, 512 rays per patch",
+    "ray offset 1e-4 m, grazing cut 1e-3",
+    "ray budget",
+    "generator / OWN",
+    "aabb pad 1 mm (moduleG aabb_pad_m)",
+    "WL129 thresholds"
+  ],
+  "cases": {
+    "wl129": {
+      "H1": "3 edits, 9 steps",
+      "H2": "2 edits, 4 steps",
+      "H3": "1 edit, 3 steps",
+      "lr3": "3 edits, 9 steps",
+      "bmw": "1 edit, 3 steps",
+      "total_steps": 28,
+      "edits": "experiments/ecro_apf129/protocol/apf129.json moduleG.edits (unchanged)"
+    },
+    "regression_fixture": {
+      "R1": "experiments/ecro_cq129a/fixQ129a.py; 1 edit, 4 steps (translate, rotate, translate back, identity)",
+      "role": "numerical-boundary regression (floor diagonal through cell corners, cross-object same-orientation coplanar paint, back-to-back sheet in one object, contact box, mover with a needle triangle). Its results enter every verdict together with the five WL129 cases (it can make a verdict fail); it is never the only evidence for SUPPORTED."
+    }
+  },
+  "constants": {
+    "delta": "2 * ulp32(scene AABB diagonal) (coincide129a.delta_for)",
+    "eps_x": "delta",
+    "coincidence": {
+      "PAR_EPS": 1e-06,
+      "OVERLAP_REL": 1e-09,
+      "SAT_REL": 1e-09,
+      "grid_H_m": 0.02,
+      "MAX_CELLS": 4096,
+      "grid_padding": "cell ranges padded by delta"
+    },
+    "aabb_pad_m": 0.001,
+    "lookup_rays_T0": 1048576,
+    "lookup_rays_step": 262144,
+    "roundtrip_seed": 129031,
+    "lookup_seed_T0": 129010,
+    "lookup_seed_step": "129020 + step",
+    "operator_seed": 129201,
+    "csa_margin_m": 1e-12,
+    "corr_c": 64,
+    "utility_max_invalidated_frac": 0.25,
+    "repro_processes": 3,
+    "corr_screen_ratio": 0.01,
+    "corr_screen_aspect": 1000.0,
+    "corr_workers": 8
+  },
+  "record_definition": {
+    "record": "(hit int16, bin uint8 on hit records, seg float32[6]); the bin of a non-hit record is not part of the relation (WL129 computes it from patch 0's frame) and is canonicalised to 255 for equality and hashing",
+    "changed": "receiver differs, or bin differs on a hit record (WL129 definition)",
+    "B1_Q_persistent_flag": "bit 2 residual (the reported primitive fails its own float64 candidate test); bits 0, 1, 3 are per-evaluation diagnostics",
+    "operator_numeric_probe": "y[p] = mean over the patch's 512 records of L[receiver, bin] (0 for non-hit), L ~ U[0,1)^(N x 64) with operator_seed"
+  },
+  "invalidation_rules": {
+    "legit": "sender on a mover | stored receiver on a mover | stored segment meets the previous or the current mover box (padded) | stored residual flag (B1-Q). Uses only the stored state and the mover poses; never the full-rebuild state or its difference.",
+    "frozen_wl129": "Module G rule, which also reads the T1 receiver and T1 segment of the full rebuild: reported as a reference only, never used for a verdict",
+    "modes": {
+      "consecutive": "T_prev -> T_cur on the reconstructed chain state (an incremental system's stored state)",
+      "T0": "T0 -> T_cur on the T0 state"
+    },
+    "reconstruction": "records invalidated by the legit rule recomputed with B1-Q (coincidence tables updated incrementally: static pairs + detection focused on mover triangles); all other records kept",
+    "fallback": "none; a full-invalidation fallback would be reported as a fallback and not as selective success"
+  },
+  "experiments": {
+    "I_identity": {
+      "measure": "per step: N, patch ids / objects / sides, area (bitwise), frame transport error, return-to-T0 states (records bitwise) ; B0 control reported",
+      "SUPPORTED": "every step of every case: N equal, ids equal, area identical, frame transport error <= 1e-6; every return-to-T0 evaluation (steps whose poses are bitwise identity, and the final T0 after all edits) record-exact for H and Q (Q also the residual flag); edits that end only near identity are compared descriptively",
+      "NOT_SUPPORTED": "any failure"
+    },
+    "II_surface_addressing": {
+      "original_C1": "WL129 round-trip agreement = 1 (reported as measured; a failure stays a failure of the original contract)",
+      "C1_Q": "every round-trip disagreement is a piece without an exact rational counterpart (exact re-clip, diagI_exact129a) and the lookup returns a patch of the same object and face class (unique ownership kept)",
+      "lookup": "GPU/CPU agreement = 1 for the historical lookup and for B1-Q's explicit lookup (T0 1,048,576 rays; every step 262,144 rays), explicit vs historical disagreement = 0",
+      "csa_reference": "GPU canonical primitive, candidate count and residual flag = CPU float64 reference on every coincident record at every evaluated pose, except disagreements where some candidate's distance lies within margin = csa_margin_m * (1 + |t|) / max(|den|, 1e-6) of eps_x (counted, reported); GPU canonical address = CPU lookup at the GPU canonical point (disagreement 0)",
+      "SUPPORTED": "C1_Q, lookup and csa_reference hold everywhere",
+      "NOT_SUPPORTED": "any of them fails"
+    },
+    "III_rigid_correspondence": {
+      "original": "WL129 posed barycentric excess <= 1e-5 against the renderer's float32 posed triangle (reported as measured; never declared passed if it fails)",
+      "replacement": "every piece vertex P (carrier posed table, float64) at every pose: (a) distance to the exactly posed source triangle (R v + t in exact rational arithmetic of the float64 values) <= corr_c * eps64 * s; (b) distance to the renderer's float32 posed triangle <= r + corr_c * eps64 * s, r = largest distance of that triangle's float32 vertices from the exactly posed ones, s = max(1, largest absolute coordinate)",
+      "justification": "(a) is the carrier's correspondence statement (pieces are the rigidly transformed object-frame pieces). (b): every point of the exact triangle lies within r of the rounded triangle (affine combination of vertex displacements), so r is the renderer representation's own discrepancy; a barycentric test is not a distance and is unbounded for a needle triangle (height 58 nm on 37.6 mm edges).",
+      "SUPPORTED": "(a) and (b) hold everywhere",
+      "NOT_SUPPORTED": "any vertex fails (a) or (b)",
+      "evaluation": "float64 screening (Ericson closest point); every vertex with float64 ratio > corr_screen_ratio in either test, or on a triangle with aspect (longest edge^2 / (2 area)) > corr_screen_aspect, is evaluated in exact rational arithmetic (Fraction), and the exact value decides. The float64 screening counts are reported (a float64 closest-point computation is ill-conditioned on needle triangles)."
+    },
+    "IV_receiver_label_stability": {
+      "measure": "records outside the geometric dependency set (sender not on a mover, stored receiver not on a mover, stored segment not meeting the previous or current mover box) that change: 'unexplained'; vs the full previous state and vs T0; same-process repeats; mechanism class of unexplained changes",
+      "SUPPORTED": "B1-Q: zero unexplained changes on every step and mode, zero residual flags at every pose, every B1-Q repeat bitwise",
+      "INCONCLUSIVE": "zero unexplained changes but residual flags present (the rule then relies on flagged ambiguity)",
+      "NOT_SUPPORTED": "any unexplained B1-Q change or non-bitwise repeat",
+      "historical": "B1-Historical reported with the same measure (reproduction of the WL129 failure)"
+    },
+    "V_conservative_relation_validity": {
+      "SUPPORTED": "B1-Q legit-rule coverage exactly 1 on every step in both modes; reconstructed state record-exact and operator-numeric equal to the full rebuild on every step in both modes; incremental coincidence pairs = full detection; no residual flag of the full rebuild outside the invalidated set",
+      "CONTRACT_FAILED": "any coverage < 1 or any reconstruction mismatch",
+      "note": "record-exact and operator-numeric equivalence are reported separately"
+    },
+    "VI_selective_invalidation_utility": {
+      "precondition": "V SUPPORTED, otherwise NOT_RUN",
+      "SUPPORTED": "invalidated fraction <= utility_max_invalidated_frac on every moved step in both modes (in T0 mode a step whose poses are bitwise identity is not a moved step)",
+      "NOT_SUPPORTED": "otherwise",
+      "reported": "invalidated fraction, changed/invalidated selectivity, partial vs full recompute time (descriptive)"
+    },
+    "VII_cross_process_reproducibility": {
+      "measure": "repro129a.py in repro_processes independent processes per case + the evaluation process: table / pair hashes, H and Q record hashes at T0, step 0 of the first edit, back at T0, and at T0 after a fresh scene load",
+      "SUPPORTED": "every table / pair hash (T0, reload, step 0 of the first edit) and every B1-Q record hash (with residual flag) identical across processes, AS rebuilds and reloads",
+      "NOT_SUPPORTED": "any difference"
+    }
+  },
+  "verdict_names": [
+    "persistent identity (I)",
+    "surface addressing (II)",
+    "rigid correspondence (III)",
+    "receiver-label stability (IV)",
+    "conservative relation validity (V)",
+    "selective invalidation utility (VI)",
+    "cross-process reproducibility (VII)"
+  ],
+  "statements": {
+    "original_wl129_contract_closed": "only if the original C1 round trip and the original posed barycentric criterion pass as written; otherwise 'not closed as written' with the replacement results stated separately",
+    "B1_Q_qualified_spatial_baseline": "I, II, III, IV and VII SUPPORTED",
+    "selective_validity_qualified": "V SUPPORTED (and VI reported separately)",
+    "production_adoption": "pending in every outcome"
+  },
+  "not_done": [
+    "other APF candidates",
+    "A1 changes",
+    "support / patch count / bin / ray budget changes",
+    "Angular Stratification",
+    "Adaptive Relation Sampling",
+    "padding tuned to misses",
+    "threshold relaxation",
+    "full-rebuild difference as predictor",
+    "approximate stale reuse",
+    "production relation-update subsystem",
+    "generator / OWN changes",
+    "H1/H2 implementation",
+    "dielectric work",
+    "dynamic repartitioning / scaling / non-rigid",
+    "BMW27 static fidelity",
+    "next batch"
+  ]
+}

@@ -1,0 +1,2818 @@
+{
+ "case": "bmw",
+ "protocol": "cq129a_v1",
+ "mitsuba": "3.8.0",
+ "drjit": "1.3.1",
+ "N": 19882,
+ "records": 10179584,
+ "triangles": 668904,
+ "delta_m": 3.814697265625e-06,
+ "eps_x_m": 3.814697265625e-06,
+ "started": "2026-12-14T01:36:53",
+ "addressing": {
+  "roundtrip": {
+   "points": 3501963,
+   "disagree": 18,
+   "summary": {
+    "point_outside_own_key_cell": 18,
+    "class_differs": 0,
+    "got_minus1": 0
+   }
+  },
+  "exact_reclip": {
+   "artifact_pieces": 18,
+   "records_total": 18,
+   "same_object_and_class": 18,
+   "unmatched_float_area_m2_max": 5.107025913275731e-15,
+   "piece_area_m2_max": 4.440892098500626e-16
+  },
+  "gpu_lookup_T0_H": {
+   "rays": 1048576,
+   "hits": 770969,
+   "agree": 1.0,
+   "disagree": 0,
+   "gpu_minus1": 0.16567462504977504
+  },
+  "gpu_lookup_T0_Q": {
+   "rays": 1048576,
+   "hits": 770969,
+   "explicit_vs_historical_disagree": 0,
+   "explicit_vs_cpu_disagree": 0,
+   "agree": 1.0
+  }
+ },
+ "coincidence_T0": {
+  "pairs": 7544,
+  "triangles": 10112,
+  "MAXP": 4,
+  "bytes": 3592704
+ },
+ "tables_hash": "cf09f25b5b02f6fc01596c96200dd0ad3833036f1d25538cc833d360b157321a",
+ "tables_pairs_hash": "d26eb7497b98e87605f70149147c6c2f699d73e3cef952493917be6700632865",
+ "T0": {
+  "H_repeat_equal": true,
+  "Q_repeat_equal": true,
+  "Q_vs_H": {
+   "record_exact": false,
+   "hit_equal": false,
+   "bin_on_hit_equal": false,
+   "seg_equal": false,
+   "records_diff": 85560,
+   "seg_maxabs": 2.7000904083251953e-05,
+   "operator_maxabs": 0.06541824380660394,
+   "operator_equal": false,
+   "operator_rel_l1": 0.002144250420616504
+  },
+  "Q_vs_H_classes": {
+   "differ": 85560,
+   "H_miss_Q_hit": 2044,
+   "H_hit_Q_miss": 0,
+   "same_patch_bin_differs": 0,
+   "different_patch_same_object": 7185,
+   "different_object": 76331,
+   "same_side_as_H": 76331,
+   "seg_differs_records_same": 286
+  },
+  "Q_flags": {
+   "coincident": 93836,
+   "canon_differs": 85567,
+   "residual": 0,
+   "tie": 93722
+  },
+  "hash_H": "f9b2cbcd84134f87c4afcfa2d8eb46b972ecbca817596c02aa30e88d3882a288",
+  "hash_Q": "6243abbeed61139e5be5aea7c426afa2c1f3ee292d6b414d924ce57f7fbc8e4d",
+  "identity": {
+   "N": 19882,
+   "N_T0": 19882,
+   "ids_equal": true,
+   "area_identical": true,
+   "frame_transport_err_max": 0.0,
+   "posed_plane_dist_max_m": 1.4964158384644932e-15,
+   "posed_bary_excess_max": 1.1018069634200089e-05
+  },
+  "correspondence": {
+   "vertices": 3501963,
+   "exact_evaluated": 22178,
+   "fail_exact": 0,
+   "fail_renderer": 0,
+   "max_ratio_exact": 0.021626427045244784,
+   "max_ratio_renderer": 0.021626427045244784,
+   "max_dist_exact_m": 3.687960152986668e-15,
+   "max_dist_renderer_m": 3.687960152986668e-15,
+   "max_vertex_rounding_m": 0.0,
+   "float64_screen_fail_exact": 41,
+   "float64_screen_fail_renderer": 41,
+   "worst": []
+  },
+  "correspondence_original_attrib": {
+   "bary_excess_max_frozen": 1.1018069634200089e-05,
+   "pieces_vertices": 3501963,
+   "excess_gt_1e-5": 4,
+   "top": [
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597940,
+     "piece": 998928,
+     "piece_vertex": 2,
+     "excess_frozen": 1.1018069634200089e-05,
+     "bary_frozen": [
+      0.871529308065227,
+      -1.1018069634200089e-05,
+      0.12848171000440722
+     ],
+     "excess_vs_exact_float64_posed": 1.1018069634200089e-05,
+     "excess_vs_object_frame_T0": 1.1018069634200089e-05,
+     "bary_object_frame_T0": [
+      0.871529308065227,
+      -1.1018069634200089e-05,
+      0.12848171000440722
+     ],
+     "plane_dist_frozen_m": 7.849623728795052e-17,
+     "displacement_m": 0.0,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.03763136969275105,
+      5.960464477539063e-08,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597940,
+     "piece": 998876,
+     "piece_vertex": 2,
+     "excess_frozen": 1.1018069634200089e-05,
+     "bary_frozen": [
+      0.871529308065227,
+      -1.1018069634200089e-05,
+      0.12848171000440722
+     ],
+     "excess_vs_exact_float64_posed": 1.1018069634200089e-05,
+     "excess_vs_object_frame_T0": 1.1018069634200089e-05,
+     "bary_object_frame_T0": [
+      0.871529308065227,
+      -1.1018069634200089e-05,
+      0.12848171000440722
+     ],
+     "plane_dist_frozen_m": 7.849623728795052e-17,
+     "displacement_m": 0.0,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.03763136969275105,
+      5.960464477539063e-08,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597940,
+     "piece": 997474,
+     "piece_vertex": 2,
+     "excess_frozen": 1.1018069634200089e-05,
+     "bary_frozen": [
+      0.871529308065227,
+      -1.1018069634200089e-05,
+      0.12848171000440722
+     ],
+     "excess_vs_exact_float64_posed": 1.1018069634200089e-05,
+     "excess_vs_object_frame_T0": 1.1018069634200089e-05,
+     "bary_object_frame_T0": [
+      0.871529308065227,
+      -1.1018069634200089e-05,
+      0.12848171000440722
+     ],
+     "plane_dist_frozen_m": 7.849623728795052e-17,
+     "displacement_m": 0.0,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.03763136969275105,
+      5.960464477539063e-08,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597940,
+     "piece": 997422,
+     "piece_vertex": 2,
+     "excess_frozen": 1.1018069634200089e-05,
+     "bary_frozen": [
+      0.871529308065227,
+      -1.1018069634200089e-05,
+      0.12848171000440722
+     ],
+     "excess_vs_exact_float64_posed": 1.1018069634200089e-05,
+     "excess_vs_object_frame_T0": 1.1018069634200089e-05,
+     "bary_object_frame_T0": [
+      0.871529308065227,
+      -1.1018069634200089e-05,
+      0.12848171000440722
+     ],
+     "plane_dist_frozen_m": 7.849623728795052e-17,
+     "displacement_m": 0.0,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      0.03763136969275105,
+      5.960464477539063e-08,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597939,
+     "piece": 999073,
+     "piece_vertex": 2,
+     "excess_frozen": 1.1620279183333082e-09,
+     "bary_frozen": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+     "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+     "bary_object_frame_T0": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "plane_dist_frozen_m": 7.806255641895632e-17,
+     "displacement_m": 1.1102230246251565e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      5.960464477539063e-08,
+      0.03763136969275105,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597939,
+     "piece": 997619,
+     "piece_vertex": 2,
+     "excess_frozen": 1.1620279183333082e-09,
+     "bary_frozen": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+     "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+     "bary_object_frame_T0": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "plane_dist_frozen_m": 7.806255641895632e-17,
+     "displacement_m": 1.1102230246251565e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      5.960464477539063e-08,
+      0.03763136969275105,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597939,
+     "piece": 999074,
+     "piece_vertex": 1,
+     "excess_frozen": 1.1620279183333082e-09,
+     "bary_frozen": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+     "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+     "bary_object_frame_T0": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "plane_dist_frozen_m": 7.806255641895632e-17,
+     "displacement_m": 1.1102230246251565e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      5.960464477539063e-08,
+      0.03763136969275105,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597939,
+     "piece": 997620,
+     "piece_vertex": 1,
+     "excess_frozen": 1.1620279183333082e-09,
+     "bary_frozen": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+     "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+     "bary_object_frame_T0": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "plane_dist_frozen_m": 7.806255641895632e-17,
+     "displacement_m": 1.1102230246251565e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      5.960464477539063e-08,
+      0.03763136969275105,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597939,
+     "piece": 999057,
+     "piece_vertex": 0,
+     "excess_frozen": 1.1620279183333082e-09,
+     "bary_frozen": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+     "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+     "bary_object_frame_T0": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "plane_dist_frozen_m": 7.806255641895632e-17,
+     "displacement_m": 1.1102230246251565e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      5.960464477539063e-08,
+      0.03763136969275105,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597939,
+     "piece": 997603,
+     "piece_vertex": 0,
+     "excess_frozen": 1.1620279183333082e-09,
+     "bary_frozen": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+     "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+     "bary_object_frame_T0": [
+      -1.1620279183333082e-09,
+      0.12848243614005259,
+      0.8715175650219753
+     ],
+     "plane_dist_frozen_m": 7.806255641895632e-17,
+     "displacement_m": 1.1102230246251565e-16,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      5.960464477539063e-08,
+      0.03763136969275105,
+      0.037631382334256454
+     ],
+     "area_m2": 1.0959885532936293e-09,
+     "height_min_m": 5.824864702330817e-08,
+     "aspect": 646047.3205360165,
+     "world_coord_abs_max": 1.8168108463287354,
+     "object_coord_abs_max": 1.8168108463287354
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597931,
+     "piece": 999071,
+     "piece_vertex": 2,
+     "excess_frozen": 6.851582634581632e-10,
+     "bary_frozen": [
+      -6.851582634581632e-10,
+      0.09180528360006059,
+      0.9081947170850977
+     ],
+     "excess_vs_exact_float64_posed": 6.851582634581632e-10,
+     "excess_vs_object_frame_T0": 6.851582634581632e-10,
+     "bary_object_frame_T0": [
+      -6.851582634581632e-10,
+      0.09180528360006059,
+      0.9081947170850977
+     ],
+     "plane_dist_frozen_m": 3.122502256758253e-17,
+     "displacement_m": 0.0,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      5.960464477539063e-08,
+      0.03589934905033844,
+      0.03589935676971292
+     ],
+     "area_m2": 1.060873703190755e-09,
+     "height_min_m": 5.910265802231746e-08,
+     "aspect": 607406.8065797844,
+     "world_coord_abs_max": 1.8163819313049316,
+     "object_coord_abs_max": 1.8163819313049316
+    },
+    {
+     "object": "lightsInterior__00__HeadlightChrome",
+     "moved": false,
+     "triangle_global": 597931,
+     "piece": 997617,
+     "piece_vertex": 2,
+     "excess_frozen": 6.851582634581632e-10,
+     "bary_frozen": [
+      -6.851582634581632e-10,
+      0.09180528360006059,
+      0.9081947170850977
+     ],
+     "excess_vs_exact_float64_posed": 6.851582634581632e-10,
+     "excess_vs_object_frame_T0": 6.851582634581632e-10,
+     "bary_object_frame_T0": [
+      -6.851582634581632e-10,
+      0.09180528360006059,
+      0.9081947170850977
+     ],
+     "plane_dist_frozen_m": 3.122502256758253e-17,
+     "displacement_m": 0.0,
+     "vertex_rounding_m": 0.0,
+     "edges_m": [
+      5.960464477539063e-08,
+      0.03589934905033844,
+      0.03589935676971292
+     ],
+     "area_m2": 1.060873703190755e-09,
+     "height_min_m": 5.910265802231746e-08,
+     "aspect": 607406.8065797844,
+     "world_coord_abs_max": 1.8163819313049316,
+     "object_coord_abs_max": 1.8163819313049316
+    }
+   ],
+   "excess_gt_1e-5_on_moved": 0,
+   "excess_gt_1e-5_on_stationary": 4,
+   "violators_reference": {
+    "bary_excess_max_vs_exact_float64_posed": 1.1018069634200089e-05,
+    "bary_excess_max_vs_object_frame_T0": 1.1018069634200089e-05,
+    "displacement_max_m_from_float32_posed_triangle": 0.0,
+    "displacement_over_vertex_rounding_max_moved": 0.0
+   }
+  },
+  "csa_reference": {
+   "records": 93836,
+   "canon_disagree": 0,
+   "canon_disagree_in_margin": 0,
+   "npass_disagree": 0,
+   "npass_disagree_in_margin": 0,
+   "resid_disagree": 0,
+   "resid_disagree_in_margin": 0,
+   "address_checked": 93722,
+   "address_disagree": 0,
+   "ties": 93722,
+   "residual": 0,
+   "canon_disagree_outside_margin": 0,
+   "npass_disagree_outside_margin": 0,
+   "resid_disagree_outside_margin": 0
+  }
+ },
+ "edits": [
+  {
+   "id": "wheel_lift",
+   "movers": [
+    "Cube__02__Material",
+    "TireBolts__00__ChromeMatte",
+    "TireRim__00__ChromeMatte",
+    "TireRoundel__00__BMWBlack",
+    "TireRoundel__00__BMWBlue",
+    "TireRoundel__00__BMWSilver",
+    "TireRoundel__00__BMWWhite",
+    "TireRubber__00__TireRubber",
+    "brakeAssembly__02__Brake"
+   ],
+   "steps": [
+    {
+     "step": 0,
+     "op": {
+      "op": "translate",
+      "d": [
+       0,
+       0.05,
+       0
+      ],
+      "moduleE": true
+     },
+     "coincidence": {
+      "pairs_incremental": 7544,
+      "pairs_full": 7544,
+      "incremental_equals_full": true,
+      "MAXP": 4,
+      "MAXC": 32
+     },
+     "pairs_hash": "c05dd856f5a9147862d7d3807a923aa80b8daf40426091168965465f1909b6d1",
+     "pose_is_identity": false,
+     "pose_max_dev_from_identity": 0.05,
+     "identity": {
+      "N": 19882,
+      "N_T0": 19882,
+      "ids_equal": true,
+      "area_identical": true,
+      "frame_transport_err_max": 0.0,
+      "posed_plane_dist_max_m": 1.788131228798299e-08,
+      "posed_bary_excess_max": 0.0007071392165757678
+     },
+     "correspondence": {
+      "vertices": 3501963,
+      "exact_evaluated": 217037,
+      "fail_exact": 0,
+      "fail_renderer": 0,
+      "max_ratio_exact": 0.021626427045244784,
+      "max_ratio_renderer": 0.9999985958402106,
+      "max_dist_exact_m": 3.687960152986668e-15,
+      "max_dist_renderer_m": 1.788139347702611e-08,
+      "max_vertex_rounding_m": 1.788139347702611e-08,
+      "float64_screen_fail_exact": 41,
+      "float64_screen_fail_renderer": 41,
+      "worst": []
+     },
+     "correspondence_original_attrib": {
+      "bary_excess_max_frozen": 0.0007071392165757678,
+      "pieces_vertices": 3501963,
+      "excess_gt_1e-5": 4707,
+      "top": [
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201553,
+        "piece": 443914,
+        "piece_vertex": 0,
+        "excess_frozen": 0.0007071392165757678,
+        "bary_frozen": [
+         1.0005142768662278,
+         -0.0007071392165757678,
+         0.0001928623503480789
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 2.2404033290239418e-09,
+        "displacement_m": 1.788139347702611e-08,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.0018775574727805159,
+         0.004925860861271142,
+         0.006803364391405351
+        ],
+        "area_m2": 4.119525875958594e-08,
+        "height_min_m": 1.2110260862001648e-05,
+        "aspect": 561.7851232876625,
+        "world_coord_abs_max": 2.266005039215088,
+        "object_coord_abs_max": 2.266005039215088
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201252,
+        "piece": 442804,
+        "piece_vertex": 0,
+        "excess_frozen": 0.0007052673739978913,
+        "bary_frozen": [
+         1.0001923446541532,
+         -0.0007052673739978913,
+         0.0005129227198445054
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 2.3018828233386946e-09,
+        "displacement_m": 8.844741918802619e-09,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.004925886727380675,
+         0.0018775359874396143,
+         0.006803368749681221
+        ],
+        "area_m2": 4.1203732057435355e-08,
+        "height_min_m": 1.2112744016518581e-05,
+        "aspect": 561.6703151988703,
+        "world_coord_abs_max": 2.266169786453247,
+        "object_coord_abs_max": 2.266169786453247
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203363,
+        "piece": 440421,
+        "piece_vertex": 0,
+        "excess_frozen": 0.0004621875069607704,
+        "bary_frozen": [
+         1.0002383962812529,
+         0.00022379122570776656,
+         -0.0004621875069607704
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 1.5160258062508793e-09,
+        "displacement_m": 1.492704861517659e-08,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.00021292613104073656,
+         0.00013499379970707728,
+         8.788886271306053e-05
+        ],
+        "area_m2": 3.41959501629501e-09,
+        "height_min_m": 3.21200126971807e-05,
+        "aspect": 6.629079915009682,
+        "world_coord_abs_max": 2.2442374229431152,
+        "object_coord_abs_max": 2.2442374229431152
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203372,
+        "piece": 439862,
+        "piece_vertex": 0,
+        "excess_frozen": 0.0004255534695945162,
+        "bary_frozen": [
+         1.0002174347088981,
+         -0.0004255534695945162,
+         0.00020811876069633332
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 6.572047849624207e-09,
+        "displacement_m": 1.51528225545145e-08,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         8.789739656182129e-05,
+         0.00013498930919080817,
+         0.00021294473421871844
+        ],
+        "area_m2": 3.4175451056445483e-09,
+        "height_min_m": 3.209795366091881e-05,
+        "aspect": 6.63421526706207,
+        "world_coord_abs_max": 2.243839740753174,
+        "object_coord_abs_max": 2.243839740753174
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201233,
+        "piece": 442785,
+        "piece_vertex": 2,
+        "excess_frozen": 0.0003645187447791524,
+        "bary_frozen": [
+         0.00026127894980199073,
+         -0.0003645187447791524,
+         1.0001032397949772
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 2.2725481224486824e-09,
+        "displacement_m": 1.788139347702611e-08,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.00236047169506358,
+         0.006124797347855056,
+         0.008485111949330222
+        ],
+        "area_m2": 9.815903504539061e-08,
+        "height_min_m": 2.3136768408374117e-05,
+        "aspect": 366.737125927194,
+        "world_coord_abs_max": 2.269291877746582,
+        "object_coord_abs_max": 2.269291877746582
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201534,
+        "piece": 443895,
+        "piece_vertex": 2,
+        "excess_frozen": 0.00036293042965430445,
+        "bary_frozen": [
+         0.00010280166517984135,
+         -0.00036293042965430445,
+         1.0002601287644746
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 2.2327892017920403e-09,
+        "displacement_m": 8.733619028410982e-09,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.006124771288797656,
+         0.0023605941005609846,
+         0.008485206562526987
+        ],
+        "area_m2": 9.87019325717906e-08,
+        "height_min_m": 2.3264473727177264e-05,
+        "aspect": 364.7280682998935,
+        "world_coord_abs_max": 2.269127130508423,
+        "object_coord_abs_max": 2.269127130508423
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201534,
+        "piece": 443895,
+        "piece_vertex": 0,
+        "excess_frozen": 0.00036293042841972436,
+        "bary_frozen": [
+         1.000102801656012,
+         -0.00036293042841972436,
+         0.0002601287724075009
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 2.2327892018444335e-09,
+        "displacement_m": 1.788139347702611e-08,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.006124771288797656,
+         0.0023605941005609846,
+         0.008485206562526987
+        ],
+        "area_m2": 9.87019325717906e-08,
+        "height_min_m": 2.3264473727177264e-05,
+        "aspect": 364.7280682998935,
+        "world_coord_abs_max": 2.269127130508423,
+        "object_coord_abs_max": 2.269127130508423
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203373,
+        "piece": 439863,
+        "piece_vertex": 0,
+        "excess_frozen": 0.00035552902604417907,
+        "bary_frozen": [
+         0.9999375560064234,
+         -0.00035552902604417907,
+         0.0004179730196207508
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 3.6765937972233242e-09,
+        "displacement_m": 1.3386742437250115e-08,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.00021294473421871844,
+         3.632833421099975e-05,
+         0.00020685099819069691
+        ],
+        "area_m2": 3.744499318399181e-09,
+        "height_min_m": 3.516874302750454e-05,
+        "aspect": 6.054942994470403,
+        "world_coord_abs_max": 2.243839740753174,
+        "object_coord_abs_max": 2.243839740753174
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203253,
+        "piece": 443408,
+        "piece_vertex": 0,
+        "excess_frozen": 0.0003498008527808848,
+        "bary_frozen": [
+         1.000111871552551,
+         -0.0003498008527808848,
+         0.00023792930022995942
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 5.140949394139621e-09,
+        "displacement_m": 1.1920928966180355e-08,
+        "vertex_rounding_m": 1.1920928966180355e-08,
+        "edges_m": [
+         8.006244008970024e-05,
+         3.6301442976845625e-05,
+         9.590834183563872e-05
+        ],
+        "area_m2": 1.4059138870130648e-09,
+        "height_min_m": 2.931786453825728e-05,
+        "aspect": 3.2713276818127945,
+        "world_coord_abs_max": 2.2366673946380615,
+        "object_coord_abs_max": 2.2366673946380615
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203253,
+        "piece": 443408,
+        "piece_vertex": 2,
+        "excess_frozen": 0.00034980085278031245,
+        "bary_frozen": [
+         0.00011187155255099057,
+         -0.00034980085278031245,
+         1.0002379293002293
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 5.14094939413836e-09,
+        "displacement_m": 1.147182969965399e-08,
+        "vertex_rounding_m": 1.1920928966180355e-08,
+        "edges_m": [
+         8.006244008970024e-05,
+         3.6301442976845625e-05,
+         9.590834183563872e-05
+        ],
+        "area_m2": 1.4059138870130648e-09,
+        "height_min_m": 2.931786453825728e-05,
+        "aspect": 3.2713276818127945,
+        "world_coord_abs_max": 2.2366673946380615,
+        "object_coord_abs_max": 2.2366673946380615
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201553,
+        "piece": 443914,
+        "piece_vertex": 2,
+        "excess_frozen": 0.00034285124911448417,
+        "bary_frozen": [
+         -0.00034285124911448417,
+         0.0004714261454481233,
+         0.9998714251036663
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 1.4936022100652153e-09,
+        "displacement_m": 1.1920928910669204e-08,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.0018775574727805159,
+         0.004925860861271142,
+         0.006803364391405351
+        ],
+        "area_m2": 4.119525875958594e-08,
+        "height_min_m": 1.2110260862001648e-05,
+        "aspect": 561.7851232876625,
+        "world_coord_abs_max": 2.266005039215088,
+        "object_coord_abs_max": 2.266005039215088
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201553,
+        "piece": 443914,
+        "piece_vertex": 1,
+        "excess_frozen": 0.0003428512424391169,
+        "bary_frozen": [
+         -0.0003428512424391169,
+         1.0004714261416336,
+         -0.00012857489919452936
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 1.4936022100652153e-09,
+        "displacement_m": 5.921134418716171e-09,
+        "vertex_rounding_m": 1.788139347702611e-08,
+        "edges_m": [
+         0.0018775574727805159,
+         0.004925860861271142,
+         0.006803364391405351
+        ],
+        "area_m2": 4.119525875958594e-08,
+        "height_min_m": 1.2110260862001648e-05,
+        "aspect": 561.7851232876625,
+        "world_coord_abs_max": 2.266005039215088,
+        "object_coord_abs_max": 2.266005039215088
+       }
+      ],
+      "excess_gt_1e-5_on_moved": 4703,
+      "excess_gt_1e-5_on_stationary": 4,
+      "violators_reference": {
+       "bary_excess_max_vs_exact_float64_posed": 1.1018069634200089e-05,
+       "bary_excess_max_vs_object_frame_T0": 1.1018069634200089e-05,
+       "displacement_max_m_from_float32_posed_triangle": 1.788139347702611e-08,
+       "displacement_over_vertex_rounding_max_moved": 1.0
+      }
+     },
+     "lookup_H": {
+      "rays": 262144,
+      "hits": 192783,
+      "agree": 1.0,
+      "disagree": 0,
+      "gpu_minus1": 0.16483299876026414
+     },
+     "lookup_Q": {
+      "rays": 262144,
+      "hits": 192783,
+      "explicit_vs_historical_disagree": 0,
+      "explicit_vs_cpu_disagree": 0,
+      "agree": 1.0
+     },
+     "B0": {
+      "N_T0": 19882,
+      "N_T1": 19900,
+      "mover_patches_T0": 539,
+      "mover_patches_T1": 557,
+      "stationary_patches": 19343,
+      "stationary_id_shift": 9379,
+      "stationary_unmatched": 0
+     },
+     "repeat": {
+      "H": true,
+      "Q": true
+     },
+     "Q_flags": {
+      "coincident": 93836,
+      "canon_differs": 85536,
+      "residual": 0,
+      "tie": 93722
+     },
+     "csa_reference": {
+      "records": 93836,
+      "canon_disagree": 0,
+      "canon_disagree_in_margin": 0,
+      "npass_disagree": 0,
+      "npass_disagree_in_margin": 0,
+      "resid_disagree": 0,
+      "resid_disagree_in_margin": 0,
+      "address_checked": 93722,
+      "address_disagree": 0,
+      "ties": 93722,
+      "residual": 0,
+      "canon_disagree_outside_margin": 0,
+      "npass_disagree_outside_margin": 0,
+      "resid_disagree_outside_margin": 0
+     },
+     "hash_H": "dec2bcf69970d09ca72fa8135f317e3d19c47f2ecb13b013caae3b92abfcc616",
+     "hash_Q": "69992a4b7d89e24692bc064bebacceb3243ada07069b975c3d9698b6521ada52",
+     "wl129_frozen_relation_H": {
+      "records": 10179584,
+      "changed": 53505,
+      "changed_frac": 0.005256108697565637,
+      "changed_by_T0_class": {
+       "sender_on_mover": 32163,
+       "T0_receiver_on_mover": 17862,
+       "T0_stationary_stationary_or_miss": 3480
+      },
+      "stationary_sender_changed_to_mover": 3374,
+      "invalidated": 334413,
+      "invalidated_frac": 0.03285134245171512,
+      "invalidated_stationary_stationary_T0": 25599,
+      "coverage": 0.9999439304737875,
+      "uncovered": 3
+     },
+     "H": {
+      "consecutive": {
+       "legit": {
+        "records": 10179584,
+        "changed": 53505,
+        "invalidated": 334413,
+        "covered": 53502,
+        "uncovered": 3,
+        "coverage": 0.9999439304737875,
+        "invalidated_frac": 0.03285134245171512,
+        "invalidated_unchanged": 280911,
+        "changed_frac": 0.005256108697565637
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192666
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 53505,
+        "invalidated": 334413,
+        "covered": 53502,
+        "uncovered": 3,
+        "coverage": 0.9999439304737875,
+        "invalidated_frac": 0.03285134245171512,
+        "invalidated_unchanged": 280911,
+        "changed_frac": 0.005256108697565637
+       },
+       "selectivity_changed_over_invalidated": 0.15998779951736325,
+       "partial_s": 0.06892153434455395,
+       "reconstruction_vs_full": {
+        "record_exact": false,
+        "hit_equal": false,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 3,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0016360377667689052,
+        "operator_equal": false,
+        "operator_rel_l1": 5.074866680547779e-07
+       },
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 10179584,
+        "changed": 53505,
+        "invalidated": 334413,
+        "covered": 53502,
+        "uncovered": 3,
+        "coverage": 0.9999439304737875,
+        "invalidated_frac": 0.03285134245171512,
+        "invalidated_unchanged": 280911,
+        "changed_frac": 0.005256108697565637
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192666
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 53505,
+        "invalidated": 334413,
+        "covered": 53502,
+        "uncovered": 3,
+        "coverage": 0.9999439304737875,
+        "invalidated_frac": 0.03285134245171512,
+        "invalidated_unchanged": 280911,
+        "changed_frac": 0.005256108697565637
+       },
+       "selectivity_changed_over_invalidated": 0.15998779951736325,
+       "partial_s": 0.08874764665961266,
+       "reconstruction_vs_full": {
+        "record_exact": false,
+        "hit_equal": false,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 3,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0016360377667689052,
+        "operator_equal": false,
+        "operator_rel_l1": 5.074866680547779e-07
+       },
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 53505,
+       "unexplained": 3,
+       "dependency_set": 334413,
+       "class": {
+        "hit_vs_miss": 0,
+        "same_primitive": 0,
+        "coincident_pair": 3,
+        "other": 0
+       },
+       "same_endpoint": 3,
+       "endpoint_maxabs": 0.0
+      },
+      "stability_vs_T0": {
+       "changed": 53505,
+       "unexplained": 3,
+       "dependency_set": 334413,
+       "class": {
+        "hit_vs_miss": 0,
+        "same_primitive": 0,
+        "coincident_pair": 3,
+        "other": 0
+       },
+       "same_endpoint": 3,
+       "endpoint_maxabs": 0.0
+      }
+     },
+     "Q": {
+      "consecutive": {
+       "legit": {
+        "records": 10179584,
+        "changed": 53442,
+        "invalidated": 334413,
+        "covered": 53442,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03285134245171512,
+        "invalidated_unchanged": 280971,
+        "changed_frac": 0.005249919839553365
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192882,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 53442,
+        "invalidated": 334413,
+        "covered": 53442,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03285134245171512,
+        "invalidated_unchanged": 280971,
+        "changed_frac": 0.005249919839553365
+       },
+       "selectivity_changed_over_invalidated": 0.15980838065505826,
+       "partial_s": 0.11754105985164642,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 10179584,
+        "changed": 53442,
+        "invalidated": 334413,
+        "covered": 53442,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03285134245171512,
+        "invalidated_unchanged": 280971,
+        "changed_frac": 0.005249919839553365
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192882,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 53442,
+        "invalidated": 334413,
+        "covered": 53442,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03285134245171512,
+        "invalidated_unchanged": 280971,
+        "changed_frac": 0.005249919839553365
+       },
+       "selectivity_changed_over_invalidated": 0.15980838065505826,
+       "partial_s": 0.11539276875555515,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 53442,
+       "unexplained": 0,
+       "dependency_set": 334413,
+       "residual_outside_dependency_full": 0
+      },
+      "stability_vs_T0": {
+       "changed": 53442,
+       "unexplained": 0,
+       "dependency_set": 334413,
+       "residual_outside_dependency_full": 0
+      }
+     },
+     "timing_s": {
+      "detect_incremental": 12.107855523005128,
+      "detect_full": 41.227075377479196,
+      "H_full": 0.3037311714142561,
+      "Q_full": 1.0055696927011013,
+      "csa_reference": 1.6049022544175386
+     }
+    },
+    {
+     "step": 1,
+     "op": {
+      "op": "translate",
+      "d": [
+       0,
+       0.1,
+       0
+      ]
+     },
+     "coincidence": {
+      "pairs_incremental": 7544,
+      "pairs_full": 7544,
+      "incremental_equals_full": true,
+      "MAXP": 4,
+      "MAXC": 32
+     },
+     "pairs_hash": "c05dd856f5a9147862d7d3807a923aa80b8daf40426091168965465f1909b6d1",
+     "pose_is_identity": false,
+     "pose_max_dev_from_identity": 0.15000000000000002,
+     "identity": {
+      "N": 19882,
+      "N_T0": 19882,
+      "ids_equal": true,
+      "area_identical": true,
+      "frame_transport_err_max": 0.0,
+      "posed_plane_dist_max_m": 3.5728595924270495e-08,
+      "posed_bary_excess_max": 0.0009413485166508495
+     },
+     "correspondence": {
+      "vertices": 3501963,
+      "exact_evaluated": 216821,
+      "fail_exact": 0,
+      "fail_renderer": 0,
+      "max_ratio_exact": 0.021626427045244784,
+      "max_ratio_renderer": 0.9999992047518254,
+      "max_dist_exact_m": 3.687960152986668e-15,
+      "max_dist_renderer_m": 3.576278695405222e-08,
+      "max_vertex_rounding_m": 3.576278695405222e-08,
+      "float64_screen_fail_exact": 41,
+      "float64_screen_fail_renderer": 41,
+      "worst": []
+     },
+     "correspondence_original_attrib": {
+      "bary_excess_max_frozen": 0.0009413485166508495,
+      "pieces_vertices": 3501963,
+      "excess_gt_1e-5": 5924,
+      "top": [
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201553,
+        "piece": 443914,
+        "piece_vertex": 2,
+        "excess_frozen": 0.0009413485166508495,
+        "bary_frozen": [
+         0.0006846084971674493,
+         -0.0009413485166508495,
+         1.0002567400194835
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 2.9820920670439906e-09,
+        "displacement_m": 1.1792965810864206e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         0.0018775574727805159,
+         0.004925860861271142,
+         0.006803364391405351
+        ],
+        "area_m2": 4.119525875958594e-08,
+        "height_min_m": 1.2110260862001648e-05,
+        "aspect": 561.7851232876625,
+        "world_coord_abs_max": 2.266005039215088,
+        "object_coord_abs_max": 2.266005039215088
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201252,
+        "piece": 442804,
+        "piece_vertex": 2,
+        "excess_frozen": 0.0009397982193917085,
+        "bary_frozen": [
+         0.00025630742397808604,
+         -0.0009397982193917085,
+         1.0006834907954136
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 3.06721050763307e-09,
+        "displacement_m": 2.384185793236071e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         0.004925886727380675,
+         0.0018775359874396143,
+         0.006803368749681221
+        ],
+        "area_m2": 4.1203732057435355e-08,
+        "height_min_m": 1.2112744016518581e-05,
+        "aspect": 561.6703151988703,
+        "world_coord_abs_max": 2.266169786453247,
+        "object_coord_abs_max": 2.266169786453247
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203233,
+        "piece": 443405,
+        "piece_vertex": 2,
+        "excess_frozen": 0.0006980776867268858,
+        "bary_frozen": [
+         0.00022380357330531453,
+         -0.0006980776867268858,
+         1.0004742741134216
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 1.0330624150851328e-08,
+        "displacement_m": 2.29426703036294e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         8.006244008970024e-05,
+         3.6363962859099124e-05,
+         9.596614360069142e-05
+        ],
+        "area_m2": 1.4080723498337956e-09,
+        "height_min_m": 2.934518981387204e-05,
+        "aspect": 3.270251247627861,
+        "world_coord_abs_max": 2.2442548274993896,
+        "object_coord_abs_max": 2.2442548274993896
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203233,
+        "piece": 443405,
+        "piece_vertex": 0,
+        "excess_frozen": 0.0006980776867264277,
+        "bary_frozen": [
+         1.0002238035733049,
+         -0.0006980776867264277,
+         0.00047427411342167906
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 1.0330624150848365e-08,
+        "displacement_m": 2.384185793236071e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         8.006244008970024e-05,
+         3.6363962859099124e-05,
+         9.596614360069142e-05
+        ],
+        "area_m2": 1.4080723498337956e-09,
+        "height_min_m": 2.934518981387204e-05,
+        "aspect": 3.270251247627861,
+        "world_coord_abs_max": 2.2442548274993896,
+        "object_coord_abs_max": 2.2442548274993896
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203238,
+        "piece": 443406,
+        "piece_vertex": 1,
+        "excess_frozen": 0.0006736947381293023,
+        "bary_frozen": [
+         0.00015310315801055682,
+         1.0005205915801187,
+         -0.0006736947381293023
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 1.3331813384695723e-08,
+        "displacement_m": 2.384036965497594e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         9.60209182942851e-05,
+         3.632833421099975e-05,
+         8.01563475686521e-05
+        ],
+        "area_m2": 1.4084883636412469e-09,
+        "height_min_m": 2.933711505079568e-05,
+        "aspect": 3.273018431704341,
+        "world_coord_abs_max": 2.2439141273498535,
+        "object_coord_abs_max": 2.2439141273498535
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203238,
+        "piece": 443406,
+        "piece_vertex": 0,
+        "excess_frozen": 0.0006736947381282664,
+        "bary_frozen": [
+         1.000153103158009,
+         0.0005205915801191726,
+         -0.0006736947381282664
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 1.3331813384694788e-08,
+        "displacement_m": 2.384185793236071e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         9.60209182942851e-05,
+         3.632833421099975e-05,
+         8.01563475686521e-05
+        ],
+        "area_m2": 1.4084883636412469e-09,
+        "height_min_m": 2.933711505079568e-05,
+        "aspect": 3.273018431704341,
+        "world_coord_abs_max": 2.2439141273498535,
+        "object_coord_abs_max": 2.2439141273498535
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203363,
+        "piece": 440421,
+        "piece_vertex": 1,
+        "excess_frozen": 0.0006167062463171751,
+        "bary_frozen": [
+         0.0003180968801410804,
+         1.000298609366176,
+         -0.0006167062463171751
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 2.0228767411450586e-09,
+        "displacement_m": 2.384185793236071e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         0.00021292613104073656,
+         0.00013499379970707728,
+         8.788886271306053e-05
+        ],
+        "area_m2": 3.41959501629501e-09,
+        "height_min_m": 3.21200126971807e-05,
+        "aspect": 6.629079915009682,
+        "world_coord_abs_max": 2.2442374229431152,
+        "object_coord_abs_max": 2.2442374229431152
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203372,
+        "piece": 439862,
+        "piece_vertex": 2,
+        "excess_frozen": 0.0005671082256969087,
+        "bary_frozen": [
+         0.00028977773840432874,
+         -0.0005671082256969087,
+         1.0002773304872925
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 8.756383160966424e-09,
+        "displacement_m": 2.384185793236071e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         8.789739656182129e-05,
+         0.00013498930919080817,
+         0.00021294473421871844
+        ],
+        "area_m2": 3.4175451056445483e-09,
+        "height_min_m": 3.209795366091881e-05,
+        "aspect": 6.63421526706207,
+        "world_coord_abs_max": 2.243839740753174,
+        "object_coord_abs_max": 2.243839740753174
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203341,
+        "piece": 440399,
+        "piece_vertex": 1,
+        "excess_frozen": 0.0005578143179657635,
+        "bary_frozen": [
+         8.300954326679656e-05,
+         1.000474804774699,
+         -0.0005578143179657635
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 4.94020215397416e-09,
+        "displacement_m": 2.020246568904808e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         0.00021290989572858742,
+         3.6249818120996125e-05,
+         0.00020691862319622642
+        ],
+        "area_m2": 3.738337945549594e-09,
+        "height_min_m": 3.511661994626253e-05,
+        "aspect": 6.062938177261775,
+        "world_coord_abs_max": 2.237030267715454,
+        "object_coord_abs_max": 2.237030267715454
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203250,
+        "piece": 443407,
+        "piece_vertex": 2,
+        "excess_frozen": 0.0005228310458163223,
+        "bary_frozen": [
+         -0.00015317115742585763,
+         -0.0005228310458163223,
+         1.0006760022032422
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "plane_dist_frozen_m": 1.3290162510490704e-08,
+        "displacement_m": 2.384185793236071e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         9.5970923752437e-05,
+         3.6249818120996125e-05,
+         8.014700055867673e-05
+        ],
+        "area_m2": 1.4052175610627194e-09,
+        "height_min_m": 2.928423539378585e-05,
+        "aspect": 3.277221428591649,
+        "world_coord_abs_max": 2.2370121479034424,
+        "object_coord_abs_max": 2.2370121479034424
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 201233,
+        "piece": 442785,
+        "piece_vertex": 0,
+        "excess_frozen": 0.00048586971581193755,
+        "bary_frozen": [
+         1.0003482606915588,
+         -0.00048586971581193755,
+         0.00013760902425317314
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         1.0,
+         0.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 3.029021760418162e-09,
+        "displacement_m": 1.1644225903457607e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         0.00236047169506358,
+         0.006124797347855056,
+         0.008485111949330222
+        ],
+        "area_m2": 9.815903504539061e-08,
+        "height_min_m": 2.3136768408374117e-05,
+        "aspect": 366.737125927194,
+        "world_coord_abs_max": 2.269291877746582,
+        "object_coord_abs_max": 2.269291877746582
+       },
+       {
+        "object": "TireRoundel__00__BMWSilver",
+        "moved": true,
+        "triangle_global": 203253,
+        "piece": 443408,
+        "piece_vertex": 1,
+        "excess_frozen": 0.00047603449293383895,
+        "bary_frozen": [
+         -0.00022386393731813834,
+         1.000699898430252,
+         -0.00047603449293383895
+        ],
+        "excess_vs_exact_float64_posed": -0.0,
+        "excess_vs_object_frame_T0": -0.0,
+        "bary_object_frame_T0": [
+         0.0,
+         1.0,
+         0.0
+        ],
+        "plane_dist_frozen_m": 1.0288017651080108e-08,
+        "displacement_m": 2.384185793236071e-08,
+        "vertex_rounding_m": 2.384185793236071e-08,
+        "edges_m": [
+         8.006244008970024e-05,
+         3.6301442976845625e-05,
+         9.590834183563872e-05
+        ],
+        "area_m2": 1.4059138870130648e-09,
+        "height_min_m": 2.931786453825728e-05,
+        "aspect": 3.2713276818127945,
+        "world_coord_abs_max": 2.2366673946380615,
+        "object_coord_abs_max": 2.2366673946380615
+       }
+      ],
+      "excess_gt_1e-5_on_moved": 5920,
+      "excess_gt_1e-5_on_stationary": 4,
+      "violators_reference": {
+       "bary_excess_max_vs_exact_float64_posed": 1.1018069634200089e-05,
+       "bary_excess_max_vs_object_frame_T0": 1.1018069634200089e-05,
+       "displacement_max_m_from_float32_posed_triangle": 3.576278695405222e-08,
+       "displacement_over_vertex_rounding_max_moved": 1.0000000186264515
+      }
+     },
+     "lookup_H": {
+      "rays": 262144,
+      "hits": 192991,
+      "agree": 1.0,
+      "disagree": 0,
+      "gpu_minus1": 0.1664481763398293
+     },
+     "lookup_Q": {
+      "rays": 262144,
+      "hits": 192991,
+      "explicit_vs_historical_disagree": 0,
+      "explicit_vs_cpu_disagree": 0,
+      "agree": 1.0
+     },
+     "B0": {
+      "N_T0": 19882,
+      "N_T1": 19873,
+      "mover_patches_T0": 539,
+      "mover_patches_T1": 530,
+      "stationary_patches": 19343,
+      "stationary_id_shift": 9378,
+      "stationary_unmatched": 0
+     },
+     "repeat": {
+      "H": true,
+      "Q": true
+     },
+     "Q_flags": {
+      "coincident": 93836,
+      "canon_differs": 85570,
+      "residual": 0,
+      "tie": 93722
+     },
+     "csa_reference": {
+      "records": 93836,
+      "canon_disagree": 0,
+      "canon_disagree_in_margin": 0,
+      "npass_disagree": 0,
+      "npass_disagree_in_margin": 0,
+      "resid_disagree": 0,
+      "resid_disagree_in_margin": 0,
+      "address_checked": 93722,
+      "address_disagree": 0,
+      "ties": 93722,
+      "residual": 0,
+      "canon_disagree_outside_margin": 0,
+      "npass_disagree_outside_margin": 0,
+      "resid_disagree_outside_margin": 0
+     },
+     "hash_H": "9cd0b13128a18e6b9409e21bb68b55981608599a02195c68119a4dcdc12eab47",
+     "hash_Q": "eba5a673af0943d2e6a81ef7c34695d944a93cdfecd51afac5462d6d53468b72",
+     "wl129_frozen_relation_H": {
+      "records": 10179584,
+      "changed": 104735,
+      "changed_frac": 0.010288730855799216,
+      "changed_by_T0_class": {
+       "sender_on_mover": 65814,
+       "T0_receiver_on_mover": 28765,
+       "T0_stationary_stationary_or_miss": 10156
+      },
+      "stationary_sender_changed_to_mover": 7663,
+      "invalidated": 344758,
+      "invalidated_frac": 0.03386759223166683,
+      "invalidated_stationary_stationary_T0": 35944,
+      "coverage": 0.9999713562801356,
+      "uncovered": 3
+     },
+     "H": {
+      "consecutive": {
+       "legit": {
+        "records": 10179584,
+        "changed": 88990,
+        "invalidated": 342724,
+        "covered": 88987,
+        "uncovered": 3,
+        "coverage": 0.9999662883470053,
+        "invalidated_frac": 0.033667780530127756,
+        "invalidated_unchanged": 253737,
+        "changed_frac": 0.008742007531938437
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 194084
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 88990,
+        "invalidated": 342724,
+        "covered": 88987,
+        "uncovered": 3,
+        "coverage": 0.9999662883470053,
+        "invalidated_frac": 0.033667780530127756,
+        "invalidated_unchanged": 253737,
+        "changed_frac": 0.008742007531938437
+       },
+       "selectivity_changed_over_invalidated": 0.25964624595884733,
+       "partial_s": 0.06008299998939037,
+       "reconstruction_vs_full": {
+        "record_exact": false,
+        "hit_equal": false,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 3,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0016360377667689052,
+        "operator_equal": false,
+        "operator_rel_l1": 5.079987642220687e-07
+       },
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 10179584,
+        "changed": 104735,
+        "invalidated": 344758,
+        "covered": 104732,
+        "uncovered": 3,
+        "coverage": 0.9999713562801356,
+        "invalidated_frac": 0.03386759223166683,
+        "invalidated_unchanged": 240026,
+        "changed_frac": 0.010288730855799216
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192666
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 104735,
+        "invalidated": 344758,
+        "covered": 104732,
+        "uncovered": 3,
+        "coverage": 0.9999713562801356,
+        "invalidated_frac": 0.03386759223166683,
+        "invalidated_unchanged": 240026,
+        "changed_frac": 0.010288730855799216
+       },
+       "selectivity_changed_over_invalidated": 0.30378410363211295,
+       "partial_s": 0.08708086796104908,
+       "reconstruction_vs_full": {
+        "record_exact": false,
+        "hit_equal": false,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 3,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0016360377667689052,
+        "operator_equal": false,
+        "operator_rel_l1": 5.079987642220687e-07
+       },
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 88987,
+       "unexplained": 0,
+       "dependency_set": 342724
+      },
+      "stability_vs_T0": {
+       "changed": 104735,
+       "unexplained": 3,
+       "dependency_set": 344758,
+       "class": {
+        "hit_vs_miss": 0,
+        "same_primitive": 0,
+        "coincident_pair": 3,
+        "other": 0
+       },
+       "same_endpoint": 3,
+       "endpoint_maxabs": 0.0
+      }
+     },
+     "Q": {
+      "consecutive": {
+       "legit": {
+        "records": 10179584,
+        "changed": 88935,
+        "invalidated": 342724,
+        "covered": 88935,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.033667780530127756,
+        "invalidated_unchanged": 253789,
+        "changed_frac": 0.008736604560657881
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 194270,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 88935,
+        "invalidated": 342724,
+        "covered": 88935,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.033667780530127756,
+        "invalidated_unchanged": 253789,
+        "changed_frac": 0.008736604560657881
+       },
+       "selectivity_changed_over_invalidated": 0.2594945203720778,
+       "partial_s": 0.1164566595107317,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 10179584,
+        "changed": 104700,
+        "invalidated": 344758,
+        "covered": 104700,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03386759223166683,
+        "invalidated_unchanged": 240058,
+        "changed_frac": 0.010285292601347954
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192882,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 104700,
+        "invalidated": 344758,
+        "covered": 104700,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03386759223166683,
+        "invalidated_unchanged": 240058,
+        "changed_frac": 0.010285292601347954
+       },
+       "selectivity_changed_over_invalidated": 0.3036912849012931,
+       "partial_s": 0.11241391859948635,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 88935,
+       "unexplained": 0,
+       "dependency_set": 342724,
+       "residual_outside_dependency_full": 0
+      },
+      "stability_vs_T0": {
+       "changed": 104700,
+       "unexplained": 0,
+       "dependency_set": 344758,
+       "residual_outside_dependency_full": 0
+      }
+     },
+     "timing_s": {
+      "detect_incremental": 9.684790650382638,
+      "detect_full": 38.5658792424947,
+      "H_full": 0.30628734081983566,
+      "Q_full": 0.986830173060298,
+      "csa_reference": 1.57099705375731
+     }
+    },
+    {
+     "step": 2,
+     "op": {
+      "op": "translate",
+      "d": [
+       0,
+       -0.15,
+       0
+      ]
+     },
+     "coincidence": {
+      "pairs_incremental": 7544,
+      "pairs_full": 7544,
+      "incremental_equals_full": true,
+      "MAXP": 4,
+      "MAXC": 32
+     },
+     "pairs_hash": "c05dd856f5a9147862d7d3807a923aa80b8daf40426091168965465f1909b6d1",
+     "pose_is_identity": false,
+     "pose_max_dev_from_identity": 2.7755575615628914e-17,
+     "identity": {
+      "N": 19882,
+      "N_T0": 19882,
+      "ids_equal": true,
+      "area_identical": true,
+      "frame_transport_err_max": 0.0,
+      "posed_plane_dist_max_m": 1.4964158384644932e-15,
+      "posed_bary_excess_max": 1.1018069634200089e-05
+     },
+     "correspondence": {
+      "vertices": 3501963,
+      "exact_evaluated": 22211,
+      "fail_exact": 0,
+      "fail_renderer": 0,
+      "max_ratio_exact": 0.021626427045244784,
+      "max_ratio_renderer": 0.021626427045244784,
+      "max_dist_exact_m": 3.687960152986668e-15,
+      "max_dist_renderer_m": 3.687960152986668e-15,
+      "max_vertex_rounding_m": 2.7755575615628914e-17,
+      "float64_screen_fail_exact": 41,
+      "float64_screen_fail_renderer": 41,
+      "worst": []
+     },
+     "correspondence_original_attrib": {
+      "bary_excess_max_frozen": 1.1018069634200089e-05,
+      "pieces_vertices": 3501963,
+      "excess_gt_1e-5": 4,
+      "top": [
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597940,
+        "piece": 998928,
+        "piece_vertex": 2,
+        "excess_frozen": 1.1018069634200089e-05,
+        "bary_frozen": [
+         0.871529308065227,
+         -1.1018069634200089e-05,
+         0.12848171000440722
+        ],
+        "excess_vs_exact_float64_posed": 1.1018069634200089e-05,
+        "excess_vs_object_frame_T0": 1.1018069634200089e-05,
+        "bary_object_frame_T0": [
+         0.871529308065227,
+         -1.1018069634200089e-05,
+         0.12848171000440722
+        ],
+        "plane_dist_frozen_m": 7.849623728795052e-17,
+        "displacement_m": 0.0,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.03763136969275105,
+         5.960464477539063e-08,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597940,
+        "piece": 998876,
+        "piece_vertex": 2,
+        "excess_frozen": 1.1018069634200089e-05,
+        "bary_frozen": [
+         0.871529308065227,
+         -1.1018069634200089e-05,
+         0.12848171000440722
+        ],
+        "excess_vs_exact_float64_posed": 1.1018069634200089e-05,
+        "excess_vs_object_frame_T0": 1.1018069634200089e-05,
+        "bary_object_frame_T0": [
+         0.871529308065227,
+         -1.1018069634200089e-05,
+         0.12848171000440722
+        ],
+        "plane_dist_frozen_m": 7.849623728795052e-17,
+        "displacement_m": 0.0,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.03763136969275105,
+         5.960464477539063e-08,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597940,
+        "piece": 997474,
+        "piece_vertex": 2,
+        "excess_frozen": 1.1018069634200089e-05,
+        "bary_frozen": [
+         0.871529308065227,
+         -1.1018069634200089e-05,
+         0.12848171000440722
+        ],
+        "excess_vs_exact_float64_posed": 1.1018069634200089e-05,
+        "excess_vs_object_frame_T0": 1.1018069634200089e-05,
+        "bary_object_frame_T0": [
+         0.871529308065227,
+         -1.1018069634200089e-05,
+         0.12848171000440722
+        ],
+        "plane_dist_frozen_m": 7.849623728795052e-17,
+        "displacement_m": 0.0,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.03763136969275105,
+         5.960464477539063e-08,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597940,
+        "piece": 997422,
+        "piece_vertex": 2,
+        "excess_frozen": 1.1018069634200089e-05,
+        "bary_frozen": [
+         0.871529308065227,
+         -1.1018069634200089e-05,
+         0.12848171000440722
+        ],
+        "excess_vs_exact_float64_posed": 1.1018069634200089e-05,
+        "excess_vs_object_frame_T0": 1.1018069634200089e-05,
+        "bary_object_frame_T0": [
+         0.871529308065227,
+         -1.1018069634200089e-05,
+         0.12848171000440722
+        ],
+        "plane_dist_frozen_m": 7.849623728795052e-17,
+        "displacement_m": 0.0,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         0.03763136969275105,
+         5.960464477539063e-08,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597939,
+        "piece": 999073,
+        "piece_vertex": 2,
+        "excess_frozen": 1.1620279183333082e-09,
+        "bary_frozen": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+        "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+        "bary_object_frame_T0": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "plane_dist_frozen_m": 7.806255641895632e-17,
+        "displacement_m": 1.1102230246251565e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         5.960464477539063e-08,
+         0.03763136969275105,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597939,
+        "piece": 997619,
+        "piece_vertex": 2,
+        "excess_frozen": 1.1620279183333082e-09,
+        "bary_frozen": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+        "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+        "bary_object_frame_T0": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "plane_dist_frozen_m": 7.806255641895632e-17,
+        "displacement_m": 1.1102230246251565e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         5.960464477539063e-08,
+         0.03763136969275105,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597939,
+        "piece": 999074,
+        "piece_vertex": 1,
+        "excess_frozen": 1.1620279183333082e-09,
+        "bary_frozen": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+        "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+        "bary_object_frame_T0": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "plane_dist_frozen_m": 7.806255641895632e-17,
+        "displacement_m": 1.1102230246251565e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         5.960464477539063e-08,
+         0.03763136969275105,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597939,
+        "piece": 997620,
+        "piece_vertex": 1,
+        "excess_frozen": 1.1620279183333082e-09,
+        "bary_frozen": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+        "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+        "bary_object_frame_T0": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "plane_dist_frozen_m": 7.806255641895632e-17,
+        "displacement_m": 1.1102230246251565e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         5.960464477539063e-08,
+         0.03763136969275105,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597939,
+        "piece": 999057,
+        "piece_vertex": 0,
+        "excess_frozen": 1.1620279183333082e-09,
+        "bary_frozen": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+        "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+        "bary_object_frame_T0": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "plane_dist_frozen_m": 7.806255641895632e-17,
+        "displacement_m": 1.1102230246251565e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         5.960464477539063e-08,
+         0.03763136969275105,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597939,
+        "piece": 997603,
+        "piece_vertex": 0,
+        "excess_frozen": 1.1620279183333082e-09,
+        "bary_frozen": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "excess_vs_exact_float64_posed": 1.1620279183333082e-09,
+        "excess_vs_object_frame_T0": 1.1620279183333082e-09,
+        "bary_object_frame_T0": [
+         -1.1620279183333082e-09,
+         0.12848243614005259,
+         0.8715175650219753
+        ],
+        "plane_dist_frozen_m": 7.806255641895632e-17,
+        "displacement_m": 1.1102230246251565e-16,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         5.960464477539063e-08,
+         0.03763136969275105,
+         0.037631382334256454
+        ],
+        "area_m2": 1.0959885532936293e-09,
+        "height_min_m": 5.824864702330817e-08,
+        "aspect": 646047.3205360165,
+        "world_coord_abs_max": 1.8168108463287354,
+        "object_coord_abs_max": 1.8168108463287354
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597931,
+        "piece": 999071,
+        "piece_vertex": 2,
+        "excess_frozen": 6.851582634581632e-10,
+        "bary_frozen": [
+         -6.851582634581632e-10,
+         0.09180528360006059,
+         0.9081947170850977
+        ],
+        "excess_vs_exact_float64_posed": 6.851582634581632e-10,
+        "excess_vs_object_frame_T0": 6.851582634581632e-10,
+        "bary_object_frame_T0": [
+         -6.851582634581632e-10,
+         0.09180528360006059,
+         0.9081947170850977
+        ],
+        "plane_dist_frozen_m": 3.122502256758253e-17,
+        "displacement_m": 0.0,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         5.960464477539063e-08,
+         0.03589934905033844,
+         0.03589935676971292
+        ],
+        "area_m2": 1.060873703190755e-09,
+        "height_min_m": 5.910265802231746e-08,
+        "aspect": 607406.8065797844,
+        "world_coord_abs_max": 1.8163819313049316,
+        "object_coord_abs_max": 1.8163819313049316
+       },
+       {
+        "object": "lightsInterior__00__HeadlightChrome",
+        "moved": false,
+        "triangle_global": 597931,
+        "piece": 997617,
+        "piece_vertex": 2,
+        "excess_frozen": 6.851582634581632e-10,
+        "bary_frozen": [
+         -6.851582634581632e-10,
+         0.09180528360006059,
+         0.9081947170850977
+        ],
+        "excess_vs_exact_float64_posed": 6.851582634581632e-10,
+        "excess_vs_object_frame_T0": 6.851582634581632e-10,
+        "bary_object_frame_T0": [
+         -6.851582634581632e-10,
+         0.09180528360006059,
+         0.9081947170850977
+        ],
+        "plane_dist_frozen_m": 3.122502256758253e-17,
+        "displacement_m": 0.0,
+        "vertex_rounding_m": 0.0,
+        "edges_m": [
+         5.960464477539063e-08,
+         0.03589934905033844,
+         0.03589935676971292
+        ],
+        "area_m2": 1.060873703190755e-09,
+        "height_min_m": 5.910265802231746e-08,
+        "aspect": 607406.8065797844,
+        "world_coord_abs_max": 1.8163819313049316,
+        "object_coord_abs_max": 1.8163819313049316
+       }
+      ],
+      "excess_gt_1e-5_on_moved": 0,
+      "excess_gt_1e-5_on_stationary": 4,
+      "violators_reference": {
+       "bary_excess_max_vs_exact_float64_posed": 1.1018069634200089e-05,
+       "bary_excess_max_vs_object_frame_T0": 1.1018069634200089e-05,
+       "displacement_max_m_from_float32_posed_triangle": 0.0,
+       "displacement_over_vertex_rounding_max_moved": 0.0
+      }
+     },
+     "lookup_H": {
+      "rays": 262144,
+      "hits": 193047,
+      "agree": 1.0,
+      "disagree": 0,
+      "gpu_minus1": 0.1649598284355623
+     },
+     "lookup_Q": {
+      "rays": 262144,
+      "hits": 193047,
+      "explicit_vs_historical_disagree": 0,
+      "explicit_vs_cpu_disagree": 0,
+      "agree": 1.0
+     },
+     "B0": {
+      "N_T0": 19882,
+      "N_T1": 19882,
+      "mover_patches_T0": 539,
+      "mover_patches_T1": 539,
+      "stationary_patches": 19343,
+      "stationary_id_shift": 2505,
+      "stationary_unmatched": 0
+     },
+     "repeat": {
+      "H": true,
+      "Q": true
+     },
+     "Q_flags": {
+      "coincident": 93836,
+      "canon_differs": 85567,
+      "residual": 0,
+      "tie": 93722
+     },
+     "csa_reference": {
+      "records": 93836,
+      "canon_disagree": 0,
+      "canon_disagree_in_margin": 0,
+      "npass_disagree": 0,
+      "npass_disagree_in_margin": 0,
+      "resid_disagree": 0,
+      "resid_disagree_in_margin": 0,
+      "address_checked": 93722,
+      "address_disagree": 0,
+      "ties": 93722,
+      "residual": 0,
+      "canon_disagree_outside_margin": 0,
+      "npass_disagree_outside_margin": 0,
+      "resid_disagree_outside_margin": 0
+     },
+     "hash_H": "f9b2cbcd84134f87c4afcfa2d8eb46b972ecbca817596c02aa30e88d3882a288",
+     "hash_Q": "6243abbeed61139e5be5aea7c426afa2c1f3ee292d6b414d924ce57f7fbc8e4d",
+     "wl129_frozen_relation_H": {
+      "records": 10179584,
+      "changed": 0,
+      "changed_frac": 0.0,
+      "changed_by_T0_class": {
+       "sender_on_mover": 0,
+       "T0_receiver_on_mover": 0,
+       "T0_stationary_stationary_or_miss": 0
+      },
+      "stationary_sender_changed_to_mover": 0,
+      "invalidated": 329373,
+      "invalidated_frac": 0.032356233810733326,
+      "invalidated_stationary_stationary_T0": 20559,
+      "coverage": 1.0,
+      "uncovered": 0
+     },
+     "H": {
+      "consecutive": {
+       "legit": {
+        "records": 10179584,
+        "changed": 104732,
+        "invalidated": 344758,
+        "covered": 104732,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03386759223166683,
+        "invalidated_unchanged": 240026,
+        "changed_frac": 0.010288436148274821
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192878
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 104732,
+        "invalidated": 344758,
+        "covered": 104732,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03386759223166683,
+        "invalidated_unchanged": 240026,
+        "changed_frac": 0.010288436148274821
+       },
+       "selectivity_changed_over_invalidated": 0.30378410363211295,
+       "partial_s": 0.10464796796441078,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 10179584,
+        "changed": 0,
+        "invalidated": 329373,
+        "covered": 0,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.032356233810733326,
+        "invalidated_unchanged": 329373,
+        "changed_frac": 0.0
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192666
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 0,
+        "invalidated": 329373,
+        "covered": 0,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.032356233810733326,
+        "invalidated_unchanged": 329373,
+        "changed_frac": 0.0
+       },
+       "selectivity_changed_over_invalidated": 0.0,
+       "partial_s": 0.0863590519875288,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 104735,
+       "unexplained": 3,
+       "dependency_set": 344758,
+       "class": {
+        "hit_vs_miss": 0,
+        "same_primitive": 0,
+        "coincident_pair": 3,
+        "other": 0
+       },
+       "same_endpoint": 3,
+       "endpoint_maxabs": 0.0
+      },
+      "stability_vs_T0": {
+       "changed": 0,
+       "unexplained": 0,
+       "dependency_set": 329373
+      },
+      "end_vs_T0_descriptive": {
+       "record_exact": true,
+       "hit_equal": true,
+       "bin_on_hit_equal": true,
+       "seg_equal": true,
+       "records_diff": 0,
+       "seg_maxabs": 0.0,
+       "operator_maxabs": 0.0,
+       "operator_equal": true,
+       "operator_rel_l1": 0.0
+      }
+     },
+     "Q": {
+      "consecutive": {
+       "legit": {
+        "records": 10179584,
+        "changed": 104700,
+        "invalidated": 344758,
+        "covered": 104700,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03386759223166683,
+        "invalidated_unchanged": 240058,
+        "changed_frac": 0.010285292601347954
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 193098,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 104700,
+        "invalidated": 344758,
+        "covered": 104700,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.03386759223166683,
+        "invalidated_unchanged": 240058,
+        "changed_frac": 0.010285292601347954
+       },
+       "selectivity_changed_over_invalidated": 0.3036912849012931,
+       "partial_s": 0.12232192605733871,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "T0": {
+       "legit": {
+        "records": 10179584,
+        "changed": 0,
+        "invalidated": 329373,
+        "covered": 0,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.032356233810733326,
+        "invalidated_unchanged": 329373,
+        "changed_frac": 0.0
+       },
+       "legit_parts": {
+        "sender_on_mover": 275968,
+        "prev_receiver_on_mover": 192882,
+        "residual_flagged": 0,
+        "residual_only": 0
+       },
+       "frozen_reference": {
+        "records": 10179584,
+        "changed": 0,
+        "invalidated": 329373,
+        "covered": 0,
+        "uncovered": 0,
+        "coverage": 1.0,
+        "invalidated_frac": 0.032356233810733326,
+        "invalidated_unchanged": 329373,
+        "changed_frac": 0.0
+       },
+       "selectivity_changed_over_invalidated": 0.0,
+       "partial_s": 0.11106420122087002,
+       "reconstruction_vs_full": {
+        "record_exact": true,
+        "hit_equal": true,
+        "bin_on_hit_equal": true,
+        "seg_equal": true,
+        "records_diff": 0,
+        "seg_maxabs": 0.0,
+        "operator_maxabs": 0.0,
+        "operator_equal": true,
+        "operator_rel_l1": 0.0
+       },
+       "residual_full_not_invalidated": 0,
+       "reconstruction_residual_flag_equal": true,
+       "fallback_full_invalidation": false
+      },
+      "stability_vs_prev_full": {
+       "changed": 104700,
+       "unexplained": 0,
+       "dependency_set": 344758,
+       "residual_outside_dependency_full": 0
+      },
+      "stability_vs_T0": {
+       "changed": 0,
+       "unexplained": 0,
+       "dependency_set": 329373,
+       "residual_outside_dependency_full": 0
+      },
+      "end_vs_T0_descriptive": {
+       "record_exact": true,
+       "hit_equal": true,
+       "bin_on_hit_equal": true,
+       "seg_equal": true,
+       "records_diff": 0,
+       "seg_maxabs": 0.0,
+       "operator_maxabs": 0.0,
+       "operator_equal": true,
+       "operator_rel_l1": 0.0
+      }
+     },
+     "timing_s": {
+      "detect_incremental": 9.347017757594585,
+      "detect_full": 36.46228069998324,
+      "H_full": 0.29507642053067684,
+      "Q_full": 0.9356122873723507,
+      "csa_reference": 1.6099481768906116
+     }
+    }
+   ]
+  }
+ ],
+ "final_T0": {
+  "H_equal_T0": true,
+  "Q_equal_T0": true,
+  "Q_all_flag_bits_equal_T0": true,
+  "hash_H": "f9b2cbcd84134f87c4afcfa2d8eb46b972ecbca817596c02aa30e88d3882a288",
+  "hash_Q": "6243abbeed61139e5be5aea7c426afa2c1f3ee292d6b414d924ce57f7fbc8e4d"
+ },
+ "timing_s": {
+  "load": 2.2290157228708267,
+  "roundtrip": 85.04898272641003,
+  "detect_T0": 43.09947694838047,
+  "H_full_T0_first": 0.3984676282852888,
+  "Q_full_T0_first": 0.9612986911088228,
+  "Q_full_T0": 0.9080600962042809,
+  "csa_reference_T0": 1.5778021812438965
+ },
+ "finished": "2026-12-14T01:50:52"
+}

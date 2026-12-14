@@ -1,0 +1,222 @@
+{
+ "H1": {
+  "case": "H1",
+  "delta_m": 9.5367431640625e-07,
+  "scene_diag_m": 6.22575292668199,
+  "seconds": 0.25059777311980724,
+  "pairs": 38,
+  "triangles_in_pairs": 28,
+  "triangles_total": 178,
+  "area_in_pairs_m2": 16.249999999999993,
+  "area_total_m2": 76.79759852812148,
+  "object_pairs": {
+   "floor | stool | opposite": [
+    14,
+    0.15999999284744248
+   ],
+   "floor | pillar | opposite": [
+    24,
+    0.0900000071525575
+   ]
+  }
+ },
+ "H2": {
+  "case": "H2",
+  "delta_m": 9.5367431640625e-07,
+  "scene_diag_m": 6.22575292668199,
+  "seconds": 0.6140227187424898,
+  "pairs": 26,
+  "triangles_in_pairs": 20,
+  "triangles_total": 338,
+  "area_in_pairs_m2": 16.959999974966053,
+  "area_total_m2": 79.01999841278726,
+  "object_pairs": {
+   "floor | slab | opposite": [
+    26,
+    0.9599999749660494
+   ]
+  }
+ },
+ "H3": {
+  "case": "H3",
+  "delta_m": 9.5367431640625e-07,
+  "scene_diag_m": 6.22575292668199,
+  "seconds": 0.3289025593549013,
+  "pairs": 0,
+  "triangles_in_pairs": 0,
+  "triangles_total": 126,
+  "area_in_pairs_m2": 0.0,
+  "area_total_m2": 78.15999844908713,
+  "object_pairs": {}
+ },
+ "lr3": {
+  "case": "lr3",
+  "delta_m": 1.9073486328125e-06,
+  "scene_diag_m": 9.602855128156099,
+  "seconds": 10.794096447527409,
+  "pairs": 91,
+  "triangles_in_pairs": 80,
+  "triangles_total": 507424,
+  "area_in_pairs_m2": 39.31837675875597,
+  "area_total_m2": 176.7658824935664,
+  "object_pairs": {
+   "WhitePaint_0001 | Walls | same": [
+    58,
+    0.8259661165698015
+   ],
+   "WhitePaint_0002 | Floor | same": [
+    11,
+    0.05308377633181112
+   ],
+   "WhitePaint_0004 | Floor | same": [
+    11,
+    0.050390947263508234
+   ],
+   "WhitePaint_0003 | Floor | same": [
+    11,
+    0.040445267244479055
+   ]
+  }
+ },
+ "bmw": {
+  "case": "bmw",
+  "delta_m": 3.814697265625e-06,
+  "scene_diag_m": 24.345506514445265,
+  "seconds": 39.013138657435775,
+  "pairs": 7544,
+  "triangles_in_pairs": 10112,
+  "triangles_total": 668904,
+  "area_in_pairs_m2": 3.0452597686119036,
+  "area_total_m2": 558.338474021146,
+  "object_pairs": {
+   "LowerIntake__01__MatteBlack | lowerIntake__01__MatteBlack | same": [
+    1408,
+    0.592670588620217
+   ],
+   "LowerIntake__00__MatteBlack | lowerIntake__00__MatteBlack | same": [
+    1408,
+    0.5926705332228972
+   ],
+   "lightsReflector__00__HeadlightChrome | lightsReflector__00__HeadlightChrome | opposite": [
+    2401,
+    0.16704090326833315
+   ],
+   "lightsReflector__01__HeadlightChrome | lightsReflector__01__HeadlightChrome | opposite": [
+    2022,
+    0.1670407499336406
+   ],
+   "RoundelFront__01__BMWBlue | RoundelFront__01__BMWWhite | opposite": [
+    16,
+    0.0004564586137778548
+   ],
+   "RoundelFront__00__BMWBlue | RoundelFront__00__BMWWhite | opposite": [
+    16,
+    0.00045644731696802
+   ],
+   "RoundelBack__01__BMWBlue | RoundelBack__01__BMWWhite | opposite": [
+    16,
+    0.00036972920564659617
+   ],
+   "RoundelBack__00__BMWBlue | RoundelBack__00__BMWWhite | opposite": [
+    16,
+    0.00036971768068237015
+   ],
+   "TireRoundel__00__BMWBlue | TireRoundel__00__BMWWhite | opposite": [
+    16,
+    0.00021363844712501967
+   ],
+   "TireRoundel__04__BMWBlue | TireRoundel__04__BMWWhite | opposite": [
+    16,
+    0.00021363707049992797
+   ],
+   "TireRoundel__03__BMWBlue | TireRoundel__03__BMWWhite | opposite": [
+    16,
+    0.00021363088132219515
+   ],
+   "TireRoundel__07__BMWBlue | TireRoundel__07__BMWWhite | opposite": [
+    16,
+    0.00021362651767642404
+   ],
+   "TireRoundel__02__BMWBlue | TireRoundel__02__BMWWhite | opposite": [
+    16,
+    0.00017084560804995347
+   ],
+   "TireRoundel__05__BMWBlue | TireRoundel__05__BMWWhite | opposite": [
+    16,
+    0.0001708445680392856
+   ],
+   "TireRoundel__01__BMWBlue | TireRoundel__01__BMWWhite | opposite": [
+    16,
+    0.0001708426808695318
+   ],
+   "TireRoundel__06__BMWBlue | TireRoundel__06__BMWWhite | opposite": [
+    16,
+    0.00017082022910974715
+   ],
+   "Interior__01__Interior | Interior__01__Interior | opposite": [
+    1,
+    5.590100231600559e-06
+   ],
+   "Interior__00__Interior | Interior__00__Interior | opposite": [
+    1,
+    5.5900552807797155e-06
+   ],
+   "lightsInterior__01__HeadlightChrome | lightsInterior__01__HeadlightChrome | opposite": [
+    32,
+    2.7190982798686036e-08
+   ],
+   "lightsInterior__00__HeadlightChrome | lightsInterior__00__HeadlightChrome | opposite": [
+    32,
+    2.719094791686638e-08
+   ],
+   "carShell__01__CarShellNew | carShell__01__CarShellNew | opposite": [
+    10,
+    6.50121911860424e-09
+   ],
+   "carShell__00__CarShellNew | carShell__00__CarShellNew | opposite": [
+    14,
+    2.7159759025119357e-09
+   ],
+   "RoundelFront__01__BMWBlue | RoundelFront__01__BMWWhite | same": [
+    3,
+    7.566640647382883e-10
+   ],
+   "RoundelFront__00__BMWBlue | RoundelFront__00__BMWWhite | same": [
+    2,
+    4.5674659822532437e-10
+   ],
+   "TireRoundel__07__BMWBlue | TireRoundel__07__BMWWhite | same": [
+    2,
+    2.6614355164156223e-10
+   ],
+   "carShell__00__CarShellNew | carShell__00__CarShellNew | same": [
+    4,
+    2.101172014157271e-10
+   ],
+   "RoundelBack__01__BMWBlue | RoundelBack__01__BMWWhite | same": [
+    2,
+    1.3390932807055833e-10
+   ],
+   "RoundelBack__00__BMWBlue | RoundelBack__00__BMWWhite | same": [
+    2,
+    8.315785646889617e-11
+   ],
+   "TireRoundel__01__BMWBlue | TireRoundel__01__BMWWhite | same": [
+    2,
+    6.072753411245913e-11
+   ],
+   "TireRoundel__02__BMWBlue | TireRoundel__02__BMWWhite | same": [
+    2,
+    4.554624732922008e-11
+   ],
+   "TireRoundel__06__BMWBlue | TireRoundel__06__BMWWhite | same": [
+    2,
+    3.107913926214678e-11
+   ],
+   "carShell__01__CarShellNew | carShell__01__CarShellNew | same": [
+    2,
+    4.884981308350689e-14
+   ]
+  }
+ }
+}

@@ -1,0 +1,199 @@
+{
+ "batch": "WL129A Persistent Spatial Carrier and Relation Addressing Qualification",
+ "results_mirror": "results\\cq129a",
+ "server_run_root": "LabServer69:~/rest_cq129a/results",
+ "protocol": "cq129a_v1",
+ "freeze_commit": "cb933bb0",
+ "copies": [
+  {
+   "file": "analysis.json",
+   "from": "primary\\analysis.json",
+   "sha256": "522599127c5aaf4287de1d2a2a2308ae8e20b490c12b1c3d1dc2d57dc6eab83b"
+  },
+  {
+   "file": "eval_bmw.json",
+   "from": "primary\\eval_bmw.json",
+   "sha256": "1558c4d377f22d16cb937551fac47d917569cbe92b7098df04755153acc24b42"
+  },
+  {
+   "file": "eval_lr3.json",
+   "from": "primary\\eval_lr3.json",
+   "sha256": "51e58b7a82f745236a715f8c07adc3ef6439b907f03d562826687edfe89a5c41"
+  },
+  {
+   "file": "eval_H1.json",
+   "from": "primary\\eval_H1.json",
+   "sha256": "efa4cc07e61defd898d4a6b16580211dc9ea9aea98cd6368ad14dbffd42fd37e"
+  },
+  {
+   "file": "eval_H2.json",
+   "from": "primary\\eval_H2.json",
+   "sha256": "329cbe2c226ad40ec1d7fa8173e8e5b88693f60bed67fb6d988020ca4952e852"
+  },
+  {
+   "file": "eval_H3.json",
+   "from": "primary\\eval_H3.json",
+   "sha256": "ae7ad83de8126684364eba964a4db072dc222f7c78fb5dfadb01052043a0b849"
+  },
+  {
+   "file": "eval_R1.json",
+   "from": "primary\\eval_R1.json",
+   "sha256": "ee7496dbaacbf0b5dc280a4e8d369e3679604c2f535942b64232c18808172c63"
+  },
+  {
+   "file": "repro_bmw_0.json",
+   "from": "primary\\repro_bmw_0.json",
+   "sha256": "8cc0806c97384082c42617b2ac20d2071b342566aebfd0fbd62d37688a272ac9"
+  },
+  {
+   "file": "repro_bmw_1.json",
+   "from": "primary\\repro_bmw_1.json",
+   "sha256": "66dce6bec8093eb68d29de834355fd0ebbcc80e8da09d5801c180e0bb06656ce"
+  },
+  {
+   "file": "repro_bmw_2.json",
+   "from": "primary\\repro_bmw_2.json",
+   "sha256": "8ea3c0c97f2d30a2f5b5ca3fb30e331f9501109ec58bd8058683452939e15ded"
+  },
+  {
+   "file": "repro_H1_0.json",
+   "from": "primary\\repro_H1_0.json",
+   "sha256": "b89b41caad778a83f35216fab35cf8fd0ef3de011b061ce56a98555a155bacc6"
+  },
+  {
+   "file": "repro_H1_1.json",
+   "from": "primary\\repro_H1_1.json",
+   "sha256": "d50d51bd3187750459f18e797b65737cff49672ffa7f203574019ddfd9e8d602"
+  },
+  {
+   "file": "repro_H1_2.json",
+   "from": "primary\\repro_H1_2.json",
+   "sha256": "1ed191b429db41478dbef4e85c3a44f4c181efc581884fc7be510397c283ac05"
+  },
+  {
+   "file": "repro_H2_0.json",
+   "from": "primary\\repro_H2_0.json",
+   "sha256": "376aaea80a2ba973c4174b0a1470de92d2731a5b6dc5662aa32ccd552d491ef2"
+  },
+  {
+   "file": "repro_H2_1.json",
+   "from": "primary\\repro_H2_1.json",
+   "sha256": "2812187483e1b190b0c63c8124b97f5169abb7682b2d2f093aa7ea5736b92fe2"
+  },
+  {
+   "file": "repro_H2_2.json",
+   "from": "primary\\repro_H2_2.json",
+   "sha256": "5daf5f9e60e682fc945c6aa759fb97450a057aedb4a46405703aeb2b38464361"
+  },
+  {
+   "file": "repro_H3_0.json",
+   "from": "primary\\repro_H3_0.json",
+   "sha256": "ad7aa0f4acbdee2292c5a84e5d7f817db3466370f8e186568b897138ab1ed7ff"
+  },
+  {
+   "file": "repro_H3_1.json",
+   "from": "primary\\repro_H3_1.json",
+   "sha256": "3db38ffa85c92dbd6d9f27f8ceacb0e6fc7a92d32843d0568862e51cd753a204"
+  },
+  {
+   "file": "repro_H3_2.json",
+   "from": "primary\\repro_H3_2.json",
+   "sha256": "17088babd097e6e7c6d2844f48d0688e7cd71c7bc1611b88197f8ab904d5177f"
+  },
+  {
+   "file": "repro_lr3_0.json",
+   "from": "primary\\repro_lr3_0.json",
+   "sha256": "cdc1e5fe8f93938aef24e664f45285ed5c3cd25e2984a944ba4c521fe2192981"
+  },
+  {
+   "file": "repro_lr3_1.json",
+   "from": "primary\\repro_lr3_1.json",
+   "sha256": "562897b0b2dce553ef106dcc998d48ceddb249f5428484af11326c24d45cf07e"
+  },
+  {
+   "file": "repro_lr3_2.json",
+   "from": "primary\\repro_lr3_2.json",
+   "sha256": "5bcac482adb572a9235abd31374ad54425485a620a13a22f739b2580419869ce"
+  },
+  {
+   "file": "repro_R1_0.json",
+   "from": "primary\\repro_R1_0.json",
+   "sha256": "5a285f5d817f3cbe8485bc04d2d10f2649ada4f95abf8553344b413edb87ef47"
+  },
+  {
+   "file": "repro_R1_1.json",
+   "from": "primary\\repro_R1_1.json",
+   "sha256": "b58b3b2c9d25d943558ff8e5f7b8ee89cac2d1d3d5e8e7406bac0fb338c5db75"
+  },
+  {
+   "file": "repro_R1_2.json",
+   "from": "primary\\repro_R1_2.json",
+   "sha256": "b607291f0f101dcdbfc811bea4e72f5cb2b106202973b00b11f7b724eb71af8c"
+  },
+  {
+   "file": "diag_diagI.json",
+   "from": "diag\\diagI.json",
+   "sha256": "4d8567b69901e5cb8bad00ce0d8f8b9e6c17db65ac5e3bcf3613bf8d178ce073"
+  },
+  {
+   "file": "diag_diagI_exact.json",
+   "from": "diag\\diagI_exact.json",
+   "sha256": "9c0220a3b5097ef1e99bed214c03b374902882e8f96b7e8098a1ef617e226c83"
+  },
+  {
+   "file": "diag_diagII.json",
+   "from": "diag\\diagII.json",
+   "sha256": "6ac962ed8a125646b329b73b512b75fc7c8e9f79302444620d6e5e3f83cf6116"
+  },
+  {
+   "file": "diag_diagC.json",
+   "from": "diag\\diagC.json",
+   "sha256": "160649e568ab6fcff84040104fad8d875d7898eb00eb815c589352b5ffd67cd5"
+  },
+  {
+   "file": "cq129a.json",
+   "from": "experiments/ecro_cq129a/protocol/cq129a.json",
+   "sha256": "3155936e01e19144e080811493dd4fac22340599ae88a6ba01999d62875fa1e4"
+  }
+ ],
+ "figures": [
+  {
+   "file": "uncovered_changed_records_by_step.png",
+   "title": "Changed relation records the legit rule does not invalidate",
+   "sha256": "aa55654b909c71242ee47f1c26ce990b664d415585f3881a41c9282f47ff1fa4"
+  },
+  {
+   "file": "b1q_invalidated_vs_changed_fraction.png",
+   "title": "B1-Q selective invalidation: invalidated vs actually changed records",
+   "sha256": "8f233cc34a3770dac95783f4bda07692bee169c1410459f3ad6044680f122ba2"
+  },
+  {
+   "file": "posed_correspondence_original_vs_replacement.png",
+   "title": "Rigid correspondence: original and replacement criteria",
+   "sha256": "94cc2be0e9ea0b821c701d7e5ff7594bf38d9708585dd783906ef949c5481afb"
+  },
+  {
+   "file": "b1q_vs_historical_record_differences_T0.png",
+   "title": "Where B1-Q's records differ from B1-Historical at T0",
+   "sha256": "970827b2ef2265bb2f4725f824671ad82d766d4059364ce729b78bd6327c7dd3"
+  },
+  {
+   "file": "mechanism_lr3_vase_label_flips_are_coincident_ties.png",
+   "title": "Mechanism (pre-freeze diagnosis): LR3 vase rotation label flips",
+   "sha256": "7baf4bf7c46483f16282ca9b7992c8f0b3cbbb2bbd5ce0bb8aa172c1ce721fa0"
+  },
+  {
+   "file": "mechanism_bmw_roundtrip_disagreements_are_clip_slivers.png",
+   "title": "Mechanism (pre-freeze diagnosis): BMW27 round-trip disagreements",
+   "sha256": "3121de1ee7e1f2e2c9611f381e759dffc54bdf2f723b4f3f88535dfad2730282"
+  },
+  {
+   "file": "b1q_update_timing_by_step.png",
+   "title": "Measured update times (descriptive only)",
+   "sha256": "e03b27802649315676d02af7c2b048f9fac14e29e7ffe0fbe67d5e89a8623cb0"
+  }
+ ],
+ "index_html_sha256": "981866271a3c5b33e313ec0e87f71b35195734aab3d000c59d96867fdd1bd52b",
+ "index_pdf_sha256": "6038f505776ab817f881a36b4c63cbc75b91d7cb10e47423d030d9bfe8bd5896",
+ "note": "Presentation only; no decision reads this folder. Files prefixed diag_ are pre-freeze diagnosis outputs."
+}
