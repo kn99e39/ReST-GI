@@ -1,0 +1,200 @@
+{
+ "rules": {
+  "tables": "bitwise or max|d| <= 4 x max(rerun, 1e-9) (opaque130.py:258-259)",
+  "metrics_and_contracts": "rel <= 1e-05 (protocol130 stageA.gate_opaque.max_metric_rel_diff)"
+ },
+ "env": {
+  "torch": "2.8.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "mitsuba": "3.5.1",
+  "drjit": "0.4.6",
+  "memory_fraction": null,
+  "python": "3.11.9"
+ },
+ "views": {
+  "E2_T1_fix": {
+   "atoms": 160,
+   "seed": 21478259,
+   "tables": {
+    "TP": {
+     "max_abs_vs_stored": 0.0,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 0.947492778301239,
+     "bitwise": true,
+     "pass": true
+    },
+    "subP": {
+     "max_abs_vs_stored": 0.0,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 0.40434157848358154,
+     "bitwise": true,
+     "pass": true
+    },
+    "T|D1_SS/1268101": {
+     "max_abs_vs_stored": 4.76837158203125e-07,
+     "max_abs_rerun": 1.9073486328125e-06,
+     "stored_max_abs": 11.907175064086914,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|D1_SS/1268102": {
+     "max_abs_vs_stored": 1.9073486328125e-06,
+     "max_abs_rerun": 7.152557373046875e-07,
+     "stored_max_abs": 12.248795509338379,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|D2_FF_r16/1268101": {
+     "max_abs_vs_stored": 5.960464477539063e-08,
+     "max_abs_rerun": 5.960464477539063e-08,
+     "stored_max_abs": 1.660793423652649,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|D2_FF_r256/1268101": {
+     "max_abs_vs_stored": 5.960464477539063e-08,
+     "max_abs_rerun": 5.960464477539063e-08,
+     "stored_max_abs": 0.9094987511634827,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|D3_FF/1268101": {
+     "max_abs_vs_stored": 2.9802322387695312e-08,
+     "max_abs_rerun": 5.960464477539063e-08,
+     "stored_max_abs": 0.9286110401153564,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|D3_FF/1268102": {
+     "max_abs_vs_stored": 5.960464477539063e-08,
+     "max_abs_rerun": 5.960464477539063e-08,
+     "stored_max_abs": 0.8982329368591309,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|D4_FF_native/1268101": {
+     "max_abs_vs_stored": 1.8189894035458565e-12,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 1.1969177722930908,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|D4_FF_native/1268102": {
+     "max_abs_vs_stored": 1.4901161193847656e-08,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 1.1248201131820679,
+     "bitwise": false,
+     "pass": false
+    },
+    "T|D4_SS_native/1268101": {
+     "max_abs_vs_stored": 2.384185791015625e-07,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 2.1730313301086426,
+     "bitwise": false,
+     "pass": false
+    },
+    "T|D4_SS_native/1268102": {
+     "max_abs_vs_stored": 3.5762786865234375e-07,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 2.0729334354400635,
+     "bitwise": false,
+     "pass": false
+    },
+    "T|O_phys_to_SS_receiver": {
+     "max_abs_vs_stored": 1.1920928955078125e-06,
+     "max_abs_rerun": 9.5367431640625e-07,
+     "stored_max_abs": 3.90812087059021,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|O_phys_to_FF_receiver": {
+     "max_abs_vs_stored": 5.960464477539063e-08,
+     "max_abs_rerun": 2.9802322387695312e-08,
+     "stored_max_abs": 0.9353827238082886,
+     "bitwise": false,
+     "pass": true
+    },
+    "T|O_SS_sender_to_exact/1268101": {
+     "max_abs_vs_stored": 3.5762786865234375e-07,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 1.4670546054840088,
+     "bitwise": false,
+     "pass": false
+    },
+    "T|O_SS_sender_to_exact/1268102": {
+     "max_abs_vs_stored": 2.384185791015625e-07,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 1.4840363264083862,
+     "bitwise": false,
+     "pass": false
+    },
+    "T|O_FF_sender_to_exact/1268101": {
+     "max_abs_vs_stored": 0.0,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 0.9406819939613342,
+     "bitwise": true,
+     "pass": true
+    },
+    "T|O_FF_sender_to_exact/1268102": {
+     "max_abs_vs_stored": 5.960464477539063e-08,
+     "max_abs_rerun": 0.0,
+     "stored_max_abs": 0.9077751636505127,
+     "bitwise": false,
+     "pass": false
+    }
+   },
+   "recv_patches_equal": true,
+   "stored_tables_not_recomputed": [],
+   "stale_tables": "copied from the stored stale_from tables (as render126d), not recomputed",
+   "contracts": {
+    "n": 3,
+    "max_rel_diff": 0.0,
+    "failures": [],
+    "n_failures": 0,
+    "pass": true,
+    "missing_in_record": [],
+    "missing_in_build": []
+   },
+   "binned_subcell_mean_equals_patch": {
+    "current": 1.0798628835573254e-07,
+    "stored": 1.0798628835573254e-07,
+    "note": "reported, not gated (float-rounding level contract)"
+   },
+   "metrics": {
+    "n": 191,
+    "max_rel_diff": 7.276252683300084e-07,
+    "failures": [],
+    "n_failures": 0,
+    "pass": true
+   },
+   "seconds": 11.209050178527832,
+   "peak_torch_bytes": 3624970752,
+   "stored_view_seconds_incl_render": 53.12760600000183
+  }
+ },
+ "checks": {
+  "E2_T1_fix.recv_patches_equal": true,
+  "E2_T1_fix.TP": true,
+  "E2_T1_fix.subP": true,
+  "E2_T1_fix.T|D1_SS/1268101": true,
+  "E2_T1_fix.T|D1_SS/1268102": true,
+  "E2_T1_fix.T|D2_FF_r16/1268101": true,
+  "E2_T1_fix.T|D2_FF_r256/1268101": true,
+  "E2_T1_fix.T|D3_FF/1268101": true,
+  "E2_T1_fix.T|D3_FF/1268102": true,
+  "E2_T1_fix.T|D4_FF_native/1268101": true,
+  "E2_T1_fix.T|D4_FF_native/1268102": false,
+  "E2_T1_fix.T|D4_SS_native/1268101": false,
+  "E2_T1_fix.T|D4_SS_native/1268102": false,
+  "E2_T1_fix.T|O_phys_to_SS_receiver": true,
+  "E2_T1_fix.T|O_phys_to_FF_receiver": true,
+  "E2_T1_fix.T|O_SS_sender_to_exact/1268101": false,
+  "E2_T1_fix.T|O_SS_sender_to_exact/1268102": false,
+  "E2_T1_fix.T|O_FF_sender_to_exact/1268101": true,
+  "E2_T1_fix.T|O_FF_sender_to_exact/1268102": false,
+  "E2_T1_fix.all_stored_tables_recomputed": true,
+  "E2_T1_fix.contracts": true,
+  "E2_T1_fix.metrics": true
+ },
+ "all_pass": false
+}
