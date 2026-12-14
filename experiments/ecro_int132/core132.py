@@ -37,6 +37,7 @@ sys.path.insert(0, str(REPO / 'experiments' / 'ecro86'))
 import model86 as M86  # noqa: E402  (unchanged WL86 generator; hash recorded by provenance())
 
 NB, NZ, NPHI = 64, 4, 16
+M_MIN = 0.02          # active spatial node threshold (Chart.set_mass); fixed before any freeze
 
 
 # ------------------------------------------------------------------------------------------------------------------ provenance
@@ -166,6 +167,7 @@ class Chart:
     hi: np.ndarray
     mass: np.ndarray | None = None
     basis: Basis = Basis()
+    active: np.ndarray | None = None
 
     def uv(self, pid, p):
         """pid [M] long, p [M, 3] (numpy or torch, float64 preferred) -> u, v [M] in [0, 1] (clamped; out-of-box counted)."""
@@ -194,14 +196,48 @@ class Chart:
         np.maximum.at(hi[:, 0], pid, ct); np.maximum.at(hi[:, 1], pid, cb)
         return Chart(cen, t, b, lo - pad, hi + pad)
 
-    def set_mass(self, pid, p, n_patches):
-        """Node masses = patch-area mean of each spatial hat over area-uniform samples (pid, p)."""
+    def set_mass(self, pid, p, n_patches, m_min=M_MIN):
+        """Node masses over area-uniform samples (pid, p), with the active-node rule (Stage A design amendment, 2026-12-14, before
+        any freeze): a spatial node is active iff its raw mass (patch-area mean of h_s) >= m_min. The effective hats are the raw hats
+        renormalised over active nodes, h~_s = h_s 1[active_s] / sum_s' h_s' 1[active_s'], and the masses are recomputed with h~:
+        m~_s = patch-area mean of h~_s (sum_s m~_s = 1). Deposits use h~_s / m~_s (exact scalar identity), sender evaluation and camera
+        readout use h~ (the functional state lives in the span of the active nodes). Rationale: on irregular mesh patches the tangent
+        box leaves nodes with masses down to 1e-8 (LR3 dev measurement), which makes h/m deposit weights up to ~2.6e3 (variance).
+        On full rectangles the smallest tent-product mass is 1/16 > m_min, so analytic layouts are unchanged."""
         u, v = self.uv(pid, p)
         h = self.basis.spatial(torch.as_tensor(u), torch.as_tensor(v)).double().numpy()
-        cnt = np.bincount(pid, minlength=n_patches).astype(np.float64)
-        m = np.stack([np.bincount(pid, weights=h[:, s], minlength=n_patches) for s in range(self.basis.S)], 1)
-        self.mass = (m / np.maximum(cnt, 1)[:, None])
+        cnt = np.maximum(np.bincount(pid, minlength=n_patches).astype(np.float64), 1)
+        raw = np.stack([np.bincount(pid, weights=h[:, s], minlength=n_patches) for s in range(self.basis.S)], 1) / cnt[:, None]
+        act = raw >= m_min
+        none = ~act.any(1)
+        act[none, np.argmax(raw[none], 1)] = True          # degenerate patch: keep its largest node (then h~ == 1 there)
+        self.active = act
+        ht = self._renorm(h, act[pid])
+        self.mass = np.stack([np.bincount(pid, weights=ht[:, s], minlength=n_patches) for s in range(self.basis.S)], 1) / cnt[:, None]
+        self.raw_mass = raw
+        self.m_min = m_min
         return self.mass
+
+    @staticmethod
+    def _renorm(h, act):
+        tt = torch if torch.is_tensor(h) else np
+        ht = h * act
+        den = ht.sum(-1, keepdims=True) if not torch.is_tensor(h) else ht.sum(-1, keepdim=True)
+        fb = act / tt.maximum(act.sum(-1, keepdims=True) if not torch.is_tensor(h) else act.sum(-1, keepdim=True), act[..., :1] * 0 + 1)
+        return tt.where(den > 0, ht / tt.maximum(den, den * 0 + 1e-300), fb)
+
+    def hats(self, pid, u, v):
+        """Effective hats h~ [M, S] at chart coordinates (torch). Points whose raw hats touch only inactive nodes (possible only
+        in thin corners of the box) get the uniform average over active nodes (counted by callers as leakage)."""
+        h = self.basis.spatial(u, v)
+        act = torch.as_tensor(self.active, device=h.device)[pid].to(h.dtype)
+        return self._renorm(h, act)
+
+    def deposit(self, pid, u, v):
+        """Deposit weights h~_s / m~_s [M, S]; sum_s m~_s w_s = 1 exactly."""
+        h = self.hats(pid, u, v)
+        m = torch.as_tensor(self.mass, device=h.device, dtype=h.dtype)[pid]
+        return torch.where(m > 0, h / m.clamp(min=1e-300), torch.zeros_like(h))
 
     def digest(self):
         h = hashlib.sha256()

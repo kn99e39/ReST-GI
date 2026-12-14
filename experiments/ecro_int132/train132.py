@@ -32,24 +32,42 @@ the targets only), and
 i.e. the scalar control optimises the native objective with the native gradient. The selftest checks the offset and that the
 dev-term gradient is identically zero. Consistency of the h2 term: for x area-uniform on the patch and w uniform in the bin,
 E[h_s - m_s] = 0 and E[phi~_r] = sum_a mu_a phi_a = 1, so the bin mean of D is 0 for every parameter value; the conditional mean of
-val given (x, w) minus f2 is therefore the minimiser, consistent with the bin-mean OWN term.
+val given (x, w) minus f2 is therefore the minimiser, consistent with the bin-mean OWN term. Two finite-sample qualifications (not
+hidden by the identity): the node masses are estimated from area-uniform chart samples (core132.Chart.set_mass), so E[h_s - m_s]
+equals the mass-estimation error rather than 0; and when the item's f2 is an estimate independent of the sidecar samples,
+E[T | bin] = E[val | bin] - f2 is that estimate's error, which the h2 deviation can partly fit only through the empirical
+non-uniformity of the samples inside a bin (sidecar_check reports val cell means vs f2). The scalar arm evaluates the same term
+(D == 0) so that the control runs the identical code path and cost.
 
-Memory: the flight is evaluated per receiver block under activation checkpointing (core132.flight unchanged, called on receiver-block
-sub-relations whose ray chunks coincide with core132.flight's own chunks), and the pointwise term per light / sample chunk under
-checkpointing.
+Memory (LR3 N 8,051, K 512, 4 lights, S 9, A 9): everything that scales with rays or samples runs under activation checkpointing,
+with unchanged operations: (i) the generator (ECROH2.factors; scalar / h2 arms) - only the factor outputs are held through the
+transport forward, the head activations are recomputed after the downstream buffers are released; (ii) the flight per receiver
+block (core132.flight unchanged, called on receiver-block sub-relations whose ray chunks coincide with core132.flight's own
+chunks, so the per-ray arithmetic and the per-receiver accumulation are core132.flight's); (iii) the pointwise term per light and
+2^18-sample chunk (closures hold the compact samples only). Sidecar samples stay on the device in their storage dtypes (26 B per
+sample). Measured (train132_selftest 'memory', synthetic LR3-size geometry, 4 samples per (patch, bin) per light): h2 peak 7.9 GB
+allocated / 9.6 GB reserved, scalar 4.6 / 5.9 GB.
 
-Stop rules (predeclared, reused): STOP_NONFINITE_LOSS / STOP_NONFINITE_GRADIENT (train114c / train118c); STOP_DEAD_1000 = whole
-prediction / target on the training item < 0.05 for 1,000 consecutive steps (WL127 experiments/ecro_mis127/protocol.json "stop",
-applied in WL127A unchanged: protocol127a.json "training" -> experiment127.train --stop-dead 1000; train118c `dead = pt < 0.05`).
-The WL114C collapse label (final validation whole rel L1 >= 0.99) and the WL127 continuation-gate clauses (gate127_clauses) are
-reported, not used as stops.
+Stop rules (predeclared, reused; no new rule): STOP_NONFINITE_LOSS / STOP_NONFINITE_GRADIENT (train114c / train118c);
+STOP_DEAD_1000 = training-item prediction / target < 0.05 for 1,000 consecutive steps (experiments/ecro_mis127/protocol.json
+"training.stop": "Historical prediction/target <.05 for 1000 consecutive steps, or nonfinite training"; applied unchanged in WL127A:
+experiments/ecro_mis127a/protocol127a.json "training" -> experiment127.train --stop-dead 1000 and "stop": "dead stop (per run,
+frozen)"; implementation train118c `dead = pt < 0.05`, dead_run reset on any live step, checked after the checkpoint). The WL114C
+collapse label (final validation whole rel L1 >= 0.99) and the WL127 continuation-gate clauses (gate127_clauses) are reported, not
+used as stops.
+
+Determinism: default as train114c (cuDNN / CUDA defaults). --deterministic sets torch.use_deterministic_algorithms(True) (and
+CUBLAS_WORKSPACE_CONFIG at import): resumed == continuous bit for bit (selftest 'resume'); about 15 % slower at N 1,500.
 
 CLI:
   python train132.py train --data ROOT --out OUT --arm h2|scalar|native [--relation REL.pt] [--depth F] [--seed 10202]
                      [--recipe VDEN] [--steps 24000] [--horizon H] [--val-every 1000] [--ckpt-every 2000] [--stop-dead 1000]
+                     [--deterministic] [--mem-gb 12] [--sidecar-root DIR] [--train-items SPEC] [--val-items SPEC]
   python train132.py eval --ckpt PATH --data ROOT [--split val] [--relation REL.pt] [--arm A] [--out JSON]
+  python train132.py compare --a EVAL_A.json --b EVAL_B.json [--out JSON]  (paired per-item h2 vs scalar-control comparison)
   python train132.py relation-from-native --data ROOT --out REL.pt          (scalar-only relation file from geometry.npz)
-  python train132.py --selftest
+  python train132.py --selftest [--selftest-parts identity,relation,resume,real,memory|memory_small]
+                     -> results/int132/dev/train132_selftest.json (train132_selftest.py)
 """
 from __future__ import annotations
 
@@ -127,7 +145,7 @@ def data_manifest(files, cache_path=None):
     """Raw-byte sha256 of every data file (items, sidecars, relation, geometry). Cache keyed by (size, mtime_ns)."""
     cache = {}
     if cache_path is not None and Path(cache_path).exists():
-        cache = {e['path']: e for e in json.loads(Path(cache_path).read_text())['files']}
+        cache = {e['path']: e for e in json.loads(Path(cache_path).read_text(encoding='utf-8'))['files']}
     rows = []
     for f in files:
         f = Path(f); st = f.stat(); key = str(f)
@@ -138,7 +156,7 @@ def data_manifest(files, cache_path=None):
     digest = hashlib.sha256(json.dumps([(Path(e['path']).name, e['size'], e['sha256']) for e in rows]).encode()).hexdigest()
     man = {'digest': digest, 'files': rows}
     if cache_path is not None:
-        tmp = Path(str(cache_path) + '.tmp'); tmp.write_text(json.dumps(man, indent=1)); os.replace(tmp, cache_path)
+        tmp = Path(str(cache_path) + '.tmp'); tmp.write_text(json.dumps(man, indent=1), encoding='utf-8', newline='\n'); os.replace(tmp, cache_path)
     return man
 
 
@@ -157,7 +175,7 @@ def atomic_save(obj, path):
 
 def atomic_json(obj, path):
     path = Path(path); tmp = path.with_name(path.name + '.tmp')
-    tmp.write_text(json.dumps(obj, indent=1, default=_jsonable)); os.replace(tmp, path)
+    tmp.write_text(json.dumps(obj, indent=1, default=_jsonable), encoding='utf-8', newline='\n'); os.replace(tmp, path)
 
 
 def _jsonable(x):
@@ -194,6 +212,7 @@ class Bundle:
     meta: dict
     digest: str
     path: str | None
+    active: torch.Tensor | None = None   # [N, S] bool active spatial nodes (core132.Chart.active, M_MIN rule) or None (raw hats)
 
 
 def _geo_tensor(a, dt=torch.float32):
@@ -213,12 +232,14 @@ def relation_digest(d):
 
 
 def save_relation(path, *, scene, N, K, kappa, hit, dbin, rw, geo, mass=None, hr=None, hs=None, ga=None, domain=None, rw_ray=None,
-                  mat_rows=None, basis=(1, 1, 1, 1), revision=None, prov=None, meta=None):
+                  mat_rows=None, basis=(1, 1, 1, 1), revision=None, prov=None, meta=None, active=None):
     """Write relation132_<scene>.pt (format relation132/v1). Saved once per geometry by the scene backend.
     Keys: format, scene, N, K, kappa, basis (su, sv, az, ap) of hr / hs / ga,
       hit [N*K] int32 (-1 none / back face / optical domain), dbin [N*K] uint8, rw [N*K] float32 (cos dOmega / kappa, absolute),
       domain [N*K] bool | None, hr [N*K, S] / hs [N*K, S] / ga [N*K, A] float32 | None (functional deposit / sender hats),
-      mass [N, S] float64 (patch-area mean of each spatial hat, core132.Chart.set_mass; ones [N, 1] for scalar-only files),
+      mass [N, S] float64 (patch-area mean of each effective spatial hat, core132.Chart.set_mass; ones [N, 1] for scalar-only
+      files), active [N, S] bool | None (core132.Chart.active: the effective hats h~ are the raw hats renormalised over the active
+      nodes, core132.Chart.hats; the pointwise term evaluates h~ with the same rule),
       geo {cen, nrm, tan [N, 3] float32, area [N] float32, mat [N] int64}, rw_ray [N, K] float32 | None (per-ray layouts),
       mat_rows [N_mat, 69] float32 | None, revision / prov / meta: JSON strings, digest: sha256 over all tensors.
     Receiver-major ray order r = i * K + k, incident bin (r % K) // kappa (core132.Relation)."""
@@ -236,6 +257,8 @@ def save_relation(path, *, scene, N, K, kappa, hit, dbin, rw, geo, mass=None, hr
             assert tuple(v.shape) == (NK, w), (k, tuple(v.shape))
         d[k] = v
     d['domain'] = None if domain is None else torch.as_tensor(domain).reshape(-1).to(torch.bool)
+    d['active'] = None if active is None else torch.as_tensor(np.asarray(active)).to(torch.bool)
+    assert d['active'] is None or tuple(d['active'].shape) == (N, S), 'active [N, S]'
     if mass is None:
         assert S == 1, 'mass required for S > 1'
         mass = torch.ones(N, 1, dtype=torch.float64)
@@ -254,6 +277,22 @@ def save_relation(path, *, scene, N, K, kappa, hit, dbin, rw, geo, mass=None, hr
     return d['digest']
 
 
+def save_bundle(path, *, scene, rel, gs, basis, mass=None, rows=None, revision=None, prov=None, meta=None, chart=None):
+    """save_relation from backend objects: core132.Relation (hr / hs / ga / domain as built by be.relation), a model86-compatible
+    GeoState (be.geostate; rw_ray kept when present), node masses [N, S] (be.chart(basis).mass) and material rows
+    (be.mat_rows()). chart: core132.Chart (be.chart(basis)); its mass and active masks are stored (mass= overrides the mass)."""
+    cpu = (lambda x: None if x is None else (x.detach().cpu() if torch.is_tensor(x) else x))
+    if chart is not None and mass is None:
+        mass = chart.mass
+    active = None if chart is None else getattr(chart, 'active', None)
+    geo = {k: cpu(getattr(gs, k)) for k in ('cen', 'nrm', 'tan', 'area', 'mat')}
+    bt = dataclasses.astuple(basis) if isinstance(basis, C.Basis) else tuple(basis)
+    return save_relation(path, scene=scene, N=rel.N, K=rel.K, kappa=rel.kappa, hit=cpu(rel.hit), dbin=cpu(rel.dbin), rw=cpu(rel.rw),
+                         geo=geo, mass=cpu(mass), hr=cpu(rel.hr), hs=cpu(rel.hs), ga=cpu(rel.ga), domain=cpu(rel.domain),
+                         rw_ray=cpu(getattr(gs, 'rw_ray', None)), mat_rows=cpu(rows), basis=bt, revision=revision, active=active,
+                         prov=prov if prov is not None else rel.prov, meta=meta)
+
+
 def _bundle_from_dict(d, dev, path=None):
     assert d['format'] == REL_FORMAT, d.get('format')
     dig = relation_digest(d)
@@ -266,9 +305,10 @@ def _bundle_from_dict(d, dev, path=None):
     g = d['geo']
     gs = GeoT(N, K, f(g['cen']), f(g['nrm']), f(g['tan']), f(g['area']), f(g['mat']), rel.hit, rel.dbin, f(d['rw_ray']))
     rows = f(d['mat_rows'])
+    act = d.get('active')
     return Bundle(rel, gs, d['mass'].to(dev, torch.float32), rows, tuple(d['basis']),
                   {'revision': json.loads(d['revision']), 'prov': json.loads(d['prov']), 'meta': json.loads(d['meta']),
-                   'scene': d['scene']}, dig, None if path is None else str(path))
+                   'scene': d['scene']}, dig, None if path is None else str(path), None if act is None else act.to(dev))
 
 
 def load_relation(path, dev='cpu'):
@@ -288,7 +328,7 @@ def native_relation_dict(root, scene='lr3'):
          'rw': rw, 'hr': None, 'hs': None, 'ga': None, 'domain': None, 'mass': torch.ones(N, 1, dtype=torch.float64),
          'geo': {'cen': _geo_tensor(z['pc']), 'nrm': _geo_tensor(z['pn']), 'tan': _geo_tensor(z['pt']), 'area': _geo_tensor(z['parea']),
                  'mat': _geo_tensor(z['pmat'], torch.long)},
-         'rw_ray': None, 'mat_rows': _geo_tensor(z['rows']),
+         'rw_ray': None, 'mat_rows': _geo_tensor(z['rows']), 'active': None,
          'revision': json.dumps({'geometry_npz': str(Path(root) / 'geometry.npz')}), 'prov': json.dumps({'producer': 'native geometry.npz'}),
          'meta': json.dumps({'source': 'train132.native_relation_dict'})}
     d['digest'] = relation_digest(d)
@@ -328,14 +368,26 @@ class Item:
 
 
 def to_device(d, dev):
+    """Item tables as float32. Sidecar samples stay in their compact storage dtypes on the device (pid int32, bn uint8, u / v / tz /
+    tp float16, val float32, ok bool; 26 B per sample) and are widened per chunk in deviation_light. float16 -> float32 and
+    int32 / uint8 -> int64 are exact, so the values equal a widening on the host."""
     t = lambda x, dt: torch.as_tensor(np.ascontiguousarray(x)).to(dev, dt)
     out = {'s': t(d['s'], torch.float32), 'f2': t(d['f2'], torch.float32), 'fh': t(d['fh'], torch.float32), 'name': d.get('name')}
     if 'sigma' in d:
         out['sigma'] = t(d['sigma'], torch.float32)
     if 'pid' in d:
-        out.update(pid=t(d['pid'], torch.long), bn=t(d['bn'], torch.long), u=t(d['u'], torch.float32), v=t(d['v'], torch.float32),
-                   tz=t(d['tz'], torch.float32), tp=t(d['tp'], torch.float32), val=t(d['val'], torch.float32), ok=t(d['ok'], torch.bool))
+        out.update(pid=t(d['pid'], torch.int32), bn=t(d['bn'], torch.uint8), u=t(d['u'], torch.float16), v=t(d['v'], torch.float16),
+                   tz=t(d['tz'], torch.float16), tp=t(d['tp'], torch.float16), val=t(d['val'], torch.float32), ok=t(d['ok'], torch.bool))
     return out
+
+
+def needs_sigma(arm, basis):
+    """The functional source sigma is read only when the spatial basis is resolved (S > 1); S = 1 uses s (sum_s m_s sigma_s = s)."""
+    return arm != 'native' and basis is not None and basis.S > 1
+
+
+def needs_points(arm):
+    return arm != 'native'
 
 
 @torch.no_grad()
@@ -351,12 +403,31 @@ def check_sidecar(batch, mass, N, S):
             r['sigma_recon_rel_l1'] = float((rec - s).abs().sum() / s.abs().sum().clamp(min=1e-30))
             r['sigma_min'] = float(sg.min())
     if 'pid' in batch:
+        ok = batch['ok']
         r['M'] = int(batch['pid'].shape[1])
-        r['ok_frac'] = float(batch['ok'].float().mean())
-        r['pid_range_ok'] = bool(int(batch['pid'].min()) >= 0 and int(batch['pid'].max()) < N)
-        r['bn_range_ok'] = bool(int(batch['bn'].max()) < NB)
-        r['coord_range_ok'] = bool(all(float(batch[k].min()) >= 0 and float(batch[k].max()) <= 1 for k in ('u', 'v', 'tz', 'tp')))
-        r['val_finite'] = bool(torch.isfinite(batch['val']).all())
+        r['ok_frac'] = float(ok.float().mean())
+        r['pid_range_ok'] = bool(int(batch['pid'][ok].min()) >= 0 and int(batch['pid'][ok].max()) < N) if bool(ok.any()) else None
+        r['bn_range_ok'] = bool(int(batch['bn'][ok].max()) < NB) if bool(ok.any()) else None
+        r['coord_range_ok'] = bool(all(float(batch[k][ok].float().min()) >= 0 and float(batch[k][ok].float().max()) <= 1
+                                       for k in ('u', 'v', 'tz', 'tp'))) if bool(ok.any()) else None
+        r['val_finite'] = bool(torch.isfinite(batch['val'][ok]).all())
+        # contract (IFACE132): per-(patch, bin) mean of val over ok samples vs the item's f2 table (descriptive; the formal
+        # standard-error check belongs to the sidecar producer). Weighted by sample count, relative L1 over observed cells.
+        L = ok.shape[0]
+        acc = torch.zeros(L, N * NB, 3, device=ok.device, dtype=torch.float64)
+        cnt = torch.zeros(L, N * NB, device=ok.device, dtype=torch.float64)
+        for l in range(L):
+            o = ok[l]
+            slot = batch['pid'][l][o].long() * NB + batch['bn'][l][o].long()
+            acc[l].index_add_(0, slot, batch['val'][l][o].double())
+            cnt[l].index_add_(0, slot, torch.ones_like(slot, dtype=torch.float64))
+        seen = cnt > 0
+        f2 = batch['f2'].reshape(L, N * NB, 3).double()
+        mean = acc / cnt.clamp(min=1).unsqueeze(-1)
+        r['cells_observed_frac'] = float(seen.double().mean())
+        r['samples_per_observed_cell'] = float(cnt[seen].mean()) if bool(seen.any()) else 0.0
+        r['val_cellmean_vs_f2_rel_l1'] = (float((mean - f2)[seen].abs().sum() / f2[seen].abs().sum().clamp(min=1e-30))
+                                          if bool(seen.any()) else None)
     return r
 
 
@@ -462,10 +533,20 @@ def apply_functional(f, gs, rel, sigma, mass, basis, ckpt=True):
     return {'u': u, 'e': e, 'y_single': y, 'y_tail': C.tail(f, gs, um)}
 
 
-def deviation_chunk(a, phi, y_l, ybar_l, mass, basis, pid, bn, u, v, tz, tp):
+def effective_hats(basis, u, v, pid, active):
+    """Spatial hats at chart coordinates: raw hats (active None) or core132's effective hats h~ (raw hats renormalised over the
+    patch's active nodes; core132.Chart.hats arithmetic via Chart._renorm, so the pointwise term and the relation's sender hats
+    use one rule). S = 1 with active [N, 1] True gives 1 / 1 = 1 exactly."""
+    h = basis.spatial(u, v)
+    if active is None:
+        return h
+    return C.Chart._renorm(h, active[pid].to(h.dtype))
+
+
+def deviation_chunk(a, phi, y_l, ybar_l, mass, basis, pid, bn, u, v, tz, tp, active=None):
     """Predicted within-bin deviation D = L_single(x, w) - Bs[p, d] in the exact form (*) of the module docstring.
     a [N,NB,3,R], phi [N,NB,R,A] | None, y_l [N,S,3,R], ybar_l [N,3,R] | None -> D [m, 3]."""
-    h = basis.spatial(u, v) - mass[pid]                                              # [m, S]   (S = 1: exactly 0)
+    h = effective_hats(basis, u, v, pid, active) - mass[pid]                         # [m, S]   (S = 1: exactly 0)
     yx = torch.einsum('ms,mscr->mcr', h, y_l[pid])                                   # [m, 3, R]
     A_ = a[pid, bn]                                                                  # [m, 3, R]
     if phi is None:
@@ -474,7 +555,18 @@ def deviation_chunk(a, phi, y_l, ybar_l, mass, basis, pid, bn, u, v, tz, tp):
     return (A_ * (yx * pt.unsqueeze(1) + ybar_l[pid] * (pt - 1.0).unsqueeze(1))).sum(-1)
 
 
-def deviation_light(f, y_l, ybar_l, mass, basis, pid, bn, u, v, tz, tp, ckpt=True, chunk=1 << 18):
+def _widen(pid, bn, u, v, tz, tp):
+    f32 = torch.float32
+    return pid.long(), bn.long(), u.to(f32), v.to(f32), tz.to(f32), tp.to(f32)
+
+
+DEV_CHUNK = 1 << 18
+
+
+def deviation_light(f, y_l, ybar_l, mass, basis, pid, bn, u, v, tz, tp, ckpt=True, chunk=None, active=None):
+    """deviation_chunk over sample chunks of one light, each under activation checkpointing (the closures hold only the compact
+    sample slices; widening happens inside the recomputed function)."""
+    chunk = chunk or DEV_CHUNK
     a, phi = f['a'], f.get('phi')
     use = ckpt and torch.is_grad_enabled()
     outs = []
@@ -482,15 +574,15 @@ def deviation_light(f, y_l, ybar_l, mass, basis, pid, bn, u, v, tz, tp, ckpt=Tru
         s_ = slice(j0, min(pid.shape[0], j0 + chunk))
         cpts = (pid[s_], bn[s_], u[s_], v[s_], tz[s_], tp[s_])
         if phi is None:
-            fn = (lambda a_, y_, c=cpts: deviation_chunk(a_, None, y_, None, mass, basis, *c))
+            fn = (lambda a_, y_, c=cpts: deviation_chunk(a_, None, y_, None, mass, basis, *_widen(*c), active=active))
             outs.append(_checkpoint(fn, a, y_l, use_reentrant=False) if use else fn(a, y_l))
         else:
-            fn = (lambda a_, p_, y_, yb_, c=cpts: deviation_chunk(a_, p_, y_, yb_, mass, basis, *c))
+            fn = (lambda a_, p_, y_, yb_, c=cpts: deviation_chunk(a_, p_, y_, yb_, mass, basis, *_widen(*c), active=active))
             outs.append(_checkpoint(fn, a, phi, y_l, ybar_l, use_reentrant=False) if use else fn(a, phi, y_l, ybar_l))
     return torch.cat(outs, 0) if outs else a.new_zeros(0, 3)
 
 
-def deviation_loss(f, y, mass, basis, batch, t2, den, ckpt=True, keep=False):
+def deviation_loss(f, y, mass, basis, batch, t2, den, ckpt=True, keep=False, active=None):
     """L_dev and its statistics. y [L,N,S,3,R]; den [L,N,1,3]. Weighted (by 1 / den) and raw sums for variance explained."""
     Ls = y.shape[0]
     ybar = torch.einsum('ns,lnscr->lncr', mass.to(y.dtype), y) if 'phi' in f else None
@@ -503,9 +595,10 @@ def deviation_loss(f, y, mass, basis, batch, t2, den, ckpt=True, keep=False):
         if pid.numel() == 0:
             continue
         D = deviation_light(f, y[l], None if ybar is None else ybar[l], mass, basis, pid, bn, batch['u'][l][ok], batch['v'][l][ok],
-                            batch['tz'][l][ok], batch['tp'][l][ok], ckpt)
-        T = batch['val'][l][ok] - t2[l, pid, bn]
-        dn = den[l, pid, 0]
+                            batch['tz'][l][ok], batch['tp'][l][ok], ckpt, active=active)
+        pl, bl = pid.long(), bn.long()                       # never index with uint8 (boolean-mask semantics)
+        T = batch['val'][l][ok] - t2[l, pl, bl]
+        dn = den[l, pl, 0]
         r = (D - T) / dn
         tot = tot + (r * r).sum()
         n += 3 * pid.numel()
@@ -514,7 +607,7 @@ def deviation_loss(f, y, mass, basis, batch, t2, den, ckpt=True, keep=False):
             st['spp_w'] += float(((D / dn) ** 2).double().sum())
             st['sse_raw'] += float(((D - T) ** 2).double().sum()); st['sst_raw'] += float((T * T).double().sum())
             if keep:
-                kept.append({'l': l, 'pid': pid.cpu(), 'bn': bn.cpu(), 'D': D.detach().cpu(), 'T': T.cpu(), 'den': dn.cpu()})
+                kept.append({'l': l, 'pid': pl.cpu(), 'bn': bl.cpu(), 'D': D.detach().cpu(), 'T': T.cpu(), 'den': dn.cpu()})
     st['n'] = n
     st['explained_w'] = 1.0 - st['sse_w'] / st['sst_w'] if st['sst_w'] > 0 else float('nan')
     st['explained_raw'] = 1.0 - st['sse_raw'] / st['sst_raw'] if st['sst_raw'] > 0 else float('nan')
@@ -522,18 +615,22 @@ def deviation_loss(f, y, mass, basis, batch, t2, den, ckpt=True, keep=False):
     return tot / max(n, 1), st, kept
 
 
-def forward(model, arm, B, batch, gfloor, ckpt=True, keep_samples=False):
+def forward(model, arm, B, batch, gfloor, ckpt=True, keep_samples=False, f=None):
     """One item through the arm. Returns losses (native: 3 OWN terms; scalar / h2: 3 OWN terms + L_dev when a sidecar is
-    present), the tables a = Bs, b = Bt, den, factors f and dev statistics."""
+    present), the tables a = Bs, b = Bt, den, factors f and dev statistics. f: precomputed factors (evaluation only)."""
     s, t2, th = batch['s'], batch['f2'], batch['fh']
     gs = B.gs
     if arm == 'native':
-        f = model.factors(gs)
+        f = model.factors(gs) if f is None else f
         a = model.apply(f, gs, s, use_global=False); b = model.apply(f, gs, s, use_single=False)
         losses, den = own_losses(a, b, t2, th, gfloor)
         return {'losses': losses, 'a': a, 'b': b, 'den': den, 'f': f, 'dev': None}
     basis = model.basis
-    f = model.factors(gs)
+    if f is None:
+        # generator under activation checkpointing (scalar / h2 arms): only the factor outputs are held through the transport
+        # forward; the head activations are recomputed when the gradient reaches the factors, i.e. after every downstream
+        # buffer has been released. Same operations, same values (the native arm keeps the train114c call unchanged).
+        f = (_checkpoint(model.factors, gs, use_reentrant=False) if ckpt and torch.is_grad_enabled() else model.factors(gs))
     if basis.S == 1:
         sigma, mass = s.unsqueeze(2), torch.ones(gs.N, 1, device=s.device, dtype=s.dtype)
     else:
@@ -546,7 +643,8 @@ def forward(model, arm, B, batch, gfloor, ckpt=True, keep_samples=False):
     losses, den = own_losses(a, b, t2, th, gfloor)
     dv = None
     if 'pid' in batch:
-        ld, st, kept = deviation_loss(f, out['y_single'], mass, basis, batch, t2, den, ckpt, keep_samples)
+        ld, st, kept = deviation_loss(f, out['y_single'], mass, basis, batch, t2, den, ckpt, keep_samples,
+                                      active=B.active if basis.S > 1 else None)
         losses = list(losses) + [W_DEV * ld]
         dv = dict(st, samples=kept if keep_samples else None)
     return {'losses': losses, 'a': a, 'b': b, 'den': den, 'f': f, 'dev': dv, 'mass': mass}
@@ -634,17 +732,18 @@ def module_grad_norms(model):
 def eval_items(model, arm, B, items, gfloor, dev, keep_samples=False, loader=None):
     """Held-out metrics (train102.evaluate definitions + rel L2, prediction / target, OWN terms, zero-output baselines and the
     pointwise deviation error). Per-item rows are kept for paired comparisons (compare_arms)."""
-    need_sigma = arm == 'h2'
+    need_sigma = needs_sigma(arm, getattr(model, 'basis', None))
     E = np.zeros(3); T1 = np.zeros(3); SQ = np.zeros(3); T2 = np.zeros(3); P = np.zeros(3)
     own, own0 = [], []
     dacc = dict(sse_w=0.0, sst_w=0.0, sse_raw=0.0, sst_raw=0.0, spp_w=0.0, n=0)
     per_item, samples = [], []
+    f = model.factors(B.gs)                                 # geometry-only: once per evaluation
     for i, it in enumerate(items):
-        d = loader.get(i) if loader is not None else it.load(need_sigma, True)
+        d = loader.get(i) if loader is not None else it.load(need_sigma, needs_points(arm))
         if loader is not None and i + 1 < len(items):
             loader.prefetch(i + 1)
         batch = to_device(d, dev)
-        fw = forward(model, arm, B, batch, gfloor, ckpt=False, keep_samples=keep_samples)
+        fw = forward(model, arm, B, batch, gfloor, ckpt=False, keep_samples=keep_samples, f=f)
         a, b, t2, th = fw['a'], fw['b'], batch['f2'], batch['fh']
         row = {'item': d.get('name')}
         for k, (p, t) in enumerate([(a + b, t2 + th), (a, t2), (b, th)]):
@@ -711,16 +810,23 @@ def _boot(d, idx):
 
 def load_model_for_eval(state, arm, basis=None):
     """Model for evaluation from a train132 state_dict, or a raw native model86 state_dict (historical checkpoint) loaded into
-    the native arm or into ECROH2(SCALAR).native (scalar functional path; exact up to T1 parity). For 'h2' a native state leaves
-    head_phi at its initialisation and is flagged."""
+    the native arm or into ECROH2(SCALAR).native (scalar functional path; exact up to T1 parity). A train132 functional-family
+    state ('native.*' keys) evaluated by the native arm loads its native part (head_phi / mu dropped and flagged). For 'h2' a native
+    state leaves head_phi at its initialisation and is flagged."""
     m = build_model(arm, basis)
     rows = state.get('mat_states', state.get('native.mat_states'))
     set_rows(m, rows)
     flags = {}
-    if arm != 'native' and not any(k.startswith('native.') for k in state):
-        missing = native_of(m).load_state_dict(state, strict=True)
+    functional_state = any(k.startswith('native.') for k in state)
+    if arm == 'native' and functional_state:
+        sub = {k[len('native.'):]: v for k, v in state.items() if k.startswith('native.')}
+        m.load_state_dict(sub, strict=True)
+        flags['loaded_functional_native_part_into_native'] = True
+        flags['dropped'] = sorted(k for k in state if not k.startswith('native.'))
+    elif arm != 'native' and not functional_state:
+        native_of(m).load_state_dict(state, strict=True)
         flags['loaded_native_into_functional'] = True
-        flags['phi_untrained'] = arm == 'h2'
+        flags['phi_untrained'] = getattr(m, 'head_phi', None) is not None
     else:
         m.load_state_dict(state, strict=True)
     return m, flags
@@ -739,7 +845,7 @@ def evaluate_checkpoint(ckpt, data, split='val', relation=None, arm=None, depth=
         state = obj
         mp = Path(ckpt).with_name('model_meta.json')
         if mp.exists():
-            cfg = json.loads(mp.read_text())['cfg']
+            cfg = json.loads(mp.read_text(encoding='utf-8'))['cfg']
     arm = arm or cfg.get('arm'); depth = depth or cfg.get('depth', 'F')
     gfloor = gfloor if gfloor is not None else RECIPES[cfg.get('recipe', 'VDEN')]['gfloor']
     basis = C.Basis(*cfg['basis']) if cfg.get('basis') else None
@@ -747,9 +853,10 @@ def evaluate_checkpoint(ckpt, data, split='val', relation=None, arm=None, depth=
     model, flags = load_model_for_eval(state, arm, basis)
     model = model.to(dev).eval()
     if B.rows is not None:
+        flags['rows_equal_checkpoint'] = bool(torch.equal(native_of(model).mat_states.cpu(), B.rows.cpu()))
         set_rows(model, B.rows)
     items = [Item(p, depth, sidecar_root) for p in list_items(data, split)][:max_items]
-    loader = Loader(items, arm == 'h2')
+    loader = Loader(items, needs_sigma(arm, getattr(model, 'basis', None)), needs_points(arm))
     try:
         res = eval_items(model, arm, B, items, gfloor, dev, keep_samples, loader)
     finally:
@@ -797,7 +904,7 @@ def default_cfg(**kw):
     cfg = dict(data=None, out=None, arm='h2', relation=None, depth='F', seed=10202, recipe='VDEN', steps=TR['steps'], horizon=None,
                val_every=1000, ckpt_every=2000, stop_dead=DEAD_STEPS, val_items=None, train_items=None, sidecar_root=None,
                dev='cuda' if torch.cuda.is_available() else 'cpu', ckpt=True, deterministic=False, stop_at=0, cache_items=False,
-               basis=None, manifest=True, log_dense=LOG_DENSE, log_every=LOG_EVERY)
+               basis=None, manifest=True, log_dense=LOG_DENSE, log_every=LOG_EVERY, mem_gb=None)
     cfg.update(kw)
     return cfg
 
@@ -818,6 +925,10 @@ def train(cfg):
     arm = cfg['arm']; assert arm in ARM_BASIS and cfg['depth'] in ('D6', 'F') and cfg['recipe'] in RECIPES
     out = Path(cfg['out']); out.mkdir(parents=True, exist_ok=True)
     dev = torch.device(cfg['dev'])
+    if cfg['mem_gb'] and dev.type == 'cuda':
+        di = dev.index if dev.index is not None else torch.cuda.current_device()
+        tot = torch.cuda.get_device_properties(di).total_memory
+        torch.cuda.set_per_process_memory_fraction(min(1.0, cfg['mem_gb'] * 2 ** 30 / tot), di)
     if cfg['deterministic']:
         torch.use_deterministic_algorithms(True)
     R = RECIPES[cfg['recipe']]; lr0, gfloor = R['lr'], R['gfloor']
@@ -832,9 +943,14 @@ def train(cfg):
     tfiles = _slice(list_items(root, 'train'), cfg['train_items']); vfiles = _slice(list_items(root, 'val'), cfg['val_items'])
     train_items = [Item(p, cfg['depth'], cfg['sidecar_root']) for p in tfiles]
     val_items = [Item(p, cfg['depth'], cfg['sidecar_root']) for p in vfiles]
-    if arm == 'h2':
+    if needs_sigma(arm, basis):
         miss = [it.path.name for it in train_items + val_items if it.sidecar is None]
-        assert not miss, f'h2 arm: missing sidecars {miss[:5]}'
+        assert not miss, f'{arm} arm (S > 1): missing sidecars {miss[:5]}'
+    elif arm == 'scalar':
+        # matched control: the same pointwise samples are read when present (constant L_dev); all-or-none so that the logged
+        # objective is one consistent form over the run
+        has = [it.sidecar is not None for it in train_items + val_items]
+        assert all(has) or not any(has), 'scalar arm: sidecars present for some items only'
     model = build_model(arm, basis).to(dev)
     set_rows(model, B.rows)
     count = sum(p.numel() for p in model.parameters())
@@ -843,7 +959,7 @@ def train(cfg):
     opt = torch.optim.Adam(model.parameters(), lr=lr0)
     rng = np.random.default_rng(int(cfg['seed'])); order = []
     params = list(model.parameters())
-    mu = getattr(model, 'mu', None) if arm == 'h2' else None
+    mu = model.mu if getattr(model, 'head_phi', None) is not None else None
     # --- provenance (no RNG use) ---
     code = code_manifest()
     dfiles = [it.path for it in train_items + val_items] + [it.sidecar for it in train_items + val_items if it.sidecar is not None]
@@ -870,7 +986,7 @@ def train(cfg):
         running, dead_run = st['running'], st['dead_run']
         resumed = {'from': ckpts[-1].name, 'step': start, 'code_changed': {k: (st['code'].get(k), v) for k, v in code.items()
                                                                            if st['code'].get(k) != v}}
-        lines = slog.read_text().splitlines() if slog.exists() else []
+        lines = slog.read_text(encoding='utf-8').splitlines() if slog.exists() else []
         keep = []
         for i_, ln in enumerate(lines):
             try:
@@ -881,10 +997,12 @@ def train(cfg):
             if rec['step'] <= start:
                 keep.append(ln)
         assert len(keep) == n_lines, ('steps.jsonl lines', len(keep), n_lines)
-        tmp = out / 'steps.jsonl.tmp'; tmp.write_text(''.join(l_ + '\n' for l_ in keep)); os.replace(tmp, slog)
+        tmp = out / 'steps.jsonl.tmp'; tmp.write_text(''.join(l_ + '\n' for l_ in keep), encoding='utf-8', newline='\n'); os.replace(tmp, slog)
         print('RESUME', json.dumps(resumed), flush=True)
-    fo = open(slog, 'a')
-    loader = Loader(train_items, arm == 'h2', True, cfg['cache_items'])
+    # a fresh start (no checkpoint) discards the step log of an earlier attempt that died before its first checkpoint
+    fo = open(slog, 'a' if resumed else 'w', encoding='utf-8', newline='\n')
+    NS, NPT = needs_sigma(arm, basis), needs_points(arm)
+    loader = Loader(train_items, NS, NPT, cfg['cache_items'])
     vloader_items = val_items
     if dev.type == 'cuda':
         torch.cuda.reset_peak_memory_stats(); torch.cuda.synchronize()
@@ -904,6 +1022,8 @@ def train(cfg):
         batch = to_device(loader.get(ii), dev)
         if sidecheck is None and arm != 'native':
             sidecheck = check_sidecar(batch, B.mass if (basis.S > 1) else torch.ones(B.gs.N, 1, device=dev), B.gs.N, basis.S)
+            if resumed is not None:
+                resumed['sidecar_check'] = sidecheck
         lr = lr_at(step, lr0, steps, horizon)
         for gr in opt.param_groups:
             gr['lr'] = lr
@@ -930,14 +1050,17 @@ def train(cfg):
                 after = torch.cat([p.detach().reshape(-1) for p in params])
                 row = step_record(step, lr, ii, fw, batch, norm, post, before, after, gm, pre, mu)
                 row['dead_run'] = dead_run
-                if step == start and sidecheck is not None:
+                row['t'] = time.perf_counter() - t0            # wall seconds since the run start (excluded from resume identity)
+                if dev.type == 'cuda':
+                    row['mem_peak_mib'] = torch.cuda.max_memory_allocated() / 2 ** 20
+                if step == 0 and sidecheck is not None:          # first step of the run (a resumed process reports it in 'resumed')
                     row['sidecar_check'] = sidecheck
             fo.write(json.dumps(row, default=_jsonable) + '\n'); n_lines += 1
         del fw, batch, loss, losses
         if (step + 1) % 500 == 0 or step + 1 == steps:
             log500.append({'step': step + 1, 'losses': np.mean(running, axis=0).tolist(), 'seconds': time.perf_counter() - t0}); running = []
         if cfg['val_every'] and ((step + 1) % cfg['val_every'] == 0 or step + 1 == steps) and vloader_items:
-            vl = Loader(vloader_items, arm == 'h2')
+            vl = Loader(vloader_items, NS, NPT)
             try:
                 v = eval_items(model, arm, B, vloader_items, gfloor, dev, loader=vl)
             finally:
@@ -958,7 +1081,7 @@ def train(cfg):
                          'relation_digest': B.digest, 'data_digest': man['digest'], 'code': code,
                          'torch_rng': torch.random.get_rng_state(),
                          'cuda_rng': torch.cuda.get_rng_state_all() if dev.type == 'cuda' else None}, cp)
-            prov = C.Prov(producer='train132', representation='functional' if arm == 'h2' else 'scalar', checkpoint=psha,
+            prov = C.Prov(producer='train132', representation='scalar' if basis is None or basis == C.SCALAR else 'functional', checkpoint=psha,
                           revisions={'relation': B.digest, 'data_manifest': man['digest']},
                           note=f'arm {arm} step {step + 1} seed {cfg["seed"]}')
             atomic_json({'prov': prov.to_json(), 'code': code, 'file_sha256': sha256_bytes_file(cp)}, cp.with_suffix('.prov.json'))
@@ -981,7 +1104,7 @@ def train(cfg):
     atomic_json({'cfg': cfg, 'param_sha256': psha, 'relation_digest': B.digest, 'data_digest': man['digest'], 'code': code}, out / 'model_meta.json')
     final = None
     if val_items:
-        vl = Loader(val_items, arm == 'h2')
+        vl = Loader(val_items, NS, NPT)
         try:
             final = eval_items(model, arm, B, val_items, gfloor, dev, loader=vl)
         finally:
@@ -997,7 +1120,7 @@ def train(cfg):
                sidecar_check=sidecheck, resumed=resumed, torch=torch.__version__,
                gpu=torch.cuda.get_device_name(0) if dev.type == 'cuda' else 'cpu',
                peak_mib=torch.cuda.max_memory_allocated() / 2 ** 20 if dev.type == 'cuda' else None,
-               prov=C.Prov(producer='train132', representation='functional' if arm == 'h2' else 'scalar', checkpoint=psha,
+               prov=C.Prov(producer='train132', representation='scalar' if basis is None or basis == C.SCALAR else 'functional', checkpoint=psha,
                            revisions={'relation': B.digest, 'data_manifest': man['digest']}).to_json())
     atomic_json(res, out / 'training.json')
     print('TRAIN_COMPLETE', json.dumps({'status': status, 'last_step': step + 1, 'train_s': round(train_s),
@@ -1009,6 +1132,8 @@ def train(cfg):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--selftest-parts', default='identity,relation,resume,real,memory',
+                    help='comma list of identity, relation, resume, real, memory (full LR3 size, <= 12 GB) or memory_small')
     sub = ap.add_subparsers(dest='cmd')
     t = sub.add_parser('train')
     t.add_argument('--data', required=True); t.add_argument('--out', required=True); t.add_argument('--arm', required=True, choices=list(ARM_BASIS))
@@ -1019,27 +1144,39 @@ def main(argv=None):
     t.add_argument('--sidecar-root'); t.add_argument('--dev'); t.add_argument('--no-ckpt', action='store_true')
     t.add_argument('--deterministic', action='store_true'); t.add_argument('--stop-at', type=int, default=0)
     t.add_argument('--cache-items', action='store_true'); t.add_argument('--basis', type=int, nargs=4)
+    t.add_argument('--mem-gb', type=float, help='per-process CUDA memory cap (torch memory fraction)')
     e = sub.add_parser('eval')
     e.add_argument('--ckpt', required=True); e.add_argument('--data', required=True); e.add_argument('--split', default='val')
     e.add_argument('--relation'); e.add_argument('--arm'); e.add_argument('--depth'); e.add_argument('--sidecar-root')
     e.add_argument('--out'); e.add_argument('--dev'); e.add_argument('--keep-samples', action='store_true'); e.add_argument('--max-items', type=int)
+    c = sub.add_parser('compare', help='paired per-item comparison of two eval JSONs (e.g. h2 vs scalar control)')
+    c.add_argument('--a', required=True); c.add_argument('--b', required=True); c.add_argument('--out')
     r = sub.add_parser('relation-from-native')
     r.add_argument('--data', required=True); r.add_argument('--out', required=True); r.add_argument('--scene', default='lr3')
     A = ap.parse_args(argv)
     if A.selftest:
         import train132_selftest
-        return train132_selftest.run()
+        return train132_selftest.run(sys.modules[__name__], A.selftest_parts)
     if A.cmd == 'train':
         cfg = default_cfg(data=A.data, out=A.out, arm=A.arm, relation=A.relation, depth=A.depth, seed=A.seed, recipe=A.recipe,
                           steps=A.steps, horizon=A.horizon, val_every=A.val_every, ckpt_every=A.ckpt_every, stop_dead=A.stop_dead,
                           val_items=A.val_items, train_items=A.train_items, sidecar_root=A.sidecar_root, ckpt=not A.no_ckpt,
-                          deterministic=A.deterministic, stop_at=A.stop_at, cache_items=A.cache_items, basis=A.basis)
+                          deterministic=A.deterministic, stop_at=A.stop_at, cache_items=A.cache_items, basis=A.basis, mem_gb=A.mem_gb)
         if A.dev:
             cfg['dev'] = A.dev
         r_ = train(cfg)
         return 3 if r_ == 'TEST_STOP' else 0
     if A.cmd == 'eval':
         evaluate_checkpoint(A.ckpt, A.data, A.split, A.relation, A.arm, A.depth, None, A.sidecar_root, A.out, A.dev, A.keep_samples, A.max_items)
+        return 0
+    if A.cmd == 'compare':
+        rd = lambda p_: json.loads(Path(p_).read_text(encoding='utf-8'))
+        ea, eb = rd(A.a), rd(A.b)
+        cmp_ = dict(compare_arms(ea, eb), a=A.a, b=A.b, a_arm=ea.get('arm'), b_arm=eb.get('arm'),
+                    zero_baseline_own_mean=ea.get('zero_baseline', {}).get('own_mean'))
+        if A.out:
+            atomic_json(cmp_, A.out)
+        print(json.dumps(cmp_, indent=1, default=_jsonable))
         return 0
     if A.cmd == 'relation-from-native':
         d = native_relation_dict(A.data, A.scene)

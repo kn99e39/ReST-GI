@@ -5,7 +5,7 @@ a layer that re-opens the frozen tolerances").
 What it does
   * A registry (SUITES) of the existing frozen per-lineage regression scripts: command, stack, working directory, expected output,
     tolerance source (file + LF sha256), historical reference record, documented known failures, historical run time, local data.
-  * --run <suite|quick|all>: runs each suite as ONE subprocess in its own stack (new = rest_rt117_venv / Mitsuba 3.9.1; legacy =
+  * --run <suite|quick|deferred|stageB|all>: runs each suite as ONE subprocess in its own stack (new = rest_rt117_venv / Mitsuba 3.9.1; legacy =
     external/8dna26/.venv-cu128 / Mitsuba 3.5.1), with outputs redirected to results/int132/regress/raw/<suite>/<stamp>/ (never into a
     historical evidence folder), and writes results/int132/regress/<suite>.json.
   * Verdict per suite. The suite's OWN pass flags are authoritative (no threshold is re-applied or changed here). The harness compares
@@ -13,10 +13,15 @@ What it does
         PASS        every historically passing check passes, every documented historical failure still fails, same check set
         REGRESSION  a historically passing check fails now
         CHANGED     a historical failure now passes, or the check set differs (needs a human reading; not a pass)
-        ERROR       non-zero exit / no output / unparsable output
-        BLOCKED     required local data or interpreter missing (nothing run)
+        ERROR       non-zero exit / no output / unparsable output / timeout (process tree killed). Exception: the stack's documented
+                    exit crash after outputs (new stack, Dr.Jit >= 1: 0xC0000409) when the output was written during this run, and a
+                    suite's documented 'non-zero when a check fails' status while a check fails
+        BLOCKED     required local data / interpreter missing or device busy (nothing run; a previous completed record is kept and
+                    the attempt goes to <suite>.not_run.json), or the process tree exceeded --max-proc-mib (killed)
     Numeric drift of the common numeric leaves (current vs historical record) is reported, never gated.
-  * Device memory: nvidia-smi memory.used polled every 0.5 s (device level; WDDM has no per-process figure, other processes included).
+  * GPU memory: the dedicated memory of the suite's PROCESS TREE (Windows counter 'GPU Process Memory / Dedicated Usage', the venv
+    python.exe is a redirector whose child holds the memory), sampled every ~2 s, plus nvidia-smi device memory.used. --max-proc-mib
+    kills the tree above a cap (shared-GPU development runs; 4096 on 2026-12-14). Timeouts kill the whole tree (taskkill /T).
   * --deps-write / --deps-check: the affected dependency set of ecro_int132 (historical modules it imports or plans to import, plus
     their static import closure) with LF-normalised sha256 at HEAD and in the working tree -> results/int132/regress/dependency_set.json;
     the check mode fails if any recorded file changed (HEAD or working tree) since the record.
@@ -25,8 +30,9 @@ What it does
 
 Stdlib only at import (numpy is imported lazily by the XRI R4 parser, which reuses analyze_xri.test_flags verbatim).
   python regress132.py --list
-  python regress132.py --run quick            (suites marked quick; each <= ~2 min, device memory measured)
-  python regress132.py --run tests86          (any single suite, also deferred ones; deferred suites belong to the Stage B chain)
+  python regress132.py --run quick --max-proc-mib 4096   (suites measured <= 4 GB process tree, <= ~2 min each)
+  python regress132.py --run stageB           (Stage B chain, device to itself: every suite except declared subsets)
+  python regress132.py --run tests86          (any single suite, also deferred ones)
   python regress132.py --deferred             (exact command lines of the deferred suites)
   python regress132.py --deps-write | --deps-check
   python regress132.py --selftest
@@ -69,17 +75,31 @@ STACKS = {
         'desc': 'rest_rt117_venv: Python 3.11.9, torch 2.8.0+cu128, triton-windows; Mitsuba 3.9.1 / Dr.Jit 1.5.0 from external/mi39_dyn101 '
                 'via env117 (sitecustomize TerminateProcess exit wrapper installed)',
         'env': {'RT117_MI_DIR': MI39, 'DYN101_MI_DIR': MI39, 'DYN101_MI_VERSION': '3.9.1', 'WL117_LR3_XML': LR3_XML,
-                'REP115_LR3_XML': LR3_XML, 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1'},
+                'REP115_LR3_XML': LR3_XML, 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1', 'PYTHONUNBUFFERED': '1'},
+        # Dr.Jit >= 1 on Windows: fail-fast 0xC0000409 at process exit AFTER every output is written (ecro_rt117/venv_sitecustomize.py;
+        # the wrapper covers os._exit only, a normal interpreter exit with frozen programs / CUDA graphs still crashes). Accepted only
+        # when the suite's output file was written during this run.
+        'exit_crash_codes': {3221226505: '0xC0000409 Dr.Jit >= 1 exit crash after outputs (WL117 Amendment 1)'},
     },
     'legacy': {
         'python': str(REPO / 'external' / '8dna26' / '.venv-cu128' / 'Scripts' / 'python.exe'),
         'desc': 'external/8dna26/.venv-cu128: Python 3.11.9, torch 2.8.0+cu128, Mitsuba 3.5.1 / Dr.Jit 0.4.6 (D01_LOOP_RECORD=0 on the 5080)',
-        'env': {'D01_LOOP_RECORD': '0', 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8'},
+        'env': {'D01_LOOP_RECORD': '0', 'PYTHONUNBUFFERED': '1', 'PYTHONIOENCODING': 'utf-8', 'PYTHONUTF8': '1'},
+        # Dr.Jit 0.4.6 can crash in jit_shutdown at interpreter exit; the WL scripts end with os._exit(0) for that reason
+        'exit_crash_codes': {},
     },
 }
-BASE_ENV = {'PYTHONDONTWRITEBYTECODE': '1'}
+BASE_ENV = {'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONUNBUFFERED': '1'}
 # XRI wrapper environment (copy of experiments/ecro_recon_xri/main/pyxri.cmd lines 9-25; sha256 recorded in each suite record)
 PYXRI = EXP / 'ecro_recon_xri' / 'main' / 'pyxri.cmd'
+
+
+def merge_env(*ds):
+    """Later mappings override earlier ones (string values; duplicate keys allowed)."""
+    out = {}
+    for d in ds:
+        out.update({str(k): str(v) for k, v in d.items()})
+    return out
 
 
 def xri_env(run_dir):
@@ -110,6 +130,21 @@ def git(*args, binary=False):
 
 def head_commit():
     return git('rev-parse', 'HEAD')
+
+
+def tol_file(t):
+    """Repository path named by a tolerance-source entry ('path[#anchor | :lines | (note)]'), or None when the entry names no file."""
+    m = re.match(r'([A-Za-z0-9_./\-]+?\.(?:py|json|md|cmd|sh))(?=$|[#: ])', t.strip())
+    return m.group(1) if m else None
+
+
+def tol_records(s):
+    out = []
+    for t in s['tolerance_source']:
+        f = tol_file(t)
+        out.append({'ref': t, 'file': f, 'sha256_lf': sha256_file(REPO / f) if f else None,
+                    'sha256_lf_head': sha256_at_head(f) if f else None})
+    return out
 
 
 def sha256_at_head(rel):
@@ -165,8 +200,11 @@ def drift(cur, ref, top=8):
         d = abs(x - y)
         rows.append((d / max(abs(y), 1e-30), d, k, x, y))
     rows.sort(reverse=True)
+    sig = [r for r in rows if abs(r[4]) >= 1e-6]
     return {'n_common_numeric': len(common), 'n_bitwise_equal': equal, 'n_differ': len(rows),
-            'max_rel_diff': rows[0][0] if rows else 0.0,
+            'max_rel_diff': rows[0][0] if rows else 0.0, 'max_abs_diff': max((r[1] for r in rows), default=0.0),
+            'max_rel_diff_where_abs_ref_ge_1e-6': sig[0][0] if sig else 0.0,
+            'largest_where_abs_ref_ge_1e-6': [{'key': k, 'current': x, 'reference': y, 'rel': r} for r, d, k, x, y in sig[:4]],
             'largest': [{'key': k, 'current': x, 'reference': y, 'rel': r, 'abs': d} for r, d, k, x, y in rows[:top]],
             'note': 'reporting only; the suite verdict uses the suite\'s own pass flags'}
 
@@ -219,7 +257,7 @@ def opaque_gate():
 
 
 def p_opaque130(d):
-    """stage130.stage_a (experiments/ecro_mch130/stage130.py:114-116) gate expression, verbatim, split into its terms."""
+    """stage130.stage_a (experiments/ecro_mch130/stage130.py:116-117) gate expression, verbatim, split into its terms."""
     sm = d.get('summary', {})
     po = opaque_gate()
     if not sm:
@@ -270,9 +308,11 @@ def T117(tag, ckpt_dir, spp_hq, ref, hist_s, quick=True):
         tolerance_source=['experiments/ecro_rt117/protocol/wl117.json#correctness.tolerances'],
         reference=str(REPO / 'results' / 'ecro_rt117' / 'local' / 'dev' / ref),
         reference_desc='WL117 Amendment 1 local RTX 5080 dev chain (deployed commit bb8868c5, 2026-12-01)',
-        known_failures={'T3_pass': 'source rel L1 vs the WL114C (3090) stored source 1.7e-4 > 1e-4: cross-device nondeterminism (WL117; '
-                                   'Stage A audit_env known_failures; xri_validation N2 "failing tests fail in both")',
-                        'T8_pass': 'converged readout e1 1.4e-3 vs the WL114C server readouts (cross-device; same sources)'},
+        known_failures={k: v for k, v in {
+            'T3_pass': 'source rel L1 vs the WL114C (3090) stored source 1.7e-4 > table_rel_l1 1e-4: cross-device nondeterminism (WL117; '
+                       'Stage A audit_env known_failures; xri_validation N2 "failing tests fail in both")',
+            'T8_pass': 'converged readout e1 component mean rel 1.4e-3 > frame_mean_rel 1e-4 vs the WL114C server readouts (cross-device)'}.items()
+            if spp_hq > 0 or k != 'T8_pass'},
         hist_runtime_s=hist_s, hist_runtime_src='C:/Users/dna10/rest_rt117/out/chain_dev.log (t_lr3 47 s, t_lr3_s03 30 s, t_lr3_s08 29 s)',
         gpu_hist='not recorded in the WL117 record (XRI N2 ran it inside a <= ~12 GB chain)',
         data=[REPO / 'results' / 'ecro_lr3_114c' / 'server' / 'VDEN' / ckpt_dir / 'model.pt', REPO / 'results' / 'ecro_lr3_114c' / 'eval',
@@ -323,7 +363,8 @@ SUITES = {
     'test_r117_sss': dict(
         lineage='WL117 DR (ecro_rep117 test_r117, XRI R4)', stack='new', cwd='experiments/ecro_rep117', script='test_r117.py',
         args=['--scene', 'sss'], output='{XRI}/rep117/tests/test_sss.json', parser=p_r4, suite_flag=None, xri=True, prep='r4',
-        tolerance_source=['experiments/ecro_rep117/protocol (rep117.json)', 'experiments/ecro_recon_xri/validation/analyze_xri.py#test_flags/r4',
+        tolerance_source=['experiments/ecro_rep117/test_r117.py (bitwise / mean_rel records; common_r117.PROTOCOL rep117.json is not in the '
+                          'repository and is not read by test_r117)', 'experiments/ecro_recon_xri/validation/analyze_xri.py#test_flags/r4',
                           'experiments/ecro_recon_xri/validation/rules_xri.py#TOL'],
         reference=str(XRI_HIST / 'r4_C_sss' / 'rep117' / 'tests' / 'test_sss.json'), reference_desc='WL118A R4, tree C (2026-12-05)',
         known_failures={}, hist_runtime_s=35, hist_runtime_src='C:/Projects/recon_xri/xri.status (r4_C_sss)', gpu_hist='not recorded',
@@ -331,7 +372,8 @@ SUITES = {
     'test_r117_lr3': dict(
         lineage='WL117 DR (ecro_rep117 test_r117, XRI R4)', stack='new', cwd='experiments/ecro_rep117', script='test_r117.py',
         args=['--scene', 'lr3'], output='{XRI}/rep117/tests/test_lr3.json', parser=p_r4, suite_flag=None, xri=True, prep='r4',
-        tolerance_source=['experiments/ecro_rep117/protocol (rep117.json)', 'experiments/ecro_recon_xri/validation/analyze_xri.py#test_flags/r4',
+        tolerance_source=['experiments/ecro_rep117/test_r117.py (bitwise / mean_rel records; common_r117.PROTOCOL rep117.json is not in the '
+                          'repository and is not read by test_r117)', 'experiments/ecro_recon_xri/validation/analyze_xri.py#test_flags/r4',
                           'experiments/ecro_recon_xri/validation/rules_xri.py#TOL'],
         reference=str(XRI_HIST / 'r4_C_lr3' / 'rep117' / 'tests' / 'test_lr3.json'), reference_desc='WL118A R4, tree C (2026-12-05)',
         known_failures={}, hist_runtime_s=37, hist_runtime_src='C:/Projects/recon_xri/xri.status (r4_C_lr3)', gpu_hist='not recorded',
@@ -345,7 +387,8 @@ SUITES = {
         data=[XRI_ART / 'store'], quick=True),
     'tests128': dict(
         lineage='WL128 (optics128 / ports128 analytic + closure tests)', stack='legacy', cwd='experiments/ecro_opt128', script='tests128.py',
-        args=['{RAW}/tests128.json'], output='{RAW}/tests128.json', parser=p_testlist, suite_flag=None,
+        args=['{RAW}/tests128.json'], output='{RAW}/tests128.json', parser=p_testlist, suite_flag=None, rc_on_fail=1,
+        drift_ref=lambda d: d['tests'],
         tolerance_source=['experiments/ecro_opt128/tests128.py (per-check tolerances in code)'],
         reference=str(REPO / 'results' / 'opt128' / 'stageA' / 'stageA.json'), reference_desc='WL128 Stage A primary (85/85; same functions in process)',
         known_failures={}, hist_runtime_s=11, hist_runtime_src='results/opt128/dev/results_tests_dev.json seconds 10.5 (70-test dev version)',
@@ -353,7 +396,7 @@ SUITES = {
     'tests130': dict(
         lineage='WL130 (state / response / coupling / composition / linearity / ownership / rigid reuse)', stack='legacy',
         cwd='experiments/ecro_mch130', script=str(HERE / 'regress132_t130.py'), args=['{RAW}/tests130.json'], output='{RAW}/tests130.json',
-        parser=p_testlist, suite_flag=None, env={'MCH130_GPU_MEM_FRACTION': '0.25'},
+        parser=p_testlist, suite_flag=None, env={'MCH130_GPU_MEM_FRACTION': '0.25'}, drift_ref=lambda d: d['tests'],
         tolerance_source=['experiments/ecro_mch130/tests130.py (per-check tolerances in code; linearity <= 1e-12 declared)'],
         reference=str(REPO / 'results' / 'mch130' / 'stageA' / 'stageA.json'),
         reference_desc='WL130 Stage A primary 192/192 (regress132_t130.py replays stage130.stage_a lines 103-105: test nets seed '
@@ -364,15 +407,18 @@ SUITES = {
     'opaque130': dict(
         lineage='WL130 V9 / WL126D opaque H2 FLOOR-group regression (opaque130)', stack='legacy', cwd='.', script='experiments/ecro_mch130/opaque130.py',
         args=['{RAW}/opaque_regression.json'], output='{RAW}/opaque_regression.json', parser=p_opaque130, suite_flag=None,
-        tolerance_source=['experiments/ecro_mch130/protocol/protocol130.json#stageA.gate_opaque', 'experiments/ecro_mch130/stage130.py:114-116',
-                          'experiments/ecro_mch130/opaque130.py:257-259 (end-to-end rerun-control rule)'],
+        tolerance_source=['experiments/ecro_mch130/protocol/protocol130.json#stageA.gate_opaque', 'experiments/ecro_mch130/stage130.py:116-117',
+                          'experiments/ecro_mch130/opaque130.py:258-259 (end-to-end rerun-control rule)'],
         reference=str(REPO / 'results' / 'mch130' / 'stageA' / 'opaque_regression.json'), reference_desc='WL130 Stage A primary (local 5080)',
         known_failures={}, hist_runtime_s=89, hist_runtime_src='results/mch130/stageA/log.txt ("opaque regression True 89s")',
         gpu_hist='peak 2.52 GB (torch, opaque_regression.json); torch cap 0.4 set by the script',
-        data=[REPO / 'results' / 'dft126d' / 'stageC1' / 'checkpoints', REPO / 'results' / 'dft126d' / 'stageC0' / 'c0_BEAMD.npz'], quick=True),
+        data=[REPO / 'results' / 'dft126d' / 'stageC1' / 'checkpoints', REPO / 'results' / 'dft126d' / 'stageC0' / 'c0_BEAMD.npz'], quick=False,
+        deferred='process tree > 4 GB dedicated GPU memory (5.97 GB measured 8 s into the run, killed by the 4 GB development cap, '
+                 '2026-12-14); not runnable beside other work packages on the shared 5080'),
     'tests130a': dict(
         lineage='WL130A (contract / convention / accounting focused tests)', stack='legacy', cwd='experiments/ecro_cam130a', script='tests130a.py',
         args=['{RAW}/tests130a.json'], output='{RAW}/tests130a.json', parser=p_tests130a, suite_flag=None,
+        drift_ref=lambda d: d.get('tests', d),
         env={'MCH130_GPU_MEM_FRACTION': '0.25'},
         tolerance_source=['experiments/ecro_cam130a/tests130a.py (pass expressions in code)'],
         reference=str(REPO / 'results' / 'cam130a' / 'tests' / 'tests.json'), reference_desc='WL130A primary chain (stage130a.py tests, 2026-12-14)',
@@ -381,32 +427,64 @@ SUITES = {
     'wl126d_stageD_E2_T0_fix': dict(
         lineage='WL126D Stage D cohort tables, native legacy stack (H2 historical regression)', stack='legacy', cwd='.',
         script=str(HERE / 'regress132_auth126d.py'), args=['{RAW}/auth126d.json', 'E2_T0_fix'], output='{RAW}/auth126d.json', parser=p_helper,
+        subset_of='wl126d_stageD_all',
         suite_flag='all_pass', env={'INT132_TORCH_MEM_FRACTION': '0.25'},
-        tolerance_source=['tables: bitwise or within the WL130 same-path rerun rule (opaque130.py:258-259, 4 x max(rerun, 1e-9) max abs) - '
-                          'the WL126D protocol freezes no replay tolerance; Stage D metrics: protocol130 gate_opaque max_metric_rel_diff 1e-5'],
+        tolerance_source=['experiments/ecro_int132/regress132_auth126d.py (docstring rules; the WL126D protocol freezes no replay tolerance)',
+                          'experiments/ecro_mch130/opaque130.py:258-259 (tables: bitwise or max|d| <= 4 x max(same-path rerun, 1e-9))',
+                          'experiments/ecro_mch130/protocol/protocol130.json#stageA.gate_opaque (metrics / contracts rel <= 1e-5)'],
         reference=str(REPO / 'results' / 'dft126d' / 'stageD' / 'tables'), reference_desc='WL126D Stage D primary tables (local 5080, Mitsuba 3.5.1)',
         expected_all_true=True, known_failures={}, hist_runtime_s=43, hist_runtime_src='results/dft126d/stageD/views/E2_T0_fix.json seconds (incl. render)',
-        gpu_hist='not recorded', data=[REPO / 'results' / 'dft126d' / 'stageC1' / 'checkpoints', REPO / 'results' / 'dft126d' / 'stageC0'], quick=True),
+        gpu_hist='not recorded', data=[REPO / 'results' / 'dft126d' / 'stageC1' / 'checkpoints', REPO / 'results' / 'dft126d' / 'stageC0'],
+        quick=False, deferred='process tree > 4 GB dedicated GPU memory (4.91 GB measured 9 s into the run, killed by the 4 GB development '
+                              'cap, 2026-12-14); helper validated by --plumbing only (selftest)'),
     # ------------------------------------------------------------------------------------------------ deferred to the Stage B chain
     'wl126d_stageD_all': dict(
         lineage='WL126D Stage D cohort tables, all 7 views, native legacy stack', stack='legacy', cwd='.',
         script=str(HERE / 'regress132_auth126d.py'), args=['{RAW}/auth126d.json'], output='{RAW}/auth126d.json', parser=p_helper,
-        suite_flag='all_pass', env={},
-        tolerance_source=['as wl126d_stageD_E2_T0_fix'], reference=str(REPO / 'results' / 'dft126d' / 'stageD' / 'tables'),
+        suite_flag='all_pass', env={}, timeout_s=3600,
+        tolerance_source=['experiments/ecro_int132/regress132_auth126d.py (docstring rules; as wl126d_stageD_E2_T0_fix)',
+                          'experiments/ecro_mch130/opaque130.py:258-259', 'experiments/ecro_mch130/protocol/protocol130.json#stageA.gate_opaque'],
+        reference=str(REPO / 'results' / 'dft126d' / 'stageD' / 'tables'),
         reference_desc='WL126D Stage D primary tables', expected_all_true=True, known_failures={}, hist_runtime_s=820,
         hist_runtime_src='results/dft126d/stageD/views/*.json seconds sum 820 s (incl. rendering; SSS views ~200 s each)',
         gpu_hist='not recorded', data=[REPO / 'results' / 'dft126d' / 'stageC1' / 'checkpoints', REPO / 'results' / 'dft126d' / 'stageC0'],
         quick=False, deferred='~10-15 min; SSS views 190-204 s each with physical rerun control'),
     'tests86': dict(
         lineage='WL86 (pt86 transport module V1-V8)', stack='legacy', cwd='experiments/ecro86', script='tests86.py', args=['{RAW}'],
-        output='{RAW}/results/tests/tests86.json', parser=p_suffix('_PASS', ('PASS',)), suite_flag='PASS',
-        tolerance_source=['experiments/ecro86/tests86.py (stage0.validation V1-V8; spp 1024, tol 0.025 full mode)'],
+        output='{RAW}/results/tests/tests86.json', parser=p_suffix('_PASS', ('PASS',)), suite_flag='PASS', timeout_s=3 * 3600,
+        tolerance_source=['experiments/ecro86/tests86.py (stage0.validation V1-V8; spp 1024, tol 0.025 full mode)',
+                          'experiments/ecro86/protocol/amendment1.json (V3 in-place vs rebuilt clause)'],
         reference=str(REPO / 'results' / 'ecro86' / 'results' / 'tests' / 'tests86.json'),
-        reference_desc='WL86 S0_tests (run 1) + Amendment 1 V3 re-run (amended record, all PASS)', known_failures={},
+        reference_desc='WL86 S0_tests (run 1) + Amendment 1 V3 re-run (amended record, all PASS; run 1 V3 failed the pre-amendment '
+                       'per-pixel clause: experiments/ecro86/protocol/amendment1.json; tests86_run1.json kept)', known_failures={},
         hist_runtime_s=2677, hist_runtime_src='results/ecro86/chain.status.run1 (S0_tests 01:27:46-02:12:23, 6 concurrent processes)',
         gpu_hist='not recorded', data=[EXP / 'ecro86' / 'data' / 'mats86.npz', EXP / 'fnto_compiled83' / 'render83.py'],
-        quick=False, deferred='full mode 1024 spp; 45 min in the historical contended chain'),
+        cross_device='historical record from an RTX 3080 Ti (results/ecro86/results/econ/econ86.json gpu); on the local 5080 the legacy '
+                     'stack has the recorded-loop film-accumulation defect of mi.render (memory toolchain notes, 2026-12-04), which V1 '
+                     '(pt86 vs Mitsuba path) and V4 may meet; a V1 / V4 difference here is a cross-device reproduction label, not a '
+                     'regression by itself',
+        quick=False, deferred='full mode 1024 spp; 45 min in the historical contended chain (3080 Ti, 6 concurrent processes)'),
 }
+
+# Development-run memory measurements on the shared RTX 5080 (2026-12-14; process-tree dedicated GPU memory, 4 GB development cap
+# --max-proc-mib 4096). Suites above the cap cannot run beside other work packages: they are deferred to the Stage B chain, which runs
+# them with the device to itself. Values: tree peak MiB when the cap killed the suite (a lower bound of the true peak).
+OVER_DEV_CAP = {
+    'test117_lr3_F10203': 5400, 'test117_compile': 5133, 'xri_focused_sss': 4828, 'test_r117_sss': 4596,
+    'opaque130': 5972, 'wl126d_stageD_E2_T0_fix': 4906,
+}
+OVER_DEV_CAP_BY_ANALOGY = {        # not started: same script / runtime as a measured suite above
+    'test117_lr3_F10202': 'test117_lr3_F10203 (same script; F10202 adds the 512-spp T8 readout)',
+    'test117_lr3_F10208': 'test117_lr3_F10203 (same script and runtime)',
+    'xri_focused_lr3': 'xri_focused_sss (same script; the LR3 runtime is larger than SSS: WL118A device memory 5772 vs 5035 MiB)',
+    'test_r117_lr3': 'test_r117_sss (same script; LR3 runtime)',
+}
+for _n, _mib in OVER_DEV_CAP.items():
+    SUITES[_n].update(quick=False, deferred=f'process tree > 4 GB dedicated GPU memory ({_mib} MiB when the 4 GB development cap killed it, '
+                                            f'2026-12-14); not runnable beside other work packages on the shared 5080')
+for _n, _why in OVER_DEV_CAP_BY_ANALOGY.items():
+    SUITES[_n].update(quick=False, deferred=f'not started on the shared 5080: expected > 4 GB like {_why}')
+
 
 NOT_LOCAL = {
     'auth126d_131': {'what': 'WL131 cross-stack authentication of the frozen WL126D consumer (Mitsuba 3.8 / Dr.Jit 1.3.1 on LabServer69)',
@@ -449,45 +527,132 @@ def verdict(cur, ref, known, expected_all_true=False):
     return 'PASS', detail
 
 
+def finalize(lab, det, rc, crash_codes, rc_on_fail, killed):
+    """Exit-status layer on top of the flag verdict. A killed suite is BLOCKED (memory cap) / ERROR (timeout) whatever it wrote. A
+    PASS / CHANGED with a non-zero exit is ERROR, except the stack's documented exit crash after outputs (only reached when the output
+    file was written during this run) and the suite's documented 'non-zero when a check fails' status while a check fails."""
+    det = dict(det)
+    if killed:
+        det['reason'] = f'killed: {killed}; partial output ignored'
+        return ('BLOCKED' if killed == 'gpu_cap' else 'ERROR'), det
+    ok_rc = {0} | set(crash_codes) | ({rc_on_fail} if rc_on_fail is not None and det.get('failing_now') else set())
+    if lab in ('PASS', 'CHANGED') and rc not in ok_rc:
+        det['reason'] = f'returncode {rc} although the output parsed'
+        return 'ERROR', det
+    return lab, det
+
+
 # ------------------------------------------------------------------------------------------------------------------ runner
-class SmiPoll:
-    """Device memory.used (MiB) every dt seconds while a suite runs (WDDM: device level, includes other processes)."""
+def smi_query():
+    try:
+        r = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total,utilization.gpu', '--format=csv,noheader,nounits'],
+                           capture_output=True, text=True, timeout=10)
+        u, t, g = [float(x) for x in r.stdout.strip().splitlines()[0].split(',')]
+        return {'used': u, 'total': t, 'util': g}
+    except Exception:                                       # noqa: BLE001
+        return None
 
-    def __init__(self, dt=0.5):
-        self.dt, self.samples, self._stop = dt, [], threading.Event()
-        self.t = threading.Thread(target=self._run, daemon=True)
 
-    @staticmethod
-    def query():
-        try:
-            r = subprocess.run(['nvidia-smi', '--query-gpu=memory.used,memory.total,utilization.gpu', '--format=csv,noheader,nounits'],
-                               capture_output=True, text=True, timeout=10)
-            u, t, g = [float(x) for x in r.stdout.strip().splitlines()[0].split(',')]
-            return {'used': u, 'total': t, 'util': g}
-        except Exception:                                   # noqa: BLE001
-            return None
+# Per-process dedicated GPU memory of the suite's process TREE (the venv Scripts\python.exe is a redirector that starts the base
+# interpreter as a child, so the launched PID alone holds no device memory). Windows performance counter
+# '\GPU Process Memory(pid_*)\Dedicated Usage' summed over the descendants of the launched PID; one sample every ~1.5-2 s.
+PS_TREE_MEM = r"""
+$root = [int]__ROOT__
+while ($true) {
+  $all = Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId
+  $set = @{}; $set[$root] = 1; $chg = $true
+  while ($chg) { $chg = $false; foreach ($p in $all) { $pp = [int]$p.ParentProcessId; $pi = [int]$p.ProcessId
+      if ($set.ContainsKey($pp) -and -not $set.ContainsKey($pi)) { $set[$pi] = 1; $chg = $true } } }
+  $tot = 0.0
+  $cs = (Get-Counter '\GPU Process Memory(*)\Dedicated Usage' -ErrorAction SilentlyContinue).CounterSamples
+  foreach ($c in $cs) { if ($c.InstanceName -match '^pid_(\d+)_') { if ($set.ContainsKey([int]$matches[1])) { $tot += $c.CookedValue } } }
+  [Console]::Out.WriteLine(('{0} {1}' -f [long]$tot, (($set.Keys | Sort-Object) -join ',')))
+  [Console]::Out.Flush()
+}
+"""
 
-    def _run(self):
+
+class TreeMemPoll:
+    """Peak dedicated GPU memory of a process tree (bytes) + device-level nvidia-smi memory.used; optional cap callback."""
+
+    def __init__(self, root_pid, cap_bytes=None, on_cap=None):
+        self.root, self.cap, self.on_cap = root_pid, cap_bytes, on_cap
+        self.samples, self.pids, self.smi, self.capped = [], set(), [], None
+        self._stop = threading.Event()
+        self.ps = None
+        if os.name == 'nt':
+            import base64
+            enc = base64.b64encode(PS_TREE_MEM.replace('__ROOT__', str(int(root_pid))).encode('utf-16-le')).decode()
+            try:
+                self.ps = subprocess.Popen(['powershell.exe', '-NoProfile', '-NonInteractive', '-EncodedCommand', enc],
+                                           stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            except OSError:
+                self.ps = None
+        self.t_ps = threading.Thread(target=self._read_ps, daemon=True)
+        self.t_smi = threading.Thread(target=self._read_smi, daemon=True)
+
+    def _read_ps(self):
+        if self.ps is None:
+            return
+        for line in self.ps.stdout:
+            parts = line.split()
+            if not parts:
+                continue
+            try:
+                v = float(parts[0])
+            except ValueError:
+                continue
+            self.samples.append(v)
+            if len(parts) > 1:
+                self.pids.update(int(x) for x in parts[1].split(',') if x)
+            if self.cap is not None and v > self.cap and self.capped is None:
+                self.capped = v
+                if self.on_cap:
+                    self.on_cap()
+            if self._stop.is_set():
+                break
+
+    def _read_smi(self):
         while not self._stop.is_set():
-            q = self.query()
+            q = smi_query()
             if q:
-                self.samples.append(q['used'])
-            self._stop.wait(self.dt)
+                self.smi.append(q['used'])
+            self._stop.wait(1.0)
 
     def __enter__(self):
-        self.base = self.query()
-        self.t.start()
+        self.base = smi_query()
+        self.t_ps.start()
+        self.t_smi.start()
         return self
 
     def __exit__(self, *a):
         self._stop.set()
-        self.t.join(5)
+        if self.ps is not None and self.ps.poll() is None:
+            self.ps.kill()
+        self.t_ps.join(5)
+        self.t_smi.join(5)
 
     def summary(self):
         b = self.base['used'] if self.base else None
-        pk = max(self.samples) if self.samples else None
-        return {'baseline_used_mib': b, 'peak_used_mib': pk, 'peak_minus_baseline_mib': (pk - b) if (pk is not None and b is not None) else None,
-                'n_samples': len(self.samples), 'note': 'device level (WDDM: no per-process figure); concurrent processes included'}
+        pk = max(self.smi) if self.smi else None
+        tree = max(self.samples) if self.samples else None
+        return {'tree_peak_dedicated_mib': None if tree is None else tree / 2 ** 20, 'tree_n_samples': len(self.samples),
+                'tree_pids_seen': sorted(self.pids), 'cap_mib': None if self.cap is None else self.cap / 2 ** 20,
+                'cap_exceeded_mib': None if self.capped is None else self.capped / 2 ** 20,
+                'device_baseline_used_mib': b, 'device_peak_used_mib': pk,
+                'device_peak_minus_baseline_mib': (pk - b) if (pk is not None and b is not None) else None,
+                'note': 'tree = Windows counter GPU Process Memory / Dedicated Usage summed over the launched process tree (sampled every '
+                        '~2 s, short peaks can be missed); device = nvidia-smi memory.used, includes every other process'}
+
+
+def kill_tree(pid):
+    if os.name == 'nt':
+        subprocess.run(['taskkill', '/T', '/F', '/PID', str(pid)], capture_output=True)
+    else:
+        try:
+            os.kill(pid, 9)
+        except OSError:
+            pass
 
 
 def fmt(s, raw, xri):
@@ -499,7 +664,7 @@ def suite_command(name, raw='<RAW>', xri='<XRI_OUT>'):
     st = STACKS[s['stack']]
     script = s['script'] if Path(s['script']).is_absolute() else s['script']
     argv = [st['python'], '-B', script] + [fmt(a, raw, xri) for a in s['args']]
-    env = dict(BASE_ENV, **st['env'], **(xri_env(xri) if s.get('xri') else {}), **s.get('env', {}))
+    env = merge_env(BASE_ENV, st['env'], xri_env(xri) if s.get('xri') else {}, s.get('env', {}))
     return argv, env, str(REPO / s['cwd'])
 
 
@@ -524,7 +689,16 @@ def prep_r4(xri_dir):
     return n
 
 
-def run_suite(name, timeout=900, min_free_mib=6000):
+def save_not_run(rec, name):
+    """A suite that was not started (missing data / busy device) does not replace the record of a completed run of the same suite."""
+    prev = jload(OUT / f'{name}.json')
+    if prev is not None and prev.get('verdict') not in ('BLOCKED', None) and 'returncode' in prev:
+        rec['previous_completed_record_kept'] = str(OUT / f'{name}.json')
+        return jdump(rec, OUT / f'{name}.not_run.json'), rec
+    return jdump(rec, OUT / f'{name}.json'), rec
+
+
+def run_suite(name, timeout=900, min_free_mib=6000, max_proc_mib=None):
     s = SUITES[name]
     stamp = _dt.datetime.now().strftime('%Y%m%d_%H%M%S')
     raw = OUT / 'raw' / name / stamp
@@ -533,11 +707,10 @@ def run_suite(name, timeout=900, min_free_mib=6000):
     rec = {'suite': name, 'lineage': s['lineage'], 'stack': s['stack'], 'stack_desc': STACKS[s['stack']]['desc'],
            'harness': {'file': str(Path(__file__).relative_to(REPO)), 'sha256_lf': sha256_file(__file__)}, 'head': head_commit(),
            'started': stamp, 'raw_dir': str(raw), 'xri_out': str(xri) if xri else None,
-           'tolerance_source': [{'ref': t, 'sha256_lf': sha256_file(REPO / t.split('#')[0].split(' ')[0].split(':')[0])
-                                 if (REPO / t.split('#')[0].split(' ')[0].split(':')[0]).is_file() else None} for t in s['tolerance_source']],
+           'tolerance_source': tol_records(s),
            'reference': s['reference'], 'reference_desc': s['reference_desc'], 'known_failures': s['known_failures'],
            'hist_runtime_s': s['hist_runtime_s'], 'hist_runtime_src': s['hist_runtime_src'], 'gpu_hist': s['gpu_hist'],
-           'quick': s.get('quick', False), 'deferred': s.get('deferred')}
+           'quick': s.get('quick', False), 'deferred': s.get('deferred'), 'cross_device': s.get('cross_device')}
     if s.get('xri'):
         rec['pyxri_cmd_sha256_lf'] = sha256_file(PYXRI)
         rec['label'] = 'WL132 working-tree regression run (not WL118A evidence; XRI dev_smoke rule)'
@@ -545,33 +718,53 @@ def run_suite(name, timeout=900, min_free_mib=6000):
     miss = data_missing(s) + ([st['python']] if not Path(st['python']).is_file() else [])
     if miss:
         rec.update(verdict='BLOCKED', missing=miss)
-        return jdump(rec, OUT / f'{name}.json'), rec
-    q = SmiPoll.query()
+        return save_not_run(rec, name)
+    q = smi_query()
     if q and q['total'] - q['used'] < min_free_mib:
         rec.update(verdict='BLOCKED', missing=[f'GPU free {q["total"] - q["used"]:.0f} MiB < {min_free_mib} MiB (busy device; rerun later)'])
-        return jdump(rec, OUT / f'{name}.json'), rec
+        return save_not_run(rec, name)
     if xri:
         xri.mkdir(parents=True, exist_ok=True)
     if s.get('prep') == 'r4':
         rec['prep'] = {'hist_inputs_linked': prep_r4(xri)}
     argv, env_add, cwd = suite_command(name, raw, xri)
-    env = dict(os.environ, **env_add)
+    env = merge_env(os.environ, env_add)
+    for k in ('MCH130_DEV', 'OPT128_DEV', 'INT132_XRI_OUTROOT'):          # development switches of the owning lineages never leak in
+        env.pop(k, None)
     rec['command'] = {'argv': argv, 'cwd': cwd, 'env': env_add}
+    outp = Path(fmt(s['output'], raw, xri))
+    if outp.exists():
+        rec.update(verdict='ERROR', reason=f'output {outp} exists before the run (fresh folder expected)')
+        return jdump(rec, OUT / f'{name}.json'), rec
     log = raw / 'log.txt'
+    timeout = max(timeout, s.get('timeout_s', 0))
+    rec['timeout_s'] = timeout
+    t_wall0 = time.time()
     t0 = time.perf_counter()
-    with SmiPoll() as sp, open(log, 'w', encoding='utf-8', errors='replace') as lf:
-        try:
-            cp = subprocess.run(argv, cwd=cwd, env=env, stdout=lf, stderr=subprocess.STDOUT, timeout=timeout)
-            rc = cp.returncode
-        except subprocess.TimeoutExpired:
-            rc = 'timeout'
+    killed = {}
+    with open(log, 'w', encoding='utf-8', errors='replace') as lf:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdout=lf, stderr=subprocess.STDOUT)
+
+        def on_cap():
+            killed['reason'] = 'gpu_cap'
+            kill_tree(proc.pid)
+        with TreeMemPoll(proc.pid, None if max_proc_mib is None else max_proc_mib * 2 ** 20, on_cap) as sp:
+            try:
+                rc = proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                killed['reason'] = 'timeout'
+                kill_tree(proc.pid)
+                proc.wait(30)
+                rc = 'timeout'
     rec['seconds'] = time.perf_counter() - t0
     rec['returncode'] = rc
+    rec['killed'] = killed.get('reason')
     rec['gpu'] = sp.summary()
     rec['log_tail'] = log.read_text(encoding='utf-8', errors='replace').splitlines()[-12:]
-    outp = Path(fmt(s['output'], raw, xri))
     rec['output'] = str(outp)
-    cur_doc = jload(outp)
+    fresh = outp.is_file() and outp.stat().st_mtime >= t_wall0 - 1.0
+    rec['output_written_this_run'] = fresh
+    cur_doc = jload(outp) if fresh else None
     if cur_doc is not None and xri:                     # keep a copy of the XRI output next to the harness record
         shutil.copy2(outp, raw / outp.name)
     ref_doc = jload(s['reference']) if Path(s['reference']).is_file() else None
@@ -586,13 +779,18 @@ def run_suite(name, timeout=900, min_free_mib=6000):
     if cur_doc is not None and s.get('suite_flag'):
         rec['suite_own_flag'] = {s['suite_flag']: cur_doc.get(s['suite_flag'])}
     lab, det = verdict(cur, ref, s['known_failures'], s.get('expected_all_true', False))
-    if lab == 'PASS' and rc not in (0,):
-        lab, det['reason'] = 'ERROR', f'returncode {rc} although the output parsed'
+    crash = st.get('exit_crash_codes', {})
+    if isinstance(rc, int) and rc in crash:
+        rec['exit_note'] = crash[rc]
+    lab, det = finalize(lab, det, rc, crash, s.get('rc_on_fail'), killed.get('reason'))
+    if killed:
+        rec['checks_partial'], cur = cur, None
+        det['reason'] += f' (cap {max_proc_mib} MiB / timeout {timeout} s)'
     rec['verdict'] = lab
     rec['detail'] = det
     rec['checks'] = cur
     if cur_doc is not None and ref_doc is not None:
-        rec['numeric_drift_vs_reference'] = drift(cur_doc, ref_doc)
+        rec['numeric_drift_vs_reference'] = drift(cur_doc, s['drift_ref'](ref_doc) if s.get('drift_ref') else ref_doc)
     return jdump(rec, OUT / f'{name}.json'), rec
 
 
@@ -640,7 +838,9 @@ def resolve(name, importer, by):
 
 def dependency_set():
     by = tracked_py()
-    own = sorted(f for f in by_all(by) if f.startswith('experiments/ecro_int132/'))
+    # the WL132 package is untracked during implementation: scan its files on disk (tracked or not)
+    own = sorted({f for f in by_all(by) if f.startswith('experiments/ecro_int132/')}
+                 | {p.relative_to(REPO).as_posix() for p in HERE.glob('*.py')})
     direct = {}
     for f in own:
         for nm in imports_of(REPO / f):
@@ -681,7 +881,7 @@ def by_all(by):
     return [f for v in by.values() for f in v]
 
 
-def deps_check(path=None):
+def deps_check(path=None, closure=True):
     path = Path(path or OUT / 'dependency_set.json')
     rec = jload(path)
     if rec is None:
@@ -693,8 +893,17 @@ def deps_check(path=None):
             changed.append({'path': r['path'], 'head_recorded': r['sha256_lf_head'], 'head_now': h, 'worktree_recorded': r['sha256_lf_worktree'],
                             'worktree_now': w})
     dirty = [r['path'] for r in rec['files'] if not r['worktree_equals_head']]
-    return {'ok': not changed, 'record': str(path), 'record_head': rec['head'], 'head_now': head_commit(), 'n_files': len(rec['files']),
-            'changed': changed, 'worktree_differs_from_head_at_record': dirty}
+    now_dirty = [r['path'] for r in rec['files'] if sha256_at_head(r['path']) != sha256_file(REPO / r['path'])]
+    # the WL132 package grows during implementation: report (do not fail on) historical modules that entered / left the closure
+    cur = {r['path'] for r in dependency_set()['files']} if closure else None
+    rec_paths = {r['path'] for r in rec['files']}
+    return {'ok': not changed, 'record': str(path), 'record_head': rec['head'], 'record_created': rec.get('created'), 'head_now': head_commit(),
+            'n_files': len(rec['files']), 'changed': changed, 'worktree_differs_from_head_at_record': dirty,
+            'worktree_differs_from_head_now': now_dirty,
+            'closure_now_not_in_record': None if cur is None else sorted(cur - rec_paths),
+            'record_not_in_closure_now': None if cur is None else sorted(rec_paths - cur),
+            'rule': 'ok = every recorded file has its recorded LF-normalised sha256 at HEAD and in the working tree; closure differences are '
+                    'reported (rewrite the record with --deps-write after reviewing them)'}
 
 
 # ------------------------------------------------------------------------------------------------------------------ selftest
@@ -712,9 +921,9 @@ def selftest():
     chk('registry_required_fields', len(bad), not bad, bad=bad)
     noscript = [n for n, s in SUITES.items() if not ((REPO / s['cwd'] / s['script']).is_file() or Path(s['script']).is_file())]
     chk('registry_scripts_exist', len(noscript), not noscript, missing=noscript)
-    tol_missing = [t for s in SUITES.values() for t in s['tolerance_source']
-                   if (REPO / t.split('#')[0].split(' ')[0].split(':')[0]).suffix and not (REPO / t.split('#')[0].split(' ')[0].split(':')[0]).is_file()]
-    chk('registry_tolerance_files_exist', len(tol_missing), not tol_missing, missing=tol_missing)
+    tol_missing = [t for s in SUITES.values() for t in s['tolerance_source'] if not (tol_file(t) and (REPO / tol_file(t)).is_file())]
+    chk('registry_tolerance_files_exist', len(tol_missing), not tol_missing, missing=tol_missing,
+        n_entries=sum(len(s['tolerance_source']) for s in SUITES.values()))
     data_miss = {n: data_missing(s) for n, s in SUITES.items() if data_missing(s)}
     chk('registry_local_data_present', len(data_miss), not data_miss, missing=data_miss)
     # 2 parsers on stored historical records; verdict(ref, ref) == PASS with zero drift
@@ -786,13 +995,90 @@ def selftest():
     c1 = deps_check(tmp)
     chk('deps_check_detects_mutation', len(c1['changed']), (not c1['ok']) and len(c1['changed']) == 1)
     tmp.unlink()
-    # 7 stack interpreters: version probe (CPU only, no CUDA initialisation)
+    # 6b the stored dependency record (if written) still matches
+    if (OUT / 'dependency_set.json').is_file():
+        cr = deps_check(OUT / 'dependency_set.json', closure=True)
+        chk('deps_record_unchanged', len(cr['changed']), cr['ok'], n_files=cr['n_files'], closure_new=cr['closure_now_not_in_record'],
+            closure_gone=cr['record_not_in_closure_now'])
+    # 8 helper scripts compile; tolerance-entry parser
+    comp = {}
+    for f in sorted(HERE.glob('regress132_*.py')):
+        try:
+            compile(f.read_text(encoding='utf-8'), str(f), 'exec')
+            comp[f.name] = True
+        except SyntaxError as e:
+            comp[f.name] = repr(e)
+    chk('helpers_compile', comp, bool(comp) and all(v is True for v in comp.values()))
+    tf = {'experiments/a/b.json#x.y': 'experiments/a/b.json', 'experiments/a/s.py:258-259 (rule)': 'experiments/a/s.py',
+          'experiments/a/t.py (note)': 'experiments/a/t.py', 'tables: bitwise': None, 'experiments/a/protocol (x.json)': None}
+    got = {k: tol_file(k) for k in tf}
+    chk('tol_file_parser', got, got == tf)
+    # 8b auth126d helper plumbing in its own (legacy) stack: render126d names, stored Stage D files, comparison functions on the stored
+    #    records (identity accepted, mutations rejected). Not a regression result; the replay itself is deferred (> 4 GB).
+    st = STACKS['legacy']
+    pj = DEV_OUT / 'regress132_auth126d_plumbing.json'
+    try:
+        r = subprocess.run([st['python'], '-B', str(HERE / 'regress132_auth126d.py'), '--plumbing', str(pj)], cwd=str(REPO),
+                           env=merge_env(os.environ, BASE_ENV, st['env']), capture_output=True, text=True, timeout=300)
+        pd = jload(pj) or {}
+        bad = [k for k, v in pd.get('checks', {}).items() if not v]
+        chk('auth126d_helper_plumbing', {'rc': r.returncode, 'n': len(pd.get('checks', {})), 'failed': bad},
+            r.returncode == 0 and bool(pd.get('all_pass')) and len(pd.get('checks', {})) >= 12)
+    except Exception as e:                              # noqa: BLE001
+        chk('auth126d_helper_plumbing', repr(e), False)
+    # 9 exit-status layer
+    P_, F_ = {'failing_now': []}, {'failing_now': ['x']}
+    fcases = [('pass_rc0', ('PASS', P_, 0, {}, None, None), 'PASS'), ('pass_rc1', ('PASS', P_, 1, {}, None, None), 'ERROR'),
+              ('crash_code_ok', ('PASS', P_, 3221226505, {3221226505: 'c'}, None, None), 'PASS'),
+              ('crash_code_other_stack', ('PASS', P_, 3221226505, {}, None, None), 'ERROR'),
+              ('rc_on_fail_with_failure', ('CHANGED', F_, 1, {}, 1, None), 'CHANGED'),
+              ('rc_on_fail_without_failure', ('PASS', P_, 1, {}, 1, None), 'ERROR'),
+              ('regression_keeps_label', ('REGRESSION', F_, 1, {}, None, None), 'REGRESSION'),
+              ('killed_cap', ('PASS', P_, 1, {}, None, 'gpu_cap'), 'BLOCKED'), ('killed_timeout', ('PASS', P_, 'timeout', {}, None, 'timeout'), 'ERROR')]
+    fg = {c: finalize(*a)[0] for c, a, _ in fcases}
+    chk('finalize_exit_logic', fg, all(fg[c] == e for c, _, e in fcases))
+    chk('verdict_expected_all_true_all_pass', verdict({'x': True}, None, {}, True)[0], verdict({'x': True}, None, {}, True)[0] == 'PASS')
+    # 10 XRI output root is accepted by common_xri.out_root (FORBIDDEN substrings read from the frozen file, not re-typed)
+    cx = ast.parse((EXP / 'ecro_recon_xri' / 'validation' / 'common_xri.py').read_text(encoding='utf-8'))
+    forb = next(ast.literal_eval(n.value) for n in cx.body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'FORBIDDEN')
+    low = str(XRI_ROOT.resolve()).lower().replace('/', '\\') + '\\'
+    hit = [b for b in forb if b in low]
+    chk('xri_outroot_not_forbidden', str(XRI_ROOT), not hit, forbidden_hit=hit)
+    # 11 process-tree GPU memory poll and kill path on a CPU-only child (Windows counters; no GPU work)
+    if os.name == 'nt':
+        child = [sys.executable, '-c', 'import subprocess,sys,time; p=subprocess.Popen([sys.executable,"-c","import time; time.sleep(30)"]); '
+                                       'time.sleep(30); p.kill()']
+        pr = subprocess.Popen(child)
+        t0 = time.time()
+        with TreeMemPoll(pr.pid) as tp:
+            time.sleep(7)
+        kill_tree(pr.pid)
+        pr.wait(20)
+        sm = tp.summary()
+        chk('tree_poll_sees_child_tree', {'n_samples': sm['tree_n_samples'], 'n_pids': len(sm['tree_pids_seen']), 'peak_mib': sm['tree_peak_dedicated_mib']},
+            sm['tree_n_samples'] >= 1 and len(sm['tree_pids_seen']) >= 2, seconds=round(time.time() - t0, 1))
+        pr = subprocess.Popen(child)
+        fired = {}
+        t0 = time.time()
+        with TreeMemPoll(pr.pid, cap_bytes=-1.0, on_cap=lambda: (fired.setdefault('t', time.time()), kill_tree(pr.pid))) as tp:
+            try:
+                rc = pr.wait(25)
+            except subprocess.TimeoutExpired:
+                rc = None
+                kill_tree(pr.pid)
+        chk('tree_poll_cap_kills_tree', {'rc': rc, 'seconds': round(time.time() - t0, 1)}, rc is not None and 't' in fired and time.time() - t0 < 25)
+    # 12 every deferred suite has an exact command line; every suite a driver command
+    rd = registry_doc()
+    nocmd = [n for n, r in rd['suites'].items() if not r['command'] or not r['driver_command']]
+    chk('registry_commands', {'n_suites': len(rd['suites']), 'n_deferred': sum(r['mode'] != 'quick' for r in rd['suites'].values())}, not nocmd,
+        missing=nocmd)
+    # 7 stack interpreters: version probe (legacy: scalar variant, CPU only; new: env117 selects cuda_ad_rgb, CUDA context only)
     probes = {}
     for k, st in STACKS.items():
-        code = ('import sys, os; sys.path.insert(0, r"%s"); ' % str(EXP / 'ecro_rt117')) + ('import env117; ' if k == 'new' else '') + \
-               'import mitsuba as mi, drjit as dr, torch; print(mi.__version__, dr.__version__, torch.__version__)'
+        code = ('import sys, os; sys.path.insert(0, r"%s"); ' % str(EXP / 'ecro_rt117')) + ('import env117; ' if k == 'new' else '') + 'import mitsuba as mi, drjit as dr, torch; ' + \
+               ('' if k == 'new' else 'mi.set_variant("scalar_rgb"); ') + 'print(mi.__version__, dr.__version__, torch.__version__)'
         try:
-            r = subprocess.run([st['python'], '-B', '-c', code], cwd=str(REPO), env=dict(os.environ, **BASE_ENV, **st['env']), capture_output=True,
+            r = subprocess.run([st['python'], '-B', '-c', code], cwd=str(REPO), env=merge_env(os.environ, BASE_ENV, st['env']), capture_output=True,
                                text=True, timeout=180)
             probes[k] = (r.stdout.strip().splitlines() or [''])[-1] if r.returncode in (0,) else f'rc {r.returncode}: {r.stderr.strip()[-200:]}'
         except Exception as e:                          # noqa: BLE001
@@ -807,6 +1093,29 @@ def selftest():
 
 
 # ------------------------------------------------------------------------------------------------------------------- CLI
+GROUPS = {
+    'quick': 'suites measured <= 4 GB process-tree GPU memory and <= ~2 min (runnable beside other work on the shared 5080)',
+    'deferred': 'every other suite (Stage B chain; device to itself); suites that are a subset of another are skipped',
+    'stageB': 'quick + deferred (= every suite except declared subsets)',
+    'all': 'every registered suite, subsets included',
+}
+
+
+def group(n):
+    full = [k for k, s in SUITES.items() if not s.get('subset_of')]
+    if n == 'quick':
+        return [k for k in full if SUITES[k].get('quick')]
+    if n == 'deferred':
+        return [k for k in full if not SUITES[k].get('quick')]
+    if n == 'stageB':
+        return full
+    if n == 'all':
+        return list(SUITES)
+    if n not in SUITES:
+        raise SystemExit(f'unknown suite or group {n!r}; groups: {sorted(GROUPS)}; suites: {sorted(SUITES)}')
+    return [n]
+
+
 def registry_doc():
     rows = {}
     for n, s in SUITES.items():
@@ -817,8 +1126,11 @@ def registry_doc():
                    'reference': s['reference'], 'reference_desc': s['reference_desc'], 'known_failures': s['known_failures'],
                    'hist_runtime_s': s['hist_runtime_s'], 'hist_runtime_src': s['hist_runtime_src'], 'gpu_hist': s['gpu_hist'],
                    'data_local': not data_missing(s), 'data_missing': data_missing(s),
-                   'mode': 'quick' if s.get('quick') else 'deferred to Stage B chain', 'deferred_reason': s.get('deferred')}
-    return {'schema': 'int132-regress-registry-1', 'head': head_commit(), 'suites': rows, 'not_local': NOT_LOCAL,
+                   'timeout_s': s.get('timeout_s', 900), 'subset_of': s.get('subset_of'),
+                   'mode': 'quick' if s.get('quick') else 'deferred to Stage B chain', 'deferred_reason': s.get('deferred'), 'cross_device': s.get('cross_device')}
+    return {'schema': 'int132-regress-registry-1', 'head': head_commit(), 'suites': rows, 'not_local': NOT_LOCAL, 'groups': GROUPS,
+            'group_members': {g: group(g) for g in GROUPS},
+            'stageB_chain_command': [STACKS['new']['python'], '-B', str(Path(__file__)), '--run', 'stageB'],
             'verdict_labels': ['PASS', 'REGRESSION', 'CHANGED', 'ERROR', 'BLOCKED'],
             'rule': 'suite\'s own pass flags vs the stored historical record of the same suite; no tolerance re-applied'}
 
@@ -832,7 +1144,9 @@ def main():
     ap.add_argument('--deps-check', nargs='?', const='', default=None)
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--timeout', type=int, default=900)
-    ap.add_argument('--min-free-mib', type=int, default=6000)
+    ap.add_argument('--min-free-mib', type=int, default=6000, help='skip (BLOCKED) when the device has less free memory')
+    ap.add_argument('--max-proc-mib', type=int, default=None,
+                    help='kill a suite whose process tree exceeds this dedicated GPU memory (BLOCKED; for shared-GPU development runs)')
     a = ap.parse_args()
     if a.selftest:
         sys.exit(0 if selftest() else 1)
@@ -861,16 +1175,19 @@ def main():
     if a.run:
         names = []
         for n in a.run:
-            names += [k for k, s in SUITES.items() if s.get('quick')] if n == 'quick' else (list(SUITES) if n == 'all' else [n])
+            names += group(n)
         summ = {}
         for n in names:
             print(f'[{time.strftime("%H:%M:%S")}] run {n}', flush=True)
-            _, rec = run_suite(n, a.timeout, a.min_free_mib)
-            summ[n] = {'verdict': rec['verdict'], 'seconds': rec.get('seconds'), 'gpu_peak_minus_baseline_mib': (rec.get('gpu') or {}).get('peak_minus_baseline_mib'),
+            _, rec = run_suite(n, a.timeout, a.min_free_mib, a.max_proc_mib)
+            summ[n] = {'verdict': rec['verdict'], 'seconds': rec.get('seconds'), 'returncode': rec.get('returncode'),
+                       'gpu_tree_peak_mib': (rec.get('gpu') or {}).get('tree_peak_dedicated_mib'),
+                       'gpu_device_peak_minus_baseline_mib': (rec.get('gpu') or {}).get('device_peak_minus_baseline_mib'),
                        'detail': {k: rec.get('detail', {}).get(k) for k in ('n_checks', 'n_pass_now', 'regressed', 'historical_failures',
                                                                              'now_passing_historical_failures', 'missing_checks', 'added_checks')},
                        'drift_max_rel': (rec.get('numeric_drift_vs_reference') or {}).get('max_rel_diff'), 'missing': rec.get('missing')}
-            print(f'   -> {rec["verdict"]} {rec.get("seconds", 0) or 0:.1f} s gpu {summ[n]["gpu_peak_minus_baseline_mib"]} MiB', flush=True)
+            print(f'   -> {rec["verdict"]} {rec.get("seconds", 0) or 0:.1f} s rc {rec.get("returncode")} gpu tree peak '
+                  f'{summ[n]["gpu_tree_peak_mib"]} MiB', flush=True)
         prev = jload(OUT / 'summary.json') or {'runs': {}}
         prev['runs'].update(summ)
         prev['updated'] = _dt.datetime.now().isoformat(timespec='seconds')
