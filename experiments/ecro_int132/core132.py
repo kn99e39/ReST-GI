@@ -1,0 +1,403 @@
+"""WL132 framework core (torch only; stack independent).
+
+Contents (docs/plans/UNIFIED_ECRO_FRAMEWORK_WL132.md sections 3-5):
+  * Provenance / state records (every state carries producer, checkpoint and revision identity).
+  * Within-patch spatial hats h_s(u, v) on a geometric chart (u, v in [0, 1]^2) and within-bin angular hats g_a(tz, tp).
+  * ECROH2: the unchanged WL86 ECRO generator (model86.ECRO, imported, not edited) + one angular shape head phi.
+  * Functional application: spatially resolved source sigma -> node activations -> learned once-scattered functional sender state ->
+    one flight over relation records (sender evaluated at the hit chart point / direction, deposited at the receiver origin's chart
+    point) -> receiver functional incident e -> single-flight functional outgoing b; native Q/P tail as a labelled broadcast.
+  * Scalar mode (S = A = 1) reproduces model86.ECRO.apply (checked by tests132.py).
+
+Measures (identical to model86): s / sigma / e are incident irradiance by incident bin (cosine included); ray quadrature weight
+rw = cos(theta) dOmega / kappa (absolute); B / b are outgoing radiance. Bin = iz * 16 + iphi, z = cos(theta) ring floor(4 z),
+phi = atan2(y, x) + pi sector floor(16 phi / 2 pi) in the patch frame (t, b, n).
+
+Spatial deposit (exactly scalar compatible): e_s = sum_k (h_s(x_k) / m_s) rw_k L_k, with node masses m_s = patch-area mean of h_s;
+sum_s m_s e_s = sum_k rw_k L_k = E1 because the hats are a partition of unity.
+"""
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import json
+import math
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as Fn
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+sys.path.insert(0, str(REPO / 'experiments' / 'ecro86'))
+import model86 as M86  # noqa: E402  (unchanged WL86 generator; hash recorded by provenance())
+
+NB, NZ, NPHI = 64, 4, 16
+
+
+# ------------------------------------------------------------------------------------------------------------------ provenance
+def sha256_file(path, normalise_eol=True):
+    b = Path(path).read_bytes()
+    if normalise_eol:
+        b = b.replace(b'\r\n', b'\n')
+    return hashlib.sha256(b).hexdigest()
+
+
+def sha256_state_dict(sd):
+    h = hashlib.sha256()
+    for k in sorted(sd):
+        t = sd[k].detach().cpu().contiguous()
+        h.update(k.encode()); h.update(str(tuple(t.shape)).encode()); h.update(str(t.dtype).encode())
+        h.update(t.numpy().tobytes())
+    return h.hexdigest()
+
+
+@dataclasses.dataclass
+class Prov:
+    """Provenance of one state: who produced it from what. Logged by every consumer."""
+    producer: str
+    representation: str                     # 'scalar' | 'functional' | 'atoms' | 'broadcast' | 'physical'
+    checkpoint: str | None = None           # sha256 of the producing parameters (None for physical / geometric producers)
+    revisions: dict = dataclasses.field(default_factory=dict)   # geometry / source / transport / domain / camera revisions
+    inputs: list = dataclasses.field(default_factory=list)      # provenance ids of consumed states
+    note: str = ''
+
+    def id(self):
+        return hashlib.sha256(json.dumps(dataclasses.asdict(self), sort_keys=True, default=str).encode()).hexdigest()[:16]
+
+    def to_json(self):
+        d = dataclasses.asdict(self); d['id'] = self.id(); return d
+
+
+class Ledger:
+    """Consumption log: (operator, consumed provenance records, produced provenance record)."""
+
+    def __init__(self):
+        self.rows = []
+
+    def consume(self, operator, consumed, produced):
+        self.rows.append({'operator': operator, 'consumed': [p.to_json() for p in consumed], 'produced': produced.to_json()})
+        return produced
+
+    def dump(self, path):
+        Path(path).write_text(json.dumps(self.rows, indent=1))
+
+
+# ------------------------------------------------------------------------------------------------------------------ hats
+def tent(t, n):
+    """1-D tent (bilinear) hats on [0, 1] with n nodes at i / (n - 1); n = 1 -> constant 1. t [...] -> [..., n]; partition of unity."""
+    if n == 1:
+        return torch.ones(*t.shape, 1, dtype=t.dtype, device=t.device)
+    x = t.clamp(0.0, 1.0) * (n - 1)
+    nodes = torch.arange(n, dtype=t.dtype, device=t.device)
+    return (1.0 - (x.unsqueeze(-1) - nodes).abs()).clamp(min=0.0)
+
+
+def tent_mass(n, dtype=torch.float32, device='cpu'):
+    """Integral of each tent over [0, 1] (uniform measure): end nodes 1 / (2 (n - 1)), interior 1 / (n - 1); n = 1 -> [1]."""
+    if n == 1:
+        return torch.ones(1, dtype=dtype, device=device)
+    m = torch.full((n,), 1.0 / (n - 1), dtype=dtype, device=device)
+    m[0] = m[-1] = 0.5 / (n - 1)
+    return m
+
+
+def hat2(u, v, nu, nv):
+    """2-D product hats: u, v [...] -> [..., nu * nv], index iu * nv + iv."""
+    return (tent(u, nu).unsqueeze(-1) * tent(v, nv).unsqueeze(-2)).flatten(-2)
+
+
+@dataclasses.dataclass(frozen=True)
+class Basis:
+    """Functional resolution (configuration, not an architectural invariant). S = su * sv spatial, A = az * ap angular per bin."""
+    su: int = 3
+    sv: int = 3
+    az: int = 3
+    ap: int = 3
+
+    @property
+    def S(self):
+        return self.su * self.sv
+
+    @property
+    def A(self):
+        return self.az * self.ap
+
+    def spatial(self, u, v):
+        return hat2(u, v, self.su, self.sv)
+
+    def angular(self, tz, tp):
+        return hat2(tz, tp, self.az, self.ap)
+
+    def angular_mass(self, dtype=torch.float32, device='cpu'):
+        """Within-bin angular node masses (uniform in (cos theta, phi) = equal solid angle): product tent masses, sum 1."""
+        return (tent_mass(self.az, dtype, device).unsqueeze(-1) * tent_mass(self.ap, dtype, device).unsqueeze(-2)).flatten()
+
+
+SCALAR = Basis(1, 1, 1, 1)
+
+
+def bin_local(x, y, z):
+    """Patch-frame direction components -> (bin, tz, tp): within-bin coordinates in [0, 1] (uniform solid angle)."""
+    zc = z.clamp(0.0, 1.0 - 1e-7)
+    fz = zc * NZ
+    iz = fz.floor().clamp(0, NZ - 1)
+    ph = torch.atan2(y, x) + math.pi
+    fp = ph * (NPHI / (2 * math.pi))
+    ip = fp.floor().clamp(0, NPHI - 1)
+    return (iz * NPHI + ip).long(), (fz - iz).clamp(0, 1), (fp - ip).clamp(0, 1)
+
+
+# ------------------------------------------------------------------------------------------------------------------ chart
+@dataclasses.dataclass
+class Chart:
+    """Within-patch geometric chart (owner-approved adapter, 2026-12-14): tangent-frame box projection.
+    (u, v) = ((p - c) . t - lo_t) / (hi_t - lo_t), ((p - c) . b - lo_b) / (hi_b - lo_b), with the box of the patch's own geometry.
+    Never the pt114a sample-space (a, b). On analytic rectangles this is the rectangle's own (u, v).
+      cen, t, b [N, 3] float64; lo, hi [N, 2] float64; mass [N, S] (patch-area mean of each spatial hat, from area-uniform samples)."""
+    cen: np.ndarray
+    t: np.ndarray
+    b: np.ndarray
+    lo: np.ndarray
+    hi: np.ndarray
+    mass: np.ndarray | None = None
+    basis: Basis = Basis()
+
+    def uv(self, pid, p):
+        """pid [M] long, p [M, 3] (numpy or torch, float64 preferred) -> u, v [M] in [0, 1] (clamped; out-of-box counted)."""
+        tt = torch if torch.is_tensor(p) else np
+        cen, t, b, lo, hi = (self._a(x, p) for x in (self.cen, self.t, self.b, self.lo, self.hi))
+        d = p - cen[pid]
+        ct = (d * t[pid]).sum(-1); cb = (d * b[pid]).sum(-1)
+        ext = hi[pid] - lo[pid]
+        u = (ct - lo[pid, 0]) / tt.maximum(ext[:, 0], ext[:, 0] * 0 + 1e-12)
+        v = (cb - lo[pid, 1]) / tt.maximum(ext[:, 1], ext[:, 1] * 0 + 1e-12)
+        return u, v
+
+    @staticmethod
+    def _a(x, like):
+        if torch.is_tensor(like):
+            return torch.as_tensor(x, dtype=like.dtype, device=like.device)
+        return x
+
+    @staticmethod
+    def from_points(pid, p, cen, t, b, n_patches, pad=1e-6):
+        """Box from sample points of each patch's surface (area-uniform samples covering the patch; pad in metres)."""
+        lo = np.full((n_patches, 2), np.inf); hi = np.full((n_patches, 2), -np.inf)
+        d = p - cen[pid]
+        ct = (d * t[pid]).sum(-1); cb = (d * b[pid]).sum(-1)
+        np.minimum.at(lo[:, 0], pid, ct); np.minimum.at(lo[:, 1], pid, cb)
+        np.maximum.at(hi[:, 0], pid, ct); np.maximum.at(hi[:, 1], pid, cb)
+        return Chart(cen, t, b, lo - pad, hi + pad)
+
+    def set_mass(self, pid, p, n_patches):
+        """Node masses = patch-area mean of each spatial hat over area-uniform samples (pid, p)."""
+        u, v = self.uv(pid, p)
+        h = self.basis.spatial(torch.as_tensor(u), torch.as_tensor(v)).double().numpy()
+        cnt = np.bincount(pid, minlength=n_patches).astype(np.float64)
+        m = np.stack([np.bincount(pid, weights=h[:, s], minlength=n_patches) for s in range(self.basis.S)], 1)
+        self.mass = (m / np.maximum(cnt, 1)[:, None])
+        return self.mass
+
+    def digest(self):
+        h = hashlib.sha256()
+        for x in (self.cen, self.t, self.b, self.lo, self.hi, self.mass):
+            h.update(np.ascontiguousarray(np.asarray(x, np.float64)).tobytes())
+        h.update(repr(self.basis).encode())
+        return h.hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------------------------ relation records
+@dataclasses.dataclass
+class Relation:
+    """One flight's relation records (backend-independent; see RelationBackend in plan section 6).
+    Receiver-major: ray r belongs to receiver patch r // K, incident bin (r % K) // kappa.
+      hit [N*K] long (-1: none / back face / optical domain), dbin [N*K] long (outgoing bin at the hit patch),
+      rw [N*K] float (cos dOmega / kappa, absolute), domain [N*K] bool (ray ended at an optical domain: owned by optics, section 7.3),
+      hr [N*K, S] receiver spatial weights h_s(x_origin) / m_s  (functional deposit),
+      hs [N*K, S] sender spatial hats h_s(x_hit), ga [N*K, A] sender within-bin angular hats of -w in the hit frame."""
+    N: int
+    K: int
+    kappa: int
+    hit: torch.Tensor
+    dbin: torch.Tensor
+    rw: torch.Tensor
+    domain: torch.Tensor | None = None
+    hr: torch.Tensor | None = None
+    hs: torch.Tensor | None = None
+    ga: torch.Tensor | None = None
+    prov: Prov | None = None
+
+    def to(self, dev):
+        f = lambda x: None if x is None else x.to(dev)
+        return dataclasses.replace(self, hit=f(self.hit), dbin=f(self.dbin), rw=f(self.rw), domain=f(self.domain),
+                                   hr=f(self.hr), hs=f(self.hs), ga=f(self.ga))
+
+
+# ------------------------------------------------------------------------------------------------------------------ generator
+class ECROH2(nn.Module):
+    """model86.ECRO (unchanged module, used by composition) + angular shape head phi.
+
+    phi[n, bin, r, a] >= 0 with sum_a mu_a phi[..., a] = 1 (mu = within-bin angular node masses): the bin mean of the functional
+    outgoing radiance equals the native scalar formula exactly; phi only distributes it within the bin. A = 1 -> phi == 1 and the
+    model is the native generator (the extra head is then not evaluated)."""
+
+    def __init__(self, basis: Basis = Basis(), native: M86.ECRO | None = None):
+        super().__init__()
+        self.basis = basis
+        self.native = native if native is not None else M86.ECRO()
+        R, d = self.native.R, M86.A['token_dim']
+        self.R = R
+        if basis.A > 1:
+            self.head_phi = M86.mlp(d + 16, d, R * basis.A, 2)
+            with torch.no_grad():
+                self.head_phi[-1].weight.mul_(0.1); self.head_phi[-1].bias.zero_()   # start near-uniform within the bin
+        else:
+            self.head_phi = None
+        self.register_buffer('mu', basis.angular_mass())
+
+    # The generator trunk is model86's; phi needs the per-(patch, bin) head input tb, so the trunk is re-run here with the
+    # unchanged submodules (identical arithmetic to model86.ECRO.factors; checked bitwise by tests132).
+    def factors(self, gs):
+        m = self.native
+        N = gs.N
+        Ft = m.form_factors(gs) if not hasattr(gs, 'rw_ray') else form_factors_rays(gs)
+        opn = 1.0 - Ft.sum(1, keepdim=True)
+        x = torch.cat([gs.cen * 0.5, gs.nrm, gs.tan, torch.log(gs.area).view(N, 1) + 3.0, m.mat_mlp(m.mat_states[gs.mat]), opn], 1)
+        t = m.inp(x)
+        for l in range(m.rounds):
+            msg = Ft @ m.msg[l](t)
+            gm = m.glb[l](t).mean(0, keepdim=True).expand(N, -1)
+            t = t + m.upd[l](torch.cat([t, msg, gm], 1))
+        be = torch.cat([m.bin_dirs, m.bin_emb], 1)
+        tb = torch.cat([t.view(N, 1, -1).expand(N, NB, -1), be.view(1, NB, 16).expand(N, NB, 16)], 2)
+        f = {'c': Fn.softplus(m.head_c(tb)).view(N, NB, 3, m.R),
+             'a': Fn.softplus(m.head_a(tb)).view(N, NB, 3, m.R),
+             'Q': Fn.softplus(m.head_Q(t)).view(N, 3, m.RHO, m.R),
+             'P': Fn.softplus(m.head_P(t)).view(N, 3, m.R, m.RHO)}
+        if self.head_phi is not None:
+            w = Fn.softplus(self.head_phi(tb)).view(N, NB, m.R, self.basis.A) + 1e-6
+            f['phi'] = w / (w * self.mu).sum(-1, keepdim=True)
+        return f
+
+
+def form_factors_rays(gs):
+    """Form factors with per-ray quadrature weights (D01 layouts draw independent ray sets per patch): gs.rw_ray [N, K]."""
+    N, K = gs.hit.shape
+    w = gs.rw_ray / math.pi
+    ok = gs.hit >= 0
+    idx = (torch.arange(N, device=w.device).view(N, 1) * N + gs.hit.clamp(min=0))[ok]
+    return torch.zeros(N * N, device=w.device, dtype=w.dtype).index_put_((idx,), w[ok], accumulate=True).view(N, N)
+
+
+# ------------------------------------------------------------------------------------------------------------------ application
+def node_activations(f, sigma):
+    """sigma [L, N, S, NB, 3] -> u [L, N, S, 3, R] = c . sigma_s (local response at every spatial node)."""
+    return torch.einsum('nmcr,lnsmc->lnscr', f['c'], sigma)
+
+
+def flight(f, rel: Relation, u, basis: Basis, chunk=1 << 19):
+    """One learned flight of the once-scattered functional sender state.
+    Sender radiance on ray k (sender j = hit_k, outgoing bin d = dbin_k):
+        L_k[c] = sum_r a[j, d, c, r] * phi~_k[r] * sum_s hs[k, s] u[j, s, c, r],   phi~_k[r] = sum_a ga[k, a] phi[j, d, r, a]
+    Receiver deposit: e[i, s, m, c] = sum_{k in (i, m)} hr[k, s] rw_k L_k[c]   (hr = h_s / m_s: scalar compatible).
+    u [L, N, S, 3, R] -> e [L, N, S, NB, 3]. Rays with hit < 0 (none / back face / optical domain) contribute nothing."""
+    Ls, N, S = u.shape[0], rel.N, basis.S
+    K, kap = rel.K, rel.kappa
+    a, phi = f['a'], f.get('phi')
+    if S > 1:
+        chunk = min(chunk, 1 << 16)          # u[:, j] gathers [L, k, S, 3, R]
+    acc = u.new_zeros(Ls, N * NB, S, 3)
+    total = N * K
+    for r0 in range(0, total, chunk):
+        r1 = min(total, r0 + chunk)
+        hit = rel.hit[r0:r1]; ok = hit >= 0
+        j = hit.clamp(min=0); d = rel.dbin[r0:r1]
+        A_k = a[j, d]                                                                       # [k, 3, R]
+        if phi is not None:
+            A_k = A_k * torch.einsum('ka,kra->kr', rel.ga[r0:r1], phi[j, d]).unsqueeze(1)
+        if S == 1:
+            u_k = u[:, j, 0]                                                                 # [L, k, 3, R]
+        else:
+            u_k = torch.einsum('ks,lkscr->lkcr', rel.hs[r0:r1], u[:, j])
+        Lk = (A_k.unsqueeze(0) * u_k).sum(-1) * (ok.to(u.dtype) * rel.rw[r0:r1]).view(1, -1, 1)   # [L, k, 3]
+        ridx = torch.arange(r0, r1, device=u.device)
+        recv = ridx // K; m = (ridx % K) // kap
+        slot = recv * NB + m                                                                 # receiver (patch, bin)
+        if S == 1:
+            acc = acc.index_add(1, slot, Lk.unsqueeze(2))
+        else:
+            dep = torch.einsum('ks,lkc->lksc', rel.hr[r0:r1], Lk)                             # [L, k, S, 3]
+            acc = acc.index_add(1, slot, dep)
+    return acc.view(Ls, N, NB, S, 3).permute(0, 1, 3, 2, 4).contiguous()
+
+
+def tail(f, gs, u_mean):
+    """Native Q/P global tail (scalar, broadcast): u_mean [L, N, 3, R] (node-mass mean of u) -> y_g [L, N, 3, R]."""
+    wq = torch.einsum('ncpr,lncr,n->lcp', f['Q'], u_mean, gs.area)
+    return torch.einsum('ncrp,lcp->lncr', f['P'], wq)
+
+
+def outgoing_coeffs(f, y, phi=True):
+    """y [L, N, S, 3, R] -> functional outgoing coefficients b [L, N, S, NB, A, 3] (or [L, N, S, NB, 1, 3] without phi)."""
+    if phi and 'phi' in f:
+        return torch.einsum('ndcr,lnscr,ndra->lnsdac', f['a'], y, f['phi'])
+    return torch.einsum('ndcr,lnscr->lnsdc', f['a'], y).unsqueeze(-2)
+
+
+def evaluate(f, y_single, y_tail, pid, bn, hsp, gang):
+    """Point evaluation of the outgoing radiance at samples (patch pid, outgoing bin bn, spatial hats hsp [M, S], angular hats
+    gang [M, A]); y_single [L, N, S, 3, R] (functional), y_tail [L, N, 3, R] (broadcast) -> L_single [L, M, 3], L_tail [L, M, 3]."""
+    a = f['a'][pid, bn]                                                                     # [M, 3, R]
+    ys = torch.einsum('ms,lmscr->lmcr', hsp, y_single[:, pid])
+    if 'phi' in f:
+        ph = torch.einsum('ma,mra->mr', gang, f['phi'][pid, bn])
+        Ls_ = (a.unsqueeze(0) * ph.view(1, -1, 1, a.shape[-1]) * ys).sum(-1)
+    else:
+        Ls_ = (a.unsqueeze(0) * ys).sum(-1)
+    Lt = (a.unsqueeze(0) * y_tail[:, pid]).sum(-1)
+    return Ls_, Lt
+
+
+def bin_mean_tables(f, y_single, y_tail, mass):
+    """Native-compatible scalar tables: patch-area x bin solid-angle means. y [L,N,S,3,R], mass [N,S] -> (Bsingle, Btail) [L,N,NB,3]."""
+    ym = torch.einsum('ns,lnscr->lncr', mass, y_single)
+    Bs = torch.einsum('ndcr,lncr->lndc', f['a'], ym)
+    Bt = torch.einsum('ndcr,lncr->lndc', f['a'], y_tail)
+    return Bs, Bt
+
+
+def apply_h2(f, gs, rel: Relation, sigma, mass, basis: Basis, use_single=True, use_global=True, e_extra=None):
+    """Full integrated application on one geometry.
+      sigma [L, N, S, NB, 3] functional source; mass [N, S]; e_extra [L, N, S, NB, 3] optional additional incident functional
+      (optical exit deposition, witness B) that enters the receiver response (and, as a once-scattered sender, the next flight
+      when the caller composes a second pass).
+    Returns dict with y_single [L,N,S,3,R], y_tail [L,N,3,R], u [L,N,S,3,R], e [L,N,S,NB,3]."""
+    u = node_activations(f, sigma)
+    Ls, N = u.shape[0], gs.N
+    out = {'u': u}
+    y = torch.zeros_like(u)
+    if use_single:
+        e = flight(f, rel, u, basis)
+        if e_extra is not None:
+            e = e + e_extra
+        out['e'] = e
+        y = y + node_activations(f, e)
+    out['y_single'] = y
+    if use_global:
+        um = torch.einsum('ns,lnscr->lncr', mass.to(u.dtype), u)
+        out['y_tail'] = tail(f, gs, um)
+    else:
+        out['y_tail'] = torch.zeros(Ls, N, 3, u.shape[-1], device=u.device, dtype=u.dtype)
+    return out
+
+
+def relation_from_native(gs, rw_shared=None, rw_ray=None):
+    """Scalar Relation from a model86-style GeoState (hit / dbin [N, K]) and the shared rw[K] or per-ray rw [N, K]."""
+    N, K = gs.hit.shape
+    rw = rw_ray.reshape(-1) if rw_ray is not None else rw_shared.view(1, K).expand(N, K).reshape(-1)
+    return Relation(N, K, K // NB, gs.hit.reshape(-1), gs.dbin.reshape(-1), rw)
