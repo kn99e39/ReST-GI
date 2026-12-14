@@ -272,3 +272,21 @@ The scope is four convex homogeneous fixtures and two interface materials.
   separately.
 
 Nothing is adopted. No successor is authorised.
+
+## 10. WL130A: camera-visible optical appearance and RGB (2026-12-14 KST; in progress)
+
+**Classification.** WL130A is a suffix batch of WL130. It extends the WL130 mechanism (medium-aware state, interface
+response, chord coupling, repeated composition) to the camera side and to RGB evaluation. No new learned mechanism is
+introduced, and the WL130 checkpoints are used frozen.
+
+**Owner-approved priorities (2026-12-14, recorded as given).**
+1. Complete camera-visible optical appearance and RGB validation before BMW27 Glass.
+2. Continue quality development alongside gradual representation and execution-cost reduction.
+
+**Stage A finding (code audit, before any fix).** The WL130 frame `N + OPT1 + OPT2 (+ BOUNCE)` contains:
+- no directly visible emitter (pt86 `N` has no emission at hits; `OPT` skips emitter hits);
+- no camera-visible transmission, refraction or internal reflection (`N` ends at transmissions; `OPT` skips
+  camera rays whose first hit is the domain).
+
+Evidence and the batch narrative: `docs/worklogs/130A_WORKLOG_CAMERA_VISIBLE_OPTICAL_APPEARANCE_AND_RGB_TRANSPORT.md`.
+This section records priorities and a scope; it is not an adoption or a successor authorisation.

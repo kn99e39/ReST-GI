@@ -1,0 +1,57 @@
+{
+ "protocol": "cam130a_dev",
+ "seeds": {
+  "scene_base": 9130000
+ },
+ "wl128_n_seed": 1284100,
+ "maps": {
+  "n_half": 1048576,
+  "m_per_cell": 64,
+  "seed_offset": 500
+ },
+ "render": {
+  "views": [
+   "V0"
+  ],
+  "res": 256,
+  "spp_q_half": 512,
+  "spp_n_half": 128,
+  "spp_qd_half": 256,
+  "opt_spp1": 16,
+  "opt_spp2": 64,
+  "spp_cam_half": 32
+ },
+ "resource": {
+  "scenes": [
+   "DEV_SPH",
+   "DEV_RSPH"
+  ],
+  "res": 256,
+  "view": "V0",
+  "spp": 16,
+  "seed": 5
+ },
+ "eval": {
+  "roi_frac": 0.1,
+  "emit_dilate": 3,
+  "ring_px": 2,
+  "min_region_px": 200,
+  "lit_frac": 0.05,
+  "absorption_min_frac": 0.05,
+  "absorption_pairs": [
+   [
+    "DEV_TSPHW",
+    "DEV_SPH"
+   ]
+  ],
+  "edit_pairs": [
+   [
+    "DEV_SPH",
+    "DEV_TSPH"
+   ]
+  ],
+  "edit_noise_k": 3.0,
+  "edit_min_rel": 0.02,
+  "absorption_native_share_min": 0.95
+ }
+}

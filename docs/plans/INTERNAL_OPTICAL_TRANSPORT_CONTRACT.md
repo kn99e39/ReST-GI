@@ -225,3 +225,21 @@ Q − N − B0 and the object's own camera appearance are shared by every arm.
 - BMW27 Glass, which stays downstream and is not authorised.
 
 Nothing is adopted. No successor is authorised.
+
+## 11. WL130A: camera-side use of the interface response and RGB (2026-12-14 KST; in progress)
+
+**Owner-approved priorities (2026-12-14, recorded as given).**
+1. Complete camera-visible optical appearance and RGB validation before BMW27 Glass.
+2. Continue quality development alongside gradual representation and execution-cost reduction.
+
+**Contract facts recorded before evidence.**
+- The interface response is colourless: it returns scalar weights. RGB enters through the atom flux, the per-channel
+  Beer attenuation in `C_int`, and the receiver albedo.
+- The learned rough response samples a facet slope but exposes no density. A camera-side readout can use it only as a
+  reciprocal adjoint (forward sampler applied from the camera direction); camera-side NEE or MIS is not available.
+  WL130A measures the consequence; it does not change the network.
+- Smooth camera weights can be evaluated in the light direction: the reflection uses the camera incidence, and the
+  transmission uses the reversed refracted direction on the opposite side. No reciprocity of the learned split is
+  assumed. The radiance factor (n_cam / n_cont)^2 cancels over closed excursions (camera and continuation both in air).
+
+Narrative: `docs/worklogs/130A_WORKLOG_CAMERA_VISIBLE_OPTICAL_APPEARANCE_AND_RGB_TRANSPORT.md`.

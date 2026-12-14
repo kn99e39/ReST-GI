@@ -1,0 +1,145 @@
+{
+ "protocol": "cam130a_devfull",
+ "worklog": "130A",
+ "title": "WL130A Camera-visible Optical Appearance and RGB Transport",
+ "date": "2026-12-14",
+ "base_revision": "1509889c",
+ "classification": "suffix batch of WL130 (camera-side readout and RGB evaluation of the frozen WL130 mechanism; no new learned mechanism)",
+ "owner_direction": "Extend the existing WL130 medium-aware composable H2 transport mechanism to support camera-visible dielectric appearance and RGB optical transport. Preserve WL130's internal optical response, medium-aware state, geometry coupling and repeated composition mechanisms wherever physically applicable.",
+ "owner_priorities": [
+  "Complete camera-visible optical appearance and RGB validation before BMW27 Glass.",
+  "Continue quality development alongside gradual representation and execution-cost reduction."
+ ],
+ "placement": "owner's local RTX 5080 (owner choice 2026-12-14)",
+ "frozen_inputs": {
+  "networks": "results/mch130/stageT/C2_{SMOOTH,ROUGH}_seed{13001,13002}.pt (WL130, unchanged; sha256 and parameter hash recorded before and after every stage)",
+  "wl130_maps": "Stage A scenes reuse results/mch130/stageC/<fixture>/maps_C.pt (FIX / BOUNCE; B0, C2_s13001, C2_s13002)",
+  "wl128_references": "Stage A scenes reuse results/opt128/stageD/<fixture>/images_<view>.npz (Q halves) when the placement matches (JSON-normalised); N is re-rendered with the WL128 seeds (seed_n 1284100 + 10 view + half) and must equal the WL128 N images (identity check)"
+ },
+ "mechanism_stage_A": "WL130 frame = N + OPT (+ BOUNCE). Directly visible emitters are black: pt86 N has no emission at hits and OPT skips emitter hits. Camera-visible transmission / refraction / internal reflection are missing: N ends at transmissions and skips NEE at delta vertices; OPT skips camera rays whose first hit is the domain. See worklog 130A Stage A.",
+ "correction": {
+  "frame": "every camera sample is owned by its first hit: room -> N_room (pt86 paths whose camera vertex 1 is a room surface) + OPT_room (WL130 room-first readout); emitter -> EMIT = L (exact); optical domain -> CAM (camera-side optical excursion through the response). N = N_room + N_obj exactly (identical sampling); N_obj is replaced by CAM.",
+  "CAM": "camopt130a: one continuation per sample per order (compose130 structure from the camera), every exterior exit flushed and continued: emitter -> L; room point x -> native pt86 radiance from x (Dr.Jit walk_pt86) + OPT at x from the arm's own receiver maps (FIX + BOUNCE: rho(x)/pi E(x) + one cosine bounce rho(x) rho(x2)/pi E(x2)); miss -> 0. Smooth: light-direction evaluation of the response on one analytic chain shared by every arm. Rough: adjoint use of the forward sampler (the learned rough response exposes no density). Beer per channel on every interior chord.",
+  "textures_and_lights": "scene130a process-local wrappers (listed in its docstring): textured back wall rho_at; several emitter spheres (every flight blocked by every sphere, light segments occluded by the other spheres); tinted spheres with an interior homogeneous absorbing medium in Mitsuba (volpath)."
+ },
+ "arms": {
+  "B0": "independent physical reference Q: Mitsuba 3.5.1 path (clear) / volpath (tinted interior medium, albedo 0), max depth 64, no RR; plus the tagged component reference QD (walk130a.qd_camera, MIS path tracing with Beer)",
+  "B1_s13001 / B1_s13002": "original WL130 rendering N + OPT_room(C2_s) (FIX + BOUNCE), no EMIT, no camera-side excursion",
+  "B1_phys": "original rendering with the oracle receiver maps (attribution)",
+  "B2": "corrected physical-response camera readout: PhysK excursion, receivers B0",
+  "B3_s13001 / B3_s13002": "corrected learned-response camera readout: LearnK (WL130 checkpoints, frozen) excursion, receivers C2_s",
+  "B4": "attribution control: LearnK_13001 camera excursion with the oracle receivers B0 (learned camera excursion vs learned receiver maps)"
+ },
+ "scenes": {
+  "rooms": "plain = D01 albedo; chk = back wall checker 0.80 / 0.05 gray, tile 0.125 m; cchk = back wall colour pattern PALETTE[(i + 2 j) mod 6] (scene130a)",
+  "lights": "sphere emitters radius 0.15 m; P_FIX = WL130 FIX light position; P_G (-0.55, 1.60, -0.45); P_B (0.15, 1.70, 0.60)",
+  "catalogue": {
+   "A_SPH / A_RSPH / A_SLAB / A_PRISM": "Stage A: WL130 fixtures, plain room, FIX light 60 white (WL128 references, WL130 maps)",
+   "B_SPH / B_RSPH": "Stage B: chk room, FIX light 60 white (visible emitter)",
+   "C1_RGB": "SPH, chk, three emitting lights: P_FIX (60, 0, 0), P_G (0, 60, 0), P_B (0, 0, 60) -- independent R / G / B components, all on = mixed condition",
+   "C2_TSPH": "tinted smooth sphere sigma_a (0.4, 1.2, 3.0) 1/m, chk, white",
+   "C3_CCHK": "clear smooth sphere, cchk (structured colour background), white",
+   "C4_RTSPH": "tinted rough sphere (GGX alpha 0.1, sigma_a (0.4, 1.2, 3.0)), chk, white",
+   "E1_COL": "colour edit: FIX light (66, 36, 15) (T0 = B_SPH)",
+   "E2_MOV": "geometry edit: sphere moved to C.FIX_SPHERE_C_MOVED (T0 = B_SPH)",
+   "E3_L1 / E3_L2 / E3_MIX": "two-source mix: L1 = P_FIX (60, 48, 36), L2 = P_G (30, 42, 60); both spheres present in all three; E3_MIX = 0.5 L1 + 1.0 L2 (T0 = B_SPH)",
+   "E4_TSPH2": "absorption edit: sigma_a (2.5, 1.0, 0.3) with the same interface networks (T0 = C2_TSPH)"
+  },
+  "white_light_clear_baseline": "B_SPH"
+ },
+ "seeds": {
+  "scene_base": 9140000
+ },
+ "wl128_n_seed": 1284100,
+ "maps": {
+  "n_half": 4194304,
+  "m_per_cell": 64,
+  "seed_offset": 500,
+  "arms": [
+   "B0",
+   "C2_s13001",
+   "C2_s13002"
+  ]
+ },
+ "render": {
+  "views": [
+   "V0"
+  ],
+  "res": 512,
+  "spp_q_half": 4096,
+  "spp_n_half": 1024,
+  "spp_qd_half": 2048,
+  "opt_spp1": 16,
+  "opt_spp2": 256,
+  "spp_cam_half": 256
+ },
+ "resource": {
+  "scenes": [
+   "DEV_SPH",
+   "DEV_RSPH"
+  ],
+  "res": 512,
+  "view": "V0",
+  "spp": 32,
+  "seed": 1306900
+ },
+ "eval": {
+  "roi_frac": 0.1,
+  "emit_dilate": 3,
+  "ring_px": 2,
+  "min_region_px": 200,
+  "lit_frac": 0.05,
+  "absorption_min_frac": 0.05,
+  "absorption_native_share_min": 0.95,
+  "absorption_pairs": [
+   [
+    "DEV_TSPHW",
+    "DEV_SPH"
+   ]
+  ],
+  "edit_pairs": [],
+  "edit_noise_k": 3.0,
+  "edit_min_rel": 0.02,
+  "metric": "bias = noise-corrected relative L1 on 4 x 4 pooled pixels (stage128.img_metrics: sqrt(max(L1^2 - noise^2, 0)), noise = half-difference of the two independent halves); channel energy ratio = sum(arm) / sum(Q) per channel on the pooled region; chroma = mean L1 distance of rgb / sum(rgb) on lit pooled cells (Q luminance >= lit_frac x region p99; low-energy cells excluded), floor = reference half-vs-half chroma distance / sqrt(2); correspondence = correlation of luminance gradient magnitudes arm vs Q on REFR divided by the Q half-vs-half correlation; linear HDR, common exposure (no tone mapping in any metric)",
+  "regions": "eval130a.regions (arm-independent): EMIT, OBJ, REFR, CAUSTIC (WL128 roi rule), SURR, silhouette rings"
+ },
+ "verdict_rules": {
+  "reference_qualification": "per rendered scene-view: Q vs QD total on OBJ bias <= 0.02 and every channel |ratio - 1| <= 0.01 + 2 noise, WHOLE bias <= 0.01; an unqualified scene-view makes the verdicts that read it INCONCLUSIVE (stop condition 'reference not qualifiable' if B_SPH or B_RSPH is unqualified)",
+  "tiers": "SUPPORTED when every listed check passes at the stated limits; CONDITIONALLY_SUPPORTED when every check passes at 2 x the stated limits (absolute limits and tolerances doubled; ratio rules unchanged); NOT_SUPPORTED otherwise. Positive learned verdicts read B3 (both seeds); B2 is a physical control and cannot make a learned verdict positive",
+  "V1_emitter": "every scene-view with EMIT >= min px: B2 and B3 (both seeds) EMIT bias <= 0.01 and |ratio - 1| <= 0.01 per channel",
+  "V2_smooth_reflection": "smooth scenes: component R (CAM tag R vs QD R, OBJ) B2 and B3: |ratio - 1| <= 0.05 + 2 noise per channel and bias <= 0.10",
+  "V3_smooth_transmission": "smooth scenes: component T0 vs QD as V2, and the B3 OBJ frame bias <= 0.03 and |ratio - 1| <= 0.03 + 2 noise per channel",
+  "V4_internal_reflection": "smooth scenes: component IR = T1 + T2p vs QD: |ratio - 1| <= 0.10 + 2 noise per channel and bias <= 0.25 (B2 and B3)",
+  "V5_rough": "rough scenes (A_RSPH, B_RSPH, C4_RTSPH): B3 OBJ frame bias <= 0.05 and |ratio - 1| <= 0.05 + 2 noise per channel; components R and T0 |ratio - 1| <= 0.08 + 2 noise, IR |ratio - 1| <= 0.15 + 2 noise; learned camera excursion |B4 - B2| relL1 on OBJ <= 0.05",
+  "V6_refracted_background": "smooth scenes with REFR >= min px: B3 REFR bias <= 0.03, correspondence ratio >= 0.95, silhouette rings |signed_rel| <= 0.05 + 2 noise (rough scenes reported only)",
+  "V7_learned_consumption": "every scene-view, both B3 seeds: LearnK invocations > 0 in both halves, the B3 frame differs from B2 on OBJ, network sha256 / parameter hash unchanged after every stage, B3 reads the C2 receiver maps (maps.json / WL130 source)",
+  "V8_rgb_source": "C1_RGB, E1_COL, E3_MIX: B3 OBJ |ratio - 1| <= 0.03 + 2 noise per channel; B3 CAUSTIC per-channel |ratio - 1| <= B2 |ratio - 1| + 0.01; chroma_L1 <= floor + 0.01 on OBJ and CAUSTIC; E3 superposed-vs-direct bias (WHOLE) <= 0.01 and reference linearity bias (WHOLE) <= 0.01",
+  "V9_tinted_absorption": "absorption pairs: the reference (QD T0) sigma_eff within +-10 % of sigma_a per channel (else INCONCLUSIVE), B3 sigma_eff within +-10 %; C2_TSPH, C4_RTSPH, E4_TSPH2: B3 OBJ |ratio - 1| <= 0.03 (smooth) / 0.05 (rough) + 2 noise per channel and OBJ chroma_L1 <= floor + 0.01. Cells: OBJ minus the inner ring, clear-scene T0 >= absorption_min_frac x p99, clear-scene B2 T0 native share >= absorption_native_share_min",
+  "V10_ownership": "tests nsplit pass; Stage A N identity vs WL128 <= 1e-6 relative; residual Q - B2 >= -(2 noise + 0.005) on EMIT, OBJ, REFR, CAUSTIC, SURR of every scene-view; the event convention of N is unchanged (LOW = native events 1 + 2 of N_room)",
+  "V11_external_preservation": "every scene-view: corrected learned frame == original WL130 frame on pure room pixels (max relative difference <= 1e-6, both seeds); B3 CAUSTIC bias <= max(1.5 x B2, B2 + 0.01)",
+  "V12_complete_appearance": "D scenes B_SPH, C2_TSPH, B_RSPH, C1_RGB, C3_CCHK, both views, both B3 seeds: EMIT bias <= 0.01; OBJ <= 0.03 smooth / 0.05 rough; REFR <= 0.03 / 0.06; CAUSTIC <= max(1.5 x B2, B2 + 0.01); SURR <= B2 + 0.005; WHOLE bias <= B1 WHOLE bias; OBJ bias <= 0.25 x B1 OBJ bias",
+  "V13_color_edit_reuse": "E1_COL, E3_MIX, E4_TSPH2 vs their T0, both B3 seeds, CHANGED_OBJECT and CHANGED_RECEIVERS: T1 bias <= 0.5 x stale bias and T1 bias <= max(1.5 x T0 same-region bias, T0 + 0.01)",
+  "V14_geometry_edit_reuse": "E2_MOV vs B_SPH under the V13 rule",
+  "V15_economics": "resource stage: the shared smooth chain (bounded semantics-preserving optimisation) equals per-arm chains (max abs difference <= 1e-9 x max value) with speedup >= 1.5 -> required; B3 camera-side seconds <= 3 x B2 -> SUPPORTED, otherwise CONDITIONALLY_SUPPORTED; a non-exact optimisation -> NOT_SUPPORTED. 10 / 15 / 20 ms production targets are context only",
+  "central": "SUPPORTED: V1-V12 SUPPORTED and V13, V14 >= CONDITIONALLY_SUPPORTED. CONDITIONALLY_SUPPORTED: V1, V7, V10, V11 SUPPORTED and every V2-V14 >= CONDITIONALLY_SUPPORTED. PARTIALLY_SUPPORTED: V1, V7, V10, V11 SUPPORTED, some V2-V14 NOT_SUPPORTED, V3 and V12 not NOT_SUPPORTED. NOT_SUPPORTED otherwise. INCONCLUSIVE on a stop condition. V15 is reported separately (economics context, not part of the central verdict)"
+ },
+ "stop_conditions": [
+  "B_SPH or B_RSPH reference not qualifiable",
+  "the learned response cannot be invoked under a valid camera measure",
+  "rough learned sampling incompatible with any camera-side use (recorded: adjoint forward-sampler use only; no density for NEE / MIS)"
+ ],
+ "not_authorised": [
+  "new object-level optical MLP",
+  "unrestricted physical PT replacing learned HIGH",
+  "moving difficult paths into LOW",
+  "copying reference pixels / image-space alpha / arbitrary tint",
+  "retraining",
+  "relation discovery / partitioning / Q-P tail redesign",
+  "general compression",
+  "denoiser change",
+  "nested / multi-medium / spectral / dispersion / fluorescence / participating media",
+  "BMW27 Glass training",
+  "adoption or merge",
+  "post hoc threshold / exposure / mask / depth changes"
+ ]
+}
