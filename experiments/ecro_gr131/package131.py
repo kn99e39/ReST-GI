@@ -1,6 +1,6 @@
 """WL131 reviewer package (presentation only, post hoc; no decision reads it).
 
-Reads the local mirror of LabServer69 ~/rest_gr131/results/primary and analysis.json (analyze131.py), writes evaluation/131/:
+Reads the local mirror of LabServer69 ~/rest_gr131/results/primaryA1 (Amendment 1 rerun) and analysis.json (analyze131.py), writes evaluation/131/:
 figures (figs131.py), index.html, its PDF (Edge headless), manifest.json (sha256 of every file, provenance of copies).
 usage: python package131.py RESULTS_PRIMARY_MIRROR ANALYSIS_JSON OUT_DIR
 """
@@ -20,6 +20,7 @@ HERE = Path(__file__).resolve().parent
 PROT = json.loads((HERE / "protocol" / "gr131.json").read_text(encoding="utf8"))
 EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 FREEZE = "d3b5fbba"
+AMEND = "8a7c89e6"
 CASE_NAME = {"bmw": "BMW27 smooth NoGlass (real)", "lr3": "LR3 living room (real)", "H1": "H1 synthetic", "H2": "H2 synthetic",
              "H3": "H3 synthetic", "R1": "R1 regression fixture", "N5": "WL86 N5", "N7": "WL86 N7", "E2_T0": "WL86 E2 at T0",
              "E2_T1": "WL86 E2 at T1"}
@@ -36,7 +37,8 @@ FIG_TEXT = {
     "fig04_frozen_H2_consumer_error_by_view": ("Frozen WL126D H2 consumer: response error with each relation bank substituted",
         "Relative error of the unchanged H2 response (no retraining) against the held-out physical half B, per WL126D view, for the "
         "far-field (FF) and subsurface (SS) senders at the primary C1 seed 1268101. R2 is the dense bank. Red line = precision of the "
-        "physical target (half A vs half B); a view is qualified only if that precision is at most half of R1_SA's error.", True),
+        "physical target (half A vs half B); a view is qualified only if that precision is at most half of R1_SA's error. The SS panel "
+        "uses a log scale because the E2_T1 views are an order of magnitude above the others for every bank, including the dense R2.", True),
     "fig05_lifecycle_retrace_fractions_per_step": ("Persistent relation lifecycle under rigid edits: retraced rays per step",
         "For every edit step the fraction of R3 rays and R4 pass-1 / pass-2 rays the selective update retraced, and the fraction of "
         "receivers whose relation was rediscovered (dots). A MISMATCH label would mark a step where the selective state differs from "
@@ -44,8 +46,9 @@ FIG_TEXT = {
     "fig06_coupling_economics_time_at_equal_fidelity": ("Coupling economics: candidate time at 512 rays against R1_SA at equal fidelity",
         "Stacked candidate seconds at K = 512 for the evaluation receivers (trace, allocation, discovery, hierarchy build; left R3, "
         "hatched R4; R4 allocation includes its pilot trace, and the pilot rays are traced again in the measured trace, so R4 time is "
-        "conservative), against R1_SA's measured trace time scaled to the equal-fidelity budget K_eq. Times are wall clock on a GPU "
-        "shared with another project (contended). The WL86 fixtures are counts only and are not shown.", True),
+        "conservative), against R1_SA's measured trace time scaled to the equal-fidelity budget K_eq. Times are wall clock measured in "
+        "an uncontended window (the other project on this GPU paused; only the WL131 B1 processes held the GPU, 06:32-06:55 UTC). "
+        "The WL86 fixtures are counts only and are not shown.", True),
     "fig07_R4_relation_local_techniques": ("R4 relation-local candidates per case",
         "Mean per evaluation set over the 8 seeds at K = 512: relation candidates considered, observed by the pilot, refuted, "
         "unobserved, and the number that became footprint techniques.", True),
@@ -64,7 +67,7 @@ HOWTO = [
     "comparisons are Welch on seed means: improvement = lower by more than 2 SE and at least 5 %; regression = higher by more than "
     "2 SE and at least 10 %; non-inferior = difference at most 2 SE + 5 %.",
     "All verdicts come from analyze131.py (committed before the primary results) applying protocol gr131_v1 (frozen at commit "
-    f"{FREEZE}). Figures are presentation only.",
+    f"{FREEZE}) with Amendment 1 (commit {AMEND}, frozen before the rerun). Figures are presentation only.",
 ]
 
 
@@ -159,6 +162,18 @@ def life_table(A):
                   "R3 retraced", "R4 p1 retraced", "R4 p2 retraced", "R3 rays changed vs previous", "fresh s", "selective s"], rows)
 
 
+def life_raw_table(A):
+    rows = []
+    for c, v in A["lifecycle"]["cases"].items():
+        for e, sts in v["edits"].items():
+            for st in sts:
+                rd = st.get("raw_diagnostic") or {}
+                rows.append([c, e, st["step"]] + [rd.get(p, {}).get(k) for p in ("r3", "p1", "p2")
+                                                  for k in ("raw_hbin_on_miss", "raw_hbin_on_hit", "diag_bit1")])
+    head = ["case", "edit", "step"] + [f"{p} {k}" for p in ("R3", "R4 p1", "R4 p2") for k in ("raw bin on misses", "raw bin on hits", "flags bit 1")]
+    return table(head, rows)
+
+
 def csa_table(A):
     rows = []
     for name, r in A["csa"].items():
@@ -222,16 +237,34 @@ figure.wide{{page:wide}} h2.newpage{{break-before:page}} section.widetab{{page:w
 </style></head><body>
 <h1>WL131 Geometry-driven Relation Discovery and Relation-local Adaptive Quadrature</h1>
 <p>Worklog: docs/worklogs/131_WORKLOG_GEOMETRY_DRIVEN_RELATION_DISCOVERY.md. Design: docs/plans/GEOMETRY_DRIVEN_RELATION_ARCHITECTURE_WL131.md.
-Protocol: experiments/ecro_gr131/protocol/gr131.json (gr131_v1, frozen at commit {FREEZE} before the primary run).
-Machine: LabServer69 RTX 3090 (Mitsuba 3.8), shared with another project (TransGI) under its admission lock; reproduced historical
-numbers are labelled, not bitwise.</p>
+Protocol: experiments/ecro_gr131/protocol/gr131.json (gr131_v1, frozen at commit {FREEZE} before the primary run) and
+experiments/ecro_gr131/protocol/gr131_amendment1.json (Amendment 1, commit {AMEND}, frozen and committed before the rerun).
+Machine: LabServer69 RTX 3090 (Mitsuba 3.8), shared with another project (TransGI) under its admission lock; the B1 timing stages ran
+in an uncontended window; reproduced historical numbers are labelled, not bitwise.</p>
+<h2>Original run and Amendment 1</h2>
+<ul class="defs">
+<li>The first primary run (gr131_v1, results/primary) stopped at its frozen completeness gate C6: in LR3, 69 native hit rays had a
+sender outside every discovery record (67 outside every record subtree). That failure is preserved; no other evidence was produced.</li>
+<li>Cause: an upstream B1-Q addressing defect. For a coincident-surface tie, B1-Q looks up the cell of the reconstructed canonical end
+point o + w t_c (float32). On LR3 object 7 a +z face lies exactly on a 25 cm cell boundary; the end point falls 3e-8 m into the lower
+cell, which belongs to another surface of the same object 1.7-18 cm lower, so the ray was addressed to the wrong patch. Whole-bank
+audit at T0: historical address 0 ownership failures in all cases; B1-Q 599, all in LR3.</li>
+<li>Correction (B1-QP, isolated subclass; B1-Q and WL129A unchanged): the canonical address is the patch owning the B1 piece of the
+canonical primitive and side that contains the end point. Qualification: 0 ownership failures in all six cases and 38 poses; the
+address changes exactly on the 5,982 B1-Q failures; the relation statement equals the B1-QP context record for record.</li>
+<li>Item 2 (owner-approved): the lifecycle's persistent ray trace excludes two non-semantic fields found during qualification, identical
+under B1-Q: the bin of rays without a patch hit (B1-Q bins them in patch 0's frame) is stored as the sentinel 255, and flags bit 1
+(which coincident triangle the rebuilt BVH reported) is a separate diagnostic field. Their raw differences are reported per step
+below; every persistent field is still compared bitwise.</li>
+<li>The rerun (results/primaryA1) passed C6 unchanged: 0 uncovered native hit rays in every case.</li>
+</ul>
 <h2>Verdicts by the frozen mapping</h2>
 {verdict_table(A)}
 <h2>How to read this package</h2>
 <ul class="defs">{''.join(f'<li>{html.escape(x)}</li>' for x in HOWTO)}</ul>
 <section class="widetab"><h2>Static coverage and quadrature (GR-H1, GR-H2)</h2>{static_table(A)}{ladder_table(A)}</section>
 <section class="widetab"><h2>Frozen H2 consumer (GR-H3)</h2>{h3_table(A)}<h2>Functional vs pointwise separation witness (GR-H6 K2)</h2>{witness_table(A)}</section>
-<section class="widetab"><h2>Lifecycle (GR-H4)</h2>{life_table(A)}</section>
+<section class="widetab"><h2>Lifecycle (GR-H4)</h2>{life_table(A)}<h2>Lifecycle raw diagnostic fields (Amendment 1 item 2; not persistent state)</h2>{life_raw_table(A)}</section>
 <section class="widetab"><h2>Economics (GR-H5)</h2>{econ_table(A)}<h2>Coincident-surface addressing (Task C)</h2>{csa_table(A)}</section>
 {fig_html}
 <h2 class="newpage">Files</h2><p>manifest.json lists every file of this folder with its sha256 and the origin of every copied result file.</p>
@@ -241,6 +274,9 @@ numbers are labelled, not bitwise.</p>
     copies.append({"file": "analysis.json", "from": str(Aj), "sha256": sha(E / "analysis.json")})
     shutil.copyfile(HERE / "protocol" / "gr131.json", E / "gr131.json")
     copies.append({"file": "gr131.json", "from": "experiments/ecro_gr131/protocol/gr131.json", "sha256": sha(E / "gr131.json")})
+    shutil.copyfile(HERE / "protocol" / "gr131_amendment1.json", E / "gr131_amendment1.json")
+    copies.append({"file": "gr131_amendment1.json", "from": "experiments/ecro_gr131/protocol/gr131_amendment1.json",
+                   "sha256": sha(E / "gr131_amendment1.json")})
     (E / "index.html").write_text(page, encoding="utf-8", newline="\n")
     pdf = (E / "index.pdf").resolve()
     pdf.unlink(missing_ok=True)
@@ -255,8 +291,8 @@ numbers are labelled, not bitwise.</p>
             break
         last = n
     man = {"batch": "WL131 Geometry-driven Relation Discovery and Relation-local Adaptive Quadrature",
-           "server_run_root": "LabServer69:~/rest_gr131/results/primary", "results_mirror": str(P), "protocol": PROT.get("protocol", "gr131_v1"),
-           "freeze_commit": FREEZE, "copies": copies,
+           "server_run_root": "LabServer69:~/rest_gr131/results/primaryA1", "original_stopped_run_root": "LabServer69:~/rest_gr131/results/primary", "results_mirror": str(P), "protocol": PROT.get("protocol", "gr131_v1"),
+           "freeze_commit": FREEZE, "amendment_commit": AMEND, "copies": copies,
            "figures": [{"file": f["file"], "title": f["title"], "sha256": sha(E / f["file"])} for f in items],
            "error_scale": "hemisphere maps: one sqrt scale per case across all arms, physical E1 units; [0, max over arms of that case]",
            "index_html_sha256": sha(E / "index.html"), "index_pdf_sha256": sha(pdf),

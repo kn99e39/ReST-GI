@@ -1,0 +1,92 @@
+{
+ "batch": "WL131 Geometry-driven Relation Discovery and Relation-local Adaptive Quadrature",
+ "server_run_root": "LabServer69:~/rest_gr131/results/primaryA1",
+ "original_stopped_run_root": "LabServer69:~/rest_gr131/results/primary",
+ "results_mirror": "..\\..\\results\\gr131\\runA1\\results\\primaryA1",
+ "protocol": "gr131_v1",
+ "freeze_commit": "d3b5fbba",
+ "amendment_commit": "8a7c89e6",
+ "copies": [
+  {
+   "file": "analysis.json",
+   "from": "..\\..\\results\\gr131\\runA1\\analysis131.json",
+   "sha256": "1e710be7111815274f81f23f776ab5daa6134977a2d7b6a28a794b8dc84e922c"
+  },
+  {
+   "file": "gr131.json",
+   "from": "experiments/ecro_gr131/protocol/gr131.json",
+   "sha256": "7d7cfe7c536920fcfb9cca09e52392e00cd2286d2a3dbf96c1d5735996dd9356"
+  },
+  {
+   "file": "gr131_amendment1.json",
+   "from": "experiments/ecro_gr131/protocol/gr131_amendment1.json",
+   "sha256": "4bfbe1266d734668a7f7c34ad41564d5482df76103728ab8dca1949883ce64e1"
+  }
+ ],
+ "figures": [
+  {
+   "file": "fig01_static_error_vs_budget_all_cases.png",
+   "title": "Static first-bounce error against the ray budget, all cases",
+   "sha256": "c254a472349605c79a5bcc27576bbae8ad4e722ab05a75f08a3c7c04a7e009fe"
+  },
+  {
+   "file": "fig02_coverage_decomposition_K512.png",
+   "title": "Coverage decomposition at 512 rays: missing, within-coverage and total error",
+   "sha256": "87215f31c508ac863526b2d58d6a22ce18943b6d450810dc0acc53fc6cd3d08e"
+  },
+  {
+   "file": "fig03_hemisphere_E1_error_bmw.png",
+   "title": "Hemisphere error maps of the first-bounce field, BMW27 smooth NoGlass (real)",
+   "sha256": "ee970b86ed91946474ac003cd6d0f36698f43eb440bce769d7f56a3ee04df84a"
+  },
+  {
+   "file": "fig03_hemisphere_E1_error_H1.png",
+   "title": "Hemisphere error maps of the first-bounce field, H1 synthetic",
+   "sha256": "79fe6bd74f2393a0a42292722bcc09014d2f189c9d7213104fd06883e01968c1"
+  },
+  {
+   "file": "fig03_hemisphere_E1_error_H2.png",
+   "title": "Hemisphere error maps of the first-bounce field, H2 synthetic",
+   "sha256": "2ea7578a23bce7002031682923d672931213f7c5c9b949542459a6f95081ea14"
+  },
+  {
+   "file": "fig03_hemisphere_E1_error_H3.png",
+   "title": "Hemisphere error maps of the first-bounce field, H3 synthetic",
+   "sha256": "0700d3ce9229894e05ce78aa902e779ec86e7472acb4739c7d15642e06b70f6f"
+  },
+  {
+   "file": "fig03_hemisphere_E1_error_lr3.png",
+   "title": "Hemisphere error maps of the first-bounce field, LR3 living room (real)",
+   "sha256": "a81c23ccdbb33665c2f814fac57d164f11c9b2aa9ef2ce00bab05b26eaed5ebb"
+  },
+  {
+   "file": "fig03_hemisphere_E1_error_R1.png",
+   "title": "Hemisphere error maps of the first-bounce field, R1 regression fixture",
+   "sha256": "df9b81b2892e4eb084bc915dcda3f0765b1e48389a8229a30938912b24b88a34"
+  },
+  {
+   "file": "fig04_frozen_H2_consumer_error_by_view.png",
+   "title": "Frozen WL126D H2 consumer: response error with each relation bank substituted",
+   "sha256": "b1942ba309b17992fef606d9cc582e6b9c91a5803e93832b1e06ba0e808e5fbe"
+  },
+  {
+   "file": "fig05_lifecycle_retrace_fractions_per_step.png",
+   "title": "Persistent relation lifecycle under rigid edits: retraced rays per step",
+   "sha256": "6c084c834e3504dfd7e1b2472c9b2dc5738d8ea40e2c8e64e39f8dea75f551be"
+  },
+  {
+   "file": "fig06_coupling_economics_time_at_equal_fidelity.png",
+   "title": "Coupling economics: candidate time at 512 rays against R1_SA at equal fidelity",
+   "sha256": "be508dc411acd087296696b2036db7e13ab5fa7a9ce90f6e3ca8aa52b5c8c200"
+  },
+  {
+   "file": "fig07_R4_relation_local_techniques.png",
+   "title": "R4 relation-local candidates per case",
+   "sha256": "638c9fbf3e383600ad372cbd8751c242bb722445619752fecf6a59bb584c27e7"
+  }
+ ],
+ "error_scale": "hemisphere maps: one sqrt scale per case across all arms, physical E1 units; [0, max over arms of that case]",
+ "index_html_sha256": "cc8f03599288b203dcec4b386dbc3b0df8f3758cb10048231e73c5f2dff221a5",
+ "index_pdf_sha256": "82fce018f57533f9fac4c9daa8c6dc19dbdacfa707f16cc1813c8fd0c6b1deca",
+ "note": "Presentation only; no decision reads this folder."
+}

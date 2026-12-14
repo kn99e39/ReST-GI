@@ -1,0 +1,296 @@
+{
+ "protocol": "gr131_v1",
+ "batch": "WL131 (regular numbered): Geometry-driven Relation Discovery and Relation-local Adaptive Quadrature",
+ "owner_brief": "2026-12-14, owner brief 'ReST-GI - Geometry-driven Relation Discovery and Relation-local Adaptive Quadrature'; section 8 completed from the WL129A brief's Worklog / living-document row (owner instruction)",
+ "frozen_before_primary_evidence": true,
+ "design_document": "docs/plans/GEOMETRY_DRIVEN_RELATION_ARCHITECTURE_WL131.md",
+ "placement": {
+  "machine": "LabServer69 single machine (owner decision 2026-12-14)",
+  "renderer": "Mitsuba 3.8.0 (RT117_MI_DIR=~/rest_dyn101/external/mi_3.8.0), Dr.Jit as installed there, torch of ~/NeuralShaderDemo/external/8dna26/.venv",
+  "historical_numbers": "WL126 / WL126D / WL129 / WL129A numbers reproduced on this stack are labelled 'reproduced on Mitsuba 3.8 (not bitwise)'; the stored historical numbers and verdicts are preserved unchanged",
+  "gpu_sharing": "the GPU is shared with TransGI; the WL131 primary chain runs detached and holds the TransGI admission lock /tmp/transgi_admit.lock (flock) for its duration, as the WL129A chain did (running TransGI jobs continue, new TransGI admissions wait); WL131 processes run one at a time; wall-clock timings are contended and labelled as such"
+ },
+ "ownership": {
+  "main_session": "carrier, hierarchy, discovery, visibility, quadrature, relation storage, cache validity",
+  "h2_session": "functional state, sender / receiver, optics, readout (unchanged; frozen WL126D C1 chain)",
+  "shared": "Functional Coupling Interface = the WL126D bank format and render126d.Coupling, used unchanged"
+ },
+ "stage_A_authentication": {
+  "status": "completed before the freeze; authentication, not hypothesis evidence",
+  "coverage": "auth126_131.py: WL126 coverage decomposition reproduced on N5 / N7 / E2_T0 / E2_T1 (dense action rel L1 vs stored 1e-7 .. 2.6e-3, native 2e-8 .. 9e-8)",
+  "h2_consumer": "auth126d_131.py: every WL126D Stage D / E view; every arm's table rel L1 vs stored <= 2.1e-6; physical half tables 2e-8 (E2) and 2.1e-3 .. 3.0e-3 (N5 / N7: SSS draws regenerated on Mitsuba 3.8); regenerated dense bank sq float bits differ (digest recorded, not asserted)",
+  "results": "~/rest_gr131/results/auth/ on LabServer69"
+ },
+ "runtime_shims": {
+  "env131": "env117 + scene86 load_dict shim; pt100.Ctx.sss_walk -> rt101.RT.sss_walk (mi.Loop removed in Mitsuba 3.8); backend125.configure without the 5080 assert; learn126d bank digest recorded instead of asserted; FSR124_ASSETS / IBFT125_ASSETS -> repository",
+  "envb1_131": "the unchanged WL129 stack (common129.gpu_stack) and WL129A B1-Q modules"
+ },
+ "arms": {
+  "R0": "native relation: WL86 u_state offsets (WL126 fixtures, WL126D views) / B1 u_state offsets (B1-Q cases), 64 bins x 8",
+  "R1": "WL129 R-Control offsets (eval129.control_offsets, verbatim copy asserted equal): 'SA' (spatial + angular strata, permuted; primary R1) and 'A' (angular strata, spatial iid; secondary), kappa = K / 64",
+  "R2": "independently qualified dense coupling: B1-Q dense hashed-iid 512 rays per bin (two halves); WL126 dense physical banks (couple126.trace_bank, 128 Sobol rays per bin per bank; stored + extra seeded banks); WL126D dense half A coupling (unchanged)",
+  "R3": "gr131 geometry-driven discovery (per-object canonical BVH, plane + facing culls, cap 1024 records per receiver) + R3 allocation n_b = 1 + LR(K - 64, c_b), equal-measure cells, hashed jitter (pass id 3)",
+  "R4": "gr131.r4_plan: pass 1 = R3 rule at K/2 (pass id 41, weight 1/2); pass 2 = K/2 rays (weight 1/2): defensive part max(K/4, 64) rays by the R3 rule (pass id 42) + relation-local footprint techniques (pass id 1042) on the rest, top 64 records by pilot score, balance heuristic"
+ },
+ "design_changes_before_freeze": [
+  {
+   "what": "R4 defensive part changed from one ray per bin to max(K/4, 64) rays allocated by the R3 rule (standard defensive mixture)",
+   "why": "H1 B1 dev smoke (dev seeds 990001-2, dev receivers eval seed 131500): R4 total 0.19 vs R3 0.09 (physical field); diagnosed as the one-ray-per-bin defensive density",
+   "after_change_dev": "R4_512 0.131 vs R3_512 0.091 (same dev seeds); no further tuning",
+   "disclosure": "post-dev-smoke design change made before any primary evidence; primary seeds and evaluation receivers are disjoint from the dev ones"
+  },
+  {
+   "what": "R1 at budgets 256 / 128 passes kappa = K / 64 (the dev runner traced 512 rays for every budget)",
+   "why": "implementation bug found in the dev smoke"
+  },
+  {
+   "what": "bin_weights made deterministic and receiver-subset independent (sequential reduceat per receiver)",
+   "why": "atomic GPU float64 accumulation would make selective != fresh for numerical reasons"
+  },
+  {
+   "what": "R4 technique ties broken by canonical node id (was record index)",
+   "why": "canonical identities (C1)"
+  }
+ ],
+ "dev_seeds_used_not_evidence": [
+  990001,
+  990002,
+  990011,
+  990012,
+  990013,
+  990014,
+  990015,
+  990016,
+  990017,
+  990018
+ ],
+ "dev_eval_seed_not_evidence": 131500,
+ "seeds": {
+  "arms_primary": [
+   1310001,
+   1310002,
+   1310003,
+   1310004,
+   1310005,
+   1310006,
+   1310007,
+   1310008
+  ],
+  "R1_offsets": "seed s + 7 K (per budget K)",
+  "b1_eval_receivers": 131600,
+  "b1_tables": 131410,
+  "b1_dense": 131710,
+  "contract_seeds": "1319001 .. 1319032 (32 seeds)",
+  "contract_eval_receivers": 131560,
+  "contract_tables": 131460,
+  "contract_dense": 131760,
+  "lifecycle": 1310101,
+  "wl126_extra_dense_banks": "13170000 + 3001 i (stored WL126 seeds < 7.1e6, ranges asserted disjoint)",
+  "wl126_response_seeds": "15000000 + 7919 k (k = arm counter)",
+  "wl126d_physical": "unchanged WL126D physical_seed_base 21268801 + 104729 ix",
+  "witness": 1310777,
+  "csa_eval_receivers": 131600
+ },
+ "parameters": {
+  "budget_equal": 512,
+  "ladder": [
+   512,
+   256,
+   128
+  ],
+  "cap": 1024,
+  "tmax": 64,
+  "b1_n_eval": 1024,
+  "b1_kappa_dense": 512,
+  "b1_fields": [
+   "physical",
+   "diffuse",
+   "lobe"
+  ],
+  "b1_primary_field": "physical",
+  "wl126_dense_total_banks": {
+   "N5": 64,
+   "N7": 64,
+   "E2_T0": 144,
+   "E2_T1": 144
+  },
+  "contract_n_eval": 256,
+  "csa_n_eval": 512,
+  "lifecycle_aabb_pad_m": 0.001
+ },
+ "cases": {
+  "b1q": [
+   "H1",
+   "H2",
+   "H3",
+   "lr3",
+   "bmw",
+   "R1"
+  ],
+  "wl126_fixtures": [
+   "N5",
+   "N7",
+   "E2_T0",
+   "E2_T1"
+  ],
+  "wl126d_views": [
+   "E2_T0_fix",
+   "E2_T0_L119",
+   "E2_T1_fix",
+   "E2_T1_L119",
+   "N5_W0",
+   "N5_W2",
+   "N7_W0"
+  ],
+  "lifecycle_edits": "WL129 Module G edits of H1, H2, H3, lr3, bmw (28 steps) + WL129A R1 mover_sequence (4 steps)",
+  "contract_cases": [
+   "H1",
+   "lr3",
+   "bmw"
+  ],
+  "csa_cases": {
+   "bmw": [
+    "T0",
+    "wheel_lift 0"
+   ],
+   "lr3": [
+    "T0",
+    "sofa_consecutive 0"
+   ],
+   "R1": [
+    "T0",
+    "mover_sequence 0"
+   ]
+  },
+  "real_scenes": [
+   "bmw",
+   "lr3"
+  ]
+ },
+ "metrics": {
+  "decomposition": "key = (receiver patch, receiver bin, sender patch); D dense, A dense restricted to the arm's observed keys, N arm: missing share = sum(D - A) / sum(D); within-key L1 = |N - A| / sum(D); total L1 = |N - D| / sum(D); signed = sum(N - D) / sum(D); cancellation = (|D-A| + |N-A| - |N-D|) / sum(D)",
+  "expectation": "seed-mean arm estimate vs D: L1 and signed with seed SE",
+  "seed_mean_total": "mean over the 8 primary seeds of the per-seed total L1 (the arm's error at one draw); its SE = seed SD / sqrt(8)",
+  "h2_error": "pooled relative L1 of the frozen chain's T [16, 21, 3] against the WL126D physical half-B table; per C1 sender seed (1268101, 1268102) and sender type (FF functional, SS pointwise)",
+  "recovery": "(err_R1 - err_cand) / (err_R1 - err_R2) with R1 = R1_SA seed mean; reported only where err_R1 - err_R2 > 2 SE(err_R1) + precision_halfA_vs_B",
+  "witness": "same-cell beam witnesses through the unchanged Coupling (h2sub131.witness): receiver-side separation via Pm (functional) and P1 (pointwise); sender-side via Qh rows (functional) and the pointwise gather",
+  "endpoint": "stored end point of every hit ray inside the hit patch's posed AABB + 1 mm (B1-Q)",
+  "cost": "counts first (records, node visits, rays traced, pilot rays, retraced rays, rediscovered receivers, peak GPU memory), wall clock second (contended, labelled)"
+ },
+ "qualification": {
+  "b1_case": "dense precision (half-split rel L1 / 2, pooled estimate) of the physical field <= 1/3 of the smallest seed-mean total L1 among R1_SA, R3, R4 at 512",
+  "wl126_fixture": "dense precision_pooled_est <= 1/3 of the smallest seed-mean total L1 among R1_SA, R3, R4 at 512",
+  "wl126d_view": "precision_halfA_vs_B <= 1/2 of err_R1 (seed mean, FF 1268101)",
+  "unqualified": "reported descriptively, excluded from the verdict counts"
+ },
+ "significance": {
+  "difference": "Welch difference of seed means: delta = mean_cand - mean_ref, SE = sqrt(se_cand^2 + se_ref^2)",
+  "improvement": "delta < 0, |delta| > 2 SE and |delta| >= 0.05 mean_ref",
+  "regression": "delta > 0, delta > 2 SE and delta >= 0.10 mean_ref",
+  "non_inferior": "delta <= 2 SE + 0.05 mean_ref"
+ },
+ "contracts": {
+  "C1": "identities: node ids from the canonical layout; records (receiver, node); sample ids (receiver, pass, bin | node, j); return to T0 bitwise (lifecycle)",
+  "C2": "discovery separate from addressing: relation_q with native offsets = CtxQ.state_rays_q record for record (dev: H1 673,792 / BMW27 10,179,584 records exact); re-asserted in the primary on H1",
+  "C3": "joint endpoint: candidate banks in the WL126D bank format (receiver q, sender src / sq / sb)",
+  "C4": "measure: C4a per-arm pooled |z| <= 4 and per-cell t values consistent with t_(S-1) (KS p >= 0.001); C4b pooled |z| <= 4 per field (physical, diffuse); cases H1, lr3, bmw; 32 seeds",
+  "C5": "source independence (rays bitwise identical under a field change) and linearity (max rel <= 1e-9)",
+  "C6": "conservative culls: completeness = every native hit ray's sender lies under one of the receiver's records (gr131.covered) on every case; 0 uncovered required",
+  "C7": "one flight: relation statement unchanged; single-flight incident field",
+  "C8": "dynamic validity: lifecycle selective (chained) state = fresh rebuild, every field bitwise, every step; return to T0 bitwise",
+  "C9": "representation independence: records and allocation read no E1 / Bq / Local441 state (code audit)",
+  "C10": "distributed vs pointwise: witness separations through Pm / Qh vs P1 / gather reported per bank"
+ },
+ "hypotheses": {
+  "GR-H1": {
+   "name": "geometry-driven coverage (primary)",
+   "question": "At equal budget (512), does R3 reduce the error of the common-domain coupling relative to R1_SA, through coverage (missing share) without a compensating within-key loss?",
+   "unit": "qualified case (6 B1-Q cases + 4 WL126 fixtures), seed-mean per-seed total L1 of the primary field",
+   "SUPPORTED": "R3 improvement over R1_SA in >= 2/3 of the qualified cases including >= 1 real scene, and no qualified case with a regression",
+   "CONDITIONALLY_SUPPORTED": "R3 improvement in >= 2/3 of the qualified cases including >= 1 real scene, with >= 1 regression; or improvement in >= 1/2 but < 2/3 with no regression",
+   "NOT_SUPPORTED": "R3 improvement in < 1/2 of the qualified cases, or regression in >= 1/3",
+   "INCONCLUSIVE": "fewer than 4 qualified cases",
+   "reported_with": "missing share and within-key L1 of R3 and R1_SA per case (descriptive attribution), R1_A, R0, expectation L1 and signed bias"
+  },
+  "GR-H2": {
+   "name": "relation-local quadrature (primary)",
+   "precondition": "R3 passes C2, C4, C5, C6 (else GR-H2 = NOT_EVALUATED)",
+   "question": "At equal budget (512, pilot included), does R4 improve on R3?",
+   "unit": "as GR-H1, R4 vs R3",
+   "SUPPORTED": "R4 improvement over R3 in >= 2/3 of the qualified cases including >= 1 real scene, no regression",
+   "CONDITIONALLY_SUPPORTED": "as GR-H1",
+   "NOT_SUPPORTED": "R4 improvement in < 1/2 of the qualified cases, or regression in >= 1/3",
+   "INCONCLUSIVE": "fewer than 4 qualified cases",
+   "reported_with": "R4 vs R1_SA, technique statistics (candidates, observed / unobserved / refuted, technique rays)"
+  },
+  "GR-H3": {
+   "name": "functional compatibility with the frozen WL126D H2 (required)",
+   "question": "Substituted without retraining or any H2 change, do R3 / R4 banks run through the unchanged consumer and remain non-inferior to R1_SA?",
+   "unit": "qualified WL126D view x sender type (FF, SS), C1 seed 1268101 primary (1268102 reported)",
+   "CONTRACT_FAILED": "a candidate bank cannot be consumed (Coupling build or forward fails) or C3 fails",
+   "SUPPORTED": "R3 non-inferior to R1_SA in every qualified view x sender type",
+   "CONDITIONALLY_SUPPORTED": "R3 non-inferior in >= 2/3 of the qualified view x sender units",
+   "NOT_SUPPORTED": "otherwise",
+   "reported_with": "R4 likewise (secondary), R0, R2, recovery where meaningful, witnesses, no claim of whole-scene H2 superiority"
+  },
+  "GR-H4": {
+   "name": "persistent relation lifecycle under rigid edits (required)",
+   "SUPPORTED": "for R3 and R4 on all 32 steps: selective (chained) state = fresh rebuild bitwise in every field, T0 repeat bitwise, return to T0 bitwise where the pose is the identity; and no full-rebuild information read (code audit)",
+   "CONTRACT_FAILED": "any mismatch or any use of full-rebuild information",
+   "reported_with": "rediscovered receivers, retraced ray fractions, changed rays, selective vs fresh counts and contended wall clock (descriptive; economics in GR-H5)"
+  },
+  "GR-H5": {
+   "name": "coupling economics",
+   "equal_fidelity": "per qualified case, the R1_SA budget K_eq with the same seed-mean total as the candidate at 512, by log-log interpolation of the R1_SA ladder (512, 256, 128); extrapolation beyond 512 by the fitted slope is labelled; ray saving = 512 / K_eq",
+   "overhead": "candidate cost at 512 = rays traced (incl. pilot) + discovery and allocation (counts and contended seconds) + hierarchy refit; R1 cost at K_eq = rays traced",
+   "SUPPORTED": "in >= 2/3 of the qualified cases the candidate's measured time at 512 (traces + discovery + allocation) is below R1_SA's measured trace time scaled to K_eq",
+   "NOT_SUPPORTED": "in >= 2/3 of the qualified cases it is not",
+   "MIXED": "otherwise",
+   "note": "wall clock contended by TransGI; counts are reported alongside; the lifecycle's selective vs fresh cost is descriptive"
+  },
+  "GR-H6": {
+   "name": "optical interface feasibility only (no dielectric transport implemented)",
+   "items": {
+    "K1": "an optical port (boundary patch, side, medium) maps onto a WL131 identity (B1-Q per-side patches PSIDE; KFRONT / KBACK) - analysis",
+    "K2": "same-cell beam witness: WL131 banks keep joint endpoints, and the unchanged consumer separates two beams in one port cell through Pm / Qh (functional) but not through P1 / gather (pointwise) - measured (h2sub131.witness)",
+    "K3": "the WL130 convex chord C_int is object-local and rigid-invariant; it is not relation state, so the WL131 lifecycle covers only free-space flights - analysis",
+    "K4": "discovery culls are front-hemisphere: transmission needs per-side receivers - analysis"
+   },
+   "verdict": "FEASIBLE_WITH_CONDITIONS / NOT_FEASIBLE / UNMEASURED, stated per item; no transport claim"
+  }
+ },
+ "stop_conditions": [
+  "inconsistent measure (C4 failure on R3)",
+  "invalid identity (C1 / C8 failure)",
+  "uncontrolled missing support (C6: a native hit ray outside every record)",
+  "linearity violation (C5)",
+  "pair explosion: records > 25 % of all receiver x patch pairs on a real scene with cap reached by > 90 % of receivers and peak GPU > 12 GB",
+  "unsatisfiable functional requirement (GR-H3 CONTRACT_FAILED)",
+  "insufficient reference precision on every case",
+  "need for full-rebuild information or for an unauthorised change"
+ ],
+ "not_authorised": [
+  "new adaptive patch partition; support, patch or bin changes",
+  "H2, generator or OWN changes",
+  "dielectric transport",
+  "replacing HIGH with path tracing",
+  "an all-pairs table",
+  "potential connectivity used as visibility",
+  "tuning against held-out references",
+  "ignoring pilot, hierarchy or CSA costs",
+  "discarding rare contributions",
+  "full-rebuild differences as input",
+  "full invalidation claimed as success",
+  "approximate stale reuse",
+  "hierarchical compression rescue",
+  "reopening BMW27 static fidelity",
+  "a new production ABI",
+  "whole-scene H2 superiority claims",
+  "auto-starting the incremental generator",
+  "more than one discovery mechanism and one quadrature mechanism"
+ ],
+ "commands": {
+  "runner": "experiments/ecro_gr131/run131.sh NAME SCRIPT ARGS (detached, logs/NAME.{log,status})",
+  "chain": "experiments/ecro_gr131/chain131.sh (one detached chain; resumable: every stage skips existing outputs)"
+ }
+}

@@ -79,8 +79,12 @@ def fig_ladder(A, out):
                 continue
             ax.errorbar(LADDER, m, yerr=e, marker="o", ms=4, lw=1.6, color=ARM_COL[base], label=base, capsize=2)
         ax.axhline(a["R0"]["total_l1"], color=ARM_COL["R0"], ls="--", lw=1.2, label="R0 native")
-        ax.axhspan(0, s["dense_pooled"], color="#eeeeee", label="dense precision")
-        ax.set_xscale("log", base=2); ax.set_yscale("log"); ax.set_xlim(100, 650); ax.set_xticks(LADDER); ax.set_xticklabels(LADDER); ax.minorticks_off()
+        vals = [a["R0"]["total_l1"], s["dense_pooled"]] + [a[f"{b}_{K}"]["total"]["mean"] for b in ("R1_SA", "R1_A", "R3", "R4")
+                                                           for K in LADDER if a[f"{b}_{K}"]["total"]["mean"] is not None]
+        lo, hi = min(v for v in vals if v > 0) * 0.6, max(vals) * 1.6
+        ax.axhspan(lo, s["dense_pooled"], color="#eeeeee", label="dense precision", zorder=0)
+        ax.set_xscale("log", base=2); ax.set_yscale("log"); ax.set_ylim(lo, hi)
+        ax.set_xlim(100, 650); ax.set_xticks(LADDER); ax.set_xticklabels(LADDER); ax.minorticks_off()
         ax.set_title(f"{c} ({s['lineage']}){'' if s['qualified'] else '  NOT QUALIFIED'}", fontsize=9)
         ax.set_xlabel("rays per receiver K"); ax.set_ylabel("total L1 / dense")
     for ax in axs.ravel()[n:]:
@@ -131,6 +135,7 @@ def fig_h2(A, out):
             ax.plot([k - 0.42, k + 0.42], [p, p], color="#d62728", lw=1)
         ax.set_xticks(x); ax.set_xticklabels([v + ("" if A["h2sub"]["views"][v]["qualified"] else "\n(not qualified)") for v in views], fontsize=7, rotation=20)
         ax.set_title(f"{snd} sender, C1 seed 1268101: frozen-H2 response error vs held-out half B"); ax.set_ylabel("relative error")
+    axs[1].set_yscale("log"); axs[1].set_ylabel("relative error (log)")
     axs[0].legend(fontsize=7, ncol=3)
     fig.suptitle("GR-H3: banks substituted into the unchanged WL126D H2 consumer (seed mean +/- 2 SE; red = target precision A vs B)", fontsize=10)
     fig.tight_layout()
@@ -153,7 +158,7 @@ def fig_life(A, out):
         if not st["exact"]:
             ax.annotate("MISMATCH", (k, 0.95), color="#d62728", fontsize=6, rotation=90)
     ax.set_xticks(x); ax.set_xticklabels([f"{c}:{e}:{st['step']}" for c, e, st in rows], rotation=90, fontsize=6)
-    ax.set_ylabel("fraction"); ax.set_ylim(0, 1.05); ax.legend(fontsize=7, ncol=4, loc="upper left")
+    ax.set_ylabel("fraction"); ax.set_ylim(0, 1.05); ax.legend(fontsize=7, ncol=1, loc="upper left", bbox_to_anchor=(1.005, 1.0), frameon=False)
     ax.set_title(f"GR-H4 selective lifecycle: {A['lifecycle']['steps']} steps, all selective == fresh bitwise: {A['verdicts']['GR-H4']['all_exact']}")
     fig.tight_layout()
     save(fig, out, "fig05_lifecycle_retrace_fractions_per_step")
@@ -181,7 +186,7 @@ def fig_econ(A, out):
     ax.bar(x + 1.5 * w, tr, w * 0.48, color=ARM_COL["R1_SA"], label="R1_SA trace at K_eq(R3)")
     ax.bar(x + 1.5 * w + w * 0.5, tr4, w * 0.48, color=ARM_COL["R1_A"], label="R1_SA trace at K_eq(R4)")
     ax.set_yscale("log"); ax.set_xticks(x); ax.set_xticklabels(cases)
-    ax.set_ylabel("seconds (contended, n_eval receivers)")
+    ax.set_ylabel("seconds (uncontended window, n_eval receivers)")
     ax.set_title("GR-H5: candidate time at K = 512 (left R3, hatched R4; stacked parts) vs R1_SA trace time at equal fidelity")
     ax.legend(fontsize=7, ncol=3)
     fig.tight_layout()
@@ -198,7 +203,7 @@ def fig_r4(A, out):
     for i, k in enumerate(keys):
         v = [A["static"][c]["arms"]["R4_512"]["techniques"][k]["mean"] for c in cases]
         ax.bar(x - 0.4 + w * (i + 0.5), v, w, color=pal[i], label=k)
-    ax.set_yscale("log"); ax.set_xticks(x); ax.set_xticklabels(cases); ax.legend(fontsize=7, ncol=5)
+    ax.set_yscale("log"); ax.set_xticks(x); ax.set_xticklabels(cases); ax.legend(fontsize=7, ncol=1, loc="upper left", bbox_to_anchor=(1.005, 1.0), frameon=False)
     ax.set_title("R4 relation-local candidates at K = 512 (seed mean over eval receivers)")
     fig.tight_layout()
     save(fig, out, "fig07_R4_relation_local_techniques")

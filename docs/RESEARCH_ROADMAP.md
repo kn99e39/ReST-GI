@@ -172,6 +172,30 @@ Owner-approved priorities (2026-12-14):
 Nothing is adopted or merged. No successor is authorised.
 [WL130A worklog](worklogs/130A_WORKLOG_CAMERA_VISIBLE_OPTICAL_APPEARANCE_AND_RGB_TRANSPORT.md)
 
+**Status (2026-12-14, WL131).** WL131 is a regular batch: geometry-driven relation discovery (R3) and relation-local
+adaptive quadrature (R4) on the B1-Q carrier, the WL126 fixtures and the frozen WL126D H2 consumer. Protocol `gr131_v1`
+(frozen `d3b5fbba`) + Amendment 1 (`8a7c89e6`); LabServer69.
+- The original run stopped at the frozen completeness gate: 69 LR3 native hit rays were outside every record. The cause
+  was a B1-Q canonical-address defect (a float32 end point in a 25 cm cell hash; 599 wrong addresses, all in LR3).
+- Amendment 1:
+  - item 1: piece-owned canonical address (B1-QP);
+  - item 2: the persistent relation state excludes undefined miss bins and the execution-dependent flags bit 1, which
+    are kept as diagnostics.
+- The rerun passed C6 unweakened.
+- Verdicts:
+  - GR-H1 NOT_SUPPORTED: R3 regresses against R1_SA on BMW27 (+29 %) and LR3 (+30 %) and improves on 3 WL126 fixtures;
+  - GR-H2 NOT_SUPPORTED: R4 regresses against R3 in 9/10 cases;
+  - GR-H3 SUPPORTED: 14/14 functional units non-inferior;
+  - GR-H4 SUPPORTED: 32/32 lifecycle steps exact in the persistent state;
+  - GR-H5 NOT_SUPPORTED: 0/6 cases cheaper;
+  - GR-H6: per-item interface feasibility with conditions, no transport implemented.
+
+Owner direction (2026-12-14), recorded as given, not as implemented: "Develop and evaluate a geometry-driven coupling
+architecture that decouples relation discovery from fixed angular sampling. Preserve the persistent spatial carrier
+established in WL129A and establish a geometry infrastructure compatible with both scalar ECRO and H2 Functional
+Transport." Nothing is adopted or merged. No successor is authorised.
+[WL131 worklog](worklogs/131_WORKLOG_GEOMETRY_DRIVEN_RELATION_DISCOVERY.md)
+
 **Status (2026-12-13, WL128).** WL128 tested an object-local learned boundary-to-boundary response for dielectric internal optical transport on four fixtures (glass slab, tinted absorbing prism with total internal reflection, smooth sphere, rough sphere), protocol `opt128_v1` + Amendment 1, local RTX 5080. **Central verdict: NOT_SUPPORTED** (frozen rule: V8 actual learned response NOT_SUPPORTED).
 - **Gates.** The oracle matches the Mitsuba light tracer (flux within 0.06 %). The lattice composition ledger closes to 1e-16. The learned response (C3, two seeds) passes G_C on the slab and both spheres (bias_3.125 0.001–0.095). G_C fails on the prism on the learned-contract superposition item: 4.4e-5 / 3.7e-5 against ≤ 1e-9. Accuracy passes (bias_3.125 0.054–0.093, flux within 0.08 %).
   - A labelled post hoc diagnostic attributes the superposition value to float32 kernel selection by batch row count: fixed-shape evaluation gives 7e-17.
