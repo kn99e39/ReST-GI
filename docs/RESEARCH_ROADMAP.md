@@ -148,6 +148,15 @@ None of items 2–5 is implemented or authorised by this record. Each needs its 
 
 No successor is authorised. [WL129A worklog](worklogs/129A_WORKLOG_PERSISTENT_CARRIER_QUALIFICATION.md)
 
+**Status (2026-12-14, WL130).** WL130 tested medium-aware composable H2 transport: the H2–ECRO functional response and geometry coupling, extended to internal optical transport with a learned interface-level boundary response. Protocol `mch130_v1` + Amendment 1 (an execution fix to Stage D reference reuse and sequential rendering); local RTX 5080; four convex homogeneous fixtures. **Central verdict: SUPPORTED.**
+- **Scoped verdicts.** V1–V12 are SUPPORTED. V13 is CONDITIONALLY_SUPPORTED: parameters are ≤ WL128 C3, but learned composition takes 5.4–10.7× the physical time.
+- **State.** The medium-aware atom state at dielectric ports equals the oracle with exact physics, including prism total internal reflection and 64 orders. The existing H2 moments lose the concentrated information (beam separation 0.18–0.35).
+- **Learned response.** About 10 k parameters per material reproduce the physical composition: ≤ 3e-4 on smooth fixtures, 0.024–0.029 on the rough sphere. That is below WL128 C3 everywhere.
+- **Rendering and reuse.** In actual ECRO rendering R is 0.999–1.005. With frozen weights, rigid-edit reuse gives R 0.999–1.001.
+- **Scope.** For smooth interfaces only the energy split is learned; directions and TIR come from analytic kinematics. Optical scenes use the scalar H2 room-cell state.
+
+Owner-approved direction (2026-12-14), recorded verbatim: "Extend the existing H2–ECRO functional response and geometry coupling to support internal optical transport. Do not select an independent object-level optical MLP as the primary development architecture." Nothing is adopted or merged. BMW27 Glass stays downstream and not authorised. No successor is authorised. [WL130 worklog](worklogs/130_WORKLOG_MEDIUM_AWARE_COMPOSABLE_H2_TRANSPORT.md)
+
 **Status (2026-12-13, WL128).** WL128 tested an object-local learned boundary-to-boundary response for dielectric internal optical transport on four fixtures (glass slab, tinted absorbing prism with total internal reflection, smooth sphere, rough sphere), protocol `opt128_v1` + Amendment 1, local RTX 5080. **Central verdict: NOT_SUPPORTED** (frozen rule: V8 actual learned response NOT_SUPPORTED).
 - **Gates.** The oracle matches the Mitsuba light tracer (flux within 0.06 %). The lattice composition ledger closes to 1e-16. The learned response (C3, two seeds) passes G_C on the slab and both spheres (bias_3.125 0.001–0.095). G_C fails on the prism on the learned-contract superposition item: 4.4e-5 / 3.7e-5 against ≤ 1e-9. Accuracy passes (bias_3.125 0.054–0.093, flux within 0.08 %).
   - A labelled post hoc diagnostic attributes the superposition value to float32 kernel selection by batch row count: fixed-shape evaluation gives 7e-17.

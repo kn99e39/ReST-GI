@@ -321,3 +321,242 @@ No threshold was changed after a development failure:
 - PRISM_moved and SLAB_moved have no WL128 reference. They are rendered here with `seed_q` / `seed_n`, as the protocol states.
 
 Chain log: `results/mch130/chain.log`, which records the stop and the continuation.
+
+## 2026-12-14 KST · Primary results (protocol `mch130_v1` + Amendment 1)
+
+### Execution
+
+| Part | Chain | Time (KST) |
+|---|---|---|
+| A, T, B, C | `run130.sh`, local RTX 5080 | 03:32–07:14 |
+| D, E, moved-scene D, R, verdict, package | `run130_a1.sh` (Amendment 1) | 08:08–08:59 |
+
+- Verdicts were computed by the frozen `verdict130.py`. The protocol sha256 (`11b3260f…`) is unchanged.
+- Code head at verdict time: `3abed71b`.
+- Peak GPU memory per process: ≤ 3.9 GB (Stage B / C), 5.5 GB (Stage A).
+- All reviewer artifacts are in `evaluation/130/`: 47 figures, `index.html`, `index.pdf` (57 pages; every figure page was
+  checked to keep its caption) and `manifest.json` with sha256. The error scale is one absolute M = 0.475 W m⁻² sr⁻¹ for
+  every error map.
+
+### Gates (all frozen; every gate passed)
+
+| Gate | SLAB | PRISM | SPH | RSPH |
+|---|---|---|---|---|
+| G_A (tests 192 / 192, opaque regression, BOUNCE reference) | pass | pass | pass | pass |
+| G_T (material network used, seeds 13001 / 13002) | SMOOTH, pass ×2 | SMOOTH, pass ×2 | SMOOTH, pass ×2 | ROUGH, pass ×2 |
+| G_B | pass | pass (incl. TIR_P / TIR_M) | pass | pass |
+| G_C (C2, both seeds) | pass | pass | pass | pass |
+| G_D (V0 / V1, frame and frame + BOUNCE) | pass | pass | pass | pass |
+| G_E (frozen-weight rigid edit) | pass | pass | pass | pass |
+| G_D, moved scene | pass | pass | pass | pass |
+
+### Measurements
+
+**Stage A.**
+- Opaque regression (WL126D FLOOR group):
+  - b / y and T given e are bitwise;
+  - end-to-end |T| differs by ≤ 5.6e-9, against a rerun control of 4.7e-9;
+  - parameters and digests are unchanged;
+  - metric relative difference ≤ 1.5e-7.
+- BOUNCE reference (gather vs forward): |flux| ≤ 0.003 and bias_25 ≤ 0.0051 on every fixture.
+
+**Stage T** (interface MAE against the exact physics; held-out grid).
+
+| Material | Blocks | MAE (both seeds) | Prior C4 MAE | Other |
+|---|---|---|---|---|
+| SMOOTH | K_ee / K_ie | 4.0–6.1e-5 | 0.161 | max 3.4e-3 |
+| SMOOTH | K_ii / K_ei | 1.1–1.4e-5 | 0.015 | near-critical 5.9–6.7e-5 (prior 0.193); TIR transmission 0 |
+| ROUGH | K_ee / K_ie / K_ii / K_ei | 4.8e-4 / 6.4e-4 / 2.1e-3 / 1.5e-3 | 0.066–0.116 | lobe q50 error 0.19–0.42°; lobe q90 error 1.7–5.8° (targets 12–32°) |
+
+- Passivity: max total 1.0000000.
+- Training time: SMOOTH 38–41 s; ROUGH 759–810 s.
+- Parameters: SMOOTH 9,858; ROUGH 10,508.
+
+**Stage B** (bias_3.125 against B0). B4 = B0 to 0.0000 on every light, beam and TIR configuration (|flux| and L1 ≤ 1e-9).
+
+| Arm | SLAB | PRISM | SPH | RSPH |
+|---|---|---|---|---|
+| B3, existing H2 moments, FIX–H3 | 0.17–0.36 | 0.40–1.00 | 0.81–1.15 | 0.71–0.95 |
+| B3, beam / TIR configurations | 1.93–1.96 | 1.97–2.26 | 1.98–1.99 | 1.39–1.44 |
+| B4d (fine moments), FIX–H3 | 0.07–0.18 | 0.18–0.70 | 0.60–0.87 | 0.48–0.67 |
+| B2 (WL128 lattice), FIX–H3 | 0.05–0.12 | 0.13–0.52 | 0.43–0.57 | 0.30–0.39 |
+
+BOUNCE / MIX configurations:
+- B4 bias against B0 is ≤ 0.0121. The B4 room-cell state is the only difference, gated at 25 cm.
+- B4m (gathered light projected onto moments) is 0.022–0.110.
+
+Beam pair (same port cell, different position):
+- separation is 1.0 / error 0 for B4 and B4m;
+- B3 separates 0.18–0.35;
+- B4d separates 0.56–0.70.
+
+**Stage C** (bias_3.125; light configurations against B0, BOUNCE / MIX against B4 on the same state).
+
+| Arm | SLAB | PRISM | SPH | RSPH |
+|---|---|---|---|---|
+| C2 (2 seeds), FIX–H3 | 3.4–7.1e-5 | 5.6e-5–1.6e-4 | 1.7–2.3e-5 | 0.024–0.028 |
+| C2, beam / TIR | 1.0–1.4e-4 | 4.0e-5–3.1e-4 | 1.4–1.9e-4 | 0.028–0.029 |
+| C2, BOUNCE / MIX | 1.3–2.9e-5 | 2.4–8.6e-5 | 1.1–1.5e-5 | 0.000–0.017 |
+| C3 (WL128, better seed), FIX–H3 | 0.021–0.038 | 0.054–0.076 | 5.4e-4–9.4e-4 | 0.072–0.090 |
+| C3, beam / TIR | 0.053–0.15 | 0.045–0.24 | 4.7e-4–1.1e-3 | 0.34–0.36 |
+| C4 (prior), FIX–H3 | 9.5e-4–0.051 | 0.019–0.26 | 0.11–0.15 | 0.34–0.45 |
+| C1 (scalar table) | 0.12–1.99 | 0.26–2.22 | 0.37–1.97 | 0.35–1.60 |
+
+- Seed spread of C2 bias_3.125: 2e-5 / 8e-5 / 3e-6 / 0.0031 (SLAB / PRISM / SPH / RSPH).
+- Interior families TRT / TRkT, C2 fam_bias3:
+  - PRISM: ≤ 2.7e-4 (C3: 0.08–0.26);
+  - RSPH: 0.089–0.099 (gate 0.15; C3: 0.20–0.33);
+  - SLAB / SPH: ≤ 5.2e-4.
+- PRISM total internal reflection (TIR) share and error:
+  - FIX: TIR share 0.69, tir_rel ≤ 1.8e-5;
+  - TIR_P: TIR share 1.0, tir_rel ≤ 1.5e-4.
+- Beam-pair separation error: C2 1.0–2.0e-4 on smooth fixtures and 0.026 on RSPH; C3 0.0006–0.44.
+- Per-order flux: every group passes against B4 within tol + 2·noise on every fixture and both seeds. This includes the
+  PRISM H1 k = 3 group that failed in development.
+- beyond_C4 applies where the interior share is ≥ 10 %: SLAB H1 and BOUNCE, all PRISM and RSPH configurations. It passed
+  on all of them; SPH has none.
+- Stage C wall time per configuration: 310–1,941 s, with four concurrent processes.
+
+**Stage D** (ECRO + optical component against the Mitsuba reference Q; ROI pool-4 bias; WL128 Q / N reused).
+
+| Fixture | ROI px | Native N | FIX: B0 = C2 | FIX + BOUNCE: B0 | FIX + BOUNCE: C2 | FIX + BOUNCE: C3 | R_C2 (min) |
+|---|---|---|---|---|---|---|---|
+| SLAB | 16,455 / 16,861 | 0.61–0.62 | 0.244–0.250 | 0.067–0.069 | 0.067–0.069 | 0.067–0.069 | 1.0000 |
+| PRISM | 3,437 / 3,671 | 0.22–0.23 | 0.084–0.087 | 0.017–0.018 | 0.017–0.018 | 0.019–0.020 | 0.9989 |
+| SPH | 3,637 / 3,826 | 0.84–0.85 | 0.278–0.287 | 0.056 | 0.056 | 0.056 | 0.9989 |
+| RSPH | 3,413 / 3,596 | 0.84 | 0.270–0.278 | 0.054–0.057 | 0.052–0.055 | 0.071–0.074 | 1.0025 |
+
+- Coverage of B0 over Q − N in the ROI is 0.59–0.65 for FIX alone and 0.89–0.93 with BOUNCE.
+- C4 has a lower frame bias than B0 on some frames (SPH + BOUNCE 0.030 against 0.056) although its component error is
+  larger. The frame comparison is not monotone in component accuracy, because of the unowned residual Q − N − B0.
+
+**Stage E** (rigid edits, frozen weights; changed region relL1 for reused / stale).
+
+| Edit | Cells (FIX / BOUNCE) | Signal | C2 reused, FIX | C2 stale, FIX | C2 reused, BOUNCE | B4 reused, BOUNCE |
+|---|---|---|---|---|---|---|
+| SLAB_moved (yaw 50°, translation) | 867 / 1,134 | 0.55 / 0.60 | 1.5e-5 | 0.545 | 0.045 | 0.045 |
+| PRISM_moved | 281 / 1,346 | 1.05 / 0.95 | 2.1–2.4e-5 | 1.052 | 0.044 | 0.044 |
+| SPH_moved | 61 / 1,551 | 2.57 / 1.77 | ≤ 1e-6 | 2.570 | 0.042 | 0.042 |
+| RSPH_moved | 88 / 1,793 | 2.50 / 1.72 | 0.010–0.012 | 2.51 | 0.043–0.047 | 0.046 |
+
+- Network parameter hashes are identical before and after for both seeds. The C3 and C1 historical objects are also
+  identical before and after.
+- The internal relation is the object-local convex domain, reused unchanged. Room-state update: 0.12–0.16 s.
+- Moved-scene rendering:
+  - ROI pool-4 bias for C2 + BOUNCE equals B0 (PRISM 0.017–0.019, SLAB 0.067–0.068, SPH 0.066–0.067,
+    RSPH 0.062–0.064);
+  - the stale FIX frame is 0.21 / 0.40–0.43 / 0.71–0.73 / 0.70–0.72 against 0.08 / 0.24 / 0.29–0.30 / 0.27–0.29 reused;
+  - R_C2 is 0.9991–1.0008.
+
+**Stage R** (uncontended micro-benchmarks; 0.56–1.04 M atoms per fixture).
+
+| Quantity | Value |
+|---|---|
+| K_learn per interaction batch | 19.6–50.6 ms |
+| K_phys | 0.63–3.60 ms |
+| K_prior | 0.42–0.88 ms |
+| C_int | 0.54–3.52 ms |
+| Composition, 64 orders, no receivers: learned | 1.51–3.50 s |
+| Composition, 64 orders, no receivers: physical | 0.19–0.52 s |
+| Learned / physical composition time | 5.4–10.7× |
+| Atom memory | 45–83 MB |
+| Parameters: C2 vs C3 | 9,858 / 10,508 vs 573,528 / 592,008 |
+
+### Scoped verdicts (frozen rules, `verdict130.py`)
+
+| # | Item | Verdict |
+|---|---|---|
+| V1 | Optical-compatible functional source | SUPPORTED |
+| V2 | Medium-aware transport state | SUPPORTED |
+| V3 | Unified reflection / transmission response | SUPPORTED |
+| V4 | Internal functional geometry coupling | SUPPORTED |
+| V5 | Repeated physical composition | SUPPORTED |
+| V6 | Repeated learned composition | SUPPORTED |
+| V7 | Concentrated optical information | SUPPORTED |
+| V8 | TIR / repeated internal reflection | SUPPORTED |
+| V9 | Existing opaque H2 compatibility | SUPPORTED (scope: WL126D regression group) |
+| V10 | Comparison with WL128 C3 | SUPPORTED |
+| V11 | Actual optical rendering | SUPPORTED |
+| V12 | Frozen-weight rigid-motion reuse | SUPPORTED |
+| V13 | Intrinsic mechanism economics | CONDITIONALLY_SUPPORTED (parameters ≤ C3; learned composition time 5.4–10.7× physical > 2×) |
+| — | **Central** (V1–V6, V8, V9, V11, V12 required) | **SUPPORTED** |
+
+### Observation
+
+- **What the learned response learns.** For the smooth material, C2 learns only the energy split τ_R / τ_T as a function
+  of incidence and side. The reflected and refracted directions and the TIR condition come from the analytic kinematic
+  prior (mirror / Snell), as declared before the freeze. For the rough material, C2 also learns the facet-slope lobe;
+  directions follow from the sampled facet.
+- **Where error remains.** RSPH is the only fixture where C2 deviates measurably from the physical contract:
+  - bias 0.024–0.029;
+  - TRT / TRkT 0.09–0.10 against a gate of 0.15.
+
+  This follows the rough-lobe tail error (q90 1.7–5.8°).
+- **The state, not the response, separates the comparison arms.** The existing H2 moment state (B3) and fine moments (B4d)
+  lose the concentrated optical information: beam separation 0.18–0.70, bias up to 2.26. The atom state does not
+  (separation 1.0).
+- **Rendering.** Actual-rendering quality is set by the oracle B0. C2 reproduces B0's frame to ≤ 0.004 ROI bias, and the
+  residual Q − N − B0 (coverage 0.59–0.65 without BOUNCE) is shared by every arm. The camera-visible appearance of the
+  optical object itself lies outside the optical readout for every arm, as in WL128.
+- **Cost.** Learned composition is 5.4–10.7× slower than physical composition at about 1 M atoms.
+
+### Interpretation (bounded to what was measured)
+
+Within four convex homogeneous fixtures and two materials, extending the H2–ECRO functional response and geometry coupling
+with a medium-aware atom state at dielectric ports carries internal optical transport through repeated composition:
+- up to 64 internal orders;
+- prism TIR;
+- room bounce into the dielectric.
+
+A per-material interface network of about 10 k parameters reproduces the physical composition to ≤ 3e-4 (smooth) or
+0.03 (rough). This is lower than WL128's object-level response (570–590 k parameters) on every fixture. The result
+survives actual ECRO rendering and frozen-weight rigid motion.
+
+The decisive ingredient, as measured, is the state representation: atoms at singular-response ports with analytic
+kinematics. The learned part is the interface energy split and the rough lobe. This is not evidence that a learned
+response can carry concentrated directions by itself, and not evidence about geometries outside the convex
+object-local domain.
+
+### Unresolved questions
+
+- Non-convex, nested or multi-medium domains, and media without an analytic chord, were not tested.
+- The learned response under textured or spatially varying interfaces was not tested.
+- Smooth-interface learned directions were not tested: the smooth directions are analytic in this contract.
+- Optical scenes use the scalar H2 cell state for the opaque room. The WL126D learned opaque sender was not composed with
+  the dielectric state here (V9 covers the regression group only).
+- The rough-lobe tail error on RSPH (q90 up to 5.8°) and its propagation to TRT / TRkT (0.09–0.10) are not attributed
+  beyond the interface metrics.
+- In rendering, the unowned residual Q − N − B0 is 7–41 % of the ROI optical difference, and the optical object's own
+  camera appearance is not modelled by any arm.
+- Learned composition cost (5.4–10.7× physical) was not optimised. Production-time objectives were not evaluated.
+- The four-process rendering stall that led to Amendment 1 is not attributed. GPU scheduling between processes is
+  inferred, not measured.
+- BMW27 Glass remains downstream and not authorised.
+
+### Architecture verdict
+
+- Central verdict: **SUPPORTED** under protocol `mch130_v1` + Amendment 1, within the scope above. V13 is
+  CONDITIONALLY_SUPPORTED on composition time.
+- Owner-approved direction recorded with this batch (verbatim): "Extend the existing H2–ECRO functional response and
+  geometry coupling to support internal optical transport. Do not select an independent object-level optical MLP as the
+  primary development architecture."
+- Nothing is adopted or merged. No successor is authorised.
+
+### Reproducibility
+
+- Code: `experiments/ecro_mch130/`.
+  - Freeze: `a5b2e9dd`.
+  - Amendment 1: `1431edb5`, `3abed71b`.
+  - Imports `experiments/ecro_opt128/` unchanged.
+- Protocol: `experiments/ecro_mch130/protocol/protocol130.json` (`mch130_v1`, sha256 `11b3260f…`).
+- Raw results: `results/mch130/` (local, gitignored).
+  - Stage JSON files, maps and checkpoints.
+  - `chain.log` records both chains and the stop.
+  - WL128 references were reused from `results/opt128/stageD/`.
+- Commands:
+  - `bash experiments/ecro_mch130/run130.sh` (A–C);
+  - `bash experiments/ecro_mch130/run130_a1.sh` (D onward);
+  - `python experiments/ecro_mch130/verdict130.py`;
+  - `python experiments/ecro_mch130/package130.py`.
+- Environment: Python 3.11.9, torch 2.8.0+cu128, CUDA 12.8, Mitsuba 3.5.1, RTX 5080. Module sha256 values are in
+  `verdict130.json`.

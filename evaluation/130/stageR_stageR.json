@@ -1,0 +1,84 @@
+{
+ "env": {
+  "python": "3.11.9",
+  "torch": "2.8.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "head": "3abed71b720a38892680061086b6cbc06795c025",
+  "protocol_sha256": "11b3260f57975a981c76ffab96cd411805539bf6f64387c6014182d72709160d",
+  "dev_mode": false,
+  "modules_sha256": {
+   "common130.py": "51e0c9d6ad411d175fbcda68d90571c2d5cfbbee722348e9f1bc4009fbc75b9c",
+   "compose130.py": "3cc720eff14ac8d17af025dc5fc2ad667905163c60defdbd188032034d43ae3b",
+   "couple130.py": "6ba15f5f94cad9f1a2825cf9e6b71e526074039e2b86e9f30f73dce2ec55701a",
+   "dev_eval130.py": "138b5a6d26390c751370ebabd4a45757b880c8f40a47f39515854b922dc2713e",
+   "dev_k130.py": "56836fcab322336bd2b9e6c866c6a3f4acfce30c4483cdc566cc63ad5150e189",
+   "dev_src130.py": "43a05134973f788c0e1144dd99fc21b0386b55dd2e07f7cc216014ef4444f057",
+   "dev_wit130.py": "f143433994a66c31c6039b3362c7e6ecaf029c1cda8916257377e921267181c2",
+   "diag130.py": "aabfbcb8b6f55ef8156b5516c40b8785959fae12d21cbb8be2e4e92ce68443b8",
+   "eval130.py": "84b1be4938bf7ca1d3f901ffe805cfbdc4cccbdc2025db6342d2f0c0757be726",
+   "learn130.py": "58b2997edc55e3763fbd29acd8f3adb8329d6e33dbf2a0b86e85df999dea8988",
+   "opaque130.py": "e6ebd7b341ead3ba5836b62fea131359a9f8e8be27926a9729520117cb732474",
+   "package130.py": "fbb5aee10c13de14bfd97b2c06ee1abbfe237ec2ba2dc0f608f2edc394a0e4d6",
+   "response130.py": "360d5572bcd430bbc09824038e2616b13b8e56fa056c049376af17002655c6e4",
+   "stage130.py": "5ee19288392bf834ff6098ef561f08c38be5965b0850a76b18173c130325cd81",
+   "tests130.py": "209f886e4f9202e76e0359c207260530aeb2a332f2f41c096eca9cd99acc76bd",
+   "verdict130.py": "0bd984768f5d15f2af8621666f78c5c2c88d9ea31ec8183af6fbaf5f85ceaab0"
+  }
+ },
+ "bench": {
+  "SLAB": {
+   "n_atoms": 1042496,
+   "atom_bytes": 83399680,
+   "K_phys_ms": 1.1339999982737936,
+   "K_learn_ms": 44.326399998681154,
+   "K_prior_ms": 0.8842999959597364,
+   "C_int_ms": 3.5236000039731152,
+   "compose_phys_s_no_receivers": 0.5209041000052821,
+   "compose_phys_orders": 64,
+   "compose_learn_s_no_receivers": 3.384523300002911,
+   "compose_learn_orders": 64
+  },
+  "PRISM": {
+   "n_atoms": 558101,
+   "atom_bytes": 44648080,
+   "K_phys_ms": 0.6290000019362196,
+   "K_learn_ms": 19.647099994472228,
+   "K_prior_ms": 0.4234999942127615,
+   "C_int_ms": 1.648800003749784,
+   "compose_phys_s_no_receivers": 0.2806741999957012,
+   "compose_phys_orders": 64,
+   "compose_learn_s_no_receivers": 1.5076286000039545,
+   "compose_learn_orders": 64
+  },
+  "SPH": {
+   "n_atoms": 826276,
+   "atom_bytes": 66102080,
+   "K_phys_ms": 0.8728000029805116,
+   "K_learn_ms": 28.871000002254732,
+   "K_prior_ms": 0.6527000005007721,
+   "C_int_ms": 0.5501999985426664,
+   "compose_phys_s_no_receivers": 0.1863835999974981,
+   "compose_phys_orders": 64,
+   "compose_learn_s_no_receivers": 1.9986011000000872,
+   "compose_learn_orders": 64
+  },
+  "RSPH": {
+   "n_atoms": 826276,
+   "atom_bytes": 66102080,
+   "K_phys_ms": 3.5978000014438294,
+   "K_learn_ms": 50.585699995281175,
+   "K_prior_ms": 0.657899996440392,
+   "C_int_ms": 0.5359000060707331,
+   "compose_phys_s_no_receivers": 0.36673949999385513,
+   "compose_phys_orders": 64,
+   "compose_learn_s_no_receivers": 3.49966129999666,
+   "compose_learn_orders": 64
+  },
+  "params": {
+   "SMOOTH": 9858,
+   "ROUGH": 10508
+  },
+  "peak_gpu_bytes": 1117277184
+ }
+}

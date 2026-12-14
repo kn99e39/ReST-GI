@@ -249,3 +249,26 @@ source → boundary response → outgoing → coupling → incident
   incident angle onto receiver position.
 
 **Measurement status.** Primary results follow in this section after the frozen run.
+
+**Result (2026-12-14 KST; protocol `mch130_v1` + Amendment 1; batch closed).** Central verdict **SUPPORTED**. V1–V12 are
+SUPPORTED. V13 is CONDITIONALLY_SUPPORTED, because learned composition takes 5.4–10.7× the physical time.
+
+The scope is four convex homogeneous fixtures and two interface materials.
+
+- **State.** With PhysK, the selected state (B4) equals the oracle on every light, beam and TIR configuration
+  (≤ 1e-9).
+  - It separates the beam pair exactly.
+  - The existing H2 7 × 3 moments separate 0.18–0.35; fine moments separate 0.56–0.70.
+  - With BOUNCE, the opaque scalar cell state adds ≤ 0.012 bias_3.125.
+- **Learned interface response (C2).** One network per material, about 10 k parameters, two seeds.
+  - It reproduces the physical composition: bias_3.125 ≤ 3e-4 on smooth fixtures, 0.024–0.029 on the rough sphere.
+  - Every per-order group passes, through 64 orders, including prism TIR.
+  - It is lower than WL128 C3 (570–590 k parameters) on every fixture.
+- **Rendering and edits.** Actual ECRO rendering recovers the oracle improvement (R 0.999–1.005). Frozen-weight rigid
+  edits are reused (R 0.999–1.001; stale changed-region error 0.55–2.57).
+- **Contract fact.** For smooth interfaces the learned part is the energy split only. Directions and the TIR condition
+  come from the analytic kinematic prior.
+- **Opaque scope.** Optical scenes used the scalar H2 room-cell state. The WL126D opaque regression group was reproduced
+  separately.
+
+Nothing is adopted. No successor is authorised.

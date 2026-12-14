@@ -190,3 +190,38 @@ B2 lattice composition are kept as controls.
 world mapping and the external source state are updated.
 
 Results follow after the frozen run.
+
+**Result (2026-12-14 KST; protocol `mch130_v1` + Amendment 1; batch closed).** Central verdict **SUPPORTED** (V1–V12
+SUPPORTED, V13 CONDITIONALLY_SUPPORTED). The scope is four convex homogeneous fixtures (glass slab, tinted absorbing prism,
+smooth sphere, rough sphere) and two interface materials.
+
+**Interior transport.** Repeated composition of the learned interface response, joined by the geometry-only chord
+coupling, matches the physical composition for every interior family:
+- prism TRT / TRkT ≤ 2.7e-4;
+- prism total-internal-reflection (TIR) share 0.69 with tir_rel ≤ 1.8e-5;
+- rough sphere TRT / TRkT 0.09–0.10 against a gate of 0.15;
+- per-order flux in every order group (R, k = 0..6, ≥ 7).
+
+**Comparison with WL128 C3.** The interface network (about 10 k parameters) beats the WL128 object-level response
+C3 (570–590 k parameters) on every fixture and configuration family:
+- prism TRT / TRkT: C3 0.08–0.26;
+- prism beam / TIR configurations: C3 0.05–0.24, C2 ≤ 3e-4.
+
+**BOUNCE.** The family source → opaque → dielectric → receiver is carried through the same interface, with bias against
+B4 ≤ 0.017.
+
+**Actual rendering.** C2 equals the oracle frame within ROI bias 0.004 (R 0.999–1.005). The unowned residual
+Q − N − B0 and the object's own camera appearance are shared by every arm.
+
+**Rigid edits.** Edits with frozen weights reuse the interface networks and the object-local chord unchanged:
+- changed-region error 1e-6–0.012 (FIX);
+- stale error 0.55–2.57;
+- moved-scene R 0.999–1.001.
+
+**Not tested.**
+- Non-convex, nested or multi-medium domains.
+- Spatially varying interfaces.
+- Learned smooth directions: smooth directions are analytic in this contract.
+- BMW27 Glass, which stays downstream and is not authorised.
+
+Nothing is adopted. No successor is authorised.
