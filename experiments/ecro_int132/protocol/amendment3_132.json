@@ -1,0 +1,57 @@
+{
+ "amendment": "WL132 Amendment 3 — Conditional Balance MIS Learnability Fallback (append-only; protocol int132_v1 frozen at 67bc609e, Amendment 2 at 47ea0efb)",
+ "date": "2026-12-15",
+ "source": "owner brief pasted 2026-12-15 ('WL132 — Conditional Amendment: Balance MIS Learnability Fallback'); verbatim copy: docs/plans/wl132_integration/AMENDMENT3_MIS_FALLBACK_BRIEF.md",
+ "frozen_before": "any WL132 training step: the LabServer69 training chain had not started (data transfer pending) when this file was committed",
+ "class": "conditional fallback inside WL132 (not a new batch); the primary NEE chain, its rules, stop rules and verdicts are unchanged and stay separate",
+ "active_jobs": "not interrupted or modified (chain132_local2.sh / xfer132.sh / chain132_69.sh unchanged)",
+
+ "eligibility": {
+  "LR3": {"label_if_triggered": "MIS_FALLBACK_INELIGIBLE",
+          "evidence": "LR3 training items are WL114A / WL102 items lit by white POINT lights in free space (experiments/ecro_lr3_114a/gen114a.py docstring; protocol132.json stages.C.data.train '128 items x 4 point lights'). Delta-only emitters: no BSDF-hit technique can sample them, so Balance MIS reduces to NEE; no area-light replacement is made."},
+  "D01": {"label": "ELIGIBLE IN PRINCIPLE (opaque-only training estimand only)",
+          "evidence": "D01 lights are spheres of radius R_LIGHT = 0.15 m with uniform radiance (experiments/ecro_d01/common_d01.py light(), R_LIGHT; scene128 'spherical emitter radius 0.15'): non-delta, so NEE and BSDF-sampled emitter hits are complementary. The WL132 D01 training targets use the ORIGINAL ECRO rules (d01_132.py docstring: NEE weight 1 at every non-delta front-facing vertex, opaque shadow rays, no emission at hits, optical-domain termination under plan 7.3). An MIS adapter is restricted to this opaque-only estimand; the optical subsystem, its event ownership and LearnK are untouched; no dielectric MIS.",
+          "final_check_if_triggered": "the adapter passes the estimator qualification Q below; otherwise MIS_ESTIMATOR_UNQUALIFIED (or MIS_FALLBACK_INELIGIBLE if the opaque-only MIS estimand cannot be defined consistently with the ownership rule)"},
+  "BMW27": {"label": "decided only if Stage F opens (V12 in {SUPPORTED, CONDITIONALLY_SUPPORTED}) and its own Stage F amendment freezes the workload",
+            "rule": "if the Stage F workload is delta-only and an eligible Stage F arm collapses, the authenticated WL127 area-light panel fixture may run as a SEPARATE conditional diagnostic with a matched integrated NEE / MIS comparison on that same fixture (never attributed to MIS against the point-light workload); its implementation is frozen and committed before it runs. No full-scale BMW27 training, no BMW27 Glass."}
+ },
+
+ "activation": {
+  "trigger": "an ELIGIBLE original training arm ends with the existing WL132 dead-output stop: training.json status 'STOP_DEAD_1000' (train132 dead rule, cfg stop_dead 1000: the WL127A-family dead classification, prediction / target collapse sustained for 1,000 steps). Checked from training.json of every D01 arm (D3 / D3S, seeds 13211 / 13212) after the LabServer69 group finishes.",
+  "not_triggers": "ordinary quality deficits, representation limits, failed optical witnesses, OOM, invalid data, implementation errors, STOP_NONFINITE_* (diagnosed under their own contracts); an LR3 dead stop is reported as MIS_FALLBACK_INELIGIBLE (point lights)",
+  "primary_stop_rule": "unchanged: the collapsed NEE arm stays stopped; its evidence is preserved; no continued training of a dead model",
+  "if_not_triggered": "report NOT_TRIGGERED; no MIS code is written or run"
+ },
+
+ "fallback_execution_if_triggered": {
+  "implementation": "a D01 MIS target adapter (new file, e.g. experiments/ecro_int132/mis_d01_132.py) reusing the balance-heuristic mechanism of tracer_d01's Q estimator / WL118J (NEE at non-delta vertices + BSDF-sampled emitter hits, balance weights with both pdfs in solid-angle measure), restricted to the opaque-only estimand and the original ECRO front-side rules, so that its expectation equals the NEE-only target's. f2, fh, fhF and the pointwise sidecar samples (complete MIS-weighted value of the f2 estimand at the same (x, w) coordinates, valid masks, terminal-event accounting) come from the same MIS samples. Same configurations, geometry, lights, relations (sample_config indices, train 0:128, val 0:16), same spp 64 / side-spp 16 (train) and 2 x 128 halves (val). Output root results/int132/mis_fallback/ (never the primary tree). Implementation + tests (MIS weights sum to 1 per technique pair, ownership / optical termination, scalar-pointwise consistency, provenance, NEE path unchanged bitwise) frozen and committed BEFORE target generation.",
+  "estimator_qualification_Q": {
+   "reference": "independent NEE-only targets of the same estimand at 1,024 spp (val configurations, seeds disjoint from training)",
+   "Q1_tables": "per (item, light, patch, bin, channel) cells with both standard errors > 0: z = (MIS - REF) / sqrt(se_MIS^2 + se_REF^2), separately for f2 and fhF: QUALIFIED iff |mean z| <= 0.1 and SD(z) in [0.9, 1.1] and the total ratio sum MIS / sum REF within 3 SE of 1",
+   "Q2_sidecar": "sidecar sample mean per (patch, bin) vs the MIS f2 table of the same item: the same z rule (|mean z| <= 0.1, SD in [0.9, 1.1])",
+   "failure": "MIS_ESTIMATOR_UNQUALIFIED; reference precision too low to decide is also UNQUALIFIED (no relaxation)",
+   "reported": "per-cell variance ratio NEE / MIS, independent-replica disagreement, top-0.1 % sample share (tail concentration), single-flight vs global precision, generation cost"
+  },
+  "arms": {"A": "integrated scalar + NEE = primary D3S (reused, same contract)", "B": "integrated H2 + NEE = primary D3 (reused)",
+           "C": "integrated scalar + Balance MIS: train132 --arm scalar, fresh init, seeds 13211 and 13212", "D": "integrated H2 + Balance MIS: train132 --arm h2, fresh init, seeds 13211 and 13212",
+           "config": "identical to the primary D01 runs (VDEN, depth F, 24,000 steps, val / ckpt every 1,000, stop_dead 1,000, per-item relations, item order / init from the same seeds, full LR schedule); placement LabServer69 (Amendment 2); no resume from a collapsed NEE checkpoint"},
+  "learnability_rule_per_MIS_arm_and_seed": {
+   "L1": "completes 24,000 steps without dead or nonfinite stop",
+   "L2": "final validation whole rel L1 < 0.99 and prediction / target in [0.5, 2] (val = MIS val targets; NEE val targets reported alongside)",
+   "L3": "improvement over zero output beyond noise: mean over the 16 val items of (1 - item whole rel L1) > 3 x its standard error",
+   "reported_not_gating": "VE of H2 vs matched scalar (held-out pointwise, paired bootstrap as Stage C), OWN terms, deviation loss, head / trunk / head_phi gradients, phi statistics, scale over training, WL127A-family output-scale diagnostic if the independent predictor qualifies, independent-denominator analysis offline only"
+  },
+  "labels": {
+   "MIS_LEARNING_COLLAPSED": "an MIS arm ends with the dead stop on both seeds",
+   "MIS_NONCOLLAPSE_BUT_NOT_LEARNABLE": "L1 holds but L2 or L3 fails on both seeds",
+   "MIS_LEARNABILITY_QUALIFIED": "L1-L3 hold on both seeds",
+   "MIS_RESULT_INCONCLUSIVE": "seeds disagree, or independent evaluation cannot separate learning from target noise",
+   "per_representation": "labels are given separately for C (scalar) and D (H2); an H2 / scalar difference is reported as an observed interaction only"
+  },
+  "continuation": "if D (H2 + MIS) is MIS_LEARNABILITY_QUALIFIED, the Stage D frame / witness evaluation may additionally be run with it, labelled 'MIS-qualified candidate (Amendment 3)'; primary verdicts V7-V9 / central stay those of the primary NEE arms; no other gate is bypassed; Stage F still requires the Stage C prerequisite.",
+  "stop": "estimator unqualified; scalar / pointwise contracts incompatible; dead or nonfinite stop; insufficient independent evaluation; anything requiring an objective, representation or optical change. No new seeds, higher target spp, loss-weight or architecture changes to rescue a failed fallback."
+ },
+
+ "do_not": ["tune OWN denominator / floor, deviation weight, capacity, LR, optimiser, basis, relation", "PRD, independent-denominator training, gradient / target clipping, robust losses", "dielectric MIS or any change to the optical subsystem", "replace point lights with area lights", "declare Balance MIS a production estimator"],
+ "reporting": "worklog 132 records activation (NOT_TRIGGERED / trigger arm + evidence), eligibility, the frozen revision, every arm (completed / stopped / ineligible / NOT_RUN), primary verdicts and the separate amendment verdict; final report sections Implementation Fact / Measurement / Observation / Interpretation / Unresolved Question / Architecture Verdict / Reproducibility."
+}

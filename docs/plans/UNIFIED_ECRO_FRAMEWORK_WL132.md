@@ -452,6 +452,26 @@ Transport renderer ─► RAW radiance (E1, E2, HIGH; EMIT and tagged components
 - Global torch state set at import (memory fraction, deterministic flags) is set once by `env132` after all imports and recorded.
 - Historical regression suites run as subprocesses in their own stacks with their frozen tolerances.
 
+### 9.1 Execution amendments (append-only; frozen detail in the protocol folder)
+
+- **Amendment 2 (2026-12-15, `protocol/amendment2_132.json`).** LR3 training on the real relation needs about 22 GB (H2) and
+  12 GB (scalar). That does not fit the RTX 5080. All Stage C / D training runs on LabServer69 (RTX 3090 24 GB, torch 2.8)
+  from a staged copy. Data generation and evaluation stay local. Data and checkpoints move between machines with sha256
+  verification. Only placement, memory caps and scheduling change.
+- **Amendment 3 (2026-12-15, `protocol/amendment3_132.json`): conditional Balance MIS learnability fallback.**
+  - Trigger: an eligible original training arm ends with the existing dead-output stop. Without that trigger nothing runs,
+    and the outcome is NOT_TRIGGERED.
+  - LR3 is ineligible because its lights are point lights (delta-only).
+  - D01 (spherical area lights) is eligible only for the opaque-only training estimand. The optical subsystem is not
+    changed, and no dielectric MIS is added.
+  - BMW27 is decided only if Stage F opens.
+  - If the fallback is triggered:
+    - Separately provenanced MIS targets are made for f2, fh / fhF and the pointwise sidecar, all from the same MIS samples.
+    - The estimator is qualified against an independent NEE reference before any training.
+    - Fresh matched scalar and H2 arms are trained on the same seeds and schedule.
+    - Learnability is judged by a frozen rule, and avoiding collapse alone is not sufficient.
+  - Amendment verdicts stay separate from the primary NEE verdicts.
+
 ## 10. Comparison arms and stages (summary; frozen detail in the protocol)
 
 - **Stage B** (native preservation): the historical native frame (`rt117_lr3` B1, VDEN_F_10202, stored relation) against the
