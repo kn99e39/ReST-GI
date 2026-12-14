@@ -1,23 +1,32 @@
 #!/usr/bin/env bash
 # WL131 primary chain on LabServer69 (protocol gr131_v1). One detached chain; every stage skips an existing output, so a rerun
 # resumes. Holds the TransGI admission lock for its duration (WL129A convention: running TransGI jobs continue, new ones wait).
-# Launch: setsid nohup bash chain131.sh > logs/chain131.out 2>&1 < /dev/null &
+# Launch: setsid nohup bash chain131.sh > logs/chain131A1.out 2>&1 < /dev/null &
 set -Euo pipefail
-w="$HOME/rest_gr131"; src="$w/repo/experiments/ecro_gr131"; P="$w/results/primary"
+# Amendment 1 (2026-12-14): rerun from the amendment deployment repoA1 into results/primaryA1; the stopped v1 run
+# (repo, results/primary, its logs copied to results/primary/logs_stopped_v1) is preserved. Stages, scripts, arguments, gates unchanged.
+w="$HOME/rest_gr131"; src="$w/repoA1/experiments/ecro_gr131"; P="$w/results/primaryA1"
 cd "$w"; mkdir -p logs "$P"/{complete,contract,b1,wl126,h2sub,life,csa}
-st="$w/logs/chain131.status"
+st="$w/logs/chain131A1.status"
 exec {LK}>/tmp/transgi_admit.lock
 echo "WAITING_LOCK $$ $(date -u +%FT%TZ)" > "$st"
 flock "$LK"
 echo "RUNNING $$ $(date -u +%FT%TZ)" > "$st"
-nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv -l 30 > logs/chain131_gpu.csv 2>/dev/null &
+nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv -l 30 > logs/chain131A1_gpu.csv 2>/dev/null &
 smi=$!
-trap 'kill $smi 2>/dev/null' EXIT
+release_window() {  # never leave TransGI paused: if the window was requested and not released, release it on any exit
+  if [ -e "$w/logs/WL131_UNCONTENDED_REQUEST" ] && [ ! -e "$w/logs/WL131_UNCONTENDED_DONE" ]; then
+    echo "DONE $(date -u +%FT%TZ) WL131 chain exited before the B1 timing stages completed; the GPU may be used again" > "$w/logs/WL131_UNCONTENDED_DONE"
+    rm -f "$w/logs/WL131_UNCONTENDED_REQUEST"; echo "UNCONTENDED_WINDOW_RELEASED_ON_EXIT $(date -u +%FT%TZ)" >> "$st"
+  fi
+}
+trap 'kill $smi 2>/dev/null; kill ${wapps:-0} 2>/dev/null; release_window' EXIT
+trap 'exit 143' TERM INT HUP
 SEEDS="1310001 1310002 1310003 1310004 1310005 1310006 1310007 1310008"
 CSEEDS=$(seq 1319001 1319032 | tr '\n' ' ')
 stage() {  # stage NAME OUTPUT SCRIPT ARGS...
   local name=$1 out=$2; shift 2
-  if [ -e "$out" ]; then echo "skip $name ($out exists)" >> logs/chain131.out; return 0; fi
+  if [ -e "$out" ]; then echo "skip $name ($out exists)" >> logs/chain131A1.out; return 0; fi
   echo "STAGE $name $(date -u +%FT%TZ)" >> "$st"
   bash "$src/run131.sh" "$name" "$@" || true
   echo "  $name -> $(cat "$w/logs/$name.status")" >> "$st"
@@ -32,8 +41,33 @@ for c in H1 lr3 bmw; do stage "contract_$c" "$P/contract/contract_$c.json" contr
 if ! (cd "$src" && "$HOME/NeuralShaderDemo/external/8dna26/.venv/bin/python" gate131.py contract "$P/contract" > "$w/logs/gate_contract.json"); then
   echo "STOPPED gate contract $(date -u +%FT%TZ)" >> "$st"; exit 0; fi
 # 3. GR-H1 / H2 / H5 on B1-Q (equal budget + ladder)
+# Amendment 1 execution condition (owner 2026-12-14): the B1 stages carry the GR-H5 times, so they run in an uncontended
+# window. The chain posts logs/WL131_UNCONTENDED_REQUEST (TransGI was asked to pause its GPU work when it appears), waits
+# until the GPU is idle (utilisation <= 5 % on 4 samples 15 s apart while this chain itself is idle), records the other
+# compute processes during the window, and posts logs/WL131_UNCONTENDED_DONE afterwards. Results do not depend on it.
+if [ ! -e "$P/b1/DONE_window" ]; then
+  echo "REQUEST $(date -u +%FT%TZ) WL131 B1 timing stages need the LabServer69 GPU uncontended" > "$w/logs/WL131_UNCONTENDED_REQUEST"
+  rm -f "$w/logs/WL131_UNCONTENDED_DONE"
+  echo "WAITING_UNCONTENDED $(date -u +%FT%TZ)" >> "$st"
+  idle=0
+  while [ $idle -lt 4 ]; do
+    u=$(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits | head -1 | tr -d ' ')
+    if [ "${u:-100}" -le 5 ]; then idle=$((idle+1)); else idle=0; fi
+    sleep 15
+  done
+  echo "UNCONTENDED_WINDOW_START $(date -u +%FT%TZ)" >> "$st"
+  ( while :; do echo "$(date -u +%FT%TZ) $(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader | tr '\n' ';')"; sleep 60; done ) > "$w/logs/chain131A1_window_apps.log" 2>&1 &
+  wapps=$!
+fi
 for c in H1 H2 H3 R1 lr3 bmw; do stage "b1_$c" "$P/b1/b1_$c.json" run_b1_131.py "$c" "$P/b1" --seeds $SEEDS --n-eval 1024 \
   --kappa-dense 512 --budgets 512 256 128 --cap 1024 --table-seed 131410 --dense-seed 131710 --eval-seed 131600 --tmax 64; done
+if [ ! -e "$P/b1/DONE_window" ]; then
+  kill "${wapps:-0}" 2>/dev/null || true
+  touch "$P/b1/DONE_window"
+  echo "UNCONTENDED_WINDOW_END $(date -u +%FT%TZ)" >> "$st"
+  echo "DONE $(date -u +%FT%TZ) WL131 B1 timing stages finished; the GPU may be used again" > "$w/logs/WL131_UNCONTENDED_DONE"
+  rm -f "$w/logs/WL131_UNCONTENDED_REQUEST"
+fi
 # 4. GR-H1 / H2 / H5 on the WL126 fixtures (E2 dense requalified with 144 banks)
 stage wl126_N5 "$P/wl126/wl126_N5.json" run126_131.py N5 "$P/wl126" --seeds $SEEDS --dense-total 64
 stage wl126_N7 "$P/wl126/wl126_N7.json" run126_131.py N7 "$P/wl126" --seeds $SEEDS --dense-total 64

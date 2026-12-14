@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # WL131 detached runner on LabServer69: run131.sh NAME SCRIPT [ARGS...] -> logs/NAME.log, logs/NAME.status
 set -Eeuo pipefail
-w="$HOME/rest_gr131"; src="$w/repo/experiments/ecro_gr131"
+w="$HOME/rest_gr131"; src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # Amendment 1: the deployment this runner lives in
 name=$1; shift
 export PYTHONUNBUFFERED=1 RT117_MI_DIR="$HOME/rest_dyn101/external/mi_3.8.0"
 export LD_LIBRARY_PATH="$HOME/toolchains/xb69_gcc11/lib:${LD_LIBRARY_PATH:-}"

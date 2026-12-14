@@ -1,0 +1,87 @@
+{
+  "amendment": "WL131 Amendment 1",
+  "protocol": "gr131_v1",
+  "date": "2026-12-14",
+  "approval": "owner instruction 2026-12-14 after the frozen C6 gate stopped the primary chain: do not terminate WL131, do not exclude the 69 records from C6, preserve the original failure; identify the root cause, audit the endpoint-address invariant over the whole bank, implement a minimal physically justified correction as an isolated candidate if B1-Q must change, qualify it by focused regression tests, record this amendment, freeze and commit it before rerunning the affected stages, rerun them and the original C6 gate unweakened; resume the chain if C6 passes, otherwise stop and report the blocker",
+  "class": "correction of an upstream addressing defect in the B1-Q native relation that the frozen protocol consumes (carrier / relation addressing, not the tested discovery or quadrature mechanisms); no hypothesis, arm, discovery rule, quadrature policy, budget, seed, precision, metric, split, threshold or acceptance rule changed; C6 unchanged (0 uncovered native hit rays required). Item 2 (owner-approved the same day): definition of the lifecycle's persistent ray trace (undefined miss-ray bin -> sentinel; the BVH-dependent flags bit 1 -> separate diagnostic field); bitwise equality of every semantically meaningful persistent field unchanged",
+  "original_failure_preserved": {
+    "run_root": "LabServer69:~/rest_gr131/results/primary (outputs, deploy_manifest.txt) and its logs, copied to results/primary/logs_stopped_v1 before the rerun; nothing in that folder is modified or deleted",
+    "gate": "STOPPED gate complete 2026-12-14T03:12:20Z: complete_b1_lr3.json C6 uncovered 69 (67 not under any record subtree); every other completeness output passed (H1, H2, H3, bmw, R1: 0 uncovered; WL86 N5 / N7 / E2_T0 / E2_T1: 0 uncovered)",
+    "frozen_deployment": "LabServer69:~/rest_gr131/repo (git archive of d3b5fbba); the qualification ran from that folder with amended envb1_131.py / lifecycle131.py and added scripts; afterwards every file was restored to its frozen sha256 (deploy_manifest.txt, 20 files OK) and the added scripts moved to results/diag/qual_scripts_in_v1_repo"
+  },
+  "diagnosis": {
+    "files": "experiments/ecro_gr131/diagc6_131.py, diagc6b_131.py, diagc6c_131.py (read-only diagnostics; outputs results/gr131/diag/, not evidence for any hypothesis)",
+    "the_69_rays": "all in lr3 object 7 (68 receiver and hit in object 7, 1 receiver in object 4), every one a coincident-surface tie (flags 9 = coincident + tie, or 11 = + canonical primitive differs), historical hit on the back side; the record end point lies inside the historical hit patch (box distance <= 3e-8 m) but 1.7 - 18 cm outside the B1-Q addressed patch; 67 rejected by the receiver-plane cull (addressed patch 0 - 1.6 cm below the receiver plane), 2 by the direction footprint",
+    "first_inconsistent_stage": "canonical end-point reconstruction feeding the B1 cell lookup. All 69 canonical surfaces are a +z face (class 5) at object-frame z = 0.0, a 25 cm cell boundary. The historical path looks up the renderer's hit point, which is exactly on the plane (z = 0.0, cell 0, correct patch). The CSA path looks up o + w t_c in float32 (t_c = float64 plane distance), z = -2.98e-8 (|x_hist - x_canon| <= 2.7e-7 m): the floor gives cell -1, which holds a key of the same object and face class (another +z surface of object 7 1.7 - 18 cm lower), and the lookup returns that surface's patch (the fallback 0, -1, +1 along the class axis is only reached when the cell has no key). Candidate test, canonical choice, t_c, side and object transform are consistent (side swap changes no address; the canonical choice equals the reported primitive in 50 / 69)",
+    "general_or_adapter": "general B1-Q (WL129A b1q129a.CtxQ.state_rays_q, CSA address): the WL131 adapter relation_q is a verbatim copy and equals CtxQ.state_rays_q record for record on every B1-Q case (C2). Whole-bank audit at T0 (every patch x 512 native rays): historical address 0 ownership failures in all six cases; B1-Q address fails only in lr3: 599 of 21,366 canonical-address hits (bmw 93,720, R1 20,418 canonical-address hits, H1 / H2 / H3 none: 0 failures). Only 69 of the 599 fall outside every discovery record; the other 530 carry a wrong address that discovery happens to cover",
+    "historical_evidence": "WL129A results and verdicts are unchanged. Its checks (piece-vertex correspondence to the posed triangles, explicit-lookup vs historical-lookup vs CPU agreement at the renderer's hit point, CSA CPU vs GPU reference) did not test whether the reconstructed canonical end point is owned by the addressed patch; the defect lies outside what they covered"
+  },
+  "correction": {
+    "candidate": "B1-QP: experiments/ecro_gr131/b1qp131.py, class CtxQP(b1q129a.CtxQ); b1q129a.py is not modified",
+    "rule": "on a canonical address only (CtxQ._lookup is called only there), the addressed patch is the owner of the B1 piece cut from the canonical primitive, on the canonical side, that contains the canonical end point: the piece with the smallest float64 point-triangle distance to the object-frame end point, equal distances to the smaller patch id; no piece on that side -> -1 (as KBACK = -1)",
+    "physical_justification": "a B1 patch is the union of the pieces of its (object, face class, 25 cm cell, side); the cell hash is an approximation of piece ownership that is exact away from cell boundaries; the correction evaluates the ownership itself instead of the quantised position",
+    "unchanged": "historical path (patch_of), candidate set, canonical choice, t_c and end point, side, flags, bin rule, every non-canonical record, patch bounds, tolerances (EPS_X), records, C2 / C6 definitions",
+    "wiring": "envb1_131.build(case, addressing='QP') is the default for every WL131 B1-Q process; 'Q' builds the unchanged CtxQ (comparisons only)"
+  },
+  "qualification": {
+    "script": "experiments/ecro_gr131/qualp131.py (+ lifecycle131.py regression), outputs LabServer69:~/rest_gr131/results/qualA1, local mirror results/gr131/qualA1",
+    "tests": [
+      "ownership of every hit address (primitive correspondence, end point within 1e-5 m of an owned piece by an independent float64 point-triangle distance, side identity, object / material identity) for B1-QP, B1-Q and the historical path, whole bank, at T0 and at every step pose of every lifecycle edit",
+      "minimality: B1-QP differs from B1-Q only in the canonical address, exactly on the rays whose B1-Q address fails ownership; every other traced field equal",
+      "C2: relation_q = CtxQP.state_rays_q record for record at T0",
+      "lifecycle with B1-QP (seed 1319901, not a primary seed): selective state = fresh rebuild bitwise at every step, T0 repeat, return to T0",
+      "unit tests of the point-triangle distance (two independent implementations bitwise equal on 2e5 random cases, bounded by plane offset and nearest vertex, never above a dense brute-force minimum)"
+    ],
+    "results": {
+      "ownership": "B1-QP: 0 ownership failures (no piece, off piece > 1e-5 m, side, object) on all six cases (H1, H2, H3, R1, bmw, lr3) at T0 and at every step pose of every lifecycle edit (38 poses); historical path 0; B1-Q 599 at T0 in lr3 only (results/gr131/qualA1/qual_*.json)",
+      "minimality": "B1-QP differs from B1-Q in exactly 5,982 address records over all poses, every one a B1-Q ownership failure (changed_but_Q_owned 0, Q_failed_not_changed 0), lr3 only; no other traced field differs",
+      "C2": "relation_q = CtxQP.state_rays_q record for record: H1 673,792; H2 722,944; H3 724,992; R1 1,861,632; bmw 10,179,584; lr3 4,122,112 rays",
+      "distance_unit_tests": "two independent point-triangle distance implementations bitwise equal on 2e5 random cases; never above a dense brute-force minimum; bounded by plane offset and nearest vertex",
+      "lifecycle_raw": "with the raw trace fields (frozen lifecycle131.py), H1 / H2 / H3 / R1 / lr3 cushion_translate exact at every step; lr3 vase_rotate step 0, lr3 sofa_consecutive steps 1 - 3 and bmw wheel_lift steps 0 - 1 differ in the miss-ray hbin and flags bit 1 only, with identical counts under the unchanged B1-Q (control): pre-existing, not introduced by B1-QP; handled by item 2 (owner decision)"
+    }
+  },
+  "item_2_persistent_relation_state": {
+    "approval": "owner instruction 2026-12-14 (after the qualification found pre-existing lifecycle mismatches identical under B1-Q and B1-QP): extend Amendment 1 to separate semantic relation state from undefined fields and execution-dependent diagnostics; verify first that the miss-ray hbin is unused by every downstream consumer (incl. invalidation and functional coupling) and that flags bit 1 is diagnostic-only; preserve every flag affecting physical semantics or conservative invalidation (residual); canonicalise the miss-ray hbin to a documented sentinel; move bit 1 outside the persistent relation state and keep it as separate diagnostic evidence; keep the original raw-record mismatch as historical evidence; report raw diagnostic differences and canonical persistent-state equality separately; do not relax bitwise equality for any semantically meaningful persistent field; requalify, freeze, commit, resume",
+    "finding": {
+      "evidence": "qualification lifecycle (seed 1319901, not a primary seed): results/gr131/qualA1/life (B1-QP), life_Q (B1-Q control, lr3 vase_rotate + sofa_consecutive), diag/diaglife_lr3.json (diaglife_131.py ray dump); identical mismatch counts under B1-Q and B1-QP, so they pre-exist the address correction",
+      "miss_ray_hbin": "lr3 vase_rotate step 0: hbin differs on r3 1,082,002 / p1 556,149 / p2 556,646 rays, every one with hit = -1 (no patch hit); selective = stored T0 value, fresh = current. adapt131._csa_receiver (verbatim B1-Q) bins every ray in the frame of patch max(ph_q, 0), so a ray without a patch hit is binned in patch 0's frame; patch 0 belongs to the vase (the mover), so the value follows the vase pose. hit, t, segment, flags of these rays are equal",
+      "flags_bit1": "lr3 vase_rotate step 0 (794 / 423 / 507), lr3 sofa_consecutive steps 1 - 3 (r3 348 / 343 / 17, p1 192 / 189 / 4, p2 218 / 217 / 5), bmw wheel_lift steps 0 - 1 (r3 0 - 1, p1 3, p2 1): only bit 1 differs (values 9 <-> 11), on coincident ties of lr3 objects 7 / 8 away from the mover; bit 1 = 'CSA canonical primitive != the primitive Mitsuba reported', and the reported primitive among coincident triangles changes when the scene BVH is rebuilt at a new pose; canonical hit, t and end point are unchanged; bits 0 / 2 / 3 never differ",
+      "consumers_verified": "hbin is read only where hit >= 0: eval_b1_131.e1_and_keys and DenseB1.keyed (ok = hit >= 0), lifecycle131 change accounting and changed_vs (hn >= 0 / ha >= 0), C2 (devb1_131 bin_equal_on_hits), csa131 (bin change counted on rays hit on both sides); the WL131 invalidation rule reads hit, segment and flags bit 2 only; R4 planning (gr131.r4_pass2 / r4_plan) reads hit and t only; the functional coupling (h2sub131, H2 consumer) traces WL126D banks through render126d.trace_bank / adapt131.trace86 and does not use the B1-Q relation. Flags bit 1 is read only by csa131 (canon_differs statistic on raw traces) and by the C2 raw-statement authentication (relation_q vs CtxQ.state_rays_q, raw), never by E1, R4 planning or invalidation"
+    },
+    "change": {
+      "file": "experiments/ecro_gr131/lifecycle131.py (canonical_trace, MISS_HBIN, STATE_FLAG_MASK, DIAG_FIELDS; compare() / state_hash)",
+      "persistent_ray_trace": "hit; hbin with the sentinel MISS_HBIN = 255 exactly where hit < 0 (miss or one-sided back hit; bins on hits are 0 - 63, unchanged); t; flags with bits 0 (coincident), 2 (residual, drives invalidation), 3 (tie); segment",
+      "diagnostic_fields": "raw_hbin (the raw B1-Q bin of every ray) and diag_bit1 (raw flags bit 1), stored per ray next to the persistent fields, carried by the selective update and retraced with them exactly as before; compared and reported separately as compare()['raw_diagnostic'] (counts per part, raw_hbin split on misses / hits); excluded from 'exact' and from state_hash",
+      "unchanged": "B1-Q / B1-QP relation statements (relation_q, CtxQP), C2 (raw statement vs CtxQ.state_rays_q, including flags), CSA statistics (raw traces), E1, R4, invalidation rule, the bitwise equality of every persistent field (records, c, counts, ndef, techniques, ray ids / offsets / weights, hit, hbin on hits, t, flags bits 0 / 2 / 3, segment), every hypothesis, mapping, threshold, budget and seed",
+      "analysis": "analyze131.py GR-H4 adds the per-step raw_diagnostic counts to its report (descriptive); the verdict mapping is unchanged and reads the persistent-state 'exact'"
+    },
+    "historical_raw_mismatch_preserved": "results/gr131/qualA1/life, life_Q, diag/diaglife_lr3.json (and the same files on LabServer69 under ~/rest_gr131/results) are kept unchanged as the record of the raw-field mismatch",
+    "qualification": "experiments/ecro_gr131/qualcanon131.py (P1 sentinel iff hit < 0, P2 hit bins unchanged, P3 flags = raw without bit 1 and bits 0 / 2 / 3 identical, P4 diagnostic fields = raw, P5 hit / t / segment = raw, P6 compare() flags a one-ray change of every persistent field and only reports diagnostic changes) on all six cases at T0, and the lifecycle of all six cases (seed 1319901) with the canonical state: outputs results/qualA1/canon, results/qualA1/life_A1b",
+    "results": {
+      "canonical_representation": "qualcanon131.py P1 - P6 all pass on all six cases at T0 (results/gr131/qualA1/canon/canon_*.json): sentinel exactly on hit < 0 rays (e.g. lr3 r3 1,466,665 of 4,122,112; bmw r3 2,889,677 of 10,179,584), hit bins, hit, t, segment and flags bits 0 / 2 / 3 equal to the raw trace, diagnostic fields equal to the raw values; compare() flags a one-ray change of hit, hbin on a hit, t, flags bit 0 / 2 / 3 and segment, and reports a change of raw_hbin / diag_bit1 only in raw_diagnostic",
+      "lifecycle": "seed 1319901, 24 steps over 9 edits (H1 stool_translate 3, H2 block_near_contact 2, H3 blocker_occlusion 3, R1 mover_sequence 4, bmw wheel_lift 3, lr3 cushion_translate 3, sofa_consecutive 4, vase_rotate 2): persistent state selective = fresh bitwise at every step, T0 repeat equal in all six cases, return to T0 exact at every identity pose (incl. lr3 sofa_consecutive step 3, which differed in raw flags bit 1) (results/gr131/qualA1/life_A1b)",
+      "raw_diagnostic_reported_separately": "raw_hbin on misses: lr3 vase_rotate step 0 r3 1,082,002 / p1 556,149 / p2 556,646, elsewhere 0; raw_hbin on hits: 0 at every step; diag_bit1: lr3 vase_rotate step 0 794 / 423 / 507, sofa_consecutive steps 1 - 3 r3 348 / 343 / 17, p1 192 / 189 / 4, p2 218 / 217 / 5, bmw wheel_lift step 0 0 / 3 / 1, step 1 1 / 3 / 1; elsewhere 0 - equal to the earlier raw mismatch counts",
+      "historical_raw_files_sha256_prefix": {
+        "qualA1/life/life_lr3_vase_rotate.json": "d3e50e8fc1a7d9eb",
+        "qualA1/life/life_lr3_sofa_consecutive.json": "3780aa90d0477597",
+        "qualA1/life/life_bmw_wheel_lift.json": "73828ec3337a89e6",
+        "qualA1/life_Q/life_lr3_vase_rotate.json": "be1aab573dece43d",
+        "qualA1/life_Q/life_lr3_sofa_consecutive.json": "c5c409ed6cf48044",
+        "diag/diaglife_lr3.json": "67d3f55bbf7f0fa4"
+      },
+      "execution": "LabServer69, logs/qualA1b.sh (detached, admission lock), 2026-12-14 05:25 - 06:12Z; qualification ran from the v1 deployment folder with the amended files, which were restored to the frozen deployment afterwards (sha256 checked against results/primary/deploy_manifest.txt; qualification-only scripts moved to results/diag/qual_scripts_in_v1_repo)"
+    }
+  },
+  "affected_evidence_and_rerun": {
+    "affected": "every B1-Q stage: complete_b1_* (C2 / C6), contract_* (B1-Q cases), b1_* arms (R0, R1_SA, R1_A, R3, R4, dense), life_* (also item 2), csa_* (B1-Q vs historical becomes B1-QP vs historical)",
+    "not_affected": "WL86-lineage stages (complete_wl126_*, wl126_*, h2sub): no B1-Q addressing; rerun anyway for one consistent run root",
+    "rerun": "the unchanged chain131.sh stages in order with the original gates, into a new run root results/primaryA1 from a fresh deployment repoA1 (git archive of the amendment commit); same seeds, budgets, arguments; the original C6 gate decides before any later stage",
+    "analysis": "analyze131.py / figs131.py / package131.py read results/primaryA1; the original stopped run is reported alongside as the historical C6 failure"
+  },
+  "execution_condition_uncontended_window": {
+    "approval": "owner instruction 2026-12-14: before the economics comparison, ask TransGI to pause",
+    "scope": "the six B1 stages (run_b1_131), which carry every time used by GR-H5 (trace, allocation incl. pilot, discovery, hierarchy)",
+    "mechanism": "chain131.sh posts logs/WL131_UNCONTENDED_REQUEST, waits until GPU utilisation <= 5 % on 4 samples 15 s apart while the chain itself is idle, logs the compute processes present every 60 s during the window (logs/chain131A1_window_apps.log), posts logs/WL131_UNCONTENDED_DONE after the B1 stages; the TransGI session (transgi-reproduction-e7) was asked by cross-session message to pause its GPU work on that signal",
+    "effect": "timing only; every recorded value other than seconds is independent of it; the window start / end and the processes present are reported with GR-H5"
+  }
+}

@@ -17,6 +17,9 @@ Selective update from the stored previous state and the poses only (never a full
 Verification at every step: the selective (chained) state equals a fresh rebuild at the same pose, field for field
 (bitwise). The carrier's geometry update (poses, coincidence tables by full detection) is shared by both and is not
 relation state.
+Amendment 1 item 2 (owner-approved 2026-12-14): the persistent ray trace is (hit, hbin with the sentinel MISS_HBIN where
+hit < 0, t, flags bits 0 / 2 / 3, segment); the raw miss-ray hbin and flags bit 1 are diagnostic fields, compared and reported
+separately (compare()['raw_diagnostic']). Bitwise equality of every persistent field is unchanged.
 Usage: lifecycle131.py CASE OUT_DIR [--seed S --budget 512 --tmax 64 --cap 1024 --edits ID ...]"""
 import envb1_131 as EB  # noqa: F401  (must be first)
 import argparse
@@ -37,6 +40,20 @@ FQ = None
 PAD = 0.001
 TRACE_FIELDS = ("hit", "hbin", "t", "flags", "seg")
 RAY_FIELDS = ("pid", "b", "u0", "u1", "u2", "u3", "w")
+# Amendment 1, item 2 (2026-12-14, owner-approved): the persistent relation state holds only semantically defined fields.
+#   hbin on a ray without a patch hit (hit < 0: miss or one-sided back hit) is undefined: B1-Q bins it in patch 0's frame
+#   (adapt131._csa_receiver, pu = max(ph_q, 0)), so it follows patch 0's pose; no consumer reads it (E1 / dense / C2 /
+#   CSA / lifecycle accounting read hbin only where hit >= 0). Persistent value: the documented sentinel MISS_HBIN.
+#   flags bit 1 ('CSA canonical primitive != the primitive Mitsuba reported') depends on which coincident triangle the
+#   rebuilt BVH reports; hit, t and the end point are canonical and unchanged. It is read only by the CSA statistics and
+#   the C2 raw-statement authentication (both on raw traces), never by E1, R4 planning or invalidation. It leaves the
+#   persistent state (persistent flags keep bits 0 coincident, 2 residual, 3 tie; the residual bit drives invalidation).
+# The raw values are kept per ray as diagnostic fields (DIAG_FIELDS), carried and retraced exactly like the persistent
+# fields, compared and reported separately (compare()['raw_diagnostic']), and excluded from 'exact' and state_hash.
+MISS_HBIN = 255
+STATE_FLAG_MASK = 0b1101
+DIAG_FIELDS = ("raw_hbin", "diag_bit1")
+ALL_TRACE = TRACE_FIELDS + DIAG_FIELDS
 
 
 def edits_for(case):
@@ -69,7 +86,7 @@ class Life:
     # ------------------------------------------------------------------ helpers
     def trace(self, r):
         t = self.cs.trace(r, seg=True)
-        return {k: t[k] for k in TRACE_FIELDS}
+        return canonical_trace(t)
 
     def recs_torch(self, ri, node, unres):
         d = self.dev
@@ -211,7 +228,7 @@ class Life:
                 match &= sub[k][pos] == new_r[k]
         else:
             pos = np.zeros(len(nk), np.int64); match = np.zeros(len(nk), bool)
-        for k in TRACE_FIELDS:
+        for k in ALL_TRACE:
             new[k] = sub[k][pos] if len(sub["key"]) else np.zeros((len(nk),) + prev[k].shape[1:], prev[k].dtype)
         allr = {k: np.concatenate([keep[k], new[k]]) for k in keep}
         stored = np.concatenate([np.ones(len(keep["key"]), bool), match])
@@ -226,7 +243,7 @@ class Life:
         if len(idx):
             hit_old = allr["hit"][idx].astype(np.int64); hb_old = allr["hbin"][idx].copy()
             tr = self.trace({k: allr[k][idx] for k in ("pid", "b", "u0", "u1", "u2", "u3")})
-            for k in TRACE_FIELDS:
+            for k in ALL_TRACE:
                 allr[k][idx] = tr[k]
             hn = allr["hit"][idx].astype(np.int64)
             ch = ((hit_old != hn) | ((hb_old != allr["hbin"][idx]) & (hn >= 0))) & stored[idx]
@@ -238,6 +255,15 @@ class Life:
                    retraced_frac=float(len(idx) / max(len(retr), 1)),
                    retraced_and_changed_vs_stored=int(ch.sum()), _retraced_receivers=rrecv)
         return allr, acc
+
+
+def canonical_trace(t):
+    """Amendment 1 item 2: persistent trace fields + raw diagnostic fields of one B1-Q trace (see MISS_HBIN)."""
+    hit = np.asarray(t["hit"]); hb = np.asarray(t["hbin"]); fl = np.asarray(t["flags"])
+    out = dict(hit=hit, hbin=np.where(hit < 0, np.uint8(MISS_HBIN), hb).astype(hb.dtype), t=t["t"],
+               flags=(fl & STATE_FLAG_MASK).astype(fl.dtype), seg=t["seg"],
+               raw_hbin=hb, diag_bit1=((fl >> 1) & 1).astype(np.uint8))
+    return out
 
 
 def empty_rays():
@@ -280,9 +306,18 @@ def compare(S, F):
     tfr = {k: F["tech"][k] for k in F["tech"] if k != "ri"}
     out["tech"] = {k: eq_count(tsr[k], tfr[k]) for k in tsr}
     for part in ("r3", "p1", "p2"):
-        out[part] = {k: eq_count(S[part][k], F[part][k]) for k in F[part]}
+        out[part] = {k: eq_count(S[part][k], F[part][k]) for k in F[part] if k not in DIAG_FIELDS}
     flat = [v for v in out.values() if not isinstance(v, dict)] + [x for v in out.values() if isinstance(v, dict) for x in v.values()]
     out["exact"] = bool(all(x == 0 for x in flat))
+    # Amendment 1 item 2: raw diagnostic differences, reported separately (not part of 'exact')
+    raw = {}
+    for part in ("r3", "p1", "p2"):
+        miss = F[part]["hit"] < 0
+        raw[part] = dict(raw_hbin=eq_count(S[part]["raw_hbin"], F[part]["raw_hbin"]),
+                         raw_hbin_on_miss=int((miss & (S[part]["raw_hbin"] != F[part]["raw_hbin"])).sum()),
+                         raw_hbin_on_hit=int((~miss & (S[part]["raw_hbin"] != F[part]["raw_hbin"])).sum()),
+                         diag_bit1=eq_count(S[part]["diag_bit1"], F[part]["diag_bit1"]))
+    out["raw_diagnostic"] = raw
     return out
 
 
@@ -292,7 +327,8 @@ def state_hash(S):
         h.update(np.ascontiguousarray(S[k]).tobytes())
     for part in ("r3", "p1", "p2"):
         for k in sorted(S[part]):
-            h.update(np.ascontiguousarray(S[part][k]).tobytes())
+            if k not in DIAG_FIELDS:
+                h.update(np.ascontiguousarray(S[part][k]).tobytes())
     return h.hexdigest()
 
 
@@ -326,7 +362,9 @@ def main():
     st, cs = L.cs.st, L.cs
     objs, poses0 = st["objs"], st["poses0"]
     head = dict(case=a.case, N=L.N, seed=a.seed, budget=a.budget, tmax=a.tmax, cap=a.cap, pad_m=PAD, device=EB.device(),
-                build_s=cs.t_build)
+                build_s=cs.t_build,
+                persistent_state=dict(amendment="gr131_amendment1 item 2", miss_hbin=MISS_HBIN, state_flag_mask=STATE_FLAG_MASK,
+                                      diag_fields=list(DIAG_FIELDS)))
     t0 = tic(); F0 = L.fresh(); head["T0_fresh_s"] = tic() - t0
     F0b = L.fresh()
     head["T0_repeat_equal"] = compare(F0b, F0)["exact"]

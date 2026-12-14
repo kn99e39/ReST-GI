@@ -286,7 +286,9 @@ def main():
                                changed_vs_prev={p: s["changed_vs_prev_fresh"][p]["changed"] for p in ("r3", "p1", "p2")},
                                rays={p: acc[p]["rays"] for p in ("r3", "p1", "p2")},
                                fresh_s=s["fresh_s"], selective_s=s["selective_s"], identity=s["pose_is_identity"],
-                               return_exact=s.get("return_to_T0_selective", {}).get("exact"), gpu_peak_GB=s["gpu_peak_GB"]))
+                               return_exact=s.get("return_to_T0_selective", {}).get("exact"), gpu_peak_GB=s["gpu_peak_GB"],
+                               # Amendment 1 item 2: raw diagnostic differences (not persistent state), reported separately
+                               raw_diagnostic=s["selective_vs_fresh"].get("raw_diagnostic")))
             ed[e["id"]] = st
         life["cases"][c] = dict(N=h["N"], T0_repeat_equal=h["T0_repeat_equal"], T0_rays=h["T0_rays"], edits=ed)
     life["steps"] = steps
@@ -299,7 +301,9 @@ def main():
         vv = "SUPPORTED"
     A["lifecycle"] = life
     A["verdicts"]["GR-H4"] = dict(verdict=vv, steps=steps, expected_steps=expected, all_exact=allx, return_to_T0_exact=ret_ok,
-                                  T0_repeat_equal=rep_ok)
+                                  T0_repeat_equal=rep_ok,
+                                  persistent_state="gr131_amendment1 item 2: exact = every persistent field bitwise; raw miss "
+                                                   "hbin and flags bit 1 are diagnostic fields reported per step (raw_diagnostic)")
     # CSA
     A["csa"] = {f.stem: load(f) for f in sorted((P / "csa").glob("csa_*.json"))}
     # H6 (K2 measured)

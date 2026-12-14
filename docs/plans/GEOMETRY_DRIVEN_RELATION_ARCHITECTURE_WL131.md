@@ -168,3 +168,53 @@ No approximate stale reuse. A full invalidation is reported as such, not as succ
 - The footprint includes receiver parallax: a 25 cm patch's footprint is wider than the sender's apparent size.
 - Allocation is by key density, not by radiance. Source-weighted importance is deliberately excluded (C5).
 - R4's adaptation uses only pass-1 identities and distances. It does not see radiance.
+
+## 8. Amendment 1 (2026-12-14): piece-owned canonical address (B1-QP)
+
+Added after the frozen C6 gate stopped the primary run. The sections above are unchanged; the full record is
+`experiments/ecro_gr131/protocol/gr131_amendment1.json`.
+
+- **What failed.** C6 on LR3: 69 native hit rays were outside every discovery record. The original failure is kept as
+  evidence.
+- **Cause.** The fault is in the B1-Q native relation that WL131 consumes, not in discovery. On a coincident-surface tie,
+  B1-Q looks up the canonical address at the reconstructed end point `o + w t_c` (float32). The lookup uses 25 cm cells
+  of that point.
+  - In LR3, a canonical surface lies exactly on a cell boundary (z = 0). The reconstructed point falls 3e-8 m below it,
+    in the neighbouring cell.
+  - That cell holds another surface of the same object and face class, 1.7–18 cm lower. B1-Q addresses that surface's
+    patch, which contains neither the primitive nor the end point.
+  - The historical path is unaffected, because the renderer's hit point lies exactly on the plane.
+- **Extent.** A whole-bank ownership audit found 599 failing canonical addresses at T0, all in LR3. BMW27, R1 and the
+  synthetic cases have none. 69 of the 599 are the C6 failures; the other 530 are wrong but happen to be covered by a
+  discovery record.
+- **Correction.** A canonical address is now the patch that owns the B1 piece containing the canonical end point. That
+  piece is cut from the canonical primitive, on the canonical side, and is the nearest by float64 point-triangle
+  distance; equal distances resolve to the smaller patch id. This is the ownership that the cell hash approximates.
+  - Nothing else changes: the historical address, the canonical choice, `t_c`, side, flags, bins and every
+    non-canonical record.
+  - It is implemented as the isolated subclass `b1qp131.CtxQP`. `b1q129a` and the WL129A results are unchanged.
+- **Unchanged.** C6 and every other criterion, the discovery and quadrature mechanisms, the budgets and the seeds. The
+  B1-Q stages are rerun into a new run root.
+
+### 8.1 Amendment 1, item 2 (2026-12-14): persistent relation state of the lifecycle
+
+- **Finding.** The B1-QP qualification found lifecycle (C8) mismatches between the selective state and the fresh rebuild
+  in LR3 and BMW27. They are identical under the unchanged B1-Q, so the address correction did not cause them. They sit in
+  two fields only; hit, t, segment, records and counts are equal.
+  - **Miss-ray bin.** B1-Q bins every ray in the frame of patch `max(hit, 0)`, so a ray without a patch hit is binned in
+    patch 0's frame. In LR3 patch 0 belongs to the vase, so after a vase rotation the stored value of every miss differs
+    from a fresh one. No consumer reads a bin where hit < 0.
+  - **Flags bit 1** ("canonical primitive differs from the reported one"). Among coincident triangles, the reported
+    primitive changes when the scene BVH is rebuilt for a new pose, even far from the mover. The canonical hit, t and end
+    point do not change. Only the CSA statistics and the C2 raw-statement check read this bit.
+- **Change (owner-approved).** The persistent ray trace holds only defined fields:
+  - hit;
+  - the bin, with the sentinel 255 where hit < 0;
+  - t;
+  - flags bits 0 (coincident), 2 (residual, used by invalidation) and 3 (tie);
+  - the segment.
+
+  The raw bin and bit 1 are kept per ray as diagnostic fields. They are reported separately and are not part of C8
+  equality.
+- **Unchanged.** Bitwise equality of every persistent field, the relation statements, C2, CSA, E1, R4, the invalidation
+  rule and every hypothesis and mapping. The raw mismatch records are kept as historical evidence.
