@@ -1,0 +1,152 @@
+{
+ "protocol": "hist130b_v1",
+ "worklog": "docs/worklogs/130B_WORKLOG_HISTORICAL_TRANSPORT_INFORMATION_LOSS_REGRESSION.md",
+ "batch_class": "suffix batch of WL130 / WL130A (frozen WL130 checkpoints, WL130A mechanisms, no training)",
+ "machine": "local RTX 5080 (owner placement); one GPU process at a time",
+ "question": "Does the frozen WL130 / WL130A optical transport composition preserve the concentrated transport information that the historical native ECRO scalar output chain lost (WL119A sphere floor caustic, WL119B lens through-focal)?",
+ "workloads": {
+  "rule": "per scene, the two historical WL123A Stage B workloads with the most full 8 x 8 blocks in the loss ROI (preserved camera masks, geometry only; no error value read), ties by plan order",
+  "sphere": [
+   "S128",
+   "S129"
+  ],
+  "lens": [
+   "L132",
+   "L155"
+  ],
+  "camera": {
+   "S128": "ZC",
+   "S129": "ZC",
+   "L132": "VTLL",
+   "L155": "VTLL"
+  },
+  "loss_roi": {
+   "sphere": "floor_caustic",
+   "lens": "through_focal"
+  },
+  "resolution": 256,
+  "camera_spp_per_seed": 64,
+  "camera_seeds": 2,
+  "probes_per_read": 4
+ },
+ "arms": {
+  "R0": "independent exact probe (historical ref, exact walk)",
+  "R1": "historical native scalar (ECRO SA1m1 + room R1) with exact source / local transport",
+  "R2": "historical uniform fine oracle (anchor, not a gate)",
+  "R3": "WL130 composition, physical response B4",
+  "R4a": "WL130 composition, frozen learned C2 seed 13001",
+  "R4b": "WL130 composition, frozen learned C2 seed 13002",
+  "B0": "diagnostic WL128 oracle exits on exact atoms"
+ },
+ "current_stack": {
+  "arms": [
+   "B0",
+   "B4",
+   "C2_s13001",
+   "C2_s13002"
+  ],
+  "n_half": 4194304,
+  "m_per_cell": 64,
+  "checkpoint_seeds": [
+   13001,
+   13002
+  ],
+  "checkpoints": "results/mch130/stageT/C2_SMOOTH_seed{13001,13002}.pt (sha256 checked by T5 and SC5)"
+ },
+ "matched_families": {
+  "sphere": "class-2 HIGH reads whose first object event is BOUNCE1 (ev1 == 2): the WL130 BOUNCE family; complement NB1 = coverage gap",
+  "lens": "class-1 HIGH reads that reach the emitter through exactly one merged object delta interaction (ev1 == 2, previous object delta, emitter hit): the WL130 FIX family through the object; complement NFIXO = coverage gap"
+ },
+ "seeds": "common130b.seed_of: 1302000000 + base * 1e6 + crc32(key) % 997 * 1000 + k (cam 1, probe 2, qref 3, maps 4, room 5, readout 6, test 7)",
+ "criteria": {
+  "metric": "the historical debiased relative L2 (analyzeD_b: eps = sqrt(max(sum w (a - b)(c - d), 0) / sum w b d) over 8 x 8 blocks of the\nROI, pooled over the scene's workloads; a, c the arm on two independent realisations, b, d the reference on two independent\nrealisations). V1 uses the historical estimator itself (analyzeD_b.metric: launch jackknife on the full blocks, arm and reference on\nthe same camera paths). Every primary comparison uses the masked-pixel block bootstrap form (analyzeD_b.boot_parts, the historical\nfallback) for every arm alike, because R3 / R4 do not share the reference's camera paths. Verdict of a row: analyzeD_b.judge (three-\nstate at tol 0.05, ADEQUATE needs SE <= 0.015, bootstrap rows need n_eff >= 20).\n",
+  "meaningful_improvement": "of Y over X (same scene, same estimand, same reference R0): delta = e(X) - e(Y) >= tol (0.05) and delta - 1.96 se_delta > 0, se_delta = hypot(se_X, se_Y) (conservative: the shared reference is ignored)",
+  "no_meaningful_improvement": "delta + 1.96 se_delta < tol",
+  "resolution": "three-state verdict of e(Y) ADEQUATE (eps <= 0.05, SE <= 0.015, n_eff >= 20 for bootstrap rows)",
+  "partial_recovery": "meaningful improvement and not resolution",
+  "unresolved_comparison": "neither meaningful improvement nor no meaningful improvement established",
+  "loss_present": "three-state verdict of e(R1) on the matched estimand INADEQUATE (eps - 2 SE > 0.05)",
+  "V1": "historical estimand (high), historical estimator (launch jackknife), R1 vs R0 per scene pooled: reproduced iff INADEQUATE and for every workload |e_new - e_wl123a| <= max(3 hypot(se_new, se_wl123a), 0.1 e_wl123a) (e_wl123a: the same estimator on the preserved WL123A Stage B npz of that workload). SUPPORTED: reproduced on every tested scene; CONDITIONALLY_SUPPORTED: INADEQUATE on every tested scene, a numeric agreement missed; NOT_SUPPORTED: ADEQUATE on some tested scene; INCONCLUSIVE otherwise",
+  "V2_V3": "sphere (V2) / lens (V3), matched estimand, R3 over R1: SUPPORTED = loss present, meaningful improvement and resolution; CONDITIONALLY_SUPPORTED = loss present and partial recovery; NOT_SUPPORTED = loss present and no meaningful improvement established; INCONCLUSIVE = otherwise or a stop condition of the scene; NOT_TESTED = the scene was not tested (lens: geometry correspondence stop)",
+  "V4": "frozen learned response utility: per tested scene and seed, eps of R4_s against R3 (R3 as the reference; independent halves on both sides) on the matched estimand. SUPPORTED: ADEQUATE for every (scene, seed); NOT_SUPPORTED: some scene with both seeds INADEQUATE; CONDITIONALLY_SUPPORTED: otherwise with at least one seed ADEQUATE on every tested scene; INCONCLUSIVE otherwise",
+  "V5": "actual HIGH transport information preservation: R4 (both seeds) against R0 on the matched estimand plus the matched-family coverage of the historical class HIGH on the loss ROI. SUPPORTED: every tested scene with both seeds ADEQUATE and coverage >= 0.9; CONDITIONALLY_SUPPORTED: every tested scene with at least one seed ADEQUATE (coverage < 0.9 or one seed not ADEQUATE); NOT_SUPPORTED: some tested scene with both seeds INADEQUATE; INCONCLUSIVE otherwise",
+  "realisations": "R3 / R4 halves: independent map photons (maps seed, half h) and camera samples (readout seed, half h); the sphere RoomStateTex (WL130A mechanism, M_PER_CELL 64) is ONE realisation per workload shared by both halves, so its Monte Carlo error is part of the arm's realised state and counts in eps (conservative against R3 / R4). B0 and B4 share the map stream by design; on the lens (FIX, no room state) B0 equals R3, so the SC2 B0 energy check there is R3's own energy agreement with R0.",
+  "stops": {
+   "SC1_reference_precision": "exact-probe contract on the loss ROI fails: R0 (c1_ref + c2_ref) against the camera pass's own R1 HIGH class-1 + class-2 buckets, historical estimator, not ADEQUATE or |energy ratio - 1| > 0.03",
+   "SC2_estimand_alignment": "the family complement identity fails (max |ref - (m_ref + x_ref)| > 1e-4 max |ref|) or the B0 forward maps disagree with the backward R0 matched estimand on the ROI energy by more than 10 %",
+   "SC3_path_support": "matched-family coverage of the historical class HIGH on the loss ROI < 0.05 (the matched family is essentially absent); any coverage below 1 is otherwise reported as a coverage gap (V5)",
+   "SC4_geometry": "pixel-centre geometry of the WL130 scene vs the historical Mitsuba scene on the loss ROI: p95 displacement > HB_R (7.8125 mm) or > 2 % of ROI pixels present in only one of the two (sphere: first-hit points; lens: forced-refraction floor landing points, tracer_b.through_floor on the PLY); for the lens this is the \"new optical-domain architecture needed\" stop -> NOT_TESTED",
+   "SC5_training": "a frozen checkpoint hash differs from the WL130 stageT record or the WL130 nets change during the run"
+  }
+ },
+ "tolerance": 0.05,
+ "historical_inputs": {
+  "wl123a_stage_b": ".claude\\worktrees\\d01\\results\\oi123a\\primary",
+  "note": "read only"
+ },
+ "not_done": [
+  "training",
+  "tuning of networks / basis / state resolution / atom budget / receiver resolution",
+  "geometry change",
+  "sweeps",
+  "ROI optimisation",
+  "WL130A V5 / V6 / V8 reopening",
+  "BMW27",
+  "Integration Batch (WL132) change"
+ ],
+ "development_record": [
+  "Development passes used the training-light workloads S1 / L1 only (results/hist130b/dev/t1; never evidence).",
+  "Workload rule: plan order (L129 / L130) replaced by the most-full-blocks rule because L129 has 0 full 8 x 8 blocks in through_focal (geometry / ROI counts only; no error value read).",
+  "SC3 path-support stop: threshold 0.5 -> 0.05 after the development lens workload L1 showed matched coverage 0.22 (the NFIXO complement holds the ordinary room indirect light at the floor, which the brief asks to report as a coverage gap, not a stop); the 0.9 coverage condition of V5 SUPPORTED is unchanged.",
+  "LensDomain enter / leave / inside evaluated in chunks of 131072 rays after a CUDA OOM on the 4.2 M-ray camera half (row-wise; identical results; T2 runs the chunked paths).",
+  "T2 bounds-table tolerance rel 1e-12 -> 1e-9 (grazing-ray amplification of the batched product, measured 2.9e-10); hits and exits remain exact. T4: an unused 1 M-ray bounds call (3 GB) removed.",
+  "JSON writer: numpy bool / int / float serialised as JSON types (were strings).",
+  "Chain: VRAM guard (wait for no foreign python.exe and card <= 3000 MiB over three checks 10 s apart; per-step VRAM log) after a concurrent WL132 run pushed a development step into shared memory.",
+  "Pre-freeze code review (subagent) fixes: chain tests.json check path (POSIX path inside python -c); wait_gpu maximum wait 6 h and numeric parsing; PDF rc capture and a 300 s Edge watchdog; lens R3 / R4 = lens-first M + room-first MO2 (the matched FIXO estimand counts every camera sample; MO2 was 0 inside the development ROI); coverage denominator = the loss-ROI class HIGH for both scenes (lens used c1 + c2); SC5 read from the maps / readout records against the stageT checkpoint sha256 (was hard-coded False); an SC4 stop on the sphere gives INCONCLUSIVE (NOT_TESTED kept for the lens); RoomStateTex shared by both halves disclosed (criteria.realisations); atomic maps save; imported repository modules hashed in imported_sha256 and enforced by the check."
+ ],
+ "code_sha256": {
+  "common130b.py": "6b06a0f9527f2d6f5e28c65288b58351cc72f126a530eecb21780595f926377f",
+  "probe130b.py": "551cbd664347b5e0c2e28fa7a3760c326236344411b19c10c1179215001ac0c6",
+  "geom130b.py": "990aa0f3de3b8f9603e771e40e63a11a0f1d857c936b0e74051eb9cbcf178e9d",
+  "stack130b.py": "278791b96c18f5b6b185758f2f7228f67c3525d189fb458ecbcfca3281a24321",
+  "analyze130b.py": "bdf635b7bdff920a0c2f91e4addeec2a79a289ac740feccb26ee6a6c4501533a",
+  "tests130b.py": "c7789a9c3db8c0c7cd39b0f60480fd17ecd656514e2aff4720e8ab57cf90be56",
+  "package130b.py": "74fefb2bc2eb1e99604435c8bf538ee7a519ebcbf061881cd2033816508060fc",
+  "make_protocol130b.py": "fdfbd49fe1316fd6dab6dc0b21aae1323af70058d9e0a81429eb2285fd39647d",
+  "chain130b.sh": "681c835cc7aa30beedb00892325ea6db71eb9e32cd5d1f342ce06ac8a26ed0fa"
+ },
+ "imported_sha256": {
+  "experiments/ecro_cam130a/camopt130a.py": "1a37a78988a76bca97c1855312e958dc2e423fc4b2f020adacf0e7d0137ace4b",
+  "experiments/ecro_cam130a/scene130a.py": "7ed673ecb1487321356232a53164d1eb803cda124ddc7b40366c4a28514d9977",
+  "experiments/ecro_cam130a/walk130a.py": "d0f00b75a1250e3e5aa477dee48eeb2b96a2e2fba4f8bf934a10466d49019975",
+  "experiments/ecro_d01/common_d01.py": "bd65c9e82557df2fe59116846bb00c526f25e9b987b7ae3fe2fe6952a640304b",
+  "experiments/ecro_d01/tracer_d01.py": "164b69daf1128a7bbaa496586ec7e4898d69271af738143374566888ed3667af",
+  "experiments/ecro_d01b/analyzeD_b.py": "28089027fee0aa8044b1d803aefdc10a896f99504f369d1f8c4ba0577b0a7614",
+  "experiments/ecro_d01b/common_b.py": "b6ddf37cdd64b8601a7ab5c69ae5f3358a8ac8e280640ceb8dd5d9544f175c9f",
+  "experiments/ecro_d01b/lens_b.py": "1bc2ea609e78ed46e65f36cf1ab9aa53f77380b985e3ceb1e55240559b485536",
+  "experiments/ecro_d01b/stats_b.py": "c9958c138ccf45dd91aa63e46e38bf1a195457aa0378432f21d889d12d51c099",
+  "experiments/ecro_d01b/tracer_b.py": "1b6b33cb6ac3083954ef48e6ae8e371f5c5533cbfdec40539507c54d3a57123b",
+  "experiments/ecro_mch130/common130.py": "51e0c9d6ad411d175fbcda68d90571c2d5cfbbee722348e9f1bc4009fbc75b9c",
+  "experiments/ecro_mch130/compose130.py": "3cc720eff14ac8d17af025dc5fc2ad667905163c60defdbd188032034d43ae3b",
+  "experiments/ecro_mch130/couple130.py": "6ba15f5f94cad9f1a2825cf9e6b71e526074039e2b86e9f30f73dce2ec55701a",
+  "experiments/ecro_mch130/eval130.py": "f5c3a84ed08ce06a9754e760ea7e41d6dbccb33a55c432d0dc38f650604d8c40",
+  "experiments/ecro_mch130/learn130.py": "58b2997edc55e3763fbd29acd8f3adb8329d6e33dbf2a0b86e85df999dea8988",
+  "experiments/ecro_mch130/response130.py": "360d5572bcd430bbc09824038e2616b13b8e56fa056c049376af17002655c6e4",
+  "experiments/ecro_mch130/stage130.py": "8723903b23eb7afd08b99d48d3789752b61b556b1ca652d864acd7e6654144c8",
+  "experiments/ecro_oi123a/jobsB123a.py": "9ccb5c205e6786c1016524f795e9b33f08cdeb34826eee83b67327a0435098da",
+  "experiments/ecro_oi123a/tracer123a.py": "2621dd52ffe35c3f10527aaa62edfff0b16aa68819bb01c440bdd33c981f4396",
+  "experiments/ecro_oi123a/tracerB123a.py": "a52fb647f8d7dd42b5a1385a583ebde7cc78ab7bebca30aa6264d365056e36d9",
+  "experiments/ecro_opt128/arms128.py": "b093ffc9eb86179adc624588482ead746c8a7a7d8338a93b81ca000d69e8f620",
+  "experiments/ecro_opt128/common128.py": "a34ae4e9679ad07e9d888344d5c3aee82fb9e61a8be72c2b5eed466fff2eb971",
+  "experiments/ecro_opt128/evalbc128.py": "28172df5babeaa5cbebebcd1e8a69c8f03c03be02d6ff50b58ab397e43c44197",
+  "experiments/ecro_opt128/learn128.py": "b0035f2beefbbed80ae1dfc86e843fda0d1bb4dab44607546bc6d12b01fa9e26",
+  "experiments/ecro_opt128/optics128.py": "8e3044bdacd1185b733e5c86809dc14e2fae6c0dca7531a2430c7dc94e19d520",
+  "experiments/ecro_opt128/ports128.py": "beb3ef4924db854bda1332517104b409af0a1bcdb70f605f9e770318ce6faec2",
+  "experiments/ecro_opt128/render128.py": "cf2a177afde11b110561733caf1931b09c6dfc62e17f6e0479161deb5f970252",
+  "experiments/ecro_opt128/scene128.py": "6af23b9d286ab70cb4013229222e675cfb56fe1b7b86870888a50a7a8c5a571b",
+  "experiments/ecro_rc121/geom121.py": "019b4e9cf9f7463de753b93679b31b31b4c0f3ba75c03a3df15f978dc3ee02f4",
+  "experiments/ecro_si123/jobs123.py": "aae6d46ce178d1d55962582d3143ad567c96c6c704272d1a6ddaef67f209ef0e",
+  "experiments/ecro_si123/tracer123.py": "e13469c2c67853627be54617dd174ede6703d75c77dfa07dc1c8e9936e18d8c7",
+  "experiments/ecro_si123/tracer123b.py": "2b5761307d071bd4df9b8ed698a48a43085023afd248ed1a0dd4a3357e85eb08"
+ }
+}

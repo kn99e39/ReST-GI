@@ -172,6 +172,23 @@ Owner-approved priorities (2026-12-14):
 Nothing is adopted or merged. No successor is authorised.
 [WL130A worklog](worklogs/130A_WORKLOG_CAMERA_VISIBLE_OPTICAL_APPEARANCE_AND_RGB_TRANSPORT.md)
 
+**Status (2026-12-15, WL130B).** WL130B is a suffix batch of WL130 / WL130A. It re-evaluates the historical native-ECRO
+information-loss benchmarks with the frozen WL130 / WL130A optical composition. Benchmarks: the WL123A loss ROIs, the WL119A
+sphere floor caustic and the WL119B lens through-focal region. Protocol `hist130b_v1` (freeze `3bcd37f8`) + Amendments
+1–2, both execution only; local RTX 5080; no training.
+- Matched path families (sphere BOUNCE1, lens FIX through the lens): every arm against an exact probe reference R0.
+- Historical native scalar R1:
+  - It reproduces the WL123A loss: HIGH 0.434 / 0.611.
+  - On the matched families: 0.504 / 0.713, energy 0.69 / 0.29, peak 0.25–0.44.
+- WL130 composition (physical R3 and learned R4, both seeds): eps 0.000 ± 0.005 / 0.003 (ADEQUATE), energy 1.00, centroid
+  ≤ 0.7 mm. This is at least as good as the historical fine oracle (0.032 / 0.031).
+- Verdicts: V1–V4 SUPPORTED. V5 CONDITIONALLY_SUPPORTED: lens matched coverage 0.887 < 0.9. The unmatched 9–11 % of
+  the class HIGH is a coverage gap that was not evaluated.
+- Scope: two smooth-dielectric scenes. The learned response is a near-exact Fresnel fit.
+
+WL130A stays PARTIALLY_SUPPORTED. Nothing is adopted or merged. No successor is authorised.
+[WL130B worklog](worklogs/130B_WORKLOG_HISTORICAL_TRANSPORT_INFORMATION_LOSS_REGRESSION.md)
+
 **Status (2026-12-14, WL131).** WL131 is a regular batch: geometry-driven relation discovery (R3) and relation-local
 adaptive quadrature (R4) on the B1-Q carrier, the WL126 fixtures and the frozen WL126D H2 consumer. Protocol `gr131_v1`
 (frozen `d3b5fbba`) + Amendment 1 (`8a7c89e6`); LabServer69.

@@ -1,0 +1,61 @@
+{
+ "figures": [
+  {
+   "file": "S128_ZC_matched_images.png",
+   "title": "S128 (ZC): matched estimand, every arm",
+   "sha256": "6a1fb3db9608b03f13fae29c9a1d6175d0280f93c665e55730ea8d679f27b4f3"
+  },
+  {
+   "file": "S129_ZC_matched_images.png",
+   "title": "S129 (ZC): matched estimand, every arm",
+   "sha256": "5d625aec2174d2fab5b8fbe4a73a3acab7ec4a10ba0f8ec750796e3f97dd5c31"
+  },
+  {
+   "file": "L132_VTLL_matched_images.png",
+   "title": "L132 (VTLL): matched estimand, every arm",
+   "sha256": "d8bdebb15eb30499387b75cece8af089fef858a7060f0f4f7d6d5aa0cfc9de90"
+  },
+  {
+   "file": "L155_VTLL_matched_images.png",
+   "title": "L155 (VTLL): matched estimand, every arm",
+   "sha256": "5da251c1ddde01edfb734612a0b56ed9ee5acc069dc5c1b0fcec48a843ad785a"
+  },
+  {
+   "file": "matched_error_by_arm.png",
+   "title": "Matched-estimand error of every arm (primary estimator)",
+   "sha256": "737e0aff4dac1b379a0c75b0e224457ce19d69605879037fdd216cac9c621cf7"
+  },
+  {
+   "file": "radial_profiles.png",
+   "title": "Footprint radial profiles (matched estimand)",
+   "sha256": "e6740d5c133663a3051dded4a0a3fba7aaea2fe3ac30b8f979df991e8805c771"
+  }
+ ],
+ "error_map_scale_M": 2.9296880960464478,
+ "error_map_scale_rule": "99.9th percentile of the R0 matched luminance inside the loss ROIs of every displayed workload",
+ "frame_exposure_rule": "per workload: white = 99th percentile of the R0 matched luminance inside the loss ROI; linear, display gamma 2.2",
+ "sources": {
+  "analysis": "results\\hist130b\\primary\\analysis\\analysis130b.json",
+  "analysis_sha256": "9f51bf926ffca87a5d8a9d180301fc0ca229cc095bbd3778f40d00a895fc4bda"
+ },
+ "env": {
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "git_head": "05e59d720750dabac365d19f79c96d484d5a36da",
+  "dev_mode": false,
+  "modules130b_sha256": {
+   "analyze130b.py": "bdf635b7bdff920a0c2f91e4addeec2a79a289ac740feccb26ee6a6c4501533a",
+   "check_amend130b.py": "0854597a620de2984d962150469a1abc665e5d2611b068f6346b137e4ba7d7f9",
+   "common130b.py": "6b06a0f9527f2d6f5e28c65288b58351cc72f126a530eecb21780595f926377f",
+   "geom130b.py": "990aa0f3de3b8f9603e771e40e63a11a0f1d857c936b0e74051eb9cbcf178e9d",
+   "make_protocol130b.py": "fdfbd49fe1316fd6dab6dc0b21aae1323af70058d9e0a81429eb2285fd39647d",
+   "package130b.py": "74fefb2bc2eb1e99604435c8bf538ee7a519ebcbf061881cd2033816508060fc",
+   "probe130b.py": "551cbd664347b5e0c2e28fa7a3760c326236344411b19c10c1179215001ac0c6",
+   "stack130b.py": "e82d7aa0fb2174d6523139cd6702c6501346c6a134e2efaf9addc82616cde238",
+   "tests130b.py": "c7789a9c3db8c0c7cd39b0f60480fd17ecd656514e2aff4720e8ab57cf90be56"
+  },
+  "protocol130b_sha256": "d9e5063e2377f261f390f33428153fee66e56a09baff75dae3f34d51ce279d6c",
+  "torch": "2.8.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5080"
+ }
+}

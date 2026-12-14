@@ -269,3 +269,28 @@ Conditionally supported:
 
 On smooth interfaces the learned camera excursion equals the physical one to <= 1e-4 (OBJ bias). Nothing is adopted.
 No successor is authorised.
+
+## 12. WL130B: historical concentrated-transport information loss (2026-12-15 KST; completed)
+
+**Question.** Does the frozen WL130 / WL130A composition preserve the concentrated transport that the historical native
+ECRO scalar chain lost? The benchmarks are the WL119A sphere floor caustic and the WL119B lens through-focal region, with
+the WL123A ROIs.
+
+**Evidence facts** (protocol `hist130b_v1`, freeze `3bcd37f8`, Amendments 1–2 execution only).
+- Matched families: tagged subsets of the historical estimator that equal the WL130 families. They are sphere class-2
+  BOUNCE1 and lens class-1 FIX through the lens; each complement adds up exactly.
+- The historical scalar chain loses these families: eps 0.504 / 0.713, energy 0.69 / 0.29, peak 0.25–0.44.
+- The WL130 composition, with the physical response and with both frozen learned seeds, matches the exact probe:
+  - eps 0.000 (SE 0.005 / 0.003);
+  - energy 1.00;
+  - centroid ≤ 0.7 mm.
+  This is at least as good as the historical uniform fine oracle.
+- The loss is object-side scalar-state resolution. It is not camera-side transmission, direct emitter visibility or
+  missing paths, since the fine oracle on the same paths recovers 0.98 of the energy.
+- Coverage of the class HIGH by the matched families: 0.908 (sphere), 0.887 (lens). The remainder is an unevaluated gap.
+- Minimal lens adapter: a convex two-ball / 384-plane domain equal to the historical flat-shaded rim. No general mesh
+  mechanism was added.
+
+Verdicts: V1–V4 SUPPORTED, V5 CONDITIONALLY_SUPPORTED. Scope: smooth dielectrics only (learned split ≈ Fresnel to
+1e-5); no rough interface. Narrative: `docs/worklogs/130B_WORKLOG_HISTORICAL_TRANSPORT_INFORMATION_LOSS_REGRESSION.md`.
+Nothing is adopted.
