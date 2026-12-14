@@ -1,0 +1,15 @@
+{
+ "amendment": "hist130b_v1 Amendment 2 (execution only; same run)",
+ "date": "2026-12-15",
+ "trigger": "primary step readout_L132 failed at 02:55:49 KST with torch.OutOfMemoryError inside the lens camera chain (10.17 GiB allocated + 3.26 GiB reserved-unallocated at the 13.53 GiB cap set by common128 GPU_MEM_FRACTION 0.85). The development lens L1 peaked at 4.9 GB with 11.9 % lens-first camera samples; L132 frames the lens larger. PYTORCH_CUDA_ALLOC_CONF expandable_segments is not supported on Windows (tested). No output of readout_L132 was written; maps, probes, qref and the sphere readouts are complete and reused.",
+ "change": "stack130b.lens_cam_half draws its jittered camera samples in chunks of LENS_SUB = 4 samples per pixel (was the camopt130a.cam_chunks default 16), 262,144 rays per chunk. Same estimator, same per-half seed, same spp; only the partition of the camera random stream into chunks differs (a different but equally valid realisation). check_amend130b.py checks every frozen sha256 except the re-frozen files below; chain130b_a2.sh = chain130b_a1.sh with that check.",
+ "not_changed": "estimators, families, criteria, seeds, budgets, analysis, package, tests; every other implementation and imported module.",
+ "code_sha256_override": {
+  "stack130b.py": "e82d7aa0fb2174d6523139cd6702c6501346c6a134e2efaf9addc82616cde238"
+ },
+ "files_sha256": {
+  "check_amend130b.py": "0854597a620de2984d962150469a1abc665e5d2611b068f6346b137e4ba7d7f9",
+  "chain130b_a2.sh": "d3b9f8efec7cf2e67e7b7a25f64ca6b25856d3272b70f187e3bfede6acd0102d"
+ },
+ "scientific_impact": "none (realisation of the lens camera samples only)"
+}

@@ -42,6 +42,8 @@ ARMS = ['B0', 'B4', 'C2_s13001', 'C2_s13002']
 N_HALF = 4194304                 # WL130A protocol maps.n_half (not tuned)
 M_PER_CELL = 64                  # WL130A protocol maps.m_per_cell
 SEEDS = (13001, 13002)
+LENS_SUB = 4                     # Amendment 2: camera samples per pixel per chunk of the lens camera chain (was the camopt130a default
+                                 # 16; the L132 half ran out of the 13.5 GB cap). Same estimator / seed; only the chunk partition changes.
 
 
 def cfg_cam(wl):
@@ -111,7 +113,7 @@ def lens_cam_half(sc, camkey, res, spp, seed, Ks, Es):
     img = {a: torch.zeros((npx, 3), dtype=DT, device=DEV) for a in Ks}
     cover = torch.zeros((npx, 4), dtype=DT, device=DEV)
     trunc = {a: torch.zeros(3, dtype=DT, device=DEV) for a in Ks}; calls = {a: 0 for a in Ks}
-    for o, d, pix in CA.cam_chunks(camkey, res, spp, g):
+    for o, d, pix in CA.cam_chunks(camkey, res, spp, g, sub=LENS_SUB):
         cls, face, u, v, p, lidx = SC.first_hit_ml(pl, None, o, d)
         cover.index_add_(0, pix, torch.nn.functional.one_hot((cls + 1).clamp(0, 3), 4).to(DT) / spp)
         dm = cls == 0
