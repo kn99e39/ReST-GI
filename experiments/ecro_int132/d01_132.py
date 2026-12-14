@@ -26,10 +26,38 @@ Random draws are made for the 576 carrier patches only (default), so the carrier
 to tracer_d01.state_rays on every object-patch-free Layout (slab / prism / none); parity_layout=True draws with the tracer's Layout
 size (bitwise parity on sphere Layouts too). Recorded additionally: origins, ends (o + w t, t = 30 m on a miss), emitter flag.
 
-Source: tracer_d01.source semantics (PSRC = 16 fixed seeded points per patch from default_rng(1301), 64 NEE samples of the area
-lights per point with Mitsuba's emitter sampling and its visibility test; every shape occludes -> the dielectric object occludes,
-other emitter spheres occlude), carrier patches only (draws as for the relation). sigma from the same points:
-sigma[n, s, bin] = sum_points h_s(u_p, v_p) e_p,bin / (m_s * PSRC * light_samples), hence sum_s m_s sigma_s == s (partition of unity).
+Source s (native scalar, UNCHANGED, bitwise parity with tracer_d01.source): PSRC = 16 fixed seeded points per patch from
+default_rng(1301), 64 NEE samples of the area lights per point with Mitsuba's emitter sampling and its visibility test; every shape
+occludes -> the dielectric object occludes, other emitter spheres of the same scene occlude), carrier patches only (draws as for the
+relation). Known spatial-sampling error of this native s (16 points per patch) against a converged gather: optical_132 measured
+0.135 cell rel L1 at 64 x 64 points; the selftest re-measures it on a 64-patch subset (record only, s is not changed).
+
+Functional source sigma (WL132 F2 fix, plan 4.1 'hat-weighted area average'; replaces the defective rule that built sigma from the
+same 16 native points -> deterministic non-physical per-node pattern, rel SD 0.49 on a uniform field):
+  sigma_hat_s[bin] = sum_i h~_s(x_i) E_bin(x_i) / sum_i h~_s(x_i)      (self-normalised ratio estimator)
+over its OWN quadrature, independent of the native points: Q_SIGMA = 256 area-stratified points per patch (16 x 16 jittered strata on
+the rectangle, default_rng(SIGMA_SEED)), the native emitter-sampling rule per point (light_samples NEE samples, Mitsuba visibility;
+D01 has area sphere lights only, so the point-light rule '1 shadow ray per point per light' does not arise). Then per (patch, bin,
+channel): sigma_s = sigma_hat_s * s / (sum_t m~_t sigma_hat_t) so that sum_s m~_s sigma_s == s (float rounding) with s the unchanged
+native scalar; where sum_t m~_t sigma_hat_t == 0 < s: broadcast fallback sigma_s = s (counted); where s == 0: sigma = 0 (cells with
+sigma_hat > 0 counted). Counts / cost: D01Backend.last_source_info. S == 1: sigma == s (the rule reduces to it). The old rule is
+kept as sigma_rule='native_points' for the old-vs-new comparison only.
+
+Multi-light functional source (owner-designer decision 2026-12-14, MULTI_LIGHT_RULE): the rescale above is per light, so a sigma
+rescaled once from the combined field is not additive in the lights (measured D2 two-light frame superposition 2.26e-3). Rule: sigma
+of a configuration with several lights is DEFINED as sum_l sigma_l, each sigma_l = rescale(sigma_hat_l, s_l) with sigma_hat_l and
+s_l computed in the configuration geometry with only light l emitting (the other emitter spheres kept at zero radiance, so geometry,
+occlusion, emitter selection and RNG streams are those of the configuration); s of the configuration stays the native multi-light
+estimate. Then sigma superposes to float rounding BY DEFINITION of the rule (the per-light parts of {A, B} are the light lists of
+{A, B0} / {A0, B}; the selftest records this superposition as plumbing, not as an empirical result); sum_s m~_s sigma_s == s holds per light and against sum_l s_l, and against the
+native multi-light s only up to the native s additivity (last_source_info['native_s_additivity']). S == 1: sigma == s unchanged.
+The old behaviour is source(..., multi_light='combined') (comparison only). Single-light calls are unchanged.
+
+Single-light item convention: every per-light quantity of an item (s, sigma, probe targets f2 / fh / fhF, sidecar) is computed in a
+scene that contains ONLY that light; the item's other emitter spheres are absent, also as occluders and as visible black spheres. The
+multi-light tagged reference (reference_tagged with the configuration's lights) contains all emitter spheres. A sum of per-light items
+therefore differs from the multi-light scene by the occlusion / visibility of the other emitter spheres (convention, not an estimator
+error).
 
 Training targets (ownership rule, plan 7.3): probe estimator with the ORIGINAL ECRO rules (pt86 probe / tracer_d01.render_b: NEE with
 weight 1 at every non-delta vertex hit from the front with the light on the front side, opaque shadow rays, no emission at hits,
@@ -38,7 +66,8 @@ at the object; the object occludes NEE shadow rays). Probe sampling = pt114a.fie
 direction w in outgoing bin, observer ray from p + 2e-3 w hitting p; valid if the hit is within 1 mm). Probe event j: NEE at the
 j-th vertex (j = 1 is the probe point, no NEE). f2 = event 2; fh = events 3..5; fhF = events 3..K*-1 (full depth, K* = 96 camera
 events as WL114A); count = valid probes. One single-light scene per light (D01 Stage C lighttab convention: the other lights of the
-item are absent).
+item are absent, see 'Single-light item convention' above). The pointwise sidecar is the first side_spp probes per (patch, bin) of
+the SAME f2 run (seed half 0): a subset of the training target run, not an independent estimate.
 
 Tagged physical reference: the tracer_d01 Q estimator (Ctx._walk_with_thr, copied with an added Beer factor exp(-sigma_a t) on
 segments inside a tinted domain; for clear domains the arithmetic is identical and parity with tracer_d01.Ctx.camera is a selftest),
@@ -48,6 +77,10 @@ dmed paths: CAM (first camera vertex on the domain), LS (light reaches the last 
 vertex), MID (domain only between opaque vertices). EMIT = emitter seen directly (0 events). Under strict R0, camera -> delta chain
 -> emitter (tracer EMITVIS with >= 1 vertex) is an m-event dmed UNREACH CAM contribution; it is also reported in the EMITVIS_chain
 buckets (subset, by event class) so that the tracer's EMITVIS bucket maps exactly: EMITVIS = EMIT + sum(EMITVIS_chain).
+Optional visit split (reference_tagged(..., split=True), an ADDITIONAL output; TAG_NAMES and the main output are unchanged): every
+tag split by the number of optical-domain visits along the camera path (SPLIT_VIS: 0, 1, 2, >= 3; a visit = a maximal run of
+consecutive domain vertices) x the number of room (opaque) scattering vertices before the first domain visit (SPLIT_ROOM: 0, 1, >= 2;
+for a path without a domain visit: all its opaque vertices so far). The split of each tag sums to the tag (float32 accumulation).
 
 CLI:
   python d01_132.py --selftest                       -> results/int132/dev/d01_132_selftest.json
@@ -106,6 +139,20 @@ SIGMA_T2 = (2.5, 1.0, 0.3)            # scene130a.SIGMA_T2
 SEED132 = {'train': 1320401, 'val': 1320402, 'src': 1320403}           # config families (held-out geometry: val; held-out lights: src)
 SPLIT_GEOM = {'train': 'train', 'val': 'val', 'src': 'train'}           # src = training geometries under new lights
 GEN_SEED = {'train': 11, 'val': 12, 'src': 13}
+Q_SIGMA = 256                         # functional-source quadrature points per patch (16 x 16 jittered strata), fixed (F2 fix)
+SIGMA_SEED = 1320411                  # strata jitter: default_rng(SIGMA_SEED); light samples: TD.Rng(SIGMA_SEED + 1 family, chunk)
+SIGMA_SEED_CONV = 1320421             # independent converged control estimate (selftest (c)), different points and light samples
+SIGMA_SEED_REP = 1320531              # independent 256-point replicate of the main estimate (selftest (c) scale)
+SIGMA_CHUNK_LANES = 1 << 21           # lanes per Mitsuba launch of the sigma quadrature (patches per launch fixed from it)
+SPLIT_VIS = ('V0', 'V1', 'V2', 'V3+')       # optical-domain visits along the camera path
+SPLIT_ROOM = ('R0', 'R1', 'R2+')            # room (opaque) vertices before the first domain visit
+NSPLIT = len(SPLIT_VIS) * len(SPLIT_ROOM)   # 12, sub index = vis * 3 + room
+MULTI_LIGHT_RULE = ('owner-designer decision 2026-12-14 (WL132 design owner): the functional source of a multi-light configuration '
+                    'is DEFINED as sum_l sigma_l, each sigma_l rescaled to its own per-light native s_l (sigma_hat_l and s_l in the '
+                    'configuration geometry with only light l emitting, the other emitter spheres at zero radiance); the native s of '
+                    'the configuration stays the native multi-light estimate. sigma is then additive in the lights to float rounding; '
+                    'sum_s m~_s sigma_s == s holds per light and against sum_l s_l, and against the native multi-light s only up to '
+                    'the native s additivity (reported in last_source_info). S == 1 keeps sigma == s (native scalar contract).')
 CODE_FILES = ('experiments/ecro_int132/d01_132.py', 'experiments/ecro_int132/core132.py', 'experiments/ecro_int132/IFACE132.md',
               'experiments/ecro_d01/tracer_d01.py', 'experiments/ecro_d01/common_d01.py', 'experiments/ecro_opt128/optics128.py',
               'experiments/ecro_opt128/scene128.py', 'experiments/ecro_opt128/mitsuba_check128.py', 'experiments/ecro_opt128/render128.py',
@@ -113,8 +160,9 @@ CODE_FILES = ('experiments/ecro_int132/d01_132.py', 'experiments/ecro_int132/cor
 COPIED = {'Ctx132.__init__': 'tracer_d01.Ctx.__init__ (scene from scene_dict132)',
           'scene_dict132': 'render128.scene_dict128 (prism OBJ, interior medium) + scene130a.scene_dict_ml (tinted sphere medium)',
           'tracer_cfg': 'render128.cfg_of (prism mesh written under results/int132/d01/meshes)',
-          'walk_tagged': 'tracer_d01.Ctx._walk_with_thr (+ Beer factor inside tinted domains, + CAM / LS tag state)',
-          'source / relation': 'tracer_d01.Ctx.source / state_rays (carrier-only draws, + domain flag, origins, ends, functional hats)',
+          'walk_tagged': 'tracer_d01.Ctx._walk_with_thr (+ Beer factor inside tinted domains, + CAM / LS tag state, + visit / room counters)',
+          'source / relation': 'tracer_d01.Ctx.source / state_rays (carrier-only draws, + domain flag, origins, ends, functional hats); '
+                               'sigma: own 256-point stratified quadrature with the same emitter-sampling code (F2 fix)',
           'probe walk': 'pt114a.field_components sampling + tracer_d01.render_b rules (+ domain termination)'}
 
 
@@ -165,6 +213,11 @@ def domain_of(fx):
         sig = SIGMA_T2 if fx == 'TSPH2' else SIGMA_T1
         return O.Domain(fx, [('ball', (0, 0, 0), O.R_SPH)], sigma_a=sig, alpha=alpha, faces=['sphere'])
     raise KeyError(fx)
+
+
+def per_light_lights(lights, i):
+    """The configuration's light list with every light but i at zero radiance (same spheres, same order: MULTI_LIGHT_RULE)."""
+    return [l if j == i else S8.light(l['pos'], 0.0) for j, l in enumerate(lights)]
 
 
 def make_config(name, fx, R, t, lights, room='plain'):
@@ -340,9 +393,13 @@ class Ctx132(TD.Ctx):
     def walk_tagged(self, sampler, ray, st, on_contrib, on_vertex=None, maxd=TD.MAXD):
         """tracer_d01.Ctx._walk_with_thr (same RNG consumption and arithmetic) + Beer factor exp(-sigma_a t) on segments that end at
         the domain from inside (convex closed domain: such a segment ran inside the medium) when the domain is tinted, + tag state:
-        st['camdom'] (first vertex on the domain), st['dso'] (domain vertex since the last opaque vertex)."""
+        st['camdom'] (first vertex on the domain), st['dso'] (domain vertex since the last opaque vertex), st['nvis'] (number of
+        domain visits so far: a visit starts at a domain vertex whose predecessor vertex is not on the domain), st['nroom'] (opaque
+        scattering vertices before the first domain visit; without a visit: all opaque vertices so far). The counters change no
+        arithmetic and no RNG consumption."""
         scene = self.scene; ctx = mi.BSDFContext(); active = B_(True); thr = mi.Spectrum(1.0)
         st.setdefault('camdom', B_(False)); st.setdefault('dso', B_(False))
+        st.setdefault('nvis', U(0)); st.setdefault('nroom', U(0))
         sig = mi.Color3f(*self.sigma) if self.sigma is not None else None
         for depth in range(maxd):
             si = scene.ray_intersect(ray, active)
@@ -368,6 +425,8 @@ class Ctx132(TD.Ctx):
             for key, evk, newv in (('a0', 'ev0', active), ('a1', 'ev1', active & ~merge1), ('a1x', 'ev1x', active & ~mergex)):
                 st[key] = dr.select(newv & dr.eq(st[evk], 2), cls, st[key])
             st['dmed'] = st['dmed'] | (active & on_obj)
+            st['nvis'] = dr.select(active & on_obj & ~st['prev_obj'], st['nvis'] + 1, st['nvis'])
+            st['nroom'] = dr.select(active & ~on_obj & dr.eq(st['nvis'], 0), st['nroom'] + 1, st['nroom'])
             st['camdom'] = dr.select(active & dr.eq(st['ev0'], 1), on_obj, st['camdom'])
             st['dso'] = dr.select(active, on_obj, st['dso'])
             if on_vertex is not None:
@@ -392,7 +451,7 @@ class Ctx132(TD.Ctx):
             sampler.schedule_state()
             dr.schedule(ray, thr, active, st['ev0'], st['ev1'], st['ev1x'], st['a0'], st['a1'], st['a1x'], st['dmed'], st['bcov'],
                         st['prev_si'], st['prev_pdf'], st['prev_delta'], st['prev_obj_delta'], st['prev_obj'], st['all_delta'],
-                        st['camdom'], st['dso'])
+                        st['camdom'], st['dso'], st['nvis'], st['nroom'])
             dr.eval()
             if not dr.any(active):
                 break
@@ -602,9 +661,202 @@ class D01Backend:
         return TR132.GeoT(*args) if TR132 is not None else _GeoT(*args)
 
     # ------------------------------------------------------------------------------------------------ source
-    def source(self, lights=None, basis=CORE.Basis(), psrc=C.PSRC, light_samples=64, seed=1, parity_layout=False):
-        """(s [N, 64, 3], sigma [N, S, 64, 3]) float32 for the scene with exactly `lights` (default: the configuration's lights)."""
+    def source(self, lights=None, basis=CORE.Basis(), psrc=C.PSRC, light_samples=64, seed=1, parity_layout=False,
+               sigma_rule='hat_area', q_sigma=Q_SIGMA, sigma_seed=SIGMA_SEED, multi_light='per_light'):
+        """(s [N, 64, 3], sigma [N, S, 64, 3]) float32 for the scene with exactly `lights` (default: the configuration's lights).
+        s: native rule (psrc fixed points, default_rng(1301), light_samples NEE samples, sampler seed `seed`), bitwise = tracer_d01.
+        sigma (sigma_rule 'hat_area', default): own q_sigma-point stratified quadrature, ratio estimator, rescaled per (patch, bin,
+        channel) to sum_s m~_s sigma_s == s (module docstring); 'native_points': the old defective rule (comparison only).
+        Several lights with S > 1 and 'hat_area' (multi_light 'per_light', default; owner-designer rule 2026-12-14): sigma is DEFINED
+        as the sum over the lights of the per-light sigma, each rescaled to its own per-light native s (MULTI_LIGHT_RULE); s stays the
+        native multi-light estimate. multi_light 'combined' = the pre-rule behaviour (one rescale of the combined field; comparison
+        only). Counts, identity and cost of the call: self.last_source_info."""
+        t_call = time.perf_counter()
         lights = self.cfg['lights'] if lights is None else lights
+        if len(lights) > 1 and basis.S > 1 and sigma_rule == 'hat_area':
+            if multi_light == 'per_light':
+                return self._source_multi(lights, basis, psrc, light_samples, seed, parity_layout, q_sigma, sigma_seed)
+            assert multi_light == 'combined', multi_light
+        s = self._source_native(lights, psrc, light_samples, seed, parity_layout)
+        t_s = time.perf_counter() - t_call
+        ch = self.chart(basis)
+        t1 = time.perf_counter()
+        info = {'rule': sigma_rule, 'S': basis.S, 'native': {'psrc': psrc, 'points_seed': 1301, 'light_samples': light_samples,
+                                                             'seed': seed, 'parity_layout': parity_layout}}
+        if basis.S == 1:
+            sigma = s[:, None].copy()                     # the rescale rule reduces to sigma == s for S = 1 (exact)
+            info['note'] = 'S = 1: sigma == s (rescale rule identity), no quadrature run'
+        elif sigma_rule == 'native_points':
+            sigma = self._sigma_native_points(lights, basis, psrc, light_samples, seed, parity_layout)
+            info['note'] = 'OLD defective rule (sigma from the native points); comparison only'
+        elif sigma_rule == 'hat_area':
+            sh = self.sigma_hat(lights, basis, q=q_sigma, seed=sigma_seed, light_samples=light_samples)
+            sig64, cnt = rescale_sigma(sh['sig_hat'], s, ch.mass)
+            sigma = sig64.astype(np.float32)
+            info.update(cnt)
+            info['quadrature'] = sh['info']
+        else:
+            raise KeyError(sigma_rule)
+        rec = np.einsum('ns,nsmc->nmc', ch.mass, sigma.astype(np.float64))
+        info['identity_sum_m_sigma_vs_s_rel_max'] = _rel(rec, s) if np.abs(s).max() > 0 else float(np.abs(rec).max())
+        if len(lights) > 1:
+            info['multi_light'] = ('combined (comparison only: one rescale of the combined field)' if basis.S > 1 and
+                                   sigma_rule == 'hat_area' else f'not applicable (S {basis.S}, rule {sigma_rule}): sigma == s rule')
+        info['seconds_s'] = t_s
+        info['seconds_sigma'] = time.perf_counter() - t1
+        self.last_source_info = info
+        return s, sigma.astype(np.float32)
+
+    def _source_multi(self, lights, basis, psrc, light_samples, seed, parity_layout, q_sigma, sigma_seed):
+        """Multi-light functional source (MULTI_LIGHT_RULE): s = native multi-light estimate (unchanged); sigma = sum_l sigma_l with
+        sigma_l = rescale(sigma_hat_l, s_l), sigma_hat_l and s_l computed in the configuration geometry with only light l emitting
+        (the other emitter spheres kept at zero radiance: geometry, occlusion, emitter selection and every RNG stream unchanged).
+        A light with zero radiance contributes sigma_l = 0 (s_l == 0 -> sigma_l = 0 by the rescale rule; its quadrature is skipped)."""
+        t_call = time.perf_counter()
+        s = self._source_native(lights, psrc, light_samples, seed, parity_layout)
+        t_s = time.perf_counter() - t_call
+        ch = self.chart(basis)
+        t1 = time.perf_counter()
+        sig = np.zeros((NC, basis.S, NB, 3)); s_sum = np.zeros((NC, NB, 3)); per = []
+        for i in range(len(lights)):
+            li = per_light_lights(lights, i)
+            s_i = self._source_native(li, psrc, light_samples, seed, parity_layout)
+            row = {'light': i, 'L': list(lights[i]['L']), 's_sum': float(s_i.astype(np.float64).sum())}
+            if np.any(np.asarray(lights[i]['L'], np.float64) != 0):
+                sh = self.sigma_hat(li, basis, q=q_sigma, seed=sigma_seed, light_samples=light_samples)
+                sig_i, cnt = rescale_sigma(sh['sig_hat'], s_i, ch.mass)
+                row.update(cnt)
+                rec_i = np.einsum('ns,nsmc->nmc', ch.mass, sig_i)
+                row['identity_sum_m_sigma_l_vs_s_l_rel_max'] = _rel(rec_i, s_i) if np.abs(s_i).max() > 0 else float(np.abs(rec_i).max())
+                sig += sig_i
+            else:
+                row['note'] = 'zero radiance: sigma_l = 0 (s_l = %g)' % row['s_sum']
+                row['identity_sum_m_sigma_l_vs_s_l_rel_max'] = 0.0 if not np.any(s_i) else float('inf')
+            s_sum += s_i.astype(np.float64)
+            per.append(row)
+        sigma = sig.astype(np.float32)
+        rec = np.einsum('ns,nsmc->nmc', ch.mass, sigma.astype(np.float64))
+        s64 = s.astype(np.float64)
+        info = {'rule': 'hat_area', 'S': basis.S, 'multi_light': 'per_light', 'multi_light_rule': MULTI_LIGHT_RULE,
+                'native': {'psrc': psrc, 'points_seed': 1301, 'light_samples': light_samples, 'seed': seed, 'parity_layout': parity_layout},
+                'quadrature': {'q': q_sigma, 'points_seed': sigma_seed, 'light_seed_family': sigma_seed + 1, 'per_light': True},
+                'per_light': per, 'cells': int(s.size),
+                'fallback_broadcast_cells': int(sum(r.get('fallback_broadcast_cells', 0) for r in per)),
+                'fallback_share_of_s': float(sum(r.get('fallback_share_of_s', 0.0) * r['s_sum'] for r in per) / max(float(s_sum.sum()), 1e-300)),
+                's_zero_cells_with_sigma_hat_pos': int(sum(r.get('s_zero_cells_with_sigma_hat_pos', 0) for r in per)),
+                'identity_sum_m_sigma_vs_s_rel_max': _rel(rec, s64) if np.abs(s64).max() > 0 else float(np.abs(rec).max()),
+                'identity_sum_m_sigma_vs_sum_per_light_s_rel_max': _rel(rec, s_sum) if np.abs(s_sum).max() > 0 else float(np.abs(rec).max()),
+                'native_s_additivity': {'sum_per_light_s_vs_s_rel_max': _rel(s_sum, s64) if np.abs(s64).max() > 0 else float(np.abs(s_sum).max()),
+                                        'sum_per_light_s_vs_s_rel_l1': float(np.abs(s_sum - s64).sum() / max(np.abs(s64).sum(), 1e-300)),
+                                        'note': 'the scalar contract sum_s m~_s sigma_s == s holds per light (to float rounding) and in '
+                                                'sum against sum_l s_l; against the native multi-light s only up to this additivity'},
+                'seconds_s': t_s, 'seconds_sigma': time.perf_counter() - t1}
+        self.last_source_info = info
+        return s, sigma
+
+    def _source_native(self, lights, psrc=C.PSRC, light_samples=64, seed=1, parity_layout=False):
+        """Native scalar source s [N, 64, 3] float32 (tracer_d01.Ctx.source arithmetic; unchanged code of the pre-F2 source)."""
+        ctx = self._ctx_for(lights)
+        nl = ctx.L.N if parity_layout else NC
+        rs = np.random.default_rng(1301)
+        up = rs.random((2, nl, psrc)).astype(np.float32)[:, :NC]
+        lane_p = np.repeat(np.arange(NC * psrc), light_samples)
+        pid = U((lane_p // psrc).astype(np.uint32))
+        a = F(up[0].ravel()[lane_p]); b = F(up[1].ravel()[lane_p])
+        p, nn = ctx.patch_point(pid, a, b)
+        t, bv, n = ctx.frame(pid)
+        si = dr.zeros(mi.SurfaceInteraction3f, len(lane_p))
+        si.p = p; si.n = nn; si.sh_frame = mi.Frame3f(nn); si.wi = mi.Vector3f(0, 0, 1)
+        sampler = TD.Rng(seed, len(lane_p))
+        dsn, emw = ctx.scene.sample_emitter_direction(si, sampler.next_2d(), True, B_(True))
+        cs = dr.dot(dsn.d, nn)
+        ok = (cs > 1e-6) & (dsn.pdf > 0)
+        e = dr.select(ok, emw * cs, 0.0)
+        bn = ctx.bin_of(dr.dot(dsn.d, t), dr.dot(dsn.d, bv), dr.dot(dsn.d, n))
+        slot = pid * C.NB + bn
+        dr.eval(e, slot); dr.sync_thread()
+        sl = np.asarray(slot).astype(np.int64)
+        ev = np.stack([np.asarray(e[c], np.float64) for c in range(3)], 1)
+        s = np.zeros((NC * NB, 3))
+        for c in range(3):
+            s[:, c] = np.bincount(sl, weights=ev[:, c], minlength=NC * NB)
+        return (s / (psrc * light_samples)).reshape(NC, NB, 3).astype(np.float32)
+
+    def point_irradiance(self, lights, pids, a, b, light_samples=64, seed=SIGMA_SEED + 1, chunk_lanes=SIGMA_CHUNK_LANES):
+        """Per-point NEE irradiance by incident bin E [P, q, 64, 3] float64 at chart points (a, b) [P, q] (float32, rectangle
+        coordinates) of carrier patches pids [P]; the native emitter-sampling code (light_samples samples per point, Mitsuba
+        visibility test, cosine > 1e-6), sampler TD.Rng(seed * 1000003 + launch) per launch of a fixed number of patches."""
+        ctx = self._ctx_for(lights)
+        pids = np.asarray(pids, np.int64); P, q = a.shape
+        ppl = max(1, chunk_lanes // (q * light_samples))
+        out = np.zeros((P, q, NB, 3))
+        for li, p0 in enumerate(range(0, P, ppl)):
+            p1 = min(P, p0 + ppl); npt = (p1 - p0) * q; n = npt * light_samples
+            lane_p = np.repeat(np.arange(npt), light_samples)
+            pid = U(np.repeat(pids[p0:p1], q * light_samples).astype(np.uint32))
+            A = F(np.repeat(a[p0:p1].ravel(), light_samples)); Bv = F(np.repeat(b[p0:p1].ravel(), light_samples))
+            p, nn = ctx.patch_point(pid, A, Bv)
+            t, bv, nf = ctx.frame(pid)
+            si = dr.zeros(mi.SurfaceInteraction3f, n)
+            si.p = p; si.n = nn; si.sh_frame = mi.Frame3f(nn); si.wi = mi.Vector3f(0, 0, 1)
+            sampler = TD.Rng(TD.s32(seed * 1000003 + li), n)
+            dsn, emw = ctx.scene.sample_emitter_direction(si, sampler.next_2d(), True, B_(True))
+            cs = dr.dot(dsn.d, nn)
+            ok = (cs > 1e-6) & (dsn.pdf > 0)
+            e = dr.select(ok, emw * cs, 0.0)
+            bn = ctx.bin_of(dr.dot(dsn.d, t), dr.dot(dsn.d, bv), dr.dot(dsn.d, nf))
+            dr.eval(e, bn); dr.sync_thread()
+            key = lane_p * NB + np.asarray(bn).astype(np.int64)
+            blk = np.zeros((npt * NB, 3))
+            for c in range(3):
+                blk[:, c] = np.bincount(key, weights=np.asarray(e[c], np.float64), minlength=npt * NB)
+            out[p0:p1] = (blk / light_samples).reshape(p1 - p0, q, NB, 3)
+            del si, sampler, dsn, emw, e
+        return out
+
+    def point_hats(self, basis, pids, a, b):
+        """Effective hats h~ [P, q, S] (float64) at rectangle points (a, b) [P, q] via the chart (u, v) of the world point."""
+        ch = self.chart(basis)
+        pids = np.asarray(pids, np.int64); P, q = a.shape
+        pr = np.repeat(pids, q)
+        pts = self.surface_point(pr, a.ravel().astype(np.float64), b.ravel().astype(np.float64))
+        u, v = ch.uv(pr, pts)
+        h = ch.hats(torch.as_tensor(pr), torch.as_tensor(u), torch.as_tensor(v)).double().numpy()
+        return h.reshape(P, q, basis.S)
+
+    def sigma_hat(self, lights, basis, q=Q_SIGMA, seed=SIGMA_SEED, light_samples=64, pids=None, want_se=False, E=None):
+        """Ratio estimator of the hat-weighted area average sigma_hat [P, S, 64, 3] over q stratified points per patch (strata jitter
+        default_rng(seed), light samples seed + 1 family). E (optional [P, q, 64, 3] or callable (u, v) -> [P, q]) replaces the
+        traced irradiance (analytic qualification fields). Also returns the plain point mean of E (patch average) and, with want_se,
+        the delta-method standard error of the ratio (iid points: conservative for stratified points)."""
+        pids = np.arange(NC) if pids is None else np.asarray(pids, np.int64)
+        a_all, b_all = stratified_points(q, seed)
+        a, b = a_all[pids], b_all[pids]
+        h = self.point_hats(basis, pids, a, b)                                                   # [P, q, S]
+        t0 = time.perf_counter()
+        if E is None:
+            E = self.point_irradiance(lights, pids, a, b, light_samples, seed + 1)
+        P = len(pids)
+        Ef = E.reshape(P, q, -1)
+        hT = h.transpose(0, 2, 1)
+        H1 = h.sum(1)                                                                            # [P, S]
+        A1 = hT @ Ef                                                                             # [P, S, NB * 3]
+        R = A1 / np.where(H1 > 0, H1, 1.0)[..., None]
+        out = {'sig_hat': R.reshape(P, basis.S, *E.shape[2:]), 'mean_E': Ef.mean(1).reshape(P, *E.shape[2:]), 'H1': H1,
+               'info': {'q': q, 'strata': 'jittered %d x %d' % ((int(round(math.sqrt(q))),) * 2), 'points_seed': seed,
+                        'light_seed_family': seed + 1, 'light_samples': light_samples, 'chunk_lanes': SIGMA_CHUNK_LANES,
+                        'estimator': 'sum_i h~_s(x_i) E(x_i) / sum_i h~_s(x_i)', 'seconds_points': time.perf_counter() - t0,
+                        'patches': int(P)}}
+        if want_se:
+            h2T = (h * h).transpose(0, 2, 1)
+            A2 = h2T @ Ef; A3 = h2T @ (Ef * Ef); H2 = (h * h).sum(1)
+            var = (A3 - 2 * R * A2 + R * R * H2[..., None]) / np.where(H1 > 0, H1, 1.0)[..., None] ** 2
+            out['se'] = np.sqrt(np.maximum(var, 0)).reshape(out['sig_hat'].shape)
+        return out
+
+    def _sigma_native_points(self, lights, basis, psrc=C.PSRC, light_samples=64, seed=1, parity_layout=False):
+        """OLD (defective, pre-F2) functional source: sigma from the native psrc points, sum_p h_s e_p / (m_s psrc light_samples).
+        Kept only for the old-vs-new comparison; never the default."""
         ctx = self._ctx_for(lights)
         nl = ctx.L.N if parity_layout else NC
         rs = np.random.default_rng(1301)
@@ -642,7 +894,7 @@ class D01Backend:
             for c in range(3):
                 sig[si_, :, c] = np.bincount(sl, weights=w[:, si_] * ev[:, c], minlength=NC * NB)
         sigma = (sig / (psrc * light_samples)).reshape(S, NC, NB, 3).transpose(1, 0, 2, 3).astype(np.float32)
-        return s, sigma
+        return sigma
 
     # ------------------------------------------------------------------------------------------------ training targets
     def probe_targets(self, light, spp, seed, kstar=KSTAR, side_spp=0, chunk_lanes=1 << 21, moments=False):
@@ -750,9 +1002,14 @@ class D01Backend:
         return out
 
     # ------------------------------------------------------------------------------------------------ tagged reference
-    def reference_tagged(self, spp, seed, res=None, cam=None, chunk=16, lights=None):
+    def reference_tagged(self, spp, seed, res=None, cam=None, chunk=16, lights=None, split=False):
         """Per-pixel mean contributions [res, res, NTAG, 3] (float64) of the Q estimator split by TAG_NAMES; the classes 1..25 sum to
-        TOTAL (closure); EMITVIS_chain buckets are subsets. Scene = the configuration's lights (all present)."""
+        TOTAL (closure); EMITVIS_chain buckets are subsets. Scene = the configuration's lights (all present).
+        Returns (ref, info); with split=True (ref, info, vsplit): vsplit [res, res, NTAG, 4, 3, 3] float64 = every tag split by
+        (optical-domain visits along the camera path: SPLIT_VIS 0 / 1 / 2 / >= 3) x (room vertices before the first domain visit:
+        SPLIT_ROOM 0 / 1 / >= 2); vsplit.sum((3, 4)) == ref only up to float32 accumulation order (rel ~1e-7, NOT exact: separate
+        atomic buffer, so that the main accumulation receives exactly the same scatters as with split=False and stays bitwise).
+        A consumer that needs exact closure uses vsplit.sum((3, 4)) as the tag totals of the split run."""
         res = res or self.res; cam = cam or self.cam
         cfg = dict(self.cfg)
         if lights is not None:
@@ -760,6 +1017,7 @@ class D01Backend:
         ctx = Ctx132(cfg, cam, res)
         n_pix = res * res
         acc = np.zeros((n_pix * NTAG, 3), np.float64)
+        accS = np.zeros((n_pix * NTAG * NSPLIT, 3), np.float64) if split else None
         done = 0; launch = 0; t0 = time.perf_counter()
         while done < spp:
             b = min(chunk, spp - done); n = n_pix * b
@@ -769,6 +1027,10 @@ class D01Backend:
             ray, _ = ctx.sensor.sample_ray(0.0, 0.5, px, mi.Point2f(0.5))
             buf = dr.zeros(F, n_pix * NTAG * 3)
             dr.eval(buf)
+            bufS = None
+            if split:
+                bufS = dr.zeros(F, n_pix * NTAG * NSPLIT * 3)
+                dr.eval(bufS)
 
             def on_contrib(val, fam_un, st, mask, emitter_hit, bcov_extra=None):
                 val = dr.select(mask, val, 0.0)
@@ -790,14 +1052,34 @@ class D01Backend:
                 chain = mask & st['all_delta'] & B_(emitter_hit) & (ev >= 1)
                 put(U(CHAIN0) + e - 1, val, chain)
                 TD.scatter_add(buf, items)
+                if bufS is not None:
+                    sub = dr.minimum(st['nvis'], 3) * 3 + dr.minimum(st['nroom'], 2)
+                    sitems = []
+                    for bk_, msk_ in ((U(0), mask), (bk, mask), (U(CHAIN0) + e - 1, chain)):
+                        base_ = ((pix * NTAG + bk_) * NSPLIT + sub) * 3
+                        for c in range(3):
+                            sitems.append((val[c], base_ + c, msk_))
+                    TD.scatter_add(bufS, sitems)
 
             st = ctx.init_state(n)
             ctx.walk_tagged(sampler, ray, st, on_contrib)
             acc += np.array(buf, np.float64).reshape(-1, 3)
+            if split:
+                accS += np.array(bufS, np.float64).reshape(-1, 3)
             done += b; launch += 1
-            del buf, sampler
+            del buf, bufS, sampler
         out = (acc / spp).reshape(res, res, NTAG, 3)
-        return out, {'seconds': time.perf_counter() - t0, 'spp': spp, 'seed': seed, 'res': res, 'cam': cam, 'chunk': chunk}
+        info = {'seconds': time.perf_counter() - t0, 'spp': spp, 'seed': seed, 'res': res, 'cam': cam, 'chunk': chunk}
+        if not split:
+            return out, info
+        info['split_axes'] = {'vis': list(SPLIT_VIS), 'room': list(SPLIT_ROOM),
+                              'definition': 'vis = optical-domain visits along the camera path (maximal runs of consecutive domain '
+                                            'vertices), room = opaque scattering vertices before the first domain visit (all opaque '
+                                            'vertices so far for paths without a visit); state at the contribution',
+                              'closure': 'vsplit.sum((3, 4)) == ref up to float32 accumulation order only (separate buffer); for exact '
+                                         'closure use vsplit.sum((3, 4)) as the tag totals'}
+        vs = (accS / spp).reshape(res, res, NTAG, len(SPLIT_VIS), len(SPLIT_ROOM), 3)
+        return out, info, vs
 
 
 class _GeoT:
@@ -820,14 +1102,84 @@ def within_bin(x, y, z, bn):
     return np.clip(fz - iz, 0, 1), np.clip(fp - ip, 0, 1), b2 != bn
 
 
+# ====================================================================================================================== functional source
+def stratified_points(q, seed, n=None):
+    """Area-stratified points on every carrier rectangle: jittered g x g strata (g = sqrt(q)), jitter from default_rng(seed) drawn
+    for all NC patches at once (a patch subset uses the same points). Returns a, b [n, q] float32 in [0, 1) (rectangle coordinates =
+    chart coordinates on D01). Rectangles are parallelograms with orthogonal edges, so uniform (a, b) is area-uniform."""
+    n = NC if n is None else n
+    g = int(round(math.sqrt(q)))
+    assert g * g == q, 'q must be a square (g x g strata)'
+    j = np.random.default_rng(seed).random((2, n, q))
+    ia = np.repeat(np.arange(g), g); ib = np.tile(np.arange(g), g)
+    top = np.float32(1.0) - np.float32(2.0 ** -24)
+    a = np.minimum(((ia[None] + j[0]) / g).astype(np.float32), top)
+    b = np.minimum(((ib[None] + j[1]) / g).astype(np.float32), top)
+    return a, b
+
+
+def rescale_sigma(sig_hat, s, mass):
+    """sigma_s = sigma_hat_s * s / (sum_t m~_t sigma_hat_t) per (patch, bin, channel) (float64). Fallbacks: denominator 0 < s ->
+    broadcast sigma_s = s; s == 0 -> sigma = 0. sig_hat [N, S, NB, 3], s [N, NB, 3], mass [N, S]. Returns (sigma, counts)."""
+    s64 = np.asarray(s, np.float64)
+    den = np.einsum('ns,nsmc->nmc', np.asarray(mass, np.float64), sig_hat)
+    pos = den > 0
+    sigma = sig_hat * (s64 / np.where(pos, den, 1.0))[:, None]
+    sigma = np.where(pos[:, None], sigma, 0.0)
+    fb = (~pos) & (s64 > 0)
+    sigma = np.where(fb[:, None], s64[:, None], sigma)
+    zs = s64 == 0
+    tot = float(s64.sum())
+    cnt = {'cells': int(s64.size), 'fallback_broadcast_cells': int(fb.sum()),
+           'fallback_share_of_s': float(s64[fb].sum() / tot) if tot > 0 else 0.0,
+           's_zero_cells': int(zs.sum()), 's_zero_cells_with_sigma_hat_pos': int((zs & (sig_hat > 0).any(1)).sum()),
+           'share_of_sigma_hat_mass_in_s_zero_cells': float((den * zs).sum() / max(float(den.sum()), 1e-300))}
+    return sigma, cnt
+
+
+def tent_moments(n):
+    """Exact integrals over [0, 1] of the 1-D tents (core132.tent) m0_k = int t_k du and m1_k = int u t_k du: 2-point
+    Gauss-Legendre on every linear piece (exact for polynomials of degree <= 3; the integrands are of degree <= 2)."""
+    if n == 1:
+        return np.array([1.0]), np.array([0.5])
+    hh = 1.0 / (n - 1); xs = np.arange(n) * hh
+    gl = np.array([-1.0, 1.0]) / math.sqrt(3.0)
+    m0 = np.zeros(n); m1 = np.zeros(n)
+    for k in range(n):
+        for lo, hi in ((xs[k] - hh, xs[k]), (xs[k], xs[k] + hh)):
+            if lo < -1e-12 or hi > 1 + 1e-12:
+                continue
+            x = 0.5 * (lo + hi) + 0.5 * (hi - lo) * gl
+            t = np.clip(1.0 - np.abs(x - xs[k]) / hh, 0.0, None)
+            m0[k] += 0.5 * (hi - lo) * t.sum(); m1[k] += 0.5 * (hi - lo) * (t * x).sum()
+    return m0, m1
+
+
+def linear_field_hat_average(basis, coef):
+    """Exact hat-weighted average of E = a + b u + c v on the unit chart for every node: coef [N, 3] -> [N, S] (hat2 index iu * sv + iv;
+    D01 rectangles: all nodes active, h~ = h)."""
+    m0u, m1u = tent_moments(basis.su); m0v, m1v = tent_moments(basis.sv)
+    mu = np.repeat(m1u / m0u, basis.sv); mv = np.tile(m1v / m0v, basis.su)
+    return coef[:, :1] + coef[:, 1:2] * mu[None] + coef[:, 2:3] * mv[None]
+
+
 # ====================================================================================================================== item generation
 def seed_of(split, idx, light, half):
     return 1320000000 + GEN_SEED[split] * 1000000 + (idx % 10000) * 100 + light * 10 + half
 
 
+SINGLE_LIGHT_NOTE = ('per-light item convention: s, sigma, f2 / fh / fhF and the sidecar of light l are computed in a scene that '
+                     'contains ONLY light l; the other emitter spheres of the item are absent (not occluders, not visible). The '
+                     'multi-light tagged reference contains all emitter spheres; the sum of per-light items differs from it by their '
+                     'occlusion / visibility (convention, not estimator error).')
+SIDECAR_NOTE = ('the D01 pointwise sidecar is a SUBSET of the training target run: the first side_spp probes per (patch, bin) of the '
+                'f2 run with seed half 0; its cell means are not independent of f2 (an independent-seed z test is the estimand check).')
+
+
 def make_item(cfg, root, split, idx, spp, halves=1, kstar=KSTAR, side_spp=16, basis=CORE.Basis(), relation=True):
     """One training / validation item in the train132.Item format: <root>/<split>/g<idx>.npz (s, f2, fh, fhF [, f2b, fhb, fhFb], cnt,
-    lights, cfg, K_star, meta), the IFACE132 sidecar g<idx>_pt132.npz, and <root>/relations/relation132_d01_<cfg>.pt."""
+    lights, cfg, K_star, meta), the IFACE132 sidecar g<idx>_pt132.npz, and <root>/relations/relation132_d01_<cfg>.pt.
+    Single-light convention: SINGLE_LIGHT_NOTE (recorded in meta). Sidecar: SIDECAR_NOTE (recorded in meta and the sidecar meta)."""
     od = Path(root) / split; od.mkdir(parents=True, exist_ok=True)
     fn = od / f'g{idx:04d}.npz'
     if fn.exists():
@@ -848,10 +1200,10 @@ def make_item(cfg, root, split, idx, spp, halves=1, kstar=KSTAR, side_spp=16, ba
         else:
             dig = torch.load(rp, map_location='cpu', weights_only=True)['digest']
         rel_info = {'path': str(rp.relative_to(root)), 'digest': dig}
-    S, SG, T, Tb, sides, stats = [], [], [], [], [], []
+    S, SG, T, Tb, sides, stats, src_info = [], [], [], [], [], [], []
     for li, l in enumerate(cfg['lights']):
         s, sg = be.source([l], basis)
-        S.append(s); SG.append(sg)
+        S.append(s); SG.append(sg); src_info.append(be.last_source_info)
         r = be.probe_targets(l, spp, seed_of(split, idx, li, 0), kstar, side_spp)
         T.append(r); sides.append(r.get('side')); stats.append(r['stats'])
         if halves == 2:
@@ -859,7 +1211,11 @@ def make_item(cfg, root, split, idx, spp, halves=1, kstar=KSTAR, side_spp=16, ba
             Tb.append(rb); stats.append(rb['stats'])
     meta = {'estimator': 'd01_132.probe_targets (pt86 rules + ownership termination at the optical domain)', 'kstar': kstar,
             'spp': spp, 'halves': halves, 'seeds': [seed_of(split, idx, li, h) for li in range(len(cfg['lights'])) for h in range(halves)],
-            'source': {'psrc': C.PSRC, 'light_samples': 64, 'seed': 1, 'points_seed': 1301}, 'relation': rel_info,
+            'source': {'psrc': C.PSRC, 'light_samples': 64, 'seed': 1, 'points_seed': 1301,
+                       'sigma_rule': 'hat_area (F2 fix): own %d-point stratified quadrature, ratio estimator, rescaled to the native s '
+                                     '(sum_s m~_s sigma_s == s)' % Q_SIGMA, 'sigma_points_seed': SIGMA_SEED,
+                       'per_light': src_info}, 'relation': rel_info,
+            'single_light_convention': SINGLE_LIGHT_NOTE, 'sidecar_independence': SIDECAR_NOTE,
             'revision': be.revision(), 'stats': stats, 'code': code_manifest(), 'stack': stack_info(), 'basis': list(map(int, (basis.su, basis.sv, basis.az, basis.ap)))}
     d = {'s': np.stack(S), 'f2': np.stack([r['f2'] for r in T]), 'fh': np.stack([r['fh'] for r in T]), 'fhF': np.stack([r['fhF'] for r in T]),
          'cnt': np.stack([r['cnt'] for r in T]), 'lights': json.dumps(cfg['lights']), 'cfg': json.dumps(cfg), 'K_star': kstar,
@@ -872,7 +1228,8 @@ def make_item(cfg, root, split, idx, spp, halves=1, kstar=KSTAR, side_spp=16, ba
         sc = {k_: np.stack([sd[k_] for sd in sides]) for k_ in ('pid', 'bn', 'u', 'v', 'tz', 'tp', 'val', 'ok')}
         side_meta = {'estimator': 'probe event 2 contribution of each probe (f2 estimand before averaging); probes = the first '
                                   f'{side_spp} per (patch, bin) of the f2 run (seed half 0)', 'seed': meta['seeds'][::halves],
-                     'samples_per_patch_bin': side_spp, 'stack': stack_info(), 'code_sha256': code_manifest(),
+                     'samples_per_patch_bin': side_spp, 'independence': SIDECAR_NOTE, 'single_light_convention': SINGLE_LIGHT_NOTE,
+                     'sigma_rule': meta['source']['sigma_rule'], 'stack': stack_info(), 'code_sha256': code_manifest(),
                      'basis': meta['basis'], 'mass_rule': be.chart(basis).mass_rule}
         tmp = od / f'g{idx:04d}_pt132.tmp.npz'
         np.savez(tmp, sigma=np.stack(SG).astype(np.float16), pid=sc['pid'].astype(np.int32), bn=sc['bn'].astype(np.uint8),
@@ -889,9 +1246,227 @@ def _rel(a, b):
     return float(np.abs(np.asarray(a, np.float64) - np.asarray(b, np.float64)).max() / max(np.abs(np.asarray(b, np.float64)).max(), 1e-30))
 
 
-def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
+def multi_light_check(basis, res=64):
+    """MULTI_LIGHT_RULE: configuration {A, B} vs {A, B0} + {A0, B} (X0 = the same emitter sphere at zero radiance) on the SPH
+    fixture (lights as optical_132.check_two_light_frames). Sigma superposition is CONSTRUCTION (plumbing), not evidence: under
+    MULTI_LIGHT_RULE the per-light parts of {A, B} use per_light_lights(AB, i), which are exactly the light lists of {A, B0} /
+    {A0, B} (same digest -> same Ctx132 scene, same seeds), so superposition holds by definition of the rule and can only fail
+    through a bookkeeping / rescale / non-determinism error in _source_multi (a light-index permutation would not show). The
+    discriminating criterion is the control (must disagree): the pre-rule 'combined' rescale. Recorded: native s additivity of the configuration (s_AB vs
+    s_A_B0 + s_A0_B and vs the per-light sum inside the AB call) and the scalar-contract identities."""
+    lA = S8.FIX_LIGHT; lB = S8.light([-0.6, 1.6, 0.4], 50.0)
+    z = lambda l: S8.light(l['pos'], 0.0)
+    cfgs = {'AB': [lA, lB], 'A_B0': [lA, z(lB)], 'A0_B': [z(lA), lB]}
+    S, SG, SGc, INF = {}, {}, {}, {}
+    t0 = time.perf_counter()
+    for k, ll in cfgs.items():
+        b = D01Backend(fixture_config('SPH', lights=ll), res=res)
+        S[k], SG[k] = b.source(None, basis)
+        INF[k] = b.last_source_info
+        _, SGc[k] = b.source(None, basis, multi_light='combined')
+    f64 = lambda x: np.asarray(x, np.float64)
+    sup = _rel(f64(SG['AB']), f64(SG['A_B0']) + f64(SG['A0_B']))
+    sup_c = _rel(f64(SGc['AB']), f64(SGc['A_B0']) + f64(SGc['A0_B']))
+    i = INF['AB']
+    return {'config': 'SPH', 'lights': cfgs,
+            'sigma_superposition_rel_max': sup,
+            'sigma_superposition_abs_max': float(np.abs(f64(SG['AB']) - f64(SG['A_B0']) - f64(SG['A0_B'])).max()),
+            'control_combined_rule_superposition_rel_max': sup_c,
+            'native_s_additivity_across_configs_rel_max': _rel(f64(S['AB']), f64(S['A_B0']) + f64(S['A0_B'])),
+            'native_s_additivity_across_configs_rel_l1': float(np.abs(f64(S['AB']) - f64(S['A_B0']) - f64(S['A0_B'])).sum()
+                                                               / max(np.abs(f64(S['AB'])).sum(), 1e-300)),
+            'AB_native_s_additivity': i['native_s_additivity'],
+            'AB_identity_sum_m_sigma_vs_s_rel_max': i['identity_sum_m_sigma_vs_s_rel_max'],
+            'AB_identity_sum_m_sigma_vs_sum_per_light_s_rel_max': i['identity_sum_m_sigma_vs_sum_per_light_s_rel_max'],
+            'AB_per_light_identity_rel_max': max(r['identity_sum_m_sigma_l_vs_s_l_rel_max'] for r in i['per_light']),
+            'AB_per_light': i['per_light'], 'rule': MULTI_LIGHT_RULE, 'seconds': time.perf_counter() - t0,
+            'label': 'superposition: construction (plumbing: exact by definition of MULTI_LIGHT_RULE, not an empirical result); '
+                     'control: discrimination (gated); identities: construction (plumbing); additivity: descriptive'}
+
+
+class Gate:
+    """Gating record of a selftest: predeclared pass criteria (enter all_pass), plumbing checks (cannot fail beyond rounding or
+    compare a quantity with itself: listed with their state, excluded from all_pass) and descriptive fields (no rule). A criterion
+    whose input is missing (section not run / exception) fails."""
+
+    def __init__(self, R):
+        self.R, self.criteria, self.plumbing = R, {}, {}
+
+    def _ev(self, fn, rule):
+        try:
+            v, ok = fn(self.R)
+            return {'value': v, 'pass': bool(ok), 'rule': rule}
+        except Exception as e:  # noqa: BLE001 -- a missing input fails the criterion
+            return {'value': None, 'pass': False, 'rule': rule, 'error': repr(e)[:300]}
+
+    def crit(self, name, rule, fn):
+        self.criteria[name] = self._ev(fn, rule)
+
+    def plumb(self, name, rule, fn):
+        self.plumbing[name] = self._ev(fn, rule)
+
+    def result(self, descriptive, provenance):
+        failed = sorted(k for k, v in self.criteria.items() if not v['pass'])
+        return {'all_pass': bool(self.criteria) and not failed, 'n_criteria': len(self.criteria), 'failed_criteria': failed,
+                'criteria': self.criteria, 'plumbing': self.plumbing,
+                'plumbing_failed': sorted(k for k, v in self.plumbing.items() if not v['pass']),
+                'descriptive_fields': descriptive, 'rule_provenance': provenance}
+
+
+def gate_d01(R):
+    """Predeclared pass criteria of d01_132 --selftest (fixed 2026-12-14 for the WL132 X2 gating; see rule_provenance)."""
+    g = Gate(R)
+    rel_tol, rf_tol = 1e-5, 1e-6            # float32 accumulation-order tolerance (rel); float32 rounding (rel)
+
+    def allv(*xs):
+        return bool(all(xs))
+    g.crit('relation_slab_parity_tracer_state_rays', 'hit / dbin-on-hits / cz equal to tracer_d01.state_rays; no domain ray is a tracer hit',
+           lambda R: ((p := R['relation']['slab_parity_with_tracer_state_rays']),
+                      allv(p['hit_equal'], p['dbin_equal_on_hits'], p['cz_equal'], p['domain_rays_hit_in_tracer'] == 0)))
+    g.crit('relation_sphere_parity_layout_tracer_state_rays', 'rect hits / dbin / cz equal; domain flag == tracer sphere hits',
+           lambda R: ((p := R['relation']['sphere_parity_layout_with_tracer_state_rays']),
+                      allv(p['rect_hit_equal'], p['dbin_equal_on_rect_hits'], p['domain_equals_tracer_sphere_hits'], p['cz_equal'])))
+    g.crit('relation_rw_vs_model_d01_geostate', 'rw bitwise equal to model_d01.GeoState on slab and sphere layouts',
+           lambda R: ((p := R['relation']['rw_vs_tracer_d01_and_model_d01_path']), allv(p['slab']['bitwise'], p['sphere']['bitwise'])))
+    g.crit('relation_native_addressing', 'hit_chart_out_of_box == 0, dbin_recompute_mismatch == 0, no hit index >= 576',
+           lambda R: ((p := R['relation']['sphere_default_stats']),
+                      allv(p['hit_chart_out_of_box_1e-4'] == 0, p['dbin_recompute_mismatch'] == 0, R['relation']['no_hit_into_domain_or_object_ids'])))
+    g.crit('relation_functional_vs_scalar_flight', f'rel <= {rf_tol} (broadcast sender: sum_s m_s e_s == scalar flight)',
+           lambda R: (R['relation']['functional_vs_scalar_flight_rel'], R['relation']['functional_vs_scalar_flight_rel'] <= rf_tol))
+    g.crit('source_native_parity_tracer', 'native s bitwise equal to tracer_d01.source (slab; sphere parity layout)',
+           lambda R: ((R['source']['slab_bitwise'], R['source']['sphere_parity_layout_bitwise']),
+                      allv(R['source']['slab_bitwise'], R['source']['sphere_parity_layout_bitwise'])))
+    g.crit('sigma_linear_field_q99', 'linear-field rel error q99 < 0.02 on active nodes (target predeclared in sigma_qualification)',
+           lambda R: ((b := R['source']['sigma_qualification']['b_linear'])['rel_err_active_nodes']['q99'], b['pass_q99_lt_2pct']))
+    g.crit('sigma_linear_field_control_discriminates', 'u <-> v swapped control: rel error q50 > 0.02 (must disagree)',
+           lambda R: ((v := R['source']['sigma_qualification']['b_linear']['control_uv_swapped_exact_rel_err_q50']), v > 0.02))
+    g.crit('sigma_multi_light_control_discriminates', 'pre-rule combined rescale: superposition rel > 1e-5 (must disagree)',
+           lambda R: ((v := R['source']['multi_light']['control_combined_rule_superposition_rel_max']), v > 1e-5))
+    g.crit('targets_z_vs_independent_f2', '|z mean| <= 0.05 and z std in [0.8, 1.25] (same z-std band as optical_132 check_full_order)',
+           lambda R: (((z := R['targets_sidecar']['z_vs_independent_f2'])['mean'], z['std']),
+                      abs(z['mean']) <= 0.05 and 0.8 <= z['std'] <= 1.25))
+    g.crit('targets_sidecar_coords_in_range', 'u, v, tz, tp of ok samples in [0, 1]',
+           lambda R: (R['targets_sidecar']['sidecar_coords_in_range'], R['targets_sidecar']['sidecar_coords_in_range']))
+
+    def tracer(R):
+        p = R['reference']['tracer_camera_parity']; m = R['reference']['total_pixel_max']
+        r0 = {k: v for k, v in p.items() if k.startswith('R0_')}
+        worst = max(r0.values()) / m
+        return ({'total_rel_max': p['total_rel_max'], 'emitvis_rel_max': p['emitvis_rel_max'], 'R0_abs_max_over_pixel_max': worst},
+                p['total_rel_max'] <= rel_tol and p['emitvis_rel_max'] <= rel_tol and worst <= rf_tol)
+    g.crit('reference_tracer_camera_parity', f'TOTAL / EMITVIS rel <= {rel_tol}; R0 class buckets abs <= {rf_tol} x pixel max', tracer)
+    g.crit('reference_tag_closure', f'sum of class tags vs TOTAL rel <= {rel_tol}',
+           lambda R: (R['reference']['closure_rel_max'], R['reference']['closure_rel_max'] <= rel_tol))
+    g.crit('reference_visit_split', f'split closes to the tags (rel <= {rel_tol}); main output with split=True bitwise unchanged',
+           lambda R: (((v := R['reference']['visit_split'])['closure_split_to_tags_rel_max'], v['main_output_split_vs_nosplit_bitwise']),
+                      v['closure_split_to_tags_rel_max'] <= rel_tol and v['main_output_split_vs_nosplit_bitwise']))
+    def recount(R):
+        v = R['reference']['visit_recount']
+        fx5 = ('SPH', 'RSPH', 'SLAB', 'PRISM', 'TSPH')
+        per = {fx: (v[fx]['pass'], v[fx]['controls_discriminate']) for fx in fx5}      # KeyError (missing fixture) fails the criterion
+        return per, v['all_pass'] and all(a and b for a, b in per.values()) and len(per) == 5
+    g.crit('reference_visit_recount', 'zero nvis / nroom mismatches and both controls disagree on each of the 5 fixtures (SPH, RSPH, SLAB, '
+           'PRISM, TSPH; a missing fixture fails)', recount)
+    g.crit('reference_R0_counting_probe', 'floor first opaque vertex odd >= 3, ceiling even >= 2, nvis 1 / nroom 0',
+           lambda R: ((p := R['reference']['R0_counting_probe']),
+                      allv(p['floor_all_odd_ge3'], p['ceiling_all_even_ge2'], p['first_opaque_vertex_all_nvis1_nroom0'])))
+
+    def kinds(R):
+        out = {}
+        for fx in ('SPH', 'RSPH', 'SLAB', 'PRISM', 'TSPH'):
+            k = R['kinds'][fx]
+            out[fx] = bool(k['ref_closure_rel'] <= rel_tol and k['relation']['hit_chart_out_of_box_1e-4'] == 0
+                           and k['relation']['dbin_recompute_mismatch'] == 0)
+        out['src_same_geometry_as_train'] = R['kinds']['sampler']['src_same_geometry_as_train']
+        return out, all(out.values())
+    g.crit('kinds_smoke', f'every domain kind: reference closure rel <= {rel_tol}, relation addressing clean; src split = train geometry', kinds)
+    def gpu(R):
+        m = R['gpu_memory_whole_selftest']
+        return m, (m['drjit_device_peak_mib'] is not None and m['combined_upper_bound_mib'] <= 4096)
+    g.crit('gpu_budget_4GB_whole_selftest', 'Dr.Jit device peak over the whole selftest (folded before every malloc_clear_statistics) + '
+           'torch reserved peak over the whole selftest <= 4096 MiB (allocator-level upper bound; CUDA context / OptiX driver memory not '
+           'included)', gpu)
+
+    def item(R):
+        c = R['item']['check_sidecar']
+        v = {k: c[k] for k in ('sigma_shape_ok', 'pid_range_ok', 'bn_range_ok', 'coord_range_ok', 'val_finite', 'sigma_recon_rel_l1')}
+        v['relation_digest_ok'] = R['item']['relation_digest_ok']; v['sidecar_found'] = R['item']['sidecar_found']
+        return v, allv(c['sigma_shape_ok'], c['pid_range_ok'], c['bn_range_ok'], c['coord_range_ok'], c['val_finite'],
+                       c['sigma_recon_rel_l1'] <= 2 ** -11, v['relation_digest_ok'], v['sidecar_found'])
+    g.crit('item_writer_contract', 'train132.check_sidecar ranges / shapes / finiteness, float16 sigma recon rel L1 <= 2^-11, relation '
+           'digest, sidecar present', item)
+    # ---------------------------------------------------------------- plumbing (construction / self-comparison; not in all_pass)
+    cc = lambda R: R['carrier_chart']
+    g.plumb('carrier_chart_construction', 'N 576, layout prefix, area 36 m2, uv == ab, masses analytic (<= 1e-12), partition of unity',
+            lambda R: ((c := cc(R))['mass_vs_analytic_max_abs'], allv(c['N'] == NC, c['carrier_is_layout_prefix'],
+                                                                     abs(c['total_area_m2'] - 36) < 1e-9, c['chart_uv_vs_ab_max_abs'] <= 1e-12,
+                                                                     c['mass_vs_analytic_max_abs'] <= 1e-12, c['hat_partition_of_unity_max_dev'] <= 1e-12)))
+    g.plumb('relation_hat_partitions', 'hr / hs / ga partition dev <= 1e-6 (construction)',
+            lambda R: ((r := R['relation'])['hr_mass_sum_max_dev'], max(r['hr_mass_sum_max_dev'], r['hs_partition_on_hits_max_dev'],
+                                                                        r['ga_partition_on_hits_max_dev']) <= 1e-6))
+    g.plumb('relation_save_reload', 'train132 save / load digest and hits equal (self-comparison)',
+            lambda R: ((s := R['relation']['saved'])['digest'], allv(s['reload_digest_ok'], s['reload_hit_equal'])))
+    g.plumb('sigma_scalar_contract', 'sum_s m~_s sigma_s == s rel <= 1e-6 (rescale construction); sigma >= 0',
+            lambda R: ((s := R['source'])['sigma_closure_rel_max'], max(s['sigma_closure_rel_max'], s['sigma_closure_slab_rel_max']) <= 1e-6
+                       and s['sigma_min'] >= 0))
+    g.plumb('sigma_uniform_field', 'ratio estimator on a uniform field (construction)',
+            lambda R: ((a := R['source']['sigma_qualification']['a_uniform'])['after_rescale_float32_over_E_max_abs_dev'],
+                       a['after_rescale_float32_over_E_max_abs_dev'] <= 1e-6))
+    g.plumb('sigma_determinism', 'source sigma reproduced bitwise by the qualification',
+            lambda R: ((v := R['source']['sigma_qualification']['c_real_light']['determinism_plumbing_source_sigma_reproduced_bitwise']), v))
+    g.plumb('sigma_multi_light_superposition', f'MULTI_LIGHT_RULE: sigma_AB vs sigma_A_B0 + sigma_A0_B rel <= {rf_tol} (construction: the '
+            'per-light parts of AB are the A_B0 / A0_B light lists, same scene digest and seeds; exact by definition of the rule; '
+            'catches bookkeeping / rescale errors only, not a light-index permutation)',
+            lambda R: ((v := R['source']['multi_light']['sigma_superposition_rel_max']), v <= rf_tol))
+    g.plumb('sigma_multi_light_identities', 'per light and vs sum_l s_l: sum_s m~ sigma == s rel <= 1e-6 (construction)',
+            lambda R: ((m := R['source']['multi_light'])['AB_per_light_identity_rel_max'],
+                       max(m['AB_per_light_identity_rel_max'], m['AB_identity_sum_m_sigma_vs_sum_per_light_s_rel_max']) <= 1e-6))
+    g.plumb('sidecar_vs_same_run_f2', 'sidecar subset of the same f2 run (self-comparison)',
+            lambda R: ((v := R['targets_sidecar']['plumbing']['sidecar_mean_vs_same_run_f2_rel_max']), v <= 1e-6))
+    g.plumb('visit_split_counter_consistency', 'tag / counter consistency true by construction of walk_tagged',
+            lambda R: ((v := R['reference']['visit_split']['counter_consistency']['all_zero']), v))
+    g.plumb('kinds_sigma_contract', 'sum_s m~ sigma == s per kind (construction)',
+            lambda R: ((v := max(R['kinds'][fx]['sigma_closure_rel'] for fx in ('SPH', 'RSPH', 'SLAB', 'PRISM', 'TSPH'))), v <= 1e-6))
+    descriptive = ['source.sigma_qualification.c_real_light', 'source.sigma_qualification.d_old_vs_new', 'source.floor_irradiance_sum_sphere_over_none',
+                   'source.multi_light.native_s_additivity_*', 'source.multi_light.AB_identity_sum_m_sigma_vs_s_rel_max',
+                   'targets_sidecar.pooled_rel_diff_A_vs_B', 'targets_sidecar.energy_fractions', 'targets_sidecar.f2_sum_domain_over_none',
+                   'reference.vs_mitsuba_path_image_mean_ratio (no SE: descriptive)', 'reference.image_mean_by_tag', 'kinds.*.ref_dom_fraction',
+                   'item.check_sidecar.val_cellmean_vs_f2_rel_l1 (4 samples per cell)', 'timing', 'timing_reference', 'relation.dense_kappa32']
+    prov = ('criteria fixed 2026-12-14 (WL132 package X2) before this gated run; parity / bitwise / closure tolerances follow the '
+            'contracts in the docstrings; sigma_linear_field_q99 was predeclared in sigma_qualification; targets_z_vs_independent_f2 '
+            'reuses the z-std band of optical_132.check_full_order and was gated for the first time here, after earlier ungated runs '
+            'had shown its values (disclosed); the multi-light criteria are new with MULTI_LIGHT_RULE. Review repair (X2, 2026-12-14, fixed '
+            'before the rerun): sigma_multi_light_superposition moved from criteria to plumbing (exact by definition of the rule: the '
+            'per-light parts of AB are the A_B0 / A0_B light lists); sigma_multi_light_control_discriminates stays the discriminating '
+            'criterion; gpu_budget_4GB replaced by gpu_budget_4GB_whole_selftest (the earlier figure covered section 7 only; now the '
+            'Dr.Jit peak is folded before every clear and the torch reserved peak spans the whole selftest, their sum gated); '
+            'reference_visit_recount requires all 5 fixtures (was vacuous on an empty set). Exit code 3 = criteria pass, plumbing failed.')
+    return g.result(descriptive, prov)
+
+
+_DRJIT_PEAK = {'mib': None, 'reads': []}
+
+
+def _drjit_fold(where):
+    """Fold the current Dr.Jit device peak into the whole-selftest maximum (call before every malloc_clear_statistics and at the end)."""
+    _, pk = drjit_device_mem()
+    _DRJIT_PEAK['reads'].append((where, pk))
+    if pk is not None:
+        _DRJIT_PEAK['mib'] = pk if _DRJIT_PEAK['mib'] is None else max(_DRJIT_PEAK['mib'], pk)
+    return pk
+
+
+def _drjit_clear(where):
+    _drjit_fold(where)
+    dr.malloc_clear_statistics()
+
+
+def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False, R=None):
     torch.cuda.reset_peak_memory_stats() if torch.cuda.is_available() else None
-    R = {'stack': stack_info(), 'code': code_manifest(), 'copied': COPIED, 'started': time.strftime('%Y-%m-%d %H:%M:%S')}
+    _DRJIT_PEAK['mib'] = None; _DRJIT_PEAK['reads'] = []
+    out = Path(out).resolve(); side = out.parent          # side outputs next to the record (--out)
+    R = {} if R is None else R
+    R.update({'stack': stack_info(), 'code': code_manifest(), 'copied': COPIED, 'started': time.strftime('%Y-%m-%d %H:%M:%S')})
     T0 = time.perf_counter()
     basis = CORE.Basis(3, 3, 3, 3)
     cfg_sph = fixture_config('SPH'); cfg_slab = fixture_config('SLAB')
@@ -952,7 +1527,7 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
         'hr_mass_sum_max_dev': float(((rel.hr.double() * mass[pid_r]).sum(1) - 1).abs().max()),
         'hs_partition_on_hits_max_dev': float((rel.hs[okh].double().sum(1) - 1).abs().max()),
         'ga_partition_on_hits_max_dev': float((rel.ga[okh].double().sum(1) - 1).abs().max()),
-        'rw_vs_model_d01_rule_bitwise': bool(torch.equal(rel.rw, torch.as_tensor(be.trace_relation()['cz']) * (DOMEGA_BIN / KAPPA))),
+        'rw_vs_tracer_d01_and_model_d01_path': rw_cross_path(be_slab, be, basis, hT, dT, cT),
         'no_hit_into_domain_or_object_ids': bool(int(hit.max()) < NC)}
     # functional deposit consistency: broadcast sender -> sum_s m_s e_s == scalar flight (S = 3x3, A = 1)
     b31 = CORE.Basis(3, 3, 1, 1)
@@ -977,7 +1552,7 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
                                       'native_rw_sum_per_receiver_mean': float(rel.rw.view(NC, -1).double().sum(1).mean())}
     del reld
     if TR132 is not None:
-        rp = REPO / 'results' / 'int132' / f'relation132_d01_{cfg_sph["name"]}.pt'
+        rp = side / f'relation132_d01_{cfg_sph["name"]}.pt'             # dev outputs only (package rule; next to --out)
         dig = be.save_relation(rp, rel, basis)
         Bd = TR132.load_relation(rp, 'cpu')
         R['relation']['saved'] = {'path': str(rp.relative_to(REPO)), 'digest': dig, 'reload_digest_ok': Bd.digest == dig,
@@ -992,9 +1567,11 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
     lt = [S8.FIX_LIGHT]
     sT_slab = be_slab.ctx.source(lt)
     s_slab, sg_slab = be_slab.source(lt, basis)
+    info_slab = be_slab.last_source_info
     sT_sph = be.ctx.source(lt)
     s_sph_p, sg_sph_p = be.source(lt, basis, parity_layout=True)
     s_sph, sg_sph = be.source(lt, basis)
+    info_sph = be.last_source_info
     be_none = D01Backend(fixture_config('NONE'))
     s_none, _ = be_none.source(lt, basis)
     rec = np.einsum('ns,nsmc->nmc', ch.mass, sg_sph.astype(np.float64))
@@ -1004,12 +1581,16 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
         'slab_vs_tracer_source_max_abs': float(np.abs(s_slab - sT_slab).max()), 'slab_bitwise': bool(np.array_equal(s_slab, sT_slab)),
         'sphere_parity_layout_vs_tracer_rect_max_abs': float(np.abs(s_sph_p - sT_sph[:NC]).max()),
         'sphere_parity_layout_bitwise': bool(np.array_equal(s_sph_p, sT_sph[:NC])),
+        'sigma_rule': 'hat_area (F2 fix)', 'sigma_info_sphere': info_sph, 'sigma_info_slab': info_slab,
         'sigma_closure_rel_max': _rel(rec, s_sph), 'sigma_closure_float16_rel_l1': float(np.abs(rec16 - s_sph).sum() / np.abs(s_sph).sum()),
         'sigma_min': float(sg_sph.min()),
         'sigma_closure_slab_rel_max': _rel(np.einsum('ns,nsmc->nmc', ch.mass, sg_slab.astype(np.float64)), s_slab),
         'floor_irradiance_sum_sphere_over_none': float(s_sph[floor].sum() / s_none[floor].sum()),
         'patches_shadowed_by_sphere_gt20pct': int(((s_sph.sum((1, 2)) < 0.8 * s_none.sum((1, 2))) & (s_none.sum((1, 2)) > 0)).sum()),
-        's': time.perf_counter() - t}
+        'cost_s_per_light': {'native_s': info_sph['seconds_s'], 'sigma': info_sph['seconds_sigma']}}
+    R['source']['sigma_qualification'] = sigma_qualification(be, basis, lt, s_sph, sg_sph, quick)
+    R['source']['multi_light'] = multi_light_check(basis)
+    R['source']['s'] = time.perf_counter() - t
 
     # ---------------------------------------------------------------- 4. probe targets: sidecar vs f2 (z-scores)
     t = time.perf_counter()
@@ -1031,7 +1612,10 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
     R['targets_sidecar'] = {
         'config': cfg_sph['name'], 'spp': spp4, 'kstar': KSTAR, 'stats_A': A['stats'], 'stats_B': Bt['stats'],
         'sidecar_M': int(len(ok)), 'sidecar_ok_frac': float(ok.mean()),
-        'sidecar_mean_vs_same_run_f2_rel_max': _rel(m_s, A['f2'].reshape(-1, 3)),
+        'plumbing': {'sidecar_mean_vs_same_run_f2_rel_max': _rel(m_s, A['f2'].reshape(-1, 3)),
+                     'label': 'plumbing only: the sidecar is a subset of the same f2 run (here all its probes), so this compares f2 '
+                              'with itself (bookkeeping / dtype check); the estimand check is z_vs_independent_f2'},
+        'sidecar_independence': SIDECAR_NOTE,
         'sidecar_coords_in_range': bool(all(float(sd[k_][ok].min()) >= 0 and float(sd[k_][ok].max()) <= 1 for k_ in ('u', 'v', 'tz', 'tp'))),
         'z_vs_independent_f2': {'cells_channels': int(use.sum()), 'mean': float(z.mean()), 'std': float(z.std()),
                                 'frac_abs_gt3': float((np.abs(z) > 3).mean()), 'frac_abs_gt4': float((np.abs(z) > 4).mean()),
@@ -1068,7 +1652,9 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
     img = {n_: float(ref[:, :, i].mean()) for i, n_ in enumerate(TAG_NAMES)}
     R['reference'] = {'config': cfg_sph['name'], 'res': res, 'spp': spp5, 'info': rinfo,
                       'closure_abs_max': float(np.abs(csum - tot).max()), 'closure_rel_max': _rel(csum, tot),
-                      'tracer_camera_parity': tracer_cmp, 'image_mean_by_tag': img}
+                      'tracer_camera_parity': tracer_cmp, 'image_mean_by_tag': img, 'total_pixel_max': float(np.abs(tot).max())}
+    R['reference']['visit_split'] = split_checks(be, ref, spp5, 1320501, res)
+    R['reference']['visit_recount'] = visit_recount(spp=4 if quick else 8)
     # R0 counting: rays straight down through the sphere centre (interface interactions = events): first opaque vertex on the floor
     # must carry an odd event count >= 3, on the ceiling an even count >= 2
     R['reference']['R0_counting_probe'] = r0_count_probe(be)
@@ -1087,7 +1673,11 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
         rl = b_.relation(basis, 'cpu')
         s_, sg_ = b_.source(None, basis)
         rr, _ = b_.reference_tagged(4, 1320601, res=32, chunk=4)
-        kinds[fx] = {'relation': rl.stats, 's_sum': float(s_.sum()), 'sigma_closure_rel': _rel(np.einsum('ns,nsmc->nmc', b_.chart(basis).mass, sg_.astype(np.float64)), s_),
+        si_ = b_.last_source_info
+        kinds[fx] = {'relation': rl.stats, 's_sum': float(s_.sum()),
+                     'sigma_fallback': {k_: si_.get(k_) for k_ in ('fallback_broadcast_cells', 'fallback_share_of_s', 's_zero_cells_with_sigma_hat_pos',
+                                                                    'identity_sum_m_sigma_vs_s_rel_max', 'seconds_sigma')},
+                     'sigma_closure_rel': _rel(np.einsum('ns,nsmc->nmc', b_.chart(basis).mass, sg_.astype(np.float64)), s_),
                      'ref_closure_rel': _rel(rr[:, :, CLASS_TAGS].sum(2), rr[:, :, 0]),
                      'ref_dom_fraction': float(sum(rr[:, :, i].sum() for i, n_ in enumerate(TAG_NAMES) if '_dom_' in n_) / max(rr[:, :, 0].sum(), 1e-30)),
                      'revision': b_.revision()}
@@ -1099,7 +1689,7 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
 
     # ---------------------------------------------------------------- 7. timing at protocol-like sample counts
     t = time.perf_counter()
-    dr.malloc_clear_statistics()
+    _drjit_clear('before section 7 (covers sections 1-6)')
     spp7 = 8 if quick else 64
     cfgt = sample_config('train', 3)                     # a PRISM item
     bt = D01Backend(cfgt)
@@ -1108,12 +1698,16 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
     t1 = time.perf_counter(); _ = bt.relation(basis, 'cpu'); t_rel = time.perf_counter() - t1
     used, peak = drjit_device_mem()
     side_bytes = sum(v.nbytes for v in r7['side'].values())
-    dr.malloc_clear_statistics()
+    _drjit_clear('section 7 after targets / relation')
     t1 = time.perf_counter(); _ = bt.reference_tagged(16 if quick else 64, 1320889, res=128, chunk=16); t_ref = time.perf_counter() - t1
     _, peak_ref = drjit_device_mem()
     R['timing_reference'] = {'res': 128, 'spp': 16 if quick else 64, 'seconds': t_ref, 'drjit_device_peak_mib': peak_ref}
     R['timing'] = {'config': cfgt['name'], 'spp_per_patch_bin': spp7, 'kstar': KSTAR, 'probes': NC * NB * spp7,
-                   'source_s_per_light': t_src, 'targets_s_per_light': t_tgt, 'relation_s': t_rel, 'stats': r7['stats'],
+                   'source_s_per_light': t_src, 'source_split_s': {'native_s': bt.last_source_info['seconds_s'],
+                                                                   'sigma': bt.last_source_info['seconds_sigma']},
+                   'sigma_fallback': {k_: bt.last_source_info.get(k_) for k_ in ('fallback_broadcast_cells', 'fallback_share_of_s',
+                                                                                  's_zero_cells_with_sigma_hat_pos')},
+                   'targets_s_per_light': t_tgt, 'relation_s': t_rel, 'stats': r7['stats'],
                    'drjit_device_peak_mib': peak, 'drjit_device_used_mib': used,
                    'torch_peak_mib': torch.cuda.max_memory_allocated() / 2 ** 20 if torch.cuda.is_available() else None,
                    'sidecar_bytes_per_light_16spp': int(side_bytes),
@@ -1124,7 +1718,7 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
     # ---------------------------------------------------------------- 8. item writer -> train132.Item / check_sidecar (small spp)
     t = time.perf_counter()
     if TR132 is not None:
-        root = OUT_DEV / 'd01_132_items'
+        root = side / 'd01_132_items'
         cfg8 = sample_config('val', 0)
         for p_ in (root / 'val').glob('g0000*'):
             p_.unlink()
@@ -1139,12 +1733,41 @@ def selftest(out=OUT_DEV / 'd01_132_selftest.json', quick=False):
         R['item'] = {'config': cfg8['name'], 'seconds': info8['seconds'], 'keys': sorted(z8.files), 'sidecar_found': it.sidecar is not None,
                      'shapes': {k_: list(np.shape(dd[k_])) for k_ in ('s', 'f2', 'fh', 'sigma', 'pid', 'val')}, 'check_sidecar': chk,
                      'relation_digest_ok': B8.digest == json.loads(str(z8['meta']))['relation']['digest'], 's': time.perf_counter() - t}
+    _drjit_fold('end of selftest (after section 8)')
+    tr = torch.cuda.max_memory_reserved() / 2 ** 20 if torch.cuda.is_available() else 0.0
+    ta = torch.cuda.max_memory_allocated() / 2 ** 20 if torch.cuda.is_available() else 0.0
+    R['gpu_memory_whole_selftest'] = {
+        'drjit_device_peak_mib': _DRJIT_PEAK['mib'], 'drjit_peak_reads': list(_DRJIT_PEAK['reads']),
+        'torch_reserved_peak_mib': tr, 'torch_allocated_peak_mib': ta,
+        'combined_upper_bound_mib': (_DRJIT_PEAK['mib'] or 0.0) + tr,
+        'scope': ('whole selftest: torch peaks reset once at the start and never again; the Dr.Jit whos_str device peak is read before '
+                  'every malloc_clear_statistics and at the end and the maximum kept; the sum of the two allocator peaks bounds their '
+                  'simultaneous total from above; CUDA context and OptiX / driver allocations are not included')}
     R['total_s'] = time.perf_counter() - T0
     R['finished'] = time.strftime('%Y-%m-%d %H:%M:%S')
-    out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(R, indent=1, default=_js))
-    print(json.dumps(R, indent=1, default=_js)[:6000])
+    R['gate'] = gate_d01(R)
+    R['all_pass'] = R['gate']['all_pass']
+    write_json(out, R)
+    print(json.dumps({'all_pass': R['all_pass'], 'failed_criteria': R['gate']['failed_criteria'],
+                      'plumbing_failed': R['gate']['plumbing_failed'], 'total_s': R['total_s']}, indent=1, default=_js))
     return R
+
+
+def exit_code(R):
+    """0 all criteria pass and no plumbing failed; 1 a criterion failed (all_pass false); 3 every criterion passes but a plumbing
+    check failed (all_pass stays true by the gating rule; the nonzero sub-code and a stderr warning make the failure visible)."""
+    if R.get('all_pass') is not True:
+        return 1
+    pf = R.get('gate', {}).get('plumbing_failed', [])
+    if pf:
+        print(f'WARNING: all_pass true but plumbing checks failed: {pf} (exit code 3)', file=sys.stderr)
+        return 3
+    return 0
+
+
+def write_json(out, R):
+    out = Path(out); out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(R, indent=1, default=_js), encoding='utf8', newline='\n')
 
 
 def _js(o):
@@ -1169,6 +1792,259 @@ def mitsuba_path(cfg, res, spp, seed):
     return acc / n
 
 
+def _q(x):
+    x = np.asarray(x, np.float64).ravel()
+    if x.size == 0:
+        return None
+    return {'n': int(x.size), 'q50': float(np.quantile(x, 0.5)), 'q90': float(np.quantile(x, 0.9)), 'q99': float(np.quantile(x, 0.99)),
+            'max': float(x.max()), 'mean': float(x.mean())}
+
+
+def sigma_qualification(be, basis, lights, s, sigma, quick=False, n_sub=64):
+    """Qualification of the F2 functional source (selftest section 3). (a) uniform field (construction check of the ratio estimator);
+    (b) linear field E = a + b u + c v vs the exact hat-weighted average (exact piecewise polynomial integration), target q99 < 2 %;
+    (c) real light: sigma_hat / sigma vs an independent converged estimate (>= 4096 points per patch, other points and light samples)
+    on a random 64-patch subset, errors vs standard errors; native s vs the converged patch mean (record); (d) old vs new per-node
+    pattern on the uniform and linear fields."""
+    ch = be.chart(basis); act = ch.active; S = basis.S
+    out = {}
+    rng = np.random.default_rng(1320431)
+    a_, b_ = stratified_points(Q_SIGMA, SIGMA_SEED)
+    pr = np.repeat(np.arange(NC), Q_SIGMA)
+    u, v = ch.uv(pr, be.surface_point(pr, a_.ravel().astype(np.float64), b_.ravel().astype(np.float64)))
+    # (a) uniform field, per-patch constant
+    E0 = rng.uniform(0.5, 2.0, NC)
+    shu = be.sigma_hat(None, basis, E=np.repeat(E0, Q_SIGMA).reshape(NC, Q_SIGMA, 1, 1))
+    ru = shu['sig_hat'][:, :, 0, 0] / E0[:, None]
+    sig_u, cnt_u = rescale_sigma(shu['sig_hat'], E0.reshape(NC, 1, 1), ch.mass)
+    ru_full = sig_u[:, :, 0, 0].astype(np.float32).astype(np.float64) / E0[:, None]
+    out['a_uniform'] = {'label': 'construction check (self-normalised ratio estimator: cannot deviate beyond rounding)',
+                        'active_nodes': int(act.sum()), 'sigma_hat_over_E_max_abs_dev': float(np.abs(ru[act] - 1).max()),
+                        'after_rescale_float32_over_E_max_abs_dev': float(np.abs(ru_full[act] - 1).max())}
+    # (b) linear field
+    coef = np.stack([rng.uniform(2.0, 3.0, NC), rng.uniform(-1.0, 1.0, NC), rng.uniform(-1.0, 1.0, NC)], 1)
+    El = (coef[pr, 0] + coef[pr, 1] * u + coef[pr, 2] * v).reshape(NC, Q_SIGMA, 1, 1)
+    shl = be.sigma_hat(None, basis, E=El)
+    ex = linear_field_hat_average(basis, coef)
+    rel_new = np.abs(shl['sig_hat'][:, :, 0, 0] - ex) / np.abs(ex)
+    # wrong-orientation control: the same estimate against the exact average of the u <-> v swapped field (must disagree)
+    ex_sw = linear_field_hat_average(basis, coef[:, [0, 2, 1]])
+    out['b_linear'] = {'field': 'E = a + b u + c v, a ~ U(2, 3), b, c ~ U(-1, 1) per patch (rng 1320431)',
+                       'exact': 'piecewise 2-point Gauss-Legendre of the tent products (exact for degree <= 3)',
+                       'rel_err_active_nodes': _q(rel_new[act]), 'target_q99': 0.02,
+                       'pass_q99_lt_2pct': bool(np.quantile(rel_new[act], 0.99) < 0.02),
+                       'control_uv_swapped_exact_rel_err_q50': float(np.quantile(np.abs(shl['sig_hat'][:, :, 0, 0] - ex_sw)[act] / np.abs(ex_sw[act]), 0.5))}
+    # (d) old rule (native psrc points, h_s / m_s weights) on the same uniform / linear fields
+    up = np.random.default_rng(1301).random((2, NC, C.PSRC)).astype(np.float32)
+    ho = be.point_hats(basis, np.arange(NC), up[0], up[1])                                   # [NC, PSRC, S]
+    pro = np.repeat(np.arange(NC), C.PSRC)
+    uo, vo = ch.uv(pro, be.surface_point(pro, up[0].ravel().astype(np.float64), up[1].ravel().astype(np.float64)))
+    Elo = (coef[pro, 0] + coef[pro, 1] * uo + coef[pro, 2] * vo).reshape(NC, C.PSRC)
+    old_u = ho.sum(1) / (C.PSRC * ch.mass)
+    old_l = (ho * Elo[..., None]).sum(1) / (C.PSRC * ch.mass)
+    out['d_old_vs_new'] = {
+        'uniform_field_rel_sd_of_sigma_over_E': {'old_native_points': float(old_u[act].std() / old_u[act].mean()),
+                                                 'new_hat_area_after_rescale': float(ru_full[act].std() / ru_full[act].mean()),
+                                                 'label_new': 'construction check (ratio estimator + rescale to s = E0 force sigma / E = 1; '
+                                                              'cannot fail beyond rounding); only the old value is informative'},
+        'informative_comparison': 'linear_field_rel_err_vs_exact (old vs new on the same exact hat averages) and the old uniform-field '
+                                  'rel SD / range; the new uniform-field value is a construction check',
+        'uniform_field_old_range': [float(old_u[act].min()), float(old_u[act].max())],
+        'linear_field_rel_err_vs_exact': {'old_native_points': _q((np.abs(old_l - ex) / np.abs(ex))[act]),
+                                          'new_hat_area_sigma_hat': _q(rel_new[act])}}
+    # (c) real light: main estimate (same seeds as the source) vs an independent converged estimate on a patch subset
+    t0 = time.perf_counter()
+    main = be.sigma_hat(lights, basis, want_se=True)
+    t_main = time.perf_counter() - t0
+    sig_re, cnt = rescale_sigma(main['sig_hat'], s, ch.mass)
+    sub = np.sort(np.random.default_rng(1320415).choice(NC, n_sub, replace=False))
+    q_conv = 1024 if quick else 4096
+    t0 = time.perf_counter()
+    conv = be.sigma_hat(lights, basis, q=q_conv, seed=SIGMA_SEED_CONV, pids=sub, want_se=True)
+    t_conv = time.perf_counter() - t0
+    # independent replicate of the main 256-point estimate (other points and light samples): scale for the main-vs-converged numbers
+    rep_ = be.sigma_hat(lights, basis, q=Q_SIGMA, seed=SIGMA_SEED_REP, pids=sub)
+    m_sh = main['sig_hat'][sub]; c_sh = conv['sig_hat']
+    d = m_sh - c_sh
+    se = np.sqrt(main['se'][sub] ** 2 + conv['se'] ** 2)
+    use = se > 0
+    z = d[use] / se[use]
+    big = np.zeros(d.shape, bool); big[use] = np.abs(z) > 3
+    den = np.abs(c_sh).sum((2, 3))
+    nz = den > 0
+    node_rel = np.abs(d).sum((2, 3))[nz] / den[nz]
+    conv_re, _ = rescale_sigma(c_sh, s[sub], ch.mass[sub])
+    dd = sigma[sub].astype(np.float64) - conv_re
+    den_re = np.abs(conv_re).sum((2, 3)); nz_re = den_re > 0
+    node_rel_re = np.abs(dd).sum((2, 3))[nz_re] / den_re[nz_re]
+    node_rel_final_vs_conv_hat = np.abs(sigma[sub].astype(np.float64) - c_sh).sum((2, 3))[nz] / den[nz]
+    rl1 = lambda x, y: float(np.abs(x - y).sum() / max(np.abs(y).sum(), 1e-300))
+    sc = conv['mean_E']
+    s_new_mean = np.einsum('ns,nsmc->nmc', ch.mass[sub], m_sh)
+    sb = lambda x, y: float((x - y).sum() / max(np.abs(y).sum(), 1e-300))
+    zpos = (m_sh[use] > 0) & (c_sh[use] > 0)
+    tot_m = m_sh.sum((2, 3)); tot_c = c_sh.sum((2, 3)); okt = tot_c > 0
+    out['c_real_light'] = {
+        'label': 'descriptive (no predeclared pass rule); the estimand check is the signed pooled bias, reported against an independent '
+                 '256-point replicate as its scale',
+        'config': be.cfg['name'], 'light': lights, 'patches': int(n_sub), 'subset_seed': 1320415,
+        'replicate': {'q': Q_SIGMA, 'points_seed': SIGMA_SEED_REP, 'light_seed_family': SIGMA_SEED_REP + 1},
+        'signed_pooled_bias_vs_converged': {'main': sb(m_sh, c_sh), 'replicate': sb(rep_['sig_hat'], c_sh),
+                                            'definition': 'sum(estimate - converged) / sum(|converged|) over the 64-patch subset'},
+        'pooled_rel_l1_vs_converged': {'main': rl1(m_sh, c_sh), 'replicate': rl1(rep_['sig_hat'], c_sh)},
+        'per_node_total_ratio_main_over_converged_q01_q50_q99': [float(x) for x in np.quantile(tot_m[okt] / tot_c[okt], [0.01, 0.5, 0.99])],
+        'z_mean_cells_main_and_converged_positive': float(z[zpos].mean()) if zpos.any() else None,
+        'z_mean_note': 'the negative overall z mean comes from the SE estimated on the same sample (cells with a low estimate get a low '
+                       'SE) in sparse bins and from bins where the main estimate is 0 (SE 0, z only from the converged SE); the '
+                       'signed pooled bias is the mass-level check',
+        'converged': {'q': q_conv, 'points_seed': SIGMA_SEED_CONV, 'light_samples': 64, 'seconds': t_conv},
+        'determinism_plumbing_source_sigma_reproduced_bitwise': bool(np.array_equal(sig_re.astype(np.float32), sigma)),
+        'sigma_hat_vs_converged_z': {'cells_channels': int(use.sum()), 'mean': float(z.mean()), 'std': float(z.std()),
+                                     'frac_abs_gt3': float((np.abs(z) > 3).mean()), 'frac_abs_gt4': float((np.abs(z) > 4).mean()),
+                                     'max_abs': float(np.abs(z).max()),
+                                     'se_note': 'delta-method SE of the ratio with iid points (conservative for stratified points)'},
+        'z_tail_abs_gt3': {'cells': int(big.sum()), 'share_of_converged_mass': float(np.abs(c_sh)[big].sum() / max(np.abs(c_sh).sum(), 1e-300)),
+                           'cells_with_main_estimate_zero': int((big & (m_sh == 0)).sum()),
+                           'note': 'main estimate 0 -> its delta-method SE is 0 (bin unobserved by the 256-point quadrature)'},
+        'sigma_hat_vs_converged_node_rel_l1': _q(node_rel),
+        'sigma_hat_vs_converged_pooled_rel_l1': rl1(m_sh, c_sh),
+        'sigma_final_vs_converged_rescaled_to_same_s_node_rel_l1': _q(node_rel_re),
+        'sigma_final_vs_converged_hat_node_rel_l1_descriptive': _q(node_rel_final_vs_conv_hat),
+        'median_rel_se_main_over_value': float(np.median((main['se'][sub][use] / np.maximum(np.abs(m_sh[use]), 1e-300)))),
+        'native_s_vs_converged_patch_mean_rel_l1_cells': rl1(s[sub], sc),
+        'new_quadrature_patch_mean_vs_converged_rel_l1_cells': rl1(s_new_mean, sc),
+        'native_s_record_optical_132': '0.135 cell rel L1 at 64 x 64 gather points (optical_132 check_deposit_semantics, NONE fixture)',
+        'seconds_main_estimate_full_576': t_main}
+    return out
+
+
+def split_checks(be, ref, spp, seed, res):
+    """reference_tagged(split=True) on the same scene / seed as `ref`: (1) closure of the split to the tags -- NOT exact: the split is
+    a separate float32 atomic buffer, so it closes to float32 accumulation order (every contribution is scattered to exactly one
+    sub-bucket, so this is mainly an index-layout check); a consumer that needs exact closure must take the tag totals of the split
+    run as vsplit.sum((3, 4)); (2) consistency / plumbing of the visit / room counters against the tag state (dmed, camdom): opaque
+    tags carry no visit, domain tags at least one, CAM tags 0 room vertices, LS / MID tags >= 1 room vertex, EMIT (0, 0). These
+    hold by construction of walk_tagged (dmed and nvis share the predicate, camdom forces nroom 0) and only guard against coding
+    slips in the counter update; the evidence check of multi-visit counting and of the nroom freeze is visit_recount (independent
+    per-depth recount); (3) main output with split=True vs the earlier split=False run (same seed); (4) descriptive image means of
+    the split HIGH domain tags."""
+    ref2, info2, vs = be.reference_tagged(spp, seed, res=res, chunk=16, split=True)
+    names = {n_: i for i, n_ in enumerate(TAG_NAMES)}
+    ssum = vs.sum((3, 4))
+    absmax = lambda x: float(np.abs(x).max()) if x.size else 0.0
+    tot_abs = max(float(np.abs(ref2[:, :, 0]).max()), 1e-30)
+    viol = {}
+    opq = [i for n_, i in names.items() if '_opq_' in n_]
+    dom = [i for n_, i in names.items() if '_dom_' in n_]
+    cam = [i for n_, i in names.items() if '_dom_CAM_' in n_]
+    lsmid = [i for n_, i in names.items() if '_dom_LS_' in n_ or '_dom_MID_' in n_]
+    viol['opaque_tags_with_visits_abs_max'] = absmax(vs[:, :, opq, 1:])
+    viol['domain_tags_without_visit_abs_max'] = absmax(vs[:, :, dom, 0])
+    viol['cam_tags_with_room_ge1_abs_max'] = absmax(vs[:, :, cam, :, 1:])
+    viol['ls_mid_tags_with_room0_abs_max'] = absmax(vs[:, :, lsmid, :, 0])
+    viol['emit_outside_v0r0_abs_max'] = absmax(vs[:, :, names['EMIT']].reshape(res, res, -1, 3)[:, :, 1:])
+    viol['total_pixel_max_for_scale'] = tot_abs
+    viol['all_zero'] = bool(all(v == 0.0 for k_, v in viol.items() if k_.endswith('abs_max')))
+    viol['label'] = ('consistency / plumbing: true by construction of walk_tagged (guards against coding slips in the counter update); '
+                     'not evidence for multi-visit counting or the nroom freeze (see visit_recount)')
+    img = {}
+    for n_ in ('HIGH_dom_CAM_REACH', 'HIGH_dom_CAM_UNREACH', 'HIGH_dom_LS_REACH', 'HIGH_dom_LS_UNREACH', 'HIGH_dom_MID_REACH',
+               'HIGH_dom_MID_UNREACH', 'E2_dom_LS_UNREACH', 'TOTAL'):
+        m = vs[:, :, names[n_]].mean((0, 1)).sum(-1)
+        img[n_] = {f'{SPLIT_VIS[a]}_{SPLIT_ROOM[b]}': float(m[a, b]) for a in range(len(SPLIT_VIS)) for b in range(len(SPLIT_ROOM))
+                   if m[a, b] != 0.0}
+    return {'closure_split_to_tags_rel_max': _rel(ssum, ref2), 'closure_split_to_tags_abs_max': float(np.abs(ssum - ref2).max()),
+            'closure_note': 'float32 accumulation order (separate atomic buffer), not exact; exact closure only for the derived totals '
+                            'vsplit.sum((3, 4)); the main output itself stays bitwise equal to split=False',
+            'counter_consistency': viol, 'main_output_split_vs_nosplit_rel_max': _rel(ref2, ref),
+            'main_output_split_vs_nosplit_bitwise': bool(np.array_equal(ref2, ref)),
+            'image_mean_rgbsum_by_split': img, 'seconds': info2['seconds'], 'axes': info2['split_axes'],
+            'shape': list(vs.shape)}
+
+
+def visit_recount(fxs=('SPH', 'RSPH', 'SLAB', 'PRISM', 'TSPH'), res=64, spp=8, seed=1320511):
+    """Evidence check of the visit / room counters of walk_tagged (the quantities behind reference_tagged(split=True)): camera paths
+    of each fixture are walked with an on_vertex hook that records, per depth, the active mask, the domain predicate of the vertex
+    and walk_tagged's counters (nvis, nroom). The counters are recomputed in numpy with a different formulation: nvis_d = number of
+    run starts (domain vertex whose predecessor is not a domain vertex) among vertices <= d (cumulative sum), nroom_d = number of
+    active opaque vertices <= d that lie before the path's first domain vertex (index comparison with argmax). Pass: zero mismatches
+    at every active vertex. Discrimination controls (must disagree): nvis counted per domain vertex (no run merging) and nroom
+    without the freeze after the first visit."""
+    out = {}
+    for fx in fxs:
+        be_ = D01Backend(fixture_config(fx), res=res)
+        ctx = Ctx132(be_.cfg, be_.cam, res)
+        n = res * res * spp
+        sampler = TD.Rng(seed * 1000003, n)
+        idx = dr.arange(U, n); pix = idx // spp
+        px = mi.Point2f(F(pix % res) + sampler.next_1d(), F(pix // res) + sampler.next_1d()) / res
+        ray, _ = ctx.sensor.sample_ray(0.0, 0.5, px, mi.Point2f(0.5))
+        rec = []
+        diel = B_(bool(ctx.obj_diel))
+
+        def on_contrib(*a, **k):
+            return None
+
+        def on_vertex(si, ray_, st, newev, mask):
+            dom = mask & si.is_valid() & dr.eq(si.shape, ctx.obj) & diel
+            item = (B_(mask), dom, U(st['nvis']), U(st['nroom']))
+            dr.eval(*item)
+            rec.append(item)
+
+        st = ctx.init_state(n)
+        ctx.walk_tagged(sampler, ray, st, on_contrib, on_vertex)
+        dr.sync_thread()
+        M = np.stack([np.asarray(r[0]) for r in rec]).astype(bool)
+        D = np.stack([np.asarray(r[1]) for r in rec]).astype(bool) & M
+        NV = np.stack([np.asarray(r[2]) for r in rec]).astype(np.int64)
+        NR = np.stack([np.asarray(r[3]) for r in rec]).astype(np.int64)
+        nd = M.shape[0]
+        prevD = np.vstack([np.zeros((1, n), bool), D[:-1]])
+        nvis_ref = np.cumsum(D & ~prevD, 0)
+        first = np.where(D.any(0), D.argmax(0), nd)                   # first domain vertex depth (nd: never)
+        before = np.arange(nd)[:, None] < first[None, :]
+        nroom_ref = np.cumsum(M & ~D & before, 0)
+        ctl_nvis = np.cumsum(D, 0)                                   # control: every domain vertex counted
+        ctl_nroom = np.cumsum(M & ~D, 0)                             # control: no freeze after the first visit
+        mm = lambda a, b: int((M & (a != b)).sum())
+        fin_v = nvis_ref.max(0)
+        room_after = (M & ~D & ~before).any(0)
+        out[fx] = {'paths': int(n), 'vertices': int(M.sum()), 'depths': int(nd),
+                   'paths_ge1_visit': int((fin_v >= 1).sum()), 'paths_ge2_visits': int((fin_v >= 2).sum()),
+                   'paths_ge3_visits': int((fin_v >= 3).sum()), 'paths_room_vertex_after_first_visit': int(room_after.sum()),
+                   'nvis_mismatch_vertices': mm(NV, nvis_ref), 'nroom_mismatch_vertices': mm(NR, nroom_ref),
+                   'control_nvis_per_vertex_mismatch_vertices': mm(NV, ctl_nvis),
+                   'control_nroom_unfrozen_mismatch_vertices': mm(NR, ctl_nroom)}
+        out[fx]['pass'] = bool(out[fx]['nvis_mismatch_vertices'] == 0 and out[fx]['nroom_mismatch_vertices'] == 0)
+        out[fx]['controls_discriminate'] = bool(out[fx]['control_nvis_per_vertex_mismatch_vertices'] > 0
+                                                and out[fx]['control_nroom_unfrozen_mismatch_vertices'] > 0)
+        del rec, st, sampler, ray
+    out['all_pass'] = bool(all(v['pass'] for v in out.values() if isinstance(v, dict)))
+    out['label'] = 'evidence (can fail): independent numpy recount of nvis / nroom at every active vertex of camera paths'
+    out['settings'] = {'res': res, 'spp': spp, 'seed': seed, 'maxd': TD.MAXD}
+    return out
+
+
+def rw_cross_path(be_slab, be_sph, basis, hT, dT, cT):
+    """Relation quadrature weights rw against the historical path: tracer_d01.Ctx.state_rays (cos theta cz of its own rays) ->
+    model_d01.GeoState (its own rw = cz * DOMEGA / KAPPA arithmetic). Slab Layout: default draws (identical to the tracer's);
+    sphere Layout: parity_layout draws. Can fail on a ray-order, cosine or measure mismatch (replaces the former self-comparison)."""
+    import model_d01 as MD                    # imported unchanged (legacy D01 model; only GeoState is used)
+    out = {}
+    for name, b_, par, trc in (('slab', be_slab, False, (hT, dT, cT)), ('sphere', be_sph, True, None)):
+        if trc is None:
+            trc = b_.ctx.state_rays()
+        L = b_.L
+        z = {'pc': L.PC, 'pn': L.PN, 'pt': L.PT, 'parea': L.PAREA, 'pmat': L.PMAT, 'hit': trc[0], 'dbin': trc[1], 'cz': trc[2]}
+        gsm = MD.GeoState(z, 'cpu')
+        rw_m = gsm.rw[:NC].reshape(-1)
+        rl = b_.relation(basis, 'cpu', parity_layout=par)
+        out[name] = {'parity_layout': par, 'bitwise': bool(torch.equal(rl.rw, rw_m)),
+                     'max_abs': float((rl.rw.double() - rw_m.double()).abs().max()),
+                     'rw_sum_mean_per_receiver': float(rl.rw.view(NC, -1).double().sum(1).mean())}
+    return out
+
+
 def r0_count_probe(be, n=1 << 16):
     """Straight-down rays through the sphere centre's vertical (smooth sphere fixture): record the event count ev0 and height of the
     first opaque vertex of every path that touched the domain. Floor (y ~ 0): T T = 3, T R R T = 5, ...; ceiling (y ~ 2): R = 2,
@@ -1182,7 +2058,7 @@ def r0_count_probe(be, n=1 << 16):
     rr = 0.02 * dr.sqrt(r.x); ph = 2 * math.pi * r.y                    # 2 cm disc around the axis (near-normal incidence)
     o = mi.Point3f(c[0] + rr * dr.cos(ph), 1.95, c[2] + rr * dr.sin(ph))
     ray = mi.Ray3f(o, mi.Vector3f(0, -1, 0))
-    rec = {'ev': U(0), 'y': F(-1.0), 'seen': B_(False)}
+    rec = {'ev': U(0), 'y': F(-1.0), 'seen': B_(False), 'nvis': U(0), 'nroom': U(0)}
 
     def on_contrib(*a, **k):
         return None
@@ -1191,19 +2067,25 @@ def r0_count_probe(be, n=1 << 16):
         on_obj = dr.eq(si.shape, ctx.obj)
         first = mask & ~on_obj & ~rec['seen'] & st['dmed']
         rec['ev'] = dr.select(first, st['ev0'], rec['ev']); rec['y'] = dr.select(first, si.p.y, rec['y'])
+        rec['nvis'] = dr.select(first, st['nvis'], rec['nvis']); rec['nroom'] = dr.select(first, st['nroom'], rec['nroom'])
         rec['seen'] = rec['seen'] | (mask & ~on_obj)
-        dr.schedule(rec['ev'], rec['y'], rec['seen'])
+        dr.schedule(rec['ev'], rec['y'], rec['seen'], rec['nvis'], rec['nroom'])
 
     st = ctx.init_state(n)
     ctx.walk_tagged(sampler, ray, st, on_contrib, on_vertex, maxd=12)
-    dr.eval(rec['ev'], rec['y']); dr.sync_thread()
+    dr.eval(rec['ev'], rec['y'], rec['nvis'], rec['nroom']); dr.sync_thread()
     ev = np.asarray(rec['ev']).astype(np.int64); y = np.asarray(rec['y'])
+    nv = np.asarray(rec['nvis']).astype(np.int64); nr = np.asarray(rec['nroom']).astype(np.int64)
     fl = (np.abs(y) < 1e-3) & (ev > 0); ce = (np.abs(y - 2.0) < 1e-3) & (ev > 0)
+    fo = fl | ce
     return {'rays': n, 'floor_paths': int(fl.sum()), 'ceiling_paths': int(ce.sum()),
             'floor_event_counts': {int(k): int(v) for k, v in zip(*np.unique(ev[fl], return_counts=True))},
             'ceiling_event_counts': {int(k): int(v) for k, v in zip(*np.unique(ev[ce], return_counts=True))},
             'floor_all_odd_ge3': bool(fl.any() and np.all((ev[fl] % 2 == 1) & (ev[fl] >= 3))),
-            'ceiling_all_even_ge2': bool(ce.any() and np.all((ev[ce] % 2 == 0) & (ev[ce] >= 2)))}
+            'ceiling_all_even_ge2': bool(ce.any() and np.all((ev[ce] % 2 == 0) & (ev[ce] >= 2))),
+            'first_opaque_vertex_visit_counts': {int(k): int(v) for k, v in zip(*np.unique(nv[fo], return_counts=True))},
+            'first_opaque_vertex_room_counts': {int(k): int(v) for k, v in zip(*np.unique(nr[fo], return_counts=True))},
+            'first_opaque_vertex_all_nvis1_nroom0': bool(fo.any() and np.all((nv[fo] == 1) & (nr[fo] == 0)))}
 
 
 # ====================================================================================================================== CLI
@@ -1215,6 +2097,8 @@ def _items(spec, n_max=100000):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--selftest', action='store_true'); ap.add_argument('--quick', action='store_true')
+    ap.add_argument('--out', dest='st_out', default=str(OUT_DEV / 'd01_132_selftest.json'),
+                    help='selftest record; side outputs (relation .pt, d01_132_items) go to its directory')
     sub = ap.add_subparsers(dest='cmd')
     g = sub.add_parser('gen'); g.add_argument('--root', required=True); g.add_argument('--split', default='train')
     g.add_argument('--items', default='0:1'); g.add_argument('--spp', type=int, default=64); g.add_argument('--halves', type=int, default=1)
@@ -1225,8 +2109,18 @@ def main(argv=None):
     f.add_argument('--spp', type=int, default=64); f.add_argument('--seed', type=int, default=1320500); f.add_argument('--out', required=True)
     A = ap.parse_args(argv)
     if A.selftest:
-        selftest(quick=A.quick)
-        return
+        out = Path(A.st_out)
+        R = {}
+        try:
+            selftest(out, quick=A.quick, R=R)
+        except BaseException as e:  # noqa: BLE001 -- record and fail (exit code 2)
+            import traceback
+            R['error'] = traceback.format_exc()
+            R['all_pass'] = False
+            write_json(out, R)
+            print(R['error'], file=sys.stderr)
+            return 2
+        return exit_code(R)
     if A.cmd == 'gen':
         for i in _items(A.items):
             cfg = sample_config(A.split, i, tuple(A.kinds))
@@ -1235,7 +2129,7 @@ def main(argv=None):
     elif A.cmd == 'relation':
         cfg = fixture_config(A.fx, A.moved)
         be = D01Backend(cfg)
-        out = A.out or str(REPO / 'results' / 'int132' / f'relation132_d01_{cfg["name"]}.pt')
+        out = A.out or str(OUT_DEV / f'relation132_d01_{cfg["name"]}.pt')
         rel = be.relation(CORE.Basis(), 'cpu')
         print(be.save_relation(out, rel, CORE.Basis()), rel.stats)
     elif A.cmd == 'reference':
@@ -1247,6 +2141,7 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    main()
-    sys.stdout.flush()
-    os._exit(0)
+    _code = main()
+    _code = 0 if _code is None else int(_code)
+    sys.stdout.flush(); sys.stderr.flush()
+    os._exit(_code)                 # os._exit avoids the Dr.Jit / CUDA teardown at interpreter exit; the code carries the verdict

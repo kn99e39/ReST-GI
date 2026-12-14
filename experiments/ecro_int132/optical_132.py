@@ -36,9 +36,16 @@ Integrated components (camera lanes; one Dr.Jit camera sampler = tracer_d01 rend
                             event offset m: emit (m), nee1 (m + 1), nee2 (m + 2), neeH (>= m + 3), high_single (m + 3),
                             high_tail (>= m + 4), opt*_<src>_<fam>, high_dep_* (as above + m)
   src: FIX (light -> domain chain), BOUNCE (light -> room y -> domain chain; room outgoing from the selected query, the once-scattered
-  state a.u for the H2 query and rho/pi E_dir for the physical one), BOUNCEM (optional: higher-order room outgoing a.(y_single +
-  y_tail)), PASS2 (witness D: deposit-derived H2 outgoing state -> entry atoms -> second composition). fam: R, TT, TRT, TRkT (fam
-  events 1, 2, 3, >= 4; BOUNCE + 1; PASS2 >= 3).
+  state a.u for the H2 query and rho/pi E_dir for the physical one), BOUNCEM (room orders >= 2: a.(y_single + y_tail) for the H2
+  query, RoomFullOrder.multi for the physical one; on in every arm, owner-designer decision 2a), PASS2 (witness D: deposit-derived
+  outgoing state -> entry atoms -> second composition; on for D2P, D3, D4Q, off for D2, D4R, D3S (decision 2a, ARMS_NOTE); H2 arm
+  D3: H2 response of the FIX deposit; D2P / D4Q: rho/pi E_FIX, PhysDepositQuery). fam: R, TT, TRT, TRkT (fam events 1, 2, 3, >= 4;
+  BOUNCE + 1; BOUNCEM / PASS2 >= 2 + fam).
+  Stage D convention: one light per optical frame (Pipeline refuses more unless multi_light_diagnostic=True; LIGHT_CONVENTION).
+  Declared omissions (owner-designer rule 2b; arm_support / reference_views on one reference_fine run): >= 2 domain visits outside the
+  PASS2 support, the deposit's room orders >= 2 before re-entry, and for the H2 arms the optical-deposit tail (deposit received at
+  camera vertex >= 3, >= 4 with HIGH_dep2). Component / family comparisons are made against the reference RESTRICTED to the arm's
+  declared support; the omitted families are reported separately (share of the frame and of HIGH), and the full-reference ratio too.
 
 Ownership (plan 7.3): every path segment meeting the optical domain is owned by optics -- the camera walk, the continuation walks and
 the relation rays end at the domain, NEE shadow rays are occluded by it, and every family arriving at an opaque vertex through the
@@ -152,7 +159,23 @@ def _mem_now():
     return ta, tp, du, dp
 
 
+_PROC_PEAK = {'torch_allocated_mib': 0.0, 'torch_reserved_mib': 0.0, 'drjit_device_mib': None, 'folds': 0}
+
+
+def _proc_peak_fold():
+    """Fold the current peak counters into the process-wide maxima (called before every reset and at the end of the selftest),
+    so the whole-process peaks survive the Timer's per-scope resets."""
+    if torch.cuda.is_available():
+        _PROC_PEAK['torch_allocated_mib'] = max(_PROC_PEAK['torch_allocated_mib'], torch.cuda.max_memory_allocated() / 2 ** 20)
+        _PROC_PEAK['torch_reserved_mib'] = max(_PROC_PEAK['torch_reserved_mib'], torch.cuda.max_memory_reserved() / 2 ** 20)
+    _, dp = D.drjit_device_mem()
+    if dp is not None:
+        _PROC_PEAK['drjit_device_mib'] = dp if _PROC_PEAK['drjit_device_mib'] is None else max(_PROC_PEAK['drjit_device_mib'], dp)
+    _PROC_PEAK['folds'] += 1
+
+
 def _mem_reset():
+    _proc_peak_fold()
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
     try:
@@ -415,26 +438,187 @@ class ScalarQuery:
         return out
 
 
-class PhysQuery:
-    """Physical room query (substitution arm D4 / D2P): couple130.RoomState (rho / pi E_dir per 3.125 cm cell, domain occluding),
-    summed over the lights (each light's state ignores occlusion by the other emitter spheres: multi-light limitation)."""
-    kind = 'phys'
-    parts = ('once',)
+def cell_points(m_per_cell, rng):
+    """Stratified uniform points on every 3.125 cm receiver cell (couple130.coarse_cells order == compose130.LUT3 cell index): s x s
+    jittered strata per cell (s = sqrt(m_per_cell)). Returns (x [NC3 * m, 3] float64, inward face normal [NC3 * m, 3], cell [NC3 * m])."""
+    s = int(round(math.sqrt(m_per_cell)))
+    assert s * s == m_per_cell, 'm_per_cell must be a square'
+    xs, ns, cs = [], [], []
+    off = 0
+    for fc, iu, iv, h in CP.coarse_cells():
+        n = iu.size
+        iu_ = np.repeat(iu, s * s); iv_ = np.repeat(iv, s * s)
+        jj = np.tile(np.arange(s * s), n)
+        r = rng.random((n * s * s, 2))
+        u = (iu_ + (jj % s + r[:, 0]) / s) * h; v = (iv_ + (jj // s + r[:, 1]) / s) * h
+        xs.append(G.uv_to_world(fc, u, v)); ns.append(np.repeat(CP.FACE_N[fc].cpu().numpy()[None], n * s * s, 0))
+        cs.append(off + np.repeat(np.arange(n), s * s))
+        off += n
+    assert off == K130.NC3
+    return np.concatenate(xs), np.concatenate(ns), np.concatenate(cs)
 
-    def __init__(self, pl, lights, m_per_cell=64, seed=1302500, rooms=None):
+
+class RoomFullOrder:
+    """Physical FULL-ORDER room outgoing radiance per 3.125 cm cell (the RoomState cells), under the ownership rule (plan 7.3).
+    Estimator: the d01_132.probe_targets path loop (tracer_d01 arithmetic: NEE-only, emitter hits end a path, a path ends at the
+    optical domain, NEE shadow rays are occluded by the domain and by every emitter sphere, Lambert room, no Russian roulette, open front
+    = escape) started at stratified points of each cell instead of carrier-patch points, cut at kmax = tracer_d01.MAXD vertices.
+      once  [NC3, 3]: vertex-1 NEE  = rho / pi E_dir (the support of couple130.RoomState; kept as an independent cross-check of it)
+      multi [NC3, 3]: vertices >= 2 = room orders >= 2 of opaque-only paths (the support of the H2 'multi' part a.(y_single + y_tail))
+    Lambert room: the outgoing radiance is direction independent, so one value per cell (no bin axis) holds the whole outgoing state.
+    Every light of the configuration is in the Dr.Jit scene (joint emitter occlusion; unlike the per-light RoomState)."""
+
+    def __init__(self, be, lights=None, m_per_cell=16, seed=1302800, kmax=None, chunk_lanes=1 << 21):
+        t0 = time.perf_counter()
+        lights = lights if lights is not None else be.cfg['lights']
+        ctx = be.ctx if D.digest(lights) == D.digest(be.cfg['lights']) else be._ctx_for(lights)
+        kmax = kmax or TD.MAXD
+        rng = np.random.default_rng(seed)
+        x, nrm, cell = cell_points(m_per_cell, rng)
+        n_all = x.shape[0]
+        s1 = np.zeros((K130.NC3, 3)); sM = np.zeros((K130.NC3, 3)); q1 = np.zeros((K130.NC3, 3)); qM = np.zeros((K130.NC3, 3))
+        cnt = np.zeros(K130.NC3); n_dom = 0; n_alive = 0
+        scene = ctx.scene; bctx = mi.BSDFContext(); has_obj = B_(bool(ctx.has_obj))
+        launch = 0
+        for a in range(0, n_all, chunk_lanes):
+            b = min(n_all, a + chunk_lanes); n = b - a
+            sampler = TD.Rng(seed * 1000003 + launch, n)
+            p = mi.Point3f(*[F(np.ascontiguousarray(x[a:b, i].astype(np.float32))) for i in range(3)])
+            nv = mi.Vector3f(*[F(np.ascontiguousarray(nrm[a:b, i].astype(np.float32))) for i in range(3)])
+            ray = mi.Ray3f(p + nv * 2e-3, -nv)
+            active = B_(True); thr = mi.Spectrum(1.0)
+            acc1 = mi.Color3f(0.0); accM = mi.Color3f(0.0); dom = B_(False); okp = B_(False)
+            for k in range(1, kmax + 1):
+                si = scene.ray_intersect(ray, active)
+                valid = si.is_valid()
+                em = si.emitter(scene, active)
+                on_obj = active & valid & dr.eq(si.shape, ctx.obj) & has_obj
+                if k == 1:
+                    active &= valid & (dr.norm(si.p - p) < 1e-3) & ~on_obj
+                    okp = B_(active)
+                else:
+                    dom |= on_obj
+                active &= valid & dr.eq(em, None) & ~on_obj & (si.wi.z > 1e-6)
+                bsdf = si.bsdf(ray)
+                is_delta = mi.has_flag(bsdf.flags(), mi.BSDFFlags.Delta)
+                act = active & ~is_delta
+                dsn, emw = scene.sample_emitter_direction(si, sampler.next_2d(), True, act)
+                wo = si.to_local(dsn.d)
+                act &= (wo.z > 1e-6) & (dsn.pdf > 0)
+                fv = bsdf.eval(bctx, si, wo, act)
+                v = dr.select(act, thr * fv * emw, 0.0)
+                if k == 1:
+                    acc1 = v
+                else:
+                    accM = accM + v
+                if k == kmax:
+                    break
+                bs, bw = bsdf.sample(bctx, si, sampler.next_1d(), sampler.next_2d(), active)
+                thr = thr * bw
+                active &= dr.any(dr.neq(bw, 0.0)) & (bs.wo.z > 1e-6)
+                ray = si.spawn_ray(si.to_world(bs.wo))
+                sampler.schedule_state()
+                dr.schedule(ray, thr, active, acc1, accM, dom, okp)
+                dr.eval()
+                if k >= 2 and not dr.any(active):
+                    break
+            vals = [okp, dom, active, acc1.x, acc1.y, acc1.z, accM.x, accM.y, accM.z]
+            dr.eval(*vals); dr.sync_thread()
+            ok = np.asarray(okp).astype(bool)
+            v1 = np.stack([np.asarray(vals[3 + c], np.float64) for c in range(3)], 1) * ok[:, None]
+            vM = np.stack([np.asarray(vals[6 + c], np.float64) for c in range(3)], 1) * ok[:, None]
+            cc = cell[a:b]
+            np.add.at(s1, cc, v1); np.add.at(sM, cc, vM); np.add.at(q1, cc, v1 * v1); np.add.at(qM, cc, vM * vM)
+            np.add.at(cnt, cc, ok.astype(np.float64))
+            n_dom += int((np.asarray(dom).astype(bool) & ok).sum()); n_alive += int((np.asarray(active).astype(bool) & ok).sum())
+            del sampler, vals, ray, p, nv
+            launch += 1
+        m = float(m_per_cell)
+        # cell mean over ALL m strata (a failed vertex-1 check contributes 0: the cell-area average of the outgoing radiance)
+        self.once = s1 / m; self.multi = sM / m
+        se = lambda s_, q_: np.sqrt(np.maximum(q_ / m - (s_ / m) ** 2, 0.0) / max(m - 1.0, 1.0))
+        self.once_se = se(s1, q1); self.multi_se = se(sM, qM)
+        self.L_once = _t(self.once); self.L_multi = _t(self.multi)
+        self.stats = {'m_per_cell': int(m_per_cell), 'seed': seed, 'kmax': kmax, 'lanes': int(n_all), 'launches': launch,
+                      'vertex1_ok_frac': float(cnt.sum() / n_all), 'cells_with_failed_vertex1': int((cnt < m).sum()),
+                      'frac_paths_terminated_at_domain': n_dom / max(cnt.sum(), 1), 'frac_paths_alive_at_kmax': n_alive / max(cnt.sum(), 1),
+                      'seconds': time.perf_counter() - t0, 'lights': D.digest(lights)}
+        self.prov = CORE.Prov('optical_132.RoomFullOrder', 'physical', None, {'lights': D.digest(lights), 'geometry': be.revision().get('geometry')},
+                              note=f'm_per_cell {m_per_cell} seed {seed} kmax {kmax}: once (vertex 1) + multi (vertices >= 2), ownership rule')
+
+    def lookup(self, face, u, v, part):
+        idx = S8.bin_index(face, u, v)
+        out = torch.zeros((face.shape[0], 3), dtype=DT, device=DEV)
+        ok = idx >= 0
+        out[ok] = (self.L_once if part == 'once' else self.L_multi)[K130.LUT3[idx[ok]]]
+        return out
+
+
+class PhysQuery:
+    """Physical room query (substitution arms D2P / D4Q), parts:
+      'once'  : couple130.RoomState (rho / pi E_dir per 3.125 cm cell, domain occluding), summed over the lights (each light's state
+                ignores occlusion by the other emitter spheres: multi-light limitation; Stage D frames have one light, see render);
+      'multi' : RoomFullOrder.multi (room orders >= 2, ownership rule, same cells) -- the physical counterpart of the H2 'multi' part, so
+                that BOUNCE + BOUNCEM have the full-order support of the H2 arms' BOUNCE + BOUNCEM.
+    parts=('once',) is the historical (WL130 / pre-F4) once-scattered query (bitwise unchanged)."""
+    kind = 'phys'
+
+    def __init__(self, pl, lights, m_per_cell=64, seed=1302500, rooms=None, parts=('once',), be=None, full=None, m_multi=64,
+                 multi_seed=None):
         if rooms is None:
             rooms = []
             for li, lt in enumerate(lights):
                 g = torch.Generator(device=DEV); g.manual_seed(seed + li)
                 rooms.append(CP.RoomState(pl, lt, m_per_cell, g))
         self.rooms = rooms
-        self.prov = CORE.Prov('couple130.RoomState', 'physical', None, {'lights': D.digest(lights)}, note=f'm_per_cell {m_per_cell} seed {seed}')
+        self.parts = tuple(parts)
+        assert set(self.parts) <= {'once', 'multi'}, parts
+        self.full = full
+        if 'multi' in self.parts and full is None:
+            assert be is not None, 'the full-order part needs the backend (Dr.Jit scene)'
+            self.full = RoomFullOrder(be, lights, m_multi, seed=(seed + 500) if multi_seed is None else multi_seed)
+        note = f'm_per_cell {m_per_cell} seed {seed}; parts {self.parts}'
+        inputs = []
+        if self.full is not None and 'multi' in self.parts:
+            note += f'; multi: RoomFullOrder {self.full.stats["m_per_cell"]} / cell seed {self.full.stats["seed"]}'
+            inputs = [self.full.prov.id()]
+        self.prov = CORE.Prov('couple130.RoomState' + ('+optical_132.RoomFullOrder' if inputs else ''), 'physical', None,
+                              {'lights': D.digest(lights)}, inputs, note)
 
     def __call__(self, face, uu, vv, x, w_out, ok):
         L = self.rooms[0].lookup(face, uu, vv)
         for r in self.rooms[1:]:
             L = L + r.lookup(face, uu, vv)
-        return {'once': L}
+        out = {'once': L} if 'once' in self.parts else {}
+        if 'multi' in self.parts:
+            out['multi'] = self.full.lookup(face, uu, vv, 'multi')
+        return out
+
+
+class PhysDepositQuery:
+    """Physical PASS2 sender (witness-D equivalent of the physical arms): once-scattered room outgoing radiance of the optically
+    deposited light, L(y) = rho / pi * E_dep(y), with E_dep = the FIX receiver maps (all families, TIR subset excluded) aggregated to
+    the 3.125 cm RoomState cells (compose130.LUT3). Support: light -> domain chain -> y (one room vertex) -> domain (second pass), i.e. the
+    support of the H2 arms' PASS2 sender (H2 response of the FIX deposit, once scattered). Not covered (declared omission): the deposit's
+    further room orders before re-entry, and the BOUNCE / BOUNCEM deposits' re-entry."""
+    kind = 'phys_deposit'
+    parts = ('once',)
+
+    def __init__(self, src_fix):
+        E = torch.zeros((K130.NC3, 3), dtype=DT, device=DEV)
+        E.index_add_(0, K130.LUT3, src_fix.sink.maps[:NFAM].sum(0))
+        h = S8.HB_R * K130.F3
+        rho = torch.cat([O.t3(S8.FACE_RGB[fc])[None].expand(int(iu.size), 3) for fc, iu, _, _ in CP.coarse_cells()], 0)
+        self.L = rho / math.pi * E / (h * h)
+        self.prov = CORE.Prov('optical_132.PhysDepositQuery', 'physical', None, {}, [src_fix.prov.id()],
+                              'rho / pi * E_FIX per 3.125 cm cell (physical PASS2 sender)')
+
+    def __call__(self, face, uu, vv, x, w_out, ok):
+        idx = S8.bin_index(face, uu, vv)
+        out = torch.zeros((face.shape[0], 3), dtype=DT, device=DEV)
+        m = idx >= 0
+        out[m] = self.L[K130.LUT3[idx[m]]]
+        return {'once': out}
 
 
 def entry_atoms(pl, lights, n, gen, query):
@@ -602,11 +786,27 @@ def build_optics(be, arm, K, ri, query, h2=None, n_atoms=1 << 20, batch=1 << 18,
             continue
 
         def fn(nb, g, part=part):
+            # entry_atoms keeps atoms on the union of the parts; keep this part's own atoms (flux sum > 0) so that each source's
+            # kept-atom set, and hence the rough-K RNG stream, is the one a single-part query gives (BOUNCE with parts (once, multi)
+            # = BOUNCE with parts (once,): the pre-F4 realization). RNG use of entry_atoms itself is unchanged.
             Pb, f, d_in, fl = entry_atoms(pl, lights, nb, g, query)
-            return Pb, f, d_in, fl[part]
+            m = fl[part].sum(1) > 0
+            return Pb[m], f[m], d_in[m], fl[part][m]
         out[name] = compose_source(name, pl, lights, K, fn, n_atoms, batch, seed + 101 + (part == 'multi'), ri, deposit, ledger,
                                    consumed + [query.prov])
-    if arm.witness_d and h2 is not None and deposit:
+    if arm.witness_d and getattr(query, 'kind', '') == 'phys':
+        # physical PASS2 (D2P / D4Q): sender = once-scattered physical room outgoing of the FIX deposit (PhysDepositQuery)
+        q2 = PhysDepositQuery(out['FIX'])
+        if ledger is not None:
+            ledger.consume('optical_132.PhysDepositQuery', [out['FIX'].prov], q2.prov)
+
+        def fn2p(nb, g):
+            Pb, f, d_in, fl = entry_atoms(pl, lights, nb, g, q2)
+            return Pb, f, d_in, fl['once']
+        out['PASS2'] = compose_source('PASS2', pl, lights, K, fn2p, n_atoms, batch, seed + 211, ri, deposit, ledger,
+                                      consumed + [q2.prov, out['FIX'].prov])
+        out['PASS2'].aux_provs = [q2.prov]
+    elif arm.witness_d and h2 is not None and deposit:
         rv = be.revision()
         p_depF = CORE.Prov('optical_132.deposit', 'functional', None, rv, [out['FIX'].prov.id()],
                            'witness B deposit e[patch, s, bin] of source FIX, families summed (Chart.deposit weights) -> PASS2 sender')
@@ -636,21 +836,56 @@ class Arm:
     K: str = 'phys'             # 'phys' PhysK | 'learn' frozen WL130 LearnK
     query: str = 'h2'           # witness A: 'h2' functional query | 'phys' RoomState | 'scalar' bin-table (averaged-state control)
     receiver: str = 'h2'        # 'h2' deposit -> H2 response (learned readout at x1, HIGH_dep at x2) | 'bridge' Lambert rho / pi maps
-    parts: tuple = ('once',)    # room outgoing parts entering BOUNCE ('multi' adds BOUNCEM)
-    witness_d: bool = False     # second room <-> domain pass (PASS2) and the deposit-derived relation flight (HIGH_dep2)
+    parts: tuple = ('once',)    # room outgoing parts entering BOUNCE ('multi' adds BOUNCEM: room orders >= 2); historical default,
+                                # every ARMS entry sets its parts explicitly (F4 change, see ARMS_NOTE)
+    witness_d: bool = False     # second room <-> domain pass (PASS2; physical sender for query 'phys') and, with receiver 'h2', the
+                                # deposit-derived relation flight (HIGH_dep2)
     opt_depth: int = 64         # bridge readout at camera vertices 1..opt_depth (phys opaque); h2 opaque reads x1 / x2 only
     cam: bool = True            # camera-side excursion for smooth domains (camopt130a.smooth_chain)
     rough_cam: bool = False     # rough domains: run the adjoint diagnostic excursion (plan 2.4 DEFER); its tags are diagnostic only
 
 
+_FULL = ('once', 'multi')
 ARMS = {
-    'D2': Arm('D2', 'h2', 'phys', 'h2', 'h2'),                      # integrated framework (learned H2) with PhysK substitution
-    'D2P': Arm('D2P', 'phys', 'phys', 'phys', 'bridge'),            # physical substitution everywhere (ownership control)
-    'D3': Arm('D3', 'h2', 'learn', 'h2', 'h2', witness_d=True),     # integrated learned H2 + frozen LearnK
-    'D4Q': Arm('D4Q', 'h2', 'learn', 'phys', 'h2'),                 # D4: H2 query -> physical outgoing (RoomState)
-    'D4R': Arm('D4R', 'h2', 'learn', 'h2', 'bridge'),               # D4: deposition -> physical (Lambert bridge) receiver
-    'D3S': Arm('D3S', 'h2', 'learn', 'scalar', 'h2'),               # averaged-state control of witness A (scalar-bin query)
+    'D2': Arm('D2', 'h2', 'phys', 'h2', 'h2', parts=_FULL),         # integrated framework (learned H2) with PhysK substitution
+    'D2P': Arm('D2P', 'phys', 'phys', 'phys', 'bridge', parts=_FULL, witness_d=True),   # physical substitution everywhere
+                                                                    # (ownership control): full-order physical query + physical PASS2
+    'D3': Arm('D3', 'h2', 'learn', 'h2', 'h2', parts=_FULL, witness_d=True),     # integrated learned H2 + frozen LearnK
+    'D4Q': Arm('D4Q', 'h2', 'learn', 'phys', 'h2', parts=_FULL, witness_d=True), # D4: H2 query -> physical outgoing (full order +
+                                                                    # physical PASS2)
+    'D4R': Arm('D4R', 'h2', 'learn', 'h2', 'bridge', parts=_FULL),  # D4: deposition -> physical (Lambert bridge) receiver (no PASS2:
+                                                                    # no deposit state exists with a bridge receiver)
+    'D3S': Arm('D3S', 'h2', 'learn', 'scalar', 'h2', parts=_FULL),  # averaged-state control of witness A (scalar-bin query)
 }
+# pre-F4 arm definitions (parts once only; no witness D on D2P / D4Q): historical checkpoint definition, kept for reference only
+# (never used by the selftest or Stage D)
+ARMS_PRE_F4 = {k: dataclasses.replace(a, parts=('once',), witness_d=(a.witness_d and k == 'D3')) for k, a in ARMS.items()}
+ARM_WITNESS_D = {'D2P': True, 'D3': True, 'D4Q': True, 'D2': False, 'D4R': False, 'D3S': False}   # owner-designer decision 2a
+ARM_DECLARED_OMISSIONS = {   # per arm, from arm_support / _fine_masks (asserted below _fine_masks); '*' = sub-row, not additive
+    'D2P': ('LS_V2_m2+', 'LS_V3+', 'MID_V2+', 'CAM_V3+'),
+    'D3': ('LS_V2_m2+', 'LS_V3+', 'MID_V2+', 'CAM_V3+', 'DEP_TAIL_r4+', '*DEP_TAIL_PASS2_r4+'),
+    'D4Q': ('LS_V2_m2+', 'LS_V3+', 'MID_V2+', 'CAM_V3+', 'DEP_TAIL_r4+', '*DEP_TAIL_PASS2_r4+'),
+    'D2': ('LS_V2_all', 'LS_V3+', 'MID_V2+', 'CAM_V3+', 'DEP_TAIL_r3+'),
+    'D4R': ('LS_V2_all', 'LS_V3+', 'MID_V2+', 'CAM_V3+', 'DEP_TAIL_r3+'),
+    'D3S': ('LS_V2_all', 'LS_V3+', 'MID_V2+', 'CAM_V3+', 'DEP_TAIL_r3+'),
+}
+ARMS_NOTE = ('Stage D arm support, DECIDED by the WL132 design owner (owner-designer decision 2026-12-14, item 2a; was F4 pending). '
+             'SHARED by every arm: room-query parts (once, multi), i.e. BOUNCE + BOUNCEM. Witness D (PASS2) is ON for D2P (physical '
+             'PASS2 sender PhysDepositQuery + physical full-order query RoomFullOrder), D3 (H2 response of the FIX deposit) and D4Q '
+             '(physical PASS2 sender, H2 receiver); it is OFF for D2, D4R and D3S as the module defines them (D2: integrated H2 with '
+             'PhysK substitution, no PASS2; D4R: Lambert-bridge receiver, no deposit state exists for a PASS2 sender; D3S: scalar-bin '
+             'averaged-state control of witness A, no PASS2). The arms therefore do NOT cover identical path families: the remaining '
+             'support differences are declared omissions per arm (rule 2b; arm_support / reference_views): '
+             'D2P: LS_V2_m2+, LS_V3+, MID_V2+, CAM_V3+ (physical continuation, no deposit tail); '
+             'D3, D4Q: LS_V2_m2+, LS_V3+, MID_V2+, CAM_V3+, DEP_TAIL_r4+ (sub-row DEP_TAIL_PASS2_r4+); '
+             'D2, D4R, D3S: LS_V2_all, LS_V3+, MID_V2+, CAM_V3+, DEP_TAIL_r3+. '
+             'In particular D2 and D2P differ in support (no PASS2 and the deposit tail from vertex 3 in D2). Any cross-arm comparison '
+             '(Stage D freeze) must use per-arm restricted references or the intersection of the arms\' supports, not one reference. '
+             'ARMS_PRE_F4 is the historical checkpoint definition for reference only.')
+assert all(tuple(a.parts) == ('once', 'multi') and a.witness_d == ARM_WITNESS_D[k] for k, a in ARMS.items()), 'decision 2a'
+LIGHT_CONVENTION = ('Stage D convention (decided): one light per optical frame. Optical source paths (S8.atoms, RoomState per light) '
+                    'ignore occlusion by the other emitter spheres, so Pipeline.render refuses a frame with an optical domain and more '
+                    'than one light unless multi_light_diagnostic=True (recorded in meta["light_convention"]).')
 
 
 def fam_events(src, fam):
@@ -768,9 +1003,11 @@ class Pipeline:
     optics: dict of OpticalSource (built by build_optics when None)."""
 
     def __init__(self, be, arm, h2=None, optics=None, K=None, n_atoms=1 << 20, optics_seed=1320700, room_query=None, timer=None,
-                 ledger=None):
+                 ledger=None, multi_light_diagnostic=False):
         self.be, self.arm = be, arm
         self.pl, self.lights = be.pl, be.cfg['lights']
+        self.multi_light_diagnostic = bool(multi_light_diagnostic)
+        self._check_light_convention()                         # fail fast (render checks again)
         self.smooth = self.pl is None or self.pl.dom.alpha == 0
         self.timer = timer or Timer()
         self.ledger = ledger if ledger is not None else (h2.ledger if h2 is not None else CORE.Ledger())
@@ -791,7 +1028,12 @@ class Pipeline:
             if optics is None:
                 with self.timer('witnessA_query_build'):
                     if arm.query == 'phys':
-                        q = room_query or PhysQuery(self.pl, self.lights)
+                        q = room_query or PhysQuery(self.pl, self.lights, parts=arm.parts, be=be)
+                        if tuple(q.parts) != tuple(arm.parts):
+                            raise ValueError(f'arm {arm.name}: supplied physical room_query has parts {tuple(q.parts)} but the arm '
+                                             f'declares {tuple(arm.parts)}; build it with PhysQuery(..., parts=arm.parts, be=be)')
+                        if getattr(q, 'full', None) is not None and 'multi' in q.parts:
+                            self.ledger.consume('optical_132.PhysQuery', [q.full.prov], q.prov)
                     elif arm.query == 'scalar':
                         q = ScalarQuery(h2, self.ri, arm.parts)
                     else:
@@ -828,6 +1070,19 @@ class Pipeline:
                         self.p_witness.append(pf)
         self.cam_on = bool(arm.cam and self.pl is not None and (self.smooth or arm.rough_cam))
         self.rough_cam_diag = bool(self.cam_on and not self.smooth)
+
+    # ------------------------------------------------------------------------------------------------ Stage D light convention
+    def _check_light_convention(self):
+        if self.pl is not None and len(self.lights) > 1 and not self.multi_light_diagnostic:
+            raise ValueError(f'optical frame with {len(self.lights)} lights refused: ' + LIGHT_CONVENTION)
+
+    def light_convention(self):
+        n = len(self.lights)
+        return {'n_lights': n, 'optical_domain': self.pl is not None, 'one_light_per_frame': n <= 1,
+                'convention_applies': self.pl is not None, 'multi_light_diagnostic': self.multi_light_diagnostic,
+                'status': ('ok' if (n <= 1 or self.pl is None) else
+                           'DIAGNOSTIC multi-light optical frame: inter-emitter occlusion on optical source paths is not handled'),
+                'rule': LIGHT_CONVENTION}
 
     # ------------------------------------------------------------------------------------------------ declared tag set
     def _opt_specs(self, spec, m, ex_m, cam, prefix):
@@ -984,6 +1239,7 @@ class Pipeline:
     def render(self, spp, seed, res=None, chunk=16, cam_seed_offset=7919):
         """Integrated frame record (IFACE132): components, events, ref families, frame_xri, provenance, diagnostics."""
         be, arm = self.be, self.arm
+        self._check_light_convention()
         res = res or be.res
         ctx = be.ctx if res == be.res else D.Ctx132(be.cfg, be.cam, res)
         fr = Frame(res, self.smooth, self.declared_tags(), ('CAM_',) if self.rough_cam_diag else ())
@@ -1092,6 +1348,11 @@ class Pipeline:
                 'meta': {'arm': dataclasses.asdict(self.arm), 'spp': spp, 'seed': seed, 'res': res, 'config': self.be.cfg['name'],
                          'smooth': self.smooth, 'revision': self.be.revision(), 'rough_cam': rough_cam,
                          'declared_tags': len(fr.declared), 'undeclared_tags': sorted(fr.undeclared),
+                         'light_convention': self.light_convention(), 'arms_note': ARMS_NOTE,
+                         'room_query': (None if not hasattr(self, 'query') else
+                                        {'kind': self.query.kind, 'parts': list(getattr(self.query, 'parts', ())),
+                                         'full_order_stats': (self.query.full.stats if getattr(self.query, 'full', None) is not None
+                                                              else None)}),
                          'optics_ledgers': {k: v.ledgers for k, v in self.optics.items()}}}
 
     def provs(self):
@@ -1103,6 +1364,8 @@ class Pipeline:
         if self.optics:
             out.append(self.p_K)
             if hasattr(self, 'query'):
+                if getattr(self.query, 'full', None) is not None and 'multi' in getattr(self.query, 'parts', ()):
+                    out.append(self.query.full.prov)
                 out.append(self.query.prov)
             for s_ in self.optics.values():
                 out += s_.aux_provs + [s_.prov]
@@ -1282,6 +1545,447 @@ def ref_cam_split(ref):
         rr[f'{ec}_CAM_emit'] = ev.astype(np.float64).mean((0, 1))
         rr[f'{ec}_CAM_rest'] = (cam - ev).astype(np.float64).mean((0, 1))
     return rr
+
+
+# ====================================================================================================================== fine split reference
+FV, FR, FM, FP = 4, 6, 5, 5          # fine axes: visits 0..3+, room-before-first-visit 0..5+, room between visits 1-2 0..4+, room since
+NFS = FV * FR * FM * FP              # the last domain vertex 0..4+ (light-side room vertices of the contribution)
+FINE_DOC = ('reference_fine: d01_132.Ctx132.walk_tagged (unchanged; same sampler / lanes / RNG as d01_132.reference_tagged) with an '
+            'on_vertex hook adding two counters: mid1 = opaque vertices while nvis == 1 (room vertices between the first and second '
+            'domain visit, camera order), post = opaque vertices since the last domain vertex (light-side room vertices; all opaque '
+            'vertices without a visit). Axes: vis = min(nvis, 3), room = min(nroom, 5), mid1 = min(mid1, 4), post = min(post, 4). '
+            'Image totals only (no pixel axis), float32 atomics into 256 pixel-residue replicas per launch, float64 across launches.')
+
+
+def reference_fine(be, spp, seed, res=None, chunk=16, reps=256):
+    """Fine-split tagged reference totals [NTAG, FV, FR, FM, FP, 3] (image means, float64) of the configuration (FINE_DOC)."""
+    res = res or be.res
+    ctx = D.Ctx132(be.cfg, be.cam, res)
+    n_pix = res * res
+    acc = np.zeros((NTAG_ * NFS, 3), np.float64)
+    diel = B_(bool(ctx.obj_diel))
+    done = 0; launch = 0; t0 = time.perf_counter()
+    while done < spp:
+        b = min(chunk, spp - done); n = n_pix * b
+        sampler = TD.Rng(seed * 1000003 + launch, n)
+        idx = dr.arange(U, n); pix = idx // b
+        px = mi.Point2f(F(pix % res) + sampler.next_1d(), F(pix // res) + sampler.next_1d()) / res
+        ray, _ = ctx.sensor.sample_ray(0.0, 0.5, px, mi.Point2f(0.5))
+        buf = dr.zeros(F, reps * NTAG_ * NFS * 3)
+        dr.eval(buf)
+        rep = pix % reps
+
+        def on_vertex(si, ray_, st, newev, mask):
+            dom = mask & si.is_valid() & dr.eq(si.shape, ctx.obj) & diel
+            opq = mask & ~dom
+            st['f_mid1'] = dr.select(opq & dr.eq(st['nvis'], 1), st['f_mid1'] + 1, st['f_mid1'])
+            st['f_post'] = dr.select(dom, U(0), dr.select(opq, st['f_post'] + 1, st['f_post']))
+            dr.eval(st['f_mid1'], st['f_post'])
+
+        def on_contrib(val, fam_un, st, mask, emitter_hit, bcov_extra=None):
+            val = dr.select(mask, val, 0.0)
+            ev = st['ev0']
+            emit = mask & dr.eq(ev, 0)
+            e = dr.minimum(dr.maximum(ev, 1), 3)
+            un = U(dr.select(fam_un, 1, 0))
+            fd = dr.select(st['camdom'], U(0), dr.select(st['dso'], U(1), U(2)))
+            cls = dr.select(st['dmed'], U(2) + fd * 2 + un, un)
+            bk = dr.select(emit, U(1), U(2) + (e - 1) * 8 + cls)
+            chain = mask & st['all_delta'] & B_(emitter_hit) & (ev >= 1)
+            sub = (((dr.minimum(st['nvis'], FV - 1) * FR + dr.minimum(st['nroom'], FR - 1)) * FM + dr.minimum(st['f_mid1'], FM - 1)) * FP
+                   + dr.minimum(st['f_post'], FP - 1))
+            items = []
+            for bk_, msk_ in ((U(0), mask), (bk, mask), (U(D.CHAIN0) + e - 1, chain)):
+                base = ((rep * NTAG_ + bk_) * NFS + sub) * 3
+                for c in range(3):
+                    items.append((val[c], base + c, msk_))
+            TD.scatter_add(buf, items)
+
+        st = ctx.init_state(n)
+        st['f_mid1'] = U(0); st['f_post'] = U(0)
+        ctx.walk_tagged(sampler, ray, st, on_contrib, on_vertex)
+        acc += np.array(buf, np.float64).reshape(reps, NTAG_ * NFS, 3).sum(0)
+        done += b; launch += 1
+        del buf, sampler, st
+    out = (acc / (spp * n_pix)).reshape(NTAG_, FV, FR, FM, FP, 3)
+    return out, {'seconds': time.perf_counter() - t0, 'spp': spp, 'seed': seed, 'res': res, 'reps': reps, 'doc': FINE_DOC}
+
+
+NTAG_ = D.NTAG
+_TI = {n: i for i, n in enumerate(D.TAG_NAMES)}
+
+
+def _fam_tot(Fz, ec, fam):
+    """Fine totals of (class, family) [FV, FR, FM, FP, 3] (REACH + UNREACH); fam 'opq' / 'LS' / 'MID' / 'CAM'."""
+    if fam == 'opq':
+        return Fz[_TI[f'{ec}_opq_REACH']] + Fz[_TI[f'{ec}_opq_UNREACH']]
+    return Fz[_TI[f'{ec}_dom_{fam}_REACH']] + Fz[_TI[f'{ec}_dom_{fam}_UNREACH']]
+
+
+def fine_rows(Fz):
+    """Named reference sub-family totals [3] from one fine-split batch (keys '{class}_{family}_{part}')."""
+    r = {}
+    for ec in ('E1', 'E2', 'HIGH'):
+        for fam in ('LS', 'MID', 'CAM'):
+            A = _fam_tot(Fz, ec, fam)
+            r[f'{ec}_{fam}_all'] = A.sum((0, 1, 2, 3))
+            for v, nm in ((1, 'V1'), (2, 'V2'), (3, 'V3+')):
+                r[f'{ec}_{fam}_{nm}'] = A[v].sum((0, 1, 2))
+            r[f'{ec}_{fam}_V0'] = A[0].sum((0, 1, 2))                       # must be 0 (a domain family has a visit)
+        LS = _fam_tot(Fz, ec, 'LS'); MID = _fam_tot(Fz, ec, 'MID'); CAM = _fam_tot(Fz, ec, 'CAM')
+        r[f'{ec}_LS_V2_m1'] = LS[2, :, 1].sum((0, 1)); r[f'{ec}_LS_V2_m2+'] = LS[2, :, 2:].sum((0, 1, 2))
+        r[f'{ec}_LS_V2_m0'] = LS[2, :, 0].sum((0, 1))                     # two visits with no room vertex between them
+        # PASS2-family deposit received at camera vertex k (room vertices before the first visit): x1 / x2 / one flight (x3) are read
+        # by the witness-D H2 arms, k >= 4 is their PASS2 deposit tail ([3] RGB like every other key)
+        r[f'{ec}_LS_V2_m1_r3+'] = LS[2, 3:, 1].sum((0, 1)); r[f'{ec}_LS_V2_m1_r4+'] = LS[2, 4:, 1].sum((0, 1))
+        r[f'{ec}_MID_V1_p1'] = MID[1, :, :, 1].sum((0, 1)); r[f'{ec}_MID_V1_p2+'] = MID[1, :, :, 2:].sum((0, 1, 2))
+        for fam, A in (('LS', LS), ('MID', MID)):                          # camera-side receiving vertex index of a single visit
+            for k in range(1, FR):
+                lab = f'r{k}' if k < FR - 1 else f'r{k}+'
+                r[f'{ec}_{fam}_V1_{lab}'] = A[1, k].sum((0, 1))             # A[1, k]: [FM, FP, 3] -> [3]
+            r[f'{ec}_{fam}_V1_r3+'] = A[1, 3:].sum((0, 1, 2)); r[f'{ec}_{fam}_V1_r4+'] = A[1, 4:].sum((0, 1, 2))   # [n, FM, FP, 3] -> [3]
+        for k in range(FM):                                                 # CAM: continuation room vertices before the 2nd visit
+            r[f'{ec}_CAM_V2_m{k}' + ('+' if k == FM - 1 else '')] = CAM[2, :, k].sum((0, 1))
+        r[f'{ec}_CAM_V2_m3+'] = CAM[2, :, 3:].sum((0, 1, 2)); r[f'{ec}_CAM_V2_m4+'] = CAM[2, :, 4:].sum((0, 1, 2))
+        # consistency of the new counters with walk_tagged's own state (can fail): LS ends at the domain (post = 0), MID has a room
+        # vertex after the domain (post >= 1); without a visit post == nroom; for one visit (non-CAM) mid1 == post (clamped)
+        r[f'{ec}_chk_LS_post_ge1'] = LS[:, :, :, 1:].sum((0, 1, 2, 3)); r[f'{ec}_chk_MID_post0'] = MID[:, :, :, 0].sum((0, 1, 2))
+        opq = _fam_tot(Fz, ec, 'opq')
+        bad = np.zeros(3)
+        for rr in range(FR):
+            for pp in range(FP):
+                if min(rr, FP - 1) != pp:
+                    bad = bad + opq[0, rr, :, pp].sum(0)
+        r[f'{ec}_chk_opq_post_ne_room'] = bad
+        bad = np.zeros(3)
+        for fam_A in (LS, MID):
+            for mm in range(FM):
+                for pp in range(FP):
+                    if min(mm, FP - 1) != pp:
+                        bad = bad + fam_A[1, :, mm, pp].sum(0)
+        r[f'{ec}_chk_V1_mid1_ne_post'] = bad
+    r['TOTAL'] = Fz[0].sum((0, 1, 2, 3)); r['EMIT'] = Fz[_TI['EMIT']].sum((0, 1, 2, 3))
+    r['HIGH_all'] = sum(_fam_tot(Fz, 'HIGH', f).sum((0, 1, 2, 3)) for f in ('opq', 'LS', 'MID', 'CAM'))
+    return r
+
+
+def vsplit_totals(vs):
+    """F2's split reference [res, res, NTAG, 4, 3, 3] -> image means [NTAG, 4, 3, 3]."""
+    return vs.astype(np.float64).mean((0, 1))
+
+
+def fine_vs_vsplit(Fz, vs_tot):
+    """Cross-check of the fine walk against F2's reference_tagged(split=True) at the same seed (same paths): fine totals folded to
+    (tag, vis, room 0 / 1 / 2+) vs the image means of vsplit. Float32 atomics in different orders: rel ~1e-6 expected."""
+    fold = np.concatenate([Fz[:, :, :2].sum((3, 4)), Fz[:, :, 2:].sum((2, 3, 4))[:, :, None]], 2)     # [NTAG, 4, 3, 3]
+    d = np.abs(fold - vs_tot)
+    tot = max(np.abs(vs_tot[0]).sum(), 1e-300)
+    nz = np.abs(vs_tot) > 1e-9 * tot                                        # per-bucket relative error (descriptive; floor 1e-9 x TOTAL)
+    return {'max_abs': float(d.max()), 'rel_max_vs_total': float(d.max() / tot),
+            'rel_l1': float(d.sum() / max(np.abs(vs_tot).sum(), 1e-300)),
+            'rel_max_per_bucket': float((d[nz] / np.abs(vs_tot[nz])).max()) if nz.any() else 0.0,
+            'n_buckets_per_bucket_metric': int(nz.sum()),
+            'per_bucket_note': 'descriptive: |fold - split| / |split bucket| over buckets above 1e-9 x TOTAL (the gated metric '
+                               'rel_max_vs_total normalises by the TOTAL channel sum, lenient for small buckets)'}
+
+
+# integrated optical source -> reference sub-family (declared support of the physical arm D2P)
+SRC_SUPPORT = {'FIX': ('LS', 'V1'), 'PASS2': ('LS', 'V2_m1'), 'BOUNCE': ('MID', 'V1_p1'), 'BOUNCEM': ('MID', 'V1_p2+')}
+
+
+def source_totals(rec, include_diag=False):
+    """Integrated non-CAM optical tags by (class, source): keys '{class}_{fam}_{part}|{src}' matching fine_rows keys via SRC_SUPPORT."""
+    out = {}
+    items = list(rec['components'].items())
+    if include_diag:
+        items += list(rec.get('diagnostic_components', {}).items())
+    for tag, img in items:
+        fam = rec['ref_family'].get(tag) or rec['diagnostic_ref_family'].get(tag)
+        if fam is None or fam[1] not in ('LS', 'MID'):
+            continue
+        src = tag.split('_')[1]
+        if src not in SRC_SUPPORT:
+            continue
+        f_, part = SRC_SUPPORT[src]
+        assert f_ == fam[1], (tag, fam)
+        k = f'{fam[0]}_{f_}_{part}|{src}'
+        out[k] = out.get(k, 0) + img.astype(np.float64).mean((0, 1))
+    return out
+
+
+def supported_ref_groups(fr, arm):
+    """Reference (class, family) groups restricted to an arm's declared optical support (fine_rows keys). Physical arm D2P (full-order
+    query + physical PASS2, physical camera walk to MAXD with bridge readouts at every vertex): LS = V1 + V2_m1, MID = V1, CAM = V1 + V2
+    (V3+ partly covered by the PASS2 readout in the continuation; counted as omission, i.e. an upper bound)."""
+    assert arm == 'D2P'
+    out = {}
+    for ec in ('E1', 'E2', 'HIGH'):
+        out[f'{ec}_LS'] = fr[f'{ec}_LS_V1'] + fr[f'{ec}_LS_V2_m1']
+        out[f'{ec}_MID'] = fr[f'{ec}_MID_V1']
+        out[f'{ec}_CAM'] = fr[f'{ec}_CAM_V1'] + fr[f'{ec}_CAM_V2']
+    return out
+
+
+OMISSIONS = {   # declared omissions: name -> (fine_rows keys summed, arms that omit it, description)
+    'LS_V2_m2+': (['{ec}_LS_V2_m2+', '{ec}_LS_V2_m0'], 'D2P D3 D4Q (the arms with PASS2)', 'light -> domain -> >= 2 room vertices (or none) -> '
+                  'domain -> camera side: deposit room orders >= 2 before re-entry (PASS2 sender is once scattered)'),
+    'LS_V2_all': (['{ec}_LS_V2'], 'D2 D4R D3S (no PASS2)', 'any second pass of the FIX light'),
+    'LS_V3+': (['{ec}_LS_V3+'], 'all arms', '>= 3 domain visits, light end at the domain'),
+    'MID_V2+': (['{ec}_MID_V2', '{ec}_MID_V3+'], 'all arms', 'BOUNCE / BOUNCEM deposits re-entering the domain (PASS2 uses FIX only)'),
+    'CAM_V3+': (['{ec}_CAM_V3+'], 'all arms (upper bound: the PASS2 readout in the continuation covers part)', '>= 3 visits of a '
+                'camera-first-domain path'),
+    'DEP_TAIL_r3+': (['{ec}_LS_V1_r3+', '{ec}_MID_V1_r3+', '{ec}_CAM_V2_m3+'], 'H2 arms without witness D (D2, D4R, D3S)',
+                     'optical-deposit tail: deposit received at camera vertex >= 3 (non-CAM) or continuation vertex >= 3 (CAM); '
+                     'HIGH_tail is source-driven only (these arms have no PASS2: the whole LS V2 family is already in LS_V2_all, '
+                     'so its tail is not added here)'),
+    'DEP_TAIL_r4+': (['{ec}_LS_V1_r4+', '{ec}_MID_V1_r4+', '{ec}_CAM_V2_m4+', '{ec}_LS_V2_m1_r4+'], 'H2 arms with witness D (D3, '
+                     'D4Q: HIGH_dep2 = one relation flight of the deposit covers vertex 3)', 'optical-deposit tail beyond HIGH_dep2, '
+                     'including the PASS2 deposit tail (LS V2 with one room vertex between the visits, received at camera vertex >= 4)'),
+    'DEP_TAIL_PASS2_r4+': (['{ec}_LS_V2_m1_r4+'], 'H2 arms with witness D (D3, D4Q); sub-row of DEP_TAIL_r4+ (not additive)',
+                           'PASS2 deposit tail alone: LS V2 m1 received at camera vertex >= 4'),
+}
+
+
+def omission_table(fine_batches):
+    """Per declared omission and class: reference mass, share of the frame (TOTAL), of HIGH and of its family, mean +- SE over batches."""
+    out = {}
+    nb = len(fine_batches)
+    for name, (keys, arms, desc) in OMISSIONS.items():
+        row = {'arms': arms, 'description': desc}
+        for ec in ('E2', 'HIGH'):
+            fam = name.split('_')[0]
+            vals = {'abs': [], 'of_frame': [], 'of_HIGH': [], 'of_family': []}
+            for fr in fine_batches:
+                v = float(sum(np.sum(fr[k.format(ec=ec)]) for k in keys))
+                famtot = (float(np.sum(fr[f'{ec}_LS_all'] + fr[f'{ec}_MID_all'] + fr[f'{ec}_CAM_all'])) if fam == 'DEP'
+                          else float(np.sum(fr[f'{ec}_{fam}_all'])))
+                vals['abs'].append(v); vals['of_frame'].append(v / float(np.sum(fr['TOTAL'])))
+                vals['of_HIGH'].append(v / float(np.sum(fr['HIGH_all'])))
+                vals['of_family'].append(v / famtot if famtot > 0 else float('nan'))
+            row[ec] = {k: {'mean': float(np.mean(x)), 'se': float(np.std(x, ddof=1) / math.sqrt(nb)) if nb > 1 else float('nan')}
+                       for k, x in vals.items()}
+            row[ec]['family_basis'] = 'LS + MID + CAM (all domain families)' if fam == 'DEP' else fam
+        out[name] = row
+    out['note'] = ('reference mass (channel sum) of each declared omission from the fine-split reference (same paths as F2 '
+                   'reference_tagged); share of the frame = / TOTAL, of HIGH = / all HIGH classes (opq + domain families); E1 omitted '
+                   '(every listed support is >= 2 events)')
+    return out
+
+
+def arm_support(arm):
+    """Declared evaluated support of an arm (owner-designer rule 2b, 2026-12-14), from its definition:
+      pass2     = arm.witness_d (second room <-> domain pass of the FIX light with one room vertex between the visits);
+      tail_from = first camera-side receiving vertex index NOT covered by the optical-deposit readout: None for the physical opaque
+                  arm (bridge readout at every camera vertex up to MAXD), 4 for H2 arms with witness D and an H2 receiver (HIGH_dep2 =
+                  one relation flight of the deposit covers vertex 3), else 3 (H2 opaque reads x1 / x2 only)."""
+    if arm.opaque == 'phys':
+        assert arm.receiver == 'bridge', arm
+        tail = None
+    else:
+        assert not (arm.witness_d and arm.receiver != 'h2'), f'{arm.name}: witness D with a non-H2 receiver has no declared support'
+        tail = 4 if (arm.witness_d and arm.receiver == 'h2') else 3
+    return {'arm': arm.name, 'pass2': bool(arm.witness_d), 'tail_from': tail, 'parts': tuple(arm.parts)}
+
+
+RULE_2B_INPUT_SUBSTITUTION = {
+    'rule_text': 'rule 2b names the reference_tagged split output (domain visits / room bounces before the first visit) as the input',
+    'implementation': 'reference_views restricts on reference_fine, a second walk of the reference_tagged code with the same seeds and '
+                      'RNG and a finer split (two more counters: room vertices between visits 1 and 2, receiving vertex index)',
+    'reason': 'the coarse SPLIT_ROOM axis (R0, R1, R2+) cannot separate the deposit tails at room 3 / 4 or mid1 == 1 (PASS2 support)',
+    'cross_check': 'fine_vs_vsplit folds the fine split to (tag, vis, room 0 / 1 / 2+) and compares with reference_tagged(split=True) '
+                   'of the same seed; gated at rel <= 1e-5 of the TOTAL channel sum (fine_reference_consistency); per-bucket '
+                   'relative error reported descriptively',
+    'owner_signoff': 'NOT YET ACKNOWLEDGED by the WL132 design owner: to be recorded in the Stage D freeze for sign-off'}
+
+SUPPORT_DOC = ('reference_views (rule 2b): fine axes (vis, room before the first visit, mid1 = room vertices between visits 1 and 2, '
+               'post); room / mid1 index = camera-side receiving vertex of the domain light. Support: opq / EMIT: vis 0. LS: vis 1 with '
+               '1 <= room < tail_from, plus (pass2) vis 2 with mid1 == 1 and 1 <= room < tail_from. MID: vis 1 with 1 <= room < '
+               'tail_from. CAM: vis 1, plus vis 2 with mid1 < tail_from. Declared omissions: LS_V2_m2+ (pass2: vis 2, mid1 != 1) or '
+               'LS_V2_all (no pass2: vis 2); LS_V3+; MID_V2+; CAM_V3+; DEP_TAIL_r{t}+ (room >= t for LS / MID vis 1 and the PASS2 '
+               'support, mid1 >= t for CAM vis 2), with sub-row DEP_TAIL_PASS2_r{t}+ (PASS2 part only). Everything else is '
+               '"unclassified" (expected empty: e.g. LS / MID with room 0, domain families with vis 0, opq with a visit).')
+
+
+def _fine_masks(sup):
+    """Boolean masks [FV, FR, FM, FP] per family: support and declared omissions (SUPPORT_DOC)."""
+    V = np.arange(FV)[:, None, None, None]; Rm = np.arange(FR)[None, :, None, None]
+    M = np.arange(FM)[None, None, :, None]; P0 = np.zeros((1, 1, 1, FP), bool)
+    shp = (FV, FR, FM, FP)
+    b = lambda x: np.broadcast_to(np.asarray(x) | P0, shp).copy()
+    t = sup['tail_from']; p2 = sup['pass2']
+    room_ok = (Rm >= 1) & (Rm < t) if t else (Rm >= 1)
+    tail_room = (Rm >= t) & (Rm >= 1) if t else np.zeros_like(Rm, bool)
+    tn = f'DEP_TAIL_r{t}+' if t else None
+    m = {}
+    sup_ls = (V == 1) & room_ok
+    om_ls = {'LS_V3+': V == 3}
+    if p2:
+        sup_ls = sup_ls | ((V == 2) & (M == 1) & room_ok)
+        om_ls['LS_V2_m2+'] = (V == 2) & (M != 1)
+    else:
+        om_ls['LS_V2_all'] = V == 2
+    if t:
+        om_ls[tn] = (V == 1) & tail_room                                   # DEP_TAIL includes the PASS2 deposit tail (OMISSIONS)
+        if p2:
+            om_ls[tn] = om_ls[tn] | ((V == 2) & (M == 1) & tail_room)
+            om_ls[f'DEP_TAIL_PASS2_r{t}+'] = (V == 2) & (M == 1) & tail_room   # sub-row of DEP_TAIL (not additive)
+    m['LS'] = (b(sup_ls), {k: b(v) for k, v in om_ls.items()})
+    om_mid = {'MID_V2+': V >= 2}
+    if t:
+        om_mid[tn] = (V == 1) & tail_room
+    m['MID'] = (b((V == 1) & room_ok), {k: b(v) for k, v in om_mid.items()})
+    sup_cam = (V == 1) | ((V == 2) & ((M < t) if t else True))
+    om_cam = {'CAM_V3+': V == 3}
+    if t:
+        om_cam[tn] = (V == 2) & (M >= t)
+    m['CAM'] = (b(sup_cam), {k: b(v) for k, v in om_cam.items()})
+    m['opq'] = (b(V == 0), {})
+    return m
+
+
+def _declared_omission_names(arm):
+    sup = arm_support(arm)
+    names = set()
+    for _, oms in _fine_masks(sup).values():
+        names |= {('*' + k) if k.startswith('DEP_TAIL_PASS2') else k for k in oms}
+    return names
+
+
+assert all(_declared_omission_names(ARMS[k]) == set(v) for k, v in ARM_DECLARED_OMISSIONS.items()) and set(ARM_DECLARED_OMISSIONS) == set(ARMS), \
+    'ARM_DECLARED_OMISSIONS / ARMS_NOTE out of step with arm_support / _fine_masks'
+
+
+def reference_views(Fz, arm):
+    """Both views of ONE fine-split reference run Fz [NTAG, FV, FR, FM, FP, 3] (reference_fine: the reference_tagged walk with its
+    visit / room split refined by two counters; the coarse reference_tagged(split=True) axes cannot separate the PASS2 support or
+    the deposit tail, so the refinement of the same walk is used; its fold to the reference_tagged split is cross-checked by
+    fine_vs_vsplit) for one arm (rule 2b):
+      'restricted'  : reference (class, family) groups restricted to the arm's declared support (the comparison basis),
+      'full'        : the same groups over the full reference (full-reference ratio, also reported),
+      'omitted'     : per declared omission and class '{class}|{omission}' [3]; 'omission_totals' summed over E1 / E2 / HIGH,
+      'unclassified': group mass outside support and declared omissions (expected 0),
+      'frame' / 'HIGH': TOTAL and all-HIGH reference mass [3]; 'closure_rel': |restricted + omitted(non-sub-row) + unclassified -
+      full| / |full| over the groups; 'support_omission_overlap_cells' / 'omission_overlap_cells': mask overlaps (must be 0)."""
+    sup = arm_support(arm)
+    masks = _fine_masks(sup)
+    out = {'arm': arm.name, 'support': sup, 'restricted': {}, 'full': {}, 'omitted': {}, 'unclassified': {}, 'omission_totals': {}}
+    ov_so = 0; ov_oo = 0; cl_abs = {}
+    for fam, (S_, oms) in masks.items():
+        main_oms = {k: v for k, v in oms.items() if not k.startswith('DEP_TAIL_PASS2')}       # the PASS2 tail is a sub-row
+        acc = np.zeros(S_.shape, np.int64)
+        for v in main_oms.values():
+            acc += v
+        ov_so += int((S_ & (acc > 0)).sum()); ov_oo += int((acc > 1).sum())
+        cover = S_ | (acc > 0)
+        for ec in ('E1', 'E2', 'HIGH'):
+            A = _fam_tot(Fz, ec, fam)                                                  # [FV, FR, FM, FP, 3]
+            g = f'{ec}_{fam}'
+            out['full'][g] = A.sum((0, 1, 2, 3))
+            out['restricted'][g] = A[S_].sum(0)
+            out['unclassified'][g] = A[~cover].sum(0)
+            om_main = np.zeros(3)
+            for k, v in oms.items():
+                val = A[v].sum(0)
+                kk = f'{ec}|{k}'
+                out['omitted'][kk] = out['omitted'].get(kk, 0) + val                  # a tail name spans LS / MID / CAM
+                out['omission_totals'][k] = out['omission_totals'].get(k, 0) + val
+                if k in main_oms:
+                    om_main = om_main + val
+            cl_abs[g] = float(np.abs(out['restricted'][g] + om_main + out['unclassified'][g] - out['full'][g]).sum())
+    E = Fz[_TI['EMIT']]
+    out['full']['EMIT'] = E.sum((0, 1, 2, 3)); out['restricted']['EMIT'] = E[0].sum((0, 1, 2))
+    out['unclassified']['EMIT'] = E[1:].sum((0, 1, 2, 3))
+    cl_abs['EMIT'] = float(np.abs(out['restricted']['EMIT'] + out['unclassified']['EMIT'] - out['full']['EMIT']).sum())
+    out['frame'] = Fz[0].sum((0, 1, 2, 3))
+    out['HIGH'] = sum(out['full'][f'HIGH_{f}'] for f in ('opq', 'LS', 'MID', 'CAM'))
+    out['closure_rel'] = max(cl_abs.values()) / max(float(np.abs(out['frame']).sum()), 1e-300)
+    out['support_omission_overlap_cells'] = ov_so; out['omission_overlap_cells'] = ov_oo
+    return out
+
+
+def _deficit_vs_omission(int_batches, views_batches, k):
+    """(full - integrated) / declared omission mass (full - restricted) for one group, channel sums, batches paired by index
+    (integrated and reference batches independent). Ratio of means r; SE by linearisation z_b = x_b - r o_b (accounts for the
+    correlation of full and omission, which come from the same reference run). Descriptive annotation of full-reference flags."""
+    if k not in views_batches[0]['full']:
+        return {'declared_omission_mass': 0.0, 'deficit_over_omission': None, 'deficit_over_omission_se': None}
+    x = np.array([float(np.sum(v['full'][k])) - float(np.sum(ib.get(k, 0.0))) for ib, v in zip(int_batches, views_batches)])
+    o = np.array([float(np.sum(v['full'][k])) - float(np.sum(v['restricted'][k])) for v in views_batches])
+    n = len(x)
+    out = {'declared_omission_mass': float(o.mean()), 'declared_omission_mass_se': float(o.std(ddof=1) / math.sqrt(n)) if n > 1 else float('nan'),
+           'full_minus_integrated': float(x.mean()), 'full_minus_integrated_se': float(x.std(ddof=1) / math.sqrt(n)) if n > 1 else float('nan')}
+    if o.mean() == 0 or n < 2:
+        out.update({'deficit_over_omission': None, 'deficit_over_omission_se': None})
+        return out
+    r = x.mean() / o.mean()
+    z = x - r * o
+    out.update({'deficit_over_omission': float(r), 'deficit_over_omission_se': float(z.std(ddof=1) / math.sqrt(n) / abs(o.mean()))})
+    return out
+
+
+def views_omission_rows(views_batches):
+    """Declared omissions of one arm over reference batches: per omission and class, mean +- SE of the reference mass (channel sum)
+    and of its share of the frame (TOTAL) and of HIGH; plus the unclassified mass and the closure (max over batches)."""
+    nb = len(views_batches)
+    se = lambda x: float(np.std(x, ddof=1) / math.sqrt(nb)) if nb > 1 else float('nan')
+    rows = {}
+    keys = sorted(views_batches[0]['omitted'])
+    for k in keys + [f'ALL|{n}' for n in sorted(views_batches[0]['omission_totals'])]:
+        ec, nm = k.split('|')
+        vals = [float(np.sum(vb['omission_totals'][nm] if ec == 'ALL' else vb['omitted'][k])) for vb in views_batches]
+        fr = [v / float(np.sum(vb['frame'])) for v, vb in zip(vals, views_batches)]
+        hi = [v / float(np.sum(vb['HIGH'])) for v, vb in zip(vals, views_batches)]
+        if ec != 'ALL' and max(abs(v) for v in vals) == 0:
+            continue
+        rows[k] = {'abs': {'mean': float(np.mean(vals)), 'se': se(vals)}, 'of_frame': {'mean': float(np.mean(fr)), 'se': se(fr)},
+                   'of_HIGH': {'mean': float(np.mean(hi)), 'se': se(hi)},
+                   'sub_row_not_additive': nm.startswith('DEP_TAIL_PASS2')}
+    unc = [float(sum(np.abs(v).sum() for v in vb['unclassified'].values())) for vb in views_batches]
+    return {'support': views_batches[0]['support'], 'omissions': rows,
+            'unclassified_abs_max_over_batches': max(unc),
+            'unclassified_over_frame_max': max(u / float(np.sum(vb['frame'])) for u, vb in zip(unc, views_batches)),
+            'closure_rel_max': max(vb['closure_rel'] for vb in views_batches),
+            'support_omission_overlap_cells': views_batches[0]['support_omission_overlap_cells'],
+            'omission_overlap_cells': views_batches[0]['omission_overlap_cells'],
+            'note': 'share of the frame = / TOTAL, of HIGH = / all HIGH (opq + LS + MID + CAM, full reference); ALL|<name> sums the '
+                    'classes; DEP_TAIL_PASS2_* is a sub-row of DEP_TAIL_* (not additive)'}
+
+
+def _src_keys():
+    return [f'{ec}_{f_}_{part}|{src}' for ec in ('E1', 'E2', 'HIGH') for src, (f_, part) in SRC_SUPPORT.items()]
+
+
+def visit_rows(vst):
+    """F2 split totals [NTAG, 4, 3, 3] -> reference (class, family) mass by visit count (keys '{class}_{family}_V{0,1,2,3+}', '_all')."""
+    r = {}
+    for ec in ('E1', 'E2', 'HIGH'):
+        for fam in ('LS', 'MID', 'CAM'):
+            A = (vst[_TI[f'{ec}_dom_{fam}_REACH']] + vst[_TI[f'{ec}_dom_{fam}_UNREACH']]).sum(1)      # [4, 3]
+            for v, nm in enumerate(('V0', 'V1', 'V2', 'V3+')):
+                r[f'{ec}_{fam}_{nm}'] = A[v]
+            r[f'{ec}_{fam}_all'] = A.sum(0)
+    return r
+
+
+def mean_se(rows):
+    """Batch mean and SE of the channel sum (and the RGB mean) per key."""
+    keys = sorted(set().union(*[r.keys() for r in rows]))
+    out = {}
+    for k in keys:
+        x = np.array([np.asarray(r.get(k, np.zeros(3)), np.float64) for r in rows])
+        s = x.sum(-1) if x.ndim > 1 else x
+        out[k] = {'mean': float(s.mean()), 'se': float(s.std(ddof=1) / math.sqrt(len(s))) if len(s) > 1 else float('nan'),
+                  'mean_rgb': x.mean(0).tolist() if x.ndim > 1 else None}
+    return out
+
+
+def _drop_sources(rec, srcs):
+    """Copy of a record's component views without the tags of the given optical sources (e.g. BOUNCEM, PASS2)."""
+    hit = lambda tag: any(f'_{s}_' in tag + '_' for s in srcs)
+    out = dict(rec)
+    out['components'] = {k: v for k, v in rec['components'].items() if not hit(k)}
+    out['diagnostic_components'] = {k: v for k, v in rec.get('diagnostic_components', {}).items() if not hit(k)}
+    return out
 
 
 def _only(rows, suffixes=('emit', 'rest')):
@@ -1477,7 +2181,7 @@ def check_two_light_frames(res, basis, arms=('D2P', 'D2'), spp=4, seed=1321331, 
         for k, lights in cfgs.items():
             b = D.D01Backend(D.fixture_config('SPH', lights=lights), res=res)
             hh = H2State(b, random_h2(basis), basis) if ARMS[an].opaque == 'h2' or ARMS[an].receiver == 'h2' else None
-            recs[k] = Pipeline(b, ARMS[an], h2=hh, n_atoms=n_atoms).render(spp, seed, chunk=spp)
+            recs[k] = Pipeline(b, ARMS[an], h2=hh, n_atoms=n_atoms, multi_light_diagnostic=True).render(spp, seed, chunk=spp)
         tags = sorted(recs['AB']['components'])
         same = all(sorted(r['components']) == tags for r in recs.values())
         rel = {}
@@ -1493,16 +2197,195 @@ def check_two_light_frames(res, basis, arms=('D2P', 'D2'), spp=4, seed=1321331, 
     return out
 
 
+def check_full_order(be, m_per_cell=64, seed=1302810, probe_spp=16, probe_seed=1321341, quick=False):
+    """Qualification of RoomFullOrder (rules fixed here before the first run):
+    (a) [independent estimator] once (Mitsuba vertex-1 NEE) vs couple130.RoomState (torch cone sampling + torch domain occlusion),
+        per 3.125 cm cell;
+    (b) [replication / addressing-aggregation check: RoomFullOrder reuses the probe_targets loop body, so a shared physics or ownership
+        error is not caught; the independent BOUNCEM evidence is the ownership walk_tagged per-source comparison]
+        multi (room orders >= 2) vs d01_132.probe_targets f2 + fhF (the qualified D01 target estimator: carrier-patch points, bin
+        directions, kstar 96) at carrier-patch level: RoomFullOrder cells averaged over each 25 cm patch vs the patch's bin values
+        averaged over its valid bins (Lambert room: outgoing radiance direction independent, so the bins are replicates; SE from
+        their spread);
+    control (must disagree): probe f2 alone (order 2 only) vs multi.
+    Rules: pooled |t| <= 3 per channel in (a) and (b); per-patch z std in [0.8, 1.25] in (b); control pooled |t| > 3 in >= 1 channel."""
+    assert len(be.cfg['lights']) == 1, 'single-light check'
+    lt = be.cfg['lights'][0]
+    m_ = 16 if quick else m_per_cell
+    Fo = RoomFullOrder(be, m_per_cell=m_, seed=seed)
+    Fo2 = RoomFullOrder(be, m_per_cell=m_, seed=seed + 1)
+    g = torch.Generator(device=DEV); g.manual_seed(1302500); rs = CP.RoomState(be.pl, lt, 64, g).L.cpu().numpy()
+    g = torch.Generator(device=DEV); g.manual_seed(1302501); rs2 = CP.RoomState(be.pl, lt, 64, g).L.cpu().numpy()
+    rl1 = lambda a, b: float(np.abs(a - b).sum() / max(np.abs(b).sum(), 1e-300))
+    var_rs = (rs - rs2) ** 2 / 2.0
+    t_once = ((Fo.once.sum(0) - rs.sum(0)) / np.sqrt((Fo.once_se ** 2).sum(0) + var_rs.sum(0))).tolist()
+    out = {'stats': Fo.stats, 'stats_replicate': Fo2.stats,
+           'a_once_vs_RoomState': {'pooled_ratio': (Fo.once.sum(0) / rs.sum(0)).tolist(), 'pooled_t': t_once,
+                                   'cell_rel_l1': rl1(Fo.once, rs), 'floor_RoomState_seed_pair_rel_l1': rl1(rs2, rs),
+                                   'floor_RoomFullOrder_seed_pair_rel_l1': rl1(Fo2.once, Fo.once),
+                                   'pass': bool(np.all(np.abs(t_once) <= 3.0))}}
+    # (b) patch level
+    ri = RoomIndex(be, be.chart(CORE.SCALAR))
+    cen = []
+    for fc, iu, iv, h in CP.coarse_cells():
+        x = G.uv_to_world(fc, (iu + 0.5) * h, (iv + 0.5) * h)
+        cen.append((np.full(iu.size, fc), x))
+    fcs = torch.as_tensor(np.concatenate([c[0] for c in cen]), device=DEV); xs = _t(np.concatenate([c[1] for c in cen]))
+    pidc = ri.locate(fcs, xs).cpu().numpy()
+    ncell = np.bincount(pidc, minlength=NC)
+    mineP = np.stack([np.bincount(pidc, Fo.multi[:, c], NC) for c in range(3)], 1) / ncell[:, None]
+    mineSE = np.sqrt(np.stack([np.bincount(pidc, Fo.multi_se[:, c] ** 2, NC) for c in range(3)], 1)) / ncell[:, None]
+    pr = be.probe_targets(lt, probe_spp, probe_seed)
+    cnt = pr['cnt'].astype(np.float64)
+
+    def patch_stats(v):
+        ok = cnt > 0
+        nb = ok.sum(1).astype(np.float64)
+        mean = (v * ok[..., None]).sum(1) / nb[:, None]
+        var = (((v - mean[:, None]) ** 2) * ok[..., None]).sum(1) / (nb[:, None] - 1)
+        return mean, np.sqrt(var / nb[:, None])
+    pM, pSE = patch_stats((pr['f2'] + pr['fhF']).astype(np.float64))
+    p2, p2SE = patch_stats(pr['f2'].astype(np.float64))
+
+    def cmp(pm, pse):
+        z = (mineP - pm) / np.sqrt(mineSE ** 2 + pse ** 2)
+        tp = (mineP.sum(0) - pm.sum(0)) / np.sqrt((mineSE ** 2).sum(0) + (pse ** 2).sum(0))
+        return {'pooled_ratio': (mineP.sum(0) / pm.sum(0)).tolist(), 'pooled_t': tp.tolist(), 'patch_rel_l1': rl1(mineP, pm),
+                'patch_z_mean': float(z.mean()), 'patch_z_std': float(z.std()), 'patch_frac_abs_z_gt_3': float((np.abs(z) > 3).mean()),
+                'patch_abs_z_max': float(np.abs(z).max())}
+    b = cmp(pM, pSE)
+    b['pass'] = bool(np.all(np.abs(b['pooled_t']) <= 3.0) and 0.8 <= b['patch_z_std'] <= 1.25)
+    ctl = cmp(p2, p2SE)
+    ctl['discriminates'] = bool(np.any(np.abs(ctl['pooled_t']) > 3.0))
+    out['b_multi_vs_probe_targets_f2_fhF'] = b
+    out['control_probe_f2_only_vs_multi'] = ctl
+    out['b_settings'] = {'probe_spp_per_patch_bin': probe_spp, 'probe_seed': probe_seed, 'cells_per_patch': [int(ncell.min()), int(ncell.max())],
+                         'probe_stats': pr['stats'], 'multi_over_once_pooled': (Fo.multi.sum(0) / Fo.once.sum(0)).tolist(),
+                         'multi_cell_rel_se_pooled': (Fo.multi_se.sum(0) / Fo.multi.sum(0)).tolist()}
+    out['label'] = ('(a) evidence: independent estimator (torch RoomState vs Mitsuba vertex-1 NEE); (b) replication of the '
+                    'd01_132.probe_targets path arithmetic at the cell layout (addressing / aggregation check: RoomFullOrder reuses the '
+                    'same loop body, so (b) cannot catch a physics or ownership error the two share); control discriminates order 2 '
+                    'from orders >= 2. Independent evidence for the BOUNCEM support: ownership_D2P sources_vs_reference_subfamily '
+                    '(BOUNCEM vs the walk_tagged MID V1 p2+ sub-family, a different camera-walk estimator). Rules fixed before the first run.')
+    out['b_label'] = 'replication / addressing-aggregation check (not an independent physics estimator)'
+    out['pass'] = bool(out['a_once_vs_RoomState']['pass'] and b['pass'] and ctl['discriminates'])
+    return out
+
+
+def _XRI():
+    import xri_132 as XRI                                                       # stdlib + numpy only at import (shared IFACE132 check)
+    return XRI
+
+
+def check_light_convention(res, spp=1, seed=1321351):
+    """Stage D one-light convention (evidence: each refusal can fail): a two-light SPH configuration (A = FIX_LIGHT, B as in
+    check_two_light_frames) must be refused by Pipeline construction and by render without the diagnostic flag; with
+    multi_light_diagnostic=True it renders and the record states the diagnostic status; a one-light configuration renders with status
+    'ok'; a no-domain (NONE) two-light configuration is not an optical frame and is accepted."""
+    lA = S8.FIX_LIGHT; lB = S8.light([-0.6, 1.6, 0.4], 50.0)
+    b2 = D.D01Backend(D.fixture_config('SPH', lights=[lA, lB]), res=res)
+    out = {}
+    try:
+        Pipeline(b2, ARMS['D2P'], n_atoms=1 << 14)
+        out['construct_refused'] = False
+    except ValueError as e:
+        out['construct_refused'] = True; out['construct_message'] = str(e)[:200]
+    pp_ = Pipeline(b2, ARMS['D2P'], n_atoms=1 << 14, multi_light_diagnostic=True)
+    rec = pp_.render(spp, seed, chunk=spp)
+    out['diagnostic_record_light_convention'] = rec['meta']['light_convention']
+    pp_.multi_light_diagnostic = False
+    try:
+        pp_.render(spp, seed, chunk=spp)
+        out['render_refused'] = False
+    except ValueError:
+        out['render_refused'] = True
+    b1 = D.D01Backend(D.fixture_config('SPH'), res=res)
+    r1 = Pipeline(b1, ARMS['D2P'], n_atoms=1 << 14).render(spp, seed, chunk=spp)
+    out['one_light_record_light_convention'] = r1['meta']['light_convention']
+    bn = D.D01Backend(D.fixture_config('NONE', lights=[lA, lB]), res=res)
+    try:
+        rn = Pipeline(bn, ARMS['D2P']).render(spp, seed, chunk=spp)
+        out['no_domain_two_lights_accepted'] = True
+        out['no_domain_record_light_convention'] = rn['meta']['light_convention']
+    except ValueError:
+        out['no_domain_two_lights_accepted'] = False
+    dlc, olc = out['diagnostic_record_light_convention'], out['one_light_record_light_convention']
+    nlc = out.get('no_domain_record_light_convention', {})
+    out['record_light_count_fields_ok'] = bool(                    # the record states the light count truthfully (review fix F4r)
+        dlc['one_light_per_frame'] is False and dlc['convention_applies'] is True and olc['one_light_per_frame'] is True
+        and nlc.get('one_light_per_frame') is False and nlc.get('convention_applies') is False and nlc.get('status') == 'ok')
+    out['pass'] = bool(out['construct_refused'] and out['render_refused'] and out['no_domain_two_lights_accepted']
+                       and dlc['multi_light_diagnostic'] and olc['status'] == 'ok' and out['record_light_count_fields_ok'])
+    out['label'] = 'evidence (each refusal is executed and can fail)'
+    return out
+
+
+def check_camsplit_smoke(out_dir, res=16, nb=2, spp_i=4, spp_r=8, n_atoms=1 << 14):
+    """The --camsplit CLI path runs end to end at toy size (plumbing: construction + render + compare; its numbers are not evidence),
+    and a physical room_query whose parts differ from the arm's is refused with a ValueError (can fail)."""
+    out = {}
+    try:
+        Rc = cam_split(out=Path(out_dir) / 'optical_132_camsplit_smoke.json', res=res, nb=nb, spp_i=spp_i, spp_r=spp_r, n_atoms=n_atoms)
+        out['camsplit_ran'] = True; out['n_compare_rows'] = len(Rc['compare']); out['seconds'] = Rc['s']
+    except Exception as e:  # noqa: BLE001 -- the smoke records the failure instead of aborting the selftest
+        out['camsplit_ran'] = False; out['error'] = repr(e)[:400]
+    b = D.D01Backend(D.fixture_config('SPH'), res=res)
+    try:
+        Pipeline(b, ARMS['D2P'], n_atoms=n_atoms, room_query=PhysQuery(b.pl, b.cfg['lights'], seed=1302700))   # parts ('once',)
+        out['mismatched_query_refused'] = False
+    except ValueError as e:
+        out['mismatched_query_refused'] = True; out['mismatched_query_message'] = str(e)[:200]
+    out['pass'] = bool(out['camsplit_ran'] and out['mismatched_query_refused'])
+    out['label'] = 'plumbing (cam_split runs; toy-size numbers not evidence) + refusal check (can fail)'
+    return out
+
+
 def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
+    """Runs the sections, then the gate (gate_optical): R['all_pass'] is True only if every predeclared criterion holds. An exception
+    is recorded in R['error'] with all_pass False (partial record written) and re-raised."""
+    R = {}
+    try:
+        return _selftest_body(R, out, res, quick)
+    except BaseException:
+        import traceback
+        R['error'] = traceback.format_exc(); R['all_pass'] = False
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(json.dumps(R, indent=1, default=_js), encoding='utf8', newline='\n')
+        raise
+
+
+def _selftest_body(R, out, res, quick):
+    import gc
     if torch.cuda.is_available():
         torch.cuda.set_per_process_memory_fraction(min(1.0, 4.0 * 2 ** 30 / torch.cuda.get_device_properties(0).total_memory))
-    R = {'stack': D.stack_info(), 'code': code_manifest(), 'copied': COPIED, 'started': time.strftime('%Y-%m-%d %H:%M:%S'),
-         'ref_map': REF_MAP_DOC, 'res': res}
+        torch.cuda.reset_peak_memory_stats()
+    _PROC_PEAK.update({'torch_allocated_mib': 0.0, 'torch_reserved_mib': 0.0, 'drjit_device_mib': None, 'folds': 0})
+    R['memory_trace'] = []
+    R['rule_2b_input_substitution'] = RULE_2B_INPUT_SUBSTITUTION
+    R.update({'stack': D.stack_info(), 'code': code_manifest(), 'copied': COPIED, 'started': time.strftime('%Y-%m-%d %H:%M:%S'),
+              'ref_map': REF_MAP_DOC, 'res': res, 'arms_note': ARMS_NOTE, 'support_doc': SUPPORT_DOC,
+              'multi_light_rule': D.MULTI_LIGHT_RULE})
     T0 = time.perf_counter()
     basis = CORE.Basis()
     tm = Timer()
 
-    def dump():
+    def mem_point(label):
+        ta, _, du, _ = _mem_now()
+        tr = torch.cuda.memory_reserved() / 2 ** 20 if torch.cuda.is_available() else None
+        return {'at': label, 'torch_allocated_mib': ta, 'torch_reserved_mib': tr, 'drjit_used_mib': du}
+
+    def release(label):
+        """Drop section-local GPU objects (the caller rebinds its names first), collect and empty the torch cache; numerics are
+        unaffected (every RNG stream is an explicit generator / seed)."""
+        before = mem_point(label + ' (before release)')
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        R['memory_trace'].extend([before, mem_point(label + ' (after release)')])
+
+    def dump(label=None):
+        R['memory_trace'].append(mem_point('dump after ' + (label or next((k for k in reversed(list(R)) if k not in (
+            'timing', 'total_s', 'memory_trace')), '?'))))
         R['timing'] = tm.rows
         R['total_s'] = time.perf_counter() - T0
         Path(out).parent.mkdir(parents=True, exist_ok=True)
@@ -1527,6 +2410,14 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
                   'rng_state_equal_after': bool(torch.equal(g1.get_state(), g2.get_state())),
                   'flux_sum': A[3].sum(0).tolist()}
     R['witnessA_physical_bitwise'] = wa; R['witnessA_physical_bitwise']['s'] = time.perf_counter() - t
+    dump()
+
+    # ---------------------------------------------------------------- 1b. physical full-order room query (RoomFullOrder) qualification
+    t = time.perf_counter()
+    with tm('check_full_order_query'):
+        R['full_order_query'] = {fx: check_full_order(b, seed=1302810 + 100 * fi, probe_seed=1321341 + 100 * fi, quick=quick)
+                                 for fi, (fx, b) in enumerate(be.items())}
+    R['full_order_query']['s'] = time.perf_counter() - t
     dump()
 
     # ---------------------------------------------------------------- 2. H2 states (random init), scalar mode, witness A functional
@@ -1658,6 +2549,9 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
         par['NONE_scalar_HIGH_vs_tracer_camera_tables'] = check_scalar_high_vs_tracer(be_none, spp=spp_p, seed=1320814)
     R['native_parity'] = par; R['native_parity']['s'] = time.perf_counter() - t
     dump()
+    pn = psph = pss = rec = rec_s = rss = rb = nr = Bo_s = Bs_s = Bt_s = scal = h2s = riS = qf = qs = Af = As = None   # noqa: F841
+    Bo = pid = bn = rr = pp = hsp = acc = ys = Lsc = gq = gg = None   # noqa: F841
+    release('end of section 4')
 
     # ---------------------------------------------------------------- 5. superposition / linearity in the light
     t = time.perf_counter()
@@ -1719,6 +2613,9 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
                                    'is NOT tested by this and stays a blocking caveat for Stage D items with several lights.')
     R['superposition'] = sup; R['superposition']['s'] = time.perf_counter() - t
     dump()
+    hA = hB = hAB = recs = pp_ = sA = sB = s2 = sA2 = Kp = rif = sgA = sgB = hh1 = hh2 = r1 = r2 = b2 = b0 = bS = None   # noqa: F841
+    h2 = h = ri = pl = g = g1 = g2 = A = B = Bt = room = src = cl = mass = Ep = Em = be_none = None   # noqa: F841
+    release('end of section 5 (before ownership)')
 
     # ---------------------------------------------------------------- 6. ownership: physical substitution arm vs tagged reference
     t = time.perf_counter()
@@ -1728,27 +2625,91 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
     for fi, (fx, b) in enumerate(be.items()):
         ib, rb_ = [], []
         bucket_rows_i, bucket_rows_r, cam_i, cam_r = [], [], [], []
+        ib_once, src_i, src_r, sup_r, fine_b, vis_r, xchk = [], [], [], [], [], [], []
+        views_b, views_arm = [], {an: [] for an in ARMS}
         rough = b.pl.dom.alpha > 0
         arm = dataclasses.replace(ARMS['D2P'], rough_cam=True) if rough else ARMS['D2P']
         so = 5000 * fi                                                          # independent camera / optics / reference seeds per fixture
         for bi in range(nb_):
             with tm(f'ownership_D2P_frame_{fx}'):
-                pp_ = Pipeline(b, arm, n_atoms=1 << 19, optics_seed=1320900 + so + 37 * bi, timer=tm,
-                               room_query=PhysQuery(b.pl, b.cfg['lights'], seed=1302600 + so + bi))
+                with tm(f'ownership_full_order_query_{fx}'):
+                    q_ = PhysQuery(b.pl, b.cfg['lights'], seed=1302600 + so + bi, parts=arm.parts, be=b,
+                                   multi_seed=1302800 + so + bi)
+                pp_ = Pipeline(b, arm, n_atoms=1 << 19, optics_seed=1320900 + so + 37 * bi, timer=tm, room_query=q_)
                 rec = pp_.render(spp_i, 1320910 + so + bi, chunk=16)
             bb, gg_ = family_totals(rec, include_diag=rough)
             ib.append(gg_); bucket_rows_i.append(bb); cam_i.append(cam_split_totals(rec, include_diag=rough))
+            ib_once.append(family_totals(_drop_sources(rec, ('BOUNCEM', 'PASS2')), include_diag=rough)[1])
+            src_i.append(source_totals(rec, include_diag=rough))
+            rseed = 1320950 + so + bi
             with tm(f'reference_tagged_{fx}'):
-                ref, _ = b.reference_tagged(spp_r, 1320950 + so + bi, res=res, chunk=16)
+                ref, _, vs = b.reference_tagged(spp_r, rseed, res=res, chunk=16, split=True)
             bb, gg_ = ref_totals(ref)
             rb_.append(gg_); bucket_rows_r.append(bb); cam_r.append(ref_cam_split(ref))
+            vst = vsplit_totals(vs)
+            vis_r.append(visit_rows(vst))
+            with tm(f'reference_fine_{fx}'):
+                Fz, _ = reference_fine(b, spp_r, rseed, res=res, chunk=16)
+            xchk.append(fine_vs_vsplit(Fz, vst))
+            fr = fine_rows(Fz)
+            fine_b.append(fr)
+            src_r.append({k: fr[k.split('|')[0]] for k in _src_keys()})
+            sup_r.append(supported_ref_groups(fr, 'D2P'))                       # legacy D2P helper (consistency plumbing only)
+            views_b.append(reference_views(Fz, arm))                             # rule 2b: both views from this one reference run
+            for an in ARMS:
+                views_arm[an].append(reference_views(Fz, ARMS[an]))
         groups = compare_families(ib, rb_); buckets = compare_families(bucket_rows_i, bucket_rows_r)
         cams = compare_families(_only(cam_i), cam_r)
-        own[fx] = {'groups': groups, 'buckets': buckets, 'cam_emit_rest_split': cams,
-                   'flags': {'groups': flags_of(groups), 'buckets': flags_of(buckets), 'cam_emit_rest_split': flags_of(cams)},
+        groups_once = compare_families(ib_once, rb_)
+        dom_keys = lambda rows: [{k: v for k, v in r.items() if k.split('_')[-1] in ('LS', 'MID', 'CAM')} for r in rows]
+        groups_restr = compare_families(ib, [v['restricted'] for v in views_b])
+        groups_full1 = compare_families(ib, [v['full'] for v in views_b])
+        for k_, r_ in groups_full1.items():                                       # full-reference deficit vs the declared omission
+            r_.update(_deficit_vs_omission(ib, views_b, k_))
+            r_['flag_explained_by_declared_omission'] = (
+                None if r_['verdict'] in ('consistent', 'both_zero', 'unresolved') else
+                bool(r_['verdict'] == 'omission' and r_.get('deficit_over_omission') is not None
+                     and abs(r_['deficit_over_omission'] - 1.0) <= Z_EQUIV * r_['deficit_over_omission_se']))
+        legacy_d = max(float(np.abs(np.asarray(lg[k_]) - np.asarray(v['restricted'][k_])).max()) for lg, v in zip(sup_r, views_b) for k_ in lg)
+        groups_sup = compare_families(dom_keys(ib), sup_r)
+        by_src = compare_families(src_i, src_r)
+        chk_keys = sorted(k for k in fine_b[0] if '_chk_' in k or k.endswith('_V0') or k.endswith('_LS_V2_m0'))
+        own[fx] = {'groups_vs_restricted_reference': groups_restr, 'groups_vs_full_reference_same_run': groups_full1,
+                   'groups': groups, 'buckets': buckets, 'cam_emit_rest_split': cams,
+                   'groups_once_only_subset': groups_once, 'sources_vs_reference_subfamily': by_src,
+                   'flags': {'groups_vs_restricted_reference': flags_of(groups_restr),
+                             'groups_vs_full_reference_same_run': flags_of(groups_full1),
+                             'groups': flags_of(groups), 'buckets': flags_of(buckets), 'cam_emit_rest_split': flags_of(cams),
+                             'groups_once_only_subset': flags_of(groups_once), 'legacy_groups_vs_supported_reference': flags_of(groups_sup),
+                             'sources_vs_reference_subfamily': flags_of(by_src)},
+                   'declared_omissions': (dom_rows := views_omission_rows(views_b)),
+                   'cam_rows_bias_note': {
+                       'text': ('the integrated D2P CAM groups include part of CAM V3+ (the PASS2 maps read in the D2P continuation), '
+                                'which the restricted reference excludes (CAM_V3+ is declared as an upper-bound omission): the '
+                                'integrated CAM rows are biased high by at most the CAM_V3+ mass of the class (shares below)'),
+                       'CAM_V3+_of_frame': {ec: dom_rows['omissions'].get(f'{ec}|CAM_V3+', {}).get('of_frame') for ec in ('E1', 'E2', 'HIGH')},
+                       'CAM_V3+_abs': {ec: dom_rows['omissions'].get(f'{ec}|CAM_V3+', {}).get('abs') for ec in ('E1', 'E2', 'HIGH')}},
+                   'views_by_arm_same_reference': {an: views_omission_rows(v_) for an, v_ in views_arm.items()},
+                   'legacy_supported_ref_groups_vs_views_restricted_abs_max': legacy_d,
+                   'evaluation_rule': ('owner-designer rule 2b (2026-12-14): comparisons against the reference restricted to the arm\'s '
+                                       'declared support (groups_vs_restricted_reference, the gating table); declared omissions with '
+                                       'their share of the frame and of HIGH (declared_omissions); full-reference ratio from the same '
+                                       'run (groups_vs_full_reference_same_run) and from reference_tagged (groups). ' + SUPPORT_DOC),
+                   'reference_visit_split_F2': mean_se(vis_r),
+                   'omissions_all_names_legacy': omission_table(fine_b),
+                   'fine_vs_F2_split_crosscheck': {'rel_max_vs_total_max': max(x['rel_max_vs_total'] for x in xchk),
+                                                   'rel_l1_max': max(x['rel_l1'] for x in xchk), 'per_batch': xchk},
+                   'fine_counter_consistency_abs_max': {k: float(max(np.abs(np.asarray(fr_[k])).sum() for fr_ in fine_b)) for k in chk_keys},
+                   'fine_reference_means': mean_se(fine_b),
+                   'support_D2P': ('LS = V1 (FIX) + V2_m1 (PASS2); MID = V1 (BOUNCE p1 + BOUNCEM p2+); CAM = V1 + V2; opq / EMIT all; '
+                                   'CAM V3+ counted as omission (upper bound)'),
+                   'once_only_note': ('groups_once_only_subset: the same frames without the BOUNCEM and PASS2 tags = the pre-F4 '
+                                      'once-scattered support (BOUNCE + FIX), for contrast'),
                    'batches': nb_, 'spp_integrated_per_batch': spp_i, 'spp_reference_per_batch': spp_r,
                    'seeds': {'camera': [1320910 + so, 1320910 + so + nb_ - 1], 'reference': [1320950 + so, 1320950 + so + nb_ - 1],
-                             'optics': 1320900 + so, 'room_query': 1302600 + so},
+                             'optics': 1320900 + so, 'room_query': 1302600 + so, 'full_order_query': 1302800 + so,
+                             'fine_reference': 'same seeds as reference (same paths)'},
+                   'full_order_stats_last': rec['meta']['room_query'], 'light_convention_last': rec['meta']['light_convention'],
                    'cam_groups_source': ('adjoint diagnostic excursion (rough_cam=True; diagnostic_components)' if rough
                                          else 'smooth camera chain (components)'),
                    'cam_emit_note': ('camera -> delta chain -> emitter components (CAM_*_emit vs EMITVIS_chain_*): rare events in the '
@@ -1756,8 +2717,11 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
                                      'CAM emit-via-chain components are UNVALIDATED (the integrated side splits deterministically)'),
                    'diagnostics_last': rec['diagnostics'], 'events': rec['events'], 'ref_family': rec['ref_family'],
                    'diagnostic_ref_family': rec['diagnostic_ref_family'], 'optics_ledgers_last': rec['meta']['optics_ledgers'],
-                   'rough_cam': rec['meta']['rough_cam']}
-        dump()
+                   'rough_cam': rec['meta']['rough_cam'],
+                   'support_tags_last': {'has_BOUNCEM_tags': any('_BOUNCEM_' in t_ + '_' for t_ in rec['components']),
+                                         'has_PASS2_tags': any('_PASS2' in t_ for t_ in rec['components'])},
+                   'iface_frame_check_last': {k: v for k, v in _XRI().iface_frame_check(rec).items() if k != 'derived_mapping'}}
+        dump(f"ownership_D2P {fx}")
     own['opaque_groups_note'] = ('EMIT / *_opq groups of SPH and RSPH come from independent seeds (per-fixture offset 5000); opaque '
                                  'paths never reach the dielectric BSDF, so they are two independent checks of the same opaque code')
     own['test'] = (f'Welch t on batch means, flag at the Student-t quantile with the two-sided tail of normal z = {Z_EQUIV}; '
@@ -1765,9 +2729,23 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
     R['ownership_D2P'] = own; R['ownership_D2P']['s'] = time.perf_counter() - t
     dump()
 
+    # ---------------------------------------------------------------- 6b. Stage D light convention (one light per optical frame)
+    t = time.perf_counter()
+    with tm('check_light_convention'):
+        R['light_convention'] = check_light_convention(res)
+    R['light_convention']['s'] = time.perf_counter() - t
+    dump()
+
+    # ---------------------------------------------------------------- 6c. cam_split CLI path smoke (review fix F4r)
+    t = time.perf_counter()
+    with tm('check_camsplit_smoke'):
+        R['camsplit_smoke'] = check_camsplit_smoke(Path(out).parent)
+    R['camsplit_smoke']['s'] = time.perf_counter() - t
+    dump()
+
     # ---------------------------------------------------------------- 7. integrated arms smoke (D2, D3, D4Q, D4R, D3S) + timing per component
     t = time.perf_counter()
-    import xri_132 as XRI                                                       # stdlib + numpy only (shared IFACE132 frame check)
+    XRI = _XRI()                                                                # stdlib + numpy only (shared IFACE132 frame check)
     arms = {}
     for fx in ('SPH', 'RSPH'):
         for an in ('D2', 'D3', 'D4Q', 'D4R', 'D3S'):
@@ -1780,7 +2758,12 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
             consumed_ids = {c['id'] for r in led for c in r['consumed']} | {r['produced']['id'] for r in led}
             cam_row = [r for r in led if r['operator'] == 'optical_132.camera'][-1]
             ifc = XRI.iface_frame_check(rec)
+            ctags = list(rec['components'])
             arms[f'{fx}_{an}'] = {'iface_frame_check_ok': ifc['ok'],
+                                  'arm_parts': list(ARMS[an].parts), 'arm_witness_d': ARMS[an].witness_d,
+                                  'has_BOUNCEM_tags': any('_BOUNCEM_' in t_ + '_' for t_ in ctags),
+                                  'has_PASS2_tags': any('_PASS2' in t_ for t_ in ctags),
+                                  'has_HIGH_dep2_tags': any('dep2' in t_.lower() for t_ in ctags),
                                   'iface_frame_check': {k: v for k, v in ifc.items() if k != 'derived_mapping'},
                                   'n_tags': len(rec['components']), 'declared_tags': rec['meta']['declared_tags'],
                                   'undeclared_tags': rec['meta']['undeclared_tags'], 'rough_cam': rec['meta']['rough_cam'],
@@ -1796,7 +2779,7 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
                                   'ledger_operators': [r['operator'] for r in led], 'diagnostics': rec['diagnostics'],
                                   'optics_ledger_closure': _ledger_closures(rec['meta']['optics_ledgers']),
                                   'timing': tma.rows}
-            dump()
+            dump(f'arms_smoke {fx} {an}')
     R['arms_smoke'] = arms; R['arms_smoke']['s'] = time.perf_counter() - t
 
     # ---------------------------------------------------------------- 8. D1 historical frame loader
@@ -1807,9 +2790,159 @@ def selftest(out=OUT_DEV / 'optical_132_selftest.json', res=64, quick=False):
     except Exception as e:  # pragma: no cover
         R['D1_loader'] = {'error': repr(e)}
     R['finished'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _proc_peak_fold()
+    R['gpu_memory_whole_selftest'] = {
+        **{k: v for k, v in _PROC_PEAK.items()},
+        'combined_upper_bound_mib': (_PROC_PEAK['drjit_device_mib'] or 0.0) + _PROC_PEAK['torch_reserved_mib'],
+        'torch_cap_mib': 4096.0,
+        'scope': ('whole selftest: torch allocated / reserved peaks and the Dr.Jit whos_str device peak folded into process maxima '
+                  'before every peak reset (Timer scopes) and at the end; the sum of the torch reserved and Dr.Jit peaks bounds their '
+                  'simultaneous total from above; CUDA context and OptiX / driver allocations are not included')}
+    R['gate'] = gate_optical(R)
+    R['all_pass'] = R['gate']['all_pass']
     dump()
-    print(json.dumps({k: R[k] for k in ('witnessA_physical_bitwise', 'deposition_closure')}, default=_js)[:3000])
+    print(json.dumps({'all_pass': R['all_pass'], 'failed_criteria': R['gate']['failed_criteria'],
+                      'plumbing_failed': R['gate']['plumbing_failed'], 'total_s': R['total_s']}, indent=1, default=_js))
     return R
+
+
+EXPECTED_SUPPORT_TAGS = {'D2': (True, False, False), 'D3': (True, True, True), 'D4Q': (True, True, True), 'D4R': (True, False, False),
+                         'D3S': (True, False, False)}           # (BOUNCEM, PASS2, HIGH_dep2) under decision 2a
+
+
+def gate_optical(R):
+    """Predeclared pass criteria of optical_132 --selftest (fixed 2026-12-14 for the WL132 X2 gating; see rule_provenance)."""
+    g = D.Gate(R)
+    FX = ('SPH', 'RSPH')
+    rel_tol, rf_tol = 1e-5, 1e-6
+    g.crit('witnessA_physical_bitwise', 'entry_atoms with the physical query == couple130.bounce_atoms bitwise, RNG state equal (SPH, RSPH)',
+           lambda R: ((w := R['witnessA_physical_bitwise']) and {fx: w[fx]['all_bitwise'] for fx in FX},
+                      all(w[fx]['all_bitwise'] and w[fx]['rng_state_equal_after'] for fx in FX)))
+    g.crit('full_order_query', 'check_full_order rules (fixed in its docstring before the first run) pass on SPH and RSPH',
+           lambda R: ({fx: R['full_order_query'][fx]['pass'] for fx in FX}, all(R['full_order_query'][fx]['pass'] for fx in FX)))
+    g.crit('witnessA_query_scalar_and_phi_mass', f'scalar mode functional == table (once, multi) and angular-mean phi mass rel <= {rf_tol}',
+           lambda R: ((w := R['witnessA_query']) and (w['scalar_mode_functional_vs_table'], w['functional_angular_mean_vs_phi_free_eval_rel_l1']),
+                      max(w['scalar_mode_functional_vs_table'].values()) <= rf_tol and w['functional_angular_mean_vs_phi_free_eval_rel_l1'] <= rf_tol))
+    g.crit('deposit_bin_convention', 'deposit address == tracer locate: frames equal (<= 1e-6), pid mismatches 0, bin mismatch frac <= 1e-4',
+           lambda R: ((b := R['deposit_bin_convention']) and {fx: (b[fx]['pid_mismatch'], b[fx]['bin_mismatch_frac']) for fx in FX},
+                      all(max(b[fx]['frame_max_abs_diff'].values()) <= 1e-6 and b[fx]['pid_mismatch'] == 0 and b[fx]['n_compared'] > 0
+                          and b[fx]['bin_mismatch_frac'] <= 1e-4 for fx in FX)))
+    g.crit('deposit_semantics', 'sphere-emitter deposit vs independent gather rel L1 <= 1.5 x expected noise; flipped-bin control >= 10 x',
+           lambda R: ((d := R['deposit_semantics']) and (d['sphere']['deposit_vs_gather_rel_l1_cells'], d['expected_noise_rel_l1_full_deposit_vs_gather'],
+                                                          d['sphere']['flipped_bin_vs_gather_rel_l1_cells']),
+                      d['sphere']['deposit_vs_gather_rel_l1_cells'] <= 1.5 * d['expected_noise_rel_l1_full_deposit_vs_gather']
+                      and d['sphere']['flipped_bin_vs_gather_rel_l1_cells'] >= 10 * d['expected_noise_rel_l1_full_deposit_vs_gather']))
+
+    def parity(R):
+        p = R['native_parity']
+        v = {'NONE_phys_vs_render_b': max(x['rel_max'] for x in p['NONE_phys_vs_render_b'].values()),
+             'SPH_E1E2_vs_render_n_split': max(x['rel_max'] for k_, x in p['SPH_E1E2_vs_render_n_split_Nroom'].items() if isinstance(x, dict)),
+             'scalar_HIGH_evaluate_vs_table': max(p['scalar_mode_HIGH_evaluate_vs_table']['max_rel_single'], p['scalar_mode_HIGH_evaluate_vs_table']['max_rel_tail']),
+             'NONE_scalar_HIGH_vs_tracer': p['NONE_scalar_HIGH_vs_tracer_camera_tables']['rel_max'],
+             'tracer_address_miss_frac': p['NONE_scalar_HIGH_vs_tracer_camera_tables']['tracer_address_miss_frac']}
+        return v, (v['NONE_phys_vs_render_b'] <= rel_tol and v['SPH_E1E2_vs_render_n_split'] <= rel_tol and v['scalar_HIGH_evaluate_vs_table'] <= rf_tol
+                   and v['NONE_scalar_HIGH_vs_tracer'] <= rel_tol and v['tracer_address_miss_frac'] == 0)
+    g.crit('native_parity', f'phys mode vs render_b / render_n_split rel <= {rel_tol}; scalar HIGH evaluate vs table <= {rf_tol}; vs tracer '
+           f'camera tables <= {rel_tol}, address miss 0', parity)
+
+    def superpos(R):
+        s = R['superposition']
+        v = {'h2_sigma': max(s['h2_sigma_superposition_rel_max'].values()),
+             'optics_x2': max(s['optics_light_scaling_x2']['maps_rel_max'], s['optics_light_scaling_x2']['deposit_rel_max']),
+             'frame_x2': max([max(s[k_]['non_bitwise_rel'].values(), default=0.0) for k_ in s if k_.startswith('frame_scaling_x2_')]),
+             'frame_x2_tags_missing': sum(len(s[k_]['tags_missing']) for k_ in s if k_.startswith('frame_scaling_x2_')),
+             'two_light': {an: s['frame_two_light_superposition_SPH'][an]['max_rel_over_tags'] for an in s['frame_two_light_superposition_SPH']},
+             'two_light_same_tag_sets': all(x['same_tag_sets'] for x in s['frame_two_light_superposition_SPH'].values())}
+        return v, (v['h2_sigma'] <= rel_tol and v['optics_x2'] <= 1e-12 and v['frame_x2'] <= rf_tol and v['frame_x2_tags_missing'] == 0
+                   and set(v['two_light']) == {'D2P', 'D2'} and max(v['two_light'].values()) <= rel_tol and v['two_light_same_tag_sets'])
+    g.crit('superposition_linearity', f'H2 sigma superposition <= {rel_tol}; optics L x2 <= 1e-12; frame L x2 non-bitwise rel <= {rf_tol}, no '
+           f'missing tags; two-light frame superposition (D2P, D2) <= {rel_tol} with equal tag sets', superpos)
+
+    def own(R):
+        v = {}
+        ok = True
+        for fx in FX:
+            o = R['ownership_D2P'][fx]
+            fl = o['flags']['groups_vs_restricted_reference']
+            hard = {k_: r_['verdict'] for k_, r_ in fl.items() if r_['verdict'] in ('double_count_suspect', 'omission')}
+            src = {k_: r_['verdict'] for k_, r_ in o['flags']['sources_vs_reference_subfamily'].items()
+                   if r_['verdict'] in ('double_count_suspect', 'omission')}
+            v[fx] = {'restricted_flags': hard, 'source_flags': src,
+                     'unresolved_restricted': sorted(k_ for k_, r_ in fl.items() if r_['verdict'] == 'unresolved')}
+            ok = ok and not hard and not src
+        return v, ok
+    g.crit('ownership_D2P_vs_restricted_reference', 'rule 2b: no double_count_suspect / omission verdict (Welch t, z = 3 tail) against the '
+           'reference restricted to the declared support, and none in sources_vs_reference_subfamily (SPH, RSPH; unresolved rows listed, '
+           'not failing)', own)
+
+    def fine(R):
+        v = {fx: (R['ownership_D2P'][fx]['fine_vs_F2_split_crosscheck']['rel_max_vs_total_max'],
+                  max(R['ownership_D2P'][fx]['fine_counter_consistency_abs_max'].values())) for fx in FX}
+        return v, all(a <= rel_tol and b == 0.0 for a, b in v.values())
+    g.crit('fine_reference_consistency', f'fine split folds to reference_tagged(split=True) (rel <= {rel_tol}); fine counter consistency == 0', fine)
+
+    def partition(R):
+        v = {}
+        for fx in FX:
+            for an, d in R['ownership_D2P'][fx]['views_by_arm_same_reference'].items():
+                v[f'{fx}_{an}'] = (d['unclassified_over_frame_max'], d['support_omission_overlap_cells'], d['omission_overlap_cells'])
+        return v, all(a <= 1e-12 and b == 0 and c == 0 for a, b, c in v.values())
+    g.crit('declared_support_partition', 'every arm: support and declared omissions disjoint, no reference mass outside them '
+           '(<= 1e-12 of the frame)', partition)
+    def gpu(R):
+        m = R['gpu_memory_whole_selftest']
+        v = {k: m[k] for k in ('drjit_device_mib', 'torch_reserved_mib', 'torch_allocated_mib', 'combined_upper_bound_mib')}
+        return v, m['drjit_device_mib'] is not None and m['combined_upper_bound_mib'] <= 4096
+    g.crit('gpu_budget_4GB_whole_selftest', 'torch reserved peak + Dr.Jit device peak over the whole selftest <= 4096 MiB (allocator-level '
+           'upper bound of the per-process total; CUDA context / OptiX not included)', gpu)
+    g.crit('light_convention', 'check_light_convention pass (each refusal executed)', lambda R: (R['light_convention']['pass'], R['light_convention']['pass']))
+    g.crit('camsplit_smoke', 'cam_split runs and a mismatched room_query is refused', lambda R: (R['camsplit_smoke']['pass'], R['camsplit_smoke']['pass']))
+
+    def arms_ok(R):
+        v = {}
+        ok = True
+        for k_, a in R['arms_smoke'].items():
+            if not isinstance(a, dict):
+                continue
+            an = k_.split('_', 1)[1]
+            tags = (a['has_BOUNCEM_tags'], a['has_PASS2_tags'], a['has_HIGH_dep2_tags'])
+            led = max(a['optics_ledger_closure'].values()) if a['optics_ledger_closure'] else 0.0
+            good = (a['iface_frame_check_ok'] and a['provenance_covers_ledger'] and not a['undeclared_tags']
+                    and a['frame_xri_vs_components_closure_rel'] <= rel_tol and led <= 1e-9 and tags == EXPECTED_SUPPORT_TAGS[an])
+            v[k_] = {'ok': good, 'support_tags': tags, 'xri_closure': a['frame_xri_vs_components_closure_rel'], 'ledger_closure_max': led}
+            ok = ok and good
+        for fx in FX:
+            st = R['ownership_D2P'][fx]['support_tags_last']
+            v[f'{fx}_D2P_support_tags'] = st
+            ok = ok and st['has_BOUNCEM_tags'] and st['has_PASS2_tags']
+        return v, ok and len(v) == 12
+    g.crit('arms_smoke_and_support', f'every arm x fixture: IFACE frame check ok, provenance covers the ledger, no undeclared tags, frame_xri '
+           f'closure <= {rel_tol}, optics ledger closure <= 1e-9, support tags (BOUNCEM, PASS2, HIGH_dep2) as decision 2a; D2P has BOUNCEM and '
+           f'PASS2', arms_ok)
+    # ---------------------------------------------------------------- plumbing
+    g.plumb('deposition_closure', 'Chart.deposit partition identity and same-locate map check (bookkeeping, labelled in the section)',
+            lambda R: ((v := max(R['deposition_closure'][fx]['max_deposit_vs_hit_rel'] for fx in FX)),
+                       v <= 1e-9 and max(R['deposition_closure'][fx]['patch_irradiance_deposit_vs_maps_rel_max'] for fx in FX) <= 1e-9))
+    g.plumb('reference_views_closure', 'restricted + omissions + unclassified == full (algebraic, disjoint masks)',
+            lambda R: ((v := max(d['closure_rel_max'] for fx in FX for d in R['ownership_D2P'][fx]['views_by_arm_same_reference'].values())),
+                       v <= 1e-9))
+    g.plumb('legacy_supported_ref_groups_equal_views', 'legacy D2P helper == reference_views restricted (same data, two codes)',
+            lambda R: ((v := max(R['ownership_D2P'][fx]['legacy_supported_ref_groups_vs_views_restricted_abs_max'] for fx in FX)), v <= 1e-12))
+    g.plumb('D1_loader', 'historical WL130A frame loads', lambda R: (R['D1_loader'].get('shape'), 'error' not in R['D1_loader']))
+    descriptive = ['witnessA_query.functional_vs_scalar_table_point_rel_l1 (random init)', 'deposit_semantics.point', 'deposit_semantics.tracer_*',
+                   'ownership_D2P.*.groups / groups_vs_full_reference_same_run (full-reference ratio; flags annotated with '
+                   '(full - integrated) / declared omission mass +- SE)', 'ownership_D2P.*.cam_rows_bias_note',
+                   'ownership_D2P.*.fine_vs_F2_split_crosscheck.per_batch.rel_max_per_bucket', 'memory_trace', 'ownership_D2P.*.declared_omissions', 'ownership_D2P.*.views_by_arm_same_reference.*.omissions',
+                   'ownership_D2P.*.buckets / cam_emit_rest_split / groups_once_only_subset', 'arms_smoke.*.component_means', 'timing']
+    prov = ('criteria fixed 2026-12-14 (WL132 package X2) before this gated run. full_order_query and light_convention carry rules fixed in '
+            'their own docstrings earlier; parity / closure tolerances follow the float32 accumulation contracts in the section notes; '
+            'deposit_semantics (1.5 x expected noise, control >= 10 x), deposit_bin_convention (<= 1e-4) and the ownership flag rule '
+            '(no t-flag against the restricted reference) are gated for the first time here, after earlier ungated runs had shown their '
+            'values (disclosed). The ownership test runs many Welch t tests at the z = 3 tail; a chance flag fails the gate (no '
+            'multiplicity correction, conservative). Review repair (X2, 2026-12-14, fixed before the rerun): gpu_budget_4GB_whole_selftest '
+            'added (Dr.Jit was neither capped nor measured; torch reserved + Dr.Jit process peaks, their sum gated at 4096 MiB); the '
+            'full-reference flag annotation is now quantitative (descriptive); exit code 3 = criteria pass, plumbing failed.')
+    return g.result(descriptive, prov)
 
 
 def _ledger_closures(led, pre=''):
@@ -1831,18 +2964,20 @@ def _xri_closure(rec):
     return _rel(s.transpose(1, 2, 0), tot)
 
 
-def cam_split(out=OUT_DEV / 'optical_132_camsplit.json', res=64, fx='SPH', nb=12, spp_i=32, spp_r=128):
+def cam_split(out=OUT_DEV / 'optical_132_camsplit.json', res=64, fx='SPH', nb=12, spp_i=32, spp_r=128, n_atoms=1 << 19):
     """Diagnostic (post-selftest attribution of the CAM groups): integrated CAM_* emitter-via-chain tags vs the reference
     EMITVIS_chain_{class} buckets, and the remaining CAM components vs {class}_dom_CAM minus EMITVIS_chain_{class}; D2P arm,
-    independent batches (camera seeds 1321100 + b, reference seeds 1321200 + b)."""
+    independent batches (camera seeds 1321100 + b, reference seeds 1321200 + b, RoomState seeds 1302700 + b, full-order query seeds
+    1303200 + b)."""
     if torch.cuda.is_available():
         torch.cuda.set_per_process_memory_fraction(min(1.0, 4.0 * 2 ** 30 / torch.cuda.get_device_properties(0).total_memory))
     T0 = time.perf_counter()
     b = D.D01Backend(D.fixture_config(fx), res=res)
+    arm = ARMS['D2P']
     rows_i, rows_r = [], []
     for bi in range(nb):
-        pp_ = Pipeline(b, ARMS['D2P'], n_atoms=1 << 19, optics_seed=1321000 + 37 * bi,
-                       room_query=PhysQuery(b.pl, b.cfg['lights'], seed=1302700 + bi))
+        q_ = PhysQuery(b.pl, b.cfg['lights'], seed=1302700 + bi, parts=arm.parts, be=b, multi_seed=1303200 + bi)
+        pp_ = Pipeline(b, arm, n_atoms=n_atoms, optics_seed=1321000 + 37 * bi, room_query=q_)
         rec = pp_.render(spp_i, 1321100 + bi, chunk=16)
         rows_i.append(cam_split_totals(rec, include_diag=True))
         ref, _ = b.reference_tagged(spp_r, 1321200 + bi, res=res, chunk=16)
@@ -1870,12 +3005,20 @@ def main(argv=None):
     if A.camsplit:
         cam_split(res=A.res)
     elif A.selftest:
-        selftest(Path(A.out), A.res, A.quick)
+        try:
+            R = selftest(Path(A.out), A.res, A.quick)
+        except BaseException:  # noqa: BLE001 -- recorded in the JSON by selftest; exit code 2
+            import traceback
+            traceback.print_exc()
+            return 2
+        return D.exit_code(R)               # 0 pass; 1 a criterion failed; 3 criteria pass but a plumbing check failed (stderr warning)
     else:
         ap.print_help()
+    return 0
 
 
 if __name__ == '__main__':
-    main()
-    sys.stdout.flush()
-    os._exit(0)
+    _code = main()
+    _code = 0 if _code is None else int(_code)
+    sys.stdout.flush(); sys.stderr.flush()
+    os._exit(_code)                 # os._exit avoids the Dr.Jit / CUDA teardown at interpreter exit; the code carries the verdict

@@ -22,8 +22,13 @@ Contents
                         RAW, B = WL132 public RAW, plus I = the integrated adapter frame; all 120 orders of the 5 labels, block
                         bootstrap of ratios of medians, exclusivity gate, recording counts, validity block.
 
-Comparison groups (selftest): A historical native (rtlr3_r117 through recon_xri unchanged), B integrated native (LR3Renderer132 with
-the native table), C integrated H2 (functional ECROH2 state; cross_binding), D H2 + optical (D01 bundles; diagnostics only).
+Comparison groups: A historical native (rtlr3_r117 through recon_xri unchanged), B integrated native (LR3Renderer132 with the native
+table), C integrated H2 (functional ECROH2 state; cross_binding), D H2 + optical (D01 bundles; diagnostics only).
+EVIDENCE RULE: group A vs group B is evidence only from SEPARATE processes (`--stageB-groupAB`: A and B each alone in its own process,
+hashed outputs, numpy-only comparison in a third step; plus an A2 cross-process reproducibility control). The selftest's phase A / Q1
+comparisons open both renderers in ONE process, where E1 / E2 depend on call history (rel L1 up to 4.7e-5, cause not isolated): they are
+labelled in-process smoke (`inproc_smoke_checks` A_inproc_*, recorded but NON-GATING: they do not enter all_checks_pass or
+any exit code), not evidence.
 
 R0 convention (IFACE132): EMIT = 0 events (added after reconstruction, never reconstructed), LOW = events 1-2 (E1 + E2), HIGH = events
 >= 3. The XRI frame keeps the historical slot order [E1, E2, HIGH].
@@ -39,6 +44,12 @@ On a native transport the default R1 is the native lane; on an H2 transport the 
   python xri_132.py --selftest                      (new stack)  -> results/int132/dev/xri_132_selftest.json
   python xri_132.py --raw-overhead                  (new stack; full WL118A-method measurement, 12 + 120 blocks, exclusivity gate;
                                                       NOT run by the work package) -> results/int132/dev/xri_132_rawqc_lr3.json
+  python xri_132.py --stageB-groupAB --out DIR      (new stack; Stage B protocol B5: group A / A2 / B in separate processes, WL118A LR3
+                                                      configuration (640 x 360, LG01, spp 1 / 4, WL117 eval fresh seeds, splitmix launch
+                                                      rule, replicates 0-7, realization 0); DIR/groupAB_result.json, 'pass' flag; exit 1
+                                                      unless pass. Options --views --spp --reps --realizations --no-A2 --prune-arrays)
+  python xri_132.py --groupAB-compare --out DIR     (re-run the numpy-only comparison step on an existing DIR)
+  The selftest driver exits 1 when a child fails / times out, a part is missing, or the merged all_checks_pass is false.
 """
 from __future__ import annotations
 
@@ -360,8 +371,8 @@ def _init_heavy():
     # ------------------------------------------------------------------------------------------------------------- LR3 renderer
     class LR3Renderer132:
         """Integrated LR3 renderer adapter. The frame is lr3_132.LR3Backend.frame (pt114a 'ecro' kmax-2 statements + EMIT + HIGH
-        readout of the CURRENT transport state); one launch of spp samples (b = spp) with launch state sd = seed * 1000003 (the XRI
-        rule); spp <= 64 as rtlr3_r117. Transport states carry the source revision they were computed for; a frame on a stale state is
+        readout of the CURRENT transport state); one launch of spp samples (b = spp) with launch state sd (seed * 1000003, the XRI
+        rule, or any uint64 state such as the WL118A replay splitmix rule); spp <= 64 as rtlr3_r117. Transport states carry the source revision they were computed for; a frame on a stale state is
         refused. Transport binding is content-bound:
           set_native_from_runtime(rt)            table of an rtlr3_r117.Runtime (loads rtlr3_r117.CKPT; stored WL114A relation;
                                                  SceneLights(64)); registered as verified -> kind 'native'
@@ -462,6 +473,35 @@ def _init_heavy():
             self._install_native_B(B, csha, rec['producer'], rec)
             return rec
 
+        def set_native_from_groupA_record(self, npz_path, record):
+            """Stage B harness (separate processes): install the table that an rtlr3_r117.Runtime produced in a SEPARATE group A
+            process (xri_132 --groupAB-child A, which opens the historical renderer alone and writes its table B with the record).
+            Verified before registration: the npz file sha256 and the array sha256 equal the record; the record's checkpoint sha256
+            equals the checkpoint file's sha256 now (rtlr3_r117.CKPT); the record's source is SceneLights(64) = this renderer's lights.
+            Registered as verified (producer recorded as the cross-process hand-off). -> record."""
+            npz_path = Path(npz_path)
+            if file_sha256(npz_path) != record['file_sha256']:
+                raise BundleIntegrityError('group A table file sha256 differs from its record')
+            with np.load(npz_path, allow_pickle=False) as z:
+                Bn = np.ascontiguousarray(z['B'])
+            if array_sha256(Bn) != record['array_sha256'] or Bn.dtype != np.float32 or Bn.ndim != 3:
+                raise BundleIntegrityError('group A table array differs from its record')
+            ckpt = Path(RT.CKPT)
+            if _ckpt_sha(ckpt) != record['ckpt_sha256']:
+                raise ValueError('group A table was produced from another checkpoint file')
+            if record.get('source') != {'kind': 'scene', 'm': 64} or self.light_spec != {'kind': 'scene', 'm': 64}:
+                raise ValueError('group A table / renderer lights are not SceneLights(64)')
+            B = torch.as_tensor(Bn, device=DEV).float().contiguous()
+            torch.cuda.synchronize()
+            csha = _tsha(B)
+            rec = {'producer': 'rtlr3_r117.Runtime in a separate group A process (xri_132 --groupAB-child A); table hand-off verified by '
+                               'file / array sha256', 'name': 'VDEN_F_10202', 'ckpt_path': str(ckpt), 'ckpt_sha256': record['ckpt_sha256'],
+                   'source': dict(self.light_spec), 'form': 'B', 'relation': 'rt117_lr3 init_state (stored WL114A relation)',
+                   'groupA_record': {k: record[k] for k in ('file_sha256', 'array_sha256', 'pid') if k in record}}
+            _VERIFIED[csha] = rec
+            self._install_native_B(B, csha, rec['producer'], rec)
+            return rec
+
         def set_scalar_h2_from_checkpoint(self, ckpt=None):
             """core132 ECROH2(SCALAR) tables computed by the adapter from the checkpoint FILE for the current lights (lr3_132
             load_native_model + geostate (stored relation) + relation(SCALAR) + source + integrated_scalar_tables); content registered
@@ -544,19 +584,25 @@ def _init_heavy():
         # ---------------------------------------------------------------- frame
         def frame(self, cam, spp, sd, frozen=True, sens=None):
             """-> torch (9, H, W) float32 [E1, E2, HIGH] (means of ONE launch of spp samples); EMIT and the full IFACE132 record in
-            self.last. sd must be a launch state seed * 1000003 (recon_xri.main_launch_state)."""
+            self.last. sd: a uint64 launch state, seed * 1000003 (recon_xri.main_launch_state) or any other state (e.g. the WL118A
+            replay rule common_r117.launch_seed_splitmix), as rtlr3_r117.Runtime.frame."""
             assert spp <= 64
             self._check_state()
             sd = int(sd)
-            if sd % LAUNCH_MUL:
-                raise ValueError(f'launch state {sd} is not seed * {LAUNCH_MUL} (recon_xri.main_launch_state)')
+            if not 0 <= sd < 2 ** 64:
+                raise ValueError(f'launch state {sd} is not a uint64')
             if sens is not None:
                 raise ValueError('LR3Renderer132 takes the camera record (or None = scene sensor), not a sensor object')
             camd = None if cam is None else sensor_dict(cam, self.res)
-            rec = self.be.frame(self.lights, self._tr['frame'], cam=camd, spp=spp, seed=sd // LAUNCH_MUL,
-                                res=None if cam is not None else self.res, b=spp)
+            # sd = seed * 1000003 (recon_xri.main_launch_state): the backend's seed rule (provenance records the seed); any other
+            # uint64 (e.g. the WL118A replay rule common_r117.launch_seed_splitmix) is passed as the explicit state of the ONE
+            # launch (lr3_132.LR3Backend.frame launch_state; identical statements: seed * 1000003 + 0 is that same state).
+            kw = {'seed': sd // LAUNCH_MUL} if sd % LAUNCH_MUL == 0 else {'launch_state': sd}
+            rec = self.be.frame(self.lights, self._tr['frame'], cam=camd, spp=spp, res=None if cam is not None else self.res, b=spp, **kw)
             self._last_cam = cam
-            self.last = {'cam_key': None if cam is None else PP.cam_key(cam), 'spp': spp, 'sd': sd, 'components': rec['components'],
+            self.last = {'cam_key': None if cam is None else PP.cam_key(cam), 'spp': spp, 'sd': sd,
+                         'launch_path': 'seed' if 'seed' in kw else 'launch_state',   # provenance: seed * 1000003 rule vs explicit uint64 state
+                         'components': rec['components'],
                          'events': rec['events'], 'provenance': rec['provenance'] + [p.to_json() if hasattr(p, 'to_json') else p for p in self._tr['prov']],
                          'timing': rec['timing'], 'transport': self.transport_binding(), 'revision': self.revision_at(cam)._asdict()}
             return torch.from_numpy(np.ascontiguousarray(rec['frame_xri'])).to(DEV)
@@ -1159,12 +1205,18 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
     res['torch_memory_cap_gib'] = mem_gb
     res['pytorch_cuda_alloc_conf'] = os.environ.get('PYTORCH_CUDA_ALLOC_CONF')
     CK = res['checks']
+    # in-process group A vs B smoke (NOT evidence; same-process call-history dependence): recorded, never gating all_checks_pass
+    INP = res['inproc_smoke_checks'] = {}
     part = '+'.join(sorted(phases))
     merged = prev if prev.get('schema') == 'xri_132_selftest' else {'schema': 'xri_132_selftest', 'parts': {}, 'checks': {}}
 
     def save_merged():
-        merged['parts'][part] = {k: v for k, v in res.items() if k != 'checks'}
+        merged['parts'][part] = {k: v for k, v in res.items() if k not in ('checks', 'inproc_smoke_checks')}
         merged['checks'].update(CK)
+        merged.setdefault('inproc_smoke_checks', {}).update(INP)
+        merged['inproc_smoke_all_true'] = all(bool(v) for v in merged['inproc_smoke_checks'].values())
+        merged['inproc_smoke_label'] = ('NON-GATING: in-process group A (rtlr3_r117) vs group B comparisons; both renderers open in one '
+                                        'process, where E1 / E2 depend on call history. Evidence = xri_132.py --stageB-groupAB')
         merged['all_checks_pass'] = all(bool(v) for v in merged['checks'].values())
         merged['n_checks'] = len(merged['checks'])
         merged['date'] = time.strftime('%Y-%m-%d %H:%M:%S')
@@ -1251,15 +1303,15 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
         # non-power-of-two spp (info): A scales by float32(1/spp), the backend divides in float64 then rounds
         fa3, fb3 = rtA.frame(camA, 3, sdA).clone(), rB.frame(camA, 3, sdA)
         res['info']['raw_spp3_A_vs_B'] = CX.stat(fb3, fa3)
-        CK['A_raw_frame9_bitwise_spp1_4'] = all(v['frame9_A_vs_B']['bitwise'] for k, v in A.items() if k.startswith('raw_'))
-        CK['A_raw_public_bitwise_spp1_4'] = all(v['public_RAW_A_vs_B_bitwise'] for k, v in A.items() if k.startswith('raw_'))
+        INP['A_inproc_raw_frame9_bitwise_spp1_4'] = all(v['frame9_A_vs_B']['bitwise'] for k, v in A.items() if k.startswith('raw_'))
+        INP['A_inproc_raw_public_bitwise_spp1_4'] = all(v['public_RAW_A_vs_B_bitwise'] for k, v in A.items() if k.startswith('raw_'))
         CK['plumbing_A_TOTAL_composition'] = all(v['TOTAL_eq_LOW_HIGH_EMIT'] for k, v in A.items() if k.startswith('raw_'))
         # guides (eager on both sides for the comparison of the descriptor content; the cached pipeline path is compared below)
         for m_, xn in (('U', ()), ('G', ('edir',)), ('T', ('edir', 'R1'))):
             A[f'guides_{m_}'] = gcmp(rtA.guides(camA, xn), rB.guides(camA, xn))
         A['guides_D'] = gcmp(rtA.guides(camA, ('edir', 'R1'), corrupt=True), rB.guides(camA, ('edir', 'R1'), corrupt=True))
-        CK['A_guides_non_key_bitwise_UGTD'] = all(A[f'guides_{m_}']['all_non_key_bitwise'] for m_ in 'UGTD')
-        CK['A_guide_keys_bijective_relabel'] = all(A[f'guides_{m_}']['keys']['bijective_relabel'] for m_ in 'UGTD')
+        INP['A_inproc_guides_non_key_bitwise_UGTD'] = all(A[f'guides_{m_}']['all_non_key_bitwise'] for m_ in 'UGTD')
+        INP['A_inproc_guide_keys_bijective_relabel'] = all(A[f'guides_{m_}']['keys']['bijective_relabel'] for m_ in 'UGTD')
         res['info']['guide_keys_bitwise_A_vs_B'] = {m_: A[f'guides_{m_}']['keys']['bitwise'] for m_ in 'UGTD'}
         # reconstruction U / G / T through both pipelines (same cam / spp / sd), realizations 0 and 1
         for m_ in ('U', 'G', 'T'):
@@ -1270,12 +1322,12 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
                 A[f'recon_{m_}_r{k}'] = {'A_vs_B_bitwise': same(oa, ob), 'A_vs_B': CX.stat(torch.cat(ob), torch.cat(oa)),
                                          'binding': r132['binding']['status'], 'finite': bool(torch.isfinite(oa[0] + oa[1]).all())}
         plA.set_mode('RAW'); plB.set_mode('RAW')
-        CK['A_recon_UGT_bitwise_r0_r1'] = all(A[f'recon_{m_}_r{k}']['A_vs_B_bitwise'] for m_ in 'UGT' for k in (0, 1))
-        CK['A_recon_binding_same_snapshot'] = all(A[f'recon_{m_}_r{k}']['binding'] == 'same_snapshot' for m_ in 'UGT' for k in (0, 1))
+        INP['A_inproc_recon_UGT_bitwise_r0_r1'] = all(A[f'recon_{m_}_r{k}']['A_vs_B_bitwise'] for m_ in 'UGT' for k in (0, 1))
+        INP['A_inproc_recon_binding_same_snapshot'] = all(A[f'recon_{m_}_r{k}']['binding'] == 'same_snapshot' for m_ in 'UGT' for k in (0, 1))
         rpA, rpB = XR.ResearchPipeline(rtA), H['ResearchPipeline132'](rB)
         rpA.set_mode('D', 0); rpB.set_mode('D', 0)
         A['research_D'] = {'A_vs_B_bitwise': same(cl(rpA.render(camA, 4, sdA)), cl(rpB.render(camA, 4, sdA)))}
-        CK['A_research_D_bitwise'] = A['research_D']['A_vs_B_bitwise']
+        INP['A_inproc_research_D_bitwise'] = A['research_D']['A_vs_B_bitwise']
         rpA.release(); rpB.release(); plA.release(); plB.release()
         del rpA, rpB, plA, plB
         # integrated scalar table (core132 ECROH2(SCALAR) path computed by the adapter from the checkpoint file; differs from the
@@ -1374,10 +1426,13 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
         CK['A_EMIT_visible_emitter_exact_and_unreconstructed'] = bool(em['center_ray_hits_emitter'] and em['EMIT_nonzero_px'] > 0 and em['interior_emitter_px'] > 0
                                                                       and em['interior_max_rel_vs_radiance'] <= 1e-6 and em['far_EMIT_max'] == 0.0
                                                                       and em['U_EMIT_bitwise_RAW_EMIT'] and em['U_LOW_HIGH_eq_eager_on_LOW_HIGH_only'])
+        A['label'] = ('IN-PROCESS SMOKE, NOT EVIDENCE: group A (rtlr3_r117) and group B (lr3_132.LR3Backend) are open in the SAME process, '
+                      'where E1 / E2 depend on call history (rel L1 up to 4.7e-5, cause not isolated). Historical-vs-integrated '
+                      'evidence is the separate-process harness `xri_132.py --stageB-groupAB --out DIR`.')
         res['group_A_vs_B'] = A
         res['info']['phase_A_seconds'] = time.perf_counter() - t0
         res['info']['mem_after_A'] = devmem()
-        save(); log('A', {k: v for k, v in CK.items() if k.startswith('A_')})
+        save(); log('A', {k: v for k, v in CK.items() if k.startswith('A_')}, 'inproc (non-gating):', INP)
 
         # ====================================================================================== phase Q1: R1' scalar qualification (i)
         t0 = time.perf_counter()
@@ -1406,17 +1461,22 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
         q1['ecroh2_scalar_R1prime_vs_R1'] = gcmp(g_nat, g_fun)
         q1['ecroh2_scalar_R1Dprime_vs_R1D'] = gcmp(rI.guides(camA, ('edir', 'R1'), corrupt=True, r1='native_table'),
                                                    rI.guides(camA, ('edir', 'R1'), corrupt=True, r1='functional'))
-        CK['Q1_scalar_R1prime_eq_R1_bitwise'] = bool(q1['native_table_R1prime_vs_groupA_R1']['all_non_key_bitwise']
-                                                     and q1['ecroh2_scalar_R1prime_vs_R1']['all_non_key_bitwise']
+        # gating: integrated renderer only (lane level on the native table; ECROH2(SCALAR) native lane vs R1'); the group A guide
+        # comparisons run in the same process as the integrated renderer -> non-gating in-process smoke (INP)
+        CK['Q1_scalar_R1prime_eq_R1_bitwise'] = bool(q1['ecroh2_scalar_R1prime_vs_R1']['all_non_key_bitwise']
                                                      and q1['lane_level_native_table']['r_bitwise'] and q1['lane_level_native_table']['rw_bitwise'])
-        CK['Q1_scalar_R1Dprime_eq_R1D_bitwise'] = bool(q1['native_table_R1Dprime_vs_groupA_R1D']['all_non_key_bitwise']
-                                                       and q1['ecroh2_scalar_R1Dprime_vs_R1D']['all_non_key_bitwise'])
+        CK['Q1_scalar_R1Dprime_eq_R1D_bitwise'] = bool(q1['ecroh2_scalar_R1Dprime_vs_R1D']['all_non_key_bitwise'])
+        INP['A_inproc_Q1_R1prime_vs_groupA_R1'] = bool(q1['native_table_R1prime_vs_groupA_R1']['all_non_key_bitwise'])
+        INP['A_inproc_Q1_R1Dprime_vs_groupA_R1D'] = bool(q1['native_table_R1Dprime_vs_groupA_R1D']['all_non_key_bitwise'])
+        q1['label'] = ('the group A comparisons in Q1 (native_table_R1prime_vs_groupA_R1 / R1D) run in the same process as the integrated '
+                       'renderer: in-process smoke (inproc_smoke_checks A_inproc_Q1_*, NON-GATING), not historical-vs-integrated evidence; '
+                       'the gating Q1 checks use the integrated renderer only (lane level + ECROH2(SCALAR))')
         res['Q1_R1prime_scalar'] = q1
         res['info']['phase_Q1_seconds'] = time.perf_counter() - t0
         q1['note'] = ("(i) uses S = A = 1, so h~ = 1 and g = 1 and the einsum is an identity: it checks the patch / bin lane statements "
                       "only; the within-bin coordinates and hats of a non-scalar basis are checked on real camera lanes in phase C "
                       "(C_R1prime_real_lanes_vs_independent_core132)")
-        save(); log('Q1', {k: v for k, v in CK.items() if k.startswith('Q1')})
+        save(); log('Q1', {k: v for k, v in CK.items() if k.startswith('Q1')}, {k: v for k, v in INP.items() if 'Q1' in k})
 
     if rtA is not None:                       # group A runtime (gen117 CUDA graph pools) is not needed after A / Q1
         del rtA
@@ -1679,7 +1739,10 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
             del rel
             bf = L132.outgoing_coeffs_blocked(f, out['y_single'])[0].contiguous()
             Bs_f, Bt_f = C.bin_mean_tables(f, out['y_single'], out['y_tail'], mass)
+            # negative control of Q2 (ii): the same table with the RAW exact masses (before the active-node renormalisation)
+            Bs_raw, _ = C.bin_mean_tables(f, out['y_single'], out['y_tail'], torch.as_tensor(ch.raw_mass, device=DEV, dtype=torch.float32))
         Bs_f, Bt_f = Bs_f[0].contiguous(), Bt_f[0].contiguous()
+        Bs_raw = Bs_raw[0].contiguous()
         res['info']['mem_peak_functional_apply'] = devmem()
         phi = f['phi']
         q2['phi_stats'] = {'min': float(phi.min()), 'max': float(phi.max()), 'mass_norm_err': float(((phi * h2.mu).sum(-1) - 1).abs().max())}
@@ -1691,13 +1754,57 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
         rC = H['LR3Renderer132'](be, (640, 360))
         rC.set_functional_h2(bf, Bt_f, ch, Bs_f, Bt_f, model_sha, producer='random-init functional ECROH2 (selftest only)',
                              prov=[C.Prov('core132.apply_h2', 'functional', checkpoint=model_sha, revisions=be.revision(), note='random-init (selftest)')])
-        # (ii) exact bin / patch mean of R1' == the H2 scalar table Bs + Bt (patch-area mean over the chart's own mass samples, exact
-        #      within-bin quadrature for the tent hats: midpoints of the (az - 1) x (ap - 1) linear pieces, equal weights)
-        pid_m, p_m = be._mass_samples
-        n_m = be.cfg['n_mass']
+        # (ii) exact bin / patch mean of R1' == the H2 scalar table Bs + Bt.
+        #      Spatial measure: the EXACT chart measure, i.e. the true surface area of the patch's mesh102 pieces (lr3_132.LR3Backend.fan:
+        #      the pieces split at the tent-cell lines, core132.fan_cells), degree-5 Dunavant rule on every fan triangle (exact for the
+        #      bilinear h~ on cells whose corner nodes are all active / all inactive) and `q2_level` midpoint subdivisions on mixed cells
+        #      (h~ rational there; the level vs level + 1 difference of the h~ patch means is reported as the quadrature bound). The
+        #      chart masses in the table are core132.exact_chart_masses (same pieces, same hats, level mass_level + 1 on mixed cells).
+        #      R1' depends on x1 only through Chart.uv, so every rule point (u, v) is evaluated at its lift onto the patch tangent plane
+        #      x1 = cen + alpha t + beta b (Gram solve; round-trip error of Chart.uv reported and bounded).
+        #      Angular: exact within-bin quadrature for the tent hats (midpoints of the (az - 1) x (ap - 1) linear pieces, equal weights).
+        #      Evaluation: the production path rC.eval_functional pointwise (hats, bin, within-bin coordinates, einsum), float64 mean.
+        #      Negative controls (the same check function must return False): table with the RAW masses (active-node rule dropped);
+        #      functional state with one coefficient per bin perturbed by 1 % on 6 patches. Info: the former Monte Carlo estimator.
         rng = np.random.default_rng(1320902)
         act = ch.active
-        pats = np.unique(np.concatenate([rng.choice(be.N, 40, replace=False), np.flatnonzero(~act.all(1))[:8]]))
+        fan = be.fan(basis)
+        mixm = C.mixed_cell_mask(fan, act, basis)
+        n_tri = np.bincount(fan.pid.cpu().numpy(), minlength=be.N)
+        n_mix = np.bincount(fan.pid.cpu().numpy(), weights=mixm.cpu().numpy().astype(np.float64), minlength=be.N)
+        mixed_p = np.flatnonzero(n_mix > 0)
+        inact_nomix = np.flatnonzero((~act.all(1)) & (n_mix == 0))
+        pats = np.unique(np.concatenate([rng.choice(be.N, 40, replace=False),
+                                         rng.choice(mixed_p, min(8, mixed_p.size), replace=False),
+                                         inact_nomix[:4]]))
+        q2_level = 2
+        lam5 = torch.as_tensor(C.TRI_RULE5_PTS, device=fan.uv.device)
+        qw5 = torch.as_tensor(C.TRI_RULE5_W, device=fan.uv.device)
+        cen_t, t_t, b_t, lo_t, hi_t = (torch.as_tensor(np.asarray(x_, np.float64), device=DEV) for x_ in (ch.cen, ch.t, ch.b, ch.lo, ch.hi))
+
+        def spatial_rule(p_, level_mixed):
+            """rule points (lifted x1 [M, 3] float64) and weights [M] (sum 1 = patch-area mean) of patch p_ over its fan triangles."""
+            selp = fan.pid == int(p_)
+            A_p = fan.w[selp].sum()
+            uvs, ws = [], []
+            for msk, lev in ((selp & ~mixm, 0), (selp & mixm, level_mixed)):
+                if not bool(msk.any()):
+                    continue
+                u3, w3 = C._subdivide(fan.uv[msk], fan.w[msk], lev)
+                qq = torch.einsum('pj,qjc->qpc', lam5, u3)
+                uvs.append(qq.reshape(-1, 2)); ws.append((qw5.view(1, 7) * w3.view(-1, 1)).reshape(-1))
+            uv_ = torch.cat(uvs).to(DEV); w_ = (torch.cat(ws) / A_p).to(DEV)
+            tt_, bb_ = t_t[int(p_)], b_t[int(p_)]
+            ext_ = hi_t[int(p_)] - lo_t[int(p_)]
+            ct_ = lo_t[int(p_), 0] + uv_[:, 0] * torch.clamp(ext_[0], min=1e-12)
+            cb_ = lo_t[int(p_), 1] + uv_[:, 1] * torch.clamp(ext_[1], min=1e-12)
+            g11, g12, g22 = (tt_ * tt_).sum(), (tt_ * bb_).sum(), (bb_ * bb_).sum()
+            det = g11 * g22 - g12 * g12
+            al = (g22 * ct_ - g12 * cb_) / det; be_ = (g11 * cb_ - g12 * ct_) / det
+            X_ = cen_t[int(p_)] + al[:, None] * tt_ + be_[:, None] * bb_
+            u2, v2 = ch.uv(torch.full((X_.shape[0],), int(p_), device=DEV, dtype=torch.long), X_)
+            rt_ = float(torch.maximum((u2 - uv_[:, 0]).abs(), (v2 - uv_[:, 1]).abs()).max())
+            return X_, w_, rt_, float(A_p)
         qz = (np.arange(basis.az - 1) + 0.5) / (basis.az - 1) if basis.az > 1 else np.array([0.5])
         qp = (np.arange(basis.ap - 1) + 0.5) / (basis.ap - 1) if basis.ap > 1 else np.array([0.5])
         TZ, TP = np.meshgrid(qz, qp, indexing='ij'); TZ, TP = TZ.ravel(), TP.ravel()
@@ -1710,33 +1817,160 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
         rr = np.sqrt(np.maximum(1 - zz * zz, 0))
         wl_b = np.stack([rr * np.cos(ph), rr * np.sin(ph), zz], -1).reshape(-1, 3)       # [64 * nq, 3]
         bn_b = np.repeat(bins, nq)
+        Mq = wl_b.shape[0]
+        wl_t = torch.as_tensor(wl_b, device=DEV, dtype=torch.float32)
+        bn_t = torch.as_tensor(bn_b, device=DEV, dtype=torch.long)
+        b2, _, _ = C.bin_local(wl_t[:, 0], wl_t[:, 1], wl_t[:, 2])
+        bin_ok = bool(torch.equal(b2, bn_t))
+        last_v = {}
+
+        def patch_mean(p_, X_, w_):
+            """sum_x w_x mean_q R1'(x, d_q) per bin through rC.eval_functional (production path) -> [64, 3] float64 (numpy)."""
+            acc = torch.zeros(NBn, 3, device=DEV, dtype=torch.float64)
+            blk = max(1, (1 << 20) // Mq)
+            for a_ in range(0, X_.shape[0], blk):
+                Xb, wb = X_[a_:a_ + blk], w_[a_:a_ + blk]
+                n_ = Xb.shape[0]
+                v_ = rC.eval_functional(torch.full((n_ * Mq,), int(p_), device=DEV, dtype=torch.long), bn_t.repeat(n_), wl_t.repeat(n_, 1),
+                                        Xb.repeat_interleave(Mq, 0)).double().view(n_, NBn, nq, 3)
+                acc += torch.einsum('n,nbqc->bc', wb, v_) / nq
+                last_v['v'] = v_
+            return acc.cpu().numpy()
+
+        def q2_ok(rec_, tab_):
+            return bool(bin_ok and L132.max_rel_floor(rec_, tab_) <= 1e-5)
         rec_mean = np.zeros((len(pats), NBn, 3), np.float64)
-        bin_ok = True
+        rule_pts, rt_err, lvl_diff = [], 0.0, 0.0
+        hfn = lambda p_, u_, v_: ch.hats(p_, u_, v_)  # noqa: E731
+        rules = {}
         for j, p_ in enumerate(pats):
-            sel = np.flatnonzero(pid_m == p_)
-            assert sel.size == n_m
-            X = torch.as_tensor(p_m[sel], device=DEV, dtype=torch.float64)
-            Mx = X.shape[0]
-            Mq = wl_b.shape[0]
-            pid_t = torch.full((Mx * Mq,), int(p_), device=DEV, dtype=torch.long)
-            x1 = X.repeat_interleave(Mq, 0)
-            wl = torch.as_tensor(wl_b, device=DEV, dtype=torch.float32).repeat(Mx, 1)
-            bn = torch.as_tensor(bn_b, device=DEV, dtype=torch.long).repeat(Mx)
-            b2, _, _ = C.bin_local(wl[:, 0], wl[:, 1], wl[:, 2])
-            bin_ok = bin_ok and bool(torch.equal(b2, bn))
-            v = rC.eval_functional(pid_t, bn, wl, x1).double().view(Mx, NBn, nq, 3)
-            rec_mean[j] = v.mean((0, 2)).cpu().numpy()
+            X_, w_, rte, A_p = spatial_rule(p_, q2_level)
+            rules[int(p_)] = (X_, w_)
+            rule_pts.append(int(X_.shape[0])); rt_err = max(rt_err, rte)
+            rec_mean[j] = patch_mean(p_, X_, w_)
+        # quadrature bound on mixed cells: h~ patch means at q2_level vs q2_level + 1 (and vs the chart's own exact masses)
+        pats_t = torch.as_tensor(pats, device=fan.pid.device)
+        selm = mixm & torch.isin(fan.pid, pats_t)
+        A_all = torch.zeros(be.N, dtype=torch.float64, device=fan.w.device).index_add_(0, fan.pid, fan.w)
+        selp_all = torch.isin(fan.pid, pats_t)
+        base_ = C.fan_integrate(fan, hfn, be.N, sel=selp_all & ~mixm)
+        mL = C.fan_integrate(fan, hfn, be.N, level=q2_level, sel=selm)
+        mL1 = C.fan_integrate(fan, hfn, be.N, level=q2_level + 1, sel=selm)
+        Ainv = 1.0 / A_all.clamp(min=1e-300).view(-1, 1)
+        lvl_diff = float(((mL1 - mL) * Ainv)[pats_t].abs().max())
+        m_q2 = ((base_ + mL) * Ainv)[pats_t].cpu().numpy()
+        mass_vs_chart = float(np.abs(m_q2 - np.asarray(ch.mass, np.float64)[pats]).max())
         tab = (Bs_f + Bt_f)[torch.as_tensor(pats, device=DEV)].double().cpu().numpy()
         d = np.abs(rec_mean - tab)
-        q2['ii_bin_patch_mean'] = {'patches': len(pats), 'patches_with_inactive_nodes': int((~act[pats].all(1)).sum()), 'samples_per_patch': n_m,
-                                   'angular_points_per_bin': nq, 'directions_in_their_bin': bin_ok,
-                                   'rel_l1': float(d.sum() / np.abs(tab).sum()), 'max_rel_floor': L132.max_rel_floor(rec_mean, tab),
-                                   'max_abs': float(d.max()), 'tolerance_max_rel': 1e-5,
-                                   'note': 'float32 per-point evaluation, float64 mean; the table is the float32 bin_mean_tables output'}
+        q2['ii_bin_patch_mean'] = {
+            'patches': len(pats), 'patches_with_inactive_nodes': int((~act[pats].all(1)).sum()),
+            'patches_with_mixed_cells': int((n_mix[pats] > 0).sum()), 'fan_triangles': int(n_tri[pats].sum()),
+            'mixed_fan_triangles': int(n_mix[pats].sum()), 'spatial_rule': f'Dunavant degree 5 (7 points) per fan triangle; mixed cells: {q2_level} midpoint subdivisions',
+            'spatial_points': int(sum(rule_pts)), 'spatial_points_per_patch': {'min': min(rule_pts), 'max': max(rule_pts)},
+            'angular_points_per_bin': nq, 'directions_in_their_bin': bin_ok,
+            'uv_lift_roundtrip_max_abs': rt_err, 'mixed_cell_level_diff_max_abs (h~ patch means, level vs level+1)': lvl_diff,
+            'h_tilde_patch_mean_vs_chart_mass_max_abs': mass_vs_chart,
+            'rel_l1': float(d.sum() / np.abs(tab).sum()), 'max_rel_floor': L132.max_rel_floor(rec_mean, tab),
+            'max_abs': float(d.max()), 'tolerance_max_rel': 1e-5,
+            'note': 'float32 per-point evaluation (rC.eval_functional), float64 weighted mean over the exact piece quadrature; the '
+                    'table is the float32 bin_mean_tables output with the exact chart masses',
+            'scope': 'the reference uses the same cached fan (be.fan), core132._subdivide and TRI_RULE5 as the chart masses: this checks '
+                     'the evaluation path against bin_mean_tables + active-node masses, NOT the fan geometry / areas (covered by the '
+                     'lr3_132 area / full-rectangle / MC checks and by ii_b_chart_mass_vs_independent_sampler)'}
         # functional is not the scalar: the within-patch / within-bin variation of R1' is non-trivial (sanity: not a broadcast)
-        q2['ii_within_variation'] = {'rel_sd_over_points': float(np.std(v.cpu().numpy(), axis=(0, 2)).mean() / max(np.abs(v.cpu().numpy()).mean(), 1e-300))}
-        CK['Q2_R1prime_bin_patch_mean_eq_H2_table'] = bool(bin_ok and q2['ii_bin_patch_mean']['max_rel_floor'] <= 1e-5)
-        del v, x1, wl, bn, pid_t
+        vv = last_v['v'].cpu().numpy()
+        q2['ii_within_variation'] = {'rel_sd_over_points': float(np.std(vv, axis=(0, 2)).mean() / max(np.abs(vv).mean(), 1e-300))}
+        del vv
+        # negative controls (the check function q2_ok must return False)
+        nc = {}
+        tab_raw = (Bs_raw + Bt_f)[torch.as_tensor(pats, device=DEV)].double().cpu().numpy()
+        nc['raw_mass_table'] = {'max_rel_floor': L132.max_rel_floor(rec_mean, tab_raw), 'check_returns': q2_ok(rec_mean, tab_raw),
+                                'what': 'table built with the raw exact masses (active-node rule dropped); differs on patches with inactive nodes'}
+        cpats = [int(p_) for p_ in pats if n_mix[p_] == 0 and act[p_].all()][:6]     # every node active: the perturbed node is visible
+        sc_, ac_ = basis.S // 2, basis.A // 2
+        jj = [int(np.flatnonzero(pats == p_)[0]) for p_ in cpats]
+        bsg = rC._tr['b_single']
+        idx_t = torch.as_tensor(cpats, device=DEV)
+        keep = bsg[idx_t, sc_, :, ac_].clone()
+        bsg[idx_t, sc_, :, ac_] = keep * 1.01
+        try:
+            rec_p = np.stack([patch_mean(p_, *rules[p_]) for p_ in cpats])
+        finally:
+            bsg[idx_t, sc_, :, ac_] = keep
+        restored = bool(torch.equal(bsg[idx_t, sc_, :, ac_], keep))
+        nc['perturbed_state_1pct'] = {'patches': cpats, 'node': [sc_, ac_], 'max_rel_floor': L132.max_rel_floor(rec_p, tab[jj]),
+                                      'check_returns': q2_ok(rec_p, tab[jj]), 'state_restored_bitwise': restored,
+                                      'unperturbed_same_patches_check_returns': q2_ok(rec_mean[jj], tab[jj])}
+        del keep, rec_p
+        # info: the former Monte Carlo estimator (n_mass area-uniform samples per patch, mass_seed) on the same patches
+        pid_m, p_m = be._patch_samples(be.cfg['n_mass'], be.cfg['mass_seed'])
+        rec_mc = np.zeros_like(rec_mean)
+        for j, p_ in enumerate(pats):
+            selx = np.flatnonzero(pid_m == p_)
+            Xm = torch.as_tensor(p_m[selx], device=DEV, dtype=torch.float64)
+            rec_mc[j] = patch_mean(p_, Xm, torch.full((Xm.shape[0],), 1.0 / Xm.shape[0], device=DEV, dtype=torch.float64))
+        q2['info_former_mc_estimator'] = {'samples_per_patch': be.cfg['n_mass'], 'max_rel_floor_vs_table': L132.max_rel_floor(rec_mc, tab),
+                                          'rel_l1_vs_table': float(np.abs(rec_mc - tab).sum() / np.abs(tab).sum()),
+                                          'check_returns': q2_ok(rec_mc, tab)}
+        del pid_m, p_m, rec_mc, rules
+        q2['ii_negative_controls'] = nc
+        CK['Q2_R1prime_bin_patch_mean_eq_H2_table'] = bool(q2_ok(rec_mean, tab) and rt_err <= 1e-9 and lvl_diff <= 1e-8)
+        CK['Q2_negative_controls_fail'] = bool((not nc['raw_mass_table']['check_returns']) and (not nc['perturbed_state_1pct']['check_returns'])
+                                               and nc['perturbed_state_1pct']['state_restored_bitwise']
+                                               and nc['perturbed_state_1pct']['unperturbed_same_patches_check_returns'])
+        del Bs_raw
+        # (ii-b) SCOPE of (ii): its reference patch mean uses the SAME fan pieces (be.fan / core132.fan_cells), _subdivide and
+        #      TRI_RULE5 as the table's exact chart masses, so (ii) checks the evaluation path (eval_functional / outgoing_coeffs_blocked
+        #      vs bin_mean_tables + active-node masses), NOT the fan geometry or areas. The fan geometry is covered by lr3_132's own area
+        #      checks (area_rel_err_vs_patch_area, full-rectangle analytic masses, MC comparison) and here by an INDEPENDENT sampler:
+        #      pt114a.Ctx.patch_point (area-uniform over the mesh102 pieces through its float32 piece CDF; no fan, no clipping, no
+        #      quadrature), n_q2mc points per Q2 patch (PCG32 initstate 1320905 + j, initseq j * n_q2mc), raw-hat and h~ sample means
+        #      vs ch.raw_mass / ch.mass, z per node from the sample sd. Gate: max |z| <= 5 (about 470 nodes; P(max |z| > 5 | exact)
+        #      ~ 3e-4) and nodes with zero sample sd within 1e-9 of the exact mass. Negative control (the same check function must
+        #      return False): raw masses integrated over a fan whose triangle areas are tilted by 1 + 0.2 (u_centroid - 0.5).
+        t_mc = time.perf_counter()
+        mi_ = M['mi']
+        n_q2mc = 1 << 17
+        S_ = basis.S
+        mc_m = {'raw': np.zeros((len(pats), S_)), 'tilde': np.zeros((len(pats), S_))}
+        mc_se = {'raw': np.zeros((len(pats), S_)), 'tilde': np.zeros((len(pats), S_))}
+        for j, p_ in enumerate(pats):
+            pid_d = dr.zeros(L132.U, n_q2mc) + int(p_)
+            rng_ = mi_.PCG32(size=n_q2mc, initstate=mi_.UInt64(1320905 + j), initseq=mi_.UInt64(j * n_q2mc))
+            pm_, _, _ = be.ctx.patch_point(pid_d, rng_.next_float32(), rng_.next_float32())
+            dr.eval(pm_); dr.sync_thread()
+            Xs = torch.as_tensor(np.stack([np.asarray(pm_.x), np.asarray(pm_.y), np.asarray(pm_.z)], 1).astype(np.float64), device=DEV)
+            pid_s = torch.full((n_q2mc,), int(p_), device=DEV, dtype=torch.long)
+            us, vs = ch.uv(pid_s, Xs)
+            for nm_, hh in (('raw', basis.spatial(us, vs).double()), ('tilde', ch.hats(pid_s, us, vs).double())):
+                mc_m[nm_][j] = hh.mean(0).cpu().numpy()
+                mc_se[nm_][j] = (hh.std(0, unbiased=True) / np.sqrt(n_q2mc)).cpu().numpy()
+            del pm_, Xs, us, vs, hh
+        dr.flush_malloc_cache()
+
+        def mc_ok(nm_, exact_):
+            se_, mm_ = mc_se[nm_], mc_m[nm_]
+            pos = se_ > 0
+            z_ = (mm_ - exact_)[pos] / se_[pos]
+            zero_ok = bool(np.all(np.abs((mm_ - exact_)[~pos]) <= 1e-9))
+            return {'max_abs_z': float(np.abs(z_).max()), 'mean_z': float(z_.mean()), 'rms_z': float(np.sqrt((z_ ** 2).mean())),
+                    'nodes_with_sd': int(pos.sum()), 'nodes_zero_sd': int((~pos).sum()), 'zero_sd_nodes_match': zero_ok,
+                    'max_abs_diff': float(np.abs(mm_ - exact_).max()), 'check_returns': bool(zero_ok and np.abs(z_).max() <= 5.0)}
+        mcq = {'samples_per_patch': n_q2mc, 'sampler': 'pt114a.Ctx.patch_point (independent of core132.fan_cells / exact_chart_masses)',
+               'raw_vs_exact': mc_ok('raw', np.asarray(ch.raw_mass, np.float64)[pats]),
+               'tilde_vs_exact': mc_ok('tilde', np.asarray(ch.mass, np.float64)[pats])}
+        cu_ = fan.uv[:, :, 0].mean(1)
+        fan_bad = C.Fan(fan.uv, fan.w * (1.0 + 0.2 * (cu_ - 0.5)), fan.pid, fan.cell, {})
+        A_bad = torch.zeros(be.N, dtype=torch.float64, device=fan.w.device).index_add_(0, fan_bad.pid, fan_bad.w)
+        raw_bad = (C.fan_integrate(fan_bad, lambda p__, u__, v__: basis.spatial(u__, v__), be.N, sel=selp_all)
+                   / A_bad.clamp(min=1e-300).view(-1, 1))[pats_t].cpu().numpy()
+        mcq['negative_control_tilted_fan_areas'] = {**mc_ok('raw', raw_bad), 'tilt': '1 + 0.2 (u_centroid - 0.5)',
+                                                    'raw_mass_change_max_abs': float(np.abs(raw_bad - np.asarray(ch.raw_mass, np.float64)[pats]).max())}
+        del fan_bad, A_bad, raw_bad, cu_
+        mcq['seconds'] = time.perf_counter() - t_mc
+        q2['ii_b_chart_mass_vs_independent_sampler'] = mcq
+        CK['Q2_chart_masses_vs_independent_sampler'] = bool(mcq['raw_vs_exact']['check_returns'] and mcq['tilde_vs_exact']['check_returns']
+                                                            and not mcq['negative_control_tilted_fan_areas']['check_returns'])
         # R1' on REAL camera lanes (non-scalar basis) vs an independent per-lane core132 evaluation: bin and within-bin coordinates
         # from core132.bin_local (not ctx.bin_of / lr3_132.within_bin), Chart.uv + Chart.hats, Basis.angular, einsum in float64.
         # Lanes where the native Dr.Jit bin and bin_local disagree (bin boundaries) and out-of-box / fallback lanes are counted.
@@ -2042,14 +2276,19 @@ def selftest(out_json, phases, d01_bundle=None, raw_blocks=6, mem_gb=4.0):
     res['info']['mem_end'] = devmem()
     res['part_checks_pass'] = all(bool(v) for v in CK.values())
     save()
-    return merged
+    return merged, res['part_checks_pass']
 
 
-def run_selftest_driver(out_json, d01_bundle, raw_blocks):
+SELFTEST_PARTS = (('A,L,U', '4.0'), ('R', '4.0'), ('C', '3.25'))
+
+
+def run_selftest_driver(out_json, d01_bundle, raw_blocks, timeout_s=900):
     """Three child processes on the new stack (memory: the group A runtime and the functional H2 apply are never resident together):
-    phases A, Q1, L, U (group A vs B, binding content, EMIT, R1' scalar qualification, lifecycle, bundles), then R (RAW-overhead smoke
-    with its own group A runtime), then C (functional H2, R1' qualification (ii) and real lanes, cross binding). Each child merges its
-    part into out_json."""
+    phases A, Q1, L, U (in-process group A vs B smoke (NOT evidence, see the phase A label), binding content, EMIT, R1' scalar
+    qualification, lifecycle, bundles), then R (RAW-overhead smoke with its own group A runtime), then C (functional H2, R1'
+    qualification (ii) on the exact chart measure and real lanes, cross binding). Each child merges its part into out_json.
+    all_checks_pass = merged checks all true AND every child returned 0 AND every part is recorded (the caller exits nonzero
+    otherwise)."""
     import subprocess
     out_json = Path(out_json)
     if out_json.exists():
@@ -2061,27 +2300,626 @@ def run_selftest_driver(out_json, d01_bundle, raw_blocks):
     if scr.exists():
         import shutil
         shutil.rmtree(scr)
-    for phases, extra_env, mem in (('A,L,U', {}, '4.0'), ('R', {}, '4.0'), ('C', {}, '3.25')):
+    for phases, mem in SELFTEST_PARTS:
         t0 = time.perf_counter()
-        r = subprocess.run([py, str(Path(__file__).resolve()), '--selftest-child', '--phases', phases, '--out', str(out_json),
-                            '--d01-bundle', str(d01_bundle), '--raw-blocks', str(raw_blocks), '--mem-gb', mem], env={**env, **extra_env})
-        rc[phases] = {'returncode': r.returncode, 'seconds': time.perf_counter() - t0, 'env': extra_env, 'torch_cap_gib': float(mem)}
-    m = json.loads(out_json.read_text(encoding='utf-8'))
+        try:
+            r = subprocess.run([py, str(Path(__file__).resolve()), '--selftest-child', '--phases', phases, '--out', str(out_json),
+                                '--d01-bundle', str(d01_bundle), '--raw-blocks', str(raw_blocks), '--mem-gb', mem], env=env, timeout=timeout_s)
+            code = r.returncode
+        except subprocess.TimeoutExpired:
+            code = 'timeout'
+        rc[phases] = {'returncode': code, 'seconds': time.perf_counter() - t0, 'torch_cap_gib': float(mem), 'timeout_s': timeout_s}
+    if out_json.exists():
+        m = json.loads(out_json.read_text(encoding='utf-8'))
+    else:
+        m = {'schema': 'xri_132_selftest', 'parts': {}, 'checks': {}, 'all_checks_pass': False, 'error': 'no child wrote the record'}
+    want = {'+'.join(sorted(p.split(','))) for p, _ in SELFTEST_PARTS}
     m['driver'] = rc
-    m['all_checks_pass'] = bool(m['all_checks_pass'] and all(v['returncode'] == 0 for v in rc.values()))
+    m['driver_parts_missing'] = sorted(want - set(m.get('parts', {})))
+    m['checks_all_true'] = bool(m.get('checks')) and all(bool(v) for v in m['checks'].values())
+    m['children_all_returncode_0'] = all(v['returncode'] == 0 for v in rc.values())
+    m['all_checks_pass'] = bool(m['checks_all_true'] and m['children_all_returncode_0'] and not m['driver_parts_missing'])
+    m['n_checks'] = len(m.get('checks', {}))
     out_json.write_text(json.dumps(m, indent=1, default=_jd), encoding='utf-8', newline='\n')
     return m
 
+
+# ======================================================================================================================= Stage B
+# Group A (historical rtlr3_r117 through recon_xri, unchanged) vs group B (integrated LR3Renderer132 + ReconPipeline132 /
+# ResearchPipeline132 with the group A native table) in SEPARATE processes (opening rtlr3_r117 and lr3_132.LR3Backend in one process
+# makes E1 / E2 depend on call history, rel L1 up to 4.7e-5, cause not isolated). Step A (and the reproducibility control A2) opens
+# the historical renderer ALONE (no WL132 module imported); step B opens the integrated renderer ALONE (rtlr3_r117.Runtime and
+# recon_xri.open_renderer guarded to raise); each writes hashed npz outputs + a manifest; a third step (numpy only) compares them.
+# Workload = the WL118A LR3 configuration: 640 x 360, view LG01 (WL118A replay, views_r116), spp 1 and 4 (WL118A N3 RAW: spp 1, 4;
+# replay: 4; T1 RAW-overhead: 1), WL117 eval fresh seeds (eval_r117.fresh_seed) with the replay launch rule
+# common_r117.launch_seed_splitmix(seed, 0), replicates 0..7, realization 0. Primary (protocol B5): RAW (frame9 + public LOW / HIGH),
+# U / G / T reconstructions and their guides, bitwise (guide keys: bijective relabelling, they are registry ids of two scene loads).
+# D (research control) is compared and reported separately.
+GAB_SCHEMA = 'wl132-xri-groupAB-1'
+GAB_DEFAULT = {'views': ['LG01'], 'spp': [1, 4], 'reps': 8, 'realizations': [0], 'res': [640, 360]}
+GAB_PRIMARY = ('RAW', 'U', 'G', 'T')
+GAB_RESEARCH = ('D',)
+# Acceptance-rule changes made during development (disclosed; dev stage, before any Stage B freeze). Both were made AFTER the failing
+# dev run results/int132/dev/xri_132_groupAB_dev_r2 (groupAB_result.json 2026-12-14 22:04, pass False), which is superseded.
+GAB_CRITERIA_HISTORY = [
+    {'rule': 'A vs A2 control', 'before': 'every A vs A2 array and guide bitwise (gab_compare_pair(A, A2) pass flags)',
+     'after': 'table-INDEPENDENT outputs bitwise (frame9 E1 / E2, RAW_LOW, U / G guides with bijective keys); the native table and '
+              'the table-dependent outputs (HIGH, T / D guides, reconstructions) are reported with their differences (non-gating)',
+     'cause': 'measured in dev_r2: the historical rtlr3_r117 native table is not bitwise reproducible across processes (rel L1 9.1e-8, '
+              'within the WL117 1.3e-7 tolerance; max_rel_floor 3.7e-5), so every table-dependent output differs between A and A2. '
+              'Group B consumes the group A table (sha256-verified), so A / B bitwise does not depend on table reproducibility',
+     'post_hoc': True},
+    {'rule': 'process isolation (A_no_ecro_int132_module)', 'before': 'no module whose file lies in experiments/ecro_int132',
+     'after': 'same, excluding __main__ / __mp_main__ (this script as the child entry point), plus lr3_132_imported and '
+              'xri_heavy_initialised False',
+     'cause': 'dev_r2 failed because the child entry point itself (xri_132.py running only its stdlib / numpy section; lr3_132 not '
+              'imported, heavy stack not initialised, recorded False in the same manifests) was listed as __main__ / __mp_main__. A '
+              'comparator defect, not a group A contamination; dev_r2 groupAB_compare.json (22:06) is the re-comparison of the same '
+              'manifests with the corrected rule',
+     'post_hoc': True}]
+
+
+def _gab_torch(torch, mem_gb):
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    torch.cuda.set_per_process_memory_fraction(min(1.0, mem_gb * 2 ** 30 / torch.cuda.get_device_properties(0).total_memory))
+    return {'matmul_allow_tf32': torch.backends.cuda.matmul.allow_tf32, 'cudnn_allow_tf32': torch.backends.cudnn.allow_tf32,
+            'cudnn_benchmark': torch.backends.cudnn.benchmark, 'cudnn_deterministic': torch.backends.cudnn.deterministic,
+            'deterministic_algorithms': torch.are_deterministic_algorithms_enabled(), 'memory_cap_gib': mem_gb,
+            'device': torch.cuda.get_device_name(0), 'torch': torch.__version__}
+
+
+def _gab_modules():
+    out = {}
+    for n, mod in sorted(sys.modules.items()):
+        f = getattr(mod, '__file__', None)
+        if f and 'ecro' in str(f).lower():
+            try:
+                out[n] = str(Path(f).resolve().relative_to(REPO)).replace('\\', '/')
+            except ValueError:
+                out[n] = str(f)
+    return out
+
+
+def _gab_write(path, arrays):
+    _write_npz_deterministic(path, arrays)
+    return {'file': Path(path).name, 'file_sha256': file_sha256(path),
+            'arrays': {k: {'sha256': array_sha256(v), 'shape': list(np.shape(v)), 'dtype': str(np.asarray(v).dtype)} for k, v in arrays.items()}}
+
+
+def _gab_child(group, out_dir, cfg, mem_gb):
+    """One group in this process alone. group 'A' / 'A2' (historical) or 'B' (integrated; reads A's manifest + table)."""
+    t_start = time.perf_counter()
+    root = Path(out_dir)
+    gdir = root / group
+    if (gdir / 'manifest.json').exists():
+        raise FileExistsError(f'{gdir} already holds a manifest (never overwritten)')
+    gdir.mkdir(parents=True, exist_ok=True)
+    os.environ.setdefault('RESTGI_RECON_STORE', STORE_DEFAULT)
+    man = {'schema': GAB_SCHEMA, 'group': group, 'pid': os.getpid(), 'date': time.strftime('%Y-%m-%d %H:%M:%S'), 'ok': False}
+    res = tuple(cfg['res'])
+    if group in ('A', 'A2'):
+        sys.path.insert(0, str(EXP / 'ecro_recon_xri'))
+        import recon_xri as XR                    # unchanged; imports no Mitsuba
+        import torch
+        man['torch_flags'] = _gab_torch(torch, mem_gb)
+        rt = XR.open_renderer('lr3', res=res)     # rtlr3_r117.Runtime (rt117_lr3 selects Mitsuba 3.9.1 first)
+        import common_r117 as C17
+        import eval_r117 as EV
+        import views_r116 as VW
+        import rtlr3_r117 as RT
+        V = VW.load('lr3')
+        cams = {tag: V[tag]['cam'] for tag in cfg['views']}
+        items = [{'view': tag, 'spp': int(spp), 'rep': r, 'fresh_seed': int(EV.fresh_seed('lr3', V[tag]['index'], int(spp), r)),
+                  'view_index': int(V[tag]['index'])} for tag in cfg['views'] for spp in cfg['spp'] for r in range(int(cfg['reps']))]
+        for it in items:
+            it['sd'] = int(C17.launch_seed_splitmix(it['fresh_seed'], 0))
+        Lr = rt.lr.L
+        if not (type(Lr).__name__ == 'SceneLights' and int(getattr(Lr, 'm', -1)) == 64):
+            raise RuntimeError('historical runtime is not on SceneLights(64)')
+        Bn = rt.lr.B.detach().float().contiguous().cpu().numpy()
+        tab = _gab_write(gdir / 'native_table.npz', {'B': Bn})
+        man['native_table'] = {**tab, 'array_sha256': tab['arrays']['B']['sha256'], 'ckpt': str(RT.CKPT), 'ckpt_sha256': file_sha256(RT.CKPT),
+                               'source': {'kind': 'scene', 'm': 64}, 'pid': os.getpid(), 'producer': 'rtlr3_r117.Runtime (rt117_lr3 B3 + gen117)'}
+        pl, rp = XR.ReconPipeline(rt), XR.ResearchPipeline(rt)
+        frame = rt.frame
+        man['renderer'] = {'class': f'{type(rt).__module__}.{type(rt).__name__}', 'revision': list(rt.revision)}
+        man['lr3_132_imported'] = 'lr3_132' in sys.modules
+        man['xri_heavy_initialised'] = bool(_H)
+        binding_of = lambda p_: {'status': 'historical_adapter_native_snapshot'}  # noqa: E731
+    elif group == 'B':
+        manA = json.loads((root / 'A' / 'manifest.json').read_text(encoding='utf-8'))
+        if not manA.get('ok'):
+            raise RuntimeError('group A manifest is not ok')
+        H = _init_heavy()
+        M = H['_mods']
+        torch, L132, RT, XR = M['torch'], M['L132'], M['RT'], M['XR']
+        man['torch_flags'] = _gab_torch(torch, mem_gb)
+        opened = {'rtlr3_runtime': 0}
+
+        def _refuse(*a, **k):
+            opened['rtlr3_runtime'] += 1
+            raise RuntimeError('group B process must not open the historical rtlr3_r117 renderer (separate-process Stage B harness)')
+        RT.Runtime.__init__ = _refuse
+        XR.open_renderer = _refuse
+        cams = manA['cams']
+        items = [dict(it) for it in manA['items']]
+        be = L132.LR3Backend({'res': res})
+        rB = H['LR3Renderer132'](be, res)
+        man['native_table_install'] = rB.set_native_from_groupA_record(root / 'A' / manA['native_table']['file'], manA['native_table'])
+        man['transport_binding'] = rB.transport_binding()
+        pl, rp = H['ReconPipeline132'](rB), H['ResearchPipeline132'](rB)
+        frame = rB.frame
+        man['renderer'] = {'class': 'xri_132.LR3Renderer132 (lr3_132.LR3Backend)', 'backend_N': be.N, 'geo_identity': be.geo_identity}
+        binding_of = lambda p_: dict(p_.binding or {})  # noqa: E731
+    else:
+        raise ValueError(group)
+    man['cfg'] = cfg
+    man['cams'] = cams
+    man['items'] = items
+    import pipe_r117 as PP
+    store = {(it['view'], it['spp'], it['rep']): {} for it in items}
+    emit = {}
+    guides, bind = [], {}
+    t_loop = time.perf_counter()
+    for tag in cfg['views']:
+        cam = cams[tag]
+        its = [it for it in items if it['view'] == tag]
+        for mode in GAB_PRIMARY + GAB_RESEARCH:
+            p_ = rp if mode == 'D' else pl
+            for k in ([0] if mode == 'RAW' else cfg['realizations']):
+                p_.set_mode(mode, k)
+                name = 'RAW' if mode == 'RAW' else f'{mode}{k}'
+                for it in its:
+                    key = (it['view'], it['spp'], it['rep'])
+                    if mode == 'RAW':
+                        f9 = frame(cam, it['spp'], it['sd'])
+                        store[key]['frame9'] = f9.detach().float().contiguous().cpu().numpy()
+                        if group == 'B':
+                            it['B_launch_path'] = rB.last['launch_path']
+                            if 'EMIT' in rB.last['components']:
+                                emit[key] = np.ascontiguousarray(rB.last['components']['EMIT'].transpose(2, 0, 1))
+                    lo, hi = p_.render(cam, it['spp'], it['sd'])
+                    store[key][f'{name}_LOW'] = lo.detach().float().contiguous().cpu().numpy()
+                    store[key][f'{name}_HIGH'] = hi.detach().float().contiguous().cpu().numpy()
+                if mode != 'RAW':
+                    slot = ('U',) if mode == 'U' else PP.XN[mode]
+                    g = p_.cache[slot][1]
+                    flat = {}
+
+                    def _fl(d, pre=''):
+                        for kk, vv in d.items():
+                            if isinstance(vv, dict):
+                                _fl(vv, pre + 'x_')
+                            else:
+                                flat[pre + kk] = np.ascontiguousarray(vv.detach().cpu().numpy() if hasattr(vv, 'detach') else np.asarray(vv))
+                    _fl(g)
+                    rec = _gab_write(gdir / f'guides_{tag}_{name}.npz', flat)
+                    guides.append({'view': tag, 'mode': mode, 'k': k, 'name': name, **rec})
+                    bind[f'{tag}|{name}'] = binding_of(p_)
+                p_.set_mode('RAW')
+        pl.release(); rp.release()
+    man['loop_seconds'] = time.perf_counter() - t_loop
+    man['bindings'] = bind
+    man['guides'] = guides
+    for it in items:
+        key = (it['view'], it['spp'], it['rep'])
+        rec = _gab_write(gdir / f"{it['view']}_spp{it['spp']}_r{it['rep']}.npz", store[key])
+        it.update(rec)
+        arr = store[key]
+        it['self_consistency_RAW_public_eq_frame9_sums'] = bool(np.array_equal(arr['RAW_LOW'], arr['frame9'][0:3] + arr['frame9'][3:6])
+                                                                and np.array_equal(arr['RAW_HIGH'], arr['frame9'][6:9]))
+        if key in emit:
+            it['EMIT_sha256'] = array_sha256(emit[key])
+            it['EMIT_mean'] = float(emit[key].mean())
+    man['items'] = items
+    if group == 'B':
+        man['rtlr3_runtime_open_attempts'] = opened['rtlr3_runtime']
+    man['modules_ecro'] = _gab_modules()
+    man['modules_ecro_int132'] = sorted(n for n, f in man['modules_ecro'].items() if 'ecro_int132' in f and n not in ('__main__', '__mp_main__'))
+    man['driver_script'] = str(Path(__file__).resolve())       # this file as __main__: only its stdlib / numpy section runs in group A
+    man['versions'] = {'python': sys.version.split()[0], 'numpy': np.__version__}
+    try:
+        import mitsuba as _mi
+        import drjit as _dr
+        man['versions'].update(mitsuba=_mi.__version__, drjit=_dr.__version__, mitsuba_file=str(_mi.__file__))
+    except Exception as e:                                  # noqa: BLE001
+        man['versions']['mitsuba_error'] = repr(e)
+    man['code_sha256'] = {k: file_sha256(p) for k, p in {
+        'xri_132': HERE / 'xri_132.py', 'lr3_132': HERE / 'lr3_132.py', 'core132': HERE / 'core132.py',
+        'recon_xri': EXP / 'ecro_recon_xri' / 'recon_xri.py', 'pipe_r117': EXP / 'ecro_rep117' / 'pipe_r117.py',
+        'rtlr3_r117': EXP / 'ecro_rep117' / 'rtlr3_r117.py'}.items()}
+    man['store'] = os.environ.get('RESTGI_RECON_STORE')
+    man['seconds'] = time.perf_counter() - t_start
+    man['ok'] = True
+    (gdir / 'manifest.json').write_text(json.dumps(man, indent=1, default=_jd), encoding='utf-8', newline='\n')
+    return man
+
+
+def _gab_stat(a, b):
+    a64, b64 = np.asarray(a, np.float64), np.asarray(b, np.float64)
+    d = np.abs(a64 - b64)
+    sb = float(np.abs(b64).sum())
+    return {'bitwise': bool(np.array_equal(np.asarray(a), np.asarray(b)) and np.asarray(a).dtype == np.asarray(b).dtype),
+            'max_abs': float(d.max()) if d.size else 0.0, 'rel_l1': float(d.sum() / sb) if sb > 0 else float(d.max() if d.size else 0.0),
+            'n_differ': int((np.asarray(a) != np.asarray(b)).sum())}
+
+
+def _gab_keys_cmp(ka, kb):
+    ma, mb = ka >= 0, kb >= 0
+    both = ma & mb
+    pairs = np.unique(np.stack([ka[both], kb[both]], 1), axis=0) if both.any() else np.zeros((0, 2), np.int64)
+    bij = bool(np.array_equal(ma, mb) and len(np.unique(pairs[:, 0])) == len(pairs) == len(np.unique(pairs[:, 1])))
+    return {'bitwise': bool(np.array_equal(ka, kb)), 'miss_mask_equal': bool(np.array_equal(ma, mb)), 'bijective_relabel': bij,
+            'n_ids': int(len(pairs))}
+
+
+def _gab_load(gdir, rec, verify=True):
+    p = Path(gdir) / rec['file']
+    if verify and file_sha256(p) != rec['file_sha256']:
+        raise BundleIntegrityError(f'{p}: file sha256 differs from its manifest')
+    with np.load(p, allow_pickle=False) as z:
+        return {k: np.ascontiguousarray(z[k]) for k in z.files}
+
+
+def gab_compare_pair(root, ga, gb):
+    """Compare two group outputs (numpy only). Arrays: sha256 equality (recomputed from the loaded arrays after file verification)
+    plus np.array_equal; stats where they differ. Guides: non-key arrays bitwise; keys bijective relabel."""
+    root = Path(root)
+    mA = json.loads((root / ga / 'manifest.json').read_text(encoding='utf-8'))
+    mB = json.loads((root / gb / 'manifest.json').read_text(encoding='utf-8'))
+    out = {'groups': [ga, gb], 'manifests_ok': bool(mA.get('ok') and mB.get('ok')), 'items': {}, 'guides': {}}
+    iA = {(it['view'], it['spp'], it['rep']): it for it in mA['items']}
+    iB = {(it['view'], it['spp'], it['rep']): it for it in mB['items']}
+    pre = {'same_item_set': sorted(iA) == sorted(iB), 'same_launch_states': all(iA[k]['sd'] == iB[k]['sd'] for k in iA if k in iB),
+           'same_cams': mA['cams'] == mB['cams']}
+    if gb == 'B':
+        pre['label'] = ('PLUMBING (true by construction): group B copies items, launch states and cams from group A\'s manifest. '
+                        'Preconditions of the pass flag, not evidence (the aggregation controls show that they gate it)')
+    out['preconditions'] = pre
+    prim, res_ = [], []
+    for key in sorted(set(iA) & set(iB)):
+        a = _gab_load(root / ga, iA[key]); b = _gab_load(root / gb, iB[key])
+        rec = {'names_equal': sorted(a) == sorted(b), 'sd': iA[key]['sd']}
+        for nm in sorted(set(a) & set(b)):
+            st = _gab_stat(b[nm], a[nm])
+            st['sha256_equal'] = array_sha256(a[nm]) == array_sha256(b[nm])
+            st['manifest_sha256_equal'] = iA[key]['arrays'][nm]['sha256'] == iB[key]['arrays'][nm]['sha256']
+            rec[nm] = st
+            ok = bool(st['bitwise'] and st['sha256_equal'] and st['manifest_sha256_equal'])
+            (res_ if nm.startswith('D') else prim).append(ok)
+        if not rec['names_equal']:
+            prim.append(False)
+        out['items'][f'{key[0]}|spp{key[1]}|r{key[2]}'] = rec
+    gA = {g['name'] + '|' + g['view']: g for g in mA['guides']}
+    gB = {g['name'] + '|' + g['view']: g for g in mB['guides']}
+    out['same_guide_set'] = sorted(gA) == sorted(gB)
+    gprim, gres = [], []
+    for key in sorted(set(gA) & set(gB)):
+        a = _gab_load(root / ga, gA[key]); b = _gab_load(root / gb, gB[key])
+        rec = {'names_equal': sorted(a) == sorted(b)}
+        for nm in sorted(set(a) & set(b)):
+            rec[nm] = _gab_keys_cmp(a[nm], b[nm]) if nm == 'keys' else _gab_stat(b[nm], a[nm])
+        nonkey = all(v['bitwise'] for k, v in rec.items() if isinstance(v, dict) and k != 'keys') and rec['names_equal']
+        rec['all_non_key_bitwise'] = bool(nonkey)
+        rec['keys_ok'] = bool(rec.get('keys', {}).get('bijective_relabel', False))
+        (gres if key.startswith('D') else gprim).append(bool(nonkey and rec['keys_ok']))
+        out['guides'][key] = rec
+    out['primary_arrays_bitwise'] = bool(prim) and all(prim)
+    out['primary_guides_ok'] = bool(gprim) and all(gprim)
+    out['research_D_arrays_bitwise'] = bool(res_) and all(res_)
+    out['research_D_guides_ok'] = bool(gres) and all(gres)
+    out['n_primary_arrays'] = len(prim); out['n_research_arrays'] = len(res_)
+    out['n_primary_arrays_differ'] = int(sum(1 for x in prim if not x)); out['n_research_arrays_differ'] = int(sum(1 for x in res_ if not x))
+    base = bool(out['manifests_ok'] and pre['same_item_set'] and pre['same_launch_states'] and pre['same_cams'] and out['same_guide_set'])
+    out['pass_primary_RAW_U_G_T'] = bool(base and out['primary_arrays_bitwise'] and out['primary_guides_ok'])
+    out['pass_research_D'] = bool(base and out['research_D_arrays_bitwise'] and out['research_D_guides_ok'])
+    return out
+
+
+def gab_negative_controls(root, group='A'):
+    """The comparator must detect: (1) two replicates (different launch states) of the same view / spp (RAW frame9 and T0 output);
+    (2) a one-ulp change of one element; (3) a guide-key map that merges two ids (not bijective)."""
+    root = Path(root)
+    m = json.loads((root / group / 'manifest.json').read_text(encoding='utf-8'))
+    its = sorted(m['items'], key=lambda it: (it['view'], it['spp'], it['rep']))
+    a0 = next(it for it in its if it['rep'] == 0)
+    a1 = next(it for it in its if it['view'] == a0['view'] and it['spp'] == a0['spp'] and it['rep'] == 1)
+    A0 = _gab_load(root / group, a0); A1 = _gab_load(root / group, a1)
+    nc = {}
+    nc['replicates_frame9_detected'] = not _gab_stat(A1['frame9'], A0['frame9'])['bitwise']
+    nc['replicates_T0_detected'] = not _gab_stat(A1['T0_HIGH'], A0['T0_HIGH'])['bitwise'] if 'T0_HIGH' in A0 else None
+    x = A0['RAW_HIGH'].copy()
+    j = int(np.argmax(x.reshape(-1)))
+    x.reshape(-1)[j] = np.nextafter(x.reshape(-1)[j], np.float32(np.inf))
+    st = _gab_stat(x, A0['RAW_HIGH'])
+    nc['one_ulp_detected'] = bool((not st['bitwise']) and st['n_differ'] == 1 and array_sha256(x) != array_sha256(A0['RAW_HIGH']))
+    g = next(gg for gg in m['guides'] if gg['mode'] == 'U')
+    k = _gab_load(root / group, g)['keys']
+    ids = np.unique(k[k >= 0])
+    k2 = k.copy()
+    if ids.size >= 2:
+        k2[k == ids[1]] = ids[0]
+    nc['merged_keys_detected'] = (not _gab_keys_cmp(k, k2)['bijective_relabel']) if ids.size >= 2 else None
+    k3 = np.where(k >= 0, k ^ 0x5A5A, k).astype(k.dtype)            # bijective relabel of the non-negative ids (sign bit untouched)
+    nc['relabel_accepted'] = _gab_keys_cmp(k, k3)['bijective_relabel'] and not _gab_keys_cmp(k, k3)['bitwise']
+    nc['ok'] = all(v is True for v in nc.values())
+    return nc
+
+
+def gab_negative_controls_pair(root, group='A'):
+    """Aggregation-level comparator controls: gab_compare_pair itself on a reduced copy of `group` (one item, every guide) as the
+    reference REF against written variants (each a group folder with its own manifest and correct per-array sha256, so a difference
+    must be found by the array comparison, not by a stale manifest hash). Every variant except `clean_relabel` must flip the
+    expected pass flag (primary RAW / U / G / T or research D, i.e. the D-prefix routing). The folder is deleted afterwards."""
+    import shutil
+    root = Path(root)
+    src = root / group
+    m = json.loads((src / 'manifest.json').read_text(encoding='utf-8'))
+    ncr = root / '_comparator_nc_pair'
+    if ncr.exists():
+        shutil.rmtree(ncr)
+    it0 = sorted(m['items'], key=lambda it: (it['view'], it['spp'], it['rep']))[0]
+    A0 = _gab_load(src, it0)
+    G0 = {g['name']: (g, _gab_load(src, g)) for g in m['guides'] if g['view'] == it0['view']}
+    prim_arr = next(k for k in sorted(A0) if k[0] in 'UGT' and k.endswith('_HIGH'))
+    res_arr = next(k for k in sorted(A0) if k.startswith('D'))
+    gU = next(n for n in sorted(G0) if n.startswith('U')); gT = next(n for n in sorted(G0) if n.startswith('T'))
+    gD = next(n for n in sorted(G0) if n.startswith('D'))
+
+    def ulp(a):
+        a = np.array(a, copy=True)
+        j = int(np.argmax(np.abs(a.reshape(-1))))
+        a.reshape(-1)[j] = np.nextafter(a.reshape(-1)[j], np.asarray(np.inf, a.dtype))
+        return a
+
+    def gulp(g):
+        g = dict(g)
+        nm = next(k for k in sorted(g) if k != 'keys' and np.issubdtype(g[k].dtype, np.floating) and g[k].size > 0)
+        g[nm] = ulp(g[nm])
+        return g
+
+    def merge_keys(g):
+        g = dict(g); k = g['keys'].copy(); ids = np.unique(k[k >= 0])
+        k[k == ids[1]] = ids[0]; g['keys'] = k
+        return g
+
+    def make(name, item=None, guide=None, drop=None, rename=None, sd_shift=0, relabel=True):
+        d = ncr / name
+        d.mkdir(parents=True)
+        arr = dict(A0) if item is None else item(dict(A0))
+        rec = _gab_write(d / it0['file'], arr)
+        mm = {'schema': GAB_SCHEMA, 'group': name, 'ok': True, 'cams': m['cams'],
+              'items': [{'view': it0['view'], 'spp': it0['spp'], 'rep': it0['rep'], 'sd': int(it0['sd']) + sd_shift, **rec}], 'guides': []}
+        for gn, (g, ga) in sorted(G0.items()):
+            if gn == drop:
+                continue
+            ga = dict(ga)
+            if relabel:
+                k = ga['keys']; ga['keys'] = np.where(k >= 0, k ^ 0x5A5A, k).astype(k.dtype)
+            if guide is not None and guide[0] == gn:
+                ga = guide[1](ga)
+            nm = rename[1] if rename is not None and rename[0] == gn else gn
+            grec = _gab_write(d / g['file'], ga)
+            mm['guides'].append({'view': g['view'], 'mode': nm[0], 'k': g['k'], 'name': nm, **grec})
+        (d / 'manifest.json').write_text(json.dumps(mm, indent=1, default=_jd), encoding='utf-8', newline='\n')
+
+    try:
+        make('REF', relabel=False)
+        variants = {   # name: (make kwargs, expected pass_primary, expected pass_research_D)
+            'clean_relabel': ({}, True, True),
+            'ulp_primary_item_array': ({'item': lambda a: {**a, prim_arr: ulp(a[prim_arr])}}, False, True),
+            'ulp_RAW_frame9': ({'item': lambda a: {**a, 'frame9': ulp(a['frame9'])}}, False, True),
+            'ulp_research_D_item_array': ({'item': lambda a: {**a, res_arr: ulp(a[res_arr])}}, True, False),
+            'ulp_primary_guide': ({'guide': (gU, gulp)}, False, True),
+            'ulp_research_D_guide': ({'guide': (gD, gulp)}, True, False),
+            'merged_primary_guide_keys': ({'guide': (gT, merge_keys)}, False, True),
+            'missing_primary_guide': ({'drop': gT}, False, False),
+            'renamed_primary_guide': ({'rename': (gT, 'T9')}, False, False),
+            'renamed_item_array': ({'item': lambda a: {**{k: v for k, v in a.items() if k != prim_arr}, prim_arr + 'X': a[prim_arr]}}, False, True),
+            'launch_state_differs': ({'sd_shift': 1}, False, False)}
+        out = {'reference': f'{group}: item {it0["view"]}|spp{it0["spp"]}|r{it0["rep"]}, guides {sorted(G0)}',
+               'arrays_perturbed': {'primary_item': prim_arr, 'research_item': res_arr, 'primary_guide': gU, 'research_guide': gD}}
+        ok = []
+        for nm, (kw, ep, er) in variants.items():
+            make(nm, **kw)
+            r = gab_compare_pair(ncr, 'REF', nm)
+            got = (r['pass_primary_RAW_U_G_T'], r['pass_research_D'])
+            out[nm] = {'pass_primary_RAW_U_G_T': got[0], 'pass_research_D': got[1], 'expected': [ep, er], 'as_expected': got == (ep, er),
+                       'n_primary_arrays_differ': r['n_primary_arrays_differ'], 'n_research_arrays_differ': r['n_research_arrays_differ'],
+                       'same_guide_set': r['same_guide_set'], 'preconditions': r['preconditions']}
+            ok.append(got == (ep, er))
+        out['n_variants'] = len(ok)
+        out['ok'] = bool(ok) and all(ok)
+    finally:
+        shutil.rmtree(ncr, ignore_errors=True)
+    return out
+
+
+def gab_control_A2(root):
+    """Cross-process reproducibility of the HISTORICAL group (A vs A2, both rtlr3_r117 alone in their own process). The historical
+    native table itself is not bitwise reproducible across processes (measured: rt117 generator float32), so the control checks the
+    table-INDEPENDENT outputs bitwise (frame9 E1 / E2 channels, public RAW LOW, U and G guides; keys bijective) and reports the table
+    and the table-dependent outputs (HIGH, T / D guides, reconstructions) with their differences (WL117 table tolerance 1.3e-7 rel L1)."""
+    root = Path(root)
+    mA = json.loads((root / 'A' / 'manifest.json').read_text(encoding='utf-8'))
+    m2 = json.loads((root / 'A2' / 'manifest.json').read_text(encoding='utf-8'))
+    tA = _gab_load(root / 'A', mA['native_table'])['B']; t2 = _gab_load(root / 'A2', m2['native_table'])['B']
+    a64, b64 = t2.astype(np.float64), tA.astype(np.float64)
+    fl = 1e-6 * float(np.abs(b64).max())
+    out = {'native_table': {**_gab_stat(t2, tA), 'max_rel_floor': float((np.abs(a64 - b64) / np.maximum(np.abs(b64), max(fl, 1e-300))).max()),
+                            'wl117_table_tolerance_rel_l1': 1.3e-7}}
+    out['native_table']['within_wl117_tolerance'] = bool(out['native_table']['rel_l1'] <= 1.3e-7)
+    iA = {(it['view'], it['spp'], it['rep']): it for it in mA['items']}
+    i2 = {(it['view'], it['spp'], it['rep']): it for it in m2['items']}
+    indep, dep = [], {}
+    items = {}
+    for key in sorted(set(iA) & set(i2)):
+        a = _gab_load(root / 'A', iA[key]); b = _gab_load(root / 'A2', i2[key])
+        r = {'frame9_E1_E2': _gab_stat(b['frame9'][0:6], a['frame9'][0:6]), 'RAW_LOW': _gab_stat(b['RAW_LOW'], a['RAW_LOW']),
+             'frame9_HIGH': _gab_stat(b['frame9'][6:9], a['frame9'][6:9])}
+        for nm in sorted(set(a) & set(b)):
+            if nm not in ('frame9', 'RAW_LOW'):
+                r[nm] = _gab_stat(b[nm], a[nm])
+        indep += [r['frame9_E1_E2']['bitwise'], r['RAW_LOW']['bitwise']]
+        for nm, st in r.items():
+            if nm not in ('frame9_E1_E2', 'RAW_LOW'):
+                dep[nm] = max(dep.get(nm, 0.0), st['rel_l1'])
+        items[f'{key[0]}|spp{key[1]}|r{key[2]}'] = r
+    gA = {g['name'] + '|' + g['view']: g for g in mA['guides']}
+    g2 = {g['name'] + '|' + g['view']: g for g in m2['guides']}
+    guides = {}
+    for key in sorted(set(gA) & set(g2)):
+        a = _gab_load(root / 'A', gA[key]); b = _gab_load(root / 'A2', g2[key])
+        r = {nm: (_gab_keys_cmp(a[nm], b[nm]) if nm == 'keys' else _gab_stat(b[nm], a[nm])) for nm in sorted(set(a) & set(b))}
+        nonkey = all(v['bitwise'] for k, v in r.items() if k != 'keys')
+        guides[key] = {'all_non_key_bitwise': nonkey, 'keys_bijective': r['keys']['bijective_relabel'],
+                       'differing': {k: v['rel_l1'] for k, v in r.items() if k != 'keys' and not v['bitwise']}}
+        if key.split('|')[0][0] in ('U', 'G'):
+            indep.append(bool(nonkey and r['keys']['bijective_relabel']))
+    out['items'] = items
+    out['guides'] = guides
+    out['table_dependent_max_rel_l1'] = dep
+    out['n_table_independent_checks'] = len(indep)
+    out['table_independent_bitwise'] = bool(indep) and all(indep)
+    out['label'] = ('historical group reproducibility floor across processes; table-dependent differences come from the historical '
+                    'table production, which group B does not repeat (B consumes the group A table)')
+    return out
+
+
+def gab_compare(root, prune=False):
+    """Third step (numpy only): A vs B (primary RAW / U / G / T; D research control separately), A vs A2 (cross-process
+    reproducibility of the historical group), comparator negative controls, process isolation. -> record (groupAB_compare.json)."""
+    root = Path(root)
+    t0 = time.perf_counter()
+    out = {'schema': GAB_SCHEMA + '-compare', 'date': time.strftime('%Y-%m-%d %H:%M:%S'), 'pid': os.getpid(),
+           'label': 'separate-process evidence: group A, A2 and B each ran alone in their own process; this comparison imports numpy only'}
+    out['A_vs_B'] = gab_compare_pair(root, 'A', 'B')
+    have_A2 = (root / 'A2' / 'manifest.json').exists()
+    out['A_vs_A2_control'] = gab_control_A2(root) if have_A2 else {'status': 'not run'}
+    out['comparator_negative_controls'] = gab_negative_controls(root, 'A')
+    out['comparator_negative_controls_aggregation'] = gab_negative_controls_pair(root, 'A')
+    mA = json.loads((root / 'A' / 'manifest.json').read_text(encoding='utf-8'))
+    mB = json.loads((root / 'B' / 'manifest.json').read_text(encoding='utf-8'))
+    wl132_mods = lambda m_: sorted(n for n, f in m_['modules_ecro'].items() if 'ecro_int132' in f and n not in ('__main__', '__mp_main__'))  # noqa: E731
+    iso = {'A_no_ecro_int132_module': wl132_mods(mA) == [] and not mA.get('lr3_132_imported') and not mA.get('xri_heavy_initialised'),
+           'A_ecro_int132_modules': wl132_mods(mA), 'B_ecro_int132_modules': wl132_mods(mB),
+           'A_renderer': mA['renderer']['class'],
+           'B_renderer': mB['renderer']['class'], 'pids_distinct': len({mA['pid'], mB['pid']}) == 2,
+           'B_bindings_same_snapshot': all(v.get('status') == 'same_snapshot' for v in mB['bindings'].values()),
+           'torch_flags_equal': {k: v for k, v in mA['torch_flags'].items() if k != 'memory_cap_gib'} ==
+                                {k: v for k, v in mB['torch_flags'].items() if k != 'memory_cap_gib'},
+           'B_launch_paths': sorted({it.get('B_launch_path') for it in mB['items']}, key=str),
+           'versions_A': mA['versions'], 'versions_B': mB['versions'],
+           'plumbing': {'B_rtlr3_runtime_open_attempts': mB.get('rtlr3_runtime_open_attempts'),
+                        'B_native_table_kind': mB['transport_binding']['kind'],
+                        'B_table_sha_equals_A': mB['native_table_install']['groupA_record']['array_sha256'] == mA['native_table']['array_sha256'],
+                        'label': ('PLUMBING (cannot fail when B finishes): the open guard raises inside B (installed after _init_heavy) and '
+                                  'set_native_from_groupA_record raises on any sha256 / kind mismatch; recorded as preconditions, not evidence')}}
+    if have_A2:
+        mA2 = json.loads((root / 'A2' / 'manifest.json').read_text(encoding='utf-8'))
+        iso['pids_distinct'] = len({mA['pid'], mB['pid'], mA2['pid']}) == 3
+        iso['A2_no_ecro_int132_module'] = wl132_mods(mA2) == [] and not mA2.get('lr3_132_imported') and not mA2.get('xri_heavy_initialised')
+    pl_ = iso['plumbing']
+    iso['ok'] = bool(iso['A_no_ecro_int132_module'] and pl_['B_rtlr3_runtime_open_attempts'] == 0 and iso['pids_distinct']
+                     and pl_['B_native_table_kind'] == 'native' and iso['B_bindings_same_snapshot'] and pl_['B_table_sha_equals_A']
+                     and iso['torch_flags_equal'] and iso.get('A2_no_ecro_int132_module', True))
+    iso['note'] = ('__main__ / __mp_main__ (this script as the child entry point; in A only its stdlib / numpy section runs: '
+                   'lr3_132_imported and xri_heavy_initialised are recorded False) are not counted as ecro_int132 modules')
+    out['process_isolation'] = iso
+    out['self_consistency_RAW_public_eq_frame9'] = {g: all(it['self_consistency_RAW_public_eq_frame9_sums'] for it in m_['items'])
+                                                    for g, m_ in (('A', mA), ('B', mB))}
+    out['B_EMIT_info'] = {'items_with_EMIT': sum(1 for it in mB['items'] if 'EMIT_sha256' in it),
+                          'note': 'EMIT is a WL132 addition (group B only, not compared; added after reconstruction)'}
+    ab = out['A_vs_B']
+    out['pass_primary_RAW_U_G_T'] = ab['pass_primary_RAW_U_G_T']
+    out['pass_research_D'] = ab['pass_research_D']
+    out['pass_A_vs_A2_control_table_independent_bitwise'] = out['A_vs_A2_control']['table_independent_bitwise'] if have_A2 else None
+    out['pass_comparator_negative_controls'] = bool(out['comparator_negative_controls']['ok']
+                                                    and out['comparator_negative_controls_aggregation']['ok'])
+    out['nongating_A2_native_table_within_wl117_tolerance'] = (out['A_vs_A2_control']['native_table']['within_wl117_tolerance']
+                                                               if have_A2 else None)
+    out['nongating_A2_native_table_rel_l1'] = out['A_vs_A2_control']['native_table']['rel_l1'] if have_A2 else None
+    out['nongating_label'] = ('NON-GATING: cross-process variation of the HISTORICAL native table (A vs A2; WL117 table tolerance '
+                              '1.3e-7 rel L1). B consumes the group A table (sha256-verified), so this characterises the historical '
+                              'table production, not the integration')
+    out['scope'] = ('integration equivalence: A and B share historical statement code by design (B imports rtlr3_r117 guide_lanes / '
+                    'guide_post; lr3_132 imports rt117_lr3), so A / B bitwise shows that the integrated path reproduces the historical '
+                    'outputs, partly over shared statements; it is not a code-independent reimplementation check')
+    out['criteria_history'] = GAB_CRITERIA_HISTORY
+    out['pass_process_isolation'] = iso['ok']
+    out['pass'] = bool(out['pass_primary_RAW_U_G_T'] and out['pass_research_D'] and out['pass_comparator_negative_controls']
+                       and out['pass_process_isolation'] and out['pass_A_vs_A2_control_table_independent_bitwise'] is not False
+                       and all(out['self_consistency_RAW_public_eq_frame9'].values()))
+    out['seconds'] = time.perf_counter() - t0
+    if prune and out['pass']:
+        n = 0
+        for g in ('A', 'A2', 'B'):
+            mf = root / g / 'manifest.json'
+            if not mf.exists():
+                continue
+            mm = json.loads(mf.read_text(encoding='utf-8'))
+            for it in mm['items'] + mm['guides']:
+                p = root / g / it['file']
+                if p.exists():
+                    p.unlink(); n += 1
+        out['pruned_array_files'] = n
+        out['pruned_note'] = 'item and guide array files deleted after a passing comparison; manifests (per-array sha256) and tables kept'
+    dst = root / 'groupAB_compare.json'
+    if dst.exists():                                  # never overwrite an earlier comparison record: timestamped copy
+        dst = root / f"groupAB_compare_{time.strftime('%Y%m%d_%H%M%S')}.json"
+        k_ = 1
+        while dst.exists():
+            dst = root / f"groupAB_compare_{time.strftime('%Y%m%d_%H%M%S')}_{k_}.json"; k_ += 1
+    out['written_to'] = dst.name
+    dst.write_text(json.dumps(out, indent=1, default=_jd), encoding='utf-8', newline='\n')
+    return out
+
+
+def run_stageB_groupAB(out_dir, cfg=None, mem_gb=4.0, with_A2=True, timeout_s=900, prune=False):
+    """Stage B harness driver: steps A, (A2), B as separate child processes of this script, then the numpy-only comparison in this
+    driver process (which never imports torch / Mitsuba). -> record; record['pass'] decides the exit code."""
+    import subprocess
+    root = Path(out_dir)
+    if root.exists() and any(root.iterdir()):
+        raise FileExistsError(f'{root} is not empty (the Stage B harness never overwrites outputs)')
+    root.mkdir(parents=True, exist_ok=True)
+    cfg = dict(GAB_DEFAULT, **(cfg or {}))
+    if int(cfg['reps']) < 2:
+        raise ValueError('reps >= 2 (the comparator negative control compares replicates 0 and 1)')
+    (root / 'config.json').write_text(json.dumps(cfg, indent=1), encoding='utf-8', newline='\n')
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1')
+    steps = {}
+    for g in (('A', 'A2', 'B') if with_A2 else ('A', 'B')):
+        t0 = time.perf_counter()
+        try:
+            r = subprocess.run([sys.executable, str(Path(__file__).resolve()), '--groupAB-child', g, '--out', str(root),
+                                '--mem-gb', str(mem_gb)], env=env, timeout=timeout_s)
+            code = r.returncode
+        except subprocess.TimeoutExpired:
+            code = 'timeout'
+        steps[g] = {'returncode': code, 'seconds': time.perf_counter() - t0}
+        if code != 0:
+            break
+    rec = {'steps': steps}
+    if all(v['returncode'] == 0 for v in steps.values()) and 'B' in steps:
+        rec.update(gab_compare(root, prune=prune))
+    else:
+        rec['error'] = 'a step failed; no comparison'
+        rec['pass'] = False
+    rec['steps'] = steps
+    (root / 'groupAB_result.json').write_text(json.dumps(rec, indent=1, default=_jd), encoding='utf-8', newline='\n')
+    return rec
 
 
 if __name__ == '__main__':
     import argparse
     ap = argparse.ArgumentParser()
-    ap.add_argument('--selftest', action='store_true', help='driver: two child processes (A,L,R,U then C), merged JSON')
+    ap.add_argument('--selftest', action='store_true', help='driver: three child processes (A,L,U then R then C), merged JSON; exit 1 on failure')
     ap.add_argument('--selftest-child', action='store_true')
     ap.add_argument('--phases', default='A,L,R,U')
     ap.add_argument('--mem-gb', type=float, default=4.0)
-    ap.add_argument('--out', default=str(OUT_DEV / 'xri_132_selftest.json'))
+    ap.add_argument('--out', default=None, help='selftest JSON (default results/int132/dev/xri_132_selftest.json) or the Stage B output folder')
     ap.add_argument('--d01-bundle', default=str(OUT_DEV / 'd01_guides132' / 'd01_SPH_V0.json'))
     ap.add_argument('--raw-blocks', type=int, default=6)
     ap.add_argument('--raw-overhead', action='store_true', help='full WL118A-method RAW-overhead measurement (not part of the selftest)')
@@ -2089,16 +2927,48 @@ if __name__ == '__main__':
     ap.add_argument('--warm', type=int, default=12)
     ap.add_argument('--no-gate', action='store_true', help='skip the exclusivity gate (never a decision run)')
     ap.add_argument('--raw-out', default=str(OUT_DEV / 'xri_132_rawqc_lr3.json'))
+    ap.add_argument('--stageB-groupAB', action='store_true', help='Stage B: group A / (A2) / B in separate processes + comparison; exit 1 unless pass')
+    ap.add_argument('--groupAB-child', default=None, choices=('A', 'A2', 'B'))
+    ap.add_argument('--groupAB-compare', action='store_true', help='re-run the numpy-only comparison on an existing --out folder')
+    ap.add_argument('--views', default=','.join(GAB_DEFAULT['views']))
+    ap.add_argument('--spp', default=','.join(str(x) for x in GAB_DEFAULT['spp']))
+    ap.add_argument('--reps', type=int, default=GAB_DEFAULT['reps'])
+    ap.add_argument('--realizations', default=','.join(str(x) for x in GAB_DEFAULT['realizations']))
+    ap.add_argument('--no-A2', action='store_true', help='skip the A2 reproducibility control process')
+    ap.add_argument('--prune-arrays', action='store_true', help='delete the per-item array files after a PASSING comparison (manifests kept)')
+    ap.add_argument('--timeout', type=int, default=900, help='per child process (s); 900 = the 15-minute smoke rule')
     a = ap.parse_args()
+    code = 0
     if a.selftest:
-        r = run_selftest_driver(Path(a.out), a.d01_bundle, a.raw_blocks)
-        print(json.dumps({'all_checks_pass': r['all_checks_pass'], 'checks': r['checks'], 'driver': r['driver']}, indent=1, default=_jd))
+        r = run_selftest_driver(Path(a.out or OUT_DEV / 'xri_132_selftest.json'), a.d01_bundle, a.raw_blocks, timeout_s=a.timeout)
+        print(json.dumps({'all_checks_pass': r['all_checks_pass'], 'checks': r.get('checks'), 'driver': r['driver'],
+                          'parts_missing': r['driver_parts_missing'],
+                          'inproc_smoke_checks (non-gating)': r.get('inproc_smoke_checks')}, indent=1, default=_jd))
+        code = 0 if r['all_checks_pass'] else 1
     elif a.selftest_child:
-        r = selftest(Path(a.out), set(a.phases.split(',')), a.d01_bundle, a.raw_blocks, a.mem_gb)
-        print(json.dumps({'part_checks': {k: v for k, v in r['checks'].items()}}, default=_jd)[:3000])
+        r, part_ok = selftest(Path(a.out or OUT_DEV / 'xri_132_selftest.json'), set(a.phases.split(',')), a.d01_bundle, a.raw_blocks, a.mem_gb)
+        print(json.dumps({'part_checks_pass': part_ok, 'checks': r['checks']}, default=_jd)[:3000])
+        code = 0 if part_ok else 3
     elif a.raw_overhead:
         r = _init_heavy()['raw_overhead_campaign'](a.raw_out, n_warm=a.warm, n_meas=a.blocks, gate=not a.no_gate)
         print(json.dumps({'valid': r['valid'], 'validity': r['validity'], 'median_ms': r['median_ms'],
                           'ratios': {k: v for k, v in r['ratios'].items()}, 'decision': r['decision_B_over_A0_1p05']}, indent=1, default=_jd))
+    elif a.stageB_groupAB or a.groupAB_child or a.groupAB_compare:
+        if a.out is None:
+            raise SystemExit('--out DIR is required for the Stage B group A / B harness')
+        if a.groupAB_child:
+            cfg = json.loads((Path(a.out) / 'config.json').read_text(encoding='utf-8'))
+            _gab_child(a.groupAB_child, a.out, cfg, a.mem_gb)
+        elif a.groupAB_compare:
+            r = gab_compare(a.out, prune=a.prune_arrays)
+            print(json.dumps({k: v for k, v in r.items() if k.startswith(('pass', 'nongating', 'written_to'))}, indent=1, default=_jd))
+            code = 0 if r['pass'] else 1
+        else:
+            cfg = {'views': a.views.split(','), 'spp': [int(x) for x in a.spp.split(',')], 'reps': a.reps,
+                   'realizations': [int(x) for x in a.realizations.split(',')]}
+            r = run_stageB_groupAB(a.out, cfg, mem_gb=a.mem_gb, with_A2=not a.no_A2, timeout_s=a.timeout, prune=a.prune_arrays)
+            print(json.dumps({'steps': r['steps'], **{k: v for k, v in r.items() if k.startswith(('pass', 'nongating'))}}, indent=1, default=_jd))
+            code = 0 if r['pass'] else 1
     sys.stdout.flush()
-    os._exit(0)
+    sys.stderr.flush()
+    os._exit(code)

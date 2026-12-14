@@ -1,0 +1,33 @@
+{
+ "note": "sha256 of file bytes with CRLF -> LF; relation file: raw bytes",
+ "files": {
+  "experiments/ecro_int132/b4_rt101_132.py": "1c406628b34c9359984d21d32814f032d20ed5c910a170356e7adc110ec6578d",
+  "experiments/ecro_int132/chain132.sh": "0f5ded6143669bbd8e4b8c6740b54ccb94bb203681b05029ef33cffa63fcd960",
+  "experiments/ecro_int132/core132.py": "cf6258d75a71c4ecc3571a7aee597a27f0ea9579cefb1756dd98d3845be0f161",
+  "experiments/ecro_int132/d01_132.py": "7d428deccb42c825650e329321b259de55f4ff5bd56e84f3a357aa9bb1c64914",
+  "experiments/ecro_int132/d01_guides132.py": "46d2fa7565a0cb295ec231ff3a6a66e9355129c52b1c5d9ceb73d45f3035477d",
+  "experiments/ecro_int132/gate132_probe.py": "61a56d232da0e03a9ddb0a6b962dac98a1212d72e248bdee2095436381f411ed",
+  "experiments/ecro_int132/IFACE132.md": "3a094fd4acb0b4e5e2b6ce4c3b031bb36ae2b8590a88c7eba326b0de2410f138",
+  "experiments/ecro_int132/launch132.ps1": "0bd12c60831fa861c4c5d018914b27a05f0052bd191687d43288a2f1bf7fe8b1",
+  "experiments/ecro_int132/lr3_132.py": "52459fca7cd627b7eda211b09c7eaec0f74723642975fa8c991bc868f3a2f970",
+  "experiments/ecro_int132/lr3_edit132.py": "05838deb0bd8174a2b096dc8b9a092f9f400689439f1da496baa46b63fef7f8a",
+  "experiments/ecro_int132/optical_132.py": "5a0b14fa7d3e298c1428ca311a19553ce3cc6a86de6ec3411879d01b4b004fe7",
+  "experiments/ecro_int132/protocol/build_protocol132.py": "70bc214e8b251ef20f165aef3a45b1ddcbf27b2ddb604625be1edaebc0548c73",
+  "experiments/ecro_int132/protocol/build_sources132.py": "3b65c09626cb959e036df4fb412d1b5aa3524891fb171df751fc182a9d400a71",
+  "experiments/ecro_int132/protocol/c4_cohorts132.json": "4a2ae5bd843b8e84cf62143b366f5854af2c71106b3f6a99443cf2c04e9d0460",
+  "experiments/ecro_int132/protocol/protocol132.json": "0ff3b58eef98d213179220ae386aa7d3563784eeb482902ad97bafb25028d437",
+  "experiments/ecro_int132/regress132.py": "eee8881e10e3aa0f5eabaa5e30df922f18ca64e55aac91bcba7824f895b50fb2",
+  "experiments/ecro_int132/regress132_auth126d.py": "c703d139053f3436d402fd2541fef4d5be45d5136d458c9f34d42ffa32eddf00",
+  "experiments/ecro_int132/regress132_t130.py": "59cd089cac9af352adac71861c218241703298b2ea9793510132650e6b77736d",
+  "experiments/ecro_int132/tests132.py": "49142030ee215a83551c12028428a54a8cb44c5f393c91ae8c8b9b3b48e87b08",
+  "experiments/ecro_int132/train132.py": "c325ade7dfdc430249e0028a60e79248868980b8833f7959c68741ddd0425847",
+  "experiments/ecro_int132/train132_selftest.py": "6142752f927f8f6a547ed966c28f91d6d9d3cd1c5a195ed279528f25f70bf9c2",
+  "experiments/ecro_int132/xri_132.py": "9ee3c4ca1592a36bfc873a5ed6cb11a46982fc8886c1402d3cbf612c44c1d5ed",
+  "docs/plans/UNIFIED_ECRO_FRAMEWORK_WL132.md": "f8392236c0943d13c52005075355812621dd9c7caeddaafac7916fb6be18648e"
+ },
+ "relation_lr3": {
+  "path": "results/int132/relation132_lr3.pt",
+  "file_sha256": "5df8a8fcf4899d22c0519b53d9dff3f6f59ae44e1a31b75ce0d600de06ec4e42",
+  "digest": "9a857cc4820e6836ddd9ed310cc839cf1d330c9efafca746eb6799740b2568c3"
+ }
+}

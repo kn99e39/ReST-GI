@@ -21,9 +21,10 @@ be = Backend(config)                      # loads scene, carrier
 be.N                                      # opaque patches (carrier of the learned transport; optical domains are NOT patches)
 be.geostate(dev)                          # model86-compatible GeoState (cen, nrm, tan, area, mat, hit [N,K], dbin [N,K]); D01 also rw_ray [N,K]
 be.mat_rows()                             # generator material rows (model.native.mat_states replacement) or None for scene86 default
-be.chart(basis)                           # core132.Chart with node masses (area-uniform samples, fixed seed recorded)
+be.chart(basis)                           # core132.Chart with EXACT node masses (LR3: core132.exact_chart_masses over the mesh pieces;
+                                          #   D01: analytic rectangle tents) and the active-node rule (M_MIN = 0.02 on raw masses)
 be.relation(basis, dev, kind='native')    # core132.Relation incl. hr / hs / ga (functional) and domain flags; kind 'dense' optional
-be.source(lights, basis)                  # (s [N,64,3], sigma [N,S,64,3]) float32, sum_s m_s sigma_s == s (to float rounding)
+be.source(lights, basis)                  # (s [N,64,3], sigma [N,S,64,3]) float32, sum_s m~_s sigma_s == s (to float rounding)
 be.revision()                             # dict: geometry / source / domain / camera revision ids (content hashes)
 ```
 
@@ -56,3 +57,21 @@ error.
 Any path segment that meets an optical domain boundary is owned by optics:
 - relation rays, camera continuations and probe paths terminate there;
 - shadow rays are occluded by domains.
+
+## Functional source and masses (wave 3 / wave 4 decisions, 2026-12-14)
+- Native scalar source `s` is unchanged (bitwise to pt114a / tracer_d01).
+- `sigma_s` is the hat-weighted area average of the incident field: sigma_hat_s = sum_i h~_s(x_i) E(x_i) / sum_i h~_s(x_i), estimated
+  on its own 256 area-stratified low-discrepancy points per patch (independent of the native source points). It is then rescaled
+  per (patch, bin, channel) so that sum_s m~_s sigma_s = s exactly (core132.sigma_rescale).
+  - If the rescaled sum is 0 while s > 0, sigma falls back to broadcast (counted).
+  - If s == 0, sigma = 0 (the sigma_hat share zeroed there is reported).
+  - Consequence: sigma inherits the error of the native s (by design). The functional and the scalar arm see the identical scalar
+    source, so a C3-vs-C3s difference is attributable to the functional degrees of freedom.
+- Multi-light configurations: sigma is DEFINED as the sum of the per-light sigma (each rescaled to its own per-light s).
+  Stage D evaluation frames use one light per frame.
+
+## Process discipline
+- Historical-vs-integrated bitwise evidence (Stage B, XRI groups A/B) comes from SEPARATE processes with saved, hashed outputs.
+  Opening the historical rtlr3_r117 renderer and LR3Backend in one process makes E1/E2 depend on call history (rel L1 up to 4.7e-5,
+  cause not isolated); in-process comparisons are non-evidence.
+- Every selftest writes a top-level pass flag and exits nonzero on failure, so a chain can gate on it.

@@ -276,9 +276,11 @@ if __name__ == '__main__':
     ap.add_argument('--spp', type=int, default=8)
     ap.add_argument('--out', default=str(OUT / 'd01_guides132_selftest.json'))
     a = ap.parse_args()
+    code = 0
     if a.selftest:
         r = selftest(Path(a.out), a.fx, a.res, a.spp)
         print(json.dumps({'all_checks_pass': r['all_checks_pass'], 'checks': r['checks'], 'guides': r['guides'],
                           'edir_domain_occlusion': r['edir_domain_occlusion'], 'frame': r['frame'], 'bundle': r['bundle']}, indent=1, default=X._jd)[:5000])
+        code = 0 if r['all_checks_pass'] else 1          # nonzero exit when any check fails (an exception exits nonzero by itself)
     sys.stdout.flush()
-    os._exit(0)
+    os._exit(code)

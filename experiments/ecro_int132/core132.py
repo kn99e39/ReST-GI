@@ -13,8 +13,17 @@ Measures (identical to model86): s / sigma / e are incident irradiance by incide
 rw = cos(theta) dOmega / kappa (absolute); B / b are outgoing radiance. Bin = iz * 16 + iphi, z = cos(theta) ring floor(4 z),
 phi = atan2(y, x) + pi sector floor(16 phi / 2 pi) in the patch frame (t, b, n).
 
-Spatial deposit (exactly scalar compatible): e_s = sum_k (h_s(x_k) / m_s) rw_k L_k, with node masses m_s = patch-area mean of h_s;
-sum_s m_s e_s = sum_k rw_k L_k = E1 because the hats are a partition of unity.
+Spatial deposit (exactly scalar compatible): e_s = sum_k (h~_s(x_k) / m~_s) rw_k L_k, with the effective hats h~ (raw hats
+renormalised over the patch's active nodes, Chart.set_mass / set_mass_exact) and node masses m~_s = patch-area mean of h~_s;
+sum_s m~_s e_s = sum_k rw_k L_k = E1 because the effective hats are a partition of unity.
+
+Exact chart masses (F1 fix, 2026-12-14): the raw node masses m_s = (1 / A_patch) int_patch h_s dA are integrated exactly over the
+patch's own triangles (fan_cells + fan_integrate: every triangle is clipped to the cells of the tent grid, on which h_s is
+bilinear, and integrated with a degree-5 rule); set_mass_exact applies the unchanged M_MIN active-node rule to them. The Monte
+Carlo path Chart.set_mass is kept for the D01 backend.
+
+Functional source (F1 fix): sigma_rescale implements the hat-weighted area-average source with the scalar contract restored
+exactly: sigma_s = sigma_hat_s * s / sum_t m~_t sigma_hat_t (sigma_hat from an independent dense quadrature, see lr3_132).
 """
 from __future__ import annotations
 
@@ -159,7 +168,8 @@ class Chart:
     """Within-patch geometric chart (owner-approved adapter, 2026-12-14): tangent-frame box projection.
     (u, v) = ((p - c) . t - lo_t) / (hi_t - lo_t), ((p - c) . b - lo_b) / (hi_b - lo_b), with the box of the patch's own geometry.
     Never the pt114a sample-space (a, b). On analytic rectangles this is the rectangle's own (u, v).
-      cen, t, b [N, 3] float64; lo, hi [N, 2] float64; mass [N, S] (patch-area mean of each spatial hat, from area-uniform samples)."""
+      cen, t, b [N, 3] float64; lo, hi [N, 2] float64; mass [N, S] (patch-area mean of each EFFECTIVE spatial hat h~: exact
+      integration over the patch triangles with set_mass_exact, or Monte Carlo over area-uniform samples with set_mass)."""
     cen: np.ndarray
     t: np.ndarray
     b: np.ndarray
@@ -170,7 +180,8 @@ class Chart:
     active: np.ndarray | None = None
 
     def uv(self, pid, p):
-        """pid [M] long, p [M, 3] (numpy or torch, float64 preferred) -> u, v [M] in [0, 1] (clamped; out-of-box counted)."""
+        """pid [M] long, p [M, 3] (numpy or torch, float64 preferred) -> u, v [M]. NOT clamped: a point outside the patch box gets
+        u or v outside [0, 1] (callers count it); the hats clamp (tent() clamps its argument to [0, 1])."""
         tt = torch if torch.is_tensor(p) else np
         cen, t, b, lo, hi = (self._a(x, p) for x in (self.cen, self.t, self.b, self.lo, self.hi))
         d = p - cen[pid]
@@ -208,15 +219,36 @@ class Chart:
         h = self.basis.spatial(torch.as_tensor(u), torch.as_tensor(v)).double().numpy()
         cnt = np.maximum(np.bincount(pid, minlength=n_patches).astype(np.float64), 1)
         raw = np.stack([np.bincount(pid, weights=h[:, s], minlength=n_patches) for s in range(self.basis.S)], 1) / cnt[:, None]
-        act = raw >= m_min
-        none = ~act.any(1)
-        act[none, np.argmax(raw[none], 1)] = True          # degenerate patch: keep its largest node (then h~ == 1 there)
+        act = active_rule(raw, m_min)
         self.active = act
         ht = self._renorm(h, act[pid])
         self.mass = np.stack([np.bincount(pid, weights=ht[:, s], minlength=n_patches) for s in range(self.basis.S)], 1) / cnt[:, None]
         self.raw_mass = raw
         self.m_min = m_min
+        self.mass_mode = 'monte_carlo'
         return self.mass
+
+    def set_mass_exact(self, raw_mass, tilde_mass_fn, m_min=M_MIN):
+        """Exact-mass entry point (F1 fix): raw_mass [N, S] = exact patch-area means of the RAW hats (exact_chart_masses); the
+        active-node rule is the one of set_mass, unchanged (active_rule on the raw masses); the effective masses m~ are
+        tilde_mass_fn(self) evaluated after self.active is set (exact_chart_masses integrates h~ over the patch triangles)."""
+        raw = np.asarray(raw_mass, np.float64)
+        self.active = active_rule(raw, m_min)
+        self.raw_mass = raw
+        self.m_min = m_min
+        self.mass = np.asarray(tilde_mass_fn(self), np.float64)
+        self.mass_mode = 'exact'
+        return self.mass
+
+    def hat_diag(self, pid, u, v):
+        """Raw-hat diagnostics BEFORE renormalisation (F1 fix: computed from the raw hats, so they can be non-zero):
+        leak [M] = sum of raw hats on inactive nodes, fallback [M] bool = (sum of raw hats over active nodes == 0) (h~ is then the
+        uniform average over active nodes, Chart._renorm)."""
+        h = self.basis.spatial(u, v)
+        act = torch.as_tensor(self.active, device=h.device)[pid]
+        leak = (h * (~act).to(h.dtype)).sum(-1)
+        fb = (h * act.to(h.dtype)).sum(-1) == 0
+        return leak, fb
 
     @staticmethod
     def _renorm(h, act):
@@ -245,6 +277,284 @@ class Chart:
             h.update(np.ascontiguousarray(np.asarray(x, np.float64)).tobytes())
         h.update(repr(self.basis).encode())
         return h.hexdigest()
+
+
+def active_rule(raw, m_min=M_MIN):
+    """Active-node rule (Stage A design amendment, 2026-12-14): node s of a patch is active iff its raw mass >= m_min; a patch
+    with no such node keeps its largest node (then h~ == 1 there). raw [N, S] -> bool [N, S]."""
+    raw = np.asarray(raw, np.float64)
+    act = raw >= m_min
+    none = ~act.any(1)
+    act[none, np.argmax(raw[none], 1)] = True
+    return act
+
+
+# ------------------------------------------------------------------------------------------------------------------ exact chart integration
+class deterministic_index:
+    """Context: torch deterministic algorithms ON (warn_only) for the enclosed index_add_ calls (CUDA float atomics otherwise make
+    the per-patch sums order dependent in the last bits, so repeated runs gave different exact masses / sigma), restored after."""
+
+    def __enter__(self):
+        self.prev = torch.are_deterministic_algorithms_enabled()
+        self.prev_warn = torch.is_deterministic_algorithms_warn_only_enabled()
+        torch.use_deterministic_algorithms(True, warn_only=True)
+        return self
+
+    def __exit__(self, *a):
+        torch.use_deterministic_algorithms(self.prev, warn_only=self.prev_warn)
+        return False
+
+
+# Dunavant degree-5, 7-point rule on a triangle (barycentric points, weights summing to 1); exact for polynomials of degree <= 5.
+# The integrands used here are bilinear hats (degree 2) times at most a linear field (degree 3) on each tent cell.
+_S15 = math.sqrt(15.0)
+_DA, _DB = (6.0 - _S15) / 21.0, (6.0 + _S15) / 21.0
+TRI_RULE5_PTS = np.array([[1 / 3, 1 / 3, 1 / 3],
+                          [1 - 2 * _DA, _DA, _DA], [_DA, 1 - 2 * _DA, _DA], [_DA, _DA, 1 - 2 * _DA],
+                          [1 - 2 * _DB, _DB, _DB], [_DB, 1 - 2 * _DB, _DB], [_DB, _DB, 1 - 2 * _DB]], np.float64)
+TRI_RULE5_W = np.array([9 / 40] + [(155 - _S15) / 1200] * 3 + [(155 + _S15) / 1200] * 3, np.float64)
+
+
+@dataclasses.dataclass
+class Fan:
+    """Triangles of the patch surfaces split at the tent-cell lines of a Basis: on every fan triangle the raw hats are a bilinear
+    polynomial of (u, v). uv [Q, 3, 2] float64 chart coordinates of the corners, w [Q] float64 true surface area of the fan
+    triangle, pid [Q] long patch, cell [Q, 2] long tent cell (iu, iv); stats: counts (degenerate / folded / clipped triangles)."""
+    uv: torch.Tensor
+    w: torch.Tensor
+    pid: torch.Tensor
+    cell: torch.Tensor
+    stats: dict
+
+
+def _clip_halfplane(P, n, d):
+    """Sutherland-Hodgman against one half-plane, vectorised. P [M, V, C] polygon vertices (any attributes; the half-plane value d
+    [M, V] is affine in them), n [M] vertex counts -> (P' [M, V + 1, C], n'). Inside: d >= 0. Attributes interpolate linearly."""
+    M, V, Cc = P.shape
+    i = torch.arange(V, device=P.device).view(1, V)
+    valid = i < n.view(-1, 1)
+    nxt = torch.where(i + 1 < n.view(-1, 1), i + 1, torch.zeros_like(i))
+    Pn = torch.gather(P, 1, nxt.unsqueeze(-1).expand(M, V, Cc))
+    dn = torch.gather(d, 1, nxt)
+    cin = (d >= 0) & valid
+    nin = (dn >= 0) & valid
+    cross = valid & (cin != nin)
+    t = torch.where(cross, d / torch.where(cross, d - dn, torch.ones_like(d)), torch.zeros_like(d))
+    X = P + t.unsqueeze(-1) * (Pn - P)
+    cand = torch.stack([P, X], 2).reshape(M, 2 * V, Cc)
+    keep = torch.stack([cin, cross], 2).reshape(M, 2 * V)
+    order = torch.argsort((~keep).to(torch.int8), dim=1, stable=True)[:, :V + 1]
+    P2 = torch.gather(cand, 1, order.unsqueeze(-1).expand(M, V + 1, Cc))
+    return P2, keep.sum(1)
+
+
+def fan_cells(uv_tri, area_tri, pid_tri, basis: Basis, chunk=1 << 18):
+    """Split every patch triangle at the tent-cell lines of `basis` (exact).
+    uv_tri [T, 3, 2] float64 chart coordinates of the triangle corners, area_tri [T] float64 true areas, pid_tri [T] long.
+    Clipping is done in each triangle's barycentric parameter domain against the pull-back of the cell's axis-aligned box
+    (u >= u_i, u <= u_i+1, v >= v_j, v <= v_j+1 are affine half-planes there): identical to clipping the projected triangle in
+    (u, v) with the Jacobian A_tri / A_proj, and still well defined for triangles whose projection has zero area (edge-on to the
+    patch plane; counted). A fan triangle's surface area is 2 A_tri x its barycentric area. Corners outside [0, 1]^2 are counted
+    (the tents clamp there, so a triangle reaching outside is not polynomial on the outer cells; the patch box contains every
+    corner by construction, so the count is expected to be 0)."""
+    uv_tri = torch.as_tensor(uv_tri, dtype=torch.float64)
+    area_tri = torch.as_tensor(area_tri, dtype=torch.float64, device=uv_tri.device)
+    pid_tri = torch.as_tensor(pid_tri, dtype=torch.long, device=uv_tri.device)
+    dev = uv_tri.device
+    T = uv_tri.shape[0]
+    cu, cv = max(basis.su - 1, 1), max(basis.sv - 1, 1)
+    e1 = uv_tri[:, 1] - uv_tri[:, 0]; e2 = uv_tri[:, 2] - uv_tri[:, 0]
+    a_uv = 0.5 * (e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0])
+    stats = {'triangles': int(T), 'zero_area_triangles': int((area_tri <= 0).sum()),
+             'projected_area_abs_lt_1e-14': int((a_uv.abs() < 1e-14).sum()),
+             'folded_triangles(projected_area<0)': int((a_uv < 0).sum()),
+             'corners_outside_unit_box': int(((uv_tri < -1e-12) | (uv_tri > 1 + 1e-12)).any(-1).any(-1).sum()),
+             'cells_u': cu, 'cells_v': cv}
+    # cell index range per triangle (single-cell triangles need no clipping)
+    def crange(x, nc):
+        f = (x * nc).clamp(0, nc - 1e-9)
+        return f.min(1).values.floor().long(), f.max(1).values.floor().long()
+    iu0, iu1 = crange(uv_tri[..., 0], cu) if basis.su > 1 else (torch.zeros(T, dtype=torch.long, device=dev),) * 2
+    iv0, iv1 = crange(uv_tri[..., 1], cv) if basis.sv > 1 else (torch.zeros(T, dtype=torch.long, device=dev),) * 2
+    single = (iu0 == iu1) & (iv0 == iv1)
+    out_uv, out_w, out_pid, out_cell = [], [], [], []
+    s_idx = torch.nonzero(single).view(-1)
+    out_uv.append(uv_tri[s_idx]); out_w.append(area_tri[s_idx]); out_pid.append(pid_tri[s_idx])
+    out_cell.append(torch.stack([iu0[s_idx], iv0[s_idx]], 1))
+    m_idx = torch.nonzero(~single).view(-1)
+    stats['single_cell_triangles'] = int(s_idx.numel()); stats['clipped_triangles'] = int(m_idx.numel())
+    nfan = 0
+    for a in range(0, m_idx.numel(), chunk):
+        ti = m_idx[a:a + chunk]
+        # candidate cells: every cell of the triangle's index box (at most cu * cv)
+        cells = [(i, j) for i in range(cu) for j in range(cv)]
+        ci = torch.tensor([c[0] for c in cells], device=dev); cj = torch.tensor([c[1] for c in cells], device=dev)
+        inbox = ((ci.view(1, -1) >= iu0[ti].view(-1, 1)) & (ci.view(1, -1) <= iu1[ti].view(-1, 1)) &
+                 (cj.view(1, -1) >= iv0[ti].view(-1, 1)) & (cj.view(1, -1) <= iv1[ti].view(-1, 1)))
+        tt, cc = torch.nonzero(inbox, as_tuple=True)
+        tri = ti[tt]; iu = ci[cc]; iv = cj[cc]
+        M = tri.numel()
+        U3 = uv_tri[tri]                                                                   # [M, 3, 2]
+        bary = torch.tensor([[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]], dtype=torch.float64, device=dev)
+        P = torch.cat([bary.view(1, 3, 2).expand(M, 3, 2), U3], 2)                         # attributes (b1, b2, u, v)
+        n = torch.full((M,), 3, dtype=torch.long, device=dev)
+        planes = []
+        if basis.su > 1:
+            planes += [(2, iu.double() / cu, 1.0), (2, (iu + 1).double() / cu, -1.0)]
+        if basis.sv > 1:
+            planes += [(3, iv.double() / cv, 1.0), (3, (iv + 1).double() / cv, -1.0)]
+        for col, val, sgn in planes:
+            d = sgn * (P[..., col] - val.view(-1, 1))
+            P, n = _clip_halfplane(P, n, d)
+        ok = n >= 3
+        P, n, tri, iu, iv = P[ok], n[ok], tri[ok], iu[ok], iv[ok]
+        for k in range(1, P.shape[1] - 1):
+            sel = n > k + 1
+            if not bool(sel.any()):
+                break
+            A0, A1, A2 = P[sel, 0], P[sel, k], P[sel, k + 1]
+            ab = 0.5 * ((A1[:, 0] - A0[:, 0]) * (A2[:, 1] - A0[:, 1]) - (A1[:, 1] - A0[:, 1]) * (A2[:, 0] - A0[:, 0])).abs()
+            out_uv.append(torch.stack([A0[:, 2:], A1[:, 2:], A2[:, 2:]], 1))
+            out_w.append(2.0 * area_tri[tri[sel]] * ab)
+            out_pid.append(pid_tri[tri[sel]]); out_cell.append(torch.stack([iu[sel], iv[sel]], 1))
+            nfan += int(sel.sum())
+    stats['fan_triangles_from_clipping'] = nfan
+    fan = Fan(torch.cat(out_uv), torch.cat(out_w), torch.cat(out_pid), torch.cat(out_cell), stats)
+    stats['fan_triangles'] = int(fan.w.numel())
+    return fan
+
+
+def _subdivide(uv, w, level):
+    """Midpoint 4-split, `level` times: uv [Q, 3, 2], w [Q] -> [Q * 4^level, 3, 2], w / 4^level."""
+    for _ in range(level):
+        a, b, c = uv[:, 0], uv[:, 1], uv[:, 2]
+        ab, bc, ca = 0.5 * (a + b), 0.5 * (b + c), 0.5 * (c + a)
+        uv = torch.stack([torch.stack(t, 1) for t in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))], 1).reshape(-1, 3, 2)
+        w = (w / 4.0).repeat_interleave(4)
+    return uv, w
+
+
+def fan_integrate(fan: Fan, fn, n_patches, level=0, sel=None, chunk=1 << 18):
+    """sum over fan triangles (optionally a boolean / index selection sel) of int fn dA, per patch.
+    fn(pid [M] long, u [M], v [M]) -> [M, k] (torch, float64 preferred); evaluated at the degree-5 rule points of every
+    (sub)triangle (level: midpoint subdivisions, for non-polynomial integrands). -> [n_patches, k] float64 (fan device)."""
+    uv, w, pid = fan.uv, fan.w, fan.pid
+    if sel is not None:
+        uv, w, pid = uv[sel], w[sel], pid[sel]
+    dev = uv.device
+    lam = torch.as_tensor(TRI_RULE5_PTS, device=dev); qw = torch.as_tensor(TRI_RULE5_W, device=dev)
+    out = None
+    nsub = 4 ** level
+    step = max(1, chunk // nsub)
+    pid_np = pid.cpu().numpy()
+    for a in range(0, w.numel(), step):
+        u3, w3 = _subdivide(uv[a:a + step], w[a:a + step], level)
+        p3 = pid[a:a + step].repeat_interleave(nsub)
+        q = torch.einsum('pj,qjc->qpc', lam, u3)                                          # [Q, 7, 2]
+        val = fn(p3.repeat_interleave(7), q[..., 0].reshape(-1), q[..., 1].reshape(-1)).double()
+        val = val.view(u3.shape[0], 7, -1)
+        contrib = torch.einsum('qpk,p,q->qk', val, qw, w3)
+        contrib = contrib.view(-1, nsub, contrib.shape[1]).sum(1).cpu().numpy()           # per fan triangle (deterministic)
+        if out is None:
+            out = np.zeros((n_patches, contrib.shape[1]))
+        pa = pid_np[a:a + step]
+        for k in range(contrib.shape[1]):                                                  # sequential host sums: reproducible
+            out[:, k] += np.bincount(pa, weights=contrib[:, k], minlength=n_patches)
+    if out is None:
+        out = np.zeros((n_patches, 1))
+    return torch.as_tensor(out, device=dev)
+
+
+def mixed_cell_mask(fan: Fan, active, basis: Basis):
+    """Fan triangles whose tent cell has active AND inactive corner nodes (there h~ may be a rational function of (u, v); on all
+    other cells h~ is a polynomial of degree <= 2 and the degree-5 rule is exact). active [N, S] bool."""
+    act = torch.as_tensor(np.asarray(active), device=fan.uv.device)
+    iu, iv = fan.cell[:, 0], fan.cell[:, 1]
+    corners = []
+    for du in ((0, 1) if basis.su > 1 else (0,)):
+        for dv in ((0, 1) if basis.sv > 1 else (0,)):
+            corners.append(act[fan.pid, (iu + du) * basis.sv + (iv + dv)])
+    c = torch.stack(corners, 1)
+    return c.any(1) & ~c.all(1)
+
+
+def exact_chart_masses(chart: Chart, fan: Fan, n_patches, patch_area=None, level=4, m_min=M_MIN):
+    """Exact node masses for `chart` from the fan of its patch triangles (fan_cells with chart.basis), then the active-node rule.
+      raw m_s = (1 / A) int h_s dA  (exact: bilinear on every fan triangle, degree-5 rule);
+      m~_s    = (1 / A) int h~_s dA (exact on cells with all / no active corners; on mixed cells h~ is rational and the rule is
+                applied to `level` midpoint subdivisions; the level vs level + 1 difference is returned as the error bound).
+    A = sum of the fan's triangle areas per patch (compared with patch_area if given). Sets chart.raw_mass / active / mass."""
+    basis = chart.basis
+    S = basis.S
+    A = torch.as_tensor(np.bincount(fan.pid.cpu().numpy(), weights=fan.w.cpu().numpy(), minlength=n_patches), device=fan.w.device)
+    raw = fan_integrate(fan, lambda p, u, v: basis.spatial(u, v), n_patches) / A.clamp(min=1e-300).view(-1, 1)
+    st = {'area_rel_err_vs_patch_area_max': None if patch_area is None else
+          float(np.abs((A.cpu().numpy() - np.asarray(patch_area)) / np.asarray(patch_area)).max()),
+          'raw_sum_minus_1_max_abs': float((raw.sum(1) - 1).abs().max())}
+
+    def tilde(ch):
+        mix = mixed_cell_mask(fan, ch.active, basis)
+        fn = lambda p, u, v: ch.hats(p, u, v)
+        base = fan_integrate(fan, fn, n_patches, sel=~mix)
+        mL = fan_integrate(fan, fn, n_patches, level=level, sel=mix)
+        mL1 = fan_integrate(fan, fn, n_patches, level=level + 1, sel=mix)
+        st.update(mixed_cell_fan_triangles=int(mix.sum()), subdivision_level=level,
+                  tilde_mass_level_diff_max_abs=float(((mL1 - mL) / A.clamp(min=1e-300).view(-1, 1)).abs().max()),
+                  patches_with_mixed_cells=int(torch.unique(fan.pid[mix]).numel()))
+        mt = (base + mL1) / A.clamp(min=1e-300).view(-1, 1)
+        return mt.cpu().numpy()
+    chart.set_mass_exact(raw.cpu().numpy(), tilde, m_min=m_min)
+    st.update(tilde_sum_minus_1_max_abs=float(np.abs(chart.mass.sum(1) - 1).max()),
+              active_nodes=int(chart.active.sum()), inactive_nodes=int((~chart.active).sum()),
+              patches_with_inactive=int((~chart.active).any(1).sum()), m_min=m_min)
+    chart.mass_stats = st
+    return chart.mass, st
+
+
+def tent_interval_mass(n, lo, hi):
+    """Analytic integral of each 1-D tent (n nodes) over [lo, hi] subset of [0, 1] (uniform measure): float64 [n] (numpy)."""
+    if n == 1:
+        return np.array([hi - lo])
+    nodes = np.arange(n) / (n - 1)
+    h = 1.0 / (n - 1)
+    out = np.zeros(n)
+    for i, c in enumerate(nodes):
+        for a, b in ((c - h, c), (c, c + h)):          # rising / falling half
+            x0, x1 = max(a, lo, 0.0), min(b, hi, 1.0)
+            if x1 <= x0:
+                continue
+            f = (lambda x: (x - a) ** 2 / (2 * h)) if b == c else (lambda x: -(b - x) ** 2 / (2 * h))
+            out[i] += f(x1) - f(x0)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------ functional source
+def sigma_rescale(sig_hat, s, mass):
+    """Scalar-contract rescale of a hat-weighted average source estimate (F1 fix, plan 4.1):
+      sigma_s = sigma_hat_s * s / (sum_t m~_t sigma_hat_t)  per (patch, bin, channel),
+    so sum_s m~_s sigma_s == s up to rounding for every cell with a non-zero denominator. Cells with denominator 0 but s > 0
+    (quadrature saw no light where the native points did) fall back to the broadcast sigma_s = s (counted, with their share of
+    s); cells with s == 0 get sigma = 0 (cells whose sigma_hat > 0 there are counted).
+    sig_hat [N, S, NB, 3], s [N, NB, 3], mass [N, S] (float64 torch) -> (sigma [N, S, NB, 3] float64, stats)."""
+    den = torch.einsum('ns,nsmc->nmc', mass, sig_hat)
+    pos_s = s > 0
+    good = den > 0
+    fb = pos_s & ~good
+    ratio = torch.where(good, s / torch.where(good, den, torch.ones_like(den)), torch.zeros_like(den))
+    sigma = sig_hat * ratio.unsqueeze(1)
+    sigma = torch.where(fb.unsqueeze(1), s.unsqueeze(1).expand_as(sigma), sigma)
+    zero_s_hat_pos = (~pos_s) & (sig_hat > 0).any(1)
+    st = {'cells': int(s.numel()), 'cells_s_pos': int(pos_s.sum()),
+          'fallback_broadcast_cells': int(fb.sum()),
+          'fallback_share_of_s': float(s[fb].sum() / s.sum().clamp(min=1e-300)),
+          's_zero_cells_with_sigma_hat_pos': int(zero_s_hat_pos.sum()),
+          # scalar mass of the quadrature estimate that the exact contract forces to 0 (light seen by the dense quadrature in cells
+          # where the native s is 0): share of sum_cells sum_t m~_t sigma_hat_t
+          'sigma_hat_scalar_share_in_s_zero_cells': float(den[~pos_s].sum() / den.sum().clamp(min=1e-300)),
+          'sigma_hat_scalar_in_s_zero_cells_over_sum_s': float(den[~pos_s].sum() / s.sum().clamp(min=1e-300)),
+          'ratio_s_over_den_q': {f'q{q:g}': float(torch.quantile(ratio[good & pos_s][:1 << 24].float(), q))
+                                 for q in (0.01, 0.5, 0.99)} if bool((good & pos_s).any()) else {}}
+    return sigma, st
 
 
 # ------------------------------------------------------------------------------------------------------------------ relation records

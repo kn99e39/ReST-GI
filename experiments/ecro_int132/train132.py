@@ -33,8 +33,8 @@ i.e. the scalar control optimises the native objective with the native gradient.
 dev-term gradient is identically zero. Consistency of the h2 term: for x area-uniform on the patch and w uniform in the bin,
 E[h_s - m_s] = 0 and E[phi~_r] = sum_a mu_a phi_a = 1, so the bin mean of D is 0 for every parameter value; the conditional mean of
 val given (x, w) minus f2 is therefore the minimiser, consistent with the bin-mean OWN term. Two finite-sample qualifications (not
-hidden by the identity): the node masses are estimated from area-uniform chart samples (core132.Chart.set_mass), so E[h_s - m_s]
-equals the mass-estimation error rather than 0; and when the item's f2 is an estimate independent of the sidecar samples,
+hidden by the identity): the node masses are exact on LR3 and D01 since wave 3 (core132.exact_chart_masses / analytic rectangle
+masses), so E[h~_s - m~_s] = 0 up to float rounding; the probe points of the sidecar are area-uniform samples (Monte Carlo); and when the item's f2 is an estimate independent of the sidecar samples,
 E[T | bin] = E[val | bin] - f2 is that estimate's error, which the h2 deviation can partly fit only through the empirical
 non-uniformity of the samples inside a bin (sidecar_check reports val cell means vs f2). The scalar arm evaluates the same term
 (D == 0) so that the control runs the identical code path and cost.
@@ -56,17 +56,40 @@ frozen)"; implementation train118c `dead = pt < 0.05`, dead_run reset on any liv
 collapse label (final validation whole rel L1 >= 0.99) and the WL127 continuation-gate clauses (gate127_clauses) are reported, not
 used as stops.
 
+Per-item relation bundles (cfg relation 'per-item'; D01 mixed scene, Stage D arm D3). Every D01 item (d01_132.make_item) holds
+one dielectric placement; its relation (domain-terminated rays change hit / dbin / hr / hs / ga) and its GeoState hit / dbin /
+rw_ray (consumed by the model86 message rounds through ECROH2.factors / form_factors_rays) are the item's own, while the 576 room
+patches, chart masses, active nodes and material rows are shared. The item's npz 'meta' json records relation {path (relative to
+the dataset root, i.e. the parent of the split directory, or absolute), digest}. BundleSet:
+  * startup scan (no RNG use): every referenced file is opened memory-mapped, its stored digest and its content digest (relation_digest
+    over all tensors, recomputed) must equal the item's record, and the carrier invariants N, K, kappa, basis, mass, active, mat_rows,
+    geo (cen / nrm / tan / area / mat) and the presence of rw_ray / functional records must agree bitwise across all bundles (refused
+    otherwise, before training starts); tail-target key and K_star of every item are read (mixed K_star refused). Refusals raise
+    AssertionError explicitly (kept under python -O);
+  * load_relation (content digest re-verified) into a CPU LRU (default 64 bundles), copied to the device on use into a device LRU
+    (default 8 bundles); the Loader warms the CPU cache with the next item's bundle in its background thread (no RNG use);
+  * provenance: relation id 'per-item:<sha256 of the sorted digest list>' replaces the single digest in checkpoints / resume /
+    model_meta / training.json; the digest -> file map is recorded in training.json, model_meta.json, the checkpoint provenance and
+    data_manifest.json (whose file list also holds every bundle file's raw sha256).
+The single-relation path (--relation REL.pt or the native geometry.npz relation) executes the same statements as before.
+D01 targets: the item format is train114c's (s, f2, fh, fhF, optional halves f2b / fhb / fhFb, averaged) + the IFACE132 sidecar; D01
+fh = probe events 3..5 (depth D6), fhF = events 3..K*-1 with K_star = 96 recorded per item (depth F) - the same full-depth convention
+as the WL114A LR3 data (K_star 96). D01 training uses depth F (tail target fhF), the train114c VDEN recipe (lr 1e-3, g 0.5) and the
+unchanged OWN loss (loss114c) + the pointwise deviation term; native arm not applicable (per-ray rw layout).
+
 Determinism: default as train114c (cuDNN / CUDA defaults). --deterministic sets torch.use_deterministic_algorithms(True) (and
 CUBLAS_WORKSPACE_CONFIG at import): resumed == continuous bit for bit (selftest 'resume'); about 15 % slower at N 1,500.
 
 CLI:
-  python train132.py train --data ROOT --out OUT --arm h2|scalar|native [--relation REL.pt] [--depth F] [--seed 10202]
+  python train132.py train --data ROOT --out OUT --arm h2|scalar|native [--relation REL.pt|per-item] [--depth F] [--seed 10202]
                      [--recipe VDEN] [--steps 24000] [--horizon H] [--val-every 1000] [--ckpt-every 2000] [--stop-dead 1000]
                      [--deterministic] [--mem-gb 12] [--sidecar-root DIR] [--train-items SPEC] [--val-items SPEC]
-  python train132.py eval --ckpt PATH --data ROOT [--split val] [--relation REL.pt] [--arm A] [--out JSON]
+                     [--rel-cache-dev 8] [--rel-cache-cpu 64]
+  python train132.py eval --ckpt PATH --data ROOT [--split val] [--relation REL.pt|per-item] [--arm A] [--out JSON]
+                     (a per-item checkpoint evaluates per-item when --relation is omitted)
   python train132.py compare --a EVAL_A.json --b EVAL_B.json [--out JSON]  (paired per-item h2 vs scalar-control comparison)
   python train132.py relation-from-native --data ROOT --out REL.pt          (scalar-only relation file from geometry.npz)
-  python train132.py --selftest [--selftest-parts identity,relation,resume,real,memory|memory_small]
+  python train132.py --selftest [--selftest-parts identity,relation,resume,real,memory|memory_small,peritem]
                      -> results/int132/dev/train132_selftest.json (train132_selftest.py)
 """
 from __future__ import annotations
@@ -78,7 +101,9 @@ import json
 import math
 import os
 import sys
+import threading
 import time
+from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -141,8 +166,9 @@ def code_manifest():
     return out
 
 
-def data_manifest(files, cache_path=None):
-    """Raw-byte sha256 of every data file (items, sidecars, relation, geometry). Cache keyed by (size, mtime_ns)."""
+def data_manifest(files, cache_path=None, extra=None):
+    """Raw-byte sha256 of every data file (items, sidecars, relation, geometry). Cache keyed by (size, mtime_ns).
+    extra: additional JSON fields stored in the manifest (per-item relation bundles); not part of the digest."""
     cache = {}
     if cache_path is not None and Path(cache_path).exists():
         cache = {e['path']: e for e in json.loads(Path(cache_path).read_text(encoding='utf-8'))['files']}
@@ -155,6 +181,8 @@ def data_manifest(files, cache_path=None):
         rows.append(e)
     digest = hashlib.sha256(json.dumps([(Path(e['path']).name, e['size'], e['sha256']) for e in rows]).encode()).hexdigest()
     man = {'digest': digest, 'files': rows}
+    if extra:
+        man.update(extra)
     if cache_path is not None:
         tmp = Path(str(cache_path) + '.tmp'); tmp.write_text(json.dumps(man, indent=1), encoding='utf-8', newline='\n'); os.replace(tmp, cache_path)
     return man
@@ -317,6 +345,152 @@ def load_relation(path, dev='cpu'):
     return _bundle_from_dict(d, dev, path)
 
 
+def bundle_to(B, dev):
+    """Copy of a Bundle on dev (Relation.to keeps the provenance; GeoT re-viewed on the moved hit / dbin; rw_ray kept when present).
+    Values equal load_relation(path, dev) bitwise (the same dtype conversions, then a device copy)."""
+    dev = torch.device(dev)
+    rel = B.rel.to(dev)
+    g = B.gs
+    f = (lambda x: None if x is None else x.to(dev))
+    gs = GeoT(g.N, rel.K, f(g.cen), f(g.nrm), f(g.tan), f(g.area), f(g.mat), rel.hit, rel.dbin,
+              f(g.rw_ray) if hasattr(g, 'rw_ray') else None)
+    return Bundle(rel, gs, f(B.mass), f(B.rows), B.basis, B.meta, B.digest, B.path, f(B.active))
+
+
+PERITEM = 'per-item'
+INVARIANT_GEO = ('cen', 'nrm', 'tan', 'area', 'mat')
+
+
+def _req(cond, msg):
+    """Refusal that survives python -O (raises AssertionError explicitly)."""
+    if not cond:
+        raise AssertionError(msg)
+
+
+def _invariants(d):
+    """Carrier invariants of a relation dict (shared by all per-item bundles): N, K, kappa, basis, mass, active, mat_rows, geo, rw_ray
+    presence, functional-record presence."""
+    c = lambda x: None if x is None else x.detach().clone()
+    return {'N': int(d['N']), 'K': int(d['K']), 'kappa': int(d['kappa']), 'basis': [int(x) for x in d['basis']], 'mass': c(d['mass']),
+            'active': c(d.get('active')), 'mat_rows': c(d.get('mat_rows')), 'geo': {k: c(d['geo'][k]) for k in INVARIANT_GEO},
+            'rw_ray': d.get('rw_ray') is not None, 'functional': d.get('hr') is not None}
+
+
+def _inv_diff(a, b):
+    def same(x, y):
+        if torch.is_tensor(x) or torch.is_tensor(y):
+            return (torch.is_tensor(x) and torch.is_tensor(y) and x.shape == y.shape and x.dtype == y.dtype and bool(torch.equal(x, y)))
+        return x == y
+    out = [k for k in a if k != 'geo' and not same(a[k], b[k])]
+    out += ['geo.' + k for k in INVARIANT_GEO if not same(a['geo'][k], b['geo'][k])]
+    return out
+
+
+class BundleSet:
+    """Per-item relation bundles (cfg relation 'per-item'). See the module docstring. get(item) -> device Bundle; warm(item) loads
+    the item's bundle into the CPU cache (Loader background thread); digest = 'per-item:<sha256 of the sorted digest list>'.
+    No RNG is used anywhere (file reads and copies only)."""
+
+    def __init__(self, items, dev, dev_cache=8, cpu_cache=64):
+        self.dev = torch.device(dev)
+        self.n_dev, self.n_cpu = max(1, int(dev_cache)), max(1, int(cpu_cache))
+        self.key, self.path, self.aliases, self.count = {}, {}, {}, {}
+        tails, kst = set(), set()
+        for it in items:
+            h = it.header()
+            _req(h['tail_present'], f'{it.path}: tail target {h["tail_key"]} (or its second half) missing')
+            _req(h['meta_kstar'] is None or h['K_star'] is None or int(h['meta_kstar']) == h['K_star'],
+                 f'{it.path}: meta kstar {h["meta_kstar"]} != K_star {h["K_star"]}')
+            tails.add(h['tail_key']); kst.add(h['K_star'])
+            rp, dg = it.relation_ref(h)
+            self.key[str(it.path)] = dg
+            self.count[dg] = self.count.get(dg, 0) + 1
+            if dg not in self.path:
+                self.path[dg] = rp
+            elif rp.resolve() != self.path[dg].resolve():
+                self.aliases.setdefault(dg, set()).add(str(rp))
+        _req(self.path, 'per-item relation: no items')
+        _req(len(kst) == 1, f'per-item relation: mixed K_star across items {sorted(map(str, kst))} (one tail estimand per run)')
+        self.targets = {'tail_key': sorted(tails), 'K_star': sorted(kst, key=str)}
+        self.ref = None
+        self.scan_s = 0.0
+        for dg, rp in self.path.items():             # startup scan (memory-mapped): stored + content digest, carrier invariants
+            t0 = time.perf_counter()
+            h = torch.load(rp, map_location='cpu', weights_only=True, mmap=True)
+            _req(h.get('format') == REL_FORMAT, f'{rp}: format {h.get("format")}')
+            _req(h['digest'] == dg, f'per-item relation: {rp} stores digest {h["digest"]}, the item records {dg}')
+            cd = relation_digest(h)                  # content verified before training starts (not only at the first get)
+            _req(cd == dg, f'per-item relation: {rp} content digest {cd} != stored / item record {dg} (tensors changed)')
+            inv = _invariants(h)
+            if self.ref is None:
+                self.ref, self.ref_digest = inv, dg
+            else:
+                diff = _inv_diff(self.ref, inv)
+                _req(not diff, f'per-item relation bundles disagree in {diff}: {self.path[self.ref_digest]} vs {rp}')
+            del h
+            self.scan_s += time.perf_counter() - t0
+        self.digests = list(self.path)               # first-appearance order
+        self.digest = PERITEM + ':' + hashlib.sha256(json.dumps(sorted(self.digests)).encode()).hexdigest()
+        self._cpu, self._dev = OrderedDict(), OrderedDict()
+        self._lock = threading.Lock()
+        self.stats = dict(cpu_loads=0, cpu_hits=0, cpu_evictions=0, dev_copies=0, dev_hits=0, dev_evictions=0, cpu_load_s=0.0, h2d_s=0.0)
+        r = self.cpu(self.ref_digest)
+        self.rows = None if r.rows is None else r.rows.to(self.dev)
+        self.basis = r.basis
+        self.N = r.gs.N
+
+    def digest_of(self, item):
+        return self.key[str(item.path)]
+
+    def cpu(self, dg):
+        """CPU Bundle (LRU); a miss runs load_relation (content digest verified) and re-checks the invariants."""
+        with self._lock:
+            if dg in self._cpu:
+                self._cpu.move_to_end(dg); self.stats['cpu_hits'] += 1
+                return self._cpu[dg]
+            t0 = time.perf_counter()
+            d = torch.load(self.path[dg], map_location='cpu', weights_only=True)
+            B = _bundle_from_dict(d, 'cpu', self.path[dg])
+            _req(B.digest == dg, f'per-item relation: {self.path[dg]} content digest {B.digest} != item record {dg}')
+            diff = _inv_diff(self.ref, _invariants(d))
+            _req(not diff, f'per-item relation bundle changed since the scan ({diff}): {self.path[dg]}')
+            del d
+            self._cpu[dg] = B
+            self.stats['cpu_loads'] += 1; self.stats['cpu_load_s'] += time.perf_counter() - t0
+            while len(self._cpu) > self.n_cpu:
+                self._cpu.popitem(last=False); self.stats['cpu_evictions'] += 1
+            return B
+
+    def warm(self, item):
+        self.cpu(self.digest_of(item))
+
+    def get(self, item):
+        """Device Bundle of the item (device LRU over CPU LRU over disk)."""
+        dg = self.digest_of(item)
+        if dg in self._dev:
+            self._dev.move_to_end(dg); self.stats['dev_hits'] += 1
+            return self._dev[dg]
+        cb = self.cpu(dg)
+        t0 = time.perf_counter()
+        B = bundle_to(cb, self.dev)
+        self.stats['dev_copies'] += 1; self.stats['h2d_s'] += time.perf_counter() - t0
+        self._dev[dg] = B
+        while len(self._dev) > self.n_dev:
+            self._dev.popitem(last=False); self.stats['dev_evictions'] += 1
+        return B
+
+    def files(self):
+        return [self.path[dg] for dg in self.digests]
+
+    def manifest(self):
+        return {'relation_mode': PERITEM, 'relation_set_digest': self.digest, 'n_bundles': len(self.digests),
+                'bundles': {dg: {'path': str(self.path[dg]), 'items': self.count[dg],
+                                 'aliases': sorted(self.aliases.get(dg, ()))} for dg in self.digests},
+                'invariants_checked': ['N', 'K', 'kappa', 'basis', 'mass', 'active', 'mat_rows', 'geo.' + '/'.join(INVARIANT_GEO),
+                                       'rw_ray presence', 'functional records presence'],
+                'targets': self.targets, 'cache': {'dev': self.n_dev, 'cpu': self.n_cpu}}
+
+
 def native_relation_dict(root, scene='lr3'):
     """Scalar-only relation dict from a native data root (geometry.npz: stored native relation, rows; train102.geostate inputs)
     with the shared model86 jitter weights. Basis (1, 1, 1, 1): no hr / hs / ga (the scalar flight does not read them)."""
@@ -365,6 +539,28 @@ class Item:
                     d['sigma'] = w['sigma']
                 d['sidecar_meta'] = str(w['meta']) if 'meta' in w.files else ''
         return d
+
+    def header(self):
+        """Item metadata without the tables (npz members are read lazily): tail key of the depth, its presence (and of its second
+        half when f2b exists), K_star and the relation record {path, digest} of the 'meta' json (d01_132.make_item) or None."""
+        gk = 'fh' if self.depth == 'D6' else 'fhF'
+        with np.load(self.path) as z:
+            files = set(z.files)
+            ks = int(z['K_star']) if 'K_star' in files else None
+            meta = json.loads(str(z['meta'])) if 'meta' in files else {}
+        halves = 'f2b' in files
+        return {'tail_key': gk, 'tail_present': gk in files and (not halves or gk + 'b' in files), 'halves': halves, 'K_star': ks,
+                'meta_kstar': meta.get('kstar'), 'relation': meta.get('relation')}
+
+    def relation_ref(self, header=None):
+        """(absolute path, digest) of the item's own relation bundle. A relative path is relative to the dataset root (parent of
+        the split directory; d01_132.make_item writes 'relations/relation132_d01_<fx>_<gkey>.pt', possibly with '\\')."""
+        r = (header or self.header())['relation']
+        _req(r and r.get('path') and r.get('digest'), f'per-item relation: {self.path} has no meta relation record')
+        rp = Path(str(r['path']).replace('\\', '/'))
+        if not rp.is_absolute():
+            rp = self.path.parent.parent / rp
+        return rp, str(r['digest'])
 
 
 def to_device(d, dev):
@@ -432,16 +628,21 @@ def check_sidecar(batch, mass, N, S):
 
 
 class Loader:
-    """Lazy item loader with a one-item background prefetch (no RNG use; identical values to synchronous loading)."""
+    """Lazy item loader with a one-item background prefetch (no RNG use; identical values to synchronous loading). bundles: a
+    BundleSet whose CPU cache is warmed with the item's relation bundle in the same background task (per-item mode)."""
 
-    def __init__(self, items, need_sigma, need_points=True, cache=False):
+    def __init__(self, items, need_sigma, need_points=True, cache=False, bundles=None):
         self.items, self.need_sigma, self.need_points = items, need_sigma, need_points
         self.pool = ThreadPoolExecutor(1)
         self.fut = {}
         self.cache = {} if cache else None
+        self.bundles = bundles
 
     def _load(self, i):
-        return self.items[i].load(self.need_sigma, self.need_points)
+        d = self.items[i].load(self.need_sigma, self.need_points)
+        if self.bundles is not None:
+            self.bundles.warm(self.items[i])
+        return d
 
     def prefetch(self, i):
         if i is None or i in self.fut or (self.cache is not None and i in self.cache):
@@ -731,21 +932,33 @@ def module_grad_norms(model):
 @torch.no_grad()
 def eval_items(model, arm, B, items, gfloor, dev, keep_samples=False, loader=None):
     """Held-out metrics (train102.evaluate definitions + rel L2, prediction / target, OWN terms, zero-output baselines and the
-    pointwise deviation error). Per-item rows are kept for paired comparisons (compare_arms)."""
+    pointwise deviation error). Per-item rows are kept for paired comparisons (compare_arms). B: one Bundle (factors computed once)
+    or a BundleSet (per-item mode: each item's own bundle; factors recomputed whenever the bundle changes; rows carry
+    relation_digest)."""
     need_sigma = needs_sigma(arm, getattr(model, 'basis', None))
+    per = isinstance(B, BundleSet)
     E = np.zeros(3); T1 = np.zeros(3); SQ = np.zeros(3); T2 = np.zeros(3); P = np.zeros(3)
     own, own0 = [], []
     dacc = dict(sse_w=0.0, sst_w=0.0, sse_raw=0.0, sst_raw=0.0, spp_w=0.0, n=0)
     per_item, samples = [], []
-    f = model.factors(B.gs)                                 # geometry-only: once per evaluation
+    if per:
+        BS, f, cur = B, None, None
+    else:
+        f = model.factors(B.gs)                             # geometry-only: once per evaluation
     for i, it in enumerate(items):
         d = loader.get(i) if loader is not None else it.load(need_sigma, needs_points(arm))
         if loader is not None and i + 1 < len(items):
             loader.prefetch(i + 1)
         batch = to_device(d, dev)
+        if per:
+            B = BS.get(it)
+            if B.digest != cur:                             # the item's own geometry state (hit / dbin / rw_ray)
+                f, cur = model.factors(B.gs), B.digest
         fw = forward(model, arm, B, batch, gfloor, ckpt=False, keep_samples=keep_samples, f=f)
         a, b, t2, th = fw['a'], fw['b'], batch['f2'], batch['fh']
         row = {'item': d.get('name')}
+        if per:
+            row['relation_digest'] = B.digest
         for k, (p, t) in enumerate([(a + b, t2 + th), (a, t2), (b, th)]):
             e1 = float((p - t).abs().double().sum()); tt = float(t.double().sum())
             e2 = float(((p - t) ** 2).double().sum()); t2s = float((t ** 2).double().sum()); ps = float(p.double().sum())
@@ -789,6 +1002,13 @@ def compare_arms(ev_a, ev_b, n_boot=2000, seed=13201):
     ia = {r['item']: r for r in ev_a['per_item']}; ib = {r['item']: r for r in ev_b['per_item']}
     common = sorted(set(ia) & set(ib))
     out = {'items': len(common)}
+    # run-level relation ids (descriptive, not a refusal: e.g. native vs functional evaluations use different relations by design)
+    out['relation_digest_a'], out['relation_digest_b'] = ev_a.get('relation_digest'), ev_b.get('relation_digest')
+    out['relation_digest_equal'] = out['relation_digest_a'] == out['relation_digest_b']
+    if any('relation_digest' in ia[k] or 'relation_digest' in ib[k] for k in common):
+        bad = [k for k in common if ia[k].get('relation_digest') != ib[k].get('relation_digest')]
+        assert not bad, f'compare: paired items evaluated with different relation bundles: {bad[:5]}'
+        out['relation_digest_pairs_equal'] = True
     g = np.random.default_rng(seed)
     idx = g.integers(0, len(common), (n_boot, len(common))) if common else None
     keys = [(c, m) for c in ('whole', 'single', 'global') for m in ('rel_l1', 'rel_l2')]
@@ -833,9 +1053,9 @@ def load_model_for_eval(state, arm, basis=None):
 
 
 def evaluate_checkpoint(ckpt, data, split='val', relation=None, arm=None, depth=None, gfloor=None, sidecar_root=None, out=None,
-                        dev=None, keep_samples=False, max_items=None):
+                        dev=None, keep_samples=False, max_items=None, rel_cache_dev=8, rel_cache_cpu=64):
     """Held-out metrics of a checkpoint (train132 ckpt_*.pt / model.pt + model_meta.json, or a historical native model.pt with
-    arm / depth given)."""
+    arm / depth given). relation 'per-item' (or None for a checkpoint trained per-item): each item's own bundle (BundleSet)."""
     dev = torch.device(dev or ('cuda' if torch.cuda.is_available() else 'cpu'))
     obj = torch.load(ckpt, map_location='cpu', weights_only=False)
     cfg = {}
@@ -849,14 +1069,43 @@ def evaluate_checkpoint(ckpt, data, split='val', relation=None, arm=None, depth=
     arm = arm or cfg.get('arm'); depth = depth or cfg.get('depth', 'F')
     gfloor = gfloor if gfloor is not None else RECIPES[cfg.get('recipe', 'VDEN')]['gfloor']
     basis = C.Basis(*cfg['basis']) if cfg.get('basis') else None
-    B = load_relation(relation, dev) if relation else _bundle_from_dict(native_relation_dict(data), dev)
-    model, flags = load_model_for_eval(state, arm, basis)
+    per = relation == PERITEM or (relation is None and cfg.get('relation') == PERITEM)
+    flags = {}
+    mp = Path(ckpt).with_name('model_meta.json')
+    mmeta = json.loads(mp.read_text(encoding='utf-8')) if mp.exists() else {}
+    trained_rel = (obj.get('relation_digest') if isinstance(obj, dict) and 'cfg' in obj else None) or mmeta.get('relation_digest')
+    if per:
+        _req(arm != 'native', 'per-item relations: native arm not applicable (per-ray layouts; model86 shared jitter only)')
+    elif cfg.get('relation') == PERITEM:
+        # a per-item-trained checkpoint evaluated with one relation for every item: allowed, flagged (rows carry no per-item digest)
+        flags['single_relation_for_peritem_checkpoint'] = True
+        print('WARNING: checkpoint was trained with per-item relations; evaluating with one relation for every item', flush=True)
+    if not per and relation is None and cfg.get('relation'):
+        # pre-existing behaviour kept (no auto-load): the native geometry.npz relation replaces the training relation file
+        flags['relation_fallback_native_geometry'] = True
+        print(f'WARNING: no --relation given; using the native geometry.npz relation, not the training relation {cfg["relation"]}', flush=True)
+    if per:
+        items = [Item(p, depth, sidecar_root) for p in list_items(data, split)][:max_items]
+        B = BundleSet(items, dev, rel_cache_dev, rel_cache_cpu)
+    else:
+        B = load_relation(relation, dev) if relation else _bundle_from_dict(native_relation_dict(data), dev)
+    model, mflags = load_model_for_eval(state, arm, basis)
+    flags.update(mflags)
+    if trained_rel is not None:
+        flags['training_relation_digest'] = trained_rel
+        if per:
+            tb = set(mmeta.get('relation_bundles', {}).get('bundles', {}))
+            if tb:
+                flags['per_item_bundles_not_in_training'] = sorted(set(B.digests) - tb)
+        else:
+            flags['relation_differs_from_training'] = B.digest != trained_rel
     model = model.to(dev).eval()
     if B.rows is not None:
         flags['rows_equal_checkpoint'] = bool(torch.equal(native_of(model).mat_states.cpu(), B.rows.cpu()))
         set_rows(model, B.rows)
-    items = [Item(p, depth, sidecar_root) for p in list_items(data, split)][:max_items]
-    loader = Loader(items, needs_sigma(arm, getattr(model, 'basis', None)), needs_points(arm))
+    if not per:
+        items = [Item(p, depth, sidecar_root) for p in list_items(data, split)][:max_items]
+    loader = Loader(items, needs_sigma(arm, getattr(model, 'basis', None)), needs_points(arm), bundles=B if per else None)
     try:
         res = eval_items(model, arm, B, items, gfloor, dev, keep_samples, loader)
     finally:
@@ -864,6 +1113,8 @@ def evaluate_checkpoint(ckpt, data, split='val', relation=None, arm=None, depth=
     res.update(ckpt=str(ckpt), ckpt_sha256=sha256_bytes_file(ckpt), param_sha256=C.sha256_state_dict(model.state_dict()),
                arm=arm, depth=depth, gfloor=gfloor, split=split, relation_digest=B.digest, flags=flags,
                items=[it.path.name for it in items], sidecars=[str(it.sidecar) if it.sidecar else None for it in items])
+    if per:
+        res.update(relation_bundles=B.manifest(), relation_cache_stats=dict(B.stats))
     if out:
         samples = res.pop('_samples', None)
         atomic_json(res, out)
@@ -904,7 +1155,7 @@ def default_cfg(**kw):
     cfg = dict(data=None, out=None, arm='h2', relation=None, depth='F', seed=10202, recipe='VDEN', steps=TR['steps'], horizon=None,
                val_every=1000, ckpt_every=2000, stop_dead=DEAD_STEPS, val_items=None, train_items=None, sidecar_root=None,
                dev='cuda' if torch.cuda.is_available() else 'cpu', ckpt=True, deterministic=False, stop_at=0, cache_items=False,
-               basis=None, manifest=True, log_dense=LOG_DENSE, log_every=LOG_EVERY, mem_gb=None)
+               basis=None, manifest=True, log_dense=LOG_DENSE, log_every=LOG_EVERY, mem_gb=None, rel_cache_dev=8, rel_cache_cpu=64)
     cfg.update(kw)
     return cfg
 
@@ -916,6 +1167,13 @@ def _slice(lst, spec):
         return lst[:spec]
     lo, hi = (int(x) if x else None for x in str(spec).split(':'))
     return lst[lo:hi]
+
+
+def _revisions(rel_id, man, BS):
+    r = {'relation': rel_id, 'data_manifest': man['digest']}
+    if BS is not None:
+        r['relation_bundles'] = sorted(BS.digests)
+    return r
 
 
 def train(cfg):
@@ -937,12 +1195,18 @@ def train(cfg):
     # --- train114c order: seeds, geometry, items, model, Adam, item-order rng ---
     torch.manual_seed(int(cfg['seed'])); np.random.seed(int(cfg['seed']))
     root = Path(cfg['data'])
-    B = load_relation(cfg['relation'], dev) if cfg['relation'] else _bundle_from_dict(native_relation_dict(root), dev)
-    if arm == 'native':
-        assert B.rel.K == M86.K and not hasattr(B.gs, 'rw_ray'), 'native arm needs a shared-jitter model86 relation'
+    per_item = cfg['relation'] == PERITEM
+    if per_item:
+        _req(arm != 'native', 'per-item relations: native arm not applicable (per-ray layouts; model86 shared jitter only)')
+    else:
+        B = load_relation(cfg['relation'], dev) if cfg['relation'] else _bundle_from_dict(native_relation_dict(root), dev)
+        if arm == 'native':
+            assert B.rel.K == M86.K and not hasattr(B.gs, 'rw_ray'), 'native arm needs a shared-jitter model86 relation'
     tfiles = _slice(list_items(root, 'train'), cfg['train_items']); vfiles = _slice(list_items(root, 'val'), cfg['val_items'])
     train_items = [Item(p, cfg['depth'], cfg['sidecar_root']) for p in tfiles]
     val_items = [Item(p, cfg['depth'], cfg['sidecar_root']) for p in vfiles]
+    BS = BundleSet(train_items + val_items, dev, cfg['rel_cache_dev'], cfg['rel_cache_cpu']) if per_item else None   # no RNG use
+    rel_id = BS.digest if per_item else B.digest
     if needs_sigma(arm, basis):
         miss = [it.path.name for it in train_items + val_items if it.sidecar is None]
         assert not miss, f'{arm} arm (S > 1): missing sidecars {miss[:5]}'
@@ -952,7 +1216,7 @@ def train(cfg):
         has = [it.sidecar is not None for it in train_items + val_items]
         assert all(has) or not any(has), 'scalar arm: sidecars present for some items only'
     model = build_model(arm, basis).to(dev)
-    set_rows(model, B.rows)
+    set_rows(model, BS.rows if per_item else B.rows)
     count = sum(p.numel() for p in model.parameters())
     init_sha = C.sha256_state_dict(model.state_dict())
     native_init_sha_114c = sha_state_114c(native_of(model).state_dict())
@@ -963,8 +1227,12 @@ def train(cfg):
     # --- provenance (no RNG use) ---
     code = code_manifest()
     dfiles = [it.path for it in train_items + val_items] + [it.sidecar for it in train_items + val_items if it.sidecar is not None]
-    dfiles += [Path(cfg['relation'])] if cfg['relation'] else [root / 'geometry.npz']
-    man = data_manifest(dfiles, out / 'data_manifest.json') if cfg['manifest'] else {'digest': None, 'files': []}
+    if per_item:
+        dfiles += BS.files()
+    else:
+        dfiles += [Path(cfg['relation'])] if cfg['relation'] else [root / 'geometry.npz']
+    man = (data_manifest(dfiles, out / 'data_manifest.json', BS.manifest() if per_item else None) if cfg['manifest']
+           else {'digest': None, 'files': []})
     rkey = ('arm', 'depth', 'seed', 'recipe', 'steps', 'horizon', 'basis', 'train_items', 'val_items', 'stop_dead', 'val_every', 'ckpt_every')
     pre = {}
     nat = native_of(model)
@@ -979,7 +1247,7 @@ def train(cfg):
         st = torch.load(ckpts[-1], map_location=dev, weights_only=False)
         assert st['init_sha'] == init_sha, 'resume: initial parameters differ'
         assert {k: st['cfg'][k] for k in rkey} == {k: cfg[k] for k in rkey}, 'resume: run configuration differs'
-        assert st['relation_digest'] == B.digest, 'resume: relation differs'
+        assert st['relation_digest'] == rel_id, 'resume: relation differs'
         assert st['data_digest'] == man['digest'], 'resume: data manifest differs'
         model.load_state_dict(st['model']); opt.load_state_dict(st['opt']); rng.bit_generator.state = st['rng']; order = list(st['order'])
         start, n_lines, vhist, t_prev, log500 = st['step'], st['n_lines'], st['vhist'], st['elapsed'], st['log500']
@@ -1002,15 +1270,18 @@ def train(cfg):
     # a fresh start (no checkpoint) discards the step log of an earlier attempt that died before its first checkpoint
     fo = open(slog, 'a' if resumed else 'w', encoding='utf-8', newline='\n')
     NS, NPT = needs_sigma(arm, basis), needs_points(arm)
-    loader = Loader(train_items, NS, NPT, cfg['cache_items'])
+    loader = Loader(train_items, NS, NPT, cfg['cache_items'], bundles=BS)
     vloader_items = val_items
+    BE = BS if per_item else B                      # evaluation: per-item BundleSet or the single Bundle
     if dev.type == 'cuda':
         torch.cuda.reset_peak_memory_stats(); torch.cuda.synchronize()
     t0 = time.perf_counter() - t_prev
     meta = {'arm': arm, 'basis': None if basis is None else dataclasses.astuple(basis), 'seed': int(cfg['seed']), 'recipe': cfg['recipe'],
             'gfloor': gfloor, 'lr': lr0, 'steps': steps, 'horizon': horizon or steps, 'params': count, 'init_sha256': init_sha,
             'native_init_sha256_train114c_form': native_init_sha_114c, 'train': len(train_items), 'val': len(val_items),
-            'relation_digest': B.digest, 'data_digest': man['digest'], 'device': str(dev)}
+            'relation_digest': rel_id, 'data_digest': man['digest'], 'device': str(dev)}
+    if per_item:
+        meta['relation_bundles'] = BS.manifest()
     print('TRAIN_START', json.dumps(meta), flush=True)
     sidecheck = None
     failure, status, step = None, 'completed', start - 1
@@ -1020,6 +1291,8 @@ def train(cfg):
         ii = order.pop()
         loader.prefetch(peek_next(order, rng, len(train_items)) if step + 1 < steps else None)
         batch = to_device(loader.get(ii), dev)
+        if per_item:
+            B = BS.get(train_items[ii])                 # the item's own relation + GeoState (shared carrier, checked)
         if sidecheck is None and arm != 'native':
             sidecheck = check_sidecar(batch, B.mass if (basis.S > 1) else torch.ones(B.gs.N, 1, device=dev), B.gs.N, basis.S)
             if resumed is not None:
@@ -1060,9 +1333,9 @@ def train(cfg):
         if (step + 1) % 500 == 0 or step + 1 == steps:
             log500.append({'step': step + 1, 'losses': np.mean(running, axis=0).tolist(), 'seconds': time.perf_counter() - t0}); running = []
         if cfg['val_every'] and ((step + 1) % cfg['val_every'] == 0 or step + 1 == steps) and vloader_items:
-            vl = Loader(vloader_items, NS, NPT)
+            vl = Loader(vloader_items, NS, NPT, bundles=BS)
             try:
-                v = eval_items(model, arm, B, vloader_items, gfloor, dev, loader=vl)
+                v = eval_items(model, arm, BE, vloader_items, gfloor, dev, loader=vl)
             finally:
                 vl.close()
             v['step'] = step + 1; v['seconds'] = time.perf_counter() - t0
@@ -1078,11 +1351,11 @@ def train(cfg):
             atomic_save({'model': model.state_dict(), 'opt': opt.state_dict(), 'rng': rng.bit_generator.state, 'order': list(order),
                          'step': step + 1, 'n_lines': n_lines, 'vhist': vhist, 'elapsed': time.perf_counter() - t0, 'log500': log500,
                          'running': running, 'dead_run': dead_run, 'init_sha': init_sha, 'param_sha256': psha, 'cfg': cfg,
-                         'relation_digest': B.digest, 'data_digest': man['digest'], 'code': code,
+                         'relation_digest': rel_id, 'data_digest': man['digest'], 'code': code,
                          'torch_rng': torch.random.get_rng_state(),
                          'cuda_rng': torch.cuda.get_rng_state_all() if dev.type == 'cuda' else None}, cp)
             prov = C.Prov(producer='train132', representation='scalar' if basis is None or basis == C.SCALAR else 'functional', checkpoint=psha,
-                          revisions={'relation': B.digest, 'data_manifest': man['digest']},
+                          revisions=_revisions(rel_id, man, BS),
                           note=f'arm {arm} step {step + 1} seed {cfg["seed"]}')
             atomic_json({'prov': prov.to_json(), 'code': code, 'file_sha256': sha256_bytes_file(cp)}, cp.with_suffix('.prov.json'))
             if cfg['stop_at'] and step + 1 == cfg['stop_at']:
@@ -1101,12 +1374,15 @@ def train(cfg):
     train_s = time.perf_counter() - t0
     psha = C.sha256_state_dict(model.state_dict())
     atomic_save(model.state_dict(), out / 'model.pt')
-    atomic_json({'cfg': cfg, 'param_sha256': psha, 'relation_digest': B.digest, 'data_digest': man['digest'], 'code': code}, out / 'model_meta.json')
+    mm = {'cfg': cfg, 'param_sha256': psha, 'relation_digest': rel_id, 'data_digest': man['digest'], 'code': code}
+    if per_item:
+        mm['relation_bundles'] = BS.manifest()
+    atomic_json(mm, out / 'model_meta.json')
     final = None
     if val_items:
-        vl = Loader(val_items, NS, NPT)
+        vl = Loader(val_items, NS, NPT, bundles=BS)
         try:
-            final = eval_items(model, arm, B, val_items, gfloor, dev, loader=vl)
+            final = eval_items(model, arm, BE, val_items, gfloor, dev, loader=vl)
         finally:
             vl.close()
     res = dict(meta, status=status, failure=failure, last_step=step + 1, train_s=train_s, log500=log500, val_history=vhist,
@@ -1121,7 +1397,9 @@ def train(cfg):
                gpu=torch.cuda.get_device_name(0) if dev.type == 'cuda' else 'cpu',
                peak_mib=torch.cuda.max_memory_allocated() / 2 ** 20 if dev.type == 'cuda' else None,
                prov=C.Prov(producer='train132', representation='scalar' if basis is None or basis == C.SCALAR else 'functional', checkpoint=psha,
-                           revisions={'relation': B.digest, 'data_manifest': man['digest']}).to_json())
+                           revisions=_revisions(rel_id, man, BS)).to_json())
+    if per_item:
+        res['relation_cache_stats'] = dict(BS.stats)
     atomic_json(res, out / 'training.json')
     print('TRAIN_COMPLETE', json.dumps({'status': status, 'last_step': step + 1, 'train_s': round(train_s),
                                         'whole_rel_l1': final['rel_l1']['whole'] if final else None}), flush=True)
@@ -1133,7 +1411,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--selftest-parts', default='identity,relation,resume,real,memory',
-                    help='comma list of identity, relation, resume, real, memory (full LR3 size, <= 12 GB) or memory_small')
+                    help='comma list of identity, relation, resume, real, memory (full LR3 size, <= 12 GB), memory_small, peritem')
     sub = ap.add_subparsers(dest='cmd')
     t = sub.add_parser('train')
     t.add_argument('--data', required=True); t.add_argument('--out', required=True); t.add_argument('--arm', required=True, choices=list(ARM_BASIS))
@@ -1145,10 +1423,13 @@ def main(argv=None):
     t.add_argument('--deterministic', action='store_true'); t.add_argument('--stop-at', type=int, default=0)
     t.add_argument('--cache-items', action='store_true'); t.add_argument('--basis', type=int, nargs=4)
     t.add_argument('--mem-gb', type=float, help='per-process CUDA memory cap (torch memory fraction)')
+    t.add_argument('--rel-cache-dev', type=int, default=8, help='per-item relations: device LRU size (bundles)')
+    t.add_argument('--rel-cache-cpu', type=int, default=64, help='per-item relations: CPU LRU size (bundles)')
     e = sub.add_parser('eval')
     e.add_argument('--ckpt', required=True); e.add_argument('--data', required=True); e.add_argument('--split', default='val')
     e.add_argument('--relation'); e.add_argument('--arm'); e.add_argument('--depth'); e.add_argument('--sidecar-root')
     e.add_argument('--out'); e.add_argument('--dev'); e.add_argument('--keep-samples', action='store_true'); e.add_argument('--max-items', type=int)
+    e.add_argument('--rel-cache-dev', type=int, default=8); e.add_argument('--rel-cache-cpu', type=int, default=64)
     c = sub.add_parser('compare', help='paired per-item comparison of two eval JSONs (e.g. h2 vs scalar control)')
     c.add_argument('--a', required=True); c.add_argument('--b', required=True); c.add_argument('--out')
     r = sub.add_parser('relation-from-native')
@@ -1161,13 +1442,15 @@ def main(argv=None):
         cfg = default_cfg(data=A.data, out=A.out, arm=A.arm, relation=A.relation, depth=A.depth, seed=A.seed, recipe=A.recipe,
                           steps=A.steps, horizon=A.horizon, val_every=A.val_every, ckpt_every=A.ckpt_every, stop_dead=A.stop_dead,
                           val_items=A.val_items, train_items=A.train_items, sidecar_root=A.sidecar_root, ckpt=not A.no_ckpt,
-                          deterministic=A.deterministic, stop_at=A.stop_at, cache_items=A.cache_items, basis=A.basis, mem_gb=A.mem_gb)
+                          deterministic=A.deterministic, stop_at=A.stop_at, cache_items=A.cache_items, basis=A.basis, mem_gb=A.mem_gb,
+                          rel_cache_dev=A.rel_cache_dev, rel_cache_cpu=A.rel_cache_cpu)
         if A.dev:
             cfg['dev'] = A.dev
         r_ = train(cfg)
         return 3 if r_ == 'TEST_STOP' else 0
     if A.cmd == 'eval':
-        evaluate_checkpoint(A.ckpt, A.data, A.split, A.relation, A.arm, A.depth, None, A.sidecar_root, A.out, A.dev, A.keep_samples, A.max_items)
+        evaluate_checkpoint(A.ckpt, A.data, A.split, A.relation, A.arm, A.depth, None, A.sidecar_root, A.out, A.dev, A.keep_samples, A.max_items,
+                            A.rel_cache_dev, A.rel_cache_cpu)
         return 0
     if A.cmd == 'compare':
         rd = lambda p_: json.loads(Path(p_).read_text(encoding='utf-8'))

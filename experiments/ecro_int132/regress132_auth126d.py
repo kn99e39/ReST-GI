@@ -158,6 +158,9 @@ def run(out_path, want):
         sc = {k: rec['contracts'][k] for k in E['contracts'] if k in rec['contracts']}
         row['contracts'] = compare_values(E['contracts'], sc)
         row['contracts']['missing_in_record'] = sorted(set(E['contracts']) - set(rec['contracts']))
+        # reverse direction (wave-1 review): a contract the stored record has but the current build no longer emits is a change.
+        # binned_subcell_mean_equals_patch is reported separately below (float-rounding contract, not gated).
+        row['contracts']['missing_in_build'] = sorted(set(rec['contracts']) - set(E['contracts']) - {'binned_subcell_mean_equals_patch'})
         pB = R.rows_from_T(TP[1])[0]
         sp = torch.as_tensor(phys['subP'][1], device=pB.device)
         row['binned_subcell_mean_equals_patch'] = {
@@ -189,7 +192,8 @@ def run(out_path, want):
         for k, r_ in row['tables'].items():
             ck[f'{view}.{k}'] = bool(r_['pass'])
         ck[f'{view}.all_stored_tables_recomputed'] = not row['stored_tables_not_recomputed']
-        ck[f'{view}.contracts'] = bool(row['contracts']['pass'] and not row['contracts']['missing_in_record'])
+        ck[f'{view}.contracts'] = bool(row['contracts']['pass'] and not row['contracts']['missing_in_record']
+                                       and not row['contracts']['missing_in_build'])
         ck[f'{view}.metrics'] = bool(row['metrics']['pass'])
         res['all_pass'] = all(ck.values())
         print(view, f"{row['seconds']:.0f}s", 'tables bitwise', sum(r_.get('bitwise', False) for r_ in row['tables'].values()), '/',

@@ -18,6 +18,23 @@ Parts
   memory     full LR3 size (N 8,051, K 512, 4 lights, S 9, A 9) synthetic on-disk dataset, train132.train for a short run under a
              12 GB cap (h2 and scalar), deviation-term cost vs samples per (patch, bin), projection to 24,000 steps.
   memory_small  the same at N 2,000 (<= 4 GB; code path check in a second stack).
+  peritem    per-item relation bundles (train132.BundleSet, cfg relation 'per-item'; D01 mixed scene):
+             (a) synthetic dataset whose items all record the same bundle: per-item training == single-relation training bitwise
+                 (--deterministic; h2 and scalar arms: parameters, step log, validation history, final validation);
+             (b) real D01 items on different placements (d01_132.make_item, legacy stack subprocess, low spp, written once into
+                 results/int132/dev/d01_peritem/): bundle digests distinct and equal to the item records, carrier invariants equal,
+                 per-item forward (OWN tables) == a direct core132 computation (load_relation + ECROH2.factors + apply_h2 +
+                 bin_mean_tables) with that item's bundle, swapping bundles changes the result; refusals at BundleSet
+                 construction (before any training step): mass / geo.cen / mat_rows tampered (digest recomputed), active removed,
+                 tensors changed under a stale stored digest, wrong digest record, mixed K_star, no meta relation record (copied
+                 D01 item and a real LR3 item), the native arm in per-item training and evaluation; a valid copy is accepted;
+             (c) LRU eviction / reload (device and CPU caches of size 1) gives bitwise identical bundles and forward outputs;
+             (d) resume with per-item bundles exact under --deterministic (h2, scalar; a cache-size-1 continuous run is the
+                 determinism control and the eviction-invariance check of training); per-item evaluate_checkpoint / compare;
+             (f) pairing: every training / validation forward of a per-item run uses the processed item's own bundle; per-item
+                 evaluate_checkpoint rows == single-bundle eval_items of each item; one-item D01 per-item training == single;
+             (e) memory / time per step at D01 size (N 576, K 512, 4 lights, S 9, A 9) for the h2 arm (scalar once; h2 per-item and
+                 h2 single-bundle as 3 interleaved repeats each; shared GPU: contention samples), bundle load / host-to-device costs.
 """
 from __future__ import annotations
 
@@ -43,6 +60,11 @@ OUTDIR = REPO / 'results' / 'int132' / 'dev'
 TMP = OUTDIR / 'train132_selftest_tmp'
 HIST_DATA = REPO / 'results' / 'ecro_lr3_114a' / 'primary' / 'data'
 HIST_RUN = REPO / 'results' / 'ecro_lr3_114c' / 'server' / 'VDEN' / 'F_10202'
+LEGACY_PY = REPO / 'external' / '8dna26' / '.venv-cu128' / 'Scripts' / 'python.exe'
+D01_PI = OUTDIR / 'd01_peritem'
+# (split, index, spp, halves): sample_config(split, index) -> kinds SPH / RSPH / SLAB for train 0 / 1 / 2, val 0 = SPH (other placement)
+D01_PI_SPEC = (('train', 0, 16, 1), ('train', 1, 16, 1), ('train', 2, 16, 1), ('val', 0, 16, 2))
+D01_PI_SIDE_SPP = 16                 # production sidecar density (d01_132.make_item default) for the timing part (e)
 
 T = None      # train132 module (passed by train132.main)
 C = None
@@ -673,6 +695,589 @@ def _rows_t(path):
     return [json.loads(ln) for ln in Path(path).read_text(encoding='utf-8').splitlines()]
 
 
+# ====================================================================================================================== per-item bundles
+def _with_meta(root, rel_rel, digest):
+    """Add a d01_132.make_item style meta json (relation path relative to the dataset root, digest) to every item of a dataset."""
+    for f in sorted(Path(root).glob('*/g*.npz')):
+        if f.name.endswith(T.SIDE):
+            continue
+        with np.load(f) as z:
+            d = {k: z[k] for k in z.files}
+        d['meta'] = np.array(json.dumps({'relation': {'path': rel_rel, 'digest': digest}, 'kstar': int(d['K_star'])}))
+        np.savez(f, **d)
+
+
+def gen_d01_peritem():
+    """Write the D01 per-item test items once (legacy stack subprocess; d01_132.make_item skips existing items)."""
+    want = [D01_PI / sp / f'g{i:04d}.npz' for sp, i, _, _ in D01_PI_SPEC]
+    if all(w.exists() for w in want):
+        return {'generated': False, 'log': None}
+    code = ("import sys, json; sys.path.insert(0, r'%s'); import d01_132 as D\n"
+            "for sp, i, spp, hv in %r:\n"
+            "    cfg = D.sample_config(sp, i)\n"
+            "    info = D.make_item(cfg, r'%s', sp, i, spp, halves=hv, side_spp=%d)\n"
+            "    print('GEN', sp, i, cfg['name'], None if info is None else round(info['seconds'], 2), flush=True)\n"
+            "import os; sys.stdout.flush(); os._exit(0)\n") % (HERE, D01_PI_SPEC, D01_PI, D01_PI_SIDE_SPP)
+    env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', D01_LOOP_RECORD='0')
+    t0 = time.perf_counter()
+    pr = subprocess.run([str(LEGACY_PY), '-c', code], env=env, capture_output=True, text=True, timeout=900, cwd=str(REPO))
+    log = {'returncode': pr.returncode, 'stdout': pr.stdout[-3000:], 'stderr': pr.stderr[-3000:], 'seconds': time.perf_counter() - t0}
+    assert pr.returncode == 0 and all(w.exists() for w in want), f'D01 item generation failed: {log}'
+    return {'generated': True, 'log': log}
+
+
+def _meta_ref(item_path):
+    """Independent reading of the item's relation record (not train132.Item.relation_ref)."""
+    with np.load(item_path) as z:
+        r = json.loads(str(z['meta']))['relation']
+    return Path(item_path).parent.parent / r['path'].replace('\\', '/'), r['digest']
+
+
+def _bundle_tensors(B):
+    out = {k: getattr(B.rel, k) for k in ('hit', 'dbin', 'rw', 'domain', 'hr', 'hs', 'ga')}
+    out.update({'g_' + k: getattr(B.gs, k) for k in ('cen', 'nrm', 'tan', 'area', 'mat', 'hit', 'dbin', 'rw_ray') if hasattr(B.gs, k)})
+    out.update(mass=B.mass, rows=B.rows, active=B.active)
+    return out
+
+
+def _same_bundle(A, B):
+    ta, tb = _bundle_tensors(A), _bundle_tensors(B)
+    if set(ta) != set(tb):
+        return False
+    return all((ta[k] is None and tb[k] is None) or (ta[k] is not None and tb[k] is not None and ta[k].dtype == tb[k].dtype
+                                                      and bool(torch.equal(ta[k], tb[k]))) for k in ta)
+
+
+def _strip_rows(rows):
+    return [{k: v for k, v in r.items() if k not in ('t', 'mem_peak_mib')} for r in rows]
+
+
+def _strip_digest(v):
+    """_strip_val and drop the per-item rows' relation_digest (per-item mode only) for comparisons with the single path."""
+    v = _strip_val(v)
+    for x in (v if isinstance(v, list) else [v]):
+        for row in x['per_item']:
+            row.pop('relation_digest', None)
+    return v
+
+
+def _pi_a(dev):
+    """(a) all items record one bundle: per-item == single relation, bitwise."""
+    res = {}
+    basis = C.Basis(3, 3, 3, 3)
+    N, K, L, M = 300, 512, 4, 300 * 64
+    root = TMP / 'pi_a_data'
+    if root.exists():
+        shutil.rmtree(root)
+    G = synth_geometry(N, K, basis, seed=23)
+    relp = root / 'relations' / 'relation132_syn.pt'
+    dig = write_dataset(root, G, L, M, n_train=4, n_val=2, seed=900, rel_path=relp)
+    _with_meta(root, 'relations\\relation132_syn.pt', dig)          # Windows separator as written by d01_132.make_item
+    base = dict(data=str(root), steps=8, horizon=24000, ckpt_every=4, val_every=4, deterministic=True, dev=str(dev), seed=10202)
+    for arm in ('h2', 'scalar'):
+        o1, o2 = TMP / f'pi_a_{arm}_single', TMP / f'pi_a_{arm}_peritem'
+        for o in (o1, o2):
+            shutil.rmtree(o, ignore_errors=True)
+        r1 = T.train(dict(base, out=str(o1), arm=arm, relation=str(relp)))
+        r2 = T.train(dict(base, out=str(o2), arm=arm, relation=T.PERITEM))
+        r = {'param_sha_equal': r1['param_sha256'] == r2['param_sha256'],
+             'steps_jsonl_equal': _strip_rows(_rows_t(o1 / 'steps.jsonl')) == _strip_rows(_rows_t(o2 / 'steps.jsonl')),
+             'val_history_equal': _strip_val(r1['val_history']) == _strip_digest(r2['val_history']),
+             'final_validation_equal': _strip_val(r1['validation']) == _strip_digest(r2['validation']),
+             'peritem_rows_digest_equal_single': all(row.get('relation_digest') == r1['relation_digest']
+                                                     for row in r2['validation']['per_item']),
+             'n_rows': len(_rows_t(o2 / 'steps.jsonl')), 'single_relation_digest': r1['relation_digest'],
+             'peritem_relation_id': r2['relation_digest'], 'peritem_n_bundles': r2['relation_bundles']['n_bundles'],
+             'peritem_cache_stats': r2.get('relation_cache_stats'), 'param_sha256': r1['param_sha256'],
+             'final_whole_rel_l1': r1['validation']['rel_l1']['whole']}
+        r['pass'] = bool(r['param_sha_equal'] and r['steps_jsonl_equal'] and r['val_history_equal'] and r['final_validation_equal']
+                         and r['n_rows'] == 8 and r['peritem_n_bundles'] == 1 and r['peritem_rows_digest_equal_single']
+                         and r['peritem_relation_id'].startswith(T.PERITEM + ':'))
+        res[arm] = r
+        shutil.rmtree(o1, ignore_errors=True); shutil.rmtree(o2, ignore_errors=True)
+    torch.use_deterministic_algorithms(False)
+    shutil.rmtree(root, ignore_errors=True)
+    res['pass'] = all(res[a]['pass'] for a in ('h2', 'scalar'))
+    return res
+
+
+def _direct_tables(model, Bd, batch):
+    """core132 path, no train132 application code: factors, apply_h2 (core132.flight), bin_mean_tables."""
+    basis = model.basis
+    f = model.factors(Bd.gs)
+    if basis.S == 1:
+        sig, mass = batch['s'].unsqueeze(2), torch.ones(Bd.gs.N, 1, device=batch['s'].device)
+    else:
+        sig, mass = batch['sigma'], Bd.mass
+    out = C.apply_h2(f, Bd.gs, Bd.rel, sig, mass, basis)
+    return C.bin_mean_tables(f, out['y_single'], out['y_tail'], mass)
+
+
+def _item_copy(src, dst, rel_path, digest, kstar=None):
+    """Copy of a D01 item with its relation record replaced (rel_path None: the 'meta' member is dropped, i.e. no record)."""
+    with np.load(src) as z:
+        dd = {k: z[k] for k in z.files}
+    if rel_path is None:
+        dd.pop('meta')
+    else:
+        mt = json.loads(str(dd['meta'])); mt['relation'] = {'path': str(rel_path), 'digest': digest}
+        if kstar is not None:
+            dd['K_star'] = np.int32(kstar); mt['kstar'] = kstar
+        dd['meta'] = np.array(json.dumps(mt))
+    np.savez(dst, **dd)
+
+
+def _tampered_bundle(src, dst, fn, recompute_digest=True):
+    """Copy of a relation file with fn(d) applied; the stored digest is recomputed (file self-consistent) or kept (stale)."""
+    d = torch.load(src, map_location='cpu', weights_only=True)
+    fn(d)
+    if recompute_digest:
+        d['digest'] = T.relation_digest(d)
+    torch.save(d, dst)
+    return d['digest']
+
+
+def _flip_hit(d):
+    d['hit'] = d['hit'].clone(); d['hit'][0] = 0 if int(d['hit'][0]) != 0 else 1
+
+
+def _bump(key, sub=None, eps=1e-6):
+    def fn(d):
+        t = (d[key][sub] if sub else d[key]).clone(); t.view(-1)[0] += eps * max(1.0, abs(float(t.view(-1)[0])))
+        if sub:
+            d[key][sub] = t
+        else:
+            d[key] = t
+    return fn
+
+
+def _pi_b(dev, items):
+    """(b) real D01 placements: per-item forward == direct core132 with the item's bundle; swapping changes the result; refusals."""
+    res = {}
+    gfloor = T.RECIPES['VDEN']['gfloor']
+    BS = T.BundleSet(items, dev, 8, 8)
+    refs = [_meta_ref(it.path) for it in items]
+    digs = [BS.digest_of(it) for it in items]
+    res['items'] = [it.path.parent.name + '/' + it.path.name for it in items]
+    res['configs'] = []
+    for it in items:
+        with np.load(it.path) as z:
+            res['configs'].append(json.loads(str(z['cfg']))['name'])
+    res['digests'] = digs
+    res['digests_equal_item_records'] = digs == [r[1] for r in refs]
+    res['digests_distinct'] = len(set(digs)) == len(digs)
+    res['manifest'] = BS.manifest()
+    Bd = [T.load_relation(r[0], dev) for r in refs]                     # independent loads
+    b0 = Bd[0]
+    res['invariants_equal_independent'] = all(
+        torch.equal(b.mass, b0.mass) and torch.equal(b.rows, b0.rows) and torch.equal(b.active, b0.active) and b.basis == b0.basis
+        and b.gs.N == b0.gs.N and all(torch.equal(getattr(b.gs, k), getattr(b0.gs, k)) for k in ('cen', 'nrm', 'tan', 'area', 'mat'))
+        for b in Bd)
+    res['rays_hit_differs_vs_item0'] = [int((b.rel.hit != b0.rel.hit).sum()) for b in Bd]
+    res['rays_dbin_differs_vs_item0'] = [int((b.rel.dbin != b0.rel.dbin).sum()) for b in Bd]
+    res['domain_rays'] = [int(b.rel.domain.sum()) for b in Bd]
+    res['n_rays'] = int(b0.rel.hit.numel())
+    res['N'] = b0.gs.N
+    torch.manual_seed(10202)
+    mh = C.ECROH2(C.Basis(3, 3, 3, 3)).to(dev)
+    perturb(mh.head_phi, 0.3, 2)
+    T.set_rows(mh, BS.rows)
+    ms = C.ECROH2(C.SCALAR, native=mh.native).to(dev)
+    batches = [T.to_device(it.load(True, True), dev) for it in items]
+    per = {}
+    with torch.no_grad():
+        for arm, m in (('h2', mh), ('scalar', ms)):
+            rr = {'vs_direct_max_rel': [], 'swap_rel_l1': [], 'peritem_bundle_is_items_own': []}
+            for i, it in enumerate(items):
+                Bi = BS.get(it)
+                rr['peritem_bundle_is_items_own'].append(_same_bundle(Bi, Bd[i]))
+                fw = T.forward(m, arm, Bi, batches[i], gfloor, ckpt=False)
+                Bs, Bt = _direct_tables(m, Bd[i], batches[i])
+                rr['vs_direct_max_rel'].append(max(rel_max(fw['a'], Bs), rel_max(fw['b'], Bt)))
+                j = (i + 1) % len(items)
+                fs = T.forward(m, arm, Bd[j], batches[i], gfloor, ckpt=False)
+                p, q = fw['a'] + fw['b'], fs['a'] + fs['b']
+                rr['swap_rel_l1'].append(float((p - q).abs().double().sum() / p.abs().double().sum()))
+            rr['pass'] = bool(all(rr['peritem_bundle_is_items_own']) and max(rr['vs_direct_max_rel']) < 1e-5
+                              and min(rr['swap_rel_l1']) > 1e-3)
+            per[arm] = rr
+    res['forward'] = per
+    del batches
+    # refusals (BundleSet construction, i.e. before any training step / get): every file referenced by a case is a copy of item 1's
+    # bundle with one change; 'control_valid' (same structure, unchanged copy, absolute path records) must construct
+    rdir = TMP / 'pi_refuse'
+    shutil.rmtree(rdir, ignore_errors=True)
+    (rdir / 'train').mkdir(parents=True)
+    src1 = refs[1][0]
+    dmass = _tampered_bundle(src1, rdir / 'tampered_mass.pt', _bump('mass'))
+    dstale = _tampered_bundle(src1, rdir / 'tampered_hit_stale_digest.pt', _flip_hit, recompute_digest=False)
+    dcen = _tampered_bundle(src1, rdir / 'tampered_geo_cen.pt', _bump('geo', 'cen'))
+    dact = _tampered_bundle(src1, rdir / 'active_none.pt', lambda d: d.__setitem__('active', None))
+    drows = _tampered_bundle(src1, rdir / 'tampered_mat_rows.pt', _bump('mat_rows'))
+    shutil.copyfile(src1, rdir / 'copy_valid.pt')
+    a0 = (items[0].path, refs[0][0].resolve(), refs[0][1], None)
+    cases = {'control_valid': [a0, (items[1].path, (rdir / 'copy_valid.pt').resolve(), refs[1][1], None)],
+             'mass_tampered': [a0, (items[1].path, 'tampered_mass.pt', dmass, None)],
+             'content_tampered_stale_digest': [a0, (items[1].path, 'tampered_hit_stale_digest.pt', dstale, None)],
+             'geo_cen_disagree': [a0, (items[1].path, 'tampered_geo_cen.pt', dcen, None)],
+             'active_disagree': [a0, (items[1].path, 'active_none.pt', dact, None)],
+             'mat_rows_disagree': [a0, (items[1].path, 'tampered_mat_rows.pt', drows, None)],
+             'digest_record_wrong': [a0, (items[1].path, refs[1][0].resolve(), '0' * 64, None)],
+             'mixed_K_star': [a0, (items[1].path, refs[1][0].resolve(), refs[1][1], 48)],
+             'no_meta_record': [a0, (items[1].path, None, None, None)]}
+    expect = {'mass_tampered': 'disagree in [\'mass\']', 'content_tampered_stale_digest': 'content digest',
+              'geo_cen_disagree': 'disagree in [\'geo.cen\']', 'active_disagree': 'disagree in [\'active\']',
+              'mat_rows_disagree': 'disagree in [\'mat_rows\']', 'digest_record_wrong': 'stores digest',
+              'mixed_K_star': 'mixed K_star', 'no_meta_record': 'no meta relation record'}
+    ref = {}
+    for name, spec in cases.items():
+        for f in (rdir / 'train').glob('*.npz'):
+            f.unlink()
+        for k, (src, rp, dg, ks) in enumerate(spec):
+            _item_copy(src, rdir / 'train' / f'g{k:04d}.npz', rp, dg, ks)
+        its = [T.Item(p, 'F') for p in T.list_items(rdir, 'train')]
+        try:
+            bs = T.BundleSet(its, dev)
+            ref[name] = {'refused': False, 'cpu_loads_at_construction': bs.stats['cpu_loads']}
+            del bs
+        except AssertionError as e:
+            ref[name] = {'refused': True, 'message': str(e)[:400]}
+        if name in expect:
+            ref[name]['expected_reason_in_message'] = ref[name]['refused'] and expect[name] in ref[name]['message']
+    if HIST_DATA.exists() and (HIST_DATA / 'val' / 'g000.npz').exists():     # a real LR3 item (no meta relation record)
+        try:
+            T.BundleSet([T.Item(HIST_DATA / 'val' / 'g000.npz', 'F')], dev)
+            ref['lr3_item_no_record'] = {'refused': False}
+        except AssertionError as e:
+            ref['lr3_item_no_record'] = {'refused': True, 'message': str(e)[:400],
+                                         'expected_reason_in_message': 'no meta relation record' in str(e)}
+    # the native arm in per-item mode: training and evaluation refuse
+    on = TMP / 'pi_native_refuse'
+    shutil.rmtree(on, ignore_errors=True)
+    try:
+        T.train(dict(data=str(D01_PI), out=str(on / 'run'), arm='native', relation=T.PERITEM, steps=1, dev=str(dev), manifest=False))
+        ref['train_native_peritem'] = {'refused': False}
+    except AssertionError as e:
+        ref['train_native_peritem'] = {'refused': True, 'message': str(e)[:400], 'expected_reason_in_message': 'native arm' in str(e)}
+    (on / 'ck').mkdir(parents=True, exist_ok=True)
+    torch.save(T.build_model('native').state_dict(), on / 'ck' / 'native_state.pt')
+    try:
+        T.evaluate_checkpoint(on / 'ck' / 'native_state.pt', D01_PI, 'val', T.PERITEM, arm='native', depth='F', dev=str(dev))
+        ref['eval_native_peritem'] = {'refused': False}
+    except AssertionError as e:
+        ref['eval_native_peritem'] = {'refused': True, 'message': str(e)[:400], 'expected_reason_in_message': 'native arm' in str(e)}
+    shutil.rmtree(on, ignore_errors=True)
+    res['refusals'] = ref
+    shutil.rmtree(rdir, ignore_errors=True)
+    res['refusals_pass'] = bool(not ref['control_valid']['refused'] and ref['control_valid']['cpu_loads_at_construction'] == 1
+                                and all(v['refused'] and v.get('expected_reason_in_message', False)
+                                        for k, v in ref.items() if k != 'control_valid'))
+    res['pass'] = bool(res['digests_equal_item_records'] and res['digests_distinct'] and res['invariants_equal_independent']
+                       and all(per[a]['pass'] for a in per) and res['refusals_pass']
+                       and min(res['rays_hit_differs_vs_item0'][1:]) > 0)
+    return res
+
+
+def _pi_c(dev, items):
+    """(c) LRU eviction / reload: device and CPU caches of size 1 (deterministic algorithms)."""
+    res = {}
+    gfloor = T.RECIPES['VDEN']['gfloor']
+    torch.use_deterministic_algorithms(True)
+    try:
+        BS = T.BundleSet(items, dev, dev_cache=1, cpu_cache=1)
+        torch.manual_seed(10202)
+        mh = C.ECROH2(C.Basis(3, 3, 3, 3)).to(dev)
+        perturb(mh.head_phi, 0.3, 2)
+        T.set_rows(mh, BS.rows)
+        b0 = T.to_device(items[0].load(True, True), dev)
+        with torch.no_grad():
+            A0 = BS.get(items[0])
+            snap = {k: (None if v is None else v.clone()) for k, v in _bundle_tensors(A0).items()}
+            f0 = T.forward(mh, 'h2', A0, b0, gfloor, ckpt=False)
+            out0 = (f0['a'].clone(), f0['b'].clone(), [float(x) for x in f0['losses']])
+            del f0
+            for it in items[1:]:
+                BS.get(it)
+            st_mid = dict(BS.stats)
+            A1 = BS.get(items[0])                                     # reloaded from disk (both caches evicted)
+            t1 = _bundle_tensors(A1)
+            res['reloaded_object_is_new'] = A1 is not A0
+            res['reloaded_tensors_equal'] = all((snap[k] is None and t1[k] is None) or bool(torch.equal(snap[k], t1[k])) for k in snap)
+            f1 = T.forward(mh, 'h2', A1, b0, gfloor, ckpt=False)
+            res['forward_tables_bitwise_equal'] = bool(torch.equal(f1['a'], out0[0]) and torch.equal(f1['b'], out0[1]))
+            res['forward_losses_equal'] = [float(x) for x in f1['losses']] == out0[2]
+        res['stats_after_evictions'] = st_mid
+        res['stats_final'] = dict(BS.stats)
+        res['cpu_loads_expected'] = 1 + len(items)          # construction loads items[0]'s bundle; each later get misses once
+        res['pass'] = bool(res['reloaded_object_is_new'] and res['reloaded_tensors_equal'] and res['forward_tables_bitwise_equal']
+                           and res['forward_losses_equal'] and BS.stats['cpu_loads'] == res['cpu_loads_expected']
+                           and BS.stats['dev_evictions'] == len(items) and BS.stats['cpu_evictions'] == len(items))
+    finally:
+        torch.use_deterministic_algorithms(False)
+    return res
+
+
+def _pi_d(dev):
+    """(d) resume with per-item bundles (D01 data), deterministic; cache-size-1 continuous run = determinism / eviction control."""
+    res = {}
+    steps, ck, stop = 12, 4, 8
+    base = dict(data=str(D01_PI), relation=T.PERITEM, steps=steps, horizon=24000, ckpt_every=ck, val_every=6, deterministic=True,
+                dev=str(dev), seed=10202, mem_gb=4.0)
+    for arm in ('h2', 'scalar'):
+        r = {}
+        oa, ob, oc = (TMP / f'pi_d_{arm}_{x}' for x in 'abc')
+        for o in (oa, ob, oc):
+            shutil.rmtree(o, ignore_errors=True)
+        ra = T.train(dict(base, out=str(oa), arm=arm))
+        rc = T.train(dict(base, out=str(oc), arm=arm, rel_cache_dev=1, rel_cache_cpu=1))
+        stop_ret = T.train(dict(base, out=str(ob), arm=arm, stop_at=stop))
+        with open(ob / 'steps.jsonl', 'a', encoding='utf-8', newline='\n') as fh:
+            fh.write(json.dumps({'step': stop + 1, 'stale': True}) + '\n'); fh.write('{"step": 10, "tor')
+        rb = T.train(dict(base, out=str(ob), arm=arm))
+        r['stop_returned'] = stop_ret
+        r['resumed_from'] = rb['resumed']['step'] if rb['resumed'] else None
+        r['param_sha_equal'] = ra['param_sha256'] == rb['param_sha256']
+        r['cache1_control_param_sha_equal'] = ra['param_sha256'] == rc['param_sha256']
+        r['cache1_control_steps_equal'] = _strip_rows(_rows_t(oa / 'steps.jsonl')) == _strip_rows(_rows_t(oc / 'steps.jsonl'))
+        r['steps_jsonl_equal'] = _strip_rows(_rows_t(oa / 'steps.jsonl')) == _strip_rows(_rows_t(ob / 'steps.jsonl'))
+        r['n_rows'] = len(_rows_t(ob / 'steps.jsonl'))
+        r['val_history_equal'] = _strip_val(ra['val_history']) == _strip_val(rb['val_history'])
+        r['final_validation_equal'] = _strip_val(ra['validation']) == _strip_val(rb['validation'])
+        ca = torch.load(oa / f'ckpt_{steps - ck:05d}.pt', map_location='cpu', weights_only=False)
+        cb = torch.load(ob / f'ckpt_{steps - ck:05d}.pt', map_location='cpu', weights_only=False)
+        r['adam_equal'] = _opt_sha(ca['opt']) == _opt_sha(cb['opt'])
+        r['ckpt_rng_order_equal'] = ca['rng'] == cb['rng'] and ca['order'] == cb['order']
+        r['ckpt_relation_id'] = ca['relation_digest']
+        r['ckpt_relation_id_equal'] = ca['relation_digest'] == cb['relation_digest'] == ra['relation_digest']
+        r['train_item_sequence'] = [row['item'] for row in _rows_t(oa / 'steps.jsonl')]
+        r['cache_stats'] = {'default': ra.get('relation_cache_stats'), 'cache1': rc.get('relation_cache_stats'),
+                            'resumed_process': rb.get('relation_cache_stats')}
+        man = json.loads((oa / 'data_manifest.json').read_text(encoding='utf-8'))
+        r['data_manifest_relation_mode'] = man.get('relation_mode')
+        r['data_manifest_n_bundles'] = len(man.get('bundles', {}))
+        r['data_manifest_bundle_files_hashed'] = sum(1 for e in man['files'] if '/relations/' in e['path'].replace('\\', '/'))
+        r['status'] = [ra['status'], rb['status'], rc['status']]
+        r['final_whole_rel_l1'] = ra['validation']['rel_l1']['whole']
+        r['param_sha256'] = ra['param_sha256']
+        r['pass'] = bool(stop_ret == 'TEST_STOP' and r['resumed_from'] == stop and r['param_sha_equal'] and r['steps_jsonl_equal']
+                         and r['val_history_equal'] and r['final_validation_equal'] and r['adam_equal'] and r['ckpt_rng_order_equal']
+                         and r['n_rows'] == steps and r['cache1_control_param_sha_equal'] and r['cache1_control_steps_equal']
+                         and r['ckpt_relation_id_equal'] and r['data_manifest_relation_mode'] == T.PERITEM
+                         and r['data_manifest_n_bundles'] == 4 and r['data_manifest_bundle_files_hashed'] == 4)
+        res[arm] = r
+    torch.use_deterministic_algorithms(False)
+    # per-item evaluate_checkpoint (relation omitted -> per-item from the checkpoint cfg) and the paired comparison
+    e_h = T.evaluate_checkpoint(TMP / 'pi_d_h2_a' / 'model.pt', D01_PI, 'val', None, dev=str(dev), out=TMP / 'pi_eval_h2.json')
+    e_s = T.evaluate_checkpoint(TMP / 'pi_d_scalar_a' / 'model.pt', D01_PI, 'val', T.PERITEM, dev=str(dev), out=TMP / 'pi_eval_scalar.json')
+    tr = json.loads((TMP / 'pi_d_h2_a' / 'training.json').read_text(encoding='utf-8'))['validation']
+    cm = T.compare_arms(e_h, e_s)
+    ev = {'h2_whole_rel_l1': e_h['rel_l1']['whole'], 'training_final_whole_rel_l1': tr['rel_l1']['whole'],
+          'equals_training_final': bool(abs(e_h['rel_l1']['whole'] - tr['rel_l1']['whole']) <= 1e-6 * abs(tr['rel_l1']['whole'])),
+          'relation_id': e_h['relation_digest'], 'rows_have_relation_digest': all('relation_digest' in r_ for r_ in e_h['per_item']),
+          'compare_items': cm['items'], 'compare_relation_pairs_equal': cm.get('relation_digest_pairs_equal')}
+    bad = json.loads(json.dumps(e_s, default=T._jsonable)); bad['per_item'][0]['relation_digest'] = '0' * 64
+    try:
+        T.compare_arms(e_h, bad); ev['compare_refuses_mismatched_bundles'] = False
+    except AssertionError:
+        ev['compare_refuses_mismatched_bundles'] = True
+    # a per-item checkpoint evaluated with one explicit relation file: allowed but flagged; per-item eval: bundles all from training
+    rp0, _ = _meta_ref(D01_PI / 'val' / 'g0000.npz')
+    e_1 = T.evaluate_checkpoint(TMP / 'pi_d_h2_a' / 'model.pt', D01_PI, 'val', str(rp0), dev=str(dev))
+    ev['single_relation_on_peritem_ckpt_flags'] = {k: e_1['flags'].get(k) for k in ('single_relation_for_peritem_checkpoint',
+                                                                                    'relation_differs_from_training')}
+    ev['single_relation_rows_have_relation_digest'] = any('relation_digest' in r_ for r_ in e_1['per_item'])
+    ev['peritem_eval_bundles_not_in_training'] = e_h['flags'].get('per_item_bundles_not_in_training')
+    ev['compare_run_level_relation_digest_equal'] = cm.get('relation_digest_equal')
+    res['eval'] = ev
+    res['pass'] = bool(all(res[a]['pass'] for a in ('h2', 'scalar')) and ev['equals_training_final'] and ev['rows_have_relation_digest']
+                       and ev['compare_relation_pairs_equal'] and ev['compare_refuses_mismatched_bundles']
+                       and ev['single_relation_on_peritem_ckpt_flags'] == {'single_relation_for_peritem_checkpoint': True,
+                                                                           'relation_differs_from_training': True}
+                       and ev['peritem_eval_bundles_not_in_training'] == [] and ev['compare_run_level_relation_digest_equal'] is True)
+    for arm in ('h2', 'scalar'):
+        for x in 'abc':
+            shutil.rmtree(TMP / f'pi_d_{arm}_{x}', ignore_errors=True)
+    return res
+
+
+def _pi_f(dev):
+    """(f) item <-> bundle pairing in the training loop and in evaluation (D01 data, deterministic):
+    (1) a wrapper around train132.forward during a per-item h2 run records the bundle digest used for every training / validation
+        forward; each must equal the relation record of the item being processed (caller 'train' -> train split, 'eval_items' ->
+        val split; the batch name identifies the item);
+    (2) per-item evaluate_checkpoint on the train split (3 distinct bundles) == eval_items of each item alone with its own bundle
+        loaded independently (single-relation path), per row bitwise;
+    (3) per-item training on a one-item D01 dataset (absolute-path relation record) == single-relation training on that item's
+        bundle (parameters, step log)."""
+    res = {}
+    gfloor = T.RECIPES['VDEN']['gfloor']
+    rec = {(sp, p.name): _meta_ref(p)[1] for sp in ('train', 'val') for p in T.list_items(D01_PI, sp)}
+    torch.use_deterministic_algorithms(True)
+    orig = T.forward
+    seen = []
+
+    def fwd(model, arm, B, batch, *a, **k):
+        caller = sys._getframe(1).f_code.co_name
+        seen.append({'caller': caller, 'item': batch.get('name'), 'digest': B.digest})
+        return orig(model, arm, B, batch, *a, **k)
+    o1 = TMP / 'pi_f_run'
+    shutil.rmtree(o1, ignore_errors=True)
+    try:
+        T.forward = fwd
+        r1 = T.train(dict(data=str(D01_PI), out=str(o1), arm='h2', relation=T.PERITEM, steps=8, horizon=24000, ckpt_every=0, val_every=4,
+                          deterministic=True, dev=str(dev), seed=10202, mem_gb=4.0))
+    finally:
+        T.forward = orig
+    split = {'train': 'train', 'eval_items': 'val'}
+    mism = [x for x in seen if x['caller'] not in split or rec.get((split[x['caller']], x['item'])) != x['digest']]
+    steps_items = [row['item'] for row in _rows_t(o1 / 'steps.jsonl')]
+    trn = T.list_items(D01_PI, 'train')
+    train_seen = [x['item'] for x in seen if x['caller'] == 'train']
+    p1 = {'forwards': len(seen), 'train_forwards': len(train_seen), 'eval_forwards': sum(x['caller'] == 'eval_items' for x in seen),
+          'distinct_digests': len({x['digest'] for x in seen}), 'mismatches': len(mism), 'mismatch_examples': mism[:3],
+          'train_forward_items_equal_step_log': train_seen == [trn[i].name for i in steps_items]}
+    p1['pass'] = bool(p1['mismatches'] == 0 and p1['train_forwards'] == 8 and p1['eval_forwards'] == 3 and p1['distinct_digests'] >= 3
+                      and p1['train_forward_items_equal_step_log'])
+    res['forward_pairing'] = p1
+    # (2) per-row per-item evaluation vs single-bundle evaluation of each item
+    ep = T.evaluate_checkpoint(o1 / 'model.pt', D01_PI, 'train', T.PERITEM, dev=str(dev))
+    cfg = json.loads((o1 / 'model_meta.json').read_text(encoding='utf-8'))['cfg']
+    basis = C.Basis(*cfg['basis']) if cfg.get('basis') else None
+    state = torch.load(o1 / 'model.pt', map_location='cpu', weights_only=False)
+    rows = []
+    for k, p in enumerate(trn):
+        it = T.Item(p, 'F')
+        Bi = T.load_relation(_meta_ref(p)[0], dev)
+        m, _ = T.load_model_for_eval(state, 'h2', basis)
+        m = m.to(dev).eval(); T.set_rows(m, Bi.rows)
+        e1 = T.eval_items(m, 'h2', Bi, [it], gfloor, dev)
+        rp = dict(ep['per_item'][k]); dgp = rp.pop('relation_digest')
+        rows.append({'item': p.name, 'row_equal': rp == e1['per_item'][0], 'row_digest_is_items_record': dgp == rec[('train', p.name)],
+                     'whole_rel_l1_peritem': ep['per_item'][k]['whole']['rel_l1'], 'whole_rel_l1_single': e1['per_item'][0]['whole']['rel_l1']})
+    p2 = {'rows': rows, 'distinct_bundles': len({r_['relation_digest'] for r_ in ep['per_item']})}
+    p2['pass'] = bool(len(rows) == 3 and all(r_['row_equal'] and r_['row_digest_is_items_record'] for r_ in rows) and p2['distinct_bundles'] == 3)
+    res['eval_rows_vs_single'] = p2
+    shutil.rmtree(o1, ignore_errors=True)
+    # (3) one real D01 item: per-item == single relation (sidecar read through sidecar_root = the original dataset)
+    root = TMP / 'pi_f_one'
+    shutil.rmtree(root, ignore_errors=True)
+    (root / 'train').mkdir(parents=True)
+    rp1, dg1 = _meta_ref(trn[0])
+    _item_copy(trn[0], root / 'train' / trn[0].name, rp1.resolve(), dg1)
+    base = dict(data=str(root), arm='h2', steps=6, horizon=24000, ckpt_every=0, val_every=0, deterministic=True, dev=str(dev), seed=10202,
+                sidecar_root=str(D01_PI), mem_gb=4.0)
+    oa, ob = TMP / 'pi_f_one_single', TMP / 'pi_f_one_peritem'
+    for o in (oa, ob):
+        shutil.rmtree(o, ignore_errors=True)
+    ra = T.train(dict(base, out=str(oa), relation=str(rp1)))
+    rb = T.train(dict(base, out=str(ob), relation=T.PERITEM))
+    p3 = {'param_sha_single': ra['param_sha256'], 'param_sha_peritem': rb['param_sha256'],
+          'param_sha_equal': ra['param_sha256'] == rb['param_sha256'],
+          'steps_jsonl_equal': _strip_rows(_rows_t(oa / 'steps.jsonl')) == _strip_rows(_rows_t(ob / 'steps.jsonl')),
+          'n_rows': len(_rows_t(ob / 'steps.jsonl')), 'peritem_n_bundles': rb['relation_bundles']['n_bundles'],
+          'bundle_has_rw_ray_and_functional': bool(T.load_relation(rp1).gs.rw_ray is not None and T.load_relation(rp1).rel.hr is not None)}
+    p3['pass'] = bool(p3['param_sha_equal'] and p3['steps_jsonl_equal'] and p3['n_rows'] == 6 and p3['peritem_n_bundles'] == 1)
+    res['one_item_peritem_equals_single'] = p3
+    for o in (oa, ob, root):
+        shutil.rmtree(o, ignore_errors=True)
+    torch.use_deterministic_algorithms(False)
+    res['pass'] = bool(p1['pass'] and p2['pass'] and p3['pass'])
+    return res
+
+
+def _pi_e(dev, items):
+    """(e) memory / time per step at D01 size (N 576), h2 arm; scalar arm and a single-bundle h2 run for comparison."""
+    if dev.type != 'cuda':
+        return {'skipped': 'no CUDA', 'pass': True}
+    res = {'gpu_before': gpu_snapshot()}
+    with np.load(items[0].sidecar) as w:
+        res['sidecar_samples_per_light'] = int(w['pid'].shape[1]); res['lights'] = int(w['pid'].shape[0])
+    res['item_file_mib'] = items[0].path.stat().st_size / 2 ** 20
+    res['sidecar_file_mib'] = items[0].sidecar.stat().st_size / 2 ** 20
+    rp, _ = _meta_ref(items[0].path)
+    res['relation_file_mib'] = rp.stat().st_size / 2 ** 20
+    steps, mid = 40, 10
+    # interleaved repeats (h2 per-item / h2 single-bundle alternate; the GPU is shared, so single runs are contention samples)
+    plans = (('h2_peritem', 'h2', T.PERITEM), ('h2_single_bundle', 'h2', str(rp)), ('scalar_peritem', 'scalar', T.PERITEM),
+             ('h2_peritem', 'h2', T.PERITEM), ('h2_single_bundle', 'h2', str(rp)), ('h2_peritem', 'h2', T.PERITEM),
+             ('h2_single_bundle', 'h2', str(rp)))
+    reps = {}
+    for k, (name, arm, rel) in enumerate(plans):
+        o = TMP / f'pi_e_{name}_{k}'
+        shutil.rmtree(o, ignore_errors=True)
+        torch.cuda.empty_cache(); torch.cuda.reset_peak_memory_stats()
+        g0 = gpu_snapshot()
+        tr = time.perf_counter()
+        r = T.train(dict(data=str(D01_PI), relation=rel, out=str(o), arm=arm, steps=steps, horizon=24000, val_every=steps, ckpt_every=0,
+                         log_dense=0, log_every=5, dev=str(dev), manifest=False, mem_gb=4.0))
+        rows = _rows_t(o / 'steps.jsonl')
+        tm = [x for x in rows if x['step'] == mid][0]['t']; te = [x for x in rows if x['step'] == steps][0]['t']
+        v = r['val_history'][-1]
+        reps.setdefault(name, []).append({'order': k, 'step_s': (te - tm) / (steps - mid), 'val_item_s_upper': (v['seconds'] - te) / max(r['val'], 1),
+                                          'peak_alloc_mib': r['peak_mib'], 'peak_reserved_mib': torch.cuda.max_memory_reserved() / 2 ** 20,
+                                          'wall_s': time.perf_counter() - tr, 'status': r['status'], 'gpu_before': g0,
+                                          'cache_stats': r.get('relation_cache_stats')})
+        shutil.rmtree(o, ignore_errors=True)
+    runs = {n: {'step_s_reps': [x['step_s'] for x in v], 'step_s_median': float(np.median([x['step_s'] for x in v])),
+                'step_s_min': min(x['step_s'] for x in v), 'peak_alloc_mib_max': max(x['peak_alloc_mib'] for x in v),
+                'peak_reserved_mib_max': max(x['peak_reserved_mib'] for x in v), 'reps': v} for n, v in reps.items()}
+    res['runs'] = runs
+    hp, hs = runs['h2_peritem'], runs['h2_single_bundle']
+    res['h2_peritem_minus_single_step_s_paired'] = [a - b for a, b in zip(hp['step_s_reps'], hs['step_s_reps'])]
+    res['h2_peritem_minus_single_step_s_median'] = hp['step_s_median'] - hs['step_s_median']
+    res['h2_peritem_minus_single_step_s_min'] = hp['step_s_min'] - hs['step_s_min']
+    res['h2_single_step_s_spread'] = max(hs['step_s_reps']) - min(hs['step_s_reps'])
+    res['h2_peritem_minus_single_peak_alloc_mib'] = hp['peak_alloc_mib_max'] - hs['peak_alloc_mib_max']
+    h = dict(hp, step_s=hp['step_s_median'], cache_stats=hp['reps'][0]['cache_stats'])
+    cs = h['cache_stats']
+    res['bundle_cpu_load_s_mean'] = cs['cpu_load_s'] / max(cs['cpu_loads'], 1)
+    res['bundle_h2d_s_mean'] = cs['h2d_s'] / max(cs['dev_copies'], 1)
+    ts_load, ts_h2d = [], []
+    for _ in range(3):                    # isolated: disk -> CPU (load_relation incl. digest verification), host -> device copy
+        t0 = time.perf_counter(); Bc = T.load_relation(rp, 'cpu'); ts_load.append(time.perf_counter() - t0)
+        torch.cuda.synchronize(); t0 = time.perf_counter(); Bg = T.bundle_to(Bc, dev); torch.cuda.synchronize()
+        ts_h2d.append(time.perf_counter() - t0)
+    res['isolated_load_relation_s_min'] = min(ts_load); res['isolated_h2d_s_min'] = min(ts_h2d)
+    allit = items + [T.Item(p, 'F') for p in T.list_items(D01_PI, 'val')]
+    t0 = time.perf_counter(); bs = T.BundleSet(allit, 'cpu')
+    res['bundleset_construction_s'] = time.perf_counter() - t0
+    res['bundleset_startup_scan_s'] = bs.scan_s; res['bundleset_n_bundles'] = len(bs.digests)
+    del bs
+    tb = _bundle_tensors(Bg)
+    res['device_bundle_mib'] = sum(v.numel() * v.element_size() for k, v in tb.items() if v is not None and k not in ('g_hit', 'g_dbin')) / 2 ** 20
+    del Bg
+    res['projection_24000_steps_h_h2_peritem'] = 24000 * h['step_s'] / 3600      # median step time; shared GPU (contended)
+    res['projection_24000_steps_h_h2_peritem_min'] = 24000 * hp['step_s_min'] / 3600
+    res['gpu_after'] = gpu_snapshot()
+    res['pass'] = bool(all(x['status'] == 'completed' and x['peak_reserved_mib'] <= 4096 for v in reps.values() for x in v))
+    return res
+
+
+def part_peritem(dev):
+    res = {'generation': gen_d01_peritem()}
+    tr = [T.Item(p, 'F') for p in T.list_items(D01_PI, 'train')]
+    va = [T.Item(p, 'F') for p in T.list_items(D01_PI, 'val')]
+    res['dataset'] = {'root': str(D01_PI.relative_to(REPO)), 'headers': {it.path.parent.name + '/' + it.path.name: it.header() for it in tr + va},
+                      'sidecars': [it.sidecar is not None for it in tr + va]}
+    sub = {}
+    for name, fn in (('a_same_bundle_equals_single', lambda: _pi_a(dev)), ('b_d01_placements', lambda: _pi_b(dev, tr + va)),
+                     ('c_lru_eviction', lambda: _pi_c(dev, tr + va)), ('d_resume', lambda: _pi_d(dev)),
+                     ('f_pairing', lambda: _pi_f(dev)), ('e_memory_time', lambda: _pi_e(dev, tr))):
+        t0 = time.perf_counter()
+        try:
+            r = fn()
+        except Exception as e:  # noqa: BLE001
+            r = {'pass': False, 'error': repr(e), 'traceback': traceback.format_exc()}
+        finally:
+            torch.use_deterministic_algorithms(False)
+        r['seconds'] = time.perf_counter() - t0
+        sub[name] = r
+        print('  peritem', name, 'PASS' if r.get('pass') else 'FAIL', f"{r['seconds']:.1f}s", flush=True)
+    res.update(sub)
+    res['pass'] = all(r.get('pass') for r in sub.values())
+    return res
+
+
 # ====================================================================================================================== driver
 def run(module, parts='identity,relation,resume,real,memory'):
     global T, C, M86
@@ -688,7 +1293,7 @@ def run(module, parts='identity,relation,resume,real,memory'):
            'code': T.code_manifest(), 'selftest_sha256': C.sha256_file(Path(__file__)), 'date': time.strftime('%Y-%m-%d %H:%M:%S'),
            'parts': {}}
     fns = {'identity': part_identity, 'relation': part_relation, 'resume': part_resume, 'real': part_real,
-           'memory': lambda d: part_memory(d, True), 'memory_small': lambda d: part_memory(d, False)}
+           'memory': lambda d: part_memory(d, True), 'memory_small': lambda d: part_memory(d, False), 'peritem': part_peritem}
     OUTDIR.mkdir(parents=True, exist_ok=True); TMP.mkdir(parents=True, exist_ok=True)
     for p in parts:
         t0 = time.perf_counter()

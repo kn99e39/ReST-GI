@@ -220,6 +220,13 @@ side / air. Dielectric interface states carry side ∈ {outside, inside} and med
 | Functional outgoing `b[N,S,64,A,3]` | outgoing radiance hat coefficients: L(x, ω) = Σ_s h_s(x) Σ_α g_α(ω) b[s, bin(ω), α] | spatial hats × within-bin angular hats g_α on the bin's (cos, φ) rectangle; bin mean = native-compatible scalar | patch × bins |
 | Incident functional `e[N,S,64,3]` | incident radiance-weighted irradiance per bin at spatial node s (hat projection of gathered radiance with cos·dω/κ) | same spatial hats; per-bin angular moments only where the receiver head consumes them | patch × bins |
 
+- **Node masses and the functional source (implementation decisions before the freeze, 2026-12-14).**
+  - Node masses m_s are exact: analytic tents on D01 rectangles, and exact clipped-polygon integration over the mesh pieces on LR3.
+  - A node is active iff its raw mass is ≥ M_MIN = 0.02. Hats are renormalised over the active nodes (h~), with masses m~.
+  - σ_s is the hat-weighted area average of the incident field. It is estimated on its own dense quadrature (256 area-stratified
+    points per patch) and rescaled per (patch, bin, channel) so that Σ_s m~_s σ_s equals the unchanged native s exactly.
+  - So σ inherits the native s error, and the functional and scalar arms see the identical scalar source.
+  - For several lights, σ is the sum of the per-light σ.
 - Resolutions S (spatial) and A (angular) are configuration, not invariants. Primary values: S = 3×3 bilinear nodes and
   A = 3×3 within-bin bilinear nodes.
 - These values are fixed prospectively from a memory budget, not tuned: the LR3 b for one light is 8,051·9·64·9·3·4 B ≈ 0.5 GB.
