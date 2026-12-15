@@ -1,0 +1,86 @@
+{
+ "batch": "WL133",
+ "development_run": false,
+ "run_root": "results/prof133/primary",
+ "protocol": "experiments/ecro_prof133/protocol/prof133.json",
+ "error_map_scale": "not applicable (no image comparison in this batch)",
+ "n_figures": 14,
+ "figure_seconds": 4.770925998687744,
+ "figures": [
+  {
+   "file": "ranked_cost_items_and_theoretical_headroom.png",
+   "title": "Ranked cost items and theoretical headroom",
+   "sha256": "1294f074ff42e23f65ae22057bb28d2d89f7bdb711a1b29a497e5df255fe9909"
+  },
+  {
+   "file": "native_lr3_lifecycle_operation_time_b3_vs_b1.png",
+   "title": "Native LR3: lifecycle operation time (B3 current vs B1 eager)",
+   "sha256": "30b68fdb1e9923d0f42a0c7590ba82811f3db228751fb70ab6e146d58822db5f"
+  },
+  {
+   "file": "native_lr3_update_stages_and_generator_substages.png",
+   "title": "Native LR3: update stages and generator substages",
+   "sha256": "accc8ce4100bc82f7805df1ff06de4c3f14abd5e52edf541d30dac17f1cad043"
+  },
+  {
+   "file": "reconstruction_lr3_frame_time_by_mode.png",
+   "title": "Reconstruction (XRI) on LR3: frame time by mode",
+   "sha256": "66b9ac09f77d934d55568463c5dd751bf8e6826f942b870bb0d73edfccd0c622"
+  },
+  {
+   "file": "functional_e2_chain_stage_time_per_arm.png",
+   "title": "Functional (WL126D E2): chain stage time per arm",
+   "sha256": "d9f95ef151e4c28ad3380b680db12502425787ec831c0c7c5a645c3fb5ce5283"
+  },
+  {
+   "file": "functional_e2_generated_vs_consumed_coefficients.png",
+   "title": "Functional: generated vs consumed coefficients",
+   "sha256": "bd120feeaf4c6ea1d2857e36561ad5befad8cd305b9f1073f68e3e557b159b64"
+  },
+  {
+   "file": "functional_e2_camera_readout_launch_time.png",
+   "title": "Functional: camera readout launch time by representation set",
+   "sha256": "a67295b27c598068205fc38e793530d8ca988482447182eb7dba91d5c87285a4"
+  },
+  {
+   "file": "functional_e2_dynamic_update_cost.png",
+   "title": "Functional: dynamic update cost (illumination change, geometry edit)",
+   "sha256": "aad6976b29964705ab933a525fb516b56faaaf3ab60b017f677bfecf56f89ce7"
+  },
+  {
+   "file": "optical_b_sph_camera_side_time_breakdown.png",
+   "title": "Optical (WL130A B_SPH): camera-side time breakdown",
+   "sha256": "1cf5093fca0091f12a4fc394f84e51284e7c5752b35937abd6295c4c76f85f7e"
+  },
+  {
+   "file": "optical_b_sph_atoms_and_exit_energy_by_order.png",
+   "title": "Optical: composition rows and exit energy by order",
+   "sha256": "7af9daf7e8f0ece34aae746c5ab1e3791c1783a50e56ece93891651e6416ec9f"
+  },
+  {
+   "file": "optical_b_sph_dynamic_update_cost.png",
+   "title": "Optical: dynamic update cost",
+   "sha256": "0496ecec128b66bf3fc5f868b0fcd805d726d0e5b4ecbd21e3fc6e8cddb1d9d8"
+  },
+  {
+   "file": "memory_persistent_state_native_and_functional.png",
+   "title": "Memory: persistent state (native LR3) and functional coupling / state",
+   "sha256": "21d75ea6998b638a0251e02f7fceb2c1a04c9616146562a9636e72458712d7a3"
+  },
+  {
+   "file": "nsight_systems_gpu_busy_vs_wall_time_per_range.png",
+   "title": "Nsight Systems: GPU busy vs wall time per synchronised range",
+   "sha256": "ac7baf77de8c2d3c2805f255228a0b8773dbad5efb771736860d020ed4e5fa99"
+  },
+  {
+   "file": "nsight_systems_top_kernels_per_workload.png",
+   "title": "Nsight Systems: top kernels per workload",
+   "sha256": "7445a70d967fed93d809bbd60587c2943ebbd2e17d485d14d462e365cd02d6d7"
+  }
+ ],
+ "notes": [],
+ "analysis133_json_sha256": "05552f8f02650b275d873defee16114ed6a0f598b54a95a07ca2b27bca3af20b",
+ "index_html_sha256": "1c57c28ac9da4bffdc78bef4fba31470ad4a0754048108e8a0181f5faedbe1fa",
+ "index_pdf_sha256": "635c183c839267d5b13aa763028b7a5233f4c9904ea2805fda5a172495f53a6b",
+ "note": "Presentation only; no gate reads this folder."
+}

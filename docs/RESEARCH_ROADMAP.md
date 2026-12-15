@@ -213,6 +213,26 @@ established in WL129A and establish a geometry infrastructure compatible with bo
 Transport." Nothing is adopted or merged. No successor is authorised.
 [WL131 worklog](worklogs/131_WORKLOG_GEOMETRY_DRIVEN_RELATION_DISCOVERY.md)
 
+**Status (2026-12-15, WL133).** WL133 is a regular measurement-only batch: a baseline profile of the H2 transport economics. Protocol `prof133_v1` (frozen `9b587204`); local RTX 5080. Nothing was optimised, trained or changed. Parity held on every workload.
+
+Established cost findings (synchronised medians; per-workload critical paths; S_max theoretical):
+- **Native LR3 (WL117 B3).** Static frame 0.67 ms; source update 6.4 ms; full recompute 16.0 ms.
+  - The generator takes 12.0 ms, and 54 % of it is the directional heads.
+  - The dense gather matrix (1.39 % density) is the largest state, at 247 MiB.
+  - scene86 geometry edits cost 4.9–5.4 ms per event.
+- **H2 functional (WL126D E2 cohort, component level).** The functional sender's light-independent `kernels()` takes 7.4 ms of a 9.5–10.0 ms chain and is re-evaluated at every call. Scalar arms take 0.58 ms, low-rank arms 2.9–3.2 ms.
+  - Dense coupling reads 10.3 % of the generated functional coefficients; native-bank coupling reads 0.9 %.
+  - The camera readout is 94 % GPU-idle: 1.2 ms GPU busy in 20.8 ms.
+  - A geometry edit takes 5.8 s, of which 4.7 s is the cohort geometry build.
+- **Medium-aware optical (WL130A B_SPH).**
+  - Camera side 1.29 s: launch / synchronisation-bound (kernels 2–3 µs, GPU busy 17 %). The learned interface excursion is 69 % of it.
+  - The learned response costs 34× the physical response per row.
+  - Receiver maps take 49 s and process every row at all 64 orders, although < 1e-3 of the exit energy remains after order 5.
+  - A light-colour change recomputes every map, as a rigid move does.
+- **XRI reconstruction.** It adds 1.2–2.0 ms per steady 4-spp frame, and 2.4–4.5 ms more when the camera changes every frame.
+
+Unresolved: compute / bandwidth classes (Nsight Compute unsupported on the host), the native kernel timeline, per-order composition time, and every quality-matched comparison. No successor is authorised. [WL133 worklog](worklogs/133_WORKLOG_H2_TRANSPORT_ECONOMICS_BASELINE_PROFILING.md)
+
 **Status (2026-12-13, WL128).** WL128 tested an object-local learned boundary-to-boundary response for dielectric internal optical transport on four fixtures (glass slab, tinted absorbing prism with total internal reflection, smooth sphere, rough sphere), protocol `opt128_v1` + Amendment 1, local RTX 5080. **Central verdict: NOT_SUPPORTED** (frozen rule: V8 actual learned response NOT_SUPPORTED).
 - **Gates.** The oracle matches the Mitsuba light tracer (flux within 0.06 %). The lattice composition ledger closes to 1e-16. The learned response (C3, two seeds) passes G_C on the slab and both spheres (bias_3.125 0.001–0.095). G_C fails on the prism on the learned-contract superposition item: 4.4e-5 / 3.7e-5 against ≤ 1e-9. Accuracy passes (bias_3.125 0.054–0.093, flux within 0.08 %).
   - A labelled post hoc diagnostic attributes the superposition value to float32 kernel selection by batch row count: fixed-shape evaluation gives 7e-17.

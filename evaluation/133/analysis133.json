@@ -1,0 +1,4062 @@
+{
+ "labels_rule": "MEASURED = synchronised wall-clock / counted / allocator values from this run; ESTIMATED = derived with an assumption (stated); UNRESOLVED = not measurable with the available instrumentation",
+ "W_N": {
+  "ops_ms": {
+   "static_1spp": {
+    "B3": 0.6739500022376888,
+    "B3_p05_p95": [
+     0.6212000007508323,
+     0.7226000016089529
+    ],
+    "B1": 6.721899999320158,
+    "B1_over_B3": 9.973885268939398
+   },
+   "source_update_1spp": {
+    "B3": 6.431200001316029,
+    "B3_p05_p95": [
+     6.334499998047249,
+     6.67780000003404
+    ],
+    "B1": 128.3188000015798,
+    "B1_over_B3": 19.952543844900124
+   },
+   "full_recompute_1spp": {
+    "B3": 15.998450000552111,
+    "B3_p05_p95": [
+     15.908500001387438,
+     16.287099999317434
+    ],
+    "B1": 207.0643500010192,
+    "B1_over_B3": 12.942775706013604
+   },
+   "static_4spp": {
+    "B3": 1.2158500012446893,
+    "B3_p05_p95": [
+     1.1647999999695458,
+     1.2666999973589554
+    ],
+    "B1": 7.1725499983585905,
+    "B1_over_B3": 5.8992063091795135
+   },
+   "source_update_4spp": {
+    "B3": 6.965450000279816,
+    "B3_p05_p95": [
+     6.8791000012424774,
+     7.221399999252753
+    ],
+    "B1": 128.43029999930877,
+    "B1_over_B3": 18.438191357938035
+   },
+   "full_recompute_4spp": {
+    "B3": 16.52375000048778,
+    "B3_p05_p95": [
+     16.46709999840823,
+     16.776199998275843
+    ],
+    "B1": 207.33035000012023,
+    "B1_over_B3": 12.547415083985165
+   }
+  },
+  "init_ms_B3": {
+   "init_scene_load_ms": 182.4229000012565,
+   "init_patch_tables_host_ms": 5643.201000002591,
+   "init_model_load_ms": 1000.5925999976171,
+   "init_relation_ms": 32.64180000041961,
+   "init_source_ms": 139.16930000050343,
+   "init_generator_and_table_ms": 1251.2464000028558,
+   "init_handoff_ms": 0.05330000203684904,
+   "init_first_frame_ms": 357.927799999743,
+   "init_total_ms": 8634.985299999244
+  },
+  "persistent_bytes_B3": {
+   "model_params": 2942656,
+   "model_buffers": 2224892,
+   "relation_hit_dbin": 65953792,
+   "table_B": 6183168,
+   "source_s": 6183168,
+   "factors": 272059392,
+   "gen_cache": 308771952,
+   "drjit_tables": 114782564
+  },
+  "final_mem_B3": {
+   "allocated_mib": 750.2587890625,
+   "reserved_mib": 1792.0,
+   "max_allocated_mib": 887.84912109375,
+   "max_reserved_mib": 1792.0
+  },
+  "full_update_stages_ms": {
+   "relation_ms": 0.9807999995246064,
+   "source_ms": 3.6980000004405156,
+   "generator_table_ms": 12.019699999655131,
+   "handoff_ms": 0.04239999907440506,
+   "total_ms": 16.7431999980181,
+   "wall_ms": 16.765100001066457
+  },
+  "source_update_stages_ms": {
+   "source_ms": 3.705800001625903,
+   "apply_table_ms": 2.025600002525607,
+   "handoff_ms": 0.026300000172341242,
+   "total_ms": 5.7643000000098255,
+   "wall_ms": 5.800899998575915
+  },
+  "generator_substages_gen117_ms": {
+   "form_factors_and_gather_cache": 1.159887969493866,
+   "token_construction": 0.1003199964761734,
+   "message_passing_round0": 0.5035040080547333,
+   "global_aggregation_round0": 0.03855999931693077,
+   "token_update_round0": 0.09667199850082397,
+   "message_passing_round1": 0.5017119944095612,
+   "global_aggregation_round1": 0.03859199956059456,
+   "token_update_round1": 0.09667199850082397,
+   "message_passing_round2": 0.5016639828681946,
+   "global_aggregation_round2": 0.03859199956059456,
+   "token_update_round2": 0.09667199850082397,
+   "directional_heads_c_a": 6.440944194793701,
+   "global_heads_Q_P": 0.3184479922056198,
+   "apply_sender_activations": 0.38446399569511414,
+   "apply_single_flight_gather": 0.6635839939117432,
+   "apply_global_response": 0.5955359935760498,
+   "high_table_coarse": 0.3850240111351013,
+   "_total": 11.9650559425354
+  },
+  "generator_heads_share": 0.5383129193651611,
+  "relation_structure": {
+   "N": 8051,
+   "rays": 4122112,
+   "valid_rays": 2528632,
+   "nonzeros_Ft": 897842,
+   "density": 0.01385161028082047,
+   "row_nnz_median": 31.0,
+   "row_nnz_p95": 351.0,
+   "row_nnz_max": 402.0,
+   "dense_Ft_bytes": 259274404,
+   "csr_bytes_est": 10838520
+  },
+  "drjit_programs": {
+   "relation_frozen": {
+    "kernels": 3,
+    "gpu_ms": 0.5726080047897995,
+    "codegen_ms": 0.5138000547885895,
+    "backend_ms": 70.8893051147461
+   },
+   "source_frozen": {
+    "kernels": 2,
+    "gpu_ms": 1.9752000197768211,
+    "codegen_ms": 0.11110000312328339,
+    "backend_ms": 0.0
+   },
+   "frame_1spp_frozen": {
+    "kernels": 3,
+    "gpu_ms": 0.32579198852181435,
+    "codegen_ms": 1.484200119972229,
+    "backend_ms": 349.5840148925781
+   },
+   "frame_4spp_frozen": {
+    "kernels": 3,
+    "gpu_ms": 0.9005760112777352,
+    "codegen_ms": 1.4215000867843628,
+    "backend_ms": 0.0
+   },
+   "relation_eager": {
+    "kernels": 2,
+    "gpu_ms": 0.5653119790367782,
+    "codegen_ms": 0.6399000287055969,
+    "backend_ms": 79.595703125
+   },
+   "source_eager": {
+    "kernels": 2,
+    "gpu_ms": 1.9587520528584719,
+    "codegen_ms": 0.10100000351667404,
+    "backend_ms": 0.0
+   },
+   "frame_1spp_eager": {
+    "kernels": 4,
+    "gpu_ms": 0.3438719939440489,
+    "codegen_ms": 1.4228001767769456,
+    "backend_ms": 215.5163116455078
+   },
+   "frame_4spp_eager": {
+    "kernels": 4,
+    "gpu_ms": 0.8912319885566831,
+    "codegen_ms": 1.5616000834852457,
+    "backend_ms": 0.0
+   }
+  },
+  "static_1spp_gpu_vs_wall": {
+   "drjit_gpu_ms": 0.32579198852181435,
+   "wall_ms": 0.6739500022376888,
+   "non_kernel_ms": 0.3481580137158744
+  },
+  "generator_torch_profile": {
+   "cuda_kernel_launches": 116,
+   "cuda_time_ms": 11.764608000000004,
+   "cpu_time_ms": 12.199699999999998
+  },
+  "cold": {
+   "process_start_to_main_s": 1.1006553173065186,
+   "construct_s": 7.0582027999989805,
+   "init_state_s": 1.3327647999976762,
+   "first_static_1spp_ms": 354.02740000063204,
+   "second_static_1spp_ms": 0.8172000016202219,
+   "third_static_1spp_ms": 0.7320000004256144,
+   "first_source_update_ms": 10.837499998160638,
+   "first_full_recompute_ms": 97.08519999912824,
+   "second_source_update_ms": 9.52040000265697,
+   "second_full_recompute_ms": 27.30179999707616,
+   "total_s": 8.887302600000112
+  },
+  "cold_init_ms": {
+   "init_scene_load_ms": 187.56020000000717,
+   "init_patch_tables_host_ms": 5654.798399998981,
+   "init_model_load_ms": 1014.6320999992895,
+   "init_relation_ms": 12.865199998486787,
+   "init_source_ms": 57.081799997831695,
+   "init_generator_and_table_ms": 1263.9187999993737,
+   "init_handoff_ms": 0.0594000011915341
+  },
+  "cold_n": 3,
+  "memory": {
+   "lifecycle": {
+    "after_init": {
+     "allocated": 14405120,
+     "reserved": 27262976,
+     "peak_allocated": 15325696,
+     "peak_reserved": 27262976
+    },
+    "after_init_state": {
+     "allocated": 786703360,
+     "reserved": 1656750080,
+     "peak_allocated": 2114492928,
+     "peak_reserved": 2434793472
+    },
+    "after_first_static": {
+     "allocated": 786703360,
+     "reserved": 1677721600,
+     "peak_allocated": 2114492928,
+     "peak_reserved": 2434793472
+    },
+    "source_update": {
+     "allocated": 786703360,
+     "reserved": 1811939328,
+     "peak_allocated": 930977280,
+     "peak_reserved": 1811939328
+    },
+    "full_recompute": {
+     "allocated": 785548288,
+     "reserved": 1879048192,
+     "peak_allocated": 929822208,
+     "peak_reserved": 1879048192
+    },
+    "static_4spp": {
+     "allocated": 785548288,
+     "reserved": 1879048192,
+     "peak_allocated": 799372288,
+     "peak_reserved": 1879048192
+    }
+   },
+   "inventory": {
+    "model_params": 2942656,
+    "model_buffers": 2224892,
+    "relation_hit_dbin": 65953792,
+    "table_B": 6183168,
+    "source_s": 6183168,
+    "geostate": {
+     "cen": 96612,
+     "nrm": 96612,
+     "tan": 96612,
+     "area": 32204,
+     "mat": 64408
+    },
+    "factors": {
+     "c": 98930688,
+     "a": 98930688,
+     "Q": 37099008,
+     "P": 37099008
+    },
+    "gen_cache": {
+     "Ft": 259274404,
+     "rowsum": 32204,
+     "gidx": 32976896,
+     "gw": 16488448
+    },
+    "drjit_tables": {
+     "PTB": 289836,
+     "TV0": 11340624,
+     "TE1": 11340624,
+     "TE2": 11340624,
+     "TCDF": 3780208,
+     "TKEY": 7560416,
+     "TOFF": 32204,
+     "TCNT": 32204,
+     "FOFF": 100,
+     "FCLS": 2029696,
+     "KEYS": 17236,
+     "KFRONT": 17236,
+     "KBACK": 17236,
+     "US": 65953792,
+     "UP": 1030528
+    },
+    "drjit_malloc": {
+     "note": "Dr.Jit allocations are outside the torch allocator; total device use from nvidia-smi",
+     "nvidia_smi_used_mib": 3578.0
+    }
+   }
+  },
+  "scene86_V_SSS_TOUR": {
+   "total_ms": 5.388499997934559,
+   "parts_ms": {
+    "geometry_update": 1.6501500012964243,
+    "relation_update": 0.47185000039462466,
+    "lights": 0.10460000157763716,
+    "source": 0.38354999924195,
+    "generator_apply": 1.2759000001096865,
+    "table_handoff": 0.03130000186502002,
+    "frame": 0.9476499981246889
+   },
+   "drjit_gpu_ms": {
+    "geometry_update": 0.1280799995874986,
+    "relation_update": 0.22056000004522502,
+    "lights": 0.0,
+    "source": 0.08212799951434135,
+    "generator_apply": 0.0,
+    "table_handoff": 0.0,
+    "frame": 0.7780160042457283
+   },
+   "dynamic_frame_ms": {
+    "512x1": 4.993649999960326,
+    "512x4": 7.1649999990768265,
+    "1024x1": 6.490099996881327
+   },
+   "dirty_rays_median": 650240.0,
+   "events": 28,
+   "memory": {
+    "torch_peak_mib": 286.4384765625,
+    "device_used_delta_mib": 948.0,
+    "state_bytes_resident": 20807680
+   }
+  },
+  "scene86_SEL": {
+   "total_ms": 4.894199999398552,
+   "parts_ms": {
+    "geometry_update": 1.5655499992135447,
+    "relation_update": 0.4263500013621524,
+    "lights": 0.1004999994620448,
+    "source": 0.3763999993680045,
+    "generator_apply": 1.2408500006131362,
+    "table_handoff": 0.03000000106112566,
+    "frame": 0.9227999980794266
+   },
+   "drjit_gpu_ms": {
+    "geometry_update": 0.1391520001925528,
+    "relation_update": 0.21100800042040646,
+    "lights": 0.0,
+    "source": 0.07891199737787247,
+    "generator_apply": 0.0,
+    "table_handoff": 0.0,
+    "frame": 0.7550559937953949
+   },
+   "dynamic_frame_ms": {
+    "512x1": 4.657649997170665,
+    "512x4": 6.836999997176463,
+    "1024x1": 6.064449995392351
+   },
+   "dirty_rays_median": 650240.0,
+   "events": 28,
+   "memory": {
+    "torch_peak_mib": 285.11962890625,
+    "device_used_delta_mib": 968.0,
+    "state_bytes_resident": 20807680
+   }
+  }
+ },
+ "W_R": {
+  "RAW": {
+   "steady_4spp_ms": 1.2406999994709622,
+   "steady_1spp_ms": 0.6891000011819415,
+   "new_camera_each_frame_4spp_ms": 2.1148999985598493,
+   "first_frame_incl_load_capture_ms": 2.576999999291729,
+   "increment_over_RAW_4spp_ms": 0.0,
+   "net_parameters": {},
+   "pipeline_stats": {
+    "guide_hits": 0,
+    "guide_misses": 0,
+    "graph_builds": 0
+   },
+   "peak_reserved_after": 2390753280,
+   "torch_profiler_4spp": null
+  },
+  "U": {
+   "steady_4spp_ms": 2.4754500009294134,
+   "steady_1spp_ms": 1.9286999995529186,
+   "new_camera_each_frame_4spp_ms": 4.834399998799199,
+   "first_frame_incl_load_capture_ms": 299.70309999771416,
+   "increment_over_RAW_4spp_ms": 1.2347500014584512,
+   "net_parameters": {
+    "U_LR3_r0": 216214
+   },
+   "pipeline_stats": {
+    "guide_hits": 983,
+    "guide_misses": 224,
+    "graph_builds": 1
+   },
+   "peak_reserved_after": 2877292544,
+   "torch_profiler_4spp": {
+    "kernel_launches": 115,
+    "kernel_time_ms": 1.1927579999999993,
+    "cpu_self_time_ms": 2.4986999999999995
+   }
+  },
+  "G": {
+   "steady_4spp_ms": 3.0716999990545446,
+   "steady_1spp_ms": 2.5103499992837897,
+   "new_camera_each_frame_4spp_ms": 7.167100000515347,
+   "first_frame_incl_load_capture_ms": 245.22199999773875,
+   "increment_over_RAW_4spp_ms": 1.8309999995835824,
+   "net_parameters": {
+    "G_LR3_r0": 216988
+   },
+   "pipeline_stats": {
+    "guide_hits": 1769,
+    "guide_misses": 379,
+    "graph_builds": 2
+   },
+   "peak_reserved_after": 2950692864,
+   "torch_profiler_4spp": {
+    "kernel_launches": 131,
+    "kernel_time_ms": 1.7025690000000009,
+    "cpu_self_time_ms": 2.263
+   }
+  },
+  "T": {
+   "steady_4spp_ms": 3.230250000342494,
+   "steady_1spp_ms": 2.684700002646423,
+   "new_camera_each_frame_4spp_ms": 7.714999999734573,
+   "first_frame_incl_load_capture_ms": 225.6350999996357,
+   "increment_over_RAW_4spp_ms": 1.9895500008715317,
+   "net_parameters": {
+    "T_LR3_r0": 217762
+   },
+   "pipeline_stats": {
+    "guide_hits": 2514,
+    "guide_misses": 526,
+    "graph_builds": 3
+   },
+   "peak_reserved_after": 3005218816,
+   "torch_profiler_4spp": {
+    "kernel_launches": 131,
+    "kernel_time_ms": 1.8793899999999968,
+    "cpu_self_time_ms": 2.4304999999999994
+   }
+  },
+  "camera_only_raw_ms": {
+   "yaw+0_1spp": 0.6829499980085529,
+   "yaw-6_1spp": 0.6775500005460344,
+   "yaw-3_1spp": 0.6951999985176371,
+   "yaw+3_1spp": 0.6986499993217876,
+   "yaw+6_1spp": 0.6868499986012466,
+   "yaw+0_4spp": 1.2374999987514457,
+   "yaw-6_4spp": 1.2394499990477925,
+   "yaw-3_4spp": 1.2272500007384224,
+   "yaw+3_4spp": 1.2358000003587222,
+   "yaw+6_4spp": 1.226200000019162,
+   "alternating_4spp": 2.094800000122632
+  },
+  "first_frame_after_source_update_ms": {
+   "U": 2.6261000020895153,
+   "G": 7.940299998153932,
+   "T": 8.42489999922691
+  }
+ },
+ "W_F": {
+  "build_one_shot_ms": {
+   "cohort_total_ms": 4029.5874000003096,
+   "group_c0_ms": 193.1012000022747,
+   "dense_coupling_build_ms": 121.26200000056997,
+   "native_relation_bank_ms": 9.105599998292746,
+   "native_coupling_build_ms": 20.56090000041877,
+   "chain_checkpoint_load_ms": 343.56689999913215
+  },
+  "arms_ms": {
+   "D1_SS": {
+    "sender_ms": 0.3699000008055009,
+    "sender_kernels_only_ms": 0.26559999969322234,
+    "sender_contraction_only_ms": 0.08309999975608662,
+    "couple_ms": 0.018799999452312477,
+    "project_ms": 0.042100000428035855,
+    "receiver_ms": 0.10535000183153898,
+    "receiver_weights_only_ms": 0.025549999918439426,
+    "chain_end_to_end_ms": 0.5752500001108274,
+    "encode_plus_chain_ms": 3.548399999999674
+   },
+   "D3_FF": {
+    "sender_ms": 7.689399999435409,
+    "sender_kernels_only_ms": 7.426300000588526,
+    "sender_contraction_only_ms": 0.3443000023253262,
+    "couple_ms": 0.2661499984242255,
+    "project_ms": 1.5494500003114808,
+    "receiver_ms": 0.28544999986479525,
+    "receiver_weights_only_ms": 0.1999000014620833,
+    "chain_end_to_end_ms": 9.952600001270184,
+    "encode_plus_chain_ms": 12.912449999930686
+   },
+   "D4_FF_native": {
+    "sender_ms": 7.691849998082034,
+    "sender_kernels_only_ms": 7.424299998092465,
+    "sender_contraction_only_ms": 0.3452499986451585,
+    "couple_ms": 0.04394999996293336,
+    "project_ms": 1.3696500009245938,
+    "receiver_ms": 0.2856999999494292,
+    "receiver_weights_only_ms": 0.19865000103891362,
+    "chain_end_to_end_ms": 9.532199999739532,
+    "encode_plus_chain_ms": 12.485599998399266
+   },
+   "D4_SS_native": {
+    "sender_ms": 0.3619500002969289,
+    "sender_kernels_only_ms": 0.2609000002848916,
+    "sender_contraction_only_ms": 0.08254999920609407,
+    "couple_ms": 0.016600002709310502,
+    "project_ms": 0.04369999987829942,
+    "receiver_ms": 0.10279999878548551,
+    "receiver_weights_only_ms": 0.025400000595254824,
+    "chain_end_to_end_ms": 0.5756000009569107,
+    "encode_plus_chain_ms": 3.5879500010196352
+   },
+   "D2_FF_r16": {
+    "sender_ms": 0.6558999994012993,
+    "sender_kernels_only_ms": 0.4358000005595386,
+    "sender_contraction_only_ms": 0.24494999888702296,
+    "couple_ms": 0.26344999969296623,
+    "project_ms": 1.5409999978146516,
+    "receiver_ms": 0.28744999872287735,
+    "receiver_weights_only_ms": 0.2008499977819156,
+    "chain_end_to_end_ms": 2.928200001406367,
+    "encode_plus_chain_ms": 6.498449998616707
+   },
+   "D2_FF_r256": {
+    "sender_ms": 0.968400001511327,
+    "sender_kernels_only_ms": 0.7432499987771735,
+    "sender_contraction_only_ms": 0.24595000104454812,
+    "couple_ms": 0.2643999996507773,
+    "project_ms": 1.5509500008192845,
+    "receiver_ms": 0.28790000033040997,
+    "receiver_weights_only_ms": 0.19735000023501925,
+    "chain_end_to_end_ms": 3.238849998524529,
+    "encode_plus_chain_ms": 6.1436500000127126
+   }
+  },
+  "encode_ms": 2.895000001444714,
+  "native_table_ms": 0.32145000113814604,
+  "readout_ms": {
+   "low_only": 15.943699998388183,
+   "native3": 18.551200000729295,
+   "native3_plus_1_learned": 19.642400000520865,
+   "native3_plus_2_learned": 20.628850001230603
+  },
+  "readout_increment_over_low_ms": {
+   "native3": 2.607500002341112,
+   "native3_plus_1_learned": 3.698700002132682,
+   "native3_plus_2_learned": 4.68515000284242
+  },
+  "utilisation": {
+   "dense": {
+    "functional_coefficients_generated": 282240,
+    "functional_coefficients_read": 29160,
+    "functional_read_fraction": 0.10331632653061225,
+    "functional_reads_total": 2922640,
+    "functional_reads_per_unique": 100.22770919067216,
+    "scalar_bins_generated": 640,
+    "scalar_bins_read": 159,
+    "scalar_read_fraction": 0.2484375,
+    "endpoint_evaluations": 182665,
+    "endpoints_per_unique_patch_bin": 1148.8364779874214,
+    "receiver_nodes_seen_fraction": 0.8928571343421936
+   },
+   "native": {
+    "functional_coefficients_generated": 282240,
+    "functional_coefficients_read": 2644,
+    "functional_read_fraction": 0.009367913832199546,
+    "functional_reads_total": 3136,
+    "functional_reads_per_unique": 1.1860816944024206,
+    "scalar_bins_generated": 640,
+    "scalar_bins_read": 75,
+    "scalar_read_fraction": 0.1171875,
+    "endpoint_evaluations": 196,
+    "endpoints_per_unique_patch_bin": 2.6133333333333333,
+    "receiver_nodes_seen_fraction": 0.24085885286331177
+   }
+  },
+  "coupling_bytes": {
+   "dense": {
+    "Qh": 36533008,
+    "Pm": 38684360,
+    "P1": 2200180,
+    "hits": 182665
+   },
+   "native": {
+    "Qh": 39208,
+    "Pm": 3650312,
+    "P1": 10552,
+    "hits": 196
+   }
+  },
+  "sizes": {
+   "cohort_sender_patches": 10,
+   "cohort_receivers": 16,
+   "source_patches": 10,
+   "light_atoms": 160,
+   "bins": 64,
+   "local441_per_bin": 441,
+   "x_functional_shape": [
+    1,
+    490,
+    576,
+    3
+   ],
+   "x_scalar_shape": [
+    1,
+    10,
+    64,
+    3
+   ],
+   "dense_hits": 182665,
+   "native_hits": 196,
+   "dense_Qh_nnz": 2922640,
+   "native_Qh_nnz": 3136,
+   "dense_Pm_nnz": 2922640,
+   "dense_P1_nnz": 182665,
+   "native_Pm_nnz": 3136,
+   "native_P1_nnz": 196
+  },
+  "state_bytes": {
+   "D1_SS": {
+    "x_in": 7680,
+    "sender_S_kernel": 800,
+    "sender_A_kernel": 98304,
+    "sender_Y_intermediate": 15360,
+    "b_outgoing": 7680,
+    "y_delivered": 2191980,
+    "e_incident": 12288,
+    "T_out": 1344
+   },
+   "D3_FF": {
+    "x_in": 3386880,
+    "sender_S_kernel": 352800,
+    "sender_A_kernel": 43352064,
+    "sender_Y_intermediate": 1244160,
+    "b_outgoing": 3386880,
+    "y_delivered": 2191980,
+    "e_incident": 5419008,
+    "T_out": 1344
+   },
+   "D4_FF_native": {
+    "x_in": 3386880,
+    "sender_S_kernel": 352800,
+    "sender_A_kernel": 43352064,
+    "sender_Y_intermediate": 1244160,
+    "b_outgoing": 3386880,
+    "y_delivered": 2352,
+    "e_incident": 5419008,
+    "T_out": 1344
+   },
+   "D4_SS_native": {
+    "x_in": 7680,
+    "sender_S_kernel": 800,
+    "sender_A_kernel": 98304,
+    "sender_Y_intermediate": 15360,
+    "b_outgoing": 7680,
+    "y_delivered": 2352,
+    "e_incident": 12288,
+    "T_out": 1344
+   },
+   "D2_FF_r16": {
+    "x_in": 3386880,
+    "sender_S_kernel": 352800,
+    "sender_A_kernel": 43352064,
+    "sender_Y_intermediate": 1244160,
+    "b_outgoing": 3386880,
+    "y_delivered": 2191980,
+    "e_incident": 5419008,
+    "T_out": 1344
+   },
+   "D2_FF_r256": {
+    "x_in": 3386880,
+    "sender_S_kernel": 352800,
+    "sender_A_kernel": 43352064,
+    "sender_Y_intermediate": 1244160,
+    "b_outgoing": 3386880,
+    "y_delivered": 2191980,
+    "e_incident": 5419008,
+    "T_out": 1344
+   }
+  },
+  "macs": {
+   "D1_SS": {
+    "contraction_1": 38400,
+    "contraction_2": 245760
+   },
+   "D3_FF": {
+    "contraction_1": 152409600,
+    "contraction_2": 975421440
+   },
+   "D4_FF_native": {
+    "contraction_1": 152409600,
+    "contraction_2": 975421440
+   },
+   "D4_SS_native": {
+    "contraction_1": 38400,
+    "contraction_2": 245760
+   },
+   "D2_FF_r16": {
+    "contraction_1": 152409600,
+    "contraction_2": 975421440
+   },
+   "D2_FF_r256": {
+    "contraction_1": 152409600,
+    "contraction_2": 975421440
+   }
+  },
+  "mlp_rows": {
+   "D1_SS": {
+    "S_pairs": 100,
+    "A_pairs": 4096
+   },
+   "D3_FF": {
+    "S_pairs": 44100,
+    "A_pairs": 1806336
+   },
+   "D4_FF_native": {
+    "S_pairs": 44100,
+    "A_pairs": 1806336
+   },
+   "D4_SS_native": {
+    "S_pairs": 100,
+    "A_pairs": 4096
+   },
+   "D2_FF_r16": {
+    "S_pairs": 44100,
+    "A_pairs": 3712
+   },
+   "D2_FF_r256": {
+    "S_pairs": 44100,
+    "A_pairs": 3712
+   }
+  },
+  "parameters": {
+   "D1_SS": {
+    "sender": 18440,
+    "receiver": 448
+   },
+   "D3_FF": {
+    "sender": 18440,
+    "receiver": 39943
+   },
+   "D4_FF_native": {
+    "sender": 18440,
+    "receiver": 39943
+   },
+   "D4_SS_native": {
+    "sender": 18440,
+    "receiver": 448
+   },
+   "D2_FF_r16": {
+    "sender": 38658,
+    "receiver": 39943
+   },
+   "D2_FF_r256": {
+    "sender": 225858,
+    "receiver": 39943
+   }
+  },
+  "parity": {
+   "D1_SS": {
+    "sender_split_parity_maxabs": 0.0,
+    "parity_instrumented_vs_plain_maxabs": 1.862645149230957e-09,
+    "plain_run_to_run_maxabs": 1.862645149230957e-09,
+    "parity_ok": true
+   },
+   "D3_FF": {
+    "sender_split_parity_maxabs": 0.0,
+    "parity_instrumented_vs_plain_maxabs": 1.862645149230957e-09,
+    "plain_run_to_run_maxabs": 1.862645149230957e-09,
+    "parity_ok": true
+   },
+   "D4_FF_native": {
+    "sender_split_parity_maxabs": 0.0,
+    "parity_instrumented_vs_plain_maxabs": 0.0,
+    "plain_run_to_run_maxabs": 0.0,
+    "parity_ok": true
+   },
+   "D4_SS_native": {
+    "sender_split_parity_maxabs": 0.0,
+    "parity_instrumented_vs_plain_maxabs": 0.0,
+    "plain_run_to_run_maxabs": 0.0,
+    "parity_ok": true
+   },
+   "D2_FF_r16": {
+    "sender_split_parity_maxabs": 0.0,
+    "parity_instrumented_vs_plain_maxabs": 9.313225746154785e-10,
+    "plain_run_to_run_maxabs": 1.862645149230957e-09,
+    "parity_ok": true
+   },
+   "D2_FF_r256": {
+    "sender_split_parity_maxabs": 0.0,
+    "parity_instrumented_vs_plain_maxabs": 4.656612873077393e-10,
+    "plain_run_to_run_maxabs": 1.3969838619232178e-09,
+    "parity_ok": true
+   }
+  },
+  "events_ms": {
+   "D1_SS": {
+    "sender_kernels": 0.30403199791908264,
+    "sender_contraction_1": 0.06240000016987324,
+    "sender_contraction_2": 0.050464000552892685,
+    "couple": 0.03336000069975853,
+    "project": 0.05663999915122986,
+    "receiver_weights": 0.034192001447081566,
+    "receiver_contraction": 0.07780800014734268,
+    "_total": 0.6198240220546722
+   },
+   "D3_FF": {
+    "sender_kernels": 7.442575931549072,
+    "sender_contraction_1": 0.02864000014960766,
+    "sender_contraction_2": 0.23556800186634064,
+    "couple": 0.2494720071554184,
+    "project": 1.7244800329208374,
+    "receiver_weights": 0.19017599523067474,
+    "receiver_contraction": 0.0798719972372055,
+    "_total": 9.951311588287354
+   },
+   "D4_FF_native": {
+    "sender_kernels": 7.439808130264282,
+    "sender_contraction_1": 0.028624000027775764,
+    "sender_contraction_2": 0.23155200481414795,
+    "couple": 0.019872000440955162,
+    "project": 1.5393600463867188,
+    "receiver_weights": 0.19222399592399597,
+    "receiver_contraction": 0.0798719972372055,
+    "_total": 9.544303894042969
+   },
+   "D4_SS_native": {
+    "sender_kernels": 0.35119999945163727,
+    "sender_contraction_1": 0.06817599758505821,
+    "sender_contraction_2": 0.05967999994754791,
+    "couple": 0.036368001252412796,
+    "project": 0.05951999872922897,
+    "receiver_weights": 0.04964799992740154,
+    "receiver_contraction": 0.09491200000047684,
+    "_total": 0.725600004196167
+   },
+   "D2_FF_r16": {
+    "sender_kernels": 0.5046560168266296,
+    "sender_contraction_1": 0.028672000393271446,
+    "sender_contraction_2": 0.18227200210094452,
+    "couple": 0.24951999634504318,
+    "project": 1.729599952697754,
+    "receiver_weights": 0.19017599523067474,
+    "receiver_contraction": 0.0798719972372055,
+    "_total": 2.9647040367126465
+   },
+   "D2_FF_r256": {
+    "sender_kernels": 0.8145600259304047,
+    "sender_contraction_1": 0.02860799990594387,
+    "sender_contraction_2": 0.18031999468803406,
+    "couple": 0.2495039999485016,
+    "project": 1.7265120148658752,
+    "receiver_weights": 0.19017599523067474,
+    "receiver_contraction": 0.07577600330114365,
+    "_total": 3.262176036834717
+   }
+  },
+  "torch_profiler": {
+   "D1_SS": {
+    "kernel_launches": 47,
+    "kernel_time_ms": 0.11024199999999655,
+    "cpu_self_time_ms": 6.204700000000001
+   },
+   "D3_FF": {
+    "kernel_launches": 76,
+    "kernel_time_ms": 9.749360999999993,
+    "cpu_self_time_ms": 10.129199999999999
+   },
+   "D4_FF_native": {
+    "kernel_launches": 76,
+    "kernel_time_ms": 9.334825000000006,
+    "cpu_self_time_ms": 9.713
+   },
+   "D4_SS_native": {
+    "kernel_launches": 47,
+    "kernel_time_ms": 0.08896199999999953,
+    "cpu_self_time_ms": 1.2103
+   },
+   "D2_FF_r16": {
+    "kernel_launches": 66,
+    "kernel_time_ms": 2.6869769999999984,
+    "cpu_self_time_ms": 3.3943999999999988
+   },
+   "D2_FF_r256": {
+    "kernel_launches": 66,
+    "kernel_time_ms": 3.005833,
+    "cpu_self_time_ms": 3.669499999999999
+   }
+  },
+  "readout_kernel_history": {
+   "low_only": {
+    "wall_ms": 16.62939999732771,
+    "drjit_kernels": 2,
+    "drjit_kernel_ms_sum": 0.7390080187469721,
+    "codegen_ms_sum": 0.5910000596195459,
+    "backend_ms_sum": 0.0
+   },
+   "native3": {
+    "wall_ms": 19.24470000085421,
+    "drjit_kernels": 2,
+    "drjit_kernel_ms_sum": 1.0505600180476904,
+    "codegen_ms_sum": 0.608900036662817,
+    "backend_ms_sum": 0.0
+   },
+   "native3_plus_1_learned": {
+    "wall_ms": 20.051999999850523,
+    "drjit_kernels": 2,
+    "drjit_kernel_ms_sum": 1.1298240199685097,
+    "codegen_ms_sum": 0.6269000321626663,
+    "backend_ms_sum": 0.0
+   }
+  },
+  "native": {
+   "N": 1270,
+   "f_bytes": {
+    "c": 15605760,
+    "a": 15605760,
+    "Q": 5852160,
+    "P": 5852160
+   },
+   "gen_cache_bytes": 14259560,
+   "table_bytes": 975360,
+   "check": {
+    "native_source": 3.4050497532689405e-08,
+    "activation": 3.544248272646655e-08,
+    "closure": 5.798239666177096e-10
+   }
+  },
+  "build_detail_ms": {
+   "cohort_total_ms": 3942.7756999975827,
+   "group_c0_ms": 197.87849999920581,
+   "dense_coupling_build_ms": 153.15650000047754,
+   "native_relation_bank_ms": 12.629000000742963,
+   "native_coupling_build_ms": 24.396600001637125,
+   "chain_checkpoint_load_ms": 406.8851000010909,
+   "dense_bank_geometry_halfA_ms": 1464.0187999975751,
+   "dense_banks_per_half": 64
+  },
+  "peak_memory": {
+   "allocated": 1751738880,
+   "reserved": 2017460224,
+   "peak_allocated": 1916443648,
+   "peak_reserved": 2017460224
+  },
+  "dynamic": {
+   "build_E2_T0_one_shot_ms": null,
+   "illumination_change": {
+    "encode_ms": 4.113899998628767,
+    "chain_D3_FF_ms": 12.704400000075111,
+    "native_setup_and_table_ms": 36.987499999668216,
+    "native_source_acquire_ms": 2.733000001171604,
+    "native_table_eval_ms": 0.49360000048181973,
+    "readout_one_launch_ms": 25.357300000905525,
+    "total_ms": 83.54210000106832
+   },
+   "illumination_change_note": "alternating fixture / C0 LIGHT 119; native setup re-runs NativeE2 (checkpoint load + anchors + gen117 prepare + table) because the historical class has no source-only update; native_source_acquire + native_table_eval are its source-dependent parts, timed separately",
+   "camera_reevaluation_one_launch_ms": 20.641199998863158,
+   "camera_reevaluation_full_spp_ms": 1107.7409999998054,
+   "camera_full_spp": 1024,
+   "geometry_edit_E2_T1": {
+    "edit_cohort_total_ms": 4713.951800000359,
+    "dense_coupling_build_ms": 251.83900000047288,
+    "native_relation_bank_ms": 13.780100001895335,
+    "native_coupling_build_ms": 19.878199997037882,
+    "chain_checkpoint_load_ms": 396.40940000026603,
+    "encode_chain_D3_FF_ms": 17.852300003141863,
+    "native_setup_and_table_ms": 94.53189999840106,
+    "readout_one_launch_ms": 359.8717000022589,
+    "total_ms": 5805.402000001777
+   }
+  },
+  "cold": {
+   "process_start_to_main_s": 1.9728550910949707,
+   "setup_build_s": 4.652211900000111,
+   "first_chain_D3_FF_ms": 65.88629999896511,
+   "second_chain_D3_FF_ms": 9.97809999898891,
+   "native_setup_s": 0.056357800000114366,
+   "first_readout_launch_ms": 335.74689999659313,
+   "second_readout_launch_ms": 20.471700001507998,
+   "total_to_first_frame_s": 5.162560500000836
+  },
+  "cold_n": 3
+ },
+ "W_O": {
+  "base_ms": {
+   "camera_side_learned_ms": 1273.8685000003898,
+   "camera_side_physical_ms": 859.3260999987251,
+   "native_split_ms": 681.3410999966436,
+   "opt_room_first_ms": 1244.2909999990661,
+   "irradiance_from_maps_ms": 10.847200002899626,
+   "maps_learned_first_ms": {
+    "room_state_L0_ms": 13.343700000405079,
+    "maps_FIX_L0_ms": 21464.079700002912,
+    "maps_BOUNCE_L0_ms": 28179.989399999613,
+    "total_ms": 49676.889700000174
+   },
+   "maps_learned_ms": {
+    "room_state_L0_ms": 10.61449999724573,
+    "maps_FIX_L0_ms": 21436.242449999554,
+    "maps_BOUNCE_L0_ms": 28124.001499998485,
+    "total_ms": 49584.61669999997
+   },
+   "maps_physical_B4_ms": {
+    "room_state_L0_ms": 11.442099999840138,
+    "maps_FIX_L0_ms": 14367.620949999036,
+    "maps_BOUNCE_L0_ms": 14568.069049999394,
+    "total_ms": 28956.767649999165
+   }
+  },
+  "config": {
+   "res": 512,
+   "view": "V0",
+   "spp_cam": 32,
+   "spp_n": 64,
+   "opt_spp": [
+    16,
+    256
+   ],
+   "maps_n_half": 4194304
+  },
+  "checkpoints": {
+   "13001": {
+    "sha256": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+    "param_hash": "f8b7c31bc38f6db8c12adf6aa85e0b1058a1b9d6721b1875c54cce522853207f"
+   },
+   "13002": {
+    "sha256": "d01fa73da43adce7790146d4dfaf26caf544ef00c4b22de6372c7711f9eb9247",
+    "param_hash": "260e188ddc5bae861f9b31816fcda2187861c2a6e25d9d75d4956ba9b6172382"
+   }
+  },
+  "maps_parity_vs_WL130A": {
+   "FIX:C2_s13001": 0.0,
+   "BOUNCE:C2_s13001": 0.0
+  },
+  "maps_counted_parity_vs_plain": {
+   "FIX:C2_s13001": 0.0,
+   "BOUNCE:C2_s13001": 0.0
+  },
+  "maps_counts": {
+   "compose_atoms": {
+    "entry": {
+     "rows": 9898726,
+     "calls": 64,
+     "response_evals": 9898726,
+     "entry_transmitted_active": 9898726
+    },
+    "order1": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898726,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order2": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898726,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order3": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898726,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order4": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order5": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order6": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order7": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order8": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order9": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order10": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order11": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order12": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order13": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order14": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order15": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order16": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898726,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order17": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898726,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order18": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order19": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order20": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order21": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order22": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order23": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order24": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order25": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order26": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order27": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order28": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order29": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order30": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order31": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order32": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order33": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order34": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order35": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order36": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order37": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order38": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order39": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order40": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order41": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order42": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order43": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order44": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order45": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order46": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order47": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order48": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order49": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order50": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order51": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order52": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order53": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order54": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order55": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order56": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order57": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order58": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order59": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order60": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order61": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order62": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order63": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    },
+    "order64": {
+     "rows_processed": 9898726,
+     "active": 9898726,
+     "inactive_processed": 0,
+     "terminated_nonfinite": 0,
+     "escaped_rows": 9898725,
+     "continued_active": 9898726,
+     "response_evals": 9898726,
+     "geometry_evals": 9898726
+    }
+   }
+  },
+  "maps_memory": {
+   "room_state_L0": {
+    "allocated_before": 4803584,
+    "allocated_after": 5688320,
+    "retained_delta": 884736,
+    "transient_peak_over_before": 213287424,
+    "reserved_after": 232783872
+   },
+   "maps_FIX_L0": {
+    "allocated_before": 5688320,
+    "allocated_after": 39242752,
+    "retained_delta": 33554432,
+    "transient_peak_over_before": 505288704,
+    "reserved_after": 746586112
+   },
+   "maps_BOUNCE_L0": {
+    "allocated_before": 39242752,
+    "allocated_after": 39242752,
+    "retained_delta": 0,
+    "transient_peak_over_before": 530086400,
+    "reserved_after": 746586112
+   }
+  },
+  "maps_plain_one_shot_ms": {
+   "room_state_L0_ms": 138.64449999891804,
+   "maps_FIX_L0_ms": 21313.242800002627,
+   "maps_BOUNCE_L0_ms": 27740.7755000022
+  },
+  "camera_timers_ms": {
+   "first_hit_ml": 82.81650000571972,
+   "first_hit_ml_calls": 8,
+   "smooth_chain": 890.0395999989996,
+   "smooth_chain_calls": 2,
+   "continuation/room_opt": 22.311200002150144,
+   "continuation/room_opt_calls": 2,
+   "continuation/native_walk_pt86": 259.803799999645,
+   "continuation/native_walk_pt86_calls": 2,
+   "continuation": 311.45090000063647,
+   "continuation_calls": 2,
+   "camera_half_total": 1288.3137000026181
+  },
+  "camera_counts": {
+   "interact:learned_camera": {
+    "calls": 390,
+    "rows": 9013053,
+    "repeat_calls": 130,
+    "repeat_rows": 3004351
+   }
+  },
+  "camera_diag": {
+   "truncated": {
+    "B3_s13001": [
+     0.0947028831304968,
+     0.0947028831304968,
+     0.0947028831304968
+    ]
+   },
+   "invocations": {
+    "B3_s13001": 6008702
+   },
+   "diag": {
+    "exits": 3004351,
+    "class_agree_torch_drjit": 1.0,
+    "n_domain_reentry": 0,
+    "k_seconds": {
+     "B3_s13001": 0.8906753063201904
+    },
+    "cont_seconds": 0.3140532970428467
+   }
+  },
+  "camera_parity": {
+   "camera_parity_instrumented_vs_plain_maxabs": 4.440892098500626e-16,
+   "camera_plain_run_to_run_maxabs": 4.440892098500626e-16,
+   "camera_parity_ok": true
+  },
+  "response_eval_ms": {
+   "response_eval_rows65536_ms": {
+    "learned": 2.5604999991628574,
+    "physical": 0.45375000081548933
+   },
+   "response_eval_rows1048576_ms": {
+    "learned": 38.689749999321066,
+    "physical": 1.1341999997966923
+   }
+  },
+  "response_net": {
+   "parameters": 9858,
+   "architecture": "Net(\n  (body): Sequential(\n    (0): Linear(in_features=21, out_features=64, bias=True)\n    (1): SiLU()\n    (2): Linear(in_features=64, out_features=64, bias=True)\n    (3): SiLU()\n    (4): Linear(in_features=64, out_features=64, bias=True)\n    (5): SiLU()\n  )\n  (head): Linear(in_features=64, out_features=2, bias=True)\n)"
+  },
+  "camera_samples": {
+   "pixels": 262144,
+   "spp": 32,
+   "cover_fraction_domain": 0.03476274013519287,
+   "cover_fraction_room": 0.9161343574523926,
+   "cover_fraction_emitter": 0.007515430450439453
+  },
+  "peak_memory": {
+   "allocated": 118071296,
+   "reserved": 2923429888,
+   "peak_allocated": 2581135872,
+   "peak_reserved": 2923429888
+  },
+  "torch_profiler_camera_side": {
+   "kernel_launches": 32252,
+   "kernel_time_ms": 67.46640199999968,
+   "cpu_self_time_ms": 414.9789999999975
+  },
+  "ledger": {
+   "FIX:C2_s13001:L0": {
+    "seconds": 21.169835090637207,
+    "ledger": {
+     "input": [
+      1.215661535591634,
+      1.215661535591634,
+      1.215661535591634
+     ],
+     "exit_total": [
+      1.2156470052668975,
+      1.2156470052668975,
+      1.2156470052668975
+     ],
+     "exit_by_order": [
+      0.3363793713349039,
+      3.0444997704579464,
+      0.223792238266289,
+      0.029368424288451,
+      0.007250306604008581,
+      0.0026656917573865714,
+      0.0012174308230332297,
+      0.0006355308277376674,
+      0.00036401894662903983,
+      0.0002233929670400123,
+      0.00014463408022675597,
+      9.774410420026897e-05,
+      6.841886601878611e-05,
+      4.9319427563499545e-05,
+      3.644925858412862e-05,
+      2.752145007815175e-05,
+      2.1171399606911473e-05,
+      1.655507937932867e-05,
+      1.3133935976368907e-05,
+      1.0554832840469869e-05,
+      8.580568051249332e-06,
+      7.048359022448763e-06,
+      5.844325513330706e-06,
+      4.887404459849858e-06,
+      4.118977429196669e-06,
+      3.4960431665274688e-06,
+      2.98663904185485e-06,
+      2.5667179485464318e-06,
+      2.2179845111701312e-06,
+      1.926374268435382e-06,
+      1.6809705059245603e-06,
+      1.4732232547354417e-06,
+      1.2963796883365436e-06,
+      1.1450642423979115e-06,
+      1.0149659981634953e-06,
+      9.026037385228089e-07,
+      8.051478172714566e-07,
+      7.20283978487629e-07,
+      6.461084282542917e-07,
+      5.810463855599844e-07,
+      5.237884135122129e-07,
+      4.732403168495284e-07,
+      4.284834650833545e-07,
+      3.8874318215092796e-07,
+      3.533634179360248e-07,
+      3.217863420728067e-07,
+      2.935358175597071e-07,
+      2.6820394966419417e-07,
+      2.4544008563911616e-07,
+      2.2494177763819815e-07,
+      2.0644732600096333e-07,
+      1.8972960079703714e-07,
+      1.7459090192049592e-07,
+      1.6085866672370464e-07,
+      1.4838187215982416e-07,
+      1.3702800835450322e-07,
+      1.2668052416340723e-07,
+      1.1723666402456587e-07,
+      1.086056303738976e-07,
+      1.0070701788427853e-07,
+      9.346947540828489e-08,
+      8.682955927974913e-08,
+      8.073074792743291e-08,
+      7.512259290272587e-08,
+      6.995998555265204e-08
+     ],
+     "absorbed": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "masked": [
+      1.4164357645683917e-05,
+      1.4164357645683917e-05,
+      1.4164357645683917e-05
+     ],
+     "lost": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "trapped": [
+      3.659670915089932e-07,
+      3.659670915089932e-07,
+      3.659670915089932e-07
+     ],
+     "orders": 64,
+     "closure_rel": 5.469171784779666e-16,
+     "closure_rel_rgb": [
+      5.469171784779666e-16,
+      5.469171784779666e-16,
+      5.469171784779666e-16
+     ]
+    },
+    "n_atoms": 3306277
+   },
+   "BOUNCE:C2_s13001:L0": {
+    "seconds": 27.346118688583374,
+    "ledger": {
+     "input": [
+      1.274026497845512,
+      1.3226055197887543,
+      1.2101242645604693
+     ],
+     "exit_total": [
+      1.2740114668107918,
+      1.3225899173191276,
+      1.2101099945323417
+     ],
+     "exit_by_order": [
+      0.3492726212837713,
+      3.1808891917975437,
+      0.2328189991463886,
+      0.030398790434366788,
+      0.007485593588129037,
+      0.002751963178294337,
+      0.0012582608083284404,
+      0.000658021636782929,
+      0.00037771052076202396,
+      0.0002323224073040024,
+      0.00015074767495361376,
+      0.00010207837528974434,
+      7.157082547941565e-05,
+      5.1655071037028506e-05,
+      3.820442559626375e-05,
+      2.885429819001301e-05,
+      2.2191441950976342e-05,
+      1.734012423099531e-05,
+      1.3740427760134826e-05,
+      1.1024416490414276e-05,
+      8.944398166145763e-06,
+      7.330010941848333e-06,
+      6.061810583059334e-06,
+      5.054594435993058e-06,
+      4.246629180234356e-06,
+      3.5925469882837845e-06,
+      3.0585721935288836e-06,
+      2.6192586553672143e-06,
+      2.25522458433378e-06,
+      1.951557152377435e-06,
+      1.696673883077279e-06,
+      1.481500042018064e-06,
+      1.2988675467383321e-06,
+      1.1430710822282926e-06,
+      1.0095370621463785e-06,
+      8.94574461500521e-07,
+      7.951856439789946e-07,
+      7.089215661189545e-07,
+      6.337700961812913e-07,
+      5.680692494287069e-07,
+      5.104393184693754e-07,
+      4.5972943890701275e-07,
+      4.1497526077677917e-07,
+      3.753652212567313e-07,
+      3.402135212136409e-07,
+      3.089383582625282e-07,
+      2.810443051961573e-07,
+      2.561079754565592e-07,
+      2.3376630870132037e-07,
+      2.1370695530461342e-07,
+      1.956603503572589e-07,
+      1.79393153843328e-07,
+      1.6470280040992374e-07,
+      1.5141295414409806e-07,
+      1.393697044881105e-07,
+      1.2843837146373105e-07,
+      1.1850081370545026e-07,
+      1.0945315291681392e-07,
+      1.0120384440648362e-07,
+      9.367203620874824e-08,
+      8.678616962448166e-08,
+      8.048278235820634e-08,
+      7.470548212383523e-08,
+      6.940406451214195e-08,
+      6.453375216497052e-08
+     ],
+     "absorbed": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "masked": [
+      1.4697701535010403e-05,
+      1.5255492127469114e-05,
+      1.3955584696798969e-05
+     ],
+     "lost": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "trapped": [
+      3.333331855239599e-07,
+      3.4697749953410973e-07,
+      3.1444343087875947e-07
+     ],
+     "orders": 64,
+     "closure_rel": 1.7490909453979847e-16,
+     "closure_rel_rgb": [
+      2.425265344355362e-16,
+      2.066988964176192e-16,
+      6.897635578358211e-17
+     ]
+    },
+    "n_atoms": 6592449
+   }
+  },
+  "repeat_row_fraction": 0.3333333333333333,
+  "composition_order_tail": {
+   "remaining_exit_fraction_after_order": [
+    0.9077639671501375,
+    0.07295480591956525,
+    0.01159043580864503,
+    0.0035375432169607317,
+    0.0015494917040363401,
+    0.0008185526112906036,
+    0.00048473015083440107,
+    0.00031046606896848264,
+    0.000210651198080279,
+    0.00014939630910013299,
+    0.00010973729635489913,
+    8.293562783961904e-05,
+    6.417501018159947e-05,
+    5.065150449565096e-05,
+    4.065703010568714e-05,
+    3.311058228574362e-05,
+    2.730533358136795e-05,
+    2.2765890988904197e-05,
+    1.916453414779682e-05,
+    1.6270373591116544e-05,
+    1.3917561189140951e-05,
+    1.1984884188906747e-05,
+    1.0382356073423207e-05,
+    9.042218012874723e-06,
+    7.912784492740771e-06,
+    6.95416104602733e-06,
+    6.135217435775621e-06,
+    5.431417199515726e-06,
+    4.823240510734493e-06,
+    4.295024052039604e-06,
+    3.834097895394457e-06,
+    3.430136534804151e-06,
+    3.0746661055540304e-06,
+    2.7606867356007407e-06,
+    2.4823806171946393e-06,
+    2.2348845006925626e-06,
+    2.01411103224789e-06,
+    1.8166074325551784e-06,
+    1.639442947181006e-06,
+    1.4801186304337512e-06,
+    1.3364945873678355e-06,
+    1.2067309540106816e-06,
+    1.0892397570796334e-06,
+    9.826454413320898e-07,
+    8.857523420455788e-07,
+    7.975177529259197e-07,
+    7.170295255902053e-07,
+    6.43487357372464e-07,
+    5.761870954335609e-07,
+    5.145075188614097e-07,
+    4.578991654203991e-07,
+    4.0587485244823506e-07,
+    3.580016071272755e-07,
+    3.1389377373299514e-07,
+    2.7320710742362874e-07,
+    2.356336978837384e-07,
+    2.008975934020501e-07,
+    1.6875101808958198e-07,
+    1.3897109296785555e-07,
+    1.1135698639252115e-07,
+    8.572743137550273e-08,
+    6.191855733461409e-08,
+    3.9781992038476884e-08,
+    1.9183196341685888e-08,
+    0.0
+   ],
+   "n_interior_orders": 64,
+   "rows_per_order_constant": true,
+   "thresholds": {
+    "0.01": {
+     "order_k": 3,
+     "orders_after_k": 61,
+     "row_fraction_after_k": 0.953125
+    },
+    "0.001": {
+     "order_k": 5,
+     "orders_after_k": 59,
+     "row_fraction_after_k": 0.921875
+    },
+    "0.0001": {
+     "order_k": 11,
+     "orders_after_k": 53,
+     "row_fraction_after_k": 0.828125
+    }
+   }
+  },
+  "camera_side_kernel_vs_cpu": {
+   "kernel_ms": 67.46640199999968,
+   "cpu_self_ms": 414.9789999999975,
+   "wall_ms": 1288.3137000026181,
+   "launches": 32252,
+   "mean_kernel_us": 2.0918517301252537
+  },
+  "dynamic_ms": {
+   "camera_only": {
+    "native_split_ms": 683.0171000001428,
+    "opt_room_first_ms": 1245.9611499998573,
+    "camera_side_ms": 1231.1551499988127,
+    "total_ms": 3191.0111000015604
+   },
+   "E1_COL": {
+    "room_state_L0_ms": 11.146000000735512,
+    "maps_FIX_L0_ms": 21123.025899998538,
+    "maps_BOUNCE_L0_ms": 27689.19724999978,
+    "maps_total_ms": 48832.11135000056,
+    "native_split_ms": 687.3338000004878,
+    "opt_room_first_ms": 1252.6266999993823,
+    "camera_side_ms": 1232.9235499983042,
+    "total_ms": 52036.46059999846
+   },
+   "E2_MOV": {
+    "room_state_L0_ms": 12.049899998601177,
+    "maps_FIX_L0_ms": 21380.134249999173,
+    "maps_BOUNCE_L0_ms": 27717.179549999855,
+    "maps_total_ms": 49117.68699999993,
+    "native_split_ms": 688.3400999995501,
+    "opt_room_first_ms": 1251.2134499993408,
+    "camera_side_ms": 1299.877249999554,
+    "total_ms": 52387.68284999969
+   }
+  },
+  "dynamic_note": "E1_COL changes only the light RGB; in this implementation every map is recomputed. E2_MOV moves the sphere (WL128 translation); the room state, maps and camera side are recomputed; learned weights are reused unchanged.",
+  "cold": {
+   "process_start_to_main_s": 1.3762056827545166,
+   "load_scene_nets_maps_s": 0.0640397999995912,
+   "drjit_ctx_s": 0.11597469999833265,
+   "first_camera_side_4spp_ms": 668.6057000006258,
+   "first_native_split_4spp_ms": 147.29520000037155,
+   "second_camera_side_4spp_ms": 468.06549999746494,
+   "second_native_split_4spp_ms": 139.2465999997512,
+   "total_to_first_frame_s": 1.6303571999997075
+  },
+  "cold_n": 3
+ },
+ "nsys": {
+  "h2_e2_nvtx_sum": [
+   {
+    "range": ":readout_launch",
+    "instances": 6,
+    "med_ms": 20.8589885
+   },
+   {
+    "range": ":iter0",
+    "instances": 1,
+    "med_ms": 361.814413
+   },
+   {
+    "range": ":iter2",
+    "instances": 1,
+    "med_ms": 53.964687
+   },
+   {
+    "range": ":iter1",
+    "instances": 1,
+    "med_ms": 53.551592
+   },
+   {
+    "range": ":iter4",
+    "instances": 1,
+    "med_ms": 52.751833
+   },
+   {
+    "range": ":iter3",
+    "instances": 1,
+    "med_ms": 52.686339
+   },
+   {
+    "range": ":iter5",
+    "instances": 1,
+    "med_ms": 52.230683
+   },
+   {
+    "range": ":D1_SS/encode",
+    "instances": 6,
+    "med_ms": 3.774444
+   },
+   {
+    "range": ":D4_FF_native/encode",
+    "instances": 6,
+    "med_ms": 3.6571835
+   },
+   {
+    "range": ":D3_FF/encode",
+    "instances": 6,
+    "med_ms": 3.441842
+   },
+   {
+    "range": ":D1_SS/sender",
+    "instances": 6,
+    "med_ms": 0.6913585
+   },
+   {
+    "range": ":D3_FF/sender",
+    "instances": 6,
+    "med_ms": 0.800385
+   },
+   {
+    "range": ":D4_FF_native/sender",
+    "instances": 6,
+    "med_ms": 0.754839
+   },
+   {
+    "range": ":native_table",
+    "instances": 6,
+    "med_ms": 0.550035
+   },
+   {
+    "range": "CCCL:cub::DeviceSelect::Flagged",
+    "instances": 105,
+    "med_ms": 0.017283
+   },
+   {
+    "range": ":D3_FF/receiver",
+    "instances": 6,
+    "med_ms": 0.307454
+   },
+   {
+    "range": ":D4_FF_native/receiver",
+    "instances": 6,
+    "med_ms": 0.290983
+   },
+   {
+    "range": "CCCL:cub::DeviceReduce::Sum",
+    "instances": 105,
+    "med_ms": 0.0155
+   },
+   {
+    "range": "CCCL:cub::DeviceFor::Bulk",
+    "instances": 20,
+    "med_ms": 0.011502
+   },
+   {
+    "range": ":D1_SS/receiver",
+    "instances": 6,
+    "med_ms": 0.175653
+   },
+   {
+    "range": ":D3_FF/project",
+    "instances": 6,
+    "med_ms": 0.1196575
+   },
+   {
+    "range": ":D4_FF_native/project",
+    "instances": 6,
+    "med_ms": 0.1112765
+   },
+   {
+    "range": ":D3_FF/couple",
+    "instances": 6,
+    "med_ms": 0.09738
+   },
+   {
+    "range": ":D1_SS/project",
+    "instances": 6,
+    "med_ms": 0.090357
+   },
+   {
+    "range": ":D4_FF_native/couple",
+    "instances": 6,
+    "med_ms": 0.0846855
+   },
+   {
+    "range": "CCCL:cub::DeviceSelect::UniqueByKey",
+    "instances": 10,
+    "med_ms": 0.0211905
+   },
+   {
+    "range": ":D1_SS/couple",
+    "instances": 6,
+    "med_ms": 0.042095
+   }
+  ],
+  "native_lr3_b3_nvtx_sum": [
+   {
+    "range": ":iter2/full_recompute_1spp",
+    "instances": 1,
+    "med_ms": 16.448401
+   },
+   {
+    "range": ":iter3/full_recompute_1spp",
+    "instances": 1,
+    "med_ms": 16.280052
+   },
+   {
+    "range": ":iter1/full_recompute_1spp",
+    "instances": 1,
+    "med_ms": 16.111231
+   },
+   {
+    "range": ":iter0/full_recompute_1spp",
+    "instances": 1,
+    "med_ms": 16.088808
+   },
+   {
+    "range": ":iter4/full_recompute_1spp",
+    "instances": 1,
+    "med_ms": 15.634335
+   },
+   {
+    "range": ":iter0/source_update_1spp",
+    "instances": 1,
+    "med_ms": 6.624281
+   },
+   {
+    "range": ":iter4/source_update_1spp",
+    "instances": 1,
+    "med_ms": 6.610967
+   },
+   {
+    "range": ":iter2/source_update_1spp",
+    "instances": 1,
+    "med_ms": 6.533981
+   },
+   {
+    "range": ":iter3/source_update_1spp",
+    "instances": 1,
+    "med_ms": 6.533028
+   },
+   {
+    "range": ":iter1/source_update_1spp",
+    "instances": 1,
+    "med_ms": 6.436696
+   },
+   {
+    "range": ":iter0/static_4spp",
+    "instances": 1,
+    "med_ms": 6.394946
+   },
+   {
+    "range": ":iter1/static_4spp",
+    "instances": 1,
+    "med_ms": 1.344454
+   },
+   {
+    "range": ":iter3/static_4spp",
+    "instances": 1,
+    "med_ms": 1.312874
+   },
+   {
+    "range": ":iter2/static_4spp",
+    "instances": 1,
+    "med_ms": 1.298577
+   },
+   {
+    "range": ":iter4/static_4spp",
+    "instances": 1,
+    "med_ms": 1.295591
+   },
+   {
+    "range": ":iter0/static_1spp",
+    "instances": 1,
+    "med_ms": 1.176524
+   },
+   {
+    "range": ":iter3/static_1spp",
+    "instances": 1,
+    "med_ms": 0.811812
+   },
+   {
+    "range": ":iter4/static_1spp",
+    "instances": 1,
+    "med_ms": 0.791814
+   },
+   {
+    "range": ":iter1/static_1spp",
+    "instances": 1,
+    "med_ms": 0.761316
+   },
+   {
+    "range": ":iter2/static_1spp",
+    "instances": 1,
+    "med_ms": 0.757489
+   }
+  ],
+  "opt_sph_nvtx_sum": [
+   {
+    "range": ":maps_FIX_small",
+    "instances": 1,
+    "med_ms": 4020.404202
+   },
+   {
+    "range": ":iter0/camera_side_8spp",
+    "instances": 1,
+    "med_ms": 619.907275
+   },
+   {
+    "range": ":iter1/camera_side_8spp",
+    "instances": 1,
+    "med_ms": 613.834811
+   },
+   {
+    "range": ":iter2/camera_side_8spp",
+    "instances": 1,
+    "med_ms": 607.238743
+   },
+   {
+    "range": ":iter0/native_split_8spp",
+    "instances": 1,
+    "med_ms": 167.211483
+   },
+   {
+    "range": ":iter1/native_split_8spp",
+    "instances": 1,
+    "med_ms": 155.258991
+   },
+   {
+    "range": ":iter2/native_split_8spp",
+    "instances": 1,
+    "med_ms": 154.703165
+   },
+   {
+    "range": "CCCL:cub::DeviceSelect::Flagged",
+    "instances": 6934,
+    "med_ms": 0.013566
+   },
+   {
+    "range": "CCCL:cub::DeviceReduce::Sum",
+    "instances": 6934,
+    "med_ms": 0.0130245
+   }
+  ],
+  "h2_e2_cuda_gpu_kern_sum": {
+   "kernels": 151,
+   "instances": 20964,
+   "total_ms": 376.501961,
+   "instances_avg_below_10us": 10074,
+   "top": [
+    {
+     "name": "optixLaunch",
+     "share": 32.2,
+     "instances": 8375,
+     "avg_us": 14.4745
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::<unnamed>::silu_kernel(",
+     "share": 11.8,
+     "instances": 283,
+     "avg_us": 156.6026
+    },
+    {
+     "name": "void magma_sgemmEx_kernel<float, float, float, (bool)1, (bool)0, (int)6, (int)4, (int)6, (",
+     "share": 10.8,
+     "instances": 186,
+     "avg_us": 219.3916
+    },
+    {
+     "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_noc",
+     "share": 5.9,
+     "instances": 103,
+     "avg_us": 216.3875
+    },
+    {
+     "name": "void cusparse::csrmm_alg2_kernel<(bool)0, (bool)0, (bool)0, long long, long long, long lon",
+     "share": 5.8,
+     "instances": 45,
+     "avg_us": 488.1272
+    },
+    {
+     "name": "void at::native::elementwise_kernel<(int)128, (int)2, void at::native::gpu_kernel_impl_noc",
+     "share": 4.5,
+     "instances": 176,
+     "avg_us": 95.4872
+    },
+    {
+     "name": "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<long long, at::nativ",
+     "share": 3.8,
+     "instances": 103,
+     "avg_us": 139.6054
+    },
+    {
+     "name": "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<float, at::native::f",
+     "share": 2.9,
+     "instances": 103,
+     "avg_us": 105.091
+    }
+   ]
+  },
+  "native_lr3_b3_cuda_gpu_kern_sum": {
+   "kernels": 0,
+   "note": "no CUDA kernel activity collected (see protocol profilers.nsight_systems_native_limit)"
+  },
+  "opt_sph_cuda_gpu_kern_sum": {
+   "kernels": 125,
+   "instances": 380419,
+   "total_ms": 1173.331373,
+   "instances_avg_below_10us": 374141,
+   "top": [
+    {
+     "name": "void cutlass::Kernel2<cutlass_80_simt_sgemm_64x64_8x5_tn_align1>(T1::Params)",
+     "share": 14.7,
+     "instances": 37374,
+     "avg_us": 4.6277
+    },
+    {
+     "name": "optixLaunch",
+     "share": 10.5,
+     "instances": 640,
+     "avg_us": 192.5686
+    },
+    {
+     "name": "void at::native::<unnamed>::CatArrayBatchedCopy_alignedK_contig<at::native::<unnamed>::Opa",
+     "share": 7.1,
+     "instances": 1897,
+     "avg_us": 44.0781
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<(int)4, at::native::<unnamed>::silu_kernel(",
+     "share": 4.3,
+     "instances": 37374,
+     "avg_us": 1.337
+    },
+    {
+     "name": "void sgemm_largek_lds64<(bool)1, (bool)0, (int)5, (int)5, (int)4, (int)4, (int)4, (int)34>",
+     "share": 4.2,
+     "instances": 12458,
+     "avg_us": 3.987
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<(int)2, at::native::cos_kernel_cuda(at::Ten",
+     "share": 3.9,
+     "instances": 8603,
+     "avg_us": 5.3225
+    },
+    {
+     "name": "void at::native::vectorized_elementwise_kernel<(int)2, at::native::sin_kernel_cuda(at::Ten",
+     "share": 3.9,
+     "instances": 8603,
+     "avg_us": 5.3108
+    },
+    {
+     "name": "void at::native::reduce_kernel<(int)512, (int)1, at::native::ReduceOp<double, at::native::",
+     "share": 2.9,
+     "instances": 5543,
+     "avg_us": 6.2105
+    }
+   ]
+  }
+ },
+ "nsys_ranges": {
+  "h2_e2": {
+   "iter0": {
+    "wall_ms": 361.814413,
+    "gpu_busy_ms": 20.994819,
+    "kernels": 429.0,
+    "mean_kernel_us": 48.538930069930075,
+    "memcpy_ms": 0.171618,
+    "instances_used": 1,
+    "gpu_idle_fraction": 0.9419735139185845
+   },
+   "D1_SS/encode": {
+    "wall_ms": 3.742859,
+    "gpu_busy_ms": 0.128389,
+    "kernels": 70.0,
+    "mean_kernel_us": 1.6457857142857142,
+    "memcpy_ms": 0.013376,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.965697612440116
+   },
+   "D1_SS/sender": {
+    "wall_ms": 0.690612,
+    "gpu_busy_ms": 0.056449,
+    "kernels": 29.0,
+    "mean_kernel_us": 1.8803103448275862,
+    "memcpy_ms": 0.001888,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.9182623528117091
+   },
+   "D1_SS/couple": {
+    "wall_ms": 0.041539,
+    "gpu_busy_ms": 0.004454,
+    "kernels": 1.0,
+    "mean_kernel_us": 8.704,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.8927754640217627
+   },
+   "D1_SS/project": {
+    "wall_ms": 0.089621,
+    "gpu_busy_ms": 0.015316,
+    "kernels": 5.0,
+    "mean_kernel_us": 6.0992,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.8291025540888854
+   },
+   "D1_SS/receiver": {
+    "wall_ms": 0.174681,
+    "gpu_busy_ms": 0.014921,
+    "kernels": 9.0,
+    "mean_kernel_us": 2.9511111111111115,
+    "memcpy_ms": 0.000256,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.9145814370194812
+   },
+   "D3_FF/encode": {
+    "wall_ms": 3.410157,
+    "gpu_busy_ms": 0.118435,
+    "kernels": 70.0,
+    "mean_kernel_us": 1.5127142857142857,
+    "memcpy_ms": 0.012545,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.965269927454953
+   },
+   "D3_FF/sender": {
+    "wall_ms": 0.780612,
+    "gpu_busy_ms": 0.647404,
+    "kernels": 10.0,
+    "mean_kernel_us": 65.0093,
+    "memcpy_ms": 0.000672,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.17064559601953344
+   },
+   "D3_FF/couple": {
+    "wall_ms": 0.097065,
+    "gpu_busy_ms": 0.094719,
+    "kernels": 1.0,
+    "mean_kernel_us": 339.4,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.0241693710400247
+   },
+   "D3_FF/project": {
+    "wall_ms": 0.115439,
+    "gpu_busy_ms": 0.115439,
+    "kernels": 1.0,
+    "mean_kernel_us": 340.135,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.0
+   },
+   "D3_FF/receiver": {
+    "wall_ms": 0.299429,
+    "gpu_busy_ms": 0.297605,
+    "kernels": 2.0,
+    "mean_kernel_us": 330.807,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.006091594334550088
+   },
+   "D4_FF_native/encode": {
+    "wall_ms": 3.556029,
+    "gpu_busy_ms": 0.130659,
+    "kernels": 70.0,
+    "mean_kernel_us": 1.6722428571428571,
+    "memcpy_ms": 0.013185,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.9632570488035952
+   },
+   "D4_FF_native/sender": {
+    "wall_ms": 0.748081,
+    "gpu_busy_ms": 0.622572,
+    "kernels": 10.0,
+    "mean_kernel_us": 64.8076,
+    "memcpy_ms": 0.000704,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.16777461264221383
+   },
+   "D4_FF_native/couple": {
+    "wall_ms": 0.083679,
+    "gpu_busy_ms": 0.083679,
+    "kernels": 2.0,
+    "mean_kernel_us": 338.3755,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.0
+   },
+   "D4_FF_native/project": {
+    "wall_ms": 0.109378,
+    "gpu_busy_ms": 0.109378,
+    "kernels": 1.0,
+    "mean_kernel_us": 341.608,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.0
+   },
+   "D4_FF_native/receiver": {
+    "wall_ms": 0.285522,
+    "gpu_busy_ms": 0.282898,
+    "kernels": 2.0,
+    "mean_kernel_us": 333.5275,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.009190184994501305
+   },
+   "native_table": {
+    "wall_ms": 0.532782,
+    "gpu_busy_ms": 0.263783,
+    "kernels": 26.0,
+    "mean_kernel_us": 10.1455,
+    "memcpy_ms": 0.0,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.5048950602685527
+   },
+   "readout_launch": {
+    "wall_ms": 20.751935,
+    "gpu_busy_ms": 1.186842,
+    "kernels": 5.0,
+    "mean_kernel_us": 213.515,
+    "memcpy_ms": 0.120835,
+    "instances_used": 5,
+    "gpu_idle_fraction": 0.9428081284950054
+   },
+   "iter1": {
+    "wall_ms": 53.551592,
+    "gpu_busy_ms": 21.001922,
+    "kernels": 429.0,
+    "mean_kernel_us": 48.57048018648018,
+    "memcpy_ms": 0.165186,
+    "instances_used": 1,
+    "gpu_idle_fraction": 0.6078189048049216
+   },
+   "iter2": {
+    "wall_ms": 53.964687,
+    "gpu_busy_ms": 21.461744,
+    "kernels": 429.0,
+    "mean_kernel_us": 49.63180652680653,
+    "memcpy_ms": 0.169699,
+    "instances_used": 1,
+    "gpu_idle_fraction": 0.6023002227363979
+   },
+   "iter3": {
+    "wall_ms": 52.686339,
+    "gpu_busy_ms": 20.995568,
+    "kernels": 429.0,
+    "mean_kernel_us": 48.56879254079254,
+    "memcpy_ms": 0.159556,
+    "instances_used": 1,
+    "gpu_idle_fraction": 0.6014988249610587
+   },
+   "iter4": {
+    "wall_ms": 52.751833,
+    "gpu_busy_ms": 20.992399,
+    "kernels": 429.0,
+    "mean_kernel_us": 48.52194871794872,
+    "memcpy_ms": 0.176483,
+    "instances_used": 1,
+    "gpu_idle_fraction": 0.6020536575477861
+   },
+   "iter5": {
+    "wall_ms": 52.230683,
+    "gpu_busy_ms": 20.970022,
+    "kernels": 429.0,
+    "mean_kernel_us": 48.49842424242424,
+    "memcpy_ms": 0.164198,
+    "instances_used": 1,
+    "gpu_idle_fraction": 0.598511434361293
+   }
+  },
+  "native_lr3_b3": null,
+  "opt_sph": {
+   "camera_side_8spp": {
+    "wall_ms": 610.536777,
+    "gpu_busy_ms": 103.27650750000001,
+    "kernels": 31793.0,
+    "mean_kernel_us": 2.6368913754600065,
+    "memcpy_ms": 19.44182,
+    "instances_used": 2,
+    "gpu_idle_fraction": 0.8308431016924637
+   },
+   "native_split_8spp": {
+    "wall_ms": 154.98107800000002,
+    "gpu_busy_ms": 37.448938,
+    "kernels": 704.0,
+    "mean_kernel_us": 52.178948153409095,
+    "memcpy_ms": 0.7149585,
+    "instances_used": 2,
+    "gpu_idle_fraction": 0.7583644501427459
+   },
+   "maps_FIX_small": {
+    "wall_ms": 4020.404202,
+    "gpu_busy_ms": 795.443508,
+    "kernels": 253467.0,
+    "mean_kernel_us": 2.9737891757112367,
+    "memcpy_ms": 41.686087,
+    "instances_used": 1,
+    "gpu_idle_fraction": 0.8021483741350443
+   }
+  }
+ },
+ "nsys_ranges_note": "W_F per-stage NVTX ranges (encode / sender / couple / project / receiver) synchronise only after the whole arm, so they hold CPU submission time, not execution; they are not used for attribution. readout_launch, native_table and every W_O range synchronise inside the range and are valid.",
+ "ncu_status": "unsupported: ncu.exe exits rc=127 without output (dev 2026-12-15: 0xC0000409 = -1073740791 on --list-sets / --query-metrics / profiling; --version works); no installation or system change made",
+ "attribution": [
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "readout launch (nsys loop: 3 native + 1 learned reps)",
+   "item": "GPU idle inside the launch (host work, sync)",
+   "ms": 19.565093,
+   "path_ms": 20.751935,
+   "fraction": 0.9428081284950055,
+   "S_max": 17.48500221596475,
+   "cls": "F",
+   "class_name": "runtime and orchestration overhead",
+   "label": "MEASURED",
+   "fact": "er_render per-launch: 5 kernels incl. OptiX, mean 213.5 us; GPU busy 1.19 ms of 20.75 ms (union of kernel / memcpy intervals)",
+   "source": "nsys h2_e2.sqlite NVTX readout_launch"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "E1_COL edit (recompute everything dependent)",
+   "item": "maps_total",
+   "ms": 48832.11135000056,
+   "path_ms": 52036.46059999846,
+   "fraction": 0.9384210760483968,
+   "S_max": 16.239322414693873,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "ESTIMATED",
+   "fact": "every receiver map recomputed; for a colour-only change the maps are a linear function of the light colour",
+   "source": "opt/dynamic E1_COL"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "E2_MOV edit (recompute everything dependent)",
+   "item": "maps_total",
+   "ms": 49117.68699999993,
+   "path_ms": 52387.68284999969,
+   "fraction": 0.9375808267878033,
+   "S_max": 16.020718451371607,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "maps recomputed after the rigid move",
+   "source": "opt/dynamic E2_MOV"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "receiver maps FIX + BOUNCE (one-shot, learned arm)",
+   "item": "composition at orders after 5 (remaining exit energy < 1e-3)",
+   "ms": 45221.67312031695,
+   "path_ms": 49054.01830000483,
+   "fraction": 0.9218749999999999,
+   "S_max": 12.799999999999981,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "ESTIMATED",
+   "fact": "compose_atoms processes all 9898726 rows at each of 64 interior orders (no row is ever inactive inside the dielectric sphere); time assumed proportional to processed rows; the fixed order limit is a WL130 contract",
+   "source": "opt/detail maps_counts + maps_ledger + maps_plain_one_shot_ms"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "camera_side_8spp (nsys loop)",
+   "item": "GPU idle inside the range (host work, transfers, sync)",
+   "ms": 507.26026950000005,
+   "path_ms": 610.536777,
+   "fraction": 0.8308431016924637,
+   "S_max": 5.911671412784752,
+   "cls": "F",
+   "class_name": "runtime and orchestration overhead",
+   "label": "MEASURED",
+   "fact": "31793 kernels, mean 2.6 us; GPU busy 103.3 ms of 610.5 ms",
+   "source": "nsys opt_sph.sqlite NVTX camera_side_8spp"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "geometry edit E2_T0 -> E2_T1 (rebuild + first readout launch)",
+   "item": "edit_cohort_total",
+   "ms": 4713.951800000359,
+   "path_ms": 5805.402000001777,
+   "fraction": 0.8119940358994805,
+   "S_max": 5.3189801971672495,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "render126d build / chain step for E2_T1",
+   "source": "h2/dynamic geometry_edit_E2_T1"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "maps_FIX_small (nsys loop)",
+   "item": "GPU idle inside the range (host work, transfers, sync)",
+   "ms": 3224.9606940000003,
+   "path_ms": 4020.404202,
+   "fraction": 0.8021483741350443,
+   "S_max": 5.054292557002049,
+   "cls": "F",
+   "class_name": "runtime and orchestration overhead",
+   "label": "MEASURED",
+   "fact": "253467 kernels, mean 3.0 us; GPU busy 795.4 ms of 4020.4 ms",
+   "source": "nsys opt_sph.sqlite NVTX maps_FIX_small"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_FF_native chain (sender-couple-project-receiver)",
+   "item": "sender kernels() (input independent)",
+   "ms": 7.424299998092465,
+   "path_ms": 9.532199999739532,
+   "fraction": 0.7788653194745531,
+   "S_max": 4.522131027226757,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Sender.forward re-evaluates the S / A MLPs over all (output, source) and (angle, angle) pairs every call; they do not depend on the light input",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "native_split_8spp (nsys loop)",
+   "item": "GPU idle inside the range (host work, transfers, sync)",
+   "ms": 117.53214000000003,
+   "path_ms": 154.98107800000002,
+   "fraction": 0.7583644501427459,
+   "S_max": 4.138463899830752,
+   "cls": "F",
+   "class_name": "runtime and orchestration overhead",
+   "label": "MEASURED",
+   "fact": "704 kernels, mean 52.2 us; GPU busy 37.4 ms of 155.0 ms",
+   "source": "nsys opt_sph.sqlite NVTX native_split_8spp"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D3_FF chain (sender-couple-project-receiver)",
+   "item": "sender kernels() (input independent)",
+   "ms": 7.426300000588526,
+   "path_ms": 9.952600001270184,
+   "fraction": 0.7461668307417918,
+   "S_max": 3.9395954552447168,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Sender.forward re-evaluates the S / A MLPs over all (output, source) and (angle, angle) pairs every call; they do not depend on the light input",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "full recompute 1 spp (xri adapter)",
+   "item": "generator_table",
+   "ms": 12.019699999655131,
+   "path_ms": 16.765100001066457,
+   "fraction": 0.7169477067772061,
+   "S_max": 3.5329160863321034,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "generator (graph replay): directional c/a heads, global heads, message passing, table apply",
+   "source": "native/xri updates.full"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "camera side (learned arm, instrumented)",
+   "item": "smooth_chain",
+   "ms": 890.0395999989996,
+   "path_ms": 1288.3137000026181,
+   "fraction": 0.6908562720377738,
+   "S_max": 3.234741350218137,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "interface-response excursion inside the domain (learned response, compacted rows)",
+   "source": "opt/detail camera_timers_ms"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "source update 1 spp (xri adapter)",
+   "item": "source",
+   "ms": 3.705800001625903,
+   "path_ms": 5.800899998575915,
+   "fraction": 0.6388319058311045,
+   "S_max": 2.768793855673096,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "emitter source acquisition",
+   "source": "native/xri updates.source"
+  },
+  {
+   "workload": "W_R XRI",
+   "critical_path": "reconstructed frame 4 spp (T)",
+   "item": "reconstruction network + guides",
+   "ms": 1.9895500008715317,
+   "path_ms": 3.230250000342494,
+   "fraction": 0.6159120813127732,
+   "S_max": 2.6035705663898456,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "steady frame minus RAW frame of the same camera",
+   "source": "native/xri recon"
+  },
+  {
+   "workload": "W_R XRI",
+   "critical_path": "reconstructed frame 4 spp (G)",
+   "item": "reconstruction network + guides",
+   "ms": 1.8309999995835824,
+   "path_ms": 3.0716999990545446,
+   "fraction": 0.5960868574884123,
+   "S_max": 2.475779802018478,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "steady frame minus RAW frame of the same camera",
+   "source": "native/xri recon"
+  },
+  {
+   "workload": "W_R XRI",
+   "critical_path": "new camera every frame 4 spp (T)",
+   "item": "guide-cache miss over steady",
+   "ms": 4.484749999392079,
+   "path_ms": 7.714999999734573,
+   "fraction": 0.5813026571025758,
+   "S_max": 2.388360033717692,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "camera change invalidates the cached guides",
+   "source": "native/xri recon"
+  },
+  {
+   "workload": "W_R XRI",
+   "critical_path": "new camera every frame 4 spp (G)",
+   "item": "guide-cache miss over steady",
+   "ms": 4.095400001460803,
+   "path_ms": 7.167100000515347,
+   "fraction": 0.5714166121815413,
+   "S_max": 2.3332682236941586,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "camera change invalidates the cached guides",
+   "source": "native/xri recon"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "generator (CUDA events, instrumented)",
+   "item": "directional heads c/a",
+   "ms": 6.440944194793701,
+   "path_ms": 11.9650559425354,
+   "fraction": 0.5383129193651611,
+   "S_max": 2.165969207162909,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "per-sender directional head MLPs over all LR3 patches (rows = senders x bins)",
+   "source": "native/prof117_lr3 generator_substages_gen117"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r16 chain (sender-couple-project-receiver)",
+   "item": "project",
+   "ms": 1.5409999978146516,
+   "path_ms": 2.928200001406367,
+   "fraction": 0.5262618663597207,
+   "S_max": 2.1108708144641866,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "projection of delivered values to receiver nodes",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "static frame 1 spp (B3 bench)",
+   "item": "non-kernel time (launch, sync, host)",
+   "ms": 0.3481580137158744,
+   "path_ms": 0.6739500022376888,
+   "fraction": 0.5165932377177825,
+   "S_max": 2.068651243683245,
+   "cls": "F",
+   "class_name": "runtime and orchestration overhead",
+   "label": "ESTIMATED",
+   "fact": "wall minus Dr.Jit kernel time of a separately profiled call",
+   "source": "bench_B3 - prof117"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "native E2 table frame (nsys loop)",
+   "item": "GPU idle inside the range",
+   "ms": 0.268999,
+   "path_ms": 0.532782,
+   "fraction": 0.5048950602685526,
+   "S_max": 2.019773829246009,
+   "cls": "F",
+   "class_name": "runtime and orchestration overhead",
+   "label": "MEASURED",
+   "fact": "26 kernels, mean 10.1 us",
+   "source": "nsys h2_e2.sqlite NVTX native_table"
+  },
+  {
+   "workload": "W_R XRI",
+   "critical_path": "reconstructed frame 4 spp (U)",
+   "item": "reconstruction network + guides",
+   "ms": 1.2347500014584512,
+   "path_ms": 2.4754500009294134,
+   "fraction": 0.4987981987092696,
+   "S_max": 1.9952043217417197,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "steady frame minus RAW frame of the same camera",
+   "source": "native/xri recon"
+  },
+  {
+   "workload": "W_R XRI",
+   "critical_path": "new camera every frame 4 spp (U)",
+   "item": "guide-cache miss over steady",
+   "ms": 2.358949997869786,
+   "path_ms": 4.834399998799199,
+   "fraction": 0.48795093464664024,
+   "S_max": 1.9529378484655768,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "camera change invalidates the cached guides",
+   "source": "native/xri recon"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "static frame 1 spp (B3 bench)",
+   "item": "camera frame kernels (Dr.Jit)",
+   "ms": 0.32579198852181435,
+   "path_ms": 0.6739500022376888,
+   "fraction": 0.48340676228221746,
+   "S_max": 1.9357589820916412,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "frozen Dr.Jit frame program: 3 kernels",
+   "source": "native/prof117_lr3 drjit_programs.frame_1spp_frozen + bench_B3"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r256 chain (sender-couple-project-receiver)",
+   "item": "project",
+   "ms": 1.5509500008192845,
+   "path_ms": 3.238849998524529,
+   "fraction": 0.4788582371909245,
+   "S_max": 1.9188636784927138,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "projection of delivered values to receiver nodes",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D1_SS chain (sender-couple-project-receiver)",
+   "item": "sender kernels() (input independent)",
+   "ms": 0.26559999969322234,
+   "path_ms": 0.5752500001108274,
+   "fraction": 0.46171229837818684,
+   "S_max": 1.8577426104796535,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Sender.forward re-evaluates the S / A MLPs over all (output, source) and (angle, angle) pairs every call; they do not depend on the light input",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_SS_native chain (sender-couple-project-receiver)",
+   "item": "sender kernels() (input independent)",
+   "ms": 0.2609000002848916,
+   "path_ms": 0.5756000009569107,
+   "fraction": 0.4532661567949207,
+   "S_max": 1.8290435326589087,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Sender.forward re-evaluates the S / A MLPs over all (output, source) and (angle, angle) pairs every call; they do not depend on the light input",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "source update 1 spp (xri adapter)",
+   "item": "apply_table",
+   "ms": 2.025600002525607,
+   "path_ms": 5.800899998575915,
+   "fraction": 0.3491871956115223,
+   "S_max": 1.5365401437355377,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "table re-application after a source change",
+   "source": "native/xri updates.source"
+  },
+  {
+   "workload": "W_N scene86 SEL",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "geometry_update",
+   "ms": 1.5655499992135447,
+   "path_ms": 4.894199999398552,
+   "fraction": 0.3198786317285634,
+   "S_max": 1.4703258074974932,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_SEL summary.parts_ms"
+  },
+  {
+   "workload": "W_N scene86 V_SSS_TOUR",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "geometry_update",
+   "ms": 1.6501500012964243,
+   "path_ms": 5.388499997934559,
+   "fraction": 0.30623550188901094,
+   "S_max": 1.4414113185711315,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_V_SSS_TOUR summary.parts_ms"
+  },
+  {
+   "workload": "W_N scene86 SEL",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "generator_apply",
+   "ms": 1.2408500006131362,
+   "path_ms": 4.894199999398552,
+   "fraction": 0.25353479644592053,
+   "S_max": 1.339647173423205,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_SEL summary.parts_ms"
+  },
+  {
+   "workload": "W_N scene86 V_SSS_TOUR",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "generator_apply",
+   "ms": 1.2759000001096865,
+   "path_ms": 5.388499997934559,
+   "fraction": 0.2367820359281332,
+   "S_max": 1.3102416964413026,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_V_SSS_TOUR summary.parts_ms"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "camera side (learned arm, instrumented)",
+   "item": "repeated identical response evaluations (estimated share of smooth_chain)",
+   "ms": 296.67986666633317,
+   "path_ms": 1288.3137000026181,
+   "fraction": 0.23028542401259122,
+   "S_max": 1.29918288050759,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "ESTIMATED",
+   "fact": "single-arm smooth_chain evaluates k0 and the arm on identical inputs; time assumed proportional to evaluated rows",
+   "source": "opt/detail camera_counts + camera_timers_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r256 chain (sender-couple-project-receiver)",
+   "item": "sender kernels() (input independent)",
+   "ms": 0.7432499987771735,
+   "path_ms": 3.238849998524529,
+   "fraction": 0.2294795989674619,
+   "S_max": 1.2978241700803081,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Sender.forward re-evaluates the S / A MLPs over all (output, source) and (angle, angle) pairs every call; they do not depend on the light input",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "full recompute 1 spp (xri adapter)",
+   "item": "source",
+   "ms": 3.6980000004405156,
+   "path_ms": 16.765100001066457,
+   "fraction": 0.22057727065184696,
+   "S_max": 1.2830008188705508,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "emitter source acquisition (Dr.Jit) for the current lights",
+   "source": "native/xri updates.full"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "camera side (learned arm, instrumented)",
+   "item": "continuation/native_walk_pt86",
+   "ms": 259.803799999645,
+   "path_ms": 1288.3137000026181,
+   "fraction": 0.20166190889619276,
+   "S_max": 1.2526021382962809,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "room continuation path tracing after domain exit (native walk)",
+   "source": "opt/detail camera_timers_ms"
+  },
+  {
+   "workload": "W_N scene86 SEL",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "frame",
+   "ms": 0.9227999980794266,
+   "path_ms": 4.894199999398552,
+   "fraction": 0.18854971153463884,
+   "S_max": 1.2323613833340668,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_SEL summary.parts_ms"
+  },
+  {
+   "workload": "W_N scene86 V_SSS_TOUR",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "frame",
+   "ms": 0.9476499981246889,
+   "path_ms": 5.388499997934559,
+   "fraction": 0.175865268347022,
+   "S_max": 1.2133938318486914,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_V_SSS_TOUR summary.parts_ms"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "generator (CUDA events, instrumented)",
+   "item": "message passing (3 rounds)",
+   "ms": 1.9126399792730808,
+   "path_ms": 11.9650559425354,
+   "fraction": 0.15985215518079657,
+   "S_max": 1.1902666967088347,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "token message passing / aggregation / update",
+   "source": "native/prof117_lr3"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D3_FF chain (sender-couple-project-receiver)",
+   "item": "project",
+   "ms": 1.5494500003114808,
+   "path_ms": 9.952600001270184,
+   "fraction": 0.15568293713338574,
+   "S_max": 1.1843891874040933,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "projection of delivered values to receiver nodes",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r16 chain (sender-couple-project-receiver)",
+   "item": "sender kernels() (input independent)",
+   "ms": 0.4358000005595386,
+   "path_ms": 2.928200001406367,
+   "fraction": 0.14882863204365512,
+   "S_max": 1.1748515488731621,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Sender.forward re-evaluates the S / A MLPs over all (output, source) and (angle, angle) pairs every call; they do not depend on the light input",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D1_SS chain (sender-couple-project-receiver)",
+   "item": "sender contractions",
+   "ms": 0.08309999975608662,
+   "path_ms": 0.5752500001108274,
+   "fraction": 0.14445893044776464,
+   "S_max": 1.1688509594558332,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "the two einsums of Sender.forward",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_FF_native chain (sender-couple-project-receiver)",
+   "item": "project",
+   "ms": 1.3696500009245938,
+   "path_ms": 9.532199999739532,
+   "fraction": 0.14368666215165643,
+   "S_max": 1.1677968283347044,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "projection of delivered values to receiver nodes",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_SS_native chain (sender-couple-project-receiver)",
+   "item": "sender contractions",
+   "ms": 0.08254999920609407,
+   "path_ms": 0.5756000009569107,
+   "fraction": 0.1434155647478426,
+   "S_max": 1.1674272364120468,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "the two einsums of Sender.forward",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "camera readout launch (16 spp, 256^2, 3 native + 2 learned reps)",
+   "item": "learned rep reads (2)",
+   "ms": 2.0776500005013077,
+   "path_ms": 20.628850001230603,
+   "fraction": 0.1007157452004046,
+   "S_max": 1.111995450451703,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "per-launch reads of the learned patch reps",
+   "source": "h2/base readout"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "generator (CUDA events, instrumented)",
+   "item": "form factors + gather cache",
+   "ms": 1.159887969493866,
+   "path_ms": 11.9650559425354,
+   "fraction": 0.09693961942714371,
+   "S_max": 1.1073456675905216,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "relation-dependent form factors and gather cache",
+   "source": "native/prof117_lr3"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r16 chain (sender-couple-project-receiver)",
+   "item": "couple (coupling application)",
+   "ms": 0.26344999969296623,
+   "path_ms": 2.928200001406367,
+   "fraction": 0.08996994725989874,
+   "S_max": 1.098864808902738,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "dense sparse-CSR or native-bank coupling",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N scene86 V_SSS_TOUR",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "relation_update",
+   "ms": 0.47185000039462466,
+   "path_ms": 5.388499997934559,
+   "fraction": 0.08756611312526441,
+   "S_max": 1.0959698169751186,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_V_SSS_TOUR summary.parts_ms"
+  },
+  {
+   "workload": "W_N scene86 SEL",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "relation_update",
+   "ms": 0.4263500013621524,
+   "path_ms": 4.894199999398552,
+   "fraction": 0.08711331809377355,
+   "S_max": 1.0954262120593867,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_SEL summary.parts_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r16 chain (sender-couple-project-receiver)",
+   "item": "sender contractions",
+   "ms": 0.24494999888702296,
+   "path_ms": 2.928200001406367,
+   "fraction": 0.08365207252557115,
+   "S_max": 1.091288548833331,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "the two einsums of Sender.forward",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r256 chain (sender-couple-project-receiver)",
+   "item": "couple (coupling application)",
+   "ms": 0.2643999996507773,
+   "path_ms": 3.238849998524529,
+   "fraction": 0.08163391320105154,
+   "S_max": 1.0888903830122845,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "dense sparse-CSR or native-bank coupling",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N scene86 SEL",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "source",
+   "ms": 0.3763999993680045,
+   "path_ms": 4.894199999398552,
+   "fraction": 0.0769073596122472,
+   "S_max": 1.0833148876367833,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_SEL summary.parts_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r256 chain (sender-couple-project-receiver)",
+   "item": "sender contractions",
+   "ms": 0.24595000104454812,
+   "path_ms": 3.238849998524529,
+   "fraction": 0.07593744729042458,
+   "S_max": 1.0821778212608633,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "the two einsums of Sender.forward",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_SS_native chain (sender-couple-project-receiver)",
+   "item": "project",
+   "ms": 0.04369999987829942,
+   "path_ms": 0.5756000009569107,
+   "fraction": 0.07592077798062895,
+   "S_max": 1.0821583000370043,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "projection of delivered values to receiver nodes",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D1_SS chain (sender-couple-project-receiver)",
+   "item": "project",
+   "ms": 0.042100000428035855,
+   "path_ms": 0.5752500001108274,
+   "fraction": 0.07318557222064301,
+   "S_max": 1.078964644946233,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "projection of delivered values to receiver nodes",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N scene86 V_SSS_TOUR",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "source",
+   "ms": 0.38354999924195,
+   "path_ms": 5.388499997934559,
+   "fraction": 0.07117936334582291,
+   "S_max": 1.0766341320776711,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_V_SSS_TOUR summary.parts_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r16 chain (sender-couple-project-receiver)",
+   "item": "receiver weights() (input independent)",
+   "ms": 0.2008499977819156,
+   "path_ms": 2.928200001406367,
+   "fraction": 0.06859162546460303,
+   "S_max": 1.073642912539645,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Receiver.weights re-evaluated every call",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "geometry edit E2_T0 -> E2_T1 (rebuild + first readout launch)",
+   "item": "chain_checkpoint_load",
+   "ms": 396.40940000026603,
+   "path_ms": 5805.402000001777,
+   "fraction": 0.0682828510411759,
+   "S_max": 1.073287103406308,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "the historical build() reloads the frozen C1 checkpoints at every geometry change although the learned parameters are reused unchanged",
+   "source": "h2/dynamic geometry_edit_E2_T1"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "camera side (learned arm, instrumented)",
+   "item": "first_hit_ml",
+   "ms": 82.81650000571972,
+   "path_ms": 1288.3137000026181,
+   "fraction": 0.0642828683771285,
+   "S_max": 1.0686990397040597,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "camera first hits (Mitsuba ray casts)",
+   "source": "opt/detail camera_timers_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "geometry edit E2_T0 -> E2_T1 (rebuild + first readout launch)",
+   "item": "readout_one_launch",
+   "ms": 359.8717000022589,
+   "path_ms": 5805.402000001777,
+   "fraction": 0.06198910945394457,
+   "S_max": 1.0660857033523972,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "render126d build / chain step for E2_T1",
+   "source": "h2/dynamic geometry_edit_E2_T1"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D2_FF_r256 chain (sender-couple-project-receiver)",
+   "item": "receiver weights() (input independent)",
+   "ms": 0.19735000023501925,
+   "path_ms": 3.238849998524529,
+   "fraction": 0.06093212106918284,
+   "S_max": 1.0648857472779898,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Receiver.weights re-evaluated every call",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N LR3",
+   "critical_path": "full recompute 1 spp (xri adapter)",
+   "item": "relation",
+   "ms": 0.9807999995246064,
+   "path_ms": 16.765100001066457,
+   "fraction": 0.05850248429548383,
+   "S_max": 1.0621376937481422,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "geometry relation (Dr.Jit ray casts against the static LR3 geometry)",
+   "source": "native/xri updates.full"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D1_SS chain (sender-couple-project-receiver)",
+   "item": "receiver weights() (input independent)",
+   "ms": 0.025549999918439426,
+   "path_ms": 0.5752500001108274,
+   "fraction": 0.044415471383775704,
+   "S_max": 1.0464798979616103,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Receiver.weights re-evaluated every call",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_SS_native chain (sender-couple-project-receiver)",
+   "item": "receiver weights() (input independent)",
+   "ms": 0.025400000595254824,
+   "path_ms": 0.5756000009569107,
+   "fraction": 0.04412786753479569,
+   "S_max": 1.0461650319493982,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Receiver.weights re-evaluated every call",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "geometry edit E2_T0 -> E2_T1 (rebuild + first readout launch)",
+   "item": "dense_coupling_build",
+   "ms": 251.83900000047288,
+   "path_ms": 5805.402000001777,
+   "fraction": 0.04338011390087987,
+   "S_max": 1.0453472842570461,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "render126d build / chain step for E2_T1",
+   "source": "h2/dynamic geometry_edit_E2_T1"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_FF_native chain (sender-couple-project-receiver)",
+   "item": "sender contractions",
+   "ms": 0.3452499986451585,
+   "path_ms": 9.532199999739532,
+   "fraction": 0.0362193406196463,
+   "S_max": 1.0375804808564355,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "the two einsums of Sender.forward",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D3_FF chain (sender-couple-project-receiver)",
+   "item": "sender contractions",
+   "ms": 0.3443000023253262,
+   "path_ms": 9.952600001270184,
+   "fraction": 0.03459397567282775,
+   "S_max": 1.0358336024440469,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "the two einsums of Sender.forward",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D1_SS chain (sender-couple-project-receiver)",
+   "item": "couple (coupling application)",
+   "ms": 0.018799999452312477,
+   "path_ms": 0.5752500001108274,
+   "fraction": 0.0326814418925519,
+   "S_max": 1.0337856041514317,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "dense sparse-CSR or native-bank coupling",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_SS_native chain (sender-couple-project-receiver)",
+   "item": "couple (coupling application)",
+   "ms": 0.016600002709310502,
+   "path_ms": 0.5756000009569107,
+   "fraction": 0.028839476514443536,
+   "S_max": 1.0296958904496414,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "dense sparse-CSR or native-bank coupling",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D3_FF chain (sender-couple-project-receiver)",
+   "item": "couple (coupling application)",
+   "ms": 0.2661499984242255,
+   "path_ms": 9.952600001270184,
+   "fraction": 0.026741755761334578,
+   "S_max": 1.0274765263172811,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "dense sparse-CSR or native-bank coupling",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "E2_MOV edit (recompute everything dependent)",
+   "item": "camera_side",
+   "ms": 1299.877249999554,
+   "path_ms": 52387.68284999969,
+   "fraction": 0.024812650212483325,
+   "S_max": 1.0254439828591806,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "learned camera side re-run",
+   "source": "opt/dynamic E2_MOV"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "E1_COL edit (recompute everything dependent)",
+   "item": "opt_room_first",
+   "ms": 1252.6266999993823,
+   "path_ms": 52036.46059999846,
+   "fraction": 0.02407209647920249,
+   "S_max": 1.02466585532841,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "room-first optical frame",
+   "source": "opt/dynamic E1_COL"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "E2_MOV edit (recompute everything dependent)",
+   "item": "opt_room_first",
+   "ms": 1251.2134499993408,
+   "path_ms": 52387.68284999969,
+   "fraction": 0.02388373338790166,
+   "S_max": 1.024468123526716,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "room-first optical frame",
+   "source": "opt/dynamic E2_MOV"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "E1_COL edit (recompute everything dependent)",
+   "item": "camera_side",
+   "ms": 1232.9235499983042,
+   "path_ms": 52036.46059999846,
+   "fraction": 0.02369345523854366,
+   "S_max": 1.0242684588827915,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "learned camera side re-run",
+   "source": "opt/dynamic E1_COL"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "camera side (learned arm, instrumented)",
+   "item": "continuation transfers (torch <-> numpy <-> Dr.Jit)",
+   "ms": 29.33589999884134,
+   "path_ms": 1288.3137000026181,
+   "fraction": 0.022770773918480976,
+   "S_max": 1.023301364010353,
+   "cls": "F",
+   "class_name": "runtime and orchestration overhead",
+   "label": "MEASURED",
+   "fact": "continuation minus its timed native walk and room lookup: per exit batch a device -> host -> Dr.Jit round trip",
+   "source": "opt/detail camera_timers_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_FF_native chain (sender-couple-project-receiver)",
+   "item": "receiver weights() (input independent)",
+   "ms": 0.19865000103891362,
+   "path_ms": 9.532199999739532,
+   "fraction": 0.020839890166419267,
+   "S_max": 1.0212834346059718,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Receiver.weights re-evaluated every call",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N scene86 SEL",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "lights",
+   "ms": 0.1004999994620448,
+   "path_ms": 4.894199999398552,
+   "fraction": 0.020534510129213198,
+   "S_max": 1.0209650164723232,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_SEL summary.parts_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D3_FF chain (sender-couple-project-receiver)",
+   "item": "receiver weights() (input independent)",
+   "ms": 0.1999000014620833,
+   "path_ms": 9.952600001270184,
+   "fraction": 0.020085204010667705,
+   "S_max": 1.0204968881915795,
+   "cls": "D",
+   "class_name": "avoidable duplicate computation",
+   "label": "MEASURED",
+   "fact": "Receiver.weights re-evaluated every call",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_N scene86 V_SSS_TOUR",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "lights",
+   "ms": 0.10460000157763716,
+   "path_ms": 5.388499997934559,
+   "fraction": 0.01941171042363012,
+   "S_max": 1.0197959843391728,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_V_SSS_TOUR summary.parts_ms"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "camera side (learned arm, instrumented)",
+   "item": "continuation/room_opt",
+   "ms": 22.311200002150144,
+   "path_ms": 1288.3137000026181,
+   "fraction": 0.017318142314332916,
+   "S_max": 1.0176233459271542,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "room-first optical receiver lookups",
+   "source": "opt/detail camera_timers_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "geometry edit E2_T0 -> E2_T1 (rebuild + first readout launch)",
+   "item": "native_setup_and_table",
+   "ms": 94.53189999840106,
+   "path_ms": 5805.402000001777,
+   "fraction": 0.016283437391307633,
+   "S_max": 1.0165529767518868,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "render126d build / chain step for E2_T1",
+   "source": "h2/dynamic geometry_edit_E2_T1"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "E1_COL edit (recompute everything dependent)",
+   "item": "native_split",
+   "ms": 687.3338000004878,
+   "path_ms": 52036.46059999846,
+   "fraction": 0.01320869621175788,
+   "S_max": 1.0133855012311626,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "native camera split",
+   "source": "opt/dynamic E1_COL"
+  },
+  {
+   "workload": "W_O B_SPH",
+   "critical_path": "E2_MOV edit (recompute everything dependent)",
+   "item": "native_split",
+   "ms": 688.3400999995501,
+   "path_ms": 52387.68284999969,
+   "fraction": 0.013139349987485735,
+   "S_max": 1.0133142911183248,
+   "cls": "A",
+   "class_name": "physically required transport work",
+   "label": "MEASURED",
+   "fact": "native camera split",
+   "source": "opt/dynamic E2_MOV"
+  },
+  {
+   "workload": "W_N scene86 SEL",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "table_handoff",
+   "ms": 0.03000000106112566,
+   "path_ms": 4.894199999398552,
+   "fraction": 0.006129704765806946,
+   "S_max": 1.0061675097798979,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_SEL summary.parts_ms"
+  },
+  {
+   "workload": "W_N scene86 V_SSS_TOUR",
+   "critical_path": "geometry edit event (B3_full)",
+   "item": "table_handoff",
+   "ms": 0.03130000186502002,
+   "path_ms": 5.388499997934559,
+   "fraction": 0.005808666953144192,
+   "S_max": 1.0058426046979736,
+   "cls": "E",
+   "class_name": "state materialisation and memory traffic",
+   "label": "MEASURED",
+   "fact": "WL117 run_b117 part",
+   "source": "scene86_V_SSS_TOUR summary.parts_ms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "D4_FF_native chain (sender-couple-project-receiver)",
+   "item": "couple (coupling application)",
+   "ms": 0.04394999996293336,
+   "path_ms": 9.532199999739532,
+   "fraction": 0.004610687980123612,
+   "S_max": 1.004632044893839,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "dense sparse-CSR or native-bank coupling",
+   "source": "h2/base arms"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "geometry edit E2_T0 -> E2_T1 (rebuild + first readout launch)",
+   "item": "native_coupling_build",
+   "ms": 19.878199997037882,
+   "path_ms": 5805.402000001777,
+   "fraction": 0.0034240867380125953,
+   "S_max": 1.003435851391195,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "render126d build / chain step for E2_T1",
+   "source": "h2/dynamic geometry_edit_E2_T1"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "geometry edit E2_T0 -> E2_T1 (rebuild + first readout launch)",
+   "item": "encode_chain_D3_FF",
+   "ms": 17.852300003141863,
+   "path_ms": 5805.402000001777,
+   "fraction": 0.003075118657267214,
+   "S_max": 1.0030846041811348,
+   "cls": "B",
+   "class_name": "representation-dependent work",
+   "label": "MEASURED",
+   "fact": "render126d build / chain step for E2_T1",
+   "source": "h2/dynamic geometry_edit_E2_T1"
+  },
+  {
+   "workload": "W_F E2 cohort",
+   "critical_path": "geometry edit E2_T0 -> E2_T1 (rebuild + first readout launch)",
+   "item": "native_relation_bank",
+   "ms": 13.780100001895335,
+   "path_ms": 5805.402000001777,
+   "fraction": 0.0023736685249171577,
+   "S_max": 1.0023793162329702,
+   "cls": "C",
+   "class_name": "geometry-dependent work",
+   "label": "MEASURED",
+   "fact": "render126d build / chain step for E2_T1",
+   "source": "h2/dynamic geometry_edit_E2_T1"
+  }
+ ]
+}
