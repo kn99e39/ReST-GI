@@ -1,0 +1,190 @@
+{
+ "protocol": "prof133_v1",
+ "worklog": "WL133",
+ "title": "H2 Transport Economics — Baseline Profiling",
+ "date": "2026-12-15",
+ "batch_class": "regular numbered batch (owner brief 'WL133 (provisional) H2 Transport Economics — Baseline Profiling', 2026-12-15); profiling and architecture-diagnostic only",
+ "placement": "local RTX 5080 (owner decision 2026-12-15); measurement windows coordinated with the WL132 session (no concurrent GPU work of either session inside a window)",
+ "status": "FROZEN 2026-12-15 at the freeze commit (dev runs only before it; every primary measurement follows it)",
+ "authorised_changes": "experiment-local profiling instrumentation, timing / memory accounting, profiler annotations, workload replay and measurement scripts, reviewer artifacts, diagnostic documentation (brief section 2)",
+ "not_changed": [
+  "every learned checkpoint",
+  "functional representation and basis resolution",
+  "optical atom representation",
+  "native and dense coupling implementations",
+  "path-family ownership",
+  "scene geometry and materials",
+  "sampling budgets of the historical workloads (profiling sample counts are declared below and used identically for every arm)",
+  "precision, TF32 and every numerical tolerance (historical defaults; recorded)",
+  "relation ray count and placement",
+  "reconstruction parameters",
+  "historical verdicts"
+ ],
+ "workloads": {
+  "W_N": {
+   "what": "native ECRO, Living Room 3, WL114C VDEN F_10202 (sha256 3efd1573908151f3704d7775ef662c5714468fb0a40f046e958296e493d758a4), scene_transgi.xml, V0 640 x 360, SceneLights(64), WL114A relation state (geometry.npz)",
+   "implementations": {
+    "B3": "WL117 current runtime (dr.freeze programs, GPU-resident relation, gen117 + CUDA graph + torch.compile head rows)",
+    "B1": "WL117 reference execution (eager Dr.Jit, host reductions, original model86 code)"
+   },
+   "stack": "C:/Users/dna10/rest_rt117_venv + external/mi39_dyn101 (Mitsuba 3.9.1 / Dr.Jit 1.5.0)",
+   "tools": {
+    "primary_timing": "experiments/ecro_rt117/bench117_lr3.py B3 | B1 (unchanged; WL117 protocol repetitions; output to results/prof133/native/)",
+    "substages": "experiments/ecro_rt117/prof117_lr3.py (unchanged; CUDA events, torch.profiler, Dr.Jit kernel history, relation structure)",
+    "geometry_edit": "experiments/ecro_rt117/run_b117.py V_SSS_TOUR B3_full and SEL B3_full (scene86 WL101 workloads, WL100 checkpoints, N = 1,270): the only validated native geometry-edit workloads; LR3 has no validated geometry edit (WL117 / WL118A: LR3 static only)",
+    "wl133": "experiments/ecro_prof133/native133.py xri | memory | nsys | cold"
+   },
+   "lifecycle_ops": {
+    "static": "valid cached table, camera frame",
+    "source_update": "illumination input change: re-encode the scene light, apply with cached geometry factors, hand-off, frame",
+    "full_recompute": "same-geometry relation rays + source + generator + apply + hand-off + frame (cost diagnostic of the geometry-dependent chain; not a geometry edit)"
+   }
+  },
+  "W_R": {
+   "what": "WL118A XRI reconstruction on the W_N renderer (checkpoints bound to LR3 VDEN F_10202; store C:/Projects/restgi_artifacts/ecro_recon_xri/store)",
+   "recon_modes": [
+    "RAW",
+    "U",
+    "G",
+    "T"
+   ],
+   "camera_yaw_deg": [
+    0,
+    -6,
+    -3,
+    3,
+    6
+   ],
+   "note": "camera-only movement = predeclared yaw rotations of the LR3 V0 camera about its up axis (cached table; no fidelity claim); RAW is the primary transport-cost baseline"
+  },
+  "W_F": {
+   "what": "WL126D Stage D E2 functional cohort, view E2_T0_fix (res 256, readout launch 16 spp, protocol spp 1024), frozen C1 checkpoints results/dft126d/stageC1/checkpoints (sha256 list results/dft126d/stageC1/run_identity.json; senders digest-checked by render126d.Chain), seed 1268101",
+   "arms": {
+    "D1_SS": "scalar sender, dense coupling",
+    "D3_FF": "functional sender + functional receiver, dense coupling",
+    "D4_FF_native": "functional chain, native relation-ray coupling (known fidelity limits; never a quality-matched replacement of D3)",
+    "D4_SS_native": "scalar chain, native coupling",
+    "D2_FF_r16 / D2_FF_r256": "rank ablations of the functional sender (existing checkpoints): representation-capacity cost points"
+   },
+   "scene_native": "NativeE2 = the WL125B glossy native ECRO of the whole E2 frame (gen117 coarse), REST + TAIL + NC tables",
+   "coverage_limit": "component-level baseline: the learned chain covers one cohort (its sender patches, 16 Lambert receivers); no scene-level H2 checkpoint exists (WL132 LR3 H2 not trained / authenticated)",
+   "dynamic": {
+    "illumination": "C0 LIGHT configuration 119 (Stage D view E2_T0_L119) alternating with the fixture light",
+    "geometry": "E2_T1 (Stage E edit; EditCohort with the E2_T0 cohort identity, frozen weights)",
+    "camera": "re-evaluation of the readout with cached tables (one validated camera per geometry)"
+   },
+   "stack": "external/8dna26/.venv-cu128 (Mitsuba 3.5.1, torch 2.8)"
+  },
+  "W_O": {
+   "what": "WL130 frozen learned smooth response C2_SMOOTH seed 13001 (results/mch130/stageT/C2_SMOOTH_seed13001.pt, sha256 a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c) in the WL130A frame, scene B_SPH (smooth glass sphere, checker room, one white light); candidate arm B3_s13001 with its own C2_s13001 receiver maps; physical response (B2 / B4 PhysK) as a separate comparator of the same machinery",
+   "res": 512,
+   "view": "V0",
+   "spp_cam": 32,
+   "spp_n": 64,
+   "opt_spp1": 16,
+   "opt_spp2": 256,
+   "maps_n_half_quick": 262144,
+   "maps_parity": "maps of the learned arm recomputed with the WL130A seeds and the arm subset {C2_s13001} must equal results/cam130a/scenes/B_SPH/maps.pt (relative max abs <= 1e-5; float atomics)",
+   "dynamic": {
+    "camera": "V0 / V1 alternating with cached maps",
+    "illumination": "E1_COL (light RGB change; WL130A Stage E)",
+    "rigid": "E2_MOV (sphere translation; WL130A Stage E)"
+   },
+   "stack": "external/8dna26/.venv-cu128"
+  }
+ },
+ "measurement": {
+  "sync": "every timed interval starts and ends with torch.cuda.synchronize() and, where Dr.Jit runs, dr.sync_thread(); asynchronous submission time is never reported as GPU time",
+  "warmup": 3,
+  "reps": 30,
+  "reps_quick": 5,
+  "event_reps": 20,
+  "dynamic_reps": 12,
+  "dynamic_reps_quick": 4,
+  "readout_launches": 10,
+  "readout_launches_quick": 3,
+  "optical_reps": 5,
+  "optical_reps_quick": 2,
+  "optical_dynamic_reps": 4,
+  "maps_reps": 2,
+  "maps_reps_quick": 1,
+  "statistics": "median, p05 / p25 / p75 / p95, min / max, IQR / median, CV; warm-up excluded; cold numbers reported separately",
+  "separation": "uninstrumented baseline (mode base / WL117 bench) in its own process before any instrumented run of the same workload; instrumented runs (detail, profiler, nsys) are separate processes; instrumentation overhead = instrumented stage-sum / end-to-end vs the uninstrumented end-to-end median",
+  "critical_path": "stage times are synchronised sequential intervals; the end-to-end median of the same sequence is the critical path; summed kernel time (torch.profiler / Dr.Jit kernel history / nsys) is aggregate GPU work and is reported separately, never as elapsed time",
+  "contention_gate": "before every measurement block: WL117 bench117.wait_idle (no foreign compute process, utilisation < 5 % over 10 s); a block whose before-gate fails after 3 h is reported as contended and excluded from primary tables",
+  "memory": "torch allocated vs reserved vs peak (allocator) per stage; logical tensor bytes from shapes; Dr.Jit allocations are outside the torch allocator and are reported from Dr.Jit widths or nvidia-smi totals, labelled",
+  "cold": "fresh process per cold measurement (import, construction, checkpoint load, JIT / compile, first-use allocation, first frame), repeated 3 times per workload",
+  "warmup_min_s": 1.0,
+  "warmup_rule": "warm-up = at least `warmup` calls AND at least warmup_min_s seconds (capped at 1000 calls); added at dev: a 15 ms block measured after 3 warm calls ran at exactly 2x its later time (GPU clock ramp-up)",
+  "sm_clock": "nvidia-smi clocks.sm read after every timed block (outside the timed interval) and stored with its statistics",
+  "gate_after": "the after-block gate reads utilisation right after our own work; only the presence of a foreign compute process counts as contention there"
+ },
+ "profilers": {
+  "cuda_events": "substages (detail modes, prof117_lr3)",
+  "torch_profiler": "one profiled call after a warm call: kernel launches, summed kernel time, CPU self time, memcpy events, top kernels",
+  "drjit": "kernel_history (kernel count, execution / codegen / backend time) where the Dr.Jit version exposes it",
+  "nsight_systems": "C:/Program Files/NVIDIA Corporation/Nsight Systems 2026.1.3/target-windows-x64/nsys.exe profile --trace=cuda,nvtx --sample=none (osrt is not available in the Windows nsys build; amended at dev 2026-12-15) on the nsys modes; nsys stats reports cuda_gpu_kern_sum, cuda_api_sum, cuda_gpu_mem_time_sum, nvtx_sum; GPU idle gaps from the kernel trace inside NVTX ranges",
+  "nsight_compute": "UNSUPPORTED on this host (dev 2026-12-15): ncu.exe 2026.2.0 exits with 0xC0000409 (-1073740791) and no output on --list-sets, --query-metrics and any profiling run (--version works); no installation, driver, registry or permission change is made. Kernel classification uses the predeclared analytical bounds only (labelled ESTIMATED). ncu133.sh re-probes and records the status.",
+  "no_system_change": "no driver / registry / counter-permission change, no installation",
+  "nsight_systems_native_limit": "the WL117 LR3 runtime process yields NVTX ranges but no CUDA kernel activity under nsys (dev: only cuInit / cuGetProcAddress runtime records; unchanged after initialising the torch CUDA context first and after a cudaProfilerStop flush before os._exit; cause unattributed). Native kernel accounting therefore uses torch.profiler (prof117_lr3, native133 xri) and Dr.Jit kernel history; the native nsys report is used for NVTX range timing only. W_F / W_O nsys kernel traces are complete."
+ },
+ "classification": {
+  "with_counters": "compute-bound: SM throughput >= 60 % of peak and > DRAM throughput; bandwidth-bound: DRAM throughput >= 60 % and > SM throughput; launch / latency-bound: kernel duration < 10 us or both throughputs < 30 %; otherwise insufficiently characterised",
+  "without_counters": "ESTIMATED only: bandwidth-bound if (logical bytes read + written) / duration >= 50 % of 960 GB/s; compute-bound if counted FLOPs / duration >= 50 % of the fp32 peak (TF32 off); launch-bound if the measured interval is dominated by kernels < 10 us or CPU submission exceeds GPU busy time; else insufficiently characterised. Never 'bandwidth-bound' from tensor size alone",
+  "synchronisation_bound": "a stage whose synchronised wall time exceeds its summed GPU kernel time by > 50 % with host work or transfers in between"
+ },
+ "attribution": {
+  "classes": {
+   "A": "physically required transport work",
+   "B": "representation-dependent work",
+   "C": "geometry-dependent work",
+   "D": "avoidable duplicate computation",
+   "E": "state materialisation and memory traffic",
+   "F": "runtime and orchestration overhead",
+   "G": "unattributed / insufficiently characterised"
+  },
+  "headroom": "S_max = 1 / (1 - f) for a sequential non-overlapping measured fraction f of the critical path; theoretical headroom only, never a demonstrated speedup",
+  "labels": "every finding is MEASURED, ESTIMATED or UNRESOLVED"
+ },
+ "parity": {
+  "W_F": "Sender split re-statement equals Sender.forward bitwise (max abs 0); chain output with CUDA events equals the plain chain within max(the plain chain's own run-to-run max abs over 5 repeats, 1e-6 x max |T|) (amended at dev 2026-12-15 before any primary run: the dense sparse-CSR coupling is not bitwise deterministic, 9.3e-10 observed; the native-bank arms are bitwise); build() contracts of render126d (dense coupling equals the C1 Group coupling) recorded",
+  "W_O": "maps of the learned arm vs WL130A stored maps (rule above); counted composition vs plain composition max abs 0; camera side with timers / call counters vs plain within max(plain run-to-run max abs, 1e-6 x max |value|) (same seed; amended at dev 2026-12-15 before any primary run: 4.4e-16 observed)",
+  "W_N": "WL117 bench / prof tools unchanged (their own equivalence checks recorded); native133 adds no statement inside the runtime",
+  "rule": "a parity failure stops the affected measurement (brief section 6) and is reported"
+ },
+ "verdicts": {
+  "V1": "native execution-cost attribution",
+  "V2": "functional representation-cost attribution",
+  "V3": "functional coupling-cost attribution",
+  "V4": "optical transport-cost attribution",
+  "V5": "memory and state-utilisation attribution",
+  "V6": "dynamic execution and reuse attribution",
+  "V7": "reconstruction-cost attribution",
+  "V8": "evidence sufficiency for economics research",
+  "form": "scoped findings labelled MEASURED / ESTIMATED / UNRESOLVED per item; no architecture viability verdict from runtime alone; no pass / fail gate"
+ },
+ "stop_conditions": [
+  "checkpoint provenance cannot be established",
+  "the historical scene execution cannot be reproduced",
+  "profiling changes transport semantics (parity failure)",
+  "GPU contention invalidates a timing comparison",
+  "a profiler is unsupported (use lightweight instrumentation instead)",
+  "instrumentation would need a major rewrite",
+  "a comparison requires new training"
+ ],
+ "excluded": [
+  "BMW27",
+  "new training",
+  "optimisation of any observed hotspot",
+  "WL132 completion"
+ ],
+ "dev_amendments_before_freeze": [
+  "warm-up minimum time and SM-clock record (clock ramp-up observed)",
+  "W_F / W_O parity: instrumented vs plain within the plain run-to-run floor or 1e-6 x max |value| (dense sparse-CSR coupling 9.3e-10, camera side 4.4e-16 observed)",
+  "nsys trace without osrt (not in the Windows build); nsys stats with --force-overwrite",
+  "Nsight Compute unsupported (tool exits 0xC0000409)",
+  "native nsys: no CUDA kernel activity (see profilers.nsight_systems_native_limit)",
+  "chain step filter (dev only); cudaProfilerStop before os._exit",
+  "W_O maps parity at full size verified at dev: relative max abs 0.0 for FIX and BOUNCE vs results/cam130a/scenes/B_SPH/maps.pt"
+ ]
+}
