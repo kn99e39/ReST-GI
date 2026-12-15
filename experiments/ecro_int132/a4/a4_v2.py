@@ -11,7 +11,8 @@ the code is in this session's transcript and is reproduced literally in group_z 
             (no target-generation bias), with a per-sample variance that is consistent with the observed group means.
 
 Subcommands
-  ztest   (CPU)      group_z on sidecar files: --sidecars FILE... -> JSON with per-item / per-light statistics and diagnostics
+  ztest   (CPU)      group_z on sidecar files: --sidecars FILE... -> JSON with per-item / per-light statistics and diagnostics;
+                     --bias b multiplies every sidecar value by (1 + b) before the statistic (sensitivity control only)
   native  (GPU, new stack: rest_rt117_venv)  native control under the same estimand: m independent single-sample native
           pt114a field_components runs (spp 1, b 1) per light at seeds item light seed + OFFSET + r * 1,000,000; the cells with
           count 1 are the samples (val = that run's f2 cell value, ok = count 1); the same group_z against the same item f2.
@@ -90,7 +91,7 @@ def item_of(sc_path, sc):
 
 
 def cmd_ztest(a):
-    out = {'what': 'recovered sidecar_ztest (literal pre-freeze statistic) on sidecar files', 'items': {}}
+    out = {'what': 'recovered sidecar_ztest (literal pre-freeze statistic) on sidecar files', 'items': {}, 'bias_injected': a.bias}
     allz, allz_aw = [], []
     for f in a.sidecars:
         t0 = time.time()
@@ -100,7 +101,8 @@ def cmd_ztest(a):
         f2 = it['f2']
         zs, zaw, per = [], [], {}
         for j in range(sc['pid'].shape[0]):
-            z, dg = group_z(sc['pid'][j], sc['bn'][j], sc['val'][j], sc['ok'][j], f2[j])
+            val = sc['val'][j].astype(np.float64) * (1.0 + a.bias)    # --bias: sensitivity control only (default 0 = unchanged)
+            z, dg = group_z(sc['pid'][j], sc['bn'][j], val, sc['ok'][j], f2[j])
             zs.append(z); zaw.append(dg.pop('z_aware'))
             per[j] = {'z': summarize([z]), **dg}
         out['items'][str(f)] = {'item': str(ip), 'm': meta.get('samples_per_patch_bin'), 'summary': summarize(zs),
@@ -231,6 +233,7 @@ def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest='cmd', required=True)
     z = sp.add_parser('ztest'); z.add_argument('--sidecars', nargs='+', required=True); z.add_argument('--out', required=True)
+    z.add_argument('--bias', type=float, default=0.0)
     n = sp.add_parser('native'); n.add_argument('--items', nargs='+', required=True); n.add_argument('--out', required=True)
     n.add_argument('--m', type=int, default=4); n.add_argument('--offset', type=int, default=9_000_000)
     s = sp.add_parser('selfstat'); s.add_argument('--out', required=True); s.add_argument('--reps', type=int, default=4)

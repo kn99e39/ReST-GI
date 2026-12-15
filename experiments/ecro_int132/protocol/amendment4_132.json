@@ -1,0 +1,131 @@
+{
+ "amendment": "WL132 Amendment 4 — Qualification Validity Correction: Numerical Reproducibility and Statistical Contract (append-only; protocol int132_v1 frozen at 67bc609e, Amendment 2 at 47ea0efb, Amendment 3 at e7cdb40a)",
+ "date": "2026-12-15",
+ "source": "owner brief pasted 2026-12-15; verbatim copy docs/plans/wl132_integration/AMENDMENT4_QUALIFICATION_BRIEF.md",
+ "class": "amendment within WL132, limited to qualification validity (instrumentation, reproducibility controls, statistical diagnostics, experiment-local qualification rules, append-only verdict attribution). No generator, OWN, NEE, MIS, representation, optical, objective, estimator or training change. Amendment 3 unchanged and in force.",
+ "frozen_before": "any Phase B launch or Phase B statistic. Phase A (diagnostic) evidence existed when these rules were written and is disclosed in phase_A_design_evidence; it is never used as confirmation.",
+ "active_jobs": "the LabServer69 training chain (chain132_69.sh) and the local phase-2 waiter (chain132_phase2.sh) are not interrupted or modified. Phase B runs on the local RTX 5080 while 69 trains; it waits for a free GPU.",
+
+ "ORIGINAL_FROZEN_VERDICT": "NOT_SUPPORTED under int132_v1, unchanged: Stage B V1 NOT_SUPPORTED (B3 / B6 parity, 129 / 152 checks, 23 failing tables, results/int132/regress/wl126d_stageD_all.json) and V2 NOT_SUPPORTED (no frozen module emits 'sidecar_ztest'; the mapped selftest patch_z_sd 2.13, null control 1.88). Original records and failed checks are preserved.",
+
+ "evidence_labels": {
+  "original_frozen": "results/int132/primary/stageB, results/int132/regress (int132_v1 Stage B)",
+  "posthoc_diagnostic": "results/int132/posthoc/b6_crossprocess (Stage B follow-up) and results/int132/amendment4/phaseA (Phase A); results/int132/amendment4/dev (plumbing / dev only)",
+  "prospective_amendment": "results/int132/amendment4/phaseB (written only by experiments/ecro_int132/a4/chain_a4_phaseB.sh after this file is committed)"
+ },
+
+ "B6": {
+  "recovered_contract": {
+   "rule": "regress132_auth126d.table_check: every WL126D Stage D table, bitwise or max|d| <= 4 x max(rerun, 1e-9), rerun = max|d| of a same-process second evaluation (opaque130.py:258-259)",
+   "historical_reference": "results/dft126d/stageD/tables/<view>.npz written by render126d.run_view in the WL126D primary run (separate process, local RTX 5080, Throttle duty 0.5 / torch memory fraction 0.4)",
+   "authentication": {
+    "render126d_py_sha256": "286c3cc2a07a70bfd92e165af2aaefa22303b769acc9f28e62c227673ed6af40 = results/dft126d/stageD/run_identity.json modules_sha256.__main__ (the module that wrote the stored tables); git blob unchanged since the WL126D freeze 735c6a2e",
+    "stored_tables_sha256": {
+     "E2_T0_L119.npz": "26af909b01bd542d7332b24fbda105b5f2e59329c9bb31a675e6cfe495ad1799",
+     "E2_T0_fix.npz": "2fc1eebbad124d8efaec80943f6856f8f378ee41d48fb037158faef9d6807e6b",
+     "E2_T1_L119.npz": "e4bc19e12a721df92a23ef19c578bb5c1b04013f2a4a164c494f27f1d6e9f2ea",
+     "E2_T1_fix.npz": "bee95405bfed84ba2afe0cc7c7fd8a2b8823235e715a2b863e785e6a230a3af9",
+     "N5_W0.npz": "46e69ae7033072e7ac7e15083406f21f817b6abe84beec657a39e040866014d5",
+     "N5_W2.npz": "1e8a86679c42bae4c5fed332186c94c8edcd9903649ca29ea636c8df8ef92491",
+     "N7_W0.npz": "7a58c366a08e77c8ad4eef298c01ea5536b94ad9e580ec39fe1f809dc12dffc8"
+    },
+    "inputs_note": "render126d reads WL125 artefacts (results/fs125b/primary/render, results/fsr124/primary, results/fc125a/primary, results/ibft125/primary/learn_data). They were moved to LabServer63 during the 2026-12-15 local cleanup and restored from the sha256-verified backup before Phase B (results/cleanup_local_20261215/restore_20261215.sha256); Phase A ran before the move."
+   }
+  },
+  "why_the_frozen_control_does_not_measure_the_comparison": [
+   "Phase A (11 fresh processes, all 124 tables of 7 views): the B6 replay reuses one encoded input x for both evaluations, so its rerun excludes the input-encoding stage. Within the I arm the hash of x differs between processes and between two in-process encodings (max |dx| 4.8e-7 to 9.5e-7); the deliveries differ as a consequence. Under torch deterministic algorithms (ID) 70 of 124 tables are bitwise equal across processes.",
+   "The stored artefact comes from a different process; its comparison therefore carries the cross-process variability that the same-process rerun cannot see (Phase A: the frozen-rule check fails 25 tables; the in-process rerun is exactly 0 on 56 tables whose I-I cross-process difference is > 0).",
+   "The historical implementation itself is not cross-process reproducible: H-H (render126d.run_view, 3 processes) differs on 109 of 124 tables (largest E_HH 7.6e-6 absolute)."
+  ],
+  "corrected_rule": {
+   "basis": "the original rule's factor 4 and floor 1e-9 (opaque130.py:258-259) are kept unchanged; only the control is replaced by the one that matches the execution contract of the comparison: the cross-process envelope of the native (historical) implementation, measured on fresh Phase B launches. Not calibrated on H-I or S-I values.",
+   "envelope": "per (view, table): E_HH = max over all pairs of fresh H launches of max |H_k - H_l| (float64 of the stored float32); E = 4 x max(E_HH, 1e-9)",
+   "C0_control_validity": "max |S - H_k| <= E for every table (the native envelope covers the native implementation's own historical artefact)",
+   "C1_historical_artifact": "max |S - I_j| <= E for every table and every fresh I launch (the original B6 comparison under the corrected control)",
+   "C2_fresh_historical": "max |H_k - I_j| <= E for every table and every pair",
+   "D_deterministic_diagnostic": "tables bitwise within HD-HD and within ID-ID (torch deterministic algorithms, CUBLAS_WORKSPACE_CONFIG :4096:8; a diagnostic control, not the B6 execution mechanism) are bitwise HD vs ID; requires >= 1 such table",
+   "verdict_A4_B6": {
+    "SUPPORTED": "C0, C1 and C2 hold on all 124 tables",
+    "CONDITIONALLY_SUPPORTED": "C0 holds; C1 / C2 fail only on tables whose max(|S - I|, |H - I|) <= 4 x max(E_HH, E_II, 1e-9) (E_II = the I arm's own cross-process envelope), and D holds: the integrated execution computes the same deterministic result but its cross-process spread exceeds the native one on those tables",
+    "NOT_SUPPORTED": "otherwise when C0 holds",
+    "INCONCLUSIVE": "C0 fails (the native envelope does not characterise the stored artefact), or an arm cannot run"
+   },
+   "classification": {
+    "REAL_IMPLEMENTATION_REGRESSION": "NOT_SUPPORTED and D fails (deterministic outputs differ between the historical and the integrated path)",
+    "INCONCLUSIVE": "NOT_SUPPORTED with D holding, or verdict INCONCLUSIVE",
+    "INVALID_QUALIFICATION_METHOD": "verdict SUPPORTED / CONDITIONALLY_SUPPORTED and >= 1 table with in-process rerun exactly 0 while I-I differs across fresh processes",
+    "NUMERICAL_REPRODUCIBILITY_LIMITATION": "verdict SUPPORTED / CONDITIONALLY_SUPPORTED and E_HH > 0 on >= 1 table"
+   },
+   "non_table_checks": "the 28 non-table B6 checks (per view: recv_patches_equal, all_stored_tables_recomputed, contracts, metrics) passed at Stage B (results/int132/regress/raw/wl126d_stageD_all/20261214_232735/auth126d.json; the 23 failures are all table checks) and are carried from that record; the corrected rule concerns the table checks only"
+  },
+  "phase_B_launches": {
+   "order": ["H_B1", "I_B1", "HD_B1", "ID_B1", "I_B2", "H_B2", "I_B3", "H_B3", "HD_B2", "ID_B2", "I_B4", "H_B4"],
+   "H": "a4_b6_probe.py --mode H: render126d.run_view unchanged, Throttle duty 1.0 / torch memory fraction 0.4 (WL126D primary fraction; duty only adds sleeps), refs / masks copied from results/dft126d/stageD",
+   "I": "a4_b6_probe.py --mode I: the regress132_auth126d per-view sequence (B6 execution path), no memory cap (as Stage B)",
+   "HD / ID": "the same with --det",
+   "views": "all 7 (E2_T0_fix, E2_T0_L119, E2_T1_fix, E2_T1_L119, N5_W0, N5_W2, N7_W0)",
+   "environment": "local RTX 5080, legacy stack external/8dna26/.venv-cu128 (Mitsuba 3.5.1, torch 2.8, CUDA 12.8), one fresh process per launch; process id, versions and argv recorded in each probe.json"
+  },
+  "reported_not_gating": "bitwise equality, max abs, max rel, float32 ULP distribution, signed mean deviations, table totals of every launch vs the stored artefact, per-entry spread, intermediate-state hash agreement, downstream WL126D table metrics (render126d.table_errors all21 / probes vs physical half B) of every realization with their spread"
+ },
+
+ "V2": {
+  "recovered_contract": {
+   "name": "'sidecar_ztest' = the pre-freeze development check of 2026-12-14 (results/int132/dev/sidecar_ztest_g000.json, z std 0.999; code reproduced literally in a4_v2.group_z)",
+   "estimand": "the pointwise sidecar targets estimate the same per-(patch, bin) f2 cell mean as the item f2 used by the OWN loss, with a per-sample variance consistent with the observed group means",
+   "statistic": "residual d = sidecar value - item f2 cell mean (authenticated WL114A item, 64 spp) over ok samples; 200 pseudo-random cell groups g = (pid * 7919 + bn * 31) % 200 per light and channel; z = mean(d) / (std(d) / sqrt(n)), numpy std ddof 0, groups with std > 0; statistic = SD of all z of the evaluated items; interval [0.9, 1.1] (the frozen V2 interval, unchanged)",
+   "finding_on_the_original_failure": "the frozen V2 names a development check that was never wired into a frozen module (MEASUREMENT_WIRING_DEFECT of the protocol). Stage B mapped it to the lr3_132 selftest D_pointwise patch_z_sd, a different statistic (per-slot z with a 16-sample reference variance, aggregated per patch). Phase A shows that statistic is not calibrated to 1 even for identical estimators: over 4 replicate seed sets, native null 1.77-2.12 and sidecar 1.84-2.03; with a 256-spp oracle variance native 1.69-2.44, sidecar 1.61-1.72. It is therefore not used here."
+  },
+  "corrected_rule": {
+   "basis": "repair of the wiring: evaluate the recovered statistic with its original interval, plus the controls the brief requires (native estimator under the same estimand; a bias check able to detect a meaningful bias, because Phase A shows the SD alone is insensitive to bias: +1 % multiplicative bias moves the SD 1.061 -> 1.047 but the mean z -0.128 -> +0.118)",
+   "confirmation_set": "136 items not used in Phase A: LR3 train g008-g127 and val g000-g015 (results/int132/primary/lr3_sidecar/{train,val}/g*_pt132.npz, the actual training / validation sidecar targets; items results/ecro_lr3_114a/primary/data)",
+   "native_control": "a4_v2.py native: m = 4 independent single-sample native field_components runs per light (spp 1, b 1) at seeds item_light_seed + 41,000,000 + r x 1,000,000 (disjoint from Phase A offsets 9,000,000 and 20,000,000), same statistic against the same item f2",
+   "R1": "sidecar pooled SD in [0.9, 1.1]",
+   "R2": "native-control pooled SD in [0.9, 1.1] (the statistic is calibrated on the native estimator for this estimand)",
+   "R3": "per-item paired mean-z difference D_i = mean_z_sidecar(i) - mean_z_native(i) (both against the same item f2, so the shared item-f2 noise cancels): |mean D| <= 3 x SD_items(D) / sqrt(n_items)",
+   "P_power": "sensitivity s = (pooled mean z with sidecar values x 1.01 - pooled mean z unchanged) / 0.01 on the confirmation sidecars; minimum detectable multiplicative bias MDB = 3 x SE(D) / |s| <= 0.01. The 1 % target is declared here before the confirmation evidence.",
+   "verdict_A4_V2": {
+    "SUPPORTED": "R1, R2, R3 and P hold; classification MEASUREMENT_WIRING_DEFECT",
+    "CONDITIONALLY_SUPPORTED": "R1, R2, R3 hold, P fails (a 1 % bias is not resolvable); classification MEASUREMENT_WIRING_DEFECT",
+    "NOT_SUPPORTED": "R2 holds and R1 or R3 fails; classification ESTIMATOR_OR_TARGET_DEFECT",
+    "INCONCLUSIVE": "R2 fails (statistic not calibrated on the native estimator), or an item is missing in an arm"
+   },
+   "reported_not_gating": "the SD difference sidecar - native with an item bootstrap 95 % interval (kept visible as the brief requires), per-item SDs, mean z, excess kurtosis, tail fractions, f2-noise-aware diagnostic, ring z",
+   "other_V2_clauses": "tests132 all_pass, sum m sigma vs s, deposit closure, exact masses and the IFACE frame check stay as the frozen V2 defines and verdict132 evaluates them"
+  }
+ },
+
+ "A4_DOWNSTREAM": {
+  "items": {
+   "WL126D consumer parity (V1 B3 / B6; V4 'B6 passes')": "from A4-B6",
+   "LR3 pointwise sidecar targets and the LR3 H2 runs trained / evaluated on them (probe s13201, full s13201 / s13202)": "from A4-V2"
+  },
+  "mapping": "SUPPORTED -> QUALIFIED; CONDITIONALLY_SUPPORTED -> CONDITIONALLY_INTERPRETABLE; NOT_SUPPORTED with REAL_IMPLEMENTATION_REGRESSION / ESTIMATOR_OR_TARGET_DEFECT -> INVALID; otherwise UNRESOLVED",
+  "verdict": "SUPPORTED iff all QUALIFIED; NOT_SUPPORTED iff any INVALID; INCONCLUSIVE iff any UNRESOLVED (and none INVALID); CONDITIONALLY_SUPPORTED otherwise",
+  "if_invalid": "affected datasets, runs, checkpoints and conclusions are listed; no training is restarted and no estimator is repaired under this amendment"
+ },
+
+ "corrected_central_after_phase_2": "evaluated separately, only after all WL132 evidence exists, and labelled AMENDMENT_4 corrected central: verdict132's central rule with V1' (V1 with B3 / B6 parity replaced by A4-B6: SUPPORTED -> pass, CONDITIONALLY_SUPPORTED -> V1 CONDITIONALLY_SUPPORTED, else NOT_SUPPORTED), V2' (V2 with the sidecar_ztest clause replaced by A4-V2: SUPPORTED -> clause passes, CONDITIONALLY_SUPPORTED -> V2 CONDITIONALLY_SUPPORTED, else NOT_SUPPORTED) and V4' (V4 with 'B6 passes' replaced by A4-B6 in {SUPPORTED, CONDITIONALLY_SUPPORTED}); every other verdict as verdict132 computes it. It never replaces ORIGINAL_FROZEN_VERDICT and does not by itself declare integration success.",
+
+ "phase_A_design_evidence": {
+  "files": ["results/int132/amendment4/phaseA/b6/analysis_phaseA.json", "results/int132/amendment4/phaseA/v2/ztest_design_g000_g007.json", "results/int132/amendment4/phaseA/v2/native_design_g000_g007.json", "results/int132/amendment4/phaseA/v2/selfstat_g000_l0.json", "results/int132/amendment4/phaseA/v2/bias_injection_design.json"],
+  "disclosure": "the rules above were written with these values known. Applied to the Phase A data as a plumbing test (results/int132/amendment4/dev/plumb_verdict.json; Phase A had no HD arm, so D was filled from ID-ID there and is meaningless): B6 C0 holds on 124 / 124; C1 / C2 fail on 1 table (E2_T1_fix T|O_FF_sender_to_exact/1268101: E_HH 3.7e-9, E_II 3.0e-8, S-I 3.0e-8 = 2 x E) within the pooled envelope; V2 design items: sidecar 1.061, native 1.082, mean D -0.0016 (SE 0.020), MDB 0.0025. None of this is confirmation evidence."
+ },
+
+ "stop_conditions": ["historical artefacts or WL125 inputs cannot be authenticated / restored", "an arm cannot run", "R2 fails (V2 INCONCLUSIVE)", "a defect requiring a change outside this amendment (reported, not repaired)"],
+ "do_not": ["rewrite protocol132.json or earlier amendments", "remove original failed checks", "change the original central verdict", "choose any threshold from Phase B values", "use a 1e-6 relative tolerance", "substitute the selftest patch_z_sd for sidecar_ztest", "change generator / OWN / NEE / MIS / estimator / training", "interrupt or restart training", "reopen B8"],
+
+ "code_sha256_LF": {
+  "experiments/ecro_int132/a4/a4_b6_probe.py": "62169035c4e47c9cec831f8bde6e0da9c01e348e7942e774845a26a2f6db4fd4",
+  "experiments/ecro_int132/a4/a4_b6_analyze.py": "ec2105ff50eb208d68aae12fca8a1ccaf04b2f3a2e9699395259a93e6eff2ebd",
+  "experiments/ecro_int132/a4/a4_v2.py": "3c37a87b3512962c06ade0138fd5a42076d15260cba5c847b0e5cea1eba0c503",
+  "experiments/ecro_int132/a4/a4_verdict132.py": "51ec8acf003bebe2c0278409e5711b2f9d1ed6bc288295aa7502d1e0ddea4108",
+  "experiments/ecro_int132/regress132_auth126d.py": "c703d139053f3436d402fd2541fef4d5be45d5136d458c9f34d42ffa32eddf00 (frozen at 67bc609e, unchanged)",
+  "experiments/ecro_dft126d/render126d.py": "286c3cc2a07a70bfd92e165af2aaefa22303b769acc9f28e62c227673ed6af40 (unchanged since 735c6a2e)",
+  "experiments/ecro_int132/lr3_132.py": "52459fca7cd627b7eda211b09c7eaec0f74723642975fa8c991bc868f3a2f970 (frozen, unchanged)"
+ },
+ "commands": {
+  "phase_B": "powershell -File experiments/ecro_int132/launch132_task.ps1 -Script C:\\Projects\\ReST-GI\\experiments\\ecro_int132\\a4\\chain_a4_phaseB.sh -Name ReST_WL132_A4_phaseB",
+  "outputs": "results/int132/amendment4/phaseB/{chain.status, chain.log, steps.tsv, b6/, v2/, verdict_a4.json}"
+ }
+}
