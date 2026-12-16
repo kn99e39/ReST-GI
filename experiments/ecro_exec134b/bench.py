@@ -62,6 +62,7 @@ def compact(out, arms, development=False):
             checked = {arm: parity(controls, snapshot(action(), False)) for arm, action in calls.items()}
             record["sizes"][str(size)] = {"input_sha256": digest(probe.atoms[:-1]), "times": times, "parity": checked}
             print(fixture, size, {arm: round(median(t["wall_ms"] for t in seq), 2) for arm, seq in times.items()}, flush=True)
+        record["resident"] = {arm: binding.resident() for arm, binding in bounds.items()}
         report["cases"][fixture] = record
         C.jdump(report, out)
     report["complete"] = True
@@ -82,7 +83,7 @@ def update(root, name, arm):
     torch.save(maps, file.with_suffix(".pt"))
     np.savez_compressed(file.with_suffix(".npz"), **frame)
     result = {"scene": scene.ident(), "arm": arm, "checkpoint": identity, "settings": config, "counts": counts,
-              "binding": binding_cost, "maps": build, "frame": render, "ledger": ledger,
+              "binding": binding_cost, "resident": binding.resident(), "maps": build, "frame": render, "ledger": ledger,
               "complete_ms": binding_cost["wall_ms"] + build["wall_ms"] + render["wall_ms"]}
     if arm == "O0" and name != "E4_TSPH2":
         refs, sha = archived_maps(name)

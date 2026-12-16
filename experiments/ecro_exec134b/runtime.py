@@ -54,8 +54,16 @@ class Binding:
     def __init__(self, scene, arm):
         self.pl = scene.pl
         self.arm = arm
-        self.boundary = None
-        self.receiver = None
+        self.boundary, self.receiver = None, None
+        if "B" in arm:
+            from addressing import BoundaryAddress
+
+            self.boundary = BoundaryAddress(self.pl.ports)
+
+    def resident(self):
+        return {"boundary_bytes": self.boundary.bytes if self.boundary else 0,
+                "boundary_identity": self.boundary.identity if self.boundary else None,
+                "receiver_bytes": self.receiver.bytes if self.receiver else 0}
 
     def __call__(self, placement, response, sink, *args, **kwargs):
         if placement is not self.pl or sink.pl is not self.pl:
