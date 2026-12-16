@@ -49,7 +49,11 @@ def chord(dom, p, direction, *, interior=None, response=None, generator=None, kn
     if not bool((torch.isfinite(dist) & ((c - critical).abs() > 1e-11)).all()):
         return None, None
     if interior is None:
-        interior = response.interact(direction, n, True, generator)
+        if response is None:
+            _, _, mirror, transmitted, _, tir = O.RS.prior(direction, n, True, dom.ior)
+            interior = mirror, None, transmitted, None, tir
+        else:
+            interior = response.interact(direction, n, True, generator)
     _, _, out, _, tir = interior
     phase_cos, phase_sin = 1 - 2 * c.square(), 2 * c * s
     return Chord(p1, n, tangent, face, dist, phase_cos, phase_sin, tir,

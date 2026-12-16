@@ -219,13 +219,41 @@ def phase_c(out):
     print("Stage C measured", flush=True)
 
 
+def phase_d(out):
+    from functional import FunctionalSphere
+    from sphere import CompiledSphere
+    from source_basis import with_colours
+
+    pr, original, nets, hashes = scene_state("B_SPH")
+    net = nets[O.SEED]
+    fitted = FunctionalSphere(original.pl.dom, net)
+    report = {"env": C.env_record(), "revision": C.git_head(), "checkpoint": hashes, "fixtures": {}}
+    for name in ("B_SPH", "E2_MOV", "E4_TSPH2"):
+        _, scene = O.scene(name)
+        if name == "E4_TSPH2":
+            scene = with_colours(scene, [(37, 0, 19)])
+        reused = fitted.matches(scene.pl.dom, net)
+        operator = fitted if reused else FunctionalSphere(scene.pl.dom, net)
+        comparison = CompiledSphere(scene.pl.dom, net)
+        batch = first_batch(pr, scene)
+        report["fixtures"][name] = {
+            "reused_original_operator": reused, "batch_timing": summarize_pair(pr, scene, net, batch, operator),
+            "compiled_time": measure(lambda: direct(scene, O.RS.LearnK(scene.pl.dom, net), batch, comparison), O.sync, 5),
+            "held": query_control(scene, net, batch, operator, PROTOCOL["local_seed_held"]),
+            "target_ms": operator.target_ms, "fit_ms": operator.fit_ms,
+            "resident_bytes": operator.bytes, "knots": operator.intervals + 1, "fallback_rows_total": operator.fallback_rows,
+        }
+        C.jdump(report, out / "d.json")
+    print("Stage D measured", flush=True)
+
+
 @torch.no_grad()
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("stage", choices=("a", "b", "c"))
+    p.add_argument("stage", choices=("a", "b", "c", "d"))
     p.add_argument("out", type=Path)
     args = p.parse_args()
-    {"a": phase_a, "b": phase_b, "c": phase_c}[args.stage](args.out.resolve())
+    {"a": phase_a, "b": phase_b, "c": phase_c, "d": phase_d}[args.stage](args.out.resolve())
     C.flush_profiler()
     os._exit(0)
 
