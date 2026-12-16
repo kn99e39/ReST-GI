@@ -220,7 +220,7 @@ def phase_c(out):
 
 
 def phase_d(out):
-    from functional import FunctionalSphere
+    from functional_sphere import FunctionalSphere
     from sphere import CompiledSphere
     from source_basis import with_colours
 
