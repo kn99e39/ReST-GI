@@ -4,6 +4,22 @@
 
 ## Current frontier
 
+### Pose-invariant carrier and relation track
+
+**Current owner direction (2026-12-16; research direction, not an authorised implementation batch).** Continue the geometry/relation track in parallel with the Representation track's economics work and ongoing WL132 integration. Revisit learning stability if WL132 supplies negative evidence; do not make all geometry research wait for its completion. Preserve the learned-transport objective and coordinate shared interfaces with the Representation track.
+
+The primary patch-fitting requirement is **transform-invariant coefficient parameterization**, as defined in [Architecture §5](Architecture.md#transform-invariant-patch-parameterization-owner-contract). The purpose is to keep existing coefficients addressable and interpretable on the same surface domain after rigid motion, not to optimise adaptive resolution or to segment a mesh along its edges, seams or triangle boundaries. Mesh-local, UV, texture-space, object-local spatial and other suitable parameterizations are candidates, not prescribed solutions. Physically changed incident/outgoing transport must still be updated; unchanged representation coordinates do not establish unchanged coefficient values.
+
+Research decision frontier:
+
+- First qualify the existing B1-QP carrier against the actual functional coefficient-domain contract; preserve it where sufficient. A replacement parameterization is justified only by a demonstrated gap, not by a requirement to invent a new partition. Keep WL129's adaptive allocation result and WL131's discovery/quadrature verdicts as historical evidence for those mechanisms; neither resolves the coefficient-domain question.
+- Continue relation construction, conservative invalidation and update economics using qualified geometry controls (including R1_SA where applicable), without assuming the current geometry candidate or a fixed H2 basis is the production ABI. Preserve joint endpoint/measure semantics, actual surface ownership and structural fidelity.
+- Test representation correspondence and state validity separately: fixed support/basis/address and transported frames, physically affected versus representation-induced invalidation, post-Single-Flight coefficient reuse/update against same-architecture full recomputation, stationary receiver response, and complete measured update cost. Include frozen-factor controls and distinguish them from actual generator-update evidence. Do not infer coefficient reuse rates from relation reuse rates.
+- Reusable Generator and higher-order incremental state remain separate open architectural questions; account for global/message dependencies. The geometry track and Representation economics work may advance concurrently without silently changing each other's contracts.
+
+This current direction clarifies the earlier spatial-carrier sequencing below; it does not revise any frozen Worklog or approve any specific successor algorithm, run, batch number or production adoption.
+
+
 The approved research milestone is **GM1** (below), with ECRO as the learned-global-transport implementation base and the learned ER closure as the local-scattering baseline. The dedicated Certified ER fidelity investigation is closed. Every further batch needs its own human decision.
 
 ### Functional Spatial Refinement (LR3)
