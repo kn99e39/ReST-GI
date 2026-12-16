@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from baseline import C, O, WA, generator
+from baseline import C, O, WA, compare, generator
 from evaluate import Operators, map_composition
 
 sys.path.insert(0, str(C.EXP / "ecro_hist130b"))
@@ -80,7 +80,6 @@ def run(root):
         row = {"checkpoint": identities, "over_roi": int(roi.sum()), "halves": 2,
                "entry_atoms_per_half": H.N_HALF, "camera_spp_per_half": H.CM.SPP_CAM, "cases": {}}
         report["witnesses"][wl] = row
-        history = {"O0": [*refs["O0"]], "roi": roi}
         for name in candidates:
             path = root / f"{wl}_{name}.json"
             if path.exists():
