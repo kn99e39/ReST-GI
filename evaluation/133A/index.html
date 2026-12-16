@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WL133A reviewer package | Fidelity-preserving execution optimization</title>
+  <style>
+    :root { color-scheme: light; --ink: #172c37; --muted: #465d68; --line: #cbd9de; --accent: #14685f; --tint: #edf5f4; }
+    * { box-sizing: border-box; }
+    body { margin: 24px auto; max-width: 1120px; padding: 0 22px; color: var(--ink); font: 15px/1.45 system-ui, "Segoe UI", sans-serif; }
+    h1, h2, h3, p { margin: 0 0 10px; }
+    h1 { font-size: 32px; line-height: 1.13; }
+    h2 { font-size: 23px; line-height: 1.18; }
+    h3 { font-size: 15px; margin-top: 13px; }
+    a { color: #135951; text-underline-offset: 2px; }
+    nav { margin-bottom: 22px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .kicker { color: var(--accent); font-size: 12px; font-weight: 750; margin-bottom: 6px; }
+    .intro, figcaption, .note { color: var(--muted); }
+    .sheet { margin: 0 0 34px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .summary { border-top: 3px solid var(--accent); }
+    .callout { background: var(--tint); border-left: 3px solid var(--accent); padding: 9px 13px; margin: 10px 0; }
+    .callout p:last-child { margin: 0; }
+    table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 5px 9px; text-align: left; vertical-align: top; }
+    th { background: var(--tint); font-weight: 700; }
+    .numeric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .flow { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 4px 0 10px; }
+    .flow b { font-size: 12px; background: var(--tint); color: var(--ink); padding: 4px 7px; border-radius: 3px; }
+    .flow span { color: var(--muted); }
+    .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    figure { margin: 0; }
+    figure img { display: block; width: 100%; height: auto; object-fit: contain; }
+    figcaption { margin-top: 7px; font-size: 13px; }
+    code { font-family: "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere; }
+    @media (max-width: 650px) { .columns { grid-template-columns: 1fr; gap: 0; } }
+    @page {
+      size: A4 landscape;
+      margin: 11mm 13mm 12mm;
+      @bottom-left { content: "WL133A · Reviewer package"; color: #465d68; font: 8pt system-ui, "Segoe UI", sans-serif; }
+      @bottom-right { content: counter(page) " / " counter(pages); color: #465d68; font: 8pt system-ui, "Segoe UI", sans-serif; }
+    }
+    @media print {
+      html { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body { margin: 0; max-width: none; padding: 0; font-size: 10pt; line-height: 1.33; }
+      nav { display: none; }
+      .sheet { margin: 0; padding-top: 7px; break-before: page; }
+      .summary { break-before: auto; }
+      h1 { font-size: 25pt; }
+      h2 { font-size: 17pt; break-after: avoid; }
+      h3 { margin-top: 8px; break-after: avoid; }
+      table, figcaption { font-size: 9pt; }
+      th, td { padding: 4px 7px; }
+      tr, figure { break-inside: avoid; }
+      figure img { height: 144mm; object-position: left center; }
+      .waterfall img { height: 101mm; }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Reviewer package sections">
+    <a href="#summary">Summary</a><a href="#execution">Execution paths</a><a href="#timing">Timing</a>
+    <a href="#functional">Functional fidelity</a><a href="#optical">Optical fidelity</a><a href="#reproduction">Reproduction</a>
+    <a href="index.pdf">PDF</a>
+  </nav>
+  <main>
+    <section id="summary" class="sheet summary">
+      <p class="kicker">WL133A · Reviewer package</p>
+      <h1>Fidelity-preserving execution optimization</h1>
+      <p class="intro">WL126D E2 functional transport and WL130A smooth optical transport. Synchronized timings on the local RTX 5080. WL133 baseline freeze <code>9b587204</code>.</p>
+      <table>
+        <thead><tr><th scope="col">Qualified interval</th><th class="numeric" scope="col">Original</th><th class="numeric" scope="col">Retained</th><th class="numeric" scope="col">Speedup</th></tr></thead>
+        <tbody>
+          <tr><td>E2 D3_FF source update, including the 16 spp readout</td><td class="numeric">60.97 ms</td><td class="numeric">27.49 ms</td><td class="numeric">2.22×</td></tr>
+          <tr><td>E2 T0→T1 edit, including both coupling rebuilds and D3_FF readout</td><td class="numeric">5.370 s</td><td class="numeric">2.675 s</td><td class="numeric">2.01×</td></tr>
+          <tr><td>B_SPH V0 learned camera excursion, 512 × 512 at 32 spp</td><td class="numeric">1.202 s</td><td class="numeric">1.020 s</td><td class="numeric">1.18×</td></tr>
+          <tr><td>E1_COL V0 complete update at fixed source support</td><td class="numeric">50.779 s</td><td class="numeric">3.044 s</td><td class="numeric">16.68×</td></tr>
+        </tbody>
+      </table>
+      <div class="callout">
+        <p>The E1_COL original-camera value is one complete observation. Two E1-only controls took 50.326 and 50.329 s. Warm E1+E2 updates took 3.035–3.050 s. Building the one-source RGB basis took 47.486 s and used 283.1 MB of resident memory.</p>
+      </div>
+      <h2>Stage dispositions</h2>
+      <table>
+        <thead><tr><th scope="col">Stage</th><th scope="col">Disposition</th><th scope="col">Qualified scope</th></tr></thead>
+        <tbody>
+          <tr><td>A · Frozen operator reuse</td><td>Retain</td><td>Sender kernels and receiver weights on both E2 coupling backends.</td></tr>
+          <tr><td>B · Inference lifecycle</td><td>Retain</td><td>Reuse checkpoints and rebuild current geometry state. The reference-only bank and targets stay in the historical path.</td></tr>
+          <tr><td>C · Demand-limited evaluation</td><td>Conditional</td><td>Current CSR support, with plan residency and rebuild amortization accounted for.</td></tr>
+          <tr><td>D · Readout orchestration</td><td>Reject</td><td>Output checks passed. The measured timing did not meet the utility rule.</td></tr>
+          <tr><td>E1 · Smooth camera response</td><td>Retain</td><td>Identical-input reuse within the same frozen deterministic response.</td></tr>
+          <tr><td>E2 · RGB source recomposition</td><td>Conditional</td><td>Fixed source support, sampling schedule, geometry, optical response and medium state.</td></tr>
+          <tr><td>E3 · Rigid correspondence</td><td>Defer</td><td>Current local entry points changed after the move. The complete rigid update took 51.144 s.</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section id="execution" class="sheet">
+      <h2>Execution paths and remaining costs</h2>
+      <h3>Functional transport</h3>
+      <div class="flow"><b>Light encoding</b><span>→</span><b>A · Frozen sender kernels</b><span>→</span><b>C · Current CSR demand</b><span>→</span><b>Coupling and projection</b><span>→</span><b>Receiver contraction</b><span>→</span><b>HIGH / RAW</b></div>
+      <p>The original sender evaluates its kernels and full output each call. A caches the receiver weights and applies current albedo during contraction. B keeps the model resident and builds the current half-A and native relations after an edit. The E2 sender and receiver cache occupies 44.5 MB.</p>
+      <table>
+        <thead><tr><th scope="col">Backend</th><th class="numeric" scope="col">Full coefficients</th><th class="numeric" scope="col">Evaluated</th><th class="numeric" scope="col">Demanded</th><th class="numeric" scope="col">Plan residency</th><th class="numeric" scope="col">Plan build</th><th class="numeric" scope="col">Final projection</th></tr></thead>
+        <tbody>
+          <tr><td>Dense D3_FF</td><td class="numeric">282,240</td><td class="numeric">102,420</td><td class="numeric">29,160</td><td class="numeric">24.1 MB</td><td class="numeric">1.665 ms</td><td class="numeric">1.542 ms</td></tr>
+          <tr><td>Native D4_FF_native</td><td class="numeric">282,240</td><td class="numeric">32,310</td><td class="numeric">2,644</td><td class="numeric">92.1 kB</td><td class="numeric">0.699 ms</td><td class="numeric">1.378 ms</td></tr>
+        </tbody>
+      </table>
+      <h3>Optical transport</h3>
+      <div class="flow"><b>Current domain and sources</b><span>→</span><b>Unit RGB and absorption</b><span>→</span><b>E2 · Recompose FIX / BOUNCE maps</b><span>→</span><b>E1 · Reuse camera response</b><span>→</span><b>Path-family frame assembly</b></div>
+      <p>The original colour update rebuilds the optical maps. E2 scales the pre-cast basis before the original FP32 cast and half aggregation. It keeps the 64-order composition contract. B_SPH camera response evaluation fell from 9.01 million to 6.01 million rows with E1.</p>
+      <div class="columns">
+        <div><h3>Readout orchestration</h3><p>Stage D retained five GPU launches and 4.72 MB of CUDA copy traffic per traced readout. GPU busy time was 1.171 of 19.876 ms originally and 1.174 of 19.696 ms in the candidate. Synchronization calls fell from 28 to 24.</p></div>
+        <div><h3>Binding costs</h3><p>Incident projection dominates the warm E2 chain. Half-A tracing remains a major E2 edit cost. Camera and room readout dominate a warm optical colour edit. A rigid optical edit still requires full map construction.</p></div>
+      </div>
+    </section>
+    <section id="timing" class="sheet">
+      <h2>Synchronized execution time by stage</h2>
+      <figure>
+        <img src="timing.png" alt="Bar charts for dense and native E2 warm chains, E2 source updates and B_SPH camera excursion">
+        <figcaption>Separate intervals are shown per panel. The source-update panel uses the matched Stage B comparison. The cumulative A+B+C update is reported in the summary.</figcaption>
+      </figure>
+    </section>
+    <section id="updates" class="sheet">
+      <h2>Where the update time went</h2>
+      <figure class="waterfall">
+        <img src="update_waterfall.png" alt="Waterfall charts for the E2 source update and E1_COL complete update">
+        <figcaption>Both waterfalls show consecutive stages within their own matched comparison. The optical original-camera bar represents one observation.</figcaption>
+      </figure>
+      <div class="callout">
+        <p>Historical EditCohort attribution measured 1.616 s for the retained half-A bank and 1.648 s for the omitted half-B bank. Target construction, sender queries and flattening were also removed from inference. Both historical targets still evaluated with finite output.</p>
+      </div>
+    </section>
+    <section id="functional" class="sheet">
+      <h2>Functional fidelity on the held-light geometry edit</h2>
+      <figure>
+        <img src="functional_fidelity.png" alt="E2 held-light cohort HIGH and complete RAW with A+B controls, retained renders and RGB residuals">
+        <figcaption>E2 T1, 1,024 spp. The A+B control and retained A+B+C result share one exposure per row. Each residual panel has its own linear scale in absolute radiance.</figcaption>
+      </figure>
+    </section>
+    <section id="optical" class="sheet">
+      <h2>Optical fidelity on the fixed-support colour edit</h2>
+      <figure>
+        <img src="optical_fidelity.png" alt="E1_COL optical HIGH and complete RAW with E1 controls, retained renders and RGB residuals">
+        <figcaption>E1_COL V0 at the original WL133 sample counts. FIX and BOUNCE maps matched bitwise. The largest absolute frame delta was 3.56 × 10<sup>−15</sup>. The S128 sphere-caustic and L132 lens controls also passed.</figcaption>
+      </figure>
+    </section>
+    <section id="reproduction" class="sheet">
+      <h2>Fidelity checks and reproduction</h2>
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">Evidence</th></tr></thead>
+        <tbody>
+          <tr><td>WL126D functional state and rendering</td><td>Four fixture/held-light and T0/T1 views passed sender, coupled action, incident state, receiver, HIGH and RAW comparisons.</td></tr>
+          <tr><td>WL130A RGB and absorption</td><td>E1_COL, two-emitter E3_MIX and absorptive E4_TSPH2 receiver maps matched bitwise. The zero green source channel stayed zero.</td></tr>
+          <tr><td>WL130B historical witnesses</td><td>S128 BOUNCE irradiance and the first-half floor-caustic readout matched bitwise. L132 lens-first rendering passed the matched single-arm camera check.</td></tr>
+          <tr><td>Rigid-update invalidation</td><td>All 10,400 shared domain-first camera lanes in the V1 audit changed local entry points, with 0.510 m median displacement.</td></tr>
+        </tbody>
+      </table>
+      <h3>Experiment revisions</h3>
+      <p>Protocol <code>2fc2460a</code> · Stage A <code>7527667b</code> · Stage B <code>9911d4ce</code> · Stage C <code>917bdb91</code> · Stage D <code>49d89f1e</code> · E1 <code>52cd1ee6</code> · E2 <code>55ea2f9f</code> · Cumulative functional comparison <code>c2c268ef</code>.</p>
+      <h3>Reproduction files</h3>
+      <ul>
+        <li>The Markdown reviewer index records the commands, environment setup and Nsight Systems options. <a href="index.md">Command list</a>.</li>
+        <li>The frozen controls define the held cases, sampling and numerical checks. <a href="../../experiments/ecro_exec133a/protocol.json">Protocol</a> · <a href="../../experiments/ecro_exec133a/optical_e2_controls.json">Optical E2 controls</a>.</li>
+        <li>The worklog records stage findings and scoped verdicts. Raw timings, qualification outputs and traces are under <code>results/exec133a/</code>. <a href="../../docs/worklogs/133A_WORKLOG_FIDELITY_PRESERVING_EXECUTION_OPTIMIZATION.md">Worklog</a> · <a href="metrics.json">Metrics and raw report hashes</a> · <a href="manifest.json">Package manifest</a>.</li>
+      </ul>
+      <p class="note">The qualified timings apply to the tested E2 cohort and smooth optical fixtures. Scene-level scalability remains unmeasured.</p>
+    </section>
+  </main>
+</body>
+</html>

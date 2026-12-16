@@ -1,5 +1,7 @@
 # WL133A reviewer package
 
+[HTML edition](index.html) · [PDF edition](index.pdf)
+
 The worklog records the experimental freezes, qualification procedure and scoped verdicts. The machine-readable metrics link each summary to hashed raw evidence. All timing comparisons use the local RTX 5080 and the workload specified for that row. [Worklog](../../docs/worklogs/133A_WORKLOG_FIDELITY_PRESERVING_EXECUTION_OPTIMIZATION.md) · [Metrics](metrics.json).
 
 ## Execution paths
