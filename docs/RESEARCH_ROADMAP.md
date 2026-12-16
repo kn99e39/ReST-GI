@@ -283,6 +283,16 @@ addressing while preserving the exact spatial-angular exit, medium, branch and o
 general execution method across supported geometries. The evidence does not establish the effect of graphs, fusion, or a broader
 runtime architecture. A future implementation needs separate authorization. [WL134A worklog](worklogs/134A_WORKLOG_GENERAL_OPTICAL_EXECUTION_OVERHEAD_ATTRIBUTION.md).
 
+### WL134B geometry-general optical execution
+
+The experiment-local device boundary and receiver path preserves the checked sphere, prism and lens addresses. A local
+normal-input kernel removes additional host face predicates from the original composition. On original sampling budgets,
+the cumulative candidate reduced the B_SPH update from 54.20 to 47.70 s and the actual E2_MOV edit from 56.90 to 48.88 s.
+The two original S128 and L132 camera halves reproduced the retained concentrated signals pixelwise. The exterior first-hit
+backend and transport ownership are preserved. The general execution findings apply to the admitted geometry descriptors.
+Future carrier integration, general meshes and integrated CoFLO performance remain open. Candidate adoption remains an owner
+decision. [WL134B worklog](worklogs/134B_WORKLOG_GEOMETRY_GENERAL_DEVICE_SIDE_OPTICAL_ADDRESSING.md).
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

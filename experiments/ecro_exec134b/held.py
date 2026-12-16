@@ -37,6 +37,8 @@ def history(root, arm, wl):
     case["historical"] = {name: A.boot_arm([ref], [refs], scene_type, "match", name) for name in ("R1", "O0", arm)}
     case["footprint"] = A.footprint([ref], [refs], scene_type, ["R0", "R1", "O0", arm])
     case["checkpoint"] = hashes
+    case["revision"] = C.git_head()
+    case["runner_sha256"] = C.sha_file(Path(__file__).resolve())
     case["binding"] = setup
     case["residency"] = operator.resident()
     case["roi_pixels"] = int(roi.sum())
@@ -61,6 +63,12 @@ def mixed(root, arm):
     first, second = basis.apply(one, net), basis.apply(two, net)
     refs, sha = archived_maps(scene.name)
     warm = warm_trials({"rgb_basis_apply": lambda: basis.apply(scene, net)})
+    O.SC.activate(one)
+    recolour_ctx, _, recolour_config = make_frame(one, first)
+    recolour_response = O.RS.LearnK(one.pl.dom, net)
+    warm_frame = warm_trials({"colour_edit_to_frame": lambda: WA.frame(
+        one, recolour_ctx, "V0", recolour_config, PROTOCOL["camera_seed"], recolour_response,
+        O.irr(basis.apply(one, net), O.ARM_MAP), True)}, n=3)
     O.SC.activate(scene)
     ctx, irradiance, config = make_frame(scene, maps)
     response = O.RS.LearnK(scene.pl.dom, net)
@@ -72,9 +80,11 @@ def mixed(root, arm):
         stale_rejected = True
     torch.save(maps, root / f"E3_MIX_{arm}.pt")
     np.savez_compressed(root / f"E3_MIX_{arm}.npz", **frame)
-    report = {"checkpoint": hashes, "reference_sha256": sha, "maps": {k: compare([refs[k]], v) for k, v in maps.items()},
+    report = {"revision": C.git_head(), "runner_sha256": C.sha_file(Path(__file__).resolve()),
+              "checkpoint": hashes, "reference_sha256": sha, "maps": {k: compare([refs[k]], v) for k, v in maps.items()},
               "superposition": {k: compare([v], first[k] * .5 + second[k]) for k, v in maps.items()}, "cold_build": build,
-              "warm_recomposition": warm, "camera": rendered, "rgb_basis_resident_bytes": basis.resident_bytes,
+              "warm_recomposition": warm, "warm_colour_edit_to_frame": warm_frame,
+              "camera": rendered, "rgb_basis_resident_bytes": basis.resident_bytes,
               "setup": setup, "current_descriptor": operator.resident(), "changed_support_rejected": stale_rejected,
               "counts": count}
     C.jdump(report, root / f"E3_MIX_{arm}.json")
