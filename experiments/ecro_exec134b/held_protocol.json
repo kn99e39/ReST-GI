@@ -1,0 +1,11 @@
+{
+  "batch": "WL134B",
+  "baseline": "O0 retained original path, current authenticated source and checkpoint in protocol.json",
+  "primary": "O0 and all independent A/B/C plus AB and ABC on the compact matrix. Repeat current B_SPH original-budget A, AB and final against the reproduced O0. E2_MOV final and fresh O0 in reversed order. E4_TSPH2 O0 and final with 37/0/19 radiance.",
+  "historical": "Same original WL130B S128 BOUNCE and L132 FIX source and camera half seeds, 4,194,304 source samples per half and 64 camera spp. S128 uses domain-first on BOUNCE. L132 uses original lens-first and room-first FIX. Validate against archived retained arm and report original noise-corrected qualification separately.",
+  "render_settings": "Original WL133A retained camera at V0 for B_SPH/E2_MOV/E4/E3. Camera speedup is not expected from the forward sink. Report optical tagged outputs, HIGH and complete RAW.",
+  "mixed_source": "Final route feeds the original retained E3 RGB cache at original per-emitter seeds. Test bytes, cold build, warm recolour, superposition and rejection of changed support.",
+  "full_measurement": "Each complete arm is a synchronized full-budget replay. Keep full build and frame intervals distinct and include descriptor construction in edit-to-image totals. Five timing repeats cover the bounded matrix, not the full replays.",
+  "acceptance": "Exact discrete addresses in captured and constructed seam/address tests, original ledger and RNG, WL133A floating comparison against retained O0, paired historical witness plus preserved WL130B rule. Report all failures without changing rules.",
+  "raw": "results/exec134b/primary"
+}
