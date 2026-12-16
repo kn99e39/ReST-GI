@@ -128,6 +128,10 @@ def measure(out, arms, mode):
             np.savez_compressed(out / "cold_reference.npz", **arrays(value))
             del value
             record["invariant_stages"] = {k: [clock(fn)[1] for _ in range(3)] for k, fn in r.stages(view).items()}
+        if full and mode == "scaling":
+            c = arms[-1]
+            _, record["first_complete_candidate"] = clock(lambda: r.run(c, view, 32, True))
+            record["first_complete_candidate_arm"] = c
         for spp in points:
             row = record["spp"][str(spp)] = {}
             for regime in ("camera", "complete") if full else ("camera",):
