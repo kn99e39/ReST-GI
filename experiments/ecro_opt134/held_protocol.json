@@ -1,0 +1,15 @@
+{
+  "full_budget": {
+    "B_SPH": ["O0", "OA", "OB", "OC", "OD", "OCB"],
+    "E2_MOV": ["O0 Stage 0 recomputation and archived output", "OB", "OC", "OD", "OCB"],
+    "E4_TSPH2 RGB (37,0,19)": ["O0", "OC", "OCB"],
+    "E3_MIX": ["O0 archived", "OC unit-RGB basis and E3_L1*0.5+E3_L2"]
+  },
+  "historical": {
+    "S128 two halves": ["historical exact probe", "historical native and fine negatives/controls", "O0 historical 13001", "OA", "OB", "OC", "OD", "OCB"],
+    "L132 two halves": ["historical exact probe", "historical native and fine negatives/controls", "O0 historical 13001", "OB"],
+    "lens_scope": "OC, OD and OCB use a sphere-specific symmetry. Their lens applicability is deferred. Retain matched OPT1+OPT2 for the tested lens arm."
+  },
+  "intent": "Identify approximation and reusable operator effects separately, then test a single compatible OC+OB mechanism. No fidelity threshold stops the subsequent independent stage.",
+  "measurement": "Two independent WL130B map and camera halves with the original seeds and historical masked-pixel metrics. One full sample-budget replay of each selected dynamic arm plus earlier production-chunk repetitions. No statistical equivalence claim based on a single latency sample."
+}
