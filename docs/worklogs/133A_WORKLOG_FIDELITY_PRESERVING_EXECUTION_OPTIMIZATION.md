@@ -37,3 +37,32 @@ The first Stage A launch request was rejected while the baseline still owned the
 The candidate keeps the WL126D spatial and angular kernels and receiver contraction intact. A runtime owns one cached value per sender checkpoint slot and receiver basis. Dense and native arms share the FF sender and functional receiver within that runtime. The cache checks parameter and buffer identity, mutation counter, device and dtype, the sender's discrete basis configuration, matmul policy and deterministic mode. It operates with gradients and autocast disabled. A cache miss uses the original `kernels()` or `weights()`. Current light encoding, coupling, projection and receiver albedo remain evaluated on each input.
 
 Protocol freeze `2fc2460a`; Stage A code freeze `bd8455b3`; lifecycle and device controls freeze `7527667b`. The confirmation command uses the original GPU gate followed by `external/8dna26/.venv-cu128/Scripts/python.exe -u experiments/ecro_exec133a/run_functional.py a results/exec133a/primary_a --full-spp`.
+
+Stage A passed all four qualified views at 1,024 spp per view. The controls exercised the second authenticated sender checkpoint, changed spatial features and receiver node mass, independent runtimes, device and dtype changes, and rejection of autocast. All four views compared sender, coupled action, projected incident state, learned receiver, individual rendered components, HIGH and RAW against independent same-seed replays. The E2 box edit preserved the sender's spatial features bitwise. Historical Stage D still constructs a new module during that edit, so the Stage A cache refreshes on the new instance.
+
+| E2 interval | Original ms | Stage A ms | Speedup |
+|---|---:|---:|---:|
+| Warm D3_FF chain | 9.934 | 2.453 | 4.05× |
+| Warm D4_FF_native chain | 9.509 | 2.029 | 4.69× |
+| Warm fixture/held-light update, D3_FF, one readout launch | 59.876 | 52.253 | 1.15× |
+
+One sender occupies 43,704,864 bytes. One receiver occupies 790,272 bytes. Both arms share those 44,495,136 bytes (42.43 MiB). The measured allocation increase was 44,495,872 bytes; the first build raised peak allocated Torch memory by 295,763,968 bytes over the starting allocation. Dr.Jit memory is outside this measurement. One cache refresh costs 7.634 ms and warm lookup of the sender and receiver together costs 0.0399 ms. The isolated chain measurements put break-even at the second use of a resident pair on both backends. The experiment has one distinct functional sender checkpoint pair resident and does not establish a sharing rate for a scene.
+
+Disposition **RETAIN** for E2 functional-chain fidelity and warm execution. The initial geometry comparison increased monotonically across both segments (6.11–7.74 s in the original segment and 9.22–11.11 s in the candidate segment). This order-dependent run cannot isolate a Stage A geometry speedup. The Stage B comparison rotates the timing order and collects deferred owners outside the timed intervals.
+
+## Stage B — Inference lifecycle
+
+Candidate freeze `9911d4ce`. The E2 edit builds the original half-A bank with its original seeds and retraces the native bank. It consumes only the geometry columns that enter `Coupling`. The two reference targets, half B, sender queries and three flattened reference-ray objects remain in the historical path. The current edit computes sender spatial features from the new geometry. It reuses the sender instance when its features are bitwise equal and otherwise shares its frozen parameters with a geometry-specific buffer binding. The C1 receiver object remains resident. Native source updates evaluate the newly acquired source against the resident model, generator state, relation state and masks. A geometry edit rebuilds those geometry-dependent states.
+
+Both geometry backends matched exactly on Qh, Pm, P1, hit addresses, seen mask and node mass. The four 1,024 spp paired checks passed through RAW. The maximum relative L1 against the archived WL126D learned cohort component was 2.56e-8 (D3_FF) and 5.91e-10 (D4_FF_native). The controls exercised both source configurations, the edited geometry, original C1 parameter digests and the native component tables. The original constructors still loaded their two bank halves, target objects, and flattened reference inputs.
+
+| E2 update and matching readout | Original | Stage A | Stage A+B | B incremental | Cumulative |
+|---|---:|---:|---:|---:|---:|
+| Alternating fixture/held source, ms | 71.96 | 55.85 | 32.24 | 1.73× | 2.23× |
+| Rebuild after T0→T1 edit, s | 6.922 | 6.842 | 3.351 | 2.04× | 2.07× |
+
+These timing intervals include one 16 spp frame and use rotated ordering, six measured calls per arm and one excluded warm-up. The original WL133 dynamic trace includes extra diagnostic reacquisition and table calls; its 83.5 ms source update is a different interval. Stage B's matched build diagnostic measured historical EditCohort at 3.945 s, retained capture at 0.137 s and half-A tracing at 1.861 s. The removed reference artifacts are isolated collectively. The individual costs of half-B tracing, two target builds, sender queries and flattening remain unresolved. The historical Chain reload in the matched build took 367 ms; the replacement geometry-feature binding took 9.8 ms. Resident native checkpoint load and T0 geometry preparation took 10.0 and 69.7 ms respectively. Closing both backends and the frame under the same edit supports **RETAIN** for this experimental lifecycle.
+
+## Stage C — Demand-limited sender contraction
+
+The planned control reads the current CSR column set and preserves its per-row nonzero ordering and original weights. The contraction evaluates the Cartesian product of the needed spatial and angular indices, then gathers the original demanded entries. Full-output queries still use the unchanged operator, including historical diagnostics. A geometry edit creates a plan for the new coupling state. Tensor and image comparisons use the frozen 1e-6 relative scale, which is tighter than the FP32 worst-case accumulation error bound for the 1,152-term angular contraction. The stage requires measured incremental utility on each backend and reports the extra indexed angular materialization.
