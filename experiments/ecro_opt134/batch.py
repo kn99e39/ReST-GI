@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from baseline import C, HERE, O, PROTOCOL, compare, first_batch, generator, measure, scene_state
+from baseline import C, O, PROTOCOL, archived_maps, compare, first_batch, generator, make_frame, measure, scene_state, WA
 import active
 
 
@@ -139,13 +139,93 @@ def phase_b(out):
     print("Stage B measured", flush=True)
 
 
+def query_control(scene, net, batch, candidate, seed):
+    """Compare ordered positions and directions on a held subset of the actual entry queries."""
+    g = generator(seed)
+    take = torch.randperm(len(batch[0]), device=O.DEV, generator=g)[:2048]
+    held = tuple(t[take] for t in batch[:-1]) + (batch[-1],)
+    response = O.RS.LearnK(scene.pl.dom, net)
+    before, raw, _ = direct(scene, response, held, capture=True)
+    after, changed, _ = direct(scene, response, held, candidate, capture=True)
+    report = {"queries": len(take), "seed": seed, "baseline": before.report(), "candidate": after.report(),
+              "max_exit_position_m": 0, "max_exit_direction_l2": 0, "flux_l1": 0}
+    quantity = volume = 0.0
+    for k, (ids, p, d, w, _) in raw.exits.items():
+        if k not in changed.exits:
+            quantity += float(w.abs().sum())
+            volume += float(w.abs().sum())
+            continue
+        ids2, p2, d2, w2, _ = changed.exits[k]
+        p_full, d_full, w_full = torch.zeros_like(p), torch.zeros_like(d), torch.zeros_like(w)
+        p_full[ids2], d_full[ids2], w_full[ids2] = p2, d2, w2
+        strong = (w.max(1).values > 1e-9 * held[3].max(1).values) & (w_full.max(1).values > 0)
+        if bool(strong.any()):
+            report["max_exit_position_m"] = max(report["max_exit_position_m"],
+                                                float((p_full[strong] - p[strong]).norm(dim=1).max()))
+            report["max_exit_direction_l2"] = max(report["max_exit_direction_l2"],
+                                                 float((d_full[strong] - d[strong]).norm(dim=1).max()))
+        quantity += float((w_full - w).abs().sum())
+        volume += float(w.abs().sum())
+    report["flux_l1"] = quantity / max(volume, 1e-300)
+    return report
+
+
+def camera_check(scene, net, view="V0"):
+    from camera import original_or_compiled
+
+    maps, _ = archived_maps(scene.name)
+    O.SC.activate(scene)
+    ctx, irr, settings = make_frame(scene, maps, view)
+    response = O.RS.LearnK(scene.pl.dom, net)
+    seed = PROTOCOL["camera_seed"]
+
+    def run(compiled):
+        with original_or_compiled(compiled):
+            return WA.camera(scene, ctx, view, settings, seed, response, irr, True)
+
+    base = [run(False) for _ in range(2)]
+    alt = run(True)
+    report = {label: measure(lambda: run(enabled), O.sync, 5)
+              for label, enabled in (("baseline", False), ("compiled", True))}
+    report["tagged"] = compare([row["cam"][O.ARM_CAM] for row in base], alt["cam"][O.ARM_CAM])
+    report["truncated"] = compare([row["truncated"][O.ARM_CAM] for row in base], alt["truncated"][O.ARM_CAM])
+    report["original_evaluated_rows"] = base[0]["reuse"]["evaluated_rows"]
+    report["compiled_evaluated_rows"] = alt["invocations"][O.ARM_CAM]
+    return report
+
+
+def phase_c(out):
+    from sphere import CompiledSphere
+
+    pr, original, nets, hashes = scene_state("B_SPH")
+    net = nets[O.SEED]
+    compiled, build_ms = WA.map_time(lambda: CompiledSphere(original.pl.dom, net))
+    report = {"env": C.env_record(), "revision": C.git_head(), "checkpoint": hashes,
+              "compile_ms": build_ms, "geometry_constants_bytes": compiled.centre.nbytes + 8, "fixtures": {}}
+    for name in ("B_SPH", "E2_MOV", "E4_TSPH2"):
+        _, scene = O.scene(name)
+        reused = compiled.matches(scene.pl.dom, net)
+        operator = compiled if reused else CompiledSphere(scene.pl.dom, net)
+        batch = first_batch(pr, scene)
+        report["fixtures"][name] = {
+            "reused_original_operator": reused, "batch_timing": summarize_pair(pr, scene, net, batch, operator),
+            "held": query_control(scene, net, batch, operator, PROTOCOL["local_seed_held"]),
+            "fallback_rows_total": operator.fallback_rows,
+        }
+        C.jdump(report, out / "c.json")
+    _, s = O.scene("B_SPH")
+    report["camera_v0"] = camera_check(s, net)
+    C.jdump(report, out / "c.json")
+    print("Stage C measured", flush=True)
+
+
 @torch.no_grad()
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("stage", choices=("a", "b"))
+    p.add_argument("stage", choices=("a", "b", "c"))
     p.add_argument("out", type=Path)
     args = p.parse_args()
-    (phase_a if args.stage == "a" else phase_b)(args.out.resolve())
+    {"a": phase_a, "b": phase_b, "c": phase_c}[args.stage](args.out.resolve())
     C.flush_profiler()
     os._exit(0)
 
