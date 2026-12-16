@@ -1,0 +1,12 @@
+{
+  "batch": "WL134C",
+  "base": "e2291a85 / retained WL133A SmoothResponse camera; experiment-local forward WL134B ABCD is not part of camera-only comparisons",
+  "checkpoint_sha256": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+  "operating_points": [1, 4, 8, 16, 32],
+  "camera": "B_SPH / V0 / 512x512 / archived FIX and BOUNCE C2 maps; sweep learned domain-first excursion spp only. Native room 64 spp and optical room-first OPT1/OPT2 16/256 spp stay fixed to isolate the same component in the complete frame.",
+  "timing": "Resident maps and model; synchronized Dr.Jit and Torch boundaries; first frame separately; one warmup per arm and four independent paired rotations, with frame and camera-only samples separately. Nsight CUDA+NVTX timings separate from primary performance. Foreign compute and desktop observed by existing monitor.",
+  "changed_queries": "B_SPH V0/V1 consecutive from resident state, E2_MOV V0 with its own authenticated maps, A_PRISM V0 with its own maps. E1_COL colour edit with its authenticated maps. B_RSPH anchored by its existing rough checkpoint and archive. Baseline and candidate use same seeds, lane counts and per-state inputs.",
+  "historical": "Use S128 and L132 original 64-spp per half, retained archived matched FIX/BOUNCE maps, original independent half seeds and ROI. Preserve archived historical rule and separately report paired fidelity.",
+  "numerical": "Same-workload WL133A compare against independently repeated native output with frozen 64 FP64 eps floor and replay envelope. Preserve exact query, live-state mask, termination checks and stochastic sampling; record FP reduction variation and first-class classification agreement. No tolerance chosen from candidate results.",
+  "scope": "No geometry partition changes, no sample/order/importance changes, no learned weights or renderer adoption. Report absolute complete times separately from optical-only. Actual geometry update includes native map reconstruction, with independently measured camera execution and original sample budget."
+}
