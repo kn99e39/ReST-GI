@@ -283,7 +283,27 @@ def settings(label):
             "prism_fix": (16384, None), "lens_fix": (16384, None)}[label]
 
 
-def execute(out, mode, only=None, deep=False):
+def lock_bounce(path):
+    first, replay = prepare("sphere_bounce"), prepare("sphere_bounce")
+    first_atoms = [v.cpu() for v in first.atoms[:-1]]
+    second_atoms = [v.cpu() for v in replay.atoms[:-1]]
+    comparisons = {name: compare([a], b, exact=name != "flux", fp64=True)
+                   for name, a, b in zip(("position", "face", "direction", "flux"), first_atoms, second_atoms)}
+    torch.save({"atoms": first_atoms, "seed": first.atoms[-1], "sha256": digest(first_atoms),
+                "identity": json.dumps(first.identity, sort_keys=True)}, path)
+    C.jdump({"revision": C.git_head(), "rows": len(first_atoms[0]), "input_sha256": digest(first_atoms),
+             "replay_comparisons": comparisons}, path.with_suffix(".json"))
+
+
+def apply_lock(workload, path):
+    original = torch.load(path, weights_only=True)
+    assert original["identity"] == json.dumps(workload.identity, sort_keys=True)
+    assert original["sha256"] == digest(original["atoms"])
+    return Workload(workload.scene, workload.response, tuple(v.to(O.DEV) for v in original["atoms"]) + (original["seed"],),
+                    workload.identity)
+
+
+def execute(out, mode, only=None, deep=False, lock=None):
     report = {"mode": mode, "revision": C.git_head(), "environment": C.env_record(),
               "protocol_sha256": C.sha_file(HERE / "protocol.json"), "cases": {}}
     stages = Stages(deep) if mode == "trace" else None
@@ -298,6 +318,9 @@ def execute(out, mode, only=None, deep=False):
             jobs = [("V1", call, None)]
         else:
             workload = prepare(label)
+            if lock is not None:
+                assert label == "sphere_bounce"
+                workload = apply_lock(workload, lock)
             identity = workload.identity
             jobs = []
             for size in settings(label):
@@ -489,10 +512,11 @@ def controls(out):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("tier1", "trace", "complete", "sink"))
+    parser.add_argument("mode", choices=("tier1", "trace", "complete", "sink", "lock_bounce"))
     parser.add_argument("out", type=Path)
     parser.add_argument("--only", choices=(*LABELS, "camera"))
     parser.add_argument("--deep", action="store_true")
+    parser.add_argument("--locked-atoms", type=Path)
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with torch.no_grad():
@@ -500,8 +524,10 @@ def main():
             complete(args.out)
         elif args.mode == "sink":
             controls(args.out)
+        elif args.mode == "lock_bounce":
+            lock_bounce(args.out)
         else:
-            execute(args.out, args.mode, args.only, args.deep)
+            execute(args.out, args.mode, args.only, args.deep, args.locked_atoms)
     C.flush_profiler()
     os._exit(0)
 

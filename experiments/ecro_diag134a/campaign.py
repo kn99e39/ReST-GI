@@ -120,6 +120,19 @@ def main():
         for mode in args.modes:
             if mode in ("tier1", "complete", "sink"):
                 step(out, mode, runner + [mode, str(out / f"{mode}.json")], stream)
+            elif mode == "locked_bounce":
+                atoms = out / "bounce_atoms.pt"
+                step(out, "lock_bounce", runner + ["lock_bounce", str(atoms)], stream)
+                extra = ["--only", "sphere_bounce", "--locked-atoms", str(atoms)]
+                step(out, "bounce_tier1", runner + ["tier1", str(out / "bounce_tier1.json"), *extra], stream)
+                root = out / "trace_locked_bounce"
+                command = [str(NSYS), "profile", "--trace=cuda,nvtx", "--sample=none", "--cpuctxsw=none",
+                           "--cuda-memory-usage=true", "--force-overwrite=true", "--output", str(root),
+                           *runner, "trace", str(root.with_suffix(".json")), *extra]
+                step(out, root.name, command, stream)
+                command = [str(NSYS), "export", "--type=sqlite", "--force-overwrite=true", "--output",
+                           str(root.with_suffix(".sqlite")), str(root.with_suffix(".nsys-rep"))]
+                step(out, "export_locked_bounce", command, stream, monitoring=False)
             elif mode in ("causal", "causal_trace"):
                 entry = [sys.executable, "-u", str(HERE / "causal.py")]
                 if mode == "causal":
