@@ -79,7 +79,7 @@ def make_runner(example):
     active = clone(action, [("bool(act.any())", "predicate(act)")], {"predicate": host["active"].playback})
     cached = clone(O.K.Sink.put, [
         ("self.maps[fam].index_add_(0, idx[m], flux[m])",
-         "existing_idx, existing_flux = idx[m], flux[m]\n        self.maps[fam].index_add_(0, existing_idx, existing_flux)"),
+         "existing_idx, existing_flux = idx[m], flux[m]\n    self.maps[fam].index_add_(0, existing_idx, existing_flux)"),
         ("self.omaps[og].index_add_(0, LUT3[idx[m]], flux[m])",
          "self.omaps[og].index_add_(0, LUT3[existing_idx], existing_flux)")])
 
