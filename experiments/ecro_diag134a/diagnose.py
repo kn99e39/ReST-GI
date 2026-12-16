@@ -19,7 +19,7 @@ import torch
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "ecro_opt134"))
-from baseline import C, O, PROTOCOL as NEW134, WA, archived_maps, first_batch, generator, make_frame, scene_state
+from baseline import C, O, PROTOCOL as NEW134, WA, archived_maps, compare, first_batch, generator, make_frame, scene_state
 from source_basis import direct_maps
 
 P = json.loads((HERE / "protocol.json").read_text(encoding="utf-8"))
@@ -251,6 +251,24 @@ def proof(value, camera):
             "ledger": led.report()}
 
 
+def snapshot(value, camera):
+    if camera:
+        return dict(tagged=value["cam"][O.ARM_CAM], emit=value["emit"], coverage=value["cover"],
+                    distance=value["t0_len"], room_fraction=value["t0_room_frac"],
+                    truncated=np.asarray(value["truncated"][O.ARM_CAM]), exits=np.asarray(value["diag"]["exits"]))
+    led, _, buffers, rng = value
+    return {**{key: t.cpu().numpy() for key, t in zip(("receiver", "order", "boundary"), buffers)},
+            "ledger": np.asarray([led.report()["orders"]]),
+            "energy": torch.cat((led.input, led.absorbed, led.masked, led.lost, led.trapped, led.exit.flatten())).cpu().numpy(),
+            "rng": rng.get_state().numpy()}
+
+
+def parity(references, target):
+    return {key: compare([original[key] for original in references], value,
+                         exact=key in ("ledger", "energy", "rng", "exits"), fp64=value.dtype == np.float64)
+            for key, value in target.items()}
+
+
 def settings(label):
     return {"sphere_bounce": (2048, 16384, None), "sphere_fix": (16384,),
             "prism_fix": (16384, None), "lens_fix": (16384, None)}[label]
@@ -281,18 +299,24 @@ def execute(out, mode, only=None):
                                     "bytes": t.numel() * t.element_size()} for t in example.atoms[:-1]] if example else []}
                 for name, _, example in jobs}
         report["cases"][label] = {"identity": identity, "sizes": rows}
-        for name, fn, _ in jobs:
-            for _ in range(2):
-                value, _ = clock(fn)
-                del value
         if mode == "trace":
             for name, fn, _ in jobs:
+                references = []
+                for _ in range(2):
+                    value, _ = clock(fn)
+                    references.append(snapshot(value, is_camera))
+                    del value
                 for tag, annotations in (("plain", None), ("annotated", stages)):
                     value, sample = clock(fn, f"{label}/{name}/{tag}", annotations)
-                    rows[name][tag] = {**sample, "proof": proof(value, is_camera)}
+                    rows[name][tag] = {**sample, "proof": proof(value, is_camera),
+                                       "parity": parity(references, snapshot(value, is_camera))}
                     del value
                 rows[name]["parity_exact"] = rows[name]["plain"]["proof"]["digest"] == rows[name]["annotated"]["proof"]["digest"]
         else:
+            for _, fn, _ in jobs:
+                for _ in range(2):
+                    value, _ = clock(fn)
+                    del value
             for round in range(5):
                 offset = round % len(jobs)
                 for name, fn, _ in jobs[offset:] + jobs[:offset]:
@@ -314,11 +338,16 @@ def complete(out):
     ctx, irr, config = make_frame(scene, maps)
     response = O.RS.LearnK(scene.pl.dom, nets[O.SEED])
     frame, frame_stats = clock(lambda: WA.frame(scene, ctx, "V0", config, NEW134["camera_seed"], response, irr, True))
+    old = C.REPO / "results/opt134/primary/full/B_SPH_O0.npz"
+    with np.load(old) as original:
+        frame_parity = {name: compare([original[name]], frame[name], fp64=frame[name].dtype == np.float64)
+                        for name in ("optical_HIGH", "RAW")}
     report = {"revision": C.git_head(), "checkpoint": identity, "settings": config, "archived_maps_sha256": archived_hash,
               "maps_parity": {name: torch.equal(values, originals[name]) for name, values in maps.items()},
               "maps": map_stats, "frame": frame_stats, "ledgers": ledgers,
               "complete_ms": map_stats["wall_ms"] + frame_stats["wall_ms"],
-              "frame_digest": digest([frame["optical_HIGH"], frame["RAW"]]), "complete": True}
+              "frame_digest": digest([frame["optical_HIGH"], frame["RAW"]]), "frame_comparison_wl134": frame_parity,
+              "complete": True}
     C.jdump(report, out)
     np.savez_compressed(out.with_suffix(".npz"), HIGH=frame["optical_HIGH"], RAW=frame["RAW"])
     print("complete", report["complete_ms"], report["maps_parity"], flush=True)
