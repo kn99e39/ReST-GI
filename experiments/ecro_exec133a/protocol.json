@@ -1,0 +1,42 @@
+{
+  "id": "exec133a_v1",
+  "baseline_profile": "9b587204",
+  "source_tree": "dedec2dc",
+  "functional": {
+    "fixture": "WL126D E2P",
+    "arms": ["D3_FF", "D4_FF_native"],
+    "seed": 1268101,
+    "views": ["E2_T0_fix", "E2_T0_L119", "E2_T1_fix", "E2_T1_L119"],
+    "readout_seed": 126810101,
+    "readout_timing": "One historical 16 spp launch. Check fidelity at the Stage D view's full spp when indicated.",
+    "checkpoint_identity": "Historical Chain authentication plus file SHA-256",
+    "transitions": "Independently rebuilt T0 and T1; alternating fixture/held light on T0; retain the historical dense half-A and native ray allocations."
+  },
+  "optical": {
+    "arm": "C2_s13001",
+    "scenes": ["B_SPH", "E1_COL", "E2_MOV"],
+    "camera_views": ["V0", "V1"],
+    "camera_seed": 1331000,
+    "preservation": "Use historical atom counts, seeds, precision, absorption, order budget, path partition and camera estimator. Trigger applicable WL130B witnesses only when the execution path is affected."
+  },
+  "qualification": {
+    "plain_replays": 5,
+    "exact": "Immutable inputs, sample support, parameter values, basis buffers and deterministic states are bitwise equal. Check sender contractions and receiver weights bitwise when operation shapes/order are unchanged.",
+    "nondeterministic": "Require finite values, matching shapes, and max absolute and relative L1 differences inside the independent plain same-input same-seed replay envelope. A and B do not change accumulation order. For GPU atomic stages the bound is the larger of the replay envelope and the precision-scaled WR133 rule of 1e-6 times the baseline peak (max absolute), or 1e-6 times the baseline L1 (L1). Record the replay envelope as a separate field. Never apply the float32 allowance to FP64 optical stages.",
+    "optical_fp64": "For repeated optical atomic accumulations use the larger of the replay envelope and 64 float64 epsilons times the baseline peak (max absolute), or baseline L1 (L1). Based on the WL133 smooth-camera control (~4.44e-16 max absolute at peak 5.74).",
+    "reordered": "For a changed contraction or source recomposition, fix a forward roundoff allowance from the baseline operation, precision and magnitude before candidate confirmation. Require absolute and relative agreement plus the same physical support and RGB/energy. Document the operation-specific allowance in an append-only qualification record.",
+    "utility": "Retain only when independent fidelity and lifecycle controls pass and repeated matched measurements show an improvement larger than timing variability or demonstrate a measured time/memory trade-off. Mark restricted reuse conditional. Keep unsuccessful variants out of the cumulative path."
+  },
+  "timing": {
+    "warmup_min_calls": 3,
+    "warmup_min_seconds": 1,
+    "warm_reps": 40,
+    "dynamic_reps": 6,
+    "optical_camera_reps": 6,
+    "optical_map_reps": 3,
+    "contention": "Use the WL133 raw nvidia-smi window and check foreign compute ownership; record CPU load and SM clock. Serialize local GPU workloads and never preempt another session.",
+    "sync": "dr.sync_thread() when applicable and torch.cuda.synchronize() at interval boundaries",
+    "stats": "Per-sample times, p05/p95, median, coefficient of variation; independent detailed profiling",
+    "memory": "Torch allocated/reserved/peak and logical resident bytes; Dr.Jit and OptiX allocations lie outside the Torch allocator."
+  }
+}
