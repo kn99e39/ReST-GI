@@ -29,7 +29,8 @@ def summarize(path):
                 time_ns = sum(min(hi, end) - max(lo, start) for start, end, _ in values)
                 row[f"{activity.lower()}_count"] = len(values)
                 row[f"{activity.lower()}_ms"] = time_ns / 1e6
-                row[f"{activity.lower()}_bytes"] = sum(size for _, _, size in values)
+                if activity != "KERNEL":
+                    row[f"{activity.lower()}_bytes"] = sum(size for _, _, size in values)
                 intervals.extend((max(lo, start), min(hi, end)) for start, end, _ in values)
             sql = ("SELECT s.value, r.start, r.end FROM CUPTI_ACTIVITY_KIND_RUNTIME r "
                    "JOIN StringIds s ON s.id = r.nameId WHERE r.start >= ? AND r.start < ?")
