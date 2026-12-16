@@ -1,0 +1,7 @@
+{
+  "stage": "D",
+  "trigger": "Stage C annotated ABC at 16,384 rows showed repeated original domain-normal host spans of 33 ms on sphere, 104 ms on prism and 273 ms on lens. These ranges retain per-face host dependence and dynamic indexing. Current exterior flight remains large and is outside the selected compilation.",
+  "candidate": "ABCD: replace only the original compositor's normal-input gather/scatter with one runtime-compiled row-wise geometry-descriptor kernel. Preserve original Torch normalization and the existing exact geometry and learned response. Never interpose on source sampling or camera execution.",
+  "invariants": "Original normals, branch streams, RNG, maps, same pointer-independent current queries, original FP64 arithmetic, no FMA in fused kernel, no truncation or learned changes. Test actual locked sphere/prism/lens, exact seams plus rough RNG. Capture ABCD separately if eligible.",
+  "decision": "Measure ABC/ABCD at 16,384 rows before selecting the held candidate. All independent A/B/C and original ABC stay in the primary matrix. Any discrete mismatch, deployment/compiler failure, or loss of runtime utility remains evidence. No cross-order CUDA Graph: original host-visible predicates and receiver dynamic shapes remain."
+}

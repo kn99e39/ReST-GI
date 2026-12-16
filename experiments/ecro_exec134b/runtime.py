@@ -2,6 +2,7 @@
 
 import json
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import torch
@@ -54,7 +55,7 @@ class Binding:
     def __init__(self, scene, arm):
         self.pl = scene.pl
         self.arm = arm
-        self.boundary, self.receiver = None, None
+        self.boundary, self.receiver, self.fused_normal = None, None, None
         if "B" in arm:
             from addressing import BoundaryAddress
 
@@ -63,18 +64,41 @@ class Binding:
             from receiver import ReceiverAddress
 
             self.receiver = ReceiverAddress(scene)
+        if "D" in arm:
+            from normal import FusedNormal
+
+            self.fused_normal = FusedNormal(self.boundary)
 
     def resident(self):
         return {"boundary_bytes": self.boundary.bytes if self.boundary else 0,
                 "boundary_identity": self.boundary.identity if self.boundary else None,
-                "receiver_bytes": self.receiver.bytes if self.receiver else 0}
+                "receiver_bytes": self.receiver.bytes if self.receiver else 0,
+                "normal_compile_and_load_ms_first_process_binding": self.fused_normal.compile_ms if self.fused_normal else None}
 
     def __call__(self, placement, response, sink, *args, **kwargs):
         if placement is not self.pl or sink.pl is not self.pl:
             raise ValueError("The optical addressing binding belongs to a different placement.")
         if self.arm != "O0":
             sink = AddressedSink(sink, self.arm, self.boundary, self.receiver)
-        return BASE(placement, response, sink, *args, **kwargs)
+        with self.current_normal():
+            return BASE(placement, response, sink, *args, **kwargs)
+
+    @contextmanager
+    def current_normal(self):
+        if self.fused_normal is None:
+            yield
+            return
+        # Limit the local interposition to this one original compose call.
+        dom = self.pl.dom
+        original = vars(dom).get("normal")
+        dom.normal = self.fused_normal
+        try:
+            yield
+        finally:
+            if original is None:
+                del dom.normal
+            else:
+                dom.normal = original
 
 
 def example_run(example, binder):
