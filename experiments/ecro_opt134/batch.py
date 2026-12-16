@@ -71,6 +71,17 @@ def summarize_pair(pr, scene, net, batch, candidate, *, fidelity=True, **kwargs)
     report["rng_equal"] = torch.equal(rng, originals[0][2])
     if hasattr(led, "omitted"):
         report["omitted_rgb"] = led.omitted.tolist()
+        diff = originals[0][1].buffers[0][:, :O.S.NFAM] - sink.buffers[0][:, :O.S.NFAM]
+        receiver_l1 = diff.abs().sum((0, 1, 2))
+        exit_loss = (originals[0][0].exit - led.exit).sum(0)
+        bound = led.future_bound
+        slack = 1e-10 * originals[0][0].input
+        report["entry_bound_check"] = {
+            "receiver_l1_rgb": receiver_l1.tolist(), "exit_loss_rgb": exit_loss.tolist(),
+            "bound_rgb": bound.tolist(), "absolute_tolerance_rgb": slack.tolist(),
+            "receiver_within_bound": bool((receiver_l1 <= bound + slack).all()),
+            "exits_within_bound": bool((exit_loss.abs() <= bound + slack).all()),
+        }
     return report
 
 
@@ -104,13 +115,37 @@ def phase_a(out):
     print("Stage A measured", flush=True)
 
 
+def phase_b(out):
+    from source_basis import with_colours
+
+    report = {"revision": C.git_head(), "env": C.env_record(), "fixtures": {}}
+    for name in ("B_SPH", "A_PRISM", "E4_TSPH2"):
+        pr, scene, nets, hashes = scene_state(name)
+        if name == "E4_TSPH2":
+            scene = with_colours(scene, [(37, 0, 19)])
+        batch = first_batch(pr, scene, "light" if name == "A_PRISM" else "bounce")
+        fact = report["fixtures"][name] = {"checkpoint": hashes, "cases": {}}
+        response = O.RS.LearnK(scene.pl.dom, nets[O.SEED])
+        for fraction in (1e-4, 1e-3):
+            row = summarize_pair(pr, scene, nets[O.SEED], batch, active.compose, fraction=fraction)
+            stats = []
+            led, _, _ = direct(scene, response, batch, active.compose, fraction=fraction, stats=stats)
+            row["per_order_rows"] = stats
+            row["candidate_ledger"] = led.report()
+            fact["cases"][str(fraction)] = row
+        if name == "B_SPH":
+            fact["five_order_diagnostic"] = summarize_pair(pr, scene, nets[O.SEED], batch, active.compose, ord_max=5)
+        C.jdump(report, out / "b.json")
+    print("Stage B measured", flush=True)
+
+
 @torch.no_grad()
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("stage", choices=("a",))
+    p.add_argument("stage", choices=("a", "b"))
     p.add_argument("out", type=Path)
     args = p.parse_args()
-    phase_a(args.out.resolve())
+    (phase_a if args.stage == "a" else phase_b)(args.out.resolve())
     C.flush_profiler()
     os._exit(0)
 
