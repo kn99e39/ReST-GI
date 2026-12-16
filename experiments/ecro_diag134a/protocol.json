@@ -1,0 +1,33 @@
+{
+  "batch": "WL134A",
+  "date_kst": "2026-12-17",
+  "baseline": "d46ef3f0 (WL134 O0, retained WL133A)",
+  "forward": "compose130.compose_atoms with original Sink.put and C2_SMOOTH seed 13001",
+  "checkpoint_sha256": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+  "workloads": {
+    "sphere_bounce": "WL130A B_SPH first BOUNCE batch, first 2048 and 16384 admitted rows and whole first batch",
+    "sphere_fix": "WL130A B_SPH first FIX batch, first 16384 admitted rows",
+    "prism_fix": "WL130A A_PRISM first FIX batch, first 16384 admitted rows and whole first batch",
+    "lens_fix": "WL130B L132 first FIX batch, first 16384 admitted rows and whole first batch",
+    "camera": "WL133A retained V1 camera excursion with original WL133 settings; original archived B_SPH receiver maps",
+    "complete": "Original B_SPH full FIX and BOUNCE maps and V0 learned frame from WL134, source samples and camera settings unchanged"
+  },
+  "timing": {
+    "outer": "Flush Dr.Jit and CUDA before and after each range. Included: sink initialization, generator creation and original compose. Host copies for parity outside the timed range.",
+    "tier1": "Two warmups, five uninstrumented repeats. Rotate workload order between repeat rounds. Single full-budget update separately.",
+    "tier2": "Installed Nsight Systems with CUDA and NVTX, --sample=none --cpuctxsw=none --cuda-memory-usage=true. Record same-session unannotated and annotated ranges; one correlated trace for each declared size and fixture. Include cold/startup as a separate named phase.",
+    "tier3": "Two warmups and five rotated repeats of bounded 16384-row sink/replay controls. Record per-order row counts and allocator statistics separately from primary traces. Separate host cProfile pass.",
+    "tier4": "At least five matched repeats of explicitly diagnostic counterfactuals after an append-only causal freeze based on the observed trace. Zero transport changes for claimed parity cases.",
+    "contention": "Poll nvidia-smi for active foreign compute and desktop utilization before and during GPU tests. Gate primary launch on no foreign compute and a quiet desktop sample; preserve and label episodes with desktop activity. Do not stop other work. Record clock samples."
+  },
+  "sink_controls": {
+    "F0": "Original composition and original sink, bitwise comparison anchor.",
+    "F1": "Original composition with an empty sink. Preserve ledger and RNG. Incomplete transport.",
+    "F2": "Original composition capturing exact per-order sink arguments in memory; no exterior accumulation. Incomplete transport.",
+    "F3": "Replay F2 in original order through the unchanged sink, same geometry binding. Validate receiver, order and boundary maps.",
+    "F4": "Replay only exact original per-call index_add operations with prepared ordered indices and payloads. Omit exterior preparation, port addressing and mask materialization from timed replay. Require parity against F0."
+  },
+  "operations": ["entry", "interior_flight", "active_selection", "attenuation", "boundary_kinematics", "features", "network", "branch_weights", "exit_materialization", "exit_boundary_address", "exterior_flight", "receiver_address", "receiver_index_add", "continuation", "host_predicate", "interop", "outer_barrier"],
+  "parity": "Unchanged execution comparison is exact for ordered ledger and RNG, and bitwise for maps when repeat is bitwise. If same-input atomic summation itself varies, restrict the tolerance to the WL133A replay envelope and disclose it. No parity designation for omitted transport.",
+  "accounting": "Correlate CUDA activity with API correlation IDs and CPU thread ranges. Report union of observed GPU activity, summed device durations, CPU submit/wait and remaining gaps separately. Timeline absence cannot establish host execution or removability. Pair dispatch-independent wall timings only within the same metric tier."
+}

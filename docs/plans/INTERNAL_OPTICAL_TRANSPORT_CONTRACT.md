@@ -325,3 +325,7 @@ relative image error. A sampled order-resolved profile can also approximate the 
 continuous sphere correspondences. Its storage and interpolation trade-offs must be compared with the invariant
 compiled path. None of these experiments changes the established optical transport ownership or adopts a representation.
 [WL134 worklog](../worklogs/134_WORKLOG_INTERNAL_OPTICAL_TRANSPORT_ECONOMICS.md).
+
+## 15. General CoFLO execution requirement
+
+The owner requires a common execution mechanism across supported optical geometries for a general CoFLO improvement. Geometry-dependent operators and geometry-specific backend implementations may supply the interactions of their admitted domains. A shortcut that relies on a particular shape provides evidence for that shape only. General execution evidence must use the same diagnostic and comparison method across fixtures, preserve the ordered spatial-angular exit measure, and identify any backend limitations separately. The [WL134A diagnostic](../worklogs/134A_WORKLOG_GENERAL_OPTICAL_EXECUTION_OVERHEAD_ATTRIBUTION.md) uses the retained general pipeline for this comparison.
