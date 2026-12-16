@@ -274,6 +274,15 @@ preserved the continuous reconstructed exit geometry and introduced small measur
 baseline and optical depth contract are preserved. General mesh, rough and integrated CoFLO performance are open.
 [WL134 worklog](worklogs/134_WORKLOG_INTERNAL_OPTICAL_TRANSPORT_ECONOMICS.md).
 
+### WL134A general optical execution attribution
+
+The retained forward path spends substantial time preparing exit-boundary and receiver addresses across the unchanged sphere,
+prism and lens fixtures. Matched counterfactuals isolate repeated face predicates and repeated dynamic index materialization.
+The preaddressed deposits themselves are small in the bounded replay. The measurements support investigating common device-side
+addressing while preserving the exact spatial-angular exit, medium, branch and order contracts. The owner requires the same
+general execution method across supported geometries. The evidence does not establish the effect of graphs, fusion, or a broader
+runtime architecture. A future implementation needs separate authorization. [WL134A worklog](worklogs/134A_WORKLOG_GENERAL_OPTICAL_EXECUTION_OVERHEAD_ATTRIBUTION.md).
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

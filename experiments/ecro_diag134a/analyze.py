@@ -104,11 +104,16 @@ def read_trace(path):
                    for lo, hi, corr, name_id in activity("KERNEL", "start,end,correlationId,demangledName")]
         copies = activity("MEMCPY", "start,end,correlationId,copyKind,bytes")
         setmem = activity("MEMSET", "start,end,correlationId,0,bytes")
-        return trials, ranges, api, kernels, copies, setmem, sorted(tables)
+        memory = []
+        if "CUDA_GPU_MEMORY_USAGE_EVENTS" in tables:
+            memory = list(db.execute("SELECT start, memoryOperationType, bytes, correlationId FROM CUDA_GPU_MEMORY_USAGE_EVENTS "
+                                     "WHERE start >= ? AND start < ?", (start, end)))
+        mem_ops = dict(db.execute("SELECT id,label FROM ENUM_CUDA_DEV_MEM_EVENT_OPER")) if "ENUM_CUDA_DEV_MEM_EVENT_OPER" in tables else {}
+        return trials, ranges, api, kernels, copies, setmem, memory, mem_ops, sorted(tables)
 
 
 def summarize(data, label, trial, emit_timeline):
-    trials, ranges, api, kernels, copies, setmem, _ = data
+    _, ranges, api, kernels, copies, setmem, memory, memory_operations, _ = data
     lo, hi, _, tid = trial
     annotations = [(a, b, name) for a, b, name, t in ranges if t == tid and lo <= a < b <= hi and name and name.startswith("phase/")]
     spans = exclusive(annotations, lo, hi)
@@ -190,7 +195,9 @@ def summarize(data, label, trial, emit_timeline):
 
     gpu = union(busy)
     wait = union(waits)
+    launch = union(launches)
     wait_on_gpu = duration(intersection(gpu, wait))
+    launch_on_gpu = duration(intersection(gpu, launch))
     host_main_api = duration(union(api_main))
     host_main_wait = duration(union(wait_main))
     window = hi - lo
@@ -209,19 +216,30 @@ def summarize(data, label, trial, emit_timeline):
 
     rows = [{"phase": phase, "site": site, **item, **group_stats(labels[phase, site])}
             for (phase, site), item in callsites.items()]
+    allocation = defaultdict(Counter)
+    for t, op, nbytes, corr in memory:
+        if lo <= t < hi:
+            operation = memory_operations.get(op, str(op))
+            source = matched_api.get(corr)
+            key = "/".join(source[4][:2]) if source else "uncorrelated"
+            allocation[operation]["events"] += 1
+            allocation[operation]["bytes"] += nbytes
+            allocation[operation][f"site {key}"] += 1
+            allocation[operation][f"size {nbytes} bytes"] += 1
     statistics = {"label": label, "wall_ms": window / NS, "gpu_busy_ms": duration(gpu) / NS,
                   "gpu_idle_ms": (window - duration(gpu)) / NS,
                   "gpu_wait_overlap_ms": wait_on_gpu / NS, "gpu_exclusive_of_api_wait_ms": (duration(gpu) - wait_on_gpu) / NS,
                   "api_wait_exclusive_of_gpu_ms": (duration(wait) - wait_on_gpu) / NS,
                   "neither_gpu_nor_api_wait_ms": (window - duration(gpu) - duration(wait) + wait_on_gpu) / NS,
-                  "api_wait_union_ms": duration(wait) / NS, "launch_api_union_ms": duration(union(launches)) / NS,
+                  "api_wait_union_ms": duration(wait) / NS, "launch_api_union_ms": duration(launch) / NS,
+                  "gpu_idle_during_launch_api_ms": (duration(launch) - launch_on_gpu) / NS,
                   "copy_api_union_ms": duration(union(copies_cpu)) / NS, "allocator_api_union_ms": duration(union(allocator_cpu)) / NS,
                   "main_thread_api_union_ms": host_main_api / NS, "main_thread_api_wait_ms": host_main_wait / NS,
                   "main_thread_outside_api_ms": (window - host_main_api) / NS,
                   "api_count": len(api_rows), "api_calls": by_api, "kernel_count": sum(x["kernel_count"] for x in rows),
                   "kernel_sum_ms": sum(x["kernel_ns"] for x in rows) / NS,
                   "copy_count": sum(x["copy_count"] for x in rows), "copy_bytes": sum(x["copy_bytes"] for x in rows),
-                  "copy_bytes_by_kind": transfer_types, "uncorrelated_gpu": missing,
+                  "copy_bytes_by_kind": transfer_types, "uncorrelated_gpu": missing, "device_memory_usage_events": allocation,
                   "api_start_to_kernel_start": group_stats(submitted_latency), "per_order": per_order,
                   "source_call_sites": sorted(rows, key=lambda x: x["cpu_exclusive_ns"], reverse=True),
                   "kernel_groups": [{"phase": phase, "site": site, "operator": op, "count": len(times),
