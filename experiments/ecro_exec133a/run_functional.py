@@ -4,6 +4,7 @@ import argparse
 import copy
 import os
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -98,6 +99,8 @@ def cache_controls(state):
     spatial_copy.Fs[..., 0].add_(0.125)
     after_spatial = cache.sender(slot, spatial_copy)
     replacement_values = replacement.kernels()
+    device_copy = copy.deepcopy(receiver).to(device="cpu", dtype=torch.float64)
+    cpu = cache.receiver(True, device_copy)
     return {
         "hit_identity": original is warm,
         "independent_storage": isolated[1].data_ptr() != original[1].data_ptr(),
@@ -108,6 +111,8 @@ def cache_controls(state):
         "spatial_invalidation": torch.equal(after_spatial[0], spatial_copy.kernels()[0])
         and not torch.equal(before_spatial[0], after_spatial[0]),
         "autocast_refused": autocast_check(cache, receiver),
+        "device_precision_change": cpu.device.type == "cpu" and cpu.dtype == torch.float64
+        and torch.equal(cpu, device_copy.weights()),
     }
 
 
@@ -127,6 +132,50 @@ def chain_timing(state, x, operators):
         after = measure(lambda: run_chain(state, name, x, operators)["receiver"], H.sync)
         timings[name] = {"baseline": before, "candidate": after}
     return timings
+
+
+def timed_lifecycle(work, count):
+    rows = []
+    for step in range(count + 1):
+        H.sync()
+        start = time.perf_counter()
+        work(step)
+        H.sync()
+        rows.append((time.perf_counter() - start) * 1000)
+    return {"first_ms": rows[0], "samples_ms": rows[1:], "stats": C.stats(rows[1:])}
+
+
+def render_tick(state, spec, cfg, seed, operators, native=None):
+    x, _ = state["ch"].inputs("light", {"lights": cfg})
+    arm = ARMS[0]
+    table = H.chain_once(state, arm, x) if operators is None else run_chain(state, arm, x, operators)["receiver"]
+    tables = {arm: table}
+    reps = prepare_readout(state, cfg, tables, native)
+    return native_readout(state, spec, cfg, tables, reps, spec["b"], seed)
+
+
+def stage_a_lifecycle(st, operators):
+    e0, spec = st["E"], st["spec"]
+    lights = [st["cfg"], H.RD.view_light(st["specs"]["E2_T0_L119"], e0["g"], None)]
+
+    def source(step, cache):
+        return render_tick(e0, spec, lights[step % 2], 300 + step, cache)
+
+    def geometry(step, cache):
+        state = H.build_timed(st["c0p"], st["c0_root"], {}, geometry="E2_T1", base=e0)
+        return render_tick(state, spec, lights[0], 900 + step, cache)
+
+    n = PROTOCOL["timing"]["dynamic_reps"]
+    return {
+        "source": {
+            "baseline": timed_lifecycle(lambda step: source(step, None), n),
+            "candidate": timed_lifecycle(lambda step: source(step, operators), n),
+        },
+        "geometry": {
+            "baseline": timed_lifecycle(lambda step: geometry(step, None), n // 2),
+            "candidate": timed_lifecycle(lambda step: geometry(step, operators), n // 2),
+        },
+    }
 
 
 def stage_a(args, report):
@@ -157,6 +206,7 @@ def stage_a(args, report):
     report["cache_lookup"] = measure(lambda: (operators.sender(slot, snd), operators.receiver(True, rcv)), H.sync)
     report["cache_refresh"] = measure(lambda: (fresh := Operators(), fresh.sender(slot, snd), fresh.receiver(True, rcv)), H.sync)
     report["inventory"] = operators.inventory()
+    report["lifecycle_timing"] = stage_a_lifecycle(st, operators)
     C.jdump(report, args.out / "stage_a.json")
     edit_ms = {}
     e1 = H.build_timed(st["c0p"], st["c0_root"], edit_ms, geometry="E2_T1", base=e0)
