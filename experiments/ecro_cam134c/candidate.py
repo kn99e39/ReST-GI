@@ -64,36 +64,25 @@ def indexed_camera(*args, **kwargs):
     return CAMERA(*args, **kwargs)
 
 
-def native_ray_from_cuda(origin, direction):
-    # One owning contiguous SoA buffer per input is retained by the caller through both fences.
-    torch.cuda.current_stream(origin.device).synchronize()
-    return W.mi.Ray3f(W.mi.Point3f(*(W.F(origin[i]) for i in range(3))),
-                     W.mi.Vector3f(*(W.F(direction[i]) for i in range(3))))
+def staged_rays(origin, direction):
+    # NumPy's transposed views leave every component contiguous for the existing Dr.Jit ray constructor.
+    pack = torch.cat(((origin + 1e-4 * direction).float().T, direction.float().T), dim=0).cpu().numpy()
+    return pack[:3].T, pack[3:].T
 
 
-def cuda_result(light, cls):
-    W.dr.eval(light, cls)
-    W.dr.sync_thread()
-    owned = [torch.from_dlpack(light[i]) for i in range(3)]
-    cls_owner = torch.from_dlpack(cls)
-    rgb = torch.stack(owned, dim=-1).to(torch.float64)
-    labels = cls_owner.to(torch.int64)
-    # Retain Dr.Jit owners until Torch has consumed the imported views.
-    torch.cuda.current_stream(rgb.device).synchronize()
-    return rgb, labels
+def staged_output(light, cls):
+    rgb = np.array(W.dr.ravel(light, order="F"), dtype=np.float32).reshape(-1, 3)
+    return rgb, np.array(cls, dtype=np.int32)
 
 
-DEVICE_WALK = replacement(BASE_WALK, (
-    ("n = o.shape[0]", "n = o.shape[1]"),
-    ("ray = mi.Ray3f(mi.Point3f(*[F(np.ascontiguousarray(o[:, i], np.float32)) for i in range(3)]),\n                   mi.Vector3f(*[F(np.ascontiguousarray(d[:, i], np.float32)) for i in range(3)]))",
-     "ray = native_ray_from_cuda(o, d)"),
+PACKED_WALK = replacement(BASE_WALK, (
     ("out = np.stack([np.array(L[c], np.float64) for c in range(3)], -1)\n    return out, np.array(cls, np.int64)",
-     "return cuda_result(L, cls)"),
-), native_ray_from_cuda=native_ray_from_cuda, cuda_result=cuda_result)
+     "return staged_output(L, cls)"),
+), staged_output=staged_output)
 
 
-def device_walk(scene, ctx, origin, direction, seed):
-    return DEVICE_WALK(scene, ctx, origin, direction, seed)
+def packed_walk(scene, ctx, origin, direction, seed):
+    return PACKED_WALK(scene, ctx, origin, direction, seed)
 
 
 def dispatch_room(*args, **kwargs):
@@ -102,13 +91,14 @@ def dispatch_room(*args, **kwargs):
 
 CONT = replacement(BASE_CONT, (
     ("o_np = (o + 1e-4 * w).float().cpu().numpy(); w_np = w.float().cpu().numpy()   # 0.1 mm: float32 OptiX must not re-hit the (convex) source domain at grazing exits",
-     "o_np = (o + 1e-4 * w).float().T.contiguous()\n        w_np = w.float().T.contiguous()"),
+     "o_np, w_np = staged_rays(o, w)"),
     ("W.walk_pt86(ctx_dj.scene, ctx_dj.obj, o_np, w_np, seed_native + s)",
-     "device_walk(ctx_dj.scene, ctx_dj.obj, o_np, w_np, seed_native + s)"),
-), device_walk=device_walk, room_opt=dispatch_room)
+     "packed_walk(ctx_dj.scene, ctx_dj.obj, o_np, w_np, seed_native + s)"),
+    ("torch.as_tensor(L, dtype=DT, device=DEV)", "torch.as_tensor(L, device=DEV).to(DT)"),
+), packed_walk=packed_walk, staged_rays=staged_rays, room_opt=dispatch_room)
 
 
-def cuda_continuation(*args, **kwargs):
+def packed_continuation(*args, **kwargs):
     return CONT(*args, **kwargs)
 
 
@@ -119,7 +109,7 @@ def execution(arm):
         if "B" in arm:
             CA.smooth_chain, CA.camera_half = indexed_chain, indexed_camera
         if "C" in arm:
-            CA.continuation = cuda_continuation
+            CA.continuation = packed_continuation
         yield
     finally:
         CA.smooth_chain, CA.camera_half, CA.continuation = previous
@@ -128,7 +118,7 @@ def execution(arm):
 def annotate(stages):
     stages.add(indexed_chain, "indexed_chain", {})
     stages.add(indexed_camera, "indexed_camera", {})
-    stages.add(cuda_continuation, "cuda_continuation", {})
-    stages.add(device_walk, "device_walk", {})
-    stages.add(native_ray_from_cuda, "cuda_handoff_input", {})
-    stages.add(cuda_result, "cuda_handoff_output", {})
+    stages.add(packed_continuation, "packed_continuation", {})
+    stages.add(packed_walk, "packed_native_walk", {})
+    stages.add(staged_rays, "packed_handoff_input", {})
+    stages.add(staged_output, "packed_handoff_output", {})
