@@ -104,21 +104,28 @@ def packed_continuation(*args, **kwargs):
 
 @contextmanager
 def execution(arm):
-    previous = (CA.smooth_chain, CA.camera_half, CA.continuation)
+    previous = (CA.smooth_chain, CA.camera_half, CA.continuation, CA.S.bin_index)
     try:
         if "B" in arm:
             CA.smooth_chain, CA.camera_half = indexed_chain, indexed_camera
         if "C" in arm:
             CA.continuation = packed_continuation
+        if "D" in arm:
+            from receiver_compile import compiled_address
+
+            CA.S.bin_index = compiled_address
         yield
     finally:
-        CA.smooth_chain, CA.camera_half, CA.continuation = previous
+        CA.smooth_chain, CA.camera_half, CA.continuation, CA.S.bin_index = previous
 
 
 def annotate(stages):
+    from receiver_compile import compiled_address
+
     stages.add(indexed_chain, "indexed_chain", {})
     stages.add(indexed_camera, "indexed_camera", {})
     stages.add(packed_continuation, "packed_continuation", {})
     stages.add(packed_walk, "packed_native_walk", {})
     stages.add(staged_rays, "packed_handoff_input", {})
     stages.add(staged_output, "packed_handoff_output", {})
+    stages.add(compiled_address, "compiled_receiver_address", {})

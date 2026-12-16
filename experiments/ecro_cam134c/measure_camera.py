@@ -114,6 +114,8 @@ def measure(out, arms, mode):
     cases = [("B_SPH", "V0", P["operating_points"], True)]
     if mode == "screen":
         cases = [("B_SPH", "V0", [4, 32], False), ("A_PRISM", "V0", [8], False)]
+    if mode == "full_screen":
+        cases = [("B_SPH", "V0", [32], True)]
     if mode == "held":
         cases = [("B_SPH", "V0", [32], True), ("B_SPH", "V1", [32], True), ("E2_MOV", "V0", [32], True),
                  ("E1_COL", "V0", [32], True), ("A_PRISM", "V0", [32], True), ("B_RSPH", "V0", [4], False)]
@@ -133,7 +135,7 @@ def measure(out, arms, mode):
                 samples = {a: [] for a in arms}
                 for arm in arms:
                     r.run(arm, view, spp, is_full)
-                for rep in range(2 if mode == "screen" else 4):
+                for rep in range(2 if mode in ("screen", "full_screen") else 4):
                     start = rep % len(arms)
                     order = arms[start:] + arms[:start]
                     for arm in order:
@@ -160,6 +162,8 @@ def trace(out, arms):
     stages = Stages()
     stages.add(CA.cam_chunks, "camera_rays", {})
     stages.add(CA.room_opt, "receiver_lookup", {})
+    stages.add(CA.S.bin_index, "original_receiver_address", {})
+    stages.add(CA.SC.first_hit_ml, "current_first_hit", {})
     stages.add(CA.opt_readout_ml, "room_first", {})
     stages.add(W.render_n_split, "native_room", {})
     if len(arms) > 1:
@@ -175,7 +179,11 @@ def trace(out, arms):
                 rows[f"{arm}/{spp}/{tag}"] = stats
         print("traced", spp, flush=True)
     for name, fn in r.stages("V0").items():
-        _, rows[name] = clock(fn, f"{name}/32/annotated", stages)
+        for arm in arms:
+            if name == "native_room" and arm != arms[0]:
+                continue
+            with route(arm):
+                _, rows[f"{name}_{arm}"] = clock(fn, f"{name}_{arm}/32/annotated", stages)
     C.jdump({"identity": r.identity, "rows": rows, "inventory": stages.inventory}, out)
 
 
@@ -195,7 +203,7 @@ def capture(out, label, arms):
 @torch.no_grad()
 def main():
     cli = argparse.ArgumentParser()
-    cli.add_argument("mode", choices=("baseline", "scaling", "screen", "held", "trace", "capture"))
+    cli.add_argument("mode", choices=("baseline", "scaling", "screen", "full_screen", "held", "trace", "capture"))
     cli.add_argument("out", type=Path)
     cli.add_argument("arms", nargs="+")
     a = cli.parse_args()

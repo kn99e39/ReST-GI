@@ -1,0 +1,6 @@
+{
+  "B": "One ordered live-lane index list per smooth order, reused across all state tensors, plus one primary domain-list selection. Numerical checks keep existing termination and rough path branch. WL133A learned-result reuse remains active on both arms.",
+  "C": "Packed host staging after unsupported DLPack export and failed legacy export. Preserve native traversal, seed, lane order, OptiX ray precision and FP64 Torch accumulation. Compare standalone and BC, and retain timing regressions.",
+  "D": "Following B/C, original room-first readout remains on the complete-frame path. Evaluate one local NVRTC kernel for exact face-relative receiver lookup. Bind current bin widths, heights and offsets; supply current face/u/v with no cached receiver correspondence. Test exact discrete edges and unchanged full output. D uses no room-shaped traversal shortcut.",
+  "scope": "Preserve earlier profiles and failed investigations. Select a cumulative arm only from qualified comparisons for the original historical configuration and changing queries. Experimental selection only."
+}
