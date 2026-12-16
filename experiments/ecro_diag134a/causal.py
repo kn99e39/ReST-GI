@@ -13,10 +13,11 @@ import torch
 from diagnose import C, O, clock, digest, generator, parity, prepare, select_batch, snapshot
 
 
-def clone(fn, replacements, extras=None):
+def clone(fn, replacements, extras=None, *, multiple=False):
     source = textwrap.dedent(inspect.getsource(fn))
     for old, new in replacements:
-        assert source.count(old) == 1, (fn.__name__, old)
+        found = source.count(old)
+        assert found == 1 or (multiple and found > 1), (fn.__name__, old, found)
         source = source.replace(old, new)
     env = {**fn.__globals__, **(extras or {})}
     exec(compile(source, inspect.getsourcefile(fn), "exec"), env)
@@ -72,8 +73,8 @@ def make_runner(example):
     measured, playback = {}, {}
     for name, fn in original.items():
         decisions = host[name]
-        measured[name] = clone(fn, [("m.any()", "predicate(m)")], {"predicate": decisions.observe})
-        playback[name] = clone(fn, [("m.any()", "predicate(m)")], {"predicate": decisions.playback})
+        measured[name] = clone(fn, [("m.any()", "predicate(m)")], {"predicate": decisions.observe}, multiple=True)
+        playback[name] = clone(fn, [("m.any()", "predicate(m)")], {"predicate": decisions.playback}, multiple=True)
     action = O.K.compose_atoms
     observe = clone(action, [("bool(act.any())", "predicate(act)")], {"predicate": host["active"].observe})
     active = clone(action, [("bool(act.any())", "predicate(act)")], {"predicate": host["active"].playback})
