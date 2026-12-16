@@ -2,6 +2,7 @@
 
 import argparse
 import copy
+import gc
 import os
 import sys
 import time
@@ -223,22 +224,159 @@ def stage_a(args, report):
         C.jdump(report, args.out / "stage_a.json")
 
 
+def paired_lifecycle(arms, count):
+    """Rotate execution order and collect deferred Python/Dr.Jit owners outside intervals."""
+    rows = {name: [] for name in arms}
+    labels = list(arms)
+    for step in range(count + 1):
+        for name in labels[step % len(labels):] + labels[:step % len(labels)]:
+            gc.collect()
+            H.sync()
+            start = time.perf_counter()
+            arms[name](step)
+            H.sync()
+            rows[name].append((time.perf_counter() - start) * 1000)
+    return {
+        name: {"first_ms": times[0], "samples_ms": times[1:], "stats": C.stats(times[1:])}
+        for name, times in rows.items()
+    }
+
+
+def lifecycle_controls(st, base, edited, native_base, native_edit, operators, args):
+    report = {}
+    history = C.REPO / "results" / "dft126d" / "stageD"
+    for view in PROTOCOL["functional"]["views"]:
+        spec = st["specs"][view]
+        old, new, resident = (st["E"], st["E"], native_base) if spec["geometry"] == "E2_T0" else (base, edited, native_edit)
+        cfg = H.RD.view_light(spec, old["g"], None)
+        xi, old_atoms = old["ch"].inputs("light", {"lights": cfg})
+        xj, new_atoms = new["ch"].inputs("light", {"lights": cfg})
+        n = PROTOCOL["qualification"]["plain_replays"] + 1
+        controls, expected, actual = {}, {}, {}
+        for arm in ARMS:
+            reps = [run_chain(old, arm, xi) for _ in range(n)]
+            candidate = run_chain(new, arm, xj, operators)
+            expected[arm], actual[arm] = reps[0]["receiver"], candidate["receiver"]
+            controls[arm] = {key: compare([r[key] for r in reps], value) for key, value in candidate.items()}
+        native_original = H.RD.NativeE2(old["co"].ctx, 1, cfg, old["co"].patches, old["co"].recv)
+        native_new = resident.evaluate(cfg)
+        old_reps = prepare_readout(old, cfg, expected, native_original)
+        new_reps = prepare_readout(new, cfg, actual, native_new)
+        samples = spec["spp"] if args.full_spp else spec["b"]
+        seed = spec["draws"][0]
+        plain = [native_readout(old, spec, cfg, expected, old_reps, samples, seed) for _ in range(n)]
+        image = native_readout(new, spec, cfg, actual, new_reps, samples, seed)
+        np.savez_compressed(args.out / f"{view}_b.npz", **{f"baseline/{k}": v for k, v in plain[0].items()},
+                            **{f"candidate/{k}": v for k, v in image.items()})
+        anchors = {}
+        if args.full_spp:
+            path = history / "images" / f"{view}__n1__0.npz"
+            with np.load(path) as saved:
+                for arm in ARMS:
+                    name = f"hl|{arm}|patch"
+                    anchors[arm] = compare([saved[f"hl|{arm}/{H.SEED}|patch"]], image[name])
+        report[view] = {
+            "chain": controls,
+            "atoms": [compare([a], b, exact=True) for a, b in zip(old_atoms, new_atoms)],
+            "native": {k: compare([getattr(native_original, k)], getattr(native_new, k))
+                       for k in ("s", "table_all", "rest", "tail", "coh")},
+            "render": {k: compare([r[k] for r in plain], v) for k, v in image.items()},
+            "historical_cohort_component": anchors,
+            "spp": samples,
+        }
+    return report
+
+
+def stage_b(args, report):
+    from inference import ResidentNative, build_edit
+
+    st = H.common_state(False)
+    e0 = st["E"]
+    rec, edit_rec = {}, {}
+    edit = H.build_timed(st["c0p"], st["c0_root"], rec, geometry="E2_T1", base=e0)
+    new = build_edit(e0, st["c0p"], edit_rec)
+    report["geometry_stages_ms"] = {"historical": rec, "inference": edit_rec}
+    report["coupling"] = {kind: H.RD.same_coupling(new[key], edit[key])
+                          for kind, key in (("dense", "cd"), ("native", "cn"))}
+    report["retained_models"] = {
+        str(k): {"shared_object": new["ch"].snd[k] is original,
+                 "same_parameters": H.L.digest(new["ch"].snd[k]) == H.L.digest(original),
+                 "geometry_features": torch.equal(new["ch"].snd[k].Fs, edit["ch"].snd[k].Fs)}
+        for k, original in e0["ch"].snd.items()
+    }
+    report["historical_training_artifacts"] = {
+        "t0_geometry_digest": e0["co"].geometry_digest(),
+        "t1_geometry_digest": edit["co"].geometry_digest(),
+        "both_halves_present": len(edit["co"].halves) == 2 and all(callable(h["targets"]) for h in edit["co"].halves),
+        "flattened_parts": [v.n for v in edit["co"].parts],
+    }
+    original_spec = st["spec"]
+    fixture = st["cfg"]
+    held = H.RD.view_light(st["specs"]["E2_T0_L119"], e0["g"], None)
+    lights = [fixture, held]
+    start = time.perf_counter()
+    model = H.RD.load_glossy(1)
+    H.sync()
+    report["native_checkpoint_load_ms"] = (time.perf_counter() - start) * 1000
+    start = time.perf_counter()
+    res0 = ResidentNative(e0["co"].ctx, model, e0["co"].patches, e0["co"].recv)
+    H.sync()
+    report["resident_native_prepare_ms"] = (time.perf_counter() - start) * 1000
+    res1 = ResidentNative(new["co"].ctx, model, new["co"].patches, new["co"].recv)
+    a, b = Operators(), Operators()
+    n = PROTOCOL["timing"]["dynamic_reps"]
+
+    def src(step, ops=None, resident=None):
+        cfg = lights[step % 2]
+        native = resident.evaluate(cfg) if resident is not None else None
+        return render_tick(e0, original_spec, cfg, 300 + step, ops, native)
+
+    def previous_geometry(step, ops=None):
+        state = H.build_timed(st["c0p"], st["c0_root"], {}, geometry="E2_T1", base=e0)
+        return render_tick(state, original_spec, fixture, 900 + step, ops)
+
+    def candidate_geometry(step):
+        state = build_edit(e0, st["c0p"])
+        resident = ResidentNative(state["co"].ctx, model, state["co"].patches, state["co"].recv)
+        return render_tick(state, original_spec, fixture, 900 + step, b, resident.evaluate(fixture))
+
+    report["lifecycle_timing"] = {
+        "source": paired_lifecycle({"baseline": src, "a": lambda step: src(step, a),
+                                    "b": lambda step: src(step, b, res0)}, n),
+        "geometry": paired_lifecycle({"baseline": previous_geometry, "a": lambda step: previous_geometry(step, a),
+                                      "b": candidate_geometry}, n),
+    }
+    report["memory"] = C.mem()
+    C.jdump(report, args.out / "stage_b.json")
+    report["views"] = lifecycle_controls(st, edit, new, res0, res1, b, args)
+    report["qualified"] = (
+        all(all(row.values()) for row in report["coupling"].values())
+        and all(row["same_parameters"] and row["geometry_features"] for row in report["retained_models"].values())
+        and all(metric["pass"] for view in report["views"].values()
+                for group in (*view["chain"].values(), view["native"], view["render"]) for metric in group.values())
+        and all(metric["pass"] for view in report["views"].values() for metric in view["atoms"])
+    )
+
+
 @torch.no_grad()
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("stage", choices=("a",))
+    parser.add_argument("stage", choices=("a", "b"))
     parser.add_argument("out", type=Path)
     parser.add_argument("--full-spp", action="store_true")
     args = parser.parse_args()
     args.out = args.out.resolve()
     report = {"env": C.env_record(), "protocol_sha256": C.sha_file(PROTOCOL_PATH), "revision": C.git_head()}
-    stage_a(args, report)
-    report["qualified"] = all(report["cache_controls"].values()) and all(
-        metric["pass"] for view in report["views"].values()
-        for group in (*view["chain"].values(), view["render"]) for metric in group.values() if isinstance(metric, dict)
-    )
-    C.jdump(report, args.out / "stage_a.json")
-    print(f"Stage A fidelity {'PASS' if report['qualified'] else 'FAIL'}", flush=True)
+    if args.stage == "a":
+        stage_a(args, report)
+        report["qualified"] = all(report["cache_controls"].values()) and all(
+            metric["pass"] for view in report["views"].values()
+            for group in (*view["chain"].values(), view["render"]) for metric in group.values() if isinstance(metric, dict)
+        )
+    else:
+        stage_b(args, report)
+    C.jdump(report, args.out / f"stage_{args.stage}.json")
+    print(f"Stage {args.stage.upper()} fidelity {'PASS' if report['qualified'] else 'FAIL'}", flush=True)
     sys.stdout.flush()
     C.flush_profiler()
     os._exit(0 if report["qualified"] else 1)
