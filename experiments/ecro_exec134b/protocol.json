@@ -1,0 +1,16 @@
+{
+  "batch": "WL134B",
+  "branch": "ecro_lr3_adapter",
+  "baseline_revision": "2986e172",
+  "baseline": "WL134 O0: compose130.compose_atoms and Sink.put, WL133A retained camera and RGB basis",
+  "response_sha256": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+  "invariants": {"interaction_orders": 64, "precision": "original Torch FP64 transport and FP32 fixed-block network", "budget": "original WL130A/WL130B", "learned_response": "frozen", "camera": "retained WL133A", "ownership": "original FIX, BOUNCE, order, TIR and medium conventions"},
+  "compact": {"sphere_bounce": [2048, 16384, 205985], "sphere_fix": [16384], "prism_fix": [16384, 69856], "lens_fix": [16384, 125428]},
+  "locked_inputs": "Use original WL134A serialized B_SPH BOUNCE atoms for all sizes, and capture the original seeded FIX batches once in each process for paired experiments. Verify actual tensors against authenticated provenance. Held scenes use the native original-budget sampling streams.",
+  "proposed_arms": ["O0", "A", "B", "C", "AB", "ABC"],
+  "address_acceptance": "Require exact discrete patch, angular bin and receiver addresses including sampled zero-flux rows. Compare ordered payload, upstream exit trace, branch/order and TIR tags. Explicitly identify states for which the original backend does not define an admitted address. Same-seed floating maps use the retained WL133A compare implementation with a 64 FP64 epsilon floor and the independently observed repeat envelope. Historical image statistics and exposure are fixed by WL130B. No fidelity disposition before independent mechanism experiments finish.",
+  "timing": "Two warmups, five rotated/reversed repeats for compact timing, synchronized Torch and Dr.Jit boundaries. Profile separately with Nsight CUDA+NVTX using the same bounded input. Complete updates measure source generation, original-budget maps, and actual frame at original settings. Store desktop gate and foreign compute observations. No unrelated compute runs concurrently.",
+  "held": {"update_arms": ["O0", "A", "AB", "ABC"], "full_cases": ["B_SPH", "E2_MOV", "E4_TSPH2"], "mixed": "E3_MIX retained two-emitter RGB cache with original and final verified sink", "historical": ["S128", "L132"], "rough": "existing C2 rough-checkpoint fixture with identical RNG and ordered sink capture"},
+  "stage_D": "Conditional replay/compile only after attribution of A/B/C. Candidate and method require a local freeze before confirmation. Otherwise document measured residual incompatibilities and defer.",
+  "artifacts": "results/exec134b/primary raw and evaluation/134B human review. No runtime integration or adoption."
+}
