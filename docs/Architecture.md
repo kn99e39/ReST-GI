@@ -61,6 +61,21 @@ Runtime rule/state inputs exclude target K, reference images, source-object iden
 
 Rigid motion preserves intrinsic state only when intrinsic geometry/material are unchanged and directions/correspondence are transformed consistently into the material frame. Free-space coupling and solved illumination can still change.
 
+### Transform-invariant patch parameterization (owner contract)
+
+The persistent spatial carrier and the functional transport representation must have a pose-independent surface domain. Under a rigid edit (x' = R x + t), the same material surface point must retain its semantic patch identity, support and functional coordinates: psi_{G'}(R x + t) = psi_G(x). Directional coordinates and local frames must co-transform under R; basis functions, integration measure/node masses and semantic coefficient addresses remain compatible with the same stored coefficients (up to an explicitly defined lossless correspondence). A change in world position or orientation alone must not invalidate the coefficient representation, require repartitioning, or force coefficient reprojection/refitting merely to recover correspondence.
+
+This is the required meaning of the current patch-fitting direction, **not adaptive resolution or mesh-topology segmentation**. Mesh-local, UV, texture-space, object-local spatial or other surface parameterizations are admissible if they meet the contract, including a qualified existing carrier. Patches need not follow mesh edges, seams, triangle boundaries or connectivity boundaries. No particular patch count, allocation rule, basis dimension, chart algorithm or coordinate system is prescribed. UV overlap, chart ambiguity, surface/side/medium ownership and numerical correspondence must be handled where relevant; changing from a world grid to another coordinate system is not by itself proof of validity.
+
+Distinguish three independent claims:
+- **Representation persistence:** previously stored coefficients still refer to the same physical support and basis after a rigid edit.
+- **Transport-value validity:** incident/outgoing coefficients, including post-Single-Flight state, may change when illumination, visibility, coupling, sender state or the actual response operator changes. Reuse only certified-valid values; update affected contributions using the current physical state. A preserved address is not proof of a preserved radiance value.
+- **Generator reuse:** learned weights and computed factors are distinct. Geometry-dependent message passing, global context and higher-order dependencies may invalidate otherwise persistent patch-local values; frozen-factor evidence does not establish reuse with the actual updated generator.
+
+The carrier/coupling interface must preserve joint endpoint correspondence and physical integration measures. A selective update must match same-architecture full recomputation at the edited state under the declared numerical and fidelity contract. Evaluate representation-induced invalidation separately from physically necessary invalidation, including stationary receivers and changes of intervening occluders; account for actual coefficient/transport updates and complete lifecycle costs, not only patch-ID retention or relation-ray counts. Preserve structural fidelity. Non-rigid edits, scaling, topology changes and runtime repartitioning require separate correspondence/state-transfer contracts.
+
+See the [spatial-carrier research direction](RESEARCH_ROADMAP.md#pose-invariant-carrier-and-relation-track). This is a design requirement, not evidence of adoption of a particular carrier or an authorisation to launch a batch.
+
 Non-rigid edits can alter nonlocal intrinsic paths. Geometric locality does not establish transport-state validity. Invalidation must include dependencies through unchanged endpoints and edited intervening geometry; it must not assume sparse, local or low-rank changes. Missing validity information requires conservative invalidation or a full rebuild.
 
 The long-term design must accommodate rigid motion, local deformation, global bending/twisting and self-contact. Self-contact can change interface topology and domain ownership. Supported cases must have explicit correspondence and validity semantics rather than an implicit non-rigid reuse claim.
