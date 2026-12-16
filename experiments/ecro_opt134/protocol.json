@@ -1,0 +1,31 @@
+{
+  "id": "opt134_v1",
+  "allocation": "WL134 regular numbered architecture experiment",
+  "checkout": "6631830b",
+  "baseline_closeout": "838a79f6",
+  "baseline_e1": "52cd1ee6",
+  "baseline_e2": "55ea2f9f",
+  "baseline_confirmation": "c2c268ef",
+  "response_checkpoint_sha256": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+  "fixture": "WL130A B_SPH, E1_COL, E2_MOV, E4_TSPH2 and E3_MIX",
+  "historical_witnesses": ["S128", "L132"],
+  "additional_controls": ["PRISM TIR", "RSPH stochastic sample identity"],
+  "map_orders": 64,
+  "map_batch": 262144,
+  "camera_seed": 1331000,
+  "local_seed_dev": 1343142,
+  "local_seed_held": 1349511,
+  "independent_optical_candidates": {
+    "O0": "Original compose_atoms with retained WL133A camera response and fixed-support source basis",
+    "OA": "Exact compaction of live smooth-map rows; rough paths retain their original RNG stride via unchanged fallback",
+    "OB": "Separate residual ledger when all continuation channels fall below a fraction of the atom's corresponding input channel; 1e-4 and 1e-3",
+    "OC": "Analytic equivariant transport for the centered smooth sphere. Evaluate entry and interior interface factors once per query and reconstruct the first 64 exit branches in their current local incidence plane",
+    "OD": "Functional sphere response interpolating order-resolved learned exit weights on incidence cosine, with analytic continuous exit correspondence",
+    "OCB": "Compiled sphere operator with OB at 1e-4"
+  },
+  "fidelity": {
+    "progression": "Evidence is recorded after each mechanism. Only validity, path identity and interpretability constrain progression.",
+    "final_equivalence": "Compare same-seed repeats, conservative residual bounds and historical S128/L132 spatial and path-family metrics.",
+    "timing": "Use synchronized WL133 boundaries, original budget and seed, allocation peaks and separate instrumentation. Keep camera importance and forward map continuation semantics separate."
+  }
+}
