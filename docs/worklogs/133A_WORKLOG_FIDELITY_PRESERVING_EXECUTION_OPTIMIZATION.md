@@ -93,3 +93,69 @@ All preserved path tags, coverage and truncated-energy comparisons passed on B_S
 The receiver-map estimator's room proposal, entry geometry and smooth response direction are independent of RGB at fixed source support. Bounce atom compaction checks positive flux. A unit-RGB basis can contain an extra zero-contribution row for a target channel or a dark source. The smooth interaction consumes no random draw per response row, so the admitted zero weights do not shift a stochastic trajectory. The same per-channel absorption, free-space exits, sink and 64-order composition operate on the normalized sources.
 
 The cache owns pre-cast FP64 receiver maps for each source and half. It scales RGB before the historical FP32 cast, half aggregation and source sum. Fixed scheduling and source geometry are part of cache provenance. The controls in `optical_e2_controls.json` fix the colour replay, two-emitter case, zero channel with absorption, source/domain/checkpoint invalidation, and the WL130B S128 BOUNCE floor-caustic readout. The source-map float32 scale bounds both the map and its positive linear readout.
+
+E2 freeze `55ea2f9f`; confirmation checkout `c2c268ef`. The three original-schedule controls passed. FIX and BOUNCE maps matched bitwise for E1_COL, E3_MIX and the E4_TSPH2 zero-green case. The resulting RAW and tagged components had maximum relative L1 at most 7.17e-17; the largest absolute frame delta was 3.56e-15. The E1_COL complete recomputation also matched the archived maps bitwise. The E3_MIX source-only additions reproduced the complete two-emitter maps. The frozen per-order ledgers and RGB energy comparisons passed, including absorbed energy and exactly zero green flux in the absorptive control.
+
+The S128 BOUNCE irradiance and first half floor-caustic readout matched the archived maps and output bitwise. Peak RGB was (0.96747, 0.96779, 0.96736), the centroid was (111.04, 126.90) pixels, and channel raster sums were (1,495.40, 1,462.55, 1,437.45). Pixelwise equality preserves the footprint and residual structure of this witness. The lens camera-side witness belongs to E1.
+
+| Fixed-support workload | Unit-basis construction | Warm recomposition | Basis resident memory |
+|---|---:|---:|---:|
+| E1_COL, one source | 47.486 s | 10.731 ms | 283,118,880 B |
+| E3_MIX, two sources | 97.407 s | 24.663 ms | 566,237,760 B |
+| E4_TSPH2, one absorptive source | 47.247 s | 11.192 ms | 283,118,880 B |
+
+For E1_COL V0, the original complete colour update took 50.779 s on its one original-camera sample. With E1 alone the two complete updates took 50.326 and 50.329 s. E1+E2 took 3.035–3.050 s, median 3.044 s. This is 16.53× incremental versus E1 and 16.68× relative to the measured original-camera observation. The cold unit basis plus the median warm frame totals 50.530 s. If a runtime also pays the full basis construction as an additional cost up front, the observed 47.28 s saving per warm edit recovers it on the second edit. Basis memory is linear in the number of fixed emitters at this receiver-map resolution. The measured construction peak for the single-source E1_COL case was 532,849,664 allocated Torch bytes, including other resident Torch state. Dr.Jit and OptiX storage lie outside that measurement.
+
+Construction traced 3,303,273 FIX and 6,592,243 BOUNCE entry atoms for E1_COL's normalized source. The recorded maximum internal order was 64 in each map family. A warm colour edit performs zero receiver-map composition rows and still evaluates the qualified E1 camera-side path. **CONDITIONAL** on fixed geometry, source support and samples, unchanged medium state, deterministic smooth interactions, and acceptable cache lifetime and memory.
+
+## Stage E3 — Rigid-update correspondence
+
+The E1_COL basis rejected the current sphere move, a moved emitter, a change of absorption and a different frozen checkpoint. After the rigid edit the full exterior/receiver-map rebuild and E1 frame took 51.144 s. The existing intrinsic response remains usable on the new local input. Reuse of stored path correspondence would require a valid match of the actual current entry points and directions. **DEFER** individual optical trajectories on this edit. E1 is the qualified execution change on the rigid-update path.
+
+## Stage F — Cumulative qualification
+
+The functional comparison froze at `c2c268ef` and passed. It compared the actual original lifecycle to A+B+C with the original readout. Each source or geometry event used the D3_FF output and a 16 spp camera launch. Each arm had six measured calls in rotated order. Geometry timing includes the current dense and native coupling builds, current native state, fresh demand plans, source and rendering.
+
+| Retained E2 path | Original median (p05–p95) | Optimized median (p05–p95) | Speedup |
+|---|---:|---:|---:|
+| D3_FF source update | 60.97 ms (56.93–64.74) | 27.49 ms (27.13–30.57) | 2.22× |
+| T0→T1 geometry update | 5.370 s (5.343–5.488) | 2.675 s (2.625–2.723) | 2.01× |
+
+The fresh process provides its own matched original medians. The Stage B phase gives separately matched incremental attribution. Summing the ratios from different phases would misstate the measured end-to-end gains. Final T0 native resident preparation and both demand-plan builds took 83.50 ms, with the checkpoint already resident.
+
+The retained warm functional chain re-profiled at 2.277 ms on dense and 1.686 ms on native. Projection still took 1.542 / 1.378 ms, compared with 0.169 / 0.144 ms for the restricted sender grid, 0.250 / 0.036 ms for coupling and 0.102 / 0.111 ms for the receiver. These are individually synchronized intervals. The final chain issued 28 Torch-profiled CUDA kernels on each backend with 2.16 / 1.48 ms of aggregate CUDA kernel time in those instrumented calls. The original readout and the half-A geometry bank remain major costs in source and geometry events respectively.
+
+Optical retained path E1+E2 reuses the basis on fixed-support edits. Camera-only updates and rebuilt rigid updates keep E1. After valid source recomposition, the frame readout accounts for essentially all of the remaining roughly three-second cost. The rigid update remains dominated by optical receiver-map construction. WL133's historical LR3 static frame at 1/4 spp was 0.674/1.22 ms, source update 6.43 ms and internal full rebuild 16.00 ms. Those intervals are contextual native measurements for a different workload.
+
+### Scoped verdicts
+
+| Finding | Verdict | Evidence boundary |
+|---|---|---|
+| V1 Intrinsic operator reuse | SUPPORTED | One frozen E2 sender operator pair shared across both coupling backends. |
+| V2 Receiver-weight reuse | SUPPORTED | The frozen E2 node density and mass were reused with current incident state and albedo. |
+| V3 Persistent inference lifecycle | SUPPORTED | E2 fixture/held-light and moved-box paths preserved their current-state outputs. |
+| V4 Removal of training-only work | SUPPORTED | E2 inference omits the second bank and reference artifacts that the historical training path still uses. |
+| V5 Demand-driven functional evaluation | CONDITIONALLY_SUPPORTED | Both existing support sets passed. Amortization and extra dense plan memory limit applicability. |
+| V6 GPU orchestration improvement | NOT_SUPPORTED | The tested outer barrier removal did not establish a repeatable readout speedup. |
+| V7 Duplicate optical response elimination | SUPPORTED | Same-response repeats in smooth forward camera chains, including the L132 lens check. |
+| V8 Optical source recomposition | CONDITIONALLY_SUPPORTED | Fixed source support and samples, fixed absorption and smooth geometry. RGB and S128 matched. |
+| V9 Internal correspondence reuse | NOT_TESTED | The rigid edit invalidates exterior correspondence. Individual trajectory reuse was deferred. |
+| V10 Cumulative functional fidelity | SUPPORTED | Exact/replay-bounded outputs for the tested E2 cohort, including both relation backends and both lights. |
+| V11 Cumulative optical fidelity | SUPPORTED | Measured smooth sphere, fixed-support RGB and absorption controls, rigid camera and sphere/lens witnesses. |
+| V12 Cumulative execution economics | CONDITIONALLY_SUPPORTED | Local matched update and chain speeds, with cold-build amortization and memory conditions. |
+| V13 Memory and scalability | CONDITIONALLY_SUPPORTED | Measured local residency and scaling by operator/source. Scene-level sharing and working sets remain unqualified. |
+| V14 Transfer to the integrated H2 framework | CONDITIONALLY_SUPPORTED | The dependency rules transfer where the integrated interfaces match. Prototype reference construction is workload-specific. Integrated economics remain unmeasured. |
+
+The largest removed costs were re-evaluating the frozen operators, building reference-only E2 geometry state on every edit, and replaying optical map construction for eligible source changes. The remaining E2 projection and readout costs do not establish a binding representation-capacity limit. For example, dense projection survives the sender MAC reduction from 1.128 G to 0.506 G, while low native coefficient consumption follows its existing coverage limitation. The measured result alone does not justify changing representation capacity. Remaining uncertainties are scene-level operator sharing, relation coverage and scalability, and the cost of full optical composition when geometry invalidates the maps.
+
+### Records
+
+The reviewer package includes execution paths, timing, memory, GPU trace summaries, paired fidelity figures and reproduction commands. Timing samples, numeric controls, rendered arrays and Nsight files are under `results/exec133a/`. [Reviewer package](../../evaluation/133A/index.md).
+
+### Supplement — historical preparation detail
+
+Freeze `4f57a334`. A separate synchronized trace of the original EditCohort resolves the artifact costs that the original Stage B timing grouped together. Capture and scene creation took 126 and 27 ms. The retained half-A bank took 1,616 ms. Avoided work was 1,648 ms for half-B tracing, 61 and 50 ms for the two target constructors, 148 ms for the sender queries, and 109, 76 and 6 ms for the three flattening calls. These individually bracketed intervals are attribution evidence, separate from the matched end-to-end timings. The unmodified training path evaluated both original reference targets on the edit in 83 ms. Their shapes were `[16, 21]` and all reference and sender values were finite. The used native glossy checkpoint `ecro_s8601.pt` hashes to `9d332cd61a7118bd39c1a042121c2b0a4917c869649ca7b5d033686bf98be978`.
+
+### Supplement — retained optical camera and rigid entry audit
+
+The B_SPH V1 camera-only frame went from 3.159 to 2.979 s. The V1 learned-camera component matched within relative L1 7.56e-17. In the separately synchronized retained camera range, the smooth chain cost 632 ms and continuation 306 ms, including 253 ms of native walking. Among the 4,194,304 first-chunk camera lanes for V1, 144,574 saw the domain first at T0 and 141,282 did at T1. All 10,400 lanes where both views hit the domain first changed their object-local entry point, with median displacement 0.510 m. Their incident directions agree under translation. This confirms that preserving the internal domain and the direction alone is insufficient for reusing those camera trajectories.

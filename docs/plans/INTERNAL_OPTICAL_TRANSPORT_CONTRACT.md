@@ -294,3 +294,17 @@ the WL123A ROIs.
 Verdicts: V1–V4 SUPPORTED, V5 CONDITIONALLY_SUPPORTED. Scope: smooth dielectrics only (learned split ≈ Fresnel to
 1e-5); no rough interface. Narrative: `docs/worklogs/130B_WORKLOG_HISTORICAL_TRANSPORT_INFORMATION_LOSS_REGRESSION.md`.
 Nothing is adopted.
+
+## 13. Execution reuse for the qualified smooth response
+
+Within one smooth camera excursion, identical inputs to the same deterministic frozen response can share the one
+evaluation of directions and weights. The interface side, response identity, and input state are part of the reuse
+contract.
+
+Under a fixed transport geometry, fixed emitter support, fixed sampling schedule and fixed medium state, each
+emitter's FIX and BOUNCE maps can be constructed on unit RGB and recomposed componentwise before the historical
+FP32 cast, half aggregation and source sum. The basis retains each colour channel even when a particular edit sets
+one channel to zero. The cache identity includes the emitter placement, room texture, domain and placement,
+response and sampling schedule. A changed source position, domain pose or material needs a matching basis
+rebuild. The demonstrated validity is for the smooth response and per-channel Beer attenuation in the measured
+workloads. [WL133A worklog](../worklogs/133A_WORKLOG_FIDELITY_PRESERVING_EXECUTION_OPTIMIZATION.md).

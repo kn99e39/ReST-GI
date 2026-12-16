@@ -316,3 +316,20 @@ Conditionally supported:
 
 On smooth interfaces the learned camera excursion equals the physical one to <= 1e-4 (OBJ bias). Nothing is adopted.
 No successor is authorised.
+
+## 11. Qualified execution reuse on the WL126D E2 cohort
+
+Constructing the intrinsic operator is separable from applying it. A runtime may keep the frozen sender kernel for a
+matching checkpoint, current spatial feature buffer and angular basis. The current coupling backend and illumination
+enter after kernel construction. The receiver has its own dependency on the node features and mass of the receiver
+contract. Albedo is applied at each evaluation. Device, dtype, evaluation mode and numerical policy are part of the
+operator's validity.
+
+Geometry updates rebuild the coupling and projection from the current geometry. They may reuse the frozen parameter
+instances and any bitwise-preserved intrinsic input buffers. A demand-limited contraction can derive a temporary
+address set from that current coupling and keep the complete operator available for other consumers. A changed
+coupling needs a fresh plan or a proof of identical support. The E2 native-bank result applies to its existing
+relation coverage.
+
+These are experiment-local lifecycle contracts. Operator sharing and cache residency still require scene-level
+qualification. [WL133A worklog](../worklogs/133A_WORKLOG_FIDELITY_PRESERVING_EXECUTION_OPTIMIZATION.md).
