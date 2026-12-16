@@ -263,6 +263,17 @@ Unresolved: compute / bandwidth classes (Nsight Compute unsupported on the host)
 
 Nothing is adopted. No successor is authorised. [WL128 worklog](worklogs/128_WORKLOG_OBJECT_LOCAL_BOUNDARY_TO_BOUNDARY_FUNCTIONAL_OPTICAL_TRANSPORT.md)
 
+### WL134 internal optical execution evidence
+
+The smooth-sphere compiled operator is the strongest measured candidate for faithful intrinsic reuse on that domain.
+The complete B_SPH update changed from 50.905 to 31.320 s, and the rigid E2_MOV update from 51.363 to 30.169 s.
+Current source queries and exterior maps were rebuilt after movement. Held optical HIGH differences were at floating-point
+scale. A separate contribution-bounded adaptive policy saved work on absorbing and prism samples. Its combined sphere
+variant helped the tinted workload and was slower than compilation alone on the clear sphere. The fitted order profile
+preserved the continuous reconstructed exit geometry and introduced small measurable weight errors. The original 64-order
+baseline and optical depth contract are preserved. General mesh, rough and integrated CoFLO performance are open.
+[WL134 worklog](worklogs/134_WORKLOG_INTERNAL_OPTICAL_TRANSPORT_ECONOMICS.md).
+
 ## Dielectric transport line — optical-correspondence direction (owner brief, 2026-12-06; branch `ecro_dielectric`)
 
 After WL119B, the owner set the next dielectric question as a new representation class rather than more resolution for the same grid:

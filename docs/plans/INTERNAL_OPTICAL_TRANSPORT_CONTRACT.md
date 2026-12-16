@@ -308,3 +308,20 @@ one channel to zero. The cache identity includes the emitter placement, room tex
 response and sampling schedule. A changed source position, domain pose or material needs a matching basis
 rebuild. The demonstrated validity is for the smooth response and per-channel Beer attenuation in the measured
 workloads. [WL133A worklog](../worklogs/133A_WORKLOG_FIDELITY_PRESERVING_EXECUTION_OPTIMIZATION.md).
+
+## 14. Object-local finite composition after WL134
+
+For a smooth sphere, each current exterior entry determines an incidence plane and a first interior chord. Subsequent smooth
+internal reflections preserve the incident cosine and chord length. A finite compiled operator can evaluate the frozen
+response at the current entry and first interior incidence, then generate every order's continuous outlet by rotating in
+that query's plane. It preserves the direction at the outlet, branch tag, RGB Beer attenuation and finite-order ownership.
+This reuse applies to new entry queries. Rigid motion still requires new source samples, exterior intersections and
+receiver accumulation. Changes of optical medium require a new binding. The argument does not extend to capped lenses,
+prisms, rough interfaces or general meshes.
+
+A separate smooth forward-map policy can bound discarded radiometric mass per input RGB channel by tracking remaining
+continuation throughput. The finite passivity bound tolerates total internal reflection and does not establish local
+relative image error. A sampled order-resolved profile can also approximate the response weights while retaining
+continuous sphere correspondences. Its storage and interpolation trade-offs must be compared with the invariant
+compiled path. None of these experiments changes the established optical transport ownership or adopts a representation.
+[WL134 worklog](../worklogs/134_WORKLOG_INTERNAL_OPTICAL_TRANSPORT_ECONOMICS.md).

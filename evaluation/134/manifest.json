@@ -1,0 +1,80 @@
+{
+  "batch": "WL134",
+  "title": "Internal optical transport economics",
+  "review_source": "index.html",
+  "renderer": "Microsoft Edge 159 headless",
+  "pdf_layout": {
+    "format": "A4 landscape",
+    "pages": 11
+  },
+  "evidence": {
+    "directory": "results/opt134/primary",
+    "report_sha256": {
+      "a/a.json": "d46043abe78b9dfdd2c6347ace7396376dca27d294659b7e0fd9a198f22d00e5",
+      "b/b.json": "81779b967f3b33a2bb4019d994b81c50653bb2e905f9b41bae7c5b0201177b8e",
+      "c/c.json": "f793c48fbab31382a5ab203a225be82e287e9f07daa42d344d59f4aeae8baa02",
+      "d_confirm/d.json": "7fb4b4fc27bbeea9a5664e8928e7c80817ec7181ddfb0ab67c578dd2a9d9a85f",
+      "full/B_SPH_O0.json": "6d376c507a7d0621a04b731d951669c0f101a1b2d5c64cfd867159215355ecae",
+      "full/B_SPH_OA.json": "c7635cb9fc9976ccf875eee26924e52093d2de4d61fc8a5c7cfdfd597eb5503c",
+      "full/B_SPH_OB.json": "70d2e7cc09e964e754443c803c4adcddcffc87fad0134bc1c22c6148552ccea8",
+      "full/B_SPH_OC.json": "dda8a4dccdb4ebff231494677712f03e5c7fe9c3c95cca6bf48fe1914b5f7239",
+      "full/B_SPH_OCB.json": "9ca771276de22dcfbb394818911c5fb4736581d86fbbe35fd8de982ec841d7d4",
+      "full/B_SPH_OD.json": "3802b39f19b9f74f67cd8ffe41c24e58278b66b8475d713bae7d0de991765a9c",
+      "full/E2_MOV_OB.json": "24edf71bee0e87292014dad75de184dc6ad907844a28fe53539f20d062f7b714",
+      "full/E2_MOV_OC.json": "33692ab9e89a4d769421ef8f8bf668fcb84afc46b1934b04aa28f74c011987c7",
+      "full/E2_MOV_OCB.json": "0c082e1ce8d34ad84733a1f646f3bd50779a55bd2e9516ac51c647b9ed55f9b7",
+      "full/E2_MOV_OD.json": "501e643cfbcea0070c3c37ce1c4c6ee4048411886c3db560df1d4da89dfa28a5",
+      "full/E3_MIX_OC.json": "e84bb0b7e40a7d0d7fdfaf0400afbd1fe71dc7033d988d204d0ce310a66186e9",
+      "full/E4_TSPH2_O0.json": "7a4fd77723f7a43742770ffdeb2730542e7c89fadfeca791a1c96ec8d6e2a344",
+      "full/E4_TSPH2_OC.json": "567468f431058d2f4e8601a1f4d9beb4a0f461cd1be5119d742d26c7a2bbfd66",
+      "full/E4_TSPH2_OCB.json": "fdef23682d6c6732531949e9c4bcffaf1d57ad31662d795c96e46671ef2b6173",
+      "full/identity.json": "1ae28844059d27f14edab0a32c0fa72eb275e84f2dda8a78fe295483ee181e59",
+      "historical/historical.json": "5f4049b51aa1a0b7ca3e333303f120ed5cc24d7fb95de3e6f34ee400d12ade58",
+      "historical/L132_OB.json": "60c60bad2f8a7ffc22ff4839ba8d439c152f6645735a082c0a1d6586f4750139",
+      "historical/S128_OA.json": "0c95d5992458cf0341f7264ceb0bc3ef46cdb00b108308d00ad1680ce9f56ded",
+      "historical/S128_OB.json": "8614fbd9a0dbd62583a4e59a06c4db5312c182550bc7ce9a2b3188e44eacf234",
+      "historical/S128_OC.json": "7599ff972cc2b285b7e07ce2023f31ed3148d963080895c258c6c13b61cbfd48",
+      "historical/S128_OCB.json": "e5919d3c1abc7a8d707704acc2692ecf43e7a5e69362d7aaac22e696a4d047d8",
+      "historical/S128_OD.json": "0e313cf791bcac255708382d268121fbcc753cb2a59939371b0ec12ede98f864",
+      "historical-gpu-gate.json": "1461365c8fc8d1867950b03bc1154b5360a35457ccd4d9adc35797643f358c9a",
+      "profile-gpu-gate.json": "74dd0d1b65a0fc546fe5e5d726ce994af49ce371f1825ceb8043685ba705309e",
+      "profile.json": "0155c097b15e08e0c5af6b1dbc373c664f95409aebe8366567b65b25aa810215",
+      "verification.json": "ddb01431801a453ed54dd0cf682f3fb79dec70e70f4c2f71fdc1ad2b03b4aa24",
+      "zero/baseline.json": "e173fc1b12319285f905fd0d7c47b02b7770cd3470a876f10929011b48204f68"
+    }
+  },
+  "files": {
+    "economics.png": {
+      "bytes": 95310,
+      "sha256": "4401d458d17e77d1a263494fcc3eea3d6fac222af5c6f3c74b8f7056a53ca75a"
+    },
+    "frames.png": {
+      "bytes": 2197743,
+      "sha256": "34e4ce55eeb69e3769f6777d0a8f7738461d6153041bd8c7b3c2c0f7e611f804"
+    },
+    "index.html": {
+      "bytes": 14979,
+      "sha256": "ce155a42ccc2f8b3619bda36b4052766198d8d53f8b4fc169d409ef0bbd868d6"
+    },
+    "index.pdf": {
+      "bytes": 3858747,
+      "sha256": "906f39e2730d345d5a14bad7b6a1afd863ade117a2f3f4782bd439a43ee85a2e"
+    },
+    "metrics.json": {
+      "bytes": 723730,
+      "sha256": "f0622cf651b83a547ea12fc59606a7e73552dcc0539a1e2d4f0bea728a18debf"
+    },
+    "orders.png": {
+      "bytes": 277635,
+      "sha256": "9b6176b31b17bd9991d88574c3d73242775ee93920068757b6cd45f295f3b9ed"
+    },
+    "radial.png": {
+      "bytes": 101375,
+      "sha256": "95dc49826bd7be2f5e6e0908e2ed36a7a3322c65814e11617a35f5636d305606"
+    },
+    "witnesses.png": {
+      "bytes": 850461,
+      "sha256": "061eff4ef6b456123ca8304f897000cdab4ff576b6e9e2eaa8833313516069f7"
+    }
+  }
+}
