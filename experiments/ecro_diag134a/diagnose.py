@@ -30,7 +30,7 @@ LABELS = {"sphere_bounce": ("B_SPH", "bounce"), "sphere_fix": ("B_SPH", "light")
 class Stages:
     """Map original Python source lines to nested NVTX ranges, without altering the source."""
 
-    def __init__(self):
+    def __init__(self, deep=False):
         self.lookup = {}
         self.inventory = {}
         self.add(O.K.compose_atoms, "entry", {
@@ -69,6 +69,15 @@ class Stages:
             "Le, Ln, opt, dg = continuation": "camera_continuation",
             "px = pixd[sid]": "camera_receiver_accumulation", "out = {'emit'": "camera_output_host"})
         self.add(O.W.walk_pt86, "drjit_walk", {})
+        if deep:
+            self.add(O.K.P.Ports.coords, "port_coords", {"pid, up, vp =": "port_locate", "t, b, n =": "port_frame",
+                                                         "bn, zz, pp, cz =": "port_direction", "return pid, bn": "port_unused_coordinates"})
+            self.add(O.K.P.Ports.locate, "port_locate", {"m = f == i": "port_locate_face_mask",
+                                                        "if not m.any()": "port_locate_face_predicate",
+                                                        "u, v = fc.uv": "port_locate_index_and_scatter"})
+            self.add(O.K.P.Ports.frame, "port_frame", {"m = f == i": "port_frame_face_mask",
+                                                      "if m.any()": "port_frame_face_predicate",
+                                                      "t[m] =": "port_frame_index_and_scatter"})
 
     def add(self, fn, prefix, anchors):
         original = inspect.unwrap(fn)
@@ -274,10 +283,10 @@ def settings(label):
             "prism_fix": (16384, None), "lens_fix": (16384, None)}[label]
 
 
-def execute(out, mode, only=None):
+def execute(out, mode, only=None, deep=False):
     report = {"mode": mode, "revision": C.git_head(), "environment": C.env_record(),
               "protocol_sha256": C.sha_file(HERE / "protocol.json"), "cases": {}}
-    stages = Stages() if mode == "trace" else None
+    stages = Stages(deep) if mode == "trace" else None
     if stages:
         report["source_inventory"] = stages.inventory
     for label in (*LABELS, "camera"):
@@ -483,6 +492,7 @@ def main():
     parser.add_argument("mode", choices=("tier1", "trace", "complete", "sink"))
     parser.add_argument("out", type=Path)
     parser.add_argument("--only", choices=(*LABELS, "camera"))
+    parser.add_argument("--deep", action="store_true")
     args = parser.parse_args()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with torch.no_grad():
@@ -491,7 +501,7 @@ def main():
         elif args.mode == "sink":
             controls(args.out)
         else:
-            execute(args.out, args.mode, args.only)
+            execute(args.out, args.mode, args.only, args.deep)
     C.flush_profiler()
     os._exit(0)
 

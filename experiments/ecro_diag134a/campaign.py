@@ -120,14 +120,30 @@ def main():
         for mode in args.modes:
             if mode in ("tier1", "complete", "sink"):
                 step(out, mode, runner + [mode, str(out / f"{mode}.json")], stream)
-            elif mode in ("trace", *WORKLOADS) or mode.startswith("export_"):
+            elif mode in ("causal", "causal_trace"):
+                entry = [sys.executable, "-u", str(HERE / "causal.py")]
+                if mode == "causal":
+                    step(out, mode, entry + [str(out / "causal.json")], stream)
+                else:
+                    root = out / "trace_causal"
+                    command = [str(NSYS), "profile", "--trace=cuda,nvtx", "--sample=none", "--cpuctxsw=none",
+                               "--cuda-memory-usage=true", "--force-overwrite=true", "--output", str(root),
+                               *entry, str(root.with_suffix(".json")), "--trace"]
+                    step(out, root.name, command, stream)
+                    command = [str(NSYS), "export", "--type=sqlite", "--force-overwrite=true", "--output",
+                               str(root.with_suffix(".sqlite")), str(root.with_suffix(".nsys-rep"))]
+                    step(out, "export_causal", command, stream, monitoring=False)
+            elif mode in ("trace", "deep_sphere_bounce", *WORKLOADS) or mode.startswith("export_"):
                 exporting_only = mode.startswith("export_")
                 name_or_export = mode.removeprefix("export_")
                 for name in WORKLOADS if mode == "trace" else (name_or_export,):
-                    if name not in WORKLOADS:
+                    workload = name.removeprefix("deep_")
+                    if workload not in WORKLOADS:
                         raise ValueError(name)
                     root = out / f"trace_{name}"
-                    target = runner + ["trace", str(root.with_suffix(".json")), "--only", name]
+                    target = runner + ["trace", str(root.with_suffix(".json")), "--only", workload]
+                    if workload != name:
+                        target.append("--deep")
                     command = [str(NSYS), "profile", "--trace=cuda,nvtx", "--sample=none", "--cpuctxsw=none",
                                "--cuda-memory-usage=true", "--force-overwrite=true", "--output", str(root), *target]
                     if not exporting_only:

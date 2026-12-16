@@ -1,0 +1,14 @@
+{
+  "batch": "WL134A",
+  "basis": "Primary retained general forward trace first pass (24a78a5b and 0b847a43): exit-boundary addressing is the largest annotated host range at 16384 rows on sphere BOUNCE, prism FIX and lens FIX. Receiver family and order deposit each repeat the same dynamic mask extraction; the separate per-order continuation predicate is small.",
+  "workloads": ["sphere_bounce/16384", "prism_fix/16384", "lens_fix/16384"],
+  "runs": "Two warmups, eight repeats per arm in cyclic/reversed order. Explicit outer synchronization. Separate uninstrumented wall and CUDA plus NVTX count ranges from the same original inputs.",
+  "controls": {
+    "G0": "Original, no patched statements.",
+    "G1": "Replace only the GPU-to-host any predicates inside Ports.locate and Ports.frame by the recorded sequence of their exact Boolean results. Keep face masks, dynamic indexing, coordinate calculations, original sink and branch choices. Frozen-replay counterfactual only. Expected effect: remove one tiny GPU reduction and one host decision dependency per visited face per site.",
+    "G2": "Within the original sink diagnostic clone, reuse the family's already materialized idx[m] and flux[m] for the order map. TIR mask remains distinct, and the same addresses, payloads and index_add ordering remain. Expected effect: two fewer dynamic index operations and their waits per sink visit.",
+    "G3": "Replace only compose_atoms' per-order act.any() predicate by its exact recorded sequence. Preserve continuation and the original break sequence. Frozen-replay counterfactual only. Expected effect: one less reduction and host dependency per order, with an anticipated smaller effect than G1/G2."
+  },
+  "validity": "Use original exit/source inputs, RNG seeds and accumulated maps. Confirm exact ordered sink arguments, ordered ledger and RNG; maps must satisfy the WL133A repeat-envelope numerical parity policy. G1/G3 replay a fixed measured predicate sequence with strict consumption checks. They quantify causal dependency costs for the measured batch and supply no general runtime implementation.",
+  "interpretation": "Estimated elapsed changes apply only to these diagnostic perturbations. Timing effects include changes to submission schedule and waiting. No additive speedup projection and no production or fidelity claim."
+}
