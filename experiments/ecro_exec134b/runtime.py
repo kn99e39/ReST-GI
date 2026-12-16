@@ -59,6 +59,10 @@ class Binding:
             from addressing import BoundaryAddress
 
             self.boundary = BoundaryAddress(self.pl.ports)
+        if "C" in arm:
+            from receiver import ReceiverAddress
+
+            self.receiver = ReceiverAddress(scene)
 
     def resident(self):
         return {"boundary_bytes": self.boundary.bytes if self.boundary else 0,
