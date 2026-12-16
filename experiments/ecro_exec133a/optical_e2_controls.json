@@ -1,0 +1,21 @@
+{
+  "parent_protocol": "exec133a_v1",
+  "fixed_seed_colour_update": {
+    "basis_geometry": "B_SPH",
+    "target": "E1_COL",
+    "seed_schedule": "Historical E1_COL room, FIX and BOUNCE seeds used in both cache construction and full colour recomputation.",
+    "controls": "Three full builds. First frame uses original camera execution. Two subsequent full-build frames use E1. Three warm cache frames use E1. Camera view V0 and WL133 sample counts on every arm."
+  },
+  "source_and_material_controls": {
+    "E3_MIX": "Two fixed independent emitters at historical intensities. Verify E3_L1*0.5+E3_L2, including a dark emitter in each source-only control.",
+    "E4_TSPH2": "Existing absorptive sphere, with validation radiance (37,0,19) at the fixed emitter. Compare fresh maps, ledger and frame and require exact zeros in the map's green channel.",
+    "invalidation": ["Moved sphere", "Changed absorption", "Moved emitter", "Replacement frozen response"],
+    "S128": "Original WL130B single-arm BOUNCE maps with the saved S128 seeds, sample sizes and room-state sampling. Compare both irradiance halves and first half floor-caustic readout."
+  },
+  "numerical_comparisons": {
+    "map_order": "Multiply cached FP64 RGB per-source basis by radiance before the historical cast to FP32, mean of halves and addition of sources.",
+    "map_tolerance": "Use the frozen 1e-6 peak-relative and L1-relative bounds for FP32 map storage. Matched sampling and pre-cast FP64 avoid compounding two FP32 roundings.",
+    "frame_tolerance": "The changed FP32 map is the input to positive linear camera accumulation. Apply the same 1e-6 bounds to downstream frames. Report exact and observed values separately.",
+    "ledger_tolerance": "Apply the frozen peak-relative and L1-relative bounds to energy families, including absorbed, masked, lost, trapped and order-indexed exit energy. Retain the full 64-order budget."
+  }
+}

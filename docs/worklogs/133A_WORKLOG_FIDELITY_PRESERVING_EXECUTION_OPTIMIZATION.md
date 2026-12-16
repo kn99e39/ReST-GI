@@ -79,3 +79,17 @@ The original contractions total 1.128 G MAC per call. The restricted variants ex
 ## Stage D — Readout orchestration
 
 The WL126D throttle synchronizes Torch and Dr.Jit before and after every launch, including when its control file and duty cap are inactive. The historical per-launch ray seeds, sample counts, traversal, Dr.Jit pre-scatter evaluation and host-read barriers are retained in the candidate. The bounded change removes the outer inactive throttle barriers and binds the admitted light configuration once per readout state. The benchmark compares both single-launch and 1,024 spp readouts from qualified Stage A+B+C tables.
+
+Stage D freeze `49d89f1e`. Checks passed on E2_T0_fix and E2_T1_L119 at 16 and 1,024 spp. At 16 spp the median changed 18.77 → 18.63 ms on T0 and 19.67 → 19.56 ms on T1. At 1,024 spp it changed 1,072.28 → 1,072.46 ms on T0 and 1,129.75 → 1,120.85 ms on T1. The p05–p95 intervals overlap. In the Nsight T0 16-spp ranges, CUDA synchronization calls fell from 28 to 24, runtime API calls from 114 to 100, and GPU busy time was 1.171 → 1.174 ms for five kernels in both arms. Both traces copied 4,724,624 bytes. The modest CPU-side intervention cannot explain or remove most of the host gap. **REJECT** for insufficient critical-path utility. Cumulative functional timing uses the original readout.
+
+## Stage E1 — Smooth optical response reuse
+
+Candidate freeze `52cd1ee6`. The repeat is the call supplying an arm's Fresnel weights directly after the first response supplies the common ray directions. Reuse requires the same immutable evaluated smooth response, the same direction and normal tensor objects and mutation counters, the same interface side and no random generator. The cache lives only inside the camera call. The alternative response queries on reversed directions remain separate. The response-call counter accounts for both original call sites and actual response evaluations.
+
+All preserved path tags, coverage and truncated-energy comparisons passed on B_SPH, E1_COL and E2_MOV. B_SPH and E1_COL each dropped from 9,013,053 to 6,008,702 evaluated rows (390 → 260 calls), and the moved sphere dropped from 10,594,509 to 7,063,006. Camera-side medians changed 1,201.78 → 1,020.06 ms on B_SPH, 1,199.53 → 1,021.25 ms on E1_COL, and 1,269.64 → 1,072.66 ms on E2_MOV. The L132 WL130B lens-first witness also passed using its original camera, seed, 64 spp and FIX irradiance half. **RETAIN** for the smooth learned camera excursion.
+
+## Stage E2 — Fixed-support RGB source basis
+
+The receiver-map estimator's room proposal, entry geometry and smooth response direction are independent of RGB at fixed source support. Bounce atom compaction checks positive flux. A unit-RGB basis can contain an extra zero-contribution row for a target channel or a dark source. The smooth interaction consumes no random draw per response row, so the admitted zero weights do not shift a stochastic trajectory. The same per-channel absorption, free-space exits, sink and 64-order composition operate on the normalized sources.
+
+The cache owns pre-cast FP64 receiver maps for each source and half. It scales RGB before the historical FP32 cast, half aggregation and source sum. Fixed scheduling and source geometry are part of cache provenance. The controls in `optical_e2_controls.json` fix the colour replay, two-emitter case, zero channel with absorption, source/domain/checkpoint invalidation, and the WL130B S128 BOUNCE floor-caustic readout. The source-map float32 scale bounds both the map and its positive linear readout.
