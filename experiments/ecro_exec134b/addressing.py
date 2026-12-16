@@ -39,14 +39,16 @@ class BoundaryAddress:
                 plane_row += 1
             u_count, v_count = face.nu, face.nv
             origin, edge_u, edge_v = zero, zero, zero
-            uu, vv = zero.new_ones(()), zero.new_ones(())
+            inverse_u, inverse_v = 1.0, 1.0
             direction_sign, cap_range = 1.0, 1.0
             if face.kind in ("tri", "rect") and face.npatch == 1:
                 kind = CONSTANT_PATCH
             elif face.kind == "rect":
                 kind = RECT_GRID
                 origin, edge_u, edge_v = (face.k[k] for k in ("O", "E1", "E2"))
-                uu, vv = edge_u @ edge_u, edge_v @ edge_v
+                # Torch CUDA division by a CPU scalar uses reciprocal multiplication.
+                inverse_u = 1.0 / float(edge_u @ edge_u)
+                inverse_v = 1.0 / float(edge_v @ edge_v)
             elif face.kind == "sphere":
                 kind = SPHERICAL_BAND
                 radius = face.k["r"]
@@ -58,8 +60,9 @@ class BoundaryAddress:
             else:
                 raise ValueError(f"Unbound port parameterization: {face.kind} with {face.npatch} patches")
             ints.append((kind, base, u_count, v_count, solid == "ball"))
-            data.append(torch.cat((origin, edge_u, edge_v, parameter, uu[None], vv[None],
-                                   zero.new_tensor([radius if solid == "ball" else 1.0, direction_sign, cap_range]))))
+            inverse_radius = 1.0 / radius if solid == "ball" else 1.0
+            data.append(torch.cat((origin, edge_u, edge_v, parameter,
+                                   zero.new_tensor([inverse_u, inverse_v, inverse_radius, direction_sign, 1.0 / cap_range]))))
             index = torch.arange(face.npatch, device=dev)
             tangents.append(face.ref_tangent(zero.expand(face.npatch, -1), index))
         if len(ints) != len(ports.faces) or not ints:
@@ -76,16 +79,16 @@ class BoundaryAddress:
         ints, FP = self.metadata[safe], self.parameters[safe]
         kind, base, du, dv, ball = ints.unbind(1)
         origin, edge_u, edge_v, normal_param = FP[:, :3], FP[:, 3:6], FP[:, 6:9], FP[:, 9:12]
-        denom_u, denom_v, radius, sign, cap_range = FP[:, 12:].unbind(1)
+        inverse_u, inverse_v, inverse_radius, sign, inverse_cap_range = FP[:, 12:].unbind(1)
 
         q = position - origin
-        radial = q / radius[:, None]
+        radial = q * inverse_radius[:, None]
         curved_u = (torch.atan2(radial[:, 2], radial[:, 0]) + math.pi) / (2 * math.pi)
         y = radial[:, 1]
-        cap_v = ((1 - (sign * y).clamp(-1, 1)) / cap_range).clamp(0, 1)
+        cap_v = ((1 - (sign * y).clamp(-1, 1)) * inverse_cap_range).clamp(0, 1)
         band_v = (y.clamp(-1, 1) + 1) / 2
-        u = torch.where(kind == RECT_GRID, vdot(q, edge_u) / denom_u, curved_u)
-        v = torch.where(kind == RECT_GRID, vdot(q, edge_v) / denom_v,
+        u = torch.where(kind == RECT_GRID, vdot(q, edge_u) * inverse_u, curved_u)
+        v = torch.where(kind == RECT_GRID, vdot(q, edge_v) * inverse_v,
                         torch.where(kind == CURVED_CAP, cap_v, band_v))
         u, v = u.clamp(0, 1 - 1e-12) * du, v.clamp(0, 1 - 1e-12) * dv
         iu, iv = u.floor().long(), v.floor().long()
