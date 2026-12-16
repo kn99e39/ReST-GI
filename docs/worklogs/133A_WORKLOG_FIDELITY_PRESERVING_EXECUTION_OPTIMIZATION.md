@@ -66,3 +66,16 @@ These timing intervals include one 16 spp frame and use rotated ordering, six me
 ## Stage C — Demand-limited sender contraction
 
 The planned control reads the current CSR column set and preserves its per-row nonzero ordering and original weights. The contraction evaluates the Cartesian product of the needed spatial and angular indices, then gathers the original demanded entries. Full-output queries still use the unchanged operator, including historical diagnostics. A geometry edit creates a plan for the new coupling state. Tensor and image comparisons use the frozen 1e-6 relative scale, which is tighter than the FP32 worst-case accumulation error bound for the 1,152-term angular contraction. The stage requires measured incremental utility on each backend and reports the extra indexed angular materialization.
+
+Stage C `917bdb91` passed on all four full-spp views. Both address sets changed on the geometry edit and both newly built plans passed. Measurements are over the previous qualified A+B chain under the same coupling backend.
+
+| E2 backend | Full / evaluated / demanded coefficients per RGB channel | Previous / C ms | C speedup | Plan construction / residency |
+|---|---:|---:|---:|---:|
+| Dense | 282,240 / 102,420 / 29,160 | 2.447 / 2.300 | 1.064× | 1.665 ms / 24,090,784 B |
+| Native | 282,240 / 32,310 / 2,644 | 2.040 / 1.648 | 1.238× | 0.699 ms / 92,136 B |
+
+The original contractions total 1.128 G MAC per call. The restricted variants execute 0.506 G and 0.264 G MAC. Indexed angular subsets materialize an additional 15.7 MB and 5.0 MB respectively. Measured peak increments above the candidate's pre-call allocation were 36.8 MB and 14.4 MB. The p05–p95 intervals did not overlap on either backend. Warm-chain amortization from median differences requires about 12 calls after a dense plan build or 2 after a native plan build. **CONDITIONAL** for stable demand and sufficient runtime memory. Dense is a small marginal gain, while native preserves the existing limited native support. The readout test uses the qualified dense Stage C table. No coverage is inferred from the low consumption counts.
+
+## Stage D — Readout orchestration
+
+The WL126D throttle synchronizes Torch and Dr.Jit before and after every launch, including when its control file and duty cap are inactive. The historical per-launch ray seeds, sample counts, traversal, Dr.Jit pre-scatter evaluation and host-read barriers are retained in the candidate. The bounded change removes the outer inactive throttle barriers and binds the admitted light configuration once per readout state. The benchmark compares both single-launch and 1,024 spp readouts from qualified Stage A+B+C tables.
