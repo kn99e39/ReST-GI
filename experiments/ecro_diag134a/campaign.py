@@ -18,7 +18,8 @@ WORKLOADS = ("sphere_bounce", "sphere_fix", "prism_fix", "lens_fix", "camera")
 
 def nvidia(fields, kind):
     result = subprocess.run(["nvidia-smi", f"--query-{kind}={fields}", "--format=csv,noheader,nounits"],
-                            capture_output=True, text=True, timeout=12, check=True)
+                            capture_output=True, text=True, timeout=12, check=True,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
     return [[x.strip() for x in row] for row in csv.reader(result.stdout.splitlines()) if row]
 
 
@@ -91,7 +92,8 @@ def step(out, name, command, stream, monitoring=True):
             sleep(1)
     print(name, flush=True)
     with (out / f"{name}.log").open("w", encoding="utf-8") as log:
-        proc = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
+        proc = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
+                                creationflags=subprocess.CREATE_NO_WINDOW)
         record(stream, {"step": name, "command": command, "pid": proc.pid})
         if monitoring:
             while proc.poll() is None:
@@ -118,13 +120,18 @@ def main():
         for mode in args.modes:
             if mode in ("tier1", "complete", "sink"):
                 step(out, mode, runner + [mode, str(out / f"{mode}.json")], stream)
-            elif mode in ("trace", *WORKLOADS):
-                for name in WORKLOADS if mode == "trace" else (mode,):
+            elif mode in ("trace", *WORKLOADS) or mode.startswith("export_"):
+                exporting_only = mode.startswith("export_")
+                name_or_export = mode.removeprefix("export_")
+                for name in WORKLOADS if mode == "trace" else (name_or_export,):
+                    if name not in WORKLOADS:
+                        raise ValueError(name)
                     root = out / f"trace_{name}"
                     target = runner + ["trace", str(root.with_suffix(".json")), "--only", name]
                     command = [str(NSYS), "profile", "--trace=cuda,nvtx", "--sample=none", "--cpuctxsw=none",
                                "--cuda-memory-usage=true", "--force-overwrite=true", "--output", str(root), *target]
-                    step(out, root.name, command, stream)
+                    if not exporting_only:
+                        step(out, root.name, command, stream)
                     command = [str(NSYS), "export", "--type=sqlite", "--force-overwrite=true", "--output",
                                str(root.with_suffix(".sqlite")), str(root.with_suffix(".nsys-rep"))]
                     step(out, f"export_{name}", command, stream, monitoring=False)
