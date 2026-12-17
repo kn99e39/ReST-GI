@@ -14,6 +14,8 @@ FNTO separates **intrinsic optical-domain transport K** from **editable free-spa
 
 ## 2. Physical transport ownership
 
+**CoFLO integration direction (owner decision, 2026-12-18).** WL130B is the current CoFLO development baseline. Scene-level integration composes local learned responses through geometry-dependent coupling and retains response-specific transport representations, including optical atoms and functional opaque ports. WL132 is a historical integration candidate and a source of compatible scene infrastructure. The [WL137 contract](plans/WL137_COFLO_INTEGRATION.md) specifies the experimental implementation. Any adoption requires separate qualification.
+
 An optical domain is a connected material/medium region or a local surface interface. Authoring objects and optical domains are different partitions.
 
 - **K** maps spatially and directionally varying boundary incidence to outgoing response at the first exit into free space. It owns local surface response, transport inside the medium, internal scattering and transmission.

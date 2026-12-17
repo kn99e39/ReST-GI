@@ -1,0 +1,14 @@
+{
+  "baseline": "Original WL137 development checkpoint and D01 renders completed before amendment. No additional learned training is part of these measurements.",
+  "case": "D01 smooth sphere, first floor hit of the original LearnK FIX stream. Sum disjoint R, TT, TRT and TRkT. Fine bridge with matched Lambert reflectance.",
+  "raw_splits": {"fit": 1371101, "test_a": 1371103, "test_b": 1371107},
+  "atoms_per_split": 2097152,
+  "outgoing": "Original WL126D 3x3 spatial and 7x7 outgoing angular hat space; angle-constant Lambert targets use the same outgoing contraction. Unconstrained LS and NNLS are fit on independent sample stream A.",
+  "incident": "Original 7x7 spatial x 3x3 angular moments. Decode spatial moments by exact tensor Gram and mass lumping. Report same-input Lambert action, and its difference from output-only NNLS.",
+  "refinement": "One conditional spatial refinement only, 5x5 outgoing tensor hats with unchanged 7x7 angle, chart, patches, receiver paths and incident space. Trigger when held 3x3 signed or positive capacity L2 exceeds 0.05 and twice the independent split mean-noise norm. The 0.05 screen is strictly for this new same-path capacity diagnostic. Test the refinement on the same split protocol, with no fitting of weights.",
+  "roi": "Fit-only radiance >= 10 percent of peak, dilate six 7.8125 mm native cells; camera ROI comes from its primary floor queries. Score shape, peak, centroid, extent, boundary and interior, linear HDR.",
+  "flight": "Same receiver geometry and ray identities for fine bridge and functional outputs. Native kappa=8 and two diagnostic dense relation banks kappa=64 with independent seeds. Match sources to the floor and quantify fine-field bank disagreement separately from representation effect.",
+  "direction": "One chart point, two incident beams in the same original angular bin, equal flux. Compare native bin collision and the exact 3x3 within-bin moment response to a direction-selective positive Gaussian response; the witness is synthetic and does not qualify scene-wide glossy response.",
+  "camera": "Original D01 V0, 128x128, 16 primary samples only. Isolated FIX floor term, not full image.",
+  "memory": "Allocated and reserved CUDA and process working set, explicit input/output state payloads, optical buffer peak and coupling tensor bytes. Prior 600-step fit provides bounded training peak with its original configuration."
+}

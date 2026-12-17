@@ -4,6 +4,10 @@
 
 ## Current frontier
 
+### CoFLO scene-level integration
+
+WL137 implements the owner's WL130B-centered CoFLO direction. It preserves the independent geometry and partition tracks. Amendment 1 requires capacity and memory qualification of the actual functional port before any substantial affected training. The [integration contract](plans/WL137_COFLO_INTEGRATION.md) defines the experimental path.
+
 ### Functional receiver fidelity (owner direction, 2026-12-17)
 
 The representation track returns to fidelity qualification after WL135B. GPU execution optimization is paused. The WL133–WL135B candidates and their integration limits are preserved for later resumption. The parallel Local-space Patch Partitioning work retains its own scope. WL136 evaluates the D01 smooth-sphere receiver information chain with fixed charts, relation and learned checkpoints. Future representation or training changes require a separate owner decision. [WL136 worklog](worklogs/136_WORKLOG_FUNCTIONAL_RECEIVER_FIDELITY.md) · [Reviewer package](../evaluation/136/index.html)

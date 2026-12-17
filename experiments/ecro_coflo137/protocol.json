@@ -1,0 +1,25 @@
+{
+  "scope": "First WL137 implementation and matched WL130B comparison",
+  "historical_baseline": "Reuse original WL130B R0 and R4a archives, locked masks and bootstrap estimator. Compute new candidate only.",
+  "develop": "50-step analytic smoke, 600-step first trained checkpoint and D01 execution diagnostics at run137 defaults.",
+  "opaque_checkpoint_sha256": "d8ab2fa68d5914e34f757f2b4b6c17130ddf435e3b9c2bef4e9d699ad1f3f36b",
+  "training": {
+    "steps": 600,
+    "seed": 13701,
+    "operator": "WL126D full-angular FF"
+  },
+  "historical": {
+    "cases": [
+      "S128",
+      "S129",
+      "L132",
+      "L155"
+    ],
+    "atoms_per_half": 1048576,
+    "camera_spp_per_half": 16,
+    "seeds": "WL130B seed key offset 300",
+    "criteria": "Original ADEQUATE/INADEQUATE/INCONCLUSIVE rule, with independent halves, same classes and masks.",
+    "sphere": "Learned ODO BOUNCE at first opaque camera hit.",
+    "lens": "Learned FIX with lens-first camera path and disjoint room-first extra opaque response."
+  }
+}
