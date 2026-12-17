@@ -11,6 +11,7 @@ from dataclasses import dataclass
 import torch
 
 from measure_camera import CA, O
+from replay import ResidentQueue
 
 RS = O.RS
 EVENT_TILE = 32 * RS.BLOCK
@@ -134,8 +135,6 @@ def run(pl, arms, origin, direction, order_limit, stop, mode, metrics):
         reverse = reverse_entry
     replay = replay_torch
     if mode == "G":
-        from replay import ResidentQueue
-
         replay = ResidentQueue(events, ends)
     outputs, truncated = {}, {}
     for key, response in arms.items():

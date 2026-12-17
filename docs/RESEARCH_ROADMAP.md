@@ -501,3 +501,13 @@ times. S128 and L132 preserve both historical 64-spp halves bitwise with their o
 visible alongside real native traversal and learned response work. The complete-frame results remain above the 10–20 ms objective.
 Integrated CoFLO deployment, larger layout sets and broader geometry coverage remain open. The changes are experiment-local execution candidates.
 [WL134C worklog](worklogs/134C_WORKLOG_GEOMETRY_GENERAL_CAMERA_SIDE_EXECUTION_OPTIMIZATION.md).
+
+### WL135 GPU-native optical execution compilation
+
+A per-chunk optical event tape and compiled throughput queue preserve the frozen learned response and admitted paths. On B_SPH
+at 512 × 512, equal uniform 1 spp changed camera median from 353.2 to 245.7 ms and full-frame median from 560.7 to 453.1 ms.
+The historical mix gave 1,027.3 to 839.3 ms for the camera and 2,974.1 to 2,781.7 ms full. The tape and batched response
+account for most of the reduction. Absorptive prism, moved sphere and the original lens witness qualify the tested geometry
+interface. The WL132 D01 optical smoke preserves its event outputs on a physical surrounding carrier. The trained integrated
+D3 path, fully device-native geometry scheduling and real-time complete frames remain open. Architecture verdict is partially
+supported for the experimental execution scope. [WL135 worklog](worklogs/135_WORKLOG_GPU_NATIVE_OPTICAL_EXECUTION_COMPILATION.md).
