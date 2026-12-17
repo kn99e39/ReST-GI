@@ -11,12 +11,16 @@ import torch
 
 from control import C, CA, O, Resident, clock, frame, match
 from device_schedule import program
-from bench import settings
+from measure import P as WL135
 from baseline import archived_maps, make_frame
 
 PROTOCOL = Path(__file__).with_name("protocol.json")
 P = json.loads(PROTOCOL.read_text(encoding="utf-8"))
 ARMS = ("G", "S")
+
+
+def settings(resident, view, budget):
+    return {**resident.context[view][2], **WL135["baseline_budgets"][budget]}
 
 
 def paired(resident, fixture, view, budget, out, complete):
