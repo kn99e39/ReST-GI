@@ -1,0 +1,12 @@
+{
+  "batch": "WL135A",
+  "base_revision": "e7f2a94d",
+  "arms": {"G": "retained WL135 event tape and queue", "S": "G with compiled smooth count, count scan and ordered event emission"},
+  "scope": "Same original learned response, depth, path and output requirements. No forward composition changes. Per-query sample-, order- and geometry-indexed state. No cross-camera tape reuse.",
+  "primary": [["B_SPH", "V0", "uniform_1", true], ["B_SPH", "V0", "uniform_4", true], ["B_SPH", "V0", "historical", true]],
+  "held": [["A_PRISM", "V0", "uniform_4", true], ["A_PRISM", "V0", "historical", true], ["E4_TSPH2", "V0", "uniform_4", true], ["E2_MOV", "V1", "uniform_4", true], ["E2_MOV", "V0", "historical", true], ["B_RSPH", "V0", "uniform_4", false]],
+  "timing": "WL135 budget and seed protocol. One warmup each; four synchronized sessions rotated G/S then S/G at each boundary. Fresh candidate first frame separate. Compare uninstrumented timing only. Nsight CUDA/NVTX selected 1, 4 and historical B_SPH poses separately.",
+  "poses": "B_SPH V0,V1,V0,V1 uniform 4 with resident maps and response checkpoint. Actual E2_MOV rebinds current placement and archive using the same learned state. Forward rebuild excluded and previous costs identified.",
+  "numerics": "Compare discrete entry, sample identity, order, faces and TIR on compact probes. Report full-image WL135 replay envelope and all continuous differences. FP64 reorder differences are evaluated in final review. Preserve exact semantics and original depth. S128 and L132 original WL130B 64 spp per half preserve published rules and reference ROIs.",
+  "capacity": "Use exact admitted event sizes and checked int32 rank/offset indexing. Current class/descriptor requirements are explicit. Capacity rejection falls back to retained G, and any mismatch between deterministic geometry passes must fail rather than omit contributions. Rough uses original execution without the smooth scheduler."
+}
