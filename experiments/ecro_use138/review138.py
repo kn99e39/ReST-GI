@@ -29,7 +29,7 @@ def montage(cases, name):
     import numpy as np
     from PIL import Image, ImageDraw, ImageFont
 
-    size, gap, head, label = 512, 18, 58, 170
+    size, gap, head, label = 512, 18, 58, 225
     preview = Image.new("RGB", (label + len(cases) * (size+gap), head + 2 * (size+gap)), "white")
     d = ImageDraw.Draw(preview)
     font = ImageFont.truetype("segoeui.ttf", 31)
@@ -39,7 +39,9 @@ def montage(cases, name):
         x = label+i*(size+gap)
         d.text((x+size//2, head//2), title, fill="#153745", font=font, anchor="mm")
         with np.load(RAW / f"{file}.npz") as z:
-            frames = (z["native"][..., 3, :], z["reference"][..., int(z["room"]), :])
+            direct_emitter = z["reference"][..., int(z["emit"]), :]
+            frames = (z["native"][..., 3, :] + direct_emitter,
+                      z["reference"][..., int(z["room"]), :] + direct_emitter)
         for j, v in enumerate(frames):
             assert v.shape == (size, size, 3)
             s = np.maximum(v, 0) / .4
@@ -103,11 +105,11 @@ def build():
                          f'{v["ref_split_mean_noise"]:.3f}', f'{r["native_indirect_share"]:.1%}'))
         return table(("Case", "spp/half", "Energy/MIS", "Corrected L2", "Ref. noise", "Original indirect share"), rows)
 
-    page1 = section(HEADS[1], rendered_image("lights", "Actual 512 × 512 physical-room renders. Fixed tone and exposure. The original and independently sampled tagged MIS exclude the direct camera-to-light term.")
+    page1 = section(HEADS[1], rendered_image("lights", "Actual 512 × 512 physical-room renders. Both rows include the same saved primary-emitter layer for display. The numerical comparisons retain the room-only estimand.")
                     + stats(first)
                     + "<p>All fixtures share total emitted RGB power and the original room. The two rectangles differ in extent, and the last rotates the large rectangle by 30°. "
                     "The area result qualifies the existing physical source sampler on these cases. It gives no learned emitter claim.</p>")
-    page2 = section(HEADS[2], rendered_image("materials", "Diffuse, GGX rough floor, GGX near-delta floor, and ideal mirror. The original checkerboard wall supplies recognizable reflected spatial structure.")
+    page2 = section(HEADS[2], rendered_image("materials", "Diffuse, GGX rough floor, GGX near-delta floor, and ideal mirror. Both rows include the same primary-emitter layer. Reflected emitter transport remains part of the room calculation.")
                     + stats(second)
                     + "<p>The original walker samples direct light only at non-delta vertices and discards emitter-hit radiance in its room term. "
                     "Tagged MIS includes a light reached after an ideal reflection. This explains the missing reflected source region. "

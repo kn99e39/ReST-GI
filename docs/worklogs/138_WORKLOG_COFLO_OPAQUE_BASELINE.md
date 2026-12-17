@@ -58,3 +58,7 @@ Representative physical native timing at 512² is about 0.14–0.15 s for warm 1
 ## Reproduction and review
 
 Run `python experiments/ecro_mch130/opaque130.py results/coflo138/primary/stock_floor.json`. For E2P call its `regression` with `group_name="E2P", arms=("FF",)`. Run `opaque_views.py` and again with `--precision-repeat`, then `stock_light_scale.py` in [the evidence harness](../../experiments/ecro_use138/). Sources and frozen checkpoints are read only. Raw data is under `results/coflo138/primary`. The [review HTML](../../evaluation/138/index.html) and [PDF](../../evaluation/138/index.pdf) show the physical views and separate learned measurements.
+
+## Review image correction — directly visible emitters
+
+WL130A's complete frame already added primary emitter radiance separately from its room walk. WL130B inherited the camera handling and excluded direct emitter visibility from its matched loss families. The first WL138 room-only montages omitted the camera-visible emitter term, making the finite lights look black. Both displayed rows now add the same saved tagged MIS primary-emitter layer. The quantitative comparisons still use the room-only estimand. This display composition does not add reflected emitter radiance to the native room term, so the measured ideal-mirror discrepancy remains visible. The saved native and reference transport arrays require no rerender.
