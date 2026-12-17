@@ -511,3 +511,13 @@ account for most of the reduction. Absorptive prism, moved sphere and the origin
 interface. The WL132 D01 optical smoke preserves its event outputs on a physical surrounding carrier. The trained integrated
 D3 path, fully device-native geometry scheduling and real-time complete frames remain open. Architecture verdict is partially
 supported for the experimental execution scope. [WL135 worklog](worklogs/135_WORKLOG_GPU_NATIVE_OPTICAL_EXECUTION_COMPILATION.md).
+
+### WL135A device-resident optical scheduling
+
+The smooth camera scheduler now runs the existing boundary query and optical continuation state across multiple orders on
+the device. With equal uniform 1 spp on B_SPH, the fixed G-to-S comparison changes the camera from 249.0 to 136.0 ms and
+the full frame from 478.1 to 361.9 ms. The same schedule preserves prism, absorptive and moved states and the historical L132
+witness. The WL132 optical interface passes a real physical-carrier control. Device event scheduling removes per-order host
+control within the first optical excursion. Exterior continuation, the native room, materialization and rough execution remain
+outside this compiled scope. The full-frame target and deployment remain open. The experiment-local candidate is partially
+supported. [WL135A worklog](worklogs/135A_WORKLOG_DEVICE_RESIDENT_OPTICAL_SCHEDULING.md).

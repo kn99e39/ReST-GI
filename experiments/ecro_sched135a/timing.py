@@ -11,7 +11,7 @@ import torch
 
 from control import C, CA, O, Resident, clock, frame, match
 from device_schedule import program
-from measure import P as WL135
+from measure import P as WL135, W
 from baseline import archived_maps, make_frame
 
 PROTOCOL = Path(__file__).with_name("protocol.json")
@@ -51,7 +51,8 @@ def paired(resident, fixture, view, budget, out, complete):
 
 def benchmark(out, mode):
     out.mkdir(exist_ok=True, parents=True)
-    record = {"revision": C.git_head(), "protocol_sha256": C.sha_file(PROTOCOL), "cases": {}}
+    record = {"revision": C.git_head(), "protocol_sha256": C.sha_file(PROTOCOL), "cases": {},
+              "environment": C.env_record({"mitsuba": W.mi.__version__, "drjit": W.dr.__version__})}
     for fixture, view, budget, full in P[mode]:
         resident, setup = clock(lambda: Resident(fixture, [view]))
         if mode == "primary" and "cold" not in record:
