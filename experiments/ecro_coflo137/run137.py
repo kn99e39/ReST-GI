@@ -180,7 +180,7 @@ def scene(args):
             b = images["lambert_" + tag]
             den = np.linalg.norm(b)
             errors[k] = float(np.linalg.norm(a - b) / den) if den else None
-    prefix = args.fixture + ("_moved" if args.moved else "") + ("_rgb" if args.rgb else "")
+    prefix = args.artifact or (args.fixture + ("_moved" if args.moved else "") + ("_rgb" if args.rgb else ""))
     np.savez_compressed(OUT / f"{prefix}.npz", **images)
     configuration = {k: v for k, v in vars(args).items() if k != "run"}
     report = dict(config=configuration, scene=dev.be.revision(), weights_sha256=weight_hash, seconds=timings,
@@ -203,10 +203,18 @@ def main():
     sc.add_argument("fixture", choices=("SPH", "NONE"))
     sc.add_argument("--moved", action="store_true")
     sc.add_argument("--rgb", action="store_true")
+    sc.add_argument("--artifact", type=artifact_name,
+                    help="Use a distinct output name for an alternate presentation render.")
     for name, default in (("kappa", 8), ("source-spp", 128), ("atoms", 65536), ("spp", 8), ("res", 64), ("seed", 13703)):
         sc.add_argument(f"--{name}", type=int, default=default)
     args = parser.parse_args()
     args.run(args)
+
+
+def artifact_name(value):
+    if not value or not value.replace("_", "").isalnum():
+        raise argparse.ArgumentTypeError("Use letters, digits and underscores for the artifact name")
+    return value
 
 
 if __name__ == "__main__":

@@ -80,3 +80,9 @@ The [experiment sources](../../experiments/ecro_coflo137/) contain `run137.py tr
 The WL137 forward response does not instantiate or evaluate `model86`. The original experimental scene and historical stack modules still import it transitively, so this prototype is not independently importable in an environment without those legacy Python modules. The [original brief](../plans/wl137/BRIEF.md) and [Amendment 1](../plans/wl137/AMENDMENT1.md) preserve the owner instructions.
 
 Measured environment was Windows build 26300, RTX 5080, Python 3.11.9, PyTorch 2.8.0+cu128, CUDA 12.8, Mitsuba 3.5.1, Dr.Jit 0.4.6, NumPy 1.26.4 and SciPy 1.17.1.
+
+## Reviewer package update — native 512 × 512 panels
+
+At the owner's request, the opening mixed-room comparison was rerendered at 512 × 512 for every panel. Camera sampling remains 8 spp with 65,536 atoms per optical source. The render uses the same frozen checkpoint, path components, tone transform and scene settings. The original D01 quantitative files, capacity evidence and WL130B comparison retain their original sampling budgets. The [native-resolution montage](../../evaluation/137/composition.png) puts one rendered pixel into one PNG pixel within each panel.
+
+Reproduce with `python experiments/ecro_coflo137/run137.py scene SPH --res 512 --spp 8 --artifact SPH_512`, then run the same review and print commands. The presentation-only render stores its raw arrays in `results/coflo137/primary/SPH_512.npz` and its provenance in [SPH_512.json](../../evaluation/137/SPH_512.json).

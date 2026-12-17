@@ -9,6 +9,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "results/coflo137/primary"
@@ -37,6 +38,32 @@ def save(fig, name):
     plt.close(fig)
 
 
+def composition():
+    names = (("O_room", "Direct diffuse"), ("OOO_room", "O → O → O"),
+             ("ODO_room", "O → D → O"), ("DO_room", "D → O"),
+             ("DOO_room", "D → O → O"), ("O_camera_D_T0", "Camera transmission"))
+    preview = read("SPH_512")["config"]
+    size = preview["res"]
+    if size != 512 or preview["spp"] != 8:
+        raise ValueError("The review requires the native 512 × 512, 8 spp comparison")
+    gap, heading = 20, 65
+    grid = Image.new("RGB", (size * len(names) + gap * (len(names) + 1), 2 * size + heading + 2 * gap), "white")
+    draw = ImageDraw.Draw(grid)
+    font = ImageFont.truetype("segoeui.ttf", 35)
+    with np.load(RAW / "SPH_512.npz") as z:
+        for i, (name, title) in enumerate(names):
+            x = gap + i * (size + gap)
+            draw.text((x + size / 2, (heading + gap) / 2), title, fill="#163645", font=font, anchor="mm")
+            for row, arm in enumerate(("learned", "lambert")):
+                signal = z[f"{arm}_{name}"]
+                if signal.shape != (size, size, 3) or not np.isfinite(signal).all():
+                    raise ValueError(f"Invalid native RGB field: {arm}_{name} {signal.shape}")
+                tone = np.maximum(signal / (1 + signal), 0)**(1/2.2)
+                pixels = np.rint(np.clip(tone, 0., 1.) * 255).astype(np.uint8)
+                grid.paste(Image.fromarray(pixels), (x, heading + row * (size + gap)))
+    grid.save(OUT / "composition.png")
+
+
 def images():
     cap = dict(np.load(RAW / "capacity_fields.npz"))
     yy, xx = np.nonzero(cap["roi"])
@@ -61,18 +88,7 @@ def images():
             ax[j, i].axis("off")
         ax[0, i].set_title(title, fontsize=9)
     save(plot, "capacity")
-    tone = lambda x: np.maximum(x / (1 + x), 0)**(1/2.2)
-    with np.load(RAW / "SPH.npz") as z:
-        plot, ax = plt.subplots(2, 6, figsize=(12, 4.3))
-        for i, (name, title) in enumerate((("O_room", "Direct diffuse"), ("OOO_room", "O → O → O"),
-                                          ("ODO_room", "O → D → O"), ("DO_room", "D → O"),
-                                          ("DOO_room", "D → O → O"), ("O_camera_D_T0", "Camera transmission"))):
-            for j, arm in enumerate(("learned", "lambert")):
-                signal = z[f"{arm}_{name}"]
-                ax[j, i].imshow(tone(signal))
-                ax[j, i].axis("off")
-            ax[0, i].set_title(title, fontsize=9)
-        save(plot, "composition")
+    composition()
     sys.path.insert(0, str(ROOT / "experiments/ecro_hist130b"))
     import analyze130b as hist
     plot, ax = plt.subplots(4, 4, figsize=(11.7, 6.2))
@@ -103,7 +119,7 @@ def build():
     OUT.mkdir(parents=True, exist_ok=True)
     images()
     cap, tr, hist, checks, flight = [read(k) for k in ("capacity", "training", "historical", "checks", "flight_reference")]
-    files = ("capacity", "training", "historical", "checks", "flight_reference", "SPH", "NONE", "SPH_moved", "SPH_rgb")
+    files = ("capacity", "training", "historical", "checks", "flight_reference", "SPH", "NONE", "SPH_moved", "SPH_rgb", "SPH_512")
     for k in files:
         shutil.copyfile(RAW / f"{k}.json", OUT / f"{k}.json")
     surface = cap["surface"]
@@ -116,8 +132,8 @@ def build():
     pages.append(section("WL137 · CoFLO scene integration",
                          f"<p class='lead'>The WL130B optical chain now composes with a shared learned functional opaque response. "
                          f"The positive 3×3 output oracle retains {base:.1%} floor ROI error at a {cap['reference_noise']:.1%} reference noise estimate.</p>"
-                         + fig("composition", "Mixed D01, 64² at 8 spp. Learned response above, same-state positive Lambert control below. Each column shows a named component at fixed exposure.")
-                         + "<p>O denotes an opaque response and D a dielectric excursion. These are finite-order paths. Checkpoint training and the four D01 runs preceded Amendment 1. Oracle capacity and matched historical comparisons followed the amendment.</p>"))
+                         + fig("composition", "Mixed D01 at native 512 × 512 and 8 camera spp per panel. Learned response above, same-state positive Lambert control below. All panels use fixed exposure. <a href='composition.png'>Open the native-resolution comparison</a>.")
+                         + "<p>O denotes an opaque response and D a dielectric excursion. These are finite-order paths. The 512 × 512 rerender is for presentation. The quantitative D01 comparisons retain their original budget.</p>"))
     pages.append(section("Functional capacity before learning",
                          fig("capacity", "Same-hit first floor FIX contribution. Top shows linear HDR, bottom shows signed residual relative to the fine bridge. Teal marks patch edges. No display smoothing.")
                          + table(("Control", "HDR floor L2", "Camera L2", "Energy", "Peak", "Shape overlap", "Interior / boundary L2"),
