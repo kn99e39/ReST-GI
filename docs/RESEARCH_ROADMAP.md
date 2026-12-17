@@ -537,3 +537,13 @@ witness. The WL132 optical interface passes a real physical-carrier control. Dev
 control within the first optical excursion. Exterior continuation, the native room, materialization and rough execution remain
 outside this compiled scope. The full-frame target and deployment remain open. The experiment-local candidate is partially
 supported. [WL135A worklog](worklogs/135A_WORKLOG_DEVICE_RESIDENT_OPTICAL_SCHEDULING.md).
+
+### WL135B GPU-resident continuation and frame composition
+
+The scoped recorded Dr.Jit exterior loop and FP64 CUDA composition preserve the standalone family-resolved frame. At B_SPH
+512 × 512, uniform 1 spp full validation changes from 402.7 to 211.5 ms and the historical mixed budget from 2,683.6 to
+2,370.6 ms. The resident output preserves the same component arrays while omitting their ordinary host materialization.
+The OptiX boundary still uses owned host staging. The trained WL132 D01 D3 comparison preserves all 205 component arrays
+and the XRI record bitwise. Earlier optical scheduling supplies most of the integrated latency gain. Its per-vertex functional
+continuation remains outside the standalone exterior compiler. Native Room and production throughput remain open.
+[WL135B worklog](worklogs/135B_WORKLOG_GPU_RESIDENT_CONTINUATION_AND_FRAME_COMPOSITION.md).
