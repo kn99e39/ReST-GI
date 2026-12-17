@@ -1,5 +1,7 @@
 # CoFLO — Current Architecture
 
+**Binding living-document rule (owner decision):** Central documents are not journals, changelogs, or historical records. They must contain only the currently used framework, currently valid contracts, and active requirements or explicitly unresolved current capabilities. Replace or remove superseded content immediately; never append historical batch summaries, obsolete architectures, rejected candidates, past authorisations, or experimental results as a running record. Preserve those exclusively in append-only worklogs and their referenced frozen evidence. Historical existence does not establish current adoption or implementation authority.
+
 Current owner decision: 2026-12-18. This is the sole canonical architecture document. It describes the current development baseline and binding contracts, not a catalog of experiments.
 
 ## Development baseline

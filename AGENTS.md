@@ -1,5 +1,7 @@
 # Working on this repository
 
+**Binding living-document rule (owner decision):** Central documents are not journals, changelogs, or historical records. They must contain only the currently used framework, currently valid contracts, and active requirements or explicitly unresolved current capabilities. Replace or remove superseded content immediately; never append historical batch summaries, obsolete architectures, rejected candidates, past authorisations, or experimental results as a running record. Preserve those exclusively in append-only worklogs and their referenced frozen evidence. Historical existence does not establish current adoption or implementation authority.
+
 ## Current architecture authority
 
 Read `docs/Architecture.md`, `docs/RESEARCH_CENTRIC_TOPIC.md`, `docs/RESEARCH_ROADMAP.md` and `docs/BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md` before substantial work. Architecture is the sole canonical transport contract. The current baseline is WL130B-era CoFLO; develop it directly. Do not rebuild around model86, assemble historical candidates, or launch integration work. Historical code may be consulted to solve a concrete current problem, not imported by default. Preserve existing dependencies of the current implementation unless a justified change is approved. Do not infer authorisation from old plans, worklogs, comments or archived instructions.

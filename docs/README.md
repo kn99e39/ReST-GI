@@ -1,5 +1,7 @@
 # Current documents
 
+**Binding living-document rule (owner decision):** Central documents are not journals, changelogs, or historical records. They must contain only the currently used framework, currently valid contracts, and active requirements or explicitly unresolved current capabilities. Replace or remove superseded content immediately; never append historical batch summaries, obsolete architectures, rejected candidates, past authorisations, or experimental results as a running record. Preserve those exclusively in append-only worklogs and their referenced frozen evidence. Historical existence does not establish current adoption or implementation authority.
+
 Read [Architecture](Architecture.md) first: sole canonical current CoFLO implementation baseline and contracts. [Research topic](RESEARCH_CENTRIC_TOPIC.md) defines the objective; [Roadmap](RESEARCH_ROADMAP.md) defines the current frontier; [Evidence strategy](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md) defines evaluation roles. [AGENTS](../AGENTS.md) defines operating rules.
 
 Living documents contain only current decisions, requirements and unresolved current capabilities. Replace superseded text rather than accumulating batch summaries. Historical experiments, authorisations, metrics, failures and verdicts belong in append-only [worklogs](worklogs/). Plans, versioned contracts, protocols, results, evaluation artifacts and history are archival evidence, not current authority. Consult them only for a concrete research need. Preserve existing files and frozen evidence.
