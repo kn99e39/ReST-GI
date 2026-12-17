@@ -33,7 +33,7 @@ def witnesses(root, arm, wl):
     (images0, parts0), time0 = clock(lambda: frame("O_CAM0"))
     (images, parts), time1 = clock(lambda: frame(arm))
     refs["O_CAM0"], refs[arm] = images0, images
-    result = {"revision": C.git_head(), "checkpoint": hashes, "map_sha256": C.sha_file(source), "spp_per_half": H.CM.SPP_CAM,
+    result = {"revision": C.git_head(), "runner_sha256": C.sha_file(Path(__file__)), "checkpoint": hashes, "map_sha256": C.sha_file(source), "spp_per_half": H.CM.SPP_CAM,
               "roi_pixels": int(roi.sum()), "ms": {"O_CAM0": time0, arm: time1},
               "baseline_archived_halves": [compare([x], y, fp64=True) for x, y in zip(refs["R4a"], images0)],
               "candidate_halves": [compare([x], y, fp64=True) for x, y in zip(images0, images)],
@@ -50,7 +50,7 @@ def witnesses(root, arm, wl):
 def changing(root, arm):
     resident, setup = clock(lambda: Resident("B_SPH", ["V0", "V1"]))
     seq = ("V0", "V1", "V0", "V1")
-    report = {"fixture": resident.identity, "setup": setup, "sequence": seq, "cases": {}}
+    report = {"runner_sha256": C.sha_file(Path(__file__)), "fixture": resident.identity, "setup": setup, "sequence": seq, "cases": {}}
     for full in (False, True):
         key = "complete" if full else "camera"
         results, times = {}, {}
@@ -70,21 +70,25 @@ def changing(root, arm):
 
 
 def dynamic(root, arm):
-    pr, scene, nets, hashes = scene_state("E2_MOV")
+    _, _, nets, hashes = scene_state("B_SPH")
     archived, map_sha = archived_maps("E2_MOV")
+    (pr, scene), geometry_bind = clock(lambda: O.scene("E2_MOV"))
     maps, build = clock(lambda: direct_maps(pr, scene, nets, scene.name))
     current, ledger = maps
-    ctx, irradiance, cfg = make_frame(scene, current, "V0")
-    response = O.RS.LearnK(scene.pl.dom, nets[O.SEED])
+    def bind_frame():
+        return make_frame(scene, current, "V0"), O.RS.LearnK(scene.pl.dom, nets[O.SEED])
+
+    ((ctx, irradiance, cfg), response), frame_bind = clock(bind_frame)
     frames, timing = {}, {}
     for name in ("O_CAM0", arm):
         with route(name):
             frames[name], timing[name] = clock(lambda: WA.frame(scene, ctx, "V0", cfg, SEED, response, irradiance, True))
-    report = {"revision": C.git_head(), "checkpoint": hashes, "archived_map_sha": map_sha,
-              "maps_bitwise": {k: torch.equal(archived[k], current[k]) for k in archived}, "maps_ms": build, "ledger": ledger,
-              "frame": timing, "total_geometry_update_ms": {a: build["wall_ms"] + v["wall_ms"] for a, v in timing.items()},
+    report = {"revision": C.git_head(), "runner_sha256": C.sha_file(Path(__file__)), "checkpoint": hashes, "archived_map_sha": map_sha,
+              "maps_bitwise": {key: torch.equal(archived[key], value) for key, value in current.items()}, "maps_ms": build, "geometry_bind": geometry_bind,
+              "frame_bind": frame_bind, "ledger": ledger,
+              "frame": timing, "total_geometry_update_ms": {a: geometry_bind["wall_ms"] + build["wall_ms"] + frame_bind["wall_ms"] + v["wall_ms"] for a, v in timing.items()},
               "paired_frame": match([frames["O_CAM0"]], frames[arm]),
-              "boundary": "One actual common original-budget map reconstruction followed by one synchronized frame per arm."
+              "boundary": "Resident original checkpoint. Actual moved geometry binding, common original-budget map reconstruction, frame-state binding and one synchronized frame per arm."
               }
     C.jdump(report, root / "moved_update.json")
     print("actual moved update", report["total_geometry_update_ms"], report["maps_bitwise"], flush=True)

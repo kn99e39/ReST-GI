@@ -490,3 +490,14 @@ Do not treat historical failures of the earlier intrinsic-K line as observed def
 Replace the current frontier when a user direction decision changes it. **Do not record individual Worklog batches here** — no authorisations, results, verdicts, amendment histories or per-batch evidence lists. Those live only in [docs/worklogs/](worklogs/) and the batch's own protocol and plan. A newly proposed mechanism needs its own explicit decision.
 
 The former batch program, resolved baseline prerequisites and chronological decision record are preserved in the [source archive](history/living_document_cleanup_2026-10-29/README.md).
+
+
+### WL134C geometry-general camera execution
+
+In the original CoFLO camera path, one ordered live-lane selection per optical order and one compiled receiver bin calculation preserve the
+admitted optical workload. For B_SPH V0 at 512 × 512, BD reduced the resident complete frame from 2.430 to 2.345 s at 1 optical spp and
+from 3.139 to 3.011 s at 32 optical spp. The native room and room-first budgets were held fixed. The rough control showed comparable elapsed
+times. S128 and L132 preserve both historical 64-spp halves bitwise with their original physical verdicts. Host dispatch and interop remain
+visible alongside real native traversal and learned response work. The complete-frame results remain above the 10–20 ms objective.
+Integrated CoFLO deployment, larger layout sets and broader geometry coverage remain open. The changes are experiment-local execution candidates.
+[WL134C worklog](worklogs/134C_WORKLOG_GEOMETRY_GENERAL_CAMERA_SIDE_EXECUTION_OPTIMIZATION.md).

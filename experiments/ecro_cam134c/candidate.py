@@ -27,7 +27,9 @@ def replacement(fn, changes, **overrides):
         source = source.replace(old, new)
     space = {**fn.__globals__, **overrides}
     exec(compile(source, f"<WL134C {fn.__name__}>", "exec"), space)
-    return space[fn.__name__]
+    variant = space[fn.__name__]
+    variant.__wl134c_source__ = source.splitlines()
+    return variant
 
 
 def rows(mask):
@@ -129,3 +131,26 @@ def annotate(stages):
     stages.add(staged_rays, "packed_handoff_input", {})
     stages.add(staged_output, "packed_handoff_output", {})
     stages.add(compiled_address, "compiled_receiver_address", {})
+
+    def generated(fn, identity, start, boundaries):
+        source = fn.__wl134c_source__
+        site = f"candidate.py-{identity}"
+        markers = {1: (start, source[0])}
+        for prefix, group in boundaries:
+            line = next(i for i, txt in enumerate(source, 1) if txt.lstrip().startswith(prefix))
+            markers[line] = (group, source[line - 1].strip())
+        stages.lookup[fn.__code__] = (site, start, 1, markers)
+        stages.inventory[site] = {n: {"phase": g, "statement": s} for n, (g, s) in markers.items()}
+
+    generated(CHAIN, "indexed-smooth-chain", "camera_chain", (
+        ("live = imp.max", "camera_active_mask"), ("selected = rows(live)", "camera_index_list"),
+        ("Pc, D, sid, plen, imp = (x.index_select", "camera_compaction"),
+        ("t2, f2 = dom.leave", "camera_interior_flight"), ("ok = torch.isfinite", "camera_valid_mask"),
+        ("att = torch.exp", "camera_attenuation"), ("w_rf, _, w_tr", "camera_boundary_response"),
+        ("ex.add(P2", "camera_exit_materialization")))
+    generated(CAMERA, "indexed-camera-half", "camera_half", (
+        ("cls, face, u, v, p, lidx =", "camera_first_hit"), ("selected = rows(cls", "camera_initial_index"),
+        ("ex, tr, cl = smooth_chain", "camera_chain"), ("torch.cuda.synchronize()", "camera_chain_barrier"),
+        ("P, w, tag, sid, plen, thr = ex.cat()", "camera_exit_materialization"),
+        ("Le, Ln, opt, dg = continuation", "camera_continuation"), ("px = pixd[sid]", "camera_receiver_accumulation"),
+        ("out = {'emit'", "camera_output_host")))
