@@ -1,0 +1,35 @@
+{
+  "receiver_patches": 72,
+  "seeds": [
+    1371403,
+    1371419
+  ],
+  "points_per_patch": 16,
+  "reference_noise": 0.005253905778777483,
+  "l2": {
+    "physical": 0.0,
+    "positive3": 0.11399925701021876,
+    "positive5": 0.039222191665492526,
+    "learned": 0.1141172406336573
+  },
+  "quadrature_memory": {
+    "allocated": 38425600,
+    "reserved": 692060160,
+    "peak_allocated": 612980736,
+    "peak_reserved": 692060160,
+    "process_peak_working_set": 1576329216,
+    "process_private_usage": 4658212864
+  },
+  "materialized_refinement": {
+    "sampled_equivalence_l2": 9.76740747757078e-17,
+    "payload": 541900800,
+    "memory": {
+      "allocated": 587600896,
+      "reserved": 1239416832,
+      "peak_allocated": 593041920,
+      "peak_reserved": 1239416832,
+      "process_peak_working_set": 1636122624,
+      "process_private_usage": 5267415040
+    }
+  }
+}

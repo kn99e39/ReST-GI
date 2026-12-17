@@ -111,7 +111,7 @@ def direction_witness(carrier, patch):
     q = torch.stack((point[:, 2] * 4 - bn // 16, point[:, 3] * 16 - bn % 16), 1).cpu().numpy()
     nodes = np.stack(np.meshgrid(*([np.linspace(0, 1, 3)] * 2), indexing="ij"), -1).reshape(-1, 2)
     action = lambda x: np.exp(-np.square(x - [.25, .25]).sum(-1) / (2 * .32**2))
-    return dict(bin=bins[0], incident_moment_l1=norm(a - b), physical_response=action(q).tolist(),
+    return dict(bin=bins[0], incident_moment_l2=norm(a - b), physical_response=action(q).tolist(),
                 functional_response=[float(v.sum((0, 1, 3)) @ action(nodes) / v.sum()) for v in rows])
 
 

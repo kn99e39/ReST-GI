@@ -1,14 +1,13 @@
 """Independent surface-area quadrature when receiver-ray banks undersample the caustic."""
 
 import json
-import math
 
 import numpy as np
 import torch
 
 from capacity137 import CELL, HEIGHT, WIDTH, memory, norm, relative
 from compose import D01, generator
-from ports import DEVICE, DT, L, O, tensor
+from ports import DEVICE, DT, O, tensor
 from run137 import OUT
 
 NAMES = ("physical", "positive3", "positive5", "learned")
@@ -63,7 +62,8 @@ def materialization(scene, fields):
     """Exercise the refined storage size and exact angular broadcasting at fixed points."""
     coeff = tensor(fields["positive5"].reshape(-1, 3), torch.float32)
     # Representative positive node values, replicated by exact angular-constant construction.
-    representative = coeff[:scene.carrier.n*25].reshape(scene.carrier.n, 25, 3)
+    select = torch.linspace(0, len(coeff) - 1, scene.carrier.n * 25, device=DEVICE).long()
+    representative = coeff[select].reshape(scene.carrier.n, 25, 3)
     torch.cuda.reset_peak_memory_stats()
     dense = representative[:, None, :, None].expand(-1, 64, -1, 49, -1).contiguous()
     rng = generator(1371427)

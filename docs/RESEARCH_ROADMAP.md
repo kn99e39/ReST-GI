@@ -6,7 +6,7 @@
 
 ### CoFLO scene-level integration
 
-WL137 implements the owner's WL130B-centered CoFLO direction. It preserves the independent geometry and partition tracks. Amendment 1 requires capacity and memory qualification of the actual functional port before any substantial affected training. The [integration contract](plans/WL137_COFLO_INTEGRATION.md) defines the experimental path.
+WL137 implements the owner's WL130B-centered CoFLO direction. The initial diffuse and optical components compose at finite order in D01. Historical matched quality remains below the original qualification, and Amendment 1 identifies direct footprint capacity limits in the original and bounded refined output spaces. Further affected training and an architecture decision remain open. The [integration contract](plans/WL137_COFLO_INTEGRATION.md) and [worklog](worklogs/137_WORKLOG_COFLO_FRAMEWORK_INTEGRATION.md) preserve the candidate and evidence.
 
 ### Functional receiver fidelity (owner direction, 2026-12-17)
 

@@ -1,0 +1,57 @@
+{
+  "seed": 13701,
+  "steps": 600,
+  "validation": {
+    "held": 0.19709330797195435,
+    "sharp_held": 0.11433511227369308,
+    "area_light": 0.20657797157764435,
+    "opaque_flight": 0.28137004375457764,
+    "optical_exit": 0.2750995457172394
+  },
+  "trace": [
+    {
+      "step": 1,
+      "loss": 1.3411980867385864
+    },
+    {
+      "step": 101,
+      "loss": 0.11064845323562622
+    },
+    {
+      "step": 201,
+      "loss": 0.08410616219043732
+    },
+    {
+      "step": 301,
+      "loss": 0.5307767391204834
+    },
+    {
+      "step": 401,
+      "loss": 0.11166207492351532
+    },
+    {
+      "step": 501,
+      "loss": 0.12352769076824188
+    },
+    {
+      "step": 600,
+      "loss": 0.0459783710539341
+    }
+  ],
+  "train_fields": {
+    "analytic": 72,
+    "area_light": 45,
+    "opaque_flight": 46,
+    "optical_exit": 32
+  },
+  "held_fields": {
+    "held": 24,
+    "sharp_held": 24,
+    "area_light": 23,
+    "opaque_flight": 23,
+    "optical_exit": 16
+  },
+  "peak_allocated": 2861263872,
+  "peak_reserved": 3072327680,
+  "weights_sha256": "d8ab2fa68d5914e34f757f2b4b6c17130ddf435e3b9c2bef4e9d699ad1f3f36b"
+}
