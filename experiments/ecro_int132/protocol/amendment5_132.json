@@ -1,0 +1,43 @@
+{
+ "amendment": "WL132 Amendment 5 — two-worker scheduling of the remaining LabServer69 LR3 runs (execution only; append-only; int132_v1 67bc609e, Amendment 2 47ea0efb, Amendment 3 e7cdb40a, Amendment 4 d22dee7a)",
+ "date": "2026-12-15",
+ "status": "NOT APPLIED. Draft prepared on the owner's request ('amendment 준비해. 바로 적용하진 말고'); never approved, frozen or applied; obsolete since both LR3 scalar runs finished on 2026-12-16. Committed for the record only.",
+ "class": "same-run execution correction (AGENTS.md amendment class): scheduling / concurrency only. No change to any scientific setting, command argument, seed, data, relation, recipe, step budget, validation or checkpoint cadence, stop rule, gate, verdict rule or evaluation; Amendments 3 and 4 unchanged.",
+ "reason": {
+  "facts": [
+   "chain132_69.sh runs the four remaining LR3 runs one after another: scalar s13201 (resumed, 14,400 / 24,000 at 17:10), scalar s13202, h2 s13201 (resume from its 3,000-step probe checkpoint), h2 s13202.",
+   "Measured on LabServer69 (RTX 3090 24 GB): scalar alone 1.53 s/step, GPU utilisation ~36 %, process ~6.4 GB (torch peak 4.6 GB); h2 probe alone 2.83 s/step, mean utilisation 86.5 %, process ~10.0 GB (torch peak 7.8 GB). The '~22 GB' h2 figure in chain132_69.sh / Amendment 2 came from a local 5080 measurement and is not what the 69 runs use.",
+   "Sequential estimate: last run ends about 12-17 21:00 KST; the scalar runs leave most of the GPU idle."
+  ],
+  "aim": "overlap the GPU-light scalar runs with the h2 runs (two processes, <= ~20 GB together) to end earlier; no effect on what is computed"
+ },
+ "change": {
+  "stop": "the two bash processes of chain132_69.sh (main + group subshell) and its nvidia-smi logger are stopped; the running train132 process (scalar s13201) is NOT stopped, interrupted or restarted",
+  "new_tail": "experiments/ecro_int132/chain132_69_a5.sh, launched detached with the pid of the running scalar s13201 process",
+  "workers": {
+   "worker_1": "waits for the inherited scalar s13201 process, records it in steps69.tsv / chain69.log (rc 0 iff training.json status 'completed'), then takes queued jobs",
+   "worker_2": "starts C_h2_s13201 at once (identical command; resumes from ckpt_03000 as chain132_69.sh would), then takes queued jobs",
+   "queue": ["C_scalar_s13202", "C_h2_s13202"],
+   "max_concurrency": 2,
+   "memory": "largest pair h2 + h2 ~20 GB of 24 GB; scalar + h2 ~16.4 GB"
+  },
+  "throughput_check": "45 min after start: S = 1.53 / s_scalar + 2.83 / s_h2 from the last 20 min of both concurrent runs (results/int132/primary/a5/throughput_check.json). If S < 1.10, single-worker mode: no further job starts on worker 1 (running jobs continue; worker 2 runs the queue serially). The 1.10 threshold and the alone rates are fixed here before the check.",
+  "end": "chain69.status = DONE when both workers finish (unchanged trigger of the local phase-2 waiter)"
+ },
+ "scientific_equivalence": [
+  "each run keeps its own seed, initial parameters, item order, RNG state and output folder; train132 resume is checked against init_sha, run configuration, relation and data digests (train132.py resume asserts) and is bit-identical to continuous training in the selftest",
+  "train132 runs non-deterministic CUDA kernels in every arm (deterministic=False in the frozen recipe); concurrency adds no new class of nondeterminism to the trained weights beyond that",
+  "wall-clock / s-per-step values of these runs are not used by any WL132 verdict; any timing statement will be labelled as measured under two-worker contention"
+ ],
+ "estimate": "if the throughput check passes with little slowdown: worker 2 h2 s13201 ~17 h; worker 1 scalar s13201 rest ~4 h, scalar s13202 ~10 h, then h2 s13202 (~19 h, partly concurrent with h2 s13201) -> last run about 12-17 02:00–06:00 KST instead of ~12-17 21:00. The slowdown under contention is unmeasured until the check.",
+ "risks": [
+  "contention may slow both runs; the throughput check limits how long this continues",
+  "LabServer69 sda has two unreadable sectors (786104536, 3165889776); concurrency does not change disk use materially (checkpoints every 1,000 steps)",
+  "if apply_a5_69.sh finds an unexpected process layout it aborts before stopping anything"
+ ],
+ "apply": {
+  "precondition": "owner approval; commit of this file + chain132_69_a5.sh + apply_a5_69.sh (status changed to FROZEN with the commit id) before applying",
+  "command": "bash experiments/ecro_int132/apply_a5_69.sh (local; copies the tail to ~/rest_int132/repo, checks sha256, stops only the bash processes, launches the tail detached)"
+ },
+ "reporting": "worklog 132 §3 records Amendment 5: reason, measured rates, applied time, throughput check result, actual end time"
+}

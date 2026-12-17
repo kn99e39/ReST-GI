@@ -1,0 +1,89 @@
+{
+ "module": "a4_central132",
+ "label": "AMENDMENT_4 corrected central",
+ "ORIGINAL_FROZEN_VERDICT_unchanged": {
+  "labels": {
+   "V1": "NOT_SUPPORTED",
+   "V2": "NOT_SUPPORTED",
+   "V3": "SUPPORTED",
+   "V4": "INCONCLUSIVE",
+   "V5": "CONDITIONALLY_SUPPORTED",
+   "V6": "SUPPORTED",
+   "V7": "SUPPORTED",
+   "V8": "SUPPORTED",
+   "V9": "SUPPORTED",
+   "V10": "INCONCLUSIVE",
+   "V11": "INCONCLUSIVE",
+   "V12": "CONDITIONALLY_SUPPORTED",
+   "V13": "SUPPORTED",
+   "V14a": "SUPPORTED",
+   "V14b": "SUPPORTED",
+   "V14c": "CONDITIONALLY_SUPPORTED",
+   "V14d": "SUPPORTED",
+   "V14e": "CONDITIONALLY_SUPPORTED",
+   "V15": "NOT_TESTED",
+   "V16": "CONDITIONALLY_SUPPORTED",
+   "V17": "CONDITIONALLY_SUPPORTED"
+  },
+  "central": "NOT_SUPPORTED"
+ },
+ "amendment4_qualification": {
+  "A4-B6": "INCONCLUSIVE",
+  "A4-V2": "INCONCLUSIVE",
+  "A4-DOWNSTREAM": "INCONCLUSIVE"
+ },
+ "corrected_labels": {
+  "V1": "NOT_SUPPORTED",
+  "V2": "NOT_SUPPORTED",
+  "V3": "SUPPORTED",
+  "V4": "INCONCLUSIVE",
+  "V5": "CONDITIONALLY_SUPPORTED",
+  "V6": "SUPPORTED",
+  "V7": "SUPPORTED",
+  "V8": "SUPPORTED",
+  "V9": "SUPPORTED",
+  "V10": "INCONCLUSIVE",
+  "V11": "INCONCLUSIVE",
+  "V12": "CONDITIONALLY_SUPPORTED",
+  "V13": "SUPPORTED",
+  "V14a": "SUPPORTED",
+  "V14b": "SUPPORTED",
+  "V14c": "CONDITIONALLY_SUPPORTED",
+  "V14d": "SUPPORTED",
+  "V14e": "CONDITIONALLY_SUPPORTED",
+  "V15": "NOT_TESTED",
+  "V16": "CONDITIONALLY_SUPPORTED",
+  "V17": "CONDITIONALLY_SUPPORTED"
+ },
+ "corrected_central": "NOT_SUPPORTED",
+ "changed": {},
+ "remaining_clauses": {
+  "V1": {
+   "B1": true,
+   "B4": true,
+   "B5": true,
+   "B7": true
+  },
+  "V2": {
+   "tests132_all_pass": true,
+   "exact_masses_vs_analytic_le_1e-12": true,
+   "sigma_identity_LR3_le_1e-6": true,
+   "sigma_identity_D01_le_1e-6": true,
+   "deposit_flux_closure_le_1e-6": true,
+   "iface_LR3_frames": true,
+   "iface_D01_frames": true
+  }
+ },
+ "B3_failures_other_than_the_WL126D_suite": [],
+ "incomplete": [],
+ "descriptive_counterfactual_both_A4_items_SUPPORTED": {
+  "V1": "SUPPORTED",
+  "V2": "SUPPORTED",
+  "V4": "SUPPORTED",
+  "central": "INCONCLUSIVE"
+ },
+ "amendment4_sha256": "2af2985ad1a35f0e10c5717221eb40352ac3210df4696495dd637a340dc23fba",
+ "phaseB_sha256": "09f197dba775c8cc882cb287935ebdbda9f4d2bcf2803474ec44460149c9a0dc",
+ "verdict132_json_sha256": "6d6dfd2b8dc11a04d3b8c162dc64546cfc96a4fa728ae02abce9dc44858ad9c9",
+ "script_sha256": "fa6a686e0ad279c70de124a687f1e4985a5b38fd218b0149dc6b11adf53d09e4"
+}

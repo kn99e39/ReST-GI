@@ -1,0 +1,167 @@
+{
+ "batch": "WL132",
+ "display": "analyze114a.ldr",
+ "error_scale": [
+  0,
+  0.25
+ ],
+ "signed_scale": [
+  -0.05,
+  0.05
+ ],
+ "figures": [
+  {
+   "file": "living_room_full_image.png",
+   "title": "Living room: full image",
+   "caption": "Native ECRO uses the WL114C weights through the integrated renderer. Each frame averages 2 x 512 samples per pixel; the reference uses 65,536. About 0.010 of every RMSE is sampling noise of the frames (half-difference estimate, indirect light).",
+   "sha256": "f9f6b0bfa6a754d192929526f9e23c4bc064742f8d4d234cd04181249578aac1"
+  },
+  {
+   "file": "living_room_indirect_light.png",
+   "title": "Living room: indirect light only",
+   "caption": "Direct light and the lamps are removed, so the learned part is easier to see. Each frame averages 2 x 512 samples per pixel; the reference uses 65,536. About 0.010 of every RMSE is sampling noise of the frames (half-difference estimate, indirect light).",
+   "sha256": "f1658e43296f77653077b7671b4d6f2aac354a161b8f0e64fcc3ca37744f7c71"
+  },
+  {
+   "file": "living_room_h2_minus_scalar.png",
+   "title": "Living room: H2 minus scalar, indirect light",
+   "caption": "Signed differences. The difference between H2 and scalar is 1.2 to 1.4 times the difference between two H2 training runs. Scale: -0.05 to 0.05 display units (a signed scale, separate from the error maps).",
+   "sha256": "dcabc4c5be3463a6f621530755a7f43d6848ee17dd3086c91c69018c9cd7cc12"
+  },
+  {
+   "file": "living_room_training_curves.png",
+   "title": "Living room: training curves",
+   "caption": "Validation error on 16 held-out lightings. No run collapsed. Final values: scalar, run 1 10.92 %, scalar, run 2 10.88 %, H2, run 1 10.97 %, H2, run 2 10.96 %.",
+   "sha256": "1a709b38a8f197803c8f72608542b50fcdce7d60c4239762ad485402d690b445"
+  },
+  {
+   "file": "living_room_sofa_move.png",
+   "title": "Living room: the sofa is moved and turned (indirect light)",
+   "caption": "Nothing is retrained. \"Updated\" rebuilds the light paths for the new geometry in 2.3 s; \"not updated\" keeps the old ones. The second RMSE covers the pixels that the move changes (11 % of the image).",
+   "sha256": "0edb4812fd2c19470234a4de5678d8f8f424947f3848837727a9a41233ff578c"
+  },
+  {
+   "file": "living_room_light_change.png",
+   "title": "Living room: the lights are replaced by one point light (indirect light)",
+   "caption": "Nothing is retrained. Updating the source and the light state takes 0.57 s.",
+   "sha256": "d8aca3dcbf99cc14c4ee8e87ad53837b3b716157a187db71b55eb096f3bf6f05"
+  },
+  {
+   "file": "glass_room_smooth_sphere_full_image.png",
+   "title": "Room with a smooth glass sphere: full image",
+   "caption": "\"All physical\" replaces every learned part and is the control for path bookkeeping. The grain is sampling noise; the structured error is on the bright spot under the sphere, where the scalar state is constant over whole wall and floor patches and H2 varies inside them.",
+   "sha256": "83e276cacf7d4eef230530dc4c58420f0daa72059f20efc22722c5aefbc89fdb"
+  },
+  {
+   "file": "glass_room_smooth_sphere_indirect_light.png",
+   "title": "Room with a smooth glass sphere: indirect light only",
+   "caption": "\"All physical\" replaces every learned part and is the control for path bookkeeping. The grain is sampling noise; the structured error is on the bright spot under the sphere, where the scalar state is constant over whole wall and floor patches and H2 varies inside them.",
+   "sha256": "0809fef30b1e739b506fa55e6a41cbc5c3ccba98f92f617d4a9db38d01d6ec55"
+  },
+  {
+   "file": "glass_room_rough_sphere_indirect_light.png",
+   "title": "Room with a rough glass sphere: indirect light against the all-physical render",
+   "caption": "No pixel reference was stored for this room, so the comparison image is the all-physical control. Light seen directly through the rough sphere is missing in every panel (deferred camera path), which is why the sphere is dark; this is the reason the frame-completeness verdict is open.",
+   "sha256": "9cba3cc4ec299eb762c8068d1ed3111af4340a9d5f2820a69446a47e55fc2de0"
+  },
+  {
+   "file": "glass_room_sphere_move.png",
+   "title": "Room with a glass sphere: the sphere is moved",
+   "caption": "\"Not updated\" keeps only the old learned room state; the glass itself is already at its new place in both. That is why the two look almost equal. Error in the changed region (relative L1, averaged frame): 4.42 % updated, 4.77 % not updated.",
+   "sha256": "3b688538e3ded79094352633d758b3f8e6a53d9b94daf3022274e2c1ad6394ae"
+  },
+  {
+   "file": "glass_room_light_colour_change.png",
+   "title": "Room with a glass sphere: the lamp turns orange (indirect light)",
+   "caption": "Nothing is retrained. The updated state follows the new colour; the old state keeps white bounce light.",
+   "sha256": "e9e288e621e84e393bfb1f99475bdbff10d30ebd6e6a7cbd9bebd475ad29ae95"
+  },
+  {
+   "file": "glass_room_energy_by_path_family.png",
+   "title": "Room with a glass sphere: energy of each path family against the reference",
+   "caption": "Dashed line = exact. Grey band = the accepted range of the witness rules (0.75 to 1.33). Standard errors are below 0.016, smaller than the markers. Each arm is compared with a reference restricted to the paths that arm covers. For light entering the glass, the H2 query alone is about 7 % low and the learned receiver alone 16 to 17 % high; together they give 6 to 8 % high, so the two errors partly cancel. The rough-sphere frame is 1.7 % low because the camera path through rough glass is missing.",
+   "sha256": "cccb6c1820b2445c8dd53d5576db79c76a323d5630655ca14b59e763f06bc578"
+  },
+  {
+   "file": "reconstruction_native_ecro.png",
+   "title": "Reconstruction of a 4-sample frame: native ECRO",
+   "caption": "One noisy 4-sample frame and the three reconstruction modes (U spatial, G guided, T tail). The reconstruction networks were trained on native ECRO frames only.",
+   "sha256": "edc9d806c37745999b6c41bce588969fac794ee624643404ccc05f9780970348"
+  },
+  {
+   "file": "reconstruction_h2.png",
+   "title": "Reconstruction of a 4-sample frame: H2, run 1",
+   "caption": "One noisy 4-sample frame and the three reconstruction modes (U spatial, G guided, T tail). The reconstruction networks were trained on native ECRO frames only.",
+   "sha256": "20f63447fc004c18733a1ec0883b79270b7f12b1a2724a5cb1bf3bc67c57fdf5"
+  },
+  {
+   "file": "living_room_cost_by_stage.png",
+   "title": "Living room: cost of each stage",
+   "caption": "The historical code runs its camera frame, relation and source as recorded (frozen) GPU programs. The integrated framework runs them without recording, and returns each frame through the host. The light transport step of the historical code includes the tail.",
+   "sha256": "adc110cbcc808c7749cc4516918135cc821b17d7976b69b1fc83a00b8e82fa11"
+  }
+ ],
+ "copies": [
+  {
+   "file": "verdict132.json",
+   "from": "results/int132/primary/verdict132.json",
+   "sha256": "6d6dfd2b8dc11a04d3b8c162dc64546cfc96a4fa728ae02abce9dc44858ad9c9"
+  },
+  {
+   "file": "corrected_central.json",
+   "from": "results/int132/amendment4/corrected_central.json",
+   "sha256": "4a6b20bf451fc57d6018893c6ac5882c09bbd2dec563e785f730a185199a1983"
+  },
+  {
+   "file": "verdict_a4.json",
+   "from": "results/int132/amendment4/phaseB/verdict_a4.json",
+   "sha256": "09f197dba775c8cc882cb287935ebdbda9f4d2bcf2803474ec44460149c9a0dc"
+  }
+ ],
+ "index_html_sha256": "2aae1dfa15edf770a50b66376eab9a34ad3a669a25d302fa77b3977cc2ed6d94",
+ "index_pdf_sha256": "e1a48f2cb7923e3d524785f061466b6b8fdbc40881759a3d04f50fe372fbee27",
+ "sources_sha256": {
+  "results/int132/primary/verdict132.json": "6d6dfd2b8dc11a04d3b8c162dc64546cfc96a4fa728ae02abce9dc44858ad9c9",
+  "results/int132/amendment4/corrected_central.json": "4a6b20bf451fc57d6018893c6ac5882c09bbd2dec563e785f730a185199a1983",
+  "results/int132/primary/eval/refs/ref_T0_scene.npz": "46770ffa1d1dee2f9538ad88e57d53ca1bc844f789410e3bb343c876931be42c",
+  "results/int132/primary/eval/lr3/frames/C2_h0.npz": "7e93b6a00bf690460068909f787793fc06cace1777aae58b66ff7a2d670fd077",
+  "results/int132/primary/eval/lr3/frames/C2_h1.npz": "273c98d9d86a724217b29dde66adcd92efe71feb0954d6193cd18392cddee19a",
+  "results/int132/primary/eval/lr3/frames/C3s_s13201_h0.npz": "842525053e3016ed86db36017da458a27130c2f108879b5a46067718f715e790",
+  "results/int132/primary/eval/lr3/frames/C3s_s13201_h1.npz": "204a691c51a5b21689946b110df7ac83070ae57223bd056a3d793bdd4921f5e6",
+  "results/int132/primary/eval/lr3/frames/C3_s13201_h0.npz": "c77b7cde1be80f8d3c65836f25c1990950bdf8e7770ce686a84831d5c701f9cb",
+  "results/int132/primary/eval/lr3/frames/C3_s13201_h1.npz": "7d3d5e9bd438470bd1324482934dc395c0a9998cdfb2df74c527ce268cb52fc8",
+  "results/int132/primary/eval/lr3/frames/C3_s13202_h0.npz": "15ec42b51167d1f9857248be454d125a5ee7af6b876cac349fc4184114237c3f",
+  "results/int132/primary/eval/lr3/frames/C3_s13202_h1.npz": "04a8bef125dd94ac461b0fdd4deab6ddfff7057a16d1f8471d5297af1807b9da",
+  "results/int132/primary/eval/lr3/frames/C3s_s13202_h0.npz": "61bcca8e440b51e752c497631b64269e48261476249980357ce6f722d99c5c9c",
+  "results/int132/primary/eval/lr3/frames/C3s_s13202_h1.npz": "175a75209038a5c700791ba3535a23eeb2ffe1b63b7d62fbe6f858972f5fd5b2",
+  "results/int132/primary/train/lr3_scalar_s13201/training.json": "0e71c8fccb33e0d330fbe327086a10b734a2f1ae51487868bee95f9583c40b39",
+  "results/int132/primary/train/lr3_scalar_s13202/training.json": "c88311ea115af11c5893e914b739370f1c30a3f274c395cd520c1160f42f8d99",
+  "results/int132/primary/train/lr3_h2_s13201/training.json": "34320ff57ca6a0ad200263be93d85ada006f220fc750e9a29dbfd5ee61be2e0b",
+  "results/int132/primary/train/lr3_h2_s13202/training.json": "97370b87eec580215daf09ca7fb5b75af7b44ca3777dceda4f650ea29234d3e4",
+  "results/int132/primary/eval/lr3/lr3_result.json": "a4d1e8cd63e3d6c12a1e44959dd5fb0c9bc168cdfcb5f4984f50a0748dcb5766",
+  "results/int132/primary/eval/lr3edit/lr3edit_frames.npz": "a23ecfa61801358400ff6b8b8f3e25cf551fb333c86b7778753e91ad7d002b34",
+  "results/int132/primary/eval/d01/units/ref_SPH.npz": "f6470a355597140b7e60d56fe01d066f8aa17f83d9318bf57b3b124339c2e652",
+  "results/int132/primary/eval/d01/units/frm_SPH_D2P.npz": "beaa34e5c8a81081d9476cefdeabc26cfe65afb61a1430d4d08c609c1a5bf111",
+  "results/int132/primary/eval/d01/units/frm_SPH_D3_h2_s13211.npz": "981a57109623cf84c7f06590a5b03bbd8f4d01b262987d47c62d4ffad60ffe7e",
+  "results/int132/primary/eval/d01/units/frm_SPH_D3S_scalar_s13211.npz": "667f54176566c5fe59abdf2efe8c26f99650b9feee31ca7fe99b72c5e3cefd2f",
+  "results/int132/primary/eval/d01/units/frm_RSPH_D2P.npz": "c646b034370f5fb24e2841a25b48147ed552dfb1f98e76b7c3776e9b56baf004",
+  "results/int132/primary/eval/d01/units/frm_RSPH_D3_h2_s13211.npz": "29e3db7613619b6ba549a4a63567b5a89d82090fd3eccef148088b4747d497e4",
+  "results/int132/primary/eval/d01/units/frm_RSPH_D3S_scalar_s13211.npz": "2b7ea079ed026a9383d9936eb20fbe3b71bf7c498da357f63e08fcd513833d5b",
+  "results/int132/primary/eval/d01/units/ref_SPH_moved.npz": "f0f1d11a52a7a4d9b9a44eb64b52fd7be063bad7798584ffc0e78a9f9fb6ce15",
+  "results/int132/primary/eval/d01/units/edit_E_D01_geo_rebuilt.npz": "1fb3dabd9c0827409c086c8e28cc5e45ed6d50aac859c9e14f843ee4e7a71acf",
+  "results/int132/primary/eval/d01/units/edit_E_D01_geo_stale.npz": "e83add74372dd8d626684b62c45627bc19450117fbd86fe368e565a95c017efa",
+  "results/int132/primary/eval/d01/units/ref_SPH_rgb.npz": "be7d17b17f3a0ad74291afbfd8efdfc6418e4d10939f4b034c192c82aa13b799",
+  "results/int132/primary/eval/d01/units/edit_E_D01_rgb_rebuilt.npz": "41a2e8af34ca6942b4e01a31f60bb5dea81877a07b49d2bb0bfb35725892b25e",
+  "results/int132/primary/eval/d01/units/edit_E_D01_rgb_stale.npz": "d70fb0bdc6e5f01a40c75f894439cee538f515937f26b1865e99a2619364c8d1",
+  "results/int132/primary/eval/d01/units/frm_SPH_D2_h2_s13211.npz": "1211eac49a8a98fc6801ebf31d76b5b54fb6a7a715666645bb5e356d595bbba2",
+  "results/int132/primary/eval/d01/units/frm_SPH_D3_h2_s13212.npz": "93cc9d744a465a58885684ed3b9e90a70ed139d2c05e3fc5237479c85b45493f",
+  "results/int132/primary/eval/d01/units/frm_SPH_D4Q_h2_s13211.npz": "5ad9e065e86b06a98020f37824ea24891f32e02265353ed13d3fe845cfafe5fd",
+  "results/int132/primary/eval/d01/units/frm_SPH_D4R_h2_s13211.npz": "f1a7a04ec2a313e8e716265f8cd14b45bb7e91f39394398b36da4b78a9136bef",
+  "results/int132/primary/eval/d01/d01_result.json": "4ecf1ab8d3d862e15550a0d15d9f1de12e66c04aa362f18004d50bb6df246b40",
+  "results/int132/primary/eval/xri/child_C2.npz": "cbecde6883e4da726e5248043182911b68e373352a0d9f17fefadc4c75ed8e5c",
+  "results/int132/primary/eval/xri/child_C3_lr3_h2_s13201.npz": "a2e212cdc92f625e95758c06b1c5f1b3c10a9686c9f834bfa9149fe73e531586",
+  "results/int132/primary/eval/res/res_result.json": "bd3c0e1a5f2842906b83a1670fa5ca0f61fe8f2342cb573763a379423b20d5e7"
+ },
+ "script_sha256": "b64fc880c40e3cbd1012447d322d27d26f32424a0aad55d3d8174ae0ffdc1d36",
+ "seconds": 8.98723578453064
+}

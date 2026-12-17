@@ -229,6 +229,22 @@ established in WL129A and establish a geometry infrastructure compatible with bo
 Transport." Nothing is adopted or merged. No successor is authorised.
 [WL131 worklog](worklogs/131_WORKLOG_GEOMETRY_DRIVEN_RELATION_DISCOVERY.md)
 
+**Status (2026-12-17, WL132).** WL132 is a regular batch: integration of native ECRO, the learned H2 functional state, the medium-aware optical module and XRI
+reconstruction in one framework. Scenes: LR3 and the D01 room with one glass sphere. Protocol `int132_v1` (frozen `67bc609e`) + Amendments 1–4. Training ran on LabServer69, evaluation on
+the local RTX 5080. **Central verdict: NOT_SUPPORTED**, through V1 (historical parity) and V2 (functional contract). The Amendment 4 corrected central is also NOT_SUPPORTED.
+- **Qualification.** V1 fails on 23 of 152 comparisons with stored WL126D tables, at about 1e-7 relative. V2 fails on one statistical clause. Amendment 4 found both questions INCONCLUSIVE: the historical code and the native
+  estimator fail the same controls.
+- **Optical coupling.** V6–V9 SUPPORTED: learned room light enters the glass, and glass light reaches the learned receiver, with frozen weights. Family energies are 6–16 % above the reference. The excess
+  disappears with a physical receiver, so it lies in the learned receiver. V10 (double counting) and V11 (rough glass seen by the camera) are INCONCLUSIVE.
+- **Image error in the glass room (post hoc, one scalar seed).** The squared indirect error of H2 is 0.035–0.038 of the squared reference, against 0.104 for the scalar state.
+- **LR3.** V12 CONDITIONALLY_SUPPORTED: H2 equals the scalar and native arms within about 2 % in image error and shows no gain.
+- **Edits.** V13 SUPPORTED, 4 of 4 with frozen weights. Every update is a full rebuild; selective update is not measured.
+- **Reconstruction.** Networks trained on native frames transfer to H2 frames within 1.10×.
+- **Cost.** The integrated native frame takes 6.44 ms against 1.03 ms historically; H2 takes 11.98 ms per frame and 1.1 s per light change.
+
+BMW27 (Stage F) was not opened; it needs its own amendment and an owner decision. Nothing is adopted or merged. No successor is authorised.
+[WL132 worklog](worklogs/132_WORKLOG_UNIFIED_ECRO_FRAMEWORK_INTEGRATION.md), [reviewer package](../evaluation/132/index.html)
+
 **Status (2026-12-15, WL133).** WL133 is a regular measurement-only batch: a baseline profile of the H2 transport economics. Protocol `prof133_v1` (frozen `9b587204`); local RTX 5080. Nothing was optimised, trained or changed. Parity held on every workload.
 
 Established cost findings (synchronised medians; per-workload critical paths; S_max theoretical):

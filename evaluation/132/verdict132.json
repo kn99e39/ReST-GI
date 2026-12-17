@@ -1,0 +1,2210 @@
+{
+ "module": "verdict132",
+ "protocol": "int132_v1",
+ "protocol_sha256": "0ff3b58eef98d213179220ae386aa7d3563784eeb482902ad97bafb25028d437",
+ "rules": {
+  "labels": [
+   "SUPPORTED",
+   "CONDITIONALLY_SUPPORTED",
+   "NOT_SUPPORTED",
+   "INCONCLUSIVE",
+   "NOT_TESTED"
+  ],
+  "V1": "SUPPORTED iff B1, B3 (except the declared inherited failures), B4, B5, B6, B7 pass; CONDITIONALLY iff the only differences are documented intended corrections or a suite that could not run for a non-code reason (stated); NOT_SUPPORTED iff any parity fails",
+  "V2": "SUPPORTED iff tests132 all_pass, sum m~ sigma vs s <= 1e-6 rel L1 on LR3 and D01, deposit flux closure <= 1e-6, exact masses vs analytic <= 1e-12 on rectangle patches, LR3 sidecar group z SD in [0.9, 1.1] (sidecar_ztest), and the IFACE frame check passes on LR3 and D01 frames; else NOT_SUPPORTED",
+  "V3": "SUPPORTED iff the probe qualifies and both C3 seeds complete 24,000 steps through train132 with nonzero head_phi gradients at steps 1, 12,000 and 24,000 and no nonfinite stop; CONDITIONALLY iff one seed completes; NOT_SUPPORTED iff the probe fails its rule",
+  "V4": "SUPPORTED iff B6 passes, C2 = C1 (B1) holds, the C3 flight consumes non-broadcast sender coefficients (fraction of rays with non-uniform hs or ga > 0.5) and C4 is measured; CONDITIONALLY iff all but C4 hold",
+  "V5": "SUPPORTED iff C3 receivers produce node-varying outgoing states (median over receivers with nonzero incident of the relative spread of b across active nodes > 1e-3) and VE 95 % CI lower bound > 0 on at least one seed; CONDITIONALLY iff non-degenerate but VE not > 0; NOT_SUPPORTED iff degenerate (spread <= 1e-6)",
+  "V12": "per seed: (i) not collapsed (val whole rel L1 < 0.99 and scale in [0.5, 2]); (ii) M_bin(C3) <= 1.10 x M_bin(C3s); (iii) frame GI LDR RMSE vs C0 of C3 <= 1.10 x that of C3s; (iv) VE CI lower bound > 0; (v) M_bin(C3) <= 1.25 x M_bin(C1) and frame GI LDR RMSE(C3) <= 1.25 x C1. SUPPORTED iff (i)-(v) on both seeds; CONDITIONALLY iff (i)-(iii) on both seeds and (iv) or (v) fails on at least one, or (i)-(v) on one seed and (i)-(iii) on the other; NOT_SUPPORTED iff (i) fails on both seeds or (ii) fails on both seeds; else INCONCLUSIVE",
+  "V6": "SUPPORTED iff D2 and D3 complete frames execute through the framework with frozen PhysK / LearnK, D2P shows no double-count flag against its restricted reference, and the D2P optical FIX families agree with their reference families (Welch t within the threshold); CONDITIONALLY iff executed with at most one FIX family outside the threshold and no double count; NOT_SUPPORTED iff a double count is flagged or execution fails",
+  "V7": "witness A on D3 (seed 13211; 13212 replicate reported): consumed (provenance shows the learned H2 query feeding the entry atoms) AND the BOUNCE + BOUNCEM families are resolved in the restricted reference. SUPPORTED iff consumed, resolved and the family ratio D3 / reference is within [0.75, 1.33]; CONDITIONALLY iff consumed and resolved but outside the band (D4Q attribution reported); NOT_SUPPORTED iff not consumed; INCONCLUSIVE iff unresolved",
+  "V8": "witness B on D3: the deposited families read through the learned receiver (OPT1L_*, HIGH_dep_*); same rule as V7 (D4R attribution)",
+  "V9": "witness C on D3: BOUNCE families read through the learned receiver, with provenance of every consumed state; same rule as V7; witness D reported (if resolved and in band it is listed; it does not change V9)",
+  "V10": "SUPPORTED iff D2P and D3 show no double-count flag against their restricted references, declared omissions are measured with shares of frame and HIGH, LR3 frame components close (sum of tags = total <= 1e-6) with HIGH = single + tail, and the native tail parity holds (B1); NOT_SUPPORTED iff a double count is flagged in D2P",
+  "V11": "SUPPORTED iff complete RAW frames (EMIT + LOW + HIGH + optical + CAM) exist for every LR3 and D01 arm, frame_xri closure <= 1e-6, and the D2P complete frame vs the full reference satisfies |1 - ratio| <= declared omission share + 3 SE; CONDITIONALLY iff frames exist but the D2P bound fails",
+  "V13": "per edit: parameter identity holds; geometry edits: rebuilt-state frame error vs the edited reference on the changed region < stale-state error with the paired-halves difference > 2 SE; light / RGB edits: rebuilt-state GI error ratio (T1 / T0, vs the respective references) <= 1.25. SUPPORTED iff all four edits pass; CONDITIONALLY iff three pass; NOT_SUPPORTED iff parameter identity fails or two or more edits fail. Selective update reported as NOT MEASURED",
+  "V14a": "SUPPORTED iff B5 passes (RAW / U / G / T bitwise, separate processes); NOT_SUPPORTED otherwise",
+  "V14b": "C3 frames through XRI with cross_binding: SUPPORTED iff R1' qualifications (i) scalar mode R1' = R1 bitwise and (ii) bin/patch mean = H2 table pass and the U / G / T runs execute; NOT_SUPPORTED iff a qualification fails",
+  "V14c": "D01 bundles through XRI with out-of-scene checkpoints: diagnostic only; at most CONDITIONALLY (executes, labelled); NOT_TESTED if not run",
+  "V14d": "transferability: improvement ratio r = err(mode output vs C0) / err(RAW 4-spp vs C0) for U, G, T on C3 vs on C2 frames (same cam / spp / seeds); SUPPORTED iff r_C3 <= 1.10 x r_C2 for U, G and T; CONDITIONALLY iff for at least one mode; NOT_SUPPORTED iff for none",
+  "V14e": "SUPPORTED iff the extended lifecycle tests pass and the RAW public-pipeline overhead B / I 95 % CI lies within [0.95, 1.05] under the WL118A validity rule; CONDITIONALLY iff the tests pass but the overhead measurement is invalid or outside; NOT_SUPPORTED iff a lifecycle test fails",
+  "V15": "NOT_TESTED if the gate is closed; otherwise from the amendment-frozen WL127A-family rules",
+  "V16": "SUPPORTED iff the RelationBackend contract is consumed by LR3 (native, B1 rebuild) and D01 (domain-flagged) and the dense diagnostic runs, with selective update measured; CONDITIONALLY iff all of that except selective update (NOT MEASURED); NOT_SUPPORTED iff a backend fails its parity",
+  "V17": "SUPPORTED iff every Stage G component is measured and the integrated native-mode frame costs <= 1.25 x the historical native frame; CONDITIONALLY iff fully itemised but above 1.25 x; NOT_TESTED if not measured",
+  "central": {
+   "SUPPORTED": "V1, V2, V3, V10, V11 SUPPORTED; V12 SUPPORTED; V7, V8, V9 SUPPORTED; V13 in {SUPPORTED, CONDITIONALLY}; V16 in {SUPPORTED, CONDITIONALLY}; no undeclared physical / oracle substitution",
+   "CONDITIONALLY_SUPPORTED": "V1, V2, V3, V10 SUPPORTED; V11, V12, V7, V8, V9, V13 in {SUPPORTED, CONDITIONALLY}; V16 not NOT_SUPPORTED",
+   "NOT_SUPPORTED": "any of V1, V2, V3, V10 NOT_SUPPORTED, or V12 NOT_SUPPORTED, or V7 or V8 NOT_SUPPORTED",
+   "INCONCLUSIVE": "otherwise",
+   "separate": "V14 (denoiser), V15 (BMW27) and V17 (economics) are reported separately and do not enter the central verdict (brief)"
+  }
+ },
+ "labels": {
+  "V1": "NOT_SUPPORTED",
+  "V2": "NOT_SUPPORTED",
+  "V3": "SUPPORTED",
+  "V4": "INCONCLUSIVE",
+  "V5": "CONDITIONALLY_SUPPORTED",
+  "V6": "SUPPORTED",
+  "V7": "SUPPORTED",
+  "V8": "SUPPORTED",
+  "V9": "SUPPORTED",
+  "V10": "INCONCLUSIVE",
+  "V11": "INCONCLUSIVE",
+  "V12": "CONDITIONALLY_SUPPORTED",
+  "V13": "SUPPORTED",
+  "V14a": "SUPPORTED",
+  "V14b": "SUPPORTED",
+  "V14c": "CONDITIONALLY_SUPPORTED",
+  "V14d": "SUPPORTED",
+  "V14e": "CONDITIONALLY_SUPPORTED",
+  "V15": "NOT_TESTED",
+  "V16": "CONDITIONALLY_SUPPORTED",
+  "V17": "CONDITIONALLY_SUPPORTED"
+ },
+ "central": "NOT_SUPPORTED",
+ "central_complete": true,
+ "incomplete_verdicts": [],
+ "verdicts": {
+  "V1": {
+   "label": "NOT_SUPPORTED",
+   "clauses": {
+    "B1": true,
+    "B3": false,
+    "B4": true,
+    "B5": true,
+    "B6": false,
+    "B7": true
+   },
+   "evidence": {
+    "B1": {
+     "table_rel_l1": 4.000217023921916e-08,
+     "pass_brief": true,
+     "frames_spp1": true,
+     "frames_spp4": true
+    },
+    "regress_suites_at_frozen_head": {
+     "opaque130": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 6,
+      "n_pass_now": 6,
+      "regressed_n": 0
+     },
+     "test117_compile": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 1,
+      "n_pass_now": 1,
+      "regressed_n": 0
+     },
+     "test117_lr3_F10202": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [
+       "T3_pass",
+       "T8_pass"
+      ],
+      "n_checks": 8,
+      "n_pass_now": 6,
+      "regressed_n": 0
+     },
+     "test117_lr3_F10203": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [
+       "T3_pass"
+      ],
+      "n_checks": 7,
+      "n_pass_now": 6,
+      "regressed_n": 0
+     },
+     "test117_lr3_F10208": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [
+       "T3_pass"
+      ],
+      "n_checks": 7,
+      "n_pass_now": 6,
+      "regressed_n": 0
+     },
+     "test_r117_lr3": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 24,
+      "n_pass_now": 24,
+      "regressed_n": 0
+     },
+     "test_r117_sss": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 23,
+      "n_pass_now": 23,
+      "regressed_n": 0
+     },
+     "tests128": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 85,
+      "n_pass_now": 85,
+      "regressed_n": 0
+     },
+     "tests130": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 192,
+      "n_pass_now": 192,
+      "regressed_n": 0
+     },
+     "tests130a": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 9,
+      "n_pass_now": 9,
+      "regressed_n": 0
+     },
+     "tests86": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 8,
+      "n_pass_now": 8,
+      "regressed_n": 0
+     },
+     "wl126d_stageD_all": {
+      "verdict": "REGRESSION",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 152,
+      "n_pass_now": 129,
+      "regressed_n": 23
+     },
+     "xri_focused_lr3": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 32,
+      "n_pass_now": 32,
+      "regressed_n": 0
+     },
+     "xri_focused_sss": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 33,
+      "n_pass_now": 33,
+      "regressed_n": 0
+     },
+     "xri_r5a_equiv": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 2,
+      "n_pass_now": 2,
+      "regressed_n": 0
+     },
+     "xri_rawonly_lr3": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 9,
+      "n_pass_now": 9,
+      "regressed_n": 0
+     },
+     "xri_rawonly_sss": {
+      "verdict": "PASS",
+      "returncode": 0,
+      "killed": null,
+      "historical_failures": [],
+      "n_checks": 9,
+      "n_pass_now": 9,
+      "regressed_n": 0
+     }
+    }
+   },
+   "missing": [],
+   "note": {
+    "failed_checks": [
+     "B3",
+     "B6"
+    ],
+    "regress_failed": [
+     "wl126d_stageD_all"
+    ],
+    "needs_statement_non_code_reason": [],
+    "rule_application": "a failed parity gives NOT_SUPPORTED unless it is a documented intended correction or a suite that could not run for a stated non-code reason; none is documented for the failed checks"
+   }
+  },
+  "V2": {
+   "label": "NOT_SUPPORTED",
+   "clauses": {
+    "tests132_all_pass": true,
+    "exact_masses_vs_analytic_le_1e-12": true,
+    "sigma_identity_LR3_le_1e-6": true,
+    "sidecar_group_z_sd_in_0p9_1p1": false,
+    "sigma_identity_D01_le_1e-6": true,
+    "deposit_flux_closure_le_1e-6": true,
+    "iface_LR3_frames": true,
+    "iface_D01_frames": true
+   },
+   "evidence": {
+    "tests132": {
+     "T6_deposit_identity_max_err": 4.440892098500626e-16,
+     "T7_full_rectangle_exact_vs_analytic_max_abs": 5.551115123125783e-17,
+     "T7_subrectangle_exact_vs_analytic_max_abs": 2.7755575615628914e-17
+    },
+    "sigma_identity_LR3_rel_l1": 8.023454772455871e-09,
+    "sidecar_group_z": {
+     "mapped_key": "D_pointwise.sidecar_vs_independent_field_components.patch_z_sd",
+     "value": 2.127479660175023,
+     "null_control_patch_z_sd": 1.8799356234306086,
+     "slot_z_sd": 16.191287302762813,
+     "sidecar_vs_null_ks": {
+      "ks": 0.0016847786940192844,
+      "ks_crit_0.001": 0.005635779311241979,
+      "n_sidecar": 239448,
+      "n_null": 239426
+     }
+    },
+    "sigma_identity_D01_rel_max": [
+     1.5483020700179355e-08,
+     1.5483020700179355e-08
+    ],
+    "deposit_closure": {
+     "optical_max_deposit_vs_hit_rel": [
+      5.3209476778476856e-15,
+      1.3089562542075959e-15
+     ],
+     "tests132_T6_deposit_identity_max_err": 4.440892098500626e-16
+    },
+    "iface_LR3": {
+     "c2": true,
+     "c3": true
+    },
+    "iface_D01": {
+     "SPH.D2P": true,
+     "SPH.D2_h2_s13211": true,
+     "SPH.D3_h2_s13211": true,
+     "SPH.D3_h2_s13212": true,
+     "SPH.D3S_scalar_s13211": true,
+     "SPH.D4Q_h2_s13211": true,
+     "SPH.D4R_h2_s13211": true,
+     "RSPH.D2P": true,
+     "RSPH.D2_h2_s13211": true,
+     "RSPH.D3_h2_s13211": true,
+     "RSPH.D3_h2_s13212": true,
+     "RSPH.D3S_scalar_s13211": true,
+     "RSPH.D4Q_h2_s13211": true,
+     "RSPH.D4R_h2_s13211": true
+    }
+   },
+   "missing": []
+  },
+  "V3": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "probe_qualifies": true,
+    "seeds_ok": 2
+   },
+   "evidence": {
+    "probe": {
+     "decision": "PROCEED",
+     "clauses": {
+      "h2_reached_3000": true,
+      "scalar_reached_3000": true,
+      "val_ratio_ok": true,
+      "phi_grad_nonzero": true
+     }
+    },
+    "C3": {
+     "13201": {
+      "status": "completed",
+      "last_step": 24000,
+      "completed": true,
+      "phi_grad": {
+       "1": 0.004109543023284109,
+       "12000": 0.0003315774453403261,
+       "24000": 0.0009535550251148678
+      },
+      "phi_nonzero_1_12000_24000": true,
+      "nonfinite_stop": false,
+      "ok": true
+     },
+     "13202": {
+      "status": "completed",
+      "last_step": 24000,
+      "completed": true,
+      "phi_grad": {
+       "1": 0.0033554417561698154,
+       "12000": 0.0005183421302059527,
+       "24000": 0.0006296613869106534
+      },
+      "phi_nonzero_1_12000_24000": true,
+      "nonfinite_stop": false,
+      "ok": true
+     }
+    }
+   },
+   "missing": []
+  },
+  "V4": {
+   "label": "INCONCLUSIVE",
+   "clauses": {
+    "B6": false,
+    "C2_eq_C1_B1": true,
+    "nonbroadcast_sender_frac_gt_0p5": true,
+    "C4_measured": true
+   },
+   "evidence": {
+    "V4_inputs": {
+     "relation": {
+      "rays_total": 4122112,
+      "rays_hit": 2528632,
+      "hs_nonuniform_frac": 1.0,
+      "ga_nonuniform_frac": 1.0,
+      "hs_or_ga_nonuniform_frac": 1.0,
+      "hs_or_ga_nonuniform_frac_of_all_rays": 0.613431173146193,
+      "uniform_tol": 1e-06,
+      "definition": "over relation rays with hit >= 0 (consumed by the flight); a row is non-uniform iff max - min > 1e-6"
+     },
+     "per_seed": {
+      "s13201": {
+       "consumption": {
+        "phi_head_present": true,
+        "basis_S": 9,
+        "basis_A": 9,
+        "relation_hs_ga_present": true,
+        "flight": "train132.apply_functional -> core132.flight with rel.hs / rel.ga (S > 1, phi)"
+       },
+       "effective_diagnostic": {
+        "rays_hit": 2528632,
+        "phi_tilde_nonuniform_frac": 1.0,
+        "spatial_sender_differs_from_mass_mean_frac": 0.5788335352870643,
+        "note": "diagnostic only (the V4 rule is the hs / ga record fraction)"
+       },
+       "fraction_hs_or_ga_nonuniform": 1.0,
+       "fraction_gt_0p5": true
+      },
+      "s13202": {
+       "consumption": {
+        "phi_head_present": true,
+        "basis_S": 9,
+        "basis_A": 9,
+        "relation_hs_ga_present": true,
+        "flight": "train132.apply_functional -> core132.flight with rel.hs / rel.ga (S > 1, phi)"
+       },
+       "effective_diagnostic": {
+        "rays_hit": 2528632,
+        "phi_tilde_nonuniform_frac": 1.0,
+        "spatial_sender_differs_from_mass_mean_frac": 0.5791546575381471,
+        "note": "diagnostic only (the V4 rule is the hs / ga record fraction)"
+       },
+       "fraction_hs_or_ga_nonuniform": 1.0,
+       "fraction_gt_0p5": true
+      }
+     }
+    },
+    "c4": {
+     "V4_C4_measured": true,
+     "V16_dense_diagnostic_runs": true,
+     "c3_seeds_measured": [
+      "C3_s13201",
+      "C3_s13202"
+     ],
+     "all_c3_seeds_measured": true,
+     "c3s_controls_measured": [
+      "C3s_s13201",
+      "C3s_s13202"
+     ],
+     "dense_relation_valid": true,
+     "selective_update": "NOT MEASURED (the LR3 backend has no selective relation update; C4 builds the cohort relation in full)",
+     "rule_text": {
+      "V4": "SUPPORTED iff B6 passes, C2 = C1 (B1) holds, the C3 flight consumes non-broadcast sender coefficients (fraction of rays with non-uniform hs or ga > 0.5) and C4 is measured; CONDITIONALLY iff all but C4 hold",
+      "V16": "SUPPORTED iff the RelationBackend contract is consumed by LR3 (native, B1 rebuild) and D01 (domain-flagged) and the dense diagnostic runs, with selective update measured; CONDITIONALLY iff all of that except selective update (NOT MEASURED); NOT_SUPPORTED iff a backend fails its parity"
+     }
+    }
+   },
+   "missing": [],
+   "note": "the rule names SUPPORTED / CONDITIONALLY only; a failed core clause has no label in the rule (INCONCLUSIVE)"
+  },
+  "V5": {
+   "label": "CONDITIONALLY_SUPPORTED",
+   "clauses": {
+    "median_spread_gt_1e-3_all_seeds": true,
+    "VE_lower_gt_0_any_seed": false,
+    "degenerate_any": false
+   },
+   "evidence": {
+    "median": {
+     "13201": 0.5997789715948704,
+     "13202": 0.6109433199222547
+    },
+    "degenerate_flag": {
+     "13201": false,
+     "13202": false
+    },
+    "VE_ci_lower_gt_0": {
+     "s13201": false,
+     "s13202": false
+    }
+   },
+   "missing": []
+  },
+  "V6": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "primary": null,
+    "replicate_reported": null
+   },
+   "evidence": {
+    "per_config": {
+     "SPH": {
+      "D2_executed": true,
+      "D3_executed": true,
+      "D2_K": [
+       {
+        "producer": "response130.PhysK",
+        "checkpoint": null,
+        "note": ""
+       }
+      ],
+      "D3_K": [
+       {
+        "producer": "response130.LearnK",
+        "checkpoint": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+        "note": "C2_SMOOTH_seed13001.pt"
+       }
+      ],
+      "D3_LearnK_frozen": true,
+      "D2_h2_frozen": true,
+      "D3_h2_frozen": true,
+      "D2P_double_count_flag": false,
+      "D2P_double_count_groups": [],
+      "D2P_FIX_families": {
+       "E2_LS_V1|FIX": "consistent",
+       "HIGH_LS_V1|FIX": "consistent"
+      },
+      "D2P_FIX_outside_threshold": [],
+      "D2P_FIX_unresolved": []
+     },
+     "RSPH": {
+      "D2_executed": true,
+      "D3_executed": true,
+      "D2_K": [
+       {
+        "producer": "response130.PhysK",
+        "checkpoint": null,
+        "note": ""
+       }
+      ],
+      "D3_K": [
+       {
+        "producer": "response130.LearnK",
+        "checkpoint": "b8076e21b1be3d73aeb26fde2abd2540d16cb624d9d36dc599816b44e5032248",
+        "note": "C2_ROUGH_seed13001.pt"
+       }
+      ],
+      "D3_LearnK_frozen": true,
+      "D2_h2_frozen": true,
+      "D3_h2_frozen": true,
+      "D2P_double_count_flag": false,
+      "D2P_double_count_groups": [],
+      "D2P_FIX_families": {
+       "E2_LS_V1|FIX": "consistent",
+       "HIGH_LS_V1|FIX": "consistent"
+      },
+      "D2P_FIX_outside_threshold": [],
+      "D2P_FIX_unresolved": []
+     }
+    },
+    "executed_frozen_all": true,
+    "D2P_double_count_any": false,
+    "FIX_outside_total": 0,
+    "FIX_unresolved_total": 0,
+    "derived_label_D01": "SUPPORTED"
+   },
+   "missing": [],
+   "note": "label = the module derivation of the frozen rule (eval132_d01 label_witness / combine_witness over SPH and RSPH)"
+  },
+  "V7": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "primary": "D3_h2_s13211",
+    "replicate_reported": "D3_h2_s13212"
+   },
+   "evidence": {
+    "D3_h2_s13211": {
+     "per_config": {
+      "SPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.0778281447324864,
+       "ratio_se": 0.0008483118213884438,
+       "in_band": true,
+       "integrated": 0.02475586598391723,
+       "reference": 0.02296828683209192,
+       "reference_se": 1.0159815973447056e-05,
+       "welch_t": 93.83076214827754,
+       "family": "A_bounce_all",
+       "label": "SUPPORTED",
+       "attribution_D4Q": {
+        "ratio": 1.1678379653538788,
+        "ratio_se": 0.0010480295382053427,
+        "resolved": true,
+        "in_band": true
+       },
+       "control_D3S_scalar_query": {
+        "ratio": 1.1940539025786656,
+        "ratio_se": 0.0009727470353832225,
+        "resolved": true,
+        "in_band": true
+       }
+      },
+      "RSPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.069849091731352,
+       "ratio_se": 0.0010945595742084206,
+       "in_band": true,
+       "integrated": 0.02305692189444502,
+       "reference": 0.021551564676408407,
+       "reference_se": 1.814769153804532e-05,
+       "welch_t": 66.73372853617767,
+       "family": "A_bounce_all",
+       "label": "SUPPORTED",
+       "attribution_D4Q": {
+        "ratio": 1.1551930182016545,
+        "ratio_se": 0.001349350100028856,
+        "resolved": true,
+        "in_band": true
+       },
+       "control_D3S_scalar_query": {
+        "ratio": 1.1876444219401263,
+        "ratio_se": 0.0013227114868877886,
+        "resolved": true,
+        "in_band": true
+       }
+      }
+     },
+     "derived_label_D01": "SUPPORTED"
+    },
+    "D3_h2_s13212": {
+     "per_config": {
+      "SPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.0689261365947995,
+       "ratio_se": 0.0008833591386882073,
+       "in_band": true,
+       "integrated": 0.02455140210762922,
+       "reference": 0.02296828683209192,
+       "reference_se": 1.0159815973447056e-05,
+       "welch_t": 79.46090840590115,
+       "family": "A_bounce_all",
+       "label": "SUPPORTED",
+       "attribution_D4Q": {
+        "ratio": 1.1678379653538788,
+        "ratio_se": 0.0010480295382053427,
+        "resolved": true,
+        "in_band": true
+       },
+       "control_D3S_scalar_query": {
+        "ratio": 1.1940539025786656,
+        "ratio_se": 0.0009727470353832225,
+        "resolved": true,
+        "in_band": true
+       }
+      },
+      "RSPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.062425854307703,
+       "ratio_se": 0.001055823544642762,
+       "in_band": true,
+       "integrated": 0.022896939513000918,
+       "reference": 0.021551564676408407,
+       "reference_se": 1.814769153804532e-05,
+       "welch_t": 61.70586397947897,
+       "family": "A_bounce_all",
+       "label": "SUPPORTED",
+       "attribution_D4Q": {
+        "ratio": 1.1551930182016545,
+        "ratio_se": 0.001349350100028856,
+        "resolved": true,
+        "in_band": true
+       },
+       "control_D3S_scalar_query": {
+        "ratio": 1.1876444219401263,
+        "ratio_se": 0.0013227114868877886,
+        "resolved": true,
+        "in_band": true
+       }
+      }
+     },
+     "derived_label_D01": "SUPPORTED"
+    },
+    "primary": "D3_h2_s13211",
+    "replicate_reported": "D3_h2_s13212",
+    "derived_label_D01": "SUPPORTED"
+   },
+   "missing": [],
+   "note": "label = the module derivation of the frozen rule (eval132_d01 label_witness / combine_witness over SPH and RSPH)"
+  },
+  "V8": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "primary": "D3_h2_s13211",
+    "replicate_reported": "D3_h2_s13212"
+   },
+   "evidence": {
+    "D3_h2_s13211": {
+     "per_config": {
+      "SPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.1488191980102471,
+       "ratio_se": 0.0024552244998576295,
+       "in_band": true,
+       "integrated": 0.0413002813056452,
+       "reference": 0.035950201195433726,
+       "reference_se": 6.847622682592957e-05,
+       "welch_t": 67.45082556249783,
+       "family": "B_learned_receiver_x1x2",
+       "label": "SUPPORTED",
+       "attribution_D4R_bridge_receiver": {
+        "ratio": 0.9577767145918058,
+        "ratio_se": 0.0027511552721923376,
+        "resolved": true,
+        "in_band": true
+       }
+      },
+      "RSPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.1238642876498979,
+       "ratio_se": 0.0029162351789003152,
+       "in_band": true,
+       "integrated": 0.03760667989348747,
+       "reference": 0.033461940473370186,
+       "reference_se": 8.06362943606531e-05,
+       "welch_t": 46.89424332476322,
+       "family": "B_learned_receiver_x1x2",
+       "label": "SUPPORTED",
+       "attribution_D4R_bridge_receiver": {
+        "ratio": 0.9622844692334779,
+        "ratio_se": 0.0025227495435550676,
+        "resolved": true,
+        "in_band": true
+       }
+      }
+     },
+     "derived_label_D01": "SUPPORTED"
+    },
+    "D3_h2_s13212": {
+     "per_config": {
+      "SPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.1587271240348698,
+       "ratio_se": 0.00250071735950661,
+       "in_band": true,
+       "integrated": 0.04165647323965986,
+       "reference": 0.035950201195433726,
+       "reference_se": 6.847622682592957e-05,
+       "welch_t": 70.9110021457841,
+       "family": "B_learned_receiver_x1x2",
+       "label": "SUPPORTED",
+       "attribution_D4R_bridge_receiver": {
+        "ratio": 0.9577767145918058,
+        "ratio_se": 0.0027511552721923376,
+        "resolved": true,
+        "in_band": true
+       }
+      },
+      "RSPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.1372190427487676,
+       "ratio_se": 0.0029641240807541922,
+       "in_band": true,
+       "integrated": 0.03805355591364229,
+       "reference": 0.033461940473370186,
+       "reference_se": 8.06362943606531e-05,
+       "welch_t": 51.559146140141294,
+       "family": "B_learned_receiver_x1x2",
+       "label": "SUPPORTED",
+       "attribution_D4R_bridge_receiver": {
+        "ratio": 0.9622844692334779,
+        "ratio_se": 0.0025227495435550676,
+        "resolved": true,
+        "in_band": true
+       }
+      }
+     },
+     "derived_label_D01": "SUPPORTED"
+    },
+    "primary": "D3_h2_s13211",
+    "replicate_reported": "D3_h2_s13212",
+    "derived_label_D01": "SUPPORTED"
+   },
+   "missing": [],
+   "note": "label = the module derivation of the frozen rule (eval132_d01 label_witness / combine_witness over SPH and RSPH)"
+  },
+  "V9": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "primary": "D3_h2_s13211",
+    "replicate_reported": "D3_h2_s13212"
+   },
+   "evidence": {
+    "D3_h2_s13211": {
+     "per_config": {
+      "SPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.0813214694087085,
+       "ratio_se": 0.0008867046057225397,
+       "in_band": true,
+       "integrated": 0.022795559813437633,
+       "reference": 0.02108120522743599,
+       "reference_se": 9.807011411431383e-06,
+       "welch_t": 93.92599857325389,
+       "family": "C_bounce_learned_receiver_x1x2",
+       "label": "SUPPORTED",
+       "attribution_D4Q": {
+        "ratio": 1.1747165429006576,
+        "ratio_se": 0.001100179099719285,
+        "resolved": true,
+        "in_band": true
+       },
+       "attribution_D4R": {
+        "ratio": 0.9277367882245163,
+        "ratio_se": 0.0005855895158923793,
+        "resolved": true,
+        "in_band": true
+       },
+       "witness_D": {
+        "ratio": 1.0516307571813375,
+        "ratio_se": 0.006321340048306254,
+        "resolved": true,
+        "in_band": true,
+        "integrated": 0.003918076150362824,
+        "reference": 0.0037257146803735147,
+        "reference_se": 2.2257746000203506e-05,
+        "listed": true
+       }
+      },
+      "RSPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.0728264534135965,
+       "ratio_se": 0.0012171736424787091,
+       "in_band": true,
+       "integrated": 0.02119681310306009,
+       "reference": 0.01975791427925229,
+       "reference_se": 1.8819203733361413e-05,
+       "welch_t": 62.805738141759214,
+       "family": "C_bounce_learned_receiver_x1x2",
+       "label": "SUPPORTED",
+       "attribution_D4Q": {
+        "ratio": 1.1611609734411825,
+        "ratio_se": 0.0014846082325505319,
+        "resolved": true,
+        "in_band": true
+       },
+       "attribution_D4R": {
+        "ratio": 0.9308704146241112,
+        "ratio_se": 0.0009283650029336621,
+        "resolved": true,
+        "in_band": true
+       },
+       "witness_D": {
+        "ratio": 1.01551537929477,
+        "ratio_se": 0.0024195614856238347,
+        "resolved": true,
+        "in_band": true,
+        "integrated": 0.003634422997105026,
+        "reference": 0.0035788950824447094,
+        "reference_se": 7.91023448915443e-06,
+        "listed": true
+       }
+      }
+     },
+     "derived_label_D01": "SUPPORTED"
+    },
+    "D3_h2_s13212": {
+     "per_config": {
+      "SPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.0717837684846068,
+       "ratio_se": 0.0009233534360829287,
+       "in_band": true,
+       "integrated": 0.022594493582858734,
+       "reference": 0.02108120522743599,
+       "reference_se": 9.807011411431383e-06,
+       "welch_t": 79.25274801152877,
+       "family": "C_bounce_learned_receiver_x1x2",
+       "label": "SUPPORTED",
+       "attribution_D4Q": {
+        "ratio": 1.1747165429006576,
+        "ratio_se": 0.001100179099719285,
+        "resolved": true,
+        "in_band": true
+       },
+       "attribution_D4R": {
+        "ratio": 0.9277367882245163,
+        "ratio_se": 0.0005855895158923793,
+        "resolved": true,
+        "in_band": true
+       },
+       "witness_D": {
+        "ratio": 1.0748333536036676,
+        "ratio_se": 0.006466991468523469,
+        "resolved": true,
+        "in_band": true,
+        "integrated": 0.004004522404476281,
+        "reference": 0.0037257146803735147,
+        "reference_se": 2.2257746000203506e-05,
+        "listed": true
+       }
+      },
+      "RSPH": {
+       "consumed": true,
+       "resolved": true,
+       "ratio": 1.0648708680865575,
+       "ratio_se": 0.0011746137264946317,
+       "in_band": true,
+       "integrated": 0.021039627330127174,
+       "reference": 0.01975791427925229,
+       "reference_se": 1.8819203733361413e-05,
+       "welch_t": 57.83304349881258,
+       "family": "C_bounce_learned_receiver_x1x2",
+       "label": "SUPPORTED",
+       "attribution_D4Q": {
+        "ratio": 1.1611609734411825,
+        "ratio_se": 0.0014846082325505319,
+        "resolved": true,
+        "in_band": true
+       },
+       "attribution_D4R": {
+        "ratio": 0.9308704146241112,
+        "ratio_se": 0.0009283650029336621,
+        "resolved": true,
+        "in_band": true
+       },
+       "witness_D": {
+        "ratio": 1.0404604541081965,
+        "ratio_se": 0.002505965559828766,
+        "resolved": true,
+        "in_band": true,
+        "integrated": 0.0037236988026860137,
+        "reference": 0.0035788950824447094,
+        "reference_se": 7.91023448915443e-06,
+        "listed": true
+       }
+      }
+     },
+     "derived_label_D01": "SUPPORTED"
+    },
+    "primary": "D3_h2_s13211",
+    "replicate_reported": "D3_h2_s13212",
+    "derived_label_D01": "SUPPORTED"
+   },
+   "missing": [],
+   "note": "label = the module derivation of the frozen rule (eval132_d01 label_witness / combine_witness over SPH and RSPH)"
+  },
+  "V10": {
+   "label": "INCONCLUSIVE",
+   "clauses": {
+    "no_double_count_D2P_and_D3": false,
+    "omissions_measured": true,
+    "LR3_closure_and_HIGH_eq_single_plus_tail": true,
+    "native_tail_parity_B1": true,
+    "double_count_in_D2P": false
+   },
+   "evidence": {
+    "D01": {
+     "per_config": {
+      "SPH": {
+       "D2P_double_count_flag": false,
+       "D3_double_count_flag": true,
+       "D3_replicate_double_count_flag": true,
+       "D3_double_count_groups": [
+        "HIGH_LS",
+        "HIGH_MID",
+        "HIGH_opq"
+       ],
+       "D3_double_count_flag_domain_groups_only": true,
+       "declared_omissions_measured": {
+        "D2P": true,
+        "D3_h2_s13211": true
+       },
+       "declared_omission_shares": {
+        "D2P": {
+         "ALL|CAM_V3+": {
+          "of_frame": {
+           "mean": 3.526799900319652e-05,
+           "se": 1.1226733370413062e-06
+          },
+          "of_HIGH": {
+           "mean": 0.0003017116977431224,
+           "se": 9.58371827664267e-06
+          }
+         },
+         "ALL|LS_V2_m2+": {
+          "of_frame": {
+           "mean": 2.9705942725524656e-05,
+           "se": 1.1292858529976274e-06
+          },
+          "of_HIGH": {
+           "mean": 0.00025414092292549295,
+           "se": 9.674850784082474e-06
+          }
+         },
+         "ALL|LS_V3+": {
+          "of_frame": {
+           "mean": 1.3145862018320293e-05,
+           "se": 7.846665771965092e-07
+          },
+          "of_HIGH": {
+           "mean": 0.0001124703904327153,
+           "se": 6.7268770159830004e-06
+          }
+         },
+         "ALL|MID_V2+": {
+          "of_frame": {
+           "mean": 0.000572744166987189,
+           "se": 1.004615211558217e-06
+          },
+          "of_HIGH": {
+           "mean": 0.004899832268121089,
+           "se": 8.099640534327777e-06
+          }
+         }
+        },
+        "D3_h2_s13211": {
+         "ALL|CAM_V3+": {
+          "of_frame": {
+           "mean": 3.526799900319652e-05,
+           "se": 1.1226733370413062e-06
+          },
+          "of_HIGH": {
+           "mean": 0.0003017116977431224,
+           "se": 9.58371827664267e-06
+          }
+         },
+         "ALL|DEP_TAIL_PASS2_r4+": {
+          "of_frame": {
+           "mean": 3.5222580736832134e-05,
+           "se": 1.006357127917054e-06
+          },
+          "of_HIGH": {
+           "mean": 0.00030132607834914584,
+           "se": 8.593041886815972e-06
+          }
+         },
+         "ALL|DEP_TAIL_r4+": {
+          "of_frame": {
+           "mean": 0.000846063130187724,
+           "se": 2.9551482350691823e-06
+          },
+          "of_HIGH": {
+           "mean": 0.007238108449762692,
+           "se": 2.5858160486403174e-05
+          }
+         },
+         "ALL|LS_V2_m2+": {
+          "of_frame": {
+           "mean": 2.9705942725524656e-05,
+           "se": 1.1292858529976274e-06
+          },
+          "of_HIGH": {
+           "mean": 0.00025414092292549295,
+           "se": 9.674850784082474e-06
+          }
+         },
+         "ALL|LS_V3+": {
+          "of_frame": {
+           "mean": 1.3145862018320293e-05,
+           "se": 7.846665771965092e-07
+          },
+          "of_HIGH": {
+           "mean": 0.0001124703904327153,
+           "se": 6.7268770159830004e-06
+          }
+         },
+         "ALL|MID_V2+": {
+          "of_frame": {
+           "mean": 0.000572744166987189,
+           "se": 1.004615211558217e-06
+          },
+          "of_HIGH": {
+           "mean": 0.004899832268121089,
+           "se": 8.099640534327777e-06
+          }
+         }
+        }
+       }
+      },
+      "RSPH": {
+       "D2P_double_count_flag": false,
+       "D3_double_count_flag": true,
+       "D3_replicate_double_count_flag": true,
+       "D3_double_count_groups": [
+        "HIGH_LS",
+        "HIGH_MID",
+        "HIGH_opq"
+       ],
+       "D3_double_count_flag_domain_groups_only": true,
+       "declared_omissions_measured": {
+        "D2P": true,
+        "D3_h2_s13211": true
+       },
+       "declared_omission_shares": {
+        "D2P": {
+         "ALL|CAM_V3+": {
+          "of_frame": {
+           "mean": 3.1727388689301105e-05,
+           "se": 5.900911402692382e-07
+          },
+          "of_HIGH": {
+           "mean": 0.0002752188092388277,
+           "se": 5.144800967577469e-06
+          }
+         },
+         "ALL|LS_V2_m2+": {
+          "of_frame": {
+           "mean": 2.6732762448454772e-05,
+           "se": 5.125461156374899e-07
+          },
+          "of_HIGH": {
+           "mean": 0.0002318952841942988,
+           "se": 4.476228652471759e-06
+          }
+         },
+         "ALL|LS_V3+": {
+          "of_frame": {
+           "mean": 1.4677211838828299e-05,
+           "se": 6.70945950073146e-07
+          },
+          "of_HIGH": {
+           "mean": 0.00012730952816352508,
+           "se": 5.80655612082764e-06
+          }
+         },
+         "ALL|MID_V2+": {
+          "of_frame": {
+           "mean": 0.00048792361849747407,
+           "se": 1.2024576185449792e-06
+          },
+          "of_HIGH": {
+           "mean": 0.004232417415745508,
+           "se": 9.914393288237413e-06
+          }
+         }
+        },
+        "D3_h2_s13211": {
+         "ALL|CAM_V3+": {
+          "of_frame": {
+           "mean": 3.1727388689301105e-05,
+           "se": 5.900911402692382e-07
+          },
+          "of_HIGH": {
+           "mean": 0.0002752188092388277,
+           "se": 5.144800967577469e-06
+          }
+         },
+         "ALL|DEP_TAIL_PASS2_r4+": {
+          "of_frame": {
+           "mean": 3.619928127747089e-05,
+           "se": 6.468188333087699e-07
+          },
+          "of_HIGH": {
+           "mean": 0.0003140058875193984,
+           "se": 5.611451316204849e-06
+          }
+         },
+         "ALL|DEP_TAIL_r4+": {
+          "of_frame": {
+           "mean": 0.0008112352723842958,
+           "se": 2.375511140221805e-06
+          },
+          "of_HIGH": {
+           "mean": 0.007036971084145719,
+           "se": 2.1312050117688996e-05
+          }
+         },
+         "ALL|LS_V2_m2+": {
+          "of_frame": {
+           "mean": 2.6732762448454772e-05,
+           "se": 5.125461156374899e-07
+          },
+          "of_HIGH": {
+           "mean": 0.0002318952841942988,
+           "se": 4.476228652471759e-06
+          }
+         },
+         "ALL|LS_V3+": {
+          "of_frame": {
+           "mean": 1.4677211838828299e-05,
+           "se": 6.70945950073146e-07
+          },
+          "of_HIGH": {
+           "mean": 0.00012730952816352508,
+           "se": 5.80655612082764e-06
+          }
+         },
+         "ALL|MID_V2+": {
+          "of_frame": {
+           "mean": 0.00048792361849747407,
+           "se": 1.2024576185449792e-06
+          },
+          "of_HIGH": {
+           "mean": 0.004232417415745508,
+           "se": 9.914393288237413e-06
+          }
+         }
+        }
+       }
+      }
+     },
+     "no_double_count_D2P_and_D3": false,
+     "double_count_in_D2P": false,
+     "omissions_measured": true,
+     "note": "D01 part only; the LR3 closure / tail-parity clauses come from the LR3 / Stage B modules"
+    },
+    "LR3": {
+     "C2": {
+      "sum_tags_vs_total_rel_l1_max": 1.4523893856917017e-08,
+      "high_eq_single_plus_tail_rel_l1_max": 2.2661039215821457e-08,
+      "pass": true
+     },
+     "C3_s13201": {
+      "sum_tags_vs_total_rel_l1_max": 1.4442194951267699e-08,
+      "high_eq_single_plus_tail_rel_l1_max": 2.2571580412066256e-08,
+      "pass": true
+     },
+     "C3_s13202": {
+      "sum_tags_vs_total_rel_l1_max": 1.4481706695402369e-08,
+      "high_eq_single_plus_tail_rel_l1_max": 2.2651477767806358e-08,
+      "pass": true
+     },
+     "C3s_s13201": {
+      "sum_tags_vs_total_rel_l1_max": 1.4519142096761005e-08,
+      "high_eq_single_plus_tail_rel_l1_max": 2.2661858521282375e-08,
+      "pass": true
+     },
+     "C3s_s13202": {
+      "sum_tags_vs_total_rel_l1_max": 1.44775354460092e-08,
+      "high_eq_single_plus_tail_rel_l1_max": 2.2618102508971087e-08,
+      "pass": true
+     }
+    }
+   },
+   "missing": [],
+   "note": "the rule defines SUPPORTED and NOT_SUPPORTED (D2P double count) only; other failures are labelled INCONCLUSIVE"
+  },
+  "V11": {
+   "label": "INCONCLUSIVE",
+   "clauses": {
+    "complete_raw_frames_LR3": true,
+    "complete_raw_frames_D01": false,
+    "frame_xri_closure_le_1e-6": true,
+    "D2P_bound": false
+   },
+   "evidence": {
+    "LR3": {
+     "C2": {
+      "frame_xri_closure_rel_l1_max": 2.2661039215821457e-08,
+      "complete_EMIT_LOW_HIGH": true,
+      "finite": true,
+      "pass": true,
+      "files": [
+       "frames/C2_h0.npz",
+       "frames/C2_h1.npz"
+      ]
+     },
+     "C3_s13201": {
+      "frame_xri_closure_rel_l1_max": 2.2571580412066256e-08,
+      "complete_EMIT_LOW_HIGH": true,
+      "finite": true,
+      "pass": true,
+      "files": [
+       "frames/C3_s13201_h0.npz",
+       "frames/C3_s13201_h1.npz"
+      ]
+     },
+     "C3_s13202": {
+      "frame_xri_closure_rel_l1_max": 2.2651477767806358e-08,
+      "complete_EMIT_LOW_HIGH": true,
+      "finite": true,
+      "pass": true,
+      "files": [
+       "frames/C3_s13202_h0.npz",
+       "frames/C3_s13202_h1.npz"
+      ]
+     },
+     "C3s_s13201": {
+      "frame_xri_closure_rel_l1_max": 2.2661858521282375e-08,
+      "complete_EMIT_LOW_HIGH": true,
+      "finite": true,
+      "pass": true,
+      "files": [
+       "frames/C3s_s13201_h0.npz",
+       "frames/C3s_s13201_h1.npz"
+      ]
+     },
+     "C3s_s13202": {
+      "frame_xri_closure_rel_l1_max": 2.2618102508971087e-08,
+      "complete_EMIT_LOW_HIGH": true,
+      "finite": true,
+      "pass": true,
+      "files": [
+       "frames/C3s_s13202_h0.npz",
+       "frames/C3s_s13202_h1.npz"
+      ]
+     },
+     "Z": {
+      "complete_EMIT_LOW_HIGH": true,
+      "note": "derived from the C2 frame record: EMIT / E1 / E2 of C2, HIGH = 0"
+     },
+     "C1": {
+      "complete_EMIT_LOW_HIGH": false,
+      "note": "historical renderer frame (e1 / e2 / hl; no EMIT component): not a framework frame"
+     }
+    },
+    "D01": {
+     "per_config": {
+      "SPH": {
+       "complete_raw_frames": {
+        "D2P": true,
+        "D2_h2_s13211": true,
+        "D3_h2_s13211": true,
+        "D3_h2_s13212": true,
+        "D3S_scalar_s13211": true,
+        "D4Q_h2_s13211": true,
+        "D4R_h2_s13211": true
+       },
+       "has_by_arm": {
+        "D2P": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": true
+        },
+        "D2_h2_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": true
+        },
+        "D3_h2_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": true
+        },
+        "D3_h2_s13212": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": true
+        },
+        "D3S_scalar_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": true
+        },
+        "D4Q_h2_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": true
+        },
+        "D4R_h2_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": true
+        }
+       },
+       "xri_closure_rel_l1_max": {
+        "D2P": 3.6016246973227835e-08,
+        "D2_h2_s13211": 2.5589033721432512e-08,
+        "D3_h2_s13211": 3.16567676676527e-08,
+        "D3_h2_s13212": 3.153656188693927e-08,
+        "D3S_scalar_s13211": 2.5767974751686863e-08,
+        "D4Q_h2_s13211": 3.171476243889883e-08,
+        "D4R_h2_s13211": 2.5392416297208794e-08
+       },
+       "D2P_complete_vs_full": {
+        "ratio": 0.9993856464787626,
+        "ratio_se": 0.0005462595423142718,
+        "abs_1_minus_ratio": 0.0006143535212373985,
+        "declared_omission_share_of_frame": 0.0006508639707342304,
+        "declared_omission_share_of_frame_se": 2.0397635451560283e-06,
+        "bound": 0.0022896425976770456,
+        "bound_holds": true,
+        "declared_omission_names": [
+         "CAM_V3+",
+         "LS_V2_m2+",
+         "LS_V3+",
+         "MID_V2+"
+        ],
+        "reference_CAM_family_share_of_frame": [
+         0.01762639291591206,
+         2.2032317170898756e-05
+        ],
+        "verdict": "consistent",
+        "t": -1.1246347259403249
+       },
+       "rough_cam": "n/a (smooth domain or no domain)"
+      },
+      "RSPH": {
+       "complete_raw_frames": {
+        "D2P": false,
+        "D2_h2_s13211": false,
+        "D3_h2_s13211": false,
+        "D3_h2_s13212": false,
+        "D3S_scalar_s13211": false,
+        "D4Q_h2_s13211": false,
+        "D4R_h2_s13211": false
+       },
+       "has_by_arm": {
+        "D2P": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": false
+        },
+        "D2_h2_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": false
+        },
+        "D3_h2_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": false
+        },
+        "D3_h2_s13212": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": false
+        },
+        "D3S_scalar_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": false
+        },
+        "D4Q_h2_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": false
+        },
+        "D4R_h2_s13211": {
+         "EMIT": true,
+         "E1": true,
+         "E2": true,
+         "HIGH_opq": true,
+         "optical": true,
+         "CAM": false
+        }
+       },
+       "xri_closure_rel_l1_max": {
+        "D2P": 2.9407029518505037e-08,
+        "D2_h2_s13211": 2.105330138730931e-08,
+        "D3_h2_s13211": 2.6035104682059822e-08,
+        "D3_h2_s13212": 2.614692344645273e-08,
+        "D3S_scalar_s13211": 2.1171546817756435e-08,
+        "D4Q_h2_s13211": 2.614407311026109e-08,
+        "D4R_h2_s13211": 2.0940088775086606e-08
+       },
+       "D2P_complete_vs_full": {
+        "ratio": 0.9827847537255887,
+        "ratio_se": 0.0009500377479598745,
+        "abs_1_minus_ratio": 0.01721524627441129,
+        "declared_omission_share_of_frame": 0.0005610609814740582,
+        "declared_omission_share_of_frame_se": 1.5833457824479616e-06,
+        "bound": 0.003411174225353682,
+        "bound_holds": false,
+        "declared_omission_names": [
+         "CAM_V3+",
+         "LS_V2_m2+",
+         "LS_V3+",
+         "MID_V2+"
+        ],
+        "reference_CAM_family_share_of_frame": [
+         0.01670365810977187,
+         7.607612318249413e-06
+        ],
+        "verdict": "omission",
+        "t": -18.11500325740498
+       },
+       "rough_cam": "off (rough domain: adjoint excursion deferred, plan 2.4)"
+      }
+     },
+     "complete_raw_frames_all": false,
+     "xri_closure_all_le_1e-6": true,
+     "D2P_bound_all": false,
+     "note": "D01 part; RSPH has no CAM_* tags (rough camera excursion deferred, plan 2.4): its complete_raw_frames and D2P bound reflect that (reference_CAM_family_share_of_frame reported)"
+    }
+   },
+   "missing": [],
+   "note": "frames incomplete or closure failing has no label in the rule (it names only SUPPORTED / CONDITIONALLY): INCONCLUSIVE; D01 note: D01 part; RSPH has no CAM_* tags (rough camera excursion deferred, plan 2.4): its complete_raw_frames and D2P bound reflect that (reference_CAM_family_share_of_frame reported)"
+  },
+  "V12": {
+   "label": "CONDITIONALLY_SUPPORTED",
+   "clauses": {
+    "13201": {
+     "i_not_collapsed": true,
+     "ii_Mbin_le_1p10_C3s": true,
+     "iii_GI_ldr_le_1p10_C3s": true,
+     "iv_VE_lower_gt_0": false,
+     "v_Mbin_and_GI_le_1p25_C1": true
+    },
+    "13202": {
+     "i_not_collapsed": true,
+     "ii_Mbin_le_1p10_C3s": true,
+     "iii_GI_ldr_le_1p10_C3s": true,
+     "iv_VE_lower_gt_0": false,
+     "v_Mbin_and_GI_le_1p25_C1": true
+    }
+   },
+   "evidence": {
+    "s13201": {
+     "M_bin_C3": 0.10968174773006391,
+     "M_bin_C3s": 0.10919218968805268,
+     "M_bin_C1": 0.10897188403073596,
+     "val_whole_rel_l1_C3": 0.10968174773006391,
+     "scale_C3": 0.988796310500728,
+     "GI_ldr_rmse_vs_C0_C3": 0.01587918707836812,
+     "GI_ldr_rmse_vs_C0_C3s": 0.015801588893794707,
+     "GI_ldr_rmse_vs_C0_C1": 0.01570853588634849,
+     "VE_ci95": [
+      -0.0015281298671694864,
+      -0.0006381127346059613
+     ],
+     "i_not_collapsed": true,
+     "ii_Mbin_le_1p10_C3s": true,
+     "iii_GI_ldr_le_1p10_C3s": true,
+     "iv_VE_lower_gt_0": false,
+     "v_Mbin_and_GI_le_1p25_C1": true
+    },
+    "s13202": {
+     "M_bin_C3": 0.10957944932868467,
+     "M_bin_C3s": 0.1087887391650637,
+     "M_bin_C1": 0.10897188403073596,
+     "val_whole_rel_l1_C3": 0.10957944932868467,
+     "scale_C3": 0.9872749503176742,
+     "GI_ldr_rmse_vs_C0_C3": 0.016002450624244616,
+     "GI_ldr_rmse_vs_C0_C3s": 0.0160549301438983,
+     "GI_ldr_rmse_vs_C0_C1": 0.01570853588634849,
+     "VE_ci95": [
+      -0.001797753769468885,
+      -0.000984031472514846
+     ],
+     "i_not_collapsed": true,
+     "ii_Mbin_le_1p10_C3s": true,
+     "iii_GI_ldr_le_1p10_C3s": true,
+     "iv_VE_lower_gt_0": false,
+     "v_Mbin_and_GI_le_1p25_C1": true
+    }
+   },
+   "missing": []
+  },
+  "V13": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "parameter_identity_all": true,
+    "edits_pass": 4
+   },
+   "evidence": {
+    "E_LR3_geo": {
+     "pass": true,
+     "parameter_identity": true,
+     "pass_rule_C3": true,
+     "pass_rule_C3s": true,
+     "primary_arm": "C3",
+     "rule": "pass iff parameter identity (C3 and C3s) AND for C3: GI LDR RMSE(rebuilt, changed region) < GI LDR RMSE(stale = T0 relation / source reused) AND paired-halves mean difference > 2 SE (SE = |d_0 - d_1| / 2)"
+    },
+    "E_LR3_light": {
+     "pass": true,
+     "parameter_identity": true,
+     "pass_rule_C3": true,
+     "pass_rule_C3s": true,
+     "primary_arm": "C3",
+     "rule": "pass iff parameter identity AND for C3: GI LDR RMSE(point frame vs point ref) / GI LDR RMSE(T0 scene frame vs C0) <= 1.25"
+    },
+    "E_D01_geo": {
+     "parameter_identity": true,
+     "pass": true
+    },
+    "E_D01_rgb": {
+     "parameter_identity": true,
+     "pass": true
+    }
+   },
+   "missing": [],
+   "note": "selective update NOT MEASURED (no backend has one); lr3edit valid_for_verdict=True"
+  },
+  "V14a": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "B5_RAW_U_G_T_bitwise": true
+   },
+   "evidence": {
+    "pass_primary_RAW_U_G_T": true,
+    "pass_research_D": true,
+    "pass_A_vs_A2_control_table_independent_bitwise": true,
+    "pass_comparator_negative_controls": true,
+    "pass_process_isolation": true,
+    "pass": true
+   },
+   "missing": []
+  },
+  "V14b": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "qualification_i_pass": true,
+    "qualification_ii_pass": true,
+    "UGT_execute_pass": true
+   },
+   "evidence": {
+    "qualification_i": {
+     "C2": {
+      "pass": true,
+      "T_guides_all_non_key_bitwise": true,
+      "D_guides_all_non_key_bitwise": true,
+      "lane_level": {
+       "rw_bitwise": true,
+       "r_bitwise": true,
+       "lanes": 3686400,
+       "front_lanes": 3686347
+      }
+     },
+     "C3s_lr3_scalar_s13201": {
+      "pass": true,
+      "T_guides_all_non_key_bitwise": true,
+      "D_guides_all_non_key_bitwise": true,
+      "lane_level": {
+       "rw_bitwise": true,
+       "r_bitwise": true,
+       "lanes": 3686400,
+       "front_lanes": 3686347
+      }
+     },
+     "C3s_lr3_scalar_s13202": {
+      "pass": true,
+      "T_guides_all_non_key_bitwise": true,
+      "D_guides_all_non_key_bitwise": true,
+      "lane_level": {
+       "rw_bitwise": true,
+       "r_bitwise": true,
+       "lanes": 3686400,
+       "front_lanes": 3686347
+      }
+     }
+    },
+    "qualification_i_required_states": [
+     "C2"
+    ],
+    "qualification_i_pass": true,
+    "qualification_ii": {
+     "C3_lr3_h2_s13201": {
+      "pass": true,
+      "max_rel_floor": 6.536421561435217e-07,
+      "rel_l1": 2.6526557023893725e-08,
+      "max_abs": 1.5974999745260732e-07,
+      "patches": 52,
+      "patches_with_inactive_nodes": 17,
+      "patches_with_mixed_cells": 12,
+      "uv_lift_roundtrip_max_abs": 2.2620794126737565e-13,
+      "mixed_cell_level_diff_max_abs": 7.475062427502528e-12
+     },
+     "C3_lr3_h2_s13202": {
+      "pass": true,
+      "max_rel_floor": 5.132397821695961e-07,
+      "rel_l1": 2.6215457510586647e-08,
+      "max_abs": 1.7362230986250893e-07,
+      "patches": 52,
+      "patches_with_inactive_nodes": 17,
+      "patches_with_mixed_cells": 12,
+      "uv_lift_roundtrip_max_abs": 2.2620794126737565e-13,
+      "mixed_cell_level_diff_max_abs": 7.475062427502528e-12
+     }
+    },
+    "qualification_ii_pass": true,
+    "UGT_execute": {
+     "C3_lr3_h2_s13201": {
+      "runs": {
+       "U0": true,
+       "G0": true,
+       "T0": true
+      },
+      "all": true,
+      "refused_without_flag": true
+     },
+     "C3_lr3_h2_s13202": {
+      "runs": {
+       "U0": true,
+       "G0": true,
+       "T0": true
+      },
+      "all": true,
+      "refused_without_flag": true
+     }
+    },
+    "UGT_execute_pass": true,
+    "label_literal_rule": "SUPPORTED",
+    "c3_seeds_evaluated": [
+     "C3_lr3_h2_s13201",
+     "C3_lr3_h2_s13202"
+    ]
+   },
+   "missing": []
+  },
+  "V14c": {
+   "label": "CONDITIONALLY_SUPPORTED",
+   "clauses": {
+    "run": true
+   },
+   "evidence": {
+    "label": "OUT-OF-SCENE DIAGNOSTIC: D01 has no scene-bound XRI checkpoint (plan 8.2); LR3 / SSS checkpoints through cross_binding",
+    "run": true,
+    "configs": {
+     "SPH": {
+      "lr3": {
+       "executed": true,
+       "refused_without_flag": true,
+       "err_mse_all": {
+        "RAW": 0.42074565850845186,
+        "U": 0.42762154325642876,
+        "G": 0.41445163549850617
+       },
+       "r": {
+        "U": 1.0163421406945754,
+        "G": 0.98504078917354
+       },
+       "T_without_R1prime_lanes_refused": true,
+       "EMIT_passthrough": true,
+       "error": null
+      },
+      "sss": {
+       "executed": true,
+       "refused_without_flag": true,
+       "err_mse_all": {
+        "RAW": 0.42074565850845186,
+        "U": 0.4051048384541287,
+        "G": 0.41403752350643647
+       },
+       "r": {
+        "U": 0.9628259502194983,
+        "G": 0.9840565556260383
+       },
+       "T_without_R1prime_lanes_refused": true,
+       "EMIT_passthrough": true,
+       "error": null
+      }
+     },
+     "RSPH": {
+      "lr3": {
+       "executed": true,
+       "refused_without_flag": true,
+       "err_mse_all": {
+        "RAW": 0.4247898525351601,
+        "U": 0.43165183690902387,
+        "G": 0.41824932074667054
+       },
+       "r": {
+        "U": 1.0161538330845503,
+        "G": 0.9846029001176572
+       },
+       "T_without_R1prime_lanes_refused": true,
+       "EMIT_passthrough": true,
+       "error": null
+      },
+      "sss": {
+       "executed": true,
+       "refused_without_flag": true,
+       "err_mse_all": {
+        "RAW": 0.4247898525351601,
+        "U": 0.40776585990871067,
+        "G": 0.41536173265185505
+       },
+       "r": {
+        "U": 0.9599237304637819,
+        "G": 0.9778052139733618
+       },
+       "T_without_R1prime_lanes_refused": true,
+       "EMIT_passthrough": true,
+       "error": null
+      }
+     }
+    },
+    "executed_lr3_checkpoints": true,
+    "executed_all_ckpt_scenes": true,
+    "label_literal_rule": "CONDITIONALLY_SUPPORTED",
+    "note": "at most CONDITIONALLY by the protocol; the error ratios r = err(U | G) / err(RAW) vs the full tagged reference are diagnostic (D3 declared omissions included in the error; T unsupported: no R1' lanes in D01 bundles)"
+   },
+   "missing": [],
+   "note": "diagnostic only; at most CONDITIONALLY"
+  },
+  "V14d": {
+   "label": "SUPPORTED",
+   "clauses": {
+    "modes_pass_all_seeds": 3
+   },
+   "evidence": {
+    "per_mode": {
+     "U0": {
+      "all_seeds": true,
+      "any_seed": true,
+      "per_seed": {
+       "C3_lr3_h2_s13201": true,
+       "C3_lr3_h2_s13202": true
+      }
+     },
+     "G0": {
+      "all_seeds": true,
+      "any_seed": true,
+      "per_seed": {
+       "C3_lr3_h2_s13201": true,
+       "C3_lr3_h2_s13202": true
+      }
+     },
+     "T0": {
+      "all_seeds": true,
+      "any_seed": true,
+      "per_seed": {
+       "C3_lr3_h2_s13201": true,
+       "C3_lr3_h2_s13202": true
+      }
+     }
+    },
+    "comparison": {
+     "C3_lr3_h2_s13201": {
+      "U0": {
+       "r_C3": 0.011335782630158338,
+       "r_C2": 0.011061253074395148,
+       "bound": 0.012167378381834664,
+       "pass": true
+      },
+      "G0": {
+       "r_C3": 0.01085482106252715,
+       "r_C2": 0.01053451328309301,
+       "bound": 0.011587964611402312,
+       "pass": true
+      },
+      "T0": {
+       "r_C3": 0.009854258426285064,
+       "r_C2": 0.00948736803578507,
+       "bound": 0.010436104839363579,
+       "pass": true
+      }
+     },
+     "C3_lr3_h2_s13202": {
+      "U0": {
+       "r_C3": 0.011526949406190203,
+       "r_C2": 0.011061253074395148,
+       "bound": 0.012167378381834664,
+       "pass": true
+      },
+      "G0": {
+       "r_C3": 0.011055166852399295,
+       "r_C2": 0.01053451328309301,
+       "bound": 0.011587964611402312,
+       "pass": true
+      },
+      "T0": {
+       "r_C3": 0.010059371058724,
+       "r_C2": 0.00948736803578507,
+       "bound": 0.010436104839363579,
+       "pass": true
+      }
+     }
+    },
+    "module_label": "SUPPORTED"
+   },
+   "missing": []
+  },
+  "V14e": {
+   "label": "CONDITIONALLY_SUPPORTED",
+   "clauses": {
+    "lifecycle_tests_pass": true,
+    "overhead_valid": true,
+    "overhead_ci_in_0p95_1p05": false
+   },
+   "evidence": {
+    "lifecycle_checks": {
+     "L_raw_holds_nothing_manifest_unread": true,
+     "L_raw_no_guide_acquisition": true,
+     "L_RAW_U_G_T_RAW_lazy_evicting_graph_eq_eager": true,
+     "L_realization_switch_evicts": true,
+     "L_realization_switch_graph_eq_eager": true,
+     "L_output_buffer_lifetime_contract": true,
+     "L_ordinary_refuses_D": true,
+     "L_research_D_graph_eq_eager": true,
+     "L_research_D_cached_guides_eq_fresh": true,
+     "L_release_empties_pipeline_returns_RAW": true,
+     "L_release_empties_adapter_state": true,
+     "L_no_allocation_growth_release_cycles": true,
+     "L_slot_matrix_plan_8_3": true,
+     "L_invalidation_repeat_all_hit": true,
+     "L_invalidation_transport_change": true,
+     "L_invalidation_source_encoding_change": true,
+     "L_non_scene_lights_refused": true,
+     "L_r1_impl_in_slot_key_and_record": true,
+     "L_camera_revision_field_identifies_camera": true,
+     "L_verified_reinstalls_native": true,
+     "L_invalidation_camera_change": true,
+     "L_resolution_change": true
+    },
+    "overhead": {
+     "source": "results\\int132\\primary\\eval\\res\\xri_132_rawqc_lr3.json",
+     "rule": "SUPPORTED iff the extended lifecycle tests pass and the RAW public-pipeline overhead B / I 95 % CI lies within [0.95, 1.05] under the WL118A validity rule; CONDITIONALLY iff the tests pass but the overhead measurement is invalid or outside; NOT_SUPPORTED iff a lifecycle test fails",
+     "clause": "RAW public-pipeline overhead B / I 95 % CI within [0.95, 1.05] under the WL118A validity rule",
+     "measured": true,
+     "sha256": "76863994fc9aff77dda32aff70ea7249c059d87f38503e390e82ab73c9a15628",
+     "B_over_I": {
+      "ratio": 1.0490298190727227,
+      "ci95": [
+       1.0185408961286773,
+       1.0705445054265175
+      ],
+      "diff_ms": 0.36714999441755936
+     },
+     "valid": true,
+     "validity": {
+      "gate_passed_or_skipped": true,
+      "exclusive_before": true,
+      "exclusive_after": true,
+      "checks_before_ok": true,
+      "checks_after_ok": true,
+      "no_recording_during_measured": true,
+      "orders_balanced": true
+     },
+     "n_warm": 12,
+     "n_meas": 120,
+     "median_ms": {
+      "A0": 0.9877999909804203,
+      "A1": 0.9714000043459237,
+      "Q": 0.9873499948298559,
+      "I": 7.488300005206838,
+      "B": 7.855449999624398
+     },
+     "other_ratios": {
+      "A1/A0": {
+       "ratio": 0.9833974622552698,
+       "ci95": [
+        0.9289092607218141,
+        1.0421691958606776
+       ],
+       "diff_ms": -0.0163999866344966
+      },
+      "B/A0": {
+       "ratio": 7.952470207888577,
+       "ci95": [
+        7.657409133625849,
+        8.306235839479875
+       ],
+       "diff_ms": 6.867650008643977
+      },
+      "Q/A0": {
+       "ratio": 0.9995444460875954,
+       "ci95": [
+        0.9582828999164882,
+        1.0765041793702297
+       ],
+       "diff_ms": -0.00044999615056440234
+      },
+      "I/A0": {
+       "ratio": 7.580785658617472,
+       "ci95": [
+        7.3285070816725035,
+        7.931003875535092
+       ],
+       "diff_ms": 6.500500014226418
+      },
+      "B/Q": {
+       "ratio": 7.956094637928348,
+       "ci95": [
+        7.487824132648047,
+        8.181297434751512
+       ],
+       "diff_ms": 6.868100004794542
+      }
+     },
+     "decision_B_over_A0_1p05": [
+      "FAIL",
+      "resolved overhead regression (lower95 > 1.05 and difference > 0.10 ms)"
+     ],
+     "note_in_file": "full WL118A-method measurement",
+     "full_design": true,
+     "ci_within_0p95_1p05": false,
+     "overhead_measurement_valid": true,
+     "overhead_clause_pass": false,
+     "same_process_I_over_A0_reported": {
+      "ratio": 7.580785658617472,
+      "ci95": [
+       7.3285070816725035,
+       7.931003875535092
+      ],
+      "diff_ms": 6.500500014226418
+     }
+    }
+   },
+   "missing": []
+  },
+  "V15": {
+   "label": "NOT_TESTED",
+   "clauses": {},
+   "evidence": {},
+   "missing": [],
+   "note": "Stage F gate: opens only if V12 qualifies and a BMW27 amendment is frozen; no such amendment exists"
+  },
+  "V16": {
+   "label": "CONDITIONALLY_SUPPORTED",
+   "clauses": {
+    "LR3_backend_consumed_parity": true,
+    "D01_backend_consumed": true,
+    "dense_diagnostic_runs": true,
+    "selective_update_measured": false
+   },
+   "evidence": {
+    "c4": {
+     "V4_C4_measured": true,
+     "V16_dense_diagnostic_runs": true,
+     "c3_seeds_measured": [
+      "C3_s13201",
+      "C3_s13202"
+     ],
+     "all_c3_seeds_measured": true,
+     "c3s_controls_measured": [
+      "C3s_s13201",
+      "C3s_s13202"
+     ],
+     "dense_relation_valid": true,
+     "selective_update": "NOT MEASURED (the LR3 backend has no selective relation update; C4 builds the cohort relation in full)",
+     "rule_text": {
+      "V4": "SUPPORTED iff B6 passes, C2 = C1 (B1) holds, the C3 flight consumes non-broadcast sender coefficients (fraction of rays with non-uniform hs or ga > 0.5) and C4 is measured; CONDITIONALLY iff all but C4 hold",
+      "V16": "SUPPORTED iff the RelationBackend contract is consumed by LR3 (native, B1 rebuild) and D01 (domain-flagged) and the dense diagnostic runs, with selective update measured; CONDITIONALLY iff all of that except selective update (NOT MEASURED); NOT_SUPPORTED iff a backend fails its parity"
+     }
+    }
+   },
+   "missing": []
+  },
+  "V17": {
+   "label": "CONDITIONALLY_SUPPORTED",
+   "clauses": {
+    "all_measured": true,
+    "ratio_le_1p25": false,
+    "exclusive_gpu_valid": true
+   },
+   "evidence": {
+    "ratio_C2_over_C1": {
+     "ratio": 6.260144785933599,
+     "ci95": [
+      5.803554596472123,
+      6.697545758193818
+     ],
+     "diff_ms": 5.411899990576785,
+     "n_num": 120,
+     "n_den": 120,
+     "bootstrap": {
+      "draws": 2000,
+      "seed": 13271
+     }
+    },
+    "ratio_C3_over_C1_reported": {
+     "ratio": 11.640132121234306,
+     "ci95": [
+      10.825628068085706,
+      12.560227984113585
+     ],
+     "diff_ms": 10.947099988698028,
+     "n_num": 120,
+     "n_den": 120,
+     "bootstrap": {
+      "draws": 2000,
+      "seed": 13271
+     }
+    }
+   },
+   "missing": []
+  }
+ },
+ "amendment3": {
+  "label": "NOT_TRIGGERED",
+  "statuses": {
+   "lr3_h2_s13201": "completed",
+   "lr3_h2_s13202": "completed",
+   "d01_h2_s13211": "completed",
+   "d01_h2_s13212": "completed",
+   "lr3_scalar_s13201": "completed",
+   "lr3_scalar_s13202": "completed",
+   "d01_scalar_s13211": "completed",
+   "d01_scalar_s13212": "completed"
+  },
+  "eligible_dead_stops": [],
+  "ineligible_dead_stops_LR3": [],
+  "missing_training_records": [],
+  "mis_result": null,
+  "rule": "trigger = an eligible arm (D01, opaque-only) ends STOP_DEAD_1000; LR3 (point lights) is ineligible"
+ },
+ "separate_not_in_central": [
+  "V14a",
+  "V14b",
+  "V14c",
+  "V14d",
+  "V14e",
+  "V15",
+  "V17"
+ ],
+ "stageB_steps_rc": {
+  "B_tests132": [
+   "0"
+  ],
+  "B_regress132": [
+   "0"
+  ],
+  "B_b4_rt101": [
+   "0"
+  ],
+  "B_xri_groupAB": [
+   "0"
+  ],
+  "B_lr3_selftest": [
+   "1"
+  ],
+  "B_d01_selftest": [
+   "0"
+  ],
+  "B_opt_selftest": [
+   "0"
+  ],
+  "B_edit_selftest": [
+   "1"
+  ],
+  "B_train_st_new": [
+   "0"
+  ],
+  "B_train_st_legacy": [
+   "0"
+  ],
+  "B_lr3_selftest_abs": [
+   "0"
+  ],
+  "C_sidecar_train": [
+   "0"
+  ],
+  "C_sidecar_val": [
+   "0"
+  ],
+  "D_gen_train": [
+   "0"
+  ],
+  "D_gen_val": [
+   "0"
+  ]
+ },
+ "input_sha256": {
+  "regress/opaque130.json": "88e55d8f200b13b3b4726790cfe9e243e082c9d26402d49f8b1c9aa29cc1bcfc",
+  "regress/test117_compile.json": "a23027bf3a722c0d631b512caa00a35eb72341075cf9cad4c7000d54d568ddde",
+  "regress/test117_lr3_F10202.json": "84fdbd2af51d7551649538d9510eefe4b55e20fa526167b3bf42e2234e6d5bc9",
+  "regress/test117_lr3_F10203.json": "6a5374ec6ebc783748727a3a31f8b78054e616557f80ba827e5fc3b145dea5e9",
+  "regress/test117_lr3_F10208.json": "78d986f4c9d5fb01d5b1901518367b9baeea250f5d32a02f094bc9bf4b791b4e",
+  "regress/test_r117_lr3.json": "45e1cc1fb401aabd11edba6148378376793a08ac46c60b1876c84f47ae207d12",
+  "regress/test_r117_sss.json": "2f8222c4300445e5c3bdc9b7c53b6559875e373abd5815c054d81b2a1dac1847",
+  "regress/tests128.json": "3652755083ee0c9a16212a4693758f794a7c8c8bd3b43c0d659519b59ab7608f",
+  "regress/tests130.json": "db442d5b999e638c005de0f128c09ba3a74f87925864f8ba9c2908c258bb9479",
+  "regress/tests130a.json": "38fc884f864f4af2e1538878acb4815694eedcf3095596c425de073056817452",
+  "regress/tests86.json": "5f2b17e54528fa807328d134efd5753fedfe4dd438a62e35d7a48b78c0a20ac7",
+  "regress/wl126d_stageD_all.json": "f5e2fc06309233d6788f2a4645716f4e952e448b07579822e943935701257ba3",
+  "regress/xri_focused_lr3.json": "db7acf31ad7997c974a757c3a4a688da7e3d2e43dd26b98fc9df2bb78b107003",
+  "regress/xri_focused_sss.json": "7a39c7c1a40b75f89abd39b41ae997cf664371871a4315f39662deed36564d13",
+  "regress/xri_r5a_equiv.json": "63d664e29c73fab5969b72e0ed3115e5f1eddc8fabb70247a87aa0ed19d5317c",
+  "regress/xri_rawonly_lr3.json": "4eebb8f22c2427e6fc4da567892c34d7ec82e0626a89cf1c0e87357bfebe2058",
+  "regress/xri_rawonly_sss.json": "d6ca3fb2ffe59ae5c30e43be809d7f8abf3c72b67125dd1e7cabc481e8f017d4",
+  "primary\\stageB\\b4\\b4_result.json": "cc95bb4019ec6d370f263603d2120a5dec21be98049e72b79f7922fd81264a18",
+  "primary\\stageB\\xri_groupAB\\groupAB_result.json": "3aeeaa28c02616254ed518f308b8e803c57cfd213069930954e4fae4f0cc231d",
+  "primary\\stageB\\lr3_132_selftest_abs.json": "34fc367bf7f005f5695aa9c000133ebbf511eb52667a2bb5c5d27d456d7284c3",
+  "primary\\stageB\\d01_132_selftest.json": "8ff6549cef3736637b66fc0277626bc6d377d6466ae8f79276132c308ab8f850",
+  "primary\\stageB\\optical_132_selftest.json": "6abda5743b272c0643bd6436be7eae436f75a7f32c88b269bb9e475e858c2a8a",
+  "primary\\stageB\\xri_132_selftest.json": "1daa590f712da864565a6ea8deffbbe5fdd361b7bcaf6cd12dd160f3687516dd",
+  "primary\\stageB\\lr3_edit132_selftest.json": "377ed17eabca0f2106818e6608d464c0a2446b6774642bc998287047ca32448c",
+  "primary\\train\\probe_gate.json": "662866333815dfdb20c0ccc0d2a0b3bde36eaebf2293c4e61660512fe1598ccd",
+  "primary\\train\\lr3_h2_s13201\\training.json": "34320ff57ca6a0ad200263be93d85ada006f220fc750e9a29dbfd5ee61be2e0b",
+  "primary\\train\\lr3_h2_s13202\\training.json": "97370b87eec580215daf09ca7fb5b75af7b44ca3777dceda4f650ea29234d3e4",
+  "primary\\train\\d01_h2_s13211\\training.json": "fa722390bb0a237dfd333a6a6a6d70344577e930fe44afea15f266935c21ea1d",
+  "primary\\train\\d01_h2_s13212\\training.json": "8b7fa09216f868209566a44221e6d473b292340ada75055de6917491447d2046",
+  "primary\\train\\lr3_scalar_s13201\\training.json": "0e71c8fccb33e0d330fbe327086a10b734a2f1ae51487868bee95f9583c40b39",
+  "primary\\train\\lr3_scalar_s13202\\training.json": "c88311ea115af11c5893e914b739370f1c30a3f274c395cd520c1160f42f8d99",
+  "primary\\train\\d01_scalar_s13211\\training.json": "810b89e0b1de75c48da28e8a735133b9bf867f8d88613477b4c766b973b6db91",
+  "primary\\train\\d01_scalar_s13212\\training.json": "0150e706771be3604ccce6641dd31e52bf34dcf8ba846fabf49d309411411dcb",
+  "primary\\eval\\lr3\\lr3_result.json": "a4d1e8cd63e3d6c12a1e44959dd5fb0c9bc168cdfcb5f4984f50a0748dcb5766",
+  "primary\\eval\\c4\\c4_dense132_result.json": "650fb59e97011d4db4944c4f756a7bfb42e3e5ea80cd15dba6a6479ff622b80c",
+  "primary\\eval\\lr3edit\\lr3edit_result.json": "03cba15731e142abf83c1d7e2fc6834e6f8e3349796d542b236563029595d1a2",
+  "primary\\eval\\xri\\xri_result.json": "39c8f59f29a0542cf91cc8ceaa4792df9024c8f131ca2e024ec6039adbc0f629",
+  "primary\\eval\\d01\\d01_result.json": "4ecf1ab8d3d862e15550a0d15d9f1de12e66c04aa362f18004d50bb6df246b40",
+  "primary\\eval\\res\\res_result.json": "bd3c0e1a5f2842906b83a1670fa5ca0f61fe8f2342cb573763a379423b20d5e7"
+ },
+ "script_sha256": "9a2d1765f5e918b09e35bf53db854490d955c6d86b4b9a5ab40bdf20ab1bc967"
+}

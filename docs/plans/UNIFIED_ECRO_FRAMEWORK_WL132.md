@@ -1,6 +1,6 @@
 # Unified ECRO Framework Integration (WL132): architecture and integration candidate inventory
 
-Status: **experimental integration candidate, not adopted.** This document records the integrated architecture that WL132 builds
+Status: **experimental integration candidate, not adopted.** WL132 closed on 2026-12-17 with central verdict NOT_SUPPORTED (worklog §8). This document records the integrated architecture that WL132 builds
 and qualifies. It is not a production decision. Execution evidence, measurements and verdicts belong to
 `docs/worklogs/132_WORKLOG_UNIFIED_ECRO_FRAMEWORK_INTEGRATION.md`. The frozen conditions live in
 `experiments/ecro_int132/protocol/`.
@@ -471,6 +471,10 @@ Transport renderer ─► RAW radiance (E1, E2, HIGH; EMIT and tagged components
     - Fresh matched scalar and H2 arms are trained on the same seeds and schedule.
     - Learnability is judged by a frozen rule, and avoiding collapse alone is not sufficient.
   - Amendment verdicts stay separate from the primary NEE verdicts.
+  - Outcome: NOT_TRIGGERED (no arm ended with the dead-output stop).
+- **Amendment 4 (2026-12-15, `protocol/amendment4_132.json`): qualification correction for B6 and V2.** It replaces the in-process rerun control of B6 by a
+  fresh-process control, and the mapped V2 statistic by the recovered one. Original verdicts are kept. Both items are INCONCLUSIVE (worklog §5).
+- **Amendment 5 (`protocol/amendment5_132.json`)** is an unapplied draft about training concurrency.
 
 ## 10. Comparison arms and stages (summary; frozen detail in the protocol)
 
