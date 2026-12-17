@@ -1,5 +1,6 @@
 """WL138 fixtures for the unchanged WL130A physical-room walker and tagged reference."""
 
+import argparse
 import json
 import math
 from pathlib import Path
@@ -77,18 +78,19 @@ def data_metric(x0, x1, y0, y1, mask):
                 energy_ratio=float(rx.sum()/ry.sum()))
 
 
-def run(name, emitter, floor):
+def run(name, emitter, floor, spp=None):
     ctx, phi = scene(emitter, floor)
+    spp = spp or P["spp_per_half"]
     native, ref, timing = [], [], []
     torch.cuda.reset_peak_memory_stats()
     for i in range(2):
         t = time.perf_counter()
-        n, domain = W.render_n_split(ctx, P["spp_per_half"], P["native_seeds"][i], chunk=4, depth=P["depth"])
+        n, domain = W.render_n_split(ctx, spp, P["native_seeds"][i], chunk=4, depth=P["depth"])
         assert not np.any(domain)
         torch.cuda.synchronize()
         tn = time.perf_counter() - t
         t = time.perf_counter()
-        q = W.qd_camera(ctx, P["spp_per_half"], P["reference_seeds"][i], chunk=4, depth=P["depth"])
+        q = W.qd_camera(ctx, spp, P["reference_seeds"][i], chunk=4, depth=P["depth"])
         torch.cuda.synchronize()
         timing.append([tn, time.perf_counter() - t])
         native.append(n)
@@ -102,7 +104,7 @@ def run(name, emitter, floor):
     floor_crop[int(.69*sz):int(.92*sz), int(.20*sz):int(.8*sz)] = True
     metrics = {k: data_metric(n[0, ..., 3, :], n[1, ..., 3, :], q[0, ..., room, :], q[1, ..., room, :], roi)
                for k, roi in (("room", full), ("floor_crop", floor_crop))}
-    stats = dict(emitter=emitter, material=floor, emitted_power=phi, metrics=metrics,
+    stats = dict(emitter=emitter, material=floor, emitted_power=phi, metrics=metrics, spp_per_half=spp,
                  native_direct_share=float(n[..., 0, :].sum()/n[..., 3, :].sum()),
                  native_indirect_share=float(n[..., 1:3, :].sum()/n[..., 3, :].sum()),
                  times_seconds=timing, torch_peak_allocated=torch.cuda.max_memory_allocated())
@@ -113,9 +115,17 @@ def run(name, emitter, floor):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--precision-repeat", action="store_true",
+                        help="Repeat only the two noisy sharp cases with 128 samples per half")
+    args = parser.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if any("ecro_int132" in getattr(m, "__file__", "") or "ecro_coflo137" in getattr(m, "__file__", "")
            for m in list(sys.modules.values()) if getattr(m, "__file__", None)):
         raise RuntimeError("Unexpected integration import")
-    for args in VIEWS:
-        run(*args)
+    if args.precision_repeat:
+        for name, emitter, floor in VIEWS[-2:]:
+            run(f"{name}_q128", emitter, floor, spp=128)
+    else:
+        for view in VIEWS:
+            run(*view)

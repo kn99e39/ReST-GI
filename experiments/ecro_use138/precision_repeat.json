@@ -1,0 +1,7 @@
+{
+  "status": "Prospective repeat recorded after the original 16-spp native baseline",
+  "reason": "Independent reference mean noise above 0.35 on low-roughness and ideal-floor room fields.",
+  "cases": ["rect_large_sharp", "rect_large_mirror"],
+  "spp_per_half": 128,
+  "preserve": "Original renders, scene, path owners, emitters, two per-arm launch seeds, metrics and references. Report both sample budgets and interpret each within its precision. No transport implementation or model changes."
+}
