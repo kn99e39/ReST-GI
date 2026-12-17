@@ -1,0 +1,1804 @@
+{
+ "group": "FLOOR",
+ "cohort": [
+  "E2_T0",
+  "opaque"
+ ],
+ "cohort_families": [
+  "BEAMD"
+ ],
+ "c0_root": "results\\dft126d\\stageC0",
+ "interface": {
+  "cls": "OpaqueK",
+  "sides": [
+   "ext"
+  ],
+  "has_transmission": false,
+  "interior_port": null
+ },
+ "env": {
+  "torch": "2.8.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "memory_fraction": 0.4
+ },
+ "code_drift": {
+  "main_files_equal": {
+   "script": true,
+   "workload": true,
+   "ports": true
+  },
+  "modules_equal_or_not_loaded": {
+   "backend124": true,
+   "backend125": true,
+   "basis124": true,
+   "block125a": true,
+   "candidate115": true,
+   "closure83_dr": true,
+   "common100": true,
+   "common112": true,
+   "common113": true,
+   "common114": true,
+   "common115": true,
+   "couple126": true,
+   "data125a": true,
+   "ecro125": true,
+   "gen117": true,
+   "geomdesc115": true,
+   "incident126c": true,
+   "layered81": true,
+   "model113": true,
+   "model115": true,
+   "model124": true,
+   "model86": true,
+   "physical126": true,
+   "physical126d": true,
+   "ports126": true,
+   "pt100": true,
+   "pt86": true,
+   "rt117_rep": true,
+   "scene86": true,
+   "source125b": true,
+   "state125": true,
+   "tracer112": true,
+   "tracer113": true,
+   "tracer114": true,
+   "tracer115": true,
+   "train124": true,
+   "workload126d": true
+  },
+  "all_loaded_equal": true
+ },
+ "timing": {
+  "cohort_build_s": 4.8126903000083985,
+  "group_build_s": 0.3842675999912899,
+  "total_build_s": 5.196957899999688
+ },
+ "spmm_nondeterminism": {
+  "max_abs_rerun_diff": {
+   "P1": 4.172325134277344e-07,
+   "P1_rel": 9.117249060255834e-07,
+   "Pm": 2.384185791015625e-07,
+   "Pm_rel": 3.3312440880827575e-07
+  },
+  "reruns": 8,
+  "note": "identical input, identical CSR matrix; the only non-bitwise stage of the WL126D chain"
+ },
+ "held_configs": {
+  "BEAMD/held_bin": 90,
+  "BEAMD/held_member": 120
+ },
+ "checkpoints": {
+  "FLOOR__FF__modular__1268101": {
+   "checkpoint": "results\\dft126d\\stageC1\\checkpoints\\FLOOR__FF__modular__1268101.pt",
+   "hash": {
+    "file_sha256_before": "fe38024a615f5f54ad672d46dfb3df00d197e5cac6be74167974737d7e5c6607",
+    "state_sha256_before": "998ae079eb5c7a1de7bf28ef7459a4adc020f3e4b5ffa04e0e5528f6e2d57fa9",
+    "digest_before": "c7f957a002db5c39a3cfbd7ae8dcfc78495663899788e0993b3d1a0472f90347",
+    "stored_sender_digest": "c7f957a002db5c39a3cfbd7ae8dcfc78495663899788e0993b3d1a0472f90347",
+    "stored_receiver_digest": "1e203571724228fe5fbdeb8954bcca3e8d0b2a39357f4af9dde7fb23981e904d",
+    "sender_digest_matches_stored": true,
+    "receiver_digest_matches_stored": true,
+    "independent_sender_digest_equal": true,
+    "file_sha256_after": "fe38024a615f5f54ad672d46dfb3df00d197e5cac6be74167974737d7e5c6607",
+    "state_sha256_after": "998ae079eb5c7a1de7bf28ef7459a4adc020f3e4b5ffa04e0e5528f6e2d57fa9",
+    "digest_after": "c7f957a002db5c39a3cfbd7ae8dcfc78495663899788e0993b3d1a0472f90347",
+    "unchanged": true
+   },
+   "bitwise": {
+    "BEAMD/held_bin": {
+     "configs": 90,
+     "max_abs_b": 0.0,
+     "max_abs_y": 0.0,
+     "max_abs_e": 4.76837158203125e-07,
+     "max_abs_T_end_to_end": 3.725290298461914e-09,
+     "max_abs_T_given_same_e": 0.0,
+     "max_abs_rerun_b": 0.0,
+     "max_abs_rerun_y": 0.0,
+     "max_abs_rerun_e": 4.76837158203125e-07,
+     "max_abs_rerun_T": 2.7939677238464355e-09,
+     "bitwise_b_y_T_given_e": true,
+     "end_to_end_within_rerun_control": true
+    },
+    "BEAMD/held_member": {
+     "configs": 120,
+     "max_abs_b": 0.0,
+     "max_abs_y": 0.0,
+     "max_abs_e": 2.682209014892578e-07,
+     "max_abs_T_end_to_end": 2.7939677238464355e-09,
+     "max_abs_T_given_same_e": 0.0,
+     "max_abs_rerun_b": 0.0,
+     "max_abs_rerun_y": 0.0,
+     "max_abs_rerun_e": 3.5762786865234375e-07,
+     "max_abs_rerun_T": 2.7939677238464355e-09,
+     "bitwise_b_y_T_given_e": true,
+     "end_to_end_within_rerun_control": true
+    }
+   },
+   "timing_note": "first evaluation includes the physical half-A hit regeneration of the held configurations (cached)",
+   "eval_seconds": 7.782573699994828,
+   "metrics": {
+    "BEAMD/held_bin": {
+     "composed/diffuse": {
+      "stored": 0.25453004240989685,
+      "recomputed": 0.25453004240989685,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/shifted": {
+      "stored": 0.2492605298757553,
+      "recomputed": 0.2492605447769165,
+      "abs_diff": 1.4901161193847656e-08,
+      "rel_diff": 5.978147122320243e-08
+     },
+     "composed/narrow": {
+      "stored": 0.6643398404121399,
+      "recomputed": 0.6643398404121399,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/correlated": {
+      "stored": 0.2913963496685028,
+      "recomputed": 0.2913963496685028,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/directional": {
+      "stored": 0.2857844829559326,
+      "recomputed": 0.2857844829559326,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/all": {
+      "stored": 0.25456300377845764,
+      "recomputed": 0.25456300377845764,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/diffuse": {
+      "stored": 0.0055237640626728535,
+      "recomputed": 0.0055237640626728535,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/shifted": {
+      "stored": 0.14358124136924744,
+      "recomputed": 0.14358124136924744,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/narrow": {
+      "stored": 0.5579854249954224,
+      "recomputed": 0.5579854249954224,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/correlated": {
+      "stored": 0.24959975481033325,
+      "recomputed": 0.24959975481033325,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/directional": {
+      "stored": 0.2354215383529663,
+      "recomputed": 0.2354215383529663,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/all": {
+      "stored": 0.005765639245510101,
+      "recomputed": 0.005765639245510101,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/diffuse": {
+      "stored": 0.0704047679901123,
+      "recomputed": 0.0704047679901123,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/shifted": {
+      "stored": 0.2244284451007843,
+      "recomputed": 0.2244284600019455,
+      "abs_diff": 1.4901161193847656e-08,
+      "rel_diff": 6.639604523907821e-08
+     },
+     "learned_sender_analytic_receiver/narrow": {
+      "stored": 0.5796231031417847,
+      "recomputed": 0.5796231031417847,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/correlated": {
+      "stored": 0.27867305278778076,
+      "recomputed": 0.27867305278778076,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/directional": {
+      "stored": 0.27143195271492004,
+      "recomputed": 0.27143195271492004,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/all": {
+      "stored": 0.07061626762151718,
+      "recomputed": 0.07061626762151718,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/diffuse": {
+      "stored": 0.22143365442752838,
+      "recomputed": 0.22143365442752838,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/shifted": {
+      "stored": 0.15006420016288757,
+      "recomputed": 0.15006420016288757,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/narrow": {
+      "stored": 0.5799514055252075,
+      "recomputed": 0.5799514055252075,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/correlated": {
+      "stored": 0.23895218968391418,
+      "recomputed": 0.23895218968391418,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/directional": {
+      "stored": 0.22707249224185944,
+      "recomputed": 0.22707249224185944,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/all": {
+      "stored": 0.22143961489200592,
+      "recomputed": 0.22143961489200592,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "sender_query_l1": {
+      "stored": 0.43053486689536685,
+      "recomputed": 0.4305348676357066,
+      "abs_diff": 7.403397339622586e-10,
+      "rel_diff": 1.7195813646892944e-09
+     }
+    },
+    "BEAMD/held_member": {
+     "composed/diffuse": {
+      "stored": 0.2691335082054138,
+      "recomputed": 0.2691335082054138,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/shifted": {
+      "stored": 0.17858873307704926,
+      "recomputed": 0.17858873307704926,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/narrow": {
+      "stored": 0.6138383150100708,
+      "recomputed": 0.6138383150100708,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/correlated": {
+      "stored": 0.25758635997772217,
+      "recomputed": 0.25758635997772217,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/directional": {
+      "stored": 0.24717973172664642,
+      "recomputed": 0.24717973172664642,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/all": {
+      "stored": 0.2690724730491638,
+      "recomputed": 0.2690724730491638,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/diffuse": {
+      "stored": 0.0062394230626523495,
+      "recomputed": 0.0062394230626523495,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/shifted": {
+      "stored": 0.14121834933757782,
+      "recomputed": 0.14121834933757782,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/narrow": {
+      "stored": 0.5846038460731506,
+      "recomputed": 0.5846038460731506,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/correlated": {
+      "stored": 0.2270820289850235,
+      "recomputed": 0.2270820289850235,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/directional": {
+      "stored": 0.21576756238937378,
+      "recomputed": 0.21576756238937378,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/all": {
+      "stored": 0.0068219443783164024,
+      "recomputed": 0.0068219443783164024,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/diffuse": {
+      "stored": 0.07568499445915222,
+      "recomputed": 0.07568499445915222,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/shifted": {
+      "stored": 0.176665797829628,
+      "recomputed": 0.176665797829628,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/narrow": {
+      "stored": 0.5852938890457153,
+      "recomputed": 0.5852938890457153,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/correlated": {
+      "stored": 0.25659841299057007,
+      "recomputed": 0.25659841299057007,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/directional": {
+      "stored": 0.24606505036354065,
+      "recomputed": 0.24606505036354065,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/all": {
+      "stored": 0.07615868002176285,
+      "recomputed": 0.07615868002176285,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/diffuse": {
+      "stored": 0.22734232246875763,
+      "recomputed": 0.22734232246875763,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/shifted": {
+      "stored": 0.14183813333511353,
+      "recomputed": 0.14183813333511353,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/narrow": {
+      "stored": 0.6410927772521973,
+      "recomputed": 0.6410927772521973,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/correlated": {
+      "stored": 0.2199208289384842,
+      "recomputed": 0.2199208289384842,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/directional": {
+      "stored": 0.2096424549818039,
+      "recomputed": 0.2096424549818039,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/all": {
+      "stored": 0.22729310393333435,
+      "recomputed": 0.22729310393333435,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "sender_query_l1": {
+      "stored": 0.42480219472969794,
+      "recomputed": 0.4248021936211387,
+      "abs_diff": 1.1085592444004533e-09,
+      "rel_diff": 2.6095892586097173e-09
+     }
+    }
+   },
+   "metrics_max_abs_diff": 1.4901161193847656e-08,
+   "composed_from_wrapped_chain": {
+    "BEAMD/held_bin": {
+     "diffuse": {
+      "stored": 0.25453004240989685,
+      "recomputed": 0.25453007221221924,
+      "abs_diff": 2.9802322387695312e-08
+     },
+     "shifted": {
+      "stored": 0.2492605298757553,
+      "recomputed": 0.2492605447769165,
+      "abs_diff": 1.4901161193847656e-08
+     },
+     "narrow": {
+      "stored": 0.6643398404121399,
+      "recomputed": 0.6643398404121399,
+      "abs_diff": 0.0
+     },
+     "correlated": {
+      "stored": 0.2913963496685028,
+      "recomputed": 0.2913963496685028,
+      "abs_diff": 0.0
+     },
+     "directional": {
+      "stored": 0.2857844829559326,
+      "recomputed": 0.2857844829559326,
+      "abs_diff": 0.0
+     },
+     "all": {
+      "stored": 0.25456300377845764,
+      "recomputed": 0.25456300377845764,
+      "abs_diff": 0.0
+     }
+    },
+    "BEAMD/held_member": {
+     "diffuse": {
+      "stored": 0.2691335082054138,
+      "recomputed": 0.2691335082054138,
+      "abs_diff": 0.0
+     },
+     "shifted": {
+      "stored": 0.17858873307704926,
+      "recomputed": 0.17858873307704926,
+      "abs_diff": 0.0
+     },
+     "narrow": {
+      "stored": 0.6138383150100708,
+      "recomputed": 0.6138383150100708,
+      "abs_diff": 0.0
+     },
+     "correlated": {
+      "stored": 0.25758635997772217,
+      "recomputed": 0.25758635997772217,
+      "abs_diff": 0.0
+     },
+     "directional": {
+      "stored": 0.24717973172664642,
+      "recomputed": 0.24717973172664642,
+      "abs_diff": 0.0
+     },
+     "all": {
+      "stored": 0.2690724730491638,
+      "recomputed": 0.2690724730491638,
+      "abs_diff": 0.0
+     }
+    }
+   },
+   "composed_from_wrapped_chain_max_abs_diff": 2.9802322387695312e-08
+  },
+  "FLOOR__FF__modular__1268102": {
+   "checkpoint": "results\\dft126d\\stageC1\\checkpoints\\FLOOR__FF__modular__1268102.pt",
+   "hash": {
+    "file_sha256_before": "798874ec398e1967950b6459c30f19efdac3fe76bac18cbf489e4f994e4fa6ba",
+    "state_sha256_before": "eb4738709185f2f4450f402a48984d28d76b2b40b83208ca7c6ac8948da25215",
+    "digest_before": "40a6b1dc15ded4e54a85d9dbd43490546725602f0fe587fa2d7646da7ddaff48",
+    "stored_sender_digest": "40a6b1dc15ded4e54a85d9dbd43490546725602f0fe587fa2d7646da7ddaff48",
+    "stored_receiver_digest": "1e203571724228fe5fbdeb8954bcca3e8d0b2a39357f4af9dde7fb23981e904d",
+    "sender_digest_matches_stored": true,
+    "receiver_digest_matches_stored": true,
+    "independent_sender_digest_equal": true,
+    "file_sha256_after": "798874ec398e1967950b6459c30f19efdac3fe76bac18cbf489e4f994e4fa6ba",
+    "state_sha256_after": "eb4738709185f2f4450f402a48984d28d76b2b40b83208ca7c6ac8948da25215",
+    "digest_after": "40a6b1dc15ded4e54a85d9dbd43490546725602f0fe587fa2d7646da7ddaff48",
+    "unchanged": true
+   },
+   "bitwise": {
+    "BEAMD/held_bin": {
+     "configs": 90,
+     "max_abs_b": 0.0,
+     "max_abs_y": 0.0,
+     "max_abs_e": 4.76837158203125e-07,
+     "max_abs_T_end_to_end": 2.7939677238464355e-09,
+     "max_abs_T_given_same_e": 0.0,
+     "max_abs_rerun_b": 0.0,
+     "max_abs_rerun_y": 0.0,
+     "max_abs_rerun_e": 4.76837158203125e-07,
+     "max_abs_rerun_T": 3.725290298461914e-09,
+     "bitwise_b_y_T_given_e": true,
+     "end_to_end_within_rerun_control": true
+    },
+    "BEAMD/held_member": {
+     "configs": 120,
+     "max_abs_b": 0.0,
+     "max_abs_y": 0.0,
+     "max_abs_e": 3.5762786865234375e-07,
+     "max_abs_T_end_to_end": 2.7939677238464355e-09,
+     "max_abs_T_given_same_e": 0.0,
+     "max_abs_rerun_b": 0.0,
+     "max_abs_rerun_y": 0.0,
+     "max_abs_rerun_e": 4.76837158203125e-07,
+     "max_abs_rerun_T": 2.7939677238464355e-09,
+     "bitwise_b_y_T_given_e": true,
+     "end_to_end_within_rerun_control": true
+    }
+   },
+   "eval_seconds": 1.8173194999981206,
+   "metrics": {
+    "BEAMD/held_bin": {
+     "composed/diffuse": {
+      "stored": 0.2549166679382324,
+      "recomputed": 0.2549166679382324,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/shifted": {
+      "stored": 0.23715820908546448,
+      "recomputed": 0.23715820908546448,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/narrow": {
+      "stored": 0.6469557285308838,
+      "recomputed": 0.6469557285308838,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/correlated": {
+      "stored": 0.2981392741203308,
+      "recomputed": 0.2981392741203308,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/directional": {
+      "stored": 0.28999990224838257,
+      "recomputed": 0.28999990224838257,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/all": {
+      "stored": 0.2549535930156708,
+      "recomputed": 0.2549535930156708,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/diffuse": {
+      "stored": 0.0055237640626728535,
+      "recomputed": 0.0055237640626728535,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/shifted": {
+      "stored": 0.14358124136924744,
+      "recomputed": 0.14358124136924744,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/narrow": {
+      "stored": 0.5579854249954224,
+      "recomputed": 0.5579854249954224,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/correlated": {
+      "stored": 0.24959975481033325,
+      "recomputed": 0.24959975481033325,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/directional": {
+      "stored": 0.2354215383529663,
+      "recomputed": 0.2354215383529663,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/all": {
+      "stored": 0.005765639245510101,
+      "recomputed": 0.005765639245510101,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/diffuse": {
+      "stored": 0.07222656160593033,
+      "recomputed": 0.07222656160593033,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/shifted": {
+      "stored": 0.21393758058547974,
+      "recomputed": 0.21393758058547974,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/narrow": {
+      "stored": 0.5443089008331299,
+      "recomputed": 0.5443089008331299,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/correlated": {
+      "stored": 0.2890818417072296,
+      "recomputed": 0.2890818417072296,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/directional": {
+      "stored": 0.27903592586517334,
+      "recomputed": 0.27903592586517334,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/all": {
+      "stored": 0.07244415581226349,
+      "recomputed": 0.07244415581226349,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/diffuse": {
+      "stored": 0.22143365442752838,
+      "recomputed": 0.22143365442752838,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/shifted": {
+      "stored": 0.15006420016288757,
+      "recomputed": 0.15006420016288757,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/narrow": {
+      "stored": 0.5799514055252075,
+      "recomputed": 0.5799514055252075,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/correlated": {
+      "stored": 0.23895218968391418,
+      "recomputed": 0.23895218968391418,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/directional": {
+      "stored": 0.22707247734069824,
+      "recomputed": 0.22707247734069824,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/all": {
+      "stored": 0.22143961489200592,
+      "recomputed": 0.22143961489200592,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "sender_query_l1": {
+      "stored": 0.4220031057385094,
+      "recomputed": 0.4220031071266464,
+      "abs_diff": 1.388136994240341e-09,
+      "rel_diff": 3.2893999483986927e-09
+     }
+    },
+    "BEAMD/held_member": {
+     "composed/diffuse": {
+      "stored": 0.2661096453666687,
+      "recomputed": 0.2661096453666687,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/shifted": {
+      "stored": 0.16843397915363312,
+      "recomputed": 0.16843397915363312,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/narrow": {
+      "stored": 0.6064786911010742,
+      "recomputed": 0.6064786911010742,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/correlated": {
+      "stored": 0.268940269947052,
+      "recomputed": 0.268940269947052,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/directional": {
+      "stored": 0.25568723678588867,
+      "recomputed": 0.25568723678588867,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/all": {
+      "stored": 0.2660806477069855,
+      "recomputed": 0.2660806477069855,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/diffuse": {
+      "stored": 0.0062394230626523495,
+      "recomputed": 0.0062394230626523495,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/shifted": {
+      "stored": 0.14121834933757782,
+      "recomputed": 0.14121834933757782,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/narrow": {
+      "stored": 0.5846038460731506,
+      "recomputed": 0.5846038460731506,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/correlated": {
+      "stored": 0.2270820289850235,
+      "recomputed": 0.2270820289850235,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/directional": {
+      "stored": 0.21576756238937378,
+      "recomputed": 0.21576756238937378,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/all": {
+      "stored": 0.0068219443783164024,
+      "recomputed": 0.0068219443783164024,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/diffuse": {
+      "stored": 0.06999319791793823,
+      "recomputed": 0.06999319791793823,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/shifted": {
+      "stored": 0.16765260696411133,
+      "recomputed": 0.16765260696411133,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/narrow": {
+      "stored": 0.5821651816368103,
+      "recomputed": 0.5821651816368103,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/correlated": {
+      "stored": 0.26663535833358765,
+      "recomputed": 0.26663535833358765,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/directional": {
+      "stored": 0.25358131527900696,
+      "recomputed": 0.25358131527900696,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/all": {
+      "stored": 0.0705035999417305,
+      "recomputed": 0.0705035999417305,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/diffuse": {
+      "stored": 0.22734232246875763,
+      "recomputed": 0.22734232246875763,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/shifted": {
+      "stored": 0.14183813333511353,
+      "recomputed": 0.14183813333511353,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/narrow": {
+      "stored": 0.6410927772521973,
+      "recomputed": 0.6410927772521973,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/correlated": {
+      "stored": 0.2199208289384842,
+      "recomputed": 0.2199208289384842,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/directional": {
+      "stored": 0.2096424549818039,
+      "recomputed": 0.2096424549818039,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/all": {
+      "stored": 0.22729310393333435,
+      "recomputed": 0.22729310393333435,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "sender_query_l1": {
+      "stored": 0.4147162626090986,
+      "recomputed": 0.4147162639255127,
+      "abs_diff": 1.3164140888477505e-09,
+      "rel_diff": 3.174252392625775e-09
+     }
+    }
+   },
+   "metrics_max_abs_diff": 1.388136994240341e-09,
+   "composed_from_wrapped_chain": {
+    "BEAMD/held_bin": {
+     "diffuse": {
+      "stored": 0.2549166679382324,
+      "recomputed": 0.2549166679382324,
+      "abs_diff": 0.0
+     },
+     "shifted": {
+      "stored": 0.23715820908546448,
+      "recomputed": 0.23715820908546448,
+      "abs_diff": 0.0
+     },
+     "narrow": {
+      "stored": 0.6469557285308838,
+      "recomputed": 0.6469557285308838,
+      "abs_diff": 0.0
+     },
+     "correlated": {
+      "stored": 0.2981392741203308,
+      "recomputed": 0.2981392741203308,
+      "abs_diff": 0.0
+     },
+     "directional": {
+      "stored": 0.28999990224838257,
+      "recomputed": 0.28999990224838257,
+      "abs_diff": 0.0
+     },
+     "all": {
+      "stored": 0.2549535930156708,
+      "recomputed": 0.2549535930156708,
+      "abs_diff": 0.0
+     }
+    },
+    "BEAMD/held_member": {
+     "diffuse": {
+      "stored": 0.2661096453666687,
+      "recomputed": 0.2661096453666687,
+      "abs_diff": 0.0
+     },
+     "shifted": {
+      "stored": 0.16843397915363312,
+      "recomputed": 0.16843397915363312,
+      "abs_diff": 0.0
+     },
+     "narrow": {
+      "stored": 0.6064786911010742,
+      "recomputed": 0.6064786911010742,
+      "abs_diff": 0.0
+     },
+     "correlated": {
+      "stored": 0.268940269947052,
+      "recomputed": 0.268940269947052,
+      "abs_diff": 0.0
+     },
+     "directional": {
+      "stored": 0.25568723678588867,
+      "recomputed": 0.25568723678588867,
+      "abs_diff": 0.0
+     },
+     "all": {
+      "stored": 0.2660806477069855,
+      "recomputed": 0.2660806477069855,
+      "abs_diff": 0.0
+     }
+    }
+   },
+   "composed_from_wrapped_chain_max_abs_diff": 0.0
+  },
+  "FLOOR__SS__modular__1268101": {
+   "checkpoint": "results\\dft126d\\stageC1\\checkpoints\\FLOOR__SS__modular__1268101.pt",
+   "hash": {
+    "file_sha256_before": "0bec4ffd88dc0d7705006a80474e56682670717be97e2af8df502c53a9873358",
+    "state_sha256_before": "0df67bb4f830455b6646f1e46cc7f9e63976ceaf8698bac985ab5c76c66e06bf",
+    "digest_before": "822e6fd89852b530a78d38f7bfcc47ce29d22fd17afba3dfc4513ed9c5f554d5",
+    "stored_sender_digest": "822e6fd89852b530a78d38f7bfcc47ce29d22fd17afba3dfc4513ed9c5f554d5",
+    "stored_receiver_digest": "aefba0ec8bc66969702c31aeefd10471e02e3442ece907a80c28519195de5fea",
+    "sender_digest_matches_stored": true,
+    "receiver_digest_matches_stored": true,
+    "independent_sender_digest_equal": true,
+    "file_sha256_after": "0bec4ffd88dc0d7705006a80474e56682670717be97e2af8df502c53a9873358",
+    "state_sha256_after": "0df67bb4f830455b6646f1e46cc7f9e63976ceaf8698bac985ab5c76c66e06bf",
+    "digest_after": "822e6fd89852b530a78d38f7bfcc47ce29d22fd17afba3dfc4513ed9c5f554d5",
+    "unchanged": true
+   },
+   "bitwise": {
+    "BEAMD/held_bin": {
+     "configs": 90,
+     "max_abs_b": 0.0,
+     "max_abs_y": 0.0,
+     "max_abs_e": 2.980232238769531e-07,
+     "max_abs_T_end_to_end": 5.587935447692871e-09,
+     "max_abs_T_given_same_e": 0.0,
+     "max_abs_rerun_b": 0.0,
+     "max_abs_rerun_y": 0.0,
+     "max_abs_rerun_e": 2.384185791015625e-07,
+     "max_abs_rerun_T": 3.725290298461914e-09,
+     "bitwise_b_y_T_given_e": true,
+     "end_to_end_within_rerun_control": true
+    },
+    "BEAMD/held_member": {
+     "configs": 120,
+     "max_abs_b": 0.0,
+     "max_abs_y": 0.0,
+     "max_abs_e": 1.6391277313232422e-07,
+     "max_abs_T_end_to_end": 4.6566128730773926e-09,
+     "max_abs_T_given_same_e": 0.0,
+     "max_abs_rerun_b": 0.0,
+     "max_abs_rerun_y": 0.0,
+     "max_abs_rerun_e": 1.7881393432617188e-07,
+     "max_abs_rerun_T": 3.725290298461914e-09,
+     "bitwise_b_y_T_given_e": true,
+     "end_to_end_within_rerun_control": true
+    }
+   },
+   "eval_seconds": 0.7295124000083888,
+   "metrics": {
+    "BEAMD/held_bin": {
+     "composed/diffuse": {
+      "stored": 0.34153977036476135,
+      "recomputed": 0.34153977036476135,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/shifted": {
+      "stored": 6.580915927886963,
+      "recomputed": 6.580915927886963,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/narrow": {
+      "stored": 9933.7822265625,
+      "recomputed": 9933.7822265625,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/correlated": {
+      "stored": 1.2869980335235596,
+      "recomputed": 1.2869980335235596,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/directional": {
+      "stored": 2.9141643047332764,
+      "recomputed": 2.9141643047332764,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/all": {
+      "stored": 0.34424644708633423,
+      "recomputed": 0.34424644708633423,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/diffuse": {
+      "stored": 0.0055237640626728535,
+      "recomputed": 0.0055237640626728535,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/shifted": {
+      "stored": 0.14358124136924744,
+      "recomputed": 0.14358124136924744,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/narrow": {
+      "stored": 0.5579854249954224,
+      "recomputed": 0.5579854249954224,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/correlated": {
+      "stored": 0.24959975481033325,
+      "recomputed": 0.24959975481033325,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/directional": {
+      "stored": 0.2354215383529663,
+      "recomputed": 0.2354215383529663,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/all": {
+      "stored": 0.005765639245510101,
+      "recomputed": 0.005765639245510101,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/diffuse": {
+      "stored": 0.2947271168231964,
+      "recomputed": 0.2947271168231964,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/shifted": {
+      "stored": 0.3859207332134247,
+      "recomputed": 0.3859207332134247,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/narrow": {
+      "stored": 0.6447126269340515,
+      "recomputed": 0.6447126269340515,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/correlated": {
+      "stored": 0.5015141367912292,
+      "recomputed": 0.5015141367912292,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/directional": {
+      "stored": 0.48603755235671997,
+      "recomputed": 0.48603755235671997,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/all": {
+      "stored": 0.2949284315109253,
+      "recomputed": 0.2949284315109253,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/diffuse": {
+      "stored": 0.23982836306095123,
+      "recomputed": 0.23982836306095123,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/shifted": {
+      "stored": 6.484262466430664,
+      "recomputed": 6.484262466430664,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/narrow": {
+      "stored": 9765.833984375,
+      "recomputed": 9765.833984375,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/correlated": {
+      "stored": 1.1851131916046143,
+      "recomputed": 1.1851131916046143,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/directional": {
+      "stored": 2.797471523284912,
+      "recomputed": 2.797471523284912,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/all": {
+      "stored": 0.24251925945281982,
+      "recomputed": 0.24251925945281982,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "sender_query_l1": {
+      "stored": 0.8654229523401018,
+      "recomputed": 0.8654229523401018,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     }
+    },
+    "BEAMD/held_member": {
+     "composed/diffuse": {
+      "stored": 0.33914914727211,
+      "recomputed": 0.33914914727211,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/shifted": {
+      "stored": 2.515214204788208,
+      "recomputed": 2.515214204788208,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/narrow": {
+      "stored": 3085.2841796875,
+      "recomputed": 3085.2841796875,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/correlated": {
+      "stored": 0.8378583788871765,
+      "recomputed": 0.8378583788871765,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/directional": {
+      "stored": 1.4054927825927734,
+      "recomputed": 1.4054926633834839,
+      "abs_diff": 1.1920928955078125e-07,
+      "rel_diff": 8.481672124339957e-08
+     },
+     "composed/all": {
+      "stored": 0.34211379289627075,
+      "recomputed": 0.34211379289627075,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/diffuse": {
+      "stored": 0.0062394230626523495,
+      "recomputed": 0.0062394230626523495,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/shifted": {
+      "stored": 0.14121834933757782,
+      "recomputed": 0.14121834933757782,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/narrow": {
+      "stored": 0.5846038460731506,
+      "recomputed": 0.5846038460731506,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/correlated": {
+      "stored": 0.2270820289850235,
+      "recomputed": 0.2270820289850235,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/directional": {
+      "stored": 0.21576756238937378,
+      "recomputed": 0.21576756238937378,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/all": {
+      "stored": 0.0068219443783164024,
+      "recomputed": 0.0068219443783164024,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/diffuse": {
+      "stored": 0.3014848232269287,
+      "recomputed": 0.3014848232269287,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/shifted": {
+      "stored": 0.48740246891975403,
+      "recomputed": 0.48740246891975403,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/narrow": {
+      "stored": 0.7838642597198486,
+      "recomputed": 0.7838642597198486,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/correlated": {
+      "stored": 0.5413243174552917,
+      "recomputed": 0.5413243174552917,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/directional": {
+      "stored": 0.5342209339141846,
+      "recomputed": 0.5342209339141846,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/all": {
+      "stored": 0.30213189125061035,
+      "recomputed": 0.30213189125061035,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/diffuse": {
+      "stored": 0.19641825556755066,
+      "recomputed": 0.19641825556755066,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/shifted": {
+      "stored": 2.4188411235809326,
+      "recomputed": 2.4188411235809326,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/narrow": {
+      "stored": 3039.89892578125,
+      "recomputed": 3039.898681640625,
+      "abs_diff": 0.000244140625,
+      "rel_diff": 8.031208634256029e-08
+     },
+     "physical_sender_learned_receiver/correlated": {
+      "stored": 0.7227392792701721,
+      "recomputed": 0.7227392196655273,
+      "abs_diff": 5.960464477539063e-08,
+      "rel_diff": 8.247046547072946e-08
+     },
+     "physical_sender_learned_receiver/directional": {
+      "stored": 1.287777066230774,
+      "recomputed": 1.287777066230774,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/all": {
+      "stored": 0.19945240020751953,
+      "recomputed": 0.19945240020751953,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "sender_query_l1": {
+      "stored": 0.8655012525203531,
+      "recomputed": 0.8655012525203531,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     }
+    }
+   },
+   "metrics_max_abs_diff": 0.000244140625,
+   "composed_from_wrapped_chain": {
+    "BEAMD/held_bin": {
+     "diffuse": {
+      "stored": 0.34153977036476135,
+      "recomputed": 0.34153977036476135,
+      "abs_diff": 0.0
+     },
+     "shifted": {
+      "stored": 6.580915927886963,
+      "recomputed": 6.580915927886963,
+      "abs_diff": 0.0
+     },
+     "narrow": {
+      "stored": 9933.7822265625,
+      "recomputed": 9933.7822265625,
+      "abs_diff": 0.0
+     },
+     "correlated": {
+      "stored": 1.2869980335235596,
+      "recomputed": 1.2869980335235596,
+      "abs_diff": 0.0
+     },
+     "directional": {
+      "stored": 2.9141643047332764,
+      "recomputed": 2.9141643047332764,
+      "abs_diff": 0.0
+     },
+     "all": {
+      "stored": 0.34424644708633423,
+      "recomputed": 0.34424644708633423,
+      "abs_diff": 0.0
+     }
+    },
+    "BEAMD/held_member": {
+     "diffuse": {
+      "stored": 0.33914914727211,
+      "recomputed": 0.3391491770744324,
+      "abs_diff": 2.9802322387695312e-08
+     },
+     "shifted": {
+      "stored": 2.515214204788208,
+      "recomputed": 2.515214204788208,
+      "abs_diff": 0.0
+     },
+     "narrow": {
+      "stored": 3085.2841796875,
+      "recomputed": 3085.2841796875,
+      "abs_diff": 0.0
+     },
+     "correlated": {
+      "stored": 0.8378583788871765,
+      "recomputed": 0.8378583788871765,
+      "abs_diff": 0.0
+     },
+     "directional": {
+      "stored": 1.4054927825927734,
+      "recomputed": 1.4054926633834839,
+      "abs_diff": 1.1920928955078125e-07
+     },
+     "all": {
+      "stored": 0.34211379289627075,
+      "recomputed": 0.34211379289627075,
+      "abs_diff": 0.0
+     }
+    }
+   },
+   "composed_from_wrapped_chain_max_abs_diff": 1.1920928955078125e-07
+  },
+  "FLOOR__SS__modular__1268102": {
+   "checkpoint": "results\\dft126d\\stageC1\\checkpoints\\FLOOR__SS__modular__1268102.pt",
+   "hash": {
+    "file_sha256_before": "b7f297346ada8a8696492091edd0b39d6a180d63389464a9e92c844dd8cfb725",
+    "state_sha256_before": "b80ecc9f2ce114237fddf69088a02c9acf5f39e1f3da7699ec09bb43919feb6e",
+    "digest_before": "66785550ccc9fec74034f988e382145410daee7d578d18698850ba4d05c6d673",
+    "stored_sender_digest": "66785550ccc9fec74034f988e382145410daee7d578d18698850ba4d05c6d673",
+    "stored_receiver_digest": "aefba0ec8bc66969702c31aeefd10471e02e3442ece907a80c28519195de5fea",
+    "sender_digest_matches_stored": true,
+    "receiver_digest_matches_stored": true,
+    "independent_sender_digest_equal": true,
+    "file_sha256_after": "b7f297346ada8a8696492091edd0b39d6a180d63389464a9e92c844dd8cfb725",
+    "state_sha256_after": "b80ecc9f2ce114237fddf69088a02c9acf5f39e1f3da7699ec09bb43919feb6e",
+    "digest_after": "66785550ccc9fec74034f988e382145410daee7d578d18698850ba4d05c6d673",
+    "unchanged": true
+   },
+   "bitwise": {
+    "BEAMD/held_bin": {
+     "configs": 90,
+     "max_abs_b": 0.0,
+     "max_abs_y": 0.0,
+     "max_abs_e": 2.980232238769531e-07,
+     "max_abs_T_end_to_end": 4.6566128730773926e-09,
+     "max_abs_T_given_same_e": 0.0,
+     "max_abs_rerun_b": 0.0,
+     "max_abs_rerun_y": 0.0,
+     "max_abs_rerun_e": 2.086162567138672e-07,
+     "max_abs_rerun_T": 5.587935447692871e-09,
+     "bitwise_b_y_T_given_e": true,
+     "end_to_end_within_rerun_control": true
+    },
+    "BEAMD/held_member": {
+     "configs": 120,
+     "max_abs_b": 0.0,
+     "max_abs_y": 0.0,
+     "max_abs_e": 1.7881393432617188e-07,
+     "max_abs_T_end_to_end": 3.725290298461914e-09,
+     "max_abs_T_given_same_e": 0.0,
+     "max_abs_rerun_b": 0.0,
+     "max_abs_rerun_y": 0.0,
+     "max_abs_rerun_e": 1.7881393432617188e-07,
+     "max_abs_rerun_T": 4.6566128730773926e-09,
+     "bitwise_b_y_T_given_e": true,
+     "end_to_end_within_rerun_control": true
+    }
+   },
+   "eval_seconds": 0.8160032000014326,
+   "metrics": {
+    "BEAMD/held_bin": {
+     "composed/diffuse": {
+      "stored": 0.34113726019859314,
+      "recomputed": 0.34113726019859314,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/shifted": {
+      "stored": 6.541426181793213,
+      "recomputed": 6.541426181793213,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/narrow": {
+      "stored": 9872.3291015625,
+      "recomputed": 9872.3291015625,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/correlated": {
+      "stored": 1.2791168689727783,
+      "recomputed": 1.2791168689727783,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/directional": {
+      "stored": 2.8963699340820312,
+      "recomputed": 2.8963699340820312,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/all": {
+      "stored": 0.34382563829421997,
+      "recomputed": 0.34382563829421997,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/diffuse": {
+      "stored": 0.0055237640626728535,
+      "recomputed": 0.0055237640626728535,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/shifted": {
+      "stored": 0.14358124136924744,
+      "recomputed": 0.14358124136924744,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/narrow": {
+      "stored": 0.5579854249954224,
+      "recomputed": 0.5579854249954224,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/correlated": {
+      "stored": 0.24959975481033325,
+      "recomputed": 0.24959975481033325,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/directional": {
+      "stored": 0.2354215383529663,
+      "recomputed": 0.2354215383529663,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/all": {
+      "stored": 0.005765639245510101,
+      "recomputed": 0.005765639245510101,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/diffuse": {
+      "stored": 0.29474446177482605,
+      "recomputed": 0.29474446177482605,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/shifted": {
+      "stored": 0.385649174451828,
+      "recomputed": 0.385649174451828,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/narrow": {
+      "stored": 0.6416859030723572,
+      "recomputed": 0.6416859030723572,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/correlated": {
+      "stored": 0.5012869834899902,
+      "recomputed": 0.5012869834899902,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/directional": {
+      "stored": 0.4858042299747467,
+      "recomputed": 0.4858042299747467,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/all": {
+      "stored": 0.29494550824165344,
+      "recomputed": 0.29494550824165344,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/diffuse": {
+      "stored": 0.23982834815979004,
+      "recomputed": 0.23982836306095123,
+      "abs_diff": 1.4901161193847656e-08,
+      "rel_diff": 6.213260987779261e-08
+     },
+     "physical_sender_learned_receiver/shifted": {
+      "stored": 6.484262466430664,
+      "recomputed": 6.484262466430664,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/narrow": {
+      "stored": 9765.833984375,
+      "recomputed": 9765.833984375,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/correlated": {
+      "stored": 1.1851131916046143,
+      "recomputed": 1.1851131916046143,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/directional": {
+      "stored": 2.797471523284912,
+      "recomputed": 2.797471523284912,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/all": {
+      "stored": 0.24251925945281982,
+      "recomputed": 0.24251925945281982,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "sender_query_l1": {
+      "stored": 0.8648942957253648,
+      "recomputed": 0.8648942957253648,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     }
+    },
+    "BEAMD/held_member": {
+     "composed/diffuse": {
+      "stored": 0.3390518128871918,
+      "recomputed": 0.3390518128871918,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/shifted": {
+      "stored": 2.5177063941955566,
+      "recomputed": 2.5177063941955566,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/narrow": {
+      "stored": 3090.573486328125,
+      "recomputed": 3090.573486328125,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/correlated": {
+      "stored": 0.8379960656166077,
+      "recomputed": 0.8379960656166077,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/directional": {
+      "stored": 1.4065346717834473,
+      "recomputed": 1.4065346717834473,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "composed/all": {
+      "stored": 0.34201958775520325,
+      "recomputed": 0.34201952815055847,
+      "abs_diff": 5.960464477539063e-08,
+      "rel_diff": 1.742726057492707e-07
+     },
+     "precision/diffuse": {
+      "stored": 0.0062394230626523495,
+      "recomputed": 0.0062394230626523495,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/shifted": {
+      "stored": 0.14121834933757782,
+      "recomputed": 0.14121834933757782,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/narrow": {
+      "stored": 0.5846038460731506,
+      "recomputed": 0.5846038460731506,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/correlated": {
+      "stored": 0.2270820289850235,
+      "recomputed": 0.2270820289850235,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/directional": {
+      "stored": 0.21576756238937378,
+      "recomputed": 0.21576756238937378,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "precision/all": {
+      "stored": 0.0068219443783164024,
+      "recomputed": 0.0068219443783164024,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/diffuse": {
+      "stored": 0.30153143405914307,
+      "recomputed": 0.30153143405914307,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/shifted": {
+      "stored": 0.4873359203338623,
+      "recomputed": 0.4873359203338623,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/narrow": {
+      "stored": 0.7874295115470886,
+      "recomputed": 0.7874295115470886,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/correlated": {
+      "stored": 0.5407704710960388,
+      "recomputed": 0.5407704710960388,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/directional": {
+      "stored": 0.533731997013092,
+      "recomputed": 0.533731997013092,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "learned_sender_analytic_receiver/all": {
+      "stored": 0.30217695236206055,
+      "recomputed": 0.30217695236206055,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/diffuse": {
+      "stored": 0.19641825556755066,
+      "recomputed": 0.19641825556755066,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/shifted": {
+      "stored": 2.4188411235809326,
+      "recomputed": 2.4188411235809326,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/narrow": {
+      "stored": 3039.89892578125,
+      "recomputed": 3039.89892578125,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/correlated": {
+      "stored": 0.7227392196655273,
+      "recomputed": 0.7227392792701721,
+      "abs_diff": 5.960464477539063e-08,
+      "rel_diff": 8.24704722721077e-08
+     },
+     "physical_sender_learned_receiver/directional": {
+      "stored": 1.287777066230774,
+      "recomputed": 1.287777066230774,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "physical_sender_learned_receiver/all": {
+      "stored": 0.19945240020751953,
+      "recomputed": 0.19945240020751953,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     },
+     "sender_query_l1": {
+      "stored": 0.8657857983391706,
+      "recomputed": 0.8657857983391706,
+      "abs_diff": 0.0,
+      "rel_diff": 0.0
+     }
+    }
+   },
+   "metrics_max_abs_diff": 5.960464477539063e-08,
+   "composed_from_wrapped_chain": {
+    "BEAMD/held_bin": {
+     "diffuse": {
+      "stored": 0.34113726019859314,
+      "recomputed": 0.34113726019859314,
+      "abs_diff": 0.0
+     },
+     "shifted": {
+      "stored": 6.541426181793213,
+      "recomputed": 6.541426181793213,
+      "abs_diff": 0.0
+     },
+     "narrow": {
+      "stored": 9872.3291015625,
+      "recomputed": 9872.3291015625,
+      "abs_diff": 0.0
+     },
+     "correlated": {
+      "stored": 1.2791168689727783,
+      "recomputed": 1.2791168689727783,
+      "abs_diff": 0.0
+     },
+     "directional": {
+      "stored": 2.8963699340820312,
+      "recomputed": 2.8963699340820312,
+      "abs_diff": 0.0
+     },
+     "all": {
+      "stored": 0.34382563829421997,
+      "recomputed": 0.34382563829421997,
+      "abs_diff": 0.0
+     }
+    },
+    "BEAMD/held_member": {
+     "diffuse": {
+      "stored": 0.3390518128871918,
+      "recomputed": 0.3390518128871918,
+      "abs_diff": 0.0
+     },
+     "shifted": {
+      "stored": 2.5177063941955566,
+      "recomputed": 2.5177063941955566,
+      "abs_diff": 0.0
+     },
+     "narrow": {
+      "stored": 3090.573486328125,
+      "recomputed": 3090.573486328125,
+      "abs_diff": 0.0
+     },
+     "correlated": {
+      "stored": 0.8379960656166077,
+      "recomputed": 0.8379960656166077,
+      "abs_diff": 0.0
+     },
+     "directional": {
+      "stored": 1.4065346717834473,
+      "recomputed": 1.4065346717834473,
+      "abs_diff": 0.0
+     },
+     "all": {
+      "stored": 0.34201958775520325,
+      "recomputed": 0.34201958775520325,
+      "abs_diff": 0.0
+     }
+    }
+   },
+   "composed_from_wrapped_chain_max_abs_diff": 0.0
+  }
+ },
+ "summary": {
+  "all_bitwise_b_y_T_given_e": true,
+  "all_end_to_end_within_rerun_control": true,
+  "max_abs_T_end_to_end": 5.587935447692871e-09,
+  "max_abs_T_rerun_control": 5.587935447692871e-09,
+  "spmm_nondeterminism": {
+   "max_abs_rerun_diff": {
+    "P1": 4.172325134277344e-07,
+    "P1_rel": 9.117249060255834e-07,
+    "Pm": 2.384185791015625e-07,
+    "Pm_rel": 3.3312440880827575e-07
+   },
+   "reruns": 8,
+   "note": "identical input, identical CSR matrix; the only non-bitwise stage of the WL126D chain"
+  },
+  "all_params_unchanged": true,
+  "all_digests_match_stored": true,
+  "max_metric_abs_diff": 0.000244140625,
+  "max_metric_rel_diff": 1.742726057492707e-07,
+  "max_composed_from_chain_abs_diff": 1.1920928955078125e-07,
+  "metrics_exact": false,
+  "peak_gpu_gb": 2.524141311645508
+ }
+}

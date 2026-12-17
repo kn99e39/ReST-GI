@@ -1,0 +1,38 @@
+{
+  "emitter": "sphere",
+  "material": "diffuse",
+  "emitted_power": [
+    53.29586376588253,
+    53.29586376588253,
+    53.29586376588253
+  ],
+  "metrics": {
+    "room": {
+      "raw_rel_l2": 0.18432391548473626,
+      "debiased_squared_rel": -0.00014667073174218548,
+      "debiased_rel_l2": 0.0,
+      "ref_split_mean_noise": 0.13213514671031415,
+      "energy_ratio": 1.000257173809605
+    },
+    "floor_crop": {
+      "raw_rel_l2": 0.3226458346874233,
+      "debiased_squared_rel": -0.0003707138029811077,
+      "debiased_rel_l2": 0.0,
+      "ref_split_mean_noise": 0.22904602966611884,
+      "energy_ratio": 1.0006566717242116
+    }
+  },
+  "native_direct_share": 0.5206835701244225,
+  "native_indirect_share": 0.4793164322557268,
+  "times_seconds": [
+    [
+      0.5203582999965874,
+      0.7969057000009343
+    ],
+    [
+      0.15423140001075808,
+      0.23367610000423156
+    ]
+  ],
+  "torch_peak_allocated": 4719104
+}

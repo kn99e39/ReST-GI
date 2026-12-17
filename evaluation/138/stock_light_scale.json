@@ -1,0 +1,42 @@
+{
+  "case": "original E2P held point light; fixed position and geometry; RGB intensity edit",
+  "index": 96,
+  "scale": [
+    1.0,
+    0.4000000059604645,
+    0.20000000298023224
+  ],
+  "checkpoint_sha256": "9ba7da808df7dba530b8e5cee017b11f878aac1bfd7474caa126a43241c97dac",
+  "receiver_sha256": "254d93be2968675302d57e381acf430654cd804505645b842901b0a9b4bbb6eb",
+  "parameter_digests": [
+    "53d486ef11cb91bed601c2ee06c3caf632d008b8431f244c640bd00e5eaa8314",
+    "c69763a47de0009e350204bb90a4baf7b3591c67c30278eab4a213c44462c37c"
+  ],
+  "input_shape": [
+    1,
+    490,
+    576,
+    3
+  ],
+  "outgoing_shape": [
+    1,
+    90,
+    3136,
+    3
+  ],
+  "flight_shape": [
+    1,
+    16,
+    28224,
+    3
+  ],
+  "terminal_shape": [
+    1,
+    16,
+    21
+  ],
+  "outgoing_homogeneity": 6.475683989037861e-08,
+  "terminal_homogeneity": 2.0456710103644582e-07,
+  "updated_vs_physical": 0.09574981778860092,
+  "stale_vs_physical": 1.4528719186782837
+}

@@ -1,0 +1,38 @@
+{
+  "emitter": "large",
+  "material": "diffuse",
+  "emitted_power": [
+    53.29586376588253,
+    53.29586376588253,
+    53.29586376588253
+  ],
+  "metrics": {
+    "room": {
+      "raw_rel_l2": 0.09679118548054313,
+      "debiased_squared_rel": -6.26405628427646e-05,
+      "debiased_rel_l2": 0.0,
+      "ref_split_mean_noise": 0.06919404694333431,
+      "energy_ratio": 0.9998319528724525
+    },
+    "floor_crop": {
+      "raw_rel_l2": 0.08933559191444121,
+      "debiased_squared_rel": -9.889298415384287e-05,
+      "debiased_rel_l2": 0.0,
+      "ref_split_mean_noise": 0.06424586964050162,
+      "energy_ratio": 0.9994353145062458
+    }
+  },
+  "native_direct_share": 0.7103192744984461,
+  "native_indirect_share": 0.28968072698051456,
+  "times_seconds": [
+    [
+      0.14242800000647549,
+      0.21520990000863094
+    ],
+    [
+      0.14280640000652056,
+      0.21504949999507517
+    ]
+  ],
+  "torch_peak_allocated": 4719104
+}

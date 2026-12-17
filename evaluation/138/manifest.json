@@ -1,0 +1,73 @@
+{
+  "pages": 3,
+  "files": {
+    "index.html": {
+      "bytes": 5975,
+      "sha256": "503b9b9ea661aec089986aa586669982203bb4e68ffcd85b5ebbf082cc55ec03"
+    },
+    "index.pdf": {
+      "bytes": 11186165,
+      "sha256": "07d657ae7fa369f0e335b8188aea65c62a231a07ce77dd71abc5d3d10eb18f7a"
+    },
+    "lights.png": {
+      "bytes": 4893113,
+      "sha256": "c82bb13108d07ea755fd3ece70e60578d641ecc94184c412a2652e61bea1ce1e"
+    },
+    "materials.png": {
+      "bytes": 4065746,
+      "sha256": "d3d89a304d1466664427117f2d10fd85642453e90efb943fae4c3891f87dd201"
+    },
+    "point_diffuse.json": {
+      "bytes": 975,
+      "sha256": "8d15035c2e6677132b1606fb0df8f243335105b78df7521741da4fcbce3970b9"
+    },
+    "rect_large_diffuse.json": {
+      "bytes": 965,
+      "sha256": "6257cee2385b2c6c8be2c90065e5127f60705e5fd2b7bfc6ba8b09e761c195cc"
+    },
+    "rect_large_mirror.json": {
+      "bytes": 987,
+      "sha256": "f87e8e4550ff5ce76e4f0b10ba53260c4c58fe82a0164454aa1453f3d4a3cf77"
+    },
+    "rect_large_mirror_q128.json": {
+      "bytes": 1007,
+      "sha256": "c58522b9a02a34aa73fd29657f566cd8025b75168c6f9c27ca5faf1e19d2feef"
+    },
+    "rect_large_rough.json": {
+      "bytes": 972,
+      "sha256": "7067f5a5ec2b4b0f02cc7f0cc9eebd14fbfde8acbd54b8b16c00593ea44cb132"
+    },
+    "rect_large_sharp.json": {
+      "bytes": 960,
+      "sha256": "3c8bf04e88c5ebd882e8469466b9990c4862c932d68afb0f16298b4b2e35cd85"
+    },
+    "rect_large_sharp_q128.json": {
+      "bytes": 999,
+      "sha256": "f47378053cfd0bc195702015bf7ed46bd3dcd0899a8bc1eda1ee2bccbf1b4d0f"
+    },
+    "rect_small_diffuse.json": {
+      "bytes": 963,
+      "sha256": "ad948760d7da8f56f01c7e93f03ad13960a88e6545cc8ef2ecbe9c4e0d28491a"
+    },
+    "rect_tilt_diffuse.json": {
+      "bytes": 965,
+      "sha256": "d772d05087e97cf6007b78e65e95f9682a2e7d8e7265b8f4d21ea9832b9ffd5a"
+    },
+    "sphere_diffuse.json": {
+      "bytes": 963,
+      "sha256": "327dbea85fd61a8d03c423d359c4238eeda1341fce78aa85da17b60bcff72aac"
+    },
+    "stock_e2p.json": {
+      "bytes": 40149,
+      "sha256": "848d17613b621bea8feca9af31b204472094aded31056e30d209ef24129067cd"
+    },
+    "stock_floor.json": {
+      "bytes": 52383,
+      "sha256": "7d1c9b18fed793649eb2bd8f4e84c66fbf4de6352dda61ae56c3b19247a655cb"
+    },
+    "stock_light_scale.json": {
+      "bytes": 985,
+      "sha256": "052bcf2cd76e4965078146081a1869cad01603a47215d1447308b41c0f420645"
+    }
+  }
+}
