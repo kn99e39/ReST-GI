@@ -1,0 +1,58 @@
+{
+ "camera_1": {
+  "camera": 1,
+  "ldr_rmse_full": 0.07642949372529984,
+  "learned_light_share_of_reference": 0.008219270035624504,
+  "learned_light_h2_over_reference": 0.014032518491148949,
+  "learned_light_rel_l1": 0.9928135275840759
+ },
+ "camera_2": {
+  "camera": 2,
+  "ldr_rmse_full": 0.06051620841026306,
+  "learned_light_share_of_reference": 0.004864189308136702,
+  "learned_light_h2_over_reference": 0.021246179938316345,
+  "learned_light_rel_l1": 0.9857214093208313
+ },
+ "camera_3": {
+  "camera": 3,
+  "ldr_rmse_full": 0.0262274369597435,
+  "learned_light_share_of_reference": 0.004500879906117916,
+  "learned_light_h2_over_reference": 0.03634398430585861,
+  "learned_light_rel_l1": 0.9651536345481873
+ },
+ "camera_4": {
+  "camera": 4,
+  "ldr_rmse_full": 0.032994914799928665,
+  "learned_light_share_of_reference": 0.022800970822572708,
+  "learned_light_h2_over_reference": 0.011433085426688194,
+  "learned_light_rel_l1": 0.9886643886566162
+ },
+ "camera_5": {
+  "camera": 5,
+  "ldr_rmse_full": 0.19950692355632782,
+  "learned_light_share_of_reference": 0.0990925133228302,
+  "learned_light_h2_over_reference": 0.0013298197882249951,
+  "learned_light_rel_l1": 0.9989979863166809
+ },
+ "camera_6": {
+  "camera": 6,
+  "ldr_rmse_full": 0.07571391761302948,
+  "learned_light_share_of_reference": 0.006973686628043652,
+  "learned_light_h2_over_reference": 0.012417959980666637,
+  "learned_light_rel_l1": 0.995373547077179
+ },
+ "sources_sha256": {
+  "h2_00.npz": "2278ec253425ebc6934f82f4599f93ec3bdaa6b456f406deb09bc9a1600b16c2",
+  "h2_01.npz": "99da7931a6b3a8abe5390dd8eb824e47dd6011ed291117e2b9478589fda4e9ae",
+  "h2_02.npz": "06ec8aa4c9b1d8499bbbdd5b945e2b5bed2cafd7d1e9c28d7ed4e199bba653a5",
+  "h2_03.npz": "b613b2520f7f45cdaadca707f7c3751bc9dc86193a71ec9c33c5697dc28cf341",
+  "h2_04.npz": "a37e35798a07c414b7c8cdf9bd279f8dcd9289c2c46a5922fc5bec7c27a6dc5f",
+  "h2_05.npz": "4d2c6e07d32a4c0f86106612d787bfc4bb4dcd50b8a9cd781d59d623f33c3e2b",
+  "ref_00.npz": "a06e967b0a30bd2ca535a8d41883511b1567866acb16a4d922ba57dfa82e57f1",
+  "ref_01.npz": "b309080627ea4f7ae23215fc514815d2003c8d45dbf44e6c62c5735a6f27e018",
+  "ref_02.npz": "48a35bb39d670f6b691f33b63a2bf7ca540cad123f19f889e4f4cd7fc32d8c97",
+  "ref_03.npz": "91823e5b90a9f19c9e74816e01dd7d57186681c6f2613acb189dfaaee1314fe5",
+  "ref_04.npz": "a4f6541c5c14b530dfa5c313846f3bdfa09c98d9da3aa3cd78683e7a0bfa9464",
+  "ref_05.npz": "b27e4b7aa43eb316ff94ece8c976f4856dd88c6626b48857ec354a1ff2874f7e"
+ }
+}

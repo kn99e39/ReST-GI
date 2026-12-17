@@ -1,0 +1,35 @@
+{
+ "camera": "Camera",
+ "all": {
+  "pixels": 230400,
+  "ours": 0.2084229439496994,
+  "mitsuba_path": 0.21134933499786976,
+  "ratio": 0.9861537721507387,
+  "median_pixel_ratio": 0.9475443329280573
+ },
+ "no_glass_pixels": {
+  "pixels": 211313,
+  "ours": 0.18510396778583527,
+  "mitsuba_path": 0.18815638135672363,
+  "ratio": 0.9837772519386343,
+  "median_pixel_ratio": 0.9429313264083307
+ },
+ "thin_glass_pixels": {
+  "pixels": 19085,
+  "ours": 0.4666261374950409,
+  "mitsuba_path": 0.4681559692308727,
+  "ratio": 0.9967322178154747,
+  "median_pixel_ratio": 0.992354082302843
+ },
+ "headlight_glass_pixels": {
+  "pixels": 2,
+  "ours": 0.10740792006254196,
+  "mitsuba_path": 0.120348552314681,
+  "ratio": 0.8924737190165565,
+  "median_pixel_ratio": 0.8660582969575215
+ },
+ "seconds": [
+  34.64601040631533,
+  7.317157028242946
+ ]
+}
