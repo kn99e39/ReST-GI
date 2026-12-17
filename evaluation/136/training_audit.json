@@ -1,0 +1,89 @@
+{
+  "paired_direction": {
+    "bin": 17,
+    "coordinates": [
+      [
+        0.25,
+        0.75
+      ],
+      [
+        0.75,
+        0.25
+      ]
+    ],
+    "native_equal_bitwise": true,
+    "latent_equal_bitwise": true,
+    "historical_moment_l1": 1.5000001192092896,
+    "directional_probe_response": [
+      1.0,
+      0.0004456175955920159
+    ]
+  },
+  "fields": [
+    "floor_flux",
+    "max_patch_fraction",
+    "max_incident_bin_fraction",
+    "patch_inverse_simpson"
+  ],
+  "fix_floor": [
+    1.591389942908382,
+    0.606773721156856,
+    0.12232538134078831,
+    2.373654069643283
+  ],
+  "archive_train_keys": [
+    "s",
+    "f2",
+    "fh",
+    "fhF",
+    "cnt",
+    "lights",
+    "cfg",
+    "K_star",
+    "meta"
+  ],
+  "archive_sidecar_keys": [
+    "sigma",
+    "pid",
+    "bn",
+    "u",
+    "v",
+    "tz",
+    "tp",
+    "val",
+    "ok",
+    "meta"
+  ],
+  "archived_train_sample_sha256": "9c5eb48fa6696e4bdb92adbb221553f28acd80781bb45ea907d806380b85f952",
+  "sidecar_sample_sha256": "cbca75d6e87a2503147cb96acea54acc7ddac787074dbb6db5e8d1b0591286a6",
+  "training_light_fields": 512,
+  "training_quantiles": [
+    [
+      15.351877706008963,
+      0.012837855604591445,
+      0.05385842204630565,
+      99.38613257743067
+    ],
+    [
+      20.724900797009468,
+      0.014715902584659376,
+      0.06181812251943054,
+      111.98612160096772
+    ],
+    [
+      27.012926346540915,
+      0.01726264127936364,
+      0.07244267460060382,
+      123.3007689578909
+    ],
+    [
+      31.21864029765129,
+      0.01946207024825526,
+      0.08539046020900577,
+      130.69608535934228
+    ]
+  ],
+  "f2_half_noise_norm_median": null,
+  "f2_half_noise_items": 0,
+  "protocol_sha256": "8c2f9dc6a6e335cbb0cda0f1c738526d7ea269cf091d7a9f2d57b460f86d0800"
+}

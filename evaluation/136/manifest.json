@@ -1,0 +1,126 @@
+{
+  "batch": "WL136",
+  "renderer": "Microsoft Edge headless",
+  "paper": "A4 landscape",
+  "source": "index.html",
+  "pages": 8,
+  "files": {
+    "angular.png": {
+      "sha256": "486ec082b4804756facdbb8b57ca237616dd39128c9e8c113365b6e58b94e2cf",
+      "bytes": 65559
+    },
+    "archive.png": {
+      "sha256": "381513ad980014fb10f20b24aa3805712c3d6a66be1915c20487204c4e6c6a1b",
+      "bytes": 426009
+    },
+    "camera.png": {
+      "sha256": "1c993625de7285f045eec38dcf8ee322a8bff2a71f9fba2a01c581811e3501b7",
+      "bytes": 34466
+    },
+    "display_scales.json": {
+      "sha256": "529d9683e683c81ad3ed1be1d9ce6bee02fd15618ee344785513c45be1fb42db",
+      "bytes": 181
+    },
+    "index.html": {
+      "sha256": "4751cf8e7c9b8cf873588d848e4f7b9183d35ee408f7c72136bc785b7ea994ee",
+      "bytes": 18888
+    },
+    "index.pdf": {
+      "sha256": "f90c659162119091d9cc1cd28baeda662c4aa327bb70c0ad63c577ba99b25bb1",
+      "bytes": 963376
+    },
+    "placement.json": {
+      "sha256": "af5f31137285c7774678f3a82c6cf3a3b793d8459cbeeea86b2f70603e6f60b4",
+      "bytes": 938
+    },
+    "poses.png": {
+      "sha256": "8cf751db7a7574f964565b8f0267ba04cab0fddb939ee122350764f98007f794",
+      "bytes": 78271
+    },
+    "principal_hdr_crop.npz": {
+      "sha256": "5ad32e32d09e624265db3b47b9f31210a3e20657ffae2bc73bc33dec8d0d9f85",
+      "bytes": 380666
+    },
+    "roi_capacity_check.json": {
+      "sha256": "8144bef01b41ced01cc4773aba814943c0d1f7f38ba54ed0c006b44d89092d9c",
+      "bytes": 1374
+    },
+    "SPH.json": {
+      "sha256": "36fccc78c63d3f60d74ccdcadba696dbd70cb8fa981cfff8f546bca2f34f3994",
+      "bytes": 54863
+    },
+    "SPH_edge.json": {
+      "sha256": "93c2f9cb0a534cbe98419a9e52534ebc02d670f43d15e3399243f3517219ce8b",
+      "bytes": 43180
+    },
+    "SPH_moved.json": {
+      "sha256": "0efdf54e56fca0ca45bb0cff67ac6982ce2fa8ba0c32f2a06571a43915bbc464",
+      "bytes": 45048
+    },
+    "SPH_rgb.json": {
+      "sha256": "fdedfd2612314c82e5b5d125f28c09c7db0f49529d3b2a0cfcaef20d9b64dc1e",
+      "bytes": 45078
+    },
+    "SPH_short.json": {
+      "sha256": "8298bb44add951c3c4415e98be1c7d57d45aa26a1d43eb1503e522b1483aa4b8",
+      "bytes": 43129
+    },
+    "surface.png": {
+      "sha256": "f73d9202684bbaaddb57e7b66032f6a4b15181a7b0a45da5b75f072e0513d856",
+      "bytes": 99041
+    },
+    "training_audit.json": {
+      "sha256": "92951b49fbc457e40f30a6d735a70d8fc92b93effe893219e97be5b9e5e231f0",
+      "bytes": 1838
+    }
+  },
+  "raw_root": "results\\receiver136\\primary",
+  "raw_hashes": {
+    "SPH_f13211.npz": "98da74a5ea7fdd2b315eb5be4c21bbb99890244bfb78f0c843b9e842da527653",
+    "SPH_f13212.npz": "4024fe13da4647097d16299d9d46ac30dade78ed02b38950e8ac2a72b1800234",
+    "SPH_fields.npz": "acabd6c96da9eadb8cd5872e3b879f165255175ef5707cbfc55720d19bcd0463",
+    "SPH_fit.npz": "37682edf9e4e7c636f17f55b0e3ec56ba927c4f619b2beda57bd3d0563523680",
+    "SPH_geometry.npz": "e4ee8fada67ffa39da9a4d60ed4198d897bcc4826329a351b272bafc06308612",
+    "SPH_test_a.npz": "4157a04ed1fb18cf6230adc09a8d98aefd7e252e4a7158eb8163b12791db4b5e",
+    "SPH_test_b.npz": "5a3cbf8569f321e8440453ed1186f51fc5b3c836c0a348a5cc83f2504d0f791b",
+    "SPH_moved_f13211.npz": "7eeac447a126d537915ef21681222cdf6d49107e9d0e361a11c3340d36095582",
+    "SPH_moved_f13212.npz": "411a7ce786877cb7eba3092ca981fcc33b52c8ae4ac95641f5f95dbf67a91365",
+    "SPH_moved_fields.npz": "38deb265c0970dc7c99593ee466dafc2e45b3f61cf50b769c67961fbef79ac71",
+    "SPH_moved_fit.npz": "388590fee47770d38e283c64a8138aef39cd49142254303bc92c3ed7e63d08dc",
+    "SPH_moved_geometry.npz": "0580e7cb0c00c5f3156afd59260ab06fbb69158d00994a501e33fffa1b6c49a1",
+    "SPH_moved_test_a.npz": "b379e4b9a221238d5a52bbadc3035178baeafa93ad1ab127a66ccca0b2acc706",
+    "SPH_moved_test_b.npz": "c02d794b6273543d082540d1cf2772dfe69cf4d57037981eac180d4d4e0ca1b5",
+    "SPH_rgb_f13211.npz": "98da74a5ea7fdd2b315eb5be4c21bbb99890244bfb78f0c843b9e842da527653",
+    "SPH_rgb_f13212.npz": "4024fe13da4647097d16299d9d46ac30dade78ed02b38950e8ac2a72b1800234",
+    "SPH_rgb_fields.npz": "b6fee46c83b30bd90c75fc584196b3f2848548a8388103602856dc2691b94b45",
+    "SPH_rgb_fit.npz": "297deb8596c2830c53a58500a3943d8ebc4be359ee94bead37ad47b56db37676",
+    "SPH_rgb_geometry.npz": "50ab2fa24a70f8570e4e7503ad9256185e1a009586036859fce7c7d9a8c319a3",
+    "SPH_rgb_test_a.npz": "25bcd391a60bb588f9bd06488e2a0b4f6a06083e97144b04582394a7fd239df2",
+    "SPH_rgb_test_b.npz": "287bb001f597caa97a04ef5055ee28d086a7bb51badf2cf6ec87290586bd7d1a",
+    "SPH_short_f13211.npz": "723a3a038999606171350e2a011f00ca4e8ad47acef6bbb1bde99318c4f8f0f0",
+    "SPH_short_f13212.npz": "42c9e2f1edd88a33ea3a52bbacac8b6e004b93e01b109f24b31aaa8e3eeeb628",
+    "SPH_short_fields.npz": "081e9c217df92bd581bdd4acbfaa419be310840ba85725c52bc98f26140238eb",
+    "SPH_short_fit.npz": "e8b8f881956c0cab6e7a716249e9a31d1731429bc092c3f40f7dc2f5ae1f6ee3",
+    "SPH_short_geometry.npz": "29439eacfa05996c20373e6f27f7cec9beaedc3570684850ea7de9b9c3f1ea72",
+    "SPH_short_test_a.npz": "1447fb2a05a8ffc1e4068b0c6c7fc954f7a6950ad5575a247bb731224bd283ef",
+    "SPH_short_test_b.npz": "970815558f06b16f547e3ec3784d4c09a019fe14bbfd221911c9b422763f0f4e",
+    "SPH_edge_f13211.npz": "33ade1788d79400a935390fa5fc0e8baef9c7102f7586378c8721d59e91a41d2",
+    "SPH_edge_f13212.npz": "a1c6a2ebb2ba885f81126b52b44d6d631b09ca11761b68293308703fa3c97d42",
+    "SPH_edge_fields.npz": "4fb4a2b5a486ebf4271b863a7f311dbfd3b5316428e2403de92a51cc22cfd443",
+    "SPH_edge_fit.npz": "1fa81c6b931a54e8d5776c3d2c01807a5ba0de9b98ed87f12159aa0150a6cea8",
+    "SPH_edge_geometry.npz": "f3f73d936225e15e97f37a8a8bf67438b436cddfc9195ec6201154c00be55782",
+    "SPH_edge_test_a.npz": "87c6e3e7cefb971362cdf27bba77a37884c135e01c54a95e978e5edf475599c8",
+    "SPH_edge_test_b.npz": "eefce7526b1dfdeee75689d07cee828be3c96c1a2c1ac2840a60484342bf2085"
+  },
+  "experiment_sources": {
+    "analyze.py": "c72d08a70ce4d0f4e2295a64e3d32cd5e8edb8e3def2400dad5afbf4013d279d",
+    "audit.py": "89f4742f4465fbbd3a4e061bb983b24d5f2b3e6c0d4fd9a6500bd79ba3ee1e72",
+    "capture.py": "74a34e3eec037aae4c56c3b4814d34f6c6ff16fbf5a8e846fef3dd99442dc742",
+    "check_projection.py": "5ccf7c0ec10ee9fd6adfefbcfbcb9d6aaf2ccb3ecd665b7e6ff0e2e03bb80ef7",
+    "figures.py": "6ed9705e5653fa3e39b03896553e1995772af086f1966f12ce3af204e66d8e32",
+    "package.py": "12b599f6bb0a5d8c0bb050ec22bcbfa028ce65ba7667cbee5532526f5686d22f",
+    "pose_supplement.json": "3229ce766d6558a177d64e5c372c63c17891814e61c0968107ee99b579366851",
+    "print_review.py": "784bfe32c375455cb0151789528b4851600d3dec6cfba25c26e82fc4f1af85e6",
+    "protocol.json": "8c2f9dc6a6e335cbb0cda0f1c738526d7ea269cf091d7a9f2d57b460f86d0800"
+  }
+}

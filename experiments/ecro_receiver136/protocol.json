@@ -1,0 +1,21 @@
+{
+  "protocol": "receiver136_v1",
+  "baseline_revision": "39622958",
+  "archive": "results/int132/primary/eval/d01/units",
+  "configurations": ["SPH", "SPH_moved", "SPH_rgb"],
+  "checkpoints": [13211, 13212],
+  "optical_scope": "D3 frozen LearnK, FIX light-to-domain exit atoms, native first opaque room hit admission, floor only, reflected outgoing radiance at primary camera room vertex; R + TT + TRT + TRkT, TIR is a subset",
+  "splits": {"fit": 1360091, "test_a": 1360113, "test_b": 1360137},
+  "atoms_per_split": 4194304,
+  "atom_batch": 262144,
+  "floor_reference_cell_metres": 0.0078125,
+  "floor_angular_cells": "4x4 native bridge cell unions, native incident bin and 2x2 within-bin z/phi subdivision",
+  "surface_roi": "fit split only; native-cell RGB-average E >= 0.10 * fit peak, 6-cell binary dilation; use full floor cell quadrature for projection, no candidate-dependent weights",
+  "image_roi": "path-traced reference GI batches 0..4 only; center on highest 3x3 mean in center-ray first-hit floor, window +/- 12 pixels along each axis intersected with first-hit floor; score independent batches 5..9",
+  "ordinary_image_control": "first-hit floor, >= 30 pixels from frozen footprint center, archived GI",
+  "boundary": "distance to own chart-patch edge <= 2 native floor cells, compare remaining footprint interior",
+  "floor_projection": "D1: exact moment/Gram solve for coarse-bin irradiance, and mass-lumped native decode. Bin-resolved validation on independent, spatially coarsened 4x4 cells; angular sub-bin diagnostic uses cosine measure. D2: fit outgoing Lambert radiance by per-patch degree-1 tensor hats on native bridge cell averages, both LS and NNLS. Also freeze a, phi and project positive latent angular weights on all 64x9 coefficient nodes. Test on independent atom streams, camera directions and spatial quadrature. D3: CORE.evaluate, first with fitted frozen-span y and then a diagnostic rank-1 angular-constant factorization that encodes only the NNLS Lambert spatial coefficients. D4: compare physical rho/pi acting on identical native moments reconstructed with native hats vs authentic learned response; raw input, Gram and output projection controls share endpoints.",
+  "gates": {"closure_rel_max": 1e-9, "readout_rel_max": 1e-5, "roi_reference_split_rel_l2_max": 0.2, "material_fraction_of_reference_norm": 0.05, "criterion": "Capacity or action effects must exceed both 0.05 of target norm and twice independent reference mean-noise norm, agree across held-out splits, and reproduce at SPH_moved for edit generality. Use RGB HDR area-weighted normalized L2, flux/energy, footprint shape and signed residual. Negative noise-corrected values retained. No required aggregate adoption threshold."},
+  "image_intervention": "same official camera ray sampling, depth=1 only for isolated first-vertex FIX readout. Whole frame display from WL132 archives. Isolated oracle is never used in full traversal.",
+  "nonclaims": ["No cross-arm complete-frame causal subtraction", "No independent reference ownership qualification of V10/V11", "No rough-camera or sharp-output qualification", "No correction or training without independently established need"]
+}

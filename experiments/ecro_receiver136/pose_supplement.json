@@ -1,0 +1,8 @@
+{
+  "status": "prospective supplement after principal and existing move results; the new poses are held out",
+  "purpose": "Sample a short within-patch displacement and a closer approach to the next patch edge along the existing sphere trajectory. The archived full move supplies the cross-patch endpoint.",
+  "poses_fraction_of_WL132_move": {"SPH_short": 0.04, "SPH_edge": 0.10},
+  "atoms_per_split": 1048576,
+  "splits": {"fit": 1361013, "test_a": 1361037, "test_b": 1361081},
+  "comparison": "Original first-vertex protocol, output space and both immutable checkpoints. Judge placement by actual fit-field ROI, held-out centroid, chart-edge distance and patch ID. Use bridge reference only because these intermediate poses have no archived camera path trace."
+}

@@ -1,0 +1,37 @@
+{
+  "SPH": {
+    "roi_cells": 728,
+    "independently_fitted_signed": 0.4083225815209252,
+    "independently_fitted_positive": 0.5218296082262622,
+    "hindsight_signed_floor_on_observed_mean": 0.4083135066219791,
+    "split_mean_noise": 0.015035445680602002
+  },
+  "SPH_short": {
+    "roi_cells": 726,
+    "independently_fitted_signed": 0.3848018890197716,
+    "independently_fitted_positive": 0.45378661838304346,
+    "hindsight_signed_floor_on_observed_mean": 0.3847333884083753,
+    "split_mean_noise": 0.02845766248673157
+  },
+  "SPH_edge": {
+    "roi_cells": 735,
+    "independently_fitted_signed": 0.29418053678051487,
+    "independently_fitted_positive": 0.3760109325696682,
+    "hindsight_signed_floor_on_observed_mean": 0.29393460806027927,
+    "split_mean_noise": 0.03156670663406563
+  },
+  "SPH_moved": {
+    "roi_cells": 1343,
+    "independently_fitted_signed": 0.2884022595825938,
+    "independently_fitted_positive": 0.3157935122297034,
+    "hindsight_signed_floor_on_observed_mean": 0.28836628315104607,
+    "split_mean_noise": 0.02232591141910876
+  },
+  "SPH_rgb": {
+    "roi_cells": 728,
+    "independently_fitted_signed": 0.40832258152092515,
+    "independently_fitted_positive": 0.5218296082262623,
+    "hindsight_signed_floor_on_observed_mean": 0.4083135066219791,
+    "split_mean_noise": 0.015035445680601991
+  }
+}
