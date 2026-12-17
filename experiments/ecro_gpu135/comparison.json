@@ -1,0 +1,23 @@
+{
+  "arms": {
+    "BD": "retained WL134C indexing and compiled receiver addressing",
+    "T": "ordered per-chunk event tape plus tiled evaluation of the original fixed-block learned response, with Torch throughput replay",
+    "G": "T with per-lane device queue and one compiled replay of ordered throughput over all admitted events"
+  },
+  "primary": [
+    {"fixture": "B_SPH", "view": "V0", "budget": "uniform_1", "arms": ["BD", "T", "G"], "repeats": 4, "complete_frame": true},
+    {"fixture": "B_SPH", "view": "V0", "budget": "uniform_4", "arms": ["BD", "T", "G"], "repeats": 4, "complete_frame": true},
+    {"fixture": "B_SPH", "view": "V0", "budget": "historical", "arms": ["BD", "T", "G"], "repeats": 4, "complete_frame": true}
+  ],
+  "held": [
+    {"fixture": "A_PRISM", "view": "V0", "budget": "uniform_4", "arms": ["BD", "G"], "repeats": 4, "complete_frame": true},
+    {"fixture": "A_PRISM", "view": "V0", "budget": "historical", "arms": ["BD", "G"], "repeats": 4, "complete_frame": true},
+    {"fixture": "E2_MOV", "view": "V1", "budget": "uniform_4", "arms": ["BD", "G"], "repeats": 4, "complete_frame": true},
+    {"fixture": "E2_MOV", "view": "V0", "budget": "historical", "arms": ["BD", "G"], "repeats": 4, "complete_frame": true},
+    {"fixture": "B_RSPH", "view": "V0", "budget": "uniform_4", "arms": ["BD", "G"], "repeats": 4, "complete_frame": false}
+  ],
+  "sequence": "Resident B_SPH V0,V1,V0,V1 at uniform 4. Bind actual E2_MOV with preloaded current archived maps and the same resident network. No map reconstruction performed as part of these timings.",
+  "historical_witnesses": "S128 and L132 original WL130B matched references, original 64 spp per half. Reapply the reference rules without modifying the ROI or archived verdicts.",
+  "numerics": "Compare ordered structural state exactly, per-output radiometric differences against the retained WL134C replay envelope with 64 FP64 eps floor. Report all differences. The terminal reduction may have a different FP64 sum order. Preserve exact admitted optical groups and learned row counts. Rough deliberately uses its original stochastic execution.",
+  "boundaries": "Warm synchronized elapsed primary, source-correlated CUDA/NVTX in separate runs, scored complete frames include original consumed outputs and diagnostic split. Device bindings and compilation measured separately. No real-time gate or update claim."
+}

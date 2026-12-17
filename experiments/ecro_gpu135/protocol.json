@@ -1,0 +1,13 @@
+{
+  "batch": "WL135",
+  "baseline": "df579225 WL134C BD, original WL133A reader with frozen WL130 C2 checkpoint and authenticated maps",
+  "baseline_budgets": {
+    "historical": {},
+    "mixed_low_camera": {"spp_cam": 1},
+    "uniform_1": {"spp_cam": 1, "spp_n": 1, "opt_spp1": 1, "opt_spp2": 1},
+    "uniform_4": {"spp_cam": 4, "spp_n": 4, "opt_spp1": 4, "opt_spp2": 4}
+  },
+  "repeats": 4,
+  "boundary": "512x512 B_SPH/V0. Native room, OPT1, OPT2 and domain-first estimators retain their own seed streams. OPT2 budgets count independent first-hit and second-query pairs, in groups of opt_spp1. Optical material scattering uses its original event budget. GPU synchronized outer boundaries. Profiled wall values excluded from performance comparisons.",
+  "scope": "WL132 work is read-only. Optical representation and all sampling/depth contracts are preserved within each comparison. New execution mechanics do not alter trained weights or maps. Candidate and held comparison freeze follows baseline and causal inspection."
+}
