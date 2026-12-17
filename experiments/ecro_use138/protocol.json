@@ -1,0 +1,19 @@
+{
+  "scope": "Use existing WL130B-era CoFLO paths unchanged. No integration models, replacement response, training or dielectric execution.",
+  "baseline_revision": "fbfe0e78",
+  "learned": "Original ecro_mch130/opaque130.py regression, FLOOR FF/SS and E2P FF, both original Stage C1 seeds, original held targets and coupling.",
+  "physical": {
+    "native": "WL130A render_n_split original implementation",
+    "reference": "Independent tagged MIS qd_camera original implementation; room bucket excludes direct camera-to-emitter shots",
+    "scene": "Original D01 room with original WL130A colored checker texture and no dielectric or interior object",
+    "resolution": 512,
+    "spp_per_half": 16,
+    "depth": 16,
+    "native_seeds": [1380101, 1380107],
+    "reference_seeds": [1380113, 1380127],
+    "emitters": "Existing D01 sphere emitter plus point and rectangular fixture inputs at the original center. Rectangle half extents (0.16,0.12) and (0.38,0.24); rotate by 30 degrees around the world x axis. Hold total emitted RGB power equal to the original sphere.",
+    "floor_materials": "Original diffuse, GGX rough conductor alpha=0.24 and 0.025, and ideal conductor. The same checkerboard wall is present in every case.",
+    "metrics": "Unmasked linear RGB room energy ratio and two-half noise-subtracted relative L2. Fixed floor crop x=[0.2,0.8), y=[0.69,0.92). Negative debiased squared errors retained. Measures are descriptive, not learned capability gates."
+  },
+  "ownership": "No files in the original transports or checkpoints are edited. Fixture conditions and evidence tools do not change either renderer."
+}
