@@ -73,9 +73,9 @@ class CoatingResponse:
             for by in range(2):
                 for bz in range(2):
                     index = ((base[0]+bx)*ny*nz + (base[1]+by)*nz + base[2]+bz)*3
-                    w = (fraction[0] if bx else 1-fraction[0])
-                    w *= fraction[1] if by else 1-fraction[1]
-                    w *= fraction[2] if bz else 1-fraction[2]
+                    w = ((fraction[0] if bx else 1-fraction[0])
+                         * (fraction[1] if by else 1-fraction[1])
+                         * (fraction[2] if bz else 1-fraction[2]))
                     value = mi.Color3f(*(dr.gather(mi.Float, self.values, index+c) for c in range(3)))
                     result += value*w
         return result
