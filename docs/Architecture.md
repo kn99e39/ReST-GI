@@ -6,7 +6,7 @@ Current owner decision: 2026-12-18. This is the sole canonical architecture docu
 
 ## Development baseline
 
-CoFLO (Composable Functional Light Transport Operator) at the WL130B development state is the sole transport development baseline. Continue that implementation directly. The reproducible entry point is `experiments/ecro_hist130b/` (frozen revision `3bcd37f8`, execution amendments `17c75823` and `05e59d72`); follow its actual dependencies, including the optical implementation it evaluates. The worklog records reproduction details. This selection is a development decision, not a claim of production readiness.
+CoFLO (Composable Functional Light Transport Operator) at the WL130B development state is the sole transport development baseline. Reusable framework source lives in the root `coflo/` package, with separate geometry, materials, lighting, transport and rendering modules. Scene adapters, training drivers and frozen reproduction sources live in `experiments/`. Reproduce WL130B through `experiments/ecro_hist130b/` using its recorded dependencies and assets. [Package guide](../README.md) · [WL130B reproduction](worklogs/130B_WORKLOG_HISTORICAL_TRANSPORT_INFORMATION_LOSS_REGRESSION.md)
 
 Do not reconstruct the framework from historical candidates, use model86 as a replacement backbone, or initiate a separate integration track. Existing dependencies of the selected implementation are not automatically prohibited; do not replace or add historical mechanisms merely because they exist. Consult history only to solve a concrete current problem. Preserve demonstrated fidelity and obtain owner approval for fundamental architecture changes.
 
@@ -46,6 +46,8 @@ Non-rigid edits, scale, topology and self-contact require explicit correspondenc
 ## Execution and evaluation
 
 Same-architecture full rebuild and selective update must use identical learned parameters, physical inputs and quality requirements. Account for complete lifecycle costs and distinguish state reuse from parameter reuse. Keep path families disjoint, including emission, direct/low-order and higher-order contributions where applicable; do not import a historical LOW/HIGH implementation as a mandatory architecture. Camera readout must not double count ballistic or scattered paths.
+
+The root transport package exposes source-side dielectric boundary flux propagation separately from camera evaluation. The comparison path tracer uses material response kernels along camera paths. Camera-independent incident and outgoing state exchange across heterogeneous scene domains remains unqualified.
 
 Reconstruction is an independent, closed research track, not a transport dependency. Any future use is optional post-readout and requires compatibility qualification. Runtime optimization is paused. Current geometry carrier/relation research remains independently owned and must respect the interface above.
 

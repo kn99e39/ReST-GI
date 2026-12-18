@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coflo"
+version = "0.1.0"
+description = "Composable functional light transport research framework"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "torch>=2.8"]
+
+[project.optional-dependencies]
+mitsuba = ["mitsuba==3.5.1", "drjit==0.4.6"]
+
+[tool.setuptools.packages.find]
+include = ["coflo", "coflo.*"]
