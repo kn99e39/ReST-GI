@@ -62,3 +62,46 @@ Run `python experiments/ecro_mch130/opaque130.py results/coflo138/primary/stock_
 ## Review image correction — directly visible emitters
 
 WL130A's complete frame already added primary emitter radiance separately from its room walk. WL130B inherited the camera handling and excluded direct emitter visibility from its matched loss families. The first WL138 room-only montages omitted the camera-visible emitter term, making the finite lights look black. Both displayed rows now add the same saved tagged MIS primary-emitter layer. The quantitative comparisons still use the room-only estimand. This display composition does not add reflected emitter radiance to the native room term, so the measured ideal-mirror discrepancy remains visible. The saved native and reference transport arrays require no rerender.
+
+## Continuation — original WL84 and WL101 scenes
+
+The owner selected the original WL84 evaluation scenes and both the WL101 Mirror Like and SSS scenes. The continuation starts at `fef54134` with the same WL130B-era baseline (`fbfe0e78`). The [protocol](../../experiments/ecro_use138/fixtures_84_101.json) was frozen in `91919dee`. The selected WL101 edits are the first consecutive pair of each first timed tour, Mirror Like 0 → 1 and SSS 0 → 2. The original cameras, lights, materials, geometry and edits are used. Every frame is 512 × 512 with 512 spp, split across two independent 256-spp streams. No new scene or transport model was added.
+
+WL84 uses the original three held cases at pose 0. The sphere and cube use the original `Lay81` material. The WL83 material descriptors were regenerated from the frozen material seed and original WL81 data. The resulting material-population metadata exactly matches the archived metadata. The physical comparison uses the existing CoFLO camera walker at three NEE vertices and the independent WL84 Mitsuba path estimator at maximum depth four. The point emitters have no directly visible emitting surface. The evidence harness broadcasts the single-packet camera origin across each ray batch.
+
+Initial attempts aborted with Dr.Jit loop recording disabled by the D01 import. With both loop and virtual call recording disabled, a 32 × 32 smoke run passed but the 512 × 512 run did not finish its first reference image. An isolated full-grid diagnostic tested all four combinations. Loop and virtual-call recording together completed, the two mixed modes aborted, and the fully unrecorded mode timed out. The unrecorded primary attempt was terminated without scoring. Revision `4ce89b8e` restores both flags only within the WL84 evidence harness. The 512 × 512 four-spp smoke run passed both estimators, then the two frozen 256-spp streams per estimator ran with both flags recorded. The scene, seeds and scoring protocol were retained.
+
+| WL84 original case | Object energy ratio | Highlight energy ratio | Object raw relative L2 / reference split noise | Object debiased relative L2 |
+| --- | ---: | ---: | ---: | ---: |
+| `test83_iid_1_L2` | 0.9984 | 0.9975 | 0.1236 / 0.0873 | 0.0127 |
+| `test83_iid_0_L2` | 1.0008 | 0.9996 | 0.0649 / 0.0457 | 0.0072 |
+| `test83_hard_1_L1` | 1.0002 | 0.9974 | 0.0515 / 0.0375 | 0.0098 |
+
+Each object's integrated energy differs by less than 0.17% and the three highlight energy ratios differ by at most 0.27%. The raw pixel residual is 5.1–12.4% relative L2. The independent split cross-product estimates a 0.7–1.3% residual after subtracting the contribution of sampling variance. The visible highlight location and shape agree at the review scale. This comparison covers the original point-light estimates at the matched depth and the same stochastic coating model. No learned closure was involved.
+
+WL101 uses `pt100.Ctx` in physical camera mode with six events and the original asset and light configuration. Mirror Like retains its GGX panel at α = 0.01. SSS retains the index-matched, homogeneous sphere and its original first-exit random walk. E1, E2 and H are contributions from the first, second and third through sixth scattering events. The control reuses the pre-edit *image* and compares it with the updated physical reference. The same-pixel receiver masks cover 101,983 panel pixels and 49,660 sphere pixels visible in both states.
+
+| WL101 receiver and edit | E2 relative L2 change / split noise | H relative L2 change / split noise | H signed mean change |
+| --- | ---: | ---: | ---: |
+| Mirror Like panel, 0 → 1 | 0.698 / 0.019 | 0.602 / 0.512 | −1.28% |
+| SSS sphere, 0 → 2 | 0.111 / 0.089 | 0.117 / 0.110 | +0.38% |
+
+Relative changes use the edited reference norm in linear RGB. Mean changes use the edited mean. Split noise is the norm of the difference between the two independent edit estimates divided by two and normalized by the same reference norm. The panel's E2 signal substantially exceeds split disagreement. Its spatial E2 change is large even though integrated energy changes only −0.53%. The H difference image shows shifted checker edges in the panel reflection, alongside substantial pixel-level Monte Carlo variation. The SSS H difference is visible around the edited boxes and largely unresolved within the sphere mask. These results describe the two selected edits.
+
+### Learned qualification on the selected fixtures
+
+| Fixture | What ran | Current learned admission |
+| --- | --- | --- |
+| WL84 coated materials | CoFLO physical walker and original layered physical reference | The current OpaqueK checkpoints have no binding for the held coating descriptors, scene hit banks or receiver domains. |
+| WL101 Mirror Like | Original material and rigid-edit physical reference with separated transport orders | The panel and checker floor use the original per-patch physical closure. The current learned chain has no binding for these receivers and no outgoing operator after the terminal readout. |
+| WL101 SSS | Original volumetric physical reference before and after the rigid edit | The OpaqueK boundary has only the exterior reflection branch. It has no response for transmission through the index-matched volume. The existing dielectric response belongs to a different material contract. |
+
+The original OpaqueK result establishes one learned sender → geometry flight → terminal response on its frozen diffuse and glossy cohorts. Its terminal 21 values do not form an outgoing field for another scatter. Repeated learned interreflection, sharp reflected textures, moving-source transport and frozen-weight rigid-geometry reuse remain unqualified. The selected scenes use existing point or spot sources. The earlier WL138 sphere and rectangle measurements provide the physical area-light evidence, while the current learned source path still has the original point-source acquisition. No historical learned checkpoint or integration model ran in this continuation.
+
+### Reproduction and review
+
+Run `python experiments/ecro_use138/existing_fixtures.py wl84` and the same command with `wl101` in the CUDA environment. The local runs used Windows build 26300, RTX 5080 driver 610.88, Python 3.11.9, Mitsuba 3.5.1, Dr.Jit 0.4.6, NumPy 1.26.4 and PyTorch 2.8.0+cu128. The frozen protocol records the split seeds, and `wl101.json` records the original configuration hash and both poses and light configurations. Raw arrays and launch logs are under `results/coflo138/wl84_wl101`.
+
+At 512 × 512 and 256 spp per half, measured WL84 wall times were 13.3–31.7 s for the stock walker and 4.8–10.9 s for the historical physical reference. The harness batches and readback differ, so these timings document the render cost of the verification. The warm second WL101 half took 2.0–2.1 s for Mirror Like and 4.3–4.5 s for SSS across the two states. No scene-level learned timings were measured.
+
+The [review HTML](../../evaluation/138/wl84_wl101/index.html), [PDF](../../evaluation/138/wl84_wl101/index.pdf) and [manifest](../../evaluation/138/wl84_wl101/manifest.json) preserve the physical comparisons and source hashes.

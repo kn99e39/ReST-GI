@@ -1,0 +1,47 @@
+{
+  "pages": 3,
+  "pixels_per_frame": [
+    512,
+    512
+  ],
+  "raw_source_directory": "results/coflo138/wl84_wl101/primary",
+  "raw_source_sha256": {
+    "wl101.json": "674a1abe4be0f57787d4ea344811e85fdbcdce14e873a8b7e20a515765be258b",
+    "wl101_near.npz": "e23141c42586786fa1eead5cee398123ccd50b38e839963d451cbc404f611c6c",
+    "wl101_sss.npz": "10fadcd15dfbf7593089388dc9360517aa0b9301c916d73740f0a2b2af473934",
+    "wl84.json": "4d8ab71a2dc020b1b7cc1591e799ac0f93de5c6672b005a2e6b0f15a56c1c200",
+    "wl84_test83_hard_1_L1.npz": "48bfd88aabf10f365716b81e174b700d64eb198ccbcf4bf569993bc19cc2e733",
+    "wl84_test83_iid_0_L2.npz": "c7734785d5e8e6ef35e73d317502ed83415568e347f3ed6fb8803b3dcf4c4eb2",
+    "wl84_test83_iid_1_L2.npz": "0ba85cb51d3d166282c4688fe35d983b4f9992b706489e19b8b2862197717a04"
+  },
+  "files": {
+    "index.html": {
+      "bytes": 6618,
+      "sha256": "af43196640d296e336393d9838eb3208219048bde04fb42ae5ab084553c2c76c"
+    },
+    "index.pdf": {
+      "bytes": 4871191,
+      "sha256": "fc7c2b1b7c458bdc26a0b03e595276d54e049d2edba56e0caf673818f8ecf27c"
+    },
+    "wl101.json": {
+      "bytes": 8442,
+      "sha256": "674a1abe4be0f57787d4ea344811e85fdbcdce14e873a8b7e20a515765be258b"
+    },
+    "wl101_near.png": {
+      "bytes": 1293647,
+      "sha256": "172dbfe2f90d9b70b3007fffa7446e1be50e9da78607f3ce30cead899d600d5d"
+    },
+    "wl101_sss.png": {
+      "bytes": 1244743,
+      "sha256": "9703988c96a480476ae13f293313873ff725d9986a58cdfc2dbf43c7757f8659"
+    },
+    "wl84.json": {
+      "bytes": 5917,
+      "sha256": "4d8ab71a2dc020b1b7cc1591e799ac0f93de5c6672b005a2e6b0f15a56c1c200"
+    },
+    "wl84.png": {
+      "bytes": 1892925,
+      "sha256": "31f6bb99d2c041d2d29e0b18e6160a9678ba12db579b2d289a3f3b277ec752f4"
+    }
+  }
+}
