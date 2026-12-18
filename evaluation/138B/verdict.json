@@ -1,0 +1,54 @@
+{
+  "Common material execution": {
+    "status": "SUPPORTED",
+    "evidence": "One repeated source, intrinsic action, geometry and camera graph executes all four fixture families."
+  },
+  "Material conditioning": {
+    "status": "PARTIALLY_SUPPORTED",
+    "evidence": "The same generators handle multiple descriptors. The coated response predictor misses held responses."
+  },
+  "Held descriptor generality": {
+    "status": "PARTIALLY_SUPPORTED",
+    "evidence": "Held diffuse, glossy and SSS local responses are measured. Coating errors remain large."
+  },
+  "Coated response fidelity": {
+    "status": "NOT_SUPPORTED",
+    "evidence": "The per-material control succeeds in the same chart. The shared material predictor does not recover it."
+  },
+  "Diffuse and glossy response": {
+    "status": "SUPPORTED",
+    "evidence": "Fitted cosine amplitude and joint masking qualify on the tested bases and scene materials."
+  },
+  "Mirror-like sharp interreflection": {
+    "status": "PARTIALLY_SUPPORTED",
+    "evidence": "Checker structure and panel E2 are reproduced. Higher-order pixel comparison is noise-limited."
+  },
+  "SSS transport": {
+    "status": "PARTIALLY_SUPPORTED",
+    "evidence": "The learned exit kernel composes with surfaces. Sphere-region energy and spatial fidelity are insufficient."
+  },
+  "Heterogeneous composition": {
+    "status": "SUPPORTED",
+    "evidence": "Measured mixed diffuse/glossy and surface/medium receiver paths use fitted actions."
+  },
+  "Repeated functional transport": {
+    "status": "SUPPORTED",
+    "evidence": "Measured energy traverses multiple learned responses and successive geometry flights."
+  },
+  "Scene-level learned rendering": {
+    "status": "PARTIALLY_SUPPORTED",
+    "evidence": "Actual renders cover all original fixtures. Coat and sphere fidelity prevent common-framework adoption."
+  },
+  "Area-light transport": {
+    "status": "SUPPORTED",
+    "evidence": "The existing rectangular source and both edits run through the common graph with measured indirect readout."
+  },
+  "Frozen-parameter dynamic reuse": {
+    "status": "PARTIALLY_SUPPORTED",
+    "evidence": "Parameter hashes are preserved through full rebuilds. Selective transport-state reuse was not evaluated."
+  },
+  "Existing dielectric compatibility": {
+    "status": "SUPPORTED",
+    "evidence": "Four focused WL130B checks pass on the unchanged dielectric path."
+  }
+}

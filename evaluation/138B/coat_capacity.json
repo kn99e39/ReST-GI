@@ -1,0 +1,23 @@
+[
+  {
+    "case": "test83_iid_1_L2",
+    "conditional_l2": 0.40193124129401253,
+    "oracle_l2": 0.0043717973336901755,
+    "oracle_energy_ratio": 0.999859968170079,
+    "role": "per-material capacity control, not R2"
+  },
+  {
+    "case": "test83_iid_0_L2",
+    "conditional_l2": 0.2287316754405392,
+    "oracle_l2": 0.02785488980002459,
+    "oracle_energy_ratio": 1.0005367792318982,
+    "role": "per-material capacity control, not R2"
+  },
+  {
+    "case": "test83_hard_1_L1",
+    "conditional_l2": 0.34353623628531244,
+    "oracle_l2": 0.04852483869915251,
+    "oracle_energy_ratio": 1.0053062579890029,
+    "role": "per-material capacity control, not R2"
+  }
+]

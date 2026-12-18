@@ -1,0 +1,106 @@
+{
+  "case": "light_moved",
+  "family": "area",
+  "identity": {
+    "name": "light_moved",
+    "sphere": [
+      0.0,
+      0.45,
+      0.0
+    ],
+    "light": [
+      -0.2,
+      1.65,
+      -0.31999999999999995
+    ],
+    "normal": [
+      0.0,
+      -0.8660254037844387,
+      0.49999999999999994
+    ],
+    "radiance": [
+      46.50383862221733,
+      46.50383862221733,
+      46.50383862221733
+    ],
+    "half_extents": [
+      0.38,
+      0.24
+    ],
+    "camera": "V0"
+  },
+  "sources": {
+    "original_fixture": "48114059b30554312191cfbe8b9bf2a368f38613cc8b6b45a719a28f89e5d4dc"
+  },
+  "assets_sha256": "befc7b4a391603445e6ded2a152b6642fdf83ced7bff19508f46e05c5348c0f2",
+  "parameters": {
+    "coat": "be52f57247bddf4596ce0b2b5a84ddf2a9f6a1ac0f140ec1a2fdbf0a44df40f5",
+    "surface": "56d427b3ba1bc4660372fa225ee27c0a8de37bc975360d03e9d587ed8e533232",
+    "medium": "27373538971f42fa5b15b049bdd806bd212a83896c4a090ce1d86bf665e47909"
+  },
+  "weights_frozen": true,
+  "spp_per_half": 256,
+  "reference_spp_per_half": 512,
+  "metrics": {
+    "full": {
+      "total": {
+        "raw_l2": 0.008534191986649077,
+        "signed_corrected_sq": 3.3904108435899816e-06,
+        "corrected_l2": 0.001841306830376182,
+        "reference_noise": 0.004796746683101183,
+        "learned_noise": 0.006850593563996846,
+        "energy_ratio": 0.9999844230823363,
+        "pixels": 262144
+      }
+    },
+    "floor_crop": {
+      "total": {
+        "raw_l2": 0.1866040043496989,
+        "signed_corrected_sq": -2.3090249025983768e-05,
+        "corrected_l2": 0.0,
+        "reference_noise": 0.1062861102580795,
+        "learned_noise": 0.15307945309495888,
+        "energy_ratio": 0.9989132045334398,
+        "pixels": 36226
+      }
+    }
+  },
+  "history": {
+    "full": {
+      "raw_l2": 0.00533776730298996,
+      "energy_ratio": 0.9999641180038452,
+      "role": "archived 4096-spp physical witness"
+    },
+    "floor_crop": {
+      "raw_l2": 0.11843740940093994,
+      "energy_ratio": 1.0001976490020752,
+      "role": "archived 4096-spp physical witness"
+    }
+  },
+  "path_energy_fraction": {
+    "emission": 0.8722969970359108,
+    "e1": 0.04072029236281321,
+    "e2": 0.04006968686303539,
+    "h": 0.04691302376164374,
+    "learned": 0.12770300295606715,
+    "repeated": 0.08698271061696532,
+    "diffuse_glossy": 0.05630914196124755,
+    "glossy_diffuse": 0.049619052814665936,
+    "glossy_glossy": 0.0,
+    "surface_medium_surface": 0.0
+  },
+  "resources": {
+    "seconds": [
+      18.64867890000005,
+      17.58058489999985
+    ],
+    "film_accumulator_bytes": 62914560,
+    "cuda_used_before": 2532900864,
+    "cuda_used_after": 2534998016,
+    "torch_peak_allocated": 4719104,
+    "torch_peak_reserved": 25165824,
+    "scene_bind_seconds": 0.02705749999950058,
+    "edit_to_first_complete_half_seconds": 18.67573639999955
+  },
+  "reference_seconds": 8.12127320000036
+}

@@ -1,0 +1,35 @@
+{
+  "role": "post-primary diagnosis, exact descriptor on same chart, 4\u00d7 local target paths; never used in R2",
+  "seed": 140631,
+  "paths_per_incidence": 524288,
+  "checkpoint": "b2df12949cf7b56249a8ae270f557df542630f3d96080be44f9b405f780b2e24",
+  "region": {
+    "raw_l2": 0.2934106180137404,
+    "signed_corrected_sq": 0.07971745819886189,
+    "corrected_l2": 0.2823428026333625,
+    "reference_noise": 0.04318458629297441,
+    "learned_noise": 0.06720972245925264,
+    "energy_ratio": 1.2604980681984517,
+    "pixels": 49660
+  },
+  "full": {
+    "raw_l2": 0.034197716116787034,
+    "signed_corrected_sq": 0.0008213671071803551,
+    "corrected_l2": 0.02865950291230389,
+    "reference_noise": 0.012312327960233677,
+    "learned_noise": 0.01406174560874346,
+    "energy_ratio": 1.0106871913967277,
+    "pixels": 262144
+  },
+  "resources": {
+    "seconds": [
+      14.174684399999933,
+      10.5170877999999
+    ],
+    "film_accumulator_bytes": 62914560,
+    "cuda_used_before": 2665021440,
+    "cuda_used_after": 3103326208,
+    "torch_peak_allocated": 0,
+    "torch_peak_reserved": 843055104
+  }
+}

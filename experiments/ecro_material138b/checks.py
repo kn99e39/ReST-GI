@@ -5,7 +5,7 @@ import time
 
 import numpy as np
 
-from train import P, ROOT, RAW, add, coating_dirs, decode_coat, record
+from train import P, ROOT, RAW, add, coating_dirs, decode_coat, medium_histogram, record, save
 
 
 def dielectric():
@@ -104,9 +104,110 @@ def semantics():
     translated=SphereBoundaryKernel(mass,(2,2,2,2),[.01,1.],[2,-1,.5],1.,1.)
     t2,_=translated.ballistic(mi.Point3f(2,-1,1.5),dr_in)
     assert abs(float(t2[0])-float(t[0]))<1e-6
+    def rotated(v):
+        return np.stack((-np.asarray(v.y),np.asarray(v.x),np.asarray(v.z)),-1)
+
+    def flight(d):
+        rs=mi.PCG32(size=4096,initstate=mi.UInt64(P["held_seed"]+701))
+        return sphere.sample(p,d,rs,mi.Bool(True))[:3]
+
+    a0,b0,w0=flight(mi.Vector3f(.6,0.,-.8))
+    a1,b1,w1=flight(mi.Vector3f(0.,.6,-.8))
+    equivariant_error=max(float(np.max(np.abs(rotated(a0)-rgb(a1)))),
+                          float(np.max(np.abs(rotated(b0)-rgb(b1)))),
+                          float(np.max(np.abs(rgb(w0)-rgb(w1)))))
+    assert equivariant_error<1e-5
     record("semantics",dict(distinct_bound_materials=True,continuous=measures,delta_mass=float(ballistic[0]),
                             nonlocal_mass=.25,measured_combined_mass=sample_mean.tolist(),
-                            max_boundary_error=outgoing_error,translation_invariant_chord=float(t2[0])))
+                            max_boundary_error=outgoing_error,translation_invariant_chord=float(t2[0]),
+                            transformed_atom_error=equivariant_error))
+
+
+def ablation():
+    import mitsuba as mi
+    mi.set_variant("cuda_ad_rgb")
+    import fixtures
+    from render import render_frames
+
+    name=P["fixtures"]["wl84"]["cases"][0]
+    results=[]
+    for key,binding,depth in ((name,fixtures.coat(name,omit_residual=True),3),
+                              ("sss_0",fixtures.tour("sss",0,omit_scatter=True),6)):
+        candidate,_=render_frames(binding,depth,P["samples_per_half"],P["seeds"])
+        without=candidate[...,:4,:].sum(-2).mean(0)
+        with np.load(RAW/(key+".npz")) as z:
+            complete=z["learned"][...,:4,:].sum(-2).mean(0)
+        mask=next(iter(binding.masks.values()))
+        row=dict(case=key,role="paired attribution diagnostic; intact R2 retained",
+                 region=list(binding.masks)[0],
+                 full_removed_energy=float((complete-without).sum()/complete.sum()),
+                 region_removed_energy=float((complete[mask]-without[mask]).sum()/complete[mask].sum()),
+                 full_relative_l2=float(np.linalg.norm(complete-without)/np.linalg.norm(complete)),
+                 region_relative_l2=float(np.linalg.norm(complete[mask]-without[mask])/np.linalg.norm(complete[mask])))
+        print(key,row,flush=True)
+        results.append(row)
+    record("ablation",results)
+
+
+def medium_capacity():
+    """Use an exact-descriptor, higher-count table with the same boundary chart."""
+    import mitsuba as mi
+    mi.set_variant("cuda_ad_rgb")
+    import fixtures
+    from render import render_frames,linear_stats
+
+    seed=P["held_seed"]+1800
+    original=fixtures.tour("sss",0)
+    d=original.identity["medium"]
+    grid=np.linspace(.01,1,P["medium"]["incidence"])
+    count=P["medium"]["paths_per_incidence"]*4
+    masses=medium_histogram(d["radius"]*d["extinction"],d["albedo"],grid,count,seed)
+    sha=save("medium_oracle",mass=masses)
+    same_chart=fixtures.tour("sss",0,medium_oracle=True)
+    frame,resources=render_frames(same_chart,6,P["samples_per_half"],P["seeds"])
+    with np.load(RAW/"sss_0.npz") as data:
+        ref=data["reference"].sum(-2)
+        total=frame[...,:4,:].sum(-2)
+        comparison=linear_stats(total,ref,original.masks["stationary"])
+        full=linear_stats(total,ref,np.ones(total.shape[1:3],bool))
+    print("medium same-chart control",comparison,flush=True)
+    record("medium_capacity",dict(role="post-primary diagnosis, exact descriptor on same chart, 4× local target paths; never used in R2",
+                                  seed=seed,paths_per_incidence=count,checkpoint=sha,region=comparison,full=full,
+                                  resources=resources))
+
+
+def resources():
+    import importlib.metadata
+    import platform
+    import re
+    import subprocess
+
+    import drjit as dr
+    import mitsuba as mi
+    import torch
+    mi.set_variant("cuda_ad_rgb")
+    import fixtures
+    from render import render_frames
+
+    scene=fixtures.tour("sss",0)
+    _,arena=render_frames(scene,6,32,P["seeds"][:1])
+    dr.whos()
+    samples=(RAW.parent/"gpu_samples.csv").read_text(encoding="utf-8").splitlines()
+    samples=[v.split(",") for v in samples if re.search(r"\d+ MiB\s*$",v)]
+    profile=dict(scope="Device-wide one-second samples, started during WL101 rendering",
+                 first=samples[0][0],last=samples[-1][0],count=len(samples),
+                 maximum_mib=max(int(a[-1].strip().split()[0]) for a in samples),
+                 driver=samples[0][-2].strip())
+    versions={k:importlib.metadata.version(k) for k in ("numpy","mitsuba","drjit","torch","scipy")}
+    record("resources",dict(
+        repo_head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip(),
+        runtime=dict(platform=platform.platform(),python=platform.python_version(),versions=versions,
+                     cuda=torch.version.cuda,gpu=torch.cuda.get_device_name(0)),
+        representative_32spp_sss=dict(torch_allocator_and_state=arena,
+                                      drjit_allocator_log="results/coflo138b/inbox/24-resources-verified.log"),
+        profile=profile,
+        checkpoint_bytes={p.name:p.stat().st_size for p in (RAW/"coat.npz",RAW/"surface.npz",RAW/"medium.npz")}
+    ))
 
 
 def json_descriptors():
@@ -116,5 +217,6 @@ def json_descriptors():
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("scope",choices=("dielectric","capacity","semantics"))
-    {"dielectric":dielectric,"capacity":coating_capacity,"semantics":semantics}[p.parse_args().scope]()
+    p.add_argument("scope",choices=("dielectric","capacity","semantics","ablation","medium-capacity","resources"))
+    {"dielectric":dielectric,"capacity":coating_capacity,"semantics":semantics,
+     "ablation":ablation,"medium-capacity":medium_capacity,"resources":resources}[p.parse_args().scope]()

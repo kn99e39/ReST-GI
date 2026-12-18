@@ -1,0 +1,109 @@
+{
+  "case": "test83_iid_1_L2",
+  "family": "coat",
+  "identity": {
+    "descriptor": [
+      0.05817750581885326,
+      1.704612688322744,
+      0.11710528348773389,
+      0.15203200552141125,
+      0.451334769232318,
+      0.7477054486792296,
+      0.42667254970743795,
+      0.43966700387758045,
+      0.20376273913013793,
+      0.3592754364342769
+    ],
+    "light": 2,
+    "pose": 0,
+    "case": "test83_iid_1_L2"
+  },
+  "sources": {},
+  "assets_sha256": "5e37fa9865d75c5a3df9981757ae1ba58fdf611d0648349124a5b3093e092667",
+  "parameters": {
+    "coat": "be52f57247bddf4596ce0b2b5a84ddf2a9f6a1ac0f140ec1a2fdbf0a44df40f5",
+    "surface": "56d427b3ba1bc4660372fa225ee27c0a8de37bc975360d03e9d587ed8e533232",
+    "medium": "27373538971f42fa5b15b049bdd806bd212a83896c4a090ce1d86bf665e47909"
+  },
+  "weights_frozen": true,
+  "spp_per_half": 256,
+  "reference_spp_per_half": 256,
+  "metrics": {
+    "full": {
+      "total": {
+        "raw_l2": 0.27857400732459164,
+        "signed_corrected_sq": 0.07198155868175748,
+        "corrected_l2": 0.26829379173167145,
+        "reference_noise": 0.05384452978225095,
+        "learned_noise": 0.052139019035259485,
+        "energy_ratio": 1.057253038775702,
+        "pixels": 262144
+      }
+    },
+    "object": {
+      "total": {
+        "raw_l2": 0.91788794866137,
+        "signed_corrected_sq": 0.8305088279749117,
+        "corrected_l2": 0.9113225707590653,
+        "reference_noise": 0.0889871532427645,
+        "learned_noise": 0.06454492506097068,
+        "energy_ratio": 1.6471011699226097,
+        "pixels": 39591
+      }
+    },
+    "highlight": {
+      "total": {
+        "raw_l2": 0.9178123774463814,
+        "signed_corrected_sq": 0.8305203264405695,
+        "corrected_l2": 0.911328879406644,
+        "reference_noise": 0.088620367839148,
+        "learned_noise": 0.06387085354723067,
+        "energy_ratio": 1.6729173873741248,
+        "pixels": 14855
+      }
+    }
+  },
+  "history": {
+    "full": {
+      "raw_l2": 0.07239995896816254,
+      "energy_ratio": 0.9997848272323608,
+      "role": "WL138 fitted response"
+    },
+    "object": {
+      "raw_l2": 0.0988154336810112,
+      "energy_ratio": 0.9988221526145935,
+      "role": "WL138 fitted response"
+    },
+    "highlight": {
+      "raw_l2": 0.0982573851943016,
+      "energy_ratio": 0.9987608790397644,
+      "role": "WL138 fitted response"
+    }
+  },
+  "path_energy_fraction": {
+    "emission": 0.0,
+    "e1": 0.7212160360299648,
+    "e2": 0.22968585573019876,
+    "h": 0.049098108239475045,
+    "learned": 1.0000000000537155,
+    "repeated": 0.2787839639968385,
+    "diffuse_glossy": 0.02224712839705717,
+    "glossy_diffuse": 0.06111166518601965,
+    "glossy_glossy": 0.0003410508915354214,
+    "surface_medium_surface": 0.0
+  },
+  "resources": {
+    "seconds": [
+      6.496387400000458,
+      6.554975099999865
+    ],
+    "film_accumulator_bytes": 62914560,
+    "cuda_used_before": 1729691648,
+    "cuda_used_after": 2067333120,
+    "torch_peak_allocated": 0,
+    "torch_peak_reserved": 0,
+    "scene_bind_seconds": 0.2499932999999146,
+    "edit_to_first_complete_half_seconds": 6.746380700000373
+  },
+  "reference_seconds": 8.567473200000677
+}

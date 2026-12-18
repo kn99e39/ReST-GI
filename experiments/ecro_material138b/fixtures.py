@@ -18,7 +18,7 @@ def load(name):
         return dict(z)
 
 
-def coat(name):
+def coat(name, omit_residual=False):
     add("fnto_compiled84", "fnto_compiled83")
     import render84 as origin
     import data83
@@ -37,7 +37,8 @@ def coat(name):
     ref_key=f"wl138b_{key}"
     origin.R81.REG[ref_key]=d
     scene=mi.load_dict(origin.R81.scene_dict({"type":"lay81","key":ref_key},light,0))
-    coating=CoatingKernel(decode_coat(load("coat"),d),d)
+    coefficients=decode_coat(load("coat"),d)
+    coating=CoatingKernel(np.zeros_like(coefficients) if omit_residual else coefficients,d)
     wall=DiffuseKernel([.8]*3,load("surface")["affine"])
     ptr=[mi.ShapePtr(shape) for shape in scene.shapes() if shape.id() in ("sphere","cube")]
     def bind(si,ray,active):
@@ -53,7 +54,7 @@ def coat(name):
     return item
 
 
-def tour(case,state):
+def tour(case,state,omit_scatter=False,medium_oracle=False):
     add("ecro_dyn101","ecro_material100","ecro86")
     import pt100
     import seq101
@@ -116,8 +117,8 @@ def tour(case,state):
         radius=shape["radius"]
         albedo=[float(context.albedo[c][0]) for c in range(3)]
         model=load("medium")
-        mass=decode_medium(model,radius*context.sigma,albedo)
-        item.sphere=SphereBoundaryKernel(mass,(*P["medium"]["exit_grid"],*P["medium"]["direction_grid"]),
+        mass=load("medium_oracle")["mass"] if medium_oracle else decode_medium(model,radius*context.sigma,albedo)
+        item.sphere=SphereBoundaryKernel(np.zeros_like(mass) if omit_scatter else mass,(*P["medium"]["exit_grid"],*P["medium"]["direction_grid"]),
                                          model["incidence"],shape["center"],radius,context.sigma)
         item.sphere_ptr=mi.ShapePtr(next(s for s in context.scene.shapes() if s.id()=="sph"))
         item.identity["medium"]=dict(radius=radius,center=shape["center"],extinction=context.sigma,albedo=albedo)

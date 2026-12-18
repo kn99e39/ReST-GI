@@ -1,0 +1,109 @@
+{
+  "T1_scene_compatibility": {
+    "sphere_centre": [
+      0.0,
+      0.45,
+      0.0
+    ],
+    "hist_centre": [
+      0.0,
+      0.45,
+      0.0
+    ],
+    "sphere_radius": 0.3,
+    "hist_radius": 0.3,
+    "ior_wl130": 1.5,
+    "ior_hist": 1.5,
+    "light": {
+      "pos": [
+        -0.18668057150055817,
+        1.681373749550747,
+        0.6356904964313362
+      ],
+      "L": [
+        60.0,
+        60.0,
+        60.0
+      ]
+    },
+    "hist_light": {
+      "pos": [
+        -0.18668057150055817,
+        1.681373749550747,
+        0.6356904964313362
+      ],
+      "L": [
+        60.0,
+        60.0,
+        60.0
+      ]
+    },
+    "r_light": [
+      0.15,
+      0.15
+    ],
+    "lens_centre": [
+      0.45,
+      0.7,
+      -0.6
+    ],
+    "lens_hist_centre": [
+      0.45,
+      0.7,
+      -0.6
+    ],
+    "lens_ior": 1.5,
+    "pass": true,
+    "seconds": 1.402225400000134
+  },
+  "T4_lens_ports": {
+    "cap_area": 0.13373158860487203,
+    "cap_area_lens_b": 0.13373158860487203,
+    "rim_area": 0.012566230431647374,
+    "rim_area_polygon": 0.012566230431647432,
+    "NP": 448,
+    "inside_frac_tol1e-5": 1.0,
+    "face_frac": [
+      0.4777202606201172,
+      0.4774131774902344,
+      0.04486656188964844
+    ],
+    "area_frac": [
+      0.47756265933373415,
+      0.47756265933373415,
+      0.044874681332540356
+    ],
+    "pid_range_ok": true,
+    "frame_orthonormal_err": 1.6653345369377348e-16,
+    "pass": true,
+    "seconds": 0.35070290000021487
+  },
+  "T5_frozen_checkpoints": {
+    "sha256": {
+      "13001": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+      "13002": "d01fa73da43adce7790146d4dfaf26caf544ef00c4b22de6372c7711f9eb9247"
+    },
+    "recorded": {
+      "13001": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+      "13002": "d01fa73da43adce7790146d4dfaf26caf544ef00c4b22de6372c7711f9eb9247"
+    },
+    "hash_match": true,
+    "lens_vs_sphere_max_abs": 0.0,
+    "pass": true,
+    "seconds": 0.11942050000016025
+  },
+  "T6_lens_chain_closure": {
+    "lanes": 57382,
+    "exit_sum_mean": 0.9998598803040434,
+    "truncated_total": [
+      8.040348393397084,
+      8.040348393397084,
+      8.040348393397084
+    ],
+    "closure_err_max": 1.267986060817578e-16,
+    "per_lane_min": 0.20753828573698174,
+    "per_lane_max": 0.9999999999599554,
+    "pass": true,
+    "seconds": 0.6169326999997793
+  }
+}

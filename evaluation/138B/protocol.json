@@ -1,0 +1,20 @@
+{
+  "baseline": "f95389ae",
+  "resolution": 512,
+  "samples_per_half": 256,
+  "area_samples_per_half": 256,
+  "seeds": [138801, 138837],
+  "reference_seeds": [138863, 138901],
+  "training_seed": 138810,
+  "held_seed": 138831,
+  "coating": {"grid": [48, 48, 32], "train_descriptors": 40, "walks": 128, "held_pairs": 8192, "held_walks": 512, "independent_held_descriptors": 8, "ridge": 0.02},
+  "surface": {"mask_grid": 129, "diffuse_descriptors": 256, "glossy_held_queries": 16384},
+  "medium": {"thickness": [0.5, 1, 1.5, 2.5, 3.5, 4.5, 6, 8, 12], "albedo": [0.4, 0.6, 0.72, 0.84, 0.94, 0.99], "incidence": 12, "exit_grid": [8,16], "direction_grid": [8,16], "paths_per_incidence": 131072, "max_collisions": 128},
+  "fixtures": {
+    "wl84": {"cases": ["test83_iid_1_L2", "test83_iid_0_L2", "test83_hard_1_L1"], "depth": 3, "pose": 0},
+    "wl101": {"near": [0, 1], "sss": [0, 2], "depth": 6},
+    "area": {"source": "results/coflo138/quick_edit_4096/render.py", "cases": ["baseline", "light_moved", "sphere_moved"], "depth": 16, "independent_reference_samples_per_half": 512}
+  },
+  "metrics": ["linear RGB relative L2", "signed split cross-product L2", "energy ratio", "fixed material and receiver regions", "fixed highlight region", "event 1, 2 and 3+ contributions", "learned and repeated-learned path energy", "diffuse to glossy, glossy to diffuse, glossy to glossy, surface to medium to surface paths", "stale and updated edit residuals", "coating reciprocity and sampled hemispherical reflectance", "held medium joint distribution and energy"],
+  "interpretation": "Compare archived or separately seeded independent physical references and preserved R1 evidence. No metric is a progression gate. Attribute failure to representation, noisy estimate, or execution only with evidence. Parameter identity across full rebuilds establishes intrinsic reuse only."
+}

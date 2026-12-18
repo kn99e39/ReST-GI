@@ -1,0 +1,42 @@
+{
+  "repo_head": "1e600981b3bc49cec465f7067f52176c6fd860be",
+  "runtime": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9",
+    "versions": {
+      "numpy": "1.26.4",
+      "mitsuba": "3.5.1",
+      "drjit": "0.4.6",
+      "torch": "2.8.0+cu128",
+      "scipy": "1.17.1"
+    },
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5080"
+  },
+  "representative_32spp_sss": {
+    "torch_allocator_and_state": {
+      "seconds": [
+        4.8717658999994455
+      ],
+      "film_accumulator_bytes": 62914560,
+      "cuda_used_before": 1729691648,
+      "cuda_used_after": 2167996416,
+      "torch_peak_allocated": 0,
+      "torch_peak_reserved": 0
+    },
+    "drjit_allocator_log": "results/coflo138b/inbox/24-resources-verified.log"
+  },
+  "profile": {
+    "scope": "Device-wide one-second samples, started during WL101 rendering",
+    "first": "2026/12/18 11:37:46.457",
+    "last": "2026/12/18 11:42:21.507",
+    "count": 274,
+    "maximum_mib": 3283,
+    "driver": "610.88"
+  },
+  "checkpoint_bytes": {
+    "coat.npz": 40903638,
+    "surface.npz": 101706,
+    "medium.npz": 11818804
+  }
+}
