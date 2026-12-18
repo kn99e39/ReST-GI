@@ -1,0 +1,44 @@
+{
+  "role": "Diagnostic, same CoFLO sampler and original physical GGX parameters, shared camera streams",
+  "checkpoint_sha256": "c92059e27234c759e23a5b67786fd7e476bef12c149c93da497bc60d46ba3e5d",
+  "records": [
+    {
+      "state": 0,
+      "metrics": {
+        "full": {
+          "relative_l2_of_two_half_differences": 2.7938564328779673e-08,
+          "relative_l2_of_difference_in_means": 2.5689767319589447e-08,
+          "energy_ratio": 0.999999999989617
+        },
+        "stationary": {
+          "relative_l2_of_two_half_differences": 2.023181039381425e-08,
+          "relative_l2_of_difference_in_means": 1.4359961227749532e-08,
+          "energy_ratio": 1.0000000000607765
+        }
+      },
+      "seconds": [
+        4.59915379999984,
+        2.330699999999979
+      ]
+    },
+    {
+      "state": 1,
+      "metrics": {
+        "full": {
+          "relative_l2_of_two_half_differences": 2.3986405865371473e-08,
+          "relative_l2_of_difference_in_means": 2.157448649931464e-08,
+          "energy_ratio": 1.0000000000167988
+        },
+        "stationary": {
+          "relative_l2_of_two_half_differences": 2.0558688722228375e-08,
+          "relative_l2_of_difference_in_means": 1.4687723839855913e-08,
+          "energy_ratio": 0.9999999999873466
+        }
+      },
+      "seconds": [
+        4.5830166000000645,
+        2.316252899999654
+      ]
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "pages": 3,
+  "pixels_per_frame": [
+    512,
+    512
+  ],
+  "raw_source_directory": "results/coflo138/wl130b_materials",
+  "raw_source_sha256": {
+    "coat_audit.json": "1a30b33a6879ccb5c9997487c6845e6779532771bf12fc7cf3b58e9fc1bcfa2d",
+    "coat_fit.json": "10fb6576a6862d321bd6feda2f6c00fe32609a1961aaabf583e22e08e43c5fe4",
+    "coat_render.json": "d1e8ec76f1bbf80de97f12f323bcd4428a264fe565de0bb3cf3540ada75998fe",
+    "near_same_stream.json": "bda10f23c5a9b510d2e2158e611aa9ae87c9d8b275352ff1438ed9ced2795a0f",
+    "tour_fit.json": "4a40e564146477d3252abd7ba079811923f71536f0b741a94120d69899832922",
+    "tour_render.json": "0241bda553ac2f3c6890f0873e8d14f9bf7ffff0a6ba000518fbf4db9feaea1e",
+    "wl101_near.npz": "9470d7e88cbb4fdd85d5b119ddc8eed01954aa9664749807a7883cc18e167a3e",
+    "wl101_near_same_stream.npz": "c8044f33b3ef5b84e0210e953829a81fd8e4f15a36e1b64ec3d4fe4adb07d862",
+    "wl101_sss.npz": "fe37f808c0f8ca6f14ac5bca2160cb338353d3dcfd858884857798b19e039ec0",
+    "wl84_test83_hard_1_L1.npz": "7e177d9d2981196546f22f85a48d55469b886a4f22a79b2d8e8534fbd928988d",
+    "wl84_test83_iid_0_L2.npz": "662e0afeff07b66e30346526a0c5220ed655da1ef5a67a3dd459ebb51f7bfdde",
+    "wl84_test83_iid_1_L2.npz": "c2a3ff7843d20f7ac28c4cd003042e8e6ddc5a76dd016a374fdb69cfed95e0ae"
+  },
+  "files": {
+    "checkpoint_sha256.json": {
+      "bytes": 453,
+      "sha256": "f5c6ad44ed4f6d348b5fdb103348c79ec7200d5859b02f4e3ba8cd7b1e269035"
+    },
+    "coat_audit.json": {
+      "bytes": 5827,
+      "sha256": "1a30b33a6879ccb5c9997487c6845e6779532771bf12fc7cf3b58e9fc1bcfa2d"
+    },
+    "coat_fit.json": {
+      "bytes": 1477,
+      "sha256": "10fb6576a6862d321bd6feda2f6c00fe32609a1961aaabf583e22e08e43c5fe4"
+    },
+    "coat_render.json": {
+      "bytes": 3438,
+      "sha256": "d1e8ec76f1bbf80de97f12f323bcd4428a264fe565de0bb3cf3540ada75998fe"
+    },
+    "index.html": {
+      "bytes": 5521,
+      "sha256": "d8e552c826900604aa1ff443bfdbc436648af2576816bb66da2173fda3e648a6"
+    },
+    "index.pdf": {
+      "bytes": 7379185,
+      "sha256": "d43d120774f0231c25d6ed2727bd97238cf2ffb759f03682b42e1bb4723b2b55"
+    },
+    "material_fixtures_protocol.json": {
+      "bytes": 1346,
+      "sha256": "cf136699f028c87aea07c02eb96366e4f0cc13b6ef2b6f063f1316d4c7263a49"
+    },
+    "near_same_stream.json": {
+      "bytes": 1422,
+      "sha256": "bda10f23c5a9b510d2e2158e611aa9ae87c9d8b275352ff1438ed9ced2795a0f"
+    },
+    "smooth_c2_retraining.json": {
+      "bytes": 13043,
+      "sha256": "f76586c053a7b611c1fce76c4d4cc72dda3dc3d60d4f4b22e6602bac26325f49"
+    },
+    "tour_fit.json": {
+      "bytes": 814,
+      "sha256": "4a40e564146477d3252abd7ba079811923f71536f0b741a94120d69899832922"
+    },
+    "tour_render.json": {
+      "bytes": 11599,
+      "sha256": "0241bda553ac2f3c6890f0873e8d14f9bf7ffff0a6ba000518fbf4db9feaea1e"
+    },
+    "wl101_near.png": {
+      "bytes": 2614669,
+      "sha256": "d417e892cae8697c2f22e21d87f5bf7250d74f9dfed88a6e799a0f887d475d0c"
+    },
+    "wl101_sss.png": {
+      "bytes": 2517703,
+      "sha256": "23b471be184c6f55db8c1e865785d110afe319d1a2d92f7eb2cf7fbf7ce4911d"
+    },
+    "wl84.png": {
+      "bytes": 1840700,
+      "sha256": "0ada38cc2877bbd97dc33440b92c12fa58cdf4767cabf88d020e0528daf0e605"
+    }
+  }
+}

@@ -1,7 +1,6 @@
 """Acquire local physical targets and fit the CoFLO responses for WL84/WL101."""
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -177,9 +176,41 @@ def fit_tour_responses():
     write_json(RUN / "tour_fit.json", rows)
 
 
+def audit_coating():
+    insert("ecro_mch130")
+    import mitsuba as mi
+
+    mi.set_variant("cuda_ad_rgb")
+    from material130 import CoatingResponse, rgb, vector
+
+    cosines = np.asarray([.02, .05, .15, .30, .55, .80, .98])
+    count = 1 << 17
+    wi = vector(np.repeat(np.stack((np.sqrt(1-cosines*cosines), np.zeros_like(cosines), cosines), axis=1),
+                          count, axis=0))
+    result = []
+    for name in SCENES["wl84"]["cases"]:
+        path = MODEL / f"{name}.npz"
+        with np.load(path) as model:
+            d = model["material"]
+            kernel = CoatingResponse(model["coefficients"], d[0], d[1], d[9])
+        gen = mi.PCG32(size=len(cosines)*count, initstate=P["held_seed"]+500)
+        wo, _, weight, valid = kernel.sample(wi, gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32()))
+        samples = rgb(weight).reshape(len(cosines), count, 3).astype(float)
+        valid_np = np.asarray(valid)
+        a = rgb(kernel.eval(wi, wo, valid))[valid_np] / np.asarray(wo.z)[valid_np, None]
+        b = rgb(kernel.eval(wo, wi, valid))[valid_np] / np.asarray(wi.z)[valid_np, None]
+        reciprocity = np.linalg.norm(a-b)/np.linalg.norm(a)
+        row = dict(case=name, normal_cosines=cosines.tolist(), samples_per_angle=count,
+                   mean=samples.mean(1).tolist(), standard_error=(samples.std(1)/np.sqrt(count)).tolist(),
+                   reciprocal_relative_l2=float(reciprocity), checkpoint_sha256=sha(path))
+        print(name, "peak reflectance", float(samples.mean(1).max()), "reciprocity", reciprocity, flush=True)
+        result.append(row)
+    write_json(RUN / "coat_audit.json", result)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
-    cli.add_argument("scope", choices=("coat", "tour"))
+    cli.add_argument("scope", choices=("coat", "tour", "audit"))
     args = cli.parse_args()
     MODEL.mkdir(parents=True, exist_ok=True)
-    (fit_coatings if args.scope == "coat" else fit_tour_responses)()
+    {"coat": fit_coatings, "tour": fit_tour_responses, "audit": audit_coating}[args.scope]()

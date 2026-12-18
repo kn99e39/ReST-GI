@@ -93,7 +93,7 @@ def coat(probe):
     write_json(RUN / "coat_render.json", rows)
 
 
-def tours(probe):
+def tours(probe, paired_near=False):
     for name in ("ecro_dyn101", "ecro_material100", "ecro86", "ecro_mch130"):
         insert(name)
     import pt100 as fixture
@@ -111,6 +111,8 @@ def tours(probe):
     rows = []
     for workload in SCENES["wl101"]["workloads"]:
         case, states = seq101.tour_states(workload)
+        if paired_near and case != "near":
+            continue
         camera = dict(common100.P["datasets"][case]["camera"], res=res)
         data, model_sha = load_model(case)
         frames, records = [], []
@@ -119,7 +121,13 @@ def tours(probe):
         for name, (geom, lighting, state_id, _) in zip(("base", "edit"), states[:2], strict=True):
             geometry = fixture.Ctx(geom, case)
             lights = pt.Lights(lighting)
-            mirror = MirrorResponse(data["alpha"], data["reflectance"]) if case == "near" else None
+            mirror = None
+            if case == "near":
+                if paired_near:
+                    state = geometry.mats.states[1]
+                    mirror = MirrorResponse(state[24], state[[1, 9, 17]])
+                else:
+                    mirror = MirrorResponse(data["alpha"], data["reflectance"])
             medium = HomogeneousResponse(data["extinction"], data["albedo"], geometry.sphere_exit) if case == "sss" else None
 
             def materials(si, shape, direction, active):
@@ -131,9 +139,10 @@ def tours(probe):
             for seed in P["render_seeds"]:
                 t0 = time.perf_counter()
                 acc = np.zeros((n, 4, 3))
-                for done in range(0, spp, 4):
-                    b = min(4, spp-done)
-                    rng = mi.PCG32(size=n*b, initstate=mi.UInt64((seed+state_id*11)*1000003+done))
+                for done in range(0, spp, 8):
+                    b = min(8, spp-done)
+                    state = dr.opaque(mi.UInt64, (seed+state_id*11)*1000003+done)
+                    rng = mi.PCG32(size=n*b, initstate=state)
                     ray, pixels = pt.gen_rays(camera, res, b, rng)
                     layers = trace(geometry, materials, ray, lights, rng, pt.D, mirror, 1, medium, 6)
                     dr.eval(*layers)
@@ -143,6 +152,7 @@ def tours(probe):
                         acc[:, j, :] += rgb(dst)
                 halves.append((acc/spp).reshape(res, res, 4, 3))
                 seconds.append(time.perf_counter()-t0)
+                print(workload, state_id, seed, f"{seconds[-1]:.1f}s per half", flush=True)
             a = np.stack(halves)
             assert np.isfinite(a).all() and a[..., 3, :].sum() > 0
             frames.append(a)
@@ -161,6 +171,28 @@ def tours(probe):
             records.append(result)
         if probe:
             continue
+        if paired_near:
+            with np.load(RUN / "wl101_near.npz") as fit:
+                paired = []
+                for label, frame, record in zip(("base", "edit"), frames, records, strict=True):
+                    candidate = fit[label].astype(float)
+                    total = frame[..., :3, :].sum(-2)
+                    stats = {}
+                    for region, mask in (("full", np.ones((res, res), bool)), ("stationary", reference["stationary"])):
+                        f = candidate[..., :3, :].sum(-2)[:, mask]
+                        control = total[:, mask]
+                        delta = f-control
+                        stats[region] = {
+                            "relative_l2_of_two_half_differences": float(np.linalg.norm(delta)/np.linalg.norm(control)),
+                            "relative_l2_of_difference_in_means": float(np.linalg.norm(delta.mean(0))/np.linalg.norm(control.mean(0))),
+                            "energy_ratio": float(f.sum()/control.sum()),
+                        }
+                    paired.append(dict(state=record["state"], metrics=stats, seconds=record["seconds"]))
+            checkpoint(RUN / "wl101_near_same_stream.npz", base=frames[0].astype("f"), edit=frames[1].astype("f"))
+            write_json(RUN / "near_same_stream.json",
+                       dict(role="Diagnostic, same CoFLO sampler and original physical GGX parameters, shared camera streams",
+                            checkpoint_sha256=model_sha, records=paired))
+            return
         differences = {}
         for k, roi in (("full", np.ones((res, res), bool)), ("stationary", reference["stationary"])):
             differences[k] = {}
@@ -181,7 +213,10 @@ def tours(probe):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("scope", choices=("coat", "tour"))
+    parser.add_argument("scope", choices=("coat", "tour", "paired-near"))
     parser.add_argument("--probe", action="store_true")
     args = parser.parse_args()
-    (coat if args.scope == "coat" else tours)(args.probe)
+    if args.scope == "coat":
+        coat(args.probe)
+    else:
+        tours(args.probe, paired_near=args.scope == "paired-near")
