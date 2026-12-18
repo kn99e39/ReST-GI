@@ -1,0 +1,904 @@
+{
+  "S128": {
+    "energy_ledger": {
+      "B4/input": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 2.220446049250313e-16,
+        "reference_peak": 1.2623629241233438,
+        "differing_elements": 1
+      },
+      "B4/exit_total": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.2623624064069086,
+        "differing_elements": 0
+      },
+      "B4/exit_by_order": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 5.421010862427522e-20,
+        "reference_peak": 3.0407486185050443,
+        "differing_elements": 15
+      },
+      "B4/absorbed": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "B4/masked": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "B4/lost": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "B4/trapped": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 5.177164353577977e-07,
+        "differing_elements": 0
+      },
+      "B4/orders": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 64.0,
+        "differing_elements": 0
+      },
+      "B4/closure_rel": {
+        "passed": false,
+        "exact": false,
+        "max_abs": 6.102062058818835e-17,
+        "reference_peak": 1.447393395223563e-16,
+        "differing_elements": 1
+      },
+      "B4/closure_rel_rgb": {
+        "passed": false,
+        "exact": false,
+        "max_abs": 4.8913496342860874e-17,
+        "reference_peak": 2.347499366509715e-16,
+        "differing_elements": 1
+      },
+      "C2_s13001/input": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 2.220446049250313e-16,
+        "reference_peak": 1.2623629241233438,
+        "differing_elements": 1
+      },
+      "C2_s13001/exit_total": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.2623479597321714,
+        "differing_elements": 0
+      },
+      "C2_s13001/exit_by_order": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 2.7755575615628914e-17,
+        "reference_peak": 3.0407331080052034,
+        "differing_elements": 13
+      },
+      "C2_s13001/absorbed": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "C2_s13001/masked": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.4605401222575922e-05,
+        "differing_elements": 0
+      },
+      "C2_s13001/lost": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "C2_s13001/trapped": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 5.293955920339377e-23,
+        "reference_peak": 3.589899495909199e-07,
+        "differing_elements": 2
+      },
+      "C2_s13001/orders": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 64.0,
+        "differing_elements": 0
+      },
+      "C2_s13001/closure_rel": {
+        "passed": false,
+        "exact": false,
+        "max_abs": 6.102059149128903e-17,
+        "reference_peak": 1.6094446478662591e-16,
+        "differing_elements": 1
+      },
+      "C2_s13001/closure_rel_rgb": {
+        "passed": false,
+        "exact": false,
+        "max_abs": 1.758959707563277e-16,
+        "reference_peak": 2.1161553834784873e-16,
+        "differing_elements": 2
+      },
+      "C2_s13002/input": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 2.220446049250313e-16,
+        "reference_peak": 1.2623629241233438,
+        "differing_elements": 1
+      },
+      "C2_s13002/exit_total": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 2.220446049250313e-16,
+        "reference_peak": 1.2623462384851067,
+        "differing_elements": 1
+      },
+      "C2_s13002/exit_by_order": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 2.7755575615628914e-17,
+        "reference_peak": 3.0407310889663632,
+        "differing_elements": 10
+      },
+      "C2_s13002/absorbed": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "C2_s13002/masked": {
+        "passed": true,
+        "exact": false,
+        "max_abs": 3.3881317890172014e-21,
+        "reference_peak": 1.624273043639485e-05,
+        "differing_elements": 1
+      },
+      "C2_s13002/lost": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "C2_s13002/trapped": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 4.4290780056269675e-07,
+        "differing_elements": 0
+      },
+      "C2_s13002/orders": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 64.0,
+        "differing_elements": 0
+      },
+      "C2_s13002/closure_rel": {
+        "passed": false,
+        "exact": false,
+        "max_abs": 9.311007780160365e-22,
+        "reference_peak": 6.774241168609624e-17,
+        "differing_elements": 1
+      },
+      "C2_s13002/closure_rel_rgb": {
+        "passed": false,
+        "exact": false,
+        "max_abs": 1.7589601269320514e-16,
+        "reference_peak": 1.0742769498142176e-16,
+        "differing_elements": 3
+      }
+    },
+    "readout": {
+      "M0_B0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0509452819824219,
+        "differing_elements": 0
+      },
+      "MR0_B0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.015400589443743229,
+        "differing_elements": 0
+      },
+      "M0_B4": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.9677911400794983,
+        "differing_elements": 0
+      },
+      "MR0_B4": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.017226561903953552,
+        "differing_elements": 0
+      },
+      "M0_C2_s13001": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.9677858352661133,
+        "differing_elements": 0
+      },
+      "MR0_C2_s13001": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.017228910699486732,
+        "differing_elements": 0
+      },
+      "M0_C2_s13002": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.9677925705909729,
+        "differing_elements": 0
+      },
+      "MR0_C2_s13002": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.017226366326212883,
+        "differing_elements": 0
+      },
+      "cls0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0,
+        "differing_elements": 0
+      },
+      "pmap0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.5,
+        "differing_elements": 0
+      },
+      "M1_B0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.9934254288673401,
+        "differing_elements": 0
+      },
+      "MR1_B0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.016485996544361115,
+        "differing_elements": 0
+      },
+      "M1_B4": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0754071474075317,
+        "differing_elements": 0
+      },
+      "MR1_B4": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.016238544136285782,
+        "differing_elements": 0
+      },
+      "M1_C2_s13001": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0754135847091675,
+        "differing_elements": 0
+      },
+      "MR1_C2_s13001": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.01623622514307499,
+        "differing_elements": 0
+      },
+      "M1_C2_s13002": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0754022598266602,
+        "differing_elements": 0
+      },
+      "MR1_C2_s13002": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.01623843051493168,
+        "differing_elements": 0
+      },
+      "cls1": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0,
+        "differing_elements": 0
+      },
+      "pmap1": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.5,
+        "differing_elements": 0
+      }
+    },
+    "irradiance": {
+      "B0/E": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 7.102667331695557,
+        "differing_elements": 0
+      },
+      "B0/ER": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.1322205364704132,
+        "differing_elements": 0
+      },
+      "B0/flux_fam": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.5010298490524292,
+        "differing_elements": 0
+      },
+      "B4/E": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 7.339107036590576,
+        "differing_elements": 0
+      },
+      "B4/ER": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.1334044486284256,
+        "differing_elements": 0
+      },
+      "B4/flux_fam": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.49883508682250977,
+        "differing_elements": 0
+      },
+      "C2_s13001/E": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 7.339160919189453,
+        "differing_elements": 0
+      },
+      "C2_s13001/ER": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.13340692222118378,
+        "differing_elements": 0
+      },
+      "C2_s13001/flux_fam": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.4988325536251068,
+        "differing_elements": 0
+      },
+      "C2_s13002/E": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 7.339070796966553,
+        "differing_elements": 0
+      },
+      "C2_s13002/ER": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.1333957016468048,
+        "differing_elements": 0
+      },
+      "C2_s13002/flux_fam": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.49883216619491577,
+        "differing_elements": 0
+      }
+    },
+    "archived_frames_sha256": "177f0d1be92d3a929018782a42cb6ef53bbd6cc14025ef8463c32cba7ba7d1c5",
+    "archived_maps_sha256": "28d9b0b835aa2d9b5fa2bbe86f1593d6784f3438a85caf19ef1e897045464040"
+  },
+  "L132": {
+    "energy_ledger": {
+      "B4/input": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.6327069864574142,
+        "differing_elements": 0
+      },
+      "B4/exit_total": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.6327069813250255,
+        "differing_elements": 0
+      },
+      "B4/exit_by_order": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 4.479914005233134,
+        "differing_elements": 0
+      },
+      "B4/absorbed": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "B4/masked": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "B4/lost": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "B4/trapped": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 5.13238862571251e-09,
+        "differing_elements": 0
+      },
+      "B4/orders": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 64.0,
+        "differing_elements": 0
+      },
+      "B4/closure_rel": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 6.768891669233345e-17,
+        "differing_elements": 0
+      },
+      "B4/closure_rel_rgb": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 6.768891669233345e-17,
+        "differing_elements": 0
+      },
+      "C2_s13001/input": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.6327069864574142,
+        "differing_elements": 0
+      },
+      "C2_s13001/exit_total": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.632706641048847,
+        "differing_elements": 0
+      },
+      "C2_s13001/exit_by_order": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 4.479915073878341,
+        "differing_elements": 0
+      },
+      "C2_s13001/absorbed": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "C2_s13001/masked": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 3.4027066792324537e-07,
+        "differing_elements": 0
+      },
+      "C2_s13001/lost": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "C2_s13001/trapped": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 5.1378988895695266e-09,
+        "differing_elements": 0
+      },
+      "C2_s13001/orders": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 64.0,
+        "differing_elements": 0
+      },
+      "C2_s13001/closure_rel": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.6472461632946864e-16,
+        "differing_elements": 0
+      },
+      "C2_s13001/closure_rel_rgb": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.6472461632946864e-16,
+        "differing_elements": 0
+      },
+      "C2_s13002/input": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.6327069864574142,
+        "differing_elements": 0
+      },
+      "C2_s13002/exit_total": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.6327062961382572,
+        "differing_elements": 0
+      },
+      "C2_s13002/exit_by_order": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 4.479916841019387,
+        "differing_elements": 0
+      },
+      "C2_s13002/absorbed": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "C2_s13002/masked": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 6.851758244056552e-07,
+        "differing_elements": 0
+      },
+      "C2_s13002/lost": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0,
+        "differing_elements": 0
+      },
+      "C2_s13002/trapped": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 5.143331801882395e-09,
+        "differing_elements": 0
+      },
+      "C2_s13002/orders": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 64.0,
+        "differing_elements": 0
+      },
+      "C2_s13002/closure_rel": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 4.538272737370059e-16,
+        "differing_elements": 0
+      },
+      "C2_s13002/closure_rel_rgb": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 4.538272737370059e-16,
+        "differing_elements": 0
+      }
+    },
+    "readout": {
+      "M0_B0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 2.0407683849334717,
+        "differing_elements": 0
+      },
+      "MO20_B0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0003809864283539355,
+        "differing_elements": 0
+      },
+      "M0_B4": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 2.0407683849334717,
+        "differing_elements": 0
+      },
+      "MO20_B4": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0003809864283539355,
+        "differing_elements": 0
+      },
+      "M0_C2_s13001": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 2.0409467220306396,
+        "differing_elements": 0
+      },
+      "MO20_C2_s13001": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.00038099329685792327,
+        "differing_elements": 0
+      },
+      "M0_C2_s13002": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 2.0411031246185303,
+        "differing_elements": 0
+      },
+      "MO20_C2_s13002": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.00038098226650618017,
+        "differing_elements": 0
+      },
+      "cover0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0,
+        "differing_elements": 0
+      },
+      "cls0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0,
+        "differing_elements": 0
+      },
+      "pmap0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.202781081199646,
+        "differing_elements": 0
+      },
+      "M1_B0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 2.067141056060791,
+        "differing_elements": 0
+      },
+      "MO21_B0": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0004007248498965055,
+        "differing_elements": 0
+      },
+      "M1_B4": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 2.067141056060791,
+        "differing_elements": 0
+      },
+      "MO21_B4": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.0004007248498965055,
+        "differing_elements": 0
+      },
+      "M1_C2_s13001": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 2.067063093185425,
+        "differing_elements": 0
+      },
+      "MO21_C2_s13001": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.00040069693932309747,
+        "differing_elements": 0
+      },
+      "M1_C2_s13002": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 2.0672051906585693,
+        "differing_elements": 0
+      },
+      "MO21_C2_s13002": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.00040070994873531163,
+        "differing_elements": 0
+      },
+      "cover1": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0,
+        "differing_elements": 0
+      },
+      "cls1": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.0,
+        "differing_elements": 0
+      },
+      "pmap1": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 1.2029801607131958,
+        "differing_elements": 0
+      }
+    },
+    "irradiance": {
+      "B0/E": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 14.093940734863281,
+        "differing_elements": 0
+      },
+      "B0/ER": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.012111051939427853,
+        "differing_elements": 0
+      },
+      "B0/flux_fam": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.7468692660331726,
+        "differing_elements": 0
+      },
+      "B4/E": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 14.093940734863281,
+        "differing_elements": 0
+      },
+      "B4/ER": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.012111051939427853,
+        "differing_elements": 0
+      },
+      "B4/flux_fam": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.7468692660331726,
+        "differing_elements": 0
+      },
+      "C2_s13001/E": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 14.093982696533203,
+        "differing_elements": 0
+      },
+      "C2_s13001/ER": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.012115360237658024,
+        "differing_elements": 0
+      },
+      "C2_s13001/flux_fam": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.7468694448471069,
+        "differing_elements": 0
+      },
+      "C2_s13002/E": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 14.093891143798828,
+        "differing_elements": 0
+      },
+      "C2_s13002/ER": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.012110981158912182,
+        "differing_elements": 0
+      },
+      "C2_s13002/flux_fam": {
+        "passed": true,
+        "exact": true,
+        "max_abs": 0.0,
+        "reference_peak": 0.7468698024749756,
+        "differing_elements": 0
+      }
+    },
+    "archived_frames_sha256": "b978fd4c83fc7bc0c21bd383e4fcb6464ee516f167916b8c35ffddd0d5465354",
+    "archived_maps_sha256": "de4f966f42105441dbc54a9cff6bdaff72716a5b5c1e9827d1a92f3ccd38cf46"
+  }
+}

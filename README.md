@@ -6,13 +6,17 @@ CoFLO develops composable functional light transport. The transport contract def
 
 | Package | Responsibility |
 | --- | --- |
-| `coflo.geometry` | Object-local convex domains, rigid transforms and visibility |
+| `coflo.geometry` | Object-local convex domains, rigid transforms, boundary ports and room intersections |
 | `coflo.materials` | Dielectric, surface and medium response kernels and descriptor conditioning |
-| `coflo.lighting` | Point and finite-emitter sampling adapters |
-| `coflo.transport` | Boundary atoms, moment encoding and decoding, dielectric flux propagation and energy accounting |
-| `coflo.rendering` | Dielectric camera continuation, comparison path tracing and film accumulation |
+| `coflo.lighting` | Spherical-emitter FIX and Lambert-room BOUNCE source state |
+| `coflo.transport` | Boundary atoms, moment encoding and decoding, dielectric flux propagation, receiver maps and energy accounting |
+| `coflo.rendering` | Independent optical-room camera readout, plus comparison path tracing and film accumulation |
 
-`coflo.transport.dielectric.propagate_atoms` transfers source-side flux through a dielectric domain and delivers outgoing batches to a receiver callback. `coflo.rendering.dielectric.smooth_chain` evaluates the smooth camera-side chain. `coflo.rendering.path_tracer.trace_paths` is the learned-material comparison path tracer. Scene-level exchange of incident and outgoing state across heterogeneous domains remains a research target.
+- `coflo.transport.optical_room.solve_optical_room` constructs camera-independent FIX or BOUNCE receiver state in the open-front optical room. `coflo.transport.dielectric.propagate_atoms` streams outgoing boundary atoms to an exterior-coupling callback.
+- `coflo.rendering.optical_room.read_room` and `read_through_dielectric` evaluate the constructed receiver fields for a camera configuration. The through-dielectric readout uses the smooth local optical continuation.
+- `coflo.materials.dielectric.load_boundary_net` loads a WL130 state dict. `coflo.materials.boundary_training.train_boundary` fits the same network from local interface targets.
+
+Scene-level exchange of incident and outgoing state across heterogeneous domains remains a research target. The Mitsuba comparison renderer is an optional evaluation path.
 
 ## Experiments and verification
 

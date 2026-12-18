@@ -4,7 +4,9 @@ Current owner decision: 2026-12-18. The [architecture](Architecture.md) is autho
 
 ## Current frontier
 
-Direct development of WL130B-era CoFLO (WL138): qualify and develop basic opaque materials, rough and sharp specular response, textured material transport, diffuse/glossy/sharp interreflection, point and area lights, and frozen-weight dynamic reuse. Implement missing capabilities within the current architecture. Dielectric redevelopment is excluded; preserve existing capability. Use actual learned execution and rendered physical-reference comparisons. Diagnose capacity before expensive affected training; continue independent valid experiments. No separate integration batch.
+Qualify the canonical root-level CoFLO implementation against the WL130B sphere BOUNCE and lens FIX workloads. Require matched checks of source and intermediate state, learned response, receiver maps, energy and camera readout before generalizing the framework.
+
+Once the extraction is qualified, develop material-conditioned CoFLO directly in the root package. The active capability targets are composable directional incident and outgoing states, coated and sharp glossy response, nonlocal medium response, heterogeneous composition, point and area lights and frozen-parameter edit evaluation. Preserve existing dielectric behavior. Use original scenes, independent physical references and explicit camera readout of constructed transport state.
 
 ## Pose-invariant carrier and relation track
 
