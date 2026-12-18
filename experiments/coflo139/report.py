@@ -1,5 +1,6 @@
 """Package Stage 1 render comparisons and verified measurements."""
 
+import hashlib
 from html import escape
 
 import matplotlib
@@ -59,6 +60,13 @@ def figure(wl, record):
              f"Render comparison {'PASS' if final['passed'] else 'FAIL'}", color=FG, fontsize=10, weight='bold')
     fig.text(.045, .04, 'Both images use the same display scale. Exact zero error is dark navy.', color=MUTED, fontsize=9)
     return fig
+
+
+def review_checksum(path):
+    data = path.read_bytes()
+    if path.suffix in ('.json', '.html'):
+        data = data.replace(b'\r\n', b'\n')
+    return hashlib.sha256(data).hexdigest()
 
 
 def package():
@@ -129,7 +137,8 @@ img{{width:100%;height:auto;display:block}} a{{color:#115b94}} code{{overflow-wr
             artifact = directory / f'img_{wl}.npz'
             origin[artifact.relative_to(ROOT).as_posix()] = sha(artifact)
     save_json(REVIEW/'manifest.json', {'revision': baseline, 'stage1_protocol_sha256': sha(HERE/'stage1.json'),
-                                      'files': {p.name: sha(p) for p in outputs}, 'render_inputs': origin})
+                                      'checksum_convention': 'SHA-256 with LF newlines for JSON and HTML; byte SHA-256 for binary files',
+                                      'files': {p.name: review_checksum(p) for p in outputs}, 'render_inputs': origin})
 
 
 if __name__ == '__main__':

@@ -2,17 +2,18 @@
   "revision": "a95880c9768fa52518045c426f59325803c3a698",
   "stage1_protocol_sha256": "868291b1d85f03c31fc9e99f653af50e0e303d71344ff606bcc90a9cfaa6f69b",
   "files": {
-    "stage1_measurements.json": "494d323e7b35eda5c2a501887c91bbe4010cbba22294e7449982a5c47fa605c0",
-    "stage1_archive_control.json": "1e2e9226f5014f2220a001362d4af9b0121f383912be5eb9a7cee7a18dc325ac",
+    "stage1_measurements.json": "75c5288b299220ece4f544ba22194b04ba18a8bf8f58a41985404ee45b200150",
+    "stage1_archive_control.json": "c5360054751edec060813c03482808607e83d741e8e6589f8683a03bd36c1874",
     "S128_stage1_comparison.png": "d4edb5c9910ecd80fea2f1aa98bb9ff58a3b69c8def3754ed9be40e54bdffcdc",
     "L132_stage1_comparison.png": "9ea332522b8abf93e750540d5ae6c51d14d24d9367fb9cc9b841df894492aa2a",
     "stage1.pdf": "62b56ed4c1d78d8afc916f0de7bf31585c863f3b43e52e5c924b6d5c760c337a",
-    "stage1.html": "5b7cb663b3576d643f5d521c8e8639b844dcc8d0a02cace2d133ad7602d544e9"
+    "stage1.html": "e7275bbed675aeaad7be23101c718863306188542df3f27295e2eccae51af4ed"
   },
   "render_inputs": {
     "results/coflo139/stage1/original/S128/stack/img_S128.npz": "177f0d1be92d3a929018782a42cb6ef53bbd6cc14025ef8463c32cba7ba7d1c5",
     "results/coflo139/stage1/canonical/S128/stack/img_S128.npz": "b53c90914ce11970dc4f7fe238a258210b9053f703b83741e5a585dc36901cfd",
     "results/coflo139/stage1/original/L132/stack/img_L132.npz": "b978fd4c83fc7bc0c21bd383e4fcb6464ee516f167916b8c35ffddd0d5465354",
     "results/coflo139/stage1/canonical/L132/stack/img_L132.npz": "c9384a0fdec90c2ccfb3a04e71c64ae4e2e7a5e8987bf7cd850d084478513f84"
-  }
+  },
+  "checksum_convention": "SHA-256 with LF newlines for JSON and HTML; byte SHA-256 for binary files"
 }
