@@ -1,0 +1,25 @@
+{
+  "role": "WL138 continuation on only the owner's selected existing scenes. No new scene, optical domain, model86 checkpoint, integration model or training.",
+  "coflo_baseline": "fbfe0e78",
+  "wl84": {
+    "cases": ["test83_iid_1_L2", "test83_iid_0_L2", "test83_hard_1_L1"],
+    "pose": 0,
+    "geometry_camera_source": "Original render81 scene_dict and render84 camera; reconstruct original material descriptors with data83 materials seed and archived WL81 materials",
+    "spp_per_half": 256,
+    "resolution": 512,
+    "candidate": "CoFLO original walk130a.walk_pt86 on the exact layered BSDF; 3 NEE scattering vertices to align path max_depth=4 with a point emitter",
+    "reference": "Historical WL84 render_g using the same scene and layered material, max_depth 4",
+    "candidate_seeds": [13931, 13967],
+    "reference_seeds": [13997, 14009],
+    "metrics": "Linear RGB relative L1, energy ratio and signed debiased L2 over original material object mask and highlight region >= 3x reference object median. Render roles physical only."
+  },
+  "wl101": {
+    "workloads": ["V_NEAR_TOUR", "V_SSS_TOUR"],
+    "edit": "First consecutive pair of the original first timed tour: near 0->1; sss 0->2. Fixed original tour point light; both original rigid box transforms preserved.",
+    "resolution": 512,
+    "spp_per_half": 256,
+    "seeds": [1386101, 1386203],
+    "reference": "Original pt100 camera mode ER, six events, render independent halves on current device. Native WL101 material adapters as physical reference only. No learned model loaded.",
+    "metrics": "Separate e1,e2,h, linear RGB signed change and split disagreement; use fixed stationary panel/sphere IDs and same-pixel joint visibility, plus full frame. Control 'stale pose' is T0 physical image compared with edited reference, not selective state reuse."
+  }
+}
