@@ -1,0 +1,20 @@
+{
+  "baseline": "WL130B",
+  "scenes": {
+    "coat": ["test83_iid_1_L2", "test83_iid_0_L2", "test83_hard_1_L1"],
+    "near": "V_NEAR_TOUR, original states 0 and 1",
+    "sss": "V_SSS_TOUR, original states 0 and 2"
+  },
+  "fixed_scene_protocol": "fixtures_84_101.json",
+  "resolution": 512,
+  "spp_per_half": 256,
+  "coating_grid": [48, 48, 32],
+  "coating_training_walks": 256,
+  "coating_held_pairs": 8192,
+  "coating_held_walks": 512,
+  "training_seed": 13821001,
+  "held_seed": 13824191,
+  "render_seeds": [13831101, 13831127],
+  "evaluation": "Local intrinsic held-pair importance-weighted error and signed split noise subtraction for stochastic coating targets. Scene: full linear HDR, material ROI and highlight ROI on WL84, stationary panel/sphere and event-separated readouts and rigid edits on WL101. Learned images use two independent halves. Previously archived independent physical references and original scene configuration are reused. The same checkpoint is used for both poses.",
+  "qualification_limits": "Report actual residual and split uncertainty and any bias or passivity failure. One fitted response per selected material. Surface/medium priors and unaffected room materials retain their physical semantics. These results do not test novel materials, novel cameras, area lights, moving emitters or selective state reuse."
+}
