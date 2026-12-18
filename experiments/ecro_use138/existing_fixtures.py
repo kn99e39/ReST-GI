@@ -57,8 +57,7 @@ def wl84(probe=False):
     ref.RR.RES = ref.R81.RES = spec["resolution"]
     n, spp = ref.RR.RES**2, spec["spp_per_half"]
     if probe:
-        ref.RR.RES = ref.R81.RES = 32
-        n, spp = 32**2, 4
+        spp = 4
     rows = []
 
     def native(scene, seed):
@@ -84,7 +83,9 @@ def wl84(probe=False):
         ref.R81.REG[mat_name] = desc
         sc = ref.mi.load_dict(ref.R81.scene_dict({"type": "lay81", "key": mat_name}, light, spec["pose"]))
         print(name, "historical physical reference", flush=True)
-        with ref.dr.scoped_set_flag(ref.dr.JitFlag.VCallRecord, False):
+        # The historical stochastic BSDF nests loops inside virtual calls.
+        with (ref.dr.scoped_set_flag(ref.dr.JitFlag.LoopRecord, True),
+              ref.dr.scoped_set_flag(ref.dr.JitFlag.VCallRecord, True)):
             references = [ref.render_g(sc, spp, s+idx*100, 8, max_depth=4) for s in spec["reference_seeds"]]
             print(name, "current CoFLO physical walker", flush=True)
             a, ta = zip(*(native(sc, s+idx*100) for s in spec["candidate_seeds"]))
