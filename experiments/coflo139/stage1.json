@@ -1,0 +1,180 @@
+{
+  "historical_freeze": "3bcd37f87f9d3cfaa65a1ba9a63f805e6796d9b9",
+  "historical_amendment2": "05e59d720750dabac365d19f79c96d484d5a36da",
+  "prior_root_package": "7f7217ba6f6ad65686e71bdf2091d20b1c4a86bd",
+  "fixtures": {
+    "S128": {
+      "family": "BOUNCE",
+      "configuration": {
+        "object": {
+          "shape": "sphere",
+          "kind": "diel",
+          "c": [
+            0.0,
+            0.45,
+            0.0
+          ]
+        },
+        "lights": [
+          {
+            "pos": [
+              -0.18668057150055817,
+              1.681373749550747,
+              0.6356904964313362
+            ],
+            "L": [
+              60.0,
+              60.0,
+              60.0
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "o": [
+          1.0581710691218256,
+          0.3,
+          -1.2222597272506577
+        ],
+        "t": [
+          0.06822157546065923,
+          0.0,
+          -0.2323102335894909
+        ],
+        "fov": 24.0
+      },
+      "radius": 0.15,
+      "sphere_radius": 0.3,
+      "face_rgb": [
+        [
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0.6,
+          0.6,
+          0.6
+        ],
+        [
+          0.65,
+          0.25,
+          0.2
+        ],
+        [
+          0.2,
+          0.55,
+          0.25
+        ],
+        [
+          0.7,
+          0.7,
+          0.7
+        ]
+      ],
+      "maps_seed": 1306585000,
+      "room_seed": 1307585000,
+      "readout_seeds": [
+        1308585000,
+        1308585001
+      ]
+    },
+    "L132": {
+      "family": "FIX",
+      "configuration": {
+        "object": {
+          "shape": "lens",
+          "kind": "diel",
+          "c": [
+            0.45,
+            0.7,
+            -0.6
+          ]
+        },
+        "lights": [
+          {
+            "pos": [
+              0.44596315656422214,
+              1.4943809685336207,
+              -0.6082839100971966
+            ],
+            "L": [
+              60.0,
+              60.0,
+              60.0
+            ]
+          }
+        ]
+      },
+      "camera": {
+        "o": [
+          0.48096315656422217,
+          1.1943809685336206,
+          -0.5732839100971966
+        ],
+        "t": [
+          0.453557223192621,
+          0.0,
+          -0.5927003071602511
+        ],
+        "fov": 40.0
+      },
+      "radius": 0.15,
+      "sphere_radius": 0.3,
+      "face_rgb": [
+        [
+          0.5,
+          0.5,
+          0.5
+        ],
+        [
+          0.6,
+          0.6,
+          0.6
+        ],
+        [
+          0.65,
+          0.25,
+          0.2
+        ],
+        [
+          0.2,
+          0.55,
+          0.25
+        ],
+        [
+          0.7,
+          0.7,
+          0.7
+        ]
+      ],
+      "maps_seed": 1306448000,
+      "room_seed": 1307448000,
+      "readout_seeds": [
+        1308448000,
+        1308448001
+      ]
+    }
+  },
+  "maps_samples_per_half": 4194304,
+  "maps_chunk": 262144,
+  "room_samples_per_cell": 64,
+  "resolution": 256,
+  "camera_samples_per_half": 64,
+  "lens_camera_chunk": 4,
+  "checkpoint_sha256": {
+    "13001": "a738031d79566bd37c30e78cc7d68c6a5208565ef450dc4d05156e3de01d570c",
+    "13002": "d01fa73da43adce7790146d4dfaf26caf544ef00c4b22de6372c7711f9eb9247"
+  },
+  "historical_control": "Original stack130b.job_maps/job_readout, including B0 oracle; only output path and evidence capture are adapted.",
+  "canonical_arms": [
+    "B4",
+    "C2_s13001",
+    "C2_s13002"
+  ],
+  "deterministic_contract": "Exact shapes, discrete values, parameter bytes and first-batch nonreduction transport values. GPU floating-point reduction results require finite arrays and elementwise tolerances below.",
+  "float64_reduction_rtol": 1e-10,
+  "float64_reduction_scaled_atol": 1e-13,
+  "float32_reduction_rtol": 2.384185791015625e-07,
+  "float32_reduction_scaled_atol": 2.384185791015625e-10
+}

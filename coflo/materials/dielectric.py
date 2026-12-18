@@ -220,3 +220,11 @@ class LearnK:
 
 def make(kind, dom, net=None):
     return {'phys': PhysK, 'prior': PriorK}[kind](dom) if kind != 'learn' else LearnK(dom, net)
+
+
+def load_boundary_net(path, *, rough=False, device=None):
+    """Load a frozen WL130 boundary state dict without conversion or retraining."""
+    device = torch.device(device) if device is not None else torch.device('cpu')
+    net = Net(rough).to(device)
+    net.load_state_dict(torch.load(path, map_location=device, weights_only=True), strict=True)
+    return net.eval()
