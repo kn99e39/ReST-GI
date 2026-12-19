@@ -4,9 +4,7 @@ Current owner decision: 2026-12-18. The [architecture](Architecture.md) is autho
 
 ## Current frontier
 
-Qualify the canonical root-level CoFLO implementation against the WL130B sphere BOUNCE and lens FIX workloads. Require matched checks of source and intermediate state, learned response, receiver maps, energy and camera readout before generalizing the framework.
-
-Once the extraction is qualified, develop material-conditioned CoFLO directly in the root package. The active capability targets are composable directional incident and outgoing states, coated and sharp glossy response, nonlocal medium response, heterogeneous composition, point and area lights and frozen-parameter edit evaluation. Preserve existing dielectric behavior. Use original scenes, independent physical references and explicit camera readout of constructed transport state.
+Develop material-conditioned CoFLO directly in the root package. The active capability targets are composable directional incident and outgoing states, coated and sharp glossy response, nonlocal medium response, heterogeneous composition, point and area lights and frozen-parameter edit evaluation. Preserve existing dielectric behavior. Use original scenes, independent physical references and explicit camera readout of constructed transport state.
 
 ## Pose-invariant carrier and relation track
 

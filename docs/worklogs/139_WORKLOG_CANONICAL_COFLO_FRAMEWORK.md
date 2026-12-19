@@ -67,3 +67,7 @@ Raw output is in results/coflo139/stage1, with each arm/workload holding its rec
 ## Stage 2 disposition
 
 NOT_TESTED. The required Stage 1 gate did not pass, so general material training, changed transport-state semantics, heterogeneous composition, area lights, held descriptors and dynamic-edit qualification were not started. The frozen Stage 1 candidate and complete evidence remain available. No generalization capability was adopted.
+
+## Owner decision on the Stage 1 gate (2026-12-20)
+
+The owner classified the six failed S128 closure-residual comparisons as a comparator defect, because the same comparator fails when the archived original is compared with its own replay. The owner directed that this failure be disregarded. On that decision, the root package at the frozen implementation a95880c9768fa52518045c426f59325803c3a698, recorded through 076a62fb, is the canonical framework baseline and Stage 2 may begin. The recorded measurements and the frozen-gate result above are unchanged.
