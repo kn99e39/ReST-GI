@@ -1,0 +1,24 @@
+{
+ "worklog": "139",
+ "part": "Stage 2 Phase A",
+ "results": "results/coflo139/phase_a",
+ "commit": "c88ddece",
+ "protocol_commit": "c88ddece",
+ "difference_scale_M": 1.4417598396539824,
+ "difference_scale_rule": "99.5th percentile of |difference| over scored state pixels",
+ "checksum_convention": "SHA-256 with LF newlines for JSON and HTML; byte SHA-256 for binary files",
+ "files": {
+  "area_light_room_higher_order_reference_vs_states.png": "2bd1cf6adfdd5977c9c42c89e6b14757153e4107efe194719f400389f8e8f8e7",
+  "higher_order_error_by_representation_all_fixtures.png": "afbb2bcec3aa6de855dd94becb6023d37e61dae977a59945506b89179a67a5e6",
+  "index.html": "0d4398a329e8763ac2ab877bd54530cee2b1747d1ef22648d5466a4c8f559931",
+  "index.pdf": "3a91ec7f8f1bf908f5937aa1204fc00095e38df9560e24d4977ad713a73a642f",
+  "phase_a_noise_diag.json": "402fcd139c8d76204c70f543def501db1a9fe1e44276b0591bb01a0b5bcfd773",
+  "phase_a_summary.json": "031000fab4e254ae8fb5492656ffd01274c46325adc54bc5631d44c64b374691",
+  "wl101_near_mirror_higher_order_reference_vs_states.png": "6be2f76568ca05010b245b6ec81d0fb4ce99b7b7a4042dbace504407c6aff8f7",
+  "wl101_subsurface_sphere_higher_order_reference_vs_states.png": "b0f11d6565ee6c2d42ed9e35f5b8f4cc05477c839ab4fcb33ddfbc5f2833009e",
+  "wl101_subsurface_sphere_medium_pixels_outgoing_state_vs_reference.png": "fe7e86f024becb87912b198ecbf481e22d079a22a208c368e7328ef9e4ece7ef",
+  "wl84_coated_hard1_higher_order_reference_vs_states.png": "64d21c0ab74a86a2abe8bc26bc8cb669659009a0d73de5392f2491d53c50de23",
+  "wl84_coated_iid0_higher_order_reference_vs_states.png": "4400d270418d9073fdc5ad930761d91079752998c386938c6e39e528122674a7",
+  "wl84_coated_iid1_higher_order_reference_vs_states.png": "6bc304e76f001d68c0f4ff334271152c71eca050b1ad42c2140edbbf4412d004"
+ }
+}

@@ -164,3 +164,82 @@ The package imports nothing from `experiments/`.
 - Primary rows: composed mode, n ≥ 3, surface ROI, against R0, for E-A/F1/F2@x1 and B-A/F1/F2@x2.
 - Findings PA1–PA4 are defined verbatim in the protocol. PA4 gives the default Phase B state by a frozen selection rule. The owner decides the Phase B state.
 - Scale: 256², 32 launches × 4,194,304 packets per half, 64 camera spp per half. Seeds: 1391000 for light and readout, 1395000 for R0.
+
+## Stage 2 Phase A results (2026-12-20)
+
+### Run
+
+- Protocol and harness: commit c88ddece, unchanged. The chain `experiments/coflo139/run_phase_a.sh` ran detached on the local RTX 5080 from 05:11:46 to 06:27:39 KST. All 54 steps were OK on the first attempt; no step was retried, failed or stopped.
+- Raw outputs: `results/coflo139/phase_a/` (gitignored). Interpreter: `external/8dna26/.venv-cu128`.
+- Written after the freeze and before any result was read: `experiments/coflo139/phase_a_summary.py`, which applies PA1–PA4 as worded in the protocol, and `experiments/coflo139/phase_a_report.py`, which builds the reviewer package.
+- Written after the results were read: `experiments/coflo139/phase_a_noise_diag.py`, a descriptive diagnostic that sets and changes no verdicts (see below). The report's shared difference scale was also changed after the first build: it was the maximum absolute difference (M = 222, set by isolated reference fireflies, which left every map blank) and is now the 99.5th percentile over all scored state pixels (M = 1.44). Pixels beyond M clip.
+- Reviewer package: `evaluation/139/phase_a/` (`index.html`, `index.pdf`, 8 figures, `phase_a_summary.json`, `phase_a_noise_diag.json`, `manifest.json` with sha256).
+
+### Control precondition (X against R0; n1, n2, n ≥ 3)
+
+No fixture is INADEQUATE in any band, so all six fixtures are evaluable.
+
+| Fixture | n1 | n2 | n ≥ 3 |
+|---|---|---|---|
+| area:baseline | NOT_EVALUABLE | ADEQUATE | ADEQUATE |
+| coat iid_1, iid_0, hard_1 | ADEQUATE | ADEQUATE | ADEQUATE |
+| near:0 | ADEQUATE | PRECISION_LIMITED | PRECISION_LIMITED |
+| sss:0 | ADEQUATE | ADEQUATE | ADEQUATE |
+
+The area n1 cell is NOT_EVALUABLE because its energy sits in few blocks: n_eff is 11.3 of 971 scored blocks, against the threshold of 20. Its eps is 0.000 ± 0.004 and its energy ratio 1.001.
+
+### Primary rows (composed, n ≥ 3, surface ROI, against R0): eps and frozen verdict
+
+| Fixture | E-A@x1 | E-F1@x1 | E-F2@x1 | B-A@x2 | B-F1@x2 | B-F2@x2 |
+|---|---|---|---|---|---|---|
+| area:baseline | 0.2116 INADEQUATE | 0.1112 INADEQUATE | 0.0558 PRECISION_LIMITED | 0.1439 INADEQUATE | 0.0550 PRECISION_LIMITED | 0.0268 ADEQUATE |
+| coat iid_1 | 0.0674 INADEQUATE | 0.0068 ADEQUATE | 0.0000 ADEQUATE | 0.0174 ADEQUATE | 0.0000 ADEQUATE | 0.0000 ADEQUATE |
+| coat iid_0 | 0.0656 INADEQUATE | 0.0044 ADEQUATE | 0.0000 ADEQUATE | 0.0236 ADEQUATE | 0.0124 ADEQUATE | 0.0000 ADEQUATE |
+| coat hard_1 | 0.1976 INADEQUATE | 0.0402 ADEQUATE | 0.0350 ADEQUATE | 0.1411 INADEQUATE | 0.0752 INADEQUATE | 0.0442 ADEQUATE |
+| near:0 | 0.1959 INADEQUATE | 0.0833 INADEQUATE | 0.0360 ADEQUATE | 0.1753 INADEQUATE | 0.0725 INADEQUATE | 0.0000 ADEQUATE |
+| sss:0 | 0.0329 ADEQUATE | 0.0075 ADEQUATE | 0.0076 ADEQUATE | 0.0136 ADEQUATE | 0.0069 ADEQUATE | 0.0037 ADEQUATE |
+
+Secondary medium ROI on sss:0 (B@x1, composed, n ≥ 3): B-A 0.0717 INADEQUATE, B-F1 0.0244 ADEQUATE, B-F2 0.0000 ADEQUATE.
+
+### Frozen findings
+
+- **PA1, address-state loss:**
+  - LOSS_PRESENT: area:baseline, coat hard_1, near:0.
+  - NO_LOSS_SHOWN: coat iid_1, coat iid_0, sss:0.
+- **PA2, functional recovery over the address state** (improvement Δ ± SE for F1 / F2; established when Δ ≥ 0.05 and Δ − 1.96 SE > 0):
+  - area: E path +0.100 ± 0.011 / +0.156 ± 0.010, B path +0.089 ± 0.008 / +0.117 ± 0.007. All four are established. The smallest adequate functional state is none on the E path and F2 on the B path.
+  - coat hard_1: E path +0.158 / +0.163, B path +0.066 / +0.097. All are established. The smallest adequate state is F1 (E) and F2 (B).
+  - near: E path +0.113 / +0.160, B path +0.103 / +0.175. All are established. The smallest adequate state is F2 on both paths.
+  - coat iid_1 and iid_0: established on the E path (+0.061 to +0.067) and not on the B path (+0.011 to +0.024). The smallest adequate state is F1.
+  - sss: not established on either path (+0.007 to +0.025). The smallest adequate state is F1.
+- **PA3, compounding (composed minus readout):** NOT_SHOWN for every arm on every fixture. The largest delta is +0.036 ± 0.009 (area B-A@x2).
+- **PA4, frozen selection rule:**
+  - E@x1: F2 (2,401 moments per address) covers five fixtures. area:baseline is outside as NOT_ESTABLISHED.
+  - B@x2: F2 (3,025 moments per address) covers all six fixtures.
+  - The default Phase B state by the frozen rule is **B@x2 F2**. The owner decides the Phase B state.
+
+### Post hoc descriptive diagnostic (not frozen; no verdicts)
+
+The functional-state panels show visible texture that the frozen verdicts score as adequate. The most visible case is the sss medium crop at B-F2@x1, which scores eps 0. `phase_a_noise_diag.py` separates, on luminance, the reproducible error against R0 from the half-to-half noise of the arm:
+
+- The texture is mostly estimator noise of the composed state, not bias. For sss B-F2@x1 (medium), the arm's half-mean noise is 0.210 of the reference (R0: 0.041). The correlation of arm − R0 between halves is −0.036, and the debiased error is 0 at both block and pixel resolution. The arm noise rises with resolution: 0.020 (A), 0.086 (F1), 0.210 (F2). On surface ROIs the rise is smaller, from about 0.03 to 0.05–0.08 on area and near.
+- The frozen metric debiases against the two halves, so this noise does not count against an arm.
+- The frozen metric pools 8×8 blocks. Per-pixel debiased error is larger where bias varies inside a block:
+  - area B-F2@x2: block 0.029, pixel 0.068;
+  - coat iid F2 arms: block 0, pixel 0.027–0.034;
+  - near B-F2@x2: 0 at both.
+- The camera reference is heavy-tailed on near:0. The half-mean pixel noise of R0 there is 1.16 of its own level, against 0.03–0.16 on the other fixtures. This is consistent with the PRECISION_LIMITED precondition cells.
+
+### Limitations
+
+- On near:0 the control precondition is PRECISION_LIMITED at n2 and n ≥ 3. The near verdicts rest on a camera reference with a heavy caustic tail; light tracing (X) cannot resolve its α = 0.01 near-mirror first hit.
+- The verdicts measure bias only. Phase A does not compare the noise of the representations at a fixed light budget. The higher-resolution functional states are visibly noisier at 2 × 32 × 4,194,304 packets, most strongly on the sss medium readout.
+- All operators are physical. Phase A says nothing about how well a learned state reaches the same representation.
+- Six fixtures from four scenes, at 256² and one seed pair. The area n1 precondition cell is NOT_EVALUABLE.
+
+### Own assessment (not part of the frozen verdict)
+
+- Loss of the address state is real wherever the higher-order field has angular structure the bins cannot hold: the near-mirror floors of area and near, and the specular hard_1 coat. Moments inside the address recover it, and the gain grows from F1 to F2 on those fixtures.
+- Reading the outgoing state at x2, as the manuscript camera does, needs the full B-F2 resolution to be adequate on every fixture. E@x1 at F2 is adequate on five and borderline on area (0.0558, PRECISION_LIMITED).
+- With physical operators, repeated composition adds no measurable bias at any resolution. Whether this holds for learned operators is outside Phase A.
+- The diagnostic shows a cost the frozen rule does not weigh: the noise of the high-resolution states, which matters most for the medium readout at x1.

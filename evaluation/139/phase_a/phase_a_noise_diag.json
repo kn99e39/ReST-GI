@@ -1,0 +1,290 @@
+{
+ "note": "post hoc descriptive diagnostic; not frozen; no verdicts",
+ "rows": {
+  "area_baseline": {
+   "E-A@x1/surface": {
+    "block8_bias": 0.2017,
+    "pixel_bias": 0.2918,
+    "arm_noise": 0.0308,
+    "ref_noise": 0.3188,
+    "corr": 0.289
+   },
+   "E-F1@x1/surface": {
+    "block8_bias": 0.1172,
+    "pixel_bias": 0.2139,
+    "arm_noise": 0.0427,
+    "ref_noise": 0.3188,
+    "corr": 0.18
+   },
+   "E-F2@x1/surface": {
+    "block8_bias": 0.0705,
+    "pixel_bias": 0.1414,
+    "arm_noise": 0.0593,
+    "ref_noise": 0.3188,
+    "corr": 0.087
+   },
+   "B-A@x2/surface": {
+    "block8_bias": 0.152,
+    "pixel_bias": 0.2529,
+    "arm_noise": 0.0378,
+    "ref_noise": 0.3188,
+    "corr": 0.235
+   },
+   "B-F1@x2/surface": {
+    "block8_bias": 0.0624,
+    "pixel_bias": 0.1264,
+    "arm_noise": 0.0452,
+    "ref_noise": 0.3188,
+    "corr": 0.072
+   },
+   "B-F2@x2/surface": {
+    "block8_bias": 0.0289,
+    "pixel_bias": 0.0679,
+    "arm_noise": 0.0535,
+    "ref_noise": 0.3188,
+    "corr": 0.022
+   }
+  },
+  "coat_test83_iid_1_L2": {
+   "E-A@x1/surface": {
+    "block8_bias": 0.0675,
+    "pixel_bias": 0.1099,
+    "arm_noise": 0.131,
+    "ref_noise": 0.1628,
+    "corr": 0.121
+   },
+   "E-F1@x1/surface": {
+    "block8_bias": 0.0071,
+    "pixel_bias": 0.0344,
+    "arm_noise": 0.14,
+    "ref_noise": 0.1628,
+    "corr": 0.013
+   },
+   "E-F2@x1/surface": {
+    "block8_bias": 0.0,
+    "pixel_bias": 0.0313,
+    "arm_noise": 0.1517,
+    "ref_noise": 0.1628,
+    "corr": 0.01
+   },
+   "B-A@x2/surface": {
+    "block8_bias": 0.0181,
+    "pixel_bias": 0.0432,
+    "arm_noise": 0.1516,
+    "ref_noise": 0.1628,
+    "corr": 0.018
+   },
+   "B-F1@x2/surface": {
+    "block8_bias": 0.0,
+    "pixel_bias": 0.0336,
+    "arm_noise": 0.1583,
+    "ref_noise": 0.1628,
+    "corr": 0.011
+   },
+   "B-F2@x2/surface": {
+    "block8_bias": 0.0,
+    "pixel_bias": 0.0339,
+    "arm_noise": 0.1747,
+    "ref_noise": 0.1628,
+    "corr": 0.01
+   }
+  },
+  "coat_test83_iid_0_L2": {
+   "E-A@x1/surface": {
+    "block8_bias": 0.0618,
+    "pixel_bias": 0.1044,
+    "arm_noise": 0.1312,
+    "ref_noise": 0.1522,
+    "corr": 0.118
+   },
+   "E-F1@x1/surface": {
+    "block8_bias": 0.0,
+    "pixel_bias": 0.0306,
+    "arm_noise": 0.1388,
+    "ref_noise": 0.1522,
+    "corr": 0.011
+   },
+   "E-F2@x1/surface": {
+    "block8_bias": 0.0,
+    "pixel_bias": 0.0268,
+    "arm_noise": 0.1478,
+    "ref_noise": 0.1522,
+    "corr": 0.008
+   },
+   "B-A@x2/surface": {
+    "block8_bias": 0.0167,
+    "pixel_bias": 0.0417,
+    "arm_noise": 0.1481,
+    "ref_noise": 0.1522,
+    "corr": 0.019
+   },
+   "B-F1@x2/surface": {
+    "block8_bias": 0.0051,
+    "pixel_bias": 0.031,
+    "arm_noise": 0.1514,
+    "ref_noise": 0.1522,
+    "corr": 0.01
+   },
+   "B-F2@x2/surface": {
+    "block8_bias": 0.0,
+    "pixel_bias": 0.0315,
+    "arm_noise": 0.1669,
+    "ref_noise": 0.1522,
+    "corr": 0.009
+   }
+  },
+  "coat_test83_hard_1_L1": {
+   "E-A@x1/surface": {
+    "block8_bias": 0.2112,
+    "pixel_bias": 0.2612,
+    "arm_noise": 0.0912,
+    "ref_noise": 0.0959,
+    "corr": 0.661
+   },
+   "E-F1@x1/surface": {
+    "block8_bias": 0.0437,
+    "pixel_bias": 0.0598,
+    "arm_noise": 0.1071,
+    "ref_noise": 0.0959,
+    "corr": 0.08
+   },
+   "E-F2@x1/surface": {
+    "block8_bias": 0.0382,
+    "pixel_bias": 0.0559,
+    "arm_noise": 0.1168,
+    "ref_noise": 0.0959,
+    "corr": 0.064
+   },
+   "B-A@x2/surface": {
+    "block8_bias": 0.1503,
+    "pixel_bias": 0.1938,
+    "arm_noise": 0.1131,
+    "ref_noise": 0.0959,
+    "corr": 0.46
+   },
+   "B-F1@x2/surface": {
+    "block8_bias": 0.0803,
+    "pixel_bias": 0.1108,
+    "arm_noise": 0.1197,
+    "ref_noise": 0.0959,
+    "corr": 0.207
+   },
+   "B-F2@x2/surface": {
+    "block8_bias": 0.0477,
+    "pixel_bias": 0.0696,
+    "arm_noise": 0.136,
+    "ref_noise": 0.0959,
+    "corr": 0.08
+   }
+  },
+  "near_0": {
+   "E-A@x1/surface": {
+    "block8_bias": 0.192,
+    "pixel_bias": 0.2039,
+    "arm_noise": 0.0342,
+    "ref_noise": 1.1557,
+    "corr": 0.015
+   },
+   "E-F1@x1/surface": {
+    "block8_bias": 0.0814,
+    "pixel_bias": 0.097,
+    "arm_noise": 0.0479,
+    "ref_noise": 1.1557,
+    "corr": 0.004
+   },
+   "E-F2@x1/surface": {
+    "block8_bias": 0.0328,
+    "pixel_bias": 0.0382,
+    "arm_noise": 0.0774,
+    "ref_noise": 1.1557,
+    "corr": 0.001
+   },
+   "B-A@x2/surface": {
+    "block8_bias": 0.1724,
+    "pixel_bias": 0.1887,
+    "arm_noise": 0.0401,
+    "ref_noise": 1.1557,
+    "corr": 0.014
+   },
+   "B-F1@x2/surface": {
+    "block8_bias": 0.071,
+    "pixel_bias": 0.0823,
+    "arm_noise": 0.0522,
+    "ref_noise": 1.1557,
+    "corr": 0.003
+   },
+   "B-F2@x2/surface": {
+    "block8_bias": 0.0,
+    "pixel_bias": 0.0,
+    "arm_noise": 0.0787,
+    "ref_noise": 1.1557,
+    "corr": -0.0
+   }
+  },
+  "sss_0": {
+   "E-A@x1/surface": {
+    "block8_bias": 0.0303,
+    "pixel_bias": 0.0439,
+    "arm_noise": 0.0396,
+    "ref_noise": 0.0271,
+    "corr": 0.287
+   },
+   "E-F1@x1/surface": {
+    "block8_bias": 0.006,
+    "pixel_bias": 0.0113,
+    "arm_noise": 0.0438,
+    "ref_noise": 0.0271,
+    "corr": 0.023
+   },
+   "E-F2@x1/surface": {
+    "block8_bias": 0.006,
+    "pixel_bias": 0.0113,
+    "arm_noise": 0.0488,
+    "ref_noise": 0.0271,
+    "corr": 0.019
+   },
+   "B-A@x1/medium": {
+    "block8_bias": 0.0778,
+    "pixel_bias": 0.103,
+    "arm_noise": 0.0202,
+    "ref_noise": 0.0406,
+    "corr": 0.72
+   },
+   "B-A@x2/surface": {
+    "block8_bias": 0.0126,
+    "pixel_bias": 0.017,
+    "arm_noise": 0.0482,
+    "ref_noise": 0.0271,
+    "corr": 0.039
+   },
+   "B-F1@x1/medium": {
+    "block8_bias": 0.0237,
+    "pixel_bias": 0.032,
+    "arm_noise": 0.0864,
+    "ref_noise": 0.0406,
+    "corr": 0.053
+   },
+   "B-F1@x2/surface": {
+    "block8_bias": 0.0055,
+    "pixel_bias": 0.0098,
+    "arm_noise": 0.0492,
+    "ref_noise": 0.0271,
+    "corr": 0.013
+   },
+   "B-F2@x1/medium": {
+    "block8_bias": 0.0,
+    "pixel_bias": 0.0,
+    "arm_noise": 0.2096,
+    "ref_noise": 0.0406,
+    "corr": -0.036
+   },
+   "B-F2@x2/surface": {
+    "block8_bias": 0.0021,
+    "pixel_bias": 0.0068,
+    "arm_noise": 0.0523,
+    "ref_noise": 0.0271,
+    "corr": 0.006
+   }
+  }
+ }
+}
