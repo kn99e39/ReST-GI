@@ -102,3 +102,65 @@ Known limitations, declared before results:
 - Edits use full state rebuild. Selective recomputation is not implemented.
 - Sampled coupling cost scales with the coupling sample count.
 
+
+## Stage 2 Phase A protocol freeze (2026-12-20)
+
+Phase A measures how much camera-visible information each candidate transport-state representation loses on the WL139 fixtures. Every operator is physical, with no learning. The frozen protocol is `experiments/coflo139/protocol_phase_a.json` and the chain is `experiments/coflo139/run_phase_a.sh`. Output goes to `results/coflo139/phase_a/`.
+
+### Canonical additions
+
+- `coflo/geometry/surfaces.py`: an object-local surface carrier for rectangles, boxes and spheres. Patch identities are fixed at construction. `set_pose` accepts rigid edits only and leaves every patch address unchanged. Directions use the WL130B port bins (nz = 4 uniform in cos θ, nphi = 16).
+  - Inside a bin, the coordinates are uniform in projected solid angle. A state that is uniform in these coordinates has uniform radiance, so decoding never divides by cos θ. With solid-angle-uniform coordinates, the decoded radiance (density / cos θ) diverges in the horizon ring.
+- `coflo/transport/field.py`: an address state (one RGB value per patch and bin) and a functional state (HatLattice moments per address). Both support encode, radiance decode, total and sampling.
+- `tests/test_coflo_surfaces.py`: address/ray round trip, patch areas, rigid-edit invariance, rejection of non-rigid edits, and the field measure (total, Monte Carlo integral of radiance × cos, sampled flux).
+
+The package imports nothing from `experiments/`.
+
+### Experiment harness (`experiments/coflo139/`)
+
+- `fixtures.py`: adapters for the I1, I2, I3 and I4 scenes, built as their original scripts build them:
+  - WL84 coat cases through render84 / R81 with the layered `lay81` reference material;
+  - WL101 near and SSS tour states through pt100 with the original ER closures and spot light;
+  - the WL138 area-light scene exactly as `results/coflo138/quick_edit_4096/render.py` builds it.
+- `physical.py`: physical light tracing (emission, coupling, surface response or medium entry-to-exit walk), the exact-state camera splat X, and an event-tagged camera walk.
+- `phase_a.py`, `phase_a_reference.py`, `phase_a_score.py`: the Phase A driver, the R0 reference and the scorer. The scorer uses the unchanged `experiments/ecro_d01b/stats_b.py`.
+
+### Development record (seeds 139000 / 139500; not evidence)
+
+- Light tracer, order 1: per-patch incident flux against an NEE patch integral, 32M packets.
+  - Totals agree within 0.03 % on area, coat, near and sss.
+  - The median per-patch difference is 0.35–0.5 %.
+- Event-tagged camera walk against the archived 4096-spp WL138 area-light reference: energy 0.9994, debiased relative L2 −0.004.
+- Exact-state splat X against the camera references, per band (n = 1, 2, ≥ 3), 128², 134M packets.
+  - Area and sss agree within noise: energy within 0.3 %. For sss this holds on pixels outside the medium.
+  - Coat: n1 and n2 agree within noise. At n ≥ 3 a residual of 0.027 ± 0.007 remains (still ADEQUATE), with per-surface sums within 0.5 % on the large surfaces.
+  - Near: n1 agrees. At n ≥ 2, X is dominated by variance on the α = 0.01 near-mirror floor r5, where half-noise is 0.93. Light tracing to the camera cannot resolve a near-mirror first hit. For this reason R0 is the primary Phase A control and X is a cross-check.
+  - The camera reference itself is heavy-tailed on the caustic receiver r2 at n2: at 16384 spp per half, the two halves still differ by 16 %.
+- Defects found and fixed during development:
+  - The Mitsuba sensor starts rays on its near-clip plane. A pinhole fitted to those ray origins sat 1 cm forward, which shifted edge pixels by about half a pixel (order-1 energy +2.9 %). The pinhole is now the sensor's `to_world` translation.
+  - scene86 marks point lights with `cos_cut = −2`. The spot emitter clamps this to −1. Without the clamp, order-1 power on near was 1793 instead of the NEE value of 1118.
+  - Random streams were drawn at a fixed width, which did not match compacted packet arrays and crashed the virtual call. Streams are now drawn per order at the packet width.
+  - On this RTX 5080, Dr.Jit 0.4.6 stream compaction (`dr.compress`) hangs above about 16k lanes. Compaction is done in torch.
+- `lay81` is a stochastic estimator: `eval` is one random walk and `sample` returns the walk weight with a reported pdf of 1. Its per-call streams are hashed from the query and `R81.PASS_SEED`. I first read eval noise as non-reciprocity, replaced the light-side response with an explicit adjoint (eval/pdf), and got X against R0 at n ≥ 3 of 0.58. That change is withdrawn. The plugin's own sample weight is used, and every launch and camera batch advances `PASS_SEED`, as the original renderers do.
+- The first readout design read states only at x1. The manuscript camera (Eq. 18) computes LOW exactly and reads the camera-independent state at x2 through the physical first scattering at x1. B@x2 was added as the primary B readout, and the primary band became n ≥ 3.
+- Address states on the area-light near-mirror floor over-predict camera energy at n = 1: E-A 3.9×, B-A 2.3×, falling to 1.26 and 1.09 at F2. The diffuse walls are within 2 % at every resolution. This is representation loss under perspective near-mirror viewing; it is not a code defect.
+- Full-scale probe on near: readout of three E states takes 46 s per half (10.5 GB peak); composed B-F2 takes 93 s per half (13.3 GB peak with the 11 GB field budget).
+
+### Frozen design
+
+- Fixtures:
+  - area:baseline (depth 16);
+  - the three WL84 coat cases (depth 3);
+  - near:0 and sss:0 (depth 6).
+- Representations:
+  - E-A, E-F1 (7, 3), E-F2 (7, 7);
+  - B-A, B-F1 (3, 7), B-F2 (5, 11).
+- Readouts: E@x1, B@x1 and B@x2. Modes: composed (the representation is applied at every order) and readout (one encode and decode).
+- Controls: R0 is the camera reference at 1024 spp per half. X is the exact-state splat.
+- Metric and verdict:
+  - `stats_b.debiased` with a block bootstrap;
+  - three-state verdict at 0.05, where ADEQUATE also needs SE ≤ 0.015, and n_eff ≥ 20.
+- Precondition: X against R0 must not be INADEQUATE in any band. A fixture that fails is CONTROL_FAILED.
+- Primary rows: composed mode, n ≥ 3, surface ROI, against R0, for E-A/F1/F2@x1 and B-A/F1/F2@x2.
+- Findings PA1–PA4 are defined verbatim in the protocol. PA4 gives the default Phase B state by a frozen selection rule. The owner decides the Phase B state.
+- Scale: 256², 32 launches × 4,194,304 packets per half, 64 camera spp per half. Seeds: 1391000 for light and readout, 1395000 for R0.

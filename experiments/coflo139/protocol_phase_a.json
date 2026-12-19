@@ -1,0 +1,87 @@
+{
+ "batch": "WL139 Stage 2 Phase A: state-representation information loss with physical operators",
+ "question": "How much camera-visible HIGH-band information does each candidate transport-state representation lose on the WL139 fixtures when the representation is applied at every transport order with physical operators, and which representation does the frozen rule select as the Phase B state?",
+ "learning": "none; every operator is physical (fixture BSDFs or ER closures, index-matched medium walk, Mitsuba coupling)",
+ "code": {
+  "canonical": ["coflo/geometry/surfaces.py", "coflo/transport/field.py", "coflo/transport/lattice.py", "coflo/transport/moments.py"],
+  "experiment": ["experiments/coflo139/fixtures.py", "experiments/coflo139/physical.py", "experiments/coflo139/phase_a.py", "experiments/coflo139/phase_a_reference.py", "experiments/coflo139/phase_a_score.py", "experiments/ecro_d01b/stats_b.py (unchanged)"],
+  "interpreter": "external/8dna26/.venv-cu128/Scripts/python.exe (Mitsuba 3.5.1 cuda_ad_rgb, Dr.Jit 0.4.6, torch 2.x cu128)",
+  "machine": "local RTX 5080 (owner authorisation for WL139, 2026-12-20)"
+ },
+ "fixtures": [
+  {"name": "area:baseline", "brief": "I4", "depth": 16, "note": "WL138 rectangle area light, near-mirror roughconductor floor (alpha 0.025), textured back wall, opaque sphere"},
+  {"name": "coat:test83_iid_1_L2", "brief": "I1", "depth": 3},
+  {"name": "coat:test83_iid_0_L2", "brief": "I1", "depth": 3},
+  {"name": "coat:test83_hard_1_L1", "brief": "I1", "depth": 3},
+  {"name": "near:0", "brief": "I2", "depth": 6, "note": "WL101 Mirror Like tour state 0 (near-mirror ER closure alpha 0.01 on r5), spot light"},
+  {"name": "sss:0", "brief": "I3", "depth": 6, "note": "WL101 SSS tour state 0, index-matched homogeneous medium sphere"}
+ ],
+ "not_run": {
+  "I5": "dielectric: the WL130B interface-atom evidence stands (atoms preserve the information a scalar state loses); Phase B uses the WL130B interface response and atom state through an adapter",
+  "I6": "heterogeneous composition is a Phase D confirmatory fixture",
+  "edits": "Phase A uses the base states; the representation question does not depend on the edit"
+ },
+ "carrier": "coflo.geometry.surfaces.SurfaceCarrier, patch size 0.25 (all fixtures), nz = 4 x nphi = 16 bins (WL130B port convention); within-bin coordinates uniform in projected solid angle; fields decode radiance directly",
+ "representations": {
+  "E-A": "incident state, one RGB value per (patch, bin) (AddressField), 1 moment per address",
+  "E-F1": "incident functional state, HatLattice spatial 7 x angular 3 (WL125B SRC), 441 moments",
+  "E-F2": "incident functional state, spatial 7 x angular 7 (WL126D SRCF), 2401 moments",
+  "B-A": "outgoing state, AddressField, 1 moment",
+  "B-F1": "outgoing functional state, spatial 3 x angular 7 (WL125B OUT local441), 441 moments",
+  "B-F2": "outgoing functional state, spatial 5 x angular 11 (WL126D OUTF), 3025 moments"
+ },
+ "readouts": {
+  "E@x1": "incident state at the first camera hit through the physical response sampled from the camera side; camera band n reads e_n",
+  "B@x1": "outgoing state at x1 toward the camera; camera band n reads b_n; the only readout of medium-surface pixels",
+  "B@x2": "manuscript camera (Eq. 18): physical first scattering at x1, outgoing state at the next hit x2; camera band n reads b_(n-1); gives n = 2 and n >= 3"
+ },
+ "modes": {
+  "composed": "the representation is applied at every order: the order-k state is encoded, decoded by sampling as many packets as were launched, and the physical response (E) or the free-space coupling (B) acts on the decoded packets",
+  "readout": "states from exact physical light tracing, encoded once and read once"
+ },
+ "controls": {
+  "R0": "camera reference, two independent halves, 1024 spp per half: physical.tagged_camera (walk_pt86 family, Mitsuba BSDFs) for area and coat at the fixture depth; the original pt100 renderer (Ctx.render, bands e1 / e2 / h, D = 6) for near and sss",
+  "X": "exact-state control: the same physical incidences connected to the camera with no representation (light tracing t = 1, physical.CameraSplat); unusable as a precision control where x1 is near-mirror (development: half-noise 0.93 on near r5), so it is a cross-check, not the primary control"
+ },
+ "scale": {
+  "resolution": 256,
+  "packets_per_launch": 4194304,
+  "launches_per_half": 32,
+  "camera_spp_per_half": 64,
+  "reference_spp_per_half": 1024,
+  "field_memory_budget_gb": 11
+ },
+ "seeds": {
+  "light_and_readout": "1391000 (half 2: +100000; readout camera seed = half seed + 77)",
+  "reference": "1395000 (half 2: +100000)",
+  "development": "139000 and 139500 were used for development runs; they are not evidence"
+ },
+ "bands": "camera events n = 1, n = 2, n >= 3 up to the fixture depth (direct emitter visibility excluded); total = sum; B@x2 total is n2p = n = 2 plus n >= 3",
+ "rois": {
+  "surface": "pixels whose 16 jittered camera rays all hit a non-medium carrier surface",
+  "medium": "pixels whose 16 jittered camera rays all hit the medium surface (sss only)"
+ },
+ "metric": "stats_b.debiased (unchanged): debiased relative L2 of luminance over 8 x 8 blocks of the ROI, arm and control each on two independent halves, block bootstrap SE (200 resamples), energy ratio of luminance sums. Verdict: stats_b.three_state at tol 0.05, ADEQUATE needs SE <= 0.015, NOT_EVALUABLE when n_eff < 20",
+ "precondition": "per fixture, X against R0 on the surface ROI for n1, n2 and n3p: none INADEQUATE. A fixture that fails is CONTROL_FAILED and its primary rows are not evaluable",
+ "primary": "per fixture: composed mode, band n3p, surface ROI, against R0, for E-A@x1, E-F1@x1, E-F2@x1, B-A@x2, B-F1@x2, B-F2@x2",
+ "secondary": "all other rows: against X, readout mode, B@x1, bands n1 / n2 / n2p / total, the medium ROI (B@x1 against R0), energy ratios and per-surface luminance sums",
+ "findings": {
+  "PA1_address_loss": "per fixture: LOSS_PRESENT if E-A@x1 and B-A@x2 (primary rows) are both INADEQUATE; NO_LOSS_SHOWN if either is ADEQUATE; otherwise NOT_ESTABLISHED",
+  "PA2_functional_recovery": "per fixture and path (E@x1, B@x2): the smallest functional resolution whose primary row is ADEQUATE (none if neither), and whether it is a meaningful improvement over the address arm of that path: delta = eps(A) - eps(F) >= 0.05 and delta - 1.96 hypot(SE_A, SE_F) > 0",
+  "PA3_compounding": "per fixture and arm: delta_c = eps(composed) - eps(readout) (band n3p, surface, against R0); COMPOUNDING if delta_c >= 0.05 and delta_c - 1.96 hypot(SE) > 0, otherwise NOT_SHOWN (descriptive)",
+  "PA4_selection": "for each path P in {E@x1, B@x2} and resolution r, covered(P, r) = the fixtures whose primary row is ADEQUATE. The selected resolution of P is the smallest r with covered(P, r) equal to the union over r of covered(P, r); if none, the r with the largest covered set (ties: smaller r). The Phase B default state is the path whose selected resolution covers more fixtures (ties: fewer moments per address, then B@x2). Each fixture outside the selected cover is listed as INADEQUATE_AT_ALL_TESTED (every resolution of the selected path INADEQUATE: a negative result for that fixture class, carried into Phase D) or NOT_ESTABLISHED. The owner decides the Phase B state; the rule gives the default"
+ },
+ "stops": {
+  "memory_or_runtime": "a run that fails is rerun unchanged once; a second failure stops Phase A for that fixture and is reported",
+  "control": "CONTROL_FAILED (precondition) for a fixture is reported and that fixture leaves the selection"
+ },
+ "declared_limitations": [
+  "Operators are physical: the measured loss is representation and composition loss only; learned-operator error is a Phase C / D question.",
+  "Near-mirror first hits cannot be controlled by X (t = 1 light tracing variance); R0 is the primary control.",
+  "R0 on the WL101 near fixture has heavy-tailed caustic noise in n2 (development: halves differ by 6 to 16 percent on r2 at 16384 spp); n2 is secondary.",
+  "Medium-surface pixels are evaluated only through B@x1 against R0.",
+  "Light-side responses of Mitsuba BSDFs evaluate the adjoint explicitly because the WL84 layered BSDF is non-reciprocal and ignores the transport mode.",
+  "Each fixture uses one base state; edits and I6 are not part of Phase A.",
+  "The WL84 layered reference material (lay81) is a stochastic estimator seeded per pass (R81.PASS_SEED); every launch and camera batch advances the seed as the original renderers do. Development: X against R0 on coat n3p 0.027 +- 0.007 (ADEQUATE; per-surface sums within 0.5 percent on the large surfaces)."
+ ]
+}
