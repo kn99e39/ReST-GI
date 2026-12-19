@@ -71,3 +71,34 @@ NOT_TESTED. The required Stage 1 gate did not pass, so general material training
 ## Owner decision on the Stage 1 gate (2026-12-20)
 
 The owner classified the six failed S128 closure-residual comparisons as a comparator defect, because the same comparator fails when the archived original is compared with its own replay. The owner directed that this failure be disregarded. On that decision, the root package at the frozen implementation a95880c9768fa52518045c426f59325803c3a698, recorded through 076a62fb, is the canonical framework baseline and Stage 2 may begin. The recorded measurements and the frozen-gate result above are unchanged.
+
+## Stage 2 design record (2026-12-20)
+
+### Owner decisions
+
+- An uncommitted Stage 2 draft from 2026-12-18 was reviewed and discarded. It traced light-side packets with Mitsuba intersections and sampled material responses, and read the camera through k-nearest-neighbour density estimation. Its diffuse response was an identity affine fit. Its glossy masking table was fitted to the closed-form Smith term. Its near-mirror response was defined in `experiments/`, and its SSS kernel was sphere-specific. No representation diagnosis or complete protocol preceded it. The files are kept, unadopted, under `results/coflo139/discarded_stage2_draft/`. They are not evidence.
+- Stage 2 includes the learned Global tail of the manuscript formulation (remaining response = explicit Single-flight + learned Global latent, generator conditioned on geometry and material). The owner identified this as the CoFLO structure that the project specifies. The tail is implemented inside `coflo/`. No experiment module or model86 source is imported, and the WL130B-derived state and transport remain the framework backbone.
+- Stage 2 compute may run on the local RTX 5080. The whole stage stays on that machine.
+
+### Architecture plan
+
+| Manuscript element | Stage 2 implementation inside `coflo/` |
+| --- | --- |
+| Incident and outgoing fields e, b (Eq. 1) | Functional state per (patch, direction bin) address with joint within-address spatial and angular content, typed ownership and lifecycle. Final basis chosen after the Phase A diagnosis. |
+| Free-space coupling C(G) (Eqs. 9, 13) | Outgoing state sampled into rays, intersected with the current geometry and encoded at receiver addresses |
+| Optical-domain composition (Eq. 2) | Existing WL130B interface response and internal coupling, with an atom/state adapter |
+| Material descriptor to intrinsic response (Eq. 8) | Common binding from descriptors to family responses. The WL83 ER compiler serves the coated-conductor family. A material-conditioned learned operator maps incident to outgoing state. |
+| Nonlocal medium | Object-local entry-to-exit kernel on the medium boundary addresses |
+| Remaining response (Eqs. 6, 7, 14, 15) | Explicit Single-flight plus learned Global tail generated from the geometry state and material features. The explicit repeated composition of the same operators is kept as a diagnostic arm. |
+| Camera (Eqs. 3, 18) | Physical first scattering at x1 and query of the camera-independent state at x2, with separate EMIT, LOW and HIGH buffers |
+
+Phases: A, representation diagnosis with physical operators; B, framework implementation; C, training; D, frozen confirmatory runs on I1–I6 with reports. Each confirmatory protocol is committed before its runs.
+
+Known limitations, declared before results:
+
+- WL101 materials are defined by ER closures, so there the measurable learned contribution is the functional response and the Global tail. The ER compiler is evaluated against the layered reference only on WL84.
+- A fixed-resolution functional state may fail to express near-mirror interreflection. Phase A decides this, and an incapable mechanism stops as a negative result.
+- The medium kernel is trained per asset and is reported as a restricted geometry qualification.
+- Edits use full state rebuild. Selective recomputation is not implemented.
+- Sampled coupling cost scales with the coupling sample count.
+
