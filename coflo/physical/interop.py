@@ -18,6 +18,14 @@ def to_dr3(t, kind=mi.Vector3f):
     return kind(mi.Float(t[:, 0].contiguous()), mi.Float(t[:, 1].contiguous()), mi.Float(t[:, 2].contiguous()))
 
 
+def release_device_memory():
+    """Return freed device memory of both allocators: torch's caching allocator and Dr.Jit's malloc cache. Each keeps
+    the buffers it freed and the other cannot reuse them, so across launches and record builds the two caches together
+    outgrow the device and the driver pages to host memory (WL139 Phase C, 2026-12-20)."""
+    torch.cuda.empty_cache()
+    dr.flush_malloc_cache()
+
+
 def compact(mask):
     """Indices of true lanes, compacted in torch (Dr.Jit 0.4.6 stream compaction hangs on the RTX 5080 above
     about 16k lanes). The torch indices pass through Int32 because Dr.Jit does not convert torch int64."""

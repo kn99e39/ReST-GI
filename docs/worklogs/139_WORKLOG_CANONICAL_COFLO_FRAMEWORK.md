@@ -849,3 +849,26 @@ This corrects how the frozen Phase C chain uses device memory. Protocol settings
 - The aborted attempt's outputs are kept, not used, under `results/coflo139/phase_c/aborted_near_20261220/`: its log, chain log, selected and last checkpoints, and scale-only arm.
 - The finished compiler, medium and operator outputs are reused, because the chain skips steps whose output exists.
 - The 31 package tests pass.
+
+### Second attempt and the per-launch release (2026-12-20)
+
+- The restarted near attempt (842d19b7, 17:41) ran at the probe rate:
+  - 0.50 s per step through step 3,900;
+  - validation at step 2,000 took 111 s, with mean loss 0.207;
+  - process memory moved between 4 and 14 GB.
+- The validation at step 4,000 (18:16) then slowed down as in the first attempt.
+  - The process held 15.1 GB dedicated memory and 0.65 GB shared (host) memory.
+  - A py-spy stack dump showed it in the first validation build (`probe_states`), at launch 82 of 128, after 27 minutes. The whole step-2,000 validation had taken 111 s.
+  - The per-visit flush does not reach inside one 128-launch build, where the two caches still grow together.
+- The first attempt also slowed at its step-4,000 validation, which took 1,716 s. The record the validation builds is the same at every checkpoint. Which state at step 4,000 pushes the build past the device was not identified.
+- Correction:
+  - `release_device_memory()` moved to `coflo.physical.interop`; `global_training` re-exports it.
+  - `probe_states` and `source_state` now call it after every launch.
+  - The validation log entry also records the free device memory (`free_gb`).
+- The second attempt was stopped at step 4,000, inside that validation. Its outputs are kept, not used, under `results/coflo139/phase_c/aborted_near_20261220b/`.
+- Full-scale memory probe (scratch, not evidence):
+  - Setup: the real Phase C near operators, three cycles of 96 training steps followed by both validation builds (128 launches each), with process memory sampled every 4 s.
+  - Every build took 40 s, and evaluation 0.6 s.
+  - Training took 48 s per 96 steps, i.e. 0.5 s per step including record builds.
+  - Free device memory after each build was 7.5 GB, peak torch allocation 7.1 GB, and the process maximum was 12.7 GB dedicated memory with no shared (host) memory.
+- The 31 package tests pass. near restarts from step 0.

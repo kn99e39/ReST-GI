@@ -23,7 +23,7 @@ unchanged (it still holds those rows).
 import torch
 
 from ..physical.emission import emit
-from ..physical.interop import rng
+from ..physical.interop import release_device_memory, rng
 from ..physical.tracing import depart, incidence, intersect
 
 CHUNK = 1 << 20
@@ -92,6 +92,8 @@ def source_state(adapter, carrier, field, count, launches, seed, capture=None):
         encode_incidence(field, carrier, inc)
         if capture is not None:
             capture.add(inc)
+        del packets, si, index, valid, inc
+        release_device_memory()
     field.values /= launches
     _capture(field, capture, launches)
     return field

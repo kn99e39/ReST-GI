@@ -339,6 +339,7 @@ def run_generator(case, probe_steps=None):
             GT.release_device_memory()
         mean = float(np.mean([x["loss"] for x in res]))
         entry = dict(event="validation", step=step, mean_loss=mean, records=res, seconds=time.time() - t_v,
+                     free_gb=round(torch.cuda.mem_get_info()[0] / 1e9, 2),
                      peak_gb=round(torch.cuda.max_memory_allocated() / 1e9, 2))
         history_val.append(entry)
         log(entry)

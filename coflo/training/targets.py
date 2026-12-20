@@ -14,7 +14,7 @@ With the camera of Eq. 18, H reads Y2 + Yh at x2, so the deepest camera event is
 noise falls with launches x count.
 """
 
-from ..physical.interop import index_torch, to_torch3, to_torch_rgb
+from ..physical.interop import index_torch, release_device_memory, to_torch3, to_torch_rgb
 from ..physical.tracing import trace_light
 from ..transport.coupling import encode, encode_incidence
 
@@ -63,6 +63,7 @@ def probe_states(adapter, carrier, fields, depth, count, launches, seed, allow=N
     for s in range(launches):
         trace_light(adapter, count, max(trace_depth, 1), seed + s, on_inc if "s" in fields else None,
                     on_dep if want_b else None, allow=allow)
+        release_device_memory()
     for f in {id(f): f for f in fields.values()}.values():      # one field may serve several kinds
         f.values /= launches
     return fields

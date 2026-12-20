@@ -17,9 +17,9 @@ import math
 import time
 from pathlib import Path
 
-import drjit as dr
 import torch
 
+from ..physical.interop import release_device_memory  # noqa: F401  (re-exported for experiment drivers)
 from ..transport.coupling import source_state
 from ..transport.field import FunctionalField
 from ..transport.generator import GlobalGenerator, PatchGeometry, bin_moment_basis, response_features
@@ -257,14 +257,6 @@ def initialise_scale(model, record, operators, medium=None, chunk=64):
     ratio = float(record.target[patches].to(torch.float32).sum()) / max(float(pred.sum()), 1e-30)
     model.log_scale.add_(math.log(max(ratio, 1e-30)))
     model.scale_ready.fill_(True)
-
-
-def release_device_memory():
-    """Return freed device memory of both allocators: torch's caching allocator and Dr.Jit's malloc cache. Dr.Jit keeps
-    freed buffers of each record build cached; across visits the two caches together outgrow the device and the driver
-    pages to host memory (WL139 Phase C, 2026-12-20)."""
-    torch.cuda.empty_cache()
-    dr.flush_malloc_cache()
 
 
 def save(model, path, meta):
