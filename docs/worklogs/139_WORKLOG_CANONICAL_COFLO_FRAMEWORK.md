@@ -321,3 +321,27 @@ The new camera reading physical Y2 + Yh B-F2 targets, at Phase A scale (32 launc
 - The near n2 energy of 1.115 is within the heavy-tail spread of the reference seen in Phase A development.
 - The sss n2 deficit of 4 % is the medium first-response term at x2, which this check did not supply.
 - One defect was found and fixed during the check: one field serving two target kinds was divided by the launch count twice.
+
+## Stage 2 Phase B2 formulation decisions (2026-12-20)
+
+The owner directed that formulation choices inside the brief be made against the brief's required level rather than presented as options. The choices and their grounds:
+
+1. **Intrinsic response S_θ is a full-rank operator on functional states.** For each material it maps the incident (7, 7) state to the outgoing (5, 11) state at the same surface point. It is compiled from the material's response, as defined in item 4.
+   - Grounds: brief I2 (actual learned sharp interreflection), F (the outgoing state is a valid input to further coupling and response) and G (actual state-to-state operator application).
+   - The per-patch K-dimensional latent of the manuscript's scalar formulation (Eqs. 12–14, a_p c_p) cannot carry the near-identity directional map of a near-mirror. Any sharp structure that Phase A showed the F2 state can hold would be lost at the response.
+2. **Single-flight is explicit composition:** B_single = S_θ C(G) S_θ s. This is T q of Eq. 7, with learned intrinsic responses and physical coupling.
+3. **The Global tail generates the senders' remaining field, and one explicit flight follows.**
+   - Formula: B_global = S_θ C(G) Ĝ, with Ĝ = S_θ[Ê], Ê_p = D_p(P_p Σ_j A_j Q_j u_j) and u_j = c_j s_j. The latent factors (c, Q, P, D) come from the geometry and material generator f_θ (Eq. 22).
+   - This keeps R* = T(q + Ĝ), where Ĝ approximates the remaining field one order shorter (Σ_{k=2}^{D−2} b_k).
+   - Grounds: brief I2 asks for sharp interreflection, including the reflections of multiply scattered light. If the latent generated the receivers' field directly, those reflections would be limited to the generator's resolution; with the last flight explicit, the learned responses and the coupling carry them.
+   - The learned higher-order contribution stays separately measurable: H is read as separate Single-flight and Global buffers (brief D, and the stop condition on physical fallback).
+   - Explicit repeated composition of the same operators stays as the diagnostic arm.
+4. **Training separation.**
+   - S_θ is trained on intrinsic material data per family, conditioned on the descriptor and evaluated on held descriptors (brief E). It is frozen under edits and compiled to the lattice operator by sampling its response.
+   - The generator is trained on camera-independent physical targets with S_θ fixed: Ĝ against Σ_{k=2}^{D−2} b_k, plus Eq. 16-style component losses on the read state.
+   - Where a family's descriptor already is a learned closure (the WL101 ER materials), S_θ is that closure, as declared in the design record.
+5. **Material groups.** The scene adapter reports a material group and an RGB scale per surface point:
+   - textured diffuse albedo scales its family operator;
+   - distinct closures are distinct groups.
+   - Rotation invariance about the normal is assumed when an operator is compiled per group, and tested against the per-point physical response.
+6. **The medium (I3)** is an entry-to-exit operator on the medium boundary addresses, trained per asset. It is reported as a restricted geometry qualification.
