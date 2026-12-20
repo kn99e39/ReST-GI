@@ -667,3 +667,122 @@ Small populations: 1,024 training descriptors, 64 validation and 64 held descrip
 | Single-flight S C S s against b_2 | eps 0.030, SE 0.003, energy 1.009, ADEQUATE | eps 0.027, SE 0.004, energy 1.008, ADEQUATE |
 
 - Group albedo, learned against physical-response operators: floor 0.814 / 0.814. Diffuse groups (unit operators) 0.999–1.003 against 1.000.
+
+## Stage 2 Phase B2e formulation decisions: dielectric domain and sequence-resolved arms (2026-12-20)
+
+These choices are made against the brief's required level: I5 requalifies the established dielectric capabilities and preserves their positive evidence, and I6 asks for heterogeneous interaction sequences through actual learned contributions with no separate transport implementation. Each item gives the choice, then the reason.
+
+1. **The dielectric domain is the WL130B composition, wrapped as an intrinsic response of the shared framework.**
+   - Choice: `DielectricOperator` D runs `coflo.transport.dielectric.propagate_atoms` with the frozen WL130B boundary network (`LearnK`, C2_SMOOTH checkpoints 13001 / 13002, `results/mch130/stageT/`). Between interface events, the internal coupling is exact. `PhysK` is the physical control arm through the same composition.
+   - D is applied wherever S is applied: in the first response, the Single-flight state, the Global path and the diagnostic explicit orders.
+   - Reason: this is the manuscript's optical-domain composition (Eq. 2), and the brief forbids another framework. Using it unchanged is what lets I5 preserve the WL130B evidence.
+2. **Event counting.**
+   - Choice: one excursion through the domain counts as one interaction, the WL101 rule already used for the medium.
+   - The physical tracer gets `dielectric_walk`. It samples the scene's own Mitsuba BSDF at the entry hit and at every interior hit until the path leaves; the default limit is 32 interior hits.
+   - Reason: b_n and the learned states must count orders in the same way.
+3. **Exterior interface at ray level, on both sides (diagnosed, below).**
+   - Choice, incidence: the rays that reach the boundary go into D as atoms. These are the coupled or emitted rays, kept beside the incident state by `BoundaryRays`.
+   - Choice, exits: D encodes its exits into the outgoing state, which is what the camera reads on the boundary. It also keeps them as rays (`ExitRays`), and the next coupling traces those rays in place of the boundary rows of the outgoing state.
+   - Reason: WL130B also exchanged rays with the room. Both projections lose information at a delta interface. The incident lattice's 64 directional bins blur the sharp map from incident direction to exit position and direction. The outgoing lattice blurs the caustics that the exits focus onto receivers.
+   - The development checks below locate the loss on both sides. A binned interface would therefore degrade an established capability, which I5 forbids.
+   - The lattice interface stays as a diagnostic arm (`interface="state"`) that measures the information loss (brief F).
+   - Limitation: the learned incident Global state E has no rays, so D takes E as a state.
+4. **Camera side.**
+   - Choice: at a dielectric boundary, the camera-side response is the physical excursion in radiance mode.
+     - At x1, its continuation is the path to x2, weighted by the excursion weight. A continuation that reaches an emitter is direct light at x1 (L1), because a smooth interface admits no next-event estimate.
+     - At x2 on the boundary, H reads the state there, as on any surface. The excursion's continuation to an emitter is L2.
+   - Reason: Eq. 18 evaluates the actual material at the camera-side vertices for every surface. The dielectric is treated in the same way, so the learned D enters the camera through the states read by H.
+   - This differs from the medium, where L1 and L2 at the boundary read the learned q because M's scattering is learned.
+5. **Truncation.**
+   - Choice: D runs with at most 16 internal hits and keeps the WL130B flux ledger for each call. The trapped remainder is 2.7 × 10⁻⁵ of the input on S128.
+   - Reason: 64 hits cost 14.3 s per launch against 3.75 s for 16, with no measurable change.
+6. **Learned-computation accounting for the smooth sphere.**
+   - The learned part of the smooth WL130B boundary response is the energy split (reflected and transmitted fractions) at each interface event. Directions are the exact mirror and Snell priors, and the internal coupling is exact.
+   - Across 4,001 incidence angles on both sides, the split differs from Fresnel by at most 2.0 × 10⁻³ (mean 1–6 × 10⁻⁵) for both seeds. The directions are identical to rounding.
+   - The learned and physical arms are therefore indistinguishable at camera precision (below). That this split carries the transport is shown by the per-event comparison above and by a Phase D ablation arm with an uninformed split, the incidence-averaged Fresnel fraction. The ablation tests whether the camera metric detects the split.
+   - This is reported as the established WL130B design. It is not presented as new learned transport.
+7. **Fixture.**
+   - `DielectricRoom` is the WL130B S128 configuration (D01 room, smooth glass sphere r = 0.3, ior 1.5, spherical emitter r = 0.15) with the recorded S128 camera, built as a Mitsuba scene with a surface carrier.
+   - Its domain geometry and pose come from the scene description. Only the sphere domain is wired, the one shape I5 and I6 need.
+8. **I5 requalification.**
+   - Choice: `experiments/coflo139/requalify_i5.py` reruns the Stage 1 canonical S128 and L132 workloads into `results/coflo139/i5_requalify/` and compares every saved receiver map, ledger and camera array bitwise with `results/coflo139/stage1/canonical`. `stage1.py`, whose output directory is the Stage 1 evidence, is not touched.
+   - Reason: the brief asks for requalification after shared framework changes.
+   - The Stage 1 path (`coflo.transport.optical_room`, `coflo.rendering.optical_room`, `coflo.transport.dielectric`) imports none of the modules changed in B2, so bitwise identity is the expected outcome.
+   - It runs in Phase D after the protocol freeze.
+9. **I6 sequence-resolved arms, all in the shared framework.**
+   - Choice, learned side: a sequence is selected inside the same operators. `apply_response(groups=...)` restricts S to material groups, and a domain operator is included or omitted.
+   - Choice, physical side: `trace_light(allow=...)` absorbs disallowed interactions at each order, and `probe_states` passes it through.
+   - Fixtures:
+     - diffuse → glossy and glossy → diffuse on I4 (diffuse walls, rough-conductor floor);
+     - glossy → glossy on I2 (near-mirror groups);
+     - surface → medium → surface on I3;
+     - reflection or transmission → diffuse on `DielectricRoom`.
+   - The sequences are second order, so they need no Global generator.
+   - Reason: the brief requires actual learned response contributions and no separate transport implementation for any of these fixtures.
+
+## Stage 2 Phase B2e: dielectric domain and sequence filters (2026-12-20)
+
+### Added
+
+- `coflo/transport/domain.py`: `DielectricOperator` (ray and state interfaces, ledgers, `used` records which interface served a call) and `ExitRays`.
+- `coflo/transport/coupling.py`: `BoundaryRays`. `source_state` and `couple` take an optional capture.
+- `coflo/transport/compose.py`:
+  - `_source` and `_couple` capture boundary rays for ray-interface domains.
+  - `_couple` traces the domain exit rays in place of their boundary rows; it zeroes those rows during sampling and restores them afterwards.
+  - The Single-flight state keeps its exit rays across the host round trip.
+- `coflo/physical/tracing.py`:
+  - `dielectric_spec_index` and `dielectric_walk`;
+  - `scatter` runs dielectric hits through the excursion;
+  - `trace_light(allow=...)`.
+- `coflo/training/targets.py`: `probe_states(allow=...)`.
+- `coflo/transport/operator.py`: `apply_response(groups=...)`.
+- `coflo/rendering/transport_camera.py`: the camera-side dielectric excursion at x1 and x2 (decision 4).
+- `experiments/coflo139/scenes_b.py`: `DielectricRoom`, `WL130B_CHECKPOINTS`. The dielectric boundary is group −1, so no surface response applies there.
+- `experiments/coflo139/requalify_i5.py` (decision 8; not run).
+- `tests/test_coflo_transport_b2e.py`:
+  - D with PhysK on a lossless sphere conserves flux through both interfaces: exits plus trapped equal the entering flux to 10⁻⁵, and every exit is encoded and kept as a ray;
+  - interface selection;
+  - `BoundaryRays` keeps front-side rays of its boundaries per launch;
+  - group filter: the group responses sum to the full response, and each is zero off its group;
+  - allow filter: nothing allowed gives zero; floor only gives a nonzero floor state and nothing elsewhere;
+  - coupling traces the exit rays exactly once and restores the boundary rows.
+  - All 31 package tests pass.
+
+### Development checks (seeds 139000 / 139500; not evidence)
+
+Setup:
+- S128 room at 256²; 32 spp per half; 8 launches × 4,194,304 packets.
+- Surface operators from the B2d development diffuse compiler (one representative per group, 4,096 samples per incident node).
+- D with 16 internal hits.
+- Physical targets from light tracing with `dielectric_walk`.
+
+Identical beams (2²⁰ rays, three directions) through the Mitsuba walk and the WL130B composition with PhysK give the same exits:
+- exit flux 1.000 against 0.99999;
+- order-0 reflection 0.090;
+- exit-direction and exit-position histograms agree to about 3 × 10⁻⁴ per bin.
+
+The glass physics of the two implementations therefore agrees, and the remaining differences come from the interface.
+
+Glass state totals: q 0.6221 / 0.6210 in the two halves, against physical b_1 0.6214 / 0.6213, in every arm. Camera comparisons:
+
+| Comparison | lattice interface (`state`) | ray incidence only | ray incidence and exit rays (adopted) |
+|---|---|---|---|
+| q read at x2 against b_1 | eps 0.200, SE 0.013, INADEQUATE | eps 0.008, SE 0.005, ADEQUATE | eps 0.008, SE 0.005, ADEQUATE |
+| Single-flight S C S s against b_2 | eps 0.103, SE 0.014, INADEQUATE | eps 0.065, SE 0.014, PRECISION_LIMITED | eps 0.017, SE 0.006, ADEQUATE |
+| sequence glass → surface, S C D s against physical b_2 with allow (glass at order 1, not glass at order 2) | eps 0.503, SE 0.033 | — | eps 0.089, SE 0.014 |
+
+Notes on the table:
+- The learned and physical boundary arms gave the same eps to the third decimal in every row (decision 6).
+- The sequence rows are NOT_EVALUABLE under the three-state rule at this budget.
+
+Localisation:
+- Reads at x2 on room surfaces agree in every arm: eps 0.000, SE 0.011, energy 1.001.
+- With the lattice interface, the q error comes entirely from reads at x2 on the glass: eps 0.229, SE 0.011. The per-patch glass state differs from b_1 by 4.4 % (L1). Feeding the source rays as atoms gives 0.8 % and eps 0.005 at the same read.
+- On the output side, the room incident state built from the binned glass outgoing state differs from the one built by tracing the exit rays by 21.7 % per patch (L1). The half-to-half noise is 0.8 % and the totals agree (1.0004).
+- With exit rays, the remaining Single-flight residual sits in the image blocks seen through the glass, where the reference's own half-to-half noise is 0.3–0.45 per block.
+
+Open item: the glass → surface sequence keeps eps 0.089. The caustic on the receiving surfaces enters the surface responses through the 7 × 7 incident lattice, which is shared by all surfaces. Phase D separates this term with the physical-response operator arm (B2a) as its oracle.
+
+Camera buffers: EMIT is zero, because the camera does not see the emitter directly. L1 and L2 include the excursion continuations.
+
+Timing: an S128 half with three arms takes about 110 s. Most of it is the two dielectric calls per arm and the 3-order physical probes.

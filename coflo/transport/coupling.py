@@ -7,10 +7,17 @@ surface), outgoing states by the departure direction; both are radiance fields p
   decode(field, carrier, count, generator)                   draw packets from a state (flux-proportional)
   source_state(adapter, carrier, field, count, launches, seed)  s_t: direct incidence of the emitters
   couple(adapter, carrier, outgoing, incident, count, generator) incident += C(G) outgoing (manuscript Eq. 9)
+  BoundaryRays(specs)                                          incident rays kept at ray level on domain boundaries
 
 Coupling samples the outgoing state into rays, intersects the current geometry and encodes the hits at the
 receiver addresses (back-side hits are dropped: they belong to no exterior hemisphere). Its variance falls with
 the sample count; the cost scales with it.
+
+Domain boundaries whose operator takes ray-level incidence (the dielectric domain, WL139 B2e) also receive the same
+coupled or emitted rays through a BoundaryRays capture: the rays that reach those boundaries are kept, unprojected,
+beside the incident state (field.boundary), because projecting them onto the incident lattice loses the directional
+information that a delta interface maps sharply into exit position and direction. The incident state itself is
+unchanged (it still holds those rows).
 """
 
 import torch
@@ -38,32 +45,71 @@ def decode(field, carrier, count, generator):
     return carrier.patch_surface[patch], p, w, flux
 
 
+class BoundaryRays:
+    """Incident rays on the named domain boundaries (front side), at ray level: world hit point, travel direction
+    and flux per launch; launches counts the launches whose rays were added (each carries the full power)."""
+
+    def __init__(self, specs):
+        self.specs = tuple(int(s) for s in specs)
+        self.rows = {s: [] for s in self.specs}
+        self.launches = 0
+
+    def add(self, inc):
+        for s in self.specs:
+            m = (inc.surface == s) & inc.front
+            if bool(m.any()):
+                self.rows[s].append((inc.point[m], -inc.toward[m], inc.flux[m]))
+
+    def get(self, spec):
+        """(point, travel direction, flux / launches) of all rays on boundary spec, or None."""
+        rows = self.rows.get(int(spec), [])
+        if not rows or self.launches == 0:
+            return None
+        cat = lambda i: torch.cat([r[i] for r in rows])
+        return cat(0), cat(1), cat(2) / self.launches
+
+
+def _capture(field, capture, launches):
+    if capture is not None:
+        capture.launches += launches
+        field.boundary = capture
+
+
 def encode_incidence(field, carrier, inc):
     sel = inc.front
     encode(field, carrier, inc.surface[sel], inc.point[sel], inc.toward[sel], inc.flux[sel])
 
 
-def source_state(adapter, carrier, field, count, launches, seed):
+def source_state(adapter, carrier, field, count, launches, seed, capture=None):
     """Source projection s_t (manuscript Eq. 11, functional form): the emitters' direct incidence on the carrier,
-    averaged over launches of count packets (each launch carries the full emitted power)."""
+    averaged over launches of count packets (each launch carries the full emitted power). capture: a BoundaryRays
+    that also keeps the rays reaching its domain boundaries (attached as field.boundary)."""
     for s in range(launches):
         adapter.reseed((seed + s) * 100003 + 1)
         packets = emit(adapter, count, rng(count, seed + s))
         si, index, valid = intersect(adapter, packets)
-        encode_incidence(field, carrier, incidence(si, index, packets, valid))
+        inc = incidence(si, index, packets, valid)
+        encode_incidence(field, carrier, inc)
+        if capture is not None:
+            capture.add(inc)
     field.values /= launches
+    _capture(field, capture, launches)
     return field
 
 
-def couple(adapter, carrier, outgoing, incident, count, generator):
-    """incident += C(G) outgoing, estimated with count rays drawn from the outgoing state."""
+def couple(adapter, carrier, outgoing, incident, count, generator, capture=None):
+    """incident += C(G) outgoing, estimated with count rays drawn from the outgoing state. capture: a BoundaryRays
+    that also keeps the rays reaching its domain boundaries (the caller sets its launches)."""
     drawn = decode(outgoing, carrier, count, generator)
     if drawn is None:
         return incident
     _, point, w, flux = drawn
     packets = depart(point, w, flux)
     si, index, valid = intersect(adapter, packets)
-    encode_incidence(incident, carrier, incidence(si, index, packets, valid))
+    inc = incidence(si, index, packets, valid)
+    encode_incidence(incident, carrier, inc)
+    if capture is not None:
+        capture.add(inc)
     return incident
 
 

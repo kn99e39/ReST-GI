@@ -35,8 +35,9 @@ def slots(order, depth):
     return out
 
 
-def probe_states(adapter, carrier, fields, depth, count, launches, seed):
-    """fields: {kind: empty field} for any subset of KINDS. Fills them in place (averaged over launches)."""
+def probe_states(adapter, carrier, fields, depth, count, launches, seed, allow=None):
+    """fields: {kind: empty field} for any subset of KINDS. Fills them in place (averaged over launches). allow: see
+    coflo.physical.tracing.trace_light (sequence-resolved targets)."""
     unknown = {k for k in fields if k not in KINDS and not (k[0] == "b" and k[1:].isdigit())}
     if unknown:
         raise ValueError(f"Unknown target kinds {unknown}")
@@ -61,7 +62,7 @@ def probe_states(adapter, carrier, fields, depth, count, launches, seed):
     trace_depth = max(deepest[k] if k in deepest else int(k[1:]) for k in fields)
     for s in range(launches):
         trace_light(adapter, count, max(trace_depth, 1), seed + s, on_inc if "s" in fields else None,
-                    on_dep if want_b else None)
+                    on_dep if want_b else None, allow=allow)
     for f in {id(f): f for f in fields.values()}.values():      # one field may serve several kinds
         f.values /= launches
     return fields

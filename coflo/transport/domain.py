@@ -1,0 +1,128 @@
+"""Dielectric optical domain as an intrinsic response on functional states (WL139 B2e).
+
+The domain's response D maps the incident state on its boundary addresses (7 x 7 lattice) to the outgoing state on
+the same boundary (5 x 11), one interaction per excursion (WL101 event counting, as the medium): the incident flux
+on the boundary becomes boundary atoms entering the domain; the WL130B composition (coflo.transport.dielectric.propagate_atoms:
+the learned medium-aware boundary response at every interface event and the exact internal coupling between them)
+returns the exit atoms of every order, including the exterior reflection; the exits are encoded at their boundary
+addresses. This is the manuscript's optical-domain composition (Eq. 2) with the functional state as its exterior
+interface.
+
+Exterior interface. With interface="rays" (default) the domain exchanges rays with the exterior on both sides, as
+in the WL130B composition (ray-level incidence into the domain, exit atoms coupled to the room):
+  - incidence: the coupled or emitted rays that reached the boundary (incident.boundary,
+    coflo.transport.coupling.BoundaryRays); an incident state without rays (the learned Global state E) is sampled
+    instead;
+  - exits: encoded at their boundary addresses in the outgoing state (what the camera reads on the boundary) and also
+    kept as rays (out.exits, ExitRays), which the next coupling traces in place of the boundary rows of the outgoing
+    state (coflo.transport.compose._couple).
+With interface="state" the incident state on the boundary is always sampled into atoms and the exits live only in the
+outgoing state. The state interface is kept as the information-loss diagnostic: a smooth dielectric maps direction
+sharply into exit position and direction (and focuses exits into caustics on the receivers), which the lattices'
+directional bins (64 over the hemisphere) blur (WL139 B2e checks).
+
+The boundary response is the frozen WL130B network (coflo.materials.dielectric.LearnK); PhysK gives the physical
+control arm through the same composition. The domain geometry (coflo.geometry.convex.Domain, object-local) and its
+rigid pose must describe the carrier surface the domain occupies.
+"""
+
+import torch
+
+from .dielectric import propagate_atoms
+from .field import FunctionalField
+from .state import BoundaryAtoms
+
+DT = torch.float64
+
+
+class ExitRays:
+    """Exit rays of domain operators kept beside an outgoing state: per boundary spec, world points, departure
+    directions and flux (already per launch, as the state holds it). float32 storage."""
+
+    def __init__(self):
+        self.rows = {}
+
+    def add(self, spec, point, direction, flux):
+        self.rows.setdefault(int(spec), []).append((point.float(), direction.float(), flux.float()))
+
+    def specs(self):
+        return [s for s, r in self.rows.items() if r]
+
+    def get(self, spec):
+        rows = self.rows.get(int(spec), [])
+        if not rows:
+            return None
+        return tuple(torch.cat([r[i] for r in rows]) for i in range(3))
+
+
+class DielectricOperator:
+    def __init__(self, carrier, spec_index, domain, rigid, response, max_internal_hits=64, chunk=1 << 19,
+                 interface="rays"):
+        if interface not in ("rays", "state"):
+            raise ValueError(f"Unknown interface {interface!r}")
+        self.car, self.spec, self.chunk, self.interface = carrier, spec_index, chunk, interface
+        self.domain, self.rigid, self.response = domain, rigid, response
+        self.max_internal_hits = max_internal_hits
+        self.patches = torch.nonzero(carrier.patch_surface == spec_index)[:, 0]
+        self.ledgers = []
+
+    def __call__(self, incident, out, *, adapter=None, launches, packets, seed):
+        """out += D[incident]: ray-level incidence when the incident state carries rays for this boundary and the
+        interface is "rays", else launches x packets atoms sampled from the incident state on the boundary. With the
+        ray interface the exits are also kept as rays in out.exits."""
+        car = self.car
+        gen = torch.Generator(device=car.device).manual_seed(int(seed))
+        surface_of = lambda n: torch.full((n,), self.spec, dtype=torch.long, device=car.device)
+        rig = self.rigid
+        self.ledgers = []
+        self.used = "state"
+
+        exits = None
+        if self.interface == "rays":
+            exits = getattr(out, "exits", None)
+            if exits is None:
+                exits = out.exits = ExitRays()
+
+        def on_exit(batch, scale):
+            a = batch.atoms
+            keep = a.flux.max(1).values > 0
+            if not bool(keep.any()):
+                return
+            p, d = rig.to_world_p(a.position[keep]), rig.to_world_d(a.direction[keep])
+            pa, ba, qa, _ = car.address(surface_of(len(p)), p, d)
+            out.add(pa, ba, qa, a.flux[keep] * scale)
+            if exits is not None:
+                exits.add(self.spec, p, d, a.flux[keep] * scale)
+
+        rays = getattr(incident, "boundary", None)
+        rays = rays.get(self.spec) if (self.interface == "rays" and rays is not None) else None
+        if rays is not None:
+            self.used = "rays"
+            point, travel, flux = rays
+            self._propagate(point, travel, flux, gen, lambda b: on_exit(b, 1.0))
+            return out
+        NB, per_in = car.NB, incident.lattice.per
+        local = FunctionalField(car, incident.lattice.sizes[0], incident.lattice.sizes[2])
+        lv, iv = local.values.view(car.NP, NB, per_in, 3), incident.values.view(car.NP, NB, per_in, 3)
+        lv[self.patches] = iv[self.patches]
+        for _ in range(launches):
+            patch, bins, q, flux = local.draw(packets, gen)
+            if len(patch) == 0:
+                break
+            point, _, w = car.rays(patch, bins, q)
+            self._propagate(point, -w, flux, gen, lambda b: on_exit(b, 1.0 / launches))
+        return out
+
+    def _propagate(self, point, travel, flux, gen, on_exit):
+        """WL130B composition of the world rays (hit point on the boundary, travel direction, RGB flux)."""
+        dom, rig = self.domain, self.rigid
+        for c0 in range(0, len(point), self.chunk):
+            sl = slice(c0, c0 + self.chunk)
+            o = rig.to_local_p(point[sl].to(DT))
+            d = rig.to_local_d(travel[sl].to(DT))
+            hit, t, f = dom.enter(o - d * 1e-4, d)
+            if not bool(hit.any()):
+                continue
+            atoms = BoundaryAtoms(o[hit] - d[hit] * 1e-4 + t[hit, None] * d[hit], f[hit], d[hit], flux[sl][hit].to(DT))
+            self.ledgers.append(propagate_atoms(dom, self.response, atoms, gen, on_exit,
+                                                max_internal_hits=self.max_internal_hits))

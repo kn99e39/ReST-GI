@@ -2,7 +2,7 @@
 
 Adds the material-group contract of the B2 operators: group_scale(patch, q) -> (group, RGB scale) at carrier surface
 positions. Groups: one per Mitsuba BSDF (I1, I4) or per WL101 ER material index (I2, I3); the medium boundary is
-group -1 (not a surface response). Textured diffuse albedo is the RGB scale (pi f at normal incidence and exit);
+group -1 (not a surface response), and so is a dielectric domain boundary. Textured diffuse albedo is the RGB scale (pi f at normal incidence and exit);
 other groups have scale 1.
 """
 
@@ -14,7 +14,7 @@ import mitsuba as mi
 import drjit as dr
 
 from coflo.physical.interop import index_torch, to_dr3, to_torch_rgb
-from coflo.physical.tracing import medium_spec_index
+from coflo.physical.tracing import dielectric_spec_index, medium_spec_index
 
 
 def _hits(fx, carrier, patch, q):
@@ -30,6 +30,7 @@ def group_scale_fn(fx, carrier):
         shape = next(sh for sh in fx.scene.shapes() if sh.id() == s.shape_id)
         diffuse.append(type(shape.bsdf()).__name__ == "BSDF" and str(shape.bsdf()).startswith("SmoothDiffuse"))
     medium = medium_spec_index(fx)
+    diel = dielectric_spec_index(fx)
     tour = hasattr(fx, "ctx") and hasattr(fx.ctx, "PMATU")
 
     def group_scale(patch, q):
@@ -50,8 +51,9 @@ def group_scale_fn(fx, carrier):
                 if d:
                     sel = surface == i
                     scale[sel] = value[sel]
-        if medium is not None:
-            group = torch.where(surface == medium, torch.full_like(group, -1), group)
+        for domain in (medium, diel):
+            if domain is not None:
+                group = torch.where(surface == domain, torch.full_like(group, -1), group)
         return group.long(), scale
 
     return group_scale
@@ -89,10 +91,14 @@ def representatives(carrier, group_scale, per_group=2, seed=0, search=64):
 def material_descriptors(fx):
     """{group: (family name, descriptor)} for fixtures whose groups are their surfaces (I4): each surface's Mitsuba BSDF
     read as a family descriptor. A bitmap reflectance gives its mean as the group descriptor; its texels are the
-    per-point RGB scale of group_scale. Unsupported BSDF types raise."""
+    per-point RGB scale of group_scale. Domain boundaries (medium, dielectric) are not surface groups and are skipped.
+    Unsupported BSDF types raise."""
     import numpy as np
     out = {}
+    domains = {medium_spec_index(fx), dielectric_spec_index(fx)}
     for g, spec in enumerate(fx.specs):
+        if g in domains:
+            continue
         shape = next(sh for sh in fx.scene.shapes() if sh.id() == spec.shape_id)
         bsdf = shape.bsdf()
         params = mi.traverse(bsdf)
@@ -264,3 +270,53 @@ def area_configs(split="train", seed=1394):
     lights = draw(n_l, origin[1], (-1.0, 1.0), (-1.0, 0.0), lights_eval)
     return [dict(sphere=s.tolist(), light=l.tolist(), index=i * n_l + j) for i, s in enumerate(spheres)
             for j, l in enumerate(lights)]
+
+
+# ---------------------------------------------------------------------------------------------- dielectric room (I5 / I6)
+class DielectricRoom(fixtures.AreaFixture):
+    """The WL130B S128 configuration (D01 room, smooth glass sphere r = 0.3, ior 1.5, spherical emitter r = 0.15, the
+    recorded S128 camera) as a Mitsuba scene with surface carrier, for the shared functional framework. The sphere is a
+    dielectric domain: adapter.dielectric names it for the physical tracer and the camera, and dielectric_domain()
+    gives its WL130B domain geometry and pose. sphere / light override the recorded positions (rigid edits)."""
+
+    def __init__(self, resolution=256, sphere=None, light=None, tag="S128"):
+        import json
+        import numpy as np
+        fixtures.add("ecro_use138")
+        from opaque_views import C, MI, TD, W
+        self.C, self.TD, self.W, self.mi = C, TD, W, MI
+        fx = json.loads((fixtures.ROOT / "experiments/coflo139/stage1.json").read_text(encoding="utf8"))["fixtures"]["S128"]
+        cfg = json.loads(json.dumps(fx["configuration"]))
+        if sphere is not None:
+            cfg["object"]["c"] = [float(v) for v in sphere]
+        if light is not None:
+            cfg["lights"][0]["pos"] = [float(v) for v in light]
+        d = TD.scene_dict(cfg, None, resolution, 1, 0, None)
+        cam = fx["camera"]
+        d["sensor"] = {"type": "perspective", "fov": cam["fov"],
+                       "to_world": MI.ScalarTransform4f.look_at(origin=cam["o"], target=cam["t"], up=[0, 1, 0]),
+                       "film": {"type": "hdrfilm", "width": resolution, "height": resolution, "rfilter": {"type": "box"},
+                                "pixel_format": "rgb"}}
+        self.view, self.resolution = tag, resolution
+        self.scene = MI.load_dict(d)
+        self.sensor = self.scene.sensors()[0]
+        rects = ("floor", "back", "left", "right", "ceiling")
+        self.specs = [fixtures.SurfaceSpec(k, "rect", fixtures.matrix(d[k]["to_world"]), fixtures.PATCH_SIZE) for k in rects]
+        self.specs.append(fixtures.SurfaceSpec("object", "sphere", fixtures.sphere_matrix(d["object"]["center"],
+                                                                                           d["object"]["radius"]),
+                                               fixtures.PATCH_SIZE))
+        self._pointers()
+        self.sphere_center, self.sphere_radius = list(map(float, d["object"]["center"])), float(d["object"]["radius"])
+        self.dielectric = {"shape_id": "object", "max_internal": 32}
+        self.identity = dict(fixture="dielectric_room", view=tag, light=cfg["lights"][0]["pos"],
+                             sphere=self.sphere_center, camera="S128")
+        self.ctx = TD.Ctx(cfg, "V0", resolution)
+        self.ctx.scene, self.ctx.sensor, self.ctx.has_obj = self.scene, self.sensor, False
+
+    def dielectric_domain(self, device="cuda"):
+        from coflo.geometry.convex import Domain, Rigid
+        dom = Domain("SPH", [("ball", (0, 0, 0), self.sphere_radius)], faces=["sphere"], device=device)
+        return dom, Rigid(None, self.sphere_center, device=device)
+
+
+WL130B_CHECKPOINTS = {s: fixtures.ROOT / f"results/mch130/stageT/C2_SMOOTH_seed{s}.pt" for s in (13001, 13002)}

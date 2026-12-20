@@ -1,10 +1,12 @@
 """Physical light tracing over a scene adapter.
 
-Event counting follows WL101: every surface scattering, one complete medium excursion (entry to first exit) and
-one ballistic medium crossing are one interaction each. Order k counts interactions on the light path: e_1 is
+Event counting follows WL101: every surface scattering, one complete medium excursion (entry to first exit), one
+ballistic medium crossing and one complete dielectric excursion (entry, or exterior reflection, to the exit through
+the boundary) are one interaction each. Order k counts interactions on the light path: e_1 is
 the direct incidence, b_k the response to e_k.
 
-``scatter`` applies the scene's own physical response (surface BSDF or the homogeneous medium walk). It is
+``scatter`` applies the scene's own physical response (surface BSDF, the homogeneous medium walk, or the dielectric
+excursion with the scene's own dielectric BSDF). It is
 reference-side computation (training targets, oracle diagnostics); production learned transport does not use it.
 """
 
@@ -91,13 +93,51 @@ def medium_walk(adapter, p, d, gen, active):
     return out_p, out_w, out_b, scattered
 
 
+def dielectric_spec_index(adapter):
+    d = getattr(adapter, "dielectric", None)
+    if d is None:
+        return None
+    return next(i for i, s in enumerate(adapter.specs) if s.shape_id == d["shape_id"])
+
+
+def dielectric_walk(adapter, si, d, gen, active, mode=None):
+    """Physical excursion through a closed dielectric object with its own BSDF: sample at the entry hit; a reflected
+    sample leaves at once, a transmitted one is traced inside, sampled at every interior hit, until a sample leaves
+    through the boundary. Returns (exit point, exit direction, weight, valid). Light-side (importance) by default."""
+    ctx = mi.BSDFContext(mode if mode is not None else mi.TransportMode.Importance)
+    cur, w = mi.SurfaceInteraction3f(si), mi.Vector3f(d)
+    beta, alive = mi.Color3f(1.), mi.Bool(active)
+    out_p, out_w, out_b, done = mi.Point3f(si.p), mi.Vector3f(d), mi.Color3f(0.), mi.Bool(False)
+    for _ in range(adapter.dielectric.get("max_internal", 32)):
+        bsdf = cur.bsdf()
+        cur.wi = cur.to_local(-w)
+        bs, weight = bsdf.sample(ctx, cur, gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32()), alive)
+        wn = cur.to_world(bs.wo)
+        ok = alive & (dr.max(weight) > 0) & dr.all(dr.isfinite(weight))
+        beta = dr.select(ok, beta * weight, beta)
+        leave = ok & (dr.dot(wn, cur.n) > 0)
+        out_p = dr.select(leave, cur.p, out_p)
+        out_w = dr.select(leave, wn, out_w)
+        out_b = dr.select(leave, beta, out_b)
+        done |= leave
+        alive = ok & ~leave
+        nxt = adapter.scene.ray_intersect(cur.spawn_ray(wn), alive)
+        alive &= nxt.is_valid()
+        cur = nxt                                   # lanes that are not alive are masked from here on
+        w = dr.select(alive, wn, w)
+        dr.eval(cur, w, beta, alive, out_p, out_w, out_b, done)
+    return out_p, out_w, out_b, done
+
+
 def scatter(adapter, si, index, packets, seed, valid):
     """Apply the physical response at the hits (surface material or medium excursion). A fresh random stream of
     the packet width is drawn from seed."""
     gen = rng(dr.width(valid), seed)
     medium_index = medium_spec_index(adapter)
     in_medium = valid & (dr.eq(index, medium_index) if medium_index is not None else mi.Bool(False))
-    surface = valid & ~in_medium
+    diel_index = dielectric_spec_index(adapter)
+    in_diel = valid & (dr.eq(index, diel_index) if diel_index is not None else mi.Bool(False))
+    surface = valid & ~in_medium & ~in_diel
     response = adapter.bind(si, surface)
     wi = si.to_local(-packets.direction)
     surface &= wi.z > 1e-7
@@ -116,15 +156,23 @@ def scatter(adapter, si, index, packets, seed, valid):
         direction = dr.select(in_medium, w, direction)
         flux = dr.select(in_medium, packets.flux * b, flux)
         alive |= in_medium & (dr.max(b) > 0)
+    if diel_index is not None:
+        p, w, b, ok_d = dielectric_walk(adapter, si, packets.direction, gen, in_diel)
+        origin = dr.select(in_diel, p + w * EPS, origin)
+        point = dr.select(in_diel, p, point)
+        direction = dr.select(in_diel, w, direction)
+        flux = dr.select(in_diel, packets.flux * b, flux)
+        alive |= in_diel & ok_d
     alive &= dr.all(dr.isfinite(flux)) & (dr.max(flux) > 0)
     o, d, f, idx, pt = gather_all(compact(alive), origin, direction, flux, index, point)
     return Departure(Packets(o, d, f), idx, pt)
 
 
-def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=None, on_hit=None):
+def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=None, on_hit=None, allow=None):
     """Physical light tracing. on_incidence(order, Incidence) receives e_order (order 1 = direct); on_departure(order,
     Departure) receives b_order, the response to e_order; on_hit(order, si, index, packets, valid) sees raw hits.
-    Returns the launched RGB flux."""
+    allow(order, si, index) -> mask of hits whose interaction is allowed at that order (others absorb): the physical
+    counterpart of sequence-resolved responses. Returns the launched RGB flux."""
     adapter.reseed(seed * 100003 + 1)
     gen = rng(count, seed)
     packets = emit(adapter, count, gen)
@@ -139,7 +187,8 @@ def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=Non
             on_hit(order, si, index, packets, valid)
         if order == depth and on_departure is None:
             break
-        dep = scatter(adapter, si, index, packets, seed * 1000003 + order * 7919, valid)
+        allowed = valid if allow is None else valid & allow(order, si, index)
+        dep = scatter(adapter, si, index, packets, seed * 1000003 + order * 7919, allowed)
         if on_departure is not None:
             on_departure(order, dep)
         packets = dep.packets

@@ -19,6 +19,12 @@ Medium boundaries: render() does not read first hits on the medium boundary; tho
 (read(..., where="x1"): q gives n = 1, the Single-flight state n = 2, the Global states n >= 3), because the medium's
 outgoing state already is its camera-side response. At x2 on the medium boundary, H reads the state as on any
 surface; L2 reads the medium's q (render(): ``medium_q``; read(..., medium_only=True)).
+
+Dielectric domains (adapter.dielectric): the camera-side response at a dielectric boundary is the physical excursion
+through it (coflo.physical.tracing.dielectric_walk, radiance mode), one interaction as on the light side. At x1 the
+excursion's continuation is the camera path to x2 (W1 = excursion weight); a continuation that reaches an emitter is
+direct light at x1 (L1), since a smooth dielectric admits no next-event estimate. At x2 on a dielectric boundary, H reads
+the state there as on any surface, and the excursion's continuation to an emitter is L2.
 """
 
 import drjit as dr
@@ -27,7 +33,7 @@ import torch
 
 from ..physical.emission import direct_light
 from ..physical.interop import compact, gather_all, index_torch, rng, to_torch3, to_torch_rgb
-from ..physical.tracing import medium_spec_index
+from ..physical.tracing import dielectric_spec_index, dielectric_walk, medium_spec_index
 
 CHUNK = 1 << 20
 
@@ -37,6 +43,7 @@ class TransportCamera:
         self.a, self.car, self.spp, self.seed, self.batch = adapter, carrier, spp, seed, batch
         self.res = adapter.resolution
         self.medium = medium_spec_index(adapter)
+        self.diel = dielectric_spec_index(adapter)
 
     def _carrier_hit(self, si, active):
         a = self.a
@@ -46,9 +53,23 @@ class TransportCamera:
         return index, ok
 
     def _surface(self, index, ok):
-        if self.medium is None:
-            return ok
-        return ok & dr.neq(index, self.medium)
+        for domain in (self.medium, self.diel):
+            if domain is not None:
+                ok = ok & dr.neq(index, domain)
+        return ok
+
+    def _excursion_light(self, si, d, gen, active, weight, buffer, pixel):
+        """Camera-side dielectric excursion at active hits; a continuation reaching an emitter adds weight x excursion
+        weight x emitted radiance to buffer. Returns (continuation ray, excursion weight, continued mask)."""
+        a = self.a
+        pe, we, bw, done = dielectric_walk(a, si, d, gen, active, mode=mi.TransportMode.Radiance)
+        cont = active & done
+        ray = mi.Ray3f(pe + we * 1e-4, we)
+        sc = a.scene.ray_intersect(ray, cont)
+        em = sc.emitter(a.scene, cont & sc.is_valid())
+        lit = cont & sc.is_valid() & dr.neq(em, None)
+        self._add(buffer, lit, weight * bw * dr.select(lit, em.eval(sc, lit), 0.), pixel)
+        return ray, bw, cont
 
     def _query(self, field, surface, point, w, weight):
         out = torch.zeros(len(surface), 3, dtype=torch.float64, device="cuda")
@@ -145,13 +166,22 @@ class TransportCamera:
         u1, u2 = gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32())
         wo, _, w1, sampled = response.sample(wi1, u1, u2, x1)
         sampled &= x1
-        si2 = a.scene.ray_intersect(si.spawn_ray(si.to_world(wo)), sampled)
+        ray2 = si.spawn_ray(si.to_world(wo))
+        if self.diel is not None:
+            d1 = ok & dr.eq(index, self.diel)
+            rc, bw, cont = self._excursion_light(si, ray.d, gen, d1, mi.Color3f(1.), out["L1"], pixel)
+            ray2 = mi.Ray3f(dr.select(cont, rc.o, ray2.o), dr.select(cont, rc.d, ray2.d))
+            w1 = dr.select(cont, bw, w1)
+            sampled |= cont
+        si2 = a.scene.ray_intersect(ray2, sampled)
         index2, ok2 = self._carrier_hit(si2, sampled)
         x2 = self._surface(index2, ok2)
         response2 = a.bind(si2, x2)
         wl2, value2, lit2 = direct_light(a, si2, gen, x2)
         f2 = response2.eval(dr.select(x2, si2.wi, mi.Vector3f(0, 0, 1)), si2.to_local(wl2), lit2 & (si2.to_local(wl2).z > 1e-7))
         self._add(out["L2"], lit2, w1 * value2 * f2, pixel)
+        if self.diel is not None:
+            self._excursion_light(si2, ray2.d, gen, ok2 & dr.eq(index2, self.diel), w1, out["L2"], pixel)
         keep = compact(ok2)
         if not dr.width(keep):
             return

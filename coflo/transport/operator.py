@@ -147,8 +147,9 @@ class SpatialWeights:
         self.groups = {g: (torch.cat([e[0] for e in v]), torch.cat([e[1] for e in v])) for g, v in entries.items()}
 
 
-def apply_response(incident, operators, spatial, out=None, chunk_patches=64):
-    """out (FunctionalField, (s_out, a_out)) += S[incident]; operators: {group: K [3, n_out, n_in]}."""
+def apply_response(incident, operators, spatial, out=None, chunk_patches=64, groups=None):
+    """out (FunctionalField, (s_out, a_out)) += S[incident]; operators: {group: K [3, n_out, n_in]}. groups restricts
+    the response to those material groups (sequence-resolved diagnostics); None applies every group."""
     car = incident.carrier
     s_in, a_in = incident.lattice.sizes[0], incident.lattice.sizes[2]
     any_K = next(iter(operators.values()))
@@ -162,6 +163,8 @@ def apply_response(incident, operators, spatial, out=None, chunk_patches=64):
     outv = out.values.view(car.NP, NB, s_out * s_out, a_out * a_out, 3)
     for g, (patches, W) in spatial.groups.items():
         if g < 0:                       # negative groups (medium boundaries) carry no surface response
+            continue
+        if groups is not None and g not in groups:
             continue
         K = operators[g]
         for c0 in range(0, len(patches), chunk_patches):
