@@ -101,10 +101,30 @@ def sha256(path):
     return h.hexdigest()
 
 
-def chunk_loss(model, record, operators, patches):
-    pred_in = model(record.geo, record.moments, patches)                                  # [n, NB, 2401, 3]
-    n, nb = len(patches), record.geo.NB
-    pred = response_rows(pred_in.view(n, nb, 49, 49, 3), patches, operators, record.spatial).reshape(n, nb, -1, 3)
+def predict_rows(model, record, operators, patches, medium=None):
+    """S E on the given receiver patches [n, NB, per_out, 3] (differentiable). medium = (MediumOperator, Bm) adds the
+    medium boundary's response, which is nonlocal: it reads E on every medium patch."""
+    geo = record.geo
+    t = model.tokens(geo)
+    z = model.receiver_latent(t, model.sender_latent(t, geo, record.moments))
+    e = model.decode(t, geo, z, patches)
+    n, nb = len(patches), geo.NB
+    pred = response_rows(e.view(n, nb, 49, 49, 3), patches, operators, record.spatial).reshape(n, nb, -1, 3)
+    if medium is not None:
+        op, Bm = medium
+        pos = torch.full((geo.P,), -1, dtype=torch.long, device=patches.device)
+        pos[op.patches] = torch.arange(len(op.patches), device=patches.device)
+        where = pos[patches]
+        sel = torch.nonzero(where >= 0)[:, 0]
+        if len(sel):
+            from ..transport.medium import scattered_rows
+            out = scattered_rows(op, Bm, model.decode(t, geo, z, op.patches))
+            pred = pred.index_add(0, sel, out[where[sel]])
+    return pred
+
+
+def chunk_loss(model, record, operators, patches, medium=None):
+    pred = predict_rows(model, record, operators, patches, medium)
     target = record.target[patches].to(torch.float32)
     den = record.den[patches]
     return (((pred - target) / den.clamp_min(1e-30)) ** 2).mean()
@@ -151,7 +171,8 @@ class OnlineRecords:
 
 
 def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=32, lr=1e-3, lr_final=1e-5,
-          warmup=500, clip=10.0, log=None, checkpoint=None, checkpoint_every=2000, meta=None, device="cuda"):
+          warmup=500, clip=10.0, log=None, checkpoint=None, checkpoint_every=2000, meta=None, medium=None,
+          device="cuda"):
     """Adam with warm-up and cosine decay (prior scalar ECRO schedule).
 
     records: a record source with __len__ and load(index, visit) -> Record (FileRecords, or an online source that
@@ -172,7 +193,7 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
 
     history, record, step, visit = [], None, 0, 0
     if not bool(model.scale_ready):
-        initialise_scale(model, records.load(0, -1, device), operators)
+        initialise_scale(model, records.load(0, -1, device), operators, medium)
         torch.cuda.empty_cache()
     t0 = time.time()
     while step < steps:
@@ -191,10 +212,11 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
                 for group in opt.param_groups:
                     group["lr"] = rate(step)
                 patches = torch.randperm(P, generator=gen)[:chunk].to(device)
-                loss = chunk_loss(model, record, operators, patches)
+                loss = chunk_loss(model, record, operators, patches, medium)
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 gnorm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), clip))
+                opt.step()
                 history.append(dict(step=step, config=idx, visit=visit - 1, loss=float(loss.detach()), grad_norm=gnorm,
                                     lr=rate(step), seconds=time.time() - t0, load_seconds=t_load if k == 0 else 0.))
                 if log is not None and (step % 100 == 0 or step == steps - 1):
@@ -210,12 +232,10 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
 
 
 @torch.no_grad()
-def initialise_scale(model, record, operators, chunk=64):
+def initialise_scale(model, record, operators, medium=None, chunk=64):
     """Set the output scale so that S E of the untrained model carries the target's total flux on a chunk."""
     patches = torch.arange(min(chunk, record.geo.P), device=record.target.device)
-    n, nb = len(patches), record.geo.NB
-    pred = response_rows(model(record.geo, record.moments, patches).view(n, nb, 49, 49, 3), patches, operators,
-                         record.spatial)
+    pred = predict_rows(model, record, operators, patches, medium)
     ratio = float(record.target[patches].to(torch.float32).sum()) / max(float(pred.sum()), 1e-30)
     model.log_scale.add_(math.log(max(ratio, 1e-30)))
     model.scale_ready.fill_(True)
@@ -252,20 +272,15 @@ def global_incident(model, geo, source, chunk=64):
 
 
 @torch.no_grad()
-def evaluate(model, record, operators, chunk=64):
+def evaluate(model, record, operators, medium=None, chunk=64):
     """Full-record diagnostics of S E against Yg: Eq. 20 loss over all patches, total-flux ratio (RGB) and the
     relative L2 of the moments."""
     model.eval()
-    t = model.tokens(record.geo)
-    z = model.receiver_latent(t, model.sender_latent(t, record.geo, record.moments))
-    nb = record.geo.NB
     loss, err2, ref2 = 0., 0., 0.
     pred_total = torch.zeros(3, dtype=torch.float64, device=record.target.device)
     for p0 in range(0, record.geo.P, chunk):
         patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=record.target.device)
-        n = len(patches)
-        e = model.decode(t, record.geo, z, patches)
-        pred = response_rows(e.view(n, nb, 49, 49, 3), patches, operators, record.spatial).reshape(n, nb, -1, 3)
+        pred = predict_rows(model, record, operators, patches, medium)
         target = record.target[patches].to(torch.float32)
         loss += float((((pred - target) / record.den[patches].clamp_min(1e-30)) ** 2).sum())
         err2 += float(((pred - target) ** 2).sum())

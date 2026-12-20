@@ -14,9 +14,11 @@ against them, so states can be read one at a time (or replaced) without repeatin
 Camera-side computation is physical: visibility, the response sampled at x1, and next-event estimates at x1 and
 x2. Higher orders come only from the queried state.
 
-Medium boundaries: a first hit on the medium boundary is not read here (its camera-side response is the medium
-kernel); those pixels are reported in ``medium_first``. At x2 on the medium boundary, H reads the state as on any
-surface; L2 reads ``medium_q`` (the first-response state of the medium) when given, else it is zero.
+Medium boundaries: render() does not read first hits on the medium boundary; those pixels are reported in
+``medium_first``. With trace() / read(), a first hit on the medium boundary reads the outgoing states there directly
+(read(..., where="x1"): q gives n = 1, the Single-flight state n = 2, the Global states n >= 3), because the medium's
+outgoing state already is its camera-side response. At x2 on the medium boundary, H reads the state as on any
+surface; L2 reads the medium's q (render(): ``medium_q``; read(..., medium_only=True)).
 """
 
 import drjit as dr
@@ -71,16 +73,26 @@ class TransportCamera:
             gen = rng(dr.width(pixel), self.seed * 104729 + done + 1)
             self._batch(ray, pixel, gen, {}, None, out, records)
             done += b
-        cat = lambda i: torch.cat([r[i] for r in records]) if records else None
-        samples = dict(surface=cat(0), point=cat(1), direction=cat(2), weight=cat(3), pixel=cat(4), on_medium=cat(5))
+        x2 = [r[1:] for r in records if r[0] == "x2"]
+        x1 = [r[1:] for r in records if r[0] == "x1"]
+        cat = lambda rows, i: torch.cat([r[i] for r in rows]) if rows else None
+        samples = dict(surface=cat(x2, 0), point=cat(x2, 1), direction=cat(x2, 2), weight=cat(x2, 3), pixel=cat(x2, 4),
+                       on_medium=cat(x2, 5))
+        samples["x1"] = dict(surface=cat(x1, 0), point=cat(x1, 1), direction=cat(x1, 2), weight=cat(x1, 3),
+                             pixel=cat(x1, 4))
         return {k: v / self.spp for k, v in out.items()}, samples
 
-    def read(self, samples, field):
-        """H buffer of one state from traced x2 records: [res * res, 3] sample means."""
+    def read(self, samples, field, where="x2", medium_only=False):
+        """Sample means [res * res, 3] of a state read at the traced records: where = "x2" (W1 B(x2, -w_i), the H
+        reading; medium_only restricts it to x2 on the medium boundary, the L2 reading of the medium's q) or "x1"
+        (B(x1, w_o) at first hits on the medium boundary, whose camera-side response is the medium state itself)."""
         out = torch.zeros(self.res * self.res, 3, dtype=torch.float64, device="cuda")
-        if samples["surface"] is not None and len(samples["surface"]):
-            out.index_add_(0, samples["pixel"], self._query(field, samples["surface"], samples["point"],
-                                                            samples["direction"], samples["weight"]))
+        rec = samples["x1"] if where == "x1" else samples
+        if rec["surface"] is None or not len(rec["surface"]):
+            return out
+        sel = rec["on_medium"] if (medium_only and where == "x2") else slice(None)
+        out.index_add_(0, rec["pixel"][sel], self._query(field, rec["surface"][sel], rec["point"][sel],
+                                                         rec["direction"][sel], rec["weight"][sel]))
         return out / self.spp
 
     def render(self, fields=None, medium_q=None):
@@ -115,9 +127,13 @@ class TransportCamera:
             first_medium = ok & dr.eq(index, self.medium)
             keep = compact(first_medium)
             if dr.width(keep):
-                (px,) = gather_all(keep, pixel)
+                px, p1, d1 = gather_all(keep, pixel, si.p, si.to_world(si.wi))
                 out["medium_first"].index_add_(0, index_torch(px), torch.ones(dr.width(keep), 3, dtype=torch.float64,
                                                                                 device="cuda"))
+                if records is not None:
+                    n1 = dr.width(keep)
+                    records.append(("x1", torch.full((n1,), self.medium, dtype=torch.long, device="cuda"), to_torch3(p1),
+                                    to_torch3(d1), torch.ones(n1, 3, dtype=torch.float64, device="cuda"), index_torch(px)))
         x1 = self._surface(index, ok)
         response = a.bind(si, x1)
         wi1 = dr.select(x1, si.wi, mi.Vector3f(0, 0, 1))
@@ -144,7 +160,7 @@ class TransportCamera:
         surface2, point2, dir2 = index_torch(idx2), to_torch3(p2), to_torch3(d2)
         weight, pix = to_torch_rgb(ww), index_torch(px)
         if records is not None:
-            records.append((surface2, point2, dir2, weight, pix, on_medium.torch().bool()))
+            records.append(("x2", surface2, point2, dir2, weight, pix, on_medium.torch().bool()))
         for name, field in fields.items():
             out[f"H_{name}"].index_add_(0, pix, self._query(field, surface2, point2, dir2, weight))
         if medium_q is not None and self.medium is not None:

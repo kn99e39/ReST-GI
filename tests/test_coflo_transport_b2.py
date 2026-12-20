@@ -13,6 +13,8 @@ if HAVE_CUDA:
     from coflo.transport.field import FunctionalField
     from coflo.transport.generator import GlobalGenerator, PatchGeometry
     from coflo.transport.relations import form_factors
+    from coflo.transport.operator import AngularCompiler
+    from coflo.training import global_training as GT
 
 
 @unittest.skipUnless(HAVE_CUDA, "CUDA Mitsuba variant required")
@@ -46,6 +48,48 @@ class TestGlobalGenerator(unittest.TestCase):
         self.assertGreaterEqual(float(e1.min()), 0.)
         self.assertEqual(float(zero.abs().max()), 0.)
         self.assertLess(float((e12 - e1 - 2 * e2).abs().max() / e12.abs().max()), 1e-5)
+
+    def test_training_reduces_the_loss(self):
+        """Regression: the training loop must update the model (an optimiser step was missing in be32058a)."""
+        import math
+
+        def lambert(wi):
+            n = len(wi)
+            u = torch.rand(n, 2, dtype=torch.float64, device="cuda")
+            r, ph = torch.sqrt(u[:, 0]), 2 * math.pi * u[:, 1]
+            wo = torch.stack((r * torch.cos(ph), r * torch.sin(ph), torch.sqrt(1 - u[:, 0])), -1)
+            return wo, torch.full((n, 3), .7, dtype=torch.float64, device="cuda"), torch.ones(n, dtype=torch.bool, device="cuda")
+
+        ops = {0: AngularCompiler(self.car.nz, self.car.nphi, 7, 11).compile([lambert], 4096, seed=1)}
+
+        def group_scale(patch, q):
+            return torch.zeros(len(patch), dtype=torch.long, device="cuda"), \
+                torch.ones(len(patch), 3, dtype=torch.float64, device="cuda")
+
+        d = GT.build_record(self.box, self.car, group_scale, ops, 5, ([0., 0., 0.], 1.), launches=2, count=1 << 18,
+                            seed=7, relation_rays=1024, to_cpu=False)
+
+        class Memory:
+            def __len__(self):
+                return 1
+
+            def load(self, index, visit, device="cuda"):
+                return GT.Record(d, device)
+
+        torch.manual_seed(0)
+        model = GlobalGenerator(token=32, K=4, RHO=6, R_out=4).cuda()
+        record = Memory().load(0, 0)
+        patches = torch.arange(self.car.NP, device="cuda")
+        GT.initialise_scale(model, record, ops)
+        start = [p.detach().clone() for p in model.parameters()]
+        with torch.no_grad():
+            before = float(GT.chunk_loss(model, record, ops, patches))
+        GT.train(model, Memory(), ops, steps=150, seed=3, chunk=48, steps_per_record=150, lr=3e-3, warmup=10)
+        with torch.no_grad():
+            after = float(GT.chunk_loss(model.eval(), record, ops, patches))
+        moved = max(float((p.detach() - q).abs().max()) for p, q in zip(model.parameters(), start))
+        self.assertGreater(moved, 1e-4)
+        self.assertLess(after, before)            # the small box target is noise-dominated; any decrease is the check
 
     def test_two_level_draw_matches_state(self):
         torch.manual_seed(1)

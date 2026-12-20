@@ -57,8 +57,9 @@ def group_scale_fn(fx, carrier):
     return group_scale
 
 
-def representatives(carrier, group_scale, per_group=2, seed=0):
-    """Up to per_group (patch, q, scale) surface points per group, from patch centres, spread over the carrier."""
+def representatives(carrier, group_scale, per_group=2, seed=0, search=64):
+    """Up to per_group (patch, q, scale) surface points per group, from patch centres, spread over the carrier; a
+    group seen at no patch centre is then searched among `search` random points per patch."""
     patch = torch.arange(carrier.NP, device="cuda")
     q = torch.full((carrier.NP, 4), .5, dtype=torch.float64, device="cuda")
     group, scale = group_scale(patch, q)
@@ -70,6 +71,17 @@ def representatives(carrier, group_scale, per_group=2, seed=0):
         idx = torch.nonzero(group == gid)[:, 0]
         idx = idx[torch.randperm(len(idx), generator=g, device="cuda")[:per_group]]
         reps[gid] = [(int(i), [.5, .5, .5, .5], scale[i].tolist()) for i in idx]
+    if search:
+        # groups present on the carrier but at no patch centre (small material regions): search random points
+        patch = patch.repeat_interleave(search)
+        q = torch.rand(len(patch), 4, dtype=torch.float64, device="cuda", generator=g)
+        group, scale = group_scale(patch, q)
+        for gid in torch.unique(group).tolist():
+            if gid < 0 or gid in reps:
+                continue
+            idx = torch.nonzero(group == gid)[:, 0]
+            idx = idx[torch.randperm(len(idx), generator=g, device="cuda")[:per_group]]
+            reps[gid] = [(int(patch[i]), q[i].tolist(), scale[i].tolist()) for i in idx]
     return reps
 
 
