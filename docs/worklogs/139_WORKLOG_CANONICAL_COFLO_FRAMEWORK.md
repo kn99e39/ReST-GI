@@ -345,3 +345,37 @@ The owner directed that formulation choices inside the brief be made against the
    - distinct closures are distinct groups.
    - Rotation invariance about the normal is assumed when an operator is compiled per group, and tested against the per-point physical response.
 6. **The medium (I3)** is an entry-to-exit operator on the medium boundary addresses, trained per asset. It is reported as a restricted geometry qualification.
+
+## Stage 2 Phase B2a: intrinsic response operators (2026-12-20)
+
+### Added
+
+- `coflo/transport/operator.py`:
+  - `AngularCompiler` compiles a group's angular operator K_g [3, 7744, 3136] from (7, 7) incident to (5, 11) outgoing nodes by sampling its light-side response.
+  - `SpatialWeights` holds the per-patch spatial weights, including the group indicator and the RGB scale (texture).
+  - `apply_response` applies S as deterministic matrix products per group and patch chunk. Negative groups, i.e. medium boundaries, are skipped.
+- `coflo/physical/response_sampling.py`: samples a bound response at a fixed surface point, in the carrier frame, with the group scale divided out.
+- `coflo/materials/er.py`: the ER closure runtime and the `ERResponse` adapter, ported from the WL83 Dr.Jit runtime. Eval and pdf are identical to the original on 65,536 random pairs per WL84 state (maximum difference 0).
+- `experiments/coflo139/scenes_b.py`: the material-group contract on top of the frozen fixture adapters.
+- `experiments/coflo139/wl84_learned_states.py`: decodes the frozen WL83 compiler's stored predictions for the WL84 held descriptors into compiled ER states (`results/coflo139/materials/wl84_er_states_s8301.json`).
+  - Source: compiler seed 8301, checkpoint sha256 recorded in the WL83 training record.
+  - The compiler network weights are not in the local results. The stored held-set predictions are its outputs.
+- A Lambert-operator test checks the albedo of every column and the projected-solid-angle uniformity of the output (all tests pass).
+
+### Lobe anisotropy
+
+Rotation invariance about the normal is assumed when an operator is compiled per group. The lobes are close to isotropic:
+- WL84 states: au / av differ by at most 0.9 %, 2.0 % and 8.0 %.
+- WL101 materials: at most 3.8 %.
+
+### Development check (seeds 139000 / 139500; not evidence)
+
+Operators compiled from the scenes' physical responses (2 representative points per group, 4,096 samples per incident node) were applied to the source state, and compared through the transport camera's H buffer with physical light tracing. Scale: 32 launches × 4,194,304 packets, 64 spp per half. Each cell gives eps, SE, energy and verdict.
+
+| Fixture | q = S s against b_1 | Single-flight S C S s against b_2 |
+|---|---|---|
+| coat hard_1 | 0.015, 0.002, 1.001, ADEQUATE | 0.020, 0.004, 1.002, ADEQUATE |
+| area:baseline | 0.020, 0.003, 0.999, ADEQUATE | 0.027, 0.004, 1.008, ADEQUATE |
+| near:0 | 0.081, 0.011, 0.992, INADEQUATE | 0.014, 0.019, 0.998, PRECISION_LIMITED |
+
+On near, q depends on the point light's direct incidence, which is sharp in direction at each position. Passing it through the (7, 7) incident lattice blurs its mirror reflection. The camera computes n = 2 physically, so q enters only as the coupling input, and the Single-flight state built from it agrees within precision.

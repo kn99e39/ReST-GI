@@ -125,3 +125,27 @@ class TestPhysicalTransport(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAVE_CUDA, "CUDA Mitsuba variant required")
+class TestResponseOperator(unittest.TestCase):
+    def test_lambert_operator_is_passive_and_projected_uniform(self):
+        from coflo.transport.operator import AngularCompiler
+
+        def lambert(wi):
+            n = len(wi)
+            u = torch.rand(n, 2, dtype=torch.float64, device="cuda")
+            r, ph = torch.sqrt(u[:, 0]), 2 * math.pi * u[:, 1]
+            wo = torch.stack((r * torch.cos(ph), r * torch.sin(ph), torch.sqrt(1 - u[:, 0])), -1)
+            return wo, torch.full((n, 3), ALBEDO, dtype=torch.float64, device="cuda"), torch.ones(n, dtype=torch.bool, device="cuda")
+
+        comp = AngularCompiler(4, 16, 3, 3)
+        K = comp.compile([lambert], 4096, seed=1)
+        cols = K[0].sum(0)
+        self.assertLess(float((cols - ALBEDO).abs().max()), 1e-3)
+        # Lambert output is uniform in projected solid angle: bin mass proportional to the bin's projected solid angle
+        ring = torch.arange(4, dtype=torch.float64, device="cuda").repeat_interleave(16)
+        projected = ((ring + 1) / 4) ** 2 - (ring / 4) ** 2
+        per_bin = K[0].sum(1).view(64, 9).sum(1).double()
+        ratio = per_bin / projected
+        self.assertLess(float((ratio / ratio.mean() - 1).abs().max()), 0.03)

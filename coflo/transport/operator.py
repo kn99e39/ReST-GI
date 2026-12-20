@@ -1,0 +1,175 @@
+"""Intrinsic response operators on functional states (WL139 Phase B2, decision 1).
+
+A local surface response maps the incident state at a point to the outgoing state at the same point. On the
+hat-lattice states (flux moments per patch, direction bin and node) the map factorises into
+
+  out[p, so, (bo, ao)] = sum_g sum_si W[p, g][so, si] sum_(bi, ai) K_g[(bo, ao), (bi, ai)] in[p, si, (bi, ai)]
+
+  K_g   angular operator of material group g: the expected outgoing angular stencil weight of a unit incident flux
+        drawn from the incident node (bi, ai), times the response's flux weight (f cos / pdf, light side)
+  W     spatial weights of patch p for group g: the expected outgoing spatial stencil at positions drawn from the
+        incident spatial node si, times the group's RGB scale at that position (textures) and its indicator
+
+This is the expectation of the Phase A sampled composition (decode, physical response, encode) for responses that are
+invariant under rotation about the normal; it has no sampling noise at application time. Compilation samples the
+response, so K carries a compile-time Monte Carlo error that falls with the sample count.
+
+Index layout follows FunctionalField: value row = (patch * NB + bin) * per + node, node = ((su * S + sv) * A + az) * A + ap.
+"""
+
+import math
+
+import torch
+
+from ..geometry.surfaces import TWO_PI
+from .field import FunctionalField
+from .moments import _sample_hat
+
+DT = torch.float64
+
+
+def bin_directions(nz, nphi, bins, zz, pp):
+    """Local (z-up) directions from (bin, zz, pp) with projected-solid-angle-uniform coordinates."""
+    r, k = (bins // nphi).to(DT), (bins % nphi).to(DT)
+    z0, z1 = r / nz, (r + 1) / nz
+    z = torch.sqrt(z0 * z0 + zz * (z1 * z1 - z0 * z0)).clamp(0, 1)
+    phi = (k + pp) / nphi * TWO_PI - math.pi
+    s = torch.sqrt((1 - z * z).clamp_min(0))
+    return torch.stack((s * torch.cos(phi), s * torch.sin(phi), z), -1)
+
+
+def direction_bins(nz, nphi, w):
+    """Local direction -> (bin, zz, pp) (inverse of bin_directions)."""
+    z = w[:, 2].clamp(0, 1)
+    phf = (torch.atan2(w[:, 1], w[:, 0]) + math.pi) / TWO_PI
+    r = torch.clamp(torch.floor(z * nz), 0, nz - 1).long()
+    k = torch.clamp(torch.floor(phf * nphi), 0, nphi - 1).long()
+    z0, z1 = r.to(DT) / nz, (r + 1).to(DT) / nz
+    zz = ((z * z - z0 * z0) / (z1 * z1 - z0 * z0)).clamp(0, 1)
+    return r * nphi + k, zz, (phf * nphi - k).clamp(0, 1)
+
+
+def stencil_1d(size, x):
+    """Two-node linear stencil on [0, 1] with size nodes: (lower index, weight of lower, weight of upper)."""
+    t = x.clamp(0, 1) * (size - 1)
+    lo = torch.clamp(t.floor().long(), max=size - 2)
+    f = t - lo
+    return lo, 1 - f, f
+
+
+class AngularCompiler:
+    """Compiles K_g by sampling a response at representative surface points.
+
+    response(wi_local [N, 3] torch) -> (wo_local [N, 3], weight [N, 3], valid [N]) in the carrier's local frame
+    (t, b, n), light side (wi toward the source, weight = f cos / pdf).
+    """
+
+    def __init__(self, nz, nphi, a_in, a_out, device="cuda"):
+        self.nz, self.nphi, self.a_in, self.a_out, self.device = nz, nphi, a_in, a_out, device
+        self.NB = nz * nphi
+        self.n_in, self.n_out = self.NB * a_in * a_in, self.NB * a_out * a_out
+
+    def deposit(self, K, node_in, wo, weight, valid, scale):
+        a = self.a_out
+        wo, weight, node_in = wo[valid], weight[valid], node_in[valid]
+        b, zz, pp = direction_bins(self.nz, self.nphi, wo)
+        lz, az0, az1 = stencil_1d(a, zz)
+        lp, ap0, ap1 = stencil_1d(a, pp)
+        base = b * (a * a)
+        for dz, wz in ((0, az0), (1, az1)):
+            for dp, wp in ((0, ap0), (1, ap1)):
+                out = base + (lz + dz) * a + (lp + dp)
+                flat = out * self.n_in + node_in
+                for c in range(3):
+                    K[c].view(-1).index_add_(0, flat, (weight[:, c] * wz * wp * scale).to(K.dtype))
+
+    def compile(self, responses, per_node, seed, batch_nodes=256):
+        """responses: list of callables (representative points of one group, already divided by their RGB scale
+        inside the callable). Returns K [3, n_out, n_in] float32, averaged over the representatives."""
+        K = torch.zeros(3, self.n_out, self.n_in, dtype=torch.float32, device=self.device)
+        gen = torch.Generator(device=self.device).manual_seed(int(seed))
+        scale = 1.0 / (per_node * len(responses))
+        for r, response in enumerate(responses):
+            for start in range(0, self.n_in, batch_nodes):
+                stop = min(start + batch_nodes, self.n_in)
+                a, dev = self.a_in, self.device
+                node = torch.arange(start, stop, device=dev).repeat_interleave(per_node)
+                b, rest = node // (a * a), node % (a * a)
+                u = torch.rand((len(node), 4), generator=gen, dtype=DT, device=dev)
+                wi = bin_directions(self.nz, self.nphi, b, _sample_hat(a, rest // a, u[:, 0], u[:, 1]),
+                                    _sample_hat(a, rest % a, u[:, 2], u[:, 3]))
+                wo, weight, valid = response(wi)
+                valid = valid & torch.isfinite(weight).all(-1) & (wo[:, 2] > 1e-7)
+                self.deposit(K, node, wo, weight, valid, scale)
+        return K
+
+
+class SpatialWeights:
+    """Per-patch spatial weights W[p, g] for the groups present on each patch.
+
+    group_scale(patch [N], q [N, 4]) -> (group [N] long, scale [N, 3]) at surface positions (q[:, :2] patch coords).
+    Stored as a list of (group, patch index tensor, W [P_g, 3, s_out^2, s_in^2]).
+    """
+
+    def __init__(self, carrier, s_in, s_out, group_scale, per_node=64, seed=0, chunk_patches=256):
+        dev = carrier.device
+        self.s_in, self.s_out = s_in, s_out
+        gen = torch.Generator(device=dev).manual_seed(int(seed))
+        n_si, n_so = s_in * s_in, s_out * s_out
+        entries = {}
+        for p0 in range(0, carrier.NP, chunk_patches):
+            patches = torch.arange(p0, min(p0 + chunk_patches, carrier.NP), device=dev)
+            P = len(patches)
+            si = torch.arange(n_si, device=dev)
+            patch = patches.repeat_interleave(n_si * per_node)
+            node = si.repeat(P).repeat_interleave(per_node)
+            u = torch.rand((len(patch), 4), generator=gen, dtype=DT, device=dev)
+            qu = _sample_hat(s_in, node // s_in, u[:, 0], u[:, 1])
+            qv = _sample_hat(s_in, node % s_in, u[:, 2], u[:, 3])
+            q = torch.stack((qu, qv, torch.full_like(qu, .5), torch.full_like(qu, .5)), -1)
+            group, scale = group_scale(patch, q)
+            lu, au0, au1 = stencil_1d(s_out, qu)
+            lv, av0, av1 = stencil_1d(s_out, qv)
+            local_p = patch - p0
+            for g in torch.unique(group).tolist():
+                sel = group == g
+                W = torch.zeros(P, 3, n_so, n_si, dtype=torch.float32, device=dev)
+                for du, wu in ((0, au0), (1, au1)):
+                    for dv, wv in ((0, av0), (1, av1)):
+                        so = (lu + du) * s_out + (lv + dv)
+                        w = (wu * wv)[sel, None] * scale[sel] / per_node
+                        flat = ((local_p[sel] * 3)[:, None] + torch.arange(3, device=dev)[None, :]) * (n_so * n_si) \
+                            + (so[sel] * n_si + node[sel])[:, None]
+                        W.view(-1).index_add_(0, flat.reshape(-1), w.reshape(-1).to(torch.float32))
+                used = W.flatten(1).abs().sum(1) > 0
+                if used.any():
+                    entries.setdefault(g, []).append((patches[used], W[used]))
+        self.groups = {g: (torch.cat([e[0] for e in v]), torch.cat([e[1] for e in v])) for g, v in entries.items()}
+
+
+def apply_response(incident, operators, spatial, out=None, chunk_patches=64):
+    """out (FunctionalField, (s_out, a_out)) += S[incident]; operators: {group: K [3, n_out, n_in]}."""
+    car = incident.carrier
+    s_in, a_in = incident.lattice.sizes[0], incident.lattice.sizes[2]
+    any_K = next(iter(operators.values()))
+    n_out = any_K.shape[1]
+    a_out = round(math.sqrt(n_out // car.NB))
+    s_out = spatial.s_out
+    if out is None:
+        out = FunctionalField(car, s_out, a_out)
+    NB = car.NB
+    inv = incident.values.view(car.NP, NB, s_in * s_in, a_in * a_in, 3)
+    outv = out.values.view(car.NP, NB, s_out * s_out, a_out * a_out, 3)
+    for g, (patches, W) in spatial.groups.items():
+        if g < 0:                       # negative groups (medium boundaries) carry no surface response
+            continue
+        K = operators[g]
+        for c0 in range(0, len(patches), chunk_patches):
+            pp, Wc = patches[c0:c0 + chunk_patches], W[c0:c0 + chunk_patches]           # [P], [P, 3, so, si]
+            x = inv[pp].permute(0, 2, 1, 3, 4).reshape(len(pp), s_in * s_in, NB * a_in * a_in, 3)   # [P, si, n_in, 3]
+            for c in range(3):
+                t = torch.matmul(x[..., c], K[c].T)                                      # [P, si, n_out]
+                y = torch.matmul(Wc[:, c], t)                                           # [P, so, n_out]
+                y = y.view(len(pp), s_out * s_out, NB, a_out * a_out).permute(0, 2, 1, 3)
+                outv[pp, ..., c] += y.to(outv.dtype)
+    return out
