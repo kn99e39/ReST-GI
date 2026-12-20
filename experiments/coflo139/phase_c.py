@@ -304,12 +304,15 @@ def run_generator(case, probe_steps=None):
     t_setup = time.time()
     ops, src, frame, medium = generator_setup(case)
     model = GlobalGenerator()
-    t0 = time.time()
-    first = src.load(0, -1)
-    GT.initialise_scale(model.cuda(), first, ops, getattr(first, "medium", None))
-    log(dict(event="scale_initialised", seconds=time.time() - t0, record=first.info, setup_seconds=t0 - t_setup))
-    del first
-    torch.cuda.empty_cache()
+    last = OUT / f"{case}_generator_last.ckpt"
+    resuming = probe_steps is None and last.exists()     # an interrupted run continues from its last checkpoint
+    if not resuming:
+        t0 = time.time()
+        first = src.load(0, -1)
+        GT.initialise_scale(model.cuda(), first, ops, getattr(first, "medium", None))
+        log(dict(event="scale_initialised", seconds=time.time() - t0, record=first.info, setup_seconds=t0 - t_setup))
+        del first
+        GT.release_device_memory()
     meta = dict(protocol="protocol_phase_c.json", case=case, depth=c["depth"], frame=frame, seed=c["seed"])
     if probe_steps:
         t0 = time.time()
@@ -319,7 +322,8 @@ def run_generator(case, probe_steps=None):
         log(dict(event="probe", steps=probe_steps, seconds=time.time() - t0,
                  peak_gb=round(torch.cuda.max_memory_allocated() / 1e9, 2)))
         return
-    GT.save(model, OUT / f"{case}_generator_scale_only.pt", dict(meta, step=0, arm="scale_only"))
+    if not resuming:
+        GT.save(model, OUT / f"{case}_generator_scale_only.pt", dict(meta, step=0, arm="scale_only"))
     v = g["validation"]
     vconf, _ = configure_case(case, "val")
     vsrc = GT.OnlineRecords(vconf, 2, ops, c["depth"], frame, launches=v["launches"], packets=g["targets"]["packets"],
@@ -327,6 +331,7 @@ def run_generator(case, probe_steps=None):
     vidx = [0, 4] if case != "area" else [0, 1]          # WL100 val rows 0 and 1 (lighting 0); area val rows 0 and 1
     best = dict(loss=float("inf"), step=0)
     history_val = []
+    selected = {}                                        # CPU copy of the selected weights (stored with each checkpoint)
 
     def on_checkpoint(m, step):
         # the validation records are rebuilt with their fixed seeds at each checkpoint (one resident at a time)
@@ -345,14 +350,31 @@ def run_generator(case, probe_steps=None):
         log(entry)
         if mean < best["loss"]:
             best.update(loss=mean, step=step)
+            selected["state"] = {k: x.detach().cpu().clone() for k, x in m.state_dict().items()}
             GT.save(m, OUT / f"{case}_generator.pt", dict(meta, step=step, arm="trained", selected_on="validation",
                                                          validation_loss=mean))
+
+    def checkpoint_state():
+        return dict(best=dict(best), history_val=list(history_val), selected=selected.get("state"))
+
+    def restore(st):
+        # the validation record and the selected weights as of the checkpoint; the selected file is rewritten from
+        # the checkpoint so that it never holds weights of an interrupted stretch after it
+        best.update(st["best"])
+        history_val[:] = st["history_val"]
+        if st["selected"] is not None:
+            selected["state"] = st["selected"]
+            sel = GlobalGenerator(**model.config)
+            sel.load_state_dict(st["selected"])
+            GT.save(sel, OUT / f"{case}_generator.pt", dict(meta, step=best["step"], arm="trained",
+                                                           selected_on="validation", validation_loss=best["loss"]))
 
     t0 = time.time()
     hist = GT.train(model, src, ops, steps=g["steps"], seed=c["seed"], chunk=g["chunk"],
                     steps_per_record=g["steps_per_record"], lr=g["lr"], lr_final=g["lr_final"], warmup=g["warmup"],
-                    clip=g["clip"], log=log, checkpoint=OUT / f"{case}_generator_last.ckpt",
-                    checkpoint_every=v["every"], meta=meta, on_checkpoint=on_checkpoint)
+                    clip=g["clip"], log=log, checkpoint=last, checkpoint_every=v["every"], meta=meta,
+                    on_checkpoint=on_checkpoint, checkpoint_state=checkpoint_state, resume=resuming,
+                    on_resume=lambda st: restore(st))
     seconds = time.time() - t0
     GT.save(model, final, dict(meta, step=g["steps"], arm="trained_final"))
     json.dump(dict(case=case, history=hist, validation=history_val, selected=best, seconds=seconds,

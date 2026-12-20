@@ -1,5 +1,6 @@
 """Focused tests for the Global generator machinery (WL139 Phase B2b)."""
 
+import math
 import unittest
 
 import torch
@@ -90,6 +91,72 @@ class TestGlobalGenerator(unittest.TestCase):
         moved = max(float((p.detach() - q).abs().max()) for p, q in zip(model.parameters(), start))
         self.assertGreater(moved, 1e-4)
         self.assertLess(after, before)            # the small box target is noise-dominated; any decrease is the check
+
+    def test_resumed_training_matches_uninterrupted(self):
+        """An interrupted run continued from its checkpoint takes the same visits, patches and schedule."""
+        import tempfile
+        from pathlib import Path
+
+        def lambert(wi):
+            n = len(wi)
+            u = torch.rand(n, 2, dtype=torch.float64, device="cuda")
+            r, ph = torch.sqrt(u[:, 0]), 2 * math.pi * u[:, 1]
+            wo = torch.stack((r * torch.cos(ph), r * torch.sin(ph), torch.sqrt(1 - u[:, 0])), -1)
+            return wo, torch.full((n, 3), .7, dtype=torch.float64, device="cuda"), torch.ones(n, dtype=torch.bool, device="cuda")
+
+        ops = {0: AngularCompiler(self.car.nz, self.car.nphi, 7, 11).compile([lambert], 4096, seed=1)}
+
+        def group_scale(patch, q):
+            return torch.zeros(len(patch), dtype=torch.long, device="cuda"), \
+                torch.ones(len(patch), 3, dtype=torch.float64, device="cuda")
+
+        d = GT.build_record(self.box, self.car, group_scale, ops, 5, ([0., 0., 0.], 1.), launches=2, count=1 << 18,
+                            seed=7, relation_rays=1024, to_cpu=False)
+        loads = []
+
+        class Memory:
+            def __len__(self):
+                return 3
+
+            def load(self, index, visit, device="cuda"):
+                loads.append((index, visit))
+                return GT.Record(d, device)
+
+        def fresh():
+            torch.manual_seed(0)
+            m = GlobalGenerator(token=32, K=4, RHO=6, R_out=4).cuda()
+            GT.initialise_scale(m, Memory().load(0, -1), ops)
+            return m
+
+        kw = dict(steps=40, seed=3, chunk=48, steps_per_record=6, lr=3e-3, warmup=5, checkpoint_every=8)
+        with tempfile.TemporaryDirectory() as tmp:
+            seen = []
+            whole = GT.train(fresh(), Memory(), ops, checkpoint=Path(tmp) / "a.ckpt",
+                             on_checkpoint=lambda m, s: seen.append(s), checkpoint_state=lambda: list(seen), **kw)
+            loads_whole = list(loads)
+
+            class Stop(Exception):
+                pass
+
+            def stop_at_24(m, s):
+                if s == 24:
+                    raise Stop()          # before the step-24 checkpoint is written: the run resumes from step 16
+            loads.clear()
+            with self.assertRaises(Stop):
+                GT.train(fresh(), Memory(), ops, checkpoint=Path(tmp) / "b.ckpt", on_checkpoint=stop_at_24,
+                         checkpoint_state=lambda: "kept", **kw)
+            got = []
+            loads.clear()
+            resumed = GT.train(fresh(), Memory(), ops, checkpoint=Path(tmp) / "b.ckpt", resume=True,
+                               on_resume=got.append, **kw)
+        self.assertEqual(got, ["kept"])
+        self.assertEqual(loads[1], (whole[16]["config"], 2))     # the interrupted visit 2 (steps 12-17) is rebuilt
+        self.assertEqual(loads[2:], [x for x in loads_whole if x[1] >= 3])
+        self.assertEqual([(h["step"], h["config"], h["visit"]) for h in resumed],
+                         [(h["step"], h["config"], h["visit"]) for h in whole])
+        for a, b in zip(resumed[16:], whole[16:]):
+            self.assertAlmostEqual(a["loss"], b["loss"], delta=1e-4 * max(1., abs(b["loss"])))
+            self.assertAlmostEqual(a["lr"], b["lr"], places=12)
 
     def test_two_level_draw_matches_state(self):
         torch.manual_seed(1)

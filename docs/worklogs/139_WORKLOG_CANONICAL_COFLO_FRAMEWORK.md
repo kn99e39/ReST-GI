@@ -872,3 +872,28 @@ This corrects how the frozen Phase C chain uses device memory. Protocol settings
   - Training took 48 s per 96 steps, i.e. 0.5 s per step including record builds.
   - Free device memory after each build was 7.5 GB, peak torch allocation 7.1 GB, and the process maximum was 12.7 GB dedicated memory with no shared (host) memory.
 - The 31 package tests pass. near restarts from step 0.
+
+### Third attempt: transient OptiX compile failure, and resumable generator training (2026-12-20)
+
+- The third near attempt (d5a12b0e, 18:44) ran without memory pressure:
+  - validations at steps 2,000, 4,000 and 6,000 took 88, 86 and 89 s, with mean loss 0.205, 0.185 and 0.192;
+  - free device memory after each validation was 9.6, 9.0 and 8.0 GB;
+  - process maximum 12.9 GB dedicated; 0.56–0.99 s per step.
+- Shortly after step 9,400 (20:20) the process died in a record build. Dr.Jit reported "Critical Dr.Jit compiler failure: jit_optix_compile(): optixModuleGetCompilationState() ... 0x2363", and OptiX gave no message beyond "Module compilation failed".
+- The chain's retry restarted near from step 0. That retry was stopped after 4 minutes.
+- The failure did not reproduce:
+  - I replayed the seeded visit order; it matches all 95 logged visits.
+  - In a fresh process, the records of visits 293–295 (configurations 303, 267 and 508, with their visit seeds) build normally in 14–15 s each.
+  - Host memory was not short (46.7 GB of 63.6 GB free), and the System log shows nothing relevant at that time.
+  - It is recorded as a transient OptiX compile failure of unknown cause.
+- Generator training is now exactly resumable:
+  - The checkpoint written every 2,000 steps holds the weights, the optimiser state, the visit-order generator and torch RNG state, the position in the visit order (including a position inside a visit), the history, and the driver's validation record with a CPU copy of the selected weights.
+  - The checkpoint is now written after the validation of its step.
+  - On a relaunch the Phase C driver resumes from `<case>_generator_last.ckpt` when it exists. It does not re-initialise the scale or rewrite the scale-only arm, and it rewrites `<case>_generator.pt` from the checkpoint's selected weights.
+  - A resumed run takes the same visit order, patch draws and learning-rate schedule as an uninterrupted one. The record of an interrupted visit is rebuilt with its own (index, visit) seed. Target noise is identical; the build itself may differ by float summation order.
+- The chain now reruns a failed step up to three times; generator steps resume.
+- Checks:
+  - New package test `test_resumed_training_matches_uninterrupted`: a run stopped inside the step-24 checkpoint resumes from step 16 inside a visit, with the same (step, configuration, visit) sequence and losses within 1e-4 of the uninterrupted run.
+  - Driver smoke at tiny settings (scratch): an injected crash in the step-40 validation, then a relaunch that resumed at step 20 inside visit 1, kept the step-20 validation and finished 60 steps.
+  - The 32 package tests pass.
+- The third attempt's outputs are kept, not used, under `results/coflo139/phase_c/aborted_near_20261220c/`, including both chain logs. near restarts from step 0.

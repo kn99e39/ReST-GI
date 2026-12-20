@@ -183,19 +183,27 @@ def _medium(record, medium):
 
 def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=32, lr=1e-3, lr_final=1e-5,
           warmup=500, clip=10.0, log=None, checkpoint=None, checkpoint_every=2000, meta=None, medium=None,
-          on_checkpoint=None, device="cuda"):
+          on_checkpoint=None, checkpoint_state=None, resume=False, on_resume=None, device="cuda"):
     """Adam with warm-up and cosine decay (prior scalar ECRO schedule).
 
     records: a record source with __len__ and load(index, visit) -> Record (FileRecords, or an online source that
     builds each visit's record with fresh target noise). Configurations are visited in a seeded random order,
     steps_per_record steps per visit, one record resident on the device. A record's own medium term (record.medium)
-    takes the place of medium. on_checkpoint(model, step) runs after every checkpoint (validation, selection)."""
+    takes the place of medium. on_checkpoint(model, step) runs at every checkpoint (validation, selection) before
+    the checkpoint is written; checkpoint_state() -> object is stored with it.
+
+    The checkpoint holds the full training state (weights, optimiser, random generators, position in the visit
+    order, history). resume=True continues from an existing checkpoint whose settings match and hands its stored
+    checkpoint_state to on_resume(state) before training continues. A resumed run takes the same
+    visit order, patch draws and schedule as an uninterrupted one; the record of an interrupted visit is rebuilt
+    with its own (index, visit) seed."""
     gen = torch.Generator().manual_seed(int(seed))
     torch.manual_seed(int(seed))
     model.to(device).train()
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     meta = dict(meta or {}, seed=seed, steps=steps, chunk=chunk, steps_per_record=steps_per_record, lr=lr,
                 lr_final=lr_final, warmup=warmup, clip=clip)
+    settings = ("seed", "steps", "chunk", "steps_per_record", "lr", "lr_final", "warmup", "clip")
 
     def rate(step):
         if step < warmup:
@@ -204,48 +212,74 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
         return lr_final + .5 * (lr - lr_final) * (1 + math.cos(math.pi * x))
 
     history, record, step, visit = [], None, 0, 0
-    if not bool(model.scale_ready):
+    order, pos, k0 = None, 0, 0                       # visit order of the current pass, its position, next step in visit
+    if resume and checkpoint is not None and Path(checkpoint).exists():
+        ck = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        run = ck.get("resume")
+        if run is None or any(ck["meta"].get(k) != meta[k] for k in settings):
+            raise ValueError(f"{checkpoint} is not a resumable checkpoint of these settings")
+        model.load_state_dict(ck["state"])
+        opt.load_state_dict(run["optimizer"])
+        gen.set_state(run["generator"])
+        torch.set_rng_state(run["torch_rng"])
+        step, visit, order, pos, k0, history = run["step"], run["visit"], run["order"], run["pos"], run["k"], run["history"]
+        if on_resume is not None:
+            on_resume(run.get("state"))
+        if log is not None:
+            log(dict(event="resumed", step=step, visit=visit, position=pos, k=k0))
+    elif not bool(model.scale_ready):
         first = records.load(0, -1, device)
         initialise_scale(model, first, operators, _medium(first, medium))
         del first
         release_device_memory()
-    t0 = time.time()
+
+    def write_checkpoint(next_pos, next_k):
+        run = dict(optimizer=opt.state_dict(), generator=gen.get_state(), torch_rng=torch.get_rng_state(), step=step,
+                   visit=visit, order=order, pos=next_pos, k=next_k, history=history,
+                   state=checkpoint_state() if checkpoint_state is not None else None)
+        path = Path(checkpoint)
+        tmp = path.with_suffix(".tmp")
+        torch.save(dict(state=model.state_dict(), config=model.config, meta=dict(meta, step=step), resume=run), tmp)
+        tmp.replace(path)
+
+    t0 = time.time() - (history[-1]["seconds"] if history else 0.)
     while step < steps:
-        order = torch.randperm(len(records), generator=gen).tolist()
-        for idx in order:
-            record = None
-            release_device_memory()
-            t_load = time.time()
-            record = records.load(idx, visit, device)
-            t_load = time.time() - t_load
-            visit += 1
-            P = record.geo.P
-            for k in range(steps_per_record):
-                if step >= steps:
-                    break
-                for group in opt.param_groups:
-                    group["lr"] = rate(step)
-                patches = torch.randperm(P, generator=gen)[:chunk].to(device)
-                loss = chunk_loss(model, record, operators, patches, _medium(record, medium))
-                opt.zero_grad(set_to_none=True)
-                loss.backward()
-                gnorm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), clip))
-                opt.step()
-                history.append(dict(step=step, config=idx, visit=visit - 1, loss=float(loss.detach()), grad_norm=gnorm,
-                                    lr=rate(step), seconds=time.time() - t0, load_seconds=t_load if k == 0 else 0.))
-                if log is not None and (step % 100 == 0 or step == steps - 1):
-                    log(history[-1])
-                step += 1
-                if checkpoint is not None and step % checkpoint_every == 0:
-                    save(model, checkpoint, dict(meta, step=step))
-                    if on_checkpoint is not None:
-                        on_checkpoint(model, step)
+        if order is None or pos >= len(order):
+            order, pos = torch.randperm(len(records), generator=gen).tolist(), 0
+        idx = order[pos]
+        record = None
+        release_device_memory()
+        if k0 == 0:
+            visit += 1                                # a resumed, interrupted visit was counted when it began
+        t_load = time.time()
+        record = records.load(idx, visit - 1, device)
+        t_load = time.time() - t_load
+        P = record.geo.P
+        for k in range(k0, steps_per_record):
             if step >= steps:
                 break
-    if checkpoint is not None:
-        save(model, checkpoint, dict(meta, step=step))
-        if on_checkpoint is not None and step % checkpoint_every != 0:
+            for group in opt.param_groups:
+                group["lr"] = rate(step)
+            patches = torch.randperm(P, generator=gen)[:chunk].to(device)
+            loss = chunk_loss(model, record, operators, patches, _medium(record, medium))
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            gnorm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), clip))
+            opt.step()
+            history.append(dict(step=step, config=idx, visit=visit - 1, loss=float(loss.detach()), grad_norm=gnorm,
+                                lr=rate(step), seconds=time.time() - t0, load_seconds=t_load if k == k0 else 0.))
+            if log is not None and (step % 100 == 0 or step == steps - 1):
+                log(history[-1])
+            step += 1
+            if checkpoint is not None and step % checkpoint_every == 0:
+                if on_checkpoint is not None:
+                    on_checkpoint(model, step)
+                write_checkpoint(*((pos, k + 1) if k + 1 < steps_per_record else (pos + 1, 0)))
+        pos, k0 = pos + 1, 0
+    if checkpoint is not None and step % checkpoint_every != 0:
+        if on_checkpoint is not None:
             on_checkpoint(model, step)
+        write_checkpoint(pos, 0)
     return history
 
 

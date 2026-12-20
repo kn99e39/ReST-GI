@@ -1,7 +1,8 @@
 #!/bin/bash
 # WL139 Stage 2 Phase C training chain (protocol_phase_c.json). Steps run sequentially on the local RTX 5080 (two
-# concurrent generator cases exceed 16 GB and slow both). Each step is rerun once on failure; a second failure is
-# recorded and the chain continues. Every step skips work whose output exists, so a relaunch resumes the chain.
+# concurrent generator cases exceed 16 GB and slow both). Each step is rerun up to three times on failure (a generator
+# resumes from its last checkpoint); a fourth failure is recorded and the chain continues. Every step skips work whose
+# output exists, so a relaunch resumes the chain.
 # Status: <out>/run.status, logs: <out>/logs/.
 set -u
 cd "$(dirname "$0")/../.."
@@ -14,7 +15,7 @@ echo "START $(date -Is) $(git rev-parse HEAD)" >> "$STATUS"
 
 step() {
   local name=$1; shift
-  for attempt in 1 2; do
+  for attempt in 1 2 3 4; do
     echo "RUN $name attempt $attempt $(date -Is)" >> "$STATUS"
     if "$PY" -u -B experiments/coflo139/phase_c.py "$@" > "$OUT/logs/$name.attempt$attempt.log" 2>&1; then
       echo "OK $name $(date -Is)" >> "$STATUS"
