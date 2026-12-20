@@ -897,3 +897,13 @@ This corrects how the frozen Phase C chain uses device memory. Protocol settings
   - Driver smoke at tiny settings (scratch): an injected crash in the step-40 validation, then a relaunch that resumed at step 20 inside visit 1, kept the step-20 validation and finished 60 steps.
   - The 32 package tests pass.
 - The third attempt's outputs are kept, not used, under `results/coflo139/phase_c/aborted_near_20261220c/`, including both chain logs. near restarts from step 0.
+
+### Fourth attempt: the OptiX failure recurs at the same visit; the resume carries the run past it (2026-12-20)
+
+- The fourth near attempt (2d7b7faf, 20:32) ran at 0.49–0.92 s per step, measured over 500-step windows.
+- It died at the same point as the third attempt: after step 9,400, in the record build of visit 294 (configuration 267), with the same "jit_optix_compile() ... 0x2363" failure (22:14).
+- Both processes had started from step 0, so the failure is deterministic for that process history. A fresh process that builds visits 293–295 does not fail.
+- The chain's retry resumed from the step-8,000 checkpoint (visit 250, position 250).
+  - The resumed run reproduces the interrupted one: step 9,400 loss 0.6001124 against 0.6001124 (difference 6e-8), grad norm 0.02681221 against 0.02681226.
+  - It built visit 294 without error and continued (step 9,700 at 22:30).
+- The cause is not identified. Since the failure depends on what the process has compiled before, a run may meet it again after a similar number of visits. The chain retries each step up to three times, and each retry resumes from the last checkpoint.
