@@ -825,3 +825,27 @@ Phase C trains the learned components that Phase D evaluates. It issues no verdi
 - Two generator cases run concurrently fill the 16 GB card, and the first area record build took 91 s instead of 17 s. The chain therefore runs sequentially.
 - Expected duration: compilers and medium about 30 min; generators about 3 h (near), 4.4 h (area) and 6.3 h (sss).
 - The 31 package tests pass after the changes.
+
+## Stage 2 Phase C implementation correction: Dr.Jit malloc cache (2026-12-20)
+
+This corrects how the frozen Phase C chain uses device memory. Protocol settings, seeds, data and selection rules are unchanged. The owner approved the stop and restart on 2026-12-20.
+
+### Observation
+
+- The chain, launched at 13:38 on cc10b1d3, finished the compilers, the medium kernel and the three operator sets (14:28), each with attempt 1 OK.
+- generator near slowed down while it ran:
+  - Steps took 0.50 s each up to step 3,000, the same as the probe, and 2.7–2.8 s each from step 6,000 on.
+  - The validation at step 2,000 took 104 s; the one at step 4,000 took 1,716 s.
+  - Validation mean loss was 0.201 at step 2,000, 0.186 at 4,000 and 0.191 at 6,000.
+- At step 7,800 the training process alone held 15.6 GB of dedicated GPU memory and 1.7 GB of shared (host) memory. No other process held more than 0.7 GB. Peak torch allocation was 8.8 GB. The rest is Dr.Jit's malloc cache: Dr.Jit keeps the freed buffers of each record build, and nothing in the package or the driver flushed it. Once dedicated memory filled, the WDDM driver paged to host memory.
+- The probe covered only a few visits, so the cache had not yet grown when it was measured.
+
+### Correction
+
+- Added `coflo.training.global_training.release_device_memory()`, which calls `torch.cuda.empty_cache()` and then `drjit.flush_malloc_cache()`.
+  - `train()` calls it before every record load and after scale initialisation.
+  - The Phase C validation callback calls it before and after each validation build.
+- The aborted near attempt was stopped at step 7,800 (about 3.1 h). The generator keeps no optimiser state, so near restarts from step 0.
+- The aborted attempt's outputs are kept, not used, under `results/coflo139/phase_c/aborted_near_20261220/`: its log, chain log, selected and last checkpoints, and scale-only arm.
+- The finished compiler, medium and operator outputs are reused, because the chain skips steps whose output exists.
+- The 31 package tests pass.

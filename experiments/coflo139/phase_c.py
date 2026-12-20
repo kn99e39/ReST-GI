@@ -331,12 +331,12 @@ def run_generator(case, probe_steps=None):
     def on_checkpoint(m, step):
         # the validation records are rebuilt with their fixed seeds at each checkpoint (one resident at a time)
         t_v, res = time.time(), []
-        torch.cuda.empty_cache()                          # return the allocator's reserve before a validation build
+        GT.release_device_memory()                        # return the allocator's reserve before a validation build
         for i in vidx:
             r = vsrc.load(i, 0)
             res.append(GT.evaluate(m, r, ops))
             del r
-            torch.cuda.empty_cache()
+            GT.release_device_memory()
         mean = float(np.mean([x["loss"] for x in res]))
         entry = dict(event="validation", step=step, mean_loss=mean, records=res, seconds=time.time() - t_v,
                      peak_gb=round(torch.cuda.max_memory_allocated() / 1e9, 2))

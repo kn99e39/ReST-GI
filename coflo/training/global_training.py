@@ -17,6 +17,7 @@ import math
 import time
 from pathlib import Path
 
+import drjit as dr
 import torch
 
 from ..transport.coupling import source_state
@@ -207,13 +208,13 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
         first = records.load(0, -1, device)
         initialise_scale(model, first, operators, _medium(first, medium))
         del first
-        torch.cuda.empty_cache()
+        release_device_memory()
     t0 = time.time()
     while step < steps:
         order = torch.randperm(len(records), generator=gen).tolist()
         for idx in order:
             record = None
-            torch.cuda.empty_cache()
+            release_device_memory()
             t_load = time.time()
             record = records.load(idx, visit, device)
             t_load = time.time() - t_load
@@ -256,6 +257,14 @@ def initialise_scale(model, record, operators, medium=None, chunk=64):
     ratio = float(record.target[patches].to(torch.float32).sum()) / max(float(pred.sum()), 1e-30)
     model.log_scale.add_(math.log(max(ratio, 1e-30)))
     model.scale_ready.fill_(True)
+
+
+def release_device_memory():
+    """Return freed device memory of both allocators: torch's caching allocator and Dr.Jit's malloc cache. Dr.Jit keeps
+    freed buffers of each record build cached; across visits the two caches together outgrow the device and the driver
+    pages to host memory (WL139 Phase C, 2026-12-20)."""
+    torch.cuda.empty_cache()
+    dr.flush_malloc_cache()
 
 
 def save(model, path, meta):
