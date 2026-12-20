@@ -183,7 +183,8 @@ def _medium(record, medium):
 
 def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=32, lr=1e-3, lr_final=1e-5,
           warmup=500, clip=10.0, log=None, checkpoint=None, checkpoint_every=2000, meta=None, medium=None,
-          on_checkpoint=None, checkpoint_state=None, resume=False, on_resume=None, device="cuda"):
+          on_checkpoint=None, checkpoint_state=None, resume=False, on_resume=None, stop_after_checkpoint=None,
+          device="cuda"):
     """Adam with warm-up and cosine decay (prior scalar ECRO schedule).
 
     records: a record source with __len__ and load(index, visit) -> Record (FileRecords, or an online source that
@@ -196,7 +197,8 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
     order, history). resume=True continues from an existing checkpoint whose settings match and hands its stored
     checkpoint_state to on_resume(state) before training continues. A resumed run takes the same
     visit order, patch draws and schedule as an uninterrupted one; the record of an interrupted visit is rebuilt
-    with its own (index, visit) seed."""
+    with its own (index, visit) seed. stop_after_checkpoint(step) -> bool ends the call right after a checkpoint is
+    written (the returned history then ends before steps; a later resume continues)."""
     gen = torch.Generator().manual_seed(int(seed))
     torch.manual_seed(int(seed))
     model.to(device).train()
@@ -275,6 +277,8 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
                 if on_checkpoint is not None:
                     on_checkpoint(model, step)
                 write_checkpoint(*((pos, k + 1) if k + 1 < steps_per_record else (pos + 1, 0)))
+                if stop_after_checkpoint is not None and step < steps and stop_after_checkpoint(step):
+                    return history
         pos, k0 = pos + 1, 0
     if checkpoint is not None and step % checkpoint_every != 0:
         if on_checkpoint is not None:

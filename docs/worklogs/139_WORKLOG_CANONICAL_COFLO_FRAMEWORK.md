@@ -907,3 +907,19 @@ This corrects how the frozen Phase C chain uses device memory. Protocol settings
   - The resumed run reproduces the interrupted one: step 9,400 loss 0.6001124 against 0.6001124 (difference 6e-8), grad norm 0.02681221 against 0.02681226.
   - It built visit 294 without error and continued (step 9,700 at 22:30).
 - The cause is not identified. Since the failure depends on what the process has compiled before, a run may meet it again after a similar number of visits. The chain retries each step up to three times, and each retry resumes from the last checkpoint.
+
+### Process limit: generator training in fresh processes (2026-12-21)
+
+- The resumed fourth attempt died again at 23:55, after step 17,500 (visit 547), with the same OptiX failure.
+  - That process had started at visit 250 and built 297 training records; the processes that started at step 0 died after 294.
+  - The failure therefore follows the number of records (Mitsuba scenes) one process has built, at about 300, not a configuration.
+- The chain's third try resumed from step 16,000. 125 visits remain, inside the limit.
+- area and sss need about 625 visits each. With failures at that rate, each would use three of the chain's four tries.
+- Change to the Phase C driver; area and sss start under it, near finishes under the previous code:
+  - `phase_c.py generator <case>` is now a supervisor that runs training as a sequence of fresh processes, up to 16. It stops after three failures in a row.
+  - Each process resumes from the last checkpoint and ends right after a checkpoint once it has built 180 records (training and validation), with exit code 75.
+  - `global_training.train` gained `stop_after_checkpoint`.
+- Checks:
+  - Smoke at tiny settings (scratch), with the limit set to 3 builds: four processes, each resuming at its predecessor's checkpoint (steps 16, 32 and 48), completed 60 steps with validations at 16, 32, 48 and 60.
+  - The supervisor's spawn path was checked with an unknown case: three child failures, then exit 1, with no output written.
+  - The 32 package tests pass.

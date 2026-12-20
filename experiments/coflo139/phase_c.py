@@ -10,6 +10,8 @@ Every step writes into the protocol's out directory and skips work whose output 
 
 import argparse
 import json
+import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -289,7 +291,7 @@ def generator_setup(case):
     return ops, src, frame, medium
 
 
-def run_generator(case, probe_steps=None):
+def run_generator(case, probe_steps=None, child=False):
     from coflo.training import global_training as GT
     from coflo.transport.generator import GlobalGenerator
     g = P["generators"]
@@ -369,12 +371,20 @@ def run_generator(case, probe_steps=None):
             GT.save(sel, OUT / f"{case}_generator.pt", dict(meta, step=best["step"], arm="trained",
                                                            selected_on="validation", validation_loss=best["loss"]))
 
+    builds = [0]                                         # records built by this process (training and validation)
+    for source in (src, vsrc):
+        source.load = (lambda f: lambda *a, **k: (builds.__setitem__(0, builds[0] + 1), f(*a, **k))[1])(source.load)
+
     t0 = time.time()
     hist = GT.train(model, src, ops, steps=g["steps"], seed=c["seed"], chunk=g["chunk"],
                     steps_per_record=g["steps_per_record"], lr=g["lr"], lr_final=g["lr_final"], warmup=g["warmup"],
                     clip=g["clip"], log=log, checkpoint=last, checkpoint_every=v["every"], meta=meta,
                     on_checkpoint=on_checkpoint, checkpoint_state=checkpoint_state, resume=resuming,
-                    on_resume=lambda st: restore(st))
+                    on_resume=lambda st: restore(st),
+                    stop_after_checkpoint=(lambda step: builds[0] >= BUILD_LIMIT) if child else None)
+    if hist[-1]["step"] + 1 < g["steps"]:
+        log(dict(event="process_limit", step=hist[-1]["step"] + 1, builds=builds[0]))
+        sys.exit(EXIT_CONTINUE)
     seconds = time.time() - t0
     GT.save(model, final, dict(meta, step=g["steps"], arm="trained_final"))
     json.dump(dict(case=case, history=hist, validation=history_val, selected=best, seconds=seconds,
@@ -382,6 +392,29 @@ def run_generator(case, probe_steps=None):
                    peak_gb=torch.cuda.max_memory_allocated() / 1e9, environment=environment()),
               open(OUT / f"{case}_history.json", "w"))
     log(dict(event="done", case=case, seconds=seconds, selected=best))
+
+
+BUILD_LIMIT = 180       # records per training process: Dr.Jit's OptiX compile fails after about 300 (WL139 worklog)
+EXIT_CONTINUE = 75      # a training process ended at a checkpoint to be continued by a fresh one
+CHILD_RUNS = 16         # training processes per generator step
+
+
+def supervise_generator(case):
+    """Runs generator training as a sequence of fresh processes, each resuming from the last checkpoint; a process
+    ends after a checkpoint once it has built BUILD_LIMIT records, or when it fails."""
+    final = OUT / f"{case}_generator_final.pt"
+    failures = 0
+    for run in range(CHILD_RUNS):
+        if final.exists():
+            break
+        rc = subprocess.call([sys.executable, "-u", "-B", str(Path(__file__).resolve()), "generator", case],
+                             env=dict(os.environ, COFLO139_CHILD="1"))
+        print(f"supervisor {case}: process {run} exit {rc}", flush=True)
+        failures = 0 if rc in (0, EXIT_CONTINUE) else failures + 1
+        if failures >= 3:                                # three failures in a row: not the transient OptiX failure
+            break
+    if not final.exists():
+        sys.exit(1)
 
 
 def main():
@@ -397,7 +430,10 @@ def main():
     elif a.step == "operators":
         run_operators(a.case)
     elif a.step == "generator":
-        run_generator(a.case)
+        if os.environ.get("COFLO139_CHILD"):
+            run_generator(a.case, child=True)
+        else:
+            supervise_generator(a.case)
     else:
         run_generator(a.case, probe_steps=a.steps or 64)
 
