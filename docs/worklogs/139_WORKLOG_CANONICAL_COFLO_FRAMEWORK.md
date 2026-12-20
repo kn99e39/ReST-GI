@@ -786,3 +786,42 @@ Open item: the glass → surface sequence keeps eps 0.089. The caustic on the re
 Camera buffers: EMIT is zero, because the camera does not see the emitter directly. L1 and L2 include the excursion continuations.
 
 Timing: an S128 half with three arms takes about 110 s. Most of it is the two dielectric calls per arm and the 3-order physical probes.
+
+## Stage 2 Phase C protocol freeze: training of the learned components (2026-12-20)
+
+Phase C trains the learned components that Phase D evaluates. It issues no verdicts. The frozen protocol is `experiments/coflo139/protocol_phase_c.json`, the driver `experiments/coflo139/phase_c.py`, and the chain `experiments/coflo139/run_phase_c.sh`. Output goes to `results/coflo139/phase_c/`. Everything runs on the local RTX 5080.
+
+### Frozen design
+
+- Family compilers (B2d), diffuse and rough_conductor:
+  - 4,096 training, 256 validation and 256 held random descriptors. Descriptors within a 0.05 normalised box of a scene descriptor (I4 baseline, DielectricRoom S128) are excluded. The scene descriptors themselves are held.
+  - References use 64 × 64 directions. Training runs 40,000 steps, and the checkpoint with the lowest validation metric is selected.
+  - Oracle fits at 10,000 and 30,000 steps per held descriptor record the representability floor. The 30,000-step fit is reported.
+- Medium kernel (B2c): I3 sss, WL100 train row 0 with lighting 0, 30,000 steps. The check compares the kernel against walk statistics from two independent seeds and reports the noise floor.
+- Fixed group operators (B2a, B2d):
+  - near and sss: compiled from the WL101 ER closures at WL100 train row 0, two representatives per group;
+  - area: the Phase C compilers evaluated at the I4 baseline descriptors.
+- Global generators (B2b), near (depth 6), sss (depth 6, with the Phase C medium operator built per configuration) and area (depth 16):
+  - 20,000 steps, 32 steps per visit, online targets (32 launches × 4,194,304 packets per visit, fresh target noise every visit);
+  - training configurations: the WL100 train split with 4 lightings per geometry, and area_configs('train') (64 spheres × 4 lights);
+  - validation every 2,000 steps on two fixed validation records (128 launches). The checkpoint with the lowest mean Eq. 20 validation loss is selected; the final weights are kept too;
+  - a scale-only arm (untrained weights, output scale initialised on the first training record) is saved before training for Phase D.
+- Seeds are in the protocol. None coincides with a development seed (11, 139000, 139500) or with a Phase A seed.
+
+### Development record (not evidence)
+
+- A smoke run at tiny settings (scratch output) passed every step.
+- It exposed two GPU memory defects in the generator validation path, both fixed before the freeze:
+  - The validation build ran while the training record was resident, and the allocator kept 4.35 GB reserved but unused, so the sss build ran out of memory. The checkpoint callback now releases the cache before each build.
+  - `global_training.evaluate` made a full float32 copy of the target (2.76 GB on sss) just to sum it. The total is now accumulated per chunk; the value is the same up to summation order.
+- Full-scale probe, one visit (record build plus 32 steps) at the protocol settings:
+
+  | Case | Seconds per visit | Validation build | Peak torch memory |
+  | --- | --- | --- | --- |
+  | near | 16 | 40 s | 7.0 GB |
+  | sss | 33 | 107 s | 7.8 GB |
+  | area | 22 | 108 s | 5.0 GB |
+
+- Two generator cases run concurrently fill the 16 GB card, and the first area record build took 91 s instead of 17 s. The chain therefore runs sequentially.
+- Expected duration: compilers and medium about 30 min; generators about 3 h (near), 4.4 h (area) and 6.3 h (sss).
+- The 31 package tests pass after the changes.

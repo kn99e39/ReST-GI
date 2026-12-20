@@ -151,11 +151,15 @@ class OnlineRecords:
     independent unbiased target estimate and nothing is stored.
 
     configure(index) -> (adapter, carrier, group_scale) builds configuration `index` (scene adapter, its carrier and
-    the material-group callable); the experiment supplies it, the framework never builds scenes."""
+    the material-group callable); the experiment supplies it, the framework never builds scenes. medium(adapter,
+    carrier) -> (MediumOperator, Bm) builds the medium term of that configuration (its boundary addresses depend on
+    the configuration's carrier); it is attached to the record and used in place of train()'s fixed medium."""
 
-    def __init__(self, configure, count, operators, depth, frame, *, launches, packets, seed, relation_rays=4096):
+    def __init__(self, configure, count, operators, depth, frame, *, launches, packets, seed, relation_rays=4096,
+                 medium=None):
         self.configure, self.count, self.operators, self.depth, self.frame = configure, count, operators, depth, frame
         self.launches, self.packets, self.seed, self.relation_rays = launches, packets, seed, relation_rays
+        self.medium = medium
 
     def __len__(self):
         return self.count
@@ -167,17 +171,24 @@ class OnlineRecords:
                          relation_rays=self.relation_rays, to_cpu=False)
         record = Record(d, device)
         record.info = dict(d["info"], index=index, visit=visit)
+        if self.medium is not None:
+            record.medium = self.medium(adapter, carrier)
         return record
+
+
+def _medium(record, medium):
+    return getattr(record, "medium", None) or medium
 
 
 def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=32, lr=1e-3, lr_final=1e-5,
           warmup=500, clip=10.0, log=None, checkpoint=None, checkpoint_every=2000, meta=None, medium=None,
-          device="cuda"):
+          on_checkpoint=None, device="cuda"):
     """Adam with warm-up and cosine decay (prior scalar ECRO schedule).
 
     records: a record source with __len__ and load(index, visit) -> Record (FileRecords, or an online source that
     builds each visit's record with fresh target noise). Configurations are visited in a seeded random order,
-    steps_per_record steps per visit, one record resident on the device."""
+    steps_per_record steps per visit, one record resident on the device. A record's own medium term (record.medium)
+    takes the place of medium. on_checkpoint(model, step) runs after every checkpoint (validation, selection)."""
     gen = torch.Generator().manual_seed(int(seed))
     torch.manual_seed(int(seed))
     model.to(device).train()
@@ -193,7 +204,9 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
 
     history, record, step, visit = [], None, 0, 0
     if not bool(model.scale_ready):
-        initialise_scale(model, records.load(0, -1, device), operators, medium)
+        first = records.load(0, -1, device)
+        initialise_scale(model, first, operators, _medium(first, medium))
+        del first
         torch.cuda.empty_cache()
     t0 = time.time()
     while step < steps:
@@ -212,7 +225,7 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
                 for group in opt.param_groups:
                     group["lr"] = rate(step)
                 patches = torch.randperm(P, generator=gen)[:chunk].to(device)
-                loss = chunk_loss(model, record, operators, patches, medium)
+                loss = chunk_loss(model, record, operators, patches, _medium(record, medium))
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 gnorm = float(torch.nn.utils.clip_grad_norm_(model.parameters(), clip))
@@ -224,10 +237,14 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
                 step += 1
                 if checkpoint is not None and step % checkpoint_every == 0:
                     save(model, checkpoint, dict(meta, step=step))
+                    if on_checkpoint is not None:
+                        on_checkpoint(model, step)
             if step >= steps:
                 break
     if checkpoint is not None:
         save(model, checkpoint, dict(meta, step=step))
+        if on_checkpoint is not None and step % checkpoint_every != 0:
+            on_checkpoint(model, step)
     return history
 
 
@@ -275,9 +292,11 @@ def global_incident(model, geo, source, chunk=64):
 def evaluate(model, record, operators, medium=None, chunk=64):
     """Full-record diagnostics of S E against Yg: Eq. 20 loss over all patches, total-flux ratio (RGB) and the
     relative L2 of the moments."""
+    medium = _medium(record, medium)
     model.eval()
     loss, err2, ref2 = 0., 0., 0.
     pred_total = torch.zeros(3, dtype=torch.float64, device=record.target.device)
+    target_total = torch.zeros(3, dtype=torch.float64, device=record.target.device)
     for p0 in range(0, record.geo.P, chunk):
         patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=record.target.device)
         pred = predict_rows(model, record, operators, patches, medium)
@@ -286,7 +305,7 @@ def evaluate(model, record, operators, medium=None, chunk=64):
         err2 += float(((pred - target) ** 2).sum())
         ref2 += float((target ** 2).sum())
         pred_total += pred.sum(dim=(0, 1, 2)).to(torch.float64)
+        target_total += target.sum(dim=(0, 1, 2)).to(torch.float64)   # per chunk: no full-record float32 copy
     model.train()
     count = record.target.numel()
-    target_total = record.target.to(torch.float32).sum(dim=(0, 1, 2)).to(torch.float64)
     return dict(loss=loss / count, flux_ratio=(pred_total / target_total).tolist(), rel_l2=math.sqrt(err2 / ref2))

@@ -1,0 +1,43 @@
+{
+  "batch": "WL139 Stage 2 Phase C: training of the learned components",
+  "out": "results/coflo139/phase_c",
+  "interpreter": "external/8dna26/.venv-cu128/Scripts/python.exe",
+  "device": "local RTX 5080 (owner authorisation for WL139)",
+  "compilers": {
+    "families": ["diffuse", "rough_conductor"],
+    "scene_descriptor_sources": ["I4 AreaConfig at the baseline positions", "DielectricRoom S128"],
+    "population": {"train": 4096, "val": 256, "held_random": 256, "exclusion_half_width": 0.05, "rng_seed": 1394200},
+    "reference": {"n_wi": 64, "n_wo": 64, "seeds": {"train": 1394211, "val": 1394212, "held": 1394213}},
+    "training": {"steps": 40000, "batch": 128, "groups": 16, "lr": 0.001, "lr_end": 1e-05, "warmup": 1000, "clip": 1.0,
+                 "val_every": 2000, "selection": "lowest mean validation metric", "seeds": {"diffuse": 1394221, "rough_conductor": 1394222}},
+    "oracle": {"budgets": [10000, 30000], "reported": 30000, "seed": 1394231,
+               "convergence_record": "mean held metric at both budgets"}
+  },
+  "medium": {
+    "case": "sss", "configuration": "WL100 train row 0, lighting 0",
+    "steps": 30000, "per_address": 4096, "refresh": 200, "seed": 1394301,
+    "check": {"walk_statistics_seeds": [1394311, 1394312], "per_address": 4096}
+  },
+  "operators": {
+    "near": {"source": "WL101 ER closures (B2a)", "configuration": "WL100 train row 0, lighting 0", "per_group": 2,
+             "per_node": 4096, "representatives_seed": 3},
+    "sss": {"source": "WL101 ER closures (B2a)", "configuration": "WL100 train row 0, lighting 0", "per_group": 2,
+            "per_node": 4096, "representatives_seed": 3},
+    "area": {"source": "Phase C family compilers at the scene descriptors (B2d)", "configuration": "I4 baseline",
+             "per_node": 4096, "seed": 100}
+  },
+  "generators": {
+    "cases": {
+      "near": {"depth": 6, "train": "WL100 train split, 4 lightings per geometry", "val": "WL100 val rows 0 and 1, lighting 0", "seed": 1394401},
+      "sss": {"depth": 6, "train": "WL100 train split, 4 lightings per geometry", "val": "WL100 val rows 0 and 1, lighting 0", "seed": 1394402,
+              "medium": "Phase C medium kernel, operator built per configuration"},
+      "area": {"depth": 16, "train": "area_configs('train'): 64 spheres x 4 lights", "val": "area_configs('val') rows 0 and 1", "seed": 1394403}
+    },
+    "steps": 20000, "steps_per_record": 32, "chunk": 48, "lr": 0.001, "lr_final": 1e-05, "warmup": 500, "clip": 10.0,
+    "targets": {"launches": 32, "packets": 4194304, "record_seed": 1394000, "relation_rays": 4096},
+    "validation": {"launches": 128, "packets": 4194304, "record_seed": 1399000, "every": 2000,
+                   "selection": "lowest mean Eq. 20 validation loss over the two validation records"},
+    "scale_only_arm": "untrained weights with the output scale initialised on the first training record, saved before training",
+    "outputs": ["<case>_generator.pt (selected)", "<case>_generator_final.pt", "<case>_generator_scale_only.pt", "<case>_history.json"]
+  }
+}
