@@ -379,3 +379,109 @@ Operators compiled from the scenes' physical responses (2 representative points 
 | near:0 | 0.081, 0.011, 0.992, INADEQUATE | 0.014, 0.019, 0.998, PRECISION_LIMITED |
 
 On near, q depends on the point light's direct incidence, which is sharp in direction at each position. Passing it through the (7, 7) incident lattice blurs its mirror reflection. The camera computes n = 2 physically, so q enters only as the coupling input, and the Single-flight state built from it agrees within precision.
+
+## Stage 2 Phase B2b formulation decisions: Global generator (2026-12-20)
+
+These choices are made against the brief's required level, as the owner directed for B2.
+
+1. **The generator learns only the part of G that is not already constructed.**
+   - Decision 3 defines G = S_θ[Ê] ≈ b_2 + … + b_{D−2}.
+   - The Single-flight path already builds the exact first incident state E⁽¹⁾ = C q, and S_θ E⁽¹⁾ = b_2 is the Single-flight state itself.
+   - G is therefore built as G = S_θ[E⁽¹⁾ + Ê]. Ê approximates C(b_2 + … + b_{D−3}), and S_θ Ê is trained against Yg = b_3 + … + b_{D−2}.
+   - The Global outgoing contribution S C G then splits into:
+     - b_3, from explicit composition of the learned responses;
+     - S C S Ê, the learned Global contribution, covering b_4 … b_{D−1}.
+   - Grounds:
+     - Regenerating E⁽¹⁾ through the latent would replace an exact state, which already holds the sharp structure the brief asks for in I2, with a lower-resolution approximation.
+     - The cost is unchanged: E⁽¹⁾ is already built, and S and C are applied the same number of times.
+   - Consequences:
+     - The Global tail is empty for D = 3 (I1; manuscript: "D = 3이면 Global 항은 비어있다").
+     - Ê is empty for D = 4.
+     - It is non-empty for I2 and I3 (D = 6: b_4, b_5) and for I4 (D = 16: b_4 … b_15).
+   - The camera reads Single-flight, explicit b_3 and the learned Global contribution as separate H buffers, so the learned higher-order contribution stays separately measurable (brief D; stop condition on physical fallback).
+2. **Factor structure (manuscript Eqs. 12–15 and 21–22, functional form).**
+   - The tokens, relations and layers are as in the manuscript and the prior scalar ECRO recipe:
+     - patch position, normal, tangent, log area, response features and open-space fraction;
+     - Eq. 21 form factors from cosine-distributed state rays;
+     - three rounds of Eq. 22 with a 128-wide token.
+   - Global latent: rank 24 per channel over 16 sender / receiver channels.
+   - The encoder c reads five flux moments per incident bin: total, and the first spatial and angular moments.
+   - The decoder writes the (7, 7) incident lattice through 16 shared non-negative node modes. Each mode is a distribution over the 2,401 nodes, with per-(patch, bin) coefficients a_(p, b) z_p.
+   - All factors are softplus, so Ê is linear in s, zero for a zero source and non-negative for a non-negative source.
+   - A single learned output scale is initialised from the first training record's total flux. Without it, the product of five softplus factors starts 10¹⁶ away from the target scale (development observation).
+   - The patch area of Eq. 14 is not applied separately: s is a flux state, so the sender latent already carries the patch area.
+3. **The generator's material input is computed from S_θ, not from a material descriptor.**
+   - For each patch: per incident zenith ring, the operator's RGB albedo (times the group's RGB scale at the patch centre) and its output-bin concentration.
+   - The generator therefore depends on materials only through their learned intrinsic responses.
+4. **Training scope.**
+   - One generator per fixture case, trained on configurations disjoint from every evaluated configuration and frozen across the evaluated edits.
+   - I2 and I3: the original WL100 train split of the case (128 geometries × 4 lightings). The WL101 tour states are the WL100 test rows.
+   - I4: the configuration set is fixed when the area material families exist.
+   - The geometry frame used for the position features is fixed per case from its first training configuration.
+5. **Loss.**
+   - Eq. 20 on S_θ Ê against Yg, on random chunks of receiver patches.
+   - Normaliser: the target's mean over the patch's bins and nodes, plus 5 % of the field mean (prior scalar ECRO recipe).
+   - Optimiser: Adam with warm-up, cosine decay from 10⁻³ to 10⁻⁵ and gradient clip 10 (prior recipe).
+   - The component terms of Eq. 16 on the read state are evaluated, not trained. S C is linear and fixed, so a match of G implies a match of Yh up to S C. Training through the sampled coupling would put the coupling's Monte Carlo noise into every gradient.
+6. **Targets are generated online.**
+   - Each visit to a training configuration builds its record with fresh light-tracing seeds: relations, spatial weights, source moments and the Yg target (32 launches × 4,194,304 packets, about 6 s on the 5080). Nothing is stored, and every visit sees an independent unbiased target estimate.
+   - Grounds:
+     - A stored float16 target is 1.55 GB per near configuration.
+     - Per-node target noise is larger than the signal at small budgets: two independent 4-launch estimates differ by relative L2 1.15, while their per-address totals differ by 0.07. A fixed set of stored targets would carry its noise into the fit.
+
+## Stage 2 Phase B2b: Global generator and training infrastructure (2026-12-20)
+
+### Added
+
+- `coflo/transport/relations.py`: Eq. 21 form factors from cosine-distributed state rays, and the open-space fraction.
+- `coflo/transport/generator.py`:
+  - `GlobalGenerator`: tokens, Eq. 22 layers, the softplus factors c, Q, P, a, the shared node modes and the output scale (886,977 parameters).
+  - `PatchGeometry`: the source-independent inputs.
+  - `response_features`: generic descriptors of a compiled operator.
+- `coflo/transport/operator.py`: `response_rows`, a differentiable S on a chunk of patches (the same operator as `apply_response`).
+- `coflo/transport/compose.py`: the scene-level response.
+  - `coflo_response` builds Single-flight, the learned Global contribution and explicit b_3. It hands each state to the caller as soon as it exists, so at most two outgoing states stay resident.
+  - `explicit_orders` is the diagnostic arm.
+- `coflo/training/global_training.py`:
+  - training records and the online record source;
+  - the Eq. 20 chunk loss;
+  - the training loop, checkpoints and full-record evaluation;
+  - `global_incident`, the production application of the generator.
+- `coflo/training/targets.py`: the target kinds Yg and b<k>, and tracing stops at the deepest requested order.
+- `coflo/rendering/transport_camera.py`: `trace()` runs the camera-side pass once and keeps the x2 query records; `read()` evaluates any state against them. States are read one at a time without repeating camera-side work. This is also the mechanism for reading a replaced state under an unchanged camera.
+- `coflo/transport/field.py`: `FunctionalField.draw` samples the same distribution as `sample()` in two levels (cell, then node in the cell) with bounded memory. Coupling uses it.
+  - `sample()` built a per-node table of the whole state on every launch, about 5 GB transient for a near state. That pushed the 5080 past its 16 GB into shared memory, where one response application took 29 s instead of 0.4 s.
+  - `sample()` is unchanged; the frozen Phase A harness uses it.
+- `experiments/coflo139/scenes_b.py`: `wl100_configs` and `TourConfig`, which build a WL101 case at a WL100 configuration exactly as the tour fixture builds a tour state.
+- `tests/test_coflo_transport_b2.py`:
+  - closed-box relations: rows sum to 1, open fraction 0;
+  - the generator is linear, non-negative and zero for a zero source;
+  - the two-level draw reproduces the state.
+  - These tests and the earlier ones pass (16 tests).
+
+### Development check (seed 11 training, seeds 139000 / 139500 camera; not evidence)
+
+Near (I2) only. The operators are the WL101 ER closures compiled as in B2a (7 groups). Training ran online on the WL100 train split: 600 steps, 32 steps per visit, 32 launches × 4,194,304 packets per visit target. This is a mechanism check, not a training run.
+
+- Full-record diagnostics on two WL100 validation configurations against 128-launch targets: relative L2 of the moments 0.44 on both; flux ratio (R, G, B) 0.99 / 0.98 / 1.11 and 1.04 / 1.02 / 1.18.
+  - These numbers include the target's own node noise. Two independent 4-launch targets differ by 1.15 at node level and by 0.07 at address level.
+- Camera comparison on WL100 validation row 0. Both sides are read through the same traced camera samples (256², 32 spp per half, 16 launches per state), on pixels with non-zero physical H:
+
+| CoFLO state | Physical state | eps | SE | energy | verdict |
+|---|---|---|---|---|---|
+| Single-flight S C S s | b_2 | 0.055 | 0.024 | 1.007 | PRECISION_LIMITED |
+| explicit S C (Single-flight) | b_3 | 0.066 | 0.028 | 1.015 | PRECISION_LIMITED |
+| learned S C S Ê | b_4 + b_5 | 0.070 | 0.026 | 0.999 | PRECISION_LIMITED |
+| sum (H) | b_2 + … + b_5 | 0.000 | 0.014 | 1.008 | – |
+
+- b_4 + b_5 is 23.5 % of H at this configuration.
+- Cost per state set at 16 launches on the 5080:
+  - source 1.9 s;
+  - each coupling plus response 3.4 to 4.4 s;
+  - each response 0.4 s;
+  - generator 0.35 s;
+  - CoFLO response 16 to 18 s in total.
+  - Peak device memory is 13.0 GB, including the physical probes of the check.
+- Two defects were found and fixed during the check:
+  - The untrained factor product was 10¹⁶ off scale (fixed by the output scale).
+  - The per-node sampling table overflowed device memory (fixed by `draw`). Coupling fell from 14 s to 3.4 s per 16 launches.

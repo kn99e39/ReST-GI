@@ -100,6 +100,58 @@ class FunctionalField:
 
         return _draw(mass, count, generator, locate, self.values, self.carrier.NB, hat=True)
 
+    def draw(self, count, generator, cell_chunk=4096):
+        """The distribution of sample() (node probability proportional to its clamped RGB-summed moment) drawn in two
+        levels, cell then node within the cell, so no per-node table of the whole state is built. Memory is bounded by
+        the chunks; the random stream differs from sample()."""
+        values, per, nb = self.values, self.lattice.per, self.carrier.NB
+        device = values.device
+        cells = values.shape[0] // per
+        v = values.view(cells, per, 3)
+        cell_mass = torch.empty(cells, dtype=torch.float64, device=device)
+        for c0 in range(0, cells, cell_chunk):
+            cell_mass[c0:c0 + cell_chunk] = v[c0:c0 + cell_chunk].sum(2).clamp_min(0).sum(1).to(torch.float64)
+        total = cell_mass.sum()
+        if count == 0 or float(total) <= 0:
+            empty = torch.empty(0, dtype=torch.long, device=device)
+            return empty, empty, torch.empty((0, 4), dtype=torch.float64, device=device), values.new_empty((0, 3))
+        cdf = torch.cumsum(cell_mass, 0)
+        cdf = cdf / cdf[-1]
+        u = torch.rand(count, generator=generator, dtype=torch.float64, device=device)
+        cell = torch.searchsorted(cdf, u).clamp(max=cells - 1)
+        cell = torch.where(cell_mass[cell] > 0, cell, torch.searchsorted(cdf, cdf.new_full((1,), 1.)).clamp(max=cells - 1))
+        node = torch.empty(count, dtype=torch.long, device=device)
+        flux = torch.empty(count, 3, dtype=torch.float64, device=device)
+        order = torch.argsort(cell)
+        uniq, counts = torch.unique_consecutive(cell[order], return_counts=True)
+        ends = torch.cumsum(counts, 0)
+        for u0 in range(0, len(uniq), cell_chunk):
+            uc, cc = uniq[u0:u0 + cell_chunk], counts[u0:u0 + cell_chunk]
+            d1 = int(ends[u0 + len(uc) - 1])
+            d0 = d1 - int(cc.sum())
+            local = v[uc]                                                          # [m, per, 3]
+            mass = local.sum(2).clamp_min(0).to(torch.float64)                     # [m, per]
+            c = torch.cumsum(mass, 1)
+            m = len(uc)
+            rows = torch.arange(m, device=device)
+            flat = (c / c[:, -1:] + rows[:, None]).reshape(-1)                     # rows stacked into one sorted table
+            row = torch.repeat_interleave(rows, cc)
+            r = torch.rand(len(row), generator=generator, dtype=torch.float64, device=device) + row
+            k = torch.searchsorted(flat, r).clamp(max=m * per - 1) - row * per
+            k = k.clamp(0, per - 1)
+            k = torch.where(mass[row, k] > 0, k, mass.argmax(1)[row])
+            sel = order[d0:d1]
+            node[sel] = k
+            flux[sel] = local[row, k].to(torch.float64) / mass[row, k][:, None] * (float(total) / count)
+        lattice = self.lattice
+        draws = torch.rand((count, 8), generator=generator, dtype=torch.float64, device=device)
+        index, coordinates = node, []
+        for axis, (size, stride) in enumerate(zip(lattice.sizes, lattice.stride, strict=True)):
+            n = index // stride
+            index = index % stride
+            coordinates.append(_sample_hat(size, n, draws[:, 2 * axis], draws[:, 2 * axis + 1]))
+        return cell // nb, cell % nb, torch.stack(coordinates, -1), flux.to(values.dtype)
+
 
 def _draw(mass, count, generator, locate, values, nb, hat=False):
     device = values.device

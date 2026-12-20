@@ -9,6 +9,8 @@ x1 (throughput W1 = f cos / pdf):
   H     W1 B(x2, -w_i): the remaining outgoing state queried at x2                          (n >= 3)
 
 The state B is any field with radiance(patch, bin, q); several named fields can be read in one pass (H_<name>).
+trace() runs the camera-side computation once and keeps the x2 query records; read() then evaluates any state
+against them, so states can be read one at a time (or replaced) without repeating the camera-side work.
 Camera-side computation is physical: visibility, the response sampled at x1, and next-event estimates at x1 and
 x2. Higher orders come only from the queried state.
 
@@ -54,6 +56,33 @@ class TransportCamera:
             out[sl] = field.radiance(patch, bins, q).to(torch.float64) * weight[sl]
         return out
 
+    def trace(self):
+        """Camera-side pass without any state: EMIT, L1, L2 and medium_first buffers, plus the x2 query records
+        (surface, point, direction toward x1, W1, pixel) that read() evaluates against any state. A state can then be
+        read, or replaced, without repeating the camera-side computation."""
+        a, n = self.a, self.res * self.res
+        out = {k: torch.zeros(n, 3, dtype=torch.float64, device="cuda") for k in ("EMIT", "L1", "L2", "medium_first")}
+        records = []
+        done = 0
+        while done < self.spp:
+            b = min(self.batch, self.spp - done)
+            a.reseed(self.seed * 100003 + done + 13)
+            ray, pixel = a.rays(self.seed * 7919 + done, b)
+            gen = rng(dr.width(pixel), self.seed * 104729 + done + 1)
+            self._batch(ray, pixel, gen, {}, None, out, records)
+            done += b
+        cat = lambda i: torch.cat([r[i] for r in records]) if records else None
+        samples = dict(surface=cat(0), point=cat(1), direction=cat(2), weight=cat(3), pixel=cat(4), on_medium=cat(5))
+        return {k: v / self.spp for k, v in out.items()}, samples
+
+    def read(self, samples, field):
+        """H buffer of one state from traced x2 records: [res * res, 3] sample means."""
+        out = torch.zeros(self.res * self.res, 3, dtype=torch.float64, device="cuda")
+        if samples["surface"] is not None and len(samples["surface"]):
+            out.index_add_(0, samples["pixel"], self._query(field, samples["surface"], samples["point"],
+                                                            samples["direction"], samples["weight"]))
+        return out / self.spp
+
     def render(self, fields=None, medium_q=None):
         """Returns {buffer: [res * res, 3] float64 sample means}; buffers EMIT, L1, L2, H_<name> and the mask
         medium_first (fraction of samples whose first hit is the medium boundary)."""
@@ -71,7 +100,7 @@ class TransportCamera:
             done += b
         return {k: v / self.spp for k, v in out.items()}
 
-    def _batch(self, ray, pixel, gen, fields, medium_q, out):
+    def _batch(self, ray, pixel, gen, fields, medium_q, out, records=None):
         a = self.a
         si = a.scene.ray_intersect(ray)
         em = si.emitter(a.scene, si.is_valid())
@@ -114,6 +143,8 @@ class TransportCamera:
                                                      dr.eq(index2, self.medium if self.medium is not None else 1 << 30))
         surface2, point2, dir2 = index_torch(idx2), to_torch3(p2), to_torch3(d2)
         weight, pix = to_torch_rgb(ww), index_torch(px)
+        if records is not None:
+            records.append((surface2, point2, dir2, weight, pix, on_medium.torch().bool()))
         for name, field in fields.items():
             out[f"H_{name}"].index_add_(0, pix, self._query(field, surface2, point2, dir2, weight))
         if medium_q is not None and self.medium is not None:

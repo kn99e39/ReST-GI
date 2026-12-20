@@ -31,7 +31,7 @@ def encode(field, carrier, surface, point, direction, flux):
 
 def decode(field, carrier, count, generator):
     """Draw packets: (spec index, point, direction away from the surface, flux), or None for an empty state."""
-    patch, bins, q, flux = field.sample(count, generator)
+    patch, bins, q, flux = (field.draw if hasattr(field, "draw") else field.sample)(count, generator)
     if len(patch) == 0:
         return None
     p, _, w = carrier.rays(patch, bins, q)

@@ -173,3 +173,29 @@ def apply_response(incident, operators, spatial, out=None, chunk_patches=64):
                 y = y.view(len(pp), s_out * s_out, NB, a_out * a_out).permute(0, 2, 1, 3)
                 outv[pp, ..., c] += y.to(outv.dtype)
     return out
+
+
+def response_rows(x, patches, operators, spatial):
+    """Differentiable S on a chunk of patches: x [n, NB, s_in^2, a_in^2, 3] (incident moments of `patches`) ->
+    [n, NB, s_out^2, a_out^2, 3]. Same operator as apply_response."""
+    n, NB, si, ai, _ = x.shape
+    any_K = next(iter(operators.values()))
+    ao = any_K.shape[1] // NB
+    so = spatial.s_out * spatial.s_out
+    P = int(patches.max()) + 1 if len(patches) else 0
+    y = x.new_zeros(n, so, NB * ao, 3)
+    xt = x.permute(0, 2, 1, 3, 4).reshape(n, si, NB * ai, 3)
+    for g, (gp, W) in spatial.groups.items():
+        if g < 0:
+            continue
+        row = torch.full((max(P, int(gp.max()) + 1),), -1, dtype=torch.long, device=x.device)
+        row[gp] = torch.arange(len(gp), device=x.device)
+        r = row[patches]
+        sel = torch.nonzero(r >= 0)[:, 0]
+        if len(sel) == 0:
+            continue
+        Wc, K = W[r[sel]], operators[g]
+        for c in range(3):
+            t = torch.matmul(xt[sel, :, :, c], K[c].T)                                   # [m, si, NB * ao]
+            y[sel, :, :, c] = y[sel, :, :, c] + torch.matmul(Wc[:, c], t)
+    return y.view(n, so, NB, ao, 3).permute(0, 2, 1, 3, 4)
