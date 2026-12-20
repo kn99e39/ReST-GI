@@ -1,0 +1,82 @@
+"""Emission: light-side packet emission and camera-side direct-light sampling (next-event estimation).
+
+Point and spot lights carry radiant intensity rgb [W/sr] inside their cone (cos_cutoff, clamped to -1 for
+isotropic lights); finite-area emitters are the Mitsuba scene's area emitters. Both kinds are sampled through
+the same interfaces, so the transport above them does not depend on the source type.
+"""
+
+import math
+
+import drjit as dr
+import mitsuba as mi
+import numpy as np
+
+RAY_EPSILON = 1e-4
+
+
+class Packets:
+    """World-space flux packets in transit: origin, unit travel direction, RGB flux [W]."""
+
+    def __init__(self, origin, direction, flux):
+        self.origin, self.direction, self.flux = origin, direction, flux
+
+
+def _cutoff(spot):
+    return max(float(spot["cos_cutoff"]), -1.)
+
+
+def emit(adapter, count, gen):
+    """Sample emitted packets (total launched flux = emitted power, split over count packets)."""
+    spots = adapter.spots
+    has_scene = len(adapter.scene.emitters()) > 0
+    if spots and has_scene:
+        raise NotImplementedError("Mixed spot and scene emitters are not used by the qualified scenes")
+    if has_scene:
+        ray, weight, _ = adapter.scene.sample_emitter_ray(0., gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32()),
+                                                       mi.Point2f(gen.next_float32(), gen.next_float32()), mi.Bool(True))
+        return Packets(ray.o, ray.d, mi.Color3f(weight) / count)
+    n = len(spots)
+    pick = mi.UInt32(dr.minimum(gen.next_float32() * n, n - 1))
+    uv = mi.Point2f(gen.next_float32(), gen.next_float32())
+    origin, direction, flux = mi.Point3f(0), mi.Vector3f(0, 0, 1), mi.Color3f(0)
+    for j, s in enumerate(spots):
+        on = dr.eq(pick, j)
+        cc = _cutoff(s)
+        local = mi.warp.square_to_uniform_cone(uv, cc)
+        world = mi.Frame3f(mi.Vector3f(*map(float, s["axis"]))).to_world(local)
+        power = np.asarray(s["rgb"], np.float64) * 2 * math.pi * (1 - cc) * n / count
+        origin = dr.select(on, mi.Point3f(*map(float, s["pos"])), origin)
+        direction = dr.select(on, world, direction)
+        flux = dr.select(on, mi.Color3f(*map(float, power)), flux)
+    return Packets(origin, direction, flux)
+
+
+def direct_light(adapter, si, gen, active):
+    """Next-event estimate of the radiance arriving at si from the sources, visibility included.
+
+    Returns (world direction toward the source, value, active), where value multiplies f(w_cam, w_light) cos to give
+    the direct scattered radiance: emitted radiance / solid-angle pdf for area emitters, I / d^2 times the light
+    count for point lights (one light picked uniformly).
+    """
+    spots = adapter.spots
+    if spots:
+        n = len(spots)
+        pick = mi.UInt32(dr.minimum(gen.next_float32() * n, n - 1))
+        w, dist, value, on = mi.Vector3f(0, 0, 1), mi.Float(0), mi.Color3f(0), mi.Bool(False)
+        for j, s in enumerate(spots):
+            v = mi.Point3f(*map(float, s["pos"])) - si.p
+            d = dr.maximum(dr.norm(v), RAY_EPSILON)
+            wj = v / d
+            sel = dr.eq(pick, j)
+            inside = dr.dot(-wj, mi.Vector3f(*map(float, s["axis"]))) > _cutoff(s)
+            w, dist = dr.select(sel, wj, w), dr.select(sel, d, dist)
+            value = dr.select(sel, mi.Color3f(*map(float, s["rgb"])) * (n / (d * d)), value)
+            on |= sel & inside
+        active = active & on
+        ray = mi.Ray3f(si.p + si.n * RAY_EPSILON * dr.sign(dr.dot(si.n, w)), w)
+        ray.maxt = dist * (1 - 1e-4)
+        active &= ~adapter.scene.ray_test(ray, active)
+        return w, dr.select(active, value, 0.), active
+    ds, value = adapter.scene.sample_emitter_direction(si, mi.Point2f(gen.next_float32(), gen.next_float32()), True, active)
+    active = active & (ds.pdf > 0)
+    return ds.d, dr.select(active, mi.Color3f(value), 0.), active

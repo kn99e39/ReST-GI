@@ -288,3 +288,36 @@ The Phase A mechanisms that the framework itself needs move from `experiments/co
 - Optimiser and checkpoint format.
 
 Phase C runs the training. Phase D runs the frozen confirmatory protocols on I1–I6.
+
+## Stage 2 Phase B1: canonical physical transport machinery (2026-12-20)
+
+### Added to the package
+
+- `coflo/scene.py`: the scene adapter contract. Experiments implement it; the framework never builds scenes.
+- `coflo/physical/`: physical light transport, ported unchanged from the Phase A harness, which stays frozen.
+  - `interop`: Dr.Jit / torch exchange, compaction in torch, PCG32 streams.
+  - `emission`: packet emission and camera-side next-event estimation for point / spot lights and finite-area emitters.
+  - `tracing`: intersection, the physical response, the homogeneous medium walk and light tracing. The physical response and the medium walk are reference-side only.
+- `coflo/transport/coupling.py`: state encode / decode, the source projection s_t, and sampled free-space coupling C(G).
+- `coflo/rendering/transport_camera.py`: the Eq. 18 camera with EMIT, L1, L2 and H_<field> buffers.
+  - First hits on a medium boundary are not read; their camera-side response is the medium kernel, which comes with B2. They are reported in `medium_first`.
+  - At x2 on the medium boundary, L2 reads an optional first-response state of the medium.
+- `coflo/training/targets.py`: light-side probes for s, q, Y2 and Yh.
+- `tests/test_coflo_transport_b1.py`: emitted power in the source state, flux conservation of coupling in a closed box, and the camera direct term against its closed form. These tests and the surface tests pass (6 tests).
+
+No package module imports `experiments/`.
+
+### Development check (seeds 139000 / 139500; not evidence)
+
+The new camera reading physical Y2 + Yh B-F2 targets, at Phase A scale (32 launches × 4,194,304 packets, 64 spp per half, 256²), compared with the Phase A R0 halves on the surface ROI (eps, SE, energy, verdict):
+
+| Fixture | n1 (L1) | n2 (L2) | n ≥ 3 (H) |
+|---|---|---|---|
+| coat iid_1 (8 launches, 32 spp) | 0.000, 0.000, 1.000, ADEQUATE | 0.025, 0.013, 1.001, ADEQUATE | 0.000, 0.006, 0.999, ADEQUATE |
+| area:baseline | 0.021, 0.011, 1.004, NOT_EVALUABLE | 0.055, 0.031, 1.004, PRECISION_LIMITED | 0.025, 0.005, 1.000, ADEQUATE |
+| near:0 | 0.001, 0.000, 1.000, ADEQUATE | 0.000, 0.034, 1.115, PRECISION_LIMITED | 0.029, 0.016, 0.999, PRECISION_LIMITED |
+| sss:0 | 0.000, 0.000, 1.000, ADEQUATE | 0.046, 0.002, 0.961, ADEQUATE | 0.004, 0.001, 0.999, ADEQUATE |
+
+- The near n2 energy of 1.115 is within the heavy-tail spread of the reference seen in Phase A development.
+- The sss n2 deficit of 4 % is the medium first-response term at x2, which this check did not supply.
+- One defect was found and fixed during the check: one field serving two target kinds was divided by the launch count twice.
