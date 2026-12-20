@@ -589,3 +589,81 @@ The kernel was trained on the sss WL100 train configuration 0 (15,000 steps, see
   - the missing optimiser step;
   - the missing small material group;
   - the loss forms described in decision 3. The intermediate kernels (flat at the initial albedo; tail 10 to 100 times low; mass moved to the opposite side) are development states, not results.
+
+## Stage 2 Phase B2d formulation decisions: material families (2026-12-20)
+
+These choices are made against the brief's required level (E: material descriptor → learned intrinsic response, held descriptors; I4), as the owner directed for B2.
+
+1. **One closure form for every surface family.**
+   - The learned intrinsic response of a surface material is an ER closure: Lambert plus seven anisotropic GGX lobes, and for coated materials a refracted inner group with attenuation knots (WL80C–WL83 equations).
+   - The closure is passive and reciprocal by construction, and is compiled to the lattice operator S_θ by sampling it (B2a).
+   - Families differ only in descriptor layout and compiler network. The arm is C0 for single-layer families and ER for coated ones.
+   - Changing a material changes the closure and nothing in the scene-level transport (brief E).
+   - The WL101 ER materials (I2, I3) are such closures already (B2 decision 4). I1 uses the frozen WL83 ER compiler's held predictions (B2a).
+2. **Family compilers (new: I4).**
+   - `diffuse`: descriptor (r, g, b) reflectance, trained over [0.02, 0.98]³; reference Mitsuba diffuse.
+   - `rough_conductor`: descriptor (α, r, g, b), isotropic GGX roughness log-uniform in [0.01, 0.6] and specular reflectance in [0.05, 1]³, no Fresnel. This is the conductor of the WL138 floor (`material: none`); reference Mitsuba roughconductor.
+   - Recipe as WL83: MLP descriptor → 256 × 3 SiLU → 64 raw, decoded with the passivity-certified decode.
+     - The loss is the WL82 per-incidence directional metric (normalised L1 of f cos plus the albedo error) at importance-sampled outgoing directions. The compiler learns the response and never regresses onto physical parameters.
+     - Adam with cosine 10⁻³ → 10⁻⁵, warm-up 1,000, clip 1.0, 128 descriptors × 16 incidences per step, selection on validation.
+   - Reference data are exact Mitsuba evaluations (reference-side):
+     - 64 incidences cos-uniform in [cos 88°, 1] per descriptor;
+     - 64 outgoing directions per incidence, half drawn by the BSDF's sampling and half cosine-distributed, weighted by the balance-heuristic mixture density.
+3. **Held descriptors.**
+   - Every population excludes a box of half-width 0.05 in normalised descriptor space around each scene descriptor, so the scene materials are held.
+   - The held set is the scene descriptors plus independent random descriptors.
+   - Control: per-descriptor direct closure fits with the same objective (no conditioning). These separate the closure's capacity from descriptor conditioning, as in WL138B.
+4. **Parameter recovery is declared, not counted.**
+   - For the diffuse and the no-Fresnel GGX conductor families, the physical response is fixed by three or four parameters, and the closure contains the same lobe forms. The compiler's agreement there is close to recovering the physical parameters. Development example: the floor descriptor compiles to lobes with α ≈ 0.024–0.030 and lobe weights summing to 0.82; reflectance 0.7 compiles to λ_0 = 0.701 plus 0.019 in residual lobes.
+   - Following the brief, this agreement is not counted as learned-transport evidence. The learned transport of I4 is the Global generator (D = 16: b_4 … b_15), tested against its scale-only arm (correction above), and the composition through the learned responses.
+5. **Textures.**
+   - A bitmap reflectance gives its mean as the group descriptor. The group operator is compiled from the closure at that descriptor and divided by it, and the per-point RGB scale restores the texel albedo (B2 decision 5).
+   - This assumes the diffuse family's learned response is proportional to reflectance. That holds exactly for the physical family and approximately for the learned closure (residual lobes, above). Phase D reports the textured group separately.
+6. **I4 configurations.**
+   - The Global generator for I4 trains on rigid configurations of the evaluated scene: 64 sphere centres × 4 light positions.
+     - The sphere stays at the evaluated height, with x in [−1, 1] and z in [−1, 0.6].
+     - The light keeps its evaluated height and orientation, with x in [−1, 1] and z in [−1, 0].
+     - Every position is at least 0.15 from the evaluated views' positions.
+   - Validation: 4 × 2 further configurations.
+   - `AreaConfig` builds a configuration exactly as the fixture builds its views. At the baseline positions its render is bit-identical to the fixture's.
+
+## Stage 2 Phase B2d: material families (2026-12-20)
+
+### Added
+
+- `coflo/materials/closure.py`: the ER closure in torch.
+  - Contents: decode, evaluation, the compiled 69-float state and the WL82 metric, ported from WL80C–WL83.
+  - Equivalence checks on 65,536 random pairs:
+    - decode and evaluation are identical to the WL82/WL83 torch code (maximum difference 0);
+    - the compiled state is bit-identical to the WL83 one;
+    - the Dr.Jit runtime `coflo.materials.er` agrees with the torch evaluation to a relative 7 × 10⁻⁷.
+- `coflo/materials/families.py`: the `diffuse` and `rough_conductor` families.
+- `coflo/materials/compiler.py`: reference data, `Compiler`, `train`, `evaluate`, `oracle_fit`, `save` / `load`.
+- `experiments/coflo139/scenes_b.py`:
+  - `material_descriptors`: a scene's surface BSDFs read as family descriptors; unsupported types raise.
+  - `learned_operators`: group operators compiled from the learned compilers.
+  - `AreaConfig`, `area_configs`: the I4 configurations.
+- `tests/test_coflo_materials_b2d.py`:
+  - torch closure against the runtime, with the passivity certificate;
+  - the reference weights integrate the response (diffuse albedo within 2 %; conductor albedo below its reflectance);
+  - compiler training reduces the metric.
+  - All 24 package tests pass.
+
+### Development check (not evidence)
+
+Small populations: 1,024 training descriptors, 64 validation and 64 held descriptors plus the scene descriptors, 4,000 steps, seed 5. Oracle fits: 3,000 steps.
+
+| Family | held scene descriptors, metric | other held, mean / median / max | oracle on the same held sets |
+|---|---|---|---|
+| rough_conductor | 0.0024 (floor) | 0.014 / 0.009 / 0.078 | 0.0073 (floor), mean 0.016 |
+| diffuse | 0.0037, 0.0066, 0.0045, 0.0028, 0.0058 | 0.0054 / 0.0032 / 0.039 | 0.0045–0.0077, mean 0.0074 |
+
+- The oracle fits are worse than the compiler at this budget, so 3,000 direct-fit steps under-fit. The Phase C oracle budget is set so that the oracle converges.
+- I4 baseline with the learned operators (one representative per group, 4,096 samples per incident node). Camera H buffer against physical light tracing (32 launches × 4,194,304 packets, 64 spp per half, 256², seeds 139000 / 139500):
+
+| Comparison | learned operators | B2a physical-response operators |
+|---|---|---|
+| q = S s against b_1 | eps 0.040, SE 0.003, energy 1.001, ADEQUATE | eps 0.020, SE 0.003, energy 0.999, ADEQUATE |
+| Single-flight S C S s against b_2 | eps 0.030, SE 0.003, energy 1.009, ADEQUATE | eps 0.027, SE 0.004, energy 1.008, ADEQUATE |
+
+- Group albedo, learned against physical-response operators: floor 0.814 / 0.814. Diffuse groups (unit operators) 0.999–1.003 against 1.000.

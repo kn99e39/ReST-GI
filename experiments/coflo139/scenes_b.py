@@ -85,6 +85,60 @@ def representatives(carrier, group_scale, per_group=2, seed=0, search=64):
     return reps
 
 
+# ---------------------------------------------------------------------------------------------- material descriptors
+def material_descriptors(fx):
+    """{group: (family name, descriptor)} for fixtures whose groups are their surfaces (I4): each surface's Mitsuba BSDF
+    read as a family descriptor. A bitmap reflectance gives its mean as the group descriptor; its texels are the
+    per-point RGB scale of group_scale. Unsupported BSDF types raise."""
+    import numpy as np
+    out = {}
+    for g, spec in enumerate(fx.specs):
+        shape = next(sh for sh in fx.scene.shapes() if sh.id() == spec.shape_id)
+        bsdf = shape.bsdf()
+        params = mi.traverse(bsdf)
+        keys = set(params.keys())
+        text = str(bsdf)
+        if text.startswith("SmoothDiffuse"):
+            if "reflectance.value" in keys:
+                d = np.asarray(params["reflectance.value"], np.float64).reshape(3)
+            else:
+                d = np.asarray(params["reflectance.data"], np.float64).reshape(-1, 3).mean(0)
+            out[g] = ("diffuse", d.tolist())
+        elif text.startswith("RoughConductor") and "alpha.value" in keys:
+            eta, k = float(np.asarray(params["eta.value"]).ravel()[0]), float(np.asarray(params["k.value"]).ravel()[0])
+            if eta != 0.0 or k != 1.0:
+                raise ValueError(f"surface {spec.shape_id}: conductor with Fresnel (eta {eta}, k {k}) is not in the family")
+            a = float(np.asarray(params["alpha.value"]).ravel()[0])
+            out[g] = ("rough_conductor", [a] + np.asarray(params["specular_reflectance.value"], np.float64).reshape(3).tolist())
+        else:
+            raise ValueError(f"surface {spec.shape_id}: no material family for {text.splitlines()[0]}")
+    return out
+
+
+def learned_operators(fx, carrier, group_scale, compilers, per_node, seed=0):
+    """Group operators compiled from the learned family compilers: {group: K}, and the compiled states used.
+    compilers: {family name: (Compiler, Family)}. The closure is uniform over a group; diffuse groups compile at the
+    group descriptor and are divided by it (unit operator), so the per-point RGB scale restores the texel albedo."""
+    import numpy as np
+    from coflo.materials.er import ERResponse
+    from coflo.physical.response_sampling import point_response
+    from coflo.transport.operator import AngularCompiler
+    reps = representatives(carrier, group_scale, per_group=1, seed=3)
+    comp = AngularCompiler(carrier.nz, carrier.nphi, 7, 11)
+    ops, states = {}, {}
+    for g, (fam_name, d) in material_descriptors(fx).items():
+        if g not in reps:
+            continue
+        compiler, fam = compilers[fam_name]
+        st = compiler.states(fam, np.asarray([d]))
+        states[g] = (fam_name, d, st[0].tolist())
+        bind = (lambda st_: (lambda si, active: ERResponse(st_, arm=fam.arm)))(st[0])
+        scale = list(d) if fam_name == "diffuse" else [1.0, 1.0, 1.0]
+        p, q, _ = reps[g][0]
+        ops[g] = comp.compile([point_response(fx, carrier, p, q, scale, bind=bind, seed=17 + g)], per_node, seed=seed + 7 * g)
+    return ops, states
+
+
 # ---------------------------------------------------------------------------------------------- training configurations
 WL100_CONFIGS = fixtures.ROOT / "results/ecro_material100/configs.json"
 
@@ -138,3 +192,75 @@ class TourConfig(fixtures.TourFixture):
             self.medium = dict(shape_id="sph", center=list(map(float, fx["center"])), radius=float(fx["radius"]),
                                sigma=float(self.ctx.sigma), albedo=albedo, max_collisions=128)
         self.identity = dict(fixture="I3" if case == "sss" else "I2", config=tag, geometry=geom, lights=lights)
+
+
+# ---------------------------------------------------------------------------------------------- I4 training configurations
+AREA_EXCLUSION = 0.15     # training sphere / light positions keep this distance (world units) from every evaluated one
+
+
+class AreaConfig(fixtures.AreaFixture):
+    """The WL138 area-light fixture with an explicit light position and sphere centre (same construction as
+    fixtures.AreaFixture, whose three views are the evaluated configurations)."""
+
+    def __init__(self, light, sphere, resolution=256, tag=""):
+        import math
+        import numpy as np
+        fixtures.add("ecro_use138")
+        from opaque_views import C, MI, SC, TD, W, rgb
+        self.C, self.TD, self.W, self.mi = C, TD, W, MI
+        light, sphere = np.asarray(light, np.float64), [float(v) for v in sphere]
+        cfg = {"lights": [C.FIX_LIGHT], "object": {"shape": "sphere", "kind": "opaque", "c": sphere}}
+        d = TD.scene_dict(cfg, "V0", resolution, 1, 0, None)
+        d["back"]["bsdf"]["reflectance"] = dict(type="bitmap", bitmap=MI.Bitmap(SC.texture("cchk").astype(np.float32)),
+                                                filter_type="nearest", wrap_mode="clamp", raw=True)
+        d["floor"]["bsdf"] = dict(type="roughconductor", material="none", distribution="ggx",
+                                  alpha=.025, specular_reflectance=rgb([.82] * 3))
+        half = (.38, .24)
+        phi = 4 * math.pi ** 2 * C.R_LIGHT ** 2 * np.asarray(C.FIX_LIGHT["L"])
+        T = MI.ScalarTransform4f
+        normal = np.array([0., -math.cos(math.pi / 6), math.sin(math.pi / 6)])
+        to_world = T.look_at(origin=light, target=light + normal, up=[0., 0., 1.])
+        d["light0"] = dict(type="rectangle", to_world=to_world @ T.scale([*half, 1.]),
+                           emitter=dict(type="area", radiance=rgb(phi / (math.pi * 4 * math.prod(half)))),
+                           bsdf=dict(type="diffuse", reflectance=0.))
+        self.view, self.resolution = tag, resolution
+        self.scene = MI.load_dict(d)
+        self.sensor = self.scene.sensors()[0]
+        rects = ("floor", "back", "left", "right", "ceiling")
+        self.specs = [fixtures.SurfaceSpec(k, "rect", fixtures.matrix(d[k]["to_world"]), fixtures.PATCH_SIZE) for k in rects]
+        self.specs.append(fixtures.SurfaceSpec("object", "sphere", fixtures.sphere_matrix(d["object"]["center"],
+                                                                                           d["object"]["radius"]),
+                                               fixtures.PATCH_SIZE))
+        self._pointers()
+        self.identity = dict(fixture="I4", view=tag, light=list(map(float, light)), sphere=sphere,
+                             half_extents=half, camera="V0")
+        self.ctx = TD.Ctx(cfg, "V0", resolution)
+        self.ctx.scene, self.ctx.sensor, self.ctx.has_obj = self.scene, self.sensor, False
+
+
+def area_configs(split="train", seed=1394):
+    """I4 training / validation configurations: rigid sphere positions x light positions, each at least
+    AREA_EXCLUSION from the evaluated views' positions (baseline, light_moved, sphere_moved).
+    train: 64 sphere centres x 4 light positions; val: 4 x 2. Sphere height and light height / orientation stay as
+    in the evaluated views (the evaluated edits move them horizontally)."""
+    import numpy as np
+    fixtures.add("ecro_use138")
+    from opaque_views import C
+    origin = np.asarray(C.FIX_LIGHT["pos"], np.float64)
+    lights_eval = [origin, origin + [-.65, 0., .28]]
+    spheres_eval = [np.asarray(C.FIX_SPHERE_C, np.float64), np.asarray(C.FIX_SPHERE_C_MOVED, np.float64)]
+    rng = np.random.default_rng([seed, ("train", "val").index(split)])
+    n_s, n_l = (64, 4) if split == "train" else (4, 2)
+
+    def draw(n, centre_y, xr, zr, avoid):
+        out = []
+        while len(out) < n:
+            p = np.array([rng.uniform(*xr), centre_y, rng.uniform(*zr)])
+            if min(np.linalg.norm(p - a) for a in avoid) >= AREA_EXCLUSION:
+                out.append(p)
+        return out
+
+    spheres = draw(n_s, spheres_eval[0][1], (-1.0, 1.0), (-1.0, 0.6), spheres_eval)
+    lights = draw(n_l, origin[1], (-1.0, 1.0), (-1.0, 0.0), lights_eval)
+    return [dict(sphere=s.tolist(), light=l.tolist(), index=i * n_l + j) for i, s in enumerate(spheres)
+            for j, l in enumerate(lights)]
