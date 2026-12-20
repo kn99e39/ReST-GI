@@ -243,3 +243,48 @@ The functional-state panels show visible texture that the frozen verdicts score 
 - Reading the outgoing state at x2, as the manuscript camera does, needs the full B-F2 resolution to be adequate on every fixture. E@x1 at F2 is adequate on five and borderline on area (0.0558, PRECISION_LIMITED).
 - With physical operators, repeated composition adds no measurable bias at any resolution. Whether this holds for learned operators is outside Phase A.
 - The diagnostic shows a cost the frozen rule does not weigh: the noise of the high-resolution states, which matters most for the medium readout at x1.
+
+## Owner decision on the Phase B state (2026-12-20)
+
+The owner selected **B@x2 F2** as the Phase B transport state:
+- the camera-independent remaining outgoing radiance field on the (patch, direction bin) addresses, with (5, 11) hat-lattice moments inside each address (3,025 per address);
+- read at the second camera hit x2 through the physical first scattering at x1 (manuscript Eq. 18).
+
+This is the default of the frozen PA4 rule. The costs disclosed before the decision:
+- It is the largest candidate, at 1.4 to 3.0 GB per fixture as a float32 RGB state.
+- At a fixed light budget it has the highest estimator noise of the candidates.
+- The medium readout at x1 is the noisiest readout (half-mean noise 0.21 of the reference on sss).
+
+Two further owner decisions the same day: the WL132A raw data on LabServer69 (`~/rest_glass132a`, 99 GB) was deleted, and WL132 stays closed.
+
+## Stage 2 Phase B implementation plan (2026-12-20)
+
+Everything below is implemented inside `coflo/`. `experiments/coflo139/` keeps only fixture adapters (scene configuration), protocols and evaluation.
+
+### B1. Canonical physical transport machinery
+
+The Phase A mechanisms that the framework itself needs move from `experiments/coflo139/physical.py` into the package. The Phase A harness stays unchanged as frozen evidence.
+- **Scene interface.** A documented protocol for geometry (surface carrier and Mitsuba scene), material binding per hit, emitters and camera. Fixture adapters implement it.
+- **Source state s_t.** Direct light from point, spot and finite-area emitters is encoded as an incident functional state at the receiver addresses. The incident lattice is (7, 7): Phase A showed E-F2 at (7, 7) to be adequate as the input to a physical response on five of six fixtures, and that is the role of e in b = S[e].
+- **Coupling C(G).** An outgoing state is sampled into rays, intersected with the current geometry and encoded at the receiver addresses. This is the sampled coupling declared in the design record.
+- **Sampled physical response.** Used for training targets and oracle arms only; it is reference-side computation, not a production response.
+- **Camera (Eq. 18).** EMIT, LOW and HIGH sample-mean buffers. LOW is the physical direct scattering at x1 and x2. HIGH is W1 times the queried state at x2. Any field that exposes radiance(patch, bin, q) can be read.
+- **Targets.** Camera-independent probes give Y2 (second event) and Yh (third to D−1-th event) as B-F2 states.
+
+### B2. Learned operator (manuscript Eqs. 12–16, 20–22, functional form)
+
+- **Tokens.** Patch geometry (position, normal, tangent, area, open-space fraction) and a material embedding from the material descriptor. Relations are form factors from the coupling rays (Eq. 21). The generator f_θ uses relation messages and scene context (Eq. 22).
+- **Factors.**
+  - c_p is the encoder from the incident (7, 7) state to a latent.
+  - a_p is the decoder from the latent to the B-F2 field. It is evaluated implicitly on the lattice nodes from (token, bin, node).
+  - P_p and Q_j are the Global-tail projections.
+- **Response.** B̂ = a_p c_p E⁽¹⁾_p (Single-flight, with E⁽¹⁾ obtained by coupling the learned first response a c s) plus a_p P_p Σ_j A_j Q_j u_j (Global). Explicit repeated composition of the same operators is kept as a diagnostic arm.
+- **Loss.** Component-wise supervision (Eq. 16) with the normalised error of Eq. 20 on Y2, Yh and their sum.
+
+### B3. Training infrastructure
+
+- Target generation per training configuration.
+- Training configurations are rigid poses of the movable objects, disjoint from the evaluated edit poses, so the parameters can stay frozen across the evaluated edits.
+- Optimiser and checkpoint format.
+
+Phase C runs the training. Phase D runs the frozen confirmatory protocols on I1–I6.
