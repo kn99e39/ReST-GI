@@ -26,6 +26,7 @@ import time
 
 import torch
 
+from ..physical.interop import release_device_memory
 from ..physical.tracing import Incidence, depart, incidence, intersect
 from .coupling import BoundaryRays, _capture, couple, encode_incidence, new_generator, source_state
 from .field import FunctionalField
@@ -100,17 +101,24 @@ def _sync():
 
 
 def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, packets, seed, generator=None,
-                   geometry=None, medium=None, emit_q=False):
+                   geometry=None, medium=None, emit_q=False, arms=None):
     """Builds the outgoing states and hands each to emit(name, field) as soon as it exists (names: single, learned,
     explicit; learned and explicit need a generator); the caller reads or stores it, and it is dropped afterwards.
     An outgoing (5, 11) state is 2.3 KB per address (about 3 GB for 1,300 patches), so at most two stay resident;
-    the Single-flight state waits on the host while the Global part is built. Returns the timings."""
+    the Single-flight state waits on the host while the Global part is built. Returns the timings.
+
+    arms: optional {name: generator} of further generators evaluated on the same source state and coupling seed as
+    the production generator (for example its untrained scale-only arm); each emits learned_<name>."""
     t = {}
     t0 = _sync()
     s = _source(adapter, carrier, packets, launches, seed, medium)
     t1 = _sync(); t["source"] = t1 - t0
     R = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k)
     q = R(s, 1)
+    s_host = None
+    if generator is not None:               # s waits on the host until the generator needs it
+        s_host = s.values.cpu()
+        del s
     t2 = _sync(); t["response_q"] = t2 - t1
     if emit_q or medium is not None:
         emit("q", q)                       # the camera reads q on domain boundaries (L1 at x1, L2 at x2)
@@ -127,8 +135,10 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     host, single_exits = single.values.cpu(), getattr(single, "exits", None)
     del single
     from ..training.global_training import global_incident
+    s = FunctionalField(carrier, 7, 7, values=s_host.to(carrier.device))
     E = global_incident(generator, geometry, s)
     del s
+    release_device_memory()                 # the generator pass leaves GBs reserved in torch's cache; Dr.Jit needs them
     t5 = _sync(); t["generator"] = t5 - t4
     SE = R(E, 3)
     del E
@@ -140,6 +150,22 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     t7 = _sync(); t["couple_response_learned"] = t7 - t6
     emit("learned", learned)
     del learned
+    for name, other in (arms or {}).items():
+        ta = _sync()
+        s = FunctionalField(carrier, 7, 7, values=s_host.to(carrier.device))
+        E = global_incident(other, geometry, s)
+        del s
+        release_device_memory()
+        SE = R(E, 3)
+        del E
+        incident = _couple(adapter, carrier, SE, launches, packets, seed + 303, medium)
+        del SE
+        out = R(incident, 4)
+        del incident
+        t[f"arm_{name}"] = _sync() - ta
+        emit(f"learned_{name}", out)
+        del out
+    del s_host
     t7 = _sync()
     single = FunctionalField(carrier, 5, 11, values=host.to(carrier.device))
     if single_exits is not None:
@@ -156,9 +182,13 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
 
 def explicit_orders(adapter, carrier, operators, spatial, start, first, last, *, launches, packets, seed, medium=None):
     """Diagnostic arm (not production): b_(k+1) = S C b_k from the state b_first = start, yielding (k, b_k) for
-    k = first + 1 .. last. Only the current order stays resident."""
+    k = first + 1 .. last. Only the current order stays resident: each order is dropped once it is coupled, so the
+    caller must not keep the yielded state (nor start) past its next step."""
     prev = start
+    del start
     for k in range(first + 1, last + 1):
-        prev = _respond(_couple(adapter, carrier, prev, launches, packets, seed + 1000 * k, medium), operators, spatial, medium,
-                        adapter, launches, packets, seed + 1000 * k + 1)
+        incident = _couple(adapter, carrier, prev, launches, packets, seed + 1000 * k, medium)
+        del prev
+        prev = _respond(incident, operators, spatial, medium, adapter, launches, packets, seed + 1000 * k + 1)
+        del incident
         yield k, prev

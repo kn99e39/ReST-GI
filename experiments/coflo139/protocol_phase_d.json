@@ -1,0 +1,141 @@
+{
+ "batch": "WL139 Stage 2 Phase D: confirmatory runs of the generalized canonical CoFLO framework (R2) on I1-I6",
+ "question": "Does the one canonical framework, with the frozen Phase C learned components, reproduce the independent physical references on the WL84 coated, WL101 Mirror Like and SSS, WL138 area-light and WL130B dielectric fixtures, through actual camera-independent state composition, under the original edits and a changed camera pose, and what does each learned part contribute?",
+ "learning": "none; every learned component is frozen from Phase C (results/coflo139/phase_c) or earlier batches (WL83 compiler states, WL130B boundary network)",
+ "out": "results/coflo139/phase_d",
+ "phase_c": "results/coflo139/phase_c",
+ "wl84_learned_states": "results/coflo139/materials/wl84_er_states_s8301.json",
+ "code": {
+  "canonical": ["coflo/transport/scene_state.py (new)", "coflo/transport/compose.py (arms: extra generators on the same source and coupling seed; the source state waits on the host while it is not needed; both allocator caches are released after each generator pass)", "coflo/transport/medium.py (sampled ballistic term: compacted boundary rows instead of a full-size masked copy; lattice deposit in chunks of 2^20 packets)"],
+  "experiment": ["experiments/coflo139/phase_d.py", "experiments/coflo139/phase_d_score.py", "experiments/coflo139/run_phase_d.sh", "experiments/coflo139/requalify_i5.py (unchanged since B2e)", "experiments/ecro_d01b/stats_b.py (unchanged)"],
+  "interpreter": "external/8dna26/.venv-cu128/Scripts/python.exe (Mitsuba 3.5.1 cuda_ad_rgb, Dr.Jit 0.4.6, torch 2.8.0 cu128)",
+  "machine": "local RTX 5080 (owner authorisation for WL139)"
+ },
+ "scale": {
+  "resolution": 256,
+  "camera_spp_per_half": 64,
+  "launches": 32,
+  "packets": 4194304,
+  "reference_spp_per_half": 4096,
+  "spatial_per_node": 64,
+  "relation_rays": 4096
+ },
+ "depth": {"coat": 3, "near": 6, "sss": 6, "area": 16},
+ "seeds": {
+  "reference": 2391007,
+  "coflo": 2392011,
+  "sequence": 2393013,
+  "dielectric": 2394017,
+  "halves": "half 2 adds 100000 to every base seed",
+  "note": "none equals a development seed (11, 139000, 139500), a Phase A seed or a Phase C seed (Phase C record seeds are multiples of 1000 plus 1 to 4)"
+ },
+ "camera_pose_b": {
+  "near": {"shift_right": 0.35},
+  "sss": {"shift_right": 0.35},
+  "area": {"shift_right": 0.6},
+  "coat": {"shift_right": 0.6, "target": [0.0, 0.0, 0.3]},
+  "rule": "pose B moves the original camera along its right vector by shift_right (world units) and looks at the original target (WL101: the recorded target; WL84: the recorded look-at point; WL138: the point where the original optical axis meets z = 0); field of view, resolution and up vector unchanged. No original camera is modified; pose B is an added view"
+ },
+ "operators": {
+  "coat": {"per_group": 2, "representatives_seed": 3, "per_node": 4096, "seed": 100,
+           "source": "coated groups (sphere, cube): the WL83 learned compiler's held ER state of the case; white groups (floor, wall): the Phase C diffuse compiler at their descriptor"},
+  "oracle": {"per_group": 2, "representatives_seed": 3, "per_node": 4096, "seed": 100,
+             "source": "every group compiled from the scene's own physical BSDF (lay81 for coated groups): the material-conditioning and capacity oracle; not production"},
+  "dielectric_room": {"per_node": 4096, "seed": 100, "source": "Phase C family compilers at the S128 room descriptors"}
+ },
+ "dielectric": {"checkpoint_seed": 13001, "max_internal_hits": 16},
+ "groups": {
+  "coat_iid_1": {"family": "coat", "brief": "I1", "arms": ["oracle"],
+                 "configs": [{"view": "coat:test83_iid_1_L2", "cameras": ["A", "B"]}]},
+  "coat_iid_0": {"family": "coat", "brief": "I1", "arms": ["oracle"],
+                 "configs": [{"view": "coat:test83_iid_0_L2", "cameras": ["A"]}]},
+  "coat_hard_1": {"family": "coat", "brief": "I1", "arms": ["oracle"],
+                  "configs": [{"view": "coat:test83_hard_1_L1", "cameras": ["A"]}]},
+  "near": {"family": "near", "brief": "I2", "arms": ["explicit_orders"],
+           "configs": [{"view": "near:0", "cameras": ["A", "B"]}, {"view": "near:1", "cameras": ["A"]}],
+           "edits": [{"from": "near:0", "to": "near:1", "original": "WL101 Mirror Like tour state 0 -> 1"}]},
+  "sss": {"family": "sss", "brief": "I3", "arms": ["explicit_orders"],
+          "configs": [{"view": "sss:0", "cameras": ["A", "B"]}, {"view": "sss:2", "cameras": ["A"]}],
+          "edits": [{"from": "sss:0", "to": "sss:2", "original": "WL101 SSS tour state 0 -> 2"}]},
+  "area": {"family": "area", "brief": "I4", "arms": ["explicit_orders", "oracle"],
+           "configs": [{"view": "area:baseline", "cameras": ["A", "B"]}, {"view": "area:light_moved", "cameras": ["A"]},
+                       {"view": "area:sphere_moved", "cameras": ["A"]}],
+           "edits": [{"from": "area:baseline", "to": "area:light_moved", "original": "WL138 area-light position edit"},
+                     {"from": "area:baseline", "to": "area:sphere_moved", "original": "WL138 opaque-sphere position edit"}]}
+ },
+ "references": ["coat:test83_iid_1_L2", "coat:test83_iid_1_L2@B", "coat:test83_iid_0_L2", "coat:test83_hard_1_L1",
+                "near:0", "near:0@B", "near:1", "sss:0", "sss:0@B", "sss:2",
+                "area:baseline", "area:baseline@B", "area:light_moved", "area:sphere_moved"],
+ "sequences": {
+  "diffuse_to_glossy": {"brief": "I6", "fixture": "area:baseline", "operators": "area", "oracle": true,
+                        "orders": [{"surfaces": ["back", "left", "right", "ceiling", "object"]}, {"surfaces": ["floor"]}]},
+  "glossy_to_diffuse": {"brief": "I6", "fixture": "area:baseline", "operators": "area", "oracle": true,
+                        "orders": [{"surfaces": ["floor"]}, {"surfaces": ["back", "left", "right", "ceiling", "object"]}]},
+  "glossy_to_glossy": {"brief": "I6", "fixture": "coat:test83_iid_1_L2", "operators": "coat", "oracle": true,
+                       "orders": [{"surfaces": ["sphere", "cube"]}, {"surfaces": ["sphere", "cube"]}],
+                       "note": "coated (WL83 learned) to coated; WL101 Mirror Like has one near-mirror group on one planar panel (r5), which cannot interact with itself"},
+  "near_mirror_to_glossy": {"brief": "I6 (secondary)", "fixture": "near:0", "operators": "near", "oracle": false,
+                            "orders": [{"surfaces": ["r5"]}, {"surfaces": ["sph"]}]},
+  "surface_medium_surface": {"brief": "I6", "fixture": "sss:0", "operators": "sss", "oracle": false, "medium": true,
+                             "orders": [{"surfaces": ["r0", "r1", "r2", "r3", "r4", "r5", "boxA", "boxB"]},
+                                        {"surfaces": ["sph"], "domains": ["medium"]},
+                                        {"surfaces": ["r0", "r1", "r2", "r3", "r4", "r5", "boxA", "boxB"]}]},
+  "transmission_to_diffuse": {"brief": "I6", "fixture": "dielectric_room", "operators": "dielectric_room", "oracle": true,
+                              "dielectric": true,
+                              "orders": [{"surfaces": ["object"], "domains": ["dielectric"]},
+                                         {"surfaces": ["floor", "back", "left", "right", "ceiling"]}],
+                              "note": "reflection or transmission at the glass sphere (one excursion), then a diffuse room surface"}
+ },
+ "arms": {
+  "prod": "R2 production: camera n = 1, 2 physical next-event estimates (L1, L2); n >= 3 = single + explicit + learned read at x2 (single = b_2, explicit = S C single = b_3, learned = S C S E, the learned Global contribution); on the medium boundary the medium's outgoing states are read as the camera-side response",
+  "noG": "Global tail removed: n >= 3 = single + explicit",
+  "scale": "untrained scale-only generator (Phase C arm) in place of the trained one, same source and coupling seed",
+  "stale": "the pre-edit production state of the same half read through the edited configuration's camera records",
+  "oracle": "physical-response operators (I1: every group incl. lay81 coated; I4: every group): n >= 3 = single (+ explicit b_3 where D > 3); no generator",
+  "part_*": "single, explicit, learned, learned_scale and the explicit repeated composition b_3 .. b_(D-1) (diagnostic arm, not production), each read alone",
+  "phys_*": "physical light-traced states read through the same camera records: Y2 = b_2, Yh = b_3 .. b_(D-1); state-space control free of camera-side and reference noise"
+ },
+ "controls": {
+  "R0": "independent physical camera reference, two halves of 4096 spp at 256 x 256, fresh seeds: physical.tagged_camera (Mitsuba BSDFs, NEE walk) at the fixture depth for coat and area; the original pt100 renderer (D = 6, bands e1 / e2 / h) for near and sss",
+  "R1": "Stage 1 canonical framework: only the WL130B dielectric path exists there; requalified bitwise in I5 (requalify_i5.py against results/coflo139/stage1/canonical)",
+  "physical_state": "phys_* above, for the state-space rows"
+ },
+ "rois": {
+  "surface": "pixels whose 16 jittered camera rays all hit a non-medium, non-dielectric carrier surface (phase_a rule)",
+  "medium": "pixels whose 16 jittered rays all hit the medium boundary (sss)"
+ },
+ "metric": "stats_b.debiased (unchanged): debiased relative L2 of luminance over 8 x 8 blocks of the ROI from two independent halves on each side, block bootstrap SE (200 resamples), energy ratio of luminance sums. Verdict stats_b.three_state at tolerance 0.05; ADEQUATE also needs SE <= 0.015; NOT_EVALUABLE when n_eff < 20",
+ "primary": {
+  "fidelity": "per configuration and camera pose: arm prod against R0, surface ROI, bands total (n = 1 + 2 + >= 3) and n3p (n >= 3)",
+  "edit": "per edit: arm prod of the edited configuration against the edited R0 (surface, total and n3p) [updated, frozen intrinsic parameters]; arm stale against the edited R0 (same rows)",
+  "camera_reuse": "per pose-B view: arm prod at pose B, from the state built for pose A, against R0 at pose B (surface, total and n3p)",
+  "sequence": "per I6 sequence: learned against phys (state space, read through the same camera records), surface ROI",
+  "dielectric": "S128 state space, surface ROI: learn q against phys q (b_1), learn single against phys Y2 (b_2), learn explicit against phys b3; the same rows for the phys and uninformed boundary arms"
+ },
+ "findings": {
+  "D1_fidelity": "per primary fidelity row: the three-state verdict",
+  "D2_global_tail": "per configuration with a generator (pose A), band n3p against R0: delta = eps(noG) - eps(prod); GLOBAL_TAIL_HELPS if delta >= 0.05 and delta - 1.96 hypot(SE) > 0; GLOBAL_TAIL_HURTS if -delta meets the same rule; otherwise NOT_SHOWN",
+  "D3_training": "per configuration with a generator (pose A), band n3p against R0: delta = eps(scale) - eps(prod), same rule: TRAINING_HELPS / TRAINING_HURTS / NOT_SHOWN",
+  "D4_edit": "per edit: UPDATE_SUPPORTED if the updated n3p row is ADEQUATE; and STALE_DETECTED if eps(stale) - eps(updated) >= 0.05 with delta - 1.96 hypot(SE) > 0 on the total band (the edit changes the image measurably), otherwise EDIT_NOT_RESOLVED (the stale comparison cannot attribute the update)",
+  "D5_camera_reuse": "per pose-B view: REUSE_SUPPORTED if the pose-B total row is ADEQUATE, with zero state builds for pose B (log); otherwise the verdict is reported as is",
+  "D6_sequence": "per sequence: the three-state verdict of learned against phys; where an oracle arm exists, oracle against phys is reported beside it (a learned row INADEQUATE with an oracle row ADEQUATE attributes the loss to the learned operators; both INADEQUATE attribute it to the shared state representation or coupling)",
+  "D7_dielectric": "I5: REQUALIFIED if requalify_i5 reports every Stage 1 array identical; per S128 state-space row the verdicts of learn, phys and uninformed; SPLIT_DETECTED if the uninformed row is INADEQUATE while the learn row is ADEQUATE on the same comparison (q or single), otherwise SPLIT_NOT_DETECTED",
+  "D8_learned_share": "descriptive: luminance share of learned in n3p (prod), and of n3p in total, per configuration"
+ },
+ "secondary": "every other row: bands n1, n2 against R0 (camera-side physical), medium ROI against R0, state-space rows (single ~ phys Y2, explicit + learned ~ phys Yh, explicit orders ~ phys Yh), oracle arms, energies, the learned contribution images",
+ "accounting": "training seconds and parameter counts of every learned component (Phase C logs), state bytes per configuration, peak GPU memory of the production build, state construction (per stage), camera trace and read seconds, edit-to-frame seconds (configuration rebuild + state build + camera trace + read, half 1; the scale-only arm's seconds are reported apart)",
+ "stops": {
+  "memory_or_runtime": "a failed step is rerun unchanged up to three times (the chain); a step that still fails is reported and the chain continues with the next step",
+  "no_post_hoc": "no tolerance, ROI, budget or arm changes after any Phase D output exists; amendments are recorded append-only"
+ },
+ "declared_limitations": [
+  "Camera bands n = 1 and n = 2 are physical next-event estimates at the camera-side vertices x1 and x2 (Eq. 18); the learned and transported state enters at n >= 3 (and on the medium boundary at every band). D1 total rows therefore include physical camera-side terms; n3p rows isolate the state.",
+  "The generator was trained on configurations disjoint from the evaluated ones (WL100 train split; area_configs train with 0.15 exclusion); the evaluated edits are held configurations.",
+  "Edits use full state rebuild of the geometry-dependent parts (carrier, spatial weights, relations, medium operator, state); no selective recomputation is implemented or claimed.",
+  "Pose B is an added camera; the original scenes are unchanged. Reuse is shown for one added pose per family.",
+  "I5 S128 is evaluated in state space: CoFLO counts one excursion through the glass as one event, the Mitsuba camera walk counts every interface, so camera bands of R0 and R2 do not correspond there.",
+  "The medium kernel is per asset (WL101 SSS sphere): a restricted geometry qualification.",
+  "WL101 materials are ER closures: there the learned contribution is the functional response and the Global tail; I1 coated groups use the WL83 learned compiler's held states, whose conditioning error is isolated by the oracle arm.",
+  "The smooth WL130B boundary response's learned part is the energy split; D7 tests whether the camera-state metric detects it."
+ ]
+}

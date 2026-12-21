@@ -940,3 +940,115 @@ This corrects how the frozen Phase C chain uses device memory. Protocol settings
 - Flux ratio of validation record 0 at step 20,000 (per channel): near 0.987/0.987/0.988, area 0.936/0.973/0.976, sss 0.958/0.954/0.952.
 - Outputs in `results/coflo139/phase_c/` (5.5 GB, gitignored): per case `<case>_generator.pt` (selected), `_final.pt` (step 20,000), `_scale_only.pt`, `_last.ckpt`, `_history.json`, `_generator.log`; chain log `run.status` and `logs/`.
 - These are training-time validation numbers only. They are not Phase D evidence; no protocol was frozen on them.
+
+## Stage 2 Phase D implementation: camera-independent scene state and the evaluation driver (2026-12-21)
+
+### Added to the package
+
+- `coflo/transport/scene_state.py`, class `SceneState`. It owns the camera-independent state of one configuration and its lifecycle.
+  - `build(...)` runs `coflo_response` once and keeps every emitted outgoing state (q, single, learned, explicit and any arm) on the host, with its domain exits, timings and events.
+  - `field(name)` returns a state on the device, and `read(camera, samples, names, where, medium_only)` reads it through any camera's records. A second camera reads the same state; nothing is rebuilt.
+  - Identity: the hash of the configuration (geometry, lights, poses), the parameter hash of every learned component and the carrier hash. `matches(...)` reports whether a state still belongs to a configuration. An edit is detected, never silently reused.
+  - `to_dict` / `from_dict` serialise a state for the stale-state arm; `release` frees it; `nbytes` feeds resource accounting.
+- `compose.coflo_response(..., arms=None)`: further generators (here the Phase C scale-only arm) are evaluated on the same source state and the same coupling seed as the production generator. Each emits `learned_<name>`. The production states are unchanged.
+- `tests/test_coflo_scene_state.py`, 5 tests on the Box scene:
+  - state names are kept on the host;
+  - an arm with the production generator reproduces `learned` (relative difference below 1e-6);
+  - two cameras read one state without a rebuild, and the read equals the camera's own read;
+  - identity detects configuration, parameter and pose edits;
+  - release frees the state.
+
+### GPU memory changes (results preserved)
+
+A full-scale probe of the sss configuration (`sss:0`, the protocol settings) peaked at 18.6–21 GB of torch memory, above the 16 GB card. Windows then paged to shared host memory, and the build took 297 s (558 s in a second probe). Three changes, none of which changes what is computed:
+
+- `MediumOperator.ballistic` (`coflo/transport/medium.py`):
+  - It drew its packets from a full-size copy of the incident state, with the non-boundary rows zeroed (2.4 GB for a 7 × 7 state). It now draws from the boundary rows alone and maps the drawn cells back through the sorted boundary patch list. Zero-mass rows change neither the cumulative masses nor the random stream.
+  - The lattice deposit of a whole launch held several GB of temporaries; it now runs in chunks of 2^20 packets.
+  - Check against the former code (sss, 2 launches × 2^20 packets, same seed): maximum absolute difference 2.2e-11 against a maximum of 1.6e-4 (relative 1.4e-7), sum ratio 0.9999999. That is the float32 order of the atomic deposit, which is nondeterministic even within one version.
+- `coflo_response` keeps the source state on the host while the generator does not need it.
+- `coflo_response` releases both allocator caches (`release_device_memory`) after each generator pass. A probe showed the pass left torch's cache holding GBs that Dr.Jit then could not get, and 4 GB were paged.
+- `compose.explicit_orders` (the diagnostic repeated-composition arm) kept the previous order and the start state resident while the next order was coupled and responded; each order is now dropped once it is coupled. The calls and seeds are unchanged.
+
+Probe after the changes, one production state build plus the scale-only arm (development, not evidence):
+
+| Configuration | Build | Peak torch memory | Camera read (4 bands) |
+| --- | --- | --- | --- |
+| sss:0 | 71 s | 12.4 GB | 2.1 s |
+| near:0 | 41 s | 10.8 GB | 1.0 s |
+| area:baseline | 28 s | 7.7 GB | 0.5 s |
+
+No shared-memory paging remained (shared usage 0.11 GB at most).
+
+### The driver
+
+- `experiments/coflo139/phase_d.py`, steps `reference`, `group`, `sequence`, `dielectric`, `requalify` and `accounting`.
+  - `group` builds one SceneState per configuration and half, and reads it at every listed camera pose. Pose B has no build of its own.
+  - The stale arm keeps the pre-edit state of the same half in host memory and reads it through the edited configuration's camera records.
+  - Each half is atomic (a partial half is deleted and rerun), and `records.json` is saved after each configuration.
+- `experiments/coflo139/phase_d_score.py` scores the rows and findings into `scores.json`.
+- `experiments/coflo139/run_phase_d.sh` is the chain (each step up to four attempts; a relaunch skips finished output).
+- A development override (`COFLO139_D_DEV`) moves output and scale for smoke runs only.
+- The chain runs in two lanes:
+  - The references run beside the coat and area sequences, the dielectric step and the I5 requalification, whose timings are not accounting rows. The WL84 references are host-bound, at about 5 % GPU load.
+  - The groups, whose timings are accounting rows, run alone after the lanes join, as do the near and sss sequences.
+- Driver memory hygiene, found in full-scale group checks (the second configuration of a group peaked 2.7–3.1 GB above the first):
+  - the production state is built before any camera is traced, an added pose's camera records are dropped after its read, and the loop names that held the previous configuration's camera records are deleted with it;
+  - the physical-probe loop name kept the last probe state (3 GB) past the configuration;
+  - the sequence and dielectric steps now free every object of a half (camera records, operators, the medium operator) before the next half builds its own.
+
+### Development record (not evidence)
+
+- A smoke run at tiny settings (scratch output; 64 × 64, 4 spp, 2 launches) passed every step: all references, groups, sequences, the dielectric step, accounting and the scorer.
+- The 37 package tests pass after the changes.
+- Full-scale development runs (scratch output) used the protocol seeds, because the override changes only output and scale. Only memory, time and array sanity were inspected (finite, non-negative, shapes); no row, metric or verdict was computed from them:
+  - references: near:0 61 s, area:baseline 288 s, coat test83_iid_1_L2 460 s (two halves each);
+  - the near group under the earlier driver: 978 s, with paging in its second configuration;
+  - after the changes, sss:0 and sss:2 (half 0): peak torch memory 11.9 and 12.0 GB; 165 s and 160 s per configuration and half; device shared usage at most 0.54 GB;
+  - area:baseline (half 0): peak 7.4 GB, 150 s.
+
+## Stage 2 Phase D protocol freeze: evaluation of the canonical framework (2026-12-21)
+
+The frozen protocol is `experiments/coflo139/protocol_phase_d.json`. It holds the question, scale, seeds, arms, controls, ROIs, metric, primary rows, findings D1–D8, stop rules and declared limitations. The code is listed in its `code` field. Output goes to `results/coflo139/phase_d/`. Everything runs on the local RTX 5080, using the Phase C selections (near step 16,000, area step 18,000, sss step 16,000) and their scale-only arms.
+
+### Frozen design (summary; the protocol file is authoritative)
+
+- Scale: 256 × 256; the transport camera uses 64 spp per half. The state uses 32 launches × 4,194,304 packets. References use 4,096 spp per half, with two independent halves on each side.
+- Fixtures:
+  - I1, WL84 coated: test83 iid_1 L2 at poses A and B, iid_0 L2 and hard_1 L1, each with the physical-operator oracle.
+  - I2, WL101 Mirror Like: states 0 (A, B) and 1, and the edit 0 → 1.
+  - I3, WL101 SSS: states 0 (A, B) and 2, and the edit 0 → 2.
+  - I4, WL138 area light: baseline (A, B), light moved and sphere moved, the two edits, and the oracle.
+  - I5, WL130B dielectric: Stage 1 bitwise requalification and the S128 state-space rows with the learned, physical and uninformed boundary arms.
+  - I6: six sequence-resolved compositions.
+- Controls:
+  - R0, independent physical camera references: `physical.tagged_camera` for coat and area, and the original pt100 renderer for the WL101 tours;
+  - R1, Stage 1, through the I5 requalification;
+  - physical light-traced states read through the same camera records (state-space rows).
+- Arms: production (R2), Global tail removed, the scale-only generator, the stale state, the oracle, single parts, and physical states.
+- Metric: `stats_b.debiased`, relative L2 of luminance over 8 × 8 blocks, unchanged. The verdict uses `three_state` at 0.05; ADEQUATE also needs SE ≤ 0.015; a row with n_eff < 20 is NOT_EVALUABLE.
+- Primary rows:
+  - fidelity per configuration and pose (surface ROI, total and n ≥ 3 bands);
+  - edit (updated and stale);
+  - camera reuse at pose B;
+  - sequence;
+  - dielectric.
+- Findings: D1 fidelity; D2 Global tail; D3 training; D4 edit; D5 camera reuse; D6 sequence with oracle attribution; D7 dielectric requalification and split detection; D8 the learned share (descriptive).
+- Stops: a failed step is rerun unchanged up to three times; then it is reported and the chain continues. Nothing is changed after any Phase D output exists; amendments are recorded append-only.
+
+### Decisions taken against the brief's goals
+
+- **Pose B (H, camera reuse).** No original camera is modified. Pose B shifts the original camera along its right vector and looks at the original target; field of view, resolution and up vector are unchanged. It is read from the state built for pose A, with zero further state builds. The shifts (0.35 for the WL101 tours, 0.6 for WL138 and WL84) keep the subject in frame and change the visible surface set and directions.
+- **Glossy → glossy (I6).** WL101 Mirror Like has one near-mirror group, on one planar panel (r5), and a planar group cannot interact with itself. The glossy → glossy sequence therefore runs on the WL84 coated fixture (sphere and cube to sphere and cube, WL83 learned compiler, with the oracle). The near-mirror → glossy sequence (r5 → sphere) is kept as a secondary row.
+- **Edits.** Each edit is one original edit of its fixture: WL101 tour state changes, and the WL138 light and sphere moves. Each rebuilds the geometry-dependent parts in full, with the learned parameters frozen. The stale arm shows whether the comparison can see the update at all (D4 EDIT_NOT_RESOLVED otherwise).
+- **I5 in state space.** CoFLO counts one excursion through the glass as one event, while the Mitsuba camera walk counts every interface. Camera bands therefore do not correspond, and S128 is compared in state space against the physical states.
+- **The Global tail and the scale-only arm.** D2 and D3 test the n ≥ 3 band with the same delta rule (0.05, and 1.96 × the combined SE). Their effect is a separate reading, not part of the fidelity verdict.
+
+### Verification before the run
+
+- The smoke run and the full-scale probes above.
+- The full-scale development runs listed in the implementation section.
+- Expected duration of the chain:
+  - references about 1 h in their lane, beside about 30 min of sequences, dielectric and requalification;
+  - then about 1 h of groups and the two remaining sequences;
+  - about 2–2.5 h in all.

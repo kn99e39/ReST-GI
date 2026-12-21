@@ -110,6 +110,9 @@ class ScatterKernel(nn.Module):
         return p / p.sum(-1, keepdim=True).clamp_min(1e-30)
 
 
+ADD_CHUNK = 1 << 20     # packets per lattice deposit in the sampled ballistic term
+
+
 class MediumOperator:
     """M = M_scat + M_ball for one medium asset in its current pose (callable as the medium term of apply_response)."""
 
@@ -149,15 +152,19 @@ class MediumOperator:
         (ray query against the scene from inside the domain), flux x exp(-sigma_t L)."""
         car, NB = self.car, self.car.NB
         per_in = incident.lattice.per
-        local = FunctionalField(car, incident.lattice.sizes[0], incident.lattice.sizes[2])
-        lv, iv = local.values.view(car.NP, NB, per_in, 3), incident.values.view(car.NP, NB, per_in, 3)
-        lv[self.patches] = iv[self.patches]
+        # the boundary rows alone, compacted: a full-size masked copy of the incident state would hold GBs. The draw
+        # is the same (zero-mass cells change neither the cumulative masses nor the random stream; self.patches is
+        # sorted), so drawn compact cells map back through self.patches.
+        local = FunctionalField.__new__(FunctionalField)
+        local.carrier, local.lattice = car, incident.lattice
+        local.values = incident.values.view(car.NP, NB, per_in, 3)[self.patches].reshape(-1, 3)
         gen = torch.Generator(device=car.device).manual_seed(int(seed))
         import mitsuba as mi
         for _ in range(launches):
             patch, bins, q, flux = local.draw(packets, gen)
             if len(patch) == 0:
                 break
+            patch = self.patches[patch]
             point, _, w = car.rays(patch, bins, q)
             d = -w
             ray = mi.Ray3f(to_dr3(point + d * EPS, mi.Point3f), to_dr3(d))
@@ -170,9 +177,15 @@ class MediumOperator:
             sel = torch.nonzero(hit)[:, 0]
             if len(sel) == 0:
                 continue
-            surface = torch.full((len(sel),), self.spec, dtype=torch.long, device=car.device)
-            pa, ba, qa, _ = car.address(surface, p_exit[sel], d[sel])
-            out.add(pa, ba, qa, (flux[sel].to(DT) * atten[sel]) / launches)
+            # deposit in chunks: the lattice stencil of a whole launch would hold several GB of temporaries
+            for c0 in range(0, len(sel), ADD_CHUNK):
+                sc = sel[c0:c0 + ADD_CHUNK]
+                surface = torch.full((len(sc),), self.spec, dtype=torch.long, device=car.device)
+                pa, ba, qa, _ = car.address(surface, p_exit[sc], d[sc])
+                out.add(pa, ba, qa, (flux[sc].to(DT) * atten[sc]) / launches)
+                del surface, pa, ba, qa
+            del patch, bins, q, flux, point, w, d, ray, si, index, hit, L, p_exit, atten, sel
+        del local
         return out
 
     def __call__(self, incident, out, *, adapter, launches, packets, seed):
