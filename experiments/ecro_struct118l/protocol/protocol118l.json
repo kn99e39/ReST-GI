@@ -1,0 +1,190 @@
+{
+ "batch": "WL118L",
+ "title": "Scene-structure attribution of the BMW27 ECRO training collapse",
+ "lineage": "suffix of WL118B / WL118C / WL118D (WL118D unresolved question: what produces the concentrated BMW27 transport, N3)",
+ "question": "Which scene-structure difference between BMW27 (WL118B export) and LR3 makes the unchanged WL114C ECRO training collapse on BMW27 and not on LR3?",
+ "known_mechanism": "WL118C: VDEN OWN loss x heavy-tailed targets moves the loss optimum to near-zero output (gamma* 0.0007 BMW27 vs 0.95 LR3); WL118D: 1,024-spp targets still collapse; BMW27 top-0.1 % slots carry 28 % of the energy (LR3 0.8 %)",
+ "design": {
+  "arms": "arms118l.py docstring (B0-B7 necessity on BMW27, L0-L3 sufficiency on LR3); one factor per arm; meshes, cameras, emitters, light intensity, generator, seeds and trainer unchanged",
+  "generator": "gen114a / pt114a deep probe K* = 96 through gen118b (env117 Mitsuba 3.8.0 / Dr.Jit 1.3.1 on LabServer69, optimize=False, fast118b symbolic loop, tested equal to the original loop: T3)",
+  "data_per_arm": {
+   "train": "12 items x 4 lights x 64 spp (gen114a seeds)",
+   "val": "16 items x 4 lights x 2 halves x 128 spp"
+  },
+  "light_rule": "WL114A rule for every arm (same seeds, common random numbers across arms of one scene); B7 adds the near-car test",
+  "statistics": "stats118l.py docstring; primary G = median over val items of gamma* (p = h0, t = h1)",
+  "stratified": "strat118l.py docstring (descriptive; no rule)",
+  "training_probe": {
+   "trainer": "experiments/ecro_stab118c/train118c.py unchanged",
+   "arm": "base",
+   "loss": "own (VDEN, g 0.5)",
+   "kunit": "rule",
+   "items": 12,
+   "steps": 600,
+   "horizon": 24000,
+   "seeds": [
+    10202,
+    10203
+   ],
+   "flags": "--no-term-grads (instrumentation only)"
+  },
+  "rules": "decide118l.py docstring",
+  "previews": "render118l.py (illustration only)"
+ },
+ "machine": "LabServer69 RTX 3090 24 GB (owner: \"69 \uc368\ubd10\", 2026-12-21)",
+ "stops": [
+  "chain stops before generation: protocol / code hash mismatch, arm XML hash mismatch, any focused test failing",
+  "an arm whose generation fails twice (crash, non-finite target, 4 h timeout) is marked GEN_FAILED; the chain goes on",
+  "a training run that fails twice (crash, OOM, non-finite gradient stop, 1 h timeout) is marked TRAIN_FAILED; the chain goes on",
+  "technical failures are never scientific outcomes: decide118l classifies such arms INCOMPLETE (B0 or L0 INCOMPLETE makes every verdict INCOMPLETE); there is no rerun after the freeze without a recorded amendment"
+ ],
+ "kunit_note": "k rule for every arm and both scenes (train118c --kunit rule). WL118C used the k rule for its 12-item BMW27 runs; its 12-item LR3 runs (the T5 fixture) used k = 1, so L0 has no 12-item k-rule reference (the 128-item LR3 k-rule run A1_lr3_128_krule recovered: 0.857 at step 600)",
+ "stack_note": "WL118B generated the BMW27 data on Mitsuba 3.9.1; this batch generates every arm on env117 Mitsuba 3.8.0 / Dr.Jit 1.3.1 (LabServer69). B0 against WL118C (k, prediction / target at steps 1 and 100) is a descriptive reproduction record only (decide118l reproduction_vs_118c)",
+ "not_changed": "ECRO model, loss, optimiser, generator estimator, patch rule, light intensity; no candidate fix is tested",
+ "code_sha256": {
+  "experiments/ecro_struct118l/arms118l.py": "f75391c6b57c35d8d35e7013e9eeecad0c55cd1fea3ec4b4474d2b41bdbaba9e",
+  "experiments/ecro_struct118l/gen118l.py": "467496e5624b46827428dc49b14cb468820c06847c6a6a8ae46e971a74714ab5",
+  "experiments/ecro_struct118l/stats118l.py": "6393adc7317594fbd04e0282998e59cdde8cb88a7bc44c9754ecc62285074312",
+  "experiments/ecro_struct118l/strat118l.py": "31c79d2012ab79892483fcf61a3497bacf5f454e84e1a9b02b53e4a03aec7e06",
+  "experiments/ecro_struct118l/decide118l.py": "a6d0f59ff4b0244d76299edd790ffb3086b159f1268a8fc22c28b4d47c95500b",
+  "experiments/ecro_struct118l/render118l.py": "c012592249b3b172ff127459547492493796b3a6a3bb474cb25070c1ed67b496",
+  "experiments/ecro_struct118l/tests118l.py": "9e8ac621b13fe9b513503ce13a9ee86b4fe2e611c0885252f1fdd8b1a21f4e9c",
+  "experiments/ecro_struct118l/make_protocol118l.py": "09eb3d980edf0e7a34bd4e4616da0c6c94a49b6038f89c6446070acafea9687c",
+  "experiments/ecro_struct118l/chain118l.sh": "c2f389cd60453d745ba07c2e85a51922c7ab78a52bfcc44a486bea98d377c049",
+  "experiments/ecro_struct118l/protocol/fixture118c_pred_over_target.json": "f67c9ab8812a804bf9d8e14b0984999ca4bc5a65bd64b437f5da3fe26bedda66"
+ },
+ "imported_sha256": {
+  "experiments/ecro_lr3_114a/gen114a.py": "6686e83ee044e3984d788ed9d10a6239ea7be52fcbd0ffb50cb3f7c4ee4b97c3",
+  "experiments/ecro_lr3_114a/pt114a.py": "46cd9171d169d46319d81bcfc2ab030a7038002c4e993cd8ad1c0dbf84417a32",
+  "experiments/ecro_bmw118b/gen118b.py": "ebceaf03730dcff3eb12fc8442601cf8a188229c18652c2ce977fbf1230f2db0",
+  "experiments/ecro_bmw118b/fast118b.py": "1a64f76b03f6771ec17bec194f9b615bda059cc5d8ab8408e4a88db28f57ee3d",
+  "experiments/ecro_rt117/env117.py": "baae9597784a65aa4ec295af4d1e3c73a5f220b36b83ea8d83d05417e37b8bb0",
+  "experiments/ecro_lr3_102/mesh102.py": "02e04dc4316e939adeaf839dc4ed1b3504fff349469afbad9d2cad9c931d330a",
+  "experiments/ecro86/scene86.py": "b75a2d9cbae1f738429e16fa32095a1c3cdf346bff5f5e55d5576ad14ce39e69",
+  "experiments/ecro86/protocol/ecro86.json": "ecca67246ef013d798fa4bbec2cd93aef4f0430b43d51429b6953821ce2451b5",
+  "experiments/ecro_stab118c/train118c.py": "3dcbbaddd1357d01eb7ddb04ff72c18217540e79d88c81af9ddbd5b737e093a0",
+  "experiments/ecro_stab118c/stab118c.py": "fce9f987ed981a5531454cb01d441fe9f7ff2ad1728e25c1a7d04a7f4b75ba9f",
+  "experiments/ecro_lr3_114c/loss114c.py": "5748558528d1e1dc95315084d653969fe7acc6d913f9a31d1f721617cf7fe829",
+  "experiments/ecro_lr3_102/train102.py": "c431c391d5baf6b6a51d6274e962c09d3f5a6e9e4ce662fb3d962dbce2c6044a",
+  "experiments/ecro86/model86.py": "72a728b81e490fb7743f17a4dbbe5e33a771915227b615793befee66c5479d3c"
+ },
+ "sources": {
+  "bmw": {
+   "path_on_69": "~/bmw27_scenes/scene_v2_original/scene_bmw118b.xml",
+   "sha256": "6b8a253fca8886c12fb874e9792f7d2794b028319aca4f09a99ab032959b965e"
+  },
+  "lr3": {
+   "path_on_69": "~/TransGI-Reproduction-data/scenes/living-room-3/scene_transgi.xml",
+   "sha256": "62583fb9faa68c87109ab4bcfbe84e67b2ed48cb9dc898c1cfadc1f4a4c0969d"
+  }
+ },
+ "arm_xml_sha256": {
+  "B0": "99bdc45a4055e47df65e927454b3d02daf7e9c04a0be479d9d38173fb511eed3",
+  "B1": "c4c6839ef675574e424c3643df03f5c039e91766303d40416594173983a9a047",
+  "B2": "d12f23231bea1d557e28a8d4eb66bbc47c443b75f2c4f376848021cc509ec051",
+  "B3": "b90aa29489dd178c80511b7ccd8b9e4218bb4c53296ff5b8a21017a8007a72d9",
+  "B4": "e63af133dde75b0c8431c2e85e8a0bd6a994eafdb73972c73be89cb275b8e66d",
+  "B5": "aae78508278b6de94d34b306a229996e1187467707f9fc2a3fd2bae0ebe2c9ad",
+  "B6": "02ed7cfce75b6611b84d9ca7f3dfee712aacd0d2d194f38cda973e1fb52c1ccb",
+  "B7": "99bdc45a4055e47df65e927454b3d02daf7e9c04a0be479d9d38173fb511eed3",
+  "L0": "62583fb9faa68c87109ab4bcfbe84e67b2ed48cb9dc898c1cfadc1f4a4c0969d",
+  "L1": "eb699ee07246f4ad4a4b8762f9ce681035e80dbbcd243040362e3b788a95d5d4",
+  "L2": "a0124ab8eb80ffc18b3cf1709ef4a910a341ac9d9224857125d4bb826908188c",
+  "L3": "b85092ae0dda19af91e1cd05c36eb3dbd4413cb3d1f4636658e2b65a7a54b6f5"
+ },
+ "arm_n_changes": {
+  "B0": 0,
+  "B1": 1,
+  "B2": 93,
+  "B3": 83,
+  "B4": 21,
+  "B5": 180,
+  "B6": 8,
+  "B7": 0,
+  "L0": 0,
+  "L1": 2,
+  "L2": 2,
+  "L3": 2
+ },
+ "development_record": {
+  "note": "pre-freeze development on LabServer69; not evidence",
+  "code": "fc817fc5 (dev v2; probe v1 ran the earlier uncommitted dev deploy on bbee66fc)",
+  "dev_v2_tests": {
+   "T1_arms": true,
+   "T4_stats": true,
+   "T5_classifier": true,
+   "T7_rules": true,
+   "T2_layout": true,
+   "T3_fast_loop": true,
+   "T6_b7_lights": true
+  },
+  "dev_v2_tests_all_pass": true,
+  "dev_v2_G_spp16_2items": {
+   "B0": 0.00040881998490943536,
+   "B1": 0.00017769605950810206,
+   "B2": 0.13359589165190883,
+   "B3": 0.04946726906046951,
+   "B4": 0.00036705718646789636,
+   "B5": 0.18724749607420213,
+   "B6": 0.0019800589739768872,
+   "B7": 5.9117951080236393e-05,
+   "L0": 0.6507916712767687,
+   "L1": 0.2956460517116273,
+   "L2": 0.6657984402124848,
+   "L3": 0.30478243479875217
+  },
+  "dev_v2_status": "DONE 2026-12-21T14:11:26+09:00 gen_failed 0 train_failed 0 stats 12",
+  "probe_v1": {
+   "B0": {
+    "G_1item_full_spp": 0.0008228343217141892,
+    "top_share_median": {
+     "0.001": 0.14423769574960704,
+     "0.01": 0.46587690963971806
+    },
+    "train_item_s": [
+     29.58829230070114
+    ],
+    "val_item_s": [
+     107.81241310574114
+    ],
+    "train60_s10202": {
+     "seconds": 48.33348148688674,
+     "peak_mib": 13606.50048828125,
+     "k_1item": 68.985854906311
+    },
+    "train60_s10203": {
+     "seconds": 43.93271771632135,
+     "peak_mib": 13606.50048828125,
+     "k_1item": 68.985854906311
+    }
+   },
+   "L0": {
+    "G_1item_full_spp": 0.970158720197862,
+    "top_share_median": {
+     "0.001": 0.006612931896568641,
+     "0.01": 0.0576175884850612
+    },
+    "train_item_s": [
+     8.450287699699402
+    ],
+    "val_item_s": [
+     42.998448671773076
+    ],
+    "train60_s10202": {
+     "seconds": 15.621957937255502,
+     "peak_mib": 4462.6240234375,
+     "k_1item": 0.6073095277268573
+    },
+    "train60_s10203": {
+     "seconds": 12.740369161590934,
+     "peak_mib": 4462.6240234375,
+     "k_1item": 0.6073095277268573
+    }
+   },
+   "gpu_peak_mib_2gen_plus_bmw_trainer": 19248,
+   "timing_note": "item times measured with 2 generation workers and one trainer sharing the 3090"
+  },
+  "dev_v2_tests_seconds": 591.3032760620117
+ },
+ "arm_xml_note": "arm XML hashes from arms118l make on LabServer69 (Linux, LF); the same code on Windows writes CRLF XML"
+}
