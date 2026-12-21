@@ -923,3 +923,20 @@ This corrects how the frozen Phase C chain uses device memory. Protocol settings
   - Smoke at tiny settings (scratch), with the limit set to 3 builds: four processes, each resuming at its predecessor's checkpoint (steps 16, 32 and 48), completed 60 steps with validations at 16, 32, 48 and 60.
   - The supervisor's spawn path was checked with an unknown case: three child failures, then exit 1, with no output written.
   - The 32 package tests pass.
+
+### Phase C completed (2026-12-21)
+
+- The chain `wl139_phase_c` ended DONE at 11:33.
+  - near finished at 00:36 under 2d7b7faf, on the third try, which resumed from step 16,000.
+  - area (00:36–04:49) and sss (04:49–11:33) ran under the supervisor of ea27a0f4. Each used four fresh processes: three process-limit exits, three resumes, and no failure.
+- Validation mean loss (2 records, every 2,000 steps); the selected weights are the lowest:
+
+| case | 2,000 | 4,000 | 6,000 | 8,000 | 10,000 | 12,000 | 14,000 | 16,000 | 18,000 | 20,000 | selected |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| near | 0.2032 | 0.1867 | 0.1907 | 0.2090 | 0.1824 | 0.1831 | 0.1892 | 0.1765 | 0.1790 | 0.1787 | step 16,000, 0.1765 |
+| area | 0.2512 | 0.2991 | 0.2398 | 0.2796 | 0.2564 | 0.2191 | 0.2677 | 0.2325 | 0.2130 | 0.2191 | step 18,000, 0.2130 |
+| sss | 0.1137 | 0.0992 | 0.1035 | 0.1059 | 0.1068 | 0.1043 | 0.1106 | 0.0977 | 0.0992 | 0.0995 | step 16,000, 0.0977 |
+
+- Flux ratio of validation record 0 at step 20,000 (per channel): near 0.987/0.987/0.988, area 0.936/0.973/0.976, sss 0.958/0.954/0.952.
+- Outputs in `results/coflo139/phase_c/` (5.5 GB, gitignored): per case `<case>_generator.pt` (selected), `_final.pt` (step 20,000), `_scale_only.pt`, `_last.ckpt`, `_history.json`, `_generator.log`; chain log `run.status` and `logs/`.
+- These are training-time validation numbers only. They are not Phase D evidence; no protocol was frozen on them.
