@@ -1,0 +1,20 @@
+chain start 04:49:59
+smoke64 ok 04:51:06
+chain end 05:31:43 exit 1 05:31:43
+resume start 05:32:25
+chain end 07:14:03 exit 1 07:14:03
+supp start 07:14:06
+supp end 07:16:05 exit 0 07:16:05
+msplit smoke start 07:16:14
+msplit smoke failed 07:17:20
+h1 rerun start 07:17:32
+h1 rerun end 07:51:45 exit 0 07:51:45
+msplit smoke2 start 07:51:48
+msplit start 07:52:57
+msplit end 08:00:49 exit 0 08:00:49
+fixB smoke start 08:00:49
+fixB start 08:01:54
+fixB end 08:07:41 exit 0 08:07:41
+tail done 08:07:41
+msplit2 start 08:10:05
+msplit2 end 08:17:55 exit 0 08:17:55
