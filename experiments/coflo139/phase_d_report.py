@@ -327,6 +327,16 @@ def main():
     cam_rows = [[html.escape(TITLE[r["view"]]), r["pose"], r["band"], fmt(r["eps"]), fmt(r["se"]), f"{r['n_eff']:.0f}", r["verdict"]]
                 for r in scores["rows"] if r["kind"] == "secondary" and r["arm"] == "prod" and r["roi"] == "surface"
                 and r["band"] in ("n1", "n2")]
+    MARM = {"prod": "production (CoFLO)", "noG": "without Global tail", "scale": "untrained generator (scale only)",
+            "stale": "stale pre-edit state"}
+    MARM["oracle"] = "physical-response operators (oracle, no generator)"
+    arm_rows = [[html.escape(TITLE[r["view"]]), r["pose"], MARM[r["arm"]], {"n3p": "n ≥ 3"}.get(r["band"], r["band"]),
+                 fmt(r["eps"]), fmt(r["se"]), f"{r['n_eff']:.0f}", fmt(r["energy"], 3), r["verdict"]]
+                for r in scores["rows"] if r["roi"] == "surface" and r["against"] == "R0" and r["arm"] in ("noG", "scale", "oracle")
+                and r["band"] in ("n3p", "total")]
+    med_rows = [[html.escape(TITLE[r["view"]]), r["pose"], MARM.get(r["arm"], r["arm"]), {"n3p": "n ≥ 3"}.get(r["band"], r["band"]),
+                 fmt(r["eps"]), fmt(r["se"]), f"{r['n_eff']:.0f}", fmt(r["energy"], 3), r["verdict"]]
+                for r in scores["rows"] if r["roi"] == "medium" and r["against"] == "R0"]
     d23 = [[html.escape(TITLE[v]), f"{F['D2_global_tail'][v]['delta']:+.4f} ± {F['D2_global_tail'][v]['se']:.4f}",
             F["D2_global_tail"][v]["finding"], f"{F['D3_training'][v]['delta']:+.4f} ± {F['D3_training'][v]['se']:.4f}",
             F["D3_training"][v]["finding"]] for v in F["D2_global_tail"]]
@@ -393,6 +403,8 @@ M = {M:.4g} ({CLIP_PCT}th percentile of the absolute luminance difference over t
 NOT_EVALUABLE when n_eff &lt; 20. eps is the debiased relative L2 of luminance over 8 × 8 blocks of two independent halves.</li></ul>
 <h2>D1 fidelity: production against R0 (primary)</h2>{table(d1_rows, ["configuration", "pose", "band", "eps", "SE", "n_eff", "energy ratio", "verdict"])}
 <h2>Camera-side physical bands n = 1, 2 (secondary)</h2>{table(cam_rows, ["configuration", "pose", "band", "eps", "SE", "n_eff", "verdict"])}
+<h2>Diagnostic arms against R0, surface ROI (secondary)</h2><p>The oracle arm uses operators compiled from the scene's own physical BSDFs and, as frozen, has no generator: its n ≥ 3 band is single (+ explicit b<sub>3</sub>) only and lacks the Global tail.</p>{table(arm_rows, ["configuration", "pose", "arm", "band", "eps", "SE", "n_eff", "energy ratio", "verdict"])}
+<h2>Medium boundary ROI, WL101 SSS sphere (secondary)</h2><p>Pixels whose 16 jittered rays all hit the medium boundary. On this boundary every band, n = 1 included, is read from the medium's outgoing states, so these rows test the medium response itself; they are secondary in the frozen protocol and do not enter D1.</p>{table(med_rows, ["configuration", "pose", "arm", "band", "eps", "SE", "n_eff", "energy ratio", "verdict"])}
 <h2>D2 Global tail and D3 training (band n ≥ 3, pose A)</h2>
 <p>delta = eps(arm) − eps(production); the finding needs delta ≥ 0.05 and delta − 1.96 SE &gt; 0.</p>
 {table(d23, ["configuration", "D2 delta (without Global tail)", "D2", "D3 delta (untrained generator)", "D3"])}
