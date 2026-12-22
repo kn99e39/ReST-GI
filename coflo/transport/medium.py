@@ -22,6 +22,8 @@ the outgoing state on the same boundary (5 x 11 lattice), one interaction per ex
 Restricted geometry qualification: a kernel is trained for one asset and is valid for that asset only.
 """
 
+import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as Fn
@@ -237,3 +239,296 @@ def scattered_rows(op, Bm, incident_rows):
     addr = torch.einsum("abc,ac->bc", op.K0, e0) + torch.einsum("abci,aic->bc", op.KG, ei) + Bm.T @ e0
     o = (op.profile * addr[:, :, None]).permute(0, 2, 1)
     return o.reshape(len(op.patches), op.car.NB, -1, 3)
+
+
+# ------------------------------------------------------------------------------------------------ atom-level M_scat
+# WL139A design decision 2. The address-level kernel above reads the incident state through the address flux and four
+# first moments; the medium response at the boundary depends on the joint within-address distribution (entry position
+# and in-bin direction, and their correlation), so M_scat is evaluated per atom drawn from the incident state at full
+# lattice resolution, like M_ball, and both use the same atoms.
+
+def boundary_patch_table(carrier, spec_index, to_object):
+    """Object-local frames of the medium's boundary patches at their centres: patches [P_m], table [P_m, 12]
+    (centre, tangent, bitangent, normal; asset frame)."""
+    dev = carrier.device
+    patches = torch.nonzero(carrier.patch_surface == spec_index)[:, 0]
+    q = torch.full((len(patches), 4), .5, dtype=DT, device=dev)
+    point, _, _ = carrier.rays(patches, torch.zeros_like(patches), q)
+    _, _, _, t, b, n = carrier.locate(carrier.patch_surface[patches], point)
+    M = torch.as_tensor(to_object, dtype=DT, device=dev)
+    R, T = M[:3, :3], M[:3, 3]
+    return patches, torch.cat([point @ R.T + T, t @ R.T, b @ R.T, n @ R.T], -1).to(torch.float32)
+
+
+def atom_features(point, normal, w, to_object):
+    """Atoms (world point, world normal, direction away from the surface) -> asset-frame features [n, 9]."""
+    M = torch.as_tensor(to_object, dtype=point.dtype, device=point.device)
+    R, T = M[:3, :3], M[:3, 3]
+    return torch.cat([point @ R.T + T, normal @ R.T, w @ R.T], -1).to(torch.float32)
+
+
+class AtomScatterKernel(nn.Module):
+    """Learned multiply scattered response of one medium asset per entry atom (continuous entry point, normal and
+    direction in the asset frame): scattered albedo, exit patch, exit bin given the patch, and exit spatial (5 x 5) and
+    angular (11 x 11) node distributions given the exit address (product within the address). Pair features are
+    expressed in the exit patch's frame, so the operator is attached to the asset and follows it under rigid edits."""
+
+    PAIR = 16
+
+    def __init__(self, nb=64, hidden=128, patch_hidden=64, node_hidden=None, node_layers=2, fourier=0, scale=1.0,
+                 angular_given_spatial=False, spatial_fine=0):
+        """fourier > 0 adds sin / cos features of the atom's position in the exit patch frame at frequencies
+        2^k / scale, k < fourier (scale: a length of the asset, e.g. its patch size), to the bin and node heads.
+        angular_given_spatial: True conditions the exit angular node distribution on the exit spatial position in
+        the patch (autoregressive within the address), instead of a product with the spatial distribution per atom;
+        "exit" conditions it on the exit address and the exit spatial position only (no atom features); "exit_pair"
+        conditions it on the same exit features plus the atom's pair features (entry relative to the exit patch). The
+        carrier's frame turns across a curved patch, so one atom's exit direction coordinates depend on where it
+        leaves; a per-atom product mixed over atoms builds a within-address correlation the physical response does
+        not have (WL139A Stage 2 diagnosis).
+        spatial_fine = F > 0 (with angular_given_spatial): the exit position in the patch is a categorical over F x F
+        cells, uniform within a cell, so the angular head is conditioned at application on continuous exit positions
+        distributed as in training; the sampled position deposits on the 5 x 5 spatial nodes by its hat weights."""
+        super().__init__()
+        node_hidden = node_hidden or hidden
+        self.config = dict(nb=nb, hidden=hidden, patch_hidden=patch_hidden, node_hidden=node_hidden,
+                           node_layers=node_layers, fourier=fourier, scale=scale,
+                           angular_given_spatial=angular_given_spatial, spatial_fine=spatial_fine)
+        extra = 6 * fourier
+        self.entry = _mlp(9, hidden, 3, 2)                                  # scattered albedo (3)
+        self.patch = _mlp(self.PAIR, patch_hidden, 3, 2)                    # exit patch logit (3)
+        self.bin = _mlp(self.PAIR + extra, node_hidden, 3 * nb, node_layers)        # exit bin logits given the patch
+        if angular_given_spatial:
+            ns = spatial_fine * spatial_fine if spatial_fine else 25
+            self.node = _mlp(self.PAIR + extra + 3, node_hidden, 3 * ns, node_layers)       # spatial | address
+            n_in = {"exit": 12 + 3 + 2 + 16, "exit_pair": 12 + 3 + 2 + 16 + self.PAIR + extra}.get(
+                angular_given_spatial, self.PAIR + extra + 5)
+            self.ang = _mlp(n_in, node_hidden, 3 * 121, node_layers)                        # angular | address, uv
+        else:
+            self.node = _mlp(self.PAIR + extra + 3, node_hidden, 3 * (25 + 121), node_layers)   # exit nodes | address
+        self.register_buffer("freq", (2. ** torch.arange(fourier, dtype=torch.float32)) * (math.pi / scale), persistent=False)
+        with torch.no_grad():
+            for head in (self.patch, self.bin, self.node) + ((self.ang,) if angular_given_spatial else ()):
+                head[-1].weight.zero_()
+                head[-1].bias.zero_()
+
+    def _enc(self, pf):
+        if len(self.freq) == 0:
+            return pf
+        x = pf[..., :3, None] * self.freq                                   # position in the exit patch frame
+        return torch.cat([pf, torch.sin(x).flatten(-2), torch.cos(x).flatten(-2)], -1)
+
+    @staticmethod
+    def pair_features(fa, table):
+        """Atoms fa [n, 9] against exit patches table [m, 12] (broadcast: n x m pairs or n == m rows) -> [.., 16]."""
+        x, nrm, w = fa[..., 0:3], fa[..., 3:6], fa[..., 6:9]
+        c, t, b, n = table[..., 0:3], table[..., 3:6], table[..., 6:9], table[..., 9:12]
+        d = x - c
+        loc = lambda v: torch.stack([(v * t).sum(-1), (v * b).sum(-1), (v * n).sum(-1)], -1)
+        return torch.cat([loc(d), d.norm(dim=-1, keepdim=True), loc(w), loc(nrm), c, n], -1)
+
+    def albedo(self, fa):
+        return Fn.softplus(self.entry(fa))
+
+    def patch_logp(self, fa, table):
+        """[n, m, 3] log exit patch distribution of each atom over all m boundary patches."""
+        n, m = len(fa), len(table)
+        y = self.patch(self.pair_features(fa[:, None].expand(n, m, 9), table[None].expand(n, m, 12)))
+        return torch.log_softmax(y, dim=1)
+
+    def bin_logp(self, pf):
+        """pf [n, 16] pair features of the exit patch -> [n, 3, nb] log exit bin distribution."""
+        return torch.log_softmax(self.bin(self._enc(pf)).view(len(pf), 3, -1), dim=-1)
+
+    def node_logp(self, pf, wb):
+        """pf [n, 16], wb [n, 3] exit bin centre direction (exit patch frame) -> log spatial [n, 3, 25] and angular
+        [n, 3, 121] node distributions (product form; angular_given_spatial=False)."""
+        y = self.node(torch.cat([self._enc(pf), wb], -1)).view(len(pf), 3, 146)
+        return torch.log_softmax(y[..., :25], -1), torch.log_softmax(y[..., 25:], -1)
+
+    def spatial_logp(self, pf, wb):
+        """angular_given_spatial: log spatial node distribution [n, 3, 25] (or, with spatial_fine F, cell distribution
+        [n, 3, F * F], cell index iu * F + iv) given the exit address."""
+        return torch.log_softmax(self.node(torch.cat([self._enc(pf), wb], -1)).view(len(pf), 3, -1), -1)
+
+    def angular_logp(self, pf, wb, uv, tab=None):
+        """angular_given_spatial: log angular node distribution [n, 3, 121] given the exit address (pair features pf,
+        or for "exit" the exit patch's table row tab [n, 12]), its bin centre direction wb and the exit spatial
+        position uv [n, 2] in the patch."""
+        mode = self.config.get("angular_given_spatial")
+        if mode in ("exit", "exit_pair"):
+            f = uv[..., None] * (math.pi * 2. ** torch.arange(4, device=uv.device, dtype=uv.dtype))
+            x = [tab, wb, uv, torch.sin(f).flatten(-2), torch.cos(f).flatten(-2)]
+            if mode == "exit_pair":
+                x.append(self._enc(pf))
+            y = self.ang(torch.cat(x, -1))
+            return torch.log_softmax(y.view(len(uv), 3, 121), -1)
+        y = self.ang(torch.cat([self._enc(pf), wb, uv], -1)).view(len(pf), 3, 121)
+        return torch.log_softmax(y, -1)
+
+
+def hat2(uv, n):
+    """Bilinear hat stencil of points uv [m, 2] in [0, 1]^2 on an n x n node grid: (node indices [m, 4], weights)."""
+    x = uv.clamp(0, 1) * (n - 1)
+    lo = torch.minimum(x.floor().long(), torch.full_like(x, n - 2, dtype=torch.long))
+    f = x - lo
+    idx, wts = [], []
+    for du in (0, 1):
+        for dv in (0, 1):
+            idx.append((lo[:, 0] + du) * n + lo[:, 1] + dv)
+            wts.append((f[:, 0] if du else 1 - f[:, 0]) * (f[:, 1] if dv else 1 - f[:, 1]))
+    return torch.stack(idx, 1), torch.stack(wts, 1)
+
+
+def _tent(node, intervals, gen):
+    """Positions in [0, 1] drawn from the 1D hat functions of nodes [n, d] on a grid of `intervals` intervals
+    (half hats at the ends)."""
+    u = torch.rand(node.shape + (2,), generator=gen, device=node.device).sum(-1) - 1.          # triangular on (-1, 1)
+    c = node.float() / intervals
+    x = c + u / intervals
+    x = torch.where(node == 0, u.abs() / intervals, x)
+    x = torch.where(node == intervals, 1. - u.abs() / intervals, x)
+    return x
+
+
+class AtomMediumOperator:
+    """M = M_scat + M_ball for one medium asset in its current pose, with the atom-level learned M_scat (WL139A design
+    decision 2). Both terms are sampled from the same atoms of the incident state (callable as the medium term of
+    apply_response). Deposits go to the outgoing nodes directly (lattice coefficients, no extra stencil)."""
+
+    def __init__(self, carrier, spec_index, kernel, to_object, sigma_t, chunk=65536, address_product=False):
+        """address_product (product-form kernels only): instead of one sampled exit node per atom, each atom adds its
+        weight and its expected exit spatial and angular distributions to its sampled exit address; after all launches
+        each address deposits totals x spatial marginal x angular marginal, all mixed over the atoms (the per-address
+        product form; a per-atom product mixed over atoms builds a within-address correlation the physical response
+        does not have, WL139A Stage 2)."""
+        self.address_product = bool(address_product)
+        self.car, self.spec, self.sigma = carrier, spec_index, float(sigma_t)
+        self.kernel, self.to_object, self.chunk = kernel.eval(), to_object, int(chunk)
+        self.patches, self.table = boundary_patch_table(carrier, spec_index, to_object)
+        self.A = len(self.patches) * carrier.NB
+        nb = torch.arange(carrier.NB, device=carrier.device)
+        half = torch.full((carrier.NB,), .5, dtype=DT, device=carrier.device)
+        self.bin_dir = bin_directions(carrier.nz, carrier.nphi, nb, half, half).to(torch.float32)   # [NB, 3] local
+
+    def _ballistic(self, adapter, patch, bins, q, flux, point, w, out, launches):
+        import mitsuba as mi
+        car = self.car
+        d = -w
+        si = adapter.scene.ray_intersect(mi.Ray3f(to_dr3(point + d * EPS, mi.Point3f), to_dr3(d)))
+        index = index_torch(adapter.shape_index(si))
+        hit = si.is_valid().torch().bool() & (index == self.spec)
+        L = si.t.torch().to(DT) + EPS
+        p_exit = to_torch3(si.p)
+        atten = torch.exp(-self.sigma * L)[:, None]
+        sel = torch.nonzero(hit)[:, 0]
+        for c0 in range(0, len(sel), ADD_CHUNK):
+            sc = sel[c0:c0 + ADD_CHUNK]
+            surface = torch.full((len(sc),), self.spec, dtype=torch.long, device=car.device)
+            pa, ba, qa, _ = car.address(surface, p_exit[sc], d[sc])
+            out.add(pa, ba, qa, (flux[sc].to(DT) * atten[sc]) / launches)
+
+    @torch.no_grad()
+    def _scattered(self, fa, flux, out, launches, gen, acc=None):
+        """Sample one exit node per atom from the channel-mean distribution; per-channel weights p_c / p_mean. With
+        acc (see address_product) the exit address is sampled and the node distributions are accumulated."""
+        car, k, NB = self.car, self.kernel, self.car.NB
+        per = out.lattice.per
+        ov = out.values
+        for c0 in range(0, len(fa), self.chunk):
+            f = fa[c0:c0 + self.chunk]
+            n = len(f)
+            wgt = flux[c0:c0 + self.chunk].to(torch.float32) * k.albedo(f) / launches          # [n, 3]
+            lp = k.patch_logp(f, self.table)                                                   # [n, m, 3]
+            pbar = lp.exp().mean(-1)
+            j = torch.multinomial(pbar, 1, generator=gen)[:, 0]
+            pick = lambda logp, pb, idx: (logp.gather(-1, idx[:, None, None].expand(n, 3, 1))[..., 0].exp()
+                                          / pb.gather(-1, idx[:, None])[..., 0:1].clamp_min(1e-30))
+            wgt = wgt * pick(lp.permute(0, 2, 1), pbar, j)
+            tab = self.table[j]
+            pf = k.pair_features(f, tab)
+            lb = k.bin_logp(pf)                                                                # [n, 3, NB]
+            bbar = lb.exp().mean(1)
+            bsel = torch.multinomial(bbar, 1, generator=gen)[:, 0]
+            wgt = wgt * pick(lb, bbar, bsel)
+            wb = self.bin_dir[bsel]
+            F = k.config.get("spatial_fine", 0)
+            if F:
+                ls = k.spatial_logp(pf, wb)                                                    # [n, 3, F * F]
+                sbar = ls.exp().mean(1)
+                t = torch.multinomial(sbar, 1, generator=gen)[:, 0]
+                uv = (torch.stack([t // F, t % F], -1).float()
+                      + torch.rand((n, 2), generator=gen, device=t.device)) / F
+                la = k.angular_logp(pf, wb, uv, tab)
+            elif k.config.get("angular_given_spatial"):
+                ls = k.spatial_logp(pf, wb)
+                sbar = ls.exp().mean(1)
+                t = torch.multinomial(sbar, 1, generator=gen)[:, 0]
+                # the deposit stays at node t (its lattice coefficient); the angular head is conditioned on an exit
+                # position drawn from node t's hat (the exits a node coefficient stands for, under a locally flat
+                # density), matching the continuous exit positions it is trained on
+                uv = _tent(torch.stack([t // 5, t % 5], -1), 4, gen)
+                la = k.angular_logp(pf, wb, uv, tab)
+            else:
+                ls, la = k.node_logp(pf, wb)
+                if acc is not None:
+                    a = j * NB + bsel                                                          # local exit address
+                    acc["T"].index_add_(0, a, wgt)
+                    acc["S"].index_add_(0, a, wgt[..., None] * ls.exp())
+                    acc["A"].index_add_(0, a, wgt[..., None] * la.exp())
+                    del f, lp, pbar, j, tab, pf, lb, bbar, bsel, wb, ls, la, wgt, a
+                    continue
+                sbar = ls.exp().mean(1)
+                t = torch.multinomial(sbar, 1, generator=gen)[:, 0]
+            abar = la.exp().mean(1)
+            u = torch.multinomial(abar, 1, generator=gen)[:, 0]
+            wgt = wgt * pick(ls, sbar, t) * pick(la, abar, u)
+            cell = self.patches[j] * NB + bsel
+            if F:
+                si, sw = hat2(uv, 5)                                                           # [n, 4]
+                ov.index_add_(0, ((cell * per + u)[:, None] + si * 121).reshape(-1),
+                              (wgt[:, None] * sw[..., None]).reshape(-1, 3).to(ov.dtype))
+            else:
+                ov.index_add_(0, cell * per + t * 121 + u, wgt.to(ov.dtype))
+            del f, lp, pbar, j, tab, pf, lb, bbar, bsel, wb, ls, la, sbar, abar, t, u, cell, wgt
+
+    def __call__(self, incident, out, *, adapter, launches, packets, seed, terms=("scattered", "ballistic")):
+        assert out.lattice.sizes == (5, 5, 11, 11)
+        car, NB = self.car, self.car.NB
+        per_in = incident.lattice.per
+        local = FunctionalField.__new__(FunctionalField)
+        local.carrier, local.lattice = car, incident.lattice
+        local.values = incident.values.view(car.NP, NB, per_in, 3)[self.patches].reshape(-1, 3)
+        gen = torch.Generator(device=car.device).manual_seed(int(seed))
+        gen_s = torch.Generator(device=car.device).manual_seed(int(seed) * 7919 + 17)
+        acc = self.new_accumulator() if self.address_product and "scattered" in terms else None
+        for _ in range(launches):
+            patch, bins, q, flux = local.draw(packets, gen)
+            if len(patch) == 0:
+                break
+            patch = self.patches[patch]
+            point, nrm, w = car.rays(patch, bins, q)
+            if "ballistic" in terms:
+                self._ballistic(adapter, patch, bins, q, flux, point, w, out, launches)
+            if "scattered" in terms:
+                self._scattered(atom_features(point, nrm, w, self.to_object), flux, out, launches, gen_s, acc)
+            del patch, bins, q, flux, point, nrm, w
+        del local
+        if acc is not None:
+            self.flush(acc, out)
+        return out
+
+    def new_accumulator(self):
+        assert "angular_given_spatial" not in self.kernel.config or not self.kernel.config["angular_given_spatial"]
+        z = lambda *s: torch.zeros(s, dtype=torch.float32, device=self.car.device)
+        return dict(T=z(self.A, 3), S=z(self.A, 3, 25), A=z(self.A, 3, 121))
+
+    def flush(self, acc, out):
+        """Deposit totals x spatial marginal x angular marginal per exit address: S[t] A[u] / T."""
+        NB, per = self.car.NB, out.lattice.per
+        cells = (self.patches[:, None] * NB + torch.arange(NB, device=self.car.device)).reshape(-1)
+        ov = out.values.view(-1, per, 3)
+        for c0 in range(0, self.A, 512):
+            sl = slice(c0, c0 + 512)
+            v = acc["S"][sl, :, :, None] * acc["A"][sl, :, None, :] / acc["T"][sl, :, None, None].clamp_min(1e-30)
+            ov.index_add_(0, cells[sl], v.permute(0, 2, 3, 1).reshape(-1, per, 3).to(ov.dtype))
