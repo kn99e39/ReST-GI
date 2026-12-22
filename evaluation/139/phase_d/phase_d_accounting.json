@@ -1,0 +1,57 @@
+{
+ "parameters": {
+  "compiler_diffuse": 149056,
+  "compiler_rough_conductor": 149312,
+  "medium_kernel": 128466,
+  "generator_near": 886977,
+  "generator_area": 886977,
+  "generator_sss": 886977,
+  "wl130b_boundary_net": 9858
+ },
+ "training_seconds": {
+  "compiler_diffuse": {
+   "reference": 9.81608247756958,
+   "training": 388.4341883659363
+  },
+  "compiler_rough_conductor": {
+   "reference": 14.061795234680176,
+   "training": 387.411416053772
+  },
+  "medium_kernel": 475.10492753982544,
+  "generator_near_steps_total": 11827.811192035675,
+  "operators_near": 3.446431875228882,
+  "generator_area_steps_total": 14548.792372703552,
+  "operators_area": 1.4975876808166504,
+  "generator_sss_steps_total": 23044.002217531204,
+  "operators_sss": 3.282902717590332
+ },
+ "operator_entries": {
+  "near": {
+   "0": 72855552,
+   "1": 72855552,
+   "2": 72855552,
+   "3": 72855552,
+   "5": 72855552,
+   "6": 72855552,
+   "7": 72855552
+  },
+  "area": {
+   "0": 72855552,
+   "1": 72855552,
+   "2": 72855552,
+   "3": 72855552,
+   "4": 72855552,
+   "5": 72855552
+  },
+  "sss": {
+   "0": 72855552,
+   "1": 72855552,
+   "3": 72855552,
+   "5": 72855552,
+   "6": 72855552,
+   "7": 72855552,
+   "2": 72855552
+  }
+ },
+ "note": "Generator step seconds are the logged wall time of the last training process segment; the chain log (phase_c/run.status) gives the start and end of every step."
+}
