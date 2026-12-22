@@ -1,0 +1,811 @@
+{
+ "id": "bitterli_living_room_2_pbrtv4",
+ "kind": "archive",
+ "script": "datasets/external_benchmarks/manifest_xb_runpaths.py",
+ "run_utc": "2026-12-19T20:10:15+00:00",
+ "source": {
+  "url": "https://benedikt-bitterli.me/resources/pbrt-v4/living-room-2.zip",
+  "landing": "https://benedikt-bitterli.me/resources/",
+  "license": "CC BY (Jay-Artist, 'The White Room')"
+ },
+ "zip_test": "ok",
+ "zip_members": 200,
+ "archive": {
+  "file": "original/bitterli_living_room_2_pbrtv4/archive/living-room-2.zip",
+  "bytes": 28388166,
+  "sha256": "9e995f49fd1f9d9e0496520a7e032f8f50c92dfd9da26080f72d2306f1da370d"
+ },
+ "files": {
+  "extracted/living-room-2/LICENSE.txt": {
+   "bytes": 525,
+   "sha256": "641209464c7dbfc7da8cb2e3ea2bd923d93508739194eb5f8e5f444874a786ce"
+  },
+  "extracted/living-room-2/models/Mesh000.ply": {
+   "bytes": 9733,
+   "sha256": "64d34a535637c508ccfedf1fd6d8d7d0fb81eb60d49eb6630cd2352431548f6e"
+  },
+  "extracted/living-room-2/models/Mesh001.ply": {
+   "bytes": 841,
+   "sha256": "b1fb95fb104fe9c62418a6a67444ad65d3b287ad21d3cb47488116d07d30cefd"
+  },
+  "extracted/living-room-2/models/Mesh002.ply": {
+   "bytes": 844553,
+   "sha256": "f472cbab441dae4889a0ab6cbfe0af4ebf080677fa154517b00450a05aa2c89c"
+  },
+  "extracted/living-room-2/models/Mesh003.ply": {
+   "bytes": 275015,
+   "sha256": "936e11fb96ab3c3fdbb977ece058ffaa42a1c40b0a55508c560032d1ac1b9de8"
+  },
+  "extracted/living-room-2/models/Mesh004.ply": {
+   "bytes": 440136,
+   "sha256": "5f49d27d336924970299beea54829f57fdbf100c23fc29e127485f18a7c5b676"
+  },
+  "extracted/living-room-2/models/Mesh005.ply": {
+   "bytes": 38406,
+   "sha256": "4775d53af8fea6981d8f37eb82f0ef2686ee5620b9cbd30ae0d304ad6194e478"
+  },
+  "extracted/living-room-2/models/Mesh006.ply": {
+   "bytes": 38406,
+   "sha256": "44f1e18d648b7445e1b0f08ab90f0ddf6756b1d8e98a53ad2d151f935d90acbe"
+  },
+  "extracted/living-room-2/models/Mesh007.ply": {
+   "bytes": 1477,
+   "sha256": "a1e11f478177f8c18184d0a1b621d28eec5fbc3b538747919dcfd52a12445101"
+  },
+  "extracted/living-room-2/models/Mesh008.ply": {
+   "bytes": 21205,
+   "sha256": "5d31c0e7dd76c56adbc8c4f4ca53311ac2bda1fe30cb694a0a5df366c24967d6"
+  },
+  "extracted/living-room-2/models/Mesh009.ply": {
+   "bytes": 20501,
+   "sha256": "e8fbfe4fe6040032ea1ff6e5896f2427857cf7afbaa092b59c7aead1c3ee807d"
+  },
+  "extracted/living-room-2/models/Mesh010.ply": {
+   "bytes": 430984,
+   "sha256": "98f247a2d4ed0184c941983207a6d67d850312b8029564dd5bfe0e2e3d24f240"
+  },
+  "extracted/living-room-2/models/Mesh011.ply": {
+   "bytes": 35624,
+   "sha256": "ac1ddd48dd2b5228ed5afdb0ab1b869742a61ecbf99b611ab811ec61daa37b78"
+  },
+  "extracted/living-room-2/models/Mesh012.ply": {
+   "bytes": 201599,
+   "sha256": "41e990e9dd10881fa896df627ebcb6315bc3dc0f1356a5b6769e295b121f7ea2"
+  },
+  "extracted/living-room-2/models/Mesh013.ply": {
+   "bytes": 438632,
+   "sha256": "3a6b4ed6edcdc67224328d62f9b93f8f3697dfed8ab8ffdb2d8ca7573d0c8bab"
+  },
+  "extracted/living-room-2/models/Mesh014.ply": {
+   "bytes": 438632,
+   "sha256": "68b1bbad90b2a199cc0b1086d5f58f190fca86041861cedc6e75f3f212900726"
+  },
+  "extracted/living-room-2/models/Mesh015.ply": {
+   "bytes": 58240,
+   "sha256": "7d9108f25a1052c1b1d0550d9f583ce31544d758528c6cd46422fd8ae0d44153"
+  },
+  "extracted/living-room-2/models/Mesh016.ply": {
+   "bytes": 62069,
+   "sha256": "444fa805c2d301b1b1b126cbc718b349bda8a7d0409daf2efa1a828415131460"
+  },
+  "extracted/living-room-2/models/Mesh017.ply": {
+   "bytes": 36625,
+   "sha256": "970ac74ecf5e7dbeaf5e5ca24b3584c80f22050c4b79b009b094c2a149d26f99"
+  },
+  "extracted/living-room-2/models/Mesh018.ply": {
+   "bytes": 24581,
+   "sha256": "12bc0ddbe95e17fd3cbfa92b5b07d16bd18843cfc302666e65008a25dac7178e"
+  },
+  "extracted/living-room-2/models/Mesh019.ply": {
+   "bytes": 2023,
+   "sha256": "949985febd532f8971f1dcdbbcf53761ba4d7f5005660057c5bd604c68666ccc"
+  },
+  "extracted/living-room-2/models/Mesh020.ply": {
+   "bytes": 2023,
+   "sha256": "4b20a66de2d3c48856a95e5c95d66cf282f04a176c383babbe310afd07cd5edb"
+  },
+  "extracted/living-room-2/models/Mesh021.ply": {
+   "bytes": 8883,
+   "sha256": "ab5463924d407541c333b3feab334996415e794da9767615204bda41c056b23d"
+  },
+  "extracted/living-room-2/models/Mesh022.ply": {
+   "bytes": 422664,
+   "sha256": "40b0e2b8b6165ca15cdb2fcc1776e3b2318640b714bffe8d11b3e6a0b4d335cd"
+  },
+  "extracted/living-room-2/models/Mesh023.ply": {
+   "bytes": 11119,
+   "sha256": "afa7d5062657a050cc7a118ddf8ade3a9d4c03a2bb7df9b858f96509aa4d019c"
+  },
+  "extracted/living-room-2/models/Mesh024.ply": {
+   "bytes": 200967,
+   "sha256": "d05b136c2b75f8a3dc76f45805a3f8940bbd9bddf6f05f1debe1776c57fa8e5a"
+  },
+  "extracted/living-room-2/models/Mesh025.ply": {
+   "bytes": 12485,
+   "sha256": "9cb76d2e2ca7c840e2540c6165b3bf5c332dd281034cfa8885adadc2d2a3eee2"
+  },
+  "extracted/living-room-2/models/Mesh026.ply": {
+   "bytes": 235655,
+   "sha256": "586edace9ad3236bae2115e5fc7872be9ccc6a5c035c557990ecb169d30527ec"
+  },
+  "extracted/living-room-2/models/Mesh027.ply": {
+   "bytes": 152199,
+   "sha256": "4da2bea1eb274a7f359044d4d3d676e67bc2cda35f872f3b3a6d7267e2ac9590"
+  },
+  "extracted/living-room-2/models/Mesh028.ply": {
+   "bytes": 129927,
+   "sha256": "4a9c1eb86daedde11c60cceed256bf6e65c1aba8affdb7b34b59d624a870efa9"
+  },
+  "extracted/living-room-2/models/Mesh029.ply": {
+   "bytes": 44934,
+   "sha256": "5d1f143accec382c5efcabb00f36f9a9d1c3e68a5f3d9c9484dc33d13841ab71"
+  },
+  "extracted/living-room-2/models/Mesh030.ply": {
+   "bytes": 17349,
+   "sha256": "c65ace07f5fb2fa3570dd9a65b01a8d02105e4390474796d363e37d076890d45"
+  },
+  "extracted/living-room-2/models/Mesh031.ply": {
+   "bytes": 17999,
+   "sha256": "01168866b8b1a0d0e7b05af30dc9b0f6ae78a41acb183d15a393932bfca40476"
+  },
+  "extracted/living-room-2/models/Mesh032.ply": {
+   "bytes": 97799,
+   "sha256": "c880a8c6b2f36bcbfcd56eb06dff7188b379c290404f0daf562f2ec4e82aebfa"
+  },
+  "extracted/living-room-2/models/Mesh033.ply": {
+   "bytes": 2693,
+   "sha256": "71eacfa72428dc337dd73949746531add72802bd30847d42d7bad0db7ad3b427"
+  },
+  "extracted/living-room-2/models/Mesh034.ply": {
+   "bytes": 1529,
+   "sha256": "2383816b560921311520fc4391fe0025dc8655bdff2b0608775ac4387038b693"
+  },
+  "extracted/living-room-2/models/Mesh035.ply": {
+   "bytes": 129927,
+   "sha256": "322023fe9dc057e5b2efad67c44258106ea856e2dfc2c73594a6cfea4c1728e7"
+  },
+  "extracted/living-room-2/models/Mesh036.ply": {
+   "bytes": 927,
+   "sha256": "f687affaed845728affb205518966e2672df86e4d3e496e01178d05ccc91d3f3"
+  },
+  "extracted/living-room-2/models/Mesh037.ply": {
+   "bytes": 14565,
+   "sha256": "a5be46268b137bebbc6a493a6e4155a047cf8df2010d8e013ff33ccd7388b003"
+  },
+  "extracted/living-room-2/models/Mesh038.ply": {
+   "bytes": 14565,
+   "sha256": "9fb9cc59da171484a5d598120dce0a820e8bc483b8126baaec4c18a966a58b2a"
+  },
+  "extracted/living-room-2/models/Mesh039.ply": {
+   "bytes": 927,
+   "sha256": "32f66af90de082ddf5fd0754fa0d19a81f0aea575fd450534925ae13f694ff02"
+  },
+  "extracted/living-room-2/models/Mesh040.ply": {
+   "bytes": 574088,
+   "sha256": "1e9a8481eefc3efdbf33e36da6eb99444ab5cd9719731a1b092208dc7ed239ce"
+  },
+  "extracted/living-room-2/models/Mesh041.ply": {
+   "bytes": 1669,
+   "sha256": "fb6230c406d1a115c254f9ac72440b68f862420da90c27b7a6a7302c87467b67"
+  },
+  "extracted/living-room-2/models/Mesh042.ply": {
+   "bytes": 2693,
+   "sha256": "cf87dd885fb8bfce9c030705ed31c81001bac895dfe33284458525bb94616dbf"
+  },
+  "extracted/living-room-2/models/Mesh043.ply": {
+   "bytes": 29648,
+   "sha256": "da74bbd1cfe4e1b10a835da4b636f50f92b9c6fd48a59d1486ea342bf18a1584"
+  },
+  "extracted/living-room-2/models/Mesh044.ply": {
+   "bytes": 142343,
+   "sha256": "9ce73a1707fbdef0f2add4e78dfeb18aef0d12f3e5f5b2d7cfa9ceb55e71ad9b"
+  },
+  "extracted/living-room-2/models/Mesh045.ply": {
+   "bytes": 75785,
+   "sha256": "a1759bd7c604605373db750959f5da6996e0ae8485da77c15bed0cb1c81bf959"
+  },
+  "extracted/living-room-2/models/Mesh046.ply": {
+   "bytes": 9989,
+   "sha256": "b3830ddfbdfb47fc97b4b90e988bb5423e5b4b973223ee02ef51b44de57ea321"
+  },
+  "extracted/living-room-2/models/Mesh047.ply": {
+   "bytes": 9989,
+   "sha256": "9a583d9fafb1c2d1eae0dda2d7f0a9ccf59bf0e19f4824ecc556a7d4cbc4b895"
+  },
+  "extracted/living-room-2/models/Mesh048.ply": {
+   "bytes": 6121,
+   "sha256": "88d93788cf2e09101843d04cab6b9f5c87335354caf45418ac6446d2550dcf6a"
+  },
+  "extracted/living-room-2/models/Mesh049.ply": {
+   "bytes": 574088,
+   "sha256": "151efd57245a9f6ad315a01af3dc43cb8e0327d131fe6c4bf93ba776a6db8e91"
+  },
+  "extracted/living-room-2/models/Mesh050.ply": {
+   "bytes": 30068,
+   "sha256": "210abde35b8b8ff523bd0844e361140c997ef2e5c2ea5ca160fec0aa7b1d41e6"
+  },
+  "extracted/living-room-2/models/Mesh051.ply": {
+   "bytes": 279719,
+   "sha256": "218042ad1a9d29bf2b0aec1b0cc3e364374c5e33b08eee7fd48bf7706b391f75"
+  },
+  "extracted/living-room-2/models/Mesh052.ply": {
+   "bytes": 4228,
+   "sha256": "6f2584d17b3721a7bba1dc5957a9f3d43207356b8beee23a5e4c80bb58e4c2fa"
+  },
+  "extracted/living-room-2/models/Mesh053.ply": {
+   "bytes": 11597,
+   "sha256": "f04133f2b43676d474481562c8f4c6f37382b02d6fca340b56149b95d09e6de7"
+  },
+  "extracted/living-room-2/models/Mesh054.ply": {
+   "bytes": 276615,
+   "sha256": "e2e407abc136c0ee1deca0b6482be8639b9167bdf7e7b95ee6264b44702311f8"
+  },
+  "extracted/living-room-2/models/Mesh055.ply": {
+   "bytes": 6991,
+   "sha256": "6fccceee484e0802b7b304dd025c7ca266df524a8634b3389ec6a0ed21ea2519"
+  },
+  "extracted/living-room-2/models/Mesh056.ply": {
+   "bytes": 309,
+   "sha256": "44415bc9bef84e15bc3a0af201e3fa7d797f76f689e634fb585115f8f793f36f"
+  },
+  "extracted/living-room-2/models/Mesh057.ply": {
+   "bytes": 236039,
+   "sha256": "152254e84f942e8bd8adb9ccf2d4d2e5ea46b6421136727f5a1bf0f14e7f27a3"
+  },
+  "extracted/living-room-2/models/Mesh058.ply": {
+   "bytes": 16133,
+   "sha256": "9495874f81c2336f825492f894e90d11ee2ba0d6e0cb010f6fa8f77095c804c2"
+  },
+  "extracted/living-room-2/models/Mesh059.ply": {
+   "bytes": 1107,
+   "sha256": "7d923e5bac9370de34c77a63829f4505ec790d2e3443a69903e2e82fba23c777"
+  },
+  "extracted/living-room-2/models/Mesh060.ply": {
+   "bytes": 63015,
+   "sha256": "e8e63f35fb7b05b16b003523f0ed7dd4141fbadb99dacdf953c16a166cc7ad86"
+  },
+  "extracted/living-room-2/models/Mesh061.ply": {
+   "bytes": 163191,
+   "sha256": "44c1a6d8a6059eca591c872dff2638099c09ef5354eb5535343b48b0437d65e1"
+  },
+  "extracted/living-room-2/models/Mesh062.ply": {
+   "bytes": 40289,
+   "sha256": "f224942b90add2664ddc92f83d091b1b1dc7f9b6b0086899e85027f3dadd9765"
+  },
+  "extracted/living-room-2/models/Mesh063.ply": {
+   "bytes": 31941,
+   "sha256": "c17094d32fb9e5c8bb800d7ff50020a8fe4066db6a766873b2308d9b1d40d710"
+  },
+  "extracted/living-room-2/models/Mesh064.ply": {
+   "bytes": 15621,
+   "sha256": "9fe0856677162b6a34f5b8b77f6d3f825be0bff5469cb5dc80adf3b865e10749"
+  },
+  "extracted/living-room-2/models/Mesh065.ply": {
+   "bytes": 2697,
+   "sha256": "3968dfb8e07cfc5bd62f3678d8e9c5c6cf29cf0dd575804959b2b3c230233a1e"
+  },
+  "extracted/living-room-2/models/Mesh066.ply": {
+   "bytes": 11397,
+   "sha256": "ef051fcc212eecfc3e2279f3008791eaaf960bec86a5fae9fc760bead3ffc717"
+  },
+  "extracted/living-room-2/models/Mesh067.ply": {
+   "bytes": 10175,
+   "sha256": "3c2f2f742addbf3fe80a4298661e4af03f1420d056dd9ba663b8a0bf16879605"
+  },
+  "extracted/living-room-2/models/Mesh068.ply": {
+   "bytes": 309,
+   "sha256": "c77a14afb8f02aa4ec96d432436d6c48908d7a59002de5543810be809998b27c"
+  },
+  "extracted/living-room-2/models/Mesh069.ply": {
+   "bytes": 35109,
+   "sha256": "6363dd32775ccbd3120deafced20662c65f7e4aa17445ea13d1b4f1131ca7200"
+  },
+  "extracted/living-room-2/models/Mesh070.ply": {
+   "bytes": 18359,
+   "sha256": "ca68ddb8590b03db9a4481e002ca93f855e3ff5c7d894dea181d6db4a87f423f"
+  },
+  "extracted/living-room-2/models/Mesh071.ply": {
+   "bytes": 1449,
+   "sha256": "a66b282f1f5ffda0b8fc871cf94ae60a2cd23be5aef87f54fc9e6126ca6a4ea3"
+  },
+  "extracted/living-room-2/models/Mesh072.ply": {
+   "bytes": 2934,
+   "sha256": "1620b1029ca6c0db88f31b42ad7191cdab5956d334c90ae476f9091e81fa2943"
+  },
+  "extracted/living-room-2/models/Mesh073.ply": {
+   "bytes": 2697,
+   "sha256": "70422ecea9469feedd9394b20eda5921531032c6c53a63717e32b71180e9c3ca"
+  },
+  "extracted/living-room-2/models/Mesh074.ply": {
+   "bytes": 24581,
+   "sha256": "cad8bfdd47f87d605da9138590541c659098ccde9c3c083cef86f0effc4fac8a"
+  },
+  "extracted/living-room-2/models/Mesh075.ply": {
+   "bytes": 22005,
+   "sha256": "e4f2f6337e4348c6b776f7adce6826b04a6dc80b123624144e34adcb0fd6dbfe"
+  },
+  "extracted/living-room-2/models/Mesh076.ply": {
+   "bytes": 38310,
+   "sha256": "343b6ae9f27bbbaea57d8e4c50a3e557818b824f43661b38cb2a8fe3507a11fe"
+  },
+  "extracted/living-room-2/models/Mesh077.ply": {
+   "bytes": 309,
+   "sha256": "143611729b1e0e57969cc4a737d368c7a7a4621cd6e203599555825b65d3498e"
+  },
+  "extracted/living-room-2/models/Mesh078.ply": {
+   "bytes": 1489,
+   "sha256": "2404bd9d713491cdc771d71da5c022e072e4e46f76fdf7c2f6f081098c10f122"
+  },
+  "extracted/living-room-2/models/Mesh079.ply": {
+   "bytes": 393864,
+   "sha256": "271517bf747c1629656ace36e4a0c60e541046d0e8cfe064e7741a84d37ca400"
+  },
+  "extracted/living-room-2/models/Mesh080.ply": {
+   "bytes": 38310,
+   "sha256": "358c2460d23a5fbf5f272089533310ad0061dd6b68fa6fb777d1e18ef765af2e"
+  },
+  "extracted/living-room-2/models/Mesh081.ply": {
+   "bytes": 252807,
+   "sha256": "3eed886abc355528d12c7c84415b8c50c3ca88456d501bec1f0d1790d66d9444"
+  },
+  "extracted/living-room-2/models/Mesh082.ply": {
+   "bytes": 236039,
+   "sha256": "949861dba1f45a846a991b45585f68cb84635a2faa83f0a4b163f511712cc3ba"
+  },
+  "extracted/living-room-2/models/Mesh083.ply": {
+   "bytes": 1529,
+   "sha256": "bc6ab98a5132374bf2d271c13120f892aa706bdcfe937c4212388501545c027d"
+  },
+  "extracted/living-room-2/models/Mesh084.ply": {
+   "bytes": 101713,
+   "sha256": "f50be03a7f301339426b8027b621b485561bbb2e5d53044917878f9461caab16"
+  },
+  "extracted/living-room-2/models/Mesh085.ply": {
+   "bytes": 37344,
+   "sha256": "5d207571604d9b88b6bc3fb0130fa3af7a18c38d4911c2c9d274dc23fafc3195"
+  },
+  "extracted/living-room-2/models/Mesh086.ply": {
+   "bytes": 126535,
+   "sha256": "85cfda2df4f82e0cee9785641e15fb2f539ec4eb4d86d36ea2824566a616b412"
+  },
+  "extracted/living-room-2/models/Mesh087.ply": {
+   "bytes": 35126,
+   "sha256": "67ea22cd27c9bf7bacdb4073255f415bdb24d3c1cdba9e247c2dbb8fded165b3"
+  },
+  "extracted/living-room-2/models/Mesh088.ply": {
+   "bytes": 122823,
+   "sha256": "90d03575855c55a55f5139f635f016d1fd7cbc4a9df96f8673545d78ed1ce137"
+  },
+  "extracted/living-room-2/models/Mesh089.ply": {
+   "bytes": 274855,
+   "sha256": "b910a25e2d9dc021e003e958171df61a90becb3abeaef91879b5cf808035b2ed"
+  },
+  "extracted/living-room-2/models/Mesh090.ply": {
+   "bytes": 35073,
+   "sha256": "bc6174852fefbd8195c0ce9e296ab4947fb361410a1ea8fda5dd0e355d68f085"
+  },
+  "extracted/living-room-2/models/Mesh091.ply": {
+   "bytes": 236039,
+   "sha256": "398f5840af505ed6013dee572e772c60a7ed2162118e47d5545663ea1336cd31"
+  },
+  "extracted/living-room-2/models/Mesh092.ply": {
+   "bytes": 2697,
+   "sha256": "c02e858588c9d7c288be5d23f6245bb225935a96d9782fd53143ad094dec800f"
+  },
+  "extracted/living-room-2/models/Mesh093.ply": {
+   "bytes": 48886,
+   "sha256": "fdefde4e3866256c6a460be7eaa82c917343e3be2dec4f662a3713028fe1ff7d"
+  },
+  "extracted/living-room-2/models/Mesh094.ply": {
+   "bytes": 27367,
+   "sha256": "fdca37d7418b047554f52d8a5c426c12507a720162de7c9072ab7e6ed8536956"
+  },
+  "extracted/living-room-2/models/Mesh095.ply": {
+   "bytes": 23973,
+   "sha256": "8a57652029ceec74fc66673850b8a9f68d3c5f85bcc5be596a89cb16026f18d4"
+  },
+  "extracted/living-room-2/models/Mesh096.ply": {
+   "bytes": 6751,
+   "sha256": "5e8a984b0d7b9bd3606e4b8e5f927a054de6c50e7c1d00dbc00b8cd17b739f1d"
+  },
+  "extracted/living-room-2/models/Mesh097.ply": {
+   "bytes": 6885,
+   "sha256": "1510dfc656e3ff344ee9e3105b66fe80d971fa7c372dd462107a3e78ddbe79f7"
+  },
+  "extracted/living-room-2/models/Mesh098.ply": {
+   "bytes": 6991,
+   "sha256": "b6c4bae77eda1e1058bda1baf3736c9774fd2d85429bdc2d26a40b7bf4512e25"
+  },
+  "extracted/living-room-2/models/Mesh099.ply": {
+   "bytes": 2697,
+   "sha256": "3f50d2df2f3b0fe51e77e8fb9a072fda648a60f3955b50ac7b23be351c58b896"
+  },
+  "extracted/living-room-2/models/Mesh100.ply": {
+   "bytes": 11597,
+   "sha256": "9ad4837348583ad03a4341c9fb037f3677a62262bd48fe1f02b41565c9757eeb"
+  },
+  "extracted/living-room-2/models/Mesh101.ply": {
+   "bytes": 438632,
+   "sha256": "3ca000f3632c691a55eeb0a0802c9abd7b2c8114315bfe924df692e2b799040e"
+  },
+  "extracted/living-room-2/models/Mesh102.ply": {
+   "bytes": 71945,
+   "sha256": "822f02f11730d7a6902ef73a1b4781ea0dad2e69b6111076a9e4fae73f74cf85"
+  },
+  "extracted/living-room-2/models/Mesh103.ply": {
+   "bytes": 2697,
+   "sha256": "821930a67e31ee6195274cc79cc838e9ed72f355b91efd2f49e799809b038342"
+  },
+  "extracted/living-room-2/models/Mesh104.ply": {
+   "bytes": 50838,
+   "sha256": "b100edbd2b7c3ca2b5b5cafcdce6af7f3d7beac315a7ab3f0fdf8fd22fbda951"
+  },
+  "extracted/living-room-2/models/Mesh105.ply": {
+   "bytes": 309,
+   "sha256": "ea6a1de3676702a58111c2cfee1b39d130c089b24440eb9723471d43105aaf65"
+  },
+  "extracted/living-room-2/models/Mesh106.ply": {
+   "bytes": 29157,
+   "sha256": "2fe05d237110aa07765a9c6c71d41ab7a83b1f14652dcba973681e3c5dcfeae0"
+  },
+  "extracted/living-room-2/models/Mesh107.ply": {
+   "bytes": 81929,
+   "sha256": "39026910e4e0e795c71fdb3454a2ad828fbbf6bbbae4a7ffd0cac62409656073"
+  },
+  "extracted/living-room-2/models/Mesh108.ply": {
+   "bytes": 38310,
+   "sha256": "77a2e2aef661baa3cfefdf49d2a16776c5aaf1b26bbf47da3babc5e17c2073cf"
+  },
+  "extracted/living-room-2/models/Mesh109.ply": {
+   "bytes": 1449,
+   "sha256": "0e0e46f66e7f9a5a91cbaa80cf54d7ba819f6362a80ccd10d6137673c7ab69d1"
+  },
+  "extracted/living-room-2/models/Mesh110.ply": {
+   "bytes": 37910,
+   "sha256": "895ec7bde374e59db0a319235559439d7d96b974671e335910ee765b3ced6c29"
+  },
+  "extracted/living-room-2/models/Mesh111.ply": {
+   "bytes": 34496,
+   "sha256": "1c942ba1fa96deaee13f108e5bba6ceb52c667a085968c9216fb8c18b9b62a45"
+  },
+  "extracted/living-room-2/models/Mesh112.ply": {
+   "bytes": 799,
+   "sha256": "80e2411e89f78ad3414b8c648a6813df705975e7bd04d042fa296b6f6d7a39a4"
+  },
+  "extracted/living-room-2/models/Mesh113.ply": {
+   "bytes": 32342,
+   "sha256": "bc5dacc4d5285a0d8bbed9c9d58ec2ee2a05afe1454443724fea481336965cee"
+  },
+  "extracted/living-room-2/models/Mesh114.ply": {
+   "bytes": 50838,
+   "sha256": "e5b77172de3fd4911f63bc7f3e88b4c0a116f9974598b3ee282e07fda7893dcd"
+  },
+  "extracted/living-room-2/models/Mesh115.ply": {
+   "bytes": 18559,
+   "sha256": "17edceb3935910a98001555ac227f2dba819a83e421f111cb8455d54c4e065f2"
+  },
+  "extracted/living-room-2/models/Mesh116.ply": {
+   "bytes": 11597,
+   "sha256": "404d2ae264384b455fcb5a0aa6c5adb0058a15bffc8900b6aea292f3aaa48c75"
+  },
+  "extracted/living-room-2/models/Mesh117.ply": {
+   "bytes": 75385,
+   "sha256": "64366599f5ddcff77a5c1a78d187ff94cd92b8deaa2bdaff8604ee530432d8d9"
+  },
+  "extracted/living-room-2/models/Mesh118.ply": {
+   "bytes": 50838,
+   "sha256": "539e33efedb270d3eea3ec5d786dd9f3f1ad16ef48081cc4b71628559526effc"
+  },
+  "extracted/living-room-2/models/Mesh119.ply": {
+   "bytes": 34496,
+   "sha256": "7dde49c20cbd712ae10f9ea20ae0652f8d837f1b8dde6f11cbbdf6c3978334d8"
+  },
+  "extracted/living-room-2/models/Mesh120.ply": {
+   "bytes": 16743,
+   "sha256": "66c8508a16a2729e1eb477134c5207696558c545cb5c215d73a630b98cc65bc4"
+  },
+  "extracted/living-room-2/models/Mesh121.ply": {
+   "bytes": 3754,
+   "sha256": "5fee6374d77beff6650b15bbdec6716a4932a6623698a3d58fa3bab0e533f470"
+  },
+  "extracted/living-room-2/models/Mesh122.ply": {
+   "bytes": 80807,
+   "sha256": "12eecb159ce7ab692d9ceb73090f7615eb4b3db96da203b2cc8eb7b516487f9c"
+  },
+  "extracted/living-room-2/models/Mesh123.ply": {
+   "bytes": 37910,
+   "sha256": "2de15d0933de749c4ec72e237aa0fbcfa4bf2f8a3baa57d883377036d7901138"
+  },
+  "extracted/living-room-2/models/Mesh124.ply": {
+   "bytes": 19199,
+   "sha256": "aecdfc8b77b97abd233d35f978d4cf3291f5498e2cb9ad84f4f4c24c2b1cbe74"
+  },
+  "extracted/living-room-2/models/Mesh125.ply": {
+   "bytes": 927,
+   "sha256": "0aecaacd3ff4479e2da731ee027e574632afbe40a1d8b924139a847dc72a5a29"
+  },
+  "extracted/living-room-2/models/Mesh126.ply": {
+   "bytes": 2191,
+   "sha256": "fdf72d8cd12cc1bb763a40bd8051faa639bbef08ca5620528286a29f0aba1704"
+  },
+  "extracted/living-room-2/models/Mesh127.ply": {
+   "bytes": 6991,
+   "sha256": "c2315ee47ae2d94fb312eede7aa1c055a0dbb69df1feefa5ab3412498366f5e3"
+  },
+  "extracted/living-room-2/models/Mesh128.ply": {
+   "bytes": 3714,
+   "sha256": "d07b5e295fcdd087bc93449d0b80dc66cac2847dbea9fe5e46a55585c311440d"
+  },
+  "extracted/living-room-2/models/Mesh129.ply": {
+   "bytes": 309,
+   "sha256": "848e67f477356580aa58ce3f9d40be752c944605fb528f09e0a68b50b2b20e70"
+  },
+  "extracted/living-room-2/models/Mesh130.ply": {
+   "bytes": 5437386,
+   "sha256": "447d43673caed1a7c9e98030c113aba895db2f10bf9418eeb8d3914a1ce863ee"
+  },
+  "extracted/living-room-2/models/Mesh131.ply": {
+   "bytes": 6991,
+   "sha256": "a553cd42146138da3e45c517af1ecc90c29e8e2d315c5816d310d551677971df"
+  },
+  "extracted/living-room-2/models/Mesh132.ply": {
+   "bytes": 1489,
+   "sha256": "ddd3cbe2c9d99783f5740955e6681134ee15da9225cec8b3b988f9b17b00cd1c"
+  },
+  "extracted/living-room-2/models/Mesh133.ply": {
+   "bytes": 148743,
+   "sha256": "8236b58f22cded2a6487803d56b1c26b80108216e212f5c9b937e635881088b3"
+  },
+  "extracted/living-room-2/models/Mesh134.ply": {
+   "bytes": 430984,
+   "sha256": "bf3649840d8cc7f06b6d0870a084b5dae7a07519c29d32a7cd7e06c3639cc106"
+  },
+  "extracted/living-room-2/models/Mesh135.ply": {
+   "bytes": 1449,
+   "sha256": "71885e681b279844ea39a377269e29c66a520e3bb5a6dc0a7eabbab24376f7c3"
+  },
+  "extracted/living-room-2/models/Mesh136.ply": {
+   "bytes": 1529,
+   "sha256": "6fbcbd75d568ed1414eebf90677c8fa86db3151793f5c85791a2ff8653ce9063"
+  },
+  "extracted/living-room-2/models/Mesh137.ply": {
+   "bytes": 903,
+   "sha256": "174c95bcf49ee30c97bce341e2beb034416c1188f179ee0235cc7cc94a3cf14a"
+  },
+  "extracted/living-room-2/models/Mesh138.ply": {
+   "bytes": 26757,
+   "sha256": "8d58bf6ad445a99eb0b859a102291864a8ba1e857fd36026f6b85ee413b3e04d"
+  },
+  "extracted/living-room-2/models/Mesh139.ply": {
+   "bytes": 5190,
+   "sha256": "4598b17aa81e3c66ebf40278c8141f9b37837e2177f867468c24d4eee36acc45"
+  },
+  "extracted/living-room-2/models/Mesh140.ply": {
+   "bytes": 1609,
+   "sha256": "433ccc7fb1c7b09ee76190a5be5dc5d5de7044cf2e93972db19810c38a97aa05"
+  },
+  "extracted/living-room-2/models/Mesh141.ply": {
+   "bytes": 1449,
+   "sha256": "1e580ddfbe255bd72b992b7ea3f893f781f7bd2ff7158c13a6cb71759e64b1c7"
+  },
+  "extracted/living-room-2/models/Mesh142.ply": {
+   "bytes": 37382,
+   "sha256": "710676b30a15b24ca9a3bbe09c2e34b3be0952f23de5bb4f924faed89f2f610e"
+  },
+  "extracted/living-room-2/models/Mesh143.ply": {
+   "bytes": 5190,
+   "sha256": "264d48210ae6269fb7fe0c110a64224e917bcf5b7bc56b79a11f5ff459f70da5"
+  },
+  "extracted/living-room-2/models/Mesh144.ply": {
+   "bytes": 1569,
+   "sha256": "35bc4e9323d5fd432e1cf139a53916e7b6b356cfd001d3c8d9c9f6d8986ec74d"
+  },
+  "extracted/living-room-2/models/Mesh145.ply": {
+   "bytes": 430984,
+   "sha256": "ec252d18376268b86cf6252e5e6ccd32dbdd667e05c85e61705d522eafdb15e4"
+  },
+  "extracted/living-room-2/models/Mesh146.ply": {
+   "bytes": 244967,
+   "sha256": "379465d3567a27ca9317c6242289cd58360c36e91134a9915e2e59cba3548cd2"
+  },
+  "extracted/living-room-2/models/Mesh147.ply": {
+   "bytes": 1489,
+   "sha256": "68993389682b5f023806f1b9701c96e59196c0d8f12a230978abe54e83cc9885"
+  },
+  "extracted/living-room-2/models/Mesh148.ply": {
+   "bytes": 1449,
+   "sha256": "194a89613913e3b66b0a0addf07e5ec6c2737a9fd7d5d31beb1bccf65438be60"
+  },
+  "extracted/living-room-2/models/Mesh149.ply": {
+   "bytes": 1449,
+   "sha256": "2e12aaa4f41a2597b08affd6f2e4c7200d84074f3552d3c05d8f7975350ec9f8"
+  },
+  "extracted/living-room-2/models/Mesh150.ply": {
+   "bytes": 1449,
+   "sha256": "c201a2afc553d44cb2b963496efd392117add96f4ee6670c3c4e188f0137d25d"
+  },
+  "extracted/living-room-2/models/Mesh151.ply": {
+   "bytes": 34496,
+   "sha256": "80c6631070c6bb397a02652d28979ff561cdf8d1265ecc0d99d60ae1f1e74f10"
+  },
+  "extracted/living-room-2/models/Mesh152.ply": {
+   "bytes": 309,
+   "sha256": "acb0689b6c6165ebbf43ba0a61950bd4587c37cd6390cfbddb8463329bec778d"
+  },
+  "extracted/living-room-2/models/Mesh153.ply": {
+   "bytes": 1489,
+   "sha256": "1717cb68cb5d4c706d86fb509029657c66fce21198643d4d05ca08feaa0e268b"
+  },
+  "extracted/living-room-2/models/Mesh154.ply": {
+   "bytes": 24645,
+   "sha256": "b67e28452c72eb5d8c956f5e55c4ab83fedd9234510624a0701af72c2ba8caaf"
+  },
+  "extracted/living-room-2/models/Mesh155.ply": {
+   "bytes": 2697,
+   "sha256": "c4919c6939d73e6e7d044fd18078cfef5055af1461d482e8e75f7264e0b2c69c"
+  },
+  "extracted/living-room-2/models/Mesh156.ply": {
+   "bytes": 1489,
+   "sha256": "44f3938be3a31b6c485feba5b9bd92b533c0dd4fcd9791dd293334dad59e09a0"
+  },
+  "extracted/living-room-2/models/Mesh157.ply": {
+   "bytes": 1609,
+   "sha256": "0f7bc8789cd8f767d0556365692277ed8bce2776a1cd09e327be58bb2a74e3d0"
+  },
+  "extracted/living-room-2/models/Mesh158.ply": {
+   "bytes": 2697,
+   "sha256": "182693fa20f46d17314f7c57a158fc91547ec02ad0fb0c6e6fbb8fd53bb83b3e"
+  },
+  "extracted/living-room-2/models/Mesh159.ply": {
+   "bytes": 1529,
+   "sha256": "635b0df838d898c4db9d5148f7a30fe9f9677e5b5785de2eb262a1c3f00f60a2"
+  },
+  "extracted/living-room-2/models/Mesh160.ply": {
+   "bytes": 50838,
+   "sha256": "f25973484048321f337e2a22c66a88e45d937474904aa4cb27de58e375897162"
+  },
+  "extracted/living-room-2/models/Mesh161.ply": {
+   "bytes": 2697,
+   "sha256": "b502351aa5eddb228119d67492ea3b2b166ccc13261117db53d90ed336d3f44d"
+  },
+  "extracted/living-room-2/models/Mesh162.ply": {
+   "bytes": 10175,
+   "sha256": "8287f47476bf7a03a2d8938d8f5507e9face979393371209b083d102df60e874"
+  },
+  "extracted/living-room-2/models/Mesh163.ply": {
+   "bytes": 201951,
+   "sha256": "c53891eb1b31c21366124649c448f14116ddf9ea504dadd18b0063c33425f48f"
+  },
+  "extracted/living-room-2/models/Mesh164.ply": {
+   "bytes": 297960,
+   "sha256": "7b6f5fee7b6ce8279f8760cdce3aef8cdfddd8acc69835722f7a10a649f72112"
+  },
+  "extracted/living-room-2/models/Mesh165.ply": {
+   "bytes": 36624,
+   "sha256": "5788837250a702722c445f566900039d1c2e22c3eabcf27f83431e75cbfc20d9"
+  },
+  "extracted/living-room-2/models/Mesh166.ply": {
+   "bytes": 38310,
+   "sha256": "70da73c20e7cd0b7f591f8932adbeec962c6b4e29aeab02fbe527c2f6b89893e"
+  },
+  "extracted/living-room-2/models/Mesh167.ply": {
+   "bytes": 126535,
+   "sha256": "c690b1ecab1207b0f34571a36910592cc7abb6241a4da19b1b59200e570a9246"
+  },
+  "extracted/living-room-2/models/Mesh168.ply": {
+   "bytes": 192999,
+   "sha256": "b82e0776f71de4c5f2b1255cf2c3cab0e3095592a077bc822368538aa43b6ee4"
+  },
+  "extracted/living-room-2/models/Mesh169.ply": {
+   "bytes": 309,
+   "sha256": "be3ef37f36edaf67851f8f889adc124546fc76100e00643ae8d6f45927a73e46"
+  },
+  "extracted/living-room-2/models/Mesh170.ply": {
+   "bytes": 6991,
+   "sha256": "9c2fb2b87ec484293edc5d002abb28f953d737c9712d23d844c9d0cc021e9e41"
+  },
+  "extracted/living-room-2/models/Mesh171.ply": {
+   "bytes": 84391,
+   "sha256": "08ba13b6c1e27ffe86e9c0fbe94fb1195c20a2b425bc08aa61c4178f99d3c11e"
+  },
+  "extracted/living-room-2/models/Mesh172.ply": {
+   "bytes": 5771,
+   "sha256": "f4772df0de681017a495598c78a59787e7e5242109c942c09f6bcbe0d5c3e554"
+  },
+  "extracted/living-room-2/models/Mesh173.ply": {
+   "bytes": 8563,
+   "sha256": "e9dc63b3780febdfbc9cce697bbe5e99ce02ae978a7302dc867512ede28c5c0e"
+  },
+  "extracted/living-room-2/models/Mesh174.ply": {
+   "bytes": 8563,
+   "sha256": "8490c4cec7da83a7d27c198659f933557c5077bc60c565813cd120707ab57739"
+  },
+  "extracted/living-room-2/models/Mesh175.ply": {
+   "bytes": 1529,
+   "sha256": "b264201e7a0f5e4e60711482b57a4bab3ab543f5812d57998ad53505f0e52b7f"
+  },
+  "extracted/living-room-2/models/Mesh176.ply": {
+   "bytes": 2697,
+   "sha256": "584a8d590bb9af0c9a40d7064082953cd593c6e8663c61373959c487842608cd"
+  },
+  "extracted/living-room-2/models/Mesh177.ply": {
+   "bytes": 2697,
+   "sha256": "a051cd281f0ff02202b4485ed370c1de2fdd368a1e7f3d1ddf6c9d639452a04d"
+  },
+  "extracted/living-room-2/models/Mesh178.ply": {
+   "bytes": 104935,
+   "sha256": "7cb79f8286b932309721f8fa09178ee3f7b5c8280f69154e6991fab10068dfb6"
+  },
+  "extracted/living-room-2/models/Mesh179.ply": {
+   "bytes": 14565,
+   "sha256": "fb982eb285566369a9e6dd892af490f18024dd216b9197f1ca30937e6795c1cd"
+  },
+  "extracted/living-room-2/scene-v4.pbrt": {
+   "bytes": 28544,
+   "sha256": "bad45d37081bbac84c6e0a3bfa0aff3eea72a30ec69d181d7f83d27d1f8fec7a"
+  },
+  "extracted/living-room-2/textures/apple.tga": {
+   "bytes": 1054844,
+   "sha256": "8deb719959e70920a7dde8b20937cd3a7af3c2410d4e4eb5af5a90bd8754a90f"
+  },
+  "extracted/living-room-2/textures/book-spines.tga": {
+   "bytes": 4603544,
+   "sha256": "b52a3226449f5c63e19b1dfe8efdaeabbe587eef61ab5e0026887d0261991ee0"
+  },
+  "extracted/living-room-2/textures/carpet-text3b.tga": {
+   "bytes": 2070572,
+   "sha256": "202dfc2c2574f5e23fea067937362f282645d8b0195184e64d051e296f90c99d"
+  },
+  "extracted/living-room-2/textures/cushion-green-circles.tga": {
+   "bytes": 1920044,
+   "sha256": "c6118beecade53e3c35f6c73cabb2221b14ddcf783de23bf973dbc56484e84bf"
+  },
+  "extracted/living-room-2/textures/cushion-purple-yellow-stripe.tga": {
+   "bytes": 1920044,
+   "sha256": "4c37d15445c7d8810e442750ebd8f8cb609ee32d2f9a6924a62ff05b0c2a814f"
+  },
+  "extracted/living-room-2/textures/cushion-stripe-purple.tga": {
+   "bytes": 1920044,
+   "sha256": "b8cfd450d1e245702d0e652dbc87c3101f0ac19b45dc3666e1d1befa8d0f25c9"
+  },
+  "extracted/living-room-2/textures/Frame.tga": {
+   "bytes": 1920044,
+   "sha256": "80c856eec921454c73d26c29ea2568448abd7aba2636b5ebe8e79d810a8ee248"
+  },
+  "extracted/living-room-2/textures/picture11-vert.tga": {
+   "bytes": 7372844,
+   "sha256": "d09a7d92a7fce4ca4912d9fa97aa415ff868e8c84079af455a64a8fbb049e73b"
+  },
+  "extracted/living-room-2/textures/picure4-grey.tga": {
+   "bytes": 6215084,
+   "sha256": "10278b405fa2f0aab374be8f5c77082faabaa6c99030b6100786c87013da36e6"
+  },
+  "extracted/living-room-2/textures/radio-dial-idea.tga": {
+   "bytes": 786476,
+   "sha256": "83fb2ad9e0b7e8a9f286556b15c448ae78908f7738b67bd60a1d0a4b8f19d5af"
+  },
+  "extracted/living-room-2/textures/Shade-paper.tga": {
+   "bytes": 3145772,
+   "sha256": "7df126348fddf355ce571b1c3cbbebdbccaa9b1fe6a7c9b013e578e08ebfe565"
+  },
+  "extracted/living-room-2/textures/shade-stripes.tga": {
+   "bytes": 1704044,
+   "sha256": "7e6d69ca4c941e8bdc88671637f13b90badde6be8b56fd445e7a0629ef69844a"
+  },
+  "extracted/living-room-2/textures/wood4.tga": {
+   "bytes": 5591084,
+   "sha256": "c1091547d0b314eac6308109472d5852f69068f789ab1c648cf2dfb7e0d04b41"
+  },
+  "extracted/living-room-2/TungstenRender.exr": {
+   "bytes": 2796880,
+   "sha256": "d4d3c732df5311a23d98b810458273a62b23fb9576af767d02a2659b52a68537"
+  },
+  "extracted/living-room-2/TungstenRender.png": {
+   "bytes": 934579,
+   "sha256": "c02be94dd2c7a04877304349fad7b0337eee44c3d197905f65be686da0a14341"
+  }
+ },
+ "file_count": 197,
+ "total_bytes": 63023921,
+ "status": "ACQUIRED"
+}

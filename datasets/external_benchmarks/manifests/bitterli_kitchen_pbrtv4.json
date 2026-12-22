@@ -1,0 +1,1271 @@
+{
+ "id": "bitterli_kitchen_pbrtv4",
+ "kind": "archive",
+ "script": "datasets/external_benchmarks/manifest_xb_runpaths.py",
+ "run_utc": "2026-12-19T20:10:15+00:00",
+ "source": {
+  "url": "https://benedikt-bitterli.me/resources/pbrt-v4/kitchen.zip",
+  "landing": "https://benedikt-bitterli.me/resources/",
+  "license": "CC BY (Jay-Artist, 'Country Kitchen')"
+ },
+ "zip_test": "ok",
+ "zip_members": 315,
+ "archive": {
+  "file": "original/bitterli_kitchen_pbrtv4/archive/kitchen.zip",
+  "bytes": 28397111,
+  "sha256": "8506052f2b938ef6c873941f2eb29f666c9678463ba153458da6b14a21b796b0"
+ },
+ "files": {
+  "extracted/kitchen/LICENSE.txt": {
+   "bytes": 526,
+   "sha256": "a355a12be01a8d7f104b0d0f42dd76f5d1c321b91ed20d55bf7231665a4b141d"
+  },
+  "extracted/kitchen/models/Mesh000.ply": {
+   "bytes": 45798,
+   "sha256": "42893a3ab3c1deacd05c2a866f14a225eb5dafc253cc889ac0fd1695ae987271"
+  },
+  "extracted/kitchen/models/Mesh001.ply": {
+   "bytes": 37382,
+   "sha256": "047e963203be96075a95a0e472c8cc3100752df47fe7d3ea2bfcc4679bc9a57e"
+  },
+  "extracted/kitchen/models/Mesh002.ply": {
+   "bytes": 148743,
+   "sha256": "db48d3d50ec2cb3f99c14030fd2f9d19f65464eb3a8f429b443068eddaeac975"
+  },
+  "extracted/kitchen/models/Mesh003.ply": {
+   "bytes": 189383,
+   "sha256": "782acb9863d198963b6d72a2606443ad0a87c6738476082cf3ea6126c29cdf2e"
+  },
+  "extracted/kitchen/models/Mesh004.ply": {
+   "bytes": 779145,
+   "sha256": "b9f2c47d3c72b15eaded89d3411e2b3e78bfa628732e41a54ea19d68f9b3713e"
+  },
+  "extracted/kitchen/models/Mesh005.ply": {
+   "bytes": 32006,
+   "sha256": "974b49f33715721504e916195dcddeb95082ff77c4755ed170e0a8868fe4ea19"
+  },
+  "extracted/kitchen/models/Mesh006.ply": {
+   "bytes": 44934,
+   "sha256": "e8771619578391fbc5f498240d92e6d2b3ab1381e43b489c04a2b3833d9ada76"
+  },
+  "extracted/kitchen/models/Mesh007.ply": {
+   "bytes": 16133,
+   "sha256": "b113379b77d11537fbfe4012c6349c94b03e3b7fea15db07fa5512a165d868b9"
+  },
+  "extracted/kitchen/models/Mesh008.ply": {
+   "bytes": 17999,
+   "sha256": "6c0ba3a13c825467319f9c847cbc852578f438c41b6ecbc242178386dcd9d1fc"
+  },
+  "extracted/kitchen/models/Mesh009.ply": {
+   "bytes": 27587,
+   "sha256": "991caecadf2e735cb16fd66b8348c8cfc0a4d22ae0f6c812757d30e7d009a80b"
+  },
+  "extracted/kitchen/models/Mesh010.ply": {
+   "bytes": 2460,
+   "sha256": "e85894b65913a656d8ff05756b88588186113956ade0903a78e581aa82ce6da1"
+  },
+  "extracted/kitchen/models/Mesh011.ply": {
+   "bytes": 28972,
+   "sha256": "0e8e40a4ea92f5ffdd83928c7cada0941d7c5b4555aa95382301771c08cc111a"
+  },
+  "extracted/kitchen/models/Mesh012.ply": {
+   "bytes": 841,
+   "sha256": "4e65c280829e75869bd6fdb2accb52e966f44ddb924485ebc480ba63cd56fabf"
+  },
+  "extracted/kitchen/models/Mesh013.ply": {
+   "bytes": 841,
+   "sha256": "b989c8a7781c4e6e304162e5bcaadffa2b5ee57d1db0b79406269e3a61eedd6a"
+  },
+  "extracted/kitchen/models/Mesh014.ply": {
+   "bytes": 29829,
+   "sha256": "55405e319bf1aa3b01b00a51abf54e7a1b12fc82f20cad7edf66d38c212c306f"
+  },
+  "extracted/kitchen/models/Mesh015.ply": {
+   "bytes": 388488,
+   "sha256": "a9554eb78e774216c42cb4fbd55710063a099c18e9617752e6f1e426522166c2"
+  },
+  "extracted/kitchen/models/Mesh016.ply": {
+   "bytes": 24581,
+   "sha256": "3a725cfc069d10ef054a25e79abdda58f2c5928122d9bad49e13fccc394e3dd1"
+  },
+  "extracted/kitchen/models/Mesh017.ply": {
+   "bytes": 212359,
+   "sha256": "4521bc97d8c8a6d32fbbbcaefc7741bd14383e92b29f1f88fd382fa4c8dda7f9"
+  },
+  "extracted/kitchen/models/Mesh018.ply": {
+   "bytes": 1449,
+   "sha256": "5fa0f04466d6c2324b7b1e90bd7b2eae14c9198fa65d2f89768caef4dbc0421e"
+  },
+  "extracted/kitchen/models/Mesh019.ply": {
+   "bytes": 146871,
+   "sha256": "fe1639a50af0e05c4083314d8017225b9a60b6b6ea15920ac08f85500d724985"
+  },
+  "extracted/kitchen/models/Mesh020.ply": {
+   "bytes": 13797,
+   "sha256": "e33a378009cb394d53471aa93c260f6692cf26264171b813242955fb0c89225d"
+  },
+  "extracted/kitchen/models/Mesh021.ply": {
+   "bytes": 104935,
+   "sha256": "a7649f7265dfdf10085097761120e8913624e06f69bab9772c0e4726b88293ed"
+  },
+  "extracted/kitchen/models/Mesh022.ply": {
+   "bytes": 68103,
+   "sha256": "999862575839a4e38732b1e8d845e03483b2e361d12e255a6978a5272049d436"
+  },
+  "extracted/kitchen/models/Mesh023.ply": {
+   "bytes": 13797,
+   "sha256": "52007f6aa93cca2ed8cf6b89d02c955da1835c18ba1b8ac41806c035081a2865"
+  },
+  "extracted/kitchen/models/Mesh024.ply": {
+   "bytes": 68103,
+   "sha256": "dfdae2df054e49087ca3a2f4a684d436229927385756e70200618e49fe1d9abe"
+  },
+  "extracted/kitchen/models/Mesh025.ply": {
+   "bytes": 68103,
+   "sha256": "f6a189dd6b5db16b324f278e3029864b33ef237976a7dd33b3d0212423896eb2"
+  },
+  "extracted/kitchen/models/Mesh026.ply": {
+   "bytes": 13797,
+   "sha256": "82e1bd5f8cfeb32d9e17f99af836e3db27e0d89428c17cfc865df037cc7dcc14"
+  },
+  "extracted/kitchen/models/Mesh027.ply": {
+   "bytes": 13797,
+   "sha256": "6bf8fc6f05324f6fa53a3308b1dc2af7d06d349b5e47ae014478007505551f37"
+  },
+  "extracted/kitchen/models/Mesh028.ply": {
+   "bytes": 68103,
+   "sha256": "c2f48a8b325cdea784a3b6b53078e912301db80b9d696baecd23de85b3d6558c"
+  },
+  "extracted/kitchen/models/Mesh029.ply": {
+   "bytes": 26239,
+   "sha256": "69aa1342bc0bbef58142b16ff058007ba7fed42bf90c26868e2b33f309d4edfc"
+  },
+  "extracted/kitchen/models/Mesh030.ply": {
+   "bytes": 2697,
+   "sha256": "3929b8e3a156b6861ceab755bbc059861228d3b93859ef4af6881381794a4f0d"
+  },
+  "extracted/kitchen/models/Mesh031.ply": {
+   "bytes": 983,
+   "sha256": "514d0b0ce3733033aae1abd9f7a957e504708a759388a2ebaa4776154113c234"
+  },
+  "extracted/kitchen/models/Mesh032.ply": {
+   "bytes": 2200,
+   "sha256": "c27eb670c50dfa801622bb8bbe4313e57569dccff467a9ade0a153fde494707e"
+  },
+  "extracted/kitchen/models/Mesh033.ply": {
+   "bytes": 80615,
+   "sha256": "02b7c018d8afa622d5c948c0b0d7495b6232c0243ef1e612fcc4283994765cda"
+  },
+  "extracted/kitchen/models/Mesh034.ply": {
+   "bytes": 80615,
+   "sha256": "0228301aaa44270fe949d3ffebb95283a7b1c170a2090effcbcea402dff783a7"
+  },
+  "extracted/kitchen/models/Mesh035.ply": {
+   "bytes": 40742,
+   "sha256": "0e25e5073452f1b661167972a02435e76b9d0b3b120b74f2e155bc0f5bcb0a04"
+  },
+  "extracted/kitchen/models/Mesh036.ply": {
+   "bytes": 515880,
+   "sha256": "db3bfe2423524528229e7584b6d3c131a965867cbbbbfc895e6440233c639ba8"
+  },
+  "extracted/kitchen/models/Mesh037.ply": {
+   "bytes": 160967,
+   "sha256": "47abacd45b2cbb88884072e4214ab0ca4102453f072126ff4da0bac1bac2cdff"
+  },
+  "extracted/kitchen/models/Mesh038.ply": {
+   "bytes": 20143,
+   "sha256": "15a645d94f2cb0c029831262cc23eb05e79f24504595521ba8b9fdd60e9e25bd"
+  },
+  "extracted/kitchen/models/Mesh039.ply": {
+   "bytes": 20647,
+   "sha256": "ca39c0d829b3b75fed6047f1114e44a50c74b8c35644084bc505a84204716b4c"
+  },
+  "extracted/kitchen/models/Mesh040.ply": {
+   "bytes": 80615,
+   "sha256": "beae6772b558f9705088fd17b9b494be08c136a590d565537dd28ef4c4891edc"
+  },
+  "extracted/kitchen/models/Mesh041.ply": {
+   "bytes": 6053,
+   "sha256": "f2345ed71e0b5d5e41a7339267d713cc239b460f006462187c72a65729996afa"
+  },
+  "extracted/kitchen/models/Mesh042.ply": {
+   "bytes": 80615,
+   "sha256": "4690f86dce323e9a59fd68d0e038ce634d68f98c540c05fdba274a21772fc403"
+  },
+  "extracted/kitchen/models/Mesh043.ply": {
+   "bytes": 6053,
+   "sha256": "f760b6ddeda131b224303c9b3fed122545b6075189f305dbb798fd74eb89b20d"
+  },
+  "extracted/kitchen/models/Mesh044.ply": {
+   "bytes": 6053,
+   "sha256": "9b5ee9123c7aeaf623b48b2cc422cfb04fce33c9b85a7362b2794c26ab6533f2"
+  },
+  "extracted/kitchen/models/Mesh045.ply": {
+   "bytes": 80615,
+   "sha256": "a3ba634d9b57bfbbf7cfe65b3458faecc2fcea63ee072b50322c9fbd7e6e0783"
+  },
+  "extracted/kitchen/models/Mesh046.ply": {
+   "bytes": 6053,
+   "sha256": "c561aecb76e67860ad40dbe30a8e85b936ac966918f7ce536761445beda96897"
+  },
+  "extracted/kitchen/models/Mesh047.ply": {
+   "bytes": 6053,
+   "sha256": "54fca3e44c8646d32949679f58508c73e8468d2e2f4ae21351f41a3fa1032cdf"
+  },
+  "extracted/kitchen/models/Mesh048.ply": {
+   "bytes": 1185,
+   "sha256": "dcd9872c5031d6a8f6d9f86447ae2e914dea463573e43f4f30dcddea528cd71d"
+  },
+  "extracted/kitchen/models/Mesh049.ply": {
+   "bytes": 24791,
+   "sha256": "de91c36051fd12834e050762ec9ef06f9c64b58bfe154c102e5d7c716619f86f"
+  },
+  "extracted/kitchen/models/Mesh050.ply": {
+   "bytes": 180487,
+   "sha256": "dd89c316da42dae64e42cba1ff1a9ea3a1805126df2d26190d242604dc4ebb7c"
+  },
+  "extracted/kitchen/models/Mesh051.ply": {
+   "bytes": 80615,
+   "sha256": "b572026de7e2c1f1ca72b0614a51d8659c00efa4c7da0e20159ab0d31b65c1c9"
+  },
+  "extracted/kitchen/models/Mesh052.ply": {
+   "bytes": 507144,
+   "sha256": "7617f1a01952ae9a5837ea89a5fd06670e29084b095e7e71caadd037e3fecc09"
+  },
+  "extracted/kitchen/models/Mesh053.ply": {
+   "bytes": 979,
+   "sha256": "ec2ae7f2e9685c84aa3c4f6046accd35d50637a5623d4f3df02bafe4ca76c810"
+  },
+  "extracted/kitchen/models/Mesh054.ply": {
+   "bytes": 1505545,
+   "sha256": "bbab3d88753d40c5c60b312b32c3e10969b6334a5388dbe351b1a994c2922cb4"
+  },
+  "extracted/kitchen/models/Mesh055.ply": {
+   "bytes": 30606,
+   "sha256": "0b474f842e82ff4b028fb9b8720b9a0910f9110fad0cf1facd459cc464294379"
+  },
+  "extracted/kitchen/models/Mesh056.ply": {
+   "bytes": 89849,
+   "sha256": "f515244d2014a49ef18946050d1c08dd22d75f1ab3e95663bd03d59a84af8eab"
+  },
+  "extracted/kitchen/models/Mesh057.ply": {
+   "bytes": 217543,
+   "sha256": "579c710eb50af2c992c7a15c462e773a8458dfe314a65ea65cfef58a8bdf0fac"
+  },
+  "extracted/kitchen/models/Mesh058.ply": {
+   "bytes": 64455,
+   "sha256": "c8c15f0d8e82aacb38a4d66f0e895bfbf4f63be11611f3aa6dd213c61f7cbd9d"
+  },
+  "extracted/kitchen/models/Mesh059.ply": {
+   "bytes": 75527,
+   "sha256": "862769d7939a1d3ccee6a224f4846d137a4b06bbb6c98350c703499edd763f6a"
+  },
+  "extracted/kitchen/models/Mesh060.ply": {
+   "bytes": 97031,
+   "sha256": "a5dec339eda329da0eabd26819f9bad83cb21a373dc35d2c970d19338399e4f4"
+  },
+  "extracted/kitchen/models/Mesh061.ply": {
+   "bytes": 119111,
+   "sha256": "5f16ec5c5a18e2e77e16f2a3785feec292010331a587e4ad72ece9fe7229ff8c"
+  },
+  "extracted/kitchen/models/Mesh062.ply": {
+   "bytes": 295432,
+   "sha256": "d22f29476d2c77f7cc9d35a2e3b1b82894b45daa5af9fd923843553984b4ec12"
+  },
+  "extracted/kitchen/models/Mesh063.ply": {
+   "bytes": 36646,
+   "sha256": "3b2fac5e1d49103d144f26940a77c88b2b98f10b05a0f3c51ccd0a5a830d0f06"
+  },
+  "extracted/kitchen/models/Mesh064.ply": {
+   "bytes": 356872,
+   "sha256": "4103d669a16d067cabdfc353c2c35f86491e84aee63d00a1002356dfbd07b6f5"
+  },
+  "extracted/kitchen/models/Mesh065.ply": {
+   "bytes": 393864,
+   "sha256": "de04b1986805fd7e2c2dd9c59a539d22d9b8bf0cc74388b10d9790f0cc025cd3"
+  },
+  "extracted/kitchen/models/Mesh066.ply": {
+   "bytes": 80615,
+   "sha256": "720c5fd1cb3c689259862dea6fff5bb0a4ffd418d115e4e116f824e3079699a4"
+  },
+  "extracted/kitchen/models/Mesh067.ply": {
+   "bytes": 200863,
+   "sha256": "d4107b081aac69f996283bc9f8e1d77409b911c7e00f5c63c6789fe7db63a0e5"
+  },
+  "extracted/kitchen/models/Mesh068.ply": {
+   "bytes": 2697,
+   "sha256": "de4da60e9ae6973948dfd8b28b4102d8fa590099f37d9f26d0351500e1e90db2"
+  },
+  "extracted/kitchen/models/Mesh069.ply": {
+   "bytes": 2200,
+   "sha256": "507b6dbfdfd5e0e08a210fe54b5b58e385e87da7431f2a34d909481dc246d671"
+  },
+  "extracted/kitchen/models/Mesh070.ply": {
+   "bytes": 1019337,
+   "sha256": "2a23b1ede5f04c10b4b8f41512ff1fafeb482f690c6b178c39ef50255fe4e527"
+  },
+  "extracted/kitchen/models/Mesh071.ply": {
+   "bytes": 68103,
+   "sha256": "595823ddfccababb75165799e0c75aee73f2b3ce1dbdba0a794e82b07794f260"
+  },
+  "extracted/kitchen/models/Mesh072.ply": {
+   "bytes": 15159,
+   "sha256": "9e641155193d93eb7d4ebf569ae17c732638fdd536598d8ce142621a1133f650"
+  },
+  "extracted/kitchen/models/Mesh073.ply": {
+   "bytes": 80615,
+   "sha256": "cb2f17e0a2091f1c3672f0111b39f3aac942c0a5bdf3474a6a671e9f660c816c"
+  },
+  "extracted/kitchen/models/Mesh074.ply": {
+   "bytes": 873161,
+   "sha256": "f086195503c1fa6c70e8bbfeabd67b26897c7dd35570df58b5236696fc70d231"
+  },
+  "extracted/kitchen/models/Mesh075.ply": {
+   "bytes": 130823,
+   "sha256": "da1e20493e606105ec03b04c5aed02aff4d9f8c23af171863af3bb08f6155efd"
+  },
+  "extracted/kitchen/models/Mesh076.ply": {
+   "bytes": 436712,
+   "sha256": "08fbf412bc4eec51d9e7c1cc157119c2a258b39ce457209ec7e1b084939b9bab"
+  },
+  "extracted/kitchen/models/Mesh077.ply": {
+   "bytes": 80327,
+   "sha256": "9eb20abc2604b2f658a0e918258560a15b8c55438d546530a98a67114e538d22"
+  },
+  "extracted/kitchen/models/Mesh078.ply": {
+   "bytes": 873161,
+   "sha256": "397851fe5d0495c44314b6bdfc595478f596d882e776bdc875f73b2c3e0239df"
+  },
+  "extracted/kitchen/models/Mesh079.ply": {
+   "bytes": 21855,
+   "sha256": "5755e69e23e5d392c06891a20827917cb6de5bc96f3b088f7b1085aa50c3681a"
+  },
+  "extracted/kitchen/models/Mesh080.ply": {
+   "bytes": 432968,
+   "sha256": "daecbc58ae93c7589f04728bddfa49be719b33d273531d48aacff5d5179fd9a5"
+  },
+  "extracted/kitchen/models/Mesh081.ply": {
+   "bytes": 130823,
+   "sha256": "cd1f4becb7364ec41c95cc05984eb3d204e5fb5c19f91a33c01881e33181de38"
+  },
+  "extracted/kitchen/models/Mesh082.ply": {
+   "bytes": 5190,
+   "sha256": "9076d147838d768c44f230fabbae759e7aa09981f939113113b5e2d405231da0"
+  },
+  "extracted/kitchen/models/Mesh083.ply": {
+   "bytes": 1569,
+   "sha256": "772c0cd99315ba730606d57f001236b3862bf05fc63d1e95b008aa7d4c669b53"
+  },
+  "extracted/kitchen/models/Mesh084.ply": {
+   "bytes": 71535,
+   "sha256": "eae6c7f321db149e47234862239ff620bc5c4ba72d0ecbc65d5a92ccf42638ef"
+  },
+  "extracted/kitchen/models/Mesh085.ply": {
+   "bytes": 1529,
+   "sha256": "c39c8d8813f3881e20211e9c3539938c195552ae7d1e47ccc9d5793435f0e9c5"
+  },
+  "extracted/kitchen/models/Mesh086.ply": {
+   "bytes": 439208,
+   "sha256": "26031f11fb4e6eb758d6b8cd256c71822e25500eb0cf271ad9bb76bc0788f5b5"
+  },
+  "extracted/kitchen/models/Mesh087.ply": {
+   "bytes": 41446,
+   "sha256": "a0abd5b131daa5d8fd893fe07c7c146f11acb6347121a6322de709e40a9a86e5"
+  },
+  "extracted/kitchen/models/Mesh088.ply": {
+   "bytes": 11781,
+   "sha256": "acaeea6e7f003cad1dba3613a528155ae57287230b3cec9837c89d2b8e13ea8d"
+  },
+  "extracted/kitchen/models/Mesh089.ply": {
+   "bytes": 251367,
+   "sha256": "1807f5dec31a196adb9ea8da67c03a7e1f0da4fa6ba0c7137c33be3d006baf98"
+  },
+  "extracted/kitchen/models/Mesh090.ply": {
+   "bytes": 3355946,
+   "sha256": "bc33a0fc1cde763395812b1b11a34bd07dac5aa24bdbba2d24a3a05811831822"
+  },
+  "extracted/kitchen/models/Mesh091.ply": {
+   "bytes": 152519,
+   "sha256": "eb640c4a3bca35e42a55469e22aa62d26aa012ab0da4c503eb79917cd1ca1d05"
+  },
+  "extracted/kitchen/models/Mesh092.ply": {
+   "bytes": 17477,
+   "sha256": "62607215b02a7b4bbb39a416313416985f74150ae92ab49baa4f3c058e239dff"
+  },
+  "extracted/kitchen/models/Mesh093.ply": {
+   "bytes": 841,
+   "sha256": "0913ec15f4fcc5b19597e22c17e6a5112b6d6594e0c9b1945fdcaf2d7c9b8fdf"
+  },
+  "extracted/kitchen/models/Mesh094.ply": {
+   "bytes": 440456,
+   "sha256": "f2453c58ad586620db118aeb0f2b81330c426eb95c41ccbe502d6b485c19a34a"
+  },
+  "extracted/kitchen/models/Mesh095.ply": {
+   "bytes": 11851,
+   "sha256": "780295070dc664369c6dd90fb3e241fb09a3ac4aa1fa775633facade35d91cc3"
+  },
+  "extracted/kitchen/models/Mesh096.ply": {
+   "bytes": 153543,
+   "sha256": "b57686b8e5165676581e9a98b7a5b11cb6984bda96d9e5986b50fd3400b473a7"
+  },
+  "extracted/kitchen/models/Mesh097.ply": {
+   "bytes": 1529,
+   "sha256": "536b5f5cbcbd84d4247e3ac7d4e198f6d79658e0d3d28abac79bc53b8ac07822"
+  },
+  "extracted/kitchen/models/Mesh098.ply": {
+   "bytes": 1689,
+   "sha256": "a99d6d9fe34cb5a15fa226fb934c722c3bc7e3ff7d5816ebe12d0e97c0b12e41"
+  },
+  "extracted/kitchen/models/Mesh099.ply": {
+   "bytes": 1649,
+   "sha256": "01cdc1d3fff8250190ae6125a471a01e96e16ed3ff80d5965d21e610c344fced"
+  },
+  "extracted/kitchen/models/Mesh100.ply": {
+   "bytes": 1265,
+   "sha256": "8a4c013f1ce960cdaacc8b362378ac3ba5c0e07608093833988c52f1b204a010"
+  },
+  "extracted/kitchen/models/Mesh101.ply": {
+   "bytes": 4204,
+   "sha256": "da6d7f08d688924e116e27b1c689dba0bc6e3f76302a0d8435807764fc8e0931"
+  },
+  "extracted/kitchen/models/Mesh102.ply": {
+   "bytes": 8995,
+   "sha256": "3de3c5d7f5470d592570db76906bde07f7bffee3c7959206e01fde693dccd4c9"
+  },
+  "extracted/kitchen/models/Mesh103.ply": {
+   "bytes": 1529,
+   "sha256": "56e3c55bd438fd0ce8fba336a220bf6e6bf893474593e77800c0fd9c82b7fbfb"
+  },
+  "extracted/kitchen/models/Mesh104.ply": {
+   "bytes": 130823,
+   "sha256": "15fd5412bb2f9ad45f4ac04759c684eb5c81938db8d5986e8d6a7b76cbbb2ad3"
+  },
+  "extracted/kitchen/models/Mesh105.ply": {
+   "bytes": 1529,
+   "sha256": "0d2f0bf4a354db7d9bbc74da7dfba7420f1adc22ed5c63cde2142285b0df3665"
+  },
+  "extracted/kitchen/models/Mesh106.ply": {
+   "bytes": 5190,
+   "sha256": "1034f07713b700ca27c56b9ec7022da16cfd2573c112c6abd1a123e7c05bfbfd"
+  },
+  "extracted/kitchen/models/Mesh107.ply": {
+   "bytes": 1265,
+   "sha256": "1f2ae5868b0ac1be70b61d2b77b32368debf4d0779c80ac0f014cb2db517e8f2"
+  },
+  "extracted/kitchen/models/Mesh108.ply": {
+   "bytes": 152519,
+   "sha256": "1a1cc42e9dd578de869e6064fe4162f9ba36388e249d87e05ccf0bae7577fe84"
+  },
+  "extracted/kitchen/models/Mesh109.ply": {
+   "bytes": 176647,
+   "sha256": "8cd66d7646aac75c3458d1ce8f0c3444f1164160b2e7c60ed6c6e77d87970607"
+  },
+  "extracted/kitchen/models/Mesh110.ply": {
+   "bytes": 71285,
+   "sha256": "ca97768df5fa26d530cbf09aa61b05139d8f35b0bc0a9e5829acb505ba0feaf6"
+  },
+  "extracted/kitchen/models/Mesh111.ply": {
+   "bytes": 3954,
+   "sha256": "4b1c559e13ba7b87f97ce959bd912c9a4584f18e75b712ef33224312744ab909"
+  },
+  "extracted/kitchen/models/Mesh112.ply": {
+   "bytes": 1529,
+   "sha256": "49750a634a1f9f428a16802f5ceeae6d91be7d0cc44d6ca5d5c02aa189885a5e"
+  },
+  "extracted/kitchen/models/Mesh113.ply": {
+   "bytes": 1529,
+   "sha256": "6f87dae27967b5dd852e90c2e7046b6c34a09edde9e10942b985aa673e0012c1"
+  },
+  "extracted/kitchen/models/Mesh114.ply": {
+   "bytes": 6273,
+   "sha256": "8a8ec73d0fea57cdade6200a424ed6a5a7f0d113d030f94ed1202351b16db374"
+  },
+  "extracted/kitchen/models/Mesh115.ply": {
+   "bytes": 135943,
+   "sha256": "ff2d0728f0f8a6c7a74cda9e0359a113dd6b7f4a5b0884079133fa9926805505"
+  },
+  "extracted/kitchen/models/Mesh116.ply": {
+   "bytes": 11851,
+   "sha256": "914a5d2b778ca75b7b30d75541f973fded5f033a30220cc1a2b6ed163c4e38d1"
+  },
+  "extracted/kitchen/models/Mesh117.ply": {
+   "bytes": 1689,
+   "sha256": "516b14f7b7660b6caaf674312bcb2b850785079060b9aee45694d4508d2353c8"
+  },
+  "extracted/kitchen/models/Mesh118.ply": {
+   "bytes": 2693,
+   "sha256": "68468b6e820c20d5755067a08cc4801489983480ca8f2fd6cf9579fefbc8d6e3"
+  },
+  "extracted/kitchen/models/Mesh119.ply": {
+   "bytes": 82023,
+   "sha256": "3613100fd70519dde9d083358cd30418f2f4d741ac610640de04490a0c5c2c26"
+  },
+  "extracted/kitchen/models/Mesh120.ply": {
+   "bytes": 1689,
+   "sha256": "abd955514101f0b3c9e1f4ccdb8f82b4f7f1fd06227bc382f1c84cf45477ae58"
+  },
+  "extracted/kitchen/models/Mesh121.ply": {
+   "bytes": 1529,
+   "sha256": "cba43305620a597b56e38d96383ee0fd910180720e1ee1eff8531940e0c8d8cd"
+  },
+  "extracted/kitchen/models/Mesh122.ply": {
+   "bytes": 393864,
+   "sha256": "f0b733d6e449db2a48454d3ead5c2cb0578156a05524dcb7026e923a1ecb5d7f"
+  },
+  "extracted/kitchen/models/Mesh123.ply": {
+   "bytes": 250055,
+   "sha256": "de3c719122b6e5fc9edaf643921feef824e0e9f71c313542d0dfe7a82601c379"
+  },
+  "extracted/kitchen/models/Mesh124.ply": {
+   "bytes": 54342,
+   "sha256": "bcb246b14f922f30f87c44f289c561132e3a3454c035eed941424cf6dd0d978c"
+  },
+  "extracted/kitchen/models/Mesh125.ply": {
+   "bytes": 1529,
+   "sha256": "3afffc8fac3a57fae6c6d35952c4bf8b00ed48d68f00558a96f1f5ab29413422"
+  },
+  "extracted/kitchen/models/Mesh126.ply": {
+   "bytes": 41446,
+   "sha256": "32b9388902bf4d556d4d391d4a3507f76fc21112490c82f5cafb6ba9427a8d8f"
+  },
+  "extracted/kitchen/models/Mesh127.ply": {
+   "bytes": 195207,
+   "sha256": "ccd842d113d867f0b7b76228ef60d9caa4c2274606ed2122e21104f2ccc3ff7a"
+  },
+  "extracted/kitchen/models/Mesh128.ply": {
+   "bytes": 1689,
+   "sha256": "a98281d74b8732b7af3f782c9838825911e72639738e60daa51db31d19d0921a"
+  },
+  "extracted/kitchen/models/Mesh129.ply": {
+   "bytes": 14189,
+   "sha256": "5178d44b5346d60de92d1d3ce8ee9de34f2f1b5ff76c52fcd94eb2b70ad4057b"
+  },
+  "extracted/kitchen/models/Mesh130.ply": {
+   "bytes": 41446,
+   "sha256": "99ffa2c6eca8475c7c23b8dcf459c315b80e37e8187867d29801caba6a8f22d9"
+  },
+  "extracted/kitchen/models/Mesh131.ply": {
+   "bytes": 80327,
+   "sha256": "564f771c931bf236f2963dacf75a56257aa193e0f905af3994b06d4986e5179b"
+  },
+  "extracted/kitchen/models/Mesh132.ply": {
+   "bytes": 10175,
+   "sha256": "00d4c0950f5c61c29d88b6bfc2d0f426a47de60b3d7738a0fabc43c245dcdfb5"
+  },
+  "extracted/kitchen/models/Mesh133.ply": {
+   "bytes": 28731,
+   "sha256": "1c91f880dbc16ade37a3e45c91b5f5001991bd77f963d14f4142d55ac3637e27"
+  },
+  "extracted/kitchen/models/Mesh134.ply": {
+   "bytes": 80327,
+   "sha256": "d820f607e1080da5791c65ec723c5c413712862835511579d26ec2801aa0c306"
+  },
+  "extracted/kitchen/models/Mesh135.ply": {
+   "bytes": 309,
+   "sha256": "3e557aaf7c40ef7a010fae4700750c83c01c36fb05c061d6da8bc051c078ab60"
+  },
+  "extracted/kitchen/models/Mesh136.ply": {
+   "bytes": 54342,
+   "sha256": "70db79ec8fe66b8a01caf9c2a18cb47f78a351dd8abe5153daf9c59cfdea130b"
+  },
+  "extracted/kitchen/models/Mesh137.ply": {
+   "bytes": 4248,
+   "sha256": "e9caa034b1aead28d4954a2b43d0c10f989273e2af36aee7ebd9719558f7822b"
+  },
+  "extracted/kitchen/models/Mesh138.ply": {
+   "bytes": 841,
+   "sha256": "706fa9088f7ba75412939f285a89b2ad5136c2bbe1f7cb483e3ddec39da4126e"
+  },
+  "extracted/kitchen/models/Mesh139.ply": {
+   "bytes": 8995,
+   "sha256": "4438cf9fb044bcc57dcfa7290c31ecfb3f069567570851d02b1729c6fc8778fd"
+  },
+  "extracted/kitchen/models/Mesh140.ply": {
+   "bytes": 80327,
+   "sha256": "7c98a67c209d6068cd0e7503f451bb24a34ba5863f4e8c6e60924fdc57ccd354"
+  },
+  "extracted/kitchen/models/Mesh141.ply": {
+   "bytes": 32900,
+   "sha256": "ffa261a996a77823f97d2dc142e5f392d42dfed16ccd2008b45442ba36e24456"
+  },
+  "extracted/kitchen/models/Mesh142.ply": {
+   "bytes": 1529,
+   "sha256": "ec5d3e1a3a9fa0bf80cda441b0c80546b783180b38c4a781b1c880647c302bec"
+  },
+  "extracted/kitchen/models/Mesh143.ply": {
+   "bytes": 1529,
+   "sha256": "ba1aa39795fd94864aafad0997c9238277c8e14983b590fc661ed7c00f0905a7"
+  },
+  "extracted/kitchen/models/Mesh144.ply": {
+   "bytes": 12011,
+   "sha256": "284159a9fd528cc2858d50fbed40560aeeb44f89e2f1dea54287f3aac6558171"
+  },
+  "extracted/kitchen/models/Mesh145.ply": {
+   "bytes": 1505545,
+   "sha256": "38e9b787e82e5d63abc907a4daf51a5fa45a75343c60326cc33c56524ffbcf8a"
+  },
+  "extracted/kitchen/models/Mesh146.ply": {
+   "bytes": 42150,
+   "sha256": "95b7e6e5e330ea6f9f67ad154a7eb3092b23c8572376513b34cc182dbb52076f"
+  },
+  "extracted/kitchen/models/Mesh147.ply": {
+   "bytes": 19333,
+   "sha256": "f146330973b3ddc300f6e1ac72ecbd2082388a032ee2c235bd7e26b14e7220c9"
+  },
+  "extracted/kitchen/models/Mesh148.ply": {
+   "bytes": 841,
+   "sha256": "b21bae5bb714b1ce6fbb141403d8ebad30708fe7bae0646748959e187959dae8"
+  },
+  "extracted/kitchen/models/Mesh149.ply": {
+   "bytes": 13797,
+   "sha256": "25769f06ad9f8a3bd35f7e0ae1ac4750338b5da8410058eadc67f6cbd7e7a356"
+  },
+  "extracted/kitchen/models/Mesh150.ply": {
+   "bytes": 1689,
+   "sha256": "ba5cee4df4a36793cd0752377a86783d4ee3c09661e27732fa6b9ce70f131ec5"
+  },
+  "extracted/kitchen/models/Mesh151.ply": {
+   "bytes": 799,
+   "sha256": "41dad0aea40929708dbb6c6c2f4d1d7b6043f3f16b50e4f88801a5bb49e5c6fd"
+  },
+  "extracted/kitchen/models/Mesh152.ply": {
+   "bytes": 486984,
+   "sha256": "7037b7be0c1ac99b46f014b8890f3fd91f55e73b1710ca38b943e446a650714a"
+  },
+  "extracted/kitchen/models/Mesh153.ply": {
+   "bytes": 841,
+   "sha256": "1439449840d1f054c3daabf8e6fc318995ec7a3e4f01c359bf52f8150e99a90c"
+  },
+  "extracted/kitchen/models/Mesh154.ply": {
+   "bytes": 3959,
+   "sha256": "911dcc2a9e1066e55695e8d756c839394fd82c68465d095ad8bd9b38a66a5a95"
+  },
+  "extracted/kitchen/models/Mesh155.ply": {
+   "bytes": 434920,
+   "sha256": "03d888770d2d3f7ca1830b4bf88a80becd0e55ef6e502afe870ea4368e2b3175"
+  },
+  "extracted/kitchen/models/Mesh156.ply": {
+   "bytes": 14565,
+   "sha256": "7bd03f4ca586dec8d992e3ca91c1e7e2eef02105f5faa86e0e72ecace4516210"
+  },
+  "extracted/kitchen/models/Mesh157.ply": {
+   "bytes": 1689,
+   "sha256": "82c7ecba6ba8d36ce3734f4a8ac366bafba4a082280f2ec00f089835a83ae550"
+  },
+  "extracted/kitchen/models/Mesh158.ply": {
+   "bytes": 2200,
+   "sha256": "83203bdc2e5cb074362f3a342a5571898aef9990b5f2cc2ff827ae32a2490b47"
+  },
+  "extracted/kitchen/models/Mesh159.ply": {
+   "bytes": 6273,
+   "sha256": "8c55c0ea03b0d2ac063c0a290ef843fa0ae4bfbda3a60f92d728af7fa6a2d9e5"
+  },
+  "extracted/kitchen/models/Mesh160.ply": {
+   "bytes": 6121,
+   "sha256": "429645a3cda558319393facc35a9dc5e2310c116d50978f6c9ef126026ad8d2d"
+  },
+  "extracted/kitchen/models/Mesh161.ply": {
+   "bytes": 4154,
+   "sha256": "1a92277a60eeb2bf9f61c0ef3eaa67babd4d039da0731127cfb7561ba4787d6a"
+  },
+  "extracted/kitchen/models/Mesh162.ply": {
+   "bytes": 8869,
+   "sha256": "e30a788d7382d8e36ad3bfea5650a5fc32601a49982c297444ca65aea030e254"
+  },
+  "extracted/kitchen/models/Mesh163.ply": {
+   "bytes": 3959,
+   "sha256": "26ffb37ba7f031b703fcaa1b82fefde34282f3ad670c5e5ead3f6aa2423de16a"
+  },
+  "extracted/kitchen/models/Mesh164.ply": {
+   "bytes": 54342,
+   "sha256": "87fdd3b94f7abd5b4147a81f3c5c65e67c54e17b6174e3d277c17524d52ce3a6"
+  },
+  "extracted/kitchen/models/Mesh165.ply": {
+   "bytes": 52582,
+   "sha256": "191f6e09077d2a5a3d87d4968b61e4648b9f57144eb7cde8b9f0e2444ca39f03"
+  },
+  "extracted/kitchen/models/Mesh166.ply": {
+   "bytes": 2697,
+   "sha256": "e96be5004c234416beb6f80e8f5f05e05935ebeacc7df63c3541fe19defbf2be"
+  },
+  "extracted/kitchen/models/Mesh167.ply": {
+   "bytes": 1689,
+   "sha256": "efa06aa16ab01e44fb76172b9d8b44cd44fc91dc4b7a841f01bf0ccbab11ec0c"
+  },
+  "extracted/kitchen/models/Mesh168.ply": {
+   "bytes": 15489,
+   "sha256": "d54102477ecb8e00dbde5fff6e371314867e92318ab9fb634c4877f685774cee"
+  },
+  "extracted/kitchen/models/Mesh169.ply": {
+   "bytes": 80615,
+   "sha256": "220eda0d8a112a08b0e2d48d2e7b7258b4d39c74d7dc65c5f29f379f67845652"
+  },
+  "extracted/kitchen/models/Mesh170.ply": {
+   "bytes": 23781,
+   "sha256": "cab4379135c0d0a01879cec86b376727f3ea5fa816dcc620aa9aa5891e0c81fb"
+  },
+  "extracted/kitchen/models/Mesh171.ply": {
+   "bytes": 89849,
+   "sha256": "e2bf6c32a6cc7717c2c4103a4d26d1fc27117149918d98cfffd6ec06bb93f814"
+  },
+  "extracted/kitchen/models/Mesh172.ply": {
+   "bytes": 1529,
+   "sha256": "3bece7bf3ff220bcfb6b39a50b5a2d2bf1542bc3baae06d339b8844fb8b77cbf"
+  },
+  "extracted/kitchen/models/Mesh173.ply": {
+   "bytes": 6273,
+   "sha256": "f6e6524c5408c2e246195dc2958fed257dee8b11fe01d82c4800de9bfbba250c"
+  },
+  "extracted/kitchen/models/Mesh174.ply": {
+   "bytes": 1265,
+   "sha256": "3d6e741ea2a246b604c437d3ecdf5aa1777ab9fb56cd12d7dcbeca5fa0fd7e78"
+  },
+  "extracted/kitchen/models/Mesh175.ply": {
+   "bytes": 1689,
+   "sha256": "0d6adfe000b958e593598212c46ac17916470e1c018c3f9434728a5f3c6dcb4c"
+  },
+  "extracted/kitchen/models/Mesh176.ply": {
+   "bytes": 1265,
+   "sha256": "a11da9a6bde2cb4536151841e6765e97ef6c17902e5dc36bbda96b89ff4823dd"
+  },
+  "extracted/kitchen/models/Mesh177.ply": {
+   "bytes": 194375,
+   "sha256": "236c0c2dd9d772b6e047dc969b113527d30c8493d896ada89e7b2d94bdf6c236"
+  },
+  "extracted/kitchen/models/Mesh178.ply": {
+   "bytes": 1649,
+   "sha256": "3cfbd9c7565610c3c836eace49a52f1ab276ab9796aabfc3731f32a6402396e3"
+  },
+  "extracted/kitchen/models/Mesh179.ply": {
+   "bytes": 152519,
+   "sha256": "5ecb4ea63ceaeab4add45fd45c6244344b3bb261a559465f2f1088b03254053f"
+  },
+  "extracted/kitchen/models/Mesh180.ply": {
+   "bytes": 23781,
+   "sha256": "a5f61cbf59687703aa6b48515ab7dc58a51f86a92df809dbed731a72c7cf0be1"
+  },
+  "extracted/kitchen/models/Mesh181.ply": {
+   "bytes": 2697,
+   "sha256": "83f5458ec6e29434d9fe2ccf2817ef8fa8e25f5018e43d97001314adf9a1e151"
+  },
+  "extracted/kitchen/models/Mesh182.ply": {
+   "bytes": 434920,
+   "sha256": "b838a49a455f49ceb8b0e5fc045ba075a35612e2f03407c14daf177a234dfa3a"
+  },
+  "extracted/kitchen/models/Mesh183.ply": {
+   "bytes": 1689,
+   "sha256": "b6e1da71bc5aa4fcb4770a06748845059694e6a707c8c56ad9cba171f2ca7d4e"
+  },
+  "extracted/kitchen/models/Mesh184.ply": {
+   "bytes": 434920,
+   "sha256": "cebad4d25ffd9f1f7acebb7789dc344e9c5d95d2db9f010c7c651bf3f758b590"
+  },
+  "extracted/kitchen/models/Mesh185.ply": {
+   "bytes": 15045,
+   "sha256": "cea272e7e697c4167b5c2401d6113f54b780beff2fee7327cf50bf5dc643c527"
+  },
+  "extracted/kitchen/models/Mesh186.ply": {
+   "bytes": 13797,
+   "sha256": "833e092a186dbef790ef6934fb69f1f8047ce6e1a83bd75326f3ca03d091eee4"
+  },
+  "extracted/kitchen/models/Mesh187.ply": {
+   "bytes": 6667,
+   "sha256": "f179c451f1c8cb7e3b2e6f5fc3f13e3ac1706e0eeac46e7f5d60f7dbff05e225"
+  },
+  "extracted/kitchen/models/Mesh188.ply": {
+   "bytes": 68103,
+   "sha256": "45933167d42e1b8c9368fa8e6fc0be64bb1b3a76096f1536b56910136b13d482"
+  },
+  "extracted/kitchen/models/Mesh189.ply": {
+   "bytes": 27333,
+   "sha256": "75f91ba810efac89afbe5d22e49bc39ad4102006c2bfd389fe33d1795066fd58"
+  },
+  "extracted/kitchen/models/Mesh190.ply": {
+   "bytes": 414216,
+   "sha256": "171bc1845fef27dd4684ead01768482aa731c889a118cad39b5a421f67f379a9"
+  },
+  "extracted/kitchen/models/Mesh191.ply": {
+   "bytes": 841,
+   "sha256": "92e1ff355aed97c3c5c97af6521fdea33647bf33674de933da3da3ff2345f1b8"
+  },
+  "extracted/kitchen/models/Mesh192.ply": {
+   "bytes": 80135,
+   "sha256": "d3cd64f8f9973ebf09ff54524c67e89cb01679e68542b268dbe577ca3e76f4dc"
+  },
+  "extracted/kitchen/models/Mesh193.ply": {
+   "bytes": 6053,
+   "sha256": "d90a01c3a97286d21bd5a2344b5e3eb4b1f5a4dfa786468d396ce0a83ca22a01"
+  },
+  "extracted/kitchen/models/Mesh194.ply": {
+   "bytes": 350248,
+   "sha256": "aa1f1eb4737a2db00217d7882657983b966f8f4cfca88e76c2c259b0df013ac7"
+  },
+  "extracted/kitchen/models/Mesh195.ply": {
+   "bytes": 130823,
+   "sha256": "01ff8fa667726ac475d1773a5710cb6c70f3e7442c2587ae352ca8e0a8a7f4aa"
+  },
+  "extracted/kitchen/models/Mesh196.ply": {
+   "bytes": 130823,
+   "sha256": "92f1b924316b515124d8fc36cde1062b85f684a36c4daba750d69395866ff9de"
+  },
+  "extracted/kitchen/models/Mesh197.ply": {
+   "bytes": 130823,
+   "sha256": "edf9f459fa1f21883b922e0fef55800831eb37d72a06c951c4ed22d5bc5cda44"
+  },
+  "extracted/kitchen/models/Mesh198.ply": {
+   "bytes": 68103,
+   "sha256": "15f019c67ceb36fde831163c863c237887f8ee5a10d349a79d9dc6986fbbdf84"
+  },
+  "extracted/kitchen/models/Mesh199.ply": {
+   "bytes": 1529,
+   "sha256": "bbe6f0a1b734b0c45de6bd83d4e374c460bfbdccca60eb4eb66997c66ac66ed2"
+  },
+  "extracted/kitchen/models/Mesh200.ply": {
+   "bytes": 1529,
+   "sha256": "04fd8126d1091d698eae892377beabc718aa8ab67288617c9292e75b27afdebe"
+  },
+  "extracted/kitchen/models/Mesh201.ply": {
+   "bytes": 46630,
+   "sha256": "8c505bc3afb466feb4b5dc7cd0b0fb6f7f6dbc879042221b1728aa8584c17caf"
+  },
+  "extracted/kitchen/models/Mesh202.ply": {
+   "bytes": 1689,
+   "sha256": "00c526ff2a4c6ae4ba16f2e5665701b3e529db610560e8a1a95800d9b587d417"
+  },
+  "extracted/kitchen/models/Mesh203.ply": {
+   "bytes": 13797,
+   "sha256": "f50ec71b205be600fb27f7ac87cebb9435e2189f85089ac97bb94c47152a87ac"
+  },
+  "extracted/kitchen/models/Mesh204.ply": {
+   "bytes": 153543,
+   "sha256": "d7f033bfddd59c81b644b6b4ec836ed1a6e2ea92d9057b959c836a317b0d4103"
+  },
+  "extracted/kitchen/models/Mesh205.ply": {
+   "bytes": 100953,
+   "sha256": "b973dbdf04fa262ef456ea82704dec81a91a752358c9687d118a6b2b1b6fffa1"
+  },
+  "extracted/kitchen/models/Mesh206.ply": {
+   "bytes": 275079,
+   "sha256": "b31cef07633f74fda8a7693ca8e85efbd01ba24bc0c8887b8af737eaec2c87da"
+  },
+  "extracted/kitchen/models/Mesh207.ply": {
+   "bytes": 8955,
+   "sha256": "af78edf02d3a09fbde20f7a3328745375ad85299f42665a651fc9e7f987dddc5"
+  },
+  "extracted/kitchen/models/Mesh208.ply": {
+   "bytes": 3875,
+   "sha256": "5842298d0c1a63b818508b1cf0da0dda0dc90bd1dcec514fa52d179c8e7351a6"
+  },
+  "extracted/kitchen/models/Mesh209.ply": {
+   "bytes": 130823,
+   "sha256": "2eba4703917366ea14b4db9d2696cd098d86a365c88e30dc9cf66edeaf68ceb8"
+  },
+  "extracted/kitchen/models/Mesh210.ply": {
+   "bytes": 130823,
+   "sha256": "1f255adc6e2f70aa9bce113b7c5e4110895e8038702b32e3a3878837eba78139"
+  },
+  "extracted/kitchen/models/Mesh211.ply": {
+   "bytes": 42150,
+   "sha256": "752e13f974693ac8d560c3c09caeb1de7f6927d06eb7d532bc810ee8eda2a1f8"
+  },
+  "extracted/kitchen/models/Mesh212.ply": {
+   "bytes": 1529,
+   "sha256": "ef2955a424131dca5b0ae434dc8244f9befb5c90932444c16fead4f4df01b5fe"
+  },
+  "extracted/kitchen/models/Mesh213.ply": {
+   "bytes": 42150,
+   "sha256": "4f590a702c5a6a49adaaf9149e1b2b803f5c552a0f55f11af39bfbfab2cb4a88"
+  },
+  "extracted/kitchen/models/Mesh214.ply": {
+   "bytes": 414216,
+   "sha256": "62b91905a05c4132a375f5715a74d93faf248affe3019ae26fe9181b32f793f3"
+  },
+  "extracted/kitchen/models/Mesh215.ply": {
+   "bytes": 153543,
+   "sha256": "aec8e63e4a2702b996cad966ea55ff880fdb95f74cc5891c558e7be7099d0562"
+  },
+  "extracted/kitchen/models/Mesh216.ply": {
+   "bytes": 163783,
+   "sha256": "14e7317510ebdfc8c244f7098323e0a8d984142119ea49c86bd858202b5a42f8"
+  },
+  "extracted/kitchen/models/Mesh217.ply": {
+   "bytes": 241943,
+   "sha256": "e7aefb8b7055771e0d3236c94da37e7b30d0c57bbe52bae5b9011e2118702292"
+  },
+  "extracted/kitchen/models/Mesh218.ply": {
+   "bytes": 6133,
+   "sha256": "71d97679d5e39504bc96ca97b8882bf29b4168a1f5f2742982032c11b40d114f"
+  },
+  "extracted/kitchen/models/Mesh219.ply": {
+   "bytes": 434920,
+   "sha256": "b7f6447b3bc76f8e4eba40155cb6240ca1dc3f18d1181f87bb89e8b045154f55"
+  },
+  "extracted/kitchen/models/Mesh220.ply": {
+   "bytes": 6273,
+   "sha256": "57c45a9415832764856a081445d737585cfc1d9cc5bcc60481329ab30daec55e"
+  },
+  "extracted/kitchen/models/Mesh221.ply": {
+   "bytes": 1529,
+   "sha256": "8448b6f2db442c67efcf9788c11e12f995ed75cfa5c5f857e12e2721cb8c16eb"
+  },
+  "extracted/kitchen/models/Mesh222.ply": {
+   "bytes": 129943,
+   "sha256": "49e399d80bbce0cddaa947efabdb9ddda491437b1774e1e8be2f079a3cc17ede"
+  },
+  "extracted/kitchen/models/Mesh223.ply": {
+   "bytes": 1689,
+   "sha256": "4b8ebb6ae28a78aab051345e5604726763d56a7431c7ed65ed26da40852c47c0"
+  },
+  "extracted/kitchen/models/Mesh224.ply": {
+   "bytes": 4154,
+   "sha256": "a3592e5ed98512e46ee08454283599c77f5fdcc88e403e519a5ec36e9ef56e73"
+  },
+  "extracted/kitchen/models/Mesh225.ply": {
+   "bytes": 414216,
+   "sha256": "fe69e93a308612a0c984a5d348eb2ebf4e0a5f8b53a178fab1d414ba6af74077"
+  },
+  "extracted/kitchen/models/Mesh226.ply": {
+   "bytes": 54342,
+   "sha256": "f23bd1b4d247600f37ac8b1f2a707585a33d2e9fc99a221d328e2c0fcbee2097"
+  },
+  "extracted/kitchen/models/Mesh227.ply": {
+   "bytes": 1689,
+   "sha256": "87420fa93442c6de956450e9d41c0d2d1fee57c8bfc8165f29090b81fab870cb"
+  },
+  "extracted/kitchen/models/Mesh228.ply": {
+   "bytes": 1449,
+   "sha256": "4a7199ae307e43e012b7c98983d4596769cc958aa024f6b4b99dec03b4f95c3e"
+  },
+  "extracted/kitchen/models/Mesh229.ply": {
+   "bytes": 161351,
+   "sha256": "8fd879b82e850f4ea4f838490aa6ec22e954f8e1b0c41e3b212496c79ba98553"
+  },
+  "extracted/kitchen/models/Mesh230.ply": {
+   "bytes": 11851,
+   "sha256": "74219d4a8042d13671dbef76d185667dc61136b2393f2b418696ed922afd3c29"
+  },
+  "extracted/kitchen/models/Mesh231.ply": {
+   "bytes": 15159,
+   "sha256": "17516430259a2d6ab0a108ecb47515190e14d3f23de100d29313a4c7c6d8901e"
+  },
+  "extracted/kitchen/models/Mesh232.ply": {
+   "bytes": 1529,
+   "sha256": "e715410aebf530803bc14ad22ee226ce803cf8e9b8472486ef6651034be6f735"
+  },
+  "extracted/kitchen/models/Mesh233.ply": {
+   "bytes": 1689,
+   "sha256": "87c3d8cb37974367971a4e9eab11c61e56a2ce4e8eb772a926326b557f3450b0"
+  },
+  "extracted/kitchen/models/Mesh234.ply": {
+   "bytes": 1529,
+   "sha256": "986497ce63571dd51a12894eeb7cfb848991f15a235a2e2fffeef0bf51b00939"
+  },
+  "extracted/kitchen/models/Mesh235.ply": {
+   "bytes": 1529,
+   "sha256": "9303322eb8951853e8fb7f548b44dc104488ca872d638ab02156cfc67af91a53"
+  },
+  "extracted/kitchen/models/Mesh236.ply": {
+   "bytes": 983,
+   "sha256": "3ed7a1328ab5695413d17eb54dc9ab61f26a59499a4009af695ab8bdf3da5b90"
+  },
+  "extracted/kitchen/models/Mesh237.ply": {
+   "bytes": 983,
+   "sha256": "0e2e448ee8e86bf1660e0bc4f33c1f2a62fff9aeb69e877a0b741b078829ea8b"
+  },
+  "extracted/kitchen/models/Mesh238.ply": {
+   "bytes": 1230601,
+   "sha256": "e942896ec1c1eeb803c124747e95d200745ecbd984666cc377e4c753b2934361"
+  },
+  "extracted/kitchen/models/Mesh239.ply": {
+   "bytes": 11519,
+   "sha256": "8a3730eddf9274810eaa948b0245ff95c5bc22baeabdb26d3444b53ce9f6acba"
+  },
+  "extracted/kitchen/models/Mesh240.ply": {
+   "bytes": 8995,
+   "sha256": "8c48daf55bd1192a37a58adbb3b1b55cc8ecd4d3ff94a9457aa08fb42a9a09f0"
+  },
+  "extracted/kitchen/models/Mesh241.ply": {
+   "bytes": 651177,
+   "sha256": "7e5cf75f6ef34aad69d3add8b4df1b9cb6cfb2ebc6b479fc4329d686849bc10d"
+  },
+  "extracted/kitchen/models/Mesh242.ply": {
+   "bytes": 585289,
+   "sha256": "f7461af8755edd0ba9b1d4ddb2a04a7472ac5ae1a0e1c81472989037b5beefec"
+  },
+  "extracted/kitchen/models/Mesh243.ply": {
+   "bytes": 1529,
+   "sha256": "524c3895953efecba3edad77bc1bf7a5114425cfa2b11806b982c6ff2adaec8a"
+  },
+  "extracted/kitchen/models/Mesh244.ply": {
+   "bytes": 71319,
+   "sha256": "87d01af87c63241653266af326deb8695c4a160704ea32020feaf86f1b0aba61"
+  },
+  "extracted/kitchen/models/Mesh245.ply": {
+   "bytes": 152519,
+   "sha256": "0ac75309c4b0c53fff0bdcf445ad710e4a698fb600b41f009583ae9e727be910"
+  },
+  "extracted/kitchen/models/Mesh246.ply": {
+   "bytes": 2697,
+   "sha256": "310dc582a968da744ed9d7a569e28fb0c5f26bb2651a15ad3477bfb863ffd82b"
+  },
+  "extracted/kitchen/models/Mesh247.ply": {
+   "bytes": 1689,
+   "sha256": "5db83287bd729cacfddf14477369608ae6fba50108c8e5194cd7089b903ec87c"
+  },
+  "extracted/kitchen/models/Mesh248.ply": {
+   "bytes": 23781,
+   "sha256": "7908f2270e84243e6ebcfcfc6ec1b18f42b5cd6e201c9642dd39e083a0c9e3ad"
+  },
+  "extracted/kitchen/models/Mesh249.ply": {
+   "bytes": 71319,
+   "sha256": "6bcced35b7c473bbbc2bffffb1f2cf20118292fb6fc085c5140021ccf82a84ee"
+  },
+  "extracted/kitchen/models/Mesh250.ply": {
+   "bytes": 150663,
+   "sha256": "12aca7cbe4dd83c5157e3eaef2bd615ae87c84c7054880fce3a6fcab112848de"
+  },
+  "extracted/kitchen/models/Mesh251.ply": {
+   "bytes": 54342,
+   "sha256": "292541ca7457d04b816d50f1bf7c67d0073fdb441dbe0e95f8cbe1f6ed49eee4"
+  },
+  "extracted/kitchen/models/Mesh252.ply": {
+   "bytes": 541960,
+   "sha256": "b64950ed4f3d41e0d883ad42a43e95878075c40bcece8b66e3053b0213515c2d"
+  },
+  "extracted/kitchen/models/Mesh253.ply": {
+   "bytes": 153543,
+   "sha256": "5c8df5d5c3a06816da7c2605a8a93bd5ec96a33d58c7300eb2006b8b7472e373"
+  },
+  "extracted/kitchen/models/Mesh254.ply": {
+   "bytes": 146087,
+   "sha256": "2064a9a4125afb7e822763611895fd1559b80e579ff8eec35170d449754099c4"
+  },
+  "extracted/kitchen/models/Mesh255.ply": {
+   "bytes": 1529,
+   "sha256": "501f64ef5bc6dacb67ad0c8efb7fe04875546e95da5fb5d7ece98a8a750270a2"
+  },
+  "extracted/kitchen/models/Mesh256.ply": {
+   "bytes": 130823,
+   "sha256": "4448fcdd94170fbccf28f97316ad245a5491512e43b2e02c5eda6e8a3e0e635e"
+  },
+  "extracted/kitchen/models/Mesh257.ply": {
+   "bytes": 206823,
+   "sha256": "5a9374c90326a7604b202e8438ef9327236051b36a8246949d9e185128ff6094"
+  },
+  "extracted/kitchen/models/Mesh258.ply": {
+   "bytes": 146087,
+   "sha256": "dc95ad1031a8de3dc8d53c991d5944e50c99e4ceb5dccc5cbc05e32a0ef574c8"
+  },
+  "extracted/kitchen/models/Mesh259.ply": {
+   "bytes": 1689,
+   "sha256": "3d3853a9928a5a551a5da3e5b71c948defb0266931e193d9e5f8fdcaee9863e6"
+  },
+  "extracted/kitchen/models/Mesh260.ply": {
+   "bytes": 2697,
+   "sha256": "34f5a248601084babaefd17f0070a4a13aca98292752fbade4b68cbe6f1c7239"
+  },
+  "extracted/kitchen/models/Mesh261.ply": {
+   "bytes": 149319,
+   "sha256": "ef03290fb2f28075b992d909cce8f28a163e208785ff1ab3ea460a9535d45f28"
+  },
+  "extracted/kitchen/models/Mesh262.ply": {
+   "bytes": 12403,
+   "sha256": "7caddd2c6c6653ec0ddf46c14017bec4b1d96156441baa195b3e92146c4cc852"
+  },
+  "extracted/kitchen/models/Mesh263.ply": {
+   "bytes": 157383,
+   "sha256": "95f9a21024f7749c0a06ad5937b298fd4d6674ff687adc88c5ddd78b9d5f9073"
+  },
+  "extracted/kitchen/models/Mesh264.ply": {
+   "bytes": 174279,
+   "sha256": "dd941790f0872c85bdb7d95507f05ed252b0e1134e6be1f5b408f7a7706cd719"
+  },
+  "extracted/kitchen/models/Mesh265.ply": {
+   "bytes": 29157,
+   "sha256": "ddbdb4a99b1b3e21133bf549833c01d0baf009d6ce11c99c6f65fe2d98d4ff67"
+  },
+  "extracted/kitchen/models/Mesh266.ply": {
+   "bytes": 49046,
+   "sha256": "35b663997788bd84401ee2182e69f83a69d2e5db9641f45bc08ac0333aaece10"
+  },
+  "extracted/kitchen/models/Mesh267.ply": {
+   "bytes": 49046,
+   "sha256": "0a0156866da6b24c0526c8ccaaa774025308334d6bba02bd660a9730982e56ee"
+  },
+  "extracted/kitchen/models/Mesh268.ply": {
+   "bytes": 1529,
+   "sha256": "70c76cf7f0cad9bf786428a2f420a64eb7c481819e395388e913230502bbd7ec"
+  },
+  "extracted/kitchen/models/Mesh269.ply": {
+   "bytes": 414216,
+   "sha256": "479374e7be4ef7f2f56e32a9398f5d5a918013aaaff7676ffdd3a09b0dc9dc1e"
+  },
+  "extracted/kitchen/models/Mesh270.ply": {
+   "bytes": 195207,
+   "sha256": "004032046009d5d94b52e48439a4aeba370b61e3f8468b10ed79767ccf4e57c7"
+  },
+  "extracted/kitchen/models/Mesh271.ply": {
+   "bytes": 1529,
+   "sha256": "7dfe8389b380354bfa1416e4f35c0eac6aea3f0f6b56557a35fa298b840f29f0"
+  },
+  "extracted/kitchen/models/Mesh272.ply": {
+   "bytes": 1076937,
+   "sha256": "5e9a7762cd072cd5afb466605b101f062510a94bc0e0418f56d506d3e2cc26e0"
+  },
+  "extracted/kitchen/models/Mesh273.ply": {
+   "bytes": 1721775,
+   "sha256": "817366e41341cfec5c466d9d0cd5d4f90cf33d0a9a4c45fc37a8dc312b252d2a"
+  },
+  "extracted/kitchen/models/Mesh274.ply": {
+   "bytes": 80615,
+   "sha256": "d929a0ab04330c2dfb4358054999268f8af71917c5fddc874b846ed9452aed41"
+  },
+  "extracted/kitchen/models/Mesh275.ply": {
+   "bytes": 1969865,
+   "sha256": "83cd16512568b84b02c7493a70c3f422cef94cfeb21934fedbfe5b65a14d505e"
+  },
+  "extracted/kitchen/models/Mesh276.ply": {
+   "bytes": 153543,
+   "sha256": "27a0087d2546f5cc0c72f7a9ba69f15945e3847a1b79d14a42033cedef99c1ff"
+  },
+  "extracted/kitchen/models/Mesh277.ply": {
+   "bytes": 23781,
+   "sha256": "71511a6b58361a6b3f312c40900e096b20e9d56cd203543e6a9128f43dba3d16"
+  },
+  "extracted/kitchen/models/Mesh278.ply": {
+   "bytes": 1689,
+   "sha256": "69520a391a88a0f0f6fbc95e873a3c38683a2011e1b05f6d89bccf715664d4cc"
+  },
+  "extracted/kitchen/models/Mesh279.ply": {
+   "bytes": 23781,
+   "sha256": "330b82526b3508c806455792db12d86c7e38b9315d672fc5108cb7d669fef1da"
+  },
+  "extracted/kitchen/models/Mesh280.ply": {
+   "bytes": 1077513,
+   "sha256": "ca7f4cf961241012f941e4850eeb291d7513df07416490bac0d12a0eca23043f"
+  },
+  "extracted/kitchen/models/Mesh281.ply": {
+   "bytes": 48134,
+   "sha256": "e881cd8b044717b23ed3beb2eee9ad4899da23086195542d8ae7402bb54b2a00"
+  },
+  "extracted/kitchen/models/Mesh282.ply": {
+   "bytes": 23781,
+   "sha256": "1b2d56f836b0cf98e15f2050942013b172bbc00e5a84369281ce1ad3f607f626"
+  },
+  "extracted/kitchen/models/Mesh283.ply": {
+   "bytes": 841,
+   "sha256": "4b04c221251f492eadb2468c0b007303c117b7ae4b0280eca99c65c8b1dc54c7"
+  },
+  "extracted/kitchen/models/Mesh284.ply": {
+   "bytes": 1569,
+   "sha256": "d0241fc2f1a1949f8f2d93b1ff049eb9f43b43d299550244d24d0a05a2a6aa6e"
+  },
+  "extracted/kitchen/models/Mesh285.ply": {
+   "bytes": 23781,
+   "sha256": "d1913c6e73ffdbef1835912bc456993f4139c68a69090cc916c5b99214d8caee"
+  },
+  "extracted/kitchen/models/Mesh286.ply": {
+   "bytes": 353480,
+   "sha256": "49bd5fb45c9caab50097e83001dcd65cc355f7a91076e11d3c68a432b33aa308"
+  },
+  "extracted/kitchen/models/Mesh287.ply": {
+   "bytes": 1529,
+   "sha256": "a775f69a41b66c159fc7211ae2dbfd20ceff84aab8c6c3735ce703c723e8a01b"
+  },
+  "extracted/kitchen/models/Mesh288.ply": {
+   "bytes": 360904,
+   "sha256": "af0b0f7d885779e048f8c79318601bdabe686516c276f2c3b86dd9600c180fe0"
+  },
+  "extracted/kitchen/models/Mesh289.ply": {
+   "bytes": 140899,
+   "sha256": "f54e1ca3042bc6abbaa0b16938bd82fdcbbb25559a91b8d49abb3451316624a2"
+  },
+  "extracted/kitchen/models/Mesh290.ply": {
+   "bytes": 2731,
+   "sha256": "a3b74381d7d58901cda3d66af2865a3e0fb0b386d8160f4ce25a07baea440145"
+  },
+  "extracted/kitchen/models/Mesh291.ply": {
+   "bytes": 750825,
+   "sha256": "4df73076fe09f9c6221c57cb2b0b9b199ecbcaf08f6402f93381f26e2cdb9761"
+  },
+  "extracted/kitchen/models/Mesh292.ply": {
+   "bytes": 2731,
+   "sha256": "56879818733250a525cef57ee0918d4158d8e0f4d10b0800f6eb8e521a638858"
+  },
+  "extracted/kitchen/models/Mesh293.ply": {
+   "bytes": 23781,
+   "sha256": "da3feb09420341ebbb377b9a0a1272b93155392e0ec92693c0dbecffaaca504c"
+  },
+  "extracted/kitchen/models/Mesh294.ply": {
+   "bytes": 2123049,
+   "sha256": "49084b11dd7da1fe83a9ffa4dfb967e6622521631b7058e13b6cfcde5b5a5adf"
+  },
+  "extracted/kitchen/scene-v4.pbrt": {
+   "bytes": 42409,
+   "sha256": "c563ae59d6d14ab3693cb0fbabc959afba94a10462d2b43554f07ce23263df74"
+  },
+  "extracted/kitchen/textures/bread-bin-front-bump.tga": {
+   "bytes": 462380,
+   "sha256": "3d9a504e7f16f73cf5a4bda17f9e671da558585bc5d46c487f1a249ac391ed39"
+  },
+  "extracted/kitchen/textures/Chopping-Board.tga": {
+   "bytes": 421919,
+   "sha256": "a57f7b5c8852985d27ffe58763409907af45ec02a3459fb8dcdd8ba5754c9401"
+  },
+  "extracted/kitchen/textures/cushion-bump.tga": {
+   "bytes": 1920044,
+   "sha256": "9ad9a2f7a4cad3008a3809f3864b31d3a879743c1a398d94433e8da4688698d0"
+  },
+  "extracted/kitchen/textures/cushion-red.tga": {
+   "bytes": 1920044,
+   "sha256": "d86467c05b1d81946a0f6f6f4b4691bdea34dd93cff25c8ae81347ded5488638"
+  },
+  "extracted/kitchen/textures/Kitchen-book-leftpage.tga": {
+   "bytes": 1920044,
+   "sha256": "c009816e49d5d316dc591c4d26abd0cdc91838226e6e3fada0efd49eddab803b"
+  },
+  "extracted/kitchen/textures/Kitchen-bookpage-large.tga": {
+   "bytes": 1920044,
+   "sha256": "64474374d3ffffc6305676a74869d712240c648bce8a1b6d073b00aeaba0b6ff"
+  },
+  "extracted/kitchen/textures/Kitchen-carrot-uv.tga": {
+   "bytes": 3145772,
+   "sha256": "e287d029cb1c94ec67d262ab983ffa35323dcc93fe7d38ba345050920208fe6c"
+  },
+  "extracted/kitchen/textures/Kitchen-mushroom-texture.tga": {
+   "bytes": 786476,
+   "sha256": "0c2e87b0f0aabe5ef84e114fefec021c2e624366259115cdad1bfdb9c6e30fc6"
+  },
+  "extracted/kitchen/textures/radio-dial-idea.tga": {
+   "bytes": 786476,
+   "sha256": "83fb2ad9e0b7e8a9f286556b15c448ae78908f7738b67bd60a1d0a4b8f19d5af"
+  },
+  "extracted/kitchen/textures/Tabletop-light.tga": {
+   "bytes": 405044,
+   "sha256": "79b644574c8e13445eaf33285bce9aef4790f4fbd1bc54a407f1d223d8326b17"
+  },
+  "extracted/kitchen/textures/Tea-Towel.tga": {
+   "bytes": 2178092,
+   "sha256": "6b53fb7314dd8dc45e4d4a60794b3594bff22609cf6119071d7c0c6676358e51"
+  },
+  "extracted/kitchen/textures/wood.tga": {
+   "bytes": 5591084,
+   "sha256": "326ab7640098b530a163111c50e6e85a364fbc794fb363f529ed9096edc31084"
+  },
+  "extracted/kitchen/textures/Worktopt-light.tga": {
+   "bytes": 405044,
+   "sha256": "959c29d04cd44dedd8dc471381dad5b535bb01868d3bb86a121bfa15bfed19ae"
+  },
+  "extracted/kitchen/TungstenRender.exr": {
+   "bytes": 2857548,
+   "sha256": "202da6209a12e5545b7975171583f97ccaa011a69e313a975d6c1b9d46160757"
+  },
+  "extracted/kitchen/TungstenRender.png": {
+   "bytes": 939084,
+   "sha256": "d920f6b95b64ea08c0d5555a217d77dd8ba0e3cf093f6ac58b216813cd227c8f"
+  }
+ },
+ "file_count": 312,
+ "total_bytes": 69550858,
+ "status": "ACQUIRED"
+}

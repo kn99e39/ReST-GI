@@ -1,0 +1,2472 @@
+{
+ "id": "rtxgi_assets",
+ "kind": "git_checkout",
+ "script": "datasets/external_benchmarks/manifest_xb_runpaths.py",
+ "run_utc": "2026-12-20T04:30:06+00:00",
+ "source": {
+  "url": "https://github.com/NVIDIA-RTX/RTXGI-Assets @ 6c3caa6 (shallow submodule of NVIDIA-RTX/RTXGI v2.9.0)",
+  "landing": "https://github.com/NVIDIA-RTX/RTXGI-Assets",
+  "license": "no repository license file; per-scene notes inside (e.g. Bathroom/BLENDSWAP_LICENSE.txt, CC BY 3.0)"
+ },
+ "files": {
+  "Bathroom/0254014_l.jpg": {
+   "bytes": 53097,
+   "sha256": "faaaa768be1353a522ebf90d15eb631a754cf2f81a2d14917a928d2063c28cd4"
+  },
+  "Bathroom/Bamboo.jpg": {
+   "bytes": 565428,
+   "sha256": "a3dce976633e5dfd04497527757388f60c6a647799f4da9070edad822ff1e646"
+  },
+  "Bathroom/big_170177_72707A0F-2118-4433-BB77-DAD90DAE9094.jpg": {
+   "bytes": 16002,
+   "sha256": "c0182b0b92dfef10228a6e1c7b4323e73394b2719590bba2d3fccd092adb4c18"
+  },
+  "Bathroom/BLENDSWAP_LICENSE.txt": {
+   "bytes": 3236,
+   "sha256": "a3d006740229edbb4ea5536079b65c807bfc8381a11f3d8e47db76f2004e7fd1"
+  },
+  "Bathroom/bw-dywan_jpg_001.jpg": {
+   "bytes": 40743,
+   "sha256": "ce1622154628289ba46f0cb1e2e340e76e66499b0c02bbaecac412cbd07625e9"
+  },
+  "Bathroom/czarne_plytki.jpg": {
+   "bytes": 178621,
+   "sha256": "231c34f4e9ed0ffe7a7cbddfb1c7a22065b047ad3aba6b2c91bb270b39cdb19c"
+  },
+  "Bathroom/Dark-brown-fine-wood-texture.jpg": {
+   "bytes": 1297757,
+   "sha256": "58d7ed13f5dbc20e0694f51db8606fb4cd0968f86b74f9e45f0f247e08e5c08f"
+  },
+  "Bathroom/dywan_jpg_001.jpg": {
+   "bytes": 31486,
+   "sha256": "f21d5d907d1ba2fa09af8ba8fea311744f7970731e78aa682eb0421d129196b1"
+  },
+  "Bathroom/LAZIENKA.bin": {
+   "bytes": 1244908,
+   "sha256": "84364d36ede3e1e35e625a419838387f73679c71afe95d846e8bd2a614224d69"
+  },
+  "Bathroom/LAZIENKA.glb": {
+   "bytes": 2041844,
+   "sha256": "136b2b89888bb306cc2a31e60db4a472a4ee950177640a16ad462123fb35f45a"
+  },
+  "Bathroom/LAZIENKA.gltf": {
+   "bytes": 170186,
+   "sha256": "f5b4f2881c8ae670567162ed5f4b9ec554782b93e08009990633e4b6fca20291"
+  },
+  "Bathroom/pasta.jpg": {
+   "bytes": 264023,
+   "sha256": "f1eb5f04c966da8c4f15db2b0e7236e892a82ea84b44b1a848e5aa1e43c1c3dd"
+  },
+  "Bathroom/szare_plytki_jpg.jpg": {
+   "bytes": 215038,
+   "sha256": "f8d87d231c7aea8a1c7bd2b5d55ccf547aa67f836b048129c345901b7eb390fa"
+  },
+  "Bathroom.scene.json": {
+   "bytes": 426,
+   "sha256": "21f990d991ab55bd0ea312aef5474761c5fb33207192436fea5357c6bfa16343"
+  },
+  "Bistro/bistro.bin": {
+   "bytes": 95660264,
+   "sha256": "5fb11a1d61aeb2537197aa97833ff950638c9d42451ee4fafbc9550f03918faa"
+  },
+  "Bistro/bistro.gltf": {
+   "bytes": 4740522,
+   "sha256": "4fe4916c1da2517282ab0204cdfe63b211b03ebf37d07cc273627e6368095e62"
+  },
+  "Bistro/objects/natural/bushes/buxus/buxus_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "4a386eae1c73b06bdc8d407af84fd6466dc2a738e28aa6d6eb6f72d92ec0db57"
+  },
+  "Bistro/objects/natural/bushes/buxus/buxus_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "bd330fc47217683225d721da675d58e867e11f47b4f8982bdda419df14077311"
+  },
+  "Bistro/objects/natural/ground/forest_ground/forest_ground_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "438aa0a2b36cd02bfd29d8417d11a27e6e5772727e1c410605f947e98c0104d8"
+  },
+  "Bistro/objects/natural/ground/forest_ground/forest_rocks_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "57198b5e1676b89630288a396edee97ba39b94b2c24a3d8d11642b46d8b16d76"
+  },
+  "Bistro/objects/props/bistro/paris_ashtray_01/paris_ashtray_01a_ddna.dds": {
+   "bytes": 349700,
+   "sha256": "89caad9694d5700daf3514822050080312d74c308003b239b1dd452d0a45fd65"
+  },
+  "Bistro/objects/props/bistro/paris_ashtray_01/paris_ashtray_01a_diff.dds": {
+   "bytes": 349700,
+   "sha256": "d6c642962b727356c3b812fc56c39b11b5e00521d6b8091135712f1e791b6cb2"
+  },
+  "Bistro/objects/props/bistro/paris_ashtray_01/paris_ashtray_01a_spec.dds": {
+   "bytes": 349700,
+   "sha256": "8711f4b5edfed7e0b0cc9e1241fe0f16540aa082affb170526c769e47dfb90db"
+  },
+  "Bistro/objects/props/bistro/paris_barstool_01/paris_barstool_01a_ddna.dds": {
+   "bytes": 2796388,
+   "sha256": "e1dbc3acd2a824db301667537ac96eee38c019031acea85a75ecb343bc5636ce"
+  },
+  "Bistro/objects/props/bistro/paris_barstool_01/paris_barstool_01a_diff.dds": {
+   "bytes": 2796388,
+   "sha256": "5133f96cd6c0e3fd02a63b08cd8ab30e0af840d813c3aeb8c9c5029621753b60"
+  },
+  "Bistro/objects/props/bistro/paris_barstool_01/paris_barstool_01a_spec.dds": {
+   "bytes": 2796388,
+   "sha256": "f3a519b0e4338dbd307dbdc0fb9bee7a88001616f43755de475f99be9cf70410"
+  },
+  "Bistro/objects/props/bistro/paris_beertap_01/paris_beertap_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "176366404ce8aec578a95d4be767d64d60fa39451472cc2fc442aa50b536ca87"
+  },
+  "Bistro/objects/props/bistro/paris_beertap_01/paris_beertap_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "2e3d9f2c132cf551ccd2b66224cc14d48bcabbe91216306688f6ab7749184e8b"
+  },
+  "Bistro/objects/props/bistro/paris_beertap_01/paris_beertap_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "6d7029a401e3dc2431147e7e69c0ed859cca55faabc90a0b6d61963225bac9e9"
+  },
+  "Bistro/objects/props/bistro/paris_bistro_glass_decal_ornament/paris_bistro_glass_decal_ornament_diff.dds": {
+   "bytes": 349700,
+   "sha256": "197beeb89b910200b9924f650bfe54fddd3abf0ddc9bbdd3946accef2f382870"
+  },
+  "Bistro/objects/props/bistro/paris_cashregister_01/paris_cashregister_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "5f4bfed1ddbdd23771828663a2e0ef035e63a57441dda5d22277cfba71f7032c"
+  },
+  "Bistro/objects/props/bistro/paris_cashregister_01/paris_cashregister_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "0ac45a05bd9a0d105ebca66b3147d3481ac47edbf1f46738be4d206a6687fa31"
+  },
+  "Bistro/objects/props/bistro/paris_cashregister_01/paris_cashregister_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "e43bbc34819432f7f945f95332f380cb450effeecb8333e0cb6299b731fd0bfc"
+  },
+  "Bistro/objects/props/bistro/paris_cashregister_01/paris_cashregister_buttons_01_ddna.dds": {
+   "bytes": 349700,
+   "sha256": "2ebf82f286a120349a2cbaee760c06b279543cf6eea0dbbbd6332464f90fa658"
+  },
+  "Bistro/objects/props/bistro/paris_cashregister_01/paris_cashregister_buttons_01_diff.dds": {
+   "bytes": 349700,
+   "sha256": "bc8e0f7adc265bd67b9b2007289c4aa95c6c5cec29658f425c7112b215f3c9bc"
+  },
+  "Bistro/objects/props/bistro/paris_cashregister_01/paris_cashregister_buttons_01_spec.dds": {
+   "bytes": 349700,
+   "sha256": "8fa736bf1b60a90eb8a3247bc28672e4645aaafd802d819d047c36c6ef9ba3ea"
+  },
+  "Bistro/objects/props/bistro/paris_ceiling_lamp_01/paris_ceiling_lamp_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "aa56e8642ac696dfa488153806009d481f17845fdef5cac065efd81ab590c809"
+  },
+  "Bistro/objects/props/bistro/paris_ceiling_lamp_01/paris_ceiling_lamp_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "7ec07cc0b153592fddbd819f15203c31f938ee83599622c4bea91bc769e14091"
+  },
+  "Bistro/objects/props/bistro/paris_ceiling_lamp_01/paris_ceiling_lamp_01_emi.dds": {
+   "bytes": 1398276,
+   "sha256": "b90142f3eea1b3f6253432a1026f26a727d7ff704b1fd637e1436c425b3adecc"
+  },
+  "Bistro/objects/props/bistro/paris_ceiling_lamp_01/paris_ceiling_lamp_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "8ec6a6c6505e42c182b25a86498c8f74dc3889062578f7dfd33c9ed3ba1bf07e"
+  },
+  "Bistro/objects/props/bistro/paris_ceilingfan_01/paris_ceilingfan_01a_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "e204e8cef67304585840e20dc4e5cf9d0db098bf848d569e243d6ccac15058d7"
+  },
+  "Bistro/objects/props/bistro/paris_ceilingfan_01/paris_ceilingfan_01a_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "8d9f5033948cb4ac4f68abd5ab30e8731391cee513649b341d39fc9d0282dd8c"
+  },
+  "Bistro/objects/props/bistro/paris_ceilingfan_01/paris_ceilingfan_01a_em.dds": {
+   "bytes": 1398276,
+   "sha256": "64566a05848256896dc9abfa8d729f39c5e4b4bd9114edc49a8350f61b409827"
+  },
+  "Bistro/objects/props/bistro/paris_ceilingfan_01/paris_ceilingfan_01a_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "3c702f219f3f7d3acebc6587cb3abc4aa2d61c4fc8cc3973f0b9394832ab4fff"
+  },
+  "Bistro/objects/props/bistro/paris_chair_01/paris_chair_01a_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "27580b60ff4f0c30927c3c3e76f513880f5716595130b9ad1063bb4184447b07"
+  },
+  "Bistro/objects/props/bistro/paris_chair_01/paris_chair_01a_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "8e0b65ca7091a9db8051e92a42f571f060ce458fa8bb5e6ead6274fdd45ea097"
+  },
+  "Bistro/objects/props/bistro/paris_chair_01/paris_chair_01a_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "8eac80573aa90925e4891f8e0ff05a1718b7d6ed66c5a19986e92588e67954b3"
+  },
+  "Bistro/objects/props/bistro/paris_cloths_01/paris_cloths_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "b4ec4f4d662d3e051c0851b697dff1b278f9cafac76774922ec80f192ab16f9c"
+  },
+  "Bistro/objects/props/bistro/paris_cloths_01/paris_cloths_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "5697d32a8ffbcb304650922b2b8b7f9d62f091205c6fe1b0be66bf5438ffde0a"
+  },
+  "Bistro/objects/props/bistro/paris_coasters_01/paris_coasters_01_ddna.dds": {
+   "bytes": 87556,
+   "sha256": "a0f0d2d546dd692c70b0a7c4920c5bf63597c003f2ebc88fc0b0dc0ac963b612"
+  },
+  "Bistro/objects/props/bistro/paris_coasters_01/paris_coasters_01_diff.dds": {
+   "bytes": 87556,
+   "sha256": "eb4030d91d2856fddf2a8d10af67f26444089664e4ec136ef7acfa9e5b719a4d"
+  },
+  "Bistro/objects/props/bistro/paris_coasters_01/paris_coasters_01_spec.dds": {
+   "bytes": 87556,
+   "sha256": "9ca292c56db5cda92513f8e88469e39cc3766afdc691c06553325b0311247ae8"
+  },
+  "Bistro/objects/props/bistro/paris_cookiejar/cookie_01_lo_default_ddna.dds": {
+   "bytes": 2796388,
+   "sha256": "c73a8b629c61deeaa321ad8c2fc2f24336a7332b44fabdf42548cc98c9dc803e"
+  },
+  "Bistro/objects/props/bistro/paris_cookiejar/cookie_01_lo_default_diff.dds": {
+   "bytes": 2796388,
+   "sha256": "0aea5fe77fc30bb7a162f8c0128be3bc05797a8f2fc2fe9adcc871a32e6eb4ee"
+  },
+  "Bistro/objects/props/bistro/paris_cotton_placemat_01/paris_cotton_placemat_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "61970540f01be202758e2ac7cf8fa7725d6b35f700223bfd76af083ebadd379c"
+  },
+  "Bistro/objects/props/bistro/paris_cotton_placemat_01/paris_cotton_placemat_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "6670c9f4ae717d0a1f48be905d43d554767210b2eb107edd1555a638787f78bf"
+  },
+  "Bistro/objects/props/bistro/paris_cotton_placemat_01/paris_cotton_placemat_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "6dfdf40f7216c2830b616c61618f425a760b66f6b553ed406094312ffd8995dd"
+  },
+  "Bistro/objects/props/bistro/paris_curtain_01/paris_curtain_01a_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "9ae07a87145f214fbbc2b688f01476737b8c4d3d008d776fe15a16ae6686978a"
+  },
+  "Bistro/objects/props/bistro/paris_curtain_01/paris_curtain_01a_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "2896b4ed7069c2bac5d785ab219107fa10c7700c591e3f1e2e852fd89916b3f7"
+  },
+  "Bistro/objects/props/bistro/paris_curtain_01/paris_curtain_01a_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "0d21a33ced59639117b39677f0de7279ec0da22d943b4efa9629e9fcff399892"
+  },
+  "Bistro/objects/props/bistro/paris_curtain_01/paris_curtain_01b_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "9ee304656fb30029b41e9d3ecd091bb16d1ecd3533858ad6f840f8d420abc87d"
+  },
+  "Bistro/objects/props/bistro/paris_curtain_01/paris_curtain_01b_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "0f2ee5d5855f54bdea2c681dd457c1e47263d5fa57004fd4428d01a5685f5f25"
+  },
+  "Bistro/objects/props/bistro/paris_curtain_01/paris_curtain_01b_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "c3811728b3530c5b15c1ea496077e9e020dbd65f84505a52dee1fe73c14ccffc"
+  },
+  "Bistro/objects/props/bistro/paris_cutlery_01/paris_cutlery_01_details_ddna.dds": {
+   "bytes": 699236,
+   "sha256": "437d7c771eedb18b44af721ce7100fa589aa9343de9febf0593b2678cdbd9b64"
+  },
+  "Bistro/objects/props/bistro/paris_cutlery_01/paris_cutlery_01_details_diff.dds": {
+   "bytes": 699236,
+   "sha256": "06f32ff2a5135ebae8976ccec9de1b3280552505aec83977eda7ea4010575c31"
+  },
+  "Bistro/objects/props/bistro/paris_cutlery_01/paris_cutlery_01_details_spec.dds": {
+   "bytes": 699236,
+   "sha256": "7fb827c14cbe4fa1097c7d5dad35582bbdc5a1ff9921b05bcf620ca729d7be11"
+  },
+  "Bistro/objects/props/bistro/paris_doormats/paris_doormat_01_ddna.dds": {
+   "bytes": 2796388,
+   "sha256": "2f5e3eff543b5928dab3c64db76df5e001c224f574227fe32db373c9faebc0c8"
+  },
+  "Bistro/objects/props/bistro/paris_doormats/paris_doormat_01_diff.dds": {
+   "bytes": 2796388,
+   "sha256": "8dfea577af3c90a9984569570ccca312b6a6dcbddf2ca6fbe4f52b43fb47d6fe"
+  },
+  "Bistro/objects/props/bistro/paris_flower_pot_01/paris_interior_plants_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "104218957a8cad6cce3005f5ac719cb9e3b7fc33c8884f047c0e0c32fec5f746"
+  },
+  "Bistro/objects/props/bistro/paris_flower_pot_01/paris_interior_plants_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "077886ac55511c7fea8c9bbb47d53d2936119b3e98be6977907e665a55ffc676"
+  },
+  "Bistro/objects/props/bistro/paris_glass_detailed_01/paris_glass_detailed_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "fcf610db14971013c1fae1aea222dd627270734621c37999ea60c47852158b4d"
+  },
+  "Bistro/objects/props/bistro/paris_glass_detailed_01/paris_glass_detailed_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "929df476bd43c1bfbcee31465f72782ccc9d0a92a071538ddf3f3cde6bdae031"
+  },
+  "Bistro/objects/props/bistro/paris_glass_detailed_01/paris_glass_detailed_01_nogloss_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "ccd29739c53233346fae9d4c1983db412119039abaf775f2cb56cc852384f650"
+  },
+  "Bistro/objects/props/bistro/paris_glass_detailed_01/paris_glass_detailed_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "7b13d159ce5c30e9bf2278eea7dc365f5f433eb101a8a56aec4abf30160a81c6"
+  },
+  "Bistro/objects/props/bistro/paris_glass_detailed_01/paris_glass_detailed_bubbles_01_diff.dds": {
+   "bytes": 699236,
+   "sha256": "db8594613364a31752f68a1759de155cd30c1814cc7e6ae4e53c6daab5126cf7"
+  },
+  "Bistro/objects/props/bistro/paris_liquorbottle_01/Paris_LiquorBottle_01_Cap_ddna.dds": {
+   "bytes": 349700,
+   "sha256": "cb8a5c539962680f2436346a285df2e83af211f7d288b53ff8f51e6c6608605b"
+  },
+  "Bistro/objects/props/bistro/paris_liquorbottle_01/Paris_LiquorBottle_01_Cap_Diff.dds": {
+   "bytes": 349700,
+   "sha256": "3eb62c73a2d276fbcda0970caf1dfcaf83d360469bea073207c9b2422b93c032"
+  },
+  "Bistro/objects/props/bistro/paris_liquorbottle_01/Paris_LiquorBottle_01_Cap_Spec.dds": {
+   "bytes": 349700,
+   "sha256": "3cbb63a8e4be0fc694465d1b2121ecb73d94014f8c262bb72fc03635fd85be42"
+  },
+  "Bistro/objects/props/bistro/paris_liquorbottle_01/paris_liquorbottle_labels_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "c878a8e6556b53dc0930a1155e1409dadb27dcd4c27d9c4281d28483048d5988"
+  },
+  "Bistro/objects/props/bistro/paris_liquorbottle_01/paris_liquorbottle_labels_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "af4f28750aca81c15fdda35e58eabf9797a3b90b9334752ae8acebe83086c602"
+  },
+  "Bistro/objects/props/bistro/paris_liquorbottle_01/paris_liquorbottle_labels_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "f282445987a994e92709f43908ddf7769fa2c6c70c9cfc163149783795678388"
+  },
+  "Bistro/objects/props/bistro/paris_napkinholder_01/paris_napkinholder_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "3c3cca6545067e2cadbe7e8724f5f83480c7f4a26ff205cc69f4f7ae1a7c377b"
+  },
+  "Bistro/objects/props/bistro/paris_napkinholder_01/paris_napkinholder_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "9e09685ad82220582e9a8e3619b548b7a91179aa54ac4bce488720dbcac3cb6d"
+  },
+  "Bistro/objects/props/bistro/paris_napkinholder_01/paris_napkinholder_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "f83835873b4f4d3ecb02d9042b935f941a870ef789e450567b8a3bb14919b94e"
+  },
+  "Bistro/objects/props/bistro/paris_painting_01/paris_painting_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "cd41b9f13670aaf0a7ee53ecb4fafe804ec4cc1ad6348086147cd428b33699fa"
+  },
+  "Bistro/objects/props/bistro/paris_painting_01/paris_painting_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "b824bff3f88a0626d8e3587920df420a264af2530c959bc2d031f60bcd21f899"
+  },
+  "Bistro/objects/props/bistro/paris_painting_01/paris_painting_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "9355305fa080a971d5cb233f622c82c09c5a87ed0c939cd08c5a65877a9f1ece"
+  },
+  "Bistro/objects/props/bistro/paris_painting_01/paris_paintings_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "7e2b86afe104c4c949879e1629571df3386aafd97b1b7613574fc528be4fd1fb"
+  },
+  "Bistro/objects/props/bistro/paris_painting_01/paris_paintings_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "b54b58865b78dc7851bc6f16463c61778630a656306cc33373154d7c7ed854cf"
+  },
+  "Bistro/objects/props/bistro/paris_painting_01/paris_paintings_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "87583d3983b3bff2bbe505a57ec1b6f49bd0d8bd52c49c08a156820439fe70b2"
+  },
+  "Bistro/objects/props/bistro/paris_plates_01/paris_plates_details_ddna.dds": {
+   "bytes": 174948,
+   "sha256": "a975e6a9579082d9afecea695b674ba02207861eeee64252f79be94bbd431155"
+  },
+  "Bistro/objects/props/bistro/paris_plates_01/paris_plates_details_diff.dds": {
+   "bytes": 174948,
+   "sha256": "3d15198cc1fcc6383bf63041b5e8f28b4c94be2db97f321c826c510e21443e67"
+  },
+  "Bistro/objects/props/bistro/paris_radiator_01/paris_radiator_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "a84eab059bd57e9fe30c724cb3e048838b15bc366a52baebc26f1922c98257f8"
+  },
+  "Bistro/objects/props/bistro/paris_radiator_01/paris_radiator_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "1e415a5ec11434fd1b293cd8467f0ab0a8b1d0a8754a08d6f0c5470ec6e009f1"
+  },
+  "Bistro/objects/props/bistro/paris_radiator_01/paris_radiator_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "23a414f974897d9c8b466cf54a31ba0b94b059d8046225d374cf72fe2b180379"
+  },
+  "Bistro/objects/props/bistro/paris_table_01/paris_table_01a_ddna.dds": {
+   "bytes": 2796388,
+   "sha256": "da5f5a6867cc5eb3477854abcce5e6208e00383b9652827a8b5a1c75c66517be"
+  },
+  "Bistro/objects/props/bistro/paris_table_01/paris_table_01a_diff.dds": {
+   "bytes": 2796388,
+   "sha256": "9977078cc20a7725f88cf63a5aa6eacfc66f9131dc923f0089cdc6c5a703dc86"
+  },
+  "Bistro/objects/props/bistro/paris_table_01/paris_table_01a_spec.dds": {
+   "bytes": 2796388,
+   "sha256": "318e49887b9afc407586aa1e15f8fd64cdd0d7a83d810a5b871511a29e83dcbf"
+  },
+  "Bistro/objects/props/bistro/paris_wall_light_interior_01/paris_wall_light_interior_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "d39c3927b514c95b36ec1004757cb10496ee4a9507cab830750fc16ac4186824"
+  },
+  "Bistro/objects/props/bistro/paris_wall_light_interior_01/paris_wall_light_interior_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "0e04cc7d25a815c0a4be6f788f2a9f65e1a002056e0ea684bca60fceb2bec533"
+  },
+  "Bistro/objects/props/bistro/paris_wall_light_interior_01/paris_wall_light_interior_emi.dds": {
+   "bytes": 5592580,
+   "sha256": "fd8e158d6f0186a593836751223f483514f4d9f65ab7ad79e1dba617ba930f1e"
+  },
+  "Bistro/objects/props/bistro/paris_wall_light_interior_01/paris_wall_light_interior_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "b1e066f49b81e967dfb867dc2c096c3abd55c3888a47c02a3e1085be1786ad6c"
+  },
+  "Bistro/objects/props/bistro/paris_wickerbasket_01/paris_wickerbasket_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "d7fa25a17c13c2837e038782d25feda45ac41bf3eec3a196177cb418aca8a10b"
+  },
+  "Bistro/objects/props/bistro/paris_wickerbasket_01/paris_wickerbasket_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "3a67a930794a96f8b5ef026d752be66fe75031e6f2d3c0d8dd44d3dba9fea1a7"
+  },
+  "Bistro/objects/props/natural/italian_cypress/italian_cypress_bark_ddna.dds": {
+   "bytes": 349732,
+   "sha256": "892a20391c7bfb2fe976513c89161c84790ceb03f8d2cc48d2b7d82f05479e90"
+  },
+  "Bistro/objects/props/natural/italian_cypress/italian_cypress_bark_diff.dds": {
+   "bytes": 349732,
+   "sha256": "e5406f2850774a8d33739a1b55ad86ef0635b51cd23e8c8402394fd648a2d6a4"
+  },
+  "Bistro/objects/props/natural/italian_cypress/italian_cypress_leaves_ddna.dds": {
+   "bytes": 349700,
+   "sha256": "4fe344bb5044a2cdca9d3ef5e518724cd0b5ca2d3c0c70dac1ff6dccb2a33056"
+  },
+  "Bistro/objects/props/natural/italian_cypress/italian_cypress_leaves_diff.dds": {
+   "bytes": 349700,
+   "sha256": "590077eccf8e0dc6a0da9f52a2a24e825772b52f8581aff3b1ec646ca098f80d"
+  },
+  "Bistro/objects/props/natural/linden/leaves_a_diff.dds": {
+   "bytes": 699236,
+   "sha256": "97936be958baf43e1e0f9c73c9a291e0270919ba63f2e5203fddc3921ac29782"
+  },
+  "Bistro/objects/props/natural/linden/leaves_b_diff.dds": {
+   "bytes": 699236,
+   "sha256": "b689dd60ca70d68a1e7832533180c60d3c5be0720dc10b252afbadb07eed60f0"
+  },
+  "Bistro/objects/props/natural/linden/linden_bark_a_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "bb94acd95653a65f430bb27642f215e963c131a47d9cc5ef3067952f4a1429fe"
+  },
+  "Bistro/objects/props/natural/linden/linden_bark_a_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "ed97e305566be9e2cd98d2f80817b8d258a69e153a31df8d3713d567bdc9626c"
+  },
+  "Bistro/objects/props/natural/paris_flowers_01a/paris_flowers_01a_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "00b4ac006c412434b68f010e261b5c5b39221d42f66d4af619dcfd11f26572b0"
+  },
+  "Bistro/objects/props/natural/paris_flowers_01a/paris_flowers_01a_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "0dbb3151b621f63943e7a01b9a372375e70b5c1041b6ff34d0ce551e16e9fbfa"
+  },
+  "Bistro/objects/props/natural/paris_flowers_01a/paris_foliage_01a_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "61bdaa204c64878b4aeab978d8c78a0f32aacf8cb5f3182d650a7bc60c0729ca"
+  },
+  "Bistro/objects/props/natural/paris_flowers_01a/paris_foliage_01a_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "fce6a5642049755ca558960e864554ce8f492d1695d2120a2d3bc7b4f5a2b7c7"
+  },
+  "Bistro/objects/props/natural/paris_ivy_01a/paris_ivy_branch_ddna.dds": {
+   "bytes": 349700,
+   "sha256": "75f8eefd512e35c27bd60a9af2091157932fa6532d7c0189a03b4334085ecc88"
+  },
+  "Bistro/objects/props/natural/paris_ivy_01a/paris_ivy_branch_diff.dds": {
+   "bytes": 349700,
+   "sha256": "53ceb5551f77beac77609a8df8c3fd27331f2dede3ad74161393f8ad6259cb51"
+  },
+  "Bistro/objects/props/natural/paris_ivy_01a/paris_ivy_leaf_a_ddna.dds": {
+   "bytes": 87556,
+   "sha256": "6cbde3e301fb93f220177e7bc7e338d16c9473abdcc789335c7c46eb4cb54de9"
+  },
+  "Bistro/objects/props/natural/paris_ivy_01a/paris_ivy_leaf_a_diff.dds": {
+   "bytes": 87556,
+   "sha256": "0bd5a54a765f9c2a28db2ed9c537ff5f908cb17d6571968cffd392d7c8f0ccc1"
+  },
+  "Bistro/objects/props/natural/paris_ivy_01a/paris_ivy_leaf_b_ddna.dds": {
+   "bytes": 87556,
+   "sha256": "cdbd837d909e806b7b9aec91dbdb11a19621ff79bc4cb0e3d75825156026557e"
+  },
+  "Bistro/objects/props/natural/paris_ivy_01a/paris_ivy_leaf_b_diff.dds": {
+   "bytes": 87556,
+   "sha256": "9319d88554cb20fe7583b4cdb8d73e4dedcb76e8ef7eef29051c6b5e10d32e18"
+  },
+  "Bistro/objects/props/natural/paris_leaves_pile_01a/leaves_pile_01a_ddna.dds": {
+   "bytes": 699236,
+   "sha256": "4fe547476271d99001bccc06768e8074146aa045aa66f9ee77fdeaa89a499a71"
+  },
+  "Bistro/objects/props/natural/paris_leaves_pile_01a/leaves_pile_01a_diff.dds": {
+   "bytes": 699236,
+   "sha256": "d1744977bb7a6134449182996c4445185a56fa2e3cbbe0cbd5061e6b203eaece"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_01/paris_bistroawning_beams_01a_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "3ae43ee0417dd345d39f75d4e3871a30a3c4e8799e6006267ecbd3bc011518bb"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_01/paris_bistroawning_beams_01a_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "31151c22d18f16bae3e783276d030d49537e862babc4eda0a440612e5c6e2ff3"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_01/paris_bistroawning_beams_01a_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "9ecc08806efb28b112a16f995316cf84cca3499688f34e6e43e3404dbe751306"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_01/paris_bistroawning_beams_01b_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "3a97269d6545dc157d54ecdcfc95fd8a026c77264952e2cae81d766c22e0904d"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_01/paris_bistroawning_fabric_01a_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "0deddbb305c16c1b95585e74909412b614543b6cb8690c460a237ba56ccc288f"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_01/paris_bistroawning_fabric_01a_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "348d1556ba3eefaeba8807fd37cd400584801427e14160b2a1e873a3a0128eda"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_01/paris_bistroawning_fabric_01a_spec.dds": {
+   "bytes": 1540,
+   "sha256": "b8a425a15ecd44f734ab079ad2cf436c1fb6955823ef6d86bec13d98cf58c317"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_01/paris_bistroawning_fabric_greyscale_01a_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "d836489ee384a200c09b921508ff32e159a28c5b555424a8ca2b7e3d723502e2"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_02/paris_bistroawning_02_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "9d0b625df50e2f5d1e2376313609b9d1a629721c4a704e7db0968d8b5b9ed80a"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_02/paris_bistroawning_02_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "c6b7f38b4c2dcd5e692cbf170f6b0c098b466661c5a71d661ecd0c51797113f9"
+  },
+  "Bistro/objects/props/street/paris_bistroawning_02/paris_bistroawning_02_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "d7cd097129082ce4d8b72fbd95512dd075a1eeaa8b376a3b0eab02abaf6ba6d8"
+  },
+  "Bistro/objects/props/street/paris_bistroexteriorspotlight_01/paris_bistroexteriorspotlight_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "9d3e50724a0d3a990529034ee8f01d36f38853c2a3b7ec8fa3c190d021788e0d"
+  },
+  "Bistro/objects/props/street/paris_bistroexteriorspotlight_01/paris_bistroexteriorspotlight_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "a10b07f73b706b632e61b7bfd70410ecef884f61e4ba52960ddf20618b722b1c"
+  },
+  "Bistro/objects/props/street/paris_bistroexteriorspotlight_01/paris_bistroexteriorspotlight_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "7450d402ba494980eaf7aa51c6b0ff7e3428acf790c9f0c77df4cab62bd47efa"
+  },
+  "Bistro/objects/props/street/paris_bistroexteriorspotlight_01/paris_bistroexteriorspotlightglass_01_ddna.dds": {
+   "bytes": 87556,
+   "sha256": "6564c0de76566bb3fadd368c4fa5f30343ce5557ced5ff4ead595324d339e008"
+  },
+  "Bistro/objects/props/street/paris_bistroexteriorspotlight_01/paris_bistroexteriorspotlightglass_01_diff.dds": {
+   "bytes": 87556,
+   "sha256": "d7f090d339ec9e3b2831e4643aaea5c9392d3ab066276fd7451171a1dc37e8c2"
+  },
+  "Bistro/objects/props/street/paris_bistroexteriorspotlight_01/paris_bistroexteriorspotlightglass_01_spec.dds": {
+   "bytes": 87556,
+   "sha256": "f1b6d01a6ffb9dfb162e43e90b0259ee984eee90781dc37ad856de64f3e28afd"
+  },
+  "Bistro/objects/props/street/paris_bistrofrontbanner_01/bistro_frontbannerletters_emt.dds": {
+   "bytes": 5592580,
+   "sha256": "d0cc0b4d2baf7ac62cf06ba397940e645b89f473246041aa1394046e993afcb4"
+  },
+  "Bistro/objects/props/street/paris_bistrofrontbanner_01/paris_bistrofrontbanner_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "de9d981639a26755fb0b9e92e23cac911575f678954d0640a723541673051174"
+  },
+  "Bistro/objects/props/street/paris_bistrofrontbanner_01/paris_bistrofrontbanner_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "8c799ab3769e3aa1bc0b602e326bfd5691900f74b52f3fb5d4f34c1bd22003c5"
+  },
+  "Bistro/objects/props/street/paris_bistrofrontbanner_01/paris_bistrofrontbanner_01_emt.dds": {
+   "bytes": 5592580,
+   "sha256": "c64bdcd3ad26257b9c7d50b12221b9debc8ae22bc311bc9b0c2eaacfb0e872c9"
+  },
+  "Bistro/objects/props/street/paris_bistrofrontbanner_01/paris_bistrofrontbanner_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "e5ceb1e56380498fe1cdba576235e2dc02c0244989a4c69466e6193f2592debd"
+  },
+  "Bistro/objects/props/street/paris_bistrofrontbanner_01/paris_bistrosidebanner_diff.dds": {
+   "bytes": 1398308,
+   "sha256": "ff4daac46c50bdf2038994723aab4876ec8b4ffb44fd07c70e9ca4d92f9ee0f6"
+  },
+  "Bistro/objects/props/street/paris_bistrofrontbanner_01/paris_bistrosidebanner_spec.dds": {
+   "bytes": 1398308,
+   "sha256": "066c090ed51ced3e021e86a5faf78789e5875001e50204ec525ed5c082b95b32"
+  },
+  "Bistro/objects/props/street/paris_bollard_01/paris_bollard_01a_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "5e2319c24a671b45738e48b94465d4b862128b9208704f3d5c4714dcc1eb8023"
+  },
+  "Bistro/objects/props/street/paris_bollard_01/paris_bollard_01a_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "9bda177f89eacb60e4ebde400e270819d4a274642bab4e86d3667ee22942f348"
+  },
+  "Bistro/objects/props/street/paris_bollard_01/paris_bollard_01a_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "c52361f34ff644e19896627138285f9950b4b3a233f55df9fdc87a36c3542eb4"
+  },
+  "Bistro/objects/props/street/paris_electricbox_01/paris_electricbox_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "96988ea4f2c83905c42309ae997c2ebbc6971d9eb79b68d7fbf36f83310f8d27"
+  },
+  "Bistro/objects/props/street/paris_electricbox_01/paris_electricbox_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "06fe35944d282638559d21e2828c7355096feae6d7d13eebd0a2fc834f9602d9"
+  },
+  "Bistro/objects/props/street/paris_electricbox_01/paris_electricbox_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "1d76c47397908e7ad2085320a6d25c09b5371f5dd55d9165626886107b9a0b67"
+  },
+  "Bistro/objects/props/street/paris_lantern_01/paris_lantern_01a_ddna.dds": {
+   "bytes": 349700,
+   "sha256": "f33ba086b195e6064ba16165ae8672d04ddc748a67cb14a66021891baf4cb8a1"
+  },
+  "Bistro/objects/props/street/paris_lantern_01/paris_lantern_01a_diff.dds": {
+   "bytes": 349700,
+   "sha256": "53c70810017929e8ac5ec569659a3b549d3ee658543b3973a422c62cf620ea3d"
+  },
+  "Bistro/objects/props/street/paris_lantern_01/paris_lantern_01a_emi.dds": {
+   "bytes": 349700,
+   "sha256": "ad97ebee789351d90831b4891e3b91029a7df8f262e89043890f4d2a234ff6e6"
+  },
+  "Bistro/objects/props/street/paris_lantern_01/paris_lantern_01a_spec.dds": {
+   "bytes": 349700,
+   "sha256": "60f746b98ed0cc7907ff91a2723520a0aa2eddd2c4ac9e156372e0e3b2250e83"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_doors_03a_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "460d2cafb081680afd3d61615490b7b75a459542b982c08c9e4bedb20c6aabec"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_doors_03a_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "7f4ab9a58b5ede77544a54b99063f8d5ce24d649440c15f2c4c5e8233db40e74"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_doors_03a_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "a7d91c28995be0a5e8ac227d72a428508ce7c9786964e588adf98460211faca7"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_doors_04a_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "ae57ca343ac113450273e31b5dbe3707ad8277054981e7fef824d8b1300f9170"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_doors_04a_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "384e4d5d410d0398e635f0117701ec333425000eacbfe47a5103a32eb21ccca4"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_doors_04a_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "fe08f6340446061af3a5cc783baf8d1e7688cded91f10df640c8fd31a749a564"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_mainbalcony_01a_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "da79920ed4ffac47d633b2e1020388c51988c44fc8ef8a4a7a82f09e7d3f5893"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_mainbalcony_01a_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "d89223f656c46017fa84bd3e2f4a1fec838829f27121908f3b175f93191535a4"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_mainbalcony_01a_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "1473949aa60cd03b329eeb8af2ec41169f3271ea01fd84ab0ed9567e95af3e13"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_mainbalcony_02a_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "a169a64fd7f8e5ecd2066994154eab564d0d4b7e8a763d6eaabf966580b4e14e"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_mainbalcony_02a_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "175a704c9f9312ce3058faa78f01fcce189369f8411884dfe1fb04ee0cd335a3"
+  },
+  "Bistro/objects/props/street/paris_mainbalcony_01/paris_mainbalcony_02a_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "9094a55eb4328fa2318d2039d8e16506bbb9b81bd0efbe3f43a801efb918d233"
+  },
+  "Bistro/objects/props/street/paris_manholecover_01/paris_manholecover_01b/paris_manholecover_01b_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "a6c1201ec39230c9b40c57ff530072fddb4d975675ad5660cf7822ae7ef5ae00"
+  },
+  "Bistro/objects/props/street/paris_manholecover_01/paris_manholecover_01b/paris_manholecover_01b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "4904ec37ee8a9c50a6df3f588bdad6251365b7ea4806ef631d3cb589a5eb6838"
+  },
+  "Bistro/objects/props/street/paris_manholecover_01/paris_manholecover_01b/paris_manholecover_01b_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "6f50cf65c067b3cc595036b998caff5bcca9805064678738dab8f108fce9d95f"
+  },
+  "Bistro/objects/props/street/paris_menusign_01/paris_menusign_01a_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "76bdafb646837bdc2c1886691bc918c06e66f83a55a3765e4b97895554693cd4"
+  },
+  "Bistro/objects/props/street/paris_menusign_01/paris_menusign_01a_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "97e64667564409e61d6550dbc1ba8a1f65c447c36831107e12b4e30365478bd8"
+  },
+  "Bistro/objects/props/street/paris_menusign_01/paris_menusign_01a_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "89aadc6f54ed53765edcbf7b75a4788348ca389ef5defae28e39efd599fb8828"
+  },
+  "Bistro/objects/props/street/paris_menusign_01/paris_menusign_01b_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "7c85912bf8eb97b3de6cba1c51a15c8312864e09dbaba54020cf1de4848d6c3c"
+  },
+  "Bistro/objects/props/street/paris_menusign_01/paris_menusign_01b_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "f91d60199d2850f1391ec3e03139f19f794a7619c472bc59687203a498106ffc"
+  },
+  "Bistro/objects/props/street/paris_menusign_01/paris_menusign_01b_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "96806ce12440996bc0a512b5ae6a0e650c2c81158832646aa8f774de1642fd69"
+  },
+  "Bistro/objects/props/street/paris_plantpot_01/paris_plantpot_01a_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "4db32001786e756864a62ff1cb85698acf6d5af47df39c7599744d1486601674"
+  },
+  "Bistro/objects/props/street/paris_plantpot_01/paris_plantpot_01a_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "8a4fe705d9c594544fb3e0626d49c23ee7dec80c18058076953c7dc5a3766ef5"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_bakery_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "4b6fb3e9b158e818885131c1185f32f3061231fc767996e78ad4f6ee6cf63522"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_bakery_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "9956067848798c8c05f0650b32f0de661daff23fafff039ccc0fbe9957a5392a"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_bakery_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "2ee215e5ee8c00e3417b79526d2b284274439ea28fab0c26938cbfdabb0fa62a"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_bookshop_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "31723c5ac0de029de5b6310d9d4798ab5936c80f55ced11ee9d5275d228313cf"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_bookshop_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "1ca9a97894463da51df0156b743d2cba64dbf5ae7d4eb4d742b005b7c65e46a5"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_bookshop_emt.dds": {
+   "bytes": 1398276,
+   "sha256": "5dfb2b60b04ee2517f887aeac0258fb7498e0e302d9872df5355c77b28ab72fa"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_pharmacy_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "cb6ade1b86da976c267a740ab8dec046dd125aaf5c982253d71daceeb1e6541b"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_pharmacy_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "3aaa1ca275061d44e2c8c7b626682495306bb85df6ad40feb69d7250a49a5a94"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_pharmacy_emt.dds": {
+   "bytes": 1398276,
+   "sha256": "0bf967d559948296d4b368862969582f43bc199dce3e583a66c927a27d11583a"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_ties_shop_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "80be4d7b74972aaf4e9e868aa2ed320b63dc43e5d225d08e191ebc017648f578"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_ties_shop_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "2fba66a7dd604ded84086b2f1c8f60f829b83c8442eec2036bfc57b8ff25f4e1"
+  },
+  "Bistro/objects/props/street/paris_shopsign_01/paris_shopsign_ties_shop_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "76e894d6904b65cbd8fae3bd62b4d64b9b64e30baca5d4964f24384cdb3e8817"
+  },
+  "Bistro/objects/props/street/paris_sidewalkbarrier_01/paris_sidewalkbarrier_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "69facf5172f5b80a982be9845ec2e9ee1a6e8da7352b502af3aab8ba199b3ea8"
+  },
+  "Bistro/objects/props/street/paris_sidewalkbarrier_01/paris_sidewalkbarrier_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "dcab6623bd5d326997fc768438c7ca44d6394570fc7e95c6fc4f5cc55970338d"
+  },
+  "Bistro/objects/props/street/paris_sidewalkbarrier_01/paris_sidewalkbarrier_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "c903ec0318d6c82d8a143afca3f8c7c3beb76d1fae9179c5d17e06935f967f24"
+  },
+  "Bistro/objects/props/street/paris_streetlight_01/paris_streetlight_01_ddna.dds": {
+   "bytes": 11184996,
+   "sha256": "ae84d5645dd1288d7529058ac3a70b42dfafd7b560c3c71524bb94f5823b3bae"
+  },
+  "Bistro/objects/props/street/paris_streetlight_01/paris_streetlight_01_diff.dds": {
+   "bytes": 11184996,
+   "sha256": "2eae6f68dec289559458f43f48ac9dd2b2786ee0342b0561f1c48ee4aa05fb17"
+  },
+  "Bistro/objects/props/street/paris_streetlight_01/paris_streetlight_01_spec.dds": {
+   "bytes": 11184996,
+   "sha256": "b6a6d19ea1952bf9bdb5da196bd2888d79497f5a31159d50f894c6e30d53ef6c"
+  },
+  "Bistro/objects/props/street/paris_streetlight_01/paris_streetlight_bulb_01_diff.dds": {
+   "bytes": 87556,
+   "sha256": "33a3e0750c992bc740ed0692f34f1bafbe668fd57d5ca2b0a10c61012b6978c2"
+  },
+  "Bistro/objects/props/street/paris_streetlight_01/paris_streetlight_bulb_01_emmitance.dds": {
+   "bytes": 87556,
+   "sha256": "9a5063d775754eb8a3e10964feec6116c21ca732e2546b468cb0dcce0df03c91"
+  },
+  "Bistro/objects/props/street/paris_streetlight_01/paris_streetlight_glass_01_ddna.dds": {
+   "bytes": 174948,
+   "sha256": "d05dcacb9d1af8f84d9fbedf8f136aa2788a9685f99a98bdf1e353456e7eec76"
+  },
+  "Bistro/objects/props/street/paris_streetlight_01/paris_streetlight_glass_01_diff.dds": {
+   "bytes": 174948,
+   "sha256": "c728bb92de797476b4f74832f5d46c2cf0714c23ff40175092255605be271174"
+  },
+  "Bistro/objects/props/street/paris_streetpivot/paris_streetpivot_ddna.dds": {
+   "bytes": 699236,
+   "sha256": "cfb9482bcd141e50b788eceec66d76af6afcec0be0f17bead46838ba49ef0a10"
+  },
+  "Bistro/objects/props/street/paris_streetpivot/paris_streetpivot_diff.dds": {
+   "bytes": 699236,
+   "sha256": "d2430acd29ff719e535c999180a3a765ed9397796f41da381526851989fe0bb0"
+  },
+  "Bistro/objects/props/street/paris_streetsign_01/paris_streetsign_01a_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "8014d46f14f5bce8650926ce18fc97daa59f1d760dda95eb18fc6f5ee859f16e"
+  },
+  "Bistro/objects/props/street/paris_streetsign_01/paris_streetsign_01a_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "909b0030909f68f8462ac7985e79525b98e7ab9086c25e35d71dfa27f7cffa01"
+  },
+  "Bistro/objects/props/street/paris_streetsign_01/paris_streetsign_01a_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "e00e9b86fb16c43e645d2ae12408b80aae97b5d0ea7e3ae0ce141dd02eabea4e"
+  },
+  "Bistro/objects/props/street/paris_stringlights_01/Paris_StringLights_01_ddna.dds": {
+   "bytes": 43876,
+   "sha256": "61a6dd326d9f9503f66ac4064fe46a5da3bed56f1dce4259fbe0cad890bad0c9"
+  },
+  "Bistro/objects/props/street/paris_stringlights_01/Paris_StringLights_01_diff.dds": {
+   "bytes": 43876,
+   "sha256": "c6453bcabbf5e3007681eddc96466dc4e64d6812590a063a5278d6d896c079b6"
+  },
+  "Bistro/objects/props/street/paris_stringlights_01/Paris_StringLights_01_spec.dds": {
+   "bytes": 43876,
+   "sha256": "5354f5426242b41f17b718c119a7c7409cf4ca735d21fd83f8643fba2e7097ae"
+  },
+  "Bistro/objects/props/street/paris_trafficsign_01/paris_trafficsign_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "ba709a990f0c4264a595bee85491ba7915c633a6d8ec4d0593a30d0e78f8f505"
+  },
+  "Bistro/objects/props/street/paris_trafficsign_01/paris_trafficsign_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "b19be63d17907c5dc96f41b8f757c202912376f79b0c0cecc7485371d73e13c6"
+  },
+  "Bistro/objects/props/street/paris_trafficsign_01/paris_trafficsign_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "67d97b61fd970b202d7ca3e7f6e6bf26d668d997defdab7930643f0123e207a7"
+  },
+  "Bistro/objects/props/street/paris_trashcan_01/paris_trashcan_01_ddna.dds": {
+   "bytes": 11184996,
+   "sha256": "687de90338240dc77b255c5984aaae7c5784574158ff93e47f2ea34193993bed"
+  },
+  "Bistro/objects/props/street/paris_trashcan_01/paris_trashcan_01_diff.dds": {
+   "bytes": 11184996,
+   "sha256": "14c7ce5de848c608fadabe806b55d662f87559f5b687b42ab05308c86b1daa23"
+  },
+  "Bistro/objects/props/street/paris_trashcan_01/paris_trashcan_01_spec.dds": {
+   "bytes": 11184996,
+   "sha256": "068f091f676271e8acbb6f227e207b52a823f2abae900d9968e09097cff1a5a6"
+  },
+  "Bistro/objects/props/street/paris_vespascooter_01/paris_vespascooter_01_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "72a4a1b6cf56450672f30d3af70682897148f7ce409adc019484e4e3bd2a1294"
+  },
+  "Bistro/objects/props/street/paris_vespascooter_01/paris_vespascooter_01_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "e482b5f784b85992bcbe0f2b7d80d392a76fc107fc582e46223c3db9edf5fb43"
+  },
+  "Bistro/objects/props/street/paris_vespascooter_01/paris_vespascooter_01_odometer_ddna.dds": {
+   "bytes": 174948,
+   "sha256": "7dcee251e5cff642d63126d6f780a35a1158c806feca59b5c7c39ac5db99f039"
+  },
+  "Bistro/objects/props/street/paris_vespascooter_01/paris_vespascooter_01_odometer_diff.dds": {
+   "bytes": 174948,
+   "sha256": "c3ead25845e26f17e578106cce349018ff6f3fd85ab40ddea77b4594c6054204"
+  },
+  "Bistro/objects/props/street/paris_vespascooter_01/paris_vespascooter_01_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "73f39e2e9461bdc1633da18b6c6f64bc992c9f234c7393c0f671dcddf5d240c9"
+  },
+  "Bistro/objects/structures/buildings/paris_building_01/bistro_letters_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "7183fa916591a8f56d3ed7d03861c88fa5ec87875bbfc92b92f4c852e2e9b455"
+  },
+  "Bistro/objects/structures/buildings/paris_building_01/bistro_letters_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "de1ceac78df8e0cbf4979f5885c11889b9d402878e070aaab8e8d97f79d0a0ca"
+  },
+  "Bistro/objects/structures/buildings/paris_building_01/bistro_letters_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "871693d45cd9b16f6d62eb2c8f12e1b2e82f9def1dedd6cbdf3c619039bd1fd9"
+  },
+  "Bistro/objects/structures/buildings/paris_building_09/paris_building_09_details_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "b54fe1bc47921577ec3e4d2c1a3b0460c8a64357af9e4a1378b486cdf071ba44"
+  },
+  "Bistro/objects/structures/buildings/paris_building_09/paris_building_09_details_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "534b8ee088072710eda82e781c4e7f86075c70c1a8909836762b5759870df94e"
+  },
+  "Bistro/objects/structures/buildings/paris_building_09/paris_building_09_details_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "0f984e8bb7c8fe59e80d2b8720f70a5614c34dbb92f35590a71ecea015181581"
+  },
+  "Bistro/objects/structures/buildings/paris_building_09/room_interior_diff.dds": {
+   "bytes": 699236,
+   "sha256": "64ca37d71c1764348e9b1cc6fd4ec39c0ee78715389e91e5a5c939d8d1ffd2ac"
+  },
+  "Bistro/objects/structures/buildings/paris_building_09/windows_curtains_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "d90de4c964086cabf883606e76a49880e5e6a22ac3307728e85bba6b3577364f"
+  },
+  "Bistro/objects/structures/buildings/paris_building_09/windows_curtains_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "f7e23ebe2fcb464ce5e9c2bfaace81e6aa4270a314270198e62bf5841d344466"
+  },
+  "Bistro/objects/structures/buildings/paris_building_10/frosted_glass_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "06e12115c105465876bc113938c54b74ea9f0fbab900a8ba871ae891a85deffc"
+  },
+  "Bistro/objects/structures/buildings/paris_building_10/frosted_glass_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "7d8013a535dc23ec9fe7d3f9d81363aa8cd40337ab9b0d9d1735627d31a5ff6e"
+  },
+  "Bistro/objects/structures/modular/windows/paris_building01_window/paris_building01_window_01_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "65a196c35605321912bdc18d6c5b59660f7562a80a4aa2dfb852d3406e415471"
+  },
+  "Bistro/objects/structures/modular/windows/paris_building01_window/paris_building01_window_01_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "ea5aaceded9c54bdbfdd79250955271f88351e7235063fc9712fd0183c49f9f5"
+  },
+  "Bistro/objects/structures/modular/windows/paris_building01_window/paris_building01_window_01_displ.dds": {
+   "bytes": 22369796,
+   "sha256": "e35843b8631c74544aad5f121be279ffe007e2910eda16acfe4af821ea469b9a"
+  },
+  "Bistro/objects/structures/standard/doors/bistro_main_door/bistro_main_door_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "1958415448e8101043206ea314bd4f13117a12d6f744b31864d0c9d6839566cc"
+  },
+  "Bistro/objects/structures/standard/doors/bistro_main_door/bistro_main_door_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "194a43e5847c3a3ba86ac5cbe1929083ab985305a90c578060e294fc76fb802a"
+  },
+  "Bistro/objects/structures/standard/doors/bistro_main_door/bistro_main_door_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "7f7fa59d95db0f50666cfd7a5393dd3cf702d98377e8c1bdcfaef3ee6f2b6776"
+  },
+  "Bistro/objects/structures/standard/doors/bistro_main_door_concrete_01a/bistro_main_door_concrete_01a_ddna.dds": {
+   "bytes": 2796388,
+   "sha256": "7782d29cb085602e598869590e4420ed7e83856d9ac4bc21d125fe106527ddb4"
+  },
+  "Bistro/objects/structures/standard/doors/bistro_main_door_concrete_01a/bistro_main_door_concrete_01a_diff.dds": {
+   "bytes": 2796388,
+   "sha256": "96c5a91b05de0d187db23bbbca38cc0741cdccb519675947d3a769678c5139c0"
+  },
+  "Bistro/objects/structures/standard/doors/bistro_main_door_concrete_01a/bistro_main_door_concrete_01a_spec.dds": {
+   "bytes": 2796388,
+   "sha256": "9ea6b7f6f7ecda6a448013d31560177c5c22e19d5e4dc36e0840d7ca83d9913a"
+  },
+  "Bistro/objects/structures/standard/doors/paris_doors_01a/paris_doors_01a_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "14ee416ec1ba9dc78fcf3ad8c040d17e378a0c7102cfdbf559d41f7dd87a1b08"
+  },
+  "Bistro/objects/structures/standard/doors/paris_doors_01a/paris_doors_01a_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "e91842bcb0208ce7e0be024a2dfd837e7e1ca371d88a08d7ee5bfc731e1e6fd1"
+  },
+  "Bistro/objects/structures/standard/doors/paris_doors_01a/paris_doors_01a_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "7933e70f6a6941793f12fc237c5e2f07f59d58401f68335eab1fb32c5d0fe9d5"
+  },
+  "Bistro/objects/structures/standard/walls/bistro_woodpanel_01/bistro_woodpanelornament_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "c776e6722dd34bae398f3e63a32ef26c07f7501c1fc63ac6e02e8ce9d825bea3"
+  },
+  "Bistro/objects/structures/standard/walls/bistro_woodpanel_01/bistro_woodpanelornament_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "90c785a3f6220d61ebfd69a57c28aed3c9e314e16cef34be43481c19c54414f7"
+  },
+  "Bistro/objects/structures/standard/walls/bistro_woodpanel_01/bistro_woodpanelornament_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "871693d45cd9b16f6d62eb2c8f12e1b2e82f9def1dedd6cbdf3c619039bd1fd9"
+  },
+  "Bistro/objects/structures/street/paris_curbstones_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "c7ac03c3f69d4fb2a852679267cdb1716ebef0100cd91409d8e4a51a554bae32"
+  },
+  "Bistro/objects/structures/street/paris_curbstones_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "7f05ca65b285694286bbbcd974cfa544f917413ddef66a5785ae56b7631d64d2"
+  },
+  "Bistro/textures/decals/bottomdirt_01/bottomdirt_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "0b2ea2ad411ac40e985fb878e1bccb1ea4874d808a563844832b7850d1bd6e4d"
+  },
+  "Bistro/textures/decals/circulargrunge_01/circulargrunge_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "7ed5efe96521e4630346163dcd8ec0a1ed310b799f26eae387a91c3c61d57bb4"
+  },
+  "Bistro/textures/decals/cofee_stain_01/cofee_stain_01_diff.dds": {
+   "bytes": 349700,
+   "sha256": "e0e06ff3fece9921e794059352d6609d5209478d599685b0f29ac8ee7671f1a8"
+  },
+  "Bistro/textures/decals/floorcracks_01/floorcracks_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "2cdb3b560ad921acb5062392051cad43a11e4ff8fe53dd5e1813c579432386d3"
+  },
+  "Bistro/textures/decals/floorcracks_01/floorcracks_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "289d43b3283da1c8a9bd82196f4584be7086730235316431accc6e9d76cf5cf5"
+  },
+  "Bistro/textures/decals/leaks_01/leaks_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "afee410dbffd35977c22056a8267151349a9f364e63b9ad6f10c22b0cb72a458"
+  },
+  "Bistro/textures/decals/leaks_02/leaks_02_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "d45c3b3bc61f00ed23e79bc1be3b7b3b43c7b335d78f89b51195d5d185d999d3"
+  },
+  "Bistro/textures/decals/plastercracks_01/plastercracks_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "55e44f2b42346be57fb54f5bd3f1c1a3b23facd3a391d8bf0c3efccfa0d7553d"
+  },
+  "Bistro/textures/decals/plastercracks_01/plastercracks_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "995c69c35b908c398b285157879ed8e782fde190e2d528a499a3542ea748b2c2"
+  },
+  "Bistro/textures/decals/plastercracks_02/plastercracks_02_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "ffd2752e52a44567daf48c4b7be1dfa420af26ec14094317281ca5bcac805a9d"
+  },
+  "Bistro/textures/decals/plastercracks_02/plastercracks_02_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "f5d7b46389f091bb4c8bb541625ded36856b140e42d9922f231a1319c72056b6"
+  },
+  "Bistro/textures/decals/street_decals_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "56c5c901df8565d4ff35f7c0b416f604d632592c20f86bafbd6c3eb9bdc26589"
+  },
+  "Bistro/textures/decals/street_decals_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "8c3f961a8d05a802c1f70d5b188447e343194f12a1c3f18ee30acf0b37fb8bed"
+  },
+  "Bistro/textures/decals/street_decals_spec.dds": {
+   "bytes": 22369796,
+   "sha256": "b121f9353cc9e76f66698d67bdff7556f1831657e082d23ae83a9456e4a3c7a4"
+  },
+  "Bistro/textures/decals/water_puddles/water_puddle_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "294f0250e4cf1b45498c2da5c5f9d2d405b101e1d76e398298c0d0e17486c0be"
+  },
+  "Bistro/textures/decals/water_puddles/water_puddle_02_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "4cbd187ca709cff30f7ab03463de7596c22c9600c0032165fdfb30eac79433dd"
+  },
+  "Bistro/textures/decals/water_puddles/water_puddle_04_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "36ba94e53b44de02ede64c15f72d6b21be6e88307b19981f4f91a3b8a55953f4"
+  },
+  "Bistro/textures/decals/water_puddles/water_puddles_ddna.dds": {
+   "bytes": 87556,
+   "sha256": "2190715088ca4cd7ac037fef7f37b99081a00844900c01b9c49519256f8f77ba"
+  },
+  "Bistro/textures/lumberyard_splash_2560x2560.dds": {
+   "bytes": 8738388,
+   "sha256": "814242537a6d990cdb97eaafbd4f1e462df7568bbdeb0b096c51857577d80f6c"
+  },
+  "Bistro/textures/shared/colors/grey_128.dds": {
+   "bytes": 5636,
+   "sha256": "7ab79a00a46c22593ae77b565084489a12a7ca3cb42b90e3346c414fa637a35f"
+  },
+  "Bistro/textures/shared/colors/Grey_30.dds": {
+   "bytes": 5636,
+   "sha256": "b689140a6ed6438a9747875a48e969409635c4f5c09d91e848068300979720da"
+  },
+  "Bistro/textures/shared/colors/white.dds": {
+   "bytes": 5636,
+   "sha256": "220f5db29deba59b0bf8eb47aac5d04b21b4d5cc08e3a18613f1d4363f1349b0"
+  },
+  "Bistro/textures/shared/decals/wall_decals/wall_decals.dds": {
+   "bytes": 5592580,
+   "sha256": "56ef8e055fefb387ebd87702186fffe2866d64894ffcb113e27a1f3f9f3042b0"
+  },
+  "Bistro/textures/shared/tiling/bar_trim_01/paris_bartrim_01a_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "715c8b500a3be124c0cbd8e742aa4faae9056225fc82a4cb7dd04a30ff317702"
+  },
+  "Bistro/textures/shared/tiling/bar_trim_01/paris_bartrim_01a_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "51dd6758f0c26a4e2804e1495412db0b3aaf238f7a4188c8114ef30bb0446f26"
+  },
+  "Bistro/textures/shared/tiling/bar_trim_01/paris_bartrim_01a_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "d2dc82fc9c7448b735190bed4830d89efe42bf03dd2b84a32b2c40e26a0f29d5"
+  },
+  "Bistro/textures/shared/tiling/books_covers/books_covers_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "97e0c131956beab660ddc5d2ff853fd16b29475ee45531c05e1640b29b6d2d48"
+  },
+  "Bistro/textures/shared/tiling/boulangerie/boulangeria_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "8c9620b8d1b2e387742bcb165dec3c6b60b036739913591e3f4557b5fadf2464"
+  },
+  "Bistro/textures/shared/tiling/brick_large_01/brick_large_01_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "d78f4ea3811e374d94530efe891f2dafd7e519818908cb72798f7d094f93c878"
+  },
+  "Bistro/textures/shared/tiling/brick_large_01/brick_large_01_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "ad92839238cac13769a92a3c5ead5e09815953ca02292ae6404ea663a1b6c9dc"
+  },
+  "Bistro/textures/shared/tiling/brick_large_01/brick_large_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "55c6bdf75948851f32292b8d8f20d0004bce0b933079cb0ffa1d96e0c90fdf0e"
+  },
+  "Bistro/textures/shared/tiling/brick_large_01/brick_large_01b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "e9f806d7771555f6891f8ce659e37cefb373814014a900f9aea30ae90d8ec310"
+  },
+  "Bistro/textures/shared/tiling/brick_large_02/Brick_Large_02_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "9ffad725e7c0ee330b557ce3df0cfa7ee4ff29d2acce655d403f88a88a40ee4d"
+  },
+  "Bistro/textures/shared/tiling/brick_large_02/Brick_Large_02_Diff.dds": {
+   "bytes": 5592580,
+   "sha256": "7f835ab3c0fd1b8725ea140cf49781519bb1b8c31b394748f4639c8f4fef2e58"
+  },
+  "Bistro/textures/shared/tiling/brick_large_03/brick_large_03_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "d9518917a1ab3c55686461358010a739e26761a48e39eab8268c94652fe75272"
+  },
+  "Bistro/textures/shared/tiling/brick_large_03/brick_large_03_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "4ef049324fb37810701223babb09b2821aa099f6002ee0d8bacd9727e5acfbf6"
+  },
+  "Bistro/textures/shared/tiling/brick_large_03/brick_large_03b_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "2fd3edb995a1b610704eb991bccb7a99055f60d30e0d67f57381a48d0d26cac2"
+  },
+  "Bistro/textures/shared/tiling/brick_large_03/brick_large_03b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "a81757eb81deeeb4a77e8b69438aa26260f57aa2a2675841821d7539d5ee66a5"
+  },
+  "Bistro/textures/shared/tiling/brick_small_01/brick_small_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "ef3733ae76abf71a10d6276e37a8783319e8fac0a757c22ccbebbfebe289cb77"
+  },
+  "Bistro/textures/shared/tiling/brick_small_01/brick_small_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "12cb921fec864c432ad766d37bf315d3fcaef9e91aad54b41e6ddda5d45e272a"
+  },
+  "Bistro/textures/shared/tiling/brick_small_01/brick_small_01b_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "b7d898bf664b664557baffdd1eda965141744cba3d52681bcb3c6d306cdca28a"
+  },
+  "Bistro/textures/shared/tiling/brick_small_01/brick_small_01b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "e034bec353a5d1bd14fafa05b88dcbbefb0584cce410cf86e42ebdf29558fdb7"
+  },
+  "Bistro/textures/shared/tiling/brick_small_02/brick_small_02_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "7f17ce686ee18fb279e221c818b04fc77448b74ff7cbb76fa44ad7912a208503"
+  },
+  "Bistro/textures/shared/tiling/brick_small_02/brick_small_02_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "4a97afef7bc24a0c01ace0c37de2147e2fb4e268a9efb3ef93aa4331a9645c34"
+  },
+  "Bistro/textures/shared/tiling/brick_small_03/brick_small_03_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "cc90d4f5f260944838c8249a67367e8f569a83ed1b1cd795aeedc75173054f29"
+  },
+  "Bistro/textures/shared/tiling/brick_small_03/brick_small_03_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "ccb4848f18790cd0628a610372e939ec55ceeba1c5667008b10dca8a40584efe"
+  },
+  "Bistro/textures/shared/tiling/brick_small_03/brick_small_03b_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "f689a5d114ec446a434fcf40c2a50ed4ac4de91443501b758531c5789a1ba5c5"
+  },
+  "Bistro/textures/shared/tiling/brick_small_03/brick_small_03b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "037d2fb0162634df4f619f18fe35240b7573e8a8914916d2157988ff33d15fce"
+  },
+  "Bistro/textures/shared/tiling/bronze_01/bronze_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "ac3024252d75ff80995328913af73f3a6d189542628f14ea73550e064ff92a14"
+  },
+  "Bistro/textures/shared/tiling/bronze_01/bronze_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "3182af9da7da0a0e3ce97a7f448f9f00b723a0a93f31778ced4f8f162809ee95"
+  },
+  "Bistro/textures/shared/tiling/bronze_01/bronze_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "a0cfd719bb17385245be6dbb1c08b2686a09468e1ca64db14c415e61741210a1"
+  },
+  "Bistro/textures/shared/tiling/bronze_01/bronze_01b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "500e547298ec9c309231a3497f2f97f6c392df3951a6400e98bfd84600ff90b1"
+  },
+  "Bistro/textures/shared/tiling/brushed_metal_01/paris_brushed_metal_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "be99f0ed31d9a65d8e8e5227fa92b57ce5fd2a50b425fbe37bd69d1c653ed5e0"
+  },
+  "Bistro/textures/shared/tiling/brushed_metal_01/paris_brushed_metal_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "f104e3ea6a501f16db96f9fb51b40dd7a09a31e5da2bad82038973ae44b26b2a"
+  },
+  "Bistro/textures/shared/tiling/ceramic_01/ceramic_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "47c88b5e239806dd42817a7837b9f719188161759002d4a7ee5f2939f2c311a8"
+  },
+  "Bistro/textures/shared/tiling/concrete_grooved_01/Concrete_Grooved_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "f03042d8503493ad5e18c4a62af0e7f4df3613e1d68a66552230c6c9838c7c5a"
+  },
+  "Bistro/textures/shared/tiling/concrete_grooved_01/Concrete_Grooved_01_Diff.dds": {
+   "bytes": 5592580,
+   "sha256": "b0e997250ef76b07ffc70634751ab0ede171d549382377afc02225bc844677bd"
+  },
+  "Bistro/textures/shared/tiling/concrete_grooved_01/Concrete_Grooved_01_Spec.dds": {
+   "bytes": 5592580,
+   "sha256": "1e6ac80a64f00333b5e07cdaf6648340226f049aef2f5c2c9aad121245089e3b"
+  },
+  "Bistro/textures/shared/tiling/concrete_grooved_02/Concrete_Grooved_02_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "61af86929577a147f5b24fa89e0e997fc713917dba0dc297593fc1fc89db123c"
+  },
+  "Bistro/textures/shared/tiling/concrete_grooved_02/Concrete_Grooved_02_Diff.dds": {
+   "bytes": 5592580,
+   "sha256": "68d3cc09e46e0903f556969cc7b1bc5c99845b07d2f6aad80620deec76735129"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_01/concrete_smooth_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "669036b7c1cea172900dffb8dd2b0b884b331859f5530cc9e7c7cc293af20aa6"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_01/concrete_smooth_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "ce816e436a2c8c45dc75fda9d012a13e829ad238f146a455df2512645484f376"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_01/Concrete_Smooth_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "527ee706f105e54896acf7fa3897240548c288ec474acaec86a21a3474a5e052"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_01/concrete_smooth_01b_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "d90f66102a3ada521bb42f3fdfb4385d405c9fe6b2d044f65a3b2012eddc5e0d"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_01/concrete_smooth_01b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "fcc239ecd3b7d462d3b123e325579a95829bc7793dcea8b5461fb8d807b70338"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_02/concrete_smooth_02_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "d2a934fa2864f765fd8e7a1004de34e60ccd7a60fe16a3bd353ee60e97f0fcca"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_02/concrete_smooth_02_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "3b30de51fc505ac589baeb1b8043345b02c560c332ed56a27989bdc410d0a8c8"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_02/concrete_smooth_02_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "b9627d7af8a9986009dda8373f8df9e2695affbba4c5435c73850e79bcdf7678"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_03/Concrete_Smooth_03_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "454d16f84c93d764674fbc79c3e62ad77d56015360ce5968a871c9a6edc141ac"
+  },
+  "Bistro/textures/shared/tiling/concrete_smooth_03/Concrete_Smooth_03_Diff.dds": {
+   "bytes": 5592580,
+   "sha256": "ca992293eb3ceaabe9218aec7f2c736cb886fce0cc8463c65d81717639e0927d"
+  },
+  "Bistro/textures/shared/tiling/edge_decals_01/edge_decals_01_ddna.dds": {
+   "bytes": 2796388,
+   "sha256": "48f6c5d382e34098dd6cdef756162403eb851e3d99a3b4ce157610abdf977cb6"
+  },
+  "Bistro/textures/shared/tiling/edge_decals_01/edge_decals_01_diff.dds": {
+   "bytes": 2796388,
+   "sha256": "b7e9e06891adc53f6fce2140f72ee435f36ea00759e4c9a8d958c48365a5d54b"
+  },
+  "Bistro/textures/shared/tiling/glass_dirty_01/glass_dirty_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "ce01f4548feabb987dffebbf24890d820d3a535f0df1111b25f0ee41d83db20d"
+  },
+  "Bistro/textures/shared/tiling/glass_dirty_01/glass_dirty_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "6b0d3b25de19f8e4ae7825ca0e01ada8e1793add460eeb37fabfe2723317d018"
+  },
+  "Bistro/textures/shared/tiling/glass_dirty_01/glass_dirty_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "731eda89577cab22c906a75b935f1f045fc4336abfe239237aa73745a7b4ff6d"
+  },
+  "Bistro/textures/shared/tiling/grain_metal_01/grain_metal_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "445aeacda97e0dc44ffa65bfa502ef5a1f5d42ed07c564208d3a5ef05d00a503"
+  },
+  "Bistro/textures/shared/tiling/grain_metal_01/grain_metal_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "3182af9da7da0a0e3ce97a7f448f9f00b723a0a93f31778ced4f8f162809ee95"
+  },
+  "Bistro/textures/shared/tiling/grain_metal_01/grain_metal_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "298702776c6688fbaead4a40122752319a2ab871ccf5ddcd6b9184b655f02a6d"
+  },
+  "Bistro/textures/shared/tiling/ground_leaves_01/ground_leaves_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "1084e379b0a12e277c3973d79115946e9bbda47df4fdda5481bc6409daa2ed99"
+  },
+  "Bistro/textures/shared/tiling/ground_leaves_01/ground_leaves_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "1cf170d61e2cc08c7a57fe50703653429f49c886c34faaa459c13ab5783080ab"
+  },
+  "Bistro/textures/shared/tiling/ground_wet_01/ground_wet_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "9d8832ed2821edc884d2cf716df2bd5c0c6281b0ce0d6e87f76e50a7eccbf2d6"
+  },
+  "Bistro/textures/shared/tiling/ground_wet_01/ground_wet_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "1ea09fa869c737e2363cce185febf6c07fe4758c990b9b63f5f48d017384b9bf"
+  },
+  "Bistro/textures/shared/tiling/metal_chrome_01/metal_chrome_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "3e614b78f1f684961b67b1b71b3958e9d8f3b649bb157fd282ac86a2b167c148"
+  },
+  "Bistro/textures/shared/tiling/metal_chrome_01/metal_chrome_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "ea79e350756c2d96ca488831b31dbd76892434df4f62311e24a5c64712b67696"
+  },
+  "Bistro/textures/shared/tiling/metal_chrome_01/metal_chrome_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "dae3ce17df4cd839cd6eed812d587e179df907c06e10ced16f8aa03a388d775a"
+  },
+  "Bistro/textures/shared/tiling/metal_chrome_02/metal_chrome_02_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "a468af2e1ec4aca225803258be742a7d0c9e2e8e5969a16ddfde5ead8efe3291"
+  },
+  "Bistro/textures/shared/tiling/metal_chrome_02/metal_chrome_02_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "cd5c10314edb7d3bad1c47c09f57b4cd1c4a34908aa8e2e46a5dd39028d1de4f"
+  },
+  "Bistro/textures/shared/tiling/metal_chrome_02/metal_chrome_02_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "7723b7de7ef56eeb48bb2a1248355ba1de2bef02b9bbc8ed53977aa96d00eba7"
+  },
+  "Bistro/textures/shared/tiling/metal_clean_01/metal_clean_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "2271832455f0c032b1a8f63ec6cfd9cf6c9cf1ba1e64dd35ae9b07af4fd8fc68"
+  },
+  "Bistro/textures/shared/tiling/metal_clean_01/metal_clean_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "3182af9da7da0a0e3ce97a7f448f9f00b723a0a93f31778ced4f8f162809ee95"
+  },
+  "Bistro/textures/shared/tiling/metal_clean_01/metal_clean_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "d4da9d95ebedebfb2fed56bc1d1509d1e9c90411bc431cfe1b34f21306ace2a7"
+  },
+  "Bistro/textures/shared/tiling/metal_galvanized_01/metal_galvanized_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "25f4cb71430711a159561cc6f3e8cb63976d9a62349d386e08fda3683374556b"
+  },
+  "Bistro/textures/shared/tiling/metal_hexagonal_grid_01/metal_hexagonal_grid_01_ddna.dds": {
+   "bytes": 349700,
+   "sha256": "b9c0cd3e9f659d0b5f29989071ed3fad5cc124aa4bb4319539c39173c4052eaa"
+  },
+  "Bistro/textures/shared/tiling/metal_hexagonal_grid_01/metal_hexagonal_grid_01_spec.dds": {
+   "bytes": 349700,
+   "sha256": "00806c2ddf3856c49a2e236e052c704bb779e620611773caad87f5e7381fd820"
+  },
+  "Bistro/textures/shared/tiling/metal_rolldoor_01/metal_rolldoor_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "6c6b6061c1908cf994a7bc98e4b7516e1e4924daa82bcfd21b8360e39aea1a10"
+  },
+  "Bistro/textures/shared/tiling/metal_rolldoor_01/metal_rolldoor_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "3182af9da7da0a0e3ce97a7f448f9f00b723a0a93f31778ced4f8f162809ee95"
+  },
+  "Bistro/textures/shared/tiling/metal_rolldoor_01/metal_rolldoor_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "53e734374207eb2e6f49a53525d732393f023c91a4fbbc444aa98628ed7d724a"
+  },
+  "Bistro/textures/shared/tiling/metal_worn_01/metal_worn_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "3a61af32bd17346abed7aba92165943beb323c9dca8bc1035d2084834f5a5b2f"
+  },
+  "Bistro/textures/shared/tiling/metal_worn_01/metal_worn_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "dae3ce17df4cd839cd6eed812d587e179df907c06e10ced16f8aa03a388d775a"
+  },
+  "Bistro/textures/shared/tiling/pavement_brick_01/pavement_brick_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "5f455536513ba1cca13455db1bc19eab755e6f451795e654424142173ee8ebfb"
+  },
+  "Bistro/textures/shared/tiling/pavement_brick_01/pavement_brick_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "8fcaba9e7739581c0ed1437525dfa18a05ce5a6c5de4d18a08d5e8421b98fbe5"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_01/pavement_cobblestone_01_b_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "7b72e8d3a150b93b5d703eeecabd6739051d35982a427b5c66083a8890dee5a7"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_01/pavement_cobblestone_01_b_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "03905125112965b68b6faeee2bbd3c3f6c4bbdab199d55b49a48450b27a25f5c"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_01/pavement_cobblestone_01_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "7b72e8d3a150b93b5d703eeecabd6739051d35982a427b5c66083a8890dee5a7"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_01/pavement_cobblestone_01_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "1b699cdfe3d2208ddff370e29fb16d947716695a4e9683d0045011aab1f08cf2"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_02/cobble_02_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "220ca46760889b1c69386b5a72b5338ee18763fbacccc9d71b164198680e2a69"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_02/cobble_02_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "145c828bcb468db00b7cb7817848950bb71a5cb7433df57f76db38d570aa23c6"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_02/cobble_02b_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "795564a5e70ff55ed1bd186488799148b1d7cc86e0978b2a89e561291fe0991f"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_02/cobble_02b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "d536b3b2ec80d7b230774184c0ec8f69cac21c2264e492ae937c2ee3088d68be"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_03/pavement_cobblestone_03_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "e21d015fb08ea072b14065948d35dbf3b07b4726efd6165060082dde15183351"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_03/pavement_cobblestone_03_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "6a50eea435201e1eccdbb4a0b30b3c3dcd28f8679b8a2f13558a3bdc3286fb47"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_big_01/pavement_cobblestone_big_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "96a5c8fb27022491443fb6ba191e59d31184fda922e68245ed281adada57200d"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_big_01/pavement_cobblestone_big_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "c4a063a1fa7fc6e5631d4c7be9fd42872ffd239924810e12f0d2bc339c991a2b"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_small_01/pavement_cobblestone_small_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "d2ccd2574fc1884b2cb9a171de0b7d21916adb24a8f257b6f4a3e0f8eca52074"
+  },
+  "Bistro/textures/shared/tiling/pavement_cobblestone_small_01/pavement_cobblestone_small_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "5cc59fbf6d7668ab6853f9e9ba03ee621603ac1d274c72740204f2b18e00d27f"
+  },
+  "Bistro/textures/shared/tiling/plaster_01/plaster_01a_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "0776cd3616d4769c815a8b7d20b2de90a4946ce6d7f74355b87b5958cf97242f"
+  },
+  "Bistro/textures/shared/tiling/plaster_01/plaster_01a_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "4051694a442eab50a7eb5cf349a2daa6fc9c2281e4b2563b642ad8e87eb1119b"
+  },
+  "Bistro/textures/shared/tiling/plaster_bricks_01/plaster_bricks_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "84db7a9ae28e6ed0581614e5c55c168f1487f30f809f49a4ae124bec64c85d66"
+  },
+  "Bistro/textures/shared/tiling/plaster_bricks_01/plaster_bricks_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "8e7fce02c8748bcec8ddf687d530e0f1078ce6c88e4ff07212804f24ce75c0c4"
+  },
+  "Bistro/textures/shared/tiling/plaster_yellow_01/plaster_yellow_01a_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "0776cd3616d4769c815a8b7d20b2de90a4946ce6d7f74355b87b5958cf97242f"
+  },
+  "Bistro/textures/shared/tiling/plastic_01/plastic_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "1f8e08d0c68c49baea38a399a23e199a784561efbbdf5e693c3b83324e1c0132"
+  },
+  "Bistro/textures/shared/tiling/plastic_01/plastic_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "4ca025a957b7aa211e648ac06d7aa1a3fe62d01e237623d7d2a04ed53d9a5bdc"
+  },
+  "Bistro/textures/shared/tiling/plastic_01/plastic_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "2c83604ee02b72245827965482c4c6a5aa1f1a8caf776820435af4951d25d498"
+  },
+  "Bistro/textures/shared/tiling/plastic_02/plastic_02_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "adb3d65d61b292b6bf32f99dd6c60441e51865526cb1047fc78c7e651ef1f520"
+  },
+  "Bistro/textures/shared/tiling/plastic_02/plastic_02_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "14214b4abe794ba804e6331f161d6620c447f21df7317a30309d327dec833fa7"
+  },
+  "Bistro/textures/shared/tiling/roofing_metal_01/roofing_metal_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "c9b31fbcfdea005a23cdcbf62b0f2f3d3df1b4d271230dc120f9db80dda4b800"
+  },
+  "Bistro/textures/shared/tiling/roofing_metal_01/Roofing_Metal_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "094970e77bdc7330756b8f027dfe7d65f396cbac1f67b7f6e8cf04e8ea062948"
+  },
+  "Bistro/textures/shared/tiling/roofing_shingle_01/roofing_shingle_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "e77a19bc2d0cf2d937020c36a22bbabd864a52236d5328e303069fc92d8e051a"
+  },
+  "Bistro/textures/shared/tiling/roofing_shingle_01/roofing_shingle_01_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "b1b15ee380d6e82015e065a7d45558ceaecf42b4a072c45d61e30f3c7d21ceb6"
+  },
+  "Bistro/textures/shared/tiling/roofing_shingle_03/roofing_shingle_03_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "e04c2bce3b88ec1fb709a0b3f2986df539bbe4e5b44ababe09c7ca97f41e2848"
+  },
+  "Bistro/textures/shared/tiling/roofing_shingle_03/roofing_shingle_03_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "92b927adc4aa8ef91933e43a647596a010f9c413098e2f99250000015ab33e89"
+  },
+  "Bistro/textures/shared/tiling/rubber_bar_mat_01/rubber_bar_mat_01_ddna.dds": {
+   "bytes": 1398276,
+   "sha256": "10845206489f3d92b15b9df6fda63ccb6284db6c4e20345e7e5bd3c9a84d5490"
+  },
+  "Bistro/textures/shared/tiling/rubber_bar_mat_01/rubber_bar_mat_01_diff.dds": {
+   "bytes": 1398276,
+   "sha256": "96ff659122c25704eacfb52732681d6da292c03be3d2262ff276869a1e8fbd58"
+  },
+  "Bistro/textures/shared/tiling/rubber_bar_mat_01/rubber_bar_mat_01_spec.dds": {
+   "bytes": 1398276,
+   "sha256": "b51d7144b44c2c7a07125fa40538c1cd35f3e75b610f804e2f0dc2ec9cdbd946"
+  },
+  "Bistro/textures/shared/tiling/tile_hexagonal_01/tile_hexagonal_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "c7f0411afe38236166750a5b491f9dbfcad7a95933d0bcd53d477eae9f408ae5"
+  },
+  "Bistro/textures/shared/tiling/tile_hexagonal_01/tile_hexagonal_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "279a9ac7060503a92c061656a985b0e7769c49c044b0bb670cfee25e36b7b483"
+  },
+  "Bistro/textures/shared/tiling/tile_hexagonal_01/tile_hexagonal_01b_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "c7f0411afe38236166750a5b491f9dbfcad7a95933d0bcd53d477eae9f408ae5"
+  },
+  "Bistro/textures/shared/tiling/Trim_cornice_01/Trim_cornice_01_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "9a75f23ca93f9878fefe1479c7f8ccbfd52ea652555e504bc4fdbe2078e339dc"
+  },
+  "Bistro/textures/shared/tiling/Trim_cornice_01/Trim_cornice_01_diff.dds": {
+   "bytes": 22369796,
+   "sha256": "85bf8740f00ff7165b01b5115f050c8bc52a9c6f85fcf2d4397fa5e8e50be4a4"
+  },
+  "Bistro/textures/shared/tiling/wood_base_01/wood_base_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "a7f4e7fcd60df0809a3be24601b96e0b088789165a248350d0cb1296f9983684"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_02/wood_painted_02_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "ad65ae2a583f0282a950dfc4584eef9c138114176bff0902dc37badca148286a"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_02/wood_painted_02_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "7989c8eafdca5ea43d9439728b6a6d19da5d6f8b0659f34c59429db8b9c4b1ca"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_02/wood_painted_02_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "00615591c45231ba4aa998a4826ced8305f57d65e36e3c6fe0ed8d74e2802bb5"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_02/wood_painted_02b_ddna.dds": {
+   "bytes": 22369796,
+   "sha256": "46f513d3b1fff16893c50c870ff21b7ed663125c25f48ab66d04604530cb7ae6"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_02/wood_painted_02b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "8f53146ee4085621465ff0386629f3adfe2e0ae5f0c6c3604bcb3ea25252bfd4"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_04/wood_painted_04_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "ad65ae2a583f0282a950dfc4584eef9c138114176bff0902dc37badca148286a"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_04/wood_painted_04_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "7989c8eafdca5ea43d9439728b6a6d19da5d6f8b0659f34c59429db8b9c4b1ca"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_04/wood_painted_04_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "00615591c45231ba4aa998a4826ced8305f57d65e36e3c6fe0ed8d74e2802bb5"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_04/wood_painted_04b_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "65da37e6f01a156018eb4f231b48a05990990ad4990563245c72c840d0619758"
+  },
+  "Bistro/textures/shared/tiling/wood_painted_flat_grey_01/wood_painted_flat_grey_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "8dca12eb7c8b0fec219547a8eb9996e36795a4b33b1f4a8e8e1b3f0706affb25"
+  },
+  "Bistro/textures/shared/tiling/wood_planks_01/wood_planks_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "8065d4069926423078dc1d062fa1c3c4facab6fe37e70b723f1915afdb9bffe2"
+  },
+  "Bistro/textures/shared/tiling/wood_planks_01/wood_planks_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "bfa6301575225f1f818553754a8024625026a938a1c53b3a40aaebab0e76dad3"
+  },
+  "Bistro/textures/shared/tiling/wood_planks_01/wood_planks_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "f8f7f91446398ad3ac6def56f3117fd9e6aec456b6f0cc26fe54b3f1863028ef"
+  },
+  "Bistro/textures/shared/tiling/wood_polished_01/wood_polished_01_ddna.dds": {
+   "bytes": 5592580,
+   "sha256": "11f902ff60d35dacfe95af48f715778266d59e5ccba36388ab87802526b02b57"
+  },
+  "Bistro/textures/shared/tiling/wood_polished_01/wood_polished_01_diff.dds": {
+   "bytes": 5592580,
+   "sha256": "3cd77a7dd0df9927b1948c55422d73c3342228f8ab3ac9bc560556d9e6776e46"
+  },
+  "Bistro/textures/shared/tiling/wood_polished_01/wood_polished_01_spec.dds": {
+   "bytes": 5592580,
+   "sha256": "80c8099c2132a068a2b3886676696c32abc3a17d855aa37435f43e0b9860dff9"
+  },
+  "Bistro.scene.json": {
+   "bytes": 748,
+   "sha256": "262589e05c2cd75c09b60ef91dff3e2a8169f8d40718237ee6ec8762bf7c0ee8"
+  },
+  "Cornell.scene.json": {
+   "bytes": 502,
+   "sha256": "1af6744df6f062c3b86d064a3887eacfd1e038daf66914e27c1fadabe17b9e11"
+  },
+  "CornellBox/cornell_box.bin": {
+   "bytes": 2816,
+   "sha256": "32b4558088252418ce5c3eae7cb99908204877490f8c8381f5de6d86a907104a"
+  },
+  "CornellBox/cornell_box.gltf": {
+   "bytes": 5537,
+   "sha256": "c696fb02a0b65ed6ddde7c83e81f44a542e54b843633446bee01cff280ca885a"
+  },
+  "Fonts/NVIDIASans/NVIDIA_Sans_EULA_20220602_FINAL.pdf": {
+   "bytes": 127323,
+   "sha256": "08b3967a599e4f3ae7c285cc60e4d50b9a6a7241cb8d7f40af1ebe7dfdaabf69"
+  },
+  "Fonts/NVIDIASans/NVIDIASans_Rg.ttf": {
+   "bytes": 170280,
+   "sha256": "c2e260ec3962c9d486e01c9c2e59b736fa3b78efb6e6db5764ddfa3c4e15464e"
+  },
+  "GltfSampleModels/2.0/BrainStem/glTF/BrainStem.gltf": {
+   "bytes": 241639,
+   "sha256": "10cda60b691bb001be52f43cc6e9341fd19711b16735703cfc6f30c4245c0f44"
+  },
+  "GltfSampleModels/2.0/BrainStem/glTF/BrainStem0.bin": {
+   "bytes": 3105104,
+   "sha256": "1418d04d972655b9b1907d3d51438cd150e19016716e107bb949cd4379ac5cdb"
+  },
+  "GltfSampleModels/2.0/BrainStem/glTF-Binary/BrainStem.glb": {
+   "bytes": 3194848,
+   "sha256": "ddda3a53b5c9771f992463034a430340ba2bac571e5869c723f7cba4976e9174"
+  },
+  "GltfSampleModels/2.0/BrainStem/glTF-Draco/BrainStem.gltf": {
+   "bytes": 197050,
+   "sha256": "a6e85f6bbc77e2baaf2e1b0d782e308b13dc20217dc47883bad22aad9bcc491c"
+  },
+  "GltfSampleModels/2.0/BrainStem/glTF-Draco/BrainStem0.bin": {
+   "bytes": 1802012,
+   "sha256": "39346163441a1d03258052be80befcb17933f6bae4606aab7deb4f95258ba85c"
+  },
+  "GltfSampleModels/2.0/BrainStem/glTF-Embedded/BrainStem.gltf": {
+   "bytes": 4381802,
+   "sha256": "a6fe9300f6c644373a9ea968d186929ea3747030c90e461d7f83105e91535a34"
+  },
+  "GltfSampleModels/2.0/BrainStem/glTF-Meshopt/BrainStem.bin": {
+   "bytes": 347840,
+   "sha256": "ac004b976aa36cd65e03c485cae40aa85341f6653c9795aef2f223cefe14c8c2"
+  },
+  "GltfSampleModels/2.0/BrainStem/glTF-Meshopt/BrainStem.gltf": {
+   "bytes": 114806,
+   "sha256": "d3525405ba8fbaaed406a412b3d410297b440b54486ad886cfb67b83717a78e5"
+  },
+  "GltfSampleModels/2.0/BrainStem/README.md": {
+   "bytes": 365,
+   "sha256": "3a09d15ed5e93a3f2e2ad807fc8f24bdf8b05074ec49694e40c68c7ddb9ae844"
+  },
+  "GltfSampleModels/2.0/BrainStem/screenshot/screenshot.gif": {
+   "bytes": 944494,
+   "sha256": "656ac798fcb1fba84f1911f4dff1688173b367c202c028ab16839399101781bc"
+  },
+  "GltfSampleModels/2.0/glTF_RGB_June16.svg": {
+   "bytes": 3551,
+   "sha256": "03fb4ee7b976670d5f295f61ee7d190440e392f19ccd4b3596f0d781ae0400a3"
+  },
+  "GltfSampleModels/2.0/model-index.json": {
+   "bytes": 20416,
+   "sha256": "777bc20163ec035d10c35a9934f98960d1c8abef101abb841b080e0eb1928ea4"
+  },
+  "GltfSampleModels/2.0/README.md": {
+   "bytes": 21090,
+   "sha256": "f870e4e847d1a51c9dd33681ca1f51ba394b0aa82496ee772682a012b65fefcc"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/10381718147657362067.jpg": {
+   "bytes": 881980,
+   "sha256": "c119be5aae2419a8120fd17691033ca28e0b5546cef7e31d40f6dec1543affee"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/10388182081421875623.jpg": {
+   "bytes": 917202,
+   "sha256": "c915c9cc8be8f198ab1cc3bc68c2f6c694b88432f381a8f27935d480141ae8f5"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/11474523244911310074.jpg": {
+   "bytes": 1079152,
+   "sha256": "23c32277c33d8eac091cd73daf81561ebe3640eede49b037546ed5c244a01347"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/11490520546946913238.jpg": {
+   "bytes": 321375,
+   "sha256": "98e4c4a091fea684cd693f3ae7ebe83e491969b501b4cd6e1fdd6a3cc1fa5cab"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/11872827283454512094.jpg": {
+   "bytes": 668962,
+   "sha256": "da2a0b308b4d6d57ffbcf4bb7509d4afe91156d5d86d0396e83d7cac883a4857"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/11968150294050148237.jpg": {
+   "bytes": 530384,
+   "sha256": "bee42826d56d3ff719c4908c11ef65584fbe19e08273862fde7ec1408e44ba25"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/1219024358953944284.jpg": {
+   "bytes": 329124,
+   "sha256": "9cbd61fcb8047f1c21450eff05207b29d71824edd75483267b5fbc2f7b21378c"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/12501374198249454378.jpg": {
+   "bytes": 418235,
+   "sha256": "fe640b8875c8ff04f4ec427274d2e799b703cff384b9c2dafef63b61d05f34fa"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/13196865903111448057.jpg": {
+   "bytes": 281980,
+   "sha256": "8c26ae9523cfae7a062fd074f74e0ddbb61630772f9a2130489e1d6e4724c38b"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/13824894030729245199.jpg": {
+   "bytes": 313460,
+   "sha256": "9158388312a76ba25a40d3b57978e1ace224882e53198a766494d98f9118aeba"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/13982482287905699490.jpg": {
+   "bytes": 347538,
+   "sha256": "b91209e6ede0b905565bd719d6e27533abc7a5930d031a454f9aae65771fc4b0"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/14118779221266351425.jpg": {
+   "bytes": 1611314,
+   "sha256": "994ba4e063564d75350ceec1381347a620baef75f9ca689e28718a88c3e3bd88"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/14170708867020035030.jpg": {
+   "bytes": 140738,
+   "sha256": "55cbda42c13377a71cb8ee78406309e888f56bc85af9473ca84a6097f2252166"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/14267839433702832875.jpg": {
+   "bytes": 711217,
+   "sha256": "d14f693c5cf7d1e506865488fdb68daadd42bbdcb0c534e2f96ccfd747e46a60"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/14650633544276105767.jpg": {
+   "bytes": 521947,
+   "sha256": "e8b68080eb4c5709536dfb7858d595d51d4bb725003e11b0f383acf76a7e05a3"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/15295713303328085182.jpg": {
+   "bytes": 520162,
+   "sha256": "5bbd0cbf2da7416d5620514ebb0c4837b0ccc841b649cf4070281aa333ff8520"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/15722799267630235092.jpg": {
+   "bytes": 560258,
+   "sha256": "8511ada3c77ed171a21d58362d996b20cfa6c632fe4c95c3a8614e410e623a31"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/16275776544635328252.png": {
+   "bytes": 1077432,
+   "sha256": "d6df943a0dcf535d9dfb009c2833e0c7dc21939cfe3a2c10316c552b3dc3441b"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/16299174074766089871.jpg": {
+   "bytes": 322693,
+   "sha256": "21d5f7ab6a7d05200b76165771fb3c5f14d006236a9dd27fff9eb92b69de4fa6"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/16885566240357350108.jpg": {
+   "bytes": 12575,
+   "sha256": "5562f0e76ca213d72295e48b8a14a59ee1971f58a47f95e5c022a4e78371c5aa"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/17556969131407844942.jpg": {
+   "bytes": 370061,
+   "sha256": "cb09708202859d08764601acc9c9ea3b5254b2c4fd39dcc6b6055768c77aee9b"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/17876391417123941155.jpg": {
+   "bytes": 1151448,
+   "sha256": "005b774a968c1f6af00e4bf97afd668a6a045126a94f524df722ba19edc77d61"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/2051777328469649772.jpg": {
+   "bytes": 206618,
+   "sha256": "0f25b73991003300bd5e2c8fcbc46ec4e2788a8deb42321f575d5187aee21b85"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/2185409758123873465.jpg": {
+   "bytes": 780166,
+   "sha256": "88861c8c7f10517c1d7942f316aae3b74dc5b8ae2faa2021d9dfe9d2c09fb24f"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/2299742237651021498.jpg": {
+   "bytes": 772672,
+   "sha256": "da92fd0303571290c36b0f655f357fda77015b788613c65b18346480e1bd8324"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/2374361008830720677.jpg": {
+   "bytes": 852079,
+   "sha256": "782c48410db52360083719a48f8d15d29aa5cd4beeb817f1fd195083b2feb60a"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/2411100444841994089.jpg": {
+   "bytes": 399963,
+   "sha256": "12e1f2ea3c2714a6ec455fa8e623a702e33ef95765ebd09f7874a68fa55fd104"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/2775690330959970771.jpg": {
+   "bytes": 785678,
+   "sha256": "751606c94a5fe5bda3bf6709e7f6a74363bd7902bf2353d54e55ef3b50007487"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/2969916736137545357.jpg": {
+   "bytes": 822373,
+   "sha256": "dfa17f2dee2cd2d850585673d19d5cda477a63e21659b346d8730e80edd3b347"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/332936164838540657.jpg": {
+   "bytes": 852079,
+   "sha256": "782c48410db52360083719a48f8d15d29aa5cd4beeb817f1fd195083b2feb60a"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/3371964815757888145.jpg": {
+   "bytes": 682743,
+   "sha256": "d939d2e8bf11c2cf375154129f861b982c786b83db79cb9fde1a2b94b46caf62"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/3455394979645218238.jpg": {
+   "bytes": 551432,
+   "sha256": "967005ccfbf4d38f674df41aebb3e58ac1fdcd91f554ead7acfcc132372f8ec6"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/3628158980083700836.jpg": {
+   "bytes": 527788,
+   "sha256": "5a05dc004bbff7e6f89cffab57ae4f4fe2cf04dfbd22b52ec85cf17bf92c8855"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/3827035219084910048.jpg": {
+   "bytes": 608394,
+   "sha256": "1c2fc5ddaefc59763823f58d0450c00d114d89ab3d0ac395fd1316b664a8a56d"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/4477655471536070370.jpg": {
+   "bytes": 211322,
+   "sha256": "f0592537da8edc8476d9903f4ab1839d1a7ab0efa2507d303e8720b57bedf848"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/4601176305987539675.jpg": {
+   "bytes": 1043152,
+   "sha256": "70eaa9efca842696271d2e4e04b1c77c087f8b5350d8d90940b800cc654b269a"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/466164707995436622.jpg": {
+   "bytes": 486634,
+   "sha256": "21bb124f5b5d4d5e9c8d9773cd31dedfc41b30eb302af36e7257cf930152908e"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/4675343432951571524.jpg": {
+   "bytes": 764529,
+   "sha256": "9d5fd79619a52db0232edb2287f5f05c0124c304355e3b035a4e48c0871090bf"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/4871783166746854860.jpg": {
+   "bytes": 570081,
+   "sha256": "259b6659cb2681e06ef04becd49298d379f2f25b2cc468acf0c2ade4d190637c"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/4910669866631290573.jpg": {
+   "bytes": 1043152,
+   "sha256": "70eaa9efca842696271d2e4e04b1c77c087f8b5350d8d90940b800cc654b269a"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/4975155472559461469.jpg": {
+   "bytes": 399027,
+   "sha256": "fbdb7bcced57a005b84b4c3bbf744bae6309804cca51dabd9237e03a72fbc505"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/5061699253647017043.png": {
+   "bytes": 2427921,
+   "sha256": "6fbdbf67d3501831ad3a4e2adbf3d27e4c3d13ba1d655e5861c3f39b5f899f65"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/5792855332885324923.jpg": {
+   "bytes": 564801,
+   "sha256": "9330cf1d51c8f6924b6c9ce09f2dedb21a82e1c7406c37d49ce95beca40bb3be"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/5823059166183034438.jpg": {
+   "bytes": 573157,
+   "sha256": "34b464edddbd2295b0ee23fa7a7a440a19456888c586acdc47032f841b302abd"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/6047387724914829168.jpg": {
+   "bytes": 518310,
+   "sha256": "c39c9f304c2605be791b4c0a58cd0f8eb20de2dd6a4a4af893c4eb112d158353"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/6151467286084645207.jpg": {
+   "bytes": 643517,
+   "sha256": "170f6c637ebd71a101244eb4d80c3dcf7063caf89e42053d3114d8aeca755cdf"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/6593109234861095314.jpg": {
+   "bytes": 1043152,
+   "sha256": "70eaa9efca842696271d2e4e04b1c77c087f8b5350d8d90940b800cc654b269a"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/6667038893015345571.jpg": {
+   "bytes": 703420,
+   "sha256": "34f6408c6b8e8dc3c89d528e014ee3b254c7208c41339cfd15c4ae5151ad7cbe"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/6772804448157695701.jpg": {
+   "bytes": 599959,
+   "sha256": "1ea4f9bc86354d363ea8153df9b7593c3bd3da153c53b9624c1fd8a960cb3ebc"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/7056944414013900257.jpg": {
+   "bytes": 852079,
+   "sha256": "782c48410db52360083719a48f8d15d29aa5cd4beeb817f1fd195083b2feb60a"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/715093869573992647.jpg": {
+   "bytes": 280745,
+   "sha256": "d81efcb42b3a044595ca984cb46d941b159064bddae9a43ed8d9582db68d6b47"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/7268504077753552595.jpg": {
+   "bytes": 572245,
+   "sha256": "430758549ba2189d94f06abeaae092bfc0a1d8c22afc56f5caf3f99c5ee7407c"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/7441062115984513793.jpg": {
+   "bytes": 665796,
+   "sha256": "9edc7c1c73661658cd8ed7733728002d45fecd17cb37a962fb654ff1d8c1933d"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/755318871556304029.jpg": {
+   "bytes": 302363,
+   "sha256": "9f849f0510ca0df66ba1cba2380a6a1b481444d9e64b68da6b2ce202b54d9cec"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/759203620573749278.jpg": {
+   "bytes": 509411,
+   "sha256": "c76e66915ce3abaf2ce365b314cf1e1a95f77bd4791adebdad01ab5c93658d0a"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/7645212358685992005.jpg": {
+   "bytes": 656995,
+   "sha256": "da33886bb34e236f0ed9616ff40e87d87c4ab5ed458858e0d96839fa717978af"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/7815564343179553343.jpg": {
+   "bytes": 623144,
+   "sha256": "8ad0e8a9ca6de602225a527361bc718881de8741bc48927e27259a8803e7fed7"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8006627369776289000.png": {
+   "bytes": 1225157,
+   "sha256": "75328d1aac87f8539be2456e6a5392cef7c6d08476d75585eafcd334dbeee0c5"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8051790464816141987.jpg": {
+   "bytes": 260119,
+   "sha256": "4f06c93f8e9f90be44a2e78847e57acec82bd793f58f7be7f86b088150730b88"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8114461559286000061.jpg": {
+   "bytes": 193077,
+   "sha256": "06c6480e207ce64f9e7c08df3f7f21638da7da43f77682657f4c823acd8c81a5"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8481240838833932244.jpg": {
+   "bytes": 531156,
+   "sha256": "1da7664b7b88ae58386a6e6b5eca2829537818061d704f002356d8fc483c1a28"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8503262930880235456.jpg": {
+   "bytes": 104626,
+   "sha256": "c288a37ed8373d1132644873624b096a72ba81d03cda601e050a5de24ba13c39"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8747919177698443163.jpg": {
+   "bytes": 872255,
+   "sha256": "8e90e94cadf80528a3df3496035d3c77900eba24d88b1c1d31c9dce77990fc44"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8750083169368950601.jpg": {
+   "bytes": 362437,
+   "sha256": "73a94a12fb0a9ab4c75e40996c9a2d49ac45ac18a8c8ae81d5ceb1c8ae52d6dc"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8773302468495022225.jpg": {
+   "bytes": 413837,
+   "sha256": "dc5bf5f3091b548f1dfe40410b1aa1e2e55d82e2d77ba57dbd1f92955a0d8ff8"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/8783994986360286082.jpg": {
+   "bytes": 388462,
+   "sha256": "93d495e33d754c5723c910e322ac94108fc753b65af082a19be5252905aa741b"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/9288698199695299068.jpg": {
+   "bytes": 1044330,
+   "sha256": "7f55814430f289e89c7d675c3db925eee904fbc566ff83f4b49904de53138e98"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/9916269861720640319.jpg": {
+   "bytes": 608687,
+   "sha256": "81b21b9352f1fb9ccfeaf237f8547b985ddbf0cfd7ade7a4a8670b73a72b2cb5"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/Sponza.bin": {
+   "bytes": 9528220,
+   "sha256": "fdbdbfb6a76edeb6626f28a1401bc1536bb1c864131a64e90fbc3df2d2d191bd"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/Sponza.gltf": {
+   "bytes": 175749,
+   "sha256": "68d536076206b9816d280ec55792bfff6d7bca380a88e12631bf153982359bad"
+  },
+  "GltfSampleModels/2.0/Sponza/glTF/white.png": {
+   "bytes": 951,
+   "sha256": "e2ab2939dda535ad28779e41c20c98368f630f29c5824a0a5a430f47b3b6da12"
+  },
+  "GltfSampleModels/2.0/Sponza/README.md": {
+   "bytes": 2772,
+   "sha256": "f852b7689cee05d84dcf5825eea7cc891891bd67862892310fb3212cc342777d"
+  },
+  "GltfSampleModels/2.0/Sponza/screenshot/large.jpg": {
+   "bytes": 885111,
+   "sha256": "5c23f2064255e1dd6da53fb4f9b8da7d4808a17be722ee30670e2f21b64c3827"
+  },
+  "GltfSampleModels/2.0/Sponza/screenshot/screenshot.jpg": {
+   "bytes": 31768,
+   "sha256": "3a9b3a8577c6b3b98aafd2c0b00c458b7cd311b52a0f2a341e6cc73e15b1275a"
+  },
+  "GltfSampleModels/CODE_OF_CONDUCT.md": {
+   "bytes": 281,
+   "sha256": "92ef01b61215680f6abfb5779a69d910fab87cc79009f05375d0468dbe237bbe"
+  },
+  "GltfSampleModels/generate-index.py": {
+   "bytes": 1482,
+   "sha256": "ea592d8c39d4a32cee6aedc41d88a90c3727543a85ea88da7a534c2d3ea3686f"
+  },
+  "GltfSampleModels/README.md": {
+   "bytes": 3987,
+   "sha256": "52329f580e958eb016e843186502b00597333c567c4dd6bc042aa78664a306c3"
+  },
+  "LivingRoom/living_room.bin": {
+   "bytes": 21865072,
+   "sha256": "6f706241e594ac88f0095d92bb68868d88d020ef1724fc422f14f5afeb8c901d"
+  },
+  "LivingRoom/living_room.gltf": {
+   "bytes": 365798,
+   "sha256": "bb2afa270298fdcb27fb0c02d3f6c7768fe99453ef02da104c264a3db0daac9f"
+  },
+  "LivingRoom/textures/apple.dds": {
+   "bytes": 472052,
+   "sha256": "aff288b5982d5322726314a1e3efad774b4c178b08a7ce12b524bbe761d95469"
+  },
+  "LivingRoom/textures/apple.jpg": {
+   "bytes": 33895,
+   "sha256": "476260a8a7ed48f82bc762917882bf2a4e0e8c7cdc1738b997f7aa14623748a9"
+  },
+  "LivingRoom/textures/book-spines.dds": {
+   "bytes": 2049716,
+   "sha256": "8904e1e2372b30817f9a8c42db99a09c99cf3353cbcc9c1cd4ca8ad14db892d9"
+  },
+  "LivingRoom/textures/book-spines.jpg": {
+   "bytes": 482052,
+   "sha256": "b69650a1ac4dacd6962892d9ca62cf77379cfa852ff1c886922347b8ac372e40"
+  },
+  "LivingRoom/textures/carpet-text3b.dds": {
+   "bytes": 924100,
+   "sha256": "0c3036d5e4cea2e699037009d8251190f47de0b690f1f3b251dda7739e760f3f"
+  },
+  "LivingRoom/textures/carpet-text3b.jpg": {
+   "bytes": 217506,
+   "sha256": "0a2575834fdeb1f248cb02fe5eb8132807e9ab928754c0d84c0d9c13d51bf32e"
+  },
+  "LivingRoom/textures/cushion-green-circles.dds": {
+   "bytes": 853876,
+   "sha256": "0fb0020d44326a7bc6b38d3308ad7edf57ddf46cd26364d30f7f96d00a7c73ec"
+  },
+  "LivingRoom/textures/cushion-green-circles.jpg": {
+   "bytes": 191308,
+   "sha256": "669752b73f4cabdb4a07973f5dace3dc82df8a5abf931336c5d502b2e436b4c1"
+  },
+  "LivingRoom/textures/cushion-purple-yellow-stripe.dds": {
+   "bytes": 853876,
+   "sha256": "1123fc3dd20e4197a6cfdb7d51f0d829bc2984a4544677f34847abf77c6ca96e"
+  },
+  "LivingRoom/textures/cushion-purple-yellow-stripe.jpg": {
+   "bytes": 223586,
+   "sha256": "4d0254a83dcdbc4215bc7b89cb94b83f409ec3644547645df540209f0a98c998"
+  },
+  "LivingRoom/textures/cushion-stripe-purple.dds": {
+   "bytes": 853876,
+   "sha256": "68f1564f41db4316aff0e8ff422bb1ad8b17c95f7d8ebbc4cbb4668b36d1e904"
+  },
+  "LivingRoom/textures/cushion-stripe-purple.jpg": {
+   "bytes": 184961,
+   "sha256": "ce1971b273e27297228d23fe681ca6b4c10109b21284a5e4a0a0e900aecfcfd8"
+  },
+  "LivingRoom/textures/magazine.dds": {
+   "bytes": 1828372,
+   "sha256": "55d003c2aadb876131dd426221fae7d0c45015296b29be645e75a32554ded392"
+  },
+  "LivingRoom/textures/magazine.jpg": {
+   "bytes": 612400,
+   "sha256": "571c08bfb65fc8edcfb7af5194c347f4eb1c20a97ee8465697d8e200b8b65ccd"
+  },
+  "LivingRoom/textures/photo1.dds": {
+   "bytes": 362612,
+   "sha256": "ba5bbdf9602045b8e400f2c3948b741d1fba74fe59165579be04ce7995b1fe58"
+  },
+  "LivingRoom/textures/photo1.jpg": {
+   "bytes": 65480,
+   "sha256": "b723862921202b608c93d26cdd2aac09c17c227c5eb9d9a64c4c1aaab337020a"
+  },
+  "LivingRoom/textures/photo2.dds": {
+   "bytes": 640996,
+   "sha256": "0cfe61be22bc8445c39cb8e06baeb3fece7f292fad325fac0a62d312dfd08d2c"
+  },
+  "LivingRoom/textures/photo2.jpg": {
+   "bytes": 51457,
+   "sha256": "bf354e96d693256c6d6a5f320a27f111fdf95d04cb63fd03edaec962ce84ecc8"
+  },
+  "LivingRoom/textures/photo3.dds": {
+   "bytes": 640996,
+   "sha256": "0482cb40c41492cd088e1a40e2df202a1689905d6db9f162da4d1581749fca5b"
+  },
+  "LivingRoom/textures/photo3.jpg": {
+   "bytes": 72079,
+   "sha256": "371875c8a9be570df3e7071f7abeceae653a715790100d58d544c906f8955ecf"
+  },
+  "LivingRoom/textures/photo4.dds": {
+   "bytes": 640996,
+   "sha256": "72f398be1a2a4bab0497d9249e214ce678f67fa900af04b3af4bd0ff3951a423"
+  },
+  "LivingRoom/textures/photo4.jpg": {
+   "bytes": 56929,
+   "sha256": "2e3da631c82ef0ebef879a1d3f7e96e07253cdfc20d21d6a9124585cc6b7137b"
+  },
+  "LivingRoom/textures/pic5wide.dds": {
+   "bytes": 917956,
+   "sha256": "335f14b0e2a78e9315d806ab8d594402edd896c69c5aa5d47911a06a80e3f944"
+  },
+  "LivingRoom/textures/pic5wide.jpg": {
+   "bytes": 262994,
+   "sha256": "25f787d6fd175e307e9aaf9f1cd31e5dbb390ffcce5255fb6aa2fea28035c83b"
+  },
+  "LivingRoom/textures/picture11-vert.dds": {
+   "bytes": 3277076,
+   "sha256": "262ec34252fe32ef86e852101b595f29b8b37bc0bb628112744ffb7d0844de98"
+  },
+  "LivingRoom/textures/picture11-vert.jpg": {
+   "bytes": 581619,
+   "sha256": "36f2cf74905914e44823139f7b99ed11764243168117ab66139a556ef2cf55eb"
+  },
+  "LivingRoom/textures/Shade-paper.dds": {
+   "bytes": 1398276,
+   "sha256": "979dfe6da865cb88da5e008e1bb05497d036b788b9a609d38680f0cb140e9166"
+  },
+  "LivingRoom/textures/Shade-paper.jpg": {
+   "bytes": 236791,
+   "sha256": "aa5725be0909eef6a148cce8f43f3d502b2a73982c951cc87e4b4af45c1f7f1a"
+  },
+  "LivingRoom/textures/shade-stripes.dds": {
+   "bytes": 760148,
+   "sha256": "7605367052c27604658bd1837cba3798ddfca831aa470b97bbd61b6f3ee3a23c"
+  },
+  "LivingRoom/textures/shade-stripes.jpg": {
+   "bytes": 203740,
+   "sha256": "882f486964d2ddd4ac05a7f35398afb96095389119ab287f03893cd7e474fa5b"
+  },
+  "LivingRoom/textures/wood4.dds": {
+   "bytes": 2490980,
+   "sha256": "88f714bb34e95ff3d7b6b19e4bccb8924561744eee364d126c42929d8cf350fe"
+  },
+  "LivingRoom/textures/wood4.jpg": {
+   "bytes": 313433,
+   "sha256": "f65216614185c35830e301ccaf052bc197545d1985b171d3bf6d5b2d512f3889"
+  },
+  "LivingRoom.scene.json": {
+   "bytes": 647,
+   "sha256": "4fa2b7a0e19606bf7294c1df4de8e1a25c6cdf55a0039311eb64055dd6eef8c8"
+  },
+  "nvidia-logo.png": {
+   "bytes": 19512,
+   "sha256": "882c06cd0fb2248409acee62f9b50678ed16ecdefd86e57093d3c2292ccda257"
+  },
+  "Readme.md": {
+   "bytes": 118,
+   "sha256": "fe6d326fc9d7588b72aa68a2f1a4cfa6152f5f5925667cee35b6e268f15727ed"
+  },
+  "Sponza/glTF/10381718147657362067.jpg": {
+   "bytes": 876227,
+   "sha256": "728dd0fe3b570103e51dbfcc1eac64ad09916a7a31603c62a4090a2f2afaa6f8"
+  },
+  "Sponza/glTF/10388182081421875623.jpg": {
+   "bytes": 919134,
+   "sha256": "e309f1e6310dc0bb85df0a5f3b139207876f067378796a7aa666b0bb169587ae"
+  },
+  "Sponza/glTF/11474523244911310074.jpg": {
+   "bytes": 1079152,
+   "sha256": "23c32277c33d8eac091cd73daf81561ebe3640eede49b037546ed5c244a01347"
+  },
+  "Sponza/glTF/11490520546946913238.jpg": {
+   "bytes": 321375,
+   "sha256": "98e4c4a091fea684cd693f3ae7ebe83e491969b501b4cd6e1fdd6a3cc1fa5cab"
+  },
+  "Sponza/glTF/11872827283454512094.jpg": {
+   "bytes": 668962,
+   "sha256": "da2a0b308b4d6d57ffbcf4bb7509d4afe91156d5d86d0396e83d7cac883a4857"
+  },
+  "Sponza/glTF/11968150294050148237.jpg": {
+   "bytes": 530384,
+   "sha256": "bee42826d56d3ff719c4908c11ef65584fbe19e08273862fde7ec1408e44ba25"
+  },
+  "Sponza/glTF/1219024358953944284.jpg": {
+   "bytes": 329124,
+   "sha256": "9cbd61fcb8047f1c21450eff05207b29d71824edd75483267b5fbc2f7b21378c"
+  },
+  "Sponza/glTF/12501374198249454378.jpg": {
+   "bytes": 421442,
+   "sha256": "81ede4ce51045540817c1efb83dbb65a9a9701f1abd78fa130def51d227162fc"
+  },
+  "Sponza/glTF/13196865903111448057.jpg": {
+   "bytes": 281980,
+   "sha256": "8c26ae9523cfae7a062fd074f74e0ddbb61630772f9a2130489e1d6e4724c38b"
+  },
+  "Sponza/glTF/13824894030729245199.jpg": {
+   "bytes": 313460,
+   "sha256": "9158388312a76ba25a40d3b57978e1ace224882e53198a766494d98f9118aeba"
+  },
+  "Sponza/glTF/13982482287905699490.jpg": {
+   "bytes": 357112,
+   "sha256": "70d85bff3bc017177124942ae187db117ba2588e490746f440f2cef085852956"
+  },
+  "Sponza/glTF/14118779221266351425.jpg": {
+   "bytes": 1607263,
+   "sha256": "e5166a5fba339e44a9d197dedc168683971f8acb2156034248a80674cbba0dd5"
+  },
+  "Sponza/glTF/14170708867020035030.jpg": {
+   "bytes": 137384,
+   "sha256": "763740af8d22f0bfc6a43bd46050ef24bb661833bcace92f1f3326b9d5d7dc16"
+  },
+  "Sponza/glTF/14267839433702832875.jpg": {
+   "bytes": 718904,
+   "sha256": "3a2c2aeb87a490a9bd37a8aa912a00e5f5c13974879fcb4f4f0ef39b17c52a7a"
+  },
+  "Sponza/glTF/14650633544276105767.jpg": {
+   "bytes": 521947,
+   "sha256": "e8b68080eb4c5709536dfb7858d595d51d4bb725003e11b0f383acf76a7e05a3"
+  },
+  "Sponza/glTF/15295713303328085182.jpg": {
+   "bytes": 520162,
+   "sha256": "5bbd0cbf2da7416d5620514ebb0c4837b0ccc841b649cf4070281aa333ff8520"
+  },
+  "Sponza/glTF/15722799267630235092.jpg": {
+   "bytes": 557865,
+   "sha256": "d54c520da7e60e2a62630e9cf946faf139648a7ab831c4531272238e4ade8fa8"
+  },
+  "Sponza/glTF/16275776544635328252.png": {
+   "bytes": 1077432,
+   "sha256": "d6df943a0dcf535d9dfb009c2833e0c7dc21939cfe3a2c10316c552b3dc3441b"
+  },
+  "Sponza/glTF/16299174074766089871.jpg": {
+   "bytes": 339486,
+   "sha256": "0821ec8dc8226fd5ac70f068e134d014a9952276a7100cc7f0660853471b39f6"
+  },
+  "Sponza/glTF/16885566240357350108.jpg": {
+   "bytes": 12575,
+   "sha256": "5562f0e76ca213d72295e48b8a14a59ee1971f58a47f95e5c022a4e78371c5aa"
+  },
+  "Sponza/glTF/17556969131407844942.jpg": {
+   "bytes": 370061,
+   "sha256": "cb09708202859d08764601acc9c9ea3b5254b2c4fd39dcc6b6055768c77aee9b"
+  },
+  "Sponza/glTF/17876391417123941155.jpg": {
+   "bytes": 1151448,
+   "sha256": "005b774a968c1f6af00e4bf97afd668a6a045126a94f524df722ba19edc77d61"
+  },
+  "Sponza/glTF/2051777328469649772.jpg": {
+   "bytes": 206244,
+   "sha256": "86defcb4c007b80b9d23bcc9fdccd994f6a68f710eb75f11396d92faa2fbe368"
+  },
+  "Sponza/glTF/2185409758123873465.jpg": {
+   "bytes": 780166,
+   "sha256": "88861c8c7f10517c1d7942f316aae3b74dc5b8ae2faa2021d9dfe9d2c09fb24f"
+  },
+  "Sponza/glTF/2299742237651021498.jpg": {
+   "bytes": 772201,
+   "sha256": "62a52f200082c02a0fbfa25c0bc40ea7d105a21f10d5aa0ec9408c4f45523794"
+  },
+  "Sponza/glTF/2374361008830720677.jpg": {
+   "bytes": 844768,
+   "sha256": "231d919288db7c977fda3091549195c1bd5197e9e63c039e972da8764f5435c1"
+  },
+  "Sponza/glTF/2411100444841994089.jpg": {
+   "bytes": 399963,
+   "sha256": "12e1f2ea3c2714a6ec455fa8e623a702e33ef95765ebd09f7874a68fa55fd104"
+  },
+  "Sponza/glTF/2775690330959970771.jpg": {
+   "bytes": 785678,
+   "sha256": "751606c94a5fe5bda3bf6709e7f6a74363bd7902bf2353d54e55ef3b50007487"
+  },
+  "Sponza/glTF/2969916736137545357.jpg": {
+   "bytes": 822373,
+   "sha256": "dfa17f2dee2cd2d850585673d19d5cda477a63e21659b346d8730e80edd3b347"
+  },
+  "Sponza/glTF/332936164838540657.jpg": {
+   "bytes": 844768,
+   "sha256": "231d919288db7c977fda3091549195c1bd5197e9e63c039e972da8764f5435c1"
+  },
+  "Sponza/glTF/3371964815757888145.jpg": {
+   "bytes": 682743,
+   "sha256": "d939d2e8bf11c2cf375154129f861b982c786b83db79cb9fde1a2b94b46caf62"
+  },
+  "Sponza/glTF/3455394979645218238.jpg": {
+   "bytes": 551432,
+   "sha256": "967005ccfbf4d38f674df41aebb3e58ac1fdcd91f554ead7acfcc132372f8ec6"
+  },
+  "Sponza/glTF/3628158980083700836.jpg": {
+   "bytes": 547553,
+   "sha256": "9552937c9fa0481a07dc66768958b4be382544add46d1d66a687af54c51ab6da"
+  },
+  "Sponza/glTF/3827035219084910048.jpg": {
+   "bytes": 618837,
+   "sha256": "8af8fb0810bf3493242491da44f7ae14f7c0bfa6cbacea4be01f6f4261db4559"
+  },
+  "Sponza/glTF/4477655471536070370.jpg": {
+   "bytes": 208352,
+   "sha256": "b93291121303b5a24a488a3e29e0645a24bb471413cfd25c0917d306dff1d038"
+  },
+  "Sponza/glTF/4601176305987539675.jpg": {
+   "bytes": 1034060,
+   "sha256": "3af8848a1a952ad8cc83199bbda0c095f9ed136be839659aa668f72afac91508"
+  },
+  "Sponza/glTF/466164707995436622.jpg": {
+   "bytes": 486634,
+   "sha256": "21bb124f5b5d4d5e9c8d9773cd31dedfc41b30eb302af36e7257cf930152908e"
+  },
+  "Sponza/glTF/4675343432951571524.jpg": {
+   "bytes": 764529,
+   "sha256": "9d5fd79619a52db0232edb2287f5f05c0124c304355e3b035a4e48c0871090bf"
+  },
+  "Sponza/glTF/4871783166746854860.jpg": {
+   "bytes": 570081,
+   "sha256": "259b6659cb2681e06ef04becd49298d379f2f25b2cc468acf0c2ade4d190637c"
+  },
+  "Sponza/glTF/4910669866631290573.jpg": {
+   "bytes": 1034060,
+   "sha256": "3af8848a1a952ad8cc83199bbda0c095f9ed136be839659aa668f72afac91508"
+  },
+  "Sponza/glTF/4975155472559461469.jpg": {
+   "bytes": 399027,
+   "sha256": "fbdb7bcced57a005b84b4c3bbf744bae6309804cca51dabd9237e03a72fbc505"
+  },
+  "Sponza/glTF/5061699253647017043.png": {
+   "bytes": 2427921,
+   "sha256": "6fbdbf67d3501831ad3a4e2adbf3d27e4c3d13ba1d655e5861c3f39b5f899f65"
+  },
+  "Sponza/glTF/5792855332885324923.jpg": {
+   "bytes": 564801,
+   "sha256": "9330cf1d51c8f6924b6c9ce09f2dedb21a82e1c7406c37d49ce95beca40bb3be"
+  },
+  "Sponza/glTF/5823059166183034438.jpg": {
+   "bytes": 573157,
+   "sha256": "34b464edddbd2295b0ee23fa7a7a440a19456888c586acdc47032f841b302abd"
+  },
+  "Sponza/glTF/6047387724914829168.jpg": {
+   "bytes": 518310,
+   "sha256": "c39c9f304c2605be791b4c0a58cd0f8eb20de2dd6a4a4af893c4eb112d158353"
+  },
+  "Sponza/glTF/6151467286084645207.jpg": {
+   "bytes": 643517,
+   "sha256": "170f6c637ebd71a101244eb4d80c3dcf7063caf89e42053d3114d8aeca755cdf"
+  },
+  "Sponza/glTF/6593109234861095314.jpg": {
+   "bytes": 1034060,
+   "sha256": "3af8848a1a952ad8cc83199bbda0c095f9ed136be839659aa668f72afac91508"
+  },
+  "Sponza/glTF/6667038893015345571.jpg": {
+   "bytes": 698410,
+   "sha256": "58942b73c8f209ab9cc6ea174375adfde9c1875cbfe093f993086a0ab6570724"
+  },
+  "Sponza/glTF/6772804448157695701.jpg": {
+   "bytes": 599959,
+   "sha256": "1ea4f9bc86354d363ea8153df9b7593c3bd3da153c53b9624c1fd8a960cb3ebc"
+  },
+  "Sponza/glTF/7056944414013900257.jpg": {
+   "bytes": 844768,
+   "sha256": "231d919288db7c977fda3091549195c1bd5197e9e63c039e972da8764f5435c1"
+  },
+  "Sponza/glTF/715093869573992647.jpg": {
+   "bytes": 280745,
+   "sha256": "d81efcb42b3a044595ca984cb46d941b159064bddae9a43ed8d9582db68d6b47"
+  },
+  "Sponza/glTF/7268504077753552595.jpg": {
+   "bytes": 572245,
+   "sha256": "430758549ba2189d94f06abeaae092bfc0a1d8c22afc56f5caf3f99c5ee7407c"
+  },
+  "Sponza/glTF/7441062115984513793.jpg": {
+   "bytes": 665796,
+   "sha256": "9edc7c1c73661658cd8ed7733728002d45fecd17cb37a962fb654ff1d8c1933d"
+  },
+  "Sponza/glTF/755318871556304029.jpg": {
+   "bytes": 302363,
+   "sha256": "9f849f0510ca0df66ba1cba2380a6a1b481444d9e64b68da6b2ce202b54d9cec"
+  },
+  "Sponza/glTF/759203620573749278.jpg": {
+   "bytes": 512035,
+   "sha256": "f296e43c0d4c92953d4899ea0c38e8af992ba471acc87feb10f08e29a94aaef6"
+  },
+  "Sponza/glTF/7645212358685992005.jpg": {
+   "bytes": 652476,
+   "sha256": "46ffc9123ee3ad94b2595843b4446fd67dbf5a2f79dc1e3b4e637f5ea4578630"
+  },
+  "Sponza/glTF/7815564343179553343.jpg": {
+   "bytes": 623144,
+   "sha256": "8ad0e8a9ca6de602225a527361bc718881de8741bc48927e27259a8803e7fed7"
+  },
+  "Sponza/glTF/8006627369776289000.png": {
+   "bytes": 1225157,
+   "sha256": "75328d1aac87f8539be2456e6a5392cef7c6d08476d75585eafcd334dbeee0c5"
+  },
+  "Sponza/glTF/8051790464816141987.jpg": {
+   "bytes": 260119,
+   "sha256": "4f06c93f8e9f90be44a2e78847e57acec82bd793f58f7be7f86b088150730b88"
+  },
+  "Sponza/glTF/8114461559286000061.jpg": {
+   "bytes": 193077,
+   "sha256": "06c6480e207ce64f9e7c08df3f7f21638da7da43f77682657f4c823acd8c81a5"
+  },
+  "Sponza/glTF/8481240838833932244.jpg": {
+   "bytes": 531156,
+   "sha256": "1da7664b7b88ae58386a6e6b5eca2829537818061d704f002356d8fc483c1a28"
+  },
+  "Sponza/glTF/8503262930880235456.jpg": {
+   "bytes": 104626,
+   "sha256": "c288a37ed8373d1132644873624b096a72ba81d03cda601e050a5de24ba13c39"
+  },
+  "Sponza/glTF/8747919177698443163.jpg": {
+   "bytes": 872255,
+   "sha256": "8e90e94cadf80528a3df3496035d3c77900eba24d88b1c1d31c9dce77990fc44"
+  },
+  "Sponza/glTF/8750083169368950601.jpg": {
+   "bytes": 362437,
+   "sha256": "73a94a12fb0a9ab4c75e40996c9a2d49ac45ac18a8c8ae81d5ceb1c8ae52d6dc"
+  },
+  "Sponza/glTF/8773302468495022225.jpg": {
+   "bytes": 413837,
+   "sha256": "dc5bf5f3091b548f1dfe40410b1aa1e2e55d82e2d77ba57dbd1f92955a0d8ff8"
+  },
+  "Sponza/glTF/8783994986360286082.jpg": {
+   "bytes": 388462,
+   "sha256": "93d495e33d754c5723c910e322ac94108fc753b65af082a19be5252905aa741b"
+  },
+  "Sponza/glTF/9288698199695299068.jpg": {
+   "bytes": 1044330,
+   "sha256": "7f55814430f289e89c7d675c3db925eee904fbc566ff83f4b49904de53138e98"
+  },
+  "Sponza/glTF/9916269861720640319.jpg": {
+   "bytes": 608687,
+   "sha256": "81b21b9352f1fb9ccfeaf237f8547b985ddbf0cfd7ade7a4a8670b73a72b2cb5"
+  },
+  "Sponza/glTF/Sponza.bin": {
+   "bytes": 9529440,
+   "sha256": "10024b38b5df7f3c6fcdd8e7928649c96627649cfed6aebab081875270acb44c"
+  },
+  "Sponza/glTF/Sponza.gltf": {
+   "bytes": 220932,
+   "sha256": "3b60a891fdd6c975b9be24fc1835db2c6879d35d34b380fa338e6d6eb95f9db9"
+  },
+  "Sponza/glTF/white.png": {
+   "bytes": 951,
+   "sha256": "e2ab2939dda535ad28779e41c20c98368f630f29c5824a0a5a430f47b3b6da12"
+  },
+  "Sponza/README.md": {
+   "bytes": 2883,
+   "sha256": "0115e26adcb4a81ca62b9a46bc173f01fb2f0a96551691751ea5316b6ab96421"
+  },
+  "Sponza/screenshot/large.jpg": {
+   "bytes": 885111,
+   "sha256": "5c23f2064255e1dd6da53fb4f9b8da7d4808a17be722ee30670e2f21b64c3827"
+  },
+  "Sponza/screenshot/screenshot.jpg": {
+   "bytes": 31768,
+   "sha256": "3a9b3a8577c6b3b98aafd2c0b00c458b7cd311b52a0f2a341e6cc73e15b1275a"
+  },
+  "SponzaPlus.scene.json": {
+   "bytes": 506,
+   "sha256": "cfb67f167057491e0a81716212af232174e490605a9997e813aef5fe99f0750c"
+  }
+ },
+ "file_count": 614,
+ "total_bytes": 2610021768,
+ "status": "ACQUIRED"
+}
