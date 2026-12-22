@@ -1,0 +1,34 @@
+{
+ "built": "2026-12-23 02:02:52",
+ "builder": "experiments/coflo139b/analyze139b.py",
+ "view": "sss:0",
+ "error_scale_M": 0.7273576850133594,
+ "crop_rows_cols": [
+  61,
+  242,
+  38,
+  218
+ ],
+ "sources": {
+  "fields_sss_0_h0.npz": "2a81aeca8b347eeb9483ee88fb84616c2681ac869013e63529bc2cd1a59a12f0",
+  "fields_sss_0_h1.npz": "d37b22928f7f77405d8727c4bb9e53d193143da01f53ce92b9ea467a65f79767",
+  "reads_sss_0_h0.npz": "3f20b80800638a2de3fdeab1a6e5a33ec86b6b3b7dbe2006ce2e6fafa061b8bf",
+  "reads_sss_0_h1.npz": "8bab1d493ef7ef5848c2fd28be7311f7ae16227c7e413fc1452913fcdb96cfc5",
+  "record_sss_0_h0.json": "5c385cf3a880b3faf9c636ccc3f3ebb3acd7df47197652650a5e7e0ea13623b5",
+  "record_sss_0_h1.json": "18dcab433ec4faa0f2afc2be1c6dd4218bcc11ba403bbc04b09a53a4145ac3f9",
+  "rois_sss_0.json": "8af7e2d029a6336a8a9e3953b6133ca2cd7d7fb7eca714eb496546d82bc803a0",
+  "rois_sss_0.npz": "a2e831fa454a30b095107b3ee4ee52a3686594330fbcb8d11007d636f5246301"
+ },
+ "files": {
+  "index.html": "2100fd9788881cfe7a552b9e5d9d9a1a00c03633fd20cecaeb7e96dd1d3e2d52",
+  "index.pdf": "c2ce721a2c4f7dd0afdfa0c6147101d296e598ba4cd1febc521fd45aebe852e5",
+  "scores.json": "ee9d0d8e463ee698e771a48982d095229bee80b64b33be3e3365462dc0c22869",
+  "sss_0_band_n1_reference_and_every_medium_arm_with_error_maps.png": "b125cfe66ef40f7bfa495e756589acad446f9dd6ecf1091dd9737c3721abe142",
+  "sss_0_band_n2_reference_and_every_medium_arm_with_error_maps.png": "ad0be15f1bcf60708e6fdbf382417a5919cab9f05527a48b266983943a54e70f",
+  "sss_0_band_n3_reference_and_every_medium_arm_with_error_maps.png": "ea7b77bcf180fb584ad3aeb9d9e9dbf04551d27f82905facde2c0e68e15d535f",
+  "sss_0_band_total_reference_and_every_medium_arm_with_error_maps.png": "e88c7ce9bf97fd24fc9b51dc4f6e50459091a985d9d1682dcd02074cfa545668",
+  "sss_0_order_D_control_n3_and_total_plus_physical_b6_C0_C1_C2.png": "7b6c69df6abddf35f9edf0fe344c0f608c0dc8dd93294c83b87aff437ea07e86",
+  "sss_0_residual_structure_total_medium_pixels_C0_n1sub_C1_C2.png": "d0b1e78310e9446f7a89fd82f28d06b4448d419517344b85b4686f9f23ab32c1",
+  "sss_0_total_image_full_frame_reference_C0_C1_C2.png": "e1c10be77a0c1abd68a1d0b53d6b177f0cc47aaa159d44682d5195fe2edaecf7"
+ }
+}

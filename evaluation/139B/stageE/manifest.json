@@ -1,0 +1,34 @@
+{
+ "built": "2026-12-23 02:28:00",
+ "builder": "experiments/coflo139b/analyze139b.py",
+ "view": "sss:2",
+ "error_scale_M": 0.727,
+ "crop_rows_cols": [
+  61,
+  242,
+  38,
+  218
+ ],
+ "sources": {
+  "fields_sss_2_h0.npz": "a64baab5124f4ac4cb146f73e4af6dfedd162cc5c5fdddd7b63a12777cb60e7b",
+  "fields_sss_2_h1.npz": "e1919ecc376423362d640ecce241ca49b4fc2242272342aeb6cc0e7718c00b07",
+  "reads_sss_2_h0.npz": "60b16d4cd0150fb7faab8655b6a7e31d4e4a111eb4bba59d67892026dc580c8a",
+  "reads_sss_2_h1.npz": "bb892bfaa37da644d2f65c4e03bed3b29fc377fcae290457922660a8975900e7",
+  "record_sss_2_h0.json": "9dab6a8008fbfd0e92cc8e312e52b84cbadece52ab70f5f4926a2c447481ca74",
+  "record_sss_2_h1.json": "d6a68b7014213cfc2195b2c00f9daee73fe0880061a8f11fcc381e292a7c0a00",
+  "rois_sss_2.json": "90a071b9cb3ba00d1983475fbd8536acbd896a5523088f89a1debc08fb90ff22",
+  "rois_sss_2.npz": "a2e831fa454a30b095107b3ee4ee52a3686594330fbcb8d11007d636f5246301"
+ },
+ "files": {
+  "index.html": "efbda30857ca482c086915160f238a598014f8eb3c8e5ad326ab2d76d24c6d70",
+  "index.pdf": "e7cbc4b2c51e1b1e301229e32e89835f9e88c9506dbc74b0da5305b4a217226e",
+  "scores.json": "c8549eb237fb35c8bbca0ea5f823f6cc1a79589cff55b03c9e132dec1866e303",
+  "sss_2_band_n1_reference_and_every_medium_arm_with_error_maps.png": "6fdff5956d599e376597e9b6fff85c8e2a6ba573b66f717979aa17381ea94214",
+  "sss_2_band_n2_reference_and_every_medium_arm_with_error_maps.png": "3e6fe4474377f690ed8500d06bad2003175c588d48c3fde0aab7390db0b91f7e",
+  "sss_2_band_n3_reference_and_every_medium_arm_with_error_maps.png": "5f8ff796cc7521bd7fb28d632c8b3c474a79e1aa348a9e7291728cd54e8a55d1",
+  "sss_2_band_total_reference_and_every_medium_arm_with_error_maps.png": "d0758a363f06e7c9a50fc999e5baf0cd547f20b92be7047016a1f86e2b2deb4e",
+  "sss_2_order_D_control_n3_and_total_plus_physical_b6_C0_C1_C2.png": "dc2f3c56f6dd14153eccb1ce40771beea56622ba7bf29652efbcb2b4f292515c",
+  "sss_2_residual_structure_total_medium_pixels_C0_n1sub_C1_C2.png": "c93915942f26adbb69570b3c2e2cccc07864fc17bf783cb72faf431b9faf7bfd",
+  "sss_2_total_image_full_frame_reference_C0_C1_C2.png": "ab02a4d2d8256326959bb652ade7c8b5543ff4090051a9a65cfb9b679b7cdca9"
+ }
+}
