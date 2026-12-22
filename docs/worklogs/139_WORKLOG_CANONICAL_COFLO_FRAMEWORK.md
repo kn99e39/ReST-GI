@@ -1052,3 +1052,111 @@ The frozen protocol is `experiments/coflo139/protocol_phase_d.json`. It holds th
   - references about 1 h in their lane, beside about 30 min of sequences, dielectric and requalification;
   - then about 1 h of groups and the two remaining sequences;
   - about 2–2.5 h in all.
+
+## Stage 2 Phase D results: evaluation of the canonical framework (2026-12-22)
+
+### Execution record
+
+- Chain `wl139_phase_d` (Task Scheduler, local RTX 5080), code dc7ef390: START 2026-12-21 14:25:42, DONE 15:50:36. Every step succeeded on attempt 1; no rerun, no FAIL, no stop rule fired.
+- Two reference helpers ran beside the lane, with the same reference command and no protocol change: 40d22e1e (`run_phase_d_refs_helper.sh`: sss:2, sss:0@B, sss:0, near:1, near:0@B, near:0) and 115bced6 (`run_phase_d_refs_helper2.sh`: area:sphere_moved). Each rendered its references between 14:57:59 and 15:09:04 and logged `HELPER OK` / `HELPER2 OK` per view.
+  - Helper 1 has no `HELPER DONE` line. Its script file was edited while it ran and then restored with `git checkout`, so bash did not reach the final line. All six of its references had already been written, and each was logged OK.
+  - When the lane reached those seven views (15:12:11–15:12:22), its skip-if-output-exists rule finished each in 1–2 s. No reference was rendered twice, and no lane reference was replaced.
+- The lane order and times: accounting; four sequences (14:25–14:29); dielectric (14:29–14:33); I5 requalification (14:33–14:43); references in the background lane 14:25–15:12; `JOINED references` 15:12:22; near-mirror → glossy and surface → medium → surface sequences (15:12–15:14); groups coat ×3 (15:14–15:18), near (15:18–15:24), sss (15:24–15:35), area (15:35–15:50); score (15:50).
+- Outputs: `results/coflo139/phase_d/` (gitignored; `scores.json`, `accounting.json`, references, groups, sequences, dielectric, `run.status`, `logs/`).
+- Reviewer package: `evaluation/139/phase_d/` (40-page PDF and HTML, 30 figures, `manifest.json` with sha256), built by `experiments/coflo139/phase_d_report.py` at 099b2c1e and committed as 9158f275. All difference panels share one absolute scale, M = 0.9496 (99.5th percentile of |Δ luminance| over the scored pixels of every difference panel, signed square-root display).
+
+### Frozen findings (scores.json; verdicts as computed, nothing re-scored)
+
+**D1 fidelity, production against R0, surface ROI (primary).**
+
+| configuration | pose | n ≥ 3 eps (SE) | n ≥ 3 | total eps (SE, n_eff) | total |
+|---|---|---|---|---|---|
+| coat iid_1 | A | 0.0140 (0.0017) | ADEQUATE | 0.0000 (0.0004, 336) | ADEQUATE |
+| coat iid_1 | B | 0.0095 (0.0031) | ADEQUATE | 0.0000 (0.0023, 341) | ADEQUATE |
+| coat iid_0 | A | 0.0136 (0.0021) | ADEQUATE | 0.0000 (0.0016, 327) | ADEQUATE |
+| coat hard_1 | A | 0.0460 (0.0079) | ADEQUATE | 0.0000 (0.0006, 50) | ADEQUATE |
+| near:0 | A | 0.0382 (0.0036) | ADEQUATE | 0.0355 (0.0142, 216) | ADEQUATE |
+| near:0 | B | 0.0402 (0.0045) | ADEQUATE | 0.0350 (0.0126, 195) | ADEQUATE |
+| near:1 | A | 0.0406 (0.0034) | ADEQUATE | 0.0000 (0.0087, 234) | ADEQUATE |
+| sss:0 | A | 0.0205 (0.0004) | ADEQUATE | 0.0030 (0.0002, 230) | ADEQUATE |
+| sss:0 | B | 0.0199 (0.0005) | ADEQUATE | 0.0029 (0.0002, 213) | ADEQUATE |
+| sss:2 | A | 0.0194 (0.0005) | ADEQUATE | 0.0031 (0.0002, 235) | ADEQUATE |
+| area:baseline | A | 0.0258 (0.0018) | ADEQUATE | 0.0133 (0.0120, 15) | NOT_EVALUABLE |
+| area:baseline | B | 0.0375 (0.0027) | ADEQUATE | 0.0195 (0.0123, 13) | NOT_EVALUABLE |
+| area:light_moved | A | 0.0236 (0.0017) | ADEQUATE | 0.0171 (0.0102, 85) | ADEQUATE |
+| area:sphere_moved | A | 0.0331 (0.0024) | ADEQUATE | 0.0000 (0.0103, 15) | NOT_EVALUABLE |
+
+- The n ≥ 3 band is ADEQUATE in all 14 configuration/poses. The total band is ADEQUATE in 11 and NOT_EVALUABLE in 3 (area baseline A and B, area sphere moved: n_eff 13–15 < 20).
+- Camera-side physical bands (secondary): in those three area rows, n1 has n_eff 10–11 (NOT_EVALUABLE) and n2 has SE 0.024–0.026 (PRECISION_LIMITED).
+
+**D2 Global tail (n ≥ 3, delta = eps(without Global tail) − eps(production)).** GLOBAL_TAIL_HELPS in all 7 rows: near 0.206 / 0.205, sss 0.195 / 0.195, area 0.181 / 0.185 / 0.175 (SE ≤ 0.005). Without the tail the n ≥ 3 energy ratio on the surface ROI is 0.77 (near), 0.78 (sss) and 0.79 (area), against 0.98–1.00 for production; on the sss medium ROI it is 0.50.
+
+**D3 training (delta = eps(scale-only generator) − eps(production)).** TRAINING_HELPS for sss (0.087 / 0.087, SE 0.001). NOT_SHOWN for near (0.003 / 0.004, SE 0.005) and area (0.014 / 0.015 / 0.012, SE 0.002–0.003; below the 0.05 effect size).
+
+**D4 edits.** UPDATE_SUPPORTED for all four edits (the updated n ≥ 3 row is ADEQUATE). Stale arm: EDIT_NOT_RESOLVED for all four on the frozen total-band rule.
+
+| edit | updated n ≥ 3 | stale n ≥ 3 | stale total | total delta (stale − updated) |
+|---|---|---|---|---|
+| near 0 → 1 | 0.0406 ADEQUATE | 0.0476 ADEQUATE | 0.0000 ADEQUATE | +0.0000 ± 0.0124 |
+| sss 0 → 2 | 0.0194 ADEQUATE | 0.0333 ADEQUATE | 0.0049 ADEQUATE | +0.0017 ± 0.0005 |
+| area baseline → light moved | 0.0236 ADEQUATE | 0.1997 INADEQUATE | 0.0609 INADEQUATE | +0.0438 ± 0.0115 |
+| area baseline → sphere moved | 0.0331 ADEQUATE | 0.0931 INADEQUATE | 0.0000 NOT_EVALUABLE | +0.0000 ± 0.0156 |
+
+**D5 camera reuse (pose B read from the pose-A state, zero further state builds).** REUSE_SUPPORTED for coat iid_1, near:0 and sss:0; NOT_EVALUABLE for area baseline (total band n_eff 13). The pose-B n ≥ 3 row of area baseline is ADEQUATE (0.0375).
+
+**D6 sequence-resolved compositions (state space, against light-traced states).**
+
+| sequence | learned | oracle |
+|---|---|---|
+| diffuse → glossy (area room) | 0.0069 ADEQUATE | 0.0063 ADEQUATE |
+| glossy → diffuse (area room) | 0.0378 ADEQUATE | 0.0328 ADEQUATE |
+| coated glossy → coated glossy (WL84 iid_1) | 0.117 ± 0.056, n_eff 26, PRECISION_LIMITED | 0.099 ± 0.060, PRECISION_LIMITED |
+| near-mirror → glossy (WL101, secondary) | n_eff 0, NOT_EVALUABLE | — |
+| surface → medium → surface (WL101 SSS) | 0.0087 ADEQUATE | — |
+| glass transmission → diffuse (S128) | 0.0336 ADEQUATE | 0.0304 ADEQUATE |
+
+**D7 dielectric (I5).** REQUALIFIED: Stage 1 arrays bitwise equal, S128 34/34 and L132 36/36. SPLIT_DETECTED: the learned and physical boundary arms are ADEQUATE on q, Single-flight and explicit b3 (learned 0.0007 / 0.0029 / 0.0015), and the uninformed energy split is INADEQUATE on all three (0.513 / 0.416 / 0.082).
+
+**State-space rows (secondary, the same camera records, no camera-side or reference noise).**
+- single ~ phys Y2: ADEQUATE everywhere except near:1 (0.0128 ± 0.0167, PRECISION_LIMITED).
+- explicit + learned ~ phys Yh: ADEQUATE (0.011–0.040), except near:1 (0.024 ± 0.015, PRECISION_LIMITED).
+- explicit alone ~ phys Yh: INADEQUATE everywhere (0.43–0.47; energy ratio 0.54–0.57).
+- explicit + scale-only generator ~ phys Yh: near ADEQUATE (0.0067 and 0.031), sss INADEQUATE (0.225 / 0.223), area INADEQUATE (0.072–0.078).
+- single + explicit + learned ~ phys Y2 + Yh: ADEQUATE everywhere (0.000–0.029).
+- coat n ≥ 3 ~ phys Y2: production and oracle ADEQUATE (production 0.0065 / 0.0020 / 0.0210).
+
+**Diagnostic arms against R0 and the medium ROI (secondary).**
+- The oracle arm (operators compiled from the physical BSDFs; no generator, as frozen) is ADEQUATE on the coat n ≥ 3 band (0.012 / 0.014 / 0.048). It is INADEQUATE on the area n ≥ 3 band (0.206 / 0.207 / 0.207, energy ratio 0.79), at the level of the arm without the Global tail.
+- Medium-boundary ROI of the WL101 SSS sphere, production: INADEQUATE in every band (n1 0.188, energy ratio 1.045, n_eff 24; n2 0.099; n ≥ 3 0.104–0.107, energy ratio 0.92–0.93; total 0.106). On this boundary every band, n1 included, is read from the medium's outgoing states. These rows are secondary in the frozen protocol and do not enter D1.
+
+**D8 learned share (descriptive).** The learned part is 20–23% of the n ≥ 3 band (near 0.228 / 0.229, sss 0.206, area 0.201–0.205). The n ≥ 3 band is 4.8–4.9% of the total in the coat scenes, 17% (sss), 28–29% (near), and 28–37% (area).
+
+**Resource accounting (mean of the two halves, RTX 5080).**
+
+| configuration | patches | state GB (host) | state build s | peak GPU GB (torch) | edit-to-frame s |
+|---|---|---|---|---|---|
+| coat iid_1 / iid_0 / hard_1 | 956 | 2.22 | 5.9–6.9 | 9.1–9.2 | 11.1–14.8 |
+| near:0 / near:1 | 1,306 | 12.14 | 41.2 / 41.5 | 10.5 / 10.6 | 47.6 / 48.4 |
+| sss:0 / sss:2 | 1,274 | 14.80 | 75.2 / 76.6 | 12.0 / 12.1 | 83.7 / 84.3 |
+| area baseline / light / sphere | 608 | 5.65 | 27.4–28.0 | 7.6–7.9 | 31.7–32.5 |
+
+Camera trace 1.6–4.7 s, camera read of the state 0.17–1.98 s per frame. Parameters: generator 886,977 per case; diffuse compiler 149,056; rough-conductor compiler 149,312; medium kernel 128,466; WL130B boundary net 9,858.
+
+### Own assessment (my reading, separate from the frozen verdicts)
+
+- **The three NOT_EVALUABLE totals are about camera-side precision, not about the learned state.** In the area room the total band's n_eff is 13–15, set by the physical n1/n2 estimates at x1/x2 (n1 n_eff 10–11, NEE fireflies visible in the total panels). The n ≥ 3 band of the same rows is ADEQUATE with n_eff 478–562, and the state-space rows (which have no camera-side noise) are ADEQUATE. Neither CoFLO nor its learned parts set this limit; the camera-side spp does.
+- **D4 EDIT_NOT_RESOLVED is a property of the rule, read on the total band.**
+  - In the area edits the stale state is clearly wrong where the state enters: stale n ≥ 3 is 0.200 (light moved, energy ratio 1.084) and 0.093 (sphere moved), both INADEQUATE, against 0.024 / 0.033 updated.
+  - The physical n1/n2, which carry 63–72% of the area image and are always current, dilute this on the total band. Light moved reaches a total delta of 0.044, below the frozen 0.05; sphere moved is not evaluable on the total band.
+  - For near and sss the edits change little at n ≥ 3 from the camera's view (stale 0.048 and 0.033, both still ADEQUATE), so these two edits cannot test update against staleness at this resolution.
+- **The Global tail is necessary.** Removing it loses 21–23% of the n ≥ 3 energy on the surface ROI in every family and moves every row from ADEQUATE to INADEQUATE. This supports the decision to include it as the CoFLO structure.
+- **Training: what it adds depends on the fixture.**
+  - It is substantial for sss. Without training the state-space error is 0.22; with it, 0.04.
+  - It is moderate for area: 0.07 → 0.011–0.023 in state space. The camera n ≥ 3 delta (0.012–0.015) stays under the 0.05 effect size, so D3 is NOT_SHOWN there.
+  - It is not shown for near. There the scale-only generator is already ADEQUATE in state space (0.0067 vs trained 0.0125). Either the near-mirror tail is near the generator's scale prior, or training adds nothing measurable there.
+- **The medium boundary itself is the weakest measured part.** On the sss sphere's own pixels production is INADEQUATE from n1 on (0.19, energy +4.5%). That band involves no generator, only the medium kernel's outgoing states. The surface pixels lit through the medium are ADEQUATE (surface ROI and the surface → medium → surface sequence). The medium kernel's own camera-side response is therefore the open item in the SSS family; Phase D does not attribute it further.
+- **The oracle on area is not a capacity ceiling.** It has no generator by protocol, so its 0.21 measures only the missing Global tail, not the compilers. On coat, where the n ≥ 3 band is mostly b2/b3, production and oracle agree (0.014 vs 0.012; 0.046 vs 0.048).
+- **D6 gaps are about coverage, not failures of the learned arm.**
+  - coated glossy → glossy is PRECISION_LIMITED for the oracle too (n_eff 26, sparse light-traced state).
+  - near-mirror → glossy has an empty scored ROI (n_eff 0), so no comparison exists for it.
+- **Scale and the WL140 gap.** State size is 2.2–14.8 GB at 608–1,306 patches (about 2–12 MB per patch). Linear growth to LR3 (8,051 patches) or BMW27 (19,882 patches) would be about 19–230 GB, depending on the family's per-patch state width (coat 2.3 MB, near 9.3 MB, sss 11.6 MB). This is the gap recorded for the separate WL140 brief; Phase D does not address it.
