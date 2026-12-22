@@ -1,0 +1,20 @@
+{
+ "batch": "WL118L",
+ "source_results": "LabServer69 ~/rest_struct118l/results/primary (local copy results/struct118l/primary)",
+ "files": {
+  "bmw27_training_light_positions_b0_vs_b7_top_view.png": "735c9c1fc146c4dc1889fa1558c7f6248c0ec92ca1a8b1977a09810ecdd05bdf",
+  "index.html": "70ed4cfc45beecec1b039806e1d7eaf7bf15cb8514deae8ef087bc6254051255",
+  "own_optimal_scale_gamma_star_by_arm.png": "11d39558d120afa1489bc8d7c5757051c03f422f78689642307af04597148fe9",
+  "scene_variant_previews_bmw27_and_lr3.png": "083323042ef288fe002d38fe7333998dd4d6047f9318e03dfa231ee09d6ce3cc",
+  "stats_by_arm.json": "0bf16768fb8ec059b4a2c0a042f98bf3451515e0b2cdba73ff1387a50fb7ae99",
+  "strat_by_arm.json": "1889cb68500de249f62a3087e7c427a4cb29b9c3724f363b58eac1fc18458406",
+  "stratified_loss_share_by_patch_class_b0_and_l0.png": "a7e8ac1996163bf70e99313593e37baf159afc1a7eca6dcd456d75f7b77e607e",
+  "target_concentration_bin_cv_and_half_noise_by_arm.png": "78b6d2d1bf0de5d1a709a62819c245285bff963bbe6963f8fb53a27b468e4109",
+  "tests.json": "0053b1a8f8affb972511853690d6bc01a78514e0ea37cc5b4c1994aab5da4d6f",
+  "training_probe_prediction_over_target_by_step_per_arm.png": "d434951b6f54ac5de20fe0cfcb66d0bdc4535f06ed24232628e2c4b57b168c2f",
+  "verdicts.json": "fe4c0ed5f296556404db332594f93c6ee974743f50056bcde9b1cb4c3ddd703d",
+  "WL118L_scene_structure_attribution.pdf": "d3c2391fb844da144596b4cd2c1b38fe13789d9ec68a6e7e73702d8af89c77e5"
+ },
+ "pdf_note": "index.html printed with Edge headless",
+ "code": "fc817fc5 (freeze 9b7396c3); package118l.py stratified-figure spacing changed after the run (layout only)"
+}

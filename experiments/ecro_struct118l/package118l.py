@@ -130,7 +130,7 @@ def fig_conc(res, arms, out):
 
 def fig_strat(res, out, arms=('B0', 'L0')):
     parts = ('material', 'albedo', 'area', 'planarity', 'group')
-    fig, axs = plt.subplots(len(arms), len(parts), figsize=(16, 3.1 * len(arms)), gridspec_kw={'wspace': 0.75})
+    fig, axs = plt.subplots(len(arms), len(parts), figsize=(19, 3.1 * len(arms)), gridspec_kw={'wspace': 1.15})
     for r, a in enumerate(arms):
         s = jl(res / 'arms' / a / 'strat.json')
         for c, p in enumerate(parts):

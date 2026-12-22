@@ -1,0 +1,118 @@
+{
+ "all_pass": true,
+ "tests": {
+  "T1_arms": {
+   "pass": true,
+   "problems": [],
+   "n_changes": {
+    "B0": 0,
+    "B1": 1,
+    "B2": 93,
+    "B3": 83,
+    "B4": 21,
+    "B5": 180,
+    "B6": 8,
+    "B7": 0,
+    "L0": 0,
+    "L1": 2,
+    "L2": 2,
+    "L3": 2
+   }
+  },
+  "T4_stats": {
+   "pass": true,
+   "gamma_lownoise": 0.9998001116300687,
+   "gamma_heavy": 0.004435958755627561,
+   "top_share": true,
+   "bin_cv": true,
+   "strat_vs_scale_stats": [
+    0.004435958755627561,
+    0.004435958755627561
+   ]
+  },
+  "T5_classifier": {
+   "pass": true,
+   "classes": {
+    "A1_bmw12_s10202": "COLLAPSED",
+    "A1_lr3_12_s10202": "NOT_COLLAPSED",
+    "A1_lr3_12_s10203": "NOT_COLLAPSED",
+    "A1_lr3_12_s10208": "NOT_COLLAPSED"
+   }
+  },
+  "T7_rules": {
+   "pass": true,
+   "cases": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "T2_layout": {
+   "pass": true,
+   "N": {
+    "B0": 20911,
+    "B1": 20911,
+    "B2": 20911,
+    "B3": 20911,
+    "B4": 20911,
+    "B5": 20911,
+    "B6": 19882,
+    "B7": 20911,
+    "L0": 8051,
+    "L1": 8051,
+    "L2": 8051,
+    "L3": 8051
+   },
+   "problems": []
+  },
+  "T3_fast_loop": {
+   "pass": true,
+   "B0": {
+    "rel_l1": {
+     "f2": 0.0,
+     "fh": 0.0,
+     "fhF": 0.0
+    },
+    "energy": 442.2996826171875
+   },
+   "L0": {
+    "rel_l1": {
+     "f2": 0.0,
+     "fh": 0.0,
+     "fhF": 0.0
+    },
+    "energy": 736296.9375
+   }
+  },
+  "T6_b7_lights": {
+   "pass": true,
+   "max_dist": 1.4902472700401423,
+   "n": 24,
+   "free": true,
+   "deterministic": true
+  }
+ },
+ "seconds": 601.5543384552002
+}

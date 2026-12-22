@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>WL118L</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1200px;margin:24px auto;color:#1f2328;font-size:13px}img{max-width:100%;margin:8px 0;page-break-inside:avoid}table{border-collapse:collapse;margin:8px 0;font-size:11.5px}td,th{border:1px solid #d0d7de;padding:3px 7px;text-align:left}th{background:#f6f8fa}.m{color:#59636e}pre{font-size:10px;white-space:pre-wrap;background:#f6f8fa;padding:8px}h2{page-break-before:auto;margin-top:22px}</style></head><body><h1>WL118L — Scene-structure attribution of the BMW27 ECRO training collapse</h1>
+<p class=m>Suffix of WL118B / WL118C / WL118D. Frozen protocol, LabServer69 RTX 3090. Baseline reproduced: <b>True</b>.</p>
+<h2>Factor families</h2><table><thead><tr><th>factor family</th><th>result</th></tr></thead><tbody><tr><td>GLOSS</td><td>NOT_IDENTIFIED</td></tr><tr><td>ALBEDO</td><td>NOT_IDENTIFIED</td></tr><tr><td>GLOSS_AND_ALBEDO</td><td>NOT_IDENTIFIED</td></tr><tr><td>GLASS</td><td>NOT_IDENTIFIED</td></tr><tr><td>LIGHT_PLACEMENT</td><td>NOT_IDENTIFIED</td></tr></tbody></table>
+<h2>Arms</h2><table><thead><tr><th>arm</th><th>G = median gamma*</th><th>gamma* bin-mean</th><th>probe s10202 / s10203</th><th>probe</th><th>verdict</th><th>top-0.1 % share</th><th>bin CV (half)</th><th>half rel L1</th><th>single share</th></tr></thead><tbody><tr><td>B0 BASE</td><td>0.0006609</td><td>0.004882</td><td>COLLAPSED / COLLAPSED</td><td>COLLAPSE</td><td>base</td><td>0.180</td><td>3.64</td><td>0.760</td><td>0.81</td></tr><tr><td>B1 FLOOR_DIFFUSE</td><td>0.0003779</td><td>0.003552</td><td>COLLAPSED / COLLAPSED</td><td>COLLAPSE</td><td>NO_EFFECT</td><td>0.181</td><td>2.79</td><td>0.713</td><td>0.80</td></tr><tr><td>B2 ALL_DIFFUSE</td><td>0.7201</td><td>0.9715</td><td>COLLAPSED / COLLAPSED</td><td>COLLAPSE</td><td>DISSOCIATED</td><td>0.162</td><td>2.04</td><td>0.304</td><td>0.78</td></tr><tr><td>B3 ROUGHEN</td><td>0.4522</td><td>0.8709</td><td>COLLAPSED / COLLAPSED</td><td>COLLAPSE</td><td>PARTIAL</td><td>0.181</td><td>3.04</td><td>0.403</td><td>0.82</td></tr><tr><td>B4 ALBEDO_UP</td><td>0.001478</td><td>0.01583</td><td>COLLAPSED / COLLAPSED</td><td>COLLAPSE</td><td>NO_EFFECT</td><td>0.096</td><td>2.92</td><td>0.540</td><td>0.72</td></tr><tr><td>B5 ALL_DIFFUSE_ALBEDO_UP</td><td>0.7361</td><td>0.9832</td><td>COLLAPSED / COLLAPSED</td><td>COLLAPSE</td><td>DISSOCIATED</td><td>0.058</td><td>1.57</td><td>0.280</td><td>0.66</td></tr><tr><td>B6 NO_GLASS</td><td>0.001343</td><td>0.01172</td><td>COLLAPSED / COLLAPSED</td><td>COLLAPSE</td><td>NO_EFFECT</td><td>0.196</td><td>3.25</td><td>0.705</td><td>0.79</td></tr><tr><td>B7 LIGHTS_NEAR_CAR</td><td>0.0007174</td><td>0.004396</td><td>COLLAPSED / COLLAPSED</td><td>COLLAPSE</td><td>NO_EFFECT</td><td>0.243</td><td>3.90</td><td>0.757</td><td>0.82</td></tr><tr><td>L0 BASE</td><td>0.9469</td><td>0.998</td><td>NOT_COLLAPSED / NOT_COLLAPSED</td><td>NO_COLLAPSE</td><td>base</td><td>0.007</td><td>0.27</td><td>0.182</td><td>0.25</td></tr><tr><td>L1 DARK</td><td>0.7972</td><td>0.9915</td><td>INTERMEDIATE / INTERMEDIATE</td><td>MIXED</td><td>PARTIAL</td><td>0.029</td><td>0.52</td><td>0.252</td><td>0.54</td></tr><tr><td>L2 GLOSSY</td><td>0.9295</td><td>0.9975</td><td>NOT_COLLAPSED / NOT_COLLAPSED</td><td>NO_COLLAPSE</td><td>NO_EFFECT</td><td>0.007</td><td>0.34</td><td>0.188</td><td>0.27</td></tr><tr><td>L3 DARK_GLOSSY</td><td>0.7213</td><td>0.9798</td><td>INTERMEDIATE / INTERMEDIATE</td><td>MIXED</td><td>PARTIAL</td><td>0.023</td><td>1.06</td><td>0.305</td><td>0.57</td></tr></tbody></table>
+<h2>Scene variants</h2><img src="scene_variant_previews_bmw27_and_lr3.png">
+<img src="bmw27_training_light_positions_b0_vs_b7_top_view.png">
+<h2>Loss-level statistic</h2><img src="own_optimal_scale_gamma_star_by_arm.png">
+<h2>Training probes</h2><img src="training_probe_prediction_over_target_by_step_per_arm.png">
+<h2>Target structure</h2><img src="target_concentration_bin_cv_and_half_noise_by_arm.png">
+<h2>Stratified attribution</h2><img src="stratified_loss_share_by_patch_class_b0_and_l0.png">
+<h2>Focused tests</h2><table><thead><tr><th>test</th><th>result</th></tr></thead><tbody><tr><td>T1_arms</td><td>PASS</td></tr><tr><td>T4_stats</td><td>PASS</td></tr><tr><td>T5_classifier</td><td>PASS</td></tr><tr><td>T7_rules</td><td>PASS</td></tr><tr><td>T2_layout</td><td>PASS</td></tr><tr><td>T3_fast_loop</td><td>PASS</td></tr><tr><td>T6_b7_lights</td><td>PASS</td></tr></tbody></table>
+<h2>Rules</h2><pre>WL118L predeclared decision rules (frozen with the protocol; applied mechanically to stats118l and the training probes).
+
+Training probe (train118c base arm, OWN loss, k rule, 12 items, 600 steps of the 24,000-step schedule), per seed:
+  MISSING         no result.json with status &quot;completed&quot; (crash, OOM, timeout, non-finite gradient stop): a technical
+                  outcome, reported with its status, never a scientific class
+  COLLAPSED       max prediction / target over steps 401..600 &lt; 0.2
+  NOT_COLLAPSED   median prediction / target over steps 401..600 &gt;= 0.5
+  INTERMEDIATE    otherwise, also when a value in the window is not finite or the window is incomplete
+Arm probe outcome over the two seeds: INCOMPLETE (any seed MISSING), COLLAPSE (both COLLAPSED), NO_COLLAPSE (both
+NOT_COLLAPSED), MIXED otherwise.
+
+Loss-level statistic G = median over the 16 validation items of the OWN-optimal scale gamma* of p = h0 against t = h1.
+An arm without stats, with fewer than 16 validation items, or with a non-finite G is INCOMPLETE.
+
+Baseline reproduction (gate for every attribution): B0 probe COLLAPSE and G(B0) &lt;= 0.05; L0 probe NO_COLLAPSE and G(L0) &gt;= 0.8.
+  B0 or L0 INCOMPLETE: every verdict INCOMPLETE. Otherwise not met: BASELINE_NOT_REPRODUCED, arm outcomes reported, no verdict.
+
+BMW27 arm a (necessity direction, against B0); an INCOMPLETE arm gets the verdict INCOMPLETE:
+  REMOVES_COLLAPSE   probe NO_COLLAPSE and G(a) &gt;= 0.5
+  NO_EFFECT          probe COLLAPSE and G(a) &lt; 10 G(B0)
+  DISSOCIATED        probe NO_COLLAPSE and G(a) &lt; 0.5, or probe COLLAPSE and G(a) &gt;= 0.5
+  PARTIAL            probe MIXED, or probe COLLAPSE with 10 G(B0) &lt;= G(a) &lt; 0.5
+LR3 arm a (sufficiency direction, against L0):
+  INDUCES_COLLAPSE   probe COLLAPSE and G(a) &lt;= 0.1
+  DISSOCIATED        probe COLLAPSE and G(a) &gt; 0.1, or probe NO_COLLAPSE and G(a) &lt;= 0.1
+  NO_EFFECT          probe NO_COLLAPSE and G(a) &gt; 0.1
+  PARTIAL            probe MIXED
+Factor families, each pairing the arms that change the same factor in the two directions:
+  GLOSS              necessity B1 (floor diffuse), B2 (all opaque diffuse), B3 (roughen); sufficiency L2 (glossy floor + walls)
+  ALBEDO             necessity B4 (albedo up); sufficiency L1 (dark floor + walls)
+  GLOSS_AND_ALBEDO   necessity B5 (all opaque diffuse + albedo up); sufficiency L3 (BMW27 floor BSDF on floor + walls)
+  GLASS              necessity B6 (no sufficiency arm)
+  LIGHT_PLACEMENT    necessity B7 (no sufficiency arm)
+  IDENTIFIED: a necessity arm REMOVES_COLLAPSE and a sufficiency arm INDUCES_COLLAPSE; NECESSARY_ONLY: only the first;
+  SUFFICIENT_ONLY: only the second; INCOMPLETE: neither, and an arm of the family is INCOMPLETE; NOT_IDENTIFIED otherwise.
+Patch partition, scale and openness have no arm; strat118l reports them descriptively.
+
+Reproduction record (descriptive, no rule): target unit k of B0 seed 10202 (12 items) against WL118C A1_bmw12_s10202
+(k 122.90607559580425, from the WL118B data generated on Mitsuba 3.9.1; this batch generates on 3.8.0), and B0&#x27;s
+prediction / target at steps 1 and 100 against 0.6681540 and 0.0054279.
+
+    python decide118l.py &lt;results_root&gt; &lt;out.json&gt;      (reads &lt;root&gt;/arms/&lt;arm&gt;/stats.json and &lt;root&gt;/runs/&lt;arm&gt;_s&lt;seed&gt;/)
+</pre></body></html>

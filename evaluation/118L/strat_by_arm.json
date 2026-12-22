@@ -1,0 +1,3704 @@
+{
+ "B0": {
+  "arm": "B0",
+  "items": 16,
+  "N": 20911,
+  "gamma_star_all_median": 0.0006608650719551279,
+  "gamma_star_all_pooled": 0.0004283545037772429,
+  "partitions": {
+   "material": {
+    "dielectric": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.12472151026837017,
+     "loss_half_share": 0.2739527978512909,
+     "loss_zero_share": 0.18258597256326883,
+     "gamma_within_median": 0.0013863681425659046,
+     "gamma_within_pooled": 0.0004903468840582758,
+     "gamma_without_median": 0.0008243765131193694,
+     "gamma_without_pooled": 0.0004049530321869938
+    },
+    "diffuse": {
+     "patches": 5428,
+     "area_share": 0.1824818185246002,
+     "energy_share": 0.023032593793200586,
+     "loss_half_share": 0.00021847112874545863,
+     "loss_zero_share": 0.014849771174480886,
+     "gamma_within_median": 0.04415407414834764,
+     "gamma_within_pooled": 0.011575655172171462,
+     "gamma_without_median": 0.0006566819661033253,
+     "gamma_without_pooled": 0.0004259443110208084
+    },
+    "emitter": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.000660865071955128,
+     "gamma_without_pooled": 0.0004283545037772429
+    },
+    "glossy": {
+     "patches": 9438,
+     "area_share": 0.5782354722904129,
+     "energy_share": 0.7097602321153774,
+     "loss_half_share": 0.7218050233139439,
+     "loss_zero_share": 0.7015284575964409,
+     "gamma_within_median": 0.0007751587503002467,
+     "gamma_within_pooled": 0.0003641480836136099,
+     "gamma_without_median": 0.0014346210064817345,
+     "gamma_without_pooled": 0.0005948662461422445
+    },
+    "rough": {
+     "patches": 3576,
+     "area_share": 0.06407128663297153,
+     "energy_share": 0.1424856638230518,
+     "loss_half_share": 0.004023707706019818,
+     "loss_zero_share": 0.10103579866580938,
+     "gamma_within_median": 0.06519991853308384,
+     "gamma_within_pooled": 0.007110646203359123,
+     "gamma_without_median": 0.0006129108994628871,
+     "gamma_without_pooled": 0.0004013051637019649
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 3885,
+     "area_share": 0.10247798627901587,
+     "energy_share": 0.660793227099453,
+     "loss_half_share": 0.495649207089635,
+     "loss_zero_share": 0.3297528370995626,
+     "gamma_within_median": 0.0013086070969094926,
+     "gamma_within_pooled": 0.0002777282411727687,
+     "gamma_without_median": 0.0006982473159521126,
+     "gamma_without_pooled": 0.000576338374832789
+    },
+    "dark": {
+     "patches": 8537,
+     "area_share": 0.3416814253281061,
+     "energy_share": 0.017737607390036016,
+     "loss_half_share": 0.0011549059627177314,
+     "loss_zero_share": 0.034835123514849936,
+     "gamma_within_median": 0.02847250628776988,
+     "gamma_within_pooled": 0.007809213618453253,
+     "gamma_without_median": 0.0006506336473972732,
+     "gamma_without_pooled": 0.00041981332763287054
+    },
+    "mid": {
+     "patches": 7460,
+     "area_share": 0.5157852680500349,
+     "energy_share": 0.19674765524214086,
+     "loss_half_share": 0.22924308909635635,
+     "loss_zero_share": 0.4528260668223187,
+     "gamma_within_median": 0.0011108709893243689,
+     "gamma_within_pooled": 0.0006426699924592934,
+     "gamma_without_median": 0.0006765813161735967,
+     "gamma_without_pooled": 0.0003646173354340523
+    },
+    "none": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.12472151026837017,
+     "loss_half_share": 0.2739527978512909,
+     "loss_zero_share": 0.18258597256326883,
+     "gamma_within_median": 0.0013863681425659046,
+     "gamma_within_pooled": 0.0004903468840582758,
+     "gamma_without_median": 0.0008243765131193694,
+     "gamma_without_pooled": 0.0004049530321869938
+    }
+   },
+   "group": {
+    "floor": {
+     "patches": 4608,
+     "area_share": 0.47094756909178137,
+     "energy_share": 0.10933372082825157,
+     "loss_half_share": 0.1599549021305258,
+     "loss_zero_share": 0.3704638071995482,
+     "gamma_within_median": 0.0011820244863660879,
+     "gamma_within_pooled": 0.0007651150517006602,
+     "gamma_without_median": 0.0006353092750254337,
+     "gamma_without_pooled": 0.00036423331940642047
+    },
+    "glass": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.12472151026837017,
+     "loss_half_share": 0.2739527978512909,
+     "loss_zero_share": 0.18258597256326883,
+     "gamma_within_median": 0.0013863681425659046,
+     "gamma_within_pooled": 0.0004903468840582758,
+     "gamma_without_median": 0.0008243765131193694,
+     "gamma_without_pooled": 0.0004049530321869938
+    },
+    "interior": {
+     "patches": 3453,
+     "area_share": 0.15854137018519113,
+     "energy_share": 0.0035283633002453295,
+     "loss_half_share": 4.8570849984235723e-05,
+     "loss_zero_share": 0.004502431988138757,
+     "gamma_within_median": 0.01881617665271583,
+     "gamma_within_pooled": 0.010728134280382417,
+     "gamma_without_median": 0.0006600701865392967,
+     "gamma_without_pooled": 0.0004278665605182791
+    },
+    "light": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.000660865071955128,
+     "gamma_without_pooled": 0.0004283545037772429
+    },
+    "other": {
+     "patches": 4221,
+     "area_share": 0.061109170784375846,
+     "energy_share": 0.15803696622411773,
+     "loss_half_share": 0.07848070947906238,
+     "loss_zero_share": 0.12149792324668418,
+     "gamma_within_median": 0.015170717480618035,
+     "gamma_within_pooled": 0.0004555384596652697,
+     "gamma_without_median": 0.000608718607523113,
+     "gamma_without_pooled": 0.00042603977269074105
+    },
+    "paint": {
+     "patches": 2417,
+     "area_share": 0.07278772331395128,
+     "energy_share": 0.5460691754519097,
+     "loss_half_share": 0.48646337417148994,
+     "loss_zero_share": 0.26739956397140513,
+     "gamma_within_median": 0.0012439230382339213,
+     "gamma_within_pooled": 0.0002468965879462239,
+     "gamma_without_median": 0.0007451513182735383,
+     "gamma_without_pooled": 0.0006001938150259225
+    },
+    "tyres": {
+     "patches": 3743,
+     "area_share": 0.06140274407268506,
+     "energy_share": 0.058310263927105366,
+     "loss_half_share": 0.0010996455176467315,
+     "loss_zero_share": 0.053550301030954865,
+     "gamma_within_median": 0.167085577537049,
+     "gamma_within_pooled": 0.013816617978591466,
+     "gamma_without_median": 0.0006347799065629284,
+     "gamma_without_pooled": 0.00041355380743232867
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 13216,
+     "area_share": 0.9762495416220279,
+     "energy_share": 0.5107655319451715,
+     "loss_half_share": 0.4892697130876169,
+     "loss_zero_share": 0.7170724425787462,
+     "gamma_within_median": 0.0008024839409732354,
+     "gamma_within_pooled": 0.000627669862467208,
+     "gamma_without_median": 0.0015811190577987358,
+     "gamma_without_pooled": 0.00023735031053509378
+    },
+    "sliver": {
+     "patches": 2604,
+     "area_share": 0.0009431331771960676,
+     "energy_share": 0.19993048742851013,
+     "loss_half_share": 0.2762145070578047,
+     "loss_zero_share": 0.0994890948241269,
+     "gamma_within_median": 0.007192301629787271,
+     "gamma_within_pooled": 0.00016077652969528146,
+     "gamma_without_median": 0.0007267737172824606,
+     "gamma_without_pooled": 0.0005304444894075941
+    },
+    "small": {
+     "patches": 5091,
+     "area_share": 0.022807325200775844,
+     "energy_share": 0.2893039806263183,
+     "loss_half_share": 0.2345157798545784,
+     "loss_zero_share": 0.18343846259712682,
+     "gamma_within_median": 0.0022157562451925695,
+     "gamma_within_pooled": 0.00032753769606877985,
+     "gamma_without_median": 0.0007552080657270183,
+     "gamma_without_pooled": 0.00045923483649940315
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 1517,
+     "area_share": 0.021546464251242653,
+     "energy_share": 0.07151468189928088,
+     "loss_half_share": 0.12861166551211412,
+     "loss_zero_share": 0.042390819085444766,
+     "gamma_within_median": 0.034376537394254676,
+     "gamma_within_pooled": 9.184608157132405e-05,
+     "gamma_without_median": 0.0008084214792019413,
+     "gamma_without_pooled": 0.0004780047289492349
+    },
+    "planar": {
+     "patches": 19394,
+     "area_share": 0.9784535357487573,
+     "energy_share": 0.928485318100719,
+     "loss_half_share": 0.871388334487886,
+     "loss_zero_share": 0.957609180914555,
+     "gamma_within_median": 0.0008084214792019413,
+     "gamma_within_pooled": 0.0004780047289492349,
+     "gamma_without_median": 0.034376537394254676,
+     "gamma_without_pooled": 9.184608157132405e-05
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3132,
+     "area_share": 0.06615232975777573,
+     "energy_share": 0.10039205950710609,
+     "loss_half_share": 0.15490113588285429,
+     "loss_zero_share": 0.14599866580892346,
+     "gamma_within_median": 0.002723448582909466,
+     "gamma_within_pooled": 0.0005052930260263234,
+     "gamma_without_median": 0.0007799501185937103,
+     "gamma_without_pooled": 0.00041424803646390035
+    },
+    "front": {
+     "patches": 17779,
+     "area_share": 0.9338476702422244,
+     "energy_share": 0.8996079404928938,
+     "loss_half_share": 0.8450988641171457,
+     "loss_zero_share": 0.8540013341910765,
+     "gamma_within_median": 0.0007799501185937103,
+     "gamma_within_pooled": 0.00041424803646390035,
+     "gamma_without_median": 0.002723448582909466,
+     "gamma_without_pooled": 0.0005052930260263234
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.9690951335522134,
+   "composition": {
+    "material": {
+     "dielectric": 80,
+     "glossy": 124,
+     "rough": 5
+    },
+    "albedo": {
+     "bright": 63,
+     "dark": 1,
+     "mid": 65,
+     "none": 80
+    },
+    "group": {
+     "floor": 60,
+     "glass": 80,
+     "other": 10,
+     "paint": 57,
+     "tyres": 2
+    },
+    "area": {
+     "regular": 155,
+     "sliver": 23,
+     "small": 31
+    },
+    "planarity": {
+     "curved": 8,
+     "planar": 201
+    },
+    "side": {
+     "back": 43,
+     "front": 166
+    }
+   }
+  }
+ },
+ "B1": {
+  "arm": "B1",
+  "items": 16,
+  "N": 20911,
+  "gamma_star_all_median": 0.000377886391671726,
+  "gamma_star_all_pooled": 0.000214715264059385,
+  "partitions": {
+   "material": {
+    "dielectric": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.1501048255729499,
+     "loss_half_share": 0.32967482523461333,
+     "loss_zero_share": 0.30437058112048027,
+     "gamma_within_median": 0.0009640603651798534,
+     "gamma_within_pooled": 0.0003471018916721266,
+     "gamma_without_median": 0.0004200907159485986,
+     "gamma_without_pooled": 0.00014957277335383363
+    },
+    "diffuse": {
+     "patches": 10036,
+     "area_share": 0.6534293876163815,
+     "energy_share": 0.05636783163813794,
+     "loss_half_share": 0.06945332453009478,
+     "loss_zero_share": 0.15131732654790295,
+     "gamma_within_median": 0.000328000651776231,
+     "gamma_within_pooled": 6.198795408660944e-05,
+     "gamma_without_median": 0.00042301970393882337,
+     "gamma_without_pooled": 0.000226108413235698
+    },
+    "emitter": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.000377886391671726,
+     "gamma_without_pooled": 0.00021471526405938496
+    },
+    "glossy": {
+     "patches": 4830,
+     "area_share": 0.10728790319863162,
+     "energy_share": 0.6559886495158932,
+     "loss_half_share": 0.5965968966321651,
+     "loss_zero_share": 0.4204588658564082,
+     "gamma_within_median": 0.0006428040263669629,
+     "gamma_within_pooled": 0.0001340495878969409,
+     "gamma_without_median": 0.0004325639234984695,
+     "gamma_without_pooled": 0.0003339707018007628
+    },
+    "rough": {
+     "patches": 3576,
+     "area_share": 0.06407128663297153,
+     "energy_share": 0.13753869327301912,
+     "loss_half_share": 0.004274953603126899,
+     "loss_zero_share": 0.12385322647520862,
+     "gamma_within_median": 0.02487060443805751,
+     "gamma_within_pooled": 0.0037325461691124773,
+     "gamma_without_median": 0.0003504723785201973,
+     "gamma_without_pooled": 0.00019958953974105693
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 3885,
+     "area_share": 0.10247798627901587,
+     "energy_share": 0.7122357487769532,
+     "loss_half_share": 0.5430549554512951,
+     "loss_zero_share": 0.4121017070852939,
+     "gamma_within_median": 0.0008929227511625777,
+     "gamma_within_pooled": 0.0001444713317806838,
+     "gamma_without_median": 0.0004060618010455735,
+     "gamma_without_pooled": 0.00029817068151075245
+    },
+    "dark": {
+     "patches": 8537,
+     "area_share": 0.3416814253281061,
+     "energy_share": 0.016581190113386768,
+     "loss_half_share": 0.001281084350808056,
+     "loss_zero_share": 0.048750949032121516,
+     "gamma_within_median": 0.009466080199563874,
+     "gamma_within_pooled": 0.0038084405557330934,
+     "gamma_without_median": 0.00037005404364700916,
+     "gamma_without_pooled": 0.00021010711852735068
+    },
+    "mid": {
+     "patches": 7460,
+     "area_share": 0.5157852680500349,
+     "energy_share": 0.12107823553671028,
+     "loss_half_share": 0.1259891349632836,
+     "loss_zero_share": 0.23477676276210432,
+     "gamma_within_median": 0.0006728225262391734,
+     "gamma_within_pooled": 0.0001343633184186526,
+     "gamma_without_median": 0.00046981356173345985,
+     "gamma_without_pooled": 0.00022629437132198053
+    },
+    "none": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.1501048255729499,
+     "loss_half_share": 0.32967482523461333,
+     "loss_zero_share": 0.30437058112048027,
+     "gamma_within_median": 0.0009640603651798534,
+     "gamma_within_pooled": 0.0003471018916721266,
+     "gamma_without_median": 0.0004200907159485986,
+     "gamma_without_pooled": 0.00014957277335383363
+    }
+   },
+   "group": {
+    "floor": {
+     "patches": 4608,
+     "area_share": 0.47094756909178137,
+     "energy_share": 0.03399612086845273,
+     "loss_half_share": 0.06923300961990646,
+     "loss_zero_share": 0.13097184398779602,
+     "gamma_within_median": 0.00022357047081877175,
+     "gamma_within_pooled": 3.645923077429863e-05,
+     "gamma_without_median": 0.00042595257618478527,
+     "gamma_without_pooled": 0.00022796760555072912
+    },
+    "glass": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.1501048255729499,
+     "loss_half_share": 0.32967482523461333,
+     "loss_zero_share": 0.30437058112048027,
+     "gamma_within_median": 0.0009640603651798534,
+     "gamma_within_pooled": 0.0003471018916721266,
+     "gamma_without_median": 0.0004200907159485986,
+     "gamma_without_pooled": 0.00014957277335383363
+    },
+    "interior": {
+     "patches": 3453,
+     "area_share": 0.15854137018519113,
+     "energy_share": 0.0024309057421947147,
+     "loss_half_share": 6.646254444302979e-05,
+     "loss_zero_share": 0.004477778947237623,
+     "gamma_within_median": 0.009722515170129918,
+     "gamma_within_pooled": 0.003688049777555892,
+     "gamma_without_median": 0.00037751688733872197,
+     "gamma_without_pooled": 0.00021448597560016943
+    },
+    "light": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.000377886391671726,
+     "gamma_without_pooled": 0.00021471526405938496
+    },
+    "other": {
+     "patches": 4221,
+     "area_share": 0.061109170784375846,
+     "energy_share": 0.15817966186966753,
+     "loss_half_share": 0.06403105609562355,
+     "loss_zero_share": 0.15488117528282014,
+     "gamma_within_median": 0.006622055165895001,
+     "gamma_within_pooled": 0.00030161307598504226,
+     "gamma_without_median": 0.00034682292540868506,
+     "gamma_without_pooled": 0.00020877078514008502
+    },
+    "paint": {
+     "patches": 2417,
+     "area_share": 0.07278772331395128,
+     "energy_share": 0.5986068828017023,
+     "loss_half_share": 0.5359320567816999,
+     "loss_zero_share": 0.3359407214513476,
+     "gamma_within_median": 0.0008300408828397989,
+     "gamma_within_pooled": 0.00012822498497917252,
+     "gamma_without_median": 0.0004212675866619433,
+     "gamma_without_pooled": 0.00031456715773730236
+    },
+    "tyres": {
+     "patches": 3743,
+     "area_share": 0.06140274407268506,
+     "energy_share": 0.05668160314503286,
+     "loss_half_share": 0.0010625897237139328,
+     "loss_zero_share": 0.06935789921031835,
+     "gamma_within_median": 0.06189564500168063,
+     "gamma_within_pooled": 0.008861215594496184,
+     "gamma_without_median": 0.0003628195266149422,
+     "gamma_without_pooled": 0.00020547660040038965
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 13216,
+     "area_share": 0.9762495416220279,
+     "energy_share": 0.4590236643424445,
+     "loss_half_share": 0.4305104760782979,
+     "loss_zero_share": 0.6093166478392474,
+     "gamma_within_median": 0.0003855689973729706,
+     "gamma_within_pooled": 0.0003039801882550376,
+     "gamma_without_median": 0.0007503253053615479,
+     "gamma_without_pooled": 0.0001472213411298979
+    },
+    "sliver": {
+     "patches": 2604,
+     "area_share": 0.0009431331771960676,
+     "energy_share": 0.2273638981172991,
+     "loss_half_share": 0.3377512804445864,
+     "loss_zero_share": 0.14387693335294005,
+     "gamma_within_median": 0.0021818641806556063,
+     "gamma_within_pooled": 9.033342234568939e-05,
+     "gamma_without_median": 0.0003921237530973363,
+     "gamma_without_pooled": 0.00027814407198970974
+    },
+    "small": {
+     "patches": 5091,
+     "area_share": 0.022807325200775844,
+     "energy_share": 0.3136124375402564,
+     "loss_half_share": 0.23173824347711577,
+     "loss_zero_share": 0.24680641880781265,
+     "gamma_within_median": 0.0005962232997987393,
+     "gamma_within_pooled": 0.00023013666410163494,
+     "gamma_without_median": 0.0003486034143478383,
+     "gamma_without_pooled": 0.00021006420066730343
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 1517,
+     "area_share": 0.021546464251242653,
+     "energy_share": 0.0767665866442854,
+     "loss_half_share": 0.10817964675674542,
+     "loss_zero_share": 0.05754803459742344,
+     "gamma_within_median": 0.008938253506228025,
+     "gamma_within_pooled": 6.876068723531232e-05,
+     "gamma_without_median": 0.0003962038035523277,
+     "gamma_without_pooled": 0.0002324172479967499
+    },
+    "planar": {
+     "patches": 19394,
+     "area_share": 0.9784535357487573,
+     "energy_share": 0.9232334133557145,
+     "loss_half_share": 0.8918203532432546,
+     "loss_zero_share": 0.9424519654025766,
+     "gamma_within_median": 0.0003962038035523277,
+     "gamma_within_pooled": 0.0002324172479967499,
+     "gamma_without_median": 0.008938253506228025,
+     "gamma_without_pooled": 6.876068723531232e-05
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3132,
+     "area_share": 0.06615232975777573,
+     "energy_share": 0.10939686313729106,
+     "loss_half_share": 0.18751347449764474,
+     "loss_zero_share": 0.2129437488892357,
+     "gamma_within_median": 0.0019763336311479007,
+     "gamma_within_pooled": 0.00031588007350610804,
+     "gamma_without_median": 0.00048262407843765087,
+     "gamma_without_pooled": 0.00019136048326657317
+    },
+    "front": {
+     "patches": 17779,
+     "area_share": 0.9338476702422244,
+     "energy_share": 0.890603136862709,
+     "loss_half_share": 0.8124865255023552,
+     "loss_zero_share": 0.7870562511107643,
+     "gamma_within_median": 0.00048262407843765087,
+     "gamma_within_pooled": 0.00019136048326657317,
+     "gamma_without_median": 0.0019763336311479007,
+     "gamma_without_pooled": 0.00031588007350610804
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.9811848233224657,
+   "composition": {
+    "material": {
+     "dielectric": 90,
+     "diffuse": 24,
+     "glossy": 90,
+     "rough": 5
+    },
+    "albedo": {
+     "bright": 89,
+     "dark": 1,
+     "mid": 29,
+     "none": 90
+    },
+    "group": {
+     "floor": 24,
+     "glass": 90,
+     "other": 10,
+     "paint": 83,
+     "tyres": 2
+    },
+    "area": {
+     "regular": 133,
+     "sliver": 30,
+     "small": 46
+    },
+    "planarity": {
+     "curved": 9,
+     "planar": 200
+    },
+    "side": {
+     "back": 48,
+     "front": 161
+    }
+   }
+  }
+ },
+ "B2": {
+  "arm": "B2",
+  "items": 16,
+  "N": 20911,
+  "gamma_star_all_median": 0.7200522002005199,
+  "gamma_star_all_pooled": 0.5429350898790991,
+  "partitions": {
+   "material": {
+    "dielectric": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.13820508864906417,
+     "loss_half_share": 0.5428087977545171,
+     "loss_zero_share": 0.6009658334739566,
+     "gamma_within_median": 0.7686518878726387,
+     "gamma_within_pooled": 0.5687037015187066,
+     "gamma_without_median": 0.6388616691285699,
+     "gamma_without_pooled": 0.49431599646806734
+    },
+    "diffuse": {
+     "patches": 18442,
+     "area_share": 0.8247885774479847,
+     "energy_share": 0.8617949113509358,
+     "loss_half_share": 0.45719120224548304,
+     "loss_zero_share": 0.39903416652604357,
+     "gamma_within_median": 0.6388616691285699,
+     "gamma_within_pooled": 0.49431599646806734,
+     "gamma_without_median": 0.7686518878726387,
+     "gamma_without_pooled": 0.5687037015187065
+    },
+    "emitter": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.7200522002005199,
+     "gamma_without_pooled": 0.5429350898790992
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 3885,
+     "area_share": 0.10247798627901587,
+     "energy_share": 0.6930207340073459,
+     "loss_half_share": 0.2828365816057041,
+     "loss_zero_share": 0.20148768294959946,
+     "gamma_within_median": 0.6161812963989736,
+     "gamma_within_pooled": 0.4254577776245569,
+     "gamma_without_median": 0.7464861635744714,
+     "gamma_without_pooled": 0.5726005874050052
+    },
+    "dark": {
+     "patches": 8537,
+     "area_share": 0.3416814253281061,
+     "energy_share": 0.018746687391812133,
+     "loss_half_share": 0.041922810416819195,
+     "loss_zero_share": 0.03315557954074515,
+     "gamma_within_median": 0.5784144712798562,
+     "gamma_within_pooled": 0.46092181160601464,
+     "gamma_without_median": 0.7308663545241878,
+     "gamma_without_pooled": 0.54551641217379
+    },
+    "mid": {
+     "patches": 7460,
+     "area_share": 0.5157852680500349,
+     "energy_share": 0.15002748995177767,
+     "loss_half_share": 0.13243181022295977,
+     "loss_zero_share": 0.16439090403569892,
+     "gamma_within_median": 0.7096619600757961,
+     "gamma_within_pooled": 0.6247047350197148,
+     "gamma_without_median": 0.7198851359062788,
+     "gamma_without_pooled": 0.5323842132784716
+    },
+    "none": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.13820508864906417,
+     "loss_half_share": 0.5428087977545171,
+     "loss_zero_share": 0.6009658334739566,
+     "gamma_within_median": 0.7686518878726387,
+     "gamma_within_pooled": 0.5687037015187066,
+     "gamma_without_median": 0.6388616691285699,
+     "gamma_without_pooled": 0.49431599646806734
+    }
+   },
+   "group": {
+    "floor": {
+     "patches": 4608,
+     "area_share": 0.47094756909178137,
+     "energy_share": 0.03392920852765713,
+     "loss_half_share": 0.08484547672918187,
+     "loss_zero_share": 0.06062523712373898,
+     "gamma_within_median": 0.5371048652530306,
+     "gamma_within_pooled": 0.41232307626899445,
+     "gamma_without_median": 0.7284091085818009,
+     "gamma_without_pooled": 0.5494388454900109
+    },
+    "glass": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.13820508864906417,
+     "loss_half_share": 0.5428087977545171,
+     "loss_zero_share": 0.6009658334739566,
+     "gamma_within_median": 0.7686518878726387,
+     "gamma_within_pooled": 0.5687037015187066,
+     "gamma_without_median": 0.6388616691285699,
+     "gamma_without_pooled": 0.49431599646806734
+    },
+    "interior": {
+     "patches": 3453,
+     "area_share": 0.15854137018519113,
+     "energy_share": 0.0028396507109328733,
+     "loss_half_share": 0.0033232810018392974,
+     "loss_zero_share": 0.004655866207212491,
+     "gamma_within_median": 0.6972250413818408,
+     "gamma_within_pooled": 0.6803383747321478,
+     "gamma_without_median": 0.7202595883465426,
+     "gamma_without_pooled": 0.5424835129349309
+    },
+    "light": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.7200522002005199,
+     "gamma_without_pooled": 0.5429350898790992
+    },
+    "other": {
+     "patches": 4221,
+     "area_share": 0.061109170784375846,
+     "energy_share": 0.1963556638943773,
+     "loss_half_share": 0.15956456679576966,
+     "loss_zero_share": 0.14600262482664275,
+     "gamma_within_median": 0.603609694804025,
+     "gamma_within_pooled": 0.513950292582677,
+     "gamma_without_median": 0.7409653760550213,
+     "gamma_without_pooled": 0.5469752193699831
+    },
+    "paint": {
+     "patches": 2417,
+     "area_share": 0.07278772331395128,
+     "energy_share": 0.548523231171227,
+     "loss_half_share": 0.17645873303319912,
+     "loss_zero_share": 0.11082582302227553,
+     "gamma_within_median": 0.6164950116528953,
+     "gamma_within_pooled": 0.38442713631528636,
+     "gamma_without_median": 0.7346052343890686,
+     "gamma_without_pooled": 0.5653390878204309
+    },
+    "tyres": {
+     "patches": 3743,
+     "area_share": 0.06140274407268506,
+     "energy_share": 0.08014715704674139,
+     "loss_half_share": 0.03299914468549307,
+     "loss_zero_share": 0.07692461534617377,
+     "gamma_within_median": 0.8310232629303766,
+     "gamma_within_pooled": 0.786814566188046,
+     "gamma_without_median": 0.7132064122995246,
+     "gamma_without_pooled": 0.5302272897833123
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 13216,
+     "area_share": 0.9762495416220279,
+     "energy_share": 0.42324703859343227,
+     "loss_half_share": 0.6810345908656213,
+     "loss_zero_share": 0.6348935354806178,
+     "gamma_within_median": 0.7252678928199698,
+     "gamma_within_pooled": 0.5230632980498026,
+     "gamma_without_median": 0.7193770439316551,
+     "gamma_without_pooled": 0.5837714850295361
+    },
+    "sliver": {
+     "patches": 2604,
+     "area_share": 0.0009431331771960676,
+     "energy_share": 0.24804193428090154,
+     "loss_half_share": 0.13000255688424125,
+     "loss_zero_share": 0.13850879606173944,
+     "gamma_within_median": 0.6756758080819463,
+     "gamma_within_pooled": 0.56141825066152,
+     "gamma_without_median": 0.7292277050616656,
+     "gamma_without_pooled": 0.5402237541439409
+    },
+    "small": {
+     "patches": 5091,
+     "area_share": 0.022807325200775844,
+     "energy_share": 0.32871102712566613,
+     "loss_half_share": 0.18896285225013754,
+     "loss_zero_share": 0.22659766845764293,
+     "gamma_within_median": 0.741238262197925,
+     "gamma_within_pooled": 0.5981118791596024,
+     "gamma_without_median": 0.7180073126097316,
+     "gamma_without_pooled": 0.5291920158739937
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 1517,
+     "area_share": 0.021546464251242653,
+     "energy_share": 0.09068087825591008,
+     "loss_half_share": 0.031176318458900853,
+     "loss_zero_share": 0.054151062609497945,
+     "gamma_within_median": 0.7695919909463405,
+     "gamma_within_pooled": 0.7179858667596547,
+     "gamma_without_median": 0.7184876091205059,
+     "gamma_without_pooled": 0.536219631160704
+    },
+    "planar": {
+     "patches": 19394,
+     "area_share": 0.9784535357487573,
+     "energy_share": 0.9093191217440898,
+     "loss_half_share": 0.9688236815410991,
+     "loss_zero_share": 0.9458489373905021,
+     "gamma_within_median": 0.7184876091205059,
+     "gamma_within_pooled": 0.536219631160704,
+     "gamma_without_median": 0.7695919909463405,
+     "gamma_without_pooled": 0.7179858667596547
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3132,
+     "area_share": 0.06615232975777573,
+     "energy_share": 0.12099319408592207,
+     "loss_half_share": 0.35001294593834326,
+     "loss_zero_share": 0.3626852918745941,
+     "gamma_within_median": 0.735686571879156,
+     "gamma_within_pooled": 0.5496286927203476,
+     "gamma_without_median": 0.7160575893928443,
+     "gamma_without_pooled": 0.5388711034900996
+    },
+    "front": {
+     "patches": 17779,
+     "area_share": 0.9338476702422244,
+     "energy_share": 0.8790068059140779,
+     "loss_half_share": 0.6499870540616567,
+     "loss_zero_share": 0.6373147081254061,
+     "gamma_within_median": 0.7160575893928443,
+     "gamma_within_pooled": 0.5388711034900996,
+     "gamma_without_median": 0.735686571879156,
+     "gamma_without_pooled": 0.5496286927203476
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.4930404267526925,
+   "composition": {
+    "material": {
+     "dielectric": 159,
+     "diffuse": 50
+    },
+    "albedo": {
+     "bright": 39,
+     "dark": 4,
+     "mid": 7,
+     "none": 159
+    },
+    "group": {
+     "floor": 5,
+     "glass": 159,
+     "other": 21,
+     "paint": 22,
+     "tyres": 2
+    },
+    "area": {
+     "regular": 138,
+     "sliver": 40,
+     "small": 31
+    },
+    "planarity": {
+     "curved": 3,
+     "planar": 206
+    },
+    "side": {
+     "back": 81,
+     "front": 128
+    }
+   }
+  }
+ },
+ "B3": {
+  "arm": "B3",
+  "items": 16,
+  "N": 20911,
+  "gamma_star_all_median": 0.45221906727706074,
+  "gamma_star_all_pooled": 0.13324276312951722,
+  "partitions": {
+   "material": {
+    "dielectric": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.14087794476055243,
+     "loss_half_share": 0.44860624506423635,
+     "loss_zero_share": 0.3770373869170867,
+     "gamma_within_median": 0.5076827597481168,
+     "gamma_within_pooled": 0.13183554029196007,
+     "gamma_without_median": 0.42746736286368275,
+     "gamma_without_pooled": 0.1344506686293554
+    },
+    "diffuse": {
+     "patches": 5428,
+     "area_share": 0.1824818185246002,
+     "energy_share": 0.02890623125583504,
+     "loss_half_share": 0.015887387439478734,
+     "loss_zero_share": 0.016096643803614363,
+     "gamma_within_median": 0.37764875638228634,
+     "gamma_within_pooled": 0.1037774934675781,
+     "gamma_without_median": 0.45222597459673314,
+     "gamma_without_pooled": 0.1336815628178128
+    },
+    "emitter": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.4522190672770606,
+     "gamma_without_pooled": 0.13324276312951722
+    },
+    "rough": {
+     "patches": 13014,
+     "area_share": 0.6423067589233845,
+     "energy_share": 0.8302158239836126,
+     "loss_half_share": 0.5355063674962848,
+     "loss_zero_share": 0.606865969279299,
+     "gamma_within_median": 0.42697142929725407,
+     "gamma_within_pooled": 0.13531053713742505,
+     "gamma_without_median": 0.5002547147487656,
+     "gamma_without_pooled": 0.13097162480795196
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 3885,
+     "area_share": 0.10247798627901587,
+     "energy_share": 0.6495701043575128,
+     "loss_half_share": 0.15994873060838502,
+     "loss_zero_share": 0.24792677089660073,
+     "gamma_within_median": 0.4704719764302715,
+     "gamma_within_pooled": 0.18711143361628663,
+     "gamma_without_median": 0.4452758805003106,
+     "gamma_without_pooled": 0.12272541019271523
+    },
+    "dark": {
+     "patches": 8537,
+     "area_share": 0.3416814253281061,
+     "energy_share": 0.02053928289146525,
+     "loss_half_share": 0.01896934446858074,
+     "loss_zero_share": 0.031195182613674047,
+     "gamma_within_median": 0.5991347360242105,
+     "gamma_within_pooled": 0.1893736241995484,
+     "gamma_without_median": 0.4493929463700477,
+     "gamma_without_pooled": 0.1321503218284081
+    },
+    "mid": {
+     "patches": 7460,
+     "area_share": 0.5157852680500349,
+     "energy_share": 0.18901266799046965,
+     "loss_half_share": 0.3724756798587978,
+     "loss_zero_share": 0.34384065957263865,
+     "gamma_within_median": 0.4115415250054483,
+     "gamma_within_pooled": 0.1073171010782413,
+     "gamma_without_median": 0.47489660473654405,
+     "gamma_without_pooled": 0.14755367765723215
+    },
+    "none": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.14087794476055243,
+     "loss_half_share": 0.44860624506423635,
+     "loss_zero_share": 0.3770373869170867,
+     "gamma_within_median": 0.5076827597481168,
+     "gamma_within_pooled": 0.13183554029196007,
+     "gamma_without_median": 0.42746736286368275,
+     "gamma_without_pooled": 0.1344506686293554
+    }
+   },
+   "group": {
+    "floor": {
+     "patches": 4608,
+     "area_share": 0.47094756909178137,
+     "energy_share": 0.07976615561803975,
+     "loss_half_share": 0.3608398309172323,
+     "loss_zero_share": 0.2557419608869802,
+     "gamma_within_median": 0.3486443920626401,
+     "gamma_within_pooled": 0.07945661335747896,
+     "gamma_without_median": 0.49194938436928337,
+     "gamma_without_pooled": 0.16063294767041783
+    },
+    "glass": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.14087794476055243,
+     "loss_half_share": 0.44860624506423635,
+     "loss_zero_share": 0.3770373869170867,
+     "gamma_within_median": 0.5076827597481168,
+     "gamma_within_pooled": 0.13183554029196007,
+     "gamma_without_median": 0.42746736286368275,
+     "gamma_without_pooled": 0.1344506686293554
+    },
+    "interior": {
+     "patches": 3453,
+     "area_share": 0.15854137018519113,
+     "energy_share": 0.003974374621324657,
+     "loss_half_share": 0.012212869172307317,
+     "loss_zero_share": 0.003722753043163485,
+     "gamma_within_median": 0.49387752060423185,
+     "gamma_within_pooled": 0.03091381497704373,
+     "gamma_without_median": 0.4521480545793443,
+     "gamma_without_pooled": 0.134397067415098
+    },
+    "light": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.4522190672770606,
+     "gamma_without_pooled": 0.13324276312951722
+    },
+    "other": {
+     "patches": 4221,
+     "area_share": 0.061109170784375846,
+     "energy_share": 0.18934569855223043,
+     "loss_half_share": 0.03547263830183149,
+     "loss_zero_share": 0.12334370485757627,
+     "gamma_within_median": 0.42674587758866844,
+     "gamma_within_pooled": 0.36112394962426847,
+     "gamma_without_median": 0.44593119750632165,
+     "gamma_without_pooled": 0.12394569485809073
+    },
+    "paint": {
+     "patches": 2417,
+     "area_share": 0.07278772331395128,
+     "energy_share": 0.5118091819283445,
+     "loss_half_share": 0.1344378238522531,
+     "loss_zero_share": 0.17577787639099898,
+     "gamma_within_median": 0.48097084517911903,
+     "gamma_within_pooled": 0.165701514804071,
+     "gamma_without_median": 0.4413934739407153,
+     "gamma_without_pooled": 0.1280920801441695
+    },
+    "tyres": {
+     "patches": 3743,
+     "area_share": 0.06140274407268506,
+     "energy_share": 0.07422664451950832,
+     "loss_half_share": 0.008430592692139364,
+     "loss_zero_share": 0.06437631790419447,
+     "gamma_within_median": 0.7132839260947467,
+     "gamma_within_pooled": 0.6233824606688229,
+     "gamma_without_median": 0.44180088046331945,
+     "gamma_without_pooled": 0.12659193340860028
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 13216,
+     "area_share": 0.9762495416220279,
+     "energy_share": 0.4705648111186042,
+     "loss_half_share": 0.7343903895586456,
+     "loss_zero_share": 0.700894951875437,
+     "gamma_within_median": 0.45012707713651723,
+     "gamma_within_pooled": 0.12718122429910947,
+     "gamma_without_median": 0.44505786006798187,
+     "gamma_without_pooled": 0.1495652194622792
+    },
+    "sliver": {
+     "patches": 2604,
+     "area_share": 0.0009431331771960676,
+     "energy_share": 0.22624647511891033,
+     "loss_half_share": 0.03999935245115949,
+     "loss_zero_share": 0.10738924976885196,
+     "gamma_within_median": 0.5004638721823005,
+     "gamma_within_pooled": 0.3098852449835206,
+     "gamma_without_median": 0.4429779942033678,
+     "gamma_without_pooled": 0.12460321757041215
+    },
+    "small": {
+     "patches": 5091,
+     "area_share": 0.022807325200775844,
+     "energy_share": 0.3031887137624856,
+     "loss_half_share": 0.22561025799019488,
+     "loss_zero_share": 0.19171579835571106,
+     "gamma_within_median": 0.4330078045972871,
+     "gamma_within_pooled": 0.11621717784785202,
+     "gamma_without_median": 0.45328966971985196,
+     "gamma_without_pooled": 0.13816213685710516
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 1517,
+     "area_share": 0.021546464251242653,
+     "energy_share": 0.08505218347274497,
+     "loss_half_share": 0.00842085776113809,
+     "loss_zero_share": 0.043458533629279386,
+     "gamma_within_median": 0.5656263307873161,
+     "gamma_within_pooled": 0.489783003778812,
+     "gamma_without_median": 0.4476161800870986,
+     "gamma_without_pooled": 0.12941509562019807
+    },
+    "planar": {
+     "patches": 19394,
+     "area_share": 0.9784535357487573,
+     "energy_share": 0.9149478165272551,
+     "loss_half_share": 0.991579142238862,
+     "loss_zero_share": 0.9565414663707207,
+     "gamma_within_median": 0.4476161800870986,
+     "gamma_within_pooled": 0.12941509562019807,
+     "gamma_without_median": 0.5656263307873161,
+     "gamma_without_pooled": 0.489783003778812
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3132,
+     "area_share": 0.06615232975777573,
+     "energy_share": 0.11808165518363642,
+     "loss_half_share": 0.30938685430003704,
+     "loss_zero_share": 0.24282046784036854,
+     "gamma_within_median": 0.5035781031357346,
+     "gamma_within_pooled": 0.11559931666197636,
+     "gamma_without_median": 0.434884715041518,
+     "gamma_without_pooled": 0.1411206502001574
+    },
+    "front": {
+     "patches": 17779,
+     "area_share": 0.9338476702422244,
+     "energy_share": 0.8819183448163634,
+     "loss_half_share": 0.6906131456999631,
+     "loss_zero_share": 0.7571795321596314,
+     "gamma_within_median": 0.434884715041518,
+     "gamma_within_pooled": 0.1411206502001574,
+     "gamma_without_median": 0.5035781031357346,
+     "gamma_without_pooled": 0.11559931666197636
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.8138831155169417,
+   "composition": {
+    "material": {
+     "dielectric": 101,
+     "diffuse": 3,
+     "rough": 105
+    },
+    "albedo": {
+     "bright": 49,
+     "dark": 5,
+     "mid": 54,
+     "none": 101
+    },
+    "group": {
+     "floor": 53,
+     "glass": 101,
+     "interior": 1,
+     "other": 14,
+     "paint": 39,
+     "tyres": 1
+    },
+    "area": {
+     "regular": 151,
+     "sliver": 20,
+     "small": 38
+    },
+    "planarity": {
+     "curved": 2,
+     "planar": 207
+    },
+    "side": {
+     "back": 49,
+     "front": 160
+    }
+   }
+  }
+ },
+ "B4": {
+  "arm": "B4",
+  "items": 16,
+  "N": 20911,
+  "gamma_star_all_median": 0.0014782219063129278,
+  "gamma_star_all_pooled": 0.000696501359388503,
+  "partitions": {
+   "material": {
+    "dielectric": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.0789889820698964,
+     "loss_half_share": 0.15464388836885312,
+     "loss_zero_share": 0.1945797595280987,
+     "gamma_within_median": 0.0053351224554429744,
+     "gamma_within_pooled": 0.0014648780389961006,
+     "gamma_without_median": 0.0015643818996288004,
+     "gamma_without_pooled": 0.0005557301434973168
+    },
+    "diffuse": {
+     "patches": 5428,
+     "area_share": 0.1824818185246002,
+     "energy_share": 0.29899032684002674,
+     "loss_half_share": 0.013879631526768492,
+     "loss_zero_share": 0.10646616690828403,
+     "gamma_within_median": 0.009769185956830797,
+     "gamma_within_pooled": 0.002604405133413519,
+     "gamma_without_median": 0.0014445288965976126,
+     "gamma_without_pooled": 0.0006697068920550739
+    },
+    "emitter": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.0014782219063129275,
+     "gamma_without_pooled": 0.0006965013593885031
+    },
+    "glossy": {
+     "patches": 9438,
+     "area_share": 0.5782354722904129,
+     "energy_share": 0.5096212903821604,
+     "loss_half_share": 0.8295212348533496,
+     "loss_zero_share": 0.6144831712418736,
+     "gamma_within_median": 0.0012931015996641066,
+     "gamma_within_pooled": 0.0004629259873205562,
+     "gamma_without_median": 0.004325739932050992,
+     "gamma_without_pooled": 0.0018315507677230034
+    },
+    "rough": {
+     "patches": 3576,
+     "area_share": 0.06407128663297153,
+     "energy_share": 0.11239940070791647,
+     "loss_half_share": 0.0019552452510287793,
+     "loss_zero_share": 0.08447090232174352,
+     "gamma_within_median": 0.15095356823017575,
+     "gamma_within_pooled": 0.02514443034412303,
+     "gamma_without_median": 0.0013910255695026217,
+     "gamma_without_pooled": 0.0006480910646663755
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 13745,
+     "area_share": 0.75666471386223,
+     "energy_share": 0.8477462682841197,
+     "loss_half_share": 0.803486239534016,
+     "loss_zero_share": 0.7131626959291587,
+     "gamma_within_median": 0.0013907225277237402,
+     "gamma_within_pooled": 0.0005138727334873313,
+     "gamma_without_median": 0.004191539931144643,
+     "gamma_without_pooled": 0.0014422420341871909
+    },
+    "dark": {
+     "patches": 3285,
+     "area_share": 0.15844226683667345,
+     "energy_share": 0.009376761535520261,
+     "loss_half_share": 0.0006267533463247586,
+     "loss_zero_share": 0.020878610923145975,
+     "gamma_within_median": 0.0946704705799048,
+     "gamma_within_pooled": 0.01926533346803401,
+     "gamma_without_median": 0.001451346085729079,
+     "gamma_without_pooled": 0.0006847675699719907
+    },
+    "mid": {
+     "patches": 2852,
+     "area_share": 0.04483769895825358,
+     "energy_share": 0.06388798811046369,
+     "loss_half_share": 0.04124311875080615,
+     "loss_zero_share": 0.0713789336195964,
+     "gamma_within_median": 0.16400805197491322,
+     "gamma_within_pooled": 0.001084412062186264,
+     "gamma_without_median": 0.0015734626345511168,
+     "gamma_without_pooled": 0.0006798117322004846
+    },
+    "none": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.0789889820698964,
+     "loss_half_share": 0.15464388836885312,
+     "loss_zero_share": 0.1945797595280987,
+     "gamma_within_median": 0.0053351224554429744,
+     "gamma_within_pooled": 0.0014648780389961006,
+     "gamma_without_median": 0.0015643818996288004,
+     "gamma_without_pooled": 0.0005557301434973168
+    }
+   },
+   "group": {
+    "floor": {
+     "patches": 4608,
+     "area_share": 0.47094756909178137,
+     "energy_share": 0.11549859436680028,
+     "loss_half_share": 0.5009684192226936,
+     "loss_zero_share": 0.283001401440527,
+     "gamma_within_median": 0.0012284253129098846,
+     "gamma_within_pooled": 0.00024443483320658275,
+     "gamma_without_median": 0.0021680128406532865,
+     "gamma_without_pooled": 0.0011498838622103292
+    },
+    "glass": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.0789889820698964,
+     "loss_half_share": 0.15464388836885312,
+     "loss_zero_share": 0.1945797595280987,
+     "gamma_within_median": 0.0053351224554429744,
+     "gamma_within_pooled": 0.0014648780389961006,
+     "gamma_without_median": 0.0015643818996288004,
+     "gamma_without_pooled": 0.0005557301434973168
+    },
+    "interior": {
+     "patches": 3453,
+     "area_share": 0.15854137018519113,
+     "energy_share": 0.11824709979820963,
+     "loss_half_share": 0.01361130675110167,
+     "loss_zero_share": 0.05708242472526613,
+     "gamma_within_median": 0.00496990516492145,
+     "gamma_within_pooled": 0.0011973684873952362,
+     "gamma_without_median": 0.00147961636810705,
+     "gamma_without_pooled": 0.0006896026947496953
+    },
+    "light": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.0014782219063129275,
+     "gamma_without_pooled": 0.0006965013593885031
+    },
+    "other": {
+     "patches": 4221,
+     "area_share": 0.061109170784375846,
+     "energy_share": 0.1231786350002695,
+     "loss_half_share": 0.04332809417047513,
+     "loss_zero_share": 0.10579605806400884,
+     "gamma_within_median": 0.0381535902643138,
+     "gamma_within_pooled": 0.0014670693470886216,
+     "gamma_without_median": 0.0015500965694276547,
+     "gamma_without_pooled": 0.0006615930414411499
+    },
+    "paint": {
+     "patches": 2417,
+     "area_share": 0.07278772331395128,
+     "energy_share": 0.35438245395629064,
+     "loss_half_share": 0.2864147613432965,
+     "loss_zero_share": 0.27474595754540176,
+     "gamma_within_median": 0.005576549912820065,
+     "gamma_within_pooled": 0.0007847482526522579,
+     "gamma_without_median": 0.0015434636224624693,
+     "gamma_without_pooled": 0.0006610720798935609
+    },
+    "tyres": {
+     "patches": 3743,
+     "area_share": 0.06140274407268506,
+     "energy_share": 0.20970423480853354,
+     "loss_half_share": 0.001033530143579836,
+     "loss_zero_share": 0.08479439869669735,
+     "gamma_within_median": 0.12083829478008544,
+     "gamma_within_pooled": 0.04093296044745971,
+     "gamma_without_median": 0.0014031864211924922,
+     "gamma_without_pooled": 0.0006545505750326283
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 13216,
+     "area_share": 0.9762495416220279,
+     "energy_share": 0.5541999565803662,
+     "loss_half_share": 0.7153520826347395,
+     "loss_zero_share": 0.6851236454699149,
+     "gamma_within_median": 0.0015120311073873681,
+     "gamma_within_pooled": 0.0006500132340831058,
+     "gamma_without_median": 0.004285301855652204,
+     "gamma_without_pooled": 0.0008133186865264052
+    },
+    "sliver": {
+     "patches": 2604,
+     "area_share": 0.0009431331771960676,
+     "energy_share": 0.16309548701163853,
+     "loss_half_share": 0.11962328229257024,
+     "loss_zero_share": 0.11094574835761464,
+     "gamma_within_median": 0.021413157476772422,
+     "gamma_within_pooled": 0.0006978796489186707,
+     "gamma_without_median": 0.0016199014596471036,
+     "gamma_without_pooled": 0.0006963140623037559
+    },
+    "small": {
+     "patches": 5091,
+     "area_share": 0.022807325200775844,
+     "energy_share": 0.28270455640799524,
+     "loss_half_share": 0.16502463507269033,
+     "loss_zero_share": 0.2039306061724702,
+     "gamma_within_median": 0.006795045428826386,
+     "gamma_within_pooled": 0.0008969999106721788,
+     "gamma_without_median": 0.0015647908860058424,
+     "gamma_without_pooled": 0.00065687154307781
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 1517,
+     "area_share": 0.021546464251242653,
+     "energy_share": 0.0872125568884477,
+     "loss_half_share": 0.1267145266802718,
+     "loss_zero_share": 0.047735159018494386,
+     "gamma_within_median": 0.06353251849729526,
+     "gamma_within_pooled": 0.00019953742081307073,
+     "gamma_without_median": 0.0016071770072966715,
+     "gamma_without_pooled": 0.0007685817297048374
+    },
+    "planar": {
+     "patches": 19394,
+     "area_share": 0.9784535357487573,
+     "energy_share": 0.9127874431115522,
+     "loss_half_share": 0.8732854733197282,
+     "loss_zero_share": 0.9522648409815054,
+     "gamma_within_median": 0.0016071770072966715,
+     "gamma_within_pooled": 0.0007685817297048374,
+     "gamma_without_median": 0.06353251849729526,
+     "gamma_without_pooled": 0.00019953742081307073
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3132,
+     "area_share": 0.06615232975777573,
+     "energy_share": 0.07213773211162659,
+     "loss_half_share": 0.09847079928735482,
+     "loss_zero_share": 0.14063908733907948,
+     "gamma_within_median": 0.006324142838854788,
+     "gamma_within_pooled": 0.0013316376348303945,
+     "gamma_without_median": 0.00168578321424837,
+     "gamma_without_pooled": 0.0006270570214094266
+    },
+    "front": {
+     "patches": 17779,
+     "area_share": 0.9338476702422244,
+     "energy_share": 0.9278622678883733,
+     "loss_half_share": 0.9015292007126451,
+     "loss_zero_share": 0.8593609126609204,
+     "gamma_within_median": 0.00168578321424837,
+     "gamma_within_pooled": 0.0006270570214094266,
+     "gamma_without_median": 0.006324142838854788,
+     "gamma_without_pooled": 0.0013316376348303945
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.9739127034749133,
+   "composition": {
+    "material": {
+     "dielectric": 71,
+     "diffuse": 11,
+     "glossy": 124,
+     "rough": 3
+    },
+    "albedo": {
+     "bright": 133,
+     "dark": 1,
+     "mid": 4,
+     "none": 71
+    },
+    "group": {
+     "floor": 74,
+     "glass": 71,
+     "interior": 11,
+     "other": 7,
+     "paint": 45,
+     "tyres": 1
+    },
+    "area": {
+     "regular": 161,
+     "sliver": 18,
+     "small": 30
+    },
+    "planarity": {
+     "curved": 7,
+     "planar": 202
+    },
+    "side": {
+     "back": 38,
+     "front": 171
+    }
+   }
+  }
+ },
+ "B5": {
+  "arm": "B5",
+  "items": 16,
+  "N": 20911,
+  "gamma_star_all_median": 0.73607080729039,
+  "gamma_star_all_pooled": 0.6297795748536592,
+  "partitions": {
+   "material": {
+    "dielectric": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.07012212458262222,
+     "loss_half_share": 0.35246209681280233,
+     "loss_zero_share": 0.3757611127076571,
+     "gamma_within_median": 0.8316793133268079,
+     "gamma_within_pooled": 0.637769230885258,
+     "gamma_without_median": 0.6917366595435964,
+     "gamma_without_pooled": 0.6230352960458666
+    },
+    "diffuse": {
+     "patches": 18442,
+     "area_share": 0.8247885774479847,
+     "energy_share": 0.9298778754173777,
+     "loss_half_share": 0.6475379031871978,
+     "loss_zero_share": 0.624238887292343,
+     "gamma_within_median": 0.6917366595435964,
+     "gamma_within_pooled": 0.6230352960458666,
+     "gamma_without_median": 0.831679313326808,
+     "gamma_without_pooled": 0.6377692308852579
+    },
+    "emitter": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.73607080729039,
+     "gamma_without_pooled": 0.6297795748536592
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 18442,
+     "area_share": 0.8247885774479847,
+     "energy_share": 0.9298778754173777,
+     "loss_half_share": 0.6475379031871978,
+     "loss_zero_share": 0.624238887292343,
+     "gamma_within_median": 0.6917366595435964,
+     "gamma_within_pooled": 0.6230352960458666,
+     "gamma_without_median": 0.831679313326808,
+     "gamma_without_pooled": 0.6377692308852579
+    },
+    "dark": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.73607080729039,
+     "gamma_without_pooled": 0.6297795748536592
+    },
+    "none": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.07012212458262222,
+     "loss_half_share": 0.35246209681280233,
+     "loss_zero_share": 0.3757611127076571,
+     "gamma_within_median": 0.8316793133268079,
+     "gamma_within_pooled": 0.637769230885258,
+     "gamma_without_median": 0.6917366595435964,
+     "gamma_without_pooled": 0.6230352960458666
+    }
+   },
+   "group": {
+    "floor": {
+     "patches": 4608,
+     "area_share": 0.47094756909178137,
+     "energy_share": 0.07231608250274665,
+     "loss_half_share": 0.1491355091832723,
+     "loss_zero_share": 0.09783797740181266,
+     "gamma_within_median": 0.5949991458217173,
+     "gamma_within_pooled": 0.5014827800318258,
+     "gamma_without_median": 0.7554815244519865,
+     "gamma_without_pooled": 0.6418007696590211
+    },
+    "glass": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.07012212458262222,
+     "loss_half_share": 0.35246209681280233,
+     "loss_zero_share": 0.3757611127076571,
+     "gamma_within_median": 0.8316793133268079,
+     "gamma_within_pooled": 0.637769230885258,
+     "gamma_without_median": 0.6917366595435964,
+     "gamma_without_pooled": 0.6230352960458666
+    },
+    "interior": {
+     "patches": 3453,
+     "area_share": 0.15854137018519113,
+     "energy_share": 0.09840166920906743,
+     "loss_half_share": 0.11559529611022464,
+     "loss_zero_share": 0.08605909101670559,
+     "gamma_within_median": 0.566888352401819,
+     "gamma_within_pooled": 0.5253797236864707,
+     "gamma_without_median": 0.7506628602272745,
+     "gamma_without_pooled": 0.638214938850284
+    },
+    "light": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.73607080729039,
+     "gamma_without_pooled": 0.6297795748536592
+    },
+    "other": {
+     "patches": 4221,
+     "area_share": 0.061109170784375846,
+     "energy_share": 0.27253455792974246,
+     "loss_half_share": 0.21436472146068317,
+     "loss_zero_share": 0.19899841450088107,
+     "gamma_within_median": 0.6998464896392748,
+     "gamma_within_pooled": 0.6086226068579997,
+     "gamma_without_median": 0.7549285643141102,
+     "gamma_without_pooled": 0.6344705019977926
+    },
+    "paint": {
+     "patches": 2417,
+     "area_share": 0.07278772331395128,
+     "energy_share": 0.20179120808187886,
+     "loss_half_share": 0.07777949606703521,
+     "loss_zero_share": 0.0771878520176472,
+     "gamma_within_median": 0.7597294502745984,
+     "gamma_within_pooled": 0.6341595008175979,
+     "gamma_without_median": 0.7356871315045473,
+     "gamma_without_pooled": 0.6294297001525317
+    },
+    "tyres": {
+     "patches": 3743,
+     "area_share": 0.06140274407268506,
+     "energy_share": 0.2848343576939424,
+     "loss_half_share": 0.09066288036598247,
+     "loss_zero_share": 0.16415555235529639,
+     "gamma_within_median": 0.8229159014039843,
+     "gamma_within_pooled": 0.7773879592937109,
+     "gamma_without_median": 0.7265605227529404,
+     "gamma_without_pooled": 0.608426478785146
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 13216,
+     "area_share": 0.9762495416220279,
+     "energy_share": 0.49616323503287774,
+     "loss_half_share": 0.6201034483302679,
+     "loss_zero_share": 0.6016725999029561,
+     "gamma_within_median": 0.7405046766465582,
+     "gamma_within_pooled": 0.623306867118083,
+     "gamma_without_median": 0.7408699258941402,
+     "gamma_without_pooled": 0.6401589855783766
+    },
+    "sliver": {
+     "patches": 2604,
+     "area_share": 0.0009431331771960676,
+     "energy_share": 0.17018977711607605,
+     "loss_half_share": 0.13316532960552216,
+     "loss_zero_share": 0.13294468815702373,
+     "gamma_within_median": 0.7164695924556541,
+     "gamma_within_pooled": 0.6277837532126153,
+     "gamma_without_median": 0.7436548874652807,
+     "gamma_without_pooled": 0.6300801951607872
+    },
+    "small": {
+     "patches": 5091,
+     "area_share": 0.022807325200775844,
+     "energy_share": 0.3336469878510462,
+     "loss_half_share": 0.24673122206421017,
+     "loss_zero_share": 0.2653827119400202,
+     "gamma_within_median": 0.7508968707547219,
+     "gamma_within_pooled": 0.646557570435318,
+     "gamma_without_median": 0.7329844906733485,
+     "gamma_without_pooled": 0.6240916037434389
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 1517,
+     "area_share": 0.021546464251242653,
+     "energy_share": 0.1262761764727006,
+     "loss_half_share": 0.04783703354191069,
+     "loss_zero_share": 0.0762856882455742,
+     "gamma_within_median": 0.7937071741574235,
+     "gamma_within_pooled": 0.7557765832128243,
+     "gamma_without_median": 0.7334630537059635,
+     "gamma_without_pooled": 0.6218243697202037
+    },
+    "planar": {
+     "patches": 19394,
+     "area_share": 0.9784535357487573,
+     "energy_share": 0.8737238235272994,
+     "loss_half_share": 0.9521629664580895,
+     "loss_zero_share": 0.9237143117544256,
+     "gamma_within_median": 0.7334630537059635,
+     "gamma_within_pooled": 0.6218243697202037,
+     "gamma_without_median": 0.7937071741574235,
+     "gamma_without_pooled": 0.7557765832128243
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3132,
+     "area_share": 0.06615232975777573,
+     "energy_share": 0.1348375118695887,
+     "loss_half_share": 0.2777657267614166,
+     "loss_zero_share": 0.2997519105860869,
+     "gamma_within_median": 0.7783542197497351,
+     "gamma_within_pooled": 0.6430140174023872,
+     "gamma_without_median": 0.7288626088645853,
+     "gamma_without_pooled": 0.6236656491962964
+    },
+    "front": {
+     "patches": 17779,
+     "area_share": 0.9338476702422244,
+     "energy_share": 0.8651624881304112,
+     "loss_half_share": 0.7222342732385837,
+     "loss_zero_share": 0.700248089413913,
+     "gamma_within_median": 0.7288626088645853,
+     "gamma_within_pooled": 0.6236656491962964,
+     "gamma_without_median": 0.7783542197497351,
+     "gamma_without_pooled": 0.6430140174023872
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.3215031968944544,
+   "composition": {
+    "material": {
+     "dielectric": 141,
+     "diffuse": 68
+    },
+    "albedo": {
+     "bright": 68,
+     "none": 141
+    },
+    "group": {
+     "floor": 5,
+     "glass": 141,
+     "interior": 8,
+     "other": 32,
+     "paint": 16,
+     "tyres": 7
+    },
+    "area": {
+     "regular": 140,
+     "sliver": 29,
+     "small": 40
+    },
+    "planarity": {
+     "curved": 4,
+     "planar": 205
+    },
+    "side": {
+     "back": 77,
+     "front": 132
+    }
+   }
+  }
+ },
+ "B6": {
+  "arm": "B6",
+  "items": 16,
+  "N": 19882,
+  "gamma_star_all_median": 0.0013434891637116842,
+  "gamma_star_all_pooled": 0.0002811097074314348,
+  "partitions": {
+   "material": {
+    "diffuse": {
+     "patches": 5428,
+     "area_share": 0.19009618199016776,
+     "energy_share": 0.0850047179955745,
+     "loss_half_share": 7.955926743313147e-05,
+     "loss_zero_share": 0.018005309967724897,
+     "gamma_within_median": 0.05366951499211767,
+     "gamma_within_pooled": 0.030884227435057338,
+     "gamma_without_median": 0.001331525393701794,
+     "gamma_without_pooled": 0.00027874148313686026
+    },
+    "emitter": {
+     "patches": 1440,
+     "area_share": 0.14079571987152747,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.0013434891637116842,
+     "gamma_without_pooled": 0.00028110970743143476
+    },
+    "glossy": {
+     "patches": 9438,
+     "area_share": 0.6023633283710985,
+     "energy_share": 0.7794143045271856,
+     "loss_half_share": 0.9980240379130946,
+     "loss_zero_share": 0.8617984976390093,
+     "gamma_within_median": 0.0012135300210172418,
+     "gamma_within_pooled": 0.00025186154629711625,
+     "gamma_without_median": 0.0867237575967678,
+     "gamma_without_pooled": 0.015003107549429451
+    },
+    "rough": {
+     "patches": 3576,
+     "area_share": 0.06674476976720627,
+     "energy_share": 0.13558097747723977,
+     "loss_half_share": 0.0018964028194723489,
+     "loss_zero_share": 0.12019619239326594,
+     "gamma_within_median": 0.1235664253117667,
+     "gamma_within_pooled": 0.014358161831071694,
+     "gamma_without_median": 0.0012255081154988188,
+     "gamma_without_pooled": 0.00025423637548753865
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 3885,
+     "area_share": 0.10675405411446809,
+     "energy_share": 0.8059336098565759,
+     "loss_half_share": 0.5211233280399737,
+     "loss_zero_share": 0.40797276945079913,
+     "gamma_within_median": 0.0019139158541822319,
+     "gamma_within_pooled": 0.00026027734470234176,
+     "gamma_without_median": 0.0017157062288423882,
+     "gamma_without_pooled": 0.0003037737194597084
+    },
+    "dark": {
+     "patches": 8537,
+     "area_share": 0.3559386624759847,
+     "energy_share": 0.014575382030299459,
+     "loss_half_share": 0.0003205255474021514,
+     "loss_zero_share": 0.03956626207439904,
+     "gamma_within_median": 0.04994256578373743,
+     "gamma_within_pooled": 0.026337768579390016,
+     "gamma_without_median": 0.0013073344340972667,
+     "gamma_without_pooled": 0.0002727112239477456
+    },
+    "mid": {
+     "patches": 7460,
+     "area_share": 0.537307283409547,
+     "energy_share": 0.17949100811312468,
+     "loss_half_share": 0.4785561464126242,
+     "loss_zero_share": 0.5524609684748019,
+     "gamma_within_median": 0.0016119964104733067,
+     "gamma_within_pooled": 0.0002862474369739172,
+     "gamma_without_median": 0.001992162537941258,
+     "gamma_without_pooled": 0.000276393290110949
+    }
+   },
+   "group": {
+    "floor": {
+     "patches": 4608,
+     "area_share": 0.4905986553933292,
+     "energy_share": 0.08867716455215592,
+     "loss_half_share": 0.46744980700907646,
+     "loss_zero_share": 0.45382981272668577,
+     "gamma_within_median": 0.001306777659645118,
+     "gamma_within_pooled": 0.0002414963580340288,
+     "gamma_without_median": 0.0022838789134654123,
+     "gamma_without_pooled": 0.0003158884022921147
+    },
+    "interior": {
+     "patches": 3453,
+     "area_share": 0.16515677782787855,
+     "energy_share": 0.0031265261670997187,
+     "loss_half_share": 4.3159880134629075e-05,
+     "loss_zero_share": 0.005603390981954656,
+     "gamma_within_median": 0.06420113717183014,
+     "gamma_within_pooled": 0.011820436233964603,
+     "gamma_without_median": 0.0013406935212963264,
+     "gamma_without_pooled": 0.0002806255307368292
+    },
+    "light": {
+     "patches": 1440,
+     "area_share": 0.14079571987152747,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.0013434891637116842,
+     "gamma_without_pooled": 0.00028110970743143476
+    },
+    "other": {
+     "patches": 4221,
+     "area_share": 0.06365905460948115,
+     "energy_share": 0.41987572635730463,
+     "loss_half_share": 0.0130329654025342,
+     "loss_zero_share": 0.15796684912925618,
+     "gamma_within_median": 0.06012137358293178,
+     "gamma_within_pooled": 0.0028420779415536017,
+     "gamma_without_median": 0.00119425974633815,
+     "gamma_without_pooled": 0.00024725592819880226
+    },
+    "paint": {
+     "patches": 2417,
+     "area_share": 0.07582491455647977,
+     "energy_share": 0.4417636053028528,
+     "loss_half_share": 0.519337449229696,
+     "loss_zero_share": 0.3198903819788865,
+     "gamma_within_median": 0.0015997211116118627,
+     "gamma_within_pooled": 0.0002242194781443014,
+     "gamma_without_median": 0.0017624724345907975,
+     "gamma_without_pooled": 0.00034255948550770824
+    },
+    "tyres": {
+     "patches": 3743,
+     "area_share": 0.06396487774130377,
+     "energy_share": 0.04655697762058702,
+     "loss_half_share": 0.00013661847855876225,
+     "loss_zero_share": 0.06270956518321699,
+     "gamma_within_median": 0.3048524239364525,
+     "gamma_within_pooled": 0.10059777651079821,
+     "gamma_without_median": 0.0012736436100960523,
+     "gamma_without_pooled": 0.0002669434195765534
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 12560,
+     "area_share": 0.9762114808030766,
+     "energy_share": 0.45105462388464745,
+     "loss_half_share": 0.8852621603457919,
+     "loss_zero_share": 0.7139470588383962,
+     "gamma_within_median": 0.0012165786260092872,
+     "gamma_within_pooled": 0.00022066674361417726,
+     "gamma_without_median": 0.004235181636879295,
+     "gamma_without_pooled": 0.0007479945138028462
+    },
+    "sliver": {
+     "patches": 2432,
+     "area_share": 0.0009341820019161569,
+     "energy_share": 0.2301996829420617,
+     "loss_half_share": 0.0871484059879713,
+     "loss_zero_share": 0.10228126250551821,
+     "gamma_within_median": 0.013651995571669701,
+     "gamma_within_pooled": 0.00036990316166713095,
+     "gamma_without_median": 0.00127675263801497,
+     "gamma_without_pooled": 0.000272633819721595
+    },
+    "small": {
+     "patches": 4890,
+     "area_share": 0.022854337195007162,
+     "energy_share": 0.31874569317329093,
+     "loss_half_share": 0.027589433666236833,
+     "loss_zero_share": 0.18377167865608562,
+     "gamma_within_median": 0.004034357972497748,
+     "gamma_within_pooled": 0.001946784669387064,
+     "gamma_without_median": 0.001301003947714316,
+     "gamma_without_pooled": 0.00023403844882290945
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 1515,
+     "area_share": 0.0224036035000684,
+     "energy_share": 0.10528034227786134,
+     "loss_half_share": 0.0124132231489438,
+     "loss_zero_share": 0.05188684335805742,
+     "gamma_within_median": 0.0460988470379463,
+     "gamma_within_pooled": 0.0009108608260334096,
+     "gamma_without_median": 0.0012930452212018334,
+     "gamma_without_pooled": 0.00027319228358881206
+    },
+    "planar": {
+     "patches": 18367,
+     "area_share": 0.9775963964999316,
+     "energy_share": 0.8947196577221387,
+     "loss_half_share": 0.9875867768510562,
+     "loss_zero_share": 0.9481131566419426,
+     "gamma_within_median": 0.0012930452212018334,
+     "gamma_within_pooled": 0.00027319228358881206,
+     "gamma_without_median": 0.0460988470379463,
+     "gamma_without_pooled": 0.0009108608260334096
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 2647,
+     "area_share": 0.04888852566271685,
+     "energy_share": 0.08749231712114584,
+     "loss_half_share": 0.000344777822282535,
+     "loss_zero_share": 0.08689044963550523,
+     "gamma_within_median": 0.1306579785349918,
+     "gamma_within_pooled": 0.05790121422151217,
+     "gamma_without_median": 0.0012559169832689848,
+     "gamma_without_pooled": 0.0002608003704354922
+    },
+    "front": {
+     "patches": 17235,
+     "area_share": 0.9511114743372832,
+     "energy_share": 0.9125076828788542,
+     "loss_half_share": 0.9996552221777176,
+     "loss_zero_share": 0.9131095503644948,
+     "gamma_within_median": 0.0012559169832689848,
+     "gamma_within_pooled": 0.0002608003704354922,
+     "gamma_without_median": 0.1306579785349918,
+     "gamma_without_pooled": 0.05790121422151217
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.9901581091017463,
+   "composition": {
+    "material": {
+     "glossy": 195,
+     "rough": 3
+    },
+    "albedo": {
+     "bright": 79,
+     "dark": 1,
+     "mid": 118
+    },
+    "group": {
+     "floor": 116,
+     "other": 4,
+     "paint": 77,
+     "tyres": 1
+    },
+    "area": {
+     "regular": 159,
+     "sliver": 12,
+     "small": 27
+    },
+    "planarity": {
+     "curved": 4,
+     "planar": 194
+    },
+    "side": {
+     "back": 1,
+     "front": 197
+    }
+   }
+  }
+ },
+ "B7": {
+  "arm": "B7",
+  "items": 16,
+  "N": 20911,
+  "gamma_star_all_median": 0.0007174145097735582,
+  "gamma_star_all_pooled": 0.0004399311796099872,
+  "partitions": {
+   "material": {
+    "dielectric": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.11363569963712772,
+     "loss_half_share": 0.4812369125786332,
+     "loss_zero_share": 0.17406205950424664,
+     "gamma_within_median": 0.0030669544445076245,
+     "gamma_within_pooled": 0.00024458421071659386,
+     "gamma_without_median": 0.0011251147920312494,
+     "gamma_without_pooled": 0.0006212295573361319
+    },
+    "diffuse": {
+     "patches": 5428,
+     "area_share": 0.1824818185246002,
+     "energy_share": 0.020516549289542354,
+     "loss_half_share": 0.0001967345689578635,
+     "loss_zero_share": 0.014301607083134351,
+     "gamma_within_median": 0.027158973840896744,
+     "gamma_within_pooled": 0.011823872459967034,
+     "gamma_without_median": 0.0007140838670751089,
+     "gamma_without_pooled": 0.00043772095457163626
+    },
+    "emitter": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.0007174145097735582,
+     "gamma_without_pooled": 0.0004399311796099872
+    },
+    "glossy": {
+     "patches": 9438,
+     "area_share": 0.5782354722904129,
+     "energy_share": 0.6993537426004302,
+     "loss_half_share": 0.5156433597601764,
+     "loss_zero_share": 0.7188730310633601,
+     "gamma_within_median": 0.0010261993796139,
+     "gamma_within_pooled": 0.0005679474735360047,
+     "gamma_without_median": 0.0033949970302875783,
+     "gamma_without_pooled": 0.00030371024086684356
+    },
+    "rough": {
+     "patches": 3576,
+     "area_share": 0.06407128663297153,
+     "energy_share": 0.1664940084728996,
+     "loss_half_share": 0.0029229930922327917,
+     "loss_zero_share": 0.09276330234925895,
+     "gamma_within_median": 0.06450444549888873,
+     "gamma_within_pooled": 0.009252803344182112,
+     "gamma_without_median": 0.0006893373551889869,
+     "gamma_without_pooled": 0.00041403035963103244
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 3885,
+     "area_share": 0.10247798627901587,
+     "energy_share": 0.6570706312963744,
+     "loss_half_share": 0.3019812501795739,
+     "loss_zero_share": 0.2946292022013228,
+     "gamma_within_median": 0.0026568008749140865,
+     "gamma_within_pooled": 0.0004217792480652101,
+     "gamma_without_median": 0.0013218279224304318,
+     "gamma_without_pooled": 0.0004477759485162511
+    },
+    "dark": {
+     "patches": 8537,
+     "area_share": 0.3416814253281061,
+     "energy_share": 0.01876139512427201,
+     "loss_half_share": 0.0016994424735909193,
+     "loss_zero_share": 0.03562942689082985,
+     "gamma_within_median": 0.019732971500370323,
+     "gamma_within_pooled": 0.005906157327412754,
+     "gamma_without_median": 0.0007062079432609465,
+     "gamma_without_pooled": 0.00043061125002478144
+    },
+    "mid": {
+     "patches": 7460,
+     "area_share": 0.5157852680500349,
+     "energy_share": 0.21053227394222587,
+     "loss_half_share": 0.21508239476820215,
+     "loss_zero_share": 0.49567931140360066,
+     "gamma_within_median": 0.0011978942909722282,
+     "gamma_within_pooled": 0.0008591184576393686,
+     "gamma_without_median": 0.0009412462847731412,
+     "gamma_without_pooled": 0.00032499444885782607
+    },
+    "none": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.11363569963712772,
+     "loss_half_share": 0.4812369125786332,
+     "loss_zero_share": 0.17406205950424664,
+     "gamma_within_median": 0.0030669544445076245,
+     "gamma_within_pooled": 0.00024458421071659386,
+     "gamma_without_median": 0.0011251147920312494,
+     "gamma_without_pooled": 0.0006212295573361319
+    }
+   },
+   "group": {
+    "floor": {
+     "patches": 4608,
+     "area_share": 0.47094756909178137,
+     "energy_share": 0.11692788881942676,
+     "loss_half_share": 0.2104148450905116,
+     "loss_zero_share": 0.41778492866613126,
+     "gamma_within_median": 0.0010401680936255524,
+     "gamma_within_pooled": 0.0007604084972421515,
+     "gamma_without_median": 0.0010230613128281404,
+     "gamma_without_pooled": 0.000354479530804706
+    },
+    "glass": {
+     "patches": 1029,
+     "area_share": 0.040055320342843086,
+     "energy_share": 0.11363569963712772,
+     "loss_half_share": 0.4812369125786332,
+     "loss_zero_share": 0.17406205950424664,
+     "gamma_within_median": 0.0030669544445076245,
+     "gamma_within_pooled": 0.00024458421071659386,
+     "gamma_without_median": 0.0011251147920312494,
+     "gamma_without_pooled": 0.0006212295573361319
+    },
+    "interior": {
+     "patches": 3453,
+     "area_share": 0.15854137018519113,
+     "energy_share": 0.0035284504181750916,
+     "loss_half_share": 5.275976818731315e-05,
+     "loss_zero_share": 0.004729569775041187,
+     "gamma_within_median": 0.06291527643313183,
+     "gamma_within_pooled": 0.009162153104730543,
+     "gamma_without_median": 0.0007167558003873838,
+     "gamma_without_pooled": 0.00043948371491071034
+    },
+    "light": {
+     "patches": 1440,
+     "area_share": 0.13515610220917226,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.0007174145097735582,
+     "gamma_without_pooled": 0.0004399311796099872
+    },
+    "other": {
+     "patches": 4221,
+     "area_share": 0.061109170784375846,
+     "energy_share": 0.17187468311951404,
+     "loss_half_share": 0.017739800957638673,
+     "loss_zero_share": 0.11171085263504742,
+     "gamma_within_median": 0.015424120665148734,
+     "gamma_within_pooled": 0.002050357053095436,
+     "gamma_without_median": 0.0006917507781464108,
+     "gamma_without_pooled": 0.00041082256862116505
+    },
+    "paint": {
+     "patches": 2417,
+     "area_share": 0.07278772331395128,
+     "energy_share": 0.53007672320889,
+     "loss_half_share": 0.2903988446094365,
+     "loss_zero_share": 0.24058312201303386,
+     "gamma_within_median": 0.00228398100077931,
+     "gamma_within_pooled": 0.00038031790763390057,
+     "gamma_without_median": 0.0013613886960400785,
+     "gamma_without_pooled": 0.0004643008222421784
+    },
+    "tyres": {
+     "patches": 3743,
+     "area_share": 0.06140274407268506,
+     "energy_share": 0.06395655479686642,
+     "loss_half_share": 0.00015683699559289446,
+     "loss_zero_share": 0.05112946740649967,
+     "gamma_within_median": 0.21371319611412604,
+     "gamma_within_pooled": 0.09226977423452323,
+     "gamma_without_median": 0.0006949158526612098,
+     "gamma_without_pooled": 0.0004251028103792642
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 13216,
+     "area_share": 0.9762495416220279,
+     "energy_share": 0.5239167262744491,
+     "loss_half_share": 0.8915342951761109,
+     "loss_zero_share": 0.739054224712041,
+     "gamma_within_median": 0.0007140790724112544,
+     "gamma_within_pooled": 0.00037176626972799985,
+     "gamma_without_median": 0.004510601842137553,
+     "gamma_without_pooled": 0.001001534057875062
+    },
+    "sliver": {
+     "patches": 2604,
+     "area_share": 0.0009431331771960676,
+     "energy_share": 0.19711622839012102,
+     "loss_half_share": 0.034922736211198964,
+     "loss_zero_share": 0.08924132306168696,
+     "gamma_within_median": 0.0032588886119961197,
+     "gamma_within_pooled": 0.0011561144524161431,
+     "gamma_without_median": 0.0006761893286648836,
+     "gamma_without_pooled": 0.0004142133295198476
+    },
+    "small": {
+     "patches": 5091,
+     "area_share": 0.022807325200775844,
+     "energy_share": 0.27896704533542993,
+     "loss_half_share": 0.07354296861269023,
+     "loss_zero_share": 0.171704452226272,
+     "gamma_within_median": 0.008104906801444019,
+     "gamma_within_pooled": 0.0009287020318434565,
+     "gamma_without_median": 0.0006560204757416831,
+     "gamma_without_pooled": 0.0004011148094146132
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 1517,
+     "area_share": 0.021546464251242653,
+     "energy_share": 0.07644772999544752,
+     "loss_half_share": 0.005456309507748638,
+     "loss_zero_share": 0.036931597987735126,
+     "gamma_within_median": 0.02496633257453206,
+     "gamma_within_pooled": 0.0018976240578622305,
+     "gamma_without_median": 0.0007074501244477744,
+     "gamma_without_pooled": 0.0004319308354682109
+    },
+    "planar": {
+     "patches": 19394,
+     "area_share": 0.9784535357487573,
+     "energy_share": 0.9235522700045525,
+     "loss_half_share": 0.9945436904922514,
+     "loss_zero_share": 0.963068402012265,
+     "gamma_within_median": 0.0007074501244477744,
+     "gamma_within_pooled": 0.0004319308354682109,
+     "gamma_without_median": 0.02496633257453206,
+     "gamma_without_pooled": 0.0018976240578622305
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3132,
+     "area_share": 0.06615232975777573,
+     "energy_share": 0.09937332537674443,
+     "loss_half_share": 0.31091297555226477,
+     "loss_zero_share": 0.1374031746300242,
+     "gamma_within_median": 0.005277187831972657,
+     "gamma_within_pooled": 0.00020623839713280798,
+     "gamma_without_median": 0.0008661052494183198,
+     "gamma_without_pooled": 0.0005453898588816949
+    },
+    "front": {
+     "patches": 17779,
+     "area_share": 0.9338476702422244,
+     "energy_share": 0.9006266746232556,
+     "loss_half_share": 0.6890870244477353,
+     "loss_zero_share": 0.8625968253699758,
+     "gamma_within_median": 0.0008661052494183198,
+     "gamma_within_pooled": 0.0005453898588816949,
+     "gamma_without_median": 0.005277187831972657,
+     "gamma_without_pooled": 0.00020623839713280798
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.9721657175584063,
+   "composition": {
+    "material": {
+     "dielectric": 43,
+     "glossy": 164,
+     "rough": 2
+    },
+    "albedo": {
+     "bright": 65,
+     "dark": 2,
+     "mid": 99,
+     "none": 43
+    },
+    "group": {
+     "floor": 96,
+     "glass": 43,
+     "other": 12,
+     "paint": 58
+    },
+    "area": {
+     "regular": 173,
+     "sliver": 16,
+     "small": 20
+    },
+    "planarity": {
+     "curved": 4,
+     "planar": 205
+    },
+    "side": {
+     "back": 24,
+     "front": 185
+    }
+   }
+  }
+ },
+ "L0": {
+  "arm": "L0",
+  "items": 16,
+  "N": 8051,
+  "gamma_star_all_median": 0.946904360956609,
+  "gamma_star_all_pooled": 0.9427024341876505,
+  "partitions": {
+   "material": {
+    "diffuse": {
+     "patches": 4018,
+     "area_share": 0.5974439526216501,
+     "energy_share": 0.5812748812581124,
+     "loss_half_share": 0.49205658334742636,
+     "loss_zero_share": 0.5344826108674153,
+     "gamma_within_median": 0.9518095240930717,
+     "gamma_within_pooled": 0.9466055061432651,
+     "gamma_without_median": 0.941401025049426,
+     "gamma_without_pooled": 0.9384165860311431
+    },
+    "emitter": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.946904360956609,
+     "gamma_without_pooled": 0.9427024341876503
+    },
+    "rough": {
+     "patches": 4009,
+     "area_share": 0.4015554153713007,
+     "energy_share": 0.4187251187418876,
+     "loss_half_share": 0.5079434166525736,
+     "loss_zero_share": 0.4655173891325847,
+     "gamma_within_median": 0.941401025049426,
+     "gamma_within_pooled": 0.9384165860311431,
+     "gamma_without_median": 0.9518095240930717,
+     "gamma_without_pooled": 0.9466055061432649
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 7417,
+     "area_share": 0.9756619068690768,
+     "energy_share": 0.9865663176728094,
+     "loss_half_share": 0.9792068771288887,
+     "loss_zero_share": 0.9803256122558591,
+     "gamma_within_median": 0.9468962140257488,
+     "gamma_within_pooled": 0.9427435370768115,
+     "gamma_without_median": 0.9458064955837564,
+     "gamma_without_pooled": 0.940659849879597
+    },
+    "dark": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.946904360956609,
+     "gamma_without_pooled": 0.9427024341876503
+    },
+    "mid": {
+     "patches": 610,
+     "area_share": 0.023337461123873998,
+     "energy_share": 0.01343368232719055,
+     "loss_half_share": 0.020793122871111253,
+     "loss_zero_share": 0.01967438774414093,
+     "gamma_within_median": 0.9458064955837564,
+     "gamma_within_pooled": 0.940659849879597,
+     "gamma_without_median": 0.9468962140257486,
+     "gamma_without_pooled": 0.9427435370768114
+    }
+   },
+   "group": {
+    "": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.946904360956609,
+     "gamma_without_pooled": 0.9427024341876503
+    },
+    "Cushions": {
+     "patches": 296,
+     "area_share": 0.007626323698302285,
+     "energy_share": 0.026050170037200077,
+     "loss_half_share": 0.04797759687216043,
+     "loss_zero_share": 0.035731592542579516,
+     "gamma_within_median": 0.9277187877676742,
+     "gamma_within_pooled": 0.9244907614884597,
+     "gamma_without_median": 0.9476414625172955,
+     "gamma_without_pooled": 0.9433838283058531
+    },
+    "Floor": {
+     "patches": 1458,
+     "area_share": 0.24931776173243494,
+     "energy_share": 0.08702071751907868,
+     "loss_half_share": 0.10043012549825735,
+     "loss_zero_share": 0.11703911416498541,
+     "gamma_within_median": 0.953265381165762,
+     "gamma_within_pooled": 0.949051870394151,
+     "gamma_without_median": 0.9460870223126204,
+     "gamma_without_pooled": 0.9419020924749294
+    },
+    "Fruits": {
+     "patches": 56,
+     "area_share": 7.204847105806354e-05,
+     "energy_share": 0.005011476431827393,
+     "loss_half_share": 0.0032815587629919925,
+     "loss_zero_share": 0.005206015010305634,
+     "gamma_within_median": 0.9685527953730779,
+     "gamma_within_pooled": 0.9647287875262873,
+     "gamma_without_median": 0.9467746855773815,
+     "gamma_without_pooled": 0.9425856619882035
+    },
+    "Legs": {
+     "patches": 160,
+     "area_share": 0.0006964120579067575,
+     "energy_share": 0.00041423545486608565,
+     "loss_half_share": 0.0017728173364638345,
+     "loss_zero_share": 0.0005729456393191637,
+     "gamma_within_median": 0.8445610040160896,
+     "gamma_within_pooled": 0.8330826372681948,
+     "gamma_without_median": 0.9469581721519829,
+     "gamma_without_pooled": 0.9427665206421116
+    },
+    "Picture": {
+     "patches": 104,
+     "area_share": 0.007785937336866795,
+     "energy_share": 0.018984086822535613,
+     "loss_half_share": 0.023096469441841745,
+     "loss_zero_share": 0.01728792944089747,
+     "gamma_within_median": 0.9330810309182862,
+     "gamma_within_pooled": 0.9253199803579844,
+     "gamma_without_median": 0.9471324432827677,
+     "gamma_without_pooled": 0.9430183575928948
+    },
+    "Rug": {
+     "patches": 140,
+     "area_share": 0.01803233219402529,
+     "energy_share": 0.0025552869496638557,
+     "loss_half_share": 0.0022234998039260528,
+     "loss_zero_share": 0.0038634761915442325,
+     "gamma_within_median": 0.968768439219869,
+     "gamma_within_pooled": 0.9666876712688125,
+     "gamma_without_median": 0.9468261496636314,
+     "gamma_without_pooled": 0.9426116938746323
+    },
+    "Sofa": {
+     "patches": 671,
+     "area_share": 0.06279549243252158,
+     "energy_share": 0.10096572422621579,
+     "loss_half_share": 0.10979340780698235,
+     "loss_zero_share": 0.09570155561390296,
+     "gamma_within_median": 0.9372284766261736,
+     "gamma_within_pooled": 0.9352343869229938,
+     "gamma_without_median": 0.9480141386782033,
+     "gamma_without_pooled": 0.9435192484582324
+    },
+    "Twigs": {
+     "patches": 182,
+     "area_share": 0.0009712282619472341,
+     "energy_share": 0.0033398504249842237,
+     "loss_half_share": 0.003871140007683981,
+     "loss_zero_share": 0.005321348679904975,
+     "gamma_within_median": 0.964743634782049,
+     "gamma_within_pooled": 0.9593694962239979,
+     "gamma_without_median": 0.9467945669630554,
+     "gamma_without_pooled": 0.9426135893582843
+    },
+    "Vase": {
+     "patches": 72,
+     "area_share": 0.003565440138936654,
+     "energy_share": 0.002112833065848991,
+     "loss_half_share": 0.009644106960045395,
+     "loss_zero_share": 0.004710602223066926,
+     "gamma_within_median": 0.8866315630553075,
+     "gamma_within_pooled": 0.8861732618005921,
+     "gamma_without_median": 0.9471597894470822,
+     "gamma_without_pooled": 0.9429749128222686
+    },
+    "Walls": {
+     "patches": 3240,
+     "area_share": 0.5629560826594504,
+     "energy_share": 0.5253340105919012,
+     "loss_half_share": 0.4116063184588221,
+     "loss_zero_share": 0.4670722490021836,
+     "gamma_within_median": 0.9538530475147806,
+     "gamma_within_pooled": 0.9486678666635229,
+     "gamma_without_median": 0.9409233134618984,
+     "gamma_without_pooled": 0.9377198970027666
+    },
+    "WhitePaint": {
+     "patches": 1648,
+     "area_share": 0.08518030900950073,
+     "energy_share": 0.22821160847587807,
+     "loss_half_share": 0.28630295905082476,
+     "loss_zero_share": 0.24749317149131028,
+     "gamma_within_median": 0.9390931759517515,
+     "gamma_within_pooled": 0.9362509648565372,
+     "gamma_without_median": 0.9496013665933145,
+     "gamma_without_pooled": 0.9449776167057711
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 6364,
+     "area_share": 0.9895975807710244,
+     "energy_share": 0.8392020581616252,
+     "loss_half_share": 0.7908249532638412,
+     "loss_zero_share": 0.8120245148188393,
+     "gamma_within_median": 0.9483562695257447,
+     "gamma_within_pooled": 0.9439178705887498,
+     "gamma_without_median": 0.9407824750299296,
+     "gamma_without_pooled": 0.9376703170470763
+    },
+    "sliver": {
+     "patches": 697,
+     "area_share": 0.00033529979205801515,
+     "energy_share": 0.04277506806318274,
+     "loss_half_share": 0.06636993614688386,
+     "loss_zero_share": 0.06665677683508082,
+     "gamma_within_median": 0.9463515854775107,
+     "gamma_within_pooled": 0.9447294504392469,
+     "gamma_without_median": 0.9469490072626745,
+     "gamma_without_pooled": 0.9425498909908895
+    },
+    "small": {
+     "patches": 990,
+     "area_share": 0.010067119436917606,
+     "energy_share": 0.11802287377519209,
+     "loss_half_share": 0.142805110589275,
+     "loss_zero_share": 0.12131870834607986,
+     "gamma_within_median": 0.9377460905850559,
+     "gamma_within_pooled": 0.9337038461273713,
+     "gamma_without_median": 0.9481951648610545,
+     "gamma_without_pooled": 0.9439827531442353
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 273,
+     "area_share": 0.006218279944937892,
+     "energy_share": 0.016195079314701797,
+     "loss_half_share": 0.027251258926394087,
+     "loss_zero_share": 0.023242480234884313,
+     "gamma_within_median": 0.9385891375385387,
+     "gamma_within_pooled": 0.9353953283902544,
+     "gamma_without_median": 0.947098331646171,
+     "gamma_without_pooled": 0.9428822229751875
+    },
+    "planar": {
+     "patches": 7778,
+     "area_share": 0.993781720055062,
+     "energy_share": 0.9838049206852981,
+     "loss_half_share": 0.9727487410736059,
+     "loss_zero_share": 0.9767575197651158,
+     "gamma_within_median": 0.947098331646171,
+     "gamma_within_pooled": 0.9428822229751875,
+     "gamma_without_median": 0.9385891375385387,
+     "gamma_without_pooled": 0.9353953283902544
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3742,
+     "area_share": 0.47767108310333023,
+     "energy_share": 0.6682507139481871,
+     "loss_half_share": 0.6971918861777548,
+     "loss_zero_share": 0.6779259263912815,
+     "gamma_within_median": 0.9457267683689196,
+     "gamma_within_pooled": 0.9407415415974255,
+     "gamma_without_median": 0.9492907514748297,
+     "gamma_without_pooled": 0.94667671789657
+    },
+    "front": {
+     "patches": 4309,
+     "area_share": 0.5223289168966698,
+     "energy_share": 0.3317492860518129,
+     "loss_half_share": 0.30280811382224526,
+     "loss_zero_share": 0.32207407360871865,
+     "gamma_within_median": 0.9492907514748297,
+     "gamma_within_pooled": 0.94667671789657,
+     "gamma_without_median": 0.9457267683689196,
+     "gamma_without_pooled": 0.9407415415974255
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.0412381229221025,
+   "composition": {
+    "material": {
+     "diffuse": 21,
+     "rough": 59
+    },
+    "albedo": {
+     "bright": 80
+    },
+    "group": {
+     "Sofa": 7,
+     "Walls": 21,
+     "WhitePaint": 52
+    },
+    "area": {
+     "regular": 34,
+     "sliver": 14,
+     "small": 32
+    },
+    "planarity": {
+     "curved": 3,
+     "planar": 77
+    },
+    "side": {
+     "back": 65,
+     "front": 15
+    }
+   }
+  }
+ },
+ "L1": {
+  "arm": "L1",
+  "items": 16,
+  "N": 8051,
+  "gamma_star_all_median": 0.797214401658966,
+  "gamma_star_all_pooled": 0.7628886312876092,
+  "partitions": {
+   "material": {
+    "diffuse": {
+     "patches": 4018,
+     "area_share": 0.5974439526216501,
+     "energy_share": 0.19775162037032296,
+     "loss_half_share": 0.18908378556442335,
+     "loss_zero_share": 0.2844643841551434,
+     "gamma_within_median": 0.86659609828226,
+     "gamma_within_pooled": 0.853831153673467,
+     "gamma_without_median": 0.7758565563364015,
+     "gamma_without_pooled": 0.7311030708872348
+    },
+    "emitter": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.797214401658966,
+     "gamma_without_pooled": 0.7628886312876092
+    },
+    "rough": {
+     "patches": 4009,
+     "area_share": 0.4015554153713007,
+     "energy_share": 0.8022483796296769,
+     "loss_half_share": 0.8109162144355767,
+     "loss_zero_share": 0.7155356158448568,
+     "gamma_within_median": 0.7758565563364015,
+     "gamma_within_pooled": 0.7311030708872348,
+     "gamma_without_median": 0.8665960982822599,
+     "gamma_without_pooled": 0.853831153673467
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 2719,
+     "area_share": 0.1633880624771914,
+     "energy_share": 0.8681522196850505,
+     "loss_half_share": 0.7928279623621136,
+     "loss_zero_share": 0.6730722303037315,
+     "gamma_within_median": 0.774644344012454,
+     "gamma_within_pooled": 0.7182908636916023,
+     "gamma_without_median": 0.8704277594996127,
+     "gamma_without_pooled": 0.8643260977031343
+    },
+    "dark": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.797214401658966,
+     "gamma_without_pooled": 0.7628886312876092
+    },
+    "mid": {
+     "patches": 5308,
+     "area_share": 0.8356113055157592,
+     "energy_share": 0.13184778031494937,
+     "loss_half_share": 0.20717203763788644,
+     "loss_zero_share": 0.32692776969626863,
+     "gamma_within_median": 0.8704277594996128,
+     "gamma_within_pooled": 0.8643260977031344,
+     "gamma_without_median": 0.774644344012454,
+     "gamma_without_pooled": 0.7182908636916023
+    }
+   },
+   "group": {
+    "": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.797214401658966,
+     "gamma_without_pooled": 0.7628886312876092
+    },
+    "Cushions": {
+     "patches": 296,
+     "area_share": 0.007626323698302285,
+     "energy_share": 0.08945680882900853,
+     "loss_half_share": 0.06195380297433574,
+     "loss_zero_share": 0.08578904588883421,
+     "gamma_within_median": 0.8628909032286629,
+     "gamma_within_pooled": 0.8307534125331684,
+     "gamma_without_median": 0.7931783068767162,
+     "gamma_without_pooled": 0.7572678863589932
+    },
+    "Floor": {
+     "patches": 1458,
+     "area_share": 0.24931776173243494,
+     "energy_share": 0.03285058216270373,
+     "loss_half_share": 0.06392103318964619,
+     "loss_zero_share": 0.12391132286631736,
+     "gamma_within_median": 0.9020713639011022,
+     "gamma_within_pooled": 0.894215611968503,
+     "gamma_without_median": 0.7854112260135258,
+     "gamma_without_pooled": 0.7455882217268845
+    },
+    "Fruits": {
+     "patches": 56,
+     "area_share": 7.204847105806354e-05,
+     "energy_share": 0.006130657214950724,
+     "loss_half_share": 0.002833926654035977,
+     "loss_zero_share": 0.006270461114525397,
+     "gamma_within_median": 0.9217780141433984,
+     "gamma_within_pooled": 0.9064481614685787,
+     "gamma_without_median": 0.7968099148135888,
+     "gamma_without_pooled": 0.7621129043893858
+    },
+    "Legs": {
+     "patches": 160,
+     "area_share": 0.0006964120579067575,
+     "energy_share": 0.0008458206896910652,
+     "loss_half_share": 0.0011898443894841786,
+     "loss_zero_share": 0.001728528834376191,
+     "gamma_within_median": 0.8635208163307437,
+     "gamma_within_pooled": 0.8605895192763966,
+     "gamma_without_median": 0.7971252332025258,
+     "gamma_without_pooled": 0.7627415159086278
+    },
+    "Picture": {
+     "patches": 104,
+     "area_share": 0.007785937336866795,
+     "energy_share": 0.015611647214362043,
+     "loss_half_share": 0.015466308144522142,
+     "loss_zero_share": 0.016674646580706345,
+     "gamma_within_median": 0.8276249453764815,
+     "gamma_within_pooled": 0.808025656083562,
+     "gamma_without_median": 0.7966804404032257,
+     "gamma_without_pooled": 0.7621794287165995
+    },
+    "Rug": {
+     "patches": 140,
+     "area_share": 0.01803233219402529,
+     "energy_share": 0.0034632948046445407,
+     "loss_half_share": 0.0025765711674861605,
+     "loss_zero_share": 0.005428442085634734,
+     "gamma_within_median": 0.9063611001189317,
+     "gamma_within_pooled": 0.8944793821514413,
+     "gamma_without_median": 0.7968557611339259,
+     "gamma_without_pooled": 0.7622562839490171
+    },
+    "Sofa": {
+     "patches": 671,
+     "area_share": 0.06279549243252158,
+     "energy_share": 0.1804715902219782,
+     "loss_half_share": 0.12426269198475554,
+     "loss_zero_share": 0.14401953535038214,
+     "gamma_within_median": 0.8158011473185429,
+     "gamma_within_pooled": 0.8010939569569865,
+     "gamma_without_median": 0.798747312703986,
+     "gamma_without_pooled": 0.7571594475085579
+    },
+    "Twigs": {
+     "patches": 182,
+     "area_share": 0.0009712282619472341,
+     "energy_share": 0.004007061013989279,
+     "loss_half_share": 0.004276082391158321,
+     "loss_zero_share": 0.007678631664110099,
+     "gamma_within_median": 0.9127367821202552,
+     "gamma_within_pooled": 0.8796555974024816,
+     "gamma_without_median": 0.7969770136188684,
+     "gamma_without_pooled": 0.7620866458270211
+    },
+    "Vase": {
+     "patches": 72,
+     "area_share": 0.003565440138936654,
+     "energy_share": 0.005468213135602191,
+     "loss_half_share": 0.030397485613190577,
+     "loss_zero_share": 0.01928722630997225,
+     "gamma_within_median": 0.7362524222618799,
+     "gamma_within_pooled": 0.6592363953228513,
+     "gamma_without_median": 0.8031234168196616,
+     "gamma_without_pooled": 0.765052672372486
+    },
+    "Walls": {
+     "patches": 3240,
+     "area_share": 0.5629560826594504,
+     "energy_share": 0.07908215129336785,
+     "loss_half_share": 0.10197709423288501,
+     "loss_zero_share": 0.16262315682133263,
+     "gamma_within_median": 0.8715378455747889,
+     "gamma_within_pooled": 0.8659625350028605,
+     "gamma_without_median": 0.785778094727255,
+     "gamma_without_pooled": 0.7446910589479496
+    },
+    "WhitePaint": {
+     "patches": 1648,
+     "area_share": 0.08518030900950073,
+     "energy_share": 0.5826121734197017,
+     "loss_half_share": 0.5911451592585003,
+     "loss_zero_share": 0.42658900248380877,
+     "gamma_within_median": 0.754590384199006,
+     "gamma_within_pooled": 0.6742720199260146,
+     "gamma_without_median": 0.8535047714183323,
+     "gamma_without_pooled": 0.8421859459383341
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 6364,
+     "area_share": 0.9895975807710244,
+     "energy_share": 0.6748520874356814,
+     "loss_half_share": 0.591052971978508,
+     "loss_zero_share": 0.6978448146336751,
+     "gamma_within_median": 0.8008184474450981,
+     "gamma_within_pooled": 0.8086931367044314,
+     "gamma_without_median": 0.8054048484466783,
+     "gamma_without_pooled": 0.6723008905934182
+    },
+    "sliver": {
+     "patches": 697,
+     "area_share": 0.00033529979205801515,
+     "energy_share": 0.07969766903275369,
+     "loss_half_share": 0.19149742887545237,
+     "loss_zero_share": 0.08134020593298255,
+     "gamma_within_median": 0.8366652739452202,
+     "gamma_within_pooled": 0.5005948756364612,
+     "gamma_without_median": 0.797836637617519,
+     "gamma_without_pooled": 0.799690416999956
+    },
+    "small": {
+     "patches": 990,
+     "area_share": 0.010067119436917606,
+     "energy_share": 0.2454502435315648,
+     "loss_half_share": 0.21744959914603976,
+     "loss_zero_share": 0.22081497943334244,
+     "gamma_within_median": 0.805898255738291,
+     "gamma_within_pooled": 0.7715901077227119,
+     "gamma_without_median": 0.8003050393707937,
+     "gamma_without_pooled": 0.7605366041264063
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 273,
+     "area_share": 0.006218279944937892,
+     "energy_share": 0.03513793242982294,
+     "loss_half_share": 0.03983189762824741,
+     "loss_zero_share": 0.048539074889536224,
+     "gamma_within_median": 0.8176770311188832,
+     "gamma_within_pooled": 0.8133528017869015,
+     "gamma_without_median": 0.7969444003778827,
+     "gamma_without_pooled": 0.7605306239808513
+    },
+    "planar": {
+     "patches": 7778,
+     "area_share": 0.993781720055062,
+     "energy_share": 0.9648620675701768,
+     "loss_half_share": 0.9601681023717528,
+     "loss_zero_share": 0.9514609251104639,
+     "gamma_within_median": 0.7969444003778827,
+     "gamma_within_pooled": 0.7605306239808513,
+     "gamma_without_median": 0.8176770311188832,
+     "gamma_without_pooled": 0.8133528017869015
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3742,
+     "area_share": 0.47767108310333023,
+     "energy_share": 0.2876477319711228,
+     "loss_half_share": 0.6583843136539863,
+     "loss_zero_share": 0.5287894569768008,
+     "gamma_within_median": 0.7766583321672162,
+     "gamma_within_pooled": 0.7107665528507087,
+     "gamma_without_median": 0.837097508619965,
+     "gamma_without_pooled": 0.8333707975268468
+    },
+    "front": {
+     "patches": 4309,
+     "area_share": 0.5223289168966698,
+     "energy_share": 0.712352268028877,
+     "loss_half_share": 0.3416156863460138,
+     "loss_zero_share": 0.47121054302319937,
+     "gamma_within_median": 0.837097508619965,
+     "gamma_within_pooled": 0.8333707975268468,
+     "gamma_without_median": 0.7766583321672162,
+     "gamma_without_pooled": 0.7107665528507087
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.3054940264985688,
+   "composition": {
+    "material": {
+     "diffuse": 7,
+     "rough": 73
+    },
+    "albedo": {
+     "bright": 69,
+     "mid": 11
+    },
+    "group": {
+     "Cushions": 2,
+     "Sofa": 5,
+     "Vase": 6,
+     "Walls": 5,
+     "WhitePaint": 62
+    },
+    "area": {
+     "regular": 51,
+     "sliver": 4,
+     "small": 25
+    },
+    "planarity": {
+     "curved": 2,
+     "planar": 78
+    },
+    "side": {
+     "back": 53,
+     "front": 27
+    }
+   }
+  }
+ },
+ "L2": {
+  "arm": "L2",
+  "items": 16,
+  "N": 8051,
+  "gamma_star_all_median": 0.9295224822163499,
+  "gamma_star_all_pooled": 0.9333387152548288,
+  "partitions": {
+   "material": {
+    "diffuse": {
+     "patches": 778,
+     "area_share": 0.03448786996219967,
+     "energy_share": 0.05424906302399634,
+     "loss_half_share": 0.07490250264553713,
+     "loss_zero_share": 0.06260680114745498,
+     "gamma_within_median": 0.9205509712606819,
+     "gamma_within_pooled": 0.9228282814166039,
+     "gamma_without_median": 0.9301965550028486,
+     "gamma_without_pooled": 0.9340480344765387
+    },
+    "emitter": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.9295224822163499,
+     "gamma_without_pooled": 0.9333387152548289
+    },
+    "rough": {
+     "patches": 7249,
+     "area_share": 0.964511498030751,
+     "energy_share": 0.9457509369760034,
+     "loss_half_share": 0.9250974973544629,
+     "loss_zero_share": 0.937393198852545,
+     "gamma_within_median": 0.9301965550028486,
+     "gamma_within_pooled": 0.9340480344765387,
+     "gamma_without_median": 0.9205509712606817,
+     "gamma_without_pooled": 0.9228282814166039
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 7417,
+     "area_share": 0.9756619068690768,
+     "energy_share": 0.9867375240958521,
+     "loss_half_share": 0.9798935567639568,
+     "loss_zero_share": 0.9814829812980114,
+     "gamma_within_median": 0.9295647554212346,
+     "gamma_within_pooled": 0.9334143599457049,
+     "gamma_without_median": 0.9270906360275402,
+     "gamma_without_pooled": 0.929344865122787
+    },
+    "dark": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.9295224822163499,
+     "gamma_without_pooled": 0.9333387152548289
+    },
+    "mid": {
+     "patches": 610,
+     "area_share": 0.023337461123873998,
+     "energy_share": 0.013262475904147844,
+     "loss_half_share": 0.020106443236043287,
+     "loss_zero_share": 0.018517018701988637,
+     "gamma_within_median": 0.9270906360275404,
+     "gamma_within_pooled": 0.929344865122787,
+     "gamma_without_median": 0.9295647554212347,
+     "gamma_without_pooled": 0.9334143599457051
+    }
+   },
+   "group": {
+    "": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.9295224822163499,
+     "gamma_without_pooled": 0.9333387152548289
+    },
+    "Cushions": {
+     "patches": 296,
+     "area_share": 0.007626323698302285,
+     "energy_share": 0.0258247153620453,
+     "loss_half_share": 0.04565541800282397,
+     "loss_zero_share": 0.03376073362318201,
+     "gamma_within_median": 0.9213226292284886,
+     "gamma_within_pooled": 0.9128565874492327,
+     "gamma_without_median": 0.9300809321259944,
+     "gamma_without_pooled": 0.9340607481163826
+    },
+    "Floor": {
+     "patches": 1458,
+     "area_share": 0.24931776173243494,
+     "energy_share": 0.1220777167096246,
+     "loss_half_share": 0.12829212133036386,
+     "loss_zero_share": 0.15419170870471485,
+     "gamma_within_median": 0.9422082681724695,
+     "gamma_within_pooled": 0.9425847671641588,
+     "gamma_without_median": 0.9274100909707288,
+     "gamma_without_pooled": 0.9317222898077392
+    },
+    "Fruits": {
+     "patches": 56,
+     "area_share": 7.204847105806354e-05,
+     "energy_share": 0.004894831926328283,
+     "loss_half_share": 0.003183702589349464,
+     "loss_zero_share": 0.004862274947132097,
+     "gamma_within_median": 0.9540811913067295,
+     "gamma_within_pooled": 0.9567548003657049,
+     "gamma_without_median": 0.9294044144720199,
+     "gamma_without_pooled": 0.9332228777284772
+    },
+    "Legs": {
+     "patches": 160,
+     "area_share": 0.0006964120579067575,
+     "energy_share": 0.00048096344277971914,
+     "loss_half_share": 0.0022733279586324064,
+     "loss_zero_share": 0.0007042103435463376,
+     "gamma_within_median": 0.7810369782610282,
+     "gamma_within_pooled": 0.7940748418515832,
+     "gamma_without_median": 0.9296400867094454,
+     "gamma_without_pooled": 0.9334423701121985
+    },
+    "Picture": {
+     "patches": 104,
+     "area_share": 0.007785937336866795,
+     "energy_share": 0.017705146302069565,
+     "loss_half_share": 0.020212245996408685,
+     "loss_zero_share": 0.015419905193857721,
+     "gamma_within_median": 0.9078393855189049,
+     "gamma_within_pooled": 0.9162474259271526,
+     "gamma_without_median": 0.9299445592327733,
+     "gamma_without_pooled": 0.9336129450203197
+    },
+    "Rug": {
+     "patches": 140,
+     "area_share": 0.01803233219402529,
+     "energy_share": 0.0025489014013365665,
+     "loss_half_share": 0.002205043312245425,
+     "loss_zero_share": 0.0036437708902116316,
+     "gamma_within_median": 0.9579151791988608,
+     "gamma_within_pooled": 0.9597785021417786,
+     "gamma_without_median": 0.929423246868402,
+     "gamma_without_pooled": 0.9332439957072595
+    },
+    "Sofa": {
+     "patches": 671,
+     "area_share": 0.06279549243252158,
+     "energy_share": 0.09844496578314427,
+     "loss_half_share": 0.10902295643705306,
+     "loss_zero_share": 0.0916205468608151,
+     "gamma_within_median": 0.9159210442275807,
+     "gamma_within_pooled": 0.9222939797642918,
+     "gamma_without_median": 0.9316070982503976,
+     "gamma_without_pooled": 0.9344943841049115
+    },
+    "Twigs": {
+     "patches": 182,
+     "area_share": 0.0009712282619472341,
+     "energy_share": 0.0032754680322166266,
+     "loss_half_share": 0.0036460927447095784,
+     "loss_zero_share": 0.004920116493071519,
+     "gamma_within_median": 0.9513241008449569,
+     "gamma_within_pooled": 0.9524210010010347,
+     "gamma_without_median": 0.9294150435353267,
+     "gamma_without_pooled": 0.933245036189828
+    },
+    "Vase": {
+     "patches": 72,
+     "area_share": 0.003565440138936654,
+     "energy_share": 0.0020623111014866514,
+     "loss_half_share": 0.008798276631106413,
+     "loss_zero_share": 0.004386646028027046,
+     "gamma_within_median": 0.8775234301800768,
+     "gamma_within_pooled": 0.8721049647502507,
+     "gamma_without_median": 0.9297708049937632,
+     "gamma_without_pooled": 0.9336134735844436
+    },
+    "Walls": {
+     "patches": 3240,
+     "area_share": 0.5629560826594504,
+     "energy_share": 0.4914248307070794,
+     "loss_half_share": 0.39157677902682164,
+     "loss_zero_share": 0.4488446729494099,
+     "gamma_within_median": 0.940720585489326,
+     "gamma_within_pooled": 0.9408230615346954,
+     "gamma_without_median": 0.9208489168572478,
+     "gamma_without_pooled": 0.927539041567871
+    },
+    "WhitePaint": {
+     "patches": 1648,
+     "area_share": 0.08518030900950073,
+     "energy_share": 0.2312601492318889,
+     "loss_half_share": 0.28513403597048553,
+     "loss_zero_share": 0.23764541396603187,
+     "gamma_within_median": 0.9145557791043535,
+     "gamma_within_pooled": 0.9231747335774263,
+     "gamma_without_median": 0.9346504598197471,
+     "gamma_without_pooled": 0.9367528956110162
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 6364,
+     "area_share": 0.9895975807710244,
+     "energy_share": 0.8403725943985273,
+     "loss_half_share": 0.7894374122173233,
+     "loss_zero_share": 0.8195287198379217,
+     "gamma_within_median": 0.930969612922189,
+     "gamma_within_pooled": 0.9353572498322879,
+     "gamma_without_median": 0.9230200751978869,
+     "gamma_without_pooled": 0.924547096687315
+    },
+    "sliver": {
+     "patches": 697,
+     "area_share": 0.00033529979205801515,
+     "energy_share": 0.04196119349209757,
+     "loss_half_share": 0.06430329410529795,
+     "loss_zero_share": 0.0632944066400477,
+     "gamma_within_median": 0.9346406772175376,
+     "gamma_within_pooled": 0.9347432478034831,
+     "gamma_without_median": 0.9291420618605024,
+     "gamma_without_pooled": 0.9332388860784865
+    },
+    "small": {
+     "patches": 990,
+     "area_share": 0.010067119436917606,
+     "energy_share": 0.11766621210937518,
+     "loss_half_share": 0.14625929367737878,
+     "loss_zero_share": 0.11717687352203049,
+     "gamma_within_median": 0.9166011770205252,
+     "gamma_within_pooled": 0.9189257845726753,
+     "gamma_without_median": 0.9312680836890233,
+     "gamma_without_pooled": 0.9353109293573
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 273,
+     "area_share": 0.006218279944937892,
+     "energy_share": 0.01563815316289281,
+     "loss_half_share": 0.025561043403531273,
+     "loss_zero_share": 0.02150771422252507,
+     "gamma_within_median": 0.9271047789813184,
+     "gamma_within_pooled": 0.9228331524406751,
+     "gamma_without_median": 0.9296430893236287,
+     "gamma_without_pooled": 0.9335781729647259
+    },
+    "planar": {
+     "patches": 7778,
+     "area_share": 0.993781720055062,
+     "energy_share": 0.984361846837107,
+     "loss_half_share": 0.9744389565964687,
+     "loss_zero_share": 0.9784922857774749,
+     "gamma_within_median": 0.9296430893236287,
+     "gamma_within_pooled": 0.9335781729647259,
+     "gamma_without_median": 0.9271047789813184,
+     "gamma_without_pooled": 0.9228331524406751
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3742,
+     "area_share": 0.47767108310333023,
+     "energy_share": 0.6667905192618185,
+     "loss_half_share": 0.699802600575547,
+     "loss_zero_share": 0.6905075703180402,
+     "gamma_within_median": 0.92911353439631,
+     "gamma_within_pooled": 0.9318773620960537,
+     "gamma_without_median": 0.9303453776891075,
+     "gamma_without_pooled": 0.9364671454115006
+    },
+    "front": {
+     "patches": 4309,
+     "area_share": 0.5223289168966698,
+     "energy_share": 0.33320948073818146,
+     "loss_half_share": 0.30019739942445295,
+     "loss_zero_share": 0.30949242968195984,
+     "gamma_within_median": 0.9303453776891075,
+     "gamma_within_pooled": 0.9364671454115006,
+     "gamma_without_median": 0.92911353439631,
+     "gamma_without_pooled": 0.9318773620960537
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.04096893670789908,
+   "composition": {
+    "material": {
+     "rough": 80
+    },
+    "albedo": {
+     "bright": 80
+    },
+    "group": {
+     "Floor": 1,
+     "Sofa": 5,
+     "Walls": 20,
+     "WhitePaint": 54
+    },
+    "area": {
+     "regular": 34,
+     "sliver": 10,
+     "small": 36
+    },
+    "planarity": {
+     "curved": 4,
+     "planar": 76
+    },
+    "side": {
+     "back": 70,
+     "front": 10
+    }
+   }
+  }
+ },
+ "L3": {
+  "arm": "L3",
+  "items": 16,
+  "N": 8051,
+  "gamma_star_all_median": 0.7213376341712985,
+  "gamma_star_all_pooled": 0.7078057000538038,
+  "partitions": {
+   "material": {
+    "diffuse": {
+     "patches": 778,
+     "area_share": 0.03448786996219967,
+     "energy_share": 0.09960041857129798,
+     "loss_half_share": 0.10416551309053491,
+     "loss_zero_share": 0.07112348930649136,
+     "gamma_within_median": 0.6403280591485736,
+     "gamma_within_pooled": 0.5802475846930693,
+     "gamma_without_median": 0.7302449195568734,
+     "gamma_without_pooled": 0.7179660689283772
+    },
+    "emitter": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.7213376341712985,
+     "gamma_without_pooled": 0.7078057000538037
+    },
+    "glossy": {
+     "patches": 4698,
+     "area_share": 0.8122738443918853,
+     "energy_share": 0.22107940215633515,
+     "loss_half_share": 0.37319537861600693,
+     "loss_zero_share": 0.5709266393384657,
+     "gamma_within_median": 0.8126620651183958,
+     "gamma_within_pooled": 0.8109016705307618,
+     "gamma_without_median": 0.6023989430823256,
+     "gamma_without_pooled": 0.5860550571367747
+    },
+    "rough": {
+     "patches": 2551,
+     "area_share": 0.15223765363886574,
+     "energy_share": 0.6793201792723668,
+     "loss_half_share": 0.5226391082934582,
+     "loss_zero_share": 0.3579498713550429,
+     "gamma_within_median": 0.6055941280820214,
+     "gamma_within_pooled": 0.5871686756970371,
+     "gamma_without_median": 0.7901028007076039,
+     "gamma_without_pooled": 0.7832437142263574
+    }
+   },
+   "albedo": {
+    "bright": {
+     "patches": 2719,
+     "area_share": 0.1633880624771914,
+     "energy_share": 0.7614735403897535,
+     "loss_half_share": 0.5950518890068361,
+     "loss_zero_share": 0.406732070868592,
+     "gamma_within_median": 0.6035973056939461,
+     "gamma_within_pooled": 0.5852410037036686,
+     "gamma_without_median": 0.8044619901942531,
+     "gamma_without_pooled": 0.8025451724521137
+    },
+    "dark": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.7213376341712985,
+     "gamma_without_pooled": 0.7078057000538037
+    },
+    "mid": {
+     "patches": 5308,
+     "area_share": 0.8356113055157592,
+     "energy_share": 0.23852645961024657,
+     "loss_half_share": 0.40494811099316386,
+     "loss_zero_share": 0.5932679291314079,
+     "gamma_within_median": 0.8044619901942531,
+     "gamma_within_pooled": 0.8025451724521137,
+     "gamma_without_median": 0.6035973056939461,
+     "gamma_without_pooled": 0.5852410037036686
+    }
+   },
+   "group": {
+    "": {
+     "patches": 24,
+     "area_share": 0.001000632007049252,
+     "energy_share": 0.0,
+     "loss_half_share": 0.0,
+     "loss_zero_share": 0.0,
+     "gamma_within_median": NaN,
+     "gamma_within_pooled": NaN,
+     "gamma_without_median": 0.7213376341712985,
+     "gamma_without_pooled": 0.7078057000538037
+    },
+    "Cushions": {
+     "patches": 296,
+     "area_share": 0.007626323698302285,
+     "energy_share": 0.0707047099218092,
+     "loss_half_share": 0.06189550829060552,
+     "loss_zero_share": 0.0462359806009775,
+     "gamma_within_median": 0.6955717155799406,
+     "gamma_within_pooled": 0.6030605129644953,
+     "gamma_without_median": 0.7237207366427127,
+     "gamma_without_pooled": 0.7130793148018773
+    },
+    "Floor": {
+     "patches": 1458,
+     "area_share": 0.24931776173243494,
+     "energy_share": 0.06770727688967872,
+     "loss_half_share": 0.09874707939973022,
+     "loss_zero_share": 0.19491198985373506,
+     "gamma_within_median": 0.8466219658438611,
+     "gamma_within_pooled": 0.8494055792969616,
+     "gamma_without_median": 0.6907538225399723,
+     "gamma_without_pooled": 0.6764283735152856
+    },
+    "Fruits": {
+     "patches": 56,
+     "area_share": 7.204847105806354e-05,
+     "energy_share": 0.005511656103744085,
+     "loss_half_share": 0.004706383850209145,
+     "loss_zero_share": 0.003937223542089096,
+     "gamma_within_median": 0.7191013197031937,
+     "gamma_within_pooled": 0.6503095796815831,
+     "gamma_without_median": 0.7218583204786986,
+     "gamma_without_pooled": 0.7080216730545253
+    },
+    "Legs": {
+     "patches": 160,
+     "area_share": 0.0006964120579067575,
+     "energy_share": 0.0008203037588712245,
+     "loss_half_share": 0.0013992516190020018,
+     "loss_zero_share": 0.00104003366290676,
+     "gamma_within_median": 0.694917968279393,
+     "gamma_within_pooled": 0.6224571547584851,
+     "gamma_without_median": 0.7214043412450818,
+     "gamma_without_pooled": 0.7078910473129071
+    },
+    "Picture": {
+     "patches": 104,
+     "area_share": 0.007785937336866795,
+     "energy_share": 0.01675304808667847,
+     "loss_half_share": 0.028176337708818344,
+     "loss_zero_share": 0.01321284687670687,
+     "gamma_within_median": 0.5041528980931964,
+     "gamma_within_pooled": 0.452564792361859,
+     "gamma_without_median": 0.7263013287075235,
+     "gamma_without_pooled": 0.7116497784169384
+    },
+    "Rug": {
+     "patches": 140,
+     "area_share": 0.01803233219402529,
+     "energy_share": 0.0029694123483779535,
+     "loss_half_share": 0.0026775004166252523,
+     "loss_zero_share": 0.002955658675058213,
+     "gamma_within_median": 0.773458815690611,
+     "gamma_within_pooled": 0.7347593980747701,
+     "gamma_without_median": 0.7212789776505786,
+     "gamma_without_pooled": 0.7077339245587526
+    },
+    "Sofa": {
+     "patches": 671,
+     "area_share": 0.06279549243252158,
+     "energy_share": 0.15765607486522878,
+     "loss_half_share": 0.13906451968907974,
+     "loss_zero_share": 0.09020676052344281,
+     "gamma_within_median": 0.6001418232135637,
+     "gamma_within_pooled": 0.5621839269965591,
+     "gamma_without_median": 0.734738168730483,
+     "gamma_without_pooled": 0.7231359138459392
+    },
+    "Twigs": {
+     "patches": 182,
+     "area_share": 0.0009712282619472341,
+     "energy_share": 0.00366159211068825,
+     "loss_half_share": 0.006709782824276653,
+     "loss_zero_share": 0.004781779611659681,
+     "gamma_within_median": 0.6881646148276233,
+     "gamma_within_pooled": 0.6081133712893083,
+     "gamma_without_median": 0.7220151697829267,
+     "gamma_without_pooled": 0.7082671461865097
+    },
+    "Vase": {
+     "patches": 72,
+     "area_share": 0.003565440138936654,
+     "energy_share": 0.004484093132229899,
+     "loss_half_share": 0.01625981366704388,
+     "loss_zero_share": 0.00962659430122853,
+     "gamma_within_median": 0.5977288555394863,
+     "gamma_within_pooled": 0.5463363924158575,
+     "gamma_without_median": 0.723073103600104,
+     "gamma_without_pooled": 0.7095250744463281
+    },
+    "Walls": {
+     "patches": 3240,
+     "area_share": 0.5629560826594504,
+     "energy_share": 0.15337212526665642,
+     "loss_half_share": 0.27444829921627667,
+     "loss_zero_share": 0.37601464948473057,
+     "gamma_within_median": 0.7933235016624585,
+     "gamma_within_pooled": 0.7915051432330641,
+     "gamma_without_median": 0.6783051028592968,
+     "gamma_without_pooled": 0.6607069057690834
+    },
+    "WhitePaint": {
+     "patches": 1648,
+     "area_share": 0.08518030900950073,
+     "energy_share": 0.516359707516037,
+     "loss_half_share": 0.3659155233183325,
+     "loss_zero_share": 0.25707648286746476,
+     "gamma_within_median": 0.6226664821094985,
+     "gamma_within_pooled": 0.5971510587866133,
+     "gamma_without_median": 0.7613378251986205,
+     "gamma_without_pooled": 0.7504034849926083
+    }
+   },
+   "area": {
+    "regular": {
+     "patches": 6364,
+     "area_share": 0.9895975807710244,
+     "energy_share": 0.706437715734477,
+     "loss_half_share": 0.7509252415819991,
+     "loss_zero_share": 0.8060603904521069,
+     "gamma_within_median": 0.7496974401134469,
+     "gamma_within_pooled": 0.7268242056753379,
+     "gamma_without_median": 0.6397796388820669,
+     "gamma_without_pooled": 0.6307434033011718
+    },
+    "sliver": {
+     "patches": 697,
+     "area_share": 0.00033529979205801515,
+     "energy_share": 0.07184521489048157,
+     "loss_half_share": 0.06050197304139764,
+     "loss_zero_share": 0.05195659595822608,
+     "gamma_within_median": 0.7048130955161642,
+     "gamma_within_pooled": 0.6507909866729505,
+     "gamma_without_median": 0.7229523157015945,
+     "gamma_without_pooled": 0.7110289511807915
+    },
+    "small": {
+     "patches": 990,
+     "area_share": 0.010067119436917606,
+     "energy_share": 0.22171706937504143,
+     "loss_half_share": 0.18857278537660305,
+     "loss_zero_share": 0.141983013589667,
+     "gamma_within_median": 0.6357359458214982,
+     "gamma_within_pooled": 0.6233163616208767,
+     "gamma_without_median": 0.7462900146822862,
+     "gamma_without_pooled": 0.722068950647902
+    }
+   },
+   "planarity": {
+    "curved": {
+     "patches": 273,
+     "area_share": 0.006218279944937892,
+     "energy_share": 0.02942153127937177,
+     "loss_half_share": 0.03684130832178401,
+     "loss_zero_share": 0.026645169477261862,
+     "gamma_within_median": 0.6639833273831967,
+     "gamma_within_pooled": 0.6014203201409207,
+     "gamma_without_median": 0.7232622774585513,
+     "gamma_without_pooled": 0.7108698619941561
+    },
+    "planar": {
+     "patches": 7778,
+     "area_share": 0.993781720055062,
+     "energy_share": 0.9705784687206281,
+     "loss_half_share": 0.9631586916782159,
+     "loss_zero_share": 0.9733548305227381,
+     "gamma_within_median": 0.7232622774585513,
+     "gamma_within_pooled": 0.7108698619941561,
+     "gamma_without_median": 0.6639833273831967,
+     "gamma_without_pooled": 0.6014203201409207
+    }
+   },
+   "side": {
+    "back": {
+     "patches": 3742,
+     "area_share": 0.47767108310333023,
+     "energy_share": 0.36855487608032755,
+     "loss_half_share": 0.6475842847602509,
+     "loss_zero_share": 0.7048447237760043,
+     "gamma_within_median": 0.7449805784155362,
+     "gamma_within_pooled": 0.7311795454750741,
+     "gamma_without_median": 0.680565693414786,
+     "gamma_without_pooled": 0.6502962659130994
+    },
+    "front": {
+     "patches": 4309,
+     "area_share": 0.5223289168966698,
+     "energy_share": 0.6314451239196724,
+     "loss_half_share": 0.35241571523974896,
+     "loss_zero_share": 0.2951552762239958,
+     "gamma_within_median": 0.680565693414786,
+     "gamma_within_pooled": 0.6502962659130994,
+     "gamma_without_median": 0.7449805784155362,
+     "gamma_without_pooled": 0.7311795454750741
+    }
+   }
+  },
+  "top1pct_loss_patches": {
+   "loss_half_share": 0.1424314061374232,
+   "composition": {
+    "material": {
+     "diffuse": 12,
+     "glossy": 8,
+     "rough": 60
+    },
+    "albedo": {
+     "bright": 69,
+     "mid": 11
+    },
+    "group": {
+     "Cushions": 8,
+     "Floor": 3,
+     "Picture": 4,
+     "Sofa": 7,
+     "Vase": 3,
+     "Walls": 5,
+     "WhitePaint": 50
+    },
+    "area": {
+     "regular": 54,
+     "sliver": 3,
+     "small": 23
+    },
+    "planarity": {
+     "curved": 3,
+     "planar": 77
+    },
+    "side": {
+     "back": 55,
+     "front": 25
+    }
+   }
+  }
+ }
+}

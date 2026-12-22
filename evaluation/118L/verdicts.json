@@ -1,0 +1,180 @@
+{
+ "arms": {
+  "B0": {
+   "G": 0.0006608650719551279,
+   "runs": {
+    "10202": "COLLAPSED",
+    "10203": "COLLAPSED"
+   },
+   "probe": "COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "B1": {
+   "G": 0.000377886391671726,
+   "runs": {
+    "10202": "COLLAPSED",
+    "10203": "COLLAPSED"
+   },
+   "probe": "COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "B2": {
+   "G": 0.7200522002005199,
+   "runs": {
+    "10202": "COLLAPSED",
+    "10203": "COLLAPSED"
+   },
+   "probe": "COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "B3": {
+   "G": 0.45221906727706085,
+   "runs": {
+    "10202": "COLLAPSED",
+    "10203": "COLLAPSED"
+   },
+   "probe": "COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "B4": {
+   "G": 0.0014782219063129275,
+   "runs": {
+    "10202": "COLLAPSED",
+    "10203": "COLLAPSED"
+   },
+   "probe": "COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "B5": {
+   "G": 0.7360708072903899,
+   "runs": {
+    "10202": "COLLAPSED",
+    "10203": "COLLAPSED"
+   },
+   "probe": "COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "B6": {
+   "G": 0.0013434891637116846,
+   "runs": {
+    "10202": "COLLAPSED",
+    "10203": "COLLAPSED"
+   },
+   "probe": "COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "B7": {
+   "G": 0.0007174145097735582,
+   "runs": {
+    "10202": "COLLAPSED",
+    "10203": "COLLAPSED"
+   },
+   "probe": "COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "L0": {
+   "G": 0.946904360956609,
+   "runs": {
+    "10202": "NOT_COLLAPSED",
+    "10203": "NOT_COLLAPSED"
+   },
+   "probe": "NO_COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "L1": {
+   "G": 0.7972144016589658,
+   "runs": {
+    "10202": "INTERMEDIATE",
+    "10203": "INTERMEDIATE"
+   },
+   "probe": "MIXED",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "L2": {
+   "G": 0.9295224822163499,
+   "runs": {
+    "10202": "NOT_COLLAPSED",
+    "10203": "NOT_COLLAPSED"
+   },
+   "probe": "NO_COLLAPSE",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  },
+  "L3": {
+   "G": 0.7213376341712984,
+   "runs": {
+    "10202": "INTERMEDIATE",
+    "10203": "INTERMEDIATE"
+   },
+   "probe": "MIXED",
+   "trainer_status": {
+    "10202": "completed",
+    "10203": "completed"
+   }
+  }
+ },
+ "baseline_reproduced": true,
+ "verdicts": {
+  "B1": "NO_EFFECT",
+  "B2": "DISSOCIATED",
+  "B3": "PARTIAL",
+  "B4": "NO_EFFECT",
+  "B5": "DISSOCIATED",
+  "B6": "NO_EFFECT",
+  "B7": "NO_EFFECT",
+  "L1": "PARTIAL",
+  "L2": "NO_EFFECT",
+  "L3": "PARTIAL"
+ },
+ "families": {
+  "GLOSS": "NOT_IDENTIFIED",
+  "ALBEDO": "NOT_IDENTIFIED",
+  "GLOSS_AND_ALBEDO": "NOT_IDENTIFIED",
+  "GLASS": "NOT_IDENTIFIED",
+  "LIGHT_PLACEMENT": "NOT_IDENTIFIED"
+ },
+ "incomplete_notes": {},
+ "reproduction_vs_118c": {
+  "available": true,
+  "k": 122.90558572737945,
+  "k_118c": 122.90607559580425,
+  "k_rel_diff": 3.985713663322803e-06,
+  "pt_step1": 0.6681537628173828,
+  "pt_step1_118c": 0.6681540012359619,
+  "pt_step100": 0.005427839700132608,
+  "pt_step100_118c": 0.005427889991551638
+ },
+ "rules": "WL118L predeclared decision rules (frozen with the protocol; applied mechanically to stats118l and the training probes).\n\nTraining probe (train118c base arm, OWN loss, k rule, 12 items, 600 steps of the 24,000-step schedule), per seed:\n  MISSING         no result.json with status \"completed\" (crash, OOM, timeout, non-finite gradient stop): a technical\n                  outcome, reported with its status, never a scientific class\n  COLLAPSED       max prediction / target over steps 401..600 < 0.2\n  NOT_COLLAPSED   median prediction / target over steps 401..600 >= 0.5\n  INTERMEDIATE    otherwise, also when a value in the window is not finite or the window is incomplete\nArm probe outcome over the two seeds: INCOMPLETE (any seed MISSING), COLLAPSE (both COLLAPSED), NO_COLLAPSE (both\nNOT_COLLAPSED), MIXED otherwise.\n\nLoss-level statistic G = median over the 16 validation items of the OWN-optimal scale gamma* of p = h0 against t = h1.\nAn arm without stats, with fewer than 16 validation items, or with a non-finite G is INCOMPLETE.\n\nBaseline reproduction (gate for every attribution): B0 probe COLLAPSE and G(B0) <= 0.05; L0 probe NO_COLLAPSE and G(L0) >= 0.8.\n  B0 or L0 INCOMPLETE: every verdict INCOMPLETE. Otherwise not met: BASELINE_NOT_REPRODUCED, arm outcomes reported, no verdict.\n\nBMW27 arm a (necessity direction, against B0); an INCOMPLETE arm gets the verdict INCOMPLETE:\n  REMOVES_COLLAPSE   probe NO_COLLAPSE and G(a) >= 0.5\n  NO_EFFECT          probe COLLAPSE and G(a) < 10 G(B0)\n  DISSOCIATED        probe NO_COLLAPSE and G(a) < 0.5, or probe COLLAPSE and G(a) >= 0.5\n  PARTIAL            probe MIXED, or probe COLLAPSE with 10 G(B0) <= G(a) < 0.5\nLR3 arm a (sufficiency direction, against L0):\n  INDUCES_COLLAPSE   probe COLLAPSE and G(a) <= 0.1\n  DISSOCIATED        probe COLLAPSE and G(a) > 0.1, or probe NO_COLLAPSE and G(a) <= 0.1\n  NO_EFFECT          probe NO_COLLAPSE and G(a) > 0.1\n  PARTIAL            probe MIXED\nFactor families, each pairing the arms that change the same factor in the two directions:\n  GLOSS              necessity B1 (floor diffuse), B2 (all opaque diffuse), B3 (roughen); sufficiency L2 (glossy floor + walls)\n  ALBEDO             necessity B4 (albedo up); sufficiency L1 (dark floor + walls)\n  GLOSS_AND_ALBEDO   necessity B5 (all opaque diffuse + albedo up); sufficiency L3 (BMW27 floor BSDF on floor + walls)\n  GLASS              necessity B6 (no sufficiency arm)\n  LIGHT_PLACEMENT    necessity B7 (no sufficiency arm)\n  IDENTIFIED: a necessity arm REMOVES_COLLAPSE and a sufficiency arm INDUCES_COLLAPSE; NECESSARY_ONLY: only the first;\n  SUFFICIENT_ONLY: only the second; INCOMPLETE: neither, and an arm of the family is INCOMPLETE; NOT_IDENTIFIED otherwise.\nPatch partition, scale and openness have no arm; strat118l reports them descriptively.\n\nReproduction record (descriptive, no rule): target unit k of B0 seed 10202 (12 items) against WL118C A1_bmw12_s10202\n(k 122.90607559580425, from the WL118B data generated on Mitsuba 3.9.1; this batch generates on 3.8.0), and B0's\nprediction / target at steps 1 and 100 against 0.6681540 and 0.0054279.\n\n    python decide118l.py <results_root> <out.json>      (reads <root>/arms/<arm>/stats.json and <root>/runs/<arm>_s<seed>/)\n"
+}
