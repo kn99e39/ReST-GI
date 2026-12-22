@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoFLO playground</title>
+<style>
+  :root {
+    --bg: #14161a; --panel: #1b1e24; --line: #2a2f38; --text: #d7dbe2; --dim: #8b93a1; --faint: #5d6573;
+    --accent: #6ea8fe; --ok: #5fcf8a; --warn: #f0b45a; --bad: #f07a6e; --bar: #3b6fc4;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+    --sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 13px/1.45 var(--sans); display: flex; overflow: hidden; }
+  #stage { flex: 1 1 auto; min-width: 0; position: relative; display: flex; align-items: center; justify-content: center;
+           background: #0c0d10; }
+  #wrap { position: relative; }
+  #image, #overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  #image { image-rendering: pixelated; background: #000; }
+  #overlay { cursor: default; touch-action: none; }
+  #hud { position: absolute; left: 12px; top: 10px; font: 12px/1.5 var(--mono); color: var(--text);
+         background: rgba(12, 13, 16, .72); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px;
+         pointer-events: none; white-space: pre; }
+  #hud .big { font-size: 16px; }
+  #toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font: 12px var(--sans);
+           background: rgba(60, 22, 18, .92); border: 1px solid var(--bad); color: #ffd9d4; border-radius: 6px;
+           padding: 6px 12px; display: none; max-width: 80%; }
+  #hint { position: absolute; right: 12px; bottom: 10px; font: 11px var(--sans); color: var(--faint); text-align: right;
+          pointer-events: none; }
+  .tag { display: inline-block; padding: 0 6px; border-radius: 4px; font: 11px/18px var(--mono); border: 1px solid; }
+  .tag.ok { color: var(--ok); border-color: var(--ok); }
+  .tag.warn { color: var(--warn); border-color: var(--warn); }
+  .tag.bad { color: var(--bad); border-color: var(--bad); }
+  .tag.busy { color: var(--accent); border-color: var(--accent); }
+  .tag.none { color: var(--dim); border-color: var(--faint); }
+
+  #side { flex: 0 0 372px; height: 100%; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); }
+  section { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
+  h2 { font-size: 11px; margin: 0 0 8px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); }
+  .sub { color: var(--dim); font-size: 12px; }
+  .note { color: var(--dim); font-size: 11.5px; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+  td { padding: 1px 0; vertical-align: baseline; }
+  td.k { color: var(--dim); padding-right: 8px; white-space: nowrap; }
+  td.v { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  td.b { width: 38%; padding-left: 8px; }
+  tr.total td { border-top: 1px solid var(--line); padding-top: 3px; color: var(--text); }
+  tr.head td { color: var(--faint); font-size: 11px; padding-top: 6px; }
+  .bar { height: 7px; background: var(--bar); border-radius: 2px; min-width: 1px; }
+  .row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
+  .row label { flex: 0 0 116px; color: var(--dim); font-size: 12px; }
+  .row .ctl { flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .row .val { font: 12px var(--mono); color: var(--text); min-width: 64px; text-align: right; }
+  input[type=number], select { background: #12141a; color: var(--text); border: 1px solid var(--line); border-radius: 4px;
+    font: 12px var(--mono); padding: 3px 5px; min-width: 0; }
+  input[type=number] { width: 100%; }
+  input[type=range] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { background: #262b34; color: var(--text); border: 1px solid var(--line); border-radius: 4px; font: 12px var(--sans);
+           padding: 4px 10px; cursor: pointer; }
+  button:hover { background: #2f3540; }
+  .buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .obj { border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; margin-bottom: 7px; }
+  .obj.sel { border-color: var(--accent); }
+  .obj .name { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; cursor: pointer; }
+  .obj .name b { font-weight: 600; }
+  .xyz { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .xyz label { display: block; font: 10.5px var(--mono); color: var(--faint); margin-bottom: 1px; }
+  kbd { font: 11px var(--mono); background: #262b34; border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; }
+  ul.keys { margin: 0; padding: 0; list-style: none; color: var(--dim); font-size: 12px; }
+  ul.keys li { margin: 3px 0; }
+  pre#error { display: none; margin: 8px 0 0; padding: 8px; background: #2a1513; border: 1px solid var(--bad);
+              border-radius: 4px; color: #ffd9d4; font: 11px var(--mono); white-space: pre-wrap; max-height: 220px; overflow: auto; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="wrap">
+    <canvas id="image" width="256" height="256"></canvas>
+    <canvas id="overlay"></canvas>
+  </div>
+  <div id="hud">connecting…</div>
+  <div id="toast"></div>
+  <div id="hint">drag an object to move it · drag empty space to orbit</div>
+</div>
+<aside id="side">
+  <section>
+    <h1 id="title">CoFLO playground</h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="note" id="notes"></div>
+    <pre id="error"></pre>
+  </section>
+  <section>
+    <h2>Frame time</h2>
+    <table id="t-frame"></table>
+  </section>
+  <section>
+    <h2>Geometry edit</h2>
+    <table id="t-edit"></table>
+  </section>
+  <section>
+    <h2>State build <span id="state-tag" class="tag none">none</span></h2>
+    <table id="t-build"></table>
+    <div class="buttons">
+      <button id="b-build" title="Build the state for the current scene now">Rebuild state</button>
+      <button id="b-drop" title="Drop the resident state (the image shows n = 1, 2 only)">Drop state</button>
+    </div>
+  </section>
+  <section>
+    <h2>Objects</h2>
+    <div id="objects"></div>
+    <div class="buttons">
+      <button id="b-reset-scene">Reset scene</button>
+      <button id="b-reset-camera">Reset camera</button>
+    </div>
+  </section>
+  <section>
+    <h2>State budget</h2>
+    <div class="row"><label for="s-preset">Preset</label><div class="ctl"><select id="s-preset"></select></div></div>
+    <div class="row"><label for="s-launches">Launches</label><div class="ctl">
+      <input id="s-launches" type="range" min="1" max="32" step="1"><span class="val" id="v-launches"></span></div></div>
+    <div class="row"><label for="s-packets">Packets / launch</label><div class="ctl">
+      <input id="s-packets" type="range" min="14" max="23" step="1"><span class="val" id="v-packets"></span></div></div>
+    <div class="row"><label for="s-refine">Refine rounds</label><div class="ctl">
+      <input id="s-refine" type="range" min="0" max="32" step="1"><span class="val" id="v-refine"></span></div></div>
+    <div class="row"><label for="s-auto">Auto update</label><div class="ctl">
+      <input id="s-auto" type="checkbox"><span class="sub">rebuild when the state is stale</span></div></div>
+    <div class="note" id="budget-note"></div>
+  </section>
+  <section>
+    <h2>View</h2>
+    <div class="row"><label for="s-channel">Channel</label><div class="ctl"><select id="s-channel">
+      <option value="total">total</option><option value="low">LOW only: emitters, n = 1, 2</option>
+      <option value="high">HIGH only: n ≥ 3</option></select></div></div>
+    <div class="row"><label for="s-res">Resolution</label><div class="ctl"><select id="s-res">
+      <option>128</option><option>192</option><option>256</option><option>384</option><option>512</option></select></div></div>
+    <div class="row"><label for="s-preview">Preview spp</label><div class="ctl">
+      <input id="s-preview" type="range" min="1" max="16" step="1"><span class="val" id="v-preview"></span></div></div>
+    <div class="row"><label for="s-target">Target spp</label><div class="ctl">
+      <input id="s-target" type="range" min="0" max="10" step="1"><span class="val" id="v-target"></span></div></div>
+    <div class="row"><label for="s-exposure">Exposure</label><div class="ctl">
+      <input id="s-exposure" type="range" min="-8" max="8" step="0.1"><span class="val" id="v-exposure"></span></div></div>
+    <div class="row"><label for="s-filmic">Tone curve</label><div class="ctl">
+      <input id="s-filmic" type="checkbox"><span class="sub">x / (1 + x)</span>
+      <button id="b-auto-exposure" style="margin-left:auto">Auto exposure</button></div></div>
+  </section>
+  <section>
+    <h2>Memory</h2>
+    <table id="t-memory"></table>
+  </section>
+  <section>
+    <h2>Controls</h2>
+    <ul class="keys">
+      <li><kbd>drag</kbd> on an object or a light handle: move in the horizontal plane</li>
+      <li><kbd>Shift</kbd>+<kbd>drag</kbd>: move along the up axis</li>
+      <li><kbd>Q</kbd> / <kbd>E</kbd>: rotate the selected box (5°; with <kbd>Shift</kbd> 1°)</li>
+      <li><kbd>drag</kbd> on empty space, or right button: orbit · <kbd>Ctrl</kbd>+<kbd>drag</kbd> or middle button: pan · wheel: dolly</li>
+      <li><kbd>Esc</kbd>: deselect · <kbd>R</kbd>: rebuild state</li>
+    </ul>
+  </section>
+</aside>
+<script src="math.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

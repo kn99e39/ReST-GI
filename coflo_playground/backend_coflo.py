@@ -1,0 +1,378 @@
+"""CoFLO backend of the playground: the canonical transport path of WL139 Phase D, driven interactively.
+
+Per camera frame (TransportCamera, unchanged):
+  trace     EMIT, L1, L2 (physical n = 1, 2) and the x2 query records
+  read      the resident outgoing state at those records (n >= 3)
+
+Per state build (the Phase D configuration rebuild and coflo.transport.compose.coflo_response, unchanged):
+  spatial weights, patch relations and patch geometry, medium operator, then
+  s -> q = S s -> E1 = C q -> single = S E1 -> E = generator(geometry, s) -> learned = S C S E -> explicit = S C single
+
+What the playground adds is only how the result is held. Phase D keeps every emitted state apart on the host; the
+viewport needs their sum T = single + explicit + learned, so the emitted states are summed as they arrive and one
+state stays on the device for reading (plus, with a medium, the rows of q on the medium boundary). Depending on the
+free device memory the sum is formed on the device or on the host (`state_memory`); the stage timings say which.
+"""
+
+import time
+import traceback
+
+import numpy as np
+
+from . import scenes
+from .camera import PinholeRays
+from .engine import Aborted
+
+OUTGOING_PER_BIN = 5 * 5 * 11 * 11      # hat nodes of an outgoing (5, 11) state per (patch, bin)
+
+
+class SubsetField:
+    """Rows of an outgoing state on a subset of patches, read like a FunctionalField (reads elsewhere give zero)."""
+
+    def __init__(self, like, patches, rows):
+        import torch
+        car = like.carrier
+        self.carrier, self.lattice, self._node_volume = car, like.lattice, like._node_volume
+        self.values = rows
+        self.row = torch.full((car.NP,), -1, dtype=torch.long, device=rows.device)
+        self.row[patches] = torch.arange(len(patches), device=rows.device)
+
+    def radiance(self, patch, bins, q):
+        import torch
+        node, weight = self.lattice.stencil(q)
+        row = self.row[patch]
+        ok = row >= 0
+        cell = row.clamp_min(0) * self.carrier.NB + bins
+        local = self.values[cell[:, None] * self.lattice.per + node].to(torch.float64)
+        density = (local / self._node_volume[node][:, :, None] * weight[:, :, None]).sum(1)
+        measure = self.carrier.patch_area[patch] * self.carrier.bin_projected[bins]
+        return (density / measure[:, None] * ok[:, None]).to(self.values.dtype)
+
+
+class CofloBackend:
+    def __init__(self, scene="near", resolution=256, checkpoints=None, edit_mode="inplace", state_memory="auto",
+                 generator=True, components=True):
+        if state_memory not in ("auto", "device", "host"):
+            raise ValueError(state_memory)
+        self.scene = scenes.make(scene, resolution, edit_mode)      # sets the Mitsuba variant
+        import torch
+        self.torch = torch
+        self.state_memory = state_memory
+        self.comp = scenes.load_components(self.scene.family, checkpoints, generator) if components else None
+        self.cam = PinholeRays(resolution, self.scene.up)
+        self.cam.set(self.scene.default_camera())
+        self._attach()
+        self.T_dev = None           # resident state T = single + explicit + learned, on the device
+        self.T_host = None          # host copy of the state that was resident before the running build
+        self.q_rows = self.s_rows = self.q_patches = None       # q and Single-flight rows on the medium boundary
+        self.last_mode = None
+        self._describe = dict(self.scene.describe(), edit_mode=self.scene.edit_mode,
+                              components=None if self.comp is None else self.comp["files"],
+                              patches=int(self.scene.car.NP),
+                              state_bytes=int(self._field_bytes()))
+
+    # ------------------------------------------------------------------------------------------ description
+    def _attach(self):
+        """The viewport camera replaces the adapter's own camera rays (the adapter may have been rebuilt)."""
+        fx = self.scene.fx
+        fx.rays, fx.pinhole, fx.resolution = self.cam.rays, self.cam.pinhole, self.cam.resolution
+
+    def _field_bytes(self):
+        car = self.scene.car
+        return car.NP * car.NB * OUTGOING_PER_BIN * 3 * 4
+
+    def describe(self):
+        return dict(self._describe, edit_mode=self.scene.edit_mode, edit_fallback=self.scene.fallback)
+
+    def config(self):
+        return self.scene.config()
+
+    def default_config(self):
+        return self.scene.default_config()
+
+    def default_camera(self):
+        return self.scene.default_camera()
+
+    def camera(self):
+        return dict(self.cam.camera)
+
+    def validate(self, config):
+        return self.scene.validate(config)
+
+    # ------------------------------------------------------------------------------------------ edits
+    def _sync(self):
+        self.torch.cuda.synchronize()
+        return time.perf_counter()
+
+    def apply_scene(self, config):
+        t = self.scene.apply(config)
+        self._attach()
+        return t
+
+    def set_camera(self, camera):
+        self.cam.set(camera)
+
+    def set_resolution(self, resolution):
+        self.cam.resolution = int(resolution)
+        self.scene.set_resolution(resolution)
+        self._attach()
+
+    def ids(self):
+        import drjit as dr
+        fx, res = self.scene.fx, self.cam.resolution
+        ray, _ = self.cam.rays(0, 1, jitter=False)
+        si = fx.scene.ray_intersect(ray)
+        index = dr.select(si.is_valid(), fx.shape_index(si), len(fx.specs))
+        spec = np.array(index).astype(np.int64).reshape(res, res)
+        out = np.full((res, res), 255, np.uint8)
+        for s, o in self.scene.spec_object.items():
+            out[spec == s] = o
+        return out
+
+    # ------------------------------------------------------------------------------------------ frames
+    def trace(self, spp, seed):
+        from coflo.rendering.transport_camera import TransportCamera
+        t0 = self._sync()
+        cam = TransportCamera(self.scene.fx, self.scene.car, spp, seed, batch=min(spp, 16))
+        base, samples = cam.trace()
+        return dict(cam=cam, base=base, samples=samples), dict(camera_trace=_ms(self._sync() - t0))
+
+    def shade(self, sample):
+        from coflo.transport.field import FunctionalField
+        torch = self.torch
+        res = self.cam.resolution
+        cam, base, samples = sample["cam"], sample["base"], sample["samples"]
+        image = lambda x: x.reshape(res, res, 3).to(torch.float32).cpu().numpy()
+        t0 = self._sync()
+        direct = image(base["EMIT"] + base["L1"] + base["L2"])
+        state = None
+        if self.T_dev is not None:
+            car = self.scene.car
+            T = FunctionalField(car, 5, 11, values=self.T_dev)
+            high = cam.read(samples, T)                              # W1 T(x2, -w_i): n >= 3
+            state = image(high)
+            if self.q_rows is not None:
+                # medium boundary (transport_camera docstring; the bands of Phase D camera_bands): L2 reads q at x2
+                # on the boundary; a first hit on the boundary reads the outgoing states there directly
+                # (q: n = 1, single: n = 2, Global: n >= 3)
+                Q = SubsetField(T, self.q_patches, self.q_rows)
+                single = cam.read(samples, SubsetField(T, self.q_patches, self.s_rows), where="x1")
+                low = cam.read(samples, Q, medium_only=True) + cam.read(samples, Q, where="x1") + single
+                high = high + cam.read(samples, T, where="x1") - single
+                state = np.stack([image(low), image(high)])
+        return direct, state, dict(state_read=_ms(self._sync() - t0))
+
+    # ------------------------------------------------------------------------------------------ state
+    def has_state(self):
+        return self.T_dev is not None
+
+    def drop_state(self):
+        from coflo.physical.interop import release_device_memory
+        self.T_dev = self.T_host = self.q_rows = self.s_rows = self.q_patches = None
+        release_device_memory()
+
+    def _free_bytes(self):
+        from coflo.physical.interop import release_device_memory
+        release_device_memory()
+        return int(self.torch.cuda.mem_get_info()[0])
+
+    def build(self, settings, seed, round_index, abort, progress):
+        if self.comp is None:
+            raise RuntimeError("the backend was created without learned components")
+        from coflo.physical.interop import release_device_memory
+        torch = self.torch
+        dev = self.scene.car.device
+        t = {}
+        field = self._field_bytes()
+        # one accumulated state and up to two states inside coflo_response, plus the temporaries of a launch
+        need = 3 * field + int(1.5e9) + 400 * int(settings.packets)
+        free = self._free_bytes()
+        evict = False
+        if self.state_memory == "device" or (self.state_memory == "auto" and free >= need):
+            mode = "device"
+        elif self.state_memory == "auto" and self.T_dev is not None and free + field >= need:
+            mode, evict = "device", True
+        else:
+            mode, evict = "host", self.T_dev is not None
+        t["memory_mode"] = mode + (" (old to host)" if evict else "")     # the previous state waits on the host
+        averaging = round_index > 0 and self.T_dev is not None
+        if evict:
+            t0 = self._sync()
+            progress("moving the resident state to the host")
+            self.T_host = self.T_dev.cpu()
+            self.T_dev = None
+            release_device_memory()
+            t["state_to_host"] = _ms(self._sync() - t0)
+        failure = None
+        try:
+            with torch.no_grad():
+                new, q_rows, s_rows, q_patches = self._compose(settings, seed, mode, abort, progress, t)
+        except Aborted as e:
+            failure = Aborted(*e.args)
+        except Exception as e:
+            # a fresh exception without the traceback: the traceback's frames hold the partial states on the device
+            failure = RuntimeError(f"state build failed: {type(e).__name__}: {e}\n{traceback.format_exc()}")
+        if failure is not None:
+            release_device_memory()
+            if evict:                       # the previous state stays the resident one
+                self.T_dev = self.T_host.to(dev)
+                self.T_host = None
+            raise failure
+        t0 = self._sync()
+        release_device_memory()
+        if mode == "host":
+            new = new.to(dev)
+        if averaging:                       # running mean over state rounds (independent seeds)
+            k = float(round_index)
+            old = self.T_host.to(dev) if evict else self.T_dev
+            new.mul_(1 / (k + 1)).add_(old, alpha=k / (k + 1))
+            del old
+            if q_rows is not None and self.q_rows is not None:
+                q_rows = q_rows / (k + 1) + self.q_rows * (k / (k + 1))
+                s_rows = s_rows / (k + 1) + self.s_rows * (k / (k + 1))
+        self.T_dev, self.T_host = new, None
+        self.q_rows, self.s_rows, self.q_patches = q_rows, s_rows, q_patches
+        release_device_memory()
+        t["state_finalize"] = _ms(self._sync() - t0)
+        self.last_mode = mode
+        return t
+
+    def _compose(self, settings, seed, mode, abort, progress, t):
+        """The Phase D configuration rebuild and coflo_response for the current scene. Returns (T, q rows and
+        Single-flight rows on the medium boundary or None, medium patches or None); T is on the device (mode 'device')
+        or on the host."""
+        from coflo.training import global_training as GT
+        from coflo.transport.compose import coflo_response
+        from coflo.transport.generator import PatchGeometry
+        from coflo.transport.operator import SpatialWeights
+        from coflo.transport.relations import form_factors
+        torch = self.torch
+        sc, comp = self.scene, self.comp
+        fx, car, ops = sc.fx, sc.car, comp["operators"]
+
+        def check(stage):
+            progress(stage)
+            if abort():
+                raise Aborted(stage)
+
+        t0 = self._sync()
+        gs = sc.scenes_b.group_scale_fn(fx, car)
+        spatial = SpatialWeights(car, 7, 5, gs, per_node=settings.spatial_per_node, seed=seed + 2)
+        t1 = self._sync()
+        t["spatial_weights"] = _ms(t1 - t0)
+        medium = q_patches = None
+        if comp["kernel"] is not None:
+            from coflo.transport import medium as MD
+            spec, to_object = sc.medium_parts()
+            atom = type(comp["kernel"]).__name__ == "AtomScatterKernel"
+            medium = (MD.AtomMediumOperator if atom else MD.MediumOperator)(car, spec, comp["kernel"], to_object,
+                                                                           fx.medium["sigma"])
+            q_patches = torch.nonzero(car.patch_surface == spec)[:, 0]
+            t2 = self._sync()
+            t["medium_operator"] = _ms(t2 - t1)
+            t1 = t2
+        check("configuration")
+        geo, gen = None, comp["generator"]
+        if gen is not None:
+            F, op = form_factors(fx, car, settings.relation_rays, seed + 1)
+            t2 = self._sync()
+            t["relations"] = _ms(t2 - t1)
+            frame = comp["frame"] or self._frame_of(car)
+            geo = PatchGeometry(car, F, op, GT.patch_response_features(car, gs, ops), frame)
+            t["patch_geometry"] = _ms(self._sync() - t2)
+            check("relations")
+        last = "explicit" if gen is not None else "single"
+        acc = {"T": None, "q": None, "s": None, "ms": 0.0}
+        rows = lambda field: field.values.view(car.NP, -1, 3)[q_patches].reshape(-1, 3).clone()
+
+        def emit(name, field):
+            t_e = self._sync()
+            if name == "q":
+                if q_patches is not None:
+                    acc["q"] = rows(field)
+            elif name in ("single", "learned", "explicit"):
+                v = field.values
+                if name == "single" and q_patches is not None:
+                    acc["s"] = rows(field)          # n = 2 at a first hit on the boundary; the rest of T is n >= 3
+                if mode == "device":
+                    acc["T"] = v.clone() if acc["T"] is None else acc["T"].add_(v)
+                else:
+                    acc["T"] = v.to("cpu", copy=True) if acc["T"] is None else acc["T"].add_(v.cpu())
+            acc["ms"] += (self._sync() - t_e) * 1000
+            if name != last:                 # the last state completes the build: no abort after it
+                check(f"state {name}")
+            else:
+                progress(f"state {name}")
+
+        progress("source")
+        timing = coflo_response(fx, car, ops, spatial, emit, launches=settings.launches, packets=settings.packets,
+                                seed=seed + 50, generator=gen, geometry=geo, medium=medium)
+        for k, v in timing.items():
+            t[f"state_{k}"] = _ms(v)
+        t["state_accumulate"] = round(acc["ms"], 2)
+        return acc["T"], acc["q"], acc["s"], q_patches
+
+    def _frame_of(self, car):
+        """Centre and half extent of the patch centres (experiments/coflo139/phase_c.frame_of); used only when the
+        generator checkpoint does not record its training frame."""
+        torch = self.torch
+        n = car.NP
+        pts, _, _ = car.rays(torch.arange(n, device="cuda"), torch.zeros(n, dtype=torch.long, device="cuda"),
+                             torch.full((n, 4), .5, dtype=torch.float64, device="cuda"))
+        lo, hi = pts.min(0).values, pts.max(0).values
+        return ((lo + hi) / 2).tolist(), float((hi - lo).max() / 2)
+
+    def memory(self):
+        torch = self.torch
+        free, total = torch.cuda.mem_get_info()
+        return dict(torch_allocated=int(torch.cuda.memory_allocated()), torch_reserved=int(torch.cuda.memory_reserved()),
+                    device_free=int(free), device_total=int(total), state_bytes=int(self._field_bytes()),
+                    state_memory=self.last_mode, scene_builds=self.scene.scene_builds,
+                    scene_build_budget=scenes.SCENE_BUILD_BUDGET, edit_mode=self.scene.edit_mode,
+                    edit_fallback=self.scene.fallback)
+
+
+def _ms(seconds):
+    return round(seconds * 1000, 2)
+
+
+def selfcheck(scene="near", resolution=128, spp=8):
+    """Compares in-place editing with a full rebuild after every movable object was moved once: first-hit object ids,
+    the direct image (same camera seed) and the carrier's patch centres. Needs the GPU; loads no learned component."""
+    import torch
+    out = {}
+    backends = {m: CofloBackend(scene, resolution, edit_mode=m, components=False) for m in ("inplace", "rebuild")}
+    cfg = backends["inplace"].default_config()
+    moved = {}
+    for name in cfg:
+        for step in (0.12, -0.12, 0.05, -0.05):
+            trial = {k: dict(v, pos=list(v["pos"])) for k, v in cfg.items()}
+            trial[name]["pos"][0] += step
+            if backends["inplace"].validate(trial)[0]:
+                cfg, moved[name] = trial, trial[name]
+                break
+    if not moved:
+        raise RuntimeError("no admissible test move found")
+    res = {}
+    for mode, b in backends.items():
+        b.apply_scene(cfg)
+        sample, _ = b.trace(spp, 5)
+        direct, _, _ = b.shade(sample)
+        car = b.scene.car
+        n = car.NP
+        centres, normals, _ = car.rays(torch.arange(n, device="cuda"), torch.zeros(n, dtype=torch.long, device="cuda"),
+                                       torch.full((n, 4), .5, dtype=torch.float64, device="cuda"))
+        res[mode] = dict(ids=b.ids(), direct=direct, centres=centres.cpu().numpy(), normals=normals.cpu().numpy(),
+                         mode=b.scene.edit_mode, fallback=b.scene.fallback)
+    a, r = res["inplace"], res["rebuild"]
+    out["moved"] = moved
+    out["inplace_mode_in_force"] = a["mode"]
+    out["inplace_fallback"] = a["fallback"]
+    out["ids_differing_pixels"] = int((a["ids"] != r["ids"]).sum())
+    den = float(np.linalg.norm(r["direct"])) or 1.0
+    out["direct_relative_l2"] = float(np.linalg.norm(a["direct"] - r["direct"])) / den
+    out["patch_centre_max_abs"] = float(np.abs(a["centres"] - r["centres"]).max())
+    out["patch_normal_max_abs"] = float(np.abs(a["normals"] - r["normals"]).max())
+    out["ok"] = (a["mode"] == "inplace" and out["ids_differing_pixels"] == 0 and out["direct_relative_l2"] < 1e-3
+                 and out["patch_centre_max_abs"] < 1e-9 and out["patch_normal_max_abs"] < 1e-9)
+    return out

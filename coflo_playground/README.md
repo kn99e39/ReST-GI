@@ -1,0 +1,216 @@
+# CoFLO playground
+
+An interactive viewport on top of the canonical `coflo` package. You move the
+boxes, the sphere or the lights of a scene by hand, and the panel shows how long
+each part of the answer took: the preview frame, the state build and the two
+edit latencies.
+
+The playground is a consumer of `coflo`. It adds no transport code and changes
+nothing in `coflo/` or `experiments/`. It is a tool, not an experiment: its
+numbers are for looking at behaviour, not for a worklog.
+
+## Status
+
+| Part | Checked |
+|---|---|
+| Engine loop, HTTP server, browser client | Yes, on the CPU stand-in scene (`tests/test_coflo_playground.py`; pointer and key input through headless Chrome) |
+| Pose rule for the WL101 rooms (`rules.py`) | Yes, against every WL100 configuration and light row |
+| In-place editing against a full rebuild (`--selfcheck`) | Yes for `near`, `sss` and `area`: same object ids, same direct image (relative L2 below 2e-7), same patch centres and normals |
+| State build after a sphere move, in place against rebuild | `near` and `sss`: the differences shrink with the budget as sampling noise does, and the image means agree within 0.1 %. Not run for `area` |
+| Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels |
+
+Not checked: the `host` memory mode, refine rounds on a CoFLO scene, and a
+state build of `area`.
+
+A state build is not bit-repeatable: two builds of one scene with one seed
+differ by about the sampling noise of the budget. The cause was not looked
+for.
+
+## Start
+
+From the repository root, with the environment that runs WL139:
+
+```powershell
+$env:PYTHONUTF8 = 1
+external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene near
+```
+
+Then open `http://127.0.0.1:8139/`. `--open` opens it for you.
+
+Try the viewport without a GPU:
+
+```powershell
+external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene mock
+```
+
+### First run on the GPU
+
+Run the self-check before trusting the viewport. It moves the scene once, in
+place and through a full rebuild, and compares the object ids, the direct image
+and the patch centres and normals. It prints a JSON report and exits with 0
+only when they agree.
+
+```powershell
+external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --selfcheck --scene near
+external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --selfcheck --scene area
+```
+
+If the in-place path fails or disagrees, start with `--edit-mode rebuild`. The
+viewport also falls back to rebuild on its own when an in-place edit raises.
+The Memory table then shows edit mode `rebuild` and the reason.
+
+## Scenes and checkpoints
+
+| `--scene` | Scene | Editable | Components loaded |
+|---|---|---|---|
+| `near` | WL101 Mirror Like room | two boxes (position, yaw), sphere, light | operators, Global generator |
+| `sss` | WL101 room with the subsurface sphere | two boxes, sphere, light | operators, generator, scatter kernel |
+| `area` | WL138 area-light room | sphere, rectangular light | operators, generator |
+| `mock` | CPU stand-in | two boxes, sphere, light | none |
+
+Checkpoints are read from `results/coflo139/phase_c` (`<scene>_operators.pt`,
+`<scene>_generator.pt`, `sss_kernel.pt`). `--checkpoints DIR` points somewhere
+else. These three scenes are the ones with Phase C components; another scene
+needs its own trained components and a scene class in `scenes.py`.
+
+The object panel marks a pose that lies outside the range the generator was
+trained on. The pose is still accepted; the learned part of the state is then
+an extrapolation. The sphere of `near` and `sss` stood at one position in every
+training scene, so any other sphere position is outside the range.
+
+## What a frame is
+
+The image is the sum of two parts.
+
+- **Direct part**: emission and the first two bounces, traced by
+  `TransportCamera` for the current geometry at every frame.
+- **State part**: the resident CoFLO state read at the camera hits. The state
+  is the sum of the `single`, `learned` and `explicit` arms of
+  `coflo_response`, as Phase D composes them, plus the medium terms for `sss`.
+
+After a geometry edit the order is:
+
+1. A preview frame at a few samples per pixel. The direct part is current. The
+   state part still belongs to the previous geometry and is tagged **stale**.
+2. After the debounce time, a state build for the new geometry. A newer edit
+   aborts a running build between stages.
+3. Accumulation up to the target sample count, then optional refine rounds
+   that average further state builds with new seeds.
+
+A camera move needs no state build. It only restarts accumulation.
+
+## Reading the panel
+
+| Field | Meaning |
+|---|---|
+| Frame time | trace and shade time of the last frame, with its sample count |
+| Geometry edit: apply | time to push the edit into the scene and the carrier |
+| edit → preview | from the edit command to the first frame that shows it |
+| edit → state | from the edit command to the first frame with a current state |
+| State build | per-stage times of the last build, in the stage names of `coflo_response` |
+| State budget | launches × packets of the build |
+| Memory | device memory in use, and where the state was summed (device or host) |
+
+Timings are wall-clock times in the server process. They include Dr.Jit kernel
+compilation whenever a kernel is new. The first two frames after start, and the
+first one or two edits of each kind, each compile for about two seconds on an
+RTX 5080; later frames and edits reuse the kernels.
+
+One run on an RTX 5080 (`near`, 256², in-place editing, draft budget), for
+orientation only:
+
+| Step | Time |
+|---|---|
+| scene update of a box or sphere move | about 15 ms |
+| camera trace, 2 samples per pixel | about 28 ms |
+| state read | about 20 ms |
+| state build | 4.1 to 4.3 s |
+
+## Controls
+
+| Input | Action |
+|---|---|
+| drag on an object or light handle | move in the horizontal plane |
+| Shift + drag | move along the up axis |
+| Q / E | rotate the selected box by 5° (with Shift, 1°) |
+| arrow keys, PageUp / PageDown | nudge the selection |
+| drag on empty space, or right button | orbit |
+| Ctrl + drag, or middle button | pan |
+| wheel | dolly |
+| Esc | deselect |
+| R | rebuild the state now |
+
+Positions and yaw can also be typed in the object panel. A pose that would
+intersect a wall, another object or the sphere is rejected, and the viewport
+says why.
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--preset` | `draft` | state budget: `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22 |
+| `--resolution` | 256 | viewport side in pixels (32 to 1024) |
+| `--edit-mode` | `inplace` | `inplace` edits the Mitsuba scene and moves the carrier; `rebuild` makes a new adapter per edit, as Phase D does |
+| `--state-memory` | `auto` | where the emitted states are summed during a build: `device`, `host`, or chosen from free memory |
+| `--no-generator` | off | state without the Global generator |
+| `--no-auto-update` | off | build the state only on request |
+| `--host`, `--port` | 127.0.0.1, 8139 | the server refuses requests whose Host or Origin is not loopback |
+
+The budget, sample counts, debounce time, refine rounds and the shown channel
+can be changed in the panel while it runs.
+
+### Channels
+
+| Channel | Content |
+|---|---|
+| total | everything |
+| LOW only | emitters seen directly and path orders n = 1 and 2 |
+| HIGH only | path orders n ≥ 3 |
+
+The split by order is the one of Phase D `camera_bands`. In `near` and `area`
+LOW is the direct part and HIGH is the state part. In `sss` the medium boundary
+is read from the state for every order, so LOW also takes the state's `q`
+reading (n = 1 at a first hit, n = 2 at the second hit) and the `single`
+reading at a first hit (n = 2).
+
+## Known limits
+
+- **The state build has a fixed cost.** The dense response and the generator
+  are applied over all patches whatever the packet count, so a small budget
+  does not make the build proportionally short. A geometry edit therefore shows
+  a stale-state preview first.
+- **Light moves compile new kernels.** `coflo.physical.emission` passes light
+  positions to Dr.Jit as Python numbers, which become literals in the kernel.
+  Each new light position costs a compilation. The camera does not have this
+  cost, because the playground passes it as opaque variables.
+- **Rebuild mode has a scene-build budget.** OptiX compilation fails after
+  about 300 scene builds in one process (WL139 worklog). The panel counts the
+  builds. Whether in-place editing stays clear of the limit is not yet known.
+- **Memory.** The resident state is one functional field on the device, about
+  2.3 MB per patch, so about 3 GB for the 1,306 patches of `near`. A build
+  needs more than that for a short time. Another job on the same GPU may leave
+  too little; `--state-memory host` lowers the peak at the cost of copies.
+- **Isolated bright pixels in `near`.** They belong to the direct part, not to
+  the state: the second-bounce term L2, where the second hit lies on the
+  mirror-like panel (GGX roughness 0.01; the brightest ones) or on the wall
+  close to the light. A next-event estimate there is rarely large, and then
+  very large. The estimator is the one of `TransportCamera`, unbiased, and the
+  viewport shows it without a clamp. HIGH only shows the scene without them.
+- **A failed build is not repeated on its own.** The error stays in the panel
+  and frames keep coming. Press R, or change the scene or the budget, to try
+  again.
+
+## Layout
+
+| File | Role |
+|---|---|
+| `engine.py` | the loop: commands, preview, state build, accumulation, frame packing; the backend interface is in its docstring |
+| `server.py` | loopback HTTP server: static files, `/info`, `/status`, `/frame` (long poll), `/cmd` |
+| `backend_coflo.py` | the CoFLO backend: camera trace, resident state, state build, `selfcheck` |
+| `scenes.py` | scene classes over the WL139 fixtures, in-place and rebuild edit paths, checkpoint loading |
+| `rules.py` | pose rule for the WL101 rooms (numpy) |
+| `camera.py` | pinhole math (numpy) and the Dr.Jit ray generator |
+| `backend_mock.py` | CPU stand-in for tests and for trying the viewport |
+| `web/` | the browser client |
+
+Tests: `python -m unittest tests.test_coflo_playground` (CPU only).

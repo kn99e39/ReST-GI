@@ -1,0 +1,442 @@
+"""Scenes of the playground: the WL139 fixture families that have trained Phase C components.
+
+  near   WL101 Mirror Like room   (boxes A and B, the sphere and the point light move)   generator + group operators
+  sss    WL101 SSS Sphere room    (boxes A and B, the sphere and the point light move)   + medium scatter kernel
+  area   WL138 area-light room    (opaque sphere and the area light move)         generator + group operators
+
+A scene owns the coflo scene adapter (built by the unchanged experiment adapters in experiments/coflo139) and its
+SurfaceCarrier, and applies a configuration {object id: {"pos": [x, y, z], "yaw": rad}} in one of two ways:
+
+  inplace   the Mitsuba scene is edited in place (pt86.Ctx.set_geom for the WL101 rooms, scene parameters for the
+            WL138 room) and the carrier is moved by SurfaceCarrier.set_pose; no new scene is created
+  rebuild   a new adapter and carrier are built for every configuration, as WL139 Phase D does. Dr.Jit's OptiX
+            compile fails after about 300 scene builds in one process (WL139 worklog), so this mode has a budget.
+
+Learned components are loaded from a directory holding <family>_operators.pt, <family>_generator.pt and, for sss,
+sss_kernel.pt (default: results/coflo139/phase_c). Nothing here trains or changes them.
+"""
+
+import copy
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from . import camera as CAM
+from . import rules
+
+ROOT = Path(__file__).resolve().parents[1]
+EXP139 = ROOT / "experiments" / "coflo139"
+CHECKPOINTS = ROOT / "results" / "coflo139" / "phase_c"
+SCENES = ("near", "sss", "area")
+SCENE_BUILD_BUDGET = 300        # about where Dr.Jit's OptiX compile starts to fail in one process (WL139 worklog)
+
+
+def experiment_modules():
+    """The WL139 scene adapters (experiments/coflo139/fixtures.py, scenes_b.py), imported unchanged."""
+    for p in (str(ROOT), str(EXP139)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import mitsuba as mi
+    if mi.variant() != "cuda_ad_rgb":
+        mi.set_variant("cuda_ad_rgb")
+    import fixtures
+    import scenes_b
+    return fixtures, scenes_b
+
+
+def load_components(family, directory=None, generator=True):
+    """Frozen learned components of a family: group operators, Global generator (with its training frame), and the
+    medium kernel of sss. Returns a dict; files are read only."""
+    import torch
+    from coflo.training import global_training as GT
+    directory = Path(directory or CHECKPOINTS)
+    files = {}
+    path = directory / f"{family}_operators.pt"
+    d = torch.load(path, map_location="cpu", weights_only=False)
+    files["operators"] = str(path)
+    out = dict(operators={g: K.cuda() for g, K in d["operators"].items()}, generator=None, frame=None, kernel=None)
+    if generator:
+        path = directory / f"{family}_generator.pt"
+        out["generator"], meta = GT.load(path)
+        out["frame"] = meta.get("frame")
+        out["generator_meta"] = {k: v for k, v in meta.items() if isinstance(v, (int, float, str, list, tuple))}
+        files["generator"] = str(path)
+    if family == "sss":
+        from coflo.training import medium_training as MT
+        path = directory / "sss_kernel.pt"
+        out["kernel"], _ = MT.load(path)
+        files["medium_kernel"] = str(path)
+    out["files"] = files
+    return out
+
+
+def _plain(x):
+    return json.loads(json.dumps(x, default=lambda v: v.tolist() if hasattr(v, "tolist") else float(v)))
+
+
+def _range(rows):
+    a = np.asarray(rows, np.float64)
+    return a.min(0).tolist(), a.max(0).tolist()
+
+
+def _ms(t0):
+    return round((time.perf_counter() - t0) * 1000, 3)
+
+
+class Scene:
+    family = None
+    up = "z"
+
+    def __init__(self, resolution, edit_mode):
+        if edit_mode not in ("inplace", "rebuild"):
+            raise ValueError(edit_mode)
+        self.resolution, self.edit_mode = int(resolution), edit_mode
+        self.scene_builds = 0
+        self.fallback = None            # why in-place editing was given up, if it was
+        self.fx = self.car = None
+
+    def _new_carrier(self):
+        from coflo.geometry.surfaces import SurfaceCarrier
+        self.car = SurfaceCarrier(self.fx.specs, device="cuda")
+
+    def apply(self, config):
+        """Makes `config` the current configuration. Returns {stage: ms}."""
+        t = {}
+        if self.edit_mode == "inplace":
+            t0 = time.perf_counter()
+            try:
+                self._apply_inplace(config)
+                t["scene_update_inplace"] = _ms(t0)
+            except Exception as e:      # an untested Mitsuba parameter path must not end the session
+                self.fallback = f"{type(e).__name__}: {e}"
+                self.edit_mode = "rebuild"
+                print(f"[playground] in-place edit failed ({self.fallback}); using rebuild from now on", flush=True)
+        if self.edit_mode == "rebuild":
+            t0 = time.perf_counter()
+            self._rebuild(config)
+            t["scene_rebuild"] = _ms(t0)
+            t0 = time.perf_counter()
+            self._new_carrier()
+            t["carrier"] = _ms(t0)
+        self._config = _plain(config)
+        return t
+
+    def config(self):
+        return copy.deepcopy(self._config)
+
+    def default_config(self):
+        return copy.deepcopy(self._default)
+
+    def set_resolution(self, resolution):
+        self.resolution = int(resolution)
+        self.fx.resolution = self.resolution
+
+    def medium_parts(self):
+        """(spec index, world-to-object matrix) of the medium boundary (experiments/coflo139/phase_c.medium_parts)."""
+        from coflo.physical.tracing import medium_spec_index
+        spec = medium_spec_index(self.fx)
+        return spec, np.linalg.inv(np.asarray(self.fx.specs[spec].to_world, np.float64))
+
+
+# ------------------------------------------------------------------------------------------- WL101 rooms (near, sss)
+_SPHERE_HOME = {}
+
+
+class TourScene(Scene):
+    """WL101 Mirror Like ('near') or SSS Sphere ('sss') room, starting at tour state 0 (Phase D near:0 / sss:0)."""
+    up = "z"
+
+    def __init__(self, case, resolution, edit_mode="inplace"):
+        super().__init__(resolution, edit_mode)
+        self.family = self.case = case
+        self.fixtures, self.scenes_b = experiment_modules()
+        self.fixtures.add("ecro_dyn101", "ecro86", "ecro_material100")
+        import scene86
+        self.S = scene86
+        # the authored centre, kept apart from the value _place_sphere writes: a second scene of this process starts
+        # from it, not from wherever the first one left the sphere
+        home = _SPHERE_HOME.setdefault("center", [float(v) for v in scene86.FX["sphere"]["center"]])
+        self._place_sphere(home)
+        self.fx = self.fixtures.TourFixture(case, 0, self.resolution)
+        self.scene_builds = 1
+        self._geom = _plain(self.fx.identity["geometry"])
+        self._lights = _plain(self.fx.light_list)
+        self.radius = float(scene86.FX["sphere"]["radius"])
+        self._sphere0 = [float(v) for v in scene86.FX["sphere"]["center"]]      # the only position of every training scene
+        self._sphere = list(self._sphere0)
+        self._default = self._to_config(self._geom, self._lights, self._sphere)
+        self._config = copy.deepcopy(self._default)
+        self._new_carrier()
+        names = [s.shape_id for s in self.fx.specs]
+        self.spec_object = {names.index("boxA"): 0, names.index("boxB"): 1, names.index("sph"): 2}
+        self._camera = dict(origin=list(self.fx.camera["origin"]), target=list(self.fx.camera["target"]),
+                            fov_deg=float(self.fx.camera["fov_deg"]))
+
+    @staticmethod
+    def _to_config(geom, lights, sphere):
+        c = {f"box{k}": dict(pos=list(geom[k]["c"]), yaw=float(geom[k]["yaw"])) for k in "AB"}
+        c["sphere"] = dict(pos=list(sphere), yaw=0.0)
+        for i, l in enumerate(lights):
+            c[f"light{i}"] = dict(pos=list(l["pos"]), yaw=0.0)
+        return c
+
+    def _to_scene(self, config):
+        geom, lights = copy.deepcopy(self._geom), copy.deepcopy(self._lights)
+        for k in "AB":
+            geom[k]["c"] = [float(v) for v in config[f"box{k}"]["pos"]]
+            geom[k]["yaw"] = float(config[f"box{k}"].get("yaw", geom[k]["yaw"]))
+        for i, l in enumerate(lights):
+            l["pos"] = [float(v) for v in config[f"light{i}"]["pos"]]
+        sphere = [float(v) for v in config["sphere"]["pos"]] if "sphere" in config else list(self._sphere)
+        if len(sphere) != 3:
+            raise ValueError("the sphere position needs three numbers")
+        return geom, lights, sphere
+
+    def default_camera(self):
+        return dict(self._camera)
+
+    def trained_ranges(self):
+        """Per object: range of the generator's training configurations (WL100 train split), or None if unreadable."""
+        try:
+            rows = json.loads(self.scenes_b.WL100_CONFIGS.read_text())[self.case]["train"]
+        except Exception:
+            return {}
+        out = {}
+        for k in "AB":
+            lo, hi = _range([r["geom"][k]["c"] for r in rows])
+            ylo, yhi = _range([[r["geom"][k]["yaw"]] for r in rows])
+            out[f"box{k}"] = dict(min=lo, max=hi, yaw=[ylo[0], yhi[0]])
+        lo, hi = _range([l[0]["pos"] for r in rows for l in r["lights"]])
+        out["light0"] = dict(min=lo, max=hi)
+        out["sphere"] = dict(min=list(self._sphere0), max=list(self._sphere0))     # it never moved in training
+        return out
+
+    def describe(self):
+        tr = self.trained_ranges()
+        objects = []
+        for k in "AB":
+            h = [float(v) for v in self._geom[k]["h"]]
+            objects.append(dict(id=f"box{k}", label=f"box {k}", kind="box", half=h, yaw=True,
+                                bounds=dict(min=[-2.0, -2.0, h[2]], max=[2.0, 2.0, 3.0 - h[2]]), trained=tr.get(f"box{k}")))
+        r = self.radius
+        objects.append(dict(id="sphere", label="sphere", kind="sphere", radius=r, yaw=False,
+                            bounds=dict(min=[-2.0 + r, -2.0 + r, r], max=[2.0 - r, 2.0 - r, 3.0 - r]),
+                            trained=tr.get("sphere")))
+        for i in range(len(self._lights)):
+            objects.append(dict(id=f"light{i}", label="point light" if i == 0 else f"point light {i}", kind="light",
+                                yaw=False, bounds=dict(min=[-1.95, -1.95, 0.05], max=[1.95, 1.95, 2.95]),
+                                trained=tr.get(f"light{i}")))
+        title = {"near": "WL101 Mirror Like room (near)", "sss": "WL101 SSS Sphere room (sss)"}[self.case]
+        return dict(name=self.case, title=title, up="z", objects=objects, backend="coflo",
+                    static=[], room=dict(min=[-2.0, -2.0, 0.0], max=[2.0, 2.0, 3.0]),
+                    notes=["Poses are checked geometrically (inside the room, no intersections); the generator's "
+                           "training range is narrower and is shown per object.",
+                           "The sphere stood at one position in every training scene: any other position is outside "
+                           "the generator's training range.",
+                           "Moving a light recompiles the light-side kernels (light positions are kernel constants)."])
+
+    def validate(self, config):
+        try:
+            geom, lights, sphere = self._to_scene(config)
+        except (KeyError, TypeError, ValueError) as e:
+            return False, f"malformed configuration: {e}"
+        return rules.check_room(geom, lights, dict(center=sphere, radius=self.radius), self.S.FX["panel"])
+
+    def _box_matrix(self, box):
+        ax = self.S.box_axes(box["yaw"])
+        m = np.eye(4)
+        for k in range(3):
+            m[:3, k] = ax[k] * box["h"][k]
+        m[:3, 3] = box["c"]
+        return tuple(map(tuple, m))
+
+    def _place_sphere(self, sphere):
+        """The sphere centre the experiment code reads when it builds a scene or its geometry tables
+        (scene86.FX['sphere'], a value of this process only)."""
+        self.S.FX["sphere"]["center"] = [float(v) for v in sphere]
+
+    def _bind_sphere(self, sphere):
+        """The centre enters the kernels as Dr.Jit variables, not as constants, so that a new position compiles
+        nothing new: pt86.Ctx.SC (patch lookup of the material) and the medium walk's centre."""
+        fx = self.fx
+        centre = [fx.dr.opaque(fx.mi.Float, float(v)) for v in sphere]
+        fx.ctx.SC = centre
+        if getattr(fx, "medium", None) is not None:
+            fx.medium = dict(fx.medium, center=centre)
+
+    def _apply_inplace(self, config):
+        from coflo.geometry.surfaces import SurfaceSpec
+        geom, lights, sphere = self._to_scene(config)
+        fx = self.fx
+        moved = sphere != self._sphere
+        if moved:
+            key, r = "sph.to_world", self.radius
+            if key not in fx.ctx.params:
+                raise KeyError(f"scene parameter {key} is not exposed")
+            self._place_sphere(sphere)
+            fx.ctx.params[key] = fx.mi.Transform4f.translate(sphere).scale([r, r, r])   # applied by set_geom's update
+        if geom != self._geom or moved:
+            fx.ctx.set_geom(geom)                       # the fixture's own in-place editor (pt86.Ctx.set_geom)
+            if sphere != self._sphere0 or moved:
+                self._bind_sphere(sphere)               # set_geom restores constants
+            specs = list(fx.specs)
+            if moved:
+                i = self.car.index["sph"]
+                m = self.fixtures.sphere_matrix(sphere, self.radius)
+                specs[i] = SurfaceSpec("sph", "sphere", m, specs[i].patch_size)
+                self.car.set_pose("sph", m)
+            for name, key in (("boxA", "A"), ("boxB", "B")):
+                i = self.car.index[name]
+                m = self._box_matrix(geom[key])
+                specs[i] = SurfaceSpec(name, "box", m, specs[i].patch_size)
+                self.car.set_pose(name, m)
+            fx.specs = specs
+            self.car.specs = tuple(specs)
+        if lights != self._lights:
+            fx.light_list = lights
+            fx.lights = fx.pt.Lights(lights)
+            pos, rgb, axis, cc = self.S.light_arrays(lights)
+            fx.spots = tuple(dict(pos=pos[i], rgb=rgb[i], axis=axis[i], cos_cutoff=float(cc[i])) for i in range(len(lights)))
+        fx.identity = dict(fx.identity, geometry=geom, lights=lights, sphere=sphere, state="playground")
+        self._geom, self._lights, self._sphere = geom, lights, sphere
+
+    def _rebuild(self, config):
+        geom, lights, sphere = self._to_scene(config)
+        self._place_sphere(sphere)                      # TourConfig builds the sphere, its spec and the medium from it
+        self.fx = self.scenes_b.TourConfig(self.case, geom, lights, resolution=self.resolution, tag="playground")
+        self.scene_builds += 1
+        self._geom, self._lights, self._sphere = geom, lights, sphere
+
+    def set_resolution(self, resolution):
+        super().set_resolution(resolution)
+        self.fx.camera = dict(self.fx.camera, res=self.resolution)
+
+
+# ------------------------------------------------------------------------------------------- WL138 room (area)
+class AreaScene(Scene):
+    """WL138 area-light room: D01 room, opaque sphere, tilted rectangular area light (Phase D area:baseline)."""
+    family = "area"
+    up = "y"
+    LIGHT_HALF = (0.38, 0.24)       # experiments/coflo139/scenes_b.AreaConfig
+    LIGHT_TILT = math.pi / 6
+
+    def __init__(self, resolution, edit_mode="inplace"):
+        super().__init__(resolution, edit_mode)
+        self.fixtures, self.scenes_b = experiment_modules()
+        self.fixtures.add("ecro_use138")
+        from opaque_views import C
+        self.C = C
+        # D01 room (experiments/ecro_d01/common_d01.py): x, z in [-HALF, HALF], y in [0, ROOM_H], y up
+        self.half, self.height = float(getattr(C, "HALF", 1.5)), float(getattr(C, "ROOM_H", 2.0))
+        self._default = dict(object=dict(pos=[float(v) for v in C.FIX_SPHERE_C], yaw=0.0),
+                             light0=dict(pos=[float(v) for v in C.FIX_LIGHT["pos"]], yaw=0.0))
+        self._config = copy.deepcopy(self._default)
+        self._rebuild(self._config)
+        self._new_carrier()
+        index = [s.shape_id for s in self.fx.specs].index("object")
+        self.spec_object = {index: 0}
+        self.radius = float(np.linalg.norm(np.asarray(self.fx.specs[index].to_world, np.float64)[:3, 0]))
+        # the fixture's own camera (V0), read from its sensor; the orbit target is the point of the optical axis
+        # nearest to the sphere's reference position
+        o, f, r, u = self.fx.pinhole()
+        f = np.asarray(f, np.float64) / np.linalg.norm(f)
+        distance = max(float((np.asarray(self._default["object"]["pos"]) - np.asarray(o, np.float64)) @ f), 0.5)
+        self._camera = CAM.from_pinhole(o, f, r, u, distance)
+        self._params = None
+
+    def default_camera(self):
+        return dict(self._camera)
+
+    def _light_extent(self):
+        """World half extents (x, y, z) of the tilted light rectangle."""
+        hx, hy = self.LIGHT_HALF
+        return np.array([hx, hy * math.sin(self.LIGHT_TILT), hy * math.cos(self.LIGHT_TILT)])
+
+    def trained_ranges(self):
+        try:
+            rows = self.scenes_b.area_configs("train")
+        except Exception:
+            return {}
+        out = {}
+        for key, name in (("sphere", "object"), ("light", "light0")):
+            lo, hi = _range([r[key] for r in rows])
+            out[name] = dict(min=lo, max=hi)
+        return out
+
+    def describe(self):
+        tr = self.trained_ranges()
+        r, h, H = self.radius, self.half, self.height
+        e = self._light_extent()
+        objects = [dict(id="object", label="sphere", kind="sphere", radius=r, yaw=False,
+                        bounds=dict(min=[-h + r, r, -h + r], max=[h - r, H - r, h - r]), trained=tr.get("object")),
+                   dict(id="light0", label="area light", kind="light", yaw=False, extent=e.tolist(),
+                        bounds=dict(min=[-h + e[0], e[1], -h + e[2]], max=[h - e[0], H - e[1], h - e[2]]),
+                        trained=tr.get("light0"))]
+        return dict(name="area", title="WL138 area-light room (area)", up="y", objects=objects, backend="coflo",
+                    static=[], room=dict(min=[-h, 0.0, -h], max=[h, H, h]),
+                    notes=["The light keeps its size, tilt and radiance; only its position moves."])
+
+    def validate(self, config):
+        try:
+            s = np.asarray(config["object"]["pos"], np.float64)
+            l = np.asarray(config["light0"]["pos"], np.float64)
+            if s.shape != (3,) or l.shape != (3,) or not (np.isfinite(s).all() and np.isfinite(l).all()):
+                raise ValueError("positions must be three finite numbers")
+        except (KeyError, TypeError, ValueError) as e:
+            return False, f"malformed configuration: {e}"
+        r, h, H, eps = self.radius, self.half, self.height, 1e-3
+        if abs(s[0]) > h - r - eps or abs(s[2]) > h - r - eps or not r + eps <= s[1] <= H - r - eps:
+            return False, "the sphere leaves the room"
+        e = self._light_extent()
+        if abs(l[0]) > h - e[0] - eps or abs(l[2]) > h - e[2] - eps or not e[1] + eps <= l[1] <= H - e[1] - eps:
+            return False, "the light leaves the room"
+        if np.linalg.norm(l - s) < r + float(np.linalg.norm(self.LIGHT_HALF)) + 0.02:
+            return False, "the light is too close to the sphere"
+        return True, ""
+
+    def _apply_inplace(self, config):
+        import mitsuba as mi
+        from coflo.geometry.surfaces import SurfaceSpec
+        sphere = [float(v) for v in config["object"]["pos"]]
+        light = [float(v) for v in config["light0"]["pos"]]
+        if self._params is None:
+            self._params = mi.traverse(self.fx.scene)
+            for key in ("object.to_world", "light0.to_world"):
+                if key not in self._params:
+                    raise KeyError(f"scene parameter {key} is not exposed")
+        T = mi.Transform4f
+        r = self.radius
+        normal = [0.0, -math.cos(self.LIGHT_TILT), math.sin(self.LIGHT_TILT)]
+        target = [light[k] + normal[k] for k in range(3)]
+        # the transforms AreaConfig builds: sphere = translate(centre) scale(radius); light = look_at @ scale(half)
+        self._params["object.to_world"] = T.translate(sphere).scale([r, r, r])
+        self._params["light0.to_world"] = T.look_at(origin=light, target=target, up=[0.0, 0.0, 1.0]) @ \
+            T.scale([self.LIGHT_HALF[0], self.LIGHT_HALF[1], 1.0])
+        self._params.update()
+        i = self.car.index["object"]
+        m = self.fixtures.sphere_matrix(sphere, r)
+        specs = list(self.fx.specs)
+        specs[i] = SurfaceSpec("object", "sphere", m, specs[i].patch_size)
+        self.car.set_pose("object", m)
+        self.fx.specs = specs
+        self.car.specs = tuple(specs)
+        self.fx.sphere_center = sphere
+        self.fx.identity = dict(self.fx.identity, light=light, sphere=sphere, view="playground")
+
+    def _rebuild(self, config):
+        self.fx = self.scenes_b.AreaConfig(config["light0"]["pos"], config["object"]["pos"], self.resolution,
+                                           tag="playground")
+        self.scene_builds += 2          # AreaConfig loads the scene twice (adapter scene and the reference context)
+        self._params = None
+
+
+def make(name, resolution, edit_mode="inplace"):
+    if name in ("near", "sss"):
+        return TourScene(name, resolution, edit_mode)
+    if name == "area":
+        return AreaScene(resolution, edit_mode)
+    raise ValueError(f"unknown scene {name!r}; choose one of {SCENES}")
