@@ -255,3 +255,5 @@ and dielectric patches carry 27 %.
 ## Status
 
 Closed with the frozen outcome: every factor family NOT_IDENTIFIED, baseline reproduced. No successor is authorised.
+
+**Owner decision (2026-12-22):** the BMW27 collapse investigation is wrapped up here ("일단 BMW Scene은 이쯤에서 단도리 치자"). The early drop near step 70–80 and the LR3-only recovery stay open, uninvestigated questions.
