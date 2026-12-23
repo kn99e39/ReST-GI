@@ -13,7 +13,9 @@ Lifecycle:
                   is about 2.3 KB per address, so states wait in host memory and go to the device one at a time)
   read()          evaluates any kept state at traced camera records (TransportCamera.trace); any number of cameras
                   read the same state without rebuilding it. The readout is the assembled (conforming) lumped
-                  reconstruction (coflo.transport.readout); readout="lumped" reads the plain per-address lumped one
+                  reconstruction (coflo.transport.readout); readout="lumped" reads the plain per-address lumped one.
+                  A state on per-patch lattices (a StateLayout) has no assembled readout yet: it is read lumped,
+                  and only when the caller says so (readout="lumped")
   matches()       whether the state was built for a given configuration and parameter identity; after an edit of
                   geometry or lights it does not match, and reading it is the stale-transport arm
   release()       drops the host copies
@@ -58,41 +60,53 @@ def carrier_hash(carrier):
 
 
 class SceneState:
-    def __init__(self, configuration, parameters, carrier):
+    def __init__(self, configuration, parameters, carrier, layout=None):
         self.configuration = json.loads(json.dumps(configuration, default=str))
         self.parameters = dict(parameters)
         self.carrier = carrier
+        self.layout = layout                    # StateLayout of the kept states; None: dense (5, 11) states
         self.geometry = carrier_hash(carrier)
         self.fields, self.exits, self.timing, self.events = {}, {}, {}, []
 
     # ------------------------------------------------------------------------------------------------- lifecycle
     @classmethod
     def build(cls, adapter, carrier, operators, spatial, *, launches, packets, seed, configuration, parameters,
-              generator=None, geometry=None, medium=None, keep=None, arms=None):
+              generator=None, geometry=None, medium=None, keep=None, arms=None, layout=None):
         """Runs coflo_response once and keeps the emitted states (all, or the names in keep) on the host."""
-        state = cls(configuration, parameters, carrier)
+        state = cls(configuration, parameters, carrier, layout)
         t0 = time.time()
 
         def emit(name, field):
             if keep is None or name in keep:
-                state.fields[name] = field.values.detach().to("cpu", copy=True)
+                state.fields[name] = state._host(field)
                 state.exits[name] = getattr(field, "exits", None)
 
         state.timing = coflo_response(adapter, carrier, operators, spatial, emit, launches=launches, packets=packets,
                                       seed=seed, generator=generator, geometry=geometry, medium=medium,
-                                      arms=arms)
+                                      arms=arms, **({} if layout is None else dict(layout=layout)))
         state.timing["build_total"] = time.time() - t0
         state.events.append(dict(event="built", names=sorted(state.fields), seconds=state.timing["build_total"]))
         return state
 
+    def _host(self, field):
+        """Host copy of a state's values: one tensor (dense), or the list of its lattice-class blocks (layout)."""
+        if self.layout is None:
+            return field.values.detach().to("cpu", copy=True)
+        return field.blocks("cpu", copy=not getattr(field, "streamed", False))    # a host-resident state is kept as it is
+
     def add(self, name, field):
         """Keeps another outgoing state of the same configuration (for example a diagnostic arm)."""
-        self.fields[name] = field.values.detach().to("cpu", copy=True)
+        self.fields[name] = self._host(field)
         self.exits[name] = getattr(field, "exits", None)
 
     def field(self, name):
-        """The named state as a device FunctionalField (5, 11) holding the kept moments."""
-        f = FunctionalField(self.carrier, 5, 11, values=self.fields[name].to(self.carrier.device))
+        """The named state as a device FunctionalField holding the kept moments: (5, 11) when dense, else on the
+        layout's outgoing lattices."""
+        if self.layout is None:
+            f = FunctionalField(self.carrier, 5, 11, values=self.fields[name].to(self.carrier.device))
+        else:
+            host = self.layout.storage == "host"
+            f = self.layout.outgoing_field(self.fields[name] if host else [b.to(self.carrier.device) for b in self.fields[name]])
         if self.exits.get(name) is not None:
             f.exits = self.exits[name]
         return f
@@ -100,9 +114,14 @@ class SceneState:
     def read(self, camera, samples, names, where="x2", medium_only=False, readout="assembled"):
         """{name: [res * res, 3]} readings of the kept states at a camera's traced records; one state on the device at
         a time. The camera's carrier must have the same addresses as this state's carrier. readout: "assembled" (the
-        canonical readout, coflo.transport.readout) or "lumped" (plain per-address lumped evaluation)."""
+        canonical readout, coflo.transport.readout) or "lumped" (plain per-address lumped evaluation). The assembled
+        readout is defined on the dense (5, 11) lattice of analytic face grids; a state on a StateLayout (per-patch
+        lattices, mesh patches) is read with readout="lumped" and refuses "assembled"."""
         if readout not in ("assembled", "lumped"):
             raise ValueError(f"unknown readout {readout!r}")
+        if readout == "assembled" and self.layout is not None:
+            raise NotImplementedError("The assembled readout is not defined for states on a StateLayout (per-patch "
+                                      "lattices); read them with readout='lumped'")
         out = {}
         t0 = time.time()
         for name in names:
@@ -121,7 +140,8 @@ class SceneState:
                 and dict(parameters) == self.parameters and carrier_hash(carrier) == self.geometry)
 
     def nbytes(self):
-        return sum(v.numel() * v.element_size() for v in self.fields.values())
+        blocks = [b for v in self.fields.values() for b in (v if isinstance(v, (list, tuple)) else [v])]
+        return sum(b.numel() * b.element_size() for b in blocks)
 
     def release(self):
         self.fields.clear()
@@ -134,13 +154,18 @@ class SceneState:
                     fields=self.fields, exits=self.exits, timing=self.timing, events=self.events)
 
     @classmethod
-    def from_dict(cls, d, carrier):
+    def from_dict(cls, d, carrier, layout=None):
         """A kept state read through another carrier with the same addresses (a rigidly edited configuration): its
         identity stays the one it was built for, so matches() reports it as stale there."""
-        nb = next(iter(d["fields"].values())).shape[0] if d["fields"] else 0
-        state = cls(d["configuration"], d["parameters"], carrier)
-        if nb and nb != carrier.NP * carrier.NB * 25 * 121:
-            raise ValueError("carrier addresses differ from the state's")
+        state = cls(d["configuration"], d["parameters"], carrier, layout)
+        first = next(iter(d["fields"].values())) if d["fields"] else None
+        if first is not None:
+            if layout is None:
+                same = first.shape[0] == carrier.NP * carrier.NB * 25 * 121
+            else:
+                same = [b.shape[0] for b in first] == [p.values.shape[0] for p in layout.outgoing_field().parts]
+            if not same:
+                raise ValueError("carrier addresses differ from the state's")
         state.geometry, state.fields, state.exits = d["geometry"], dict(d["fields"]), dict(d["exits"])
         state.timing, state.events = dict(d["timing"]), list(d["events"]) + [dict(event="restored")]
         return state

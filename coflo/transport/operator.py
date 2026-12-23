@@ -22,7 +22,7 @@ import math
 import torch
 
 from ..geometry.surfaces import TWO_PI
-from .field import FunctionalField
+from .field import FunctionalField, take_rows
 from .moments import _sample_hat
 
 DT = torch.float64
@@ -111,14 +111,16 @@ class SpatialWeights:
     Stored as a list of (group, patch index tensor, W [P_g, 3, s_out^2, s_in^2]).
     """
 
-    def __init__(self, carrier, s_in, s_out, group_scale, per_node=64, seed=0, chunk_patches=256):
+    def __init__(self, carrier, s_in, s_out, group_scale, per_node=64, seed=0, chunk_patches=256, patches=None):
+        """patches: the patches to build weights for (all patches when absent)."""
         dev = carrier.device
         self.s_in, self.s_out = s_in, s_out
         gen = torch.Generator(device=dev).manual_seed(int(seed))
         n_si, n_so = s_in * s_in, s_out * s_out
         entries = {}
-        for p0 in range(0, carrier.NP, chunk_patches):
-            patches = torch.arange(p0, min(p0 + chunk_patches, carrier.NP), device=dev)
+        wanted = torch.arange(carrier.NP, device=dev) if patches is None else patches
+        for p0 in range(0, len(wanted), chunk_patches):
+            patches = wanted[p0:p0 + chunk_patches]
             P = len(patches)
             si = torch.arange(n_si, device=dev)
             patch = patches.repeat_interleave(n_si * per_node)
@@ -130,7 +132,7 @@ class SpatialWeights:
             group, scale = group_scale(patch, q)
             lu, au0, au1 = stencil_1d(s_out, qu)
             lv, av0, av1 = stencil_1d(s_out, qv)
-            local_p = patch - p0
+            local_p = torch.arange(P, device=dev).repeat_interleave(n_si * per_node)
             for g in torch.unique(group).tolist():
                 sel = group == g
                 W = torch.zeros(P, 3, n_so, n_si, dtype=torch.float32, device=dev)
@@ -146,11 +148,124 @@ class SpatialWeights:
                     entries.setdefault(g, []).append((patches[used], W[used]))
         self.groups = {g: (torch.cat([e[0] for e in v]), torch.cat([e[1] for e in v])) for g, v in entries.items()}
 
+    @property
+    def blocks(self):
+        """[(group, patches, W, s_in, s_out)]: the same weights as one list of blocks."""
+        return [(g, patches, W, self.s_in, self.s_out) for g, (patches, W) in self.groups.items()]
 
-def apply_response(incident, operators, spatial, out=None, chunk_patches=64, groups=None):
-    """out (FunctionalField, (s_out, a_out)) += S[incident]; operators: {group: K [3, n_out, n_in]}. groups restricts
-    the response to those material groups (sequence-resolved diagnostics); None applies every group."""
+
+class LayoutSpatial:
+    """Spatial weights of a state layout: one SpatialWeights per distinct (s_in, s_out) pair of its patches."""
+
+    def __init__(self, layout, group_scale, per_node=64, seed=0, chunk_patches=256):
+        self.layout = layout
+        self.parts = [SpatialWeights(layout.carrier, s_in, s_out, group_scale, per_node, seed + 7919 * k, chunk_patches, patches)
+                      for k, (s_in, s_out, patches) in enumerate(layout.spatial_classes())]
+
+    @property
+    def blocks(self):
+        return [b for part in self.parts for b in part.blocks]
+
+
+class OperatorStore(dict):
+    """{key: K} with the operators kept in host memory (a reference-resolution operator is 291 MB; a scene with a
+    hundred material groups does not hold them on the card). ``stage(key, device)`` gives the device copy, kept in a
+    least-recently-used cache of at most ``budget`` bytes."""
+
+    def __init__(self, items=(), budget=4 << 30):
+        super().__init__(items)
+        self.budget = budget
+        self._staged = {}
+
+    def stage(self, key, device):
+        hit = self._staged.pop(key, None)
+        if hit is None or hit.device != torch.device(device):
+            hit = self[key].to(device)
+        self._staged[key] = hit                                 # most recently used last
+        held = sum(v.numel() * v.element_size() for v in self._staged.values())
+        for old in list(self._staged):
+            if held <= self.budget or old == key:
+                break
+            held -= self._staged[old].numel() * self._staged[old].element_size()
+            del self._staged[old]
+        return hit
+
+    def release(self):
+        self._staged.clear()
+
+
+def operator_for(operators, group, a_in, a_out, NB, device=None):
+    """K of a group at the given angular node counts: operators[(group, a_in, a_out)], or operators[group] when its
+    shape is that one. device: where it is needed (an operator kept elsewhere is staged there)."""
+    key = (group, a_in, a_out)
+    K = operators.get(key)
+    if K is None:
+        key, K = group, operators.get(group)
+    if K is None or K.shape[1] != NB * a_out * a_out or K.shape[2] != NB * a_in * a_in:
+        raise KeyError(f"No operator of group {group} for angular nodes ({a_in}, {a_out})")
+    if device is not None and K.device != torch.device(device):
+        K = operators.stage(key, device) if hasattr(operators, "stage") else K.to(device)
+    return K
+
+
+def _apply_blocks(incident, operators, spatial, out, groups):
+    """apply_response for states with per-patch lattices: every block of patches that share a group and both
+    lattices goes through the same two products as the dense case."""
     car = incident.carrier
+    NB = car.NB
+    zero = torch.zeros(car.NP, dtype=torch.long, device=car.device)
+    cls_in = zero if incident.lattices is None else incident.lattices.cls
+    cls_out = zero if out.lattices is None else out.lattices.cls
+    loc_in = None if incident.lattices is None else incident.lattices.local
+    loc_out = None if out.lattices is None else out.lattices.local
+    for g, patches, W, s_in, s_out in spatial.blocks:
+        if g < 0 or (groups is not None and g not in groups):
+            continue
+        pair = cls_in[patches] * len(out.parts) + cls_out[patches]
+        for key in torch.unique(pair).tolist():
+            sel = torch.nonzero(pair == key)[:, 0]
+            pin, pout = incident.parts[key // len(out.parts)], out.parts[key % len(out.parts)]
+            a_in, a_out = pin.lattice.sizes[2], pout.lattice.sizes[2]
+            if pin.lattice.sizes[0] != s_in or pout.lattice.sizes[0] != s_out:
+                raise ValueError("Spatial weights and state lattices disagree")
+            K = operator_for(operators, g, a_in, a_out, NB, W.device)
+            inv = pin.values.view(pin.count, NB, s_in * s_in, a_in * a_in, 3)
+            outv = pout.values.view(pout.count, NB, s_out * s_out, a_out * a_out, 3)
+            pp = patches[sel]
+            li = pp if loc_in is None else loc_in[pp]
+            lo = pp if loc_out is None else loc_out[pp]
+            chunk = max(64, (1 << 24) // (s_in * s_in * NB * max(a_in, a_out) ** 2))
+            staged = outv.device != W.device                 # host-resident output: one chunk on the device at a time
+            for c0 in range(0, len(sel), chunk):
+                Wc = W[sel[c0:c0 + chunk]]
+                n = len(Wc)
+                x = take_rows(inv, li[c0:c0 + chunk]).permute(0, 2, 1, 3, 4).reshape(n, s_in * s_in, NB * a_in * a_in, 3)
+                rows = lo[c0:c0 + chunk]
+                part = torch.empty((n, NB, s_out * s_out, a_out * a_out, 3), dtype=outv.dtype, device=W.device) if staged else None
+                for c in range(3):
+                    t = torch.matmul(x[..., c], K[c].T)
+                    y = torch.matmul(Wc[:, c], t)
+                    y = y.view(n, s_out * s_out, NB, a_out * a_out).permute(0, 2, 1, 3)
+                    if staged:
+                        part[..., c] = y.to(outv.dtype)
+                    else:
+                        outv[rows, ..., c] += y.to(outv.dtype)
+                if staged:
+                    outv[rows.to(outv.device)] += part.to(outv.device)
+    return out
+
+
+def apply_response(incident, operators, spatial, out=None, chunk_patches=64, groups=None, layout=None):
+    """out (FunctionalField, (s_out, a_out)) += S[incident]; operators: {group: K [3, n_out, n_in]}. groups restricts
+    the response to those material groups (sequence-resolved diagnostics); None applies every group.
+
+    With per-patch lattices (layout, or fields that carry them) operators may also hold {(group, a_in, a_out): K}."""
+    car = incident.carrier
+    if layout is not None and out is None:
+        out = layout.outgoing_field()
+    if (incident.lattices is not None or (out is not None and out.lattices is not None) or not hasattr(spatial, "groups")
+            or getattr(incident, "streamed", False)):
+        return _apply_blocks(incident, operators, spatial, out, groups)
     s_in, a_in = incident.lattice.sizes[0], incident.lattice.sizes[2]
     any_K = next(iter(operators.values()))
     n_out = any_K.shape[1]
@@ -176,6 +291,44 @@ def apply_response(incident, operators, spatial, out=None, chunk_patches=64, gro
                 y = y.view(len(pp), s_out * s_out, NB, a_out * a_out).permute(0, 2, 1, 3)
                 outv[pp, ..., c] += y.to(outv.dtype)
     return out
+
+
+def response_block(x, patches, operators, spatial, a_out):
+    """Differentiable S on patches that share their lattices: x [n, NB, s_in^2, a_in^2, 3] (incident moments of
+    `patches`) -> [n, NB, s_out^2, a_out^2, 3]. spatial: an object with ``blocks``; the blocks whose spatial nodes are
+    those of x (and whose patches include these) are applied with the operator of (group, a_in, a_out)."""
+    n, NB, si, ai, _ = x.shape
+    s_in, a_in = round(math.sqrt(si)), round(math.sqrt(ai))
+    xt = x.permute(0, 2, 1, 3, 4).reshape(n, si, NB * ai, 3)
+    y = None
+    for g, gp, W, b_in, b_out in spatial.blocks:
+        if g < 0 or b_in != s_in:
+            continue
+        hit = torch.searchsorted(gp, patches).clamp(max=len(gp) - 1) if _sorted(gp) else None
+        if hit is None:
+            row = torch.full((int(max(gp.max(), patches.max())) + 1,), -1, dtype=torch.long, device=x.device)
+            row[gp] = torch.arange(len(gp), device=x.device)
+            r = row[patches]
+        else:
+            r = torch.where(gp[hit] == patches, hit, torch.full_like(hit, -1))
+        sel = torch.nonzero(r >= 0)[:, 0]
+        if len(sel) == 0:
+            continue
+        if y is None:
+            y = x.new_zeros(n, b_out * b_out, NB * a_out * a_out, 3)
+        elif y.shape[1] != b_out * b_out:
+            raise ValueError("Patches of more than one outgoing spatial lattice")
+        Wc, K = W[r[sel]], operator_for(operators, g, a_in, a_out, NB, W.device)
+        for c in range(3):
+            t = torch.matmul(xt[sel, :, :, c], K[c].T)
+            y[sel, :, :, c] = y[sel, :, :, c] + torch.matmul(Wc[:, c], t)
+    if y is None:
+        return None
+    return y.view(n, -1, NB, a_out * a_out, 3).permute(0, 2, 1, 3, 4)
+
+
+def _sorted(x):
+    return len(x) < 2 or bool((x[1:] > x[:-1]).all())
 
 
 def response_rows(x, patches, operators, spatial):

@@ -21,21 +21,24 @@ import torch
 
 from ..physical.interop import release_device_memory  # noqa: F401  (re-exported for experiment drivers)
 from ..transport.coupling import source_state
-from ..transport.field import FunctionalField
-from ..transport.generator import GlobalGenerator, PatchGeometry, bin_moment_basis, response_features
-from ..transport.operator import SpatialWeights, response_rows
+from ..transport.field import FunctionalField, take_rows
+from ..transport.generator import GlobalGenerator, PatchGeometry, bin_moment_basis, field_bin_moments, response_features
+from ..transport.operator import LayoutSpatial, SpatialWeights, response_block, response_rows
 from ..transport.relations import form_factors
 from .targets import probe_states
 
 
-def patch_response_features(carrier, group_scale, operators):
+def patch_response_features(carrier, group_scale, operators, table=None):
     """[P, 16] response features at patch centres: the group's operator descriptors with the albedo terms scaled by
-    the group's RGB scale there. Groups without a surface operator (medium boundaries) get zeros."""
+    the group's RGB scale there. Groups without a surface operator (medium boundaries) get zeros. table: the
+    descriptors {group: [16]} when they were taken from operators that are no longer held (state layouts compile a
+    group's reference operator once, for the layout rule and these descriptors)."""
     dev = carrier.device
     patch = torch.arange(carrier.NP, device=dev)
     q = torch.full((carrier.NP, 4), .5, dtype=torch.float64, device=dev)
     group, scale = group_scale(patch, q)
-    table = {g: response_features(K) for g, K in operators.items()}
+    if table is None:
+        table = {g: response_features(K) for g, K in operators.items() if not isinstance(g, tuple)}
     out = torch.zeros(carrier.NP, 16, dtype=torch.float32, device=dev)
     for g, f in table.items():
         sel = group == g
@@ -45,6 +48,49 @@ def patch_response_features(carrier, group_scale, operators):
                 v[:, 4 * r:4 * r + 3] *= scale[sel].to(torch.float32)
             out[sel] = v
     return out
+
+
+def layout_relations(adapter, carrier, group_scale, operators, frame, layout, *, seed, relation_rays=4096,
+                     spatial_per_node=64, features=None):
+    """(PatchGeometry, LayoutSpatial) of a configuration on a state layout: what a record holds besides its source
+    and target. It depends on the configuration only, so the records of a configuration that does not change can
+    share it (OnlineRecords(static=True))."""
+    F, open_fraction = form_factors(adapter, carrier, relation_rays, seed + 1)
+    geo = PatchGeometry(carrier, F, open_fraction, patch_response_features(carrier, group_scale, operators, features), frame)
+    return geo, LayoutSpatial(layout, group_scale, per_node=spatial_per_node, seed=seed + 2)
+
+
+def build_layout_record(adapter, carrier, group_scale, operators, depth, frame, layout, *, launches, count, seed,
+                        relation_rays=4096, spatial_per_node=64, features=None, relations=None):
+    """build_record on a state layout: the same quantities with the source and target on the layout's lattices,
+    left on the device. The target is kept as one float16 block per outgoing lattice class; the Eq. 20 normaliser of
+    a patch is its mean target moment plus 5 % of the mean patch's, per node of the patch's own lattice (for one
+    lattice this is build_record's normaliser). relations: the configuration's layout_relations when they are
+    shared between its records; built here with this record's seed otherwise."""
+    t0 = time.time()
+    geo, spatial = relations if relations is not None else layout_relations(
+        adapter, carrier, group_scale, operators, frame, layout, seed=seed, relation_rays=relation_rays,
+        spatial_per_node=spatial_per_node, features=features)
+    t1 = time.time()
+    s = source_state(adapter, carrier, layout.incident_field(), count, launches, seed + 3)
+    moments = field_bin_moments(s)
+    del s
+    t2 = time.time()
+    target = probe_states(adapter, carrier, {"Yg": layout.outgoing_field()}, depth, count, launches, seed + 4)["Yg"]
+    total = torch.zeros(carrier.NP, 3, dtype=torch.float64, device=carrier.device)
+    blocks = []
+    for part in target.parts:                   # a host-resident target stays on the host, as float16 blocks
+        v = part.values.view(part.count, carrier.NB, part.lattice.per, 3)
+        total[part.patches] = v.sum(dim=(1, 2)).to(torch.float64).to(carrier.device)
+        blocks.append(v.to(torch.float16))
+    nodes = (layout.outgoing.per() * carrier.NB).to(torch.float64)
+    den = ((total + 0.05 * total.mean(0, keepdim=True)) / nodes[:, None]).to(torch.float32)
+    t3 = time.time()
+    return dict(geometry=dict(x=geo.x, bin_world=geo.bin_world, bin_local=geo.bin_local, F=geo.F), layout=layout,
+                spatial=spatial, moments=moments, target=blocks, den=den,
+                info=dict(depth=depth, launches=launches, count=count, seed=seed, relation_rays=relation_rays,
+                          patches=carrier.NP, target_total=target.total().tolist(),
+                          seconds=dict(relations=t1 - t0, source=t2 - t1, target=t3 - t2)))
 
 
 def build_record(adapter, carrier, group_scale, operators, depth, frame, *, launches, count, seed, relation_rays=4096,
@@ -87,11 +133,23 @@ class Record:
         d = source if isinstance(source, dict) else torch.load(source, map_location="cpu", weights_only=False)
         self.path = None if isinstance(source, dict) else str(source)
         self.geo = PatchGeometry.from_dict(d["geometry"], device)
-        self.spatial = _Spatial({g: (p.to(device), W.to(device)) for g, (p, W) in d["spatial"].items()})
+        self.layout = d.get("layout")
         self.moments = d["moments"].to(device)
-        self.target = d["target"].to(device)
         self.den = d["den"].to(device)
         self.info = d["info"]
+        if self.layout is not None:                                   # state layout: device record, block targets
+            self.spatial, self.target = d["spatial"], d["target"]
+            return
+        self.spatial = _Spatial({g: (p.to(device), W.to(device)) for g, (p, W) in d["spatial"].items()})
+        self.target = d["target"].to(device)
+
+    def target_total(self):
+        if self.layout is None:
+            return float(self.target.to(torch.float32).sum())
+        return float(sum(_block_sums(b)[0].sum() for b in self.target))
+
+    def elements(self):
+        return self.target.numel() if self.layout is None else sum(b.numel() for b in self.target)
 
 
 def sha256(path):
@@ -124,7 +182,53 @@ def predict_rows(model, record, operators, patches, medium=None):
     return pred
 
 
+def _block_sums(block, rows=1024):
+    """(RGB sum [3] float64, sum of squares) of a target block [n, NB, per, 3], a few rows at a time (the block may be
+    a float16 host tensor of many GB)."""
+    total = torch.zeros(3, dtype=torch.float64, device=block.device)
+    square = 0.
+    for r0 in range(0, block.shape[0], rows):
+        b = block[r0:r0 + rows].to(torch.float32)
+        total += b.sum(dim=(0, 1, 2)).to(torch.float64)
+        square += float((b ** 2).sum())
+    return total, square
+
+
+def predict_blocks(model, record, operators, patches):
+    """predict_rows on a state layout: [(rows of `patches`, S E [m, NB, per_out, 3], target block rows)] for the
+    patches grouped by their (incident, outgoing) lattice classes. Patches without a surface response are left out."""
+    geo, layout = record.geo, record.layout
+    t = model.tokens(geo)
+    z = model.receiver_latent(t, model.sender_latent(t, geo, record.moments))
+    lin, lout = layout.incident, layout.outgoing
+    pair = lin.cls[patches] * len(lout.sizes) + lout.cls[patches]
+    out = []
+    for key in torch.unique(pair).tolist():
+        rows = torch.nonzero(pair == key)[:, 0]
+        sub = patches[rows]
+        (s_in, a_in), (s_out, a_out) = lin.sizes[key // len(lout.sizes)], lout.sizes[key % len(lout.sizes)]
+        e = model.decode(t, geo, z, sub, lattice=(s_in, a_in))
+        pred = response_block(e.view(len(sub), geo.NB, s_in * s_in, a_in * a_in, 3), sub, operators, record.spatial, a_out)
+        if pred is not None:
+            out.append((rows, pred.reshape(len(sub), geo.NB, -1, 3), key % len(lout.sizes), lout.local[sub]))
+    return out
+
+
+def layout_loss(model, record, operators, patches):
+    """Eq. 20 on a state layout: the mean over the patches of each patch's mean squared normalised error."""
+    loss = 0.
+    for rows, pred, k, local in predict_blocks(model, record, operators, patches):
+        target = take_rows(record.target[k], local).to(torch.float32)
+        den = record.den[patches[rows]][:, None, None, :]
+        loss = loss + (((pred - target) / den.clamp_min(1e-30)) ** 2).mean(dim=(1, 2, 3)).sum()
+    return loss / len(patches)
+
+
 def chunk_loss(model, record, operators, patches, medium=None):
+    if record.layout is not None:
+        if medium is not None:
+            raise NotImplementedError("Medium operators are not supported on a state layout")
+        return layout_loss(model, record, operators, patches)
     pred = predict_rows(model, record, operators, patches, medium)
     target = record.target[patches].to(torch.float32)
     den = record.den[patches]
@@ -157,16 +261,36 @@ class OnlineRecords:
     the configuration's carrier); it is attached to the record and used in place of train()'s fixed medium."""
 
     def __init__(self, configure, count, operators, depth, frame, *, launches, packets, seed, relation_rays=4096,
-                 medium=None):
+                 medium=None, layout=None, features=None, static=False):
+        """layout(carrier) -> StateLayout puts the records on a state layout (features: the response descriptors
+        {group: [16]} of the groups' reference operators). static: the configurations do not change between visits,
+        so each configuration's layout_relations are built once (seed of the source, not of a visit) and shared by
+        its records; the source state and the target are still fresh per visit. State layouts only."""
         self.configure, self.count, self.operators, self.depth, self.frame = configure, count, operators, depth, frame
         self.launches, self.packets, self.seed, self.relation_rays = launches, packets, seed, relation_rays
-        self.medium = medium
+        self.medium, self.layout, self.features = medium, layout, features
+        self.static, self._relations = static, {}
 
     def __len__(self):
         return self.count
 
     def load(self, index, visit, device="cuda"):
         adapter, carrier, group_scale = self.configure(index)
+        if self.layout is not None:
+            layout, relations = self.layout(carrier), None
+            if self.static:
+                if index not in self._relations:
+                    self._relations[index] = layout_relations(adapter, carrier, group_scale, self.operators, self.frame, layout,
+                                                              seed=self.seed + 500 * (index + 1),
+                                                              relation_rays=self.relation_rays, features=self.features)
+                relations = self._relations[index]
+            d = build_layout_record(adapter, carrier, group_scale, self.operators, self.depth, self.frame,
+                                    layout, launches=self.launches, count=self.packets,
+                                    seed=self.seed + 1000 * (visit + 2), relation_rays=self.relation_rays,
+                                    features=self.features, relations=relations)
+            record = Record(d, device)
+            record.info = dict(d["info"], index=index, visit=visit)
+            return record
         d = build_record(adapter, carrier, group_scale, self.operators, self.depth, self.frame, launches=self.launches,
                          count=self.packets, seed=self.seed + 1000 * (visit + 2),
                          relation_rays=self.relation_rays, to_cpu=False)
@@ -290,6 +414,14 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
 @torch.no_grad()
 def initialise_scale(model, record, operators, medium=None, chunk=64):
     """Set the output scale so that S E of the untrained model carries the target's total flux on a chunk."""
+    if record.layout is not None:           # every patch: a layout's first patches may be slivers without flux
+        got = 0.
+        for p0 in range(0, record.geo.P, chunk):
+            patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=record.den.device)
+            got += sum(float(pred.sum()) for _, pred, _, _ in predict_blocks(model, record, operators, patches))
+        model.log_scale.add_(math.log(max(record.target_total() / max(got, 1e-30), 1e-30)))
+        model.scale_ready.fill_(True)
+        return
     patches = torch.arange(min(chunk, record.geo.P), device=record.target.device)
     pred = predict_rows(model, record, operators, patches, medium)
     ratio = float(record.target[patches].to(torch.float32).sum()) / max(float(pred.sum()), 1e-30)
@@ -315,6 +447,19 @@ def load(path, device="cuda"):
 def global_incident(model, geo, source, chunk=64):
     """Production application: the learned incident Global state E as a FunctionalField (7, 7) for all patches."""
     carrier = source.carrier
+    if source.lattices is not None or getattr(source, "streamed", False):
+        # state layout: E on the source's incident lattices, class by class (written to the host for a host state)
+        out = source.clone_empty()
+        t = model.tokens(geo)
+        z = model.receiver_latent(t, model.sender_latent(t, geo, model.field_moments(source)))
+        for part in out.parts:
+            s, a = part.lattice.sizes[0], part.lattice.sizes[2]
+            view = part.values.view(part.count, geo.NB, part.lattice.per, 3)
+            members = part.patches if part.patches is not None else torch.arange(part.count, device=carrier.device)
+            step = max(1, chunk * model.per // part.lattice.per)
+            for p0 in range(0, part.count, step):
+                view[p0:p0 + step] = model.decode(t, geo, z, members[p0:p0 + step], lattice=(s, a)).to(view.dtype).to(view.device)
+        return out
     out = FunctionalField(carrier, model.s, model.a)
     moments = model.moments(source.values, geo.P, geo.NB)
     t = model.tokens(geo)
@@ -334,6 +479,27 @@ def evaluate(model, record, operators, medium=None, chunk=64):
     medium = _medium(record, medium)
     model.eval()
     loss, err2, ref2 = 0., 0., 0.
+    if record.layout is not None:
+        dev = record.den.device
+        pred_total = torch.zeros(3, dtype=torch.float64, device=dev)
+        target_total = torch.zeros(3, dtype=torch.float64, device=dev)
+        for b in record.target:
+            total_b, square_b = _block_sums(b)
+            target_total += total_b.to(dev)
+            ref2 += square_b
+        seen2 = 0.
+        for p0 in range(0, record.geo.P, chunk):
+            patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=dev)
+            for rows, pred, k, local in predict_blocks(model, record, operators, patches):
+                target = take_rows(record.target[k], local).to(torch.float32)
+                den = record.den[patches[rows]][:, None, None, :]
+                loss += float((((pred - target) / den.clamp_min(1e-30)) ** 2).mean(dim=(1, 2, 3)).sum())
+                err2 += float(((pred - target) ** 2).sum())
+                seen2 += float((target ** 2).sum())
+                pred_total += pred.sum(dim=(0, 1, 2)).to(torch.float64)
+        err2 += max(ref2 - seen2, 0.)       # patches without a surface response predict zero
+        model.train()
+        return dict(loss=loss / record.geo.P, flux_ratio=(pred_total / target_total).tolist(), rel_l2=math.sqrt(err2 / ref2))
     pred_total = torch.zeros(3, dtype=torch.float64, device=record.target.device)
     target_total = torch.zeros(3, dtype=torch.float64, device=record.target.device)
     for p0 in range(0, record.geo.P, chunk):

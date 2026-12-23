@@ -20,6 +20,11 @@ operators on their boundaries (`medium`: one operator or a list), such as the me
 (coflo.transport.medium) or the dielectric domain D (coflo.transport.domain).
 
 Diagnostic arm (not production): explicit repeated composition b_(k+1) = S C b_k up to D - 1.
+
+State lattices: without a layout every state is dense, (7, 7) incident and (5, 11) outgoing nodes on every patch.
+With a StateLayout (coflo.transport.layout) every patch has its own lattices; the steps are the same, each on the
+blocks of the layout. Domain operators on a layout are supported only where the layout keeps their boundary patches
+on the reference lattices in a block of their own (not yet provided): a domain with a layout raises.
 """
 
 import time
@@ -28,7 +33,7 @@ import torch
 
 from ..physical.interop import release_device_memory
 from ..physical.tracing import Incidence, depart, incidence, intersect
-from .coupling import BoundaryRays, _capture, couple, encode_incidence, new_generator, source_state
+from .coupling import BoundaryRays, _capture, couple, couple_stream, divide_field, encode_incidence, new_generator, source_state
 from .field import FunctionalField
 from .operator import apply_response
 
@@ -42,11 +47,28 @@ def _ray_specs(medium):
     return [d.spec for d in _domains(medium) if getattr(d, "interface", "state") == "rays"]
 
 
-def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20):
+def _incident(carrier, layout, host=None):
+    """An incident state (empty, or on host value blocks moved to the device)."""
+    if layout is None:
+        return FunctionalField(carrier, 7, 7, values=None if host is None else host[0].to(carrier.device))
+    if layout.storage == "host":
+        return layout.incident_field(host)
+    return layout.incident_field(None if host is None else [b.to(carrier.device) for b in host])
+
+
+def _outgoing(carrier, layout, host):
+    if layout is None:
+        return FunctionalField(carrier, 5, 11, values=host[0].to(carrier.device))
+    if layout.storage == "host":
+        return layout.outgoing_field(host)
+    return layout.outgoing_field([b.to(carrier.device) for b in host])
+
+
+def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20, layout=None):
     """E = C outgoing; the rays reaching ray-interface domain boundaries are also kept (incident.boundary). Domain
     exits kept as rays (outgoing.exits) are traced as they are, in place of their boundary rows of the outgoing
     state, which are excluded from the sampled coupling."""
-    incident = FunctionalField(carrier, 7, 7)
+    incident = _incident(carrier, layout)
     specs = _ray_specs(medium)
     capture = BoundaryRays(specs) if specs else None
     exits = getattr(outgoing, "exits", None)
@@ -60,12 +82,18 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
             v[rows] = 0
     try:
         gen = new_generator(seed)
-        for _ in range(launches):
-            couple(adapter, carrier, outgoing, incident, packets, gen, capture)
+        if getattr(outgoing, "streamed", False):    # host-resident state: all launches in one pass over the state
+            couple_stream(adapter, carrier, outgoing, incident, packets * launches, gen, capture, batch=packets)
+            incident.flush()
+            launched = 1                            # every ray already carries total / (packets * launches)
+        else:
+            for _ in range(launches):
+                couple(adapter, carrier, outgoing, incident, packets, gen, capture)
+            launched = launches
     finally:
         for rows, saved in held:
             outgoing.values.view(carrier.NP, -1, 3)[rows] = saved
-    incident.values /= launches
+    divide_field(incident, launched)
     for s in exit_specs:                    # exit flux is already per launch
         point, direction, flux = exits.get(s)
         for c0 in range(0, len(point), chunk):
@@ -80,16 +108,16 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
     return incident
 
 
-def _source(adapter, carrier, packets, launches, seed, medium=None):
+def _source(adapter, carrier, packets, launches, seed, medium=None, layout=None):
     specs = _ray_specs(medium)
-    return source_state(adapter, carrier, FunctionalField(carrier, 7, 7), packets, launches, seed,
+    return source_state(adapter, carrier, _incident(carrier, layout), packets, launches, seed,
                         BoundaryRays(specs) if specs else None)
 
 
-def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed):
+def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed, layout=None):
     """Intrinsic responses of every domain: surface groups through their operators, domain boundaries through their
     domain operators."""
-    out = apply_response(incident, operators, spatial)
+    out = apply_response(incident, operators, spatial, layout=layout)
     for k, dom in enumerate(_domains(medium)):
         dom(incident, out, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k)
     return out
@@ -101,28 +129,31 @@ def _sync():
 
 
 def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, packets, seed, generator=None,
-                   geometry=None, medium=None, emit_q=False, arms=None):
+                   geometry=None, medium=None, emit_q=False, arms=None, layout=None):
     """Builds the outgoing states and hands each to emit(name, field) as soon as it exists (names: single, learned,
     explicit; learned and explicit need a generator); the caller reads or stores it, and it is dropped afterwards.
-    An outgoing (5, 11) state is 2.3 KB per address (about 3 GB for 1,300 patches), so at most two stay resident;
+    A dense outgoing (5, 11) state is 2.32 MB per patch (about 3 GB for 1,300 patches), so at most two stay resident;
     the Single-flight state waits on the host while the Global part is built. Returns the timings.
 
     arms: optional {name: generator} of further generators evaluated on the same source state and coupling seed as
     the production generator (for example its untrained scale-only arm); each emits learned_<name>."""
+    if layout is not None and _domains(medium):
+        raise NotImplementedError("Domain operators are not supported on a state layout")
     t = {}
     t0 = _sync()
-    s = _source(adapter, carrier, packets, launches, seed, medium)
+    s = _source(adapter, carrier, packets, launches, seed, medium, layout)
     t1 = _sync(); t["source"] = t1 - t0
-    R = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k)
+    R = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, layout)
+    C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, layout=layout)
     q = R(s, 1)
     s_host = None
     if generator is not None:               # s waits on the host until the generator needs it
-        s_host = s.values.cpu()
+        s_host = s.blocks("cpu")
         del s
     t2 = _sync(); t["response_q"] = t2 - t1
     if emit_q or medium is not None:
         emit("q", q)                       # the camera reads q on domain boundaries (L1 at x1, L2 at x2)
-    E1 = _couple(adapter, carrier, q, launches, packets, seed + 101, medium)
+    E1 = C(q, 101)
     del q
     t3 = _sync(); t["couple_E1"] = t3 - t2
     single = R(E1, 2)
@@ -132,10 +163,10 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     if generator is None:
         return t
     t4 = _sync()
-    host, single_exits = single.values.cpu(), getattr(single, "exits", None)
+    host, single_exits = single.blocks("cpu"), getattr(single, "exits", None)
     del single
     from ..training.global_training import global_incident
-    s = FunctionalField(carrier, 7, 7, values=s_host.to(carrier.device))
+    s = _incident(carrier, layout, s_host)
     E = global_incident(generator, geometry, s)
     del s
     release_device_memory()                 # the generator pass leaves GBs reserved in torch's cache; Dr.Jit needs them
@@ -143,7 +174,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     SE = R(E, 3)
     del E
     t6 = _sync(); t["response_E"] = t6 - t5
-    incident = _couple(adapter, carrier, SE, launches, packets, seed + 303, medium)
+    incident = C(SE, 303)
     del SE
     learned = R(incident, 4)
     del incident
@@ -152,13 +183,13 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     del learned
     for name, other in (arms or {}).items():
         ta = _sync()
-        s = FunctionalField(carrier, 7, 7, values=s_host.to(carrier.device))
+        s = _incident(carrier, layout, s_host)
         E = global_incident(other, geometry, s)
         del s
         release_device_memory()
         SE = R(E, 3)
         del E
-        incident = _couple(adapter, carrier, SE, launches, packets, seed + 303, medium)
+        incident = C(SE, 303)
         del SE
         out = R(incident, 4)
         del incident
@@ -167,11 +198,11 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
         del out
     del s_host
     t7 = _sync()
-    single = FunctionalField(carrier, 5, 11, values=host.to(carrier.device))
+    single = _outgoing(carrier, layout, host)
     if single_exits is not None:
         single.exits = single_exits
     del host, single_exits
-    incident = _couple(adapter, carrier, single, launches, packets, seed + 202, medium)
+    incident = C(single, 202)
     del single
     explicit = R(incident, 5)
     del incident
@@ -180,15 +211,16 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     return t
 
 
-def explicit_orders(adapter, carrier, operators, spatial, start, first, last, *, launches, packets, seed, medium=None):
+def explicit_orders(adapter, carrier, operators, spatial, start, first, last, *, launches, packets, seed, medium=None,
+                    layout=None):
     """Diagnostic arm (not production): b_(k+1) = S C b_k from the state b_first = start, yielding (k, b_k) for
     k = first + 1 .. last. Only the current order stays resident: each order is dropped once it is coupled, so the
     caller must not keep the yielded state (nor start) past its next step."""
     prev = start
     del start
     for k in range(first + 1, last + 1):
-        incident = _couple(adapter, carrier, prev, launches, packets, seed + 1000 * k, medium)
+        incident = _couple(adapter, carrier, prev, launches, packets, seed + 1000 * k, medium, layout=layout)
         del prev
-        prev = _respond(incident, operators, spatial, medium, adapter, launches, packets, seed + 1000 * k + 1)
+        prev = _respond(incident, operators, spatial, medium, adapter, launches, packets, seed + 1000 * k + 1, layout)
         del incident
         yield k, prev

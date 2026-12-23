@@ -14,7 +14,8 @@ inverse, and no change to interior nodes (the reconstruction keeps the lattice's
 Shared edges come from the carrier's parameterisation alone:
 - spatial: neighbouring patches of one face grid (u wraps on a sphere face). Never across faces, so creases between
   faces stay discontinuous. Grid edges that collapse to a point (the sphere's poles) are left as they are: there the
-  local frame rotates with the azimuth and the angular nodes of neighbouring patches do not correspond;
+  local frame rotates with the azimuth and the angular nodes of neighbouring patches do not correspond. The patches
+  of a mesh surface (coflo.geometry.mesh) are left as they are spatially: their neighbours are not a grid;
 - angular: neighbouring direction bins of one address (sectors wrap in phi; ring edges are weighted by the rings'
   projected solid angles). The surface normal (where every sector meets) and the horizon are left as they are.
 Frames are a function of the surface point on these faces, so a shared edge has the same local direction on both
@@ -45,6 +46,8 @@ def assemble_values(values, carrier, sizes, patches=None, chunk=256):
                 first[f] = k0
     for f, k0 in first.items():
         _i, kind, _o, _eu, _ev, nu, nv = carrier._faces[f]
+        if kind == "mesh":              # the patches of a mesh chart are not a grid: no shared edges are known
+            continue
         face = v[k0:k0 + nu * nv].view(nv, nu, NB, ns0, ns1, NA, 3)   # equal patch areas within a face
         if nu > 1:
             left, right = face[:, :, :, ns0 - 1], face[:, :, :, 0]

@@ -1,0 +1,326 @@
+"""Carrier surfaces of a loaded Mitsuba scene.
+
+``surface_specs`` turns the shapes of an unchanged scene into carrier surfaces: triangle meshes become 'mesh'
+surfaces with their own vertices, faces and (where the scene shades smoothly) vertex normals; rectangles and
+spheres stay analytic primitives. The scene is not modified. Mitsuba keeps mesh vertices in world space, so
+the reference transform of a mesh surface is the identity and a later rigid edit is expressed relative to it.
+
+Which shapes are carrier surfaces is decided by what they do physically, not by their names:
+  * a shape whose BSDF transmits (dielectrics) is not a reflecting carrier surface (reported as 'transmissive');
+  * an emitter shape absorbs in the packet transport of this package (reported as 'emitter');
+  * every other shape is a carrier surface. It is two-sided when its BSDF scatters on the back side. The back
+    side of a two-sided mesh gets patches when ``back`` is 'two_sided', or, with 'open', only when the mesh is
+    not closed (the back of a closed surface cannot be reached from outside it).
+"""
+
+from dataclasses import dataclass
+
+import numpy as np
+
+from ..geometry.mesh import MeshData, closed
+from ..geometry.surfaces import SurfaceSpec
+
+IDENTITY = ((1., 0., 0., 0.), (0., 1., 0., 0.), (0., 0., 1., 0.), (0., 0., 0., 1.))
+
+
+@dataclass(frozen=True)
+class ShapeRecord:
+    """What became of one scene shape: its id, class ('mesh', 'rect', 'sphere'), role and a few facts."""
+
+    shape_id: str
+    kind: str
+    role: str                 # 'surface', 'emitter', 'transmissive' or 'unsupported'
+    two_sided: bool
+    closed: object
+    triangles: int
+    smooth: bool
+    bsdf: str
+
+
+def _array(value, dtype, width):
+    return np.array(value, dtype=dtype).reshape(-1, width)
+
+
+def _matrix(transform):
+    return tuple(tuple(float(x) for x in row) for row in np.array(transform.matrix, np.float64).reshape(4, 4))
+
+
+def _kind(shape):
+    if shape.is_mesh():
+        return "mesh"
+    name = type(shape).__name__ + " " + str(shape)[:24]
+    for key, kind in (("Rectangle", "rect"), ("Sphere", "sphere")):
+        if key in name:
+            return kind
+    return "unsupported"
+
+
+def budget_sizes(scene, patch_size, per_surface):
+    """{shape id: patch size} for the shapes whose area holds more than ``per_surface`` patches of the scene's patch
+    size: their patch size grows to sqrt(area / per_surface). One declared number for every surface of a scene: no
+    surface takes more than about that many patches per side (a mesh may exceed it by its normal classes and its
+    partly filled cells)."""
+    out = {}
+    for shape in scene.shapes():
+        area = float(np.array(shape.surface_area()).reshape(-1)[0])
+        if area > per_surface * patch_size * patch_size:
+            out[shape.id()] = float(np.sqrt(area / per_surface))
+    return out
+
+
+def surface_specs(scene, mi, patch_size, *, back="open", sizes=None):
+    """(specs, records) for a loaded Mitsuba scene. ``mi`` is the mitsuba module with its variant set.
+
+    patch_size: world edge length of a patch. sizes: optional {shape id: patch size} overrides, a declared
+    per-surface budget. back: 'open' or 'two_sided' (see the module text)."""
+    if back not in ("open", "two_sided"):
+        raise ValueError("back must be 'open' or 'two_sided'")
+    specs, records = [], []
+    for shape in scene.shapes():
+        sid, kind = shape.id(), _kind(shape)
+        bsdf = shape.bsdf()
+        flags = int(bsdf.flags())
+        transmits = bool(flags & int(mi.BSDFFlags.Transmission))
+        two = bool(flags & int(mi.BSDFFlags.BackSide)) and not transmits
+        role = "emitter" if shape.is_emitter() else "transmissive" if transmits else "surface"
+        if kind == "unsupported":
+            role = "unsupported"
+        size = float((sizes or {}).get(sid, patch_size))
+        params = mi.traverse(shape)
+        triangles, smooth, is_closed = 0, False, None
+        if kind == "mesh":
+            V = _array(params["vertex_positions"], np.float64, 3)
+            F = _array(params["faces"], np.int64, 3)
+            triangles = len(F)
+            smooth = bool(shape.has_vertex_normals())
+            is_closed = closed(V, F)
+            if role == "surface":
+                N = _array(params["vertex_normals"], np.float64, 3) if smooth else None
+                specs.append(SurfaceSpec(sid, "mesh", IDENTITY, size, MeshData(V, F, N),
+                                         two and (back == "two_sided" or not is_closed)))
+        elif role == "surface":
+            specs.append(SurfaceSpec(sid, kind, _matrix(params["to_world"]), size, None, two and kind == "rect"))
+        records.append(ShapeRecord(sid, kind, role, two, is_closed, triangles, smooth, str(bsdf).split("[")[0].strip() + ":" + bsdf.id()))
+    return specs, records
+
+
+class BsdfResponse:
+    """Physical response of the scene's own Mitsuba BSDF in the local shading frame of oriented hits.
+
+    Light-side (importance) use samples the plugin in importance mode and evaluates f(w_light, w_out) cos with
+    si.wi on the light side (the adjoint, for the reciprocal reflective BSDFs handled here). Reflection only: a
+    sampled direction below the surface is not a valid response. This is a reference operator, not a learned one.
+    """
+
+    def __init__(self, si, mi):
+        self.si, self.mi = si, mi
+        self.bsdf = si.bsdf()
+
+    def sample(self, wi, u1, u2, active, importance=False):
+        mi = self.mi
+        si = mi.SurfaceInteraction3f(self.si)
+        si.wi = wi
+        mode = mi.TransportMode.Importance if importance else mi.TransportMode.Radiance
+        bs, weight = self.bsdf.sample(mi.BSDFContext(mode), si, u1, u2, active)
+        valid = active & (bs.pdf > 0) & (bs.wo.z > 1e-7)
+        return bs.wo, bs.pdf, mi.Color3f(weight), valid
+
+    def eval(self, wi, wo, active, importance=False):
+        mi = self.mi
+        si = mi.SurfaceInteraction3f(self.si)
+        si.wi = wi
+        mode = mi.TransportMode.Importance if importance else mi.TransportMode.Radiance
+        return mi.Color3f(self.bsdf.eval(mi.BSDFContext(mode), si, wo, active))
+
+
+class MeshSceneAdapter:
+    """Scene adapter (coflo.scene contract) of an unchanged, loaded Mitsuba scene with its own sensor.
+
+    Every reflecting shape is a carrier surface (``surface_specs``); the physical response is the scene's own
+    BSDF; the camera is the scene's sensor with a box pixel filter (rays are drawn uniformly inside each pixel)
+    at the film's resolution, which need not be square.
+    """
+
+    medium = None
+    spots = ()
+
+    def __init__(self, scene, patch_size, *, back="open", sizes=None, sensor=0, budget=None):
+        """budget: optional largest number of patches per surface by area (budget_sizes); sizes: explicit
+        {shape id: patch size}, which take precedence."""
+        import drjit as dr
+        import mitsuba as mi
+        import torch
+        self.mi, self.dr = mi, dr
+        self.scene = scene
+        self.sizes = dict(budget_sizes(scene, patch_size, budget) if budget else {})
+        self.sizes.update(sizes or {})
+        self.specs, self.records = surface_specs(scene, mi, patch_size, back=back, sizes=self.sizes)
+        self.sensor = scene.sensors()[sensor]
+        size = self.sensor.film().crop_size()
+        self.resolution = (int(size[0]), int(size[1]))
+        index = {s.shape_id: i for i, s in enumerate(self.specs)}
+        ids = [(int(dr.reinterpret_array_v(mi.UInt32, mi.ShapePtr(shape))[0]), index.get(shape.id(), len(self.specs)))
+               for shape in scene.shapes()]
+        table = torch.full((max(i for i, _ in ids) + 1,), len(self.specs), dtype=torch.int32, device="cuda")
+        for registry, spec in ids:
+            table[registry] = spec
+        self._table = mi.UInt32(mi.Int32(table))
+
+    def shape_index(self, si):
+        """Spec index of each hit (len(specs) for a miss and for shapes outside the carrier)."""
+        mi, dr = self.mi, self.dr
+        registry = dr.reinterpret_array_v(mi.UInt32, si.shape)
+        return dr.select(si.is_valid(), dr.gather(mi.UInt32, self._table, registry, si.is_valid()), mi.UInt32(len(self.specs)))
+
+    def bind(self, si, active):
+        return BsdfResponse(si, self.mi)
+
+    def reseed(self, value):
+        """No stochastic material plugin."""
+
+    def rays(self, seed, spp):
+        mi, dr = self.mi, self.dr
+        width, height = self.resolution
+        count = width * height * spp
+        pixel = dr.arange(mi.UInt32, count) // spp
+        v0, v1 = mi.sample_tea_32(dr.opaque(mi.UInt32, seed & 0xffffffff), dr.arange(mi.UInt32, count))
+        gen = mi.PCG32(size=count, initstate=mi.UInt64(v0) | (mi.UInt64(v1) << 32), initseq=mi.UInt64(v1))
+        uv = mi.Point2f((mi.Float(pixel % width) + gen.next_float32()) / width,
+                        (mi.Float(pixel // width) + gen.next_float32()) / height)
+        ray, _ = self.sensor.sample_ray(0., .5, uv, mi.Point2f(.5))
+        return mi.Ray3f(ray), pixel
+
+    def pinhole(self):
+        """(origin, forward, right * sx, up * sy): direction ~ forward + x right + y up, x = 2u - 1, y = 1 - 2v."""
+        mi = self.mi
+        d = lambda u, v: np.array(self.sensor.sample_ray(0., .5, mi.Point2f(u, v), mi.Point2f(.5))[0].d, np.float64).reshape(3)
+        origin = np.array(self.sensor.world_transform().matrix, np.float64).reshape(4, 4)[:3, 3]
+        f = d(.5, .5)
+        r, u = d(1., .5), d(.5, 0.)
+        return origin, f, r / r.dot(f) - f, u / u.dot(f) - f
+
+
+def _bsdf_signature(mi, bsdf):
+    """Hash of a BSDF's plugin structure and parameter values (texture data included), without its id."""
+    import hashlib
+    h = hashlib.sha1()
+    text = str(bsdf)
+    if bsdf.id():
+        text = text.replace(bsdf.id(), "")
+    h.update(text.encode("utf8"))
+    params = mi.traverse(bsdf)
+    for name in sorted(params.keys()):
+        h.update(name.encode("utf8"))
+        try:
+            h.update(np.ascontiguousarray(np.array(params[name])).tobytes())
+        except Exception:
+            h.update(str(params[name]).encode("utf8"))
+    return h.hexdigest()
+
+
+class MaterialGroups:
+    """Material groups of a mesh-scene adapter on its carrier: one group per distinct BSDF of the carrier surfaces.
+
+    group_scale(patch, q) -> (group, RGB scale) is the material-group contract of the spatial weights. A shape has one
+    BSDF, so the group of a point is that of its surface. The scale is 1, except for a BSDF with a textured diffuse
+    reflectance: there it is the BSDF's diffuse reflectance at the point (``eval_diffuse_reflectance``), so the group's
+    operator is compiled once, divided by the scale at its representative point, and the texture enters through the
+    scale. For a textured BSDF that also has an untextured lobe (a plastic coat) the scale multiplies that lobe too:
+    this is a stated limit of the (group, scale) contract, not corrected here.
+    """
+
+    def __init__(self, adapter, carrier):
+        import torch
+        mi, dr = adapter.mi, adapter.dr
+        self.adapter, self.carrier = adapter, carrier
+        shapes = {sh.id(): sh for sh in adapter.scene.shapes()}
+        keys, self.info, of_spec, self.bsdfs, seen = {}, [], [], {}, {}
+        for spec in adapter.specs:
+            bsdf = shapes[spec.shape_id].bsdf()
+            pointer = int(dr.reinterpret_array_v(mi.UInt32, mi.BSDFPtr(bsdf))[0])
+            if pointer not in seen:
+                seen[pointer] = _bsdf_signature(mi, bsdf)
+            key = seen[pointer]                 # BSDF objects with the same plugins and parameter values are one group
+            if key not in keys:
+                keys[key] = len(self.info)
+                names = list(mi.traverse(bsdf).keys())
+                textured = any(k.endswith("reflectance.data") and "specular" not in k for k in names)
+                self.info.append(dict(group=len(self.info), bsdf=str(bsdf).split("[")[0].strip(), id=bsdf.id(), textured=textured,
+                                      surfaces=[], ids=[], text=str(bsdf)))
+                self.bsdfs[keys[key]] = bsdf
+            info = self.info[keys[key]]
+            info["surfaces"].append(spec.shape_id)
+            if bsdf.id() not in info["ids"]:
+                info["ids"].append(bsdf.id())
+            of_spec.append(keys[key])
+        self.of_spec = torch.tensor(of_spec, dtype=torch.long, device=carrier.device)
+        self.textured = torch.tensor([g["textured"] for g in self.info], dtype=torch.bool, device=carrier.device)
+        self.patch_group = self.of_spec[carrier.patch_surface]
+        self.missed = [0, 0]                 # texture lookups that did not land on the patch's surface, of all lookups
+
+    def __len__(self):
+        return len(self.info)
+
+    def group_scale(self, patch, q):
+        import torch
+        from .interop import bool_torch, index_torch, to_dr3, to_torch_rgb
+        mi = self.adapter.mi
+        car = self.carrier
+        group = self.patch_group[patch]
+        scale = torch.ones(len(patch), 3, dtype=torch.float64, device=car.device)
+        rows = torch.nonzero(self.textured[group])[:, 0]
+        if len(rows):
+            p, n, _ = car.rays(patch[rows], torch.zeros_like(patch[rows]), q[rows])
+            ray = mi.Ray3f(to_dr3(p + n * 1e-3, mi.Point3f), to_dr3(-n))
+            si = self.adapter.scene.ray_intersect(ray)
+            same = bool_torch(si.is_valid()) & (index_torch(self.adapter.shape_index(si)) == car.patch_surface[patch[rows]])
+            value = to_torch_rgb(mi.Color3f(si.bsdf().eval_diffuse_reflectance(si, si.is_valid())))
+            self.missed[0] += int((~same).sum())
+            self.missed[1] += len(rows)
+            if (~same).any():               # a lookup that left the surface takes the mean of its group's valid lookups
+                g = group[rows]
+                total = torch.zeros(len(self.info), 3, dtype=torch.float64, device=car.device).index_add_(0, g[same], value[same])
+                count = torch.zeros(len(self.info), dtype=torch.float64, device=car.device).index_add_(0, g[same], torch.ones_like(value[same][:, 0]))
+                mean = total / count.clamp_min(1)[:, None]
+                value = torch.where(same[:, None], value, mean[g])
+            scale[rows] = value.clamp_min(1e-4)
+        return group, scale
+
+    def coverage(self):
+        """[(group, patches)]: the patches of every group."""
+        import torch
+        return [(g, torch.nonzero(self.patch_group == g)[:, 0]) for g in range(len(self.info))]
+
+    def _lands(self, patch, q):
+        """Whether the probe ray of operator compilation (from 1e-3 above the point, along -n) hits the patch's own
+        surface: it does not where another surface lies within that distance."""
+        import torch
+        from .interop import bool_torch, index_torch, to_dr3
+        mi, car = self.adapter.mi, self.carrier
+        p, n, _ = car.rays(patch, torch.zeros_like(patch), q)
+        si = self.adapter.scene.ray_intersect(mi.Ray3f(to_dr3(p + n * 1e-3, mi.Point3f), to_dr3(-n)))
+        return bool_torch(si.is_valid()) & (index_torch(self.adapter.shape_index(si)) == car.patch_surface[patch])
+
+    def representatives(self, per_group=1, seed=0, candidates=16):
+        """{group: [(patch, q, scale)]}: patch-centre points among the group's largest patches (seeded order), taking
+        the first candidates whose probe ray lands on the group's own surface. Groups for which none of the candidates
+        does are listed in ``unverified`` (their first candidates are used)."""
+        import torch
+        car = self.carrier
+        gen = torch.Generator(device=car.device).manual_seed(int(seed))
+        out, self.unverified = {}, []
+        for g, patches in self.coverage():
+            if not len(patches):
+                continue
+            area = car.patch_area[patches]
+            big = patches[area >= .5 * area.max()]
+            pick = big[torch.randperm(len(big), generator=gen, device=car.device)[:max(candidates, per_group)]]
+            q = torch.full((len(pick), 4), .5, dtype=torch.float64, device=car.device)
+            good = self._lands(pick, q)
+            if int(good.sum()) < min(per_group, len(pick)):
+                self.unverified.append(g)
+            order = torch.cat((torch.nonzero(good)[:, 0], torch.nonzero(~good)[:, 0]))[:per_group]
+            pick, q = pick[order], q[order]
+            _, scale = self.group_scale(pick, q)
+            out[g] = [(int(p), [.5, .5, .5, .5], s.tolist()) for p, s in zip(pick, scale)]
+        return out

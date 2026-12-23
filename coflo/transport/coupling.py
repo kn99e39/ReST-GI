@@ -29,10 +29,19 @@ from ..physical.tracing import depart, incidence, intersect
 CHUNK = 1 << 20
 
 
-def encode(field, carrier, surface, point, direction, flux):
+def divide_field(field, value):
+    """Divide a state in place. A field with several value blocks provides divide_; any other field has .values."""
+    if hasattr(field, "divide_"):
+        field.divide_(value)
+    else:
+        field.values /= value
+
+
+def encode(field, carrier, surface, point, direction, flux, prim=None):
+    """prim: triangle index of each point, where the points are ray hits (mesh surfaces address by it)."""
     for s in range(0, len(surface), CHUNK):
         sl = slice(s, s + CHUNK)
-        patch, bins, q, _ = carrier.address(surface[sl], point[sl], direction[sl])
+        patch, bins, q, _ = carrier.address(surface[sl], point[sl], direction[sl], None if prim is None else prim[sl])
         field.add(patch, bins, q, flux[sl])
 
 
@@ -77,7 +86,8 @@ def _capture(field, capture, launches):
 
 def encode_incidence(field, carrier, inc):
     sel = inc.front
-    encode(field, carrier, inc.surface[sel], inc.point[sel], inc.toward[sel], inc.flux[sel])
+    encode(field, carrier, inc.surface[sel], inc.point[sel], inc.toward[sel], inc.flux[sel],
+           None if inc.prim is None else inc.prim[sel])
 
 
 def source_state(adapter, carrier, field, count, launches, seed, capture=None):
@@ -94,7 +104,7 @@ def source_state(adapter, carrier, field, count, launches, seed, capture=None):
             capture.add(inc)
         del packets, si, index, valid, inc
         release_device_memory()
-    field.values /= launches
+    divide_field(field, launches)
     _capture(field, capture, launches)
     return field
 
@@ -112,6 +122,33 @@ def couple(adapter, carrier, outgoing, incident, count, generator, capture=None)
     encode_incidence(incident, carrier, inc)
     if capture is not None:
         capture.add(inc)
+    return incident
+
+
+def couple_stream(adapter, carrier, outgoing, incident, count, generator, capture=None, batch=1 << 22):
+    """couple() with the count rays drawn window by window from the outgoing state (FunctionalField.stream), for a
+    state that is not resident on the device. Rays are traced in groups of about ``batch``."""
+    held, size = [], 0
+
+    def trace():
+        patch, bins, q, flux = (torch.cat([h[i] for h in held]) for i in range(4))
+        p, _, w = carrier.rays(patch, bins, q)
+        packets = depart(p, w, flux)
+        si, index, valid = intersect(adapter, packets)
+        inc = incidence(si, index, packets, valid)
+        encode_incidence(incident, carrier, inc)
+        if capture is not None:
+            capture.add(inc)
+
+    for drawn in outgoing.stream(count, generator, batch):
+        held.append(drawn)
+        size += len(drawn[0])
+        if size >= batch:
+            trace()
+            held, size = [], 0
+            release_device_memory()
+    if held:
+        trace()
     return incident
 
 

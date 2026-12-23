@@ -10,12 +10,19 @@ Directions use the boundary-port convention of the optical domains: an exterior 
 zz = (cos^2 - z0^2) / (z1^2 - z0^2) inside ring [z0, z1). A state that is uniform in these coordinates has
 uniform radiance, so decoding never divides by cos(theta) (a solid-angle-uniform state decodes radiance as
 density / cos(theta), which diverges in the horizon ring).
+
+Triangle meshes are carrier surfaces of kind 'mesh' (coflo.geometry.mesh): the same contract, with the patch
+partition and the area-uniform in-patch coordinates built from the triangles in the rest frame of the mesh.
+A surface that scatters on both sides is declared ``two_sided`` (a mesh or a rectangle); it carries a second
+set of patches for its back side, selected by the direction that is passed with a point.
 """
 
 from dataclasses import dataclass
 import math
 
 import torch
+
+from .mesh import MeshChart
 
 DT = torch.float64
 TWO_PI = 2 * math.pi
@@ -39,14 +46,17 @@ _BOX = (
 class SurfaceSpec:
     """One authored surface: its scene shape id, primitive kind and object-to-world transform.
 
-    ``kind`` is 'rect', 'box' or 'sphere' (unit sphere in object space). ``patch_size`` is the target
-    world edge length of a patch at the reference pose; patch counts are fixed at construction.
+    ``kind`` is 'rect', 'box', 'sphere' (unit sphere in object space) or 'mesh'. ``patch_size`` is the target
+    world edge length of a patch at the reference pose; patch counts are fixed at construction. ``mesh`` is the
+    coflo.geometry.mesh.MeshData of a 'mesh' surface. ``two_sided`` (mesh or rect) adds the back-side patches.
     """
 
     shape_id: str
     kind: str
     to_world: tuple
     patch_size: float
+    mesh: object = None
+    two_sided: bool = False
 
 
 class SurfaceCarrier:
@@ -66,15 +76,26 @@ class SurfaceCarrier:
         self._faces = []            # per face: (surface index, kind, origin, edge_u, edge_v, nu, nv)
         self._surface_faces = []
         self._matrices = [None] * len(self.specs)
+        self._back = set()          # faces that are the back side of a two-sided rectangle
+        self._charts = {}           # surface index -> (MeshChart, inverse of the reference transform)
         for i, spec in enumerate(self.specs):
             self._set_matrix(i, spec.to_world)
             first = len(self._faces)
-            if spec.kind in ("rect", "box"):
+            if spec.two_sided and spec.kind not in ("rect", "mesh"):
+                raise ValueError(f"Two-sided surfaces of kind {spec.kind} are not supported")
+            if spec.kind == "mesh":
+                chart = MeshChart(spec.mesh, self._matrices[i][0], spec.patch_size, spec.two_sided, device)
+                self._charts[i] = (chart, self._matrices[i][1].clone())
+                self._faces.append((i, "mesh", None, None, None, chart.NP, 1))
+            elif spec.kind in ("rect", "box"):
                 for o, eu, ev in (_RECT,) if spec.kind == "rect" else _BOX:
                     o, eu, ev = (torch.tensor(x, dtype=DT, device=device) for x in (o, eu, ev))
                     lu, lv = (float(torch.linalg.norm(self._linear(i) @ e)) for e in (eu, ev))
                     nu, nv = (max(1, math.ceil(length / spec.patch_size - 1e-9)) for length in (lu, lv))
                     self._faces.append((i, "rect", o, eu, ev, nu, nv))
+                    if spec.two_sided:
+                        self._back.add(len(self._faces))
+                        self._faces.append((i, "rect", o, eu, ev, nu, nv))
             elif spec.kind == "sphere":
                 radius = float(torch.linalg.norm(self._linear(i)[:, 0]))
                 nv = max(2, math.ceil(math.pi * radius / spec.patch_size - 1e-9))
@@ -92,6 +113,13 @@ class SurfaceCarrier:
         self.patch_surface = torch.tensor([self._faces[f][0] for f in range(len(self._faces))],
                                           device=device)[self.patch_face]
         self.patch_area = self._patch_areas()
+        self.two_sided = torch.tensor([bool(s.two_sided) for s in self.specs], device=device)
+        side = [f in self._back for f in range(len(self._faces))]
+        self.patch_side = torch.tensor(side, device=device)[self.patch_face]         # True on back-side patches
+        for i, (chart, _) in self._charts.items():
+            if chart.two_sided:
+                base = self.face_base[self._surface_faces[i][0]]
+                self.patch_side[base + chart.G:base + chart.NP] = True
 
     # ------------------------------------------------------------------ transforms
     def _set_matrix(self, i, to_world):
@@ -124,12 +152,24 @@ class SurfaceCarrier:
     def _normal_to_world(self, surface, n):
         return _normalize(n @ self._matrices[surface][1][:3, :3])
 
+    def _rest(self, surface):
+        """Rigid map of a mesh surface from its rest frame to the world, and its inverse."""
+        chart, reference_inverse = self._charts[surface]
+        m, inv = self._matrices[surface]
+        return chart, m @ reference_inverse, torch.linalg.inv(m @ reference_inverse)
+
+    def mesh_chart(self, shape_id):
+        return self._charts[self.index[shape_id]][0]
+
     # ------------------------------------------------------------------ geometry of patches
     def _patch_areas(self):
         area = torch.zeros(self.NP, dtype=DT, device=self.device)
         for f, (i, kind, o, eu, ev, nu, nv) in enumerate(self._faces):
             span = slice(self.face_base[f], self.face_base[f + 1])
-            if kind == "rect":
+            if kind == "mesh":
+                chart = self._charts[i][0]
+                area[span] = chart.patch_area.repeat(chart.NP // chart.G)
+            elif kind == "rect":
                 cross = torch.linalg.cross(self._vector_to_world(i, eu), self._vector_to_world(i, ev))
                 area[span] = float(torch.linalg.norm(cross)) / (nu * nv)
             else:
@@ -159,7 +199,7 @@ class SurfaceCarrier:
         if kind == "rect":
             t = _normalize(eu).expand_as(q)
             n = _normalize(torch.linalg.cross(eu, ev)).expand_as(q)
-            return t, n
+            return (t, -n) if f in self._back else (t, n)
         n = _normalize(q)
         t = torch.stack((-n[:, 2], torch.zeros_like(n[:, 0]), n[:, 0]), -1)   # azimuthal tangent
         pole = torch.linalg.norm(t, dim=-1) < 1e-9
@@ -176,16 +216,42 @@ class SurfaceCarrier:
         return torch.tensor(faces, device=q.device)[distance.argmin(1)]
 
     # ------------------------------------------------------------------ addressing
-    def locate(self, surface, p):
-        """World points on surfaces -> (patch, u_p, v_p, world frame t, b, n)."""
+    def locate(self, surface, p, w=None, prim=None, patch=None):
+        """World points on surfaces -> (patch, u_p, v_p, world frame t, b, n).
+
+        w: direction away from the surface on the addressed side; on a two-sided surface it selects the
+        back-side patches (front when absent). prim: triangle index of each hit on a mesh surface, which
+        makes the lookup direct (ignored elsewhere). patch: the known patch of each point, for points made
+        by ``rays``; it fixes the side and, on a mesh, the patch itself."""
         n_pts = len(p)
+        patch_hint = patch
         patch = torch.zeros(n_pts, dtype=torch.long, device=p.device)
         up, vp = torch.zeros(n_pts, dtype=DT, device=p.device), torch.zeros(n_pts, dtype=DT, device=p.device)
         t, nrm = torch.zeros_like(p), torch.zeros_like(p)
         for i in torch.unique(surface).tolist():
             rows = torch.nonzero(surface == i)[:, 0]
+            if i in self._charts:
+                chart, d, d_inv = self._rest(i)
+                x = p[rows] @ d_inv[:3, :3].T + d_inv[:3, 3]
+                base = self.face_base[self._surface_faces[i][0]]
+                local, up[rows], vp[rows], tr, nr = chart.locate(
+                    x, None if w is None else w[rows] @ d[:3, :3], None if prim is None else prim[rows],
+                    None if patch_hint is None else patch_hint[rows] - base)
+                patch[rows] = base + local
+                t[rows], nrm[rows] = tr @ d[:3, :3].T, nr @ d[:3, :3].T
+                continue
             q = self._to_object(i, p[rows])
             face = self._select_face(i, q)
+            if self.specs[i].two_sided:                         # rectangle with a back side
+                front, back_face = self._surface_faces[i]
+                if patch_hint is not None:
+                    behind = patch_hint[rows] >= self.face_base[back_face]
+                elif w is not None:
+                    normal = self._normal_to_world(i, self._face_frame(front, q[:1])[1])
+                    behind = (w[rows] * normal).sum(-1) < 0
+                else:
+                    behind = torch.zeros(len(rows), dtype=torch.bool, device=p.device)
+                face = front + behind.long() * (back_face - front)
             for f in torch.unique(face).tolist():
                 sel = rows[face == f]
                 qf = q[face == f]
@@ -210,9 +276,11 @@ class SurfaceCarrier:
         zz = ((z * z - z0 * z0) / (z1 * z1 - z0 * z0)).clamp(0, 1)
         return r * self.nphi + k, zz, (phf * self.nphi - k).clamp(0, 1), z
 
-    def address(self, surface, p, w):
-        """(surface, world point, direction away from surface) -> (patch, bin, q[n, 4], cos)."""
-        patch, up, vp, t, b, n = self.locate(surface, p)
+    def address(self, surface, p, w, prim=None):
+        """(surface, world point, direction away from surface) -> (patch, bin, q[n, 4], cos).
+
+        prim: triangle index of each hit (see ``locate``)."""
+        patch, up, vp, t, b, n = self.locate(surface, p, w, prim)
         bins, zz, pp, cos = self.direction_coords(w, t, b, n)
         return patch, bins, torch.stack((up, vp, zz, pp), -1), cos
 
@@ -225,6 +293,12 @@ class SurfaceCarrier:
             sel = torch.nonzero(face == f)[:, 0]
             i, nu, nv = self._faces[f][0], self._faces[f][5], self._faces[f][6]
             local = patch[sel] - self.face_base[f]
+            if self._faces[f][1] == "mesh":
+                chart, d, _ = self._rest(i)
+                x, tr, nr = chart.points(local, q[sel, 0], q[sel, 1])
+                p[sel] = x @ d[:3, :3].T + d[:3, 3]
+                t[sel], n[sel] = tr @ d[:3, :3].T, nr @ d[:3, :3].T
+                continue
             u = ((local % nu).to(DT) + q[sel, 0]) / nu
             v = ((local // nu).to(DT) + q[sel, 1]) / nv
             qo = self._face_point(f, u, v)

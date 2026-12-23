@@ -40,7 +40,7 @@ def form_factors(adapter, carrier, rays_per_patch, seed):
         if not ok.any():
             continue
         rows = torch.nonzero(ok)[:, 0]
-        j, _, _, _, _, _ = carrier.locate(hit[rows], to_torch3(si.p)[rows])
+        j, _, _, _, _, _ = carrier.locate(hit[rows], to_torch3(si.p)[rows], -w[rows], index_torch(si.prim_index)[rows])
         F.index_add_(0, patch[rows] * P + j, torch.ones(len(rows), dtype=torch.float64, device=dev))
     F = (F / rays_per_patch).view(P, P)
     return F.to(torch.float32), (1 - F.sum(1)).clamp_min(0).to(torch.float32)

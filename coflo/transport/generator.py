@@ -28,6 +28,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as Fn
 
+from ..transport.layout import restrict_positive_1d
 from ..transport.operator import bin_directions
 
 DT = torch.float64
@@ -69,6 +70,27 @@ def bin_moment_basis(spatial_nodes, angular_nodes, device):
     return torch.cat([torch.ones(1, grid.shape[1], device=device), grid], 0).to(torch.float32)
 
 
+def field_bin_moments(field):
+    """Bin moments [P, NB, 5, 3] (flux and first su, sv, az, ap moments) of an incident state, lattice class by class."""
+    car = field.carrier
+    out = torch.zeros(car.NP, car.NB, 5, 3, dtype=torch.float32, device=car.device)
+    field.flush()
+    for part in field.parts:
+        s, a = part.lattice.sizes[0], part.lattice.sizes[2]
+        basis = bin_moment_basis(s, a, car.device)
+        view = part.values.view(part.count, car.NB, part.lattice.per, 3)
+        if view.device == basis.device:
+            m = torch.einsum("rn,pbnc->pbrc", basis, view.to(torch.float32))
+        else:                               # host-resident state: a window of patches on the device at a time
+            step = max(1, field.window // (car.NB * part.lattice.per * 3 * view.element_size()))
+            m = torch.cat([torch.einsum("rn,pbnc->pbrc", basis, view[p0:p0 + step].to(basis.device, torch.float32))
+                           for p0 in range(0, part.count, step)])
+        if part.patches is None:
+            return m
+        out[part.patches] = m
+    return out
+
+
 class PatchGeometry:
     """Source-independent inputs of one geometry: patch features [P, 26], form factors F [P, P], world bin directions
     [P, NB, 3]. Built from the carrier, the relations and the per-patch response features."""
@@ -79,7 +101,7 @@ class PatchGeometry:
         patch = torch.arange(P, device=dev)
         q = torch.full((P, 4), .5, dtype=DT, device=dev)
         point, _, _ = carrier.rays(patch, torch.zeros_like(patch), q)
-        _, _, _, t, b, n = carrier.locate(carrier.patch_surface, point)
+        _, _, _, t, b, n = carrier.locate(carrier.patch_surface, point, patch=patch)
         centre, scale = frame
         pos = (point - torch.as_tensor(centre, dtype=DT, device=dev)) / float(scale)
         area = carrier.patch_area.to(DT)
@@ -170,21 +192,45 @@ class GlobalGenerator(nn.Module):
         g = torch.einsum("pcrk,pck->cr", Q, u)
         return torch.einsum("pckr,cr->pck", Pm, g)
 
-    def decode(self, t, geo, z, patches):
-        """Incident Global state of the given patches: [len(patches), NB, per, 3] (flux moments)."""
+    def decode(self, t, geo, z, patches, lattice=None):
+        """Incident Global state of the given patches: [len(patches), NB, per, 3] (flux moments). lattice: the
+        (spatial, angular) nodes of these patches' incident lattice when it is not the generator's own."""
         a = Fn.softplus(self.head_a(self._tb(t, geo, patches))).view(len(patches), geo.NB, 3, self.R_out, self.K)
         coef = torch.einsum("pbcrk,pck->pbcr", a, z[patches]) * torch.exp(self.log_scale)
-        return torch.einsum("pbcr,rn->pbnc", coef, self.modes())
+        return torch.einsum("pbcr,rn->pbnc", coef, self.modes(lattice))
 
-    def modes(self):
-        """Node modes [R_out, per], each a non-negative distribution over the lattice nodes (sums to 1)."""
+    def modes(self, lattice=None):
+        """Node modes [R_out, per], each a non-negative distribution over the lattice nodes (sums to 1). For a patch
+        lattice other than the generator's own (s, a), the same modes are encoded on that lattice: each node's mass
+        goes to the nodes of the other lattice by their hat weights at the node (exact where the generator's lattice
+        refines the patch's, flux-conserving always), so one set of weights serves every lattice class."""
         B = Fn.softplus(self.node_modes)
-        return B / B.sum(1, keepdim=True)
+        B = B / B.sum(1, keepdim=True)
+        if lattice is None or tuple(lattice) == (self.s, self.a):
+            return B
+        return B @ self._restriction(*lattice).T
+
+    def _restriction(self, s, a):
+        key = (int(s), int(a))
+        cache = self.__dict__.setdefault("_restrictions", {})
+        if key not in cache or cache[key].device != self.node_modes.device:
+            rs, ra = restrict_positive_1d(self.s, key[0]), restrict_positive_1d(self.a, key[1])
+            full = torch.as_tensor(rs, dtype=torch.float64)
+            for m in (rs, ra, ra):
+                full = torch.kron(full, torch.as_tensor(m, dtype=torch.float64))
+            cache[key] = full.to(torch.float32).to(self.node_modes.device)          # [per of (s, a), self.per]
+        return cache[key]
 
     def moments(self, values, P, NB):
         """Incident functional state values [P * NB * per, 3] -> bin moments [P, NB, 5, 3]."""
         v = values.view(P, NB, self.per, 3).to(torch.float32)
         return torch.einsum("rn,pbnc->pbrc", self.moment_basis, v)
+
+    def field_moments(self, field):
+        """Bin moments [P, NB, 5, 3] of an incident state on any lattices (the generator's source input)."""
+        if field.lattices is None and not getattr(field, "streamed", False):
+            return self.moments(field.values, field.carrier.NP, field.carrier.NB)
+        return field_bin_moments(field)
 
     def forward(self, geo, moments, patches):
         t = self.tokens(geo)

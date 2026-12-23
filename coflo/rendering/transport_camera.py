@@ -33,21 +33,33 @@ import torch
 
 from ..physical.emission import direct_light
 from ..physical.interop import compact, gather_all, index_torch, rng, to_torch3, to_torch_rgb
-from ..physical.tracing import dielectric_spec_index, dielectric_walk, medium_spec_index
+from ..physical.tracing import dielectric_spec_index, dielectric_walk, facing, medium_spec_index
 
 CHUNK = 1 << 20
 
 
+def pixel_count(resolution):
+    """Pixels of a film: resolution is the edge of a square film or (width, height)."""
+    if isinstance(resolution, (tuple, list)):
+        return int(resolution[0]) * int(resolution[1])
+    return int(resolution) * int(resolution)
+
+
 class TransportCamera:
+    """Buffers are [pixels, 3] in the adapter's pixel order (row-major: pixel = y * width + x)."""
+
     def __init__(self, adapter, carrier, spp, seed, batch=4):
         self.a, self.car, self.spp, self.seed, self.batch = adapter, carrier, spp, seed, batch
         self.res = adapter.resolution
+        self.pixels = pixel_count(adapter.resolution)
         self.medium = medium_spec_index(adapter)
         self.diel = dielectric_spec_index(adapter)
+        self.environment = adapter.scene.environment() is not None
 
-    def _carrier_hit(self, si, active):
+    def _carrier_hit(self, si, active, direction):
         a = self.a
         index = a.shape_index(si)
+        facing(a, si, index, direction)                 # two-sided surfaces scatter on the side they are hit from
         ok = active & si.is_valid() & (index < len(a.specs)) & (si.wi.z > 1e-6)
         ok &= dr.eq(si.emitter(a.scene, si.is_valid()), None)
         return index, ok
@@ -71,11 +83,11 @@ class TransportCamera:
         self._add(buffer, lit, weight * bw * dr.select(lit, em.eval(sc, lit), 0.), pixel)
         return ray, bw, cont
 
-    def _query(self, field, surface, point, w, weight):
+    def _query(self, field, surface, point, w, weight, prim=None):
         out = torch.zeros(len(surface), 3, dtype=torch.float64, device="cuda")
         for s in range(0, len(surface), CHUNK):
             sl = slice(s, s + CHUNK)
-            patch, bins, q, _ = self.car.address(surface[sl], point[sl], w[sl])
+            patch, bins, q, _ = self.car.address(surface[sl], point[sl], w[sl], None if prim is None else prim[sl])
             out[sl] = field.radiance(patch, bins, q).to(torch.float64) * weight[sl]
         return out
 
@@ -83,7 +95,7 @@ class TransportCamera:
         """Camera-side pass without any state: EMIT, L1, L2 and medium_first buffers, plus the x2 query records
         (surface, point, direction toward x1, W1, pixel) that read() evaluates against any state. A state can then be
         read, or replaced, without repeating the camera-side computation."""
-        a, n = self.a, self.res * self.res
+        a, n = self.a, self.pixels
         out = {k: torch.zeros(n, 3, dtype=torch.float64, device="cuda") for k in ("EMIT", "L1", "L2", "medium_first")}
         records = []
         done = 0
@@ -98,7 +110,7 @@ class TransportCamera:
         x1 = [r[1:] for r in records if r[0] == "x1"]
         cat = lambda rows, i: torch.cat([r[i] for r in rows]) if rows else None
         samples = dict(surface=cat(x2, 0), point=cat(x2, 1), direction=cat(x2, 2), weight=cat(x2, 3), pixel=cat(x2, 4),
-                       on_medium=cat(x2, 5))
+                       on_medium=cat(x2, 5), prim=cat(x2, 6))
         samples["x1"] = dict(surface=cat(x1, 0), point=cat(x1, 1), direction=cat(x1, 2), weight=cat(x1, 3),
                              pixel=cat(x1, 4))
         return {k: v / self.spp for k, v in out.items()}, samples
@@ -107,19 +119,21 @@ class TransportCamera:
         """Sample means [res * res, 3] of a state read at the traced records: where = "x2" (W1 B(x2, -w_i), the H
         reading; medium_only restricts it to x2 on the medium boundary, the L2 reading of the medium's q) or "x1"
         (B(x1, w_o) at first hits on the medium boundary, whose camera-side response is the medium state itself)."""
-        out = torch.zeros(self.res * self.res, 3, dtype=torch.float64, device="cuda")
+        out = torch.zeros(self.pixels, 3, dtype=torch.float64, device="cuda")
         rec = samples["x1"] if where == "x1" else samples
         if rec["surface"] is None or not len(rec["surface"]):
             return out
         sel = rec["on_medium"] if (medium_only and where == "x2") else slice(None)
+        prim = rec.get("prim")
         out.index_add_(0, rec["pixel"][sel], self._query(field, rec["surface"][sel], rec["point"][sel],
-                                                         rec["direction"][sel], rec["weight"][sel]))
+                                                         rec["direction"][sel], rec["weight"][sel],
+                                                         None if prim is None else prim[sel]))
         return out / self.spp
 
     def render(self, fields=None, medium_q=None):
         """Returns {buffer: [res * res, 3] float64 sample means}; buffers EMIT, L1, L2, H_<name> and the mask
         medium_first (fraction of samples whose first hit is the medium boundary)."""
-        a, n = self.a, self.res * self.res
+        a, n = self.a, self.pixels
         fields = fields or {}
         names = ["EMIT", "L1", "L2"] + [f"H_{k}" for k in fields] + ["medium_first"]
         out = {k: torch.zeros(n, 3, dtype=torch.float64, device="cuda") for k in names}
@@ -136,14 +150,18 @@ class TransportCamera:
     def _batch(self, ray, pixel, gen, fields, medium_q, out, records=None):
         a = self.a
         si = a.scene.ray_intersect(ray)
-        em = si.emitter(a.scene, si.is_valid())
-        seen = si.is_valid() & dr.neq(em, None)
+        if self.environment:                            # a ray that leaves the scene sees the environment emitter
+            em = si.emitter(a.scene)
+            seen = dr.neq(em, None)
+        else:
+            em = si.emitter(a.scene, si.is_valid())
+            seen = si.is_valid() & dr.neq(em, None)
         emit = dr.select(seen, em.eval(si, seen), 0.)
         keep = compact(seen)
         if dr.width(keep):
             e, px = gather_all(keep, emit, pixel)
             out["EMIT"].index_add_(0, index_torch(px), to_torch_rgb(e))
-        index, ok = self._carrier_hit(si, mi.Bool(True))
+        index, ok = self._carrier_hit(si, mi.Bool(True), ray.d)
         if self.medium is not None:
             first_medium = ok & dr.eq(index, self.medium)
             keep = compact(first_medium)
@@ -174,7 +192,7 @@ class TransportCamera:
             w1 = dr.select(cont, bw, w1)
             sampled |= cont
         si2 = a.scene.ray_intersect(ray2, sampled)
-        index2, ok2 = self._carrier_hit(si2, sampled)
+        index2, ok2 = self._carrier_hit(si2, sampled, ray2.d)
         x2 = self._surface(index2, ok2)
         response2 = a.bind(si2, x2)
         wl2, value2, lit2 = direct_light(a, si2, gen, x2)
@@ -189,10 +207,11 @@ class TransportCamera:
                                                      dr.eq(index2, self.medium if self.medium is not None else 1 << 30))
         surface2, point2, dir2 = index_torch(idx2), to_torch3(p2), to_torch3(d2)
         weight, pix = to_torch_rgb(ww), index_torch(px)
+        prim2 = index_torch(dr.gather(mi.UInt32, si2.prim_index, keep))
         if records is not None:
-            records.append(("x2", surface2, point2, dir2, weight, pix, on_medium.torch().bool()))
+            records.append(("x2", surface2, point2, dir2, weight, pix, on_medium.torch().bool(), prim2))
         for name, field in fields.items():
-            out[f"H_{name}"].index_add_(0, pix, self._query(field, surface2, point2, dir2, weight))
+            out[f"H_{name}"].index_add_(0, pix, self._query(field, surface2, point2, dir2, weight, prim2))
         if medium_q is not None and self.medium is not None:
             sel = on_medium.torch().bool()
             if sel.any():

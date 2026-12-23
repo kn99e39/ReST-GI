@@ -14,6 +14,7 @@ import math
 
 import drjit as dr
 import mitsuba as mi
+import torch
 
 from .emission import Packets, emit
 from .interop import bool_torch, compact, gather_all, index_torch, rng, to_dr3, to_torch3, to_torch_rgb
@@ -22,20 +23,51 @@ EPS = 1e-4
 
 
 class Incidence:
-    """Incident packets at carrier surfaces for one order: spec index, hit point, direction to the source, flux."""
+    """Incident packets at carrier surfaces for one order: spec index, hit point, direction to the source, flux.
+    prim is the triangle index of each hit (used by mesh surfaces of the carrier)."""
 
-    def __init__(self, surface, point, toward, flux, front):
+    def __init__(self, surface, point, toward, flux, front, prim=None):
         self.surface, self.point, self.toward, self.flux, self.front = surface, point, toward, flux, front
+        self.prim = prim
 
     def __len__(self):
         return len(self.surface)
 
 
 class Departure:
-    """Outgoing packets with the surface they leave: spec index and departure point."""
+    """Outgoing packets with the surface they leave: spec index and departure point (prim: triangle index)."""
 
-    def __init__(self, packets, surface, point):
-        self.packets, self.surface, self.point = packets, surface, point
+    def __init__(self, packets, surface, point, prim=None):
+        self.packets, self.surface, self.point, self.prim = packets, surface, point, prim
+
+
+def sided(adapter):
+    """True when the adapter's carrier has surfaces whose side is decided per hit: two-sided surfaces and meshes."""
+    flag = getattr(adapter, "_sided", None)
+    if flag is None:
+        flag = any(getattr(s, "two_sided", False) or s.kind == "mesh" for s in adapter.specs)
+        adapter._sided = flag
+    return flag
+
+
+def facing(adapter, si, index, direction):
+    """Orient a hit to the side it is scattered on, by the rule of the scene's own materials: the side is the sign of
+    the arrival direction in the shading frame. A two-sided surface hit on its back gets its shading frame flipped,
+    so the code that follows sees every scattering hit as a front hit, and the geometric normal is turned to the
+    same side. A scene without two-sided or mesh carrier surfaces is returned unchanged."""
+    if not sided(adapter):
+        return si
+    table = getattr(adapter, "_two_sided", None)
+    if table is None:
+        flags = [bool(getattr(s, "two_sided", False)) for s in adapter.specs] + [False]
+        table = adapter._two_sided = mi.UInt32(mi.Int32(torch.tensor(flags, dtype=torch.int32, device="cuda")))
+    two = dr.neq(dr.gather(mi.UInt32, table, dr.minimum(index, len(adapter.specs)), si.is_valid()), 0)
+    flip = si.is_valid() & two & (si.wi.z < 0)
+    frame = si.sh_frame
+    si.sh_frame = mi.Frame3f(frame.s, dr.select(flip, -frame.t, frame.t), dr.select(flip, -frame.n, frame.n))
+    si.wi = mi.Vector3f(si.wi.x, dr.select(flip, -si.wi.y, si.wi.y), dr.select(flip, -si.wi.z, si.wi.z))
+    si.n = dr.select((si.wi.z > 0) & (dr.dot(si.n, direction) > 0), -si.n, si.n)
+    return si
 
 
 def intersect(adapter, packets):
@@ -44,13 +76,15 @@ def intersect(adapter, packets):
     valid = si.is_valid() & dr.eq(si.emitter(adapter.scene, si.is_valid()), None)
     index = adapter.shape_index(si)
     valid &= index < len(adapter.specs)
+    si = facing(adapter, si, index, packets.direction)
     return si, index, valid
 
 
 def incidence(si, index, packets, valid):
     keep = compact(valid)
     front, idx, p, d, flux = gather_all(keep, dr.dot(si.n, -packets.direction) > 0, index, si.p, -packets.direction, packets.flux)
-    return Incidence(index_torch(idx), to_torch3(p), to_torch3(d), to_torch_rgb(flux), bool_torch(front))
+    prim = index_torch(dr.gather(mi.UInt32, si.prim_index, keep))
+    return Incidence(index_torch(idx), to_torch3(p), to_torch3(d), to_torch_rgb(flux), bool_torch(front), prim)
 
 
 def medium_spec_index(adapter):
@@ -164,8 +198,9 @@ def scatter(adapter, si, index, packets, seed, valid):
         flux = dr.select(in_diel, packets.flux * b, flux)
         alive |= in_diel & ok_d
     alive &= dr.all(dr.isfinite(flux)) & (dr.max(flux) > 0)
-    o, d, f, idx, pt = gather_all(compact(alive), origin, direction, flux, index, point)
-    return Departure(Packets(o, d, f), idx, pt)
+    keep = compact(alive)
+    o, d, f, idx, pt = gather_all(keep, origin, direction, flux, index, point)
+    return Departure(Packets(o, d, f), idx, pt, dr.gather(mi.UInt32, si.prim_index, keep))
 
 
 def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=None, on_hit=None, allow=None):
