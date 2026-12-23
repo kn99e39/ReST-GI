@@ -1,4 +1,4 @@
-"""python -m coflo_playground [--scene near|sss|area|mock] [options]"""
+"""python -m coflo_playground [--scene near|sss|area|glass|mock] [options]"""
 
 import argparse
 import json
@@ -11,13 +11,14 @@ from .server import serve
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m coflo_playground", description=__doc__)
-    ap.add_argument("--scene", default="near", choices=["near", "sss", "area", "mock"],
+    ap.add_argument("--scene", default="near", choices=["near", "sss", "area", "glass", "mock"],
                     help="near / sss: WL101 rooms, area: WL138 area-light room (trained Phase C components); "
+                         "glass: WL130A A_SPH glass sphere room (coflo_playground/train_glass.py components); "
                          "mock: CPU stand-in for trying the viewport without a GPU")
     ap.add_argument("--checkpoints", default=None,
                     help="directory with <scene>_operators.pt, <scene>_generator.pt; "
-                         "default results/coflo139/phase_c (the sss medium kernel is "
-                         "results/coflo139a/atom_v2/atom_kernel.pt, scenes.MEDIUM_KERNEL)")
+                         "default results/coflo139/phase_c, for glass results/coflo_playground/glass (the sss medium "
+                         "kernel is results/coflo139a/atom_v2/atom_kernel.pt, scenes.MEDIUM_KERNEL)")
     ap.add_argument("--resolution", type=int, default=256)
     ap.add_argument("--preset", default="draft", choices=sorted(PRESETS),
                     help="state budget (launches x packets): " + ", ".join(
@@ -38,6 +39,8 @@ def main(argv=None):
     if a.selfcheck:
         if a.scene == "mock":
             ap.error("--selfcheck needs a CoFLO scene")
+        if a.scene == "glass":
+            ap.error("--selfcheck compares in-place editing with rebuild; the glass scene only rebuilds")
         from .backend_coflo import selfcheck
         result = selfcheck(a.scene, min(a.resolution, 128))
         print(json.dumps(result, indent=1), flush=True)

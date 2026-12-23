@@ -49,6 +49,21 @@ class SubsetField:
         return (density / measure[:, None] * ok[:, None]).to(self.values.dtype)
 
 
+class ZeroOnPatches:
+    """A Global generator whose incident state is zero on the given patches (the glass boundary of the glass scene:
+    its generator was trained with the targets there removed, so its output there is unconstrained)."""
+
+    def __init__(self, generator, patches):
+        self._g, self._zero = generator, patches
+
+    def __getattr__(self, name):
+        return getattr(self._g, name)
+
+    def decode(self, t, geo, z, patches):
+        e = self._g.decode(t, geo, z, patches)
+        return e * (~self._zero[patches]).to(e.dtype).view(-1, 1, 1, 1)
+
+
 class CofloBackend:
     def __init__(self, scene="near", resolution=256, checkpoints=None, edit_mode="inplace", state_memory="auto",
                  generator=True, components=True):
@@ -278,8 +293,15 @@ class CofloBackend:
             t2 = self._sync()
             t["medium_operator"] = _ms(t2 - t1)
             t1 = t2
-        check("configuration")
         geo, gen = None, comp["generator"]
+        if comp.get("boundary_net") is not None:
+            medium = sc.dielectric(comp["boundary_net"])   # glass: the camera reads the glass boundary as a surface
+            if gen is not None:
+                gen = ZeroOnPatches(gen, sc.glass_patches())
+            t2 = self._sync()
+            t["dielectric_operator"] = _ms(t2 - t1)
+            t1 = t2
+        check("configuration")
         if gen is not None:
             F, op = form_factors(fx, car, settings.relation_rays, seed + 1)
             t2 = self._sync()

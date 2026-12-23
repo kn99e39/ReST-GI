@@ -808,3 +808,11 @@ Agent's reading; classification and adoption are the owner's.
 - Outputs:
   - raw `results/coflo139b/{smoke,main,stageE,stageE_smoke}` (local, gitignored) and the same on 69;
   - packages `evaluation/139B/main/` and `evaluation/139B/stageE/` (manifest.json with sha256 of sources and files).
+
+## Owner review note (2026-12-23, appended after the final report)
+
+- The owner observed that patch-boundary and within-patch artifacts remain visible in the corrected compositions (C1 / C2), and asked for their causal attribution.
+- The final report's answer "Does complete v2 composition remove the remaining patch artifacts? Yes" overstated the result. The large rings and wedges disappear. Weaker boundary steps and within-patch structure remain, and they were not attributed in this batch.
+  - A first check on this record's reads gives the cross-half systematic residual of the total + b6 at the medium ROI: C1 3.1 % and C2 2.2 % of the mean R0 luminance.
+  - The independent-half residual correlation is C1 0.32 and C2 0.09.
+- The owner assigned the attribution to WL139C (`docs/worklogs/139C_WORKLOG_SSS_RESIDUAL_PATCH_ARTIFACT_ATTRIBUTION.md`).

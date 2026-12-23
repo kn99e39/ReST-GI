@@ -3,6 +3,8 @@
   near   WL101 Mirror Like room   (boxes A and B, the sphere and the point light move)   generator + group operators
   sss    WL101 SSS Sphere room    (boxes A and B, the sphere and the point light move)   + medium scatter kernel
   area   WL138 area-light room    (opaque sphere and the area light move)         generator + group operators
+  glass  WL130A A_SPH glass room  (glass sphere and the sphere light move)        generator + group operators
+                                                                                  + WL130B boundary net
 
 A scene owns the coflo scene adapter (built by the unchanged experiment adapters in experiments/coflo139) and its
 SurfaceCarrier, and applies a configuration {object id: {"pos": [x, y, z], "yaw": rad}} in one of two ways:
@@ -13,9 +15,10 @@ SurfaceCarrier, and applies a configuration {object id: {"pos": [x, y, z], "yaw"
             compile fails after about 300 scene builds in one process (WL139 worklog), so this mode has a budget.
 
 Learned components are loaded from a directory holding <family>_operators.pt and <family>_generator.pt (default:
-results/coflo139/phase_c). The sss medium kernel is the WL139A v2 atom kernel (default:
-results/coflo139a/atom_v2/atom_kernel.pt, the canonical medium since WL139D); the WL139 address-level kernel
-sss_kernel.pt is used only when given explicitly. Nothing here trains or changes them.
+results/coflo139/phase_c; for glass results/coflo_playground/glass, written by coflo_playground/train_glass.py). The
+sss medium kernel is the WL139A v2 atom kernel (default: results/coflo139a/atom_v2/atom_kernel.pt, the canonical
+medium since WL139D); the WL139 address-level kernel sss_kernel.pt is used only when given explicitly. Nothing here
+trains or changes them.
 """
 
 import copy
@@ -34,7 +37,8 @@ ROOT = Path(__file__).resolve().parents[1]
 EXP139 = ROOT / "experiments" / "coflo139"
 CHECKPOINTS = ROOT / "results" / "coflo139" / "phase_c"
 MEDIUM_KERNEL = ROOT / "results" / "coflo139a" / "atom_v2" / "atom_kernel.pt"     # canonical sss medium (WL139D)
-SCENES = ("near", "sss", "area")
+GLASS_CHECKPOINTS = ROOT / "results" / "coflo_playground" / "glass"
+SCENES = ("near", "sss", "area", "glass")
 SCENE_BUILD_BUDGET = 300        # about where Dr.Jit's OptiX compile starts to fail in one process (WL139 worklog)
 
 
@@ -56,7 +60,7 @@ def load_components(family, directory=None, generator=True, medium_kernel=None):
     medium kernel of sss (medium_kernel: a kernel file; default MEDIUM_KERNEL). Returns a dict; files are read only."""
     import torch
     from coflo.training import global_training as GT
-    directory = Path(directory or CHECKPOINTS)
+    directory = Path(directory or (GLASS_CHECKPOINTS if family == "glass" else CHECKPOINTS))
     files = {}
     path = directory / f"{family}_operators.pt"
     d = torch.load(path, map_location="cpu", weights_only=False)
@@ -73,6 +77,12 @@ def load_components(family, directory=None, generator=True, medium_kernel=None):
         path = Path(medium_kernel or MEDIUM_KERNEL)
         out["kernel"], _ = MT.load(path)
         files["medium_kernel"] = str(path)
+    if family == "glass":
+        from coflo.materials.dielectric import load_boundary_net
+        _, scenes_b = experiment_modules()
+        path = scenes_b.WL130B_CHECKPOINTS[GlassScene.BOUNDARY_SEED]
+        out["boundary_net"] = load_boundary_net(path, device="cuda")
+        files["boundary_net"] = str(path)
     out["files"] = files
     return out
 
@@ -437,9 +447,97 @@ class AreaScene(Scene):
         self._params = None
 
 
+# ------------------------------------------------------------------------------------------- WL130A A_SPH (glass)
+class GlassScene(Scene):
+    """WL130A A_SPH: the D01 plain room with a smooth clear glass sphere (r 0.3, ior 1.5) and a white sphere light
+    (r 0.15, L 60), built by experiments/coflo139/scenes_b.DielectricRoom (the WL130B S128 room model with the light
+    moved to A_SPH's position). The sphere is a dielectric domain: the backend composes with the WL130B boundary net
+    (DielectricOperator, LearnK, max_internal_hits 16, as WL139 Phase D I5 / I6). Edits rebuild the scene: the
+    dielectric room adapter bakes the light position into its kernels."""
+    family = "glass"
+    up = "y"
+    RADIUS, LIGHT_RADIUS = 0.30, 0.15
+    BOUNDARY_SEED, MAX_INTERNAL_HITS = 13001, 16        # WL139 Phase D protocol "dielectric"
+    CAMERA = dict(origin=[0.0, 1.15, 3.3], target=[0.0, 0.45, -0.2], fov_deg=46.0)    # WL130A / D01 view V0
+    # training configurations of coflo_playground/train_glass.py: sphere and light centres with x, z in [-1, 1]
+    # at the A_SPH heights
+    TRAINED = dict(object=dict(min=[-1.0, 0.45, -1.0], max=[1.0, 0.45, 1.0]),
+                   light0=dict(min=[-1.0, 1.65, -1.0], max=[1.0, 1.65, 1.0]))
+
+    def __init__(self, resolution, edit_mode="rebuild"):
+        super().__init__(resolution, "rebuild")
+        if edit_mode == "inplace":
+            self.fallback = "glass room: rebuild only (the dielectric room adapter bakes the light position into its kernels)"
+        self.fixtures, self.scenes_b = experiment_modules()
+        self.half, self.height = 1.5, 2.0               # D01 room: x, z in [-1.5, 1.5], y in [0, 2]
+        self._default = dict(object=dict(pos=[0.0, 0.45, 0.0], yaw=0.0), light0=dict(pos=[0.45, 1.65, -0.60], yaw=0.0))
+        self._config = copy.deepcopy(self._default)
+        self._rebuild(self._config)
+        self._new_carrier()
+        index = [s.shape_id for s in self.fx.specs].index("object")
+        self.spec_object = {index: 0}
+
+    def default_camera(self):
+        return dict(self.CAMERA)
+
+    def trained_ranges(self):
+        return copy.deepcopy(self.TRAINED)
+
+    def describe(self):
+        r, rl, h, H = self.RADIUS, self.LIGHT_RADIUS, self.half, self.height
+        tr = self.trained_ranges()
+        objects = [dict(id="object", label="glass sphere", kind="sphere", radius=r, yaw=False,
+                        bounds=dict(min=[-h + r, r, -h + r], max=[h - r, H - r, h - r]), trained=tr["object"]),
+                   dict(id="light0", label="sphere light", kind="light", yaw=False,
+                        bounds=dict(min=[-h + rl, rl, -h + rl], max=[h - rl, H - rl, h - rl]), trained=tr["light0"])]
+        return dict(name="glass", title="WL130A A_SPH glass sphere room (glass)", up="y", objects=objects,
+                    backend="coflo", static=[], room=dict(min=[-h, 0.0, -h], max=[h, H, h]),
+                    notes=["Every edit rebuilds the scene (the light position is a kernel constant of this adapter).",
+                           "The generator was trained with the targets on the glass boundary removed; its output there "
+                           "is set to zero, so the learned arm reaches the glass only through the coupled rays.",
+                           "Training moved the sphere and the light horizontally at the A_SPH heights."])
+
+    def validate(self, config):
+        try:
+            s = np.asarray(config["object"]["pos"], np.float64)
+            l = np.asarray(config["light0"]["pos"], np.float64)
+            if s.shape != (3,) or l.shape != (3,) or not (np.isfinite(s).all() and np.isfinite(l).all()):
+                raise ValueError("positions must be three finite numbers")
+        except (KeyError, TypeError, ValueError) as e:
+            return False, f"malformed configuration: {e}"
+        h, H, eps = self.half, self.height, 1e-3
+        for p, r, name in ((s, self.RADIUS, "sphere"), (l, self.LIGHT_RADIUS, "light")):
+            if abs(p[0]) > h - r - eps or abs(p[2]) > h - r - eps or not r + eps <= p[1] <= H - r - eps:
+                return False, f"the {name} leaves the room"
+        if np.linalg.norm(l - s) < self.RADIUS + self.LIGHT_RADIUS + 0.02:
+            return False, "the light is too close to the sphere"
+        return True, ""
+
+    def _apply_inplace(self, config):
+        raise NotImplementedError("glass room: rebuild only")
+
+    def _rebuild(self, config):
+        self.fx = self.scenes_b.DielectricRoom(self.resolution, sphere=[float(v) for v in config["object"]["pos"]],
+                                               light=[float(v) for v in config["light0"]["pos"]], tag="playground")
+        self.scene_builds += 1
+
+    def dielectric(self, net):
+        """The glass sphere's DielectricOperator for the current scene and carrier (WL139 Phase D I5 / I6)."""
+        from coflo.materials.dielectric import LearnK
+        from coflo.transport.domain import DielectricOperator
+        dom, rig = self.fx.dielectric_domain()
+        spec = [s.shape_id for s in self.fx.specs].index("object")
+        return DielectricOperator(self.car, spec, dom, rig, LearnK(dom, net), max_internal_hits=self.MAX_INTERNAL_HITS)
+
+    def glass_patches(self):
+        return self.car.patch_surface == self.car.index["object"]
+
+
 def make(name, resolution, edit_mode="inplace"):
     if name in ("near", "sss"):
         return TourScene(name, resolution, edit_mode)
     if name == "area":
         return AreaScene(resolution, edit_mode)
+    if name == "glass":
+        return GlassScene(resolution, edit_mode)
     raise ValueError(f"unknown scene {name!r}; choose one of {SCENES}")

@@ -18,6 +18,7 @@ numbers are for looking at behaviour, not for a worklog.
 | In-place editing against a full rebuild (`--selfcheck`) | Yes for `near`, `sss` and `area`: same object ids, same direct image (relative L2 below 2e-7), same patch centres and normals |
 | State build after a sphere move, in place against rebuild | `near` and `sss`: the differences shrink with the budget as sampling noise does, and the image means agree within 0.1 %. Not run for `area` |
 | Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels |
+| `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: one draft state build at the A_SPH configuration and one after a rebuild with the sphere and light moved inside the trained range (about 2.5 s per build, 7 to 9 GB peak); the direct, state and total images are finite. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft`, and accuracy against a path-traced reference |
 
 Not checked: the `host` memory mode, refine rounds on a CoFLO scene, and a
 state build of `area`.
