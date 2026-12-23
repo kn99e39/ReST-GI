@@ -580,3 +580,11 @@ application, and the readout transform is `experiments/coflo139c/attrib139c.py: 
   the three runs.
 - Reading (mine): fix D cuts the step about 3× and places the remainder at the detection threshold. The remainder
   matches the REPR A floor at the sphere-grid pole (0.5 %).
+
+## Owner decisions and review (2026-12-23)
+
+- Numbering: 139D is confirmed by the owner. It is no longer provisional.
+- Rendered review of C1 A (fix A + fix D), in the owner's words, paraphrased: a slight artifact remains where the
+  patches converge to one point (the sphere-grid pole); much better than before. This matches the REPR A residual map
+  (figure 12).
+- Adoption of fix A + D into canonical coflo/ was not decided in this review.
