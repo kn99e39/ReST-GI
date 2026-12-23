@@ -532,3 +532,19 @@ class AtomMediumOperator:
             sl = slice(c0, c0 + 512)
             v = acc["S"][sl, :, :, None] * acc["A"][sl, :, None, :] / acc["T"][sl, :, None, None].clamp_min(1e-30)
             ov.index_add_(0, cells[sl], v.permute(0, 2, 3, 1).reshape(-1, per, 3).to(ov.dtype))
+
+
+def medium_operator(carrier, spec_index, kernel, to_object, sigma_t, **kw):
+    """The canonical medium operator for a learned scatter kernel.
+
+    A product-form atom kernel (AtomScatterKernel, WL139A v2) gives AtomMediumOperator with address-product
+    accumulation (WL139D fix A): each atom samples its exit address and accumulates its spatial and angular exit
+    distributions there, so the exit profile within an address follows the atoms that reach it. The address-level
+    kernel of WL139 (MediumOperator) writes every exit address as a total times a profile mixed from the address's own
+    features alone, independent of its neighbours; its within-address spatial profile steps at every patch boundary
+    (WL139D attribution). It stays available for its own kernels."""
+    if type(kernel).__name__ == "AtomScatterKernel":
+        kw.setdefault("address_product", True)
+        kw.setdefault("chunk", 16384)
+        return AtomMediumOperator(carrier, spec_index, kernel, to_object, sigma_t, **kw)
+    return MediumOperator(carrier, spec_index, kernel, to_object, sigma_t, **kw)

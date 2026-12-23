@@ -12,7 +12,8 @@ Lifecycle:
   build()         runs the CoFLO response once and keeps every emitted state on the host (an outgoing (5, 11) state
                   is about 2.3 KB per address, so states wait in host memory and go to the device one at a time)
   read()          evaluates any kept state at traced camera records (TransportCamera.trace); any number of cameras
-                  read the same state without rebuilding it
+                  read the same state without rebuilding it. The readout is the assembled (conforming) lumped
+                  reconstruction (coflo.transport.readout); readout="lumped" reads the plain per-address lumped one
   matches()       whether the state was built for a given configuration and parameter identity; after an edit of
                   geometry or lights it does not match, and reading it is the stale-transport arm
   release()       drops the host copies
@@ -30,6 +31,7 @@ import torch
 
 from .compose import coflo_response
 from .field import FunctionalField
+from .readout import assembled
 
 
 def tensor_hash(tensors):
@@ -89,23 +91,29 @@ class SceneState:
         self.exits[name] = getattr(field, "exits", None)
 
     def field(self, name):
-        """The named state as a device FunctionalField (5, 11)."""
+        """The named state as a device FunctionalField (5, 11) holding the kept moments."""
         f = FunctionalField(self.carrier, 5, 11, values=self.fields[name].to(self.carrier.device))
         if self.exits.get(name) is not None:
             f.exits = self.exits[name]
         return f
 
-    def read(self, camera, samples, names, where="x2", medium_only=False):
+    def read(self, camera, samples, names, where="x2", medium_only=False, readout="assembled"):
         """{name: [res * res, 3]} readings of the kept states at a camera's traced records; one state on the device at
-        a time. The camera's carrier must have the same addresses as this state's carrier."""
+        a time. The camera's carrier must have the same addresses as this state's carrier. readout: "assembled" (the
+        canonical readout, coflo.transport.readout) or "lumped" (plain per-address lumped evaluation)."""
+        if readout not in ("assembled", "lumped"):
+            raise ValueError(f"unknown readout {readout!r}")
         out = {}
         t0 = time.time()
         for name in names:
             f = self.field(name)
+            if readout == "assembled":
+                assembled(f)                 # on the device copy; the kept moments stay unchanged
             out[name] = camera.read(samples, f, where=where, medium_only=medium_only)
             del f
             torch.cuda.empty_cache()
-        self.events.append(dict(event="read", names=list(names), where=where, seconds=time.time() - t0))
+        self.events.append(dict(event="read", names=list(names), where=where, readout=readout,
+                                seconds=time.time() - t0))
         return out
 
     def matches(self, configuration, parameters, carrier):

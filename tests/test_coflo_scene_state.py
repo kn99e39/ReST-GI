@@ -16,6 +16,7 @@ if HAVE_CUDA:
     from coflo.transport.generator import GlobalGenerator, PatchGeometry
     from coflo.transport.operator import AngularCompiler, SpatialWeights
     from coflo.transport.relations import form_factors
+    from coflo.transport.readout import assembled
     from coflo.transport.scene_state import SceneState, carrier_hash, module_hash, tensor_hash
 
 
@@ -70,8 +71,13 @@ class TestSceneState(unittest.TestCase):
             cam = TransportCamera(self.box, self.car, 2, seed)
             _, samples = cam.trace()
             reads.append(s.read(cam, samples, ["single"])["single"])
-            direct = cam.read(samples, s.field("single"))
+            # the canonical readout is the assembled reconstruction of the kept moments (coflo.transport.readout)
+            direct = cam.read(samples, assembled(s.field("single")))
             self.assertEqual(float((reads[-1] - direct).abs().max()), 0.)
+            lumped = s.read(cam, samples, ["single"], readout="lumped")["single"]
+            self.assertEqual(float((lumped - cam.read(samples, s.field("single"))).abs().max()), 0.)
+            # a read does not change the kept moments
+            self.assertEqual(float((s.read(cam, samples, ["single"])["single"] - reads[-1]).abs().max()), 0.)
         self.assertEqual(sum(e["event"] == "built" for e in s.events), built)
         self.assertGreater(float(reads[0].sum()), 0.)
         rel = float((reads[0].sum() - reads[1].sum()).abs() / reads[0].sum())
