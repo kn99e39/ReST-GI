@@ -11,6 +11,7 @@ import mitsuba as mi
 import torch
 
 from .interop import bool_torch, rng, to_dr3, to_torch3, to_torch_rgb
+from .tracing import facing, sided
 
 
 def point_response(adapter, carrier, patch, q, scale, bind=None, seed=0):
@@ -18,7 +19,7 @@ def point_response(adapter, carrier, patch, q, scale, bind=None, seed=0):
     q_t = torch.as_tensor([q], dtype=torch.float64, device="cuda")
     p, n, _ = carrier.rays(patch_t, torch.zeros(1, dtype=torch.long, device="cuda"), q_t)
     surface = carrier.patch_surface[patch_t]
-    _, _, _, t, b, nn = carrier.locate(surface, p)
+    _, _, _, t, b, nn = carrier.locate(surface, p, patch=patch_t)
     frame = torch.stack((t[0], b[0], nn[0]))                     # rows: t, b, n
     scale_t = torch.as_tensor(scale, dtype=torch.float64, device="cuda").reshape(1, 3)
     bind = bind or adapter.bind
@@ -30,6 +31,8 @@ def point_response(adapter, carrier, patch, q, scale, bind=None, seed=0):
         ray = mi.Ray3f(to_dr3(origin, mi.Point3f), to_dr3((-nn).expand(N, 3)))
         si = adapter.scene.ray_intersect(ray)
         active = si.is_valid()
+        if sided(adapter):
+            si = facing(adapter, si, adapter.shape_index(si), ray.d)
         world = wi_local.to(torch.float64) @ frame
         wi = si.to_local(to_dr3(world))
         adapter.reseed(seed * 1000003 + calls[0])

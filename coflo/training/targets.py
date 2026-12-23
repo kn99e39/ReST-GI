@@ -55,8 +55,9 @@ def probe_states(adapter, carrier, fields, depth, count, launches, seed, allow=N
         if len(surface) == 0:
             return
         point, direction, flux = to_torch3(dep.point), to_torch3(dep.packets.direction), to_torch_rgb(dep.packets.flux)
+        prim = index_torch(dep.prim) if getattr(dep, "prim", None) is not None else None    # mesh surfaces: triangle
         for target in targets.values():
-            encode(target, carrier, surface, point, direction, flux)
+            encode(target, carrier, surface, point, direction, flux, prim)
 
     deepest = {"s": 1, "q": 1, "Y2": 2, "Yh": depth - 1, "Yg": depth - 2}
     trace_depth = max(deepest[k] if k in deepest else int(k[1:]) for k in fields)

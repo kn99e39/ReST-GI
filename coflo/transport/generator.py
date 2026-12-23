@@ -79,7 +79,7 @@ class PatchGeometry:
         patch = torch.arange(P, device=dev)
         q = torch.full((P, 4), .5, dtype=DT, device=dev)
         point, _, _ = carrier.rays(patch, torch.zeros_like(patch), q)
-        _, _, _, t, b, n = carrier.locate(carrier.patch_surface, point)
+        _, _, _, t, b, n = carrier.locate(carrier.patch_surface, point, patch=patch)
         centre, scale = frame
         pos = (point - torch.as_tensor(centre, dtype=DT, device=dev)) / float(scale)
         area = carrier.patch_area.to(DT)
