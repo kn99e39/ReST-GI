@@ -1,0 +1,33 @@
+{
+ "worklog": "docs/worklogs/143_WORKLOG_GLOBAL_GENERATOR_DEPENDENCY_AUDIT.md",
+ "raw": "C:/Projects/ReST-GI_wt141/results/coflo143/primary",
+ "scales": {
+  "token_max": 0.5,
+  "state_max": 0.2,
+  "relation_max": 0.2,
+  "render_gain": 40.0,
+  "render_error_max": 0.001,
+  "exposure": 1.4
+ },
+ "files": {
+  "01_token_rounds.png": "53ea7a5f8e1d4626f0e86779e3c51f1e0cd020317ad209909d97c8704fbe1981",
+  "02_refresh_error.png": "69795b4e61ac089584eff1f739fb4f1f3a10d41b1bcac3a754d0af8c1371875f",
+  "03_rendered_P.png": "e4af59b416c0c2282e920c9efe7200504c4868205fb4e5524217d49f7fea3876",
+  "04_rendered_C.png": "8ee97435e4e00fc79964886a65aaf1a8aa57a4edfdd9110c13a7364b11e21b24",
+  "05_maps_P_trained.png": "6df72b2f7e36c892116198aad0cd26731a5735383a9f641b5acc5df5398db884",
+  "06_maps_P_untrained.png": "26be212334d6c4cd2fde8335d75a7f391e2ac271f7ca7c582df512a70763095e",
+  "07_maps_C_trained.png": "4f2a37b68b23be021bd1153fc08a53ecd8a88ddf004e83952d9afbf425b370f5",
+  "08_maps_C_untrained.png": "5e70b9104b53927c5cf5d8071e826b591d3e83797d822708d30de3c6aaf8b585",
+  "index.html": "320f4456d19efe7c130210e61b93208f5f3a5e785f44663fdf7e4695486c4f68",
+  "index.pdf": "5972c394262fb42a87e842762126d9ea52274c5d5283f6ac0ce31d927dbde137",
+  "summary.json": "f2a68dc6a29a0a01b996342cbbe41a31641eba87e72b30f4e1020189113300e8"
+ },
+ "sources": {
+  "audit_C.json": "9c21c356520d1aa63913ccd13184713bb78d53e84f09ce9aa223bd912932379c",
+  "audit_P.json": "2f9728c72479ea5052f325abc304bc99e63a0301b2b531df8d94170d9774d2fa",
+  "maps_C.npz": "f7aa4962ac3b0f50ccd26bb6aeb7d2154ac3e1873a424f865a0ef92372e3aba3",
+  "maps_P.npz": "e26464ba1b3c25e9f81328562460857710fe1eb206cf941fa2bb00304e8bce3b",
+  "renders_C.npz": "951d02172ad35edb41e7e3f194d4c49a6011c4bdca086d4ee77ad886fecef811",
+  "renders_P.npz": "1bcb8c00eca10ae0969aff4ef87df91297864f44417f6c71b0be0f45e81c9c46"
+ }
+}
