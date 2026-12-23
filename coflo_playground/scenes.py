@@ -12,8 +12,10 @@ SurfaceCarrier, and applies a configuration {object id: {"pos": [x, y, z], "yaw"
   rebuild   a new adapter and carrier are built for every configuration, as WL139 Phase D does. Dr.Jit's OptiX
             compile fails after about 300 scene builds in one process (WL139 worklog), so this mode has a budget.
 
-Learned components are loaded from a directory holding <family>_operators.pt, <family>_generator.pt and, for sss,
-sss_kernel.pt (default: results/coflo139/phase_c). Nothing here trains or changes them.
+Learned components are loaded from a directory holding <family>_operators.pt and <family>_generator.pt (default:
+results/coflo139/phase_c). The sss medium kernel is the WL139A v2 atom kernel (default:
+results/coflo139a/atom_v2/atom_kernel.pt, the canonical medium since WL139D); the WL139 address-level kernel
+sss_kernel.pt is used only when given explicitly. Nothing here trains or changes them.
 """
 
 import copy
@@ -31,6 +33,7 @@ from . import rules
 ROOT = Path(__file__).resolve().parents[1]
 EXP139 = ROOT / "experiments" / "coflo139"
 CHECKPOINTS = ROOT / "results" / "coflo139" / "phase_c"
+MEDIUM_KERNEL = ROOT / "results" / "coflo139a" / "atom_v2" / "atom_kernel.pt"     # canonical sss medium (WL139D)
 SCENES = ("near", "sss", "area")
 SCENE_BUILD_BUDGET = 300        # about where Dr.Jit's OptiX compile starts to fail in one process (WL139 worklog)
 
@@ -48,9 +51,9 @@ def experiment_modules():
     return fixtures, scenes_b
 
 
-def load_components(family, directory=None, generator=True):
+def load_components(family, directory=None, generator=True, medium_kernel=None):
     """Frozen learned components of a family: group operators, Global generator (with its training frame), and the
-    medium kernel of sss. Returns a dict; files are read only."""
+    medium kernel of sss (medium_kernel: a kernel file; default MEDIUM_KERNEL). Returns a dict; files are read only."""
     import torch
     from coflo.training import global_training as GT
     directory = Path(directory or CHECKPOINTS)
@@ -67,7 +70,7 @@ def load_components(family, directory=None, generator=True):
         files["generator"] = str(path)
     if family == "sss":
         from coflo.training import medium_training as MT
-        path = directory / "sss_kernel.pt"
+        path = Path(medium_kernel or MEDIUM_KERNEL)
         out["kernel"], _ = MT.load(path)
         files["medium_kernel"] = str(path)
     out["files"] = files

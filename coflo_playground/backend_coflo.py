@@ -222,6 +222,15 @@ class CofloBackend:
         release_device_memory()
         if mode == "host":
             new = new.to(dev)
+        # canonical readout (WL139D fix D): the kept moments are the assembled ones, so every later lumped read is the
+        # assembled reconstruction. Assembly is linear and idempotent, so the running mean below stays assembled.
+        from coflo.transport.readout import assemble_values
+        car = self.scene.car
+        assemble_values(new, car, (5, 5, 11, 11))
+        if q_rows is not None:
+            assemble_values(q_rows, car, (5, 5, 11, 11), patches=q_patches)
+            assemble_values(s_rows, car, (5, 5, 11, 11), patches=q_patches)
+        t["state_assemble"] = _ms(self._sync() - t0)
         if averaging:                       # running mean over state rounds (independent seeds)
             k = float(round_index)
             old = self.T_host.to(dev) if evict else self.T_dev
@@ -264,9 +273,7 @@ class CofloBackend:
         if comp["kernel"] is not None:
             from coflo.transport import medium as MD
             spec, to_object = sc.medium_parts()
-            atom = type(comp["kernel"]).__name__ == "AtomScatterKernel"
-            medium = (MD.AtomMediumOperator if atom else MD.MediumOperator)(car, spec, comp["kernel"], to_object,
-                                                                           fx.medium["sigma"])
+            medium = MD.medium_operator(car, spec, comp["kernel"], to_object, fx.medium["sigma"])
             q_patches = torch.nonzero(car.patch_surface == spec)[:, 0]
             t2 = self._sync()
             t["medium_operator"] = _ms(t2 - t1)

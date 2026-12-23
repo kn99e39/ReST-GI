@@ -15,8 +15,9 @@ def main(argv=None):
                     help="near / sss: WL101 rooms, area: WL138 area-light room (trained Phase C components); "
                          "mock: CPU stand-in for trying the viewport without a GPU")
     ap.add_argument("--checkpoints", default=None,
-                    help="directory with <scene>_operators.pt, <scene>_generator.pt (and sss_kernel.pt); "
-                         "default results/coflo139/phase_c")
+                    help="directory with <scene>_operators.pt, <scene>_generator.pt; "
+                         "default results/coflo139/phase_c (the sss medium kernel is "
+                         "results/coflo139a/atom_v2/atom_kernel.pt, scenes.MEDIUM_KERNEL)")
     ap.add_argument("--resolution", type=int, default=256)
     ap.add_argument("--preset", default="draft", choices=sorted(PRESETS),
                     help="state budget (launches x packets): " + ", ".join(
