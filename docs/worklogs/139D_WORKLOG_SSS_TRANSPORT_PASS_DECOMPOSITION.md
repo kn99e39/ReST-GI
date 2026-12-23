@@ -626,3 +626,16 @@ application, and the readout transform is `experiments/coflo139c/attrib139c.py: 
 - My assessment (not a frozen verdict): at phase_d the adopted build reproduces the WL139D C1 A reading in the
   Playground; the build costs about 3.3 times the WL139 kernel; the draft preset is not representative of the
   adopted transport for this scene.
+- Merge (owner decision, 2026-12-23: merge now, WL140 resolves its uncommitted edits on top): ecro_lr3_adapter
+  92f4b2df = merge of coflo139d-adopt. The working-tree files of other sessions were not modified; the WL140 session
+  merged the adoption into its uncommitted scene_state.py. The glass Playground edits (this session's glass work)
+  were merged over the adoption and committed in b17a3765.
+- Memory defect found after the merge and fixed in fd0b6d7c:
+  - Symptom: on the local RTX 5080 (16 GB), the adopted sss Playground draft build failed in 12 of 14 builds this
+    session with a CUDA runtime out-of-memory in the Global generator. The torch peak was only 12.57 GB, while the
+    WL139 kernel build at 14.0 GB passed. host state memory passed at 9.6 GB.
+  - Neither a smaller atom chunk (4096) nor removing the glass edits removed the failure.
+  - Cause: the atom medium walks leave their ray buffers in Dr.Jit's malloc cache, which torch cannot reuse.
+  - Fix: AtomMediumOperator.__call__ calls release_device_memory() before it returns. Results: 5 of 5 sss draft builds
+    pass (6.9–8.2 s, same torch peak); the image mean stays within run-to-run noise (3.807–3.809); glass draft passes;
+    tests readout + scene_state pass (9).
