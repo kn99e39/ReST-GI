@@ -561,3 +561,22 @@ application, and the readout transform is `experiments/coflo139c/attrib139c.py: 
   - C1|q: 2–3 × 10^-4.
   - C1|learned: 3 %.
   So the v2 atom chain is not run-to-run deterministic (GPU sampling and accumulation); the WL139 chain is.
+
+### Amendment 11 result (sss:0 C1 rerun with readouts A and A2; two halves, CoFLO orders only)
+
+| readout | eps | patch excess / SE (step rms) | ring | sector | frozen flags |
+|---|---|---|---|---|---|
+| K | 0.040 ± 0.002 | +2.4σ (0.026) | +2.1σ (0.032) | +0.9σ | ART |
+| L | 0.039 ± 0.002 | +3.6σ (0.025) | +2.8σ (0.025) | +0.4σ | ART |
+| A | 0.038 ± 0.002 | +2.1σ (0.009) | +1.7σ (0.014) | −0.9σ | ART (patch) |
+| A2 | 0.038 ± 0.002 | +2.1σ (0.009) | +1.7σ (0.014) | −1.0σ | ART (patch) |
+
+- A2 equals A, here as in REPR. The normal pole is not a measurable term.
+- C1 is not run-to-run deterministic. This rerun is a third independent sample of C1 + A:
+  - patch +1.8σ (sss:0, Amendment 10);
+  - patch +2.1σ (sss:0, this run);
+  - patch +1.5σ (sss:2).
+  The step size is stable at 0.8–0.9 %, against 2.2–2.5 % under L. Under the frozen 2-SE rule, it is flagged in one of
+  the three runs.
+- Reading (mine): fix D cuts the step about 3× and places the remainder at the detection threshold. The remainder
+  matches the REPR A floor at the sphere-grid pole (0.5 %).

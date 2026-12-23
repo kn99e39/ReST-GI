@@ -49,11 +49,12 @@ flux-conserving, with no inverse. Within one face only, so creases stay sharp.
 <ul>
 <li>sss:0 C1 A: eps 0.040, patch +1.8σ (0.8 %), ring +1.4σ (1.1 %): no ART.</li>
 <li>sss:2 C1 A: eps 0.042, patch +1.5σ (0.9 %), ring +0.9σ (0.8 %): no ART.</li>
+<li>sss:0 rerun (C1 is not run-to-run deterministic): A patch +2.1σ (0.9 %), ring +1.7σ: flagged ART on the patch class. Three independent C1 + A samples give +1.8σ, +2.1σ and +1.5σ at a stable 0.8–0.9 % step, so the remainder sits at the 2 SE threshold. A2 equals A.</li>
 <li>The SE equals L's, so the steps really are smaller.</li>
 <li>C0 A (production medium + A): ring +2.6σ (9 %), ART. The readout alone does not fix M0.</li>
 <li>Physical fields under A (TOTAL_P): no class flagged.</li>
 </ul></td>
-<td><b>Fix = A + D</b> (v2 medium everywhere, assembled readout). No patch, ring or sector lines at normal exposure (figures 10 and 11). Cost: the C1
+<td><b>Fix = A + D</b>, borderline under the frozen rule (one of three runs flagged at +2.1σ). (v2 medium everywhere, assembled readout). No patch, ring or sector lines at normal exposure (figures 10 and 11). Cost: the C1
 chain takes 720 s against 112 s for C0 on the 3080 Ti; the readout costs one in-place pass.</td></tr>
 <tr><td>What is left</td>
 <td>
