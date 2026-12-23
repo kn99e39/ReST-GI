@@ -588,3 +588,41 @@ application, and the readout transform is `experiments/coflo139c/attrib139c.py: 
   patches converge to one point (the sphere-grid pole); much better than before. This matches the REPR A residual map
   (figure 12).
 - Adoption of fix A + D into canonical coflo/ was not decided in this review.
+
+## Adoption into canonical CoFLO (owner decision, 2026-12-23)
+
+- Owner decision: leave the sphere pole for now and close the attribution at this level. Adopt the best current
+  candidate into canonical CoFLO. The patch partition is the owner's next topic.
+- Adopted candidate: fix A + fix D (C1 A): the v2 atom medium with address-product accumulation in every medium
+  application, and the assembled lumped readout.
+- Placement: the WL140 session ("Canonical CoFLO 성능 최적화") holds uncommitted edits to coflo/ and
+  coflo_playground/ in the main working tree. The adoption was therefore committed on a separate branch,
+  `coflo139d-adopt` (worktree C:/Projects/ReST-GI_wt139d), from b660bf4d: commit 58b46955. It is not merged into
+  ecro_lr3_adapter.
+  - Files the WL140 edits also touch: coflo/transport/scene_state.py, coflo_playground/backend_coflo.py,
+    coflo_playground/scenes.py, coflo_playground/__main__.py.
+  - Untouched by WL140: coflo/transport/medium.py, the new coflo/transport/readout.py and the tests.
+- Content of 58b46955:
+  - coflo/transport/readout.py: assemble_values, identical to fix139d.assemble_values (max difference 0.0 on random
+    moments over sphere and rect faces).
+  - SceneState.read: readout="assembled" by default.
+  - coflo.transport.medium.medium_operator: AtomScatterKernel → AtomMediumOperator(address_product=True,
+    chunk=16384).
+  - Playground: sss medium kernel results/coflo139a/atom_v2/atom_kernel.pt; the kept state is assembled once per
+    build (75 ms at draft).
+  - Architecture.md: the current readout and medium contract.
+- Tests on the branch, local 5080, pytest from a scratch target directory: 30 passed (test_coflo_readout new,
+  scene_state updated to the assembled default, package, playground, surfaces).
+- Playground sss build with the branch (local 5080, 256², 64 spp per frame):
+  - draft (1 × 2^20): adopted 13.6 s build, peak 12.6 GB; WL139 kernel 6.0 s. At draft the adopted render shows
+    Monte Carlo texture and a pole star at the disc centre.
+  - Images in results/coflo139d/adopt_check.
+  - phase_d (32 × 2^22): adopted 338 s build, peak 13.9 GB, state_assemble 0.16 s; WL139 kernel 101 s. The atom
+    medium applications dominate the difference: response_q 60.6 s vs 4.5 s, response_single 58.5 s vs 4.6 s,
+    response_E 56.7 s vs 12.4 s.
+  - results/coflo139d/adopt_check/compare_phase_d.png, left to right: WL139 kernel + assembled readout at phase_d
+    (rings and wedges visible), adopted at phase_d (smooth, faint point at the pole), adopted at draft (noise, pole
+    star, limb artifacts).
+- My assessment (not a frozen verdict): at phase_d the adopted build reproduces the WL139D C1 A reading in the
+  Playground; the build costs about 3.3 times the WL139 kernel; the draft preset is not representative of the
+  adopted transport for this scene.
