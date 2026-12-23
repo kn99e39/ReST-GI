@@ -6,55 +6,18 @@ Current owner decision: 2026-12-18. The [architecture](Architecture.md) is autho
 
 Develop material-conditioned CoFLO directly in the root package. The active capability targets are composable directional incident and outgoing states, coated and sharp glossy response, nonlocal medium response, heterogeneous composition, point and area lights and frozen-parameter edit evaluation. Preserve existing dielectric behavior. Use original scenes, independent physical references and explicit camera readout of constructed transport state.
 
-## Pose-invariant carrier and relation track
+## Pose-invariant carrier, relation and Global-factor reuse track
 
-The main geometry track continues independently under the [transform-invariant carrier contract](Architecture.md#transform-invariant-patch-parameterization-owner-contract). Qualify correspondence, joint endpoints, measures, coupling coverage and conservative invalidation. No particular historical carrier or relation algorithm is mandated. Coordinate shared interfaces without replacing the current transport backbone.
+Active owner direction (2026-12-23). Develop the current canonical `coflo/` package under the [transform-invariant carrier contract](Architecture.md#transform-invariant-patch-parameterization-owner-contract), independently of the concurrent runtime/scene-scale work. The track has the following ordered decision gates; this roadmap does not authorize later experiments automatically.
 
-## Performance optimization
+1. **Persistent local patch partition.** Qualify a pose-independent carrier for current primitives and general mesh surfaces, including stable semantic patch identity, support, spatial and angular coordinates, forward/inverse endpoint mapping, local frames, areas and integration measures. The existing primitive carrier is already object-local; preserve its qualified behavior. Evaluate partitions that avoid or mitigate the sphere-pole concentration artifact and preserve continuity at artificial chart boundaries without smoothing genuine physical creases or material/side discontinuities. Mesh-local, UV/texture, object-local spatial and other valid domains are admissible; adaptive resolution and following mesh seams/edges are not requirements. A new carrier must not silently change the meaning of existing learned/coefficient state. Distinguish pose persistence from reparameterization or checkpoint migration.
+2. **Relation validity and selective state update.** With a qualified carrier, identify exactly which source, coupling, response and state dependencies change under rigid edits, including stationary receivers with altered visibility. Qualify joint endpoint records and conservative invalidation, comparing same-architecture full and selective rebuilds at the edited state. Separate semantic addresses from storage and record versions; preserve physical measures, path ownership and stochastic estimator semantics. Stable partition alone does not make a relation or transport value reusable.
+3. **Global-factor reuse.** Audit the actual canonical Global generator's geometry and material dependencies. Its current token path includes world position/frame, open fraction, relation-weighted message passing and a global mean at each round; directional heads also consume world bin directions. Therefore no nontrivial factor-reuse share under a general edit is guaranteed by carrier persistence. Distinguish frozen learned weights, source-independent computed factors, source-dependent sender latent and aggregate, and incident/outgoing field values. Characterize exact invalidation and recomputation first; then evaluate a bounded generator-dependency redesign only under a separately approved experiment, preserving Global transport fidelity and current physical semantics. An incremental sum of sender contributions is valid only when every changed term is accounted for, including factor changes. Approximate reuse needs a separate measured error contract, not implicit stale state.
+4. **End-to-end reuse validation.** Establish actual avoided work, quality-matched full-versus-selective equivalence, fidelity against independent physical reference and complete edit-to-valid-GI cost. Report per-component reuse shares, memory and initialization costs and physically affected stationary regions. Do not equate frozen parameters or camera-only state reuse with selective transport update. Scene-scale feasibility remains a distinct qualification.
 
-Runtime optimization stays paused (last paragraph of this document). This section records the current cost structure and the open conditions for the edit-latency target. It authorises no batch.
+Shared-interface work must preserve the current learned response, optical and medium contracts. The assembled readout currently joins conforming nodes within a carrier face; extension to mesh charts requires matching physical endpoints and directions and correct measures. Chart seams are not automatically physical discontinuities. Unknown validity is conservative invalidation. Historical carrier/relation implementations are evidence and potential technical references, not mandatory dependencies.
 
-### Patch-partition persistence and Global-factor reuse after a geometry edit
-
-The owner's stated first step is to bind the patch partition to a surface-intrinsic domain (mesh-local, UV / texture or object-local spatial), so that patch identity, patch relations and the link between patches and Global factors survive a rigid edit. This is the carrier track above, under the [transform-invariant carrier contract](Architecture.md#transform-invariant-patch-parameterization-owner-contract). Binding the partition is a precondition for reuse. It does not by itself make Global factors reusable.
-
-**Where the two execution paths stand.**
-
-| | Canonical CoFLO (root `coflo/`) | Native scalar ECRO on the WL102 mesh carrier |
-|---|---|---|
-| Patch partition | Object-local already; rectangle, box and sphere only | Object × 6 dominant-normal classes × world-aligned 0.25 m cells (`experiments/ecro_lr3_102/mesh102.py`) |
-| Largest cost right after an edit | Sampled coupling passes; the generator is 0.2–1.4 s of a 28–77 s state build ([WL139](worklogs/139_WORKLOG_CANONICAL_COFLO_FRAMEWORK.md), Phase D) | Generator and table: 12.0 ms of a 16.8 ms full recompute at 8,051 patches ([WL133](worklogs/133_WORKLOG_H2_TRANSPORT_ECONOMICS_BASELINE_PROFILING.md)) |
-
-- The world-grid partition is a property of the mesh carrier only. "The generator is the largest post-edit cost" holds for the native path at LR3 scale only.
-- Canonical CoFLO is the control case: its patch addresses persist under a rigid edit, and every edit still rebuilds the whole state, generator included.
-
-**What binding the partition secures.**
-
-- Representation persistence: patch identity, area, local frame and stored coefficient addresses stay valid under a rigid edit. On the world-grid carrier a moved object is re-cut and its patch count changes.
-- No repartition after an edit. The host-side patch table build of the mesh carrier takes 5.65 s for LR3 (WL133); the cost for one edited object is unmeasured.
-- Relations between stationary patches, except where the moved object comes between them. Relations that involve the moved object change physically under any partition.
-- The token inputs before message passing (position, normal, area, response features, open fraction) of stationary patches that do not see the moved object.
-
-**What it does not secure: Global-factor reuse.** The generator has the same structure on both paths (`coflo/transport/generator.py`, `experiments/ecro86/model86.py`):
-
-- token inputs are world position, normal and tangent, so the tokens of a moved object change under any partition;
-- three rounds of message passing run over the relation matrix F;
-- every round adds a global mean over all tokens, so one changed token changes every token.
-
-Under the Architecture rule that a selective update must match the same-architecture full recomputation, the exactly reusable share of the computed factors is therefore zero. The directional heads c and a, 54 % of the native generator time (WL133), have to be re-evaluated for every patch. The one exact incremental form in the current structure is the common latent h = Σ_j Q_j u_j, a sum over patches: replacing the terms of the changed patches is exact only if Q_j of the unchanged patches stays the same, which is the token dependence again.
-
-**What each admissible domain has to provide.** The canonical carrier interface needs: hit → (patch, u, v, local frame); (patch, u, v) → surface point; patch area; and (u, v) uniform in patch area (`coflo/geometry/surfaces.py`, `coflo/transport/field.py`).
-
-- UV / texture space: patches are quads, so the spatial hat lattice applies directly, and a hit is addressed by a table lookup on its UV. UV stretch breaks the area-uniform measure and needs a Jacobian or a changed measure contract. It requires a non-overlapping UV; partial texels at chart borders need their own node masses.
-- Mesh-local face clusters: persistence and area sampling are exact. There is no quad (u, v), so each patch needs its own planar parameterization.
-- Object-local spatial cells (the WL102 rule with its grid in the object frame): persistence with the existing rule. On curved surfaces the projection departs from area-uniform by up to about 1.7× (bound of the six normal classes).
-
-**Unresolved.**
-
-- Whether the global dependence of the tokens can be bounded or removed at the fidelity the current generator reaches.
-- The share of patches one edit actually affects. The LR3 relation matrix has density 1.39 % (WL133); the three-round reach is unmeasured.
-- The UV state of the LR3, BMW27 and Spaceship assets (overlap, tiling, missing charts) is unchecked.
-- In canonical CoFLO, full generator reuse would remove under 2 % of the post-edit time. Its distance to the 10 / 15 / 20 ms target lies in the sampled coupling passes and the dense response application, which this step does not address.
+Runtime optimization remains separately scoped. The current canonical state build has large sampled coupling and response costs; Global-factor reuse is an architectural objective, not by itself a claim that the frame-time target is reachable. Do not import timing or reuse claims from historical native paths.
 
 ## Subsequent research objectives (not batch authorisation)
 
