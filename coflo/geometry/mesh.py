@@ -61,11 +61,13 @@ _TABLE = 16                    # intervals of the coarse area table that starts 
 
 @dataclass(frozen=True, eq=False)
 class MeshData:
-    """Triangle mesh in its object frame: vertices [V, 3], faces [F, 3], optional vertex normals [V, 3]."""
+    """Triangle mesh in its object frame: vertices [V, 3], faces [F, 3], optional vertex normals [V, 3] and optional
+    texture coordinates [V, 2] of the asset (used by the atlas partition, coflo.geometry.atlas, and by nothing else)."""
 
     vertices: object
     faces: object
     normals: object = None
+    uv: object = None
 
 
 # ---------------------------------------------------------------------------------------------- clipping

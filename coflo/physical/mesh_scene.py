@@ -68,13 +68,25 @@ def budget_sizes(scene, patch_size, per_surface):
     return out
 
 
+def _texcoords(params, vertices):
+    """[V, 2] texture coordinates of a mesh, or None when it has none."""
+    if "vertex_texcoords" not in params.keys():
+        return None
+    try:
+        uv = np.asarray(params["vertex_texcoords"], np.float64).reshape(-1)
+    except (TypeError, ValueError):
+        return None
+    return uv.reshape(-1, 2) if uv.size == 2 * vertices and vertices else None
+
+
 def surface_specs(scene, mi, patch_size, *, back="open", sizes=None, mesh=None):
     """(specs, records) for a loaded Mitsuba scene. ``mi`` is the mitsuba module with its variant set.
 
     patch_size: world edge length of a patch. sizes: optional {shape id: patch size} overrides, a declared
     per-surface budget. back: 'open' or 'two_sided' (see the module text). mesh: optional chart options of the mesh
-    surfaces (SurfaceSpec fields chart, frame, sweep). A loaded mesh has its vertices in the world, so its object
-    frame is the world at load, and a later pose is relative to that."""
+    surfaces (SurfaceSpec fields chart, frame, sweep, partition, atlas). A loaded mesh has its vertices in the world,
+    so its object frame is the world at load, and a later pose is relative to that. The texture coordinates of a mesh
+    that has them are passed on with it (MeshData.uv); only the atlas partition reads them."""
     if back not in ("open", "two_sided"):
         raise ValueError("back must be 'open' or 'two_sided'")
     specs, records = [], []
@@ -98,7 +110,7 @@ def surface_specs(scene, mi, patch_size, *, back="open", sizes=None, mesh=None):
             is_closed = closed(V, F)
             if role == "surface":
                 N = _array(params["vertex_normals"], np.float64, 3) if smooth else None
-                specs.append(SurfaceSpec(sid, "mesh", IDENTITY, size, MeshData(V, F, N),
+                specs.append(SurfaceSpec(sid, "mesh", IDENTITY, size, MeshData(V, F, N, _texcoords(params, len(V))),
                                          two and (back == "two_sided" or not is_closed), **(mesh or {})))
         elif role == "surface":
             specs.append(SurfaceSpec(sid, kind, _matrix(params["to_world"]), size, None, two and kind == "rect"))

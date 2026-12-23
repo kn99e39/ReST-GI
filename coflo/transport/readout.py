@@ -26,6 +26,13 @@ surface and side. Nodes of different surfaces, of the two sides of a surface, or
 chart whose tangent turns there) stay apart. Their moments are summed and spread back in proportion to the physical node
 measures (patch area times the node mass of the chart), which reduces to the average above for equal measures.
 
+Patches of one atlas chart (coflo.geometry.atlas, WL141A) share the lattice lines of the chart's grid. Where such a
+line runs along mesh edges, the conditional area fraction of a node is taken from the triangles of either side, so the
+nodes of the two patches lie a small share of the node spacing apart, and the interpolated normals differ by up to the
+normal-split angle. Inside one chart of a mesh with vertex normals these are the same degree of freedom: they are
+joined within ``JOIN_OFFSET`` of the node spacing and ``CHART_FRAME_TOLERANCE`` between the frames. Nodes of
+different charts, of packed patches and of meshes without vertex normals keep the strict test above.
+
 Mesh patches also have lattice edges with no corresponding node on the other side: where patches of different normal
 classes meet, where a neighbour's chart has another extent, and on collapsed chart edges. There the lumped value is the
 field at the centroid of a one-sided hat, not at the node, on both sides independently. The edge reconstruction
@@ -45,13 +52,16 @@ POSITION_TOLERANCE = 1e-6        # of sqrt(patch area): two lattice nodes closer
 FRAME_TOLERANCE = 1e-3           # radians between the local frames (normal and tangent) of nodes that are joined
 FRAME_INSET = 1e-5               # chart units: frames are compared just inside each patch (the limit from the inside)
 COVER = 0.3                      # cosine: a member lies across a lattice edge when its inward direction points out of it
+JOIN_OFFSET = 0.02               # of the node spacing: nodes of one smooth atlas chart closer than this are one point
+JOIN_SHIFTS = ((0.0, 0.0, 0.0), (0.5, 0.5, 0.5), (0.5, 0.0, 0.25), (0.0, 0.5, 0.75))   # staggered cells of that test
+CHART_FRAME_TOLERANCE = 0.05     # radians between the frames of such nodes (normals may differ by the split angle)
 
 
-def _components(keys_a, keys_b):
-    """Labels of the connected components of the union of two partitions given by integer key rows."""
-    n = len(keys_a)
-    label = torch.arange(n, device=keys_a.device)
-    groups = [torch.unique(k, dim=0, return_inverse=True)[1] for k in (keys_a, keys_b)]
+def _components(*keys):
+    """Labels of the connected components of the union of partitions given by integer key rows."""
+    n = len(keys[0])
+    label = torch.arange(n, device=keys[0].device)
+    groups = [torch.unique(k, dim=0, return_inverse=True)[1] for k in keys]
     while True:
         new = label
         for g in groups:
@@ -113,6 +123,15 @@ def node_correspondence(carrier, size):
             _, to_world, to_rest = carrier._rest(i)
             local[rows] = point[rows] @ to_rest[:3, :3].T + to_rest[:3, 3]
             lt[rows], ln[rows] = t[rows] @ to_rest[:3, :3].T, n[rows] @ to_rest[:3, :3].T
+            chart_i = carrier._charts[i][0]
+            if getattr(chart_i, "sweep", None) == "atlas":
+                # atlas nodes are compared within a share of the node spacing, not at the same point, so the test
+                # must not see the rounding of the pose: positions and frames come from the chart, in its rest frame
+                idx = torch.nonzero(rows)[:, 0]
+                own = pat[idx] - carrier.face_base[carrier._surface_faces[i][0]]
+                local[idx] = chart_i.points(own, uv[idx, 0], uv[idx, 1])[0]
+                inset = uv[idx].clamp(FRAME_INSET, 1 - FRAME_INSET)
+                _, lt[idx], ln[idx] = chart_i.points(own, inset[:, 0], inset[:, 1])
             for k in (0, 1):
                 out[k][rows] = (point[rows] - inside[k][rows]) @ to_rest[:3, :3].T
         for k in (0, 1):
@@ -123,7 +142,25 @@ def node_correspondence(carrier, size):
         side = carrier.patch_side[pat].long()
         ka = torch.cat((surface[:, None], side[:, None], (local / tol).round().long()), 1)
         kb = torch.cat((surface[:, None], side[:, None], (local / tol + .5).round().long()), 1)
-        label = _components(ka, kb)                                          # one label per surface point and side
+        keys = [ka, kb]
+        chart = getattr(carrier, "patch_chart", None)
+        chart = None if chart is None else chart[pat]
+        loose = None
+        if chart is not None and bool((chart >= 0).any()):
+            # patches of one atlas chart share lattice lines; where such a line runs along mesh edges, the conditional
+            # area fraction is taken from the triangles of either side, so the nodes of the two patches lie a small
+            # share of the node spacing apart. They are the same degree of freedom.
+            loose = (chart >= 0) & carrier.patch_smooth[pat]
+            step = torch.sqrt(carrier.patch_area[pat]) / (size - 1)
+            low = torch.full((int(chart.max()) + 1,), float("inf"), dtype=DT, device=dev)
+            low = low.scatter_reduce(0, chart.clamp_min(0), torch.where(chart >= 0, step, torch.full_like(step, float("inf"))), "amin")
+            wide = JOIN_OFFSET * low[chart.clamp_min(0)]
+            own = -1 - torch.arange(m, device=dev)                           # nodes outside atlas charts join nothing here
+            for shift in JOIN_SHIFTS:
+                cell = (local / wide[:, None] + torch.tensor(shift, dtype=DT, device=dev)).round().long()
+                cell = torch.where((chart >= 0)[:, None], cell, own[:, None].expand(-1, 3))
+                keys.append(torch.cat((torch.where(chart >= 0, chart, own)[:, None], side[:, None], cell), 1))
+        label = _components(*keys)                                           # one label per surface point and side
         # frames: within a point, the nodes that agree with the first node not yet classed form a class
         index = torch.arange(m, device=dev)
         cls = torch.full((m,), -1, dtype=torch.long, device=dev)
@@ -134,8 +171,10 @@ def node_correspondence(carrier, size):
                 break
             first = torch.full((m,), m, dtype=torch.long, device=dev).scatter_reduce(0, label[left], index[left], "amin")[label]
             ref = first.clamp_max(m - 1)
-            agree = left & (first < m) & ((ln * ln[ref]).sum(-1) > math.cos(FRAME_TOLERANCE)) \
-                & ((lt * lt[ref]).sum(-1) > math.cos(FRAME_TOLERANCE))
+            bound = math.cos(FRAME_TOLERANCE)
+            if loose is not None:                                            # frames are continuous inside a smooth chart
+                bound = torch.where(loose & loose[ref] & (chart == chart[ref]), math.cos(CHART_FRAME_TOLERANCE), bound)
+            agree = left & (first < m) & ((ln * ln[ref]).sum(-1) > bound) & ((lt * lt[ref]).sum(-1) > bound)
             cls[agree] = label[agree] * rounds + r
             left = left & ~agree
         # a patch with several nodes in a class (collapsed chart edge) is not a member

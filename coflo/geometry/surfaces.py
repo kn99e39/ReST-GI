@@ -24,6 +24,7 @@ import math
 import numpy as np
 import torch
 
+from .atlas import AtlasChart, AtlasOptions
 from .mesh import MeshChart
 
 DT = torch.float64
@@ -56,7 +57,10 @@ class SurfaceSpec:
     'reference' (the world at the pose given here: the partition depends on the pose at construction) or 'object'
     (the object frame, stretched by the stretch part of the transform: the partition is the same at whatever rigid
     pose the carrier is built). ``sweep`` is the rule for the sweep axis of a mesh chart: 'class' (fixed per normal
-    class) or 'tilt' (per patch, the in-plane axis towards which the patch tilts least).
+    class) or 'tilt' (per patch, the in-plane axis towards which the patch tilts least). ``partition`` is how a mesh is
+    cut into patches: 'grid' (cells of a grid of the rest frame times the dominant-normal class, coflo.geometry.mesh)
+    or 'atlas' (connected charts of the surface, from the asset UV where it is usable, coflo.geometry.atlas; its rules
+    are the AtlasOptions in ``atlas``, and ``chart`` and ``sweep`` are not used).
     """
 
     shape_id: str
@@ -68,6 +72,8 @@ class SurfaceSpec:
     chart: str = "area"
     frame: str = "reference"
     sweep: str = "class"
+    partition: str = "grid"
+    atlas: object = None
 
 
 def _stretch(to_world):
@@ -114,8 +120,13 @@ class SurfaceCarrier:
                 raise ValueError(f"Unknown carrier frame {spec.frame!r}")
             if spec.kind == "mesh":
                 rest = _stretch(spec.to_world).to(device) if spec.frame == "object" else self._matrices[i][0]
-                chart = MeshChart(spec.mesh, rest, spec.patch_size, spec.two_sided, device, chart=spec.chart,
-                                  sweep=spec.sweep)
+                if spec.partition == "atlas":
+                    chart = AtlasChart(spec.mesh, rest, spec.patch_size, spec.two_sided, device, options=spec.atlas)
+                elif spec.partition == "grid":
+                    chart = MeshChart(spec.mesh, rest, spec.patch_size, spec.two_sided, device, chart=spec.chart,
+                                      sweep=spec.sweep)
+                else:
+                    raise ValueError(f"Unknown mesh partition {spec.partition!r}")
                 self._charts[i] = (chart, torch.linalg.inv(rest))
                 self._faces.append((i, "mesh", None, None, None, chart.NP, 1))
             elif spec.kind in ("rect", "box"):
@@ -151,6 +162,17 @@ class SurfaceCarrier:
             if chart.two_sided:
                 base = self.face_base[self._surface_faces[i][0]]
                 self.patch_side[base + chart.G:base + chart.NP] = True
+        # atlas chart of every patch (-1: not on an atlas, or a packed patch) and whether its frames are continuous
+        self.patch_chart = torch.full((self.NP,), -1, dtype=torch.long, device=device)
+        self.patch_smooth = torch.zeros(self.NP, dtype=torch.bool, device=device)
+        first_chart = 0
+        for i, (chart, _) in self._charts.items():
+            if isinstance(chart, AtlasChart):
+                base = self.face_base[self._surface_faces[i][0]]
+                ids = torch.where(chart.p_kind == 4, torch.full_like(chart.p_chart, -1), chart.p_chart + first_chart)
+                self.patch_chart[base:base + chart.NP] = ids.repeat(chart.NP // chart.G)
+                self.patch_smooth[base:base + chart.NP] = chart.smooth
+                first_chart += chart.charts
         self.identity = self._identity()
         self.pose_revision = 0
 
@@ -167,6 +189,10 @@ class SurfaceCarrier:
                 h.update(f"{spec.chart}|{spec.frame}|{spec.sweep}|".encode())
                 for x, dtype in ((spec.mesh.vertices, np.float64), (spec.mesh.faces, np.int64), (spec.mesh.normals, np.float64)):
                     h.update(b"-" if x is None else np.ascontiguousarray(np.asarray(x, dtype)).tobytes())
+                if spec.partition != "grid":             # the grid partition keeps the identity it had
+                    uv = getattr(spec.mesh, "uv", None)
+                    h.update(f"{spec.partition}|{spec.atlas or AtlasOptions()!r}|".encode())
+                    h.update(b"-" if uv is None else np.ascontiguousarray(np.asarray(uv, np.float64)).tobytes())
             if spec.kind == "mesh" and spec.frame == "reference":
                 h.update(np.asarray(spec.to_world, np.float64).tobytes())
             else:
