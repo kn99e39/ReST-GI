@@ -359,3 +359,11 @@ between the states of the two tables is 7.0e-8. An update without a pose change 
   142002, coupling seed = record seed + 7, response compile seed 142900, camera seed 141100.
 - Package: `evaluation/142A` (figures 01 and 02: camera images of every edit; 03 to 05: seconds; 06 to 09: transport
   against the path-traced reference).
+
+## 12. Corrections to sections 6 and 9 (appended 2026-12-24, after the results commit afff6d74)
+
+- Section 6.4, first bullet: the ratios of arm P are 0.02 to 0.08 above the bound that arm C has (not 0.03 to 0.08).
+- Section 9, fourth bullet: "12 triangles' worth of charts" was loose. The facts are: the mesh cube has 8 vertices and
+  12 triangles, the mesh sphere 10,242 vertices and 20,480 triangles (icosphere level 5); both use the WL141
+  candidate chart (`chart="linear"`, `frame="object"`, `sweep="tilt"`). A receiver address costs 0.09 to 0.18
+  microseconds per hit on the cube and 1.5 on the sphere. Why the sphere's costs more was not analysed.
