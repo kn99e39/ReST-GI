@@ -45,6 +45,8 @@ def assemble_values(values, carrier, sizes, patches=None, chunk=256):
                 first[f] = k0
     for f, k0 in first.items():
         _i, kind, _o, _eu, _ev, nu, nv = carrier._faces[f]
+        if kind == "mesh":                     # a mesh face is a list of patches, not a grid
+            continue
         face = v[k0:k0 + nu * nv].view(nv, nu, NB, ns0, ns1, NA, 3)   # equal patch areas within a face
         if nu > 1:
             left, right = face[:, :, :, ns0 - 1], face[:, :, :, 0]

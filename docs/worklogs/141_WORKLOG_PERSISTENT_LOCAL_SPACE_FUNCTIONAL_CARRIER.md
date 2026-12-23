@@ -604,3 +604,93 @@ from a demonstrated failure.
   optical room: 37 passed, 2 skipped.
 - Consequences recorded by the WL140 session: its results stay evidence for the snapshot bytes only; it does not edit
   the carrier files from here and sends requests instead.
+
+## 3. Audit of the carrier contract (brief 3A), base 9ceb8c8c
+
+Read from the code; numbers in section 4 and later.
+
+### 3.1 What the carrier provides and who uses it
+
+| Contract item | Primitive faces (rect, box, sphere) | Mesh faces (imported WL140 carrier) |
+|---|---|---|
+| World hit → patch and local coordinates | `locate(surface, p)`: the surface index comes from the ray hit's shape; a box face is the nearest face plane; (u, v) from the face formula, floor to the patch grid | `locate(surface, p, w, prim, patch)`: the triangle index gives the dominant-normal class, the point gives the grid cell; without `prim` all six classes of the cell compete and the nearest piece wins |
+| Patch and local coordinates → surface point | `rays(patch, bin, q)`: closed form | `MeshChart.points`: inverse sweep over the pieces of the patch (Newton iteration) |
+| Ownership | surface = scene shape (spec); a two-sided rectangle has a second face for the back | surface = scene shape; side by the sign of the direction against the shading normal; back-side patches only where the spec is two-sided |
+| Local frame | rect: edge u and the face normal; sphere: azimuthal tangent and the radial normal (tangent undefined at the two poles, fallback (1, 0, 0)) | normal = interpolated vertex normal (face normal without vertex normals); tangent = chart axis a projected off the normal; it changes with the class |
+| Area and node masses | equal patch areas within a face; (u, v) uniform in area; node masses = hat volumes | patch area = clipped triangle area; (u, v) uniform in area by the sweep map; node masses = hat volumes |
+| Sampling and inverse | `field.sample / draw` then `rays`; inverse `address` | same interface |
+| Shared nodes used by the assembled readout | neighbours of one face grid (u wraps on the sphere); never across faces; pole edges not joined | none: a mesh face is registered as `nu = NP, nv = 1`, which is not a grid |
+| Carrier identity, pose revision, state compatibility | `scene_state.carrier_hash` = shape ids, kinds and poses: it changes under every rigid edit | same hash; the mesh partition (vertices, patch size) is not part of it |
+
+Consumers (grep over coflo/ and coflo_playground/):
+- Only `coflo/transport/readout.py` reads carrier internals (`_faces`, `face_base`, the face kind).
+- Every other consumer uses `NP`, `NB`, `patch_area`, `patch_surface`, `bin_projected`, `locate`, `address`, `rays`,
+  `set_pose`, `specs`, `index`: field.py, coupling.py, compose.py, operator.py, generator.py, relations.py, medium.py,
+  domain.py, scene_state.py, transport_camera.py, response_sampling.py, global_training.py, medium_training.py.
+
+### 3.2 Assumptions found
+
+- **Semantic identity = storage index.** A patch is known only by its row number: `face_base[f] + iu + nu * iv` on a
+  primitive, the rank of the sorted (class, cell) key on a mesh. Nothing records the semantic key apart from the
+  storage order, and states carry no carrier identity besides their length.
+- **No pose-independent carrier identity.** `carrier_hash` mixes partition and pose, so a state cannot tell "same
+  coefficient domain, new pose" from "another carrier". The mesh data and the patch size are not hashed at all.
+- **Area-uniform chart coordinates** are assumed by: `FunctionalField.radiance` and `AddressField.radiance` (density
+  divided by patch area), `AddressField.sample` and `relations.form_factors` (uniform `q` = uniform in area),
+  `readout.assemble_values` (equal node measures on both sides of an edge, equal patch areas within a face).
+  Measure-free (flux moments only): `field.add`, `FunctionalField.sample / draw`, `SpatialWeights`, coupling.
+- **Rectangular face grid** is assumed only by `readout.assemble_values` (neighbour = next index in a `nu x nv` grid).
+- **Primitive kind** is assumed by `readout.assemble_values` (u wrap for kind `sphere`) and by `carrier_hash`.
+- **Equal patch areas** are assumed by `readout.assemble_values` (plain average of the two edge moments).
+- **Patch centre at q = 0.5** (generator features, medium address features) and patch-level form factors assume one
+  connected patch; a mesh patch that holds several layers has no single centre.
+
+## 4. Mechanism selection (brief 3B), recorded before the primary evaluation
+
+### 4.1 Development measurement behind the choice (no result of the batch)
+
+`experiments/coflo141/repr141.py` projects a known smooth radiance field f(x, w) (object frame) onto the outgoing
+lattice (5 x 5 spatial, 11 x 11 angular nodes per address) by deterministic quadrature and reads it back; no transport
+and no Monte Carlo noise. Sphere of radius 0.5; the mesh is an icosphere with 5,120 triangles and exact vertex normals.
+`dev_sphere.py`, local 5080, 2026-12-23 16:40. Relative errors; "edge step" is the jump of the read radiance across a
+patch edge with the truth jump removed; "pole cap" and "corner cap" are 12 degree caps around the two lat-long poles
+and around the eight cube-corner directions.
+
+| Carrier | Patches | Readout | RMS | max | pole cap RMS | corner cap RMS | edge step RMS / p99 | collapsed edge samples |
+|---|---|---|---|---|---|---|---|---|
+| primitive sphere 12 x 6 | 72 | lumped | 1.08 % | 23 % | 5.75 % | 1.36 % | 4.29 % / 10.3 % | 576 of 6,912 |
+| primitive sphere 12 x 6 | 72 | assembled (adopted) | 0.78 % | 23 % | 5.74 % | 0.71 % | 0.01 % / 0.01 % | 576 |
+| mesh, WL140 chart, size 1/3 | 54 | lumped (= assembled: no spatial pass on a mesh) | 0.67 % | 13 % | 0.30 % | 0.70 % | 2.88 % / 7.65 % | 802 of 5,184 |
+| mesh, WL140 chart, size 0.25 | 96 | lumped | 0.58 % | 19 % | 0.73 % | 1.14 % | 2.17 % / 5.70 % | 1,152 of 9,216 |
+| mesh, WL140 chart, size 0.5 | 24 | lumped | 1.08 % | 28 % | 1.10 % | 1.74 % | 4.67 % / 15.7 % | 576 of 2,304 |
+
+- The harness reproduces the WL139D pole witness: the lat-long sphere keeps 5.7 % RMS in the pole caps under both
+  readouts, while the assembled readout removes the steps on its regular edges.
+- The mesh partition has no pole concentration (0.3 % in the same caps with fewer patches), but its patch edges step
+  by 2 to 3 % RMS and nothing assembles them. 12 to 25 % of its chart edges are collapsed (an edge of the unit square
+  maps to one point).
+
+### 4.2 Alternatives considered
+
+| Candidate | Reading | Decision |
+|---|---|---|
+| UV / texture-space quad grid | Needs non-overlapping, complete UVs; area non-uniform; seams need an edge map. The real assets have overlap, tiling and missing charts; a fallback partition would still be needed. | Not selected |
+| Triangle clusters with per-patch planar charts | Exact persistence and area sampling; no common quad chart, no correspondence between patches without more structure. | Not selected |
+| Equal-area cube map of the sphere | Removes the poles of the sphere only; it is a parameterisation of one analytic primitive and says nothing about meshes. | Not selected (brief 3B, 3E) |
+| Object-local cell partition, WL140 chart as imported (measure-preserving sweep map) | Works on any triangle mesh; uniform measure, so no consumer changes; no poles. Defects by construction and in 4.1: the area-fraction coordinate has a square-root singularity wherever a patch narrows to a point along the sweep axis (the same kind of singularity as the lat-long pole); along the second axis the nodes of neighbours do not coincide on curved surfaces; no assembled readout. | Baseline arm of the mesh comparison |
+| **Object-local cell partition with a regular sweep chart and node-correspondence assembly** | Same partition, identity and budget as the imported carrier. u is linear in the sweep axis a (no singularity; a patch that narrows to a point has a vanishing area weight there, as polar coordinates do); v stays the conditional area fraction on the section. The area measure is then A_p w_p(u) du dv with a per-patch weight w_p, so node masses, radiance evaluation, area-uniform sampling and the assembled readout take w_p (brief 3C, option 2). Nodes of two patches are one degree of freedom when they are the same surface point with the same local frame on the same surface and side; that rule is geometric, so it needs no grid and keeps creases, sides and materials apart. | **Selected** |
+
+Reasons for the selection:
+- It is the smallest change that addresses both measured defects of the imported mesh carrier (singular chart ends,
+  unassembled edges) without touching the partition, the patch count or any learned component.
+- The partition is the one the owner put in scope; primitives keep their code path and their states.
+- Non-uniform measure is confined to one axis and one per-patch table; flux-moment operations stay measure-free.
+
+Bounded scope of the mechanism (declared now):
+- `MeshChart(chart="area" | "linear")`; the default stays `"area"` (the imported behaviour, WL140's snapshot bytes).
+- Carrier: per-patch u node masses, chart density, area-uniform draws, and an identity that separates partition
+  from pose.
+- Field / relations: radiance with node masses; area-uniform draws where a consumer assumes them.
+- Readout: node-correspondence assembly for mesh faces; the primitive path stays as adopted.
+- Not in this mechanism: merging sliver patches, splitting layers by connectivity, a frame field that is continuous
+  across normal classes, any change of the angular lattice. Each is reported where it limits a result.
