@@ -5,6 +5,7 @@ of the frozen reading rules.
   python experiments/coflo139d/analyze139d.py RUN_DIR OUT_DIR [view=sss:0]
 """
 import hashlib
+import os
 import html
 import json
 import shutil
@@ -24,16 +25,17 @@ import stats_b as SB                                                    # noqa: 
 
 G = ROOT / "results/coflo139/phase_d"
 CLASSES = ["patch", "ring", "sector"]
-READ = ["K", "L"]
+READ = ["K", "L", "A", "A2"]
 lum = lambda x: x @ np.array([0.2126, 0.7152, 0.0722])
-MED = {0: "C0 WL139 medium", 1: "C1 v2 kernel", 2: "C2 physical medium", 3: "C3 fix B: M0 + continuous exit reconstruction"}
+MED = {0: "C0 WL139 medium", 1: "C1 v2 kernel", 2: "C2 physical medium", 3: "C3 fix B: M0 + continuous exit reconstruction",
+       4: "C4 fix C: v2 medium + consistent entry density"}
 
 
 def tests():
     """(key, canonical, reference, stage, description, kind); kind 'q' reads x1 / x2m, 'h' reads x1 / x2; a list
     of (sign, name) builds a combination."""
     T = []
-    for m in (0, 1, 2, 3):
+    for m in (0, 1, 2, 3, 4):
         T += [(f"arm{m}_q", f"C{m}|q", "P|b1", f"chain {MED[m]}", "q = R(s): order-1 outgoing (LOW, n = 1)", "q"),
               (f"arm{m}_single", f"C{m}|single", "P|b2", f"chain {MED[m]}", "Single flight = R(C q) (n = 2)", "h"),
               (f"arm{m}_explicit", f"C{m}|explicit", "P|b3", f"chain {MED[m]}", "explicit = R(C single) (b3)", "h"),
@@ -51,6 +53,16 @@ def tests():
     T += [("ENC", "ENC", "ENCref", "source encoding", "R2(s from its 5 bin moments) vs R2(s)", "q"),
           ("PATH_b12", "PATH|b12", "P|b12s", "path class", "surface-only b1 + b2: canonical (no medium) vs physical", "h"),
           ("PATH_b3", "PATH|b3", "P|b3s", "path class", "surface-only b3: canonical (no medium) vs physical", "h")]
+    # chain against chain: the same node of C1 / C3 against the physical-medium chain C2 (same couplings, surface operators,
+    # generator and seeds; only the medium operator differs)
+    for m in (0, 1, 3, 4):
+        for n, kd in (("q", "q"), ("single", "h"), ("explicit", "h"), ("SE", "h"), ("learned", "h")):
+            T.append((f"D{m}_{n}", f"C{m}|{n}", f"C2|{n}", "chain vs physical-medium chain", f"C{m} {n} vs C2 {n}", kd))
+    for m in (0, 1, 3, 4):
+        T.append((f"D{m}_sum", [(1, f"C{m}|{n}") for n in ("q", "single", "explicit", "learned")],
+                  [(1, f"C2|{n}") for n in ("q", "single", "explicit", "learned")], "chain vs physical-medium chain",
+                  f"C{m} b1..b5 sum vs C2 b1..b5 sum", "h"))
+    T.append(("REPR", "REPR", "REPRtruth", "representation + readout", "smooth analytic field on the lattice vs the analytic field", "h"))
     # MSPLIT (Amendment 3): medium-operator-only outputs at order 2 (input = physical e2)
     T += [("MS_M0", [(1, "MS|M0s"), (1, "MS|M0b")], "MS|M2", "medium split", "M0 (scattered + ballistic) vs physical M2", "h"),
           ("MS_M1", [(1, "MS|M1s"), (1, "MS|M1b")], "MS|M2", "medium split", "M1 (scattered + ballistic) vs physical M2", "h"),
@@ -168,10 +180,10 @@ def main(run, out, view="sss:0", boot=200):
         base = z["base|L1"].astype(np.float64) + z["base|L2"].astype(np.float64)
         q, rest = names[0], names[1:]
         im = base + get(z, q, r, "x1") + get(z, q, r, "x2m") + sum(get(z, n, r, "x1") + get(z, n, r, "x2") for n in rest)
-        if b6 and f"P|b6|{r}|x1" in z:
+        if b6 and os.environ.get("TOTAL_B6", "1") == "1" and f"P|b6|{r}|x1" in z:
             im = im + get(z, "P|b6", r, "x1")
         return im
-    chains = {f"C{m}": [f"C{m}|q", f"C{m}|single", f"C{m}|explicit", f"C{m}|learned"] for m in (0, 1, 2, 3)}
+    chains = {f"C{m}": [f"C{m}|q", f"C{m}|single", f"C{m}|explicit", f"C{m}|learned"] for m in (0, 1, 2, 3, 4)}
     chains["P"] = ["P|b1", "P|b2", "P|b3", "P|b45"]
     for nm, names in chains.items():
         for r in READ:
@@ -310,10 +322,10 @@ def main(run, out, view="sss:0", boot=200):
         fig.savefig(out / name, dpi=105, bbox_inches="tight"); plt.close(fig)
         figs.append((name, caption))
 
-    sheet(["TOTAL_P", "TOTAL_C0", "TOTAL_C1", "TOTAL_C2", "TOTAL_C3"], f"{view}: totals vs R0 at the sphere (medium-first pixels)",
+    sheet(["TOTAL_P", "TOTAL_C0", "TOTAL_C1", "TOTAL_C2", "TOTAL_C3", "TOTAL_C4"], f"{view}: totals vs R0 at the sphere (medium-first pixels)",
           f"{tag}_01_totals_vs_R0.png", "Total images b1..b6 (b6 from the physical pass for every chain) against R0. P: the "
           "physical per-order fields on the production lattices read by the camera = representation + truncation floor.")
-    for m in (0, 1, 2, 3):
+    for m in (0, 1, 2, 3, 4):
         sheet([f"arm{m}_q", f"arm{m}_single", f"arm{m}_explicit", f"arm{m}_SE", f"arm{m}_learned"],
               f"{view}: chain {MED[m]}, every node against its physical counterpart", f"{tag}_02_chain_C{m}_nodes.png",
               f"Each canonical node of chain {MED[m]} against its physical per-order field (SE against R2(e3 + e4)).")

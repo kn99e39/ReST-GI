@@ -40,7 +40,7 @@ from coflo.transport.field import FunctionalField                       # noqa: 
 from coflo.transport.lattice import HatLattice                          # noqa: E402
 from coflo.transport.medium import AtomMediumOperator                   # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from fix139d import SmoothExitMedium                                    # noqa: E402
+from fix139d import ConsistentEntryMedium, SmoothExitMedium, assemble_values   # noqa: E402
 from coflo.transport.operator import apply_response                     # noqa: E402
 
 CB, D, PC = A.CB, A.CB.D, A.CB.PC
@@ -267,6 +267,10 @@ def run_half(out, fdir, view, h, L, P, spp, PL, PP, only):
                        "M2_physical", calls)}
     if only is not None and ({"C3", "RFIX", "FIX"} & only):
         M[3] = CB.Counted(SmoothExitMedium(cfg.medium), "M3_smooth_exit", calls)     # candidate fix B (fix139d.py)
+    if only is not None and ({"C4", "FIXC"} & only):
+        M[4] = CB.Counted(ConsistentEntryMedium(
+            AtomMediumOperator(car, spec, k2, to_object, fx.medium["sigma"], chunk=16384, address_product=True),
+            car, mp, A.consistent_values), "M4_v2_consistent_entry", calls)          # candidate fix C (fix139d.py)
     cam = TransportCamera(fx, car, spp, seed + 77 + 1000 * ci)
     base, samples = cam.trace()
     samples_host = moved(samples, "cpu")        # the camera records wait on the host (12 GB card)
@@ -289,6 +293,14 @@ def run_half(out, fdir, view, h, L, P, spp, PL, PP, only):
         A.consistent_values(field.values, OUT_SIZES, out=field.values)
         for w, kw in (("x1", dict(where="x1")), ("x2", {}), ("x2m", dict(medium_only=True))):
             reads[f"{name}|K|{w}"] = img(cam.read(samples, field, **kw))
+        field.values.copy_(host)
+        assemble_values(field.values, car, OUT_SIZES)                   # candidate fix D: assembled readout
+        for w, kw in (("x1", dict(where="x1")), ("x2", {}), ("x2m", dict(medium_only=True))):
+            reads[f"{name}|A|{w}"] = img(cam.read(samples, field, **kw))
+        field.values.copy_(host)
+        assemble_values(field.values, car, OUT_SIZES, normal_pole=True)  # A2: A + the normal-direction pole
+        for w, kw in (("x1", dict(where="x1")), ("x2", {}), ("x2m", dict(medium_only=True))):
+            reads[f"{name}|A2|{w}"] = img(cam.read(samples, field, **kw))
         field.values.copy_(host)
         del host, samples
         release_device_memory()
@@ -428,6 +440,63 @@ def run_half(out, fdir, view, h, L, P, spp, PL, PP, only):
             log(event="half_done", half=h, seconds=round(rec["total_seconds"], 1))
             return
 
+    # ---------------- REPR (Amendment 8): representation + readout floor with a known smooth field, no transport.
+    # A smooth analytic outgoing radiance on the medium boundary is projected onto the production lattice by uniform
+    # quadrature (hat splat, as every deposit) and read by the camera under L and K; the truth is the same function
+    # evaluated at the camera's own address coordinates.
+    if only is not None and "REPR" in only:
+        t0 = time.time()
+        lp = torch.as_tensor(fx.light_list[0]["pos"], dtype=torch.float64, device=car.device)
+        tint = torch.tensor([1.0, 0.8, 0.6], dtype=torch.float64, device=car.device)
+
+        def L_of(point, nrm, w):
+            l = torch.nn.functional.normalize(lp - point, dim=-1)
+            a = 0.2 + torch.exp(2 * (nrm * l).sum(-1))
+            b = 0.6 + 0.4 * (w * nrm).sum(-1) + 0.2 * (w * l).sum(-1)
+            return (a * b)[:, None] * tint
+
+        class Analytic:
+            def radiance(self, patch, bins, q):
+                point, nrm, w = car.rays(patch, bins, q)
+                return L_of(point, nrm, w)
+
+        f = FunctionalField(car, 5, 11)
+        g = torch.Generator(device=car.device).manual_seed(int(bs + 990))
+        NA = len(mp) * car.NB
+        for _ in range(L):
+            ai = torch.randint(0, NA, (P,), generator=g, device=car.device)
+            patch, bins = mp[ai // car.NB], ai % car.NB
+            q = torch.rand((P, 4), generator=g, dtype=torch.float64, device=car.device)
+            point, nrm, w = car.rays(patch, bins, q)
+            meas = car.patch_area[patch] * car.bin_projected[bins]
+            f.add(patch, bins, q, L_of(point, nrm, w) * (meas * NA / (P * L))[:, None])
+            del ai, patch, bins, q, point, nrm, w, meas
+        read("REPR", f)
+        keep("REPR", f)
+        del f
+        release_device_memory()
+        samples = moved(samples_host, car.device)
+        for wn, kw in (("x1", dict(where="x1")), ("x2", {}), ("x2m", dict(medium_only=True))):
+            im = img(cam.read(samples, Analytic(), **kw))
+            reads[f"REPRtruth|L|{wn}"] = im
+            reads[f"REPRtruth|K|{wn}"] = im
+            reads[f"REPRtruth|A|{wn}"] = im
+            reads[f"REPRtruth|A2|{wn}"] = im
+        del samples
+        release_device_memory()
+        t["REPR"] = time.time() - t0
+        log(event="test", name="REPR", seconds=round(t["REPR"], 1))
+        if only == {"REPR"}:
+            out.mkdir(parents=True, exist_ok=True)
+            reads["roi|surface"], reads["roi|medium"] = D.pixel_rois(fx)
+            np.savez_compressed(out / f"reads_{tag}_h{h}_REPR.npz", **reads)
+            np.savez_compressed(out / f"fields_{tag}_h{h}_REPR.npz", **fields)
+            rec = dict(view=view, half=h, seed=seed, build_seed=bs, repr_seed=bs + 990, launches=L, packets=P, spp=spp,
+                       timing=t, total_seconds=time.time() - t_all, peak_gb=gb(), only=["REPR"])
+            (out / f"record_{tag}_h{h}_REPR.json").write_text(json.dumps(rec, indent=1, default=str))
+            log(event="half_done", half=h, seconds=round(rec["total_seconds"], 1))
+            return
+
     # ---------------- source and generator
     s = _source(fx, car, P, L, bs, cfg.medium)
     s_host = s.values.cpu()
@@ -439,9 +508,9 @@ def run_half(out, fdir, view, h, L, P, spp, PL, PP, only):
     release_device_memory()
 
     # ---------------- canonical chains
-    for m in (0, 1, 2, 3):
+    for m in (0, 1, 2, 3, 4):
         arm = f"C{m}"
-        if not want(arm) or (m == 3 and (only is None or "C3" not in only)):
+        if not want(arm) or (m >= 3 and (only is None or arm not in only)):
             continue
         t0 = time.time()
         s = FunctionalField(car, 7, 7, values=s_host.to(car.device))

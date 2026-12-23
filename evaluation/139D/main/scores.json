@@ -87,6 +87,61 @@
    }
   },
   {
+   "key": "arm0_q",
+   "stage": "chain C0 WL139 medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": {
+    "eps": 0.15255679281449416,
+    "se": 0.013960567719963025,
+    "energy": 1.0470837313044061,
+    "systematic": 0.3727285812277183,
+    "half_corr": 0.46714298738395177,
+    "ref_mean": 0.19299390000939176,
+    "boundary": {
+     "patch": {
+      "excess": -0.03703821652369693,
+      "se": 0.02087445101962401,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.05267178340971215,
+      "se": 0.03382364383461656,
+      "step_rms": 0.22950334073758524
+     },
+     "sector": {
+      "excess": -0.00484285242915701,
+      "se": 0.005400269903302192,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.055966506267866374,
+    "se": 0.009013260937415979,
+    "energy": 1.003852781781747,
+    "systematic": 0.06084997085987538,
+    "half_corr": 0.0055514344964841915,
+    "ref_mean": 0.031247015562549187
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm0_q",
+   "stage": "chain C0 WL139 medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm0_single",
    "stage": "chain C0 WL139 medium",
    "desc": "Single flight = R(C q) (n = 2)",
@@ -170,6 +225,61 @@
    "verdict": {
     "error": true,
     "artifact": false
+   }
+  },
+  {
+   "key": "arm0_single",
+   "stage": "chain C0 WL139 medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": {
+    "eps": 0.08822370499618291,
+    "se": 0.0069426346400098,
+    "energy": 1.023003037836293,
+    "systematic": 0.1442893935452482,
+    "half_corr": 0.27556291794263404,
+    "ref_mean": 0.32076448988759365,
+    "boundary": {
+     "patch": {
+      "excess": -0.0017942798136473842,
+      "se": 0.004295285957227307,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": -0.010527214799426265,
+      "se": 0.011588123507690846,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": -0.0009626829975526839,
+      "se": 0.0013768021558821417,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00446692598189529,
+    "se": 0.00029945960595106165,
+    "energy": 1.0001400667497127,
+    "systematic": 0.006062546266222409,
+    "half_corr": 0.10332987116515696,
+    "ref_mean": 0.41357157903634756
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm0_single",
+   "stage": "chain C0 WL139 medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -259,6 +369,61 @@
    }
   },
   {
+   "key": "arm0_explicit",
+   "stage": "chain C0 WL139 medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": {
+    "eps": 0.06527971812194978,
+    "se": 0.006946079196679151,
+    "energy": 1.0239591856771058,
+    "systematic": 0.10348157310798275,
+    "half_corr": 0.15809127215736007,
+    "ref_mean": 0.19759522572052543,
+    "boundary": {
+     "patch": {
+      "excess": 0.003340157504989762,
+      "se": 0.0029067762790673723,
+      "step_rms": 0.05779409576236799
+     },
+     "ring": {
+      "excess": 0.012097277834509012,
+      "se": 0.007532139140237491,
+      "step_rms": 0.1099876258244945
+     },
+     "sector": {
+      "excess": -0.002555940495937707,
+      "se": 0.001308871095469581,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.004816050637913474,
+    "se": 0.0004812966149111889,
+    "energy": 0.9984604167726724,
+    "systematic": 0.006337869301032697,
+    "half_corr": 0.08635039647866699,
+    "ref_mean": 0.20746809548725878
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm0_explicit",
+   "stage": "chain C0 WL139 medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm0_learned",
    "stage": "chain C0 WL139 medium",
    "desc": "learned = R(C R(E)) (b4 + b5)",
@@ -342,6 +507,61 @@
    "verdict": {
     "error": true,
     "artifact": false
+   }
+  },
+  {
+   "key": "arm0_learned",
+   "stage": "chain C0 WL139 medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": {
+    "eps": 0.08091361549866562,
+    "se": 0.006055256351292091,
+    "energy": 1.0050878733131476,
+    "systematic": 0.10504865014078281,
+    "half_corr": 0.2375096274136085,
+    "ref_mean": 0.17324161736712015,
+    "boundary": {
+     "patch": {
+      "excess": 0.001342334808211954,
+      "se": 0.0012388364900696295,
+      "step_rms": 0.03663788760575525
+     },
+     "ring": {
+      "excess": 0.0038714922818577197,
+      "se": 0.003865243572068512,
+      "step_rms": 0.06222131694088224
+     },
+     "sector": {
+      "excess": -0.0017228576256420837,
+      "se": 0.0012053479112861165,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.08433982546580873,
+    "se": 0.0014732394200358489,
+    "energy": 0.9305049071845612,
+    "systematic": 0.08848965457291806,
+    "half_corr": 0.8891792460119595,
+    "ref_mean": 0.17282627117222799
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm0_learned",
+   "stage": "chain C0 WL139 medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -431,6 +651,30 @@
    }
   },
   {
+   "key": "arm0_SE",
+   "stage": "chain C0 WL139 medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_SE",
+   "stage": "chain C0 WL139 medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm1_q",
    "stage": "chain C1 v2 kernel",
    "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
@@ -514,6 +758,61 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "arm1_q",
+   "stage": "chain C1 v2 kernel",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.009984983210965179,
+    "energy": 1.000583337114369,
+    "systematic": 0.0,
+    "half_corr": -0.12716694254819036,
+    "ref_mean": 0.19299390000939176,
+    "boundary": {
+     "patch": {
+      "excess": -0.035404756807154776,
+      "se": 0.0210106028195719,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.019743924072806306,
+      "se": 0.02267093059413144,
+      "step_rms": 0.1405130743838676
+     },
+     "sector": {
+      "excess": 0.006477242530540439,
+      "se": 0.004533398910905799,
+      "step_rms": 0.08048131789763659
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.014689965040924504,
+    "se": 0.012831067971421537,
+    "energy": 0.9968939409550078,
+    "systematic": 0.0,
+    "half_corr": -0.0030885871838767414,
+    "ref_mean": 0.031247015562549187
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm1_q",
+   "stage": "chain C1 v2 kernel",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -603,6 +902,61 @@
    }
   },
   {
+   "key": "arm1_single",
+   "stage": "chain C1 v2 kernel",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": {
+    "eps": 0.04521311356561011,
+    "se": 0.008948731107602956,
+    "energy": 0.9902268679782886,
+    "systematic": 0.06129756426992394,
+    "half_corr": 0.05924727607745898,
+    "ref_mean": 0.32076448988759365,
+    "boundary": {
+     "patch": {
+      "excess": -0.00017917246174797998,
+      "se": 0.004515832970071955,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": -0.018421859539304433,
+      "se": 0.011565061956229479,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.0006821852213911097,
+      "se": 0.0015498331596892287,
+      "step_rms": 0.026118675720470774
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0024149564353127934,
+    "se": 0.0002526878798882921,
+    "energy": 0.9998287565302411,
+    "systematic": 0.004131117216900606,
+    "half_corr": 0.051998618966995314,
+    "ref_mean": 0.41357157903634756
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm1_single",
+   "stage": "chain C1 v2 kernel",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm1_explicit",
    "stage": "chain C1 v2 kernel",
    "desc": "explicit = R(C single) (b3)",
@@ -686,6 +1040,61 @@
    "verdict": {
     "error": false,
     "artifact": true
+   }
+  },
+  {
+   "key": "arm1_explicit",
+   "stage": "chain C1 v2 kernel",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": {
+    "eps": 0.008789856784574971,
+    "se": 0.01240431649968082,
+    "energy": 1.0008980356433288,
+    "systematic": 0.053476326963144936,
+    "half_corr": 0.047998903511787386,
+    "ref_mean": 0.19759522572052543,
+    "boundary": {
+     "patch": {
+      "excess": 0.0025701841002364746,
+      "se": 0.0030614207264260448,
+      "step_rms": 0.0506969831472887
+     },
+     "ring": {
+      "excess": 0.015571627045921112,
+      "se": 0.00730361125434074,
+      "step_rms": 0.12478632555661343
+     },
+     "sector": {
+      "excess": -0.0026177404036020384,
+      "se": 0.0013649790128683278,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.002657010709662089,
+    "se": 0.0001965350064870998,
+    "energy": 0.9983863946359051,
+    "systematic": 0.003998016769561901,
+    "half_corr": 0.032635407269346384,
+    "ref_mean": 0.20746809548725878
+   },
+   "verdict": {
+    "error": false,
+    "artifact": true
+   }
+  },
+  {
+   "key": "arm1_explicit",
+   "stage": "chain C1 v2 kernel",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -775,6 +1184,61 @@
    }
   },
   {
+   "key": "arm1_learned",
+   "stage": "chain C1 v2 kernel",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": {
+    "eps": 0.051564279851718776,
+    "se": 0.007606714948703981,
+    "energy": 0.9874633460376073,
+    "systematic": 0.07021527370481323,
+    "half_corr": 0.11936690146799842,
+    "ref_mean": 0.17324161736712015,
+    "boundary": {
+     "patch": {
+      "excess": 0.0014523369230847072,
+      "se": 0.0012969355749430376,
+      "step_rms": 0.038109538479030515
+     },
+     "ring": {
+      "excess": 0.002357394638834571,
+      "se": 0.00308867617883537,
+      "step_rms": 0.048553008545656265
+     },
+     "sector": {
+      "excess": -0.0015771800102631836,
+      "se": 0.001155729262473265,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.08398340096809889,
+    "se": 0.0014828917021516945,
+    "energy": 0.9305188987782835,
+    "systematic": 0.08806258349179269,
+    "half_corr": 0.8873675453812432,
+    "ref_mean": 0.17282627117222799
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm1_learned",
+   "stage": "chain C1 v2 kernel",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm1_SE",
    "stage": "chain C1 v2 kernel",
    "desc": "R(E) against R2(e3 + e4)",
@@ -861,6 +1325,30 @@
    }
   },
   {
+   "key": "arm1_SE",
+   "stage": "chain C1 v2 kernel",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_SE",
+   "stage": "chain C1 v2 kernel",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm2_q",
    "stage": "chain C2 physical medium",
    "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
@@ -944,6 +1432,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "arm2_q",
+   "stage": "chain C2 physical medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_q",
+   "stage": "chain C2 physical medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -1033,6 +1545,30 @@
    }
   },
   {
+   "key": "arm2_single",
+   "stage": "chain C2 physical medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_single",
+   "stage": "chain C2 physical medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm2_explicit",
    "stage": "chain C2 physical medium",
    "desc": "explicit = R(C single) (b3)",
@@ -1116,6 +1652,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "arm2_explicit",
+   "stage": "chain C2 physical medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_explicit",
+   "stage": "chain C2 physical medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -1205,6 +1765,30 @@
    }
   },
   {
+   "key": "arm2_learned",
+   "stage": "chain C2 physical medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_learned",
+   "stage": "chain C2 physical medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm2_SE",
    "stage": "chain C2 physical medium",
    "desc": "R(E) against R2(e3 + e4)",
@@ -1291,6 +1875,30 @@
    }
   },
   {
+   "key": "arm2_SE",
+   "stage": "chain C2 physical medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_SE",
+   "stage": "chain C2 physical medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm3_q",
    "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
    "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
@@ -1374,6 +1982,30 @@
    "verdict": {
     "error": true,
     "artifact": false
+   }
+  },
+  {
+   "key": "arm3_q",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_q",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -1463,6 +2095,30 @@
    }
   },
   {
+   "key": "arm3_single",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_single",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm3_explicit",
    "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
    "desc": "explicit = R(C single) (b3)",
@@ -1546,6 +2202,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "arm3_explicit",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_explicit",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -1635,6 +2315,30 @@
    }
   },
   {
+   "key": "arm3_learned",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_learned",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "arm3_SE",
    "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
    "desc": "R(E) against R2(e3 + e4)",
@@ -1718,6 +2422,580 @@
    "verdict": {
     "error": true,
     "artifact": true
+   }
+  },
+  {
+   "key": "arm3_SE",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_SE",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_q",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "K",
+   "medium": {
+    "eps": 0.10052921181203933,
+    "se": 0.05614496598898754,
+    "energy": 1.007069239490939,
+    "systematic": 0.0,
+    "half_corr": -0.09277897294277614,
+    "ref_mean": 0.19004162665810487,
+    "boundary": {
+     "patch": {
+      "excess": -1.2084992668176284,
+      "se": 0.5944179640135926,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": -0.5456836236409549,
+      "se": 0.6702419505577035,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.3770172886155076,
+      "se": 0.8030875229952191,
+      "step_rms": 0.6140173357613835
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0,
+    "se": 0.04318355405389181,
+    "energy": 0.9810003102820465,
+    "systematic": 0.0,
+    "half_corr": -0.003391699427590221,
+    "ref_mean": 0.031330481118498975
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm4_q",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "L",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.020115776375484562,
+    "energy": 0.9924406500583014,
+    "systematic": 0.0,
+    "half_corr": -0.12434187042037577,
+    "ref_mean": 0.193696369217096,
+    "boundary": {
+     "patch": {
+      "excess": -0.0778287044031904,
+      "se": 0.0519160915074167,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": -0.03423717119516267,
+      "se": 0.05831413172484183,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": -0.022066267505712875,
+      "se": 0.10508819339195141,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0,
+    "se": 0.007268351409910259,
+    "energy": 0.9937843637670606,
+    "systematic": 0.0,
+    "half_corr": -0.0011775443096627709,
+    "ref_mean": 0.03133505910929272
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm4_q",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_q",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_single",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "K",
+   "medium": {
+    "eps": 0.07064358158372414,
+    "se": 0.04791363916984834,
+    "energy": 0.9881457455759477,
+    "systematic": 0.0,
+    "half_corr": -0.004820159687004527,
+    "ref_mean": 0.32040162280468903,
+    "boundary": {
+     "patch": {
+      "excess": 0.1903608408078744,
+      "se": 0.10082389076966287,
+      "step_rms": 0.4363036108123269
+     },
+     "ring": {
+      "excess": -0.19894325924727066,
+      "se": 0.15878342709812282,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.07411739012059776,
+      "se": 0.0889179275950936,
+      "step_rms": 0.2722450920046085
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.003976272805426637,
+    "se": 0.0008198096362238539,
+    "energy": 1.0001183893675958,
+    "systematic": 0.008548633588287237,
+    "half_corr": 0.008751749258826323,
+    "ref_mean": 0.41373535756900437
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm4_single",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "L",
+   "medium": {
+    "eps": 0.04872972816121307,
+    "se": 0.010935143164859327,
+    "energy": 0.9867604900953999,
+    "systematic": 0.05005566140820431,
+    "half_corr": 0.023217309734636028,
+    "ref_mean": 0.3216126510098735,
+    "boundary": {
+     "patch": {
+      "excess": 0.0012879108084798765,
+      "se": 0.006270299335996188,
+      "step_rms": 0.035887474256067066
+     },
+     "ring": {
+      "excess": -0.034163946956606996,
+      "se": 0.01995634015710366,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.008393612140245865,
+      "se": 0.009305054826773847,
+      "step_rms": 0.09161665863938646
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0025681988200945403,
+    "se": 0.0002837780400516712,
+    "energy": 0.9998539861263502,
+    "systematic": 0.004466182062846025,
+    "half_corr": 0.03364076113366121,
+    "ref_mean": 0.4136254568567762
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm4_single",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_single",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_explicit",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "K",
+   "medium": {
+    "eps": 0.09576853704978236,
+    "se": 0.04185488068397849,
+    "energy": 0.9957700627257166,
+    "systematic": 0.25004218594352196,
+    "half_corr": 0.05315399953790441,
+    "ref_mean": 0.1964471438534497,
+    "boundary": {
+     "patch": {
+      "excess": 0.021208772645361373,
+      "se": 0.07703363651156774,
+      "step_rms": 0.1456323200576073
+     },
+     "ring": {
+      "excess": 0.24361403054579125,
+      "se": 0.13648501557321782,
+      "step_rms": 0.4935727206256351
+     },
+     "sector": {
+      "excess": -0.07837694038687143,
+      "se": 0.047304678589057604,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.004069049783566959,
+    "se": 0.00097947228618419,
+    "energy": 0.9984559808798464,
+    "systematic": 0.010802580200748988,
+    "half_corr": 0.01056888238238916,
+    "ref_mean": 0.2076574116967414
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm4_explicit",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "L",
+   "medium": {
+    "eps": 0.027797939152756534,
+    "se": 0.015059228840658046,
+    "energy": 0.9959038312388145,
+    "systematic": 0.06263090960124915,
+    "half_corr": 0.037722952367039486,
+    "ref_mean": 0.19728939460603181,
+    "boundary": {
+     "patch": {
+      "excess": -0.003908620537669997,
+      "se": 0.004943678150620638,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.01838625737158647,
+      "se": 0.008109154735311704,
+      "step_rms": 0.13559593420005803
+     },
+     "sector": {
+      "excess": -0.004767741822779168,
+      "se": 0.0031207155484774735,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0025330899880905535,
+    "se": 0.00021723686649468765,
+    "energy": 0.9986819899257809,
+    "systematic": 0.0044237028274430965,
+    "half_corr": 0.023717467243042408,
+    "ref_mean": 0.20750039189930114
+   },
+   "verdict": {
+    "error": false,
+    "artifact": true
+   }
+  },
+  {
+   "key": "arm4_explicit",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_explicit",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_learned",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "K",
+   "medium": {
+    "eps": 0.097859213653368,
+    "se": 0.03585067070341084,
+    "energy": 0.9950915325455993,
+    "systematic": 0.16648155923927396,
+    "half_corr": 0.036538998114400756,
+    "ref_mean": 0.17158920408625877,
+    "boundary": {
+     "patch": {
+      "excess": 0.0013804814486411362,
+      "se": 0.0727472184146591,
+      "step_rms": 0.03715483075780505
+     },
+     "ring": {
+      "excess": 0.07195801205639553,
+      "se": 0.07499839479050764,
+      "step_rms": 0.2682499059764896
+     },
+     "sector": {
+      "excess": -0.09303569012111702,
+      "se": 0.10640148055210685,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.08415175452028756,
+    "se": 0.0015074653420863516,
+    "energy": 0.9304207442324326,
+    "systematic": 0.08820788408225447,
+    "half_corr": 0.2775653115488238,
+    "ref_mean": 0.17296443042421508
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm4_learned",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "L",
+   "medium": {
+    "eps": 0.05874816530138615,
+    "se": 0.01031579205073446,
+    "energy": 0.9919083550925161,
+    "systematic": 0.07526682410737633,
+    "half_corr": 0.08382363417678142,
+    "ref_mean": 0.17278382274825863,
+    "boundary": {
+     "patch": {
+      "excess": 0.003869945880894124,
+      "se": 0.0043844760609948324,
+      "step_rms": 0.062208889082623266
+     },
+     "ring": {
+      "excess": 0.0059376568402983495,
+      "se": 0.00580943637927732,
+      "step_rms": 0.07705619274463506
+     },
+     "sector": {
+      "excess": -0.006718110868762675,
+      "se": 0.003995774433398136,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0840355623886924,
+    "se": 0.0014830546574323793,
+    "energy": 0.9305096474457689,
+    "systematic": 0.0881164442783617,
+    "half_corr": 0.8265501969996967,
+    "ref_mean": 0.17285291411322054
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm4_learned",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_learned",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_SE",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "K",
+   "medium": {
+    "eps": 0.0699529635945415,
+    "se": 0.0069704456353295915,
+    "energy": 0.9869090482636232,
+    "systematic": 0.08935396495213502,
+    "half_corr": 0.07636610689591002,
+    "ref_mean": 0.3119050798321622,
+    "boundary": {
+     "patch": {
+      "excess": 0.00583591323596689,
+      "se": 0.007963600004042826,
+      "step_rms": 0.07639314914288381
+     },
+     "ring": {
+      "excess": 0.012699705335471812,
+      "se": 0.011982745698063324,
+      "step_rms": 0.1126929693258271
+     },
+     "sector": {
+      "excess": -0.003861105690903973,
+      "se": 0.014976000247585287,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.09802688425928649,
+    "se": 0.0024931850038636184,
+    "energy": 0.9309613885299887,
+    "systematic": 0.10363815593234897,
+    "half_corr": 0.935524131114844,
+    "ref_mean": 0.31981551180482765
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "arm4_SE",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "L",
+   "medium": {
+    "eps": 0.06247283787272131,
+    "se": 0.003913644310396507,
+    "energy": 0.9910515843089934,
+    "systematic": 0.08655651914940618,
+    "half_corr": 0.4737529119627412,
+    "ref_mean": 0.3110108423326361,
+    "boundary": {
+     "patch": {
+      "excess": 0.0011762027008229774,
+      "se": 0.0008121587356921257,
+      "step_rms": 0.0342958117096385
+     },
+     "ring": {
+      "excess": 0.009483804576956708,
+      "se": 0.002961589659864465,
+      "step_rms": 0.09738482724201296
+     },
+     "sector": {
+      "excess": -0.00016931413838216475,
+      "se": 0.0006098236084520789,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.09749340849548825,
+    "se": 0.002490792392787265,
+    "energy": 0.931445602006853,
+    "systematic": 0.10306295115122911,
+    "half_corr": 0.9597585758832329,
+    "ref_mean": 0.3196286860664444
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "arm4_SE",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_SE",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -1807,6 +3085,61 @@
    }
   },
   {
+   "key": "R1m0",
+   "stage": "local response k=1",
+   "desc": "R_0(e1) vs b1: surface operators + C0 WL139 medium",
+   "readout": "A",
+   "medium": {
+    "eps": 0.15255679281449416,
+    "se": 0.013960567719963025,
+    "energy": 1.0470837313044061,
+    "systematic": 0.3727285812277183,
+    "half_corr": 0.46714298738395177,
+    "ref_mean": 0.19299390000939176,
+    "boundary": {
+     "patch": {
+      "excess": -0.03703821652369693,
+      "se": 0.02087445101962401,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.05267178340971215,
+      "se": 0.03382364383461656,
+      "step_rms": 0.22950334073758524
+     },
+     "sector": {
+      "excess": -0.00484285242915701,
+      "se": 0.005400269903302192,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.055966506267866374,
+    "se": 0.009013260937415979,
+    "energy": 1.003852781781747,
+    "systematic": 0.06084997085987538,
+    "half_corr": 0.0055514344964841915,
+    "ref_mean": 0.031247015562549187
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "R1m0",
+   "stage": "local response k=1",
+   "desc": "R_0(e1) vs b1: surface operators + C0 WL139 medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "R2m0",
    "stage": "local response k=2",
    "desc": "R_0(e2) vs b2: surface operators + C0 WL139 medium",
@@ -1890,6 +3223,30 @@
    "verdict": {
     "error": true,
     "artifact": false
+   }
+  },
+  {
+   "key": "R2m0",
+   "stage": "local response k=2",
+   "desc": "R_0(e2) vs b2: surface operators + C0 WL139 medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m0",
+   "stage": "local response k=2",
+   "desc": "R_0(e2) vs b2: surface operators + C0 WL139 medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -1979,6 +3336,30 @@
    }
   },
   {
+   "key": "R3m0",
+   "stage": "local response k=3",
+   "desc": "R_0(e3) vs b3: surface operators + C0 WL139 medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m0",
+   "stage": "local response k=3",
+   "desc": "R_0(e3) vs b3: surface operators + C0 WL139 medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "R1m1",
    "stage": "local response k=1",
    "desc": "R_1(e1) vs b1: surface operators + C1 v2 kernel",
@@ -2062,6 +3443,61 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "R1m1",
+   "stage": "local response k=1",
+   "desc": "R_1(e1) vs b1: surface operators + C1 v2 kernel",
+   "readout": "A",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.009984983210965179,
+    "energy": 1.000583337114369,
+    "systematic": 0.0,
+    "half_corr": -0.12716694254819036,
+    "ref_mean": 0.19299390000939176,
+    "boundary": {
+     "patch": {
+      "excess": -0.035404756807154776,
+      "se": 0.0210106028195719,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.019743924072806306,
+      "se": 0.02267093059413144,
+      "step_rms": 0.1405130743838676
+     },
+     "sector": {
+      "excess": 0.006477242530540439,
+      "se": 0.004533398910905799,
+      "step_rms": 0.08048131789763659
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.014689965040924504,
+    "se": 0.012831067971421537,
+    "energy": 0.9968939409550078,
+    "systematic": 0.0,
+    "half_corr": -0.0030885871838767414,
+    "ref_mean": 0.031247015562549187
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "R1m1",
+   "stage": "local response k=1",
+   "desc": "R_1(e1) vs b1: surface operators + C1 v2 kernel",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -2151,6 +3587,30 @@
    }
   },
   {
+   "key": "R2m1",
+   "stage": "local response k=2",
+   "desc": "R_1(e2) vs b2: surface operators + C1 v2 kernel",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m1",
+   "stage": "local response k=2",
+   "desc": "R_1(e2) vs b2: surface operators + C1 v2 kernel",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "R3m1",
    "stage": "local response k=3",
    "desc": "R_1(e3) vs b3: surface operators + C1 v2 kernel",
@@ -2234,6 +3694,30 @@
    "verdict": {
     "error": false,
     "artifact": true
+   }
+  },
+  {
+   "key": "R3m1",
+   "stage": "local response k=3",
+   "desc": "R_1(e3) vs b3: surface operators + C1 v2 kernel",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m1",
+   "stage": "local response k=3",
+   "desc": "R_1(e3) vs b3: surface operators + C1 v2 kernel",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -2323,6 +3807,30 @@
    }
   },
   {
+   "key": "R1m2",
+   "stage": "local response k=1",
+   "desc": "R_2(e1) vs b1: surface operators + C2 physical medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m2",
+   "stage": "local response k=1",
+   "desc": "R_2(e1) vs b1: surface operators + C2 physical medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "R2m2",
    "stage": "local response k=2",
    "desc": "R_2(e2) vs b2: surface operators + C2 physical medium",
@@ -2406,6 +3914,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "R2m2",
+   "stage": "local response k=2",
+   "desc": "R_2(e2) vs b2: surface operators + C2 physical medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m2",
+   "stage": "local response k=2",
+   "desc": "R_2(e2) vs b2: surface operators + C2 physical medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -2495,6 +4027,30 @@
    }
   },
   {
+   "key": "R3m2",
+   "stage": "local response k=3",
+   "desc": "R_2(e3) vs b3: surface operators + C2 physical medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m2",
+   "stage": "local response k=3",
+   "desc": "R_2(e3) vs b3: surface operators + C2 physical medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "R1m3",
    "stage": "local response k=1",
    "desc": "R_3(e1) vs b1: surface operators + C3 fix B: M0 + continuous exit reconstruction",
@@ -2578,6 +4134,30 @@
    "verdict": {
     "error": true,
     "artifact": false
+   }
+  },
+  {
+   "key": "R1m3",
+   "stage": "local response k=1",
+   "desc": "R_3(e1) vs b1: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m3",
+   "stage": "local response k=1",
+   "desc": "R_3(e1) vs b1: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -2667,6 +4247,30 @@
    }
   },
   {
+   "key": "R2m3",
+   "stage": "local response k=2",
+   "desc": "R_3(e2) vs b2: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m3",
+   "stage": "local response k=2",
+   "desc": "R_3(e2) vs b2: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "R3m3",
    "stage": "local response k=3",
    "desc": "R_3(e3) vs b3: surface operators + C3 fix B: M0 + continuous exit reconstruction",
@@ -2750,6 +4354,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "R3m3",
+   "stage": "local response k=3",
+   "desc": "R_3(e3) vs b3: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m3",
+   "stage": "local response k=3",
+   "desc": "R_3(e3) vs b3: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -2839,6 +4467,30 @@
    }
   },
   {
+   "key": "C1t",
+   "stage": "local coupling",
+   "desc": "R2(C b1) vs R2(e2): coupling order 1 -> 2",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C1t",
+   "stage": "local coupling",
+   "desc": "R2(C b1) vs R2(e2): coupling order 1 -> 2",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "C2t",
    "stage": "local coupling",
    "desc": "R2(C b2) vs R2(e3): coupling order 2 -> 3",
@@ -2922,6 +4574,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "C2t",
+   "stage": "local coupling",
+   "desc": "R2(C b2) vs R2(e3): coupling order 2 -> 3",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C2t",
+   "stage": "local coupling",
+   "desc": "R2(C b2) vs R2(e3): coupling order 2 -> 3",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -3011,6 +4687,30 @@
    }
   },
   {
+   "key": "G_actual",
+   "stage": "generator",
+   "desc": "R2(E_actual) vs R2(e3 + e4): generator output E",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_actual",
+   "stage": "generator",
+   "desc": "R2(E_actual) vs R2(e3 + e4): generator output E",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "G_P",
    "stage": "generator",
    "desc": "R2(E_P) vs R2(e3 + e4): floor F_P: common Global latent g free",
@@ -3094,6 +4794,30 @@
    "verdict": {
     "error": true,
     "artifact": true
+   }
+  },
+  {
+   "key": "G_P",
+   "stage": "generator",
+   "desc": "R2(E_P) vs R2(e3 + e4): floor F_P: common Global latent g free",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_P",
+   "stage": "generator",
+   "desc": "R2(E_P) vs R2(e3 + e4): floor F_P: common Global latent g free",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -3183,6 +4907,30 @@
    }
   },
   {
+   "key": "G_a",
+   "stage": "generator",
+   "desc": "R2(E_a) vs R2(e3 + e4): floor F_a: receiver latent z_p free",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_a",
+   "stage": "generator",
+   "desc": "R2(E_a) vs R2(e3 + e4): floor F_a: receiver latent z_p free",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "G_B",
    "stage": "generator",
    "desc": "R2(E_B) vs R2(e3 + e4): floor F_B: node-mode coefficients free",
@@ -3266,6 +5014,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "G_B",
+   "stage": "generator",
+   "desc": "R2(E_B) vs R2(e3 + e4): floor F_B: node-mode coefficients free",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_B",
+   "stage": "generator",
+   "desc": "R2(E_B) vs R2(e3 + e4): floor F_B: node-mode coefficients free",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -3355,6 +5127,30 @@
    }
   },
   {
+   "key": "ENC",
+   "stage": "source encoding",
+   "desc": "R2(s from its 5 bin moments) vs R2(s)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "ENC",
+   "stage": "source encoding",
+   "desc": "R2(s from its 5 bin moments) vs R2(s)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "PATH_b12",
    "stage": "path class",
    "desc": "surface-only b1 + b2: canonical (no medium) vs physical",
@@ -3438,6 +5234,30 @@
    "verdict": {
     "error": true,
     "artifact": false
+   }
+  },
+  {
+   "key": "PATH_b12",
+   "stage": "path class",
+   "desc": "surface-only b1 + b2: canonical (no medium) vs physical",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b12",
+   "stage": "path class",
+   "desc": "surface-only b1 + b2: canonical (no medium) vs physical",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -3527,6 +5347,2780 @@
    }
   },
   {
+   "key": "PATH_b3",
+   "stage": "path class",
+   "desc": "surface-only b3: canonical (no medium) vs physical",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b3",
+   "stage": "path class",
+   "desc": "surface-only b3: canonical (no medium) vs physical",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 q vs C2 q",
+   "readout": "K",
+   "medium": {
+    "eps": 0.18714852953936725,
+    "se": 0.020266495379997584,
+    "energy": 1.0408966917519218,
+    "systematic": 0.5937497151653707,
+    "half_corr": 0.5954206697415504,
+    "ref_mean": 0.19341551977238314,
+    "boundary": {
+     "patch": {
+      "excess": 0.35963205067702786,
+      "se": 0.11882695053235025,
+      "step_rms": 0.5996932971753376
+     },
+     "ring": {
+      "excess": 0.12983249383650053,
+      "se": 0.05238020866552245,
+      "step_rms": 0.3603227634170516
+     },
+     "sector": {
+      "excess": -0.02737510790306591,
+      "se": 0.050710515766800364,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.05325097974063007,
+    "se": 0.0031726059547201152,
+    "energy": 1.0036829425623708,
+    "systematic": 0.06992217124061405,
+    "half_corr": 0.10634443879920873,
+    "ref_mean": 0.03118813978752667
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D0_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 q vs C2 q",
+   "readout": "L",
+   "medium": {
+    "eps": 0.17076235702292594,
+    "se": 0.016291171087634553,
+    "energy": 1.0390669070931131,
+    "systematic": 0.5111188895116151,
+    "half_corr": 0.9260739714999974,
+    "ref_mean": 0.19374128689487824,
+    "boundary": {
+     "patch": {
+      "excess": 0.19275410378793673,
+      "se": 0.0631052343996433,
+      "step_rms": 0.43903770201195336
+     },
+     "ring": {
+      "excess": 0.07417027566905489,
+      "se": 0.02842675523024975,
+      "step_rms": 0.27234220324631087
+     },
+     "sector": {
+      "excess": -0.04289310951339748,
+      "se": 0.016249201256155938,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0498448212972944,
+    "se": 0.0030579964997975,
+    "energy": 1.0042383328419333,
+    "systematic": 0.0657553690149591,
+    "half_corr": 0.23006872613026172,
+    "ref_mean": 0.03123469467506084
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D0_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 q vs C2 q",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 q vs C2 q",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 single vs C2 single",
+   "readout": "K",
+   "medium": {
+    "eps": 0.09105563008753416,
+    "se": 0.00910574832312442,
+    "energy": 1.032012437884045,
+    "systematic": 0.1897949556744497,
+    "half_corr": 0.20126926859390865,
+    "ref_mean": 0.31602253404335284,
+    "boundary": {
+     "patch": {
+      "excess": 0.04560318238961208,
+      "se": 0.028121378100316303,
+      "step_rms": 0.21354901636301696
+     },
+     "ring": {
+      "excess": 0.022118670340428043,
+      "se": 0.015902122475701795,
+      "step_rms": 0.1487234693665665
+     },
+     "sector": {
+      "excess": 0.02990731629123687,
+      "se": 0.054783781355226054,
+      "step_rms": 0.1729373189662569
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.003524770017644761,
+    "se": 0.00030566645175985653,
+    "energy": 1.000131987561309,
+    "systematic": 0.0042825138353142465,
+    "half_corr": 0.09136743573199171,
+    "ref_mean": 0.41384413758787414
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D0_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 single vs C2 single",
+   "readout": "L",
+   "medium": {
+    "eps": 0.08850606157096208,
+    "se": 0.006398757658595826,
+    "energy": 1.0286587838009433,
+    "systematic": 0.1578747075543694,
+    "half_corr": 0.5954069398221615,
+    "ref_mean": 0.31809635994285745,
+    "boundary": {
+     "patch": {
+      "excess": 0.01407442623855263,
+      "se": 0.0035540018197235614,
+      "step_rms": 0.11863568703620606
+     },
+     "ring": {
+      "excess": 0.01148287970700075,
+      "se": 0.0031466138581039086,
+      "step_rms": 0.10715819943896383
+     },
+     "sector": {
+      "excess": -0.0008013204482364436,
+      "se": 0.002922720086763168,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0033030353471277993,
+    "se": 0.00028424911390302203,
+    "energy": 1.000143843036898,
+    "systematic": 0.004029800762980265,
+    "half_corr": 0.36524747480574593,
+    "ref_mean": 0.41361372710538774
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D0_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 single vs C2 single",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 single vs C2 single",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 explicit vs C2 explicit",
+   "readout": "K",
+   "medium": {
+    "eps": 0.07077040867717517,
+    "se": 0.00730181209524773,
+    "energy": 1.0293132747455978,
+    "systematic": 0.09793269477622855,
+    "half_corr": 0.07339286429827184,
+    "ref_mean": 0.19629801499562857,
+    "boundary": {
+     "patch": {
+      "excess": 0.0034364075774060937,
+      "se": 0.007223004187123562,
+      "step_rms": 0.058620880046328996
+     },
+     "ring": {
+      "excess": 0.0006961536067251101,
+      "se": 0.010471072855108943,
+      "step_rms": 0.02638472297988194
+     },
+     "sector": {
+      "excess": -0.0014473555242039905,
+      "se": 0.008163145574708007,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00359631831349174,
+    "se": 0.0005710258492080766,
+    "energy": 0.9997913338720952,
+    "systematic": 0.004569430059266386,
+    "half_corr": 0.10545011757255057,
+    "ref_mean": 0.207332659870408
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D0_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 explicit vs C2 explicit",
+   "readout": "L",
+   "medium": {
+    "eps": 0.06227584240646665,
+    "se": 0.0036149031385088928,
+    "energy": 1.0236633583983696,
+    "systematic": 0.08796439422189155,
+    "half_corr": 0.37509461270973476,
+    "ref_mean": 0.19736656331575794,
+    "boundary": {
+     "patch": {
+      "excess": 0.0034105839967321517,
+      "se": 0.0008709884046938342,
+      "step_rms": 0.05840020545111251
+     },
+     "ring": {
+      "excess": 0.002878628222161715,
+      "se": 0.0011152817484329505,
+      "step_rms": 0.053652849152321026
+     },
+     "sector": {
+      "excess": -0.00022482340083016805,
+      "se": 0.0007486502033475389,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0033391206633210644,
+    "se": 0.0005089763319881981,
+    "energy": 0.9998651280948874,
+    "systematic": 0.0043346028209545985,
+    "half_corr": 0.45196561924273504,
+    "ref_mean": 0.20720218159197407
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D0_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 explicit vs C2 explicit",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 explicit vs C2 explicit",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 SE vs C2 SE",
+   "readout": "K",
+   "medium": {
+    "eps": 0.03758876471612878,
+    "se": 0.010814814056836014,
+    "energy": 1.0059581632493324,
+    "systematic": 0.062241942366820166,
+    "half_corr": 0.04161882214476367,
+    "ref_mean": 0.3099844857304747,
+    "boundary": {
+     "patch": {
+      "excess": -0.006852516545645463,
+      "se": 0.010924509383900776,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.006775744594979199,
+      "se": 0.007448674284787065,
+      "step_rms": 0.08231491113388387
+     },
+     "sector": {
+      "excess": -0.006236267004983745,
+      "se": 0.014965080183103332,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00177450522675195,
+    "se": 0.00033184588609473415,
+    "energy": 1.0000944049801133,
+    "systematic": 0.0024854451298694596,
+    "half_corr": 0.04283919526152899,
+    "ref_mean": 0.29772864968793983
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D0_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 SE vs C2 SE",
+   "readout": "L",
+   "medium": {
+    "eps": 0.03866406428466749,
+    "se": 0.0024883078501349064,
+    "energy": 1.0069782499070954,
+    "systematic": 0.06668619464088762,
+    "half_corr": 0.37372412126279975,
+    "ref_mean": 0.30977824754857375,
+    "boundary": {
+     "patch": {
+      "excess": 0.0015959746918179421,
+      "se": 0.0006091586098840847,
+      "step_rms": 0.03994965196116159
+     },
+     "ring": {
+      "excess": 0.003203040790508284,
+      "se": 0.001051055200530759,
+      "step_rms": 0.0565954131578548
+     },
+     "sector": {
+      "excess": -0.0005092987260536614,
+      "se": 0.000658250506859045,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0017225385024396966,
+    "se": 0.0002898287213577787,
+    "energy": 1.0000759699667832,
+    "systematic": 0.002230425152471641,
+    "half_corr": 0.26602331510873367,
+    "ref_mean": 0.297710896446402
+   },
+   "verdict": {
+    "error": false,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D0_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 SE vs C2 SE",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 SE vs C2 SE",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 learned vs C2 learned",
+   "readout": "K",
+   "medium": {
+    "eps": 0.06413133636057423,
+    "se": 0.00753466867243936,
+    "energy": 1.0101641792607108,
+    "systematic": 0.08568695175001453,
+    "half_corr": 0.06889325780561742,
+    "ref_mean": 0.17235872588498852,
+    "boundary": {
+     "patch": {
+      "excess": 0.0032480588686168957,
+      "se": 0.008650963837567012,
+      "step_rms": 0.05699174386362375
+     },
+     "ring": {
+      "excess": -0.01577575220764035,
+      "se": 0.008112935906609303,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.004116420271546291,
+      "se": 0.011185060992043016,
+      "step_rms": 0.06415933503042477
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0025026928995843605,
+    "se": 0.00039265433747198025,
+    "energy": 1.000025330743079,
+    "systematic": 0.002959755765599379,
+    "half_corr": 0.0446009758847571,
+    "ref_mean": 0.1609127217210972
+   },
+   "verdict": {
+    "error": true,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D0_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 learned vs C2 learned",
+   "readout": "L",
+   "medium": {
+    "eps": 0.04808821814128468,
+    "se": 0.0032295529900054566,
+    "energy": 1.012485557398162,
+    "systematic": 0.0744083372419397,
+    "half_corr": 0.3516390993304041,
+    "ref_mean": 0.1719421475595613,
+    "boundary": {
+     "patch": {
+      "excess": 0.002364990485068706,
+      "se": 0.0009907360913810432,
+      "step_rms": 0.04863116783574816
+     },
+     "ring": {
+      "excess": 0.000918163364302929,
+      "se": 0.0010630626328357467,
+      "step_rms": 0.030301210607877188
+     },
+     "sector": {
+      "excess": -0.00038363966840957657,
+      "se": 0.0008422376253181624,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.002179500671267844,
+    "se": 0.00034267412031730696,
+    "energy": 0.9999861988861841,
+    "systematic": 0.002985636331104101,
+    "half_corr": 0.28620206162014017,
+    "ref_mean": 0.16083671799476215
+   },
+   "verdict": {
+    "error": false,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D0_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 learned vs C2 learned",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 learned vs C2 learned",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 q vs C2 q",
+   "readout": "K",
+   "medium": {
+    "eps": 0.018651942147208608,
+    "se": 0.016834162187183907,
+    "energy": 0.9942200593597661,
+    "systematic": 0.15742351176928027,
+    "half_corr": 0.0951630396152658,
+    "ref_mean": 0.19341551977238314,
+    "boundary": {
+     "patch": {
+      "excess": 0.042969326843549274,
+      "se": 0.02801379697355195,
+      "step_rms": 0.20729044079153597
+     },
+     "ring": {
+      "excess": 0.032325365425755995,
+      "se": 0.03166114654581667,
+      "step_rms": 0.1797925622092193
+     },
+     "sector": {
+      "excess": 0.025240246048171863,
+      "se": 0.048310943049743454,
+      "step_rms": 0.15887179122856224
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.004946916954352069,
+    "se": 0.0015220955415966855,
+    "energy": 0.9968852471526425,
+    "systematic": 0.0055850297274464495,
+    "half_corr": 0.0008300690686790132,
+    "ref_mean": 0.03118813978752667
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 q vs C2 q",
+   "readout": "L",
+   "medium": {
+    "eps": 0.02779750703647357,
+    "se": 0.007019155123749583,
+    "energy": 0.9967919282230532,
+    "systematic": 0.08184104288025248,
+    "half_corr": 0.24583286087335296,
+    "ref_mean": 0.19374128689487824,
+    "boundary": {
+     "patch": {
+      "excess": 0.0014029832026286688,
+      "se": 0.0029682854679105464,
+      "step_rms": 0.03745641737578047
+     },
+     "ring": {
+      "excess": 0.004588273572142081,
+      "se": 0.004902818335414545,
+      "step_rms": 0.06773679629375809
+     },
+     "sector": {
+      "excess": 0.0033137824409813087,
+      "se": 0.0041701863245348705,
+      "step_rms": 0.05756546222329244
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.003928876841226945,
+    "se": 0.0003064495270404327,
+    "energy": 0.9971750121951253,
+    "systematic": 0.004169111649898276,
+    "half_corr": 0.004563865683237582,
+    "ref_mean": 0.03123469467506084
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 q vs C2 q",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 q vs C2 q",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 single vs C2 single",
+   "readout": "K",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.009275126029032408,
+    "energy": 1.0006542455566763,
+    "systematic": 0.04854752165414072,
+    "half_corr": 0.01615881656760598,
+    "ref_mean": 0.31602253404335284,
+    "boundary": {
+     "patch": {
+      "excess": 0.02158747286551817,
+      "se": 0.023061877412826247,
+      "step_rms": 0.14692676020901763
+     },
+     "ring": {
+      "excess": -0.006652675018024545,
+      "se": 0.01641297582404506,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.027495387132251303,
+      "se": 0.050421497097154946,
+      "step_rms": 0.16581733061490075
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00025681695612929064,
+    "se": 0.00018119214138502163,
+    "energy": 0.9998746150616411,
+    "systematic": 0.00034250043231037427,
+    "half_corr": 0.0006043266627927438,
+    "ref_mean": 0.41384413758787414
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 single vs C2 single",
+   "readout": "L",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.005971724023461971,
+    "energy": 0.9987611612633971,
+    "systematic": 0.0,
+    "half_corr": -0.10169887055945269,
+    "ref_mean": 0.31809635994285745,
+    "boundary": {
+     "patch": {
+      "excess": -0.00024138863697659136,
+      "se": 0.0011721117276946224,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": -0.0012685740977250364,
+      "se": 0.002363501653616632,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.0008653140970727055,
+      "se": 0.002007791917902823,
+      "step_rms": 0.029416221665480857
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00023674927280072712,
+    "se": 7.347046510392438e-05,
+    "energy": 0.9998781817758089,
+    "systematic": 0.0004064173361290247,
+    "half_corr": 0.009358283011493409,
+    "ref_mean": 0.41361372710538774
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 single vs C2 single",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 single vs C2 single",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 explicit vs C2 explicit",
+   "readout": "K",
+   "medium": {
+    "eps": 0.017676712743141164,
+    "se": 0.014623982783049888,
+    "energy": 1.0079277404520308,
+    "systematic": 0.005976338910396481,
+    "half_corr": 7.869472021655987e-05,
+    "ref_mean": 0.19629801499562857,
+    "boundary": {
+     "patch": {
+      "excess": -0.0008888605204085988,
+      "se": 0.006463441105381712,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": -0.0070508693364446946,
+      "se": 0.009338041093940586,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": -0.0020582636671748443,
+      "se": 0.0074172640503431825,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00011746517100851628,
+    "se": 0.00018608675263359306,
+    "energy": 0.9996789221695972,
+    "systematic": 0.0,
+    "half_corr": -0.0015576075062596366,
+    "ref_mean": 0.207332659870408
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 explicit vs C2 explicit",
+   "readout": "L",
+   "medium": {
+    "eps": 0.014931139407261563,
+    "se": 0.008095500880461848,
+    "energy": 1.0031050874276422,
+    "systematic": 0.012051029317766283,
+    "half_corr": 0.011285643688379645,
+    "ref_mean": 0.19736656331575794,
+    "boundary": {
+     "patch": {
+      "excess": -0.0001899020077957715,
+      "se": 0.00045644615736433895,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": -0.0006043804250487761,
+      "se": 0.0007173793713771975,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 4.869451684401517e-05,
+      "se": 0.0004899081746793967,
+      "step_rms": 0.006978145659415198
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00033372300784688657,
+    "se": 8.845266540172871e-05,
+    "energy": 0.9997410828715885,
+    "systematic": 0.00044253806483624415,
+    "half_corr": 0.007614193906163605,
+    "ref_mean": 0.20720218159197407
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 explicit vs C2 explicit",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 explicit vs C2 explicit",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 SE vs C2 SE",
+   "readout": "K",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.009968192876936807,
+    "energy": 0.99290433210028,
+    "systematic": 0.0,
+    "half_corr": -0.0012839528271777582,
+    "ref_mean": 0.3099844857304747,
+    "boundary": {
+     "patch": {
+      "excess": -0.010310643099425762,
+      "se": 0.01076309032477963,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.005488882188036682,
+      "se": 0.007584590491517313,
+      "step_rms": 0.07408699068012334
+     },
+     "sector": {
+      "excess": -0.006065266279416095,
+      "se": 0.014589711916348612,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0,
+    "se": 4.0783367251836003e-05,
+    "energy": 0.9999856048658916,
+    "systematic": 0.0008505331503865818,
+    "half_corr": 0.005450573400835351,
+    "ref_mean": 0.29772864968793983
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 SE vs C2 SE",
+   "readout": "L",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.004162261843266255,
+    "energy": 0.9946932850690481,
+    "systematic": 0.013918765962735372,
+    "half_corr": 0.02176413456639619,
+    "ref_mean": 0.30977824754857375,
+    "boundary": {
+     "patch": {
+      "excess": -0.00041934381183587346,
+      "se": 0.0005016298569872026,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.000369207437486227,
+      "se": 0.0007407952718023297,
+      "step_rms": 0.01921477133577777
+     },
+     "sector": {
+      "excess": -0.0002846514729734552,
+      "se": 0.0005440611528376797,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 8.107377290945752e-05,
+    "se": 5.112979810064162e-05,
+    "energy": 0.9999694209186477,
+    "systematic": 0.00022076743333412422,
+    "half_corr": 0.005275482987161994,
+    "ref_mean": 0.297710896446402
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 SE vs C2 SE",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 SE vs C2 SE",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 learned vs C2 learned",
+   "readout": "K",
+   "medium": {
+    "eps": 0.018939229772571963,
+    "se": 0.015002838665469666,
+    "energy": 0.9894550144751276,
+    "systematic": 0.04048124652256867,
+    "half_corr": 0.01628992160697151,
+    "ref_mean": 0.17235872588498852,
+    "boundary": {
+     "patch": {
+      "excess": 0.0011255631279092756,
+      "se": 0.00814135792185532,
+      "step_rms": 0.03354941322749588
+     },
+     "ring": {
+      "excess": -0.01915649465881555,
+      "se": 0.008585594052969728,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.0025266544315734095,
+      "se": 0.009745185961581117,
+      "step_rms": 0.050265837619335556
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00038288954786434615,
+    "se": 0.0002184691257556398,
+    "energy": 1.0000540681256211,
+    "systematic": 0.0,
+    "half_corr": -0.014411269085291323,
+    "ref_mean": 0.1609127217210972
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 learned vs C2 learned",
+   "readout": "L",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.0027333274788136825,
+    "energy": 0.9934123534683627,
+    "systematic": 0.026389955954751104,
+    "half_corr": 0.06502708887523931,
+    "ref_mean": 0.1719421475595613,
+    "boundary": {
+     "patch": {
+      "excess": 0.000631654559120294,
+      "se": 0.0005466534643336771,
+      "step_rms": 0.025132738790674885
+     },
+     "ring": {
+      "excess": -0.0009879046482742526,
+      "se": 0.0009172866860498822,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 7.87507715767659e-05,
+      "se": 0.000662940104949405,
+      "step_rms": 0.00887416314796871
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0002501943711143642,
+    "se": 8.283090086787168e-05,
+    "energy": 1.0000111657545099,
+    "systematic": 0.0,
+    "half_corr": -0.0016686627515074967,
+    "ref_mean": 0.16083671799476215
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 learned vs C2 learned",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 learned vs C2 learned",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 q vs C2 q",
+   "readout": "K",
+   "medium": {
+    "eps": 0.08592255269154647,
+    "se": 0.009592178378091787,
+    "energy": 0.9922620268662663,
+    "systematic": 0.25680491940052186,
+    "half_corr": 0.21825713261040422,
+    "ref_mean": 0.19341551977238314,
+    "boundary": {
+     "patch": {
+      "excess": 0.07178645681813338,
+      "se": 0.034496478978474174,
+      "step_rms": 0.26792994759476474
+     },
+     "ring": {
+      "excess": 0.048357648348552246,
+      "se": 0.03420569428952962,
+      "step_rms": 0.2199037251811625
+     },
+     "sector": {
+      "excess": 0.0247422460049484,
+      "se": 0.05078063500699593,
+      "step_rms": 0.15729668148104206
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.030860481706109222,
+    "se": 0.0017664655393796428,
+    "energy": 1.0035172523443372,
+    "systematic": 0.03995700057802679,
+    "half_corr": 0.048438138891467836,
+    "ref_mean": 0.03118813978752667
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D3_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 q vs C2 q",
+   "readout": "L",
+   "medium": {
+    "eps": 0.07788341940094462,
+    "se": 0.005424553570521564,
+    "energy": 0.9960761824039981,
+    "systematic": 0.19525447619973446,
+    "half_corr": 0.6536153782468413,
+    "ref_mean": 0.19374128689487824,
+    "boundary": {
+     "patch": {
+      "excess": 0.012590079186787471,
+      "se": 0.005267427999534925,
+      "step_rms": 0.11220552208687178
+     },
+     "ring": {
+      "excess": 0.007483596551649434,
+      "se": 0.005455731856611029,
+      "step_rms": 0.08650778318538416
+     },
+     "sector": {
+      "excess": 0.0004968784016166626,
+      "se": 0.00456536574346226,
+      "step_rms": 0.022290769426304303
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.03019081038824717,
+    "se": 0.0017241440960456802,
+    "energy": 1.0036494129610192,
+    "systematic": 0.040211685063938504,
+    "half_corr": 0.2045674808864669,
+    "ref_mean": 0.03123469467506084
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D3_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 q vs C2 q",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 q vs C2 q",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 single vs C2 single",
+   "readout": "K",
+   "medium": {
+    "eps": 0.031234439785819492,
+    "se": 0.013166980095818147,
+    "energy": 1.0123163337666612,
+    "systematic": 0.09663010980690805,
+    "half_corr": 0.06295452147168969,
+    "ref_mean": 0.31602253404335284,
+    "boundary": {
+     "patch": {
+      "excess": 0.01752025725360738,
+      "se": 0.023239311767002377,
+      "step_rms": 0.1323641086307288
+     },
+     "ring": {
+      "excess": -0.007455931446570655,
+      "se": 0.019200587153124005,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.027485917383020517,
+      "se": 0.051528047491067396,
+      "step_rms": 0.1657887733925929
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.001591634136411094,
+    "se": 0.0001315998205036753,
+    "energy": 1.0000498746807458,
+    "systematic": 0.0019877576058570366,
+    "half_corr": 0.022537553553279334,
+    "ref_mean": 0.41384413758787414
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 single vs C2 single",
+   "readout": "L",
+   "medium": {
+    "eps": 0.03198325753595883,
+    "se": 0.003553203780530843,
+    "energy": 1.009308706506216,
+    "systematic": 0.05652814110956868,
+    "half_corr": 0.18235610348829204,
+    "ref_mean": 0.31809635994285745,
+    "boundary": {
+     "patch": {
+      "excess": -0.00048519649316154586,
+      "se": 0.0011299606318752474,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.0002411756468690569,
+      "se": 0.002708423840724989,
+      "step_rms": 0.015529830870587642
+     },
+     "sector": {
+      "excess": 0.00023623800111024178,
+      "se": 0.001968093525862665,
+      "step_rms": 0.015370035820070222
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0015489832546597437,
+    "se": 0.00012083203149663006,
+    "energy": 1.0000554037159515,
+    "systematic": 0.001871108630826875,
+    "half_corr": 0.14996851866195052,
+    "ref_mean": 0.41361372710538774
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 single vs C2 single",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 single vs C2 single",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 explicit vs C2 explicit",
+   "readout": "K",
+   "medium": {
+    "eps": 0.03423653522044975,
+    "se": 0.016346209085368237,
+    "energy": 1.013078857886696,
+    "systematic": 0.026335791083101266,
+    "half_corr": 0.004969318778457885,
+    "ref_mean": 0.19629801499562857,
+    "boundary": {
+     "patch": {
+      "excess": 0.002978852580900286,
+      "se": 0.006253028690670115,
+      "step_rms": 0.0545788656981829
+     },
+     "ring": {
+      "excess": -0.003434862331055791,
+      "se": 0.010345322733425,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": -0.0014459737395072063,
+      "se": 0.007681762072760974,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0018334012447431259,
+    "se": 0.0003229509666988996,
+    "energy": 0.9997393549693318,
+    "systematic": 0.0024521481284299476,
+    "half_corr": 0.03351759422378301,
+    "ref_mean": 0.207332659870408
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 explicit vs C2 explicit",
+   "readout": "L",
+   "medium": {
+    "eps": 0.030432723068223266,
+    "se": 0.004233959034601998,
+    "energy": 1.0092259370624603,
+    "systematic": 0.03933356651315952,
+    "half_corr": 0.11404120161577173,
+    "ref_mean": 0.19736656331575794,
+    "boundary": {
+     "patch": {
+      "excess": 0.0002554683897559112,
+      "se": 0.0005682156976719512,
+      "step_rms": 0.01598337854634968
+     },
+     "ring": {
+      "excess": 0.0009126975507505777,
+      "se": 0.0009503356067259238,
+      "step_rms": 0.030210884640317598
+     },
+     "sector": {
+      "excess": 8.66779253399041e-05,
+      "se": 0.0006260009304285292,
+      "step_rms": 0.00931009803062804
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0017252322698010454,
+    "se": 0.0002799906057124961,
+    "energy": 0.9998138696086855,
+    "systematic": 0.00232408438468762,
+    "half_corr": 0.2155456232511486,
+    "ref_mean": 0.20720218159197407
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 explicit vs C2 explicit",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 explicit vs C2 explicit",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 SE vs C2 SE",
+   "readout": "K",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.012245406641430359,
+    "energy": 0.9950543199464055,
+    "systematic": 0.03323112774913592,
+    "half_corr": 0.012096869196655981,
+    "ref_mean": 0.3099844857304747,
+    "boundary": {
+     "patch": {
+      "excess": -0.00931827205812416,
+      "se": 0.010854711712617883,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.0070426725329090795,
+      "se": 0.007450027687918838,
+      "step_rms": 0.08392063234335809
+     },
+     "sector": {
+      "excess": -0.006176112034861029,
+      "se": 0.014831641740567605,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0006989186504628834,
+    "se": 0.00016376955170389996,
+    "energy": 1.0000279586235425,
+    "systematic": 0.001171871450993601,
+    "half_corr": 0.010050676291358841,
+    "ref_mean": 0.29772864968793983
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 SE vs C2 SE",
+   "readout": "L",
+   "medium": {
+    "eps": 0.014895594679276737,
+    "se": 0.004217882827863663,
+    "energy": 0.9972196817610853,
+    "systematic": 0.03691577544554622,
+    "half_corr": 0.15548268233372453,
+    "ref_mean": 0.30977824754857375,
+    "boundary": {
+     "patch": {
+      "excess": 4.191272488242421e-06,
+      "se": 0.0004901293819086844,
+      "step_rms": 0.0020472597510434332
+     },
+     "ring": {
+      "excess": 0.0013515812925016181,
+      "se": 0.0008147110043158041,
+      "step_rms": 0.03676385850943312
+     },
+     "sector": {
+      "excess": -0.00037797438439868606,
+      "se": 0.000579726769843665,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0007017849536116488,
+    "se": 8.601806350041435e-05,
+    "energy": 1.000014397478973,
+    "systematic": 0.000831502427511074,
+    "half_corr": 0.055453774081303364,
+    "ref_mean": 0.297710896446402
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 SE vs C2 SE",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 SE vs C2 SE",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 learned vs C2 learned",
+   "readout": "K",
+   "medium": {
+    "eps": 0.04779359961864598,
+    "se": 0.00968167136975386,
+    "energy": 0.9970961041177228,
+    "systematic": 0.05916400473553766,
+    "half_corr": 0.0354108071173116,
+    "ref_mean": 0.17235872588498852,
+    "boundary": {
+     "patch": {
+      "excess": 0.0028060632634354676,
+      "se": 0.007968103042300879,
+      "step_rms": 0.05297228769305199
+     },
+     "ring": {
+      "excess": -0.0175220659963007,
+      "se": 0.008929347430868382,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.0035947079329412958,
+      "se": 0.01050733812487924,
+      "step_rms": 0.05995588322209336
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.001619927959054581,
+    "se": 0.0002299051656967011,
+    "energy": 1.000067385736605,
+    "systematic": 0.0013363495971634724,
+    "half_corr": 0.0094671661792429,
+    "ref_mean": 0.1609127217210972
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 learned vs C2 learned",
+   "readout": "L",
+   "medium": {
+    "eps": 0.029480045869296628,
+    "se": 0.004071331663045035,
+    "energy": 1.0014449593199826,
+    "systematic": 0.04720769669862865,
+    "half_corr": 0.1861622256935136,
+    "ref_mean": 0.1719421475595613,
+    "boundary": {
+     "patch": {
+      "excess": 0.0008691512801075228,
+      "se": 0.0006418287545041583,
+      "step_rms": 0.02948137174738521
+     },
+     "ring": {
+      "excess": -0.0008261671258948758,
+      "se": 0.0006437895494562467,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": -0.00013376025521561778,
+      "se": 0.0008153514683297057,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.001349742633995665,
+    "se": 0.00018799622928994416,
+    "energy": 1.000034943460376,
+    "systematic": 0.0017938413720658519,
+    "half_corr": 0.13526201385172557,
+    "ref_mean": 0.16083671799476215
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 learned vs C2 learned",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 learned vs C2 learned",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 q vs C2 q",
+   "readout": "K",
+   "medium": {
+    "eps": 0.02982989364393166,
+    "se": 0.017056390847208953,
+    "energy": 0.9895021695023544,
+    "systematic": 0.16796631022112707,
+    "half_corr": 0.10502732862306129,
+    "ref_mean": 0.19341551977238314,
+    "boundary": {
+     "patch": {
+      "excess": 0.05160872689948416,
+      "se": 0.032658927312389834,
+      "step_rms": 0.2271755420362944
+     },
+     "ring": {
+      "excess": 0.033870902287812324,
+      "se": 0.035046400439790605,
+      "step_rms": 0.1840404908921195
+     },
+     "sector": {
+      "excess": 0.039495054907378285,
+      "se": 0.06636792425892177,
+      "step_rms": 0.19873362802348848
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.010877534571763407,
+    "se": 0.03735208118989594,
+    "energy": 0.9854775535803352,
+    "systematic": 0.2402307242005399,
+    "half_corr": 0.010622755253086558,
+    "ref_mean": 0.03118813978752667
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 q vs C2 q",
+   "readout": "L",
+   "medium": {
+    "eps": 0.024124256729701744,
+    "se": 0.008919324461800162,
+    "energy": 0.992210559043362,
+    "systematic": 0.07269184413468358,
+    "half_corr": 0.1590417187477324,
+    "ref_mean": 0.19374128689487824,
+    "boundary": {
+     "patch": {
+      "excess": 0.003298616768373043,
+      "se": 0.0038626369049324194,
+      "step_rms": 0.05743358571753154
+     },
+     "ring": {
+      "excess": 0.006130139860899981,
+      "se": 0.0071820947147600775,
+      "step_rms": 0.0782952096931861
+     },
+     "sector": {
+      "excess": 0.005023312847563168,
+      "se": 0.007187773664189693,
+      "step_rms": 0.0708753331389925
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0,
+    "se": 0.011141789374997251,
+    "energy": 0.9969776271062925,
+    "systematic": 0.0,
+    "half_corr": -0.00792704749893033,
+    "ref_mean": 0.03123469467506084
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 q vs C2 q",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 q vs C2 q",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 single vs C2 single",
+   "readout": "K",
+   "medium": {
+    "eps": 0.038100861360526,
+    "se": 0.02019845073227604,
+    "energy": 1.0018383701924574,
+    "systematic": 0.0570101057598805,
+    "half_corr": 0.016915120062265133,
+    "ref_mean": 0.31602253404335284,
+    "boundary": {
+     "patch": {
+      "excess": 0.019343485371882303,
+      "se": 0.023716692938506943,
+      "step_rms": 0.13908085911397838
+     },
+     "ring": {
+      "excess": -0.005609343180284497,
+      "se": 0.017663001871637087,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.021531659207173457,
+      "se": 0.050898176620627754,
+      "step_rms": 0.14673670027356298
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00028287972485660273,
+    "se": 0.0002567855149646788,
+    "energy": 0.9998555056213101,
+    "systematic": 0.0003238740848860671,
+    "half_corr": 0.00029827565566493405,
+    "ref_mean": 0.41384413758787414
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 single vs C2 single",
+   "readout": "L",
+   "medium": {
+    "eps": 0.012765623912815008,
+    "se": 0.008807865746931378,
+    "energy": 0.9976683077681018,
+    "systematic": 0.04302560282004862,
+    "half_corr": 0.08539366230077221,
+    "ref_mean": 0.31809635994285745,
+    "boundary": {
+     "patch": {
+      "excess": -0.0001618682267749657,
+      "se": 0.0015695271520869102,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 7.290558654130644e-05,
+      "se": 0.001838577233694399,
+      "step_rms": 0.008538476827942232
+     },
+     "sector": {
+      "excess": -0.00031188624631197916,
+      "se": 0.002276593621304451,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00014744841799162235,
+    "se": 0.00011068107566071151,
+    "energy": 0.9998823411782102,
+    "systematic": 0.0002621404679449247,
+    "half_corr": 0.002100835382282964,
+    "ref_mean": 0.41361372710538774
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 single vs C2 single",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 single vs C2 single",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 explicit vs C2 explicit",
+   "readout": "K",
+   "medium": {
+    "eps": 0.03516103035029166,
+    "se": 0.017210953176877826,
+    "energy": 0.9965265556128712,
+    "systematic": 0.0,
+    "half_corr": -0.006512861316259998,
+    "ref_mean": 0.19629801499562857,
+    "boundary": {
+     "patch": {
+      "excess": 0.003139625903510756,
+      "se": 0.0075083770930487,
+      "step_rms": 0.05603236478599449
+     },
+     "ring": {
+      "excess": 0.007397677029063313,
+      "se": 0.013842087754167023,
+      "step_rms": 0.08600974961632729
+     },
+     "sector": {
+      "excess": 0.007292565296638505,
+      "se": 0.015466221324974187,
+      "step_rms": 0.08539651805921893
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00018088539217437944,
+    "se": 0.0002449997115431991,
+    "energy": 1.000019894657381,
+    "systematic": 0.0007694291853060162,
+    "half_corr": 0.00185317961538574,
+    "ref_mean": 0.207332659870408
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 explicit vs C2 explicit",
+   "readout": "L",
+   "medium": {
+    "eps": 0.021092980777371918,
+    "se": 0.00657600714736287,
+    "energy": 0.995514440997748,
+    "systematic": 0.015083268499744524,
+    "half_corr": 0.012511321937324632,
+    "ref_mean": 0.19736656331575794,
+    "boundary": {
+     "patch": {
+      "excess": -0.00045812140286825376,
+      "se": 0.0005090322410100654,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.0003601010264922094,
+      "se": 0.0011127405518491951,
+      "step_rms": 0.018976328056086338
+     },
+     "sector": {
+      "excess": 0.00038428295474174286,
+      "se": 0.0004686791088789564,
+      "step_rms": 0.019603136349618723
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00033588520877847515,
+    "se": 9.503679486245068e-05,
+    "energy": 1.0001193167958438,
+    "systematic": 0.0005472691523936055,
+    "half_corr": 0.009471059857136912,
+    "ref_mean": 0.20720218159197407
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 explicit vs C2 explicit",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 explicit vs C2 explicit",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 SE vs C2 SE",
+   "readout": "K",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.00907111212386583,
+    "energy": 0.9930237145912961,
+    "systematic": 0.0,
+    "half_corr": -0.004904231962355558,
+    "ref_mean": 0.3099844857304747,
+    "boundary": {
+     "patch": {
+      "excess": -0.010242488345296464,
+      "se": 0.0095832478255523,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.011573564418928612,
+      "se": 0.007166986535270296,
+      "step_rms": 0.10758050203883884
+     },
+     "sector": {
+      "excess": -0.0036919122161234463,
+      "se": 0.011724400571572244,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0,
+    "se": 0.0001311993145963306,
+    "energy": 1.0000243283786063,
+    "systematic": 0.0008564561360978539,
+    "half_corr": 0.004471401229072062,
+    "ref_mean": 0.29772864968793983
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 SE vs C2 SE",
+   "readout": "L",
+   "medium": {
+    "eps": 0.006174712388806134,
+    "se": 0.005546703863859054,
+    "energy": 0.9949949374114879,
+    "systematic": 0.023009830380510535,
+    "half_corr": 0.060633550245303126,
+    "ref_mean": 0.30977824754857375,
+    "boundary": {
+     "patch": {
+      "excess": -0.0003062705426261264,
+      "se": 0.0004409655261705867,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.0024281766406329774,
+      "se": 0.0014291163160776656,
+      "step_rms": 0.049276532351952056
+     },
+     "sector": {
+      "excess": -5.0129171360056394e-05,
+      "se": 0.0003491754649015505,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0001703735720467007,
+    "se": 5.5861070041823e-05,
+    "energy": 1.0000196078325867,
+    "systematic": 0.00022331826236446123,
+    "half_corr": 0.003902078746544503,
+    "ref_mean": 0.297710896446402
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 SE vs C2 SE",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 SE vs C2 SE",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 learned vs C2 learned",
+   "readout": "K",
+   "medium": {
+    "eps": 0.026757160186863468,
+    "se": 0.01670166509429319,
+    "energy": 0.9906487947492187,
+    "systematic": 0.0,
+    "half_corr": -0.005831617477039429,
+    "ref_mean": 0.17235872588498852,
+    "boundary": {
+     "patch": {
+      "excess": 0.003408461701994595,
+      "se": 0.009178029043628326,
+      "step_rms": 0.05838203235580786
+     },
+     "ring": {
+      "excess": -0.008069661018026917,
+      "se": 0.008323412312620508,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.0011929026876817627,
+      "se": 0.008888828478636989,
+      "step_rms": 0.03453842335257593
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0006366150159231935,
+    "se": 0.00032236427259496115,
+    "energy": 1.0001054755631393,
+    "systematic": 0.0,
+    "half_corr": -0.0016563895887020885,
+    "ref_mean": 0.1609127217210972
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 learned vs C2 learned",
+   "readout": "L",
+   "medium": {
+    "eps": 0.0066953024756545585,
+    "se": 0.007419215223850215,
+    "energy": 0.9967638525013393,
+    "systematic": 0.0,
+    "half_corr": -0.002534605549817981,
+    "ref_mean": 0.1719421475595613,
+    "boundary": {
+     "patch": {
+      "excess": 0.0011060981206466184,
+      "se": 0.0008839099962540899,
+      "step_rms": 0.03325805347049972
+     },
+     "ring": {
+      "excess": -0.000578558869075901,
+      "se": 0.0009154318887442381,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": -3.501388045168458e-05,
+      "se": 0.0006972501477431454,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 8.998089234004427e-05,
+    "se": 0.00011477185671060391,
+    "energy": 1.000028514488244,
+    "systematic": 0.0,
+    "half_corr": -0.002594689614447125,
+    "ref_mean": 0.16083671799476215
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 learned vs C2 learned",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 learned vs C2 learned",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "K",
+   "medium": {
+    "eps": 0.10111145647218414,
+    "se": 0.007787317548429163,
+    "energy": 1.0290774178597024,
+    "systematic": 0.20677346314012818,
+    "half_corr": 0.5228854165962432,
+    "ref_mean": 0.8780947946963531,
+    "boundary": {
+     "patch": {
+      "excess": 0.0426920762766853,
+      "se": 0.01715571826216609,
+      "step_rms": 0.20662060951581115
+     },
+     "ring": {
+      "excess": 0.024446739127787803,
+      "se": 0.007401982829321879,
+      "step_rms": 0.15635453024389093
+     },
+     "sector": {
+      "excess": 0.0092689723251145,
+      "se": 0.023059684844929738,
+      "step_rms": 0.0962755022065037
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0023144056915767736,
+    "se": 0.00015180343321217322,
+    "energy": 1.0000839401132418,
+    "systematic": 0.002782257111686413,
+    "half_corr": 0.1581370779800683,
+    "ref_mean": 1.552286343348188
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D0_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "L",
+   "medium": {
+    "eps": 0.09607172092600948,
+    "se": 0.006429084108098742,
+    "energy": 1.0266723873203123,
+    "systematic": 0.18358239280748626,
+    "half_corr": 0.8964852158447224,
+    "ref_mean": 0.8811463577130549,
+    "boundary": {
+     "patch": {
+      "excess": 0.023569104978353544,
+      "se": 0.007031096067142092,
+      "step_rms": 0.1535223272959134
+     },
+     "ring": {
+      "excess": 0.01314918256901612,
+      "se": 0.004107863919405027,
+      "step_rms": 0.1146698851879434
+     },
+     "sector": {
+      "excess": -0.004634744291968678,
+      "se": 0.001699489173635699,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.002170676496189591,
+    "se": 0.00014118923014005597,
+    "energy": 1.0001042096387758,
+    "systematic": 0.002640294880252625,
+    "half_corr": 0.34070882453916884,
+    "ref_mean": 1.5518053476310725
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "D0_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "K",
+   "medium": {
+    "eps": 0.0,
+    "se": 0.003477919929628265,
+    "energy": 0.9986647290850973,
+    "systematic": 0.04154236607378799,
+    "half_corr": 0.0421337671131533,
+    "ref_mean": 0.8780947946963531,
+    "boundary": {
+     "patch": {
+      "excess": 0.0038946903732718606,
+      "se": 0.009269262448485244,
+      "step_rms": 0.06240745446877208
+     },
+     "ring": {
+      "excess": 0.0013014731347810466,
+      "se": 0.0033677548574535168,
+      "step_rms": 0.03607593567436674
+     },
+     "sector": {
+      "excess": 0.012478605145166582,
+      "se": 0.022278369079900395,
+      "step_rms": 0.1117076771988684
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.00020576558851383186,
+    "se": 5.0789259342112304e-05,
+    "energy": 0.9998667108324099,
+    "systematic": 0.00017063412789259614,
+    "half_corr": 0.0004108311596689487,
+    "ref_mean": 1.552286343348188
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "L",
+   "medium": {
+    "eps": 0.005928544449831805,
+    "se": 0.005697733486211262,
+    "energy": 0.9982574294368124,
+    "systematic": 0.012481617177463716,
+    "half_corr": 0.034622127258651395,
+    "ref_mean": 0.8811463577130549,
+    "boundary": {
+     "patch": {
+      "excess": -0.00046776977948801557,
+      "se": 0.00043789021044624953,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.0003163756935664777,
+      "se": 0.0007883887088622571,
+      "step_rms": 0.01778695290280147
+     },
+     "sector": {
+      "excess": 0.0003031054575740012,
+      "se": 0.0005712467337429434,
+      "step_rms": 0.017409924111666922
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0001632740984787901,
+    "se": 1.676014191044742e-05,
+    "energy": 0.9998772554874844,
+    "systematic": 0.0002300490714141349,
+    "half_corr": 0.014562030857758155,
+    "ref_mean": 1.5518053476310725
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D1_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "K",
+   "medium": {
+    "eps": 0.03520620163225809,
+    "se": 0.004075182317801398,
+    "energy": 1.0050819535493976,
+    "systematic": 0.07934540379086782,
+    "half_corr": 0.14015225700759654,
+    "ref_mean": 0.8780947946963531,
+    "boundary": {
+     "patch": {
+      "excess": 0.006612683200558894,
+      "se": 0.01000326568053722,
+      "step_rms": 0.08131840628393361
+     },
+     "ring": {
+      "excess": 0.004770655637716768,
+      "se": 0.0031924017944059808,
+      "step_rms": 0.06906993294999474
+     },
+     "sector": {
+      "excess": 0.012866162718314362,
+      "se": 0.02285872482084648,
+      "step_rms": 0.11342910877863038
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0011295727764584042,
+    "se": 6.711536217340979e-05,
+    "energy": 1.0000561364977218,
+    "systematic": 0.0013347013253788068,
+    "half_corr": 0.05207449759297556,
+    "ref_mean": 1.552286343348188
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "L",
+   "medium": {
+    "eps": 0.03638771927770556,
+    "se": 0.0024070395752380496,
+    "energy": 1.0048461882040751,
+    "systematic": 0.061899664494232336,
+    "half_corr": 0.5181858152116519,
+    "ref_mean": 0.8811463577130549,
+    "boundary": {
+     "patch": {
+      "excess": 0.0005186652311519475,
+      "se": 0.0005068583373753472,
+      "step_rms": 0.02277422295385613
+     },
+     "ring": {
+      "excess": 0.001332120156192854,
+      "se": 0.0006970933382258603,
+      "step_rms": 0.03649822127436971
+     },
+     "sector": {
+      "excess": 2.8889967154491297e-06,
+      "se": 0.0006321157980192275,
+      "step_rms": 0.0016997048906940081
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.001102455647122851,
+    "se": 6.226534075360976e-05,
+    "energy": 1.000066991369036,
+    "systematic": 0.0013355183337398883,
+    "half_corr": 0.21964328895949545,
+    "ref_mean": 1.5518053476310725
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D3_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "K",
+   "medium": {
+    "eps": 0.015207094054312654,
+    "se": 0.010140437922224941,
+    "energy": 0.9957372836976521,
+    "systematic": 0.06204759861218971,
+    "half_corr": 0.0762415946272596,
+    "ref_mean": 0.8780947946963531,
+    "boundary": {
+     "patch": {
+      "excess": 0.0059357519623760855,
+      "se": 0.009880742080181894,
+      "step_rms": 0.07704383143624209
+     },
+     "ring": {
+      "excess": -0.0002202146893313119,
+      "se": 0.005055447500716765,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.012491602900516204,
+      "se": 0.023536371620905893,
+      "step_rms": 0.1117658395956305
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0,
+    "se": 0.0008561228306185121,
+    "energy": 0.999683287243325,
+    "systematic": 0.005003251244194574,
+    "half_corr": 0.011284558749459888,
+    "ref_mean": 1.552286343348188
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "L",
+   "medium": {
+    "eps": 0.011216561294466984,
+    "se": 0.003418831067951104,
+    "energy": 0.99580935833208,
+    "systematic": 0.028995031902635155,
+    "half_corr": 0.14065686690768,
+    "ref_mean": 0.8811463577130549,
+    "boundary": {
+     "patch": {
+      "excess": -0.0004722391107955916,
+      "se": 0.0005625249214020438,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.0007775715258214659,
+      "se": 0.00104307082748785,
+      "step_rms": 0.027884969532374713
+     },
+     "sector": {
+      "excess": -0.00014234000061263464,
+      "se": 0.0008035004512199892,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0,
+    "se": 0.00026362092509959225,
+    "energy": 0.999926692306111,
+    "systematic": 0.0,
+    "half_corr": -0.005873817387139621,
+    "ref_mean": 1.5518053476310725
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "D4_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "REPR",
+   "stage": "representation + readout",
+   "desc": "smooth analytic field on the lattice vs the analytic field",
+   "readout": "K",
+   "medium": {
+    "eps": 0.025298890580731797,
+    "se": 0.010436544955769043,
+    "energy": 0.9947292485816136,
+    "systematic": 0.052178027220164694,
+    "half_corr": 0.03753020315203224,
+    "ref_mean": 0.33852979225896274,
+    "boundary": {
+     "patch": {
+      "excess": 0.010915798961169036,
+      "se": 0.015605088648476878,
+      "step_rms": 0.10447870099292504
+     },
+     "ring": {
+      "excess": -0.00078953383242838,
+      "se": 0.007649111346174709,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.027387333336920595,
+      "se": 0.03140158956708227,
+      "step_rms": 0.16549118809447408
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.9686029450940352,
+    "se": 0.0006347264299445892,
+    "energy": 0.03154987543367684,
+    "systematic": 1.025225536039238,
+    "half_corr": 0.942242528535904,
+    "ref_mean": 1.9176983503345801
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "REPR",
+   "stage": "representation + readout",
+   "desc": "smooth analytic field on the lattice vs the analytic field",
+   "readout": "L",
+   "medium": {
+    "eps": 0.010303583884659677,
+    "se": 0.0048386846560457405,
+    "energy": 1.0027545294213132,
+    "systematic": 0.023807170465915087,
+    "half_corr": 0.09183592309002996,
+    "ref_mean": 0.33852979225896274,
+    "boundary": {
+     "patch": {
+      "excess": 0.0011175739152056799,
+      "se": 0.000776705077986077,
+      "step_rms": 0.03343013483678581
+     },
+     "ring": {
+      "excess": -0.0004731535752326915,
+      "se": 0.0003041575564012842,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": 0.0009259374215718208,
+      "se": 0.0009620920950534623,
+      "step_rms": 0.03042921986466003
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.9687168445114356,
+    "se": 0.0006363152244481785,
+    "energy": 0.03147106637450316,
+    "systematic": 1.025345635436174,
+    "half_corr": 0.9427314932187869,
+    "ref_mean": 1.9176983503345801
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "REPR",
+   "stage": "representation + readout",
+   "desc": "smooth analytic field on the lattice vs the analytic field",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "REPR",
+   "stage": "representation + readout",
+   "desc": "smooth analytic field on the lattice vs the analytic field",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "MS_M0",
    "stage": "medium split",
    "desc": "M0 (scattered + ballistic) vs physical M2",
@@ -3610,6 +8204,30 @@
    "verdict": {
     "error": true,
     "artifact": true
+   }
+  },
+  {
+   "key": "MS_M0",
+   "stage": "medium split",
+   "desc": "M0 (scattered + ballistic) vs physical M2",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0",
+   "stage": "medium split",
+   "desc": "M0 (scattered + ballistic) vs physical M2",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -3699,6 +8317,30 @@
    }
   },
   {
+   "key": "MS_M1",
+   "stage": "medium split",
+   "desc": "M1 (scattered + ballistic) vs physical M2",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1",
+   "stage": "medium split",
+   "desc": "M1 (scattered + ballistic) vs physical M2",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "MS_M0s",
    "stage": "medium split",
    "desc": "M0 scattered term vs physical scattered",
@@ -3782,6 +8424,30 @@
    "verdict": {
     "error": true,
     "artifact": true
+   }
+  },
+  {
+   "key": "MS_M0s",
+   "stage": "medium split",
+   "desc": "M0 scattered term vs physical scattered",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0s",
+   "stage": "medium split",
+   "desc": "M0 scattered term vs physical scattered",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -3871,6 +8537,30 @@
    }
   },
   {
+   "key": "MS_M1s",
+   "stage": "medium split",
+   "desc": "M1 scattered term vs physical scattered",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1s",
+   "stage": "medium split",
+   "desc": "M1 scattered term vs physical scattered",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "MS_M3s",
    "stage": "medium split",
    "desc": "fix B scattered term (M0 totals, continuous exit) vs physical scattered",
@@ -3954,6 +8644,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "MS_M3s",
+   "stage": "medium split",
+   "desc": "fix B scattered term (M0 totals, continuous exit) vs physical scattered",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M3s",
+   "stage": "medium split",
+   "desc": "fix B scattered term (M0 totals, continuous exit) vs physical scattered",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -4043,6 +8757,30 @@
    }
   },
   {
+   "key": "MS_M0b",
+   "stage": "medium split",
+   "desc": "M0 sampled ballistic vs M1 sampled ballistic",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0b",
+   "stage": "medium split",
+   "desc": "M0 sampled ballistic vs M1 sampled ballistic",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "MS_T0J2",
    "stage": "medium split",
    "desc": "M0 address totals x physical joint shape",
@@ -4126,6 +8864,30 @@
    "verdict": {
     "error": false,
     "artifact": true
+   }
+  },
+  {
+   "key": "MS_T0J2",
+   "stage": "medium split",
+   "desc": "M0 address totals x physical joint shape",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0J2",
+   "stage": "medium split",
+   "desc": "M0 address totals x physical joint shape",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -4215,6 +8977,30 @@
    }
   },
   {
+   "key": "MS_T2J0",
+   "stage": "medium split",
+   "desc": "physical totals x M0 joint shape",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2J0",
+   "stage": "medium split",
+   "desc": "physical totals x M0 joint shape",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "MS_T2S2A2",
    "stage": "medium split",
    "desc": "physical totals x physical marginals (product control)",
@@ -4298,6 +9084,30 @@
    "verdict": {
     "error": false,
     "artifact": false
+   }
+  },
+  {
+   "key": "MS_T2S2A2",
+   "stage": "medium split",
+   "desc": "physical totals x physical marginals (product control)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A2",
+   "stage": "medium split",
+   "desc": "physical totals x physical marginals (product control)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -4387,6 +9197,30 @@
    }
   },
   {
+   "key": "MS_T2S2A0",
+   "stage": "medium split",
+   "desc": "physical totals, spatial; M0 angular marginal",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A0",
+   "stage": "medium split",
+   "desc": "physical totals, spatial; M0 angular marginal",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "MS_T2S0A2",
    "stage": "medium split",
    "desc": "physical totals, angular; M0 spatial marginal",
@@ -4470,6 +9304,30 @@
    "verdict": {
     "error": true,
     "artifact": true
+   }
+  },
+  {
+   "key": "MS_T2S0A2",
+   "stage": "medium split",
+   "desc": "physical totals, angular; M0 spatial marginal",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S0A2",
+   "stage": "medium split",
+   "desc": "physical totals, angular; M0 spatial marginal",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -4559,6 +9417,30 @@
    }
   },
   {
+   "key": "MS_T0S2A2",
+   "stage": "medium split",
+   "desc": "M0 totals x physical marginals",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0S2A2",
+   "stage": "medium split",
+   "desc": "M0 totals x physical marginals",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "MEDPATH0",
    "stage": "path class",
    "desc": "medium-involved b1 + b2 (total minus surface-only), chain C0 WL139 medium",
@@ -4642,6 +9524,30 @@
    "verdict": {
     "error": false,
     "artifact": true
+   }
+  },
+  {
+   "key": "MEDPATH0",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C0 WL139 medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH0",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C0 WL139 medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
    }
   },
   {
@@ -4731,6 +9637,30 @@
    }
   },
   {
+   "key": "MEDPATH1",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C1 v2 kernel",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH1",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C1 v2 kernel",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "MEDPATH2",
    "stage": "path class",
    "desc": "medium-involved b1 + b2 (total minus surface-only), chain C2 physical medium",
@@ -4817,41 +9747,65 @@
    }
   },
   {
+   "key": "MEDPATH2",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C2 physical medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH2",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C2 physical medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
    "key": "TOTAL_C0",
    "stage": "total vs R0",
    "desc": "C0 total b1..b6 (b6 physical) vs R0",
    "readout": "K",
    "medium": {
-    "eps": 0.10472723291117816,
-    "se": 0.0063283946681404095,
-    "energy": 1.0248763443587023,
-    "systematic": 0.19702434358814766,
-    "half_corr": 0.8756488390212084,
+    "eps": 0.10700113797366738,
+    "se": 0.006046845471380791,
+    "energy": 0.985961125084556,
+    "systematic": 0.20077515798375753,
+    "half_corr": 0.9431729957431022,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": 0.026488857944682143,
-      "se": 0.007633673963339794,
-      "step_rms": 0.1627539798121144
+      "excess": 0.027586485104444815,
+      "se": 0.008062086174789039,
+      "step_rms": 0.16609179722203266
      },
      "ring": {
-      "excess": 0.01723742329326522,
-      "se": 0.005582660095057381,
-      "step_rms": 0.13129136793127422
+      "excess": 0.018263022282070152,
+      "se": 0.0058009813841175,
+      "step_rms": 0.1351407498945827
      },
      "sector": {
-      "excess": -0.0055287900170674295,
-      "se": 0.0019434751489370912,
+      "excess": -0.005525778023408552,
+      "se": 0.0019754008834906313,
       "step_rms": 0.0
      }
     }
    },
    "surface": {
-    "eps": 0.0028998576034762733,
-    "se": 0.00017956176636801978,
-    "energy": 0.9973296280980698,
-    "systematic": 0.004966232221855551,
-    "half_corr": 0.011722713530971984,
+    "eps": 0.0029005579712339047,
+    "se": 0.00017951935270023268,
+    "energy": 0.9973285106032179,
+    "systematic": 0.004967334099922609,
+    "half_corr": 0.011726548753036293,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
@@ -4865,36 +9819,79 @@
    "desc": "C0 total b1..b6 (b6 physical) vs R0",
    "readout": "L",
    "medium": {
-    "eps": 0.10472174794019846,
-    "se": 0.006358926108373274,
-    "energy": 1.0252898558542025,
-    "systematic": 0.19632215801217734,
-    "half_corr": 0.9664340725554823,
+    "eps": 0.10668953997505645,
+    "se": 0.006106370967133118,
+    "energy": 0.9870746588838768,
+    "systematic": 0.19870448676820435,
+    "half_corr": 0.9736915188030333,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": 0.027169923355858664,
-      "se": 0.007801497721451382,
-      "step_rms": 0.16483301658302157
+      "excess": 0.027155152704611055,
+      "se": 0.007901481965413158,
+      "step_rms": 0.16478820559922078
      },
      "ring": {
-      "excess": 0.01584127990684943,
-      "se": 0.005044101994711868,
-      "step_rms": 0.1258621464414517
+      "excess": 0.016606448902622507,
+      "se": 0.005288751925109449,
+      "step_rms": 0.128866011432893
      },
      "sector": {
-      "excess": -0.0053307628793682225,
-      "se": 0.001888601941083863,
+      "excess": -0.005337334871677225,
+      "se": 0.0018879863433797204,
       "step_rms": 0.0
      }
     }
    },
    "surface": {
-    "eps": 0.003045811863240678,
-    "se": 0.00016836869406238237,
-    "energy": 0.9972471470542961,
-    "systematic": 0.005412562670550685,
-    "half_corr": 0.015405541820010258,
+    "eps": 0.0030463127997453977,
+    "se": 0.0001683299498286709,
+    "energy": 0.9972460202330109,
+    "systematic": 0.005409665552112566,
+    "half_corr": 0.015379337179226248,
+    "ref_mean": 4.506188198429469
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "TOTAL_C0",
+   "stage": "total vs R0",
+   "desc": "C0 total b1..b6 (b6 physical) vs R0",
+   "readout": "A",
+   "medium": {
+    "eps": 0.08770334411074564,
+    "se": 0.004048600348995354,
+    "energy": 0.9892851832709016,
+    "systematic": 0.1423331246639211,
+    "half_corr": 0.9640533209134167,
+    "ref_mean": 0.9170061071708061,
+    "boundary": {
+     "patch": {
+      "excess": 0.00011950953715033767,
+      "se": 0.0002891963811999921,
+      "step_rms": 0.010932041764937494
+     },
+     "ring": {
+      "excess": 0.008222797335685868,
+      "se": 0.003126709440471287,
+      "step_rms": 0.09067964124149296
+     },
+     "sector": {
+      "excess": -0.0015241790123414183,
+      "se": 0.0007337025732127559,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.003115396017245158,
+    "se": 0.00016535375770476934,
+    "energy": 0.9972270973650148,
+    "systematic": 0.005532650361369261,
+    "half_corr": 0.0164794606269144,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
@@ -4908,41 +9905,41 @@
    "desc": "C1 total b1..b6 (b6 physical) vs R0",
    "readout": "K",
    "medium": {
-    "eps": 0.017333015930985008,
-    "se": 0.0019218115912421607,
-    "energy": 0.9957535093268045,
-    "systematic": 0.028469633480008742,
-    "half_corr": 0.13344076844620414,
+    "eps": 0.04094171482688069,
+    "se": 0.0018728210704501349,
+    "energy": 0.9568382900526584,
+    "systematic": 0.055358818724545844,
+    "half_corr": 0.32421348672864336,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": -5.403003139661143e-05,
-      "se": 0.0002826325110885296,
-      "step_rms": 0.0
+      "excess": 0.0005160184462727912,
+      "se": 0.00017457199487653976,
+      "step_rms": 0.02271603940551238
      },
      "ring": {
-      "excess": 0.0006985143942285539,
-      "se": 0.00038608343921878006,
-      "step_rms": 0.02642942288867757
+      "excess": 0.0008135459777356789,
+      "se": 0.00024601066388838715,
+      "step_rms": 0.028522727389499045
      },
      "sector": {
-      "excess": 0.00010122861452883972,
-      "se": 0.0004535987782697341,
-      "step_rms": 0.01006124319002576
+      "excess": 3.574179062625223e-05,
+      "se": 0.00016777447614459444,
+      "step_rms": 0.005978443829814932
      }
     }
    },
    "surface": {
-    "eps": 0.0026920959266697898,
-    "se": 0.00019014341776709103,
-    "energy": 0.997245725668436,
-    "systematic": 0.004680560178196134,
-    "half_corr": 0.00958908580322299,
+    "eps": 0.0026929314136666612,
+    "se": 0.00019009530769878864,
+    "energy": 0.9972446081735841,
+    "systematic": 0.004684967440328803,
+    "half_corr": 0.009612774112996951,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
     "error": false,
-    "artifact": false
+    "artifact": true
    }
   },
   {
@@ -4951,36 +9948,36 @@
    "desc": "C1 total b1..b6 (b6 physical) vs R0",
    "readout": "L",
    "medium": {
-    "eps": 0.017766038591887794,
-    "se": 0.0013664488146603625,
-    "energy": 0.9979853159350944,
-    "systematic": 0.029832388550071743,
-    "half_corr": 0.39145508847753885,
+    "eps": 0.039417624166933424,
+    "se": 0.0016579040723505298,
+    "energy": 0.9597701189647689,
+    "systematic": 0.05340833708834183,
+    "half_corr": 0.5144517207060587,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": 0.000629811562334191,
-      "se": 0.00017580303544608068,
-      "step_rms": 0.02509604674713113
+      "excess": 0.0006256851661293706,
+      "se": 0.00017423924985519008,
+      "step_rms": 0.025013699569023586
      },
      "ring": {
-      "excess": 0.0006657858009097267,
-      "se": 0.00015111887916616478,
-      "step_rms": 0.02580282544431378
+      "excess": 0.0006380311622688998,
+      "se": 0.00016107247481740865,
+      "step_rms": 0.025259278736117937
      },
      "sector": {
-      "excess": -5.952788758784086e-07,
-      "se": 0.0001655604093078432,
-      "step_rms": 0.0
+      "excess": 6.732623618362703e-06,
+      "se": 0.00014374759340328127,
+      "step_rms": 0.0025947299702209293
      }
     }
    },
    "surface": {
-    "eps": 0.0028601986022820424,
-    "se": 0.00017473341006906545,
-    "energy": 0.9971608408655374,
-    "systematic": 0.005154525140609929,
-    "half_corr": 0.013148104282278042,
+    "eps": 0.002860888273546309,
+    "se": 0.00017468923161258548,
+    "energy": 0.9971597140442523,
+    "systematic": 0.005154452560167222,
+    "half_corr": 0.013142985971905347,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
@@ -4989,41 +9986,84 @@
    }
   },
   {
+   "key": "TOTAL_C1",
+   "stage": "total vs R0",
+   "desc": "C1 total b1..b6 (b6 physical) vs R0",
+   "readout": "A",
+   "medium": {
+    "eps": 0.039786102879202645,
+    "se": 0.0015507507021433875,
+    "energy": 0.9597341562200816,
+    "systematic": 0.052198285921915215,
+    "half_corr": 0.5570482921064424,
+    "ref_mean": 0.9170061071708061,
+    "boundary": {
+     "patch": {
+      "excess": 5.653153135418505e-05,
+      "se": 3.15311835921313e-05,
+      "step_rms": 0.007518745331116425
+     },
+     "ring": {
+      "excess": 0.0001232768265706156,
+      "se": 9.113542429377224e-05,
+      "step_rms": 0.011103009797825796
+     },
+     "sector": {
+      "excess": -1.9206456845043622e-05,
+      "se": 1.911176160444464e-05,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0029221020315282104,
+    "se": 0.00017183619129182727,
+    "energy": 0.997139301071089,
+    "systematic": 0.0052936108217820415,
+    "half_corr": 0.014277542876787003,
+    "ref_mean": 4.506188198429469
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
    "key": "TOTAL_C2",
    "stage": "total vs R0",
    "desc": "C2 total b1..b6 (b6 physical) vs R0",
    "readout": "K",
    "medium": {
-    "eps": 0.0,
-    "se": 0.005853012243290477,
-    "energy": 0.9970322001019245,
-    "systematic": 0.04277751804872431,
-    "half_corr": 0.046283792565076684,
+    "eps": 0.03328194517499771,
+    "se": 0.006124824676553263,
+    "energy": 0.9581169808277783,
+    "systematic": 0.06644972308369172,
+    "half_corr": 0.07121578056695989,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": 0.004182218683438559,
-      "se": 0.008650131395924085,
-      "step_rms": 0.06467007564120023
+      "excess": 0.004091290270786147,
+      "se": 0.008612431263651405,
+      "step_rms": 0.06396319465744459
      },
      "ring": {
-      "excess": 0.0023777223921486444,
-      "se": 0.002411171181089198,
-      "step_rms": 0.048761894878569315
+      "excess": 0.001422759305373427,
+      "se": 0.0027184551694281038,
+      "step_rms": 0.03771948177498502
      },
      "sector": {
-      "excess": 0.010646284119964232,
-      "se": 0.019501039051821923,
-      "step_rms": 0.10318083213448238
+      "excess": 0.012041704215998941,
+      "se": 0.020501002907043042,
+      "step_rms": 0.10973469923410253
      }
     }
    },
    "surface": {
-    "eps": 0.0026749680500742076,
-    "se": 0.00019129759485676082,
-    "energy": 0.9972873237624547,
-    "systematic": 0.004556469067601086,
-    "half_corr": 0.008953023278035904,
+    "eps": 0.0026757107125804586,
+    "se": 0.00019124736747139868,
+    "energy": 0.9972862062676026,
+    "systematic": 0.004561542075255305,
+    "half_corr": 0.008979947930274129,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
@@ -5037,36 +10077,36 @@
    "desc": "C2 total b1..b6 (b6 physical) vs R0",
    "readout": "L",
    "medium": {
-    "eps": 0.01697281927630251,
-    "se": 0.0023965122892860785,
-    "energy": 0.9996599859216576,
-    "systematic": 0.029206494161568595,
-    "half_corr": 0.1804971805213291,
+    "eps": 0.03850185987018059,
+    "se": 0.002062012634000394,
+    "energy": 0.9614447889513318,
+    "systematic": 0.05365077975083286,
+    "half_corr": 0.2751449842310987,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": -0.00027292522657843086,
-      "se": 0.0004232531880481005,
+      "excess": -0.00018458433022205137,
+      "se": 0.0003924040870019307,
       "step_rms": 0.0
      },
      "ring": {
-      "excess": 0.00018154227812404837,
-      "se": 0.0004905160119395985,
-      "step_rms": 0.013473762582294836
+      "excess": 0.00014971022007416988,
+      "se": 0.0005522457152815007,
+      "step_rms": 0.012235612778858682
      },
      "sector": {
-      "excess": 0.00022594610025084992,
-      "se": 0.0006018572026152032,
-      "step_rms": 0.015031503592483685
+      "excess": 0.00023294599342690503,
+      "se": 0.000633157936764883,
+      "step_rms": 0.015262568375830622
      }
     }
    },
    "surface": {
-    "eps": 0.002838486181067431,
-    "se": 0.00017573659463698203,
-    "energy": 0.9972007284178128,
-    "systematic": 0.005102423327718698,
-    "half_corr": 0.01292217642553793,
+    "eps": 0.0028392046164940933,
+    "se": 0.0001756918003135392,
+    "energy": 0.9971996015965274,
+    "systematic": 0.005102983250253,
+    "half_corr": 0.01292160668851358,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
@@ -5080,40 +10120,40 @@
    "desc": "C3 total b1..b6 (b6 physical) vs R0",
    "readout": "K",
    "medium": {
-    "eps": 0.047485241976964236,
-    "se": 0.0030579821415748836,
-    "energy": 1.001898449770283,
-    "systematic": 0.07477713405754864,
-    "half_corr": 0.529219675154355,
+    "eps": 0.060789223571971134,
+    "se": 0.0028918675793941145,
+    "energy": 0.9629832304961369,
+    "systematic": 0.0912344980540514,
+    "half_corr": 0.7568239708916289,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": -1.6393806894678623e-06,
-      "se": 0.0002282326347512468,
-      "step_rms": 0.0
+      "excess": 0.0007103519193849512,
+      "se": 0.0002110254420568988,
+      "step_rms": 0.02665242802044405
      },
      "ring": {
-      "excess": 0.0019938502249812703,
-      "se": 0.00047884303663789043,
-      "step_rms": 0.04465255003895377
+      "excess": 0.0023555008089975104,
+      "se": 0.0005483351150287767,
+      "step_rms": 0.048533501923903155
      },
      "sector": {
-      "excess": -0.0003012388319771785,
-      "se": 0.0002382185304337776,
+      "excess": -0.00031574520490147446,
+      "se": 0.00018567910995809413,
       "step_rms": 0.0
      }
     }
    },
    "surface": {
-    "eps": 0.0027493554362495705,
-    "se": 0.00018583705821993346,
-    "energy": 0.9973179451049441,
-    "systematic": 0.004715447786692573,
-    "half_corr": 0.010069414004480491,
+    "eps": 0.0027498778872636115,
+    "se": 0.00018579053530546615,
+    "energy": 0.9973168276100921,
+    "systematic": 0.004713927842263758,
+    "half_corr": 0.010056461791596543,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
-    "error": false,
+    "error": true,
     "artifact": true
    }
   },
@@ -5123,36 +10163,122 @@
    "desc": "C3 total b1..b6 (b6 physical) vs R0",
    "readout": "L",
    "medium": {
-    "eps": 0.04936628982209967,
-    "se": 0.0024966992716731803,
-    "energy": 1.0043165167199857,
-    "systematic": 0.07952769009937598,
-    "half_corr": 0.8494209552907936,
+    "eps": 0.060982797882538,
+    "se": 0.002605731432657962,
+    "energy": 0.9661013197496601,
+    "systematic": 0.09266593014079193,
+    "half_corr": 0.8904521019383101,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": 0.001694008441405424,
-      "se": 0.0006017523551151184,
-      "step_rms": 0.041158333802590014
+      "excess": 0.0017469421130127177,
+      "se": 0.0006299611448029457,
+      "step_rms": 0.04179643660663811
      },
      "ring": {
-      "excess": 0.002269406625122949,
-      "se": 0.0005534646602092865,
-      "step_rms": 0.047638289485695734
+      "excess": 0.002595835082284033,
+      "se": 0.0006484403807351052,
+      "step_rms": 0.0509493383890707
      },
      "sector": {
-      "excess": -0.000576512709909124,
-      "se": 0.0002520111090494893,
+      "excess": -0.0005891207953559815,
+      "se": 0.0002509257667730228,
       "step_rms": 0.0
      }
     }
    },
    "surface": {
-    "eps": 0.002919950832268888,
-    "se": 0.00017202150890218947,
-    "energy": 0.9972324144859259,
-    "systematic": 0.005239044501449499,
-    "half_corr": 0.014052921485424173,
+    "eps": 0.0029204903494600594,
+    "se": 0.00017197951710522951,
+    "energy": 0.9972312876646406,
+    "systematic": 0.005236842042158991,
+    "half_corr": 0.014032499977676275,
+    "ref_mean": 4.506188198429469
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "TOTAL_C4",
+   "stage": "total vs R0",
+   "desc": "C4 total b1..b6 (b6 physical) vs R0",
+   "readout": "K",
+   "medium": {
+    "eps": 0.044984541589605,
+    "se": 0.003184446483260087,
+    "energy": 0.9540351171959677,
+    "systematic": 0.0510138541066251,
+    "half_corr": 0.046057199662077754,
+    "ref_mean": 0.9170061071708061,
+    "boundary": {
+     "patch": {
+      "excess": 0.00039163966682001413,
+      "se": 0.0003870130010179376,
+      "step_rms": 0.019789887994125035
+     },
+     "ring": {
+      "excess": -0.0023278913544606417,
+      "se": 0.0014453680979616284,
+      "step_rms": 0.0
+     },
+     "sector": {
+      "excess": -0.000504676557967833,
+      "se": 0.0005508474936176665,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.002512432482001289,
+    "se": 0.000284106882867755,
+    "energy": 0.9971779203683103,
+    "systematic": 0.003448086682105301,
+    "half_corr": 0.002030275380083829,
+    "ref_mean": 4.506188198429469
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "TOTAL_C4",
+   "stage": "total vs R0",
+   "desc": "C4 total b1..b6 (b6 physical) vs R0",
+   "readout": "L",
+   "medium": {
+    "eps": 0.04005530162037768,
+    "se": 0.0017451213551460682,
+    "energy": 0.957417723353041,
+    "systematic": 0.0535798389099566,
+    "half_corr": 0.3032228544173457,
+    "ref_mean": 0.9170061071708061,
+    "boundary": {
+     "patch": {
+      "excess": 0.0006993808159142635,
+      "se": 0.0002189616257321898,
+      "step_rms": 0.026445809042535712
+     },
+     "ring": {
+      "excess": 0.00017230640704967101,
+      "se": 0.00028617887096977454,
+      "step_rms": 0.013126553509953443
+     },
+     "sector": {
+      "excess": -0.0002947390232079183,
+      "se": 0.00019529354454247565,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0027704306350123747,
+    "se": 0.0001896843202850852,
+    "energy": 0.9971776947529774,
+    "systematic": 0.00461350174530128,
+    "half_corr": 0.008854063803560882,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
@@ -5166,36 +10292,36 @@
    "desc": "P total b1..b6 (b6 physical) vs R0",
    "readout": "K",
    "medium": {
-    "eps": 0.06133454232905783,
-    "se": 0.024862614327786383,
-    "energy": 0.9974541028322478,
+    "eps": 0.06510059250736044,
+    "se": 0.023668551207858206,
+    "energy": 0.9585388835581016,
     "systematic": 0.0,
-    "half_corr": -0.024706631364821156,
+    "half_corr": -0.025547517181843737,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": -0.018609210550695664,
-      "se": 0.03937093027766577,
+      "excess": -0.016594593984196063,
+      "se": 0.04088860908635548,
       "step_rms": 0.0
      },
      "ring": {
-      "excess": -0.016750641292658228,
-      "se": 0.044294648559484964,
+      "excess": -0.013504518002244482,
+      "se": 0.04361210891171288,
       "step_rms": 0.0
      },
      "sector": {
-      "excess": 0.019095129534812013,
-      "se": 0.02755833070588182,
-      "step_rms": 0.1381851277627662
+      "excess": 0.019009094476928275,
+      "se": 0.024627518709299384,
+      "step_rms": 0.13787347270932243
      }
     }
    },
    "surface": {
     "eps": 0.0,
-    "se": 0.0003208390772269945,
-    "energy": 1.000048942766237,
+    "se": 0.00032036228137059027,
+    "energy": 1.000047825271385,
     "systematic": 0.0,
-    "half_corr": -0.0032932567504665735,
+    "half_corr": -0.0033130691205396825,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
@@ -5209,36 +10335,79 @@
    "desc": "P total b1..b6 (b6 physical) vs R0",
    "readout": "L",
    "medium": {
-    "eps": 0.017872164632512257,
-    "se": 0.009887153254088893,
-    "energy": 1.0042794959639247,
-    "systematic": 0.0,
-    "half_corr": -0.008814277598139134,
+    "eps": 0.030284016303105305,
+    "se": 0.006630609673323258,
+    "energy": 0.966064298993599,
+    "systematic": 0.025179226634460053,
+    "half_corr": -0.01626376725702111,
     "ref_mean": 0.9170061071708061,
     "boundary": {
      "patch": {
-      "excess": -0.002285983307994577,
-      "se": 0.00222597725164119,
+      "excess": -0.0018679325079707131,
+      "se": 0.002296690388961375,
       "step_rms": 0.0
      },
      "ring": {
-      "excess": 0.0028365762683582344,
-      "se": 0.004006538156466241,
-      "step_rms": 0.0532595181010703
+      "excess": 0.0032628009920757472,
+      "se": 0.004001093150585184,
+      "step_rms": 0.05712093304626376
      },
      "sector": {
-      "excess": -0.0012295481690564774,
-      "se": 0.0025378190743267806,
+      "excess": -0.0010090457162904335,
+      "se": 0.0026149835182291393,
       "step_rms": 0.0
      }
     }
    },
    "surface": {
-    "eps": 0.0006627112948300915,
-    "se": 0.00047452073725509555,
-    "energy": 0.9999628394365577,
-    "systematic": 0.0024532359556057332,
-    "half_corr": 0.0036575451616291167,
+    "eps": 0.0006623708304221049,
+    "se": 0.0004743920558801781,
+    "energy": 0.9999617126152727,
+    "systematic": 0.002447095159650152,
+    "half_corr": 0.003639210980265546,
+    "ref_mean": 4.506188198429469
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  },
+  {
+   "key": "TOTAL_P",
+   "stage": "total vs R0",
+   "desc": "P total b1..b6 (b6 physical) vs R0",
+   "readout": "A",
+   "medium": {
+    "eps": 0.03334908563198132,
+    "se": 0.0038380840821141044,
+    "energy": 0.9652066803723615,
+    "systematic": 0.04027079155430895,
+    "half_corr": 0.023920557649721987,
+    "ref_mean": 0.9170061071708061,
+    "boundary": {
+     "patch": {
+      "excess": -0.0006961015798870842,
+      "se": 0.0010013103119873197,
+      "step_rms": 0.0
+     },
+     "ring": {
+      "excess": 0.0016467463417830766,
+      "se": 0.0021321370525491145,
+      "step_rms": 0.0405801224959102
+     },
+     "sector": {
+      "excess": 2.7512317234183004e-05,
+      "se": 0.0005770127046010783,
+      "step_rms": 0.005245218511576329
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0009610454868663718,
+    "se": 0.00042266846202735497,
+    "energy": 0.9999158886078886,
+    "systematic": 0.0034903678777507417,
+    "half_corr": 0.00814339361823512,
     "ref_mean": 4.506188198429469
    },
    "verdict": {
@@ -5525,6 +10694,150 @@
    "named": false
   },
   {
+   "key": "D0_SE",
+   "L_minus_K": 0.001075299568538711,
+   "se": 0.011097381629960323,
+   "named": false
+  },
+  {
+   "key": "D0_explicit",
+   "L_minus_K": -0.00849456627070852,
+   "se": 0.008147636747861769,
+   "named": false
+  },
+  {
+   "key": "D0_learned",
+   "L_minus_K": -0.016043118219289554,
+   "se": 0.008197636520283897,
+   "named": false
+  },
+  {
+   "key": "D0_q",
+   "L_minus_K": -0.01638617251644131,
+   "se": 0.026002559304692363,
+   "named": false
+  },
+  {
+   "key": "D0_single",
+   "L_minus_K": -0.002549568516572079,
+   "se": 0.011129184700485562,
+   "named": false
+  },
+  {
+   "key": "D0_sum",
+   "L_minus_K": -0.005039735546174665,
+   "se": 0.0100982888188584,
+   "named": false
+  },
+  {
+   "key": "D1_SE",
+   "L_minus_K": 0.0,
+   "se": 0.010802281836895569,
+   "named": false
+  },
+  {
+   "key": "D1_explicit",
+   "L_minus_K": -0.0027455733358796013,
+   "se": 0.016715202868780806,
+   "named": false
+  },
+  {
+   "key": "D1_learned",
+   "L_minus_K": -0.018939229772571963,
+   "se": 0.015249794986443247,
+   "named": false
+  },
+  {
+   "key": "D1_q",
+   "L_minus_K": 0.009145564889264962,
+   "se": 0.018238902247549673,
+   "named": false
+  },
+  {
+   "key": "D1_single",
+   "L_minus_K": 0.0,
+   "se": 0.011031294151949141,
+   "named": false
+  },
+  {
+   "key": "D1_sum",
+   "L_minus_K": 0.005928544449831805,
+   "se": 0.006675334741928574,
+   "named": false
+  },
+  {
+   "key": "D3_SE",
+   "L_minus_K": 0.014895594679276737,
+   "se": 0.012951467845907423,
+   "named": false
+  },
+  {
+   "key": "D3_explicit",
+   "L_minus_K": -0.0038038121522264816,
+   "se": 0.016885643623186623,
+   "named": false
+  },
+  {
+   "key": "D3_learned",
+   "L_minus_K": -0.018313553749349353,
+   "se": 0.010502880653536183,
+   "named": false
+  },
+  {
+   "key": "D3_q",
+   "L_minus_K": -0.008039133290601852,
+   "se": 0.011019785273615355,
+   "named": false
+  },
+  {
+   "key": "D3_single",
+   "L_minus_K": 0.0007488177501393349,
+   "se": 0.013637984526668518,
+   "named": false
+  },
+  {
+   "key": "D3_sum",
+   "L_minus_K": 0.0011815176454474663,
+   "se": 0.004732964233974661,
+   "named": false
+  },
+  {
+   "key": "D4_SE",
+   "L_minus_K": 0.006174712388806134,
+   "se": 0.010632544329420622,
+   "named": false
+  },
+  {
+   "key": "D4_explicit",
+   "L_minus_K": -0.014068049572919742,
+   "se": 0.018424461437416523,
+   "named": false
+  },
+  {
+   "key": "D4_learned",
+   "L_minus_K": -0.02006185771120891,
+   "se": 0.018275403455457345,
+   "named": false
+  },
+  {
+   "key": "D4_q",
+   "L_minus_K": -0.0057056369142299175,
+   "se": 0.01924772240000411,
+   "named": false
+  },
+  {
+   "key": "D4_single",
+   "L_minus_K": -0.02533523744771099,
+   "se": 0.022035333240052205,
+   "named": false
+  },
+  {
+   "key": "D4_sum",
+   "L_minus_K": -0.0039905327598456705,
+   "se": 0.010701256333986463,
+   "named": false
+  },
+  {
    "key": "ENC",
    "L_minus_K": -0.05234991028342928,
    "se": 0.0468031617019196,
@@ -5729,33 +11042,45 @@
    "named": false
   },
   {
+   "key": "REPR",
+   "L_minus_K": -0.01499530669607212,
+   "se": 0.011503666364009377,
+   "named": false
+  },
+  {
    "key": "TOTAL_C0",
-   "L_minus_K": -5.484970979699466e-06,
-   "se": 0.0089713165325664,
+   "L_minus_K": -0.00031159799861092685,
+   "se": 0.008593724835192515,
    "named": false
   },
   {
    "key": "TOTAL_C1",
-   "L_minus_K": 0.00043302266090278554,
-   "se": 0.002358080184242986,
+   "L_minus_K": -0.0015240906599472692,
+   "se": 0.002501220637016747,
    "named": false
   },
   {
    "key": "TOTAL_C2",
-   "L_minus_K": 0.01697281927630251,
-   "se": 0.006324636232449058,
+   "L_minus_K": 0.005219914695182876,
+   "se": 0.006462613513223039,
    "named": false
   },
   {
    "key": "TOTAL_C3",
-   "L_minus_K": 0.0018810478451354307,
-   "se": 0.003947754048995999,
+   "L_minus_K": 0.0001935743105668658,
+   "se": 0.0038926513324330104,
+   "named": false
+  },
+  {
+   "key": "TOTAL_C4",
+   "L_minus_K": -0.004929239969227318,
+   "se": 0.0036312735987438878,
    "named": false
   },
   {
    "key": "TOTAL_P",
-   "L_minus_K": -0.04346237769654557,
-   "se": 0.026756408404008364,
+   "L_minus_K": -0.03481657620425514,
+   "se": 0.02457977422432871,
    "named": false
   },
   {
@@ -5876,6 +11201,36 @@
    "key": "arm3_single",
    "L_minus_K": -0.02734982705834596,
    "se": 0.04695634695801883,
+   "named": false
+  },
+  {
+   "key": "arm4_SE",
+   "L_minus_K": -0.007480125721820198,
+   "se": 0.00799398049430847,
+   "named": false
+  },
+  {
+   "key": "arm4_explicit",
+   "L_minus_K": -0.06797059789702582,
+   "se": 0.04448158507006447,
+   "named": false
+  },
+  {
+   "key": "arm4_learned",
+   "L_minus_K": -0.03911104835198185,
+   "se": 0.03730531001772263,
+   "named": false
+  },
+  {
+   "key": "arm4_q",
+   "L_minus_K": -0.10052921181203933,
+   "se": 0.059639765803472695,
+   "named": false
+  },
+  {
+   "key": "arm4_single",
+   "L_minus_K": -0.021913853422511065,
+   "se": 0.04914564247758284,
    "named": false
   }
  ],

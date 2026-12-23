@@ -11,10 +11,31 @@
    },
    {
     "arm": "C1",
+    "readout": "A",
+    "b6": false,
+    "rms_medium": 0.056253451439511465,
+    "energy_medium": 0.9597341562200816
+   },
+   {
+    "arm": "C0",
+    "readout": "A",
+    "b6": false,
+    "rms_medium": 0.1436520882305874,
+    "energy_medium": 0.9892851832709016
+   },
+   {
+    "arm": "C1",
     "readout": "K",
     "b6": false,
     "rms_medium": 0.06581078036044322,
     "energy_medium": 0.9568382900526582
+   },
+   {
+    "arm": "C4",
+    "readout": "K",
+    "b6": false,
+    "rms_medium": 0.08759947447756375,
+    "energy_medium": 0.9540351171959677
    },
    {
     "arm": "C3",
@@ -31,11 +52,32 @@
     "energy_medium": 0.9597701189647689
    },
    {
+    "arm": "C4",
+    "readout": "L",
+    "b6": false,
+    "rms_medium": 0.0639232949726684,
+    "energy_medium": 0.957417723353041
+   },
+   {
     "arm": "C3",
     "readout": "L",
     "b6": false,
     "rms_medium": 0.09515066822381686,
     "energy_medium": 0.9661013197496601
+   },
+   {
+    "arm": "C2",
+    "readout": "L",
+    "b6": false,
+    "rms_medium": 0.06882391490544748,
+    "energy_medium": 0.9614447889513318
+   },
+   {
+    "arm": "C2",
+    "readout": "K",
+    "b6": false,
+    "rms_medium": 0.14858304844341597,
+    "energy_medium": 0.9581169808277783
    }
   ]
  },
@@ -51,10 +93,31 @@
    },
    {
     "arm": "C1",
+    "readout": "A",
+    "b6": true,
+    "rms_medium": 0.03465637363780666,
+    "energy_medium": 0.9979423397831367
+   },
+   {
+    "arm": "C0",
+    "readout": "A",
+    "b6": true,
+    "rms_medium": 0.14117041425514976,
+    "energy_medium": 1.027493366833957
+   },
+   {
+    "arm": "C1",
     "readout": "K",
     "b6": true,
     "rms_medium": 0.058463498912128944,
     "energy_medium": 0.9957535093268045
+   },
+   {
+    "arm": "C4",
+    "readout": "K",
+    "b6": true,
+    "rms_medium": 0.07995057063509461,
+    "energy_medium": 0.9929503364701139
    },
    {
     "arm": "C3",
@@ -71,11 +134,32 @@
     "energy_medium": 0.9979853159350943
    },
    {
+    "arm": "C4",
+    "readout": "L",
+    "b6": true,
+    "rms_medium": 0.04506640485589451,
+    "energy_medium": 0.9956329203233665
+   },
+   {
     "arm": "C3",
     "readout": "L",
     "b6": true,
     "rms_medium": 0.08300651462710418,
     "energy_medium": 1.0043165167199857
+   },
+   {
+    "arm": "C2",
+    "readout": "L",
+    "b6": true,
+    "rms_medium": 0.05309054290158015,
+    "energy_medium": 0.9996599859216576
+   },
+   {
+    "arm": "C2",
+    "readout": "K",
+    "b6": true,
+    "rms_medium": 0.14515078411005877,
+    "energy_medium": 0.9970322001019245
    }
   ]
  }

@@ -50,10 +50,17 @@ def main(run, out, view="sss:0"):
     ref = (R0[0].sum(0) + R0[1].sum(0)) / 2
     med = Z[0]["roi|medium"] & Z[1]["roi|medium"]
     rows = [("C0", "L", "production (WL139 medium, lumped readout)"),
+            ("C1", "A2", "fix A medium + assembled readout incl. normal pole (A2)"),
+            ("C1", "A", "fix A medium + assembled readout (fix D)"),
+            ("C0", "A", "production medium + assembled readout"),
             ("C1", "K", "fix A: v2 atom medium + consistent readout"),
+            ("C4", "K", "fix C: fix A + consistent entry density"),
             ("C3", "K", "fix B: M0 totals + continuous exit + consistent readout"),
             ("C1", "L", "fix A medium only (lumped readout)"),
-            ("C3", "L", "fix B medium only (lumped readout)")]
+            ("C4", "L", "fix C medium (lumped readout)"),
+            ("C3", "L", "fix B medium only (lumped readout)"),
+            ("C2", "L", "physical medium walks (diagnostic), lumped readout"),
+            ("C2", "K", "physical medium walks (diagnostic), consistent readout")]
     rows = [r for r in rows if all(f"{r[0]}|learned|{r[1]}|x1" in Z[h] for h in range(2))]
     expo = 1.0 / np.percentile(lum(ref), 99.5)
     ys, xs = np.nonzero(med)
@@ -61,7 +68,7 @@ def main(run, out, view="sss:0"):
     rmean = float(lum(ref)[med].mean())
     S = 0.25
     written = []
-    for b6 in (False, True):
+    for b6 in ((False, True) if "P|b6|L|x1" in Z[0] else (False,)):
         fig, ax = plt.subplots(len(rows) + 1, 4, figsize=(17, 4.2 * (len(rows) + 1)))
         ax[0, 0].imshow(srgb(np.clip(ref * expo, 0, 1))); ax[0, 0].set_title("R0 (path traced, D = 6, all orders)", fontsize=9)
         ax[0, 1].imshow(srgb(np.clip(ref[y0:y1, x0:x1] * expo, 0, 1))); ax[0, 1].set_title("R0, sphere crop", fontsize=9)

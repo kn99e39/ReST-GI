@@ -1,0 +1,4480 @@
+{
+ "rows": [
+  {
+   "key": "arm0_q",
+   "stage": "chain C0 WL139 medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_q",
+   "stage": "chain C0 WL139 medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_q",
+   "stage": "chain C0 WL139 medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_q",
+   "stage": "chain C0 WL139 medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_single",
+   "stage": "chain C0 WL139 medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_single",
+   "stage": "chain C0 WL139 medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_single",
+   "stage": "chain C0 WL139 medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_single",
+   "stage": "chain C0 WL139 medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_explicit",
+   "stage": "chain C0 WL139 medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_explicit",
+   "stage": "chain C0 WL139 medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_explicit",
+   "stage": "chain C0 WL139 medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_explicit",
+   "stage": "chain C0 WL139 medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_learned",
+   "stage": "chain C0 WL139 medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_learned",
+   "stage": "chain C0 WL139 medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_learned",
+   "stage": "chain C0 WL139 medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_learned",
+   "stage": "chain C0 WL139 medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_SE",
+   "stage": "chain C0 WL139 medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_SE",
+   "stage": "chain C0 WL139 medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_SE",
+   "stage": "chain C0 WL139 medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm0_SE",
+   "stage": "chain C0 WL139 medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_q",
+   "stage": "chain C1 v2 kernel",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_q",
+   "stage": "chain C1 v2 kernel",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_q",
+   "stage": "chain C1 v2 kernel",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_q",
+   "stage": "chain C1 v2 kernel",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_single",
+   "stage": "chain C1 v2 kernel",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_single",
+   "stage": "chain C1 v2 kernel",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_single",
+   "stage": "chain C1 v2 kernel",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_single",
+   "stage": "chain C1 v2 kernel",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_explicit",
+   "stage": "chain C1 v2 kernel",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_explicit",
+   "stage": "chain C1 v2 kernel",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_explicit",
+   "stage": "chain C1 v2 kernel",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_explicit",
+   "stage": "chain C1 v2 kernel",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_learned",
+   "stage": "chain C1 v2 kernel",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_learned",
+   "stage": "chain C1 v2 kernel",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_learned",
+   "stage": "chain C1 v2 kernel",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_learned",
+   "stage": "chain C1 v2 kernel",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_SE",
+   "stage": "chain C1 v2 kernel",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_SE",
+   "stage": "chain C1 v2 kernel",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_SE",
+   "stage": "chain C1 v2 kernel",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm1_SE",
+   "stage": "chain C1 v2 kernel",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_q",
+   "stage": "chain C2 physical medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_q",
+   "stage": "chain C2 physical medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_q",
+   "stage": "chain C2 physical medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_q",
+   "stage": "chain C2 physical medium",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_single",
+   "stage": "chain C2 physical medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_single",
+   "stage": "chain C2 physical medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_single",
+   "stage": "chain C2 physical medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_single",
+   "stage": "chain C2 physical medium",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_explicit",
+   "stage": "chain C2 physical medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_explicit",
+   "stage": "chain C2 physical medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_explicit",
+   "stage": "chain C2 physical medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_explicit",
+   "stage": "chain C2 physical medium",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_learned",
+   "stage": "chain C2 physical medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_learned",
+   "stage": "chain C2 physical medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_learned",
+   "stage": "chain C2 physical medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_learned",
+   "stage": "chain C2 physical medium",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_SE",
+   "stage": "chain C2 physical medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_SE",
+   "stage": "chain C2 physical medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_SE",
+   "stage": "chain C2 physical medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm2_SE",
+   "stage": "chain C2 physical medium",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_q",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_q",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_q",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_q",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_single",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_single",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_single",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_single",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_explicit",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_explicit",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_explicit",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_explicit",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_learned",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_learned",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_learned",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_learned",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_SE",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_SE",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_SE",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm3_SE",
+   "stage": "chain C3 fix B: M0 + continuous exit reconstruction",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_q",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_q",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_q",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_q",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "q = R(s): order-1 outgoing (LOW, n = 1)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_single",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_single",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_single",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_single",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "Single flight = R(C q) (n = 2)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_explicit",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_explicit",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_explicit",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_explicit",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "explicit = R(C single) (b3)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_learned",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_learned",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_learned",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_learned",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "learned = R(C R(E)) (b4 + b5)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_SE",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_SE",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_SE",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "arm4_SE",
+   "stage": "chain C4 fix C: v2 medium + consistent entry density",
+   "desc": "R(E) against R2(e3 + e4)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m0",
+   "stage": "local response k=1",
+   "desc": "R_0(e1) vs b1: surface operators + C0 WL139 medium",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m0",
+   "stage": "local response k=1",
+   "desc": "R_0(e1) vs b1: surface operators + C0 WL139 medium",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m0",
+   "stage": "local response k=1",
+   "desc": "R_0(e1) vs b1: surface operators + C0 WL139 medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m0",
+   "stage": "local response k=1",
+   "desc": "R_0(e1) vs b1: surface operators + C0 WL139 medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m0",
+   "stage": "local response k=2",
+   "desc": "R_0(e2) vs b2: surface operators + C0 WL139 medium",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m0",
+   "stage": "local response k=2",
+   "desc": "R_0(e2) vs b2: surface operators + C0 WL139 medium",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m0",
+   "stage": "local response k=2",
+   "desc": "R_0(e2) vs b2: surface operators + C0 WL139 medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m0",
+   "stage": "local response k=2",
+   "desc": "R_0(e2) vs b2: surface operators + C0 WL139 medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m0",
+   "stage": "local response k=3",
+   "desc": "R_0(e3) vs b3: surface operators + C0 WL139 medium",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m0",
+   "stage": "local response k=3",
+   "desc": "R_0(e3) vs b3: surface operators + C0 WL139 medium",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m0",
+   "stage": "local response k=3",
+   "desc": "R_0(e3) vs b3: surface operators + C0 WL139 medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m0",
+   "stage": "local response k=3",
+   "desc": "R_0(e3) vs b3: surface operators + C0 WL139 medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m1",
+   "stage": "local response k=1",
+   "desc": "R_1(e1) vs b1: surface operators + C1 v2 kernel",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m1",
+   "stage": "local response k=1",
+   "desc": "R_1(e1) vs b1: surface operators + C1 v2 kernel",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m1",
+   "stage": "local response k=1",
+   "desc": "R_1(e1) vs b1: surface operators + C1 v2 kernel",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m1",
+   "stage": "local response k=1",
+   "desc": "R_1(e1) vs b1: surface operators + C1 v2 kernel",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m1",
+   "stage": "local response k=2",
+   "desc": "R_1(e2) vs b2: surface operators + C1 v2 kernel",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m1",
+   "stage": "local response k=2",
+   "desc": "R_1(e2) vs b2: surface operators + C1 v2 kernel",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m1",
+   "stage": "local response k=2",
+   "desc": "R_1(e2) vs b2: surface operators + C1 v2 kernel",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m1",
+   "stage": "local response k=2",
+   "desc": "R_1(e2) vs b2: surface operators + C1 v2 kernel",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m1",
+   "stage": "local response k=3",
+   "desc": "R_1(e3) vs b3: surface operators + C1 v2 kernel",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m1",
+   "stage": "local response k=3",
+   "desc": "R_1(e3) vs b3: surface operators + C1 v2 kernel",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m1",
+   "stage": "local response k=3",
+   "desc": "R_1(e3) vs b3: surface operators + C1 v2 kernel",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m1",
+   "stage": "local response k=3",
+   "desc": "R_1(e3) vs b3: surface operators + C1 v2 kernel",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m2",
+   "stage": "local response k=1",
+   "desc": "R_2(e1) vs b1: surface operators + C2 physical medium",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m2",
+   "stage": "local response k=1",
+   "desc": "R_2(e1) vs b1: surface operators + C2 physical medium",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m2",
+   "stage": "local response k=1",
+   "desc": "R_2(e1) vs b1: surface operators + C2 physical medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m2",
+   "stage": "local response k=1",
+   "desc": "R_2(e1) vs b1: surface operators + C2 physical medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m2",
+   "stage": "local response k=2",
+   "desc": "R_2(e2) vs b2: surface operators + C2 physical medium",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m2",
+   "stage": "local response k=2",
+   "desc": "R_2(e2) vs b2: surface operators + C2 physical medium",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m2",
+   "stage": "local response k=2",
+   "desc": "R_2(e2) vs b2: surface operators + C2 physical medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m2",
+   "stage": "local response k=2",
+   "desc": "R_2(e2) vs b2: surface operators + C2 physical medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m2",
+   "stage": "local response k=3",
+   "desc": "R_2(e3) vs b3: surface operators + C2 physical medium",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m2",
+   "stage": "local response k=3",
+   "desc": "R_2(e3) vs b3: surface operators + C2 physical medium",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m2",
+   "stage": "local response k=3",
+   "desc": "R_2(e3) vs b3: surface operators + C2 physical medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m2",
+   "stage": "local response k=3",
+   "desc": "R_2(e3) vs b3: surface operators + C2 physical medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m3",
+   "stage": "local response k=1",
+   "desc": "R_3(e1) vs b1: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m3",
+   "stage": "local response k=1",
+   "desc": "R_3(e1) vs b1: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m3",
+   "stage": "local response k=1",
+   "desc": "R_3(e1) vs b1: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R1m3",
+   "stage": "local response k=1",
+   "desc": "R_3(e1) vs b1: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m3",
+   "stage": "local response k=2",
+   "desc": "R_3(e2) vs b2: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m3",
+   "stage": "local response k=2",
+   "desc": "R_3(e2) vs b2: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m3",
+   "stage": "local response k=2",
+   "desc": "R_3(e2) vs b2: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R2m3",
+   "stage": "local response k=2",
+   "desc": "R_3(e2) vs b2: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m3",
+   "stage": "local response k=3",
+   "desc": "R_3(e3) vs b3: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m3",
+   "stage": "local response k=3",
+   "desc": "R_3(e3) vs b3: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m3",
+   "stage": "local response k=3",
+   "desc": "R_3(e3) vs b3: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "R3m3",
+   "stage": "local response k=3",
+   "desc": "R_3(e3) vs b3: surface operators + C3 fix B: M0 + continuous exit reconstruction",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C1t",
+   "stage": "local coupling",
+   "desc": "R2(C b1) vs R2(e2): coupling order 1 -> 2",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C1t",
+   "stage": "local coupling",
+   "desc": "R2(C b1) vs R2(e2): coupling order 1 -> 2",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C1t",
+   "stage": "local coupling",
+   "desc": "R2(C b1) vs R2(e2): coupling order 1 -> 2",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C1t",
+   "stage": "local coupling",
+   "desc": "R2(C b1) vs R2(e2): coupling order 1 -> 2",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C2t",
+   "stage": "local coupling",
+   "desc": "R2(C b2) vs R2(e3): coupling order 2 -> 3",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C2t",
+   "stage": "local coupling",
+   "desc": "R2(C b2) vs R2(e3): coupling order 2 -> 3",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C2t",
+   "stage": "local coupling",
+   "desc": "R2(C b2) vs R2(e3): coupling order 2 -> 3",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "C2t",
+   "stage": "local coupling",
+   "desc": "R2(C b2) vs R2(e3): coupling order 2 -> 3",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_actual",
+   "stage": "generator",
+   "desc": "R2(E_actual) vs R2(e3 + e4): generator output E",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_actual",
+   "stage": "generator",
+   "desc": "R2(E_actual) vs R2(e3 + e4): generator output E",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_actual",
+   "stage": "generator",
+   "desc": "R2(E_actual) vs R2(e3 + e4): generator output E",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_actual",
+   "stage": "generator",
+   "desc": "R2(E_actual) vs R2(e3 + e4): generator output E",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_P",
+   "stage": "generator",
+   "desc": "R2(E_P) vs R2(e3 + e4): floor F_P: common Global latent g free",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_P",
+   "stage": "generator",
+   "desc": "R2(E_P) vs R2(e3 + e4): floor F_P: common Global latent g free",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_P",
+   "stage": "generator",
+   "desc": "R2(E_P) vs R2(e3 + e4): floor F_P: common Global latent g free",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_P",
+   "stage": "generator",
+   "desc": "R2(E_P) vs R2(e3 + e4): floor F_P: common Global latent g free",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_a",
+   "stage": "generator",
+   "desc": "R2(E_a) vs R2(e3 + e4): floor F_a: receiver latent z_p free",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_a",
+   "stage": "generator",
+   "desc": "R2(E_a) vs R2(e3 + e4): floor F_a: receiver latent z_p free",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_a",
+   "stage": "generator",
+   "desc": "R2(E_a) vs R2(e3 + e4): floor F_a: receiver latent z_p free",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_a",
+   "stage": "generator",
+   "desc": "R2(E_a) vs R2(e3 + e4): floor F_a: receiver latent z_p free",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_B",
+   "stage": "generator",
+   "desc": "R2(E_B) vs R2(e3 + e4): floor F_B: node-mode coefficients free",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_B",
+   "stage": "generator",
+   "desc": "R2(E_B) vs R2(e3 + e4): floor F_B: node-mode coefficients free",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_B",
+   "stage": "generator",
+   "desc": "R2(E_B) vs R2(e3 + e4): floor F_B: node-mode coefficients free",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "G_B",
+   "stage": "generator",
+   "desc": "R2(E_B) vs R2(e3 + e4): floor F_B: node-mode coefficients free",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "ENC",
+   "stage": "source encoding",
+   "desc": "R2(s from its 5 bin moments) vs R2(s)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "ENC",
+   "stage": "source encoding",
+   "desc": "R2(s from its 5 bin moments) vs R2(s)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "ENC",
+   "stage": "source encoding",
+   "desc": "R2(s from its 5 bin moments) vs R2(s)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "ENC",
+   "stage": "source encoding",
+   "desc": "R2(s from its 5 bin moments) vs R2(s)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b12",
+   "stage": "path class",
+   "desc": "surface-only b1 + b2: canonical (no medium) vs physical",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b12",
+   "stage": "path class",
+   "desc": "surface-only b1 + b2: canonical (no medium) vs physical",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b12",
+   "stage": "path class",
+   "desc": "surface-only b1 + b2: canonical (no medium) vs physical",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b12",
+   "stage": "path class",
+   "desc": "surface-only b1 + b2: canonical (no medium) vs physical",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b3",
+   "stage": "path class",
+   "desc": "surface-only b3: canonical (no medium) vs physical",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b3",
+   "stage": "path class",
+   "desc": "surface-only b3: canonical (no medium) vs physical",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b3",
+   "stage": "path class",
+   "desc": "surface-only b3: canonical (no medium) vs physical",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "PATH_b3",
+   "stage": "path class",
+   "desc": "surface-only b3: canonical (no medium) vs physical",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 q vs C2 q",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 q vs C2 q",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 q vs C2 q",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 q vs C2 q",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 single vs C2 single",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 single vs C2 single",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 single vs C2 single",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 single vs C2 single",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 explicit vs C2 explicit",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 explicit vs C2 explicit",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 explicit vs C2 explicit",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 explicit vs C2 explicit",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 SE vs C2 SE",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 SE vs C2 SE",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 SE vs C2 SE",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 SE vs C2 SE",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 learned vs C2 learned",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 learned vs C2 learned",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 learned vs C2 learned",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 learned vs C2 learned",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 q vs C2 q",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 q vs C2 q",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 q vs C2 q",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 q vs C2 q",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 single vs C2 single",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 single vs C2 single",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 single vs C2 single",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 single vs C2 single",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 explicit vs C2 explicit",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 explicit vs C2 explicit",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 explicit vs C2 explicit",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 explicit vs C2 explicit",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 SE vs C2 SE",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 SE vs C2 SE",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 SE vs C2 SE",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 SE vs C2 SE",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 learned vs C2 learned",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 learned vs C2 learned",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 learned vs C2 learned",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 learned vs C2 learned",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 q vs C2 q",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 q vs C2 q",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 q vs C2 q",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 q vs C2 q",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 single vs C2 single",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 single vs C2 single",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 single vs C2 single",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 single vs C2 single",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 explicit vs C2 explicit",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 explicit vs C2 explicit",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 explicit vs C2 explicit",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 explicit vs C2 explicit",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 SE vs C2 SE",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 SE vs C2 SE",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 SE vs C2 SE",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 SE vs C2 SE",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 learned vs C2 learned",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 learned vs C2 learned",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 learned vs C2 learned",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 learned vs C2 learned",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 q vs C2 q",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 q vs C2 q",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 q vs C2 q",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_q",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 q vs C2 q",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 single vs C2 single",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 single vs C2 single",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 single vs C2 single",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_single",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 single vs C2 single",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 explicit vs C2 explicit",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 explicit vs C2 explicit",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 explicit vs C2 explicit",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_explicit",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 explicit vs C2 explicit",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 SE vs C2 SE",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 SE vs C2 SE",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 SE vs C2 SE",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_SE",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 SE vs C2 SE",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 learned vs C2 learned",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 learned vs C2 learned",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 learned vs C2 learned",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_learned",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 learned vs C2 learned",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D0_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C0 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D1_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C1 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D3_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C3 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "D4_sum",
+   "stage": "chain vs physical-medium chain",
+   "desc": "C4 b1..b5 sum vs C2 b1..b5 sum",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "REPR",
+   "stage": "representation + readout",
+   "desc": "smooth analytic field on the lattice vs the analytic field",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "REPR",
+   "stage": "representation + readout",
+   "desc": "smooth analytic field on the lattice vs the analytic field",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "REPR",
+   "stage": "representation + readout",
+   "desc": "smooth analytic field on the lattice vs the analytic field",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "REPR",
+   "stage": "representation + readout",
+   "desc": "smooth analytic field on the lattice vs the analytic field",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0",
+   "stage": "medium split",
+   "desc": "M0 (scattered + ballistic) vs physical M2",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0",
+   "stage": "medium split",
+   "desc": "M0 (scattered + ballistic) vs physical M2",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0",
+   "stage": "medium split",
+   "desc": "M0 (scattered + ballistic) vs physical M2",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0",
+   "stage": "medium split",
+   "desc": "M0 (scattered + ballistic) vs physical M2",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1",
+   "stage": "medium split",
+   "desc": "M1 (scattered + ballistic) vs physical M2",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1",
+   "stage": "medium split",
+   "desc": "M1 (scattered + ballistic) vs physical M2",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1",
+   "stage": "medium split",
+   "desc": "M1 (scattered + ballistic) vs physical M2",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1",
+   "stage": "medium split",
+   "desc": "M1 (scattered + ballistic) vs physical M2",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0s",
+   "stage": "medium split",
+   "desc": "M0 scattered term vs physical scattered",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0s",
+   "stage": "medium split",
+   "desc": "M0 scattered term vs physical scattered",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0s",
+   "stage": "medium split",
+   "desc": "M0 scattered term vs physical scattered",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0s",
+   "stage": "medium split",
+   "desc": "M0 scattered term vs physical scattered",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1s",
+   "stage": "medium split",
+   "desc": "M1 scattered term vs physical scattered",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1s",
+   "stage": "medium split",
+   "desc": "M1 scattered term vs physical scattered",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1s",
+   "stage": "medium split",
+   "desc": "M1 scattered term vs physical scattered",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M1s",
+   "stage": "medium split",
+   "desc": "M1 scattered term vs physical scattered",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M3s",
+   "stage": "medium split",
+   "desc": "fix B scattered term (M0 totals, continuous exit) vs physical scattered",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M3s",
+   "stage": "medium split",
+   "desc": "fix B scattered term (M0 totals, continuous exit) vs physical scattered",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M3s",
+   "stage": "medium split",
+   "desc": "fix B scattered term (M0 totals, continuous exit) vs physical scattered",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M3s",
+   "stage": "medium split",
+   "desc": "fix B scattered term (M0 totals, continuous exit) vs physical scattered",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0b",
+   "stage": "medium split",
+   "desc": "M0 sampled ballistic vs M1 sampled ballistic",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0b",
+   "stage": "medium split",
+   "desc": "M0 sampled ballistic vs M1 sampled ballistic",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0b",
+   "stage": "medium split",
+   "desc": "M0 sampled ballistic vs M1 sampled ballistic",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_M0b",
+   "stage": "medium split",
+   "desc": "M0 sampled ballistic vs M1 sampled ballistic",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0J2",
+   "stage": "medium split",
+   "desc": "M0 address totals x physical joint shape",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0J2",
+   "stage": "medium split",
+   "desc": "M0 address totals x physical joint shape",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0J2",
+   "stage": "medium split",
+   "desc": "M0 address totals x physical joint shape",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0J2",
+   "stage": "medium split",
+   "desc": "M0 address totals x physical joint shape",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2J0",
+   "stage": "medium split",
+   "desc": "physical totals x M0 joint shape",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2J0",
+   "stage": "medium split",
+   "desc": "physical totals x M0 joint shape",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2J0",
+   "stage": "medium split",
+   "desc": "physical totals x M0 joint shape",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2J0",
+   "stage": "medium split",
+   "desc": "physical totals x M0 joint shape",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A2",
+   "stage": "medium split",
+   "desc": "physical totals x physical marginals (product control)",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A2",
+   "stage": "medium split",
+   "desc": "physical totals x physical marginals (product control)",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A2",
+   "stage": "medium split",
+   "desc": "physical totals x physical marginals (product control)",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A2",
+   "stage": "medium split",
+   "desc": "physical totals x physical marginals (product control)",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A0",
+   "stage": "medium split",
+   "desc": "physical totals, spatial; M0 angular marginal",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A0",
+   "stage": "medium split",
+   "desc": "physical totals, spatial; M0 angular marginal",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A0",
+   "stage": "medium split",
+   "desc": "physical totals, spatial; M0 angular marginal",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S2A0",
+   "stage": "medium split",
+   "desc": "physical totals, spatial; M0 angular marginal",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S0A2",
+   "stage": "medium split",
+   "desc": "physical totals, angular; M0 spatial marginal",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S0A2",
+   "stage": "medium split",
+   "desc": "physical totals, angular; M0 spatial marginal",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S0A2",
+   "stage": "medium split",
+   "desc": "physical totals, angular; M0 spatial marginal",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T2S0A2",
+   "stage": "medium split",
+   "desc": "physical totals, angular; M0 spatial marginal",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0S2A2",
+   "stage": "medium split",
+   "desc": "M0 totals x physical marginals",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0S2A2",
+   "stage": "medium split",
+   "desc": "M0 totals x physical marginals",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0S2A2",
+   "stage": "medium split",
+   "desc": "M0 totals x physical marginals",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MS_T0S2A2",
+   "stage": "medium split",
+   "desc": "M0 totals x physical marginals",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH0",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C0 WL139 medium",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH0",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C0 WL139 medium",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH0",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C0 WL139 medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH0",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C0 WL139 medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH1",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C1 v2 kernel",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH1",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C1 v2 kernel",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH1",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C1 v2 kernel",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH1",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C1 v2 kernel",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH2",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C2 physical medium",
+   "readout": "K",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH2",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C2 physical medium",
+   "readout": "L",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH2",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C2 physical medium",
+   "readout": "A",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "MEDPATH2",
+   "stage": "path class",
+   "desc": "medium-involved b1 + b2 (total minus surface-only), chain C2 physical medium",
+   "readout": "A2",
+   "medium": null,
+   "surface": null,
+   "verdict": {
+    "error": null,
+    "artifact": null
+   }
+  },
+  {
+   "key": "TOTAL_C0",
+   "stage": "total vs R0",
+   "desc": "C0 total b1..b6 (b6 physical) vs R0",
+   "readout": "K",
+   "medium": {
+    "eps": 0.10581828920109894,
+    "se": 0.006067079802033402,
+    "energy": 0.987199027001669,
+    "systematic": 0.19653298580313636,
+    "half_corr": 0.9211470219749451,
+    "ref_mean": 0.9170264906283132,
+    "boundary": {
+     "patch": {
+      "excess": 0.02697723278715795,
+      "se": 0.007764357890065489,
+      "step_rms": 0.16424747421850344
+     },
+     "ring": {
+      "excess": 0.0161049642133776,
+      "se": 0.004886949787636697,
+      "step_rms": 0.1269053356379376
+     },
+     "sector": {
+      "excess": -0.004886515789886154,
+      "se": 0.0017385612258644376,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0030148990748235355,
+    "se": 0.00018321192615588564,
+    "energy": 0.9974818690947339,
+    "systematic": 0.0027020779122971976,
+    "half_corr": 0.0006055251739059072,
+    "ref_mean": 4.596333199408236
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "TOTAL_C0",
+   "stage": "total vs R0",
+   "desc": "C0 total b1..b6 (b6 physical) vs R0",
+   "readout": "L",
+   "medium": {
+    "eps": 0.10640721165380118,
+    "se": 0.006054816374086153,
+    "energy": 0.9877109601480836,
+    "systematic": 0.196649191987287,
+    "half_corr": 0.9704264268522054,
+    "ref_mean": 0.9170264906283132,
+    "boundary": {
+     "patch": {
+      "excess": 0.026620637674198453,
+      "se": 0.007540154225782198,
+      "step_rms": 0.16315832088556947
+     },
+     "ring": {
+      "excess": 0.014923102648107924,
+      "se": 0.004725846957111412,
+      "step_rms": 0.12216015163754473
+     },
+     "sector": {
+      "excess": -0.004769106176941549,
+      "se": 0.001633032452181272,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.003159126409445445,
+    "se": 0.00018040519202802927,
+    "energy": 0.9973538167608383,
+    "systematic": 0.003699464672338528,
+    "half_corr": 0.00474433685388921,
+    "ref_mean": 4.596333199408236
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "TOTAL_C0",
+   "stage": "total vs R0",
+   "desc": "C0 total b1..b6 (b6 physical) vs R0",
+   "readout": "A",
+   "medium": {
+    "eps": 0.08720538543192005,
+    "se": 0.004094374302259823,
+    "energy": 0.9896308364813666,
+    "systematic": 0.13998281441896301,
+    "half_corr": 0.9604831096218411,
+    "ref_mean": 0.9170264906283132,
+    "boundary": {
+     "patch": {
+      "excess": 8.575985061616887e-05,
+      "se": 0.0002393690516866394,
+      "step_rms": 0.00926066145673023
+     },
+     "ring": {
+      "excess": 0.006659421448896743,
+      "se": 0.0024601110267149853,
+      "step_rms": 0.08160527831517238
+     },
+     "sector": {
+      "excess": -0.0014621596456809475,
+      "se": 0.0006744388008610779,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0032191882192068168,
+    "se": 0.00017802439428592811,
+    "energy": 0.9973324245626715,
+    "systematic": 0.00404971240690061,
+    "half_corr": 0.006703051258752573,
+    "ref_mean": 4.596333199408236
+   },
+   "verdict": {
+    "error": true,
+    "artifact": true
+   }
+  },
+  {
+   "key": "TOTAL_C1",
+   "stage": "total vs R0",
+   "desc": "C1 total b1..b6 (b6 physical) vs R0",
+   "readout": "K",
+   "medium": {
+    "eps": 0.04476811919550942,
+    "se": 0.0019826165465534973,
+    "energy": 0.9545405582041754,
+    "systematic": 0.061970859336024066,
+    "half_corr": 0.44573559972611726,
+    "ref_mean": 0.9170264906283132,
+    "boundary": {
+     "patch": {
+      "excess": 0.0005093845126699657,
+      "se": 0.00016457406172061417,
+      "step_rms": 0.022569548348825363
+     },
+     "ring": {
+      "excess": 0.0004276153442843436,
+      "se": 0.00034654500943799343,
+      "step_rms": 0.020678862257975984
+     },
+     "sector": {
+      "excess": 0.00019944663343333098,
+      "se": 0.00025279112536426437,
+      "step_rms": 0.014122557609488835
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.002799487252386671,
+    "se": 0.0001988982432492426,
+    "energy": 0.9974471067568438,
+    "systematic": 0.0022288984491384855,
+    "half_corr": -0.0009688574706473926,
+    "ref_mean": 4.596333199408236
+   },
+   "verdict": {
+    "error": false,
+    "artifact": true
+   }
+  },
+  {
+   "key": "TOTAL_C1",
+   "stage": "total vs R0",
+   "desc": "C1 total b1..b6 (b6 physical) vs R0",
+   "readout": "L",
+   "medium": {
+    "eps": 0.04273010946012382,
+    "se": 0.0017284083785484223,
+    "energy": 0.9572357060062274,
+    "systematic": 0.05802629455856447,
+    "half_corr": 0.6198753247005413,
+    "ref_mean": 0.9170264906283132,
+    "boundary": {
+     "patch": {
+      "excess": 0.0005029857008495228,
+      "se": 0.00013953340595523254,
+      "step_rms": 0.022427342705936496
+     },
+     "ring": {
+      "excess": 0.0003331496875087392,
+      "se": 0.00012273420498389186,
+      "step_rms": 0.018252388542564484
+     },
+     "sector": {
+      "excess": 3.8951108521268125e-07,
+      "se": 0.0001213482358820788,
+      "step_rms": 0.0006241082319699694
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0029617486967965117,
+    "se": 0.00019010418095705375,
+    "energy": 0.9973128950634504,
+    "systematic": 0.0033926007301824587,
+    "half_corr": 0.003050903375851276,
+    "ref_mean": 4.596333199408236
+   },
+   "verdict": {
+    "error": false,
+    "artifact": true
+   }
+  },
+  {
+   "key": "TOTAL_C1",
+   "stage": "total vs R0",
+   "desc": "C1 total b1..b6 (b6 physical) vs R0",
+   "readout": "A",
+   "medium": {
+    "eps": 0.04169528867781376,
+    "se": 0.0015454387325617666,
+    "energy": 0.9579660734944668,
+    "systematic": 0.055573992579395194,
+    "half_corr": 0.6313880076718532,
+    "ref_mean": 0.9170264906283132,
+    "boundary": {
+     "patch": {
+      "excess": 7.499909939370178e-05,
+      "se": 4.9994132321391314e-05,
+      "step_rms": 0.00866020204115942
+     },
+     "ring": {
+      "excess": 6.285076859872912e-05,
+      "se": 7.020282781424086e-05,
+      "step_rms": 0.007927847664954791
+     },
+     "sector": {
+      "excess": -2.2412073376876967e-05,
+      "se": 3.10742367713905e-05,
+      "step_rms": 0.0
+     }
+    }
+   },
+   "surface": {
+    "eps": 0.0030132777795402036,
+    "se": 0.00018522619150137246,
+    "energy": 0.99729042524978,
+    "systematic": 0.00374979668419758,
+    "half_corr": 0.004857395892936023,
+    "ref_mean": 4.596333199408236
+   },
+   "verdict": {
+    "error": false,
+    "artifact": false
+   }
+  }
+ ],
+ "fields": [],
+ "generator_gaps": {},
+ "readout": [
+  {
+   "key": "TOTAL_C0",
+   "L_minus_K": 0.0005889224527022424,
+   "se": 0.008571479373372104,
+   "named": false
+  },
+  {
+   "key": "TOTAL_C1",
+   "L_minus_K": -0.0020380097353856,
+   "se": 0.002630240272998667,
+   "named": false
+  }
+ ],
+ "records": [
+  {
+   "view": "sss:2",
+   "half": 0,
+   "seed": 2392011,
+   "build_seed": 2392072,
+   "camera_seed": 2393088,
+   "launches": 128,
+   "packets": 1048576,
+   "p_launches": 512,
+   "p_packets": 1048576,
+   "spp": 64,
+   "timing": {
+    "C0": 113.15018963813782,
+    "C1": 722.8895928859711
+   },
+   "total_seconds": 868.592337846756,
+   "calls": null,
+   "info": {},
+   "peak_gb": 9.53,
+   "environment": {
+    "torch": "2.3.1+cu121",
+    "cuda": "12.1",
+    "device": "NVIDIA GeForce RTX 3080 Ti",
+    "mitsuba": "3.5.1",
+    "python": "3.10.21"
+   },
+   "coflo_package": "/home/nd/ReST-GI/coflo/__init__.py",
+   "torch": "2.3.1+cu121",
+   "v2_kernel": "/home/nd/ReST-GI/results/coflo139a/atom_v2/atom_kernel.pt",
+   "patches": 1274,
+   "medium_patches": 72,
+   "only": [
+    "C0",
+    "C1"
+   ]
+  },
+  {
+   "view": "sss:2",
+   "half": 1,
+   "seed": 2492011,
+   "build_seed": 2492072,
+   "camera_seed": 2493088,
+   "launches": 128,
+   "packets": 1048576,
+   "p_launches": 512,
+   "p_packets": 1048576,
+   "spp": 64,
+   "timing": {
+    "C0": 114.13888120651245,
+    "C1": 730.9817042350769
+   },
+   "total_seconds": 876.8085737228394,
+   "calls": null,
+   "info": {},
+   "peak_gb": 9.55,
+   "environment": {
+    "torch": "2.3.1+cu121",
+    "cuda": "12.1",
+    "device": "NVIDIA GeForce RTX 3080 Ti",
+    "mitsuba": "3.5.1",
+    "python": "3.10.21"
+   },
+   "coflo_package": "/home/nd/ReST-GI/coflo/__init__.py",
+   "torch": "2.3.1+cu121",
+   "v2_kernel": "/home/nd/ReST-GI/results/coflo139a/atom_v2/atom_kernel.pt",
+   "patches": 1274,
+   "medium_patches": 72,
+   "only": [
+    "C0",
+    "C1"
+   ]
+  }
+ ]
+}

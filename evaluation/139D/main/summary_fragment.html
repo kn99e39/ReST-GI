@@ -1,50 +1,80 @@
-<h2>Summary (sss:0 pose A, two independent halves)</h2>
-<p><b>Frozen-rule flags</b> (ERR: eps &gt; 0.05 and &gt; 2 SE; ART: boundary-step excess &gt; 2 SE) are in the table below.
-The attribution reading and the fix are the agent's, labelled as such. Adoption into canonical coflo/ is the owner's decision.</p>
+<h2>Summary (sss:0, two independent halves; sss:2 confirmation in evaluation/139D/sss2)</h2>
+<p><b>Frozen-rule flags:</b> ERR means eps &gt; 0.05 and &gt; 2 SE; ART means a boundary-step excess &gt; 2 SE in any class. Classes: <i>patch</i> = spatial patch edge,
+<i>ring</i> / <i>sector</i> = direction-bin ring / sector edge. Totals here are CoFLO orders only (b1..b5, without the physical b6): the noisy physical b6
+masked the residual steps in the first package version. The attribution reading and the fixes are the agent's, labelled as such. Adoption into canonical
+coflo/ is the owner's decision. Readouts: L = production lumped; K = consistent mass (M<sup>-1</sup> per address); A = assembled lumped (fix D, below);
+A2 = A + the surface-normal pole.</p>
 <table>
 <tr><th>question</th><th>measurement</th><th>reading</th></tr>
-<tr><td>Where do the sphere rings and wedges come from?</td>
-<td>Every M0 output carries them: TOTAL_C0 eps 0.105, patch +3.5σ, ring +3.1σ. MS_M0 (medium operator alone, order 2): eps 0.091, patch +4.3σ (L).
-The couplings (C1t, C2t eps 0.000), the generator (G_actual 0.058, no ART) and the ballistic term (MS_M0b = MS_M1b) do not.</td>
-<td>The medium operator M0. Nothing upstream or downstream carries the steps.</td></tr>
+<tr><td>Where do the production rings and wedges come from?</td>
+<td>TOTAL_C0 eps 0.107, patch +3.4σ (step 16.5 %), ring +3.1σ. MS_M0 (medium operator alone, order 2): eps 0.091, patch +4.3σ. The couplings
+(C1t, C2t eps 0.000), the generator (G_actual 0.058, no ART) and the ballistic term (MS_M0b = MS_M1b) carry no steps.</td>
+<td>The medium operator M0.</td></tr>
 <tr><td>Which factor inside M0?</td>
 <td>Factor substitution on M0's scattered term:
 <ul>
-<li>M0 address totals × physical shape (T0J2): eps 0.019;</li>
-<li>physical totals × M0 joint shape (T2J0): eps 0.103, patch +4.2σ;</li>
-<li>M0 spatial marginal (T2S0A2): eps 0.097, patch +4.8σ;</li>
-<li>M0 angular marginal (T2S2A0): eps 0.018;</li>
-<li>product control (T2S2A2): eps 0.000.</li>
+<li>M0 totals × physical shape: eps 0.019;</li>
+<li>physical totals × M0 joint shape: eps 0.103, ART;</li>
+<li>M0 spatial marginal: eps 0.097, patch +4.8σ;</li>
+<li>M0 angular marginal: eps 0.018;</li>
+<li>product control: eps 0.000.</li>
 </ul></td>
-<td>M0's learned within-address <b>spatial</b> exit profile: 16 shared node modes mixed from the exit-address features alone, with no
-dependence on the neighbouring addresses. Seen from this camera, the sphere's latitude and meridian patch lines are the concentric rings and
-radial wedges.</td></tr>
-<tr><td>What remains once the medium response is correct?</td>
-<td>TOTAL_C1 (v2 atom medium in all five applications):
+<td>M0's learned within-address <b>spatial</b> exit profile: shared node modes mixed from the exit-address features alone, with no dependence on the
+neighbouring addresses.</td></tr>
+<tr><td>Fix A: v2 atom medium (coflo 70c51f37 <code>AtomMediumOperator(address_product=True)</code>) in every medium application</td>
+<td>TOTAL_C1: eps 0.041 (K) / 0.039 (L).
 <ul>
-<li>lumped readout L: eps 0.018, patch +3.6σ, ring +4.4σ (step 2.5 % of the mean);</li>
-<li>consistent-mass readout K: eps 0.017, patch −0.2σ, ring +1.8σ.</li>
+<li>K: patch +3.0σ (2.3 %), ring +3.3σ (2.9 %), ART.</li>
+<li>L: patch +3.6σ (2.5 %), ring +4.0σ (2.5 %), ART.</li>
+</ul>
+Steps are about 6× smaller than C0's, but still flagged. <i>Correction:</i> the first version of this package stated "no ART" for fix A + K. That came
+from totals that included the noisy physical b6, and it is withdrawn.</td>
+<td>The large error is gone. 2–3 % steps remain.</td></tr>
+<tr><td>Where do the remaining 2–3 % come from?</td>
+<td>
+<ul>
+<li>REPR (smooth analytic field put on the lattice and read back): K 0.000, no steps; L patch +2.9σ (2.0 %).</li>
+<li>Field-space edge jumps (noise removed), physical vs v2 scattered term with the same input e2: K 0.003 ± 0.009 vs 0.022 ± 0.003; under L both 0.040.</li>
+<li>Fix C (consistent entry density for the medium's atom draw, arm C4): removes the direction-ring step under L (+4.0σ → +0.6σ); the patch step
+stays (2.0–2.6 %); its K render shows negative speckles at the silhouette. Not used.</li>
 </ul></td>
-<td>The production lumped readout adds faint direction-ring and patch steps (one-sided edge-node bias). The consistent readout removes them
-below the 2 SE rule.</td></tr>
-<tr><td>Fix (verified)</td>
-<td>Fix A = WL139A v2 atom medium operator (coflo 70c51f37, <code>AtomMediumOperator(address_product=True)</code>) in every medium
-application, plus the consistent-mass readout (inverse 1-D hat mass matrices per axis before the camera evaluation). TOTAL eps
-0.105 → 0.017, no ART class. Cost: the C1 chain takes 720 s against 112 s for C0 on the 3080 Ti; one M1 application takes 129 s.</td>
-<td>The sphere renders show no patch, ring or sector steps at normal exposure. A ±6 % high-pass view still shows 1–2 %
-structure (figure 11).</td></tr>
-<tr><td>Fix B (not sufficient)</td>
-<td>C3 = M0 totals + a continuous exit reconstruction from the neighbouring address averages (parameters fixed before the run):
-TOTAL eps 0.047, ring +4.2σ.</td>
-<td>Halves the error and removes the patch steps. Direction-ring steps remain, so it is not adopted as the fix.</td></tr>
+<td>Two readout-level terms.
+<ul>
+<li>L: the edge nodes of each address are one-sided hats, so the lumped readout is biased by the first derivative at every edge.</li>
+<li>K: removes that bias, but M<sup>-1</sup> amplifies the about 2 % error of the v2 kernel's learned edge-node masses.</li>
+</ul></td></tr>
+<tr><td>Fix D: assembled (conforming) lumped readout A</td>
+<td>Nodes on a shared patch or bin edge are one degree of freedom: moments summed, spread back by node measure. The result is a full hat, continuous,
+flux-conserving, with no inverse. Within one face only, so creases stay sharp.
+<ul>
+<li>sss:0 C1 A: eps 0.040, patch +1.8σ (0.8 %), ring +1.4σ (1.1 %): no ART.</li>
+<li>sss:2 C1 A: eps 0.042, patch +1.5σ (0.9 %), ring +0.9σ (0.8 %): no ART.</li>
+<li>The SE equals L's, so the steps really are smaller.</li>
+<li>C0 A (production medium + A): ring +2.6σ (9 %), ART. The readout alone does not fix M0.</li>
+<li>Physical fields under A (TOTAL_P): no class flagged.</li>
+</ul></td>
+<td><b>Fix = A + D</b> (v2 medium everywhere, assembled readout). No patch, ring or sector lines at normal exposure (figures 10 and 11). Cost: the C1
+chain takes 720 s against 112 s for C0 on the 3080 Ti; the readout costs one in-place pass.</td></tr>
+<tr><td>What is left</td>
+<td>
+<ul>
+<li>REPR under A: patch +2.6σ (0.5 %), sector +2.5σ (0.7 %). A2 (normal pole assembled too): +2.5σ / +2.3σ, unchanged.</li>
+<li>The residual map (figure 12) puts it at the sphere's spatial pole, the centre of the disc in this view. Every readout shows it (about ±3 % locally);
+K's noise hides it.</li>
+</ul></td>
+<td>Remaining limitation: the pole singularity of the equal-area (φ, y) sphere grid. There the patch edges collapse to a point and the frame rotates
+with φ, so A leaves that edge unassembled. In C1 A renders it shows only at 4× contrast, as a faint radial pattern at the disc centre. Fixing it
+needs angular resampling between rotated frames at the pole; not done.</td></tr>
 <tr><td>Other terms, measured</td>
 <td>
 <ul>
-<li>Order 6: a uniform −4 % at the sphere without b6 (not a step).</li>
-<li>Source encoding: R2 of the source rebuilt from its 5 bin moments, eps 0.16–0.21, E 1.16. The generator compensates
-(G_actual 0.058).</li>
-<li>The floor arc at the sphere's shadow edge is also present in the physical fields read on the production lattice (TOTAL_P).</li>
-<li>A φ-seam line appears in every physically deposited field (P, M2), not in the canonical chains C0 / C1.</li>
+<li>Order 6 is missing from the CoFLO chain (D = 6 has no order-6 term): a uniform −4 % at the sphere (E 0.96), not a step.</li>
+<li>Source encoding: eps 0.16–0.21; the generator compensates it.</li>
+<li>Floor arc at the sphere's shadow edge: also present in the physical fields on the production lattice.</li>
+<li>φ-seam line in physically deposited fields.</li>
+<li>The v2 atom chain is not bitwise run-to-run deterministic (C1 learned reads differ by 3 % per pixel between runs); the WL139 chain is.</li>
 </ul></td>
-<td>These are not the patch artifact. The floor arc is a representation-level term (it is in P); it is reported, not fixed here.</td></tr>
+<td>Not the patch artifact. Reported, not fixed here.</td></tr>
 </table>
+<p><img src="sss_0_12_repr_residual_by_readout.png" style="max-width:100%"><br>Figure 12: REPR (smooth analytic field) read back minus truth, ±3 %,
+per readout; right, the camera's patch map. The blob at the disc centre is the sphere's spatial pole.</p>

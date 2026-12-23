@@ -337,3 +337,227 @@ reading rules are unchanged.
 Nothing was changed in `coflo/`. Fix A lives in experiment code: the v2 operator is used as the medium of every
 application, and the readout transform is `experiments/coflo139c/attrib139c.py: consistent_values`, applied before
 `TransportCamera.read`. Making it canonical is the owner's decision.
+
+## Amendment 7 (2026-12-23, launched before any sss:2 result): secondary confirmation of fix A on sss:2
+
+- Same scene family with the WL139B Stage E box layout (sss:2, pose A, Phase D seeds). Chains C0 (production) and C1
+  (v2 atom medium in all five applications), both halves, at the main budget.
+- Run: `only=C0,C1`, so there are no physical passes and no b6. Totals are CoFLO orders only, compared with the
+  Phase D R0 of sss:2.
+- Readouts L and K. The same boundary-step metric and 2 SE rule apply to TOTAL_C0 / TOTAL_C1.
+- Output: 70 `/ssd/nd/rest_coflo139d/sss2`. Launched 08:3x (server time).
+
+## Correction to the Results section (2026-12-23, after the sss:2 run): physical b6 noise masked residual steps
+
+- The Results table includes the physical b6 band in every TOTAL. Its Monte Carlo texture inflates the boundary-step
+  SE. Recomputed without b6 (analyze139d.py with TOTAL_B6=0; CoFLO orders only), sss:0 gives:
+  - TOTAL_C1 K: eps 0.041 ± 0.002, patch +3.0σ (step 0.023), ring +3.3σ (step 0.029);
+  - TOTAL_C1 L: patch +3.6σ, ring +4.0σ;
+  - TOTAL_C0: patch +3.4σ (step 0.166), ring +3.1σ;
+  - TOTAL_C2 L: patch −0.5σ, ring +0.3σ;
+  - TOTAL_C3 K: patch +3.4σ, ring +4.3σ.
+  The eps of about 0.04 for every chain is mostly the uniform order-6 deficit (E 0.96).
+- The statement "K removes the residual steps below 2 SE" is withdrawn. Under K, fix A leaves 2–3 % patch and ring
+  steps, flagged ART by the rule. They are about 6× smaller than C0's.
+- sss:2 (Amendment 7), CoFLO orders only:
+  - TOTAL_C0 K: eps 0.106, patch +3.5σ, ring +3.3σ;
+  - TOTAL_C1 K: eps 0.045, patch +2.2σ (step 0.022), ring −0.1σ;
+  - TOTAL_C1 L: patch +3.5σ, ring +3.4σ.
+  Package: evaluation/139D/sss2.
+- Chain against chain (C1 vs the physical-medium chain C2; same couplings, generator, seeds and readout):
+  - every node: no ART;
+  - the b1..b5 sum: eps 0.000–0.006, patch −1.1σ, ring +0.4σ (L).
+  So C1 matches the physical-medium chain within noise. The residual steps of TOTAL_C1 against R0 are not shown to
+  come from M1. TOTAL_C2 against R0 does not flag them, but its own Monte Carlo texture enlarges its SE, so it cannot
+  exclude steps of 2–3 %.
+- Visual, sss:2 at normal exposure: C1 K shows a faint vertical line at the top centre of the sphere and faint top-limb
+  blobs. sss:0 shows the same, fainter.
+
+## Amendment 8 (2026-12-23, launched before its result): REPR, the representation + readout floor with a known field
+
+- Question: are the residual 2–3 % steps a property of the lattice representation and readout itself, independent of
+  any transport operator?
+- Test: a smooth analytic outgoing radiance on the medium boundary,
+  L = (0.2 + exp(2 n·l)) (0.6 + 0.4 w·n + 0.2 w·l) × (1, 0.8, 0.6), with l toward the point light.
+  - It is projected onto the production (5, 5, 11, 11) lattice by uniform quadrature with the production hat splat
+    (128 × 1,048,576 samples, seed bs + 990, independent per half).
+  - It is read by the camera under L and K.
+  - Truth: the same function evaluated at the camera's own address coordinates (`REPRtruth`).
+- The same boundary-step metric and two-half statistics apply. pass139d.py sha256 0cc1048d8484cf15….
+- REPR at 128 launches is noise-limited (K eps 0.025 ± 0.010, sys 0.052); rerun at 4096 × 1,048,576 per half (output 70 /ssd/nd/rest_coflo139d/repr4096), launched before reading any boundary result at that budget.
+
+### Amendment 8 result (REPR at 4096 × 1,048,576 per half, two halves, medium ROI)
+
+- K: eps 0.000, no boundary step in any class.
+- L: eps 0.011, patch step +2.9σ (step rms about 2 %).
+- Reading: for a smooth field, the lattice representation with the consistent readout carries no steps. The lumped
+  readout adds about 2 % patch steps. The residual steps of TOTAL_C1 under K are therefore in the transported state
+  content, produced by a stage that C1 and C2 share.
+
+### Incident-lattice entry density (analysis of saved summaries, no new run)
+
+- Every sampled medium operator draws its entry atoms with `FunctionalField.draw`: M1 (v2 atom operator, scattered and
+  ballistic), M2 (physical walks) and the M0 ballistic term. That draw samples the lumped reconstruction
+  sum_i (m_i / vol_i) phi_i per address. At an address edge it is biased by the first derivative (−h f′/3 on each
+  side, so a jump of about (2/3) h f′ between neighbours).
+- Measured on `C|s|spatial` (sss:0, half 0; summed over bins and RGB), across shared patch edges of the 12 × 6 medium
+  patch grid, the lumped edge density jump against the one-node gradient across the edge:
+
+  | state | jump rms (u) | jump rms (v) | correlation with gradient (u / v) |
+  |---|---|---|---|
+  | s | 0.45 | 0.53 | +0.95 / +0.92 |
+  | C1 E1 | 0.12 | 0.14 | +0.85 / +0.73 |
+  | C1 E5 | 0.06 | 0.08 | +0.73 / +0.81 |
+  | C1 E4 | 0.04 | 0.05 | +0.44 / +0.39 |
+
+  Jumps are relative to the local edge density. The ratio jump/gradient of about 0.5 is close to the predicted 2/3.
+- The source state s is concentrated at the top of the sphere toward the point light (steep gradients). That is where
+  the residual is visible.
+- Synthetic check of the draw (linear density 1 + 2u on one (7,7,7,7) address, 2 × 10^6 draws): the lumped draw has
+  +11 % / −4 % at the two edges; the consistent signed draw (below) reproduces the density within noise
+  (0.994 / 1.002).
+
+## Amendment 9 (2026-12-23, launched before its result): candidate fix C, consistent entry density
+
+- Hypothesis: the residual patch/ring steps of fix A come from the lumped entry density of the medium operator's atom
+  draw.
+- Fix C (`fix139d.py` `ConsistentEntryMedium`, `signed_draw`):
+  - the medium-boundary rows of the incident state are transformed to the consistent coefficients
+    (vol × M^-1 m in all four axes, `attrib139c.consistent_values`), the same reconstruction the K readout uses;
+  - entry atoms are drawn with node probability proportional to |vol c| (RGB absolute sum) and signed flux, which is
+    unbiased for that reconstruction;
+  - the rows are restored after the call.
+  General for any carrier and incident lattice; nothing shape-specific.
+- Arm C4 = C1 (v2 product medium everywhere) with fix C; same seeds, couplings, generator and readouts as C1.
+- Runs on 70 GPU 1:
+  - smoke /ssd/nd/rest_coflo139d/fixC_smoke;
+  - sss:0 halves 0,1 into main (suffix `_C4`);
+  - sss:2 halves 0,1 into sss2.
+- pass139d.py sha256 1560742b…; fix139d.py sha256 3ca307a7….
+- Reading rule as frozen (ART: excess > 2 SE in any class), on CoFLO orders only (TOTAL_B6=0), plus renders at normal
+  exposure and the ±6 % high-pass sheet.
+- Amendment 9, implementation correction before any result was read. The first run stopped at its first chain node:
+  the signed entry flux breaks the v2 address-product accumulator, which divides each exit address by its accumulated
+  total. A signed sum can bring that total to zero, and C4|q summed to 7 × 10^25 in the smoke. That run was killed and
+  its outputs discarded.
+- Corrected fix C (`fix139d.py` sha256 ffc812ad…):
+  - the consistent coefficients are split into c+ = max(c, 0) and c− = max(−c, 0) per node and channel;
+  - each part is a non-negative incident state, drawn with the production `FunctionalField.draw`;
+  - the exit is M(c+) − M(c−), with M(c−) at seed + 500009, applied on the medium-boundary rows, the only rows the
+    medium operator writes. This doubles the medium cost.
+  - Smoke property check (2 × 262,144 per call): node energies of C4 against C1 agree within 0.7 % (q 0.9995,
+    single 1.0001, explicit 1.0070, learned 0.9986).
+- Full chain relaunched 09:24 (70 clock): sss:0, then sss:2. `signed_draw` stays in the file, unused.
+
+### Amendment 9 result (fix C, arm C4, sss:0, two halves, CoFLO orders only, medium ROI)
+
+| total | eps | patch excess / SE (step rms) | ring excess / SE (step rms) | frozen flags |
+|---|---|---|---|---|
+| C1 K | 0.041 ± 0.002 | +3.0σ (0.023) | +3.3σ (0.029) | ART |
+| C4 K | 0.045 ± 0.003 | +1.0σ (0.020) | −1.6σ (0) | none |
+| C1 L | 0.039 ± 0.002 | +3.6σ (0.025) | +4.0σ (0.025) | ART |
+| C4 L | 0.040 ± 0.002 | +3.2σ (0.026) | +0.6σ (0.013) | ART |
+
+- Under L, fix C removes the direction-ring steps. The spatial patch steps stay at the same size (step rms 0.020–0.026).
+  Under K the flag clears only because the SE doubles: the signed draw adds Monte Carlo noise.
+- Renders: C4 K shows dark and bright speckles along the silhouette and at the floor contact, which are negative
+  reconstruction values. The meridian lines stay as in C1 K.
+- Reading (mine): the entry density is not the source of the spatial patch steps. The hypothesis is rejected for the
+  patch class; it holds for the angular ring class. Fix C is not used. The sss:2 run of C4 was stopped
+  unread.
+
+### Patch-edge jumps in field space (saved summaries, no new run)
+
+- Metric: the jump of the reconstructed density across every shared patch edge of the 12 × 6 medium grid, flux-weighted,
+  with the half-to-half noise removed, under L (lumped) and K (consistent). Values are relative; the noise is in
+  brackets.
+
+  | state | L | K |
+  |---|---|---|
+  | REPR (smooth analytic) | 0.068 (0.004) | 0.000 (0.010) |
+  | physical b2 / b3 / b45 | 0.038 / 0.028 / 0.021 | 0.000 / 0.009 / 0.000 (≥ 0.025) |
+  | MS M2s (physical scattered term, input e2) | 0.040 (0.003) | 0.003 (0.009) |
+  | MS M1s (v2 scattered term, same input) | 0.040 (0.002) | 0.022 (0.003) |
+  | C1 single / explicit / learned | 0.038 / 0.028 / 0.020 | 0.021 / 0.019 / 0.018 (≤ 0.004) |
+  | C4 single / explicit / learned | 0.038 / 0.028 / 0.019 | 0.022 / 0.020 / 0.018 |
+  | C2 learned | 0.018 (0.004) | 0.003 (0.009) |
+  | generator E (incident) | 0.182 | 0.189 |
+
+- Reading (mine):
+  - Under L, every field, the analytic one included, carries the one-sided edge-hat bias. That is the L readout's
+    own step.
+  - Under K, the physical medium output is continuous. The v2 scattered term carries a 2 % jump with the same input.
+    Its learned within-exit-address spatial node masses are accurate to about 2 % at the edge nodes, and M^-1
+    amplifies that.
+  - The generator's incident E has large jumps (18 %), but the medium smooths them out (C1 SE K 0.021, like the
+    other nodes).
+
+## Amendment 10 (2026-12-23, launched before its result): candidate fix D, assembled (conforming) lumped readout
+
+- Fix D (`fix139d.py` `assemble_values`):
+  - Nodes on a shared edge (same world point and same world direction on both sides) are treated as one degree of
+    freedom, as in a conforming finite-element space. Their moments are summed and spread back in proportion to the
+    node measures (patch area × bin projected solid angle), so the lumped evaluator returns
+    (m_a + m_b) / (V_a + V_b) on both sides.
+  - Result: a full hat at every shared edge; second-order accurate; continuous by construction; flux conserved; no
+    matrix inverse.
+- Shared edges come from the carrier's own parameterisation:
+  - spatial: neighbouring patches of one face grid (u wraps on a sphere face); never across faces, so creases stay
+    discontinuous; sphere pole edges are left alone;
+  - angular: neighbouring bins (sectors wrap in phi; ring edges weighted by the ring's projected solid angle); the
+    normal direction and the horizon are left alone.
+- Synthetic check (smooth separable density on a 12 × 6 sphere face × 4 × 16 bins):
+  - edge-node error 0.114 max / 0.031 rms before, 0.012 / 0.004 after, the interior discretisation level (0.011);
+  - total ratio 1.000000.
+- New readout A: every camera read of an outgoing state, next to L and K.
+- Runs on 70 (`server70/fixD.sh`):
+  - sss:0 halves 0,1 with only=P1,P2,P3,P4,C0,C1: P fields re-read from the saved fields, chains rerun with the same
+    seeds;
+  - REPR at 4096 × 1,048,576 into reprA;
+  - sss:2 C0,C1 into sss2A.
+- pass139d.py sha256 7305120e…; fix139d.py sha256 a6d73ed9….
+- Smoke: C1 A medium means within 0.3–1.8 % of L and K; all values finite.
+- Reading rule as frozen (TOTAL_B6=0), plus renders and the ±6 % high-pass sheet.
+
+### Amendment 10 result (fix D, readout A; two halves, CoFLO orders only, medium ROI)
+
+| run | eps | patch excess / SE (step rms) | ring | sector | frozen flags |
+|---|---|---|---|---|---|
+| sss:0 C1 K | 0.041 ± 0.002 | +3.0σ (0.023) | +3.3σ (0.029) | +0.2σ | ART |
+| sss:0 C1 L | 0.039 ± 0.002 | +3.6σ (0.025) | +4.0σ (0.025) | +0.0σ | ART |
+| sss:0 C1 A | 0.040 ± 0.002 | +1.8σ (0.008) | +1.4σ (0.011) | −1.0σ | none |
+| sss:0 C0 A | 0.088 ± 0.004 | +0.4σ (0.011) | +2.6σ (0.091) | −2.1σ | ART |
+| sss:2 C1 K | 0.045 ± 0.002 | +3.1σ (0.023) | +1.2σ (0.021) | +0.8σ | ART |
+| sss:2 C1 L | 0.043 ± 0.002 | +3.6σ (0.022) | +2.7σ (0.018) | +0.0σ | ART |
+| sss:2 C1 A | 0.042 ± 0.002 | +1.5σ (0.009) | +0.9σ (0.008) | −0.7σ | none |
+| sss:2 C0 A | 0.087 ± 0.004 | +0.4σ (0.009) | +2.7σ (0.082) | −2.2σ | ART |
+| REPR K | 0.000 ± 0.002 | −1.5σ | −1.5σ | −1.6σ | none |
+| REPR L | 0.011 ± 0.002 | +2.9σ (0.020) | +1.2σ (0.010) | −1.2σ | ART |
+| REPR A | 0.010 ± 0.002 | +2.6σ (0.005) | −0.4σ | +2.5σ (0.007) | ART |
+
+- The SE under A equals the SE under L: the step sizes fall (2.2–2.9 % → 0.8–1.1 %). It is not an SE inflation.
+- TOTAL_P under A: no class flagged (eps 0.033).
+- Renders (sss:0, brightness × 1.8): C1 A shows no meridian lines; C1 K and C1 L do. At 4× contrast C1 A keeps a
+  very faint radial pattern converging at the centre of the disc. C0 A keeps the M0 direction-ring and wedge
+  pattern, softened.
+- REPR A keeps 0.5 % patch and 0.7 % sector steps for the smooth field. The edges that A leaves unassembled are the
+  sphere poles and the surface-normal direction, where all sectors of an address meet. Both lie near the centre of
+  the disc in this view.
+- sss:2 C1 K patch reads +3.1σ here. The Amendment 7 run read +2.2σ for the same chain and seeds. The difference is
+  the run-to-run nondeterminism of the multinomial draws; both are flagged ART.
+
+## Amendment 11 (2026-12-23, launched before its result): readout A2 = A + the surface-normal pole
+
+- At the outer edge of the last ring (z = 1), every sector and every pp node of an address is the same direction,
+  the surface normal. A2 assembles those nodes into one degree of freedom (measures: the pp node volumes).
+  - There is no frame issue: the normal is frame-independent.
+  - The sphere's spatial poles stay unassembled: there the frames rotate with phi, and the angular nodes do not
+    correspond without resampling.
+- Synthetic check: total ratio 1.000000; pole density spread 0.
+- Runs on 70 (`server70/fixA2.sh`): REPR 4096 × 1,048,576 into reprA2, then sss:0 C1 into mainA2.
+- pass139d.py sha256 c776e481…; fix139d.py sha256 8f4cdf16….
+- Check of the nondeterminism statement above: the same reads from the Amendment 7 and Amendment 10 sss:2 runs.
+  - C0|q|K|x1: relative difference 8 × 10^-8.
+  - C1|q: 2–3 × 10^-4.
+  - C1|learned: 3 %.
+  So the v2 atom chain is not run-to-run deterministic (GPU sampling and accumulation); the WL139 chain is.
