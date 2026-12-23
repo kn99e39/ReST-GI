@@ -182,12 +182,15 @@ def node_correspondence(carrier, size):
             at, inn = (i_, inner_ij[sel, 0]) if k == 0 else (j_, inner_ij[sel, 1])
             if k == 0:
                 c_at, c_in = centre_u[p_, at], centre_u[p_, inn]
-                ratio = mass_u[p_, at] / mass_u[p_, inn]
+                has = mass_u[p_, inn] > 0                # an inner node without area gives nothing to extrapolate from
+                ratio = torch.where(has, mass_u[p_, at] / mass_u[p_, inn].clamp_min(1e-300), torch.zeros_like(c_at))
             else:
                 c_at, c_in = plain[at], plain[inn]
                 ratio = axis[at] / axis[inn]
             node_at = at.to(DT) / (size - 1)
             alpha = ((c_at - node_at) / (c_in - c_at)).clamp(-2.0, 2.0)     # extrapolation from the centroids to the node
+            if k == 0:
+                alpha = torch.where(has, alpha, torch.zeros_like(alpha))
             node = i_ * size + j_
             inner = (inn * size + j_) if k == 0 else (i_ * size + inn)
             opened.append((p_, node, inner, 1 + alpha, alpha * ratio))
@@ -236,7 +239,8 @@ def _assemble_mesh(v, carrier, sizes, row_of, reconstruct=False, budget=1 << 28)
         block = v[row[sl], :, node[sl]].to(torch.float64)                                   # [m, NB, NA, 3]
         total = torch.zeros((int(g.max()) + 1,) + block.shape[1:], dtype=torch.float64, device=v.device).index_add_(0, g, block)
         weight = torch.zeros(int(g.max()) + 1, dtype=torch.float64, device=v.device).index_add_(0, g, mu[sl])
-        v[row[sl], :, node[sl]] = (total[g] * (mu[sl] / weight[g]).view(-1, 1, 1, 1)).to(v.dtype)
+        share = torch.where(weight[g] > 0, mu[sl] / weight[g].clamp_min(1e-300), torch.zeros_like(mu[sl]))
+        v[row[sl], :, node[sl]] = (total[g] * share.view(-1, 1, 1, 1)).to(v.dtype)
         start = stop
 
 

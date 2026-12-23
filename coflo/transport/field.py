@@ -90,6 +90,10 @@ class FunctionalField:
             plain[-1] *= .5
             iu = node // self.lattice.stride[0]
             volume = volume * mass[patch[:, None], iu] / plain[iu]
+            # a u node without area in its support (the patch holds separate pieces along the chart axis) carries
+            # no flux and no surface point has weight on it
+            local = torch.where((volume > 0)[:, :, None], local, torch.zeros_like(local))
+            volume = torch.where(volume > 0, volume, torch.ones_like(volume))
         density = (local / volume[:, :, None] * weight[:, :, None]).sum(1)
         measure = self.carrier.patch_area[patch] * self.carrier.bin_projected[bins]
         return (density / measure[:, None]).to(self.values.dtype)

@@ -325,5 +325,81 @@ class Readout(unittest.TestCase):
         self.assertTrue(torch.equal(a, b))
 
 
+def islands():
+    """Two flat squares in the plane z = 0, apart along both in-plane axes, small enough to share one patch."""
+    V, F = [], []
+    for x0, y0 in ((0.05, 0.05), (0.55, 0.55)):
+        k = len(V)
+        V += [(x0, y0, 0), (x0 + 0.1, y0, 0), (x0 + 0.1, y0 + 0.1, 0), (x0, y0 + 0.1, 0)]
+        F += [(k, k + 1, k + 2), (k, k + 2, k + 3)]
+    return MeshData(np.array(V, float), np.array(F, np.int64))
+
+
+class SeparatePieces(unittest.TestCase):
+    """A patch that holds separate pieces of surface: the chart has no area between them."""
+
+    def setUp(self):
+        self.car = SurfaceCarrier([SurfaceSpec("i", "mesh", POSES[1], 1.0, islands(), **CANDIDATE)])
+
+    def draws(self, n, seed):
+        g = torch.Generator().manual_seed(seed)
+        patch = torch.randint(0, self.car.NP, (n,), generator=g)
+        bins = torch.randint(0, self.car.NB, (n,), generator=g)
+        return patch, bins, self.car.uniform_q(patch, torch.rand((n, 4), dtype=DT, generator=g))
+
+    def test_one_patch_holds_both_pieces_and_a_node_without_mass(self):
+        car = self.car
+        self.assertEqual(car.NP, 1)
+        self.assertLess(abs(float(car.patch_area.sum()) - 0.02), 1e-12)
+        mass = car.node_mass(5)
+        self.assertEqual(float(mass[0, 2]), 0.0)
+        self.assertLess(abs(float(mass.sum()) - 1), 1e-12)
+        u = torch.tensor([0.5, 0.05], dtype=DT)
+        q = torch.stack((u, torch.full_like(u, .5), torch.full_like(u, .5), torch.full_like(u, .5)), -1)
+        d = car.chart_density(torch.zeros(2, dtype=torch.long), q)
+        self.assertEqual(float(d[0]), 0.0)
+        self.assertGreater(float(d[1]), 0.0)
+
+    def test_surface_points_keep_their_address(self):
+        car = self.car
+        patch, bins, q = self.draws(20_000, 7)
+        x, _, w = car.rays(patch, bins, q)
+        pa, ba, qa, _ = car.address(car.patch_surface[patch], x, w)
+        self.assertTrue(bool(((pa == patch) & (ba == bins)).all()))
+        self.assertLess(float((qa - q).abs().max()), 1e-9)
+
+    def test_a_constant_radiance_reads_as_constant_under_every_readout(self):
+        car = self.car
+        field = FunctionalField(car, 5, 3, dtype=DT)
+        v = field.values.view(car.NP, car.NB, 5, 5, 9, 3)
+        axis = torch.tensor([.25, .5, .25], dtype=DT)
+        plain = torch.tensor([.125, .25, .25, .25, .125], dtype=DT)
+        angular = (axis[:, None] * axis[None, :]).reshape(-1)
+        spatial = car.node_mass(5)[:, :, None] * plain[None, None, :]
+        v[:] = (car.patch_area[:, None, None, None, None] * car.bin_projected[None, :, None, None, None]
+                * spatial[:, None, :, :, None] * angular[None, None, None, None, :])[..., None]
+        patch, bins, q = self.draws(5000, 8)
+        total = float(field.values.sum())
+        for step in (None, False, True):
+            if step is not None:
+                assemble_values(field.values, car, field.lattice.sizes, reconstruct=step)
+            self.assertTrue(bool(torch.isfinite(field.values).all()))
+            self.assertLess(abs(float(field.values.sum()) / total - 1), 1e-12)
+            read = field.radiance(patch, bins, q)
+            self.assertTrue(bool(torch.isfinite(read).all()))
+            self.assertLess(float((read - 1).abs().max()), 1e-9)
+
+    def test_deposited_flux_reads_back_finite(self):
+        car = self.car
+        field = FunctionalField(car, 5, 3, dtype=DT)
+        patch, bins, q = self.draws(50_000, 9)
+        field.add(patch, bins, q, torch.ones((len(patch), 3), dtype=DT))
+        self.assertEqual(float(field.values.view(car.NP, car.NB, 5, 5, 9, 3)[:, :, 2].abs().max()), 0.0)
+        for step in (None, False, True):
+            if step is not None:
+                assemble_values(field.values, car, field.lattice.sizes, reconstruct=step)
+            self.assertTrue(bool(torch.isfinite(field.radiance(patch, bins, q)).all()))
+
+
 if __name__ == "__main__":
     unittest.main()
