@@ -111,8 +111,11 @@ def run_arm(name, arm, options, size, mesh, extent, readouts, k, out_dir, args, 
     t1 = time.time()
     r["witness"] = {}
     fields = frame = None
-    for fname, f in L.FIELDS.items():
-        w, fl, fr = L.witness(car, fx, f, readouts)
+    lean = getattr(args, "lean", False)
+    # Amendment 1 (memory only): field B first and one readout at a time, so the fields kept for the views (field A) are
+    # not resident while another field is evaluated
+    for fname, f in (list(L.FIELDS.items())[::-1] if lean else L.FIELDS.items()):
+        w, fl, fr = L.witness(car, fx, f, readouts, keep="last" if lean else "all")
         r["witness"][fname] = w
         if fname == "A":
             fields, frame = fl, fr
@@ -195,5 +198,6 @@ if __name__ == "__main__":
     ap.add_argument("--objects", default="")
     ap.add_argument("--arms", default="")
     ap.add_argument("--view-resolution", type=int, default=256)
+    ap.add_argument("--lean", action="store_true", help="Amendment 1: memory-lean order of the witness (same numbers)")
     args = ap.parse_args()
     dict(sphere=sphere_part, objects=objects_part)[args.part](args)

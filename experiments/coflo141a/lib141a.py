@@ -231,8 +231,11 @@ def determinism(fx, options, base, rng, poses=4):
 
 
 # ------------------------------------------------------------------------------------------------ witness
-def witness(car, fx, f, readouts, surface=0, seeds=(3,), count=200_000):
-    """Known smooth field on the carrier: interior error and edge step per readout, with the split of the edge step."""
+def witness(car, fx, f, readouts, surface=0, seeds=(3,), count=200_000, keep="all"):
+    """Known smooth field on the carrier: interior error and edge step per readout, with the split of the edge step.
+    keep="last" (Amendment 1, memory only): the field of a readout is dropped once its numbers are taken, so at most the
+    projected field and one read field are resident; only the last readout's field is returned. The numbers are the
+    same: every readout is evaluated with its own seeded samples."""
     frame = R.Frame(car, surface, fx["extent"])
     field = R.project(car, frame, f)
     turn = normal_turn(car)
@@ -273,6 +276,9 @@ def witness(car, fx, f, readouts, surface=0, seeds=(3,), count=200_000):
         merged["parts"] = rows[0]["parts"]
         merged["flux_ratio"] = float(fld.values.sum() / field.values.sum())
         out[ro] = merged
+        if keep == "last" and ro != readouts[-1]:
+            del fields[ro], fld
+            torch.cuda.empty_cache()
     return out, fields, frame
 
 

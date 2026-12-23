@@ -869,3 +869,288 @@ Run on 2026-12-24 between 01:10 and 02:00 with the final mechanism, to prove the
 - `python -m unittest` on the five modules of E6: 53 tests pass.
 
 Expected duration of the chain on the local RTX 5080: about two hours (E3 and E5 about 45 to 60 minutes each).
+
+## 6. Execution record of the primary chain
+
+Freeze commit b03ccb4e (mechanism, harness and sections 0 to 5). Raw output `results/coflo141a/primary`; every step and
+its exit code is in `results/coflo141a/primary/status`.
+
+| Time (2026-12-24) | Event |
+|---|---|
+| 02:00 | Chain started (`run_all.sh`), revision b03ccb4e, tree clean. E6 (53 tests pass), E0, E1 (02:00 to 02:05), E2 (02:05 to 02:11) finished with exit code 0. |
+| 02:11 | E3 started. Cushion and sofa: all six arms finished. Car shell: arms M0 and C finished (02:33). |
+| 02:35:08 | The PC stopped without a shutdown, about two minutes into the car-shell arm U. |
+| 03:38 | The owner restarted the PC. Windows event log: Kernel-Power 41 with BugcheckCode 0 and EventLog 6008 for 02:35:08; no memory dump, no WHEA record, no display-driver error and no resource-exhaustion warning between 02:20 and 02:36. |
+| 03:41 | Resume with the unchanged commands of `run_all.sh` for the steps after E3 (wrapper script outside the repository, same status file): E4 LR3 (03:41 to 03:42), E4 BMW27 (03:42 to 03:43), E5 cushion room (03:43 to 04:07), E5 sofa room (04:07 to 05:05), all exit code 0. The order of E3 (rest) and E4 / E5 is therefore exchanged; no step depends on another's output. |
+| 05:05, 05:11 | Two staged diagnostic runs of the car-shell arm U (each stage logged to disk before the next; committed memory of the process capped at 30 GB by a Windows job object; a watchdog on host memory; the CUDA allocator of the process capped). |
+| 05:15 | Amendment 1 (below). |
+
+What the diagnostics found (`E3_car_shell_diagnostic*.stages.log`): construction, quality, C2, C3, C4 and C7 of the
+car-shell arm U need at most 1.3 GB of GPU memory and seconds. The rigid check C5 needs 10.0 GB (it projects a field on
+the 1,307 patches in float64: 5.7 GB per field). The witness then holds three such fields at once (the projected field
+and its A and R reads), 17 GB, and `run_arm` keeps the A and R fields of field A while field B is evaluated, about
+28 GB in all on a 16 GB card. The arms M0 and C of the car shell (1,185 patches) had run the same way, about 26 GB, with
+the excess in the driver's shared system memory; their witness took 198 s and 137 s. The stop of the PC came in this
+regime, in the arm with the largest demand. Whether the regime caused the stop is not established: the event log
+records only an unexpected power loss. Host memory was not near exhaustion in the diagnostics (41 GB free at the
+17 GB point).
+
+Correction to section 5.2: the synthetic controls are 19 (U1 to U10, G1 to G9), not 20.
+
+### Amendment 1 (execution only, memory): order of the witness on the car shell
+
+Recorded 2026-12-24 05:15, before any car-shell result of arms U, Um or Cm existed.
+
+- Change: `run_objects.py --lean` (off by default). The witness evaluates field B before field A and one readout at a
+  time, dropping each read field once its numbers are taken (`lib141a.witness(keep="last")`), so that at most the
+  projected field and one read field are resident (11.4 GB at 1,307 patches). Fields, samples, seeds, readouts,
+  criteria and thresholds are unchanged; every readout is evaluated with its own seeded samples, so the order cannot
+  enter the numbers.
+- Applied to: the car-shell arms U, Um and Cm only. The cushion, the sofa and the car-shell arms M0 and C keep their
+  primary results, run in the original order.
+- Guards on the run (not part of the harness): committed process memory capped at 30 GB, CUDA allocator capped at 90 %
+  of the card, host-memory watchdog.
+- Check: the cushion arm U was run again with `--lean` and compared number by number with its primary result
+  (`results/coflo141a/primary/amendment1_check`, 316 numbers of quality, contract and witness). Every number of quality
+  and witness agrees within a relative 1.4e-13. Three numbers differ more in relative terms: the C5 field residuals
+  (2.3e-14, 1.2e-13 and 9.1e-13 against a criterion of 1e-6 / 1e-9), which are round-off sums that differ from run to
+  run and are not touched by the amendment. The first comparison script tested relative differences only and stopped
+  on these three; the test was restated as "relative 1e-9 or absolute 1e-11" and passed. This is a property of my check
+  script, recorded here; no criterion of section 5 is involved.
+
+## 7. Implementation fact
+
+- Mechanism: `coflo/geometry/atlas.py` and the option `partition="atlas"` of the mesh carrier, as described in section 4
+  and committed at b03ccb4e. The functional state, the patch and direction-bin addressing, the lattice, the intrinsic
+  operator, the source encoding, the coupling, the Global generator and every measure are untouched. The analytic
+  primitive carriers and the WL141 candidate (`chart="linear", frame="object", sweep="tilt"`) are unchanged and remain
+  available; the atlas is an option, off by default.
+- Harness: `experiments/coflo141a/` (audit, controls, objects, scenes, rooms, regression, analysis, report). After the
+  freeze the harness changed only by Amendment 1 (`lib141a.witness(keep=...)`, `run_objects.py --lean`; section 6).
+- Nothing in `docs/Architecture.md` or any other central document was changed. No candidate is adopted.
+- All runs: local RTX 5080 (16 GB), revision b03ccb4e, environment of section 0. No server was used.
+
+## 8. Measurement
+
+Source of every number: `results/coflo141a/primary` evaluated by `analyze141a.py` into `evaluation/141A/summary.json`.
+Percentages of field errors are relative to the field's scale (order 1). "C" is the WL141 candidate.
+
+### 8.1 E0, asset UV audit
+
+| Scene | Meshes | With UV | Triangles | Degenerate UV | Kept as chart | Fragment | Mirrored | Seam length on smooth surface |
+|---|---|---|---|---|---|---|---|---|
+| lr3 | 24 | 24 | 491,296 | 74.6 % | 24.7 % | 0.0 % | 24.7 % | 99.9 % |
+| bmw27 | 141 | 0 | 682,550 | 0.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % |
+| spaceship | 86 | 86 | 455,924 | 100.0 % | 0.0 % | 0.0 % | 0.0 % | 0.0 % |
+
+LR3: 43.5 of 176.4 square metres of mesh area carry a UV the mechanism keeps; 131.6 are rejected as degenerate and 1.3
+as fragments. BMW27 has no UV. Spaceship has UV on every mesh and all
+of it is degenerate.
+
+### 8.2 E1, synthetic controls (19 controls; A1 and C1 to C7 hold in every one)
+
+| Control | Declared | Found | Patches U / C | Several-piece patches U / C | Edge step U / C | Interior RMS U / C |
+|---|---|---|---|---|---|---|
+| U1 flat sheet, authored unwrap | uv | uv | 16 / 16 | 0 / 0 | 0.004 % / 0.004 % | 0.093 % / 0.093 % |
+| U2 smooth open surface, authored unwrap | uv | uv | 49 / 50 | 0 / 0 | 0.008 % / 0.062 % | 0.085 % / 0.090 % |
+| U3 tiled unwrap, unequal axes | uv | uv | 49 / 50 | 0 / 0 | 0.008 % / 0.062 % | 0.084 % / 0.090 % |
+| U4 torus, periodic unwrap | uv | uv | 112 / 184 | 0 / 0 | 0.072 % / 0.649 % | 0.210 % / 0.291 % |
+| U5 sphere, latitude-longitude unwrap | uv_part | uv_part | 64 / 96 | 0 / 0 | 0.323 % / 1.123 % | 0.297 % / 0.419 % |
+| U6 unwrap with a squeezed quarter | uv_part | uv_part | 49 / 50 | 0 / 0 | 0.012 % / 0.062 % | 0.096 % / 0.090 % |
+| U7 two islands stacked, one mirrored | uv | uv | 16 / 16 | 0 / 0 | 0.027 % / 0.004 % | 0.094 % / 0.093 % |
+| U8 island over itself (spiral) | geometry | geometry | 8 / 8 | 0 / 0 | 0.003 % / 0.002 % | 0.077 % / 0.077 % |
+| U9 constant UV | geometry | geometry | 36 / 50 | 0 / 0 | 0.003 % / 0.062 % | 0.084 % / 0.090 % |
+| U10 rounded box, six planar islands | uv | uv | 138 / 94 | 0 / 0 | 0.980 % / 1.049 % | 0.573 % / 0.549 % |
+| G1 flat sheet, scaled pose | geometry | geometry | 49 / 49 | 0 / 0 | 0.004 % / 0.004 % | 0.107 % / 0.110 % |
+| G2 closed smooth (icosphere) | geometry | geometry | 72 / 96 | 0 / 0 | 0.411 % / 0.279 % | 0.343 % / 0.396 % |
+| G3 creases (cube) | geometry | geometry | 24 / 24 | 0 / 0 | 0.345 % / 0.309 % | 0.703 % / 0.702 % |
+| G4 creased rims (capped cylinder) | geometry | geometry | 66 / 66 | 0 / 0 | 0.478 % / 0.260 % | 0.366 % / 0.373 % |
+| G5 rounded box, no unwrap | geometry | geometry | 138 / 94 | 0 / 0 | 0.782 % / 1.049 % | 0.420 % / 0.549 % |
+| G6 two surfaces sharing an edge | geometry | geometry | 16 / 16 | 0 / 0 | 0.004 % / 0.004 % | 0.093 % / 0.093 % |
+| G7 two-sided sheet | geometry | geometry | 16 / 16 | 0 / 0 | 0.005 % / 0.005 % | 0.100 % / 0.100 % |
+| G8 two layers in one mesh | geometry | geometry | 32 / 16 | 0 / 16 | 0.004 % / 0.597 % | 0.093 % / 0.512 % |
+| G9 rounded box modelled at an angle | geometry | geometry | 138 / 188 | 0 / 4 | 0.610 % / 0.889 % | 0.383 % / 0.554 % |
+
+### 8.3 E2, sphere witness (S1 holds in all eight rows)
+
+| Field, arm-budget | Patches arm / C | Pole RMS arm / P0 / C | Worst cap arm / P0 / C | Edge step arm / C | Interior RMS arm / C | S1 |
+|---|---|---|---|---|---|---|
+| A G-54 | 54 / 54 | 0.285 % / 2.661 % / 0.293 % | 0.988 % / 3.673 % / 1.048 % | 0.548 % / 0.538 % | 0.457 % / 0.468 % | holds |
+| A G-96 | 72 / 96 | 0.192 % / 2.661 % / 0.190 % | 0.755 % / 3.673 % / 1.042 % | 0.377 % / 0.263 % | 0.325 % / 0.376 % | holds |
+| A U-54 | 34 / 54 | 0.309 % / 2.661 % / 0.293 % | 1.266 % / 3.673 % / 1.048 % | 0.740 % / 0.538 % | 0.515 % / 0.468 % | holds |
+| A U-96 | 64 / 96 | 0.244 % / 2.661 % / 0.190 % | 0.586 % / 3.673 % / 1.042 % | 0.324 % / 0.263 % | 0.297 % / 0.376 % | holds |
+| B G-54 | 54 / 54 | 0.537 % / 3.768 % / 0.532 % | 1.237 % / 4.409 % / 1.243 % | 0.504 % / 0.482 % | 0.515 % / 0.515 % | holds |
+| B G-96 | 72 / 96 | 0.332 % / 3.768 % / 0.330 % | 0.860 % / 4.409 % / 0.929 % | 0.354 % / 0.244 % | 0.362 % / 0.390 % | holds |
+| B U-54 | 34 / 54 | 0.487 % / 3.768 % / 0.532 % | 1.547 % / 4.409 % / 1.243 % | 0.962 % / 0.482 % | 0.629 % / 0.515 % | holds |
+| B U-96 | 64 / 96 | 0.364 % / 3.768 % / 0.330 % | 0.926 % / 4.409 % / 0.929 % | 0.407 % / 0.244 % | 0.364 % / 0.390 % | holds |
+
+### 8.4 E3, objects
+
+| Object | Triangles | M0 | C | U | G | Um (size) | Cm (size) | O1 U | O1 G |
+|---|---|---|---|---|---|---|---|---|---|
+| cushion | 65,472 | 106 | 106 | 75 | 75 | 111 (0.0964) | 86 (0.1487) | True | True |
+| sofa | 105,472 | 256 | 256 | 392 | 392 | 243 (0.3242) | 386 (0.1928) | True | True |
+| car_shell | 99,488 | 1185 | 1185 | 1307 | n/a | 1161 (0.2726) | 1322 (0.2293) | True | n/a |
+
+Chart kinds of arm U (share of area): cushion 99.8 % geometry charts and 0.2 % UV-axis chart (the asset UV is rejected
+as fragments); sofa 100 % geometry charts (the asset UV is degenerate); car shell 98.8 % geometry charts and 1.2 %
+packed charts (no UV). On the cushion and the sofa the arms U and G therefore produce the same partition and the same
+numbers.
+
+Matched pairings (atlas arm / grid arm in every cell):
+
+| Object | Pairing (atlas vs grid) | Patches | Matched | Several-piece patches | Packed | Below 5 % nominal | Nodes below 0.25 % | Tangent turn > 45 deg | Q1 Q2 Q3 Q4 | Field A edge RMS | A edge p99 | A interior RMS | Field B edge RMS | B interior RMS | W |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| cushion | Um vs C | 111 / 106 | True | 0 / 26 | 0 | 0.90 % / 32.08 % | 0.00 % / 0.26 % | 16.8 % / 29.4 % | y y y y | 1.28 % / 2.81 % | 5.62 % / 11.72 % | 0.77 % / 1.32 % | 0.88 % / 2.04 % | 0.59 % / 0.88 % | True |
+| cushion | U vs Cm | 75 / 86 | True | 0 / 19 | 0 | 2.67 % / 19.77 % | 0.00 % / 0.05 % | 16.3 % / 33.3 % | y y y y | 1.44 % / 2.73 % | 6.04 % / 11.34 % | 0.84 % / 1.42 % | 0.95 % / 1.48 % | 0.58 % / 0.94 % | True |
+| sofa | Um vs C | 243 / 256 | True | 0 / 2 | 2 | 0.82 % / 14.84 % | 0.00 % / 0.00 % | 4.4 % / 20.8 % | y y y y | 2.37 % / 3.90 % | 11.50 % / 15.37 % | 0.67 % / 0.63 % | 1.39 % / 2.98 % | 0.47 % / 0.53 % | True |
+| sofa | U vs Cm | 392 / 386 | True | 0 / 0 | 0 | 3.57 % / 0.52 % | 0.00 % / 0.00 % | 3.4 % / 17.7 % | y N y y | 1.38 % / 3.39 % | 6.84 % / 15.01 % | 0.43 % / 0.55 % | 0.95 % / 2.46 % | 0.37 % / 0.43 % | True |
+| car_shell | Um vs C | 1161 / 1185 | True | 38 / 290 | 104 | 31.09 % / 41.27 % | 0.00 % / 0.09 % | 9.3 % / 9.1 % | y y y N | 2.10 % / 2.23 % | 9.74 % / 10.55 % | 0.88 % / 0.98 % | 1.49 % / 1.60 % | 0.69 % / 0.79 % | True |
+| car_shell | U vs Cm | 1307 / 1322 | True | 28 / 294 | 87 | 27.70 % / 36.01 % | 0.01 % / 0.06 % | 9.4 % / 8.1 % | y y y N | 2.12 % / 2.33 % | 9.32 % / 10.15 % | 0.82 % / 0.96 % | 1.63 % / 1.84 % | 0.64 % / 0.76 % | True |
+
+Every arm:
+
+| Object | Arm | Patches | Build s | Chart MiB | Edge RMS A (R) | Interior RMS A (R) | Several-piece | Below 5 % nominal |
+|---|---|---|---|---|---|---|---|---|
+| cushion | M0 | 106 | 0.31 | 15 | 3.94 % | 1.64 % | 26 | 34 |
+| cushion | C | 106 | 0.17 | 15 | 2.81 % | 1.32 % | 26 | 34 |
+| cushion | U | 75 | 1.32 | 34 | 1.44 % | 0.84 % | 0 | 2 |
+| cushion | G | 75 | 0.56 | 34 | 1.44 % | 0.84 % | 0 | 2 |
+| cushion | Um | 111 | 1.33 | 35 | 1.28 % | 0.77 % | 0 | 1 |
+| cushion | Cm | 86 | 0.19 | 15 | 2.73 % | 1.42 % | 19 | 17 |
+| sofa | M0 | 256 | 0.26 | 25 | 4.37 % | 0.74 % | 2 | 38 |
+| sofa | C | 256 | 0.27 | 25 | 3.90 % | 0.63 % | 2 | 38 |
+| sofa | U | 392 | 1.12 | 59 | 1.38 % | 0.43 % | 0 | 14 |
+| sofa | G | 392 | 0.94 | 59 | 1.38 % | 0.43 % | 0 | 14 |
+| sofa | Um | 243 | 1.09 | 56 | 2.37 % | 0.67 % | 0 | 2 |
+| sofa | Cm | 386 | 0.34 | 27 | 3.39 % | 0.55 % | 0 | 2 |
+| car_shell | M0 | 1185 | 0.27 | 21 | 2.66 % | 1.01 % | 290 | 489 |
+| car_shell | C | 1185 | 0.28 | 21 | 2.23 % | 0.98 % | 290 | 489 |
+| car_shell | U | 1307 | 4.13 | 59 | 2.12 % | 0.82 % | 28 | 362 |
+| car_shell | Um | 1161 | 1.81 | 58 | 2.10 % | 0.88 % | 38 | 361 |
+| car_shell | Cm | 1322 | 0.77 | 22 | 2.33 % | 0.96 % | 294 | 476 |
+
+### 8.5 E4, whole scenes at patch 0.25
+
+| Scene | Patches C / U | Ratio | Several-piece patches C / U | Below 1 % of nominal area C / U | Below 10 % C / U | Carrier build s C / U | Correspondence s C / U | Chart tensors MiB C / U | Camera hits that map back, U |
+|---|---|---|---|---|---|---|---|---|---|
+| LR3 | 6,734 / 7,142 | 1.061 | 500 / 100 | 171 / 174 | 684 / 618 | 1.7 / 7.0 | 2.0 / 2.2 | 112 / 259 | 1.0000000 with the triangle, 0.9999997 by point |
+| BMW27 | 17,897 / 18,713 | 1.046 | 4,681 / 2,447 | 1,844 / 1,823 | 6,399 / 5,975 | 2.5 / 6.8 | 8.0 / 10.2 | 141 / 383 | 1.0000000 in both modes |
+
+LR3 arm U: 533 charts; area by chart kind 43.5 UV, 0.25 UV-axis, 132.4 geometry, 0.32 packed. BMW27 arm U: 5,162
+charts, of which 2,695 packed; area 466.6 geometry, 21.8 packed. The rigid edit of one object (LR3 walls, BMW27 floor)
+keeps identity, patch count and correspondence tables in both arms; the pose update takes about 1 ms. R1 and R5 hold.
+
+### 8.6 E5, canonical transport in the room fixture (readout R, two state seeds, reference 4,096 spp)
+
+| Room | Baseline | Region | U RMSE | Baseline RMSE | U seed floor | Bound | Holds | Flux orders U / baseline - 1 |
+|---|---|---|---|---|---|---|---|---|
+| cushion | C | cushion | 1.19 % | 1.17 % | 0.14 % | 1.43 % | True | -0.02 -0.02 -0.02 -0.02 -0.01 -0.01 % |
+| cushion | C | cube | 1.64 % | 1.60 % | 0.22 % | 1.99 % | True | -0.02 -0.02 -0.02 -0.02 -0.01 -0.01 % |
+| cushion | C | rest | 1.21 % | 1.19 % | 0.16 % | 1.47 % | True | -0.02 -0.02 -0.02 -0.02 -0.01 -0.01 % |
+| cushion | Cm | cushion | 1.19 % | 1.37 % | 0.14 % | 1.65 % | True | +0.01 +0.01 +0.02 +0.02 +0.03 +0.04 % |
+| cushion | Cm | cube | 1.64 % | 1.60 % | 0.22 % | 1.99 % | True | +0.01 +0.01 +0.02 +0.02 +0.03 +0.04 % |
+| cushion | Cm | rest | 1.21 % | 1.22 % | 0.16 % | 1.51 % | True | +0.01 +0.01 +0.02 +0.02 +0.03 +0.04 % |
+| sofa | C | sofa | 1.87 % | 1.73 % | 0.26 % | 2.16 % | True | -0.01 -0.02 -0.03 -0.05 -0.07 -0.09 % |
+| sofa | C | rest | 1.57 % | 1.65 % | 0.23 % | 2.04 % | True | -0.01 -0.02 -0.03 -0.05 -0.07 -0.09 % |
+| sofa | Cm | sofa | 1.87 % | 1.56 % | 0.26 % | 1.98 % | True | -0.03 -0.04 -0.06 -0.08 -0.10 -0.13 % |
+| sofa | Cm | rest | 1.57 % | 1.54 % | 0.23 % | 1.92 % | True | -0.03 -0.04 -0.06 -0.08 -0.10 -0.13 % |
+
+Object patch counts: cushion room C 106, U 75, Cm 86; sofa room C 256, U 392, Cm 386. T1 and T2 hold in both rooms
+against both baselines.
+
+### 8.7 E6
+
+53 focused tests pass (`run_regression.py`, five modules).
+
+## 9. Observation
+
+1. On the cushion the atlas removes the patches made of several pieces (0 against 26 at a matched count) and the small
+   patches (0.9 % against 32.1 % below 5 % of the nominal area), and the edge step of the known field falls from 2.81 %
+   to 1.28 % (field A; 2.04 % to 0.88 % for field B). The partition figure `04_partition_cushion.png` shows a regular
+   grid that follows the body of the cushion where the candidate shows slivers at the seams of its projection classes.
+2. On the sofa the edge step falls from 3.90 % to 2.37 % (Um against C) and from 3.39 % to 1.38 % (U against Cm). At the
+   nominal size the atlas has 14 patches below 5 % of the nominal area where the matched candidate has 2: Q2 fails in
+   that pairing (3.57 % against 0.52 %).
+3. On the car shell, which has no UV, the atlas has 28 to 38 several-piece patches against 290 to 294 and fewer small
+   patches (27.7 to 31.1 % against 36.0 to 41.3 %), but about 30 % of its patches are still below 5 % of the nominal
+   area, 87 to 104 of its charts are packed charts of tiny parts, and the share of patch edges where the tangent turns by
+   more than 45 degrees is not lower (9.3 % against 9.1 %, 9.4 % against 8.1 %): Q4 fails in both pairings. The field
+   witness changes little (edge step 2.10 % against 2.23 %, 2.12 % against 2.33 %).
+4. On the sphere the pole result of WL141 is kept (S1), but the atlas's edge step is higher than the candidate's at the
+   96-patch size (0.377 % and 0.324 % against 0.263 %, field A) and its patch counts are lower (72 and 64 against 96).
+   The icosphere (G2) and the capped cylinder (G4) controls show the same: edge step 0.411 % against 0.279 % and 0.478 %
+   against 0.260 %.
+5. Canonical transport: in the cushion room the three arms are within noise of each other on the cushion region (U
+   1.19 %, C 1.17 %, Cm 1.37 %). In the sofa room the atlas arm has the highest error on the sofa region (U 1.87 %, C
+   1.73 %, Cm 1.56 %), inside the declared bound. `19_transport_room_sofa.png` shows where: bright blocks at the inner
+   corners of the armrests in arm U that the other arms do not have. All three arms share the bright band at the
+   contact of the sofa and the floor.
+6. Cost: the atlas builds in 1.1 to 4.1 s per object against 0.2 to 0.8 s, and 7 s against 1.7 to 2.5 s for a scene;
+   its chart tensors take 2.3 to 2.8 times the memory (259 against 112 MiB on LR3, 383 against 141 MiB on BMW27). The
+   patch count at the same nominal size is 4.6 to 6.1 % higher at scene level, 29 % lower on the cushion, 53 % higher
+   on the sofa and 10 % higher on the car shell.
+7. Real-asset UV: none of the three witness objects takes its partition from the asset UV. The UV path is exercised by
+   the synthetic controls U1 to U7 and U10 and by 43.5 square metres of LR3 at scene level.
+
+## 10. Verdicts by the frozen mapping (section 5.4)
+
+| Verdict | Result | Inputs |
+|---|---|---|
+| V1 UV reuse capability | SUPPORTED | A1 holds in the 19 controls |
+| V2 geometric partition quality at a matched count | NOT SUPPORTED | Q2 fails on the sofa (U against Cm); Q4 fails on the car shell (both pairings); the other 21 of 24 Q entries hold |
+| V3 functional carrier contract | SUPPORTED | C1 to C7, O1, R1, E6 |
+| V4 artifact witness reduced, not displaced | SUPPORTED | S1, W1, W2 on every object and pairing |
+| V5 canonical transport compatible | SUPPORTED | T1, T2 in both rooms, both baselines |
+| V6 gain not bought with patch count | SUPPORTED | R5 (1.061, 1.046) and all six pairings matched |
+
+No verdict adopts the atlas. PARTIALLY SUPPORTED is not available for V2: the mapping requires the cushion and the sofa
+to hold in both pairings.
+
+## 11. Interpretation (my reading; not part of the frozen verdicts)
+
+- The four things the brief asks to keep apart come out differently. UV reuse capability: the mechanism does what was
+  declared on constructed unwraps, and the available assets give it almost nothing to reuse on curved objects (LR3
+  cushion and sofa UV is fragmented or degenerate, BMW27 has none, Spaceship's is degenerate). The improvement seen on
+  the cushion and the sofa is the geometric atlas, not the UV. Geometric partition quality: clearly better on the
+  cushion, better on most measures on the sofa and the car shell, with two declared measures that are not better.
+  Functional carrier correctness: holds everywhere it was tested. Actual transport fidelity: not improved in either
+  room; on the sofa it is numerically worse than both baselines while inside the bound.
+- The known-field witness and the transport result do not contradict each other: the witness isolates the
+  representation of a smooth field on the object, where patch edges dominate; in the rooms the error of the object
+  region (1.2 to 1.9 %) is of the same size in all arms and includes features common to them (the contact band), and an
+  edge improvement of about one percentage point of a smooth field is not visible in it. A cleaner partition did not by itself give better
+  transport here.
+- V2 fails on two specific measures. The sofa Q2 failure is 14 small patches at the nominal size that the matched
+  candidate does not have; the car-shell Q4 failure is a tangent-turn share that the atlas does not reduce on a shell
+  with many small creased parts. I have not examined where the 14 patches lie.
+- The sphere loss in the edge step comes with a lower patch count in the atlas arm (72 and 64 against 96); the sphere
+  experiment has no pairing at an equal count. The capped cylinder has the higher edge step at an equal count (66
+  against 66), so the count does not explain all of it.
+
+## 12. Unresolved
+
+1. Whether the armrest-corner error of the sofa room in arm U is a chart-boundary effect of the atlas, and whether it
+   persists at other patch sizes.
+2. The 14 sub-5 % patches of the sofa at the nominal size, and the 28 to 31 % of small patches that remain on the car
+   shell.
+3. The edge step on closed smooth bodies (sphere, cylinder) at an equal patch count.
+4. Chart memory 2.3 to 2.8 times that of the candidate and the build time; neither was optimised.
+5. The witness at car-shell size needs more than the card's memory in the original order (section 6); the stop of the
+   PC at 02:35 is not explained.
+6. No asset with a usable UV on a curved object was available, so UV reuse on a real curved asset is untested.
+7. Not covered: learned transport (no training ran), dielectric and medium domains, Spaceship beyond the UV audit, the
+   Global generator.
+
+## 13. Architecture verdict and reproducibility
+
+- Architecture: unchanged. The atlas partition exists as an option of the mesh carrier and is not the default. Whether
+  it is adopted, kept as an option or dropped is the owner's decision; this worklog adopts nothing and authorises no
+  successor.
+- Reproduce: revision b03ccb4e plus the two harness files of Amendment 1 in the results commit;
+  `bash experiments/coflo141a/run_all.sh results/coflo141a/primary evaluation/141A` (the car-shell arms U, Um, Cm with
+  `run_objects.py objects --objects car_shell --lean`). Seeds, budgets and thresholds: section 5. Step log and exit
+  codes: `results/coflo141a/primary/status`.
+- Reviewer package: `evaluation/141A/index.html`, `index.pdf` (one figure per page), 20 figures, `summary.json`,
+  `manifest.json` (sha256 of every file and of the raw sources). Raw output stays in `results/coflo141a/primary`
+  (not tracked).
