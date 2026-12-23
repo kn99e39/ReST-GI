@@ -1,0 +1,32 @@
+{
+ "name": "development precision probe on Spaceship (not a confirmatory protocol): oracle arm, single-flight state and physical probes at 8 launches, to measure how the standard error of the state rows falls with the launch count (the development chain ran 2 launches)",
+ "scene": "spaceship",
+ "patch_size": 0.25,
+ "surface_budget": 4096,
+ "carrier_check": false,
+ "back": "open",
+ "depth": 6,
+ "launches": 8,
+ "packets": 4194304,
+ "camera_spp_per_half": 64,
+ "spatial_per_node": 64,
+ "relation_rays": 4096,
+ "seeds": {
+  "coflo": 1402000,
+  "operators": 1403000
+ },
+ "layout_rule": "protocol_retention.json",
+ "generator": null,
+ "explicit_orders": false,
+ "tolerance": 0.05,
+ "se_max": 0.015,
+ "out": "results/coflo140/dev/spaceship_precision",
+ "storage": "host",
+ "store_roundtrip": false,
+ "parallel_halves": true,
+ "wait_for_retention": true,
+ "reference": {
+  "spp_per_half": 16,
+  "seed": 1401000
+ }
+}

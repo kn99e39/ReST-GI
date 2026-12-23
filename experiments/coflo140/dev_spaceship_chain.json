@@ -1,0 +1,54 @@
+{
+ "name": "development run of the target-scene chain on Spaceship (not a confirmatory protocol): plumbing, memory and time of one full-scale unit of each stage before the Spaceship protocol is frozen",
+ "scene": "spaceship",
+ "patch_size": 0.25,
+ "surface_budget": 4096,
+ "carrier_check": true,
+ "back": "open",
+ "depth": 6,
+ "launches": 2,
+ "packets": 4194304,
+ "camera_spp_per_half": 64,
+ "spatial_per_node": 64,
+ "relation_rays": 4096,
+ "seeds": {
+  "coflo": 1402000,
+  "operators": 1403000
+ },
+ "layout_rule": "protocol_retention.json",
+ "generator": null,
+ "explicit_orders": true,
+ "tolerance": 0.05,
+ "se_max": 0.015,
+ "out": "results/coflo140/dev/spaceship_chain",
+ "storage": "host",
+ "store_roundtrip": true,
+ "parallel_halves": true,
+ "wait_for_retention": true,
+ "reference": {
+  "spp_per_half": 16,
+  "seed": 1401000
+ },
+ "training": {
+  "seed": 1404000,
+  "chunk": 48,
+  "steps_per_record": "one_pass",
+  "lr": 0.001,
+  "lr_final": 1e-05,
+  "warmup": 500,
+  "clip": 10.0,
+  "launches": 4,
+  "packets": 4194304,
+  "record_seed": 1405000,
+  "validation_launches": 16,
+  "validation_seed": 1406000,
+  "validation_every": 341,
+  "probe_steps": -1,
+  "budget": {
+   "hours": 0.001,
+   "min_steps": 341,
+   "max_steps": 341
+  },
+  "static_relations": true
+ }
+}

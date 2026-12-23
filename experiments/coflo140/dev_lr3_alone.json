@@ -1,0 +1,24 @@
+{
+ "name": "development memory and time probe on LR3 (not a confirmatory protocol): one oracle half alone on the card, every stage of protocol_lr3.json at 2 launches instead of 32, to read the peak device memory of one process per stage and the time per launch before the halves of the LR3 chain are run one after the other (worklog 5.5)",
+ "scene": "lr3",
+ "patch_size": 0.25,
+ "back": "open",
+ "depth": 16,
+ "packets": 4194304,
+ "camera_spp_per_half": 64,
+ "spatial_per_node": 64,
+ "relation_rays": 4096,
+ "seeds": {
+  "coflo": 1402000,
+  "operators": 1403000
+ },
+ "layout_rule": "protocol_retention.json",
+ "storage": "host",
+ "store_roundtrip": true,
+ "explicit_orders": true,
+ "tolerance": 0.05,
+ "se_max": 0.015,
+ "launches": 2,
+ "generator": null,
+ "out": "results/coflo140/dev/lr3_alone"
+}

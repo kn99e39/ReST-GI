@@ -1,0 +1,35 @@
+{
+ "name": "WL140 information retention of the per-patch lattice states on the WL139 fixtures (brief 2B, 3)",
+ "frozen": "2026-12-23, before any run of this protocol",
+ "method": "WL139 Phase A representation diagnosis, unchanged (experiments/coflo139/phase_a.py used as a module): physical operators only, readout and composed modes, 256 x 256, 2 halves x 32 launches x 4,194,304 packets, 64 camera spp per half, seed 1391000 (half 2 + 100000); scoring by experiments/coflo139/phase_a_score.py unchanged (stats_b debiased relative L2 on 8 x 8 blocks, 200 bootstrap resamples, three_state 0.05 with SE <= 0.015, n_eff >= 20)",
+ "machine": "LabServer69, RTX 3090",
+ "fixtures": {"area:baseline": 16, "coat:test83_iid_1_L2": 3, "coat:test83_iid_0_L2": 3, "coat:test83_hard_1_L1": 3, "near:0": 6, "sss:0": 6},
+ "representations": {
+  "E-F2": "incident (7, 7) on every patch: the current state, rerun here on the same machine and seeds",
+  "B-F2": "outgoing (5, 11) on every patch: the current state, rerun here",
+  "E-L": "incident state on the fixture's layout",
+  "B-L": "outgoing state on the fixture's layout"
+ },
+ "layout_rule": {
+  "kind": "groups",
+  "angular": "per material group: the smallest node count on the ladder whose measured relative response error is within the tolerance, separately for the incident and the outgoing side (coflo.transport.layout.angular_error: two independent compilations of the group's physical response at the reference (7 -> 11) resolution, incident radiance without angular structure, root mean square over projected solid angle); a patch with several groups takes the largest counts",
+  "tolerance": 0.02,
+  "tolerance_reason": "the camera-visible adequacy tolerance of the project statistics is 0.05; 0.02 per side keeps the two sides together (0.028 in quadrature) well inside it for the least favourable incident radiance. One value, declared before any run; not tuned",
+  "ladder_in": [2, 3, 5, 7],
+  "ladder_out": [2, 3, 5, 7, 11],
+  "spatial": "nodes per axis = ceil(sqrt(patch area) / spacing) + 1 within [2, reference], spacing = patch size / 6 (incident) and patch size / 4 (outgoing): a full patch keeps the reference 7 and 5 nodes, a smaller patch keeps the same node spacing on the surface",
+  "domains": "patches that touch a medium or dielectric boundary keep the reference lattices",
+  "per_node": 4096,
+  "coverage_points": 64,
+  "seed": 140021
+ },
+ "reference": "the frozen Phase A R0 of each fixture (results/coflo139/phase_a/<fixture>_R0.npz, 1,024 spp per half) and the exact-state control X of this run",
+ "primary_rows": "composed mode, band n3p, surface ROI, against R0: E-L@x1 beside E-F2@x1, B-L@x2 beside B-F2@x2 (the frozen Phase A primary rows), per fixture",
+ "secondary_rows": "readout mode rows; bands n1, n2, n2p, total; against X; sss medium ROI (B@x1)",
+ "findings": {
+  "T1_retained": "per fixture and state kind: RETAINED when delta = eps_L - eps_F2 does not meet the frozen loss rule (delta >= 0.05 and delta - 1.96 hypot(SE_L, SE_F2) > 0) and the L row's three_state verdict is not worse than the F2 row's (order ADEQUATE > PRECISION_LIMITED > INADEQUATE; NOT_EVALUABLE rows are reported, not judged); LOSS_REINTRODUCED when the loss rule is met; VERDICT_WORSE otherwise",
+  "T2_overall": "INFORMATION_RETAINED when every primary row is RETAINED; otherwise NOT_RETAINED, with the failing rows named",
+  "T3_size": "state bytes of E-L and B-L against E-F2 and B-F2 per fixture (measurement)"
+ },
+ "consequence": "Target-scene results are produced only after this protocol's rows exist. A NOT_RETAINED outcome is reported as it is; any change of the rule is an append-only amendment with its own rerun"
+}

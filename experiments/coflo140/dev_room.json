@@ -1,0 +1,39 @@
+{
+ "name": "development smoke on the development room (not a target scene, not a confirmatory protocol)",
+ "scene": "devroom",
+ "arm": "family",
+ "patch_size": 0.25,
+ "back": "open",
+ "depth": 6,
+ "launches": 2,
+ "packets": 1048576,
+ "camera_spp_per_half": 4,
+ "spatial_per_node": 64,
+ "relation_rays": 4096,
+ "seeds": {
+  "coflo": 1402000,
+  "operators": 1403000
+ },
+ "layout_rule": "protocol_retention.json",
+ "generator": null,
+ "explicit_orders": true,
+ "tolerance": 0.05,
+ "se_max": 0.015,
+ "out": "results/coflo140/dev/devroom",
+ "training": {
+  "steps": 64,
+  "seed": 1404000,
+  "chunk": 48,
+  "steps_per_record": 8,
+  "lr": 0.001,
+  "lr_final": 1e-05,
+  "warmup": 500,
+  "clip": 10.0,
+  "launches": 2,
+  "packets": 1048576,
+  "record_seed": 1405000,
+  "validation_launches": 4,
+  "validation_seed": 1406000,
+  "validation_every": 2000
+ }
+}

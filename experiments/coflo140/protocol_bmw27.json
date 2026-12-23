@@ -1,0 +1,87 @@
+{
+ "name": "WL140 target scene 2: BMW27 (WL118B export without glass, face normals), unchanged scene",
+ "frozen": "2026-12-23, before any run of this protocol",
+ "machine": "LabServer69, RTX 3090 (the owner's placement). Every stage records the peak device memory of its process (driver number, torch and Dr.Jit together) and its peak torch memory, so the brief's 16 GB statement is a measured number per stage",
+ "scene": "bmw27",
+ "scene_file": "bmw27_scenes/scene_v2_noglass/scene_bmw27_noglass.xml (the 134-shape export of WL118B), 640 x 360, loaded unchanged",
+ "patch_size": 0.25,
+ "back": "open",
+ "carrier": "the Stage A carrier of this scene: 17,400 patches on 133 surfaces (worklog 2.3)",
+ "depth": 16,
+ "depth_reason": "the same depth as the other target scenes (the scene file's own integrator depth is 8); reference, physical controls and states are all truncated at the same depth",
+ "launches": 32,
+ "packets": 4194304,
+ "camera_spp_per_half": 64,
+ "spatial_per_node": 64,
+ "relation_rays": 4096,
+ "seeds": {
+  "coflo": 1402000,
+  "operators": 1403000
+ },
+ "halves": "2 independent halves, seed + 100000 x half",
+ "layout_rule": "protocol_retention.json",
+ "storage": "host",
+ "storage_reason": "host-resident states composed window by window (worklog 3.6): the states of this scene are 12.5 GiB (incident) and 16.5 GiB (outgoing) each and do not fit a device beside their operators",
+ "store_roundtrip": true,
+ "explicit_orders": true,
+ "explicit_launches": 8,
+ "explicit_launches_reason": "the repeated composition is a diagnostic; one composed order of this scene costs about 6.4 microseconds per packet in the mesh inverse map (development profile, worklog 3.9), about 14 minutes at 32 launches; with 8 launches per order the 13 orders take about one hour per half. The Single-flight state, the production tail and the physical controls keep 32 launches",
+ "tolerance": 0.05,
+ "se_max": 0.015,
+ "out": "results/coflo140/scenes/bmw27",
+ "parallel_halves": false,
+ "parallel_halves_reason": "one half holds about 55 to 70 GiB of host memory; the machine has 125 GiB",
+ "wait_for_retention": true,
+ "reference": {
+  "spp_per_half": 1024,
+  "seed": 1401000,
+  "what": "independent path-traced R0 by transport order (experiments/coflo140/reference.py: Mitsuba path integrator, bands from depth differences, nothing of CoFLO)"
+ },
+ "arms": {
+  "oracle": "labelled oracle control: every material group's operator is compiled from the scene's own BSDF. No Global generator; the tail is the explicit repeated composition S C ... from the Single-flight state (orders 3 to 15, 8 launches per order)",
+  "family": "production arm: learned family compilers (WL139 Phase C) for the groups inside a family's declared domain, the scene's BSDF as a labelled oracle operator for every other group (rough plastic, Beckmann rough conductors, a conductor with alpha below the family range: no learned claim for those materials; no group of this scene lies inside the learned rough-conductor family); Single-flight + explicit b3 + the Global generator trained by this protocol. The explicit repeated composition is run beside it as a diagnostic"
+ },
+ "training": {
+  "what": "Global generator of the family arm, trained on this scene's own configuration with online records (fresh source state and physical target Yg per visit, nothing stored); the checkpoint with the lowest validation loss is the selected generator",
+  "seed": 1404000,
+  "chunk": 48,
+  "lr": 0.001,
+  "lr_final": 1e-05,
+  "warmup": 500,
+  "clip": 10.0,
+  "launches": 4,
+  "packets": 4194304,
+  "record_seed": 1405000,
+  "validation_launches": 16,
+  "validation_seed": 1406000,
+  "validation_every": 2000,
+  "steps_per_record": "one_pass",
+  "static_relations": true,
+  "settings_reason": "the rules of protocol_lr3.json unchanged: Phase C optimiser settings; launches per record 4 (development setup check of this scene: source 22 s, target 83 s at 4 launches); steps per record = ceil(patches / chunk) = 363; patch relations built once and shared by the records",
+  "probe_steps": -2,
+  "probe": "the chain first trains 2 records (726 steps) and one validation with these settings and discards the model: its timings set the number of steps below and are reported; nothing else of it is used",
+  "budget": {
+   "hours": 6.0,
+   "min_steps": 2000,
+   "max_steps": 20000
+  },
+  "budget_rule": "steps = floor(6 h / seconds per step), seconds per step = probe seconds / probe steps + validation seconds / 2000, rounded down to a multiple of 2000 and held inside [2000, 20000]; fixed before the first training step (scene_train.py: budget_steps). 20000 is the Phase C step count"
+ },
+ "rows": {
+  "state": "per arm, through the same camera records, against the physical light-traced states on the same layout: Single-flight b2; third order b3 (explicit, and order 3 of the repeated composition); the higher orders b3 .. b15 of the repeated composition; the n >= 3 band of each tail (production, without the Global tail, repeated composition)",
+  "camera": "against R0: n1 and n2 (the camera's direct estimates), n >= 3 and the total image of each tail",
+  "control": "the physical light-traced states read through the same camera records against R0, band n >= 3",
+  "statistic": "experiments/ecro_d01b/stats_b.py: debiased relative L2 over 8 x 8 pixel blocks from the two halves, three_state with tolerance 0.05, SE <= 0.015, n_eff >= 20; scored pixels: every jittered ray of the pixel first hits the front of a carrier surface, in both halves and in R0"
+ },
+ "findings": {
+  "L1_state": "per arm: the three_state verdicts of the state rows (b2, b3, n >= 3 of each tail)",
+  "L2_camera": "per arm: the three_state verdicts of the camera rows (n1, n2, n >= 3 and total of each tail)",
+  "L3_control": "the control row; when it is not ADEQUATE the camera rows of band n >= 3 are reported with the label CONTROL_LIMITED",
+  "L4_scene": "family arm, production tail: REPRESENTED when the state row n >= 3, the camera row n >= 3 and the camera row total are all ADEQUATE; PRECISION_LIMITED when none is INADEQUATE and at least one is PRECISION_LIMITED; otherwise NOT_REPRESENTED with the failing rows named. The same label is reported for the repeated composition of each arm, as a diagnostic",
+  "L5_cost": "measurement: bytes per state and of the kept SceneState, seconds and peak memory (process device memory, torch, host) of layout, operators, state build, stored-state round trip, camera trace and read (frame), training; FITS_16GB when the peak process device memory of state build, stored-state round trip and frame is below 16 GiB",
+  "L6_learned_scope": "share of patches whose operator is a learned family operator, per arm (measurement); no learned claim is made for groups on oracle operators"
+ },
+ "images": "every reported number comes with its images in the reviewer package (evaluation/140): reference and CoFLO per band, the tails against R0, the states against the light-traced states, one absolute error scale",
+ "consequence": "Results are reported as they come out. A change of any setting after the first run is an append-only amendment with its own rerun",
+ "concurrency": "the reference and the oracle arm of this scene may run beside the training of the scene before it (two processes on the device); every record names the other compute processes seen on the device, and timings taken that way are labelled. The training and the family arm of this scene run after the chain before it has ended"
+}
