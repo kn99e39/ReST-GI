@@ -268,3 +268,283 @@ One chain, `experiments/coflo142/run_all.sh <raw> <package>`, one GPU process of
 5080, the GPU steps under `guard142.py`. Raw output in `results/coflo142/primary`, reviewer package in `evaluation/142`.
 The chain stops at the first step that fails. Processes of another session (WL140) use the same GPU and CPU during
 these runs, so every time in M2 is indicative; no criterion depends on a time.
+
+## 5. Execution record
+
+Freeze commit: e50bf2c0 (on e78afd85). Not pushed.
+
+### 5.1 First start of the chain, and Amendment 1 (the test step)
+
+- The chain was started at 06:47:04 at e50bf2c0. Its first step, T, ended with return code 1: 44 of the 45 focused
+  tests passed and `tests.test_coflo_transport_b1.TestResponseOperator.test_lambert_operator_is_passive_and_projected_uniform`
+  failed (0.03106 against its bound 0.03). The chain stopped there, as designed. No other step had run and no unit
+  existed.
+- What that test is: a test of the response compiler from WL139 (7212cf93). It does not import the records. Its
+  Lambert sampler draws from torch's unseeded global stream, and it bounds the largest deviation over 64 bins of a
+  4,096-sample compile by 3 %. Measured after the failure, 200 repeats of the test's statistic in one process: median
+  0.0207, range 0.0120 to 0.0414, 5 of 200 at or above 0.03. The test fails by its own sampling noise in about one run
+  in forty. The same five modules run once more by hand: 45 of 45 passed.
+- Amendment 1 (made before any confirmatory unit existed; my decision, the owner may rule otherwise). The output of the
+  first attempt is kept (`results/coflo142/primary/regression/attempt1_regression.json`, `T_tests.attempt1.log`; the
+  `status` file lists both starts). The chain was started again at 06:48:55 with nothing changed; it runs T again
+  (45 of 45 passed at 06:49:12). The item "tests" of section 4.4 is read on the attempt of the chain that produced the
+  results, and the first attempt is reported beside it. The test is not edited: it belongs to WL139, and its bound and
+  seeding are outside this batch. If the item is read on the first attempt instead, V1 fails by that item alone; K0,
+  K1 and K3 do not depend on it.
+
+### 5.2 The run
+
+- Second start 06:48:55, end 07:32:32, at e50bf2c0, steps in order: T (17 s), E0 (copy), E0b (21 min: KP units 45 to
+  82 s of state build each, KC units 206 to 220 s), E1 arm P (4.7 min), E1 arm C (17.4 min), analysis, report. No step
+  was stopped by the guard; the largest commit of one process was 22.1 GB and the least commit left to the system
+  21.0 GB. Processes of another session used the same GPU during the run.
+- Raw output `results/coflo142/primary` (not tracked); reviewer package `evaluation/142` (12 figures, `index.html`,
+  `index.pdf`, `summary.json`, `manifest.json` with sha256 of the package files and of the raw sources).
+- After the chain, one diagnostic outside the protocol was run for the reading of M2 (section 8, item 5).
+
+## 6. Implementation fact
+
+- `coflo/transport/records.py` exists as a candidate beside the canonical coupling: `SourceRecords`, `CouplingRecords`
+  (`build`, `update`, `apply`, `snapshot`, `restore`) and `compare`. Nothing in the canonical build calls it;
+  `coupling.py`, `compose.py`, `scene_state.py` and `layout.py` are unchanged. `tests/test_coflo_records.py` holds 7
+  tests.
+- Tables of the run: arm P 288 patches, 33,554,432 source records (1,312 MiB) and 18,874,368 coupling records
+  (522 MiB); arm C 312 patches, 33,554,432 source records and 20,447,232 coupling records (566 MiB). 65,536 coupling
+  records per patch (256 / 768 / 1,280 / 1,792 per bin of the four rings); 98.8 % of the coupling records have a
+  receiver endpoint.
+- The record state is not the canonical state of the package. Nothing is adopted and no central document is changed.
+
+## 7. Measurement
+
+### 7.1 Criteria
+
+| Criterion | Arm P | Arm C | All |
+|---|---|---|---|
+| K0 an update without a pose change traces nothing | holds | holds | holds |
+| K1 selective tables equal the full rebuild (and the chain) | holds | holds | holds |
+| K2 states equal within 1e-6 | holds | holds | holds |
+| K3 return to rest | holds | holds | holds |
+| K4 fidelity against the canonical control | holds | holds | holds |
+| tests (attempt that produced the results; first attempt 44 of 45, section 5.1) | | | 45 of 45 |
+
+### 7.2 K0 to K3
+
+Both record seeds give the same counts to the digits shown, so one row stands for both.
+
+| Arm | Edit | Source records kept | kept and different from the full rebuild | Coupling records kept | kept and different | Records of the selective tables bitwise identical to the full rebuild (source / coupling) | Largest relative L2 of a state, selective against full (two seeds) |
+|---|---|---|---|---|---|---|---|
+| P | nudge | 87.3 % | 0 | 66.2 % | 0 | all / all | 6.7e-08, 6.8e-08 |
+| P | sphere_far | 79.1 % | 0 | 64.7 % | 0 | all / all | 6.8e-08, 6.9e-08 |
+| P | cube_turn | 92.8 % | 0 | 84.5 % | 0 | all / all | 6.7e-08, 6.8e-08 |
+| P | both | 66.8 % | 0 | 48.8 % | 0 | all / all | 6.8e-08, 6.9e-08 |
+| C | nudge | 87.3 % | 0 | 61.1 % | 0 | all / all | 6.9e-08, 6.8e-08 |
+| C | sphere_far | 79.1 % | 0 | 59.7 % | 0 | all / all | 7.0e-08, 6.7e-08 |
+| C | cube_turn | 92.8 % | 0 | 85.3 % | 0 | all / all | 6.7e-08, 6.9e-08 |
+| C | both | 66.8 % | 0 | 45.0 % | 0 | all / all | 6.9e-08, 6.8e-08 |
+
+- "all": 33,554,432 of 33,554,432 source records and 18,874,368 (P) or 20,447,232 (C) coupling records are bitwise
+  identical between the selectively updated table and the full rebuild; no record is merely within the tolerance and
+  none differs.
+- Chain rest → nudge → sphere_far → both against the full "both" tables: all records bitwise identical, both tables,
+  both seeds, both arms.
+- Return to rest after each edit: no record differs from the rest tables (16 cases, both tables).
+- Edit without a pose change: 0 records traced, 0.5 ms.
+
+### 7.3 M1: what the rule selects (mean of the two record seeds; shares of all records of the table)
+
+| Arm | Edit | Table | A sender edited | B hit on an edited surface | C segment through the edited box | Traced again | Receiver endpoint changed | Traced again, unchanged |
+|---|---|---|---|---|---|---|---|---|
+| P | nudge | source | 0.0 % | 6.5 % | 6.1 % | 12.7 % | 7.6 % | 5.1 % |
+| P | nudge | coupling | 25.0 % | 4.6 % | 4.3 % | 33.8 % | 29.9 % | 3.9 % |
+| P | sphere_far | source | 0.0 % | 6.5 % | 14.4 % | 20.9 % | 13.0 % | 7.9 % |
+| P | sphere_far | coupling | 25.0 % | 4.6 % | 5.8 % | 35.3 % | 32.2 % | 3.2 % |
+| P | cube_turn | source | 0.0 % | 4.3 % | 2.9 % | 7.2 % | 5.0 % | 2.2 % |
+| P | cube_turn | coupling | 8.3 % | 4.8 % | 2.4 % | 15.5 % | 13.6 % | 1.9 % |
+| P | both | source | 0.0 % | 10.9 % | 22.3 % | 33.2 % | 20.9 % | 12.2 % |
+| P | both | coupling | 33.3 % | 8.3 % | 9.6 % | 51.2 % | 46.0 % | 5.3 % |
+| C | nudge | source | 0.0 % | 6.5 % | 6.1 % | 12.7 % | 7.6 % | 5.1 % |
+| C | nudge | coupling | 30.8 % | 4.2 % | 3.9 % | 38.9 % | 35.3 % | 3.6 % |
+| C | sphere_far | source | 0.0 % | 6.5 % | 14.4 % | 20.9 % | 13.0 % | 7.9 % |
+| C | sphere_far | coupling | 30.8 % | 4.2 % | 5.3 % | 40.3 % | 37.4 % | 2.9 % |
+| C | cube_turn | source | 0.0 % | 4.3 % | 2.9 % | 7.2 % | 5.0 % | 2.2 % |
+| C | cube_turn | coupling | 7.7 % | 4.7 % | 2.4 % | 14.7 % | 12.9 % | 1.9 % |
+| C | both | source | 0.0 % | 10.9 % | 22.3 % | 33.2 % | 20.9 % | 12.2 % |
+| C | both | coupling | 38.5 % | 7.7 % | 8.9 % | 55.0 % | 50.1 % | 4.9 % |
+
+The share A is the share of patches on the edited objects (sphere 72 of 288 patches in arm P, 96 of 312 in arm C; cube
+24): every patch holds the same number of records.
+
+### 7.4 M2: seconds (mean of the two record seeds; another session used the GPU; indicative)
+
+| Arm | Edit | Table | Validity test | Tracing the selected records | Full rebuild of the table |
+|---|---|---|---|---|---|
+| P | nudge | source / coupling | 0.08 / 0.14 | 0.12 / 0.19 | 0.56 / 0.50 |
+| P | sphere_far | source / coupling | 0.08 / 0.14 | 0.18 / 0.19 | 0.56 / 0.50 |
+| P | cube_turn | source / coupling | 0.08 / 0.17 | 0.13 / 0.10 | 0.58 / 0.51 |
+| P | both | source / coupling | 0.11 / 0.13 | 0.27 / 0.28 | 0.57 / 0.50 |
+| C | nudge | source / coupling | 0.08 / 0.20 | 3.19 / 6.87 | 3.63 / 7.32 |
+| C | sphere_far | source / coupling | 0.09 / 0.20 | 4.64 / 6.88 | 5.02 / 7.34 |
+| C | cube_turn | source / coupling | 0.09 / 5.50 | 0.14 / 0.51 | 3.54 / 7.31 |
+| C | both | source / coupling | 0.12 / 0.13 | 4.71 / 7.03 | 5.03 / 7.33 |
+
+- Both tables together, selective against full: arm P 0.5 to 0.8 s against 1.1 s; arm C 10.3 to 12.0 s against 11.0 to
+  12.4 s when the sphere is edited, 6.2 s against 10.9 s for cube_turn.
+- Applying the tables for all orders (s, b_1, ..., b_7): 3.4 s (arm P) and 3.7 s (arm C), the same after a selective
+  update and after a full rebuild, because it is the same operation.
+- For scale, the canonical state-sampled coupling: one stage (32 launches of 2^22 packets) 11.2 s (arm P) and 50 to
+  64 s (arm C); the six stages of the explicit-order state of the control units 45 to 82 s (arm P) and 206 to 220 s
+  (arm C). The record state from nothing (tracing both tables and applying them): 4.6 s (arm P), 14.6 to 16.0 s (arm C).
+- Pose update of the mesh carrier: 1 ms.
+
+### 7.5 M3 and M4: how much the transport values change (first record seed)
+
+Share of the stationary patches whose state changes by more than 1 % of the mean patch L1, and the total relative L1
+change over all patches.
+
+| Arm | Edit | s | b_1 | b_2 (records) | b_2 (canonical, same seed) | R (records) | s total | b_2 total (records) | b_2 total (canonical) | R total |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P | nudge | 7.4 % | 7.4 % | 65.7 % | 70.4 % | 54.2 % | 4.81 % | 2.40 % | 2.28 % | 1.61 % |
+| P | sphere_far | 12.5 % | 12.5 % | 92.1 % | 93.1 % | 93.1 % | 25.90 % | 14.42 % | 14.39 % | 7.53 % |
+| P | cube_turn | 5.3 % | 4.9 % | 47.0 % | 56.1 % | 23.5 % | 7.90 % | 2.22 % | 2.33 % | 1.61 % |
+| P | both | 22.4 % | 22.4 % | 100.0 % | 100.0 % | 100.0 % | 41.56 % | 18.94 % | 18.82 % | 11.58 % |
+| C | nudge | 7.4 % | 7.4 % | 69.0 % | 73.1 % | 56.9 % | 4.92 % | 2.45 % | 2.29 % | 1.64 % |
+| C | sphere_far | 12.5 % | 12.5 % | 92.6 % | 93.1 % | 93.5 % | 25.90 % | 14.46 % | 14.41 % | 7.56 % |
+| C | cube_turn | 4.9 % | 4.5 % | 43.8 % | 52.1 % | 27.8 % | 7.90 % | 2.21 % | 2.33 % | 1.61 % |
+| C | both | 22.9 % | 22.4 % | 100.0 % | 100.0 % | 100.0 % | 41.56 % | 18.98 % | 18.85 % | 11.61 % |
+
+Two builds of the same geometry with different seeds, b_2 at rest: canonical coupling, total difference 0.78 % (P) and
+0.80 % (C), 33.3 % and 37.2 % of the patches above 1 %; records with the two record seeds, 3.22 % and 3.26 %, 96.9 %
+and 90.1 % of the patches above 1 %. The record columns of the table compare two poses with the same record seed: the
+kept records are identical, so those differences contain no sampling noise of the kept part.
+
+### 7.6 K4: fidelity (H band of the camera against the path-traced reference; RMSE relative to the reference level)
+
+Criterion: records against the canonical control with the same compiled response (KP, KC).
+
+| Arm | Pose | Region | Records | Canonical control | Record-seed floor | Bound 1.10 x control + floor | |
+|---|---|---|---|---|---|---|---|
+| P | rest | sphere | 1.486 % | 1.508 % | 0.086 % | 1.746 % | holds |
+| P | rest | cube | 1.761 % | 1.809 % | 0.077 % | 2.066 % | holds |
+| P | rest | rest of the image | 1.495 % | 1.489 % | 0.100 % | 1.738 % | holds |
+| P | edit | sphere | 1.090 % | 1.081 % | 0.042 % | 1.231 % | holds |
+| P | edit | cube | 1.151 % | 1.193 % | 0.077 % | 1.389 % | holds |
+| P | edit | rest of the image | 1.127 % | 1.155 % | 0.113 % | 1.383 % | holds |
+| C | rest | sphere | 1.521 % | 1.552 % | 0.091 % | 1.799 % | holds |
+| C | rest | cube | 1.784 % | 1.821 % | 0.076 % | 2.080 % | holds |
+| C | rest | rest of the image | 1.411 % | 1.410 % | 0.106 % | 1.657 % | holds |
+| C | edit | sphere | 1.071 % | 1.073 % | 0.049 % | 1.229 % | holds |
+| C | edit | cube | 1.157 % | 1.217 % | 0.084 % | 1.424 % | holds |
+| C | edit | rest of the image | 1.226 % | 1.240 % | 0.134 % | 1.499 % | holds |
+
+Flux of the orders 2 to 7, records / control - 1: between +0.003 % and +0.015 % for every order, arm and pose (bound
+1 %).
+
+Reported, not criteria:
+
+- Records against the stored canonical units of WL141 (P0, C): 11 of the 12 region rows hold. Arm C at "both", sphere:
+  records 1.071 %, stored 0.885 %, bound 1.023 %: does not hold. Arm C at rest, sphere: 1.521 % against 1.356 %, bound
+  1.583 %: holds. Flux within 0.06 %.
+- The canonical control against the stored canonical units (two canonical states that differ in the instance of the
+  compiled response and nothing else): arm C sphere at rest 1.552 % against 1.356 % (bound 1.506 %) and at "both"
+  1.073 % against 0.885 % (bound 1.001 %) do not hold; the other 10 rows hold. Two-seed difference of the control units
+  0.012 % to 0.031 %; flux within 0.06 %.
+- Mean bias of the H band on the sphere, arm C at rest: control -1.452 %, records -1.416 %, stored -1.252 %.
+
+### 7.7 M5
+
+Largest difference of the compiled response tensors between the rest fixture and each edited fixture, same compile
+seed: 1.2e-07 for every edit and both arms (one unit of float32 round-off). The compiled response does not depend on
+the pose.
+
+## 8. Observation
+
+1. On this fixture the validity rule kept no record that the full rebuild traces differently: 0 of 33.6 million source
+   records and 0 of 18.9 / 20.4 million coupling records, in 4 edits x 2 seeds x 2 arms, in the chain and on the return
+   to rest. The selectively updated tables are bitwise the fully rebuilt tables.
+2. The states built from the two tables agree to 7e-08 (the applications are the same computation on the same tables;
+   the remainder is the GPU's accumulation order).
+3. The rule traced 14.7 % to 55.0 % of the coupling records and 7.2 % to 33.2 % of the source records again. Between
+   1.9 % and 5.3 % of the coupling records and 2.2 % to 12.2 % of the source records were traced and found unchanged.
+   The largest part of the coupling selection is cause A, which equals the share of patches on the edited objects.
+4. Fidelity: with the same compiled response, the record state and the canonical explicit-order state give the same
+   region errors against the reference within the record-seed floor, in both arms and at both poses, and the same
+   fluxes within 0.015 %. The record state uses one table of 18.9 / 20.4 million uniformly drawn records at every
+   order; the canonical state draws 134 million packets per stage in proportion to the state.
+5. Seconds. In arm P the selective update takes about half of the full rebuild. In arm C it takes about as long as the
+   full rebuild whenever the sphere is edited, and for cube_turn the validity test alone takes 5.5 s. Diagnostic after
+   the run (outside the protocol; `carrier.rays` and the trace-and-address step timed apart for 2^20 coupling records
+   of one sender surface, arm C, rest): evaluating the sender rays takes 0.93 s on the mesh sphere, 0.04 s on the mesh
+   cube and 0.007 s on a wall; tracing and addressing take 0.03 to 0.16 s. The 6.3 million records of the mesh sphere
+   therefore cost about 5.6 s in sender-ray evaluation, whether they are traced (sphere edited: cause A) or tested by
+   rule C (cube edited). The table does not store the sender ray; it is evaluated from the address.
+6. Values. A rigid edit changes s and b_1 on 4.5 % to 22.9 % of the stationary patches by more than 1 %, b_2 on 43.8 %
+   to 100 % and R on 23.5 % to 100 %. After the tables are updated the states are recomputed in full by applying the
+   tables (3.4 to 3.7 s for all orders).
+7. Response instance. The stored canonical units of WL141 were each built with their own compile of the Lambert
+   response from unseeded draws. A canonical state built with one seeded response differs from them in the sphere
+   region's RMSE by 0.12 % (arm P) and 0.20 % (arm C) of the reference level at rest, and in arm C by 0.19 % at
+   "both" and by 0.20 % in mean bias; the two-seed difference of the canonical state itself is 0.012 % to 0.031 %.
+   WL141A's room units were built through the same function.
+8. Per-patch sampling noise of b_2 at this budget is about four times the canonical one (3.2 % against 0.8 % total
+   two-seed difference); in the camera's H band the record-seed floor is 0.04 % to 0.13 % of the reference level.
+
+## 9. Verdicts (mapping of section 4.5)
+
+| Verdict | Outcome |
+|---|---|
+| V1 validity rule sound under rigid edits | SUPPORTED (K0, K1, K3 hold; tests 45 of 45 on the producing attempt; first attempt 44 of 45, section 5.1) |
+| V2 selective update equals the same-architecture full rebuild | SUPPORTED (K2) |
+| V3 the record coupling keeps the estimator's meaning and the canonical fidelity at the declared budget | SUPPORTED (K4, control as stated in section 4 before the freeze) |
+| V4 economics | MEASURED (sections 7.3, 7.4) |
+
+## 10. Interpretation (mine, apart from the verdicts)
+
+- What the batch establishes is narrow and exact: for rigid edits of carrier surfaces in this room, the three causes
+  A, B and C are a sufficient invalidation rule for ray records whose sender endpoint is an object-local address. The
+  equality is bitwise, so V1 and V2 do not rest on a tolerance.
+- Exact reuse lives in the geometry-dependent tables, not in the transport values. From the second order on most
+  stationary patches change by more than 1 % after any of the four edits (observation 6), so a selective update of
+  values has little exact support in a closed room; what is saved is tracing and addressing.
+- Whether that saving is worth anything depends on the carrier. With analytic surfaces tracing is so cheap (1.1 s for
+  both tables) that halving it matters little next to the 3.4 s of applying the tables. With the mesh carrier the
+  cost is dominated by evaluating sender rays on the curved mesh, which the rule does not avoid (observation 5).
+  Storing the sender ray in the record (24 more bytes) or a cheaper chart evaluation would change that; neither was
+  tried.
+- The fidelity result says the record estimator is a correct estimator of the same coupling at about one seventh of
+  the rays per stage. It says nothing about variance in harder states: the draw is uniform in the measure, and the
+  per-patch noise is already four times the canonical one here (observation 8).
+- The dev failure of the first K4 draft and observation 7 are the same fact: in this family of fixtures the compile
+  of the response is a noise source of 0.1 % to 0.2 % on a region, larger than state-seed noise. Comparisons between
+  arms in WL141 and WL141A whose units each compiled their own response carry that spread. I did not re-evaluate
+  those batches.
+- The verdict V1 depends on how the item "tests" is read (section 5.1). The failing test is unrelated to the records
+  and fails by its own sampling noise in about one run in forty.
+
+## 11. Unresolved and limits
+
+- One fixture: a closed diffuse room with two objects, physical Lambert response, depth 8. No learned response, no
+  dielectric or medium domain, no domain exits kept as rays, no emitter edit, no non-rigid edit, no change of the
+  partition.
+- Scale: the coupling table takes 1.8 MiB per patch at this budget (566 MiB for 312 patches). Nothing was measured on
+  a scene with thousands of patches; the count per patch was not tuned.
+- Rule C uses the tracer's bounding box of the edited shape; its conservatism (up to 12.2 % of the source records)
+  was measured only for these two objects.
+- One table is applied at every order. No bias beyond the seed floor was seen in the fluxes or the H band; the
+  correlation between orders was not measured separately.
+- The value update is a full recomputation. Selective or incremental value updates were not attempted.
+- The cost of sender rays on the mesh carrier (observation 5) and the response-instance spread (observation 7) are
+  measured facts without a follow-up here.
+- Seconds were taken while another session used the same GPU.
+
+## 12. Architecture verdict and reproducibility
+
+- Architecture: unchanged. The canonical coupling, the canonical state build and the central documents are as before
+  this batch. `records.py` is a tested candidate; its adoption, the classification of this batch and its number are
+  the owner's decisions. No successor is authorised by this record.
+- Revisions: freeze e50bf2c0 on e78afd85 (branch `Canonical_CoFLO`, worktree `C:/Projects/ReST-GI_wt141`), not
+  pushed. Environment as in section 0.
+- Seeds: record seeds 142001 / 142002 (coupling stream seed + 7), response compile 142900, canonical state seeds
+  141001 / 141002, camera 141100, references 141200 / 141201 (stored units of WL141, hashes in
+  `results/coflo142/primary/control.json`).
+- To reproduce: `bash experiments/coflo142/run_all.sh <raw> <package>`; the tables of section 7 are those of
+  `evaluation/142/summary.json` and `index.html`.
