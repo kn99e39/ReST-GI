@@ -776,3 +776,302 @@ cell and class by connectivity, a frame field continuous across normal classes, 
 chart without collapsed edges in the cells where three classes meet, a normal class that follows the shading normal
 instead of the triangle.
 
+### 4.5 Harness trials before the freeze (development, no result)
+
+The experiment scripts were run at small scale before the protocol was committed. What they showed, and what was
+changed because of it, all before the freeze:
+
+- **Time stamp of 4.1.** The development run of 4.1 is dated "16:40" there; it preceded commit 2d232161 (16:15). The
+  text above stays; this is the correction.
+- **Chi-square bound.** The first draft of C4 asked for chi-square / dof in [0.9, 1.1]. On the plane fixture the
+  statistic has 127 degrees of freedom, so its own standard deviation is sqrt(2 / 127) = 0.125, and the trial values
+  (1.107, 1.135, 1.170, 0.846, imported and candidate alike) are inside one and a half standard deviations. The draft
+  bound was wrong for small meshes. C4 now uses the distribution of the statistic: |chi-square / dof - 1| <=
+  4 sqrt(2 / dof). With 2,000,000 draws a density error of 1 % on a 128-triangle mesh still moves the statistic by
+  about 1.6, so the check keeps its power.
+- **Joined nodes between patches of unequal extent.** The draft of C8 asked the reconstruction to read a linear field
+  on the plane fixture F1 within 1e-9. F1 is scaled by 1.7, so its border cells are narrower (0.225) than the others
+  (0.25). A joined node takes the summed moments over the summed measure, which is the field at the centroid of the
+  joined measure; between patches of extents w1 and w2 that centroid is (w2 - w1) / 12 away from the node. The trial
+  read 1.5e-3 where |grad f| (w2 - w1) / 12 = 1.3e-3. With equal extents (the same sheet unscaled, 16 full cells) the
+  reconstruction reads the linear field to 9e-16. This is a property of the node-correspondence assembly as selected
+  in 4.2, first order in the difference of neighbouring extents, and it is present wherever neighbouring patches differ
+  in extent, which is the normal case on a general mesh. The mechanism is not changed. The exactness check is
+  now made on a fixture with equal patches (F1e), and the unequal case is measured and reported with that estimate
+  (F1). Lumped reading is off by |grad f| w / 12 at every patch border, so the joined value is still closer by the
+  ratio (w2 - w1) / w.
+- **Object size of the primitive sphere: the primitive rows of 4.1 and 4.3 are wrong.** The analytic sphere is the
+  unit sphere scaled by its transform, the mesh has its radius in its vertices. The harness divided the object
+  coordinates of both by the radius 0.5, so on the primitive sphere the field was evaluated at twice the intended
+  argument (a field of twice the spatial frequency). This holds for `dev_sphere.py` and the harness run of 4.1 as well:
+  the primitive rows of the tables in 4.1 and 4.3 (RMS 0.78 % and 1.08 %, max 23 %, pole cap 5.74 %, corner cap
+  0.71 %) and the sentence "keeps 5.7 % RMS in the pole caps" in 4.1 describe that harder field, not the field the
+  mesh rows were measured on. With the object size passed per carrier, the primitive sphere at 12 x 6 patches under
+  the adopted readout reads the intended field A with RMS 0.49 %, max 12.5 %, pole cap 2.66 %, worst 12 degree cap
+  3.67 %, edge step 0.00 % (trial at 5,120 triangles, first channel, three evaluation seeds). The pole concentration
+  is there (pole cap 2.66 % against 0.49 % overall), at about half the size stated in 4.1. The mesh rows of those
+  tables are not affected (identity pose, radius in the vertices). The selection of 4.2 did not rest on the size of
+  the primitive pole error: it rests on the mesh requirement and on the mesh rows. The criteria K1 to K3 of 5.3
+  compare with the primitive arm and were written while the wrong primitive numbers were believed; they are kept as
+  written (the correction makes them harder for the candidate, not easier).
+- **Object frame of the field on a reference-frame carrier.** The harness took "object coordinates" of a mesh point
+  as its coordinates in the frame the carrier keeps its partition in. For the imported carrier that frame is the world
+  at construction, so at a pose other than the identity the imported arm was handed a different field than the
+  candidate (shifted and rotated by the pose; on one cube pose the field came close to zero and the relative error
+  read 3,700). 4.1 and 4.3 used the identity pose and are not affected. Fixed: the field is evaluated in the frame of
+  the mesh's own vertices under the stretch of the pose, for every carrier.
+- **Poses of the fixtures.** The random pose of a fixture depended on which fixtures had run before it. Each fixture
+  now has its own random stream.
+- **Channels.** The field has three channels; the first carries the full spatial and angular variation. The sphere
+  witness (5.3) and every edge-step number use the first channel; the RMS and maximum of C8 are over the three.
+- **Primitive cube of the transport fixture.** Mitsuba's cube is a triangle mesh to the scene adapter, so the draft P0
+  arm carried the cube with the imported mesh carrier. P0 now carries it as the analytic box (2 x 2 patches per face
+  at patch size 0.35), like the analytic sphere.
+- **Two walls of the fixture room faced outwards.** The back and the front wall of the first draft had their normals
+  away from the room; a one-sided diffuse wall seen from behind is black, so the room of the probe was open at two
+  ends in every arm and in the reference alike. Both now face inwards (the mean H band rises from 0.010 to 0.055).
+- **GPU memory.** Three processes together filled the 16 GB and two of them died with "CUDA error: unknown error".
+  Alone they run. The confirmatory runs use as many processes as fit in memory, not more.
+- **Budget and noise of the transport fixture (one probe unit, arm C, pose rest, one state seed, against one reference
+  seed, on the draft room with the two outward walls; no arm was compared).** A state at 32 launches of 2^22 packets per order takes 293 s; a reference unit 44 s.
+  With the draft camera (64 samples per pixel) the physically traced band L2 was already 4.9 % (sphere) to 13.9 %
+  (rest) off its reference band in relative RMSE on 4 x 4 blocks, and the H band 3.9 % to 7.2 %: the camera's own
+  sampling noise, which is the same code in every arm, would have covered differences between carriers. The camera
+  is cheap (3.4 s), so it now takes 1,024 samples per pixel (four passes of 256, because the records of one pass are
+  kept in memory). The state budget is unchanged. The same unit in the final configuration (closed room, 1,024
+  camera samples, two reference seeds): state 218 s, camera read 39 s; the two reference seeds differ by 0.5 % RMSE in
+  every region, L2 is 0.7 % to 1.0 % off its reference band, and the H band of the probe arm is 1.3 % to 1.9 % off
+  with a bias of -1.0 % to -1.5 % in every region, the walls included. The walls are rectangles in every arm, so that
+  bias is not a property of a mesh carrier; whether P0 has it is part of the confirmatory runs.
+- **Real-mesh probe: a patch that holds separate pieces of surface (`Cushions_0001`, patch 0.125, 106 patches in both
+  arms; a probe of the harness at full scale, no criterion evaluated).** The first probe of the candidate gave a round
+  trip of 97.6 % (by the point) and 98.8 % (with the triangle index) with chart differences up to 0.99, 98.7 % after
+  rigid edits, and NaN for the constant radiance; the synthetic fixtures had shown none of this. Cause: the partition
+  is cell by normal class and does not follow connectivity, so a cell of this object can hold pieces of surface that
+  lie apart along the sweep axis. The linear chart then has an interval of u without area. Two defects followed, one
+  in the package and one in the harness, and both were fixed before the freeze:
+  - Package: a u node whose hat lies wholly in such an interval has mass zero. `FunctionalField.radiance` divided
+    its (zero) moment by that mass, and 0 / 0 made every read NaN that touched the node with weight zero; the edge
+    reconstruction and the spreading of a joined node could divide by a zero mass in the same way. Such a node
+    carries no flux and no surface point has weight on it, so the three places now treat it as empty (commit
+    c9cb66f1). The primitive path and the imported mesh path keep their bits (regression trial against 9ceb8c8c: every tensor bitwise equal;
+    58 tests pass, 4 of them new in `tests/test_coflo_carrier_contract.py`, class `SeparatePieces`: one patch with
+    two squares apart, a node without mass, surface points keep their address, a constant radiance reads as constant
+    under L, A and R, deposited flux reads back finite).
+  - Harness: the checks drew chart coordinates uniformly. 4.0 % of such draws on this object lie where the patch has
+    no area; `points` returns the nearest piece edge for them, which is another address. Those coordinates address
+    no surface point. The checks (C2, C5, C6, R2) now draw positions uniformly in the area of the patch with the
+    carrier's own draw, which is the draw the transport uses, and C2 reports the share of the chart without area and
+    the u nodes without mass. The view maps and the edge-step samples skip chart points without area. The NaN of a
+    step was also lost in the running maximum of C5; it is now kept.
+  After both fixes the same probe gives: round trip 100 % with max |dq| 1.6e-11 (both modes); rigid edits 100 %,
+  max |dq| 1.6e-9, field difference 1.5e-13; a carrier rebuilt at the edited pose has the same identity and 100 % the
+  same addresses; constant radiance within 7e-16; 2 of the 530 u nodes of the outgoing lattice are without mass and 7
+  are below 1 % of the plain node mass. What stays as it is, in both arms: one patch and one lattice can span separate
+  pieces of surface (the imported area chart has no interval without area, its coordinate jumps between the pieces
+  instead). It is reported per object (5.5).
+- **Real-mesh probe: patch areas, joined nodes and the edge step.** On the same object the median patch area is 14 %
+  of the nominal cell face and the 5 % quantile is 0.09 % (the object is 0.50 x 0.35 x 0.50 at patch size 0.125, so most
+  cells are cut by the surface). The node correspondence joins 386 of the 1,696 boundary nodes (23 %; 58 % on the
+  sphere of F3): neighbouring patches of unequal extent along the sweep axis have no coincident nodes. Edge-step RMS
+  in the probe: candidate L 3.5 %, A 3.2 %, R 2.7 %; imported L 4.0 %, A 2.9 %. The ratio that criterion R3 bounds by
+  0.5 is 0.68 in this probe. R3 and the mechanism are left as written.
+- **Real-mesh probe: where the edge step sits (`Sofa_0001`, patch 0.25, 256 patches in both arms; same kind of probe).**
+  The second object gave: round trip and rigid edits 100 % for the candidate (max |dq| 1.2e-10), 2,660 of 4,096 boundary
+  nodes joined (65 %), 0.3 % of the chart without area, no u node without mass; the imported carrier rebuilt at the
+  edited pose has 419 patches instead of 256. Edge-step RMS: candidate L 4.5 %, A 4.4 %, R 3.9 %; imported L 4.4 %,
+  A 4.3 %, R 3.8 %, while the median of the candidate under A and R is below 0.001 %. Split of the samples under R: two
+  patches of the same normal class and sweep axis 0.57 % RMS (imported 0.89 %), same class and another sweep axis
+  1.25 %, another normal class 8.4 % RMS with a median of 6.5 % in both arms; the last group holds 97 % (candidate) and
+  96 % (imported) of the summed squares. The normals at the two sides of those samples are within a few degrees of
+  each other (cosine 0.99 to 1.0), only 2 of 22,855 samples cross a crease of more than 10 degrees, and 2 of the 256
+  patches hold more than one connected piece. So on this object the step at a patch boundary is, in both arms, a step
+  between patches of different normal classes, which meet on the tightly rounded parts of the object; boundaries
+  inside a class are close to continuous. The harness now reports this split, the median, and the patches with
+  several pieces (C7, C8); no criterion uses them, and R3 stays as written.
+- **Time of the object part.** The checks and maps take 5.6 min (candidate) and 7.6 min (imported) for the cushion,
+  and 3.0 min and 3.9 min for the sofa.
+
+## 5. Primary protocol (frozen before the confirmatory runs)
+
+Correction to 4.4 (recorded here, the text above stays): the default readout `"assembled"` now joins corresponding
+nodes of mesh faces (at 2d232161 it skipped mesh faces spatially), so the default path changes for mesh carriers in two
+places, the `_section` correction and that assembly. Primitive carriers are unchanged (checked in E6).
+
+Machine: local RTX 5080 (no server is named for this batch). Environment as in section 0. All moments of the field
+harness are float64; transport states are float32 as in the package. Everything below was fixed before any
+confirmatory run. The development runs (4.1, 4.3) and the harness trials of 4.5 are not results. Those trials ran the
+scripts of this section into scratch folders and did show numbers that criteria of this section bound: the sphere
+witness at 5,120 triangles, one transport unit of arm C, and the object part of E4 on both LR3 objects in both arms
+(4.5 gives them). The criteria were written before those trials and none was changed after them; the confirmatory
+runs compute everything again at the frozen revision into `results/coflo141/primary/`.
+
+### 5.1 Arms
+
+| Arm | Carrier | Readouts reported |
+|---|---|---|
+| P0 | primitive carrier (rect, box, sphere), unchanged | A (the adopted readout) |
+| M0 | imported mesh carrier: `chart="area"`, `frame="reference"`, `sweep="class"` | L (as received), A |
+| C | candidate: `chart="linear"`, `frame="object"`, `sweep="tilt"` | A (component), **R (the candidate)** |
+
+L = lumped, A = assembled (node correspondence on mesh faces), R = A with the edge reconstruction. Lattices are the
+canonical ones in every arm (outgoing 5 x 5 x 11 x 11, incident 7 x 7 x 7 x 7, nz = 4, nphi = 16). Nothing learned,
+no capacity, no angular resolution, no sample budget and no patch size is tuned.
+
+### 5.2 E1 Synthetic contract fixtures (`run_fixtures.py`)
+
+Fixtures, each at a non-trivial pose (rotation and translation; F1 also scaled by 1.7). M0 runs the same checks; its
+numbers are reported, the criteria are the candidate's:
+F1 plane (flat sheet, 8 x 8 quads, scaled by 1.7: 49 patches of two extents); F1e the same sheet unscaled (16 equal
+patches); F2 smooth open surface (height field 0.15 sin(2.3 x) cos(1.7 y), vertex
+normals); F3 closed smooth surface (icosphere, 5,120 triangles, radius 0.5, patch 0.25); F4 creases (cube with face
+normals); F4b smooth side with creased rims (capped cylinder, split vertices at the rims); F5 material discontinuity
+(two coplanar sheets that share an edge, two surfaces); F6a two-sided sheet; F6b two surfaces coincident in space;
+F6c one mesh with two parallel layers 0.05 apart inside one cell and class (outside the mechanism: reported).
+
+| Check | Measurement | Criterion |
+|---|---|---|
+| C1 determinism | identity and chart tensors of C built at 5 poses | bitwise equal |
+| C2 round trip | 200,000 addresses of surface points (patch and bin at random, position uniform in the area of the patch by the carrier's own draw, 4.5): address(rays(.)), with the triangle index of the point (what a ray hit supplies) and by the point alone. Also: the share of uniform chart draws that lie where the patch has no area, and the u nodes of the outgoing lattice without mass | with the triangle index: patch and bin equal 100 %, max abs dq <= 1e-7. By the point alone: reported. F6c reported. Chart share without area and nodes without mass: reported |
+| C3 area | sum of patch areas against the mesh area | relative difference <= 1e-9 |
+| C4 measure | node masses per patch; area-uniform draws binned by triangle (2,000,000 draws, chi-square per degree of freedom); a constant radiance read back | sums 1 within 1e-12; \|chi-square / dof - 1\| <= 4 sqrt(2 / dof) (4.5); constant within 1e-9 under L, A and R |
+| C5 rigid edits | translation, rotation, both, 20 consecutive random edits, return to rest. After each: identity; addresses of fixed object points and directions; a field projected at rest and read at the moved points; node-correspondence tables; pose hash at return | identity unchanged; patch and bin equal 100 %, max abs dq <= 1e-7; field difference <= 1e-9 of its maximum; tables equal; pose hash equal at return; the chart object is the same object (no repartition) |
+| C6 rebuild | a carrier built at the edited pose against the edited carrier | C: identity equal, addresses equal as in C5. M0: mismatch rate reported |
+| C7 ownership | groups by surface, side and normal; F5 border; F6a sides; F6b surfaces; F6c layers with and without the triangle index; patches that hold more than one connected piece of surface | no group spans two surfaces, two sides, or two face normals; every address on its own surface and side; F6c and the patches of several pieces reported |
+| C8 representation | smooth field (5.3, field A, object frame): RMS, maximum, edge step under L, A, R for M0 and C, with its median and its split by the normal classes and sweep axes of the two patches, by crease, by patch size and by patches of several pieces (4.5); on F1 and F1e a field linear in space | F1e: R reads the linear field within 1e-9; F1 reported against \|grad f\| (w2 - w1) / 12 (4.5); the rest reported |
+
+### 5.3 E2 Sphere artifact witness (`run_repr.py`)
+
+Sphere of radius 0.5; icosphere with 20,480 triangles and exact normals. Budgets: P0 12 x 6 = 72 patches; mesh arms at
+patch size 1/3 (54 patches) and 0.25 (96 patches), which bracket the baseline. Two fields, both in the object frame:
+field A (the development field of 4.1) and field B (`smooth_field_b`, not used before: other frequency, phase and axes,
+committed with this protocol). Deterministic projection; evaluation at 400,000 points for each of the seeds 3, 4, 5
+(the reported value is the mean; the spread is reported). All numbers are on the first channel (4.5). The sphere is at
+a pose that is not the identity (rotation and translation), the same for every arm. Metrics: relative RMS; maximum; pole-cap RMS (12 degree caps
+around +-y of the object frame, the lat-long poles); worst-cap RMS (the largest 12 degree-cap RMS over 2,562 cap centres
+on the sphere); edge-step RMS and p99 (jump of the read radiance across patch edges with the truth jump removed).
+
+| Criterion | Statement (candidate = C with R) | Holds for |
+|---|---|---|
+| K1 pole artifact | pole-cap RMS <= 0.25 x that of P0/A | both budgets, both fields |
+| K2 not displaced | worst-cap RMS <= worst-cap RMS of P0/A | both budgets, both fields |
+| K3 overall | RMS at 54 patches <= RMS of P0/A at 72 patches | both fields |
+| K4 edge step | edge-step RMS <= 0.5 % and p99 <= 2 % (WL139D called 2 % steps visible; the adopted readout has 0.01 % on regular edges) | both budgets, both fields |
+| K5 reduction | edge-step RMS <= 0.5 x that of M0/L at the same patch size | both budgets, both fields |
+
+Reported without a criterion: the cost of the reconstruction under node noise (independent relative noise of 5 % on
+every node moment, seeds 11, 12, 13: RMS of the read noise under A and R); the same metrics for C/A and M0/A; the
+flux change of R (total of the reconstructed moments against the total of the state).
+
+### 5.4 E3 Transport fixture with an independent reference (`run_transport.py`, `scene141.py`)
+
+Closed diffuse room (3 x 3 x 2.4, rectangles in every arm, patch 0.5), a ceiling area light, a sphere (radius 0.5) and
+a cube (edge 0.7) authored in their own frames and placed by rigid poses; pose "rest" and pose "edit" (both objects
+moved and rotated).
+
+| Arm | Sphere | Cube | Readouts |
+|---|---|---|---|
+| P0 | analytic sphere, 12 x 6 patches | analytic box, 2 x 2 patches per face | L, A |
+| M0 | mesh, patch 0.25 | mesh, patch 0.35 | L, A |
+| C | mesh, patch 0.25 | mesh, patch 0.35 | L, A, R |
+| C54 | mesh, patch 1/3 | mesh, patch 0.35 | A, R |
+
+The mesh arms share one physical scene (icosphere with 20,480 triangles, 12-triangle cube); P0 has the analytic shapes,
+so each kind of scene has its own reference. The state is R = b_2 + ... + b_7, built with the physical operators only
+(compiled Lambert response, sampled coupling): 32 launches of 2^22 packets per order, state seeds 141001 and 141002.
+The camera (256 x 256; four passes of 256 samples per pixel, seeds 141100 to 141103, averaged) adds EMIT, L1 and L2
+physically and reads H from R. Reference: Mitsuba
+path integrator on the same camera rays, depth 8, 4,096 samples per pixel, seeds 141200 and 141201, split into EMIT,
+n1, n2 and n3..8. At the edit pose the candidate keeps the carrier object and the operators constructed at rest and
+takes the pose by `set_pose`; the other arms are constructed at the edit pose (the imported carrier has no other way
+to keep its partition rule).
+
+Metrics on the H band against the reference band n3..8, on images box-averaged over 4 x 4 pixels. Regions are sets of
+blocks: "sphere" and "cube" are the blocks all of whose camera samples (16 per pixel) hit that object first; "rest"
+the blocks none of whose samples hits an object; the remaining blocks (silhouettes) are reported without a criterion.
+Reference of an arm = mean of the two reference seeds of its scene. Relative RMSE = RMS difference over the blocks of
+the region and the three channels / mean reference there, averaged over the two state seeds; relative bias = mean H /
+mean reference - 1. Noise floors: the same RMS difference between the two state seeds of one arm and readout
+(state-seed floor), and between the two reference seeds.
+
+| Criterion | Statement (candidate = C with R) | Holds for |
+|---|---|---|
+| T1 fidelity | region RMSE <= 1.10 x the region RMSE of P0/A + the state-seed floor of the candidate | sphere, cube, rest; pose rest |
+| T2 edit | T1 at pose edit; identity, patch count and node-correspondence tables unchanged by the edit | pose edit |
+| T3 flux | total moment of every order b_2 .. b_7 within 1 % of P0 (mean of the two seeds) | both poses |
+
+Reported: the same metrics for M0 (L, A), C/A, C/L and C54; the patch counts of M0 at both poses; times of
+construction, pose update, state build and readout; the camera-side bands L1 and L2 against their reference bands
+(the same code in every arm); partition, chart coordinates and frames seen by the camera at both poses (768 x 768).
+
+### 5.5 E4 Real mesh (`lr3_cache.py`, `run_lr3.py`)
+
+LR3 (Bitterli living-room-3, TransGI conversion). The scene file is read once and not edited; its 24 meshes that are
+not emitters (491,296 triangles) are rebuilt from their vertex arrays (world coordinates as loaded, so the object frame
+of a mesh is the world at load) with stand-in diffuse materials, which no carrier operation reads; a surface is
+two-sided where its material is two-sided and its mesh is not closed, as in the package adapter.
+
+(a) Whole scene, patch size 0.25, M0 and C: patches, construction time, node-correspondence time and counts (members,
+open edges), node-mass time, bytes of the chart tables, addresses per second with and without the triangle index.
+(b) Scene camera (1280 x 720), 4 samples per pixel: every first hit on a carrier surface is addressed with its
+triangle index and mapped back by `rays`. Criterion R1: at least 99.9 % of the hits come back within 1e-3 patch
+sizes on the same surface, for C; M0 and addressing by the point alone are reported.
+(c) Rigid edits of `Cushions_0001` (65,472 triangles, smooth, closed) and `Sofa_0001` (105,472 triangles), each
+recentred on its bounding box and carried as one object (patch sizes 0.125 and 0.25): the sequence of C5 on 200,000
+object points. Criterion R2: identity unchanged, patch and bin equal 100 %, max abs dq <= 1e-6 (float32 vertex data);
+pose-update time reported. C2, C3, C4, C6 and C7 are reported for both objects, with the patch areas against the
+nominal cell face, the share of the chart without area, the u nodes without mass and the share of boundary nodes that
+the node correspondence joins (4.5).
+(d) Field representation on both objects (field A in the object frame, scaled by the largest coordinate of the
+object): RMS, maximum, edge step under L, A, R. Criterion R3: edge-step RMS of C/R <= 0.5 x M0/L on both objects; the
+absolute values against the thresholds of K4 and the split of the edge step (C8) are reported.
+(e) Transport: the fixture room of E3 with `Cushions_0001` (recentred, real size, its up axis turned to the room's,
+at (-0.35, -0.2, 0.8); patch 0.125) in place of the sphere and the cube as in E3, arms M0 and C, pose rest, the
+budgets, seeds, regions and metrics of E3. Criterion R4: region RMSE of C/R <= 1.10 x that of M0/L + the state-seed
+floor of the candidate, for cushion, cube and rest (no primitive arm exists for this object).
+(f) Budget. Criterion R5: patches of C <= 1.05 x patches of M0 at the same patch size, whole scene.
+
+### 5.6 E5 Learned components (`run_learned.py`) and E6 canonical regression (`run_regression.py`)
+
+E5. No training. On the candidate carrier of the fixture room: relation features (`form_factors`, `PatchGeometry`);
+the WL139 Phase C generator of the diffuse scene (`results/coflo139/phase_c/area_generator_final.pt`) loaded and
+applied to a source state (`global_incident`); which patch features change when the carrier takes the edit pose; the
+WL139 medium kernel (`results/coflo139/phase_c/sss_kernel.pt`): its address features on the sphere before and after
+the edit, and a forward pass. Reported: runs or fails, finiteness, shapes that depend on the carrier, and for every
+learned parameter set whether it is tied to addresses of the carrier it was trained on. Both checkpoints were trained
+on other scenes and other carriers: no fidelity of a learned component on the candidate carrier is claimed.
+
+E6. The package tests (carrier contract, mesh carrier, surfaces, readout, scene state, package, transport B1, B2,
+optical room) pass. On a primitive carrier (the P0 scene of E3) the tensors of `rays`, `address`,
+`FunctionalField.radiance`, `assemble_values` and the radiance read from it, `AddressField.sample` and `form_factors`
+are computed twice at 9ceb8c8c (before any WL141 change of the package) and once at the frozen revision, in separate
+processes. Criterion E6: every tensor is bitwise equal between the revisions, or, where the base does not reproduce
+itself bitwise on this GPU, differs by no more than the base differs from itself.
+
+### 5.7 Verdicts
+
+A verdict is SUPPORTED when every criterion listed for it holds, NOT SUPPORTED when a criterion that defines the claim
+fails everywhere it is tested, and CONDITIONALLY SUPPORTED otherwise, with the failing condition named. No threshold is
+changed after the runs.
+
+| Verdict | Criteria |
+|---|---|
+| V1 pose-independent semantic carrier | C1, C5, C6, T2 (identity part), R2 |
+| V2 general mesh ownership and parameterization | C2, C7, R1 |
+| V3 physical measure correctness | C3, C4, T3 |
+| V4 chart and pole artifact mitigation | K1, K2, K4, K5, R3 |
+| V5 canonical transport compatibility | E6, T1, T2, R4 (E5 reported, not a criterion) |
+| V6 preservation of the representation budget | K3, R5, lattice sizes unchanged |
+
+The criteria are evaluated by `analyze141.py` from the raw outputs. For the verdict on the representation budget the
+lattice sizes are those of 5.1 in every arm by construction.
+
+### 5.8 Execution
+
+Local RTX 5080. Raw outputs in `results/coflo141/primary/` (not tracked), reviewer package in `evaluation/141/`
+(`report141.py`: one error scale for the known-field figures, 0 to 0.05 field units, and one for the H band of every
+transport figure, 0 to 0.003 radiance units (about 5 % of the mean H band); one exposure). Every part runs one process at a time: one transport state
+uses 9.5 GB of the 16 GB and keeps the GPU at 96 % (probe), so a second process does not fit. The chain is
+`experiments/coflo141/run_all.sh` (order: E6, E1, E2, E4 scene, E4 objects, E5, E3, E4 transport, analysis, package);
+it records the revision and the hashes of the LR3 cache and of the two checkpoints in `revision.txt`. pytest is not
+installed in the project environment; the tests run with a pytest kept outside the repository.

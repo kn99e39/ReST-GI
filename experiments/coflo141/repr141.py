@@ -32,22 +32,53 @@ def smooth_field(x, w):
     return torch.stack((base, 1.0 + 0.5 * (base - 1.0), 0.8 + 0.3 * (w @ e1) ** 2), -1)
 
 
+def smooth_field_b(x, w):
+    """Second smooth positive radiance (other frequency, phase and axes than smooth_field; >= 0.5). Same contract."""
+    e1 = torch.tensor([0.00, 0.60, -0.80], dtype=DT, device=x.device)
+    e2 = torch.tensor([0.80, 0.36, 0.48], dtype=DT, device=x.device)
+    e3 = torch.tensor([0.60, -0.48, -0.64], dtype=DT, device=x.device)
+    base = (1.0 + 0.20 * torch.sin(3.1 * (x @ e1) + 1.0) + 0.12 * torch.cos(1.9 * (x @ e2)) * (w @ e3)
+            + 0.15 * ((w @ e1) ** 2 - 1 / 3) + 0.10 * (x @ e3))
+    return torch.stack((base, 1.0 + 0.6 * (base - 1.0), 0.9 + 0.2 * (w @ e2) * (x @ e1)), -1)
+
+
 class Frame:
-    """World <-> object-frame evaluation of the field for one carrier surface (the field moves with the surface)."""
+    """World <-> object-frame evaluation of the field for one carrier surface (the field moves with the surface).
+
+    The object frame is the frame of the surface's own data at its real size: for a mesh, its vertices under the
+    stretch of the pose (no rotation, no translation), whatever frame the carrier keeps its partition in; for an
+    analytic primitive, the unit shape (its size is in ``scale``)."""
 
     def __init__(self, carrier, surface, scale):
         self.car, self.s, self.scale = carrier, surface, scale
 
+    def _matrix(self):
+        m, _ = self.car._matrices[self.s]
+        if self.s in getattr(self.car, "_charts", {}):      # mesh: world = rigid part of the pose applied to stretch * vertex
+            from coflo.geometry.surfaces import _stretch
+            m = m @ torch.linalg.inv(_stretch(m).to(m.device))
+        return m
+
     def __call__(self, f, p, w):
-        m, inv = self.car._matrices[self.s]
-        rest = getattr(self.car, "_charts", {}).get(self.s)
-        if rest is not None:                               # mesh: the pose acts on the rest frame
-            m = m @ rest[1]
-            inv = torch.linalg.inv(m)
-        x = p @ inv[:3, :3].T + inv[:3, 3]
-        d = w @ inv[:3, :3].T
-        d = d / torch.linalg.norm(d, dim=-1, keepdim=True)
+        x, d = self.local(p, w)
         return f(x / self.scale, d)
+
+    def local(self, p, w=None):
+        """World points (and directions) in the object frame (unscaled)."""
+        inv = torch.linalg.inv(self._matrix())
+        x = p @ inv[:3, :3].T + inv[:3, 3]
+        if w is None:
+            return x
+        d = w @ inv[:3, :3].T
+        return x, d / torch.linalg.norm(d, dim=-1, keepdim=True)
+
+    def world(self, x, w=None):
+        m = self._matrix()
+        p = x @ m[:3, :3].T + m[:3, 3]
+        if w is None:
+            return p
+        d = w @ m[:3, :3].T
+        return p, d / torch.linalg.norm(d, dim=-1, keepdim=True)
 
 
 def density(carrier, patch, q):
@@ -135,7 +166,7 @@ def interior_error(field, frame, f, count, seed, patches=None):
     q = torch.rand((count, 4), dtype=DT, device=dev, generator=g)
     q = uniform_q(car, patch, q)
     p, n, w = car.rays(patch, bins, q)
-    return dict(point=p, normal=n, patch=patch, q=q, read=read(field, patch, bins, q), truth=frame(f, p, w))
+    return dict(point=p, normal=n, patch=patch, bins=bins, q=q, read=read(field, patch, bins, q), truth=frame(f, p, w))
 
 
 def edge_jumps(field, frame, f, surface, per_edge=24, delta=1e-3, seed=0, patches=None, chunk=1 << 18):
@@ -145,12 +176,13 @@ def edge_jumps(field, frame, f, surface, per_edge=24, delta=1e-3, seed=0, patche
     edge are addressed by position, and one world direction that lies in both exterior hemispheres is read on both
     sides. Returns a dict of per-sample tensors: patch, edge (0: u=0, 1: u=1, 2: v=0, 3: v=1), neighbour patch,
     jump [n, 3] = (inside read - outside read) - (inside truth - outside truth), truth [n, 3], collapsed (the edge
-    has no length there), gap (the outside point is not on the surface: no neighbour)."""
+    has no length there), gap (the outside point is not on the surface: no neighbour), normal_cos (cosine between the
+    surface normals at the two addressed points)."""
     car = field.carrier
     dev = car.device
     g = torch.Generator(device=dev).manual_seed(seed)
     patches = torch.nonzero(car.patch_surface == surface)[:, 0] if patches is None else patches
-    out = {k: [] for k in ("patch", "edge", "other", "jump", "truth", "collapsed", "gap", "point")}
+    out = {k: [] for k in ("patch", "edge", "other", "jump", "truth", "collapsed", "gap", "point", "normal_cos")}
     rows = patches.repeat_interleave(4 * per_edge)
     edge = torch.arange(4, device=dev).repeat_interleave(per_edge).repeat(len(patches))
     for s in range(0, len(rows), chunk):
@@ -191,14 +223,17 @@ def edge_jumps(field, frame, f, surface, per_edge=24, delta=1e-3, seed=0, patche
         w = w / torch.linalg.norm(w, dim=-1, keepdim=True)
         pin, bin_, qin, cin = car.address(srf, x_in, w)
         pout, bout, qout, cout = car.address(srf, x_out, w)
-        back, _, _ = car.rays(pout, zero, torch.cat((qout[:, :2], half[:, None], half[:, None]), -1))
+        back, n_out, _ = car.rays(pout, zero, torch.cat((qout[:, :2], half[:, None], half[:, None]), -1))
+        _, n_in, _ = car.rays(pin, zero, torch.cat((qin[:, :2], half[:, None], half[:, None]), -1))
         gap = torch.linalg.norm(back - x_out, dim=-1) > 20 * step
         rin, rout = read(field, pin, bin_, qin), read(field, pout, bout, qout)
         tin, tout = frame(f, x_in, w), frame(f, x_out, w)
         ok = (cin > 0.1) & (cout > 0.1) & (pin == patch)
+        ok &= density(car, patch, torch.stack((u, v, half, half), -1)) > 0      # the chart has surface at the edge point
         keep = ok
         for k, val in (("patch", patch), ("edge", e), ("other", pout), ("jump", (rin - rout) - (tin - tout)),
-                       ("truth", 0.5 * (tin + tout)), ("collapsed", collapsed), ("gap", gap), ("point", pe)):
+                       ("truth", 0.5 * (tin + tout)), ("collapsed", collapsed), ("gap", gap), ("point", pe),
+                       ("normal_cos", (n_in * n_out).sum(-1))):
             out[k].append(val[keep])
     return {k: torch.cat(v) for k, v in out.items()}
 
@@ -214,3 +249,72 @@ def summary(samples):
     rel = (samples["read"] - samples["truth"]) / samples["truth"]
     return dict(rms=float(rel.pow(2).mean().sqrt()), mean=float(rel.mean()), p99=float(rel.abs().flatten().quantile(0.99)),
                 max=float(rel.abs().max()))
+
+
+def view_maps(field_by_name, frame, f, patches, view, up, extent, resolution=384, per_patch=None, chunk=None):
+    """Orthographic maps of one surface seen along -view (object frame): for every readout in field_by_name the read
+    radiance towards the viewer, plus truth, patch index and chart coordinates. Chart points of every patch (uniform in
+    the chart) that face the viewer are splatted into the nearest pixel and averaged. Returns numpy arrays
+    [resolution, resolution(, 3)]; pixels without a point are NaN. per_patch: chart points per axis; by default
+    1.6 per pixel across the square root of the largest patch area (32 to 256)."""
+    import numpy as np
+    any_field = next(iter(field_by_name.values()))
+    car = any_field.carrier
+    dev = car.device
+    view = torch.tensor(view, dtype=DT, device=dev)
+    view = view / torch.linalg.norm(view)
+    upv = torch.tensor(up, dtype=DT, device=dev)
+    right = torch.linalg.cross(upv, view)
+    right = right / torch.linalg.norm(right)
+    upv = torch.linalg.cross(view, right)
+    names = list(field_by_name)
+    acc = {k: torch.zeros(resolution * resolution, 3, dtype=DT, device=dev) for k in names + ["truth", "chart", "tangent"]}
+    cnt = torch.zeros(resolution * resolution, dtype=DT, device=dev)
+    pid = torch.full((resolution * resolution,), -1, dtype=torch.long, device=dev)
+    depth = torch.full((resolution * resolution,), -1e30, dtype=DT, device=dev)
+    if per_patch is None:
+        widest = float(car.patch_area[patches].max().sqrt())
+        per_patch = int(min(256, max(32, math.ceil(1.6 * widest / (2 * extent / resolution)))))
+    chunk = chunk or max(1, (1 << 20) // (per_patch * per_patch))
+    g = (torch.arange(per_patch, dtype=DT, device=dev) + .5) / per_patch
+    uv = torch.stack(torch.meshgrid(g, g, indexing="ij"), -1).reshape(-1, 2)
+    half = torch.full((len(uv), 2), .5, dtype=DT, device=dev)
+    for stage in (0, 1):                     # 0: front-most depth per pixel; 1: accumulate the points at that depth
+        for s0 in range(0, len(patches), chunk):
+            pc = patches[s0:s0 + chunk]
+            patch = pc.repeat_interleave(len(uv))
+            q = torch.cat((uv, half), -1).repeat(len(pc), 1)
+            on = density(car, patch, q) > 0              # chart points where the patch has area
+            patch, q = patch[on], q[on]
+            p, _, _ = car.rays(patch, torch.zeros_like(patch), q)
+            _, _, _, t, b, n = car.locate(car.patch_surface[patch], p, patch=patch)
+            x = frame.local(p)
+            _, w_world = frame.world(x, view[None].expand(len(x), 3))
+            px = ((x @ right) / extent * .5 + .5) * resolution
+            py = (.5 - (x @ upv) / extent * .5) * resolution
+            keep = ((w_world * n).sum(-1) > 0.03) & (px >= 0) & (px < resolution) & (py >= 0) & (py < resolution)
+            patch, q, p, t, b, n, x, w_world, px, py = (v[keep] for v in (patch, q, p, t, b, n, x, w_world, px, py))
+            pix = py.long().clamp(0, resolution - 1) * resolution + px.long().clamp(0, resolution - 1)
+            z = x @ view
+            if stage == 0:
+                depth.scatter_reduce_(0, pix, z, "amax")
+                continue
+            sel = torch.nonzero(z >= depth[pix] - 0.02 * extent)[:, 0]
+            pix = pix[sel]
+            bins, zz, pp, _ = car.direction_coords(w_world[sel], t[sel], b[sel], n[sel])
+            q4 = torch.stack((q[sel, 0], q[sel, 1], zz, pp), -1)
+            acc["truth"].index_add_(0, pix, frame(f, p[sel], w_world[sel]))
+            for k in names:
+                acc[k].index_add_(0, pix, read(field_by_name[k], patch[sel], bins, q4))
+            acc["chart"].index_add_(0, pix, torch.stack((q[sel, 0], q[sel, 1], torch.zeros(len(sel), dtype=DT, device=dev)), -1))
+            acc["tangent"].index_add_(0, pix, frame.local(p[sel], t[sel])[1])
+            cnt.index_add_(0, pix, torch.ones(len(pix), dtype=DT, device=dev))
+            pid[pix] = patch[sel]
+    out = {}
+    empty = (cnt == 0)
+    for k, v in acc.items():
+        img = v / cnt.clamp_min(1)[:, None]
+        img[empty] = float("nan")
+        out[k] = img.view(resolution, resolution, 3).cpu().numpy()
+    out["patch"] = pid.view(resolution, resolution).cpu().numpy()
+    return out
