@@ -1075,3 +1075,212 @@ uses 9.5 GB of the 16 GB and keeps the GPU at 96 % (probe), so a second process 
 `experiments/coflo141/run_all.sh` (order: E6, E1, E2, E4 scene, E4 objects, E5, E3, E4 transport, analysis, package);
 it records the revision and the hashes of the LR3 cache and of the two checkpoints in `revision.txt`. pytest is not
 installed in the project environment; the tests run with a pytest kept outside the repository.
+
+## 6. Results of the confirmatory runs (2026-12-23, frozen revision 60f3631a)
+
+The chain `experiments/coflo141/run_all.sh` ran once, from 19:09 to 21:56 on the local RTX 5080, on a clean tree at
+60f3631a; every step ended with exit code 0 and none was repeated. Raw outputs: `results/coflo141/primary/` (not
+tracked; `revision.txt` holds the revision and the hashes of the LR3 cache and the two checkpoints, `status` the step
+times). Reviewer package: `evaluation/141/` (`index.html`, `index.pdf` with one figure per page, 13 figures,
+`summary.json`, `manifest.json` with the sha256 of every package file and of the 54 raw files). No protocol amendment
+was made.
+
+### 6.1 Implementation fact
+
+- The candidate carrier is `SurfaceSpec(kind="mesh", chart="linear", frame="object", sweep="tilt")` with the assembled
+  readout plus edge reconstruction (`assemble_values(..., reconstruct=True)`), as selected in 4.2 and amended in 4.4;
+  package revisions 18e4d044 and c9cb66f1 (4.5). The defaults of the package are still the imported behaviour: nothing
+  in `coflo/` uses the candidate options unless a caller passes them, and `coflo/` does not import `experiments/`.
+- Partition: cells of the patch size in the object's rest frame by dominant normal class. It is the partition rule of
+  the imported carrier, taken in the object frame instead of the reference frame. It follows neither mesh edges nor UV
+  seams nor connectivity.
+- Identity: `carrier.identity` hashes the partition inputs without the pose; `pose_hash()` and `pose_revision` carry
+  the pose. `set_pose` keeps the chart objects.
+- What was not changed: the Global Generator, the training objectives, the angular lattice, the coupling budgets, the
+  primitive carrier, `SceneState` (WL140 holds its edits), and no learned component was trained.
+
+### 6.2 Measurement
+
+Criteria (5.2 to 5.6), as evaluated by `analyze141.py`:
+
+| Criterion | Result | Numbers |
+|---|---|---|
+| C1 determinism | holds, 10 of 10 fixtures | identity and chart tensors bitwise equal over 5 construction poses; the imported carrier has 5 identities and, on 9 of 10 fixtures, different patch counts per pose (e.g. F1 100, 61, 94, 86, 93) |
+| C2 round trip | holds, 10 of 10 | 100 % with the triangle index and by the point alone, max abs dq <= 2.2e-12 |
+| C3 area | holds, 10 of 10 | relative difference <= 3.3e-16 |
+| C4 measure | holds, 10 of 10 | mass sums within 2.2e-16; chi-square per degree of freedom 0.978 to 1.221, each inside its bound; constant radiance within 8.9e-16 under L, A, R |
+| C5 rigid edits | holds, 10 of 10 | patch and bin equal 100 % after translation, rotation, both, 20 consecutive edits and the return; max abs dq <= 2.2e-12; field difference <= 3.6e-13; identity, tables, chart objects and the pose hash at return unchanged; pose update 0.6 to 1.2 ms |
+| C6 rebuild | holds, 10 of 10 | a carrier built at the edited pose has the same identity and 100 % the same addresses; the imported carrier: other identity, 0 % |
+| C7 ownership | holds, 10 of 10 | no group spans two surfaces, sides or face normals; every address on its own surface and side. F6c (outside the mechanism): all 16 patches hold both layers, every point maps back with and without the triangle index |
+| C8 linear field | holds (F1e) | R reads the linear field within 4.4e-16 on equal patches; on F1 (patches of two extents) 1.49e-3 against the estimate 1.28e-3 |
+| K1 pole cap | holds, 4 of 4 | C/R 0.29 % (54) and 0.19 % (96) against P0/A 2.66 %, field A; 0.53 % and 0.33 % against 3.77 %, field B |
+| K2 worst cap | holds, 4 of 4 | C/R 1.05 %, 1.04 % against 3.67 % (A); 1.24 %, 0.93 % against 4.41 % (B) |
+| K3 budget | holds, 2 of 2 | RMS of C-54/R 0.468 % against P0 (72 patches) 0.490 % (A); 0.515 % against 0.671 % (B) |
+| K4 edge step, absolute | **fails in 1 of 4** | C-54/R field A: RMS 0.538 % (bound 0.5 %), p99 2.011 % (bound 2 %). Holds for C-54 field B (0.482 %, 1.898 %) and for C-96 (0.263 %, 0.937 % and 0.244 %, 0.988 %) |
+| K5 edge step, relative | holds, 4 of 4 | C/R 0.54 %, 0.48 %, 0.26 %, 0.24 % against M0/L 2.77 %, 2.76 %, 2.14 %, 2.05 % |
+| T1 transport, rest | holds, 3 of 3 regions | H band RMSE of C/R against P0/A: sphere 1.36 % / 1.39 %, cube 1.88 % / 1.89 %, rest 1.38 % / 1.44 % (bounds 1.69 %, 2.27 %, 1.90 %) |
+| T2 transport, edit | holds, 3 of 3 regions | sphere 0.89 % / 1.05 %, cube 1.16 % / 1.31 %, rest 1.15 % / 1.15 % (bounds 1.65 %, 1.70 %, 1.55 %); identity, patch count and tables of the candidate unchanged in both state seeds |
+| T3 flux per order | holds | candidate against P0, orders b2 to b7: within +0.02 % (rest) and +0.09 % (edit); bound 1 % |
+| R1 scene camera hits | holds | 3,686,362 hits addressed; 99.99997 % map back within 1e-3 patch sizes with the triangle index (imported 99.99995 %), 100 % by the point alone |
+| R2 rigid edits, real objects | holds, 2 of 2 | cushion and sofa: 100 %, max abs dq 1.6e-9 and 1.2e-10, identity unchanged; rebuilt carrier 100 % the same addresses. Imported rebuilt at the edited pose: 83 instead of 106 and 419 instead of 256 patches |
+| R3 edge step, real objects | **fails, 2 of 2** | C/R against M0/L: cushion 2.74 % / 4.03 % (ratio 0.68), sofa 3.91 % / 4.38 % (ratio 0.89); bound 0.5 |
+| R4 transport, real object | **fails in 1 of 3 regions** | C/R against M0/L: cushion 1.20 % / 1.16 % (bound 1.42 %, holds), cube 1.64 % / 1.34 % (bound 1.57 %, fails), rest 1.18 % / 1.18 % (bound 1.44 %, holds) |
+| R5 budget, whole scene | holds | 6,734 patches in both arms at patch size 0.25 (ratio 1.0) |
+| E6 regression | holds | every tensor of the primitive path bitwise equal between 9ceb8c8c and 60f3631a, the base reproduces itself bitwise; 58 tests pass, 2 skipped |
+
+Reported quantities that no criterion uses:
+
+- **Sphere witness, other readouts.** Edge-step RMS on the icosphere at 96 patches, field A: M0/L 2.14 %, M0/A
+  1.54 %, C/A 1.07 %, C/R 0.26 %. Maximum error: P0/A 12.5 %, M0/L 14.3 %, C-96/R 4.6 %. Read noise at 5 % node noise:
+  P0/A 1.89 %, M0/L 2.2 %, C/A 2.0 %, C/R 2.15 % to 2.26 %. The reconstruction changes the flux by at most 4e-5.
+- **Transport fixture, every arm (relative RMSE / bias / state-seed RMSE of the H band, rest pose).** P0/A: sphere
+  1.39 % / -1.28 % / 0.13 %, cube 1.89 % / -1.50 % / 0.15 %, rest 1.44 % / -0.99 % / 0.19 %. M0/L: 1.32 % / -1.22 %,
+  1.41 % / -1.16 %, 1.33 % / -0.90 %. C/R: 1.36 % / -1.25 %, 1.88 % / -1.48 %, 1.38 % / -0.97 %. C54/R: 1.37 %, 1.80 %,
+  1.33 %. The two reference seeds differ by 0.45 % to 0.48 % (rest) and 0.56 % to 0.58 % (edit). Silhouette blocks
+  (not a criterion): C/A 1.84 %, C/R 2.31 %, P0/A 1.82 %, M0/L 1.88 % at rest; 1.49 %, 1.68 %, 1.66 %, 1.60 % at edit.
+- **Patch counts in the transport fixture.** P0 288, M0 330 at rest and 364 at edit, C 312 at both, C54 270. The cube
+  has 24 patches in P0 and C and 42 (rest) or 76 (edit) in M0.
+- **Time (one state, 32 launches of 2^22 packets for six orders, plus the camera read).** P0 46 s + 8 s; C 217 s to
+  226 s + 31 s to 39 s; C54 355 s to 396 s + 33 s to 43 s; M0 551 s to 636 s + 25 s to 29 s. LR3 cushion room: C 204 s,
+  M0 573 s.
+- **LR3 whole scene (24 meshes, 491,296 triangles, patch 0.25).** Carrier build 1.7 s (C) and 1.4 s (M0); node
+  correspondence 2.1 s and 6.8 s; 84,901 and 84,736 of 107,744 boundary nodes joined; chart tables 108 MB in both;
+  8.9 M and 9.6 M addresses per second with the triangle index, 2.3 M by the point alone; 171 of 6,734 patches below
+  1 % of the nominal area.
+- **LR3 objects, patches.** Cushion (patch 0.125, 106 patches): median patch area 14 % of the nominal cell face, 16
+  patches below 1 %; 26 patches (15.6 % of the area) hold more than one connected piece, up to 4; 4.0 % of the
+  candidate's chart is without area, 2 of 530 u nodes are without mass and 7 below 1 % of the plain mass; 386 of 1,696
+  boundary nodes joined (imported 464). Sofa (patch 0.25, 256 patches): median 69 %, 17 below 1 %; 2 patches of
+  several pieces; 0.3 % of the chart without area, no node without mass; 2,660 of 4,096 joined (imported 2,264).
+- **LR3 objects, where the edge step sits (readout R, RMS / median / share of the summed squares).** Sofa, candidate:
+  same normal class and sweep axis 0.57 % / 0.000 % / 1.3 %; same class, other sweep axis 1.25 % / 0.07 % / 1.8 %;
+  other normal class 8.44 % / 6.48 % / 96.9 %. Sofa, imported: same class 0.89 % / 0.000 % / 4.5 %; other class
+  8.46 % / 6.53 % / 95.5 %. Cushion, candidate: 1.53 % / 0.07 % / 14.0 %; 2.11 % / 0.82 % / 15.3 %; other class
+  4.24 % / 1.13 % / 70.7 %; edges at a patch of several pieces 3.98 % / 1.07 % / 78.9 %, edges between one-piece
+  patches 1.59 % / 0.32 %. Cushion, imported: same class 1.74 % / 0.20 % / 29.3 %; other class 4.11 % / 1.17 % /
+  70.7 %; several pieces 3.36 %, one piece each 2.16 %. No sample on the cushion and 2 of 22,855 on the sofa cross a
+  crease of more than 10 degrees.
+- **E5 learned components (interface runs).** On the candidate carrier of the fixture room (312 patches): relation
+  features and form factors run and are finite; the WL139 Phase C generator (886,977 parameters) loads and runs, no
+  parameter shape depends on the patch count; the medium kernel (6,144 addresses) runs, its rows sum to the albedo
+  within 2.4e-7 and its address features do not change with the edit. After `set_pose` to the edit pose the patch
+  features of the moved objects change by up to 0.78 (position), 1.54 (normal) and 1.53 (tangent); log area and
+  response are unchanged; the features of static patches are unchanged. No fidelity of a learned component on this
+  carrier was measured.
+
+### 6.3 Observation
+
+- Every address check of the candidate is exact to rounding on the ten fixtures and on both real objects, by the
+  point alone as well as with the triangle index. The imported carrier is also exact as long as its carrier object is
+  kept; it repartitions when it is rebuilt at another pose.
+- The pole of the lat-long sphere is where the primitive carrier has its largest cap error (2.7 % to 3.8 %); the
+  candidate has no such location (worst 12-degree cap anywhere on the sphere about 1.0 % to 1.2 %). Figures 05 to 07.
+- On the smooth and the creased synthetic surfaces the edge step falls from lumped to assembled to reconstructed
+  (e.g. F3 2.02 %, 1.07 %, 0.29 %; F4 4.00 %, 1.39 %, 0.29 %). On the two real objects it falls much less (cushion
+  3.53 %, 3.18 %, 2.74 %; sofa 4.53 %, 4.43 %, 3.91 %) and the imported carrier with the same reconstruction is at
+  the same level (2.69 %, 3.80 %).
+- On the sofa the median edge step under A and R is below 0.001 % while the RMS is about 4 %: almost all of it is at
+  edges between patches of different normal classes, in both arms. On the cushion, edges at patches that hold several
+  pieces carry most of it.
+- In the transport fixture the H band of every arm is below its reference by about 1 % to 1.5 % at rest and 0.5 % to
+  1 % after the edit, the primitive arm included, and the arms differ from each other by less than that.
+- The cube region of the cushion room is the one region where the candidate is outside its bound; there the imported
+  carrier carries the cube with 42 patches and the candidate with 24, and the candidate's cube error (1.64 %) is
+  close to the candidate's and the primitive arm's cube error in the fixture room (1.88 %, 1.89 %, both 24 patches).
+- The reconstruction readout is worse than the assembled readout on silhouette blocks (2.31 % against 1.84 % at
+  rest).
+- A state on a mesh carrier takes 4.7 times (candidate) to 12 times (imported) the time of a state on primitives.
+
+### 6.4 Interpretation (mine; not a frozen verdict)
+
+- The persistence result does not depend on the chart: it comes from taking the partition in the object frame and
+  from an identity without the pose. The chart and the readout changes are what the artifact criteria test.
+- The step at normal-class boundaries of the sofa is the same in both arms and is not removed by joining nodes,
+  because nodes of patches of different classes are joined only where they coincide and the two patches end there on
+  a part of the surface that turns quickly. I did not separate the spatial from the angular part of that step; the
+  runs do not say which it is.
+- R3 compared the candidate's best readout with the imported carrier's plainest one and still failed; with the same
+  readout on both the two arms are level on the real objects. So the edge-step gain of the candidate on real meshes
+  is not shown, and the gain on the sphere should not be read as a property of general meshes.
+- The R4 miss on the cube looks like a difference of patch count between the arms (24 against 42), not like a defect
+  of the candidate's chart: the candidate's error on that cube matches the primitive arm's at the same count. This
+  was not tested by a matched-count arm, so it is a reading, not a measurement.
+- The -1 % bias of the H band in every arm, the primitive one included, is a property of the fixture or of the
+  canonical pipeline at this budget, not of a carrier. It is not explained here.
+
+### 6.5 Unresolved question
+
+- What produces the step between patches of different normal classes on tightly curved parts of a real mesh, and
+  whether it is spatial (the lattice does not follow the turning frame) or angular (the same world direction falls
+  into different bins on the two sides).
+- Whether a patch should be allowed to hold several connected pieces of surface (26 of 106 on the cushion). Both
+  arms do; the candidate additionally leaves chart coordinates and nodes without area there.
+- Whether the first-order offset of a joined node between patches of unequal extent (4.5, C8 on F1) matters at
+  transport level; no transport fixture isolates it.
+- The cost of addressing on mesh carriers (state time 4.7 to 12 times the primitive one) and why the 54-patch
+  candidate is slower than the 96-patch one.
+- The common -1 % bias of the H band.
+- No learned component has been trained or validated on the candidate carrier.
+
+### 6.6 Architecture verdict (frozen mapping of 5.7)
+
+The rule of 5.7 is applied per place of test (fixture, field and patch count, region, object): a criterion that
+fails in every place where it is tested makes the verdict NOT SUPPORTED.
+
+| Verdict | Criteria | Outcome |
+|---|---|---|
+| V1 pose-independent semantic carrier | C1, C5, C6, T2 identity, R2: all hold | **SUPPORTED** |
+| V2 general mesh ownership and parameterization | C2, C7, R1: all hold | **SUPPORTED** |
+| V3 physical measure correctness | C3, C4, T3: all hold | **SUPPORTED** |
+| V4 chart and pole artifact mitigation | K1, K2, K5 hold; K4 fails at 54 patches for field A; R3 fails on both real objects | **NOT SUPPORTED** (R3 fails in every place where it is tested) |
+| V5 canonical transport compatibility | E6, T1, T2 hold; R4 fails in the cube region of the cushion room | **CONDITIONALLY SUPPORTED**; failing condition: the cube region against the imported carrier in the room with the LR3 cushion |
+| V6 preservation of the representation budget | K3, R5 hold; lattice sizes equal by construction | **SUPPORTED** |
+
+My own assessment, apart from the frozen verdicts:
+
+- V2 holds by its criteria, but the measurements next to it (patches of several pieces, chart without area, nodes
+  without mass, the F6c layers) show that ownership is correct per address while a patch is not always one piece of
+  surface. I would read V2 as supported for addressing and open for what a patch means on a real mesh.
+- V4 as a whole is not supported, and the split is: the pole artifact of the primitive sphere is absent (K1, K2),
+  the edge step on smooth and creased synthetic surfaces is reduced (K5; K4 at 96 patches), the edge step on the two
+  real objects is not reduced relative to the imported carrier with the same readout. In the brief's words the
+  artifact is removed at the pole, reduced on regular surfaces, and unchanged at normal-class boundaries of real
+  meshes.
+- V5: the one failing region has a plausible cause outside the candidate (6.4), which this batch did not test.
+
+Completion question of the brief: canonical CoFLO has, in the candidate, a local functional carrier whose coefficient
+domains, addresses, measure and node correspondence stay the same under rigid transformations of a mesh, with physical
+transport semantics preserved in the fixtures and fidelity within the frozen bounds against the primitive baseline. It
+is not qualified on chart-boundary artifacts for real meshes, and its transport fidelity against the imported carrier
+is conditional. The candidate is not adopted by this record: the package defaults are unchanged, and adoption, the
+classification of this outcome and any successor are the owner's decision.
+
+What remains before a relation-invalidation or Global-factor experiment (facts of this batch and of the audit in
+section 3, no proposal):
+
+- `PatchGeometry` gives the generator world-frame position, normal and tangent of patch centres; they change with the
+  pose of a moved object although the carrier does not (E5).
+- Relation quantities (form factors, open fraction) are scene relations and were not recomputed after the edit in
+  E5; which of them an edit invalidates has not been measured.
+- `SceneState` hashes partition and pose together and knows the readouts "lumped" and "assembled" only (section 3);
+  its file is held by WL140.
+- Address persistence was shown; that a Global factor can be reused across poses was neither tested nor claimed.
+
+### 6.7 Reproducibility
+
+- Revision 60f3631a on branch `Canonical_CoFLO` (worktree `C:/Projects/ReST-GI_wt141`), clean tree; base of the
+  regression 9ceb8c8c. Environment of section 0: `external/8dna26/.venv-cu128`, local RTX 5080, Windows 11.
+- Command: `PY=<venv python> PYTEST_LIB=<folder with pytest> bash experiments/coflo141/run_all.sh
+  results/coflo141/primary evaluation/141`.
+- Seeds: fixtures `default_rng([141, n])` and `[1410, n]`; sphere witness 3, 4, 5 and noise 11, 12, 13; transport
+  states 141001, 141002, camera 141100 to 141103, references 141200, 141201; LR3 scene camera 141400.
+- Inputs: LR3 cache `results/coflo141/lr3_meshes.npz` sha256 38b82a52...79e21; generator
+  `results/coflo139/phase_c/area_generator_final.pt` 516f73ed...c133; medium kernel `sss_kernel.pt` 5bf2dfc1...4655
+  (full hashes in `revision.txt`).
+- Package hashes: `index.html` 13e3d2b1...a7c5, `index.pdf` 73b22a94...aeb1, `summary.json` 2b4623f4...beac; all in
+  `evaluation/141/manifest.json`.
+- Limitations: one scene family for transport (the fixture room); two real objects of one asset set (LR3), no BMW27
+  object; one camera per scene; two state seeds and two reference seeds; the field harness uses a 5-node spatial and
+  3-node angular lattice in float64 while transport states are float32 with the canonical lattices; time values are
+  single runs on a machine that also drives a desktop. In figure 13 the label of the colour bar is cut at the right
+  edge; its scale and ticks are complete.
