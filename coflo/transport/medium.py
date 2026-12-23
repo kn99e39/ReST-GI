@@ -28,7 +28,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as Fn
 
-from ..physical.interop import index_torch, to_dr3, to_torch3
+from ..physical.interop import index_torch, release_device_memory, to_dr3, to_torch3
 from ..physical.tracing import EPS
 from .field import FunctionalField
 from .generator import bin_moment_basis
@@ -516,6 +516,9 @@ class AtomMediumOperator:
         del local
         if acc is not None:
             self.flush(acc, out)
+        # the walks leave their ray buffers in Dr.Jit's malloc cache, which torch cannot reuse; without this the next
+        # torch stage of a 16 GB build can fail with a CUDA runtime out-of-memory (local 5080, sss draft, 2026-12-23)
+        release_device_memory()
         return out
 
     def new_accumulator(self):
