@@ -152,3 +152,40 @@ that fails. Seconds are indicative (one machine, shared with other sessions); no
   arms; analysis and report on these outputs (`results/coflo142b/dev1/pkg`).
 - Expected chain: about 70 minutes (E1 about 18 and 15 minutes, E4 about 15 minutes per arm).
 - No criterion or threshold was changed after the probe.
+
+## 4. Amendment 1 (declared 2026-12-24 09:00, while the primary chain runs; recorded before its own run)
+
+**What was found.** Sections 0 to 3 and the frozen report text describe arm U as "the UV atlas of WL141A" on "an asset
+mesh with texture coordinates". On the cushion the atlas does not use those coordinates: WL141A measured the chart
+kinds of arm U on the cushion as 99.8 % of the area in geometry charts and 0.2 % in a UV-axis chart, because the
+asset's unwrap is rejected as fragments (worklog 141A, line 995). The partition and its code path are the atlas's, so
+the primary arm U is the WL141A candidate as it behaves on this asset, but it exercises the atlas's geometry charts,
+not charts taken from texture coordinates. The frozen wording does not say that. Nothing of the primary protocol,
+its criteria, or its verdict mapping is changed by this amendment.
+
+**What is added.** One extra arm X, run after the primary chain ends, the same code (`run_edit_b.py`) through the
+wrapper `experiments/coflo142b/run_uv_object.py`:
+
+- Object: a latitude-longitude UV sphere (`controls141a.uv_sphere(0.3, 64, 128)`, 16,128 triangles, with its own
+  texture coordinates) in the cushion's place, patch size 0.125, the cube unchanged, partition = the atlas
+  (`lib141a.ATLAS`). A CPU check of the atlas on this mesh before this declaration: 86 patches, 96.4 % of the area in
+  `uv_part` charts, 3.6 % in geometry charts. The run writes the chart kinds of both objects to `charts.json`.
+- Poses: rest (-0.35, -0.2, 0.8), no rotation; nudge = shift by (0.10, 0.05, 0); far = rotation 1.9 about (2, -1, 1)
+  and position (-0.6, 0.3, 1.1); cube poses as in section 3.1. Edits, chain, budgets and record seeds as in sections
+  3.1 and 3.2 (E1 only).
+- Criteria: B0, B1, B2 and B3 of section 3.4, evaluated by `analyze142b.arm` unchanged. Reported as two items beside
+  the frozen verdicts: X1 (B0, B1, B2 hold) and X2 (B3 holds), each SUPPORTED or NOT SUPPORTED. They do not enter V1
+  to V3. No fidelity units (B4), no cost decomposition (E2), no reference and no canonical control are built for arm X;
+  the tests are not repeated.
+- A probe at a reduced budget (development seed) checks the wrapper's code path before the full run.
+- Output: raw `results/coflo142b/amend1`; reviewer files `09_edits_X.png`, `amendment1.html`, `amendment1.pdf`,
+  `amendment1_summary.json` added to `evaluation/142B` by `experiments/coflo142b/report_amend1.py`, with the manifest
+  updated. The primary files of the package are not regenerated.
+
+**What was known when this was written.** The primary chain had finished the tests and E1 for arm U (rows read: no
+different record in any edit) and was running E1 for arm C. No output of arm X existed; `run_uv_object.py` had only
+been compiled.
+
+**Why.** The question of this batch is whether the mechanism depends on the partition. The atlas has two kinds of
+charts; the primary object covers one of them. Without arm X a statement about "the UV atlas" would rest on geometry
+charts alone.
