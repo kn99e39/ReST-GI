@@ -18,8 +18,10 @@ set of patches for its back side, selected by the direction that is passed with 
 """
 
 from dataclasses import dataclass
+import hashlib
 import math
 
+import numpy as np
 import torch
 
 from .mesh import MeshChart
@@ -49,6 +51,12 @@ class SurfaceSpec:
     ``kind`` is 'rect', 'box', 'sphere' (unit sphere in object space) or 'mesh'. ``patch_size`` is the target
     world edge length of a patch at the reference pose; patch counts are fixed at construction. ``mesh`` is the
     coflo.geometry.mesh.MeshData of a 'mesh' surface. ``two_sided`` (mesh or rect) adds the back-side patches.
+    ``chart`` is the in-patch chart of a mesh: 'area' (uniform in area) or 'linear' (regular along the sweep axis,
+    with a per-patch area weight; see coflo.geometry.mesh). ``frame`` is the frame in which a mesh is partitioned:
+    'reference' (the world at the pose given here: the partition depends on the pose at construction) or 'object'
+    (the object frame, stretched by the stretch part of the transform: the partition is the same at whatever rigid
+    pose the carrier is built). ``sweep`` is the rule for the sweep axis of a mesh chart: 'class' (fixed per normal
+    class) or 'tilt' (per patch, the in-plane axis towards which the patch tilts least).
     """
 
     shape_id: str
@@ -57,6 +65,25 @@ class SurfaceSpec:
     patch_size: float
     mesh: object = None
     two_sided: bool = False
+    chart: str = "area"
+    frame: str = "reference"
+    sweep: str = "class"
+
+
+def _stretch(to_world):
+    """Object-to-rest matrix of a transform: the symmetric stretch P of its linear part L = R P, without rotation
+    and translation. P is rounded to 40 bits below its magnitude (a binary grid: exact arithmetic), so that the rest
+    frame, and with it the partition, does not depend on rounding noise of the pose: rest-to-world is then rigid to
+    1e-12."""
+    L = torch.as_tensor(to_world, dtype=DT).reshape(4, 4)[:3, :3].cpu()
+    if float(torch.linalg.det(L)) <= 0:
+        raise ValueError("An object-frame carrier needs an orientation-preserving transform")
+    lam, vec = torch.linalg.eigh(L.T @ L)
+    P = (vec * lam.sqrt()) @ vec.T
+    unit = 2.0 ** (round(math.log2(float(P.abs().max()))) - 40)
+    out = torch.eye(4, dtype=DT)
+    out[:3, :3] = torch.round(P / unit) * unit + 0.0          # + 0.0: no negative zeros
+    return out
 
 
 class SurfaceCarrier:
@@ -83,9 +110,13 @@ class SurfaceCarrier:
             first = len(self._faces)
             if spec.two_sided and spec.kind not in ("rect", "mesh"):
                 raise ValueError(f"Two-sided surfaces of kind {spec.kind} are not supported")
+            if spec.frame not in ("reference", "object"):
+                raise ValueError(f"Unknown carrier frame {spec.frame!r}")
             if spec.kind == "mesh":
-                chart = MeshChart(spec.mesh, self._matrices[i][0], spec.patch_size, spec.two_sided, device)
-                self._charts[i] = (chart, self._matrices[i][1].clone())
+                rest = _stretch(spec.to_world).to(device) if spec.frame == "object" else self._matrices[i][0]
+                chart = MeshChart(spec.mesh, rest, spec.patch_size, spec.two_sided, device, chart=spec.chart,
+                                  sweep=spec.sweep)
+                self._charts[i] = (chart, torch.linalg.inv(rest))
                 self._faces.append((i, "mesh", None, None, None, chart.NP, 1))
             elif spec.kind in ("rect", "box"):
                 for o, eu, ev in (_RECT,) if spec.kind == "rect" else _BOX:
@@ -120,6 +151,43 @@ class SurfaceCarrier:
             if chart.two_sided:
                 base = self.face_base[self._surface_faces[i][0]]
                 self.patch_side[base + chart.G:base + chart.NP] = True
+        self.identity = self._identity()
+        self.pose_revision = 0
+
+    # ------------------------------------------------------------------ identity and pose
+    def _identity(self):
+        """Hash of everything that fixes the partition, the charts and the direction bins: the authored surfaces in
+        their rest frames. It does not contain the pose of a primitive or of an object-frame mesh; a
+        reference-frame mesh is partitioned in the world at its construction pose, which is therefore part of it."""
+        h = hashlib.sha256()
+        h.update(f"coflo-carrier|{self.nz}|{self.nphi}|".encode())
+        for spec in self.specs:
+            h.update(f"{spec.shape_id}|{spec.kind}|{float(spec.patch_size)!r}|{bool(spec.two_sided)}|".encode())
+            if spec.kind == "mesh":
+                h.update(f"{spec.chart}|{spec.frame}|{spec.sweep}|".encode())
+                for x, dtype in ((spec.mesh.vertices, np.float64), (spec.mesh.faces, np.int64), (spec.mesh.normals, np.float64)):
+                    h.update(b"-" if x is None else np.ascontiguousarray(np.asarray(x, dtype)).tobytes())
+            if spec.kind == "mesh" and spec.frame == "reference":
+                h.update(np.asarray(spec.to_world, np.float64).tobytes())
+            else:
+                h.update(np.ascontiguousarray(_stretch(spec.to_world).numpy()).tobytes())
+        return h.hexdigest()
+
+    def rest_pose(self, shape_id):
+        """Rigid map (4x4) from the rest frame of a surface to the world at its current pose."""
+        i = self.index[shape_id]
+        if i in self._charts:
+            return self._rest(i)[1]
+        m = self._matrices[i][0]
+        return m @ torch.linalg.inv(_stretch(self.specs[i].to_world).to(self.device))
+
+    def pose_hash(self):
+        """Hash of the current poses (rest-to-world of every surface, rounded to 1e-12): the part of the geometry
+        that a rigid edit changes."""
+        h = hashlib.sha256()
+        for spec in self.specs:
+            h.update(np.round(self.rest_pose(spec.shape_id).cpu().numpy(), 12).tobytes())
+        return h.hexdigest()
 
     # ------------------------------------------------------------------ transforms
     def _set_matrix(self, i, to_world):
@@ -136,7 +204,9 @@ class SurfaceCarrier:
         new = torch.as_tensor(to_world, dtype=DT, device=self.device).reshape(4, 4)[:3, :3]
         if not torch.allclose(old.T @ old, new.T @ new, atol=1e-9, rtol=1e-7):
             raise ValueError("Only rigid pose edits preserve the patch carrier")
+        changed = not torch.equal(self._matrices[i][0], torch.as_tensor(to_world, dtype=DT, device=self.device).reshape(4, 4))
         self._set_matrix(i, to_world)
+        self.pose_revision += int(changed)
 
     def _to_object(self, surface, p):
         m, inv = self._matrices[surface]
@@ -160,6 +230,75 @@ class SurfaceCarrier:
 
     def mesh_chart(self, shape_id):
         return self._charts[self.index[shape_id]][0]
+
+    # ------------------------------------------------------------------ area measure of the charts
+    @property
+    def uniform_measure(self):
+        """True when (u, v) is uniform in patch area on every patch (all primitives; meshes with the area chart)."""
+        return all(chart.chart == "area" for chart, _ in self._charts.values())
+
+    def _mesh_rows(self, patch):
+        """Yield (rows, chart, local patch) for the patches that lie on mesh faces with a weighted chart."""
+        if self.uniform_measure:
+            return
+        face = self.patch_face[patch]
+        for i, (chart, _) in self._charts.items():
+            if chart.chart == "area":
+                continue
+            f = self._surface_faces[i][0]
+            rows = torch.nonzero(face == f)[:, 0]
+            if len(rows):
+                yield rows, chart, patch[rows] - self.face_base[f]
+
+    def chart_density(self, patch, q):
+        """Area density of the chart at (patch, q) relative to uniform: dA = patch_area * density du dv."""
+        out = torch.ones(len(patch), dtype=DT, device=patch.device)
+        for rows, chart, local in self._mesh_rows(patch):
+            out[rows] = chart.density(local, q[rows, 0])
+        return out
+
+    def uniform_q(self, patch, q):
+        """Chart coordinates of draws q that are uniform on the unit cube and meant uniform in patch area."""
+        if self.uniform_measure:
+            return q
+        q = q.clone()
+        for rows, chart, local in self._mesh_rows(patch):
+            q[rows, 0] = chart.uniform_u(local, q[rows, 0])
+        return q
+
+    def node_mass(self, size):
+        """[NP, size] relative masses of the u hat nodes of a spatial lattice axis with ``size`` nodes (rows sum to
+        one), or None when every chart is uniform in area (the masses are then the plain hat volumes)."""
+        if self.uniform_measure:
+            return None
+        cache = self.__dict__.setdefault("_node_mass", {})
+        if size not in cache:
+            axis = torch.full((size,), 1 / (size - 1), dtype=DT, device=self.device)
+            axis[0] *= .5
+            axis[-1] *= .5
+            mass = axis.expand(self.NP, size).clone()
+            for i, (chart, _) in self._charts.items():
+                f = self._surface_faces[i][0]
+                mass[self.face_base[f]:self.face_base[f + 1]] = chart.node_mass(size).repeat(chart.NP // chart.G, 1)
+            cache[size] = mass
+        return cache[size]
+
+    def node_centroid(self, size):
+        """[NP, size] u coordinates of the centroids of the u hat nodes under the area weight, or None when every
+        chart is uniform in area (edge nodes then sit one third of a lattice step inside, the others on the node)."""
+        if self.uniform_measure:
+            return None
+        cache = self.__dict__.setdefault("_node_centroid", {})
+        if size not in cache:
+            h = 1 / (size - 1)
+            centre = torch.arange(size, dtype=DT, device=self.device) * h
+            centre[0], centre[-1] = h / 3, 1 - h / 3
+            centre = centre.expand(self.NP, size).clone()
+            for i, (chart, _) in self._charts.items():
+                f = self._surface_faces[i][0]
+                centre[self.face_base[f]:self.face_base[f + 1]] = chart.node_centroid(size).repeat(chart.NP // chart.G, 1)
+            cache[size] = centre
+        return cache[size]
 
     # ------------------------------------------------------------------ geometry of patches
     def _patch_areas(self):

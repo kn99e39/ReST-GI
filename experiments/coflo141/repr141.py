@@ -84,10 +84,21 @@ def project(carrier, frame, f, patches=None, grid=(8, 8, 20, 20), chunk=2, dtype
     sn = torch.sqrt((1 - z * z).clamp_min(0))
     local = torch.stack((sn * torch.cos(phi), sn * torch.sin(phi), z), -1).reshape(NB * na, 3)   # [NB na, 3]
     half = torch.full((1,), .5, dtype=DT, device=dev)
+    fine = 16
+    uf = (torch.arange(grid[0] * fine, dtype=DT, device=dev) + .5) / (grid[0] * fine)
     for s in range(0, len(patches), chunk):
         pc = patches[s:s + chunk]
         patch = pc.repeat_interleave(ns)
         q2 = qs.repeat(len(pc), 1)
+        # u quadrature of a weighted chart: one point per cell at the centroid of the area weight, with the cell's
+        # area share (exact for a linear integrand; the plain midpoint rule when the chart is uniform in area)
+        dens = density(carrier, pc.repeat_interleave(len(uf)), torch.stack((uf.repeat(len(pc)),) * 4, -1)).view(len(pc), grid[0], fine)
+        share = dens.sum(2) / fine                                                     # [m, grid0] = cell share * grid0
+        centre = (dens * uf.view(1, grid[0], fine)).sum(2) / dens.sum(2).clamp_min(1e-300)
+        share = share / share.mean(1, keepdim=True)
+        q2 = q2.clone()
+        q2[:, 0] = centre[:, :, None].expand(len(pc), grid[0], grid[1]).reshape(-1)
+        cell_weight = share[:, :, None].expand(len(pc), grid[0], grid[1]).reshape(-1)       # per spatial point
         q4 = torch.cat((q2, half.expand(len(patch), 2)), -1)
         p, _, _ = carrier.rays(patch, torch.zeros_like(patch), q4)
         _, _, _, t, b, n = carrier.locate(carrier.patch_surface[patch], p, patch=patch)
@@ -102,7 +113,8 @@ def project(carrier, frame, f, patches=None, grid=(8, 8, 20, 20), chunk=2, dtype
             pick = torch.arange(0, len(pat), max(1, len(pat) // 4096), device=dev)
             p2, _, w2 = carrier.rays(pat[pick], bn[pick], q[pick])
             assert float((p2 - P[pick]).abs().max()) < 1e-9 and float((w2 - W[pick]).abs().max()) < 1e-9
-        flux = frame(f, P, W) * (carrier.patch_area[pat] * carrier.bin_projected[bn] * density(carrier, pat, q) / (ns * na))[:, None]
+        cw = cell_weight[:, None].expand(m, NB * na).reshape(-1)
+        flux = frame(f, P, W) * (carrier.patch_area[pat] * carrier.bin_projected[bn] * cw / (ns * na))[:, None]
         field.add(pat, bn, q, flux.to(dtype))
     return field
 
@@ -191,10 +203,10 @@ def edge_jumps(field, frame, f, surface, per_edge=24, delta=1e-3, seed=0, patche
     return {k: torch.cat(v) for k, v in out.items()}
 
 
-def assembled_copy(field, spatial=True):
-    """A copy of the field with assembled readout moments (the canonical readout)."""
+def assembled_copy(field, reconstruct=False):
+    """A copy of the field with assembled readout moments (the canonical readout; optionally the edge reconstruction)."""
     g = FunctionalField(field.carrier, *OUT, values=field.values.clone(), dtype=field.values.dtype)
-    assemble_values(g.values, g.carrier, g.lattice.sizes)
+    assemble_values(g.values, g.carrier, g.lattice.sizes, reconstruct=reconstruct)
     return g
 
 

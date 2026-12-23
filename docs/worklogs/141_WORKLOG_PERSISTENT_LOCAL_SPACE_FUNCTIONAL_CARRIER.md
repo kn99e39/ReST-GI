@@ -694,3 +694,85 @@ Bounded scope of the mechanism (declared now):
 - Readout: node-correspondence assembly for mesh faces; the primitive path stays as adopted.
 - Not in this mechanism: merging sliver patches, splitting layers by connectivity, a frame field that is continuous
   across normal classes, any change of the angular lattice. Each is reported where it limits a result.
+
+### 4.3 Development after the selection (no result of the batch), 2026-12-23 evening
+
+Same harness as 4.1 (`dev_sphere.py`, `dev_edges.py`; icosphere with 5,120 triangles unless stated). Readouts: L
+lumped, A assembled, R assembled with the edge reconstruction of 4.4. "linear" is the regular sweep chart of 4.2.
+
+Findings, in the order they were made:
+
+1. **The linear chart alone changes nothing under the lumped readout** (size 1/3: RMS 0.67 %, edge step 2.82 % /
+   7.03 %, against 0.67 %, 2.88 % / 7.65 % for the imported chart). The steps come from the one-sided edge nodes,
+   not from the square-root ends of the area chart.
+2. **Node-correspondence assembly removes the step exactly where nodes correspond and nowhere else.** By edge
+   category (linear chart, size 1/3, edge step RMS under L -> A): edges whose nodes are all joined 2.76 % -> 0.01 %;
+   edges with some joined nodes 2.72 % -> 2.55 %; edges between normal classes 3.07 % -> 3.21 %. The linear chart
+   joins about twice as many nodes as the imported chart (432 against 228 members at size 1/3).
+3. **Joining the nodes of a collapsed chart edge with each other is wrong.** The five nodes of a patch on an edge that
+   maps to one point are the limits along five directions of a fan; summing them raised the maximum error of a
+   patch from 13 % to 21.5 %. A patch with several nodes at one point is therefore not a member of that group.
+4. **The remaining steps are a centroid bias, not noise.** A lumped node value estimates the field at the centroid
+   of its hat. On an edge without a corresponding node on the other side that centroid lies a third of a lattice
+   step inside, on both sides independently. Extrapolating the node value linearly from the centroids to the node
+   (4.4) brings partly joined edges from 2.55 % to 0.59 %.
+5. **Edges between normal classes stay at 1.5 to 2.4 % even then**, for three separable reasons:
+   tessellation (the class of a triangle follows mesh edges, so the boundary is a zigzag: 2.40 %, 2.17 %, 1.57 %,
+   1.50 % at 1,280, 5,120, 20,480 and 81,920 triangles); the sweep chart meets the boundary in a collapsed point,
+   where the chart has a square-root kink; and the local frames differ across the boundary, so those nodes are
+   never one degree of freedom.
+6. **A per-patch sweep axis removes the collapsed points on class boundaries except in the cells where three
+   classes meet.** With the sweep axis chosen as the in-plane axis towards which the patch tilts least, both sides
+   of a class boundary sweep along the axis they share, and the boundary becomes a chart edge of constant v.
+   Collapsed edge samples fall from 864 to 576 (size 1/3) and from 1,152 to 576 (size 0.25); class-boundary
+   steps without a collapsed edge are 0.30 to 0.40 % under R. The price: neighbours of one class with different
+   sweep axes no longer have corresponding nodes on curved surfaces (v is the conditional area fraction, not
+   linear), 0.9 to 1.1 % under A and 0.2 % under R.
+7. **A defect of the imported carrier.** A chart line x_a = a that passes exactly through shared vertices or edges
+   of the clipped pieces counted both sides, so `points` mapped v along a doubled section there. The area chart
+   rarely lands on such a line; the lattice nodes of a linear chart on a regular mesh always do. Found by the
+   linear-field test (a flat sheet read 3.7 % wrong on its node lines); fixed in `_section` (half-open ranges).
+
+| Carrier (sphere, 5,120 triangles) | Patches | Readout | RMS | max | pole cap RMS | corner cap RMS | edge step RMS / p99 |
+|---|---|---|---|---|---|---|---|
+| primitive 12 x 6 | 72 | A (adopted) | 0.78 % | 23.4 % | 5.74 % | 0.71 % | 0.01 % / 0.01 % |
+| mesh, imported chart, 1/3 | 54 | L | 0.67 % | 13.1 % | 0.30 % | 0.70 % | 2.88 % / 7.65 % |
+| mesh, imported chart, 1/3 | 54 | A | 0.61 % | 13.1 % | 0.29 % | 0.70 % | 2.53 % / 7.93 % |
+| mesh, linear, class sweep, 1/3 | 54 | A | 0.54 % | 12.8 % | 0.30 % | 0.64 % | 1.96 % / 6.94 % |
+| mesh, linear, class sweep, 1/3 | 54 | R | 0.38 % | 15.8 % | 0.30 % | 0.38 % | 1.05 % / 5.29 % |
+| mesh, linear, tilt sweep, object frame, 1/3 | 54 | A | 0.52 % | 10.1 % | 0.30 % | 0.64 % | 1.95 % / 6.18 % |
+| **mesh, linear, tilt sweep, object frame, 1/3** | 54 | **R** | 0.36 % | 7.6 % | 0.30 % | 0.38 % | 0.83 % / 3.35 % |
+| mesh, imported chart, 0.25 | 96 | L | 0.58 % | 18.9 % | 0.73 % | 1.14 % | 2.17 % / 5.70 % |
+| mesh, linear, class sweep, 0.25 | 96 | R | 0.34 % | 11.5 % | 0.20 % | 0.73 % | 0.53 % / 2.37 % |
+| mesh, linear, tilt sweep, object frame, 0.25 | 96 | A | 0.39 % | 5.1 % | 0.20 % | 0.91 % | 1.07 % / 3.91 % |
+| **mesh, linear, tilt sweep, object frame, 0.25** | 96 | **R** | 0.29 % | 4.9 % | 0.20 % | 0.69 % | 0.29 % / 1.05 % |
+
+### 4.4 Amendment of the selected mechanism (recorded before the protocol freeze and before any primary run)
+
+The mechanism of 4.2 is kept and extended by what 4.3 showed to be necessary. Nothing here was tuned on a result of
+the batch; all of it comes from the development harness above. The candidate of the primary evaluation is:
+
+| Part | Rule | Why |
+|---|---|---|
+| Partition | Imported cell partition, built in the **object frame** (`frame="object"`): the mesh in its own coordinates, stretched by the symmetric stretch of the transform (rounded on a binary grid), without rotation and translation. | Brief 3B / 3D: the imported carrier partitions in the world at the construction pose, so the same object built at another pose gets other patches. In the object frame the partition is a function of the authored surface alone. Same patch count rule, same budget. |
+| Chart | `chart="linear"` (4.2) with `sweep="tilt"`: per patch, sweep along the in-plane axis towards which the mean normal tilts least. | 4.3 item 6. A property of the patch in its rest frame; no shape is named. |
+| Local frame | Unchanged: tangent = chart axis a of the normal class, projected off the normal. | The frame field stays as imported; a frame continuous across classes is still not in the mechanism. |
+| Measure | Per-patch weight in u: node masses, node centroids, radiance evaluation and area-uniform draws take it (4.2). | Brief 3C, option 2. |
+| Identity | `carrier.identity` (hash of everything that fixes partition, charts and bins, without the pose), `carrier.pose_hash()`, `carrier.pose_revision`, `carrier.rest_pose(shape)`. | Brief 3D: semantic identity apart from pose (audit 3.2). |
+| Assembly | Node correspondence (4.2), with 4.3 item 3: a patch with several nodes at one point is not a member. | Physically compatible degrees of freedom only. |
+| **Edge reconstruction (added)** | `assemble_values(..., reconstruct=True)`: on a lattice edge with no member on its other side, the node value becomes the linear extrapolation of the lumped values of the node and of the next node inwards, from their centroids to the node; where that changes the sign, zero. Applied before the joining. | 4.3 item 4. It uses two nodes of one patch, never crosses an edge, so creases, sides and materials are untouched. It is a reconstruction: it does not conserve the total flux exactly, and it amplifies node noise at open edges (variance factor 2.5 for equal variances of the two node values on the plain lattice); both are measured in the primary evaluation. |
+
+Arms of the primary evaluation: the primitive carrier with the adopted readout (unchanged baseline); the imported
+mesh carrier as received (reference frame, area chart, class sweep) with readouts L and A; the candidate with
+readouts A and R. The candidate named in the verdicts is candidate + R; candidate + A is its component without the
+added reconstruction. No further variant is evaluated.
+
+Defaults in the package stay the imported behaviour (`chart="area"`, `frame="reference"`, `sweep="class"`,
+`reconstruct=False`), so existing states, snapshots and the primitive path are unchanged; the `_section` correction of
+4.3 item 7 is the one change to the default path (it differs only on measure-zero lines).
+
+Still not in the mechanism, and reported where it limits a result: merging sliver patches, splitting layers of one
+cell and class by connectivity, a frame field continuous across normal classes, any change of the angular lattice, a
+chart without collapsed edges in the cells where three classes meet, a normal class that follows the shading normal
+instead of the triangle.
+

@@ -23,8 +23,27 @@ segments are ordered by their midpoints, which keeps the map one-to-one; it is t
 layers. No triangle or patch count is assumed anywhere: the forward and inverse maps are evaluated directly
 over the pieces of one patch.
 
+Chart modes. ``chart="area"`` is the map above. ``chart="linear"`` (WL141) keeps the partition and v, and takes
+
+    u = (a - a_min) / (a_max - a_min)
+
+over the a-extent of the patch. The area measure is then area(patch) * w(u) du dv with the per-patch weight
+w(u) = (area per unit a at a(u)) * (a_max - a_min) / area(patch). The map has no square-root singularity where a
+patch narrows to a point along a (the area-fraction coordinate has one there), and two patches that span the same
+a-interval have the same u on a common section edge. ``density``, ``node_mass`` and ``uniform_u`` give the weight,
+the hat-node masses and area-uniform draws; for ``chart="area"`` they are 1, the plain hat volumes and the identity.
+
+Sweep axis. ``sweep="class"`` takes the chart axes (a, b) of the normal class for every patch. ``sweep="tilt"``
+(WL141) swaps them per patch so that a is the in-plane axis towards which the mean normal of the patch tilts least. A
+patch next to another normal class then meets it along an edge of constant v, with u running along the boundary,
+not in a point of the chart; both sides of the boundary sweep along the axis they share.
+
+Sections. A line x_a = a through shared vertices or edges of the pieces meets every part of the patch once
+(``_section`` with ``top``): the lattice nodes of a linear chart lie on such lines whenever the mesh is regular.
+
 Normals. A mesh with vertex normals uses the interpolated (shading) normal at each point, a mesh without
-them the face normal. The local tangent is the chart axis a projected off the normal.
+them the face normal. The local tangent is the chart axis a of the normal class projected off the normal (it does
+not follow the sweep axis of the patch).
 """
 
 from dataclasses import dataclass
@@ -157,11 +176,13 @@ def closed(vertices, faces, weld=1e-6):
 
 
 # ---------------------------------------------------------------------------------------------- chart
-def _section(ab, a):
+def _section(ab, a, top=None):
     """Section of triangles (vertices sorted by a: ab [..., 6] = a0, b0, a1, b1, a2, b2) with the line x_a = a.
 
     Returns (lo, hi, length, below): the b-interval of the section (extrapolated outside the triangle), its
-    length (0 outside) and the projected triangle area with x_a below a.
+    length (0 outside) and the projected triangle area with x_a below a. A triangle counts on its closed a-range;
+    with ``top`` (bool, broadcast against a) it counts on [a0, a2), or on (a0, a2] where top is set, so that a line
+    through shared vertices or edges meets every part of the patch once.
     """
     a0, b0, a1, b1, a2, b2 = ab.unbind(-1)
     tiny = 1e-300
@@ -169,7 +190,10 @@ def _section(ab, a):
     short = torch.where(a < a1, b0 + (b1 - b0) * ((a - a0) / (a1 - a0).clamp_min(tiny)),
                         b1 + (b2 - b1) * ((a - a1) / (a2 - a1).clamp_min(tiny)))
     lo, hi = torch.minimum(long_edge, short), torch.maximum(long_edge, short)
-    inside = (a >= a0) & (a <= a2)
+    if top is None:
+        inside = (a >= a0) & (a <= a2)
+    else:
+        inside = torch.where(top, (a > a0) & (a <= a2), (a >= a0) & (a < a2))
     length = torch.where(inside, hi - lo, torch.zeros_like(lo))
     width = (b1 - (b0 + (b2 - b0) * ((a1 - a0) / (a2 - a0).clamp_min(tiny)))).abs()     # section length at a1
     r1 = (a - a0).clamp_min(0).minimum(a1 - a0) / (a1 - a0).clamp_min(tiny)
@@ -181,7 +205,14 @@ def _section(ab, a):
 class MeshChart:
     """Patch partition and charts of one mesh surface in its rest frame."""
 
-    def __init__(self, mesh, reference, patch_size, two_sided=False, device=None, elements=None):
+    def __init__(self, mesh, reference, patch_size, two_sided=False, device=None, elements=None, chart="area",
+                 sweep="class"):
+        if chart not in ("area", "linear"):
+            raise ValueError(f"Unknown chart mode {chart!r}")
+        if sweep not in ("class", "tilt"):
+            raise ValueError(f"Unknown sweep rule {sweep!r}")
+        self.chart, self.sweep = chart, sweep
+        self._masses, self._centres = {}, {}
         self.device = device
         self.patch_size = float(patch_size)
         self.two_sided = bool(two_sided)
@@ -196,7 +227,20 @@ class MeshChart:
         cls, parent = part["cls"], part["parent"]
         pcls = cls[parent]
         axes = np.array(_AXES)[pcls // 2]                        # [m, 3] = (c, a, b)
-        rows = np.arange(len(parent))[:, None]
+        cells = part["cells"]
+        code = ((pcls * cells[0] + part["cell"][:, 0]) * cells[1] + part["cell"][:, 1]) * cells[2] + part["cell"][:, 2]
+        if sweep == "tilt":
+            # sweep along the in-plane axis towards which the patch tilts least: the patch then meets the neighbouring
+            # normal class along a chart edge of constant v, not in a point
+            pc = part["pieces"]
+            w3 = 0.5 * np.linalg.norm(np.cross(pc[:, 1] - pc[:, 0], pc[:, 2] - pc[:, 0]), axis=1)
+            _, first = np.unique(code, return_inverse=True)
+            first = np.asarray(first).reshape(-1)
+            mean = np.stack([np.bincount(first, weights=w3 * part["normal"][parent][:, k]) for k in range(3)], 1)[first]
+            ta = np.abs(np.take_along_axis(mean, axes[:, 1:2], 1)[:, 0])
+            tb = np.abs(np.take_along_axis(mean, axes[:, 2:3], 1)[:, 0])
+            swap = ta - tb > 1e-9 * np.linalg.norm(mean, axis=1)
+            axes = np.where(swap[:, None], axes[:, [0, 2, 1]], axes)
         pa = np.take_along_axis(part["pieces"], axes[:, None, 1:2].repeat(3, 1), 2)[:, :, 0]
         pb = np.take_along_axis(part["pieces"], axes[:, None, 2:3].repeat(3, 1), 2)[:, :, 0]
         order = np.argsort(pa, axis=1, kind="stable")
@@ -228,17 +272,15 @@ class MeshChart:
             normals = np.einsum("mkv,mvx->mkx", w, N[F[parent]])  # unnormalised: linear over the parent
         else:
             normals = nrm
-        cells = part["cells"]
-        code = ((pcls * cells[0] + part["cell"][:, 0]) * cells[1] + part["cell"][:, 1]) * cells[2] + part["cell"][:, 2]
-        code, pa, pb, rho, plane, parent, normals, projected, pcls = (
-            x[keep] for x in (code, pa, pb, rho, plane, parent, normals, projected, pcls))
+        code, pa, pb, rho, plane, parent, normals, projected, pcls, axes = (
+            x[keep] for x in (code, pa, pb, rho, plane, parent, normals, projected, pcls, axes))
         if not len(code):
             raise ValueError("Mesh has no piece with area")
         keys, inverse = np.unique(code, return_inverse=True)
         inverse = np.asarray(inverse).reshape(-1)
         order = np.argsort(inverse, kind="stable")
-        code, pa, pb, rho, plane, parent, normals, projected, pcls, inverse = (
-            x[order] for x in (code, pa, pb, rho, plane, parent, normals, projected, pcls, inverse))
+        code, pa, pb, rho, plane, parent, normals, projected, pcls, axes, inverse = (
+            x[order] for x in (code, pa, pb, rho, plane, parent, normals, projected, pcls, axes, inverse))
         count = np.bincount(inverse, minlength=len(keys))
         offset = np.concatenate(([0], np.cumsum(count)[:-1]))
         area = np.bincount(inverse, weights=projected * rho, minlength=len(keys))
@@ -252,6 +294,7 @@ class MeshChart:
         t = lambda x, dtype=DT: torch.as_tensor(np.ascontiguousarray(x), dtype=dtype, device=device)
         self.keys = t(keys, torch.long)
         self.p_cls = t(pcls[offset], torch.long)
+        self.p_axes, self.t_axes = t(axes[offset], torch.long), t(axes, torch.long)      # (c, a, b) of patches, pieces
         self.p_off, self.p_cnt = t(offset, torch.long), t(count, torch.long)
         self.patch_area = t(area)
         self.t_ab = t(np.stack((pa[:, 0], pb[:, 0], pa[:, 1], pb[:, 1], pa[:, 2], pb[:, 2]), 1))
@@ -267,7 +310,7 @@ class MeshChart:
         amax = np.maximum.reduceat(pa[:, 2], offset)
         self.p_amin, self.p_amax = t(amin), t(amax)
         weight = projected * rho
-        ax = np.array(_AXES)[pcls // 2]
+        ax = axes
         centre2 = np.stack((pa.mean(1), pb.mean(1)), 1)
         centre_c = plane[:, 2] + plane[:, 3] * (centre2[:, 0] - plane[:, 0]) + plane[:, 4] * (centre2[:, 1] - plane[:, 1])
         centre = np.zeros((len(code), 3))
@@ -308,7 +351,7 @@ class MeshChart:
         return torch.cummax(out, 1).values
 
     def _coords(self, x, g):
-        ax = self._axes[self.p_cls[g] // 2]
+        ax = self.p_axes[g]
         return x.gather(1, ax[:, 1:2]), x.gather(1, ax[:, 2:3]), x.gather(1, ax[:, 0:1])
 
     # ------------------------------------------------------------------ forward map
@@ -326,10 +369,11 @@ class MeshChart:
         for r, idx, live, ar in self._batches(g):
             ab, rho = self.t_ab[idx], self.t_rho[idx]
             a, b = xa[r], xb[r]
-            lo, hi, length, below = _section(ab, a)
+            lo, hi, length, below = _section(ab, a, a >= self.p_amax[g[r]][:, None])
             lam = rho * length * live
             total = lam.sum(1)
             d = torch.maximum(torch.maximum(ab[..., 0] - a, a - ab[..., 4]), torch.maximum(lo - b, b - hi)).clamp_min(0)
+            d = d + ((length <= 0) & (lo < hi)) * 1e-30      # on a shared edge: the piece that counts in the section
             if prim is None:
                 pl = self.t_plane[idx]
                 d = torch.maximum(d, (xc[r] - (pl[..., 2] + pl[..., 3] * (a - pl[..., 0]) + pl[..., 4] * (b - pl[..., 1]))).abs())
@@ -344,7 +388,11 @@ class MeshChart:
             lo_j, hi_j = lo.gather(1, jj)[:, 0], hi.gather(1, jj)[:, 0]
             inner = rho.gather(1, jj)[:, 0] * (b[:, 0] - lo_j).clamp_min(0).minimum(hi_j - lo_j)
             pen[r], piece[r] = best, idx.gather(1, jj)[:, 0]
-            u[r] = ((rho * below * live).sum(1) / self.patch_area[g[r]]).clamp(0, 1)
+            if self.chart == "linear":
+                lo_a, hi_a = self.p_amin[g[r]], self.p_amax[g[r]]
+                u[r] = ((a[:, 0] - lo_a) / (hi_a - lo_a).clamp_min(1e-300)).clamp(0, 1)
+            else:
+                u[r] = ((rho * below * live).sum(1) / self.patch_area[g[r]]).clamp(0, 1)
             v[r] = torch.where(total > 0, (before + inner) / total.clamp_min(1e-300), torch.full_like(total, 0.5)).clamp(0, 1)
         return pen, piece, u, v
 
@@ -357,7 +405,7 @@ class MeshChart:
     def _normal(self, piece, x):
         """Unit normal on the front side and unit geometric normal at points of the given pieces (rest frame)."""
         cls = self.tri_cls[self.t_parent[piece]]
-        ax = self._axes[cls // 2]
+        ax = self.t_axes[piece]
         pl = self.t_plane[piece]
         sign = (2 * (cls % 2) - 1).to(DT)
         geo = torch.zeros_like(x)
@@ -444,14 +492,10 @@ class MeshChart:
         t, n = self._frame(piece, x, back)
         return g + back * self.G, u, v, t, n
 
-    # ------------------------------------------------------------------ inverse map
-    def points(self, patch, u, v, iterations=60):
-        """(patch, u, v) -> rest-frame (point, tangent, normal)."""
-        device = patch.device
-        g = patch % self.G
-        back = patch >= self.G
+    # ------------------------------------------------------------------ area weight of the chart
+    def _sweep(self, g, target, iterations=60):
+        """Chart axis value a with area(patch below a) = target, for patches g (safeguarded Newton iteration)."""
         area = self.patch_area[g]
-        target = u.clamp(0, 1) * area
         table = self.p_table[g]
         k = (torch.searchsorted(table, target[:, None], right=True)[:, 0] - 1).clamp(0, _TABLE - 1)
         step = (self.p_amax[g] - self.p_amin[g]) / _TABLE
@@ -459,10 +503,7 @@ class MeshChart:
         hi_a = lo_a + step
         f0, f1 = table.gather(1, k[:, None])[:, 0], table.gather(1, k[:, None] + 1)[:, 0]
         a = lo_a + step * ((target - f0) / (f1 - f0).clamp_min(1e-300)).clamp(0, 1)
-        x = torch.zeros((len(patch), 3), dtype=DT, device=device)
-        piece = torch.zeros(len(patch), dtype=torch.long, device=device)
-        ax = self._axes[self.p_cls[g] // 2]
-        for r, idx, live, ar in self._batches(g):
+        for r, idx, live, _ in self._batches(g):
             ab, rho = self.t_ab[idx], self.t_rho[idx]
             ar_, lo_r, hi_r, tg, tol = a[r], lo_a[r], hi_a[r], target[r], 1e-14 * area[r]
             for _ in range(iterations):
@@ -477,7 +518,88 @@ class MeshChart:
                 newton = ar_ - err / slope.clamp_min(1e-300)
                 ok = (slope > 0) & (newton > lo_r) & (newton < hi_r)
                 ar_ = torch.where(done, ar_, torch.where(ok, newton, 0.5 * (lo_r + hi_r)))
-            lo, hi, length, _ = _section(ab, ar_[:, None])
+            a[r] = ar_
+        return a
+
+    def _below(self, g, a):
+        """(area of patch g below a, area per unit a at a)."""
+        below = torch.zeros(len(g), dtype=DT, device=g.device)
+        slope = torch.zeros(len(g), dtype=DT, device=g.device)
+        for r, idx, live, _ in self._batches(g):
+            _, _, length, b = _section(self.t_ab[idx], a[r][:, None], (a[r] >= self.p_amax[g[r]])[:, None])
+            below[r] = (self.t_rho[idx] * b * live).sum(1)
+            slope[r] = (self.t_rho[idx] * length * live).sum(1)
+        return below, slope
+
+    def density(self, patch, u):
+        """Area density of the chart relative to uniform: the area element is area(patch) * density du dv."""
+        if self.chart == "area":
+            return torch.ones(len(patch), dtype=DT, device=patch.device)
+        g = patch % self.G
+        span = self.p_amax[g] - self.p_amin[g]
+        _, slope = self._below(g, self.p_amin[g] + u.clamp(0, 1) * span)
+        return slope * span / self.patch_area[g]
+
+    def uniform_u(self, patch, r):
+        """Chart coordinate u of an area-uniform draw r in [0, 1] (the identity for the area chart)."""
+        if self.chart == "area":
+            return r
+        g = patch % self.G
+        a = self._sweep(g, r.clamp(0, 1) * self.patch_area[g])
+        return ((a - self.p_amin[g]) / (self.p_amax[g] - self.p_amin[g]).clamp_min(1e-300)).clamp(0, 1)
+
+    def node_mass(self, size, sub=32):
+        """[G, size] masses of the u hat nodes of a lattice axis with ``size`` nodes: the integrals of the hats against
+        the area weight of the chart. Every row sums to one. For the area chart they are the plain hat volumes."""
+        if size not in self._masses:
+            n = (size - 1) * sub
+            edges = torch.arange(n + 1, dtype=DT, device=self.device) / n
+            mid = 0.5 * (edges[1:] + edges[:-1]) * (size - 1)
+            hat = (1 - (mid[None, :] - torch.arange(size, dtype=DT, device=self.device)[:, None]).abs()).clamp_min(0)   # [size, n]
+            if self.chart == "area":
+                mass = (hat.sum(1) / n).expand(self.G, size).clone()
+            else:
+                g = torch.arange(self.G, device=self.device).repeat_interleave(n + 1)
+                a = self.p_amin[g] + edges.repeat(self.G) * (self.p_amax[g] - self.p_amin[g])
+                below, _ = self._below(g, a)
+                below = below.view(self.G, n + 1)
+                below[:, 0], below[:, -1] = 0, self.patch_area
+                step = torch.cummax(below, 1).values.diff(dim=1) / self.patch_area[:, None]
+                mass = step @ hat.T
+            nodes = torch.arange(size, dtype=DT, device=self.device)[:, None]
+            ends = (1 - (edges[None, :] * (size - 1) - nodes).abs()).clamp_min(0) * edges[None, :]
+            moment = (ends[:, :-1] + 4 * hat * mid[None, :] / (size - 1) + ends[:, 1:]) / 6      # Simpson: exact per interval
+            if self.chart == "area":
+                centre = (moment.sum(1) / hat.sum(1)).expand(self.G, size).clone()
+            else:
+                centre = (step @ moment.T) / mass.clamp_min(1e-300)
+            self._masses[size] = mass / mass.sum(1, keepdim=True)
+            self._centres[size] = centre
+        return self._masses[size]
+
+    def node_centroid(self, size):
+        """[G, size] u coordinates of the centroids of the u hat nodes under the area weight of the chart: where a
+        lumped node value (moment over node mass) estimates the field to second order."""
+        self.node_mass(size)
+        return self._centres[size]
+
+    # ------------------------------------------------------------------ inverse map
+    def points(self, patch, u, v):
+        """(patch, u, v) -> rest-frame (point, tangent, normal)."""
+        device = patch.device
+        g = patch % self.G
+        back = patch >= self.G
+        if self.chart == "linear":
+            a = self.p_amin[g] + u.clamp(0, 1) * (self.p_amax[g] - self.p_amin[g])
+        else:
+            a = self._sweep(g, u.clamp(0, 1) * self.patch_area[g])
+        x = torch.zeros((len(patch), 3), dtype=DT, device=device)
+        piece = torch.zeros(len(patch), dtype=torch.long, device=device)
+        ax = self.p_axes[g]
+        for r, idx, live, ar in self._batches(g):
+            ab, rho = self.t_ab[idx], self.t_rho[idx]
+            ar_ = a[r]
+            lo, hi, length, _ = _section(ab, ar_[:, None], (ar_ >= self.p_amax[g[r]])[:, None])
             lam = rho * length * live
             valid = lam > 0
             mid = torch.where(valid, 0.5 * (lo + hi), torch.full_like(lo, math.inf))

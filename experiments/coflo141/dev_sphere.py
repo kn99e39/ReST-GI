@@ -24,13 +24,13 @@ def sphere_mesh(size, level=4, **kw):
     return SurfaceCarrier([SurfaceSpec("s", "mesh", I4, size, MeshData(V, F, N), **kw)], device=DEV)
 
 
-def measure(name, car, scale, readouts=("L", "A")):
+def measure(name, car, scale, readouts=("L", "A", "R")):
     t0 = time.time()
     frame = R.Frame(car, 0, scale)
     field = R.project(car, frame, R.smooth_field)
     out = dict(name=name, patches=int(car.NP), project_s=round(time.time() - t0, 1))
     for ro in readouts:
-        fld = field if ro == "L" else R.assembled_copy(field)
+        fld = field if ro == "L" else R.assembled_copy(field, reconstruct=ro == "R")
         s = R.interior_error(fld, frame, R.smooth_field, 400_000, 3)
         rel = ((s["read"] - s["truth"]) / s["truth"])[:, 0]
         out[ro] = dict(R.summary(s))
@@ -53,7 +53,15 @@ if __name__ == "__main__":
     rows = []
     for name, make in (("primitive 12x6", lambda: sphere_primitive(0.27)),
                        ("mesh area-chart s=1/3", lambda: sphere_mesh(1 / 3)),
+                       ("mesh linear-chart s=1/3", lambda: sphere_mesh(1 / 3, chart="linear")),
+                       ("mesh linear tilt object s=1/3", lambda: sphere_mesh(1 / 3, chart="linear", sweep="tilt", frame="object")),
                        ("mesh area-chart s=0.25", lambda: sphere_mesh(0.25)),
-                       ("mesh area-chart s=0.5", lambda: sphere_mesh(0.5))):
+                       ("mesh linear-chart s=0.25", lambda: sphere_mesh(0.25, chart="linear")),
+                       ("mesh linear tilt object s=0.25", lambda: sphere_mesh(0.25, chart="linear", sweep="tilt", frame="object"))):
         r = measure(name, make(), RADIUS)
-        rows.append(r); print(json.dumps(r), flush=True)
+        rows.append(r)
+        print("==", r["name"], r["patches"], "project_s", r["project_s"], flush=True)
+        for ro in ("L", "A", "R"):
+            x = r[ro]
+            print("   %s rms %.4f max %.4f pole %.4f corner %.4f edge %.4f / %.4f (n %d, collapsed %d)" % (
+                ro, x["rms"], x["max"], x["pole_rms"], x["corner_rms"], x["edge_rms"], x["edge_p99"], x["edge_n"], x["collapsed"]), flush=True)

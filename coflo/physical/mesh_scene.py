@@ -68,11 +68,13 @@ def budget_sizes(scene, patch_size, per_surface):
     return out
 
 
-def surface_specs(scene, mi, patch_size, *, back="open", sizes=None):
+def surface_specs(scene, mi, patch_size, *, back="open", sizes=None, mesh=None):
     """(specs, records) for a loaded Mitsuba scene. ``mi`` is the mitsuba module with its variant set.
 
     patch_size: world edge length of a patch. sizes: optional {shape id: patch size} overrides, a declared
-    per-surface budget. back: 'open' or 'two_sided' (see the module text)."""
+    per-surface budget. back: 'open' or 'two_sided' (see the module text). mesh: optional chart options of the mesh
+    surfaces (SurfaceSpec fields chart, frame, sweep). A loaded mesh has its vertices in the world, so its object
+    frame is the world at load, and a later pose is relative to that."""
     if back not in ("open", "two_sided"):
         raise ValueError("back must be 'open' or 'two_sided'")
     specs, records = [], []
@@ -97,7 +99,7 @@ def surface_specs(scene, mi, patch_size, *, back="open", sizes=None):
             if role == "surface":
                 N = _array(params["vertex_normals"], np.float64, 3) if smooth else None
                 specs.append(SurfaceSpec(sid, "mesh", IDENTITY, size, MeshData(V, F, N),
-                                         two and (back == "two_sided" or not is_closed)))
+                                         two and (back == "two_sided" or not is_closed), **(mesh or {})))
         elif role == "surface":
             specs.append(SurfaceSpec(sid, kind, _matrix(params["to_world"]), size, None, two and kind == "rect"))
         records.append(ShapeRecord(sid, kind, role, two, is_closed, triangles, smooth, str(bsdf).split("[")[0].strip() + ":" + bsdf.id()))
@@ -144,9 +146,9 @@ class MeshSceneAdapter:
     medium = None
     spots = ()
 
-    def __init__(self, scene, patch_size, *, back="open", sizes=None, sensor=0, budget=None):
+    def __init__(self, scene, patch_size, *, back="open", sizes=None, sensor=0, budget=None, mesh=None):
         """budget: optional largest number of patches per surface by area (budget_sizes); sizes: explicit
-        {shape id: patch size}, which take precedence."""
+        {shape id: patch size}, which take precedence. mesh: chart options of the mesh surfaces (surface_specs)."""
         import drjit as dr
         import mitsuba as mi
         import torch
@@ -154,7 +156,7 @@ class MeshSceneAdapter:
         self.scene = scene
         self.sizes = dict(budget_sizes(scene, patch_size, budget) if budget else {})
         self.sizes.update(sizes or {})
-        self.specs, self.records = surface_specs(scene, mi, patch_size, back=back, sizes=self.sizes)
+        self.specs, self.records = surface_specs(scene, mi, patch_size, back=back, sizes=self.sizes, mesh=mesh)
         self.sensor = scene.sensors()[sensor]
         size = self.sensor.film().crop_size()
         self.resolution = (int(size[0]), int(size[1]))
