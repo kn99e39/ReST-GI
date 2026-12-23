@@ -135,7 +135,7 @@ def main():
     manifest = json.loads((out / "manifest.json").read_text())
     manifest["files"] = {p.name: sha(p) for p in sorted(out.iterdir()) if p.suffix in (".png", ".html", ".pdf", ".json") and p.name != "manifest.json"}
     manifest["amendment1"] = dict(raw=str(raw).replace("\\", "/"),
-                                  sources={str(p.relative_to(raw)).replace("\\", "/"): sha(p) for p in sorted(raw.rglob("*")) if p.is_file() and p.suffix in (".json", ".npz")})
+                                  sources={str(p.relative_to(raw)).replace("\\", "/"): sha(p) for p in sorted(raw.glob("*")) if p.is_file() and p.suffix in (".json", ".npz")})
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     print(json.dumps(dict(criteria=c, verdicts=verdicts)))
 
