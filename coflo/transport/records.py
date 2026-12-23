@@ -30,6 +30,13 @@ Every other record is certified unchanged and kept; A, B and C are traced again 
 conservative: a traced record may turn out unchanged (reported as such). ``SourceRecords`` keeps the emitters' packets
 the same way (their origin is the emitter, so only B and C apply).
 
+Sender rays of the coupling records (``rays``): by default the ray of a record is evaluated from its sender address at
+every use (``carrier.rays``) and nothing but the address is kept. With ``rays="stored"`` (WL142A) it is evaluated once,
+at the first build, and kept in the object frame of the sender's surface (origin and direction, float32); a use maps
+it to the world with the surface's current pose. The address stays the semantic sender endpoint (``apply`` reads the
+state there); the stored ray is a copy of what the carrier returns for it, so a rigid edit does not change it, and it
+differs from an evaluated ray by the rounding of its storage only.
+
 Scope: opaque carrier surfaces. Domain exits kept as rays (``outgoing.exits``), ray-level boundary captures and
 edits of emitters or of shapes outside the carrier are not handled here.
 """
@@ -179,13 +186,17 @@ class CouplingRecords(_Table):
     same number of records, shared among its direction bins in proportion to their projected solid angle (at least
     one each), so the records of a patch are close to uniform in its emission measure."""
 
-    def __init__(self, carrier, per_address, seed, sequence="lattice"):
-        """sequence: how the q of the records of one (patch, bin) are spread. "lattice": the k-th record is
+    def __init__(self, carrier, per_address, seed, sequence="lattice", rays="address"):
+        """rays: "address" (sender rays evaluated from the addresses at every use) or "stored" (kept in the object
+        frames after the first build; see the module text).
+        sequence: how the q of the records of one (patch, bin) are spread. "lattice": the k-th record is
         frac(shift + k * alpha), a rank-one sequence of low discrepancy in four dimensions (alpha: powers of the
         inverse of the real root of x^5 = x + 1) with an independent counter-drawn shift per (patch, bin);
         "independent": every q is drawn on its own. Either way q is uniform and a function of the record index only."""
         if sequence not in ("lattice", "independent"):
             raise ValueError(f"unknown sequence {sequence!r}")
+        if rays not in ("address", "stored"):
+            raise ValueError(f"unknown ray mode {rays!r}")
         nb = carrier.NB
         share = carrier.bin_projected.to(DT) / carrier.bin_projected.to(DT).sum()
         per_bin = torch.round(share * nb * int(per_address)).long().clamp_min(1)
@@ -196,6 +207,13 @@ class CouplingRecords(_Table):
         self._alpha = torch.tensor([_PHI4 ** -(k + 1) for k in range(4)], dtype=DT, device=carrier.device)
         super().__init__(carrier, carrier.NP * self.block)
         self.n, self.seed, self.sequence = int(per_address), int(seed), sequence
+        self.rays, self.held, self.hold_s = rays, False, 0.0
+        if rays == "stored":
+            self.origin = torch.zeros((self.count, 3), dtype=torch.float32, device=carrier.device)
+            self.direction = torch.zeros((self.count, 3), dtype=torch.float32, device=carrier.device)
+
+    def nbytes(self):
+        return super().nbytes() + (self.count * 24 if self.rays == "stored" else 0)
 
     def sender(self, index):
         """Sender endpoints (patch, bin, q) of the records ``index``."""
@@ -209,18 +227,47 @@ class CouplingRecords(_Table):
             q = torch.frac(shift + (local - self._bin_start[bins]).to(DT)[:, None] * self._alpha)
         return patch, bins, q
 
+    def _hold(self, carrier):
+        """Evaluate every record's sender ray at the carrier's current poses and keep it in the object frame of its
+        surface."""
+        t0 = time.time()
+        inverse = torch.stack([m[1] for m in carrier._matrices])
+        for s in range(0, self.count, CHUNK):
+            index = torch.arange(s, min(s + CHUNK, self.count), device=carrier.device)
+            patch, bins, q = self.sender(index)
+            point, _, w = carrier.rays(patch, bins, q)
+            m = inverse[carrier.patch_surface[patch]]
+            self.origin[index] = (torch.einsum("nij,nj->ni", m[:, :3, :3], point) + m[:, :3, 3]).to(torch.float32)
+            self.direction[index] = torch.einsum("nij,nj->ni", m[:, :3, :3], w).to(torch.float32)
+        torch.cuda.synchronize()
+        self.held, self.hold_s = True, time.time() - t0
+
+    def _rays(self, carrier, index, sender=None):
+        """World origin and direction of the sender rays of the records ``index`` at the carrier's current poses."""
+        if self.rays == "stored":
+            pose = torch.stack([m[0] for m in carrier._matrices])
+            m = pose[carrier.patch_surface[index // self.block]]
+            point = torch.einsum("nij,nj->ni", m[:, :3, :3], self.origin[index].to(DT)) + m[:, :3, 3]
+            w = torch.einsum("nij,nj->ni", m[:, :3, :3], self.direction[index].to(DT))
+            return point, w / torch.linalg.norm(w, dim=-1, keepdim=True)
+        patch, bins, q = sender if sender is not None else self.sender(index)
+        point, _, w = carrier.rays(patch, bins, q)
+        return point, w
+
     def _trace(self, adapter, carrier, index):
         for s in range(0, len(index), CHUNK):
             rows = index[s:s + CHUNK]
-            patch, bins, q = self.sender(rows)
-            point, _, w = carrier.rays(patch, bins, q)
+            point, w = self._rays(carrier, rows)
             self._store(adapter, carrier, rows, depart(point, w, torch.ones_like(point)))
 
     def build(self, adapter, carrier=None):
-        """Trace every record in the adapter's scene (full build). Returns the seconds."""
+        """Trace every record in the adapter's scene (full build). Returns the seconds (with ``rays="stored"`` the
+        first build also evaluates and keeps the sender rays: ``hold_s`` of the seconds)."""
         carrier = carrier or self.carrier
         self._check(carrier)
         t0 = time.time()
+        if self.rays == "stored" and not self.held:
+            self._hold(carrier)
         self.revision += 1
         self._trace(adapter, carrier, torch.arange(self.count, device=carrier.device))
         self.carrier, self.pose = carrier, _pose(carrier)
@@ -232,6 +279,7 @@ class CouplingRecords(_Table):
         the table was traced): traces the records of causes A, B and C again. Returns counts and seconds."""
         self._check(carrier)
         dev = carrier.device
+        torch.cuda.synchronize()
         t0 = time.time()
         moved = self._moved(carrier)
         out = dict(records=self.count, moved=[carrier.specs[i].shape_id for i in moved], A=0, B=0, C=0, traced=0, changed=0)
@@ -244,14 +292,17 @@ class CouplingRecords(_Table):
         todo = []
         for s in range(0, self.count, CHUNK):
             index = torch.arange(s, min(s + CHUNK, self.count), device=dev)
-            patch, bins, q = self.sender(index)
+            if self.rays == "stored":
+                patch = index // self.block
+            else:
+                patch, bins, q = self.sender(index)
             a = flag[carrier.patch_surface[patch]]
             hit = self.surface[index].long()
             b = ~a & (hit >= 0) & flag[hit.clamp(0, len(carrier.specs))]
             rest = torch.nonzero(~a & ~b)[:, 0]
             c = torch.zeros_like(a)
             if len(rest):                       # static sender, static hit: the old ray is still the ray
-                point, _, w = carrier.rays(patch[rest], bins[rest], q[rest])
+                point, w = self._rays(carrier, index[rest], None if self.rays == "stored" else (patch[rest], bins[rest], q[rest]))
                 c[rest] = _segment_meets(point, w, self.t[index[rest]].to(DT).clamp_max(FAR) + 2e-3, boxes)
             out["A"] += int(a.sum()); out["B"] += int(b.sum()); out["C"] += int(c.sum())
             todo.append(index[a | b | c])

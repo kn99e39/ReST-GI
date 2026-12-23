@@ -141,6 +141,30 @@ class Records(unittest.TestCase):
             cmp = compare(rec.snapshot(), rest, c0)
             self.assertEqual(cmp["different"], 0)
 
+    def test_stored_sender_rays_follow_a_rigid_edit(self):
+        (a0, c0), (a1, c1) = self.rest, self.moved
+        rec, ref = CouplingRecords(c0, 64, 2, rays="stored"), CouplingRecords(c0, 64, 2)
+        rec.build(a0)
+        self.assertEqual(rec.nbytes(), ref.nbytes() + 24 * rec.count)
+        index = torch.arange(rec.count, device="cuda")
+        for car in (c0, c1):                                                      # the stored ray is the evaluated ray at any pose
+            (p, w), (pe, we) = rec._rays(car, index), ref._rays(car, index)
+            self.assertLess(float((p - pe).abs().max()), 1e-6)
+            self.assertLess(float((w - we).abs().max()), 1e-6)
+        rest = rec.snapshot()
+        stats = rec.update(a1, c1)
+        self.assertGreater(stats["traced"], 0)
+        self.assertLess(stats["traced"], rec.count)
+        selective = rec.snapshot()
+        rec.build(a1, c1)                                                         # every record again, with the stored rays
+        self.assertEqual(compare(selective, rec.snapshot(), c1)["identical"], rec.count)
+        ref.build(a1, c1)                                                         # the same records with evaluated rays
+        cmp = compare(selective, ref.snapshot(), c1)
+        self.assertLess(cmp["different"], 1e-3 * rec.count)
+        rec.restore(selective)
+        rec.update(a0, c0)                                                        # the edit is undone
+        self.assertEqual(compare(rec.snapshot(), rest, c0)["identical"], rec.count)
+
     def test_no_edit_traces_nothing(self):
         adapter, car = self.rest
         rec = CouplingRecords(car, 16, 1)
