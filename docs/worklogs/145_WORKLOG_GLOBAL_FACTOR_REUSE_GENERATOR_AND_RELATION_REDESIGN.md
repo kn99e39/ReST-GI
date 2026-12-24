@@ -1167,3 +1167,131 @@ all runs are development runs on the fixture's rest pose with seeds used before.
   with the link coupling only.
 - Canonical default of `SpatialWeights` stays 64 independent draws (3.7 % per node); the measurements here use the
   stratified weights.
+
+## 16. The first-hit order behind one canonical entry point (development)
+
+**Owner question, 2026-12-25 about 06:35 (verbatim).** "일단 지금까지의 개발 내용은 다 Canonical CoFLO에 반영된거
+맞지? 브랜치 말고, 우리 단일 소스코드에."
+
+**What I answered, checked against the tree of fdbb9d1a.** `coflo/` imports nothing from `experiments/`. Three
+things of this worklog were not in `coflo/`:
+
+1. the non-learned fast path (`experiments/coflo145/fast_edit.py`): kept outside on purpose, as the internal
+   baseline the directive of section 14 names;
+2. the execution order itself. Every mechanism of sections 13 to 15 was canonical code, but only the measurement
+   scripts called them in sequence (edit, `coupling.update()`, `coflo_total`, assembled readout, `trace_first`,
+   `read`). No canonical object ran that order; `SceneState.build` and the Playground run `coflo_response` with the
+   traced coupling and the second-hit `render()`;
+3. the training loop of `PersistentGenerator` (`experiments/coflo145/train145.py`, `lib145.py`). The checkpoint
+   L_1 of dev3 was trained on traced records, not on the link relation.
+
+This section closes item 2. Item 3 and a change of the default path were not touched: a canonical trainer belongs
+with training on the link relation, and which path is the default is the owner's adoption decision.
+
+**The entry point.** `coflo/rendering/first_hit.py`, class `FirstHitRenderer` (new file, nothing else in `coflo/`
+changed, no default changed):
+
+| call | what it runs |
+|---|---|
+| `FirstHitRenderer(adapter, carrier, operators, spatial, generator, local, links=, lobes=, source=, coupling=, rotation=True, medium=, launches=, packets=, seed=)` | `scene_coupling(adapter, carrier, ordered=True, ...)`: the link relation among the carrier's surfaces and from the emitters; the responses in rotation form |
+| `update()` | after rigid edits of the carrier: `coupling.update()` when a pose changed, `compose.coflo_total` (R = S (E1 + C G)), `readout.assembled`; returns the seconds per kind of step |
+| `image(spp, seed, adapter=, reads=, batch=, max_delta=, min_lobe=)` | `TransportCamera.trace_first` and `read` on the held state: image = EMIT + L1 + H, with its parts and the seconds of the pass and of the read |
+| `hold(state)` | holds a state built by other means (a diagnostic composition) for `image()` |
+| `stale` | whether the carrier was edited after the state was built |
+
+Choices made here (mine, within the directive):
+
+- *Additive.* The adopted default path stays as it is. The module text says "candidate".
+- *The production composition only.* `update()` needs a generator; a state of explicit orders (the diagnostic
+  arms of `first_hit_readout.py`) can be shown through `hold()`.
+- *One carrier.* The camera addresses the transport carrier itself, so an image at any view or resolution reads the
+  same state without a copy; the camera's adapter can be another adapter of the same scene (its Mitsuba scene at
+  the carrier's poses, as for every canonical camera).
+- *Source state.* From the links that leave the emitters when the relation holds every emitter of the scene
+  (`relation_holds_emitters`: the adapter lists analytic shapes with a constant radiance only); otherwise from traced
+  packets (`source="traced"`), so that light of a mesh emitter or of the environment is not lost without notice.
+- *Relation settings and lobe rule.* `links` goes to `LinkRelation` (its own defaults when absent). `lobes` is
+  passed through and is not measured by the entry point: the lobe rule's floor is an open owner item (section 15).
+- *Refused.* A scene with a medium boundary (`adapter.medium`): the camera reads n = 1 there from the state q, which
+  the entry point does not keep. Domain operators (`medium=`) are passed to `coflo_total`, which takes the state
+  interface only.
+
+**Measurement scripts.** `experiments/coflo145/equal_time.py`: the edit and every CoFLO image go through
+`FirstHitRenderer.update()` / `image()` (with `--composition parts` the three parts are built by hand, added and
+handed over with `hold()`). `experiments/coflo145/compose_profile.py`: the arm "rotation, one state" and the camera
+rows go through the entry point; `state_total` became `one_state(renderer, clock)`. `first_hit_readout.py` was not
+switched: its arms compare things the entry point does not offer (traced coupling, explicit orders, the second-hit
+readout on the same camera).
+
+**Tests.** `tests/test_coflo_first_hit_renderer.py` (new, 3 tests; a closed room of six grey rectangles with a
+ball and one light panel, 128 patches, 32 x 32 pixels, an untrained `PersistentGenerator`):
+
+- the state and the image of the entry point against the same canonical calls made by hand: equal (limit 1e-5);
+- a rigid edit of the ball, then `update()`: the state against a renderer built at the new pose differs by 2e-8 of
+  its sum (limit 1e-5; the two poses differ by 1.2e-2), `stale` follows the edit, and the image through the moved
+  scene's adapter differs by 1.6e-8 of the image mean;
+- with a generator whose Global state is empty the state holds the orders n = 2 and n = 3 alone, so the image can
+  be compared with a path tracer: the camera's part against the path tracer limited to direct light -0.02 %, the
+  state's part against (three scattering events at most, less the direct light) -0.09 %, the image -0.04 %
+  (limits 2 %, 3 %, 2 %; an order left out or counted twice moves the state's part by about 30 %); the same state
+  with `source="traced"` (4 x 2^20 packets): its sum -0.8 % (limit 3 %); a traced source without packet counts is
+  refused.
+
+Run on the final code (local RTX 5080): test_coflo_first_hit_renderer 3, test_coflo_compose_total 1,
+test_coflo_first_hit 7, test_coflo_links 11, test_coflo_scene_state 5, test_coflo_rotation_operator 2,
+test_coflo_spatial_weights 3: all OK; test_coflo_package 6: OK (2 skipped). Other test files were not run
+for this section (no existing file of `coflo/` changed).
+
+**The numbers through the entry point.** `equal_time.py` with the arguments, seeds and reference files of
+section 15's final run (`results/coflo145/first_hit_dev/equal_time_kernel_sums`), now through
+`FirstHitRenderer` (`.../equal_time_entry_point`); all-diffuse fixture, level1 links, generator L_1:
+
+- relation: 751,848 entries and 3,691 source entries in both runs;
+- error of every CoFLO row at both resolutions: equal to the digits of the result files (1440 x 1440 with one read
+  a pixel: 7.250, 5.390, 4.157, 2.911, 2.503 % at 4, 8, 16, 64, 256 camera samples, mean -1.787 to -1.790 %);
+- images: the largest difference of a pixel between the two runs is 2.8e-7 of the image mean (stored as float32);
+- seconds:
+
+| | section 15 | entry point |
+|---|---|---|
+| edit to state | 275.9 ms | 285.6 ms (set pose 2.1, relation update 89.2, source 6.0, three responses 111.1, two couplings 48.5, generator 19.0, assemble 9.2) |
+| 1440 x 1440, state held, 4 / 8 / 16 / 64 / 256 samples, one read a pixel | 64.7 / 67.3 / 73.4 / 115.4 / 283.2 ms | 65.8 / 66.7 / 75.7 / 118.7 / 286.5 ms |
+| 256 x 256, the same | 15.8 / 15.5 / 16.4 / 16.7 / 23.9 ms | 16.8 / 16.8 / 19.4 / 18.2 / 25.8 ms |
+| path tracer, 1440 x 1440, 4 / 16 / 64 / 256 samples | 37.3 / 104.2 / 378.5 / 1,482.9 ms | 38.6 / 103.3 / 382.6 / 1,488.5 ms |
+
+Whether the entry point costs time was checked by running the script of fdbb9d1a and the new one in turn, with the
+GPU otherwise idle:
+
+- 1440 x 1440, 4 timed runs each, old / new / old / new: edit 284.6 / 276.7 / 279.5 / 280.1 ms; image at 16 samples
+  74.3 / 74.8 / 77.3 / 75.9 ms, at 64 samples 118.7 / 116.9 / 117.2 / 115.7 ms, at 256 samples 289.3 / 290.4 /
+  287.5 / 284.3 ms; path tracer at 64 samples 381.0 / 377.8 / 379.8 / 380.8 ms;
+- 256 x 256, 12 timed runs each, old / new three times: image at 4 samples 20.5 / 15.9 / 16.3 / 15.9 / 15.8 / 16.2 ms,
+  at 64 samples 21.9 / 16.9 / 17.5 / 17.1 / 16.4 / 16.8 ms, at 256 samples 27.3 / 22.3 / 21.6 / 22.1 / 21.3 / 22.0 ms;
+  edit 286.5 / 309.8 / 277.5 / 277.4 / 277.3 / 276.5 ms.
+
+The two scripts agree within the spread between runs. That spread is large on this PC: the first old run at
+256 x 256 was about 30 % slower in every row including its path tracer row (6.2 ms against 4.6 to 5.6 in the other five runs), and my
+first full run through the entry point had slower camera passes at 1440 x 1440 (132 and 334 ms at 64 and 256
+samples) together with slower path tracer rows; the rerun in the table and the runs in turn did not. I did not
+find what else used the machine in those runs; the first full run is kept under `logs/first_run`.
+
+`compose_profile.py` through the entry point (`.../compose_entry_point`), arm "rotation, one state": level1
+277.9 ms (section 15: 280.9), level2 516.1 ms (591.8; relation update 201.8 against 263.9), with the flux of the
+state and the number of entries of section 15 (35.842789 and 750,863 at level1, 35.696354 and 3,548,190 at level2); camera
+rows at 1440 x 1440: pass 8.2 ms and read 53.3 ms at 1 sample, 15.9 ms and 196.1 ms at 4 samples with every sample
+read.
+
+No image was made anew for the reviewer package: the images equal those of `evaluation/145/first_hit_readout`
+(figures 09 and 10) to the difference above.
+
+**Revisions.** The commit that carries this section, on top of fdbb9d1a: `coflo/rendering/first_hit.py`,
+`tests/test_coflo_first_hit_renderer.py`, `experiments/coflo145/equal_time.py`, `compose_profile.py`. Runs on the
+local RTX 5080 (Python 3.11.9, torch 2.8.0+cu128, Mitsuba 3.5.1, Dr.Jit 0.4.6), development runs, nothing frozen.
+
+**Limits and open items.**
+- No default was changed: `SceneState`, the Playground and `render()` do not use the entry point.
+- Not run through the entry point: a dielectric domain (no generator trained for the glass scene exists; `coflo_total`
+  with a state-interface domain has no test), a mesh carrier (the link relation holds analytic surfaces only), any
+  scene other than the fixture and the test room.
+- The training loop of `PersistentGenerator` is still in `experiments/coflo145/` (item 3 above).
+- The costs of section 15 stand: the read in torch (about 52 ms at 1440 x 1440) and the edit (about 0.28 s).

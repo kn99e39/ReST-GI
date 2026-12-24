@@ -1,0 +1,147 @@
+"""First-hit renderer: the first-hit execution order of CoFLO behind one entry point.
+
+Status: candidate structure (WL145, owner directive of 2026-12-24). The adopted default path is unchanged:
+coflo.transport.scene_state.SceneState.build with the traced coupling, read by the second-hit camera
+(TransportCamera.trace / render).
+
+A FirstHitRenderer holds what the order needs for one scene and runs it:
+
+  FirstHitRenderer(...)   the link relation among the carrier's surfaces and from the scene's emitters
+                          (coflo.transport.link_coupling.scene_coupling): geometry only, built once
+  update()                after rigid edits of the carrier (SurfaceCarrier.set_pose, coflo.transport.links.move): the
+                          relation at the new poses, then the remaining outgoing state as one state,
+
+                              q = S s,   E1 = C q,   E = generator(geometry, s),   G = S (E1 + E),   R = S (E1 + C G)
+
+                          (coflo.transport.compose.coflo_total), with the assembled readout moments in place
+                          (coflo.transport.readout.assembled)
+  image()                 the camera-side first-hit pass (TransportCamera.trace_first: EMIT and L1, hits with a delta
+                          response continued physically) and the read of R at its records: image = EMIT + L1 + H
+
+Ownership of the light paths is that of the camera's first-hit readout (see transport_camera): emitters seen
+directly or through a delta chain and the direct scattering at the read point belong to the camera, every order from
+n = 2 on to the state. The state is the production composition (Single-flight and Global states with the learned
+generator); nothing replaces its spatial and angular lattices.
+
+The state stays on the device between images: any number of images (views, resolutions, sample counts) read it, and
+an edit rebuilds it without tracing a ray when the scene's emitters are all in the relation.
+
+Limits. Those of coflo_total (dense states, domains on the state interface only) and of the link relation (analytic
+carrier surfaces). Emitters the relation does not hold (meshes, textured radiance, the environment) make the source
+state a traced one (source="traced"). A scene with a medium boundary (adapter.medium) is refused: the camera reads
+the order n = 1 there from the state q, which this entry point does not keep.
+"""
+
+import time
+
+import torch
+
+from ..transport.compose import coflo_total
+from ..transport.link_coupling import scene_coupling
+from ..transport.operator import rotation_operators
+from ..transport.readout import assembled
+from .transport_camera import TransportCamera, pixel_count
+
+SAMPLES = 1 << 24               # camera samples of one kernel pass, at most
+
+
+def _sync():
+    if torch.cuda.is_available():
+        torch.cuda.synchronize()
+    return time.perf_counter()
+
+
+def relation_holds_emitters(adapter):
+    """Whether every emitter of the adapter's scene is one the link relation can hold (adapter.emitters)."""
+    scene = getattr(adapter, "scene", None)
+    listed = len(getattr(adapter, "emitters", ()))
+    return listed > 0 and (scene is None or len(scene.emitters()) == listed)
+
+
+class FirstHitRenderer:
+    def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes=None, source=None,
+                 coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0):
+        """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
+        (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
+        generator, local: the Global generator and the pose-free inputs of its factors
+        (coflo.transport.persistent_generator.LocalGeometry); the relation it reads is the coupling's.
+        links: settings of the link relation (coflo.transport.links.LinkRelation: eps, max_level, vis_level, r0,
+        eps_r, max_r; its defaults when absent). lobes: per carrier surface the half-angle of its response lobe
+        (coflo.physical.response_sampling.lobe_half_angles), for scenes with lobes narrower than a direction bin
+        (see scene_coupling).
+        source: "relation" (the source state from the links that leave the emitters) or "traced" (from packets traced
+        off the emitters); default: "relation" when the relation holds every emitter of the scene.
+        coupling: a link coupling of this carrier at its current poses, ordered for the generator, in place of
+        links, lobes and source.
+        medium: domain operators on the state interface. launches, packets, seed: the draws of a traced source and
+        of the domain operators; they must be given for those, and nothing else is sampled."""
+        self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
+        self.operators = rotation_operators(operators, carrier) if rotation else operators
+        self.generator, self.local, self.medium = generator, local, medium
+        if coupling is None:
+            if source is None:
+                source = "relation" if relation_holds_emitters(adapter) else "traced"
+            if source not in ("relation", "traced"):
+                raise ValueError("source must be 'relation' or 'traced'")
+            if source == "relation" and not relation_holds_emitters(adapter):
+                raise ValueError("the link relation does not hold every emitter of this scene")
+            coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=True, lobes=lobes, **(links or {}))
+        self.coupling = coupling
+        sampled = medium is not None or not getattr(coupling, "has_sources", False)
+        if sampled and (launches is None or packets is None):
+            raise ValueError("a traced source and domain operators need launches and packets")
+        self.launches, self.packets, self.seed = launches or 1, packets or 1, seed
+        self.state, self.seconds = None, None
+        self._relation_revision, self._state_revision = carrier.pose_revision, None
+
+    @property
+    def stale(self):
+        """Whether the carrier was edited after the state was built (the state is then the stale-transport arm)."""
+        return self.state is not None and self._state_revision != self.carrier.pose_revision
+
+    def update(self):
+        """Bring the relation to the carrier's current poses (when they changed) and rebuild the state. Returns the
+        seconds per kind of step: update (relation), source, response, coupling, generator, assemble."""
+        t0 = _sync()
+        if self._relation_revision != self.carrier.pose_revision:
+            self.coupling.update()
+            self._relation_revision = self.carrier.pose_revision
+        t1 = _sync()
+        self.state = None
+        R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
+                                 packets=self.packets, seed=self.seed, generator=self.generator,
+                                 geometry=(self.local, self.coupling.rel), medium=self.medium, coupling=self.coupling)
+        t2 = _sync()
+        assembled(R)
+        self.state, self._state_revision = R, self.carrier.pose_revision
+        self.seconds = dict(update=t1 - t0, **seconds, assemble=_sync() - t2)
+        return self.seconds
+
+    def hold(self, state):
+        """Hold an outgoing state built by other means (a diagnostic composition), with its readout moments in place,
+        for image()."""
+        self.state, self._state_revision = state, self.carrier.pose_revision
+
+    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe=None):
+        """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
+        EMIT, L1 and H, the mask open, the number of read records and the seconds of the camera pass and of the read).
+        adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene, whose
+        Mitsuba scene is at the carrier's poses. reads: samples a pixel that read the state (default: all of them),
+        max_delta, min_lobe: see TransportCamera.trace_first. batch: samples a pixel in one kernel pass."""
+        if self.state is None:
+            raise RuntimeError("no state: call update() first")
+        adapter = self.adapter if adapter is None else adapter
+        if getattr(adapter, "medium", None) is not None:
+            raise NotImplementedError("the first-hit renderer on a scene with a medium boundary")
+        if batch is None:
+            batch = max(1, min(spp, SAMPLES // pixel_count(adapter.resolution)))
+        camera = TransportCamera(adapter, self.carrier, spp, seed, batch=batch)
+        t0 = _sync()
+        base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
+        t1 = _sync()
+        H = camera.read(records, self.state)
+        image = base["EMIT"] + base["L1"] + H
+        t2 = _sync()
+        count = 0 if records["pixel"] is None else len(records["pixel"])
+        return image, dict(EMIT=base["EMIT"], L1=base["L1"], H=H, open=base["open"], records=count,
+                           seconds=dict(trace=t1 - t0, read=t2 - t1))

@@ -10,9 +10,10 @@ One edit = set_pose on the carrier, then (all canonical code)
   camera     trace_first (first hit, direct light) and the read of single + global, at --spp samples a pixel
 
 The responses are applied densely and in their rotation form; the arm "rotation, one state" builds the sum of the
-parts as one state (compose.coflo_total: three responses and two couplings). The Mitsuba scene of the camera is loaded at the new
-pose beforehand; its update is not timed (a path tracer pays it as well). Path tracer times at the same resolution
-are listed for comparison.
+parts as one state (compose.coflo_total: three responses and two couplings) through the canonical entry point
+(coflo.rendering.first_hit.FirstHitRenderer), which also runs the camera rows. The Mitsuba scene of the camera is
+loaded at the new pose beforehand; its update is not timed (a path tracer pays it as well). Path tracer times at the
+same resolution are listed for comparison.
 
     python compose_profile.py <out.json> [--setting level1] [--resolution 256 1440] [--spp 1 4]
 """
@@ -32,10 +33,8 @@ import lib145 as B                                                              
 from lib145 import L, torch                                                     # noqa: E402
 import mitsuba as mi                                                            # noqa: E402
 from first_hit_readout import LINKS, Scene, generator                           # noqa: E402
-from coflo.rendering.transport_camera import TransportCamera                    # noqa: E402
+from coflo.rendering.first_hit import FirstHitRenderer                          # noqa: E402
 from coflo.training.global_training import global_incident                      # noqa: E402
-from coflo.transport.compose import coflo_total                                 # noqa: E402
-from coflo.transport.field import FunctionalField                               # noqa: E402
 from coflo.transport.link_coupling import scene_coupling                        # noqa: E402
 from coflo.transport.links import move                                          # noqa: E402
 from coflo.transport.operator import apply_response, rotation_operators         # noqa: E402
@@ -79,15 +78,13 @@ def state(sc, coupling, ops, net, local, clock):
 parts = state                                   # the composition part by part (four responses, three couplings)
 
 
-def state_total(sc, coupling, ops, net, local, clock):
-    """The same sum as one state (compose.coflo_total); returns its values on the device."""
-    R, seconds = coflo_total(sc.adapter, sc.carrier, ops, sc.spatial, launches=1, packets=1, seed=0, generator=net,
-                             geometry=(local, coupling.rel), coupling=coupling)
-    for k, v in seconds.items():
+def one_state(renderer, clock):
+    """The same sum as one state through the canonical entry point (FirstHitRenderer.update: the relation at the new
+    poses, compose.coflo_total, the assembled readout); returns its values on the device."""
+    for k, v in renderer.update().items():
         clock.rows[k] = clock.rows.get(k, 0.) + v
     clock.t = sync()
-    assemble_values(R.values, sc.carrier, (5, 5, 11, 11), reconstruct=False); clock("assemble")
-    return R.values
+    return renderer.state.values
 
 
 def main():
@@ -107,17 +104,25 @@ def main():
     for setting in a.setting:
         row = out["settings"][setting] = {}
         rotation = rotation_operators(sc.ops, car)
-        for name, ops, state in (("dense", sc.ops, parts), ("rotation", rotation, parts), ("rotation, one state", rotation, state_total)):
-            coupling = scene_coupling(sc.adapter, car, ordered=True, **LINKS[setting])
-            state(sc, coupling, ops, net, local, Clock())                       # warm-up at rest
+        for name, ops, whole in (("dense", sc.ops, False), ("rotation", rotation, False), ("rotation, one state", rotation, True)):
+            if whole:
+                renderer = FirstHitRenderer(sc.adapter, car, sc.ops, sc.spatial, net, local, links=LINKS[setting])
+                coupling = renderer.coupling
+                renderer.update()                                               # warm-up at rest
+            else:
+                coupling = scene_coupling(sc.adapter, car, ordered=True, **LINKS[setting])
+                parts(sc, coupling, ops, net, local, Clock())                   # warm-up at rest
             edits, at = [], "rest"
             for pose in a.edits:
                 clock = Clock()
                 for obj in ("sphere", "cube"):
                     move(car, obj, L.POSES[at][obj], L.POSES[pose][obj])
                 clock("set_pose")
-                coupling.update(); clock("update")
-                R = state(sc, coupling, ops, net, local, clock)
+                if whole:
+                    R = one_state(renderer, clock)
+                else:
+                    coupling.update(); clock("update")
+                    R = parts(sc, coupling, ops, net, local, clock)
                 edits.append(dict(pose=pose, entries=len(coupling.rel.row), source_entries=len(coupling.src.row), flux=float(R.sum()),
                                   seconds=clock.rows, total=sum(clock.rows.values())))
                 at = pose
@@ -128,25 +133,21 @@ def main():
                              median_total=float(np.median([e["total"] for e in edits[1:]])))
             print(setting, name, json.dumps({k: round(1000 * v, 1) for k, v in row[name]["median"].items()}),
                   "total ms", round(1000 * row[name]["median_total"], 1), flush=True)
-            del coupling
+            del coupling, R
+            if whole:
+                del renderer
             L.release()
     # camera: first hit, direct light, read of the state
-    R = parts(sc, scene_coupling(sc.adapter, car, ordered=True, **LINKS[a.setting[0]]), sc.ops, net, local, Clock())
+    renderer = FirstHitRenderer(sc.adapter, car, sc.ops, sc.spatial, net, local, links=LINKS[a.setting[0]])
+    renderer.update()
     for res in a.resolution:
         view = Scene("diffuse", "rest", res)
-        field = FunctionalField(view.carrier, 5, 11, values=R.clone())
         for spp in a.spp:
             rows = []
             for k in range(4):
-                cam = TransportCamera(view.adapter, view.carrier, spp, L.CAMERA_SEED + k, batch=spp)
-                t0 = sync()
-                base, records = cam.trace_first()
-                t1 = sync()
-                h = cam.read(records, field)
-                image = base["EMIT"] + base["L1"] + h
-                t2 = sync()
-                rows.append(dict(trace_first=t1 - t0, read=t2 - t1))
-                del cam, base, records, h, image
+                image, info = renderer.image(spp, L.CAMERA_SEED + k, adapter=view.adapter, batch=spp)
+                rows.append(dict(trace_first=info["seconds"]["trace"], read=info["seconds"]["read"]))
+                del image, info
             out["camera"][f"{res}x{res}_{spp}spp"] = dict(runs=rows, median={k: float(np.median([r[k] for r in rows[1:]])) for k in rows[0]})
             print("camera", res, spp, json.dumps({k: round(1000 * v, 1) for k, v in out["camera"][f"{res}x{res}_{spp}spp"]["median"].items()}), flush=True)
         integrator = mi.load_dict(dict(type="path", max_depth=B.DEPTH, rr_depth=1000))
@@ -161,7 +162,7 @@ def main():
                 times.append(time.perf_counter() - t0)
             out["path_tracer"][f"{res}x{res}_{spp}spp"] = float(np.median(times[1:]))
             print("path tracer", res, spp, round(1000 * out["path_tracer"][f"{res}x{res}_{spp}spp"], 1), "ms", flush=True)
-        del view, field
+        del view
         L.release()
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, indent=1), encoding="utf8")

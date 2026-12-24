@@ -1,0 +1,145 @@
+"""The first-hit renderer (coflo.rendering.first_hit.FirstHitRenderer): one entry point for the link relation, the
+state as one state and the camera's first-hit readout. It runs the canonical calls, follows a rigid edit, and its
+image holds every order of the light transport once."""
+import unittest
+
+import mitsuba as mi
+import numpy as np
+import torch
+
+mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
+
+from coflo.geometry.surfaces import SurfaceCarrier
+from coflo.physical.mesh_scene import MeshSceneAdapter
+from coflo.rendering.first_hit import FirstHitRenderer, relation_holds_emitters
+from coflo.rendering.transport_camera import TransportCamera
+from coflo.transport.compose import coflo_total
+from coflo.transport.link_coupling import scene_coupling
+from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, rotation_operators
+from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
+from coflo.transport.readout import assembled
+
+T = mi.ScalarTransform4f
+ALBEDO, RADIANCE = .5, 8.
+LINKS = dict(eps=1., max_level=5, vis_level=1, r0=1, eps_r=4., max_r=1)
+REST, MOVED = (-.3, .2, .45), (.35, -.1, .6)
+
+
+def room(ball, size=32):
+    """A closed 2 m room, grey everywhere, with a light panel under the ceiling and a ball; seen from inside."""
+    grey = dict(type="diffuse", reflectance=dict(type="rgb", value=[ALBEDO] * 3))
+    wall = lambda m: dict(type="rectangle", to_world=m, bsdf=grey)
+    return mi.load_dict(dict(
+        type="scene",
+        floor=wall(T.scale([1, 1, 1])), ceiling=wall(T.translate([0, 0, 2]) @ T.rotate([1, 0, 0], 180)),
+        back=wall(T.translate([0, 1, 1]) @ T.rotate([1, 0, 0], 90)), front=wall(T.translate([0, -1, 1]) @ T.rotate([1, 0, 0], -90)),
+        left=wall(T.translate([-1, 0, 1]) @ T.rotate([0, 1, 0], 90)), right=wall(T.translate([1, 0, 1]) @ T.rotate([0, 1, 0], -90)),
+        ball=dict(type="sphere", to_world=T.translate(list(ball)) @ T.scale([.3, .3, .3]), bsdf=grey),
+        light=dict(type="rectangle", to_world=T.translate([.2, .1, 1.98]) @ T.rotate([1, 0, 0], 180) @ T.scale([.3, .3, 1]),
+                   bsdf=dict(type="diffuse", reflectance=dict(type="rgb", value=[0, 0, 0])),
+                   emitter=dict(type="area", radiance=dict(type="rgb", value=RADIANCE))),
+        sensor=dict(type="perspective", fov=70, to_world=T.look_at(origin=[.1, -.9, 1.5], target=[0, .3, .5], up=[0, 0, 1]),
+                    film=dict(type="hdrfilm", width=size, height=size, rfilter=dict(type="box")))))
+
+
+def path_traced(scene, depth, spp=4096):
+    """Path-traced mean image [pixels, 3] with at most ``depth`` - 1 scattering events."""
+    integrator = mi.load_dict(dict(type="path", max_depth=depth, rr_depth=100))
+    acc = sum(np.asarray(mi.render(scene, integrator=integrator, spp=16, seed=k), np.float64) for k in range(spp // 16))
+    return (acc / (spp // 16)).reshape(-1, 3)
+
+
+class NoGlobal(PersistentGenerator):
+    """A generator whose Global state is empty: the state is then the orders n = 2 and n = 3 alone."""
+
+    def decode(self, f, local, relation, O, patches):
+        return torch.zeros((len(patches), local.NB, self.per, 3), device=patches.device)
+
+
+def pose(ball):
+    m = np.diag([.3, .3, .3, 1.])
+    m[:3, 3] = ball
+    return m
+
+
+@unittest.skipUnless(torch.cuda.is_available(), "the link kernels run on the GPU")
+class FirstHitRendererTest(unittest.TestCase):
+    def parts(self, ball=REST, generator=PersistentGenerator):
+        scene = room(ball)
+        adapter = MeshSceneAdapter(scene, .5, sizes=dict(ball=.3))
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        group_scale = lambda patch, q: (torch.zeros_like(patch), torch.full((len(patch), 3), ALBEDO, dtype=torch.float64, device=patch.device))
+        ops = {0: AngularCompiler(car.nz, car.nphi, 7, 11).compile([DiffuseResponse(seed=1)], 64, seed=1)}
+        spatial = SpatialWeights(car, 7, 5, group_scale, per_node=64, seed=2, stratified=True)
+        torch.manual_seed(3)
+        net = generator(token=32, rounds=2, K=4).to("cuda").eval()
+        local = LocalGeometry(car, torch.zeros((car.NP, 16), device="cuda"))
+        return scene, adapter, car, ops, spatial, net, local
+
+    def test_the_entry_point_runs_the_canonical_calls(self):
+        scene, adapter, car, ops, spatial, net, local = self.parts()
+        self.assertTrue(relation_holds_emitters(adapter))
+        renderer = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS)
+        with self.assertRaises(RuntimeError):
+            renderer.image(4, 7)
+        seconds = renderer.update()
+        self.assertEqual(set(seconds), {"update", "source", "response", "coupling", "generator", "assemble"})
+        image, info = renderer.image(8, 7, reads=2)
+        # the same calls by hand
+        coupling = scene_coupling(adapter, car, ordered=True, **LINKS)
+        R, _ = coflo_total(adapter, car, rotation_operators(ops, car), spatial, launches=1, packets=1, seed=0, generator=net,
+                           geometry=(local, coupling.rel), coupling=coupling)
+        assembled(R)
+        torch.testing.assert_close(renderer.state.values, R.values, rtol=1e-5, atol=1e-6 * float(R.values.abs().max()))
+        cam = TransportCamera(adapter, car, 8, 7, batch=8)
+        base, records = cam.trace_first(reads=2)
+        expected = base["EMIT"] + base["L1"] + cam.read(records, R)
+        torch.testing.assert_close(image, expected, rtol=1e-5, atol=1e-6 * float(expected.max()))
+        self.assertEqual(info["records"], len(records["pixel"]))
+        torch.testing.assert_close(info["EMIT"] + info["L1"] + info["H"], image)
+        self.assertGreater(float(info["H"].mean()), 0.)
+
+    def test_an_edit_gives_the_state_of_the_new_pose(self):
+        scene, adapter, car, ops, spatial, net, local = self.parts()
+        renderer = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS)
+        renderer.update()
+        before = renderer.state.values.clone()
+        car.set_pose("ball", pose(MOVED))
+        self.assertTrue(renderer.stale)
+        seconds = renderer.update()
+        self.assertFalse(renderer.stale)
+        self.assertGreater(seconds["update"], 0.)
+        moved_scene, moved_adapter, moved_car, *_ = self.parts(MOVED)
+        fresh = FirstHitRenderer(moved_adapter, moved_car, ops, spatial, net, LocalGeometry(moved_car, torch.zeros((moved_car.NP, 16), device="cuda")),
+                                 links=LINKS)
+        fresh.update()
+        scale = float(fresh.state.values.abs().sum())
+        # measured: 2e-8 between the updated and the rebuilt state, 1.2e-2 between the states of the two poses
+        self.assertLess(float((renderer.state.values - fresh.state.values).abs().sum()) / scale, 1e-5)      # the edit is the rebuild
+        self.assertGreater(float((before - fresh.state.values).abs().sum()) / scale, 1e-3)                  # and it moved light
+        a, _ = renderer.image(16, 5, adapter=moved_adapter)                     # the camera of the scene at the new pose
+        b, _ = fresh.image(16, 5)
+        self.assertLess(float((a - b).abs().mean() / b.mean()), 1e-3)
+
+    def test_the_image_holds_every_order_once(self):
+        scene, adapter, car, ops, spatial, net, local = self.parts(generator=NoGlobal)
+        renderer = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS)
+        renderer.update()
+        image, info = renderer.image(256, 11)
+        direct, three = path_traced(scene, 2), path_traced(scene, 4)             # n <= 1, n <= 3
+        low = (info["EMIT"] + info["L1"]).cpu().numpy()
+        # measured on an RTX 5080: -0.02 %, -0.09 %, -0.04 %; an order left out or counted twice moves the state part by 30 %
+        self.assertLess(abs(low.mean() / direct.mean() - 1), .02)                # the camera: emitters and direct light
+        self.assertLess(abs(float(info["H"].mean()) / (three - direct).mean() - 1), .03)     # the state: orders 2 and 3
+        self.assertLess(abs(float(image.mean()) / three.mean() - 1), .02)
+        # the source state from traced packets in place of the links that leave the light (measured: -0.8 %)
+        with self.assertRaises(ValueError):                                     # a traced source needs its packet counts
+            FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, source="traced")
+        traced = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, source="traced", launches=4, packets=1 << 20, seed=9)
+        traced.update()
+        self.assertFalse(traced.coupling.has_sources)
+        self.assertLess(abs(float(traced.state.values.sum() / renderer.state.values.sum()) - 1), .03)
+
+
+if __name__ == "__main__":
+    unittest.main()

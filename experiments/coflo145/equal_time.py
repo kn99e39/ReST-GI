@@ -1,15 +1,17 @@
 """WL145 measurement: image error against seconds per image, the canonical first-hit camera on a held state against a
 path tracer.
 
-Scene configuration and measurement only; every mechanism is canonical code (coflo/). All-diffuse room fixture, rest
-pose, one view, at each resolution:
+Scene configuration and measurement only; every mechanism is canonical code (coflo/), and the CoFLO rows run through
+the canonical entry point coflo.rendering.first_hit.FirstHitRenderer (update() after an edit, image() for every
+image). All-diffuse room fixture, rest pose, one view, at each resolution:
 
   reference    Mitsuba path integrator, two independent halves, orders <= D - 1 (D = 8: what the production
                composition holds at the first hit)
   path tracer  the same integrator at --path-spp samples a pixel: seconds per image and error
   CoFLO        the state R = single + explicit + learned of the production composition on the link relation
                (link coupling, responses in rotation form, trained generator L_1 of WL145 dev3), built once as one
-               state (compose.coflo_total; --composition parts builds the three parts and adds them); the
+               state (FirstHitRenderer.update; --composition parts builds the three parts by hand, adds them and
+               hands the sum to the renderer); the
                camera's first-hit pass and the read at --spp samples a pixel: seconds per image and error;
                the same with a read record for --reads samples of each pixel only (trace_first(reads=)), at
                --reads-spp samples a pixel for the camera's own part
@@ -37,13 +39,11 @@ sys.path.insert(0, str(HERE))
 import lib145 as B                                                              # noqa: E402
 from lib145 import L, torch                                                     # noqa: E402
 import mitsuba as mi                                                            # noqa: E402
-from compose_profile import Clock, parts, state_total, sync                     # noqa: E402
+from compose_profile import Clock, one_state, parts                             # noqa: E402
 from first_hit_readout import LINKS, PASS, Scene, compare, generator, reference  # noqa: E402
-from coflo.rendering.transport_camera import TransportCamera                    # noqa: E402
+from coflo.rendering.first_hit import FirstHitRenderer                          # noqa: E402
 from coflo.transport.field import FunctionalField                               # noqa: E402
-from coflo.transport.link_coupling import scene_coupling                        # noqa: E402
 from coflo.transport.links import move                                          # noqa: E402
-from coflo.transport.operator import rotation_operators                         # noqa: E402
 
 EDITS = ("cube_turn", "rest", "cube_turn", "rest")          # ends at rest, where the images are taken
 
@@ -78,18 +78,26 @@ def main():
     sc = Scene("diffuse", "rest", 256)
     car = sc.carrier
     net, local = generator(sc)
-    ops = rotation_operators(sc.ops, car)
-    coupling = scene_coupling(sc.adapter, car, ordered=True, **LINKS[a.setting])
-    state = state_total if a.composition == "one_state" else parts
-    state(sc, coupling, ops, net, local, Clock())                               # warm-up at rest
+    renderer = FirstHitRenderer(sc.adapter, car, sc.ops, sc.spatial, net, local, links=LINKS[a.setting])
+    coupling = renderer.coupling
+
+    def state(clock, edited=True):
+        """The state at the carrier's poses, held by the renderer."""
+        if a.composition == "one_state":
+            return one_state(renderer, clock)
+        if edited:
+            coupling.update(); clock("update")
+        R = parts(sc, coupling, renderer.operators, net, local, clock)
+        renderer.hold(FunctionalField(car, 5, 11, values=R))
+
+    state(Clock(), edited=False)                                                # warm-up at rest
     edits, at = [], "rest"
     for pose in EDITS:
         clock = Clock()
         for obj in ("sphere", "cube"):
             move(car, obj, L.POSES[at][obj], L.POSES[pose][obj])
         clock("set_pose")
-        coupling.update(); clock("update")
-        R = state(sc, coupling, ops, net, local, clock)
+        state(clock)
         edits.append(dict(pose=pose, seconds=clock.rows, total=sum(clock.rows.values())))
         at = pose
     res_out = {}
@@ -107,21 +115,17 @@ def main():
         ra, rb = ref[0, 0], ref[1, 0]
         images = dict(reference=((ra + rb) / 2).astype(np.float32))
         row = res_out[str(res)] = dict(pixels=int(ra.shape[0]), camera={}, camera_reads={}, path_tracer={}, direct_only={})
-        field = FunctionalField(view.carrier, 5, 11, values=R.clone())
         settings = [(spp, None) for spp in a.spp if spp * ra.shape[0] <= a.max_samples] + [(spp, a.reads) for spp in a.reads_spp if spp > a.reads]
         for spp, reads in settings:
             runs = []
             for k in range(a.runs):
-                cam = TransportCamera(view.adapter, view.carrier, spp, L.CAMERA_SEED + k, batch=max(1, min(spp, (1 << 24) // ra.shape[0])))
-                t0 = sync()
-                base, records = cam.trace_first(reads=reads)
-                t1 = sync()
-                image = base["EMIT"] + base["L1"] + cam.read(records, field)
-                t2 = sync()
+                image, info = renderer.image(spp, L.CAMERA_SEED + k, adapter=view.adapter, reads=reads)
                 image = image.cpu().numpy().astype(np.float64)
                 e = compare(image, ra, rb)
-                runs.append(dict(seconds_trace=t1 - t0, seconds_read=t2 - t1, seconds=t2 - t0, rmse=e["rmse_without_reference_noise"], mean=e["mean"]))
-                del cam, base, records
+                t = info["seconds"]
+                runs.append(dict(seconds_trace=t["trace"], seconds_read=t["read"], seconds=t["trace"] + t["read"],
+                                 rmse=e["rmse_without_reference_noise"], mean=e["mean"]))
+                del info
             key, name = ("camera", f"coflo_{spp}") if reads is None else ("camera_reads", f"coflo_{spp}_reads{reads}")
             images[name] = image.astype(np.float32)
             row[key][str(spp)] = summary(runs) if reads is None else dict(summary(runs), reads=reads)
@@ -157,7 +161,7 @@ def main():
         print("direct only", res, {k: round(1000 * v, 1) for k, v in row["direct_only"].items()}, flush=True)
         np.savez_compressed(out / f"images_{res}.npz", **images)
         (out / "equal_time.json").write_text(json.dumps(result, indent=1), encoding="utf8")
-        del view, field, images
+        del view, images
         L.release()
 
 
