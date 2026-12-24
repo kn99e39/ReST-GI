@@ -1,0 +1,121 @@
+"""First-hit readout of the canonical camera (coflo.rendering.transport_camera.TransportCamera.trace_first): which
+light paths the camera owns, and that a camera-side delta chain carries its throughput to the read point."""
+import math
+import unittest
+
+import mitsuba as mi
+import numpy as np
+import torch
+
+mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
+
+from coflo.geometry.surfaces import SurfaceCarrier
+from coflo.physical.mesh_scene import MeshSceneAdapter
+from coflo.rendering.transport_camera import TransportCamera
+from coflo.transport.field import FunctionalField
+
+T = mi.ScalarTransform4f
+REFLECTANCE, RADIANCE = .8, 5.
+
+
+def room(floor, size=32):
+    """A closed 2 m room seen from above: every camera ray meets the floor first."""
+    grey = dict(type="diffuse", reflectance=dict(type="rgb", value=[.5, .5, .5]))
+    wall = lambda m: dict(type="rectangle", to_world=m, bsdf=grey)
+    return mi.load_dict(dict(
+        type="scene",
+        floor=dict(type="rectangle", to_world=T.scale([1, 1, 1]), bsdf=floor),
+        ceiling=wall(T.translate([0, 0, 2]) @ T.rotate([1, 0, 0], 180)),
+        back=wall(T.translate([0, 1, 1]) @ T.rotate([1, 0, 0], 90)), front=wall(T.translate([0, -1, 1]) @ T.rotate([1, 0, 0], -90)),
+        left=wall(T.translate([-1, 0, 1]) @ T.rotate([0, 1, 0], 90)), right=wall(T.translate([1, 0, 1]) @ T.rotate([0, 1, 0], -90)),
+        light=dict(type="rectangle", to_world=T.translate([.2, .1, 1.98]) @ T.rotate([1, 0, 0], 180) @ T.scale([.3, .3, 1]),
+                   bsdf=dict(type="diffuse", reflectance=dict(type="rgb", value=[0, 0, 0])),
+                   emitter=dict(type="area", radiance=dict(type="rgb", value=RADIANCE))),
+        sensor=dict(type="perspective", fov=40, to_world=T.look_at(origin=[.1, -.2, 1.7], target=[0, 0, 0], up=[0, 1, 0]),
+                    film=dict(type="hdrfilm", width=size, height=size, rfilter=dict(type="box")))))
+
+
+def passes(scene, depth, spp=2048):
+    """Path-traced mean image [pixels, 3] with paths of at most ``depth`` vertices after the camera."""
+    integrator = mi.load_dict(dict(type="path", max_depth=depth, rr_depth=100))
+    acc = sum(np.asarray(mi.render(scene, integrator=integrator, spp=16, seed=k), np.float64) for k in range(spp // 16))
+    return (acc / (spp // 16)).reshape(-1, 3)
+
+
+def uniform_state(car):
+    """An outgoing state whose radiance is one everywhere."""
+    out = FunctionalField(car, 5, 11)
+    measure = (car.patch_area[:, None] * car.bin_projected[None]).reshape(-1, 1, 1).float()
+    out.values.view(car.NP * car.NB, -1, 3)[:] = out._node_volume.float()[None, :, None] * measure
+    return out
+
+
+MIRROR = dict(type="conductor", specular_reflectance=dict(type="rgb", value=[REFLECTANCE] * 3))
+DIFFUSE = dict(type="diffuse", reflectance=dict(type="rgb", value=[.6, .6, .6]))
+gloss = lambda alpha: dict(type="roughconductor", alpha=alpha, distribution="ggx", specular_reflectance=dict(type="rgb", value=[REFLECTANCE] * 3))
+
+
+class FirstHitReadout(unittest.TestCase):
+    def camera(self, floor, spp=256):
+        scene = room(floor)
+        adapter = MeshSceneAdapter(scene, .5)
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        cam = TransportCamera(adapter, car, spp, seed=7)
+        base, samples = cam.trace_first()
+        return scene, car, cam, {k: v.cpu().numpy() for k, v in base.items()}, samples
+
+    def test_a_diffuse_first_hit_is_read_there_and_the_camera_owns_the_direct_light_only(self):
+        scene, car, cam, base, samples = self.camera(DIFFUSE)
+        self.assertEqual(len(samples["pixel"]), cam.pixels * cam.spp)           # every sample is read at its first hit
+        torch.testing.assert_close(samples["weight"], torch.ones_like(samples["weight"]))
+        self.assertEqual(float(base["open"].max()), 0.)
+        h = cam.read(samples, uniform_state(car)).cpu().numpy()
+        np.testing.assert_allclose(h, 1., rtol=1e-4)                            # the state's radiance, once
+        reference = passes(scene, 2)                                            # emitters and direct light
+        self.assertLess(abs((base["EMIT"] + base["L1"]).mean() / reference.mean() - 1), .02)
+
+    def test_a_mirror_first_hit_is_continued_to_the_surface_it_shows(self):
+        scene, car, cam, base, samples = self.camera(MIRROR)
+        self.assertEqual(float(base["open"].max()), 0.)
+        floor = [s.shape_id for s in cam.a.specs].index("floor")
+        self.assertFalse(bool((samples["surface"] == floor).any()))             # nothing is read on the mirror
+        torch.testing.assert_close(samples["weight"], torch.full_like(samples["weight"], REFLECTANCE))
+        h = cam.read(samples, uniform_state(car)).cpu().numpy()
+        # every chain ends on a surface that is read or on the light, never on both
+        np.testing.assert_allclose(h / REFLECTANCE + base["EMIT"] / (REFLECTANCE * RADIANCE), 1., rtol=1e-4)
+        # the camera's part: the light seen in the mirror and the direct light on the surfaces seen in the mirror
+        reference = passes(scene, 3)
+        self.assertLess(abs((base["EMIT"] + base["L1"]).mean() / reference.mean() - 1), .02)
+
+    def test_lobe_half_angles_order_the_responses_by_their_width(self):
+        from coflo.physical.response_sampling import lobe_half_angles
+        angle = {}
+        for name, floor in (("mirror", MIRROR), ("diffuse", DIFFUSE), ("ggx_0.05", gloss(.05)), ("ggx_0.40", gloss(.40))):
+            adapter = MeshSceneAdapter(room(floor), .5)
+            car = SurfaceCarrier(adapter.specs, device="cuda")
+            angle[name] = float(lobe_half_angles(adapter, car)[[s.shape_id for s in adapter.specs].index("floor")])
+        self.assertLess(angle["mirror"], 1e-3)
+        self.assertAlmostEqual(angle["diffuse"], math.pi / 4, delta=.05)
+        self.assertLess(angle["ggx_0.05"], math.radians(22.5) / 2)
+        self.assertGreater(angle["ggx_0.40"], math.radians(22.5))
+
+    def test_a_narrow_lobe_is_continued_and_its_direct_light_stays_with_the_camera(self):
+        scene = room(gloss(.05))
+        adapter = MeshSceneAdapter(scene, .5)
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        cam = TransportCamera(adapter, car, 256, seed=7)
+        base, samples = cam.trace_first(min_lobe=math.radians(22.5))
+        base = {k: v.cpu().numpy() for k, v in base.items()}
+        floor = [s.shape_id for s in adapter.specs].index("floor")
+        self.assertFalse(bool((samples["surface"] == floor).any()))             # nothing is read on the glossy floor
+        # the camera's part: direct light on the floor and on the surfaces its lobe reaches; the light met by the lobe
+        # itself is the floor's direct light and is counted once (path tracer: at most three vertices)
+        reference = passes(scene, 3)
+        self.assertLess(abs((base["EMIT"] + base["L1"]).mean() / reference.mean() - 1), .03)
+        # without min_lobe the floor is read at the hit
+        _, plain = cam.trace_first()
+        self.assertTrue(bool((plain["surface"] == floor).all()))
+
+
+if __name__ == "__main__":
+    unittest.main()

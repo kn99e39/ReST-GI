@@ -135,8 +135,11 @@ class LinkRelation:
     """The link relation of one carrier; gather / gather_full as Relation; ``update`` after rigid edits."""
 
     def __init__(self, car, eps=1., max_level=6, vis_level=2, r0=1, eps_r=4., max_r=2, segments=4, curve=2,
-                 chunk=1 << 19, keys=False, tables=None, free=(), fixed=(), ordered=True, angles=False):
+                 chunk=1 << 19, keys=False, tables=None, free=(), fixed=(), ordered=True, angles=False, senders=None,
+                 receivers=None):
         """free: shape ids of the carrier's free-standing rectangles (they block, like the objects).
+        senders, receivers: shape ids that restrict the relation to links leaving those surfaces / arriving on those
+        surfaces (default: every surface); blockers are not restricted.
         fixed: blockers that are not carrier surfaces and never move, as (kind, world-to-unit matrix [4, 4]) with kind
         "sphere" (unit sphere), "box" ([-1, 1]^3) or "rect" ([-1, 1]^2 at z = 0).
         angles: also keep ``ang`` [entries, 7] per entry: centre and half width of the footprint in the receiver bin's
@@ -172,6 +175,11 @@ class LinkRelation:
         a = torch.arange(len(rp), device=dev).repeat_interleave(self.P)
         sp = torch.arange(self.P, device=dev).repeat(len(rp))
         keep = rp[a] != sp
+        for names, patch in ((senders, sp), (receivers, rp[a])):
+            if names is not None:
+                allowed = torch.zeros(len(car.specs), dtype=torch.bool, device=dev)
+                allowed[[car.index[n] for n in names]] = True
+                keep &= allowed[self.surf[patch]]
         a, sp = a[keep], sp[keep]
         zero = torch.zeros_like(sp)
         self.roots = torch.stack((rp[a], torch.full_like(sp, r0), ri[a], rj[a], sp, zero, zero, zero))

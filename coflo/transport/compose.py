@@ -117,10 +117,16 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     arms: optional {name: generator} of further generators evaluated on the same source state and coupling seed as
     the production generator (for example its untrained scale-only arm); each emits learned_<name>.
 
-    coupling: C of this pose as an object (see _couple); without it every coupling is traced."""
+    coupling: C of this pose as an object (see _couple); without it every coupling is traced. A coupling object that
+    also holds the scene's emitting surfaces (has_sources) gives the source state as well."""
     t = {}
     t0 = _sync()
-    s = _source(adapter, carrier, packets, launches, seed, medium)
+    if coupling is not None and getattr(coupling, "has_sources", False):
+        if _ray_specs(medium):
+            raise NotImplementedError("a source state from a coupling object with ray-interface domains")
+        s = coupling.source()
+    else:
+        s = _source(adapter, carrier, packets, launches, seed, medium)
     t1 = _sync(); t["source"] = t1 - t0
     R = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k)
     q = R(s, 1)
@@ -189,14 +195,15 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     return t
 
 
-def explicit_orders(adapter, carrier, operators, spatial, start, first, last, *, launches, packets, seed, medium=None):
+def explicit_orders(adapter, carrier, operators, spatial, start, first, last, *, launches, packets, seed, medium=None,
+                    coupling=None):
     """Diagnostic arm (not production): b_(k+1) = S C b_k from the state b_first = start, yielding (k, b_k) for
     k = first + 1 .. last. Only the current order stays resident: each order is dropped once it is coupled, so the
     caller must not keep the yielded state (nor start) past its next step."""
     prev = start
     del start
     for k in range(first + 1, last + 1):
-        incident = _couple(adapter, carrier, prev, launches, packets, seed + 1000 * k, medium)
+        incident = _couple(adapter, carrier, prev, launches, packets, seed + 1000 * k, medium, coupling=coupling)
         del prev
         prev = _respond(incident, operators, spatial, medium, adapter, launches, packets, seed + 1000 * k + 1)
         del incident

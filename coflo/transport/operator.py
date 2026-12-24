@@ -104,16 +104,31 @@ class AngularCompiler:
         return K
 
 
+def _triangle(t):
+    """The difference of two uniform numbers (density 1 - |x| on [-1, 1]) as a function of its probability t."""
+    return torch.where(t < .5, torch.sqrt(2 * t) - 1, 1 - torch.sqrt((2 * (1 - t)).clamp_min(0)))
+
+
 class SpatialWeights:
     """Per-patch spatial weights W[p, g] for the groups present on each patch.
 
     group_scale(patch [N], q [N, 4]) -> (group [N] long, scale [N, 3]) at surface positions (q[:, :2] patch coords).
     Stored as a list of (group, patch index tensor, W [P_g, 3, s_out^2, s_in^2]).
+
+    The positions are drawn from each incident node's hat. With ``stratified`` they are one jittered point per cell of
+    a regular grid over the hat's probability (per_node must be a square), in place of independent draws: the same
+    expectation, with a sampling error that is far below that of independent draws at the same count. The error of W
+    is fixed per patch and moves flux between the outgoing nodes of a patch without changing its total, so it is
+    invisible to flux totals and to a read that integrates the state, and directly visible in a read at the first hit
+    (WL145: 16 independent draws a node gave about 5 % per node).
     """
 
-    def __init__(self, carrier, s_in, s_out, group_scale, per_node=64, seed=0, chunk_patches=256):
+    def __init__(self, carrier, s_in, s_out, group_scale, per_node=64, seed=0, chunk_patches=256, stratified=False):
         dev = carrier.device
         self.s_in, self.s_out = s_in, s_out
+        side = math.isqrt(per_node)
+        if stratified and side * side != per_node:
+            raise ValueError("stratified spatial weights need a square number of samples per node")
         gen = torch.Generator(device=dev).manual_seed(int(seed))
         n_si, n_so = s_in * s_in, s_out * s_out
         entries = {}
@@ -123,9 +138,16 @@ class SpatialWeights:
             si = torch.arange(n_si, device=dev)
             patch = patches.repeat_interleave(n_si * per_node)
             node = si.repeat(P).repeat_interleave(per_node)
-            u = torch.rand((len(patch), 4), generator=gen, dtype=DT, device=dev)
-            qu = _sample_hat(s_in, node // s_in, u[:, 0], u[:, 1])
-            qv = _sample_hat(s_in, node % s_in, u[:, 2], u[:, 3])
+            if stratified:
+                cell = torch.arange(per_node, device=dev).repeat(P * n_si)
+                jitter = torch.rand((len(patch), 2), generator=gen, dtype=DT, device=dev)
+                zero = torch.zeros(len(patch), dtype=DT, device=dev)
+                qu = _sample_hat(s_in, node // s_in, _triangle((cell // side + jitter[:, 0]) / side), zero)
+                qv = _sample_hat(s_in, node % s_in, _triangle((cell % side + jitter[:, 1]) / side), zero)
+            else:
+                u = torch.rand((len(patch), 4), generator=gen, dtype=DT, device=dev)
+                qu = _sample_hat(s_in, node // s_in, u[:, 0], u[:, 1])
+                qv = _sample_hat(s_in, node % s_in, u[:, 2], u[:, 3])
             q = torch.stack((qu, qv, torch.full_like(qu, .5), torch.full_like(qu, .5)), -1)
             group, scale = group_scale(patch, q)
             lu, au0, au1 = stencil_1d(s_out, qu)
@@ -147,9 +169,61 @@ class SpatialWeights:
         self.groups = {g: (torch.cat([e[0] for e in v]), torch.cat([e[1] for e in v])) for g, v in entries.items()}
 
 
+class RotationOperator:
+    """Angular operator of a response that is invariant under rotation about the normal, stored by azimuth offset.
+
+    The direction bins are nz rings of nphi equal azimuth sectors and every sector has the same nodes, so a rotation
+    by one sector maps nodes onto nodes and the operator of such a response is the same for every incident sector
+    up to that rotation: K[(ro, ko, ao), (ri, ki, ai)] = B[(ro, ao), (ri, ai), ko - ki]. A compiled K has this form
+    only up to its sampling noise; B is its mean over the nphi rotations, which keeps the expectation and lowers the
+    noise. Applying B is a circular convolution over the sectors, done per azimuth frequency: nphi / 2 + 1 products
+    of size [nz a_out^2, nz a_in^2] in place of one of size [NB a_out^2, NB a_in^2]. A response that depends on the
+    azimuth (an anisotropic material) must keep its dense K."""
+
+    def __init__(self, K, nz, nphi):
+        c, n_out, n_in = K.shape
+        NB = nz * nphi
+        self.nz, self.nphi, self.shape = nz, nphi, K.shape
+        ao, ai = n_out // NB, n_in // NB
+        K6 = K.view(c, nz, nphi, ao, nz, nphi, ai)
+        B = torch.zeros(c, nz, nphi, ao, nz, ai, dtype=K.dtype, device=K.device)
+        for k in range(nphi):                                                    # sector offset ko - ki
+            B += torch.roll(K6[:, :, :, :, :, k, :], -k, 2)
+        B = (B / nphi).permute(0, 2, 1, 3, 4, 5).reshape(c, nphi, nz * ao, nz * ai)
+        self.spectrum = torch.fft.rfft(B.float(), dim=1)                         # [3, nphi / 2 + 1, nz ao, nz ai]
+
+    def dense(self):
+        """The operator as a dense K [3, n_out, n_in]."""
+        c, n_out, n_in = self.shape
+        nz, nphi = self.nz, self.nphi
+        ao, ai = n_out // (nz * nphi), n_in // (nz * nphi)
+        B = torch.fft.irfft(self.spectrum, n=nphi, dim=1).view(c, nphi, nz, ao, nz, ai)
+        K6 = torch.empty(c, nz, nphi, ao, nz, nphi, ai, dtype=B.dtype, device=B.device)
+        for k in range(nphi):
+            K6[:, :, :, :, :, k, :] = torch.roll(B, k, 1).permute(0, 2, 1, 3, 4, 5)
+        return K6.reshape(c, n_out, n_in)
+
+    def apply(self, channel, x):
+        """x [..., n_in] -> [..., n_out] for one colour channel."""
+        nz, nphi = self.nz, self.nphi
+        n_out, n_in = self.shape[1:]
+        ao, ai = n_out // (nz * nphi), n_in // (nz * nphi)
+        lead = x.shape[:-1]
+        X = torch.fft.rfft(x.reshape(-1, nz, nphi, ai).float(), dim=2)           # [N, nz, m, ai]
+        X = X.permute(2, 0, 1, 3).reshape(X.shape[2], -1, nz * ai)               # [m, N, nz ai]
+        Y = torch.matmul(X, self.spectrum[channel].transpose(1, 2))              # [m, N, nz ao]
+        Y = Y.view(Y.shape[0], -1, nz, ao).permute(1, 2, 0, 3)                   # [N, nz, m, ao]
+        return torch.fft.irfft(Y, n=nphi, dim=2).reshape(*lead, n_out)
+
+
+def rotation_operators(operators, carrier):
+    """{group: RotationOperator} of compiled operators of rotation-invariant responses (see RotationOperator)."""
+    return {g: K if isinstance(K, RotationOperator) else RotationOperator(K, carrier.nz, carrier.nphi) for g, K in operators.items()}
+
+
 def apply_response(incident, operators, spatial, out=None, chunk_patches=64, groups=None):
-    """out (FunctionalField, (s_out, a_out)) += S[incident]; operators: {group: K [3, n_out, n_in]}. groups restricts
-    the response to those material groups (sequence-resolved diagnostics); None applies every group."""
+    """out (FunctionalField, (s_out, a_out)) += S[incident]; operators: {group: K [3, n_out, n_in] or RotationOperator}.
+    groups restricts the response to those material groups (sequence-resolved diagnostics); None applies every group."""
     car = incident.carrier
     s_in, a_in = incident.lattice.sizes[0], incident.lattice.sizes[2]
     any_K = next(iter(operators.values()))
@@ -170,9 +244,9 @@ def apply_response(incident, operators, spatial, out=None, chunk_patches=64, gro
         for c0 in range(0, len(patches), chunk_patches):
             pp, Wc = patches[c0:c0 + chunk_patches], W[c0:c0 + chunk_patches]           # [P], [P, 3, so, si]
             x = inv[pp].permute(0, 2, 1, 3, 4).reshape(len(pp), s_in * s_in, NB * a_in * a_in, 3)   # [P, si, n_in, 3]
-            for c in range(3):
-                t = torch.matmul(x[..., c], K[c].T)                                      # [P, si, n_out]
-                y = torch.matmul(Wc[:, c], t)                                           # [P, so, n_out]
+            for c in range(3):                  # the spatial weights first: they leave fewer rows for the angular operator
+                t = torch.matmul(Wc[:, c], x[..., c].to(Wc.dtype))                      # [P, so, n_in]
+                y = K.apply(c, t) if isinstance(K, RotationOperator) else torch.matmul(t.to(K.dtype), K[c].T)   # [P, so, n_out]
                 y = y.view(len(pp), s_out * s_out, NB, a_out * a_out).permute(0, 2, 1, 3)
                 outv[pp, ..., c] += y.to(outv.dtype)
     return out

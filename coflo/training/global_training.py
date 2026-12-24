@@ -313,9 +313,21 @@ def load(path, device="cuda"):
 
 @torch.no_grad()
 def global_incident(model, geo, source, chunk=64):
-    """Production application: the learned incident Global state E as a FunctionalField (7, 7) for all patches."""
+    """Production application: the learned incident Global state E as a FunctionalField (7, 7) for all patches.
+    For a PersistentGenerator, geo is (LocalGeometry, relation); the relation's entries must be ordered by receiver
+    (a link relation built with ordered=True)."""
     carrier = source.carrier
     out = FunctionalField(carrier, model.s, model.a)
+    from ..transport.persistent_generator import PersistentGenerator
+    if isinstance(model, PersistentGenerator):
+        local, relation = geo
+        with torch.no_grad():
+            f = model.factors(local)
+            O = model.outgoing(f, local, relation, model.moments(source.values, local.P, local.NB))
+            view = out.values.view(local.P, local.NB, model.per, 3)
+            for patches in torch.arange(local.P, device=out.values.device).split(chunk):
+                view[patches] = model.decode(f, local, relation, O, patches).to(view.dtype)
+        return out
     moments = model.moments(source.values, geo.P, geo.NB)
     t = model.tokens(geo)
     z = model.receiver_latent(t, model.sender_latent(t, geo, moments))

@@ -45,3 +45,33 @@ def point_response(adapter, carrier, patch, q, scale, bind=None, seed=0):
         return wo_world @ frame.T, to_torch_rgb(weight) / scale_t, bool_torch(valid & active)
 
     return response
+
+
+def lobe_half_angles(adapter, carrier, samples=8192, seed=0):
+    """Per carrier surface [len(specs)], radians: the half-angle of the cone about the mean reflected direction that
+    holds half of the reflected flux, for light arriving 45 degrees off the normal, measured by sampling the surface's
+    physical response at the centre of its largest patch. 0 for an ideal mirror, about 45 degrees for a diffuse
+    surface, near twice the roughness (in radians) for a GGX lobe. Domain boundaries (medium, dielectric) and surfaces
+    whose probe gives no valid sample get infinity."""
+    import math
+    from .tracing import dielectric_spec_index, medium_spec_index
+    dev = carrier.device
+    out = torch.full((len(adapter.specs),), math.inf, dtype=torch.float64, device=dev)
+    domains = {medium_spec_index(adapter), dielectric_spec_index(adapter)}
+    wi = torch.tensor([math.sin(math.pi / 4), 0., math.cos(math.pi / 4)], dtype=torch.float64, device=dev).expand(samples, 3)
+    for s in range(len(adapter.specs)):
+        if s in domains:
+            continue
+        patches = torch.nonzero(carrier.patch_surface == s)[:, 0]
+        patch = int(patches[torch.argmax(carrier.patch_area[patches])])
+        wo, weight, valid = point_response(adapter, carrier, patch, [.5, .5, .5, .5], [1., 1., 1.], seed=seed + s)(wi)
+        w = torch.where(valid, weight.sum(-1), torch.zeros_like(weight[:, 0])).clamp_min(0)
+        if float(w.sum()) <= 0:
+            continue
+        mean = (wo * w[:, None]).sum(0)
+        mean = mean / mean.norm().clamp_min(1e-30)
+        angle = torch.acos((wo @ mean).clamp(-1, 1))
+        order = torch.argsort(angle)
+        share = torch.cumsum(w[order], 0) / w.sum()
+        out[s] = angle[order][torch.searchsorted(share, torch.tensor(.5, dtype=share.dtype, device=dev)).clamp_max(samples - 1)]
+    return out

@@ -25,6 +25,31 @@ through it (coflo.physical.tracing.dielectric_walk, radiance mode), one interact
 excursion's continuation is the camera path to x2 (W1 = excursion weight); a continuation that reaches an emitter is
 direct light at x1 (L1), since a smooth dielectric admits no next-event estimate. At x2 on a dielectric boundary, H reads
 the state there as on any surface, and the excursion's continuation to an emitter is L2.
+
+First-hit readout (trace_first): the state is read at the first hit whose response is not a delta distribution. A
+hit whose whole response is a delta distribution in direction (an ideal mirror, a smooth dielectric boundary) has no
+outgoing state the camera could read at a direction; there the camera path is continued by the physical response
+(the sampled delta event, or the dielectric excursion) with its throughput T, until it reaches a hit y that is not
+of that kind. Ownership of the light paths, by the number n of scattering events that are not such camera-side
+delta events:
+
+  EMIT  emitters seen directly or through the delta chain                                    camera (LOW)
+  L1    T q(y, w): next-event estimate of the direct scattering at y                 (n = 1)  camera (LOW)
+  H     T B(y, w): the outgoing state at y, B = Single-flight + Global states        (n >= 2) state
+
+L2 is not produced: the order n = 2 belongs to the Single-flight state. A path is counted once: light that reaches
+y after any scattering (diffuse, glossy, mirror or dielectric senders alike) is in the state at y; light that
+reaches y straight from a source is the next-event estimate; a source seen without any non-delta scattering is
+EMIT. A response with both delta and non-delta components is read as a whole at the hit (its delta part at the
+state's angular resolution) and is not continued. On a medium boundary the state is read at the hit for every order
+(q there for n = 1), as in the paragraph above.
+
+Narrow lobes (trace_first(min_lobe=...)). The outgoing state of a surface whose reflection lobe is narrower than the
+state resolves holds a blurred reflection. With min_lobe, a hit whose lobe (coflo.physical.response_sampling.
+lobe_half_angles) is narrower than min_lobe is treated as the delta case with two differences that keep the
+ownership above: the direct scattering at the hit is still a next-event estimate (L1, with the throughput so far),
+and an emitter met by the continuation is not counted (the next-event estimate at the hit already holds it). The
+continuation is drawn from the physical response at the hit. Without min_lobe only delta responses are continued.
 """
 
 import drjit as dr
@@ -33,6 +58,7 @@ import torch
 
 from ..physical.emission import direct_light
 from ..physical.interop import compact, gather_all, index_torch, rng, to_torch3, to_torch_rgb
+from ..physical.response_sampling import lobe_half_angles
 from ..physical.tracing import dielectric_spec_index, dielectric_walk, facing, medium_spec_index
 
 CHUNK = 1 << 20
@@ -114,6 +140,99 @@ class TransportCamera:
         samples["x1"] = dict(surface=cat(x1, 0), point=cat(x1, 1), direction=cat(x1, 2), weight=cat(x1, 3),
                              pixel=cat(x1, 4))
         return {k: v / self.spp for k, v in out.items()}, samples
+
+    def trace_first(self, max_delta=8, min_lobe=None):
+        """Camera-side pass of the first-hit readout, without any state: buffers EMIT and L1, the masks medium_first
+        (fraction of samples read on the medium boundary) and open (fraction whose chain did not end within
+        max_delta events), plus the read records at y in the format of trace()'s x2 records, so read(samples, field)
+        gives H = T B(y, w) for any outgoing state and read(samples, q, medium_only=True) the medium's n = 1.
+        min_lobe (radians): also continue the path at hits whose reflection lobe is narrower (see the module text)."""
+        a, n = self.a, self.pixels
+        lobe = None
+        if min_lobe is not None:
+            if getattr(self, "_lobes", None) is None:
+                self._lobes = lobe_half_angles(a, self.car)
+            narrow = (self._lobes < float(min_lobe)).to(torch.int32)
+            lobe = mi.UInt32(mi.Int32(torch.cat((narrow, narrow.new_zeros(1)))))
+        out = {k: torch.zeros(n, 3, dtype=torch.float64, device="cuda") for k in ("EMIT", "L1", "medium_first", "open")}
+        records = []
+        done = 0
+        while done < self.spp:
+            b = min(self.batch, self.spp - done)
+            a.reseed(self.seed * 100003 + done + 13)
+            ray, pixel = a.rays(self.seed * 7919 + done, b)
+            gen = rng(dr.width(pixel), self.seed * 104729 + done + 1)
+            self._batch_first(ray, pixel, gen, out, records, max_delta, lobe)
+            done += b
+        cat = lambda i: torch.cat([r[i] for r in records]) if records else None
+        samples = dict(surface=cat(0), point=cat(1), direction=cat(2), weight=cat(3), pixel=cat(4), on_medium=cat(5),
+                       prim=cat(6))
+        samples["x1"] = dict(surface=None, point=None, direction=None, weight=None, pixel=None)
+        return {k: v / self.spp for k, v in out.items()}, samples
+
+    def _batch_first(self, ray, pixel, gen, out, records, max_delta, lobe=None):
+        a = self.a
+        ray = mi.Ray3f(ray)
+        beta, active = mi.Color3f(1.), mi.Bool(True)
+        count = mi.Bool(True)                   # an emitter met here is the camera's: no non-delta event came before
+        ones = lambda count: torch.ones(count, 3, dtype=torch.float64, device="cuda")
+        for depth in range(max_delta + 1):
+            si = a.scene.ray_intersect(ray, active)
+            if self.environment:
+                em = si.emitter(a.scene, active)
+                seen = active & count & dr.neq(em, None)
+            else:
+                em = si.emitter(a.scene, active & si.is_valid())
+                seen = active & count & si.is_valid() & dr.neq(em, None)
+            self._add(out["EMIT"], seen, beta * dr.select(seen, em.eval(si, seen), 0.), pixel)
+            index, ok = self._carrier_hit(si, active, ray.d)
+            on_diel = ok & dr.eq(index, self.diel) if self.diel is not None else mi.Bool(False)
+            on_medium = ok & dr.eq(index, self.medium) if self.medium is not None else mi.Bool(False)
+            surface = ok & ~on_diel & ~on_medium
+            response = a.bind(si, surface)
+            delta = getattr(response, "delta", None)
+            mirror = surface & delta(surface) if delta is not None else mi.Bool(False)
+            narrow = mi.Bool(False)
+            if lobe is not None:
+                narrow = surface & ~mirror & dr.neq(dr.gather(mi.UInt32, lobe, dr.minimum(index, len(a.specs)), surface), 0)
+            wi = dr.select(surface, si.wi, mi.Vector3f(0, 0, 1))
+            # direct scattering at every hit that is not a delta event
+            lit_at = surface & ~mirror
+            wl, value, lit = direct_light(a, si, gen, lit_at)
+            f = response.eval(wi, si.to_local(wl), lit & (si.to_local(wl).z > 1e-7))
+            self._add(out["L1"], lit, beta * value * f, pixel)
+            # read records
+            read = (lit_at & ~narrow) | on_medium
+            keep = compact(read)
+            if dr.width(keep):
+                idx, p, d, ww, px, med = gather_all(keep, index, si.p, si.to_world(si.wi), beta, pixel, on_medium)
+                prim = index_torch(dr.gather(mi.UInt32, si.prim_index, keep))
+                med = med.torch().bool()
+                pix = index_torch(px)
+                records.append((index_torch(idx), to_torch3(p), to_torch3(d), to_torch_rgb(ww), pix, med, prim))
+                if med.any():
+                    out["medium_first"].index_add_(0, pix[med], ones(int(med.sum())))
+            # physical continuation at delta events and narrow lobes
+            go = mirror | narrow | on_diel
+            if depth == max_delta or not dr.any(go):
+                keep = compact(go)
+                if dr.width(keep):
+                    out["open"].index_add_(0, index_torch(dr.gather(mi.UInt32, pixel, keep)), ones(dr.width(keep)))
+                return
+            u1, u2 = gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32())
+            wo, _, w, sampled = response.sample(wi, u1, u2, mirror | narrow)
+            sampled &= mirror | narrow
+            count = mirror | on_diel
+            nxt = si.spawn_ray(si.to_world(wo))
+            if self.diel is not None:
+                pe, we, bw, left = dielectric_walk(a, si, ray.d, gen, on_diel, mode=mi.TransportMode.Radiance)
+                left &= on_diel
+                nxt = mi.Ray3f(dr.select(left, pe + we * 1e-4, nxt.o), dr.select(left, we, nxt.d))
+                w = dr.select(left, bw, w)
+                sampled |= left
+            beta = dr.select(sampled, beta * w, beta)
+            ray, active = nxt, sampled
+            dr.eval(ray, beta, active)
 
     def read(self, samples, field, where="x2", medium_only=False):
         """Sample means [res * res, 3] of a state read at the traced records: where = "x2" (W1 B(x2, -w_i), the H
