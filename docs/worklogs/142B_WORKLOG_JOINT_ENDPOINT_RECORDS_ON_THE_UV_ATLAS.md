@@ -209,3 +209,13 @@ rest and at the edit, and the same record traced again alone and inside a block 
 scene, in a second instance of the rest scene and in the edited scene. A small check of the script (8 records per
 address, one arbitrary record) runs first. Output `results/coflo142b/diag1`. This is a measurement after the fact; it
 changes no verdict.
+
+## 6. Amendment 2 (declared 2026-12-24 09:46, after the primary chain ended; report layout only)
+
+The primary chain ended at 09:43:36 and wrote the package. Looking at its figures: in `05` to `08` the title is
+longer than the figure and is cut off, and the labels of the colour bar are cut at the right edge (in `01`, `02` and
+`05` to `08`). The data and the scales are as intended. `report142b.py` is frozen, so the correction is made by the
+amendment's report script: `report_amend1.py` draws figures 01, 02 and 05 to 08 again from the same raw data with
+the same functions and scales, saved to their full extent and with the title of 05 to 08 on two lines, and prints
+`index.pdf` again from the unchanged `index.html`. The manifest records the new hashes and names the redrawn files.
+No number, criterion or verdict is involved.

@@ -4,6 +4,10 @@
     python report_amend1.py --raw results/coflo142b/amend1 --out evaluation/142B
 
 Criteria B0 to B3 of the protocol (worklog 142B, section 3.4), evaluated by analyze142b.arm unchanged.
+
+Amendment 2 (report layout only, worklog section 6): the primary figures 01, 02 and 05 to 08 are drawn again from the
+same raw data with the figure saved to its full extent (the colour-bar labels and the long titles of 05 to 08 were cut
+off), and index.pdf is printed again from the unchanged index.html.
 """
 import argparse, hashlib, json, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
@@ -14,6 +18,18 @@ sys.path.insert(0, str(HERE))
 import analyze142b as AN                                          # noqa: E402
 import report142b as RB                                           # noqa: E402
 from report142b import table, pct, mark, mean                     # noqa: E402
+from matplotlib.figure import Figure                              # noqa: E402
+
+_savefig = Figure.savefig
+
+
+def _save_whole(self, *a, **k):
+    k.setdefault("bbox_inches", "tight")
+    k.setdefault("pad_inches", 0.25)
+    return _savefig(self, *a, **k)
+
+
+Figure.savefig = _save_whole                                      # every figure of this script is saved to its full extent
 
 ARM, LABEL = "X", "UV atlas on a UV sphere in the cushion's place"
 EDITS = (("nudge", "UV sphere moved by 0.11"), ("far", "UV sphere to its far pose"), ("cube_turn", "cube turned in place"), ("both", "both objects"))
@@ -43,10 +59,45 @@ def edit_figure(raw, out):
     return file
 
 
+def redraw(primary, out):
+    """Amendment 2: figures 01, 02 and 05 to 08 of the primary package again, same data and scales."""
+    files = []
+    for n, (arm, label) in enumerate(RB.ARMS, 1):
+        files.append(RB.edit_figure(primary, out, arm, label, n))
+    n = 5
+    for arm, label in RB.ARMS:
+        columns = [("K" + arm, RB.READOUT, "mesh", "canonical control\n(same response)"), ("S" + arm, RB.READOUT, "mesh", "records, kept rays")]
+        for pose, text in (("rest", "rest pose"), ("edit", "after the edit of both objects (records: selective update)")):
+            files += RB.P.transport_figure(primary / "units", out, columns, pose, ("mesh",), n,
+                                           f"Arm {arm} ({label}): records against the path-traced reference,\n{text}", f"transport_{arm}_{pose}")
+            n += 1
+    return files
+
+
+def print_pdf(html, pdf):
+    edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+    pdf = pdf.resolve()
+    pdf.unlink(missing_ok=True)
+    profile = Path(tempfile.mkdtemp(prefix="edge_wl142b_a1_"))
+    subprocess.run([edge, "--headless", "--disable-gpu", f"--user-data-dir={profile}", "--no-pdf-header-footer", f"--print-to-pdf={pdf}",
+                    html.resolve().as_uri()], check=False, timeout=300)
+    last = -1
+    for _ in range(180):
+        time.sleep(1)
+        size = pdf.stat().st_size if pdf.exists() else -1
+        if size > 0 and size == last:
+            break
+        last = size
+    shutil.rmtree(profile, ignore_errors=True)
+    if not pdf.exists():
+        raise RuntimeError(f"{pdf.name} was not written")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--primary", default="results/coflo142b/primary")
     args = ap.parse_args()
     raw, out = Path(args.raw), Path(args.out)
     s = AN.arm(raw, ARM)
@@ -115,25 +166,13 @@ def main():
              "row 4 is their difference on the common error scale of the package.</figcaption></figure>")
     h.append("</body></html>")
     (out / "amendment1.html").write_text("\n".join(h), encoding="utf-8")
-    edge = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-    pdf = (out / "amendment1.pdf").resolve()
-    pdf.unlink(missing_ok=True)
-    profile = Path(tempfile.mkdtemp(prefix="edge_wl142b_a1_"))
-    subprocess.run([edge, "--headless", "--disable-gpu", f"--user-data-dir={profile}", "--no-pdf-header-footer", f"--print-to-pdf={pdf}",
-                    (out / "amendment1.html").resolve().as_uri()], check=False, timeout=300)
-    last = -1
-    for _ in range(180):
-        time.sleep(1)
-        size = pdf.stat().st_size if pdf.exists() else -1
-        if size > 0 and size == last:
-            break
-        last = size
-    shutil.rmtree(profile, ignore_errors=True)
-    if not pdf.exists():
-        raise RuntimeError("amendment1.pdf was not written")
+    redrawn = redraw(Path(args.primary), out)
+    print_pdf(out / "amendment1.html", out / "amendment1.pdf")
+    print_pdf(out / "index.html", out / "index.pdf")
     sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
     manifest = json.loads((out / "manifest.json").read_text())
     manifest["files"] = {p.name: sha(p) for p in sorted(out.iterdir()) if p.suffix in (".png", ".html", ".pdf", ".json") and p.name != "manifest.json"}
+    manifest["amendment2"] = dict(redrawn=redrawn, note="figures drawn again from the same raw data, saved to their full extent; index.pdf printed again")
     manifest["amendment1"] = dict(raw=str(raw).replace("\\", "/"),
                                   sources={str(p.relative_to(raw)).replace("\\", "/"): sha(p) for p in sorted(raw.glob("*")) if p.is_file() and p.suffix in (".json", ".npz")})
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
