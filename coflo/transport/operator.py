@@ -254,22 +254,27 @@ class SpatialWeights:
     group_scale(patch [N], q [N, 4]) -> (group [N] long, scale [N, 3]) at surface positions (q[:, :2] patch coords).
     Stored as a list of (group, patch index tensor, W [P_g, 3, s_out^2, s_in^2]).
 
-    The positions are drawn from each incident node's hat. With ``stratified`` they are one jittered point per cell of
-    a regular grid over the hat's probability (per_node must be a square), in place of independent draws: the same
-    expectation, with a sampling error that is far below that of independent draws at the same count. The error of W
-    is fixed per patch and moves flux between the outgoing nodes of a patch without changing its total, so it is
-    invisible to flux totals and to a read that integrates the state, and directly visible in a read at the first hit
-    (WL145: 16 independent draws a node gave about 5 % per node).
+    The positions are drawn from each incident node's hat: one jittered point per cell of a regular grid over the
+    hat's probability (``stratified``, which needs a square per_node), or independent draws. Both have the same
+    expectation; the sampling error of the stratified points is far below that of independent draws at the same
+    count. The error of W is fixed per patch and moves flux between the outgoing nodes of a patch without changing its
+    total, so it is invisible to flux totals and to a read that integrates the state, and directly visible in a read
+    at the first hit (WL145: 16 independent draws a node gave about 5 % per node, 64 about 3.7 %).
     """
 
-    def __init__(self, carrier, s_in, s_out, group_scale, per_node=64, seed=0, chunk_patches=256, stratified=False,
+    def __init__(self, carrier, s_in, s_out, group_scale, per_node=64, seed=0, chunk_patches=256, stratified=None,
                  patches=None):
-        """patches: the patches to build weights for (all patches when absent)."""
+        """patches: the patches to build weights for (all patches when absent).
+        stratified: None (default) stratifies when per_node is a square number and draws independently otherwise;
+        True requires a square per_node; False always draws independently."""
         dev = carrier.device
         self.s_in, self.s_out = s_in, s_out
         side = math.isqrt(per_node)
+        if stratified is None:
+            stratified = side * side == per_node
         if stratified and side * side != per_node:
             raise ValueError("stratified spatial weights need a square number of samples per node")
+        self.stratified = bool(stratified)
         gen = torch.Generator(device=dev).manual_seed(int(seed))
         n_si, n_so = s_in * s_in, s_out * s_out
         entries = {}
@@ -319,7 +324,7 @@ class SpatialWeights:
 class LayoutSpatial:
     """Spatial weights of a state layout: one SpatialWeights per distinct (s_in, s_out) pair of its patches."""
 
-    def __init__(self, layout, group_scale, per_node=64, seed=0, chunk_patches=256, stratified=False):
+    def __init__(self, layout, group_scale, per_node=64, seed=0, chunk_patches=256, stratified=None):
         self.layout = layout
         self.parts = [SpatialWeights(layout.carrier, s_in, s_out, group_scale, per_node, seed + 7919 * k, chunk_patches,
                                      stratified, patches)

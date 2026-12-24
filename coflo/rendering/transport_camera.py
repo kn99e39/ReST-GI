@@ -50,12 +50,15 @@ state's angular resolution) and is not continued. On a medium boundary the state
 (q there for n = 1), as in the paragraph above.
 
 Narrow lobes (trace_first(min_lobe=...)). The outgoing state of a surface whose reflection lobe is narrower than the
-state resolves holds a blurred reflection. With min_lobe, a hit whose lobe (coflo.physical.response_sampling.
-lobe_half_angles) is narrower than min_lobe is treated as the delta case with two differences that keep the
-ownership above: the direct scattering at the hit is still a next-event estimate (L1, with the throughput so far),
-and an emitter met by the continuation is not counted (the next-event estimate at the hit already holds it). The
-continuation is drawn from the physical response at the hit. Without min_lobe only delta responses are continued.
+state resolves holds a blurred reflection. A hit whose lobe (coflo.physical.response_sampling.lobe_half_angles) is
+narrower than min_lobe is treated as the delta case with two differences that keep the ownership above: the direct
+scattering at the hit is still a next-event estimate (L1, with the throughput so far), and an emitter met by the
+continuation is not counted (the next-event estimate at the hit already holds it). The continuation is drawn from
+the physical response at the hit. The default min_lobe is one direction bin of the carrier (2 pi / nphi: what a bin
+of the state can tell apart; owner decision of 2026-12-25); min_lobe=None continues delta responses only.
 """
+
+import math
 
 import drjit as dr
 import mitsuba as mi
@@ -63,7 +66,7 @@ import torch
 
 from ..physical.emission import direct_light
 from ..physical.interop import compact, gather_all, index_torch, rng, to_torch3, to_torch_rgb
-from ..physical.response_sampling import lobe_half_angles
+from ..physical.response_sampling import scene_lobes
 from ..physical.tracing import among, dielectric_specs, dielectric_walk, facing, medium_spec_index, medium_walk
 
 CHUNK = 1 << 20
@@ -187,12 +190,13 @@ class TransportCamera:
                              pixel=cat(x1, 4))
         return {k: v / self.spp for k, v in out.items()}, samples
 
-    def trace_first(self, max_delta=8, min_lobe=None, reads=None):
+    def trace_first(self, max_delta=8, min_lobe="bin", reads=None):
         """Camera-side pass of the first-hit readout, without any state: buffers EMIT and L1, the masks medium_first
         (fraction of samples read on the medium boundary) and open (fraction whose chain did not end within
         max_delta events), plus the read records at y in the format of trace()'s x2 records, so read(samples, field)
         gives H = T B(y, w) for any outgoing state and read(samples, q, medium_only=True) the medium's n = 1.
-        min_lobe (radians): also continue the path at hits whose reflection lobe is narrower (see the module text).
+        min_lobe (radians, or "bin" for one direction bin of the carrier, the default): also continue the path at
+        hits whose reflection lobe is narrower (see the module text); None: delta responses only.
         reads: the number of samples a pixel that get a read record (default: all). The state is smooth where the
         camera's direct light is not, so the camera's own part can take more samples than the read: H is then the mean
         over the first ``reads`` samples of each pixel, EMIT and L1 over all of them (every sample is an estimate of
@@ -201,10 +205,10 @@ class TransportCamera:
         reads = self.spp if reads is None else max(1, min(int(reads), self.spp))
         lobe = None
         if min_lobe is not None:
-            if getattr(self, "_lobes", None) is None:
-                self._lobes = lobe_half_angles(a, self.car)
-            narrow = (self._lobes < float(min_lobe)).to(torch.int32)
-            lobe = mi.UInt32(mi.Int32(torch.cat((narrow, narrow.new_zeros(1)))))
+            limit = 2 * math.pi / self.car.nphi if isinstance(min_lobe, str) else float(min_lobe)
+            narrow = (scene_lobes(a, self.car) < limit).to(torch.int32)
+            if bool(narrow.any()):                              # no surface of the scene has such a lobe: nothing to mark
+                lobe = mi.UInt32(mi.Int32(torch.cat((narrow, narrow.new_zeros(1)))))
         out = {k: torch.zeros(n, 3, dtype=torch.float64, device="cuda") for k in ("EMIT", "L1", "medium_first", "open")}
         records = []
         done = 0

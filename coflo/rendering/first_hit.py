@@ -36,6 +36,7 @@ import time
 
 import torch
 
+from ..physical.response_sampling import scene_lobes
 from ..transport.compose import coflo_total
 from ..transport.link_coupling import scene_coupling
 from ..transport.operator import rotation_operators
@@ -59,16 +60,16 @@ def relation_holds_emitters(adapter):
 
 
 class FirstHitRenderer:
-    def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes=None, source=None,
+    def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors
         (coflo.transport.persistent_generator.LocalGeometry); the relation it reads is the coupling's.
         links: settings of the link relation (coflo.transport.links.LinkRelation: eps, max_level, vis_level, r0,
-        eps_r, max_r; its defaults when absent). lobes: per carrier surface the half-angle of its response lobe
-        (coflo.physical.response_sampling.lobe_half_angles), for scenes with lobes narrower than a direction bin
-        (see scene_coupling).
+        eps_r, max_r; its defaults when absent). lobes: per carrier surface the half-angle of its response lobe, by
+        which scene_coupling refines the sender elements of surfaces with lobes narrower than a direction bin;
+        "measured" (default): coflo.physical.response_sampling.scene_lobes; None: every surface counts as wide.
         source: "relation" (the source state from the links that leave the emitters) or "traced" (from packets traced
         off the emitters); default: "relation" when the relation holds every emitter of the scene.
         coupling: a link coupling of this carrier at its current poses, ordered for the generator, in place of
@@ -85,6 +86,8 @@ class FirstHitRenderer:
                 raise ValueError("source must be 'relation' or 'traced'")
             if source == "relation" and not relation_holds_emitters(adapter):
                 raise ValueError("the link relation does not hold every emitter of this scene")
+            if isinstance(lobes, str):
+                lobes = scene_lobes(adapter, carrier)
             coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=True, lobes=lobes, **(links or {}))
         self.coupling = coupling
         sampled = medium is not None or not getattr(coupling, "has_sources", False)
@@ -122,7 +125,7 @@ class FirstHitRenderer:
         for image()."""
         self.state, self._state_revision = state, self.carrier.pose_revision
 
-    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe=None):
+    def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin"):
         """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
         EMIT, L1 and H, the mask open, the number of read records and the seconds of the camera pass and of the read).
         adapter: the camera's adapter (default: the renderer's own): any view or resolution of the same scene, whose

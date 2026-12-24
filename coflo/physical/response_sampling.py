@@ -103,3 +103,14 @@ def lobe_half_angles(adapter, carrier, samples=8192, seed=0):
         share = torch.cumsum(w[order], 0) / w.sum()
         out[s] = angle[order][torch.searchsorted(share, torch.tensor(.5, dtype=share.dtype, device=dev)).clamp_max(samples - 1)]
     return out
+
+
+def scene_lobes(adapter, carrier):
+    """lobe_half_angles of an adapter's scene, measured once per adapter and carrier layout and kept on the adapter
+    (the responses of a loaded scene do not change with its poses). Callers that change a material drop
+    ``adapter._lobes``."""
+    key = (len(adapter.specs), int(carrier.NP), str(carrier.device))
+    kept = getattr(adapter, "_lobes", None)
+    if kept is None or kept[0] != key:
+        kept = adapter._lobes = (key, lobe_half_angles(adapter, carrier))
+    return kept[1]

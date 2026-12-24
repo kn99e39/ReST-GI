@@ -46,6 +46,14 @@ class SpatialWeightsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             node_error(12, True)
 
+    def test_the_default_stratifies_where_the_count_allows(self):
+        carrier = types.SimpleNamespace(device=DEV, NP=4)
+        group_scale = lambda patch, q: (torch.zeros(len(patch), dtype=torch.long, device=DEV),
+                                        torch.ones(len(patch), 3, dtype=torch.float64, device=DEV))
+        self.assertTrue(SpatialWeights(carrier, 7, 5, group_scale, per_node=16, seed=4).stratified)
+        self.assertFalse(SpatialWeights(carrier, 7, 5, group_scale, per_node=12, seed=4).stratified)
+        self.assertAlmostEqual(node_error(16, None)[0], node_error(16, True)[0], places=6)    # the same points
+
 
 if __name__ == "__main__":
     unittest.main()

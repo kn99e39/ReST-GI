@@ -127,7 +127,7 @@ class FirstHitReadout(unittest.TestCase):
         adapter = MeshSceneAdapter(scene, .5)
         car = SurfaceCarrier(adapter.specs, device="cuda")
         cam = TransportCamera(adapter, car, 256, seed=7)
-        base, samples = cam.trace_first(min_lobe=math.radians(22.5))
+        base, samples = cam.trace_first()                                       # the default: one direction bin
         base = {k: v.cpu().numpy() for k, v in base.items()}
         floor = [s.shape_id for s in adapter.specs].index("floor")
         self.assertFalse(bool((samples["surface"] == floor).any()))             # nothing is read on the glossy floor
@@ -135,8 +135,11 @@ class FirstHitReadout(unittest.TestCase):
         # itself is the floor's direct light and is counted once (path tracer: at most three vertices)
         reference = passes(scene, 3)
         self.assertLess(abs((base["EMIT"] + base["L1"]).mean() / reference.mean() - 1), .03)
-        # without min_lobe the floor is read at the hit
-        _, plain = cam.trace_first()
+        # the default is one direction bin of the carrier (22.5 degrees at 16 azimuth bins)
+        _, explicit = cam.trace_first(min_lobe=math.radians(22.5))
+        self.assertEqual(len(explicit["pixel"]), len(samples["pixel"]))
+        # with min_lobe=None the floor is read at the hit
+        _, plain = cam.trace_first(min_lobe=None)
         self.assertTrue(bool((plain["surface"] == floor).all()))
 
 
