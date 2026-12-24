@@ -17,6 +17,13 @@ Here the chart plane is a parameter plane of the surface itself. One pipeline bu
    curved zone bounds charts like a physical boundary does, so no patch holds a flat face together with part of the
    rounding next to it: a lattice that is regular over the face cannot follow the turn of the local frame that is
    squeezed into the last part of it (WL141A, development probe on the LR3 sofa).
+   Lines. The line between zones, and between the normal classes of step 3, does not follow the triangle edges. The
+   decision is averaged over the surface (``line_smooth`` patch sizes) into a function that is linear on every triangle,
+   and the triangles its level line passes through are split along it (coflo.geometry.lines). The new triangles lie in
+   the plane of their parent with interpolated normals and UV, so the surface is that of the given mesh. Edges longer
+   than ``line_edge`` patch sizes and smooth pieces of surface below ``line_piece`` patch areas are not split: there the
+   lines follow the triangle edges. The split triangles are internal to the chart. A renderer keeps the given mesh, and
+   triangle indices that enter or leave the chart (``prim``, ``parent``) are those of the given mesh.
 2. Charts from the asset UV. Triangles joined across non-boundary edges with continuous UV, the same UV orientation
    and a non-degenerate UV triangle form an island. An island is normalised by the root of its mean metric (an affine
    map of the UV plane, so the parameter is in rest-frame lengths on average); a triangle whose stretch relative to
@@ -76,6 +83,7 @@ import math
 import numpy as np
 import torch
 
+from .lines import carry, split_triangles, surface_average
 from .mesh import MeshChart, _clip, _split, _section, DT, _PAD
 
 KINDS = ("uv", "uv_part", "uv_axis", "geometry", "packed")
@@ -101,6 +109,11 @@ class AtlasOptions:
     turn_deg: float = 30.0             # a triangle is curved when the normal turns more than this across one patch size
     zone_fraction: float = 2.0         # a flat or curved zone below this area is taken into the zone around it
     class_smooth: float = 0.1          # normals are averaged over this length (in patch sizes) to choose the normal class; 0: not
+    line_smooth: float = 0.05          # flat / curved is averaged over this length (in patch sizes) and triangles are split
+    #                                    along the lines of zones and classes; 0: the lines follow triangle edges
+    line_edge: float = 1.0             # an edge longer than this (in patch sizes) is not split: the mesh does not resolve the line
+    line_piece: float = 1.0            # smooth pieces of surface below this many patch areas are not cut
+    fragment: float = 0.05             # with line_smooth: a part below this area that the tilt limit cut off joins a neighbour it fits
     turn_full_deg: float = 90.0        # a part whose normals spread this much has the support of a whole patch
     min_fraction: float = 0.25         # support below which a cell part or a chart is merged or packed
     max_fraction: float = 2.0          # a merge never grows a patch beyond this
@@ -189,12 +202,12 @@ def overlap_fraction(P, budget=20_000_000):
 
 
 # ------------------------------------------------------------------------------------------------ topology
-def topology(X, F, N=None, UV=None, options=AtlasOptions()):
+def topology(X, F, N=None, UV=None, options=AtlasOptions(), unit=True):
     """Welded edge structure of a mesh (rest-frame vertices X, faces F, optional vertex normals N and UV).
 
     Returns a dict with per triangle: ``good`` (has area), ``area``, ``geo`` (unit normal); ``nbr`` [T, 3] (triangle
     across local edge k, or -1), ``physical`` and ``uv_cont`` [T, 3] for those edges; ``W`` (welded vertex of every
-    vertex); the list of interior edges (``e_t1``, ``e_k1``, ``e_t2``, ``e_k2``, ``e_len``, ``e_cos``); and counts.
+    vertex); the list (``e_t1``, ``e_k1``, ``e_t2``, ``e_k2``, ``e_len``, ``e_cos``); and counts.
     """
     X = np.asarray(X, np.float64).reshape(-1, 3)
     F = np.asarray(F, np.int64).reshape(-1, 3)
@@ -233,7 +246,8 @@ def topology(X, F, N=None, UV=None, options=AtlasOptions()):
     a1, b1 = F[t1, k1], F[t1, (k1 + 1) % 3]
     a2, b2 = F[t2, (k2 + 1) % 3], F[t2, k2]                    # a1 <-> a2 and b1 <-> b2 on a consistent edge
     if N is not None:
-        N = _unit(np.asarray(N, np.float64).reshape(-1, 3))
+        given = np.asarray(N, np.float64).reshape(-1, 3)
+        N = _unit(given)
         ncos = np.minimum((N[a1] * N[a2]).sum(1), (N[b1] * N[b2]).sum(1))
         physical = ~consistent | (ncos < math.cos(math.radians(options.normal_split_deg)))
     else:
@@ -262,6 +276,8 @@ def topology(X, F, N=None, UV=None, options=AtlasOptions()):
         turn = np.where(physical, 0.0, turn)                 # a crease is a boundary, not curvature
         np.maximum.at(rate, t1, turn)
         np.maximum.at(rate, t2, turn)
+    if N is not None and not unit:                       # normals interpolated on split triangles keep their length, so
+        N = given                                        # interpolating them again gives the normal of the given triangle
     return dict(X=X, F=F, N=N, UV=UV, T=T, good=good, area=area, geo=geo, W=W, WF=WF, nbr=nbr, physical=phys, rate=rate,
                 uv_cont=cont, diag=diag, lo=lo, hi=hi, e_t1=t1, e_k1=k1, e_t2=t2, e_k2=k2,
                 e_len=np.linalg.norm(X[a1] - X[b1], axis=1), e_cos=cosd, e_physical=physical, e_uv_cont=uv_cont,
@@ -269,12 +285,13 @@ def topology(X, F, N=None, UV=None, options=AtlasOptions()):
                 inconsistent_edges=int((~consistent).sum()))
 
 
-def zones(top, patch_size, options):
-    """Flat and curved zones: sets ``curved`` [T] and ``e_cut`` (edges that bound charts: physical boundaries and the
+def zones(top, patch_size, options, curved=None):
+    """Flat and curved zones (``curved`` [T]: the decision per triangle, when it is made already): sets ``curved`` [T] and ``e_cut`` (edges that bound charts: physical boundaries and the
     lines between a flat and a curved zone) in ``top``."""
     T, good, area = top["T"], top["good"], top["area"]
     t1, t2 = top["e_t1"], top["e_t2"]
-    curved = good & (top["rate"] * patch_size > math.radians(options.turn_deg))
+    if curved is None:
+        curved = good & (top["rate"] * patch_size > math.radians(options.turn_deg))
     floor = options.zone_fraction * patch_size ** 2
     for _ in range(2):
         same = ~top["e_physical"] & (curved[t1] == curved[t2])
@@ -507,41 +524,180 @@ def _average_over_surface(top, x, edges, length):
     return x
 
 
+def _normal_class(g):
+    """Dominant axis and sign of directions g [T, 3]: 0..5."""
+    axis = np.argmax(np.abs(g), 1)
+    return 2 * axis + (g[np.arange(len(g)), axis] > 0)
+
+
+def _sheets(top, left, options):
+    """Smooth sheets of the triangles ``left``: (edges inside a sheet, sheet label [T], planar [T] by label)."""
+    T, geo = top["T"], top["geo"]
+    t1, t2 = top["e_t1"], top["e_t2"]
+    free = ~top["e_cut"] & left[t1] & left[t2]
+    sheet = components(T, t1[free], t2[free])
+    w = np.where(left, top["area"], 0.0)
+    mean = _unit(np.stack([np.bincount(sheet, weights=w * geo[:, k], minlength=T) for k in range(3)], 1))
+    dev = np.where(left, (geo * mean[sheet]).sum(1), 1.0)
+    low = np.ones(T)
+    np.minimum.at(low, sheet, dev)
+    return free, sheet, low >= math.cos(math.radians(options.planar_deg))
+
+
+def _bodies(top, options):
+    """Bodies, the connected pieces of mesh: (label [T], frame of every body [B, 3, 3])."""
+    good, t1, t2 = top["good"], top["e_t1"], top["e_t2"]
+    both = good[t1] & good[t2]
+    body = _dense(components(top["T"], t1[both], t2[both]))
+    n_body = int(body.max()) + 1
+    if options.body_frame:
+        return body, _body_frames(body, n_body, top["geo"], np.where(good, top["area"], 0.0), options.frame_gain)
+    return body, np.tile(np.eye(3), (n_body, 1, 1))
+
+
+def _nodes(top):
+    """Node of every corner [T, 3]: the corners at a vertex, joined across the edges that are not physical boundaries."""
+    ok = ~top["e_physical"]
+    t1, k1, t2, k2 = (top[k][ok] for k in ("e_t1", "e_k1", "e_t2", "e_k2"))
+    corner = lambda t, k: 3 * t + k % 3
+    label = components(3 * top["T"], np.concatenate((corner(t1, k1), corner(t1, k1 + 1))),
+                       np.concatenate((corner(t2, k2 + 1), corner(t2, k2))))
+    return _dense(label).reshape(-1, 3)
+
+
+def _smooth_lines(top, options, patch_size):
+    """The mesh with its triangles split along smooth lines between flat and curved zones and between normal classes.
+    ``top``: topology with zones of the given mesh. Returns (topology with zones, bodies and classes; source triangle of
+    every triangle)."""
+    longest = options.line_edge * patch_size
+    bodies = _bodies(top, options)
+    raw = _normal_class(_average_over_surface(top, np.einsum("tij,tj->ti", bodies[1][bodies[0]], top["geo"]), ~top["e_cut"],
+                                              options.class_smooth * patch_size))
+    P = top["X"][top["F"]]
+    coarse = np.linalg.norm(P - np.roll(P, 1, 1), axis=2).max(1) > longest       # these keep the decision per triangle
+    joined = ~top["e_physical"]
+    piece = components(top["T"], top["e_t1"][joined], top["e_t2"][joined])      # smooth pieces of surface below the size of a
+    whole = np.bincount(piece, np.where(top["good"], top["area"], 0.0), top["T"])[piece] < options.line_piece * patch_size ** 2
+    coarse |= whole                                                              # patch are not cut either
+    source = np.arange(top["T"])
+    mesh = {k: top[k] for k in ("X", "N", "UV", "F")}
+
+    def again(mesh, curved):
+        out = topology(mesh["X"], mesh["F"], mesh["N"], mesh["UV"], options, unit=False)
+        return zones(out, patch_size, options, curved & out["good"])
+
+    curved = top["curved"]
+    if curved.any() and not curved[top["good"]].all():
+        node = _nodes(top)
+        u = surface_average(P, np.where(top["good"], top["area"], 0.0), node, curved[:, None].astype(np.float64),
+                            options.line_smooth * patch_size) - 0.5
+        mesh, node, source, new = split_triangles(mesh, node, u[:, 0], ~whole, longest=longest)
+        if new is not None:
+            u = carry(u, new)
+            top = again(mesh, np.where(coarse[source], curved[source], u[node, 0].mean(1) > 0))
+    # class lines, on the curved sheets that get automatic charts
+    left = top["good"] & (_uv_charts(top, options, patch_size)[0] < 0)
+    _, sheet, planar = _sheets(top, left, options)
+    want = left & ~planar[sheet] & ~whole[source]
+    body, curved = bodies[0][source], top["curved"]
+    cls = raw[source]
+    if want.any():
+        node = _nodes(top)
+        g = surface_average(top["X"][top["F"]], np.where(top["good"], top["area"], 0.0), node,
+                            np.einsum("tij,tj->ti", bodies[1][body], top["geo"]), max(options.class_smooth, options.line_smooth) * patch_size)
+        split = False
+        for i, j, k in ((0, 1, 2), (0, 2, 1), (1, 2, 0)):
+            for sign in (1.0, -1.0):
+                def keep(a, b, t):                         # the two components are the largest at the crossing
+                    x = (1 - t)[..., None] * g[a] + t[..., None] * g[b]
+                    return np.abs(x[..., i]) >= np.abs(x[..., k])
+                mesh, node, parent, new = split_triangles(mesh, node, g[:, i] - sign * g[:, j], want, keep, longest)
+                if new is not None:
+                    g, split = carry(g, new), True
+                    source, want, curved = source[parent], want[parent], curved[parent]
+        cls = np.where(coarse[source], raw[source], _normal_class(g[node].mean(1)))
+        if split:
+            top = again(mesh, curved)
+    top["bodies"], top["class"] = (bodies[0][source], bodies[1]), cls
+    return top, source
+
+
+def _join_fragments(top, region, left, free, axes, frame, limit, floor, rounds=4):
+    """Regions below the area ``floor`` join the neighbour whose axis they fit best within the tilt limit, if any. The
+    limit holds for the mean normal of the neighbour and for its class axis, the axis of ``frame`` [T, 3, 3] (the frame
+    of the body, per triangle) a curved chart is projected along."""
+    T, geo, area = top["T"], top["geo"], np.where(left, top["area"], 0.0)
+    t1, t2 = top["e_t1"][free], top["e_t2"][free]
+    for _ in range(rounds):
+        size, ax, moved = np.bincount(region, weights=area, minlength=T), axes(region), False
+        cross = region[t1] != region[t2]
+        r1, r2 = region[t1[cross]], region[t2[cross]]
+        for r in np.unique(np.concatenate((r1[size[r1] < floor], r2[size[r2] < floor]))).tolist():
+            near = np.unique(np.concatenate((r2[r1 == r], r1[r2 == r])))
+            near = near[size[near] > size[r]]
+            if not len(near):
+                continue
+            rows = np.nonzero((region == r) & left)[0]
+            if not len(rows):
+                continue
+            along = ax[near] @ frame[rows[0]].T
+            k = np.argmax(np.abs(along), 1)
+            own = np.sign(along[np.arange(len(near)), k])[:, None] * frame[rows[0]][k]
+            fit = np.minimum((geo[rows] @ ax[near].T).min(0), (geo[rows] @ own.T).min(0))
+            best = int(np.argmax(fit))
+            if fit[best] > limit:
+                region = np.where(region == r, near[best], region)
+                size[near[best]] += size[r]
+                size[r] = 0.0
+                moved = True
+        if not moved:
+            break
+    return region
+
+
 def _auto_charts(top, left, options, patch_size, Ju=None):
     """Projected charts of the triangles ``left``. Returns (label or -1 [T], parameter corners [T, 3, 2],
     uses-UV-axis flag [T], origin of the body grid along the two parameters or nan [T, 2], the two parameter
     directions [T, 2, 3])."""
     T, area, geo = top["T"], top["area"], top["geo"]
     t1, t2 = top["e_t1"], top["e_t2"]
-    free = ~top["e_cut"] & left[t1] & left[t2]
-    sheet = components(T, t1[free], t2[free])
     w = np.where(left, area, 0.0)
-    mean = _unit(np.stack([np.bincount(sheet, weights=w * geo[:, k], minlength=T) for k in range(3)], 1))
-    dev = np.where(left, (geo * mean[sheet]).sum(1), 1.0)
-    low = np.ones(T)
-    np.minimum.at(low, sheet, dev)
     # a sheet that is not planar is cut by the dominant-normal class of its triangles: the charts of the classes share
     # the cells of one grid, so the patches on the two sides of a class line meet corner to corner. Classes and grid
     # are those of the frame of the body (the connected piece of mesh) the sheet belongs to
-    planar = low >= math.cos(math.radians(options.planar_deg))
+    free, sheet, planar = _sheets(top, left, options)
     good = top["good"]
-    both = good[t1] & good[t2]
-    body = _dense(components(T, t1[both], t2[both]))
-    n_body = int(body.max()) + 1
-    if options.body_frame:
-        Rb = _body_frames(body, n_body, geo, np.where(good, area, 0.0), options.frame_gain)
-    else:
-        Rb = np.tile(np.eye(3), (n_body, 1, 1))
+    body, Rb = top["bodies"] if "bodies" in top else _bodies(top, options)
+    n_body = len(Rb)
     gb = np.einsum("tij,tj->ti", Rb[body], geo)           # normals in the frame of their body
-    gs = _average_over_surface(top, gb, free, options.class_smooth * patch_size)
-    axis = np.argmax(np.abs(gs), 1)
-    cls = 2 * axis + (gs[np.arange(T), axis] > 0)
+    if "class" in top:                                     # chosen before the triangles were split along the class lines
+        cls = top["class"]
+    else:
+        cls = _normal_class(_average_over_surface(top, gb, free, options.class_smooth * patch_size))
     cluster = np.where(planar[sheet], sheet, sheet + T * (1 + cls))
     region = components(T, t1[free & (cluster[t1] == cluster[t2])], t2[free & (cluster[t1] == cluster[t2])])
     limit = math.cos(math.radians(options.limit_deg))
 
     def axes(region):
         return _unit(np.stack([np.bincount(region, weights=w * geo[:, k], minlength=T) for k in range(3)], 1))
+
+    def upright(region):
+        """Cosine of the tilt of every triangle off the axis of its region. With split triangles the region is held to the
+        class axis it is projected along as well (below: a region that is not planar), whichever is the larger tilt."""
+        ax = axes(region)
+        out = (geo * ax[region]).sum(1)
+        if options.line_smooth > 0:
+            low = np.ones(T)
+            np.minimum.at(low, region[left], out[left])
+            first = np.zeros(T, np.int64)
+            first[region[left]] = np.nonzero(left)[0]
+            frame = Rb[body[first]]
+            along = np.einsum("rij,rj->ri", frame, ax)
+            k = np.argmax(np.abs(along), 1)
+            own = np.sign(along[np.arange(T), k])[:, None] * frame[np.arange(T), k]
+            curved = (low < math.cos(math.radians(options.planar_deg)))[region]
+            out = np.where(curved, np.minimum(out, (geo * own[region]).sum(1)), out)
+        return out
 
     # merge regions below the minimum support into the neighbour with the longest common border
     ra = np.bincount(region, weights=w, minlength=T)
@@ -595,15 +751,15 @@ def _auto_charts(top, left, options, patch_size, Ju=None):
             region = np.array([find(int(r)) for r in region])
     # no triangle may be tilted beyond the limit off the axis of its region
     for _ in range(3):
-        ax = axes(region)
-        out = left & ((geo * ax[region]).sum(1) < limit)
+        out = left & (upright(region) < limit)
         if not out.any():
             break
         same = free & out[t1] & out[t2] & (region[t1] == region[t2])
         split = components(T, t1[same], t2[same])
         region = _dense(np.where(out, split + T, region))    # consecutive labels: below T for the bincounts
-    ax = axes(region)
-    out = left & ((geo * ax[region]).sum(1) < limit)
+    if options.line_smooth > 0 and options.fragment > 0:
+        region = _join_fragments(top, region, left, free, axes, Rb[body], limit, options.fragment * patch_size ** 2)
+    out = left & (upright(region) < limit)
     if out.any():                                           # last resort: a chart of its own
         top_label = int(region.max()) + 1
         region = region.copy()
@@ -722,6 +878,10 @@ def _segment_meets_cell(p, q, cell, eps=1e-9):
 def build_atlas(X, F, N=None, UV=None, patch_size=1.0, options=AtlasOptions(), chunk=200_000):
     """Atlas of a mesh in its rest frame. Returns a dict of numpy arrays for AtlasChart and a ``report``."""
     top = zones(topology(X, F, N, UV, options), float(patch_size), options)
+    given, source = top, np.arange(top["T"])
+    if options.line_smooth > 0:
+        top, source = _smooth_lines(top, options, float(patch_size))
+        N, UV = top["N"], top["UV"]
     T, good, area, geo, W, WF = top["T"], top["good"], top["area"], top["geo"], top["W"], top["WF"]
     X, F = top["X"], top["F"]
     nominal = float(patch_size) ** 2
@@ -826,10 +986,10 @@ def build_atlas(X, F, N=None, UV=None, patch_size=1.0, options=AtlasOptions(), c
             offset += max(hi2[c, 0] - lo2[c, 0], 1e-12 * patch_size)
         P = P + np.where(in_chart[:, None], shift[np.maximum(chart, 0)], 0.0)[:, None, :]
         new = np.where(packed_of >= 0, C + packed_of, np.arange(C))
-        source = chart.copy()
+        unpacked = chart.copy()
         chart = np.where(in_chart, new[np.maximum(chart, 0)], -1)
         chart = _dense(chart, in_chart)
-        kind = np.where(in_chart & (packed_of[np.maximum(source, 0)] >= 0), 4, kind)
+        kind = np.where(in_chart & (packed_of[np.maximum(unpacked, 0)] >= 0), 4, kind)
         C = int(chart.max()) + 1
         c_kind = np.zeros(C, np.int64)
         np.maximum.at(c_kind, chart[in_chart], kind[in_chart])
@@ -1048,9 +1208,9 @@ def build_atlas(X, F, N=None, UV=None, patch_size=1.0, options=AtlasOptions(), c
     p_swap = swap[offset]
     okf = f_patch >= 0
     report = dict(
-        triangles=int(T), triangles_with_area=int(good.sum()), mesh_area=float(area[good].sum()),
-        border_edges=top["border_edges"], nonmanifold_edges=top["nonmanifold_edges"],
-        inconsistent_edges=top["inconsistent_edges"], has_uv=top["UV"] is not None, has_normals=N is not None,
+        triangles=int(given["T"]), triangles_with_area=int(given["good"].sum()), triangles_split=int(T), mesh_area=float(area[good].sum()),
+        border_edges=given["border_edges"], nonmanifold_edges=given["nonmanifold_edges"],
+        inconsistent_edges=given["inconsistent_edges"], has_uv=top["UV"] is not None, has_normals=N is not None,
         charts=int(C), patches=int(G), merged_parts=int(merged_parts), packed_charts=int(n_pack),
         packed_members=int((packed_of >= 0).sum()),
         area_by_kind={KINDS[k]: float(area[kind == k].sum()) for k in range(len(KINDS))},
@@ -1062,7 +1222,7 @@ def build_atlas(X, F, N=None, UV=None, patch_size=1.0, options=AtlasOptions(), c
                 count=count, offset=offset, p_area=p_area, p_centre=p_centre, p_chart=p_chart, p_kind=c_kind[p_chart],
                 tri_chart=chart, tri_P=P, tri_kind=kind, tri_reason=reason, tri_da=da, c_lo=lo2, c_cell=c_cell, c_n=c_n,
                 c_kind=c_kind, c_on_grid=on_grid, p_swap=p_swap, piece_da=piece_da, K=K, f_key=fkey[okf], f_patch=f_patch[okf], geo=geo, area=area, good=good, X=X, F=F,
-                smooth=N is not None, mesh_area=float(area[good].sum()), dropped_area=dropped, report=report, top=top)
+                smooth=N is not None, mesh_area=float(area[good].sum()), dropped_area=dropped, report=report, top=top, source=source)
 
 
 # ------------------------------------------------------------------------------------------------ runtime chart
@@ -1101,7 +1261,11 @@ class AtlasChart(MeshChart):
         self.t_ab = t(np.stack((pc[:, 0, 0], pc[:, 0, 1], pc[:, 1, 0], pc[:, 1, 1], pc[:, 2, 0], pc[:, 2, 1]), 1))
         self.t_rho = t(at["rho"])
         self.t_lift, self.t_normal, self.t_tangent = t(at["lift"]), t(at["normals"]), t(at["tangents"])
-        self.t_parent, self.t_patch = t(at["parent"], torch.long), t(at["patch"], torch.long)
+        # a triangle index is one of the given mesh outside this class (t_parent, parent(), prim: what a ray hit reports);
+        # the arrays tri_* and t_tri are over the split triangles
+        self.t_tri, self.t_patch = t(at["parent"], torch.long), t(at["patch"], torch.long)
+        self.tri_source = t(at["source"], torch.long)    # ascending
+        self.t_parent = self.tri_source[self.t_tri]
         self.t_geo, self.t_da = t(at["geo"][at["parent"]]), t(at["piece_da"])
         self.p_swap = t(at["p_swap"], torch.bool)
         self.p_off, self.p_cnt = t(at["offset"], torch.long), t(at["count"], torch.long)
@@ -1116,7 +1280,9 @@ class AtlasChart(MeshChart):
         self.c_lo, self.c_cell, self.c_n = t(at["c_lo"]), t(at["c_cell"]), t(at["c_n"], torch.long)
         self.c_kind = t(at["c_kind"], torch.long)
         self.tri_curved = t(at["top"]["curved"], torch.bool)
-        self.p_curved = self.tri_curved[self.t_parent[self.p_off]]
+        self.p_curved = self.tri_curved[self.t_tri[self.p_off]]
+        self.s_cnt = torch.bincount(self.tri_source, minlength=self.triangles)
+        self.s_off = torch.cumsum(self.s_cnt, 0) - self.s_cnt
         self._K = int(at["K"])
         self.f_key, self.f_patch = t(at["f_key"], torch.long), t(at["f_patch"], torch.long)
         self._hash(at["lift"])
@@ -1215,7 +1381,7 @@ class AtlasChart(MeshChart):
     # ------------------------------------------------------------------ forward map
     def _coords(self, g, a, b, prim, piece):
         """Chart coordinates (u, v) and piece of the points with parameters (a, b) in patches g. The piece is chosen
-        among the pieces of triangle ``prim`` where prim >= 0, and is ``piece`` elsewhere."""
+        among the pieces of the split triangle ``prim`` where prim >= 0, and is ``piece`` elsewhere."""
         m = len(g)
         out = torch.zeros(m, dtype=torch.long, device=g.device)
         u, v = torch.zeros(m, dtype=DT, device=g.device), torch.zeros(m, dtype=DT, device=g.device)
@@ -1228,7 +1394,7 @@ class AtlasChart(MeshChart):
             d = torch.maximum(torch.maximum(ab[..., 0] - aa, aa - ab[..., 4]), torch.maximum(lo - bb, bb - hi)).clamp_min(0)
             d = d + ((length <= 0) & (lo < hi)) * 1e-30      # on a shared edge: the piece that counts in the section
             pr = prim[r][:, None]
-            allowed = torch.where(pr >= 0, self.t_parent[idx] == pr, idx == piece[r][:, None])
+            allowed = torch.where(pr >= 0, self.t_tri[idx] == pr, idx == piece[r][:, None])
             d = torch.where(live & allowed, d, torch.full_like(d, math.inf))
             j = d.argmin(1)
             jj = j[:, None]
@@ -1272,8 +1438,30 @@ class AtlasChart(MeshChart):
         t = t / torch.linalg.norm(t, dim=-1, keepdim=True).clamp_min(1e-300)
         return t, torch.where(back[:, None], -n, n)
 
+    def _part(self, x, prim):
+        """The split triangle that holds the point x of triangle ``prim`` of the given mesh."""
+        out = self.s_off[prim].clone()
+        rows = torch.nonzero(self.s_cnt[prim] > 1)[:, 0]
+        if len(rows):
+            best = torch.full((len(rows),), -math.inf, dtype=DT, device=x.device)
+            off, cnt, y = self.s_off[prim[rows]], self.s_cnt[prim[rows]], x[rows]
+            for k in range(int(cnt.max())):
+                tri = off + torch.minimum(cnt - 1, torch.full_like(cnt, k))
+                tx = self.tri_x[tri]
+                e1, e2, d = tx[:, 1] - tx[:, 0], tx[:, 2] - tx[:, 0], y - tx[:, 0]
+                d11, d12, d22 = (e1 * e1).sum(-1), (e1 * e2).sum(-1), (e2 * e2).sum(-1)
+                b1, b2 = (d * e1).sum(-1), (d * e2).sum(-1)
+                den = d11 * d22 - d12 * d12
+                w1, w2 = (d22 * b1 - d12 * b2) / den.clamp_min(1e-300), (d11 * b2 - d12 * b1) / den.clamp_min(1e-300)
+                inside = torch.minimum(torch.minimum(w1, w2), 1 - w1 - w2)       # positive in the triangle
+                inside = torch.where((den > 0) & (self.tri_chart[tri] >= 0), inside, torch.full_like(inside, -math.inf))
+                better = inside > best
+                best = torch.where(better, inside, best)
+                out[rows] = torch.where(better, tri, out[rows])
+        return out
+
     def _triangle_patch(self, x, prim):
-        """Patch and parameters of points x on triangles prim: (patch, a, b, found)."""
+        """Patch and parameters of points x on the split triangles prim: (patch, a, b, found)."""
         tx, tp = self.tri_x[prim], self.tri_ab[prim]
         e1, e2, d = tx[:, 1] - tx[:, 0], tx[:, 2] - tx[:, 0], x - tx[:, 0]
         d11, d12, d22 = (e1 * e1).sum(-1), (e1 * e2).sum(-1), (e2 * e2).sum(-1)
@@ -1310,7 +1498,7 @@ class AtlasChart(MeshChart):
         else:
             todo = torch.ones(n_pts, dtype=torch.bool, device=device)
             if prim is not None:
-                pr = prim.clamp(0, self.triangles - 1)
+                pr = self._part(x, prim.clamp(0, self.triangles - 1))
                 g, a, b, found = self._triangle_patch(x, pr)
                 hint = torch.where(found, pr, hint)
                 todo = ~found

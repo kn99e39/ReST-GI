@@ -1196,3 +1196,59 @@ time of a cushion at that size 1.3 -> about 4 s (timed with other jobs running).
   and 7 % shorter for 0.63. Chart lines still follow triangle edges, so a fine sawtooth stays. No transport was run or
   rendered with the new rule, and the sections 8 to 10 results were not repeated.
 - Raw output and images: `results/coflo_playground/cushion_views/adopted_rule` and `zone_rule_probe` (not tracked).
+
+## 15. Addendum 2026-12-24: triangles split along the chart lines (provisional owner decision)
+
+Follows section 14; not a confirmatory run, and no verdict above changes.
+
+- Decision. After a prototype on the cushion, the sofa and the other LR3 objects, the owner provisionally adopted
+  splitting the triangles along the chart lines, and left a small island on the bottom of Vase_0002 as it is. The atlas
+  stays an option of the mesh carrier.
+- Rule (coflo/geometry/lines.py, options in atlas.py). The flat / curved decision (`line_smooth` = 0.05 patch sizes) and
+  the normals behind the class (0.1) are averaged over the surface by heat flow, and triangles are split along the level
+  lines. Not split: edges longer than one patch size (`line_edge`), smooth pieces below one patch area (`line_piece`).
+  A part below 0.05 patch area that the tilt limit cut off joins a neighbour it fits (`fragment`). The renderer keeps
+  the given mesh; triangle indices outside the chart are those of the given mesh.
+- Tilt limit. With this rule the 75 degree limit also holds against the axis a chart is projected along. Before, only
+  the mean normal was tested (largest tilt on LR3 and BMW27 77.4 degrees; now 75.0).
+- Previous rule: `AtlasOptions(line_smooth=0)`, equal to d5418647 in every returned array on the 24 LR3 meshes.
+- The agent chose the widths and limits, after looking at results.
+
+Whole scenes at patch 0.25 (partition only; area preserved to 1e-12): LR3, 24 meshes, 3,965 -> 3,969 patches, 279 -> 280
+below 5 %, class and zone line length 232 -> 215; BMW27, 141 meshes, 15,151 -> 15,155 patches, 3,155 -> 3,094 below 5 %,
+length 1,086 -> 830. Build time, timed next to other jobs: sofa 1.5 -> 3.6 s, car shell 1.3 -> 5 s.
+
+Edge step (rms) of the known field, assembled readout R, one seed:
+
+| object, patch size | patches | field A | field B |
+|---|---|---|---|
+| cushion, 0.125 | 64 -> 69 | 0.94 -> 0.95 % | 0.69 -> 0.73 % |
+| sofa (Sofa_0001), 0.25 | 382 -> 378 | 1.58 -> 1.34 % | 0.98 -> 0.89 % |
+| Sofa_0002, 0.25 | 160 -> 163 | 1.56 -> 1.41 % | 1.03 -> 0.95 % |
+| Sofa_0003, 0.25 | 144 -> 145 | 2.34 -> 2.23 % | 1.74 -> 1.56 % |
+| Vase_0001, 0.25 | 18 -> 20 | 9.89 -> 6.12 % | 6.71 -> 6.02 % |
+| Vase_0002, 0.25 | 7 -> 6 | 17.24 -> 14.93 % | 14.65 -> 9.55 % |
+| Vase_0003, 0.25 | 6 -> 6 | 13.82 -> 8.20 % | 12.21 -> 9.02 % |
+| Vase_0004, 0.25 | 18 -> 18 | 7.60 -> 6.46 % | 6.33 -> 7.00 % |
+| WhitePaint_0005, 0.25 | 46 -> 46 | 4.92 -> 5.18 % | 4.02 -> 4.23 % |
+| Cushions_0001, 0.25 | 16 -> 17 | 4.88 -> 6.79 % | 2.54 -> 2.80 % |
+
+Cushion room of E5 (same budgets, seeds and references; two state seeds), orders 3 to 8 against the path-traced
+reference, relative rmse in percent; the two seeds differ by 0.1 to 0.35:
+
+| arm | patches | cushion | cube | rest |
+|---|---|---|---|---|
+| grid partition (C of E5) | 322 | 1.17 | 1.60 | 1.19 |
+| atlas, WL141A rule (U of E5) | 291 | 1.19 | 1.64 | 1.21 |
+| atlas, lines on triangle edges | 280 | 1.32 | 1.74 | 1.24 |
+| atlas, triangles split | 285 | 1.07 | 1.40 | 1.18 |
+
+Read as no measurable loss, not as a gain. The flux per order agrees to 0.013 %.
+
+- Contract checks with the settings of section 5 pass on cushion and sofa (round trip, area, chi2, rigid edits and
+  rebuild with identical addresses, no group across surfaces or sides). Playground self-check on the atlas cushion room:
+  0 differing ids and patches. Tests: atlas (28), carrier_contract, records, playground, mesh_carrier, surfaces.
+- Limits. Cushions_0001 at 0.25 has a clearly larger edge step on field A, WhitePaint_0005 slightly larger ones; causes
+  not examined. Objects made of loose small parts gain patches (BMW27 tyres, 151 -> 208 in an earlier state of the
+  rule). The sofa room and the edge step of the car shell were not run with this rule: stopped to close the work.
+- Raw output and images: `results/coflo_playground/cut_lines/integrated` and `rooms` (not tracked).

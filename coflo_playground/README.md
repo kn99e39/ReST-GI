@@ -91,7 +91,7 @@ external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cu
   branch `Canonical_CoFLO`. A checkout without them says so and stops; the patch
   view and the other scenes do not depend on them.
 - `--partition` selects how the two meshes are cut into patches: `grid` is the
-  WL141 candidate (322 patches in the room), `atlas` the WL141A UV atlas (280).
+  WL141 candidate (322 patches in the room), `atlas` the WL141A UV atlas (285).
   Neither is adopted as canonical.
 - No Global generator was trained for this room. The state is built from
   physical operators only, each path order from the one before it, up to n = 8.

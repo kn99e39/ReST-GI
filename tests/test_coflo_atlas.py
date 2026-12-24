@@ -7,6 +7,7 @@ import numpy as np
 import torch
 
 from coflo.geometry.atlas import AtlasChart, AtlasOptions, KINDS, REASONS, _average_over_surface, build_atlas, components, topology
+from coflo.geometry.lines import carry, split_triangles, surface_average
 from coflo.geometry.mesh import MeshData
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from coflo.transport.field import FunctionalField
@@ -253,7 +254,7 @@ class Geometry(unittest.TestCase):
     def test_no_patch_mixes_flat_and_curved_zones(self):
         car = carrier(*self.cases["box"])
         chart = car.mesh_chart("s")
-        curved = chart.tri_curved[chart.t_parent].long()
+        curved = chart.tri_curved[chart.t_tri].long()
         lo = torch.full((chart.G,), 2).scatter_reduce(0, chart.t_patch, curved, "amin")
         hi = torch.full((chart.G,), -1).scatter_reduce(0, chart.t_patch, curved, "amax")
         self.assertTrue(bool((lo == hi).all()))
@@ -290,11 +291,15 @@ class BodyFrame(unittest.TestCase):
 
     def test_a_body_modelled_at_an_angle_gets_the_partition_of_its_own_faces(self):
         V, F, N = rounded_box((0.6, 0.35, 0.4), 0.08, 24)[:3]
-        ref = build_atlas(V, F, N, None, 0.25)
+        ref, plain = build_atlas(V, F, N, None, 0.25), AtlasOptions(line_smooth=0.0)
+        ref0 = build_atlas(V, F, N, None, 0.25, plain)
         for R in (self.turn(2, 45), self.turn(2, 30) @ self.turn(0, 20), self.turn(1, 37) @ self.turn(0, 61) @ self.turn(2, 12)):
             at = build_atlas(V @ R.T, F, N @ R.T, None, 0.25)
             self.assertEqual(at["report"]["patches"], ref["report"]["patches"])
-            np.testing.assert_allclose(np.sort(at["p_area"]), np.sort(ref["p_area"]), rtol=1e-6, atol=1e-9)
+            # where three classes meet, the split depends on the order of the axes within one triangle
+            np.testing.assert_allclose(np.sort(at["p_area"]), np.sort(ref["p_area"]), rtol=1e-3, atol=1e-9)
+            at = build_atlas(V @ R.T, F, N @ R.T, None, 0.25, plain)
+            np.testing.assert_allclose(np.sort(at["p_area"]), np.sort(ref0["p_area"]), rtol=1e-6, atol=1e-9)
 
     def test_a_body_along_the_object_axes_and_a_body_without_axes_keep_the_object_frame(self):
         for V, F, N in (sheet(24, 1.5, WAVE)[:3], lat_long_sphere(0.5, 24, 48)[:3]):
@@ -311,7 +316,7 @@ class ClassLine(unittest.TestCase):
     def seam(mesh, **options):
         V, F, N = mesh[:3]
         at = build_atlas(V, F, N, None, 0.25, AtlasOptions(use_uv=False, **options))
-        top = topology(V, F, N, None)
+        top = at["top"]
         cut = at["tri_chart"][top["e_t1"]] != at["tri_chart"][top["e_t2"]]
         return float(top["e_len"][cut].sum()), at["report"]
 
@@ -336,6 +341,120 @@ class ClassLine(unittest.TestCase):
         x = np.random.default_rng(1).normal(size=(top["T"], 3))
         self.assertIs(_average_over_surface(top, x, edges, 0.0), x)
         self.assertLess(np.abs(_average_over_surface(top, x, edges, 1e-3) - x).max(), 0.02)
+
+
+class SplitTriangles(unittest.TestCase):
+    """Triangles are split along the lines between zones and classes; the surface and the triangle indices outside stay."""
+
+    def test_split_keeps_area_edges_and_attributes(self):
+        V, F, N, UV = sheet(20, 1.0, WAVE)
+        node = F.copy()
+        f = np.sin(5 * V[:, 0]) + 0.7 * V[:, 1] - 0.4
+        mesh, node2, parent, new = split_triangles(dict(X=V, N=N, UV=UV, F=F), node, f)
+        g = carry(f[:, None], new)[:, 0]
+        area = lambda X, F: 0.5 * np.linalg.norm(np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]), axis=1)
+        self.assertGreater(len(mesh["F"]), len(F))
+        np.testing.assert_allclose(np.bincount(parent, area(mesh["X"], mesh["F"])), area(V, F), rtol=1e-12)
+        cos = lambda X, F: np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]])
+        self.assertTrue(bool(((cos(mesh["X"], mesh["F"]) * cos(V, F)[parent]).sum(1) > 0).all()))
+        a, b = topology(V, F, N, UV), topology(mesh["X"], mesh["F"], mesh["N"], mesh["UV"], unit=False)
+        self.assertEqual(b["nonmanifold_edges"], 0)
+        self.assertAlmostEqual(self.border(mesh["X"], mesh["F"]), self.border(V, F), places=12)
+        self.assertEqual(int(b["e_physical"].sum()), int(a["e_physical"].sum()))
+        # no triangle has the line in its inside, except next to a vertex the line was moved to
+        value = g[node2]
+        crossing = (value.min(1) < -0.08 * np.abs(value).max(1) - 1e-12) & (value.max(1) > 0.08 * np.abs(value).max(1) + 1e-12)
+        self.assertLess(float(area(mesh["X"], mesh["F"])[crossing].sum()), 0.02)
+        same, _, one, none = split_triangles(dict(X=V, N=N, UV=UV, F=F), node, f, longest=1e-3)
+        self.assertIsNone(none)
+        np.testing.assert_array_equal(same["F"], F)
+
+    @staticmethod
+    def border(X, F):
+        W = np.unique(np.round(X / 1e-9).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)[F]
+        e = np.sort(np.stack((W, W[:, [1, 2, 0]]), -1).reshape(-1, 2), 1)
+        first, count = np.unique(e, axis=0, return_index=True, return_counts=True)[1:]
+        ends = X[np.stack((F, F[:, [1, 2, 0]]), -1).reshape(-1, 2)[first[count == 1]]]
+        return float(np.linalg.norm(ends[:, 0] - ends[:, 1], axis=1).sum())
+
+    def test_average_is_the_heat_flow(self):
+        V, F = sheet(80, 2.0)[:2]                          # a step at x = 1 becomes an error function of the length
+        P = V[F]
+        area = 0.5 * np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1)
+        x = P.mean(1)[:, 0]
+        u = surface_average(P, area, F, np.stack((x > 1, np.ones(len(F))), 1).astype(float), 0.15, steps=16)
+        np.testing.assert_allclose(u[:, 1], 1.0, atol=1e-7)
+        mid = (V[:, 0] > 0.6) & (V[:, 0] < 1.4)
+        expect = 0.5 * (1 + np.array([math.erf((t - 1) / 0.15 / math.sqrt(2)) for t in V[mid, 0]]))
+        self.assertLess(np.abs(u[mid, 0] - expect).max(), 0.02)
+
+    def test_indices_outside_are_those_of_the_given_mesh(self):
+        mesh = rounded_box((0.6, 0.35, 0.4), 0.08, 24)
+        car = carrier(mesh, 0.25)
+        chart = car.mesh_chart("s")
+        self.assertGreater(len(chart.tri_source), len(mesh[1]))
+        patch, bins, q = draws(car, 20_000, 5)
+        x, _, _ = car.rays(patch, bins, q)
+        prim = chart.parent(patch, q[:, 0], q[:, 1])
+        self.assertLess(int(prim.max()), len(mesh[1]))
+        tri = torch.as_tensor(mesh[0][mesh[1]])[prim]     # the point lies in the triangle reported for it
+        n = torch.linalg.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        d = [((torch.linalg.cross(tri[:, (k + 1) % 3] - tri[:, k], x - tri[:, k]) * n).sum(-1) / (n * n).sum(-1)) for k in range(3)]
+        self.assertGreater(float(torch.stack(d).min()), -1e-9)
+        got, u, v, _, _, normal = car.locate(torch.zeros(len(x), dtype=torch.long), x, prim=prim)
+        self.assertGreater(float((got == patch).double().mean()), 0.999)
+        # the normal is the interpolated normal of the given triangle, not one interpolated again after normalising
+        w = torch.stack((d[1], d[2], d[0]), 1)
+        expect = (torch.as_tensor(mesh[2][mesh[1]])[prim] * w[..., None]).sum(1)
+        expect = expect / torch.linalg.norm(expect, dim=-1, keepdim=True)
+        self.assertLess(float((normal - expect).abs().max()), 1e-9)
+
+    def test_indices_outside_with_packed_charts_and_degenerate_triangles(self):
+        # a split body, loose crumbs that are packed, and triangles without area, in one mesh
+        X, F, N = rounded_box((0.6, 0.35, 0.4), 0.08, 24)[:3]
+        parts, faces, normals, count = [X], [F, np.zeros((3, 3), F.dtype)], [N], len(X)
+        for k in range(6):
+            x, f, n = rounded_box((0.02, 0.015, 0.01), 0.002, 4)[:3]
+            parts.append(x + (0.5 + 0.03 * k, 0.0, 0.0)); faces.append(f + count); normals.append(n); count += len(x)
+        mesh = np.concatenate(parts), np.concatenate(faces), np.concatenate(normals)
+        at = build_atlas(*mesh, patch_size=0.25)
+        self.assertGreater(at["report"]["packed_charts"], 0)
+        self.assertGreater(at["report"]["triangles_split"], len(mesh[1]))
+        P, Q = mesh[0][mesh[1]], at["top"]["X"][at["top"]["F"]]
+        np.testing.assert_array_equal(np.unique(at["source"]), np.arange(len(P)))
+        area = lambda P: 0.5 * np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1)
+        np.testing.assert_allclose(np.bincount(at["source"], area(Q)), area(P), atol=1e-12)
+        car = carrier(mesh, 0.25)
+        patch, bins, q = draws(car, 20_000, 5)
+        x = car.rays(patch, bins, q)[0]
+        prim = car.mesh_chart("s").parent(patch, q[:, 0], q[:, 1])
+        got = car.locate(torch.zeros(len(x), dtype=torch.long), x, prim=prim)[0]
+        self.assertGreater(float((got == patch).double().mean()), 0.999)
+
+    def test_pieces_below_a_patch_are_not_split(self):
+        mesh = rounded_box((0.6, 0.35, 0.4), 0.08, 24)
+        X, F = mesh[0], mesh[1]
+        surface = 0.5 * np.linalg.norm(np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]), axis=1).sum()
+        for size, split in ((math.sqrt(surface * 1.01), False), (math.sqrt(surface * 0.2), True)):
+            at = build_atlas(*mesh[:3], patch_size=size)
+            self.assertEqual(at["report"]["triangles_split"] > len(F), split)
+            self.assertAlmostEqual(float(at["p_area"].sum()) / surface, 1.0, places=10)      # no triangle is edge-on to its chart
+
+    def test_lines_of_the_wrinkled_bowl_are_short(self):
+        k, a, w = 1.0, 0.0018, 90.0
+        rough = (lambda x, y: k * x * x / 2 + a * np.sin(w * x) * np.sin(w * y),
+                 lambda x, y: (k * x + a * w * np.cos(w * x) * np.sin(w * y), a * w * np.sin(w * x) * np.cos(w * y)))
+        mesh = sheet(100, 2.0, rough)
+        edges = ClassLine.seam(mesh, line_smooth=0.0)[0]
+        split, rep = ClassLine.seam(mesh)
+        self.assertLess(split, 0.9 * edges)
+        self.assertEqual(rep["charts"], 2)
+
+    def test_a_mesh_that_does_not_resolve_the_lines_is_not_split(self):
+        V, F, N = rounded_box((3.0, 3.0, 3.0), 2.9, 4)[:3]
+        a, b = (build_atlas(V, F, N, None, 0.25, AtlasOptions(line_smooth=s)) for s in (0.0, 0.05))
+        self.assertEqual(b["report"]["triangles_split"], len(F))
+        np.testing.assert_array_equal(a["p_area"], b["p_area"])
 
 
 class Addressing(unittest.TestCase):
