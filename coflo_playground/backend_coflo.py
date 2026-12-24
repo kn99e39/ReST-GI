@@ -68,7 +68,7 @@ class ZeroOnPatches:
 
 class CofloBackend:
     def __init__(self, scene="near", resolution=256, checkpoints=None, edit_mode="inplace", state_memory="auto",
-                 generator=True, components=True, partition="grid"):
+                 generator=True, components=True, partition="atlas"):
         if state_memory not in ("auto", "device", "host"):
             raise ValueError(state_memory)
         self.scene = scenes.make(scene, resolution, edit_mode, partition)      # sets the Mitsuba variant
@@ -412,7 +412,7 @@ def _ms(seconds):
     return round(seconds * 1000, 2)
 
 
-def selfcheck(scene="near", resolution=128, spp=8, partition="grid"):
+def selfcheck(scene="near", resolution=128, spp=8, partition="atlas"):
     """Compares in-place editing with a full rebuild after every movable object was moved once: first-hit object ids,
     the direct image (same camera seed) and the carrier's patch centres. Needs the GPU; loads no learned component."""
     import torch

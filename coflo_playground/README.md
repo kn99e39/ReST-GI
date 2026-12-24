@@ -125,9 +125,9 @@ external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cu
 - The scene needs the WL141 / WL141A mesh carrier and harnesses, which are on the
   branch `Canonical_CoFLO`. A checkout without them says so and stops; the patch
   view and the other scenes do not depend on them.
-- `--partition` selects how the two meshes are cut into patches: `grid` is the
-  WL141 candidate (322 patches in the room), `atlas` the WL141A UV atlas (291).
-  Neither is adopted as canonical.
+- `--partition` selects how the two meshes are cut into patches: `atlas` is the
+  WL141A UV atlas (285 patches in the room) and the default mesh partition
+  (owner decision of 2026-12-24); `grid` is the WL141 candidate (322).
 - No Global generator was trained for this room. The state is built from
   physical operators only, each path order from the one before it, up to n = 8.
   Later bounces are missing. The learned part of CoFLO is therefore not visible
@@ -217,7 +217,7 @@ says why.
 | Option | Default | Meaning |
 |---|---|---|
 | `--preset` | `draft` | state budget: `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22 |
-| `--partition` | `grid` | `cushion` only: `grid` or `atlas` |
+| `--partition` | `atlas` | `cushion` only: `atlas` or `grid` |
 | `--patch-view` | `off` | patch view at the start: `off`, `edges` or `colors` |
 | `--resolution` | 256 | viewport side in pixels (32 to 1024) |
 | `--edit-mode` | `inplace` | `inplace` edits the Mitsuba scene and moves the carrier; `rebuild` makes a new adapter per edit, as Phase D does |

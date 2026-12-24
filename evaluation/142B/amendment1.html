@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset='utf-8'><title>WL142B Amendment 1</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1180px;margin:24px auto;color:#1a1a1a;font-size:14px;line-height:1.45}table{border-collapse:collapse;margin:10px 0;font-size:12.5px}td,th{border:1px solid #c9c9c9;padding:3px 7px;text-align:right}th{background:#efefef}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #ddd;margin:6px 0}h2{margin-top:34px;border-bottom:1px solid #bbb;padding-bottom:3px}figure{margin:14px 0}figcaption{font-size:12px;color:#444}@page{size:A4;margin:12mm}@media print{body{max-width:none;margin:0;font-size:11px}table{font-size:8.5px}td,th{padding:2px 4px}tr{break-inside:avoid}figure{break-before:page;break-inside:avoid;margin:0}figure img{display:block;max-width:100%;max-height:8.9in;object-fit:contain;margin:0 auto 6px}}</style></head><body>
+<h1>WL142B, Amendment 1: the atlas arm on an object whose charts come from its texture coordinates</h1>
+<p>Read with index.html. On the cushion of the primary run the atlas of WL141A does not use the asset's texture coordinates: they are a per-quad unwrap that the atlas rejects, so the cushion is covered by geometry charts (table below). The primary arm U therefore speaks for the atlas's geometry charts. This amendment, recorded in section 4 of the worklog before its run, repeats the record experiment E1 with a latitude-longitude UV sphere (radius 0.3, 64 x 128 segments, 16,128 triangles) in the cushion's place, where the atlas keeps the texture coordinates. Same edits, budgets, seeds and criteria B0 to B3; no fidelity units (B4) were built for it. The verdicts of the primary mapping are not changed by it.</p>
+<h2>Chart kinds of the atlas (share of the object's area)</h2>
+<table><tr><th>Object</th><th>Triangles</th><th>Patches</th><th>uv</th><th>uv_part</th><th>uv_axis</th><th>geometry</th><th>packed</th></tr>
+<tr><td>uvsphere</td><td>16,128</td><td>86</td><td>0.0&nbsp;%</td><td>96.4&nbsp;%</td><td>0.0&nbsp;%</td><td>3.6&nbsp;%</td><td>0.0&nbsp;%</td></tr>
+<tr><td>cushion</td><td>65,472</td><td>75</td><td>0.0&nbsp;%</td><td>0.0&nbsp;%</td><td>0.2&nbsp;%</td><td>99.8&nbsp;%</td><td>0.0&nbsp;%</td></tr></table>
+<p>uv: a whole island of the asset's unwrap used as a chart; uv_part: part of an island; uv_axis: an island used along one axis; geometry: a chart built from the geometry; packed: small pieces packed together.</p>
+<h2>Outcome for arm X</h2>
+<table><tr><th>Item</th><th>Outcome</th></tr>
+<tr><td>X1: validity rule sound, states equal (B0, B1, B2)</td><td>SUPPORTED</td></tr>
+<tr><td>X2: the kept ray is the address's ray (B3)</td><td>SUPPORTED</td></tr>
+<tr><td>B0</td><td>holds</td></tr>
+<tr><td>B1</td><td>holds</td></tr>
+<tr><td>B2</td><td>holds</td></tr>
+<tr><td>B3</td><td>holds</td></tr></table>
+<table><tr><th>Patches</th><th>on the UV sphere</th><th>on the cube</th><th>Source records</th><th>Coupling records</th><th>First build, evaluated rays</th><th>First build, kept rays</th><th>Every record again, kept rays</th></tr>
+<tr><td>302</td><td>86</td><td>24</td><td>33,554,432</td><td>19,791,872</td><td>6.35 s</td><td>6.45 s</td><td>0.81 s</td></tr></table>
+<h2>B0 to B2: selective update against tracing every record again</h2>
+<table><tr><th>Edit</th><th>Record seed</th><th>Source traced again</th><th>Source: identical / same point / different</th><th>Coupling traced again</th><th>Coupling, kept rays: identical / same point / different</th><th>Coupling, evaluated rays: identical / same point / different</th><th>Kept records that differ (all tables)</th><th>Return to rest, different: source / coupling</th><th>Largest relative L2 of a state (selective - full)</th><th>B1</th><th>B2</th></tr>
+<tr><td>nudge</td><td>142001</td><td>5.9&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>31.6&nbsp;%</td><td>19,791,872 / 0 / 0</td><td>19,791,872 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.9e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>nudge</td><td>142002</td><td>5.9&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>31.6&nbsp;%</td><td>19,791,872 / 0 / 0</td><td>19,791,872 / 0 / 0</td><td>0</td><td>0 / 0</td><td>7.1e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>far</td><td>142001</td><td>9.8&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>32.6&nbsp;%</td><td>19,791,872 / 0 / 0</td><td>19,791,872 / 0 / 0</td><td>0</td><td>0 / 0</td><td>7.0e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>far</td><td>142002</td><td>9.8&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>32.6&nbsp;%</td><td>19,791,872 / 0 / 0</td><td>19,791,872 / 0 / 0</td><td>0</td><td>0 / 0</td><td>7.0e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>cube_turn</td><td>142001</td><td>7.2&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>15.6&nbsp;%</td><td>19,791,872 / 0 / 0</td><td>19,791,872 / 0 / 0</td><td>0</td><td>0 / 0</td><td>7.0e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>cube_turn</td><td>142002</td><td>7.2&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>15.6&nbsp;%</td><td>19,791,872 / 0 / 0</td><td>19,791,872 / 0 / 0</td><td>0</td><td>0 / 0</td><td>7.0e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>both</td><td>142001</td><td>23.3&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>49.6&nbsp;%</td><td>19,791,872 / 0 / 0</td><td>19,791,872 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>both</td><td>142002</td><td>23.3&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>49.6&nbsp;%</td><td>19,791,872 / 0 / 0</td><td>19,791,872 / 0 / 0</td><td>0</td><td>0 / 0</td><td>7.0e&#8209;08</td><td>holds</td><td>holds</td></tr></table>
+<p>Chain rest - nudge - far - both against the full tables at "both": seed 142001: source 0 different, coupling 0 different, seed 142002: source 0 different, coupling 0 different.</p>
+<h2>B3: the kept ray against the evaluated ray</h2>
+<table><tr><th>Pose</th><th>Record seed</th><th>Largest ray difference: origin (world units)</th><th>direction</th><th>Different receiver</th><th>Share different</th><th>Largest relative L2 of a state (kept - evaluated)</th><th>B3</th></tr>
+<tr><td>rest</td><td>142001</td><td>4.5e&#8209;08</td><td>4.3e&#8209;08</td><td>7</td><td>3.5e&#8209;07</td><td>1.4e&#8209;05</td><td></td></tr>
+<tr><td>rest</td><td>142002</td><td>4.5e&#8209;08</td><td>4.3e&#8209;08</td><td>4</td><td>2.0e&#8209;07</td><td>7.9e&#8209;07</td><td></td></tr>
+<tr><td>nudge</td><td>142001</td><td></td><td></td><td>8</td><td>4.0e&#8209;07</td><td>1.3e&#8209;05</td><td>holds</td></tr>
+<tr><td>nudge</td><td>142002</td><td></td><td></td><td>3</td><td>1.5e&#8209;07</td><td>7.2e&#8209;06</td><td>holds</td></tr>
+<tr><td>far</td><td>142001</td><td></td><td></td><td>10</td><td>5.1e&#8209;07</td><td>1.3e&#8209;05</td><td>holds</td></tr>
+<tr><td>far</td><td>142002</td><td></td><td></td><td>6</td><td>3.0e&#8209;07</td><td>2.5e&#8209;05</td><td>holds</td></tr>
+<tr><td>cube_turn</td><td>142001</td><td></td><td></td><td>7</td><td>3.5e&#8209;07</td><td>1.4e&#8209;05</td><td>holds</td></tr>
+<tr><td>cube_turn</td><td>142002</td><td></td><td></td><td>4</td><td>2.0e&#8209;07</td><td>5.2e&#8209;06</td><td>holds</td></tr>
+<tr><td>both</td><td>142001</td><td>4.5e&#8209;08</td><td>4.7e&#8209;08</td><td>12</td><td>6.1e&#8209;07</td><td>1.3e&#8209;05</td><td>holds</td></tr>
+<tr><td>both</td><td>142002</td><td>4.5e&#8209;08</td><td>4.7e&#8209;08</td><td>6</td><td>3.0e&#8209;07</td><td>2.5e&#8209;05</td><td>holds</td></tr></table>
+<h2>Seconds (record seed 142002 only)</h2>
+<p>Record seed 142001 ran while a diagnostic of this batch used the same GPU (worklog 142B, section 13), so its seconds are not shown here; the seconds in this table and in the table of the outcome above are those of record seed 142002, which ran alone. No criterion depends on a time.</p>
+<table><tr><th>Edit</th><th>Source traced again</th><th>Source: validity test / tracing / full rebuild s</th><th>Coupling traced again</th><th>Coupling, evaluated rays: test / tracing / full s</th><th>Coupling, kept rays: test / tracing / full s</th></tr>
+<tr><td>nudge</td><td>5.9&nbsp;%</td><td>0.10 / 1.16 / 1.59</td><td>31.6&nbsp;%</td><td>0.21 / 5.94 / 6.35</td><td>0.07 / 0.48 / 0.81</td></tr>
+<tr><td>far</td><td>9.8&nbsp;%</td><td>0.10 / 1.30 / 1.72</td><td>32.6&nbsp;%</td><td>0.21 / 5.96 / 6.36</td><td>0.07 / 0.50 / 0.82</td></tr>
+<tr><td>cube_turn</td><td>7.2&nbsp;%</td><td>0.10 / 0.14 / 1.57</td><td>15.6&nbsp;%</td><td>5.36 / 0.52 / 6.36</td><td>0.09 / 0.12 / 0.82</td></tr>
+<tr><td>both</td><td>23.3&nbsp;%</td><td>0.13 / 1.41 / 1.74</td><td>49.6&nbsp;%</td><td>0.14 / 6.12 / 6.36</td><td>0.07 / 0.58 / 0.82</td></tr></table>
+<figure><img src='09_edits_X.png'><figcaption>09_edits_X.png. Row 1 shows the partition and what the validity rule selects; rows 2 and 3 must agree; row 4 is their difference on the common error scale of the package.</figcaption></figure>
+</body></html>

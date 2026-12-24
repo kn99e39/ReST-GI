@@ -577,8 +577,9 @@ class GlassScene(Scene):
 # ------------------------------------------------------------------------------------------- WL141A cushion room
 class CushionScene(Scene):
     """WL141A cushion room: the LR3 cushion (a triangle mesh with texture coordinates) and the cube of WL141 in a closed
-    diffuse room under a rectangular area light. partition: how the two meshes are cut into patches, 'grid' (WL141
-    candidate) or 'atlas' (WL141A, asset texture coordinates). Neither is adopted as canonical."""
+    diffuse room under a rectangular area light. partition: how the two meshes are cut into patches, 'atlas' (WL141A,
+    asset texture coordinates; the default mesh partition by the owner's decision of 2026-12-24) or 'grid' (WL141
+    candidate)."""
     family = "cushion"
     up = "z"
     reconstruct = True                  # the readout WL141 and WL141A report for these partitions (R)
@@ -587,7 +588,7 @@ class CushionScene(Scene):
     LIGHT_Z = 2.38                      # scene141.scene_dict: the light hangs 2 cm below the ceiling
     GAP = 1e-3
 
-    def __init__(self, resolution, edit_mode="inplace", partition="grid"):
+    def __init__(self, resolution, edit_mode="inplace", partition="atlas"):
         super().__init__(resolution, edit_mode)
         if partition not in PARTITIONS:
             raise ValueError(f"unknown partition {partition!r}; choose one of {PARTITIONS}")
@@ -713,7 +714,7 @@ class CushionScene(Scene):
         self._params, self._placed = None, poses
 
 
-def make(name, resolution, edit_mode="inplace", partition="grid"):
+def make(name, resolution, edit_mode="inplace", partition="atlas"):
     if name == "cushion":
         return CushionScene(resolution, edit_mode, partition)
     if name in ("near", "sss"):

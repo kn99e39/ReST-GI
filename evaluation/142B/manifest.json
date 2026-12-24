@@ -1,0 +1,88 @@
+{
+ "worklog": "docs/worklogs/142B_WORKLOG_JOINT_ENDPOINT_RECORDS_ON_THE_UV_ATLAS.md",
+ "raw": "C:/Projects/ReST-GI_wt141/results/coflo142b/primary",
+ "scales": {
+  "transport_error_max": 0.003,
+  "exposure": 1.4,
+  "band_gain": 4
+ },
+ "files": {
+  "01_edits_C.png": "b8301f696d0ca259d00ce590ad83fc660a3191d0f24f5beb853d0c2ac1945b30",
+  "02_edits_U.png": "548dcb530c76089737269050540b3afcf51fa7a399671232bbc2f6d109139fa7",
+  "03_seconds.png": "03b2735ad5faad7ce8e14660ef9f8e4299ead277399c0a06cdb6279299d8b548",
+  "04_cost_parts.png": "68f0bf8f3a6a3e345d8dcd3feef2e420d5e1265030e0399f5e55111844e00e8e",
+  "05_transport_C_rest.png": "17931576a7d3165bbf6a81dfb658ae1fe233244a29d8896150e69ba44b1fbc40",
+  "06_transport_C_edit.png": "23e58bc3f45d3a09667c77bb2569c00a038700cf9dfe4985512cddbe396e2427",
+  "07_transport_U_rest.png": "5206f5314e14c903f2c1e60defed7de3d1fe905285dd846402abfb39030c8cd1",
+  "08_transport_U_edit.png": "664243cf8f0817cd8d56d5c94a7b8c5b30d4cd3bfee387838b88d3d56819f105",
+  "09_edits_X.png": "0a3f95e2e267a883d2b5215f77bfcad9a268ecfeef2160ab360227f79ef226b6",
+  "amendment1.html": "0d947a403f202bc1af3cefed74627e862a33923044e4190e8e401eb80030ad88",
+  "amendment1.pdf": "d9be7a662fa13c3544f08ac4eeccbfe3bfdc26c0041aeb837dd9d3dad19c1e0a",
+  "amendment1_summary.json": "d4327f4e99c4b445b07b7f1303dacde9ae29ec0d240ec61a43fee3347741d4e2",
+  "amendment3.html": "1fc64f665c5f38c576c60c9c56bcec6240f349d4c24628b88ac48dd7d515c39e",
+  "amendment3.pdf": "c2054d8984e25bbbffd736512184e0a9a1c8d5a1ff65283f1a8527dd7cc5d5bf",
+  "amendment3_summary.json": "b8964cf39c1aa754e999a8f27294d09972d865c7f273064fc767448519f4d28d",
+  "index.html": "70b3b0066c95a74ad897a5ddcad6eabce6df845cbd2a0e553fc36b74230e2ed6",
+  "index.pdf": "61af93f2664c65fae4f7bc14d305933aa199d875226548587e37cafac008bc97",
+  "summary.json": "1b0f8f51eecf3793fafdea294bbab3e66c8ce8dc9984b6e6ea2d2993afa53da4"
+ },
+ "sources": {
+  "cost_C.json": "eb37d1752a6f5eeff469c4073602b195a62a5c3535fcda7d12dffb2431189aad",
+  "cost_U.json": "629fbc3757aa853113d42488fd1155d10341cd65eca62f55cc8e8b06371d9767",
+  "edits_C_142001.json": "60d9554e3833260e37484cbf393532273f93c854c8d76ec493cde7f1d1243132",
+  "edits_C_142002.json": "666b6b3a30aef0f51acecbeb4fedacdf82d8daf61165cc66953b64f1495bb595",
+  "edits_U_142001.json": "50272d5f855a85506085b8b33ee09073e51ed2465af09995578bcfe769da28c2",
+  "edits_U_142002.json": "44d83620311a89962afb1cef37b5dfd55c7ab4e16aa6a69fb634581f31d88bcf",
+  "images_C.npz": "88190c526e57e0eca97759cce26120373ff43553c69aeba6d0963da0509cd43b",
+  "images_U.npz": "241c60af205e9c5b78060bcf0639f7334442ebbe7e1e7a362b040893014c2fd3",
+  "regression/regression.json": "74d8edbb7c8d5fd776764a11184165c59722682d1a512c68a9b7056c76a3cf95",
+  "summary.json": "eabc990379dbce47f5910e56d57284c340a0ff5f6aa6dc1dd147467d5117c542",
+  "units/reference_mesh_edit_141200.npz": "cf3e056ff02ab2f015242a3de9bb8f3d54ca1922028c4a3d96bf049a643680c3",
+  "units/reference_mesh_edit_141201.npz": "b03f2b46e4ac14d5e17557298db611c8096c3000382b54a6bbdcb236d3b61a3c",
+  "units/reference_mesh_rest_141200.npz": "f320f3a1cfe0960d971fc1aa48f181e321b8d42b5456e6fd89332bc5fe0353f4",
+  "units/reference_mesh_rest_141201.npz": "30382662934962dbd0366d143727cbcda9247278bb68265c513c202722f92ddf",
+  "units/state_KC_edit_141001.npz": "c84408e1623e4d426080cd1bb795232bb089dad03eba7a7f9e09f458f529098b",
+  "units/state_KC_edit_141002.npz": "d6b3a19fc04dbeb86e116b954db6d762dd5f47a13b816c134e3bdb8e06d16a99",
+  "units/state_KC_rest_141001.npz": "09b8f2153cdff6e23e8659a43f61fccb99049081ea3b84c848dff22a1199cdce",
+  "units/state_KC_rest_141002.npz": "3fcbc083d0f28e201763b0163e4f0b6aee38b136721b5c2601a345a58f28d794",
+  "units/state_KU_edit_141001.npz": "49ce1658e86f31316e2bd95866f4a812482f132c3d718d7d308dbfd44297003e",
+  "units/state_KU_edit_141002.npz": "83a3b79ab25e381332dd79bf2c9e69ccdb1c8e66a8e27d52cfee7f72db9340b6",
+  "units/state_KU_rest_141001.npz": "1c72251c30adfcb4d8ba0813fc36aad061298d855da845131e9eb717bfffe2b1",
+  "units/state_KU_rest_141002.npz": "7c6bc3fe614830537e18d5bf739bdc19185dd9230df02e53a8c5a0b26008a593",
+  "units/state_SC_edit_142001.npz": "f9e8ae4997b8fbbce9e3a97a8fa98cc04ac6bea356cc260244e2ff7beb2caea0",
+  "units/state_SC_edit_142002.npz": "406f2c30d91191a3de13bedec5f1ee2c4ae6f5ecf4c38d6abdc212ada4115a6a",
+  "units/state_SC_rest_142001.npz": "512342acc3f08358cd20e4b94733d9ab1adfa1538521bba0bf7a848d2f1b537d",
+  "units/state_SC_rest_142002.npz": "05af9308b3f8ed41fc74433df0b0ca674f6718dbd1dc61b7e1af155ee6905358",
+  "units/state_SU_edit_142001.npz": "9418f29a041d40102dd46aaa079c2c6a4ae7c43561da4d5e079551daf57a3836",
+  "units/state_SU_edit_142002.npz": "15d1a2b4801ec9d996e35a3256bc78e8233f3ecdbe8d970e23e4c2135ca8d617",
+  "units/state_SU_rest_142001.npz": "17be299e17fb0b0d4030a6881bf90e62c8da7c79a6c212bd006f2d46d93cc443",
+  "units/state_SU_rest_142002.npz": "7922dc07c125e431579023975b480e7fae64aac61fecd5e0238b1deaecef11dc"
+ },
+ "amendment2": {
+  "redrawn": [
+   "01_edits_C.png",
+   "02_edits_U.png",
+   "05_transport_C_rest.png",
+   "06_transport_C_edit.png",
+   "07_transport_U_rest.png",
+   "08_transport_U_edit.png"
+  ],
+  "note": "figures drawn again from the same raw data, saved to their full extent; index.pdf printed again"
+ },
+ "amendment1": {
+  "raw": "results/coflo142b/amend1",
+  "sources": {
+   "charts.json": "154cfa2f222be50b34aada363c589a6aa707c5745965b69d65add9ab4d89daf8",
+   "edits_X_142001.json": "5f48412e6e0f5509cedf194ecb092573f14eec0c56ded22f82d7ac8fc07ba5e1",
+   "edits_X_142002.json": "92202c8778ee58a17768387de778f8116155f9169d6992afc33aedad04d60f1d",
+   "images_X.npz": "5028ecb972ba9dfeb70a7b57eb046d31c0c62b667a911b022c4fdf3904f468b1"
+  }
+ },
+ "amendment3": {
+  "raw": "C:/Projects/ReST-GI_wt141/results/coflo142b/amend3",
+  "sources": {
+   "exposure_C.json": "56b03e41e544ad975221811b6cd5695f4467ef3ef806622458afd07e375ad1b8",
+   "exposure_U.json": "573c9ed272cd92f43b6909d23f0f09d203d9a8d94f8bde100d45d264e5601621"
+  }
+ }
+}

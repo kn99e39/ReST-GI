@@ -2,7 +2,9 @@
 number per patch (flux / area, no in-patch lattice, no directions), against the path-traced order 3 (diagnostic): does the
 light missing from the states come back when hidden and seen surfaces no longer share a patch?
 
-    python near_surface_check.py PROTOCOL PATHS.npz [PATHS.npz ...] [--sizes .2 .1 .05 .025] [--launches 16] [--spp 16]
+    python near_surface_check.py PROTOCOL PATHS.npz [PATHS.npz ...] [--arms grid:.2 grid:.05 atlas:.2 atlas:.2:.02] [--launches 16] [--spp 16]
+
+arms: partition:patch size, for the atlas also :min_fraction (support, in patch areas, below which separate pieces are packed).
 
 A direction-free density is exact for x2 on diffuse parts; for x2 on the medium or the glass it is an approximation, so
 the shares by x2 are printed apart. "reached": share of the diffuse parts' area in patches that got any deposit of any order up to --reach.
@@ -26,31 +28,33 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("protocol")
     ap.add_argument("paths", nargs="+")
-    ap.add_argument("--sizes", type=float, nargs="+", default=[.2, .1, .05, .025])
+    ap.add_argument("--arms", nargs="+", default=["grid:.2", "grid:.1", "grid:.05", "grid:.025"])
     ap.add_argument("--launches", type=int, default=16)
     ap.add_argument("--packets", type=int, default=1 << 20)
     ap.add_argument("--spp", type=int, default=16)
     ap.add_argument("--reach", type=int, default=6)
+    ap.add_argument("--build-only", action="store_true", help="build and keep the carriers of the arms, then stop")
     ap.add_argument("--torch-gb", type=float, default=0., help="cap of torch's memory when other jobs share the card")
     a = ap.parse_args()
     if a.torch_gb:
         torch.cuda.set_per_process_memory_fraction(a.torch_gb * 1e9 / torch.cuda.get_device_properties(0).total_memory)
     P = json.loads(Path(a.protocol).read_text(encoding="utf8"))
     L = R.Lego(P)
-    from coflo.geometry.mesh_columns import accelerate
-    from coflo.geometry.surfaces import SurfaceCarrier
+    from coflo.geometry.atlas import AtlasOptions
     from coflo.physical.interop import index_torch, release_device_memory, to_torch3, to_torch_rgb
     from coflo.physical.tracing import trace_light
     from coflo.rendering.transport_camera import TransportCamera
     ad, DT = L.adapter, torch.float64
     cars = {}
-    for size in a.sizes:
+    for size in a.arms:
         t = time.time()
-        if size == P["patch_size"]:
-            cars[size] = L.car
-        else:
-            cars[size] = accelerate(SurfaceCarrier([replace(x, patch_size=size) for x in L.adapter.specs], device="cuda"))
-        print(f"size {size}: {cars[size].NP} patches, {time.time() - t:.0f} s, torch {torch.cuda.memory_allocated() / 1e9:.2f} GB", flush=True)
+        kind, edge, *rest = size.split(":")
+        how = dict(partition=kind, frame=None, atlas=AtlasOptions(min_fraction=float(rest[0])) if rest else None)
+        cars[size] = R.carrier([replace(x, patch_size=float(edge), **how) for x in L.adapter.specs])
+        print(f"arm {size}: {cars[size].NP} patches, {time.time() - t:.0f} s, torch {torch.cuda.memory_allocated() / 1e9:.2f} GB", flush=True)
+    if a.build_only:
+        sys.stdout.flush()
+        os._exit(0)
     second = {s: [torch.zeros(c.NP, 3, dtype=DT, device="cuda") for _ in range(2)] for s, c in cars.items()}
     seen = {s: torch.zeros(c.NP, dtype=torch.bool, device="cuda") for s, c in cars.items()}
     half = 0
@@ -100,7 +104,7 @@ def main():
                     got[o, h] += buf.cpu().numpy() / a.spp
         plain = ~optical[c.patch_surface]
         reached = float((c.patch_area * (seen[s] & plain)).sum() / (c.patch_area * plain).sum())
-        print(f"patch size {s}: {c.NP} patches, reached {reached:.3f} of the diffuse area", flush=True)
+        print(f"arm {s}: {c.NP} patches, reached {reached:.3f} of the diffuse area", flush=True)
         for n, m in regions:
             ref = want[m].sum(0)
             print(f"  {n:12s} / paths {[(got[:, h][:, m].sum((0, 1)) / ref).round(3).tolist() for h in range(2)]}  part with x2 on diffuse "

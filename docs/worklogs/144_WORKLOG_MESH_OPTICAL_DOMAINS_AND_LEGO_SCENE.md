@@ -335,3 +335,110 @@ Then, at ordinary losses (56 to 122): 174 at step 2,933, 15 at 2,950, 11 at 2,95
 Two variants run next on the same records, seed and step count: `dev_a.json` (lr 3e-4, clip 1) and `dev_b.json` (lr
 1e-3, clip 1). WL114B had no death in 12 runs at lr 3e-4. Both are training settings; Eq. 20, its floor and the generator's
 structure stay as they are.
+
+### 3.10 Order 3 against the patch size, grid partition (development)
+
+`resolution_check.py`: order 3 of the image read from light-traced states (16 launches, two halves) over the path-traced
+order 3 (R / G / B, mean of the halves):
+
+| patch size | patches | all pixels | sand |
+| --- | --- | --- | --- |
+| 0.8 | 288 | 0.85 / 0.74 / 0.55 | 0.67 / 0.55 / 0.45 |
+| 0.4 | 914 | 0.87 / 0.78 / 0.60 | 0.66 / 0.55 / 0.48 |
+| 0.2 | 3,093 | 0.94 / 0.82 / 0.66 | 0.73 / 0.61 / 0.57 |
+| 0.15 | 4,806 | 0.90 / 0.88 / 0.70 | 0.68 / 0.63 / 0.59 |
+
+The states come nearer to the paths with smaller patches, slowly, and far from them on the sand. Hypothesis, not tested
+yet: a grid patch joins faces that are hidden between touching parts with faces that are seen, so the flux of the seen
+ones is spread over the area of both. `near_surface_check.py` tests it with one set of deposits read at patch sizes down
+to 0.025.
+
+### 3.11 End of the two training variants (development)
+
+Both ran 20,000 steps (6,270 s each, side by side on the 3090) without a collapse. Last validation:
+
+| variant | surface flux ratio | surface bin L2 | boundary flux ratio | boundary bin L2 | largest gradient norm after step 500 |
+| --- | --- | --- | --- | --- | --- |
+| a: lr 3e-4, clip 1 | 0.94 / 0.97 / 0.94 | 0.6910 | 1.01 / 1.01 / 0.98 | 0.3595 | 1.5 |
+| b: lr 1e-3, clip 1 | 0.97 / 1.00 / 1.01 | 0.6898 | 1.02 / 1.02 / 1.00 | 0.3433 | 1.6 |
+| noise of the records | — | 0.705 | — | 0.341 | — |
+
+One run per variant. Logged norms are every 100th step, so a single larger step could be missing. Variant b is used for the
+next training on this scene. No image was made from either generator.
+
+### 3.12 Order 3 against the patch size down to 0.025, grid partition (development)
+
+`near_surface_check.py`: the same second-order deposits (16 launches of 1 M packets, two halves) read with one number per
+patch, over the path-traced order 3 (576 spp), mean of the halves (R / G / B):
+
+| patch size | patches | all pixels | sand | black |
+| --- | --- | --- | --- | --- |
+| 0.2 | 3,093 | 0.91 / 0.78 / 0.43 | 0.55 / 0.44 / 0.30 | 0.54 / 0.49 / 0.50 |
+| 0.1 | 9,421 | 0.89 / 0.81 / 0.47 | 0.58 / 0.48 / 0.34 | 0.49 / 0.54 / 0.55 |
+| 0.05 | 32,643 | 0.93 / 0.91 / 0.74 | 0.77 / 0.78 / 0.73 | 0.58 / 0.65 / 0.71 |
+| 0.025 | 122,342 | 0.98 / 0.93 / 0.81 | 0.87 / 0.82 / 0.78 | 0.63 / 0.74 / 0.78 |
+
+The missing light comes back as the patches shrink, on the sand most of all, so the loss belongs to the patch and not to the
+light tracing or the camera. The check does not say why a patch loses it: a small patch no longer joins separate faces, and it
+also follows the true variation of the light over one face. Atlas arms that keep faces apart at an unchanged patch size
+separate the two (4.3). One number per patch ignores the in-patch lattice and the directions; for deposits on the medium
+and the glass it is an approximation.
+
+## 4. The merged package and the atlas partition
+
+Owner, 2026-12-24 evening: merge first, then continue on the atlas partition (WL141A; default of `Canonical_CoFLO` since
+4340cfac, owner decision of the same day).
+
+### 4.1 Merge
+
+Branch `mesh_optical_domains`: my work was committed (b565d7b7) and `Canonical_CoFLO` a28ed136 merged into it. The branch
+carries WL140 (a288a317, through ecro_lr3_adapter), which was not on `Canonical_CoFLO`. `Canonical_CoFLO` itself was not
+touched; the uncommitted work of the WL145 session is not in the merge.
+
+- Carrier files (`geometry/mesh.py`, `surfaces.py`, `atlas.py`, `lines.py`, `physical/mesh_scene.py`): the version of
+  `Canonical_CoFLO` as it is.
+- `transport/compose.py`, `scene_state.py`: both options, `layout=` (WL140) and `coupling=` (WL145); the two together are
+  refused. `transport/field.py`: WL140's lattice classes and host storage, with the node masses of weighted charts (WL141)
+  in `radiance`.
+- Playground: the version of ecro_lr3_adapter with the atlas default of 4340cfac.
+- `geometry/mesh_columns.py`: the column index now also covers atlas charts (`ColumnAtlas`). CPU check on a torus, a ball
+  and two Lego parts, 5,000 to 20,000 points each: every patch equal, points within 1.2e-13, v within 6e-16.
+- An atlas chart is not uniform in area along u. The draws of `medium_training.py` and of `ballistic_matrix` that are
+  meant uniform in area now go through `field.area_uniform`.
+- `experiments/coflo144`: a protocol names its partition (`"mesh"`); the development protocols so far say `grid`. Finished
+  carriers are stored (`lego_run.carrier`), since an atlas of these meshes takes minutes.
+- The scripts of WL140 and others that build a mesh scene without naming a partition get the atlas on this package. Their
+  frozen runs used their own snapshots and are not affected; a repeat of them has to name `grid`.
+
+Tests of the merged package. On vislab70 (`chain70f.sh`, folder `repo_atlas`), 21 files, 19 passed at once:
+
+- `transport_b2e`: `test_ray_interface_conserves_flux` failed (1.9e-2 against 1e-5), with the same number on the code
+  before the merge. Cause: the bound on the kept exit rays of 3.3; the test asked for exact flux from 65,536 rays thinned to
+  1,024. Measured: without thinning the kept rays agree within 7e-8; with thinning to 1,024 the mean over 64 seeds is 0.0 / 0.05
+  / 0.13 % (standard error 0.2 %) and single draws are off by up to 4 %. The test now runs at a bound that does not thin,
+  with its tolerance unchanged; 7 of 7 pass. I had not run this file when I added the bound.
+- `playground`: could not be imported, the folder is not in the server copy. Run locally: 17 of 17 pass.
+- `readout`: its four tests are plain functions that `unittest` does not collect (0 tests run). Called directly on the
+  CPU: 4 of 4 pass.
+
+### 4.2 What the atlas does to the Lego parts at patch size 0.2 (CPU count)
+
+| part | triangles | grid patches | atlas patches | of these packed | atlas, `min_fraction` 0.02 |
+| --- | --- | --- | --- | --- | --- |
+| black | 221,282 | 380 | 371 | 344 | 1,306 |
+| black_open | 49,776 | 72 | 72 | 72 | — |
+| brown | 19,802 | 90 | 104 | 90 | 243 |
+| light_brown | 11,052 | 90 | 86 | 83 | — |
+| glass_clear, glass_red | 18,512 | 30 | 30 | 30 | — |
+| gray | 367,180 | 375 | 360 | 356 | 1,138 |
+| gray_open | 388,824 | 306 | 295 | 289 | — |
+| yellow_solid | 151,972 | 340 | 333 | 294 | 450 |
+| sand | 147,690 | — | 473 | 270 | 948 |
+| yellow | — | — | still running | — | still running |
+
+A chart smaller than a quarter patch (`min_fraction` 0.25) is packed: the small charts of one grid cell and one normal
+class become one patch. The faces of these parts are nearly all smaller than that at 0.2, so the default atlas joins the
+same separate faces as the grid does, with about as many patches. Keeping them apart needs a smaller `min_fraction` or
+smaller patches, and both raise the count: 2.0 to 3.5 times on black, brown, gray and sand. The states are dense (4.2 MB
+per patch for the outgoing and incident state together) and took 18 GB at 3,093 patches; domain operators are not supported
+on the per-patch lattices or host storage of WL140.

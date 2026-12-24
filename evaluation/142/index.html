@@ -1,0 +1,141 @@
+<!doctype html><html><head><meta charset='utf-8'><title>WL142 relation validity under rigid edits</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1180px;margin:24px auto;color:#1a1a1a;font-size:14px;line-height:1.45}table{border-collapse:collapse;margin:10px 0;font-size:12.5px}td,th{border:1px solid #c9c9c9;padding:3px 7px;text-align:right}th{background:#efefef}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #ddd;margin:6px 0}h2{margin-top:34px;border-bottom:1px solid #bbb;padding-bottom:3px}figure{margin:14px 0}figcaption{font-size:12px;color:#444}@page{size:A4;margin:12mm}@page wide{size:A4 landscape;margin:10mm}@media print{body{max-width:none;margin:0;font-size:11px}table{font-size:8.5px}td,th{padding:2px 4px}tr{break-inside:avoid}h2{break-after:avoid;margin-top:18px}figure{break-before:page;break-after:page;break-inside:avoid;margin:0}figure.wide{page:wide}figure img{display:block;max-width:100%;max-height:8.9in;object-fit:contain;margin:0 auto 6px}figure.wide img{max-height:6.2in}}</style></head><body>
+<h1>WL142 (provisional number): relation validity under rigid edits, joint endpoint records</h1>
+<p>Reviewer package. The free-space coupling and the source projection are kept as records whose sender endpoint is fixed in the carrier's object-local addresses and whose receiver endpoint is found by tracing the current geometry. After a rigid edit the records that can have changed (sender on an edited surface, hit on an edited surface, or segment through the edited surface's box at the new pose) are traced again; the others are kept. Fixture: the WL141 room (closed diffuse room, area light, sphere and cube), physical Lambert response, depth 8. Arms: P = analytic sphere and box; C = the mesh carrier of the WL141 candidate. Criteria are those of section 4 of the worklog, declared before these runs. The canonical coupling is unchanged; nothing here is adopted.</p>
+<h2>Verdicts and criteria</h2>
+<table><tr><th>Verdict</th><th>Outcome of the declared mapping</th></tr>
+<tr><td>V1</td><td>SUPPORTED</td></tr>
+<tr><td>V2</td><td>SUPPORTED</td></tr>
+<tr><td>V3</td><td>SUPPORTED</td></tr>
+<tr><td>V4</td><td>MEASURED</td></tr></table>
+<table><tr><th>Criterion</th><th>arm P</th><th>arm C</th><th>all</th></tr>
+<tr><td>K0</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>K1</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>K2</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>K3</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>K4</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>focused tests</td><td></td><td></td><td>holds</td></tr></table>
+<h2>Record tables</h2>
+<table><tr><th>Arm</th><th>Patches</th><th>Source records</th><th>Coupling records</th><th>Coupling records per patch</th><th>Source table</th><th>Coupling table</th><th>Trace source at rest</th><th>Trace coupling at rest</th><th>Apply (all orders)</th></tr>
+<tr><td>P</td><td>288</td><td>33,554,432</td><td>18,874,368</td><td>65,536</td><td>1312 MiB</td><td>522 MiB</td><td>0.6 s</td><td>0.5 s</td><td>3.5 s</td></tr>
+<tr><td>C</td><td>312</td><td>33,554,432</td><td>20,447,232</td><td>65,536</td><td>1312 MiB</td><td>566 MiB</td><td>3.5 s</td><td>7.3 s</td><td>3.8 s</td></tr></table>
+<h2>K0 to K3: selective update against the full rebuild</h2>
+<table><tr><th>Arm</th><th>Edit</th><th>Record seed</th><th>Source kept</th><th>Kept source records that differ from the full rebuild</th><th>Coupling kept</th><th>Kept coupling records that differ</th><th>Coupling records identical / same point / different</th><th>Largest relative L2 of a state (selective - full)</th><th>K1</th><th>K2</th><th>K3 (return to rest)</th></tr>
+<tr><td>P</td><td>nudge</td><td>142001</td><td>87.3&nbsp;%</td><td>0</td><td>66.2&nbsp;%</td><td>0</td><td>18,874,368 / 0 / 0</td><td>6.7e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>P</td><td>nudge</td><td>142002</td><td>87.3&nbsp;%</td><td>0</td><td>66.2&nbsp;%</td><td>0</td><td>18,874,368 / 0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>P</td><td>sphere_far</td><td>142001</td><td>79.1&nbsp;%</td><td>0</td><td>64.7&nbsp;%</td><td>0</td><td>18,874,368 / 0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>P</td><td>sphere_far</td><td>142002</td><td>79.1&nbsp;%</td><td>0</td><td>64.7&nbsp;%</td><td>0</td><td>18,874,368 / 0 / 0</td><td>6.9e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>P</td><td>cube_turn</td><td>142001</td><td>92.8&nbsp;%</td><td>0</td><td>84.5&nbsp;%</td><td>0</td><td>18,874,368 / 0 / 0</td><td>6.7e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>P</td><td>cube_turn</td><td>142002</td><td>92.8&nbsp;%</td><td>0</td><td>84.5&nbsp;%</td><td>0</td><td>18,874,368 / 0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>P</td><td>both</td><td>142001</td><td>66.8&nbsp;%</td><td>0</td><td>48.8&nbsp;%</td><td>0</td><td>18,874,368 / 0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>P</td><td>both</td><td>142002</td><td>66.8&nbsp;%</td><td>0</td><td>48.8&nbsp;%</td><td>0</td><td>18,874,368 / 0 / 0</td><td>6.9e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>nudge</td><td>142001</td><td>87.3&nbsp;%</td><td>0</td><td>61.1&nbsp;%</td><td>0</td><td>20,447,232 / 0 / 0</td><td>6.9e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>nudge</td><td>142002</td><td>87.3&nbsp;%</td><td>0</td><td>61.1&nbsp;%</td><td>0</td><td>20,447,232 / 0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>sphere_far</td><td>142001</td><td>79.1&nbsp;%</td><td>0</td><td>59.7&nbsp;%</td><td>0</td><td>20,447,232 / 0 / 0</td><td>7.0e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>sphere_far</td><td>142002</td><td>79.1&nbsp;%</td><td>0</td><td>59.7&nbsp;%</td><td>0</td><td>20,447,232 / 0 / 0</td><td>6.7e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>142001</td><td>92.8&nbsp;%</td><td>0</td><td>85.3&nbsp;%</td><td>0</td><td>20,447,232 / 0 / 0</td><td>6.7e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>142002</td><td>92.8&nbsp;%</td><td>0</td><td>85.3&nbsp;%</td><td>0</td><td>20,447,232 / 0 / 0</td><td>6.9e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>both</td><td>142001</td><td>66.8&nbsp;%</td><td>0</td><td>45.0&nbsp;%</td><td>0</td><td>20,447,232 / 0 / 0</td><td>6.9e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>both</td><td>142002</td><td>66.8&nbsp;%</td><td>0</td><td>45.0&nbsp;%</td><td>0</td><td>20,447,232 / 0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td><td>holds</td></tr></table>
+<p>K1: no record differs between the selectively updated tables and the full rebuild at the edited state (same receiver surface point within 1e-4), also after three consecutive edits. K2: every state (s, b1, b2, R) of the selective update equals the full rebuild within a relative L2 of 1e-6. K3: undoing the edit by another selective update gives the rest tables. K0: an edit that changes no pose traces nothing.</p>
+<figure class='tall'><img src='01_edits_P.png'><figcaption>01_edits_P.png. Rows 1 and 2 are built from different record tables (full rebuild, selective update) and must agree; row 3 is their difference on the common error scale.</figcaption></figure>
+<figure class='tall'><img src='02_edits_C.png'><figcaption>02_edits_C.png. Rows 1 and 2 are built from different record tables (full rebuild, selective update) and must agree; row 3 is their difference on the common error scale.</figcaption></figure>
+<h2>What is invalidated, and why</h2>
+<table><tr><th>Arm</th><th>Edit</th><th>Table</th><th>A sender edited</th><th>B hit on an edited surface</th><th>C segment through the edited box</th><th>Traced again</th><th>Receiver endpoint changed</th><th>Traced again, unchanged</th><th>Validity test s</th><th>Tracing s</th><th>Full rebuild s</th></tr>
+<tr><td>P</td><td>nudge</td><td>source</td><td>0.0&nbsp;%</td><td>6.5&nbsp;%</td><td>6.1&nbsp;%</td><td>12.7&nbsp;%</td><td>7.6&nbsp;%</td><td>5.1&nbsp;%</td><td>0.08</td><td>0.12</td><td>0.56</td></tr>
+<tr><td>P</td><td>nudge</td><td>coupling</td><td>25.0&nbsp;%</td><td>4.6&nbsp;%</td><td>4.3&nbsp;%</td><td>33.8&nbsp;%</td><td>29.9&nbsp;%</td><td>3.9&nbsp;%</td><td>0.14</td><td>0.19</td><td>0.50</td></tr>
+<tr><td>P</td><td>sphere_far</td><td>source</td><td>0.0&nbsp;%</td><td>6.5&nbsp;%</td><td>14.4&nbsp;%</td><td>20.9&nbsp;%</td><td>13.0&nbsp;%</td><td>7.9&nbsp;%</td><td>0.08</td><td>0.18</td><td>0.56</td></tr>
+<tr><td>P</td><td>sphere_far</td><td>coupling</td><td>25.0&nbsp;%</td><td>4.6&nbsp;%</td><td>5.8&nbsp;%</td><td>35.3&nbsp;%</td><td>32.2&nbsp;%</td><td>3.2&nbsp;%</td><td>0.14</td><td>0.19</td><td>0.50</td></tr>
+<tr><td>P</td><td>cube_turn</td><td>source</td><td>0.0&nbsp;%</td><td>4.3&nbsp;%</td><td>2.9&nbsp;%</td><td>7.2&nbsp;%</td><td>5.0&nbsp;%</td><td>2.2&nbsp;%</td><td>0.08</td><td>0.13</td><td>0.58</td></tr>
+<tr><td>P</td><td>cube_turn</td><td>coupling</td><td>8.3&nbsp;%</td><td>4.8&nbsp;%</td><td>2.4&nbsp;%</td><td>15.5&nbsp;%</td><td>13.6&nbsp;%</td><td>1.9&nbsp;%</td><td>0.17</td><td>0.10</td><td>0.51</td></tr>
+<tr><td>P</td><td>both</td><td>source</td><td>0.0&nbsp;%</td><td>10.9&nbsp;%</td><td>22.3&nbsp;%</td><td>33.2&nbsp;%</td><td>20.9&nbsp;%</td><td>12.2&nbsp;%</td><td>0.11</td><td>0.27</td><td>0.57</td></tr>
+<tr><td>P</td><td>both</td><td>coupling</td><td>33.3&nbsp;%</td><td>8.3&nbsp;%</td><td>9.6&nbsp;%</td><td>51.2&nbsp;%</td><td>46.0&nbsp;%</td><td>5.3&nbsp;%</td><td>0.13</td><td>0.28</td><td>0.50</td></tr>
+<tr><td>C</td><td>nudge</td><td>source</td><td>0.0&nbsp;%</td><td>6.5&nbsp;%</td><td>6.1&nbsp;%</td><td>12.7&nbsp;%</td><td>7.6&nbsp;%</td><td>5.1&nbsp;%</td><td>0.08</td><td>3.19</td><td>3.63</td></tr>
+<tr><td>C</td><td>nudge</td><td>coupling</td><td>30.8&nbsp;%</td><td>4.2&nbsp;%</td><td>3.9&nbsp;%</td><td>38.9&nbsp;%</td><td>35.3&nbsp;%</td><td>3.6&nbsp;%</td><td>0.20</td><td>6.87</td><td>7.32</td></tr>
+<tr><td>C</td><td>sphere_far</td><td>source</td><td>0.0&nbsp;%</td><td>6.5&nbsp;%</td><td>14.4&nbsp;%</td><td>20.9&nbsp;%</td><td>13.0&nbsp;%</td><td>7.9&nbsp;%</td><td>0.09</td><td>4.64</td><td>5.02</td></tr>
+<tr><td>C</td><td>sphere_far</td><td>coupling</td><td>30.8&nbsp;%</td><td>4.2&nbsp;%</td><td>5.3&nbsp;%</td><td>40.3&nbsp;%</td><td>37.4&nbsp;%</td><td>2.9&nbsp;%</td><td>0.20</td><td>6.88</td><td>7.34</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>source</td><td>0.0&nbsp;%</td><td>4.3&nbsp;%</td><td>2.9&nbsp;%</td><td>7.2&nbsp;%</td><td>5.0&nbsp;%</td><td>2.2&nbsp;%</td><td>0.09</td><td>0.14</td><td>3.54</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>coupling</td><td>7.7&nbsp;%</td><td>4.7&nbsp;%</td><td>2.4&nbsp;%</td><td>14.7&nbsp;%</td><td>12.9&nbsp;%</td><td>1.9&nbsp;%</td><td>5.50</td><td>0.51</td><td>7.31</td></tr>
+<tr><td>C</td><td>both</td><td>source</td><td>0.0&nbsp;%</td><td>10.9&nbsp;%</td><td>22.3&nbsp;%</td><td>33.2&nbsp;%</td><td>20.9&nbsp;%</td><td>12.2&nbsp;%</td><td>0.12</td><td>4.71</td><td>5.03</td></tr>
+<tr><td>C</td><td>both</td><td>coupling</td><td>38.5&nbsp;%</td><td>7.7&nbsp;%</td><td>8.9&nbsp;%</td><td>55.0&nbsp;%</td><td>50.1&nbsp;%</td><td>4.9&nbsp;%</td><td>0.13</td><td>7.03</td><td>7.33</td></tr></table>
+<figure class='wide'><img src='03_records_P.png'><figcaption>03_records_P.png. Top: the validity rule's selection. Bottom: the records that actually changed. Their difference is the rule's conservatism.</figcaption></figure>
+<figure class='wide'><img src='04_records_C.png'><figcaption>04_records_C.png. Top: the validity rule's selection. Bottom: the records that actually changed. Their difference is the rule's conservatism.</figcaption></figure>
+<figure class='wide'><img src='05_record_shares.png'><figcaption>05_record_shares.png. Shares of all records. Grey: kept without tracing. Orange: traced again by the rule but found unchanged (the rule's conservatism). Red: traced again and changed.</figcaption></figure>
+<figure class='wide'><img src='06_seconds.png'><figcaption>06_seconds.png. Tracing and addressing only. The states are rebuilt from the tables in both cases, without tracing.</figcaption></figure>
+<h2>How much the transport values change</h2>
+<table><tr><th>Arm</th><th>Edit</th><th>s: stationary patches changed by more than 1 %</th><th>b1</th><th>b2 (records)</th><th>b2 (canonical, same seed)</th><th>R (records)</th><th>b2 total change (records)</th><th>b2 total change (canonical)</th><th>R total change (records)</th></tr>
+<tr><td>P</td><td>nudge</td><td>7.4&nbsp;%</td><td>7.4&nbsp;%</td><td>65.7&nbsp;%</td><td>70.4&nbsp;%</td><td>54.2&nbsp;%</td><td>2.40&nbsp;%</td><td>2.28&nbsp;%</td><td>1.61&nbsp;%</td></tr>
+<tr><td>P</td><td>sphere_far</td><td>12.5&nbsp;%</td><td>12.5&nbsp;%</td><td>92.1&nbsp;%</td><td>93.1&nbsp;%</td><td>93.1&nbsp;%</td><td>14.42&nbsp;%</td><td>14.39&nbsp;%</td><td>7.53&nbsp;%</td></tr>
+<tr><td>P</td><td>cube_turn</td><td>5.3&nbsp;%</td><td>4.9&nbsp;%</td><td>47.0&nbsp;%</td><td>56.1&nbsp;%</td><td>23.5&nbsp;%</td><td>2.22&nbsp;%</td><td>2.33&nbsp;%</td><td>1.61&nbsp;%</td></tr>
+<tr><td>P</td><td>both</td><td>22.4&nbsp;%</td><td>22.4&nbsp;%</td><td>100.0&nbsp;%</td><td>100.0&nbsp;%</td><td>100.0&nbsp;%</td><td>18.94&nbsp;%</td><td>18.82&nbsp;%</td><td>11.58&nbsp;%</td></tr>
+<tr><td>C</td><td>nudge</td><td>7.4&nbsp;%</td><td>7.4&nbsp;%</td><td>69.0&nbsp;%</td><td>73.1&nbsp;%</td><td>56.9&nbsp;%</td><td>2.45&nbsp;%</td><td>2.29&nbsp;%</td><td>1.64&nbsp;%</td></tr>
+<tr><td>C</td><td>sphere_far</td><td>12.5&nbsp;%</td><td>12.5&nbsp;%</td><td>92.6&nbsp;%</td><td>93.1&nbsp;%</td><td>93.5&nbsp;%</td><td>14.46&nbsp;%</td><td>14.41&nbsp;%</td><td>7.56&nbsp;%</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>4.9&nbsp;%</td><td>4.5&nbsp;%</td><td>43.8&nbsp;%</td><td>52.1&nbsp;%</td><td>27.8&nbsp;%</td><td>2.21&nbsp;%</td><td>2.33&nbsp;%</td><td>1.61&nbsp;%</td></tr>
+<tr><td>C</td><td>both</td><td>22.9&nbsp;%</td><td>22.4&nbsp;%</td><td>100.0&nbsp;%</td><td>100.0&nbsp;%</td><td>100.0&nbsp;%</td><td>18.98&nbsp;%</td><td>18.85&nbsp;%</td><td>11.61&nbsp;%</td></tr></table>
+<table><tr><th>Arm</th><th>Canonical b2, two seeds at rest: total difference</th><th>patches above 1 %</th><th>Records b2, two record seeds at rest: total difference</th><th>patches above 1 %</th></tr>
+<tr><td>P</td><td>0.78&nbsp;%</td><td>33.3&nbsp;%</td><td>3.22&nbsp;%</td><td>96.9&nbsp;%</td></tr>
+<tr><td>C</td><td>0.80&nbsp;%</td><td>37.2&nbsp;%</td><td>3.26&nbsp;%</td><td>90.1&nbsp;%</td></tr></table>
+<p>Change of a patch: L1 difference of its state between rest and the edited state / mean patch L1 at rest. Stationary patches are the patches of the surfaces that were not edited. The second table is the difference of two builds of the same geometry with different seeds, that is, the sampling noise of each estimator on this measure.</p>
+<figure class='tall'><img src='07_value_change_P.png'><figcaption>07_value_change_P.png. Rows 2 and 3 compare the records with the canonical state-sampled coupling on the same quantity.</figcaption></figure>
+<figure class='tall'><img src='08_value_change_C.png'><figcaption>08_value_change_C.png. Rows 2 and 3 compare the records with the canonical state-sampled coupling on the same quantity.</figcaption></figure>
+<h2>K4: the records against the canonical coupling and the path-traced reference</h2>
+<p>The canonical control of K4 is the canonical explicit-order state built on this batch's fixture, that is, with the same compiled response as the record states. The stored canonical units of WL141 carry another instance of the compiled response (it was compiled from unseeded draws); the same comparison against them and the difference of the two canonical sets are reported below the criterion.</p>
+<h3>K4 (criterion): records against the canonical control with the same response</h3>
+<table><tr><th>Arm</th><th>Pose</th><th>Region</th><th>Records: RMSE of the H band against the reference</th><th>Canonical control (same response)</th><th>Seed floor of the first</th><th>Bound 1.10 x baseline + floor</th><th></th></tr>
+<tr><td>P</td><td>rest</td><td>sphere</td><td>1.49&nbsp;%</td><td>1.51&nbsp;%</td><td>0.09&nbsp;%</td><td>1.75&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>cube</td><td>1.76&nbsp;%</td><td>1.81&nbsp;%</td><td>0.08&nbsp;%</td><td>2.07&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>rest</td><td>1.49&nbsp;%</td><td>1.49&nbsp;%</td><td>0.10&nbsp;%</td><td>1.74&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>flux of the orders, records / baseline - 1</td><td>+0.01 +0.01 +0.01 +0.00 +0.01 +0.01&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>sphere</td><td>1.09&nbsp;%</td><td>1.08&nbsp;%</td><td>0.04&nbsp;%</td><td>1.23&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>cube</td><td>1.15&nbsp;%</td><td>1.19&nbsp;%</td><td>0.08&nbsp;%</td><td>1.39&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>rest</td><td>1.13&nbsp;%</td><td>1.15&nbsp;%</td><td>0.11&nbsp;%</td><td>1.38&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>flux of the orders, records / baseline - 1</td><td>+0.01 +0.01 +0.01 +0.00 +0.00 +0.00&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>sphere</td><td>1.52&nbsp;%</td><td>1.55&nbsp;%</td><td>0.09&nbsp;%</td><td>1.80&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>cube</td><td>1.78&nbsp;%</td><td>1.82&nbsp;%</td><td>0.08&nbsp;%</td><td>2.08&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>rest</td><td>1.41&nbsp;%</td><td>1.41&nbsp;%</td><td>0.11&nbsp;%</td><td>1.66&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>flux of the orders, records / baseline - 1</td><td>+0.01 +0.01 +0.01 +0.01 +0.01 +0.01&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>sphere</td><td>1.07&nbsp;%</td><td>1.07&nbsp;%</td><td>0.05&nbsp;%</td><td>1.23&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>cube</td><td>1.16&nbsp;%</td><td>1.22&nbsp;%</td><td>0.08&nbsp;%</td><td>1.42&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>rest</td><td>1.23&nbsp;%</td><td>1.24&nbsp;%</td><td>0.13&nbsp;%</td><td>1.50&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>flux of the orders, records / baseline - 1</td><td>+0.01 +0.01 +0.01 +0.01 +0.01 +0.01&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr></table>
+<h3>Reported: records against the stored canonical units of WL141</h3>
+<table><tr><th>Arm</th><th>Pose</th><th>Region</th><th>Records: RMSE of the H band against the reference</th><th>Canonical, stored WL141 units</th><th>Seed floor of the first</th><th>Bound 1.10 x baseline + floor</th><th></th></tr>
+<tr><td>P</td><td>rest</td><td>sphere</td><td>1.49&nbsp;%</td><td>1.39&nbsp;%</td><td>0.09&nbsp;%</td><td>1.61&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>cube</td><td>1.76&nbsp;%</td><td>1.89&nbsp;%</td><td>0.08&nbsp;%</td><td>2.15&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>rest</td><td>1.49&nbsp;%</td><td>1.44&nbsp;%</td><td>0.10&nbsp;%</td><td>1.68&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>flux of the orders, records / baseline - 1</td><td>+0.03 +0.02 +0.02 +0.01 +0.01 +0.00&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>sphere</td><td>1.09&nbsp;%</td><td>1.05&nbsp;%</td><td>0.04&nbsp;%</td><td>1.20&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>cube</td><td>1.15&nbsp;%</td><td>1.31&nbsp;%</td><td>0.08&nbsp;%</td><td>1.52&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>rest</td><td>1.13&nbsp;%</td><td>1.15&nbsp;%</td><td>0.11&nbsp;%</td><td>1.38&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>flux of the orders, records / baseline - 1</td><td>+0.03 +0.02 +0.03 +0.04 +0.05 +0.06&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>sphere</td><td>1.52&nbsp;%</td><td>1.36&nbsp;%</td><td>0.09&nbsp;%</td><td>1.58&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>cube</td><td>1.78&nbsp;%</td><td>1.88&nbsp;%</td><td>0.08&nbsp;%</td><td>2.14&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>rest</td><td>1.41&nbsp;%</td><td>1.38&nbsp;%</td><td>0.11&nbsp;%</td><td>1.63&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>flux of the orders, records / baseline - 1</td><td>+0.01 -0.00 +0.01 +0.01 +0.01 +0.01&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>sphere</td><td>1.07&nbsp;%</td><td>0.89&nbsp;%</td><td>0.05&nbsp;%</td><td>1.02&nbsp;%</td><td><b>fails</b></td></tr>
+<tr><td>C</td><td>edit</td><td>cube</td><td>1.16&nbsp;%</td><td>1.16&nbsp;%</td><td>0.08&nbsp;%</td><td>1.37&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>rest</td><td>1.23&nbsp;%</td><td>1.15&nbsp;%</td><td>0.13&nbsp;%</td><td>1.40&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>flux of the orders, records / baseline - 1</td><td>-0.01 -0.02 -0.02 -0.02 -0.02 -0.02&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr></table>
+<h3>Reported: the canonical control against the stored canonical units of WL141 (response instance)</h3>
+<table><tr><th>Arm</th><th>Pose</th><th>Region</th><th>Canonical control (same response): RMSE of the H band against the reference</th><th>Canonical, stored WL141 units</th><th>Seed floor of the first</th><th>Bound 1.10 x baseline + floor</th><th></th></tr>
+<tr><td>P</td><td>rest</td><td>sphere</td><td>1.51&nbsp;%</td><td>1.39&nbsp;%</td><td>0.01&nbsp;%</td><td>1.54&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>cube</td><td>1.81&nbsp;%</td><td>1.89&nbsp;%</td><td>0.01&nbsp;%</td><td>2.09&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>rest</td><td>1.49&nbsp;%</td><td>1.44&nbsp;%</td><td>0.03&nbsp;%</td><td>1.61&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>rest</td><td>flux of the orders, control / baseline - 1</td><td>+0.03 +0.01 +0.01 +0.01 +0.00 -0.00&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>sphere</td><td>1.08&nbsp;%</td><td>1.05&nbsp;%</td><td>0.02&nbsp;%</td><td>1.18&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>cube</td><td>1.19&nbsp;%</td><td>1.31&nbsp;%</td><td>0.02&nbsp;%</td><td>1.46&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>rest</td><td>1.15&nbsp;%</td><td>1.15&nbsp;%</td><td>0.03&nbsp;%</td><td>1.29&nbsp;%</td><td>holds</td></tr>
+<tr><td>P</td><td>edit</td><td>flux of the orders, control / baseline - 1</td><td>+0.02 +0.01 +0.03 +0.03 +0.05 +0.05&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>sphere</td><td>1.55&nbsp;%</td><td>1.36&nbsp;%</td><td>0.01&nbsp;%</td><td>1.51&nbsp;%</td><td><b>fails</b></td></tr>
+<tr><td>C</td><td>rest</td><td>cube</td><td>1.82&nbsp;%</td><td>1.88&nbsp;%</td><td>0.01&nbsp;%</td><td>2.08&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>rest</td><td>1.41&nbsp;%</td><td>1.38&nbsp;%</td><td>0.03&nbsp;%</td><td>1.55&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>flux of the orders, control / baseline - 1</td><td>+0.00 -0.01 -0.00 +0.00 +0.00 -0.00&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>sphere</td><td>1.07&nbsp;%</td><td>0.89&nbsp;%</td><td>0.03&nbsp;%</td><td>1.00&nbsp;%</td><td><b>fails</b></td></tr>
+<tr><td>C</td><td>edit</td><td>cube</td><td>1.22&nbsp;%</td><td>1.16&nbsp;%</td><td>0.02&nbsp;%</td><td>1.30&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>rest</td><td>1.24&nbsp;%</td><td>1.15&nbsp;%</td><td>0.03&nbsp;%</td><td>1.30&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>flux of the orders, control / baseline - 1</td><td>-0.02 -0.03 -0.03 -0.03 -0.04 -0.04&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr></table>
+<figure class='tall'><img src='09_transport_P_rest.png'><figcaption>09_transport_P_rest.png. Reference: Mitsuba path integrator, 4096 spp, mean of two seeds.</figcaption></figure>
+<figure class='tall'><img src='10_transport_P_edit.png'><figcaption>10_transport_P_edit.png. Reference: Mitsuba path integrator, 4096 spp, mean of two seeds.</figcaption></figure>
+<figure class='tall'><img src='11_transport_C_rest.png'><figcaption>11_transport_C_rest.png. Reference: Mitsuba path integrator, 4096 spp, mean of two seeds.</figcaption></figure>
+<figure class='tall'><img src='12_transport_C_edit.png'><figcaption>12_transport_C_edit.png. Reference: Mitsuba path integrator, 4096 spp, mean of two seeds.</figcaption></figure>
+</body></html>

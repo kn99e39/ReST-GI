@@ -4,6 +4,9 @@
  "medium_scale": 0.05,
  "resolution": 256,
  "patch_size": 0.4,
+ "mesh": {
+  "partition": "grid"
+ },
  "depth": 16,
  "seed": 144000,
  "launches": 2,

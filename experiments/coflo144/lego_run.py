@@ -13,6 +13,7 @@ composition. The diffuse operator is the same in both.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -30,6 +31,37 @@ DT = torch.float64
 UNIT = .5                                                    # descriptor of the compiled diffuse response
 
 
+def mesh_options(P):
+    """SurfaceSpec fields of the protocol's "mesh" block: partition ("atlas" when absent) and the atlas rules."""
+    from coflo.geometry.atlas import AtlasOptions
+    m = dict(P.get("mesh") or {})
+    if m.get("atlas"):
+        m["atlas"] = AtlasOptions(**m["atlas"])
+    return m
+
+
+def carrier(specs):
+    """The accelerated carrier of the specs. An atlas takes minutes to build on these meshes, so a finished carrier is
+    kept under DATA/results/coflo144/carriers, named by everything it is built from: the geometry code and the specs."""
+    from coflo.geometry import atlas, lines, mesh, mesh_columns, surfaces
+    h = hashlib.sha256()
+    for module in (atlas, lines, mesh, mesh_columns, surfaces):
+        h.update(Path(module.__file__).read_bytes())
+    for s in specs:
+        h.update(repr((s.shape_id, s.kind, s.to_world, s.patch_size, s.two_sided, s.chart, s.frame, s.sweep, s.partition, s.atlas)).encode())
+        for x in (s.mesh.vertices, s.mesh.faces, s.mesh.normals, s.mesh.uv) if s.kind == "mesh" else ():
+            h.update(b"-" if x is None else np.ascontiguousarray(x).tobytes())
+    path = DATA / "results/coflo144/carriers" / f"{h.hexdigest()[:24]}.pt"
+    if path.exists():
+        return torch.load(path, map_location="cuda", weights_only=False)
+    car = mesh_columns.accelerate(surfaces.SurfaceCarrier(specs, device="cuda"))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(f".{os.getpid()}.tmp")
+    torch.save(car, part)
+    part.replace(path)
+    return car
+
+
 class Lego:
     """Scene, adapter, carrier, groups and learned parts of one protocol."""
 
@@ -38,13 +70,12 @@ class Lego:
         if mi.variant() != "cuda_ad_rgb":
             mi.set_variant("cuda_ad_rgb")
         import lego_scene
-        from coflo.geometry.mesh_columns import accelerate
-        from coflo.geometry.surfaces import SurfaceCarrier
         from coflo.physical.optical_scene import OpticalSceneAdapter
         self.P = P
         self.scene, media, glass = lego_scene.build(mi, P["medium_scale"], P["resolution"])
-        self.adapter = OpticalSceneAdapter(self.scene, P["patch_size"], media=media, dielectrics=glass, sizes=P.get("sizes"))
-        self.car = accelerate(SurfaceCarrier(self.adapter.specs, device="cuda"))
+        self.adapter = OpticalSceneAdapter(self.scene, P["patch_size"], media=media, dielectrics=glass, sizes=P.get("sizes"),
+                                           mesh=mesh_options(P))
+        self.car = carrier(self.adapter.specs)
         self.optical = {self.adapter.medium["shape_id"], *(d["shape_id"] for d in self.adapter.dielectrics)}
         shapes = {s.id(): s for s in self.scene.shapes()}
         colour = []

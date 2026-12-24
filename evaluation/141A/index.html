@@ -1,0 +1,173 @@
+<!doctype html><html><head><meta charset='utf-8'><title>WL141A UV-informed surface partitioning</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1180px;margin:24px auto;color:#1a1a1a;font-size:14px;line-height:1.45}table{border-collapse:collapse;margin:10px 0;font-size:12.5px}td,th{border:1px solid #c9c9c9;padding:3px 7px;text-align:right}th{background:#efefef}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #ddd;margin:6px 0}h2{margin-top:34px;border-bottom:1px solid #bbb;padding-bottom:3px}figure{margin:14px 0}figcaption{font-size:12px;color:#444}@page{size:A4;margin:12mm}@page wide{size:A4 landscape;margin:10mm}@media print{body{max-width:none;margin:0;font-size:11px}table{font-size:8.5px}td,th{padding:2px 4px}tr{break-inside:avoid}h2{break-after:avoid;margin-top:18px}figure{break-before:page;break-after:page;break-inside:avoid;margin:0}figure.wide{page:wide}figure img{display:block;max-width:100%;max-height:8.9in;object-fit:contain;margin:0 auto 6px}figure.wide img{max-height:6.2in}}</style></head><body>
+<h1>WL141A: UV-informed surface partitioning for the persistent local-space carrier</h1>
+<p>Reviewer package. Arms: M0 = mesh carrier as imported; C = WL141 candidate (grid partition), the historical control; U = atlas partition with the asset UV; G = atlas with the UV ignored; Um = atlas at the patch size whose patch count is closest to that of C; Cm = WL141 candidate at the patch size whose patch count is closest to that of U. C, U, G, Um and Cm are read with the same readout R. Lattice, fields, transport and seeds are the same in every arm. Criteria are those of section 5 of the worklog, declared before these runs. Nothing here adopts the candidate.</p>
+<h2>Verdicts and criteria</h2>
+<table><tr><th>Verdict</th><th>Outcome of the declared mapping</th></tr>
+<tr><td>V1</td><td>SUPPORTED</td></tr>
+<tr><td>V2</td><td>NOT SUPPORTED</td></tr>
+<tr><td>V3</td><td>SUPPORTED</td></tr>
+<tr><td>V4</td><td>SUPPORTED</td></tr>
+<tr><td>V5</td><td>SUPPORTED</td></tr>
+<tr><td>V6</td><td>SUPPORTED</td></tr></table>
+<table><tr><th>Criterion</th><th>Holds</th></tr>
+<tr><td>A1</td><td>holds</td></tr>
+<tr><td>C1</td><td>holds</td></tr>
+<tr><td>C2</td><td>holds</td></tr>
+<tr><td>C3</td><td>holds</td></tr>
+<tr><td>C4</td><td>holds</td></tr>
+<tr><td>C5</td><td>holds</td></tr>
+<tr><td>C6</td><td>holds</td></tr>
+<tr><td>C7</td><td>holds</td></tr>
+<tr><td>S1</td><td>holds</td></tr>
+<tr><td>O1</td><td>holds</td></tr>
+<tr><td>Q_all</td><td><b>fails</b></td></tr>
+<tr><td>Q_lr3</td><td><b>fails</b></td></tr>
+<tr><td>W_all</td><td>holds</td></tr>
+<tr><td>W_lr3</td><td>holds</td></tr>
+<tr><td>R1</td><td>holds</td></tr>
+<tr><td>R5</td><td>holds</td></tr>
+<tr><td>matched</td><td>holds</td></tr>
+<tr><td>T1</td><td>holds</td></tr>
+<tr><td>T2</td><td>holds</td></tr>
+<tr><td>E6</td><td>holds</td></tr></table>
+<h2>E0 Asset UV audit</h2>
+<table><tr><th>Scene</th><th>Meshes</th><th>With UV</th><th>Triangles</th><th>Area</th><th>Degenerate UV</th><th>Mirrored islands</th><th>Seam length on smooth surface</th><th>Kept as chart</th></tr>
+<tr><td>lr3</td><td>24</td><td>24</td><td>491296</td><td>176.4</td><td>74.6&nbsp;%</td><td>24.7&nbsp;%</td><td>99.9&nbsp;%</td><td>24.7&nbsp;%</td></tr>
+<tr><td>bmw27</td><td>141</td><td>0</td><td>682550</td><td>488.4</td><td>0.0&nbsp;%</td><td>0.0&nbsp;%</td><td>0.0&nbsp;%</td><td>0.0&nbsp;%</td></tr>
+<tr><td>spaceship</td><td>86</td><td>86</td><td>455924</td><td>7452.5</td><td>100.0&nbsp;%</td><td>0.0&nbsp;%</td><td>0.0&nbsp;%</td><td>0.0&nbsp;%</td></tr></table>
+<figure class='wide'><img src='01_uv_audit.png'><figcaption>01_uv_audit.png. Shares of surface area. Kept: the UV island is used as a transport chart. Every other colour is a reason the UV is left out.</figcaption></figure>
+<figure class='wide'><img src='02_uv_and_transport_charts_cushion.png'><figcaption>02_uv_and_transport_charts_cushion.png. Left: the UV layout of the asset. Middle and right: the parameter planes of the transport charts, laid side by side.</figcaption></figure>
+<figure class='wide'><img src='03_uv_and_transport_charts_sofa.png'><figcaption>03_uv_and_transport_charts_sofa.png. Left: the UV layout of the asset. Middle and right: the parameter planes of the transport charts, laid side by side.</figcaption></figure>
+<h2>E1 Synthetic controls (arm U; C beside it at the same patch size)</h2>
+<table><tr><th>Control</th><th>Declared regime</th><th>Found</th><th>A1</th><th>C1</th><th>C2</th><th>C3</th><th>C4</th><th>C5</th><th>C6</th><th>C7</th><th>Patches U / C</th><th>Edge step U / C</th><th>Interior RMS U / C</th></tr>
+<tr><td>U1 flat sheet, authored unwrap</td><td>uv</td><td>uv</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>16 / 16</td><td>0.004&nbsp;% / 0.004&nbsp;%</td><td>0.093&nbsp;% / 0.093&nbsp;%</td></tr>
+<tr><td>U2 smooth open surface, authored unwrap</td><td>uv</td><td>uv</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>49 / 50</td><td>0.008&nbsp;% / 0.062&nbsp;%</td><td>0.085&nbsp;% / 0.090&nbsp;%</td></tr>
+<tr><td>U3 tiled unwrap, unequal axes</td><td>uv</td><td>uv</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>49 / 50</td><td>0.008&nbsp;% / 0.062&nbsp;%</td><td>0.084&nbsp;% / 0.090&nbsp;%</td></tr>
+<tr><td>U4 torus, periodic unwrap</td><td>uv</td><td>uv</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>112 / 184</td><td>0.072&nbsp;% / 0.649&nbsp;%</td><td>0.210&nbsp;% / 0.291&nbsp;%</td></tr>
+<tr><td>U5 sphere, latitude-longitude unwrap</td><td>uv_part</td><td>uv_part</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>64 / 96</td><td>0.323&nbsp;% / 1.123&nbsp;%</td><td>0.297&nbsp;% / 0.419&nbsp;%</td></tr>
+<tr><td>U6 unwrap with a squeezed quarter</td><td>uv_part</td><td>uv_part</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>49 / 50</td><td>0.012&nbsp;% / 0.062&nbsp;%</td><td>0.096&nbsp;% / 0.090&nbsp;%</td></tr>
+<tr><td>U7 two islands stacked, one mirrored</td><td>uv</td><td>uv</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>16 / 16</td><td>0.027&nbsp;% / 0.004&nbsp;%</td><td>0.094&nbsp;% / 0.093&nbsp;%</td></tr>
+<tr><td>U8 island over itself (spiral)</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>8 / 8</td><td>0.003&nbsp;% / 0.002&nbsp;%</td><td>0.077&nbsp;% / 0.077&nbsp;%</td></tr>
+<tr><td>U9 constant UV</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>36 / 50</td><td>0.003&nbsp;% / 0.062&nbsp;%</td><td>0.084&nbsp;% / 0.090&nbsp;%</td></tr>
+<tr><td>U10 rounded box, six planar islands</td><td>uv</td><td>uv</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>138 / 94</td><td>0.980&nbsp;% / 1.049&nbsp;%</td><td>0.573&nbsp;% / 0.549&nbsp;%</td></tr>
+<tr><td>G1 flat sheet, scaled pose</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>49 / 49</td><td>0.004&nbsp;% / 0.004&nbsp;%</td><td>0.107&nbsp;% / 0.110&nbsp;%</td></tr>
+<tr><td>G2 closed smooth (icosphere)</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>72 / 96</td><td>0.411&nbsp;% / 0.279&nbsp;%</td><td>0.343&nbsp;% / 0.396&nbsp;%</td></tr>
+<tr><td>G3 creases (cube)</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>24 / 24</td><td>0.345&nbsp;% / 0.309&nbsp;%</td><td>0.703&nbsp;% / 0.702&nbsp;%</td></tr>
+<tr><td>G4 creased rims (capped cylinder)</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>66 / 66</td><td>0.478&nbsp;% / 0.260&nbsp;%</td><td>0.366&nbsp;% / 0.373&nbsp;%</td></tr>
+<tr><td>G5 rounded box, no unwrap</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>138 / 94</td><td>0.782&nbsp;% / 1.049&nbsp;%</td><td>0.420&nbsp;% / 0.549&nbsp;%</td></tr>
+<tr><td>G6 two surfaces sharing an edge</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>16 / 16</td><td>0.004&nbsp;% / 0.004&nbsp;%</td><td>0.093&nbsp;% / 0.093&nbsp;%</td></tr>
+<tr><td>G7 two-sided sheet</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>16 / 16</td><td>0.005&nbsp;% / 0.005&nbsp;%</td><td>0.100&nbsp;% / 0.100&nbsp;%</td></tr>
+<tr><td>G8 two layers in one mesh</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>32 / 16</td><td>0.004&nbsp;% / 0.597&nbsp;%</td><td>0.093&nbsp;% / 0.512&nbsp;%</td></tr>
+<tr><td>G9 rounded box modelled at an angle</td><td>geometry</td><td>geometry</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>138 / 188</td><td>0.610&nbsp;% / 0.889&nbsp;%</td><td>0.383&nbsp;% / 0.554&nbsp;%</td></tr></table>
+<h2>E2 Sphere witness</h2>
+<table><tr><th>Field, arm</th><th>S1</th><th>Patches (arm / C)</th><th>Pole RMS (arm / P0 / C)</th><th>Worst cap RMS (arm / P0 / C)</th><th>Edge step (arm / C)</th><th>Interior RMS (arm / C)</th></tr>
+<tr><td>A G-54</td><td>holds</td><td>54 / 54</td><td>0.285&nbsp;% / 2.661&nbsp;% / 0.293&nbsp;%</td><td>0.988&nbsp;% / 3.673&nbsp;% / 1.048&nbsp;%</td><td>0.548&nbsp;% / 0.538&nbsp;%</td><td>0.457&nbsp;% / 0.468&nbsp;%</td></tr>
+<tr><td>A G-96</td><td>holds</td><td>72 / 96</td><td>0.192&nbsp;% / 2.661&nbsp;% / 0.190&nbsp;%</td><td>0.755&nbsp;% / 3.673&nbsp;% / 1.042&nbsp;%</td><td>0.377&nbsp;% / 0.263&nbsp;%</td><td>0.325&nbsp;% / 0.376&nbsp;%</td></tr>
+<tr><td>A U-54</td><td>holds</td><td>34 / 54</td><td>0.309&nbsp;% / 2.661&nbsp;% / 0.293&nbsp;%</td><td>1.266&nbsp;% / 3.673&nbsp;% / 1.048&nbsp;%</td><td>0.740&nbsp;% / 0.538&nbsp;%</td><td>0.515&nbsp;% / 0.468&nbsp;%</td></tr>
+<tr><td>A U-96</td><td>holds</td><td>64 / 96</td><td>0.244&nbsp;% / 2.661&nbsp;% / 0.190&nbsp;%</td><td>0.586&nbsp;% / 3.673&nbsp;% / 1.042&nbsp;%</td><td>0.324&nbsp;% / 0.263&nbsp;%</td><td>0.297&nbsp;% / 0.376&nbsp;%</td></tr>
+<tr><td>B G-54</td><td>holds</td><td>54 / 54</td><td>0.537&nbsp;% / 3.768&nbsp;% / 0.532&nbsp;%</td><td>1.237&nbsp;% / 4.409&nbsp;% / 1.243&nbsp;%</td><td>0.504&nbsp;% / 0.482&nbsp;%</td><td>0.515&nbsp;% / 0.515&nbsp;%</td></tr>
+<tr><td>B G-96</td><td>holds</td><td>72 / 96</td><td>0.332&nbsp;% / 3.768&nbsp;% / 0.330&nbsp;%</td><td>0.860&nbsp;% / 4.409&nbsp;% / 0.929&nbsp;%</td><td>0.354&nbsp;% / 0.244&nbsp;%</td><td>0.362&nbsp;% / 0.390&nbsp;%</td></tr>
+<tr><td>B U-54</td><td>holds</td><td>34 / 54</td><td>0.487&nbsp;% / 3.768&nbsp;% / 0.532&nbsp;%</td><td>1.547&nbsp;% / 4.409&nbsp;% / 1.243&nbsp;%</td><td>0.962&nbsp;% / 0.482&nbsp;%</td><td>0.629&nbsp;% / 0.515&nbsp;%</td></tr>
+<tr><td>B U-96</td><td>holds</td><td>64 / 96</td><td>0.364&nbsp;% / 3.768&nbsp;% / 0.330&nbsp;%</td><td>0.926&nbsp;% / 4.409&nbsp;% / 0.929&nbsp;%</td><td>0.407&nbsp;% / 0.244&nbsp;%</td><td>0.364&nbsp;% / 0.390&nbsp;%</td></tr></table>
+<figure class='wide'><img src='13_sphere_pole_closeup.png'><figcaption>13_sphere_pole_closeup.png. The known smooth field A projected on the carrier and read back towards the viewer; first channel.</figcaption></figure>
+<figure class='wide'><img src='14_sphere_corner_closeup.png'><figcaption>14_sphere_corner_closeup.png. The known smooth field A projected on the carrier and read back towards the viewer; first channel.</figcaption></figure>
+<h2>E3 Real meshes</h2>
+<table><tr><th>Object</th><th>Arm</th><th>Patch size</th><th>Patches</th><th>Several pieces</th><th>Packed</th><th>Below 5 % of nominal</th><th>Area / nominal, 5th percentile</th><th>Nodes below 0.25 % of the patch</th><th>Tangent turn > 45 deg at smooth edges</th><th>Boundary nodes joined</th><th>A: edge step RMS</th><th>A: edge step p99</th><th>A: interior RMS</th><th>B: edge step RMS</th><th>B: interior RMS</th><th>Build s</th></tr>
+<tr><td>LR3 cushion (Cushions_0001), patch 0.125</td><td>M0 imported</td><td>0.125</td><td>106</td><td>26</td><td></td><td>34</td><td>0.001</td><td>0</td><td>30.3&nbsp;%</td><td>27.4&nbsp;%</td><td>3.940&nbsp;%</td><td>15.50&nbsp;%</td><td>1.640&nbsp;%</td><td>3.444&nbsp;%</td><td>1.148&nbsp;%</td><td>0.3</td></tr>
+<tr><td></td><td>C (WL141 candidate)</td><td>0.125</td><td>106</td><td>26</td><td></td><td>34</td><td>0.001</td><td>7</td><td>29.4&nbsp;%</td><td>22.8&nbsp;%</td><td>2.809&nbsp;%</td><td>11.72&nbsp;%</td><td>1.322&nbsp;%</td><td>2.042&nbsp;%</td><td>0.881&nbsp;%</td><td>0.2</td></tr>
+<tr><td></td><td>Cm (WL141 candidate, count of U)</td><td>0.1487</td><td>86</td><td>19</td><td></td><td>17</td><td>0.007</td><td>1</td><td>33.3&nbsp;%</td><td>23.1&nbsp;%</td><td>2.730&nbsp;%</td><td>11.34&nbsp;%</td><td>1.416&nbsp;%</td><td>1.477&nbsp;%</td><td>0.937&nbsp;%</td><td>0.2</td></tr>
+<tr><td></td><td>U (atlas)</td><td>0.125</td><td>75</td><td>0</td><td>0</td><td>2</td><td>0.153</td><td>0</td><td>16.3&nbsp;%</td><td>41.8&nbsp;%</td><td>1.441&nbsp;%</td><td>6.04&nbsp;%</td><td>0.841&nbsp;%</td><td>0.949&nbsp;%</td><td>0.578&nbsp;%</td><td>1.3</td></tr>
+<tr><td></td><td>Um (atlas, count of C)</td><td>0.09639</td><td>111</td><td>0</td><td>0</td><td>1</td><td>0.185</td><td>0</td><td>16.8&nbsp;%</td><td>45.0&nbsp;%</td><td>1.277&nbsp;%</td><td>5.62&nbsp;%</td><td>0.767&nbsp;%</td><td>0.881&nbsp;%</td><td>0.591&nbsp;%</td><td>1.3</td></tr>
+<tr><td></td><td>G (atlas, UV ignored)</td><td>0.125</td><td>75</td><td>0</td><td>0</td><td>2</td><td>0.153</td><td>0</td><td>15.5&nbsp;%</td><td>41.8&nbsp;%</td><td>1.442&nbsp;%</td><td>6.04&nbsp;%</td><td>0.841&nbsp;%</td><td>0.949&nbsp;%</td><td>0.578&nbsp;%</td><td>0.6</td></tr>
+<tr><td>LR3 sofa (Sofa_0001), patch 0.25</td><td>M0 imported</td><td>0.25</td><td>256</td><td>2</td><td></td><td>38</td><td>0.009</td><td>0</td><td>19.3&nbsp;%</td><td>55.3&nbsp;%</td><td>4.367&nbsp;%</td><td>17.11&nbsp;%</td><td>0.735&nbsp;%</td><td>3.102&nbsp;%</td><td>0.610&nbsp;%</td><td>0.3</td></tr>
+<tr><td></td><td>C (WL141 candidate)</td><td>0.25</td><td>256</td><td>2</td><td></td><td>38</td><td>0.009</td><td>0</td><td>20.8&nbsp;%</td><td>64.9&nbsp;%</td><td>3.899&nbsp;%</td><td>15.37&nbsp;%</td><td>0.634&nbsp;%</td><td>2.978&nbsp;%</td><td>0.525&nbsp;%</td><td>0.3</td></tr>
+<tr><td></td><td>Cm (WL141 candidate, count of U)</td><td>0.1928</td><td>386</td><td>0</td><td></td><td>2</td><td>0.110</td><td>0</td><td>17.7&nbsp;%</td><td>73.7&nbsp;%</td><td>3.387&nbsp;%</td><td>15.01&nbsp;%</td><td>0.553&nbsp;%</td><td>2.455&nbsp;%</td><td>0.433&nbsp;%</td><td>0.3</td></tr>
+<tr><td></td><td>U (atlas)</td><td>0.25</td><td>392</td><td>0</td><td>0</td><td>14</td><td>0.064</td><td>0</td><td>3.4&nbsp;%</td><td>61.9&nbsp;%</td><td>1.378&nbsp;%</td><td>6.84&nbsp;%</td><td>0.426&nbsp;%</td><td>0.953&nbsp;%</td><td>0.365&nbsp;%</td><td>1.1</td></tr>
+<tr><td></td><td>Um (atlas, count of C)</td><td>0.3242</td><td>243</td><td>0</td><td>2</td><td>2</td><td>0.071</td><td>0</td><td>4.4&nbsp;%</td><td>60.5&nbsp;%</td><td>2.371&nbsp;%</td><td>11.50&nbsp;%</td><td>0.671&nbsp;%</td><td>1.387&nbsp;%</td><td>0.468&nbsp;%</td><td>1.1</td></tr>
+<tr><td></td><td>G (atlas, UV ignored)</td><td>0.25</td><td>392</td><td>0</td><td>0</td><td>14</td><td>0.064</td><td>0</td><td>3.4&nbsp;%</td><td>61.9&nbsp;%</td><td>1.378&nbsp;%</td><td>6.84&nbsp;%</td><td>0.426&nbsp;%</td><td>0.953&nbsp;%</td><td>0.365&nbsp;%</td><td>0.9</td></tr>
+<tr><td>BMW27 car shell, patch 0.25</td><td>M0 imported</td><td>0.25</td><td>1185</td><td>290</td><td></td><td>489</td><td>0.001</td><td>0</td><td>8.8&nbsp;%</td><td>35.0&nbsp;%</td><td>2.658&nbsp;%</td><td>11.69&nbsp;%</td><td>1.013&nbsp;%</td><td>1.861&nbsp;%</td><td>0.804&nbsp;%</td><td>0.3</td></tr>
+<tr><td></td><td>C (WL141 candidate)</td><td>0.25</td><td>1185</td><td>290</td><td></td><td>489</td><td>0.001</td><td>26</td><td>9.1&nbsp;%</td><td>39.8&nbsp;%</td><td>2.227&nbsp;%</td><td>10.55&nbsp;%</td><td>0.984&nbsp;%</td><td>1.603&nbsp;%</td><td>0.789&nbsp;%</td><td>0.3</td></tr>
+<tr><td></td><td>Cm (WL141 candidate, count of U)</td><td>0.2293</td><td>1322</td><td>294</td><td></td><td>476</td><td>0.001</td><td>20</td><td>8.1&nbsp;%</td><td>43.8&nbsp;%</td><td>2.333&nbsp;%</td><td>10.15&nbsp;%</td><td>0.962&nbsp;%</td><td>1.835&nbsp;%</td><td>0.764&nbsp;%</td><td>0.8</td></tr>
+<tr><td></td><td>U (atlas)</td><td>0.25</td><td>1307</td><td>28</td><td>87</td><td>362</td><td>0.001</td><td>2</td><td>9.4&nbsp;%</td><td>22.9&nbsp;%</td><td>2.119&nbsp;%</td><td>9.32&nbsp;%</td><td>0.823&nbsp;%</td><td>1.630&nbsp;%</td><td>0.641&nbsp;%</td><td>4.1</td></tr>
+<tr><td></td><td>Um (atlas, count of C)</td><td>0.2726</td><td>1161</td><td>38</td><td>104</td><td>361</td><td>0.001</td><td>0</td><td>9.3&nbsp;%</td><td>23.7&nbsp;%</td><td>2.100&nbsp;%</td><td>9.74&nbsp;%</td><td>0.877&nbsp;%</td><td>1.493&nbsp;%</td><td>0.686&nbsp;%</td><td>1.8</td></tr></table>
+<p>Matched pairings (atlas arm against grid arm), the criteria of the protocol:</p>
+<table><tr><th>Object</th><th>Pairing</th><th>Patches</th><th>Matched within 15 %</th><th>Q1 pieces</th><th>Q2 small patches</th><th>Q3 light nodes</th><th>Q4 tangent turn</th><th>Field A: W1 / W2</th><th>Field B: W1 / W2</th></tr>
+<tr><td>LR3 cushion (Cushions_0001), patch 0.125</td><td>Um vs C</td><td>111 / 106</td><td>yes</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds / holds</td><td>holds / holds</td></tr>
+<tr><td>LR3 cushion (Cushions_0001), patch 0.125</td><td>U vs Cm</td><td>75 / 86</td><td>yes</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds / holds</td><td>holds / holds</td></tr>
+<tr><td>LR3 sofa (Sofa_0001), patch 0.25</td><td>Um vs C</td><td>243 / 256</td><td>yes</td><td>holds</td><td>holds</td><td>holds</td><td>holds</td><td>holds / holds</td><td>holds / holds</td></tr>
+<tr><td>LR3 sofa (Sofa_0001), patch 0.25</td><td>U vs Cm</td><td>392 / 386</td><td>yes</td><td>holds</td><td><b>fails</b></td><td>holds</td><td>holds</td><td>holds / holds</td><td>holds / holds</td></tr>
+<tr><td>BMW27 car shell, patch 0.25</td><td>Um vs C</td><td>1161 / 1185</td><td>yes</td><td>holds</td><td>holds</td><td>holds</td><td><b>fails</b></td><td>holds / holds</td><td>holds / holds</td></tr>
+<tr><td>BMW27 car shell, patch 0.25</td><td>U vs Cm</td><td>1307 / 1322</td><td>yes</td><td>holds</td><td>holds</td><td>holds</td><td><b>fails</b></td><td>holds / holds</td><td>holds / holds</td></tr></table>
+<table><tr><th>Object</th><th>Arm</th><th>O1 contract (round trip, area, measure, rigid edit, ownership)</th></tr>
+<tr><td>LR3 cushion (Cushions_0001), patch 0.125</td><td>U</td><td>holds</td></tr>
+<tr><td>LR3 cushion (Cushions_0001), patch 0.125</td><td>G</td><td>holds</td></tr>
+<tr><td>LR3 sofa (Sofa_0001), patch 0.25</td><td>U</td><td>holds</td></tr>
+<tr><td>LR3 sofa (Sofa_0001), patch 0.25</td><td>G</td><td>holds</td></tr>
+<tr><td>BMW27 car shell, patch 0.25</td><td>U</td><td>holds</td></tr></table>
+<table><tr><th>Object (arm U)</th><th>Charts</th><th>Charts by kind</th><th>Area by kind</th><th>UV by outcome</th><th>Merged cell parts</th><th>Curved zone</th></tr>
+<tr><td>LR3 cushion (Cushions_0001), patch 0.125</td><td>16</td><td>uv_axis 1, geometry 15</td><td>uv_axis 0.2&nbsp;%, geometry 99.8&nbsp;%</td><td>fragment 100.0&nbsp;%</td><td>63</td><td>71.3&nbsp;%</td></tr>
+<tr><td>LR3 sofa (Sofa_0001), patch 0.25</td><td>28</td><td>geometry 28</td><td>geometry 100.0&nbsp;%</td><td>degenerate 100.0&nbsp;%</td><td>63</td><td>16.5&nbsp;%</td></tr>
+<tr><td>BMW27 car shell, patch 0.25</td><td>390</td><td>geometry 303, packed 87</td><td>geometry 98.8&nbsp;%, packed 1.2&nbsp;%</td><td>no_uv 100.0&nbsp;%</td><td>917</td><td>36.2&nbsp;%</td></tr></table>
+<figure class='wide'><img src='04_partition_cushion.png'><figcaption>04_partition_cushion.png. Each colour is one patch. Chart coordinates and tangent are those of arm U.</figcaption></figure>
+<figure class='wide'><img src='05_partition_sofa.png'><figcaption>05_partition_sofa.png. Each colour is one patch. Chart coordinates and tangent are those of arm U.</figcaption></figure>
+<figure class='wide'><img src='06_partition_car_shell.png'><figcaption>06_partition_car_shell.png. Each colour is one patch. Chart coordinates and tangent are those of arm U.</figcaption></figure>
+<figure class='tall'><img src='07_support_cushion.png'><figcaption>07_support_cushion.png. Dark red: a patch that holds separate pieces of surface. Second map of each arm: patch area over the nominal patch area.</figcaption></figure>
+<figure class='tall'><img src='08_support_sofa.png'><figcaption>08_support_sofa.png. Dark red: a patch that holds separate pieces of surface. Second map of each arm: patch area over the nominal patch area.</figcaption></figure>
+<figure class='tall'><img src='09_support_car_shell.png'><figcaption>09_support_car_shell.png. Dark red: a patch that holds separate pieces of surface. Second map of each arm: patch area over the nominal patch area.</figcaption></figure>
+<figure class='tall'><img src='10_field_error_cushion.png'><figcaption>10_field_error_cushion.png. Absolute error of the field read back, first channel, towards the viewer.</figcaption></figure>
+<figure class='tall'><img src='11_field_error_sofa.png'><figcaption>11_field_error_sofa.png. Absolute error of the field read back, first channel, towards the viewer.</figcaption></figure>
+<figure class='tall'><img src='12_field_error_car_shell.png'><figcaption>12_field_error_car_shell.png. Absolute error of the field read back, first channel, towards the viewer.</figcaption></figure>
+<h2>E4 Whole scenes (patch size 0.25)</h2>
+<table><tr><th>Scene</th><th>Arm</th><th>Patches</th><th>Several pieces</th><th>Below 1 % of nominal</th><th>Below 10 %</th><th>Construction s</th><th>Correspondence s</th><th>Chart MiB</th><th>Camera hits map back (triangle)</th><th>(by point)</th><th>M addresses / s (triangle)</th><th>(by point)</th><th>Rigid edit ms</th><th>Identity and tables kept</th></tr>
+<tr><td>bmw27</td><td>C (WL141 candidate)</td><td>17897</td><td>4681</td><td>1844</td><td>6399</td><td>2.5</td><td>8.0</td><td>141</td><td>0.999999</td><td>0.999999</td><td>0.95</td><td>0.32</td><td>0.9</td><td>yes</td></tr>
+<tr><td></td><td>U (atlas)</td><td>18713</td><td>2447</td><td>1823</td><td>5975</td><td>6.8</td><td>10.2</td><td>383</td><td>1.000000</td><td>1.000000</td><td>1.12</td><td>0.56</td><td>0.8</td><td>yes</td></tr>
+<tr><td>lr3</td><td>C (WL141 candidate)</td><td>6734</td><td>500</td><td>171</td><td>684</td><td>1.7</td><td>2.0</td><td>112</td><td>1.000000</td><td>1.000000</td><td>9.48</td><td>2.38</td><td>1.7</td><td>yes</td></tr>
+<tr><td></td><td>U (atlas)</td><td>7142</td><td>100</td><td>174</td><td>618</td><td>7.0</td><td>2.2</td><td>259</td><td>1.000000</td><td>1.000000</td><td>13.06</td><td>3.53</td><td>0.8</td><td>yes</td></tr></table>
+<table><tr><th>Scene</th><th>Patches U / C</th><th>R1</th><th>R5 (ratio <= 1.15)</th></tr>
+<tr><td>bmw27</td><td>18713 / 17897 = 1.046</td><td>holds</td><td>holds</td></tr>
+<tr><td>lr3</td><td>7142 / 6734 = 1.061</td><td>holds</td><td>holds</td></tr></table>
+<figure class='wide'><img src='15_partition_scene_bmw27.png'><figcaption>15_partition_scene_bmw27.png. Meshes as loaded (the scene file is not edited).</figcaption></figure>
+<figure class='wide'><img src='16_partition_scene_lr3.png'><figcaption>16_partition_scene_lr3.png. Meshes as loaded (the scene file is not edited).</figcaption></figure>
+<h2>E5 Canonical transport in the room fixture</h2>
+<p><b>cushion room.</b> Patches on the object: C 106, U 75, Cm 86; matched patch size of Cm 0.1487.</p>
+<table><tr><th>Arm</th><th>Readout</th><th>Patches (room)</th><th>H band RMSE, cushion</th><th>H band RMSE, cube</th><th>H band RMSE, rest</th></tr>
+<tr><td>C (WL141 candidate)</td><td>A</td><td>322</td><td>1.19&nbsp;% (bias -1.10&nbsp;%, seeds 0.21&nbsp;%)</td><td>1.61&nbsp;% (bias -1.27&nbsp;%, seeds 0.20&nbsp;%)</td><td>1.24&nbsp;% (bias -1.05&nbsp;%, seeds 0.23&nbsp;%)</td></tr>
+<tr><td>C (WL141 candidate)</td><td>R</td><td>322</td><td>1.17&nbsp;% (bias -1.07&nbsp;%, seeds 0.21&nbsp;%)</td><td>1.60&nbsp;% (bias -1.26&nbsp;%, seeds 0.20&nbsp;%)</td><td>1.19&nbsp;% (bias -1.01&nbsp;%, seeds 0.23&nbsp;%)</td></tr>
+<tr><td>U (atlas)</td><td>A</td><td>291</td><td>1.20&nbsp;% (bias -1.10&nbsp;%, seeds 0.14&nbsp;%)</td><td>1.64&nbsp;% (bias -1.22&nbsp;%, seeds 0.22&nbsp;%)</td><td>1.27&nbsp;% (bias -1.06&nbsp;%, seeds 0.16&nbsp;%)</td></tr>
+<tr><td>U (atlas)</td><td>R</td><td>291</td><td>1.19&nbsp;% (bias -1.09&nbsp;%, seeds 0.14&nbsp;%)</td><td>1.64&nbsp;% (bias -1.21&nbsp;%, seeds 0.22&nbsp;%)</td><td>1.21&nbsp;% (bias -1.02&nbsp;%, seeds 0.16&nbsp;%)</td></tr>
+<tr><td>Cm (WL141 candidate, count of U)</td><td>A</td><td>302</td><td>1.39&nbsp;% (bias -1.30&nbsp;%, seeds 0.14&nbsp;%)</td><td>1.64&nbsp;% (bias -1.31&nbsp;%, seeds 0.20&nbsp;%)</td><td>1.29&nbsp;% (bias -1.10&nbsp;%, seeds 0.30&nbsp;%)</td></tr>
+<tr><td>Cm (WL141 candidate, count of U)</td><td>R</td><td>302</td><td>1.37&nbsp;% (bias -1.27&nbsp;%, seeds 0.14&nbsp;%)</td><td>1.60&nbsp;% (bias -1.27&nbsp;%, seeds 0.20&nbsp;%)</td><td>1.22&nbsp;% (bias -1.04&nbsp;%, seeds 0.30&nbsp;%)</td></tr></table>
+<p>Reference seed-to-seed RMSE: cushion 0.44 %, cube 0.43 %, rest 0.45 %.</p>
+<table><tr><th>Comparison</th><th>Region</th><th>U</th><th>Baseline</th><th>State-seed floor of U</th><th>Bound</th><th>T1 / T2</th></tr>
+<tr><td>U against C</td><td>cushion</td><td>1.19&nbsp;%</td><td>1.17&nbsp;%</td><td>0.14&nbsp;%</td><td>1.43&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against C</td><td>cube</td><td>1.64&nbsp;%</td><td>1.60&nbsp;%</td><td>0.22&nbsp;%</td><td>1.99&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against C</td><td>rest</td><td>1.21&nbsp;%</td><td>1.19&nbsp;%</td><td>0.16&nbsp;%</td><td>1.47&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against C</td><td>flux orders</td><td>2: -0.02&nbsp;%, 3: -0.02&nbsp;%, 4: -0.02&nbsp;%, 5: -0.02&nbsp;%, 6: -0.01&nbsp;%, 7: -0.01&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against Cm</td><td>cushion</td><td>1.19&nbsp;%</td><td>1.37&nbsp;%</td><td>0.14&nbsp;%</td><td>1.65&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against Cm</td><td>cube</td><td>1.64&nbsp;%</td><td>1.60&nbsp;%</td><td>0.22&nbsp;%</td><td>1.99&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against Cm</td><td>rest</td><td>1.21&nbsp;%</td><td>1.22&nbsp;%</td><td>0.16&nbsp;%</td><td>1.51&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against Cm</td><td>flux orders</td><td>2: +0.01&nbsp;%, 3: +0.01&nbsp;%, 4: +0.02&nbsp;%, 5: +0.02&nbsp;%, 6: +0.03&nbsp;%, 7: +0.04&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr></table>
+<p><b>sofa room.</b> Patches on the object: C 256, U 392, Cm 386; matched patch size of Cm 0.1928.</p>
+<table><tr><th>Arm</th><th>Readout</th><th>Patches (room)</th><th>H band RMSE, sofa</th><th>H band RMSE, rest</th></tr>
+<tr><td>C (WL141 candidate)</td><td>A</td><td>448</td><td>1.73&nbsp;% (bias -1.35&nbsp;%, seeds 0.34&nbsp;%)</td><td>1.67&nbsp;% (bias -1.30&nbsp;%, seeds 0.23&nbsp;%)</td></tr>
+<tr><td>C (WL141 candidate)</td><td>R</td><td>448</td><td>1.73&nbsp;% (bias -1.34&nbsp;%, seeds 0.34&nbsp;%)</td><td>1.65&nbsp;% (bias -1.29&nbsp;%, seeds 0.23&nbsp;%)</td></tr>
+<tr><td>U (atlas)</td><td>A</td><td>584</td><td>1.81&nbsp;% (bias -1.31&nbsp;%, seeds 0.27&nbsp;%)</td><td>1.57&nbsp;% (bias -1.23&nbsp;%, seeds 0.23&nbsp;%)</td></tr>
+<tr><td>U (atlas)</td><td>R</td><td>584</td><td>1.87&nbsp;% (bias -1.38&nbsp;%, seeds 0.26&nbsp;%)</td><td>1.57&nbsp;% (bias -1.23&nbsp;%, seeds 0.23&nbsp;%)</td></tr>
+<tr><td>Cm (WL141 candidate, count of U)</td><td>A</td><td>578</td><td>1.56&nbsp;% (bias -1.10&nbsp;%, seeds 0.34&nbsp;%)</td><td>1.56&nbsp;% (bias -1.20&nbsp;%, seeds 0.20&nbsp;%)</td></tr>
+<tr><td>Cm (WL141 candidate, count of U)</td><td>R</td><td>578</td><td>1.56&nbsp;% (bias -1.11&nbsp;%, seeds 0.34&nbsp;%)</td><td>1.54&nbsp;% (bias -1.17&nbsp;%, seeds 0.20&nbsp;%)</td></tr></table>
+<p>Reference seed-to-seed RMSE: sofa 0.43 %, rest 0.49 %.</p>
+<table><tr><th>Comparison</th><th>Region</th><th>U</th><th>Baseline</th><th>State-seed floor of U</th><th>Bound</th><th>T1 / T2</th></tr>
+<tr><td>U against C</td><td>sofa</td><td>1.87&nbsp;%</td><td>1.73&nbsp;%</td><td>0.26&nbsp;%</td><td>2.16&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against C</td><td>rest</td><td>1.57&nbsp;%</td><td>1.65&nbsp;%</td><td>0.23&nbsp;%</td><td>2.04&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against C</td><td>flux orders</td><td>2: -0.01&nbsp;%, 3: -0.02&nbsp;%, 4: -0.03&nbsp;%, 5: -0.05&nbsp;%, 6: -0.07&nbsp;%, 7: -0.09&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against Cm</td><td>sofa</td><td>1.87&nbsp;%</td><td>1.56&nbsp;%</td><td>0.26&nbsp;%</td><td>1.98&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against Cm</td><td>rest</td><td>1.57&nbsp;%</td><td>1.54&nbsp;%</td><td>0.23&nbsp;%</td><td>1.92&nbsp;%</td><td>holds</td></tr>
+<tr><td>U against Cm</td><td>flux orders</td><td>2: -0.03&nbsp;%, 3: -0.04&nbsp;%, 4: -0.06&nbsp;%, 5: -0.08&nbsp;%, 6: -0.10&nbsp;%, 7: -0.13&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr></table>
+<figure class='tall'><img src='17_transport_room_cushion.png'><figcaption>17_transport_room_cushion.png. Full image, H band and its error against the reference of the same room; or the partition seen by the room camera.</figcaption></figure>
+<figure class='tall'><img src='18_partition_room_cushion.png'><figcaption>18_partition_room_cushion.png. Full image, H band and its error against the reference of the same room; or the partition seen by the room camera.</figcaption></figure>
+<figure class='tall'><img src='19_transport_room_sofa.png'><figcaption>19_transport_room_sofa.png. Full image, H band and its error against the reference of the same room; or the partition seen by the room camera.</figcaption></figure>
+<figure class='tall'><img src='20_partition_room_sofa.png'><figcaption>20_partition_room_sofa.png. Full image, H band and its error against the reference of the same room; or the partition seen by the room camera.</figcaption></figure>
+<h2>E6 Regression</h2>
+<p>53 tests, return code 0: Ran 53 tests in 13.652s  OK</p>
+</body></html>

@@ -108,11 +108,13 @@ class TestMeshDomain(unittest.TestCase):
 
     def test_column_index_keeps_the_chart(self):
         """The column index gives the points and addresses of the original chart."""
+        from coflo.geometry.atlas import AtlasChart
         from coflo.geometry.mesh import MeshChart, MeshData
-        from coflo.geometry.mesh_columns import ColumnChart
-        for V, F, _ in (torus(), ball(128, 65)):
-            old, new = (MeshChart(MeshData(V, F, None), torch.eye(4), .23, device="cuda") for _ in range(2))
-            ColumnChart.index(new, 64)
+        from coflo.geometry.mesh_columns import ColumnAtlas, ColumnChart
+        for (V, F, N), chart, index in ((torus(), MeshChart, ColumnChart), (ball(128, 65), MeshChart, ColumnChart),
+                                        (torus(), AtlasChart, ColumnAtlas), (ball(128, 65), AtlasChart, ColumnAtlas)):
+            old, new = (chart(MeshData(V, F, None if chart is MeshChart else N), torch.eye(4), .23, device="cuda") for _ in range(2))
+            index.index(new, 64)
             g = torch.Generator(device="cuda").manual_seed(4)
             n = 20000
             patch = torch.randint(old.NP, (n,), generator=g, device="cuda")

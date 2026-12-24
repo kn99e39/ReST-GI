@@ -64,10 +64,20 @@ def _outgoing(carrier, layout, host):
     return layout.outgoing_field([b.to(carrier.device) for b in host])
 
 
-def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20, layout=None):
+def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20, layout=None,
+            coupling=None):
     """E = C outgoing; the rays reaching ray-interface domain boundaries are also kept (incident.boundary). Domain
     exits kept as rays (outgoing.exits) are traced as they are, in place of their boundary rows of the outgoing
-    state, which are excluded from the sampled coupling."""
+    state, which are excluded from the sampled coupling.
+
+    coupling: an object with apply(outgoing) -> incident that stands for C of this pose without tracing
+    (coflo.transport.link_coupling.LinkCoupling); launches, packets and seed are then not used."""
+    if coupling is not None:
+        if layout is not None:
+            raise NotImplementedError("a coupling object on a state layout")
+        if _ray_specs(medium) or getattr(outgoing, "exits", None) is not None:
+            raise NotImplementedError("a coupling object with ray-interface domains or exit rays")
+        return coupling.apply(outgoing)
     incident = _incident(carrier, layout)
     specs = _ray_specs(medium)
     capture = BoundaryRays(specs) if specs else None
@@ -129,14 +139,16 @@ def _sync():
 
 
 def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, packets, seed, generator=None,
-                   geometry=None, medium=None, emit_q=False, arms=None, layout=None):
+                   geometry=None, medium=None, emit_q=False, arms=None, layout=None, coupling=None):
     """Builds the outgoing states and hands each to emit(name, field) as soon as it exists (names: single, learned,
     explicit; learned and explicit need a generator); the caller reads or stores it, and it is dropped afterwards.
     A dense outgoing (5, 11) state is 2.32 MB per patch (about 3 GB for 1,300 patches), so at most two stay resident;
     the Single-flight state waits on the host while the Global part is built. Returns the timings.
 
     arms: optional {name: generator} of further generators evaluated on the same source state and coupling seed as
-    the production generator (for example its untrained scale-only arm); each emits learned_<name>."""
+    the production generator (for example its untrained scale-only arm); each emits learned_<name>.
+
+    coupling: C of this pose as an object (see _couple); without it every coupling is traced."""
     if layout is not None and _domains(medium):
         raise NotImplementedError("Domain operators are not supported on a state layout")
     t = {}
@@ -144,7 +156,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     s = _source(adapter, carrier, packets, launches, seed, medium, layout)
     t1 = _sync(); t["source"] = t1 - t0
     R = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, layout)
-    C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, layout=layout)
+    C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, layout=layout, coupling=coupling)
     q = R(s, 1)
     s_host = None
     if generator is not None:               # s waits on the host until the generator needs it

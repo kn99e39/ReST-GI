@@ -7,7 +7,10 @@ over the patch area and the bin's projected solid angle; it is the scalar addres
 
 Measure: lattice coordinates (u_p, v_p, zz, pp) are uniform in patch area and in the bin's projected solid
 angle (cos(theta) d omega), so radiance is the coordinate density divided by (patch area x projected bin
-solid angle), with no division by cos(theta).
+solid angle), with no division by cos(theta). A carrier whose chart is not uniform in area along u (mesh surfaces with
+the linear chart, WL141) gives the masses of the u hat nodes per patch (``carrier.node_mass``); the lumped evaluator
+then divides each node moment by its own mass, and draws that are meant uniform in area go through
+``carrier.uniform_q``.
 
 Lattice sizes may differ between patches (``PatchLattices``): a state then keeps one dense block per lattice
 class, so a patch whose state has little spatial or angular detail does not pay for the finest lattice of the
@@ -19,6 +22,12 @@ import torch
 
 from .lattice import HatLattice
 from .moments import _sample_hat
+
+
+def area_uniform(carrier, patch, q):
+    """Chart coordinates of draws q, uniform on the unit cube, that are meant uniform in the area of their patches."""
+    uniform_q = getattr(carrier, "uniform_q", None)
+    return q if uniform_q is None or not len(patch) else uniform_q(patch, q)
 
 
 class AddressField:
@@ -48,9 +57,10 @@ class AddressField:
         return self.values.sum(0)
 
     def sample(self, count, generator):
-        """Draw (patch, bin, q, flux) with probability proportional to cell flux."""
+        """Draw (patch, bin, q, flux) with probability proportional to cell flux; q is uniform in patch area."""
         mass = self.values.sum(1).clamp_min(0)
-        return _draw(mass, count, generator, lambda cell, u: (cell, u), self.values, self.carrier.NB)
+        patch, bins, q, flux = _draw(mass, count, generator, lambda cell, u: (cell, u), self.values, self.carrier.NB)
+        return patch, bins, area_uniform(self.carrier, patch, q), flux
 
 
 class PatchLattices:
@@ -330,7 +340,20 @@ class FunctionalField:
             node, weight = lattice.stencil(q[rows])
             cell = local * self.carrier.NB + bins[rows]
             values = take_rows(part.values, cell[:, None] * lattice.per + node).to(torch.float64)
-            density = (values / part.node_volume[node][:, :, None] * weight[:, :, None]).sum(1)
+            volume = part.node_volume[node]
+            mass = getattr(self.carrier, "node_mass", lambda size: None)(lattice.sizes[0])
+            if mass is not None:                               # weighted chart: the u node masses of this patch
+                size = lattice.sizes[0]
+                plain = mass.new_full((size,), 1 / (size - 1))
+                plain[0] *= .5
+                plain[-1] *= .5
+                iu = node // lattice.stride[0]
+                volume = volume * mass[patch[rows][:, None], iu] / plain[iu]
+                # a u node without area in its support (the patch holds separate pieces along the chart axis) carries
+                # no flux and no surface point has weight on it
+                values = torch.where((volume > 0)[:, :, None], values, torch.zeros_like(values))
+                volume = torch.where(volume > 0, volume, torch.ones_like(volume))
+            density = (values / volume[:, :, None] * weight[:, :, None]).sum(1)
             measure = self.carrier.patch_area[patch[rows]] * self.carrier.bin_projected[bins[rows]]
             result = (density / measure[:, None]).to(part.values.dtype)
             if self.lattices is None:

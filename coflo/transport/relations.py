@@ -30,6 +30,8 @@ def form_factors(adapter, carrier, rays_per_patch, seed):
         patch = torch.arange(s, s + n, device=dev) // rays_per_patch
         bins = torch.multinomial(prob, n, replacement=True, generator=gen)
         q = torch.rand((n, 4), generator=gen, dtype=torch.float64, device=dev)
+        if hasattr(carrier, "uniform_q"):                 # rays leave uniformly in patch area
+            q = carrier.uniform_q(patch, q)
         point, _, w = carrier.rays(patch, bins, q)
         packets = depart(point, w, torch.ones_like(point))
         si, index, valid = intersect(adapter, packets)

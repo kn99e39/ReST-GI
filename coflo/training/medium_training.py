@@ -23,6 +23,7 @@ import torch
 
 from ..physical.interop import index_torch, rng, to_dr3, to_torch3, to_torch_rgb
 from ..physical.tracing import medium_walk
+from ..transport.field import area_uniform
 from ..transport.lattice import HatLattice
 from ..transport.medium_nodes import NodeScatterKernel, fit_nodes
 from ..transport.medium import (AtomScatterKernel, ScatterKernel, boundary_addresses, boundary_patch_table, atom_features,
@@ -46,7 +47,7 @@ def walk_statistics(adapter, carrier, spec_index, patches, per_address, seed, ch
         rows = torch.arange(a0, min(a0 + chunk_addresses, A), device=dev)
         cell = addresses[rows].repeat_interleave(per_address)
         row = rows.repeat_interleave(per_address)
-        q = torch.rand((len(cell), 4), generator=gen_t, dtype=torch.float64, device=dev)
+        q = area_uniform(carrier, cell // NB, torch.rand((len(cell), 4), generator=gen_t, dtype=torch.float64, device=dev))
         point, _, w = carrier.rays(cell // NB, cell % NB, q)
         gen = rng(len(cell), (seed * 7919 + a0) & 0x7FFFFFFF)
         p_exit, w_exit, b, scattered = medium_walk(adapter, to_dr3(point, mi.Point3f), to_dr3(-w), gen, mi.Bool(True))
@@ -139,7 +140,7 @@ def atom_walks(adapter, carrier, spec_index, patches, to_object, count, gen_t, s
     local_of[patches] = torch.arange(len(patches), device=dev)
     j = torch.randint(len(patches), (count,), generator=gen_t, device=dev)
     bins = torch.randint(NB, (count,), generator=gen_t, device=dev)
-    q = torch.rand((count, 4), generator=gen_t, dtype=torch.float64, device=dev)
+    q = area_uniform(carrier, patches[j], torch.rand((count, 4), generator=gen_t, dtype=torch.float64, device=dev))
     point, nrm, w = carrier.rays(patches[j], bins, q)
     gen = rng(count, seed & 0x7FFFFFFF)
     exits = {"measure": False}

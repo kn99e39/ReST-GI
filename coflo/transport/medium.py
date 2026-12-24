@@ -30,7 +30,7 @@ import torch.nn.functional as Fn
 
 from ..physical.interop import index_torch, release_device_memory, to_dr3, to_torch3
 from ..physical.tracing import EPS
-from .field import FunctionalField
+from .field import FunctionalField, area_uniform
 from .generator import bin_moment_basis
 from .operator import bin_directions
 
@@ -212,7 +212,7 @@ def ballistic_matrix(adapter, op, per_address, seed):
         rows = torch.arange(a0, min(a0 + 512, op.A), device=dev)
         cell = addresses[rows].repeat_interleave(per_address)
         row = rows.repeat_interleave(per_address)
-        q = torch.rand((len(cell), 4), generator=gen, dtype=DT, device=dev)
+        q = area_uniform(car, cell // NB, torch.rand((len(cell), 4), generator=gen, dtype=DT, device=dev))
         point, _, w = car.rays(cell // NB, cell % NB, q)
         d = -w
         si = adapter.scene.ray_intersect(mi.Ray3f(to_dr3(point + d * EPS, mi.Point3f), to_dr3(d)))

@@ -1,0 +1,27 @@
+{
+ "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md",
+ "status": "development, no frozen protocol",
+ "files": {
+  "01_first_hit_read_direct_light_exact_rest_at_state_angular_resolution.png": "3945b20930f39f16565eb2f012941e599af91e3ab47e21285f0e91bf93351b8e",
+  "02_first_hit_read_everything_at_state_angular_resolution.png": "6f4e89654164bf99cad4410c9f72f63488a2d8e043a97fb5e3541441efac8255",
+  "index.html": "e2b464a1802e5f814455a0dbef3a2dbb850c44f9e12ceeb6710c41e23aa2cd13",
+  "index.pdf": "8a12b171685163f07a834d7631458b358bccc0b88e5e62517e3a20733ceadf16",
+  "summary.json": "cbd2da5d45858ecba0aa07911c00af15e785949db8b8236874c3cf5bc3294b47"
+ },
+ "sources": {
+  "run2_exact_light/first_hit_limits.json": "85e70983fda88e6d35f52e1b044a4175f5d649347c301fb15c41f0de20419fa8",
+  "run2_exact_light/floor_mirror.npz": "e89733a7669a6b03a3590fa16efad978075889f3c08407488c9a21077cb1c92f",
+  "run2_exact_light/floor_roughness_0.05.npz": "99e09ba62fa8226d4393b0e051a13ca5ab870a73e65b6cd06a648ad853cf6c30",
+  "run2_exact_light/floor_roughness_0.10.npz": "f88acee7490b78efd340634eeec2686c287f41c89100524a4968c24bbe855f55",
+  "run2_exact_light/floor_roughness_0.20.npz": "84106aa69c0034c11a5a1a5b3d89b80118197bed6c7f8eeec207dc5e407653a4",
+  "run2_exact_light/floor_roughness_0.40.npz": "6e3c6b7731ac28fdb34c65458d6aaf49de426a16addb769f326b0c26d1ad0e9c",
+  "run2_exact_light/glass_sphere.npz": "b1a987eadfb82f9f441ad2dd0190d0836d09027cfc0f3407de7e73fcd3453d52",
+  "run1/first_hit_limits.json": "291f92a0ede36d3436a28a4b7e8b782e705f8bb019f3ebc8405249a84bd6f688",
+  "run1/floor_mirror.npz": "96b0efb3261eee121f54f5ed8a376e5019b2b9fe35479f80ff487434151318eb",
+  "run1/floor_roughness_0.05.npz": "ae3dca0f94b72e8bb432d6346ec16234a61d8f1a6c0fe579e29f22b2eda165aa",
+  "run1/floor_roughness_0.10.npz": "f08afa4c465f79e14452e04865b856b363e46e55a27e463b0149d4edc9efba4f",
+  "run1/floor_roughness_0.20.npz": "fcf77a1f2abacac9fa0581e837368278c5d3fec28a46487da51bb9b959606c1d",
+  "run1/floor_roughness_0.40.npz": "67c79496463577ec0efc8b23f6d083714dcb3f259140796bef31e5e09cb0be06",
+  "run1/glass_sphere.npz": "523b4f46300d2e16f981ee04fa31a6a6d1917a32337959031cd5e9f5cc411378"
+ }
+}

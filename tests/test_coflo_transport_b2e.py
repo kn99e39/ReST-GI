@@ -76,7 +76,8 @@ class TestDielectricOperator(unittest.TestCase):
     def test_ray_interface_conserves_flux(self):
         incident, total = self.with_rays()
         D = self.operator("rays")
-        out = D(incident, FunctionalField(self.car, 5, 11), launches=2, packets=1 << 10, seed=3)
+        # `packets` bounds the kept exit rays (ExitRays.thin, unbiased but not exact): no thinning here, so they conserve flux
+        out = D(incident, FunctionalField(self.car, 5, 11), launches=2, packets=1 << 20, seed=3)
         self.assertEqual(D.used, "rays")
         got, elsewhere = self.on_ball(out)
         self.assertEqual(elsewhere, 0.)
