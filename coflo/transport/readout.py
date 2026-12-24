@@ -348,6 +348,9 @@ def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct
 
 
 def assembled(field):
-    """The field with its moments replaced in place by the assembled readout moments (returns the same object)."""
+    """The field with its moments replaced in place by the assembled readout moments (returns the same object). A
+    read state (coflo.transport.material_readout.MaterialField) assembles its own blocks of rows."""
+    if hasattr(field, "assemble"):
+        return field.assemble()
     assemble_values(field.values, field.carrier, field.lattice.sizes)
     return field

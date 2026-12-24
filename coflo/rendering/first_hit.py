@@ -1,8 +1,8 @@
 """First-hit renderer: the first-hit execution order of CoFLO behind one entry point.
 
-Status: candidate structure (WL145, owner directive of 2026-12-24). The adopted default path is unchanged:
-coflo.transport.scene_state.SceneState.build with the traced coupling, read by the second-hit camera
-(TransportCamera.trace / render).
+Status: the default execution order of Canonical CoFLO (WL145; owner decision of 2026-12-25). A scene this entry
+point cannot hold (see Limits) takes the same order through coflo.transport.scene_state.SceneState: the composition
+coflo_response with the traced coupling, and SceneState.image() for the first-hit read.
 
 A FirstHitRenderer holds what the order needs for one scene and runs it:
 
@@ -14,7 +14,9 @@ A FirstHitRenderer holds what the order needs for one scene and runs it:
                               q = S s,   E1 = C q,   E = generator(geometry, s),   G = S (E1 + E),   R = S (E1 + C G)
 
                           (coflo.transport.compose.coflo_total), with the assembled readout moments in place
-                          (coflo.transport.readout.assembled)
+                          (coflo.transport.readout.assembled). The last response is the read response of
+                          coflo.transport.material_readout: R is read at the surface point itself, so the material
+                          group and the scale of that point are applied at the read, not on the state's lattice
   image()                 the camera-side first-hit pass (TransportCamera.trace_first: EMIT and L1, hits with a delta
                           response continued physically) and the read of R at its records: image = EMIT + L1 + H
 
@@ -39,6 +41,7 @@ import torch
 from ..physical.response_sampling import scene_lobes
 from ..transport.compose import coflo_total
 from ..transport.link_coupling import scene_coupling
+from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
 from ..transport.readout import assembled
 from .transport_camera import TransportCamera, pixel_count
@@ -61,7 +64,7 @@ def relation_holds_emitters(adapter):
 
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
-                 coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0):
+                 coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors
@@ -75,8 +78,12 @@ class FirstHitRenderer:
         coupling: a link coupling of this carrier at its current poses, ordered for the generator, in place of
         links, lobes and source.
         medium: domain operators on the state interface. launches, packets, seed: the draws of a traced source and
-        of the domain operators; they must be given for those, and nothing else is sampled."""
+        of the domain operators; they must be given for those, and nothing else is sampled.
+        material: the state is the read state (coflo.transport.material_readout: group and scale of the read point
+        applied at the read); False keeps the composition's outgoing state, which holds the material pattern of a
+        surface at the resolution of its spatial lattice."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
+        self.read = MaterialReadout(carrier, spatial) if material else None
         self.operators = rotation_operators(operators, carrier) if rotation else operators
         self.generator, self.local, self.medium = generator, local, medium
         if coupling is None:
@@ -113,7 +120,8 @@ class FirstHitRenderer:
         self.state = None
         R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
                                  packets=self.packets, seed=self.seed, generator=self.generator,
-                                 geometry=(self.local, self.coupling.rel), medium=self.medium, coupling=self.coupling)
+                                 geometry=(self.local, self.coupling.rel), medium=self.medium, coupling=self.coupling,
+                                 read=self.read)
         t2 = _sync()
         assembled(R)
         self.state, self._state_revision = R, self.carrier.pose_revision

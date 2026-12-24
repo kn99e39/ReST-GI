@@ -24,9 +24,11 @@ A backend (backend_coflo.CofloBackend, backend_mock.MockBackend) provides:
                         while a patch view is on
   trace(spp, seed)      -> (sample, {stage: ms})           camera-side pass, keeps the records the state is read at
   shade(sample)         -> (direct [res, res, 3], state or None, {stage: ms}); direct is the camera-side physical
-                        part (emitters, n = 1, 2). state is what was read from the resident state: [res, res, 3]
-                        when all of it is n >= 3, or [2, res, res, 3] = (its n <= 2 part, its n >= 3 part) where the
-                        state itself is the camera-side response (a medium boundary)
+                        part (emitters and n = 1; with the second-hit readout also n = 2). state is what was read
+                        from the resident state: [res, res, 3] when all of it is of the orders the state owns
+                        (n >= 2; second hit: n >= 3), or [2, res, res, 3] = (its part of the camera's orders, its
+                        part of the state's orders) where the state itself is the camera-side response (a medium
+                        boundary)
   has_state()
   build(settings, seed, round_index, abort, progress) -> {stage: ms}; abort() -> bool is polled between stages and
                         Aborted is raised when it returns True; round_index > 0 averages into the resident state
@@ -58,7 +60,7 @@ CHOICES = dict(channel=CHANNELS, patch_view=PATCH_VIEWS)
 
 
 def _orders(state):
-    """A backend's state image as [2, res, res, 3] = (n <= 2 part, n >= 3 part)."""
+    """A backend's state image as [2, res, res, 3] = (part of the camera's orders, part of the state's orders)."""
     if state is None:
         return None
     state = np.asarray(state)
@@ -81,7 +83,8 @@ class Settings:
     auto_update: bool = True        # rebuild the state when it is stale
     debounce_ms: int = 200          # quiet time after the last scene edit before a state build starts
     refine_rounds: int = 0          # further state rounds (new seeds) averaged in while idle
-    channel: str = "total"          # total | low (emitters and n = 1, 2) | high (n >= 3)
+    channel: str = "total"          # total | low (the camera's orders: emitters and n = 1; second-hit readout:
+                                    # and n = 2) | high (the state's orders)
     patch_view: str = "off"         # off | edges (patch borders over the image) | colors (one colour per patch)
     resolution: int = 256
 

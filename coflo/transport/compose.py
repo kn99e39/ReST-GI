@@ -15,6 +15,11 @@ returned as its two parts, explicit = S C single (b_3, explicit composition of t
 learned = S C S E (the learned Global contribution), so the learned higher-order contribution is measured on its
 own; production couples G once (coflo_total: R = S (E1 + C G) as one state).
 
+read (coflo.transport.material_readout.MaterialReadout): the states a composition hands to a reader are then read
+states: their last response applies no material pattern on the lattice, the reader applies group and scale at its
+read point (the first-hit readout reads the state at the surface point itself). The states that are coupled further
+stay outgoing states.
+
 S stands for the intrinsic responses of all domains: the surface groups' operators and, where present, the domain
 operators on their boundaries (`medium`: one operator or a list), such as the medium operator M
 (coflo.transport.medium) or the dielectric domain D (coflo.transport.domain).
@@ -124,12 +129,14 @@ def _source(adapter, carrier, packets, launches, seed, medium=None, layout=None)
                         BoundaryRays(specs) if specs else None)
 
 
-def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed, layout=None):
+def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed, layout=None, read=None):
     """Intrinsic responses of every domain: surface groups through their operators, domain boundaries through their
-    domain operators."""
-    out = apply_response(incident, operators, spatial, layout=layout)
+    domain operators. read: the response as a read state (see the module text); the domain operators' outgoing states
+    are the same in both forms."""
+    out = apply_response(incident, operators, spatial, layout=layout) if read is None else read.respond(incident, operators)
+    target = out if read is None else out.base
     for k, dom in enumerate(_domains(medium)):
-        dom(incident, out, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k)
+        dom(incident, target, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k)
     return out
 
 
@@ -152,8 +159,16 @@ def _sync():
     return time.time()
 
 
+def _trim(limit=1 << 30):
+    """Give the device memory torch holds without using it back when it is more than `limit` bytes: a generator pass
+    leaves GBs in torch's cache, and the next states and Dr.Jit then do not fit the card (the build drops to shared
+    memory and takes ten times as long). A small scene never reaches the limit, so its builds are not slowed."""
+    if torch.cuda.memory_reserved() - torch.cuda.memory_allocated() > limit:
+        release_device_memory()
+
+
 def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, packets, seed, generator=None,
-                   geometry=None, medium=None, emit_q=False, arms=None, layout=None, coupling=None):
+                   geometry=None, medium=None, emit_q=False, arms=None, layout=None, coupling=None, read=None):
     """Builds the outgoing states and hands each to emit(name, field) as soon as it exists (names: single, learned,
     explicit; learned and explicit need a generator); the caller reads or stores it, and it is dropped afterwards.
     A dense outgoing (5, 11) state is 2.32 MB per patch (about 3 GB for 1,300 patches), so at most two stay resident;
@@ -163,7 +178,10 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     the production generator (for example its untrained scale-only arm); each emits learned_<name>.
 
     coupling: C of this pose as an object (see _couple); without it every coupling is traced. A coupling object that
-    also holds the scene's emitting surfaces (has_sources) gives the source state as well."""
+    also holds the scene's emitting surfaces (has_sources) gives the source state as well.
+
+    read: a MaterialReadout; single, learned, explicit and the arms are then emitted as read states (one more response
+    for single, whose outgoing state is still coupled). q stays the outgoing state."""
     _check_layout(carrier, layout, medium)
     t = {}
     t0 = _sync()
@@ -178,6 +196,9 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     t1 = _sync(); t["source"] = t1 - t0
     R = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, layout)
     C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, layout=layout, coupling=coupling)
+    # the last response of a state that is only read
+    Rd = R if read is None else (lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets,
+                                                       seed + 7 * k, layout, read))
     q = R(s, 1)
     s_host = None
     if generator is not None:               # s waits on the host until the generator needs it
@@ -189,10 +210,15 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     E1 = C(q, 101)
     del q
     t3 = _sync(); t["couple_E1"] = t3 - t2
+    if read is not None:                    # the read state first: it is dropped before the outgoing one is built
+        emit("single", Rd(E1, 2))
+        if generator is None:
+            return dict(t, response_single=_sync() - t3)
     single = R(E1, 2)
     del E1
     t4 = _sync(); t["response_single"] = t4 - t3
-    emit("single", single)
+    if read is None:
+        emit("single", single)
     if generator is None:
         return t
     t4 = _sync()
@@ -209,7 +235,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     t6 = _sync(); t["response_E"] = t6 - t5
     incident = C(SE, 303)
     del SE
-    learned = R(incident, 4)
+    learned = Rd(incident, 4)
     del incident
     t7 = _sync(); t["couple_response_learned"] = t7 - t6
     emit("learned", learned)
@@ -224,7 +250,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
         del E
         incident = C(SE, 303)
         del SE
-        out = R(incident, 4)
+        out = Rd(incident, 4)
         del incident
         t[f"arm_{name}"] = _sync() - ta
         emit(f"learned_{name}", out)
@@ -237,7 +263,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     del host, single_exits
     incident = C(single, 202)
     del single
-    explicit = R(incident, 5)
+    explicit = Rd(incident, 5)
     del incident
     t["couple_response_explicit"] = _sync() - t7
     emit("explicit", explicit)
@@ -245,7 +271,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
 
 
 def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed, generator, geometry, medium=None,
-                coupling=None, emit_q=None):
+                coupling=None, emit_q=None, read=None, step=None):
     """The remaining outgoing state R = single + global as one state, for a reader of the sum (the camera's H): the
     production path of the module text, which couples G once,
 
@@ -253,7 +279,10 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
 
     S and C are linear, so R is single + explicit + learned of coflo_response, with three responses and two couplings
     in place of five and three. Dense states on the device (no state layout); domains on the state interface only.
+    Without a generator (None) the Global part is absent: R = S E1, the Single-flight state.
     emit_q(q): called with q where a reader needs it (the camera reads q on domain boundaries).
+    read: a MaterialReadout; R is then the read state (its last response is the read response, at no further cost).
+    step(name): called after every finished step with its kind (a caller's progress report; it may raise to stop).
     Returns (R, seconds per kind of step)."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
@@ -265,6 +294,9 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
         now = _sync()
         t[name] += now - clock[0]
         clock[0] = now
+        if step is not None:
+            step(name)
+            clock[0] = _sync()
 
     if coupling is not None and getattr(coupling, "has_sources", False):
         s = coupling.source()
@@ -278,15 +310,70 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
         emit_q(q)
     E1 = C(q, 101); lap("coupling")
     del q
-    G = global_incident(generator, geometry, s); lap("generator")
+    last = lambda x: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read)
+    if generator is None:
+        del s
+        R = last(E1); lap("response")
+        return R, t
+    G = global_incident(generator, geometry, s)
     del s
+    _trim(); lap("generator")
     G.values.add_(E1.values.to(G.values.dtype))                 # E1 + E
     G = S(G, 3); lap("response")
     incident = C(G, 303); lap("coupling")
     del G
     incident.values.add_(E1.values.to(incident.values.dtype))   # E1 + C G
     del E1
-    R = S(incident, 4); lap("response")
+    _trim()
+    R = last(incident); lap("response")
+    return R, t
+
+
+def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, packets, seed, medium=None, coupling=None,
+                   emit_q=None, read=None, step=None):
+    """Diagnostic arm (not production) as one state for a reader of the sum: the orders b_2 + ... + b_orders of
+    explicit_orders, b_2 = S E1 and b_(k+1) = S C b_k, summed on the incident side,
+
+        R = S (E1 + C b_2 + ... + C b_(orders - 1))
+
+    so the last response is applied once (read: as the read state). Dense states on the device; domains on the state
+    interface only. step: as in coflo_total. Returns (R, seconds per kind of step)."""
+    if _ray_specs(medium):
+        raise NotImplementedError("the single-state composition with ray-interface domains")
+    t = dict(source=0., response=0., coupling=0.)
+    clock = [_sync()]
+
+    def lap(name):
+        now = _sync()
+        t[name] += now - clock[0]
+        clock[0] = now
+        if step is not None:
+            step(name)
+            clock[0] = _sync()
+
+    if coupling is not None and getattr(coupling, "has_sources", False):
+        s = coupling.source()
+    else:
+        s = _source(adapter, carrier, packets, launches, seed, medium, None)
+    lap("source")
+    S = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None)
+    C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling)
+    q = S(s, 1); lap("response")
+    del s
+    if emit_q is not None:
+        emit_q(q)
+    total = C(q, 101); lap("coupling")
+    del q
+    incident = total
+    for k in range(2, orders):
+        b = S(incident, 1000 * k + 1); lap("response")           # b_k
+        if incident is not total:
+            del incident
+        incident = C(b, 1000 * k); lap("coupling")               # C b_k
+        del b
+        total.values.add_(incident.values.to(total.values.dtype))
+        _trim()
+    R = _respond(total, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read); lap("response")
     return R, t
 
 

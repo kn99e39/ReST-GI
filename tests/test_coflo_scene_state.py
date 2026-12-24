@@ -83,6 +83,33 @@ class TestSceneState(unittest.TestCase):
         rel = float((reads[0].sum() - reads[1].sum()).abs() / reads[0].sum())
         self.assertLess(rel, 0.05)                 # two camera sample sets of the same state
 
+    def test_first_hit_image_is_the_camera_part_plus_the_states_read_at_the_first_hit(self):
+        s = self.state
+        names = ["single", "explicit", "learned"]
+        camera = lambda: TransportCamera(self.box, self.car, 6, 21, batch=4)        # two kernel passes
+        close = lambda a, b: float((a - b).abs().max() / b.abs().max().clamp_min(1e-30)) < 1e-9
+        out = s.image(camera())
+        cam = camera()
+        base, samples = cam.trace_first()
+        H = sum(s.read(cam, samples, names).values())
+        self.assertGreater(float(H.sum()), 0.)
+        self.assertTrue(close(out["H"], H))
+        self.assertTrue(close(out["image"], base["EMIT"] + base["L1"] + H))
+        self.assertTrue(close(out["L1"], base["L1"]))
+        # render() reads the same records as they come and keeps none; the first hit is its default readout
+        one = camera().render({k: assembled(s.field(k)) for k in names})
+        self.assertEqual(sorted(one), ["EMIT", "H_explicit", "H_learned", "H_single", "L1", "medium_first", "open"])
+        self.assertTrue(close(sum(one[f"H_{k}"] for k in names), H))
+        self.assertTrue(close(one["L1"], base["L1"]))
+        # the second-hit readout stays available, and it owns the order n = 2 on the camera side
+        two = camera().render({"single": assembled(s.field("single"))}, readout="second")
+        self.assertEqual(sorted(two), ["EMIT", "H_single", "L1", "L2", "medium_first"])
+        self.assertGreater(float(two["L2"].sum()), 0.)
+        with self.assertRaises(ValueError):
+            camera().render(readout="third")
+        with self.assertRaises(ValueError):
+            s.image(camera(), names=["absent"])
+
     def test_identity_detects_edits(self):
         s = self.state
         self.assertTrue(s.matches(self.config, self.params, self.car))

@@ -1,0 +1,116 @@
+{
+ "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md",
+ "status": "development diagnosis of 2026-12-25, no frozen protocol; figures only (no HTML / PDF yet)",
+ "where": "local RTX 5080, canonical coflo/ and coflo_playground/ of the working tree on top of 6236ee64be210729566fa148448f224c72484332 (stage B changes uncommitted), Playground backend only (no browser); 256 x 256, 64 camera samples, default camera, sss room state 0",
+ "comparison_commit": "476a8206 exported with git archive into the session scratchpad, same checkpoints",
+ "checkpoints": [
+  "results/coflo139/phase_c/sss_operators.pt",
+  "results/coflo139/phase_c/sss_generator.pt",
+  "results/coflo139a/atom_v2/atom_kernel.pt"
+ ],
+ "numbers": {
+  "state_build_seconds": {
+   "first draft": 3.4,
+   "first medium": 49.0,
+   "first phase_d": 188.2,
+   "second draft": 6.4,
+   "second medium": 90.1,
+   "draft with 32 x medium atoms": 43.9,
+   "draft with 32 x coupling launches": 11.5
+  },
+  "sphere_state_part_relative_rms_between_seeds_100_and_200": {
+   "first draft": 0.0984,
+   "first medium": 0.0238,
+   "second draft": 0.0662
+  },
+  "wall_state_part_relative_rms_between_seeds_100_and_200": {
+   "first draft": 0.0441,
+   "first medium": 0.0084
+  },
+  "relative_rms_from_the_mean_of_two_medium_builds": {
+   "sphere": {
+    "draft": 0.0848,
+    "draft with 32 x medium atoms": 0.0289,
+    "draft with 32 x coupling launches": 0.0666,
+    "medium seed 100": 0.0119
+   },
+   "wall": {
+    "draft": 0.0373,
+    "draft with 32 x medium atoms": 0.0371,
+    "draft with 32 x coupling launches": 0.0079,
+    "medium seed 100": 0.0042
+   }
+  },
+  "second_hit_476a8206_vs_working_tree_relative_rms": {
+   "sphere draft": 0.0619,
+   "sphere medium": 0.0101,
+   "wall draft": 0.0078,
+   "wall medium": 0.0028
+  },
+  "back_wall_read_state": {
+   "toward camera / mean over 64 bin-centre directions: std": 0.0088,
+   "bin-centre direction / mean over bins: std over wall and bins": 0.0196,
+   "mean by bin, min and max": [
+    0.9513,
+    1.0495
+   ]
+  }
+ },
+ "regions": "sphere = disk of radius 48 pixels at (128, 150); wall = pixels x 31..224, y 11..84",
+ "files": {
+  "01_sss_total_image_first_hit_by_state_budget_draft_medium_phase_d.png": {
+   "sha256": "c919a534b2b2fc335410b9d7e095af985e0a06aa45b3e69c7be6f9271c4abb9b"
+  },
+  "02_sss_state_part_at_draft_split_by_sampled_step.png": {
+   "sha256": "e133e2e3883348878ccec7d43b3e3f89956337ced4cabb0fe482cdf6bac03e59"
+  },
+  "03_sss_second_hit_state_part_commit_476a8206_vs_working_tree.png": {
+   "sha256": "ade4acfc22678ee78f03ac8935dc55e4cb2139700990071115a9b1171ccd999c"
+  },
+  "04_sss_first_hit_state_parts_single_explicit_learned_medium_budget.png": {
+   "sha256": "96807d83bfe88b21ed9037798b79a51e463b15ae20a3b2386b1df458018d07a9"
+  },
+  "05_back_wall_read_state_toward_camera_vs_mean_over_directions_vs_one_fixed_direction.png": {
+   "sha256": "7eebff0038dbbcd9095285acf84d2cf771b52585892a8ec9c5a2ffc386804031"
+  }
+ },
+ "sources": {
+  "sss_A.npz": {
+   "sha256": "7242dd16d8abc017c4b648689bd49c742b21fe5c62ab2d5659931206dfd6c7c6"
+  },
+  "sss_B.npz": {
+   "sha256": "349e500fd7d2d9e4104c6014031507c31dd93a35c2203a02ec1cd5380b69d419"
+  },
+  "sss_C.npz": {
+   "sha256": "9e0e4fd25cf8d8f0ab61c48837333622013bf28ad4fa68b2fb1b92240f9543d7"
+  },
+  "sss_D.npz": {
+   "sha256": "c90e6d0f20500e12b19aae61416ee2857be7ad452f1312ca0172a54772370c63"
+  },
+  "sss_S.npz": {
+   "sha256": "03872b7ad053d9684f6f446f1e09726cba85ae7d5c9acd9ed91d084e4ab999bf"
+  },
+  "sss_M.npz": {
+   "sha256": "f8e1760f12d0c1cf7e3b944eb9e8d7dd180a4deeb970d8f9e1265b240c765428"
+  },
+  "sss_diag.py": {
+   "sha256": "e7b10ba046cc388ed9bc351c165cbe01b9022c8e88afd17acd6eb530afddf499"
+  },
+  "sss_split.py": {
+   "sha256": "30433c5a64365e64d447e338ab3b781eb54026f4cd8a2995c8305221bf6a53a0"
+  },
+  "sss_state_map.py": {
+   "sha256": "a77ea74785e98b6da6e45c674b6335f0049ca1088cbeea6fdfb58ea01ddd9266"
+  },
+  "sss_analyze.py": {
+   "sha256": "8051031889b52b18bac07b1cc3d6f76ecf48a1fa8bc8992bfe5c367fa550e2bd"
+  },
+  "sss_map_an.py": {
+   "sha256": "8906545fd18b87ab42eb11253723ae2f0fc89e730838bc1caa0376469a6b5cd2"
+  },
+  "sss_figs.py": {
+   "sha256": "8a8d9993c3a1075747e862b0dd5d74ab203b260619b3a2b0795476bf78d43293"
+  }
+ },
+ "source_location": "results/coflo145/first_hit_dev/sss_state_diagnosis/ (gitignored; copied from the session scratchpad)"
+}

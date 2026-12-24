@@ -106,7 +106,7 @@
     <table id="t-build"></table>
     <div class="buttons">
       <button id="b-build" title="Build the state for the current scene now">Rebuild state</button>
-      <button id="b-drop" title="Drop the resident state (the image shows n = 1, 2 only)">Drop state</button>
+      <button id="b-drop" title="Drop the resident state (the image shows the camera's part only)">Drop state</button>
     </div>
   </section>
   <section>
@@ -133,8 +133,8 @@
   <section>
     <h2>View</h2>
     <div class="row"><label for="s-channel">Channel</label><div class="ctl"><select id="s-channel">
-      <option value="total">total</option><option value="low">LOW only: emitters, n = 1, 2</option>
-      <option value="high">HIGH only: n ≥ 3</option></select></div></div>
+      <option value="total">total</option><option value="low">LOW only: the camera's part</option>
+      <option value="high">HIGH only: the state's part</option></select></div></div>
     <div class="row"><label for="s-patch">Patches</label><div class="ctl"><select id="s-patch">
       <option value="off">off</option><option value="edges">borders over the image</option>
       <option value="colors">one colour per patch</option></select></div></div>

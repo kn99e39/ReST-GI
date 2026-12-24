@@ -144,6 +144,8 @@ class Scene:
     family = None
     up = "z"
     reconstruct = False                 # readout of the state: assembled (canonical); True adds the mesh edge reconstruction
+    readout = "first"                   # where the camera reads the state: at the "first" hit (the default readout
+                                        # of CoFLO, TransportCamera.trace_first) or at the "second" (trace)
 
     def __init__(self, resolution, edit_mode):
         if edit_mode not in ("inplace", "rebuild"):
@@ -503,9 +505,13 @@ class GlassScene(Scene):
     (r 0.15, L 60), built by experiments/coflo139/scenes_b.DielectricRoom (the WL130B S128 room model with the light
     moved to A_SPH's position). The sphere is a dielectric domain: the backend composes with the WL130B boundary net
     (DielectricOperator, LearnK, max_internal_hits 16, as WL139 Phase D I5 / I6). Edits rebuild the scene: the
-    dielectric room adapter bakes the light position into its kernels."""
+    dielectric room adapter bakes the light position into its kernels.
+    Its camera pass (glass_camera.GlassCamera) estimates the integrals of the second-hit readout, so that readout
+    is this scene's default: at the first hit the caustic would be read from the state at the floor, at the
+    resolution of the state's lattice."""
     family = "glass"
     up = "y"
+    readout = "second"
     RADIUS, LIGHT_RADIUS = 0.30, 0.15
     BOUNDARY_SEED, MAX_INTERNAL_HITS = 13001, 16        # WL139 Phase D protocol "dielectric"
     CAMERA = dict(origin=[0.0, 1.15, 3.3], target=[0.0, 0.45, -0.2], fov_deg=46.0)    # WL130A / D01 view V0

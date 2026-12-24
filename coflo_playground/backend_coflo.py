@@ -1,20 +1,28 @@
 """CoFLO backend of the playground: the canonical transport path of WL139 Phase D, driven interactively.
 
-Per camera frame (TransportCamera, unchanged):
-  trace     EMIT, L1, L2 (physical n = 1, 2) and the x2 query records (glass scene: the same integrals through
-            glass_camera.GlassCamera)
-  read      the resident outgoing state at those records (n >= 3)
+Per camera frame (TransportCamera, unchanged), by the readout in force (`readout`, default: the scene's):
+  first     trace   EMIT, L1 (emitters and the physical n = 1) and the read records at the first hit whose response
+                    is not a delta distribution (TransportCamera.trace_first, the default readout of CoFLO)
+            read    the resident outgoing state at those records (n >= 2)
+  second    trace   EMIT, L1, L2 (physical n = 1, 2) and the x2 query records (glass scene, whose default this is:
+                    the same integrals through glass_camera.GlassCamera)
+            read    the resident outgoing state at those records (n >= 3)
 
-Per state build (the Phase D configuration rebuild and coflo.transport.compose.coflo_response, unchanged):
-  spatial weights, patch relations and patch geometry, medium operator, then
-  s -> q = S s -> E1 = C q -> single = S E1 -> E = generator(geometry, s) -> learned = S C S E -> explicit = S C single
+Per state build (the Phase D configuration rebuild, unchanged): spatial weights, patch relations and patch geometry,
+medium operator, then the state the viewport reads, T = single + explicit + learned:
 
-What the playground adds is only how the result is held. Phase D keeps every emitted state apart on the host; the
-viewport needs their sum T = single + explicit + learned, so the emitted states are summed as they arrive and one
-state stays on the device for reading (plus, with a medium, the rows of q on the medium boundary). A scene without a
-trained generator (cushion) has T = b_2 + b_3 + ... instead: every order explicitly from the one before it
-(coflo.transport.compose.explicit_orders, the diagnostic arm the WL141 batches use). Depending on the
-free device memory the sum is formed on the device or on the host (`state_memory`); the stage timings say which.
+  first     as one state, coflo.transport.compose.coflo_total:
+            s -> q = S s -> E1 = C q -> E = generator(geometry, s) -> G = S (E1 + E) -> T = S (E1 + C G)
+            The last response is the read response of coflo.transport.material_readout: the camera reads T at the
+            surface point itself, so the material group and scale of that point are applied at the read
+  second    coflo.transport.compose.coflo_response, summed as its states arrive:
+            s -> q = S s -> E1 = C q -> single = S E1 -> E = generator(geometry, s) -> learned = S C S E -> explicit = S C single
+            (also the first-hit readout of a scene with a ray-interface domain, which coflo_total does not hold)
+
+With a medium the rows of q on the medium boundary are kept as well. A scene without a trained generator (cushion)
+has T = b_2 + b_3 + ... instead: every order explicitly from the one before it (first: explicit_total, summed on the
+incident side; second: explicit_orders, the diagnostic arm the WL141 batches use). Depending on the free device
+memory the state is formed on the device or on the host (`state_memory`); the stage timings say which.
 """
 
 import time
@@ -69,10 +77,13 @@ class ZeroOnPatches:
 
 class CofloBackend:
     def __init__(self, scene="near", resolution=256, checkpoints=None, edit_mode="inplace", state_memory="auto",
-                 generator=True, components=True, partition="atlas"):
+                 generator=True, components=True, partition="atlas", readout=None):
         if state_memory not in ("auto", "device", "host"):
             raise ValueError(state_memory)
+        if readout not in (None, "first", "second"):
+            raise ValueError(readout)
         self.scene = scenes.make(scene, resolution, edit_mode, partition)      # sets the Mitsuba variant
+        self.readout = readout or self.scene.readout
         import torch
         self.torch = torch
         self.state_memory = state_memory
@@ -81,10 +92,11 @@ class CofloBackend:
         self.cam.set(self.scene.default_camera())
         self._attach()
         self.T_dev = None           # resident state T = single + explicit + learned, on the device
+        self.read = None            # MaterialReadout of the resident state when it is a read state (first-hit readout)
         self.T_host = None          # host copy of the state that was resident before the running build
         self.q_rows = self.s_rows = self.q_patches = None       # q and Single-flight rows on the medium boundary
         self.last_mode = None
-        self._describe = dict(self.scene.describe(), edit_mode=self.scene.edit_mode,
+        self._describe = dict(self.scene.describe(), edit_mode=self.scene.edit_mode, readout=self.readout,
                               components=None if self.comp is None else self.comp["files"],
                               patches=int(self.scene.car.NP), patch_surfaces=self._patch_surfaces(),
                               state_bytes=int(self._field_bytes()))
@@ -97,7 +109,8 @@ class CofloBackend:
 
     def _field_bytes(self):
         car = self.scene.car
-        return car.NP * car.NB * OUTGOING_PER_BIN * 3 * 4
+        rows = car.NP if self.read is None else self.read.rows      # a read state has more rows on multi-material faces
+        return rows * car.NB * OUTGOING_PER_BIN * 3 * 4
 
     def describe(self):
         return dict(self._describe, edit_mode=self.scene.edit_mode, edit_fallback=self.scene.fallback)
@@ -125,6 +138,8 @@ class CofloBackend:
     def apply_scene(self, config):
         t = self.scene.apply(config)
         self._attach()
+        if self.read is not None:           # the resident read state is read through the current scene and carrier
+            self.read.carrier, self.read.group_scale = self.scene.car, self.scene.group_scale()
         return t
 
     def set_camera(self, camera):
@@ -180,7 +195,7 @@ class CofloBackend:
     def trace(self, spp, seed):
         t0 = self._sync()
         cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16))
-        base, samples = cam.trace()
+        base, samples = cam.trace_first() if self.readout == "first" else cam.trace()
         return dict(cam=cam, base=base, samples=samples), dict(camera_trace=_ms(self._sync() - t0))
 
     def shade(self, sample):
@@ -190,14 +205,20 @@ class CofloBackend:
         cam, base, samples = sample["cam"], sample["base"], sample["samples"]
         image = lambda x: x.reshape(res, res, 3).to(torch.float32).cpu().numpy()
         t0 = self._sync()
-        direct = image(base["EMIT"] + base["L1"] + base["L2"])
+        first = self.readout == "first"
+        direct = image(base["EMIT"] + base["L1"] if first else base["EMIT"] + base["L1"] + base["L2"])
         state = None
         if self.T_dev is not None:
             car = self.scene.car
-            T = FunctionalField(car, 5, 11, values=self.T_dev)
-            high = cam.read(samples, T)                              # W1 T(x2, -w_i): n >= 3
+            T = FunctionalField(car, 5, 11, values=self.T_dev) if self.read is None else self.read.field(self.T_dev)
+            high = cam.read(samples, T)         # first hit: T(y, w), n >= 2; second hit: W1 T(x2, -w_i), n >= 3
             state = image(high)
-            if self.q_rows is not None:
+            if self.q_rows is not None and first:
+                # medium boundary: a read on it takes every order from the state, so n = 1 is the medium's q there
+                like = T if self.read is None else T.base
+                low = cam.read(samples, SubsetField(like, self.q_patches, self.q_rows), medium_only=True)
+                state = np.stack([image(low), image(high)])
+            elif self.q_rows is not None:
                 # medium boundary (transport_camera docstring; the bands of Phase D camera_bands): L2 reads q at x2
                 # on the boundary; a first hit on the boundary reads the outgoing states there directly
                 # (q: n = 1, single: n = 2, Global: n >= 3)
@@ -214,7 +235,7 @@ class CofloBackend:
 
     def drop_state(self):
         from coflo.physical.interop import release_device_memory
-        self.T_dev = self.T_host = self.q_rows = self.s_rows = self.q_patches = None
+        self.T_dev = self.T_host = self.q_rows = self.s_rows = self.q_patches = self.read = None
         release_device_memory()
 
     def _free_bytes(self):
@@ -241,7 +262,7 @@ class CofloBackend:
         else:
             mode, evict = "host", self.T_dev is not None
         t["memory_mode"] = mode + (" (old to host)" if evict else "")     # the previous state waits on the host
-        averaging = round_index > 0 and self.T_dev is not None
+        averaging = round_index > 0 and self.T_dev is not None and (self.readout == "first") == (self.read is not None)
         if evict:
             t0 = self._sync()
             progress("moving the resident state to the host")
@@ -252,7 +273,7 @@ class CofloBackend:
         failure = None
         try:
             with torch.no_grad():
-                new, q_rows, s_rows, q_patches = self._compose(settings, seed, mode, abort, progress, t)
+                new, q_rows, s_rows, q_patches, read = self._compose(settings, seed, mode, abort, progress, t)
         except Aborted as e:
             failure = Aborted(*e.args)
         except Exception as e:
@@ -273,9 +294,13 @@ class CofloBackend:
         from coflo.transport.readout import assemble_values
         car = self.scene.car
         # the edge reconstruction is asked for only where it is used: branches without the WL141 readout lack the option
-        assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}))
+        if read is not None:
+            read.field(new).assemble(reconstruct=self.scene.reconstruct)
+        else:
+            assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}))
         if q_rows is not None:
             assemble_values(q_rows, car, (5, 5, 11, 11), patches=q_patches)
+        if s_rows is not None:
             assemble_values(s_rows, car, (5, 5, 11, 11), patches=q_patches)
         t["state_assemble"] = _ms(self._sync() - t0)
         if averaging:                       # running mean over state rounds (independent seeds)
@@ -285,8 +310,9 @@ class CofloBackend:
             del old
             if q_rows is not None and self.q_rows is not None:
                 q_rows = q_rows / (k + 1) + self.q_rows * (k / (k + 1))
+            if s_rows is not None and self.s_rows is not None:
                 s_rows = s_rows / (k + 1) + self.s_rows * (k / (k + 1))
-        self.T_dev, self.T_host = new, None
+        self.T_dev, self.T_host, self.read = new, None, read
         self.q_rows, self.s_rows, self.q_patches = q_rows, s_rows, q_patches
         release_device_memory()
         t["state_finalize"] = _ms(self._sync() - t0)
@@ -294,9 +320,9 @@ class CofloBackend:
         return t
 
     def _compose(self, settings, seed, mode, abort, progress, t):
-        """The Phase D configuration rebuild and coflo_response for the current scene. Returns (T, q rows and
-        Single-flight rows on the medium boundary or None, medium patches or None); T is on the device (mode 'device')
-        or on the host."""
+        """The Phase D configuration rebuild and the composition for the current scene. Returns (T, q rows and
+        Single-flight rows on the medium boundary or None, medium patches or None, the MaterialReadout of T or None);
+        T is on the device (mode 'device') or on the host."""
         from coflo.training import global_training as GT
         from coflo.transport.compose import coflo_response
         from coflo.transport.generator import PatchGeometry
@@ -343,6 +369,13 @@ class CofloBackend:
             t["patch_geometry"] = _ms(self._sync() - t2)
             check("relations")
         orders = comp.get("explicit_orders") or 0       # no generator: T = b_2 .. b_orders, physically
+        read = None
+        if self.readout == "first":
+            from coflo.transport.material_readout import MaterialReadout
+            read = MaterialReadout(car, spatial)
+            domains = medium if isinstance(medium, (list, tuple)) else ([] if medium is None else [medium])
+            if not any(getattr(d, "interface", "state") == "rays" for d in domains):
+                return self._compose_total(settings, seed, mode, check, t, spatial, gen, geo, medium, q_patches, orders, read)
         last = "explicit" if gen is not None else f"order {orders + 1}" if orders > 2 else "single"
         acc = {"T": None, "q": None, "s": None, "ms": 0.0}
         rows = lambda field: field.values.view(car.NP, -1, 3)[q_patches].reshape(-1, 3).clone()
@@ -370,7 +403,8 @@ class CofloBackend:
 
         progress("source")
         timing = coflo_response(fx, car, ops, spatial, emit, launches=settings.launches, packets=settings.packets,
-                                seed=seed + 50, generator=gen, geometry=geo, medium=medium)
+                                seed=seed + 50, generator=gen, geometry=geo, medium=medium,
+                                **({} if read is None else dict(read=read)))
         for k, v in timing.items():
             t[f"state_{k}"] = _ms(v)
         if orders > 2:
@@ -386,7 +420,28 @@ class CofloBackend:
                 del field_k
             t["state_orders"] = _ms(self._sync() - t0)
         t["state_accumulate"] = round(acc["ms"], 2)
-        return acc["T"], acc["q"], acc["s"], q_patches
+        return acc["T"], acc["q"], (None if read is not None else acc["s"]), q_patches, read
+
+    def _compose_total(self, settings, seed, mode, check, t, spatial, gen, geo, medium, q_patches, orders, read):
+        """The state of the first-hit readout as one read state (coflo_total; explicit_total without a generator)."""
+        from coflo.transport.compose import coflo_total, explicit_total
+        sc, comp = self.scene, self.comp
+        fx, car, ops = sc.fx, sc.car, comp["operators"]
+        kept = {}
+
+        def emit_q(q):
+            if q_patches is not None:
+                kept["q"] = q.values.view(car.NP, -1, 3)[q_patches].reshape(-1, 3).clone()
+
+        common = dict(launches=settings.launches, packets=settings.packets, seed=seed + 50, medium=medium, emit_q=emit_q,
+                      read=read, step=lambda name: check(f"state {name}"))
+        if gen is None and orders > 2:
+            R, timing = explicit_total(fx, car, ops, spatial, orders=orders, **common)
+        else:
+            R, timing = coflo_total(fx, car, ops, spatial, generator=gen, geometry=geo, **common)
+        for k, v in timing.items():
+            t[f"state_{k}"] = _ms(v)
+        return (R.values if mode == "device" else R.values.cpu()), kept.get("q"), None, q_patches, read
 
     def _frame_of(self, car):
         """Centre and half extent of the patch centres (experiments/coflo139/phase_c.frame_of); used only when the

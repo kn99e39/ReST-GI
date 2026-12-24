@@ -15,6 +15,7 @@ from coflo.rendering.first_hit import FirstHitRenderer, relation_holds_emitters
 from coflo.rendering.transport_camera import TransportCamera
 from coflo.transport.compose import coflo_total
 from coflo.transport.link_coupling import scene_coupling
+from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, rotation_operators
 from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
 from coflo.transport.readout import assembled
@@ -87,10 +88,17 @@ class FirstHitRendererTest(unittest.TestCase):
         image, info = renderer.image(8, 7, reads=2)
         # the same calls by hand
         coupling = scene_coupling(adapter, car, ordered=True, **LINKS)
-        R, _ = coflo_total(adapter, car, rotation_operators(ops, car), spatial, launches=1, packets=1, seed=0, generator=net,
-                           geometry=(local, coupling.rel), coupling=coupling)
-        assembled(R)
+        total = lambda read: coflo_total(adapter, car, rotation_operators(ops, car), spatial, launches=1, packets=1, seed=0,
+                                         generator=net, geometry=(local, coupling.rel), coupling=coupling, read=read)[0]
+        R = assembled(total(MaterialReadout(car, spatial)))         # the read state: the material at the read point
         torch.testing.assert_close(renderer.state.values, R.values, rtol=1e-5, atol=1e-6 * float(R.values.abs().max()))
+        # without it the state is the composition's outgoing state; one grey material: the same state up to the
+        # sampling error of the spatial weights, which the read state does not have
+        plain = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, material=False)
+        plain.update()
+        outgoing = assembled(total(None))
+        torch.testing.assert_close(plain.state.values, outgoing.values, rtol=1e-5, atol=1e-6 * float(outgoing.values.abs().max()))
+        self.assertLess(float((R.values * ALBEDO - outgoing.values).abs().max() / outgoing.values.abs().max()), 0.05)
         cam = TransportCamera(adapter, car, 8, 7, batch=8)
         base, records = cam.trace_first(reads=2)
         expected = base["EMIT"] + base["L1"] + cam.read(records, R)

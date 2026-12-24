@@ -17,7 +17,8 @@ numbers are for looking at behaviour, not for a worklog.
 | Pose rule for the WL101 rooms (`rules.py`) | Yes, against every WL100 configuration and light row |
 | In-place editing against a full rebuild (`--selfcheck`) | Yes for `near`, `sss` and `area`: same object ids, same direct image (relative L2 below 2e-7), same patch centres and normals |
 | State build after a sphere move, in place against rebuild | `near` and `sss`: the differences shrink with the budget as sampling noise does, and the image means agree within 0.1 %. Not run for `area` |
-| Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels |
+| Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels (with the second-hit readout, before the first-hit readout became the default) |
+| First-hit readout (the default; `--readout`) | Backend only, outside the browser: `near`, `sss`, `area`, `cushion` and, with `--readout first`, `glass`; one draft state build each at the start pose, 256², 64 samples per pixel. The image mean differs from the second-hit readout by −1.4 % (`sss`) to +0.1 % (`area`). `sss` also with the `medium` and `phase_d` budgets. Not checked: the browser, edits, refine rounds, and accuracy against a path-traced reference |
 | `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: one draft state build at the A_SPH configuration and one after a rebuild with the sphere and light moved inside the trained range (about 2.5 s per build, 7 to 9 GB peak); the direct, state and total images are finite. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft`, and accuracy against a path-traced reference |
 
 | `cushion`, both partitions | In-place editing against rebuild for a move and a turn: same object ids and patch indices, direct image within 2e-8 relative L2. State built at the start pose (`draft`, `medium`) and at one moved pose (`draft`): the mean of the n ≥ 3 part is 0.989 to 0.995 of a path-traced reference with the same path length. Browser with the grid partition: drag, turn, state rebuild |
@@ -36,6 +37,11 @@ Both passes have the same mean within the sampling error (n <= 2 image, the
 default and one moved configuration); a 4 spp frame at 256² took 148 ms instead
 of 106 ms on the RTX 5080. It assumes one glass sphere, one sphere light and
 otherwise diffuse surfaces.
+
+`glass` keeps the second-hit readout as its default, because that is the
+readout `glass_camera.py` implements. `--readout first` runs it with the plain
+first-hit pass: the light through the glass is then read from the state on the
+floor, and the caustic has only the resolution of the state's lattice.
 
 A state build is not bit-repeatable: two builds of one scene with one seed
 differ by about the sampling noise of the budget. The cause was not looked
@@ -121,8 +127,10 @@ The Memory table then shows edit mode `rebuild` and the reason.
 | `mock` | CPU stand-in | two boxes, sphere, light | none |
 
 Checkpoints are read from `results/coflo139/phase_c` (`<scene>_operators.pt`,
-`<scene>_generator.pt`, `sss_kernel.pt`). `--checkpoints DIR` points somewhere
-else; `glass` reads `results/coflo_playground/glass`. A further trained scene
+`<scene>_generator.pt`); the scatter kernel of `sss` is the atom kernel
+`results/coflo139a/atom_v2/atom_kernel.pt`, the canonical medium since WL139D.
+`--checkpoints DIR` points somewhere else; `glass` reads
+`results/coflo_playground/glass`. A further trained scene
 needs its own components and a scene class in `scenes.py`.
 
 ### The cushion room
@@ -158,12 +166,22 @@ training scene, so any other sphere position is outside the range.
 
 The image is the sum of two parts.
 
-- **Direct part**: emission and the first two bounces, traced by
-  `TransportCamera` for the current geometry at every frame.
-- **State part**: the resident CoFLO state read at the camera hits. The state
-  is the sum of the `single`, `learned` and `explicit` arms of
-  `coflo_response`, as Phase D composes them, plus the medium terms for `sss`.
-  In `cushion` it is the sum of the explicit path orders instead.
+- **Direct part**: what `TransportCamera` traces for the current geometry at
+  every frame: the emitters the camera sees and the first bounce (n = 1), a
+  next-event estimate at the first hit. A mirror, a glass boundary or a lobe
+  narrower than one direction bin is followed to the next surface first.
+- **State part**: the resident CoFLO state read at that hit, one read a
+  sample: every order from n = 2 on. The state is `coflo_total`,
+  R = S (E1 + C G), built as a read state (`MaterialReadout`): the lattice
+  holds the light without the material pattern, and the read applies the
+  material and the texture of the read point, so textures stay sharp. With
+  `sss` the medium boundary adds its n = 1 term from the state. In `cushion`
+  the state is the sum of the explicit path orders (`explicit_total`).
+
+`--readout second` gives the earlier order instead: the camera also traces the
+second bounce (n = 2) and reads the state at the second hit, where it is
+gathered over a hemisphere. That hides the state's own noise and lattice, and
+costs a second ray and a noisy estimate per sample.
 
 After a geometry edit the order is:
 
@@ -184,7 +202,7 @@ A camera move needs no state build. It only restarts accumulation.
 | Geometry edit: apply | time to push the edit into the scene and the carrier |
 | edit → preview | from the edit command to the first frame that shows it |
 | edit → state | from the edit command to the first frame with a current state |
-| State build | per-stage times of the last build, in the stage names of `coflo_response` |
+| State build | per-stage times of the last build, in the stage names of the composition |
 | State budget | launches × packets of the build |
 | Memory | device memory in use, and where the state was summed (device or host) |
 
@@ -199,9 +217,9 @@ orientation only:
 | Step | Time |
 |---|---|
 | scene update of a box or sphere move | about 15 ms |
-| camera trace, 2 samples per pixel | about 28 ms |
-| state read | about 20 ms |
-| state build | 4.1 to 4.3 s |
+| camera trace, 2 samples per pixel | about 30 ms |
+| state read | about 25 ms |
+| state build | 2.1 to 3.6 s |
 
 ## Controls
 
@@ -228,6 +246,7 @@ says why.
 |---|---|---|
 | `--preset` | `draft` | state budget: `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22 |
 | `--partition` | `atlas` | `cushion` only: `atlas` or `grid` |
+| `--readout` | `first`; `second` for `glass` | where the camera reads the state: at the first hit, or at the second hit after its own second bounce |
 | `--patch-view` | `off` | patch view at the start: `off`, `edges` or `colors` |
 | `--resolution` | 256 | viewport side in pixels (32 to 1024) |
 | `--edit-mode` | `inplace` | `inplace` edits the Mitsuba scene and moves the carrier; `rebuild` makes a new adapter per edit, as Phase D does |
@@ -245,14 +264,15 @@ can be changed in the panel while it runs.
 | Channel | Content |
 |---|---|
 | total | everything |
-| LOW only | emitters seen directly and path orders n = 1 and 2 |
-| HIGH only | path orders n ≥ 3 |
+| LOW only | the camera's part: emitters seen directly and path order n = 1 (with `--readout second` also n = 2) |
+| HIGH only | the state's part: path orders n ≥ 2 (with `--readout second` n ≥ 3) |
 
-The split by order is the one of Phase D `camera_bands`. In `near` and `area`
-LOW is the direct part and HIGH is the state part. In `sss` the medium boundary
-is read from the state for every order, so LOW also takes the state's `q`
-reading (n = 1 at a first hit, n = 2 at the second hit) and the `single`
-reading at a first hit (n = 2).
+In `near`, `area` and `cushion` LOW is the direct part and HIGH is the state
+part. In `sss` the medium boundary is read from the state for every order, so
+LOW also takes the state's `q` reading there (n = 1 at a first hit). With
+`--readout second` the split is the one of Phase D `camera_bands`, and LOW
+takes the `q` reading at the second hit (n = 2) and the `single` reading at a
+first hit (n = 2) as well.
 
 ### Patch view
 
@@ -285,11 +305,24 @@ image pixel wide, so a higher resolution gives finer lines.
   about 300 scene builds in one process (WL139 worklog). The panel counts the
   builds. Whether in-place editing stays clear of the limit is not yet known.
 - **Memory.** The resident state is one functional field on the device, about
-  2.3 MB per patch, so about 3 GB for the 1,306 patches of `near`. A build
-  needs more than that for a short time. Another job on the same GPU may leave
-  too little; `--state-memory host` lowers the peak at the cost of copies.
-- **Isolated bright pixels in `near`.** They belong to the direct part, not to
-  the state: the second-bounce term L2, where the second hit lies on the
+  2.3 MB per row. The read state of the first-hit readout has one row per
+  patch and one more for every further material on a face: 1,698 rows for the
+  1,306 patches of `near`, about 3.9 GB. A build needs more than that for a
+  short time. Another job on the same GPU may leave too little;
+  `--state-memory host` lowers the peak at the cost of copies.
+- **The first-hit readout shows the state as it is.** At the `draft` budget
+  the state's sampling noise is visible as slow patterns: blotches on walls
+  (the traced coupling) and, in `sss`, petal-like patterns on the sphere that
+  meet at the pole of its patch grid (the sampled medium application, 2^20
+  atoms). They change with the seed and fade with the budget: `medium` removes
+  them in `sss` (state build 49 s instead of 3.4 s on the RTX 5080). Refine
+  rounds average them out over time. Independent of the budget, a wall can
+  show faint rays around the point straight in front of the camera (below
+  1 % RMS in `sss`): the state is not exactly constant over the outgoing
+  direction on a diffuse surface. The second-hit readout hides both.
+- **Isolated bright pixels in `near` with `--readout second`.** They belong to
+  the direct part, not to the state: the second-bounce term L2, where the
+  second hit lies on the
   mirror-like panel (GGX roughness 0.01; the brightest ones) or on the wall
   close to the light. A next-event estimate there is rarely large, and then
   very large. The estimator is the one of `TransportCamera`, unbiased, and the

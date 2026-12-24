@@ -1,5 +1,5 @@
-"""The single-state composition (coflo.transport.compose.coflo_total): R = S (E1 + C G) equals the sum of the parts
-that coflo_response returns one by one."""
+"""The single-state compositions (coflo.transport.compose): coflo_total, R = S (E1 + C G), equals the sum of the parts
+that coflo_response returns one by one; explicit_total equals the sum of the explicit orders."""
 import math
 import unittest
 from types import SimpleNamespace
@@ -11,8 +11,10 @@ import torch
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
-from coflo.transport.compose import coflo_response, coflo_total
+from coflo.transport.compose import coflo_response, coflo_total, explicit_orders, explicit_total
+from coflo.transport.field import FunctionalField
 from coflo.transport.link_coupling import scene_coupling
+from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, rotation_operators
 from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
 
@@ -52,6 +54,39 @@ class SingleStateComposition(unittest.TestCase):
         self.assertLess(float((got - expected).abs().sum() / expected.abs().sum()), 1e-5)
         torch.testing.assert_close(got, expected, rtol=0, atol=1e-5 * float(expected.abs().max()))
         self.assertEqual(set(seconds), {"source", "response", "coupling", "generator"})
+
+    def test_the_explicit_total_equals_the_sum_of_the_explicit_orders(self):
+        spec = lambda name, kind, m, size: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size)
+        car = SurfaceCarrier([spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5),
+                              spec("cube", "box", pose(.3, (-.2, 0., .3)), .3)], device="cuda")
+        adapter = SimpleNamespace(emitters=[(spec("panel", "rect", pose(.3, (0., 0., 1.9), FLIP), .6), (3., 2., 1.))])
+        coupling = scene_coupling(adapter, car, ordered=True, eps=2., max_level=4, vis_level=1, r0=1, eps_r=4., max_r=1)
+        group_scale = lambda patch, q: (torch.zeros_like(patch), torch.full((len(patch), 3), .7, dtype=torch.float64, device=patch.device))
+        ops = rotation_operators({0: AngularCompiler(car.nz, car.nphi, 7, 11).compile([DiffuseResponse(seed=1)], 64, seed=1)}, car)
+        spatial = SpatialWeights(car, 7, 5, group_scale, per_node=16, seed=2, stratified=True)
+        kw = dict(launches=1, packets=1 << 10, seed=5, coupling=coupling)
+        parts = {}
+        coflo_response(adapter, car, ops, spatial, lambda name, field: parts.__setitem__(name, field.values.clone()), **kw)
+        expected = parts["single"].double().cpu()
+        start = FunctionalField(car, 5, 11, values=parts["single"].clone())
+        orders = []
+        for k, b in explicit_orders(adapter, car, ops, spatial, start, 2, 4, **kw):
+            orders.append(k)
+            expected = expected + b.values.double().cpu()
+        self.assertEqual(orders, [3, 4])
+        steps = []
+        total, seconds = explicit_total(adapter, car, ops, spatial, orders=4, step=steps.append, **kw)
+        got = total.values.double().cpu()
+        self.assertLess(float((got - expected).abs().sum() / expected.abs().sum()), 1e-5)
+        self.assertEqual(set(seconds), {"source", "response", "coupling"})
+        self.assertEqual(steps.count("response"), 4)                 # q, b_2, b_3 and the last one; three couplings
+        self.assertEqual(steps.count("coupling"), 3)
+        # as a read state: the same sum without the material pattern (one group of constant scale 0.7 here)
+        read = MaterialReadout(car, spatial)
+        R, _ = explicit_total(adapter, car, ops, spatial, orders=4, read=read, **kw)
+        self.assertEqual(R.values.shape[0], got.shape[0])           # one group a face: no extra rows
+        ratio = float((R.values.double().cpu() * .7).sum() / got.sum())
+        self.assertLess(abs(ratio - 1.), 2e-2)
 
 
 if __name__ == "__main__":

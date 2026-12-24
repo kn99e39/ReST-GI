@@ -269,6 +269,7 @@ class SpatialWeights:
         True requires a square per_node; False always draws independently."""
         dev = carrier.device
         self.s_in, self.s_out = s_in, s_out
+        self.group_scale = group_scale          # kept for a reader that applies the material at its read point
         side = math.isqrt(per_node)
         if stratified is None:
             stratified = side * side == per_node
@@ -326,6 +327,7 @@ class LayoutSpatial:
 
     def __init__(self, layout, group_scale, per_node=64, seed=0, chunk_patches=256, stratified=None):
         self.layout = layout
+        self.group_scale = group_scale
         self.parts = [SpatialWeights(layout.carrier, s_in, s_out, group_scale, per_node, seed + 7919 * k, chunk_patches,
                                      stratified, patches)
                       for k, (s_in, s_out, patches) in enumerate(layout.spatial_classes())]

@@ -1,37 +1,18 @@
 """Camera readout of the camera-independent transport state (manuscript Eqs. 3 and 18).
 
-For every camera sample, with x1 the first hit and x2 the hit of a direction sampled from the physical response at
-x1 (throughput W1 = f cos / pdf):
+The state B is any field with radiance(patch, bin, q). The camera-side computation is physical (visibility, the
+responses along the camera path, next-event estimates); every order the camera does not own comes from the state it
+reads. There are two readouts, which differ in where the state is read and so in which orders the camera owns:
 
-  EMIT  radiance of an emitter seen directly
-  L1    q(x1, w_o): next-event estimate of the direct scattering at x1                    (n = 1)
-  L2    W1 q(x2, -w_i): next-event estimate of the direct scattering at x2                 (n = 2)
-  H     W1 B(x2, -w_i): the remaining outgoing state queried at x2                          (n >= 3)
+  first hit    trace_first(), render()                    the default readout of CoFLO (owner decision of 2026-12-25)
+  second hit   trace(), render(readout="second")          the earlier readout, kept for comparison and for the
+                                                          harnesses written against it
 
-The state B is any field with radiance(patch, bin, q); several named fields can be read in one pass (H_<name>).
-trace() runs the camera-side computation once and keeps the x2 query records; read() then evaluates any state
-against them, so states can be read one at a time (or replaced) without repeating the camera-side work.
-Camera-side computation is physical: visibility, the response sampled at x1, and next-event estimates at x1 and
-x2. Higher orders come only from the queried state.
+trace_first() and trace() run the camera-side computation once and keep the read records; read() then evaluates any
+state against them, so states can be read one at a time (or replaced) without repeating the camera-side work.
+render() reads several named fields as it goes (H_<name>) and keeps no records.
 
-Medium boundaries: render() does not read first hits on the medium boundary; those pixels are reported in
-``medium_first``. With trace() / read(), a first hit on the medium boundary reads the outgoing states there directly
-(read(..., where="x1"): q gives n = 1, the Single-flight state n = 2, the Global states n >= 3), because the medium's
-outgoing state already is its camera-side response. At x2 on the medium boundary, H reads the state as on any
-surface; L2 reads the medium's q (render(): ``medium_q``; read(..., medium_only=True)).
-
-Dielectric domains (adapter.dielectric): the camera-side response at a dielectric boundary is the physical excursion
-through it (coflo.physical.tracing.dielectric_walk, radiance mode), one interaction as on the light side. At x1 the
-excursion's continuation is the camera path to x2 (W1 = excursion weight); a continuation that reaches an emitter is
-direct light at x1 (L1), since a smooth dielectric admits no next-event estimate. At x2 on a dielectric boundary, H reads
-the state there as on any surface, and the excursion's continuation to an emitter is L2.
-
-medium_excursion=True treats the medium in the same way: the camera-side response at its boundary is the physical walk
-through it (coflo.physical.tracing.medium_walk; with isotropic scattering and equal indices the walk is its own
-adjoint). First hits on the medium then show the scene behind the excursion instead of the lattice state of the
-boundary, whose node spacing blurs detail of the object finer than its patches; no "x1" records are made.
-
-First-hit readout (trace_first): the state is read at the first hit whose response is not a delta distribution. A
+First-hit readout: the state is read at the first hit whose response is not a delta distribution. A
 hit whose whole response is a delta distribution in direction (an ideal mirror, a smooth dielectric boundary) has no
 outgoing state the camera could read at a direction; there the camera path is continued by the physical response
 (the sampled delta event, or the dielectric excursion) with its throughput T, until it reaches a hit y that is not
@@ -56,6 +37,34 @@ scattering at the hit is still a next-event estimate (L1, with the throughput so
 continuation is not counted (the next-event estimate at the hit already holds it). The continuation is drawn from
 the physical response at the hit. The default min_lobe is one direction bin of the carrier (2 pi / nphi: what a bin
 of the state can tell apart; owner decision of 2026-12-25); min_lobe=None continues delta responses only.
+
+Second-hit readout. For every camera sample, with x1 the first hit and x2 the hit of a direction sampled from the
+physical response at x1 (throughput W1 = f cos / pdf):
+
+  EMIT  radiance of an emitter seen directly
+  L1    q(x1, w_o): next-event estimate of the direct scattering at x1                    (n = 1)
+  L2    W1 q(x2, -w_i): next-event estimate of the direct scattering at x2                 (n = 2)
+  H     W1 B(x2, -w_i): the remaining outgoing state queried at x2                          (n >= 3)
+
+The camera owns the orders n = 1 and 2 and pays one more ray a sample for it; the response at x1 is integrated
+physically, which hides the resolution of the state behind it. The paragraphs below describe this readout.
+
+Medium boundaries: render(readout="second") does not read first hits on the medium boundary; those pixels are
+reported in ``medium_first``. With trace() / read(), a first hit on the medium boundary reads the outgoing states
+there directly (read(..., where="x1"): q gives n = 1, the Single-flight state n = 2, the Global states n >= 3),
+because the medium's outgoing state already is its camera-side response. At x2 on the medium boundary, H reads the
+state as on any surface; L2 reads the medium's q (render(): ``medium_q``; read(..., medium_only=True)).
+
+Dielectric domains (adapter.dielectric): the camera-side response at a dielectric boundary is the physical excursion
+through it (coflo.physical.tracing.dielectric_walk, radiance mode), one interaction as on the light side. At x1 the
+excursion's continuation is the camera path to x2 (W1 = excursion weight); a continuation that reaches an emitter is
+direct light at x1 (L1), since a smooth dielectric admits no next-event estimate. At x2 on a dielectric boundary, H reads
+the state there as on any surface, and the excursion's continuation to an emitter is L2.
+
+medium_excursion=True treats the medium in the same way: the camera-side response at its boundary is the physical walk
+through it (coflo.physical.tracing.medium_walk; with isotropic scattering and equal indices the walk is its own
+adjoint). First hits on the medium then show the scene behind the excursion instead of the lattice state of the
+boundary, whose node spacing blurs detail of the object finer than its patches; no "x1" records are made.
 """
 
 import math
@@ -167,7 +176,7 @@ class TransportCamera:
         return out
 
     def trace(self):
-        """Camera-side pass without any state: EMIT, L1, L2 and medium_first buffers, plus the x2 query records
+        """Camera-side pass of the second-hit readout, without any state: EMIT, L1, L2 and medium_first buffers, plus the x2 query records
         (surface, point, direction toward x1, W1, pixel) that read() evaluates against any state. A state can then be
         read, or replaced, without repeating the camera-side computation."""
         a, n = self.a, self.pixels
@@ -201,6 +210,19 @@ class TransportCamera:
         camera's direct light is not, so the camera's own part can take more samples than the read: H is then the mean
         over the first ``reads`` samples of each pixel, EMIT and L1 over all of them (every sample is an estimate of
         each part by itself, so the image keeps its expectation)."""
+        return self._first_pass(max_delta, min_lobe, reads)
+
+    @staticmethod
+    def _samples(records, reads):
+        cat = lambda i: torch.cat([r[i] for r in records]) if records else None
+        samples = dict(surface=cat(0), point=cat(1), direction=cat(2), weight=cat(3), pixel=cat(4), on_medium=cat(5),
+                       prim=cat(6), count=reads)
+        samples["x1"] = dict(surface=None, point=None, direction=None, weight=None, pixel=None)
+        return samples
+
+    def _first_pass(self, max_delta, min_lobe, reads, each=None):
+        """trace_first. each: a function of the read records of one kernel pass (in the format of the returned
+        samples), called as they come; the records are then not kept and the returned samples are empty."""
         a, n = self.a, self.pixels
         reads = self.spp if reads is None else max(1, min(int(reads), self.spp))
         lobe = None
@@ -221,11 +243,10 @@ class TransportCamera:
             gen = rng(dr.width(pixel), self.seed * 104729 + done + 1)
             self._batch_first(ray, pixel, gen, out, records if done < reads else None, max_delta, lobe)
             done += b
-        cat = lambda i: torch.cat([r[i] for r in records]) if records else None
-        samples = dict(surface=cat(0), point=cat(1), direction=cat(2), weight=cat(3), pixel=cat(4), on_medium=cat(5),
-                       prim=cat(6), count=reads)
-        samples["x1"] = dict(surface=None, point=None, direction=None, weight=None, pixel=None)
-        return {k: v / self.spp for k, v in out.items()}, samples
+            if each is not None and records:
+                each(self._samples(records, reads))
+                records.clear()
+        return {k: v / self.spp for k, v in out.items()}, self._samples(records, reads)
 
     def _batch_first(self, ray, pixel, gen, out, records, max_delta, lobe=None):
         a = self.a
@@ -316,11 +337,33 @@ class TransportCamera:
                                                          None if prim is None else prim[sel]))
         return out / samples.get("count", self.spp)             # trace_first(reads=): fewer records than samples
 
-    def render(self, fields=None, medium_q=None):
-        """Returns {buffer: [res * res, 3] float64 sample means}; buffers EMIT, L1, L2, H_<name> and the mask
-        medium_first (fraction of samples whose first hit is the medium boundary)."""
+    def render(self, fields=None, medium_q=None, readout="first", max_delta=8, min_lobe="bin", reads=None):
+        """One pass that reads the named states as it goes: {buffer: [pixels, 3] float64 sample means}.
+        readout="first" (default): EMIT, L1 and H_<name> = T B(y, w) at the first-hit read points, with the masks
+        medium_first and open (max_delta, min_lobe, reads: see trace_first); medium_q, the medium's state q, adds
+        the order n = 1 of the reads on the medium boundary to L1.
+        readout="second": EMIT, L1, L2, H_<name> = W1 B(x2, -w_i) and the mask medium_first (fraction of samples
+        whose first hit is the medium boundary, which this pass does not read); medium_q gives L2 at x2 on the
+        medium boundary."""
+        if readout not in ("first", "second"):
+            raise ValueError(f"unknown readout {readout!r}")
         a, n = self.a, self.pixels
         fields = fields or {}
+        if readout == "first":
+            zeros = lambda: torch.zeros(n, 3, dtype=torch.float64, device="cuda")
+            H = {f"H_{k}": zeros() for k in fields}
+            first = zeros()                             # the medium's n = 1 at reads on its boundary
+
+            def each(samples):
+                for name, field in fields.items():
+                    H[f"H_{name}"] += self.read(samples, field)
+                if medium_q is not None and self.medium is not None:
+                    first.add_(self.read(samples, medium_q, medium_only=True))
+
+            out, _ = self._first_pass(max_delta, min_lobe, reads, each)
+            out["L1"] = out["L1"] + first
+            out.update(H)
+            return out
         names = ["EMIT", "L1", "L2"] + [f"H_{k}" for k in fields] + ["medium_first"]
         out = {k: torch.zeros(n, 3, dtype=torch.float64, device="cuda") for k in names}
         done = 0

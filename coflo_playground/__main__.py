@@ -33,6 +33,9 @@ def main(argv=None):
                     help="inplace: edit the Mitsuba scene and move the carrier; rebuild: new adapter per edit (Phase D)")
     ap.add_argument("--state-memory", default="auto", choices=["auto", "device", "host"],
                     help="where the emitted states are summed during a build")
+    ap.add_argument("--readout", default=None, choices=["first", "second"],
+                    help="where the camera reads the state: first hit (the default readout of CoFLO) or second hit "
+                         "(the earlier readout; the default of the glass scene, whose camera pass estimates it)")
     ap.add_argument("--no-generator", action="store_true", help="Single-flight state only (no Global generator)")
     ap.add_argument("--no-auto-update", action="store_true", help="build the state only on request")
     ap.add_argument("--host", default="127.0.0.1")
@@ -66,7 +69,8 @@ def main(argv=None):
         from .backend_coflo import CofloBackend
         print(f"[playground] loading scene {a.scene} and its learned components ...", flush=True)
         backend = CofloBackend(a.scene, a.resolution, checkpoints=a.checkpoints, edit_mode=a.edit_mode,
-                               state_memory=a.state_memory, generator=not a.no_generator, partition=a.partition)
+                               state_memory=a.state_memory, generator=not a.no_generator, partition=a.partition,
+                               readout=a.readout)
     engine = Engine(backend, settings)
     httpd = serve(engine, a.host, a.port, names)
     url = f"http://{a.host}:{a.port}/"
