@@ -20,6 +20,8 @@ A backend (backend_coflo.CofloBackend, backend_mock.MockBackend) provides:
   apply_scene(config)   -> {stage: ms}
   set_camera(camera), camera(), set_resolution(res)
   ids()                 uint8 [res, res]: index of the movable object seen by each pixel (255: none)
+  patches()             int32 [res, res]: index of the carrier patch seen by each pixel (-1: none); asked for only
+                        while a patch view is on
   trace(spp, seed)      -> (sample, {stage: ms})           camera-side pass, keeps the records the state is read at
   shade(sample)         -> (direct [res, res, 3], state or None, {stage: ms}); direct is the camera-side physical
                         part (emitters, n = 1, 2). state is what was read from the resident state: [res, res, 3]
@@ -51,6 +53,8 @@ PRESETS = {
 
 
 CHANNELS = ("total", "low", "high")
+PATCH_VIEWS = ("off", "edges", "colors")
+CHOICES = dict(channel=CHANNELS, patch_view=PATCH_VIEWS)
 
 
 def _orders(state):
@@ -78,6 +82,7 @@ class Settings:
     debounce_ms: int = 200          # quiet time after the last scene edit before a state build starts
     refine_rounds: int = 0          # further state rounds (new seeds) averaged in while idle
     channel: str = "total"          # total | low (emitters and n = 1, 2) | high (n >= 3)
+    patch_view: str = "off"         # off | edges (patch borders over the image) | colors (one colour per patch)
     resolution: int = 256
 
     def update(self, values):
@@ -99,8 +104,8 @@ class Settings:
                 lo, hi = LIMITS[f.name]
                 if not lo <= v <= hi:
                     raise ValueError(f"{f.name} = {v} outside [{lo}, {hi}]")
-            if f.name == "channel" and v not in CHANNELS:
-                raise ValueError(f"channel {v!r}")
+            if f.name in CHOICES and v not in CHOICES[f.name]:
+                raise ValueError(f"{f.name} {v!r}")
             new[f.name] = v
         changed = {k for k, v in new.items() if v != getattr(self, k)}
         for k in changed:
@@ -133,14 +138,17 @@ class FrameStore:
             return (self.index, self.data) if self.index > after else (after, None)
 
 
-def pack_frame(header, image, ids=None):
-    """[u32 header bytes][header JSON, padded to 4 bytes][float32 RGB, h * w * 3][uint8 ids, h * w (optional)]."""
-    h = dict(header, ids=ids is not None)
+def pack_frame(header, image, ids=None, patches=None):
+    """[u32 header bytes][header JSON, padded to 4 bytes][float32 RGB, h * w * 3][uint8 ids, h * w (optional)]
+    [int32 patch indices, h * w (optional)]."""
+    h = dict(header, ids=ids is not None, patches=patches is not None)
     text = json.dumps(h, separators=(",", ":"), default=_json).encode("utf8")
     text += b" " * (-len(text) % 4)
     parts = [struct.pack("<I", len(text)), text, np.ascontiguousarray(image, dtype="<f4").tobytes()]
     if ids is not None:
         parts.append(np.ascontiguousarray(ids, dtype=np.uint8).tobytes())
+    if patches is not None:
+        parts.append(np.ascontiguousarray(patches, dtype="<i4").tobytes())
     return b"".join(parts)
 
 
@@ -152,6 +160,16 @@ def unpack_frame(data):
     image = np.frombuffer(data, "<f4", h * w * 3, 4 + n).reshape(h, w, 3)
     ids = np.frombuffer(data, np.uint8, h * w, 4 + n + h * w * 12).reshape(h, w) if header["ids"] else None
     return header, image, ids
+
+
+def unpack_patches(data):
+    """The patch indices of a packed frame: [h, w] int32, or None."""
+    n = struct.unpack_from("<I", data, 0)[0]
+    header = json.loads(data[4:4 + n].decode("utf8"))
+    h, w = header["height"], header["width"]
+    if not header["patches"]:
+        return None
+    return np.frombuffer(data, "<i4", h * w, 4 + n + h * w * (13 if header["ids"] else 12)).reshape(h, w)
 
 
 def _json(x):
@@ -193,8 +211,8 @@ class Engine:
         self._edit_received = None      # clock time the newest applied scene edit was received
         self._preview_due = False       # the next published frame is the first one after a scene edit
         self._state_due = False         # the next finished state build is the first one after a scene edit
-        self._ids_dirty = True
-        self._ids = None
+        self._ids_dirty = True          # the pixel maps (object ids, patches) belong to an older scene, camera or size
+        self._ids = self._patches = None
         self._failed = None             # _build_key() of a build that raised
         self._reset_image()
         self._sample = None
@@ -327,7 +345,7 @@ class Engine:
             except ValueError as e:
                 changed = set()
                 self.rejected = dict(kind="settings", reason=str(e))
-            if (self.rejected or "channel" in changed) and self.spp:
+            if (self.rejected or changed & {"channel", "patch_view"}) and self.spp and "resolution" not in changed:
                 self._publish()                      # a rejection or another channel shows without a new sample
             if "resolution" in changed:
                 self.backend.set_resolution(s.resolution)
@@ -432,8 +450,13 @@ class Engine:
         if t0 is not None:
             self.timing["frame"]["total"] = _ms(now - t0)
         if self._ids_dirty or self._ids is None:     # sent with every frame: a client only ever sees the newest one
-            self._ids = self.backend.ids()
+            self._ids, self._patches = self.backend.ids(), None
             self._ids_dirty = False
+        patches = None
+        if self.settings.patch_view != "off":
+            if self._patches is None:
+                self._patches = self.backend.patches()
+            patches = self._patches
         s = self.settings
         self.frame_index += 1
         header = dict(
@@ -443,7 +466,7 @@ class Engine:
                        rounds=self.state_rounds, budget=self.state_budget),
             timing=self.timing, latency=self.latency, config=self.backend.config(), camera=self.backend.camera(),
             rejected=self.rejected, scene_seq=self.scene_seq, settings=dataclasses.asdict(s), memory=self.backend.memory(), status=self.status)
-        self.frames.put(pack_frame(header, self._image(), self._ids), self.frame_index)
+        self.frames.put(pack_frame(header, self._image(), self._ids, patches), self.frame_index)
 
     # ------------------------------------------------------------------------------------- state builds
     def _build(self, round_index):

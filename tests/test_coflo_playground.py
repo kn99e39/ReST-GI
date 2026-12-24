@@ -13,7 +13,7 @@ import numpy as np
 from coflo_playground import camera as CAM
 from coflo_playground import rules
 from coflo_playground.backend_mock import MockBackend
-from coflo_playground.engine import Engine, Settings, pack_frame, unpack_frame
+from coflo_playground.engine import Engine, Settings, pack_frame, unpack_frame, unpack_patches
 from coflo_playground.server import serve
 
 SPHERE = dict(center=[0.9, 0.4, 0.4], radius=0.4)
@@ -113,6 +113,55 @@ class Channels(unittest.TestCase):
             np.testing.assert_allclose(images["low"] + images["high"], images["total"], rtol=1e-6)
         with self.assertRaises(ValueError):
             Settings().update(dict(channel="direct"))
+
+
+class Patches(unittest.TestCase):
+    def test_sent_only_while_the_view_is_on_and_follow_the_scene(self):
+        backend = MockBackend(40)
+        calls = []
+        compute = backend.patches
+        backend.patches = lambda: calls.append(1) or compute()
+        engine = Engine(backend, Settings(resolution=40, auto_update=False))
+        engine.step()
+        self.assertIsNone(unpack_patches(engine.frames.data))
+        self.assertEqual(len(calls), 0)
+        engine.post(dict(type="settings", values=dict(patch_view="colors")))
+        engine._drain()
+        spp = engine.spp
+        engine.step()
+        header, image, ids = unpack_frame(engine.frames.data)
+        first = unpack_patches(engine.frames.data)
+        np.testing.assert_array_equal(first, compute())
+        np.testing.assert_array_equal(ids, backend.ids())           # the older parts of the frame stay where they were
+        self.assertEqual(header["settings"]["patch_view"], "colors")
+        self.assertGreaterEqual(engine.spp, spp)                    # the image is not restarted
+        engine.step()
+        self.assertEqual(len(calls), 1)                             # one lookup per scene, camera and size
+        cfg = backend.default_config()
+        cfg["boxA"]["pos"][0] += 0.4
+        engine.post(dict(type="scene", config=cfg))
+        engine._drain()
+        engine.step()
+        moved = unpack_patches(engine.frames.data)
+        self.assertEqual(len(calls), 2)
+        self.assertTrue((moved != first).any())
+        np.testing.assert_array_equal(moved, compute())
+        engine.post(dict(type="settings", values=dict(patch_view="edges", resolution=32)))
+        engine._drain()
+        engine.step()
+        self.assertEqual(unpack_patches(engine.frames.data).shape, (32, 32))
+        with self.assertRaises(ValueError):
+            Settings().update(dict(patch_view="faces"))
+
+    def test_surface_table_covers_the_patches(self):
+        backend = MockBackend(48)
+        scene, seen = backend.describe(), backend.patches()
+        self.assertEqual(sum(n for _, _, n in scene["patch_surfaces"]), scene["patches"])
+        self.assertLess(int(seen.max()), scene["patches"])
+        ids = backend.ids()
+        for k, (_, first, count) in enumerate(scene["patch_surfaces"][:2]):
+            on = seen[ids == k]
+            self.assertTrue(((on >= first) & (on < first + count)).all())
 
 
 class Loop(unittest.TestCase):

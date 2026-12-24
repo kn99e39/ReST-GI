@@ -1,16 +1,18 @@
-"""Scenes of the playground: the WL139 fixture families that have trained Phase C components.
+"""Scenes of the playground: the WL139 fixture families that have trained Phase C components, and the cushion room.
 
   near   WL101 Mirror Like room   (boxes A and B, the sphere and the point light move)   generator + group operators
   sss    WL101 SSS Sphere room    (boxes A and B, the sphere and the point light move)   + medium scatter kernel
   area   WL138 area-light room    (opaque sphere and the area light move)         generator + group operators
   glass  WL130A A_SPH glass room  (glass sphere and the sphere light move)        generator + group operators
                                                                                   + WL130B boundary net
+  cushion  WL141A cushion room    (LR3 cushion mesh and the cube move)            compiled Lambert operator only: no
+                                                                                  generator was trained for this room
 
 A scene owns the coflo scene adapter (built by the unchanged experiment adapters in experiments/coflo139) and its
 SurfaceCarrier, and applies a configuration {object id: {"pos": [x, y, z], "yaw": rad}} in one of two ways:
 
   inplace   the Mitsuba scene is edited in place (pt86.Ctx.set_geom for the WL101 rooms, scene parameters for the
-            WL138 room) and the carrier is moved by SurfaceCarrier.set_pose; no new scene is created
+            WL138 and cushion rooms) and the carrier is moved by SurfaceCarrier.set_pose; no new scene is created
   rebuild   a new adapter and carrier are built for every configuration, as WL139 Phase D does. Dr.Jit's OptiX
             compile fails after about 300 scene builds in one process (WL139 worklog), so this mode has a budget.
 
@@ -38,7 +40,8 @@ EXP139 = ROOT / "experiments" / "coflo139"
 CHECKPOINTS = ROOT / "results" / "coflo139" / "phase_c"
 MEDIUM_KERNEL = ROOT / "results" / "coflo139a" / "atom_v2" / "atom_kernel.pt"     # canonical sss medium (WL139D)
 GLASS_CHECKPOINTS = ROOT / "results" / "coflo_playground" / "glass"
-SCENES = ("near", "sss", "area", "glass")
+SCENES = ("near", "sss", "area", "glass", "cushion")
+PARTITIONS = ("grid", "atlas")
 SCENE_BUILD_BUDGET = 300        # about where Dr.Jit's OptiX compile starts to fail in one process (WL139 worklog)
 
 
@@ -55,10 +58,38 @@ def experiment_modules():
     return fixtures, scenes_b
 
 
+def cushion_modules():
+    """The WL141 fixture library and the rooms of WL141A (experiments/coflo141, coflo141a), imported unchanged."""
+    for p in (str(ROOT), str(ROOT / "experiments" / "coflo141"), str(ROOT / "experiments" / "coflo141a")):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import mitsuba as mi
+    if mi.variant() != "cuda_ad_rgb":
+        mi.set_variant("cuda_ad_rgb")
+    import run_room
+    import scene141
+    return scene141, run_room
+
+
+def lambert_components():
+    """Components of the cushion room: the compiled Lambert response of WL141 (all its surfaces are diffuse) and no
+    generator. `explicit_orders` = k: the state holds b_2 .. b_k, each order from the one before it."""
+    import torch
+    from coflo.transport.operator import AngularCompiler
+    S, _ = cushion_modules()
+    torch.manual_seed(1)                # lambert() draws from the global stream
+    torch.cuda.manual_seed_all(1)
+    ops = {0: AngularCompiler(4, 16, 7, 11).compile([S.lambert], 512, seed=1)}
+    return dict(operators=ops, generator=None, frame=None, kernel=None, explicit_orders=CushionScene.DEPTH - 1,
+                files=dict(operators="compiled Lambert response", generator="none"))
+
+
 def load_components(family, directory=None, generator=True, medium_kernel=None):
     """Frozen learned components of a family: group operators, Global generator (with its training frame), and the
     medium kernel of sss (medium_kernel: a kernel file; default MEDIUM_KERNEL). Returns a dict; files are read only."""
     import torch
+    if family == "cushion":
+        return lambert_components()
     from coflo.training import global_training as GT
     directory = Path(directory or (GLASS_CHECKPOINTS if family == "glass" else CHECKPOINTS))
     files = {}
@@ -103,6 +134,7 @@ def _ms(t0):
 class Scene:
     family = None
     up = "z"
+    reconstruct = False                 # readout of the state: assembled (canonical); True adds the mesh edge reconstruction
 
     def __init__(self, resolution, edit_mode):
         if edit_mode not in ("inplace", "rebuild"):
@@ -147,6 +179,10 @@ class Scene:
     def set_resolution(self, resolution):
         self.resolution = int(resolution)
         self.fx.resolution = self.resolution
+
+    def group_scale(self):
+        """(patch, q) -> (operator group, RGB scale) of the current scene."""
+        return self.scenes_b.group_scale_fn(self.fx, self.car)
 
     def medium_parts(self):
         """(spec index, world-to-object matrix) of the medium boundary (experiments/coflo139/phase_c.medium_parts)."""
@@ -533,7 +569,148 @@ class GlassScene(Scene):
         return self.car.patch_surface == self.car.index["object"]
 
 
-def make(name, resolution, edit_mode="inplace"):
+# ------------------------------------------------------------------------------------------- WL141A cushion room
+class CushionScene(Scene):
+    """WL141A cushion room: the LR3 cushion (a triangle mesh with texture coordinates) and the cube of WL141 in a closed
+    diffuse room under a rectangular area light. partition: how the two meshes are cut into patches, 'grid' (WL141
+    candidate) or 'atlas' (WL141A, asset texture coordinates). Neither is adopted as canonical."""
+    family = "cushion"
+    up = "z"
+    reconstruct = True                  # the readout WL141 and WL141A report for these partitions (R)
+    DEPTH = 8                           # path orders in the image (WL141)
+    OBJECTS = ("cushion", "cube")
+    LIGHT_Z = 2.38                      # scene141.scene_dict: the light hangs 2 cm below the ceiling
+    GAP = 1e-3
+
+    def __init__(self, resolution, edit_mode="inplace", partition="grid"):
+        super().__init__(resolution, edit_mode)
+        if partition not in PARTITIONS:
+            raise ValueError(f"unknown partition {partition!r}; choose one of {PARTITIONS}")
+        self.partition = partition
+        self.S, self.RR = cushion_modules()
+        self.options = self.RR.OPTIONS["atlas" if partition == "atlas" else "candidate"]
+        self.meshes, poses, self.sizes, _ = self.RR.room("cushion")
+        rest = poses["rest"]
+        turn = {"cushion": 0.0, "cube": 0.5}            # yaw contained in the rest pose (scene141.POSES)
+        self._base, self.half = {}, {}                  # rotation at yaw 0 and half extents in that frame
+        for k in self.OBJECTS:
+            self._base[k] = rules.box_axes(turn[k]) @ rest[k][:3, :3]
+            v = self.meshes[k][0] @ self._base[k].T     # both meshes are centred on their origin
+            self.half[k] = [float(x) for x in np.abs(v).max(0)]
+        self._default = {k: dict(pos=[float(x) for x in rest[k][:3, 3]], yaw=turn[k]) for k in self.OBJECTS}
+        self._config = copy.deepcopy(self._default)
+        self._rebuild(self._config)
+        self._new_carrier()
+        names = [s.shape_id for s in self.fx.specs]
+        self.spec_object = {names.index(k): i for i, k in enumerate(self.OBJECTS)}
+
+    def _poses(self, config):
+        out = {}
+        for k in self.OBJECTS:
+            m = np.eye(4)
+            m[:3, :3] = rules.box_axes(float(config[k].get("yaw", 0.0))).T @ self._base[k]
+            m[:3, 3] = [float(v) for v in config[k]["pos"]]
+            out[k] = m
+        return out
+
+    def default_camera(self):
+        return dict(origin=[0.15, -1.42, 1.25], target=[0.05, 0.3, 0.62], fov_deg=52.0)     # scene141.scene_dict
+
+    def describe(self):
+        x, y, z = self.S.ROOM
+        objects = []
+        for k in self.OBJECTS:
+            h = self.half[k]
+            objects.append(dict(id=k, label=k, kind="box", half=h, yaw=True, trained=None,
+                                bounds=dict(min=[-x, -y, 0.0], max=[x, y, self.LIGHT_Z])))
+        cut = {"grid": "grid (WL141 candidate)", "atlas": "UV atlas (WL141A)"}[self.partition]
+        return dict(name="cushion", title="WL141A cushion room (cushion)", up="z", objects=objects, backend="coflo",
+                    static=[], room=dict(min=[-x, -y, 0.0], max=[x, y, z]), partition=self.partition,
+                    notes=[f"Mesh partition: {cut}.",
+                           "No Global generator was trained for this room: the state is built from physical operators, "
+                           f"order by order up to n = {self.DEPTH}; later bounces are missing.",
+                           "The light is fixed."])
+
+    def validate(self, config):
+        try:
+            poses = self._poses(config)
+            if not all(np.isfinite(m).all() for m in poses.values()):
+                raise ValueError("poses must be finite")
+        except (KeyError, TypeError, ValueError) as e:
+            return False, f"malformed configuration: {e}"
+        x, y, _ = self.S.ROOM
+        for k, m in poses.items():
+            v = self.meshes[k][0] @ m[:3, :3].T + m[:3, 3]
+            lo, hi = v.min(0), v.max(0)
+            if (lo < np.array([-x, -y, 0.0]) + self.GAP).any() or (hi > np.array([x, y, self.LIGHT_Z]) - self.GAP).any():
+                return False, f"the {k} leaves the room"
+        box = [(poses[k][:3, 3], rules.box_axes(float(config[k].get("yaw", 0.0))), np.asarray(self.half[k]))
+               for k in self.OBJECTS]
+        if not rules.obb_separated(*box[0], *box[1], self.GAP):
+            return False, "the bounding boxes of the cushion and the cube intersect"
+        return True, ""
+
+    def group_scale(self):
+        import torch
+        car = self.car
+        albedo = torch.tensor([self.S.ALBEDO[s.shape_id] for s in self.fx.specs], dtype=torch.float64, device="cuda")
+        return lambda patch, q: (torch.zeros(len(patch), dtype=torch.long, device="cuda"), albedo[car.patch_surface[patch]])
+
+    def _specs(self, specs, poses):
+        """The adapter's surface list with the two meshes carried in their object frames at the given poses."""
+        from coflo.geometry.mesh import MeshData
+        from coflo.geometry.surfaces import SurfaceSpec
+        out = []
+        for s in specs:
+            if s.shape_id in poses:
+                V, F, N, UV = self.meshes[s.shape_id]
+                data = MeshData(V, F, N, UV) if self.partition == "atlas" else MeshData(V, F, N)
+                s = SurfaceSpec(s.shape_id, "mesh", tuple(poses[s.shape_id].reshape(-1).tolist()), s.patch_size, data,
+                                **self.options)
+            out.append(s)
+        return out
+
+    def _apply_inplace(self, config):
+        import mitsuba as mi
+        poses = self._poses(config)
+        if self._params is None:
+            self._params = mi.traverse(self.fx.scene)
+        flat = lambda a: mi.Float(np.ascontiguousarray(a, np.float32).reshape(-1))
+        normals = {}
+        for k, m in poses.items():
+            if np.array_equal(m, self._placed[k]):
+                continue
+            V, _, N, _ = self.meshes[k]
+            self._params[f"{k}.vertex_positions"] = flat(V @ m[:3, :3].T + m[:3, 3])
+            if N is not None:
+                normals[k] = flat(N @ m[:3, :3].T)
+        self._params.update()
+        # Mitsuba recomputes the vertex normals of a mesh whose positions changed: the asset's own ones are set after it
+        for k, n in normals.items():
+            self._params[f"{k}.vertex_normals"] = n
+        if normals:
+            self._params.update()
+        for k, m in poses.items():
+            self.car.set_pose(k, m)
+        self._placed = poses
+
+    def _rebuild(self, config):
+        import tempfile
+        import mitsuba as mi
+        from coflo.physical.mesh_scene import MeshSceneAdapter
+        poses = self._poses(config)
+        with tempfile.TemporaryDirectory() as folder:
+            d = self.S.scene_dict("mesh", poses, {k: v[:3] for k, v in self.meshes.items()}, self.resolution, folder=folder)
+            scene = mi.load_dict(d)
+        self.fx = MeshSceneAdapter(scene, self.S.WALL_PATCH, sizes=dict(self.sizes))
+        self.fx.specs = self._specs(self.fx.specs, poses)
+        self.scene_builds += 1
+        self._params, self._placed = None, poses
+
+
+def make(name, resolution, edit_mode="inplace", partition="grid"):
+    if name == "cushion":
+        return CushionScene(resolution, edit_mode, partition)
     if name in ("near", "sss"):
         return TourScene(name, resolution, edit_mode)
     if name == "area":
