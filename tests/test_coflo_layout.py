@@ -16,7 +16,7 @@ except Exception:  # pragma: no cover
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from coflo.transport.field import FunctionalField, PatchLattices
 from coflo.transport.layout import StateLayout, angular_error, choose_angular, density_gram, restrict_positive_1d, spatial_nodes, transfer_1d
-from coflo.transport.operator import LayoutSpatial, OperatorStore, SpatialWeights, apply_response
+from coflo.transport.operator import LayoutSpatial, OperatorStore, RotationOperator, SpatialWeights, apply_response, response_block
 
 
 def scaled(t, s):
@@ -251,6 +251,26 @@ class ResponseBlockTests(unittest.TestCase):
         self.assertGreater(float(out.total().sum()), 0)
         with self.assertRaises(KeyError):
             apply_response(incident, {(0, 7, 11): ops[(0, 7, 11)]}, spatial, layout=layout)
+
+    def test_rotation_operators_on_mixed_lattices(self):
+        """An operator stored by azimuth offset gives what its dense form gives, forward and in the block used in training."""
+        car = self.car
+        layout = StateLayout.from_groups(car, [(g, torch.nonzero(car.patch_surface == g)[:, 0]) for g in range(3)],
+                                         {0: (3, 3), 1: (2, 2), 2: (2, 3)}, patch_size=.5)
+        fast = {(g, i, o): RotationOperator(self.operator(i, o, g, "gloss"), car.nz, car.nphi) for g, i, o in ((0, 3, 3), (1, 2, 2), (2, 2, 3))}
+        dense = {k: K.dense() for k, K in fast.items()}
+        spatial = LayoutSpatial(layout, self.group_scale, per_node=16, seed=5, stratified=True)
+        incident = layout.incident_field()
+        incident.add(*packets(car, 50000, 12))
+        a, b = (apply_response(incident, ops, spatial, layout=layout) for ops in (dense, fast))
+        for p, q in zip(a.parts, b.parts):
+            torch.testing.assert_close(q.values, p.values, rtol=1e-4, atol=1e-4 * float(p.values.abs().max()))
+        ball = torch.nonzero(car.patch_surface == 2)[:, 0]
+        s = next(i for i, _, members in layout.spatial_classes() if bool(torch.isin(ball[0], members)))
+        same = torch.cat([m for i, _, m in layout.spatial_classes() if i == s])
+        ball = ball[torch.isin(ball, same)][:4]
+        x = torch.rand(len(ball), car.NB, s * s, 4, 3, dtype=torch.float32)
+        torch.testing.assert_close(response_block(x, ball, fast, spatial, 3), response_block(x, ball, dense, spatial, 3), rtol=1e-4, atol=1e-6)
 
 
 class AngularRuleTests(unittest.TestCase):

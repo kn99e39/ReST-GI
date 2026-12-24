@@ -59,7 +59,7 @@ def main():
 
     out_dir = Path(args.out) if args.out else None
     scene = scenes.load(args.scene, mi)
-    adapter = MeshSceneAdapter(scene, args.patch_size, back=args.back, budget=args.surface_budget)
+    adapter = MeshSceneAdapter(scene, args.patch_size, back=args.back, budget=args.surface_budget, mesh=dict(partition="grid"))
     torch.cuda.reset_peak_memory_stats()
     t0 = time.time()
     car = SurfaceCarrier(adapter.specs, device="cuda")

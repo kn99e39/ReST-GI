@@ -408,7 +408,7 @@ touched; the uncommitted work of the WL145 session is not in the merge.
 - `experiments/coflo144`: a protocol names its partition (`"mesh"`); the development protocols so far say `grid`. Finished
   carriers are stored (`lego_run.carrier`), since an atlas of these meshes takes minutes.
 - The scripts of WL140 and others that build a mesh scene without naming a partition get the atlas on this package. Their
-  frozen runs used their own snapshots and are not affected; a repeat of them has to name `grid`.
+  frozen runs used their own snapshots and are not affected; a repeat of them has to name `grid` (WL140's scripts do since 4.5).
 
 Tests of the merged package. On vislab70 (`chain70f.sh`, folder `repo_atlas`), 21 files, 19 passed at once:
 
@@ -487,3 +487,58 @@ tables equal); `test_node_kernel_follows_the_physical_medium` passes on vislab70
 `dev_e2.json`, `dev_e3.json`, `dev_e4.json`: atlas with `min_fraction` 0.02 at patch size 0.2, 0.3 and 0.4, WL140's layout rule, the training settings
 of `dev_b.json`. `chain70i.sh` builds the physical state of the finest one that fits the card, then with it the kernel, the records, the training and one
 learned state. Queued behind chains G and H. Development, no frozen protocol.
+
+### 4.5 Merge for the landing on `Canonical_CoFLO`
+
+Owner, 2026-12-25: the WL144 code lands together with WL140. Merged against cf3df9e2 (first-hit readout, link sources, stratified
+spatial weights, rotation operators of WL145). Beyond the three textual conflicts the combination needed:
+
+- The camera's list of dielectrics (this batch) also in `trace_first` and `lobe_half_angles`, which assumed one.
+- `RotationOperator` in the state-layout path (`_apply_blocks`, `response_block`); `LayoutSpatial(stratified=)`.
+- Refused, not silently wrong: a source state from a coupling object, or a `PersistentGenerator`, on a state layout.
+- `experiments/coflo140/*.py` name `partition="grid"`, the partition WL140 ran on.
+
+New tests: `test_rotation_operators_on_mixed_lattices`, `test_first_hit_camera_passes_the_glass_of_a_scene_with_domain_lists`.
+
+Tests of this merge on vislab70 (`repo_land`, 25 files): 23 pass. `package` needed the older experiment folders, absent from the new server
+folder; with them it passes. `layout_domains`: 5 of 6 pass; `test_reference_lattices_everywhere_equal_the_dense_states` failed by 1.080e-3 against
+1.054e-3 on b_2. Its limit is three times the distance of two dense builds plus 1e-3, and that distance was 2e-5 in this run, 8e-4 in
+others (4.3). Whether the merge adds anything is not decided by one pair: `layout_repeat.py` (4 + 4 builds) is queued as `chain70j.sh`. The test
+is unchanged until then.
+
+### 4.6 Separate faces and order 3 (development, chain G)
+
+`near_surface_check.py` as in 3.12, one number per patch over path-traced order 3 (mean of the halves, R / G / B):
+
+| partition | patches | all pixels | sand | black |
+| --- | --- | --- | --- | --- |
+| grid 0.2 | 3,093 | 0.91 / 0.78 / 0.43 | 0.55 / 0.44 / 0.30 | 0.54 / 0.49 / 0.50 |
+| atlas 0.2 (default) | 3,395 | 0.92 / 0.79 / 0.46 | 0.63 / 0.47 / 0.34 | 0.56 / 0.52 / 0.54 |
+| atlas 0.2, separate faces | 8,693 | 0.93 / 0.83 / 0.53 | 0.67 / 0.54 / 0.41 | 0.56 / 0.57 / 0.60 |
+| atlas 0.3, separate faces | 3,457 | 0.87 / 0.75 / 0.47 | 0.65 / 0.53 / 0.37 | 0.51 / 0.57 / 0.54 |
+| atlas 0.4, separate faces | 1,727 | 0.85 / 0.74 / 0.44 | 0.63 / 0.48 / 0.34 | 0.54 / 0.53 / 0.50 |
+| atlas 0.1, separate faces | 37,454 | 0.95 / 0.86 / 0.62 | 0.72 / 0.59 / 0.49 | 0.60 / 0.67 / 0.70 |
+
+Joined faces explain a part of the missing light and not the larger part: on the sand red goes from 0.55 to 0.67 at 0.2, and to 0.87 only with
+grid patches of 0.025. The hypothesis of 3.10 is supported as one contribution.
+
+### 4.7 The layout on the Lego scene, and the first state on separate faces (development, chains H and I)
+
+Layout, grid 0.2, against the dense states of the same seeds: states in 188 s instead of 1,477 s, torch peak 7.0 instead of 17.8 GB. Image
+flux of b_2 1.001 / 1.003 / 0.940 and of b_3 1.005 / 0.994 / 0.989 of the dense run's; 8 x 8 blocks differ by 11 % and 9 %. The two
+runs do not share their random numbers after the first draw, and no second dense seed exists to say how much of this is noise.
+
+Atlas 0.2 with separate faces (`dev_e2`, 8,693 patches, 2,645 of them on boundaries) fits the card: 20.2 GB, states 193 s. Physical
+arm, half 0, image flux over the path orders (R / G / B):
+
+| pixels | order 3, grid | order 3, separate faces | orders 4 and up, grid | orders 4 and up, separate faces |
+| --- | --- | --- | --- | --- |
+| all | 0.92 / 0.86 / 0.56 | 0.94 / 0.91 / 0.75 | 0.73 / 0.81 / 0.58 | 0.69 / 0.80 / 0.64 |
+| sand | 0.66 / 0.53 / 0.41 | 0.86 / 0.74 / 0.63 | 0.73 / 0.67 / 0.44 | 0.77 / 0.73 / 0.48 |
+
+Camera total against the reference (one half, 8 x 8 blocks, noise included): 0.107 grid, 0.115 separate faces; flux 0.953 / 1.016 / 1.012 and
+0.948 / 1.019 / 1.014. Order 3 gains, the total image does not. The paths of orders 4 and up are too noisy to rank the two (their two
+halves differ by 100 % in blocks).
+
+Cost: the atlas carrier took 2 h 7 min to build (five builds side by side), the kernel 4,750 s (843 s on the grid), one training record 2,000 s, of
+which 1,500 s are the form factors (4,096 rays a patch); on the grid a record took about 350 s. The time is not attributed further.

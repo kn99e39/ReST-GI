@@ -79,14 +79,15 @@ def _texcoords(params, vertices):
     return uv.reshape(-1, 2) if uv.size == 2 * vertices and vertices else None
 
 
-def surface_specs(scene, mi, patch_size, *, back="open", sizes=None, mesh=None):
+def surface_specs(scene, mi, patch_size, *, back="open", sizes=None, mesh=None, domains=()):
     """(specs, records) for a loaded Mitsuba scene. ``mi`` is the mitsuba module with its variant set.
 
     patch_size: world edge length of a patch. sizes: optional {shape id: patch size} overrides, a declared
     per-surface budget. back: 'open' or 'two_sided' (see the module text). mesh: optional chart options of the mesh
     surfaces (SurfaceSpec fields chart, frame, sweep, partition, atlas). A loaded mesh has its vertices in the world,
     so its object frame is the world at load, and a later pose is relative to that. The texture coordinates of a mesh
-    that has them are passed on with it (MeshData.uv); only the atlas partition reads them."""
+    that has them are passed on with it (MeshData.uv); only the atlas partition reads them. domains: ids of transmissive
+    shapes that are optical domains; their boundaries are carrier surfaces (role 'domain')."""
     if back not in ("open", "two_sided"):
         raise ValueError("back must be 'open' or 'two_sided'")
     specs, records = [], []
@@ -97,6 +98,8 @@ def surface_specs(scene, mi, patch_size, *, back="open", sizes=None, mesh=None):
         transmits = bool(flags & int(mi.BSDFFlags.Transmission))
         two = bool(flags & int(mi.BSDFFlags.BackSide)) and not transmits
         role = "emitter" if shape.is_emitter() else "transmissive" if transmits else "surface"
+        if role == "transmissive" and sid in domains:
+            role = "domain"
         if kind == "unsupported":
             role = "unsupported"
         size = float((sizes or {}).get(sid, patch_size))
@@ -108,14 +111,32 @@ def surface_specs(scene, mi, patch_size, *, back="open", sizes=None, mesh=None):
             triangles = len(F)
             smooth = bool(shape.has_vertex_normals())
             is_closed = closed(V, F)
-            if role == "surface":
+            if role in ("surface", "domain"):
                 N = _array(params["vertex_normals"], np.float64, 3) if smooth else None
                 specs.append(SurfaceSpec(sid, "mesh", IDENTITY, size, MeshData(V, F, N, _texcoords(params, len(V))),
                                          two and (back == "two_sided" or not is_closed), **(mesh or {})))
-        elif role == "surface":
+        elif role in ("surface", "domain"):
             specs.append(SurfaceSpec(sid, kind, _matrix(params["to_world"]), size, None, two and kind == "rect"))
         records.append(ShapeRecord(sid, kind, role, two, is_closed, triangles, smooth, str(bsdf).split("[")[0].strip() + ":" + bsdf.id()))
     return specs, records
+
+
+def emitter_specs(scene, mi):
+    """[(SurfaceSpec, RGB radiance)] of the area emitters on analytic shapes with a constant emitted radiance: one
+    patch each, for relations that hold the emitting surfaces after the carrier's (coflo.transport.link_coupling).
+    Other emitters (meshes, textured radiance, the environment) are not listed."""
+    out = []
+    for shape in scene.shapes():
+        kind = _kind(shape)
+        if not shape.is_emitter() or kind in ("mesh", "unsupported"):
+            continue
+        params = mi.traverse(shape.emitter())
+        if "radiance.value" not in params.keys():
+            continue
+        m = _matrix(mi.traverse(shape)["to_world"])
+        size = 2 * max(float(np.linalg.norm(np.asarray(m, np.float64).reshape(4, 4)[:3, k])) for k in range(3))
+        out.append((SurfaceSpec(shape.id(), kind, m, size), tuple(float(v) for v in np.asarray(params["radiance.value"], np.float64).reshape(-1)[:3])))
+    return out
 
 
 class BsdfResponse:
@@ -146,6 +167,12 @@ class BsdfResponse:
         mode = mi.TransportMode.Importance if importance else mi.TransportMode.Radiance
         return mi.Color3f(self.bsdf.eval(mi.BSDFContext(mode), si, wo, active))
 
+    def delta(self, active):
+        """Hits whose whole response is a delta distribution in direction (no diffuse or glossy component)."""
+        mi = self.mi
+        flags = self.bsdf.flags()
+        return active & mi.has_flag(flags, mi.BSDFFlags.Delta) & ~mi.has_flag(flags, mi.BSDFFlags.Smooth)
+
 
 class MeshSceneAdapter:
     """Scene adapter (coflo.scene contract) of an unchanged, loaded Mitsuba scene with its own sensor.
@@ -158,9 +185,11 @@ class MeshSceneAdapter:
     medium = None
     spots = ()
 
-    def __init__(self, scene, patch_size, *, back="open", sizes=None, sensor=0, budget=None, mesh=None):
+    def __init__(self, scene, patch_size, *, back="open", sizes=None, sensor=0, budget=None, mesh=None, dielectric=None):
         """budget: optional largest number of patches per surface by area (budget_sizes); sizes: explicit
-        {shape id: patch size}, which take precedence. mesh: chart options of the mesh surfaces (surface_specs)."""
+        {shape id: patch size}, which take precedence. mesh: chart options of the mesh surfaces (surface_specs).
+        dielectric: None, or dict(shape_id, max_internal) naming the closed transmissive shape that is the dielectric
+        domain (coflo.physical.tracing.dielectric_walk); its boundary is then a carrier surface."""
         import drjit as dr
         import mitsuba as mi
         import torch
@@ -168,7 +197,11 @@ class MeshSceneAdapter:
         self.scene = scene
         self.sizes = dict(budget_sizes(scene, patch_size, budget) if budget else {})
         self.sizes.update(sizes or {})
-        self.specs, self.records = surface_specs(scene, mi, patch_size, back=back, sizes=self.sizes, mesh=mesh)
+        if dielectric is not None:
+            self.dielectric = dict(dielectric)
+        self.specs, self.records = surface_specs(scene, mi, patch_size, back=back, sizes=self.sizes, mesh=mesh,
+                                                 domains=(dielectric["shape_id"],) if dielectric is not None else ())
+        self.emitters = emitter_specs(scene, mi)
         self.sensor = scene.sensors()[sensor]
         size = self.sensor.film().crop_size()
         self.resolution = (int(size[0]), int(size[1]))

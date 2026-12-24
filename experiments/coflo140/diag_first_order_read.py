@@ -53,7 +53,7 @@ def main():
     out = Path(a.out) if a.out else src
     out.mkdir(parents=True, exist_ok=True)
     scene = scenes.load(name, mi)
-    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"))
+    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"), mesh=dict(partition="grid"))
     car = SurfaceCarrier(adapter.specs, device="cuda")
     width, height = adapter.resolution
     mats = M.SceneMaterials(adapter, car, P["layout_rule"], arm="oracle", compilers=None)

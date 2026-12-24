@@ -569,9 +569,14 @@ def load(path, device="cuda"):
 
 @torch.no_grad()
 def global_incident(model, geo, source, chunk=64):
-    """Production application: the learned incident Global state E as a FunctionalField (7, 7) for all patches."""
+    """Production application: the learned incident Global state E as a FunctionalField (7, 7) for all patches.
+    For a PersistentGenerator, geo is (LocalGeometry, relation); the relation's entries must be ordered by receiver
+    (a link relation built with ordered=True)."""
     carrier = source.carrier
+    from ..transport.persistent_generator import PersistentGenerator
     if source.lattices is not None or getattr(source, "streamed", False):
+        if isinstance(model, PersistentGenerator):
+            raise NotImplementedError("a PersistentGenerator on a state layout")
         # state layout: E on the source's incident lattices, class by class (written to the host for a host state)
         out = source.clone_empty()
         t = model.tokens(geo)
@@ -585,6 +590,15 @@ def global_incident(model, geo, source, chunk=64):
                 view[p0:p0 + step] = model.decode(t, geo, z, members[p0:p0 + step], lattice=(s, a)).to(view.dtype).to(view.device)
         return out
     out = FunctionalField(carrier, model.s, model.a)
+    if isinstance(model, PersistentGenerator):
+        local, relation = geo
+        with torch.no_grad():
+            f = model.factors(local)
+            O = model.outgoing(f, local, relation, model.moments(source.values, local.P, local.NB))
+            view = out.values.view(local.P, local.NB, model.per, 3)
+            for patches in torch.arange(local.P, device=out.values.device).split(chunk):
+                view[patches] = model.decode(f, local, relation, O, patches).to(view.dtype)
+        return out
     moments = model.moments(source.values, geo.P, geo.NB)
     t = model.tokens(geo)
     z = model.receiver_latent(t, model.sender_latent(t, geo, moments))

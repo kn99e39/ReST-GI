@@ -18,7 +18,8 @@ if HAVE_CUDA:
     from coflo.materials.dielectric import PhysK
     from coflo.physical.interop import release_device_memory
     from coflo.physical.optical_scene import OpticalSceneAdapter
-    from coflo.physical.response_sampling import point_response
+    from coflo.physical.response_sampling import lobe_half_angles, point_response
+    from coflo.rendering.transport_camera import TransportCamera
     from coflo.training import global_training as GT
     from coflo.training.medium_training import train_node_kernel
     from coflo.transport.compose import coflo_response, explicit_orders
@@ -44,7 +45,8 @@ class TestLayoutDomains(unittest.TestCase):
         T = mi.ScalarTransform4f
         grey = {"type": "diffuse", "reflectance": {"type": "rgb", "value": [.6] * 3}}
         solid = lambda name, bsdf: {"type": "ply", "filename": os.path.join(folder, name + ".ply"), "face_normals": True, "bsdf": bsdf}
-        scene = mi.load_dict({"type": "scene", "sensor": {"type": "perspective"},
+        scene = mi.load_dict({"type": "scene", "sensor": {"type": "perspective", "fov": 70, "film": {"type": "hdrfilm", "width": 48, "height": 48},
+                                                              "to_world": T.look_at([0, -.9, .1], [0, 0, -.2], [0, 0, 1])},
             **{f"wall{k}": {"type": "rectangle", "to_world": T.rotate(axis, angle).translate([0, 0, -1]), "bsdf": grey}
                for k, (axis, angle) in enumerate([([1, 0, 0], 0), ([1, 0, 0], 90), ([1, 0, 0], 180), ([1, 0, 0], 270),
                                                   ([0, 1, 0], 90), ([0, 1, 0], 270)])},
@@ -118,6 +120,21 @@ class TestLayoutDomains(unittest.TestCase):
                 self.assertLess(float((b.sum(0) / a.sum(0) - 1).abs().max()), .01, name)
                 # per patch: no further from the dense states than another seed is, plus 1 %
                 self.assertLess(float((a - b).norm() / a.norm()), 1.5 * float((a - c).norm() / a.norm()) + .01, name)
+
+    def test_first_hit_camera_passes_the_glass_of_a_scene_with_domain_lists(self):
+        """The adapter names its dielectrics in a list: the camera path goes on through them and is read behind."""
+        glass, wax = (next(i for i, s in enumerate(self.a.specs) if s.shape_id == n) for n in ("glass", "wax"))
+        cam = TransportCamera(self.a, self.car, 16, seed=4)
+        base, samples = cam.trace_first()
+        first = torch.as_tensor(np.array(self.a.shape_index(self.a.scene.ray_intersect(self.a.rays(1, 1)[0]))).astype(np.int64))
+        self.assertGreater(int((first == glass).sum()), 50)
+        self.assertFalse(bool((samples["surface"] == glass).any()))
+        self.assertGreater(int((samples["surface"] == wax).sum()), 50)
+        self.assertGreater(len(samples["pixel"]), .8 * cam.pixels * cam.spp)
+        self.assertTrue(all(bool(torch.isfinite(v).all()) for v in base.values()))
+        lobes = lobe_half_angles(self.a, self.car)
+        self.assertTrue(bool(torch.isinf(lobes[[glass, wax]]).all()))
+        self.assertTrue(bool(torch.isfinite(lobes[self.car.patch_surface[self.walls]]).all()))
 
     def test_layout_that_changes_a_boundary_is_refused(self):
         with self.assertRaises(ValueError):

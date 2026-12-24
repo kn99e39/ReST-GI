@@ -113,7 +113,7 @@ def main():
     name, arm, depth = P["scene"], a.arm, P["depth"]
     t0 = time.time()
     scene = scenes.load(name, mi)
-    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"))
+    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"), mesh=dict(partition="grid"))
     car = SurfaceCarrier(adapter.specs, device="cpu")
     mats = M.SceneMaterials(adapter, car, P["layout_rule"], arm=arm, compilers=M.load_compilers() if arm == "family" else None,
                             log=lambda s: None)

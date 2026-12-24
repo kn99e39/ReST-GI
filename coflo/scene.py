@@ -11,6 +11,8 @@ configuration); the framework never builds scenes itself. Required members:
   bind(si, active) physical surface response at the hits, in the local shading frame, with
                   sample(wi, u1, u2, active, importance) -> (wo, pdf, weight = f cos / pdf, valid) and
                   eval(wi, wo, active, importance) -> f(wi, wo) cos(theta_o)
+                  and optionally delta(active) -> hits whose whole response is a delta distribution in direction
+                  (the first-hit readout continues the camera path there; absent: no such hits)
   spots           tuple of point / spot lights not in the Mitsuba scene: dict(pos, rgb [W/sr], axis,
                   cos_cutoff); a cutoff below -1 marks an isotropic point light
   medium          None, or the homogeneous index-matched medium domain: dict(shape_id, center, radius,

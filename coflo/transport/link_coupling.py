@@ -14,6 +14,14 @@ footprint's box inside the receiver bin (uniform in area and in projected solid 
 coordinates), and projected onto the incident state's hat nodes. A point deposit would leave nodes of the incident
 state empty where the receiver elements are coarser than its nodes.
 
+Source state. A relation built on a carrier that holds the transport carrier's surfaces first and the scene's
+emitting surfaces after them (``coflo.physical.mesh_scene.MeshSceneAdapter.emitters``) has links that leave an
+emitting surface. They give the source state s (the incident state of the light that arrives straight from the
+sources) from the emitted radiance, without tracing: ``source()``. Such a relation can be the coupling's own one
+(links to or from an emitting surface are then not part of C) or a second one restricted to those links
+(``source=``; ``scene_coupling`` builds this form). Emitters handled this way: surfaces with a constant emitted
+radiance on their front side.
+
 Limits of this version: analytic carrier surfaces with uniform charts (no per-node chart masses); the outgoing
 radiance is taken at one direction per link, so a receiver element that is large as seen from the sender does not
 resolve a narrow outgoing lobe; domain boundaries with ray interfaces and exit rays are not handled.
@@ -21,6 +29,7 @@ resolve a narrow outgoing lobe; domain boundaries with ray interfaces and exit r
 
 import torch
 
+from ..geometry.surfaces import SurfaceCarrier
 from .field import FunctionalField
 
 
@@ -51,14 +60,55 @@ def cell_means(level, n, device):
 class LinkCoupling:
     """C of one carrier pose from a link relation with angle data; follows the relation through its updates."""
 
-    def __init__(self, relation):
-        if not getattr(relation, "angles", False):
-            raise ValueError("the relation must be built with angles=True")
-        self.rel, self.car = relation, relation.car
+    def __init__(self, relation, carrier=None, emitters=None, source=None):
+        """carrier: the transport carrier, when the relation's carrier holds emitting surfaces after its surfaces.
+        source: a second relation whose links leave the emitting surfaces (default: the relation itself).
+        emitters: {shape id of an emitting surface of the source relation's carrier: emitted RGB radiance}."""
+        for r in (relation, source):
+            if r is not None and not getattr(r, "angles", False):
+                raise ValueError("the relation must be built with angles=True")
+        self.rel, self.car = relation, carrier if carrier is not None else relation.car
+        self.src = source if source is not None else relation
+        n = self.car.NP
+        for full in {id(r.car): r.car for r in (self.rel, self.src)}.values():
+            if full is not self.car and (full.NP < n or not torch.equal(full.patch_surface[:n], self.car.patch_surface)
+                                         or not torch.allclose(full.patch_area[:n], self.car.patch_area)):
+                raise ValueError("a relation's carrier must hold the transport carrier's patches first")
+        full = self.src.car
+        self.emitted = torch.zeros((full.NP, 3), dtype=torch.float32, device=full.device)
+        for name, rgb in (emitters or {}).items():
+            rows = full.patch_surface == full.index[name]
+            if bool((rows[:n]).any()):
+                raise ValueError(f"emitter {name!r} is a surface of the transport carrier")
+            self.emitted[rows] = torch.as_tensor(rgb, dtype=torch.float32, device=full.device)
+        self.has_sources = bool(emitters)
 
-    def radiance(self, outgoing, chunk=1 << 20):
+    def _entries(self, sources):
+        """Entries of C (both ends on the transport carrier), or those that leave an emitting surface; None: all."""
+        rel, cells = (self.src if sources else self.rel), self.car.NP * self.car.NB
+        if self.car is rel.car:
+            return None if not sources else torch.zeros(0, dtype=torch.long, device=self.car.device)
+        inside = rel.row < cells
+        return torch.nonzero(inside & ((rel.col >= cells) if sources else (rel.col < cells)))[:, 0]
+
+    def update(self):
+        """After rigid edits of the transport carrier (set_pose): carry the poses to the relations' carriers and bring
+        the relations up to date. Returns the relations' update reports."""
+        car = self.car
+        reports = []
+        for rel in {id(r): r for r in (self.rel, self.src)}.values():
+            if rel.car is not car:
+                for i, spec in enumerate(car.specs):
+                    if not torch.equal(car._matrices[i][0], rel.car._matrices[i][0]):
+                        rel.car.set_pose(spec.shape_id, car._matrices[i][0])
+            reports.append(rel.update())
+        return reports
+
+    def radiance(self, outgoing, chunk=1 << 20, entries=None):
         """Outgoing radiance of every entry's sender element towards its receiver, [entries, 3]."""
         rel, car = self.rel, self.car
+        take = (lambda x: x) if entries is None else (lambda x: x[entries])
+        r_col, r_wy, r_ang = take(rel.col), take(rel.wy), take(rel.ang)
         S, A = outgoing.lattice.sizes[0], outgoing.lattice.sizes[2]
         if getattr(car, "node_mass", lambda size: None)(S) is not None:
             raise NotImplementedError("charts with per-node masses")
@@ -68,11 +118,11 @@ class LinkCoupling:
         node = outgoing.values.view(cells, S * S, A * A, 3) / (volume * measure[:, None, None, None])   # radiance at the nodes
         coarse = [l for l in range(8) if (1 << l) < S - 1]                       # cells wider than the node spacing
         table = {l: torch.einsum("cs,qsax->qcax", cell_means(l, S, car.device).view(-1, S * S), node) for l in coarse}
-        out = torch.empty((len(rel.col), 3), dtype=torch.float32, device=car.device)
+        out = torch.empty((len(r_col), 3), dtype=torch.float32, device=car.device)
         pair = lambda v: torch.stack((1 - v, v), -1)
-        for c0 in range(0, len(rel.col), chunk):
+        for c0 in range(0, len(r_col), chunk):
             sl_ = slice(c0, c0 + chunk)
-            col, wy, ang = rel.col[sl_], rel.wy[sl_], rel.ang[sl_]
+            col, wy, ang = r_col[sl_], r_wy[sl_], r_ang[sl_]
             level = ang[:, 6].long()
             uy, vy = wy[:, 2] + wy[:, 3], wy[:, 1] + wy[:, 3]                    # centre of the sender cell in the patch
             x = ang[:, 4:6].clamp(0, 1) * (A - 1)
@@ -103,12 +153,31 @@ class LinkCoupling:
 
     def apply(self, outgoing, incident=None, chunk=1 << 18):
         """incident += C outgoing (a new incident (7, 7) state without ``incident``)."""
-        rel, car = self.rel, self.car
+        entries = self._entries(False)
+        return self._deposit(self.radiance(outgoing, entries=entries), entries, incident, chunk)
+
+    def source(self, incident=None, chunk=1 << 18):
+        """incident += s, the light arriving straight from the emitting surfaces (a new incident (7, 7) state without
+        ``incident``)."""
+        if not self.has_sources:
+            raise ValueError("no emitting surface was given")
+        entries = self._entries(True)
+        return self._deposit(self.emitted[self.src.col[entries] // self.car.NB], entries, incident, chunk, self.src)
+
+    def _deposit(self, L, entries, incident, chunk, relation=None):
+        """The flux of the entries with sender radiance L, spread over their receiver cells and footprint boxes."""
+        car = self.car
+        take = (lambda x: x) if entries is None else (lambda x: x[entries])
+        base_relation = relation if relation is not None else self.rel
+
+        class rel:
+            row, coef, cell, ang = (take(getattr(base_relation, k)) for k in ("row", "coef", "cell", "ang"))
         if incident is None:
             incident = FunctionalField(car, 7, 7)
+        if not len(rel.row):
+            return incident
         S, A = incident.lattice.sizes[0], incident.lattice.sizes[2]
         cells, NB = car.NP * car.NB, car.NB
-        L = self.radiance(outgoing)
         flux = (car.patch_area[rel.row // NB] * car.bin_projected[rel.row % NB]).float()[:, None] * rel.coef[:, None] * L
         level, ri, rj = rel.cell >> 16, (rel.cell >> 8) & 255, rel.cell & 255
         levels = torch.unique(level).tolist()
@@ -135,3 +204,23 @@ class LinkCoupling:
             R = cell_means(l, S, car.device).view(-1, S * S)
             out += torch.einsum("cs,qcax->qsax", R, part[:, base[l]:base[l] + (1 << (2 * l))]).to(out.dtype)
         return incident
+
+
+def scene_coupling(adapter, carrier, *, source=True, ordered=False, **settings):
+    """The link coupling of an adapter's scene: the relation among the carrier's surfaces, with the scene's emitting
+    surfaces (adapter.emitters) as fixed blockers, and, with ``source``, a second relation of the links that leave the
+    emitting surfaces, which gives the source state. settings: the relation's parameters (eps, max_level, ...).
+    ordered=True keeps the entries in the order a generator's gather_full needs."""
+    from .links_kernels import KernelLinkRelation
+    lights = list(getattr(adapter, "emitters", ()))
+    unit = lambda spec: torch.linalg.inv(torch.as_tensor(spec.to_world, dtype=torch.float64, device=carrier.device).reshape(4, 4))
+    relation = KernelLinkRelation(carrier, angles=True, ordered=ordered, fixed=[(s.kind, unit(s)) for s, _ in lights], **settings)
+    if not (source and lights):
+        return LinkCoupling(relation)
+    full = SurfaceCarrier(list(carrier.specs) + [s for s, _ in lights], device=carrier.device)
+    for i, spec in enumerate(carrier.specs):                                    # the carrier may have been edited already
+        if not torch.equal(carrier._matrices[i][0], full._matrices[i][0]):
+            full.set_pose(spec.shape_id, carrier._matrices[i][0])
+    leaving = KernelLinkRelation(full, angles=True, ordered=False, senders=[s.shape_id for s, _ in lights],
+                                 receivers=[s.shape_id for s in carrier.specs], **settings)
+    return LinkCoupling(relation, source=leaving, emitters={s.shape_id: rgb for s, rgb in lights})

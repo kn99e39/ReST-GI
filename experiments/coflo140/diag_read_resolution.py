@@ -74,7 +74,7 @@ def main():
             fine = variant in ("carrier", "both")
             size = a.fine_patch if fine else P["patch_size"]
             budget = a.fine_budget if fine else P.get("surface_budget")
-            adapter = MeshSceneAdapter(scene, size, back=P["back"], budget=budget)
+            adapter = MeshSceneAdapter(scene, size, back=P["back"], budget=budget, mesh=dict(partition="grid"))
             car = SurfaceCarrier(adapter.specs, device="cuda")
             width, height = adapter.resolution
             mats = M.SceneMaterials(adapter, car, P["layout_rule"], arm="oracle", compilers=None)

@@ -119,7 +119,7 @@ def run_state(P, half, out):
 
     torch.cuda.reset_peak_memory_stats()
     scene = scenes.load(name, mi)
-    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"))
+    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"), mesh=dict(partition="grid"))
     car = SurfaceCarrier(adapter.specs, device="cuda")
     width, height = adapter.resolution
     lap("scene_carrier")

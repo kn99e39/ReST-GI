@@ -44,7 +44,7 @@ def main():
     scene = scenes.load(args.scene, mi)
     t_load = time.time() - t0
     t0 = time.time()
-    specs, records = surface_specs(scene, mi, args.patch_size, back=args.back)
+    specs, records = surface_specs(scene, mi, args.patch_size, back=args.back, mesh=dict(partition="grid"))
     t_specs = time.time() - t0
     t0 = time.time()
     car = SurfaceCarrier(specs, device=args.device)

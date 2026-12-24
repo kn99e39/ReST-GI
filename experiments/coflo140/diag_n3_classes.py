@@ -143,7 +143,7 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     scene = scenes.load(name, mi)
-    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"))
+    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"), mesh=dict(partition="grid"))
     car = SurfaceCarrier(adapter.specs, device="cuda")
     width, height = adapter.resolution
     image = lambda x: x.reshape(height, width, 3).cpu().numpy().astype(np.float32)

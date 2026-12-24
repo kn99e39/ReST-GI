@@ -102,6 +102,60 @@ class LinkRelationTest(unittest.TestCase):
         torch.testing.assert_close(got, expected, rtol=2e-4, atol=1e-9)
         self.assertGreaterEqual(float(inc.values.min()), 0.)
 
+    def test_the_source_state_comes_from_the_links_that_leave_an_emitting_surface(self):
+        spec = lambda name, kind, m, size: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size)
+        room = [spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5),
+                spec("cube", "box", CUBE, .3)]
+        light = spec("panel", "rect", pose(.3, (0., 0., 1.2), FLIP), .6)
+        car, full = SurfaceCarrier(room, device="cuda"), SurfaceCarrier(room + [light], device="cuda")
+        rel = KernelLinkRelation(full, tables=Elements(full, 4), free=("panel",), angles=True, ordered=False, **CFG)
+        radiance = (3., 2., 1.)
+        C = LinkCoupling(rel, carrier=car, emitters={"panel": radiance})
+        cells = car.NP * car.NB
+        s = C.source()
+        self.assertEqual(s.values.shape[0], cells * s.lattice.per)
+        from_light = (rel.row < cells) & (rel.col >= cells)
+        flux = (full.patch_area[rel.row // car.NB] * full.bin_projected[rel.row % car.NB]).float() * rel.coef
+        expected = torch.zeros(cells, device=car.device).index_add_(0, rel.row[from_light], flux[from_light])
+        got = s.values.view(cells, -1, 3).sum(1)
+        torch.testing.assert_close(got, expected[:, None] * torch.tensor(radiance, device=car.device), rtol=2e-4, atol=1e-9)
+        # the panel faces the floor: its light arrives there and on the cube's top, none on the ceiling behind it
+        per_surface = torch.zeros(3, device=car.device).index_add_(0, car.patch_surface.repeat_interleave(car.NB), got[:, 0])
+        self.assertGreater(float(per_surface[0]), 0.)
+        self.assertEqual(float(per_surface[1]), 0.)
+        # C on the transport carrier leaves out every link of the panel
+        out = FunctionalField(car, 5, 11)
+        measure = (car.patch_area[:, None] * car.bin_projected[None]).reshape(-1, 1, 1).float()
+        out.values.view(cells, -1, 3)[:] = out._node_volume.float()[None, :, None] * measure
+        inside = (rel.row < cells) & (rel.col < cells)
+        expected = torch.zeros(cells, device=car.device).index_add_(0, rel.row[inside], flux[inside])
+        torch.testing.assert_close(C.apply(out).values.view(cells, -1, 3).sum(1)[:, 0], expected, rtol=2e-4, atol=1e-9)
+
+    def test_a_scene_coupling_follows_rigid_edits_and_equals_a_build_at_the_new_pose(self):
+        from types import SimpleNamespace
+        from coflo.transport.link_coupling import scene_coupling
+        spec = lambda name, kind, m, size: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size)
+        room = lambda cube: [spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5),
+                             spec("cube", "box", cube, .3)]
+        adapter = SimpleNamespace(emitters=[(spec("panel", "rect", pose(.3, (0., 0., 1.9), FLIP), .6), (3., 2., 1.))])
+        moved = pose(.3, (.35, .1, .3), about_z(.4))
+        car = SurfaceCarrier(room(CUBE), device="cuda")
+        C = scene_coupling(adapter, car, **{k: v for k, v in CFG.items() if k != "keys"})
+        cells = car.NP * car.NB
+        self.assertTrue(bool((C.src.col >= cells).all()) and bool((C.src.row < cells).all()))     # only light-to-room links
+        before = C.source().values.clone()
+        move(car, "cube", CUBE, moved)
+        C.update()
+        after = C.source().values
+        self.assertGreater(float((after - before).abs().max()), 0.)             # the cube's shadow moved
+        fresh = scene_coupling(adapter, SurfaceCarrier(room(moved), device="cuda"), **{k: v for k, v in CFG.items() if k != "keys"})
+        torch.testing.assert_close(after, fresh.source().values, rtol=1e-4, atol=1e-7 * float(after.abs().max()))
+        # the light arriving in the room: the panel's power (pi L A, red channel) times the form factor of the floor
+        # as seen from the panel's centre (a 2 m square 1.9 m below it); the cube takes the place of its shadow
+        h, r = 1.9, math.sqrt(1 + 1.9 ** 2)
+        expected = math.pi * 3. * .36 * 4 / (2 * math.pi) * 2 / r * math.atan(1 / r)
+        self.assertLess(abs(float(after.view(cells, -1, 3)[..., 0].sum()) / expected - 1), .05)
+
 
 if __name__ == "__main__":
     unittest.main()

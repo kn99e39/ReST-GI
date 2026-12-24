@@ -29,7 +29,7 @@ def main():
         P["layout_rule"] = json.loads((HERE / P["layout_rule"]).read_text(encoding="utf8"))["layout_rule"]
     name = P["scene"]
     scene = scenes.load(name, mi)
-    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"))
+    adapter = MeshSceneAdapter(scene, P["patch_size"], back=P["back"], sizes=P.get("sizes"), budget=P.get("surface_budget"), mesh=dict(partition="grid"))
     car = SurfaceCarrier(adapter.specs, device="cuda")
     groups = MaterialGroups(adapter, car)
     reps = groups.representatives(per_group=1, seed=P["layout_rule"]["seed"])
