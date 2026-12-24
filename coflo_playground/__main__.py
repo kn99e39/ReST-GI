@@ -5,6 +5,7 @@ import json
 import sys
 import webbrowser
 
+from . import tailnet
 from .engine import PRESETS, Engine, Settings
 from .server import serve
 
@@ -31,10 +32,15 @@ def main(argv=None):
     ap.add_argument("--no-auto-update", action="store_true", help="build the state only on request")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8139)
+    ap.add_argument("--tailnet", action=argparse.BooleanOptionalAction, default=False,
+                    help="also reachable from the user's other Tailscale machines, for as long as the playground runs")
     ap.add_argument("--open", action="store_true", help="open the viewport in the default browser")
     ap.add_argument("--selfcheck", action="store_true",
                     help="compare in-place editing with a full rebuild at one moved configuration, print, and exit")
     a = ap.parse_args(argv)
+    if a.tailnet and a.host != "127.0.0.1":
+        ap.error("--tailnet passes requests on to 127.0.0.1; leave --host out or add --no-tailnet")
+    names = tailnet.host_names() if a.tailnet and not a.selfcheck else []       # before the scene is loaded: fails early
 
     if a.selfcheck:
         if a.scene == "mock":
@@ -56,16 +62,23 @@ def main(argv=None):
         backend = CofloBackend(a.scene, a.resolution, checkpoints=a.checkpoints, edit_mode=a.edit_mode,
                                state_memory=a.state_memory, generator=not a.no_generator)
     engine = Engine(backend, settings)
-    httpd = serve(engine, a.host, a.port)
+    httpd = serve(engine, a.host, a.port, names)
     url = f"http://{a.host}:{a.port}/"
     print(f"[playground] viewport: {url}   (Ctrl+C to stop)", flush=True)
-    if a.open:
-        webbrowser.open(url)
     try:
+        if a.tailnet:
+            print(f"[playground] tailnet:  {tailnet.publish(a.port)}", flush=True)
+        if a.open:
+            webbrowser.open(url)
         engine.run()
     except KeyboardInterrupt:
         pass
     finally:
+        if a.tailnet:
+            try:
+                tailnet.unpublish(a.port)
+            except RuntimeError as e:
+                print(f"[playground] {e}", flush=True)
         httpd.shutdown()
     return 0
 

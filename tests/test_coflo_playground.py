@@ -2,16 +2,18 @@
 HTTP front, all on the numpy stand-in backend. Nothing here needs CUDA or the trained components; the CoFLO backend
 itself is checked on a GPU with `python -m coflo_playground --selfcheck`."""
 
+import gzip
 import json
 import threading
 import time
 import unittest
 import urllib.request
+from unittest import mock
 
 import numpy as np
 
 from coflo_playground import camera as CAM
-from coflo_playground import rules
+from coflo_playground import rules, tailnet
 from coflo_playground.backend_mock import MockBackend
 from coflo_playground.engine import Engine, Settings, pack_frame, unpack_frame
 from coflo_playground.server import serve
@@ -198,7 +200,7 @@ class Http(unittest.TestCase):
         engine = Engine(backend, Settings(resolution=32, target_spp=4, debounce_ms=10))
         thread = threading.Thread(target=engine.run, daemon=True)
         thread.start()
-        httpd = serve(engine, "127.0.0.1", 0)
+        httpd = serve(engine, "127.0.0.1", 0, names=["Desk.example.ts.net", "desk"])
         base = f"http://127.0.0.1:{httpd.server_address[1]}"
         try:
             info = json.loads(urllib.request.urlopen(base + "/info", timeout=10).read())
@@ -212,6 +214,15 @@ class Http(unittest.TestCase):
             header, image, ids = unpack_frame(data)
             self.assertEqual(image.shape, (32, 32, 3))
             self.assertIsNotNone(ids)
+            req = urllib.request.Request(base + "/frame?after=0&timeout=10&enc=f2", headers={"Accept-Encoding": "gzip"})
+            r = urllib.request.urlopen(req, timeout=20)
+            self.assertEqual(r.headers["Content-Encoding"], "gzip")
+            raw = gzip.decompress(r.read())
+            n = int.from_bytes(raw[:4], "little")
+            self.assertEqual(json.loads(raw[4:4 + n])["image"], "f2")
+            half = np.frombuffer(raw, "<f2", 32 * 32 * 3, 4 + n)
+            self.assertTrue(np.isfinite(half).all() and half.max() > 0)
+            np.testing.assert_array_equal(np.frombuffer(raw, np.uint8, 32 * 32, 4 + n + half.nbytes), ids.ravel())
             cfg = info["config"]
             cfg["light0"]["pos"][2] = 2.0
             req = urllib.request.Request(base + "/cmd", json.dumps(dict(type="scene", config=cfg, seq=5)).encode(),
@@ -232,13 +243,45 @@ class Http(unittest.TestCase):
             bad = urllib.request.Request(base + "/cmd", b'{"type": "nonsense"}', {"Content-Type": "application/json"})
             with self.assertRaises(urllib.error.HTTPError):
                 urllib.request.urlopen(bad, timeout=10)
-            foreign = urllib.request.Request(base + "/info", headers={"Host": "example.org"})
-            with self.assertRaises(urllib.error.HTTPError):
-                urllib.request.urlopen(foreign, timeout=10)
+            for headers in ({"Host": "example.org"}, {"Host": "desk.example.org"}, {"Host": "[bad"},
+                            {"Origin": "http://example.org"}):
+                with self.assertRaises(urllib.error.HTTPError) as e:
+                    urllib.request.urlopen(urllib.request.Request(base + "/info", headers=headers), timeout=10)
+                self.assertEqual(e.exception.code, 403)
+            named = {"Host": "desk.example.ts.net:8139", "Origin": "http://desk.example.ts.net:8139"}
+            self.assertEqual(urllib.request.urlopen(urllib.request.Request(base + "/info", headers=named), timeout=10).status, 200)
         finally:
             engine.post(dict(type="stop"))
             thread.join(5)
             httpd.shutdown()
+
+
+class Tailnet(unittest.TestCase):
+    """The commands given to the Tailscale client; none of them is run."""
+
+    def publish(self, serving):
+        calls = []
+
+        def run(*args, **kwargs):
+            calls.append(args)
+            if args[0] == "status":
+                return json.dumps(dict(BackendState="Running", Self=dict(DNSName="desk.example.ts.net.")))
+            return json.dumps(serving) if args[1] == "status" else ""
+
+        with mock.patch.object(tailnet, "_run", run):
+            return tailnet.publish(8139), calls
+
+    def test_publish(self):
+        ours = dict(TCP={"8139": dict(HTTP=True)},
+                    Web={"desk.example.ts.net:8139": dict(Handlers={"/": dict(Proxy="http://127.0.0.1:8139")})})
+        for serving in ({}, ours):
+            url, calls = self.publish(serving)
+            self.assertEqual(url, "http://desk.example.ts.net:8139/")
+            self.assertIn(("serve", "--bg", "--http=8139", "http://127.0.0.1:8139"), calls)
+
+    def test_foreign_entry_is_left_alone(self):
+        with self.assertRaises(RuntimeError):
+            self.publish(dict(TCP={"8139": dict(TCPForward="127.0.0.1:22")}))
 
 
 class Failures(unittest.TestCase):

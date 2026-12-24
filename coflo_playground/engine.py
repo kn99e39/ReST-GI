@@ -144,6 +144,17 @@ def pack_frame(header, image, ids=None):
     return b"".join(parts)
 
 
+def half_frame(data):
+    """The same frame with the image in float16 (header field "image": "f2"), for transport to the browser."""
+    header, image, ids = unpack_frame(data)
+    text = json.dumps(dict(header, image="f2"), separators=(",", ":")).encode("utf8")
+    text += b" " * (-len(text) % 4)
+    parts = [struct.pack("<I", len(text)), text, np.clip(image, -65504, 65504).astype("<f2").tobytes()]
+    if ids is not None:
+        parts.append(ids.tobytes())
+    return b"".join(parts)
+
+
 def unpack_frame(data):
     """Inverse of pack_frame: (header, image [h, w, 3] float32, ids [h, w] uint8 or None)."""
     n = struct.unpack_from("<I", data, 0)[0]

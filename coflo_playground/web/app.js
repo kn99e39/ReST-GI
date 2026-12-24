@@ -92,10 +92,26 @@
     buildSettings(info);
   }
 
+  // Frames travel as float16; a page opened with ?raw asks for the float32 values instead.
+  const RAW = new URLSearchParams(location.search).has("raw");
+  let halfTable = null;
+  function fromHalf(u16) {
+    if (!halfTable) {
+      halfTable = new Float32Array(65536);
+      for (let i = 0; i < 65536; i++) {
+        const s = i & 0x8000 ? -1 : 1, e = (i >> 10) & 31, m = i & 1023;
+        halfTable[i] = e === 31 ? (m ? NaN : s * Infinity) : e ? s * 2 ** (e - 15) * (1 + m / 1024) : s * 2 ** -24 * m;
+      }
+    }
+    const out = new Float32Array(u16.length);
+    for (let i = 0; i < u16.length; i++) out[i] = halfTable[u16[i]];
+    return out;
+  }
+
   async function frameLoop() {
     for (;;) {
       try {
-        const r = await fetch(`/frame?after=${S.frame}&timeout=10`);
+        const r = await fetch(`/frame?after=${S.frame}&timeout=10${RAW ? "" : "&enc=f2"}`);
         if (r.status === 200) onFrame(await r.arrayBuffer());
         else if (r.status !== 204) await sleep(500);
       } catch (e) {
@@ -121,8 +137,9 @@
     const n = new DataView(buf).getUint32(0, true);
     const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
     const w = header.width, h = header.height, off = 4 + n;
-    S.image = new Float32Array(buf, off, w * h * 3);
-    if (header.ids) { S.ids = new Uint8Array(buf, off + w * h * 12, w * h); S.idsW = w; }
+    const half = header.image === "f2";
+    S.image = half ? fromHalf(new Uint16Array(buf, off, w * h * 3)) : new Float32Array(buf, off, w * h * 3);
+    if (header.ids) { S.ids = new Uint8Array(buf, off + w * h * (half ? 6 : 12), w * h); S.idsW = w; }
     S.header = header;
     S.frame = header.frame;
     S.status = header.status;

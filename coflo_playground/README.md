@@ -38,6 +38,41 @@ external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene ne
 
 Then open `http://127.0.0.1:8139/`. `--open` opens it for you.
 
+### Short command
+
+`bin/CoFLO` does the same from any directory, with `--tailnet` switched on (see
+below) and every option passed on:
+
+```powershell
+CoFLO --scene near                  # http://127.0.0.1:8139/ and the tailnet address
+CoFLO --scene near --no-tailnet     # this machine only
+CoFLO -h                            # all options
+```
+
+New VS Code terminals in this workspace find `CoFLO` by its name
+(`.vscode/settings.json` puts `bin` on their PATH). In any other shell type
+`bin\CoFLO` from the repository root, or put `bin` on your own PATH.
+`CoFLO.ps1` serves PowerShell and `CoFLO.cmd` serves cmd.exe. Paths in options
+are relative to the repository root.
+
+### From another machine
+
+The server listens on `127.0.0.1` only. There are two ways to it from outside:
+
+- **Tailscale.** Start with `--tailnet`. The playground prints a second address,
+  `http://<machine>.<tailnet>.ts.net:8139/`, which your other machines in the
+  tailnet can open. It calls `tailscale serve` at the start and takes the entry
+  back at the end (Ctrl+C). A process that is killed leaves the entry behind;
+  `tailscale serve --http=8139 off` removes it, and the next start takes it over.
+- **SSH.** `ssh -L 8139:127.0.0.1:8139 <user>@<machine>` on the other machine, then
+  open `http://127.0.0.1:8139/` there. VS Code Remote-SSH does the same in its
+  Ports panel.
+
+There is no login: whoever reaches the address can move the scene. Frames are
+sent as gzipped float16, roughly 0.3 MB each at 256²; a slow link lowers the
+frame rate and does not build up a backlog. `?raw` at the end of the address
+asks for the uncompressed float32 values.
+
 Try the viewport without a GPU:
 
 ```powershell
@@ -155,7 +190,8 @@ says why.
 | `--state-memory` | `auto` | where the emitted states are summed during a build: `device`, `host`, or chosen from free memory |
 | `--no-generator` | off | state without the Global generator |
 | `--no-auto-update` | off | build the state only on request |
-| `--host`, `--port` | 127.0.0.1, 8139 | the server refuses requests whose Host or Origin is not loopback |
+| `--host`, `--port` | 127.0.0.1, 8139 | the server refuses requests whose Host or Origin is not loopback, the bound address or, with `--tailnet`, this machine's tailnet name |
+| `--tailnet`, `--no-tailnet` | off; on with `CoFLO` | also reachable from your other Tailscale machines |
 
 The budget, sample counts, debounce time, refine rounds and the shown channel
 can be changed in the panel while it runs.
