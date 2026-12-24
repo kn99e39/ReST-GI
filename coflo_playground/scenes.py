@@ -185,6 +185,11 @@ class Scene:
     def default_config(self):
         return copy.deepcopy(self._default)
 
+    def transport_camera(self, view, spp, seed, batch):
+        """The camera pass of one frame; view: the viewport camera (camera.PinholeRays)."""
+        from coflo.rendering.transport_camera import TransportCamera
+        return TransportCamera(self.fx, self.car, spp, seed, batch=batch)
+
     def set_resolution(self, resolution):
         self.resolution = int(resolution)
         self.fx.resolution = self.resolution
@@ -565,6 +570,13 @@ class GlassScene(Scene):
         self.fx = self.scenes_b.DielectricRoom(self.resolution, sphere=[float(v) for v in config["object"]["pos"]],
                                                light=[float(v) for v in config["light0"]["pos"]], tag="playground")
         self.scene_builds += 1
+
+    def transport_camera(self, view, spp, seed, batch):
+        from .glass_camera import GlassCamera
+        light = self.fx.ctx.cfg["lights"][0]
+        return GlassCamera(self.fx, self.car, spp, seed, batch, view,
+                           light=dict(center=light["pos"], radius=self.LIGHT_RADIUS, radiance=light["L"]),
+                           glass=dict(center=self.fx.sphere_center, radius=self.fx.sphere_radius))
 
     def dielectric(self, net):
         """The glass sphere's DielectricOperator for the current scene and carrier (WL139 Phase D I5 / I6)."""

@@ -1,7 +1,8 @@
 """CoFLO backend of the playground: the canonical transport path of WL139 Phase D, driven interactively.
 
 Per camera frame (TransportCamera, unchanged):
-  trace     EMIT, L1, L2 (physical n = 1, 2) and the x2 query records
+  trace     EMIT, L1, L2 (physical n = 1, 2) and the x2 query records (glass scene: the same integrals through
+            glass_camera.GlassCamera)
   read      the resident outgoing state at those records (n >= 3)
 
 Per state build (the Phase D configuration rebuild and coflo.transport.compose.coflo_response, unchanged):
@@ -177,9 +178,8 @@ class CofloBackend:
 
     # ------------------------------------------------------------------------------------------ frames
     def trace(self, spp, seed):
-        from coflo.rendering.transport_camera import TransportCamera
         t0 = self._sync()
-        cam = TransportCamera(self.scene.fx, self.scene.car, spp, seed, batch=min(spp, 16))
+        cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16))
         base, samples = cam.trace()
         return dict(cam=cam, base=base, samples=samples), dict(camera_trace=_ms(self._sync() - t0))
 

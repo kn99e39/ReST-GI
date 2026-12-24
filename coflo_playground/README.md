@@ -27,6 +27,16 @@ One draft state build of `area` ran and gave finite images; it was not compared
 with a reference. Not checked: the `host` memory mode, and refine rounds on a
 CoFLO scene.
 
+The camera pass of `glass` is `glass_camera.py`, not the plain
+`TransportCamera`. Light that reaches the floor through the glass is followed
+from the lamp and splatted into the image, and reflection and transmission at
+the glass are both followed. The plain pass finds that light only by chance, so
+white pixels kept appearing around the caustic while the image accumulated.
+Both passes have the same mean within the sampling error (n <= 2 image, the
+default and one moved configuration); a 4 spp frame at 256² took 148 ms instead
+of 106 ms on the RTX 5080. It assumes one glass sphere, one sphere light and
+otherwise diffuse surfaces.
+
 A state build is not bit-repeatable: two builds of one scene with one seed
 differ by about the sampling noise of the budget. The cause was not looked
 for.

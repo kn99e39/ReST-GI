@@ -103,3 +103,23 @@ class PinholeRays:
         o, f, r, u = self._dr
         d = dr.normalize(f + x * r + y * u)
         return mi.Ray3f(o + 0 * d, d), pixel
+
+    def splat(self, point):
+        """The inverse of rays(), for light traced toward the camera: (pixel, factor, unit direction to the camera,
+        distance, inside the image). A packet of flux Phi scattered at `point` adds Phi f cos factor to the mean radiance
+        of the pixel, cos at `point` toward the camera: factor = 1 / (distance^2 x the solid angle measure of the pixel)."""
+        import drjit as dr
+        import mitsuba as mi
+        res = self.resolution
+        o, f, r, u = self._dr
+        v = point - o
+        dist = dr.norm(v)
+        depth = dr.dot(v, f)
+        rr, uu = dr.squared_norm(r), dr.squared_norm(u)
+        x, y = dr.dot(v, r) / (rr * depth), dr.dot(v, u) / (uu * depth)
+        inside = (depth > 1e-6) & (dr.abs(x) < 1) & (dr.abs(y) < 1)
+        cell = lambda t: mi.UInt32(dr.clamp(dr.floor(t * (.5 * res)), 0, res - 1))
+        pixel = dr.select(inside, cell(1 - y) * res + cell(x + 1), 0)
+        area = 4 * dr.sqrt(rr * uu) / (res * res)               # of a pixel on the film plane at depth 1
+        factor = dist / (depth * depth * depth * area)          # 1 / (dist^2 cos^3 area), cos = depth / dist
+        return pixel, factor, -v / dist, dist, inside
