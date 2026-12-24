@@ -403,7 +403,10 @@ class AtomMediumOperator:
         product form; a per-atom product mixed over atoms builds a within-address correlation the physical response
         does not have, WL139A Stage 2)."""
         self.address_product = bool(address_product)
-        self.car, self.spec, self.sigma = carrier, spec_index, float(sigma_t)
+        self.car, self.spec = carrier, spec_index
+        # one extinction, or one per channel (a tensor that broadcasts against path lengths [n, 1])
+        self.sigma = (torch.as_tensor(sigma_t, dtype=DT, device=carrier.device) if isinstance(sigma_t, (list, tuple))
+                      else float(sigma_t))
         self.kernel, self.to_object, self.chunk = kernel.eval(), to_object, int(chunk)
         self.patches, self.table = boundary_patch_table(carrier, spec_index, to_object)
         self.A = len(self.patches) * carrier.NB
@@ -415,17 +418,19 @@ class AtomMediumOperator:
         import mitsuba as mi
         car = self.car
         d = -w
-        si = adapter.scene.ray_intersect(mi.Ray3f(to_dr3(point + d * EPS, mi.Point3f), to_dr3(d)))
+        step = (getattr(adapter, "medium", None) or {}).get("offset", EPS)
+        si = adapter.scene.ray_intersect(mi.Ray3f(to_dr3(point + d * step, mi.Point3f), to_dr3(d)))
         index = index_torch(adapter.shape_index(si))
         hit = si.is_valid().torch().bool() & (index == self.spec)
-        L = si.t.torch().to(DT) + EPS
+        prim = index_torch(si.prim_index) if self.car.specs[self.spec].kind == "mesh" else None
+        L = si.t.torch().to(DT) + step
         p_exit = to_torch3(si.p)
-        atten = torch.exp(-self.sigma * L)[:, None]
+        atten = torch.exp(-self.sigma * L[:, None])
         sel = torch.nonzero(hit)[:, 0]
         for c0 in range(0, len(sel), ADD_CHUNK):
             sc = sel[c0:c0 + ADD_CHUNK]
             surface = torch.full((len(sc),), self.spec, dtype=torch.long, device=car.device)
-            pa, ba, qa, _ = car.address(surface, p_exit[sc], d[sc])
+            pa, ba, qa, _ = car.address(surface, p_exit[sc], d[sc], None if prim is None else prim[sc])
             out.add(pa, ba, qa, (flux[sc].to(DT) * atten[sc]) / launches)
 
     @torch.no_grad()
@@ -546,6 +551,9 @@ def medium_operator(carrier, spec_index, kernel, to_object, sigma_t, **kw):
     kernel of WL139 (MediumOperator) writes every exit address as a total times a profile mixed from the address's own
     features alone, independent of its neighbours; its within-address spatial profile steps at every patch boundary
     (WL139D attribution). It stays available for its own kernels."""
+    if type(kernel).__name__ == "NodeScatterKernel":
+        from .medium_nodes import NodeMediumOperator
+        return NodeMediumOperator(carrier, spec_index, kernel, to_object, sigma_t, **kw)
     if type(kernel).__name__ == "AtomScatterKernel":
         kw.setdefault("address_product", True)
         kw.setdefault("chunk", 16384)

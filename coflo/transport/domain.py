@@ -54,6 +54,24 @@ class ExitRays:
             return None
         return tuple(torch.cat([r[i] for r in rows]) for i in range(3))
 
+    def thin(self, spec, count, generator):
+        """Reduce a boundary's rays to at most about `count`, unbiased: a ray of flux f stays with probability
+        min(1, f / t) and weight 1 / probability, t set by the count. A ray splits at every internal hit and an exit
+        may reach the domain again, so without a bound the number of rays can grow with every bounce."""
+        if sum(len(r[0]) for r in self.rows.get(int(spec), [])) <= count:
+            return
+        p, d, f = self.get(spec)
+        w = f.double().max(1).values
+        order = torch.sort(w, descending=True).values
+        rest = order.flip(0).cumsum(0).flip(0)                  # flux from rank i on
+        rank = torch.arange(len(w), device=w.device)
+        t = rest / (count - rank).clamp_min(1)                  # threshold when the first `rank` rays are kept surely
+        first = int(torch.nonzero(order <= t)[0, 0])
+        keep_p = (w / t[first]).clamp_max(1.)
+        at = torch.cumsum(keep_p, 0) - torch.rand((), dtype=torch.float64, device=w.device, generator=generator)
+        keep = torch.ceil(at) > torch.ceil(at - keep_p)         # systematic sampling
+        self.rows[int(spec)] = [(p[keep], d[keep], (f[keep].double() / keep_p[keep, None]).float())]
+
 
 class DielectricOperator:
     def __init__(self, carrier, spec_index, domain, rigid, response, max_internal_hits=64, chunk=1 << 19,
@@ -89,7 +107,9 @@ class DielectricOperator:
             if not bool(keep.any()):
                 return
             p, d = rig.to_world_p(a.position[keep]), rig.to_world_d(a.direction[keep])
-            pa, ba, qa, _ = car.address(surface_of(len(p)), p, d)
+            # the boundary of a mesh domain is addressed by the triangle of the exit
+            prim = a.face[keep] if getattr(self.domain, "triangles", False) else None
+            pa, ba, qa, _ = car.address(surface_of(len(p)), p, d, prim)
             out.add(pa, ba, qa, a.flux[keep] * scale)
             if exits is not None:
                 exits.add(self.spec, p, d, a.flux[keep] * scale)
@@ -100,6 +120,7 @@ class DielectricOperator:
             self.used = "rays"
             point, travel, flux = rays
             self._propagate(point, travel, flux, gen, lambda b: on_exit(b, 1.0))
+            exits.thin(self.spec, packets, gen)
             return out
         NB, per_in = car.NB, incident.lattice.per
         local = FunctionalField(car, incident.lattice.sizes[0], incident.lattice.sizes[2])
@@ -111,6 +132,8 @@ class DielectricOperator:
                 break
             point, _, w = car.rays(patch, bins, q)
             self._propagate(point, -w, flux, gen, lambda b: on_exit(b, 1.0 / launches))
+        if exits is not None:
+            exits.thin(self.spec, packets, gen)
         return out
 
     def _propagate(self, point, travel, flux, gen, on_exit):

@@ -136,7 +136,8 @@ class Domain:
         t, f = hi.min(1)
         return t, f
 
-    def normal(self, p, f):
+    def normal(self, p, f, d=None):
+        """Outward unit normal (d, the arriving direction, matters for coflo.geometry.mesh_domain only)."""
         n = torch.zeros_like(p)
         for i, (k, a, b) in enumerate(self.cons):
             m = f == i

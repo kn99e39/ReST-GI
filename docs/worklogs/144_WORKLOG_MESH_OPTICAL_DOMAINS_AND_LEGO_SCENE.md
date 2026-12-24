@@ -1,0 +1,337 @@
+# WL144 — Optical Domains on General Meshes (Refraction and Media) and the Lego Scene
+
+Status: IN PROGRESS (started 2026-12-24). The number is provisional; the owner decides classification.
+
+## 0. Start record
+
+- Owner order, 2026-12-24: 「3번은 네가 따로 할 수 있지? 진행해줘. 그리고 lego tractor scene이었나? 학습시켜서 검증
+  진행하고. 그쪽도 SSS가 있는 것으로 알고 있어서 말이야.」 Item 3 is the statement given to the owner just before: the
+  physics of glass and SSS uses the formula of the sphere, so refraction and media for general meshes have to be built.
+- Worktree `C:/Projects/ReST-GI_wt144`, branch `mesh_optical_domains`, base `68cbb422` (`ecro_lr3_adapter`), because
+  the scene harness and the scalable states of WL140 are on that branch only.
+- Machine: development up to section 3.1 on the owner's local RTX 5080. Owner, 2026-12-24, after a review of the move:
+  「70번 3090에서 진행해」. Everything from section 3.2 on runs on vislab70, RTX 3090 (`/ssd/nd/rest_coflo144`, Mitsuba
+  3.5.1, Dr.Jit 0.4.6, torch 2.3.1), references and learned parts included. The WL140 Spaceship chain keeps running on
+  LabServer69 meanwhile.
+- Out of scope: the surface partition and the carrier files (WL141 to WL143), the replacement of the analytic shapes
+  (on hold by the owner), Architecture.md.
+
+## 1. General-mesh physics
+
+| piece | file | what it does |
+| --- | --- | --- |
+| medium walk | `coflo/physical/tracing.py` `medium_walk_surface` | entry to first exit in any closed mesh by ray queries; extinction per channel; diffuse objects standing in the medium scatter inside the excursion; runs on live packets only |
+| glass walk | `coflo/physical/tracing.py` `dielectric_walk` | several objects per scene, absorption inside |
+| glass domain | `coflo/geometry/mesh_domain.py` `MeshDomain` | enter / leave / normal of `convex.Domain` for a closed mesh, so the atom composition (`propagate_atoms`, `DielectricOperator`) runs on meshes unchanged |
+| scene adapter | `coflo/physical/optical_scene.py` `OpticalSceneAdapter` | a mesh scene whose named closed meshes are a medium or dielectrics |
+| camera | `coflo/rendering/transport_camera.py` `medium_excursion` | optional: a first hit on the medium is the physical walk, as for glass, instead of a read of the lattice state |
+
+Scenes that describe the medium by `center` and `radius` take the earlier code path.
+
+Checks (`tests/test_coflo_mesh_domain.py`, 8 tests, 5 standard errors plus an absolute floor of 1e-3 or 2e-3):
+mesh ball against the closed-form sphere (queries; smooth and rough glass; medium), torus with one extinction per
+channel against Mitsuba `volpathmis`, a diffuse ball standing in a medium against `volpathmis`, exits name the triangle
+they leave through. On the clear Lego glass part under a constant environment: Mitsuba path 0.3538, volpath 0.3529,
+the walk 0.3520 (standard error 0.0007 each); with absorption 0.3254 against 0.3249.
+
+### 1.1 Defects found on the way
+
+1. Two scenes in one kernel. The boundary alone was first a scene of its own; a pending ray query of the caller's
+   scene then shares a kernel with it, and Dr.Jit drops the query with a warning only. Wrong images resulted (red at
+   0.20 of the reference). The walk now evaluates its inputs first.
+2. Exit addresses. A departure from a medium or glass boundary carried the triangle of the ENTRY hit. On a mesh the
+   triangle decides the patch, so states were deposited on wrong patches. Analytic spheres do not use the triangle.
+3. The first version drew the free-flight channel uniformly; the product of the weights is then unbounded and rare
+   packets dominate. The channel is now drawn in proportion to the packet's weights, which keeps their sum.
+4. A division in the loss ledger used a mask of width one; the first reported loss shares were wrong by the packet count.
+
+## 2. The Lego scene
+
+Asset: `Lego` of relightable-neural-assets (commit 66b5b09), Adobe Research License: noncommercial research use, with the
+notice kept in copies. It stays outside the repository. 4,198,552 triangles, eight materials.
+
+### 2.1 What the asset's SSS is
+
+The yellow parts use Blender's Subsurface Scattering node with the Christensen-Burley surface profile, scale 1 and
+radius (1, 0.2, 0.1), which are the node's defaults, on walls about 0.0075 thick. The profile depends only on the
+distance between two surface points, not on a volume. Rendered with Cycles (256 samples, clamping off), the image mean
+is 0.170 / 0.065 / 0.0069 against 0.036 / 0.019 / 0.0054 for a diffuse material of the same colour: 4.7 times more
+red light. It returns more than it receives, so it cannot be the target of a passive response.
+
+Conversion (`experiments/coflo144/build_lego.py`, `lego_scene.py`): a homogeneous index-matched medium with isotropic
+scattering, albedo and extinction from the asset's colour and radius ratio by Chiang, Kutz and Burley 2016, with one
+declared length scale of 0.05: extinction 228 / 737 / 637, albedo 0.990 / 0.914 / 0.138. The scale is a choice of this
+worklog: at 1.0 the walls are almost transparent. The image is therefore not the asset's own look.
+
+### 2.2 What the geometry needed
+
+- Only closed parts can hold a medium. 107 yellow parts are closed manifolds; 298 small ones (area 0.85) are not and
+  are opaque yellow. The assembled parts run into each other: 28 % of points just inside the surface lay in no part or
+  in more than one. The closed parts are joined by a boolean union.
+- 5 % of the yellow surface faced another yellow part across a gap below 1e-4, the ray offset of this package and of
+  Mitsuba. Packets jumped such gaps: about 4 % of the flux was lost per excursion from the second order on. Each part
+  is grown by 1e-4 before the union (loss 0.7 %), and the medium's offset is 1e-5 in this scene (0.3 %).
+- 3 % of interior rays meet another object standing in the yellow parts (axles, pins).
+- 432 black and gray parts and one sand part were inside out and are turned.
+- Simplifications: the 2 to 5 % glossy lobes are added to the diffuse colour, bump maps are left out, the glass tint is
+  absorption in the volume, and one red glass part with a small opening is closed.
+
+### 2.3 Physical check on the Lego scene (development, not a verdict)
+
+Physical (light-traced) states read by the camera, 256 x 256, 64 samples per pixel, patch size 0.2 (3,093 patches),
+against Mitsuba `volpathmis` (1,248 samples). Ratio of means, RGB: image 0.971 / 1.008 / 1.014; yellow
+0.969 / 1.023 / 1.168; clear glass 1.074 / 1.067 / 1.203 (104 pixels); sand 0.978 / 0.987 / 0.993.
+
+The owner judged the image too noisy (2026-12-24). Measured on neighbouring pixels, green channel, relative to the
+part's mean:
+
+| part | direct bands before | after (2.4) | reference |
+| --- | --- | --- | --- |
+| yellow | 2.40 | 0.64 | 0.52 |
+| yellow, opaque parts | 1.57 | 0.47 | 0.40 |
+| clear glass | 5.48 | 2.18 | 0.66 |
+| black | 3.03 | 1.57 | 1.39 |
+
+Before, 82 % of the yellow pixels had no first-order light at all: a packet that left the medium had to meet the 1 x 1
+light by chance.
+
+### 2.4 Connections to the light inside an excursion
+
+`TransportCamera(connect=True)`: every event inside the medium, and every interaction with a rough glass boundary, is
+connected to one point of the light; exits that meet the light by chance are then left out, except unscattered ones.
+The mean is unchanged: medium 0.0204 / 0.0127 / 0.0072 against volpath 0.0202 / 0.0127 / 0.0072; rough glass
+0.08078 (standard error 0.00010) against 0.08086 (0.00008) by chance. The default stays off, so earlier runs are
+unaffected. After the change the image ratio is 0.961 / 1.014 / 1.009.
+
+Two faults were found while checking the mean:
+
+1. `dr.scatter_reduce` adds twice when its kernel also traces rays (Dr.Jit 0.4.6; three-line reproduction: 1,000
+   lanes add up to 2,000). The walk now uses gather and scatter. The only other use in the package,
+   `coflo/rendering/film.py`, evaluates its values first and is not affected.
+2. A shadow ray that ended 1e-4 (relative) before the light was blocked by the light itself after Mitsuba's own origin
+   offset; up to 58 % of one interaction's light was lost. The ends now follow Mitsuba (`spawn_ray_to`).
+
+### 2.5 Column index of the mesh chart
+
+The chart of the carrier sums over every triangle piece of a patch for each point. With 3,850 triangles per yellow
+patch a ray from a patch cost 1 ms, which rules out states of this scene. `coflo/geometry/mesh_columns.py` cuts each
+patch's sweep into 256 columns and visits the pieces of one column: 1,048,576 rays in 4.0 s, about 250 times faster.
+Same addresses (20,000 of 20,000), coordinates within 1e-12; of 20,000 generated points 2 differ from the original
+(by up to 0.045), and the new points of the same draw return to their own coordinates within 3e-14. The carrier file
+belongs to WL141 and is unchanged; the index is applied from outside by `accelerate(carrier)`. Reducing the triangles
+instead helps only 2 to 3 times at a tolerance of 1e-4 to 3e-4.
+
+## 3. Learned parts
+
+| part | what is learned | file |
+| --- | --- | --- |
+| diffuse parts | nothing new: the WL139 Phase C family compiler at reflectance 0.5, the colour enters as the patch scale | `lego_run.py` |
+| yellow medium | scattering kernel on its 422 patches: exit position nodes per entry position node (3.1) | `lego_run.py kernel` |
+| glass | boundary response at index 1.46, alpha 0.64 (WL130 form), used by both glass objects | `lego_run.py boundary` |
+| Global | generator on this scene | `lego_run.py train` |
+
+The Global training needed one addition. The responses of the medium and the glass are sampled and have no gradient, so
+their patches would neither train the generator nor count in its loss. On those patches the generator's incident state
+is compared with its physical counterpart e_3 + ... + e_(D-2) directly (`global_training.build_record` `boundary`).
+The normaliser floor of Eq. 20 is a setting now (`floor`, default 0.05 as before). This scene uses 0.5: with 0.05 the
+training collapsed on LR3 and BMW27 in WL140, and on LR3 the historical runs with 0.5 had 0 of 12 collapses against
+6 of 12.
+
+Development results: glass boundary, 6,000 steps, validation loss 0.0409, flat from step 2,000.
+
+### 3.1 Medium kernel: two forms (development, local 5080)
+
+One response of the optical boundaries to the same light-traced incident state e_2, 1,048,576 packets, relative L2 of
+the outgoing state summed per (patch, direction bin) and per (patch, position node), and the RGB flux ratio
+(`response_check.py`):
+
+| part | arm | direction | position | flux |
+| --- | --- | --- | --- | --- |
+| yellow | physical against physical (noise) | 0.188 | 0.078 | 0.999 / 1.001 / 1.006 |
+| yellow | atom kernel of WL139A (MLP), 1,500 steps | 0.382 | 0.482 | 0.991 / 0.994 / 1.004 |
+| yellow | node kernel, 8,388,608 walks, 156 s | 0.153 | 0.074 | 1.004 / 1.002 / 1.008 |
+| clear glass | noise | 0.019 | 0.011 | 1.000 / 0.999 / 1.000 |
+| clear glass | learned boundary | 0.079 | 0.021 | 1.002 / 1.001 / 1.002 |
+| red glass | noise | 0.037 | 0.017 | 1.000 / 0.998 / 0.997 |
+| red glass | learned boundary | 0.105 | 0.035 | 1.006 / 0.997 / 0.996 |
+
+The atom kernel gets the flux right and the exit position wrong. Light leaves a wall 0.0075 thick next to where it
+enters, and which patch coordinates are next to each other depends on the chart of every patch; the network sees
+positions in space only. (It was trained for 1,500 steps; a longer training was not tried.) The node kernel
+(`coflo/transport/medium_nodes.py`) makes that correspondence the parameter set: a categorical response fitted to
+physical walks by maximum likelihood, 2,904,282 entries here. It is a fitted table per asset, not a neural network, and
+carries no claim beyond this asset. It leaves out that exits depend on the entry direction. It adds no sampling noise.
+
+The row above does not show that the kernel is exact: both numbers contain the noise of a physical run. With that noise
+taken out, the same rows give an error of about 0.05 in position and 0.08 in direction for the yellow parts (the clear
+glass has 0.08 in direction as well). On a ball (`kernel_diag.py`, vislab70, scattered part, per channel R / G / B):
+
+| entry light | walks | position | direction |
+| --- | --- | --- | --- |
+| from outside | 4 M | 0.014 / 0.015 / 0.024 | 0.050 / 0.070 / 0.110 |
+| from outside | 24 M | 0.008 / 0.008 / 0.010 | 0.045 / 0.066 / 0.103 |
+| uniform over entry directions | 4 M | 0.014 / 0.013 / 0.024 | 0.042 / 0.047 / 0.072 |
+| uniform over entry directions | 24 M | 0.009 / 0.007 / 0.012 | 0.028 / 0.037 / 0.057 |
+
+The position error falls with the number of walks; a direction error of 3 to 10 % stays. It belongs to the form of the
+kernel, and it is largest in the channel with the lowest albedo, where single scattering has the largest share. The form
+is kept and the walks go to 64 M; the state and camera rows of the protocol decide whether this is enough.
+
+### 3.2 Global generator: first probe and the training records (development)
+
+Probe on vislab70 (RTX 3090), 3,093 patches, 130 steps, a new record of 2 launches x 4,194,304 packets every 65 steps:
+a record takes 113.7 s, 65 steps take 3 s, the validation record (8 launches) with its evaluation 308.6 s, peak 15.3 GB.
+Validation after 130 steps: flux ratio 0.35 / 0.33 / 0.03 on the surfaces and 0.015 / 0.029 / 0.014 on the optical
+boundaries, relative L2 0.9999.
+
+What this does and does not show:
+
+- The output fell far below the target. On LR3 a fall of this kind happens at steps 70 to 80 at both normaliser floors;
+  at floor 0.5, which is used here, all runs of WL114B / 114C recovered later (WL140 5.18). 130 steps cannot separate a
+  passing fall from a collapse.
+- The relative L2 and the loss (145 at a nearly zero output) are mostly packet noise of the record: it has 6e8 nodes.
+  `evaluate` now also reports `bin_l2`, the relative L2 of the flux per patch and angular bin.
+
+Changes made for the next development run:
+
+- The scene has one configuration, so its records differ only in their packets. Four records of 16 launches are built
+  once, stored, and visited in turn for 500 steps each, in place of a new 2-launch record every 65 steps.
+- A record's target is stored in units of 64 mean nodes. Before, the float16 values were in the scene's own units, where
+  a packet's deposit approaches float16's smallest step as the number of packets grows (WL140 5.17 lists this
+  rounding as a finding without a measured size).
+- In the probe the validation record had the seed of the second training visit (1447000; the same overlap as in WL140
+  5.17), so the validation numbers above are not independent of the training. The new records have separate seeds
+  (training 1444000 + 1000 i, validation 1449000).
+
+### 3.3 First state build: out of memory, and a bound on the exit rays (development)
+
+The learned state build on vislab70 ended after 602 s without device memory, in the glass domain. `state_diag.py` (first
+two bounces): the two dense states hold 13.1 GiB, the largest stage reaches 18.2 GiB on the device, and a bounce takes
+about 60 s (medium 28 to 33 s, coupling 23 to 30 s, each glass part 1.4 to 1.9 s). Kept exit rays of the two glass parts:
+4,980 and 13,668 after bounce 0, 93,345 and 451,266 after bounce 1.
+
+A glass domain hands its exits to the next coupling as rays. A ray gives an exit at every internal hit, and an exit of
+a mesh part can meet the glass again, so the number of rays had no bound. That this growth is what filled the
+memory is my inference; the later bounces were not measured. `ExitRays.thin` now bounds the rays per boundary by
+the packets of a launch: a ray of flux f stays with probability min(1, f / t) and is weighted by the inverse, by
+systematic sampling. Strong rays are unchanged and the mean is kept (`test_thinned_exit_rays_keep_the_mean`, passed on
+vislab70). The outgoing state itself receives every exit before the thinning.
+
+### 3.4 First 3,000 steps on one stored record (development)
+
+vislab70, record 0 and the validation record (16 launches each, 553 s and 560 s), the first 3,000 steps of the
+20,000-step schedule, floor 0.5, 0.10 s per step, peak 10.2 GB. The stored target keeps the traced flux to 1e-6.
+
+| step | surface flux ratio R / G / B | surface bin_l2 | boundary flux ratio R / G / B | boundary bin_l2 |
+| --- | --- | --- | --- | --- |
+| 500 | 0.75 / 0.14 / 0.14 | 0.897 | 0.42 / 0.07 / 0.35 | 0.851 |
+| 1,000 | 0.29 / 0.20 / 0.08 | 0.941 | 0.23 / 0.20 / 0.25 | 0.842 |
+| 1,500 | 0.96 / 0.80 / 0.19 | 0.765 | 0.74 / 0.93 / 0.43 | 0.565 |
+| 2,000 | 0.76 / 0.69 / 0.31 | 0.784 | 0.75 / 0.89 / 0.59 | 0.506 |
+| 2,500 | 0.67 / 0.59 / 0.39 | 0.813 | 0.88 / 0.96 / 0.64 | 0.466 |
+| 3,000 | 0.83 / 0.82 / 0.55 | 0.747 | 0.96 / 0.95 / 0.60 | 0.467 |
+
+The output falls and comes back; it did not collapse in these 3,000 steps (one seed). 252 of 3,093 patches have no
+target light (8 %; LR3 39 %).
+
+`bin_l2` contains the noise of the validation record. Two independent records (`record_noise.py`) give that noise as
+0.705 on the surfaces and 0.341 on the boundaries (0.147 and 0.064 for the flux per patch). Taking it out in quadrature
+leaves an error of the generator of about 0.35 on both at step 3,000. This is an estimate: it assumes that the two
+records' errors are of equal size and that a few strong bins do not dominate it.
+
+### 3.5 First complete state: where the image differs from the reference (development)
+
+With the bound of 3.3 the physical arm's state (half 0) ran to the end: 1,637 s, of which 1,477 s for the states, 17.8 GB
+of torch memory. Against the volpath reference (2 x 2,048 samples) the camera total is 0.953 / 1.016 / 1.012; on the
+yellow parts 0.948 / 1.035 / 1.161. The arm uses physical medium and glass responses, so learning is not involved.
+
+**Green and blue: the reference.** Mitsuba moves a ray by (1 + max |p|) x 8.9e-5 at every surface, 1.27e-4 on average on
+the yellow parts, where the mean free paths are 4.4e-3 / 1.36e-3 / 1.57e-3; the first part of the medium is then skipped.
+Our walk uses 1e-5. `offset_check.py`, first-order light of the yellow pixels: 1,094 / 565 / 44.3 at 1e-5, 1,090 / 544 /
+41.2 at 1e-4, 1,088 / 531 / 38.8 at 2e-4. The reference is therefore too dark on the yellow parts in green and blue by
+an amount of the size seen; red hardly changes.
+
+**The walk loses nothing.** `walk_loss.py`, 323,594 camera entries: with albedo 1, 99.1 / 98.8 / 98.4 % leave, 0.012 % are
+lost at the boundary, none remain after 512 collisions; the rest is absorbed by the opaque parts inside.
+
+**Red, and every channel from order 3 on: the states.** `path_orders.py` traces the camera image order by order with
+the same walks and without states (32 samples; sums over pixels, R / G / B; its standard error in parentheses for red):
+
+| pixels | order | paths | state image |
+| --- | --- | --- | --- |
+| all | 1 | 1,805 / 1,130 / 388 (9) | 1,786 / 1,128 / 388 |
+| all | 2 | 846 / 339 / 36.6 (32) | 860 / 325 / 36.1 |
+| all | 3 | 415 / 93.4 / 3.4 (20) | 390 / 80.8 / 1.9 |
+| all | 4 and up | 765 / 55.2 / 0.7 (70) | 525 / 46.1 / 0.4 |
+| sand | 3 | 31.9 / 11.7 / 1.8 (2.2) | 22.1 / 6.2 / 0.7 |
+| sand | 4 and up | 36.6 / 4.8 / 0.3 (4.3) | 25.2 / 3.2 / 0.1 |
+
+Orders 1 and 2 do not read a state and agree. Order 3 is the first that does. The light-traced states of the same
+patches are low on the sand as well (27.6 / 7.1 / 1.1), so the composition's operators are not the only cause. A
+patch of 0.2 joins all surfaces of one direction class in its cell, seen and hidden ones; whether this resolution is the
+cause is tested by `resolution_check.py` (running).
+
+**The light-traced control cannot carry a verdict as it is.** One pixel holds 14 % and 100 pixels hold 61 % of its red
+light of orders 4 and up at 2 launches. The protocol needs more launches for it, or the path orders as the reference.
+
+### 3.6 Medium kernel with 67 M walks (development)
+
+`kernel` on vislab70: 67,108,864 walks, 814 s, 4,150,800 entries. `response_check.py`, yellow parts: direction 0.143,
+position 0.070, flux 1.006 / 0.998 / 0.987 (8 M walks: 0.154, 0.075). With the noise of the physical run (0.187, 0.078
+between two of them) taken out in quadrature the error is about 0.055 in direction and 0.043 in position (8 M walks:
+0.08 and 0.05). The glass rows are unchanged. All 12 tests of `test_coflo_mesh_domain` pass on vislab70, the revised node
+kernel test and the thinning test among them.
+
+### 3.7 Path orders with 288 samples, and with Mitsuba's ray offset (development)
+
+`path_orders.py`, seeds 1 and 2 together (32 + 256 samples; sums over pixels, R / G / B, standard error for red):
+
+| pixels | order | paths | state image |
+| --- | --- | --- | --- |
+| all | 1 | 1,794 / 1,130 / 386 (3) | 1,786 / 1,128 / 388 |
+| all | 2 | 835 / 335 / 36.9 (9) | 860 / 325 / 36.1 |
+| all | 3 | 426 / 94.7 / 3.5 (7) | 390 / 80.8 / 1.9 |
+| all | 4 and up | 686 / 58.2 / 0.6 (15) | 525 / 46.1 / 0.4 |
+| sand | 3 | 34.8 / 11.5 / 1.8 (1.6) | 22.1 / 6.2 / 0.7 |
+| sand | 4 and up | 33.3 / 4.6 / 0.3 (1.5) | 25.2 / 3.2 / 0.1 |
+
+The loss of the state image from order 3 on, seen at 32 samples in 3.5, stands at 288.
+
+With Mitsuba's step off the medium boundary (1.27e-4 instead of 1e-5; 256 samples, seed 3) the total is 3,636 / 1,562 /
+423 (standard error 18 / 2.7 / 0.8), at our step 3,741 / 1,618 / 427, and the volpath reference has 3,733 / 1,557 / 421.
+Green goes from +4.0 % to +0.4 % of the reference, blue from +1.5 % to +0.5 %; this supports 3.5's reading that the
+reference is too dark there. Red falls by 2.8 %, away from the reference; it is not explained (the red noise of the
+reference was not estimated here).
+
+### 3.8 The build of records 1 to 3 hung for 45 minutes (operation)
+
+`c_paths_s2` ran on the same card as the record build and took the memory the build needed. Dr.Jit 0.4.6 does not
+report this: its allocator waits in a spin lock (GPU at 0 %, one core at 100 %). The build was killed by hand and
+restarted alone at 19:45:36 (server clock) with a time limit and retries: 1,761 s for the three records. The finished
+record 0 and the validation record were kept. The error was mine: the same hang had occurred before on another server.
+Since then nothing runs beside a step that needs more than half of the card.
+
+### 3.9 Full training, dev.json: collapse at step 2,964 (development)
+
+20,000 steps on four records (floor 0.5, lr 1e-3, clip 10), 2,814 s. The generator's output is zero from step 4,000's
+validation on:
+
+| step | validation loss | surface flux ratio | boundary flux ratio | surface bin L2 |
+| --- | --- | --- | --- | --- |
+| 2,000 (selected) | 78.71 | 0.51 / 0.47 / 0.27 | 0.57 / 0.58 / 0.45 | 0.862 |
+| 4,000 | 78.87 | 6e-7 / 2e-7 / 1e-11 | 3e-8 / 1e-8 / 9e-12 | 1.000 |
+| 20,000 | 78.87 | 4e-21 / 8e-30 / 0 | 2e-22 / 5e-31 / 0 | 1.000 |
+
+The step history: the median gradient norm is 0.2 to 0.27 from step 500 on, and no step from 300 to 2,850 exceeds 2.4.
+Then, at ordinary losses (56 to 122): 174 at step 2,933, 15 at 2,950, 11 at 2,953, 6 at 2,960, **9,890 at 2,964**, 314 at 2,965,
+1,160 at 2,967; below 1e-3 for the first time at step 2,977, and near 1e-6 from step 3,200.
+
+- This is the death without a loss spike of BMW27 (WL140 5.19), at floor 0.5. The floor removes the start's collapse, not
+  this one. The 3,000-step probe of 3.4 ended before it, on other records in another order; it could not show it.
+- The clip threshold of 10 is about 40 times the ordinary norm.
+- The live generator lowers the loss by 0.2 of 78.9 (0.25 %): almost all of the loss is the noise of the targets' nodes.
+- The learned state of the selected (step 2,000) generator was not built; I stopped the step.
+
+Two variants run next on the same records, seed and step count: `dev_a.json` (lr 3e-4, clip 1) and `dev_b.json` (lr
+1e-3, clip 1). WL114B had no death in 12 runs at lr 3e-4. Both are training settings; Eq. 20, its floor and the generator's
+structure stay as they are.

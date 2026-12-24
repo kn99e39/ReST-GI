@@ -21,9 +21,10 @@ import time
 
 import torch
 
-from ..physical.interop import rng, to_dr3, to_torch3, to_torch_rgb
+from ..physical.interop import index_torch, rng, to_dr3, to_torch3, to_torch_rgb
 from ..physical.tracing import medium_walk
 from ..transport.lattice import HatLattice
+from ..transport.medium_nodes import NodeScatterKernel, fit_nodes
 from ..transport.medium import (AtomScatterKernel, ScatterKernel, boundary_addresses, boundary_patch_table, atom_features,
                                hat2)
 from ..transport.operator import bin_directions
@@ -141,18 +142,20 @@ def atom_walks(adapter, carrier, spec_index, patches, to_object, count, gen_t, s
     q = torch.rand((count, 4), generator=gen_t, dtype=torch.float64, device=dev)
     point, nrm, w = carrier.rays(patches[j], bins, q)
     gen = rng(count, seed & 0x7FFFFFFF)
-    p_exit, w_exit, b, scattered = medium_walk(adapter, to_dr3(point, mi.Point3f), to_dr3(-w), gen, mi.Bool(True))
+    exits = {"measure": False}
+    p_exit, w_exit, b, scattered = medium_walk(adapter, to_dr3(point, mi.Point3f), to_dr3(-w), gen, mi.Bool(True), exits)
     pe, we, bt = to_torch3(p_exit), to_torch3(w_exit), to_torch_rgb(b)
     ok = scattered.torch().bool() & (bt.sum(1) > 0) & torch.isfinite(bt).all(1)
     rows = torch.nonzero(ok)[:, 0]
     surface = torch.full((len(rows),), spec_index, dtype=torch.long, device=dev)
-    pa, ba, qe, _ = carrier.address(surface, pe[rows], we[rows])
+    prim = index_torch(exits["prim"])[rows] if "prim" in exits else None        # a mesh boundary: the exit triangle
+    pa, ba, qe, _ = carrier.address(surface, pe[rows], we[rows], prim)
     je = local_of[pa]
     good = je >= 0
     rows, je, ba, qe = rows[good], je[good], ba[good], qe[good]
     target = torch.zeros(count, 3, dtype=torch.float32, device=dev)
     target[rows] = bt[rows].to(torch.float32)
-    return dict(fa=atom_features(point, nrm, w, to_object), target=target, rows=rows, j=je, bin=ba,
+    return dict(fa=atom_features(point, nrm, w, to_object), entry=(j, bins, q), target=target, rows=rows, j=je, bin=ba,
                 q=qe.to(torch.float32))
 
 
@@ -225,12 +228,21 @@ def train_atom_kernel(adapter, carrier, spec_index, to_object, *, steps, seed, w
     return kernel.eval(), history
 
 
+def train_node_kernel(adapter, carrier, spec_index, *, walks, batch=1 << 20, seed=0, log=None, prior=20.):
+    """Fits a NodeScatterKernel to `walks` physical walks from uniform entry atoms on the medium boundary."""
+    eye = torch.eye(4, dtype=torch.float64)
+    patches = boundary_patch_table(carrier, spec_index, eye)[0]
+    gen = torch.Generator(device=carrier.device).manual_seed(int(seed))
+    draw = lambda i: atom_walks(adapter, carrier, spec_index, patches, eye, batch, gen, seed * 1000 + i)
+    return fit_nodes(draw, len(patches), carrier.NB, -(-walks // batch), prior=prior, device=carrier.device, log=log)
+
+
 def save(kernel, path, meta):
     torch.save(dict(kind=type(kernel).__name__, state=kernel.state_dict(), config=kernel.config, meta=meta), path)
 
 
 def load(path, device="cuda"):
     d = torch.load(path, map_location="cpu", weights_only=False)
-    k = {"AtomScatterKernel": AtomScatterKernel}.get(d.get("kind"), ScatterKernel)(**d["config"])
+    k = {"AtomScatterKernel": AtomScatterKernel, "NodeScatterKernel": NodeScatterKernel}.get(d.get("kind"), ScatterKernel)(**d["config"])
     k.load_state_dict(d["state"])
     return k.to(device).eval(), d["meta"]

@@ -69,7 +69,7 @@ def smooth_chain(dom, Ks, ol, dl, ord_max=64, stop=1e-9):
             thr = {a: v[ok] for a, v in thr.items()}
         att = torch.exp(-sig * t2[:, None])
         P2 = Pc + t2[:, None] * D
-        n2 = dom.normal(P2, f2)
+        n2 = dom.normal(P2, f2, D)
         w_rf, _, w_tr, _, tir = k0.interact(D, n2, True, None)
         _, _, Fi = smooth_interact(D, n2, True, dom.ior)
         imp = imp * att * Fi[:, None]

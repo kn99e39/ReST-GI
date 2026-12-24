@@ -25,6 +25,11 @@ through it (coflo.physical.tracing.dielectric_walk, radiance mode), one interact
 excursion's continuation is the camera path to x2 (W1 = excursion weight); a continuation that reaches an emitter is
 direct light at x1 (L1), since a smooth dielectric admits no next-event estimate. At x2 on a dielectric boundary, H reads
 the state there as on any surface, and the excursion's continuation to an emitter is L2.
+
+medium_excursion=True treats the medium in the same way: the camera-side response at its boundary is the physical walk
+through it (coflo.physical.tracing.medium_walk; with isotropic scattering and equal indices the walk is its own
+adjoint). First hits on the medium then show the scene behind the excursion instead of the lattice state of the
+boundary, whose node spacing blurs detail of the object finer than its patches; no "x1" records are made.
 """
 
 import drjit as dr
@@ -33,7 +38,7 @@ import torch
 
 from ..physical.emission import direct_light
 from ..physical.interop import compact, gather_all, index_torch, rng, to_torch3, to_torch_rgb
-from ..physical.tracing import dielectric_spec_index, dielectric_walk, facing, medium_spec_index
+from ..physical.tracing import among, dielectric_specs, dielectric_walk, facing, medium_spec_index, medium_walk
 
 CHUNK = 1 << 20
 
@@ -48,12 +53,20 @@ def pixel_count(resolution):
 class TransportCamera:
     """Buffers are [pixels, 3] in the adapter's pixel order (row-major: pixel = y * width + x)."""
 
-    def __init__(self, adapter, carrier, spp, seed, batch=4):
+    def __init__(self, adapter, carrier, spp, seed, batch=4, medium_excursion=False, connect=False):
+        """connect: excursions through the walked medium and through rough dielectrics find the emitters by connections
+        from every event inside them instead of by chance (same mean, far less noise at small emitters)."""
         self.a, self.car, self.spp, self.seed, self.batch = adapter, carrier, spp, seed, batch
         self.res = adapter.resolution
         self.pixels = pixel_count(adapter.resolution)
         self.medium = medium_spec_index(adapter)
-        self.diel = dielectric_spec_index(adapter)
+        self.diel = dielectric_specs(adapter)
+        self.walked = medium_excursion and self.medium is not None
+        rough = [d.get("alpha", 0.) for d in (getattr(adapter, "dielectrics", None) or [])]
+        self.connect_glass = connect and bool(rough) and min(rough) > 0
+        self.connect_medium = connect and self.walked and self.a.medium.get("boundary") is adapter.scene
+        if connect and self.walked and not self.connect_medium:
+            raise ValueError("connect needs a medium that is walked in the adapter's own scene")
         self.environment = adapter.scene.environment() is not None
 
     def _carrier_hit(self, si, active, direction):
@@ -64,22 +77,41 @@ class TransportCamera:
         ok &= dr.eq(si.emitter(a.scene, si.is_valid()), None)
         return index, ok
 
-    def _surface(self, index, ok):
-        for domain in (self.medium, self.diel):
-            if domain is not None:
-                ok = ok & dr.neq(index, domain)
-        return ok
+    def _optical(self, index):
+        return among(index, self.diel + ([self.medium] if self.walked else []))
 
-    def _excursion_light(self, si, d, gen, active, weight, buffer, pixel):
-        """Camera-side dielectric excursion at active hits; a continuation reaching an emitter adds weight x excursion
+    def _surface(self, index, ok):
+        return ok & ~among(index, self.diel + ([] if self.medium is None else [self.medium]))
+
+    def _excursion_light(self, si, index, d, gen, active, weight, buffer, pixel):
+        """Camera-side excursion through the dielectric (and, with medium_excursion, the medium) at active hits; a continuation reaching an emitter adds weight x excursion
         weight x emitted radiance to buffer. Returns (continuation ray, excursion weight, continued mask)."""
         a = self.a
-        pe, we, bw, done = dielectric_walk(a, si, d, gen, active, mode=mi.TransportMode.Radiance)
-        cont = active & done
-        ray = mi.Ray3f(pe + we * 1e-4, we)
+        step = mi.Float(1e-4)
+        pe, we, bw, cont = mi.Point3f(si.p), mi.Vector3f(d), mi.Color3f(0.), mi.Bool(False)
+        chance = mi.Bool(True)                          # exits whose emitter is found by chance
+        if self.diel:
+            inside = active & among(index, self.diel)
+            led = dict(light=self.connect_glass)
+            pe, we, bw, done = dielectric_walk(a, si, d, gen, inside, mode=mi.TransportMode.Radiance, index=index, ledger=led)
+            cont = inside & done
+            if self.connect_glass:
+                self._add(buffer, inside, weight * led["direct"], pixel)
+                chance &= ~inside
+        if self.walked:
+            inside = active & dr.eq(index, self.medium)
+            led = dict(measure=False, light=self.connect_medium)
+            pm, wm, bm, scattered = medium_walk(a, si.p, d, gen, inside, led)
+            if self.connect_medium:
+                self._add(buffer, inside, weight * led["direct"], pixel)
+                chance &= ~(inside & scattered)
+            pe, we, bw = dr.select(inside, pm, pe), dr.select(inside, wm, we), dr.select(inside, bm, bw)
+            cont |= inside & (dr.max(bm) > 0)
+            step = dr.select(inside, float(a.medium.get("offset", 1e-4)), step)
+        ray = mi.Ray3f(pe + we * step, we)
         sc = a.scene.ray_intersect(ray, cont)
         em = sc.emitter(a.scene, cont & sc.is_valid())
-        lit = cont & sc.is_valid() & dr.neq(em, None)
+        lit = cont & chance & sc.is_valid() & dr.neq(em, None)
         self._add(buffer, lit, weight * bw * dr.select(lit, em.eval(sc, lit), 0.), pixel)
         return ray, bw, cont
 
@@ -162,7 +194,7 @@ class TransportCamera:
             e, px = gather_all(keep, emit, pixel)
             out["EMIT"].index_add_(0, index_torch(px), to_torch_rgb(e))
         index, ok = self._carrier_hit(si, mi.Bool(True), ray.d)
-        if self.medium is not None:
+        if self.medium is not None and not self.walked:
             first_medium = ok & dr.eq(index, self.medium)
             keep = compact(first_medium)
             if dr.width(keep):
@@ -185,9 +217,9 @@ class TransportCamera:
         wo, _, w1, sampled = response.sample(wi1, u1, u2, x1)
         sampled &= x1
         ray2 = si.spawn_ray(si.to_world(wo))
-        if self.diel is not None:
-            d1 = ok & dr.eq(index, self.diel)
-            rc, bw, cont = self._excursion_light(si, ray.d, gen, d1, mi.Color3f(1.), out["L1"], pixel)
+        if self.diel or self.walked:
+            d1 = ok & self._optical(index)
+            rc, bw, cont = self._excursion_light(si, index, ray.d, gen, d1, mi.Color3f(1.), out["L1"], pixel)
             ray2 = mi.Ray3f(dr.select(cont, rc.o, ray2.o), dr.select(cont, rc.d, ray2.d))
             w1 = dr.select(cont, bw, w1)
             sampled |= cont
@@ -198,8 +230,8 @@ class TransportCamera:
         wl2, value2, lit2 = direct_light(a, si2, gen, x2)
         f2 = response2.eval(dr.select(x2, si2.wi, mi.Vector3f(0, 0, 1)), si2.to_local(wl2), lit2 & (si2.to_local(wl2).z > 1e-7))
         self._add(out["L2"], lit2, w1 * value2 * f2, pixel)
-        if self.diel is not None:
-            self._excursion_light(si2, ray2.d, gen, ok2 & dr.eq(index2, self.diel), w1, out["L2"], pixel)
+        if self.diel or self.walked:
+            self._excursion_light(si2, index2, ray2.d, gen, ok2 & self._optical(index2), w1, out["L2"], pixel)
         keep = compact(ok2)
         if not dr.width(keep):
             return

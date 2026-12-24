@@ -1,0 +1,45 @@
+{
+ "name": "WL144 development settings, training variant a: lr 0.0003, clip 1 (no result of the batch)",
+ "out": "results/coflo144/dev_a",
+ "medium_scale": 0.05,
+ "resolution": 256,
+ "patch_size": 0.2,
+ "depth": 16,
+ "seed": 144000,
+ "launches": 2,
+ "packets": 2097152,
+ "camera_spp_per_half": 32,
+ "spatial_per_node": 32,
+ "operator_per_node": 512,
+ "tolerance": 0.05,
+ "se_max": 0.015,
+ "kernel": {
+  "walks": 67108864,
+  "seed": 1441
+ },
+ "boundary": {
+  "seed": 1442,
+  "n_train": 262144,
+  "n_val": 16384,
+  "steps": 6000
+ },
+ "relation_rays": 4096,
+ "training": {
+  "seed": 1443,
+  "record_seed": 1444000,
+  "validation_seed": 1449000,
+  "chunk": 48,
+  "launches": 16,
+  "validation_launches": 16,
+  "packets": 4194304,
+  "floor": 0.5,
+  "lr": 0.0003,
+  "lr_final": 1e-05,
+  "warmup": 500,
+  "clip": 1.0,
+  "steps": 20000,
+  "validation_every": 1000,
+  "records": 4,
+  "steps_per_record": 500
+ }
+}

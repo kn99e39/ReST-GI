@@ -14,7 +14,7 @@ def propagate_atoms(domain, response, incident, generator, on_exit, *, max_inter
         raise ValueError('max_internal_hits must be nonnegative')
     led = FluxLedger(flux, max_internal_hits)
     led.input = flux.sum(0)
-    n0 = dom.normal(Pb, f)
+    n0 = dom.normal(Pb, f, d_in)
     w_r, wt_r, w_t, wt_t, _ = response.interact(d_in, n0, False, generator)
     ex = flux * wt_r[:, None]
     on_exit(ExitBatch(BoundaryAtoms(Pb, f, w_r, ex), 0))
@@ -35,7 +35,7 @@ def propagate_atoms(domain, response, incident, generator, on_exit, *, max_inter
         led.absorbed += torch.where(ok[:, None], tau * (1 - att), torch.zeros_like(tau)).sum(0)
         tau = torch.where(ok[:, None], tau * att, torch.zeros_like(tau))
         P2 = Pc + t[:, None] * D
-        n2 = dom.normal(P2, f2)
+        n2 = dom.normal(P2, f2, D)
         w_rf, wt_rf, w_tr, wt_tr, tir = response.interact(D, n2, True, generator)       # K at the interior side
         ex = torch.where(ok[:, None], tau * wt_tr[:, None], torch.zeros_like(tau))
         on_exit(ExitBatch(BoundaryAtoms(P2, f2, w_tr, ex), k + 1, (ntir >= 1) if smooth else None))
