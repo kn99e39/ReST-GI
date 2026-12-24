@@ -1154,3 +1154,45 @@ to hold in both pairings.
 - Reviewer package: `evaluation/141A/index.html`, `index.pdf` (one figure per page), 20 figures, `summary.json`,
   `manifest.json` (sha256 of every file and of the raw sources). Raw output stays in `results/coflo141a/primary`
   (not tracked).
+
+## 14. Addendum 2026-12-24: owner decision on the chart rule (provisional), after the results above
+
+Sections 0 to 13 are unchanged and describe the rule of revision b03ccb4e. This addendum records a later owner decision;
+it is not a confirmatory run and changes no verdict.
+
+- Decision. The owner objected to the ragged chart lines on the cushion (islands on the faces, a fin-shaped spur at the
+  rim) and, after an unnumbered probe with images, provisionally adopted the variant "normals averaged" for the atlas.
+  The atlas itself stays an option of the mesh carrier; the owner did not decide on making it the default.
+- Rule. (1) `zone_fraction` 0.05 -> 2.0: a flat or curved zone below two patch areas is taken into the zone around it.
+  (2) New option `class_smooth` = 0.1: the normal class of a triangle is that of the normal averaged over the sheet
+  (Gaussian, standard deviation 0.1 patch size). The 75 degree tilt limit and the projection use the normals themselves.
+- Width. The owner chose the variant, not the width; the agent set 0.1. On the cushion it gave the lowest edge step, the
+  fewest patches and no patch below 5 %. 0.25 gives a straighter line, with 1.04 / 0.76 % on the cushion and 1.50 % on
+  the sofa. Both values were chosen after looking at results.
+- Previous rule: `AtlasOptions(zone_fraction=0.05, class_smooth=0.0)`, equal to 8fbea065 in every returned array on
+  cushion, sofa, car shell and lat-long sphere. The WL141A and WL142B harnesses use the default options, so their
+  recorded numbers need their recorded revisions or these options.
+
+Edge step (rms) of the known field, assembled readout R; one seed (the interior error, not listed, used 4,000 samples):
+
+| object, patch size | patches | below 5 % | field A | field B |
+|---|---|---|---|---|
+| cushion, 0.125 | 75 -> 64 | 2 -> 0 | 1.44 -> 0.94 % | 0.95 -> 0.69 % |
+| sofa, 0.25 | 392 -> 382 | 14 -> 18 | 1.38 -> 1.58 % | not measured |
+| car shell, 0.25 | 1307 -> 1257 | 362 -> 418 | 2.12 -> 2.17 % | not measured |
+| icosphere, 0.25 | 72 -> 72 | 0 -> 0 | 0.362 -> 0.364 % | 0.343 -> 0.346 % |
+| lat-long sphere, 0.25 | 64 -> 64 | 0 -> 0 | 0.323 -> 0.323 % | 0.403 -> 0.403 % |
+
+Whole scenes at patch 0.25 (partition only): LR3, 24 meshes, 4,042 -> 3,965 patches, 285 -> 279 below 5 %; BMW27, 141
+meshes, 15,592 -> 15,151 patches, 2,974 -> 3,155 below 5 %. Patch area equals mesh area to 1e-12 on every mesh. Build
+time of a cushion at that size 1.3 -> about 4 s (timed with other jobs running).
+
+- Contract checks with the settings of section 5 pass on cushion and sofa: round trip 1.0, area ratio error at most
+  1.3e-13, chi2 per degree of freedom 1.002 and 1.004 inside the bounds, rigid edits and rebuild with identical
+  addresses, no group across surfaces or sides. Playground self-check on the atlas cushion room: 0 differing ids and
+  patches. Tests: test_coflo_atlas (21, two new), carrier_contract, records, playground, mesh_carrier, surfaces, readout.
+- Limits. The rule helps the cushion and makes the edge step of the sofa and the car shell slightly worse. It acts on
+  wrinkles much finer than a patch: on a synthetic bowl the line became 59 % shorter for wrinkles of 0.28 patch length
+  and 7 % shorter for 0.63. Chart lines still follow triangle edges, so a fine sawtooth stays. No transport was run or
+  rendered with the new rule, and the sections 8 to 10 results were not repeated.
+- Raw output and images: `results/coflo_playground/cushion_views/adopted_rule` and `zone_rule_probe` (not tracked).

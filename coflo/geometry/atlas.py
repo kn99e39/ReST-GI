@@ -13,7 +13,7 @@ Here the chart plane is a parameter plane of the surface itself. One pipeline bu
    A texture seam is not a boundary.
    Zones. A triangle is *curved* when its normal turns more than ``turn_deg`` over one patch size (the turn rate is
    taken from the vertex normals, or from the dihedral angles of a mesh without them), otherwise *flat*; connected
-   zones below ``zone_fraction`` of a patch are taken into the zone around them. The line between a flat and a
+   zones below ``zone_fraction`` patch areas are taken into the zone around them. The line between a flat and a
    curved zone bounds charts like a physical boundary does, so no patch holds a flat face together with part of the
    rounding next to it: a lattice that is regular over the face cannot follow the turn of the local frame that is
    squeezed into the last part of it (WL141A, development probe on the LR3 sofa).
@@ -32,14 +32,16 @@ Here the chart plane is a parameter plane of the surface itself. One pipeline bu
    normals stay within ``planar_deg`` is one chart on the plane across its mean normal, with the authored UV direction
    as in-plane axis where the triangles have one (kind ``uv_axis``) and the long axis of the sheet otherwise (kind
    ``geometry``). Any other sheet is cut by the dominant-normal class of its triangles, and the connected parts are
-   charts projected along their class axis (kind ``geometry``). Classes and the grid are those of the *frame of the
-   body*, the connected piece of mesh: the rotation that aligns the normals of the body with the axes as well as a
-   rotation can (the maximum of the area-weighted fourth powers of the normal components, reached from the object
-   frame by plane rotations), used when it aligns the normals materially better than the object frame does
-   (``frame_gain``). A body modelled at an angle to the object axes therefore gets the classes of its own faces; a
-   body along the object axes, or without preferred directions, keeps the object frame. All class charts of a body share the cells
-   of one grid of the patch size, centred on the extent of the body, so the patches on the two sides of a class line
-   lie in the same cell and their lattices meet node on node along the line.
+   charts projected along their class axis (kind ``geometry``). The class is that of the normal averaged over the
+   sheet around the triangle (a Gaussian of standard deviation ``class_smooth`` patch sizes), so wrinkles much finer
+   than a patch do not fray the class line; the tilt limit and the projection use the normals themselves. Classes and
+   the grid are those of the *frame of the body*, the connected piece of mesh: the rotation that aligns the normals of
+   the body with the axes as well as a rotation can (the maximum of the area-weighted fourth powers of the normal
+   components, reached from the object frame by plane rotations), used when it aligns the normals materially better
+   than the object frame does (``frame_gain``). A body modelled at an angle to the object axes therefore gets the
+   classes of its own faces; a body along the object axes, or without preferred directions, keeps the object frame.
+   All class charts of a body share the cells of one grid of the patch size, centred on the extent of the body, so the
+   patches on the two sides of a class line lie in the same cell and their lattices meet node on node along the line.
 4. Patches. Every chart gets a regular grid in its parameter plane (cells of ``patch_size`` at most); triangles are
    clipped exactly at the cell lines; the connected parts of a cell are patches; a part below the minimum support is
    merged into the neighbouring patch of the same chart with the longest common border. The support of a part is the
@@ -97,7 +99,8 @@ class AtlasOptions:
     frame_gain: float = 0.05           # rise of the alignment of the normals (0..2/3) a body frame must bring to be used
     limit_deg: float = 75.0            # no triangle of an automatic chart is tilted more than this off the chart axis
     turn_deg: float = 30.0             # a triangle is curved when the normal turns more than this across one patch size
-    zone_fraction: float = 0.05        # a flat or curved zone below this area is taken into the zone around it
+    zone_fraction: float = 2.0         # a flat or curved zone below this area is taken into the zone around it
+    class_smooth: float = 0.1          # normals are averaged over this length (in patch sizes) to choose the normal class; 0: not
     turn_full_deg: float = 90.0        # a part whose normals spread this much has the support of a whole patch
     min_fraction: float = 0.25         # support below which a cell part or a chart is merged or packed
     max_fraction: float = 2.0          # a merge never grows a patch beyond this
@@ -483,6 +486,27 @@ def _body_frames(body, n_body, normals, weight, gain, sweeps=32):
     return np.where((after - before > gain)[:, None, None], R, np.eye(3)[None])
 
 
+def _average_over_surface(top, x, edges, length):
+    """x [T, k] averaged over the surface with a Gaussian of standard deviation ``length``: area-weighted diffusion
+    between the triangles that share one of ``edges``. The number of steps and the step size follow from the mean
+    squared distance of neighbouring centroids, so triangles larger than ``length`` are left nearly unchanged."""
+    t1, t2 = top["e_t1"][edges], top["e_t2"][edges]
+    if length <= 0 or not len(t1):
+        return x
+    T, area, c = top["T"], top["area"], top["X"][top["F"]].mean(1)
+    d2 = max(float(((c[t1] - c[t2]) ** 2).sum(1).mean()), 1e-300)
+    steps = max(1, math.ceil(4 * length ** 2 / d2))
+    rate = 2 * length ** 2 / (steps * d2)                  # at most one half: a triangle keeps half of its own value
+    total = np.bincount(t1, area[t2], T) + np.bincount(t2, area[t1], T)
+    on = total > 0
+    x = x.copy()
+    for _ in range(steps):
+        near = np.stack([np.bincount(t1, area[t2] * x[t2, k], T) + np.bincount(t2, area[t1] * x[t1, k], T)
+                         for k in range(x.shape[1])], 1)
+        x[on] += rate * (near[on] / total[on, None] - x[on])
+    return x
+
+
 def _auto_charts(top, left, options, patch_size, Ju=None):
     """Projected charts of the triangles ``left``. Returns (label or -1 [T], parameter corners [T, 3, 2],
     uses-UV-axis flag [T], origin of the body grid along the two parameters or nan [T, 2], the two parameter
@@ -509,8 +533,9 @@ def _auto_charts(top, left, options, patch_size, Ju=None):
     else:
         Rb = np.tile(np.eye(3), (n_body, 1, 1))
     gb = np.einsum("tij,tj->ti", Rb[body], geo)           # normals in the frame of their body
-    axis = np.argmax(np.abs(gb), 1)
-    cls = 2 * axis + (gb[np.arange(T), axis] > 0)
+    gs = _average_over_surface(top, gb, free, options.class_smooth * patch_size)
+    axis = np.argmax(np.abs(gs), 1)
+    cls = 2 * axis + (gs[np.arange(T), axis] > 0)
     cluster = np.where(planar[sheet], sheet, sheet + T * (1 + cls))
     region = components(T, t1[free & (cluster[t1] == cluster[t2])], t2[free & (cluster[t1] == cluster[t2])])
     limit = math.cos(math.radians(options.limit_deg))

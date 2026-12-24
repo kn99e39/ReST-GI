@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 import torch
 
-from coflo.geometry.atlas import AtlasChart, AtlasOptions, KINDS, REASONS, build_atlas, components
+from coflo.geometry.atlas import AtlasChart, AtlasOptions, KINDS, REASONS, _average_over_surface, build_atlas, components, topology
 from coflo.geometry.mesh import MeshData
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from coflo.transport.field import FunctionalField
@@ -302,6 +302,40 @@ class BodyFrame(unittest.TestCase):
             b = build_atlas(V, F, N, None, 0.25, AtlasOptions(body_frame=False))
             self.assertEqual(a["report"]["patches"], b["report"]["patches"])
             np.testing.assert_array_equal(a["p_area"], b["p_area"])
+
+
+class ClassLine(unittest.TestCase):
+    """The line between two normal classes follows the shape of the surface, not wrinkles much finer than a patch."""
+
+    @staticmethod
+    def seam(mesh, **options):
+        V, F, N = mesh[:3]
+        at = build_atlas(V, F, N, None, 0.25, AtlasOptions(use_uv=False, **options))
+        top = topology(V, F, N, None)
+        cut = at["tri_chart"][top["e_t1"]] != at["tri_chart"][top["e_t2"]]
+        return float(top["e_len"][cut].sum()), at["report"]
+
+    def test_wrinkles_do_not_fray_the_line(self):
+        k, a, w = 1.0, 0.0018, 90.0                   # a bowl whose slope passes 1 at x = 1; wrinkles of slope 0.16, a quarter patch long
+        bowl = (lambda x, y: k * x * x / 2, lambda x, y: (k * x, 0 * y))
+        rough = (lambda x, y: k * x * x / 2 + a * np.sin(w * x) * np.sin(w * y),
+                 lambda x, y: (k * x + a * w * np.cos(w * x) * np.sin(w * y), a * w * np.sin(w * x) * np.cos(w * y)))
+        plain, _ = self.seam(sheet(100, 2.0, bowl))
+        raw, _ = self.seam(sheet(100, 2.0, rough), class_smooth=0.0)
+        new, rep = self.seam(sheet(100, 2.0, rough))
+        self.assertGreater(raw, 1.3 * plain)
+        self.assertLess(new - plain, 0.5 * (raw - plain))
+        self.assertEqual(rep["charts"], 2)
+
+    def test_average_keeps_constants_and_large_triangles(self):
+        V, F, N = sheet(24, 1.5, WAVE)[:3]
+        top = topology(V, F, N, None)
+        edges = ~top["e_cut"] if "e_cut" in top else np.ones(len(top["e_t1"]), bool)
+        one = np.ones((top["T"], 2))
+        np.testing.assert_allclose(_average_over_surface(top, one, edges, 0.1), one, atol=1e-12)
+        x = np.random.default_rng(1).normal(size=(top["T"], 3))
+        self.assertIs(_average_over_surface(top, x, edges, 0.0), x)
+        self.assertLess(np.abs(_average_over_surface(top, x, edges, 1e-3) - x).max(), 0.02)
 
 
 class Addressing(unittest.TestCase):
