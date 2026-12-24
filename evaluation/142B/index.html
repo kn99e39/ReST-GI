@@ -1,0 +1,110 @@
+<!doctype html><html><head><meta charset='utf-8'><title>WL142B joint endpoint records on the UV atlas</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1180px;margin:24px auto;color:#1a1a1a;font-size:14px;line-height:1.45}table{border-collapse:collapse;margin:10px 0;font-size:12.5px}td,th{border:1px solid #c9c9c9;padding:3px 7px;text-align:right}th{background:#efefef}td:first-child,th:first-child{text-align:left}img{max-width:100%;border:1px solid #ddd;margin:6px 0}h2{margin-top:34px;border-bottom:1px solid #bbb;padding-bottom:3px}figure{margin:14px 0}figcaption{font-size:12px;color:#444}@page{size:A4;margin:12mm}@page wide{size:A4 landscape;margin:10mm}@media print{body{max-width:none;margin:0;font-size:11px}table{font-size:8.5px}td,th{padding:2px 4px}tr{break-inside:avoid}h2{break-after:avoid;margin-top:18px}figure{break-before:page;break-after:page;break-inside:avoid;margin:0}figure.wide{page:wide}figure img{display:block;max-width:100%;max-height:8.9in;object-fit:contain;margin:0 auto 6px}figure.wide img{max-height:6.2in}}</style></head><body>
+<h1>WL142B (provisional number): joint endpoint records on the UV atlas and an asset mesh</h1>
+<p>Reviewer package. Follow-up of WL142 and WL142A. Those batches qualified the records (source and coupling tables, the validity rule A / B / C, kept sender rays) on an analytic carrier and on the grid partition of WL141, with an icosphere. Here the same mechanism runs on the cushion room of WL141A: a cushion from the LR3 scene (65,472 triangles, with the asset's texture coordinates) and the cube, with the two partitions that await a decision: C = the grid partition of WL141, U = the UV atlas of WL141A. Edits: the cushion nudged, the cushion moved far and turned, the cube turned in place, both objects. Budgets and seeds are those of WL142. Criteria are those of section 3 of the worklog, declared before these runs. The canonical coupling is unchanged; nothing here is adopted.</p>
+<h2>Verdicts and criteria</h2>
+<table><tr><th>Verdict</th><th>Outcome of the declared mapping</th></tr>
+<tr><td>V1</td><td>NOT SUPPORTED</td></tr>
+<tr><td>V1_C</td><td>NOT SUPPORTED</td></tr>
+<tr><td>V1_U</td><td>SUPPORTED</td></tr>
+<tr><td>V2</td><td>SUPPORTED</td></tr>
+<tr><td>V3</td><td>SUPPORTED</td></tr>
+<tr><td>V4</td><td>MEASURED</td></tr></table>
+<table><tr><th>Criterion</th><th>arm C</th><th>arm U</th><th>all</th></tr>
+<tr><td>B0</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>B1</td><td><b>fails</b></td><td>holds</td><td><b>fails</b></td></tr>
+<tr><td>B2</td><td><b>fails</b></td><td>holds</td><td><b>fails</b></td></tr>
+<tr><td>B3</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>B4</td><td>holds</td><td>holds</td><td>holds</td></tr>
+<tr><td>focused tests</td><td></td><td></td><td>holds</td></tr></table>
+<h2>Carriers and tables</h2>
+<table><tr><th>Arm</th><th>Patches</th><th>on the cushion</th><th>on the cube</th><th>Source records</th><th>Coupling records</th><th>Coupling table, evaluated rays</th><th>kept rays</th><th>Trace source at rest</th><th>First build, evaluated rays</th><th>First build, kept rays</th><th>Every record again, kept rays</th><th>Apply (all orders)</th></tr>
+<tr><td>C</td><td>322</td><td>106</td><td>24</td><td>33,554,432</td><td>21,102,592</td><td>584 MiB</td><td>1067 MiB</td><td>4.20 s</td><td>21.22 s</td><td>21.30 s</td><td>1.66 s</td><td>3.9 s</td></tr>
+<tr><td>U</td><td>291</td><td>75</td><td>24</td><td>33,554,432</td><td>19,070,976</td><td>527 MiB</td><td>964 MiB</td><td>2.72 s</td><td>19.77 s</td><td>19.87 s</td><td>1.25 s</td><td>3.5 s</td></tr></table>
+<h2>B0 to B2: selective update against tracing every record again</h2>
+<table><tr><th>Arm</th><th>Edit</th><th>Record seed</th><th>Source traced again</th><th>Source: identical / same point / different (selective against full)</th><th>Coupling traced again</th><th>Coupling, kept rays: identical / same point / different</th><th>Coupling, evaluated rays: identical / same point / different</th><th>Kept records that differ (all tables)</th><th>Return to rest, different: source / coupling</th><th>Largest relative L2 of a state (selective - full)</th><th>B1</th><th>B2</th></tr>
+<tr><td>C</td><td>nudge</td><td>142001</td><td>3.6&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>34.5&nbsp;%</td><td>21,102,592 / 0 / 0</td><td>21,102,592 / 0 / 0</td><td>0</td><td>0 / 0</td><td>7.0e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>nudge</td><td>142002</td><td>3.6&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>34.5&nbsp;%</td><td>21,102,591 / 0 / 1</td><td>21,102,591 / 0 / 1</td><td>2</td><td>0 / 0</td><td>1.8e&#8209;06</td><td><b>fails</b></td><td><b>fails</b></td></tr>
+<tr><td>C</td><td>far</td><td>142001</td><td>4.3&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>34.7&nbsp;%</td><td>21,102,592 / 0 / 0</td><td>21,102,592 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.7e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>far</td><td>142002</td><td>4.3&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>34.7&nbsp;%</td><td>21,102,591 / 0 / 1</td><td>21,102,591 / 0 / 1</td><td>2</td><td>0 / 0</td><td>1.8e&#8209;06</td><td><b>fails</b></td><td><b>fails</b></td></tr>
+<tr><td>C</td><td>cube_turn</td><td>142001</td><td>7.2&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>15.6&nbsp;%</td><td>21,102,592 / 0 / 0</td><td>21,102,592 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>142002</td><td>7.2&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>15.6&nbsp;%</td><td>21,102,592 / 0 / 0</td><td>21,102,592 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.9e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>both</td><td>142001</td><td>17.8&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>51.1&nbsp;%</td><td>21,102,592 / 0 / 0</td><td>21,102,592 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>C</td><td>both</td><td>142002</td><td>17.8&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>51.1&nbsp;%</td><td>21,102,592 / 0 / 0</td><td>21,102,592 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.7e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>U</td><td>nudge</td><td>142001</td><td>3.6&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>27.6&nbsp;%</td><td>19,070,976 / 0 / 0</td><td>19,070,976 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>U</td><td>nudge</td><td>142002</td><td>3.6&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>27.6&nbsp;%</td><td>19,070,976 / 0 / 0</td><td>19,070,976 / 0 / 0</td><td>0</td><td>0 / 0</td><td>7.0e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>U</td><td>far</td><td>142001</td><td>4.3&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>27.7&nbsp;%</td><td>19,070,976 / 0 / 0</td><td>19,070,976 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>U</td><td>far</td><td>142002</td><td>4.3&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>27.7&nbsp;%</td><td>19,070,976 / 0 / 0</td><td>19,070,976 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>U</td><td>cube_turn</td><td>142001</td><td>7.2&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>16.1&nbsp;%</td><td>19,070,976 / 0 / 0</td><td>19,070,976 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>U</td><td>cube_turn</td><td>142002</td><td>7.2&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>16.1&nbsp;%</td><td>19,070,976 / 0 / 0</td><td>19,070,976 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>U</td><td>both</td><td>142001</td><td>17.8&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>45.9&nbsp;%</td><td>19,070,976 / 0 / 0</td><td>19,070,976 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.7e&#8209;08</td><td>holds</td><td>holds</td></tr>
+<tr><td>U</td><td>both</td><td>142002</td><td>17.8&nbsp;%</td><td>33,554,432 / 0 / 0</td><td>45.9&nbsp;%</td><td>19,070,976 / 0 / 0</td><td>19,070,976 / 0 / 0</td><td>0</td><td>0 / 0</td><td>6.8e&#8209;08</td><td>holds</td><td>holds</td></tr></table>
+<p>Arm C, chain rest - nudge - far - both against the full tables at "both": seed 142001: source 0 different, coupling 0 different, seed 142002: source 0 different, coupling 0 different. Arm U, chain rest - nudge - far - both against the full tables at "both": seed 142001: source 0 different, coupling 0 different, seed 142002: source 0 different, coupling 0 different.</p>
+<figure class='tall'><img src='01_edits_C.png'><figcaption>01_edits_C.png. Row 1 shows the partition and what the validity rule selects; rows 2 and 3 must agree; row 4 is their difference on the common error scale.</figcaption></figure>
+<figure class='tall'><img src='02_edits_U.png'><figcaption>02_edits_U.png. Row 1 shows the partition and what the validity rule selects; rows 2 and 3 must agree; row 4 is their difference on the common error scale.</figcaption></figure>
+<h2>B3: the kept ray against the evaluated ray</h2>
+<table><tr><th>Arm</th><th>Pose</th><th>Record seed</th><th>Largest ray difference: origin (world units)</th><th>direction</th><th>Records with a bitwise identical receiver</th><th>Same receiver point within 1e-4</th><th>Different receiver</th><th>Share different</th><th>Largest relative L2 of a state (kept - evaluated)</th><th>B3</th></tr>
+<tr><td>C</td><td>rest</td><td>142001</td><td>4.5e&#8209;08</td><td>4.4e&#8209;08</td><td>12,108,022</td><td>8,994,563</td><td>7</td><td>3.3e&#8209;07</td><td>1.5e&#8209;05</td><td></td></tr>
+<tr><td>C</td><td>rest</td><td>142002</td><td>4.5e&#8209;08</td><td>4.4e&#8209;08</td><td>12,107,893</td><td>8,994,692</td><td>7</td><td>3.3e&#8209;07</td><td>5.5e&#8209;06</td><td></td></tr>
+<tr><td>C</td><td>nudge</td><td>142001</td><td></td><td></td><td>12,052,201</td><td>9,050,385</td><td>6</td><td>2.8e&#8209;07</td><td>1.5e&#8209;05</td><td>holds</td></tr>
+<tr><td>C</td><td>nudge</td><td>142002</td><td></td><td></td><td>12,050,278</td><td>9,052,307</td><td>7</td><td>3.3e&#8209;07</td><td>2.3e&#8209;06</td><td>holds</td></tr>
+<tr><td>C</td><td>far</td><td>142001</td><td></td><td></td><td>8,751,433</td><td>12,351,149</td><td>10</td><td>4.7e&#8209;07</td><td>1.4e&#8209;05</td><td>holds</td></tr>
+<tr><td>C</td><td>far</td><td>142002</td><td></td><td></td><td>8,747,290</td><td>12,355,295</td><td>7</td><td>3.3e&#8209;07</td><td>2.2e&#8209;06</td><td>holds</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>142001</td><td></td><td></td><td>12,122,895</td><td>8,979,690</td><td>7</td><td>3.3e&#8209;07</td><td>1.5e&#8209;05</td><td>holds</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>142002</td><td></td><td></td><td>12,124,645</td><td>8,977,940</td><td>7</td><td>3.3e&#8209;07</td><td>5.5e&#8209;06</td><td>holds</td></tr>
+<tr><td>C</td><td>both</td><td>142001</td><td>4.5e&#8209;08</td><td>4.7e&#8209;08</td><td>8,605,465</td><td>12,497,116</td><td>11</td><td>5.2e&#8209;07</td><td>1.4e&#8209;05</td><td>holds</td></tr>
+<tr><td>C</td><td>both</td><td>142002</td><td>4.5e&#8209;08</td><td>4.7e&#8209;08</td><td>8,602,445</td><td>12,500,141</td><td>6</td><td>2.8e&#8209;07</td><td>3.1e&#8209;07</td><td>holds</td></tr>
+<tr><td>U</td><td>rest</td><td>142001</td><td>4.5e&#8209;08</td><td>4.3e&#8209;08</td><td>10,269,526</td><td>8,801,445</td><td>5</td><td>2.6e&#8209;07</td><td>8.8e&#8209;06</td><td></td></tr>
+<tr><td>U</td><td>rest</td><td>142002</td><td>4.5e&#8209;08</td><td>4.3e&#8209;08</td><td>10,270,099</td><td>8,800,870</td><td>7</td><td>3.7e&#8209;07</td><td>9.6e&#8209;06</td><td></td></tr>
+<tr><td>U</td><td>nudge</td><td>142001</td><td></td><td></td><td>10,232,116</td><td>8,838,855</td><td>5</td><td>2.6e&#8209;07</td><td>1.3e&#8209;05</td><td>holds</td></tr>
+<tr><td>U</td><td>nudge</td><td>142002</td><td></td><td></td><td>10,234,781</td><td>8,836,190</td><td>5</td><td>2.6e&#8209;07</td><td>6.4e&#8209;06</td><td>holds</td></tr>
+<tr><td>U</td><td>far</td><td>142001</td><td></td><td></td><td>7,897,111</td><td>11,173,859</td><td>6</td><td>3.1e&#8209;07</td><td>1.0e&#8209;05</td><td>holds</td></tr>
+<tr><td>U</td><td>far</td><td>142002</td><td></td><td></td><td>7,898,226</td><td>11,172,744</td><td>6</td><td>3.1e&#8209;07</td><td>5.5e&#8209;06</td><td>holds</td></tr>
+<tr><td>U</td><td>cube_turn</td><td>142001</td><td></td><td></td><td>10,281,028</td><td>8,789,943</td><td>5</td><td>2.6e&#8209;07</td><td>8.8e&#8209;06</td><td>holds</td></tr>
+<tr><td>U</td><td>cube_turn</td><td>142002</td><td></td><td></td><td>10,279,999</td><td>8,790,971</td><td>6</td><td>3.1e&#8209;07</td><td>9.3e&#8209;06</td><td>holds</td></tr>
+<tr><td>U</td><td>both</td><td>142001</td><td>4.5e&#8209;08</td><td>4.7e&#8209;08</td><td>7,751,654</td><td>11,319,315</td><td>7</td><td>3.7e&#8209;07</td><td>1.0e&#8209;05</td><td>holds</td></tr>
+<tr><td>U</td><td>both</td><td>142002</td><td>4.5e&#8209;08</td><td>4.7e&#8209;08</td><td>7,753,821</td><td>11,317,150</td><td>5</td><td>2.6e&#8209;07</td><td>5.0e&#8209;06</td><td>holds</td></tr></table>
+<p>Bounds of B3: rays 1e-5, share of different receivers 1e-4, states 1e-3.</p>
+<h2>Seconds</h2>
+<table><tr><th>Arm</th><th>Edit</th><th>Source traced again</th><th>Source: validity test / tracing / full rebuild s</th><th>Coupling traced again</th><th>Coupling, evaluated rays: test / tracing / full s</th><th>Coupling, kept rays: test / tracing / full s</th><th>kept rays: selective / full</th><th>Apply all orders s</th></tr>
+<tr><td>C</td><td>nudge</td><td>3.6&nbsp;%</td><td>0.10 / 3.84 / 4.31</td><td>34.5&nbsp;%</td><td>0.21 / 20.39 / 21.16</td><td>0.07 / 1.22 / 1.64</td><td>0.78</td><td>3.8</td></tr>
+<tr><td>C</td><td>far</td><td>4.3&nbsp;%</td><td>0.09 / 2.91 / 3.41</td><td>34.7&nbsp;%</td><td>0.21 / 20.38 / 21.15</td><td>0.07 / 1.19 / 1.63</td><td>0.78</td><td>3.8</td></tr>
+<tr><td>C</td><td>cube_turn</td><td>7.2&nbsp;%</td><td>0.09 / 0.13 / 4.15</td><td>15.6&nbsp;%</td><td>18.61 / 1.78 / 21.18</td><td>0.09 / 0.22 / 1.65</td><td>0.19</td><td>3.8</td></tr>
+<tr><td>C</td><td>both</td><td>17.8&nbsp;%</td><td>0.12 / 3.04 / 3.44</td><td>51.1&nbsp;%</td><td>0.15 / 20.60 / 21.18</td><td>0.06 / 1.34 / 1.64</td><td>0.86</td><td>3.8</td></tr>
+<tr><td>U</td><td>nudge</td><td>3.6&nbsp;%</td><td>0.10 / 2.34 / 2.80</td><td>27.6&nbsp;%</td><td>0.21 / 19.40 / 19.76</td><td>0.07 / 0.86 / 1.26</td><td>0.75</td><td>3.5</td></tr>
+<tr><td>U</td><td>far</td><td>4.3&nbsp;%</td><td>0.15 / 2.37 / 2.80</td><td>27.7&nbsp;%</td><td>0.21 / 19.37 / 19.73</td><td>0.07 / 0.84 / 1.23</td><td>0.74</td><td>3.5</td></tr>
+<tr><td>U</td><td>cube_turn</td><td>7.2&nbsp;%</td><td>0.15 / 0.13 / 2.67</td><td>16.1&nbsp;%</td><td>17.72 / 1.69 / 19.77</td><td>0.08 / 0.19 / 1.25</td><td>0.22</td><td>3.5</td></tr>
+<tr><td>U</td><td>both</td><td>17.8&nbsp;%</td><td>0.18 / 2.47 / 2.82</td><td>45.9&nbsp;%</td><td>0.14 / 19.57 / 19.75</td><td>0.07 / 0.96 / 1.23</td><td>0.84</td><td>3.5</td></tr></table>
+<figure class='wide'><img src='03_seconds.png'><figcaption>03_seconds.png. Orange: source table. Grey: coupling table with sender rays evaluated from the addresses. Blue: coupling table with kept rays. Light: every record traced again. Dark: selective update.</figcaption></figure>
+<table><tr><th>Arm</th><th>Sender group</th><th>Records of the group</th><th>Per 2^20 records: evaluating the sender rays s</th><th>reading the kept rays s</th><th>tracing s</th><th>addressing receivers on cushion s (share of the records; per hit)</th><th>addressing receivers on cube s (share of the records; per hit)</th><th>addressing receivers on walls s (share of the records; per hit)</th></tr>
+<tr><td>C</td><td>cushion</td><td>6,946,816</td><td>3.160</td><td>0.004</td><td>0.003</td><td>0.029 (0.3&nbsp;%; 8.39 us per hit)</td><td>0.006 (4.9&nbsp;%; 0.12 us per hit)</td><td>0.015 (93.9&nbsp;%; 0.01 us per hit)</td></tr>
+<tr><td>C</td><td>cube</td><td>1,572,864</td><td>0.045</td><td>0.005</td><td>0.004</td><td>0.068 (0.7&nbsp;%; 8.99 us per hit)</td><td>0.000 (0.0&nbsp;%; 0.00 us per hit)</td><td>0.015 (98.8&nbsp;%; 0.01 us per hit)</td></tr>
+<tr><td>C</td><td>walls</td><td>12,582,912</td><td>0.009</td><td>0.005</td><td>0.004</td><td>0.084 (0.9&nbsp;%; 9.27 us per hit)</td><td>0.006 (6.2&nbsp;%; 0.09 us per hit)</td><td>0.014 (91.5&nbsp;%; 0.01 us per hit)</td></tr>
+<tr><td>U</td><td>cushion</td><td>4,915,200</td><td>4.190</td><td>0.004</td><td>0.003</td><td>0.019 (0.3&nbsp;%; 6.51 us per hit)</td><td>0.006 (4.1&nbsp;%; 0.14 us per hit)</td><td>0.014 (94.4&nbsp;%; 0.01 us per hit)</td></tr>
+<tr><td>U</td><td>cube</td><td>1,572,864</td><td>0.046</td><td>0.005</td><td>0.003</td><td>0.053 (0.7&nbsp;%; 7.07 us per hit)</td><td>0.000 (0.0&nbsp;%; 0.00 us per hit)</td><td>0.016 (98.8&nbsp;%; 0.01 us per hit)</td></tr>
+<tr><td>U</td><td>walls</td><td>12,582,912</td><td>0.008</td><td>0.005</td><td>0.004</td><td>0.058 (0.9&nbsp;%; 6.39 us per hit)</td><td>0.006 (6.2&nbsp;%; 0.09 us per hit)</td><td>0.014 (91.5&nbsp;%; 0.01 us per hit)</td></tr></table>
+<figure class='wide'><img src='04_cost_parts.png'><figcaption>04_cost_parts.png. Per sender group the two bars differ only in where the sender rays come from. Smallest of three repetitions.</figcaption></figure>
+<h2>B4: fidelity against the canonical control and the path-traced reference</h2>
+<table><tr><th>Arm</th><th>Pose</th><th>Region</th><th>Records (kept rays): RMSE of the H band against the reference</th><th>Canonical control (same response)</th><th>Seed floor of the first</th><th>Bound 1.10 x control + floor</th><th></th></tr>
+<tr><td>C</td><td>rest</td><td>cushion</td><td>1.22&nbsp;%</td><td>1.25&nbsp;%</td><td>0.05&nbsp;%</td><td>1.43&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>cube</td><td>1.51&nbsp;%</td><td>1.55&nbsp;%</td><td>0.08&nbsp;%</td><td>1.79&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>rest</td><td>1.30&nbsp;%</td><td>1.30&nbsp;%</td><td>0.13&nbsp;%</td><td>1.56&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>rest</td><td>flux of the orders, records / control - 1</td><td>+0.01 +0.01 +0.02 +0.01 +0.02 +0.01&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>cushion</td><td>0.83&nbsp;%</td><td>0.88&nbsp;%</td><td>0.05&nbsp;%</td><td>1.02&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>cube</td><td>1.19&nbsp;%</td><td>1.21&nbsp;%</td><td>0.08&nbsp;%</td><td>1.40&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>rest</td><td>1.14&nbsp;%</td><td>1.15&nbsp;%</td><td>0.21&nbsp;%</td><td>1.47&nbsp;%</td><td>holds</td></tr>
+<tr><td>C</td><td>edit</td><td>flux of the orders, records / control - 1</td><td>+0.01 +0.01 +0.01 +0.02 +0.01 +0.01&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>U</td><td>rest</td><td>cushion</td><td>1.25&nbsp;%</td><td>1.26&nbsp;%</td><td>0.10&nbsp;%</td><td>1.49&nbsp;%</td><td>holds</td></tr>
+<tr><td>U</td><td>rest</td><td>cube</td><td>1.65&nbsp;%</td><td>1.66&nbsp;%</td><td>0.22&nbsp;%</td><td>2.05&nbsp;%</td><td>holds</td></tr>
+<tr><td>U</td><td>rest</td><td>rest</td><td>1.31&nbsp;%</td><td>1.31&nbsp;%</td><td>0.11&nbsp;%</td><td>1.55&nbsp;%</td><td>holds</td></tr>
+<tr><td>U</td><td>rest</td><td>flux of the orders, records / control - 1</td><td>-0.00 +0.00 +0.00 -0.00 -0.00 -0.00&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr>
+<tr><td>U</td><td>edit</td><td>cushion</td><td>0.88&nbsp;%</td><td>0.89&nbsp;%</td><td>0.05&nbsp;%</td><td>1.02&nbsp;%</td><td>holds</td></tr>
+<tr><td>U</td><td>edit</td><td>cube</td><td>1.17&nbsp;%</td><td>1.17&nbsp;%</td><td>0.08&nbsp;%</td><td>1.37&nbsp;%</td><td>holds</td></tr>
+<tr><td>U</td><td>edit</td><td>rest</td><td>1.16&nbsp;%</td><td>1.14&nbsp;%</td><td>0.15&nbsp;%</td><td>1.40&nbsp;%</td><td>holds</td></tr>
+<tr><td>U</td><td>edit</td><td>flux of the orders, records / control - 1</td><td>-0.01 -0.00 -0.01 +0.00 +0.00 -0.00&nbsp;%</td><td></td><td></td><td>1&nbsp;%</td><td>holds</td></tr></table>
+<p>The record state at the edit pose is built from the selectively updated tables. The canonical control is the canonical explicit-order state built in this batch with the same compiled response.</p>
+<figure class='tall'><img src='05_transport_C_rest.png'><figcaption>05_transport_C_rest.png. Reference: Mitsuba path integrator, 4096 spp, mean of two seeds.</figcaption></figure>
+<figure class='tall'><img src='06_transport_C_edit.png'><figcaption>06_transport_C_edit.png. Reference: Mitsuba path integrator, 4096 spp, mean of two seeds.</figcaption></figure>
+<figure class='tall'><img src='07_transport_U_rest.png'><figcaption>07_transport_U_rest.png. Reference: Mitsuba path integrator, 4096 spp, mean of two seeds.</figcaption></figure>
+<figure class='tall'><img src='08_transport_U_edit.png'><figcaption>08_transport_U_edit.png. Reference: Mitsuba path integrator, 4096 spp, mean of two seeds.</figcaption></figure>
+</body></html>

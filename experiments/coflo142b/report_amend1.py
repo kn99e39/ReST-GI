@@ -34,6 +34,7 @@ Figure.savefig = _save_whole                                      # every figure
 ARM, LABEL = "X", "UV atlas on a UV sphere in the cushion's place"
 EDITS = (("nudge", "UV sphere moved by 0.11"), ("far", "UV sphere to its far pose"), ("cube_turn", "cube turned in place"), ("both", "both objects"))
 KINDS = ("uv", "uv_part", "uv_axis", "geometry", "packed")
+CLEAN = 142002                                                    # the record seed of arm X that ran alone on the GPU
 
 
 def edit_figure(raw, out):
@@ -129,7 +130,7 @@ def main():
     h.append("<h2>Outcome for arm X</h2>")
     h.append(table(["Item", "Outcome"], [["X1: validity rule sound, states equal (B0, B1, B2)", verdicts["X1"]], ["X2: the kept ray is the address's ray (B3)", verdicts["X2"]]]
                    + [[k, mark(c[k])] for k in ("B0", "B1", "B2", "B3")]))
-    x, b = s, s["rest"]
+    x, b = s, [r for k, r in enumerate(s["rest"]) if s["seeds"][k] == CLEAN]     # seconds: the seed that ran alone on the GPU
     m = lambda k: f"{np.mean([r['build'][k] for r in b]):.2f} s"
     h.append(table(["Patches", "on the UV sphere", "on the cube", "Source records", "Coupling records", "First build, evaluated rays", "First build, kept rays", "Every record again, kept rays"],
                    [[x["patches"], x["per_surface"]["uvsphere"], x["per_surface"]["cube"], f"{x['records']['source']:,}", f"{x['records']['coupling']:,}",
@@ -148,7 +149,8 @@ def main():
                          f"{r['ret']['source']['different']} / {r['ret']['coupling']['different']}", f"{max(r['state_relative_l2'].values()):.1e}", mark(r["B1"]), mark(r["B2"])])
             rows3.append([e, r["seed"], f"{r['rays']['origin']:.1e}" if r["rays"] else "", f"{r['rays']['direction']:.1e}" if r["rays"] else "", f"{v['different']:,}",
                           f"{v['different'] / v['records']:.1e}", f"{max(v['state_relative_l2'].values()):.1e}", mark(r["B3"])])
-        cell = lambda k: f"{mean(rr, lambda r: r[k]['test_s']):.2f} / {mean(rr, lambda r: r[k]['trace_s']):.2f} / {mean(rr, lambda r: r[k]['full_s']):.2f}"
+        rc = [r for r in rr if r["seed"] == CLEAN]
+        cell = lambda k: f"{mean(rc, lambda r: r[k]['test_s']):.2f} / {mean(rc, lambda r: r[k]['trace_s']):.2f} / {mean(rc, lambda r: r[k]['full_s']):.2f}"
         rows5.append([e, pct(mean(rr, lambda r: r["source"]["traced"]), 1), cell("source"), pct(mean(rr, lambda r: r["stored"]["traced"]), 1), cell("address"), cell("stored")])
     h.append("<h2>B0 to B2: selective update against tracing every record again</h2>")
     h.append(table(["Edit", "Record seed", "Source traced again", "Source: identical / same point / different", "Coupling traced again", "Coupling, kept rays: identical / same point / different",
@@ -159,7 +161,10 @@ def main():
     h.append("<h2>B3: the kept ray against the evaluated ray</h2>")
     h.append(table(["Pose", "Record seed", "Largest ray difference: origin (world units)", "direction", "Different receiver", "Share different",
                     "Largest relative L2 of a state (kept - evaluated)", "B3"], rows3))
-    h.append("<h2>Seconds (mean of the record seeds)</h2>")
+    h.append(f"<h2>Seconds (record seed {CLEAN} only)</h2>")
+    h.append(f"<p>Record seed 142001 ran while a diagnostic of this batch used the same GPU (worklog 142B, section 13), so its seconds are not "
+             f"shown here; the seconds in this table and in the table of the outcome above are those of record seed {CLEAN}, which ran alone. "
+             "No criterion depends on a time.</p>")
     h.append(table(["Edit", "Source traced again", "Source: validity test / tracing / full rebuild s", "Coupling traced again", "Coupling, evaluated rays: test / tracing / full s",
                     "Coupling, kept rays: test / tracing / full s"], rows5))
     h.append(f"<figure><img src='{figure}'><figcaption>{figure}. Row 1 shows the partition and what the validity rule selects; rows 2 and 3 must agree; "

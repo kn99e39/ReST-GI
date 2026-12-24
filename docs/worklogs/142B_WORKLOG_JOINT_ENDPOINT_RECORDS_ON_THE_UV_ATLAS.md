@@ -439,3 +439,120 @@ tables), plus 16 rows of 33.6 M source records; 2 rows show the one record. WL14
 
 Seconds in these diagnostic files are not comparable with the primary run: the amendment run shared the GPU
 (section 13).
+
+## 13. Amendment 1 result (arm X; beside the frozen verdicts)
+
+### 13.1 Execution record, with an error of mine
+
+- Chain `run_amend1.sh`: started 09:43:46 (recorded revision 6edd1090; the files it runs are those of 5713ee24 and
+  93b4d269), probe 09:43:47 to 09:45:38 (development seed 142901, reduced budget; no table differed), arm X at full
+  scale 09:45:38 to 09:56:53 (11.3 min), report 09:56:53 to 09:57:03 with the report script as of 8f1b930f. The
+  guard stopped nothing; largest commit of the process 20.9 GB.
+- **Error.** The diagnostic (section 12) was meant to run before the amendment, one GPU process at a time. At 09:12
+  I stopped the amendment's waiting chain to re-launch it behind the diagnostic; the stop ended the launcher but not
+  the script's own process. That first waiter started the amendment when the primary chain ended, at the same time
+  as the diagnostic. Two GPU processes of this batch ran together from 09:43:47 to 09:49:28, and the single-ray
+  script again for 20 s around 09:50:30. I saw it at 09:48 and stopped the second waiter before it started a second
+  copy of the run. The primary chain had ended and is not affected.
+- Consequences: the seconds of arm X for record seed 142001 (09:45:38 to about 09:53) and of the diagnostic were
+  taken on a shared GPU (first build with evaluated rays 15.4 s for seed 142001 against 6.35 s for seed 142002).
+  The least commit left to the system fell to 12.3 GB. The record tables, counts and states do not depend on a time.
+  After the run I changed the amendment's report script to take the seconds from seed 142002 alone and ran it again
+  (09:59); the summary keeps both seeds' numbers.
+
+### 13.2 Measurement
+
+Chart kinds of the atlas (share of the object's area; `results/coflo142b/amend1/charts.json`):
+
+| Object | Triangles | Patches | uv_part | uv_axis | geometry |
+|---|---|---|---|---|---|
+| UV sphere (arm X) | 16,128 | 86 | 96.4 % (84 patches) | 0 | 3.6 % (2 patches) |
+| cushion (primary arm U) | 65,472 | 75 | 0 | 0.2 % (1 patch) | 99.8 % (74 patches) |
+
+Arm X: 302 patches (UV sphere 86, cube 24, walls 192), 33,554,432 source records, 19,791,872 coupling records.
+
+| Edit | Seed | Source traced again | Coupling traced again | Different records: source / kept rays / evaluated rays | Kept different | Return to rest different | Largest relative L2 of a state | Kept against evaluated rays: different receivers; states |
+|---|---|---|---|---|---|---|---|---|
+| nudge | 142001 | 5.9 % | 31.6 % | 0 / 0 / 0 | 0 | 0 | 6.9e-08 | 8; 1.3e-05 |
+| nudge | 142002 | 5.9 % | 31.6 % | 0 / 0 / 0 | 0 | 0 | 7.1e-08 | 3; 7.2e-06 |
+| far | 142001 | 9.8 % | 32.6 % | 0 / 0 / 0 | 0 | 0 | 7.0e-08 | 10; 1.3e-05 |
+| far | 142002 | 9.8 % | 32.6 % | 0 / 0 / 0 | 0 | 0 | 7.0e-08 | 6; 2.5e-05 |
+| cube_turn | 142001 | 7.2 % | 15.6 % | 0 / 0 / 0 | 0 | 0 | 7.0e-08 | 7; 1.4e-05 |
+| cube_turn | 142002 | 7.2 % | 15.6 % | 0 / 0 / 0 | 0 | 0 | 7.0e-08 | 4; 5.2e-06 |
+| both | 142001 | 23.3 % | 49.6 % | 0 / 0 / 0 | 0 | 0 | 6.8e-08 | 12; 1.3e-05 |
+| both | 142002 | 23.3 % | 49.6 % | 0 / 0 / 0 | 0 | 0 | 7.0e-08 | 6; 2.5e-05 |
+
+No edit: 0 records traced. Chain rest - nudge - far - both: 0 different for source and coupling, both seeds. Rays
+at rest: kept against evaluated 4.5e-08 (origin) and 4.3e-08 (direction); 7 and 4 different receivers.
+
+Seconds, record seed 142002 (test / tracing / full rebuild): coupling with evaluated rays 0.21 / 5.94 / 6.35 (nudge)
+and 5.36 / 0.52 / 6.36 (cube_turn); with kept rays 0.07 / 0.48 / 0.81 and 0.09 / 0.12 / 0.82. First build 6.35 s
+(evaluated) and 6.45 s (kept, of which 5.64 s to evaluate and keep the rays); every record again with kept rays
+0.81 s.
+
+### 13.3 Outcome
+
+| Item | Outcome |
+|---|---|
+| X1: validity rule sound, states equal, on the atlas with charts from texture coordinates (B0, B1, B2) | SUPPORTED |
+| X2: kept ray is the address's ray (B3) | SUPPORTED |
+
+These two items stand beside V1 to V4 and do not enter them. No fidelity units were built for arm X.
+
+## 14. Interpretation (mine, apart from the verdicts)
+
+- V1 is NOT SUPPORTED by the criterion I froze, and I leave it so. What the failing record shows is narrower than
+  "the validity rule misses a dependency on the moved object": the ray is 1.45 world units or more from the
+  cushion, its geometry did not change, and the tracer returned the other of two triangles that share the hit edge
+  once the scene held the cushion elsewhere. The rule's premise that an unchanged ray over unchanged geometry gives
+  the same endpoint is true geometrically and not bit for bit with this tracer at a shared edge. B1 demands bit
+  equality, so it fails.
+- I do not read V1_C against V1_U as a difference between the two partitions. Sender (floor) and receiver (cube) of
+  the record have the same patches in both arms; the arms draw different rays because the cushion's patch count
+  shifts the record streams. With one event in this batch, which arm shows it looks like chance. The data cannot
+  rule out that the atlas arm would show one at a larger exposure.
+- The same holds backwards: the bit-equal results of WL142 (K-criteria) and WL142A (J1) are results at their
+  exposure, not a guarantee. This batch puts a first number on the event: 1 record in 2 of 32 coupling rows here and
+  none in the 32 rows of WL142 and WL142A; its size in the state was 1.8e-06 relative L2, and it did not move the
+  fidelity (B4 holds with the selectively updated tables).
+- The mechanism of WL142 / WL142A otherwise carries over to an asset mesh and to both kinds of atlas chart: on the
+  cushion (geometry charts) and on the UV sphere (charts from texture coordinates) every table equalled its full
+  re-trace, kept rays equalled evaluated rays to 5e-08, and the record state matched the canonical control.
+- Kept rays matter more here than in WL142A: evaluating a sender ray from its address on the cushion costs 3.2 to
+  4.2 us per record (WL142A's icosphere: 0.9 us), which is 92 to 94 % of a coupling build; with kept rays a full
+  re-trace is 1.25 to 1.66 s instead of about 20 s.
+- With kept rays the selective update of a cushion-only edit still costs 0.74 to 0.78 of a full re-trace while it
+  traces 28 to 35 % of the records. That repeats WL142A's V3 finding (cost does not follow the traced share when the
+  moved object is a mesh) on a second mesh and on the atlas; this batch froze no criterion on it.
+
+## 15. Unresolved and limits
+
+- A record whose ray passes through an edge shared by two triangles can change its endpoint between two scenes
+  without any change of its own geometry. The selective update keeps such a record; a full re-trace may not. This
+  batch measured one such event and did not test any way of handling it; its rate is known only from this exposure.
+- One room, two objects, rigid edits, opaque surfaces, two record seeds per arm, one machine. No scene-scale case.
+- Arm X is a synthetic UV sphere. No asset mesh whose own texture coordinates the atlas accepts was run (the
+  cushion's are rejected; WL141A reports the same for the sofa and nearly all of the car shell).
+- Arm X has no fidelity units and no cost decomposition; its seconds come from one record seed (section 13.1).
+- The figures `01`, `02` and `09` show record seed 142001; the two failing rows are seed 142002 and have no image
+  (the difference is one record; R differs by 1.8e-06 relative L2, far below the error scale of the figures).
+- `index.html` keeps the frozen wording about the cushion's texture coordinates; `amendment1.html` and section 4
+  correct it. `index.html` reports the frozen verdicts and does not contain sections 12 and 13.
+- Seconds are indicative (one machine shared with other sessions; section 13.1 for the amendment and diagnostic).
+- The number 142B is provisional; classification is the owner's.
+
+## 16. Architecture verdict and reproducibility
+
+- Nothing is adopted. No central document is changed. `coflo/` is unchanged by this batch. Which partition gate 1
+  takes, whether records enter the canonical build, and any handling of edge ties are not decided here. No successor
+  is authorised.
+- Commits (branch `Canonical_CoFLO`, not pushed): freeze 93716cca; 5713ee24, 93b4d269 (Amendment 1 declared);
+  6edd1090 (diagnostic declared); 8f1b930f (Amendment 2 declared); ae20a22e (primary and diagnostic results); the
+  commit that carries this section adds the amendment result, the package and the report-script change of 13.1.
+- To repeat: `bash experiments/coflo142b/run_all.sh` (primary, about 68 min on the RTX 5080),
+  `bash experiments/coflo142b/run_diag1.sh` (about 6 min), `bash experiments/coflo142b/run_amend1.sh` (about
+  13 min; run it alone). Python environment and seeds as in sections 0 and 3.2.
+- Raw output (not tracked): `results/coflo142b/primary`, `results/coflo142b/diag1`, `results/coflo142b/amend1`.
+- Reviewer package `evaluation/142B`: `index.html` / `index.pdf` (primary; figures 01 to 08), `amendment1.html` /
+  `amendment1.pdf` (arm X; figure 09), `summary.json`, `amendment1_summary.json`, `manifest.json` (sha256 of the
+  package files and of the raw sources; names the figures redrawn by Amendment 2).
