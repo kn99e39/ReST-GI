@@ -219,3 +219,223 @@ amendment's report script: `report_amend1.py` draws figures 01, 02 and 05 to 08 
 the same functions and scales, saved to their full extent and with the title of 05 to 08 on two lines, and prints
 `index.pdf` again from the unchanged `index.html`. The manifest records the new hashes and names the redrawn files.
 No number, criterion or verdict is involved.
+
+## 7. Execution record (primary chain)
+
+- Freeze commit 93716cca (on e8224386). Not pushed.
+- One chain, started 08:35:50 and ended 09:43:36 at 93716cca with a clean tree, steps in order: T (6 s, 42 of 42
+  tests), E1 arm U (16.9 min), E1 arm C (18.8 min), E2 (1.2 min), E3 (3.0 min), E4 arm U (12.3 min), E4 arm C
+  (15.5 min), analysis, report. No step was repeated and the guard stopped nothing. Largest commit of one process
+  20.7 GB (E1 arm C), least commit left to the system 22.9 GB, largest GPU memory of one step 7.6 GB.
+- While the chain ran, the commits 5713ee24 and 93b4d269 (Amendment 1: section 4 and its scripts) and 6edd1090
+  (diagnostic: section 5 and its scripts) were added to the branch. They add files and worklog text only; no file of
+  the freeze differs between 93716cca and those commits. 8f1b930f (Amendment 2, section 6) followed after the chain.
+- Raw output `results/coflo142b/primary` (not tracked); reviewer package `evaluation/142B`.
+- The estimate of section 3.7 (about 70 minutes) was met (67.8 min).
+
+## 8. Implementation facts and checks
+
+- This batch changes nothing under `coflo/`. The records, the validity rule and the kept rays are the code of WL142
+  and WL142A; the partitions are the candidates of WL141 and WL141A.
+- Arm C has 322 patches (cushion 106, cube 24, walls 192), 21,102,592 coupling records; arm U has 291 patches
+  (cushion 75, cube 24, walls 192), 19,070,976 coupling records; both 33,554,432 source records.
+- The source table does not depend on the partition for what it selects: in all 8 edit rows the number of source
+  records traced again is the same in both arms (for example nudge, seed 142001: 1,220,653 in both).
+- B0: an update with no pose change traces 0 records in all three tables, both arms, both seeds.
+- Kept-ray and evaluated-ray tables select the same records up to one: in 2 of 16 rows (arm U) the traced counts
+  differ by 1.
+- A kept-ray table built fresh at the pose "both" against the selectively updated one: arm C 21,102,592 identical
+  (seed 142001) and 21,102,591 identical + 1 same point (seed 142002); arm U all identical in both seeds.
+
+## 9. Measurement (primary)
+
+### 9.1 Criteria
+
+| Criterion | Arm C (grid) | Arm U (atlas) |
+|---|---|---|
+| Tests | 42 of 42 | (same run) |
+| B0 no edit, nothing traced | holds | holds |
+| B1 selective = full for every table, return to rest, chain | **does not hold** | holds |
+| B2 states of selective and full tables within 1e-6 | **does not hold** | holds |
+| B3 kept ray = evaluated ray | holds | holds |
+| B4 fidelity of the record state against the canonical control | holds | holds |
+
+### 9.2 B1 and B2
+
+Counts are identical / same point / different records of the selectively updated table against the full re-trace.
+"Kept different" counts the records the validity rule did not select and that differ (source, kept-ray coupling,
+evaluated-ray coupling).
+
+| Arm | Edit | Seed | Source traced again | Source | Coupling traced again | Coupling, kept rays | Coupling, evaluated rays | Kept different | Largest relative L2 of a state | B1 | B2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| C | nudge | 142001 | 3.6 % | 33,554,432 / 0 / 0 | 34.5 % | 21,102,592 / 0 / 0 | 21,102,592 / 0 / 0 | 0, 0, 0 | 7.0e-08 | holds | holds |
+| C | nudge | 142002 | 3.6 % | 33,554,432 / 0 / 0 | 34.5 % | 21,102,591 / 0 / **1** | 21,102,591 / 0 / **1** | 0, **1**, **1** | **1.8e-06** | no | no |
+| C | far | 142001 | 4.3 % | 33,554,432 / 0 / 0 | 34.7 % | 21,102,592 / 0 / 0 | 21,102,592 / 0 / 0 | 0, 0, 0 | 6.7e-08 | holds | holds |
+| C | far | 142002 | 4.3 % | 33,554,432 / 0 / 0 | 34.7 % | 21,102,591 / 0 / **1** | 21,102,591 / 0 / **1** | 0, **1**, **1** | **1.8e-06** | no | no |
+| C | cube_turn | 142001 | 7.2 % | 33,554,432 / 0 / 0 | 15.6 % | 21,102,592 / 0 / 0 | 21,102,592 / 0 / 0 | 0, 0, 0 | 6.8e-08 | holds | holds |
+| C | cube_turn | 142002 | 7.2 % | 33,554,432 / 0 / 0 | 15.6 % | 21,102,592 / 0 / 0 | 21,102,592 / 0 / 0 | 0, 0, 0 | 6.9e-08 | holds | holds |
+| C | both | 142001 | 17.8 % | 33,554,432 / 0 / 0 | 51.1 % | 21,102,592 / 0 / 0 | 21,102,592 / 0 / 0 | 0, 0, 0 | 6.8e-08 | holds | holds |
+| C | both | 142002 | 17.8 % | 33,554,432 / 0 / 0 | 51.1 % | 21,102,592 / 0 / 0 | 21,102,592 / 0 / 0 | 0, 0, 0 | 6.7e-08 | holds | holds |
+| U | nudge | 142001 | 3.6 % | 33,554,432 / 0 / 0 | 27.6 % | 19,070,976 / 0 / 0 | 19,070,976 / 0 / 0 | 0, 0, 0 | 6.8e-08 | holds | holds |
+| U | nudge | 142002 | 3.6 % | 33,554,432 / 0 / 0 | 27.6 % | 19,070,976 / 0 / 0 | 19,070,976 / 0 / 0 | 0, 0, 0 | 7.0e-08 | holds | holds |
+| U | far | 142001 | 4.3 % | 33,554,432 / 0 / 0 | 27.7 % | 19,070,976 / 0 / 0 | 19,070,976 / 0 / 0 | 0, 0, 0 | 6.8e-08 | holds | holds |
+| U | far | 142002 | 4.3 % | 33,554,432 / 0 / 0 | 27.7 % | 19,070,976 / 0 / 0 | 19,070,976 / 0 / 0 | 0, 0, 0 | 6.8e-08 | holds | holds |
+| U | cube_turn | 142001 | 7.2 % | 33,554,432 / 0 / 0 | 16.1 % | 19,070,976 / 0 / 0 | 19,070,976 / 0 / 0 | 0, 0, 0 | 6.8e-08 | holds | holds |
+| U | cube_turn | 142002 | 7.2 % | 33,554,432 / 0 / 0 | 16.1 % | 19,070,976 / 0 / 0 | 19,070,976 / 0 / 0 | 0, 0, 0 | 6.8e-08 | holds | holds |
+| U | both | 142001 | 17.8 % | 33,554,432 / 0 / 0 | 45.9 % | 19,070,976 / 0 / 0 | 19,070,976 / 0 / 0 | 0, 0, 0 | 6.7e-08 | holds | holds |
+| U | both | 142002 | 17.8 % | 33,554,432 / 0 / 0 | 45.9 % | 19,070,976 / 0 / 0 | 19,070,976 / 0 / 0 | 0, 0, 0 | 6.8e-08 | holds | holds |
+
+Return to rest: 0 different records for source and coupling in all 16 rows (the tables equal the rest tables
+record for record). Chain rest - nudge - far - both against the full tables at "both": 0 different for source and
+coupling, both arms, both seeds.
+
+In the two rows that fail, the states differ as follows (relative L2, selective against full): s 7e-08, b1 4e-08,
+b2 1.5e-07, R 1.8e-06.
+
+### 9.3 B3: kept ray against evaluated ray
+
+Largest difference of a ray: origin 4.5e-08 world units, direction 4.7e-08 (both arms; measured at rest and at
+"both"). Receivers that differ between the kept-ray and the evaluated-ray table: 6 to 11 of 21,102,592 (arm C) and
+5 to 7 of 19,070,976 (arm U) over the five poses and two seeds (share at most 5.2e-07; bound 1e-4). States of the
+two tables: relative L2 at most 1.5e-05 (arm C) and 1.3e-05 (arm U); bound 1e-3.
+
+### 9.4 Seconds of the record tables (mean of the two record seeds; test / tracing / full rebuild)
+
+| Arm | Edit | Source traced | Source s | Coupling traced | Coupling, evaluated rays s | Coupling, kept rays s | Kept rays: selective / full |
+|---|---|---|---|---|---|---|---|
+| C | nudge | 3.6 % | 0.10 / 3.84 / 4.31 | 34.5 % | 0.21 / 20.39 / 21.16 | 0.07 / 1.22 / 1.64 | 0.78 |
+| C | far | 4.3 % | 0.09 / 2.91 / 3.41 | 34.7 % | 0.21 / 20.38 / 21.15 | 0.07 / 1.19 / 1.63 | 0.78 |
+| C | cube_turn | 7.2 % | 0.09 / 0.13 / 4.15 | 15.6 % | 18.61 / 1.78 / 21.18 | 0.09 / 0.22 / 1.65 | 0.19 |
+| C | both | 17.8 % | 0.12 / 3.04 / 3.44 | 51.1 % | 0.15 / 20.60 / 21.18 | 0.06 / 1.34 / 1.64 | 0.86 |
+| U | nudge | 3.6 % | 0.10 / 2.34 / 2.80 | 27.6 % | 0.21 / 19.40 / 19.76 | 0.07 / 0.86 / 1.26 | 0.75 |
+| U | far | 4.3 % | 0.15 / 2.37 / 2.80 | 27.7 % | 0.21 / 19.37 / 19.73 | 0.07 / 0.84 / 1.23 | 0.74 |
+| U | cube_turn | 7.2 % | 0.15 / 0.13 / 2.67 | 16.1 % | 17.72 / 1.69 / 19.77 | 0.08 / 0.19 / 1.25 | 0.22 |
+| U | both | 17.8 % | 0.18 / 2.47 / 2.82 | 45.9 % | 0.14 / 19.57 / 19.75 | 0.07 / 0.96 / 1.23 | 0.84 |
+
+First build of the coupling table: evaluated rays 21.2 s (C) and 19.8 s (U); kept rays 21.3 s and 19.9 s, of which
+19.7 s and 18.6 s evaluate and keep the rays; every record again with kept rays 1.66 s and 1.25 s. Source table
+4.2 s (C) and 2.7 s (U). Applying the tables to a state (depth 8) 3.8 s and 3.5 s. Table sizes: source 1,312 MiB;
+coupling 584 MiB (C) and 527 MiB (U) with evaluated rays, 1,067 MiB and 964 MiB with kept rays.
+
+### 9.5 E2: where the seconds of 2^20 records go (rest pose)
+
+| Arm | Sender group | Records of the group | Evaluating the rays from the addresses s | Reading kept rays s | Tracing s | Receiver address: on the cushion (hits; per hit) | on the cube | on the walls |
+|---|---|---|---|---|---|---|---|---|
+| C | cushion | 6,946,816 | 3.160 | 0.004 | 0.003 | 0.029 s (3,458; 8.4 us) | 0.006 s (51,135; 0.12 us) | 0.015 s (984,252; 0.01 us) |
+| C | cube | 1,572,864 | 0.045 | 0.005 | 0.004 | 0.068 s (7,526; 9.0 us) | none | 0.015 s (1,035,498; 0.01 us) |
+| C | walls | 12,582,912 | 0.009 | 0.005 | 0.004 | 0.084 s (9,007; 9.3 us) | 0.006 s (64,873; 0.09 us) | 0.014 s (959,256; 0.01 us) |
+| U | cushion | 4,915,200 | 4.190 | 0.004 | 0.003 | 0.019 s (2,918; 6.5 us) | 0.006 s (42,629; 0.14 us) | 0.015 s (990,081; 0.01 us) |
+| U | cube | 1,572,864 | 0.046 | 0.005 | 0.003 | 0.053 s (7,501; 7.1 us) | none | 0.016 s (1,035,510; 0.01 us) |
+| U | walls | 12,582,912 | 0.009 | 0.005 | 0.004 | 0.058 s (9,076; 6.4 us) | 0.006 s (64,916; 0.09 us) | 0.014 s (959,074; 0.01 us) |
+
+### 9.6 B4: fidelity (H band of the camera against the path-traced reference; RMSE relative to the reference level)
+
+| Arm | Pose | Region | Records (kept rays) | Canonical control | Floor (reference seeds) | Bound | Holds |
+|---|---|---|---|---|---|---|---|
+| C | rest | cushion | 1.22 % | 1.25 % | 0.05 % | 1.43 % | yes |
+| C | rest | cube | 1.51 % | 1.55 % | 0.08 % | 1.79 % | yes |
+| C | rest | rest of the image | 1.30 % | 1.30 % | 0.13 % | 1.56 % | yes |
+| C | edit | cushion | 0.83 % | 0.88 % | 0.05 % | 1.02 % | yes |
+| C | edit | cube | 1.19 % | 1.21 % | 0.08 % | 1.40 % | yes |
+| C | edit | rest of the image | 1.14 % | 1.15 % | 0.21 % | 1.47 % | yes |
+| U | rest | cushion | 1.25 % | 1.26 % | 0.10 % | 1.49 % | yes |
+| U | rest | cube | 1.65 % | 1.66 % | 0.22 % | 2.05 % | yes |
+| U | rest | rest of the image | 1.31 % | 1.31 % | 0.11 % | 1.55 % | yes |
+| U | edit | cushion | 0.88 % | 0.89 % | 0.05 % | 1.02 % | yes |
+| U | edit | cube | 1.17 % | 1.17 % | 0.08 % | 1.37 % | yes |
+| U | edit | rest of the image | 1.16 % | 1.14 % | 0.15 % | 1.40 % | yes |
+
+Flux of the record state against the control: +0.012 to +0.015 % (arm C) and -0.006 to +0.002 % (arm U); bound
+1 %. The edit state of the records comes from the selectively updated tables. Seconds of the state: canonical
+control 203 s / 191 s (C, rest / edit) and 155 s / 151 s (U); records 29.4 s at rest and 8.4 s after the edit (C),
+26.1 s and 7.1 s (U) (source and coupling tables with kept rays plus applying them; the edit figure is the selective
+update plus applying).
+
+### 9.7 How much of the state an edit changes (first record seed; share of the stationary patches whose value
+changes by more than 1 %, and the relative change of the whole state)
+
+| Arm | Edit | s (incident) | b2 | R | whole s | whole b2 | whole R |
+|---|---|---|---|---|---|---|---|
+| C | nudge | 3.2 % | 38.9 % | 6.5 % | 1.65 % | 0.79 % | 0.49 % |
+| C | far | 6.0 % | 76.9 % | 59.7 % | 5.11 % | 2.58 % | 1.46 % |
+| C | cube_turn | 4.7 % | 42.6 % | 28.2 % | 7.90 % | 2.28 % | 1.72 % |
+| C | both | 17.2 % | 100.0 % | 97.9 % | 20.83 % | 10.98 % | 7.12 % |
+| U | nudge | 3.2 % | 33.3 % | 3.2 % | 1.68 % | 0.79 % | 0.49 % |
+| U | far | 6.0 % | 71.8 % | 56.9 % | 5.11 % | 2.58 % | 1.46 % |
+| U | cube_turn | 5.2 % | 44.2 % | 26.6 % | 7.90 % | 2.27 % | 1.71 % |
+| U | both | 16.7 % | 100.0 % | 97.4 % | 20.83 % | 10.99 % | 7.12 % |
+
+## 10. Observation (primary)
+
+- On the atlas arm every selectively updated table equals its full re-trace record for record, in all four edits,
+  both seeds, the return to rest and the chain; states agree to 7e-08.
+- On the grid arm the same holds in 6 of 8 edit rows, in the return to rest and in the chain. In the two edits of
+  seed 142002 that move only the cushion, one coupling record of 21,102,592 that the validity rule kept differs from
+  the full re-trace, in the kept-ray table and in the evaluated-ray table alike; the state R then differs by
+  1.8e-06 (relative L2). Section 12 says what that record is.
+- The kept ray is the address's ray on both partitions (4.7e-08 at most); the receivers that differ between the two
+  tables are 5 to 11 per table, the level WL142A reported on the icosphere (2 to 12).
+- The record state keeps the fidelity of the canonical control on both partitions, at rest and after the edit
+  (differences of 0.00 to 0.05 percentage points of RMSE, each below its bound).
+- Evaluating sender rays from addresses on the cushion costs 3.2 us (grid) and 4.2 us (atlas) per record and is 92 to
+  94 % of the first coupling build; with kept rays a full re-trace of the coupling table takes 1.66 s (grid) and 1.25 s
+  (atlas). The receiver address of a hit on the cushion costs 8.4 to 9.3 us (grid) and 6.4 to 7.1 us (atlas); on the
+  cube 0.09 to 0.14 us; on the walls 0.01 us.
+- An edit that moves only the cushion re-traces 27.6 to 34.7 % of the coupling records (25.8 to 32.9 % because the
+  sender is on the cushion) and takes 0.74 to 0.78 of a full re-trace with kept rays; the cube turned in place
+  re-traces 15.6 to 16.1 % and takes 0.19 to 0.22.
+
+## 11. Verdicts (mapping of section 3.5, evaluated by the analysis step of the chain)
+
+| Verdict | Outcome |
+|---|---|
+| V1 validity rule sound on both partitions, states equal | **NOT SUPPORTED** (B1 and B2 do not hold for arm C) |
+| V1_C (grid partition) | **NOT SUPPORTED** |
+| V1_U (atlas) | SUPPORTED |
+| V2 kept ray is the address's ray on both partitions | SUPPORTED |
+| V3 record estimator keeps the canonical fidelity on both partitions | SUPPORTED |
+| V4 economics | MEASURED |
+
+The verdicts are those of the frozen mapping. Nothing was changed after the results were read.
+
+## 12. Diagnostic result: the kept record that differs (measurement after the fact; changes no verdict)
+
+Run: `run_diag1.sh`, 09:43:47 to 09:49:28 at 6edd1090 (check of the script, then the cases C / 142002 / nudge and
+C / 142002 / far; output `results/coflo142b/diag1/kept_C_142002_<edit>.json`). After reading its output I wrote
+and ran a second, small script, `diagnose_ray.py` (09:50; not declared beforehand): it traces the one ray in the
+scenes rest, nudge, far, cube_turn and both and prints what the tracer returns
+(`results/coflo142b/diag1/ray_kept_C_142002_nudge.json`).
+
+Facts:
+
+- The difference reproduces. In both cases, and in both tables (kept rays, evaluated rays), exactly one record
+  differs, the same one: record 13,965,086. Counts of the validity rule as in the primary run (nudge: A 6,946,816,
+  B 119,418, C 221,294).
+- The record: sender on the floor (patch 213), origin (1.428, -0.075, 0), direction (-0.618, -0.652, 0.439). In the
+  rest scene it ends on the cube at distance 0.3288242, point (1.2250, -0.2894, 0.1445), receiver patch 70 of the
+  cube with first patch coordinate 4.5e-08.
+- The cushion is not near the ray: the smallest distance from the segment to a vertex of the cushion is 1.53 world
+  units at rest, 1.45 after the nudge and 1.85 at the far pose. The validity test's result (the segment does not
+  meet the padded box of the cushion) is geometrically right.
+- In the scenes where the cushion has moved, the same ray gives the same surface (the cube) at the same distance
+  (0.3288241922855377 in every scene) but no receiver address.
+- What the tracer returns for that ray: in the rest scene triangle 3 of the cube, barycentric coordinate 1.6e-09
+  (on the triangle's edge), cosine to the ray 0.855 (front). In the scenes nudge and far triangle 4 of the cube, the
+  triangle of the neighbouring cube face that shares that edge (a vertical edge of the cube at
+  (1.22495, -0.28935, z)), cosine -0.276 (back), so the hit is not a front hit and gets no address. In cube_turn and
+  both the cube itself moves, the record is traced again by the rule, and it ends on the front wall.
+- The result does not depend on how the ray is batched or on the scene object: traced alone or inside a block of
+  8,192 neighbours, in the rest scene or in a second instance of the rest scene, it gives the rest result; in the
+  edited scene, alone or in a block, the other one.
+
+So the record that differs is a ray through an edge shared by two triangles of an object that did not move; at the
+same distance the tracer reports one triangle in the rest scene and the other in the scene with the cushion
+elsewhere. Neither the sender (floor) nor the receiver (cube) belongs to the surface whose partition differs
+between the arms; floor and cube have the same patches in arm C and arm U (36 and 24).
+
+Exposure in this batch: arm C 8 edit rows of 21.1 M coupling records and arm U 8 rows of 19.1 M (each for two
+tables), plus 16 rows of 33.6 M source records; 2 rows show the one record. WL142 and WL142A (32 edit rows with
+18.9 M / 20.4 M coupling records) showed none.
+
+Seconds in these diagnostic files are not comparable with the primary run: the amendment run shared the GPU
+(section 13).
