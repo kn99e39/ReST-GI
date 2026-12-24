@@ -31,6 +31,7 @@ sys.path.insert(0, str(HERE))
 import lib145 as B                                                              # noqa: E402
 from lib145 import L, torch                                                     # noqa: E402
 from links_dev import DT, polygon_projected                                    # noqa: E402
+from coflo.geometry.surfaces import _stretch                                    # noqa: E402
 
 LIGHT = dict(z=2.38, half=.3)                    # the room fixture's light (a rectangle facing down): a blocker
 
@@ -108,11 +109,13 @@ class BlockLinks:
     """The link relation of one carrier; gather / gather_full as Relation; ``update`` after rigid edits."""
 
     def __init__(self, car, eps=1., max_level=6, vis_level=2, r0=1, eps_r=4., max_r=2, segments=4, curve=2,
-                 chunk=1 << 19, keys=False, tables=None):
+                 chunk=1 << 19, keys=False, tables=None, free=None, ordered=True):
+        """free: shape ids of the carrier's free-standing rectangles (they block, like the objects). Default: the room
+        fixture's light, which is then not a carrier surface and only blocks."""
         t0 = time.perf_counter()
         self.car, self.P, self.NB = car, int(car.NP), int(car.NB)
         self.eps, self.max_level, self.vis_level, self.eps_r, self.max_r = eps, max_level, vis_level, eps_r, max_r
-        self.curve, self.chunk, self.keys = curve, chunk, keys
+        self.curve, self.chunk, self.keys, self.ordered = curve, chunk, keys, ordered
         dev = car.device
         self.obin = 2 * math.pi / self.NB
         self.surf = car.patch_surface
@@ -127,7 +130,8 @@ class BlockLinks:
         self.Wr, self.Ws = bil(fu, fv), bil(fu[perm], fv[perm])
         self.ring = torch.tensor([0, 1, 3, 2], device=dev)                       # the four corners in cyclic order
         # blockers: the analytic objects of the carrier and the light
-        self.blockers = [(s.kind, i) for i, s in enumerate(car.specs) if s.kind in ("sphere", "box")] + [("rect", -1)]
+        self.blockers = [(s.kind, i) for i, s in enumerate(car.specs) if s.kind in ("sphere", "box")]
+        self.blockers += [("rect", -1)] if free is None else [("rect", car.index[n]) for n in free]
         self.light_inv = torch.tensor([[1 / LIGHT["half"], 0, 0, 0], [0, 1 / LIGHT["half"], 0, 0], [0, 0, 1, -LIGHT["z"]],
                                        [0, 0, 0, 1]], dtype=DT, device=dev)
         n0 = 1 << r0
@@ -164,17 +168,18 @@ class BlockLinks:
     # ------------------------------------------------------------------------------------------------ poses
     def _pose(self):
         car = self.car
-        pose = torch.stack([car.rest_pose(s.shape_id) for s in car.specs])
+        if not hasattr(self, "_unstretch"):                       # rest frame of an analytic surface: its stretch, fixed
+            self._unstretch = {i: torch.linalg.inv(_stretch(sp.to_world).to(car.device)) for i, sp in enumerate(car.specs)
+                               if i not in car._charts}
+            self._factor = torch.tensor([dict(sphere=1., box=math.sqrt(3.), rect=math.sqrt(2.))[kind] for kind, _ in self.blockers],
+                                        dtype=DT, device=car.device)
+        pose = torch.stack([car._matrices[i][0] @ self._unstretch[i] if i in self._unstretch else car.rest_pose(sp.shape_id)
+                            for i, sp in enumerate(car.specs)])
         self.R, self.t = pose[:, :3, :3].contiguous(), pose[:, :3, 3].contiguous()
-        self.inv, centre, radius = [], [], []
-        for kind, i in self.blockers:
-            inv = self.light_inv if i < 0 else car._matrices[i][1]
-            m = torch.linalg.inv(inv)
-            self.inv.append(inv)
-            centre.append(m[:3, 3])
-            size = m[:3, :3].norm(dim=0)
-            radius.append(float(size.max()) * dict(sphere=1., box=math.sqrt(3.), rect=math.sqrt(2.))[kind])
-        self.bound_c, self.bound_r = torch.stack(centre), torch.tensor(radius, dtype=DT, device=car.device)
+        self.inv = [self.light_inv if i < 0 else car._matrices[i][1] for _, i in self.blockers]
+        m = torch.linalg.inv(torch.stack(self.inv))
+        self.bound_c = m[:, :3, 3].contiguous()
+        self.bound_r = m[:, :3, :3].norm(dim=1).amax(1) * self._factor
         self.block_surface = torch.tensor([i for _, i in self.blockers], device=car.device)
         self._t = time.perf_counter()
 
@@ -217,17 +222,16 @@ class BlockLinks:
     @staticmethod
     def _children(c, mask, receiver, extra=None):
         m = torch.nonzero(mask)[:, 0]
-        if not len(m):
+        n = len(m)
+        if not n:
             return None, None
-        c = c[:, m]
-        out = []
-        for a in (0, 1):
-            for b in (0, 1):
-                k = c.clone()
-                o = 0 if receiver else 4
-                k[o + 1], k[o + 2], k[o + 3] = c[o + 1] + 1, 2 * c[o + 2] + a, 2 * c[o + 3] + b
-                out.append(k)
-        return torch.cat(out, 1), (None if extra is None else extra[m].repeat(4))
+        k = c[:, m].repeat(1, 4)                                    # the four children, child by child
+        q = torch.arange(4, device=c.device).repeat_interleave(n)
+        o = 0 if receiver else 4
+        k[o + 1] += 1
+        k[o + 2] = 2 * k[o + 2] + (q >> 1)
+        k[o + 3] = 2 * k[o + 3] + (q & 1)
+        return k, (None if extra is None else extra[m].repeat(4))
 
     def _refine(self, cand, owner=None):
         """Candidates [8, n] -> geometry leaves [8, m] (and their owners, when given)."""
@@ -269,7 +273,7 @@ class BlockLinks:
 
     def _evaluate(self, leaf, owner):
         """Geometry leaves [8, n] with ids ``owner`` -> entries. Writes the leaves' bundle data and blocker flags."""
-        out = dict(row=[], col=[], coef=[], wx=[], wy=[], wa=[], owner=[], key=[])
+        out = dict(row=[], col=[], coef=[], wx=[], wy=[], wa=[], owner=[], key=[], cell=[])
         first = True
         while leaf.shape[1]:
             nxt, nown = [], []
@@ -284,7 +288,7 @@ class BlockLinks:
             leaf, owner = self._refine(torch.cat(nxt, 1), torch.cat(nown))
         dev = self.car.device
         empty = dict(row=torch.long, col=torch.long, coef=torch.float32, wx=torch.float32, wy=torch.float32, wa=torch.float32,
-                     owner=torch.long, key=torch.long)
+                     owner=torch.long, key=torch.long, cell=torch.int32)
         return {k: (torch.cat(v) if v else torch.zeros((0, 4) if k in ("wx", "wy", "wa") else (0,), dtype=empty[k], device=dev))
                 for k, v in out.items()}
 
@@ -413,6 +417,7 @@ class BlockLinks:
         o["wy"].append(wy[ia])
         o["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ia, io])[:, None, :]).reshape(-1, 4).float())
         o["owner"].append(own[ia])
+        o["cell"].append(((rl[ia] << 16) | (ri[ia] << 8) | rj[ia]).to(torch.int32))      # the receiver element
         if self.keys:                                                            # identity of an entry: its link and bin
             key = rp
             for v, bits in ((rl, 3), (ri, 7), (rj, 7), (sp, 12), (sl, 3), (si, 7), (sj, 7)):
@@ -420,9 +425,14 @@ class BlockLinks:
             o["key"].append((key[ia] << 6) | be)
 
     def _finish(self):
-        """Order the entries by receiver patch (gather_full reads ranges of patches)."""
+        """Order the entries by receiver patch (gather_full reads ranges of patches); not when ``ordered`` is off."""
+        if not self.ordered:
+            for k in ("row", "col", "coef", "wx", "wy", "wa", "cell"):
+                setattr(self, k, self.ent[k])
+            self.first = None
+            return
         order = torch.argsort(self.ent["row"] // self.NB, stable=True)
-        for k in ("row", "col", "coef", "wx", "wy", "wa"):
+        for k in ("row", "col", "coef", "wx", "wy", "wa", "cell"):
             setattr(self, k, self.ent[k][order])
         self.first = torch.searchsorted(self.row // self.NB, torch.arange(self.P + 1, device=self.row.device))
 
@@ -461,6 +471,8 @@ class BlockLinks:
         fresh = self._evaluate(self.leaf[:, ids], ids)
         self._clock("entries")
         for k, v in self.ent.items():
+            if k == "key" and not self.keys:
+                continue
             v = v[stay]
             self.ent[k] = torch.cat((remap[v] if k == "owner" else v, fresh[k]))
         self._finish()

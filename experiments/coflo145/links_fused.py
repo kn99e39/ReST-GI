@@ -83,14 +83,24 @@ class FusedLinks(BlockLinks):
         self.d_surf, self.d_area = _u(self.surf), _f(self.area)
         self.d_ebase, self.d_cbase = _u(t.ebase), _u(t.cbase)
         self.proj_ring = [float(v) for v in self.car.bin_projected.view(self.car.nz, self.car.nphi)[:, 0]]
+        self.d_planar = _u(self.planar)
+        # the four hat weights of an element's centre on its patch, by (level, i, j)
+        pair = lambda v: torch.stack((1 - v, v), -1)
+        hats, self.hat_base = [], []
+        for l in range(t.L + 1):
+            g = (torch.arange(1 << l, dtype=DT, device=self.car.device) + .5) * .5 ** l
+            self.hat_base.append(sum(4 ** k for k in range(l)))
+            hats.append((pair(g)[:, None, :, None] * pair(g)[None, :, None, :]).reshape(-1, 4).float())
+        self.hat, self.hat_base = torch.cat(hats), torch.tensor(self.hat_base, device=self.car.device)
 
     def _pose(self):
         super()._pose()
         self.d_R, self.d_t = _f(self.R.reshape(-1)), _f(self.t.reshape(-1))
-        op = lambda v: dr.opaque(F, float(v))
-        self.d_inv = [[op(v) for v in inv[:3].reshape(-1)] for inv in self.inv]
-        self.d_bound = [([op(v) for v in self.bound_c[b]], op(self.bound_r[b])) for b in range(len(self.blockers))]
-        self.d_binv = _f(torch.stack([inv[:3].reshape(-1) for inv in self.inv]).reshape(-1))
+        op = lambda v: dr.opaque(F, v)
+        inv = torch.stack(self.inv)[:, :3].reshape(len(self.inv), 12)
+        bound = torch.cat((self.bound_c, self.bound_r[:, None]), 1).cpu().tolist()
+        self.d_bound = [([op(v) for v in row[:3]], op(row[3])) for row in bound]
+        self.d_binv = _f(inv.reshape(-1))
         self.d_bkind = _u(torch.tensor([("sphere", "box", "rect").index(kind) for kind, _ in self.blockers], device=self.car.device))
         self.d_W = _f(torch.cat((self.Wr, self.Ws), 1).reshape(-1))
         self._t = time.perf_counter()
@@ -143,13 +153,25 @@ class FusedLinks(BlockLinks):
             mask |= dr.select(near, I(1 << b), I(0))
         return [mask] + x + d + [rr, rs]
 
-    def _k_hits(self, c, leaf, blocker):
+    @staticmethod
+    def _table(c):
+        """A leaf table [8, n] on the Dr.Jit side: one array, row after row."""
+        return _u(c.reshape(-1)), c.shape[1]
+
+    @staticmethod
+    def _cols(table, lane=None):
+        """The eight columns of some leaves of a table (all of them without ``lane``)."""
+        big, n = table
+        lane = dr.arange(U, n) if lane is None else lane
+        return [dr.gather(U, big, lane + k * n) for k in range(8)]
+
+    def _k_hits(self, table, leaf, blocker):
         """One lane per (link, blocker, segment): the number of the link's blockers that segment q meets, [n * S]."""
-        S, n = self.Wr.shape[0], dr.width(c[0])
+        S, n = self.Wr.shape[0], table[1]
         lane = dr.arange(U, dr.width(leaf) * S)
         pair, q = lane // S, lane % S
         lf, b = dr.gather(U, leaf, pair), dr.gather(U, blocker, pair)
-        rp, rl, ri, rj, sp, sl, si, sj = (dr.gather(U, v, lf) for v in c)
+        rp, rl, ri, rj, sp, sl, si, sj = self._cols(table, lf)
         _, Rr, tr = self._side(rp, rl, ri, rj)
         _, Rs, ts = self._side(sp, sl, si, sj)
         rc, sc = self._quad(rp, rl, ri, rj, Rr, tr), self._quad(sp, sl, si, sj, Rs, ts)
@@ -176,8 +198,27 @@ class FusedLinks(BlockLinks):
         dr.scatter_reduce(dr.ReduceOp.Add, out, dr.select(hit, I(1), I(0)), lf * S + q)
         return out
 
-    def _k_term(self, c, tau, cells):
-        """Closed-form term and footprint of leaves; ``cells``: 0 for a planar sender, else the curved cells a side."""
+    def _k_poly(self, table, leaf, ca, cb, shift):
+        """One lane per (leaf, cell of its sender element): the projected solid angle, at the receiver's centre, of the
+        cell's flat quadrilateral. A curved sender's cell counts where it faces the point and is scaled to the area of
+        the surface it stands for. ``shift``: log2 of the cells a side of the element (0 for a planar sender)."""
+        rp, rl, ri, rj, sp, sl, si, sj = self._cols(table, leaf)
+        er, Rr, tr = self._side(rp, rl, ri, rj)
+        es, Rs, ts = self._side(sp, sl, si, sj)
+        x, nx, ny = self._vec(self.d_centre, er, Rr, tr), self._vec(self.d_normal, er, Rr), self._vec(self.d_normal, es, Rs)
+        lv, i0, j0 = sl + shift, (si << shift) + ca, (sj << shift) + cb
+        V = [sub(self._corner(sp, lv, i0 + a, j0 + b, Rs, ts), x) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+        value = polygon(nx, V)
+        nq = cross(sub(V[2], V[0]), sub(V[3], V[1]))
+        area = .5 * dr.sqrt(dot(nq, nq))
+        flip = dr.select(dot(nq, ny) < 0, -1., 1.)
+        mean = [(V[0][k] + V[1][k] + V[2][k] + V[3][k]) * .25 for k in range(3)]
+        cell = dr.gather(F, self.d_area, sp) / F(U(1) << (lv + lv))
+        curved = dr.select(dot(mean, nq) * flip < 0, value * cell / dr.maximum(area, 1e-300), 0.)
+        return dr.select(dr.neq(dr.gather(U, self.d_planar, sp), 0), value, curved)
+
+    def _k_foot(self, c, tau, exact):
+        """Footprint of leaves from their closed-form term ``exact``: coefficients over the receiver's bins, sender bin."""
         rp, rl, ri, rj, sp, sl, si, sj = c
         nz, nphi = self.car.nz, self.car.nphi
         er, Rr, tr = self._side(rp, rl, ri, rj)
@@ -186,23 +227,6 @@ class FusedLinks(BlockLinks):
         y, ny, ty = self._vec(self.d_centre, es, Rs, ts), self._vec(self.d_normal, es, Rs), self._vec(self.d_tangent, es, Rs)
         bx, by = cross(nx, tx), cross(ny, ty)
         as_ = dr.gather(F, self.d_area, sp) / F(U(1) << (sl + sl))
-        if cells == 0:
-            q = self._quad(sp, sl, si, sj, Rs, ts)
-            exact = polygon(nx, [sub(q[k], x) for k in (0, 1, 3, 2)])
-        else:
-            lv, shift = sl + int(math.log2(cells)), int(math.log2(cells))
-            grid = [[sub(self._corner(sp, lv, (si << shift) + a, (sj << shift) + b, Rs, ts), x) for b in range(cells + 1)] for a in range(cells + 1)]
-            cell = as_ / (cells * cells)
-            exact = F(0)
-            for a in range(cells):
-                for b in range(cells):
-                    V = [grid[a][b], grid[a + 1][b], grid[a + 1][b + 1], grid[a][b + 1]]
-                    nq = cross(sub(V[2], V[0]), sub(V[3], V[1]))
-                    area = .5 * dr.sqrt(dot(nq, nq))
-                    flip = dr.select(dot(nq, ny) < 0, -1., 1.)
-                    mean = [(V[0][k] + V[1][k] + V[2][k] + V[3][k]) * .25 for k in range(3)]
-                    facing = dot(mean, nq) * flip < 0
-                    exact += dr.select(facing, polygon(nx, V) * cell / dr.maximum(area, 1e-300), 0.)
         d = sub(y, x)
         r2 = dot(d, d)
         inv = 1 / dr.maximum(dr.sqrt(r2), 1e-30)
@@ -250,8 +274,8 @@ class FusedLinks(BlockLinks):
         return coef + zzc + ppc + kb + [bo]
 
     # ------------------------------------------------------------------------------------------------ entries
-    def _run(self, kernel, c, *args):
-        out = kernel([_u(v) for v in c], *args)
+    def _run(self, kernel, *args):
+        out = kernel(*args)
         dr.eval(*out) if isinstance(out, list) else dr.eval(out)
         return [o.torch() for o in out] if isinstance(out, list) else out.torch()
 
@@ -260,7 +284,7 @@ class FusedLinks(BlockLinks):
         final leaves are computed once at the end."""
         if not hasattr(self, "d_centre"):
             self._import()
-        out = dict(row=[], col=[], coef=[], wx=[], wy=[], wa=[], owner=[], key=[])
+        out = dict(row=[], col=[], coef=[], wx=[], wy=[], wa=[], owner=[], key=[], cell=[])
         final, first = [], True
         while leaf.shape[1]:
             kids, kown = [], []
@@ -280,7 +304,7 @@ class FusedLinks(BlockLinks):
         dr.flush_malloc_cache()                                         # hand the kernels' memory back (shared with torch)
         dev = self.car.device
         empty = dict(row=torch.long, col=torch.long, coef=torch.float32, wx=torch.float32, wy=torch.float32, wa=torch.float32,
-                     owner=torch.long, key=torch.long)
+                     owner=torch.long, key=torch.long, cell=torch.int32)
         return {k: (torch.cat(v) if v else torch.zeros((0, 4) if k in ("wx", "wy", "wa") else (0,), dtype=empty[k], device=dev))
                 for k, v in out.items()}
 
@@ -288,7 +312,8 @@ class FusedLinks(BlockLinks):
         rp, rl, ri, rj, sp, sl, si, sj = c
         n, dev = c.shape[1], c.device
         S = self.Wr.shape[0]
-        res = self._run(self._k_bundle, c)
+        table = self._table(c)
+        res = self._run(self._k_bundle, self._cols(table))
         bits = res[0].long()
         near = ((bits[:, None] >> torch.arange(len(self.blockers), device=dev)[None]) & 1).bool()
         if first:
@@ -301,11 +326,8 @@ class FusedLinks(BlockLinks):
         tau = torch.ones(n, dtype=DT, device=dev)
         pl, pb = torch.nonzero(near, as_tuple=True)
         if len(pl):
-            m = torch.unique(pl)                                        # the links that have a blocker to test
-            local = torch.zeros(n, dtype=torch.long, device=dev)
-            local[m] = torch.arange(len(m), device=dev)
-            hits = self._run(self._k_hits, c[:, m], _u(local[pl]), _u(pb)).view(len(m), S)
-            tau[m] = 1 - (hits > 0).to(DT).mean(1)
+            hits = self._run(self._k_hits, table, _u(pl), _u(pb)).view(n, S)
+            tau = 1 - (hits > 0).to(DT).mean(1)
         oh_s, oh_r = as_ / (r2 + as_ / math.pi), ar / (r2 + ar / math.pi)
         part = (tau > 0) & (tau < 1)
         can_s, can_r = sl < self.vis_level, rl < self.vis_level
@@ -321,37 +343,64 @@ class FusedLinks(BlockLinks):
 
     def _terms(self, c, own, tau, out):
         rp, rl, ri, rj, sp, sl, si, sj = c
-        cells = torch.where(self.planar[sp], torch.zeros_like(sl), torch.ones_like(sl) << (self.curve - sl).clamp_min(0))
+        n, dev = c.shape[1], c.device
         nz, nphi, NB = self.car.nz, self.car.nphi, self.NB
-        pair = lambda v: torch.stack((1 - v, v), -1)
-        groups = [k for m in torch.unique(cells).tolist() for k in torch.nonzero(cells == m)[:, 0].split(self.chunk)]
-        for k in groups:                                                # one kind of sender per launch, bounded memory
-            m = int(cells[k[0]])
-            res = self._run(self._k_term, c[:, k], _f(tau[k]), int(m))
-            coef = torch.stack(res[:nz * 3], 1).view(len(k), nz, 3)
+        # closed-form terms: one lane per cell of the sender element, summed per leaf in a fixed order
+        shift = torch.where(self.planar[sp], torch.zeros_like(sl), (self.curve - sl).clamp_min(0))
+        cells = 1 << (shift + shift)
+        order = torch.argsort(shift, stable=True)                       # leaves with equally many cells together
+        first = torch.cumsum(cells[order], 0)
+        lanes = int(first[-1]) if n else 0
+        first = first - cells[order]
+        lane_leaf = torch.repeat_interleave(order, cells[order])
+        within = torch.arange(lanes, device=dev) - torch.repeat_interleave(first, cells[order])
+        sh = shift[lane_leaf]
+        table = self._table(c)
+        vals = []
+        for k0 in range(0, lanes, self.chunk):
+            sl_ = slice(k0, k0 + self.chunk)
+            res = self._k_poly(table, _u(lane_leaf[sl_]), _u(within[sl_] >> sh[sl_]), _u(within[sl_] & ((1 << sh[sl_]) - 1)), _u(sh[sl_]))
+            dr.eval(res)
+            vals.append(res.torch())
+        vals = torch.cat(vals) if len(vals) > 1 else vals[0]
+        exact = torch.zeros(n, dtype=DT, device=dev)
+        count = torch.bincount(shift, minlength=1)
+        at, lane0 = 0, 0
+        for sh_, cnt in enumerate(count.tolist()):                      # a fixed order of additions per leaf
+            if cnt:
+                m = 1 << (2 * sh_)
+                v = vals[lane0:lane0 + cnt * m].view(cnt, m)
+                acc = v[:, 0]
+                for q in range(1, m):
+                    acc = acc + v[:, q]
+                exact[order[at:at + cnt]] = acc
+                at, lane0 = at + cnt, lane0 + cnt * m
+        for k0 in range(0, n, self.chunk):                              # footprints, bounded memory
+            sl_ = slice(k0, k0 + self.chunk)
+            lane = None if (k0 == 0 and n <= self.chunk) else dr.arange(U, min(self.chunk, n - k0)) + k0
+            res = self._run(self._k_foot, self._cols(table, lane), _f(tau[sl_]), _f(exact[sl_]))
+            coef = torch.stack(res[:nz * 3], 1).view(-1, nz, 3)
             zzc, ppc = torch.stack(res[nz * 3:nz * 4], 1), torch.stack(res[nz * 4:nz * 4 + 3], 1)
             kb, bo = torch.stack(res[nz * 4 + 3:nz * 4 + 6], 1).long(), res[nz * 4 + 6].long()
             ia, ir, io = torch.nonzero(coef > 0, as_tuple=True)
-            g = k[ia]
+            g = ia + k0
             be = ir * nphi + kb[ia, io]
-            ux, vx = (ri[g].to(DT) + .5) * .5 ** rl[g].to(DT), (rj[g].to(DT) + .5) * .5 ** rl[g].to(DT)
-            uy, vy = (si[g].to(DT) + .5) * .5 ** sl[g].to(DT), (sj[g].to(DT) + .5) * .5 ** sl[g].to(DT)
-            out["row"].append(rp[g] * NB + be)
-            out["col"].append(sp[g] * NB + bo[ia])
+            rpg, rlg, rig, rjg, spg, slg, sig, sjg = c[:, g]
+            pair = lambda v: torch.stack((1 - v, v), -1)
+            out["row"].append(rpg * NB + be)
+            out["col"].append(spg * NB + bo[ia])
             out["coef"].append(coef[ia, ir, io].float())
-            out["wx"].append((pair(ux)[:, :, None] * pair(vx)[:, None, :]).reshape(-1, 4).float())
-            out["wy"].append((pair(uy)[:, :, None] * pair(vy)[:, None, :]).reshape(-1, 4).float())
+            out["wx"].append(self.hat[self.hat_base[rlg] + (rig << rlg) + rjg])
+            out["wy"].append(self.hat[self.hat_base[slg] + (sig << slg) + sjg])
             out["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ia, io])[:, None, :]).reshape(-1, 4).float())
             out["owner"].append(own[g])
+            out["cell"].append(((rlg << 16) | (rig << 8) | rjg).to(torch.int32))
             if self.keys:
-                key = rp[g]
-                for v, bits_ in ((rl, 3), (ri, 7), (rj, 7), (sp, 12), (sl, 3), (si, 7), (sj, 7)):
-                    key = (key << bits_) | v[g]
+                key = rpg
+                for v, bits_ in ((rlg, 3), (rig, 7), (rjg, 7), (spg, 12), (slg, 3), (sig, 7), (sjg, 7)):
+                    key = (key << bits_) | v
                 out["key"].append((key << 6) | be)
             del res, coef, zzc, ppc, kb, bo
-            if len(groups) > 4:
-                dr.flush_malloc_cache()
-
 
 def main():
     ap = argparse.ArgumentParser()

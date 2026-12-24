@@ -1,4 +1,4 @@
-"""WL145 development: time inside the Dr.Jit kernels of links_fused.py (import, tracing, run, export) for a build and
+"""WL145 development: time inside the Dr.Jit kernels of links_fused.py (tracing, run, export) for a build and
 for updates on the fixture room.
 
     python links_fused_profile.py <out.json>
@@ -10,16 +10,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import links_fused as Fz
 from links_fused import K, L, torch, dr
 T, N = {}, {}
-def run(self, kernel, c, *args):
-    torch.cuda.synchronize(); dr.sync_thread(); t0 = time.perf_counter()
-    ins = [Fz._u(v) for v in c]; dr.eval(*ins); dr.sync_thread(); t1 = time.perf_counter()
-    out = kernel(ins, *args); t2 = time.perf_counter()
+def run(self, kernel, *args):
+    """Stands in for FusedLinks._run.  The leaf table is handed over before the call (``_table``), so "import" here is
+    only the wait for inputs that are still being computed."""
+    torch.cuda.synchronize(); dr.sync_thread(); t1 = time.perf_counter()
+    out = kernel(*args); t2 = time.perf_counter()
     dr.eval(*out) if isinstance(out, list) else dr.eval(out); dr.sync_thread(); t3 = time.perf_counter()
     res = [o.torch() for o in out] if isinstance(out, list) else out.torch(); torch.cuda.synchronize(); t4 = time.perf_counter()
-    name = kernel.__name__ + (str(args[-1]) if kernel.__name__ == "_k_term" else "")
-    for k, v in (("import", t1 - t0), ("trace", t2 - t1), ("run", t3 - t2), ("export", t4 - t3)):
+    name = kernel.__name__
+    for k, v in (("import", 0.), ("trace", t2 - t1), ("run", t3 - t2), ("export", t4 - t3)):
         T[(name, k)] = T.get((name, k), 0) + v
-    N[name] = N.get(name, 0) + c.shape[1]
+    N[name] = N.get(name, 0) + dr.width(out[0] if isinstance(out, list) else out)
     T[(name, "calls")] = T.get((name, "calls"), 0) + 1
     return res
 def wrap(name):
