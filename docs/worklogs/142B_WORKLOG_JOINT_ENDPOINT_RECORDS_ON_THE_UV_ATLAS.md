@@ -189,3 +189,23 @@ been compiled.
 **Why.** The question of this batch is whether the mechanism depends on the partition. The atlas has two kinds of
 charts; the primary object covers one of them. Without arm X a statement about "the UV atlas" would rest on geometry
 charts alone.
+
+## 5. Diagnostic added during the run (declared 2026-12-24 09:14, before its run; not part of the frozen protocol)
+
+**What was seen.** E1 for arm C finished at 09:11:33 (exit 0). Its log rows show, for record seed 142002, one record of
+the 21,102,592 coupling records that the selective update kept (did not trace again) and that differs from the full
+re-trace, in the edits `nudge` and `far` (in the kept-ray table and in the evaluated-ray table; relative L2 of the
+state R 1.8e-6), and none in `cube_turn` and `both`; none for record seed 142001; none for arm U. By the frozen
+criteria this fails B1 and B2 for arm C (a kept record that differs; a state difference above 1e-6). The frozen
+criteria, thresholds and verdict mapping stay as written; the analysis step of the chain evaluates them.
+
+**What is added.** `experiments/coflo142b/diagnose_kept.py` and its chain `run_diag1.sh`, run after the primary chain
+ends and before Amendment 1 (the order of the two is changed for that reason; the amendment's content is unchanged).
+For the cases C / 142002 / nudge and C / 142002 / far it builds the two coupling tables again (no source table, no
+states), finds the differing records and writes, for each: the sender, the ray, the receiver endpoint in the rest
+table, in the selectively updated table and in the fully re-traced table, the inputs of the validity test (slab
+distances to the padded box of the moved object), the clearance of the segment from the moved object's vertices at
+rest and at the edit, and the same record traced again alone and inside a block of 8,192 neighbours in the rest
+scene, in a second instance of the rest scene and in the edited scene. A small check of the script (8 records per
+address, one arbitrary record) runs first. Output `results/coflo142b/diag1`. This is a measurement after the fact; it
+changes no verdict.
