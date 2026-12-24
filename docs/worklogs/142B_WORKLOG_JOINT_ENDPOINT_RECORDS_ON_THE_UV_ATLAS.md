@@ -556,3 +556,27 @@ These two items stand beside V1 to V4 and do not enter them. No fidelity units w
 - Reviewer package `evaluation/142B`: `index.html` / `index.pdf` (primary; figures 01 to 08), `amendment1.html` /
   `amendment1.pdf` (arm X; figure 09), `summary.json`, `amendment1_summary.json`, `manifest.json` (sha256 of the
   package files and of the raw sources; names the figures redrawn by Amendment 2).
+
+## 17. Correction to section 14, and Amendment 3 (declared 2026-12-24 10:03, before its run)
+
+**Correction.** Section 14 says "1 record in 2 of 32 coupling rows here". Counted as in section 12: the primary run
+has 16 edit rows (two arms, four edits, two record seeds), each with two coupling tables (kept rays, evaluated
+rays); the one record appears in 2 of the 16 edit rows, in both tables. Arm X adds 8 edit rows with none.
+
+**Amendment 3: exposure.** Section 15 states that the rate of the event of section 12 is known only from the
+exposure of this batch, and section 14 that the data cannot say whether the atlas arm would show one. With the time
+left this morning I measure that directly:
+
+- `experiments/coflo142b/run_exposure.py`, arms C and U on the cushion room, six new record seeds 142011 to 142016
+  (coupling seed = record seed + 7, as before), the four edits of section 3.1, budgets of section 3.2.
+- Tables only: the source table and the coupling table with kept rays. Per seed and edit the rest table is updated
+  selectively and, separately, traced in full at the edited state, and the two are compared (the comparison of B1).
+  No evaluated-ray table (in the primary run it showed the same record), no states, no images, no return to rest, no
+  chain.
+- Reported: per arm and table the number of differing records, how many of them the rule had kept, and for every
+  differing record its endpoints in both tables and whether surface and distance are equal (the signature of the
+  record of section 12).
+- No criterion and no verdict. It is a count, reported beside the frozen verdicts. A check at a reduced budget runs
+  first. One GPU process at a time (`run_amend3.sh`, launched once, nothing else of mine running).
+- Output: raw `results/coflo142b/amend3`; `amendment3.html`, `amendment3.pdf`, `amendment3_summary.json` added to
+  `evaluation/142B` by `report_amend3.py`, manifest updated.
