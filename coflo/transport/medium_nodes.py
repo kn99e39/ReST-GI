@@ -17,7 +17,6 @@ the response has no sampling noise. Rows follow the asset under rigid edits, as 
 import torch
 
 from ..physical.interop import release_device_memory
-from .field import FunctionalField
 from .medium import AtomMediumOperator, hat2
 
 S_IN, S_OUT, ANG = 7, 5, 11
@@ -48,6 +47,12 @@ class NodeScatterKernel(torch.nn.Module):
                                      x[:, c]) for c in range(3)], 1)
 
 
+def _merge(key, value):
+    """Sorted distinct keys and the sums of their values."""
+    key, back = torch.unique(key, return_inverse=True)
+    return key, torch.zeros(len(key), 3, device=value.device).index_add_(0, back, value)
+
+
 def fit_nodes(walks, patches, nb, batches, *, prior=20., device="cuda", log=None):
     """walks(i) -> dict of coflo.training.medium_training.atom_walks with the entry (local patch, bin, coordinates) in
     ``entry``. prior: weight, in walks, of the patch's mean exit direction (exit nodes) and of a uniform in-bin
@@ -55,7 +60,8 @@ def fit_nodes(walks, patches, nb, batches, *, prior=20., device="cuda", log=None
     K, L = patches * S_IN ** 2, patches * S_OUT ** 2
     z = lambda *s: torch.zeros(s, device=device)
     seen, got, pseen, pgot = z(K), z(K, 3), z(patches, nb), z(patches, nb, 3)
-    P, Q, W, total = z(K * L, 3), z(L * nb, 3), z(patches * nb * ANG ** 2, 3), 0
+    Q, W, total = z(L * nb, 3), z(patches * nb * ANG ** 2, 3), 0
+    pair, P = torch.zeros(0, dtype=torch.long, device=device), z(0, 3)      # (entry, exit) node pairs that occurred: K x L is too many
     for i in range(batches):
         d = walks(i)
         (jp, jb, jq), r, T = d["entry"], d["rows"], d["target"]
@@ -70,8 +76,8 @@ def fit_nodes(walks, patches, nb, batches, *, prior=20., device="cuda", log=None
         li, lw = hat2(d["q"][:, :2], S_OUT)
         li, lw = li + d["j"][:, None] * S_OUT ** 2, lw.float()
         for a in range(4):
-            for b in range(4):
-                P.index_add_(0, ki[:, a] * L + li[:, b], (kw[:, a] * lw[:, b])[:, None] * T)
+            new = _merge((ki[:, a, None] * L + li).reshape(-1), ((kw[:, a, None] * lw)[..., None] * T[:, None]).reshape(-1, 3))
+            pair, P = _merge(torch.cat([pair, new[0]]), torch.cat([P, new[1]]))
         Q.index_add_(0, (li * nb + d["bin"][:, None]).reshape(-1), (lw[..., None] * T[:, None]).reshape(-1, 3))
         ui, uw = hat2(d["q"][:, 2:], ANG)
         W.index_add_(0, ((d["j"] * nb + d["bin"])[:, None] * ANG ** 2 + ui).reshape(-1), (uw.float()[..., None] * T[:, None]).reshape(-1, 3))
@@ -84,11 +90,11 @@ def fit_nodes(walks, patches, nb, batches, *, prior=20., device="cuda", log=None
     mean = pgot.sum(1) / pseen.sum(1).clamp_min(1)[:, None]
     unit = mean.mean(0)                                                 # throughput of one mean walk
     k.direction = (pgot + prior * mean[:, None]) / (pseen + prior)[..., None] / mean.clamp_min(1e-12)[:, None]
-    P = P.view(K, L, 3)
-    keep = torch.nonzero((P.sum(2) > 0).view(-1))[:, 0]
-    row = keep // L
+    keep = P.sum(1) > 0
+    pair, P = pair[keep], P[keep]
+    row = pair // L
     k.row = torch.cat([torch.zeros(1, dtype=torch.long, device=device), torch.cumsum(torch.bincount(row, minlength=K), 0)])
-    k.column, k.value = keep % L, P.view(-1, 3)[keep] / P.sum(1).clamp_min(1e-30)[row]
+    k.column, k.value = pair % L, P / z(K, 3).index_add_(0, row, P).clamp_min(1e-30)[row]
     del P
     Q = Q.view(L, nb, 3)
     patch_bins = Q.view(patches, -1, nb, 3).sum(1)
@@ -108,23 +114,23 @@ class NodeMediumOperator(AtomMediumOperator):
 
     @torch.no_grad()
     def __call__(self, incident, out, *, adapter, launches, packets, seed, terms=("scattered", "ballistic")):
-        assert incident.lattice.sizes[0] == S_IN and out.lattice.sizes == (S_OUT, S_OUT, ANG, ANG)
+        view, rows, lattice = incident.rows(self.patches)
+        o, rows_out, lattice_out = out.rows(self.patches)
+        assert lattice.sizes[0] == S_IN and lattice_out.sizes == (S_OUT, S_OUT, ANG, ANG)
         car, NB, k, n = self.car, self.car.NB, self.kernel, len(self.patches)
-        v = incident.values.view(car.NP, NB, S_IN ** 2, -1, 3)
+        v = view.view(len(view), NB, S_IN ** 2, -1, 3)
         if "scattered" in terms:
             x = torch.zeros(n, S_IN ** 2, 3, device=car.device)
             for s in range(0, n, 32):
-                m = v[self.patches[s:s + 32]].float().sum(3)            # [p, NB, node, 3]
+                m = v[rows[s:s + 32]].float().sum(3)            # [p, NB, node, 3]
                 x[s:s + 32] = (m * k.direction[s:s + 32, :, None]).sum(1)
             y = k.positions(x.view(-1, 3) * k.albedo).view(n, S_OUT ** 2, 1, 3)
-            o = out.values.view(car.NP, NB, S_OUT ** 2, ANG ** 2, 3)
+            o = o.view(len(o), NB, S_OUT ** 2, ANG ** 2, 3)
             q = (y * k.exit_bin.view(n, S_OUT ** 2, NB, 3)).permute(0, 2, 1, 3)
             for s in range(0, n, 32):
-                o.index_add_(0, self.patches[s:s + 32], (q[s:s + 32, :, :, None] * k.exit_node[s:s + 32, :, None]).to(o.dtype))
+                o.index_add_(0, rows_out[s:s + 32], (q[s:s + 32, :, :, None] * k.exit_node[s:s + 32, :, None]).to(o.dtype))
         if "ballistic" in terms:
-            local = FunctionalField.__new__(FunctionalField)
-            local.carrier, local.lattice = car, incident.lattice
-            local.values = v[self.patches].reshape(-1, 3)
+            local = incident.compact(self.patches)
             gen = torch.Generator(device=car.device).manual_seed(int(seed))
             for _ in range(launches):
                 patch, bins, q, flux = local.draw(packets, gen)

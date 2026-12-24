@@ -66,12 +66,13 @@ def layout_relations(adapter, carrier, group_scale, operators, frame, layout, *,
 
 
 def build_layout_record(adapter, carrier, group_scale, operators, depth, frame, layout, *, launches, count, seed,
-                        relation_rays=4096, spatial_per_node=64, features=None, relations=None):
+                        relation_rays=4096, spatial_per_node=64, features=None, relations=None, boundary=None, floor=0.05):
     """build_record on a state layout: the same quantities with the source and target on the layout's lattices,
-    left on the device. The target is kept as one float16 block per outgoing lattice class; the Eq. 20 normaliser of
-    a patch is its mean target moment plus 5 % of the mean patch's, per node of the patch's own lattice (for one
-    lattice this is build_record's normaliser). relations: the configuration's layout_relations when they are
-    shared between its records; built here with this record's seed otherwise."""
+    left on the device. The target is kept as one float16 block per outgoing lattice class, in units of `unit`; the
+    Eq. 20 normaliser of a patch is its mean target moment plus `floor` times the mean patch's, per node of the patch's own
+    lattice (for one lattice this is build_record's normaliser). relations: the configuration's layout_relations when
+    they are shared between its records; built here with this record's seed otherwise. boundary: as in build_record; the
+    layout keeps these patches on the reference incident lattice (StateLayout.from_groups fixed=)."""
     t0 = time.time()
     geo, spatial = relations if relations is not None else layout_relations(
         adapter, carrier, group_scale, operators, frame, layout, seed=seed, relation_rays=relation_rays,
@@ -81,21 +82,41 @@ def build_layout_record(adapter, carrier, group_scale, operators, depth, frame, 
     moments = field_bin_moments(s)
     del s
     t2 = time.time()
-    target = probe_states(adapter, carrier, {"Yg": layout.outgoing_field()}, depth, count, launches, seed + 4)["Yg"]
-    total = torch.zeros(carrier.NP, 3, dtype=torch.float64, device=carrier.device)
+    fields = {"Yg": layout.outgoing_field()}
+    if boundary is not None:
+        fields["Eg"] = layout.incident_field()
+    fields = probe_states(adapter, carrier, fields, depth, count, launches, seed + 4)
+    extra = {}
+    if boundary is not None:
+        view, rows, _ = fields["Eg"].rows(boundary)
+        total, den, mean = _layout_totals(fields.pop("Eg"), layout.incident, floor)
+        stored, unit = _stored(view[rows], mean)
+        extra["boundary"] = dict(patches=boundary, target=stored, unit=unit, den=den[boundary][:, None, None])
+        del view, stored
+    target = fields.pop("Yg")
+    total, den, mean = _layout_totals(target, layout.outgoing, floor)
     blocks = []
     for part in target.parts:                   # a host-resident target stays on the host, as float16 blocks
-        v = part.values.view(part.count, carrier.NB, part.lattice.per, 3)
-        total[part.patches] = v.sum(dim=(1, 2)).to(torch.float64).to(carrier.device)
-        blocks.append(v.to(torch.float16))
-    nodes = (layout.outgoing.per() * carrier.NB).to(torch.float64)
-    den = ((total + 0.05 * total.mean(0, keepdim=True)) / nodes[:, None]).to(torch.float32)
+        block, unit = _stored(part.values.view(part.count, carrier.NB, part.lattice.per, 3), mean)
+        blocks.append(block)
     t3 = time.time()
     return dict(geometry=dict(x=geo.x, bin_world=geo.bin_world, bin_local=geo.bin_local, F=geo.F), layout=layout,
-                spatial=spatial, moments=moments, target=blocks, den=den,
-                info=dict(depth=depth, launches=launches, count=count, seed=seed, relation_rays=relation_rays,
+                spatial=spatial, moments=moments, target=blocks, unit=unit, den=den, **extra,
+                info=dict(depth=depth, launches=launches, count=count, seed=seed, relation_rays=relation_rays, floor=floor,
                           patches=carrier.NP, target_total=target.total().tolist(),
                           seconds=dict(relations=t1 - t0, source=t2 - t1, target=t3 - t2)))
+
+
+def _layout_totals(field, lattices, floor):
+    """(flux per patch [P, 3], Eq. 20 normaliser per node of the patch's own lattice [P, 3], mean node value)."""
+    car = field.carrier
+    total = torch.zeros(car.NP, 3, dtype=torch.float64, device=car.device)
+    for part in field.parts:
+        v = part.values.view(part.count, car.NB, part.lattice.per, 3)
+        total[part.patches] = v.sum(dim=(1, 2)).to(torch.float64).to(car.device)
+    nodes = (lattices.per() * car.NB).to(torch.float64)
+    den = ((total + floor * total.mean(0, keepdim=True)) / nodes[:, None]).to(torch.float32)
+    return total, den, float(total.sum() / (3 * nodes.sum()))
 
 
 def _stored(values, mean):
@@ -155,22 +176,46 @@ class _Spatial:
         self.groups, self.s_out = groups, s_out
 
 
+class _Blocks:
+    """The blocks of a LayoutSpatial, read from a file."""
+
+    def __init__(self, blocks, device):
+        self.blocks = [tuple(x.to(device) if torch.is_tensor(x) else x for x in b) for b in blocks]
+
+
+def portable(d):
+    """A build_layout_record dict as CPU tensors for torch.save. The layout (it holds the carrier) is left out and named by
+    its lattice sizes; Record(path, layout=...) takes it back and compares them."""
+    cpu = lambda x: {k: cpu(v) for k, v in x.items()} if isinstance(x, dict) else [cpu(v) for v in x] if isinstance(x, (list, tuple)) \
+        else x.cpu() if torch.is_tensor(x) else x
+    g = d["geometry"]
+    geometry = dict(cpu({k: v for k, v in g.items() if k != "F"}), F=g["F"].cpu())
+    return dict(cpu({k: v for k, v in d.items() if k not in ("geometry", "layout", "spatial")}), geometry=geometry,
+                sizes=d["layout"].sizes().cpu(), spatial=cpu(d["spatial"].blocks))
+
+
 class Record:
     """A training record on the device (from a saved file or an in-memory build_record dict)."""
 
-    def __init__(self, source, device="cuda"):
+    def __init__(self, source, device="cuda", layout=None):
+        """layout: the state layout of a record saved with portable()."""
         d = source if isinstance(source, dict) else torch.load(source, map_location="cpu", weights_only=False)
         self.path = None if isinstance(source, dict) else str(source)
+        if "sizes" in d:
+            if layout is None or not torch.equal(layout.sizes().cpu(), d["sizes"]):
+                raise ValueError("The record was built on another state layout")
+            d = dict(d, layout=layout, spatial=_Blocks(d["spatial"], device), target=[b.to(device) for b in d["target"]])
         self.geo = PatchGeometry.from_dict(d["geometry"], device)
         self.layout = d.get("layout")
         self.moments = d["moments"].to(device)
         self.den = d["den"].to(device)
         self.info = d["info"]
+        self.unit = d.get("unit", 1.)                                 # records before the unit: 1
         if self.layout is not None:                                   # state layout: device record, block targets
             self.spatial, self.target = d["spatial"], d["target"]
-            return
-        self.spatial = _Spatial({g: (p.to(device), W.to(device)) for g, (p, W) in d["spatial"].items()})
-        self.target, self.unit = d["target"].to(device), d.get("unit", 1.)      # records before the unit: 1
+        else:
+            self.spatial = _Spatial({g: (p.to(device), W.to(device)) for g, (p, W) in d["spatial"].items()})
+            self.target = d["target"].to(device)
         self.boundary = None
         if d.get("boundary") is not None:
             self.boundary = {k: v.to(device) if torch.is_tensor(v) else v for k, v in d["boundary"].items()}
@@ -184,7 +229,11 @@ class Record:
     def target_total(self):
         if self.layout is None:
             return float(self.target.to(torch.float32).sum()) * self.unit
-        return float(sum(_block_sums(b)[0].sum() for b in self.target))
+        return float(sum(_block_sums(b)[0].sum() for b in self.target)) * self.unit
+
+    def block_rows(self, k, local):
+        """Target rows [n, NB, per, 3] of lattice class k (state layouts)."""
+        return take_rows(self.target[k], local).to(torch.float32) * self.unit
 
     def elements(self):
         return self.target.numel() if self.layout is None else sum(b.numel() for b in self.target)
@@ -256,7 +305,7 @@ def layout_loss(model, record, operators, patches):
     """Eq. 20 on a state layout: the mean over the patches of each patch's mean squared normalised error."""
     loss = 0.
     for rows, pred, k, local in predict_blocks(model, record, operators, patches):
-        target = take_rows(record.target[k], local).to(torch.float32)
+        target = record.block_rows(k, local)
         den = record.den[patches[rows]][:, None, None, :]
         loss = loss + (((pred - target) / den.clamp_min(1e-30)) ** 2).mean(dim=(1, 2, 3)).sum()
     return loss / len(patches)
@@ -267,7 +316,10 @@ def boundary_blocks(model, record, operators, patches):
     against Yg) and the boundary patches (E against its physical counterpart) among `patches`."""
     row, out = record.boundary["row"][patches], []
     surface, border = patches[row < 0], patches[row >= 0]
-    if len(surface):
+    if len(surface) and record.layout is not None:
+        for rows, pred, k, local in predict_blocks(model, record, operators, surface):
+            out.append((pred, record.block_rows(k, local), record.den[surface[rows]][:, None, None, :], False))
+    elif len(surface):
         out.append((predict_rows(model, record, operators, surface), record.rows(surface),
                     record.den[surface], False))
     if len(border):
@@ -280,13 +332,13 @@ def boundary_blocks(model, record, operators, patches):
 
 
 def chunk_loss(model, record, operators, patches, medium=None):
+    if record.boundary is not None:
+        return sum((((p - y) / d.clamp_min(1e-30)) ** 2).mean(dim=(1, 2, 3)).sum()
+                   for p, y, d, _ in boundary_blocks(model, record, operators, patches)) / len(patches)
     if record.layout is not None:
         if medium is not None:
             raise NotImplementedError("Medium operators are not supported on a state layout")
         return layout_loss(model, record, operators, patches)
-    if record.boundary is not None:
-        return sum((((p - y) / d.clamp_min(1e-30)) ** 2).mean(dim=(1, 2, 3)).sum()
-                   for p, y, d, _ in boundary_blocks(model, record, operators, patches)) / len(patches)
     pred = predict_rows(model, record, operators, patches, medium)
     target = record.rows(patches)
     den = record.den[patches]
@@ -294,16 +346,16 @@ def chunk_loss(model, record, operators, patches, medium=None):
 
 
 class FileRecords:
-    """Records saved with torch.save(build_record(...))."""
+    """Records saved with torch.save(build_record(...)), or torch.save(portable(build_layout_record(...))) and their layout."""
 
-    def __init__(self, paths):
-        self.paths = [str(p) for p in paths]
+    def __init__(self, paths, layout=None):
+        self.paths, self.layout = [str(p) for p in paths], layout
 
     def __len__(self):
         return len(self.paths)
 
     def load(self, index, visit, device="cuda"):
-        return Record(self.paths[index], device)
+        return Record(self.paths[index], device, self.layout)
 
     def describe(self):
         return [dict(path=p, sha256=sha256(p)) for p in self.paths]
@@ -324,9 +376,7 @@ class OnlineRecords:
         {group: [16]} of the groups' reference operators). static: the configurations do not change between visits,
         so each configuration's layout_relations are built once (seed of the source, not of a visit) and shared by
         its records; the source state and the target are still fresh per visit. State layouts only.
-        boundary(carrier) -> patches of media and dielectrics, and floor: see build_record (dense states only)."""
-        if layout is not None and (boundary is not None or floor != 0.05):
-            raise NotImplementedError("boundary and floor are not supported on a state layout")
+        boundary(carrier) -> patches of media and dielectrics, and floor: see build_record."""
         self.boundary, self.floor = boundary, floor
         self.configure, self.count, self.operators, self.depth, self.frame = configure, count, operators, depth, frame
         self.launches, self.packets, self.seed, self.relation_rays = launches, packets, seed, relation_rays
@@ -349,7 +399,8 @@ class OnlineRecords:
             d = build_layout_record(adapter, carrier, group_scale, self.operators, self.depth, self.frame,
                                     layout, launches=self.launches, count=self.packets,
                                     seed=self.seed + 1000 * (visit + 2), relation_rays=self.relation_rays,
-                                    features=self.features, relations=relations)
+                                    features=self.features, relations=relations, floor=self.floor,
+                                    boundary=None if self.boundary is None else self.boundary(carrier))
             record = Record(d, device)
             record.info = dict(d["info"], index=index, visit=visit)
             return record
@@ -477,7 +528,7 @@ def train(model, records, operators, *, steps, seed, chunk=48, steps_per_record=
 @torch.no_grad()
 def initialise_scale(model, record, operators, medium=None, chunk=64):
     """Set the output scale so that S E of the untrained model carries the target's total flux on a chunk."""
-    if record.layout is not None:           # every patch: a layout's first patches may be slivers without flux
+    if record.layout is not None and record.boundary is None:   # every patch: a layout's first patches may be slivers without flux
         got = 0.
         for p0 in range(0, record.geo.P, chunk):
             patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=record.den.device)
@@ -488,7 +539,7 @@ def initialise_scale(model, record, operators, medium=None, chunk=64):
     if record.boundary is not None:         # every patch: a scene's first patches may be dark or without a response
         got = want = 0.
         for p0 in range(0, record.geo.P, chunk):
-            patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=record.target.device)
+            patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=record.den.device)
             for p, y, _, on_boundary in boundary_blocks(model, record, operators, patches):
                 if not on_boundary:
                     got, want = got + float(p.sum()), want + float(y.sum())
@@ -552,19 +603,19 @@ def evaluate(model, record, operators, medium=None, chunk=64):
     medium = _medium(record, medium)
     model.eval()
     loss, err2, ref2 = 0., 0., 0.
-    if record.layout is not None:
+    if record.layout is not None and record.boundary is None:
         dev = record.den.device
         pred_total = torch.zeros(3, dtype=torch.float64, device=dev)
         target_total = torch.zeros(3, dtype=torch.float64, device=dev)
         for b in record.target:
             total_b, square_b = _block_sums(b)
-            target_total += total_b.to(dev)
-            ref2 += square_b
+            target_total += total_b.to(dev) * record.unit
+            ref2 += square_b * record.unit ** 2
         seen2 = 0.
         for p0 in range(0, record.geo.P, chunk):
             patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=dev)
             for rows, pred, k, local in predict_blocks(model, record, operators, patches):
-                target = take_rows(record.target[k], local).to(torch.float32)
+                target = record.block_rows(k, local)
                 den = record.den[patches[rows]][:, None, None, :]
                 loss += float((((pred - target) / den.clamp_min(1e-30)) ** 2).mean(dim=(1, 2, 3)).sum())
                 err2 += float(((pred - target) ** 2).sum())
@@ -577,7 +628,7 @@ def evaluate(model, record, operators, medium=None, chunk=64):
         # bin_l2: relative L2 of the flux per (patch, angular bin), where the target's packet noise is small
         sums = {k: [0., 0., 0., 0., torch.zeros(3, dtype=torch.float64), torch.zeros(3, dtype=torch.float64), 0., 0.] for k in (False, True)}
         for p0 in range(0, record.geo.P, chunk):
-            patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=record.target.device)
+            patches = torch.arange(p0, min(p0 + chunk, record.geo.P), device=record.den.device)
             for p, y, d, kind in boundary_blocks(model, record, operators, patches):
                 a = sums[kind]
                 a[0] += float((((p - y) / d.clamp_min(1e-30)) ** 2).mean(dim=(1, 2, 3)).sum())

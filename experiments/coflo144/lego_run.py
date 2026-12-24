@@ -10,6 +10,9 @@
 Arms: ``learned`` uses the WL139 diffuse family compiler, the trained medium kernel and the trained glass boundary;
 ``physical`` (a labelled control) replaces the medium and glass responses by sampled physical ones inside the same
 composition. The diffuse operator is the same in both.
+
+A protocol with a "layout" (a file that holds WL140's layout rule) keeps the diffuse patches on the lattices of that rule; the
+boundary patches of the medium and the glass stay on the reference lattices. Without it every patch does.
 """
 
 import argparse
@@ -86,6 +89,9 @@ class Lego:
         self.scale = torch.tensor(colour, dtype=DT, device="cuda")[self.car.patch_surface] / UNIT
         names = [s.shape_id in self.optical for s in self.adapter.specs]
         self.group = torch.where(torch.tensor(names, device="cuda")[self.car.patch_surface], -1, 0)
+        self.border = torch.nonzero(self.group < 0)[:, 0]
+        self.layout, self.nodes = None, None                    # decided with the operators
+        self.ops = self.operators()
 
     def group_scale(self, patch, q):
         return self.group[patch], self.scale[patch]
@@ -104,7 +110,30 @@ class Lego:
         patch = int(torch.nonzero(self.car.patch_surface == self.spec("sand"))[0, 0])
         r = point_response(self.adapter, self.car, patch, [.5] * 4, [1.] * 3, seed=17,
                            bind=lambda si, active: ERResponse(state, arm=family.arm))
-        return {0: AngularCompiler(self.car.nz, self.car.nphi, 7, 11).compile([r], self.P["operator_per_node"], seed=1440)}
+        compiled = lambda a, b, per, seed: AngularCompiler(self.car.nz, self.car.nphi, a, b).compile([r], per, seed=seed)
+        ops = {0: compiled(7, 11, self.P["operator_per_node"], 1440)}
+        if self.P.get("layout"):
+            from coflo.transport.layout import StateLayout, choose_angular
+            rule = json.loads((HERE / self.P["layout"]).read_text(encoding="utf8"))["layout_rule"]
+            K = [compiled(7, 11, rule["per_node"], rule["seed"] + k) for k in range(2)]
+            self.nodes, table = choose_angular(self.car, *K, 7, 11, rule["tolerance"], tuple(rule["ladder_in"]), tuple(rule["ladder_out"]))
+            self.layout = StateLayout.from_groups(self.car, [(0, torch.nonzero(self.group == 0)[:, 0])], {0: self.nodes},
+                                                  patch_size=self.P["patch_size"], fixed=self.border, rule=rule)
+            ops[(0, *self.nodes)] = compiled(*self.nodes, rule["per_node"], rule["seed"] + 2)
+            print("layout", self.nodes, {k: round(v, 5) for k, v in table.items()}, "GB in / out", [round(x / 1e9, 2) for x in self.layout.nbytes()], flush=True)
+            del K
+            torch.cuda.empty_cache()
+        return ops
+
+    def spatial(self, per_node, seed):
+        from coflo.transport.operator import LayoutSpatial, SpatialWeights
+        if self.layout is None:
+            return SpatialWeights(self.car, 7, 5, self.group_scale, per_node=per_node, seed=seed)
+        return LayoutSpatial(self.layout, self.group_scale, per_node=per_node, seed=seed)
+
+    def outgoing(self):
+        from coflo.transport.field import FunctionalField
+        return FunctionalField(self.car, 5, 11) if self.layout is None else self.layout.outgoing_field()
 
     def domains(self, arm, out):
         from coflo.geometry.convex import Rigid
@@ -138,11 +167,7 @@ class PhysicalMedium:
         import mitsuba as mi
         from coflo.physical.interop import index_torch, release_device_memory, rng, to_dr3, to_torch3, to_torch_rgb
         from coflo.physical.tracing import medium_walk
-        from coflo.transport.field import FunctionalField
-        car, per = self.car, incident.lattice.per
-        local = FunctionalField.__new__(FunctionalField)
-        local.carrier, local.lattice = car, incident.lattice
-        local.values = incident.values.view(car.NP, car.NB, per, 3)[self.patches].reshape(-1, 3)
+        car, local = self.car, incident.compact(self.patches)
         gen = torch.Generator(device="cuda").manual_seed(int(seed))
         for k in range(launches):
             patch, bins, q, flux = local.draw(packets, gen)
@@ -198,7 +223,7 @@ def build_records(L, out, count=None):
     built once and reused. Existing files are kept (the build resumes)."""
     from coflo.training import global_training as GT
     P, T, car = L.P, L.P["training"], L.car
-    ops, frame, border = L.operators(), frame_of(car), torch.nonzero(L.group < 0)[:, 0]
+    ops, frame, border = L.ops, frame_of(car), L.border
     (out / "records").mkdir(exist_ok=True)
     jobs = [(i, T["launches"], T["record_seed"] + 1000 * i) for i in range(T["records"])][:count]
     for i, launches, seed in jobs + [(None, T["validation_launches"], T["validation_seed"])]:
@@ -206,14 +231,17 @@ def build_records(L, out, count=None):
         if path.exists():
             continue
         t = time.time()
-        d = GT.build_record(L.adapter, car, L.group_scale, ops, P["depth"], frame, launches=launches, count=T["packets"], seed=seed,
-                            relation_rays=P["relation_rays"], boundary=border, floor=T["floor"])
+        kw = dict(launches=launches, count=T["packets"], seed=seed, relation_rays=P["relation_rays"], boundary=border, floor=T["floor"])
+        if L.layout is None:
+            d = GT.build_record(L.adapter, car, L.group_scale, ops, P["depth"], frame, **kw)
+        else:
+            d = GT.portable(GT.build_layout_record(L.adapter, car, L.group_scale, ops, P["depth"], frame, L.layout, **kw))
         torch.save(d, path.with_suffix(".tmp"))
         path.with_suffix(".tmp").replace(path)
-        kept = float(sum(b.to(torch.float32).sum(dtype=torch.float64) for b in d["target"])) * d["unit"] / sum(d["info"]["target_total"])
-        per = d["target"].shape[1] * d["target"].shape[2]
-        dark = [sum(int((b.to(torch.float32).sum((0, 1)) == 0).all()) for b in x) for x in (d["target"], d["boundary"]["target"])]
-        print(json.dumps(dict(record=path.name, seconds=time.time() - t, info=d["info"], unit=d["unit"], flux_kept=kept, nodes=per,
+        rows = lambda x: (b.to(torch.float32) for block in (x if isinstance(x, list) else [x]) for b in block)
+        kept = sum(float(b.sum(dtype=torch.float64)) for b in rows(d["target"])) * d["unit"] / sum(d["info"]["target_total"])
+        dark = [sum(int(not b.any()) for b in rows(x)) for x in (d["target"], d["boundary"]["target"])]
+        print(json.dumps(dict(record=path.name, seconds=time.time() - t, info=d["info"], unit=d["unit"], flux_kept=kept,
                               dark_patches=dark, boundary_patches=len(border), peak_gb=torch.cuda.max_memory_allocated() / 1e9)), flush=True)
         del d
         GT.release_device_memory()
@@ -233,9 +261,10 @@ def train_global(L, out, probe=None):
         logf.write(line + "\n")
         logf.flush()
 
-    ops, frame = L.operators(), frame_of(car)
+    ops, frame = L.ops, frame_of(car)
     paths = [record_path(out, i) for i in range(T["records"])]
-    src, vsrc = GT.FileRecords([p for p in paths if p.exists()] if probe else paths), GT.FileRecords([record_path(out, None)])
+    src = GT.FileRecords([p for p in paths if p.exists()] if probe else paths, L.layout)
+    vsrc = GT.FileRecords([record_path(out, None)], L.layout)
     torch.manual_seed(T["seed"])                                # the generator's initial weights
     model, last = GlobalGenerator().cuda(), out / ("probe_last.ckpt" if probe else "generator_last.ckpt")
     meta = dict(protocol=P["name"], depth=P["depth"], frame=frame, patches=car.NP, floor=T["floor"])
@@ -269,8 +298,6 @@ def run_state(L, arm, half, out):
     from coflo.rendering.transport_camera import TransportCamera
     from coflo.training.targets import probe_states
     from coflo.transport.compose import _couple, _respond, _source
-    from coflo.transport.field import FunctionalField
-    from coflo.transport.operator import SpatialWeights
     P, a, car = L.P, L.adapter, L.car
     seed, t, times = P["seed"] + 100000 * half, time.time(), {}
 
@@ -280,7 +307,7 @@ def run_state(L, arm, half, out):
         times[key], t = round(time.time() - t, 2), time.time()
         print(key, times[key], "s, peak GB", round(torch.cuda.max_memory_allocated() / 1e9, 2), flush=True)
 
-    ops, spatial = L.operators(), SpatialWeights(car, 7, 5, L.group_scale, per_node=P["spatial_per_node"], seed=seed + 2)
+    ops, spatial = L.ops, L.spatial(P["spatial_per_node"], seed + 2)
     doms = L.domains(arm, out)
     lap("setup")
     cam = TransportCamera(a, car, P["camera_spp_per_half"], seed + 77, medium_excursion=True, connect=True)
@@ -289,11 +316,11 @@ def run_state(L, arm, half, out):
     n, kw = P["resolution"], dict(launches=P["launches"], packets=P["packets"])
     image = lambda x: x.reshape(n, n, 3).cpu().numpy().astype(np.float32)
     imgs = {k: image(base[k]) for k in ("EMIT", "L1", "L2")}
-    respond = lambda e, s: _respond(e, ops, spatial, doms, a, kw["launches"], kw["packets"], s)
-    b = respond(_source(a, car, P["packets"], P["launches"], seed + 50, doms), seed + 51)
+    respond = lambda e, s: _respond(e, ops, spatial, doms, a, kw["launches"], kw["packets"], s, L.layout)
+    b = respond(_source(a, car, P["packets"], P["launches"], seed + 50, doms, L.layout), seed + 51)
     high = 0.
     for k in range(2, P["depth"]):
-        e = _couple(a, car, b, P["launches"], P["packets"], seed + 1000 * k, doms)
+        e = _couple(a, car, b, P["launches"], P["packets"], seed + 1000 * k, doms, layout=L.layout)
         del b
         b = respond(e, seed + 1000 * k + 1)
         del e
@@ -316,11 +343,11 @@ def run_state(L, arm, half, out):
         F, open_fraction = form_factors(a, car, P["relation_rays"], seed + 1)
         geo = PatchGeometry(car, F, open_fraction, patch_response_features(car, L.group_scale, ops), meta["frame"])
         times["production_steps"] = coflo_response(a, car, ops, spatial, lambda name, f: imgs.__setitem__(f"prod_{name}", image(cam.read(rec, f))),
-                                                   **kw, seed=seed + 60, generator=gen, geometry=geo, medium=doms)
+                                                   **kw, seed=seed + 60, generator=gen, geometry=geo, medium=doms, layout=L.layout)
         lap("production")
     release_device_memory()
     for name in ("Y2", "Yh"):
-        f = {name: FunctionalField(car, 5, 11)}
+        f = {name: L.outgoing()}
         probe_states(a, car, f, P["depth"], P["packets"], P["launches"], seed + 900)
         imgs[f"phys_{name}"] = image(cam.read(rec, f[name]))
         del f

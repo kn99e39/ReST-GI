@@ -30,7 +30,7 @@ import torch.nn.functional as Fn
 
 from ..physical.interop import index_torch, release_device_memory, to_dr3, to_torch3
 from ..physical.tracing import EPS
-from .field import FunctionalField, area_uniform
+from .field import area_uniform
 from .generator import bin_moment_basis
 from .operator import bin_directions
 
@@ -139,27 +139,23 @@ class MediumOperator:
     def scattered(self, incident, out):
         """out += M_scat[incident] (deterministic)."""
         car, NB = self.car, self.car.NB
-        per_in = incident.lattice.per
-        v = incident.values.view(car.NP, NB, per_in, 3)[self.patches].reshape(self.A, per_in, 3).to(torch.float32)
+        view, local, lattice = incident.rows(self.patches)
+        v = view[local].reshape(self.A, lattice.per, 3).to(torch.float32)
         m = torch.einsum("rn,anc->arc", self.basis, v)                 # [A, 5, 3]
         e0, ei = m[:, 0], m[:, 1:] - .5 * m[:, :1]
         addr = torch.einsum("abc,ac->bc", self.K0, e0) + torch.einsum("abci,aic->bc", self.KG, ei)
         o = (self.profile * addr[:, :, None]).permute(0, 2, 1)       # [A, per_out, 3]
-        ov = out.values.view(car.NP, NB, -1, 3)
-        ov[self.patches] += o.reshape(len(self.patches), NB, -1, 3).to(ov.dtype)
+        ov, rows, _ = out.rows(self.patches)
+        ov[rows] += o.reshape(len(self.patches), NB, -1, 3).to(ov.dtype)
         return out
 
     def ballistic(self, adapter, incident, out, *, launches, packets, seed):
         """out += M_ball[incident], sampled: entering rays from the incident state on the boundary, crossing to the exit
         (ray query against the scene from inside the domain), flux x exp(-sigma_t L)."""
-        car, NB = self.car, self.car.NB
-        per_in = incident.lattice.per
-        # the boundary rows alone, compacted: a full-size masked copy of the incident state would hold GBs. The draw
-        # is the same (zero-mass cells change neither the cumulative masses nor the random stream; self.patches is
-        # sorted), so drawn compact cells map back through self.patches.
-        local = FunctionalField.__new__(FunctionalField)
-        local.carrier, local.lattice = car, incident.lattice
-        local.values = incident.values.view(car.NP, NB, per_in, 3)[self.patches].reshape(-1, 3)
+        car = self.car
+        # the boundary rows alone (a full-size masked copy of the incident state would hold GBs); drawn compact cells
+        # map back through self.patches
+        local = incident.compact(self.patches)
         gen = torch.Generator(device=car.device).manual_seed(int(seed))
         import mitsuba as mi
         for _ in range(launches):
@@ -438,8 +434,8 @@ class AtomMediumOperator:
         """Sample one exit node per atom from the channel-mean distribution; per-channel weights p_c / p_mean. With
         acc (see address_product) the exit address is sampled and the node distributions are accumulated."""
         car, k, NB = self.car, self.kernel, self.car.NB
-        per = out.lattice.per
-        ov = out.values
+        view, rows, lattice = out.rows(self.patches)
+        per, ov = lattice.per, view.reshape(-1, 3)
         for c0 in range(0, len(fa), self.chunk):
             f = fa[c0:c0 + self.chunk]
             n = len(f)
@@ -488,7 +484,7 @@ class AtomMediumOperator:
             abar = la.exp().mean(1)
             u = torch.multinomial(abar, 1, generator=gen)[:, 0]
             wgt = wgt * pick(ls, sbar, t) * pick(la, abar, u)
-            cell = self.patches[j] * NB + bsel
+            cell = rows[j] * NB + bsel
             if F:
                 si, sw = hat2(uv, 5)                                                           # [n, 4]
                 ov.index_add_(0, ((cell * per + u)[:, None] + si * 121).reshape(-1),
@@ -498,12 +494,9 @@ class AtomMediumOperator:
             del f, lp, pbar, j, tab, pf, lb, bbar, bsel, wb, ls, la, sbar, abar, t, u, cell, wgt
 
     def __call__(self, incident, out, *, adapter, launches, packets, seed, terms=("scattered", "ballistic")):
-        assert out.lattice.sizes == (5, 5, 11, 11)
-        car, NB = self.car, self.car.NB
-        per_in = incident.lattice.per
-        local = FunctionalField.__new__(FunctionalField)
-        local.carrier, local.lattice = car, incident.lattice
-        local.values = incident.values.view(car.NP, NB, per_in, 3)[self.patches].reshape(-1, 3)
+        assert out.rows(self.patches)[2].sizes == (5, 5, 11, 11)
+        car = self.car
+        local = incident.compact(self.patches)
         gen = torch.Generator(device=car.device).manual_seed(int(seed))
         gen_s = torch.Generator(device=car.device).manual_seed(int(seed) * 7919 + 17)
         acc = self.new_accumulator() if self.address_product and "scattered" in terms else None
@@ -533,9 +526,10 @@ class AtomMediumOperator:
 
     def flush(self, acc, out):
         """Deposit totals x spatial marginal x angular marginal per exit address: S[t] A[u] / T."""
-        NB, per = self.car.NB, out.lattice.per
-        cells = (self.patches[:, None] * NB + torch.arange(NB, device=self.car.device)).reshape(-1)
-        ov = out.values.view(-1, per, 3)
+        view, rows, lattice = out.rows(self.patches)
+        NB, per = self.car.NB, lattice.per
+        cells = (rows[:, None] * NB + torch.arange(NB, device=self.car.device)).reshape(-1)
+        ov = view.reshape(-1, per, 3)
         for c0 in range(0, self.A, 512):
             sl = slice(c0, c0 + 512)
             v = acc["S"][sl, :, :, None] * acc["A"][sl, :, None, :] / acc["T"][sl, :, None, None].clamp_min(1e-30)

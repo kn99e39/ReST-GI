@@ -23,8 +23,9 @@ Diagnostic arm (not production): explicit repeated composition b_(k+1) = S C b_k
 
 State lattices: without a layout every state is dense, (7, 7) incident and (5, 11) outgoing nodes on every patch.
 With a StateLayout (coflo.transport.layout) every patch has its own lattices; the steps are the same, each on the
-blocks of the layout. Domain operators on a layout are supported only where the layout keeps their boundary patches
-on the reference lattices in a block of their own (not yet provided): a domain with a layout raises.
+blocks of the layout. Domain operators (media, dielectrics) work on the reference lattices of their boundary patches: a
+layout keeps these patches on them (StateLayout.from_groups fixed=), and a layout that does not is refused. States with
+domains stay on the device.
 """
 
 import time
@@ -85,10 +86,9 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
     exit_specs = exits.specs() if exits is not None else []
     held = []
     if exit_specs:
-        v = outgoing.values.view(carrier.NP, -1, 3)
         for s in exit_specs:
-            rows = torch.nonzero(carrier.patch_surface == s)[:, 0]
-            held.append((rows, v[rows].clone()))
+            v, rows, _ = outgoing.rows(torch.nonzero(carrier.patch_surface == s)[:, 0])
+            held.append((v, rows, v[rows].clone()))
             v[rows] = 0
     try:
         gen = new_generator(seed)
@@ -101,8 +101,8 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
                 couple(adapter, carrier, outgoing, incident, packets, gen, capture)
             launched = launches
     finally:
-        for rows, saved in held:
-            outgoing.values.view(carrier.NP, -1, 3)[rows] = saved
+        for v, rows, saved in held:
+            v[rows] = saved
     divide_field(incident, launched)
     for s in exit_specs:                    # exit flux is already per launch
         point, direction, flux = exits.get(s)
@@ -133,6 +133,20 @@ def _respond(incident, operators, spatial, medium, adapter, launches, packets, s
     return out
 
 
+def _check_layout(carrier, layout, medium):
+    """A layout must keep the boundary patches of every domain on the reference lattices, in device memory."""
+    if layout is None or not _domains(medium):
+        return
+    if layout.storage == "host":
+        raise NotImplementedError("Domain operators on host-resident states")
+    from .layout import INCIDENT, OUTGOING
+    want = torch.tensor([*INCIDENT, *OUTGOING], device=carrier.device)
+    for d in _domains(medium):
+        if not bool((layout.sizes()[carrier.patch_surface == d.spec] == want).all()):
+            raise ValueError(f"The layout must keep the boundary of the domain on surface {d.spec} on the reference lattices "
+                             "(StateLayout.from_groups fixed=)")
+
+
 def _sync():
     torch.cuda.synchronize()
     return time.time()
@@ -149,8 +163,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     the production generator (for example its untrained scale-only arm); each emits learned_<name>.
 
     coupling: C of this pose as an object (see _couple); without it every coupling is traced."""
-    if layout is not None and _domains(medium):
-        raise NotImplementedError("Domain operators are not supported on a state layout")
+    _check_layout(carrier, layout, medium)
     t = {}
     t0 = _sync()
     s = _source(adapter, carrier, packets, launches, seed, medium, layout)
@@ -228,6 +241,7 @@ def explicit_orders(adapter, carrier, operators, spatial, start, first, last, *,
     """Diagnostic arm (not production): b_(k+1) = S C b_k from the state b_first = start, yielding (k, b_k) for
     k = first + 1 .. last. Only the current order stays resident: each order is dropped once it is coupled, so the
     caller must not keep the yielded state (nor start) past its next step."""
+    _check_layout(carrier, layout, medium)
     prev = start
     del start
     for k in range(first + 1, last + 1):

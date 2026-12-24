@@ -434,7 +434,7 @@ Tests of the merged package. On vislab70 (`chain70f.sh`, folder `repo_atlas`), 2
 | gray_open | 388,824 | 306 | 295 | 289 | — |
 | yellow_solid | 151,972 | 340 | 333 | 294 | 450 |
 | sand | 147,690 | — | 473 | 270 | 948 |
-| yellow | — | — | still running | — | still running |
+| yellow | 1,623,664 | 422 | 571 | 470 | 2,601 |
 
 A chart smaller than a quarter patch (`min_fraction` 0.25) is packed: the small charts of one grid cell and one normal
 class become one patch. The faces of these parts are nearly all smaller than that at 0.2, so the default atlas joins the
@@ -442,3 +442,48 @@ same separate faces as the grid does, with about as many patches. Keeping them a
 smaller patches, and both raise the count: 2.0 to 3.5 times on black, brown, gray and sand. The states are dense (4.2 MB
 per patch for the outgoing and incident state together) and took 18 GB at 3,093 patches; domain operators are not supported
 on the per-patch lattices or host storage of WL140.
+
+The atlas of the yellow part took 24 minutes on one local CPU process, for either setting.
+
+### 4.3 State layouts with media and glass (implementation in `coflo/`)
+
+Reason: keeping separate faces apart needs several times the 3,093 patches, and the dense states of those take 18 GB already.
+WL140's layout spends few nodes on diffuse patches, but refused scenes with domain operators.
+
+- `transport/field.py`: `FunctionalField.rows(patches)` (values, rows and lattice of the class that holds these patches) and
+  `compact(patches)` (their rows alone, to draw from). The medium operators (`medium.py`, `medium_nodes.py`), the dielectric operator
+  (`domain.py`) and the exit-ray bookkeeping of `compose.py` read and write through them, not through a dense array.
+- `compose.py`: a layout with domains is accepted when the boundary patches of every domain are on the reference lattices
+  (`StateLayout.from_groups(fixed=...)`, the rule WL140's protocol already states); otherwise it is refused, as are
+  host-resident states with domains.
+- `training/global_training.py`: `build_layout_record` takes the boundary target and the floor of `build_record`. Its target
+  blocks are now stored in units of 64 mean nodes; WL140's runs stored them in the scene's units (WL140 5.17 lists what that
+  costs) and are not changed. `portable()` saves a layout record without the carrier; loading it on another layout is refused.
+- `lego_run.py`: a protocol's `"layout"` names the file with the layout rule (WL140's `protocol_retention.json`).
+
+Check on a small scene (a box of diffuse walls, a glass ball, a scattering ball; 54 wall and 12 boundary patches; 2 launches
+of 1 M packets), relative L2 of the flux per patch against the dense states:
+
+| states | q | b_2 | b_3 |
+| --- | --- | --- | --- |
+| dense, built again with the same seed | 0 | 2e-5 to 8e-4 | 2.4e-3 to 3.5e-3 |
+| layout with reference lattices everywhere | 0 | 2e-5 to 9e-4 | 2.0e-3 to 4.3e-3 |
+| layout, walls at (2, 2) angular nodes | 0 | 5.8e-3 | 5.6e-3 |
+| dense, another seed | 7.2e-3 | 6.5e-3 | 7.7e-3 |
+
+The builds are not repeatable to the last digit on this device, dense or not. A first run had the walls' (2, 2) operator compiled with 256 samples per
+node; the flux of b_2 on the two balls was then 0.5 to 0.7 % low, with two seeds. With 16,384 samples it is within 0.05 %, so
+that was the compilation's noise. New tests: `tests/test_coflo_layout_domains.py` (5, all pass on vislab70).
+Regression of the files this touches (12 test files: layout, boundary training, mesh domain, b2c, b2e, b2c atoms, b2, b1, scene state,
+optical room, records, package) on the same machine: all pass.
+
+### 4.4 Medium kernel on many patches (implementation), and the queued atlas runs
+
+`fit_nodes` accumulated the exit positions in a table of every entry node times every exit node: 14,700 bytes times the square of the
+number of patches, 2.6 GB for the 422 grid patches of the yellow part but 99 GB for the 2,601 patches of the atlas with separate faces. It now
+keeps only the pairs that occur. On synthetic walks the kernel is the same as before (largest difference 5e-7 of the largest value, all other
+tables equal); `test_node_kernel_follows_the_physical_medium` passes on vislab70.
+
+`dev_e2.json`, `dev_e3.json`, `dev_e4.json`: atlas with `min_fraction` 0.02 at patch size 0.2, 0.3 and 0.4, WL140's layout rule, the training settings
+of `dev_b.json`. `chain70i.sh` builds the physical state of the finest one that fits the card, then with it the kernel, the records, the training and one
+learned state. Queued behind chains G and H. Development, no frozen protocol.

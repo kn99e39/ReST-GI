@@ -29,7 +29,6 @@ rigid pose must describe the carrier surface the domain occupies.
 import torch
 
 from .dielectric import propagate_atoms
-from .field import FunctionalField
 from .state import BoundaryAtoms
 
 DT = torch.float64
@@ -122,15 +121,12 @@ class DielectricOperator:
             self._propagate(point, travel, flux, gen, lambda b: on_exit(b, 1.0))
             exits.thin(self.spec, packets, gen)
             return out
-        NB, per_in = car.NB, incident.lattice.per
-        local = FunctionalField(car, incident.lattice.sizes[0], incident.lattice.sizes[2])
-        lv, iv = local.values.view(car.NP, NB, per_in, 3), incident.values.view(car.NP, NB, per_in, 3)
-        lv[self.patches] = iv[self.patches]
+        local = incident.compact(self.patches)                 # the boundary rows alone
         for _ in range(launches):
             patch, bins, q, flux = local.draw(packets, gen)
             if len(patch) == 0:
                 break
-            point, _, w = car.rays(patch, bins, q)
+            point, _, w = car.rays(self.patches[patch], bins, q)
             self._propagate(point, -w, flux, gen, lambda b: on_exit(b, 1.0 / launches))
         if exits is not None:
             exits.thin(self.spec, packets, gen)

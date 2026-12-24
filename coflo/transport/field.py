@@ -312,6 +312,24 @@ class FunctionalField:
         s, a = part.lattice.sizes[0], part.lattice.sizes[2]
         return take_rows(part.values.view(part.count, self.carrier.NB, s * s, a * a, 3), local)
 
+    def rows(self, patches):
+        """(values [count, NB, per, 3] of the lattice class of these patches, their rows in it, its lattice): what an
+        operator that works on the nodes of its own boundary patches reads and writes. Device-resident states only."""
+        if self.streamed:
+            raise NotImplementedError("Direct access to the rows of a host-resident state")
+        part, local = self._one_class(patches)
+        return part.values.view(part.count, self.carrier.NB, part.lattice.per, 3), local, part.lattice
+
+    def compact(self, patches):
+        """A bare field that holds a copy of the rows of these patches alone, numbered in the order given. Drawing from
+        it equals drawing from a full-size state that is zero elsewhere (sorted patches): zero-mass cells change neither
+        the cumulative masses nor the random stream."""
+        view, local, lattice = self.rows(patches)
+        bare = FunctionalField.__new__(FunctionalField)
+        bare.carrier, bare.lattice = self.carrier, lattice
+        bare.values = view[local].reshape(-1, 3)
+        return bare
+
     def _one_class(self, patches):
         if self.lattices is None:
             return self.parts[0], patches
