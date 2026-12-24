@@ -33,7 +33,7 @@ import numpy as np  # noqa: E402
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE.parent / "coflo139"))
-from phase_d_report import EDGE, fmt, lum, panel_grid, sha, table  # noqa: E402
+from phase_d_report import EDGE, colorbar, fmt, lum, sha, signed, table, tone  # noqa: E402
 
 CLIP_PCT = 99.5
 SCENE = {"lr3": "Living room 3 (LR3)", "bmw27": "BMW27 (no-glass scene)", "spaceship": "Spaceship", "devroom": "development room"}
@@ -42,6 +42,44 @@ ARM = {"family": "learned family operators where the material is in a family, sc
 BAND = {"n1": "first bounce (n = 1)", "n2": "second bounce (n = 2)", "n3p": "higher orders (n ≥ 3)", "total": "total image"}
 N3 = {"prod": "production: Single-flight + explicit b3 + learned Global tail", "noG": "without the Global tail",
       "orders": "explicit repeated composition (diagnostic, no generator)"}
+SHORT = {"prod": "production", "noG": "without the Global tail", "orders": "repeated composition"}
+NOTE = {"bmw27": "On the coated hood and roof the camera's direct estimate of the first bounce is very noisy: in a hood region its two halves "
+                 "average 4.46 and 4.17 against 4.35 in R0, but its median pixel is 2.0 against 4.4 and 31 % of its light lies in the "
+                 "brightest 1 % of the pixels. The region therefore looks dark in the difference panels although its mean agrees."}
+
+
+def panel_grid(rows, M, title, out, roi):
+    """The panels of phase_d_report.panel_grid (same exposure and colour rules) in cells of the images' own aspect ratio."""
+    ncol = max(len(r[1]) for r in rows)
+    shape = next(p[1].shape for r in rows for p in r[1] if p[1] is not None)
+    w = 4.1 if ncol <= 4 else 3.4
+    h = w * shape[0] / shape[1] + .34
+    fig, axes = plt.subplots(len(rows), ncol, figsize=(w * ncol + .4, h * len(rows) + .5), squeeze=False, layout="constrained")
+    im_d = None
+    for i, (label, panels) in enumerate(rows):
+        imgs = [p[1] for p in panels if p[2] == "img" and p[1] is not None]
+        exposure = max(float(np.percentile(lum(imgs[0])[roi], 99.5)), 1e-12) / 3 if imgs else 1.0
+        for j in range(ncol):
+            ax = axes[i, j]
+            ax.set_xticks([])
+            ax.set_yticks([])
+            if j >= len(panels) or panels[j][1] is None:
+                ax.axis("off")
+                continue
+            name, img, kind = panels[j]
+            if kind == "img":
+                ax.imshow(tone(img / 3, exposure / 3))
+            elif kind == "mask":
+                ax.imshow(np.where(img, .85, .35), cmap="gray", vmin=0, vmax=1)
+            else:
+                im_d = ax.imshow(signed(img, M), cmap="RdBu_r", vmin=-1, vmax=1)
+            ax.set_title(name, fontsize=9)
+        axes[i, 0].set_ylabel(label, fontsize=9)
+    if im_d is not None:
+        colorbar(fig, axes.ravel().tolist(), im_d, M, "luminance difference (radiance, RGB sum)")
+    fig.suptitle(title, fontsize=11.5)
+    fig.savefig(out, dpi=125 if ncol <= 5 else 85)
+    plt.close(fig)
 
 
 class Scene:
@@ -94,14 +132,14 @@ def scene_plans(S, add, slug):
     plans.append((f"{slug}_reference_vs_coflo_all_bands.png",
                   f"{S.title()}: camera bands against the independent path-traced reference. The first two bounces are the "
                   f"camera's own direct estimates; the higher orders are read from the transport state "
-                  f"({N3.get(main, main)}).", rows, f"{S.title()}: reference against CoFLO, every band", roi))
+                  f"({N3.get(main, main)}). {NOTE.get(S.scene, '')}", rows, f"{S.title()}: reference against CoFLO, every band", roi))
     if len(n3) > 1 or S.has("phys_Yh"):
         phys = x["phys_Y2"] + (x["phys_Yh"] if S.has("phys_Yh") else 0)
         top = [("path-traced reference R0", r["n3p"], "img"), ("light-traced states (control)", phys, "img")]
         bottom = [("", None, "img"), ("control − R0", add(lum(phys) - lum(r["n3p"]), roi), "diff")]
         for k, v in n3.items():
-            top.append((N3[k].split(":")[0], v, "img"))
-            bottom.append((f"{N3[k].split(':')[0]} − R0", add(lum(v) - lum(r["n3p"]), roi), "diff"))
+            top.append((SHORT[k], v, "img"))
+            bottom.append((f"{SHORT[k]} − R0", add(lum(v) - lum(r["n3p"]), roi), "diff"))
         plans.append((f"{slug}_higher_orders_arms_vs_reference.png",
                       f"{S.title()}: the higher-order band of every arm and of the physical light-traced control, against R0.",
                       [("band n ≥ 3", top), ("difference", bottom)], f"{S.title()}: higher orders of every arm", roi))
@@ -112,13 +150,13 @@ def scene_plans(S, add, slug):
         rows.append(("third order (b3)", [("light-traced", x["phys_b3"], "img"), ("CoFLO state", x[third], "img"),
                                           ("CoFLO − light-traced", add(lum(x[third]) - lum(x["phys_b3"]), roi), "diff")]))
     if S.has("phys_Yh"):
-        for key, lab in (("part_explicit_orders", "explicit repeated composition, b3 … b(D−1)"),):
+        for key, lab in (("part_explicit_orders", "repeated composition"),):
             if S.has(key):
                 rows.append((lab, [("light-traced", x["phys_Yh"], "img"), ("CoFLO state", x[key], "img"),
                                    ("CoFLO − light-traced", add(lum(x[key]) - lum(x["phys_Yh"]), roi), "diff")]))
         if S.has("part_learned"):
             el = x["part_explicit"] + x["part_learned"]
-            rows.append(("explicit b3 + learned Global tail", [("light-traced b3 … b(D−1)", x["phys_Yh"], "img"), ("CoFLO state", el, "img"),
+            rows.append(("b3 + Global tail", [("light-traced b3 … b(D−1)", x["phys_Yh"], "img"), ("CoFLO state", el, "img"),
                                                                ("CoFLO − light-traced", add(lum(el) - lum(x["phys_Yh"]), roi), "diff")]))
     plans.append((f"{slug}_state_space_coflo_vs_light_traced.png",
                   f"{S.title()}: state-space control. Both columns are read through the same camera records, so camera-side "
@@ -133,6 +171,26 @@ def score_table(S):
              "—" if r["n_eff"] is None else f"{r['n_eff']:.0f}", fmt(r["energy"], 3),
              r["verdict"] + (f" ({r['label']})" if r.get("label") else "")] for r in S.scores["rows"]]
     return table(rows, ["row", "arm", "against", "band", "debiased relative L2", "SE", "n_eff", "energy ratio", "three-state"])
+
+
+def summary(scenes):
+    """The outcome of every target scene and arm in one table, from the score files."""
+    rows = []
+    for S in scenes:
+        if S.scores is None:
+            continue
+        f = S.scores["findings"]
+        find = lambda arm, against, band: next((r for r in S.scores["rows"] if (r["arm"], r["against"], r["band"]) == (arm, against, band)), None)
+        cell = lambda r: "—" if r is None else f"{r['verdict']} ({fmt(r['eps'])} ± {fmt(r['se'])}, energy {fmt(r['energy'], 3)})"
+        L4 = f.get("L4_scene", {})
+        rows.append([html.escape(S.title()), f["L3_control"], L4.get("prod", {}).get("label", "—"), L4.get("orders", {}).get("label", "—"),
+                     cell(find("prod", "phys_Y2+Yh", "n3p")), cell(find("orders", "phys_Y2+Yh", "n3p")),
+                     cell(find("prod" if "prod" in L4 else "orders", "R0", "total")), f["L5_fits_16gb"]["label"]])
+    return ("<h2>Outcome in one table</h2><div class='note'>The Global generator of the production arm collapsed to a zero output in "
+            "the training of all three scenes, so the production tail equals the tail without it. The repeated composition is a "
+            "diagnostic without a generator. The oracle arms have no production tail.</div>"
+            + table(rows, ["scene and arm", "L3 light-traced control", "L4 production", "L4 repeated composition", "state n ≥ 3, production",
+                           "state n ≥ 3, repeated composition", "camera total (production, or repeated composition in the oracle arm)", "L5 memory"]))
 
 
 def cost_table(S):
@@ -553,6 +611,7 @@ def retention_tables(root, sources):
 
 
 def to_pdf(page, pdf):
+    pdf.unlink(missing_ok=True)                 # an old file would look finished before the new one is written
     profile = tempfile.mkdtemp(prefix="edge_pdf_")
     subprocess.Popen([EDGE, "--headless", "--disable-gpu", f"--user-data-dir={profile}", "--no-pdf-header-footer",
                       f"--print-to-pdf={pdf}", page.resolve().as_uri()])
@@ -667,6 +726,7 @@ def main():
            "(stats_b); three-state verdict with tolerance 0.05, SE ≤ 0.015 and n_eff ≥ 20.</li>"
            "<li>State-space rows compare CoFLO's transport states with physical light-traced states read through the same "
            "camera records; camera rows compare with the independent path-traced reference R0.</li></ul>")
+    body.insert(0, summary([S for kind, S, _ in plans if kind == "Target scene"]))
     page = out / "index.html"
     page.write_text("<!doctype html><html><head><meta charset='utf-8'><title>WL140 reviewer package</title>"
                     f"<style>{CSS}</style></head><body><h1>WL140 — canonical CoFLO on mesh scenes: mesh surface carrier and "

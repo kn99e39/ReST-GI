@@ -60,12 +60,8 @@
   "settings_reason": "the rules of protocol_lr3.json unchanged: Phase C optimiser settings; launches per record 4 (development setup check of this scene: source 22 s, target 83 s at 4 launches); steps per record = ceil(patches / chunk) = 363; patch relations built once and shared by the records",
   "probe_steps": -2,
   "probe": "the chain first trains 2 records (726 steps) and one validation with these settings and discards the model: its timings set the number of steps below and are reported; nothing else of it is used",
-  "budget": {
-   "hours": 6.0,
-   "min_steps": 2000,
-   "max_steps": 20000
-  },
-  "budget_rule": "steps = floor(6 h / seconds per step), seconds per step = probe seconds / probe steps + validation seconds / 2000, rounded down to a multiple of 2000 and held inside [2000, 20000]; fixed before the first training step (scene_train.py: budget_steps). 20000 is the Phase C step count"
+  "steps": 20000,
+  "steps_rule": "amendment: no wall-clock budget. 20,000 training steps, the Phase C step count, whatever the seconds per step. The discarded probe still runs and its timings and validation numbers are reported; they no longer set the number of steps"
  },
  "rows": {
   "state": "per arm, through the same camera records, against the physical light-traced states on the same layout: Single-flight b2; third order b3 (explicit, and order 3 of the repeated composition); the higher orders b3 .. b15 of the repeated composition; the n >= 3 band of each tail (production, without the Global tail, repeated composition)",
@@ -82,6 +78,7 @@
   "L6_learned_scope": "share of patches whose operator is a learned family operator, per arm (measurement); no learned claim is made for groups on oracle operators"
  },
  "images": "every reported number comes with its images in the reviewer package (evaluation/140): reference and CoFLO per band, the tails against R0, the states against the light-traced states, one absolute error scale",
+ "amendment_budget": "2026-12-23, append-only, owner decision (\"no budget; no 6 h cap\"), applied before this protocol's training probe and training had started (the chain was in its oracle arm; the oracle arm does not read the training block). The frozen training block held \"budget\": {\"hours\": 6.0, \"min_steps\": 2000, \"max_steps\": 20000} with the rule steps = floor(6 h / seconds per step) inside [2000, 20000] (frozen file sha256 9c5b4999156a5dd6f3c18a71a23e8023202e243644787adfdf749caf116384e6). The wall-clock cap is removed: the training runs 20,000 steps. No other setting changes",
  "consequence": "Results are reported as they come out. A change of any setting after the first run is an append-only amendment with its own rerun",
  "concurrency": "the reference and the oracle arm of this scene may run beside the training of the scene before it (two processes on the device); every record names the other compute processes seen on the device, and timings taken that way are labelled. The training and the family arm of this scene run after the chain before it has ended"
 }
