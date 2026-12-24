@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset='utf-8'><title>WL142B Amendment 3</title>
+<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1180px;margin:24px auto;color:#1a1a1a;font-size:14px;line-height:1.45}table{border-collapse:collapse;margin:10px 0;font-size:12.5px}td,th{border:1px solid #c9c9c9;padding:3px 7px;text-align:right}th{background:#efefef}td:first-child,th:first-child{text-align:left}h2{margin-top:34px;border-bottom:1px solid #bbb;padding-bottom:3px}@page{size:A4 landscape;margin:12mm}@media print{body{max-width:none;margin:0;font-size:11px}table{font-size:8.5px}td,th{padding:2px 4px}tr{break-inside:avoid}}</style></head><body>
+<h1>WL142B, Amendment 3: how often a selectively updated table differs from its full re-trace</h1>
+<p>Read with index.html and section 12 of the worklog. The primary run found one coupling record of 21.1 M that the validity rule kept and that differs from the full re-trace (arm C, record seed 142002, the two edits that move only the cushion): a ray through an edge shared by two triangles of the cube, for which the tracer returns the other triangle once the cushion is elsewhere. This amendment, recorded in section 17 of the worklog before its run, repeats the table comparison of E1 with six more record seeds (142011 to 142016) for both arms: source table and coupling table with kept rays, the four edits, tables only. It is a measurement after the fact and changes no verdict.</p>
+<h2>Counts over all rows (a row = one record seed and one edit)</h2>
+<table><tr><th>Arm</th><th>Table</th><th>Record seeds</th><th>Rows</th><th>Records per table</th><th>Records compared (rows x records)</th><th>Different records</th><th>of them kept by the rule</th><th>of them traced again</th><th>Rows with a difference</th></tr>
+<tr><td>C: grid partition (WL141 candidate)</td><td>source</td><td>6</td><td>24</td><td>33,554,432</td><td>805,306,368</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>C: grid partition (WL141 candidate)</td><td>coupling</td><td>6</td><td>24</td><td>21,102,592</td><td>506,462,208</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>U: UV atlas (WL141A candidate)</td><td>source</td><td>6</td><td>24</td><td>33,554,432</td><td>805,306,368</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>U: UV atlas (WL141A candidate)</td><td>coupling</td><td>6</td><td>24</td><td>19,070,976</td><td>457,703,424</td><td>0</td><td>0</td><td>0</td><td>0</td></tr></table>
+<h2>Every differing record</h2>
+<p>None.</p>
+<p>Patch -1: no receiver address (for example a hit on the back of a triangle). "Same surface and same distance" marks the signature of the record of section 12: the hit did not move; the tracer returned another triangle of the same surface.</p></body></html>

@@ -580,3 +580,30 @@ left this morning I measure that directly:
   first. One GPU process at a time (`run_amend3.sh`, launched once, nothing else of mine running).
 - Output: raw `results/coflo142b/amend3`; `amendment3.html`, `amendment3.pdf`, `amendment3_summary.json` added to
   `evaluation/142B` by `report_amend3.py`, manifest updated.
+
+## 18. Amendment 3 result: exposure (a count; changes no verdict)
+
+Chain `run_amend3.sh`, 10:02:15 to 10:14:09 at e7e89d3a with a clean tree, alone on the GPU as far as this batch is
+concerned: check at a reduced budget (7 s, no difference), arm C (6.4 min), arm U (5.3 min), report. The guard
+stopped nothing; largest commit of one process 17.2 GB, least commit left to the system 26.5 GB. About 64 s per
+record seed (arm C).
+
+| Arm | Table | Record seeds | Rows (seed x edit) | Records per table | Records compared (rows x records) | Different records | of them kept by the rule | Rows with a difference |
+|---|---|---|---|---|---|---|---|---|
+| C (grid) | source | 6 | 24 | 33,554,432 | 805,306,368 | 0 | 0 | 0 |
+| C (grid) | coupling, kept rays | 6 | 24 | 21,102,592 | 506,462,208 | 0 | 0 | 0 |
+| U (atlas) | source | 6 | 24 | 33,554,432 | 805,306,368 | 0 | 0 | 0 |
+| U (atlas) | coupling, kept rays | 6 | 24 | 19,070,976 | 457,703,424 | 0 | 0 | 0 |
+
+With the six new record seeds no selectively updated table differs from its full re-trace, in either arm.
+
+Together with the primary run (record seeds 142001 and 142002, kept-ray coupling table): arm C 32 rows, 2 of them
+with the one record of section 12 (one record seed of eight); arm U 32 rows, none. Source tables: 32 rows per arm,
+none.
+
+Mine, apart from the count: the event of section 12 is rare at this budget (one record seed of eight on one arm)
+and this run does not show it again; it gives no ground to tell the arms apart. It does not change V1, which stays
+NOT SUPPORTED by the frozen criterion.
+
+Package: `amendment3.html`, `amendment3.pdf`, `amendment3_summary.json` added to `evaluation/142B`; manifest updated
+(`report_amend3.py`). Raw `results/coflo142b/amend3`.

@@ -1,0 +1,59 @@
+{
+ "summary": {
+  "C": {
+   "seeds": [
+    142011,
+    142012,
+    142013,
+    142014,
+    142015,
+    142016
+   ],
+   "rows": 24,
+   "source": {
+    "records_per_table": 33554432,
+    "compared": 805306368,
+    "different": 0,
+    "kept_different": 0,
+    "traced_different": 0,
+    "rows_with_a_difference": 0
+   },
+   "coupling": {
+    "records_per_table": 21102592,
+    "compared": 506462208,
+    "different": 0,
+    "kept_different": 0,
+    "traced_different": 0,
+    "rows_with_a_difference": 0
+   }
+  },
+  "U": {
+   "seeds": [
+    142011,
+    142012,
+    142013,
+    142014,
+    142015,
+    142016
+   ],
+   "rows": 24,
+   "source": {
+    "records_per_table": 33554432,
+    "compared": 805306368,
+    "different": 0,
+    "kept_different": 0,
+    "traced_different": 0,
+    "rows_with_a_difference": 0
+   },
+   "coupling": {
+    "records_per_table": 19070976,
+    "compared": 457703424,
+    "different": 0,
+    "kept_different": 0,
+    "traced_different": 0,
+    "rows_with_a_difference": 0
+   }
+  }
+ },
+ "events": []
+}
