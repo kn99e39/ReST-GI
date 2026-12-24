@@ -272,7 +272,8 @@ class CofloBackend:
         # assembled reconstruction. Assembly is linear and idempotent, so the running mean below stays assembled.
         from coflo.transport.readout import assemble_values
         car = self.scene.car
-        assemble_values(new, car, (5, 5, 11, 11), reconstruct=self.scene.reconstruct)
+        # the edge reconstruction is asked for only where it is used: branches without the WL141 readout lack the option
+        assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}))
         if q_rows is not None:
             assemble_values(q_rows, car, (5, 5, 11, 11), patches=q_patches)
             assemble_values(s_rows, car, (5, 5, 11, 11), patches=q_patches)

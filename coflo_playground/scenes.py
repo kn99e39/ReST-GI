@@ -60,9 +60,14 @@ def experiment_modules():
 
 def cushion_modules():
     """The WL141 fixture library and the rooms of WL141A (experiments/coflo141, coflo141a), imported unchanged."""
-    for p in (str(ROOT), str(ROOT / "experiments" / "coflo141"), str(ROOT / "experiments" / "coflo141a")):
-        if p not in sys.path:
-            sys.path.insert(0, p)
+    needed = [ROOT / "experiments" / "coflo141", ROOT / "experiments" / "coflo141a", ROOT / "coflo" / "geometry" / "atlas.py"]
+    missing = [str(p.relative_to(ROOT)) for p in needed if not p.exists()]
+    if missing:
+        raise RuntimeError("the cushion scene needs the WL141 / WL141A mesh carrier (branch Canonical_CoFLO); "
+                           "not in this checkout: " + ", ".join(missing))
+    for p in (ROOT, *needed[:2]):
+        if str(p) not in sys.path:
+            sys.path.insert(0, str(p))
     import mitsuba as mi
     if mi.variant() != "cuda_ad_rgb":
         mi.set_variant("cuda_ad_rgb")
