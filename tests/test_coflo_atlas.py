@@ -513,8 +513,8 @@ class RigidEdits(unittest.TestCase):
 
     def test_grid_identity_does_not_depend_on_the_unwrap(self):
         V, F, N, UV = sheet(8, 1.0, WAVE)
-        a = SurfaceCarrier([SurfaceSpec("s", "mesh", IDENTITY, 0.25, MeshData(V, F, N))], device="cpu")
-        b = SurfaceCarrier([SurfaceSpec("s", "mesh", IDENTITY, 0.25, MeshData(V, F, N, UV))], device="cpu")
+        a = SurfaceCarrier([SurfaceSpec("s", "mesh", IDENTITY, 0.25, MeshData(V, F, N), partition="grid")], device="cpu")
+        b = SurfaceCarrier([SurfaceSpec("s", "mesh", IDENTITY, 0.25, MeshData(V, F, N, UV), partition="grid")], device="cpu")
         self.assertEqual(a.identity, b.identity)
         c = SurfaceCarrier([SurfaceSpec("s", "mesh", IDENTITY, 0.25, MeshData(V, F, N, UV), partition="atlas")], device="cpu")
         d = SurfaceCarrier([SurfaceSpec("s", "mesh", IDENTITY, 0.25, MeshData(V, F, N, 2 * UV), partition="atlas")], device="cpu")

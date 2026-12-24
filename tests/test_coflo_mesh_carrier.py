@@ -105,9 +105,9 @@ class MeshCarrierTests(unittest.TestCase):
         wave = lambda x, y: .15 * np.sin(3 * x) * np.cos(2 * y)
         self.meshes = dict(ball=uv_sphere(.45), wave=sheet(40, 30, 2.0, 1.5, wave), rivet=cube(.02))
         self.specs = [SurfaceSpec("floor", "rect", rigid(0, (0, 0, 0), 2.0), .5),
-                      SurfaceSpec("ball", "mesh", rigid(.3, (1, 1, .8)), .25, self.meshes["ball"]),
-                      SurfaceSpec("wave", "mesh", rigid(-.4, (-1.5, .2, .6), 1.2), .25, self.meshes["wave"], True),
-                      SurfaceSpec("rivet", "mesh", rigid(0, (.3, -.6, .5)), .25, self.meshes["rivet"]),
+                      SurfaceSpec("ball", "mesh", rigid(.3, (1, 1, .8)), .25, self.meshes["ball"], partition="grid"),
+                      SurfaceSpec("wave", "mesh", rigid(-.4, (-1.5, .2, .6), 1.2), .25, self.meshes["wave"], True, partition="grid"),
+                      SurfaceSpec("rivet", "mesh", rigid(0, (.3, -.6, .5)), .25, self.meshes["rivet"], partition="grid"),
                       SurfaceSpec("panel", "rect", rigid(1.1, (-.5, -1, 1), .5), .25, None, True),
                       SurfaceSpec("box", "box", rigid(.2, (1.2, -1.2, .3), .3), .2)]
         self.carrier = SurfaceCarrier(self.specs, device="cpu")

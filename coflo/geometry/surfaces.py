@@ -61,6 +61,9 @@ class SurfaceSpec:
     cut into patches: 'grid' (cells of a grid of the rest frame times the dominant-normal class, coflo.geometry.mesh)
     or 'atlas' (connected charts of the surface, from the asset UV where it is usable, coflo.geometry.atlas; its rules
     are the AtlasOptions in ``atlas``, and ``chart`` and ``sweep`` are not used).
+    Defaults of a mesh: the atlas partition in the object frame. Naming ``chart`` or ``sweep`` (options of the grid
+    partition) without ``partition`` selects the grid partition, with the reference frame unless ``frame`` says
+    otherwise.
     """
 
     shape_id: str
@@ -69,11 +72,20 @@ class SurfaceSpec:
     patch_size: float
     mesh: object = None
     two_sided: bool = False
-    chart: str = "area"
-    frame: str = "reference"
-    sweep: str = "class"
-    partition: str = "grid"
+    chart: str = None
+    frame: str = None
+    sweep: str = None
+    partition: str = None
     atlas: object = None
+
+    def __post_init__(self):
+        # Defaults of a mesh (owner decision of 2026-12-24): the atlas partition in the object frame. ``chart`` and
+        # ``sweep`` are options of the grid partition only, so naming one of them selects the grid partition, whose
+        # own defaults stay what they were (area chart, class sweep, reference frame).
+        partition = self.partition or ("grid" if (self.chart is not None or self.sweep is not None) else "atlas")
+        for name, value in (("partition", partition), ("frame", self.frame or ("object" if partition == "atlas" else "reference")),
+                            ("chart", self.chart or "area"), ("sweep", self.sweep or "class")):
+            object.__setattr__(self, name, value)
 
 
 def _stretch(to_world):

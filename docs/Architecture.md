@@ -34,6 +34,8 @@ The persistent spatial carrier and the functional transport representation must 
 
 This is the required meaning of the current patch-fitting direction, **not adaptive resolution or mesh-topology segmentation**. Mesh-local, UV, texture-space, object-local spatial or other surface parameterizations are admissible if they meet the contract, including a qualified existing carrier. Patches need not follow mesh edges, seams, triangle boundaries or connectivity boundaries. No particular patch count, allocation rule, basis dimension, chart algorithm or coordinate system is prescribed. UV overlap, chart ambiguity, surface/side/medium ownership and numerical correspondence must be handled where relevant; changing from a world grid to another coordinate system is not by itself proof of validity.
 
+Current default: a mesh surface is partitioned by the UV-informed atlas in its object frame (`coflo.geometry.atlas`; `SurfaceSpec.partition = "atlas"`, `frame = "object"`). The grid partition (`coflo.geometry.mesh`) remains selectable; rectangles, boxes and spheres keep their analytic charts.
+
 Distinguish three independent claims:
 - **Representation persistence:** previously stored coefficients still refer to the same physical support and basis after a rigid edit.
 - **Transport-value validity:** incident/outgoing coefficients, including post-Single-Flight state, may change when illumination, visibility, coupling, sender state or the actual response operator changes. Reuse only certified-valid values; update affected contributions using the current physical state. A preserved address is not proof of a preserved radiance value.

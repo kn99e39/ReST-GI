@@ -90,10 +90,18 @@ class Identity(unittest.TestCase):
                 self.assertTrue(torch.equal(getattr(a, name), getattr(b, name)), name)
         self.assertNotEqual(built[0].pose_hash(), built[1].pose_hash())
 
+    def test_a_mesh_defaults_to_the_atlas_in_the_object_frame(self):
+        spec = SurfaceSpec("s", "mesh", I4, 0.4, icosphere(3, 0.5))
+        self.assertEqual((spec.partition, spec.frame), ("atlas", "object"))
+        grid = SurfaceSpec("s", "mesh", I4, 0.4, icosphere(3, 0.5), chart="area")     # an option of the grid selects it
+        self.assertEqual((grid.partition, grid.frame, grid.sweep), ("grid", "reference", "class"))
+        self.assertEqual(sphere(POSES[0]).identity, sphere(POSES[1]).identity)
+
     def test_reference_frame_identity_contains_the_construction_pose(self):
-        a, b = sphere(POSES[0]), sphere(POSES[1])
+        ref = dict(partition="grid", frame="reference")
+        a, b = sphere(POSES[0], **ref), sphere(POSES[1], **ref)
         self.assertNotEqual(a.identity, b.identity)
-        self.assertEqual(a.identity, sphere(POSES[0]).identity)
+        self.assertEqual(a.identity, sphere(POSES[0], **ref).identity)
 
     def test_identity_separates_partition_inputs(self):
         base = sphere(**CANDIDATE)

@@ -20,8 +20,8 @@ def main(argv=None):
                     help="directory with <scene>_operators.pt, <scene>_generator.pt; "
                          "default results/coflo139/phase_c, for glass results/coflo_playground/glass (the sss medium "
                          "kernel is results/coflo139a/atom_v2/atom_kernel.pt, scenes.MEDIUM_KERNEL)")
-    ap.add_argument("--partition", default="grid", choices=["grid", "atlas"],
-                    help="cushion only: how its meshes are cut into patches (grid: WL141 candidate, atlas: WL141A UV atlas)")
+    ap.add_argument("--partition", default="atlas", choices=["grid", "atlas"],
+                    help="cushion only: how its meshes are cut into patches (atlas: WL141A UV atlas, the default; grid: WL141 candidate)")
     ap.add_argument("--patch-view", default="off", choices=PATCH_VIEWS,
                     help="patch view at the start: patch borders over the image, or one colour per patch")
     ap.add_argument("--resolution", type=int, default=256)
