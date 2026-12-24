@@ -87,6 +87,9 @@ external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cu
 external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cushion --partition atlas
 ```
 
+- The scene needs the WL141 / WL141A mesh carrier and harnesses, which are on the
+  branch `Canonical_CoFLO`. A checkout without them says so and stops; the patch
+  view and the other scenes do not depend on them.
 - `--partition` selects how the two meshes are cut into patches: `grid` is the
   WL141 candidate (322 patches in the room), `atlas` the WL141A UV atlas (291).
   Neither is adopted as canonical.
