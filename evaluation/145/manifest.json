@@ -1,0 +1,36 @@
+{
+ "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md",
+ "status": "development, no frozen protocol",
+ "raw": "results/coflo145/links_dev",
+ "scales": {
+  "error_max": 0.01992983536776155,
+  "band_gain": 4.0,
+  "error_display": "sqrt"
+ },
+ "files": {
+  "01_rendered_multibounce_band_reference_vs_traced_records_vs_link_relation.png": "400db84eef45f4a6304ea668fde865c347745f095144babe43c3329697c4964a",
+  "02_total_image_reference_vs_link_relation_band.png": "740c50df67ab57b1ef78779263fb2ba6b97fb3efc737fa9e688816aab758cbde",
+  "03_relation_error_13_poses_link_relation_vs_traced_records.png": "7dcb5eabb12a7eb0f23a631f38a38a23b341beaac5d5e668655ceb4b2a4d1694",
+  "04_update_cost_build_from_nothing_vs_update_after_one_object_moved.png": "96da837d320159caa2a410141a6b8945b6cd58d6e04c64b10bf638c58641afe1",
+  "index.html": "134d78b0884c4136236e94043f86874b16ed64cad1282b34cfff5ec6e042474c",
+  "index.pdf": "50845c27484ea4c388115d0b1750ad8dd193b2ff51c0310fa983280b5d665512",
+  "summary.json": "869d518805fa614c5653342db8b4b0fe5022728aabcfc4a45083f89fec303882"
+ },
+ "sources": {
+  "all13_final_ref8.json": "fb8d6344bfc52d71c970b596416e0ec57b2c2aaf935c3a87984f7942923a2384",
+  "fused_final.json": "3e108713db5ea5aa1645421f8af7919e379d26110faffc6768badc91dc6a361a",
+  "scale_fused_2.json": "7849bfc38cce70ba736793ef3dbeeb5003ebae911e3186e6825120dcf0478062",
+  "scale_fused_4.json": "9dbfe73fb0e892326e8f2c94bc02222fab15a3912d4ffc561ce2b176da8db01c",
+  "scale_fused_8.json": "4ca4a2f15b979e47002974b73180d729142c92145a6352947a5964b15d170383",
+  "scale_fused_16.json": "54383b4e49417303ecc634f86975b51f8bab8ecf9968fe83ab6cca9396222967",
+  "fused_kernel_time.json": "b24910788dcb94740035fd3c30dbb6d7f781be5fc06a709914dd1d44da94237d",
+  "images2/links_rest.npz": "2d250efc3432d6852a61fd4fae4e1b7c14a36e0afba87d1efeeba95e770d906e",
+  "images2/links_test002.npz": "acaa6dff178f6267c92b1277021cbfd57f0d6d0fdc8c3e13e620d1d8dace7770",
+  "images2/links_test005.npz": "75cb7ce005daeab0db42cfb274a34ce752377c87400f59037d8b8d4ba65c4e40",
+  "images2/links_test006.npz": "3908c51c1db86758d141d47905e6a2715ebccacae7f088c1f994a0aa5e1c40ee",
+  "images2/reference_test002.npz": "2f6299eafa032a388653a34f7a0ef7d4f8a6bed9f391cb66a2d945ce54aceefe",
+  "images2/reference_test005.npz": "c3a119d9a7fd9aae942cc2879ae74c7d1d7e36d87bfe3b418e500ddb12b18045",
+  "images2/reference_test006.npz": "67278e6a93b20fe2b79dc1330a2d3e04226df627e908471f5db17fb0e153e90d",
+  "images2/links_images_rest_test002_test005_test006.json": "b9509083e7c45634aa807572b1638ca57951c61c189f48c5f88be7cf00911459"
+ }
+}
