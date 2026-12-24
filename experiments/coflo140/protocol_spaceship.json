@@ -42,6 +42,11 @@
   "seed": 1401000,
   "what": "independent path-traced R0 by transport order (experiments/coflo140/reference.py: Mitsuba path integrator, bands from depth differences, nothing of CoFLO)"
  },
+ "reference_split": {
+  "spp_per_half": 1024,
+  "seed": 1407000,
+  "what": "labelled diagnostic added by amendment_split (experiments/coflo140/reference_split.py): a path tracer beside R0 that returns every band twice, from all paths and from the paths with no scattering event on a shape outside the carrier (the glass canopy), with the samples and depth of R0 and its own seed. After the score of each arm, experiments/coflo140/score_split.py repeats the camera rows against the part without the canopy. No row, verdict or finding label of the frozen protocol is changed by it and no finding label follows from it"
+ },
  "arms": {
   "oracle": "labelled oracle control: every material group's operator is compiled from the scene's own BSDF. No Global generator; the tail is the explicit repeated composition S C ... from the Single-flight state (orders 3 to 15, 8 launches per order)",
   "family": "production arm: learned family compilers (WL139 Phase C) for the groups inside a family's declared domain (in the development layout: the backdrop and one black part, diffuse), the scene's BSDF as a labelled oracle operator for every other group (rough plastic, conductors with Fresnel: no learned claim for those materials); Single-flight + explicit b3 + the Global generator trained by this protocol. The explicit repeated composition is run beside it as a diagnostic"
@@ -65,12 +70,8 @@
   "settings_reason": "the rules of protocol_lr3.json unchanged: Phase C optimiser settings; launches per record 4; steps per record = ceil(patches / chunk) (341 for 16,328 patches); patch relations built once and shared by the records",
   "probe_steps": -2,
   "probe": "the chain first trains 2 records and one validation with these settings and discards the model: its timings set the number of steps below and are reported; nothing else of it is used",
-  "budget": {
-   "hours": 6.0,
-   "min_steps": 2000,
-   "max_steps": 20000
-  },
-  "budget_rule": "steps = floor(6 h / seconds per step), seconds per step = probe seconds / probe steps + validation seconds / 2000, rounded down to a multiple of 2000 and held inside [2000, 20000]; fixed before the first training step (scene_train.py: budget_steps). 20000 is the Phase C step count"
+  "steps": 20000,
+  "steps_rule": "amendment: no wall-clock budget. 20,000 training steps, the Phase C step count, whatever the seconds per step. The discarded probe still runs and its timings and validation numbers are reported; they no longer set the number of steps"
  },
  "rows": {
   "state": "per arm, through the same camera records, against the physical light-traced states on the same layout: Single-flight b2; third order b3 (explicit, and order 3 of the repeated composition); the higher orders b3 .. b15 of the repeated composition; the n >= 3 band of each tail (production, without the Global tail, repeated composition)",
@@ -89,6 +90,8 @@
   "L7_not_represented": "measurement, from the carrier check: share of the arriving light flux of orders 1 to 4 and of the camera's first hits that lands on the transmissive canopy, on emitters and on nothing; reported beside every row against R0. No verdict is changed by it"
  },
  "images": "every reported number comes with its images in the reviewer package (evaluation/140): reference and CoFLO per band, the tails against R0, the states against the light-traced states, one absolute error scale",
+ "amendment_split": "2026-12-23, append-only, before any step of this protocol's chain had run (decided in development, worklog 5.6). (1) The reference_split block: a second path-traced reference and diagnostic score rows that separate R0's light by whether it scatters on the canopy, which this protocol declares not represented (development: 59 % of R0's n >= 3 light on the scored pixels at depth 6). The frozen rows, verdicts and finding labels are untouched. (2) The chain is the later chain script (run_scene.sh with the reference_split steps) on a new snapshot: canonical package and tests byte-identical to the first snapshot, every step alone on the device (NEED_MIB = CAP_MIB = 24000). (3) Launch count: unchanged, 32 launches per state and control. Development (8 launches) puts the Single-flight row's standard error at about 0.028 at 32 launches, above se_max 0.015; the rows read in development lie far outside the tolerance and are decided at that precision. A frozen row that comes out PRECISION_LIMITED is reported as such; a rerun of its arm at a higher launch count would be a further amendment with its own rerun (the owner has removed the time budget as a constraint)",
+ "amendment_budget": "2026-12-23, append-only, owner decision (\"no budget; no 6 h cap\"), applied before any step of this protocol's chain had run (the chain was waiting at its start gate). The frozen training block held \"budget\": {\"hours\": 6.0, \"min_steps\": 2000, \"max_steps\": 20000} with the rule steps = floor(6 h / seconds per step) inside [2000, 20000] (frozen file sha256 35ee494964eb5fe098c0d4a9876e99a06abc4e0548624e8950610fcce9a6de95). The wall-clock cap is removed: the training runs 20,000 steps. No other setting changes",
  "consequence": "Results are reported as they come out. A change of any setting after the first run is an append-only amendment with its own rerun",
  "concurrency": "this chain starts after the chain of the scene before it has ended; when another compute process is seen on the device the record names it and the timings taken that way are labelled"
 }

@@ -1513,3 +1513,652 @@ confound of 5.12.1). Validation at step 20,000: loss 1.3121558, total flux ratio
 relative L2 1.0. Selected generator: step 8,000, validation loss 1.312155767 (the lowest of ten values that agree
 to eight digits). `family_state0` RUN 20:32:15 with that generator; BMW27's `oracle_state0` waits in its
 reservation.
+
+### 5.13 LR3, family arm: rows of the frozen protocol (chain `scene_lr3`; LabServer69)
+
+Steps: `family_state0` 20:32:15 to 22:06:31, `family_state1` 22:06:31 to 23:40:00, `family_score` 23:40:00 to
+23:40:02; chain `DONE` 2026-12-23T23:40:02. Every step alone on the device (`gpu_other_processes_max` 0 in both
+half records) and no development job on the server's CPU beside them (the diagnostics of 5.12.1 ended 20:25:15).
+Raw: `results/coflo140/scenes/lr3/lr3_family_h{0,1}.{json,npz}`, `lr3_family_scores.json` (sha256
+`ae9743ad8bed2b79...`; local copies of the json files). Generator of both halves: the checkpoint selected by the
+protocol's rule (step 8,000, parameters `eb7618676359b56a...`), whose output is zero (5.12).
+
+Operators of this arm (finding L6): 3,766 of 6,734 patches (55.9 %) on learned family operators. The six groups
+inside the diffuse family's domain (Twigs, Fruits, Picture, Cushions, Walls, Rug) use the WL139 Phase C family
+compiler; the five other groups (Vase, WhitePaint, Sofa, Floor: rough plastic; Legs: conductor with Fresnel) use
+the scene's BSDF as a labelled oracle operator. No learned claim is made for those five groups.
+
+| row | against | band | debiased relative L2 | SE | n_eff | energy | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| state, Single-flight | light-traced second event | b2 | 0.0101 | 0.0002 | 2,119 | 0.992 | ADEQUATE |
+| state, explicit b3 (production) | light-traced b3 | b3 | 0.0156 | 0.0002 | 2,373 | 0.986 | ADEQUATE |
+| state, order 3 (repeated composition) | light-traced b3 | b3 | 0.0157 | 0.0002 | 2,373 | 0.986 | ADEQUATE |
+| state, explicit orders | light-traced b3..b15 | b3..b(D-1) | 0.0348 | 0.0003 | 2,551 | 0.971 | ADEQUATE |
+| state, all orders (repeated composition) | light-traced Y2 + Yh | n >= 3 | 0.0285 | 0.0003 | 2,542 | 0.976 | ADEQUATE |
+| state, without the Global tail | light-traced Y2 + Yh | n >= 3 | 0.5803 | 0.0013 | 2,542 | 0.421 | INADEQUATE |
+| state, production tail | light-traced Y2 + Yh | n >= 3 | 0.5803 | 0.0013 | 2,542 | 0.421 | INADEQUATE |
+| camera, L1 | R0 | n1 | 0.0036 | 0.0019 | 1,441 | 1.000 | ADEQUATE |
+| camera, L2 | R0 | n2 | 0.0061 | 0.0052 | 1,763 | 1.001 | ADEQUATE |
+| control, light-traced states through the camera | R0 | n >= 3 | 0.0191 | 0.0008 | 2,553 | 0.991 | ADEQUATE |
+| camera, repeated composition | R0 | n >= 3 | 0.0396 | 0.0006 | 2,553 | 0.967 | ADEQUATE |
+| camera, repeated composition | R0 | total | 0.0248 | 0.0005 | 2,249 | 0.979 | ADEQUATE |
+| camera, without the Global tail | R0 | n >= 3 | 0.5846 | 0.0014 | 2,553 | 0.417 | INADEQUATE |
+| camera, without the Global tail | R0 | total | 0.3658 | 0.0019 | 2,249 | 0.627 | INADEQUATE |
+| camera, production tail | R0 | n >= 3 | 0.5846 | 0.0014 | 2,553 | 0.417 | INADEQUATE |
+| camera, production tail | R0 | total | 0.3658 | 0.0019 | 2,249 | 0.627 | INADEQUATE |
+
+The production rows and the rows without the Global tail are equal to every printed digit of the score file. The
+stored Global state reads at most 8.3e-15 through the camera records (Single-flight 0.214, explicit b3 0.148).
+
+Frozen findings of this arm: L3 control ADEQUATE. L4 scene label, production tail: `NOT_REPRESENTED` (failing:
+state n >= 3, camera n >= 3, camera total). L4 for the repeated composition of this arm (diagnostic):
+`REPRESENTED`, no failing row. L5 `ABOVE_16GB`: largest process figure of the production stages 16.85 GiB (state
+build of half 1; half 0 16.63 GiB). L6: 55.9 % of patches on learned family operators.
+
+Declared cost of this arm at 6,734 patches, 640 x 360, 32 launches, host-resident states (half 0 / half 1):
+
+| stage | seconds | torch peak GB | process on the device GiB |
+| --- | --- | --- | --- |
+| generator geometry | 107.4 / 107.5 | 2.88 / 2.89 | 4.63 / 4.66 |
+| state build (source 43.3, coupling 97.9, responses 12.0, generator 2.0, explicit b3 170.6, Global tail state 590.8) | 922.3 / 922.5 | 10.26 | 16.63 / 16.85 |
+| frame (camera trace 1.6, read 36.9 / 37.1; three states) | 38.4 / 38.7 | 4.06 | 7.09 / 7.86 |
+| state store round trip (18.14 GB on disk, save 10.6 s, load 4.3 s; reading difference 8e-17) | 52.9 | 4.06 | 6.78 |
+| control side: 13 explicit orders | 3,946 / 3,949 | 11.53 / 11.59 | 17.62 / 17.61 |
+| control side: light-traced probes | 569 / 573 | 10.72 / 10.70 | 17.34 / 17.38 |
+| training (5.12; 20,000 steps, seconds confounded by 5.12.1) | 15,396.6 | — | 12.12 (probe) |
+
+SceneState 18.14 GB (three states of 6.05 GB: Single-flight, explicit b3, Global), operators 1.29 GB (11), spatial
+weights 0.08 GB; host peak 31.2 GB.
+
+Own reading, apart from the frozen labels:
+
+- The `NOT_REPRESENTED` label of the production tail is the training collapse of 5.12 carried through the frozen
+  chain: the Global state is a zero field, so the production tail is Single-flight plus explicit b3 only and holds
+  0.42 of the n >= 3 energy (0.63 of the total image). The row does not separate what a trained generator would
+  represent on this scene from the training failure; no trained generator exists for LR3 in this batch.
+- With the same operators, the repeated composition S C ... is `REPRESENTED`. Against the oracle arm (5.9) the
+  rows move by 0.003 to 0.006 (Single-flight 0.0075 to 0.0101, b3 0.0121 to 0.0157, explicit orders 0.0287 to
+  0.0348, camera n >= 3 0.0346 to 0.0396, total 0.0217 to 0.0248), all inside the 0.05 tolerance. That difference
+  is the learned diffuse family operator on 55.9 % of the patches in place of the scene's BSDF; the other 44.1 %
+  are the same oracle operators in both arms.
+- L5: as in 5.9, the figure is what the process held on the 24 GiB card, allocator caches included (torch peak of
+  the same stage 10.26 GB). Completion on a 16 GiB card was not measured.
+- The state build of this arm takes 922 s against 154 s in the oracle arm; 591 s of it is the Global tail state
+  and 171 s the explicit b3 state. The Global stage's time was spent on a generator whose output is zero.
+
+### 5.14 Amendments of 2026-12-23 (LabServer69 clock 23:53 to 23:57): no wall-clock training budget (owner decision); Spaceship chain replaced before its first step
+
+**Owner decision** (2026-12-23, in reply to the end-time estimate that named the 6 h training budget): the batch is
+to be run as if there were no time budget; a cap like the 6 h one is not to be set.
+
+**What the frozen protocols held.** `training.budget = {hours 6.0, min_steps 2000, max_steps 20000}`, rule: steps =
+floor(6 h / seconds per step) from the discarded probe's timings, in whole validation intervals, inside
+[2,000, 20,000]. 20,000 is the Phase C step count.
+
+**Amendment `amendment_budget`** (text in each protocol file): the budget block and its rule are replaced by
+`"steps": 20000`. The discarded probe still runs and is reported; it no longer sets the step count. No other
+setting of the training changes. The edit of each file was checked mechanically: apart from the removed block, the
+new `steps` / `steps_rule` entries and the amendment note, the parsed protocol is identical to the frozen one.
+
+| protocol | state of its chain at the amendment | frozen sha256 | amended sha256 | rerun |
+| --- | --- | --- | --- | --- |
+| `protocol_lr3.json` | training finished (5.12) | `bc387ecf982e0981...` | not amended (file unchanged) | none: the frozen rule gave 20,000 steps on LR3 (the cap did not bind: 15,396.6 s), the same number as the amended rule |
+| `protocol_bmw27.json` | `oracle_state0` running; training probe and training not started | `9c5b4999156a5dd6...` | `a231c6ae420366f8...` | none: applied before the first run of the amended setting |
+| `protocol_spaceship.json` | chain waiting at its start gate, no step run | `35ee494964eb5fe0...` | `4dcd7cc6a7cccb4b...` (with `amendment_split`, below) | none |
+
+BMW27: the amended file replaced `snap_bmw27/experiments/coflo140/protocol_bmw27.json` in place at 23:53 (the
+running chain reads the protocol at the start of each step; the oracle arm does not read the training block). The
+frozen file is kept as `scene_bmw27/protocol_bmw27.frozen_9c5b4999.json`; `scene_bmw27/run.status` carries two
+`AMENDMENT budget` lines (the first file, `7d5bfb83...`, had a wrong date in its note and was replaced five seconds
+later by the file in force, `a231c6ae...`; nothing read the first one). `scene_bmw27/snapshot.sha256` still lists
+the frozen protocol's hash; every other file of the snapshot is unchanged.
+
+**Amendment `amendment_split` of the Spaceship protocol** (announced in 5.6; recorded before the chain's first
+step):
+
+1. `reference_split = {spp_per_half 1024, seed 1407000}`: the split reference of 5.6 (`reference_split.py`, samples
+   and depth of R0, its own seed) and, after the score of each arm, the diagnostic camera rows against the part of
+   R0 without the canopy (`score_split.py`). A labelled diagnostic: no row, verdict or finding label of the frozen
+   protocol changes, and no finding label follows from it.
+2. Chain: the old chain (pid 3094422) was stopped at its start gate before any step. First snapshot kept as
+   `snap_spaceship_v1_unused` (`scene_spaceship/snapshot_v1.sha256`, `chain_v1.sh`). New snapshot `snap_spaceship`
+   (hash list `a5355a266cc43c85...`): `coflo` and `tests` byte-identical to the first snapshot (`8ae10e841a2f9ffe`);
+   four harness files differ: the amended protocol, `run_scene.sh` (the version with the split steps),
+   `reference_split.py` and `score_split.py` (new). Relaunched 23:56:58 with the same start gate (BMW27 chain
+   `DONE`), `NEED_MIB = CAP_MIB = 24000`: every step alone on the device. `REQUEUE` and `QUEUED` lines in
+   `scene_spaceship/run.status`.
+3. Launch count: unchanged (32 per state and control, 8 per order of the repeated composition). Reason recorded in
+   the file: development (5.6, 8 launches) puts the Single-flight row's standard error at about 0.028 at 32
+   launches, above `se_max` 0.015, and the rows read in development lie far outside the tolerance, so they are
+   decided at that precision. A frozen row that comes out `PRECISION_LIMITED` is reported as such; a rerun of its
+   arm at a higher launch count would be a further amendment with its own rerun. The time budget no longer argues
+   against such a rerun.
+
+Not verified before the queue: the chain script with the split steps has not run end to end as a chain (syntax
+checked; the two scripts ran in development at 64 samples and depths 3 to 6, not at 1,024 samples and depth 16).
+
+What the removal of the cap changes in practice is not known until each scene's probe has run: with 20,000 steps
+the training's duration is 20,000 times the measured seconds per step (LR3: 0.66 s per step undisturbed).
+
+Unchanged by these amendments, and still open: the BMW27 and Spaceship protocols carry the optimiser settings, the
+Eq. 20 normaliser and the generator with which LR3's training collapsed to a zero output (5.12, 5.12.1).
+
+### 5.15 BMW27, oracle arm: rows of the frozen protocol (chain `scene_bmw27`; LabServer69)
+
+Steps: `oracle_state0` 2026-12-23 23:40:17 to 2026-12-24 01:36:27, `oracle_state1` 01:36:27 to 03:30:59,
+`oracle_score` 03:30:59 to 03:31:01; `train_probe` RUN 03:31:01. Every step alone on the device
+(`gpu_other_processes_max` 0 in both half records), no development job on the server beside them. Raw:
+`results/coflo140/scenes/bmw27/bmw27_oracle_h{0,1}.{json,npz}`, `bmw27_oracle_scores.json` (sha256
+`6c53a7bc7c003a7c...`; local copies of the json files). Oracle arm: all 19 material groups on the scene's own BSDF
+(L6: 0 of 17,400 patches on learned family operators); no row here is a learned result. Scored pixels: 165,027 of
+230,400.
+
+| row | against | band | debiased relative L2 | SE | n_eff | energy | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| state, Single-flight | light-traced second event | b2 | 0.1814 | 0.0328 | 10 | 1.005 | NOT_EVALUABLE |
+| state, order 3 | light-traced b3 | b3 | 0.3960 | 0.0692 | 6 | 1.018 | NOT_EVALUABLE |
+| state, explicit orders | light-traced b3..b15 | b3..b(D-1) | 0.3043 | 0.0392 | 10 | 1.015 | NOT_EVALUABLE |
+| state, all orders | light-traced Y2 + Yh | n >= 3 | 0.2040 | 0.0234 | 14 | 1.008 | NOT_EVALUABLE |
+| camera, L1 | R0 | n1 | 0.0000 | 0.0136 | 223 | 1.014 | ADEQUATE |
+| camera, L2 | R0 | n2 | 0.0000 | 0.0559 | 12 | 0.978 | NOT_EVALUABLE |
+| control, light-traced states through the camera | R0 | n >= 3 | 0.3112 | 0.0430 | 13 | 0.852 | NOT_EVALUABLE |
+| camera, CoFLO oracle orders | R0 | n >= 3 | 0.3767 | 0.0663 | 13 | 0.858 | NOT_EVALUABLE |
+| camera, CoFLO oracle orders | R0 | total | 0.0000 | 0.0133 | 238 | 1.010 | ADEQUATE |
+
+Seven of the nine rows are `NOT_EVALUABLE` by the support gate of the frozen statistic (n_eff below 20 with the
+block-bootstrap SE): on this scene the weight of every band but n1 and the total sits on 6 to 14 of the 8 x 8
+blocks. The values of those rows are printed as they came out; the statistic does not license a verdict on them.
+
+Frozen findings of this arm: L3 control `NOT_EVALUABLE`. L4 scene label (orders): `NOT_REPRESENTED` by the rule's
+"otherwise" branch, failing rows: state n >= 3 and camera n >= 3, both `NOT_EVALUABLE` (camera total ADEQUATE).
+L5 `FITS_16GB`: largest process figure of the production stages 13.04 GiB (state build of half 1; half 0 12.99
+GiB). L6: 0 %.
+
+Declared cost of this arm at 17,400 patches, 640 x 360, 32 launches, host-resident states (half 0 / half 1):
+
+| stage | seconds | torch peak GB | process on the device GiB |
+| --- | --- | --- | --- |
+| layout (decided once, cached by half 0) | 119.1 / 1.2 | 2.14 | 3.11 |
+| operators (19) | 35.0 / 35.0 | 1.03 | 1.71 / 1.68 |
+| state build (source 94.5, coupling 222.5, responses 36.0) | 368.0 / 373.4 | 12.46 / 12.25 | 12.99 / 13.04 |
+| frame (camera trace 9.3, read 6.7 / 6.9) | 16.1 / 16.3 | 4.96 | 6.37 / 6.14 |
+| state store round trip (17.72 GB on disk, save 10.1 s, load 5.0 s; stored state reads back equal) | 23.3 | 4.97 | 6.05 |
+| control side: 13 explicit orders at 8 launches per order | 5,843 / 5,855 | 12.69 / 12.19 | 15.07 / 14.88 |
+| control side: light-traced probes | 558 / 582 | 7.82 / 7.80 | 10.27 / 10.24 |
+
+State 17.72 GB (one state: Single-flight), operators 3.36 GB (19), spatial weights 0.12 GB; host peak 55.6 GB.
+A composed order took 7.5 minutes at 8 launches.
+
+Own reading, apart from the frozen labels:
+
+- The `NOT_REPRESENTED` label of L4 here is the label the frozen rule assigns when a row is not evaluable; it does
+  not say that the rows failed the tolerance. What the arm shows is that the frozen statistic cannot score the
+  n2 and n >= 3 bands of this scene at this pixel support: n_eff is 12 even for the camera's own L2 against R0, a
+  row with image-sum ratio 0.978 and both sides path- or camera-traced.
+- n_eff is the participation number of the blocks' reference weights. Whether the concentration is the scene's
+  light (a few bright blocks) or residual noise of the references (R0 at 1,024 samples per half; the light-traced
+  states at 32 launches) is not separated by this run. A higher launch count acts on the second only.
+- Read without a verdict: the state rows have image-sum ratios 1.005 to 1.018 against the light-traced states;
+  against R0 the n >= 3 band of the control holds 0.852 of the light and the CoFLO oracle orders 0.858; the total
+  image 1.010.
+- L5: the state build of this scene stays below 16 GiB on the process figure (13.04 GiB) although it has 2.6
+  times LR3's patches; LR3's build read 16.13 to 16.85 GiB (5.9, 5.13). Not explained here.
+
+### 5.16 BMW27, family arm: the discarded training probe (chain `scene_bmw27`, step `train_probe` 03:31:01 to 04:00:00), read before the training's first validation
+
+Read from `scene_bmw27/logs/train_probe.attempt1.log` at 04:01, after the chain had gone on to `train` (RUN
+04:00:00; the chain does not wait between the two steps and the protocol has no rule that acts on the probe).
+
+| quantity | BMW27 probe | LR3 (5.12) | WL139 Phase C |
+| --- | --- | --- | --- |
+| target total of the validation record (R / G / B) | 1.318 / 0.528 / 0.548 | 201.0 / 116.0 / 81.4 | — |
+| step 0: loss / gradient norm | 2,079.2 / 1,088.6 | 518.6 / 1,040.9 | 1.02 to 1.17 / 0.72 to 0.76 |
+| loss, steps 100 to 725 | 690 to 1,816 | 3.3 at step 100 | — |
+| gradient norm, steps 100 to 725 | 0.019 to 0.155 | 0.0077 to 0.20 (steps 100 to 900) | — |
+| validation after the probe: loss | 638.5 | 1.312 (the loss of a zero prediction) | — |
+| validation: total flux ratio (R / G / B) | 0.0056 / 0.0084 / 0.0064 | 2.8e-4 / 1.4e-4 / 5.4e-4 | — |
+| validation: relative L2 | 0.99999 | 0.99991 | — |
+
+Probe cost: 726 steps (2 records) in 352.5 s (a record's load 84 s, then 0.25 s per step), validation at 16
+launches 713.3 s, scale initialisation 523.7 s, setup 147.4 s; torch peak 12.02 GB, process on the device 17.80
+GiB, host peak 54.0 GB.
+
+Step count: by the frozen budget rule the probe gives 0.486 + 713.3 / 2,000 = 0.842 s per step, 6 h hold 25,650
+steps, and the rule's upper bound makes it 20,000. The amendment of 5.14 therefore leaves BMW27's step count as the
+frozen rule would have set it; the cap did not bind on this scene either. Expected duration of the step: about
+4.7 h (20,000 steps and ten validations).
+
+Own reading: the start has the signature of LR3's (a step-0 loss three orders of magnitude above Phase C's, the
+total flux gone within the warm-up), with one difference that this probe does not explain: the loss stays near
+1,000 while the prediction carries 0.6 % of the target's flux, where LR3's fell to the zero-prediction level. No
+diagnostic is run beside the training step (5.12.1); the training's own validations at 2,000-step intervals are the
+next values.
+
+### 5.17 Attribution of the training collapse (development analysis, 2026-12-24; no result of the batch)
+
+Owner request (2026-12-24): analyse the cause of the collapse. Done as a multi-agent analysis on existing material
+only: six independent lenses (loss normaliser; generator output and its dead state; optimisation dynamics; targets
+and the scene's light; differences from WL139 Phase C; information and representability), each followed by a
+verifier instructed to refute it (12 agents, read-only, CPU only, no server access, no scene tracing). Inputs: the
+code of this checkout, the LR3 training log and per-step history, the start decompositions of 5.12.1, the
+development room's trainings, the BMW27 probe log, the Phase C logs and checkpoints
+(`results/coflo140/dev/collapse/data/`). Full output with every verdict:
+`results/coflo140/dev/collapse/out/workflow_result.json`; the agents' scripts and logs under
+`results/coflo140/dev/collapse/work/`. "Toy" and "surrogate" below mean CPU runs with the real `GlobalGenerator`
+class and the real `train()` loop on synthetic geometry and targets shaped like `start.npz`; they are not runs on a
+scene. Every statement below passed its verifier unless marked otherwise.
+
+**What is ruled out.** The layout loss is not a coding error: on a uniform layout the layout loss, its gradient,
+the normaliser and `evaluate()` equal the dense Phase C path to 1e-7, and on mixed lattice classes prediction and
+target rows are aligned (confirmed twice, independently). Target noise at 4 launches is not the cause (largest
+per-patch noise term 91 on LR3, 96 in the room that recovered; a noise-free surrogate reproduces the start and a
+terminal decay). The parameter observations of 5.12.1 (log_scale moved 0.007, head biases within 0.007, weights
+changed 20 to 50 %) do not characterise the collapse: the healthy Phase C trainings show the same footprint.
+
+**The chain of causes, as established.**
+
+1. *The start.* The untrained generator gives every receiver patch the same incident flux times its material
+   response (LR3 walls: coefficient of variation 0.05 %, no dependence on area, dark side / lit side 0.9998), and
+   `initialise_scale` sets one scalar for all patches and channels. On LR3 2,652 of 6,734 patches (39.4 %, 43.7 %
+   of the carrier area, mostly full-size patches) have an exactly zero target; 2,272 of them are one whole side of
+   the two open two-sided room-shell meshes (Walls, Floor), whose area-identical twins on the other side are lit.
+   Under Eq. 20 with the 5 % floor and equal patch weights such a patch costs 400 x kappa x pi^2 (kappa 1.39):
+   they carry 86.5 % of the start loss of 449.7. The development room has 6.1 % such patches (72 % of its start
+   loss), Phase C's analytic one-sided carriers at most 0.5 %.
+2. *What the loss asks for first.* As a function of a common factor c on the untrained output the LR3 loss is
+   448.7 c^2 - 1.967 c + 2.931: minimum at c* = 0.0022, only 0.0022 (0.07 %) below the loss of a zero prediction.
+   The room's c* is 0.025 with a well 20 times deeper. At initialisation the parameter gradients of dark and lit
+   receivers point the same way (cosine 0.99997), so the first steps can only shrink everything.
+3. *Phase 1, steps 0 to 76.* The gradient norm equals 2.00 x the loss (the common-scale signature), 73 of the first
+   76 gradients are clipped, and Adam moves every parameter by about the learning rate per step. log_scale and the
+   biases cannot carry a 450-fold reduction (their displacement is bounded by the summed learning rate, 0.0057);
+   the weights carry it, with growing unnormalised tokens. The timing is set by the schedule, not the scene: the
+   common factor is 0.97 / 0.81 / 0.03 at steps 25 / 50 / 75 in the LR3 log and 0.98 / 0.83-0.84 / 0.03-0.05 in
+   three independent synthetic designs. The loss reaches the zero-prediction level at step 76.
+4. *The plateau, steps 100 to 930.* The logged chunk losses equal the zero-prediction loss of the same chunks
+   within 2 %. The model is not dead (gradient norms 0.002 to 29) but frozen: its gradients are 0.1 to 2 % of
+   Adam's second-moment memory left by the clipped phase (room: 20 to 90 %), and Eq. 20 offers 0.07 % of the loss
+   for the right total flux. The history shows recurring ramp / spike / crash cycles of the gradient norm from
+   about step 223, growing with the learning rate (largest per 100 steps: 0.03, 0.6, 0.5, 1.8, 1.25, 1.05, 20.8,
+   17.1, 28.9); spikes at steps 781, 814 and 926 were survived.
+5. *The death, steps 931 to 939.* At step 931 (learning rate 9.99e-4) one chunk logged loss 325.45 and gradient
+   norm 2.02e5 (gradient / loss 620, against 2.0 at step 0 and 6 to 9 at the earlier spikes: by then the loss was
+   hundreds of times more sensitive to the weights than to the output scale). The gradient norm was 4e-3 at step
+   932 and below 1e-8 from step 939; the validation flux ratio is 4.9e-15 / 1.2e-25 / 1.7e-37 from then on.
+6. *Why it does not return.* The output is, per colour channel, a product of four softplus factors times
+   exp(log_scale), all in softplus's exponential regime, so every gradient is proportional to the output: on the
+   real class gradient norm / output is constant from 1e-4 to 1e-30. With Adam's second-moment memory that makes
+   a near-zero output absorbing within the step budget (the verifier corrected the analyst here: Adam's epsilon is
+   not the necessary ingredient).
+
+**How far the toys reproduce it.** Half-dark targets with a 50-step warm-up end in the dead state with LR3's
+signatures in 3 of 3 runs (flux ratio 5.4e-15, gradient norm 3e-12 to 7e-12); the same runs stay healthy when the
+dark receivers are masked, absent or left out of the loss, and a start over-scaled 30 times without dark patches
+(start loss 6,060) recovers: a large start loss alone does not kill, the loss has to be flat toward zero output.
+At the frozen warm-up of 500 the death is not certain: 1 of 9 synthetic plateau runs of one design died (step
+2,149, the same spike-then-vanish sequence), another verifier's toy died spontaneously at step 1,573 after
+near-deaths at 821, 1,104 and 1,445, a third design recovered by step 250 in every arm. Plateau exit in a toy
+depends on the learning rate (monotone exit at 1e-4, 450 steps of failed exits at 1e-3). Rescaling the final tokens
+to a fixed norm removed the death at warm-up 50 in 2 of 2 toy runs.
+
+**Arithmetic on the LR3 start record under other normalisers** (a measurement of how much of the start is the
+floor and the weighting; not a proposal): floor 1.0 x mean instead of 0.05 gives start loss 1.66 and c* 0.12; a
+mean-patch-only normaliser c* 0.84; flux-weighted patches c* 0.55; an oracle gate on the zero-target patches alone
+still leaves start loss 167 and c* 0.0098; giving each patch its own total flux starts at 2.38.
+
+**BMW27.** The logged step-0 numbers bound the zero-prediction loss of that chunk from below at 1,535 (the bound
+uses dL/dlog_scale = 2(A - B) and B >= 0), so the loss near 1,000 at 0.6 % of the flux is the zero-prediction level
+of BMW27's records under Eq. 20, not a prediction error; the over-prediction part of the start (about 540) equals
+LR3's. The probe therefore showed the same plateau state as LR3 after its first 100 steps and could not tell a
+plateau from an extinction. Read from the running training at 06:07 (step 10,500): every validation from step 2,000
+has flux ratio 7.1e-18 / 2.3e-23 / 1.3e-19, relative L2 1.0, loss 638.538; gradient norm 1.7e-14. The BMW27
+generator died before step 2,000.
+
+**Code findings that are real but are not the cause** (each checked by a verifier against the configuration of
+`scene_train.py`):
+
+- `coflo/training/global_training.py:85` stores the target as float16 while the normaliser (`:80-87`) and the
+  logged total come from float32 totals; `initialise_scale` and `evaluate`'s flux ratio use the float16 sums.
+  Cost on LR3 0.11 / 0.28 / 0.50 % of the flux. On BMW27 the mean node value is 0.003 to 0.007 float16 steps on
+  the 5,574 patches with 193,600 nodes (derived from the logged totals): the stored target there would be mostly
+  zeros with isolated quanta. Its size on BMW27, and whether it is what makes BMW27's zero-prediction loss of
+  order 1,000, is not measured.
+- `experiments/coflo140/scene_train.py:164`: the selected generator is the strict minimum of the validation loss,
+  with no check against the zero-prediction loss or the flux ratio (LR3: ten values of a zero generator).
+- `global_training.py:389`: with `one_pass` each step draws 48 patches independently, so a record's steps cover
+  about 63.5 % of the patches, not every patch once as the protocol's `settings_reason` says.
+- The validation record (seed 1,406,000 + 2,000) has the seed of training visit 1 (1,405,000 + 3,000).
+- Source and target launches of a record share emitted packets in 3 of 4 launches (seed + 3 and seed + 4 with a
+  per-launch increment): correlated source and target noise; also in the dense path Phase C used.
+- The probe trains under its own schedule (warm-up and cosine over the probe's steps), so its validation does not
+  describe the training at the same step.
+
+**Not established.** What produced the over-prediction of step 931 in the real run (a jump of the whole output as
+the rebound of the clipped step 926, or a few patches; the step-926 chunk contains the third-smallest patch of the
+scene, and sliver patches are over-represented in the plateau spikes, 37 % of the top 30 against 11 %). The real
+LR3 weights on the plateau (no checkpoint before step 2,000). The size of BMW27's zero-prediction loss by cause.
+Whether LR3's dark sides are back faces in the scene's geometry (read from the carrier's ordering only). The
+share of the death that is chance at the frozen settings (toys: 2 deaths in about 16 runs of three designs).
+
+Own reading: the collapse is not one defect but a chain in which each link is individually a design property:
+(i) receivers that cannot be lit are part of the carrier on mesh scenes and are scored with a floor-normalised
+relative loss at equal weight, (ii) the generator's start gives them the same flux as lit receivers, (iii) the loss
+is then flat toward a zero output and the optimiser goes there within the warm-up, (iv) the multiplicative output
+with unnormalised tokens makes the low-output state hundreds of times more sensitive and a zero output absorbing,
+(v) at the full learning rate the plateau is unstable. Links (i) to (iii) are measured on the real LR3 record and
+history; (iv) is measured on the real class and in toys; (v) is measured in the real history as a series of
+growing spikes, and its fatal outcome is reproduced in toys only as a chance event. Which link a correction should
+address is outside this analysis and outside what WL140 may change by itself (Eq. 20 and the generator's output
+structure belong to the Architecture contract).
+
+### 5.18 The collapse mechanism against the Scalar ECRO record (development analysis, 2026-12-24; no result of the batch)
+
+Owner's pointer (2026-12-24): BMW27 collapsed repeatedly under Scalar ECRO, and LR3 showed similar signs there but
+recovered. One agent read the worklogs and the old training code and summarised the per-step logs that are local
+(WL114B, 114C, 118C Stage A, 118L, 132, 132A; numbers of WL102, 114A, 118B, 118D, 127A from worklog tables only).
+Its scripts and summaries: `results/coflo140/dev/collapse/work/history/`. Unlike 5.17 this reading had no second
+verifier; I checked the floors in code and the WL114B / WL114C statements quoted below myself. Worklogs 102 to
+118D are under `docs/worklogs/Summary_01~125/`.
+
+**The same three ingredients are in the Scalar ECRO code** (read in code): the loss
+`den = per-patch target mean + g x the light's global target mean`, plain mean over all cells
+(`experiments/ecro_lr3_102/train102.py:89`, g = 0.05; `experiments/ecro_lr3_114c/loss114c.py:20-27` with
+`train118c.py:54` GFLOOR = 0.5, "VDEN"); an output that is a product of four softplus heads on unnormalised
+residual tokens (`experiments/ecro86/model86.py`); Adam, lr 1e-3 to 1e-5 cosine, warm-up 500, clip 10. The
+canonical package took the schedule from there and has the floor at 0.05
+(`coflo/training/global_training.py:87`, `:113`). Historical targets were float32.
+
+**LR3 under Scalar ECRO reproduces the chain of 5.17, and WL114B had attributed it.**
+`114B_WORKLOG_LR3_ECRO_TRAINING_COLLAPSE_ATTRIBUTION.md` (2026-11-30): 72 runs of 2,000 steps. At floor 0.05,
+exact-zero cells are 40 to 45 % of the cells and carry 77 to 86 % of the start loss (start loss 71 to 218); the
+output falls below 0.05 of the target at steps 68 to 72; 6 of 12 runs die (c-head pre-activations -32 to -62,
+gradient norm 1e-5 to 1e-14) from steps 209 to 1,229, four of the six at lr >= 8.9e-4; the other 6 recover (pass
+0.5 at steps 655 to 1,764). One-variable variants: floor 0.5 gives 0 of 12 deaths, exact-zero cells excluded 0 of
+12, lr 3e-4 0 of 12, warm-up 2,000 1 of 12, Adam eps 1e-16 7 of 12. WL114C: 87 % of LR3's structurally dark cells
+lie on 2,469 exterior faces of floor, walls and paint (faces turned away from the room), the same population as
+the zero-target patches of 5.17; with floor 0.5, 6 of 6 runs are stable over 24,000 steps while the early dip
+(0.03 to 0.04 at steps 75 to 81) remains and recovers. WL114C's recipe was not adopted (its frozen eligibility
+rule failed on a dark-region criterion); the later Scalar ECRO batches used floor 0.5 as their recipe.
+
+Correspondence with WL140: the development room (flux ratio 0.05 to 0.1 at step 100, about 1 by step 300) behaves
+like Scalar ECRO LR3 at floor 0.5; WL140's LR3 (plateau, death at step 931) like Scalar ECRO LR3 at floor 0.05,
+where the same recipe gave deaths and recoveries by seed. WL140's LR3 training is one seed.
+
+**The plunge step is set by the summed learning rate** (the agent's inference from the recorded steps, consistent
+with 5.17 item 3): step 68 to 77 at lr 1e-3 with warm-up 500 (every scene, floor, unit and model, including 132A
+at 76 and WL140's LR3 at 76), 116 to 125 at lr 3e-4, 124 to 132 with warm-up 2,000, 216 with warm-up 5,000: a
+summed learning rate of about 4e-3 to 6e-3 each time.
+
+**BMW27 under Scalar ECRO agrees with the flat-toward-zero part and not with the rest.**
+
+- Agrees: the loss-optimal common scale of the untrained model is about 0.02 on BMW27 against 0.13 to 0.23 on LR3
+  (floor 0.5, WL118C logs), and every BMW27 arm falls at steps 73 to 77. In WL118L the all-diffuse arms B2 / B5
+  restore the unbiased predictor's G (0.72 to 0.74) but the untrained model's own optimal scale stays at 0.02 to
+  0.04, and they still collapse: read through that quantity WL118L's dissociation is not one. Better targets
+  (1,024 spp, WL118D) and NEE / MIS (WL127A) do not change it, as a mechanism that does not depend on target noise
+  predicts. A loss without a common-scale pull (scale_free, PRD in WL118C) does not collapse.
+- Does not agree: BMW27's usual collapsed state (target unit by the "k rule": WL118B, 118C, 118L, 132A) is not the
+  absorbing zero. The model sits at 1 to 3 % of the target with gradient norms 0.02 to 0.07 and unsaturated heads,
+  at the loss's own optimum for its pattern, and a fresh Adam state returns to the same level. Only the k = 1 runs
+  (WL127A, one WL118C arm) reach the saturated dead state. WL140's BMW27 (flux ratio 7e-18) is of the second kind.
+- Does not agree: exact-zero cells are not the carrier on BMW27. They hold 12 to 34 % of its start loss (LR3 at
+  floor 0.05: 77 to 86 %); only 7.6 % of BMW27's patches are zero in all items (LR3 30.7 %); the median
+  (light, patch) mean is 0.4 % of the light's mean on BMW27 against 10 % on LR3: low-positive and light-dependent
+  cells, not structurally dark patches. Why the untrained model's optimal scale is ten times lower on BMW27 is not
+  attributed in any batch.
+- Removing the collapse did not give a learned BMW27 (PRD in WL118C / 118D; scale_free), and WL118D found Scalar
+  ECRO's own oracle table representation-limited on BMW27. The chain of 5.17 says nothing about that.
+
+**Corrections to 5.12 / 5.17 that the record supplies.** Adam's epsilon is not what holds the dead state (deaths
+equally frequent at eps 1e-16; one run sits at 7e-18 of the target with a gradient norm above eps and does not
+return), as 5.17's verifier had also found. Token growth is not necessary for the shrink (WL118C's frozen-trunk
+and RMS-normalised-head arms reach the same level, later, at steps 235 to 528); it speeds it up. Three of the six
+recorded LR3 deaths at floor 0.05 have no gradient spike above 34 in the 30 steps before them: the spike of step
+931 is one way into the dead state, not a necessary one.
+
+**Not in the record:** the optimal common scale and the token norms of the floor-0.05 LR3 runs; any BMW27 run with
+low cells excluded, a floor above 0.5, a mean-patch-only or flux-weighted normaliser; a full-horizon k-rule BMW27
+run (whether its live 2 % state later dies or recovers); the flux ratio of Phase C's first 2,000 steps (its
+histories hold loss and gradient norm only; the "near" case shows loss 3.0 and gradient norms 4.6 to 15 at steps
+60 to 70, so whether Phase C dipped is not decidable).
+
+Own reading: for LR3 the attribution of 5.17 is a re-finding of WL114B's on a different model and carrier, now
+with the mechanism between the start and the death filled in (common-scale optimum, schedule-timed shrink, plateau
+instability, output-proportional gradients). The floor of 0.05 in the canonical package is the value WL114B found
+lethal for half of the LR3 seeds; the 0.5 that the later Scalar ECRO batches trained with was never adopted and is
+not in `coflo/`. For BMW27 the record adds a second, unattributed factor (a ten times lower optimal scale of the
+untrained model with few structurally dark patches), and it shows that a training which does not collapse still
+did not learn that scene; a successful attribution for LR3 therefore does not carry over to BMW27 as it stands.
+
+### 5.19 BMW27, family arm: the training (chain `scene_bmw27`, step `train` 04:00:00 to 07:48:23)
+
+20,000 steps in 13,125.8 s (alone on the device; no development job on the server beside it). Every validation
+from step 2,000 to 20,000: loss 638.5382, total flux ratio 7.13e-18 / 2.31e-23 / 1.27e-19, relative L2 1.0.
+Selected generator: step 10,000 (loss 638.5382008464, the lowest of ten values that agree to nine digits): a zero
+output, as on LR3. `family_state0` RUN 07:48:23 with that generator. Raw:
+`results/coflo140/scenes/bmw27/bmw27_family_train.log`, `bmw27_family_history.json` (local copies under
+`results/coflo140/dev/collapse/data/bmw27/`).
+
+The per-step history has the sequence of 5.17 (read after the step had ended):
+
+| steps | loss (median) | largest gradient norm | median gradient norm |
+| --- | --- | --- | --- |
+| 0 to 53 | 1,769 to 2,926 | 2,562 (clipped phase) | — |
+| 100 to 500 | 1,258 | 0.29 | 0.035 |
+| 500 to 1,000 | 1,251 | 2.2 | 0.11 |
+| 1,000 to 1,500 | 1,269 | 11.2 | 0.12 |
+| 1,500 to 1,890 | 1,256 | 891 | 0.14 |
+
+Step 1,878 gradient norm 7.3, step 1,881 11.0, step 1,883 890.7 at an ordinary loss (1,287; learning rate 9.88e-4),
+then 3.1e-3, 9.2e-6, 1.0e-6, 4.5e-8 and below 1e-8 from step 1,890 to the end. Unlike LR3's step 931 the fatal
+step carries no loss spike: the loss stays at the zero-prediction level of its chunks (about 700 to 2,900)
+throughout, which fits the historical deaths without a loss spike (5.18). The step-0 gradient norm is 0.52 x the
+loss, not 2.0 x as on LR3, because about three quarters of BMW27's start loss is the zero-prediction part (5.17).
+
+### 5.20 BMW27, family arm: rows of the frozen protocol (chain `scene_bmw27`; LabServer69)
+
+Steps: `family_state0` 07:48:23 to 10:06:11, `family_state1` 10:06:11 to 12:20:41, `family_score` 12:20:41 to
+12:20:44; chain `DONE` 2026-12-24T12:20:44. Every step alone on the device (`gpu_other_processes_max` 0), no
+development job on the server beside them. Raw: `results/coflo140/scenes/bmw27/bmw27_family_h{0,1}.{json,npz}`,
+`bmw27_family_scores.json` (sha256 `d5f99788f292d42e...`; local copies of the json files). Generator of both halves:
+the selected step-10,000 checkpoint of 5.19, a zero output (stored Global state reads at most 8.5e-20 through the
+camera records; Single-flight 0.673, explicit b3 0.228).
+
+Operators (finding L6): 5,018 of 17,400 patches (28.8 %) on learned family operators: six groups on the WL139
+Phase C diffuse compiler, thirteen on the scene's BSDF as labelled oracle operators (rough conductors with a
+Beckmann distribution or alpha outside the family range, rough plastic). No learned claim for those groups.
+
+| row | against | band | debiased relative L2 | SE | n_eff | energy | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| state, Single-flight | light-traced second event | b2 | 0.1749 | 0.0332 | 10 | 1.006 | NOT_EVALUABLE |
+| state, explicit b3 (production) | light-traced b3 | b3 | 0.3918 | 0.0664 | 6 | 1.014 | NOT_EVALUABLE |
+| state, order 3 (repeated composition) | light-traced b3 | b3 | 0.3958 | 0.0693 | 6 | 1.014 | NOT_EVALUABLE |
+| state, explicit orders | light-traced b3..b15 | b3..b(D-1) | 0.3028 | 0.0389 | 10 | 1.011 | NOT_EVALUABLE |
+| state, all orders (repeated composition) | light-traced Y2 + Yh | n >= 3 | 0.1955 | 0.0227 | 14 | 1.008 | NOT_EVALUABLE |
+| state, without the Global tail | light-traced Y2 + Yh | n >= 3 | 0.2873 | 0.0341 | 14 | 0.853 | NOT_EVALUABLE |
+| state, production tail | light-traced Y2 + Yh | n >= 3 | 0.2873 | 0.0341 | 14 | 0.853 | NOT_EVALUABLE |
+| camera, L1 | R0 | n1 | 0.0000 | 0.0136 | 223 | 1.014 | ADEQUATE |
+| camera, L2 | R0 | n2 | 0.0000 | 0.0559 | 12 | 0.978 | NOT_EVALUABLE |
+| control, light-traced states through the camera | R0 | n >= 3 | 0.3112 | 0.0430 | 13 | 0.852 | NOT_EVALUABLE |
+| camera, repeated composition | R0 | n >= 3 | 0.3754 | 0.0670 | 13 | 0.858 | NOT_EVALUABLE |
+| camera, repeated composition | R0 | total | 0.0000 | 0.0133 | 238 | 1.010 | ADEQUATE |
+| camera, without the Global tail | R0 | n >= 3 | 0.4899 | 0.0663 | 13 | 0.727 | NOT_EVALUABLE |
+| camera, without the Global tail | R0 | total | 0.0000 | 0.0134 | 238 | 1.008 | ADEQUATE |
+| camera, production tail | R0 | n >= 3 | 0.4899 | 0.0663 | 13 | 0.727 | NOT_EVALUABLE |
+| camera, production tail | R0 | total | 0.0000 | 0.0134 | 238 | 1.008 | ADEQUATE |
+
+The production rows equal the rows without the Global tail to every printed digit (zero generator, 5.19).
+
+Frozen findings of this arm: L3 control `NOT_EVALUABLE`. L4 scene label, production tail: `NOT_REPRESENTED`
+(failing: state n >= 3 and camera n >= 3, both `NOT_EVALUABLE`; camera total ADEQUATE); the same label for the
+repeated composition and for the tail without the Global state (diagnostics). L5 `ABOVE_16GB`: largest process
+figure of the production stages 19.92 GiB (state build of half 1; half 0 17.96 GiB). L6: 28.8 %.
+
+Declared cost of this arm at 17,400 patches, 640 x 360, 32 launches, host-resident states (half 0 / half 1):
+
+| stage | seconds | torch peak GB | process on the device GiB |
+| --- | --- | --- | --- |
+| generator geometry | 410.2 / 409.1 | 5.21 / 5.26 | 8.58 / 8.59 |
+| state build (source 93.8, coupling 223.9, explicit b3 746.9, Global tail state 62.4, responses) | 1,205.7 / 1,194.9 | 13.56 / 13.85 | 17.96 / 19.92 |
+| frame (camera read 20.3 / 19.9; three states) | 29.7 / 29.2 | 5.04 | 6.69 / 6.28 |
+| state store round trip (53.16 GB on disk, save 102.8 s, load 39.1 s; stored state reads back equal) | 170.3 | 5.06 | 6.57 |
+| control side: 13 explicit orders at 8 launches per order | 5,837 / 5,826 | 12.34 / 12.40 | 14.81 / 14.87 |
+| control side: light-traced probes | 571 / 566 | 7.87 | 10.63 / 9.35 |
+| training (5.19; 20,000 steps) | 13,125.8 | 12.77 (validation) | — |
+
+SceneState 53.16 GB (three states of 17.72 GB), host peak 84.7 GB.
+
+Own reading, apart from the frozen labels:
+
+- As in the oracle arm (5.15), the frozen statistic cannot score this scene's n2 and n >= 3 bands at this pixel
+  support (n_eff 6 to 14), so the `NOT_REPRESENTED` labels come from the rule's "otherwise" branch, not from a
+  failed tolerance. The camera total is ADEQUATE in every arm, including the production tail with a zero Global
+  state: on BMW27's scored pixels the total is dominated by the direct band (n_eff 238), and the missing 27 % of
+  the n >= 3 light does not show in it at this precision.
+- Read without a verdict: without the Global tail the state holds 0.853 of the light-traced n >= 3 light and the
+  camera 0.727 of R0's; the repeated composition 1.008 and 0.858 (the physical control 0.852).
+- The learned diffuse operators on 28.8 % of the patches change the repeated-composition rows against the oracle
+  arm by at most 0.007 (Single-flight 0.1814 to 0.1749, n >= 3 state 0.2040 to 0.1955, camera n >= 3 0.3767 to
+  0.3754), inside the standard errors.
+- L5: the state build of this arm exceeds 16 GiB on the process figure (19.92 GiB) where the oracle arm's did not
+  (13.04 GiB); the torch peak rises from 12.46 to 13.85 GB. The family arm's build composes two more states
+  (explicit b3 and the Global tail).
+- Of the 1,206 s state build, 747 s is the explicit b3 state and 62 s the Global tail state; on LR3 the order was
+  reversed (171 s and 591 s, 5.13). Not explained here.
+
+### 5.21 Spaceship, oracle arm: rows of the frozen protocol (chain `scene_spaceship`; LabServer69)
+
+Steps on 2026-12-24: `reference` 12:22:31 to 12:33:05, `reference_split` to 12:57:45, `oracle_state0` to 15:13:07,
+`oracle_state1` to 17:25:28, `oracle_score` to 17:25:32, `oracle_score_split` to 17:25:35. Every step alone on the
+device (`gpu_other_processes_max` 0). 16,328 patches. Raw: `results/coflo140/scenes/spaceship/spaceship_oracle_h{0,1}`,
+`spaceship_oracle_scores.json` (sha256 `56d5ed9e22324230...`), `spaceship_oracle_scores_split.json`
+(`b74a92bce033c04a...`), on the server.
+
+| row | against | band | debiased relative L2 | SE | n_eff | energy | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| state, Single-flight | light-traced second event | b2 | 0.3223 | 0.0409 | 98 | 0.990 | INADEQUATE |
+| state, order 3 (repeated composition) | light-traced b3 | b3 | 0.3199 | 0.0637 | 49 | 0.998 | INADEQUATE |
+| state, explicit orders | light-traced b3..b15 | b3..b(D-1) | 0.2879 | 0.0507 | 45 | 0.991 | INADEQUATE |
+| state, all orders (repeated composition) | light-traced Y2 + Yh | n >= 3 | 0.2902 | 0.0328 | 87 | 0.990 | INADEQUATE |
+| camera, L1 | R0 | n1 | 0.0000 | 0.0082 | 112 | 1.002 | ADEQUATE |
+| camera, L2 | R0 | n2 | 0.0673 | 0.0277 | 113 | 0.973 | PRECISION_LIMITED |
+| control, light-traced states through the camera | R0 | n >= 3 | 0.9071 | 0.0142 | 82 | 0.320 | INADEQUATE |
+| camera, repeated composition | R0 | n >= 3 | 0.9079 | 0.0144 | 82 | 0.317 | INADEQUATE, CONTROL_LIMITED |
+| camera, repeated composition | R0 | total | 0.0237 | 0.0085 | 120 | 0.990 | ADEQUATE |
+
+Frozen findings of this arm: L3 control `INADEQUATE`. L4 `NOT_REPRESENTED` (failing: state n >= 3 and camera n >= 3).
+
+Diagnostic rows of `amendment_split`, against the part of the reference without a scattering event on the canopy (no
+finding follows from them):
+
+| row | band | debiased relative L2 | SE | n_eff | energy | verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| camera, L1 | n1 | 0.0000 | 0.0071 | 112 | 1.002 | ADEQUATE |
+| camera, L2 | n2 | 0.0600 | 0.0296 | 112 | 0.995 | PRECISION_LIMITED |
+| control, light-traced states through the camera | n >= 3 | 0.3185 | 0.0235 | 107 | 0.825 | INADEQUATE |
+| camera, repeated composition | n >= 3 | 0.3156 | 0.0167 | 107 | 0.817 | INADEQUATE |
+| camera, repeated composition | total | 0.0000 | 0.0073 | 119 | 1.001 | ADEQUATE |
+
+The two references agree on every band (0.0014 / 0.0000 / 0.0000). The canopy carries 2.3 % of the n = 2 light and 61 %
+of the n >= 3 light of the scored pixels.
+
+Cost: largest process figure on the device 10.14 GiB for the state build, 13.86 GiB for the explicit orders (control
+side); state store 3.76 GB, read back equal; host peak 15.5 GB.
+
+Own reading, apart from the frozen labels:
+
+- Most of the n >= 3 deficit is the canopy, which this protocol declares not represented. Without it 17 % of the
+  n >= 3 light is still missing, and it is missing in the physical control as well, so it belongs to the state's
+  resolution or the carrier (5.8), not to the operators.
+- The state rows (0.29 to 0.32 at an energy of 0.99) are a second, separate error: the composition carries the right
+  amount of light to partly wrong places. The control does not contain it.
+
+### 5.22 Spaceship: training probe (2026-12-24)
+
+`train_probe` finished 17:38:42 (69 clock); `train` (20,000 steps, amended protocol) runs from 17:38:42. The probe took
+682 steps in 193.3 s and its validation 342.0 s; largest process figure on the device 16.8 GiB. Validation after the
+probe: loss 209.6, flux ratio 0.0037 / 0.0042 / 0.0044, relative L2 0.99999. This is the low-output state that the
+LR3 and BMW27 trainings had at the same point (5.12, 5.16); 5.17 states that such a probe cannot tell a plateau from an
+extinction. The frozen settings are kept.
+
+### 5.23 Spaceship: training result (2026-12-24)
+
+`train` finished 19:50:38 (69 clock): 20,000 steps in 7,695 s, largest torch figure 10.96 GB. Validation:
+
+| step | loss | flux ratio R / G / B | relative L2 |
+| --- | --- | --- | --- |
+| 2,000 (selected) | 209.6084 | 3.7e-5 / 2.7e-4 / 1.7e-5 | 1.0000 |
+| 4,000 | 209.6086 | 3.5e-30 / 6.6e-19 / 5.9e-15 | 1.0 |
+| 20,000 | 209.6086 | 3.5e-30 / 6.6e-19 / 5.9e-15 | 1.0 |
+
+The generator collapsed to a zero output, as on LR3 and BMW27: the gradient norm is 9.7e-4 at step 3,200 and 3.4e-12 at
+step 3,300 (one value per 100 steps is logged) and stays there. The selected checkpoint is a
+nearly zero generator. All three scenes of this batch now have the same outcome under the frozen settings (normaliser
+floor 0.05), as the attribution of 5.17 and 5.18 led to expect; that attribution was made on LR3 and BMW27 and was not repeated on
+this scene. The family halves (`family_state0` from 19:50:38) run with this generator, so their production rows are
+expected to equal the rows without a Global state.
+
+### 5.24 Spaceship, family arm: rows of the frozen protocol (chain `scene_spaceship`; LabServer69)
+
+Steps: `family_state0` 2026-12-24 19:50:38 to 22:22:43, `family_state1` to 2026-12-25 00:52:08, `family_score` to 00:52:14,
+`family_score_split` to 00:52:19; chain `DONE` 2026-12-25T00:52:19. Every step alone on the device
+(`gpu_other_processes_max` 0). Raw: `results/coflo140/scenes/spaceship/spaceship_family_h{0,1}`,
+`spaceship_family_scores.json` (sha256 `91292c48a541d5f8...`), `spaceship_family_scores_split.json` (`4406fc955bde7047...`).
+Generator of both halves: the selected step-2,000 checkpoint of 5.23, nearly zero (its stored state reads at most 1.9e-6
+through the camera records; Single-flight 0.092, explicit b3 0.018).
+
+Operators (finding L6): 12,870 of 16,328 patches (78.8 %) on the learned diffuse family compiler, the others on the scene's
+BSDF as labelled oracle operators.
+
+| row | against | band | debiased relative L2 | SE | n_eff | energy | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| state, Single-flight | light-traced second event | b2 | 0.3030 | 0.0407 | 98 | 1.000 | INADEQUATE |
+| state, explicit b3 (production) | light-traced b3 | b3 | 0.2958 | 0.0591 | 49 | 0.993 | INADEQUATE |
+| state, order 3 (repeated composition) | light-traced b3 | b3 | 0.2904 | 0.0646 | 49 | 0.997 | INADEQUATE |
+| state, explicit orders | light-traced b3..b15 | b3..b(D-1) | 0.2683 | 0.0500 | 45 | 0.990 | INADEQUATE |
+| state, all orders (repeated composition) | light-traced Y2 + Yh | n >= 3 | 0.2743 | 0.0336 | 87 | 0.998 | INADEQUATE |
+| state, without the Global tail | light-traced Y2 + Yh | n >= 3 | 0.2497 | 0.0332 | 87 | 0.961 | INADEQUATE |
+| state, production tail | light-traced Y2 + Yh | n >= 3 | 0.2497 | 0.0332 | 87 | 0.961 | INADEQUATE |
+| camera, L1 | R0 | n1 | 0.0000 | 0.0082 | 112 | 1.002 | ADEQUATE |
+| camera, L2 | R0 | n2 | 0.0673 | 0.0277 | 113 | 0.973 | PRECISION_LIMITED |
+| control, light-traced states through the camera | R0 | n >= 3 | 0.9071 | 0.0142 | 82 | 0.320 | INADEQUATE |
+| camera, repeated composition | R0 | n >= 3 | 0.9072 | 0.0145 | 82 | 0.320 | INADEQUATE, CONTROL_LIMITED |
+| camera, repeated composition | R0 | total | 0.0237 | 0.0085 | 120 | 0.990 | ADEQUATE |
+| camera, production tail (equal to the one without the Global tail) | R0 | n >= 3 | 0.9085 | 0.0142 | 82 | 0.308 | INADEQUATE, CONTROL_LIMITED |
+| camera, production tail (equal to the one without the Global tail) | R0 | total | 0.0237 | 0.0085 | 120 | 0.990 | ADEQUATE |
+
+Frozen findings of this arm: L3 control `INADEQUATE`. L4 `NOT_REPRESENTED` for the production tail, the tail without the
+Global state and the repeated composition (failing in each: state n >= 3 and camera n >= 3). L5 `FITS_16GB`: largest process
+figure of the production stages 14.53 GiB. L6: 78.8 %.
+
+Diagnostic rows of `amendment_split`, against the part of the reference without a scattering event on the canopy (no
+finding follows from them):
+
+| row | band | debiased relative L2 | SE | n_eff | energy | verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| control, light-traced states through the camera | n >= 3 | 0.3185 | 0.0235 | 107 | 0.825 | INADEQUATE |
+| camera, repeated composition | n >= 3 | 0.3060 | 0.0181 | 107 | 0.824 | INADEQUATE |
+| camera, production tail | n >= 3 | 0.3204 | 0.0157 | 107 | 0.793 | INADEQUATE |
+| camera, production tail | total | 0.0000 | 0.0073 | 119 | 1.000 | ADEQUATE |
+
+Cost (half 0 / half 1): state build 890.9 / 893.6 s, of which the Global tail state 684.5 / 684.6 s; generator geometry
+141.7 / 141.3 s; frame 71.4 / 65.4 s; explicit orders (control side) 7,500 / 7,421 s; light-traced probes 432 / 427 s. State
+store 11.27 GB (three states), read back equal; host peak 22.7 GB.
+
+Own reading, apart from the frozen labels:
+
+- The camera total is ADEQUATE with a Global generator that gives nothing: here too the total does not test the generator.
+- The rows of the learned diffuse operator (78.8 % of the patches) are within one standard error of the oracle arm's
+  (5.21); the state error of about 0.3 is therefore not the learned operator's.
+- Without the generator the state holds 0.961 of the light-traced n >= 3 light, against 0.853 on BMW27.
+
+### 5.25 Reviewer package
+
+`evaluation/140/` (HTML, PDF of 54 pages, 33 figures, manifest with hashes) built by `experiments/coflo140/report.py` from the outputs copied from
+LabServer69 to `results/coflo140/`. The first table states the outcome of every scene and arm. The package computes no
+verdict. One absolute scale of the difference panels: M = 0.8335 (radiance, RGB sum).
+
+Seen while checking the figures: on BMW27's coated hood and roof the camera's own estimate of the first bounce looks much darker than
+R0, although its row is ADEQUATE. In a hood region its two halves average 4.46 and 4.17 against 4.35 in R0; the median pixel is
+2.0 against 4.4, and 31 % of the region's light lies in its brightest 1 % of pixels. It is the noise of that direct estimate at a
+near-mirror coat, not a missing contribution; the block statistic does not show it. The figure's caption says so.
