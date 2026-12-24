@@ -135,6 +135,46 @@
     }
   }
 
+  // sRGB bytes of a patch: hue steps by the golden ratio and three lightness levels, so that neighbouring indices differ.
+  function patchColor(k) {
+    const h = ((k * 0.6180339887498949) % 1) * 6, l = [0.62, 0.74, 0.5][k % 3];
+    const c = (1 - Math.abs(2 * l - 1)) * 0.62, x = c * (1 - Math.abs((h % 2) - 1)), m = l - c / 2;
+    const rgb = [[c, x, 0], [x, c, 0], [0, c, x], [0, x, c], [x, 0, c], [c, 0, x]][Math.floor(h) % 6];
+    return rgb.map((v) => Math.round(255 * (v + m)));
+  }
+
+  // Patch view drawn into the RGBA bytes: 'colors' fills every patch and darkens its border, 'edges' draws only the
+  // borders on what is there (black on bright pixels, white on dark ones). A border pixel is one whose right or lower
+  // neighbour belongs to another patch. Pixels without a patch (index < 0) are grey in 'colors'.
+  function drawPatches(patches, dst, w, h, mode) {
+    const cache = new Map();
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x, k = patches[i];
+        const border = (x + 1 < w && patches[i + 1] !== k) || (y + 1 < h && patches[i + w] !== k);
+        let c = null;
+        if (mode === "colors") {
+          if (border) c = [16, 18, 22];
+          else if (k < 0) c = [90, 90, 90];
+          else { c = cache.get(k); if (!c) { c = patchColor(k); cache.set(k, c); } }
+        } else if (border) {
+          const lum = 0.2126 * dst[4 * i] + 0.7152 * dst[4 * i + 1] + 0.0722 * dst[4 * i + 2];
+          c = lum > 110 ? [0, 0, 0] : [255, 255, 255];
+        }
+        if (c) { dst[4 * i] = c[0]; dst[4 * i + 1] = c[1]; dst[4 * i + 2] = c[2]; dst[4 * i + 3] = 255; }
+      }
+    }
+  }
+
+  // "cushion 17 / 106 (patch 40)" for a carrier patch index; surfaces: [[id, first patch, count], ...]
+  function patchName(k, surfaces) {
+    if (!(k >= 0)) return "no patch";
+    for (const [id, first, count] of surfaces || []) {
+      if (k >= first && k < first + count) return `${id} ${k - first + 1} / ${count} (patch ${k})`;
+    }
+    return `patch ${k}`;
+  }
+
   // Exposure (stops) that maps the given luminance percentile of the image to `level`.
   function autoExposure(src, percentile, level) {
     const n = src.length / 3;
@@ -152,7 +192,7 @@
 
   const api = { UP, HORIZONTAL, AXIS_INDEX, add, sub, mul, dot, cross, norm, normalize, basis, project, pixelRay,
     intersectPlane, toOrbit, fromOrbit, boxCorners, BOX_EDGES, dragHorizontal, dragVertical, dragScreen, steep, clampPosition, srgb,
-    tonemap, autoExposure };
+    tonemap, autoExposure, patchColor, drawPatches, patchName };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PG = api;
 })(typeof window !== "undefined" ? window : globalThis);

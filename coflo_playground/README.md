@@ -1,7 +1,7 @@
 # CoFLO playground
 
 An interactive viewport on top of the canonical `coflo` package. You move the
-boxes, the sphere or the lights of a scene by hand, and the panel shows how long
+objects or the lights of a scene by hand, and the panel shows how long
 each part of the answer took: the preview frame, the state build and the two
 edit latencies.
 
@@ -20,8 +20,12 @@ numbers are for looking at behaviour, not for a worklog.
 | Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels |
 | `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: one draft state build at the A_SPH configuration and one after a rebuild with the sphere and light moved inside the trained range (about 2.5 s per build, 7 to 9 GB peak); the direct, state and total images are finite. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft`, and accuracy against a path-traced reference |
 
-Not checked: the `host` memory mode, refine rounds on a CoFLO scene, and a
-state build of `area`.
+| `cushion`, both partitions | In-place editing against rebuild for a move and a turn: same object ids and patch indices, direct image within 2e-8 relative L2. State built at the start pose (`draft`, `medium`) and at one moved pose (`draft`): the mean of the n ≥ 3 part is 0.989 to 0.995 of a path-traced reference with the same path length. Browser with the grid partition: drag, turn, state rebuild |
+| Patch view | Patch lookup on every CoFLO scene: the pixels of each movable object show only patches of that object. Browser on `cushion`: borders, colours, index under the pointer, colours after a drag |
+
+One draft state build of `area` ran and gave finite images; it was not compared
+with a reference. Not checked: the `host` memory mode, and refine rounds on a
+CoFLO scene.
 
 A state build is not bit-repeatable: two builds of one scene with one seed
 differ by about the sampling noise of the budget. The cause was not looked
@@ -67,12 +71,35 @@ The Memory table then shows edit mode `rebuild` and the reason.
 | `near` | WL101 Mirror Like room | two boxes (position, yaw), sphere, light | operators, Global generator |
 | `sss` | WL101 room with the subsurface sphere | two boxes, sphere, light | operators, generator, scatter kernel |
 | `area` | WL138 area-light room | sphere, rectangular light | operators, generator |
+| `glass` | WL130A room with a clear glass sphere | glass sphere, sphere light (position) | operators, generator, boundary net |
+| `cushion` | WL141A room with the LR3 cushion mesh and a cube | cushion, cube (position, yaw) | none: the diffuse response is compiled at the start |
 | `mock` | CPU stand-in | two boxes, sphere, light | none |
 
 Checkpoints are read from `results/coflo139/phase_c` (`<scene>_operators.pt`,
 `<scene>_generator.pt`, `sss_kernel.pt`). `--checkpoints DIR` points somewhere
-else. These three scenes are the ones with Phase C components; another scene
-needs its own trained components and a scene class in `scenes.py`.
+else; `glass` reads `results/coflo_playground/glass`. A further trained scene
+needs its own components and a scene class in `scenes.py`.
+
+### The cushion room
+
+```powershell
+external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cushion --partition grid
+external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cushion --partition atlas
+```
+
+- `--partition` selects how the two meshes are cut into patches: `grid` is the
+  WL141 candidate (322 patches in the room), `atlas` the WL141A UV atlas (291).
+  Neither is adopted as canonical.
+- No Global generator was trained for this room. The state is built from
+  physical operators only, each path order from the one before it, up to n = 8.
+  Later bounces are missing. The learned part of CoFLO is therefore not visible
+  in this scene.
+- The state is read with the edge reconstruction that WL141 and WL141A report
+  for these partitions. The other scenes use the canonical assembled readout.
+- The overlap rule uses the bounding boxes of the cushion and the cube, so it
+  rejects some poses in which the two do not touch. The light is fixed.
+- The meshes come from `results/coflo141a/cache/lr3.npz`, which is not in the
+  repository (`experiments/coflo141a/mesh_cache.py` writes it).
 
 The object panel marks a pose that lies outside the range the generator was
 trained on. The pose is still accepted; the learned part of the state is then
@@ -88,6 +115,7 @@ The image is the sum of two parts.
 - **State part**: the resident CoFLO state read at the camera hits. The state
   is the sum of the `single`, `learned` and `explicit` arms of
   `coflo_response`, as Phase D composes them, plus the medium terms for `sss`.
+  In `cushion` it is the sum of the explicit path orders instead.
 
 After a geometry edit the order is:
 
@@ -140,6 +168,7 @@ orientation only:
 | wheel | dolly |
 | Esc | deselect |
 | R | rebuild the state now |
+| P | next patch view: off, borders, colours |
 
 Positions and yaw can also be typed in the object panel. A pose that would
 intersect a wall, another object or the sphere is rejected, and the viewport
@@ -150,6 +179,8 @@ says why.
 | Option | Default | Meaning |
 |---|---|---|
 | `--preset` | `draft` | state budget: `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22 |
+| `--partition` | `grid` | `cushion` only: `grid` or `atlas` |
+| `--patch-view` | `off` | patch view at the start: `off`, `edges` or `colors` |
 | `--resolution` | 256 | viewport side in pixels (32 to 1024) |
 | `--edit-mode` | `inplace` | `inplace` edits the Mitsuba scene and moves the carrier; `rebuild` makes a new adapter per edit, as Phase D does |
 | `--state-memory` | `auto` | where the emitted states are summed during a build: `device`, `host`, or chosen from free memory |
@@ -173,6 +204,23 @@ LOW is the direct part and HIGH is the state part. In `sss` the medium boundary
 is read from the state for every order, so LOW also takes the state's `q`
 reading (n = 1 at a first hit, n = 2 at the second hit) and the `single`
 reading at a first hit (n = 2).
+
+### Patch view
+
+The View section of the panel, or the P key, switches it. It works in every
+scene, on top of the selected channel, and does not restart the image.
+
+| View | Content |
+|---|---|
+| borders over the image | the rendered image with the patch borders drawn on it |
+| one colour per patch | a flat colour per patch; exposure and tone curve do not apply |
+
+The patch of a pixel is the one the state would be read from at the pixel
+centre. While a view is on, the box at the top left names the patch under the
+pointer: surface, number within the surface, and index in the carrier. Colours
+only separate neighbours and carry no value; two patches can share a similar
+one. Grey pixels have no patch: a light, or no surface at all. A border is one
+image pixel wide, so a higher resolution gives finer lines.
 
 ## Known limits
 

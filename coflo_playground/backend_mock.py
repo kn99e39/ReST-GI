@@ -21,6 +21,7 @@ DEFAULT = {"boxA": dict(pos=[-0.05, -0.25, 1.75], yaw=0.0), "boxB": dict(pos=[0.
            "light0": dict(pos=[-0.6, -0.8, 2.4], yaw=0.0)}
 CAMERA = dict(origin=[0.4, -6.2, 1.7], target=[0.0, 0.5, 1.2], fov_deg=40.0)
 INTENSITY = 12.0
+MOCK_PATCHES = 18               # a "patch" of the stand-in is a face of a box or of the room; the sphere has none
 
 
 def _axes(yaw):
@@ -49,6 +50,7 @@ class MockBackend:
                             bounds=dict(min=[-1.9, -1.9, 0.1], max=[1.9, 1.9, 2.9]), trained=None))
         return dict(name="mock", title="Mock room (CPU stand-in, not CoFLO)", up="z", objects=objects,
                     static=[dict(kind="sphere", center=SPHERE_C.tolist(), radius=SPHERE_R)],
+                    patches=MOCK_PATCHES, patch_surfaces=[["boxA", 0, 6], ["boxB", 6, 6], ["room", 12, 6]],
                     room=dict(min=ROOM_MIN.tolist(), max=ROOM_MAX.tolist()), backend="mock",
                     notes=["CPU stand-in: images and timings are not CoFLO results."])
 
@@ -143,6 +145,19 @@ class MockBackend:
     def ids(self):
         o, d = self._primary()
         return self._hit(o, d)[3].reshape(self.res, self.res)
+
+    def patches(self):
+        o, d = self._primary()
+        t, normal, _, obj = self._hit(o, d)
+        out = np.full(len(d), -1, np.int32)
+        p = o + np.where(np.isfinite(t), t, 0.0)[:, None] * d
+        sphere = np.abs(np.linalg.norm(p - SPHERE_C, axis=1) - SPHERE_R) < 1e-6
+        for k, ax in ((0, _axes(self._config["boxA"]["yaw"])), (1, _axes(self._config["boxB"]["yaw"])), (2, np.eye(3))):
+            sel = (obj == (k if k < 2 else 255)) & np.isfinite(t) & ~sphere
+            n = normal[sel] @ ax.T
+            axis = np.abs(n).argmax(1)
+            out[sel] = 6 * k + 2 * axis + (n[np.arange(len(n)), axis] > 0)
+        return out.reshape(self.res, self.res)
 
     def trace(self, spp, seed):
         t0 = time.perf_counter()

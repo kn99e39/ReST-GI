@@ -9,7 +9,7 @@
 
   const S = {
     info: null, up: "z", objects: [], cfg: null, camera: null, header: null, status: null,
-    image: null, ids: null, w: 0, h: 0, frame: 0,
+    image: null, ids: null, patches: null, pointer: null, w: 0, h: 0, frame: 0,
     exposure: 0, filmic: false, autoExposed: false,
     selected: null, hover: null, drag: null,
     seq: 0, sentSeq: 0, dirtyScene: false, dirtyCamera: false, sending: false, adopt: true,
@@ -82,7 +82,7 @@
     S.seq = S.sentSeq = 0;
     $("title").textContent = info.scene.title;
     const sc = info.scene;
-    const bits = [sc.backend === "mock" ? "mock backend" : "canonical CoFLO"];
+    const bits = [sc.backend === "mock" ? "mock backend" : sc.partition ? "CoFLO, candidate mesh partition" : "canonical CoFLO"];
     if (sc.patches) bits.push(sc.patches + " patches");
     if (sc.state_bytes) bits.push("state " + fmtGB(sc.state_bytes));
     if (sc.edit_mode) bits.push("edit: " + sc.edit_mode);
@@ -123,6 +123,9 @@
     const w = header.width, h = header.height, off = 4 + n;
     S.image = new Float32Array(buf, off, w * h * 3);
     if (header.ids) { S.ids = new Uint8Array(buf, off + w * h * 12, w * h); S.idsW = w; }
+    // the patch indices follow the byte-sized ids, so they need an aligned copy
+    const at = off + w * h * (header.ids ? 13 : 12);
+    S.patches = header.patches ? new Int32Array(buf.slice(at, at + 4 * w * h)) : null;
     S.header = header;
     S.frame = header.frame;
     S.status = header.status;
@@ -160,6 +163,7 @@
   function paint() {
     if (!S.image || !imageData) return;
     M.tonemap(S.image, imageData.data, S.exposure, S.filmic);
+    if (S.patches) M.drawPatches(S.patches, imageData.data, S.w, S.h, S.header.settings.patch_view);
     ictx.putImageData(imageData, 0, 0);
   }
 
@@ -182,6 +186,7 @@
         `${h.width}×${h.height}   ${h.spp} spp` + (h.state.present ? `   state ${h.state_spp} spp` : ""),
         `state: ${text}`,
       ];
+      if (S.patches) lines.push(S.pointer ? M.patchName(patchAt(S.pointer), S.info.scene.patch_surfaces) : "point at a patch for its index");
       $("hud").textContent = lines.join("\n");
     } else if (st) {
       $("hud").textContent = st.stage === "frame" ? "first frame (compiling kernels)…" : `${st.stage} ${st.detail || ""}`;
@@ -339,6 +344,7 @@
     set("s-refine", s.refine_rounds); $("v-refine").textContent = s.refine_rounds;
     if ($("s-auto") !== active) $("s-auto").checked = !!s.auto_update;
     set("s-channel", s.channel);
+    set("s-patch", s.patch_view);
     set("s-res", s.resolution);
     set("s-preview", s.preview_spp); $("v-preview").textContent = s.preview_spp;
     set("s-target", Math.round(Math.log2(s.target_spp))); $("v-target").textContent = s.target_spp;
@@ -365,6 +371,7 @@
     slider("s-target", "v-target", (v) => Math.pow(2, v), (v) => ({ target_spp: Math.pow(2, v) }));
     $("s-auto").addEventListener("change", (e) => sendSettings({ auto_update: e.target.checked }));
     $("s-channel").addEventListener("change", (e) => sendSettings({ channel: e.target.value }));
+    $("s-patch").addEventListener("change", (e) => sendSettings({ patch_view: e.target.value }));
     $("s-res").addEventListener("change", (e) => sendSettings({ resolution: +e.target.value }));
     $("s-exposure").addEventListener("input", (e) => { S.exposure = +e.target.value; S.autoExposed = true; syncExposure(); paint(); });
     $("s-filmic").addEventListener("change", (e) => { S.filmic = e.target.checked; paint(); });
@@ -463,6 +470,11 @@
     return { x, y, cx: e.clientX, cy: e.clientY, px: [(e.clientX - r.left), (e.clientY - r.top)] };
   }
 
+  function patchAt(pt) {
+    const ix = Math.floor(((pt.x + 1) / 2) * S.w), iy = Math.floor(((1 - pt.y) / 2) * S.h);
+    return ix >= 0 && iy >= 0 && ix < S.w && iy < S.h ? S.patches[iy * S.w + ix] : -1;
+  }
+
   function pick(pt) {
     if (!S.cfg || !S.camera) return null;
     const b = M.basis(S.camera, S.up);
@@ -547,6 +559,8 @@
   overlay.addEventListener("pointermove", (e) => {
     const pt = pointer(e);
     const d = S.drag;
+    S.pointer = pt;
+    if (S.patches) renderStatus();
     if (!d) {
       S.hover = pick(pt);
       overlay.style.cursor = S.hover != null ? "grab" : "default";
@@ -571,6 +585,7 @@
     if (S.drag) { S.drag = null; overlay.style.cursor = "default"; }
     try { overlay.releasePointerCapture(e.pointerId); } catch (err) { /* not captured */ }
   };
+  overlay.addEventListener("pointerleave", () => { S.pointer = null; if (S.patches) renderStatus(); });
   overlay.addEventListener("pointerup", endDrag);
   overlay.addEventListener("pointercancel", endDrag);
   overlay.addEventListener("wheel", (e) => {
@@ -586,6 +601,12 @@
     if (a && (a.tagName === "INPUT" || a.tagName === "SELECT")) return;
     if (e.key === "Escape") { S.selected = null; return; }
     if (e.key === "r" || e.key === "R") { post({ type: "action", name: "build" }); return; }
+    if (e.key === "p" || e.key === "P") {
+      const views = ["off", "edges", "colors"], now = $("s-patch").value;
+      $("s-patch").value = views[(views.indexOf(now) + 1) % views.length];
+      sendSettings({ patch_view: $("s-patch").value });
+      return;
+    }
     if (S.selected == null || !S.cfg) return;
     const o = S.objects[S.selected], c = S.cfg[o.id];
     const [h1, h2] = M.HORIZONTAL[S.up];
