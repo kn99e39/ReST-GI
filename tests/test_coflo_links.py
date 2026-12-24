@@ -222,6 +222,35 @@ class LinkRelationTest(unittest.TestCase):
         expected = math.pi * 3. * .36 * 4 / (2 * math.pi) * 2 / r * math.atan(1 / r)
         self.assertLess(abs(float(after.view(cells, -1, 3)[..., 0].sum()) / expected - 1), .05)
 
+    def test_a_scene_coupling_with_the_lobe_rule_follows_rigid_edits_as_well(self):
+        from types import SimpleNamespace
+        from coflo.transport.link_coupling import scene_coupling
+        spec = lambda name, kind, m, size: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size)
+        room = lambda cube: [spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5),
+                             spec("cube", "box", cube, .3)]
+        adapter = SimpleNamespace(emitters=[(spec("panel", "rect", pose(.3, (0., 0., 1.9), FLIP), .6), (3., 2., 1.))])
+        moved = pose(.3, (.35, .1, .3), about_z(.4))
+        cfg = {k: v for k, v in CFG.items() if k != "keys"}
+        lobes = torch.tensor([0., math.pi / 4, math.pi / 4])                    # a mirror floor, wide lobes elsewhere
+        car = SurfaceCarrier(room(CUBE), device="cuda")
+        plain = scene_coupling(adapter, car, keys=True, **cfg)
+        C = scene_coupling(adapter, car, lobes=lobes, keys=True, **cfg)
+        self.assertGreater(len(C.rel.row), len(plain.rel.row))                  # links that leave the floor
+        self.assertGreater(len(C.src.row), len(plain.src.row))                  # the light's links that arrive on it
+        move(car, "cube", CUBE, moved)
+        C.update()
+        # the same links as a build at the new pose, on the edited carrier and on a carrier made there; the coefficients
+        # agree within single-precision rounding (a few of them differ in the last bits: the kernels see other batches)
+        again = scene_coupling(adapter, car, lobes=lobes, keys=True, **cfg)
+        fresh = scene_coupling(adapter, SurfaceCarrier(room(moved), device="cuda"), lobes=lobes, keys=True, **cfg)
+        for other, rtol in ((again, 1e-5), (fresh, 1e-4)):
+            for mine, built in ((C.rel, other.rel), (C.src, other.src)):
+                oa, ob = torch.argsort(mine.ent["key"]), torch.argsort(built.ent["key"])
+                self.assertTrue(torch.equal(mine.ent["key"][oa], built.ent["key"][ob]))
+                torch.testing.assert_close(mine.ent["coef"][oa], built.ent["coef"][ob], rtol=rtol, atol=1e-12)
+        after = C.source().values
+        torch.testing.assert_close(after, fresh.source().values, rtol=1e-4, atol=1e-7 * float(after.abs().max()))
+
 
 if __name__ == "__main__":
     unittest.main()

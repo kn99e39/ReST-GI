@@ -18,15 +18,15 @@ T = mi.ScalarTransform4f
 REFLECTANCE, RADIANCE = .8, 5.
 
 
-def room(floor, size=32):
-    """A closed 2 m room seen from above: every camera ray meets the floor first."""
+def room(floor, size=32, back=None):
+    """A closed 2 m room seen from above: every camera ray meets the floor first. back: BSDF of the back wall."""
     grey = dict(type="diffuse", reflectance=dict(type="rgb", value=[.5, .5, .5]))
-    wall = lambda m: dict(type="rectangle", to_world=m, bsdf=grey)
+    wall = lambda m, bsdf=None: dict(type="rectangle", to_world=m, bsdf=bsdf or grey)
     return mi.load_dict(dict(
         type="scene",
         floor=dict(type="rectangle", to_world=T.scale([1, 1, 1]), bsdf=floor),
         ceiling=wall(T.translate([0, 0, 2]) @ T.rotate([1, 0, 0], 180)),
-        back=wall(T.translate([0, 1, 1]) @ T.rotate([1, 0, 0], 90)), front=wall(T.translate([0, -1, 1]) @ T.rotate([1, 0, 0], -90)),
+        back=wall(T.translate([0, 1, 1]) @ T.rotate([1, 0, 0], 90), back), front=wall(T.translate([0, -1, 1]) @ T.rotate([1, 0, 0], -90)),
         left=wall(T.translate([-1, 0, 1]) @ T.rotate([0, 1, 0], 90)), right=wall(T.translate([1, 0, 1]) @ T.rotate([0, 1, 0], -90)),
         light=dict(type="rectangle", to_world=T.translate([.2, .1, 1.98]) @ T.rotate([1, 0, 0], 180) @ T.scale([.3, .3, 1]),
                    bsdf=dict(type="diffuse", reflectance=dict(type="rgb", value=[0, 0, 0])),
@@ -74,6 +74,29 @@ class FirstHitReadout(unittest.TestCase):
         reference = passes(scene, 2)                                            # emitters and direct light
         self.assertLess(abs((base["EMIT"] + base["L1"]).mean() / reference.mean() - 1), .02)
 
+    def test_fewer_reads_than_samples_keep_both_parts_of_the_image(self):
+        for floor, scale in ((DIFFUSE, 1.), (MIRROR, REFLECTANCE)):
+            scene = room(floor)
+            adapter = MeshSceneAdapter(scene, .5)
+            car = SurfaceCarrier(adapter.specs, device="cuda")
+            cam = TransportCamera(adapter, car, 64, seed=7)
+            full, all_samples = cam.trace_first()
+            base, samples = cam.trace_first(reads=2)
+            self.assertEqual(samples["count"], 2)
+            self.assertLessEqual(len(samples["pixel"]), cam.pixels * 2)
+            self.assertGreater(len(all_samples["pixel"]), 16 * len(samples["pixel"]))
+            # the read: the mean over the samples that have a record (a unit state reads as the chain's throughput,
+            # less the chains that end on the light)
+            h = cam.read(samples, uniform_state(car)).cpu().numpy()
+            h_all = cam.read(all_samples, uniform_state(car)).cpu().numpy()
+            self.assertLessEqual(float(h.max()), scale * (1 + 1e-4))
+            self.assertLess(abs(h.mean() / h_all.mean() - 1), .01)
+            # the camera's own part still takes every sample
+            low, low_all = (base["EMIT"] + base["L1"]).cpu().numpy(), (full["EMIT"] + full["L1"]).cpu().numpy()
+            self.assertLess(abs(low.mean() / low_all.mean() - 1), .02)
+            reference = passes(scene, 2 if floor is DIFFUSE else 3)
+            self.assertLess(abs(low.mean() / reference.mean() - 1), .03)
+
     def test_a_mirror_first_hit_is_continued_to_the_surface_it_shows(self):
         scene, car, cam, base, samples = self.camera(MIRROR)
         self.assertEqual(float(base["open"].max()), 0.)
@@ -115,6 +138,28 @@ class FirstHitReadout(unittest.TestCase):
         # without min_lobe the floor is read at the hit
         _, plain = cam.trace_first()
         self.assertTrue(bool((plain["surface"] == floor).all()))
+
+
+class SecondHitDeltaLight(unittest.TestCase):
+    """The second-hit camera owns the paths of up to two scattering events before the light (EMIT, L1, L2). Where one
+    of them is a delta event the next-event estimate is zero and the delta direction is followed to the light."""
+
+    def low(self, scene, spp=256):
+        adapter = MeshSceneAdapter(scene, .5)
+        cam = TransportCamera(adapter, SurfaceCarrier(adapter.specs, device="cuda"), spp, seed=7)
+        base, _ = cam.trace()
+        return sum(base[k].cpu().numpy() for k in ("EMIT", "L1", "L2"))
+
+    def test_a_mirror_at_the_first_hit_shows_the_light(self):
+        scene = room(MIRROR)
+        self.assertLess(abs(self.low(scene).mean() / passes(scene, 3).mean() - 1), .03)
+
+    def test_a_mirror_at_the_second_hit_sends_the_direct_light_on(self):
+        scene = room(DIFFUSE, back=MIRROR)
+        with_mirror, reference = self.low(scene), passes(scene, 3)
+        self.assertLess(abs(with_mirror.mean() / reference.mean() - 1), .03)
+        plain = room(DIFFUSE)                                                    # how much the mirror adds: the test's reach
+        self.assertGreater(reference.mean() / passes(plain, 3).mean(), 1.05)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ Production path for one configuration (camera independent):
 R = single + global is the remaining outgoing state read by the camera's H buffer. The Global outgoing state is
 returned as its two parts, explicit = S C single (b_3, explicit composition of the learned responses) and
 learned = S C S E (the learned Global contribution), so the learned higher-order contribution is measured on its
-own; production couples G once.
+own; production couples G once (coflo_total: R = S (E1 + C G) as one state).
 
 S stands for the intrinsic responses of all domains: the surface groups' operators and, where present, the domain
 operators on their boundaries (`medium`: one operator or a list), such as the medium operator M
@@ -242,6 +242,52 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     t["couple_response_explicit"] = _sync() - t7
     emit("explicit", explicit)
     return t
+
+
+def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed, generator, geometry, medium=None,
+                coupling=None, emit_q=None):
+    """The remaining outgoing state R = single + global as one state, for a reader of the sum (the camera's H): the
+    production path of the module text, which couples G once,
+
+        q = S s,   E1 = C q,   E = generator(geometry, s),   G = S (E1 + E),   R = S (E1 + C G)
+
+    S and C are linear, so R is single + explicit + learned of coflo_response, with three responses and two couplings
+    in place of five and three. Dense states on the device (no state layout); domains on the state interface only.
+    emit_q(q): called with q where a reader needs it (the camera reads q on domain boundaries).
+    Returns (R, seconds per kind of step)."""
+    if _ray_specs(medium):
+        raise NotImplementedError("the single-state composition with ray-interface domains")
+    from ..training.global_training import global_incident
+    t = dict(source=0., response=0., coupling=0., generator=0.)
+    clock = [_sync()]
+
+    def lap(name):
+        now = _sync()
+        t[name] += now - clock[0]
+        clock[0] = now
+
+    if coupling is not None and getattr(coupling, "has_sources", False):
+        s = coupling.source()
+    else:
+        s = _source(adapter, carrier, packets, launches, seed, medium, None)
+    lap("source")
+    S = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None)
+    C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling)
+    q = S(s, 1); lap("response")
+    if emit_q is not None:
+        emit_q(q)
+    E1 = C(q, 101); lap("coupling")
+    del q
+    G = global_incident(generator, geometry, s); lap("generator")
+    del s
+    G.values.add_(E1.values.to(G.values.dtype))                 # E1 + E
+    G = S(G, 3); lap("response")
+    incident = C(G, 303); lap("coupling")
+    del G
+    incident.values.add_(E1.values.to(incident.values.dtype))   # E1 + C G
+    del E1
+    R = S(incident, 4); lap("response")
+    return R, t
 
 
 def explicit_orders(adapter, carrier, operators, spatial, start, first, last, *, launches, packets, seed, medium=None,

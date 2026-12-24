@@ -94,6 +94,7 @@ class TransportCamera:
         if connect and self.walked and not self.connect_medium:
             raise ValueError("connect needs a medium that is walked in the adapter's own scene")
         self.environment = adapter.scene.environment() is not None
+        self._sums = {}                                 # per-pixel sums of the running first-hit batch, see _sum
 
     def _carrier_hit(self, si, active, direction):
         a = self.a
@@ -141,6 +142,19 @@ class TransportCamera:
         self._add(buffer, lit, weight * bw * dr.select(lit, em.eval(sc, lit), 0.), pixel)
         return ray, bw, cont
 
+    def _delta_light(self, sc, weight, active, buffer, pixel):
+        """Light scattered once by a delta response. A next-event estimate is zero there (the response of a sampled
+        light direction is zero), so the delta direction is followed instead: sc is the intersection of that
+        continuation, and an emitter it meets adds weight x emitted radiance to buffer."""
+        a = self.a
+        if self.environment:
+            em = sc.emitter(a.scene, active)
+            lit = active & dr.neq(em, None)
+        else:
+            em = sc.emitter(a.scene, active & sc.is_valid())
+            lit = active & sc.is_valid() & dr.neq(em, None)
+        self._add(buffer, lit, weight * dr.select(lit, em.eval(sc, lit), 0.), pixel)
+
     def _query(self, field, surface, point, w, weight, prim=None):
         out = torch.zeros(len(surface), 3, dtype=torch.float64, device="cuda")
         for s in range(0, len(surface), CHUNK):
@@ -173,13 +187,18 @@ class TransportCamera:
                              pixel=cat(x1, 4))
         return {k: v / self.spp for k, v in out.items()}, samples
 
-    def trace_first(self, max_delta=8, min_lobe=None):
+    def trace_first(self, max_delta=8, min_lobe=None, reads=None):
         """Camera-side pass of the first-hit readout, without any state: buffers EMIT and L1, the masks medium_first
         (fraction of samples read on the medium boundary) and open (fraction whose chain did not end within
         max_delta events), plus the read records at y in the format of trace()'s x2 records, so read(samples, field)
         gives H = T B(y, w) for any outgoing state and read(samples, q, medium_only=True) the medium's n = 1.
-        min_lobe (radians): also continue the path at hits whose reflection lobe is narrower (see the module text)."""
+        min_lobe (radians): also continue the path at hits whose reflection lobe is narrower (see the module text).
+        reads: the number of samples a pixel that get a read record (default: all). The state is smooth where the
+        camera's direct light is not, so the camera's own part can take more samples than the read: H is then the mean
+        over the first ``reads`` samples of each pixel, EMIT and L1 over all of them (every sample is an estimate of
+        each part by itself, so the image keeps its expectation)."""
         a, n = self.a, self.pixels
+        reads = self.spp if reads is None else max(1, min(int(reads), self.spp))
         lobe = None
         if min_lobe is not None:
             if getattr(self, "_lobes", None) is None:
@@ -191,14 +210,16 @@ class TransportCamera:
         done = 0
         while done < self.spp:
             b = min(self.batch, self.spp - done)
+            if done < reads:
+                b = min(b, reads - done)
             a.reseed(self.seed * 100003 + done + 13)
             ray, pixel = a.rays(self.seed * 7919 + done, b)
             gen = rng(dr.width(pixel), self.seed * 104729 + done + 1)
-            self._batch_first(ray, pixel, gen, out, records, max_delta, lobe)
+            self._batch_first(ray, pixel, gen, out, records if done < reads else None, max_delta, lobe)
             done += b
         cat = lambda i: torch.cat([r[i] for r in records]) if records else None
         samples = dict(surface=cat(0), point=cat(1), direction=cat(2), weight=cat(3), pixel=cat(4), on_medium=cat(5),
-                       prim=cat(6))
+                       prim=cat(6), count=reads)
         samples["x1"] = dict(surface=None, point=None, direction=None, weight=None, pixel=None)
         return {k: v / self.spp for k, v in out.items()}, samples
 
@@ -216,7 +237,7 @@ class TransportCamera:
             else:
                 em = si.emitter(a.scene, active & si.is_valid())
                 seen = active & count & si.is_valid() & dr.neq(em, None)
-            self._add(out["EMIT"], seen, beta * dr.select(seen, em.eval(si, seen), 0.), pixel)
+            self._sum(out["EMIT"], seen, beta * dr.select(seen, em.eval(si, seen), 0.), pixel)
             index, ok = self._carrier_hit(si, active, ray.d)
             on_diel = ok & among(index, self.diel) if self.diel else mi.Bool(False)
             on_medium = ok & dr.eq(index, self.medium) if self.medium is not None else mi.Bool(False)
@@ -232,12 +253,22 @@ class TransportCamera:
             lit_at = surface & ~mirror
             wl, value, lit = direct_light(a, si, gen, lit_at)
             f = response.eval(wi, si.to_local(wl), lit & (si.to_local(wl).z > 1e-7))
-            self._add(out["L1"], lit, beta * value * f, pixel)
-            # read records
+            self._sum(out["L1"], lit, beta * value * f, pixel)
+            # read records (records is None: a sample of the camera's own part alone)
             read = (lit_at & ~narrow) | on_medium
-            keep = compact(read)
+            go = mirror | narrow | on_diel
+            toward = si.to_world(si.wi)
+            # everything read below comes out of the one kernel that also holds the sums of _sum
+            dr.schedule(go, on_medium)
+            if records is not None:
+                dr.schedule(index, si.p, toward, beta, si.prim_index)
+            if records is None and self.medium is not None:
+                keep = compact(on_medium)
+                if dr.width(keep):
+                    out["medium_first"].index_add_(0, index_torch(dr.gather(mi.UInt32, pixel, keep)), ones(dr.width(keep)))
+            keep = compact(read) if records is not None else mi.UInt32()
             if dr.width(keep):
-                idx, p, d, ww, px, med = gather_all(keep, index, si.p, si.to_world(si.wi), beta, pixel, on_medium)
+                idx, p, d, ww, px, med = gather_all(keep, index, si.p, toward, beta, pixel, on_medium)
                 prim = index_torch(dr.gather(mi.UInt32, si.prim_index, keep))
                 med = med.torch().bool()
                 pix = index_torch(px)
@@ -245,11 +276,11 @@ class TransportCamera:
                 if med.any():
                     out["medium_first"].index_add_(0, pix[med], ones(int(med.sum())))
             # physical continuation at delta events and narrow lobes
-            go = mirror | narrow | on_diel
             if depth == max_delta or not dr.any(go):
                 keep = compact(go)
                 if dr.width(keep):
                     out["open"].index_add_(0, index_torch(dr.gather(mi.UInt32, pixel, keep)), ones(dr.width(keep)))
+                self._flush()
                 return
             u1, u2 = gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32())
             wo, _, w, sampled = response.sample(wi, u1, u2, mirror | narrow)
@@ -279,7 +310,7 @@ class TransportCamera:
         out.index_add_(0, rec["pixel"][sel], self._query(field, rec["surface"][sel], rec["point"][sel],
                                                          rec["direction"][sel], rec["weight"][sel],
                                                          None if prim is None else prim[sel]))
-        return out / self.spp
+        return out / samples.get("count", self.spp)             # trace_first(reads=): fewer records than samples
 
     def render(self, fields=None, medium_q=None):
         """Returns {buffer: [res * res, 3] float64 sample means}; buffers EMIT, L1, L2, H_<name> and the mask
@@ -343,12 +374,24 @@ class TransportCamera:
             w1 = dr.select(cont, bw, w1)
             sampled |= cont
         si2 = a.scene.ray_intersect(ray2, sampled)
+        delta = getattr(response, "delta", None)
+        if delta is not None:                           # the light seen in a delta response at x1
+            self._delta_light(si2, w1, sampled & delta(x1), out["L1"], pixel)
         index2, ok2 = self._carrier_hit(si2, sampled, ray2.d)
         x2 = self._surface(index2, ok2)
         response2 = a.bind(si2, x2)
+        wi2 = dr.select(x2, si2.wi, mi.Vector3f(0, 0, 1))
         wl2, value2, lit2 = direct_light(a, si2, gen, x2)
-        f2 = response2.eval(dr.select(x2, si2.wi, mi.Vector3f(0, 0, 1)), si2.to_local(wl2), lit2 & (si2.to_local(wl2).z > 1e-7))
+        f2 = response2.eval(wi2, si2.to_local(wl2), lit2 & (si2.to_local(wl2).z > 1e-7))
         self._add(out["L2"], lit2, w1 * value2 * f2, pixel)
+        delta2 = getattr(response2, "delta", None)
+        mirror2 = x2 & delta2(x2) if delta2 is not None else mi.Bool(False)
+        if dr.any(mirror2):                             # the direct light a delta response at x2 sends to x1
+            v1, v2 = gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32())
+            wo2, _, w2, ok3 = response2.sample(wi2, v1, v2, mirror2)
+            ok3 &= mirror2
+            si3 = a.scene.ray_intersect(si2.spawn_ray(si2.to_world(wo2)), ok3)
+            self._delta_light(si3, w1 * w2, ok3, out["L2"], pixel)
         if self.diel or self.walked:
             self._excursion_light(si2, index2, ray2.d, gen, ok2 & self._optical(index2), w1, out["L2"], pixel)
         keep = compact(ok2)
@@ -370,7 +413,24 @@ class TransportCamera:
 
     @staticmethod
     def _add(buffer, active, value, pixel):
+        """buffer[pixel] += value over the active lanes with a finite value, at once."""
         keep = compact(active & dr.all(dr.isfinite(value)))
         if dr.width(keep):
             v, px = gather_all(keep, value, pixel)
             buffer.index_add_(0, index_torch(px), to_torch_rgb(v))
+
+    def _sum(self, buffer, active, value, pixel):
+        """The same sum as _add, taken inside the kernel that computes the value: one scatter per channel into a
+        double-precision accumulator of the batch, so the lanes are not compacted and the value is not computed a
+        second time for a gather. The buffer holds the sum only after _flush (the first-hit batch ends with it)."""
+        ok = active & dr.all(dr.isfinite(value))
+        if id(buffer) not in self._sums:
+            self._sums[id(buffer)] = (buffer, [dr.zeros(mi.Float64, buffer.shape[0]) for _ in range(3)])
+        acc = self._sums[id(buffer)][1]
+        for c in range(3):
+            dr.scatter_reduce(dr.ReduceOp.Add, acc[c], mi.Float64(dr.select(ok, value[c], 0.)), pixel, ok)
+
+    def _flush(self):
+        for buffer, acc in self._sums.values():
+            buffer += torch.stack([x.torch() for x in acc], -1)
+        self._sums = {}

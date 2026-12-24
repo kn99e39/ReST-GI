@@ -74,12 +74,15 @@ class ExitRays:
 
 class DielectricOperator:
     def __init__(self, carrier, spec_index, domain, rigid, response, max_internal_hits=64, chunk=1 << 19,
-                 interface="rays"):
+                 interface="rays", state_atoms=None, roulette=None):
+        """state_atoms: atoms drawn in all when the incident state on the boundary is sampled, in place of the
+        composition's launches x packets (a count chosen for the rays of a whole scene; the boundary's state is a
+        small part of it). roulette: unbiased early end of atoms inside the domain (propagate_atoms)."""
         if interface not in ("rays", "state"):
             raise ValueError(f"Unknown interface {interface!r}")
         self.car, self.spec, self.chunk, self.interface = carrier, spec_index, chunk, interface
         self.domain, self.rigid, self.response = domain, rigid, response
-        self.max_internal_hits = max_internal_hits
+        self.max_internal_hits, self.state_atoms, self.roulette = max_internal_hits, state_atoms, roulette
         self.patches = torch.nonzero(carrier.patch_surface == spec_index)[:, 0]
         self.ledgers = []
 
@@ -122,6 +125,9 @@ class DielectricOperator:
             exits.thin(self.spec, packets, gen)
             return out
         local = incident.compact(self.patches)                 # the boundary rows alone
+        if self.state_atoms is not None:
+            launches = max(1, -(-int(self.state_atoms) // int(packets)))
+            packets = -(-int(self.state_atoms) // launches)
         for _ in range(launches):
             patch, bins, q, flux = local.draw(packets, gen)
             if len(patch) == 0:
@@ -144,4 +150,4 @@ class DielectricOperator:
                 continue
             atoms = BoundaryAtoms(o[hit] - d[hit] * 1e-4 + t[hit, None] * d[hit], f[hit], d[hit], flux[sl][hit].to(DT))
             self.ledgers.append(propagate_atoms(dom, self.response, atoms, gen, on_exit,
-                                                max_internal_hits=self.max_internal_hits))
+                                                max_internal_hits=self.max_internal_hits, roulette=self.roulette))

@@ -91,6 +91,7 @@ class Scene:
         self.case, self.pose, mats = case, pose, CASES[case]
         poses = L.POSES[pose]
         self.diel, self.domain_parts, self.delta = None, None, False
+        self.domain_atoms, self.roulette = None, None           # the dielectric domain's settings (main sets them)
         if not mats:                            # the fixture of the earlier WL145 runs (one diffuse operator, albedo as scale)
             fx = L.fixture("P", pose, resolution)
             # The fixture compiles its operator from a plain callable (drawn directions alone, whose sampling error a
@@ -145,7 +146,8 @@ class Scene:
         if self.domain_parts is None:
             return None
         dom, rig, response = self.domain_parts
-        return DielectricOperator(self.carrier, self.diel, dom, rig, response, max_internal_hits=16, interface=interface)
+        return DielectricOperator(self.carrier, self.diel, dom, rig, response, max_internal_hits=16, interface=interface,
+                                  state_atoms=self.domain_atoms, roulette=self.roulette)
 
 
 def build_state(sc, K, coupling, medium, launches, packets, seed, ops=None):
@@ -230,6 +232,9 @@ def main():
     ap.add_argument("--seed", type=int, default=145900)
     ap.add_argument("--per-node", type=int, default=512, help="samples per incident node when the operators are compiled")
     ap.add_argument("--spatial", type=int, default=256, help="stratified samples per incident node of the spatial weights")
+    ap.add_argument("--domain-atoms", type=int, default=None,
+                    help="atoms the dielectric domain draws from its boundary state per application (default: launches x packets)")
+    ap.add_argument("--roulette", type=float, default=None, help="unbiased early end of atoms inside the dielectric domain")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -240,6 +245,7 @@ def main():
         for pose in a.pose:
             tag = f"{case}_{pose}"
             sc = Scene(case, pose, a.resolution, per_node=a.per_node, spatial=a.spatial)
+            sc.domain_atoms, sc.roulette = a.domain_atoms, a.roulette
             bands = {}
             car = sc.carrier
             row = dict(case=case, pose=pose, patches=int(car.NP), orders=K, delta_surfaces=sc.delta,
@@ -265,9 +271,7 @@ def main():
             row["lobe_half_angle_degrees"] = {s.shape_id: (round(float(np.degrees(v)), 2) if np.isfinite(v) else None)
                                               for s, v in zip(sc.adapter.specs, lobes.tolist())}
             narrow = bool(((lobes > 1e-3) & (lobes < MIN_LOBE)).any())          # a non-delta lobe below one direction bin
-            link_lobes = lobes.clone()                                          # for the relation's sender elements
-            if sc.diel is not None and float(sc.domain_parts[0].alpha) == 0:
-                link_lobes[sc.diel] = 0.                                        # a smooth dielectric boundary: delta events
+            link_lobes = lobes                                                  # for the relation's sender elements
             readouts, row["camera"] = [], {}
             for name in ("first", "firstx", "second"):
                 if name == "firstx" and not narrow:

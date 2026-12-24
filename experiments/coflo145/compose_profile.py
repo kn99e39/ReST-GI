@@ -9,7 +9,8 @@ One edit = set_pose on the carrier, then (all canonical code)
   global     E = generator(s) (trained L_1 of WL145 dev3), S E, C, S (learned part); C single, S (explicit part)
   camera     trace_first (first hit, direct light) and the read of single + global, at --spp samples a pixel
 
-The responses are applied densely and in their rotation form. The Mitsuba scene of the camera is loaded at the new
+The responses are applied densely and in their rotation form; the arm "rotation, one state" builds the sum of the
+parts as one state (compose.coflo_total: three responses and two couplings). The Mitsuba scene of the camera is loaded at the new
 pose beforehand; its update is not timed (a path tracer pays it as well). Path tracer times at the same resolution
 are listed for comparison.
 
@@ -33,6 +34,7 @@ import mitsuba as mi                                                            
 from first_hit_readout import LINKS, Scene, generator                           # noqa: E402
 from coflo.rendering.transport_camera import TransportCamera                    # noqa: E402
 from coflo.training.global_training import global_incident                      # noqa: E402
+from coflo.transport.compose import coflo_total                                 # noqa: E402
 from coflo.transport.field import FunctionalField                               # noqa: E402
 from coflo.transport.link_coupling import scene_coupling                        # noqa: E402
 from coflo.transport.links import move                                          # noqa: E402
@@ -74,6 +76,20 @@ def state(sc, coupling, ops, net, local, clock):
     return R
 
 
+parts = state                                   # the composition part by part (four responses, three couplings)
+
+
+def state_total(sc, coupling, ops, net, local, clock):
+    """The same sum as one state (compose.coflo_total); returns its values on the device."""
+    R, seconds = coflo_total(sc.adapter, sc.carrier, ops, sc.spatial, launches=1, packets=1, seed=0, generator=net,
+                             geometry=(local, coupling.rel), coupling=coupling)
+    for k, v in seconds.items():
+        clock.rows[k] = clock.rows.get(k, 0.) + v
+    clock.t = sync()
+    assemble_values(R.values, sc.carrier, (5, 5, 11, 11), reconstruct=False); clock("assemble")
+    return R.values
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
@@ -90,7 +106,8 @@ def main():
     net, local = generator(sc)
     for setting in a.setting:
         row = out["settings"][setting] = {}
-        for name, ops in (("dense", sc.ops), ("rotation", rotation_operators(sc.ops, car))):
+        rotation = rotation_operators(sc.ops, car)
+        for name, ops, state in (("dense", sc.ops, parts), ("rotation", rotation, parts), ("rotation, one state", rotation, state_total)):
             coupling = scene_coupling(sc.adapter, car, ordered=True, **LINKS[setting])
             state(sc, coupling, ops, net, local, Clock())                       # warm-up at rest
             edits, at = [], "rest"
@@ -114,7 +131,7 @@ def main():
             del coupling
             L.release()
     # camera: first hit, direct light, read of the state
-    R = state(sc, scene_coupling(sc.adapter, car, ordered=True, **LINKS[a.setting[0]]), sc.ops, net, local, Clock())
+    R = parts(sc, scene_coupling(sc.adapter, car, ordered=True, **LINKS[a.setting[0]]), sc.ops, net, local, Clock())
     for res in a.resolution:
         view = Scene("diffuse", "rest", res)
         field = FunctionalField(view.carrier, 5, 11, values=R.clone())
