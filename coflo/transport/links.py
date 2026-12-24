@@ -135,14 +135,18 @@ class LinkRelation:
     """The link relation of one carrier; gather / gather_full as Relation; ``update`` after rigid edits."""
 
     def __init__(self, car, eps=1., max_level=6, vis_level=2, r0=1, eps_r=4., max_r=2, segments=4, curve=2,
-                 chunk=1 << 19, keys=False, tables=None, free=(), fixed=(), ordered=True):
+                 chunk=1 << 19, keys=False, tables=None, free=(), fixed=(), ordered=True, angles=False):
         """free: shape ids of the carrier's free-standing rectangles (they block, like the objects).
         fixed: blockers that are not carrier surfaces and never move, as (kind, world-to-unit matrix [4, 4]) with kind
-        "sphere" (unit sphere), "box" ([-1, 1]^3) or "rect" ([-1, 1]^2 at z = 0)."""
+        "sphere" (unit sphere), "box" ([-1, 1]^3) or "rect" ([-1, 1]^2 at z = 0).
+        angles: also keep ``ang`` [entries, 7] per entry: centre and half width of the footprint in the receiver bin's
+        coordinates (zz, half, pp, half), the direction's coordinates (zz, pp) in the sender's bin and the level of
+        the sender element, as the coupling
+        of functional states needs them (coflo.transport.link_coupling)."""
         t0 = time.perf_counter()
         self.car, self.P, self.NB = car, int(car.NP), int(car.NB)
         self.eps, self.max_level, self.vis_level, self.eps_r, self.max_r = eps, max_level, vis_level, eps_r, max_r
-        self.curve, self.chunk, self.keys, self.ordered = curve, chunk, keys, ordered
+        self.curve, self.chunk, self.keys, self.ordered, self.angles = curve, chunk, keys, ordered, angles
         dev = car.device
         self.obin = 2 * math.pi / self.NB
         self.surf = car.patch_surface
@@ -301,6 +305,8 @@ class LinkRelation:
     def _evaluate(self, leaf, owner):
         """Geometry leaves [8, n] with ids ``owner`` -> entries. Writes the leaves' bundle data and blocker flags."""
         out = dict(row=[], col=[], coef=[], wx=[], wy=[], wa=[], owner=[], key=[], cell=[])
+        if self.angles:
+            out["ang"] = []
         first = True
         while leaf.shape[1]:
             nxt, nown = [], []
@@ -315,8 +321,9 @@ class LinkRelation:
             leaf, owner = self._refine(torch.cat(nxt, 1), torch.cat(nown))
         dev = self.car.device
         empty = dict(row=torch.long, col=torch.long, coef=torch.float32, wx=torch.float32, wy=torch.float32, wa=torch.float32,
-                     owner=torch.long, key=torch.long, cell=torch.int32)
-        return {k: (torch.cat(v) if v else torch.zeros((0, 4) if k in ("wx", "wy", "wa") else (0,), dtype=empty[k], device=dev))
+                     owner=torch.long, key=torch.long, cell=torch.int32, ang=torch.float32)
+        width = dict(wx=4, wy=4, wa=4, ang=7)
+        return {k: (torch.cat(v) if v else torch.zeros((0, width[k]) if k in width else (0,), dtype=empty[k], device=dev))
                 for k, v in out.items()}
 
     def _entries(self, c, own, out, first):
@@ -400,7 +407,7 @@ class LinkRelation:
         cy = -(ww * ny).sum(-1)
         omega = cy.clamp_min(.05) * as_ / (r2 + as_ / math.pi)                    # footprint size only
         G = exact * tau * .25 ** rl.to(DT)                                        # times the receiver element's share
-        bo, _, _, _ = car.direction_coords(-ww, ty, by, ny)
+        bo, zs, ps, _ = car.direction_coords(-ww, ty, by, ny)
         col = sp * NB + bo
         ux, vx = (ri.to(DT) + .5) * .5 ** rl.to(DT), (rj.to(DT) + .5) * .5 ** rl.to(DT)
         uy, vy = (si.to(DT) + .5) * .5 ** sl.to(DT), (sj.to(DT) + .5) * .5 ** sl.to(DT)
@@ -443,6 +450,10 @@ class LinkRelation:
         o["wx"].append(wx[ia])
         o["wy"].append(wy[ia])
         o["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ia, io])[:, None, :]).reshape(-1, 4).float())
+        if self.angles:
+            hz = ((zhi * zhi - zlo * zlo) / (z1 * z1 - z0 * z0) / 2).clamp_min(0)        # half width of the box in zz
+            hp = ((phi - plo) * nphi / 2).clamp_min(0)
+            o["ang"].append(torch.stack((zzc[ia, ir], hz[ia, ir], ppc[ia, io], hp[ia, io], zs[ia], ps[ia], sl[ia].to(DT)), -1).float())
         o["owner"].append(own[ia])
         o["cell"].append(((rl[ia] << 16) | (ri[ia] << 8) | rj[ia]).to(torch.int32))      # the receiver element
         if self.keys:                                                            # identity of an entry: its link and bin
@@ -454,12 +465,12 @@ class LinkRelation:
     def _finish(self):
         """Order the entries by receiver patch (gather_full reads ranges of patches); not when ``ordered`` is off."""
         if not self.ordered:
-            for k in ("row", "col", "coef", "wx", "wy", "wa", "cell"):
+            for k in ("row", "col", "coef", "wx", "wy", "wa", "cell") + (("ang",) if self.angles else ()):
                 setattr(self, k, self.ent[k])
             self.first = None
             return
         order = torch.argsort(self.ent["row"] // self.NB, stable=True)
-        for k in ("row", "col", "coef", "wx", "wy", "wa", "cell"):
+        for k in ("row", "col", "coef", "wx", "wy", "wa", "cell") + (("ang",) if self.angles else ()):
             setattr(self, k, self.ent[k][order])
         self.first = torch.searchsorted(self.row // self.NB, torch.arange(self.P + 1, device=self.row.device))
 
@@ -539,7 +550,7 @@ def same_entries(a, b):
         return False, dict(count=(len(a.ent["key"]), len(b.ent["key"])))
     oa, ob = torch.argsort(a.ent["key"]), torch.argsort(b.ent["key"])
     diff = {}
-    for k in ("key", "row", "col", "coef", "wx", "wy", "wa"):
+    for k in ("key", "row", "col", "coef", "wx", "wy", "wa") + (("ang",) if "ang" in a.ent and "ang" in b.ent else ()):
         x, y = a.ent[k][oa], b.ent[k][ob]
         diff[k] = int((x != y).reshape(len(x), -1).any(1).sum())
     return not any(diff.values()), diff

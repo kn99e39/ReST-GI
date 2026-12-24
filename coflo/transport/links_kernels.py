@@ -263,7 +263,14 @@ class KernelLinkRelation(LinkRelation):
             for o in range(3):
                 f = fz[r] * fp[o]
                 coef.append(dr.select(f > 1e-6, G * f / self.proj_ring[r], 0.))
-        return coef + zzc + ppc + kb + [bo]
+        if not self.angles:
+            return coef + zzc + ppc + kb + [bo]
+        hz = [dr.maximum((zhi[r] * zhi[r] - zlo[r] * zlo[r]) / (((r + 1) / nz) ** 2 - (r / nz) ** 2) / 2, 0.) for r in range(nz)]
+        hp = [dr.maximum((phi[o] - plo[o]) * nphi / 2, 0.) for o in range(3)]
+        rs = dr.clamp(dr.floor(zs * nz), 0, nz - 1)                            # the direction inside the sender's bin
+        zzs = dr.clamp((zs * zs - (rs / nz) ** 2) / (((rs + 1) / nz) ** 2 - (rs / nz) ** 2), 0., 1.)
+        pps = dr.clamp(ps * nphi - dr.clamp(dr.floor(ps * nphi), 0, nphi - 1), 0., 1.)
+        return coef + zzc + ppc + kb + [bo] + hz + hp + [zzs, pps]
 
     # ------------------------------------------------------------------------------------------------ entries
     def _run(self, kernel, *args):
@@ -277,6 +284,8 @@ class KernelLinkRelation(LinkRelation):
         if not hasattr(self, "d_centre"):
             self._import()
         out = dict(row=[], col=[], coef=[], wx=[], wy=[], wa=[], owner=[], key=[], cell=[])
+        if self.angles:
+            out["ang"] = []
         final, first = [], True
         while leaf.shape[1]:
             kids, kown = [], []
@@ -296,8 +305,9 @@ class KernelLinkRelation(LinkRelation):
         dr.flush_malloc_cache()                                         # hand the kernels' memory back (shared with torch)
         dev = self.car.device
         empty = dict(row=torch.long, col=torch.long, coef=torch.float32, wx=torch.float32, wy=torch.float32, wa=torch.float32,
-                     owner=torch.long, key=torch.long, cell=torch.int32)
-        return {k: (torch.cat(v) if v else torch.zeros((0, 4) if k in ("wx", "wy", "wa") else (0,), dtype=empty[k], device=dev))
+                     owner=torch.long, key=torch.long, cell=torch.int32, ang=torch.float32)
+        width = dict(wx=4, wy=4, wa=4, ang=7)
+        return {k: (torch.cat(v) if v else torch.zeros((0, width[k]) if k in width else (0,), dtype=empty[k], device=dev))
                 for k, v in out.items()}
 
     def _classify(self, c, own, first):
@@ -385,6 +395,9 @@ class KernelLinkRelation(LinkRelation):
             out["wx"].append(self.hat[self.hat_base[rlg] + (rig << rlg) + rjg])
             out["wy"].append(self.hat[self.hat_base[slg] + (sig << slg) + sjg])
             out["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ia, io])[:, None, :]).reshape(-1, 4).float())
+            if self.angles:
+                hz, hp = torch.stack(res[nz * 4 + 7:nz * 5 + 7], 1), torch.stack(res[nz * 5 + 7:nz * 5 + 10], 1)
+                out["ang"].append(torch.stack((zzc[ia, ir], hz[ia, ir], ppc[ia, io], hp[ia, io], res[nz * 5 + 10][ia], res[nz * 5 + 11][ia], slg.to(DT)), -1).float())
             out["owner"].append(own[g])
             out["cell"].append(((rlg << 16) | (rig << 8) | rjg).to(torch.int32))
             if self.keys:

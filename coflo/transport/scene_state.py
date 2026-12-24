@@ -68,7 +68,7 @@ class SceneState:
     # ------------------------------------------------------------------------------------------------- lifecycle
     @classmethod
     def build(cls, adapter, carrier, operators, spatial, *, launches, packets, seed, configuration, parameters,
-              generator=None, geometry=None, medium=None, keep=None, arms=None):
+              generator=None, geometry=None, medium=None, keep=None, arms=None, coupling=None):
         """Runs coflo_response once and keeps the emitted states (all, or the names in keep) on the host."""
         state = cls(configuration, parameters, carrier)
         t0 = time.time()
@@ -80,7 +80,7 @@ class SceneState:
 
         state.timing = coflo_response(adapter, carrier, operators, spatial, emit, launches=launches, packets=packets,
                                       seed=seed, generator=generator, geometry=geometry, medium=medium,
-                                      arms=arms)
+                                      arms=arms, coupling=coupling)
         state.timing["build_total"] = time.time() - t0
         state.events.append(dict(event="built", names=sorted(state.fields), seconds=state.timing["build_total"]))
         return state

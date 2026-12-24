@@ -535,3 +535,53 @@ boundary, which the section 12 state does not have); glossy, mirror or glass sur
 the first non-specular surface.
 
 Package: `evaluation/145/first_hit_limits/` (two figures, `index.html`, `index.pdf`, `summary.json`, `manifest.json`).
+
+## 14. Owner decisions of 2026-12-24, night (second set); atlas default; link coupling in the canonical composition (development)
+
+**Owner decisions.**
+
+- "atlas로 바꿔. 그리고 coupling 연결 작업 계속 진행해": a mesh surface is partitioned by the UV-informed atlas in its
+  object frame by default (commit `4340cfac`: `SurfaceSpec` resolves `partition`, `frame`, `chart`, `sweep` left unset
+  to the atlas in the object frame; naming `chart` or `sweep` selects the grid partition with its former defaults).
+- Directive for the continuation of this worklog (verbatim):
+
+  > First-hit Readout을 CoFLO의 새로운 실행 구조 후보로 채택하고 개발을 계속한다.
+  > 1. 새로운 Geometry Relation을 Canonical CoFLO의 실제 Functional Transport Composition에 연결한다. 모든 개발은 coflo/ 내부에서 진행하며, experiments/에 별도의 프레임워크를 만들지 않는다.
+  > 2. 기존 Spatial·Angular Functional Representation과 LOW + Single Flight + Global Factor 구조를 보존한다. 현재 Fast Path의 방향 독립적인 Radiosity State로 대체하지 않는다.
+  > 3. First-hit Functional Readout을 구현한다. 이상적인 반사·굴절처럼 Delta Scattering이 발생하는 경우에는 물리적으로 경로를 연장하여 Non-delta Surface에서 State를 읽는 방식을 검증한다. 특정 재질이나 형상에 종속적인 우회 경로는 만들지 않는다.
+  > 4. LOW와 Functional State 사이의 광수송 경로 소유권을 명확하게 유지하여 누락이나 중복 계산을 방지한다.
+  > 5. Glossy, Mirror, Dielectric에 대한 실제 CoFLO 렌더링을 검증한다. 카메라에서 직접 관측하는 반사·굴절뿐 아니라 해당 표면이 Sender로 작용하는 Sharp Interreflection과 Caustic도 확인한다.
+  > 6. 기존 Fidelity를 저해하지 않으면서 앞서 확인한 Fast Path의 성능상 이점을 확보하는 것을 목표로 한다. Angular Resolution의 일괄 확대나 불필요한 Bitwise 검증은 지양한다.
+  >
+  > 현재 비학습 Fast Path는 성능 및 품질 비교를 위한 내부 Baseline으로 보존한다. 새로운 독립 실험체를 만드는 것이 아니라 Canonical CoFLO 자체를 발전시키는 작업임을 명심한다.
+
+**Link coupling (`coflo/transport/link_coupling.py`, canonical code).** `LinkCoupling(relation).apply(outgoing)`
+returns the incident state C outgoing from a link relation built with `angles=True`, without tracing. Per entry the
+relation now also stores the footprint's box inside the receiver bin (centre and half width in both bin coordinates),
+the place of the departure direction inside the sender bin and the sender level (`ang`, seven numbers; tensor
+reference and kernels, same values to 2e-4). The sender's radiance is the outgoing state's lumped radiance averaged
+over the sender element's cell at that place in the bin; the flux is spread as a box over the receiver element's cell
+and over the footprint's box, and projected on the incident state's hat nodes (per-cell angular accumulation, then
+cells to spatial nodes). `compose._couple`, `compose.coflo_response` and `SceneState.build` take `coupling=`; with it
+every coupling of the composition (first flight, learned Global part, explicit part) uses the relation. Not handled:
+domain boundaries with ray interfaces and exit rays, charts with per-node masses (mesh surfaces), and mesh surfaces
+as blockers.
+
+**Comparison with the traced coupling** (`experiments/coflo145/coupling_check.py`, measurement script; fixture room,
+288 patches, the fixture's compiled operators; source state and q = S s traced as before; traced reference = mean of
+two couplings of 64 launches x 4 M rays, 12.1 to 12.6 s each on the RTX 5080; RMS difference relative to the RMS of
+the reference at three groupings; `results/coflo145/links_dev/coupling_check1.json`).
+
+| pose | setting | entries | apply | incident E1: patch / address / node | single = S E1: patch / address / node | flux ratio |
+|---|---|---|---|---|---|---|
+| rest | level 1 | 0.73 M | 21.0 ms | 2.00 % / 8.46 % / 43.6 % | 2.05 % / 2.06 % / 5.7 % | 0.9953 |
+| rest | level 2 | 3.49 M | 156 ms (first call) | 1.18 % / 5.52 % / 34.9 % | 1.23 % / 1.24 % / 3.1 % | 0.9955 |
+| cube_turn | level 1 | 0.73 M | 21.0 ms | 1.95 % / 8.31 % / 43.5 % | 2.00 % / 2.01 % / 5.7 % | 0.9951 |
+| cube_turn | level 2 | 3.47 M | 58.0 ms | 1.17 % / 5.53 % / 35.0 % | 1.22 % / 1.23 % / 3.2 % | 0.9957 |
+| test002 | level 1 | 0.71 M | 20.6 ms | 1.93 % / 12.89 % / 56.1 % | 1.89 % / 1.92 % / 9.1 % | 0.9976 |
+| test002 | level 2 | 3.34 M | 56.0 ms | 1.36 % / 8.84 % / 42.5 % | 1.40 % / 1.42 % / 5.3 % | 0.9977 |
+
+The traced reference against itself (its two couplings): incident 0.13 to 0.14 % per patch, 0.56 to 0.72 % per
+address, 7.8 to 11.8 % per node; single 0.12 to 0.14 % per patch, 0.13 to 0.14 % per address, 0.4 to 0.5 % per node.
+The per-node difference of the incident state is mostly a difference of single angular nodes that the response S
+averages; total flux is 0.2 to 0.5 % low. Not compared here: images, the learned Global part, non-diffuse responses.

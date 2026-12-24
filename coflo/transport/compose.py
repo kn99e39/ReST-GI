@@ -42,10 +42,17 @@ def _ray_specs(medium):
     return [d.spec for d in _domains(medium) if getattr(d, "interface", "state") == "rays"]
 
 
-def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20):
+def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20, coupling=None):
     """E = C outgoing; the rays reaching ray-interface domain boundaries are also kept (incident.boundary). Domain
     exits kept as rays (outgoing.exits) are traced as they are, in place of their boundary rows of the outgoing
-    state, which are excluded from the sampled coupling."""
+    state, which are excluded from the sampled coupling.
+
+    coupling: an object with apply(outgoing) -> incident that stands for C of this pose without tracing
+    (coflo.transport.link_coupling.LinkCoupling); launches, packets and seed are then not used."""
+    if coupling is not None:
+        if _ray_specs(medium) or getattr(outgoing, "exits", None) is not None:
+            raise NotImplementedError("a coupling object with ray-interface domains or exit rays")
+        return coupling.apply(outgoing)
     incident = FunctionalField(carrier, 7, 7)
     specs = _ray_specs(medium)
     capture = BoundaryRays(specs) if specs else None
@@ -101,14 +108,16 @@ def _sync():
 
 
 def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, packets, seed, generator=None,
-                   geometry=None, medium=None, emit_q=False, arms=None):
+                   geometry=None, medium=None, emit_q=False, arms=None, coupling=None):
     """Builds the outgoing states and hands each to emit(name, field) as soon as it exists (names: single, learned,
     explicit; learned and explicit need a generator); the caller reads or stores it, and it is dropped afterwards.
     An outgoing (5, 11) state is 2.3 KB per address (about 3 GB for 1,300 patches), so at most two stay resident;
     the Single-flight state waits on the host while the Global part is built. Returns the timings.
 
     arms: optional {name: generator} of further generators evaluated on the same source state and coupling seed as
-    the production generator (for example its untrained scale-only arm); each emits learned_<name>."""
+    the production generator (for example its untrained scale-only arm); each emits learned_<name>.
+
+    coupling: C of this pose as an object (see _couple); without it every coupling is traced."""
     t = {}
     t0 = _sync()
     s = _source(adapter, carrier, packets, launches, seed, medium)
@@ -122,7 +131,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     t2 = _sync(); t["response_q"] = t2 - t1
     if emit_q or medium is not None:
         emit("q", q)                       # the camera reads q on domain boundaries (L1 at x1, L2 at x2)
-    E1 = _couple(adapter, carrier, q, launches, packets, seed + 101, medium)
+    E1 = _couple(adapter, carrier, q, launches, packets, seed + 101, medium, coupling=coupling)
     del q
     t3 = _sync(); t["couple_E1"] = t3 - t2
     single = R(E1, 2)
@@ -143,7 +152,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     SE = R(E, 3)
     del E
     t6 = _sync(); t["response_E"] = t6 - t5
-    incident = _couple(adapter, carrier, SE, launches, packets, seed + 303, medium)
+    incident = _couple(adapter, carrier, SE, launches, packets, seed + 303, medium, coupling=coupling)
     del SE
     learned = R(incident, 4)
     del incident
@@ -158,7 +167,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
         release_device_memory()
         SE = R(E, 3)
         del E
-        incident = _couple(adapter, carrier, SE, launches, packets, seed + 303, medium)
+        incident = _couple(adapter, carrier, SE, launches, packets, seed + 303, medium, coupling=coupling)
         del SE
         out = R(incident, 4)
         del incident
@@ -171,7 +180,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     if single_exits is not None:
         single.exits = single_exits
     del host, single_exits
-    incident = _couple(adapter, carrier, single, launches, packets, seed + 202, medium)
+    incident = _couple(adapter, carrier, single, launches, packets, seed + 202, medium, coupling=coupling)
     del single
     explicit = R(incident, 5)
     del incident
