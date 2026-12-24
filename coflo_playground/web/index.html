@@ -135,6 +135,9 @@
     <div class="row"><label for="s-channel">Channel</label><div class="ctl"><select id="s-channel">
       <option value="total">total</option><option value="low">LOW only: emitters, n = 1, 2</option>
       <option value="high">HIGH only: n ≥ 3</option></select></div></div>
+    <div class="row"><label for="s-patch">Patches</label><div class="ctl"><select id="s-patch">
+      <option value="off">off</option><option value="edges">borders over the image</option>
+      <option value="colors">one colour per patch</option></select></div></div>
     <div class="row"><label for="s-res">Resolution</label><div class="ctl"><select id="s-res">
       <option>128</option><option>192</option><option>256</option><option>384</option><option>512</option></select></div></div>
     <div class="row"><label for="s-preview">Preview spp</label><div class="ctl">
@@ -158,7 +161,7 @@
       <li><kbd>Shift</kbd>+<kbd>drag</kbd>: move along the up axis</li>
       <li><kbd>Q</kbd> / <kbd>E</kbd>: rotate the selected box (5°; with <kbd>Shift</kbd> 1°)</li>
       <li><kbd>drag</kbd> on empty space, or right button: orbit · <kbd>Ctrl</kbd>+<kbd>drag</kbd> or middle button: pan · wheel: dolly</li>
-      <li><kbd>Esc</kbd>: deselect · <kbd>R</kbd>: rebuild state</li>
+      <li><kbd>Esc</kbd>: deselect · <kbd>R</kbd>: rebuild state · <kbd>P</kbd>: next patch view</li>
     </ul>
   </section>
 </aside>

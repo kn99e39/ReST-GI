@@ -10,7 +10,9 @@ Per state build (the Phase D configuration rebuild and coflo.transport.compose.c
 
 What the playground adds is only how the result is held. Phase D keeps every emitted state apart on the host; the
 viewport needs their sum T = single + explicit + learned, so the emitted states are summed as they arrive and one
-state stays on the device for reading (plus, with a medium, the rows of q on the medium boundary). Depending on the
+state stays on the device for reading (plus, with a medium, the rows of q on the medium boundary). A scene without a
+trained generator (cushion) has T = b_2 + b_3 + ... instead: every order explicitly from the one before it
+(coflo.transport.compose.explicit_orders, the diagnostic arm the WL141 batches use). Depending on the
 free device memory the sum is formed on the device or on the host (`state_memory`); the stage timings say which.
 """
 
@@ -66,10 +68,10 @@ class ZeroOnPatches:
 
 class CofloBackend:
     def __init__(self, scene="near", resolution=256, checkpoints=None, edit_mode="inplace", state_memory="auto",
-                 generator=True, components=True):
+                 generator=True, components=True, partition="grid"):
         if state_memory not in ("auto", "device", "host"):
             raise ValueError(state_memory)
-        self.scene = scenes.make(scene, resolution, edit_mode)      # sets the Mitsuba variant
+        self.scene = scenes.make(scene, resolution, edit_mode, partition)      # sets the Mitsuba variant
         import torch
         self.torch = torch
         self.state_memory = state_memory
@@ -83,7 +85,7 @@ class CofloBackend:
         self.last_mode = None
         self._describe = dict(self.scene.describe(), edit_mode=self.scene.edit_mode,
                               components=None if self.comp is None else self.comp["files"],
-                              patches=int(self.scene.car.NP),
+                              patches=int(self.scene.car.NP), patch_surfaces=self._patch_surfaces(),
                               state_bytes=int(self._field_bytes()))
 
     # ------------------------------------------------------------------------------------------ description
@@ -143,6 +145,35 @@ class CofloBackend:
         for s, o in self.scene.spec_object.items():
             out[spec == s] = o
         return out
+
+    def _patch_surfaces(self):
+        """[surface id, first patch, patch count] of every carrier surface (its patches are numbered consecutively)."""
+        car = self.scene.car
+        count = np.bincount(car.patch_surface.cpu().numpy(), minlength=len(car.specs))
+        first = np.concatenate(([0], np.cumsum(count)[:-1]))
+        return [[s.shape_id, int(a), int(n)] for s, a, n in zip(car.specs, first, count)]
+
+    def patches(self):
+        """int32 [res, res]: carrier patch seen at each pixel centre, by the lookup the state is read with (-1: no
+        carrier surface, i.e. an emitter or nothing)."""
+        import drjit as dr
+        import mitsuba as mi
+        from coflo.physical.interop import bool_torch, index_torch, to_torch3
+        from coflo.physical.tracing import facing
+        fx, car, res = self.scene.fx, self.scene.car, self.cam.resolution
+        ray, pixel = self.cam.rays(0, 1, jitter=False)
+        si = fx.scene.ray_intersect(ray)
+        index = fx.shape_index(si)
+        facing(fx, si, index, ray.d)
+        ok = si.is_valid() & (index < len(fx.specs)) & dr.eq(si.emitter(fx.scene, si.is_valid()), None)
+        rows = self.torch.nonzero(bool_torch(ok))[:, 0]
+        out = self.torch.full((res * res,), -1, dtype=self.torch.int32, device="cuda")
+        if len(rows):
+            pick = lambda x: x[rows]
+            patch = car.locate(pick(index_torch(index)), pick(to_torch3(si.p)), pick(to_torch3(si.to_world(si.wi))),
+                               pick(index_torch(si.prim_index)))[0]
+            out[pick(index_torch(pixel))] = patch.to(self.torch.int32)
+        return out.reshape(res, res).cpu().numpy()
 
     # ------------------------------------------------------------------------------------------ frames
     def trace(self, spp, seed):
@@ -241,7 +272,8 @@ class CofloBackend:
         # assembled reconstruction. Assembly is linear and idempotent, so the running mean below stays assembled.
         from coflo.transport.readout import assemble_values
         car = self.scene.car
-        assemble_values(new, car, (5, 5, 11, 11))
+        # the edge reconstruction is asked for only where it is used: branches without the WL141 readout lack the option
+        assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}))
         if q_rows is not None:
             assemble_values(q_rows, car, (5, 5, 11, 11), patches=q_patches)
             assemble_values(s_rows, car, (5, 5, 11, 11), patches=q_patches)
@@ -280,7 +312,7 @@ class CofloBackend:
                 raise Aborted(stage)
 
         t0 = self._sync()
-        gs = sc.scenes_b.group_scale_fn(fx, car)
+        gs = sc.group_scale()
         spatial = SpatialWeights(car, 7, 5, gs, per_node=settings.spatial_per_node, seed=seed + 2)
         t1 = self._sync()
         t["spatial_weights"] = _ms(t1 - t0)
@@ -310,7 +342,8 @@ class CofloBackend:
             geo = PatchGeometry(car, F, op, GT.patch_response_features(car, gs, ops), frame)
             t["patch_geometry"] = _ms(self._sync() - t2)
             check("relations")
-        last = "explicit" if gen is not None else "single"
+        orders = comp.get("explicit_orders") or 0       # no generator: T = b_2 .. b_orders, physically
+        last = "explicit" if gen is not None else f"order {orders + 1}" if orders > 2 else "single"
         acc = {"T": None, "q": None, "s": None, "ms": 0.0}
         rows = lambda field: field.values.view(car.NP, -1, 3)[q_patches].reshape(-1, 3).clone()
 
@@ -319,8 +352,10 @@ class CofloBackend:
             if name == "q":
                 if q_patches is not None:
                     acc["q"] = rows(field)
-            elif name in ("single", "learned", "explicit"):
+            elif name in ("single", "learned", "explicit") or name.startswith("order"):
                 v = field.values
+                if name == "single" and orders > 2:
+                    acc["start"] = v.clone()
                 if name == "single" and q_patches is not None:
                     acc["s"] = rows(field)          # n = 2 at a first hit on the boundary; the rest of T is n >= 3
                 if mode == "device":
@@ -338,6 +373,18 @@ class CofloBackend:
                                 seed=seed + 50, generator=gen, geometry=geo, medium=medium)
         for k, v in timing.items():
             t[f"state_{k}"] = _ms(v)
+        if orders > 2:
+            from coflo.transport.compose import explicit_orders
+            from coflo.transport.field import FunctionalField
+            t0 = self._sync()
+            start = FunctionalField(car, 5, 11, values=acc.pop("start"))
+            run = explicit_orders(fx, car, ops, spatial, start, 2, orders, launches=settings.launches,
+                                  packets=settings.packets, seed=seed + 100, medium=medium)
+            del start
+            for k, field_k in run:                      # b_k is read by the camera as path order n = k + 1
+                emit(f"order {k + 1}", field_k)
+                del field_k
+            t["state_orders"] = _ms(self._sync() - t0)
         t["state_accumulate"] = round(acc["ms"], 2)
         return acc["T"], acc["q"], acc["s"], q_patches
 
@@ -365,12 +412,12 @@ def _ms(seconds):
     return round(seconds * 1000, 2)
 
 
-def selfcheck(scene="near", resolution=128, spp=8):
+def selfcheck(scene="near", resolution=128, spp=8, partition="grid"):
     """Compares in-place editing with a full rebuild after every movable object was moved once: first-hit object ids,
     the direct image (same camera seed) and the carrier's patch centres. Needs the GPU; loads no learned component."""
     import torch
     out = {}
-    backends = {m: CofloBackend(scene, resolution, edit_mode=m, components=False) for m in ("inplace", "rebuild")}
+    backends = {m: CofloBackend(scene, resolution, edit_mode=m, components=False, partition=partition) for m in ("inplace", "rebuild")}
     cfg = backends["inplace"].default_config()
     moved = {}
     for name in cfg:
@@ -391,17 +438,18 @@ def selfcheck(scene="near", resolution=128, spp=8):
         n = car.NP
         centres, normals, _ = car.rays(torch.arange(n, device="cuda"), torch.zeros(n, dtype=torch.long, device="cuda"),
                                        torch.full((n, 4), .5, dtype=torch.float64, device="cuda"))
-        res[mode] = dict(ids=b.ids(), direct=direct, centres=centres.cpu().numpy(), normals=normals.cpu().numpy(),
+        res[mode] = dict(ids=b.ids(), patches=b.patches(), direct=direct, centres=centres.cpu().numpy(), normals=normals.cpu().numpy(),
                          mode=b.scene.edit_mode, fallback=b.scene.fallback)
     a, r = res["inplace"], res["rebuild"]
     out["moved"] = moved
     out["inplace_mode_in_force"] = a["mode"]
     out["inplace_fallback"] = a["fallback"]
     out["ids_differing_pixels"] = int((a["ids"] != r["ids"]).sum())
+    out["patches_differing_pixels"] = int((a["patches"] != r["patches"]).sum())
     den = float(np.linalg.norm(r["direct"])) or 1.0
     out["direct_relative_l2"] = float(np.linalg.norm(a["direct"] - r["direct"])) / den
     out["patch_centre_max_abs"] = float(np.abs(a["centres"] - r["centres"]).max())
     out["patch_normal_max_abs"] = float(np.abs(a["normals"] - r["normals"]).max())
-    out["ok"] = (a["mode"] == "inplace" and out["ids_differing_pixels"] == 0 and out["direct_relative_l2"] < 1e-3
+    out["ok"] = (a["mode"] == "inplace" and out["ids_differing_pixels"] == 0 and out["patches_differing_pixels"] == 0 and out["direct_relative_l2"] < 1e-3
                  and out["patch_centre_max_abs"] < 1e-9 and out["patch_normal_max_abs"] < 1e-9)
     return out
