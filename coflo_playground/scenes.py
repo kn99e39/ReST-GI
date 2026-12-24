@@ -79,12 +79,16 @@ def cushion_modules():
 def lambert_components():
     """Components of the cushion room: the compiled Lambert response of WL141 (all its surfaces are diffuse) and no
     generator. `explicit_orders` = k: the state holds b_2 .. b_k, each order from the one before it."""
-    import torch
-    from coflo.transport.operator import AngularCompiler
-    S, _ = cushion_modules()
-    torch.manual_seed(1)                # lambert() draws from the global stream
-    torch.cuda.manual_seed_all(1)
-    ops = {0: AngularCompiler(4, 16, 7, 11).compile([S.lambert], 512, seed=1)}
+    from coflo.transport import operator
+    if hasattr(operator, "DiffuseResponse"):    # the response with its value: the operator has no sampling pattern
+        response = operator.DiffuseResponse(seed=1)
+    else:                                       # branches before WL145: drawn directions alone
+        import torch
+        S, _ = cushion_modules()
+        torch.manual_seed(1)                    # lambert() draws from the global stream
+        torch.cuda.manual_seed_all(1)
+        response = S.lambert
+    ops = {0: operator.AngularCompiler(4, 16, 7, 11).compile([response], 512, seed=1)}
     return dict(operators=ops, generator=None, frame=None, kernel=None, explicit_orders=CushionScene.DEPTH - 1,
                 files=dict(operators="compiled Lambert response", generator="none"))
 

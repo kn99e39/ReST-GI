@@ -4,6 +4,10 @@ point_response(adapter, carrier, patch, q, scale, bind=None) returns a callable 
 in the carrier frame (t, b, n) at that point, light side. bind defaults to the adapter's physical response (oracle /
 reference operators); learned responses pass their own bind(si, active). The weight is divided by the point's RGB
 group scale, so textured groups compile to a unit operator.
+
+When the bound response can give the density of a drawn direction and its value at a pair of directions
+(``sample_density`` and ``eval_pdf``, as coflo.physical.mesh_scene.BsdfResponse does), the returned object also has
+``sample`` and ``evaluate``, the interface of the lattice technique of coflo.transport.operator.AngularCompiler.
 """
 
 import drjit as dr
@@ -25,7 +29,7 @@ def point_response(adapter, carrier, patch, q, scale, bind=None, seed=0):
     bind = bind or adapter.bind
     calls = [0]
 
-    def response(wi_local):
+    def hit(wi_local):
         N = len(wi_local)
         origin = (p + nn * 1e-3).expand(N, 3)
         ray = mi.Ray3f(to_dr3(origin, mi.Point3f), to_dr3((-nn).expand(N, 3)))
@@ -34,16 +38,40 @@ def point_response(adapter, carrier, patch, q, scale, bind=None, seed=0):
         if sided(adapter):
             si = facing(adapter, si, adapter.shape_index(si), ray.d)
         world = wi_local.to(torch.float64) @ frame
-        wi = si.to_local(to_dr3(world))
+        return si, active, si.to_local(to_dr3(world))
+
+    def draw(wi_local, density):
+        si, active, wi = hit(wi_local)
         adapter.reseed(seed * 1000003 + calls[0])
-        gen = rng(N, seed * 7919 + calls[0])
+        gen = rng(len(wi_local), seed * 7919 + calls[0])
         calls[0] += 1
         r = bind(si, active)
-        wo, _, weight, valid = r.sample(wi, gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32()),
+        sample = r.sample_density if density else r.sample
+        wo, pdf, weight, valid = sample(wi, gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32()),
                                         active & (wi.z > 1e-7), importance=True)
         wo_world = to_torch3(si.to_world(wo))
-        return wo_world @ frame.T, to_torch_rgb(weight) / scale_t, bool_torch(valid & active)
+        out = (wo_world @ frame.T, to_torch_rgb(weight) / scale_t, bool_torch(valid & active))
+        return out + (pdf.torch().to(torch.float64),) if density else out
 
+    def response(wi_local):
+        return draw(wi_local, False)
+
+    probe = bind(*hit(torch.tensor([[0., 0., 1.]], dtype=torch.float64, device="cuda"))[:2])
+    if not (hasattr(probe, "sample_density") and hasattr(probe, "eval_pdf")):
+        return response
+
+    def evaluate(wi_local, wo_local):
+        """(f cos(wo) / scale [N, 3], density of drawing wo per solid angle [N]) at pairs of local directions."""
+        si, active, wi = hit(wi_local)
+        wo = si.to_local(to_dr3(wo_local.to(torch.float64) @ frame))
+        ok = active & (wi.z > 1e-7) & (wo.z > 1e-7)
+        value, pdf = bind(si, active).eval_pdf(wi, wo, ok, importance=True)
+        keep = bool_torch(ok)
+        value = torch.where(keep[:, None], to_torch_rgb(value), torch.zeros((len(keep), 3), dtype=torch.float64, device="cuda"))
+        return value / scale_t, torch.where(keep, pdf.torch().to(torch.float64), torch.zeros(len(keep), dtype=torch.float64, device="cuda"))
+
+    response.sample = lambda wi_local: draw(wi_local, True)
+    response.evaluate = evaluate
     return response
 
 

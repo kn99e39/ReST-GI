@@ -50,7 +50,7 @@ from coflo.transport.compose import coflo_response, explicit_orders             
 from coflo.transport.domain import DielectricOperator                           # noqa: E402
 from coflo.transport.field import FunctionalField                               # noqa: E402
 from coflo.transport.link_coupling import LinkCoupling, scene_coupling          # noqa: E402
-from coflo.transport.operator import AngularCompiler, SpatialWeights, rotation_operators    # noqa: E402
+from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, rotation_operators    # noqa: E402
 from coflo.transport.readout import assemble_values                             # noqa: E402
 
 GREY = dict(type="rgb", value=[.9, .9, .9])
@@ -88,10 +88,11 @@ class Scene:
         self.case, self.pose, mats = case, pose, CASES[case]
         poses = L.POSES[pose]
         self.diel, self.domain_parts, self.delta = None, None, False
-        if not mats:                            # the fixture as the earlier WL145 runs built it (one Lambert operator, albedo as scale)
+        if not mats:                            # the fixture of the earlier WL145 runs (one diffuse operator, albedo as scale)
             fx = L.fixture("P", pose, resolution)
-            if per_node != 512:                 # the fixture's own compile uses 512 samples per node
-                fx.ops = {0: AngularCompiler(4, 16, 7, 11).compile([S.lambert], per_node, seed=1)}
+            # The fixture compiles its operator from a plain callable (drawn directions alone, whose sampling error a
+            # read at the first hit shows as radial streaks); here the same response is compiled with its value.
+            fx.ops = {0: AngularCompiler(4, 16, 7, 11).compile([DiffuseResponse(seed=1)], per_node, seed=1)}
             self.scene, self.adapter, self.carrier, self.meshes = fx.scene, fx.adapter, fx.carrier, fx.meshes
             self.ops, self.group_scale = fx.ops, fx.group_scale
             self.spatial = SpatialWeights(fx.carrier, 7, 5, fx.group_scale, per_node=spatial, seed=seed + 1, stratified=True)
