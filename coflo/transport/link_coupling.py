@@ -27,6 +27,8 @@ radiance is taken at one direction per link, so a receiver element that is large
 resolve a narrow outgoing lobe; domain boundaries with ray interfaces and exit rays are not handled.
 """
 
+import math
+
 import torch
 
 from ..geometry.surfaces import SurfaceCarrier
@@ -206,21 +208,33 @@ class LinkCoupling:
         return incident
 
 
-def scene_coupling(adapter, carrier, *, source=True, ordered=False, **settings):
+def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, lobe_floor=.25, **settings):
     """The link coupling of an adapter's scene: the relation among the carrier's surfaces, with the scene's emitting
     surfaces (adapter.emitters) as fixed blockers, and, with ``source``, a second relation of the links that leave the
     emitting surfaces, which gives the source state. settings: the relation's parameters (eps, max_level, ...).
-    ordered=True keeps the entries in the order a generator's gather_full needs."""
+    ordered=True keeps the entries in the order a generator's gather_full needs.
+    lobes: per surface of the carrier, the half-angle (radians) of its response lobe
+    (coflo.physical.response_sampling.lobe_half_angles; 0 for a delta response). A lobe narrower than a direction bin
+    keeps the angular detail of the light that arrives, so the sender elements of the links that leave such a surface,
+    and of the light's links that arrive on it, are split further (LinkRelation lobe_s, lobe_r): by the lobe's solid
+    angle as a fraction of a bin, not below lobe_floor. None: every surface counts as a bin or wider."""
     from .links_kernels import KernelLinkRelation
     lights = list(getattr(adapter, "emitters", ()))
     unit = lambda spec: torch.linalg.inv(torch.as_tensor(spec.to_world, dtype=torch.float64, device=carrier.device).reshape(4, 4))
-    relation = KernelLinkRelation(carrier, angles=True, ordered=ordered, fixed=[(s.kind, unit(s)) for s, _ in lights], **settings)
+    lobe = None
+    if lobes is not None:
+        lobe = torch.as_tensor(lobes, dtype=torch.float64, device=carrier.device) / (math.pi / carrier.nphi)
+        lobe = (lobe.clamp(max=1.) ** 2).clamp_min(lobe_floor)
+    relation = KernelLinkRelation(carrier, angles=True, ordered=ordered, fixed=[(s.kind, unit(s)) for s, _ in lights],
+                                  lobe_s=lobe, **settings)
     if not (source and lights):
         return LinkCoupling(relation)
     full = SurfaceCarrier(list(carrier.specs) + [s for s, _ in lights], device=carrier.device)
     for i, spec in enumerate(carrier.specs):                                    # the carrier may have been edited already
         if not torch.equal(carrier._matrices[i][0], full._matrices[i][0]):
             full.set_pose(spec.shape_id, carrier._matrices[i][0])
+    wide = torch.ones(len(lights), dtype=torch.float64, device=carrier.device)
     leaving = KernelLinkRelation(full, angles=True, ordered=False, senders=[s.shape_id for s, _ in lights],
-                                 receivers=[s.shape_id for s in carrier.specs], **settings)
+                                 receivers=[s.shape_id for s in carrier.specs],
+                                 lobe_r=None if lobe is None else torch.cat((lobe, wide)), **settings)
     return LinkCoupling(relation, source=leaving, emitters={s.shape_id: rgb for s, rgb in lights})

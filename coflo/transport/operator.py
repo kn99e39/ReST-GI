@@ -49,6 +49,16 @@ def direction_bins(nz, nphi, w):
     return r * nphi + k, zz, (phf * nphi - k).clamp(0, 1)
 
 
+def hat_cell_means(size, cells, device="cuda"):
+    """[size, cells]: the mean of every hat of a size-node lattice on [0, 1] over each of ``cells`` equal cells."""
+    h = 1.0 / (size - 1)
+    edge = torch.arange(cells + 1, dtype=DT, device=device) / cells
+    t = (edge[None, :] - torch.arange(size, dtype=DT, device=device)[:, None] * h) / h
+    below, above = (t.clamp(-1, 0) + 1) ** 2 / 2, .5 - (1 - t.clamp(0, 1)) ** 2 / 2       # integral of the unit hat up to t
+    area = below + above
+    return (area[:, 1:] - area[:, :-1]) * h * cells
+
+
 def stencil_1d(size, x):
     """Two-node linear stencil on [0, 1] with size nodes: (lower index, weight of lower, weight of upper)."""
     t = x.clamp(0, 1) * (size - 1)
@@ -58,10 +68,23 @@ def stencil_1d(size, x):
 
 
 class AngularCompiler:
-    """Compiles K_g by sampling a response at representative surface points.
+    """Compiles K_g from a response at representative surface points.
 
     response(wi_local [N, 3] torch) -> (wo_local [N, 3], weight [N, 3], valid [N]) in the carrier's local frame
     (t, b, n), light side (wi toward the source, weight = f cos / pdf).
+
+    An entry of K is the flux that a hat of the incident lattice sends into a hat of the outgoing lattice. A direction
+    drawn from the response lands in four outgoing nodes out of NB a_out^2, so from the drawn directions alone an
+    entry is built from far less than one direction, and K carries that sampling error as one fixed pattern over the
+    outgoing directions, the same on every patch of the group. A read at the first hit shows it as radial streaks on a
+    diffuse surface, whose outgoing state must not depend on the direction at all (WL145). A response that can also be
+    evaluated,
+
+      response.sample(wi) -> (wo, weight, valid, pdf [N])         pdf of wo per solid angle, infinite for a delta event
+      response.evaluate(wi, wo) -> (f cos(wo) [N, 3], pdf [N])    the value divided by the scale, like the weight
+
+    is therefore also integrated on the outgoing lattice itself (the lattice technique of compile). A plain callable
+    is compiled from its drawn directions alone.
     """
 
     def __init__(self, nz, nphi, a_in, a_out, device="cuda"):
@@ -83,25 +106,141 @@ class AngularCompiler:
                 for c in range(3):
                     K[c].view(-1).index_add_(0, flat, (weight[:, c] * wz * wp * scale).to(K.dtype))
 
-    def compile(self, responses, per_node, seed, batch_nodes=256):
-        """responses: list of callables (representative points of one group, already divided by their RGB scale
-        inside the callable). Returns K [3, n_out, n_in] float32, averaged over the representatives."""
+    def bin_measure(self):
+        """[NB] projected solid angle of every direction bin."""
+        ring = torch.arange(self.nz, dtype=DT, device=self.device).repeat_interleave(self.nphi)
+        return (math.pi / self.nphi) * (((ring + 1) / self.nz) ** 2 - (ring / self.nz) ** 2)
+
+    def lattice_points(self, grid):
+        """The raster of the lattice technique: grid x grid equal cells of (zz, pp) in every outgoing bin, the response
+        evaluated at each cell's midpoint. Returns (local directions of the midpoints [NB grid^2, 3], raster points per
+        solid angle there [NB grid^2], mean of every outgoing hat node over every cell of one bin [a_out^2, grid^2]).
+
+        The hats are integrated over the cells exactly (hat_cell_means), the response is taken as constant in a cell.
+        A response that is constant in (zz, pp), a diffuse one, is therefore integrated exactly for every raster and
+        every outgoing lattice; hat values at the midpoints would do so only for a raster aligned with the nodes and
+        leave a fixed pattern over the outgoing directions otherwise."""
+        dev, a = self.device, self.a_out
+        mid = (torch.arange(grid, dtype=DT, device=dev) + .5) / grid
+        zz, pp = torch.meshgrid(mid, mid, indexing="ij")
+        bins = torch.arange(self.NB, device=dev).repeat_interleave(grid * grid)
+        w = bin_directions(self.nz, self.nphi, bins, zz.reshape(-1).repeat(self.NB), pp.reshape(-1).repeat(self.NB))
+        density = grid * grid * w[:, 2] / self.bin_measure()[bins]
+        hat = hat_cell_means(a, grid, dev)
+        return w, density, (hat[:, None, :, None] * hat[None, :, None, :]).reshape(a * a, grid * grid)
+
+    def compile(self, responses, per_node, seed, batch_nodes=256, lattice_passes=4, grid=None, pair_chunk=1 << 21):
+        """responses: list of responses (representative points of one group, already divided by their RGB scale
+        inside the response). Returns K [3, n_out, n_in] float32, averaged over the representatives.
+
+        K[(bo, ao), (bi, ai)] = E_wi [ integral hat_ao(wo) f(wi, wo) cos(wo) d wo ], wi drawn from the incident hat.
+        Two techniques estimate it and are combined with the balance heuristic over the pair (wi, wo):
+
+          drawn    per_node incident directions, one direction wo drawn from the response for each (every response)
+          lattice  lattice_passes incident directions (a square number, stratified in the hat), the response
+                   evaluated at the raster of every outgoing bin (responses with ``evaluate`` only)
+
+        Every sample of either technique contributes f cos / (per_node p(wo | wi) + lattice_passes d(wo)), with p the
+        response's density of drawing wo and d the raster's points per solid angle. A delta event (infinite p) keeps
+        its whole weight; a lobe that is narrow against the raster stays with the drawn directions; a response that is
+        smooth against the raster is taken from the raster, whose hat moments are a quadrature (exact for a diffuse
+        response, see lattice_points) and carry no sampling error. The rule is decided per sample by the two
+        densities, not per material. Each column is then scaled to the mean flux weight of its drawn directions, so
+        the reflected flux of an incident node is exactly what the drawn directions alone give (the balance heuristic
+        keeps it only in expectation).
+
+        grid: raster cells per axis of a direction bin; default two cells on every interval of the outgoing nodes.
+        lattice_passes is the accuracy setting for lobes near the raster's scale (WL145: GGX 0.10 operator error
+        12 % at 4, 7 % at 16)."""
+        if grid is None:
+            grid = 2 * (self.a_out - 1)
         K = torch.zeros(3, self.n_out, self.n_in, dtype=torch.float32, device=self.device)
         gen = torch.Generator(device=self.device).manual_seed(int(seed))
-        scale = 1.0 / (per_node * len(responses))
+        R, a, dev = len(responses), self.a_in, self.device
+        scale = 1.0 / (per_node * R)
+        side = math.isqrt(lattice_passes)
+        if side * side != lattice_passes:
+            raise ValueError("lattice_passes must be a square number")
+        raster = None
+        total = torch.zeros(3, self.n_in, dtype=DT, device=dev)                  # column sums of the drawn directions
         for r, response in enumerate(responses):
+            lattice = hasattr(response, "evaluate")
+            if lattice and raster is None:
+                raster = self.lattice_points(grid)
+                measure = self.bin_measure()
             for start in range(0, self.n_in, batch_nodes):
                 stop = min(start + batch_nodes, self.n_in)
-                a, dev = self.a_in, self.device
                 node = torch.arange(start, stop, device=dev).repeat_interleave(per_node)
                 b, rest = node // (a * a), node % (a * a)
                 u = torch.rand((len(node), 4), generator=gen, dtype=DT, device=dev)
                 wi = bin_directions(self.nz, self.nphi, b, _sample_hat(a, rest // a, u[:, 0], u[:, 1]),
                                     _sample_hat(a, rest % a, u[:, 2], u[:, 3]))
-                wo, weight, valid = response(wi)
-                valid = valid & torch.isfinite(weight).all(-1) & (wo[:, 2] > 1e-7)
-                self.deposit(K, node, wo, weight, valid, scale)
+                if not lattice:
+                    wo, weight, valid = response(wi)
+                    valid = valid & torch.isfinite(weight).all(-1) & (wo[:, 2] > 1e-7)
+                    self.deposit(K, node, wo, weight, valid, scale)
+                else:
+                    wo, weight, valid, pdf = response.sample(wi)
+                    valid = valid & torch.isfinite(weight).all(-1) & (wo[:, 2] > 1e-7)
+                    bo, _, _ = direction_bins(self.nz, self.nphi, wo)
+                    points = grid * grid * wo[:, 2].clamp_min(0) / measure[bo]   # raster points per solid angle at wo
+                    finite = torch.isfinite(pdf)
+                    p = torch.where(finite, pdf, torch.ones_like(pdf))
+                    share = torch.where(finite, p / (per_node * p + lattice_passes * points).clamp_min(1e-300),
+                                        torch.full_like(p, 1.0 / per_node))
+                    self.deposit(K, node, wo, weight * share[:, None], valid, 1.0 / R)
+                for c in range(3):
+                    total[c].index_add_(0, node[valid], weight[valid, c] * scale)
+            if not lattice:
+                continue
+            directions, density, hats = raster
+            M = len(directions)
+            step = max(1, pair_chunk // (lattice_passes * M))
+            cell = torch.arange(lattice_passes, device=dev)
+            Kv = K.view(3, self.NB, self.a_out * self.a_out, self.n_in)
+            for start in range(0, self.n_in, step):
+                node = torch.arange(start, min(start + step, self.n_in), device=dev)
+                n = len(node)
+                b, rest = node // (a * a), node % (a * a)
+                jitter = torch.rand((n, lattice_passes, 2), generator=gen, dtype=DT, device=dev)
+                zero = torch.zeros((n, lattice_passes), dtype=DT, device=dev)
+                zz = _sample_hat(a, (rest // a)[:, None].expand(-1, lattice_passes), _triangle((cell // side + jitter[..., 0]) / side), zero)
+                pp = _sample_hat(a, (rest % a)[:, None].expand(-1, lattice_passes), _triangle((cell % side + jitter[..., 1]) / side), zero)
+                wi = bin_directions(self.nz, self.nphi, b[:, None].expand(-1, lattice_passes).reshape(-1), zz.reshape(-1), pp.reshape(-1))
+                value, pdf = response.evaluate(wi.repeat_interleave(M, 0), directions.repeat(n * lattice_passes, 1))
+                part = value / (per_node * pdf + lattice_passes * density.repeat(n * lattice_passes)).clamp_min(1e-300)[:, None]
+                part = torch.where(torch.isfinite(part), part, torch.zeros_like(part)).view(n, lattice_passes, self.NB, grid * grid, 3).sum(1)
+                Kv[:, :, :, start:start + n] += (torch.einsum("ag,jbgc->cbaj", hats, part) / R).to(K.dtype)
+        if raster is not None:
+            have = K.double().sum(1)
+            K *= torch.where(have > 0, total / have.clamp_min(1e-300), torch.ones_like(have)).to(K.dtype)[:, None, :]
         return K
+
+
+class DiffuseResponse:
+    """A diffuse response of unit albedo in the local frame (the albedo is the group's RGB scale), with the density
+    of its drawn directions and its value: the interface AngularCompiler.compile integrates on the outgoing lattice.
+    Scene responses come from coflo.physical.response_sampling.point_response; this one is for scenes described
+    without a BSDF plugin (fixtures)."""
+
+    def __init__(self, seed=0, device="cuda"):
+        self.gen = torch.Generator(device=device).manual_seed(int(seed))
+        self.device = device
+
+    def sample(self, wi):
+        n = len(wi)
+        u = torch.rand((n, 2), generator=self.gen, dtype=DT, device=self.device)
+        r, phi = torch.sqrt(u[:, 0]), TWO_PI * u[:, 1]
+        wo = torch.stack((r * torch.cos(phi), r * torch.sin(phi), torch.sqrt(1 - u[:, 0])), -1)
+        return (wo, torch.ones((n, 3), dtype=DT, device=self.device), torch.ones(n, dtype=torch.bool, device=self.device),
+                wo[:, 2] / math.pi)
+
+    def __call__(self, wi):
+        return self.sample(wi)[:3]
+
+    def evaluate(self, wi, wo):
+        value = wo[:, 2].clamp_min(0) / math.pi
+        return value[:, None].expand(-1, 3), value
 
 
 def _triangle(t):

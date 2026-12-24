@@ -93,14 +93,16 @@ def case_figure(run, tag, out, index, scale):
         target = bands[f"reference_{kind}_{arm}"].astype(np.float64) if f"reference_{kind}_{arm}" in bands else ref
         ax[0, c].imshow(tone(img.reshape(shape)))
         ax[0, c].set_title(f"CoFLO, {READ[ro]}\n{ARMS[arm]}", fontsize=8.5)
-        m = ax[1, c].imshow(np.sqrt(np.clip(np.abs(lum(img) - lum(target)) / scale, 0, 1)).reshape(size, size), cmap="magma", vmin=0, vmax=1)
+        e = (lum(img) - lum(target)) / scale
+        m = ax[1, c].imshow((np.sign(e) * np.sqrt(np.clip(np.abs(e), 0, 1))).reshape(size, size), cmap="RdBu_r", vmin=-1, vmax=1)
         v = row["arms"][arm][ro]["image"]
-        ax[1, c].set_title(f"absolute error; relative RMSE {100 * v['rmse_without_reference_noise']:.1f} %, mean {100 * v['mean']:+.1f} %", fontsize=8.5)
+        ax[1, c].set_title(f"CoFLO - reference; relative RMSE {100 * v['rmse_without_reference_noise']:.1f} %, mean {100 * v['mean']:+.1f} %", fontsize=8.5)
     for a in ax.ravel():
         a.set_xticks([]), a.set_yticks([])
-    bar = fig.colorbar(m, ax=ax[1, :], shrink=.8, pad=.01, ticks=[0, .25, .5, .75, 1])
-    bar.ax.set_yticklabels([f"{scale * v * v:.3f}" for v in (0, .25, .5, .75, 1)])
-    bar.set_label("absolute luminance error")
+    ticks = [-1, -.75, -.5, -.25, 0, .25, .5, .75, 1]
+    bar = fig.colorbar(m, ax=ax[1, :], shrink=.8, pad=.01, ticks=ticks)
+    bar.ax.set_yticklabels([f"{np.sign(v) * scale * v * v:+.3f}" for v in ticks])
+    bar.set_label("luminance difference (blue: CoFLO darker)")
     fig.suptitle(f"{CASE[row['case']]} (pose {row['pose']})", fontsize=11)
     name = f"{index:02d}_{row['case']}_{row['pose']}_reference_vs_coflo_read_at_second_hit_and_at_first_hit.png"
     fig.savefig(out / name, dpi=130)
@@ -222,7 +224,8 @@ def main():
          "come from the link relation, without rays.</p>",
          "<p><b>Numbers.</b> Relative RMSE of the luminance against the path-traced reference, with the reference's noise taken out (two "
          "independent halves), and in brackets the mean difference; both relative to the reference's mean luminance. The camera's own direct "
-         f"light (256 samples a pixel) is part of every image. Error maps of all figures share one absolute scale (full scale {scale:.3f}). "
+         f"light (256 samples a pixel) is part of every image. Difference maps of all figures share one absolute scale (full scale {scale:.3f}, "
+         "square-root spacing of the colours, blue where CoFLO is darker than the reference). "
          f"Images are shown with exposure {EXPOSURE} and x / (1 + x), gamma 2.2.</p>",
          "<h2>1. Whole image</h2>", image_table, fig("summary"),
          "<h2>2. Indirect part only (image minus emitters and direct light at the first visible surface)</h2>", indirect_table,

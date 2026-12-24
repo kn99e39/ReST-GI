@@ -50,7 +50,7 @@ from coflo.transport.compose import coflo_response, explicit_orders             
 from coflo.transport.domain import DielectricOperator                           # noqa: E402
 from coflo.transport.field import FunctionalField                               # noqa: E402
 from coflo.transport.link_coupling import LinkCoupling, scene_coupling          # noqa: E402
-from coflo.transport.operator import AngularCompiler, SpatialWeights, rotation_operators    # noqa: E402
+from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, rotation_operators    # noqa: E402
 from coflo.transport.readout import assemble_values                             # noqa: E402
 
 GREY = dict(type="rgb", value=[.9, .9, .9])
@@ -70,6 +70,9 @@ BOUNDARY = HERE.parents[1].parent / "ReST-GI/results/mch130/stageT/C2_SMOOTH_see
 GENERATOR = HERE.parents[1] / "results/coflo145/dev3/models/L_1.pt"
 LINKS = {"level1": dict(eps=1., max_level=6, vis_level=1, r0=1, eps_r=4., max_r=1),
          "level2": dict(eps=1., max_level=6, vis_level=2, r0=2, eps_r=4., max_r=2)}
+# link arms: <level>_fast[_<variant>]; the variants change the relation's sender elements
+VARIANTS = {"": {}, "nolobe": dict(lobes=None), "floor16": dict(lobe_floor=1 / 16),
+            "min": dict(min_level=2)}             # sender elements no coarser than a node interval of the 5-node lattice
 MIN_LOBE = 2 * np.pi / 16                       # one direction bin of the carrier (nphi = 16): narrower lobes are continued
 PASS = 16                                       # Mitsuba 3.5.1: more samples in one call do not lower the noise in proportion
 
@@ -88,10 +91,11 @@ class Scene:
         self.case, self.pose, mats = case, pose, CASES[case]
         poses = L.POSES[pose]
         self.diel, self.domain_parts, self.delta = None, None, False
-        if not mats:                            # the fixture as the earlier WL145 runs built it (one Lambert operator, albedo as scale)
+        if not mats:                            # the fixture of the earlier WL145 runs (one diffuse operator, albedo as scale)
             fx = L.fixture("P", pose, resolution)
-            if per_node != 512:                 # the fixture's own compile uses 512 samples per node
-                fx.ops = {0: AngularCompiler(4, 16, 7, 11).compile([S.lambert], per_node, seed=1)}
+            # The fixture compiles its operator from a plain callable (drawn directions alone, whose sampling error a
+            # read at the first hit shows as radial streaks); here the same response is compiled with its value.
+            fx.ops = {0: AngularCompiler(4, 16, 7, 11).compile([DiffuseResponse(seed=1)], per_node, seed=1)}
             self.scene, self.adapter, self.carrier, self.meshes = fx.scene, fx.adapter, fx.carrier, fx.meshes
             self.ops, self.group_scale = fx.ops, fx.group_scale
             self.spatial = SpatialWeights(fx.carrier, 7, 5, fx.group_scale, per_node=spatial, seed=seed + 1, stratified=True)
@@ -261,6 +265,9 @@ def main():
             row["lobe_half_angle_degrees"] = {s.shape_id: (round(float(np.degrees(v)), 2) if np.isfinite(v) else None)
                                               for s, v in zip(sc.adapter.specs, lobes.tolist())}
             narrow = bool(((lobes > 1e-3) & (lobes < MIN_LOBE)).any())          # a non-delta lobe below one direction bin
+            link_lobes = lobes.clone()                                          # for the relation's sender elements
+            if sc.diel is not None and float(sc.domain_parts[0].alpha) == 0:
+                link_lobes[sc.diel] = 0.                                        # a smooth dielectric boundary: delta events
             readouts, row["camera"] = [], {}
             for name in ("first", "firstx", "second"):
                 if name == "firstx" and not narrow:
@@ -304,7 +311,8 @@ def main():
                     if case != "diffuse":
                         continue
                     t0 = sync()
-                    coupling = scene_coupling(sc.adapter, car, ordered=True, **LINKS[arm[len("learned_"):].replace("_fast", "")])
+                    coupling = scene_coupling(sc.adapter, car, ordered=True, lobes=link_lobes,
+                                              **LINKS[arm[len("learned_"):].replace("_fast", "")])
                     info = dict(entries=len(coupling.rel.row), source_entries=len(coupling.src.row), relation_seconds=sync() - t0)
                     net, local = generator(sc)
                     ops = rotation_operators(sc.ops, car) if arm.endswith("_fast") else sc.ops
@@ -330,16 +338,21 @@ def main():
                     coupling, medium, info = None, sc.domain("rays"), {}
                 else:
                     t0 = sync()
-                    if arm.endswith(("_source", "_fast")):
-                        coupling = scene_coupling(sc.adapter, car, **LINKS[arm.rsplit("_", 1)[0]])
+                    if arm.endswith("_source") or "_fast" in arm:
+                        level, fast, variant = arm.partition("_fast") if "_fast" in arm else (arm.rsplit("_", 1)[0], "", "")
+                        settings = dict(LINKS[level], lobes=link_lobes)
+                        settings.update(VARIANTS[variant.lstrip("_")])
+                        coupling = scene_coupling(sc.adapter, car, **settings)
                         rel = coupling.rel
-                        if arm.endswith("_fast"):
+                        if fast:
                             ops = rotation_operators(sc.ops, car)
                     else:
                         rel = FusedLinks(car, angles=True, ordered=False, **LINKS[arm])
                         coupling = LinkCoupling(rel)
                     medium = sc.domain("state")
                     info = dict(entries=len(rel.row), relation_seconds=sync() - t0)
+                    if getattr(coupling, "src", None) is not None:
+                        info["source_entries"] = len(coupling.src.row)
                 RK, RK1, orders, times = build_state(sc, K, coupling, medium, a.launches, a.packets, a.seed + 1, ops)
                 evaluate(arm, dict(info, state_seconds=times, order_flux=orders), dict(first=RK, second=RK1),
                          dict(first=(full_a, full_b), second=(full_a, full_b)))

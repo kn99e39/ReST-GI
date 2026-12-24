@@ -167,6 +167,27 @@ class BsdfResponse:
         mode = mi.TransportMode.Importance if importance else mi.TransportMode.Radiance
         return mi.Color3f(self.bsdf.eval(mi.BSDFContext(mode), si, wo, active))
 
+    def sample_density(self, wi, u1, u2, active, importance=False):
+        """sample() with the density of the drawn direction per solid angle: infinite for a delta event."""
+        import drjit as dr
+        mi = self.mi
+        si = mi.SurfaceInteraction3f(self.si)
+        si.wi = wi
+        mode = mi.TransportMode.Importance if importance else mi.TransportMode.Radiance
+        bs, weight = self.bsdf.sample(mi.BSDFContext(mode), si, u1, u2, active)
+        valid = active & (bs.pdf > 0) & (bs.wo.z > 1e-7)
+        pdf = dr.select(mi.has_flag(bs.sampled_type, mi.BSDFFlags.Delta), dr.inf, bs.pdf)
+        return bs.wo, pdf, mi.Color3f(weight), valid
+
+    def eval_pdf(self, wi, wo, active, importance=False):
+        """(f cos(wo), density of drawing wo per solid angle) of the response without its delta events."""
+        mi = self.mi
+        si = mi.SurfaceInteraction3f(self.si)
+        si.wi = wi
+        mode = mi.TransportMode.Importance if importance else mi.TransportMode.Radiance
+        value, pdf = self.bsdf.eval_pdf(mi.BSDFContext(mode), si, wo, active)
+        return mi.Color3f(value), pdf
+
     def delta(self, active):
         """Hits whose whole response is a delta distribution in direction (no diffuse or glossy component)."""
         mi = self.mi

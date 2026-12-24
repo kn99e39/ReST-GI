@@ -12,7 +12,7 @@ mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from coflo.transport.field import FunctionalField
 from coflo.transport.link_coupling import LinkCoupling, hat_means
-from coflo.transport.links import Elements, LinkRelation, move, same_entries
+from coflo.transport.links import Elements, LinkRelation, ap_max, azimuth_sectors, move, same_entries
 from coflo.transport.links_kernels import KernelLinkRelation
 
 CFG = dict(eps=2., max_level=4, vis_level=1, r0=1, eps_r=4., max_r=1, keys=True)
@@ -77,6 +77,72 @@ class LinkRelationTest(unittest.TestCase):
         self.assertTrue(bool((a <= b * (1 + 1e-9) + 1e-12).all()))
         floor = car.patch_surface == car.index["floor"]
         self.assertLess(float(a[floor].sum()), float(b[floor].sum()))
+
+    def test_an_azimuth_interval_is_shared_among_the_sectors_it_covers(self):
+        nphi = 16
+        phf = torch.tensor([.03, .5, .97, .26, .5], dtype=torch.float64, device="cuda")
+        ap = torch.tensor([.01, .5 / nphi, .2, ap_max(nphi), 0.], dtype=torch.float64, device="cuda")
+        i, k, share, centre, half = azimuth_sectors(phf, ap, nphi)
+        add = lambda v: torch.zeros(5, dtype=torch.float64, device="cuda").index_add_(0, i, v)
+        torch.testing.assert_close(add(share), torch.ones(5, dtype=torch.float64, device="cuda"))
+        torch.testing.assert_close(add(2 * half / nphi), 2 * ap)                # the overlaps make up the interval
+        self.assertEqual(len(torch.unique(i * nphi + k)), len(i))               # no sector twice
+        self.assertEqual(sorted(k[i == 2].tolist()), [0, 1, 2, 12, 13, 14, 15])  # around the turn
+        self.assertEqual(sorted(k[i == 3].tolist()), list(range(nphi)))         # the widest interval: every sector
+        self.assertEqual(k[i == 4].tolist(), [8])                               # no width: the direction's own sector
+        self.assertTrue(bool(((centre >= 0) & (centre <= 1)).all()))
+
+    def test_a_sender_straight_above_reaches_the_sectors_around_the_normal(self):
+        # a small panel 1 m above the floor: seen from below it lies on the normal, where a solid angle far below a
+        # direction bin still spans most azimuth sectors
+        spec = lambda name, kind, m, size: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size)
+        car = SurfaceCarrier([spec("floor", "rect", pose(1., (0., 0., 0.)), .5),
+                              spec("panel", "rect", pose(.1, (.125, .125, 1.), FLIP), .3)], device="cuda")
+        for cls in (LinkRelation, KernelLinkRelation):
+            rel = cls(car, tables=Elements(car, 4), free=("panel",), angles=True, ordered=False, **CFG)
+            floor = car.patch_surface[rel.row // car.NB] == car.index["floor"]
+            element = (rel.row // car.NB)[floor] * (1 << 20) + rel.cell[floor].long()
+            sector = (rel.row % car.NB)[floor] % car.nphi
+            ids, inv = torch.unique(element, return_inverse=True)
+            met = torch.zeros((len(ids), car.nphi), dtype=torch.bool, device=car.device)
+            met[inv, sector] = True
+            self.assertGreaterEqual(int(met.sum(1).max()), 10, cls.__name__)
+            self.assertLessEqual(int(met.sum(1).min()), 3, cls.__name__)        # far from the normal: a window of three
+            flux = (car.patch_area[rel.row // car.NB] * car.bin_projected[rel.row % car.NB]).float() * rel.coef
+            self.assertGreater(float(flux[floor].sum()), 0.)
+
+    def test_a_narrow_lobe_and_a_least_level_split_the_sender_elements_further(self):
+        car = carrier()
+        tab = Elements(car, 4)
+        cfg = dict(tables=tab, free=("panel",), angles=True, **CFG)
+        base = KernelLinkRelation(car, **cfg)
+        one = torch.ones(len(car.specs))
+        self.assertTrue(same_entries(base, KernelLinkRelation(car, lobe_s=one, lobe_r=one, **cfg))[0])
+        floor = car.index["floor"]
+        lobe = one.clone()
+        lobe[floor] = .25
+        per_sender = lambda rel: torch.bincount(car.patch_surface[rel.leaf[4]], minlength=len(car.specs))
+        per_receiver = lambda rel: torch.bincount(car.patch_surface[rel.leaf[0]], minlength=len(car.specs))
+        others = torch.arange(len(car.specs), device=car.device) != floor
+        sent = KernelLinkRelation(car, lobe_s=lobe, **cfg)                      # links that leave the floor
+        self.assertGreater(int(per_sender(sent)[floor]), int(per_sender(base)[floor]))
+        self.assertTrue(torch.equal(per_sender(sent)[others], per_sender(base)[others]))
+        got = KernelLinkRelation(car, lobe_r=lobe, **cfg)                       # links that arrive on the floor
+        self.assertGreater(int(per_receiver(got)[floor]), int(per_receiver(base)[floor]))
+        self.assertTrue(torch.equal(per_receiver(got)[others], per_receiver(base)[others]))
+        self.assertTrue(same_entries(sent, LinkRelation(car, lobe_s=lobe, **cfg))[1]["key"] == 0)
+        least = KernelLinkRelation(car, min_level=2, **cfg)
+        self.assertEqual(int(least.leaf[5].min()), 2)
+        self.assertEqual(int(base.leaf[5].min()), 0)
+        # the finer relations carry the same flux; between two surfaces it moves with the finer cut of the cube's and
+        # the ball's shadows (this test's coarse setting tests visibility on elements of level 1)
+        def flux(rel):
+            f = (car.patch_area[rel.ent["row"] // car.NB] * car.bin_projected[rel.ent["row"] % car.NB]).double() * rel.ent["coef"]
+            pair = car.patch_surface[rel.ent["row"] // car.NB] * len(car.specs) + car.patch_surface[rel.ent["col"] // car.NB]
+            return torch.zeros(len(car.specs) ** 2, dtype=torch.float64, device=car.device).index_add_(0, pair, f)
+        for rel in (sent, got, least):
+            torch.testing.assert_close(flux(rel), flux(base), rtol=.1, atol=1e-4)
+            self.assertAlmostEqual(float(flux(rel).sum() / flux(base).sum()), 1., delta=.005)
 
     def test_hat_means_sum_to_one_and_reduce_to_the_hat_at_a_point(self):
         lo = torch.tensor([0., .1, .5, .3, .97], dtype=torch.float64)

@@ -13,7 +13,7 @@ import drjit as dr
 import torch
 from drjit.cuda import Float64 as F, Int32 as I, UInt32 as U
 
-from .links import DT, Elements, LinkRelation
+from .links import DT, Elements, LinkRelation, ap_max, azimuth_sectors
 
 
 def _u(x):
@@ -75,6 +75,7 @@ class KernelLinkRelation(LinkRelation):
         self.d_surf, self.d_area = _u(self.surf), _f(self.area)
         self.d_ebase, self.d_cbase = _u(t.ebase), _u(t.cbase)
         self.proj_ring = [float(v) for v in self.car.bin_projected.view(self.car.nz, self.car.nphi)[:, 0]]
+        self.proj_host = self.car.bin_projected.view(self.car.nz, self.car.nphi)[:, 0].to(DT)
         self.d_planar = _u(self.planar)
         # the four hat weights of an element's centre on its patch, by (level, i, j)
         pair = lambda v: torch.stack((1 - v, v), -1)
@@ -234,7 +235,7 @@ class KernelLinkRelation(LinkRelation):
         z = dr.clamp(dot(ww, nx), 0., 1.)
         phf = (dr.atan2(dot(ww, bx), dot(ww, tx)) + math.pi) / (2 * math.pi)
         sin = dr.maximum(dr.sqrt(dr.maximum(1 - z * z, 0.)), .05)
-        ap = dr.minimum(dr.sqrt(omega) / 2 / sin / (2 * math.pi), .5 / nphi)
+        ap = dr.minimum(dr.sqrt(omega) / 2 / sin / (2 * math.pi), ap_max(nphi))
         az = omega / (4 * ap * 2 * math.pi)
         lo, hi = dr.clamp(z - az, 0., 1.), dr.clamp(z + az, 0., 1.)
         zlo = [dr.maximum(lo, r / nz) for r in range(nz)]
@@ -246,31 +247,16 @@ class KernelLinkRelation(LinkRelation):
         total = sum(fz[1:], fz[0])
         fz = [v / total for v in fz]
         zzc = [dr.clamp(((zhi[r] * zhi[r] + zlo[r] * zlo[r]) / 2 - (r / nz) ** 2) / (((r + 1) / nz) ** 2 - (r / nz) ** 2), 0., 1.) for r in range(nz)]
-        kk = dr.clamp(dr.floor(phf * nphi), 0, nphi - 1)
-        e0 = [(kk + o) / nphi for o in (-1., 0., 1.)]
-        plo = [dr.maximum(phf - ap, e) for e in e0]
-        phi = [dr.minimum(phf + ap, e + 1 / nphi) for e in e0]
-        fp = [dr.maximum(phi[o] - plo[o], 0.) for o in range(3)]
-        none = (fp[0] + fp[1] + fp[2]) <= 0
-        fp = [dr.select(none, 1. if o == 1 else 0., fp[o]) for o in range(3)]
-        tp = fp[0] + fp[1] + fp[2]
-        fp = [v / tp for v in fp]
-        ppc = [dr.clamp(((plo[o] + phi[o]) / 2 - e0[o]) * nphi, 0., 1.) for o in range(3)]
-        kb = [I(kk + o) for o in (-1., 0., 1.)]
-        kb = [dr.select(v < 0, v + nphi, dr.select(v >= nphi, v - nphi, v)) for v in kb]
-        coef = []
-        for r in range(nz):
-            for o in range(3):
-                f = fz[r] * fp[o]
-                coef.append(dr.select(f > 1e-6, G * f / self.proj_ring[r], 0.))
+        # the box's cut into azimuth sectors is done on the host (links.azimuth_sectors): near the normal it has
+        # as many sectors as the carrier, elsewhere three
+        out = fz + zzc + [G, phf, ap, bo]
         if not self.angles:
-            return coef + zzc + ppc + kb + [bo]
+            return out
         hz = [dr.maximum((zhi[r] * zhi[r] - zlo[r] * zlo[r]) / (((r + 1) / nz) ** 2 - (r / nz) ** 2) / 2, 0.) for r in range(nz)]
-        hp = [dr.maximum((phi[o] - plo[o]) * nphi / 2, 0.) for o in range(3)]
         rs = dr.clamp(dr.floor(zs * nz), 0, nz - 1)                            # the direction inside the sender's bin
         zzs = dr.clamp((zs * zs - (rs / nz) ** 2) / (((rs + 1) / nz) ** 2 - (rs / nz) ** 2), 0., 1.)
         pps = dr.clamp(ps * nphi - dr.clamp(dr.floor(ps * nphi), 0, nphi - 1), 0., 1.)
-        return coef + zzc + ppc + kb + [bo] + hz + hp + [zzs, pps]
+        return out + hz + [zzs, pps]
 
     # ------------------------------------------------------------------------------------------------ entries
     def _run(self, kernel, *args):
@@ -381,23 +367,25 @@ class KernelLinkRelation(LinkRelation):
             sl_ = slice(k0, k0 + self.chunk)
             lane = None if (k0 == 0 and n <= self.chunk) else dr.arange(U, min(self.chunk, n - k0)) + k0
             res = self._run(self._k_foot, self._cols(table, lane), _f(tau[sl_]), _f(exact[sl_]))
-            coef = torch.stack(res[:nz * 3], 1).view(-1, nz, 3)
-            zzc, ppc = torch.stack(res[nz * 3:nz * 4], 1), torch.stack(res[nz * 4:nz * 4 + 3], 1)
-            kb, bo = torch.stack(res[nz * 4 + 3:nz * 4 + 6], 1).long(), res[nz * 4 + 6].long()
-            ia, ir, io = torch.nonzero(coef > 0, as_tuple=True)
+            fz, zzc = torch.stack(res[:nz], 1), torch.stack(res[nz:2 * nz], 1)
+            G, phf, ap, bo = res[2 * nz], res[2 * nz + 1], res[2 * nz + 2], res[2 * nz + 3].long()
+            la, kb, fp, ppc, hp = azimuth_sectors(phf, ap, nphi)                # rows: (leaf, sector)
+            f = fz[la] * fp[:, None]
+            ie, ir = torch.nonzero((f > 1e-6) & (G[la] > 0)[:, None], as_tuple=True)
+            ia = la[ie]
             g = ia + k0
-            be = ir * nphi + kb[ia, io]
+            be = ir * nphi + kb[ie]
             rpg, rlg, rig, rjg, spg, slg, sig, sjg = c[:, g]
             pair = lambda v: torch.stack((1 - v, v), -1)
             out["row"].append(rpg * NB + be)
             out["col"].append(spg * NB + bo[ia])
-            out["coef"].append(coef[ia, ir, io].float())
+            out["coef"].append((G[ia] * f[ie, ir] / self.proj_host[ir]).float())
             out["wx"].append(self.hat[self.hat_base[rlg] + (rig << rlg) + rjg])
             out["wy"].append(self.hat[self.hat_base[slg] + (sig << slg) + sjg])
-            out["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ia, io])[:, None, :]).reshape(-1, 4).float())
+            out["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ie])[:, None, :]).reshape(-1, 4).float())
             if self.angles:
-                hz, hp = torch.stack(res[nz * 4 + 7:nz * 5 + 7], 1), torch.stack(res[nz * 5 + 7:nz * 5 + 10], 1)
-                out["ang"].append(torch.stack((zzc[ia, ir], hz[ia, ir], ppc[ia, io], hp[ia, io], res[nz * 5 + 10][ia], res[nz * 5 + 11][ia], slg.to(DT)), -1).float())
+                hz = torch.stack(res[2 * nz + 4:3 * nz + 4], 1)
+                out["ang"].append(torch.stack((zzc[ia, ir], hz[ia, ir], ppc[ie], hp[ie], res[3 * nz + 4][ia], res[3 * nz + 5][ia], slg.to(DT)), -1).float())
             out["owner"].append(own[g])
             out["cell"].append(((rlg << 16) | (rig << 8) | rjg).to(torch.int32))
             if self.keys:
@@ -405,4 +393,4 @@ class KernelLinkRelation(LinkRelation):
                 for v, bits_ in ((rlg, 3), (rig, 7), (rjg, 7), (spg, 12), (slg, 3), (sig, 7), (sjg, 7)):
                     key = (key << bits_) | v
                 out["key"].append((key << 6) | be)
-            del res, coef, zzc, ppc, kb, bo
+            del res, fz, zzc, G, phf, ap, bo, f
