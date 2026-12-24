@@ -2162,3 +2162,36 @@ Seen while checking the figures: on BMW27's coated hood and roof the camera's ow
 R0, although its row is ADEQUATE. In a hood region its two halves average 4.46 and 4.17 against 4.35 in R0; the median pixel is
 2.0 against 4.4, and 31 % of the region's light lies in its brightest 1 % of pixels. It is the noise of that direct estimate at a
 near-mirror coat, not a missing contribution; the block statistic does not show it. The figure's caption says so.
+
+### 5.26 The collapse mechanism of 5.17 on WL145's generator (development analysis, 2026-12-25; no result of the batch)
+
+Owner question: the representation changed with the first-hit read; does the generator still collapse? Read at `Canonical_CoFLO`
+cf3df9e2, then CPU runs with the real classes. No scene was rendered and no scene training was run.
+
+**What changed in the code.** The first-hit read changes where the camera reads a state, not the training target or the loss.
+`GlobalGenerator` and its Eq. 20 loss (floor 0.05, clip 10) are as in WL140. `PersistentGenerator` (WL145) is a second class: its
+receivers read the radiance of the patches their rays or links reach, in place of one latent common to all patches. `global_incident`
+applies it; `global_training.train` cannot train it (`predict_rows` calls `model.tokens`, which it does not have). It has been
+trained only by `experiments/coflo145/train145.py`, with the same floor and clip: 288-patch closed room, one seed, 3,000 steps. In
+those logs the canonical class starts at loss 8.4 and sits near 1.2 at steps 100 to 150; the new one starts at 0.42 and has no such
+phase. That room has no surface without light.
+
+**Half-dark room.** Six inward walls and the outside of the same walls (108 patches, half with zero target), 3 x 3 x 3 x 3 nodes,
+floor 0.05, clip 10, lr 1e-3, 2,000 steps. Loss on the incident state directly. A: `GlobalGenerator`; L: `PersistentGenerator`.
+
+| | A | L |
+| --- | --- | --- |
+| start loss (seed 1), share of the dark patches | 214.6, 99.7 % | 0.098, 0 % |
+| best common factor c* of the untrained output (seed 1) | 0.0011 | 0.95 |
+| warm-up 500: lowest flux ratio, 3 seeds | 0.0003 to 0.0007, all recover | 0.95 to 0.97 |
+| warm-up 50: 3 seeds | 3 of 3 end at zero output | 3 of 3 healthy, lowest 0.96 |
+| 100 steps of a loss that asks for zero output, then the real loss again, 2 seeds | 2 of 2 stay at zero for 1,300 steps | 2 of 2 stay at exactly zero |
+
+**Reading (mine).** Items 1 to 4 of 5.17 (the start that asks for zero output, the plunge, the plateau) do not occur for L here: a
+patch whose rays reach no light is predicted zero by construction. Item 6 (zero output is absorbing) is unchanged: L is also a product
+of softplus factors, up to eleven of them over its four rounds.
+
+**Limits.** The teacher of the target is L's own equations with fixed factors, so L's lower final error says nothing about its quality.
+The late death of item 5 (a gradient spike after hundreds of steps) was not reproduced for either class in the unforced runs, so nothing is known
+about L there. LR3 and BMW27 were not trained with L. On BMW27 the zero-target cells were not the main carrier (5.18), so this result does not
+predict BMW27. Scripts and outputs: `results/coflo140/dev/collapse/work/persistent_generator/`.
