@@ -82,6 +82,40 @@ def segment_hits(kind, inv, x, d):
     return (near < far - 1e-9) & (far > 1e-9) & (near < 1 - 1e-9)
 
 
+def azimuth_sectors(phf, ap, nphi):
+    """The sectors an azimuth interval covers. phf [n]: its centre in turns; ap [n]: its half width in turns, at most
+    half a turn less half a sector (``AP_MAX``), so that no sector is met twice. One row per sector an interval
+    overlaps: (interval, sector, share of the interval, centre of the overlap in the sector's coordinate, half width
+    of the overlap in sectors). Intervals up to a sector wide are cut in a window of three sectors; the wider ones
+    (directions near the normal, where a small solid angle spans many sectors) in a window of all of them."""
+    kk = torch.clamp(torch.floor(phf * nphi), 0, nphi - 1)
+    wide = ap > .5 / nphi
+    rows = []
+    for mask, h in ((~wide, 1), (wide, nphi // 2)):
+        i = torch.nonzero(mask)[:, 0]
+        if not len(i):
+            continue
+        offs = torch.arange(-h, h + 1, dtype=phf.dtype, device=phf.device)
+        e0 = (kk[i, None] + offs[None]) / nphi
+        lo = torch.maximum((phf[i] - ap[i])[:, None], e0)
+        hi = torch.minimum((phf[i] + ap[i])[:, None], e0 + 1 / nphi)
+        fp = (hi - lo).clamp_min(0)
+        fp[fp.sum(1) <= 0, h] = 1.                                               # degenerate: the direction's own sector
+        fp = fp / fp.sum(1, keepdim=True)
+        a, o = torch.nonzero(fp > 0, as_tuple=True)
+        rows.append((i[a], torch.remainder(kk[i[a]] + offs[o], nphi).long(), fp[a, o],
+                     (((lo + hi) / 2 - e0) * nphi).clamp(0, 1)[a, o], ((hi - lo) * nphi / 2).clamp_min(0)[a, o]))
+    if not rows:
+        e = torch.zeros(0, dtype=phf.dtype, device=phf.device)
+        return e.long(), e.long(), e, e, e
+    return tuple(torch.cat([r[k] for r in rows]) for k in range(5))
+
+
+def ap_max(nphi):
+    """Largest half width (turns) of a footprint in azimuth: all sectors but one."""
+    return (nphi - 1) / (2 * nphi)
+
+
 class Elements:
     """Rest-frame tables of the chart cells of every patch, levels 0 .. L: centre, normal, tangent; cell corners."""
 
@@ -136,7 +170,7 @@ class LinkRelation:
 
     def __init__(self, car, eps=1., max_level=6, vis_level=2, r0=1, eps_r=4., max_r=2, segments=4, curve=2,
                  chunk=1 << 19, keys=False, tables=None, free=(), fixed=(), ordered=True, angles=False, senders=None,
-                 receivers=None):
+                 receivers=None, lobe_s=None, lobe_r=None, min_level=0):
         """free: shape ids of the carrier's free-standing rectangles (they block, like the objects).
         senders, receivers: shape ids that restrict the relation to links leaving those surfaces / arriving on those
         surfaces (default: every surface); blockers are not restricted.
@@ -145,12 +179,21 @@ class LinkRelation:
         angles: also keep ``ang`` [entries, 7] per entry: centre and half width of the footprint in the receiver bin's
         coordinates (zz, half, pp, half), the direction's coordinates (zz, pp) in the sender's bin and the level of
         the sender element, as the coupling
-        of functional states needs them (coflo.transport.link_coupling)."""
+        of functional states needs them (coflo.transport.link_coupling).
+        lobe_s, lobe_r: per surface of car, the solid angle of its response lobe as a fraction of a direction bin (in
+        (0, 1]; 1 = a bin or wider, the default), used where the surface is the link's sender / the link's receiver:
+        a sender element is split until its solid angle seen from the receiver is below eps x bin x the smaller of the
+        two fractions. A narrow lobe passes on the angular detail of what arrives (lobe_r) and sends a state with
+        that detail (lobe_s), which one direction per element of a bin's size cannot carry.
+        min_level: sender elements are never coarser than this level, whatever their solid angle."""
         t0 = time.perf_counter()
         self.car, self.P, self.NB = car, int(car.NP), int(car.NB)
         self.eps, self.max_level, self.vis_level, self.eps_r, self.max_r = eps, max_level, vis_level, eps_r, max_r
         self.curve, self.chunk, self.keys, self.ordered, self.angles = curve, chunk, keys, ordered, angles
         dev = car.device
+        self.min_level = int(min_level)
+        self.lobe_s, self.lobe_r = (None if v is None else torch.as_tensor(v, dtype=DT, device=dev).clamp(1e-6, 1.)
+                                    for v in (lobe_s, lobe_r))
         self.obin = 2 * math.pi / self.NB
         self.surf = car.patch_surface
         self.area = car.patch_area.to(DT)
@@ -250,7 +293,13 @@ class LinkRelation:
         slope = torch.sqrt((1 - (nx * ny).sum(-1) ** 2).clamp_min(0))
         behind = both & (((d * nx).sum(-1) + as_.sqrt() * slope <= 1e-9) | (-(d * ny).sum(-1) + ar.sqrt() * slope <= 1e-9))
         oh_s, oh_r = as_ / (r2 + as_ / math.pi), ar / (r2 + ar / math.pi)
-        need_s, need_r = (oh_s > self.eps * self.obin) & (sl < self.max_level), (oh_r > self.eps_r * self.obin) & (rl < self.max_r)
+        eps = self.eps
+        if self.lobe_s is not None:
+            eps = eps * self.lobe_s[self.surf[sp]]
+        if self.lobe_r is not None:
+            eps = torch.minimum(torch.as_tensor(eps, dtype=DT, device=x.device), self.eps * self.lobe_r[self.surf[rp]])
+        need_s = ((oh_s > eps * self.obin) | (sl < self.min_level)) & (sl < self.max_level)
+        need_r = (oh_r > self.eps_r * self.obin) & (rl < self.max_r)
         split_s = ~behind & need_s & ((oh_s >= oh_r) | ~need_r)
         split_r = ~behind & need_r & ~split_s
         # a curved sender element may face the receiver in part although its centre does not: its cells decide later
@@ -421,13 +470,13 @@ class LinkRelation:
         uy, vy = (si.to(DT) + .5) * .5 ** sl.to(DT), (sj.to(DT) + .5) * .5 ** sl.to(DT)
         wx = (pair(ux)[:, :, None] * pair(vx)[:, None, :]).reshape(-1, 4).float()
         wy = (pair(uy)[:, :, None] * pair(vy)[:, None, :]).reshape(-1, 4).float()
-        # footprint: a box of the element's solid angle around its direction in the (cos, azimuth) plane
+        # footprint: a box of the element's solid angle around its direction in the (cos, azimuth) plane; near the
+        # normal it reaches around the pole (azimuth_sectors)
         rings = torch.arange(nz, dtype=DT, device=dev)
-        offs = torch.tensor([-1., 0., 1.], dtype=DT, device=dev)
         z = (ww * nx).sum(-1).clamp(0, 1)
         phf = (torch.atan2((ww * bx).sum(-1), (ww * tx).sum(-1)) + math.pi) / (2 * math.pi)
         sin = torch.sqrt((1 - z * z).clamp_min(0)).clamp_min(.05)
-        ap = (omega.sqrt() / 2 / sin / (2 * math.pi)).clamp(max=.5 / nphi)        # half width in turns, at most half a bin
+        ap = (omega.sqrt() / 2 / sin / (2 * math.pi)).clamp(max=ap_max(nphi))    # half width in turns
         az = omega / (4 * ap * 2 * math.pi)                                      # half width in cos
         zlo = torch.maximum((z - az).clamp(0, 1)[:, None], rings[None] / nz)
         zhi = torch.minimum((z + az).clamp(0, 1)[:, None], (rings[None] + 1) / nz)
@@ -439,29 +488,20 @@ class LinkRelation:
         fz = fz / fz.sum(1, keepdim=True)
         z0, z1 = rings[None] / nz, (rings[None] + 1) / nz
         zzc = (((zhi * zhi + zlo * zlo) / 2 - z0 * z0) / (z1 * z1 - z0 * z0)).clamp(0, 1)
-        kk = torch.clamp(torch.floor(phf * nphi), 0, nphi - 1)
-        e0 = (kk[:, None] + offs[None]) / nphi
-        plo, phi = torch.maximum((phf - ap)[:, None], e0), torch.minimum((phf + ap)[:, None], e0 + 1 / nphi)
-        fp = (phi - plo).clamp_min(0)
-        none = fp.sum(1) <= 0
-        fp[none, 1] = 1.
-        fp = fp / fp.sum(1, keepdim=True)
-        ppc = (((plo + phi) / 2 - e0) * nphi).clamp(0, 1)
-        kb = torch.remainder(kk[:, None] + offs[None], nphi).long()
-        f = fz[:, :, None] * fp[:, None, :]                                      # [n, nz, 3]
-        bins = torch.arange(nz, device=dev)[None, :, None] * nphi + kb[:, None, :]
-        ia, ir, io = torch.nonzero(f > 1e-6, as_tuple=True)
-        be = bins[ia, ir, io]
+        la, kb, fp, ppc, hp = azimuth_sectors(phf, ap, nphi)                     # rows: (leaf, sector)
+        f = fz[la] * fp[:, None]                                                 # [rows, nz]
+        ie, ir = torch.nonzero(f > 1e-6, as_tuple=True)
+        ia = la[ie]
+        be = ir * nphi + kb[ie]
         o["row"].append(rp[ia] * NB + be)
         o["col"].append(col[ia])
-        o["coef"].append((G[ia] * f[ia, ir, io] / proj[be]).float())
+        o["coef"].append((G[ia] * f[ie, ir] / proj[be]).float())
         o["wx"].append(wx[ia])
         o["wy"].append(wy[ia])
-        o["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ia, io])[:, None, :]).reshape(-1, 4).float())
+        o["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ie])[:, None, :]).reshape(-1, 4).float())
         if self.angles:
             hz = ((zhi * zhi - zlo * zlo) / (z1 * z1 - z0 * z0) / 2).clamp_min(0)        # half width of the box in zz
-            hp = ((phi - plo) * nphi / 2).clamp_min(0)
-            o["ang"].append(torch.stack((zzc[ia, ir], hz[ia, ir], ppc[ia, io], hp[ia, io], zs[ia], ps[ia], sl[ia].to(DT)), -1).float())
+            o["ang"].append(torch.stack((zzc[ia, ir], hz[ia, ir], ppc[ie], hp[ie], zs[ia], ps[ia], sl[ia].to(DT)), -1).float())
         o["owner"].append(own[ia])
         o["cell"].append(((rl[ia] << 16) | (ri[ia] << 8) | rj[ia]).to(torch.int32))      # the receiver element
         if self.keys:                                                            # identity of an entry: its link and bin
