@@ -2022,3 +2022,8 @@ module pass, and the modules `first_hit_renderer` (3), `playground` (17), `mediu
   of 16 samples takes 40 / 335 / 53 / 62 ms (`draft_*.log`). More samples for the camera's part than for the read
   (`trace_first(reads=)`) would lower the grain of `area` further; the Playground does not use it.
 - No HTML / PDF package for sections 17 to 22 yet.
+
+**Addendum to section 22 (reviewer package, 2026-12-25).** `evaluation/145/playground_scenes/`: `index.html`,
+`index.pdf` (30 pages, one figure a page; every page was rendered and looked at), `summary.json`, `manifest.json`.
+The page shows the figures of the six section folders of sections 17 to 22 in place and takes its numbers from
+their `numbers.json`; built by `experiments/coflo145/report145_playground_scenes.py`.
