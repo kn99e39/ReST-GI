@@ -341,7 +341,188 @@ class TransportCamera:
             pair.append(mi.Point2f(mi.radical_inverse_2(index, s1), mi.sobol_2(index, s2)))
         return pair
 
+    # the depths of the first-hit pass as one recorded loop (_batch_loop); False: one kernel a depth (_batch_first)
+    depth_loop = True
+
+    def _loops(self, lobe, max_delta):
+        """Whether the first-hit batch runs as one recorded loop: once a batch that ran depth by depth has gone
+        past its first depth (kept with the carrier, with what the adapter's responses offer). A pass that ends at
+        its first depth is one recording either way, and the loop adds a little to it. Not where the scene has
+        switched Dr.Jit's loop recording off (responses that leave the kernel, such as a network evaluated in
+        torch): the loop would then run as one kernel a depth again."""
+        known = self.car.__dict__.get("_first_hit_responses")
+        if not self.depth_loop or self.diel or max_delta < 1 or known is None:
+            return False                                # the walk through a dielectric object runs its own rounds
+        return known["depths"] > 1 and dr.flag(dr.JitFlag.LoopRecord)
+
+    def _batch_loop(self, ray, pixel, gen, out, records, max_delta, lobe, first):
+        """_batch_first with all its depths in one recorded loop. Dr.Jit records a kernel in Python on every call,
+        and that recording is what the pass costs (the lanes are nearly free): depth by depth, every depth is
+        recorded again, also the late ones that a handful of lanes reach. A recorded loop is recorded once whatever
+        the number of depths. What had to leave the body for it: the read records are written into slots of each
+        lane inside the loop (a lane has one read point, two when it crosses the medium) and taken out once after
+        it; the counts of medium and open lanes are sums of the kernel like EMIT and L1; the stratified numbers of
+        the first depth are selected by the depth, with the random stream left where the depth-by-depth pass leaves
+        it. Every lane draws the numbers it drew before. A lane with more read points than slots: the batch is run
+        again with one slot more (kept with the carrier)."""
+        store = self.car.__dict__
+        slots = 0 if records is None else store.get("_first_hit_slots", 2 if self.through else 1)
+        start = mi.UInt64(gen.state)
+        while not self._loop_pass(ray, pixel, gen, out, records, max_delta, lobe, first, slots):
+            slots += 1
+            store["_first_hit_slots"] = slots
+            gen.state = mi.UInt64(start)
+            self._sums = {}
+
+    def _loop_pass(self, ray, pixel, gen, out, records, max_delta, lobe, first, slots):
+        a = self.a
+        lanes = dr.width(pixel)
+        lane = dr.arange(mi.UInt32, lanes)
+        picks = self._light_samples(pixel, first)
+        shares = lobe is not None and self.shared_light and self.car.__dict__["_first_hit_responses"]["density"]
+        for k in ("EMIT", "L1", "medium_first", "open"):
+            self._sums[id(out[k])] = (out[k], [dr.zeros(mi.Float64, out[k].shape[0]) for _ in range(3)])
+        buffers = {}
+
+        def put(name, value, where, mask):
+            if name not in buffers:
+                buffers[name] = dr.empty(type(value), slots * lanes)
+            dr.scatter(buffers[name], value, where, mask)
+
+        o, d = mi.Point3f(ray.o), mi.Vector3f(ray.d)
+        beta, active, count = mi.Color3f(1.), mi.Bool(True), mi.Bool(True)
+        depth, taken = mi.UInt32(0), mi.UInt32(0)
+        part, part_drawn, part_origin = mi.Bool(False), mi.Float(0.), mi.Point3f(0.)
+        # only what the body changes: a state the body leaves alone makes Dr.Jit record the body a second time
+        state = lambda: ((o, d, beta, active, count, depth, gen.state) + ((taken,) if slots else ())
+                         + ((part, part_drawn, part_origin) if shares else ()))
+        loop = mi.Loop("first-hit depths", state)
+        while loop(active):
+            ray = mi.Ray3f(o, d)
+            opening = dr.eq(depth, 0)
+            si = a.scene.ray_intersect(ray, active)
+            if self.environment:
+                em = si.emitter(a.scene, active)
+                seen = active & count & dr.neq(em, None)
+            else:
+                em = si.emitter(a.scene, active & si.is_valid())
+                seen = active & count & si.is_valid() & dr.neq(em, None)
+            self._sum(out["EMIT"], seen, beta * dr.select(seen, em.eval(si, seen), 0.), pixel)
+            if shares:
+                met = active & part & si.is_valid() & dr.neq(em, None)
+                at = dr.zeros(mi.Interaction3f, lanes)
+                at.p = part_origin
+                other = a.scene.pdf_emitter_direction(at, mi.DirectionSample3f(a.scene, si, at), met)
+                self._sum(out["L1"], met, beta * dr.select(met, em.eval(si, met), 0.)
+                          * (part_drawn / dr.maximum(part_drawn + other, 1e-30)), pixel)
+            index, ok = self._carrier_hit(si, active, d)
+            on_medium = ok & dr.eq(index, self.medium) if self.medium is not None else mi.Bool(False)
+            surface = ok & ~on_medium
+            response = a.bind(si, surface)
+            delta = getattr(response, "delta", None)
+            mirror = surface & delta(surface) if delta is not None else mi.Bool(False)
+            narrow = mi.Bool(False)
+            if lobe is not None:
+                narrow = surface & ~mirror & dr.neq(dr.gather(mi.UInt32, lobe, dr.minimum(index, len(a.specs)), surface), 0)
+            wi = dr.select(surface, si.wi, mi.Vector3f(0, 0, 1))
+            lit_at = surface & ~mirror
+            sample = None
+            if picks and not a.spots:                   # the stratified numbers at the first depth, drawn ones after
+                before = mi.UInt64(gen.state)
+                fresh = mi.Point2f(gen.next_float32(), gen.next_float32())
+                sample = mi.Point2f(dr.select(opening, picks[0], fresh))
+                gen.state = mi.UInt64(dr.select(opening, before, gen.state))
+            wl, value, lit, drawn = direct_light(a, si, gen, lit_at, sample=sample, density=True)
+            towards = lit & (si.to_local(wl).z > 1e-7)
+            own_density = getattr(response, "eval_pdf", None) if shares else None
+            if own_density is None:
+                f = response.eval(wi, si.to_local(wl), towards)
+            else:
+                f, other = own_density(wi, si.to_local(wl), towards)
+                f = f * dr.select(narrow, drawn / dr.maximum(drawn + other, 1e-30), 1.)
+            self._sum(out["L1"], lit, beta * value * f, pixel)
+            read = (lit_at & ~narrow) | on_medium
+            through = on_medium if self.through else mi.Bool(False)
+            go = mirror | narrow | through
+            toward = si.to_world(si.wi)
+            self._sum(out["medium_first"], on_medium, mi.Color3f(1.), pixel)
+            self._sum(out["open"], go & dr.eq(depth, max_delta), mi.Color3f(1.), pixel)
+            if slots:
+                write, where = read & (taken < slots), lane + taken * lanes
+                put("surface", mi.Int32(index), where, write)
+                put("prim", mi.Int32(si.prim_index), where, write)
+                put("medium", mi.Int32(dr.select(on_medium, 1, 0)), where, write)
+                for name, v in (("point", si.p), ("direction", toward), ("weight", beta)):
+                    for c in range(3):
+                        put(name + str(c), v[c], where, write)
+                if self.address is not None:
+                    known, patch, bins, q = self.address(index, si.p, toward, read)
+                    put("known", mi.Int32(dr.select(known, 1, 0)), where, write)
+                    put("patch", mi.Int32(patch), where, write)
+                    put("bin", mi.Int32(bins), where, write)
+                    for c in range(4):
+                        put("q" + str(c), q[c], where, write)
+                if self.material is not None:
+                    group, scale = self.material(si, index, read)
+                    scale = mi.Color3f(scale)
+                    put("group", mi.Int32(group), where, write)
+                    for c in range(3):
+                        put("scale" + str(c), scale[c], where, write)
+                taken = taken + dr.select(read, mi.UInt32(1), mi.UInt32(0))
+            u1, u2 = gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32())
+            if picks:
+                u2 = mi.Point2f(dr.select(opening, picks[1], u2))
+            if delta is not None or lobe is not None:
+                wo, drawn, w, sampled = response.sample(wi, u1, u2, mirror | narrow)
+                sampled &= mirror | narrow
+                nxt = si.spawn_ray(si.to_world(wo))
+            else:
+                w, sampled, nxt = mi.Color3f(1.), mi.Bool(False), ray
+            count = mirror | through
+            if shares:
+                part, part_drawn, part_origin = narrow & sampled, mi.Float(drawn), mi.Point3f(si.p)
+            if self.through:
+                step = float(a.medium.get("offset", 1e-4))
+                inner = a.scene.ray_intersect(mi.Ray3f(si.p + d * step, d), through)
+                left = through & inner.is_valid() & dr.eq(a.shape_index(inner), self.medium)
+                sigma = a.medium["sigma"]
+                sigma = mi.Color3f(*[float(s) for s in sigma]) if isinstance(sigma, (list, tuple)) else mi.Color3f(float(sigma))
+                nxt = mi.Ray3f(dr.select(left, inner.p + d * step, nxt.o), dr.select(left, d, nxt.d))
+                w = dr.select(left, dr.exp(-sigma * (inner.t + step)), w)
+                sampled |= left
+            beta = mi.Color3f(dr.select(sampled, beta * w, beta))
+            o, d = mi.Point3f(nxt.o), mi.Vector3f(nxt.d)
+            active = sampled & (depth < max_delta)
+            depth = depth + 1
+        if not slots:
+            self._flush()
+            return True
+        dr.schedule(taken, *buffers.values())
+        number = index_torch(taken + dr.zeros(mi.UInt32, lanes))
+        if int(number.max()) > slots:
+            return False
+        self._flush()
+        pixels = index_torch(pixel)
+        for s in range(slots):                          # slot by slot: the first read point of every lane, then the second
+            keep = torch.nonzero(number > s)[:, 0]
+            if not len(keep):
+                break
+            at = keep + s * lanes
+            whole = lambda name: buffers[name].torch()[at].long()
+            three = lambda name: torch.stack([buffers[name + str(c)].torch()[at] for c in range(3)], -1).to(torch.float64)
+            material = address = None
+            if self.material is not None:
+                material = (whole("group"), three("scale"))
+            if self.address is not None:
+                address = (whole("known").bool(), whole("patch"), whole("bin"),
+                           torch.stack([buffers["q" + str(c)].torch()[at] for c in range(4)], -1).to(torch.float64))
+            records.append((whole("surface"), three("point"), three("direction"), three("weight"), pixels[keep],
+                            whole("medium").bool(), whole("prim"), material, address))
+        return True
+
     def _batch_first(self, ray, pixel, gen, out, records, max_delta, lobe=None, first=0):
+        if self._loops(lobe, max_delta):
+            return self._batch_loop(ray, pixel, gen, out, records, max_delta, lobe, first)
         a = self.a
         ray = mi.Ray3f(ray)
         beta, active = mi.Color3f(1.), mi.Bool(True)
@@ -372,6 +553,9 @@ class TransportCamera:
             surface = ok & ~on_diel & ~on_medium
             response = a.bind(si, surface)
             delta = getattr(response, "delta", None)
+            seen = self.car.__dict__.get("_first_hit_responses") or {}
+            self.car.__dict__["_first_hit_responses"] = dict(density=hasattr(response, "eval_pdf"),
+                                                             depths=max(seen.get("depths", 0), depth + 1))
             mirror = surface & delta(surface) if delta is not None else mi.Bool(False)
             narrow = mi.Bool(False)
             if lobe is not None:

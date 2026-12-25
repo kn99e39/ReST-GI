@@ -220,6 +220,67 @@ class FirstHitReadout(unittest.TestCase):
         self.assertLess(noise(few[True]), .5 * noise(loose[True]))
 
 
+def both_ways(adapter, car, spp, seed, state, **options):
+    """A first-hit pass depth by depth, then as one recorded loop: (sums, samples, H, recordings of the depth body)
+    of each. The pass depth by depth comes first: it tells the carrier that the paths go past their first depth."""
+    out = []
+    keep, hit = TransportCamera.depth_loop, TransportCamera._carrier_hit
+    try:
+        for loop in (False, True):
+            calls = []
+            TransportCamera.depth_loop = loop
+            TransportCamera._carrier_hit = lambda self, *a, **k: (calls.append(1), hit(self, *a, **k))[1]
+            cam = TransportCamera(adapter, car, spp, seed, **options)
+            base, samples = cam.trace_first()
+            out.append((base, samples, cam.read(samples, state), len(calls)))
+    finally:
+        TransportCamera.depth_loop, TransportCamera._carrier_hit = keep, hit
+    return out
+
+
+def assert_same_pass(case, plain, loop, batches):
+    """The loop records its body once a batch and gives what the depths give (to the rounding of another kernel)."""
+    case.assertEqual(loop[3], batches)
+    case.assertGreater(plain[3], batches)
+    for k in plain[0]:
+        torch.testing.assert_close(loop[0][k], plain[0][k], rtol=1e-4, atol=1e-5)
+    a, b = plain[1], loop[1]
+    case.assertEqual(len(a["surface"]), len(b["surface"]))
+    for name in ("surface", "on_medium"):
+        case.assertEqual(int(a[name].sum()), int(b[name].sum()))
+    for name in ("point", "direction", "weight"):
+        torch.testing.assert_close(a[name].sum(0), b[name].sum(0), rtol=1e-4, atol=1e-2)
+    torch.testing.assert_close(loop[2], plain[2], rtol=1e-4, atol=1e-5)
+
+
+class DepthsAsOneLoop(unittest.TestCase):
+    def test_a_mirror_and_a_narrow_lobe_in_one_recorded_loop(self):
+        for floor in (MIRROR, gloss(.05)):
+            scene = room(floor)
+            adapter = MeshSceneAdapter(scene, .5)
+            car = SurfaceCarrier(adapter.specs, device="cuda")
+            plain, loop = both_ways(adapter, car, 64, 7, uniform_state(car), batch=16)
+            self.assertGreater(car.__dict__["_first_hit_responses"]["depths"], 1)
+            assert_same_pass(self, plain, loop, 4)
+            if floor is MIRROR:
+                self.assertGreater(float(loop[0]["EMIT"].mean()), 0.)             # the light is seen in the floor
+            self.assertGreater(float(loop[0]["L1"].mean()), 0.)
+            # fewer reads than samples: the later batches keep no records
+            cam = TransportCamera(adapter, car, 64, 7, batch=16)
+            base, samples = cam.trace_first(reads=16)
+            self.assertEqual(samples["count"], 16)
+            torch.testing.assert_close(base["EMIT"], loop[0]["EMIT"], rtol=1e-4, atol=1e-5)
+
+    def test_a_scene_whose_paths_end_at_the_first_hit_keeps_the_depths(self):
+        scene = room(DIFFUSE)
+        adapter = MeshSceneAdapter(scene, .5)
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        cam = TransportCamera(adapter, car, 32, 7, batch=16)
+        cam.trace_first()
+        self.assertEqual(car.__dict__["_first_hit_responses"]["depths"], 1)
+        self.assertFalse(cam._loops(None, 8))
+
+
 class SecondHitDeltaLight(unittest.TestCase):
     """The second-hit camera owns the paths of up to two scattering events before the light (EMIT, L1, L2). Where one
     of them is a delta event the next-event estimate is zero and the delta direction is followed to the light."""

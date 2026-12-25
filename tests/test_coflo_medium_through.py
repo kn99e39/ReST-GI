@@ -121,6 +121,21 @@ class TestMediumThrough(unittest.TestCase):
         self.assertLess(float((first - want_first).abs().mean()), 3e-2)
         self.assertLess(float((base["medium_first"] - want_first).abs().mean()), 5e-3)
 
+    def test_the_crossing_in_one_recorded_loop(self):
+        """A lane that crosses the ball has two read points (the boundary, then the wall): two slots a lane."""
+        from tests.test_coflo_first_hit import assert_same_pass, both_ways
+        car, a = self.car, self.adapter
+        plain, loop = both_ways(a, car, 32, 5, unit_state(car, ~self.on_ball), batch=8, medium_through=True)
+        assert_same_pass(self, plain, loop, 4)
+        self.assertGreater(int(loop[1]["on_medium"].sum()), 0)
+        self.assertGreater(int((~loop[1]["on_medium"]).sum()), 0)               # and read points behind the ball
+        # one slot a lane is not enough: the batch is run again with one more, and the carrier keeps the number
+        car.__dict__["_first_hit_slots"] = 1
+        again = both_ways(a, car, 32, 5, unit_state(car, ~self.on_ball), batch=8, medium_through=True)[1]
+        self.assertEqual(car.__dict__["_first_hit_slots"], 2)
+        torch.testing.assert_close(again[2], loop[2], rtol=1e-6, atol=1e-7)
+        self.assertEqual(len(again[1]["surface"]), len(loop[1]["surface"]))
+
     def test_without_it_the_boundary_alone_is_read(self):
         car, a = self.car, self.adapter
         cam = TransportCamera(a, car, 16, 5, batch=16)

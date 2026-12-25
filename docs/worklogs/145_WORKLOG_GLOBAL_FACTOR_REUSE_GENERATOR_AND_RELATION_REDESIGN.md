@@ -2539,3 +2539,72 @@ four materials (diffuse, an outer lobe, outer and inner lobes under a layer with
 against the same rows with nothing left out (bit for bit without lobes, 2e-6 with); the sample's weight times
 density against the value, and the mean weight against the integral of the value over the hemisphere (within 2 %).
 All 35 `tests/test_coflo_*` modules passed with the final code (253 tests).
+
+## 30. The depths of the first-hit pass as one recorded loop (development)
+
+2026-12-25. Local RTX 5080, canonical code, Playground scenes at the draft budget, 256 x 256, 16 samples a pixel.
+Same owner order as section 29.
+
+**1. What it was.** Section 26 found that the camera pass costs by what Dr.Jit records in Python on each call, not
+by its lanes. The pass ran depth by depth, and every depth was recorded in full again: the `near` pass runs 3.4
+depths on average and up to 5 (`depth_loop/recordings.log`), the depths after the second for about 30 lanes of a
+million, each at the price of the first.
+
+**2. Probe** (not kept as a file; run from the shell on the Cornell box of Mitsuba, 2^20 lanes, four depths, a
+thousand idle operations a depth). Dr.Jit 0.4.6 records the body of a recorded loop (`mi.Loop`) once, whatever the
+number of iterations, when every state variable changes in the body; with a state the body leaves alone (the
+increment of a `PCG32` given whole) it records the body twice. Scatters and scatter-adds inside the loop give the
+sums of the Python loop (double accumulators; a single-precision scatter-add of many lanes into few cells loses
+updates in this version, inside or outside a loop, which is why `_sum` accumulates in double). 9.4 ms against
+32.8 ms for the Python loop.
+
+**3. What changed** (`coflo/rendering/transport_camera.py`).
+- `_batch_loop` / `_loop_pass`: `_batch_first` with all its depths in one recorded loop. State: ray origin and
+  direction, weight, the active and "camera's emitter" flags, depth, the generator's state (not its increment), the
+  number of read records of the lane, and the three values of the shared emitter estimate where the responses
+  have a density.
+- The read records are written into slots of each lane inside the loop and taken out once after it: one slot a
+  lane, two with the crossing of the medium. A lane that needs more: the batch is run again with one slot more,
+  and the carrier keeps the number.
+- The counts of medium and open lanes are sums of the kernel, like EMIT and L1.
+- The stratified numbers of the first depth are selected by the depth; the random stream is left where the pass
+  depth by depth leaves it, so every lane draws the numbers it drew before.
+- When it is used (`_loops`): once a batch depth by depth has gone past its first depth on this carrier (kept with
+  the carrier: `_first_hit_responses`), where Dr.Jit's loop recording is on, and without a dielectric object (its
+  walk runs rounds of its own; open). A pass that ends at its first depth is one recording either way. Switch:
+  `TransportCamera.depth_loop`.
+- Order of the records: lane by lane within a slot, where the depths list them depth by depth. The sums of a read
+  do not depend on it (checked below on the frame image).
+
+**4. Results** (`depth_loop/check_<scene>.log`: one draft state, the two ways in turn, three rounds of ten frames,
+then the same frame both ways).
+
+| | depth by depth | one recorded loop |
+|---|---|---|
+| `near` camera pass | 36.4 / 35.5 / 36.2 ms | 15.7 / 14.8 / 14.7 ms |
+| `near` frame | 45.7 / 43.9 / 44.6 ms | 25.0 / 23.2 / 23.1 ms |
+| `sss` camera pass | 14.9 / 15.2 / 15.0 ms | 10.3 / 10.4 / 10.4 ms |
+| `sss` frame | 27.6 / 26.7 / 26.4 ms | 23.3 / 21.7 / 22.1 ms |
+
+- `near` and `sss`: the sums EMIT, L1, medium and open, the read records brought into one order (1,048,499 and
+  1,247,138: surface, point, direction, weight, pixel, medium flag, triangle, material, address) and the image of
+  the frame are equal bit for bit.
+- Body recordings a pass (`recordings.log`): `near` 5 depth by depth, 1 as a loop.
+- `cushion`: its paths end at the first depth; the loop is not used (`check_cushion.log`: 6.0 ms both ways).
+- `area`: its fixture switches Dr.Jit's loop recording off (its material is a network evaluated in torch, which
+  cannot sit inside a recorded kernel loop), so the loop is not used there (`check_area.log`: 13.3 to 14.0 ms both
+  ways, everything equal). Before that rule the loop ran there unrecorded, as a kernel a depth: same time as
+  depth by depth, the image within 5.1e-05 (rms 3.4e-07), 11,823 of 61,082 records with a point in another last
+  bit (`check_area_loop_unrecorded.log`, `differences_area.log`).
+- `glass`: unchanged (31 ms a pass); the walk through the object is the open part.
+
+**5. Tests.** `tests/test_coflo_first_hit.py`: new class `DepthsAsOneLoop` (2): a mirror floor and a narrow-lobe
+floor (whose emitter estimate is shared with the continuation) depth by depth and as a loop: one body recording a
+batch against more, the sums, the records and the read of a uniform state within 1e-4; fewer reads than samples;
+a diffuse room keeps the depths. `tests/test_coflo_medium_through.py`: `test_the_crossing_in_one_recorded_loop`:
+two read points a lane, the same pass both ways, and a pass that starts with one slot is run again with two.
+All 35 `tests/test_coflo_*` modules passed with the final code (256 tests).
+
+**6. Frames of the five scenes now** (camera pass + state read): `area` 13.4 + 6.3 = 19.7 ms, `cushion`
+6.0 + 31.6 = 37.6 ms, `near` 14.7 + 8.4 = 23.1 ms, `sss` 10.4 + 11.7 = 22.1 ms, `glass` 31.1 + 6.5 = 37.6 ms
+(section 28).
