@@ -1,0 +1,153 @@
+{
+ "status": "development measurements, no frozen protocol",
+ "worklog": "docs/worklogs/147A_WORKLOG_FRAME_TIME_GLASS_IN_THE_RECORDED_LOOP.md",
+ "covers": [
+  "WL147",
+  "WL147A"
+ ],
+ "date": "2026-12-25",
+ "machine": "local RTX 5080",
+ "figures": [
+  "01_frame_time_of_the_five_scenes_start_and_end_of_wl147_and_wl147a.png",
+  "02_five_scenes_path_traced_vs_one_frame_vs_four_frames_with_error_maps.png"
+ ],
+ "frames_ms": {
+  "glass": {
+   "start of WL147": {
+    "camera": 51,
+    "read": 35,
+    "frame": 86
+   },
+   "end of WL147": {
+    "camera": 31.1,
+    "read": 6.5,
+    "frame": 37.6
+   },
+   "WL147A": {
+    "camera": 10.0,
+    "read": 6.5,
+    "frame": 16.6
+   }
+  },
+  "near": {
+   "start of WL147": {
+    "camera": 31,
+    "read": 50,
+    "frame": 81
+   },
+   "end of WL147": {
+    "camera": 14.7,
+    "read": 8.4,
+    "frame": 23.1
+   },
+   "WL147A": {
+    "camera": 18.7,
+    "read": 8.5,
+    "frame": 27.2
+   }
+  },
+  "area": {
+   "start of WL147": {
+    "camera": 9,
+    "read": 34,
+    "frame": 43
+   },
+   "end of WL147": {
+    "camera": 13.4,
+    "read": 6.3,
+    "frame": 19.7
+   },
+   "WL147A": {
+    "camera": 9.5,
+    "read": 6.4,
+    "frame": 15.9
+   }
+  },
+  "sss": {
+   "start of WL147": {
+    "camera": 20,
+    "read": 59,
+    "frame": 79
+   },
+   "end of WL147": {
+    "camera": 10.4,
+    "read": 11.7,
+    "frame": 22.1
+   },
+   "WL147A": {
+    "camera": 10.5,
+    "read": 11.7,
+    "frame": 22.2
+   }
+  },
+  "cushion": {
+   "start of WL147": {
+    "camera": 5,
+    "read": 335,
+    "frame": 340
+   },
+   "end of WL147": {
+    "camera": 6.0,
+    "read": 31.6,
+    "frame": 37.6
+   },
+   "WL147A": {
+    "camera": 6.4,
+    "read": 34.1,
+    "frame": 40.6
+   }
+  }
+ },
+ "images": {
+  "glass": {
+   "one_frame": {
+    "rms_pct": 22.223916474822044,
+    "mean_pct": 0.47097017202802416
+   },
+   "four_frames": {
+    "rms_pct": 13.44456785294715,
+    "mean_pct": 0.4311000259169565
+   }
+  },
+  "near": {
+   "one_frame": {
+    "rms_pct": 4.301420997214582,
+    "mean_pct": -1.3667129947765018
+   },
+   "four_frames": {
+    "rms_pct": 2.7765630738095672,
+    "mean_pct": -1.374491912038189
+   }
+  },
+  "area": {
+   "one_frame": {
+    "rms_pct": 17.739028815291245,
+    "mean_pct": 0.105205136701586
+   },
+   "four_frames": {
+    "rms_pct": 8.759923019222736,
+    "mean_pct": 0.07859612509937675
+   }
+  },
+  "sss": {
+   "one_frame": {
+    "rms_pct": 2.642605358542687,
+    "mean_pct": -1.9532191728460155
+   },
+   "four_frames": {
+    "rms_pct": 2.564527224799799,
+    "mean_pct": -1.9562847958077993
+   }
+  },
+  "cushion": {
+   "one_frame": {
+    "rms_pct": 2.0285750781381373,
+    "mean_pct": -0.6940405164652335
+   },
+   "four_frames": {
+    "rms_pct": 1.2311215884604934,
+    "mean_pct": -0.6957917433241999
+   }
+  }
+ }
+}

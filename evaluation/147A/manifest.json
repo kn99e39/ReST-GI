@@ -1,0 +1,35 @@
+{
+ "worklog": "docs/worklogs/147A_WORKLOG_FRAME_TIME_GLASS_IN_THE_RECORDED_LOOP.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-25",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/",
+ "sources": "results/coflo145/first_hit_dev/camera_pass_with_records/ and frame_and_build_times/ (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-14.2 % of each scene's image mean",
+ "files": {
+  "01_frame_time_of_the_five_scenes_start_and_end_of_wl147_and_wl147a.png": {
+   "sha256": "97139ab36ab431985ed008e1de0e3b2b6e688e75b5edb58ac0ce5890242a4b94",
+   "bytes": 36232
+  },
+  "02_five_scenes_path_traced_vs_one_frame_vs_four_frames_with_error_maps.png": {
+   "sha256": "97378d429a61b3357e6d69f58dee594d947ccaba71b07b927d86dd824dec37db",
+   "bytes": 2364973
+  },
+  "index.html": {
+   "sha256": "fa11f04cbc6d5d3d964b6e89f7d58484710edfe18c0044d57eeb3780d1c19fb9",
+   "bytes": 6361
+  },
+  "index.pdf": {
+   "sha256": "3df3650fb35a8c6f8d90b59bbc41413c9e1e857c0bfb332de55f5d1fea928645",
+   "bytes": 2048973
+  },
+  "numbers.json": {
+   "sha256": "96987949b98741b4bd37b786cc763d73231971f899b2a1df1e0d6a163dfbbaff",
+   "bytes": 5630
+  },
+  "summary.json": {
+   "sha256": "89cdf612797ed7d492c36a183a5a40da37cc68bbf66d7cf9199e27ddeb4866e8",
+   "bytes": 2899
+  }
+ }
+}
