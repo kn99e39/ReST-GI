@@ -2266,3 +2266,89 @@ mesh_carrier 10, exposure 5, links 14, layout_domains 6, mesh_domain 12, transpo
 **5. Limits.** The cushion room's read is still 50 ms: its mesh records (25.1 %) go through the chart lookup of
 section 23. The kernel address is not used by the second-hit `trace()` nor by `glass_camera.py`. Timings are of
 this GPU only.
+
+## 26. What bounds the camera pass; tables of the sections between the vertices of a mesh patch (development)
+
+2026-12-25. Local RTX 5080, canonical code, Playground scenes at the draft budget, 256 x 256. Same owner order as
+section 23.
+
+**1. The first-hit camera pass does not depend on its lanes up to a million of them** (`camera_pass_depths/`).
+- One pass at 1, 4, 16, 64 samples a pixel in one batch (`lanes_area.log`, `lanes_near.log`): `area` 13.1 / 13.3 /
+  14.4 / 22.9 ms, `near` 40.1 / 39.3 / 40.4 / 60.1 ms (65,536 to 4,194,304 lanes).
+- `near` by depth of the pass's loop (`depths_near.log`): three depths with 100 %, 38.91 % and 0.00 % (30 lanes) of
+  the 1,048,576 lanes still on their way take 13.7, 13.7 and 10.2 ms.
+- Python profile of ten passes of `near` (`prof_near.log`; 0.708 s under the profiler): 1.36 million Python calls;
+  cumulative time in the fixture's response code `eval_pdf` 0.223 s, `eval` 0.130 s, `sample` 0.124 s, `bind`
+  0.111 s; `CarrierAddress.__call__` 0.083 s; `drjit.detail.eval` (the kernels) 0.069 s.
+- Reading: Dr.Jit 0.4.6 records every operation of a kernel in Python on every call, and that
+  recording is the larger part of a pass; the GPU work of a million lanes is the smaller part. The response code
+  that dominates `near` is the fixture's (`experiments/ecro86`, `experiments/coflo139/fixtures.py`: the Playground's
+  test scenes bind it), not canonical code; the cushion room, which binds the canonical `BsdfResponse`, has a pass
+  of 7 ms. Not changed.
+- **Correction to section 25, item 3:** the 2 to 5 ms that the kernel address adds to a pass are mostly the
+  recording of its operations (the same at 65,536 lanes), not "arithmetic and table reads ... for every lane" as
+  written there. What the double variant adds on top was not separated.
+- Tried and not kept: going on with the lanes still on their way alone after each depth (compaction of rays,
+  weights, pixels and generator states). Same sums and records (`compact_cmp_near.log`, `compact_cmp_sss.log`:
+  EMIT and L1 differences 0, equal record counts and weight sums), no gain: `near` 38.8-40.4 ms without, 39.9-40.6
+  with (16 samples a pixel), 58.3-60.1 against 60.0-62.6 (64); `sss` 12.1-12.3 against 12.1-12.2 and 18.2-18.3
+  against 18.2-18.3. A depth with 30 lanes costs the 10 ms of its recording either way
+  (`depths_compact_near.log`: 14.4 / 14.0 / 10.0 ms at 1,048,576 / 407,971 / 30 lanes).
+- A fact that follows, no default changed: more samples a pass are nearly free in the pass up to about a million
+  lanes, and 64 samples a pixel in one batch cost 22.9 ms (`area`) and 60.1 ms (`near`) where four passes of 16
+  cost 58 and 162 ms. The Playground traces in batches of at most 16 samples a pixel; the state read grows with
+  the records, and reading fewer records than samples (`trace_first(reads=)`) is an open decision.
+
+**2. Tables of the sections between the vertices of a patch** (`coflo/geometry/atlas.py`, `AtlasChart._sections`).
+The chart coordinate v of a point on a mesh patch is the weighted length of its line of constant a before the
+point over the whole weighted length of that line; `_coords` and `_place` found both by a sweep over the pieces of
+the strip of a (section 23; 52 pieces a strip on the cushion, lists padded to 64 and 121).
+- Between two neighbouring values of a at which a patch has a vertex, a line of constant a meets the same pieces in
+  the same order, and every section length is linear in a. The tables keep, for every such interval and every
+  piece that crosses it, the weighted length before the piece at the two ends of the interval (entries of an
+  interval in their order along b), and the whole length at the two ends.
+- `_coords`: the piece of a point among the pieces of its split triangle in the patch (a second small table), the
+  interval of a by bisection in the patch's vertex values, one entry by a search of (interval, piece), linear in
+  a. `_place`: the interval, then a bisection in its entries.
+- Left to the sweeps of section 23, which stay as they were (`_coords_sweep`, `_place_sweep`): intervals in which
+  the order along b is not the same at both ends (pieces overlapping in the chart), pieces without area, points
+  off the pieces they may take, lines that meet no piece, and charts above `SECTION_ENTRIES` (8,388,608) entries.
+  Switch: `AtlasChart.sections`.
+- `coflo/geometry/mesh_columns.py` (the peer's column index) overrides `_coords` / `_place` and calls these only
+  for the rows it leaves; it is untouched, and so is the grid partition's `MeshChart`.
+
+**3. Results on the cushion room** (`mesh_section_tables/`).
+
+| | sweeps (section 23) | tables |
+|---|---|---|
+| tables of the cushion (69 patches, 77,085 pieces) | | 40,835 intervals (40,766 usable), 1,628,442 entries (21.1 a piece, at most 108 in an interval) |
+| `carrier.address`, the 263,541 mesh records of a pass | 34.0 ms | 20.5 ms |
+| of it `_coords` (`mesh_address_strips/stages.log`, `stages_cushion.log`) | 24.7 ms | 11.4 ms |
+| `chart.points`, 400,000 (patch, u, v) on the cushion | 143.7 ms | 32.0 ms |
+| the same on the cube (48 pieces) | 12.9 ms | 3.4 ms |
+| state read of a frame (16 samples a pixel) | 50.2 / 50.7 ms | 37.2 / 37.2 ms |
+| frame | 57.1 / 57.8 ms | 44.1 / 44.2 ms |
+| first build | 1.77 / 1.78 s | 1.56 / 1.57 s |
+| of it the link relation | 617 / 621 ms | 457 / 462 ms |
+| later builds | 0.81-0.82 s | 0.81 s |
+
+(`check_cushion.log`; frames and builds: `frames_cushion_tables{0,1}_run{1,2}.log`, each arm a process of its own,
+two rounds in turn.) Same patch and bin for all 263,541 records, q within 4.2e-13; points within 3.3e-14, normals
+within 2.2e-13; equal image mean of the last frame to the 8 digits printed. Rows left to the sweep: 1 of the
+68,194 cushion records (a point off the pieces of its triangle in the patch; that one row costs 1.9 ms), 5,104 of
+the 400,000 (patch, u, v), which include 100,000 on the rims u or v = 0 or 1.
+What the table lookup costs now (`parts_cushion.log`): 3.4 ms for the cube's 195,347 rows and 5.5 ms for the
+cushion's 68,194, 0.45 and 1.16 ms of it the bisection (3 and 12 steps); the rest is, by my count of the code and
+not measured one by one, some 200 tensor operations of about 20 microseconds each, whatever the row count.
+
+**4. Tests.** `tests/test_coflo_atlas.py`: new `test_tables_of_the_sections_between_vertices_give_the_sweeps` (five
+meshes: same triangles, patches and bins, points, normals and q within 1e-10 of the sweeps; the sweeps take fewer
+than 400 of 40,000 lookups and fewer than 3,000 of 60,000 inverse lookups); the strips test now switches the
+tables off so that it still compares the sweeps. Passed: atlas 30, mesh_carrier 10, mesh_domain 12 (with the
+peer's columns), exposure 5, links 14, playground 17, first_hit 10, first_hit_renderer 3, scene_state 6,
+carrier_address 4.
+
+**5. Limits.** The tables hold 40 bytes an entry and about 21 entries a piece on the cushion (65 MB); the count
+grows with the pieces a patch has along a, and a chart above the limit gets none. The read of the cushion room is
+still 37 ms: about 20 ms of it the address of the mesh records (a quarter of the records), which is tensor
+operations at a fixed cost each. Timings are of this GPU only.

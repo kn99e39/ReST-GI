@@ -488,16 +488,57 @@ class Addressing(unittest.TestCase):
                 return (x, n, car.rays(patch, bins, edge)[0], car.chart_density(patch, q), prim,
                         car.address(srf, x, w, prim=prim), car.address(srf, x, w))
 
+            tables, chart.x_key = chart.x_key, None      # the sweeps themselves (the section tables have their own test)
             strips = run()
             lists, chart.b_piece = chart.b_piece, None   # every piece of the patch, as before the strips
             whole = run()
-            chart.b_piece = lists
+            chart.b_piece, chart.x_key = lists, tables
             for a, b in zip(strips[:4], whole[:4]):
                 self.assertLess(float((a - b).abs().max()), 1e-12, msg=name)
             self.assertTrue(bool((strips[4] == whole[4]).all()), msg=name)
             for a, b in zip(strips[5:], whole[5:]):
                 self.assertTrue(bool((a[0] == b[0]).all()) and bool((a[1] == b[1]).all()), msg=name)
                 self.assertLess(float((a[2] - b[2]).abs().max()), 1e-12, msg=name)
+
+    def test_tables_of_the_sections_between_vertices_give_the_sweeps(self):
+        for name, (mesh, size) in cases().items():
+            car = carrier(mesh, size, pose(0.7, (0.4, -1.1, 0.3)))
+            chart = car.mesh_chart("s")
+            self.assertIsNotNone(chart.x_key, msg=name)
+            patch, bins, q = draws(car, 20_000, 5)
+            edge = q.clone()                             # the rim of the patches, for the inverse map
+            edge[:500, 0], edge[500:1000, 0], edge[1000:1500, 1], edge[1500:2000, 1] = 0., 1., 0., 1.
+            srf = torch.zeros(len(patch), dtype=torch.long)
+            swept = {}
+
+            def counted(kind):
+                inner = getattr(chart, kind)
+
+                def call(*args, **kwargs):
+                    swept[kind] = swept.get(kind, 0) + len(args[0])
+                    return inner(*args, **kwargs)
+                return call
+
+            def run():
+                x, n, w = car.rays(patch, bins, q)
+                prim = chart.parent(patch, q[:, 0], q[:, 1])
+                return (x, n, car.rays(patch, bins, edge)[0], prim, car.address(srf, x, w, prim=prim), car.address(srf, x, w))
+
+            chart._coords_sweep, chart._place_sweep = counted("_coords_sweep"), counted("_place_sweep")
+            tables = run()
+            del chart._coords_sweep, chart._place_sweep
+            # five maps of 20,000 points each went through the tables; the sweeps took what the tables leave out
+            self.assertLess(swept.get("_coords_sweep", 0), 400, msg=name)
+            self.assertLess(swept.get("_place_sweep", 0), 3000, msg=name)
+            keep, chart.x_key = chart.x_key, None
+            sweeps = run()
+            chart.x_key = keep
+            for a, b in zip(tables[:3], sweeps[:3]):
+                self.assertLess(float((a - b).abs().max()), 1e-10, msg=name)
+            self.assertTrue(bool((tables[3] == sweeps[3]).all()), msg=name)
+            for a, b in zip(tables[4:], sweeps[4:]):
+                self.assertTrue(bool((a[0] == b[0]).all()) and bool((a[1] == b[1]).all()), msg=name)
+                self.assertLess(float((a[2] - b[2]).abs().max()), 1e-10, msg=name)
 
     def test_two_sided(self):
         car = carrier(sheet(8, 1.0), 0.25, two_sided=True)

@@ -1229,6 +1229,8 @@ def build_atlas(X, F, N=None, UV=None, patch_size=1.0, options=AtlasOptions(), c
 class AtlasChart(MeshChart):
     """Patches and sweep charts of one mesh surface over its atlas (rest frame). Same interface as MeshChart."""
 
+    sections = True                     # the tables of _sections for _coords and _place (False: the sweeps alone)
+
     def __init__(self, mesh, reference, patch_size, two_sided=False, device=None, elements=None, options=None):
         self.chart, self.sweep = "linear", "atlas"
         self.options = options or AtlasOptions()
@@ -1288,6 +1290,7 @@ class AtlasChart(MeshChart):
         self._hash(at["lift"])
         self.fallbacks = 0
         self._strips()
+        self._sections()
         self.p_table = self._table()
 
     # ------------------------------------------------------------------ nearest piece of a point
@@ -1379,10 +1382,192 @@ class AtlasChart(MeshChart):
             best[rows], piece[rows], a[rows], b[rows] = self._nearest(x[rows], self.p_off[near], self.p_cnt[near])
         return best, piece, a, b
 
+    # ------------------------------------------------------------------ sections between the vertices of a patch
+    SECTION_ENTRIES = 1 << 23           # no tables above this many entries (40 bytes each): the sweeps do the work
+
+    def _sections(self):
+        """Tables of the sweep of every patch between its vertices.
+
+        Between two neighbouring values of the sweep parameter a at which a patch has a vertex, a line of constant a
+        meets the same pieces in the same order along b, and the length of every section is linear in a. So is the
+        weighted length before a piece, and the whole weighted length of the line. The tables keep, for every such
+        interval and every piece that crosses it, the weighted length before the piece at the two ends of the
+        interval (the entries of an interval in their order along b), and the whole length at the two ends. A point
+        whose piece is known then needs one entry in place of a sweep over the pieces its line meets (``_coords``),
+        and the inverse map a search in the entries of one interval (``_place``).
+
+        Left to the sweeps: intervals in which the order along b changes (pieces that overlap in the chart), pieces
+        without area, and whatever does not find its entry. No tables above SECTION_ENTRIES entries, or when the
+        pieces are not stored patch by patch (then there are no strips either)."""
+        self.x_key = None
+        dev, P = self.t_ab.device, self.pieces
+        if not self.sections or self.b_piece is None or not P:
+            return
+        zeros = lambda n, dtype=DT: torch.zeros(n, dtype=dtype, device=dev)
+        g = torch.repeat_interleave(torch.arange(len(self.p_cnt), device=dev), self.p_cnt)
+        # the distinct vertex parameters of every patch, patch by patch, and where the vertices of a piece are among them
+        va, vg = self.t_ab[:, (0, 2, 4)].reshape(-1), g[:, None].expand(-1, 3).reshape(-1)
+        order = torch.sort(va, stable=True).indices
+        order = order[torch.sort(vg[order], stable=True).indices]
+        sa, sg = va[order], vg[order]
+        new = torch.ones(len(sa), dtype=torch.bool, device=dev)
+        new[1:] = (sa[1:] != sa[:-1]) | (sg[1:] != sg[:-1])
+        at = torch.empty(3 * P, dtype=torch.long, device=dev)
+        at[order] = torch.cumsum(new, 0) - 1
+        at = at.view(P, 3)
+        bp_a, bp_g = sa[new], sg[new]
+        E = len(bp_a)                   # interval e lies between the values e and e + 1 (of one patch)
+        span = at[:, 2] - at[:, 0]      # a piece crosses the intervals from its first vertex to its last
+        M = int(span.sum())
+        if M == 0 or M > self.SECTION_ENTRIES:
+            return
+        rep = torch.repeat_interleave(torch.arange(P, device=dev), span)
+        e = at[rep, 0] + torch.arange(M, device=dev) - torch.repeat_interleave(torch.cumsum(span, 0) - span, span)
+        a0 = bp_a[e]
+        w = bp_a[e + 1] - a0
+        ab, rho = self.t_ab[rep], self.t_rho[rep]
+        # two lines inside the interval give the linear functions; their values at its ends follow
+        lo_q, hi_q, _, _ = _section(ab, a0 + .25 * w)
+        lo_r, hi_r, _, _ = _section(ab, a0 + .75 * w)
+        ends = lambda q, r: (q - .5 * (r - q), r + .5 * (r - q))
+        l0, l1 = ends(hi_q - lo_q, hi_r - lo_r)
+        lam0, lam1 = rho * l0.clamp_min(0), rho * l1.clamp_min(0)
+        m0, m1 = ends(.5 * (lo_q + hi_q), .5 * (lo_r + hi_r))
+        keep = (lam0 > 0) | (lam1 > 0)                              # a piece without area carries nothing
+        e, rep, lam0, lam1, m0, m1 = (x[keep] for x in (e, rep, lam0, lam1, m0, m1))
+        M = len(e)
+        if M == 0:
+            return
+        order = torch.sort(m0 + m1, stable=True).indices            # along b at the middle of the interval
+        order = order[torch.sort(e[order], stable=True).indices]
+        e, rep, lam0, lam1, m0, m1 = (x[order] for x in (e, rep, lam0, lam1, m0, m1))
+        cnt = torch.bincount(e, minlength=E)
+        off = torch.cumsum(cnt, 0) - cnt
+        B0, B1, T0, T1 = zeros(M), zeros(M), zeros(E), zeros(E)
+        ok = cnt > 0
+        for r, idx, live in self._lists(off, cnt, M):
+            x0, x1 = lam0[idx] * live, lam1[idx] * live
+            c0, c1 = torch.cumsum(x0, 1), torch.cumsum(x1, 1)
+            B0[idx[live]], B1[idx[live]] = (c0 - x0)[live], (c1 - x1)[live]
+            T0[r], T1[r] = c0[:, -1], c1[:, -1]
+            if idx.shape[1] > 1:                                    # the same order along b at both ends
+                y0, y1 = m0[idx], m1[idx]
+                both = live[:, 1:]
+                extent = torch.where(live, torch.maximum(y0, y1), torch.full_like(y0, -math.inf)).max(1).values \
+                    - torch.where(live, torch.minimum(y0, y1), torch.full_like(y0, math.inf)).min(1).values
+                slack = 1e-9 * extent[:, None]
+                ok[r] &= (~both | ((y0[:, 1:] - y0[:, :-1] >= -slack) & (y1[:, 1:] - y1[:, :-1] >= -slack))).all(1)
+        self.x_a, self.x_ok, self.x_T0, self.x_T1 = bp_a, ok, T0, T1
+        self.x_cnt = torch.bincount(bp_g, minlength=len(self.p_cnt))
+        self.x_off = torch.cumsum(self.x_cnt, 0) - self.x_cnt
+        self.x_steps = max(1, int(self.x_cnt.max())).bit_length() + 1
+        self.x_eoff, self.x_ecnt = off, cnt
+        self.x_esteps = max(1, int(cnt.max())).bit_length() + 1
+        self.x_piece, self.x_B0, self.x_B1 = rep, B0, B1
+        key = e * P + rep
+        order = torch.sort(key).indices
+        self.x_pos = order
+        # the pieces of every (split triangle, patch)
+        pair = self.t_tri * len(self.p_cnt) + g
+        order2 = torch.sort(pair, stable=True).indices
+        self.y_key, count = torch.unique_consecutive(pair[order2], return_counts=True)
+        self.y_cnt, self.y_off, self.y_piece = count, torch.cumsum(count, 0) - count, order2
+        self.x_key = key[order]
+
+    def _interval(self, g, a):
+        """Interval of the sweep parameter a in patches g, the share of a inside it, and whether the tables hold
+        there: (interval, share, usable)."""
+        lo = self.x_off[g]
+        hi = lo + self.x_cnt[g] - 2
+        some = hi >= lo
+        hi = torch.maximum(hi, lo)
+        for _ in range(self.x_steps):                               # the last value that is not above a
+            mid = (lo + hi + 1) // 2
+            up = self.x_a[mid] <= a
+            lo, hi = torch.where(up, mid, lo), torch.where(up, hi, mid - 1)
+            hi = torch.maximum(hi, lo)
+        a0 = self.x_a[lo]
+        w = self.x_a[(lo + 1).clamp_max(len(self.x_a) - 1)] - a0
+        t = (a - a0) / torch.where(w > 0, w, torch.ones_like(w))
+        return lo, t, some & (w > 0) & (t >= -1e-9) & (t <= 1 + 1e-9) & self.x_ok[lo]
+
+    def _coords_table(self, g, a, b, prim, piece):
+        """``_coords`` from the tables of ``_sections``: (done, off, piece, u, v); done marks the rows it answers, off
+        those whose point lies off every piece it may take (the sweep over all pieces of the patch has to place them)."""
+        m, dev = len(g), g.device
+        # the piece of the point: among the pieces of its split triangle in the patch, or the given one
+        hinted = prim >= 0
+        pos = torch.searchsorted(self.y_key, prim.clamp_min(0) * len(self.p_cnt) + g).clamp_max(len(self.y_key) - 1)
+        hinted_ok = hinted & (self.y_key[pos] == prim * len(self.p_cnt) + g)
+        off = torch.where(hinted_ok, self.y_off[pos], torch.zeros_like(pos))
+        cnt = torch.where(hinted_ok, self.y_cnt[pos], torch.ones_like(pos))
+        top = a >= self.p_amax[g]
+        best = torch.full((m,), math.inf, dtype=DT, device=dev)
+        j = torch.zeros(m, dtype=torch.long, device=dev)
+        lo_j, hi_j = torch.zeros(m, dtype=DT, device=dev), torch.zeros(m, dtype=DT, device=dev)
+        most = int(cnt.max()) if m else 0
+        for k in range(min(most, 16)):
+            r = slice(None) if k == 0 else torch.nonzero(cnt > k)[:, 0]     # few triangles have more than one piece
+            c = self.y_piece[(off[r] + k).clamp_max(len(self.y_piece) - 1)] if k else \
+                torch.where(hinted_ok, self.y_piece[off.clamp_max(len(self.y_piece) - 1)], piece)
+            ab, ar, br = self.t_ab[c], a[r], b[r]
+            lo, hi, length, _ = _section(ab, ar, top[r])
+            d = torch.maximum(torch.maximum(ab[:, 0] - ar, ar - ab[:, 4]), torch.maximum(lo - br, br - hi)).clamp_min(0)
+            d = d + ((length <= 0) & (lo < hi)) * 1e-30
+            if k == 0:
+                best, j, lo_j, hi_j = d, c, lo, hi
+                continue
+            better = d < best[r]
+            rows = r[better]
+            best[rows], j[rows], lo_j[rows], hi_j[rows] = d[better], c[better], lo[better], hi[better]
+        e, t, usable = self._interval(g, a)
+        key = e * self.pieces + j
+        at = torch.searchsorted(self.x_key, key).clamp_max(len(self.x_key) - 1)
+        entry = self.x_pos[at]
+        total = self.x_T0[e] + t * (self.x_T1[e] - self.x_T0[e])
+        able = (hinted_ok | ~hinted) & (cnt <= 16)
+        done = able & (best == 0) & usable & (self.x_key[at] == key) & (total > 0)
+        before = self.x_B0[entry] + t * (self.x_B1[entry] - self.x_B0[entry])
+        inner = self.t_rho[j] * (b - lo_j).clamp_min(0).minimum(hi_j - lo_j)
+        lo_a, hi_a = self.p_amin[g], self.p_amax[g]
+        u = ((a - lo_a) / (hi_a - lo_a).clamp_min(1e-300)).clamp(0, 1)
+        v = ((before + inner) / torch.where(total > 0, total, torch.ones_like(total))).clamp(0, 1)
+        return done, able & (best > 0), j, u, v
+
+    def _place_table(self, g, a, v):
+        """``_place`` from the tables of ``_sections``: (done, b, piece) of the points (a, v) in patches g."""
+        e, t, usable = self._interval(g, a)
+        total = self.x_T0[e] + t * (self.x_T1[e] - self.x_T0[e])
+        done = usable & (total > 0) & (self.x_ecnt[e] > 0)
+        target = v.clamp(0, 1) * total
+        lo = self.x_eoff[e].clamp_max(len(self.x_piece) - 1)
+        hi = torch.maximum(lo + self.x_ecnt[e] - 1, lo).clamp_max(len(self.x_piece) - 1)
+        value = lambda k: self.x_B0[k] + t * (self.x_B1[k] - self.x_B0[k])
+        for _ in range(self.x_esteps):                              # the last entry that does not begin above the target
+            mid = (lo + hi + 1) // 2
+            up = value(mid) <= target
+            lo, hi = torch.where(up, mid, lo), torch.where(up, hi, mid - 1)
+            hi = torch.maximum(hi, lo)
+        piece = self.x_piece[lo]
+        lo_j, hi_j, _, _ = _section(self.t_ab[piece], a)
+        b = lo_j + ((target - value(lo)) / self.t_rho[piece]).clamp_min(0).minimum(hi_j - lo_j)
+        return done & torch.isfinite(b), b, piece
+
     # ------------------------------------------------------------------ forward map
     def _coords(self, g, a, b, prim, piece):
         """Chart coordinates (u, v) and piece of the points with parameters (a, b) in patches g. The piece is chosen
         among the pieces of the split triangle ``prim`` where prim >= 0, and is ``piece`` elsewhere."""
+        if self.x_key is None or not len(g):
+            return self._coords_sweep(g, a, b, prim, piece)
+        done, off, out, u, v = self._coords_table(g, a, b, prim, piece)
+        for rows, strips in ((torch.nonzero(~done & ~off)[:, 0], True), (torch.nonzero(off)[:, 0], False)):
+            if len(rows):
+                out[rows], u[rows], v[rows] = self._coords_sweep(g[rows], a[rows], b[rows], prim[rows], piece[rows], strips)
+        return out, u, v
+
+    def _coords_sweep(self, g, a, b, prim, piece, strips=True):
+        """``_coords`` by the sweep over the pieces. strips=False: over all pieces of the patches at once, for points
+        known to lie off the pieces they may take."""
         m = len(g)
         out = torch.zeros(m, dtype=torch.long, device=g.device)
         u, v = torch.zeros(m, dtype=DT, device=g.device), torch.zeros(m, dtype=DT, device=g.device)
@@ -1417,6 +1602,9 @@ class AtlasChart(MeshChart):
         # the pieces that the line of constant a meets carry the whole section, and the point lies on one of them;
         # a point off every such piece (rounding, or a patch taken from another part of its triangle) needs the
         # nearest piece among all pieces of the patch
+        if not strips:
+            sweep(self._batches(g), False)
+            return out, u, v
         sweep(self._batches(g, a), self.b_piece is not None)
         rows = torch.cat(off) if off else off
         if len(rows):
@@ -1536,8 +1724,23 @@ class AtlasChart(MeshChart):
         device = patch.device
         g = patch % self.G
         a = self.p_amin[g] + u.clamp(0, 1) * (self.p_amax[g] - self.p_amin[g])
+        if self.x_key is None or not len(g):
+            a, b, piece = self._place_sweep(g, a, v)
+        else:
+            done, b, piece = self._place_table(g, a, v)
+            rows = torch.nonzero(~done)[:, 0]
+            if len(rows):
+                a[rows], b[rows], piece[rows] = self._place_sweep(g[rows], a[rows], v[rows])
+        x = (self.t_lift[piece] * self._weights(piece, a, b)[..., None]).sum(1)
+        return x, piece, a, b
+
+    def _place_sweep(self, g, a, v):
+        """(a, b, piece) of the points (a, v) in patches g by the sweep over the pieces; a moves onto the patch where
+        its line meets no piece."""
+        device = g.device
+        a = a.clone()
         b = torch.zeros_like(a)
-        piece = torch.zeros(len(patch), dtype=torch.long, device=device)
+        piece = torch.zeros(len(g), dtype=torch.long, device=device)
         none = []
 
         def sweep(batches, strip):
@@ -1576,8 +1779,7 @@ class AtlasChart(MeshChart):
         rows = torch.cat(none) if none else none
         if len(rows):
             sweep(((rows[r], idx, live, ar) for r, idx, live, ar in self._batches(g[rows])), False)
-        x = (self.t_lift[piece] * self._weights(piece, a, b)[..., None]).sum(1)
-        return x, piece, a, b
+        return a, b, piece
 
     def points(self, patch, u, v):
         """(patch, u, v) -> rest-frame (point, tangent, normal)."""
