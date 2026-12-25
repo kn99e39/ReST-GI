@@ -91,6 +91,7 @@ import drjit as dr
 import mitsuba as mi
 import torch
 
+from ..physical.carrier_address import carrier_address
 from ..physical.emission import direct_light
 from ..physical.interop import compact, gather_all, index_torch, rng, to_torch3, to_torch_rgb
 from ..physical.response_sampling import scene_lobes
@@ -109,6 +110,10 @@ def pixel_count(resolution):
 class TransportCamera:
     """Buffers are [pixels, 3] in the adapter's pixel order (row-major: pixel = y * width + x)."""
 
+    # the first-hit pass addresses its read points itself (see __init__): True, in the precision of the hit points;
+    # "double", in the carrier's arithmetic (equal to carrier.address to rounding, several ms a pass more); False
+    kernel_address = True
+
     def __init__(self, adapter, carrier, spp, seed, batch=4, medium_excursion=False, connect=False,
                  medium_through=False, sequence=None, material=None):
         """connect: excursions through the walked medium and through rough dielectrics find the emitters by connections
@@ -126,6 +131,9 @@ class TransportCamera:
         which costs the inverse chart map and one more ray a record."""
         self.a, self.car, self.spp, self.seed, self.batch = adapter, carrier, spp, seed, batch
         self.material = material
+        # the first-hit pass addresses its read points on analytic surfaces inside its kernel (carrier_address); the
+        # records then hold (patch, bin, q) and read() asks the carrier only for the points on mesh surfaces
+        self.address = carrier_address(carrier, self.kernel_address == "double") if self.kernel_address else None
         self.sequence = (int(seed), 0) if sequence is None else (int(sequence[0]), int(sequence[1]))
         self.res = adapter.resolution
         self.pixels = pixel_count(adapter.resolution)
@@ -204,14 +212,33 @@ class TransportCamera:
             lit = active & sc.is_valid() & dr.neq(em, None)
         self._add(buffer, lit, weight * dr.select(lit, em.eval(sc, lit), 0.), pixel)
 
-    def _query(self, field, surface, point, w, weight, prim=None, material=None):
+    def _query(self, field, surface, point, w, weight, prim=None, material=None, address=None):
         out = torch.zeros(len(surface), 3, dtype=torch.float64, device="cuda")
         for s in range(0, len(surface), CHUNK):
             sl = slice(s, s + CHUNK)
-            patch, bins, q, _ = self.car.address(surface[sl], point[sl], w[sl], None if prim is None else prim[sl])
+            if address is None:
+                patch, bins, q, _ = self.car.address(surface[sl], point[sl], w[sl], None if prim is None else prim[sl])
+            else:
+                patch, bins, q = (x[sl] for x in address)
             known = {} if material is None else dict(material=(material[0][sl], material[1][sl]))
             out[sl] = field.radiance(patch, bins, q, **known).to(torch.float64) * weight[sl]
         return out
+
+    def _addresses(self, rec):
+        """(patch, bin, q) of the read records made by the first-hit pass with its kernel address, or None. The
+        records on mesh surfaces, which the kernel leaves open, are asked from the carrier here, once per record set."""
+        address = rec.get("address")
+        if address is None:
+            return None
+        known, patch, bins, q = address
+        rows = torch.nonzero(~known)[:, 0]
+        prim = rec.get("prim")
+        for s in range(0, len(rows), CHUNK):
+            r = rows[s:s + CHUNK]
+            patch[r], bins[r], q[r], _ = self.car.address(rec["surface"][r], rec["point"][r], rec["direction"][r],
+                                                         None if prim is None else prim[r])
+        known[rows] = True
+        return patch, bins, q
 
     def trace(self):
         """Camera-side pass of the second-hit readout, without any state: EMIT, L1, L2 and medium_first buffers, plus the x2 query records
@@ -253,11 +280,13 @@ class TransportCamera:
     @staticmethod
     def _samples(records, reads):
         cat = lambda i: torch.cat([r[i] for r in records]) if records else None
-        material = None                                         # (group, scale) of the read points (see __init__)
+        material = address = None                               # (group, scale) of the read points (see __init__)
         if records and records[0][7] is not None:
             material = tuple(torch.cat([r[7][k] for r in records]) for k in range(2))
+        if records and records[0][8] is not None:               # (known, patch, bin, q): the kernel's addresses
+            address = tuple(torch.cat([r[8][k] for r in records]) for k in range(4))
         samples = dict(surface=cat(0), point=cat(1), direction=cat(2), weight=cat(3), pixel=cat(4), on_medium=cat(5),
-                       prim=cat(6), count=reads, material=material)
+                       prim=cat(6), count=reads, material=material, address=address)
         samples["x1"] = dict(surface=None, point=None, direction=None, weight=None, pixel=None)
         return samples
 
@@ -366,9 +395,13 @@ class TransportCamera:
             toward = si.to_world(si.wi)
             # everything read below comes out of the one kernel that also holds the sums of _sum
             dr.schedule(go, on_medium)
-            mat = None
+            mat = adr = None
             if records is not None:
                 dr.schedule(index, si.p, toward, beta, si.prim_index)
+                if self.address is not None:
+                    known, patch, bins, q = self.address(index, si.p, toward, read)
+                    adr = (known, patch, bins, *q)
+                    dr.schedule(*adr)
                 if self.material is not None:
                     group, scale = self.material(si, index, read)
                     mat = (dr.select(read, mi.Int32(group), -1), dr.select(read, mi.Color3f(scale), 1.))
@@ -385,7 +418,12 @@ class TransportCamera:
                 pix = index_torch(px)
                 material = None if mat is None else (index_torch(dr.gather(mi.Int32, mat[0], keep)),
                                                      to_torch_rgb(dr.gather(mi.Color3f, mat[1], keep)))
-                records.append((index_torch(idx), to_torch3(p), to_torch3(d), to_torch_rgb(ww), pix, med, prim, material))
+                address = None
+                if adr is not None:
+                    known, patch, bins, *q = gather_all(keep, *adr)
+                    address = (known.torch().bool(), index_torch(patch), index_torch(bins),
+                               torch.stack([x.torch() for x in q], -1).to(torch.float64))
+                records.append((index_torch(idx), to_torch3(p), to_torch3(d), to_torch_rgb(ww), pix, med, prim, material, address))
                 if med.any():
                     out["medium_first"].index_add_(0, pix[med], ones(int(med.sum())))
             # physical continuation at delta events and narrow lobes
@@ -437,10 +475,12 @@ class TransportCamera:
         sel = rec["on_medium"] if (medium_only and where == "x2") else slice(None)
         prim = rec.get("prim")
         material = rec.get("material") if getattr(field, "reads_material", False) else None
+        address = self._addresses(rec) if where != "x1" else None
         out.index_add_(0, rec["pixel"][sel], self._query(field, rec["surface"][sel], rec["point"][sel],
                                                          rec["direction"][sel], rec["weight"][sel],
                                                          None if prim is None else prim[sel],
-                                                         None if material is None else (material[0][sel], material[1][sel])))
+                                                         None if material is None else (material[0][sel], material[1][sel]),
+                                                         None if address is None else tuple(x[sel] for x in address)))
         return out / samples.get("count", self.spp)             # trace_first(reads=): fewer records than samples
 
     def render(self, fields=None, medium_q=None, readout="first", max_delta=8, min_lobe="bin", reads=None):

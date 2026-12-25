@@ -2200,3 +2200,69 @@ function keeps no material. The module's 10 tests pass, and `playground` (17), `
   what ties the two.
 - `sss` build: three medium applications of about 1.2 s, two of them with 16 exits an atom (section 18); no cheaper
   form found by reading the operator.
+
+## 25. The address of the camera's read points inside the first-hit kernel (development)
+
+2026-12-25. Local RTX 5080, canonical code, Playground scenes at the draft budget, 256 x 256. Same owner order as
+section 23.
+
+**1. What it is.** After section 24 the largest part of a state read on analytic surfaces was `carrier.address`
+(`read_material_at_hit/parts_before.log`: 13.7 to 22.1 ms of a read in `area`, `near`, `sss`, `glass`): the hit
+points leave the camera's kernel as tensors and go through the carrier's per-surface and per-face loops in float64.
+The map itself is closed form on a rectangle, a box and a sphere.
+- New `coflo/physical/carrier_address.py`: `CarrierAddress(carrier, double=False)`, the map of
+  `SurfaceCarrier.address` (`locate` + `direction_coords`) for rectangles, two-sided rectangles, boxes and spheres as
+  Dr.Jit operations over tables of the carrier's faces and poses (made again when a pose has changed);
+  `carrier_address(carrier, double)` keeps one per carrier and precision. Points on mesh surfaces come back as not
+  addressed (`known` False).
+- `TransportCamera`: the first-hit pass calls it at its read points inside the kernel that holds the hits and keeps
+  (known, patch, bin, q) in the records (`samples["address"]`); `read()` fills the records the kernel left open
+  (mesh surfaces) from `carrier.address` once per record set (`_addresses`) and `_query(address=)` skips the
+  carrier. Class attribute `kernel_address`: True (single precision), "double", False (the path before).
+  `_batch`, `_excursion_light`, the second-hit `trace()` and `glass_camera.py` are untouched.
+- Precision, my choice: single by default. The hit points are single precision; double arithmetic in the ray
+  kernel costs 1.5 to 3.9 ms a frame more than single on this GPU (table below) and the images differ by 2.4e-06
+  at most. With "double" the addresses equal the carrier's to rounding.
+
+**2. Agreement with `carrier.address`** on the records of one camera pass (16 samples a pixel;
+`read_kernel_address/check_single_*.log`, `check_double_*.log`; the state image is the read of the same records
+through both addresses).
+
+| scene | records | addressed in the kernel | single: other cell | single: q, max difference | single: state image, max difference | double: other cell | double: q, max difference |
+|---|---|---|---|---|---|---|---|
+| `area` | 977,192 | 100 % | 0 | 1.2e-04 | 7.7e-07 | 0 | 1.6e-14 |
+| `cushion` | 1,048,569 | 74.9 % (the rest is the mesh) | 1 (bin) | 3.0e-06 | 1.5e-08 | 0 | 3.6e-15 |
+| `near` | 1,048,509 | 100 % | 2 (bin) | 2.5e-06 | 2.4e-06 | 0 | 3.6e-15 |
+| `sss` | 1,247,163 | 100 % | 0 | 7.0e-04 | 1.9e-06 | 0 | 5.7e-14 |
+| `glass` | 994,873 | 100 % | 1 (bin) | 2.9e-06 | 1.2e-06 | 0 | 3.6e-15 |
+
+The records with another cell in single precision lie within 1.7e-06 of a cell edge (in units of the cell), all on
+surface 0; no record has another patch. The state images of "double" equal the carrier's exactly (difference 0).
+Not looked at: which coordinate carries the 1.2e-04 and 7.0e-04 of `area` and `sss`.
+
+**3. Frames**, old and new in turn in one process, two rounds each (same logs; camera pass + state read = frame, ms).
+
+| scene | no kernel address | single | double |
+|---|---|---|---|
+| `area` | 10.3-10.5 + 23.6 = 33.9-34.2 | 14.3 + 10.3-10.4 = 24.6-24.7 | 16.7-16.8 + 10.4 = 27.1 |
+| `cushion` | 4.7-4.9 + 60.1-61.1 = 64.9-65.9 | 6.9 + 50.3-50.4 = 57.3 | 8.4 + 50.4-50.5 = 58.8 |
+| `near` | 34.0-34.8 + 35.9-36.6 = 70.3-70.6 | 38.8-39.3 + 14.1-14.2 = 52.9-53.5 | 41.7-42.7 + 14.0-14.1 = 55.7-56.7 |
+| `sss` | 22.8-23.4 + 41.9-42.3 = 64.8-65.7 | 26.8-26.9 + 17.2-17.4 = 44.1-44.2 | 28.5-28.8 + 17.4 = 45.9-46.1 |
+| `glass` | 51.5-52.3 + 24.2-24.4 = 75.8-76.7 | 55.5-55.6 + 10.6 = 66.1 | 58.3-59.2 + 10.8 = 69.0-70.0 |
+
+The camera pass grows by about 2 to 5 ms with the single-precision address. Of that, handing the seven more arrays to
+tensors is 0.5 to 0.8 ms (`trace_parts_single_area.log`, `trace_parts_single_near.log`: pass without the address
+10.2-10.5 / 33.9-34.0 ms, with constant addresses 10.8-11.0 / 34.4-34.8 ms, with the address 14.2-14.3 /
+38.9-39.4 ms); the rest is the arithmetic and table reads in the kernel, which run for every lane of the pass.
+Not reduced here.
+
+**4. Tests.** New `tests/test_coflo_carrier_address.py` (4): on a carrier with a rectangle, a two-sided rectangle, a
+box, a sphere and a mesh sheet, at 40,000 points away from cell edges, the single-precision kernel gives the
+carrier's patch and bin and q within 5e-05, the double one q within 1e-10, the mesh points come back open, and a
+new pose of the box and the sphere is followed. Passed after the change: carrier_address 4, first_hit 10,
+first_hit_renderer 3, playground 17, scene_state 6, medium_through 3, material_readout 7, compose_total 2,
+mesh_carrier 10, exposure 5, links 14, layout_domains 6, mesh_domain 12, transport_b1 4.
+
+**5. Limits.** The cushion room's read is still 50 ms: its mesh records (25.1 %) go through the chart lookup of
+section 23. The kernel address is not used by the second-hit `trace()` nor by `glass_camera.py`. Timings are of
+this GPU only.
