@@ -229,7 +229,7 @@ class MaterialField:
         lattice = part.lattice
         node, weight = lattice.stencil(q)
         cell = row * car.NB + bins
-        values = self._values[cell[:, None] * lattice.per + node].to(DT)
+        values = self._values[cell[:, None] * lattice.per + node]
         volume = part.node_volume[node]
         mass = getattr(car, "node_mass", lambda size: None)(lattice.sizes[0])
         if mass is not None:
@@ -239,11 +239,12 @@ class MaterialField:
             plain[-1] *= .5
             iu = node // lattice.stride[0]
             volume = volume * mass[patch[:, None], iu] / plain[iu]
-            values = torch.where((volume > 0)[:, :, None], values, torch.zeros_like(values))
+            weight = torch.where(volume > 0, weight, torch.zeros_like(weight))
             volume = torch.where(volume > 0, volume, torch.ones_like(volume))
-        density = (values / volume[:, :, None] * weight[:, :, None]).sum(1)
         measure = car.patch_area[patch] * car.bin_projected[bins]
-        return (density / measure[:, None]).to(self._values.dtype)
+        work = values.dtype if values.dtype in (torch.float32, torch.float64) else torch.float32
+        share = (weight / (volume * measure[:, None])).to(work)
+        return torch.bmm(share[:, None, :], values.to(work))[:, 0].to(values.dtype)
 
     def expose(self, exposure):
         """In place: the moments divided by the exposed shares of their nodes (coflo.transport.exposure), on the

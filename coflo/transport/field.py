@@ -357,7 +357,7 @@ class FunctionalField:
             lattice = part.lattice
             node, weight = lattice.stencil(q[rows])
             cell = local * self.carrier.NB + bins[rows]
-            values = take_rows(part.values, cell[:, None] * lattice.per + node).to(torch.float64)
+            values = take_rows(part.values, cell[:, None] * lattice.per + node)
             volume = part.node_volume[node]
             mass = getattr(self.carrier, "node_mass", lambda size: None)(lattice.sizes[0])
             if mass is not None:                               # weighted chart: the u node masses of this patch
@@ -369,11 +369,14 @@ class FunctionalField:
                 volume = volume * mass[patch[rows][:, None], iu] / plain[iu]
                 # a u node without area in its support (the patch holds separate pieces along the chart axis) carries
                 # no flux and no surface point has weight on it
-                values = torch.where((volume > 0)[:, :, None], values, torch.zeros_like(values))
+                weight = torch.where(volume > 0, weight, torch.zeros_like(weight))
                 volume = torch.where(volume > 0, volume, torch.ones_like(volume))
-            density = (values / volume[:, :, None] * weight[:, :, None]).sum(1)
+            # one weight a node (hat weight over node volume over the measure of the cell), then one product sum over
+            # the 16 nodes in the precision of the values
             measure = self.carrier.patch_area[patch[rows]] * self.carrier.bin_projected[bins[rows]]
-            result = (density / measure[:, None]).to(part.values.dtype)
+            work = values.dtype if values.dtype in (torch.float32, torch.float64) else torch.float32
+            share = (weight / (volume * measure[:, None])).to(work)
+            result = torch.bmm(share[:, None, :], values.to(work))[:, 0].to(values.dtype)
             if self.lattices is None:
                 return result
             if out is None:

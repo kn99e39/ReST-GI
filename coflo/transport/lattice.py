@@ -16,14 +16,21 @@ class HatLattice:
         self.stride = tuple(math.prod(self.sizes[axis + 1:]) for axis in range(4))
 
     def stencil(self, coordinates):
-        upper = torch.as_tensor(self.sizes, device=coordinates.device) - 1
+        """The 16 nodes around each point [n, 4] and their weights: (indices [n, 16], weights [n, 16]). Node j lies
+        at the upper node of axis k where bit k of j is set; its weight is the product of the four axis weights,
+        taken axis by axis (the products are built up as outer products, not over an [n, 16, 4] array)."""
+        device = coordinates.device
+        upper = torch.as_tensor(self.sizes, device=device) - 1
         x = coordinates.clamp(0, 1) * upper
         lower = torch.minimum(x.floor().long(), upper - 1)
         fraction = x - lower
-        offsets = (torch.arange(16, device=x.device)[:, None] >> torch.arange(4, device=x.device)[None, :]) & 1
-        weights = torch.where(offsets.bool(), fraction[:, None, :], 1 - fraction[:, None, :]).prod(-1)
-        indices = ((lower[:, None, :] + offsets) * torch.as_tensor(self.stride, device=x.device)).sum(-1)
-        return indices, weights
+        pair = torch.stack((1 - fraction, fraction), -1)
+        weights = pair[:, 0]
+        for axis in range(1, 4):
+            weights = (pair[:, axis, :, None] * weights[:, None, :]).reshape(len(x), 2 << axis)
+        stride = torch.as_tensor(self.stride, device=device)
+        offsets = (torch.arange(16, device=device)[:, None] >> torch.arange(4, device=device)[None, :]) & 1
+        return (lower * stride).sum(-1)[:, None] + (offsets * stride).sum(-1)[None], weights
 
     def node_coordinates(self, *, device=None, dtype=torch.float64):
         axes = [torch.linspace(0, 1, size, device=device, dtype=dtype) for size in self.sizes]

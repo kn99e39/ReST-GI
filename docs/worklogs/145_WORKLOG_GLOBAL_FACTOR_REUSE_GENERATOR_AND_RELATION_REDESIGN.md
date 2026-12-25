@@ -2352,3 +2352,72 @@ carrier_address 4.
 grows with the pieces a patch has along a, and a chart above the limit gets none. The read of the cushion room is
 still 37 ms: about 20 ms of it the address of the mesh records (a quarter of the records), which is tensor
 operations at a fixed cost each. Timings are of this GPU only.
+
+## 27. The state evaluation of the read; the kernel address cut to the surface kinds a carrier has (development)
+
+2026-12-25. Local RTX 5080, canonical code, Playground scenes at the draft budget, 256 x 256. Same owner order as
+section 23.
+
+**1. The state evaluation of a read** (`read_state_evaluation/parts_area.log`: 9.3 of the 9.9 ms of a read of
+977,180 records in `area`): the stencil of the hat lattice 4.79 ms, the sum over the 16 nodes 2.63 ms, the gather
+of the node values 0.75 ms, their conversion to double precision 0.74 ms.
+- `HatLattice.stencil` (`coflo/transport/lattice.py`) built the 16 weights as a product over an [n, 16, 4] array and
+  the 16 indices as a sum over one; it now builds the weights axis by axis as outer products and the indices as
+  one base index plus 16 constant offsets. Same indices; the weights differ in the last bit on the GPU (1.1e-16 in
+  double precision; equal on the CPU): 4.81 -> 1.55 ms for 977,180 points. The stencil is shared by every part of
+  the code that writes or reads a hat lattice, so the states of a build change in their last bits too
+  (`compare.log`: state values within 5.5e-12, 4.5e-08 of their rms, in `area`, `cushion`, `near`).
+- `FunctionalField.radiance` and `MaterialField._lumped` took the node values to double precision, divided by the
+  node volumes, multiplied by the weights, summed, divided by the measure of the cell and went back to the
+  precision of the values. Now: one weight a node in double precision (hat weight over node volume over measure),
+  then one product sum over the 16 nodes in the precision of the values (single; a half-precision state is summed
+  in single). The result was single precision before as well; the sum itself is now rounded in single.
+- On the same state and the same records in one process, old and new code in turn, three rounds
+  (`same_state_*.log`):
+
+| scene | state read before | now | state image, max difference | largest relative difference |
+|---|---|---|---|---|
+| `area` | 10.3-10.5 ms | 6.4 ms | 3.0e-08 | 1.8e-07 |
+| `cushion` (addresses of the mesh records already filled) | 16.4 ms | 10.8 ms | 1.5e-08 | 1.2e-07 |
+| `near` | 14.0-14.1 ms | 8.4 ms | 2.4e-07 | 1.2e-07 |
+| `sss` | 17.2-17.4 ms | 11.3-11.5 ms | 2.4e-07 | 1.2e-07 |
+| `glass` | 10.5 ms | 6.5-6.6 ms | 2.4e-07 | 2.4e-07 |
+
+  (relative difference: over pixels above 1 % of the image mean.)
+- Seen on the way, not from this change: two builds of `sss` and of `glass` at the same seed differ
+  (`compare.log`, one build with the code before and one after: state image rms 0.004 % and 1.05 % of the mean,
+  where `area`, `cushion`, `near` agree to 2.4e-07). For `glass` that is the traced coupling (section 19); for
+  `sss` it was not looked into.
+
+**2. The kernel address by the kinds of the carrier** (`coflo/physical/carrier_address.py`). Section 26 found that
+what the address costs in a pass is the recording of its operations. It now records only the cases its carrier
+has: no face search without a box, no side test without a two-sided rectangle, no sphere part without a sphere;
+the frame of a flat face comes orthonormal from the table (tangent, bitangent, normal); the nearest face of a box
+is found from the axis along which the object-space point lies nearest to +-1 and the sign there, in place of a
+search over the six faces (the table checks that the faces are those of the unit cube, else the search stays).
+- Agreement with `carrier.address` as in section 25 (`kernel_address_kinds/check_*.log`): `area` and `sss` every
+  record, `cushion` 1, `near` 2, `glass` 1 record with the neighbouring bin, no other patch; state images within
+  2.4e-06.
+- What the address adds to the camera pass (the same logs; without / with, two rounds): `area` 10.2-10.3 ->
+  13.4 ms (3.8-4.0 ms more before, 3.1-3.2 now), `cushion` 4.5-4.7 -> 6.0 ms (2.1 before, 1.3-1.5 now), `near`
+  33.4-33.7 -> 38.2-38.3 ms (5.2-5.5 before, 4.5-4.9 now), `sss` 22.9-23.7 -> 26.3-26.4 ms (3.4-4.1 before,
+  2.6-3.5 now), `glass` 52.1-52.5 -> 55.4-55.7 ms (3.2-4.1 before, 2.9-3.6 now).
+
+**3. Frames after sections 25 to 27** (the `True` rows of `kernel_address_kinds/check_*.log`: camera pass + state
+read of one pass of 16 samples a pixel; the column of section 24 is the table of its item 4).
+
+| scene | after section 24 | now | camera pass + state read now |
+|---|---|---|---|
+| `area` | 34 ms | 19.8 ms | 13.4 + 6.4 |
+| `cushion` | 66 ms | 37.6-37.7 ms | 6.0 + 31.6-31.7 |
+| `near` | 70 ms | 46.8 ms | 38.2-38.3 + 8.5 |
+| `sss` | 64 ms | 37.7-38.0 ms | 26.3-26.4 + 11.4-11.5 |
+| `glass` | 77 ms | 61.9-62.3 ms | 55.4-55.7 + 6.6 |
+
+**4. Tests.** All 33 `tests/test_coflo_*` modules passed with the changes of item 1 (247 tests ran; one module holds
+none). After item 2: carrier_address 4, first_hit 10, first_hit_renderer 3, playground 17, scene_state 6,
+medium_through 3, material_readout 7, layout 19.
+
+**5. Limits.** The general face search of a box is no longer exercised by a test (every box of the carrier is the
+unit cube). What is left of a frame is the camera pass in four of the five scenes, most of it the recording of
+the fixture response code (section 26), and in the cushion room the address of the mesh records.
