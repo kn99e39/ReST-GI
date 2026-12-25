@@ -106,7 +106,7 @@ class KeptFactorsTest(unittest.TestCase):
         self.place((.35, .3, .9))
         far = change(self.net.tokens(self.geometry()))
         for some in (far[~self.ball], far[self.ball]):                          # half of the standing patches are within, then half of the moved ones
-            tolerance = float(some.median())
+            tolerance = float(torch.sort(some)[0][len(some) // 2 - 1:len(some) // 2 + 1].mean())      # between two patches: neither of them is at the edge
             self.place(BALL)
             kept = KeptFactors(self.net, self.states, tolerance)
             kept.incident(self.geometry(), self.source)
@@ -144,6 +144,7 @@ class KeptFactorsTest(unittest.TestCase):
             want = self.states.global_incident(self.net, self.geometry(), self.source)
             self.close(kept.incident(self.geometry(), self.source), want)
 
+    @torch.no_grad()
     def test_small_edits_do_not_add_up_unnoticed(self):
         kept, tolerance, renewed = KeptFactors(self.net, self.states, tolerance=.02), .02, 0
         kept.incident(self.geometry(), self.source)

@@ -1,0 +1,135 @@
+{
+ "status": "confirmatory runs of a frozen protocol; not adopted",
+ "worklog": "docs/worklogs/149A_WORKLOG_WHICH_FACTORS_OF_A_PATCH_FOLLOW_AN_EDIT.md",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "figures": [
+  "01_which_factor_goes_out_of_date.png",
+  "02_every_edit_share_made_again_and_deviation_for_both_rules.png",
+  "03_patches_of_the_moved_object_token_change_against_error.png",
+  "04_tolerance_share_made_again_and_deviation.png",
+  "05_long_sequences_of_edits.png",
+  "06_state_build_after_an_edit_for_both_rules.png",
+  "07_after_an_edit_path_traced_vs_all_new_vs_this_rule_with_error_maps.png",
+  "08_after_an_edit_controls_against_all_factors_new.png"
+ ],
+ "verdicts": {
+  "W1": {
+   "value": {
+    "near": {
+     "renewed": 0,
+     "E": 5.368061195554219e-08
+    },
+    "sss": {
+     "renewed": 0,
+     "E": 6.279041286916254e-08
+    },
+    "area": {
+     "renewed": 0,
+     "E": 5.4960910489398884e-08
+    },
+    "glass": {
+     "renewed": 0,
+     "E": 5.2880576362213105e-08
+    }
+   },
+   "supported": true
+  },
+  "W2": {
+   "value": {
+    "near": {
+     "bins": 0.02526799387442573,
+     "whole": 0.06814701378254212,
+     "ratio": 0.37078651685393255
+    },
+    "sss": {
+     "bins": 0.03218210361067504,
+     "whole": 0.06789638932496075,
+     "ratio": 0.4739884393063584
+    },
+    "area": {
+     "bins": 0.05098684210526316,
+     "whole": 0.09539473684210525,
+     "ratio": 0.5344827586206897
+    },
+    "glass": {
+     "bins": 0.009868421052631578,
+     "whole": 0.0625,
+     "ratio": 0.15789473684210525
+    }
+   },
+   "supported": true
+  },
+  "W3": {
+   "value": {
+    "near": {
+     "J": 7.154272018808458e-05,
+     "SE": 0.0010091312028860137,
+     "ratio": 0.6675319145990755
+    },
+    "sss": {
+     "J": 0.0004244001608828356,
+     "SE": 0.0022348352453444025,
+     "ratio": 0.33919468122501306
+    },
+    "area": {
+     "J": 0.00020290511949179178,
+     "SE": 0.0024018920403387407,
+     "ratio": 1.0438861303901248
+    },
+    "glass": {
+     "J": 1.0694309457363298e-06,
+     "SE": 1.2846814492083972e-05,
+     "ratio": 0.0029843521681679184
+    }
+   },
+   "supported": true
+  },
+  "W4": {
+   "value": {
+    "near": {
+     "SE": 0.00016141537737063283,
+     "J": 2.362373020985825e-05,
+     "image": -0.0007916415500837104
+    },
+    "sss": {
+     "SE": 0.0008350948473174746,
+     "J": 0.00032033402144488257,
+     "image": -0.006058823516998935
+    },
+    "area": {
+     "SE": 0.00036402431172934124,
+     "J": 3.608224507223052e-05,
+     "image": -7.255158342545087e-06
+    },
+    "glass": {
+     "SE": 1.3736452368351415e-06,
+     "J": 4.1895504110031623e-07,
+     "image": 2.213316763644002e-06
+    }
+   },
+   "supported": true
+  },
+  "W5": {
+   "value": {
+    "near": {
+     "walk": 0.00023534407273910918,
+     "slide": 0.0001955739266430713
+    },
+    "sss": {
+     "walk": 0.00023534188536174672,
+     "slide": 0.00023899582839239416
+    },
+    "area": {
+     "walk": 0.00027713383671174003,
+     "slide": 0.0002919089122007266
+    },
+    "glass": {
+     "walk": 2.0871623461241967e-06,
+     "slide": 2.3103382465788362e-06
+    }
+   },
+   "supported": true
+  }
+ }
+}
