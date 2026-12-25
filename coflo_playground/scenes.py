@@ -220,7 +220,11 @@ class Scene:
 
         def at(si, index, active):
             if tour:
-                pp, _ = fx.ctx.patch_bin(si, fx.ctx.shape_id(si), si.n)
+                found = getattr(fx, "hit_patch", None)          # the response of this hit has looked the patch up
+                if found is not None and found[0].index == si.p.x.index:
+                    pp = found[1]
+                else:
+                    pp, _ = fx.ctx.patch_bin(si, fx.ctx.shape_id(si), si.n)
                 group = mi.Int32(dr.gather(mi.UInt32, fx.ctx.PMATU, pp, active))
                 scale = mi.Color3f(1.)
             else:
@@ -266,6 +270,7 @@ class TourScene(Scene):
         home = _SPHERE_HOME.setdefault("center", [float(v) for v in scene86.FX["sphere"]["center"]])
         self._place_sphere(home)
         self.fx = self.fixtures.TourFixture(case, 0, self.resolution)
+        self._lobe_response()
         self.scene_builds = 1
         self._geom = _plain(self.fx.identity["geometry"])
         self._lights = _plain(self.fx.light_list)
@@ -279,6 +284,30 @@ class TourScene(Scene):
         self.spec_object = {names.index("boxA"): 0, names.index("boxB"): 1, names.index("sph"): 2}
         self._camera = dict(origin=list(self.fx.camera["origin"]), target=list(self.fx.camera["target"]),
                             fov_deg=float(self.fx.camera["fov_deg"]))
+
+    lobe_closure = True
+
+    def _lobe_response(self):
+        """The fixture's response through coflo.physical.lobe_closure: the same closure, recorded only as far as the
+        materials of the room use it. The patch of a hit is looked up once, for the response and for
+        hit_material(). lobe_closure = False keeps the fixture's own response."""
+        if not self.lobe_closure:
+            return
+        import drjit as dr
+        import mitsuba as mi
+        from coflo.physical.lobe_closure import LobeMaterials
+        fx = self.fx
+        made = {}
+
+        def bind(si, active):
+            table = fx.ctx.PMATU
+            if made.get("of") is not table:                     # the materials in use, again when the table changes
+                made["of"], made["materials"] = table, LobeMaterials(fx.ctx.mats.states, used=np.asarray(table))
+            pp, _ = fx.ctx.patch_bin(si, fx.ctx.shape_id(si), si.n)
+            fx.hit_patch = (si.p.x, pp)
+            return made["materials"].bind(dr.gather(mi.UInt32, table, pp, active), active)
+
+        fx.bind = bind
 
     @staticmethod
     def _to_config(geom, lights, sphere):
@@ -412,6 +441,7 @@ class TourScene(Scene):
         geom, lights, sphere = self._to_scene(config)
         self._place_sphere(sphere)                      # TourConfig builds the sphere, its spec and the medium from it
         self.fx = self.scenes_b.TourConfig(self.case, geom, lights, resolution=self.resolution, tag="playground")
+        self._lobe_response()
         self.scene_builds += 1
         self._geom, self._lights, self._sphere = geom, lights, sphere
 

@@ -436,13 +436,16 @@ class TransportCamera:
             u1, u2 = gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32())
             if picks and depth == 0:
                 u2 = picks[1]
-            wo, drawn, w, sampled = response.sample(wi, u1, u2, mirror | narrow)
-            sampled &= mirror | narrow
+            if delta is not None or lobe is not None:
+                wo, drawn, w, sampled = response.sample(wi, u1, u2, mirror | narrow)
+                sampled &= mirror | narrow
+                nxt = si.spawn_ray(si.to_world(wo))
+            else:                                   # no surface continues by its response: nothing of it is recorded
+                w, sampled, nxt = mi.Color3f(1.), mi.Bool(False), ray
             count = mirror | on_diel | through
             if own_density is not None:
                 share = (narrow & sampled, drawn, si.p)
                 dr.schedule(*share)
-            nxt = si.spawn_ray(si.to_world(wo))
             if self.through:
                 # straight through the medium to where the ray leaves it (as the ballistic term of the medium
                 # operator: the next hit from just inside the boundary must be the boundary again)

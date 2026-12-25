@@ -2476,3 +2476,66 @@ b2c_atoms 12, b2e 7, materials_b2d 3, layout 19, layout_domains 6, package 6, re
 **5. Frames of the five scenes now** (16 samples a pixel, camera pass + state read): `area` 13.4 + 6.4 = 19.8 ms,
 `cushion` 6.0 + 31.6 = 37.6 ms, `near` 38.2 + 8.5 = 46.8 ms, `sss` 26.3 + 11.4 = 37.8 ms (all four from section
 27), `glass` 31.1 + 6.5 = 37.6 ms.
+
+## 29. The response of the tour rooms: what a pass records of the closure (development)
+
+2026-12-25. Local RTX 5080, canonical code, Playground `sss` and `near` at the draft budget, 256 x 256, 16 samples a
+pixel. Owner order of 2026-12-25 about 08:50 (keep going; no visible artifact against the reference, the image of a
+state at 128 x draft as the pass line; every feasible performance item).
+
+**1. What it was.** After section 28 the camera pass of `sss` was 26 ms of a frame of 38 ms, that of `near` 38 ms of
+47 ms. The profile of ten `sss` passes on a draft state (`camera_pass_depths/prof_sss.log`, 0.402 s under the
+profiler): 0.115 s in the closure's `eval_pdf` (three calls a pass), 0.064 s in the fixture's `bind` (two), 0.051 s
+in `sample` (one), 0.032 s in the Playground's material function (two); all of it fixture code under `experiments/`
+(`coflo139/fixtures.py`, `fnto_compiled83/closure83_dr.py`, `ecro86/pt86.py`). Three things were recorded that the
+scene has no use for:
+- every material of `sss` is the diffuse base alone (weights and probabilities of all seven GGX lobes are zero in
+  all rows, the entry factor is one, eta is one); each evaluation still recorded the seven lobes, the refraction
+  and the entry factor, and each bind 104 lookups by lane;
+- the pass recorded the response sample (with one more evaluation) at every depth, although no surface of `sss`
+  continues by its response (no delta response, no narrow lobe; the pass goes on only through the medium);
+- the patch of a hit, from which the material follows, was looked up twice a depth: by the response and by the
+  material function of the read records.
+
+**2. What changed.**
+- New `coflo/physical/lobe_closure.py`: the closure of the tour rooms as a physical response in canonical code
+  (`LobeMaterials(states, used)`, `.bind(material)` gives `sample` / `eval`), the values of the ER arm of the WL83
+  runtime closure term by term. It looks once at the materials a scene uses: a lobe whose weight and probability
+  are zero in all of them is not recorded, the refraction not without an inner lobe, the entry factor not where it
+  is one everywhere; a number that is the same in every used material is a constant of the kernel; the rest is
+  looked up when a term first needs it.
+- `coflo_playground/scenes.py`: `TourScene` binds this response to its fixture (`_lobe_response`, switch
+  `lobe_closure`; the fixture file is untouched, its `bind` is replaced on the instance). The patch found for the
+  response is kept for the material function of the same hit.
+- `coflo/rendering/transport_camera.py`, first-hit pass: the response sample is recorded only when a path can
+  continue by a response (a delta response or a narrow lobe). The random numbers are drawn as before.
+
+**3. Results** (`lobe_closure_response/`). A process each, in turn (old, new, old, new), three rounds of nine passes
+on a draft state; "old" is the fixture's response with the sample recorded at every depth.
+
+| camera pass | old | new |
+|---|---|---|
+| `sss` (`pass_sss.log`) | 26.1 / 26.1 / 25.9 and 26.6 / 26.0 / 26.4 ms | 15.0 / 14.9 / 14.9 and 14.8 / 15.1 / 14.8 ms |
+| `near` (`pass_near.log`) | 39.3 / 38.4 / 39.3 and 38.6 / 39.1 / 39.2 ms | 35.8 / 35.2 / 36.5 and 35.6 / 36.4 / 36.4 ms |
+
+- Same pass at the same seed, old against new (`compare_sss.log`, `compare_near.log`): the sums EMIT, L1, medium
+  and open, and the 1,247,138 (`sss`) and 1,048,499 (`near`) read records (surface, point, direction, weight,
+  pixel, medium flag, material group and scale) are equal bit for bit.
+- `near` gains little: two of its materials use all seven lobes, so nothing of the closure is left out there;
+  what it saves is the second patch lookup. Its profile with the new response
+  (`camera_pass_depths/prof_near_lobe_closure.log`): the pass runs 3.4 depths on average, each recorded in full,
+  and the depths after the second are reached by about 30 lanes of a million (section 26).
+- Frames (`frames_sss.log`, `frames_near.log`): `sss` 15 + 12 = 27 ms (37.8 ms after section 28), `near`
+  36 + 8 = 44 ms (46.8 ms).
+- Profile of ten `sss` passes with the new response (`camera_pass_depths/prof_sss_lobe_closure.log`): 0.211 s
+  under the profiler; the largest parts are now the kernel address (0.037 s) and the fixture's patch lookup
+  (0.030 s).
+- A material with lobes is equal to the same rows with nothing left out only to the last bit (the test below):
+  the compiler fuses a product and a sum into one rounding where they meet, and leaving a term out changes where
+  they meet. In the two scenes the result is bit for bit that of the fixture's response.
+
+**4. Tests.** New `tests/test_coflo_lobe_closure.py` (3): the values against the formula in double precision for
+four materials (diffuse, an outer lobe, outer and inner lobes under a layer with an entry factor); what is left out
+against the same rows with nothing left out (bit for bit without lobes, 2e-6 with); the sample's weight times
+density against the value, and the mean weight against the integral of the value over the hemisphere (within 2 %).
+All 35 `tests/test_coflo_*` modules passed with the final code (253 tests).
