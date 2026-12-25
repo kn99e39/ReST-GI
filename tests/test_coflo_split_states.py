@@ -5,13 +5,11 @@ import unittest
 from types import SimpleNamespace
 
 import mitsuba as mi
-import numpy as np
 import torch
 
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
-from coflo.physical.tracing import surface_cover
 from coflo.training.global_training import global_incident
 from coflo.transport.compose import coflo_total, explicit_total
 from coflo.transport.exposure import Exposure
@@ -268,8 +266,8 @@ class SplitStatesTest(unittest.TestCase):
             torch.testing.assert_close(given.values, got.values, rtol=0, atol=1e-5 * float(got.values.max()))
         check(self.coupling, self.exact.split)
         # a covered part (an object at rest on the floor), and a mesh with weighted charts
-        car, adapter = resting_room(0.)
-        cover = Exposure(car, surface_cover(adapter))
+        car = resting_room(0.)
+        cover = Exposure(car)
         self.assertGreater(len(cover.partial), 0)
         relation = KernelLinkRelation(car, angles=True, ordered=False, exposure=cover, **CFG)
         for kinds in (("ceiling",), ("floor", "cube"), ()):                     # which surfaces keep the direction

@@ -40,19 +40,15 @@ in a scene that has some, and the states are composed; the responses are reused 
 
 Where an object rests on a surface, the covered part of the surface is left out of the relation and of the states
 (coflo.transport.exposure, ``exposure``): the surface beside the object would otherwise be read, and would send,
-too dark over one node spacing. Finding the covered parts is the one place where this entry point asks the scene's
-ray test: a short ray per sample point of the patches, at the constructor and after an edit.
+too dark over one node spacing.
 
 Limits. Those of coflo_total (states on the device, domains on the state interface only) and of the link relation (analytic
 surfaces and meshes). A scene with a medium boundary (adapter.medium) is refused: the camera reads the order n = 1 there
 from the state q, which this entry point does not keep.
 """
 
-import time
-
-import torch
-
 from ..physical.response_sampling import scene_lobes
+from ..physical.stages import Stages
 from ..transport.compose import GLOBAL_CHAIN, coflo_total
 from ..transport.delta_chains import DeltaChains
 from ..transport.direct_source import DirectSource
@@ -64,12 +60,6 @@ from ..transport.split_states import SplitResponse
 from .transport_camera import TransportCamera, pixel_count
 
 SAMPLES = 1 << 24               # camera samples of one kernel pass, at most
-
-
-def _sync():
-    if torch.cuda.is_available():
-        torch.cuda.synchronize()
-    return time.perf_counter()
 
 
 def relation_holds_emitters(adapter):
@@ -124,7 +114,7 @@ class FirstHitRenderer:
                 self.chains = None
         self._with_chains = False                       # whether the held state leaves the chains' light to the camera
         if self.states is not None:                     # the camera continues its paths on the chain surfaces: no rows there
-            self.read = self.states.readout(None if self.chains is None else self.chains.surfaces[carrier.patch_surface])
+            self.read = self.states.readout(None if self.chains is None else self.chains.unread)
         else:
             self.read = MaterialReadout(carrier, spatial) if material else None
         if source is None:
@@ -139,9 +129,8 @@ class FirstHitRenderer:
                 lobes = scene_lobes(adapter, carrier)
             cover = None
             if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
-                from ..physical.tracing import surface_cover
-                from ..transport.exposure import Exposure
-                cover = Exposure(carrier, surface_cover(adapter), skip=self.read.primary < 0)     # not on domain boundaries
+                from ..transport.exposure import scene_exposure
+                cover = scene_exposure(adapter, carrier, skip=self.read.primary < 0)              # not on domain boundaries
             coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=True, lobes=lobes, exposure=cover,
                                       **(links or {}))
         self.coupling = coupling
@@ -158,28 +147,30 @@ class FirstHitRenderer:
 
     def update(self):
         """Bring the relation to the carrier's current poses (when they changed) and rebuild the state. Returns the
-        seconds per kind of step: update (relation), chains, source, response, coupling, generator, assemble."""
-        t0 = _sync()
+        seconds per kind of step: update (relation), source, response, coupling, generator, chains, assemble. The device
+        may still be at work then; reading the times waits for it (coflo.physical.stages.Stages)."""
+        stages = Stages()
         if self._relation_revision != self.carrier.pose_revision:
             self.coupling.update()
             self._relation_revision = self.carrier.pose_revision
-        t1 = _sync()
-        if self.chains is not None:                     # also after an edit of a light, which the poses do not show
-            self.chains.trace()
-        tc = _sync()
+        stages.lap("update")
+        if self.chains is not None:                     # traced within the composition, also after an edit of a light, which the poses do not show
+            self.chains.revision = None
         self.state = None
         points = None if self.points is None else (lambda adapter, incident, unread: self.points.add(adapter, incident, self.seed, unread))
         R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
                                  packets=self.packets, seed=self.seed, generator=self.generator,
                                  geometry=(self.local, self.coupling.rel), medium=self.medium, coupling=self.coupling,
                                  read=self.read, chains=self.chains, states=self.states, source=points)
-        t2 = _sync()
+        stages.take(seconds)
+        stages.start()
         if self.read is not None and getattr(self.coupling, "exposure", None) is not None:
             R.expose(self.coupling.exposure)
         assembled(R)
+        stages.lap("assemble")
         self.state, self._state_revision, self._with_chains = R, self.carrier.pose_revision, self.chains is not None
-        self.seconds = dict(update=t1 - t0, chains=tc - t1, **seconds, assemble=_sync() - t2)
-        return self.seconds
+        self.seconds = stages
+        return stages
 
     def hold(self, state, chains=False):
         """Hold an outgoing state built by other means (a diagnostic composition), with its readout moments in place,
@@ -206,12 +197,11 @@ class FirstHitRenderer:
             self.chains.trace()                         # a state from before an edit: the camera's part is up to date
         camera = TransportCamera(adapter, self.carrier, spp, seed, batch=batch, material=material,
                                  chains=self.chains if self._with_chains else None)
-        t0 = _sync()
+        stages = Stages()
         base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
-        t1 = _sync()
+        stages.lap("trace")
         H = camera.read(records, self.state)
         image = base["EMIT"] + base["L1"] + H
-        t2 = _sync()
+        stages.lap("read")
         count = 0 if records["pixel"] is None else len(records["pixel"])
-        return image, dict(EMIT=base["EMIT"], L1=base["L1"], H=H, open=base["open"], records=count,
-                           seconds=dict(trace=t1 - t0, read=t2 - t1))
+        return image, dict(EMIT=base["EMIT"], L1=base["L1"], H=H, open=base["open"], records=count, seconds=stages)

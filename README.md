@@ -8,6 +8,7 @@ CoFLO develops composable functional light transport. The transport contract def
 | --- | --- |
 | `coflo.geometry` | Object-local convex domains, rigid transforms, boundary ports and room intersections |
 | `coflo.materials` | Dielectric, surface and medium response kernels and descriptor conditioning |
+| `coflo.physical` | Scene adapters and ray tracing, and the kernels of a state build: recorded in Dr.Jit where the scene's materials are sampled along rays, CUDA C++ elsewhere (`coflo.physical.cuda_kernel`; the `*.cu` files stand beside the modules that use them) |
 | `coflo.lighting` | Spherical-emitter FIX and Lambert-room BOUNCE source state |
 | `coflo.transport` | Boundary atoms, moment encoding and decoding, dielectric flux propagation, receiver maps and energy accounting |
 | `coflo.rendering` | Independent optical-room camera readout, plus comparison path tracing and film accumulation |
@@ -28,7 +29,7 @@ Run the package regression checks from the repository root with the existing Win
 & .\external\8dna26\.venv-cu128\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-For installation into an existing environment, use `python -m pip install -e .`. The Torch modules support caller-selected devices. The optional Mitsuba backend uses the versions declared in `pyproject.toml`. Set the Mitsuba variant before importing Mitsuba-specific modules.
+For installation into an existing environment, use `python -m pip install -e .`. The Torch modules support caller-selected devices. The optional Mitsuba backend uses the versions declared in `pyproject.toml`. Set the Mitsuba variant before importing Mitsuba-specific modules. The CUDA C++ kernels are compiled at first use by the compiler that comes with Torch and kept in `%LOCALAPPDATA%\coflo\kernels` (Linux: `~/.cache/coflo/kernels`), or in the folder that `COFLO_KERNELS` names.
 
 ```python
 import mitsuba as mi

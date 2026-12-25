@@ -24,7 +24,8 @@ A backend (backend_coflo.CofloBackend, backend_mock.MockBackend) provides:
                         while a patch view is on
   trace(spp, seed)      -> (sample, {stage: ms})           camera-side pass, keeps the records the state is read at.
                         A backend with ``sequenced = True`` also takes sequence=(key, samples so far): the frames
-                        that are added to one image share stratified sample sequences
+                        that are added to one image share stratified sample sequences. Times that are not known
+                        yet, because the device is still at work, are told by shade()
   shade(sample)         -> (direct [res, res, 3], state or None, {stage: ms}); direct is the camera-side physical
                         part (emitters and n = 1; with the second-hit readout also n = 2). state is what was read
                         from the resident state: [res, res, 3] when all of it is of the orders the state owns

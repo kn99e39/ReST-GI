@@ -68,6 +68,8 @@ import math
 
 import torch
 
+from ..physical.cuda_kernel import on_host
+
 POSITION_TOLERANCE = 1e-6        # of sqrt(patch area): two lattice nodes closer than this are the same surface point
 FRAME_TOLERANCE = 1e-3           # radians between the local frames (normal and tangent) of nodes that are joined
 FRAME_INSET = 1e-5               # chart units: frames are compared just inside each patch (the limit from the inside)
@@ -423,9 +425,10 @@ def joined_patches(carrier, patches):
 def _present(carrier, patches):
     """The faces of a state that has rows for these patches alone: ({face: its first row} of the whole faces, whose rows
     lie together in the face's order; {face: [nv, nu] the row of every patch, -1 without one} of the other grid faces)."""
-    index = {p: k for k, p in enumerate(patches.tolist())}
+    at = on_host(patches)
+    index = {p: k for k, p in enumerate(at.tolist())}
     whole, some = {}, {}
-    for f in sorted({int(f) for f in carrier.patch_face[patches].tolist()}):
+    for f in sorted(set(on_host(carrier.patch_face)[at].tolist())):
         b0, b1 = carrier.face_base[f], carrier.face_base[f + 1]
         rows = [index.get(p, -1) for p in range(b0, b1)]
         if rows[0] >= 0 and all(r == rows[0] + k for k, r in enumerate(rows)):

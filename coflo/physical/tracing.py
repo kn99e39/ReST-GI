@@ -503,37 +503,16 @@ def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=Non
     return launched
 
 
-def segment_occluder(adapter):
-    """Segment test against the adapter's scene, for the mesh blockers of the link relation
-    (coflo.transport.links, ``occluder``): test(o, d, far, active) -> whether the rays o + t d, 0 < t < far, meet any
-    shape; o and d (unit length) are component lists of Dr.Jit arrays. The scene is read at every call, so the test
-    follows the adapter through edits of its scene."""
-    plain, mask = dr.detached_t(mi.Float), dr.detached_t(mi.Bool)
-    cast = lambda v: mi.Float(plain(v))                           # the relation's kernels work in double precision
-
-    def test(o, d, far, active):
-        ray = mi.Ray3f(mi.Point3f(*[cast(v) for v in o]), mi.Vector3f(*[cast(v) for v in d]), cast(far), 0., mi.Color0f())
-        return mask(adapter.scene.ray_test(ray, mi.Bool(mask(active))))
-    return test
-
-
-def surface_cover(adapter, offset=2e-4):
-    """What lies just above surface points, for the exposure of a carrier (coflo.transport.exposure):
+def surface_cover(adapter):
+    """What lies just above surface points, for the exposure of a carrier (coflo.transport.exposure, SceneCover):
     cover(point [N, 3], direction [N, 3], reach [N]) -> bool [N], whether the ray that leaves the point along the
-    (unit) direction meets a shape of the adapter's scene within reach. The scene is read at every call.
-    cover.inside: the same for Dr.Jit values, inside a kernel."""
-    def inside(point, direction, reach):
-        ray = mi.Ray3f(mi.Point3f(point + direction * offset), mi.Vector3f(direction))
-        ray.maxt = reach
-        return dr.detach(adapter.scene.ray_test(ray))
-
+    (unit) direction meets a shape of the adapter's scene within reach. The scene is read at every call."""
     def test(point, direction, reach):
         if not len(point):
             return torch.zeros(0, dtype=torch.bool, device=point.device)
-        ray = mi.Ray3f(to_dr3(point + direction * offset, mi.Point3f), to_dr3(direction))
+        ray = mi.Ray3f(to_dr3(point, mi.Point3f), to_dr3(direction))
         ray.maxt = mi.Float(reach.to(torch.float32))
         return bool_torch(adapter.scene.ray_test(ray))
-    test.inside = inside
     return test
 
 

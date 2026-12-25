@@ -104,7 +104,7 @@ class CarrierAddress:
         car = self.car
         if self._revision == car.pose_revision:
             return
-        to_world, inverse = torch.stack([torch.stack(m) for m in car._matrices], 1).cpu().numpy()
+        to_world, inverse = (torch.stack(m).numpy() for m in zip(*car.world))            # (the poses on the host)
         S = np.zeros((self.surfaces + 1, WS))
         S[:-1] = np.concatenate((inverse[:, :3, :4].reshape(-1, 12), to_world[:, :3, :3].reshape(-1, 9)), 1)
         turn, back = to_world[self.of, :3, :3], inverse[self.of, :3, :3]

@@ -19,23 +19,27 @@ That is enough for the flux at a node; a patch that keeps the direction needs th
 see ``rays`` points each. These numbers are the same in every build: where an edit changes nothing of the light, the state
 keeps its values.
 
-What belongs to the surfaces is made once per carrier: the points with their frames, in the rest frames of the surfaces, the
-areas of the cells, the hats' weights at the points. The poses enter the kernel as matrices.
+What belongs to the surfaces is made once per carrier: the points with their frames, in the rest frames of the surfaces, and the
+areas of the cells. The poses enter the kernel as matrices. A split state takes the light in kernels (direct_source.cu); a dense one on
+tensors, which is what the tests compare with.
 """
 
 import math
+from pathlib import Path
 
 import drjit as dr
 import mitsuba as mi
 import torch
 
+from ..physical.cuda_kernel import Program
 from ..physical.emission import direct_light
-from .link_coupling import hat_stencil
+from ..physical.interop import array
 from .links import rest_frames, rest_poses
 
 DT = torch.float64
 GOLDEN = (.7548776662466927, .5698402909980532)     # the additive recurrence of low discrepancy in two dimensions
 SEEDS = (math.sqrt(2) - 1, math.sqrt(3) - 1)        # .. and from seed to seed: steps of the same recurrence would only hand a cell its neighbours' points
+LANES = 1 << 23                                     # rays of a kernel pass on the patches that see several a point
 
 
 class _Pick:
@@ -74,12 +78,12 @@ class DirectSource:
         gen = torch.Generator(device=dev).manual_seed(int(seed))
         self.shift = numbers(torch.rand((P, 2), dtype=DT, device=dev, generator=gen))
         self.surface = mi.UInt32(mi.Int32(car.patch_surface.to(torch.int32).contiguous()))
-        self._weights = {}
+        self.program, self._lists = Program(Path(__file__).with_suffix(".cu")), None
 
     # ------------------------------------------------------------------------------------------------ the light
     def _arriving(self, adapter, seed, patches=None, rays=1):
-        """The light of the sources at the points of the patches (default: all), one part for every spot, one for all emitters
-        of the scene: flux [n, 3], direction bin [n] and place in the bin [n, 2], n = patches x cells x rays."""
+        """The light of the sources at the points of the patches (int32; default: all), one part for every spot, one for all emitters
+        of the scene: flux (three tensors [n]), direction bin [n] and place in the bin (two), n = patches x cells x rays."""
         car, F, U = self.car, mi.Float, mi.UInt32
         pose = F(rest_poses(car)[:, :3].float().reshape(-1).contiguous())
         lane = dr.arange(U, (int(car.NP) if patches is None else len(patches)) * self.cells * rays)
@@ -87,7 +91,7 @@ class DirectSource:
         patch = point // self.cells
         cell = point - patch * self.cells
         if patches is not None:
-            patch = dr.gather(U, U(mi.Int32(patches.to(torch.int32))), patch)
+            patch = dr.gather(U, U(array(mi.Int32, patches)), patch)
         surface = dr.gather(U, self.surface, patch)
         m = [dr.gather(F, pose, surface * 12 + k) for k in range(12)]
         get = lambda k: [dr.gather(F, self.points, (patch * self.cells + cell) * 9 + k + a) for a in range(3)]
@@ -118,70 +122,58 @@ class DirectSource:
             out = (flux[0], flux[1], flux[2], mi.Int32(ring * nphi + sector),
                    dr.clamp((z * z - low * low) / (high * high - low * low), 0., 1.), dr.clamp(turns - sector, 0., 1.))
             dr.eval(*out)
-            out = [v.torch() for v in out]
-            yield torch.stack(out[:3], -1), out[3], torch.stack(out[4:], -1)
+            yield [v.torch() for v in out]
 
     # ------------------------------------------------------------------------------------------------ the state
     def add(self, adapter, incident, seed=0, unread=None):
         """incident += s at the poses at which the adapter's scene and the carrier stand. seed: other points on the area
-        emitters. unread: patches (indices) whose rows nobody reads by direction; one ray a point is enough there. Returns the state."""
+        emitters. unread: patches (indices) whose rows nobody reads by direction; one ray a point is enough there. Returns the state; a split
+        one has ``received`` then, the flux (sum of RGB) that every patch receives [NP]."""
         if not hasattr(incident, "split"):
-            for flux, bins, place in self._arriving(adapter, seed):
+            for red, green, blue, bins, zz, pp in self._arriving(adapter, seed):
+                flux = torch.stack((red, green, blue), -1)
                 for k in torch.nonzero(flux.sum(-1) > 0)[:, 0].split(1 << 20):
-                    q = torch.cat((self.uv[k % self.cells], place[k]), 1)
+                    q = torch.stack((*self.uv[k % self.cells].T, zz[k], pp[k]), 1)
                     incident.add(k // self.cells, bins[k].long(), q.to(DT), flux[k])
             return incident
-        fine = ~incident.split.flat                                     # patches that take several rays a point
-        if unread is not None:
-            fine[unread] = False
-        if len(adapter.spots) or self.rays == 1 or not bool(fine.any()):
-            for part in self._arriving(adapter, seed):
-                self._lay(incident, *part)
-            return incident
-        rest, fine = torch.nonzero(~fine)[:, 0], torch.nonzero(fine)[:, 0]
-        for part in self._arriving(adapter, seed, rest):
-            self._lay(incident, *part, patches=rest)
-        for some in fine.split(max(1, (1 << 22) // (self.cells * self.rays))):
+        incident.received = torch.zeros(int(self.car.NP), dtype=torch.float32, device=self.car.device)
+        rest, fine = (None, ()) if len(adapter.spots) or self.rays == 1 else self._kinds(incident.split, unread)
+        for part in self._arriving(adapter, seed, rest) if rest is None or len(rest) else ():
+            self._lay(incident, part, rest, 1)
+        for some in fine:
             for part in self._arriving(adapter, seed, some, self.rays):
-                self._lay(incident, *part, patches=some, rays=self.rays)
+                self._lay(incident, part, some, self.rays)
         return incident
 
-    def _hats(self, nodes):
-        """The spatial nodes [cells, 4] around the points, their weights, and all weights as a matrix [nodes^2, cells]."""
-        if nodes not in self._weights:
-            if self.side % (nodes - 1):
-                raise ValueError("the cells must divide the intervals between the state's nodes")
-            at, w = hat_stencil(self.uv, nodes)
-            full = torch.zeros((nodes ** 2, self.cells), device=w.device).scatter_add_(0, at.T, w.T)
-            self._weights[nodes] = at, w, full
-        return self._weights[nodes]
+    def _kinds(self, split, unread):
+        """The patches (int32) whose points see one ray, and in pieces those whose points see several. No edit changes them."""
+        if self._lists is None or self._lists[0] is not split or self._lists[1] is not unread:
+            fine = ~split.flat                                          # (a copy)
+            if unread is not None:
+                fine[unread] = False
+            index = lambda mask: torch.nonzero(mask)[:, 0].to(torch.int32)
+            some = [k for k in index(fine).split(max(1, LANES // (self.cells * self.rays))) if len(k)]
+            self._lists = split, unread, (index(~fine) if some else None, some)
+        return self._lists[2]
 
-    def _lay(self, incident, flux, bins, place, patches=None, rays=1):
-        """The fluxes of _arriving(.., patches, rays) into a split state: on the flat patches (all of them are among
-        ``patches`` when rays is 1) a product with the hats' weights, on the full ones node by node; the bin moments, where the
-        state keeps them."""
-        car, split, C = self.car, incident.split, self.cells
-        S, A = incident.nodes
-        at, w, hats = self._hats(S)
-        flux = flux.to(incident.dtype)
-        if rays == 1 and len(split.flat_patches):
-            on = split.flat_patches if patches is None else torch.nonzero(split.flat[patches])[:, 0]
-            incident.flat.add_(torch.matmul(hats, flux.view(-1, C, 3)[on]))
-        lit = torch.nonzero(flux.sum(-1) > 0)[:, 0]
-        point = torch.div(lit, rays, rounding_mode="floor")
-        patch = torch.div(point, C, rounding_mode="floor")
-        cell = point - patch * C
-        if patches is not None:
-            patch = patches[patch]
-        if incident.moments is not None:
-            q = torch.cat((torch.ones_like(place[lit, :1]), self.uv[cell], place[lit]), 1)
-            to = (patch * car.NB + bins[lit])[:, None] * 5 + torch.arange(5, device=lit.device)
-            incident.moments.index_add_(0, to.reshape(-1), (q[:, :, None] * flux[lit][:, None, :]).reshape(-1, 3))
-        if incident.full is not None:
-            on = torch.nonzero(~split.flat[patch])[:, 0]
-            k, p, cell = lit[on], patch[on], cell[on]
-            ia, wa = hat_stencil(place[k], A)
-            node = ((split.row[p] * car.NB + bins[k]) * S * S)[:, None] + at[cell]                       # [n, 4]
-            to = (node[:, :, None] * (A * A) + ia[:, None, :]).reshape(-1)
-            part = (w[cell][:, :, None] * wa[:, None, :])[..., None] * flux[k][:, None, None, :]
-            incident.full.values.index_add_(0, to, part.reshape(-1, 3))
+    def _lay(self, incident, part, patches, rays):
+        """The light of _arriving(.., patches, rays) into a split state. The flat patches are among those that see one ray a point."""
+        car, split, (S, A), run = self.car, incident.split, incident.nodes, self.program
+        if self.side % (S - 1):
+            raise ValueError("the cells must divide the intervals between the state's nodes")
+        if incident.dtype != torch.float32:
+            raise TypeError("a split state in single precision is expected")
+        many = int(car.NP) if patches is None else len(patches)
+        light = run.struct("Light", side=self.side, rays=rays, patches=patches, **dict(zip(("red", "green", "blue", "bin", "zz", "pp"), part)))
+        state = run.struct("State", NB=car.NB, S=S, A=A, row=split.slots, flat=incident.flat if len(incident.flat) else None,
+                           full=None if incident.full is None else incident.full.values, moments=incident.moments)
+        sums = torch.empty((many, self.side), dtype=torch.float32, device=car.device)
+        run.received(sums.numel(), light, sums)
+        if patches is None:
+            incident.received += sums.sum(1)
+        else:
+            incident.received.index_add_(0, patches, sums.sum(1))
+        if rays == 1 and len(incident.flat):
+            run.flat(many * S * S, light, state)
+        if incident.moments is not None or incident.full is not None:
+            run.lay(many * self.cells, light, state)

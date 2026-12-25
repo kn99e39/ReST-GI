@@ -26,8 +26,7 @@ Weighted charts (mesh charts of the atlas partition, whose area density varies a
 value over its own mass (``carrier.node_mass``), and the mean of the state over a chart cell, like the spread of a
 cell's flux over the nodes, is taken under the chart's area density (``chart_cell_means``).
 
-Mesh surfaces: ``scene_coupling`` gives the relation the scene's segment test, so meshes block (see
-``coflo.transport.links``).
+Mesh surfaces block in the relation that ``scene_coupling`` makes (``occluder``, coflo.transport.links).
 
 Covered parts of a patch (``exposure``, coflo.transport.exposure): where an object rests on a surface, the links
 already carry the blocking (the segments that start or end under the object are blocked), so the sender's radiance
@@ -49,6 +48,7 @@ import math
 import torch
 
 from ..geometry.surfaces import SurfaceCarrier
+from ..physical.cuda_kernel import upload
 from .field import FunctionalField
 
 
@@ -72,7 +72,7 @@ def hat_stencil(points, nodes):
     f = x - lower
     a, b = f[:, :1], f[:, 1:]
     w = torch.cat(((1 - a) * (1 - b), (1 - a) * b, a * (1 - b), a * b), 1)
-    return (lower[:, 0] * nodes + lower[:, 1])[:, None] + torch.tensor([0, 1, nodes, nodes + 1], device=points.device), w
+    return (lower[:, 0] * nodes + lower[:, 1])[:, None] + torch.tensor([0, 1, nodes, nodes + 1]).to(points.device, non_blocking=True), w
 
 
 def cell_means(level, n, device):
@@ -167,14 +167,14 @@ class LinkCoupling:
         car = self.car
         reports = []
         for spec, _ in emitters:
-            pose = _pose_of(spec, car.device)
+            pose = _pose_of(spec)
             if spec.shape_id not in self.lights:
                 raise ValueError(f"the relation was built without the emitting surface {spec.shape_id!r}")
             if not torch.equal(pose, self.lights[spec.shape_id]):
+                k = list(self.lights).index(spec.shape_id)
                 if self.exposure is not None:
-                    self.exposure.disturb(spec.kind, self.lights[spec.shape_id])
-                    self.exposure.disturb(spec.kind, pose)
-                self.rel.place_fixed(list(self.lights).index(spec.shape_id), torch.linalg.inv(pose))
+                    self.exposure.place(k, pose)
+                self.rel.place_fixed(k, torch.linalg.inv(pose))
                 self.lights[spec.shape_id] = pose
                 if self.src is not self.rel:
                     self.src.car.set_pose(spec.shape_id, pose)
@@ -182,9 +182,8 @@ class LinkCoupling:
             self.exposure.update()
         for rel in {id(r): r for r in (self.rel, self.src)}.values():
             if rel.car is not car:
-                for i, spec in enumerate(car.specs):
-                    if not torch.equal(car._matrices[i][0], rel.car._matrices[i][0]):
-                        rel.car.set_pose(spec.shape_id, car._matrices[i][0])
+                for spec, (pose, _) in zip(car.specs, car.world):
+                    rel.car.set_pose(spec.shape_id, pose)
             reports.append(rel.update())
         return reports
 
@@ -209,15 +208,14 @@ class LinkCoupling:
         comes from the entries of C. frame: (centre, half extent) of the positions, as the generator was trained."""
         from .generator import PatchGeometry, bin_directions
         car, NB = self.car, self.car.NB
-        p = torch.arange(car.NP, device=car.device)
-        zero = torch.zeros_like(p)
-        point, n, t, b = self.rel._points(p, zero, zero, zero, frame=True)
-        centre, scale = frame
+        point, n, t, b = (v[:car.NP] for v in self.rel.patch_frames())
+        if "directions" not in self._tables:                                     # the bins' middles in the local frame
+            middle = torch.full((NB,), .5, dtype=point.dtype, device=car.device)
+            self._tables["directions"] = bin_directions(car.nz, car.nphi, torch.arange(NB, device=car.device), middle, middle)
+        local, (centre, scale) = self._tables["directions"], frame
         F, open_share = self.form_factors()
-        x = torch.cat(((point - torch.as_tensor(centre, dtype=point.dtype, device=car.device)) / float(scale), n, t,
+        x = torch.cat(((point - upload(centre, point.dtype)) / float(scale), n, t,
                        (torch.log(car.patch_area.to(point.dtype)) + 3)[:, None], response.to(point.dtype), open_share.to(point.dtype)[:, None]), 1)
-        middle = torch.full((NB,), .5, dtype=point.dtype, device=car.device)
-        local = bin_directions(car.nz, car.nphi, torch.arange(NB, device=car.device), middle, middle)
         world = t[:, None] * local[None, :, :1] + b[:, None] * local[None, :, 1:2] + n[:, None] * local[None, :, 2:]
         return PatchGeometry.from_dict(dict(x=x.float(), bin_world=world.float(), bin_local=local.float(), F=F), device=car.device)
 
@@ -491,11 +489,9 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     exposure: the carrier's Exposure (coflo.transport.exposure), for the covered parts of its patches."""
     from .links_kernels import KernelLinkRelation
     settings.setdefault("free", [s.shape_id for s in carrier.specs if s.kind == "rect"])
-    if any(s.kind == "mesh" for s in carrier.specs):                            # meshes block through the scene's test
-        from ..physical.tracing import segment_occluder
-        settings.setdefault("occluder", segment_occluder(adapter))
+    settings.setdefault("occluder", any(s.kind == "mesh" for s in carrier.specs))            # meshes block
     lights = list(getattr(adapter, "emitters", ()))
-    poses = {s.shape_id: _pose_of(s, carrier.device) for s, _ in lights}
+    poses = {s.shape_id: _pose_of(s) for s, _ in lights}
     lobe = None
     if lobes is not None:
         lobe = torch.as_tensor(lobes, dtype=torch.float64, device=carrier.device) / (math.pi / carrier.nphi)
@@ -508,9 +504,8 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
         coupling.lights = poses
         return coupling
     full = SurfaceCarrier(list(carrier.specs) + [s for s, _ in lights], device=carrier.device)
-    for i, spec in enumerate(carrier.specs):                                    # the carrier may have been edited already
-        if not torch.equal(carrier._matrices[i][0], full._matrices[i][0]):
-            full.set_pose(spec.shape_id, carrier._matrices[i][0])
+    for spec, (pose, _) in zip(carrier.specs, carrier.world):                   # the carrier may have been edited already
+        full.set_pose(spec.shape_id, pose)
     wide = torch.ones(len(lights), dtype=torch.float64, device=carrier.device)
     leaving = KernelLinkRelation(full, angles=True, ordered=False, senders=[s.shape_id for s, _ in lights],
                                  receivers=[s.shape_id for s in carrier.specs],
@@ -520,5 +515,5 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     return coupling
 
 
-def _pose_of(spec, device):
-    return torch.as_tensor(spec.to_world, dtype=torch.float64, device=device).reshape(4, 4)
+def _pose_of(spec):
+    return torch.as_tensor(spec.to_world, dtype=torch.float64).reshape(4, 4).cpu()

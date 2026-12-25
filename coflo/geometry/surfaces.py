@@ -120,7 +120,8 @@ class SurfaceCarrier:
         self.index = {s.shape_id: i for i, s in enumerate(self.specs)}
         self._faces = []            # per face: (surface index, kind, origin, edge_u, edge_v, nu, nv)
         self._surface_faces = []
-        self._matrices = [None] * len(self.specs)
+        self._matrices = [None] * len(self.specs)   # object to world and its inverse, on the device
+        self.world = [None] * len(self.specs)       # .. and on the host; a new pair whenever a surface is moved
         self._back = set()          # faces that are the back side of a two-sided rectangle
         self._charts = {}           # surface index -> (MeshChart, inverse of the reference transform)
         for i, spec in enumerate(self.specs):
@@ -229,8 +230,9 @@ class SurfaceCarrier:
 
     # ------------------------------------------------------------------ transforms
     def _set_matrix(self, i, to_world):
-        m = torch.as_tensor(to_world, dtype=DT, device=self.device).reshape(4, 4)
-        self._matrices[i] = (m, torch.linalg.inv(m))
+        m = torch.as_tensor(to_world, dtype=DT).reshape(4, 4).cpu().clone()
+        self.world[i] = (m, torch.linalg.inv(m))
+        self._matrices[i] = tuple(x.to(self.device, non_blocking=True) for x in self.world[i])
 
     def _linear(self, i):
         return self._matrices[i][0][:3, :3]
@@ -238,13 +240,14 @@ class SurfaceCarrier:
     def set_pose(self, shape_id, to_world):
         """Apply a rigid edit. The linear part may change only by a rotation."""
         i = self.index[shape_id]
-        old = self._linear(i)
-        new = torch.as_tensor(to_world, dtype=DT, device=self.device).reshape(4, 4)[:3, :3]
-        if not torch.allclose(old.T @ old, new.T @ new, atol=1e-9, rtol=1e-7):
+        pose, new = self.world[i][0], torch.as_tensor(to_world, dtype=DT).reshape(4, 4).cpu()
+        if torch.equal(pose, new):
+            return
+        old, turned = pose[:3, :3], new[:3, :3]
+        if not torch.allclose(old.T @ old, turned.T @ turned, atol=1e-9, rtol=1e-7):
             raise ValueError("Only rigid pose edits preserve the patch carrier")
-        changed = not torch.equal(self._matrices[i][0], torch.as_tensor(to_world, dtype=DT, device=self.device).reshape(4, 4))
-        self._set_matrix(i, to_world)
-        self.pose_revision += int(changed)
+        self._set_matrix(i, new)
+        self.pose_revision += 1
 
     def _to_object(self, surface, p):
         m, inv = self._matrices[surface]

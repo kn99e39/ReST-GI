@@ -1,6 +1,8 @@
 """WL145: checks of the kernel link relation (``coflo.transport.links_kernels``) on the room fixture.
 
     python links_fused.py <out.json> [--start rest] [--to cube_turn]     (also checks itself against the tensor version)
+
+``main`` belongs to the relation as WL145 left it (e74cdddf). What it checks is now a test, tests/test_coflo_links.py.
 """
 
 import argparse
@@ -15,7 +17,7 @@ import drjit as dr                                                              
 
 import links_blocks as K                                                        # noqa: E402
 from links_blocks import B, L, DT, BlockLinks, Elements, torch                  # noqa: E402,F401
-from coflo.transport.links_kernels import KernelLinkRelation, _f, _u            # noqa: E402,F401
+from coflo.transport.links_kernels import KernelLinkRelation                    # noqa: E402
 
 
 class FusedLinks(K.FixtureLight, KernelLinkRelation):

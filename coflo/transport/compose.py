@@ -52,6 +52,11 @@ A generator starts from the source state s, or, when it says so (its attribute `
 flight: E = generator(geometry, E1). E holds the same orders in both cases. With chains, E1 there holds the chains' light c,
 as the states that are coupled on do. Such a generator reads the state's direction on every patch: dense states or a layout.
 
+Chains that do not stand at the carrier's present poses are traced within the composition, when the first coupling is on its way to the
+device: c is not needed before, and recording the kernel that follows the rays takes the host some milliseconds, in which the device
+now has the first response and the first coupling to do. An edit of a light does not show in the poses; after one the caller sets
+their ``revision`` to None.
+
 states (coflo.transport.split_states.SplitResponse; coflo_total, explicit_total): the direction is kept only on the
 patches whose response uses it; a diffuse patch holds its flux per spatial node alone. The steps are the same. The
 response object holds the operators and the spatial weights (the arguments of these names are then not used) and
@@ -64,6 +69,7 @@ import time
 import torch
 
 from ..physical.interop import make_room, release_device_memory
+from ..physical.stages import Stages
 from ..physical.tracing import Incidence, depart, incidence, intersect
 from .coupling import BoundaryRays, _capture, couple, couple_stream, divide_field, encode_incidence, new_generator, source_state
 from .field import FunctionalField
@@ -132,8 +138,10 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
             raise NotImplementedError("split states with ray-interface domains")
         outgoing, into = outgoing.dense(), states.incident() if into is None else into
     incident = _incident(carrier, layout) if into is None else into
+    streamed = getattr(outgoing, "streamed", False)
+    launched = 1 if streamed else launches          # a host-resident state is drawn once for all launches (see below)
     if into is not None:
-        into.values.mul_(launches)                  # the sum over the launches is divided as a whole below
+        into.values.mul_(launched)                  # the sum over the launches is divided as a whole below
     specs = _ray_specs(medium)
     capture = BoundaryRays(specs) if specs else None
     exits = getattr(outgoing, "exits", None)
@@ -146,14 +154,12 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
             v[rows] = 0
     try:
         gen = new_generator(seed)
-        if getattr(outgoing, "streamed", False):    # host-resident state: all launches in one pass over the state
+        if streamed:        # all launches in one pass over the state: every ray carries total / (packets * launches)
             couple_stream(adapter, carrier, outgoing, incident, packets * launches, gen, capture, batch=packets)
             incident.flush()
-            launched = 1                            # every ray already carries total / (packets * launches)
         else:
             for _ in range(launches):
                 couple(adapter, carrier, outgoing, incident, packets, gen, capture)
-            launched = launches
     finally:
         for v, rows, saved in held:
             v[rows] = saved
@@ -167,8 +173,8 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
             inc = incidence(si, index, pk, valid)
             encode_incidence(incident, carrier, inc)
             if capture is not None:         # BoundaryRays divides by its launches
-                capture.add(Incidence(inc.surface, inc.point, inc.toward, inc.flux * launches, inc.front))
-    _capture(incident, capture, launches)
+                capture.add(Incidence(inc.surface, inc.point, inc.toward, inc.flux * launched, inc.front))
+    _capture(incident, capture, launched)
     return incident
 
 
@@ -242,26 +248,25 @@ class _Chains:
 
     def __init__(self, chains, carrier, medium, learned, read=None):
         self.on = chains is not None and not chains.empty
-        self.chains, self.skip, self.rows, self.unread = chains, (), None, None
+        self.chains, self.carrier, self.skip, self.rows, self.unread = chains, carrier, (), None, None
         unread = getattr(read, "unread", None)                  # patches the read state was made without
-        if unread is not None and (not self.on or bool((unread & ~chains.surfaces[carrier.patch_surface]).any())):
+        if unread is not None and not (self.on and chains.covers(unread)):
             raise ValueError("the read state is made without surfaces that are no chain surfaces here")
         if not self.on:
             return
-        if chains.revision != carrier.pose_revision:
-            raise RuntimeError("the chains belong to other poses of the carrier: trace() them again")
         if learned and chains.events > GLOBAL_CHAIN:
             raise ValueError(f"beside a learned Global state the chains must be made with events={GLOBAL_CHAIN}")
         self.events = 1 if learned else None
-        self.unread = chains.surfaces[carrier.patch_surface]
-        self.rows = torch.nonzero(self.unread)[:, 0]
-        self.skip = tuple(int(s) for s in torch.nonzero(chains.surfaces)[:, 0])
-        read = [d.spec for d in _domains(medium) if d.spec not in self.skip]       # boundaries read from the state
-        self.state_read = None
-        if read:
-            self.state_read = torch.zeros(carrier.NP, dtype=torch.bool, device=carrier.device)
-            for s in read:
-                self.state_read |= carrier.patch_surface == s
+        self.unread, self.rows, self.skip = chains.unread, chains.patches, chains.specs
+        read = tuple(d.spec for d in _domains(medium) if d.spec not in self.skip)   # boundaries read from the state
+        self.state_read = chains.patches_of(read) if read else None
+
+    def trace(self, received):
+        """The chains at the carrier's present poses, if they are not there yet. received: see DeltaChains.trace. Returns whether they were traced."""
+        if not self.on or self.chains.revision == self.carrier.pose_revision:
+            return False
+        self.chains.trace(received=received)
+        return True
 
     @contextlib.contextmanager
     def off(self, incident):
@@ -452,11 +457,11 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     continued=True: for a reader that continues the delta events of the domains itself (the first-hit camera with
     medium_through: the crossing of a medium without scattering). The q given to emit_q and R then hold, on the
     domain boundaries, only the terms that reader takes from the state; the states that are coupled hold all terms.
-    chains: the scene's DeltaChains at the current poses, for a reader that reads them (see the module text).
+    chains: the scene's DeltaChains, for a reader that reads them (see the module text); they stand at the current poses afterwards.
     states: a SplitResponse, for states that keep the direction only where a response uses it (see the module text).
     source: a function (adapter, incident, unread) that adds the source state to an incident state
     (coflo.transport.direct_source.DirectSource.add); without it s comes from the coupling object or from packets.
-    Returns (R, seconds per kind of step)."""
+    Returns (R, seconds per kind of step), before the device has done the work: reading the times waits for it (Stages)."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
     _check_states(states, read, carrier)
@@ -466,16 +471,13 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
         raise NotImplementedError("a generator that starts from E1 on split states, which keep no direction on diffuse patches")
     part = "read" if continued and _splits(medium) else None
     chain = _Chains(chains, carrier, medium, generator is not None, read)
-    t = dict(source=0., response=0., coupling=0., generator=0.)
-    clock = [_sync()]
+    t = Stages()
 
     def lap(name):
-        now = _sync()
-        t[name] += now - clock[0]
-        clock[0] = now
+        t.lap(name)
         if step is not None:
             step(name)
-            clock[0] = _sync()
+            t.start()
 
     s = _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, generator is not None, source, chain.rows)
     lap("source")
@@ -487,9 +489,12 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
         _trim(); lap("generator")
     with chain.off(s):
         out = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip)    # q
+    received = getattr(s, "received", None)
     del s
     lap("response")
     incident = C(out, 101, incident); lap("coupling")           # E1 + E, or E1 alone
+    if chain.trace(received):
+        lap("chains")
     if generator is not None:
         chain.add(incident)
         if late:
@@ -525,23 +530,20 @@ def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, pa
         R = S (E1 + C b_2 + ... + C b_(orders - 1))
 
     so the last response is applied once (read: as the read state). Dense states on the device; domains on the state
-    interface only. step, continued, chains, states, source: as in coflo_total; a chain, however long, counts as one order.
-    Returns (R, seconds per kind of step)."""
+    interface only. step, continued, chains, states, source, and what is returned: as in coflo_total; a chain, however long,
+    counts as one order."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
     _check_states(states, read, carrier)
     part = "read" if continued and _splits(medium) else None
     chain = _Chains(chains, carrier, medium, False, read)
-    t = dict(source=0., response=0., coupling=0.)
-    clock = [_sync()]
+    t = Stages()
 
     def lap(name):
-        now = _sync()
-        t[name] += now - clock[0]
-        clock[0] = now
+        t.lap(name)
         if step is not None:
             step(name)
-            clock[0] = _sync()
+            t.start()
 
     s = _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, False, source, chain.rows)
     lap("source")
@@ -549,9 +551,12 @@ def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, pa
     C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling, states=states)
     with chain.off(s):
         q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip); lap("response")
+    received = getattr(s, "received", None)
     del s
     total = C(q, 101); lap("coupling")
     del q
+    if chain.trace(received):
+        lap("chains")
     incident = total
     if chain.on and orders > 2:                                  # e_2 as the states that are coupled on see it
         incident = total.like([total.values.clone()])

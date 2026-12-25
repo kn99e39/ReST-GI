@@ -30,7 +30,7 @@ Learned response is central to the research contribution. Physical references, o
 
 Learned intrinsic parameters, geometry-dependent coupling, incident/outgoing state and camera readout have distinct lifecycles. Frozen weights are not proof of valid cached coefficients. Reuse only certified-valid state; update all affected dependencies, including stationary receivers and intervening occluders. Missing validity information requires conservative invalidation or full rebuild. Source changes update the incident field, not the identity of a learned source-specific response.
 
-What the default execution order (`coflo.rendering.first_hit.FirstHitRenderer`, the Playground backend) keeps through a rigid edit follows from what a factor belongs to (development state of WL148; not an adopted contract):
+What the default execution order (`coflo.rendering.first_hit.FirstHitRenderer`, the Playground backend) keeps through a rigid edit follows from what a factor belongs to (development state of WL148 and WL148A; not an adopted contract):
 
 | Factor | Belongs to | After an edit |
 |---|---|---|

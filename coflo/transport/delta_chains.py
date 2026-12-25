@@ -30,10 +30,14 @@ sampling noise (``_smooth``), so that sharp caustics stay sharp and faint light 
 irradiance bilinearly and a direction of arrival drawn from the arrivals of its cell, and applies the physical
 response at the point (``look_up``, inside the camera's kernel).
 
-The records belong to one set of poses: after an edit they are traced again.
+The records belong to one set of poses: after an edit they are traced again. Following the rays is Dr.Jit's part, the responses along them
+are the scene's own. Everything after it is done by kernels in CUDA C++ (delta_chains.cu), and nothing is read back on the way: the sizes
+of all buffers and launches follow from the number of start points, which never changes. So trace() returns when the work is on its
+way, and the device can still be busy with what was launched before.
 """
 
 import math
+from pathlib import Path
 
 import drjit as dr
 import mitsuba as mi
@@ -41,6 +45,7 @@ import torch
 
 from ..physical.carrier_address import carrier_address
 from ..physical.carrier_points import carrier_points
+from ..physical.cuda_kernel import Program
 from ..physical.emission import direct_light
 from ..physical.interop import array, rng, to_dr3
 from ..physical.response_sampling import scene_lobes
@@ -52,6 +57,8 @@ FINEST, COARSEST = 7, 2                             # cells of a patch's grid: 2
 PER_NODE = 32                                       # arrivals of a patch for each node of its finest grid, at least
 PILOT = 64                                          # points a chain patch that tell how much light it receives
 NODES = 7                                           # spatial nodes of an incident state along u and v
+PARTS = 16                                          # sums of a node there, which are then added up
+NOBODY = (1 << 63) - 1                              # a cell without an arrival
 
 
 def chain_surfaces(adapter, carrier, min_lobe="bin"):
@@ -74,25 +81,14 @@ def _lattice(d):
     return [int(math.fmod(x ** -(k + 1), 1.) * 2 ** 32) | 1 for k in range(d)]
 
 
-def _finer(level, device):
-    """[2^(level + 1) + 1, 2^level + 1]: the hats of a grid with 2^level cells at the nodes of the one with twice as many: takes values
-    to that grid, by linear interpolation, and its transpose hat sums from there (a coarse hat is a sum of fine ones)."""
-    n = 1 << level
-    at = torch.arange(2 * n + 1, device=device)[:, None] / 2 - torch.arange(n + 1, device=device)[None]
-    return (1 - at.abs()).clamp_min(0)
+def _nodes(level):
+    """Nodes of a patch's grids up to this level."""
+    return sum(((1 << l) + 1) ** 2 for l in range(COARSEST, level + 1))
 
 
-def _along(T, x):
-    """A matrix [new, old] along both axes of grids [P, old, old, C]."""
-    for _ in range(2):
-        x = torch.matmul(T, x.flatten(2)).view(len(x), len(T), -1, x.shape[3]).transpose(1, 2)
-    return x
-
-
-def _blur(x):
-    """Mean over the 3 x 3 neighbourhood of a node (borders repeated)."""
-    y = torch.nn.functional.pad(x[:, None], (1, 1, 1, 1), mode="replicate")
-    return torch.nn.functional.avg_pool2d(y, 3, 1)[:, 0]
+def _cells(level):
+    """Cells of a patch's grids up to this level, from one cell on."""
+    return ((4 << 2 * level) - 1) // 3
 
 
 class DeltaChains:
@@ -109,17 +105,50 @@ class DeltaChains:
         self.count, self.batch, self.events, self.seed = int(count), int(batch), int(events), int(seed)
         self.picks, self.threshold, self.keep = int(picks), float(threshold), int(keep)
         self.diel = [s for s in dielectric_specs(adapter) if bool(self.surfaces[s])]
-        self.patches = torch.nonzero(self.surfaces[carrier.patch_surface])[:, 0]
+        self.unread = self.surfaces[carrier.patch_surface]                          # [NP]: patches on chain surfaces, where a first-hit reader reads no state
+        self.patches = torch.nonzero(self.unread)[:, 0]
+        self.specs = tuple(torch.nonzero(self.surfaces)[:, 0].tolist())
         self.address = carrier_address(carrier)
-        self.revision, self.records = None, None
-        self._grids = {}                                                            # what a level's grid is, whatever the pose
+        self.revision, self._kept, self._maps = None, None, None
+        self._shifts, self._masks, self._asked = {}, {}, (None, True)
         if not self.empty:
+            self.program = Program(Path(__file__).with_suffix(".cu"))
             self.points = carrier_points(carrier, self.patches)                     # None: charts of mesh surfaces among them
             self.surface = mi.UInt32(mi.Int32(carrier.patch_surface[self.patches].to(torch.int32).contiguous()))
-            self._areas = None                                                      # of the chain patches, on the host
+            self.table = mi.UInt32(mi.Int32(torch.cat((self.surfaces, self.surfaces.new_zeros(1))).to(torch.int32)))
+            self.opaque = bool(self.surfaces.sum() > len(self.diel))                # chain surfaces that are no dielectric boundaries
+            self.areas = carrier.patch_area[self.patches].to(DT)
+            self.charts = self._charts()
 
     def __len__(self):
-        return 0 if self.records is None else self.arrivals
+        return self.arrivals
+
+    @property
+    def arrivals(self):
+        """The number of start points whose light arrived somewhere."""
+        return 0 if self._kept is None else int(self._number.sum())
+
+    @property
+    def records(self):
+        """The kept arrivals (``keep``) as tensors by name: patch, bin, events, q [n, 4], flux [n, 3]; None before a trace."""
+        if self._kept is None:
+            return None
+        if self._records is None:
+            rows = torch.nonzero(self._kept["patch"] < self.carrier.NP)[:, 0]
+            self._records = dict({k: self._kept[k][rows] for k in ("patch", "bin", "events", "flux")}, q=self._kept["place"][rows])
+        return self._records
+
+    def covers(self, patches):
+        """Whether all these patches ([NP] bool) are on chain surfaces."""
+        if patches is not self._asked[0]:
+            self._asked = patches, not bool((patches & ~self.unread).any())
+        return self._asked[1]
+
+    def patches_of(self, specs):
+        """[NP] bool: the patches of these surfaces (a tuple of their numbers)."""
+        if specs not in self._masks:
+            self._masks[specs] = torch.isin(self.carrier.patch_surface, torch.tensor(specs, device=self.carrier.device))
+        return self._masks[specs]
 
     @property
     def empty(self):
@@ -130,9 +159,11 @@ class DeltaChains:
     def _numbers(self, row, index, dims, seed):
         """Inside a kernel: ``dims`` low-discrepancy numbers in [0, 1) a start point: point ``index`` of the chain patch
         ``row`` in an additive recurrence, shifted at random per patch."""
-        gen = torch.Generator(device=self.patches.device).manual_seed(int(seed))
-        shift = torch.randint(-(1 << 31), 1 << 31, (len(self.patches) * dims,), device=self.patches.device, generator=gen, dtype=torch.long)
-        shift = mi.UInt32(mi.Int32(shift.to(torch.int32)))
+        if (dims, seed) not in self._shifts:
+            gen = torch.Generator(device=self.patches.device).manual_seed(int(seed))
+            shift = torch.randint(-(1 << 31), 1 << 31, (len(self.patches) * dims,), device=self.patches.device, generator=gen, dtype=torch.long)
+            self._shifts = {**{k: v for k, v in self._shifts.items() if k[0] != dims}, (dims, seed): mi.UInt32(mi.Int32(shift.to(torch.int32)))}
+        shift = self._shifts[dims, seed]
         return [dr.minimum(mi.Float(index * step + dr.gather(mi.UInt32, shift, row * dims + j)) * 2 ** -32, 1 - 2 ** -24)
                 for j, step in enumerate(_lattice(dims))]
 
@@ -148,10 +179,8 @@ class DeltaChains:
         p, n, _ = self.carrier.rays(patch, torch.zeros_like(patch), q)
         return to_dr3(p, mi.Point3f), to_dr3(n), _float(self.carrier.chart_density(patch, q))
 
-    def _allocate(self, seed):
-        """Start points of every chain patch (on the host): nine tenths by the flux the patch receives from the sources (a pilot
-        of PILOT points a patch), one tenth by its area, so that a patch the pilot missed is still sampled."""
-        car = self.carrier
+    def _pilot(self, seed):
+        """[chain patches] the light that arrives on them from the sources, asked at PILOT points each: a mean irradiance."""
         lane = dr.arange(mi.UInt32, len(self.patches) * PILOT)
         row = lane // PILOT
         x = self._numbers(row, lane - row * PILOT, 4, seed)
@@ -160,16 +189,22 @@ class DeltaChains:
         gen = rng(len(self.patches) * PILOT, seed + 1)
         sample = None if self.adapter.spots else mi.Point2f(x[2], x[3])
         wl, value, lit = direct_light(self.adapter, si, gen, own, sample=sample)
-        power = dr.select(lit, dr.sum(value) * dr.maximum(dr.dot(si.n, wl), 0.) * density, 0.)
-        if self._areas is None:
-            self._areas = car.patch_area[self.patches].cpu().to(DT)
-        area = self._areas
-        power = power.torch().view(-1, PILOT).mean(1).cpu().to(DT) * area
-        self.received = float(power.sum())                  # flux [W, sum of RGB] the chain surfaces receive (pilot)
-        if self.received <= 0:
-            return torch.zeros(len(area), dtype=torch.long)
-        share = .9 * power / power.sum() + .1 * area / area.sum()
-        return (share * self.count).round().long().clamp_min(16)
+        return dr.select(lit, dr.sum(value) * dr.maximum(dr.dot(si.n, wl), 0.) * density, 0.).torch().view(-1, PILOT).mean(1)
+
+    def _allocate(self, seed, received):
+        """``count`` start points for the chain patches: nine tenths by the flux the patch receives from the sources, one tenth by its area, so
+        that a patch the pilot missed is still sampled. Returns the number of each patch's first one, the area that one stands for, and the
+        patch of every start point."""
+        P, area = len(self.patches), self.areas
+        power = self._pilot(seed).to(DT) * area if received is None else received[self.patches].to(DT)
+        total, even = power.sum(), area / area.sum()
+        share = .9 * torch.where(total > 0, power / total.clamp_min(1e-300), even) + .1 * even
+        least = min(16, self.count // P)
+        ends = torch.round(torch.cumsum(share, 0) * (self.count - least * P)).long() + least * torch.arange(1, P + 1, device=area.device)
+        number = torch.diff(ends, prepend=ends.new_zeros(1))                        # (the last end is ``count``: the shares sum to one)
+        first, row = (ends - number).to(torch.int32), torch.empty(self.count, dtype=torch.int32, device=area.device)
+        self.program.owners(self.count, first, P, row)
+        return first, (area / number.clamp_min(1)).float(), row
 
     def _probe(self, p, n, row):
         """The scene's own surface interaction at points of the chain patches ``row``, seen from the patch's side, and
@@ -183,50 +218,41 @@ class DeltaChains:
         own = si.is_valid() & dr.eq(index, dr.gather(mi.UInt32, self.surface, row))
         return si, own
 
-    def trace(self, seed=None):
-        """Trace the chains at the current poses and make the maps. Returns self."""
+    def trace(self, seed=None, received=None):
+        """Trace the chains at the current poses and make the maps. received: [NP] the flux that every patch receives from the sources, where the
+        caller knows it (DirectSource.add); else a pilot asks. Returns self."""
         seed = self.seed if seed is None else int(seed)
-        self.revision, self.records = self.carrier.pose_revision, None
-        self._maps, self.arrivals = None, 0
+        self.revision, self._kept, self._records, self._maps = self.carrier.pose_revision, None, None, None
         if self.empty:
             return self
-        number = self._allocate(seed * 1000003 + 17)
-        total = int(number.sum())
-        if not total:
-            return self
-        dev = self.carrier.device
-        row = torch.repeat_interleave(torch.arange(len(number), dtype=torch.int32, device=dev), number.to(dev), output_size=total)
-        # the numbers are rounded patch by patch: a pass of its own for the few points beyond a batch would cost what a full one does
-        size = -(-total // max(1, round(total / self.batch)))
-        parts = [self._pass(row[c0:c0 + size], c0, number, seed) for c0 in range(0, total, size)]
+        first, weight, row = self._allocate(seed * 1000003 + 17, received)
+        # a pass of its own for the few points beyond a batch would cost what a full one does
+        size = -(-self.count // max(1, round(self.count / self.batch)))
+        parts = [self._pass(row[c0:c0 + size], c0, first, weight, seed) for c0 in range(0, self.count, size)]
         rec = {k: torch.cat([p[k] for p in parts]) if len(parts) > 1 else parts[0][k] for k in parts[0]}
         del parts, row
-        self.launched = total
-        self._reconstruct(rec, seed)
-        self._keep(rec)
+        arrivals = self.program.struct("Arrivals", NP=self.carrier.NP, **rec)
+        self._reconstruct(arrivals, rec["patch"], seed)
+        self._keep(arrivals)
         return self
 
-    def _starts(self, row, offset, number, seed):
+    def _starts(self, row, offset, first, weight, seed):
         """Inside the kernel: start points (point, normal), the area each stands for and the numbers of its light point
-        and of its first event. row: chain patch of every lane; offset: number of the first lane."""
-        dev = self.carrier.device
+        and of its first event. row: chain patch of every lane; offset: number of the first lane; first, weight: of _allocate."""
         k, lane = mi.UInt32(array(mi.Int32, row)), dr.arange(mi.UInt32, len(row))
-        first = mi.UInt32(array(mi.Int32, (torch.cumsum(number, 0) - number).to(torch.int32).to(dev)))
-        x = self._numbers(k, lane + dr.opaque(mi.UInt32, offset) - dr.gather(mi.UInt32, first, k), 7, seed)
-        weight = dr.gather(mi.Float, array(mi.Float, (self._areas / number).float().to(dev)), k)
+        x = self._numbers(k, lane + dr.opaque(mi.UInt32, offset) - dr.gather(mi.UInt32, mi.UInt32(array(mi.Int32, first)), k), 7, seed)
         p, n, density = self._points(k, x[0], x[1])
-        return p, n, weight * density, dr.gather(mi.UInt32, self.surface, k), mi.Point2f(x[2], x[3]), mi.Point3f(x[4], x[5], x[6])
+        return (p, n, dr.gather(mi.Float, array(mi.Float, weight), k) * density, dr.gather(mi.UInt32, self.surface, k), mi.Point2f(x[2], x[3]),
+                mi.Point3f(x[4], x[5], x[6]))
 
-    def _pass(self, row, offset, number, seed):
+    def _pass(self, row, offset, first, weight, seed):
         a, car = self.adapter, self.carrier
         lanes = len(row)
-        p, n, weight, start, pick_light, pick_event = self._starts(row, offset, number, seed * 1000003 + 29)
+        p, n, weight, start, pick_light, pick_event = self._starts(row, offset, first, weight, seed * 1000003 + 29)
         o, d = mi.Point3f(p + n * PROBE), mi.Vector3f(-n)
         gen = rng(lanes, seed * 15485863 + offset + 7)
-        table = mi.UInt32(mi.Int32(torch.cat((self.surfaces, self.surfaces.new_zeros(1))).to(torch.int32)))
-        lane = dr.arange(mi.UInt32, lanes)
+        table, lane = self.table, dr.arange(mi.UInt32, lanes)
         ctx = mi.BSDFContext(mi.TransportMode.Importance)
-        opaque = bool(self.surfaces.sum() > len(self.diel))
         mesh = any(s.kind == "mesh" for s in car.specs)
         # one row a lane; a lane that arrives nowhere keeps the patch NP and no flux
         out = {k: dr.empty(mi.Int32, lanes) for k in ("bin",) + (("surface", "prim") if mesh else ())}
@@ -277,7 +303,7 @@ class DeltaChains:
                 u2 = mi.Point2f(dr.select(opening, pick_event.y, u2.x), dr.select(opening, pick_event.z, u2.y))
                 go = chain & (outside | glass) & (~outside | (events < self.events))
                 wo, w, ok = mi.Vector3f(0, 0, 1), mi.Color3f(0.), mi.Bool(False)
-                if opaque:
+                if self.opaque:
                     on = go & ~glass
                     wo, _, w, ok = a.bind(si, on).sample(dr.select(on, si.wi, mi.Vector3f(0, 0, 1)), u1, u2, on, importance=True)
                     ok &= on
@@ -301,206 +327,84 @@ class DeltaChains:
                 rec["patch"][rows], rec["bin"][rows] = b.to(torch.int32), k.to(torch.int32)
                 for j, name in enumerate(("u", "v", "zz", "pp")):
                     rec[name][rows] = q[:, j].float()
-        return {k: rec[k] for k in ("patch", "bin", "events", "u", "v", "zz", "pp", "wx", "wy", "wz", "fr", "fg", "fb")}
+        return dict({k: rec[k] for k in ("patch", "bin", "events", "u", "v", "zz", "pp", "wx", "wy", "wz")}, red=rec["fr"], green=rec["fg"], blue=rec["fb"])
 
-    def _keep(self, rec):
+    def _keep(self, arrivals):
         """The arrivals kept as records (``keep``): those of every k-th start point, with k times their flux. The start
         points of a patch follow each other in their sequence, so what is left is spread over the patch as evenly."""
-        k = max(1, round(self.launched / self.keep))
-        some = {c: rec[c][::k] for c in ("patch", "bin", "events", "u", "v", "zz", "pp", "fr", "fg", "fb")}
-        rows = torch.nonzero(some["patch"] < self.carrier.NP)[:, 0]
-        self.records = dict({c: some[c][rows] for c in ("patch", "bin", "events")}, q=torch.stack([some[c][rows] for c in ("u", "v", "zz", "pp")], -1),
-                            flux=torch.stack([some[c][rows] for c in ("fr", "fg", "fb")], -1) * k)
+        k, dev = max(1, round(self.count / self.keep)), self.carrier.device
+        n = -(-self.count // k)
+        self._kept = dict({c: torch.empty(n, dtype=torch.int32, device=dev) for c in ("patch", "bin", "events")},
+                          place=torch.empty((n, 4), dtype=torch.float32, device=dev), flux=torch.empty((n, 3), dtype=torch.float32, device=dev))
+        self.program.thin(n, arrivals, k, self.program.struct("Records", **self._kept))
 
     def _inside(self):
         many = getattr(self.adapter, "dielectrics", None)
         return int((many[0] if many else self.adapter.dielectric).get("max_internal", 32))
 
     # ------------------------------------------------------------------------------------------------ maps
-    def _reconstruct(self, rec, seed):
-        """The maps of the arrivals. A patch gets the finest grid (2^7 cells at most) that leaves PER_NODE arrivals a
-        node on average: hat sums of the flux there (and of its squares, for the noise), smoothed by ``_smooth``, and
-        ``picks`` directions of arrival a cell (``_directions``). The grids lie one after the other in one buffer,
-        the patches with the finest grids first; the last grid takes the lanes that arrived nowhere."""
-        car, dev, NP = self.carrier, self.carrier.device, self.carrier.NP
-        count = torch.bincount(rec["patch"], minlength=NP + 1).cpu()                # the layout is made on the host
-        count[NP] = 0
-        self.arrivals = int(count.sum())
-        level = torch.floor(torch.log2((count / PER_NODE).clamp_min(1.)) / 2).long().clamp(COARSEST, FINEST)
-        level = torch.where(count > 0, level, torch.full_like(level, -1))
-        per = torch.bincount(level + 1, minlength=FINEST + 2)[1:].tolist()          # patches of every level
-        order = torch.argsort(level, descending=True, stable=True)[:sum(per)]
-        n = 1 << level[order]
-        at_node, at_cell = (torch.cat((torch.zeros(1, dtype=torch.long), torch.cumsum(x, 0))) for x in ((n + 1) ** 2, n * n))
-        nodes, cells = int(at_node[-1]), int(at_cell[-1])
-        layout = torch.stack((torch.ones(NP + 1, dtype=torch.long), torch.full((NP + 1,), nodes), torch.full((NP + 1,), cells)))
-        layout[:, order] = torch.stack((n, at_node[:-1], at_cell[:-1]))             # one cell for everything else
-        has = level >= 0
-        table = torch.cat((layout, layout * has, has[None].long(), level[None])).to(torch.int32).to(dev)
-        side, offset, cell_offset, n, start, start_cell, has, level = table
-        sums, cell, lum = self._sums(rec, side, offset, cell_offset, nodes)
-        self.irradiance = self._smooth(order.to(dev), per, sums[:nodes])
-        self.arrival = self._directions(per, cells, cell, lum, rec, seed)
-        self.level = level[:NP].long()
-        get = lambda t: mi.UInt32(array(mi.Int32, t[:NP]))
-        self._maps = dict(has=get(has), offset=get(start), cells=get(start_cell), n=get(n), E=array(mi.Float, self.irradiance), way=array(mi.Float, self.arrival))
-        dr.eval(*self._maps.values())
-
-    def _sums(self, rec, side, offset, cell_offset, nodes):
-        """One kernel over the arrivals: the hat sums of their flux on the grids of their patches [nodes + 4, 4] (RGB and
-        the squares), the grid cell of each and its mean flux; the flux by the number of events on the way (``_flux``) and
-        on the spatial nodes of an incident state (``_onto`` [2, NP, NODES^2, 3]: through one event, through more)."""
-        F, U, NP, split, S = mi.Float, mi.UInt32, self.carrier.NP, 1 << 10, NODES
-        lanes = len(rec["patch"])
-        get = lambda t: U(array(mi.Int32, t))
-        patch, lane = get(rec["patch"]), dr.arange(U, lanes)
-        m, base = dr.gather(U, get(side), patch), dr.gather(U, get(offset), patch)
-        u, v, events = *(dr.clamp(F(rec[c]), 0., 1.) for c in ("u", "v")), get(rec["events"])
-        f = [F(rec[c]) for c in ("fr", "fg", "fb")]
-        lum, on = (f[0] + f[1] + f[2]) / 3, patch < NP
-        sums, flux, onto = (dr.zeros(F, n * 3) for n in (nodes + 4, (self.events + 1) * split, 2 * NP * S * S))
-        squares = dr.zeros(F, nodes + 4)
-        dr.eval(sums, squares, flux, onto)
-        add = lambda to, value, at: dr.scatter_reduce(dr.ReduceOp.Add, to, value, at, on)
-
-        def hats(m):                                                                # cell of the arrival, its nodes and their weights
-            x, y = u * m, v * m
-            i, j = dr.minimum(U(x), m - 1), dr.minimum(U(y), m - 1)
-            a, b = x - i, y - j
-            return i * m + j, [((i + p) * (m + 1) + j + q, (a if p else 1 - a) * (b if q else 1 - b)) for p in (0, 1) for q in (0, 1)]
-        cell, corners = hats(m)
-        for at, w in corners:
-            for c in range(3):
-                add(sums, f[c] * w, (base + at) * 3 + c)
-            add(squares, lum * lum * w * w, base + at)
-        first = (patch + dr.select(events > 1, U(NP), U(0))) * (S * S)
-        for at, w in hats(U(S - 1))[1]:
-            for c in range(3):
-                add(onto, f[c] * w, (first + at) * 3 + c)
-        for c in range(3):                                                          # many sums of a few arrivals: no digits lost
-            add(flux, f[c], (events * split + (lane & (split - 1))) * 3 + c)
-        cell = mi.Int32(dr.gather(U, get(cell_offset), patch) + cell)
-        dr.eval(sums, squares, flux, onto, cell, lum)
-        self._flux = flux.torch().view(-1, split, 3).to(DT).sum(1)
-        self._onto = onto.torch().view(2, NP, S * S, 3)
-        return torch.cat((sums.torch().view(-1, 3), squares.torch()[:, None]), 1), cell.torch(), lum.torch()
-
-    def _grid(self, level):
-        """What the grid with 2^level cells is on the patches ([NP or 1, ..]), whatever the pose: 1 / area behind the hats, as a
-        product of what holds along u (with the patch's area) and along v (for the square of a flux: its square); and what
-        ``_edges`` takes of the edge nodes and of their neighbours, at the first and at the last node along u."""
-        if level not in self._grids:
-            car, n = self.carrier, 1 << level
+    def _charts(self):
+        """What the grids are on the patches, whatever the pose (Charts): 1 / area behind the nodes along u, and how far the line through the outer
+        two nodes is continued to the edge: from the centroid of the edge node's hat, a third of a cell in on a uniform chart."""
+        car, along, edge = self.carrier, [], []
+        for level in range(COARSEST, FINEST + 1):
+            n = 1 << level
             axis = torch.full((n + 1,), 1 / n, dtype=DT, device=car.device)
             axis[0] *= .5
             axis[-1] *= .5
             mass, centre = car.node_mass(n + 1), car.node_centroid(n + 1)
             u = car.patch_area[:, None] * (axis[None] if mass is None else mass)
-            inverse = torch.where(u > 0, 1 / u.clamp_min(1e-300), torch.zeros_like(u))
-            power = torch.tensor([1, 1, 1, 2], device=car.device)
-            along_u, along_v = (inverse[:, :, None, None] ** power).float(), ((1 / axis)[:, None] ** power).float()
+            along.append(torch.where(u > 0, 1 / u.clamp_min(1e-300), torch.zeros_like(u)))
             if centre is None:
-                first = last = axis.new_full((1,), 1 / 2)                       # (1/3) / (1 - 1/3)
+                edge.append(torch.full((car.NP, 2), .5, dtype=DT, device=car.device))          # (1/3) / (1 - 1/3)
             else:
-                first = (centre[:, 0] / (centre[:, 1] - centre[:, 0]).clamp_min(1e-6)).clamp(0, 1)
-                last = ((1 - centre[:, -1]) / (centre[:, -1] - centre[:, -2]).clamp_min(1e-6)).clamp(0, 1)
-            move = [torch.stack((1 + f, 1 + f, 1 + f, (1 + f) ** 2, -f, -f, -f, f ** 2), -1).view(-1, 2, 1, 4).float() for f in (first, last, axis.new_full((1,), .5))]
-            self._grids[level] = along_u, along_v, move
-        return self._grids[level]
+                edge.append(torch.stack((centre[:, 0] / (centre[:, 1] - centre[:, 0]).clamp_min(1e-6),
+                                         (1 - centre[:, -1]) / (centre[:, -1] - centre[:, -2]).clamp_min(1e-6)), 1).clamp(0, 1))
+        return self.program.struct("Charts", along=torch.cat(along, 1).float().contiguous(), edge=torch.stack(edge, 1).float().contiguous())
 
-    def _edges(self, patches, x, move):
-        """The hat of a node on a patch edge covers one side of the node only, so its mean stands for a point inside
-        the patch (its centroid, a third of a cell in). The value at the edge itself: the line through the edge
-        node's and its neighbour's means, continued to the edge. Without it neighbouring patches meet in a step
-        wherever the irradiance has a slope. In place on x [P, n + 1, n + 1, 4], the values and their variance."""
-        first, last, half = move
-        first, last = (f if len(f) == 1 else f[patches] for f in (first, last))
-        x[:, 0], x[:, -1] = x[:, 0] * first[:, 0] + x[:, 1] * first[:, 1], x[:, -1] * last[:, 0] + x[:, -2] * last[:, 1]
-        x[:, :, 0], x[:, :, -1] = x[:, :, 0] * half[:, 0] + x[:, :, 1] * half[:, 1], x[:, :, -1] * half[:, 0] + x[:, :, -2] * half[:, 1]
-        return x
-
-    def _smooth(self, order, per, sums):
-        """Irradiance at the nodes of the grids (``sums``: the hat sums, RGB and squares, of the patches in ``order``, whose
-        finest levels descend; per[l]: patches with level l). The sums of all coarser grids follow exactly, so every
-        grid gives an unbiased irradiance at its own resolution. From coarse to fine, the difference between a grid's
-        irradiance and the interpolated coarser one is its detail; it is kept with the weight
+    def _reconstruct(self, arrivals, patch, seed):
+        """The maps of the arrivals. A patch gets the finest grid (2^7 cells at most) that leaves PER_NODE arrivals a
+        node on average: hat sums of the flux there (and of its squares, for the noise). The sums of all coarser grids follow
+        exactly, so every grid gives an unbiased irradiance at its own resolution. From coarse to fine, the difference between a
+        grid's irradiance and the interpolated coarser one is its detail; it is kept with the weight
         1 - (threshold x sigma)^2 / detail^2 (not below 0), both squares averaged over the neighbouring nodes, sigma the
         standard deviation of the grid's irradiance by the arrivals it rests on: detail that does not stand out of the
-        noise is left out. All patches that have a level are taken together."""
-        own, start = {}, 0
-        for l in range(FINEST, COARSEST - 1, -1):
-            n = 1 << l
-            size = per[l] * (n + 1) ** 2
-            own[l] = sums[start:start + size].view(per[l], n + 1, n + 1, 4)
-            start += size
-        # the squares of a coarse hat's weights cannot be had from the fine squares; they are close to the same
-        # restriction (exact for arrivals at the nodes)
-        grids = {FINEST: own[FINEST]}
-        finer = [self._grids.setdefault(("finer", l), _finer(l, sums.device)) for l in range(FINEST)]
-        for l in range(FINEST - 1, COARSEST - 1, -1):
-            grids[l] = torch.cat((_along(finer[l].T, grids[l + 1]), own[l])) if len(grids[l + 1]) else own[l]
-        done, out = [], None
-        for l in range(COARSEST, FINEST + 1):
-            g = grids[l]
-            if not len(g):
-                break
-            patches = order[:len(g)]
-            along_u, along_v, move = self._grid(l)
-            est = self._edges(patches, g * along_u[patches] * along_v, move)
-            est, var = est[..., :3], est[..., 3]
-            if out is not None:
-                base = _along(finer[l - 1], out[:len(g)])
-                detail = est - base
-                keep = (1 - self.threshold ** 2 * _blur(var) / _blur(detail.mean(-1) ** 2).clamp_min(1e-30)).clamp(0, 1)
-                est = base + keep[..., None] * detail
-            out = est
-            above = len(grids[l + 1]) if l < FINEST else 0
-            done.append(out[above:].clamp_min(0).reshape(-1, 3))        # the patches whose finest grid this is
-        return torch.cat(done[::-1])
-
-    def _directions(self, per, cells, cell, lum, rec, seed):
-        """Directions of arrival [cells, picks, 3]. The arrivals are dealt to ``picks`` groups; the direction of a group in a
+        noise is left out.
+        Beside it ``picks`` directions of arrival a cell. The arrivals are dealt to ``picks`` groups; the direction of a group in a
         cell is that of one of its arrivals there, drawn in proportion to their flux. A group without arrivals in a cell
         takes another group's direction, and a cell without any that of the next coarser cell that has some."""
-        dev, m = cell.device, self.picks
-        gen = torch.Generator(device=dev).manual_seed(int(seed) + 3)
-        lane = torch.arange(len(cell), device=dev)
-        key = -torch.log(torch.rand(len(cell), device=dev, generator=gen).clamp_min(1e-30)) / lum.clamp_min(1e-30)
-        slot = cell.long() * m + lane % m
-        best = torch.full(((cells + 1) * m,), math.inf, device=dev).scatter_reduce_(0, slot, key, "amin")
-        won = torch.nonzero((key == best[slot]) & (lum > 0))[:, 0]
-        held = torch.full(((cells + 1) * m,), -1, dtype=torch.long, device=dev)
-        held[slot[won]] = won
-        own, start = {}, 0
-        for l in range(FINEST, COARSEST - 1, -1):
-            k = 1 << l
-            size = per[l] * k * k
-            own[l] = tuple(x[start * m:(start + size) * m].view(per[l], k, k, m) for x in (best, held))
-            start += size
-        grids = {FINEST: own[FINEST]}
-        for l in range(FINEST - 1, -1, -1):                             # the winner of four cells wins the coarser cell
-            q, h = grids[l + 1]
-            k = 1 << l
-            q = q.view(-1, k, 2, k, 2, m).permute(0, 1, 3, 5, 2, 4).reshape(-1, k, k, m, 4)
-            h = h.view(-1, k, 2, k, 2, m).permute(0, 1, 3, 5, 2, 4).reshape(-1, k, k, m, 4)
-            q, at = q.min(-1)
-            h = torch.gather(h, -1, at[..., None])[..., 0]
-            grids[l] = tuple(torch.cat(x) for x in zip((q, h), own[l])) if l >= COARSEST else (q, h)
-        done, out = [], None
-        for l in range(0, FINEST + 1):
-            q, h = grids[l]
-            if not len(h):
-                break
-            other = torch.gather(h, -1, q.argmin(-1, keepdim=True))
-            h = torch.where(h >= 0, h, other)
-            if out is not None:
-                h = torch.where(h >= 0, h, out[:len(h)].repeat_interleave(2, 1).repeat_interleave(2, 2))
-            out = h
-            finer = len(grids[l + 1][1]) if l < FINEST else 0
-            if l >= COARSEST:
-                done.append(out[finer:].reshape(-1, m))
-        at = torch.cat(done[::-1])
-        return torch.stack([rec[c][at] for c in ("wx", "wy", "wz")], -1)
+        car, dev, NP, run, m = self.carrier, self.carrier.device, self.carrier.NP, self.program, self.picks
+        index = lambda *size: torch.empty(size, dtype=torch.int32, device=dev)
+        self._number, self.level, sizes = torch.zeros(NP, dtype=torch.int32, device=dev), index(NP), index(2, NP)
+        run.tally(self.count, patch, NP, self._number)
+        run.levels(NP, self._number, PER_NODE, self.level, sizes)
+        # the buffers hold the most that so many arrivals can ask for: beyond the coarsest grid a level needs PER_NODE a cell
+        finer = [l for l in range(COARSEST + 1, FINEST + 1)]
+        nodes, cells = (int(f(COARSEST) * NP + self.count * max(f(l) / (PER_NODE << 2 * l) for l in finer)) + 1 for f in (_nodes, _cells))
+        real = lambda *size: torch.empty(size, dtype=torch.float32, device=dev)
+        light, way = real(nodes, 3), real(cells, m, 3)
+        maps = run.struct("Maps", level=self.level, ends=torch.cumsum(sizes, 1, dtype=torch.int32), order=torch.argsort(self.level, descending=True, stable=True), NP=NP,
+                          picks=m, sums=torch.zeros((nodes, 4), dtype=torch.float32, device=dev), detail=real(nodes, 4), light=light,
+                          won=torch.full((cells, m), NOBODY, dtype=torch.long, device=dev), way=way)
+        onto = torch.zeros((PARTS, 2, NP, NODES ** 2, 3), dtype=torch.float32, device=dev)
+        run.lay(self.count, arrivals, maps, NODES, PARTS, int(seed) + 3, onto)
+        self._onto = onto.sum(0)
+        have = lambda l: NP if l <= COARSEST else min(NP, self.count // (PER_NODE << 2 * l))       # patches with this level, at most
+        size = lambda l: ((1 << l) + 1) ** 2
+        for l in reversed(range(COARSEST, FINEST)):
+            run.coarser(have(l + 1) * size(l), maps, l)
+        for l in range(COARSEST, FINEST + 1):
+            run.refine(have(l) * size(l), maps, self.charts, l)
+            if l > COARSEST:
+                run.keep(have(l) * size(l), maps, l, self.threshold)
+        for l in reversed(range(FINEST)):
+            run.winners((have(l + 1) << 2 * l) * m, maps, l)
+        for l in range(COARSEST, FINEST + 1):
+            run.directions((have(l) << 2 * l) * m, arrivals, maps, l)
+        guide = index(4, NP)
+        run.guide(NP, maps, guide)
+        self.tables = dict(zip(("has", "offset", "cells", "n"), guide), irradiance=light, way=way)          # what look_up reads
+        self._maps = {k: mi.UInt32(array(mi.Int32, x)) if x.dtype == torch.int32 else array(mi.Float, x) for k, x in self.tables.items()}
 
     # ------------------------------------------------------------------------------------------------ reads
     def look_up(self, patch, u, v, pick, active):
@@ -509,7 +413,7 @@ class DeltaChains:
         any. The light scattered towards a direction w is irradiance x f(arrival, w), f the response without its
         cosine."""
         zero = (mi.Color3f(0.), mi.Vector3f(0, 0, 1), mi.Bool(False))
-        if getattr(self, "_maps", None) is None:
+        if self._maps is None:
             return zero
         M = self._maps
         has = active & dr.neq(dr.gather(mi.UInt32, M["has"], patch, active), 0)
@@ -518,7 +422,7 @@ class DeltaChains:
         i, j = dr.minimum(mi.UInt32(x), dr.maximum(n, 1) - 1), dr.minimum(mi.UInt32(y), dr.maximum(n, 1) - 1)
         fx, fy = x - i, y - j
         at = off + i * (n + 1) + j
-        node = lambda k: dr.gather(mi.Color3f, M["E"], k, has)
+        node = lambda k: dr.gather(mi.Color3f, M["irradiance"], k, has)
         E = (1 - fx) * ((1 - fy) * node(at) + fy * node(at + 1)) + fx * ((1 - fy) * node(at + n + 1) + fy * node(at + n + 2))
         cell = (dr.gather(mi.UInt32, M["cells"], patch, has) + i * n + j) * self.picks + dr.minimum(mi.UInt32(pick * self.picks), self.picks - 1)
         return E, dr.normalize(dr.gather(mi.Vector3f, M["way"], cell, has)), has
@@ -527,17 +431,18 @@ class DeltaChains:
         """field (an incident state) += the projection of the arrivals on its lattice. events: chains of at most that
         many events; patches: [NP] bool, arrivals on these patches only. The flat patches of a split state take what all
         arrivals bring to their nodes, every other row is made from the records."""
-        if self.records is None:
+        if self._kept is None:
+            return field
+        split = getattr(field, "split", None)
+        if split is not None and field.moments is None and field.nodes[0] == NODES and field.dtype == torch.float32 and events in (None, 1):
+            onto = (self._onto[0] if events else self._onto.sum(0))[split.flat_patches]
+            field.flat.add_(onto if patches is None else onto * patches[split.flat_patches][:, None, None])
+            if field.full is not None:
+                self.program.project(len(self._kept["patch"]), self.program.struct("Records", **self._kept), self.carrier.NP, self.carrier.NB, *field.nodes,
+                                     events or self.events, patches, split.slots, field.full.values)
             return field
         rec = self.records
         keep = torch.ones(len(rec["patch"]), dtype=torch.bool, device=rec["patch"].device)
-        split = getattr(field, "split", None)
-        if split is not None and field.moments is None and field.nodes[0] == NODES and events in (None, 1):
-            onto = (self._onto[0] if events else self._onto.sum(0))[split.flat_patches]
-            field.flat.add_(onto if patches is None else onto * patches[split.flat_patches][:, None, None])
-            if field.full is None:
-                return field
-            keep &= ~split.flat[rec["patch"].long()]
         if events is not None:
             keep &= rec["events"] <= events
         if patches is not None:
@@ -549,10 +454,13 @@ class DeltaChains:
         return field
 
     def flux(self, events=None):
-        """RGB flux [W] that arrives at the surfaces off the chains (events: through chains of at most that many)."""
-        if self.records is None:
+        """RGB flux [W] that arrives at the surfaces off the chains (events: through chains of at most that many; beyond one from the
+        records alone)."""
+        if self._kept is None:
             return torch.zeros(3, dtype=DT)
-        return (self._flux if events is None else self._flux[:events + 1]).sum(0)
+        if events in (None, 1):
+            return (self._onto[0] if events else self._onto).to(DT).view(-1, 3).sum(0)
+        return self.records["flux"][self.records["events"] <= events].to(DT).sum(0)
 
 
 def _float(t):

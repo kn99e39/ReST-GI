@@ -351,10 +351,11 @@ class TourScene(Scene):
         import mitsuba as mi
         import torch
         from pt86 import SHAPE_NAMES
+        from coflo.physical.cuda_kernel import upload
         from coflo.physical.interop import array, index_torch, to_dr3
         from coflo.physical.tracing import medium_spec_index
         fx, car = self.fx, self.car
-        shape = torch.tensor([SHAPE_NAMES.index(s.shape_id) for s in fx.specs], dtype=torch.int32, device=car.device)
+        shape = [SHAPE_NAMES.index(s.shape_id) for s in fx.specs]
         medium = medium_spec_index(fx)
 
         def group_scale(patch, q):
@@ -362,7 +363,7 @@ class TourScene(Scene):
             p, n, _ = car.rays(patch, torch.zeros_like(patch), q)
             si = dr.zeros(mi.SurfaceInteraction3f, len(patch))
             si.p, si.n = to_dr3(p, mi.Point3f), to_dr3(n, mi.Normal3f)
-            found, _ = fx.ctx.patch_bin(si, mi.UInt32(array(mi.Int32, shape[surface])), si.n)
+            found, _ = fx.ctx.patch_bin(si, mi.UInt32(array(mi.Int32, upload(shape, torch.int32)[surface])), si.n)
             group = index_torch(dr.gather(mi.UInt32, fx.ctx.PMATU, found))
             if medium is not None:
                 group = torch.where(surface == medium, torch.full_like(group, -1), group)
@@ -828,9 +829,9 @@ class CushionScene(Scene):
 
     def group_scale(self):
         import torch
-        car = self.car
-        albedo = torch.tensor([self.S.ALBEDO[s.shape_id] for s in self.fx.specs], dtype=torch.float64, device="cuda")
-        return lambda patch, q: (torch.zeros(len(patch), dtype=torch.long, device="cuda"), albedo[car.patch_surface[patch]])
+        from coflo.physical.cuda_kernel import upload
+        car, albedo = self.car, [self.S.ALBEDO[s.shape_id] for s in self.fx.specs]
+        return lambda patch, q: (torch.zeros(len(patch), dtype=torch.long, device="cuda"), upload(albedo, torch.float64)[car.patch_surface[patch]])
 
     def hit_material(self):
         return None                         # group_scale() is a table lookup by surface here: nothing to save

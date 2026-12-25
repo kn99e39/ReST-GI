@@ -43,9 +43,12 @@ coupling C (coflo.transport.link_coupling) and the states.
 import contextlib
 import math
 
+import numpy as np
 import torch
 import torch.nn.functional as Fn
+from torch.utils.weak import WeakTensorKeyDictionary
 
+from ..physical.cuda_kernel import on_host, run_of, upload
 from .field import FunctionalField, PatchLattices, _node_volume
 from .lattice import HatLattice
 from .link_coupling import hat_stencil, node_mass_ratio
@@ -210,7 +213,7 @@ def plan(groups, count, device):
     """What the groups [(key, rows, *others)] (index tensors on the host) bring to a state of ``count`` rows, in pieces():
     ([(key, rows, *others, fresh)], the rows of a new state that have to be cleared before). fresh: no earlier piece has any of
     the rows, so what this one brings can be written there in place of added."""
-    to = lambda at: at if isinstance(at, slice) else at.to(device)
+    to = lambda at: at if isinstance(at, slice) else at.to(device, non_blocking=True)
     used, written, jobs = torch.zeros(count, dtype=torch.bool), torch.zeros(count, dtype=torch.bool), []
     for key, *columns in groups:
         for _, rows, *others in pieces(*columns):
@@ -222,8 +225,16 @@ def plan(groups, count, device):
     return jobs, [to(rows) for _, rows in pieces(torch.nonzero(~written)[:, 0])]
 
 
+def _clear(y, rows):
+    """y[rows] = 0; rows: a slice, or indices."""
+    if isinstance(rows, slice):
+        y[rows].zero_()
+    else:
+        y.index_fill_(0, rows, 0)
+
+
 class _SomePatches(PatchLattices):
-    """One lattice on some patches of a carrier. The other patches have no rows (class -1)."""
+    """One lattice on some patches of a carrier. The other patches have no rows (class -1). States of the same patches and nodes share one."""
 
     def __init__(self, carrier, patches, spatial, angular):
         self.carrier, self.sizes, self.members = carrier, [(int(spatial), int(angular))], [patches]
@@ -232,28 +243,36 @@ class _SomePatches(PatchLattices):
         self.local = torch.zeros(carrier.NP, dtype=torch.long, device=carrier.device)
         self.local[patches] = torch.arange(len(patches), device=carrier.device)
         self.spatial, self.angular = (self.cls + 1) * int(spatial), (self.cls + 1) * int(angular)
+        self._rows = WeakTensorKeyDictionary()
+
+    def rows_of(self, patches):
+        """The rows of these patches, which must have some. Kept: a domain operator asks for its boundary's at every build."""
+        if patches not in self._rows:
+            if bool((self.cls[patches] < 0).any()):
+                raise ValueError("These patches hold their state without direction")
+            self._rows[patches] = self.local[patches]
+        return self._rows[patches]
 
 
 class PatchField(FunctionalField):
     """A functional state on some patches of a carrier: ``values`` holds their rows alone, in the order of ``patches``.
     Packets on other patches are ignored by ``add`` and read as zero."""
 
-    def __init__(self, carrier, patches, spatial_nodes, angular_nodes, values=None, dtype=torch.float32):
+    def __init__(self, carrier, patches, spatial_nodes, angular_nodes, values=None, dtype=torch.float32, lattices=None):
+        """lattices: _SomePatches of these patches and nodes, from a caller that keeps them."""
         super().__init__(carrier, values=None if values is None else [values], dtype=dtype,
-                         lattices=_SomePatches(carrier, patches, spatial_nodes, angular_nodes))
+                         lattices=_SomePatches(carrier, patches, spatial_nodes, angular_nodes) if lattices is None else lattices)
         self.patches = patches
 
     def like(self, values):
         """A state on the same patches with these value blocks."""
-        return PatchField(self.carrier, self.patches, *self.lattices.sizes[0], values=values[0])
+        return PatchField(self.carrier, self.patches, *self.lattices.sizes[0], values=values[0], lattices=self.lattices)
 
     def _single(self):                              # one lattice: values, lattice and _node_volume as in a dense state
         return self.parts[0]
 
     def _one_class(self, patches):
-        if bool((self.lattices.cls[patches] < 0).any()):
-            raise ValueError("These patches hold their state without direction")
-        return self.parts[0], self.lattices.local[patches]
+        return self.parts[0], self.lattices.rows_of(patches)
 
 
 class StateSplit:
@@ -265,10 +284,27 @@ class StateSplit:
         self.row = torch.zeros(carrier.NP, dtype=torch.long, device=carrier.device)     # row within its own kind
         self.row[self.flat_patches] = torch.arange(len(self.flat_patches), device=carrier.device)
         self.row[self.full_patches] = torch.arange(len(self.full_patches), device=carrier.device)
+        self.slots = torch.where(flat, self.row, -1 - self.row).to(torch.int32)                         # for kernels: full row k is -1 - k
+        self._lattices, self._sorted = {}, WeakTensorKeyDictionary()
 
     def sizes(self, spatial, angular):
         """(value rows of the flat patches, of the full patches) of a state."""
         return len(self.flat_patches) * spatial ** 2, len(self.full_patches) * self.carrier.NB * spatial ** 2 * angular ** 2
+
+    def lattices(self, spatial, angular):
+        """The lattices of the full patches of states with these nodes."""
+        if (spatial, angular) not in self._lattices:
+            self._lattices[spatial, angular] = _SomePatches(self.carrier, self.full_patches, spatial, angular)
+        return self._lattices[spatial, angular]
+
+    def sort(self, patches):
+        """((places, rows) of the flat ones among these patches, (places, rows) of the full ones), as index tensors. Kept for a list that is
+        asked for again."""
+        if patches not in self._sorted:
+            at = on_host(patches)
+            flat, row = on_host(self.flat)[at], on_host(self.row)[at]
+            self._sorted[patches] = tuple((upload(k, torch.long), upload(row[k], torch.long)) for k in map(np.flatnonzero, (flat, ~flat)))
+        return self._sorted[patches]
 
 
 class SplitField:
@@ -290,7 +326,7 @@ class SplitField:
         if len(self.values) != a + b:
             raise ValueError("the values are not the rows of this split state")
         self.flat = self.values[:a].view(-1, self.nodes[0] ** 2, 3)
-        self.full = PatchField(split.carrier, split.full_patches, *self.nodes, values=self.values[a:]) if b else None
+        self.full = PatchField(split.carrier, split.full_patches, *self.nodes, values=self.values[a:], lattices=split.lattices(*self.nodes)) if b else None
         self.hidden = None                          # [NP] bool: the patches that without() leaves out
         car = split.carrier
         self.moments = torch.zeros((car.NP * car.NB * 5, 3), dtype=dtype, device=car.device) if moments else None
@@ -371,16 +407,14 @@ class SplitField:
 
     def marginal(self, patches):
         """[len(patches), s^2, 3]: the flux per spatial node of these patches."""
-        flat = self.split.flat[patches]
-        rows = self.split.row[patches]
-        if bool(flat.all()):
+        (flat, rows), (full, full_rows) = self.split.sort(patches)
+        if not len(full):
             return self.flat[rows]
         out = torch.empty((len(patches), self.nodes[0] ** 2, 3), dtype=self.dtype, device=self.values.device)
-        out[flat] = self.flat[rows[flat]]
+        out[flat] = self.flat[rows]
         view = self.full.values.view(len(self.split.full_patches), self.carrier.NB, self.nodes[0] ** 2, -1, 3)
-        at = torch.nonzero(~flat)[:, 0]
-        for k in at.split(64):
-            out[k] = view[rows[k]].sum((1, 3))
+        for k, at in zip(full.split(64), full_rows.split(64)):
+            out[k] = view[at].sum((1, 3))
         return out
 
     def dense(self):
@@ -466,7 +500,7 @@ class SplitResponse:
         jobs, clear = self._jobs(incident.lit().cpu()) if sparse or hidden is not None else self.jobs
         x, y = self.full_values(incident, INCIDENT), self.full_values(out, OUTGOING)
         for rows in clear if new else ():
-            y[rows] = 0
+            _clear(y, rows)
         for g, rows, places, fresh in jobs:
             self.operators[g].add(self.whole[g][1][places], x[rows], y, rows, new and fresh)
         return out
@@ -555,6 +589,7 @@ class SplitReadout(MaterialReadout):
         self.slot = torch.where(flat, torch.cumsum(flat, 0) - 1, -torch.cumsum(full, 0))         # full row k: -1 - k
         self.slot[~held] = NOBODY
         self.flat_rows, self.full_rows = torch.nonzero(flat)[:, 0], torch.nonzero(full)[:, 0]
+        self.flat_patch, self.responds = self.row_patch[self.flat_rows], self.primary >= 0       # (patches whose own row is a surface response)
         self.own_flat, self.own_full = int((self.flat_rows < car.NP).sum()), int((self.full_rows < car.NP).sum())
         self.S, self.A = OUTGOING
         self.per = car.NB * self.S ** 2 * self.A ** 2
@@ -571,7 +606,7 @@ class SplitReadout(MaterialReadout):
             groups.append((g, target, source[target]))
         self.jobs = plan(groups, len(self.full_rows), dev)
         # the blocks of the assembly: (first slot, patches) of the flat and of the full rows; which nodes are joined holds no pose
-        flat_blocks, self.full_blocks = [(0, self.row_patch[self.flat_rows[:self.own_flat]])], [(0, self.row_patch[self.full_rows[:self.own_full]])]
+        flat_blocks, self.full_blocks = [(0, self.flat_patch[:self.own_flat])], [(0, self.row_patch[self.full_rows[:self.own_full]])]
         a, b = self.own_flat, self.own_full
         for g, patches in self.extra:
             patches = patches if self.unread is None else patches[~self.unread[patches]]
@@ -582,6 +617,7 @@ class SplitReadout(MaterialReadout):
                 self.full_blocks.append((b, patches))
                 b += len(patches)
         own = self.full_blocks[0][1]
+        self.own = _SomePatches(car, own, self.S, self.A)
         self.domain = torch.nonzero(self.primary[own] < 0)[:, 0]                                 # rows a domain operator writes
         self.flat_joins = FlatJoins(car, [b for b in flat_blocks if len(b[1])], self.S, self.S)
         self.present = [_present(car, patches) for _, patches in self.full_blocks]
@@ -589,14 +625,14 @@ class SplitReadout(MaterialReadout):
     def respond(self, incident, operators=None):
         out = self.field(torch.empty((len(self.flat_rows) * self.S ** 2 + len(self.full_rows) * self.per, 3), dtype=torch.float32,
                                      device=self.carrier.device))
-        x = incident.marginal(self.row_patch[self.flat_rows])
+        x = incident.marginal(self.flat_patch)
         out.flat[:] = torch.einsum("oi,pic->poc", self.plain, x) * self.scale[:, None, :]
         if len(self.full_rows):
             W, x = self.plain.expand(1, 3, -1, -1), self.response.full_values(incident, INCIDENT)
             y = out.full.view(-1, self.carrier.NB, self.S ** 2, self.A ** 2, 3)
             jobs, clear = self.jobs
             for rows in clear:
-                y[rows] = 0
+                _clear(y, rows)
             for g, target, source, fresh in jobs:
                 self.operators[g].add(W, x[source], y, target, fresh)
         return out
@@ -633,7 +669,7 @@ class SplitReadField:
         a = len(readout.flat_rows) * readout.S ** 2
         self.flat, self.full = values[:a].view(-1, readout.S ** 2, 3), values[a:]
         own = readout.full_blocks[0][1]
-        self.base = PatchField(self.carrier, own, readout.S, readout.A, values=self.full[:len(own) * readout.per]) if len(own) else None
+        self.base = PatchField(self.carrier, own, readout.S, readout.A, values=self.full[:len(own) * readout.per], lattices=readout.own) if len(own) else None
         self._nodes = None
 
     def blocks(self, device=None, copy=False):
@@ -651,10 +687,10 @@ class SplitReadField:
         r = self.readout
         self._nodes = None
         if len(self.flat):
-            exposure.normalise(self.flat[:, None, :, None, :], r.s_in, r.S, patches=r.row_patch[r.flat_rows])
+            exposure.normalise(self.flat[:, None, :, None, :], r.s_in, r.S, patches=r.flat_patch)
         if len(self.full):
             v = self.full.view(-1, self.carrier.NB, r.S ** 2, r.A ** 2, 3)
-            exposure.normalise(v[:r.own_full], r.s_in, r.S, patches=r.full_blocks[0][1], keep=r.primary >= 0)
+            exposure.normalise(v[:r.own_full], r.s_in, r.S, patches=r.full_blocks[0][1], keep=r.responds)
             for first, patches in r.full_blocks[1:]:
                 exposure.normalise(v[first:first + len(patches)], r.s_in, r.S, patches=patches)
         return self
@@ -666,8 +702,9 @@ class SplitReadField:
         r.flat_joins.apply(self.flat.view(-1, 3), poles, reconstruct)
         if len(r.domain):                                       # not made by a joined operator
             v = self.full.view(-1, car.nz, car.nphi, r.S ** 2, r.A, r.A, 3)
-            first, last = int(r.domain[0]), int(r.domain[-1]) + 1
-            if last - first == len(r.domain):
+            first = run_of(r.domain)
+            if first is not None:
+                last = first + len(r.domain)
                 for c0 in range(first, last, 256):
                     join_directions(v[c0:min(c0 + 256, last)])
             else:
@@ -684,8 +721,7 @@ class SplitReadField:
     def _node_radiance(self):
         """[flat rows * s^2, 3]: the radiance the lumped evaluator gives at the spatial nodes of the flat rows."""
         if self._nodes is None:
-            patches = self.readout.row_patch[self.readout.flat_rows]
-            self._nodes = (self.flat * flat_radiance(self.carrier, patches, self.readout.S)[..., None]).reshape(-1, 3)
+            self._nodes = (self.flat * flat_radiance(self.carrier, self.readout.flat_patch, self.readout.S)[..., None]).reshape(-1, 3)
         return self._nodes
 
     def radiance(self, patch, bins, q, material=None):

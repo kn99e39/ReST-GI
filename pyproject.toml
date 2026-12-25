@@ -15,3 +15,6 @@ mitsuba = ["mitsuba==3.5.1", "drjit==0.4.6"]
 
 [tool.setuptools.packages.find]
 include = ["coflo", "coflo.*"]
+
+[tool.setuptools.package-data]
+coflo = ["**/*.cu", "**/*.cuh"]

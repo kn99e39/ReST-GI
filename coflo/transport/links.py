@@ -21,18 +21,17 @@ or that end on a patch whose covered part has changed, and keeps every other ent
 from nothing, entry by entry.
 
 Blockers are the carrier's analytic objects (sphere, box), named free-standing rectangles and fixed geometry given by
-the caller, tested in closed form. Mesh surfaces block when the caller gives an ``occluder`` (a segment test against
-the scene's geometry, ``coflo.physical.tracing.segment_occluder``; kernel relation only): the segments of a link that
-can meet a mesh's bound are tested against the scene, also where the link starts or ends on that mesh (a mesh is not
-convex), with the part of a segment inside the reach of a curved end element left out, since the flat cell that stands
-for the element is not on the surface. Without an occluder mesh surfaces do not block.
+the caller, tested in closed form. Mesh surfaces block with ``occluder`` (kernel relation only): the segments of a link
+that can meet a mesh's bound are tested against its triangles, also where the link starts or ends on that mesh (a mesh is
+not convex), with the part of a segment inside the reach of a curved end element left out, since the flat cell that stands
+for the element is not on the surface. Without it mesh surfaces do not block.
 
 Element areas. An element's area is its patch's area times the share of the patch its chart cell holds
 (``Elements.share``): 4^-level on a chart that is uniform in area, the integral of the chart's area density on a
 weighted chart (mesh charts of the atlas partition).
 
 ``LinkRelation`` is the reference implementation on tensors; ``coflo.transport.links_kernels.KernelLinkRelation`` is the
-same relation in Dr.Jit kernels and is the one to use.
+same relation in kernels and is the one to use.
 """
 
 import math
@@ -133,11 +132,13 @@ def ap_max(nphi):
 def rest_poses(car):
     """[surfaces, 4, 4]: the rigid maps from the rest frames of the carrier's surfaces to the world at its current poses
     (SurfaceCarrier.rest_pose of each; the stretch of an analytic surface is found once, poses do not change it)."""
-    kept = car.__dict__.setdefault("_unstretch", {})
-    for i, sp in enumerate(car.specs):
-        if i not in kept:
-            kept[i] = car._charts[i][1] if i in car._charts else torch.linalg.inv(_stretch(sp.to_world).to(car.device))
-    return torch.stack([car._matrices[i][0] @ kept[i] for i in range(len(car.specs))])
+    kept = car.__dict__.setdefault("_rest_poses", {})
+    if "unstretch" not in kept:
+        kept["unstretch"] = torch.stack([car._charts[i][1].cpu() if i in car._charts else torch.linalg.inv(_stretch(sp.to_world)) for i, sp in enumerate(car.specs)])
+    if kept.get("revision") != car.pose_revision:
+        kept["poses"] = (torch.stack([to_world for to_world, _ in car.world]) @ kept["unstretch"]).to(car.device, non_blocking=True)
+        kept["revision"] = car.pose_revision
+    return kept["poses"]
 
 
 def rest_frames(car, p, u, v):
@@ -158,6 +159,13 @@ def rest_frames(car, p, u, v):
         _, _, _, t[k], _, n[k] = car.locate(s[k], x[k], patch=p[k])
     turn = lambda vec: torch.einsum("nij,nj->ni", inv[s, :3, :3], vec)
     return turn(x) + inv[s, :3, 3], turn(n), turn(t)
+
+
+def rest_planes(car, p):
+    """[n, 5, 3]: corner, edges along u and v, normal and tangent of patches of planes (p [n]), in the rest frames of their surfaces."""
+    at = lambda u, v: rest_frames(car, p, torch.full((len(p),), u, dtype=DT, device=p.device), torch.full((len(p),), v, dtype=DT, device=p.device))
+    corner, (_, n, t) = at(0., 0.)[0], at(.5, .5)                                # (a corner of a box belongs to three faces)
+    return torch.stack((corner, at(1., 0.)[0] - corner, at(0., 1.)[0] - corner, n, t), 1)
 
 
 class Elements:
@@ -244,15 +252,14 @@ class LinkRelation:
 
     def __init__(self, car, eps=1., max_level=6, vis_level=2, r0=1, eps_r=4., max_r=2, segments=4, curve=2,
                  chunk=1 << 19, keys=False, tables=None, free=(), fixed=(), ordered=True, angles=False, senders=None,
-                 receivers=None, lobe_s=None, lobe_r=None, min_level=0, occluder=None, exposure=None, cover_level=1):
+                 receivers=None, lobe_s=None, lobe_r=None, min_level=0, occluder=False, exposure=None, cover_level=1):
         """free: shape ids of the carrier's free-standing rectangles (they block, like the objects).
         exposure: the Exposure of the carrier's surfaces (coflo.transport.exposure; it may be that of a carrier whose
         patches are the first patches of car). A segment of the visibility test that starts or ends on a covered
         point counts as blocked: the covered part of a patch neither sends nor receives. The receiver element of a
         partially blocked link on a patch with a covered part may be split cover_level levels beyond vis_level: beside
         a resting object the light that arrives changes within a patch.
-        occluder: segment test against the scene (coflo.physical.tracing.segment_occluder); with it the carrier's mesh
-        surfaces block.
+        occluder: whether the carrier's mesh surfaces block (KernelLinkRelation).
         senders, receivers: shape ids that restrict the relation to links leaving those surfaces / arriving on those
         surfaces (default: every surface); blockers are not restricted.
         fixed: blockers that are not carrier surfaces (the emitting surfaces), as (kind, world-to-unit matrix [4, 4])
@@ -289,15 +296,16 @@ class LinkRelation:
         self.exposure, self._at_r, self._at_s = exposure, (fu, fv), (fu[perm], fv[perm])
         if exposure is not None:
             exposure.update()
-            self._cover = exposure.state()
+            self._seen = exposure.version
         self.cover_level = int(cover_level) if exposure is not None else 0
         self.ring = torch.tensor([0, 1, 3, 2], device=dev)                       # the four corners in cyclic order
+        self.convex = [s.kind != "mesh" for s in car.specs]                      # no point of such a surface sees another one
         # blockers: the analytic objects of the carrier, its free-standing rectangles, fixed geometry outside it
         self.blockers = [(s.kind, i) for i, s in enumerate(car.specs) if s.kind in ("sphere", "box")]
         self.blockers += [("rect", car.index[n]) for n in free]
         self.blockers += [(kind, -1 - k) for k, (kind, _) in enumerate(fixed)]
-        self.occluder = occluder
-        if occluder is not None:
+        self.occluder = bool(occluder)
+        if occluder:
             self.blockers += [("mesh", i) for i, s in enumerate(car.specs) if s.kind == "mesh"]
         self.mesh_blocker = torch.tensor([kind == "mesh" for kind, _ in self.blockers], dtype=torch.bool, device=dev)
         self.fixed_inv = [torch.as_tensor(m, dtype=DT, device=dev) for _, m in fixed]
@@ -319,7 +327,8 @@ class LinkRelation:
         ri, rj = g.repeat_interleave(n0).repeat(self.P), g.repeat(n0).repeat(self.P)
         a = torch.arange(len(rp), device=dev).repeat_interleave(self.P)
         sp = torch.arange(self.P, device=dev).repeat(len(rp))
-        keep = rp[a] != sp
+        own = self.surf[sp]
+        keep = (rp[a] != sp) & ~((self.surf[rp[a]] == own) & torch.tensor(self.convex, device=dev)[own])
         for names, patch in ((senders, sp), (receivers, rp[a])):
             if names is not None:
                 allowed = torch.zeros(len(car.specs), dtype=torch.bool, device=dev)
@@ -379,6 +388,11 @@ class LinkRelation:
             return x, n
         t = torch.einsum("nij,nj->ni", R, self.tab.tangent[e])
         return x, n, t, torch.linalg.cross(n, t)
+
+    def patch_frames(self):
+        """(centre, normal, tangent, binormal), float64, of every patch at the present poses."""
+        zero = torch.zeros(self.P, dtype=torch.long, device=self.car.device)
+        return self._points(torch.arange(self.P, device=zero.device), zero, zero, zero, frame=True)
 
     def _area(self, p, l, i, j):
         """Area of elements: the patch's area times the element's share of it."""
@@ -697,9 +711,9 @@ class LinkRelation:
         cover = torch.zeros(self.P, dtype=torch.bool, device=dev)                        # patches with another cover
         if self.exposure is not None:
             self.exposure.update()
-            changed = self.exposure.changed(self._cover)
+            changed = self.exposure.stamp > self._seen
             cover[:len(changed)] = changed
-            self._cover = self.exposure.state()
+            self._seen = self.exposure.version
         R0, t0_, inv0 = self.R, self.t, self.inv
         self._pose()
         moved = ((self.R != R0).flatten(1).any(1) | (self.t != t0_).any(1))             # per surface

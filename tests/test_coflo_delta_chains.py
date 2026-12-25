@@ -162,7 +162,7 @@ class Records(unittest.TestCase):
             if patches is not None:
                 self.assertEqual(float(flat[~patches[split.flat_patches]].abs().max()), 0.)
 
-    def test_records_of_other_poses_and_chains_too_long_are_refused(self):
+    def test_records_of_other_poses_are_refused_or_traced_again_and_chains_too_long_refused(self):
         adapter, car = setup(room(floor=MIRROR))
         chains = DeltaChains(adapter, car, count=1 << 16).trace()
         m = np.diag([RADIUS] * 3 + [1.])
@@ -171,9 +171,11 @@ class Records(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             TransportCamera(adapter, car, 1, 0, chains=chains).trace_first()
         from coflo.transport.compose import _Chains
-        with self.assertRaises(RuntimeError):
-            _Chains(chains, car, None, False)
-        chains.trace()
+        old = chains.tables["irradiance"].clone()
+        self.assertTrue(_Chains(chains, car, None, False).trace(None))      # a composition brings them up to date
+        self.assertEqual(chains.revision, car.pose_revision)
+        self.assertGreater(float((chains.tables["irradiance"] - old).abs().max()), 0.)
+        self.assertFalse(_Chains(chains, car, None, False).trace(None))
         with self.assertRaises(ValueError):                 # longer chains are in the learned Global state already
             _Chains(chains, car, None, True)
 

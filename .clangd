@@ -1,0 +1,6 @@
+# How clangd (an editor's language server) reads the kernels: as C++, without a CUDA toolkit. They are compiled at run time, see
+# coflo/physical/cuda_kernel.py; coflo/physical/kernel.cuh declares the names of CUDA that they use.
+If:
+  PathMatch: .*\.cuh?
+CompileFlags:
+  Add: [-xc++, -std=c++17]

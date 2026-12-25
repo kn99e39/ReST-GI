@@ -2,6 +2,8 @@
 for updates on the fixture room.
 
     python links_fused_profile.py <out.json>
+
+It wraps kernels that the relation no longer has (since WL148 they are others, since WL148A in CUDA C++) and runs with the code of e74cdddf.
 """
 import sys, time
 import json

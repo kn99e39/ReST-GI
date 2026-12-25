@@ -1,0 +1,114 @@
+// C on split states. mix: a matrix per patch on its spatial nodes or cells, the same for every direction; apply: what every entry of the
+// link relation adds to the incident state. See coupling_kernel.py.
+#include "../physical/kernel.cuh"
+
+constexpr int NOBODY = -(1 << 30);          // split_states.NOBODY
+
+struct Coupling {
+    const int *rows;                        // the relation's entries, 12 numbers each (links_kernels.COLUMNS)
+    int NP, NB;                             // patches of the states, direction bins
+    int S, A, Ai;                           // nodes of the outgoing state (space, angle) and of the incident state (angle)
+    int inside;                             // whether every entry joins patches of the states
+    const int *takes, *sends;               // per patch: the row of a flat one, -1 - the row of a full one; NOBODY: receives nothing
+    const float *area, *projected;          // of the patches, of the direction bins
+    int levels, wide_cells;                 // the levels of cells wider than the node spacing, and the number of these cells
+    const float *flat;                      // flat patches: radiance at the nodes, then in the wide cells [n, S^2 + wide_cells, 3]
+    const float *wide, *values, *bare;      // full ones: wide cells [n, NB, wide_cells, A^2, 3]; the state; its rows on patches with a covered part
+    const int *own;                         // .. the row of a full patch among these, or -1
+    const float *at_angle, *at_place;       // 1 / volume of a direction node [A^2]; of a spatial node of a full patch [n, S^2]
+    int many;                               // receiving cells of a flat patch
+    const int *base, *span;                 // of a full patch: its first cell, and its cells per direction bin
+    float *onto_flat, *onto_full;           // flux on the receivers' cells [.., 3], [.., Ai^2, 3]
+};
+
+struct Cell {
+    int level, i, j, number;                // number: among the cells of all levels
+    FN Cell(int code) : level(code >> 16), i((code >> 8) & 255), j(code & 255), number(((1 << 2 * level) - 1) / 3 + (i << level) + j) {}
+};
+
+// mean of the hat of node k over [lo, hi], in units of the node spacing (link_coupling.hat_means)
+FN float hat_mean(float lo, float hi, int k) {
+    const float a = lo - k, b = hi - k;
+    if (!(hi > lo)) return most(1 - .5f * fabsf(a + b), 0.f);
+    const float a0 = between(a, -1.f, 0.f), b0 = between(b, -1.f, 0.f), a1 = between(a, 0.f, 1.f), b1 = between(b, 0.f, 1.f);
+    return ((b0 - a0) * (1 + .5f * (a0 + b0)) + (b1 - a1) * (1 - .5f * (a1 + b1))) / most(hi - lo, 1e-30f);
+}
+
+KERNEL apply(unsigned n, Coupling c) {
+    LANE(n);
+    const int *entry = c.rows + size_t(lane) * 12;
+    const float *shape = (const float *)entry + 5;                      // coef, zz, hz, pp, hp, zs, ps
+    const int row = entry[0], col = entry[1], rp = row / c.NB, sp = col / c.NB, rb = row - rp * c.NB, sb = col - sp * c.NB;
+    if (!c.inside && (rp >= c.NP || sp >= c.NP)) return;
+    const int to = c.takes[rp], from = c.sends[sp];
+    if (to == NOBODY) return;
+
+    // the radiance of the sender's cell towards the receiver
+    float L[3] = {0, 0, 0};
+    const Cell s(entry[3]);
+    const bool wide = s.level < c.levels;
+    const float h = float(c.S - 1) / (1 << s.level);
+    const Between u((s.i + .5f) * h, c.S), v((s.j + .5f) * h, c.S);
+    if (from >= 0) {
+        const float *table = c.flat + size_t(from) * (c.S * c.S + c.wide_cells) * 3;
+        if (wide) take(L, 1, table + (c.S * c.S + s.number) * 3);
+        else for (int k = 0; k < 4; ++k) take(L, u.weight(k >> 1) * v.weight(k & 1), table + ((u.k + (k >> 1)) * c.S + v.k + (k & 1)) * 3);
+    } else {
+        const int slot = -1 - from, covered = wide ? -1 : c.own[slot], AA = c.A * c.A;
+        const Between z(between(shape[5], 0.f, 1.f) * (c.A - 1), c.A), p(between(shape[6], 0.f, 1.f) * (c.A - 1), c.A);
+        const float *state = covered < 0 ? c.values + size_t(slot * c.NB + sb) * (c.S * c.S) * AA * 3 : c.bare + size_t(covered * c.NB + sb) * (c.S * c.S) * AA * 3;
+        const float *cell = c.wide + (size_t(slot * c.NB + sb) * c.wide_cells + s.number) * AA * 3;
+        for (int a = 0; a < 4; ++a) {
+            const int angle = (z.k + (a >> 1)) * c.A + p.k + (a & 1);
+            const float w = z.weight(a >> 1) * p.weight(a & 1) * c.at_angle[angle];
+            if (wide) take(L, w, cell + angle * 3);
+            else for (int k = 0; k < 4; ++k) {
+                const int node = (u.k + (k >> 1)) * c.S + v.k + (k & 1);
+                take(L, w * u.weight(k >> 1) * v.weight(k & 1) * c.at_place[slot * c.S * c.S + node], state + size_t(node * AA + angle) * 3);
+            }
+        }
+        const float per = 1 / (c.area[sp] * c.projected[sb]);
+        for (int k = 0; k < 3; ++k) L[k] *= per;
+    }
+    const float flux = c.area[rp] * c.projected[rb] * shape[0];
+    for (int k = 0; k < 3; ++k) L[k] *= flux;
+
+    // onto the receiver's cell and, where the direction is kept, onto the nodes that the footprint's box touches
+    const Cell r(entry[2]);
+    if (to >= 0) return give(c.onto_flat + (size_t(to) * c.many + r.number) * 3, 1, L);
+    float *cell = c.onto_full + (size_t(c.base[-1 - to]) + size_t(rb) * c.span[-1 - to] + r.number) * (c.Ai * c.Ai) * 3;
+    const int top = c.Ai - 1;
+    const float z0 = between(shape[1] - shape[2], 0.f, 1.f) * top, z1 = between(shape[1] + shape[2], 0.f, 1.f) * top;
+    const float p0 = between(shape[3] - shape[4], 0.f, 1.f) * top, p1 = between(shape[3] + shape[4], 0.f, 1.f) * top;
+    for (int i = int(z0); i <= least(int(ceilf(z1)), top); ++i) {
+        const float w = hat_mean(z0, z1, i);
+        for (int j = int(p0); j <= least(int(ceilf(p1)), top); ++j) give(cell + (i * c.Ai + j) * 3, w * hat_mean(p0, p1, j), L);
+    }
+}
+
+struct Mix {
+    const float *matrix;                    // [.., rows, cols]
+    int rows, cols, bins, numbers;          // numbers: what a node or cell of a direction bin holds
+    const int *which, *of, *to;             // per job: its matrix (-1: zeros; null: the first), its row in the source and in the target (null: its own number)
+    const float *source;                    // [.., bins, cols, numbers]
+    float *target;                          // [.., bins, rows, numbers]
+    int add;                                // onto what the target holds, or in its place
+};
+
+// A group of lanes takes up to 32 neighbouring numbers in 8 rows of one bin: it reads the same few lines of the source again and
+// again, which stay in the cache beside it. All lanes of a warp are in one row, so a zero of the matrix spares them the read.
+KERNEL mix(unsigned n, Mix m) {
+    LANE(n);
+    const unsigned tile = m.numbers < 32 ? m.numbers : 32, tiles = (m.numbers + tile - 1) / tile;
+    const unsigned a = lane / tile, row = a % m.rows, b = a / m.rows, x = b % tiles * tile + lane % tile, c = b / tiles, bin = c % m.bins, job = c / m.bins;
+    if (x >= m.numbers) return;
+    const int which = m.which ? m.which[job] : 0;
+    float *to = m.target + (size_t((m.to ? m.to[job] : job) * m.bins + bin) * m.rows + row) * m.numbers + x;
+    float sum = 0;
+    if (which >= 0) {
+        const float *matrix = m.matrix + (size_t(which) * m.rows + row) * m.cols;
+        const float *from = m.source + size_t((m.of ? m.of[job] : job) * m.bins + bin) * m.cols * m.numbers + x;
+        for (int k = 0; k < m.cols; ++k) if (matrix[k] != 0) sum += matrix[k] * from[k * m.numbers];
+    }
+    *to = m.add ? *to + sum : sum;
+}

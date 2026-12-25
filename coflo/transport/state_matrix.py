@@ -23,6 +23,7 @@ import warnings
 
 import torch
 
+from ..physical.cuda_kernel import run_of
 from .delta_chains import _lattice
 
 DT = torch.float64
@@ -33,9 +34,8 @@ def patch_rows(field, patches):
     """The rows of these patches in a state, [len(patches), NB, per, 3]: the state's own memory where they lie together
     (then the second value is True), else a copy."""
     view, rows, _ = field.rows(patches)
-    first, n = int(rows[0]), len(rows)
-    together = bool((rows == torch.arange(first, first + n, device=rows.device)).all())
-    return (view[first:first + n] if together else view[rows]), together
+    first = run_of(rows)
+    return (view[rows], False) if first is None else (view[first:first + len(rows)], True)
 
 
 def _around(node, size, number):

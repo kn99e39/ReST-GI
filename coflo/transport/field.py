@@ -20,6 +20,7 @@ and every operation on it is the same computation as before the classes existed.
 
 import torch
 
+from ..physical.cuda_kernel import run_of
 from .lattice import HatLattice
 from .moments import _sample_hat
 
@@ -338,9 +339,8 @@ class FunctionalField:
         view, local, lattice = self.rows(patches)
         bare = FunctionalField.__new__(FunctionalField)
         bare.carrier, bare.lattice = self.carrier, lattice
-        n, first = len(local), int(local[0]) if len(local) else 0
-        whole = n > 0 and bool((local == torch.arange(first, first + n, device=local.device)).all())
-        bare.values = (view[first:first + n] if whole else view[local]).reshape(-1, 3)
+        first = run_of(local)
+        bare.values = (view[local] if first is None else view[first:first + len(local)]).reshape(-1, 3)
         return bare
 
     def _one_class(self, patches):

@@ -2,6 +2,7 @@
 
 import math
 import unittest
+from types import SimpleNamespace
 
 import torch
 
@@ -191,6 +192,25 @@ class TestSequenceFilters(unittest.TestCase):
         self.assertTrue(torch.equal(out.values, saved))                         # rows restored
         total = incident.values.view(car.NP, -1, 3).sum((0, 1)).double()
         self.assertLess(float((total / (n * 1e-3) - 1).abs().max()), 1e-4)      # exactly the exit flux, traced once
+
+    def test_rays_kept_at_a_boundary_carry_the_flux_its_rows_receive(self):
+        """The rays kept for a ray-interface domain hold the incident state of its boundary, whatever the number of
+        launches, and also where the outgoing state lies in host memory (one pass stands for all launches there)."""
+        car = self.car
+        floor = self.box.specs.index(next(s for s in self.box.specs if s.shape_id == "floor"))
+        medium = SimpleNamespace(spec=floor, interface="rays")
+        g = torch.Generator(device="cuda").manual_seed(8)
+        values = torch.rand(FunctionalField(car, 5, 11).values.shape, generator=g, device="cuda")
+        on_floor = car.patch_surface == floor
+        for storage in (None, "host"):
+            out = FunctionalField(car, 5, 11, values=values if storage is None else values.cpu(), storage=storage)
+            self.assertEqual(out.streamed, storage == "host")
+            for launches in (1, 3):
+                incident = _couple(self.box, car, out, launches, 1 << 14, 9, medium)
+                rows = incident.values.view(car.NP, -1, 3)[on_floor].sum((0, 1)).double()
+                kept = incident.boundary.get(floor)[2].double().sum(0)
+                self.assertGreater(float(rows.min()), 0.)
+                self.assertLess(float((kept / rows - 1).abs().max()), 1e-4, (storage, launches))
 
 
 if __name__ == "__main__":

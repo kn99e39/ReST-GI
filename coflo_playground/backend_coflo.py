@@ -34,7 +34,6 @@ incident side; second: explicit_orders, the diagnostic arm the WL141 batches use
 memory the state is formed on the device or on the host (`state_memory`); the stage timings say which.
 """
 
-import time
 import traceback
 
 import numpy as np
@@ -223,10 +222,6 @@ class CofloBackend:
         return self.scene.validate(config)
 
     # ------------------------------------------------------------------------------------------ edits
-    def _sync(self):
-        self.torch.cuda.synchronize()
-        return time.perf_counter()
-
     def apply_scene(self, config):
         t = self.scene.apply(config)
         self._edits += 1
@@ -288,9 +283,10 @@ class CofloBackend:
     sequenced = True        # trace() takes sequence=(key, samples so far): frames that are added up share one key
 
     def trace(self, spp, seed, sequence=None):
-        t = {}
-        chains = self._delta_chains(t)
-        t0 = self._sync()
+        from coflo.physical.stages import Stages
+        stages = Stages()
+        chains = self._delta_chains(stages)
+        stages.start()
         cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16), readout=self.readout,
                                           **(dict(medium_through=True) if self._through() else {}),
                                           **(dict(sequence=sequence) if sequence is not None else {}),
@@ -305,30 +301,31 @@ class CofloBackend:
                 base, samples = cam.trace_first()
         else:
             base, samples = cam.trace()
-        t["camera_trace"] = _ms(self._sync() - t0)
-        return dict(cam=cam, base=base, samples=samples), t
+        stages.lap("camera_trace")
+        return dict(cam=cam, base=base, samples=samples, stages=stages), {}         # (shade() tells the times of both)
 
-    def _delta_chains(self, t):
+    def _delta_chains(self, stages=None):
         """First-hit readout: the source's light through the scene's delta events at the current configuration
         (coflo.transport.delta_chains), read by the camera and left out of the state (coflo_total, chains=). Traced
-        once after every edit, of an object or of a light. None in a scene without such events."""
+        once after every edit, of an object or of a light: for a frame here (``stages``), else by the build, which can do it while the
+        device works on other things. None in a scene without such events."""
         if self.readout != "first":
             return None
         from coflo.transport.compose import GLOBAL_CHAIN
         from coflo.transport.delta_chains import DeltaChains
         fx, car = self.scene.fx, self.scene.car
-        of = (fx, car, self._edits)
-        if self._chains_of is not None and all(a is b for a, b in zip(self._chains_of[:2], of[:2])) and self._chains_of[2] == self._edits:
-            return self.chains
-        t0 = self._sync()
-        if self._chains_of is None or self._chains_of[0] is not fx or self._chains_of[1] is not car:
+        of, kept = (fx, car, self._edits), self._chains_of
+        if kept is None or kept[0] is not fx or kept[1] is not car:
             learned = (self.comp or {}).get("generator") is not None
             chains = DeltaChains(fx, car, **(dict(events=GLOBAL_CHAIN) if learned else {}))
             self.chains = None if chains.empty else chains
-        if self.chains is not None:
-            self.chains.trace()
-            t["delta_chains"] = _ms(self._sync() - t0)
+        elif self.chains is not None and kept[2] != self._edits:
+            self.chains.revision = None                         # (an edit of a light does not show in the carrier's poses)
         self._chains_of = of
+        if self.chains is not None and stages is not None and self.chains.revision != car.pose_revision:
+            stages.start()
+            self.chains.trace()
+            stages.lap("delta_chains")
         return self.chains
 
     def _hit_material(self):
@@ -340,22 +337,19 @@ class CofloBackend:
 
     def _linked(self):
         """Whether the state build takes C from the link relation: the first-hit build as one state (coflo_total /
-        explicit_total, which take a coupling object) on a carrier of analytic surfaces and meshes (which block
-        through the scene's segment test)."""
+        explicit_total, which take a coupling object) on a carrier of analytic surfaces and meshes."""
         able = self.readout == "first" and all(s.kind in ("rect", "box", "sphere", "mesh") for s in self.scene.car.specs)
         if self.coupling == "links" and not able:
             raise ValueError("the link coupling needs the first-hit readout on a carrier of analytic surfaces and meshes")
         return able and self.coupling != "traced"
 
-    def _link_coupling(self, t, progress):
+    def _link_coupling(self, stages, progress):
         """The link coupling of the current carrier at its current poses (built once, then updated after edits)."""
         car, fx = self.scene.car, self.scene.fx
-        t0 = self._sync()
         if self.link is None or self.link.car is not car:
             from coflo.physical.interop import release_device_memory
             from coflo.physical.response_sampling import scene_lobes
-            from coflo.physical.tracing import surface_cover
-            from coflo.transport.exposure import Exposure
+            from coflo.transport.exposure import scene_exposure
             from coflo.transport.link_coupling import scene_coupling
             progress("link relation")
             self.link = None
@@ -367,15 +361,14 @@ class CofloBackend:
                 skip = car.patch_surface == self.scene.medium_parts()[0]
             elif comp.get("boundary_net") is not None:
                 skip = self.scene.glass_patches()
-            t1 = self._sync()
-            exposure = Exposure(car, surface_cover(fx), skip=skip) if EXPOSURE else None
-            t["exposure"] = _ms(self._sync() - t1)
-            self.link = scene_coupling(fx, car, source=False, lobes=scene_lobes(fx, car), exposure=exposure, **LINKS)
-            t["link_relation"] = _ms(self._sync() - t0)
+            with stages("exposure"):
+                exposure = scene_exposure(fx, car, skip=skip) if EXPOSURE else None
+            with stages("link_relation"):
+                self.link = scene_coupling(fx, car, source=False, lobes=scene_lobes(fx, car), exposure=exposure, **LINKS)
         elif self._link_revision != (car.pose_revision, self._edits):
             progress("link relation update")
-            self.link.update(getattr(fx, "emitters", ()))
-            t["link_update"] = _ms(self._sync() - t0)
+            with stages("link_update"):
+                self.link.update(getattr(fx, "emitters", ()))
         self._link_revision = (car.pose_revision, self._edits)
         return self.link
 
@@ -391,7 +384,10 @@ class CofloBackend:
         res = self.cam.resolution
         cam, base, samples = sample["cam"], sample["base"], sample["samples"]
         image = lambda x: x.reshape(res, res, 3).to(torch.float32).cpu().numpy()
-        t0 = self._sync()
+        from coflo.physical.stages import Stages
+        stages = Stages()
+        stages.take(sample["stages"])
+        stages.start()
         first = self.readout == "first"
         direct = image(base["EMIT"] + base["L1"] if first else base["EMIT"] + base["L1"] + base["L2"])
         state = None
@@ -414,7 +410,8 @@ class CofloBackend:
                 low = cam.read(samples, Q, medium_only=True) + cam.read(samples, Q, where="x1") + single
                 high = high + cam.read(samples, T, where="x1") - single
                 state = np.stack([image(low), image(high)])
-        return direct, state, dict(state_read=_ms(self._sync() - t0))
+        stages.lap("state_read")
+        return direct, state, _ms_of(stages)
 
     # ------------------------------------------------------------------------------------------ state
     def has_state(self):
@@ -440,17 +437,17 @@ class CofloBackend:
         if self.comp is None:
             raise RuntimeError("the backend was created without learned components")
         from coflo.physical.interop import make_room, release_device_memory
+        from coflo.physical.stages import Stages
         torch = self.torch
         dev = self.scene.car.device
-        t = {}
+        stages = Stages()
         if self.readout == "first":
-            t0 = self._sync()
-            self._surfaces(settings, progress)
-            t["surfaces"] = _ms(self._sync() - t0)
+            with stages("surfaces"):
+                self._surfaces(settings, progress)
         if self._linked():                  # before the memory plan below: the relation stays on the device
             with torch.no_grad():
-                self._link_coupling(t, progress)
-        self._delta_chains(t)
+                self._link_coupling(stages, progress)
+        self._delta_chains()
         field = self._field_bytes()
         # one accumulated state and up to two states inside coflo_response, plus the temporaries of a launch
         need = 3 * field + int(1.5e9) + 400 * int(settings.packets)
@@ -462,19 +459,17 @@ class CofloBackend:
             mode, evict = "device", True
         else:
             mode, evict = "host", self.T_dev is not None
-        t["memory_mode"] = mode + (" (old to host)" if evict else "")     # the previous state waits on the host
         averaging = round_index > 0 and self.T_dev is not None and (self.readout == "first") == (self.read is not None)
-        if evict:
-            t0 = self._sync()
+        if evict:                           # the previous state waits on the host
             progress("moving the resident state to the host")
-            self.T_host = self.T_dev.cpu()
-            self.T_dev = None
-            release_device_memory()
-            t["state_to_host"] = _ms(self._sync() - t0)
+            with stages("state_to_host"):
+                self.T_host = self.T_dev.cpu()
+                self.T_dev = None
+                release_device_memory()
         failure = None
         try:
             with torch.no_grad():
-                new, q_rows, s_rows, q_patches, read = self._compose(settings, seed, round_index, mode, abort, progress, t)
+                new, q_rows, s_rows, q_patches, read = self._compose(settings, seed, round_index, mode, abort, progress, stages)
         except Aborted as e:
             failure = Aborted(*e.args)
         except Exception as e:
@@ -486,7 +481,7 @@ class CofloBackend:
                 self.T_dev = self.T_host.to(dev)
                 self.T_host = None
             raise failure
-        t0 = self._sync()
+        stages.start()
         make_room(ROOM)
         if mode == "host":
             new = new.to(dev)
@@ -507,7 +502,7 @@ class CofloBackend:
             assemble_values(q_rows, car, (5, 5, 11, 11), patches=q_patches, **poles)
         if s_rows is not None:
             assemble_values(s_rows, car, (5, 5, 11, 11), patches=q_patches, **poles)
-        t["state_assemble"] = _ms(self._sync() - t0)
+        stages.lap("state_assemble")
         if averaging:                       # running mean over state rounds (independent seeds)
             k = float(round_index)
             old = self.T_host.to(dev) if evict else self.T_dev
@@ -520,11 +515,11 @@ class CofloBackend:
         self.T_dev, self.T_host, self.read = new, None, read
         self.q_rows, self.s_rows, self.q_patches = q_rows, s_rows, q_patches
         make_room(ROOM)
-        t["state_finalize"] = _ms(self._sync() - t0)
+        stages.lap("state_finalize")
         self.last_mode = mode
-        return t
+        return dict(memory_mode=mode + (" (old to host)" if evict else ""), **_ms_of(stages))
 
-    def _compose(self, settings, seed, round_index, mode, abort, progress, t):
+    def _compose(self, settings, seed, round_index, mode, abort, progress, stages):
         """The Phase D configuration rebuild and the composition for the current scene. Returns (T, q rows and
         Single-flight rows on the medium boundary or None, medium patches or None, the MaterialReadout of T or None);
         T is on the device (mode 'device') or on the host."""
@@ -543,30 +538,25 @@ class CofloBackend:
                 raise Aborted(stage)
 
         first = self.readout == "first"
-        t0 = self._sync()
+        stages.start()
         if first:
             kept = self._surfaces(settings)
         else:
             gs = sc.group_scale()
             spatial = SpatialWeights(car, 7, 5, gs, per_node=settings.spatial_per_node, seed=seed + 2)
-        t1 = self._sync()
-        t["spatial_weights"] = _ms(t1 - t0)
+        stages.lap("spatial_weights")
         medium = q_patches = None
         if comp["kernel"] is not None:
             medium = kept["medium"] if first else self._medium()
             q_patches = medium.patches
-            t2 = self._sync()
-            t["medium_operator"] = _ms(t2 - t1)
-            t1 = t2
+            stages.lap("medium_operator")
         geo, gen = None, comp["generator"]
         if comp.get("boundary_net") is not None:
             # glass: its light on the boundary's lattices for the one state of the first-hit readout, as rays else
             medium = kept["medium"] if first else sc.dielectric(comp["boundary_net"])
             if gen is not None:
                 gen = ZeroOnPatches(gen, sc.glass_patches())
-            t2 = self._sync()
-            t["dielectric_operator"] = _ms(t2 - t1)
-            t1 = t2
+            stages.lap("dielectric_operator")
         check("configuration")
         if gen is not None:
             features = kept["features"] if first else GT.patch_response_features(car, gs, ops, comp["features"])
@@ -575,34 +565,33 @@ class CofloBackend:
                 geo = self.link.patch_geometry(features, frame)
             else:
                 geo = PatchGeometry(car, *form_factors(fx, car, settings.relation_rays, seed + 1), features, frame)
-            t["patch_geometry"] = _ms(self._sync() - t1)
+            stages.lap("patch_geometry")
             check("relations")
         # no generator: T = b_2 .. b_orders, physically. The second-hit camera reads b_k as path order n = k + 1, the
         # first-hit camera as n = k, so the first-hit state holds one order more for the same orders in the image.
         orders = comp.get("explicit_orders") or 0
         if first:
-            return self._compose_total(settings, seed, round_index, mode, check, t, kept, gen, geo, medium, q_patches,
+            return self._compose_total(settings, seed, round_index, mode, check, stages, kept, gen, geo, medium, q_patches,
                                        orders + 1 if orders > 2 else orders)
         last = "explicit" if gen is not None else f"order {orders + 1}" if orders > 2 else "single"
-        acc = {"T": None, "q": None, "s": None, "ms": 0.0}
+        acc = {"T": None, "q": None, "s": None}
         rows = lambda field: field.values.view(car.NP, -1, 3)[q_patches].reshape(-1, 3).clone()
 
         def emit(name, field):
-            t_e = self._sync()
-            if name == "q":
-                if q_patches is not None:
-                    acc["q"] = rows(field)
-            elif name in ("single", "learned", "explicit") or name.startswith("order"):
-                v = field.values
-                if name == "single" and orders > 2:
-                    acc["start"] = v.clone()
-                if name == "single" and q_patches is not None:
-                    acc["s"] = rows(field)          # n = 2 at a first hit on the boundary; the rest of T is n >= 3
-                if mode == "device":
-                    acc["T"] = v.clone() if acc["T"] is None else acc["T"].add_(v)
-                else:
-                    acc["T"] = v.to("cpu", copy=True) if acc["T"] is None else acc["T"].add_(v.cpu())
-            acc["ms"] += (self._sync() - t_e) * 1000
+            with stages("state_accumulate"):
+                if name == "q":
+                    if q_patches is not None:
+                        acc["q"] = rows(field)
+                elif name in ("single", "learned", "explicit") or name.startswith("order"):
+                    v = field.values
+                    if name == "single" and orders > 2:
+                        acc["start"] = v.clone()
+                    if name == "single" and q_patches is not None:
+                        acc["s"] = rows(field)      # n = 2 at a first hit on the boundary; the rest of T is n >= 3
+                    if mode == "device":
+                        acc["T"] = v.clone() if acc["T"] is None else acc["T"].add_(v)
+                    else:
+                        acc["T"] = v.to("cpu", copy=True) if acc["T"] is None else acc["T"].add_(v.cpu())
             if name != last:                 # the last state completes the build: no abort after it
                 check(f"state {name}")
             else:
@@ -612,23 +601,21 @@ class CofloBackend:
         timing = coflo_response(fx, car, ops, spatial, emit, launches=settings.launches, packets=settings.packets,
                                 seed=seed + 50, generator=gen, geometry=geo, medium=medium)
         for k, v in timing.items():
-            t[f"state_{k}"] = _ms(v)
+            stages.told(f"state_{k}", v)
         if orders > 2:
             from coflo.transport.compose import explicit_orders
             from coflo.transport.field import FunctionalField
-            t0 = self._sync()
-            start = FunctionalField(car, 5, 11, values=acc.pop("start"))
-            run = explicit_orders(fx, car, ops, spatial, start, 2, orders, launches=settings.launches,
-                                  packets=settings.packets, seed=seed + 100, medium=medium)
-            del start
-            for k, field_k in run:                      # b_k is read by the camera as path order n = k + 1
-                emit(f"order {k + 1}", field_k)
-                del field_k
-            t["state_orders"] = _ms(self._sync() - t0)
-        t["state_accumulate"] = round(acc["ms"], 2)
+            with stages("state_orders"):
+                start = FunctionalField(car, 5, 11, values=acc.pop("start"))
+                run = explicit_orders(fx, car, ops, spatial, start, 2, orders, launches=settings.launches,
+                                      packets=settings.packets, seed=seed + 100, medium=medium)
+                del start
+                for k, field_k in run:                  # b_k is read by the camera as path order n = k + 1
+                    emit(f"order {k + 1}", field_k)
+                    del field_k
         return acc["T"], acc["q"], acc["s"], q_patches, None
 
-    def _compose_total(self, settings, seed, round_index, mode, check, t, kept, gen, geo, medium, q_patches, orders):
+    def _compose_total(self, settings, seed, round_index, mode, check, stages, kept, gen, geo, medium, q_patches, orders):
         """The state of the first-hit readout as one read state (coflo_total; explicit_total without a generator), on
         split states. kept: _surfaces(). The source state takes the round's number in place of the seed: a new build for
         an edited scene asks the same points of the emitters, a further round of the running mean others."""
@@ -643,14 +630,13 @@ class CofloBackend:
 
         common = dict(launches=settings.launches, packets=settings.packets, seed=seed + 50, medium=medium, emit_q=emit_q,
                       read=read, step=lambda name: check(f"state {name}"), continued=self._through(),
-                      coupling=self.link if self._linked() else None, chains=self._delta_chains(t), states=states,
+                      coupling=self.link if self._linked() else None, chains=self._delta_chains(), states=states,
                       source=lambda adapter, incident, unread: points.add(adapter, incident, round_index, unread))
         if gen is None and orders > 2:
             R, timing = explicit_total(fx, car, None, None, orders=orders, **common)
         else:
             R, timing = coflo_total(fx, car, None, None, generator=gen, geometry=geo, **common)
-        for k, v in timing.items():
-            t[f"state_{k}"] = _ms(v)
+        stages.take(timing, "state_")
         return (R.values if mode == "device" else R.values.cpu()), boundary.get("q"), None, q_patches, read
 
     def _frame_of(self, car):
@@ -673,8 +659,8 @@ class CofloBackend:
                     edit_fallback=self.scene.fallback)
 
 
-def _ms(seconds):
-    return round(seconds * 1000, 2)
+def _ms_of(stages):
+    return {name: round(1000 * seconds, 2) for name, seconds in stages.items()}
 
 
 def selfcheck(scene="near", resolution=128, spp=8, partition="atlas"):
