@@ -205,9 +205,14 @@ class LinkCoupling:
         """The inputs of a Global generator (coflo.transport.generator.PatchGeometry) at the current poses. What belongs
         to the surfaces is kept: the response features [NP, 16] and the patches' centres and frames, which the relation
         holds in the surfaces' rest frames and the poses carry to the world. The poses' own part, the form factors,
-        comes from the entries of C. frame: (centre, half extent) of the positions, as the generator was trained."""
+        comes from the entries of C. frame: (centre, half extent) of the positions, as the generator was trained.
+        While the relation has not changed since the last call, this is the same object."""
         from .generator import PatchGeometry, bin_directions
         car, NB = self.car, self.car.NB
+        state = (getattr(self.rel, "version", None), car.pose_revision, id(response), str(frame))
+        kept = self._tables.get("geometry")
+        if state[0] is not None and kept is not None and kept[0] == state and kept[1] is response:
+            return kept[2]
         point, n, t, b = (v[:car.NP] for v in self.rel.patch_frames())
         if "directions" not in self._tables:                                     # the bins' middles in the local frame
             middle = torch.full((NB,), .5, dtype=point.dtype, device=car.device)
@@ -217,7 +222,9 @@ class LinkCoupling:
         x = torch.cat(((point - upload(centre, point.dtype)) / float(scale), n, t,
                        (torch.log(car.patch_area.to(point.dtype)) + 3)[:, None], response.to(point.dtype), open_share.to(point.dtype)[:, None]), 1)
         world = t[:, None] * local[None, :, :1] + b[:, None] * local[None, :, 1:2] + n[:, None] * local[None, :, 2:]
-        return PatchGeometry.from_dict(dict(x=x.float(), bin_world=world.float(), bin_local=local.float(), F=F), device=car.device)
+        geometry = PatchGeometry.from_dict(dict(x=x.float(), bin_world=world.float(), bin_local=local.float(), F=F), device=car.device)
+        self._tables["geometry"] = state, response, geometry
+        return geometry
 
     def _exposed(self):
         """The exposure, when any patch of the carrier has a covered part (brought up to the carrier's poses)."""

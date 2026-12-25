@@ -18,7 +18,8 @@ T = single + explicit + learned:
             s -> q = S s -> E1 = C q -> E = generator(geometry, s) -> G = S (E1 + E) -> T = S (E1 + C G)
             on split states (coflo.transport.split_states): a patch with a diffuse response holds no direction. The
             responses, the read response and the generator's response features belong to the surfaces and not to their
-            poses: made once per scene and kept through every edit (_surfaces)
+            poses: made once per scene and kept through every edit (_surfaces). The generator's factors are kept as well;
+            after an edit those are made again whose inputs have changed (coflo.transport.kept_factors, `factors`)
             The last response is the read response of coflo.transport.material_readout: the camera reads T at the
             surface point itself, so the material group and scale of that point are applied at the read.
             C comes from the link relation of the carrier (`coupling`, _linked), else from traced packets. With a
@@ -50,6 +51,9 @@ EXPOSURE = True
 # The camera keeps the material (group, scale) of its read points in the records, so the read state does not look
 # every point up again (TransportCamera ``material``).
 HIT_MATERIAL = True
+# How far the token of a patch may move, relative to the one its generator factors were made from, before they are made
+# again (coflo.transport.kept_factors.KeptFactors, tolerance).
+FACTOR_TOLERANCE = .1
 # The device memory that torch leaves to Dr.Jit (source packets, chains, the camera's frames). With less left, both
 # allocators give the memory they hold unused back to the driver.
 ROOM = 3 << 30
@@ -96,16 +100,22 @@ class ZeroOnPatches:
 
 class CofloBackend:
     def __init__(self, scene="near", resolution=256, checkpoints=None, edit_mode="inplace", state_memory="auto",
-                 generator=True, components=True, partition="atlas", readout=None, coupling=None):
+                 generator=True, components=True, partition="atlas", readout=None, coupling=None, factors="kept"):
         """coupling: how the state build applies C. "links": from the link relation of the carrier (closed form, no
         sampling noise; kept between builds and brought up to date after edits); "traced": packets traced off the
-        outgoing state. Default: links where the build can use them (see _linked), else traced."""
+        outgoing state. Default: links where the build can use them (see _linked), else traced.
+        factors: "kept": the generator's factors are kept between the builds, and after an edit those are made again whose
+        inputs have changed by more than FACTOR_TOLERANCE (first-hit readout with the link coupling); "new": all factors
+        are made at every build."""
         if state_memory not in ("auto", "device", "host"):
             raise ValueError(state_memory)
         if readout not in (None, "first", "second"):
             raise ValueError(readout)
         if coupling not in (None, "links", "traced"):
             raise ValueError(coupling)
+        if factors not in ("kept", "new"):
+            raise ValueError(factors)
+        self.factors = factors
         self.coupling, self.link, self._link_revision = coupling, None, None
         self.chains, self._edits, self._chains_of = None, 0, None
         self._kept = None                       # what belongs to the scene's surfaces and not to their poses (_surfaces)
@@ -125,7 +135,7 @@ class CofloBackend:
         self.q_rows = self.s_rows = self.q_patches = None       # q and Single-flight rows on the medium boundary
         self.last_mode = None
         self._describe = dict(self.scene.describe(), edit_mode=self.scene.edit_mode, readout=self.readout,
-                              coupling="links" if self._linked() else "traced",
+                              coupling="links" if self._linked() else "traced", factors=self.factors,
                               components=None if self.comp is None else self.comp["files"],
                               patches=int(self.scene.car.NP), patch_surfaces=self._patch_surfaces(),
                               state_bytes=int(self._field_bytes()))
@@ -186,6 +196,16 @@ class CofloBackend:
         if self._source is None or self._source.car is not self.scene.car:
             self._source = DirectSource(self.scene.car)
         return self._source
+
+    def _with_kept_factors(self, kept, generator):
+        """The generator of a first-hit build with its factors kept from build to build (``factors``), or the generator itself where
+        they are not kept. Its factors belong to the surfaces in ``kept`` (_surfaces()), which hold them."""
+        from coflo.transport.kept_factors import KeptFactors, keeps_factors
+        if generator is None or self.factors != "kept" or not self._linked() or not keeps_factors(generator):
+            return generator
+        if kept.get("factors") is None:
+            kept["factors"] = KeptFactors(generator, kept["states"], FACTOR_TOLERANCE)
+        return kept["factors"]
 
     def _medium(self, compiled=False):
         """The operator of the scene's medium for the current pose; compiled: with its scattered response made once,
@@ -622,6 +642,7 @@ class CofloBackend:
         from coflo.transport.compose import coflo_total, explicit_total
         fx, car = self.scene.fx, self.scene.car
         states, read, boundary, points = kept["states"], kept["read"], {}, self._source_points()
+        gen = self._with_kept_factors(kept, gen)
 
         def emit_q(q):
             if q_patches is not None:

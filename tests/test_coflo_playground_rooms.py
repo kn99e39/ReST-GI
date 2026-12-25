@@ -1,5 +1,6 @@
 """GPU tests of the Playground's rooms on the CoFLO backend: what is made once per scene does not depend on where the
-objects stand, and a state updated after an edit is the state built from nothing at the same poses. They need the rooms'
+objects stand, and a state updated after an edit is the state built from nothing at the same poses (up to what the generator's
+kept factors may be off by, where they are kept). They need the rooms'
 learned components (scenes.components) and are left out without them."""
 
 import copy
@@ -49,7 +50,8 @@ class TestUpdatedState(unittest.TestCase):
     EDITS = dict(near=dict(boxB=(-.1, .0, .3, 20.), sphere=(.1, .05, 0.), light0=(-.1, 0., .1)),
                  cushion=dict(cushion=(.1, 0., 0., 25.), cube=(-.1, .1, 0., 30.)))
 
-    def run_room(self, name, tolerance):
+    def run_room(self, name, tolerance, factors="new"):
+        """The state after an edit against the one built from nothing. factors: what the updated build does with the generator's factors."""
         from coflo_playground.backend_coflo import CofloBackend
         from coflo_playground.engine import PRESETS, Settings
         settings = Settings(resolution=32, **PRESETS["draft"])
@@ -57,7 +59,7 @@ class TestUpdatedState(unittest.TestCase):
         states = []
         for carried in (True, False):
             try:
-                b = CofloBackend(name, 32, readout="first")
+                b = CofloBackend(name, 32, readout="first", factors=factors if carried else "new")
             except (FileNotFoundError, OSError) as e:
                 self.skipTest(f"learned components of the room are missing: {e}")
             if carried:
@@ -66,6 +68,9 @@ class TestUpdatedState(unittest.TestCase):
             self.assertTrue(b.validate(config)[0], b.validate(config)[1])
             b.apply_scene(config)
             build(b)
+            if carried and factors == "kept":
+                report = b._kept["factors"].report()
+                self.assertTrue(0 < report["renewed"] < report["patches"], report)
             states.append(b.T_dev.cpu())
             b.drop_state()
             del b
@@ -78,6 +83,9 @@ class TestUpdatedState(unittest.TestCase):
 
     def test_a_room_with_meshes(self):
         self.run_room("cushion", 1e-4)
+
+    def test_kept_factors_of_the_generator(self):
+        self.run_room("near", 5e-3, "kept")
 
 
 if __name__ == "__main__":

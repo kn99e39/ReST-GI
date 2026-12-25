@@ -516,9 +516,12 @@ class SplitResponse:
         sum of node modes, E = sum_r coef(p, b, r) B_r, so its marginal on a flat patch is the sum of the coefficients
         over the bins times the marginals of the modes, and its direction nodes are only written on the full patches.
         source: a split source state with moments. A model may name patches on which E is taken as zero
-        (``zero_patches``, a bool [NP] mask: boundaries its training left unconstrained)."""
+        (``zero_patches``, a bool [NP] mask: boundaries its training left unconstrained). A model that keeps its factors between
+        the builds (coflo.transport.kept_factors.KeptFactors) gives the state itself."""
         if source.moments is None:
             raise ValueError("the generator reads the bin moments of the source state: incident(moments=True)")
+        if hasattr(model, "incident"):
+            return model.incident(geometry, source)
         car, split = self.carrier, self.split
         E = SplitField.unset(split, INCIDENT)
         coefficients = _coefficients(model, geometry, source.moments.view(car.NP, car.NB, 5, 3))
