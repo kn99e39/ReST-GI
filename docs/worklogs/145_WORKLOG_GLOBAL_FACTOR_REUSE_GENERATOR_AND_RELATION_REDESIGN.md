@@ -2421,3 +2421,58 @@ medium_through 3, material_readout 7, layout 19.
 **5. Limits.** The general face search of a box is no longer exercised by a test (every box of the carrier is the
 unit cube). What is left of a frame is the camera pass in four of the five scenes, most of it the recording of
 the fixture response code (section 26), and in the cushion room the address of the mesh records.
+
+## 28. The excursion through a dielectric object: fewer rounds, fewer lanes (development)
+
+2026-12-25. Local RTX 5080, canonical code, Playground `glass` at the draft budget, 256 x 256. Same owner order as
+section 23.
+
+**1. What it was.** After section 27 the camera pass of `glass` was 55 ms of a frame of 62 ms. The profile of ten
+passes (`camera_pass_depths/prof_glass.log`): 0.552 of 0.720 s under the profiler inside
+`coflo.physical.tracing.dielectric_walk`, with 34 ray queries and 78 kernel evaluations a pass. The walk ran its 32
+rounds (`max_internal`) as 32 kernels over every lane of the pass, while 3.48 % of the lanes are on their way after
+the first depth (`depths_glass.log`) and a walk has nothing left inside after 11 rounds.
+
+**2. What changed** (`coflo/physical/tracing.py`).
+- The walk stops at the round after which no lane is inside (`EARLY_EXIT`). The random stream is advanced by what
+  the rounds left out would have drawn (3 numbers a round, 5 with the light connections of a rough object), so the
+  caller draws the same numbers after the walk as before.
+- When fewer than half of the lanes given are active (`COMPACT_BELOW = .5`), the walk takes the active lanes alone,
+  each with its own random stream (gathered state and increment, so the same numbers), and puts the exits back; a
+  call without an active lane returns at once.
+- The state of the random stream is evaluated with each round, so the kernels after the walk do not depend on the
+  number of rounds (without this every round count compiled kernels of its own: 103 to 122 ms a pass until all
+  counts had been met).
+- The function keeps its signature and what it returns; its body is now `_dielectric_rounds`. Callers: the
+  first-hit pass and `_excursion_light` of `TransportCamera`, `scatter` of the light tracer, and the Playground's
+  `glass_camera.py` (the peer's; untouched).
+
+**3. Results** (`dielectric_walk_rounds/`).
+
+| `glass` | all rounds, all lanes | early exit | early exit, active lanes |
+|---|---|---|---|
+| first-hit camera pass (`check_glass_first.log`, two rounds in turn) | 55.1 / 55.3 ms | 37.5 / 37.5 ms | 31.9 / 31.9 ms |
+| second-hit camera pass, `GlassCamera` (`check_glass_second.log`) | 158.4 / 156.4 ms | 127.4 / 128.8 ms | 118.0 / 115.7 ms |
+| frame, first hit (`builds_glass_first_{0,1}.log`, a process each) | 60.8 ms (54.3 + 6.5) | | 37.6 ms (31.1 + 6.5) |
+| frame, second hit (`builds_glass_second_{0,1}.log`) | 178.4 ms (158.3 + 20.1) | | 137.2 ms (116.9 + 20.4) |
+| later builds, first hit | 2.03 s | | 2.02-2.03 s |
+
+- Same pass at the same seed, all rounds over all lanes against the new walk. First hit: sums of EMIT, the medium
+  count and the open count equal, L1 within 1.9e-09, the same 994,839 records and pixels, weights equal, points
+  within 1.2e-07 (the kernels over the gathered lanes round differently in the last bit). Second hit: all sums,
+  the 860,147 records, points and weights equal.
+- The builds do not change: the Playground's dielectric is a domain operator, which does not use this walk.
+- A walk now costs 11 rounds of about 2 ms; what a round costs is its recording.
+
+**4. Tests.** New `tests/test_coflo_dielectric_walk.py` (3): a smooth sphere and a rough cube among 60,000 rays;
+early exit, active lanes, and both, against all rounds over all lanes: same exits (points, directions, weights
+within 1e-05; flags and triangles equal), the same next number of the caller's stream; the same with the light
+connections; a call without a lane on glass. The first version of the change failed it: a direction given once
+for all lanes was gathered by lane; the walk now broadcasts such inputs. Passed with the final code:
+dielectric_walk 3, dielectric_roulette 5, optical_room 2, first_hit 10, playground 17, transport_b2 5,
+mesh_domain 12, scene_state 6. Passed before the broadcast fix and not run again after it: transport_b2c 2,
+b2c_atoms 12, b2e 7, materials_b2d 3, layout 19, layout_domains 6, package 6, records 8.
+
+**5. Frames of the five scenes now** (16 samples a pixel, camera pass + state read): `area` 13.4 + 6.4 = 19.8 ms,
+`cushion` 6.0 + 31.6 = 37.6 ms, `near` 38.2 + 8.5 = 46.8 ms, `sss` 26.3 + 11.4 = 37.8 ms (all four from section
+27), `glass` 31.1 + 6.5 = 37.6 ms.

@@ -337,6 +337,10 @@ def absorption(adapter, index):
     return out
 
 
+EARLY_EXIT = True                       # dielectric_walk stops at the round after which no lane is inside
+COMPACT_BELOW = .5                      # ... and walks the active lanes alone when they are less than this share
+
+
 def dielectric_walk(adapter, si, d, gen, active, mode=None, index=None, ledger=None):
     """Physical excursion through a closed dielectric object with its own BSDF: sample at the entry hit; a reflected
     sample leaves at once, a transmitted one is traced inside, sampled at every interior hit, until a sample leaves
@@ -345,6 +349,42 @@ def dielectric_walk(adapter, si, d, gen, active, mode=None, index=None, ledger=N
     ``prim``, the triangle index of each exit; ledger["light"] = True asks for ``direct``, the radiance of the exits
     that reach an emitter, by one connection from every interaction with the boundary (rough objects only: the caller
     then leaves the exits that meet an emitter by chance out)."""
+    connect = bool(ledger) and ledger.get("light", False)
+    many = getattr(adapter, "dielectrics", None)
+    rounds = (many[0] if many else adapter.dielectric).get("max_internal", 32)
+    width = dr.width(si.t)
+    keep = None
+    if COMPACT_BELOW and width > 1 and dr.width(gen.state) == width:
+        if dr.width(d) != width:                        # one direction for all lanes
+            d = mi.Vector3f(d) + dr.zeros(mi.Vector3f, width)
+        if index is not None and dr.width(index) != width:
+            index = mi.UInt32(index) + dr.zeros(mi.UInt32, width)
+        dr.schedule(si, d, gen.state, gen.inc, *(() if index is None else (index,)))   # read below, with the mask
+        keep = compact(mi.Bool(active) & dr.full(mi.Bool, True, width))
+    if keep is not None and dr.width(keep) < COMPACT_BELOW * width:
+        # The rounds below are kernels over every lane given, whatever share of them is inside an object. Walk the
+        # active lanes alone (each with its own random stream, so with the same numbers) and put the exits back;
+        # the caller's stream ends where all rounds would have left it.
+        out_p, out_w = mi.Point3f(si.p), mi.Vector3f(d)
+        out_b, done = dr.zeros(mi.Color3f, width), dr.zeros(mi.Bool, width)
+        prim, direct = mi.UInt32(si.prim_index), dr.zeros(mi.Color3f, width)
+        if dr.width(keep):
+            part = mi.PCG32(size=dr.width(keep))
+            part.state, part.inc = dr.gather(mi.UInt64, gen.state, keep), dr.gather(mi.UInt64, gen.inc, keep)
+            inner = dict(light=True) if connect else {}
+            p, w, b, ok = _dielectric_rounds(adapter, dr.gather(mi.SurfaceInteraction3f, si, keep), dr.gather(mi.Vector3f, d, keep),
+                                             part, dr.full(mi.Bool, True, dr.width(keep)), mode,
+                                             None if index is None else dr.gather(mi.UInt32, index, keep), inner, rounds)
+            for whole, piece in ((out_p, p), (out_w, w), (out_b, b), (done, ok), (prim, inner["prim"])) + (((direct, inner["direct"]),) if connect else ()):
+                dr.scatter(whole, piece, keep)
+        gen += dr.opaque(mi.Int64, (5 if connect else 3) * rounds)
+        if ledger is not None:
+            ledger["prim"], ledger["direct"] = prim, direct
+        return out_p, out_w, out_b, done
+    return _dielectric_rounds(adapter, si, d, gen, active, mode, index, ledger, rounds)
+
+
+def _dielectric_rounds(adapter, si, d, gen, active, mode, index, ledger, rounds):
     connect, direct = bool(ledger) and ledger.get("light", False), mi.Color3f(0.)
     ctx = mi.BSDFContext(mode if mode is not None else mi.TransportMode.Importance)
     cur, w = mi.SurfaceInteraction3f(si), mi.Vector3f(d)
@@ -353,7 +393,7 @@ def dielectric_walk(adapter, si, d, gen, active, mode=None, index=None, ledger=N
     out_prim = mi.UInt32(si.prim_index)
     many = getattr(adapter, "dielectrics", None)
     sigma_a = None if index is None else absorption(adapter, index)
-    for _ in range((many[0] if many else adapter.dielectric).get("max_internal", 32)):
+    for step in range(rounds):
         bsdf = cur.bsdf()
         cur.wi = cur.to_local(-w)
         bs, weight = bsdf.sample(ctx, cur, gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32()), alive)
@@ -382,7 +422,13 @@ def dielectric_walk(adapter, si, d, gen, active, mode=None, index=None, ledger=N
             beta = dr.select(alive, beta * dr.exp(-sigma_a * nxt.t), beta)
         cur = nxt                                   # lanes that are not alive are masked from here on
         w = dr.select(alive, wn, w)
-        dr.eval(cur, w, beta, alive, out_p, out_w, out_b, out_prim, done, direct)
+        dr.eval(cur, w, beta, alive, out_p, out_w, out_b, out_prim, done, direct, gen.state)
+        # every round is a kernel of its own, whatever is still inside: stop when nothing is, and leave the random
+        # stream where all rounds would have left it (its state is evaluated with the round, so that the kernels
+        # after the walk do not depend on the number of rounds)
+        if EARLY_EXIT and step + 1 < rounds and not dr.any(alive):
+            gen += dr.opaque(mi.Int64, (5 if connect else 3) * (rounds - step - 1))    # opaque: one kernel for any count
+            break
     if ledger is not None:
         ledger["prim"], ledger["direct"] = out_prim, direct
     return out_p, out_w, out_b, done
