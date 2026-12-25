@@ -162,7 +162,10 @@ class FirstHitRenderer:
             raise NotImplementedError("the first-hit renderer on a scene with a medium boundary")
         if batch is None:
             batch = max(1, min(spp, SAMPLES // pixel_count(adapter.resolution)))
-        camera = TransportCamera(adapter, self.carrier, spp, seed, batch=batch)
+        # the material at the camera's hits, where the group_scale function of the spatial weights offers it
+        scale = getattr(self.spatial, "group_scale", None)
+        material = getattr(getattr(scale, "__self__", scale), "at_hit", None) if self.read is not None else None
+        camera = TransportCamera(adapter, self.carrier, spp, seed, batch=batch, material=material)
         t0 = _sync()
         base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
         t1 = _sync()

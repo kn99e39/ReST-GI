@@ -354,6 +354,23 @@ class MaterialGroups:
             scale[rows] = value.clamp_min(1e-4)
         return group, scale
 
+    def at_hit(self, si, index, active):
+        """group_scale at a surface interaction of the adapter's scene (a camera's hit on carrier surface ``index``):
+        (group mi.Int32, scale mi.Color3f), without the lookup of the point from its address."""
+        mi, dr = self.adapter.mi, self.adapter.dr
+        if getattr(self, "_hit_tables", None) is None:
+            table = lambda t: mi.UInt32([int(v) for v in t.tolist()] + [0])                 # one more: indices past the specs
+            self._hit_tables = (table(self.of_spec), table(self.textured[self.of_spec]))
+        groups, textured = self._hit_tables
+        i = dr.minimum(index, len(self.of_spec))
+        group = mi.Int32(dr.gather(mi.UInt32, groups, i, active))
+        scale = mi.Color3f(1.)
+        if bool(self.textured.any()):
+            own = active & dr.neq(dr.gather(mi.UInt32, textured, i, active), 0)
+            value = dr.maximum(mi.Color3f(si.bsdf().eval_diffuse_reflectance(si, own)), 1e-4)
+            scale = dr.select(own, value, scale)
+        return group, scale
+
     def coverage(self):
         """[(group, patches)]: the patches of every group."""
         import torch

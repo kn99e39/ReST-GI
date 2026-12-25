@@ -175,6 +175,8 @@ class MaterialField:
     first rows of ``values`` when dense; domain operators write there), the rest of ``values`` the further rows of
     multi-group faces. radiance() is the read of the module text."""
 
+    reads_material = True               # radiance() takes the (group, scale) of its points from a reader that has them
+
     def __init__(self, readout, values=None, base=None):
         self.readout, self.carrier = readout, readout.carrier
         car = self.carrier
@@ -207,8 +209,10 @@ class MaterialField:
     def nbytes(self):
         return self.base.nbytes() if self._values is None else self._values.numel() * self._values.element_size()
 
-    def radiance(self, patch, bins, q):
-        group, scale = self.readout.group_scale(patch, q)
+    def radiance(self, patch, bins, q, material=None):
+        """material: (group [n], scale [n, 3]) of the points, from a reader that knows them at its hits (the camera);
+        otherwise they are asked from the group_scale function at the addresses."""
+        group, scale = self.readout.group_scale(patch, q) if material is None else material
         out = self.base.radiance(patch, bins, q)
         if self.readout.extra:
             row = self.readout.extra_row(patch, group)

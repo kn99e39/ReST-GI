@@ -2104,3 +2104,99 @@ hold at most four entries a piece. The module's 29 tests pass, and `mesh_carrier
   section is still summed piece by piece inside the strip.
 - `_below` and `_sweep` (area below a; `uniform_u`, node masses, the area chart of the grid partition) still visit
   every piece of a patch.
+
+## 24. A column index that already existed; frame times of the five scenes; the material of the camera's hits (development)
+
+2026-12-25. Local RTX 5080, canonical code, Playground scenes at the draft budget, 256 x 256. Same owner order as
+section 23.
+
+**1. Correction to section 23: the canonical code already had an index of the same kind.** After the notice of
+05e237f3 the peer session (WL140 / WL144) pointed out `coflo/geometry/mesh_columns.py` (`accelerate(carrier)`, from
+WL144, in this branch since the merge 802d4f38): it cuts the sweep range of every patch into 256 columns and
+replaces `_coords` and `_place` of an atlas chart (`ColumnAtlas`) and `_evaluate` and `points` of the grid
+partition's area chart (`ColumnChart`). It is opt-in: only `experiments/coflo144/lego_run.py` and
+`tests/test_coflo_mesh_domain.py` call it; `SurfaceCarrier` and the Playground did not. I had not looked for it
+before writing the strips, so section 23 repeats its idea for the atlas chart. Measured side by side on the cushion
+room in one process (`mesh_address_strips/columns_vs_strips.log`):
+
+| cushion room | all pieces | strips (section 23) | columns (`accelerate`) |
+|---|---|---|---|
+| `carrier.address`, 1,048,569 records | 312.9 ms | 43.8 ms | 45.2 ms |
+| `chart.points`, 400,000 points on the cushion | 1,624.7 ms | 106.0 ms | 91.0 ms |
+| entries of the lists, both charts | | 229,435 over 4,456 strips | 710,655 over 23,808 columns |
+| pieces a list on the cushion, mean / most | 1,117 / 2,444 | 52.0 / 172 | 39.5 / 170 |
+
+Same patch and bin for every record, coordinates within 4.4e-16, points within 8.3e-17. The two do the same thing at
+the same speed. What 05e237f3 changed in effect is that the default path has such an index without a call, with a
+table a third the size, and that `density` uses it. The sentence of section 23 that the grid partition's
+`_evaluate` / `points` visit every piece holds for the default path only; with `accelerate()` they use columns.
+With `accelerate()` the column classes replace `_coords` / `_place`, and the strips serve their fallback rows and
+`density`. Open: one index in place of two. Not done here: `mesh_columns.py` and its test belong to the peer's
+uncommitted work (`tests/test_coflo_mesh_domain.py`).
+
+**2. Frame times and build stages before this section** (`frame_and_build_times/frames.py`, `base_*.log`; a frame
+is one camera pass of 16 samples a pixel and its state read, median of six frames after the kernels are compiled;
+builds: the second and third of three).
+
+| scene | camera pass | state read | frame | later builds | largest build stages |
+|---|---|---|---|---|---|
+| `area` | 9 ms | 34 ms | 43 ms | 0.82 s | response 0.38 s, coupling 0.18 s |
+| `cushion` | 5 ms | 59 ms | 64 ms | 0.82 s | response 0.50 s, coupling 0.19 s |
+| `near` | 31 ms | 50 ms | 81 ms | 3.27 / 3.95 s | response 0.93 s, coupling 0.60 / 0.86 s, state to host 0.39 / 0.55 s, assemble 0.28 s |
+| `sss` | 20 ms | 59 ms | 79 ms | 5.86 / 6.23 s | response 3.81 / 3.95 s, coupling 0.55 / 0.58 s, state to host 0.35 s, assemble 0.26 / 0.33 s |
+| `glass` | 51 ms | 35 ms | 85 ms | 2.06 s | (traced coupling; response and coupling steps 0.12 to 0.42 s each) |
+
+The state read is the larger part of a frame in four of the five scenes.
+
+**3. The material of the read points from the camera's hits.** A read state (`MaterialField`, section 17) applies
+the material at the read point: its group picks the row, its scale (albedo texture) multiplies the read. It asked
+the `group_scale` function for both at the address of every record, and the functions of the fixture scenes
+(`experiments/coflo139/scenes_b.group_scale_fn`) and of mesh scenes (`MaterialGroups.group_scale`, textured groups)
+answer by mapping the address back to a point (`carrier.rays`) and casting a ray at it from 1 mm above the surface:
+one inverse chart map and one more ray for a point the camera has just hit (`read_material_at_hit/parts_before.log`:
+10 to 13 ms of the 35 to 58 ms of a read in `area`, `near`, `sss`, `glass`).
+- `TransportCamera(material=)` (also an attribute): a function (si, surface index, active) -> (group, scale) at a
+  surface interaction. The first-hit pass evaluates it at the read points inside its kernel and keeps the result
+  in the records (`samples["material"]`); `read()` hands it to a state that takes it (`reads_material`), and
+  `MaterialField.radiance(..., material=)` then skips the lookup. A camera without the function, and a state that
+  does not take the material, work as before. `_batch`, `_excursion_light` and `glass_camera.py` are untouched.
+- Functions: `MaterialGroups.at_hit` (mesh scenes; `FirstHitRenderer.image` uses it when its spatial weights were
+  built with a `MaterialGroups`), `coflo_playground.scenes.Scene.hit_material` (the fixture's `group_scale_fn` at an
+  interaction). The cushion room's `group_scale` is a table lookup by surface, so it keeps that
+  (`hit_material` returns None). Switch of the Playground: `backend_coflo.HIT_MATERIAL`.
+
+**4. Results** (`read_material_at_hit/check.log`, `sss_records.log`; `frame_and_build_times/hit_material_*.log`).
+- `area`, `near`, `glass`: the same group for every record, scales within 2.0e-08; state image within 4.8e-07.
+- `sss`: 319 of 1,247,163 records differ, all on the floor within 2.83 cm of the point where the sphere rests, in 34
+  pixels. That is where the sphere is less than 1 mm above the floor: the lookup's ray started inside the sphere and
+  returned the sphere's group for a floor point. The camera's hit gives the floor's group. State image: rms
+  difference 0.013 % of the mean, largest difference 0.017 at those pixels.
+- Frames, old and new in turn in one process (`check.log`), and as a run of its own (`hit_material_*.log`):
+
+| scene | camera pass | state read | frame, before -> after |
+|---|---|---|---|
+| `area` | 9 -> 10 ms | 34 -> 24 ms | 43 -> 34 ms |
+| `near` | 31 -> 34 ms | 50 -> 36 ms | 81 -> 70 ms |
+| `sss` | 20 -> 23 ms (26 in the separate run) | 59 -> 42 ms (44) | 79 -> 64 ms (70) |
+| `glass` | 51 -> 52 ms | 35 -> 25 ms | 85 -> 77 ms |
+| `cushion` | 5 ms | 59 -> 61 ms | 64 -> 66 ms (no change of path; run-to-run) |
+
+**5. Tests.** `tests/test_coflo_first_hit.py`, one new (`test_the_camera_keeps_the_material_of_its_read_points`): on
+a room with a textured floor the camera's records hold the group and the texture value of every read point, equal to
+`MaterialGroups.group_scale` at the records' addresses (groups equal; scales within 1e-4 except at texel borders,
+under 0.2 % of the records); `read()` hands them to a state that takes them and to no other; a camera without the
+function keeps no material. The module's 10 tests pass, and `playground` (17), `first_hit_renderer` (3),
+`material_readout` (7), `scene_state` (6), `medium_through` (3), `compose_total` (2).
+
+**Revisions.** On top of 05e237f3; the commit that carries this section. Environment as in section 18.
+
+**Limits and open items.**
+- What is left of a read of about 1 M records: the address (14 to 22 ms; 44 ms in `cushion`) and the evaluation of
+  the state (10 to 15 ms: 16 nodes of three channels a record in float64).
+- `trace_first(reads=)` would read the state at fewer samples a pixel than the camera's own part takes (the read is
+  then cheaper in proportion, the edges of the state part in a frame noisier); not used, it changes what a frame
+  shows at equal samples.
+- `Scene.hit_material` repeats the fixture's rule (`scenes_b.group_scale_fn`, not edited); the check of item 4 is
+  what ties the two.
+- `sss` build: three medium applications of about 1.2 s, two of them with 16 exits an atom (section 18); no cheaper
+  form found by reading the operator.

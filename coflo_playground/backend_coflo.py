@@ -42,6 +42,9 @@ OUTGOING_PER_BIN = 5 * 5 * 11 * 11      # hat nodes of an outgoing (5, 11) state
 LINKS = dict(eps=1., max_level=6, vis_level=1, r0=1, eps_r=4., max_r=1)
 # with the link coupling: leave the parts of patches that objects rest on out of the states (coflo.transport.exposure)
 EXPOSURE = True
+# The camera keeps the material (group, scale) of its read points in the records, so the read state does not look
+# every point up again (TransportCamera ``material``).
+HIT_MATERIAL = True
 
 
 class SubsetField:
@@ -213,8 +216,17 @@ class CofloBackend:
         cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16),
                                           **(dict(medium_through=True) if self._through() else {}),
                                           **(dict(sequence=sequence) if sequence is not None else {}))
+        if self.readout == "first" and HIT_MATERIAL:
+            cam.material = self._hit_material()
         base, samples = cam.trace_first() if self.readout == "first" else cam.trace()
         return dict(cam=cam, base=base, samples=samples), dict(camera_trace=_ms(self._sync() - t0))
+
+    def _hit_material(self):
+        """The scene's material function for the camera's hits (scenes.Scene.hit_material), made once per fixture."""
+        kept = getattr(self, "_material", None)
+        if kept is None or kept[0] is not self.scene.fx:
+            kept = self._material = (self.scene.fx, self.scene.hit_material())
+        return kept[1]
 
     def _linked(self):
         """Whether the state build takes C from the link relation: the first-hit build as one state (coflo_total /

@@ -110,7 +110,7 @@ class TransportCamera:
     """Buffers are [pixels, 3] in the adapter's pixel order (row-major: pixel = y * width + x)."""
 
     def __init__(self, adapter, carrier, spp, seed, batch=4, medium_excursion=False, connect=False,
-                 medium_through=False, sequence=None):
+                 medium_through=False, sequence=None, material=None):
         """connect: excursions through the walked medium and through rough dielectrics find the emitters by connections
         from every event inside them instead of by chance (same mean, far less noise at small emitters).
         medium_through: the first-hit pass continues the unscattered crossing of the medium itself (see the module
@@ -118,8 +118,14 @@ class TransportCamera:
         sequence: (key, first) for the stratified numbers of the first-hit pass (module text, "direct light"): this
         camera's samples are the points first, first + 1, ... of the sequences that ``key`` scrambles. A caller that
         adds up the images of several cameras gives all of them one key and the number of samples taken so far, so
-        that the samples of all of them together cover the emitter evenly. Default: (seed, 0)."""
+        that the samples of all of them together cover the emitter evenly. Default: (seed, 0).
+        material: (si, surface index, active) -> (group mi.Int32, scale mi.Color3f), the group_scale function of the
+        scene's spatial weights at a surface interaction (also settable as the attribute ``material``). The first-hit
+        pass then keeps the material of every read point in its records, and a read state (MaterialField) takes it
+        from there; without it the read state finds the material of each record again from the record's address,
+        which costs the inverse chart map and one more ray a record."""
         self.a, self.car, self.spp, self.seed, self.batch = adapter, carrier, spp, seed, batch
+        self.material = material
         self.sequence = (int(seed), 0) if sequence is None else (int(sequence[0]), int(sequence[1]))
         self.res = adapter.resolution
         self.pixels = pixel_count(adapter.resolution)
@@ -198,12 +204,13 @@ class TransportCamera:
             lit = active & sc.is_valid() & dr.neq(em, None)
         self._add(buffer, lit, weight * dr.select(lit, em.eval(sc, lit), 0.), pixel)
 
-    def _query(self, field, surface, point, w, weight, prim=None):
+    def _query(self, field, surface, point, w, weight, prim=None, material=None):
         out = torch.zeros(len(surface), 3, dtype=torch.float64, device="cuda")
         for s in range(0, len(surface), CHUNK):
             sl = slice(s, s + CHUNK)
             patch, bins, q, _ = self.car.address(surface[sl], point[sl], w[sl], None if prim is None else prim[sl])
-            out[sl] = field.radiance(patch, bins, q).to(torch.float64) * weight[sl]
+            known = {} if material is None else dict(material=(material[0][sl], material[1][sl]))
+            out[sl] = field.radiance(patch, bins, q, **known).to(torch.float64) * weight[sl]
         return out
 
     def trace(self):
@@ -246,8 +253,11 @@ class TransportCamera:
     @staticmethod
     def _samples(records, reads):
         cat = lambda i: torch.cat([r[i] for r in records]) if records else None
+        material = None                                         # (group, scale) of the read points (see __init__)
+        if records and records[0][7] is not None:
+            material = tuple(torch.cat([r[7][k] for r in records]) for k in range(2))
         samples = dict(surface=cat(0), point=cat(1), direction=cat(2), weight=cat(3), pixel=cat(4), on_medium=cat(5),
-                       prim=cat(6), count=reads)
+                       prim=cat(6), count=reads, material=material)
         samples["x1"] = dict(surface=None, point=None, direction=None, weight=None, pixel=None)
         return samples
 
@@ -356,8 +366,13 @@ class TransportCamera:
             toward = si.to_world(si.wi)
             # everything read below comes out of the one kernel that also holds the sums of _sum
             dr.schedule(go, on_medium)
+            mat = None
             if records is not None:
                 dr.schedule(index, si.p, toward, beta, si.prim_index)
+                if self.material is not None:
+                    group, scale = self.material(si, index, read)
+                    mat = (dr.select(read, mi.Int32(group), -1), dr.select(read, mi.Color3f(scale), 1.))
+                    dr.schedule(*mat)
             if records is None and self.medium is not None:
                 keep = compact(on_medium)
                 if dr.width(keep):
@@ -368,7 +383,9 @@ class TransportCamera:
                 prim = index_torch(dr.gather(mi.UInt32, si.prim_index, keep))
                 med = med.torch().bool()
                 pix = index_torch(px)
-                records.append((index_torch(idx), to_torch3(p), to_torch3(d), to_torch_rgb(ww), pix, med, prim))
+                material = None if mat is None else (index_torch(dr.gather(mi.Int32, mat[0], keep)),
+                                                     to_torch_rgb(dr.gather(mi.Color3f, mat[1], keep)))
+                records.append((index_torch(idx), to_torch3(p), to_torch3(d), to_torch_rgb(ww), pix, med, prim, material))
                 if med.any():
                     out["medium_first"].index_add_(0, pix[med], ones(int(med.sum())))
             # physical continuation at delta events and narrow lobes
@@ -419,9 +436,11 @@ class TransportCamera:
             return out
         sel = rec["on_medium"] if (medium_only and where == "x2") else slice(None)
         prim = rec.get("prim")
+        material = rec.get("material") if getattr(field, "reads_material", False) else None
         out.index_add_(0, rec["pixel"][sel], self._query(field, rec["surface"][sel], rec["point"][sel],
                                                          rec["direction"][sel], rec["weight"][sel],
-                                                         None if prim is None else prim[sel]))
+                                                         None if prim is None else prim[sel],
+                                                         None if material is None else (material[0][sel], material[1][sel])))
         return out / samples.get("count", self.spp)             # trace_first(reads=): fewer records than samples
 
     def render(self, fields=None, medium_q=None, readout="first", max_delta=8, min_lobe="bin", reads=None):

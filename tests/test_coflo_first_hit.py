@@ -10,7 +10,7 @@ import torch
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
 from coflo.geometry.surfaces import SurfaceCarrier
-from coflo.physical.mesh_scene import MeshSceneAdapter
+from coflo.physical.mesh_scene import MaterialGroups, MeshSceneAdapter
 from coflo.rendering.transport_camera import TransportCamera
 from coflo.transport.field import FunctionalField
 
@@ -73,6 +73,46 @@ class FirstHitReadout(unittest.TestCase):
         np.testing.assert_allclose(h, 1., rtol=1e-4)                            # the state's radiance, once
         reference = passes(scene, 2)                                            # emitters and direct light
         self.assertLess(abs((base["EMIT"] + base["L1"]).mean() / reference.mean() - 1), .02)
+
+    def test_the_camera_keeps_the_material_of_its_read_points(self):
+        # a textured floor: the scale of a read point is the texture there
+        rng = np.random.default_rng(5)
+        texture = dict(type="bitmap", bitmap=mi.Bitmap(rng.uniform(.2, .8, (8, 8, 3)).astype(np.float32)), filter_type="nearest", raw=True)
+        scene = room(dict(type="diffuse", reflectance=texture))
+        adapter = MeshSceneAdapter(scene, .5)
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        groups = MaterialGroups(adapter, car)
+        self.assertTrue(bool(groups.textured.any()))
+        cam = TransportCamera(adapter, car, 16, seed=7, material=groups.at_hit)
+        _, samples = cam.trace_first()
+        group, scale = samples["material"]
+        self.assertEqual(len(group), cam.pixels * cam.spp)
+        # the same values as the lookup from the addresses of the records (one more ray a record)
+        patch, _, q, _ = car.address(samples["surface"], samples["point"], samples["direction"], samples["prim"])
+        group_a, scale_a = groups.group_scale(patch, q)
+        self.assertTrue(bool((group == group_a).all()))
+        self.assertLess(float(((scale - scale_a).abs().max(1).values > 1e-4).double().mean()), 2e-3)    # texel borders
+        self.assertGreater(float(scale.std()), .05)
+
+        class State:                                    # a read state that returns what it was given
+            def __init__(self, takes):
+                self.reads_material, self.seen = takes, None
+
+            def radiance(self, patch, bins, q, material=None):
+                self.seen = material
+                return torch.ones(len(patch), 3, dtype=torch.float64, device=patch.device) * (1. if material is None else material[1])
+
+        taking, plain = State(True), State(False)
+        h = cam.read(samples, taking)
+        expected = torch.zeros(cam.pixels, 3, dtype=torch.float64, device="cuda").index_add_(0, samples["pixel"], scale) / cam.spp
+        torch.testing.assert_close(h, expected)
+        torch.testing.assert_close(cam.read(samples, plain), torch.ones_like(h))
+        self.assertIsNone(plain.seen)                   # a state that does not take the material is read as before
+        # without the function the records hold no material and the read state looks it up itself
+        _, bare = TransportCamera(adapter, car, 16, seed=7).trace_first()
+        self.assertIsNone(bare["material"])
+        cam.read(bare, taking)
+        self.assertIsNone(taking.seen)
 
     def test_fewer_reads_than_samples_keep_both_parts_of_the_image(self):
         for floor, scale in ((DIFFUSE, 1.), (MIRROR, REFLECTANCE)):

@@ -203,6 +203,39 @@ class Scene:
         """(patch, q) -> (operator group, RGB scale) of the current scene."""
         return self.scenes_b.group_scale_fn(self.fx, self.car)
 
+    def hit_material(self):
+        """group_scale() at a surface interaction of the camera: (si, surface index, active) -> (group mi.Int32,
+        scale mi.Color3f), the values scenes_b.group_scale_fn gives at the address of the hit (TransportCamera's
+        ``material``). None where group_scale() needs no lookup of the point."""
+        import drjit as dr
+        import mitsuba as mi
+        from coflo.physical.tracing import dielectric_spec_index, medium_spec_index
+        fx = self.fx
+        shapes = {sh.id(): sh for sh in fx.scene.shapes()}
+        diffuse = [type(shapes[s.shape_id].bsdf()).__name__ == "BSDF" and str(shapes[s.shape_id].bsdf()).startswith("SmoothDiffuse")
+                   for s in fx.specs]
+        flags = mi.UInt32([int(d) for d in diffuse] + [0])                  # one more: indices past the specs
+        domains = [d for d in (medium_spec_index(fx), dielectric_spec_index(fx)) if d is not None]
+        tour = hasattr(fx, "ctx") and hasattr(fx.ctx, "PMATU")
+
+        def at(si, index, active):
+            if tour:
+                pp, _ = fx.ctx.patch_bin(si, fx.ctx.shape_id(si), si.n)
+                group = mi.Int32(dr.gather(mi.UInt32, fx.ctx.PMATU, pp, active))
+                scale = mi.Color3f(1.)
+            else:
+                group = mi.Int32(index)
+                s2 = mi.SurfaceInteraction3f(si)
+                s2.wi = mi.Vector3f(0, 0, 1)
+                value = mi.Color3f(si.bsdf().eval(mi.BSDFContext(), s2, mi.Vector3f(0, 0, 1), active)) * dr.pi
+                plain = dr.neq(dr.gather(mi.UInt32, flags, dr.minimum(index, len(diffuse)), active), 0)
+                scale = dr.select(plain, value, mi.Color3f(1.))
+            for d in domains:
+                group = dr.select(dr.eq(index, d), mi.Int32(-1), group)
+            return group, scale
+
+        return at
+
     def medium_parts(self):
         """(spec index, world-to-object matrix) of the medium boundary (experiments/coflo139/phase_c.medium_parts)."""
         from coflo.physical.tracing import medium_spec_index
@@ -695,6 +728,9 @@ class CushionScene(Scene):
         car = self.car
         albedo = torch.tensor([self.S.ALBEDO[s.shape_id] for s in self.fx.specs], dtype=torch.float64, device="cuda")
         return lambda patch, q: (torch.zeros(len(patch), dtype=torch.long, device="cuda"), albedo[car.patch_surface[patch]])
+
+    def hit_material(self):
+        return None                         # group_scale() is a table lookup by surface here: nothing to save
 
     def _specs(self, specs, poses):
         """The adapter's surface list with the two meshes carried in their object frames at the given poses."""
