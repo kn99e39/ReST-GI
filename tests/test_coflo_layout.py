@@ -80,6 +80,24 @@ class FieldClassTests(unittest.TestCase):
         want = full.values.view(car.NP, -1, 3)[rows].clamp_min(0).sum((1, 2)).double()
         self.assertTrue(torch.allclose(share, want / want.sum(), atol=.02))
 
+    def test_compact_rows_are_read_in_place_where_they_are_consecutive(self):
+        car = carrier()
+        full = FunctionalField(car, 7, 7)
+        full.add(*packets(car, 20000, 3))
+        before = full.values.clone()
+        cells = full.values.view(car.NP, -1, 3)
+        for rows, shared in ((torch.arange(2, 6), True), (torch.tensor([1, 4, 5, car.NP - 1]), False),
+                             (torch.tensor([3, 2]), False), (torch.arange(0), False)):
+            some = full.compact(rows)
+            self.assertTrue(torch.equal(some.values, cells[rows].reshape(-1, 3)))
+            same = some.values.untyped_storage().data_ptr() == full.values.untyped_storage().data_ptr()
+            self.assertEqual(same, shared)
+            copy = FunctionalField.__new__(FunctionalField)
+            copy.carrier, copy.lattice, copy.values = car, full.lattice, cells[rows].reshape(-1, 3).clone()
+            for x, y in zip(some.draw(5000, torch.Generator().manual_seed(6)), copy.draw(5000, torch.Generator().manual_seed(6))):
+                self.assertTrue(torch.equal(x, y))
+        self.assertTrue(torch.equal(full.values, before))
+
     def test_classes_behave_as_their_own_lattices(self):
         car = carrier()
         floor = torch.nonzero(car.patch_surface == 0)[:, 0]

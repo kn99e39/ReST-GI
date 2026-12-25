@@ -280,6 +280,31 @@ class TestMeshMedium(unittest.TestCase):
         rays.thin(0, 1 << 20, gen)
         self.assertEqual(len(rays.get(0)[0]), len(p))
 
+    def test_exit_rays_bounded_while_they_are_added_keep_the_mean(self):
+        """ExitRays.bound holds the number of rays down while batches arrive, without a change of the mean, and leaves a
+        response with few rays as it is."""
+        from coflo.transport.domain import ExitRays
+        gen = torch.Generator(device="cuda").manual_seed(4)
+        flux = torch.exp(2 * torch.randn(40, 500, 1, device="cuda", generator=gen)) * torch.rand(40, 500, 3, device="cuda", generator=gen)
+        x = torch.rand(40, 500, 3, device="cuda", generator=gen)
+        want, got = (flux.double() * x).sum((0, 1)), []
+        for _ in range(400):
+            rays, most = ExitRays(), 0
+            for k in range(40):
+                rays.add(0, x[k], x[k], flux[k])
+                rays.bound(0, 250, gen)
+                most = max(most, sum(len(r[0]) for r in rays.rows[0]))
+            self.assertLessEqual(most, 2000)
+            p, _, f = rays.get(0)
+            got.append((f.double() * p).sum(0))
+        got = torch.stack(got)
+        self.assertLess(float(((got.mean(0) - want).abs() / (got.std(0) / 20 + 1e-6 * want)).max()), 4.5)
+        rays = ExitRays()
+        for k in range(4):
+            rays.add(0, x[k], x[k], flux[k])
+            rays.bound(0, 250, gen)
+        self.assertTrue(torch.equal(rays.get(0)[2], flux[:4].reshape(-1, 3)))
+
     def test_connections_keep_the_mean(self):
         """Camera bands with connections to the emitter equal those that meet it by chance, with less noise."""
         import os

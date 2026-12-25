@@ -71,6 +71,13 @@ class ExitRays:
         keep = torch.ceil(at) > torch.ceil(at - keep_p)         # systematic sampling
         self.rows[int(spec)] = [(p[keep], d[keep], (f[keep].double() / keep_p[keep, None]).float())]
 
+    def bound(self, spec, count, generator):
+        """thin() while the rays of one response are still being added: above 8 x count they are reduced to 4 x count.
+        An atom gives an exit at every internal hit, so a state sampled on the boundary can otherwise hold tens of
+        rays an atom until the closing thin()."""
+        if sum(len(r[0]) for r in self.rows.get(int(spec), [])) > 8 * count:
+            self.thin(spec, 4 * count, generator)
+
 
 class DielectricOperator:
     def __init__(self, carrier, spec_index, domain, rigid, response, max_internal_hits=64, chunk=1 << 19,
@@ -96,6 +103,7 @@ class DielectricOperator:
         rig = self.rigid
         self.ledgers = []
         self.used = "state"
+        budget = packets                                        # rays the response keeps for the next coupling
 
         exits = None
         if self.interface == "rays":
@@ -115,6 +123,7 @@ class DielectricOperator:
             out.add(pa, ba, qa, a.flux[keep] * scale)
             if exits is not None:
                 exits.add(self.spec, p, d, a.flux[keep] * scale)
+                exits.bound(self.spec, budget, gen)
 
         rays = getattr(incident, "boundary", None)
         rays = rays.get(self.spec) if (self.interface == "rays" and rays is not None) else None
