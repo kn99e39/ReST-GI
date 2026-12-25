@@ -1,4 +1,4 @@
-"""The factors of a Global generator, kept from one state build to the next: after an edit those are made again whose inputs have changed.
+"""The factors of a Global generator, kept from one state build to the next: after an edit those are made again that no longer hold.
 
 A Global generator (coflo.transport.generator) makes four factors per patch, from the geometry alone: c and Q take the light that the patch receives
 from the sources into the common Global latent, P and a take the latent to the patch's incident Global state. They are functions of two things, the
@@ -9,15 +9,19 @@ What an edit does to them. The form factors change of every patch that sees the 
 means to all patches at once. So after an edit of an object no token is exactly what it was, and none of the factors made from it. How much a token has
 changed differs from patch to patch, and it is known: the tokens cost little beside the factors, which are made for every direction bin, so they are
 computed anew after every change of the relation. That is how the influence of the changed links on each patch is found, by the generator's own rules
-and without a guess at who is concerned. The factors of a patch are then
+and without a guess at who is concerned. Then
 
-  made again   where its surface has moved, or where its token is further than ``tolerance`` from the token they were made from (L2, relative)
-  kept         elsewhere
+  Q, P   one small matrix each per patch, are made anew for all patches. They cost next to nothing, and most of what kept factors are off by came from them
+  c, a   made for every direction bin, are the costly ones. They are made again on the patches whose token is further than ``tolerance`` from the one
+         they were made from (L2, relative), or that have turned by more than ``tolerance`` (radians), and kept elsewhere
+
+A patch of the moved object is judged like any other. Its place is part of its token, so a small move leaves its factors as valid as the small change that
+the same move causes on the patches around it; a turn shows in the token as well, and besides turns the directions of its bins.
 
 The comparison is with the token of the making, not with the one of the build before: what a kept factor may be off by is bounded at every build and does
 not add up over a sequence of edits. ``report`` says what was kept and how far the tokens of the kept factors have moved. Where nothing has moved the
 geometry is the same object (LinkCoupling.patch_geometry), and all factors hold exactly: an edit of a light that hides nothing, a further round of a running
-mean. tolerance=0 keeps a factor only while its token is the same to the last bit.
+mean. tolerance=0 keeps a factor only while its inputs are the same to the last bit.
 
 The incident Global state is put together from the factors, kept and new alike, at every build:
 
@@ -35,7 +39,7 @@ from ..physical.cuda_kernel import on_host, upload
 from .generator import GlobalGenerator
 from .split_states import INCIDENT, SplitField
 
-POSE = 9                            # the first columns of a patch's features: position, normal and tangent (PatchGeometry)
+AXES = slice(3, 9)                  # of a patch's features: its normal and its tangent (PatchGeometry)
 
 
 def keeps_factors(model):
@@ -57,14 +61,14 @@ class KeptFactors:
         self.model, self.states, self.split, self.tolerance, self.chunk = model, states, states.split, float(tolerance), int(chunk)
         car, new = states.carrier, lambda *shape: torch.zeros(shape, dtype=torch.float32, device=states.carrier.device)
         self.P, self.NB, self.K, self.R = int(car.NP), int(car.NB), model.K, model.R_out
-        self.token, self.pose = new(self.P, model.config["token"]), new(self.P, POSE)              # what the factors of a patch were made from
+        self.token, self.axes = new(self.P, model.config["token"]), new(self.P, 6)                 # what c and a of a patch were made from
         self.c = new(self.P, 3, self.K, self.NB * 5)
         self.Q, self.receive = new(self.P, 3, model.RHO, self.K), new(self.P, 3, self.K, model.RHO)
         self.flat = new(len(self.split.flat_patches), 3, self.R, self.K)                             # a, summed over the bins
         self.full = new(len(self.split.full_patches), self.NB, 3, self.R, self.K)
         modes = model.modes().detach()                                                              # [R, s^2 a^2]
         self.modes, self.along = modes, modes.view(self.R, model.s ** 2, model.a ** 2).sum(-1)
-        self.change = new(self.P)                               # how far the token of every patch is from the one its factors were made from
+        self.change = new(self.P)                               # how far every patch is from where its c and a were made (see follow)
         self.geometry, self.renewed = None, None
 
     # ------------------------------------------------------------------------------------------------ the factors
@@ -74,13 +78,17 @@ class KeptFactors:
         if geometry is self.geometry:
             self.renewed = 0
             return self
-        token, pose = self.model.tokens(geometry), geometry.x[:, :POSE]
+        m, token, axes = self.model, self.model.tokens(geometry), geometry.x[:, AXES]
+        self.Q = Fn.softplus(m.head_Q(token)).view(self.P, 3, m.RHO, self.K)
+        self.receive = Fn.softplus(m.head_P(token)).view(self.P, 3, self.K, m.RHO)
         if self.geometry is None:
             old = np.ones(self.P, dtype=bool)
         else:
             change = torch.linalg.vector_norm(token - self.token, dim=1) / torch.linalg.vector_norm(self.token, dim=1)
-            hold = (change <= self.tolerance) & (pose == self.pose).all(1)
-            self.change = change * hold
+            turn = torch.linalg.vector_norm((axes - self.axes).view(self.P, 2, 3), dim=2).amax(1)
+            change = torch.maximum(change, turn)
+            hold = change <= self.tolerance
+            self.change = torch.where(hold, change, torch.zeros_like(change))
             old = ~hold.cpu().numpy()                                                               # (waits for the device)
         self.geometry, self.renewed = geometry, int(old.sum())
         scale, zero = torch.exp(self.model.log_scale), getattr(self.model, "zero_patches", None)
@@ -94,25 +102,24 @@ class KeptFactors:
                 of[at] = a.sum(1) if of is self.flat else a
         if self.renewed:
             at = slice(None) if self.renewed == self.P else upload(np.flatnonzero(old), torch.long)
-            self.token[at], self.pose[at] = token[at], pose[at]
+            self.token[at], self.axes[at] = token[at], axes[at]
         return self
 
     def _make(self, token, geometry, patches):
-        """Makes c, Q and P of these patches again and returns their a [n, NB, 3, R, K]."""
+        """Makes c of these patches again and returns their a [n, NB, 3, R, K]."""
         m, n = self.model, len(patches)
-        t, tb = token[patches], m._tb(token, geometry, patches)
+        tb = m._tb(token, geometry, patches)
         self.c[patches] = Fn.softplus(m.head_c(tb)).view(n, self.NB, 3, self.K, 5).permute(0, 2, 3, 1, 4).reshape(n, 3, self.K, -1)
-        self.Q[patches] = Fn.softplus(m.head_Q(t)).view(n, 3, m.RHO, self.K)
-        self.receive[patches] = Fn.softplus(m.head_P(t)).view(n, 3, self.K, m.RHO)
         return Fn.softplus(m.head_a(tb)).view(n, self.NB, 3, self.R, self.K)
 
     def report(self):
-        """What the last follow() did: patches, how many of them had their factors made again, and how far the tokens are now from those that the factors
-        in use were made from: the largest and the mean over the patches. Reading that waits for the device."""
+        """What the last follow() did: patches, how many of them had c and a made again, and how far the patches are now from where those in use were
+        made (the relative distance of the tokens, or the turn in radians, whichever is larger): the largest and the mean over the patches. Reading
+        that waits for the device."""
         return dict(patches=self.P, renewed=self.renewed, largest_change=float(self.change.max()), mean_change=float(self.change.mean()))
 
     def nbytes(self):
-        return sum(x.numel() * x.element_size() for x in (self.token, self.pose, self.c, self.Q, self.receive, self.flat, self.full))
+        return sum(x.numel() * x.element_size() for x in (self.token, self.axes, self.c, self.Q, self.receive, self.flat, self.full))
 
     # ------------------------------------------------------------------------------------------------ the state
     @torch.no_grad()

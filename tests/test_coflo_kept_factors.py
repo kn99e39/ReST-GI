@@ -1,5 +1,6 @@
 """The generator's factors kept from build to build (coflo.transport.kept_factors): the state from kept and new factors against the one the
 generator gives, what an edit makes again, and that nothing stale is used unnoticed."""
+import math
 import unittest
 
 import mitsuba as mi
@@ -45,18 +46,26 @@ class KeptFactorsTest(unittest.TestCase):
     def tearDown(self):
         self.place(BALL)
 
-    def place(self, centre):
+    def place(self, centre, turn=0.):
+        """The ball's centre, and a turn of the cube about the vertical through its own centre."""
+        c, s, cube = math.cos(turn), math.sin(turn), torch.as_tensor(CUBE, dtype=torch.float64).clone()
+        cube[:3, :3] = torch.tensor([[c, -s, 0.], [s, c, 0.], [0., 0., 1.]], dtype=cube.dtype, device=cube.device) @ cube[:3, :3]
         self.car.set_pose("ball", torch.as_tensor(pose(.3, centre)))
+        self.car.set_pose("cube", cube)
         self.coupling.update()
 
     def geometry(self):
         return self.coupling.patch_geometry(self.features, FRAME)
 
-    def with_tokens(self, tokens):
-        """The generator with these tokens in place of its own: what mixing kept and new factors has to give."""
+    def with_tokens(self, tokens, bins=None):
+        """The generator with these tokens in place of its own; bins: others for the factors of the direction bins (c, a). What mixing kept and new factors
+        has to give."""
         net = GlobalGenerator().to("cuda").eval()
         net.load_state_dict(self.net.state_dict())
         net.tokens = lambda geo: tokens
+        if bins is not None:
+            own = net._tb
+            net._tb = lambda t, geo, patches=None: own(bins, geo, patches)
         return net
 
     def close(self, got, want, rtol=2e-5):
@@ -90,23 +99,25 @@ class KeptFactorsTest(unittest.TestCase):
         self.assertEqual(kept.renewed, 0)
         self.assertTrue(torch.equal(first.values, again.values))
 
-    def test_an_edit_makes_those_factors_again_whose_inputs_have_changed(self):
+    @torch.no_grad()
+    def test_an_edit_makes_those_factors_again_that_no_longer_hold(self):
         before = self.net.tokens(self.geometry())
         change = lambda now: torch.linalg.vector_norm(now - before, dim=1) / torch.linalg.vector_norm(before, dim=1)
         self.place((.35, .3, .9))
         far = change(self.net.tokens(self.geometry()))
-        tolerance = float(far[~self.ball].median())                             # half of the standing patches are within
-        self.place(BALL)
-        kept = KeptFactors(self.net, self.states, tolerance)
-        kept.incident(self.geometry(), self.source)
-        self.place((.35, .3, .9))
-        now = self.net.tokens(self.geometry())
-        old = self.ball | (change(now) > tolerance)
-        self.assertLess(int(old.sum()), self.car.NP)
-        self.assertGreater(int(old.sum()), int(self.ball.sum()))
-        got = kept.incident(self.geometry(), self.source)
-        want = self.states.global_incident(self.with_tokens(torch.where(old[:, None], now, before)), self.geometry(), self.source)
-        self.close(got, want)
+        for some in (far[~self.ball], far[self.ball]):                          # half of the standing patches are within, then half of the moved ones
+            tolerance = float(some.median())
+            self.place(BALL)
+            kept = KeptFactors(self.net, self.states, tolerance)
+            kept.incident(self.geometry(), self.source)
+            self.place((.35, .3, .9))
+            now = self.net.tokens(self.geometry())
+            old = change(now) > tolerance
+            self.assertTrue(0 < int(old.sum()) < self.car.NP)
+            got = kept.incident(self.geometry(), self.source)
+            want = self.states.global_incident(self.with_tokens(now, torch.where(old[:, None], now, before)), self.geometry(), self.source)
+            self.close(got, want)
+        self.assertTrue(0 < int(old[self.ball].sum()) < int(self.ball.sum()))   # a moved patch is judged like any other
         told = kept.report()
         self.assertEqual(told["renewed"], int(old.sum()))
         self.assertLessEqual(told["largest_change"], tolerance)
@@ -114,10 +125,22 @@ class KeptFactorsTest(unittest.TestCase):
         kept.incident(self.geometry(), self.source)                             # the same pose again: the report still tells how stale the kept ones are
         self.assertEqual(kept.report(), dict(told, renewed=0))
 
+    @torch.no_grad()
+    def test_a_patch_that_has_turned_loses_the_factors_of_its_directions(self):
+        net = self.with_tokens(self.net.tokens(self.geometry()))                # tokens that would not tell
+        cube, angle = self.car.patch_surface == self.car.index["cube"], .2
+        for tolerance, renewed in ((1.05 * angle, 0), (.95 * angle, int(cube.sum()))):
+            self.place(BALL)
+            kept = KeptFactors(net, self.states, tolerance).follow(self.geometry())
+            self.place(BALL, angle)
+            got = kept.incident(self.geometry(), self.source)
+            self.assertEqual(kept.renewed, renewed)
+        self.close(got, self.states.global_incident(net, self.geometry(), self.source))
+
     def test_without_a_tolerance_the_state_is_the_generator_s_after_every_edit(self):
         kept = KeptFactors(self.net, self.states, tolerance=0.)
-        for centre in (BALL, (.4, .4, .9), (.4, .2, 1.1)):
-            self.place(centre)
+        for centre, turn in ((BALL, 0.), ((.4, .4, .9), 0.), ((.4, .2, 1.1), .3)):
+            self.place(centre, turn)
             want = self.states.global_incident(self.net, self.geometry(), self.source)
             self.close(kept.incident(self.geometry(), self.source), want)
 
@@ -131,7 +154,7 @@ class KeptFactorsTest(unittest.TestCase):
             off = torch.linalg.vector_norm(now - kept.token, dim=1) / torch.linalg.vector_norm(kept.token, dim=1)
             self.assertLessEqual(float(off.max()), tolerance)
             renewed += kept.renewed
-        self.assertGreater(renewed, 12 * int(self.ball.sum()))                  # standing patches were made again on the way
+        self.assertGreater(renewed, 0)                                          # some were made again on the way
 
     def test_a_generator_without_tokens_of_its_patches_is_refused(self):
         with self.assertRaises(ValueError):

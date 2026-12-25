@@ -19,7 +19,7 @@ T = single + explicit + learned:
             on split states (coflo.transport.split_states): a patch with a diffuse response holds no direction. The
             responses, the read response and the generator's response features belong to the surfaces and not to their
             poses: made once per scene and kept through every edit (_surfaces). The generator's factors are kept as well;
-            after an edit those are made again whose inputs have changed (coflo.transport.kept_factors, `factors`)
+            after an edit those are made again that no longer hold (coflo.transport.kept_factors, `factors`)
             The last response is the read response of coflo.transport.material_readout: the camera reads T at the
             surface point itself, so the material group and scale of that point are applied at the read.
             C comes from the link relation of the carrier (`coupling`, _linked), else from traced packets. With a
@@ -51,8 +51,8 @@ EXPOSURE = True
 # The camera keeps the material (group, scale) of its read points in the records, so the read state does not look
 # every point up again (TransportCamera ``material``).
 HIT_MATERIAL = True
-# How far the token of a patch may move, relative to the one its generator factors were made from, before they are made
-# again (coflo.transport.kept_factors.KeptFactors, tolerance).
+# How far the token of a patch may be, relative, from the one that its generator factors were made from, or its frame turned
+# (radians), before they are made again (coflo.transport.kept_factors.KeptFactors, tolerance).
 FACTOR_TOLERANCE = .1
 # The device memory that torch leaves to Dr.Jit (source packets, chains, the camera's frames). With less left, both
 # allocators give the memory they hold unused back to the driver.
@@ -104,9 +104,9 @@ class CofloBackend:
         """coupling: how the state build applies C. "links": from the link relation of the carrier (closed form, no
         sampling noise; kept between builds and brought up to date after edits); "traced": packets traced off the
         outgoing state. Default: links where the build can use them (see _linked), else traced.
-        factors: "kept": the generator's factors are kept between the builds, and after an edit those are made again whose
-        inputs have changed by more than FACTOR_TOLERANCE (first-hit readout with the link coupling); "new": all factors
-        are made at every build."""
+        factors: "kept": the generator's factors of the direction bins are kept between the builds, and after an edit made again
+        on the patches whose inputs have changed by more than FACTOR_TOLERANCE (first-hit readout with the link coupling);
+        "new": all factors are made at every build."""
         if state_memory not in ("auto", "device", "host"):
             raise ValueError(state_memory)
         if readout not in (None, "first", "second"):
