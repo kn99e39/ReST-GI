@@ -638,7 +638,7 @@ def medium_operator(carrier, spec_index, kernel, to_object, sigma_t, **kw):
     features alone, independent of its neighbours; its within-address spatial profile steps at every patch boundary
     (WL139D attribution). It stays available for its own kernels.
 
-    Defaults of the atom operator since WL145 (2026-12-25, the noise of one application at 2^20 atoms on the WL101
+    Defaults of the atom operator since WL146B (2026-12-25, the noise of one application at 2^20 atoms on the WL101
     sphere): expected_exit (address totals 7.2 % -> 0.6 %), exit_samples=16 where the result is read at a point and
     1 where it is only coupled on (node noise 9.8 % -> 2.5 %), and half (the exit heads in float16; patch totals
     differ by 0.1 %, an application with 16 exits takes 1.2 s in place of 1.9 s)."""

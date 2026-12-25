@@ -22,7 +22,7 @@ Shared edges come from the carrier's parameterisation alone:
 Frames are a function of the surface point on these faces, so a shared edge has the same local direction on both
 sides.
 
-Poles of a sphere face (WL145, ``poles=True``; not the default). The grid edge that collapses to a pole is one
+Poles of a sphere face (WL146C, ``poles=True``; not the default). The grid edge that collapses to a pole is one
 surface point for every node along u, but the local frame there turns with the azimuth: the tangent is the azimuthal
 one, so the same world direction has the local azimuth phi -/+ u (south / north pole) at the node at u. The nodes of
 that edge are therefore one function F of the direction in a frame fixed at the pole, seen by the node at u as F

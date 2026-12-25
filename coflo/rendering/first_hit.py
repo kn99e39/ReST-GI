@@ -1,6 +1,6 @@
 """First-hit renderer: the first-hit execution order of CoFLO behind one entry point.
 
-Status: the default execution order of Canonical CoFLO (WL145; owner decision of 2026-12-25). A scene this entry
+Status: the default execution order of Canonical CoFLO (WL146A; owner decision of 2026-12-25). A scene this entry
 point cannot hold (see Limits) takes the same order through coflo.transport.scene_state.SceneState: the composition
 coflo_response with the traced coupling, and SceneState.image() for the first-hit read.
 

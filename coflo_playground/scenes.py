@@ -83,7 +83,7 @@ def lambert_components():
     from coflo.transport import operator
     if hasattr(operator, "DiffuseResponse"):    # the response with its value: the operator has no sampling pattern
         response = operator.DiffuseResponse(seed=1)
-    else:                                       # branches before WL145: drawn directions alone
+    else:                                       # branches before WL146: drawn directions alone
         import torch
         S, _ = cushion_modules()
         torch.manual_seed(1)                    # lambert() draws from the global stream

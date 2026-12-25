@@ -77,7 +77,7 @@ class AngularCompiler:
     drawn from the response lands in four outgoing nodes out of NB a_out^2, so from the drawn directions alone an
     entry is built from far less than one direction, and K carries that sampling error as one fixed pattern over the
     outgoing directions, the same on every patch of the group. A read at the first hit shows it as radial streaks on a
-    diffuse surface, whose outgoing state must not depend on the direction at all (WL145). A response that can also be
+    diffuse surface, whose outgoing state must not depend on the direction at all (WL146). A response that can also be
     evaluated,
 
       response.sample(wi) -> (wo, weight, valid, pdf [N])         pdf of wo per solid angle, infinite for a delta event
@@ -150,7 +150,7 @@ class AngularCompiler:
         keeps it only in expectation).
 
         grid: raster cells per axis of a direction bin; default two cells on every interval of the outgoing nodes.
-        lattice_passes is the accuracy setting for lobes near the raster's scale (WL145: GGX 0.10 operator error
+        lattice_passes is the accuracy setting for lobes near the raster's scale (WL146: GGX 0.10 operator error
         12 % at 4, 7 % at 16)."""
         if grid is None:
             grid = 2 * (self.a_out - 1)
@@ -259,7 +259,7 @@ class SpatialWeights:
     expectation; the sampling error of the stratified points is far below that of independent draws at the same
     count. The error of W is fixed per patch and moves flux between the outgoing nodes of a patch without changing its
     total, so it is invisible to flux totals and to a read that integrates the state, and directly visible in a read
-    at the first hit (WL145: 16 independent draws a node gave about 5 % per node, 64 about 3.7 %).
+    at the first hit (WL146: 16 independent draws a node gave about 5 % per node, 64 about 3.7 %).
     """
 
     def __init__(self, carrier, s_in, s_out, group_scale, per_node=64, seed=0, chunk_patches=256, stratified=None,

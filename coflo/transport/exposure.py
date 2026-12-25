@@ -5,7 +5,7 @@ part of the surface under it. The irradiance therefore steps to zero along the o
 a state's spatial hats cannot hold a step: a node whose hat is half under the object holds the flux of the exposed
 half, and its lumped value (the flux over the whole hat) is half the irradiance beside the object. Read at the first
 hit that is a dark band of one node spacing around every resting object; in the link coupling the same value is the
-sender's radiance, so the surface beside the object also sends too little (WL145, cushion room: floor within 8
+sender's radiance, so the surface beside the object also sends too little (WL146E, cushion room: floor within 8
 pixels of the cube 3.6 % of the image mean too dark).
 
 The exposure e(y) of a surface point is 0 (covered) or 1. A point is covered where

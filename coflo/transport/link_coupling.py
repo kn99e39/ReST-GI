@@ -1,6 +1,6 @@
 """Coupling of functional states through a link relation: incident = C outgoing without tracing rays.
 
-Status: introduced by WL145 as a candidate for the coupling C of ``coflo.transport.compose``; the traced coupling
+Status: introduced by WL146 as a candidate for the coupling C of ``coflo.transport.compose``; the traced coupling
 (``coflo.transport.coupling.couple``) stays the default until the owner adopts this one.
 
 Every entry of the relation (``coflo.transport.links``, built with ``angles=True``) joins a receiver element and the

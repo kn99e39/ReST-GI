@@ -1,9 +1,10 @@
-"""WL145: reviewer package of worklog sections 17 to 22 (first-hit Canonical CoFLO on the Playground scenes).
+"""WL146G: reviewer package of WL146A to WL146F (first-hit Canonical CoFLO on the Playground scenes).
 
-    python report145_playground_scenes.py --evaluation evaluation/145 --out evaluation/145/playground_scenes
+    python report145_playground_scenes.py --evaluation evaluation --out evaluation/146G
 
-The page shows the figures of the section folders in evaluation/145 (it does not copy them) and takes every number
-from their numbers.json. index.pdf is printed from index.html with Edge.
+The page shows the figures of evaluation/146A to evaluation/146F (it does not copy them) and takes every number from
+their numbers.json. index.pdf is printed from index.html with Edge. Until 2026-12-25 these records were sections 17 to 22
+of WL145 and their folders lay in evaluation/145; the figures still name the sections.
 """
 
 import argparse
@@ -16,31 +17,31 @@ import tempfile
 import time
 from pathlib import Path
 
-WORKLOG = "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md"
-COMMITS = [("17", "41740cdb"), ("18", "2511e5ab"), ("19", "9c17a436"), ("20", "12c5c371"), ("21", "dfac6311"), ("22", "0a354d3f")]
-SECTIONS = [
-    ("camera_direct_light", "22", "The camera's direct light",
+WORKLOG = "docs/worklogs/146G_WORKLOG_REVIEWER_PACKAGE_OF_THE_PLAYGROUND_SCENES.md"
+COMMITS = [("146A", "41740cdb"), ("146B", "2511e5ab"), ("146C", "9c17a436"), ("146D", "12c5c371"), ("146E", "dfac6311"), ("146F", "0a354d3f")]
+SECTIONS = [                                    # record = evaluation folder, its section in the former WL145, title, lead
+    ("146F", "22", "The camera's direct light",
      "After section 21 the grain that stood out in the draft images was in the camera's own part (emitters and the direct light, n = 1), "
      "not in the state. The numbers that pick the point on an area light and the direction of a narrow reflection lobe are now stratified "
      "over the samples of a pixel, and at narrow lobes the light's reflection is shared between the next-event estimate and the lobe's own "
      "sample. The expectation of the image does not change."),
-    ("contact_exposure", "21", "Covered parts of a patch at contacts",
+    ("146E", "21", "Covered parts of a patch at contacts",
      "Every build was too dark on the floor beside the cube of the cushion room and at the foot of a box that stands on the floor. A "
      "lattice node whose support lies partly under an object held the light of the exposed part only, the link coupling sent that lowered "
      "value and spread received light under the object. The covered part of a patch is now left out of the link coupling and of the read."),
-    ("mesh_link_coupling", "20", "Link coupling on mesh surfaces",
+    ("146D", "20", "Link coupling on mesh surfaces",
      "The cushion room (two triangle meshes) had the traced coupling only, whose sampling noise showed as slow blotches on the shaded side "
      "of the cushion at the draft budget. The link relation now covers carriers with mesh surfaces. Figure 03 of this folder shows the dark "
      "floor at the cube's base as it was before section 21."),
-    ("readout_joins_and_path_orders", "19", "Path orders against the references; the readout at the surface normal and at sphere poles",
+    ("146C", "19", "Path orders against the references; the readout at the surface normal and at sphere poles",
      "The path-traced reference of the near and sss rooms stops at six interactions; a deeper one is brighter. The rays on walls and the "
      "star on the sss sphere came from the readout, where direction sectors meet at the surface normal and at a sphere's pole; the readout "
      "now joins the values there (poles: the sss scene only)."),
-    ("medium_noise_and_link_coupling", "18", "Noise of the medium application; the unscattered crossing; link coupling in the Playground",
+    ("146B", "18", "Noise of the medium application; the unscattered crossing; link coupling in the Playground",
      "The petal pattern on the sss sphere was sampling noise of the medium application at the draft budget. The application was changed, "
      "the camera now follows the light that crosses the medium without scattering, and the Playground takes the coupling from the link "
      "relation where it can."),
-    ("sss_state_diagnosis", "17", "First hit as the default execution order; the sss diagnosis",
+    ("146A", "17", "First hit as the default execution order; the sss diagnosis",
      "The first-hit readout became the default path. The figures show what the sss scene looked like at that point, by budget and by "
      "part of the state."),
 ]
@@ -65,8 +66,8 @@ def main():
     a = ap.parse_args()
     ev, out = Path(a.evaluation), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    cam = json.loads((ev / "camera_direct_light" / "numbers.json").read_text())
-    con = json.loads((ev / "contact_exposure" / "numbers.json").read_text())
+    cam = json.loads((ev / "146F" / "numbers.json").read_text())
+    con = json.loads((ev / "146E" / "numbers.json").read_text())
     noise = cam["own_part_noise"]
     first_label, adopted_label = list(noise["area"]["rows"])[0], list(noise["area"]["rows"])[3]
     mean3 = lambda scene, label: sum(noise[scene]["rows"][label]["rms_error_pct_of_mean"]) / 3
@@ -89,12 +90,12 @@ def main():
     for folder, number, title, lead in SECTIONS:
         names = sorted(p.name for p in (ev / folder).glob("*.png"))
         used[folder] = names
-        figures.append(f"<h2>Section {number}. {title}</h2><p>{lead}</p>")
-        if folder == "contact_exposure":
+        figures.append(f"<h2>WL{folder} (section {number}). {title}</h2><p>{lead}</p>")
+        if folder == "146E":
             figures.append(contact)
         figures += [f"<figure><img src='../{folder}/{n}'><figcaption><b>{folder}/{n}</b></figcaption></figure>" for n in names]
     es = cam["error_scale"]
-    h = ["<!doctype html><html><head><meta charset='utf-8'><title>WL145 sections 17 to 22: first-hit Canonical CoFLO on the Playground scenes</title>",
+    h = ["<!doctype html><html><head><meta charset='utf-8'><title>WL146A to WL146F: first-hit Canonical CoFLO on the Playground scenes</title>",
          "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:1180px;margin:24px auto;color:#1a1a1a;font-size:14px;line-height:1.45}"
          "table{border-collapse:collapse;margin:10px 0;font-size:12.5px}td,th{border:1px solid #c9c9c9;padding:3px 7px;text-align:right}"
          "th{background:#efefef}td:first-child,th:first-child,td:nth-child(2){text-align:left}img{max-width:100%;border:1px solid #ddd;margin:6px 0}"
@@ -103,10 +104,11 @@ def main():
          "h2{break-before:page;break-after:avoid}h2.front{break-before:auto}figure{break-before:page;break-inside:avoid;margin:0}"
          "figure img{display:block;width:100%;max-height:6.5in;object-fit:contain;margin:0 auto 6px;border:0}}"
          "</style></head><body>",
-         "<h1>WL145, sections 17 to 22: first-hit Canonical CoFLO on the Playground scenes (development)</h1>",
+         "<h1>WL146A to WL146F: first-hit Canonical CoFLO on the Playground scenes (development)</h1>",
          "<p><b>Status.</b> Development measurements on the local RTX 5080 with the canonical code (<code>coflo/</code>, "
          "<code>coflo_playground/</code>). No protocol was frozen and no verdict is given: the quality is for the reviewer to judge from the "
-         "images. Commits, local and not pushed: " + ", ".join(f"section {n} {c}" for n, c in COMMITS) + f". Record: <code>{WORKLOG}</code>.</p>",
+         "images. Commits (pushed on 2026-12-25): " + ", ".join(f"WL{n} {c}" for n, c in COMMITS) + f". Record: <code>{WORKLOG}</code>. These "
+         "records were sections 17 (WL146A) to 22 (WL146F) of WL145 until 2026-12-25; the figures still name the sections.</p>",
          "<p><b>What the images are.</b> 256 x 256 pixels, 64 camera samples, first-hit readout, a state built at the <i>draft</i> budget "
          "(the preset the Playground starts with). The coupling comes from the link relation in <code>near</code>, <code>sss</code>, "
          "<code>area</code> and <code>cushion</code> and is traced in <code>glass</code>. <code>near</code> and <code>sss</code> use the WL139 "
@@ -114,7 +116,8 @@ def main():
          "<h2 class='front'>The five scenes after section 22</h2>", scenes,
          f"<p>The error maps of the overview figure use one scale: {100 * es['share_of_image_mean']:.1f} % of each scene's image mean "
          f"({es['per_scene']['cushion']:.2f} in the cushion room). Settled pixels: those whose reference value is within 10 % of its 3 x 3 "
-         "median, which leaves out isolated bright pixels of a reference that has not converged.</p>",
+         "median, which leaves out isolated bright pixels of a reference that has not converged. The reference of <code>cushion</code> is about "
+         "0.6 % too bright as a whole (estimate, addendum of WL146D); the numbers here keep it as it is.</p>",
          "<h2 class='front'>What is left to see in the draft images</h2><ul>"
          "<li><code>area</code>: the light's reflection on the glossy floor is still grainy at 64 samples. It is the tail of a narrow "
          "lobe; the mirror image of the light lies below the frame.</li>"
@@ -149,10 +152,10 @@ def main():
     if not pdf.exists():
         raise RuntimeError("index.pdf was not written")
     sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-    manifest = dict(worklog=WORKLOG + ", sections 17 to 22", status="development, no frozen protocol", date="2026-12-25", machine="local RTX 5080",
+    manifest = dict(worklog=WORKLOG, records=[f"WL{n}" for n, _ in COMMITS], status="development, no frozen protocol", date="2026-12-25", machine="local RTX 5080",
                     files={p.name: sha(p) for p in sorted(out.iterdir()) if p.suffix in (".html", ".pdf", ".json") and p.name != "manifest.json"},
                     figures={f"{folder}/{n}": sha(ev / folder / n) for folder, names in used.items() for n in names},
-                    numbers={f"{folder}/numbers.json": sha(ev / folder / "numbers.json") for folder in ("camera_direct_light", "contact_exposure")})
+                    numbers={f"{folder}/numbers.json": sha(ev / folder / "numbers.json") for folder in ("146F", "146E")})
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1))
     print("package written:", out)
 

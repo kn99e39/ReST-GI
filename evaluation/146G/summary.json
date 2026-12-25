@@ -1,44 +1,44 @@
 {
  "status": "development measurements, no frozen protocol",
- "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md",
+ "worklog": "docs/worklogs/146G_WORKLOG_REVIEWER_PACKAGE_OF_THE_PLAYGROUND_SCENES.md",
  "commits": {
-  "17": "41740cdb",
-  "18": "2511e5ab",
-  "19": "9c17a436",
-  "20": "12c5c371",
-  "21": "dfac6311",
-  "22": "0a354d3f"
+  "146A": "41740cdb",
+  "146B": "2511e5ab",
+  "146C": "9c17a436",
+  "146D": "12c5c371",
+  "146E": "dfac6311",
+  "146F": "0a354d3f"
  },
  "figures": {
-  "camera_direct_light": [
+  "146F": [
    "01_five_scenes_draft_path_traced_vs_camera_before_vs_camera_now_with_error_maps.png",
    "02_crops_light_reflection_on_the_glossy_floor_cushion_shadow_glossy_box_side_before_vs_now.png"
   ],
-  "contact_exposure": [
+  "146E": [
    "01_cushion_room_floor_at_the_cube_base_path_traced_vs_link_coupling_before_vs_covered_parts_left_out_vs_traced_128x.png",
    "02_cushion_room_whole_frame_path_traced_vs_link_coupling_before_vs_covered_parts_left_out_vs_traced_128x_with_error_maps.png",
    "03_subsurface_sphere_room_box_standing_on_the_floor_path_traced_vs_link_coupling_before_vs_covered_parts_left_out.png",
    "04_cushion_room_after_moving_the_cushion_and_turning_the_cube_before_vs_covered_parts_updated.png"
   ],
-  "mesh_link_coupling": [
+  "146D": [
    "01_cushion_room_draft_traced_coupling_vs_128x_traced_vs_link_coupling_vs_path_traced_with_error_maps.png",
    "02_cushion_room_after_moving_the_cushion_and_turning_the_cube_link_coupling_vs_path_traced.png",
    "03_cushion_room_floor_at_the_cube_base_path_traced_vs_traced_128x_vs_link_coupling_at_two_visibility_levels.png"
   ],
-  "readout_joins_and_path_orders": [
+  "146C": [
    "01_sss_draft_by_path_orders_learned_and_physical_vs_path_traced_6_and_16_interactions_with_error_maps.png",
    "02_sss_sphere_and_back_wall_contrast_stretched_nodes_apart_vs_normal_joined_vs_poles_joined.png",
    "03_sss_draft_total_image_nodes_apart_vs_joined_vs_path_traced_with_error_maps.png",
    "04_area_floor_reflection_of_sphere_lower_pole_by_pole_treatment_vs_path_traced.png",
    "05_area_draft_nodes_apart_vs_surface_normal_joined_vs_path_traced_with_difference.png"
   ],
-  "medium_noise_and_link_coupling": [
+  "146B": [
    "01_sss_draft_and_phase_d_images_vs_path_traced_reference_with_error_maps.png",
    "02_near_link_coupling_with_and_without_blocking_rectangles_vs_path_traced_reference.png",
    "03_sss_sphere_state_part_by_exits_per_atom_traced_coupling_state_side_ballistic.png",
    "04_sss_sphere_total_and_seed_difference_with_camera_side_crossing_traced_coupling.png"
   ],
-  "sss_state_diagnosis": [
+  "146A": [
    "01_sss_total_image_first_hit_by_state_budget_draft_medium_phase_d.png",
    "02_sss_state_part_at_draft_split_by_sampled_step.png",
    "03_sss_second_hit_state_part_commit_476a8206_vs_working_tree.png",
