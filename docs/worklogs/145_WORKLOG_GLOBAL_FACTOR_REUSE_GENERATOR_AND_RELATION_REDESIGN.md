@@ -2027,3 +2027,80 @@ module pass, and the modules `first_hit_renderer` (3), `playground` (17), `mediu
 `index.pdf` (30 pages, one figure a page; every page was rendered and looked at), `summary.json`, `manifest.json`.
 The page shows the figures of the six section folders of sections 17 to 22 in place and takes its numbers from
 their `numbers.json`; built by `experiments/coflo145/report145_playground_scenes.py`.
+
+## 23. Chart lookups on mesh surfaces by strips of the sweep parameter (development)
+
+2026-12-25. Local RTX 5080, canonical code (`coflo/geometry/mesh.py`, `coflo/geometry/atlas.py`), Playground scene
+`cushion` at the draft budget. Owner order of the morning (verbatim in the memory note of this batch): keep going, no
+visible artifact against the reference, raise the performance by every feasible item. This is the first item: the
+state read of `cushion` took 335 ms for 16 samples a pixel against 38 to 62 ms in the other scenes (section 22).
+
+**1. Where the time went.** `results/coflo145/first_hit_dev/mesh_address_strips/` (`prof.py`, `stages.py`; the
+numbers of this item are the terminal output of the runs before the change, not kept as files): of the 330 ms of one
+read of 1,048,569 records, `carrier.address` took 314 ms and the state evaluation 16 ms. Inside the
+address, `AtlasChart._coords` took 294 ms. It gives the chart coordinate v of a point as the share of the patch's
+section at the point's sweep parameter a that lies before the point, and it summed that section over every piece of
+the patch for every point. The cushion's chart has 69 patches and 77,085 pieces, 1,117 pieces a patch on average and
+2,444 at most; a line of constant a meets a few dozen of them.
+
+**2. Change.** `MeshChart._strips()` (called when a chart is made; `AtlasChart` inherits it) cuts the a-range of
+every patch into equal strips and lists, in piece order, the pieces whose a-range touches each strip (margin 1e-9 of
+the patch's range). The number of strips of a patch is two over the mean share of the patch's a-range that one piece
+covers, at most the number of pieces, so the lists hold about three entries a piece. `_batches(g, a)` hands out the
+list of the strip of a in place of all pieces of the patch. Used where a is known and only the pieces that the line
+meets count:
+- `AtlasChart._coords` (points to chart coordinates: the camera's read, every `address`). The pieces that the line
+  does not meet add zero to the section, so the sums are the same. The piece of the point is taken among the listed
+  ones; a point that lies on none of them (distance above zero: rounding, or a patch taken from another part of its
+  triangle) is taken again over all pieces of its patch, as before.
+- `AtlasChart._place` (chart coordinates to points: `rays`, `points`, `parent`). A line that meets no listed piece is
+  taken again over all pieces.
+- `MeshChart._slope`, new, for `density` (`carrier.chart_density`: element shares of the link relation and the link
+  coupling, the cover mask).
+Not changed: the area below a (`_below`, `_sweep`, `_table`, node masses), which needs every piece below a, and the
+grid partition's `MeshChart._evaluate` / `points`.
+
+**3. Same results** (`check2.log`, `images.log`). The same 400,000 points per chart through both paths (strips, and
+all pieces with `b_piece = None`): same patch for every point, u equal, v within 5.6e-16, frames equal; the inverse
+map within 8.3e-17. Read of the camera records: same patch and bin for all 1,048,569, coordinates within 4.4e-16;
+one record of the cushion's 68,194 goes to the sweep over all pieces (`stages.log`). Images of three builds at equal
+seeds: state part within 4.5e-08, camera part identical. After an edit (cushion moved, cube turned 0.4 rad), the
+updated state equals that of a fresh backend as before (0.0000 %, 769,562 entries; `edit_check.log`).
+
+**4. Times** (`cushion_alternating.log`: old and new in turn, twice, three seeds each; `check.log`, `per_chart.log`).
+
+| `cushion`, draft | all pieces | strips |
+|---|---|---|
+| state read, 16 samples a pixel | 336 to 337 ms | 65 to 66 ms |
+| `carrier.address`, 1,048,569 records | 312.9 ms | 43.9 ms |
+| `chart.points`, 400,000 points on the cushion | 1,624.7 ms | 110.6 ms |
+| first build | 4.30 to 4.32 s | 1.78 to 1.79 s |
+| of it `link_relation` | 3,099 to 3,110 ms | 619 to 621 ms |
+| of it `exposure` | 99 to 100 ms | 51 to 52 ms |
+| later builds | 0.90 s | 0.83 s |
+| of them `state_source` | 147 to 148 ms | 76 to 79 ms |
+| build after the edit (section 21: 1.12 s, `link_update` 235 ms) | | 1.03 s, `link_update` 197 ms |
+
+The lists: 4,408 strips, 229,339 entries (3.0 a piece), 52 pieces a strip on average and 172 at most. Of the 43.9 ms
+of an address, the cushion's 68,194 records still take 28 ms (22 ms in `_coords`), the cube's 195,347 records 6 ms and
+the three analytic surfaces 10 ms for 785,028 records. Finer strips (four and eight over the mean share: 43.6 and 39.4
+pieces a strip, 383,413 and 691,813 entries) gave 42.9 and 43.8 ms; the rate stays at two.
+`state_assemble` of the first build went from 128 to 130 ms to 178 to 183 ms; not examined (later builds show no such
+stage above 50 ms in either arm).
+
+**5. Tests.** `tests/test_coflo_atlas.py`, one new (`test_strips_of_the_sweep_parameter_give_the_sweep_over_all_pieces`):
+on the five test meshes, rays, rays on the rim of the patches, chart densities, triangle indices and addresses (with
+and without the triangle hint) are the same with the strips and with all pieces (1e-12; indices equal), and the lists
+hold at most four entries a piece. The module's 29 tests pass, and `mesh_carrier` (10), `mesh_domain` (12),
+`exposure` (5), `links` (14), `first_hit` (9), `first_hit_renderer` (3), `playground` (17), `scene_state` (6),
+`material_readout` (7).
+
+**Revisions.** On top of 8ae41a69; the commit that carries this section. Environment as in section 18.
+
+**Limits and open items.**
+- A patch whose pieces all span its a-range gets two strips and no gain; the memory of the lists is bounded (about
+  three entries a piece) in every case.
+- The cushion's records cost 0.33 µs each in `_coords` against 0.01 µs for a record on an analytic surface: the
+  section is still summed piece by piece inside the strip.
+- `_below` and `_sweep` (area below a; `uniform_u`, node masses, the area chart of the grid partition) still visit
+  every piece of a patch.

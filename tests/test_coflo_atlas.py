@@ -472,6 +472,33 @@ class Addressing(unittest.TestCase):
                 self.assertTrue(bool((ba == bins).all()), msg=name)
                 self.assertLess(float((qa - q).abs().max()), 1e-7, msg=name)
 
+    def test_strips_of_the_sweep_parameter_give_the_sweep_over_all_pieces(self):
+        for name, (mesh, size) in cases().items():
+            car = carrier(mesh, size, pose(0.7, (0.4, -1.1, 0.3)))
+            chart = car.mesh_chart("s")
+            self.assertLessEqual(len(chart.b_piece), 4 * chart.pieces + int(chart.b_n.sum()), msg=name)
+            patch, bins, q = draws(car, 20_000, 5)
+            edge = q.clone()                             # the rim of the patches, for the inverse map
+            edge[:500, 0], edge[500:1000, 0], edge[1000:1500, 1], edge[1500:2000, 1] = 0., 1., 0., 1.
+            srf = torch.zeros(len(patch), dtype=torch.long)
+
+            def run():
+                x, n, w = car.rays(patch, bins, q)
+                prim = chart.parent(patch, q[:, 0], q[:, 1])
+                return (x, n, car.rays(patch, bins, edge)[0], car.chart_density(patch, q), prim,
+                        car.address(srf, x, w, prim=prim), car.address(srf, x, w))
+
+            strips = run()
+            lists, chart.b_piece = chart.b_piece, None   # every piece of the patch, as before the strips
+            whole = run()
+            chart.b_piece = lists
+            for a, b in zip(strips[:4], whole[:4]):
+                self.assertLess(float((a - b).abs().max()), 1e-12, msg=name)
+            self.assertTrue(bool((strips[4] == whole[4]).all()), msg=name)
+            for a, b in zip(strips[5:], whole[5:]):
+                self.assertTrue(bool((a[0] == b[0]).all()) and bool((a[1] == b[1]).all()), msg=name)
+                self.assertLess(float((a[2] - b[2]).abs().max()), 1e-12, msg=name)
+
     def test_two_sided(self):
         car = carrier(sheet(8, 1.0), 0.25, two_sided=True)
         self.assertEqual(car.NP, 32)

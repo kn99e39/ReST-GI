@@ -322,21 +322,70 @@ class MeshChart:
         self.p_centre = t(np.stack([np.bincount(inverse, weights=weight * centre[:, k], minlength=self.G)
                                     for k in range(3)], 1) / area[:, None])
         self.fallbacks = 0
+        self._strips()
         self.p_table = self._table()
 
     # ------------------------------------------------------------------ batching over the pieces of patches
-    def _batches(self, g):
-        """Yield (rows, piece index [m, T], live [m, T]) with a bounded number of elements per batch."""
-        cnt = self.p_cnt[g]
-        level = torch.ceil(torch.log2(cnt.to(DT))).long()
+    def _strips(self):
+        """List the pieces of every patch by strips of its sweep parameter a.
+
+        A line of constant a meets only the pieces whose a-range holds a, a small share of a patch with many
+        pieces. Each patch is cut into equal strips of a, and each strip lists (in piece order) the pieces whose
+        a-range touches it, with a small margin; ``_batches(g, a)`` then hands out the list of the strip of a
+        in place of the whole patch. The number of strips of a patch is two over the mean share of its a-range
+        that a piece covers, so that the lists hold about three entries a piece."""
+        self.b_piece = None
+        dev = self.p_cnt.device
+        if int(self.p_cnt.sum()) != self.pieces or bool((self.p_off != torch.cumsum(self.p_cnt, 0) - self.p_cnt).any()):
+            return                                           # pieces not stored patch by patch
+        g = torch.repeat_interleave(torch.arange(len(self.p_cnt), device=dev), self.p_cnt)
+        a0, a2 = self.t_ab[:, 0], self.t_ab[:, 4]
+        width = self.p_amax - self.p_amin
+        share = ((a2 - a0) / width[g].clamp_min(1e-300)).clamp(0, 1)
+        mean = torch.zeros(len(width), dtype=DT, device=dev).index_add_(0, g, share) / self.p_cnt.clamp_min(1)
+        n = torch.ceil(2 / mean.clamp_min(1e-9)).clamp_max(1 << 20).long()
+        self.b_n = torch.where(width > 0, torch.minimum(n, self.p_cnt), torch.ones_like(n)).clamp_min(1)
+        self.b_base = torch.cumsum(self.b_n, 0) - self.b_n
+        pad = 1e-9 * width[g]
+        first, last = self._strip(g, a0 - pad), self._strip(g, a2 + pad)
+        span = last - first + 1
+        rep = torch.repeat_interleave(torch.arange(self.pieces, device=dev), span)
+        k = torch.arange(len(rep), device=dev) - torch.repeat_interleave(torch.cumsum(span, 0) - span, span)
+        strip = self.b_base[g[rep]] + first[rep] + k
+        order = torch.sort(strip, stable=True).indices       # piece order kept inside a strip
+        self.b_cnt = torch.bincount(strip, minlength=int(self.b_n.sum()))
+        self.b_off = torch.cumsum(self.b_cnt, 0) - self.b_cnt
+        self.b_piece = rep[order]
+
+    def _strip(self, g, a):
+        """Strip of the sweep parameter a in patches g (index inside the patch)."""
+        n = self.b_n[g]
+        f = torch.nan_to_num((a - self.p_amin[g]) / (self.p_amax[g] - self.p_amin[g]).clamp_min(1e-300), nan=0.).clamp(0, 1)
+        return torch.minimum(torch.floor(f * n).long(), n - 1)
+
+    def _batches(self, g, a=None):
+        """Yield (rows, piece index [m, T], live [m, T], positions [T]) with a bounded number of elements per batch.
+
+        The lists are all pieces of the patches g; with ``a`` they are the pieces of the strip of a in each
+        patch (see ``_strips``): every piece that the line of constant a meets, in the same order, and others
+        beside it. A caller that needs a piece the line does not meet has to ask again without ``a``."""
+        strip = a is not None and self.b_piece is not None
+        if strip:
+            s = self.b_base[g] + self._strip(g, a)
+            off, cnt, total = self.b_off[s], self.b_cnt[s], len(self.b_piece)
+        else:
+            off, cnt, total = self.p_off[g], self.p_cnt[g], self.pieces
+        level = torch.ceil(torch.log2(cnt.clamp_min(1).to(DT))).long()
         for k in torch.unique(level).tolist():
             rows = torch.nonzero(level == k)[:, 0]
-            T = int(cnt[rows].max())
+            T = max(1, int(cnt[rows].max()))
             ar = torch.arange(T, device=g.device)
             step = max(1, self.elements // T)
             for s in range(0, len(rows), step):
                 r = rows[s:s + step]
-                idx = (self.p_off[g[r]][:, None] + ar[None]).clamp_max(self.pieces - 1)
+                idx = (off[r][:, None] + ar[None]).clamp_max(total - 1)
+                if strip:
+                    idx = self.b_piece[idx]
                 yield r, idx, ar[None] < cnt[r][:, None], ar
 
     def _table(self):
@@ -533,14 +582,21 @@ class MeshChart:
             slope[r] = (self.t_rho[idx] * length * live).sum(1)
         return below, slope
 
+    def _slope(self, g, a):
+        """Area of patch g per unit a at a: the second value of ``_below``, from the pieces of the strip of a."""
+        slope = torch.zeros(len(g), dtype=DT, device=g.device)
+        for r, idx, live, _ in self._batches(g, a):
+            _, _, length, _ = _section(self.t_ab[idx], a[r][:, None], (a[r] >= self.p_amax[g[r]])[:, None])
+            slope[r] = (self.t_rho[idx] * length * live).sum(1)
+        return slope
+
     def density(self, patch, u):
         """Area density of the chart relative to uniform: the area element is area(patch) * density du dv."""
         if self.chart == "area":
             return torch.ones(len(patch), dtype=DT, device=patch.device)
         g = patch % self.G
         span = self.p_amax[g] - self.p_amin[g]
-        _, slope = self._below(g, self.p_amin[g] + u.clamp(0, 1) * span)
-        return slope * span / self.patch_area[g]
+        return self._slope(g, self.p_amin[g] + u.clamp(0, 1) * span) * span / self.patch_area[g]
 
     def uniform_u(self, patch, r):
         """Chart coordinate u of an area-uniform draw r in [0, 1] (the identity for the area chart)."""

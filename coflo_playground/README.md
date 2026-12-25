@@ -238,7 +238,7 @@ orientation only:
 | state build | 3.9 to 4.1 s; the first one about 4.7 s, with 1.7 s for the link relation |
 
 Other scenes, same budget: `sss` 6.1 to 6.3 s (the medium takes most of it),
-`area` 0.8 s, `cushion` 0.9 s (the first one 4.3 s, with 3.1 s for the link
+`area` 0.8 s, `cushion` 0.8 s (the first one 1.8 s, with 0.6 s for the link
 relation), `glass --readout first` 2.1 s.
 
 ## Controls
