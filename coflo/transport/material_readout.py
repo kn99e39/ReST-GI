@@ -241,7 +241,7 @@ class MaterialField:
         measure = car.patch_area[patch] * car.bin_projected[bins]
         return (density / measure[:, None]).to(self._values.dtype)
 
-    def assemble(self, reconstruct=False):
+    def assemble(self, reconstruct=False, poles=False):
         """The assembled readout moments in place (coflo.transport.readout.assemble_values): the patches' own rows
         as any dense outgoing state, every further block over its faces. Returns the field."""
         if self._values is None:
@@ -249,6 +249,8 @@ class MaterialField:
         car, sizes = self.carrier, self.base.lattice.sizes
         per = car.NB * self.base.lattice.per
         more = dict(reconstruct=True) if reconstruct else {}
+        if poles:
+            more["poles"] = True
         assemble_values(self._values[:car.NP * per], car, sizes, **more)
         first = car.NP
         for _, patches in self.readout.extra:

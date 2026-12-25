@@ -144,6 +144,7 @@ class Scene:
     family = None
     up = "z"
     reconstruct = False                 # readout of the state: assembled (canonical); True adds the mesh edge reconstruction
+    pole_join = False                   # True joins the state at the poles of analytic spheres (readout.assemble_values)
     readout = "first"                   # where the camera reads the state: at the "first" hit (the default readout
                                         # of CoFLO, TransportCamera.trace_first) or at the "second" (trace)
 
@@ -219,6 +220,9 @@ class TourScene(Scene):
     def __init__(self, case, resolution, edit_mode="inplace"):
         super().__init__(resolution, edit_mode)
         self.family = self.case = case
+        # the sss sphere's pole faces the camera and its state is smooth there: the nodes of that pole are read
+        # joined (measured in coflo.transport.readout; the area-light room's sphere is the case against a default)
+        self.pole_join = case == "sss"
         self.fixtures, self.scenes_b = experiment_modules()
         self.fixtures.add("ecro_dyn101", "ecro86", "ecro_material100")
         import scene86

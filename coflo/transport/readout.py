@@ -13,13 +13,32 @@ inverse, and no change to interior nodes (the reconstruction keeps the lattice's
 
 Shared edges come from the carrier's parameterisation alone:
 - spatial: neighbouring patches of one face grid (u wraps on a sphere face). Never across faces, so creases between
-  faces stay discontinuous. Grid edges that collapse to a point (the sphere's poles) are left as they are: there the
-  local frame rotates with the azimuth and the angular nodes of neighbouring patches do not correspond. The patches
-  of a mesh surface (coflo.geometry.mesh) are left as they are spatially: their neighbours are not a grid;
+  faces stay discontinuous. Grid edges that collapse to a point (the sphere's poles) are left as they are unless
+  ``poles`` is asked for (below). The patches of a mesh surface (coflo.geometry.mesh) are left as they are spatially:
+  their neighbours are not a grid;
 - angular: neighbouring direction bins of one address (sectors wrap in phi; ring edges are weighted by the rings'
-  projected solid angles). The surface normal (where every sector meets) and the horizon are left as they are.
+  projected solid angles), and the surface normal, where every sector of the last ring meets: all nodes on that edge
+  are the one direction n. The horizon is left as it is.
 Frames are a function of the surface point on these faces, so a shared edge has the same local direction on both
 sides.
+
+Poles of a sphere face (WL145, ``poles=True``; not the default). The grid edge that collapses to a pole is one
+surface point for every node along u, but the local frame there turns with the azimuth: the tangent is the azimuthal
+one, so the same world direction has the local azimuth phi -/+ u (south / north pole) at the node at u. The nodes of
+that edge are therefore one function F of the direction in a frame fixed at the pole, seen by the node at u as F
+shifted in phi by u. The join replaces the moments on the edge by the nearest such set (least squares over all nodes
+of the edge, solved per frequency in phi; a shift between lattice nodes is the linear interpolation the lattice
+itself uses). It is a projection: linear, idempotent, flux conserving, and it leaves a set that already is of that
+form unchanged.
+What it trades: left apart, the nodes of the edge hold one value per meridian, each the state at the centroid of its
+one-sided hat (a third of the node spacing away from the pole), so a camera that looks at a pole sees their bias and
+their noise as wedges and arcs around it; joined, the edge is one value, which is right where the state changes
+little over the polar patches and wrong where it changes much there. A polar patch is wide: the first node spacing
+spans 24 degrees of the sphere with 6 patch rows and 29 degrees with 4. Measured (Playground, 2026-12-25): on the
+sss sphere, whose pole faces the camera, the join removes the pattern and lowers the seed-to-seed difference near
+the pole from 1.8 % to 0.5 %; on the diffuse sphere of the area-light room, whose lower pole is lit from the side by
+the floor's reflection of the light, it more than doubles the value read near that pole (seen in the floor's
+reflection; the path-traced image agrees with the nodes left apart).
 
 Mesh faces (WL141) have no grid, so their shared nodes are found geometrically (``node_correspondence``): spatial
 lattice nodes are one degree of freedom when they are the same surface point with the same local frame, on the same
@@ -284,10 +303,42 @@ def _assemble_mesh(v, carrier, sizes, row_of, reconstruct=False, budget=1 << 28)
         start = stop
 
 
-def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct=False):
+def _join_pole(row, nz, nphi, sizes, north):
+    """Moments on the row of spatial nodes that collapses to a pole of a sphere face, [nu, NB, ns0, NA, 3] (after the
+    joins along u and of the direction bins) -> the joined moments (see the module text)."""
+    ns0, _, na0, na1 = sizes
+    nu = row.shape[0]
+    K, M = nu * (ns0 - 1), nphi * (na1 - 1)                 # distinct nodes along u and along phi
+    x = row.reshape(nu, nz, nphi, ns0, na0, na1, 3).to(torch.float64)
+    # full-hat moments of the distinct nodes: a shared node holds half of its hat's moment on each side
+    d = x[:, :, :, :ns0 - 1, :, :na1 - 1].clone()
+    d[:, :, :, 0] *= 2
+    d[:, :, :, :, :, 0] *= 2
+    d = d.permute(0, 3, 1, 4, 2, 5, 6).reshape(K, nz, na0, M, 3)
+    # node k at u = k / K reads F at its local phi index m as F(m + t_k)
+    t = torch.arange(K, dtype=torch.float64, device=row.device) * (M / K) * (-1.0 if north else 1.0)
+    j, f = torch.floor(t), t - torch.floor(t)
+    omega = 2 * math.pi * torch.arange(M // 2 + 1, dtype=torch.float64, device=row.device) / M
+    sigma = torch.polar(torch.ones_like(omega)[None], omega[None] * j[:, None]) \
+        * ((1 - f)[:, None] + f[:, None] * torch.polar(torch.ones_like(omega), omega)[None])       # [K, frequencies]
+    sigma = sigma.view(K, 1, 1, -1, 1)
+    D = torch.fft.rfft(d, dim=3)
+    F = (sigma.conj() * D).sum(0, keepdim=True) / (sigma.abs() ** 2).sum(0, keepdim=True)
+    d = torch.fft.irfft(sigma * F, n=M, dim=3)
+    d = d.reshape(nu, ns0 - 1, nz, na0, nphi, na1 - 1, 3).permute(0, 2, 4, 1, 3, 5, 6).clone()
+    d[:, :, :, 0] *= .5
+    d[:, :, :, :, :, 0] *= .5
+    x[:, :, :, :ns0 - 1, :, :na1 - 1] = d
+    x[:, :, :, :ns0 - 1, :, na1 - 1] = x[:, :, :, :ns0 - 1, :, 0].roll(-1, dims=2)
+    x[:, :, :, ns0 - 1] = x[:, :, :, 0].roll(-1, dims=0)
+    return x.reshape(row.shape).to(row.dtype)
+
+
+def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct=False, poles=False):
     """In place on the moments of an outgoing state: values [n_patches * NB * per, 3] for all carrier patches, or for
     the given patches (sorted, whole faces; faces only partly present are left as they are). Returns values.
-    ``reconstruct`` adds the edge reconstruction of mesh faces (see the module text)."""
+    ``reconstruct`` adds the edge reconstruction of mesh faces, ``poles`` the join at the poles of sphere faces (see
+    the module text)."""
     ns0, ns1, na0, na1 = sizes
     NB, NA = carrier.NB, na0 * na1
     n_rows = carrier.NP if patches is None else len(patches)
@@ -331,6 +382,9 @@ def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct
     a = values.view(n_rows, carrier.nz, carrier.nphi, ns0 * ns1, na0, na1, 3)
     om = torch.tensor([2 * r + 1 for r in range(carrier.nz)], dtype=values.dtype, device=values.device)
     w = (om[:-1] / (om[:-1] + om[1:])).view(1, -1, 1, 1, 1, 1)       # ring projected solid angles
+    share = torch.ones(na1, dtype=values.dtype, device=values.device)    # node measures along phi on the normal's edge
+    share[0] = share[-1] = .5
+    share = (share / (carrier.nphi * (na1 - 1))).view(1, 1, 1, na1, 1)
     for p0 in range(0, n_rows, chunk):
         blk = a[p0:p0 + chunk]
         left, right = blk[..., na1 - 1, :], blk[..., 0, :]                # sectors wrap in phi
@@ -344,6 +398,15 @@ def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct
             top[:, :-1] = s * w
             bottom[:, 1:] = s * (1 - w)
             del s
+        normal = blk[:, carrier.nz - 1, :, :, na0 - 1]                    # [patches, sectors, spatial, na1, 3]
+        normal.copy_(normal.sum((1, 3), keepdim=True) * share)
+    for f, k0 in first.items() if poles else ():                         # after the joins above
+        _i, kind, _o, _eu, _ev, nu, nv = carrier._faces[f]
+        if kind == "sphere":
+            face = v[k0:k0 + nu * nv].view(nv, nu, NB, ns0, ns1, NA, 3)
+            face[0, :, :, :, 0] = _join_pole(face[0, :, :, :, 0], carrier.nz, carrier.nphi, sizes, north=False)
+            face[nv - 1, :, :, :, ns1 - 1] = _join_pole(face[nv - 1, :, :, :, ns1 - 1], carrier.nz, carrier.nphi, sizes,
+                                                        north=True)
     return values
 
 

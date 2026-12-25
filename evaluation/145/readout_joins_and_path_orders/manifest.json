@@ -1,0 +1,591 @@
+{
+ "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md, section 19",
+ "date": "2026-12-25",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/ (first-hit readout); base commit 2511e5ab plus the change of section 19",
+ "protocol": "development measurements, no frozen protocol; draft budget, 256 x 256, 64 camera samples, seeds 100 / 200 / 300",
+ "error_scale": "absolute error maps: white = 10 % of the reference's 99.5th percentile; stretched panels state their range in the panel",
+ "sources": "results/coflo145/first_hit_dev/readout_joins_and_path_orders/ (not tracked): scripts, npz images, logs",
+ "note": "the images of figure 01 were built before the readout change (surface normal join)",
+ "files": {
+  "01_sss_draft_by_path_orders_learned_and_physical_vs_path_traced_6_and_16_interactions_with_error_maps.png": {
+   "sha256": "da6650766a6408c1d36f8ba5836f77df931181a3b0cac7f03b1b3141546ae3a6",
+   "bytes": 773603
+  },
+  "02_sss_sphere_and_back_wall_contrast_stretched_nodes_apart_vs_normal_joined_vs_poles_joined.png": {
+   "sha256": "f15fe2c497177a98c5197a0e4b11c380a30bf2eb6c4fe3f5e557b453ba56c807",
+   "bytes": 70232
+  },
+  "03_sss_draft_total_image_nodes_apart_vs_joined_vs_path_traced_with_error_maps.png": {
+   "sha256": "ea5def761fe03a3b783baee9ef70cf6e3ae2f5e239a5dbf625e480afc2b0822b",
+   "bytes": 273860
+  },
+  "04_area_floor_reflection_of_sphere_lower_pole_by_pole_treatment_vs_path_traced.png": {
+   "sha256": "0b88b4dd187853ce2265729f6a2570b508b070012412c96353980dac8bf12c07",
+   "bytes": 25165
+  },
+  "05_area_draft_nodes_apart_vs_surface_normal_joined_vs_path_traced_with_difference.png": {
+   "sha256": "c32e804746117e160ae1ddf50dc48d4f4136c44303373561f70a6d8dc993a0a3",
+   "bytes": 161139
+  },
+  "numbers.json": {
+   "sha256": "3a95f138e75bccc077968c8411209c5859109754dae9cb171eac7500c05dd67a",
+   "bytes": 10615
+  }
+ },
+ "source_files": {
+  "fig19.py": "782b04cb01800e28be9ba7a5cd539e5b4dffdf346b99a658450b5f1dd3c194ca",
+  "pg_orders2.py": "71fc05028f22b829d0d52753a85688955f671a11cbefd83663a1cee4b2a5537e",
+  "pg_run.py": "92b27506163cb38632d1d6b07aaa4d159b77462e561f55848e59a402262c340c",
+  "ref_run2.py": "ee4087f4fba64de7063465b8fca01c6faa3eb80cad9873e5ba42588e59bd76c0",
+  "ref_mi.py": "2c01c628f1fd529ef85e96f5c74bc0b1dd9f6d0b7364bf9d39d44a0161f21270",
+  "gbuf.py": "35d5d1e76595c5194fd0c6ff6a581f200a8377b8de02f3c6b2237ecda3b5197b",
+  "pole_check.py": "78438640a60203a342410e5c3796bd7097de3333debdd661b8f75ef293d205f6",
+  "probe_area.py": "bc85a193b9f0a8a9cb0d61480874edba9c68a3ff9c2de70593d04e516b7feb55",
+  "c_unit.py": "636e6002d8f9b6f56b4913e69bfe9eb8dbc695e9960682b09e7821e56a1b9069",
+  "ref_sss.npz": "0b0b32724d58580609ed37067e582a671df7252447a1c86886e7aabb6bb30403",
+  "ref_sss_k16.npz": "08ab9368c5690c1eabb2f73d8c91f7c56a59cdd174c57e9e749bab0e62808e7c",
+  "ref_area.npz": "f652a0f65f9d14dda4781ab599c6de2c2f367fedd3eca61603f24d36d446258d",
+  "orders_sss.npz": "b0e76302a242b3ac7fcad3dd4ef41531ee4e1e27a044bf78f3937d95605fbd70",
+  "orders_sss_o3.npz": "98907d4b876d0cc4ca9fddc351aff78ec76ee382073387cb81f59c10d868fbf0",
+  "orders_sss_o5.npz": "cfb0d5fe6f6298288b459ebadc0c744eb9d900fe47c473c77bfe5412aa0cbf29",
+  "orders_sss_o6.npz": "a0cca4af1af639fa5485ee15f9679e6b066efd024e13cc43511fb2016cfdf807",
+  "orders_sss_traced.npz": "228090b4570d6cc18b5ea632d142ccc61536ea27ca94531dd139bf3b0197be2e",
+  "fin_sss_draft.npz": "f2a210a854c62181ecff0755a68a687479de730ef32a58e2042f57af4073ae6f",
+  "pole_none_sss.npz": "e518e1e89ae010f1587f2a72ecb901073830590a7f493a714852e98b961de085",
+  "final_sss_draft.npz": "ddfdf7bb8e6fd4e972885f748c0e1fd8e9b37a1bae480e193c642faca1a8f0ea",
+  "pole_reconstruct_sss.npz": "ef1a1b6b1b9d451e67adad56804bbbb61fb51e839be15aa547729a994e21f583",
+  "fin_area_draft.npz": "42a42b0ecc6b0c37066f302627585ba82578ec325dc813ed11413afed555e5a3",
+  "final_area_draft.npz": "a062d899fcbdee594fb6b74910a472d539d37fa811124cb5367e86ef89f86988",
+  "join_area_draft.npz": "8f4813d1f2a0193399e4be25f3997486dd2849ac247ce3e1532040e394b411c2",
+  "pole_reconstruct_area.npz": "0cf77a19f51f7d540602703c3409e04b1f4e88405e6ecb7eeadc79a282c83190",
+  "fin_near_draft.npz": "41e1d88d846a9ca8e9c1f3ceca43b2491a74180b5a1ec70efcaa3bb8f74b1dba",
+  "join_near_draft.npz": "831bf495c3272124a586226b5bf957c2f9677c1f166129e562607c6a4654a847",
+  "fin_cushion_draft.npz": "0e83d5c9e870f978c93198334e0c7f90666d4c3a5b5f02fccabcfcb73af8aa27",
+  "join_cushion_draft.npz": "520832e3202fe6ab3b29799d640b89f57e79896dee30b4b3439ebde552c26efc",
+  "join_cushion_draft2.npz": "998493e5973270c4d12f865a70fc97e382ff7404e7e16def8bcbd51c49f57772",
+  "fin_glass_draft.npz": "550fe2fbbe78fd359632caee0b624c96096c45a25419f6acfe4c35ac955c08b8",
+  "join_glass_draft.npz": "a12ae65cb6715431faa33bc56290bc14b48bb305f50be8d5def2c7de327ed425",
+  "gbuf_sss.npz": "9086b6d33d8f62baa7b3d9cbbf535f8adc3d7e9b99a3311dba3a0893fb33281a",
+  "tests_C3.log": "912e0797641e9b62753a9704bfde22886c30c854b1fbfbcf6d891234e742f5ab",
+  "ref_sss_k16.log": "6bd16c656878147f19ea14f889dfb77eef1d2d558e3fa312b1f2eae1b3e16911",
+  "orders_sss_o5.log": "50b9353763f237199d8c47337d1412417fec32b8de9306b52159b60b8acddc88",
+  "orders_sss_o6.log": "0405244d261d4be21c12e6791924a641c8563bd5441f279890abc1c09dda72a4",
+  "orders_sss_traced.log": "6380b06582be3a8618158c65c24827adaaed6102278f8380b227d99b477a7e80",
+  "orders_sss.log": "b1e259fa64c9e07933b0a5265b49cbc1e341a1bf90d3e69d5df2fd9665db2e4d"
+ },
+ "numbers": {
+  "references": {
+   "truncated": {
+    "renderer": "fixture path tracer (experiments/ecro86/pt86.py through pt100), D = 6 interactions",
+    "spp": 4096
+   },
+   "deep": {
+    "renderer": "same, kmax = 16",
+    "spp": 2048
+   },
+   "h_deep_over_h_truncated": {
+    "frame": 1.0948,
+    "wall": 1.0863,
+    "floor": 1.1111,
+    "sphere": 1.1119
+   },
+   "total_deep_over_total_truncated": {
+    "frame": 1.0179,
+    "wall": 1.0096,
+    "floor": 1.0575,
+    "sphere": 1.0594
+   }
+  },
+  "sss_path_orders": {
+   "learned Global part (default)": {
+    "higher_orders_over_h_truncated": {
+     "frame": 0.8926,
+     "wall": 0.8943,
+     "floor": 0.9236,
+     "sphere": 0.9138
+    },
+    "higher_orders_over_h_deep": {
+     "frame": 0.8153,
+     "wall": 0.8233,
+     "floor": 0.8313,
+     "sphere": 0.8219
+    },
+    "total_vs_truncated": {
+     "frame": {
+      "rms_percent": 2.69,
+      "mean_percent": -2.03
+     },
+     "wall": {
+      "rms_percent": 1.47,
+      "mean_percent": -1.34
+     },
+     "floor": {
+      "rms_percent": 6.08,
+      "mean_percent": -3.45
+     },
+     "sphere": {
+      "rms_percent": 5.71,
+      "mean_percent": -3.93
+     }
+    },
+    "total_vs_deep": {
+     "frame": {
+      "rms_percent": 4.38,
+      "mean_percent": -3.75
+     },
+     "wall": {
+      "rms_percent": 2.39,
+      "mean_percent": -2.27
+     },
+     "floor": {
+      "rms_percent": 10.26,
+      "mean_percent": -8.71
+     },
+     "sphere": {
+      "rms_percent": 10.6,
+      "mean_percent": -9.31
+     }
+    }
+   },
+   "physical orders 2..3": {
+    "higher_orders_over_h_truncated": {
+     "frame": 0.5143,
+     "wall": 0.541,
+     "floor": 0.4858,
+     "sphere": 0.4786
+    },
+    "higher_orders_over_h_deep": {
+     "frame": 0.4698,
+     "wall": 0.498,
+     "floor": 0.4372,
+     "sphere": 0.4304
+    },
+    "total_vs_truncated": {
+     "frame": {
+      "rms_percent": 9.95,
+      "mean_percent": -9.15
+     },
+     "wall": {
+      "rms_percent": 5.33,
+      "mean_percent": -5.26
+     },
+     "floor": {
+      "rms_percent": 27.05,
+      "mean_percent": -26.09
+     },
+     "sphere": {
+      "rms_percent": 27.68,
+      "mean_percent": -26.94
+     }
+    },
+    "total_vs_deep": {
+     "frame": {
+      "rms_percent": 11.62,
+      "mean_percent": -10.74
+     },
+     "wall": {
+      "rms_percent": 6.24,
+      "mean_percent": -6.15
+     },
+     "floor": {
+      "rms_percent": 31.04,
+      "mean_percent": -30.11
+     },
+     "sphere": {
+      "rms_percent": 31.84,
+      "mean_percent": -31.04
+     }
+    }
+   },
+   "physical orders 2..6": {
+    "higher_orders_over_h_truncated": {
+     "frame": 0.9928,
+     "wall": 0.993,
+     "floor": 1.0186,
+     "sphere": 1.0035
+    },
+    "higher_orders_over_h_deep": {
+     "frame": 0.9068,
+     "wall": 0.9141,
+     "floor": 0.9168,
+     "sphere": 0.9025
+    },
+    "total_vs_truncated": {
+     "frame": {
+      "rms_percent": 1.28,
+      "mean_percent": -0.14
+     },
+     "wall": {
+      "rms_percent": 0.5,
+      "mean_percent": -0.24
+     },
+     "floor": {
+      "rms_percent": 4.95,
+      "mean_percent": 1.46
+     },
+     "sphere": {
+      "rms_percent": 4.18,
+      "mean_percent": 0.81
+     }
+    },
+    "total_vs_deep": {
+     "frame": {
+      "rms_percent": 2.48,
+      "mean_percent": -1.89
+     },
+     "wall": {
+      "rms_percent": 1.32,
+      "mean_percent": -1.19
+     },
+     "floor": {
+      "rms_percent": 6.5,
+      "mean_percent": -4.06
+     },
+     "sphere": {
+      "rms_percent": 6.9,
+      "mean_percent": -4.84
+     }
+    }
+   },
+   "physical orders 2..12": {
+    "higher_orders_over_h_truncated": {
+     "frame": 1.0842,
+     "wall": 1.0766,
+     "floor": 1.1284,
+     "sphere": 1.1084
+    },
+    "higher_orders_over_h_deep": {
+     "frame": 0.9903,
+     "wall": 0.9911,
+     "floor": 1.0156,
+     "sphere": 0.9968
+    },
+    "total_vs_truncated": {
+     "frame": {
+      "rms_percent": 2.06,
+      "mean_percent": 1.58
+     },
+     "wall": {
+      "rms_percent": 0.8,
+      "mean_percent": 0.68
+     },
+     "floor": {
+      "rms_percent": 8.52,
+      "mean_percent": 7.14
+     },
+     "sphere": {
+      "rms_percent": 7.34,
+      "mean_percent": 6.36
+     }
+    },
+    "total_vs_deep": {
+     "frame": {
+      "rms_percent": 1.43,
+      "mean_percent": -0.2
+     },
+     "wall": {
+      "rms_percent": 0.62,
+      "mean_percent": -0.27
+     },
+     "floor": {
+      "rms_percent": 5.09,
+      "mean_percent": 1.31
+     },
+     "sphere": {
+      "rms_percent": 4.51,
+      "mean_percent": 0.4
+     }
+    }
+   },
+   "physical orders 2..12, traced coupling": {
+    "higher_orders_over_h_truncated": {
+     "frame": 1.0827,
+     "wall": 1.0758,
+     "floor": 1.11,
+     "sphere": 1.1218
+    },
+    "higher_orders_over_h_deep": {
+     "frame": 0.9889,
+     "wall": 0.9903,
+     "floor": 0.9991,
+     "sphere": 1.0089
+    },
+    "total_vs_truncated": {
+     "frame": {
+      "rms_percent": 2.27,
+      "mean_percent": 1.58
+     },
+     "wall": {
+      "rms_percent": 1.06,
+      "mean_percent": 0.75
+     },
+     "floor": {
+      "rms_percent": 8.16,
+      "mean_percent": 5.99
+     },
+     "sphere": {
+      "rms_percent": 8.57,
+      "mean_percent": 7.67
+     }
+    },
+    "total_vs_deep": {
+     "frame": {
+      "rms_percent": 1.7,
+      "mean_percent": -0.2
+     },
+     "wall": {
+      "rms_percent": 0.84,
+      "mean_percent": -0.2
+     },
+     "floor": {
+      "rms_percent": 5.56,
+      "mean_percent": 0.22
+     },
+     "sphere": {
+      "rms_percent": 4.65,
+      "mean_percent": 1.63
+     }
+    }
+   },
+   "learned Global part, traced coupling": {
+    "higher_orders_over_h_truncated": {
+     "frame": 0.8914,
+     "wall": 0.8902,
+     "floor": 0.9285,
+     "sphere": 0.9417
+    },
+    "higher_orders_over_h_deep": {
+     "frame": 0.8142,
+     "wall": 0.8195,
+     "floor": 0.8357,
+     "sphere": 0.8469
+    },
+    "total_vs_truncated": {
+     "frame": {
+      "rms_percent": 2.99,
+      "mean_percent": -2.02
+     },
+     "wall": {
+      "rms_percent": 1.64,
+      "mean_percent": -1.31
+     },
+     "floor": {
+      "rms_percent": 6.73,
+      "mean_percent": -3.4
+     },
+     "sphere": {
+      "rms_percent": 4.06,
+      "mean_percent": -1.86
+     }
+    },
+    "total_vs_deep": {
+     "frame": {
+      "rms_percent": 4.57,
+      "mean_percent": -3.73
+     },
+     "wall": {
+      "rms_percent": 2.48,
+      "mean_percent": -2.24
+     },
+     "floor": {
+      "rms_percent": 10.54,
+      "mean_percent": -8.65
+     },
+     "sphere": {
+      "rms_percent": 8.61,
+      "mean_percent": -7.36
+     }
+    }
+   },
+   "physical orders 2..5 (own run, with its learned state)": {
+    "higher_orders_over_h_truncated": {
+     "frame": 0.916,
+     "wall": 0.9225,
+     "floor": 0.9289,
+     "sphere": 0.9131
+    },
+    "learned_over_physical_at_the_same_depth": {
+     "frame": 0.9745,
+     "wall": 0.9696,
+     "floor": 0.9943,
+     "sphere": 1.0009
+    },
+    "total_vs_truncated": {
+     "frame": {
+      "rms_percent": 2.12,
+      "mean_percent": -1.59
+     },
+     "wall": {
+      "rms_percent": 1.1,
+      "mean_percent": -1.02
+     },
+     "floor": {
+      "rms_percent": 5.83,
+      "mean_percent": -3.18
+     },
+     "sphere": {
+      "rms_percent": 5.81,
+      "mean_percent": -4.15
+     }
+    }
+   },
+   "single over e2 (n = 2)": {
+    "frame": 0.9882,
+    "wall": 0.9858,
+    "floor": 1.013,
+    "sphere": 1.0154
+   }
+  },
+  "sss_readout_joins": {
+   "nodes left apart (commit 2511e5ab)": {
+    "seed_difference_percent": {
+     "sphere": 1.18,
+     "pole_cap_radius_14_px": 1.84,
+     "frame": 0.24
+    },
+    "wall_image_over_reference_std_percent_per_3_degree_step": {
+     "ring 6..30 px": 0.31,
+     "ring 30..60 px": 0.47
+    },
+    "seed_100_vs_truncated": {
+     "frame": {
+      "rms_percent": 2.69,
+      "mean_percent": -2.03
+     },
+     "wall": {
+      "rms_percent": 1.47,
+      "mean_percent": -1.34
+     },
+     "floor": {
+      "rms_percent": 6.08,
+      "mean_percent": -3.45
+     },
+     "sphere": {
+      "rms_percent": 5.71,
+      "mean_percent": -3.93
+     }
+    }
+   },
+   "surface normal joined": {
+    "seed_difference_percent": {
+     "sphere": 1.13,
+     "pole_cap_radius_14_px": 1.73,
+     "frame": 0.24
+    },
+    "wall_image_over_reference_std_percent_per_3_degree_step": {
+     "ring 6..30 px": 0.19,
+     "ring 30..60 px": 0.37
+    },
+    "seed_100_vs_truncated": {
+     "frame": {
+      "rms_percent": 2.67,
+      "mean_percent": -2.02
+     },
+     "wall": {
+      "rms_percent": 1.44,
+      "mean_percent": -1.33
+     },
+     "floor": {
+      "rms_percent": 6.08,
+      "mean_percent": -3.45
+     },
+     "sphere": {
+      "rms_percent": 5.72,
+      "mean_percent": -3.93
+     }
+    }
+   },
+   "normal and sphere poles joined (sss default now)": {
+    "seed_difference_percent": {
+     "sphere": 0.91,
+     "pole_cap_radius_14_px": 0.51,
+     "frame": 0.24
+    },
+    "wall_image_over_reference_std_percent_per_3_degree_step": {
+     "ring 6..30 px": 0.19,
+     "ring 30..60 px": 0.37
+    },
+    "seed_100_vs_truncated": {
+     "frame": {
+      "rms_percent": 2.67,
+      "mean_percent": -2.03
+     },
+     "wall": {
+      "rms_percent": 1.44,
+      "mean_percent": -1.33
+     },
+     "floor": {
+      "rms_percent": 6.08,
+      "mean_percent": -3.45
+     },
+     "sphere": {
+      "rms_percent": 5.83,
+      "mean_percent": -4.11
+     }
+    }
+   }
+  },
+  "area_pole": {
+   "reference": {
+    "renderer": "Mitsuba path integrator, max_depth 17, fixture sensor",
+    "spp": 65536
+   },
+   "nodes left apart (commit 2511e5ab)": {
+    "floor_spot": {
+     "rms_percent": 15.69,
+     "mean_percent": 6.21
+    },
+    "frame": {
+     "rms_percent": 16.66,
+     "mean_percent": 0.18
+    }
+   },
+   "surface normal joined (area default now)": {
+    "floor_spot": {
+     "rms_percent": 15.69,
+     "mean_percent": 6.21
+    },
+    "frame": {
+     "rms_percent": 16.66,
+     "mean_percent": 0.18
+    }
+   },
+   "normal and sphere poles joined": {
+    "floor_spot": {
+     "rms_percent": 22.75,
+     "mean_percent": 12.73
+    },
+    "frame": {
+     "rms_percent": 16.66,
+     "mean_percent": 0.19
+    }
+   },
+   "normal joined, pole edge reconstructed": {
+    "floor_spot": {
+     "rms_percent": 15.68,
+     "mean_percent": 6.21
+    },
+    "frame": {
+     "rms_percent": 16.66,
+     "mean_percent": 0.18
+    }
+   }
+  },
+  "area_normal_join": {
+   "joined_minus_apart_rms_percent_of_mean": 0.11
+  },
+  "other_scenes_joined_vs_apart": {
+   "near": {
+    "joined_minus_apart_rms_percent_of_mean": 0.001
+   },
+   "cushion": {
+    "joined_minus_apart_rms_percent_of_mean": 0.502,
+    "same_code_second_run_rms_percent_of_mean": 0.549
+   },
+   "glass": {
+    "joined_minus_apart_rms_percent_of_mean": 0.381
+   }
+  }
+ }
+}

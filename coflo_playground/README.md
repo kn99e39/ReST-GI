@@ -328,14 +328,23 @@ image pixel wide, so a higher resolution gives finer lines.
   visible at the `draft` budget as slow blotches on walls; they change with
   the seed and fade with the budget and with refine rounds. With the link
   coupling a draft image of `near`, `sss` or `area` differs between seeds by
-  0.1 to 0.3 % of its mean. In `sss` a faint star stays at the pole of the
-  sphere's patch grid. Independent of the budget, a wall can show faint rays
-  around the point straight in front of the camera (below 1 % RMS in `sss`):
-  the state is not exactly constant over the outgoing direction on a diffuse
-  surface. The second-hit readout hides these.
+  0.1 to 0.3 % of its mean. Two builds of a traced scene with the same seed
+  are not identical either (`cushion`: 0.5 % of the mean).
+- **Poles of an analytic sphere.** The nodes on the edge of the patch grid
+  that collapses to a pole are read apart, one value per meridian, except in
+  `sss`, where they are joined (`pole_join`): that sphere's pole faces the
+  camera and showed a star there. Joined nodes are wrong where the light
+  changes much over the polar patches, as on the lower pole of the sphere in
+  `area` (seen in the floor's reflection), so the join is not the default.
 - **Differences from a path-traced image that no budget removes.** In `sss`
   the sphere is about 4 % darker and the walls about 1.3 % darker than the
-  reference; in `near` the bright region beside the front box differs most.
+  reference of the fixture's path tracer. That reference stops at 6
+  interactions; the learned Global part of this checkpoint covers up to 5 at
+  the first hit, and a reference with 16 interactions is another 1.8 %
+  brighter (sphere 5.9 %). The state built from physical orders in place of
+  the learned part agrees with either reference at the matching depth (frame
+  mean within 0.2 %). In `near` the bright region beside the front box
+  differs most.
 - **Isolated bright pixels in `near` with `--readout second`.** They belong to
   the direct part, not to the state: the second-bounce term L2, where the
   second hit lies on the

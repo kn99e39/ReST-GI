@@ -106,3 +106,58 @@ def test_row_subset_equals_full_field_on_whole_faces():
     assemble_values(full, car, SIZES)
     assemble_values(rows, car, SIZES, patches=patches)
     assert torch.allclose(rows, full.view(car.NP, -1, 3)[patches].reshape(-1, 3))
+
+
+def test_surface_normal_is_one_direction_for_every_sector():
+    car = _Carrier([("rect", 2, 1)], nz=2, nphi=4)
+    g = torch.Generator().manual_seed(7)
+    v = torch.rand(car.NP * car.NB * 3025, 3, generator=g, dtype=torch.float64)
+    total = v.sum().item()
+    assemble_values(v, car, SIZES)
+    w = torch.ones(11, dtype=torch.float64)
+    w[0] = w[-1] = .5
+    at_normal = v.view(car.NP, 2, 4, 25, 11, 11, 3)[:, 1, :, :, 10] / w[:, None]       # [patch, sector, spatial, pp, 3]
+    assert torch.allclose(at_normal, at_normal[:, :1, :, :1].expand_as(at_normal))
+    assert abs(v.sum().item() / total - 1) < 1e-12
+
+
+def _world_direction_field(nv):
+    """A sphere carrier and the moments of a state whose radiance depends on the world direction alone."""
+    import math
+    from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
+    from coflo.transport.field import FunctionalField
+    eye = tuple(float(x) for x in torch.eye(4).reshape(-1))
+    car = SurfaceCarrier([SurfaceSpec("s", "sphere", eye, math.pi / nv + 1e-6)], device="cpu")
+    f = FunctionalField(car, 5, 11)
+    per, cells = f.lattice.per, car.NP * car.NB
+    q = f.lattice.node_coordinates(device="cpu")
+    q[:, 1] = q[:, 1].clamp(1e-13, 1 - 1e-13)              # the frame at a pole is its limit along the meridian
+    patch = torch.arange(car.NP).repeat_interleave(car.NB * per)
+    bins = torch.arange(car.NB).repeat_interleave(per).repeat(car.NP)
+    _, _, w = car.rays(patch, bins, q.repeat(cells, 1))
+    d0, d1 = torch.tensor([.3, .8, -.52], dtype=torch.float64), torch.tensor([-.6, .1, .79], dtype=torch.float64)
+    radiance = 1 + .5 * (w @ d0) + .3 * (w @ d1) ** 2
+    measure = (car.patch_area[:, None] * car.bin_projected[None]).reshape(-1, 1).double()
+    unit = (f._node_volume.double()[None] * measure)[..., None]                    # moments of unit radiance
+    return car, (radiance.view(cells, per, 1) * unit).repeat(1, 1, 3), unit
+
+
+def test_sphere_pole_edge_is_one_function_of_the_world_direction():
+    for nv, tolerance in ((5, 1e-5), (6, 5e-4)):            # the turn between nodes is 4 and 3 1/3 lattice nodes
+        car, true, unit = _world_direction_field(nv)
+        v = true.clone().reshape(-1, 3)
+        assemble_values(v, car, SIZES, poles=True)
+        assert float((v.view_as(true) / true - 1).abs().max()) < tolerance         # a consistent state stays
+        torch.manual_seed(1)
+        noisy = (true * (1 + .3 * torch.rand_like(true))).reshape(-1, 3)
+        apart = assemble_values(noisy.clone(), car, SIZES).view_as(true)           # the default leaves the poles
+        total = noisy.sum().item()
+        assemble_values(noisy, car, SIZES, poles=True)
+        assert abs(noisy.sum().item() / total - 1) < 1e-12
+        assert torch.allclose(assemble_values(noisy.clone(), car, SIZES, poles=True), noisy, rtol=0, atol=1e-12)
+        rows = noisy.view(nv, 2 * nv, 64, 5, 5, 121, 3)
+        assert torch.equal(rows[:, :, :, :, 1:4], apart.view_as(rows)[:, :, :, :, 1:4])   # only the pole edges change
+        assert not torch.allclose(rows[0, :, :, :, 0], apart.view_as(rows)[0, :, :, :, 0])
+        radiance = (noisy.view_as(true) / unit).view(nv, 2 * nv, 4, 16, 5, 5, 11, 11, 3)
+        for row in (radiance[0, :, 3, :, :, 0, 10], radiance[-1, :, 3, :, :, 4, 10]):  # the normal, at both poles
+            assert float((row.amax((0, 1, 2, 3)) - row.amin((0, 1, 2, 3))).max()) < 1e-9

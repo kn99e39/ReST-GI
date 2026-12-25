@@ -348,14 +348,15 @@ class CofloBackend:
         from coflo.transport.readout import assemble_values
         car = self.scene.car
         # the edge reconstruction is asked for only where it is used: branches without the WL141 readout lack the option
+        poles = dict(poles=True) if self.scene.pole_join else {}
         if read is not None:
-            read.field(new).assemble(reconstruct=self.scene.reconstruct)
+            read.field(new).assemble(reconstruct=self.scene.reconstruct, **poles)
         else:
-            assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}))
+            assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}), **poles)
         if q_rows is not None:
-            assemble_values(q_rows, car, (5, 5, 11, 11), patches=q_patches)
+            assemble_values(q_rows, car, (5, 5, 11, 11), patches=q_patches, **poles)
         if s_rows is not None:
-            assemble_values(s_rows, car, (5, 5, 11, 11), patches=q_patches)
+            assemble_values(s_rows, car, (5, 5, 11, 11), patches=q_patches, **poles)
         t["state_assemble"] = _ms(self._sync() - t0)
         if averaging:                       # running mean over state rounds (independent seeds)
             k = float(round_index)
