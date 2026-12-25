@@ -19,7 +19,7 @@ numbers are for looking at behaviour, not for a worklog.
 | State build after a sphere move, in place against rebuild | `near` and `sss`: the differences shrink with the budget as sampling noise does, and the image means agree within 0.1 %. Not run for `area` |
 | Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels (with the second-hit readout, before the first-hit readout became the default) |
 | First-hit readout (the default; `--readout`) | Backend only, outside the browser: `near`, `sss`, `area`, `cushion` and, with `--readout first`, `glass`; one draft state build each at the start pose, 256², 64 samples per pixel. The image mean differs from the second-hit readout by −1.4 % (`sss`) to +0.1 % (`area`). `sss` also with the `medium` and `phase_d` budgets. Not checked: the browser, edits, refine rounds, and accuracy against a path-traced reference |
-| Link coupling and the camera-side medium crossing (defaults of the first-hit readout; `--coupling`) | Backend only, outside the browser: draft state builds of all five scenes at the start pose, three seeds each. `sss` and `near` against path-traced references (4,096 samples per pixel): image mean −2.0 % and −1.6 %. Not checked: edits (the relation's update through the backend), the browser, refine rounds |
+| Link coupling and the camera-side medium crossing (defaults of the first-hit readout; `--coupling`) | Backend only, outside the browser: draft state builds of all five scenes at the start pose, three seeds each. `sss` and `near` against path-traced references (4,096 samples per pixel): image mean −2.0 % and −1.6 %. `cushion` (mesh surfaces in the relation) against a path-traced reference with the same path length (8 interactions, 32,768 samples per pixel): image mean −1.0 %; the same after one edit through the backend (cushion moved, cube turned; the relation is updated, not rebuilt): −0.9 %. Not checked: edits of the other scenes through the backend, the browser, refine rounds |
 | `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: one draft state build at the A_SPH configuration and one after a rebuild with the sphere and light moved inside the trained range (about 2.5 s per build, 7 to 9 GB peak); the direct, state and total images are finite. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft`, and accuracy against a path-traced reference |
 
 | `cushion`, both partitions | In-place editing against rebuild for a move and a turn: same object ids and patch indices, direct image within 2e-8 relative L2. State built at the start pose (`draft`, `medium`) and at one moved pose (`draft`): the mean of the n ≥ 3 part is 0.989 to 0.995 of a path-traced reference with the same path length. Browser with the grid partition: drag, turn, state rebuild |
@@ -151,6 +151,12 @@ external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cu
   physical operators only, each path order from the one before it, up to n = 8.
   Later bounces are missing. The learned part of CoFLO is therefore not visible
   in this scene.
+- The coupling between the orders comes from the link relation, as in the rooms
+  of analytic shapes. The two meshes hide what is behind them through a segment
+  test against the scene (`coflo.physical.tracing.segment_occluder`), run when
+  the relation is built or updated; no ray is traced while a state is built.
+  The first build takes about 3 s longer for the relation; after an edit the
+  relation is updated in about 0.6 s.
 - The state is read with the edge reconstruction that WL141 and WL141A report
   for these partitions. The other scenes use the canonical assembled readout.
 - The overlap rule uses the bounding boxes of the cushion and the cube, so it
@@ -180,10 +186,10 @@ The image is the sum of two parts.
   camera itself follows the light that crosses the sphere without scattering
   (the state read on the sphere holds the scattered light only). In `cushion`
   the state is the sum of the explicit path orders (`explicit_total`).
-  In `near`, `sss` and `area` the coupling C of the build comes from the link
-  relation of the carrier, which has no sampling noise and is kept between
-  builds; `--coupling traced` traces it instead, as `cushion` and `glass`
-  always do.
+  In `near`, `sss`, `area` and `cushion` the coupling C of the build comes
+  from the link relation of the carrier, which has no sampling noise and is
+  kept between builds; `--coupling traced` traces it instead, as `glass`
+  always does.
 
 `--readout second` gives the earlier order instead: the camera also traces the
 second bounce (n = 2) and reads the state at the second hit, where it is
@@ -229,7 +235,8 @@ orientation only:
 | state build | 3.5 to 3.6 s; the first one 5.2 s, with 1.8 s for the link relation |
 
 Other scenes, same budget: `sss` 6.1 to 6.2 s (the medium takes most of it),
-`area` 0.8 s, `cushion` 1.9 s, `glass --readout first` 2.1 s.
+`area` 0.8 s, `cushion` 1.3 s (the first one 4.5 s, with 3.0 s for the link
+relation), `glass --readout first` 2.1 s.
 
 ## Controls
 
@@ -257,7 +264,7 @@ says why.
 | `--preset` | `draft` | state budget: `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22 |
 | `--partition` | `atlas` | `cushion` only: `atlas` or `grid` |
 | `--readout` | `first`; `second` for `glass` | where the camera reads the state: at the first hit, or at the second hit after its own second bounce |
-| `--coupling` | `links` where the build can use them | how a state build applies the coupling C: `links` takes it from the link relation of the carrier (first-hit readout on rectangles, boxes and spheres: `near`, `sss`, `area`), `traced` traces packets off the outgoing state |
+| `--coupling` | `links` where the build can use them | how a state build applies the coupling C: `links` takes it from the link relation of the carrier (first-hit readout without a ray-interface domain: `near`, `sss`, `area`, `cushion`), `traced` traces packets off the outgoing state |
 | `--patch-view` | `off` | patch view at the start: `off`, `edges` or `colors` |
 | `--resolution` | 256 | viewport side in pixels (32 to 1024) |
 | `--edit-mode` | `inplace` | `inplace` edits the Mitsuba scene and moves the carrier; `rebuild` makes a new adapter per edit, as Phase D does |
@@ -324,12 +331,19 @@ image pixel wide, so a higher resolution gives finer lines.
   the host while a build runs. Another job on the same GPU may leave too
   little; `--state-memory host` lowers the peak at the cost of copies.
 - **The first-hit readout shows the state as it is.** With the traced coupling
-  (`cushion`, `glass`, `--coupling traced`) the state's sampling noise is
-  visible at the `draft` budget as slow blotches on walls; they change with
-  the seed and fade with the budget and with refine rounds. With the link
-  coupling a draft image of `near`, `sss` or `area` differs between seeds by
-  0.1 to 0.3 % of its mean. Two builds of a traced scene with the same seed
-  are not identical either (`cushion`: 0.5 % of the mean).
+  (`glass`, `--coupling traced`) the state's sampling noise is visible at the
+  `draft` budget as slow blotches on walls and on small patches (the shaded
+  side of the cushion); they change with the seed and fade with the budget
+  and with refine rounds. With the link coupling a draft image of `near`,
+  `sss` or `area` differs between seeds by 0.1 to 0.3 % of its mean, one of
+  `cushion` by 0.05 %. Two builds of a traced scene with the same seed are
+  not identical either (`cushion --coupling traced`: 0.5 % of the mean).
+- **The link coupling is a little dark.** One coupling step of the link
+  relation passes on 0.997 of what the traced coupling does (`cushion`,
+  measured on the first response), so a state of eight path orders is about
+  1.2 % below the traced one and the image about 0.6 %. Finer visibility
+  elements bring the step to 0.9986 at 2.2 times the entries; the default
+  keeps the coarser setting.
 - **Poles of an analytic sphere.** The nodes on the edge of the patch grid
   that collapses to a pole are read apart, one value per meridian, except in
   `sss`, where they are joined (`pole_join`): that sphere's pole faces the

@@ -20,7 +20,15 @@ surface at one end, re-evaluates the other leaves whose bundle meets a moved sur
 and keeps every other entry as it is; the result equals a build from nothing, entry by entry.
 
 Blockers are the carrier's analytic objects (sphere, box), named free-standing rectangles and fixed geometry given by
-the caller. Mesh surfaces do not block yet.
+the caller, tested in closed form. Mesh surfaces block when the caller gives an ``occluder`` (a segment test against
+the scene's geometry, ``coflo.physical.tracing.segment_occluder``; kernel relation only): the segments of a link that
+can meet a mesh's bound are tested against the scene, also where the link starts or ends on that mesh (a mesh is not
+convex), with the part of a segment inside the reach of a curved end element left out, since the flat cell that stands
+for the element is not on the surface. Without an occluder mesh surfaces do not block.
+
+Element areas. An element's area is its patch's area times the share of the patch its chart cell holds
+(``Elements.share``): 4^-level on a chart that is uniform in area, the integral of the chart's area density on a
+weighted chart (mesh charts of the atlas partition).
 
 ``LinkRelation`` is the reference implementation on tensors; ``coflo.transport.links_kernels.KernelLinkRelation`` is the
 same relation with the per-leaf work in fused kernels and is the one to use.
@@ -126,32 +134,78 @@ class Elements:
         inv = torch.linalg.inv(torch.stack([car.rest_pose(s.shape_id) for s in car.specs]))
         Ri, ti = inv[:, :3, :3], inv[:, :3, 3]
         half = lambda n: torch.full((n,), .5, dtype=DT, device=dev)
-        cen, nor, tan, cor = [], [], [], []
+        cen, nor, tan, cor, sha = [], [], [], [], []
         self.ebase, self.cbase = [0], [0]
+        profile = self._profiles(car, L)
+        along = torch.full((1,), car.nphi // 2, dtype=torch.long, device=dev)     # the bin that starts at the tangent
+
+        on_mesh = torch.tensor([sp.kind == "mesh" for sp in car.specs], dtype=torch.bool, device=dev)
+
+        def frames(p, u, v):
+            """Rest-frame point, normal and tangent at chart points. On a mesh the frame comes with the point: the
+            direction at azimuth 0 of a bin of the first ring lies in the plane of normal and tangent (looking the
+            point up again costs more than the point). Elsewhere it is the carrier's frame at the point."""
+            q = torch.stack((u, v, half(len(p)), torch.zeros(len(p), dtype=DT, device=dev)), -1)
+            x, n, w = car.rays(p, along.expand(len(p)), q)
+            t = w - n * (w * n).sum(-1, keepdim=True)
+            t = t / torch.linalg.norm(t, dim=-1, keepdim=True)
+            s = surf[p]
+            k = torch.nonzero(~on_mesh[s])[:, 0]
+            if len(k):
+                _, _, _, t[k], _, n[k] = car.locate(s[k], x[k], patch=p[k])
+            turn = lambda vec: torch.einsum("nij,nj->ni", Ri[s], vec)
+            return turn(x) + ti[s], turn(n), turn(t)
+
+        # the corner grid of the finest level holds the corners of every level and the centres of all coarser levels
+        n = (1 << L) + 1
+        g = torch.arange(n, device=dev)
+        p = torch.arange(P, device=dev).repeat_interleave(n * n)
+        a, b = g.repeat_interleave(n).repeat(P), g.repeat(n).repeat(P)
+        grid = [v.view(P, n, n, 3) for v in frames(p, a.to(DT) / (n - 1), b.to(DT) / (n - 1))]
         for l in range(L + 1):
             m = 1 << l
             g = torch.arange(m, device=dev)
             p = torch.arange(P, device=dev).repeat_interleave(m * m)
             i, j = g.repeat_interleave(m).repeat(P), g.repeat(m).repeat(P)
-            q = torch.stack(((i.to(DT) + .5) / m, (j.to(DT) + .5) / m, half(len(p)), half(len(p))), -1)
-            x, _, _ = car.rays(p, torch.zeros_like(p), q)
-            _, _, _, t, _, n = car.locate(surf[p], x, patch=p)
-            s = surf[p]
-            cen.append(torch.einsum("nij,nj->ni", Ri[s], x) + ti[s])
-            nor.append(torch.einsum("nij,nj->ni", Ri[s], n))
-            tan.append(torch.einsum("nij,nj->ni", Ri[s], t))
+            if l < L:
+                step = 1 << (L - l)
+                x, nrm, t = (v[:, step // 2::step, step // 2::step].reshape(-1, 3) for v in grid)
+            else:
+                x, nrm, t = frames(p, (i.to(DT) + .5) / m, (j.to(DT) + .5) / m)
+            sha.append(profile[l][p, i] / m)
+            cen.append(x)
+            nor.append(nrm)
+            tan.append(t)
             self.ebase.append(self.ebase[-1] + len(p))
-            g = torch.arange(m + 1, device=dev)
-            p = torch.arange(P, device=dev).repeat_interleave((m + 1) ** 2)
-            a, b = g.repeat_interleave(m + 1).repeat(P), g.repeat(m + 1).repeat(P)
-            q = torch.stack((a.to(DT) / m, b.to(DT) / m, half(len(p)), half(len(p))), -1)
-            x, _, _ = car.rays(p, torch.zeros_like(p), q)
-            s = surf[p]
-            cor.append(torch.einsum("nij,nj->ni", Ri[s], x) + ti[s])
-            self.cbase.append(self.cbase[-1] + len(p))
+            cor.append(grid[0][:, ::1 << (L - l), ::1 << (L - l)].reshape(-1, 3))
+            self.cbase.append(self.cbase[-1] + P * (m + 1) ** 2)
         self.centre, self.normal, self.tangent, self.corner = (torch.cat(v) for v in (cen, nor, tan, cor))
+        self.share = torch.cat(sha)                               # of the patch's area, per element
         self.ebase = torch.tensor(self.ebase, device=dev)
         self.cbase = torch.tensor(self.cbase, device=dev)
+
+    @staticmethod
+    def _profiles(car, L, sub=16):
+        """Per level l: [P, 2^l], the share of each patch's area in each u interval of the level (a chart's area
+        density varies along u only). Exactly 2^-l on a chart that is uniform in area; the levels of a weighted chart
+        are sums of the finest one, so that an element's share is the sum of its children's."""
+        P, dev = int(car.NP), car.device
+        out = [torch.full((P, 1 << l), .5 ** l, dtype=DT, device=dev) for l in range(L + 1)]
+        if getattr(car, "uniform_measure", True):
+            return out
+        K = (1 << L) * sub
+        p = torch.arange(P, device=dev).repeat_interleave(K)
+        q = torch.full((len(p), 4), .5, dtype=DT, device=dev)
+        q[:, 0] = ((torch.arange(K, dtype=DT, device=dev) + .5) / K).repeat(P)
+        w = car.chart_density(p, q).view(P, 1 << L, sub).sum(-1).clamp_min(0)
+        weighted = w.sum(1) > 0
+        fine = torch.where(weighted[:, None], w / w.sum(1, keepdim=True).clamp_min(1e-300), out[L])
+        fine = torch.where(torch.isclose(w, w[:, :1].expand_as(w), rtol=1e-12, atol=0).all(1)[:, None], out[L], fine)
+        out[L] = fine
+        for l in range(L - 1, -1, -1):
+            out[l] = torch.where(torch.isclose(out[l + 1], out[l + 1][:, :1], rtol=1e-12, atol=0).all(1)[:, None], out[l],
+                                 out[l + 1].view(P, 1 << l, 2).sum(-1))
+        return out
 
     def index(self, p, l, i, j):
         return self.ebase[l] + (p << (2 * l)) + (i << l) + j
@@ -170,8 +224,10 @@ class LinkRelation:
 
     def __init__(self, car, eps=1., max_level=6, vis_level=2, r0=1, eps_r=4., max_r=2, segments=4, curve=2,
                  chunk=1 << 19, keys=False, tables=None, free=(), fixed=(), ordered=True, angles=False, senders=None,
-                 receivers=None, lobe_s=None, lobe_r=None, min_level=0):
+                 receivers=None, lobe_s=None, lobe_r=None, min_level=0, occluder=None):
         """free: shape ids of the carrier's free-standing rectangles (they block, like the objects).
+        occluder: segment test against the scene (coflo.physical.tracing.segment_occluder); with it the carrier's mesh
+        surfaces block.
         senders, receivers: shape ids that restrict the relation to links leaving those surfaces / arriving on those
         surfaces (default: every surface); blockers are not restricted.
         fixed: blockers that are not carrier surfaces and never move, as (kind, world-to-unit matrix [4, 4]) with kind
@@ -210,6 +266,10 @@ class LinkRelation:
         self.blockers = [(s.kind, i) for i, s in enumerate(car.specs) if s.kind in ("sphere", "box")]
         self.blockers += [("rect", car.index[n]) for n in free]
         self.blockers += [(kind, -1 - k) for k, (kind, _) in enumerate(fixed)]
+        self.occluder = occluder
+        if occluder is not None:
+            self.blockers += [("mesh", i) for i, s in enumerate(car.specs) if s.kind == "mesh"]
+        self.mesh_blocker = torch.tensor([kind == "mesh" for kind, _ in self.blockers], dtype=torch.bool, device=dev)
         self.fixed_inv = [torch.as_tensor(m, dtype=DT, device=dev) for _, m in fixed]
         n0 = 1 << r0
         g = torch.arange(n0, device=dev)
@@ -253,15 +313,28 @@ class LinkRelation:
         if not hasattr(self, "_unstretch"):                       # rest frame of an analytic surface: its stretch, fixed
             self._unstretch = {i: torch.linalg.inv(_stretch(sp.to_world).to(car.device)) for i, sp in enumerate(car.specs)
                                if i not in car._charts}
-            self._factor = torch.tensor([dict(sphere=1., box=math.sqrt(3.), rect=math.sqrt(2.))[kind] for kind, _ in self.blockers],
-                                        dtype=DT, device=car.device)
+            self._factor = torch.tensor([dict(sphere=1., box=math.sqrt(3.), rect=math.sqrt(2.), mesh=math.sqrt(3.))[kind]
+                                         for kind, _ in self.blockers], dtype=DT, device=car.device)
+            self._mesh_unit = {}                                  # rest frame of a mesh -> the unit box around it
+            n = (1 << self.tab.L) + 1
+            finest = self.tab.corner[int(self.tab.cbase[self.tab.L]):int(self.tab.cbase[self.tab.L + 1])].view(self.P, n * n, 3)
+            for kind, i in self.blockers:
+                if kind == "mesh":
+                    pts = finest[self.surf == i].reshape(-1, 3)
+                    lo, hi = pts.amin(0), pts.amax(0)
+                    half = (hi - lo) / 2 * 1.02 + 1e-4            # the surface between the finest corners stays inside
+                    unit = torch.eye(4, dtype=DT, device=car.device)
+                    unit[:3, :3] = torch.diag(1 / half)
+                    unit[:3, 3] = -(lo + hi) / 2 / half
+                    self._mesh_unit[i] = unit
         pose = torch.stack([car._matrices[i][0] @ self._unstretch[i] if i in self._unstretch else car.rest_pose(sp.shape_id)
                             for i, sp in enumerate(car.specs)])
         self.R, self.t = pose[:, :3, :3].contiguous(), pose[:, :3, 3].contiguous()
-        self.inv = [self.fixed_inv[-1 - i] if i < 0 else car._matrices[i][1] for _, i in self.blockers]
-        m = torch.linalg.inv(torch.stack(self.inv))
+        self.inv = [self.fixed_inv[-1 - i] if i < 0 else self._mesh_unit[i] @ torch.linalg.inv(pose[i]) if kind == "mesh"
+                    else car._matrices[i][1] for kind, i in self.blockers]
+        m = torch.linalg.inv(torch.stack(self.inv)) if self.inv else torch.zeros((0, 4, 4), dtype=DT, device=car.device)
         self.bound_c = m[:, :3, 3].contiguous()
-        self.bound_r = m[:, :3, :3].norm(dim=1).amax(1) * self._factor
+        self.bound_r = m[:, :3, :3].norm(dim=1).amax(1) * self._factor if self.inv else self._factor
         self.block_surface = torch.tensor([i for _, i in self.blockers], device=car.device)
         self._t = time.perf_counter()
 
@@ -275,6 +348,10 @@ class LinkRelation:
         t = torch.einsum("nij,nj->ni", R, self.tab.tangent[e])
         return x, n, t, torch.linalg.cross(n, t)
 
+    def _area(self, p, l, i, j):
+        """Area of elements: the patch's area times the element's share of it."""
+        return self.area[p] * self.tab.share[self.tab.index(p, l, i, j)]
+
     def _corners(self, p, l, i, j, span=1):
         s = self.surf[p]
         return torch.einsum("nij,nkj->nki", self.R[s], self.tab.corner[self.tab.corners(p, l, i, j, span)]) + self.t[s][:, None]
@@ -285,7 +362,7 @@ class LinkRelation:
         rp, rl, ri, rj, sp, sl, si, sj = c
         x, nx = self._points(rp, rl, ri, rj)
         y, ny = self._points(sp, sl, si, sj)
-        ar, as_ = self.area[rp] / 4 ** rl.to(DT), self.area[sp] / 4 ** sl.to(DT)
+        ar, as_ = self._area(rp, rl, ri, rj), self._area(sp, sl, si, sj)
         d = y - x
         r2 = (d * d).sum(-1)
         # conservative cull: both elements planar and one wholly behind the other's plane
@@ -387,7 +464,7 @@ class LinkRelation:
         rp, rl, ri, rj, sp, sl, si, sj = c
         x, nx, tx, bx = self._points(rp, rl, ri, rj, True)
         y, ny, ty, by = self._points(sp, sl, si, sj, True)
-        ar, as_ = self.area[rp] / 4 ** rl.to(DT), self.area[sp] / 4 ** sl.to(DT)
+        ar, as_ = self._area(rp, rl, ri, rj), self._area(sp, sl, si, sj)
         d = y - x
         r2 = (d * d).sum(-1)
         rc, sc = self._corners(rp, rl, ri, rj), self._corners(sp, sl, si, sj)
@@ -397,6 +474,8 @@ class LinkRelation:
             self.near[own] = near
             self.cache[own] = torch.cat((x, d, rr[:, None], rs_[:, None]), 1)
         rs, ss = self.surf[rp], self.surf[sp]
+        if bool(self.mesh_blocker.any()):
+            raise NotImplementedError("mesh blockers: use coflo.transport.links_kernels.KernelLinkRelation")
         near = near & (rs[:, None] != self.block_surface[None]) & (ss[:, None] != self.block_surface[None])
         tau = torch.ones(len(rp), dtype=DT, device=x.device)
         m = torch.nonzero(near.any(1))[:, 0]
@@ -423,7 +502,8 @@ class LinkRelation:
                 exact[kc] = self._curved(sp[q], sl[q], si[q], sj[q], x[q], nx[q], ny[q], as_[q])
             seen = exact > 1e-12
             k, exact = k[seen], exact[seen]
-            self._emit(out, c[:, k], own[k], x[k], d[k], r2[k], as_[k], tx[k], bx[k], nx[k], ty[k], by[k], ny[k], tau[k], exact)
+            self._emit(out, c[:, k], own[k], x[k], d[k], r2[k], as_[k], tx[k], bx[k], nx[k], ty[k], by[k], ny[k], tau[k], exact,
+                       self.tab.share[self.tab.index(rp[k], rl[k], ri[k], rj[k])])
         kids, kown = [], []
         for mask, receiver in ((vs, False), (vr, True)):
             a, b = self._children(c, mask, receiver, own)
@@ -441,10 +521,10 @@ class LinkRelation:
             q = torch.nonzero(sub == s)[:, 0]
             m = 1 << s
             grid = self._corners(sp[q], sl[q] + s, si[q] << s, sj[q] << s, m).view(len(q), m + 1, m + 1, 3) - x[q, None, None]
-            cell = as_[q] / (m * m)
             acc = torch.zeros(len(q), dtype=DT, device=x.device)
             for a in range(m):
                 for b in range(m):
+                    cell = self._area(sp[q], sl[q] + s, (si[q] << s) + a, (sj[q] << s) + b)
                     V = torch.stack((grid[:, a, b], grid[:, a + 1, b], grid[:, a + 1, b + 1], grid[:, a, b + 1]), 1)
                     nq = torch.linalg.cross(V[:, 2] - V[:, 0], V[:, 3] - V[:, 1])
                     area = .5 * torch.linalg.norm(nq, dim=-1)
@@ -454,7 +534,7 @@ class LinkRelation:
             total[q] = acc
         return total
 
-    def _emit(self, o, c, own, x, d, r2, as_, tx, bx, nx, ty, by, ny, tau, exact):
+    def _emit(self, o, c, own, x, d, r2, as_, tx, bx, nx, ty, by, ny, tau, exact, share):
         rp, rl, ri, rj, sp, sl, si, sj = c
         car, NB, nz, nphi = self.car, self.NB, self.car.nz, self.car.nphi
         dev = x.device
@@ -463,7 +543,7 @@ class LinkRelation:
         ww = d / r2.sqrt().clamp_min(1e-30)[:, None]
         cy = -(ww * ny).sum(-1)
         omega = cy.clamp_min(.05) * as_ / (r2 + as_ / math.pi)                    # footprint size only
-        G = exact * tau * .25 ** rl.to(DT)                                        # times the receiver element's share
+        G = exact * tau * share                                                   # times the receiver element's share
         bo, zs, ps, _ = car.direction_coords(-ww, ty, by, ny)
         col = sp * NB + bo
         ux, vx = (ri.to(DT) + .5) * .5 ** rl.to(DT), (rj.to(DT) + .5) * .5 ** rl.to(DT)

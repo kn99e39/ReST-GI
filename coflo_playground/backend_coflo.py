@@ -15,8 +15,8 @@ medium operator, then the state the viewport reads, T = single + explicit + lear
             s -> q = S s -> E1 = C q -> E = generator(geometry, s) -> G = S (E1 + E) -> T = S (E1 + C G)
             The last response is the read response of coflo.transport.material_readout: the camera reads T at the
             surface point itself, so the material group and scale of that point are applied at the read.
-            C comes from the link relation of the carrier where the build can use it (`coupling`, _linked: analytic
-            surfaces, no ray-interface domain), else from traced packets. With a medium kernel the camera follows the
+            C comes from the link relation of the carrier where the build can use it (`coupling`, _linked: no
+            ray-interface domain), else from traced packets. With a medium kernel the camera follows the
             unscattered crossing of the medium itself and reads the scattered term alone on its boundary (_through)
   second    coflo.transport.compose.coflo_response, summed as its states arrive:
             s -> q = S s -> E1 = C q -> single = S E1 -> E = generator(geometry, s) -> learned = S C S E -> explicit = S C single
@@ -213,14 +213,13 @@ class CofloBackend:
 
     def _linked(self):
         """Whether the state build takes C from the link relation: the first-hit build as one state (coflo_total /
-        explicit_total, which take a coupling object) on a carrier of analytic surfaces (the link relation's kinds)
-        without a ray-interface domain."""
+        explicit_total, which take a coupling object) on a carrier without a ray-interface domain (analytic surfaces
+        and meshes; meshes block through the scene's segment test)."""
         comp = self.comp or {}
         able = (self.readout == "first" and comp.get("boundary_net") is None
-                and all(s.kind in ("rect", "box", "sphere") for s in self.scene.car.specs))
+                and all(s.kind in ("rect", "box", "sphere", "mesh") for s in self.scene.car.specs))
         if self.coupling == "links" and not able:
-            raise ValueError("the link coupling needs the first-hit readout on a carrier of rectangles, boxes and "
-                             "spheres without a ray-interface domain")
+            raise ValueError("the link coupling needs the first-hit readout on a carrier without a ray-interface domain")
         return able and self.coupling != "traced"
 
     def _link_coupling(self, t, progress):
@@ -423,14 +422,17 @@ class CofloBackend:
             geo = PatchGeometry(car, F, op, GT.patch_response_features(car, gs, ops), frame)
             t["patch_geometry"] = _ms(self._sync() - t2)
             check("relations")
-        orders = comp.get("explicit_orders") or 0       # no generator: T = b_2 .. b_orders, physically
+        # no generator: T = b_2 .. b_orders, physically. The second-hit camera reads b_k as path order n = k + 1, the
+        # first-hit camera as n = k, so the first-hit state holds one order more for the same orders in the image.
+        orders = comp.get("explicit_orders") or 0
         read = None
         if self.readout == "first":
             from coflo.transport.material_readout import MaterialReadout
             read = MaterialReadout(car, spatial)
             domains = medium if isinstance(medium, (list, tuple)) else ([] if medium is None else [medium])
             if not any(getattr(d, "interface", "state") == "rays" for d in domains):
-                return self._compose_total(settings, seed, mode, check, t, spatial, gen, geo, medium, q_patches, orders, read)
+                return self._compose_total(settings, seed, mode, check, t, spatial, gen, geo, medium, q_patches,
+                                           orders + 1 if orders > 2 else orders, read)
         last = "explicit" if gen is not None else f"order {orders + 1}" if orders > 2 else "single"
         acc = {"T": None, "q": None, "s": None, "ms": 0.0}
         rows = lambda field: field.values.view(car.NP, -1, 3)[q_patches].reshape(-1, 3).clone()

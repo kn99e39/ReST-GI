@@ -1,0 +1,28 @@
+{
+ "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md, section 20",
+ "date": "2026-12-25",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/ (first-hit readout); base commit 9c17a436 plus the change of section 20",
+ "protocol": "development measurements, no frozen protocol; cushion scene (atlas partition), draft budget unless named, 256 x 256, 64 camera samples, seeds 100 / 200 / 300",
+ "reference": "Mitsuba path integrator on the fixture's scene and sensor: max_depth 9 (8 interactions, 32,768 spp) and max_depth 2 (16,384 spp); edited scene 8,192 spp",
+ "error_scale": "absolute difference from the path-traced image, 0 to 0.03 in every error map (the image mean is 0.21); stretched panels share one range per figure row",
+ "sources": "results/coflo145/first_hit_dev/mesh_link_coupling/ (not tracked): scripts, npz images, logs",
+ "files": {
+  "01_cushion_room_draft_traced_coupling_vs_128x_traced_vs_link_coupling_vs_path_traced_with_error_maps.png": {
+   "sha256": "25db363cbae366d5858bf6d7a6ffb5cda660dbae53817f2c4e432292143dac1e",
+   "bytes": 647160
+  },
+  "02_cushion_room_after_moving_the_cushion_and_turning_the_cube_link_coupling_vs_path_traced.png": {
+   "sha256": "82205f22801c628a5295032236a670ac616117d740abe827784dc8c75b6ee377",
+   "bytes": 291736
+  },
+  "03_cushion_room_floor_at_the_cube_base_path_traced_vs_traced_128x_vs_link_coupling_at_two_visibility_levels.png": {
+   "sha256": "c1c0b3e319ca2e99ab055b1813396ae2c64ff1fa3081297e69d9113e3578b0ab",
+   "bytes": 378627
+  },
+  "numbers.json": {
+   "sha256": "99dd6a59e5cb4c01f964a7ed1a291ccb0d6aa8c5c475b5ce0751e838aa85685b",
+   "bytes": 13841
+  }
+ }
+}

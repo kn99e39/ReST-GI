@@ -457,6 +457,20 @@ def trace_light(adapter, count, depth, seed, on_incidence=None, on_departure=Non
     return launched
 
 
+def segment_occluder(adapter):
+    """Segment test against the adapter's scene, for the mesh blockers of the link relation
+    (coflo.transport.links, ``occluder``): test(o, d, far, active) -> whether the rays o + t d, 0 < t < far, meet any
+    shape; o and d (unit length) are component lists of Dr.Jit arrays. The scene is read at every call, so the test
+    follows the adapter through edits of its scene."""
+    plain, mask = dr.detached_t(mi.Float), dr.detached_t(mi.Bool)
+    cast = lambda v: mi.Float(plain(v))                           # the relation's kernels work in double precision
+
+    def test(o, d, far, active):
+        ray = mi.Ray3f(mi.Point3f(*[cast(v) for v in o]), mi.Vector3f(*[cast(v) for v in d]), cast(far), 0., mi.Color0f())
+        return mask(adapter.scene.ray_test(ray, mi.Bool(mask(active))))
+    return test
+
+
 def depart(point, direction, flux):
     """Packets leaving surface points (decoded outgoing state)."""
     return Packets(to_dr3(point + direction * EPS, mi.Point3f), to_dr3(direction), to_dr3(flux, mi.Color3f))

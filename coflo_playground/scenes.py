@@ -78,7 +78,8 @@ def cushion_modules():
 
 def lambert_components():
     """Components of the cushion room: the compiled Lambert response of WL141 (all its surfaces are diffuse) and no
-    generator. `explicit_orders` = k: the state holds b_2 .. b_k, each order from the one before it."""
+    generator. `explicit_orders` = k: the state holds b_2 .. b_k, each order from the one before it, read at the
+    second hit (path orders n <= k + 1 in the image; the first-hit build holds b_(k+1) as well, for the same n)."""
     from coflo.transport import operator
     if hasattr(operator, "DiffuseResponse"):    # the response with its value: the operator has no sampling pattern
         response = operator.DiffuseResponse(seed=1)

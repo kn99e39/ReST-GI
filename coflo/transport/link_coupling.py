@@ -22,9 +22,16 @@ sources) from the emitted radiance, without tracing: ``source()``. Such a relati
 (``source=``; ``scene_coupling`` builds this form). Emitters handled this way: surfaces with a constant emitted
 radiance on their front side.
 
-Limits of this version: analytic carrier surfaces with uniform charts (no per-node chart masses); the outgoing
-radiance is taken at one direction per link, so a receiver element that is large as seen from the sender does not
-resolve a narrow outgoing lobe; domain boundaries with ray interfaces and exit rays are not handled.
+Weighted charts (mesh charts of the atlas partition, whose area density varies along u): a node's radiance is its
+value over its own mass (``carrier.node_mass``), and the mean of the state over a chart cell, like the spread of a
+cell's flux over the nodes, is taken under the chart's area density (``chart_cell_means``).
+
+Mesh surfaces: ``scene_coupling`` gives the relation the scene's segment test, so meshes block (see
+``coflo.transport.links``).
+
+Limits of this version: the outgoing radiance is taken at one direction per link, so a receiver element that is large
+as seen from the sender does not resolve a narrow outgoing lobe; domain boundaries with ray interfaces and exit rays
+are not handled.
 """
 
 import math
@@ -57,6 +64,36 @@ def cell_means(level, n, device):
     edge = torch.arange(m + 1, device=device, dtype=torch.float64) / m
     w = hat_means(edge[:-1], edge[1:], n)                                        # [m, n]
     return (w[:, None, :, None] * w[None, :, None, :]).reshape(m * m, n, n).float()
+
+
+def chart_cell_means(carrier, level, n, sub=32):
+    """As cell_means under the area density of each patch's chart: [NP, 4^level, n, n]. Along u the mean of a hat
+    over a cell is weighted by the chart density (carrier.chart_density); a cell without area takes the plain mean."""
+    m, P, dev = 1 << level, int(carrier.NP), carrier.device
+    K = m * sub
+    u = (torch.arange(K, dtype=torch.float64, device=dev) + .5) / K
+    p = torch.arange(P, device=dev).repeat_interleave(K)
+    q = torch.full((len(p), 4), .5, dtype=torch.float64, device=dev)
+    q[:, 0] = u.repeat(P)
+    w = carrier.chart_density(p, q).view(P, m, sub).clamp_min(0)
+    hat = (1 - (u[:, None] * (n - 1) - torch.arange(n, dtype=torch.float64, device=dev)[None]).abs()).clamp_min(0).view(m, sub, n)
+    total = w.sum(-1, keepdim=True)
+    wu = torch.where(total > 0, torch.einsum("pms,msn->pmn", w, hat) / total.clamp_min(1e-300), hat.mean(1)[None])
+    edge = torch.arange(m + 1, device=dev, dtype=torch.float64) / m
+    wv = hat_means(edge[:-1], edge[1:], n)
+    return (wu[:, :, None, :, None] * wv[None, None, :, None, :]).reshape(P, m * m, n, n).float()
+
+
+def node_mass_ratio(carrier, n):
+    """[NP, n]: plain hat volume over the chart's node mass per u node (0 for a node without area), or None on
+    uniform charts. A node's radiance on a weighted chart is its value over (node volume x cell measure) times this."""
+    mass = getattr(carrier, "node_mass", lambda size: None)(n)
+    if mass is None:
+        return None
+    plain = mass.new_full((n,), 1 / (n - 1))
+    plain[0] *= .5
+    plain[-1] *= .5
+    return torch.where(mass > 0, plain[None] / mass.clamp_min(1e-300), torch.zeros_like(mass)).float()
 
 
 class LinkCoupling:
@@ -112,8 +149,7 @@ class LinkCoupling:
         take = (lambda x: x) if entries is None else (lambda x: x[entries])
         r_col, r_wy, r_ang = take(rel.col), take(rel.wy), take(rel.ang)
         S, A = outgoing.lattice.sizes[0], outgoing.lattice.sizes[2]
-        if getattr(car, "node_mass", lambda size: None)(S) is not None:
-            raise NotImplementedError("charts with per-node masses")
+        ratio = node_mass_ratio(car, S)                                          # weighted charts: [NP, S] along u
         cells = car.NP * car.NB
         measure = (car.patch_area[:, None] * car.bin_projected[None]).reshape(cells).float()
         # radiance at a node = value / (node volume * cell measure); the two factors are applied to what is read, so
@@ -122,8 +158,15 @@ class LinkCoupling:
         per_cell = 1 / measure
         values = outgoing.values.view(cells, S * S, A * A, 3)
         coarse = [l for l in range(8) if (1 << l) < S - 1]                       # cells wider than the node spacing
-        table = {l: torch.einsum("csa,qsax->qcax", cell_means(l, S, car.device).view(-1, S * S, 1) * per_node[None], values)
-                    * per_cell[:, None, None, None] for l in coarse}
+        if ratio is None:
+            table = {l: torch.einsum("csa,qsax->qcax", cell_means(l, S, car.device).view(-1, S * S, 1) * per_node[None], values)
+                        * per_cell[:, None, None, None] for l in coarse}
+        else:
+            by_patch = values.view(car.NP, car.NB, S * S, A * A, 3)
+            spread = ratio[:, :, None].expand(car.NP, S, S).reshape(car.NP, 1, S * S)
+            table = {l: torch.einsum("pcs,sa,pbsax->pbcax", chart_cell_means(car, l, S).view(car.NP, -1, S * S) * spread,
+                                     per_node, by_patch).reshape(cells, -1, A * A, 3) * per_cell[:, None, None, None]
+                     for l in coarse}
         out = torch.empty((len(r_col), 3), dtype=torch.float32, device=car.device)
         pair = lambda v: torch.stack((1 - v, v), -1)
         for c0 in range(0, len(r_col), chunk):
@@ -155,6 +198,8 @@ class LinkCoupling:
                 at = (js[:, :, None], ia[m][:, None, :])
                 got = values[(col[m, None, None],) + at]                                          # [n, 4, 4, 3]
                 weight = ws[:, :, None] * wa[m][:, None, :] * per_node[at] * per_cell[col[m], None, None]
+                if ratio is not None:
+                    weight = weight * ratio[torch.div(col[m], car.NB, rounding_mode="floor")[:, None], js // S][:, :, None]
                 value[m] = (got * weight[..., None]).sum((1, 2))
             out[sl_] = value
         return out
@@ -208,9 +253,15 @@ class LinkCoupling:
             part.index_add_(0, at.reshape(-1), (w[:, :, None] * flux[sl_][:, None, :]).reshape(-1, 3))
         part = part.view(cells, count, A * A, 3)
         out = incident.values.view(cells, S * S, A * A, 3)
+        weighted = getattr(car, "node_mass", lambda size: None)(S) is not None
         for l in levels:                                                         # cells -> the spatial nodes they cover
-            R = cell_means(l, S, car.device).view(-1, S * S)
-            out += torch.einsum("cs,qcax->qsax", R, part[:, base[l]:base[l] + (1 << (2 * l))]).to(out.dtype)
+            block = part[:, base[l]:base[l] + (1 << (2 * l))]
+            if weighted:
+                R = chart_cell_means(car, l, S).view(car.NP, -1, S * S)
+                out += torch.einsum("pcs,pbcax->pbsax", R, block.reshape(car.NP, NB, -1, A * A, 3)).reshape(out.shape).to(out.dtype)
+            else:
+                R = cell_means(l, S, car.device).view(-1, S * S)
+                out += torch.einsum("cs,qcax->qsax", R, block).to(out.dtype)
         return incident
 
 
@@ -229,6 +280,9 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     measured cost (WL101 near-mirror room, 2026-12-25: its standing panel left out made the image 15 % too bright)."""
     from .links_kernels import KernelLinkRelation
     settings.setdefault("free", [s.shape_id for s in carrier.specs if s.kind == "rect"])
+    if any(s.kind == "mesh" for s in carrier.specs):                            # meshes block through the scene's test
+        from ..physical.tracing import segment_occluder
+        settings.setdefault("occluder", segment_occluder(adapter))
     lights = list(getattr(adapter, "emitters", ()))
     unit = lambda spec: torch.linalg.inv(torch.as_tensor(spec.to_world, dtype=torch.float64, device=carrier.device).reshape(4, 4))
     lobe = None

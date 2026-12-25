@@ -72,7 +72,7 @@ class KernelLinkRelation(LinkRelation):
     def _import(self):
         t = self.tab
         self.d_centre, self.d_normal, self.d_tangent, self.d_corner = (_f(v.reshape(-1)) for v in (t.centre, t.normal, t.tangent, t.corner))
-        self.d_surf, self.d_area = _u(self.surf), _f(self.area)
+        self.d_surf, self.d_area, self.d_share = _u(self.surf), _f(self.area), _f(t.share)
         self.d_ebase, self.d_cbase = _u(t.ebase), _u(t.cbase)
         self.proj_ring = [float(v) for v in self.car.bin_projected.view(self.car.nz, self.car.nphi)[:, 0]]
         self.proj_host = self.car.bin_projected.view(self.car.nz, self.car.nphi)[:, 0].to(DT)
@@ -90,11 +90,11 @@ class KernelLinkRelation(LinkRelation):
         super()._pose()
         self.d_R, self.d_t = _f(self.R.reshape(-1)), _f(self.t.reshape(-1))
         op = lambda v: dr.opaque(F, v)
-        inv = torch.stack(self.inv)[:, :3].reshape(len(self.inv), 12)
         bound = torch.cat((self.bound_c, self.bound_r[:, None]), 1).cpu().tolist()
         self.d_bound = [([op(v) for v in row[:3]], op(row[3])) for row in bound]
-        self.d_binv = _f(inv.reshape(-1))
-        self.d_bkind = _u(torch.tensor([("sphere", "box", "rect").index(kind) for kind, _ in self.blockers], device=self.car.device))
+        if self.inv:                                              # a relation without blockers runs no segment test
+            self.d_binv = _f(torch.stack(self.inv)[:, :3].reshape(-1))
+            self.d_bkind = _u(torch.tensor([("sphere", "box", "rect", "mesh").index(kind) for kind, _ in self.blockers], device=self.car.device))
         self.d_W = _f(torch.cat((self.Wr, self.Ws), 1).reshape(-1))
         self._t = time.perf_counter()
 
@@ -118,6 +118,10 @@ class KernelLinkRelation(LinkRelation):
         n = (U(1) << l) + 1
         return self._vec(self.d_corner, dr.gather(U, self.d_cbase, l) + p * n * n + a * n + b, R, t)
 
+    def _element_area(self, p, e):
+        """Area of element e (table index) of patch p."""
+        return dr.gather(F, self.d_area, p) * dr.gather(F, self.d_share, e)
+
     def _quad(self, p, l, i, j, R, t):
         """The four corners of a cell in the order of Elements (00, 01, 10, 11)."""
         return [self._corner(p, l, i + a, j + b, R, t) for a in (0, 1) for b in (0, 1)]
@@ -135,7 +139,7 @@ class KernelLinkRelation(LinkRelation):
         l2 = dr.maximum(dot(d, d), 1e-30)
         delta = rs - rr
         room = l2 - delta * delta
-        mask = I(0)
+        mask = dr.zeros(I, dr.width(rp))
         for b, (bc, br) in enumerate(self.d_bound):
             e = sub(bc, x)
             s0 = dot(e, d) / l2
@@ -187,6 +191,25 @@ class KernelLinkRelation(LinkRelation):
             near, far = dr.maximum(near, dr.minimum(lo, hi)), dr.minimum(far, dr.maximum(lo, hi))
         box = (near < far - 1e-9) & (far > 1e-9) & (near < 1 - 1e-9)
         hit = dr.select(dr.eq(kind, 0), sphere, dr.select(dr.eq(kind, 1), box, rect))
+        if self.occluder is not None:
+            # a mesh blocker: the segment against the scene. The flat cell of a curved end element is not on the
+            # surface, so the part of the segment within the element's reach of that end is left out.
+            def reach(quad, planar):
+                c = [(quad[0][a] + quad[1][a] + quad[2][a] + quad[3][a]) * .25 for a in range(3)]
+                far2 = F(0)
+                for v in quad:
+                    e = sub(v, c)
+                    far2 = dr.maximum(far2, dot(e, e))
+                return dr.select(dr.neq(dr.gather(U, self.d_planar, planar), 0), 0., dr.sqrt(far2))
+
+            length = dr.sqrt(dot(ds, ds))
+            dn = [ds[a] / dr.maximum(length, 1e-30) for a in range(3)]
+            t0 = dr.minimum(reach(rc, rp), .45 * length) + 1e-4
+            t1 = length - dr.minimum(reach(sc, sp), .45 * length) - 1e-4
+            mesh = dr.eq(kind, 3)
+            start = [xs[a] + t0 * dn[a] for a in range(3)]
+            seen = self.occluder(start, dn, t1 - t0, mesh & (t1 > t0))
+            hit = dr.select(mesh, seen, hit)
         out = dr.zeros(I, n * S)
         dr.scatter_reduce(dr.ReduceOp.Add, out, dr.select(hit, I(1), I(0)), lf * S + q)
         return out
@@ -206,7 +229,7 @@ class KernelLinkRelation(LinkRelation):
         area = .5 * dr.sqrt(dot(nq, nq))
         flip = dr.select(dot(nq, ny) < 0, -1., 1.)
         mean = [(V[0][k] + V[1][k] + V[2][k] + V[3][k]) * .25 for k in range(3)]
-        cell = dr.gather(F, self.d_area, sp) / F(U(1) << (lv + lv))
+        cell = self._element_area(sp, dr.gather(U, self.d_ebase, lv) + (sp << (lv + lv)) + (i0 << lv) + j0)
         curved = dr.select(dot(mean, nq) * flip < 0, value * cell / dr.maximum(area, 1e-300), 0.)
         return dr.select(dr.neq(dr.gather(U, self.d_planar, sp), 0), value, curved)
 
@@ -219,14 +242,14 @@ class KernelLinkRelation(LinkRelation):
         x, nx, tx = self._vec(self.d_centre, er, Rr, tr), self._vec(self.d_normal, er, Rr), self._vec(self.d_tangent, er, Rr)
         y, ny, ty = self._vec(self.d_centre, es, Rs, ts), self._vec(self.d_normal, es, Rs), self._vec(self.d_tangent, es, Rs)
         bx, by = cross(nx, tx), cross(ny, ty)
-        as_ = dr.gather(F, self.d_area, sp) / F(U(1) << (sl + sl))
+        as_ = self._element_area(sp, es)
         d = sub(y, x)
         r2 = dot(d, d)
         inv = 1 / dr.maximum(dr.sqrt(r2), 1e-30)
         ww = [d[k] * inv for k in range(3)]
         cy = -dot(ww, ny)
         omega = dr.maximum(cy, .05) * as_ / (r2 + as_ / math.pi)
-        G = dr.select(exact > 1e-12, exact * tau / F(U(1) << (rl + rl)), 0.)
+        G = dr.select(exact > 1e-12, exact * tau * dr.gather(F, self.d_share, er), 0.)
         # sender bin (carrier.direction_coords of the direction away from the sender)
         zs = dr.clamp(cy, 0., 1.)
         ps = (dr.atan2(-dot(ww, by), -dot(ww, ty)) + math.pi) / (2 * math.pi)
@@ -308,9 +331,16 @@ class KernelLinkRelation(LinkRelation):
             self.near[own] = near
             self.cache[own] = torch.stack(res[1:], 1)
         d = torch.stack(res[4:7], 1)
-        ar, as_ = self.area[rp] / 4 ** rl.to(DT), self.area[sp] / 4 ** sl.to(DT)
+        ar, as_ = self._area(rp, rl, ri, rj), self._area(sp, sl, si, sj)
         r2 = (d * d).sum(-1)
-        near = near & (self.surf[rp][:, None] != self.block_surface[None]) & (self.surf[sp][:, None] != self.block_surface[None])
+        # a blocker does not hide a link that starts or ends on it (sphere, box: convex; rectangle: flat), a mesh can
+        near = near & (((self.surf[rp][:, None] != self.block_surface[None]) & (self.surf[sp][:, None] != self.block_surface[None]))
+                       | self.mesh_blocker[None])
+        meshes = torch.nonzero(self.mesh_blocker)[:, 0]
+        if len(meshes) > 1:                                      # the scene test covers every mesh: once per link
+            any_mesh = near[:, meshes].any(1)
+            near[:, meshes] = False
+            near[:, meshes[0]] = any_mesh
         tau = torch.ones(n, dtype=DT, device=dev)
         pl, pb = torch.nonzero(near, as_tuple=True)
         if len(pl):

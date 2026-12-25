@@ -11,7 +11,8 @@ mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb
 
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from coflo.transport.field import FunctionalField
-from coflo.transport.link_coupling import LinkCoupling, hat_means
+from coflo.physical.tracing import segment_occluder
+from coflo.transport.link_coupling import LinkCoupling, hat_means, node_mass_ratio
 from coflo.transport.links import Elements, LinkRelation, ap_max, azimuth_sectors, move, same_entries
 from coflo.transport.links_kernels import KernelLinkRelation
 
@@ -39,6 +40,14 @@ def carrier(cube=CUBE):
     return SurfaceCarrier([spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5),
                            spec("panel", "rect", pose(.3, (0., 0., 1.2), FLIP), .6), spec("cube", "box", cube, .3),
                            spec("ball", "sphere", pose(.3, (.5, .4, .9)), .3)], device="cuda")
+
+
+def mesh_carrier():
+    """A room of two rectangles with a mesh sphere: the default mesh chart (atlas) has a weighted area measure."""
+    from tests.test_coflo_mesh_carrier import uv_sphere
+    spec = lambda name, kind, m, size, **kw: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size, **kw)
+    return SurfaceCarrier([spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5),
+                           spec("ball", "mesh", pose(1., (.1, 0., .9)), .3, mesh=uv_sphere(.35))], device="cuda")
 
 
 @unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
@@ -250,6 +259,70 @@ class LinkRelationTest(unittest.TestCase):
                 torch.testing.assert_close(mine.ent["coef"][oa], built.ent["coef"][ob], rtol=rtol, atol=1e-12)
         after = C.source().values
         torch.testing.assert_close(after, fresh.source().values, rtol=1e-4, atol=1e-7 * float(after.abs().max()))
+
+    def test_an_element_s_share_of_its_patch_follows_the_chart_s_area_density(self):
+        car = mesh_carrier()
+        self.assertFalse(car.uniform_measure)
+        tab = Elements(car, 4)
+        P = car.NP
+        level = lambda l: tab.share[int(tab.ebase[l]):int(tab.ebase[l + 1])].view(P, 1 << l, 1 << l)
+        ball = car.patch_surface == car.index["ball"]
+        for l in range(5):
+            s = level(l)
+            torch.testing.assert_close(s.sum((1, 2)), torch.ones(P, dtype=s.dtype, device=s.device), rtol=1e-12, atol=0)
+            self.assertTrue(torch.equal(s[~ball], torch.full_like(s[~ball], .25 ** l)))        # uniform charts: exactly
+            if l:
+                half = 1 << (l - 1)
+                torch.testing.assert_close(s.view(P, half, 2, half, 2).sum((2, 4)), level(l - 1), rtol=1e-12, atol=0)
+        s = level(4)[ball]
+        self.assertGreater(float((s.amax((1, 2)) / s.amin((1, 2)).clamp_min(1e-30)).max()), 1.05)   # weighted indeed
+        # the share times the patch's area is the area of the cell's quadrilateral on the surface
+        n = 17
+        cor = tab.corner[int(tab.cbase[4]):int(tab.cbase[5])].view(P, n, n, 3)
+        quad = .5 * torch.linalg.norm(torch.linalg.cross(cor[:, 1:, 1:] - cor[:, :-1, :-1], cor[:, 1:, :-1] - cor[:, :-1, 1:]), dim=-1)
+        ratio = (quad / (car.patch_area[:, None, None] * level(4)).clamp_min(1e-30))[ball]
+        self.assertLess(abs(float(ratio.median()) - 1), .03)
+
+    def test_a_mesh_blocks_as_the_box_of_its_shape(self):
+        from tests.test_coflo_mesh_carrier import cube as cube_mesh
+        spec = lambda name, kind, m, size, **kw: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size, **kw)
+        lifted = pose(.29, (-.23, .04, .61), about_z(.3))        # no face or edge in line with the segments' grid
+        room = [spec("floor", "rect", pose(1., (0., 0., 0.)), .5), spec("ceiling", "rect", pose(1., (0., 0., 2.), FLIP), .5)]
+        box = SurfaceCarrier(room + [spec("cube", "box", lifted, .3)], device="cuda")
+        mesh = SurfaceCarrier(room + [spec("cube", "mesh", lifted, .3, mesh=cube_mesh(1.))], device="cuda")
+
+        class Adapter:
+            scene = mi.load_dict({"type": "scene", "cube": {"type": "cube", "to_world": mi.ScalarTransform4f(lifted.tolist())}})
+
+        def between(car, rel):                                   # what each floor patch takes from the ceiling
+            keep = (car.patch_surface[rel.row // car.NB] == 0) & (car.patch_surface[rel.col // car.NB] == 1)
+            return torch.zeros(car.NP, dtype=torch.float64, device=car.device).index_add_(0, rel.row[keep] // car.NB, rel.coef[keep].double())
+
+        closed = between(box, KernelLinkRelation(box, **CFG))
+        tested = between(mesh, KernelLinkRelation(mesh, occluder=segment_occluder(Adapter), **CFG))
+        open_ = between(mesh, KernelLinkRelation(mesh, **CFG))    # without the scene's test a mesh hides nothing
+        floor = box.patch_surface == 0
+        torch.testing.assert_close(tested[floor], closed[floor], rtol=2e-3, atol=1e-9)
+        self.assertGreater(float(open_.sum()), 1.02 * float(tested.sum()))
+
+    def test_coupling_on_a_weighted_chart_reads_a_uniform_radiance_as_itself_and_keeps_the_flux(self):
+        car = mesh_carrier()
+        rel = KernelLinkRelation(car, angles=True, ordered=False, **CFG)
+        C = LinkCoupling(rel)
+        out = FunctionalField(car, 5, 11)
+        measure = (car.patch_area[:, None] * car.bin_projected[None]).reshape(car.NP, car.NB, 1).float()
+        radiance = torch.tensor([.5, 1., 2.], device=car.device)
+        ratio = node_mass_ratio(car, 5)[:, :, None, None]         # a node's volume on a weighted chart: over this
+        volume = out._node_volume.float().view(1, 5, 5, -1).expand(car.NP, 5, 5, -1)
+        volume = torch.where(ratio > 0, volume / ratio.clamp_min(1e-30), torch.zeros_like(volume)).reshape(car.NP, 1, -1)
+        out.values.view(car.NP, car.NB, -1, 3)[:] = (volume * measure)[..., None] * radiance
+        torch.testing.assert_close(C.radiance(out), radiance.expand(len(rel.row), 3), rtol=1e-3, atol=0)
+        inc = C.apply(out)
+        flux = (car.patch_area[rel.row // car.NB] * car.bin_projected[rel.row % car.NB]).float() * rel.coef
+        expected = torch.zeros(car.NP * car.NB, device=car.device).index_add_(0, rel.row, flux)[:, None] * radiance
+        got = inc.values.view(car.NP * car.NB, -1, 3).sum(1)
+        torch.testing.assert_close(got, expected, rtol=2e-4, atol=1e-9)
+        self.assertGreaterEqual(float(inc.values.min()), 0.)
 
 
 if __name__ == "__main__":
