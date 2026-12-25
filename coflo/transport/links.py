@@ -16,8 +16,9 @@ The build has two stages.
                    and on those blockers only.
 
 ``update`` after a rigid edit (``carrier.set_pose``) rebuilds the geometry leaves of the links that have a moved
-surface at one end, re-evaluates the other leaves whose bundle meets a moved surface's bound before or after the edit,
-and keeps every other entry as it is; the result equals a build from nothing, entry by entry.
+surface at one end, re-evaluates the other leaves whose bundle meets a moved surface's bound before or after the edit
+or that end on a patch whose covered part has changed, and keeps every other entry as it is; the result equals a build
+from nothing, entry by entry.
 
 Blockers are the carrier's analytic objects (sphere, box), named free-standing rectangles and fixed geometry given by
 the caller, tested in closed form. Mesh surfaces block when the caller gives an ``occluder`` (a segment test against
@@ -31,7 +32,7 @@ Element areas. An element's area is its patch's area times the share of the patc
 weighted chart (mesh charts of the atlas partition).
 
 ``LinkRelation`` is the reference implementation on tensors; ``coflo.transport.links_kernels.KernelLinkRelation`` is the
-same relation with the per-leaf work in fused kernels and is the one to use.
+same relation in Dr.Jit kernels and is the one to use.
 """
 
 import math
@@ -70,22 +71,27 @@ def polygon_projected(n, V):
     return total.abs() / 2
 
 
+INSIDE = 1 - 1e-9              # a blocker's half size in its own frame, as the segment tests take it (segment_hits)
+
+
 def segment_hits(kind, inv, x, d):
     """Whether the segments x + s d, 0 <= s <= 1, meet a blocker: the unit sphere, the [-1, 1]^3 box or the [-1, 1]^2
-    rectangle in the plane z = 0 of its own frame (``inv``: world to that frame)."""
+    rectangle in the plane z = 0 of its own frame (``inv``: world to that frame). A blocker is taken a little smaller
+    than it is, so that a segment which only touches it (in the plane of a face, through an edge) passes. Segments
+    between the elements of a regular chart do so exactly, and rounding must not decide them."""
     xo = x @ inv[:3, :3].T + inv[:3, 3]
     do = d @ inv[:3, :3].T
     if kind == "sphere":
         s = (-(xo * do).sum(-1) / (do * do).sum(-1).clamp_min(1e-30)).clamp(0, 1)
         c = xo + s[..., None] * do
-        return (c * c).sum(-1) < 1 - 1e-9
+        return (c * c).sum(-1) < INSIDE
     if kind == "rect":
         dz = do[..., 2]
         s = -xo[..., 2] / torch.where(dz.abs() < 1e-30, torch.full_like(dz, 1e-30), dz)
         p = xo + s[..., None] * do
-        return (s > 1e-9) & (s < 1 - 1e-9) & (p[..., 0].abs() <= 1) & (p[..., 1].abs() <= 1)
+        return (s > 1e-9) & (s < 1 - 1e-9) & (p[..., 0].abs() <= INSIDE) & (p[..., 1].abs() <= INSIDE)
     safe = torch.where(do.abs() < 1e-30, torch.full_like(do, 1e-30), do)
-    a, b = (-1 - xo) / safe, (1 - xo) / safe
+    a, b = (-INSIDE - xo) / safe, (INSIDE - xo) / safe
     near, far = torch.minimum(a, b).amax(-1), torch.maximum(a, b).amin(-1)
     return (near < far - 1e-9) & (far > 1e-9) & (near < 1 - 1e-9)
 
@@ -124,44 +130,52 @@ def ap_max(nphi):
     return (nphi - 1) / (2 * nphi)
 
 
+def rest_poses(car):
+    """[surfaces, 4, 4]: the rigid maps from the rest frames of the carrier's surfaces to the world at its current poses
+    (SurfaceCarrier.rest_pose of each; the stretch of an analytic surface is found once, poses do not change it)."""
+    kept = car.__dict__.setdefault("_unstretch", {})
+    for i, sp in enumerate(car.specs):
+        if i not in kept:
+            kept[i] = car._charts[i][1] if i in car._charts else torch.linalg.inv(_stretch(sp.to_world).to(car.device))
+    return torch.stack([car._matrices[i][0] @ kept[i] for i in range(len(car.specs))])
+
+
+def rest_frames(car, p, u, v):
+    """Point, normal and tangent (float64) at chart points (patch p, u, v), in the rest frames of their surfaces. On a mesh
+    the frame comes with the point: the direction at azimuth 0 of a bin of the first ring lies in the plane of normal and
+    tangent (looking the point up again costs more than the point). Elsewhere it is the carrier's frame at the point."""
+    dev = car.device
+    inv = torch.linalg.inv(rest_poses(car))
+    along = torch.full((1,), car.nphi // 2, dtype=torch.long, device=dev)         # the bin that starts at the tangent
+    q = torch.stack((u, v, torch.full_like(u, .5), torch.zeros_like(u)), -1)
+    x, n, w = car.rays(p, along.expand(len(p)), q)
+    t = w - n * (w * n).sum(-1, keepdim=True)
+    t = t / torch.linalg.norm(t, dim=-1, keepdim=True)
+    s = car.patch_surface[p]
+    on_mesh = torch.tensor([sp.kind == "mesh" for sp in car.specs], dtype=torch.bool, device=dev)
+    k = torch.nonzero(~on_mesh[s])[:, 0]
+    if len(k):
+        _, _, _, t[k], _, n[k] = car.locate(s[k], x[k], patch=p[k])
+    turn = lambda vec: torch.einsum("nij,nj->ni", inv[s, :3, :3], vec)
+    return turn(x) + inv[s, :3, 3], turn(n), turn(t)
+
+
 class Elements:
     """Rest-frame tables of the chart cells of every patch, levels 0 .. L: centre, normal, tangent; cell corners."""
 
     def __init__(self, car, L):
         dev, P = car.device, int(car.NP)
         self.L, self.P = L, P
-        surf = car.patch_surface
-        inv = torch.linalg.inv(torch.stack([car.rest_pose(s.shape_id) for s in car.specs]))
-        Ri, ti = inv[:, :3, :3], inv[:, :3, 3]
-        half = lambda n: torch.full((n,), .5, dtype=DT, device=dev)
         cen, nor, tan, cor, sha = [], [], [], [], []
         self.ebase, self.cbase = [0], [0]
         profile = self._profiles(car, L)
-        along = torch.full((1,), car.nphi // 2, dtype=torch.long, device=dev)     # the bin that starts at the tangent
-
-        on_mesh = torch.tensor([sp.kind == "mesh" for sp in car.specs], dtype=torch.bool, device=dev)
-
-        def frames(p, u, v):
-            """Rest-frame point, normal and tangent at chart points. On a mesh the frame comes with the point: the
-            direction at azimuth 0 of a bin of the first ring lies in the plane of normal and tangent (looking the
-            point up again costs more than the point). Elsewhere it is the carrier's frame at the point."""
-            q = torch.stack((u, v, half(len(p)), torch.zeros(len(p), dtype=DT, device=dev)), -1)
-            x, n, w = car.rays(p, along.expand(len(p)), q)
-            t = w - n * (w * n).sum(-1, keepdim=True)
-            t = t / torch.linalg.norm(t, dim=-1, keepdim=True)
-            s = surf[p]
-            k = torch.nonzero(~on_mesh[s])[:, 0]
-            if len(k):
-                _, _, _, t[k], _, n[k] = car.locate(s[k], x[k], patch=p[k])
-            turn = lambda vec: torch.einsum("nij,nj->ni", Ri[s], vec)
-            return turn(x) + ti[s], turn(n), turn(t)
 
         # the corner grid of the finest level holds the corners of every level and the centres of all coarser levels
         n = (1 << L) + 1
         g = torch.arange(n, device=dev)
         p = torch.arange(P, device=dev).repeat_interleave(n * n)
         a, b = g.repeat_interleave(n).repeat(P), g.repeat(n).repeat(P)
-        grid = [v.view(P, n, n, 3) for v in frames(p, a.to(DT) / (n - 1), b.to(DT) / (n - 1))]
+        grid = [v.view(P, n, n, 3) for v in rest_frames(car, p, a.to(DT) / (n - 1), b.to(DT) / (n - 1))]
         for l in range(L + 1):
             m = 1 << l
             g = torch.arange(m, device=dev)
@@ -171,7 +185,7 @@ class Elements:
                 step = 1 << (L - l)
                 x, nrm, t = (v[:, step // 2::step, step // 2::step].reshape(-1, 3) for v in grid)
             else:
-                x, nrm, t = frames(p, (i.to(DT) + .5) / m, (j.to(DT) + .5) / m)
+                x, nrm, t = rest_frames(car, p, (i.to(DT) + .5) / m, (j.to(DT) + .5) / m)
             sha.append(profile[l][p, i] / m)
             cen.append(x)
             nor.append(nrm)
@@ -218,6 +232,12 @@ class Elements:
         a, b = (i[:, None] + k[None])[:, :, None], (j[:, None] + k[None])[:, None, :]
         return (base[:, None, None] + a * n[:, None, None] + b).reshape(len(p), -1)
 
+    def box(self, patches):
+        """Least and largest coordinates of the finest corners of these patches, in the rest frame."""
+        n = (1 << self.L) + 1
+        x = self.corner[int(self.cbase[self.L]):int(self.cbase[self.L + 1])].view(self.P, n * n, 3)[patches].reshape(-1, 3)
+        return x.amin(0), x.amax(0)
+
 
 class LinkRelation:
     """The link relation of one carrier; gather / gather_full as Relation; ``update`` after rigid edits."""
@@ -235,11 +255,11 @@ class LinkRelation:
         surfaces block.
         senders, receivers: shape ids that restrict the relation to links leaving those surfaces / arriving on those
         surfaces (default: every surface); blockers are not restricted.
-        fixed: blockers that are not carrier surfaces and never move, as (kind, world-to-unit matrix [4, 4]) with kind
-        "sphere" (unit sphere), "box" ([-1, 1]^3) or "rect" ([-1, 1]^2 at z = 0).
-        angles: also keep ``ang`` [entries, 7] per entry: centre and half width of the footprint in the receiver bin's
-        coordinates (zz, half, pp, half), the direction's coordinates (zz, pp) in the sender's bin and the level of
-        the sender element, as the coupling
+        fixed: blockers that are not carrier surfaces (the emitting surfaces), as (kind, world-to-unit matrix [4, 4])
+        with kind "sphere" (unit sphere), "box" ([-1, 1]^3) or "rect" ([-1, 1]^2 at z = 0); place_fixed moves one.
+        Every entry names its receiver element (``cell``) and its sender element (``sender``): level << 16 | i << 8 | j.
+        angles: also keep ``ang`` [entries, 6] per entry: centre and half width of the footprint in the receiver bin's
+        coordinates (zz, half, pp, half) and the direction's coordinates (zz, pp) in the sender's bin, as the coupling
         of functional states needs them (coflo.transport.link_coupling).
         lobe_s, lobe_r: per surface of car, the solid angle of its response lobe as a fraction of a direction bin (in
         (0, 1]; 1 = a bin or wider, the default), used where the surface is the link's sender / the link's receiver:
@@ -252,14 +272,14 @@ class LinkRelation:
         self.eps, self.max_level, self.vis_level, self.eps_r, self.max_r = eps, max_level, vis_level, eps_r, max_r
         self.curve, self.chunk, self.keys, self.ordered, self.angles = curve, chunk, keys, ordered, angles
         dev = car.device
-        self.min_level = int(min_level)
+        self.min_level, self.r0 = int(min_level), int(r0)
         self.lobe_s, self.lobe_r = (None if v is None else torch.as_tensor(v, dtype=DT, device=dev).clamp(1e-6, 1.)
                                     for v in (lobe_s, lobe_r))
         self.obin = 2 * math.pi / self.NB
         self.surf = car.patch_surface
         self.area = car.patch_area.to(DT)
         self.planar = torch.tensor([f[1] == "rect" for f in car._faces], device=dev)[car.patch_face]
-        self.tab = tables or Elements(car, max(max_level, vis_level + (int(cover_level) if exposure is not None else 0)))
+        self.tab = tables or self._tables(max(max_level, vis_level + (int(cover_level) if exposure is not None else 0)))
         self.table_seconds = time.perf_counter() - t0
         g = (torch.arange(segments, dtype=DT, device=dev) + .5) / segments
         fu, fv = (v.reshape(-1) for v in torch.meshgrid(g, g, indexing="ij"))
@@ -267,6 +287,9 @@ class LinkRelation:
         bil = lambda u, v: torch.stack(((1 - u) * (1 - v), (1 - u) * v, u * (1 - v), u * v), -1)   # corner order of Elements
         self.Wr, self.Ws = bil(fu, fv), bil(fu[perm], fv[perm])
         self.exposure, self._at_r, self._at_s = exposure, (fu, fv), (fu[perm], fv[perm])
+        if exposure is not None:
+            exposure.update()
+            self._cover = exposure.state()
         self.cover_level = int(cover_level) if exposure is not None else 0
         self.ring = torch.tensor([0, 1, 3, 2], device=dev)                       # the four corners in cyclic order
         # blockers: the analytic objects of the carrier, its free-standing rectangles, fixed geometry outside it
@@ -278,6 +301,18 @@ class LinkRelation:
             self.blockers += [("mesh", i) for i, s in enumerate(car.specs) if s.kind == "mesh"]
         self.mesh_blocker = torch.tensor([kind == "mesh" for kind, _ in self.blockers], dtype=torch.bool, device=dev)
         self.fixed_inv = [torch.as_tensor(m, dtype=DT, device=dev) for _, m in fixed]
+        self.times = {}
+        self._pose()
+        self._clock("pose")
+        self._build(senders, receivers, r0)
+        self.seconds = time.perf_counter() - t0 - self.table_seconds
+
+    def _tables(self, L):
+        return Elements(self.car, L)
+
+    def _build(self, senders, receivers, r0):
+        """The root links, their geometry leaves and the entries at the present poses."""
+        car, dev = self.car, self.car.device
         n0 = 1 << r0
         g = torch.arange(n0, device=dev)
         rp = torch.arange(self.P, device=dev).repeat_interleave(n0 * n0)
@@ -293,9 +328,6 @@ class LinkRelation:
         a, sp = a[keep], sp[keep]
         zero = torch.zeros_like(sp)
         self.roots = torch.stack((rp[a], torch.full_like(sp, r0), ri[a], rj[a], sp, zero, zero, zero))
-        self.times = {}
-        self._pose()
-        self._clock("pose")
         self.leaf = self._refine(self.roots)
         self._clock("geometry")
         n = self.leaf.shape[1]
@@ -305,7 +337,6 @@ class LinkRelation:
         self._clock("entries")
         self._finish()
         self._clock("index")
-        self.seconds = time.perf_counter() - t0 - self.table_seconds
         self.stats = dict(roots=self.roots.shape[1], leaves=n, entries=len(self.row))
 
     def _clock(self, name):
@@ -317,25 +348,19 @@ class LinkRelation:
     # ------------------------------------------------------------------------------------------------ poses
     def _pose(self):
         car = self.car
-        if not hasattr(self, "_unstretch"):                       # rest frame of an analytic surface: its stretch, fixed
-            self._unstretch = {i: torch.linalg.inv(_stretch(sp.to_world).to(car.device)) for i, sp in enumerate(car.specs)
-                               if i not in car._charts}
+        if not hasattr(self, "_factor"):
             self._factor = torch.tensor([dict(sphere=1., box=math.sqrt(3.), rect=math.sqrt(2.), mesh=math.sqrt(3.))[kind]
                                          for kind, _ in self.blockers], dtype=DT, device=car.device)
             self._mesh_unit = {}                                  # rest frame of a mesh -> the unit box around it
-            n = (1 << self.tab.L) + 1
-            finest = self.tab.corner[int(self.tab.cbase[self.tab.L]):int(self.tab.cbase[self.tab.L + 1])].view(self.P, n * n, 3)
             for kind, i in self.blockers:
                 if kind == "mesh":
-                    pts = finest[self.surf == i].reshape(-1, 3)
-                    lo, hi = pts.amin(0), pts.amax(0)
+                    lo, hi = self.tab.box(torch.nonzero(self.surf == i)[:, 0])
                     half = (hi - lo) / 2 * 1.02 + 1e-4            # the surface between the finest corners stays inside
                     unit = torch.eye(4, dtype=DT, device=car.device)
                     unit[:3, :3] = torch.diag(1 / half)
                     unit[:3, 3] = -(lo + hi) / 2 / half
                     self._mesh_unit[i] = unit
-        pose = torch.stack([car._matrices[i][0] @ self._unstretch[i] if i in self._unstretch else car.rest_pose(sp.shape_id)
-                            for i, sp in enumerate(car.specs)])
+        pose = rest_poses(car)
         self.R, self.t = pose[:, :3, :3].contiguous(), pose[:, :3, 3].contiguous()
         self.inv = [self.fixed_inv[-1 - i] if i < 0 else self._mesh_unit[i] @ torch.linalg.inv(pose[i]) if kind == "mesh"
                     else car._matrices[i][1] for kind, i in self.blockers]
@@ -407,7 +432,7 @@ class LinkRelation:
         r2 = (d * d).sum(-1)
         # conservative cull: both elements planar and one wholly behind the other's plane
         both = self.planar[rp] & self.planar[sp]
-        slope = torch.sqrt((1 - (nx * ny).sum(-1) ** 2).clamp_min(0))
+        slope = torch.linalg.norm(torch.linalg.cross(nx, ny), dim=-1)
         behind = both & (((d * nx).sum(-1) + as_.sqrt() * slope <= 1e-9) | (-(d * ny).sum(-1) + ar.sqrt() * slope <= 1e-9))
         oh_s, oh_r = as_ / (r2 + as_ / math.pi), ar / (r2 + ar / math.pi)
         eps = self.eps
@@ -478,7 +503,7 @@ class LinkRelation:
 
     def _evaluate(self, leaf, owner):
         """Geometry leaves [8, n] with ids ``owner`` -> entries. Writes the leaves' bundle data and blocker flags."""
-        out = dict(row=[], col=[], coef=[], wx=[], wy=[], wa=[], owner=[], key=[], cell=[])
+        out = dict(row=[], col=[], coef=[], wx=[], wy=[], wa=[], owner=[], key=[], cell=[], sender=[])
         if self.angles:
             out["ang"] = []
         first = True
@@ -495,8 +520,8 @@ class LinkRelation:
             leaf, owner = self._refine(torch.cat(nxt, 1), torch.cat(nown))
         dev = self.car.device
         empty = dict(row=torch.long, col=torch.long, coef=torch.float32, wx=torch.float32, wy=torch.float32, wa=torch.float32,
-                     owner=torch.long, key=torch.long, cell=torch.int32, ang=torch.float32)
-        width = dict(wx=4, wy=4, wa=4, ang=7)
+                     owner=torch.long, key=torch.long, cell=torch.int32, sender=torch.int32, ang=torch.float32)
+        width = dict(wx=4, wy=4, wa=4, ang=6)
         return {k: (torch.cat(v) if v else torch.zeros((0, width[k]) if k in width else (0,), dtype=empty[k], device=dev))
                 for k, v in out.items()}
 
@@ -629,9 +654,10 @@ class LinkRelation:
         o["wa"].append((pair(zzc[ia, ir])[:, :, None] * pair(ppc[ie])[:, None, :]).reshape(-1, 4).float())
         if self.angles:
             hz = ((zhi * zhi - zlo * zlo) / (z1 * z1 - z0 * z0) / 2).clamp_min(0)        # half width of the box in zz
-            o["ang"].append(torch.stack((zzc[ia, ir], hz[ia, ir], ppc[ie], hp[ie], zs[ia], ps[ia], sl[ia].to(DT)), -1).float())
+            o["ang"].append(torch.stack((zzc[ia, ir], hz[ia, ir], ppc[ie], hp[ie], zs[ia], ps[ia]), -1).float())
         o["owner"].append(own[ia])
         o["cell"].append(((rl[ia] << 16) | (ri[ia] << 8) | rj[ia]).to(torch.int32))      # the receiver element
+        o["sender"].append(((sl[ia] << 16) | (si[ia] << 8) | sj[ia]).to(torch.int32))
         if self.keys:                                                            # identity of an entry: its link and bin
             key = rp
             for v, bits in ((rl, 3), (ri, 7), (rj, 7), (sp, 12), (sl, 3), (si, 7), (sj, 7)):
@@ -639,36 +665,59 @@ class LinkRelation:
             o["key"].append((key[ia] << 6) | be)
 
     def _finish(self):
-        """Order the entries by receiver patch (gather_full reads ranges of patches); not when ``ordered`` is off."""
+        """Order the entries by receiver patch (gather_full reads ranges of patches); not when ``ordered`` is off.
+        ``version`` counts the states of the entries: whoever keeps something made from them compares it."""
+        self.version = getattr(self, "version", 0) + 1
+        names = ("row", "col", "coef", "wx", "wy", "wa", "cell", "sender") + (("ang",) if self.angles else ())
         if not self.ordered:
-            for k in ("row", "col", "coef", "wx", "wy", "wa", "cell") + (("ang",) if self.angles else ()):
+            for k in names:
                 setattr(self, k, self.ent[k])
             self.first = None
             return
         order = torch.argsort(self.ent["row"] // self.NB, stable=True)
-        for k in ("row", "col", "coef", "wx", "wy", "wa", "cell") + (("ang",) if self.angles else ()):
+        for k in names:
             setattr(self, k, self.ent[k][order])
         self.first = torch.searchsorted(self.row // self.NB, torch.arange(self.P + 1, device=self.row.device))
 
     # ------------------------------------------------------------------------------------------------ selective update
+    def _reached(self, which, blockers):
+        """The leaves of the mask ``which`` whose bundle can meet one of these blockers at its present pose."""
+        now = self._bundle(self.cache[:, :3], self.cache[:, 3:6], self.cache[:, 6], self.cache[:, 7], blockers)
+        return which & now.any(1)
+
+    def place_fixed(self, k, to_unit):
+        """New world-to-unit matrix of blocker k of ``fixed``; the next update() applies it."""
+        self.fixed_inv[k] = torch.as_tensor(to_unit, dtype=DT, device=self.car.device)
+
     def update(self):
         """Bring the relation to the carrier's current poses. Returns counts of what was rebuilt, re-evaluated, kept."""
         t0 = time.perf_counter()
         self.times = {}
         dev = self.car.device
+        cover = torch.zeros(self.P, dtype=torch.bool, device=dev)                        # patches with another cover
         if self.exposure is not None:
             self.exposure.update()
-        R0, t0_ = self.R, self.t
+            changed = self.exposure.changed(self._cover)
+            cover[:len(changed)] = changed
+            self._cover = self.exposure.state()
+        R0, t0_, inv0 = self.R, self.t, self.inv
         self._pose()
         moved = ((self.R != R0).flatten(1).any(1) | (self.t != t0_).any(1))             # per surface
-        mb = torch.nonzero(moved[self.block_surface.clamp_min(0)] & (self.block_surface >= 0))[:, 0]   # moved blockers
+        mb = moved[self.block_surface.clamp_min(0)] & (self.block_surface >= 0)          # moved blockers
+        for b, (_, i) in enumerate(self.blockers):
+            if i < 0:
+                mb[b] = not torch.equal(self.inv[b], inv0[b])
+        mb = torch.nonzero(mb)[:, 0]
+        if not len(mb) and not bool(moved.any() | cover.any()):                         # the entries hold as they are
+            n = self.leaf.shape[1]
+            return dict(moved_surfaces=0, leaves=n, leaves_rebuilt=0, leaves_reevaluated=0, leaves_kept=n,
+                        entries=len(self.row), entries_kept=len(self.row), entries_new=0)
         leaf, n = self.leaf, self.leaf.shape[1]
         in_block = moved[self.surf[leaf[0]]] | moved[self.surf[leaf[4]]]
+        affected = ~in_block & (cover[leaf[0]] | cover[leaf[4]])
         if len(mb):
-            now = self._bundle(self.cache[:, :3], self.cache[:, 3:6], self.cache[:, 6], self.cache[:, 7], mb)
-            affected = ~in_block & (self.near[:, mb].any(1) | now.any(1))
-        else:
-            affected = torch.zeros(n, dtype=torch.bool, device=dev)
+            affected |= ~in_block & self.near[:, mb].any(1)
+            affected |= self._reached(~in_block & ~affected, mb)
         self._clock("find")
         # leaves: those of the moved blocks are dropped and rebuilt from their root links
         keep = ~in_block
@@ -706,13 +755,25 @@ class LinkRelation:
         v = self.radiance(O)[:, :, None] * self.wx[:, None, :]
         return 4 * torch.zeros((self.P * self.NB, 3, 4), device=v.device, dtype=v.dtype).index_add_(0, self.row, v)
 
-    def gather_full(self, O, patches):
-        a, b = int(self.first[patches[0]]), int(self.first[patches[-1] + 1])
-        sel = slice(a, b)
-        full = (self.wx[sel][:, :, None] * self.wa[sel][:, None, :]).reshape(-1, 1, 16)
-        row = self.row[sel] - int(patches[0]) * self.NB
-        out = torch.zeros((len(patches) * self.NB, 3, 16), device=full.device).index_add_(0, row, self.radiance(O, sel)[:, :, None] * full)
-        return 16 * out.view(len(patches), self.NB, 3, 16)
+    def gather_full(self, O, patches, chunk=1 << 20):
+        """[len(patches), NB, 3, 16] for some patches in increasing order, not only for neighbouring numbers (the patches of a
+        split state that keep no direction, coflo.transport.split_states); ``chunk`` entries at a time."""
+        dev, NB, low, high = self.row.device, self.NB, int(patches[0]), int(patches[-1])
+        place = None
+        if high - low + 1 != len(patches):
+            place = torch.full((high - low + 1,), -1, dtype=torch.long, device=dev)
+            place[patches - low] = torch.arange(len(patches), device=dev)
+        out = torch.zeros((len(patches) * NB, 3, 16), device=dev)
+        for first in range(int(self.first[low]), int(self.first[high + 1]), chunk):
+            sel = slice(first, min(first + chunk, int(self.first[high + 1])))
+            row = self.row[sel].long() - low * NB
+            if place is not None:
+                at = place[torch.div(row, NB, rounding_mode="floor")]
+                k = torch.nonzero(at >= 0)[:, 0]
+                sel, row = first + k, at[k] * NB + row[k] % NB
+            full = (self.wx[sel][:, :, None] * self.wa[sel][:, None, :]).reshape(-1, 1, 16)
+            out.index_add_(0, row, self.radiance(O, sel)[:, :, None] * full)
+        return 16 * out.view(len(patches), NB, 3, 16)
 
 
 def move(car, name, old, new):
@@ -723,12 +784,13 @@ def move(car, name, old, new):
 
 
 def same_entries(a, b):
-    """Whether two relations hold the same entries, bit for bit (any order)."""
+    """Whether two relations of one class hold the same entries, bit for bit (any order)."""
     if len(a.ent["key"]) != len(b.ent["key"]):
         return False, dict(count=(len(a.ent["key"]), len(b.ent["key"])))
     oa, ob = torch.argsort(a.ent["key"]), torch.argsort(b.ent["key"])
     diff = {}
-    for k in ("key", "row", "col", "coef", "wx", "wy", "wa") + (("ang",) if "ang" in a.ent and "ang" in b.ent else ()):
-        x, y = a.ent[k][oa], b.ent[k][ob]
+    ours, others = a.ent, b.ent
+    for k in ("key", "row", "col", "coef", "cell", "sender") + (("ang",) if "ang" in ours and "ang" in others else ()):
+        x, y = ours[k][oa], others[k][ob]
         diff[k] = int((x != y).reshape(len(x), -1).any(1).sum())
     return not any(diff.values()), diff

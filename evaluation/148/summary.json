@@ -1,0 +1,223 @@
+{
+ "status": "development measurements, no frozen protocol",
+ "worklog": "docs/worklogs/148_WORKLOG_STATE_BUILD_COST_AND_WHAT_AN_EDIT_LEAVES.md",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "figures": [
+  "01_state_build_after_an_edit_before_and_after_wl148.png",
+  "02_stages_of_the_state_build_before_and_after_wl148.png",
+  "03_five_scenes_start_pose_path_traced_vs_wl146h_vs_wl148_with_error_maps.png",
+  "04_five_scenes_after_an_edit_path_traced_vs_updated_state_with_error_maps.png"
+ ],
+ "build_after_an_edit_ms": {
+  "near": {
+   "before": 4075.5,
+   "now": 130.9
+  },
+  "sss": {
+   "before": 6675.8,
+   "now": 73.4
+  },
+  "area": {
+   "before": 1242.3,
+   "now": 63.8
+  },
+  "glass": {
+   "before": 2805.6,
+   "now": 62.0
+  },
+  "cushion": {
+   "before": 1558.0,
+   "now": 51.4
+  }
+ },
+ "images": {
+  "near": {
+   "wl146h": {
+    "rms_pct": 2.7765630738095672,
+    "mean_pct": -1.374491912038189,
+    "rms_without_largest_1pct": 2.4089610131197823
+   },
+   "wl148": {
+    "rms_pct": 2.791259136915015,
+    "mean_pct": -1.3971273595422384,
+    "rms_without_largest_1pct": 2.4249186332012354
+   },
+   "wl148_against_wl146h": {
+    "rms_pct": 0.5410806935157545,
+    "mean_pct": -0.022950905848678517
+   }
+  },
+  "sss": {
+   "wl146h": {
+    "rms_pct": 2.564527224799799,
+    "mean_pct": -1.9562847958077993,
+    "rms_without_largest_1pct": 2.449906058394319
+   },
+   "wl148": {
+    "rms_pct": 2.527282702064837,
+    "mean_pct": -2.0027588973681567,
+    "rms_without_largest_1pct": 2.424746325766429
+   },
+   "wl148_against_wl146h": {
+    "rms_pct": 0.585239661520005,
+    "mean_pct": -0.04740140810001628
+   }
+  },
+  "area": {
+   "wl146h": {
+    "rms_pct": 8.759923019222736,
+    "mean_pct": 0.07859612509937675,
+    "rms_without_largest_1pct": 0.8822384356710219
+   },
+   "wl148": {
+    "rms_pct": 8.758065296689479,
+    "mean_pct": -0.02671286039527878,
+    "rms_without_largest_1pct": 0.8610423394279386
+   },
+   "wl148_against_wl146h": {
+    "rms_pct": 0.2605452471823847,
+    "mean_pct": -0.10522628171464166
+   }
+  },
+  "glass": {
+   "wl146h": {
+    "rms_pct": 13.44456785294715,
+    "mean_pct": 0.4311000259169565,
+    "rms_without_largest_1pct": 1.119282301914069
+   },
+   "wl148": {
+    "rms_pct": 13.429766157963488,
+    "mean_pct": -0.3973894075605256,
+    "rms_without_largest_1pct": 0.7305497832331402
+   },
+   "wl148_against_wl146h": {
+    "rms_pct": 1.2277804284833882,
+    "mean_pct": -0.8249331464692555
+   }
+  },
+  "cushion": {
+   "wl146h": {
+    "rms_pct": 1.2311215884604934,
+    "mean_pct": -0.6957917433241999,
+    "rms_without_largest_1pct": 1.0093635799769975
+   },
+   "wl148": {
+    "rms_pct": 1.2368185473494706,
+    "mean_pct": -0.7092603005556193,
+    "rms_without_largest_1pct": 1.0166000948625402
+   },
+   "wl148_against_wl146h": {
+    "rms_pct": 0.04231562584228386,
+    "mean_pct": -0.013562926957341712
+   }
+  }
+ },
+ "edited": {
+  "near": {
+   "updated": {
+    "rms_pct": 2.905799525013373,
+    "mean_pct": -1.2121950690398529,
+    "rms_without_largest_1pct": 2.4845171418594227
+   },
+   "from_nothing": {
+    "rms_pct": 2.905799830399243,
+    "mean_pct": -1.2121954147861318,
+    "rms_without_largest_1pct": 2.4845172821138655
+   },
+   "updated_against_from_nothing": {
+    "rms_pct": 1.114922566041368e-05,
+    "largest_pixel_pct": 7.448372528714989e-05,
+    "mean_pct": 3.499888277394641e-07
+   },
+   "build_ms": {
+    "updated": 416.16480000084266,
+    "from_nothing": 2276.5444999968167
+   }
+  },
+  "sss": {
+   "updated": {
+    "rms_pct": 2.4087194669433973,
+    "mean_pct": -1.7836284345104072,
+    "rms_without_largest_1pct": 2.271815184925248
+   },
+   "from_nothing": {
+    "rms_pct": 2.408254854977587,
+    "mean_pct": -1.7834396935893781,
+    "rms_without_largest_1pct": 2.27127500386603
+   },
+   "updated_against_from_nothing": {
+    "rms_pct": 0.030196817433672838,
+    "largest_pixel_pct": 0.6865669278764286,
+    "mean_pct": -0.0001921681236247711
+   },
+   "build_ms": {
+    "updated": 78.51419999497011,
+    "from_nothing": 9384.891800000332
+   }
+  },
+  "area": {
+   "updated": {
+    "rms_pct": 10.386172912085806,
+    "mean_pct": 0.028796449407331885,
+    "rms_without_largest_1pct": 1.1361915570722791
+   },
+   "from_nothing": {
+    "rms_pct": 10.386172914492429,
+    "mean_pct": 0.028796372098543115,
+    "rms_without_largest_1pct": 1.1361915626396948
+   },
+   "updated_against_from_nothing": {
+    "rms_pct": 1.4031060340196154e-06,
+    "largest_pixel_pct": 1.0894103860993671e-05,
+    "mean_pct": 7.728653304425884e-08
+   },
+   "build_ms": {
+    "updated": 71.14960000035353,
+    "from_nothing": 1105.0914000079501
+   }
+  },
+  "glass": {
+   "updated": {
+    "rms_pct": 13.725789539084047,
+    "mean_pct": -0.4894649302662386,
+    "rms_without_largest_1pct": 0.72373127903302
+   },
+   "from_nothing": {
+    "rms_pct": 13.72578956312175,
+    "mean_pct": -0.4894651135436413,
+    "rms_without_largest_1pct": 0.7237313391953532
+   },
+   "updated_against_from_nothing": {
+    "rms_pct": 5.454107296828918e-06,
+    "largest_pixel_pct": 5.120571861530965e-05,
+    "mean_pct": 1.8417889415269265e-07
+   },
+   "build_ms": {
+    "updated": 66.45620000199415,
+    "from_nothing": 3316.664399986621
+   }
+  },
+  "cushion": {
+   "updated": {
+    "rms_pct": 1.1934454981847382,
+    "mean_pct": -0.6252254872545587,
+    "rms_without_largest_1pct": 0.9281252029861202
+   },
+   "from_nothing": {
+    "rms_pct": 1.1934456331801806,
+    "mean_pct": -0.6252257207010563,
+    "rms_without_largest_1pct": 0.9281253269491503
+   },
+   "updated_against_from_nothing": {
+    "rms_pct": 5.109931841953436e-06,
+    "largest_pixel_pct": 3.4067698089192034e-05,
+    "mean_pct": 2.3491524794950774e-07
+   },
+   "build_ms": {
+    "updated": 63.01509999320842,
+    "from_nothing": 966.4946000266355
+   }
+  }
+ }
+}

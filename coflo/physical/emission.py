@@ -21,8 +21,21 @@ class Packets:
         self.origin, self.direction, self.flux = origin, direction, flux
 
 
-def _cutoff(spot):
-    return max(float(spot["cos_cutoff"]), -1.)
+def _spot_values(adapter):
+    """The numbers of the adapter's spots as Dr.Jit variables, one dict a spot: position, axis, intensity, cosine of
+    the cone, emitted power. As constants of the kernels they would make every edit of a light compile the source's and
+    the camera's kernels again. Kept with the adapter as long as it lists the same spots."""
+    kept = adapter.__dict__.get("_spot_values")
+    if kept is None or kept[0] is not adapter.spots:
+        three = lambda kind, v: kind(*(dr.opaque(mi.Float, float(x)) for x in v))
+        out = []
+        for s in adapter.spots:
+            cc = max(float(s["cos_cutoff"]), -1.)
+            out.append(dict(pos=three(mi.Point3f, s["pos"]), axis=three(mi.Vector3f, s["axis"]), rgb=three(mi.Color3f, s["rgb"]),
+                            cutoff=dr.opaque(mi.Float, cc),
+                            power=three(mi.Color3f, np.asarray(s["rgb"], np.float64) * 2 * math.pi * (1 - cc))))
+        kept = adapter.__dict__["_spot_values"] = (adapter.spots, out)
+    return kept[1]
 
 
 def emit(adapter, count, gen):
@@ -39,15 +52,12 @@ def emit(adapter, count, gen):
     pick = mi.UInt32(dr.minimum(gen.next_float32() * n, n - 1))
     uv = mi.Point2f(gen.next_float32(), gen.next_float32())
     origin, direction, flux = mi.Point3f(0), mi.Vector3f(0, 0, 1), mi.Color3f(0)
-    for j, s in enumerate(spots):
+    for j, s in enumerate(_spot_values(adapter)):
         on = dr.eq(pick, j)
-        cc = _cutoff(s)
-        local = mi.warp.square_to_uniform_cone(uv, cc)
-        world = mi.Frame3f(mi.Vector3f(*map(float, s["axis"]))).to_world(local)
-        power = np.asarray(s["rgb"], np.float64) * 2 * math.pi * (1 - cc) * n / count
-        origin = dr.select(on, mi.Point3f(*map(float, s["pos"])), origin)
-        direction = dr.select(on, world, direction)
-        flux = dr.select(on, mi.Color3f(*map(float, power)), flux)
+        local = mi.warp.square_to_uniform_cone(uv, s["cutoff"])
+        origin = dr.select(on, s["pos"], origin)
+        direction = dr.select(on, mi.Frame3f(s["axis"]).to_world(local), direction)
+        flux = dr.select(on, s["power"] * (n / count), flux)
     return Packets(origin, direction, flux)
 
 
@@ -67,14 +77,14 @@ def direct_light(adapter, si, gen, active, sample=None, density=False):
         n = len(spots)
         pick = mi.UInt32(dr.minimum(gen.next_float32() * n, n - 1))
         w, dist, value, on = mi.Vector3f(0, 0, 1), mi.Float(0), mi.Color3f(0), mi.Bool(False)
-        for j, s in enumerate(spots):
-            v = mi.Point3f(*map(float, s["pos"])) - si.p
+        for j, s in enumerate(_spot_values(adapter)):
+            v = s["pos"] - si.p
             d = dr.maximum(dr.norm(v), RAY_EPSILON)
             wj = v / d
             sel = dr.eq(pick, j)
-            inside = dr.dot(-wj, mi.Vector3f(*map(float, s["axis"]))) > _cutoff(s)
+            inside = dr.dot(-wj, s["axis"]) > s["cutoff"]
             w, dist = dr.select(sel, wj, w), dr.select(sel, d, dist)
-            value = dr.select(sel, mi.Color3f(*map(float, s["rgb"])) * (n / (d * d)), value)
+            value = dr.select(sel, s["rgb"] * (n / (d * d)), value)
             on |= sel & inside
         active = active & on
         ray = mi.Ray3f(si.p + si.n * RAY_EPSILON * dr.sign(dr.dot(si.n, w)), w)

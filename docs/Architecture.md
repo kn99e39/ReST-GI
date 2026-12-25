@@ -30,6 +30,20 @@ Learned response is central to the research contribution. Physical references, o
 
 Learned intrinsic parameters, geometry-dependent coupling, incident/outgoing state and camera readout have distinct lifecycles. Frozen weights are not proof of valid cached coefficients. Reuse only certified-valid state; update all affected dependencies, including stationary receivers and intervening occluders. Missing validity information requires conservative invalidation or full rebuild. Source changes update the incident field, not the identity of a learned source-specific response.
 
+What the default execution order (`coflo.rendering.first_hit.FirstHitRenderer`, the Playground backend) keeps through a rigid edit follows from what a factor belongs to (development state of WL148; not an adopted contract):
+
+| Factor | Belongs to | After an edit |
+|---|---|---|
+| angular operators with the spatial weights, read response and joins between patches (`coflo.transport.split_states`) | materials and surfaces | kept |
+| response of a medium or a dielectric object from boundary to boundary (`coflo.transport.medium_factor`, `domain_factor`) | the object | kept |
+| points at which the light of the sources is asked (`coflo.transport.direct_source`) | surfaces | kept, asked again |
+| link relation of the coupling: visibility, form factors, bins (`coflo.transport.links_kernels`, `link_coupling`) | pairs of patches | links of a moved surface are made again, links that it blocks or blocked are asked again, all others keep their entries; the result is that of a build from nothing. The generator takes its form factors and patch geometry from the same relation |
+| covered parts of patches (`coflo.transport.exposure`) | pairs of surfaces | sampled again near a moved surface |
+| ray records of light through chain surfaces (`coflo.transport.delta_chains`) | the poses | traced again |
+| source, incident, outgoing and read states | everything | composed again; no radiance value is carried over |
+
+A state keeps the direction only where a response uses it (split states): on a patch whose compiled response is diffuse it holds the flux per spatial node, which is the exact marginal and not a reduced basis; every other patch holds the full functional state. The operators there act through their singular directions above one percent of the albedo; what is left out is of the size of the sampling noise of the compiled operator. Which patches are which is measured on the operators, not read from a material.
+
 ## Geometry changes and validity
 
 ### Transform-invariant patch parameterization (owner contract)
@@ -57,6 +71,6 @@ Same-architecture full rebuild and selective update must use identical learned p
 
 The root optical-room interfaces are `coflo.transport.optical_room.solve_optical_room` for camera-independent FIX/BOUNCE receiver-state construction, and `coflo.rendering.optical_room.read_room` and `read_through_dielectric` for independent camera evaluation. The optical-room solver owns source acquisition, dielectric internal transport and external deposition. Scene geometry and fixtures are inputs. The solve and readout use WL130-compatible boundary weights and preserve the receiver-family layout. This extracted path is the canonical framework baseline (implementation a95880c9). Subsequent framework development occurs inside the root `coflo/` package; the package does not import `experiments/`. Camera-independent incident and outgoing state exchange across heterogeneous scene domains remains unqualified.
 
-Reconstruction is an independent, closed research track, not a transport dependency. Any future use is optional post-readout and requires compatibility qualification. Runtime optimization is paused. Current geometry carrier/relation research remains independently owned and must respect the interface above.
+Reconstruction is an independent, closed research track, not a transport dependency. Any future use is optional post-readout and requires compatibility qualification. The cost of a frame and of a state build after an edit is current development work (owner order of 2026-12-25). Current geometry carrier/relation research remains independently owned and must respect the interface above.
 
 See [current roadmap](RESEARCH_ROADMAP.md) and [evaluation contract](BASELINE_ROLES_AND_EVIDENCE_STRATEGY.md). Historical evidence belongs in [worklogs](worklogs/), not this document.

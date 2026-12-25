@@ -15,20 +15,19 @@ numbers are for looking at behaviour, not for a worklog.
 |---|---|
 | Engine loop, HTTP server, browser client | Yes, on the CPU stand-in scene (`tests/test_coflo_playground.py`; pointer and key input through headless Chrome) |
 | Pose rule for the WL101 rooms (`rules.py`) | Yes, against every WL100 configuration and light row |
-| In-place editing against a full rebuild (`--selfcheck`) | Yes for `near`, `sss` and `area`: same object ids, same direct image (relative L2 below 2e-7), same patch centres and normals |
-| State build after a sphere move, in place against rebuild | `near` and `sss`: the differences shrink with the budget as sampling noise does, and the image means agree within 0.1 %. Not run for `area` |
+| In-place editing against a full rebuild (`--selfcheck`) | Yes for all five scenes: same object ids and patches, same patch centres and normals, same direct image (relative L2 4e-6 in `near`, below 3e-8 in the others) |
+| State updated after an edit against one built from nothing at the same poses | All five scenes, every object and the light moved at once: the same read state (relative L2 below 1e-6; `sss` 4e-4, its images 0.03 % rms). `near` and `cushion` are in `tests/test_coflo_playground_rooms.py` |
+| `--state-memory host`, refine rounds | Backend only: the state summed on the host is the one summed on the device (relative L2 below 5e-7). A refine round changes the state by less than 4e-4: only the points on the lamps are drawn again |
 | Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels (with the second-hit readout, before the first-hit readout became the default) |
-| First-hit readout, link coupling and ray records (the defaults) | Backend only, outside the browser: a draft state build of each of the five scenes at the start pose, 256², 64 samples per pixel, against a path-traced reference; rms / mean of the difference in % of the image mean: `glass` 13.4 / +0.4 (1.7 / +0.5 without the 0.9 % of the pixels that show the lamp or the sphere), `near` 2.8 / −1.4, `area` 8.8 / +0.1 (the grain of the lamp's reflection), `sss` 2.6 / −2.0, `cushion` 1.2 / −0.7. `cushion` also after one edit through the backend (cushion moved, cube turned; the relation and the cover mask are updated, not rebuilt): the state equals that of a backend made at the edited pose. Not checked: the browser, edits of the other scenes through the backend, refine rounds |
-| `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: state builds at the A_SPH configuration (accuracy in the row above) and, with `--readout second`, one after a rebuild with the sphere and light moved inside the trained range: finite images. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft` |
+| First-hit readout, link coupling and ray records (the defaults) | Backend only, outside the browser: a draft state build of each of the five scenes at the start pose, 256², 64 samples per pixel, against a path-traced reference; rms / mean of the difference in % of the image mean: `glass` 13.4 / −0.4 (rms 0.7 without the 1 % of the pixels that differ most: the edge of the lamp, its image in the sphere, the caustic), `near` 2.8 / −1.4, `area` 8.8 / −0.0 (rms 0.9 without the 1 %: the grain of the lamp's reflection), `sss` 2.5 / −2.0, `cushion` 1.2 / −0.7. After one edit of every object and the light: 13.7 / −0.5, 2.9 / −1.2, 10.4 / +0.0, 2.4 / −1.8 and 1.2 / −0.6. Not checked: the browser |
+| `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: state builds at the A_SPH configuration (accuracy in the row above). With `--readout second` after the sphere and the light were moved in place: the camera's part equals that of a room built at the new poses, the state's part agrees within its sampling noise. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft` |
 | `cushion`, both partitions | In-place editing against rebuild for a move and a turn: same object ids and patch indices, direct image within 2e-8 relative L2. State built at the start pose (`draft`, `medium`) and at one moved pose (`draft`): the mean of the n ≥ 3 part is 0.989 to 0.995 of a path-traced reference with the same path length. Browser with the grid partition: drag, turn, state rebuild |
 | Patch view | Patch lookup on every CoFLO scene: the pixels of each movable object show only patches of that object. Browser on `cushion`: borders, colours, index under the pointer, colours after a drag |
-
-Not checked: the `host` memory mode, and refine rounds on a CoFLO scene.
 
 In `glass`, `near` and `area` the light of the lamp also reaches surfaces
 through glass, a mirror-like panel or a glossy floor. The first-hit camera
 takes that light from ray records (`coflo.transport.delta_chains`): traced once
-after every edit (0.04 to 0.07 s, 0.2 to 0.4 s the first time), smoothed where
+after every edit (0.02 to 0.04 s, 0.2 to 0.4 s the first time), smoothed where
 its detail does not stand out of the sampling noise, and read as direct light.
 The caustic under the glass sphere is therefore as sharp as its rays; what
 bounces on from it is in the state.
@@ -38,9 +37,12 @@ that reaches the floor through the glass is followed from the lamp and splatted
 into the image, and reflection and transmission at the glass are both followed.
 It assumes one glass sphere, one sphere light and otherwise diffuse surfaces.
 
-A state build is not bit-repeatable: two builds of one scene with one seed
-differ by about the sampling noise of the budget. The cause was not looked
-for.
+With the defaults a state build has no sampling noise of its own: another seed
+or a larger budget gives the same state within 5e-7 relative L2, the rounding
+of float32 sums on the GPU. What is still sampled is the light of the ray
+records and the grain of the camera's own part. With `--coupling traced` or
+`--readout second` packets are traced, and two builds differ by the sampling
+noise of the budget.
 
 ## Start
 
@@ -149,8 +151,8 @@ external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cu
   of analytic shapes. The two meshes hide what is behind them through a segment
   test against the scene (`coflo.physical.tracing.segment_occluder`), run when
   the relation is built or updated; no ray is traced while a state is built.
-  The first build takes about 0.5 s longer for the relation; after an edit the
-  relation is updated in 0.2 to 0.7 s.
+  The first build takes about 0.3 s longer for the relation; after an edit the
+  relation is updated in about 0.03 s.
 - The part of a patch that another surface covers at close range (the floor
   under the cube, the cube's base) is left out of the link coupling and of the
   read: `coflo.transport.exposure`. The cube floats 1 cm above the floor.
@@ -186,9 +188,18 @@ The image is the sum of two parts.
   (the state read on the sphere holds the scattered light only). In `cushion`
   the state is the sum of the explicit path orders (`explicit_total`).
   The coupling C of the build comes from the link relation of the carrier,
-  which has no sampling noise and is kept between builds; `--coupling traced`
-  traces it instead. In `glass` the glass sphere takes and gives its light on
-  the lattices of its boundary.
+  which has no sampling noise; `--coupling traced` traces it instead. In
+  `glass` the glass sphere takes and gives its light on the lattices of its
+  boundary.
+
+What belongs to the surfaces and objects is made once per scene, at the first
+build, and kept through every edit: the responses of the surfaces, the read
+response, the response of the medium or of the glass, the points at which the
+light of the lamps is asked, the features the generator reads. An edit makes
+again the entries of the link relation in which the moved object takes part or
+which it blocks (in `near` 15 to 19 % of them, in `cushion` 37 to 47 %), the
+covers of resting objects near it, the ray records, and the states. A patch
+with a diffuse response keeps no directions in the states.
 
 `--readout second` gives the earlier order instead: the camera also traces the
 second bounce (n = 2) and reads the state at the second hit, where it is
@@ -219,25 +230,25 @@ A camera move needs no state build. It only restarts accumulation.
 | Memory | device memory in use, and where the state was summed (device or host) |
 
 Timings are wall-clock times in the server process. They include Dr.Jit kernel
-compilation whenever a kernel is new. The first two frames after start, and the
-first one or two edits of each kind, each compile for about two seconds on an
-RTX 5080; later frames and edits reuse the kernels.
+compilation whenever a kernel is new: up to 0.9 s in the first frame of a
+session, and up to 0.7 s once for the first edit of a kind (an object, a
+light), state and frame together. Later frames and edits reuse the kernels,
+whatever the pose. The first session on a machine takes longer: Dr.Jit finds
+no kernels on disk yet.
 
-Local runs on an RTX 5080 (256², draft budget, builds without an edit between
-them), for orientation only. `near`:
+Local runs on an RTX 5080 (256², 16 samples a pixel, draft budget), for
+orientation only:
 
-| Step | Time |
-|---|---|
-| scene update of a box or sphere move | about 15 ms |
-| camera trace, 16 samples per pixel | 21 ms |
-| state read of the same samples | 9 ms |
-| state build | 2.7 s; the first one 4.6 s, with 1.7 s for the link relation and 0.4 s for the ray records |
+| Scene | camera trace + state read | state build after an edit | first build of a session |
+|---|---|---|---|
+| `near` | 16 + 4 ms | 0.12 to 0.13 s | 3.1 s |
+| `sss` | 10 + 8 ms | 0.07 to 0.08 s | 10 s, of which 9 s for the response of the medium |
+| `area` | 9 + 3 ms | 0.06 to 0.07 s | 1.1 s |
+| `glass` | 9 + 3 ms | 0.06 s | 3.1 s |
+| `cushion` | 6 + 24 ms | 0.05 to 0.06 s | 1.0 s |
 
-Other scenes, camera trace + state read of 16 samples and state build (the
-first one in brackets): `sss` 10 + 11 ms, 5.4 s (6.7 s; the medium takes most of
-it), `glass` 9 + 6 ms, 1.7 s (2.7 s), `area` 10 + 6 ms, 0.8 s (1.7 s), `cushion`
-6 + 32 ms, 0.8 s (1.6 s). A build after an edit also updates the link relation
-and traces the ray records again.
+The scene update before a build takes 3 to 20 ms. A build without an edit
+(`R`) takes 0.02 to 0.07 s.
 
 ## Controls
 
@@ -262,7 +273,7 @@ says why.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--preset` | `draft` | state budget: `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22 |
+| `--preset` | `draft` | state budget (launches × packets): `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22. It changes nothing with the default readout and coupling, which trace no packets |
 | `--partition` | `atlas` | `cushion` only: `atlas` or `grid` |
 | `--readout` | `first` | where the camera reads the state: at the first hit, or at the second hit after its own second bounce |
 | `--coupling` | `links` with the first-hit readout | how a state build applies the coupling C: `links` takes it from the link relation of the carrier, `traced` traces packets off the outgoing state |
@@ -312,25 +323,25 @@ image pixel wide, so a higher resolution gives finer lines.
 
 ## Known limits
 
-- **The state build has a fixed cost.** The dense response and the generator
-  are applied over all patches whatever the packet count, so a small budget
-  does not make the build proportionally short. A geometry edit therefore shows
-  a stale-state preview first.
-- **Light moves compile new kernels.** `coflo.physical.emission` passes light
-  positions to Dr.Jit as Python numbers, which become literals in the kernel.
-  Each new light position costs a compilation. The camera does not have this
-  cost, because the playground passes it as opaque variables.
+- **The state build has a fixed cost.** The responses, the coupling and the
+  generator are applied over all patches at every edit, so the build does not
+  become shorter for a small move. A geometry edit therefore shows a
+  stale-state preview first.
+- **The first edit of a kind compiles kernels.** Dr.Jit 0.4.6 writes a kernel's
+  text in the order in which its variables were created, and the first edit
+  changes that order. It costs 0.2 to 0.7 s once per kind of edit and session.
 - **Rebuild mode has a scene-build budget.** OptiX compilation fails after
   about 300 scene builds in one process (WL139 worklog). The panel counts the
   builds. Whether in-place editing stays clear of the limit is not yet known.
-- **Memory.** The resident state is one functional field on the device, about
-  2.3 MB per row. The read state of the first-hit readout has one row per
-  patch and one more for every further material on a face: 1,698 rows for the
-  1,306 patches of `near`, about 3.9 GB. A build needs more than that for a
-  short time. The link relation stays on the device as well, about 2.5 GB at
-  1,300 patches; from the second build on the resident state then waits on
-  the host while a build runs. Another job on the same GPU may leave too
-  little; `--state-memory host` lowers the peak at the cost of copies.
+- **Memory.** `near` holds 1.4 GB on the device between builds: the read state
+  0.6 GB (2.3 MB for a material on a patch that keeps directions, 300 bytes for
+  a diffuse one), the link relation 0.5 GB, the rest for the responses and the
+  source points. `sss` holds 1.5 GB (0.5 GB of it the response of the medium),
+  the other scenes 0.3 to 0.5 GB. The peak in a build is 3.7 GB, and torch keeps
+  1.3 to 4.6 GB reserved. With `--readout second` every patch
+  keeps directions: about 3 GB for the resident state of `near`, and a build
+  that finds too little room sums on the host. Another job on the same GPU may
+  leave too little; `--state-memory host` lowers the peak at the cost of copies.
 - **Grain of the camera's own part.** Emitters and direct light (n = 1) are
   the camera's estimate and carry its sampling noise: at 64 samples about
   10 % of that part's mean in `area` (the light's reflection on the glossy
@@ -343,12 +354,11 @@ image pixel wide, so a higher resolution gives finer lines.
 - **The first-hit readout shows the state as it is.** With `--coupling traced`
   the state's sampling noise is visible at the `draft` budget as slow blotches
   on walls and on small patches (the shaded side of the cushion); they change
-  with the seed and fade with the budget and with refine rounds. In `glass`
-  the response of the glass sphere is still a sampled one: faint streaks on
-  the back wall, and two builds differ by 0.9 % of the image mean. With the
-  link coupling a draft image of `near`, `sss` or `area` differs between seeds
-  by 0.01 to 0.3 % of its mean, one of `cushion` by 0.05 %. Two builds of a traced scene with the same seed are
-  not identical either (`cushion --coupling traced`: 0.5 % of the mean).
+  with the seed and fade with the budget and with refine rounds. With the link
+  coupling the state does not change with the seed, and refine rounds average
+  only the points on the lamps. The responses of the glass and of the medium
+  are sampled once per scene, so their error (0.2 to 0.4 % of the read state in
+  `glass`) is the same in every build and does not flicker.
 - **Parts of a patch under a resting object.** With the link coupling a
   build leaves out the part of a patch that another surface covers at close
   range (the floor under a box, the base of the cube): that part neither
@@ -377,8 +387,11 @@ image pixel wide, so a higher resolution gives finer lines.
   the first hit, and a reference with 16 interactions is another 1.8 %
   brighter (sphere 5.9 %). The state built from physical orders in place of
   the learned part agrees with either reference at the matching depth (frame
-  mean within 0.2 %). In `near` the bright region beside the front box
-  differs most.
+  mean within 0.2 %). `near` has the same reference depth and the same depth
+  of the learned part: its state is 3.3 % darker than the reference's light of
+  two and more events, the state built from physical orders up to 5 is 2.7 %
+  darker, up to 6 1.4 % brighter. The bright region beside the front box
+  differs most there.
 - **Isolated bright pixels in `near` with `--readout second`.** They belong to
   the direct part, not to the state: the second-bounce term L2, where the
   second hit lies on the
@@ -403,4 +416,5 @@ image pixel wide, so a higher resolution gives finer lines.
 | `backend_mock.py` | CPU stand-in for tests and for trying the viewport |
 | `web/` | the browser client |
 
-Tests: `python -m unittest tests.test_coflo_playground` (CPU only).
+Tests: `python -m unittest tests.test_coflo_playground` (CPU only) and
+`tests.test_coflo_playground_rooms` (needs a GPU and the components of `near`).

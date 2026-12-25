@@ -56,8 +56,6 @@ def main(argv=None):
     if a.selfcheck:
         if a.scene == "mock":
             ap.error("--selfcheck needs a CoFLO scene")
-        if a.scene == "glass":
-            ap.error("--selfcheck compares in-place editing with rebuild; the glass scene only rebuilds")
         from .backend_coflo import selfcheck
         result = selfcheck(a.scene, min(a.resolution, 128), partition=a.partition)
         print(json.dumps(result, indent=1), flush=True)

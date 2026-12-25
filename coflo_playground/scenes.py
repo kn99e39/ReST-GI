@@ -183,6 +183,40 @@ class Scene:
         self._config = _plain(config)
         return t
 
+    def settle(self):
+        """Takes every movable part a step away and back through the in-place edit. Mitsuba keeps a shape that was
+        edited in another form than one that never was, and the kernels differ with it: without this the first builds
+        and frames after the first edit of each object compile their kernels again (0.2 to 0.4 s)."""
+        away = copy.deepcopy(self._config)
+        for part in away.values():
+            part["pos"][0] += 1e-3
+        for config in (away, copy.deepcopy(self._config)):
+            if self.edit_mode == "inplace":
+                self.apply(config)
+        return self
+
+    def _list_emitters(self):
+        """The scene's emitting surfaces at their current poses, for the link relation, in which they block
+        (coflo.transport.link_coupling.scene_coupling)."""
+        import mitsuba as mi
+        from coflo.physical.mesh_scene import emitter_specs
+        self.fx.emitters = emitter_specs(self.fx.scene, mi)
+
+    def _follow(self, sphere, light):
+        """After an in-place edit of a room with one sphere ("object") and one light: the fixture's surface list and
+        the carrier at the sphere's new centre, and the light."""
+        from coflo.geometry.surfaces import SurfaceSpec
+        i = self.car.index["object"]
+        m = self.fixtures.sphere_matrix(sphere, self.radius)
+        specs = list(self.fx.specs)
+        specs[i] = SurfaceSpec("object", "sphere", m, specs[i].patch_size)
+        self.car.set_pose("object", m)
+        self.fx.specs = specs
+        self.car.specs = tuple(specs)
+        self.fx.sphere_center = sphere
+        self.fx.identity = dict(self.fx.identity, light=light, sphere=sphere, view="playground")
+        self._list_emitters()
+
     def config(self):
         return copy.deepcopy(self._config)
 
@@ -309,6 +343,33 @@ class TourScene(Scene):
 
         fx.bind = bind
 
+    def group_scale(self):
+        """The groups of scenes_b.group_scale_fn, looked up at the surface's own point. That function finds the point
+        with a short ray, which meets the other surface where two touch: under a box or the sphere that stands on the
+        floor. What the backend makes once per scene (backend_coflo._surfaces) must not hold where the objects stood."""
+        import drjit as dr
+        import mitsuba as mi
+        import torch
+        from pt86 import SHAPE_NAMES
+        from coflo.physical.interop import array, index_torch, to_dr3
+        from coflo.physical.tracing import medium_spec_index
+        fx, car = self.fx, self.car
+        shape = torch.tensor([SHAPE_NAMES.index(s.shape_id) for s in fx.specs], dtype=torch.int32, device=car.device)
+        medium = medium_spec_index(fx)
+
+        def group_scale(patch, q):
+            surface = car.patch_surface[patch]
+            p, n, _ = car.rays(patch, torch.zeros_like(patch), q)
+            si = dr.zeros(mi.SurfaceInteraction3f, len(patch))
+            si.p, si.n = to_dr3(p, mi.Point3f), to_dr3(n, mi.Normal3f)
+            found, _ = fx.ctx.patch_bin(si, mi.UInt32(array(mi.Int32, shape[surface])), si.n)
+            group = index_torch(dr.gather(mi.UInt32, fx.ctx.PMATU, found))
+            if medium is not None:
+                group = torch.where(surface == medium, torch.full_like(group, -1), group)
+            return group, torch.ones((len(patch), 3), dtype=torch.float64, device=car.device)
+
+        return group_scale
+
     @staticmethod
     def _to_config(geom, lights, sphere):
         c = {f"box{k}": dict(pos=list(geom[k]["c"]), yaw=float(geom[k]["yaw"])) for k in "AB"}
@@ -370,7 +431,7 @@ class TourScene(Scene):
                            "training range is narrower and is shown per object.",
                            "The sphere stood at one position in every training scene: any other position is outside "
                            "the generator's training range.",
-                           "Moving a light recompiles the light-side kernels (light positions are kernel constants)."])
+                           "The first edit of a kind in a session compiles kernels once (0.2 to 0.7 s, state and frame together); later edits do not."])
 
     def validate(self, config):
         try:
@@ -414,8 +475,7 @@ class TourScene(Scene):
             fx.ctx.params[key] = fx.mi.Transform4f.translate(sphere).scale([r, r, r])   # applied by set_geom's update
         if geom != self._geom or moved:
             fx.ctx.set_geom(geom)                       # the fixture's own in-place editor (pt86.Ctx.set_geom)
-            if sphere != self._sphere0 or moved:
-                self._bind_sphere(sphere)               # set_geom restores constants
+            self._bind_sphere(sphere)                   # set_geom restores constants
             specs = list(fx.specs)
             if moved:
                 i = self.car.index["sph"]
@@ -534,7 +594,6 @@ class AreaScene(Scene):
 
     def _apply_inplace(self, config):
         import mitsuba as mi
-        from coflo.geometry.surfaces import SurfaceSpec
         sphere = [float(v) for v in config["object"]["pos"]]
         light = [float(v) for v in config["light0"]["pos"]]
         if self._params is None:
@@ -551,15 +610,7 @@ class AreaScene(Scene):
         self._params["light0.to_world"] = T.look_at(origin=light, target=target, up=[0.0, 0.0, 1.0]) @ \
             T.scale([self.LIGHT_HALF[0], self.LIGHT_HALF[1], 1.0])
         self._params.update()
-        i = self.car.index["object"]
-        m = self.fixtures.sphere_matrix(sphere, r)
-        specs = list(self.fx.specs)
-        specs[i] = SurfaceSpec("object", "sphere", m, specs[i].patch_size)
-        self.car.set_pose("object", m)
-        self.fx.specs = specs
-        self.car.specs = tuple(specs)
-        self.fx.sphere_center = sphere
-        self.fx.identity = dict(self.fx.identity, light=light, sphere=sphere, view="playground")
+        self._follow(sphere, light)
 
     def _rebuild(self, config):
         self.fx = self.scenes_b.AreaConfig(config["light0"]["pos"], config["object"]["pos"], self.resolution,
@@ -571,6 +622,7 @@ class AreaScene(Scene):
         from coflo.physical.mesh_scene import BsdfResponse
         fx = self.fx
         fx.bind = lambda si, active: BsdfResponse(si, fx.mi)
+        self._list_emitters()
         self._params = None
 
 
@@ -579,8 +631,8 @@ class GlassScene(Scene):
     """WL130A A_SPH: the D01 plain room with a smooth clear glass sphere (r 0.3, ior 1.5) and a white sphere light
     (r 0.15, L 60), built by experiments/coflo139/scenes_b.DielectricRoom (the WL130B S128 room model with the light
     moved to A_SPH's position). The sphere is a dielectric domain: the backend composes with the WL130B boundary net
-    (DielectricOperator, LearnK, max_internal_hits 16, as WL139 Phase D I5 / I6). Edits rebuild the scene: the
-    dielectric room adapter bakes the light position into its kernels.
+    (DielectricOperator, LearnK, max_internal_hits 16, as WL139 Phase D I5 / I6). Edits move the two spheres of the
+    loaded scene; what belongs to their surfaces is kept.
     First-hit readout: the camera continues through the glass and takes the light that the glass throws on the room
     (the caustic) from ray records (coflo.transport.delta_chains); the state holds the further bounces. The second-hit
     readout has a camera pass of its own (glass_camera.GlassCamera), which finds the caustic by rays towards the glass."""
@@ -594,12 +646,10 @@ class GlassScene(Scene):
     TRAINED = dict(object=dict(min=[-1.0, 0.45, -1.0], max=[1.0, 0.45, 1.0]),
                    light0=dict(min=[-1.0, 1.65, -1.0], max=[1.0, 1.65, 1.0]))
 
-    def __init__(self, resolution, edit_mode="rebuild"):
-        super().__init__(resolution, "rebuild")
-        if edit_mode == "inplace":
-            self.fallback = "glass room: rebuild only (the dielectric room adapter bakes the light position into its kernels)"
+    def __init__(self, resolution, edit_mode="inplace"):
+        super().__init__(resolution, edit_mode)
         self.fixtures, self.scenes_b = experiment_modules()
-        self.half, self.height = 1.5, 2.0               # D01 room: x, z in [-1.5, 1.5], y in [0, 2]
+        self.half, self.height, self.radius = 1.5, 2.0, self.RADIUS     # D01 room: x, z in [-1.5, 1.5], y in [0, 2]
         self._default = dict(object=dict(pos=[0.0, 0.45, 0.0], yaw=0.0), light0=dict(pos=[0.45, 1.65, -0.60], yaw=0.0))
         self._config = copy.deepcopy(self._default)
         self._rebuild(self._config)
@@ -622,8 +672,7 @@ class GlassScene(Scene):
                         bounds=dict(min=[-h + rl, rl, -h + rl], max=[h - rl, H - rl, h - rl]), trained=tr["light0"])]
         return dict(name="glass", title="WL130A A_SPH glass sphere room (glass)", up="y", objects=objects,
                     backend="coflo", static=[], room=dict(min=[-h, 0.0, -h], max=[h, H, h]),
-                    notes=["Every edit rebuilds the scene (the light position is a kernel constant of this adapter).",
-                           "The generator was trained with the targets on the glass boundary removed; its output there "
+                    notes=["The generator was trained with the targets on the glass boundary removed; its output there "
                            "is set to zero, so the learned arm reaches the glass only through the coupled rays.",
                            "Training moved the sphere and the light horizontally at the A_SPH heights."])
 
@@ -644,12 +693,27 @@ class GlassScene(Scene):
         return True, ""
 
     def _apply_inplace(self, config):
-        raise NotImplementedError("glass room: rebuild only")
+        import mitsuba as mi
+        sphere, light = ([float(v) for v in config[k]["pos"]] for k in ("object", "light0"))
+        if self._params is None:
+            self._params = mi.traverse(self.fx.scene)
+            for key in ("object.to_world", "light0.to_world"):
+                if key not in self._params:
+                    raise KeyError(f"scene parameter {key} is not exposed")
+        T = mi.Transform4f
+        self._params["object.to_world"] = T.translate(sphere).scale([self.RADIUS] * 3)
+        self._params["light0.to_world"] = T.translate(light).scale([self.LIGHT_RADIUS] * 3)
+        self._params.update()
+        cfg = self.fx.ctx.cfg                               # what the second-hit camera reads the light from
+        cfg["object"]["c"], cfg["lights"][0]["pos"] = sphere, light
+        self._follow(sphere, light)
 
     def _rebuild(self, config):
         self.fx = self.scenes_b.DielectricRoom(self.resolution, sphere=[float(v) for v in config["object"]["pos"]],
                                                light=[float(v) for v in config["light0"]["pos"]], tag="playground")
         self.scene_builds += 1
+        self._list_emitters()
+        self._params = None
 
     def transport_camera(self, view, spp, seed, batch, readout="first", **options):
         if readout == "first":
@@ -660,16 +724,21 @@ class GlassScene(Scene):
                            light=dict(center=light["pos"], radius=self.LIGHT_RADIUS, radiance=light["L"]),
                            glass=dict(center=self.fx.sphere_center, radius=self.fx.sphere_radius))
 
-    def dielectric(self, net, interface="rays"):
+    def dielectric(self, net, interface="rays", atoms=None):
         """The glass sphere's DielectricOperator for the current scene and carrier (WL139 Phase D I5 / I6). interface:
         how it meets the room, "rays" (the light that reaches the glass and leaves it stays rays: traced coupling) or
-        "state" (both on the boundary's lattices: the one state of the first-hit readout, link coupling)."""
+        "state" (both on the boundary's lattices: the one state of the first-hit readout, link coupling; the backend
+        takes its response drawn once, coflo.transport.domain_factor.CompiledDomain). There ``atoms`` atoms are drawn
+        from the boundary's state (default: the packets of the composition), one per equal step of its flux, and those
+        that have lost most of their flux to the outside end early without bias: after two hits inside, a few per cent
+        of the light are left, which every atom would otherwise follow through all the others."""
         from coflo.materials.dielectric import LearnK
         from coflo.transport.domain import DielectricOperator
         dom, rig = self.fx.dielectric_domain()
         spec = [s.shape_id for s in self.fx.specs].index("object")
+        state = dict(state_atoms=atoms, stratified=True, roulette=.1, rest=1e-4) if interface == "state" else {}
         return DielectricOperator(self.car, spec, dom, rig, LearnK(dom, net), max_internal_hits=self.MAX_INTERNAL_HITS,
-                                  interface=interface)
+                                  interface=interface, **state)
 
     def glass_patches(self):
         return self.car.patch_surface == self.car.index["object"]
@@ -819,6 +888,11 @@ class CushionScene(Scene):
 
 
 def make(name, resolution, edit_mode="inplace", partition="atlas"):
+    """The named scene, ready for edits (Scene.settle)."""
+    return _make(name, resolution, edit_mode, partition).settle()
+
+
+def _make(name, resolution, edit_mode, partition):
     if name == "cushion":
         return CushionScene(resolution, edit_mode, partition)
     if name in ("near", "sss"):

@@ -520,13 +520,20 @@ def segment_occluder(adapter):
 def surface_cover(adapter, offset=2e-4):
     """What lies just above surface points, for the exposure of a carrier (coflo.transport.exposure):
     cover(point [N, 3], direction [N, 3], reach [N]) -> bool [N], whether the ray that leaves the point along the
-    (unit) direction meets a shape of the adapter's scene within reach. The scene is read at every call."""
+    (unit) direction meets a shape of the adapter's scene within reach. The scene is read at every call.
+    cover.inside: the same for Dr.Jit values, inside a kernel."""
+    def inside(point, direction, reach):
+        ray = mi.Ray3f(mi.Point3f(point + direction * offset), mi.Vector3f(direction))
+        ray.maxt = reach
+        return dr.detach(adapter.scene.ray_test(ray))
+
     def test(point, direction, reach):
         if not len(point):
             return torch.zeros(0, dtype=torch.bool, device=point.device)
         ray = mi.Ray3f(to_dr3(point + direction * offset, mi.Point3f), to_dr3(direction))
         ray.maxt = mi.Float(reach.to(torch.float32))
         return bool_torch(adapter.scene.ray_test(ray))
+    test.inside = inside
     return test
 
 

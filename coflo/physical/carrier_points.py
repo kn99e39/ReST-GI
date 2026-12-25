@@ -4,6 +4,9 @@
 millions of rays on given patches spends more on that than on the rays. ``CarrierPoints`` is the same map for patches of
 analytic surfaces (rectangle, box, sphere) as kernel operations in single precision. The area measure of these charts is
 uniform (dA = patch area du dv). Patches of mesh surfaces are not held (``carrier_points`` then returns None).
+
+An object belongs to its patches, not to a pose: what the charts are in the objects' own space is found once, and a call
+turns it with the poses the carrier has then.
 """
 
 import math
@@ -16,41 +19,55 @@ FLAT, BALL = 12, 25                     # numbers a row: point, two edges, norma
 
 
 def carrier_points(carrier, patches):
-    """The CarrierPoints of the given patches (torch, long) at the carrier's current poses, or None when one of them is on
-    a mesh surface."""
+    """The CarrierPoints of the given patches (torch, long), or None when one of them is on a mesh surface."""
     kinds = [carrier.specs[s].kind for s in torch.unique(carrier.patch_surface[patches]).tolist()]
     return CarrierPoints(carrier, patches) if all(k in ("rect", "box", "sphere") for k in kinds) else None
 
 
 class CarrierPoints:
     def __init__(self, carrier, patches):
-        car, n, dt = carrier, len(patches), torch.float64
-        ball = torch.tensor([s.kind == "sphere" for s in car.specs], device=patches.device)[car.patch_surface[patches]]
-        flat = torch.nonzero(~ball)[:, 0]
-        self.any_flat, self.any_ball = bool(len(flat)), bool(ball.any())
-        rows = torch.zeros((n, BALL if self.any_ball else FLAT), dtype=dt, device=patches.device)
-        if self.any_flat:                               # the chart is affine: three corners of the patch give it
-            at = lambda u, v: car.rays(patches[flat], torch.zeros_like(flat), torch.tensor([u, v, .5, .5], dtype=dt, device=patches.device).expand(len(flat), 4))
-            o, nn, _ = at(0., 0.)
-            rows[flat, :12] = torch.cat((o, at(1., 0.)[0] - o, at(0., 1.)[0] - o, nn), 1)
-        if self.any_ball:
-            on = torch.nonzero(ball)[:, 0]
-            face = car.patch_face[patches[on]]
-            for f in torch.unique(face).tolist():
-                i, nu, nv = car._faces[f][0], car._faces[f][5], car._faces[f][6]
-                r = on[face == f]
-                local = patches[r] - car.face_base[f]
-                m, inv = car._matrices[i]
-                rows[r, :4] = torch.stack(((local % nu) / nu, torch.full_like(local, 1, dtype=dt) / nu, (local // nu) / nv,
-                                           torch.full_like(local, 1, dtype=dt) / nv), 1).to(dt)
-                rows[r, 4:16] = m[:3, :4].reshape(-1).to(dt)
-                rows[r, 16:25] = inv[:3, :3].T.reshape(-1).to(dt)
-        self.width = rows.shape[1]
-        self.table = mi.Float(rows.to(torch.float32).reshape(-1).contiguous())
+        car, n, dt, dev = carrier, len(patches), torch.float64, patches.device
+        self.carrier, self.surface, self._revision = car, car.patch_surface[patches], None
+        ball = torch.tensor([s.kind == "sphere" for s in car.specs], device=dev)[self.surface]
+        self.flat, self.round = torch.nonzero(~ball)[:, 0], torch.nonzero(ball)[:, 0]
+        self.any_flat, self.any_ball = bool(len(self.flat)), bool(len(self.round))
+        self.width = BALL if self.any_ball else FLAT
+        face = car.patch_face[patches]
+        of = lambda k: torch.tensor([f[k] for f in car._faces], device=dev)[face]
+        nu, nv = of(5), of(6)
+        local = patches - torch.tensor(car.face_base, device=dev)[face]
+        self.cell = torch.stack(((local % nu) / nu.to(dt), 1 / nu.to(dt), torch.div(local, nu, rounding_mode="floor") / nv.to(dt), 1 / nv.to(dt)), 1)
+        if self.any_flat:                               # corner, edges and normal of the patches in the object's space
+            zero = torch.zeros(3, dtype=dt, device=dev)
+            o, eu, ev = (torch.stack([zero if f[k] is None else f[k] for f in car._faces])[face[self.flat]] for k in (2, 3, 4))
+            c = self.cell[self.flat]
+            normal = torch.linalg.cross(eu, ev)
+            back = torch.tensor([-1. if f in car._back else 1. for f in range(len(car._faces))], dtype=dt, device=dev)[face[self.flat]]
+            self.rest = (o + c[:, :1] * eu + c[:, 2:3] * ev, c[:, 1:2] * eu, c[:, 3:4] * ev, normal * back[:, None])
         self.ball = mi.UInt32(mi.Int32(ball.to(torch.int32)))
 
+    def _pose(self):
+        car = self.carrier
+        if self._revision == car.pose_revision:
+            return
+        m, inv = (torch.stack([p[k] for p in car._matrices])[self.surface] for k in (0, 1))
+        rows = torch.zeros((len(self.surface), self.width), dtype=torch.float64, device=m.device)
+        if self.any_flat:                               # the chart is affine
+            f = self.flat
+            o, eu, ev, normal = self.rest
+            turn = lambda v: torch.einsum("nij,nj->ni", m[f, :3, :3], v)
+            normal = torch.einsum("ni,nij->nj", normal, inv[f, :3, :3])
+            rows[f, :12] = torch.cat((turn(o) + m[f, :3, 3], turn(eu), turn(ev), normal / torch.linalg.norm(normal, dim=1, keepdim=True)), 1)
+        if self.any_ball:
+            r = self.round
+            rows[r] = torch.cat((self.cell[r], m[r, :3, :4].reshape(-1, 12), inv[r, :3, :3].mT.reshape(-1, 9)), 1)
+        self.table = mi.Float(rows.to(torch.float32).reshape(-1).contiguous())
+        self._revision = car.pose_revision
+
     def __call__(self, row, u, v):
-        """row: index into the given patches (UInt32); u, v: chart coordinates. Returns (world point, world normal)."""
+        """row: index into the given patches (UInt32); u, v: chart coordinates. Returns (world point, world normal) at the
+        carrier's current poses."""
+        self._pose()
         g = lambda k: dr.gather(mi.Float, self.table, row * self.width + k)
         three = lambda k: mi.Vector3f(g(k), g(k + 1), g(k + 2))
         p, n = mi.Point3f(0.), mi.Vector3f(0, 0, 1)

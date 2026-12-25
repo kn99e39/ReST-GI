@@ -22,8 +22,10 @@ samples and so no sampling error). U_g is as smooth as x over the patches of a f
 spatial weights of the composition were built with, asked at the read points.
 
 Rows. Every patch has one row for the group that most patches of its face hold (the face's own group); that is the
-dense patch layout of any outgoing state, so a surface of one material costs what it cost before. A face on which
-further groups occur gets one more block of rows over the whole face for each of them. On a domain boundary (group
+dense patch layout of any outgoing state, so a surface of one material costs what it cost before. Each further group that
+occurs on a face gets one more block of rows, over the patches that hold it and their neighbours
+(coflo.transport.readout.joined_patches): the ones whose nodes the assembled readout joins with theirs, so the nodes of a
+patch that holds the group are what rows over the whole face would give. On a domain boundary (group
 < 0: medium, dielectric) the row is the domain operator's outgoing state itself and the scale is one.
 
 The state is for reading only: it is not an outgoing state of the transport (it is not coupled further, and its sum
@@ -40,7 +42,7 @@ import torch
 
 from .field import FunctionalField
 from .operator import RotationOperator, apply_response, operator_for
-from .readout import assemble_values
+from .readout import assemble_values, joined_patches
 
 DT = torch.float64
 
@@ -67,6 +69,29 @@ def plain_weights(s_in, s_out, device="cuda", dtype=torch.float32):
     return torch.kron(axis, axis).to(device=device, dtype=dtype)
 
 
+def read_rows(carrier, blocks):
+    """(primary [NP], further [(group, patches)]): the rows of a read state (see the module text) for the blocks (group,
+    patches, ...) of a composition's spatial weights. primary: the group of every patch's own row; further: the patches
+    (sorted) with one more row for a further group."""
+    dev, faces = carrier.device, len(carrier._faces)
+    held = {}
+    for g, patches, *_ in blocks:
+        held.setdefault(int(g), []).append(patches)
+    held = {g: torch.cat(held[g]) for g in sorted(held)}
+    ids = torch.tensor(list(held), dtype=torch.long, device=dev)
+    count = torch.stack([torch.bincount(carrier.patch_face[p], minlength=faces) for p in held.values()], 1)
+    surface = ids >= 0
+    if bool(((count[:, surface] > 0).any(1) & (count[:, ~surface] > 0).any(1)).any()):
+        raise ValueError("a face holds both a surface response and a domain boundary")
+    primary = ids[count.argmax(1)][carrier.patch_face]          # per face: the group most of its patches hold
+    further = []
+    for g, patches in held.items():
+        patches = patches[primary[patches] != g]
+        if g >= 0 and len(patches):
+            further.append((g, joined_patches(carrier, patches)))
+    return primary, further
+
+
 class _PlainBlocks:
     """The plain weights in the block form apply_response takes: [(group, patches, W, s_in, s_out)]."""
 
@@ -84,24 +109,9 @@ class MaterialReadout:
             raise ValueError("the spatial weights do not hold their group_scale function")
         self.carrier, self.layout, self.group_scale = carrier, layout, spatial.group_scale
         dev, NP = carrier.device, carrier.NP
-        faces = len(carrier._faces)
         blocks = spatial.blocks
-        groups = sorted({int(b[0]) for b in blocks})
         self.s_in, self.s_out = (blocks[0][3], blocks[0][4]) if layout is None else (None, None)
-        count = torch.zeros(faces, len(groups), dtype=torch.long, device=dev)
-        for b in blocks:
-            count[:, groups.index(int(b[0]))] += torch.bincount(carrier.patch_face[b[1]], minlength=faces)
-        ids = torch.tensor(groups, dtype=torch.long, device=dev)
-        surface = ids >= 0
-        if bool(((count[:, surface] > 0).any(1) & (count[:, ~surface] > 0).any(1)).any()):
-            raise ValueError("a face holds both a surface response and a domain boundary")
-        own = ids[count.argmax(1)]                                  # per face: the group most of its patches hold
-        self.primary = own[carrier.patch_face]                      # per patch: the group of its own row
-        self.extra = []                                             # [(group, patches)]: whole faces, patches sorted
-        for k, g in enumerate(groups):
-            on = (count[:, k] > 0) & (own != g)
-            if g >= 0 and bool(on.any()):
-                self.extra.append((g, torch.nonzero(on[carrier.patch_face])[:, 0]))
+        self.primary, self.extra = read_rows(carrier, blocks)
         if self.extra and layout is not None:
             raise NotImplementedError("material groups that share a face, with a state layout")
         keys = [g * NP + p for g, p in self.extra]
@@ -110,7 +120,7 @@ class MaterialReadout:
 
     def extra_row(self, patch, group):
         """Row of (patch, group) among the further rows of multi-group faces; -1 where the patch's own row is read
-        (its face's own group, a domain boundary, or a group the spatial weights did not find on the face)."""
+        (its face's own group, a domain boundary, or a group the spatial weights did not find on the patch or beside it)."""
         if not len(self._keys):
             return torch.full_like(patch, -1)
         key = group * self.carrier.NP + patch
@@ -265,7 +275,7 @@ class MaterialField:
 
     def assemble(self, reconstruct=False, poles=False):
         """The assembled readout moments in place (coflo.transport.readout.assemble_values): the patches' own rows
-        as any dense outgoing state, every further block over its faces. Returns the field."""
+        as any dense outgoing state, every further block over its patches. Returns the field."""
         if self._values is None:
             raise NotImplementedError("The assembled readout is not defined for states on a StateLayout")
         car, sizes = self.carrier, self.base.lattice.sizes

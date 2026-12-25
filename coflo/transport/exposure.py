@@ -31,13 +31,24 @@ of the patch:
 exposed part; nodes with next to no exposed share take the value of their exposed neighbours). The link coupling
 (coflo.transport.link_coupling) takes an Exposure for its sender radiance and its deposit.
 
+After a rigid edit only the patches of the moved surfaces and those that a moved surface can lie on, before or after the
+edit, are sampled again (``update``), and the shares above are made for the patches whose cover has changed. Geometry
+that is not a surface of the carrier (an emitting surface) is reported by ``disturb`` when it moves.
+
 What it does not do: a mesh that stands on a surface without a gap is not seen as a solid (the ray test starts just
 above the surface, inside the mesh). The traced coupling (coflo.transport.coupling.couple) does not use it.
 """
 
+import drjit as dr
+import mitsuba as mi
 import torch
 
+from ..physical.carrier_points import carrier_points
+from ..physical.interop import array, bool_torch
+from .links import rest_frames, rest_poses
+
 DT = torch.float64
+LANES = 1 << 22                         # points of a kernel pass
 
 
 def _hats(size, u):
@@ -50,22 +61,81 @@ class Exposure:
     """Exposure of every patch of a carrier at its current poses (see the module text).
 
     cover(point [N, 3], direction [N, 3], reach [N]) -> bool [N]: whether the ray that leaves the point meets a
-    surface within reach (coflo.physical.tracing.surface_cover). skip: patches that are left as fully exposed (a bool
+    surface within reach (coflo.physical.tracing.surface_cover; where it has a form for kernels, cover.inside, and no surface
+    of the carrier is a mesh, the samples are made in one kernel). skip: patches that are left as fully exposed (a bool
     [NP] mask)."""
 
     LIFT = 1e-3                          # x sqrt(patch area): how far above the surface the solids are asked
 
     def __init__(self, carrier, cover, grid=48, reach=0.03, floor=0.15, skip=None, scout=12):
-        """grid: samples a side of a patch. scout: the grid that is asked first on every patch; only the patches
-        with a covered point on it are sampled on the full grid (a covered part smaller than a scout cell is
-        missed)."""
+        """grid: samples a side of a patch. scout: the grid that is asked first on every patch where the full grid is too
+        much for all of them (samples on tensors, or more than LANES points); only the patches with a covered point on it
+        are then sampled on the full grid (a covered part smaller than a scout cell is missed)."""
         self.car, self.cover, self.grid, self.reach, self.floor = carrier, cover, int(grid), float(reach), float(floor)
         self.skip, self.scout = skip, int(scout)
-        self.revision = None
+        self.revision, self._poses, self._disturbed, self._cache = None, None, [], {}
+        self._rest = {}                                                         # what belongs to grid, lattices and charts
+        self._charts = carrier_points(carrier, torch.arange(carrier.NP, device=carrier.device)) if hasattr(cover, "inside") else None
+        if self._charts is not None:
+            self._size = array(mi.Float, torch.sqrt(carrier.patch_area).float())
+            self._surface = mi.UInt32(array(mi.Int32, carrier.patch_surface.to(torch.int32)))
+        self._bounds()
         self.update()
+
+    def _bounds(self, n=9):
+        """In the surfaces' rest frames: a ball around every patch and a box around every surface (from n x n points a patch,
+        with 5 % more), and the chart's density at the grid's columns."""
+        car = self.car
+        dev, NP = car.device, car.NP
+        g = torch.arange(n, dtype=DT, device=dev) / (n - 1)
+        x = rest_frames(car, torch.arange(NP, device=dev).repeat_interleave(n * n), g.repeat_interleave(n).repeat(NP), g.repeat(n * NP))[0].view(NP, n * n, 3)
+        low, high = x.amin(1), x.amax(1)
+        self._centre = (low + high) / 2
+        self._radius = 1.05 * (x - self._centre[:, None]).norm(dim=-1).amax(1)
+        low, high = (torch.stack([fold(v[car.patch_surface == s]) for s in range(len(car.specs))])
+                     for v, fold in ((low, lambda x: x.amin(0)), (high, lambda x: x.amax(0))))
+        self._box = (low + high) / 2, 1.05 * (high - low) / 2
+        self._density = None                                                    # [NP, G]
+        if not getattr(car, "uniform_measure", True):
+            G = self.grid
+            q = torch.full((NP * G, 4), .5, dtype=DT, device=dev)
+            q[:, 0] = ((torch.arange(G, dtype=DT, device=dev) + .5) / G).repeat(NP)
+            self._density = car.chart_density(torch.arange(NP, device=dev).repeat_interleave(G), q).view(NP, G).clamp_min(0)
+
+    def disturb(self, kind, to_world):
+        """A shape that is not a surface of the carrier (an emitting surface) has left or taken this place: ``kind`` as in
+        SurfaceSpec, to_world: its pose."""
+        m = torch.as_tensor(to_world, dtype=DT, device=self.car.device).clone()
+        size = m[:3, :3].norm(dim=0)
+        m[:3, :3] /= size
+        if kind == "rect":
+            size[2] = 0.
+        self._disturbed.append((torch.linalg.inv(m), size))
+        self.revision = None
+
+    def _touched(self, poses):
+        """[NP] bool: the patches whose cover can differ from the one at the last update: those of moved surfaces, and those
+        within reach of a moved thing's box where it was or where it is."""
+        car, before = self.car, self._poses
+        if before is None:
+            return torch.ones(car.NP, dtype=torch.bool, device=car.device)
+        s = car.patch_surface
+        moved = (poses != before).flatten(1).any(1)
+        x = torch.einsum("pij,pj->pi", poses[s, :3, :3], self._centre) + poses[s, :3, 3]
+        room = self._radius + self.reach * torch.sqrt(car.patch_area) + 1e-6
+        out = moved[s]
+        middle, half = self._box
+        boxes = [(torch.linalg.inv(at[k]), middle[k], half[k]) for k in torch.nonzero(moved)[:, 0].tolist() for at in (before, poses)]
+        boxes += [(inverse, torch.zeros_like(size), size) for inverse, size in self._disturbed]
+        for inverse, centre, size in boxes:
+            y = x @ inverse[:3, :3].T + inverse[:3, 3] - centre
+            out = out | ((y.abs() - size).clamp_min(0).norm(dim=-1) <= room)
+        return out
 
     def _sample(self, patches, G):
         """[len(patches), G * G] bool: the covered points of a G x G grid (cell midpoints, u index first)."""
+        if self._charts is not None and len(patches):
+            return torch.cat([self._sample_in_kernel(p, G) for p in patches.split(max(1, LANES // (G * G)))])
         car = self.car
         dev = car.device
         c = (torch.arange(G, dtype=DT, device=dev) + .5) / G
@@ -87,105 +157,182 @@ class Exposure:
             covered[p0:p0 + step] = hit.view(-1, G * G)
         return covered
 
+    def _sample_in_kernel(self, patches, G):
+        """_sample with a lane a point."""
+        F, U, car, n = mi.Float, mi.UInt32, self.car, G * G
+        solids = [(i, s.kind == "sphere") for i, s in enumerate(car.specs) if s.kind in ("sphere", "box")]
+        into = array(F, torch.stack([car._matrices[i][1][:3] for i, _ in solids]).float()) if solids else None
+        lane = dr.arange(U, len(patches) * n)
+        k = lane // n
+        at = lane - k * n
+        i = at // G
+        patch = dr.gather(U, U(array(mi.Int32, patches.to(torch.int32))), k)
+        x, normal = self._charts(patch, (F(i) + .5) / G, (F(at - i * G) + .5) / G)
+        size = dr.gather(F, self._size, patch)
+        hit = self.cover.inside(x, normal, self.reach * size)
+        above, own = x + normal * (self.LIFT * size), dr.gather(U, self._surface, patch)
+        for row, (surface, ball) in enumerate(solids):                           # an object that stands on the surface
+            m = [dr.gather(F, into, row * 12 + c) for c in range(12)]
+            y = [m[a] * above.x + m[a + 1] * above.y + m[a + 2] * above.z + m[a + 3] for a in (0, 4, 8)]
+            inside = y[0] * y[0] + y[1] * y[1] + y[2] * y[2] < 1 if ball else (dr.abs(y[0]) < 1) & (dr.abs(y[1]) < 1) & (dr.abs(y[2]) < 1)
+            hit |= inside & dr.neq(own, surface)
+        return bool_torch(hit).view(len(patches), n)
+
     def update(self):
-        """Sample the exposure at the carrier's current poses. Returns True when it was sampled anew."""
+        """Bring the exposure to the carrier's current poses. Returns True when patches were sampled."""
         car, G = self.car, self.grid
         if self.revision == car.pose_revision:
             return False
         dev, NP = car.device, car.NP
-        c = (torch.arange(G, dtype=DT, device=dev) + .5) / G
-        every = torch.arange(NP, device=dev)
+        poses = rest_poses(car)
+        ask = self._touched(poses)
         if self.skip is not None:
-            every = every[~self.skip]
-        if self.scout and self.scout < G:
-            every = every[self._sample(every, self.scout).any(1)]
-        found = self._sample(every, G)
-        share = torch.zeros(NP, dtype=DT, device=dev)
-        share[every] = found.double().mean(1)
+            ask = ask & ~self.skip
+        some = torch.nonzero(ask)[:, 0]
+        first = self._poses is None
+        self._poses, self._disturbed, self.revision = poses, [], car.pose_revision
+        if not first and not len(some):
+            return False
+        if 0 < self.scout < G and (self._charts is None or len(some) * G * G > LANES):
+            some = some[self._sample(some, self.scout).any(1)]
+        found = self._sample(some, G)
+        on = torch.nonzero(found.any(1))[:, 0]
+        some, found = some[on], found[on]
+        share = torch.zeros(NP, dtype=DT, device=dev) if first else torch.where(ask, torch.zeros_like(self.exposed), 1 - self.exposed)
+        share[some] = found.double().mean(1)
+        earlier = None if first else (self.row, self.e)
         self.partial = torch.nonzero((share > 0) & (share < 1))[:, 0]           # patches with a covered part
         self.hidden = torch.nonzero(share == 1)[:, 0]                           # patches that are covered entirely
         at = torch.full((NP,), -1, dtype=torch.long, device=dev)
-        at[every] = torch.arange(len(every), device=dev)
-        self.e = (~found[at[self.partial]]).view(-1, G, G)                      # [partial, G (u), G (v)]
+        at[some] = torch.arange(len(some), device=dev)
+        now = at[self.partial]
+        self.e = torch.empty((len(self.partial), G, G), dtype=torch.bool, device=dev)       # [partial, G (u), G (v)]
+        self.e[now >= 0] = ~found[now[now >= 0]].view(-1, G, G)
+        same = torch.full_like(self.partial, -1)                                # the patch's row before, where its cover is the same
+        if not first:
+            row, e = earlier
+            rest = torch.nonzero(now < 0)[:, 0]
+            self.e[rest] = e[row[self.partial[rest]]]
+            was = row[self.partial]
+            k = torch.nonzero(was >= 0)[:, 0]
+            k = k[(self.e[k] == e[was[k]]).flatten(1).all(1)]
+            same[k] = was[k]
+        self._new, self._kept = torch.nonzero(same < 0)[:, 0], torch.nonzero(same >= 0)[:, 0]
+        self._from = same[self._kept]
         self.row = torch.full((NP,), -1, dtype=torch.long, device=dev)
         self.row[self.partial] = torch.arange(len(self.partial), device=dev)
         self.exposed = 1 - share                                                # [NP] exposed share of the patch's chart
         self.involved = share > 0                                               # [NP] patches with any covered point
         self._hidden = share == 1
-        self._points = c
-        # area weight of the grid points: the chart's density along u (1 on uniform charts) times the exposure
-        w = self.e.to(DT)
-        self._density = None
-        if len(self.partial) and not getattr(car, "uniform_measure", True):
-            p = self.partial.repeat_interleave(G)
-            qq = torch.full((len(p), 4), .5, dtype=DT, device=dev)
-            qq[:, 0] = c.repeat(len(self.partial))
-            self._density = car.chart_density(p, qq).view(-1, G).clamp_min(0)
-            w = w * self._density[:, :, None]
-        self._weight = w
-        self._cache = {}
-        self.revision = car.pose_revision
+        self._points = (torch.arange(G, dtype=DT, device=dev) + .5) / G
+        self._earlier, self._cache = self._cache, {}
         return True
+
+    def _made(self, key, make):
+        """make(rows) for all patches with a covered part, kept until the next update and, for the patches whose cover is
+        then the same, beyond it."""
+        if key not in self._cache:
+            old = self._earlier.get(key)
+            if old is None or not len(self._kept):
+                out = make(torch.arange(len(self.partial), device=self.car.device))
+            elif not len(self._new):
+                out = old[self._from]
+            else:
+                out = old.new_empty((len(self.partial),) + old.shape[1:])
+                out[self._kept] = old[self._from]
+                out[self._new] = make(self._new)
+            self._cache[key] = out
+        return self._cache[key]
+
+    def _once(self, key, make):
+        """make(), kept for good: what belongs to the grid, the lattices and the charts."""
+        if key not in self._rest:
+            self._rest[key] = make()
+        return self._rest[key]
+
+    def _weights(self, rows):
+        """Area weight of the grid points of these partial patches with the exposure, [rows, G, G]: the chart's density along u
+        (1 on uniform charts) where they are exposed."""
+        e = self.e[rows].to(DT)
+        return e if self._density is None else e * self._density[self.partial[rows]][:, :, None]
+
+    def _of(self, rows, table):
+        """The rows of a table [NP or 1, ..] of the charts for these partial patches (one row for all on uniform charts)."""
+        return table if len(table) == 1 else table[self.partial[rows]]
 
     def __bool__(self):
         return bool(len(self.partial))
 
-    def _plain(self):
-        """The area weight of the grid points without the exposure, [partial, G, G]."""
-        one = torch.ones_like(self._weight)
-        return one if self._density is None else one * self._density[:, :, None]
+    def state(self):
+        """The cover of every patch as it is now, for ``changed``."""
+        return self.exposed, self.row, self.e
 
-    def _volumes(self, n):
-        """(exposed, whole) hat volumes of the n x n nodes of the partial patches, [partial, n * n] each."""
-        h = _hats(n, self._points)
-        fold = lambda w: torch.einsum("ia,jb,pab->pij", h, h, w).reshape(len(w), n * n)
-        return fold(self._weight), fold(self._plain())
+    def changed(self, before):
+        """[NP] bool: the patches whose covered part is not what it was in ``before`` (an earlier ``state()``)."""
+        exposed, row, e = before
+        out = exposed != self.exposed
+        both = torch.nonzero((row >= 0) & (self.row >= 0) & ~out)[:, 0]
+        out[both] = (e[row[both]] != self.e[self.row[both]]).flatten(1).any(1)
+        return out
+
+    def _volumes(self, n, rows):
+        """(exposed, whole) hat volumes of the n x n nodes of these partial patches, [rows, n * n] each (whole: one row for
+        all on uniform charts)."""
+        def rest():
+            h = _hats(n, self._points)
+            along = h.sum(1)[None] if self._density is None else self._density @ h.T
+            return h, (along[:, :, None] * h.sum(1)[None, None]).flatten(1)
+        h, whole = self._once(("volumes", n), rest)
+        return (h @ self._weights(rows) @ h.T).reshape(len(rows), n * n), self._of(rows, whole)
 
     def mass(self, n):
         """[partial, n * n]: exposed share of every hat (node = u index * n + v index); 0 for a hat without area."""
-        key = ("mass", n)
-        if key not in self._cache:
-            exposed, whole = self._volumes(n)
-            self._cache[key] = torch.where(whole > 0, exposed / whole.clamp_min(1e-300), torch.zeros_like(whole))
-        return self._cache[key]
+        def make(rows):
+            exposed, whole = self._volumes(n, rows)
+            return torch.where(whole > 0, exposed / whole.clamp_min(1e-300), torch.zeros_like(whole))
+        return self._made(("mass", n), make)
 
     def pushed(self, s_in, s_out):
         """[partial, s_out * s_out]: exposed share of the outgoing nodes of a response to an incident (s_in) state."""
-        key = ("pushed", s_in, s_out)
-        if key not in self._cache:
+        def make(rows):
             from .material_readout import plain_weights
-            W0 = plain_weights(s_in, s_out, self.car.device, DT)
-            exposed, whole = self._volumes(s_in)
+            W0 = self._once(("plain", s_in, s_out), lambda: plain_weights(s_in, s_out, self.car.device, DT))
+            exposed, whole = self._volumes(s_in, rows)
             top, bottom = exposed @ W0.T, whole @ W0.T
-            self._cache[key] = torch.where(bottom > 0, top / bottom.clamp_min(1e-300), torch.zeros_like(bottom))
-        return self._cache[key]
+            return torch.where(bottom > 0, top / bottom.clamp_min(1e-300), torch.zeros_like(bottom))
+        return self._made(("pushed", s_in, s_out), make)
 
     def cell_means(self, level, n):
         """[partial, 4^level, n * n] (float32): mean of every hat over the exposed part of each cell of a patch at a
         level (cells in (i, j) order, i along u), under the chart's area density; a cell without exposed area takes
         the mean over the whole cell. Rows sum to one."""
-        key = ("cells", level, n)
-        if key not in self._cache:
-            m, G, P = 1 << level, self.grid, len(self.partial)
-            sub = max(2, -(-G // m))                                             # grid points per cell and axis
-            K = m * sub
-            u = (torch.arange(K, dtype=DT, device=self.car.device) + .5) / K
+        m, G, dev = 1 << level, self.grid, self.car.device
+        sub = max(2, -(-G // m))                                                 # grid points per cell and axis
+        K = m * sub
+
+        def rest():
+            u = (torch.arange(K, dtype=DT, device=dev) + .5) / K
             at = (u * G).long().clamp_max(G - 1)                                 # nearest sample of the exposure
-            h = _hats(n, u).view(n, m, sub)                                      # [n, cell, sub]
-            out = torch.empty((P, m * m, n * n), dtype=torch.float32, device=self.car.device)
-            for p0 in range(0, P, 16):
-                sl = slice(p0, p0 + 16)
-                w = self._weight[sl][:, at][:, :, at].view(-1, m, sub, m, sub)
-                plain = self._plain()[sl][:, at][:, :, at].view(-1, m, sub, m, sub)
-                fold = lambda x: torch.einsum("ima,jnb,pmanb->pmnij", h, h, x)
-                top, total = fold(w), w.sum((2, 4))
-                top_p, total_p = fold(plain), plain.sum((2, 4))
-                mean = torch.where((total > 0)[..., None, None], top / total.clamp_min(1e-300)[..., None, None],
-                                   torch.where((total_p > 0)[..., None, None], top_p / total_p.clamp_min(1e-300)[..., None, None],
-                                               (h.mean(2).T[:, None, :, None] * h.mean(2).T[None, :, None, :])[None]))
-                out[sl] = mean.reshape(-1, m * m, n * n).float()
-            self._cache[key] = out
-        return self._cache[key]
+            hats = torch.zeros((K, m, n), dtype=DT, device=dev)                  # every point under the hats, in its cell's column
+            hats[torch.arange(K, device=dev), torch.arange(K, device=dev) // sub] = _hats(n, u).T
+            mean = hats.sum(0) / sub                                             # of the hats over whole cells: along v, and along u
+            along = mean[None]
+            if self._density is not None:
+                d = self._density[:, at]
+                total = d.view(-1, m, sub).sum(2)[..., None]
+                along = torch.where(total > 0, (d @ hats.view(K, -1)).view(-1, m, n) / total.clamp_min(1e-300), along)
+            return at[:, None], at, hats.view(K, -1), (along[:, :, None, :, None] * mean[None, None, :, None, :])
+
+        def make(rows):
+            i, j, hats, whole = self._once(("cells", level, n), rest)
+            out = torch.empty((len(rows), m * m, n * n), dtype=torch.float32, device=dev)
+            for some in torch.arange(len(rows), device=dev).split(max(1, (1 << 24) // (m * n) ** 2)):
+                w = self._weights(rows[some])[:, i, j]                           # [P, K, K]
+                total = w.view(-1, m, sub, m, sub).sum((2, 4))[..., None, None]
+                top = (hats.T @ w @ hats).view(-1, m, n, m, n).transpose(2, 3)
+                out[some] = torch.where(total > 0, top / total.clamp_min(1e-300), self._of(rows[some], whole)).reshape(-1, m * m, n * n).float()
+            return out
+        return self._made(("cells", level, n), make)
 
     def covered(self, patch, u, v):
         """Whether the points (patch, u, v) are covered (bool, the shape of the arguments). Patches beyond the
@@ -226,35 +373,26 @@ class Exposure:
 
     def operator(self, s_in, s_out):
         """[partial, s_out^2, s_out^2] (float32): ``normalise`` as a matrix on the spatial nodes of a patch."""
-        key = ("operator", s_in, s_out)
-        if key in self._cache:
-            return self._cache[key]
-        S, dev, n = s_out, self.car.device, len(self.partial)
-        share = self.pushed(s_in, s_out)                                         # [n, S * S]
-        axis = torch.full((S,), 1 / (S - 1), dtype=DT, device=dev)
-        axis[0] *= .5
-        axis[-1] *= .5
-        volume = (axis[:, None] * axis[None, :]).reshape(-1)
+        share = self.pushed(s_in, s_out)
+        return self._made(("operator", s_in, s_out), lambda rows: self._spread_shares(share[rows], s_out))
+
+    def _spread_shares(self, share, S):
+        """The matrices of ``operator`` for patches with these exposed shares [n, S * S]."""
+        def rest():
+            dev = self.car.device
+            axis = torch.full((S,), 1 / (S - 1), dtype=DT, device=dev)
+            axis[0] *= .5
+            axis[-1] *= .5
+            line = torch.arange(S, device=dev)
+            near = ((line[:, None] - line).abs() <= 1).to(DT)                    # the same node or the next one along an axis
+            eye = torch.eye(S * S, dtype=DT, device=dev)
+            return (axis[:, None] * axis[None, :]).reshape(-1), eye, torch.kron(near, near) - eye
+        volume, eye, around = self._once(("spread", S), rest)
         live = share >= self.floor
-        num = torch.eye(S * S, dtype=DT, device=dev)[None] * live[:, :, None]   # [n, node, source node]
+        num = eye[None] * live[:, :, None]                                       # [n, node, source node]
         den = share * volume[None] * live
-        inside = torch.ones((3, S), dtype=torch.bool, device=dev)               # a shift by -1, 0, 1 that stays inside
-        inside[0, 0] = False
-        inside[2, -1] = False
-        for _ in range(2 * S):                                                   # grow from the nodes that have a share
+        for _ in range(S - 1):                                                   # grow from the nodes that have a share: the whole patch
             empty = den <= 0
-            if not bool(empty.any()):
-                break
-            n2, d2 = num.view(n, S, S, S * S), den.view(n, S, S)
-            pn, pd = torch.zeros_like(n2), torch.zeros_like(d2)
-            for a in (-1, 0, 1):
-                for b in (-1, 0, 1):
-                    if a or b:
-                        ok = inside[a + 1][:, None] & inside[b + 1][None, :]     # node (i, j) has a neighbour (i + a, j + b)
-                        pn += torch.roll(n2, (-a, -b), (1, 2)) * ok[None, :, :, None]
-                        pd += torch.roll(d2, (-a, -b), (1, 2)) * ok[None]
-            num = torch.where(empty[:, :, None], pn.view_as(num), num)
-            den = torch.where(empty, pd.view_as(den), den)
-        M = torch.where((den > 0)[:, :, None], num / den.clamp_min(1e-300)[:, :, None], torch.zeros_like(num)) * volume[None, :, None]
-        self._cache[key] = M.float()
-        return self._cache[key]
+            num = torch.where(empty[:, :, None], around @ num, num)
+            den = torch.where(empty, den @ around, den)
+        return (torch.where((den > 0)[:, :, None], num / den.clamp_min(1e-300)[:, :, None], torch.zeros_like(num)) * volume[None, :, None]).float()

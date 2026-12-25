@@ -17,8 +17,10 @@ class BoundaryAtoms:
 
 @dataclass(frozen=True)
 class ExitBatch:
-    """Outgoing atoms for one order, zero for exterior reflection."""
+    """Outgoing atoms for one order, zero for exterior reflection. index: the incident atom of every row (None: all incident
+    atoms in their order)."""
 
     atoms: BoundaryAtoms
     order: int
     internal_tir: torch.Tensor | None = None
+    index: torch.Tensor | None = None

@@ -7,7 +7,8 @@ is the same map for the analytic surfaces (rectangle, box, sphere) as kernel ope
 with its address. Points on mesh surfaces are reported as not addressed: their charts stay with the carrier (``known``
 is False there and the caller asks the carrier).
 
-The tables hold the current poses and are made again when a pose of the carrier has changed.
+What the tables hold of the surfaces themselves (faces, their grids of patches, their frames in the object's own space) is
+made once; when a pose of the carrier has changed, the matrices are read again and the frames turned with them.
 
 Dr.Jit records every operation of a kernel in Python each time the kernel is built, and for a pass of up to about a
 million points that recording, not the arithmetic, is what the address costs. So the kernel holds only the cases the
@@ -19,11 +20,16 @@ import math
 
 import drjit as dr
 import mitsuba as mi
+import numpy as np
 import torch
 
 U = mi.UInt32
 WS, WF = 21, 24                         # numbers per surface (inverse map 12, linear map 9) and per face
 RECT, SPHERE, OTHER = 0, 1, 2
+
+
+def _unit(v):
+    return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-30)
 
 
 def carrier_address(carrier, double=False):
@@ -44,62 +50,72 @@ class CarrierAddress:
         point within about 1e-6 of a patch or bin edge (in units of the cell) may get the neighbouring cell, and q
         differs by about 1e-6 (up to 1e-3 in the azimuth of a direction next to the normal, where the azimuth carries
         no weight); double arithmetic inside a ray kernel costs several ms more a million points on a consumer GPU."""
-        self.car, self._poses = carrier, None
-        self.F = mi.Float64 if double else mi.Float
+        self.car, self._revision = carrier, None
+        self.F, self.real = (mi.Float64, np.float64) if double else (mi.Float, np.float32)
+        self._surfaces()
 
-    def _tables(self):
-        car, F = self.car, self.F
-        poses = torch.stack([m[0] for m in car._matrices])
-        if self._poses is not None and torch.equal(poses, self._poses):
-            return
-        unit = lambda v: v / torch.linalg.norm(v).clamp_min(1e-30)
-        kinds, firsts, counts, twos, S = [], [], [], [], []
+    def _surfaces(self):
+        """What no pose changes: kinds, faces and patch grids of the surfaces, and per face the origin, the edges, the plain
+        normal and the tangent and normal of its frame in the object's space (float64, host)."""
+        car = self.car
+        kinds, firsts, counts, twos = [], [], [], []
         for i, spec in enumerate(car.specs):
             faces = car._surface_faces[i]
             kinds.append({"rect": RECT, "box": RECT, "sphere": SPHERE}.get(spec.kind, OTHER))
             firsts.append(faces[0])
             counts.append(len(faces))
             twos.append(int(bool(spec.two_sided) and spec.kind == "rect"))
-            m, inv = car._matrices[i]
-            S += inv[:3, :4].reshape(-1).tolist() + m[:3, :3].reshape(-1).tolist()
         kinds.append(OTHER)                                 # one more row: indices past the carrier's surfaces
         firsts.append(0), counts.append(0), twos.append(0)
-        S += [0.] * WS
-        Fc, nu_, nv_, base = [], [], [], []
-        for f, (i, kind, o, eu, ev, nu, nv) in enumerate(car._faces):
-            row = [0.] * WF
-            if kind == "rect":
-                plain = unit(torch.linalg.cross(eu, ev))                            # the face's own normal
-                t_obj, n_obj = car._face_frame(f, o[None])                          # the back side turns the normal
-                tw, nw = car._vector_to_world(i, t_obj)[0], car._normal_to_world(i, n_obj)[0]
-                tw = unit(tw - nw * (tw @ nw))                                      # the frame as locate() leaves it
-                row = (o.tolist() + eu.tolist() + ev.tolist() + [float(eu @ eu), float(ev @ ev)] + tw.tolist() + nw.tolist()
-                       + plain.tolist() + [float(o @ plain)] + torch.linalg.cross(nw, tw).tolist())
-            Fc += row
-            nu_.append(int(nu)), nv_.append(int(nv)), base.append(int(car.face_base[f]))
-        self.S, self.Fc = F(S), F(Fc)
+        n = len(car._faces)
+        self.flat = np.array([f for f in range(n) if car._faces[f][1] == "rect"], dtype=np.int64)
+        self.of = np.array([car._faces[f][0] for f in self.flat], dtype=np.int64)
+        rows = [torch.stack([car._faces[f][k] for f in self.flat]) if len(self.flat) else torch.zeros((0, 3), dtype=torch.float64) for k in (2, 3, 4)]
+        o, eu, ev = (x.cpu().numpy() for x in rows)
+        plain = _unit(np.cross(eu, ev))                     # the face's own normal; the back side turns that of the frame
+        back = np.array([-1. if f in car._back else 1. for f in self.flat])[:, None]
+        self.rest = dict(t=_unit(eu), n=back * plain)
+        fixed = np.zeros((n, WF))
+        fixed[self.flat, :11] = np.concatenate((o, eu, ev, (eu * eu).sum(1, keepdims=True), (ev * ev).sum(1, keepdims=True)), 1)
+        fixed[self.flat, 17:21] = np.concatenate((plain, (o * plain).sum(1, keepdims=True)), 1)
+        self.faces = fixed
         self.kind, self.first, self.count, self.two = U(kinds), U(firsts), U(counts), U(twos)
-        self.nu, self.nv, self.base = U(nu_), U(nv_), U(base)
+        self.nu, self.nv, self.base = (U([int(x) for x in v]) for v in ([f[5] for f in car._faces], [f[6] for f in car._faces], car.face_base[:n]))
         self.surfaces = len(car.specs)
         self.any_box, self.any_two = max(counts) > 2, any(twos)
         self.any_sphere = SPHERE in kinds
         # the faces of an axis-aligned unit cube by (axis, side): the nearest face without a search over the six
-        side, cube = [0] * (6 * len(kinds)), self.any_box
+        side, cube, at = [0] * (6 * len(kinds)), self.any_box, {int(f): k for k, f in enumerate(self.flat)}
         for i, faces in enumerate(car._surface_faces):
             if len(faces) <= 2:
                 continue
             seen = set()
             for f in faces:
-                o, eu, ev = car._faces[f][2:5]
-                plain = unit(torch.linalg.cross(eu, ev))
-                axis = int(plain.abs().argmax())
-                slot = 2 * axis + int(plain[axis] < 0)
-                exact = abs(abs(float(plain[axis])) - 1) < 1e-9 and abs(float(o @ plain) - 1) < 1e-9
+                m, off = plain[at[f]], float(o[at[f]] @ plain[at[f]])
+                axis = int(np.abs(m).argmax())
+                slot = 2 * axis + int(m[axis] < 0)
+                exact = abs(abs(float(m[axis])) - 1) < 1e-9 and abs(off - 1) < 1e-9
                 cube = cube and exact and len(faces) == 6 and slot not in seen
                 seen.add(slot)
                 side[6 * i + slot] = f
         self.cube, self.side = cube, U(side)
-        self._poses = poses
+
+    def _tables(self):
+        car = self.car
+        if self._revision == car.pose_revision:
+            return
+        to_world, inverse = torch.stack([torch.stack(m) for m in car._matrices], 1).cpu().numpy()
+        S = np.zeros((self.surfaces + 1, WS))
+        S[:-1] = np.concatenate((inverse[:, :3, :4].reshape(-1, 12), to_world[:, :3, :3].reshape(-1, 9)), 1)
+        turn, back = to_world[self.of, :3, :3], inverse[self.of, :3, :3]
+        nw = _unit(np.einsum("fi,fij->fj", self.rest["n"], back))
+        tw = np.einsum("fij,fj->fi", turn, self.rest["t"])
+        tw = _unit(tw - nw * (tw * nw).sum(1, keepdims=True))                       # the frame as locate() leaves it
+        rows = self.faces.copy()
+        rows[self.flat, 11:17] = np.concatenate((tw, nw), 1)
+        rows[self.flat, 21:24] = np.cross(nw, tw)
+        self.S, self.Fc = (self.F(x.reshape(-1).astype(self.real)) for x in (S, rows))
+        self._revision = car.pose_revision
 
     def __call__(self, index, p, w, active):
         """index: carrier surface of each lane (UInt32), p: world points, w: directions away from the surface (any

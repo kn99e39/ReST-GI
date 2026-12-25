@@ -116,7 +116,17 @@ class _Part:
         self.node_volume = _node_volume(self.lattice, carrier.device)
 
 
+_VOLUMES = {}                                       # (sizes, device): one tensor for all fields of a lattice, not to be written to
+
+
 def _node_volume(lattice, device):
+    key = (*lattice.sizes, str(device))
+    if key not in _VOLUMES:
+        _VOLUMES[key] = _product_volume(lattice, device)
+    return _VOLUMES[key]
+
+
+def _product_volume(lattice, device):
     axes = []
     for size in lattice.sizes:
         axis = torch.full((size,), 1 / (size - 1), dtype=torch.float64, device=device)

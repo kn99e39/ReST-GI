@@ -21,10 +21,12 @@ from coflo.rendering.transport_camera import TransportCamera
 from coflo.transport.compose import explicit_total
 from coflo.transport.delta_chains import DeltaChains, chain_surfaces
 from coflo.transport.domain import DielectricOperator
+from coflo.transport.field import FunctionalField
 from coflo.transport.link_coupling import scene_coupling
 from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, SpatialWeights
 from coflo.transport.readout import assembled
+from coflo.transport.split_states import SplitField, StateSplit
 
 T = mi.ScalarTransform4f
 ALBEDO, SHINE, RADIUS, CENTRE = .3, .9, .3, (-.3, .2, .55)
@@ -136,6 +138,29 @@ class Records(unittest.TestCase):
             E, _, _ = chains.look_up(mi.UInt32(mi.Int32(patch.int())), f(g.repeat_interleave(32).repeat(car.NP)), f(g.repeat(32 * car.NP)), mi.Float(.5), mi.Bool(True))
             mapped = E[0].torch().double().view(car.NP, -1).mean(1) * car.patch_area
             self.assertLess(float((mapped - got).abs().sum() / got.sum()), .05)
+
+    def test_a_split_state_takes_the_light_that_a_dense_one_takes(self):
+        adapter, car = setup(room(floor=gloss(.05), ball=GLASS), "ball")
+        chains = DeltaChains(adapter, car, events=4).trace()
+        split = StateSplit(car, (car.patch_surface != car.index["back"]) & (car.patch_surface != car.index["floor"]))
+        some = torch.arange(car.NP, device="cuda") % 3 > 0
+        precise = DeltaChains(adapter, car, events=4, count=1 << 24, keep=1 << 24, seed=7).trace()
+        nodes = lambda f: f.values.view(car.NP, car.NB, 49, 49, 3).double().sum((1, 3))[split.flat_patches]
+        off = lambda a, b: float((a - b).abs().sum() / b.sum())
+        for events, patches in ((None, None), (1, None), (None, some), (1, some), (2, None)):
+            dense = chains.incident(FunctionalField(car, 7, 7), events, patches)
+            part = chains.incident(SplitField(split, 7, 7), events, patches)
+            rows = dense.values.view(car.NP, -1, 3)[split.full_patches].reshape(-1, 3)
+            torch.testing.assert_close(part.full.values, rows, rtol=0, atol=2e-6 * float(rows.max()))
+            truth = nodes(precise.incident(FunctionalField(car, 7, 7), events, patches))
+            flat, thinned = part.flat.double(), nodes(dense)
+            self.assertLess(off(flat, truth), .03)
+            if events == 2:                                     # from the records, as the dense state; one sum of all records of
+                torch.testing.assert_close(flat, thinned, rtol=0, atol=1e-5 * float(thinned.max()))         # a node: 2e-6 off itself when formed again
+            else:                                               # from all arrivals, of which the records keep some
+                self.assertLess(off(flat, truth), .8 * off(thinned, truth))
+            if patches is not None:
+                self.assertEqual(float(flat[~patches[split.flat_patches]].abs().max()), 0.)
 
     def test_records_of_other_poses_and_chains_too_long_are_refused(self):
         adapter, car = setup(room(floor=MIRROR))

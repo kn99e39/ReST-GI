@@ -1,6 +1,7 @@
 """The first-hit renderer (coflo.rendering.first_hit.FirstHitRenderer): one entry point for the link relation, the
 state as one state and the camera's first-hit readout. It runs the canonical calls, follows a rigid edit, and its
 image holds every order of the light transport once."""
+import math
 import unittest
 
 import mitsuba as mi
@@ -14,11 +15,13 @@ from coflo.physical.mesh_scene import MeshSceneAdapter
 from coflo.rendering.first_hit import FirstHitRenderer, relation_holds_emitters
 from coflo.rendering.transport_camera import TransportCamera
 from coflo.transport.compose import coflo_total
+from coflo.transport.direct_source import DirectSource
 from coflo.transport.link_coupling import scene_coupling
 from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, rotation_operators
 from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
 from coflo.transport.readout import assembled
+from coflo.transport.split_states import SplitResponse
 
 T = mi.ScalarTransform4f
 ALBEDO, RADIANCE = .5, 8.
@@ -50,11 +53,11 @@ def path_traced(scene, depth, spp=4096):
     return (acc / (spp // 16)).reshape(-1, 3)
 
 
-class NoGlobal(PersistentGenerator):
+def no_global(**kw):
     """A generator whose Global state is empty: the state is then the orders n = 2 and n = 3 alone."""
-
-    def decode(self, f, local, relation, O, patches):
-        return torch.zeros((len(patches), local.NB, self.per, 3), device=patches.device)
+    net = PersistentGenerator(**kw)
+    net.log_scale.data.fill_(-math.inf)
+    return net
 
 
 def pose(ball):
@@ -87,19 +90,32 @@ class FirstHitRendererTest(unittest.TestCase):
         self.assertEqual(set(seconds), {"update", "chains", "source", "response", "coupling", "generator", "assemble"})
         self.assertIsNone(renderer.chains)                                      # a room without delta events
         image, info = renderer.image(8, 7, reads=2)
-        # the same calls by hand
-        coupling = scene_coupling(adapter, car, ordered=True, **LINKS)
-        total = lambda read: coflo_total(adapter, car, rotation_operators(ops, car), spatial, launches=1, packets=1, seed=0,
-                                         generator=net, geometry=(local, coupling.rel), coupling=coupling, read=read)[0]
-        R = assembled(total(MaterialReadout(car, spatial)))         # the read state: the material at the read point
+        # the same calls by hand: split states, the source state from points of the surfaces
+        coupling = scene_coupling(adapter, car, source=False, ordered=True, **LINKS)
+        points, states = DirectSource(car), SplitResponse(car, ops, spatial)
+        total = lambda read, states: coflo_total(adapter, car, rotation_operators(ops, car), spatial, launches=1, packets=1, seed=0,
+                                                 generator=net, geometry=(local, coupling.rel), coupling=coupling, read=read,
+                                                 states=states, source=lambda a, incident, unread: points.add(a, incident, 0, unread))[0]
+        R = assembled(total(states.readout(), states))              # the read state: the material at the read point
+        self.assertEqual(renderer.state.values.shape, (car.NP * 25, 3))                 # one grey material: no direction
         torch.testing.assert_close(renderer.state.values, R.values, rtol=1e-5, atol=1e-6 * float(R.values.abs().max()))
-        # without it the state is the composition's outgoing state; one grey material: the same state up to the
+        # dense states hold the same light, with the compiled operator's sampling error over the directions
+        dense = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, split=False)
+        dense.update()
+        D = assembled(total(MaterialReadout(car, spatial), None))
+        torch.testing.assert_close(dense.state.values, D.values, rtol=1e-5, atol=1e-6 * float(D.values.abs().max()))
+        per_node = lambda field: field.values.view(car.NP, car.NB, 25, 121, 3).double().sum((1, 3))
+        torch.testing.assert_close(per_node(D), R.flat.double(), rtol=1e-3, atol=1e-3 * float(R.flat.max()))
+        # without the read state the state is the composition's outgoing state; one grey material: the same state up to the
         # sampling error of the spatial weights, which the read state does not have
         plain = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, material=False)
         plain.update()
-        outgoing = assembled(total(None))
+        self.assertIsNone(plain.states)
+        with self.assertRaises(ValueError):
+            FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, material=False, split=True)
+        outgoing = assembled(total(None, None))
         torch.testing.assert_close(plain.state.values, outgoing.values, rtol=1e-5, atol=1e-6 * float(outgoing.values.abs().max()))
-        self.assertLess(float((R.values * ALBEDO - outgoing.values).abs().max() / outgoing.values.abs().max()), 0.05)
+        self.assertLess(float((D.values * ALBEDO - outgoing.values).abs().max() / outgoing.values.abs().max()), 0.05)
         cam = TransportCamera(adapter, car, 8, 7, batch=8)
         base, records = cam.trace_first(reads=2)
         expected = base["EMIT"] + base["L1"] + cam.read(records, R)
@@ -114,6 +130,9 @@ class FirstHitRendererTest(unittest.TestCase):
         renderer.update()
         before = renderer.state.values.clone()
         car.set_pose("ball", pose(MOVED))
+        params = mi.traverse(scene)                                             # the scene the source's shadow rays meet
+        params["ball.to_world"] = mi.Transform4f(T.translate(list(MOVED)) @ T.scale([.3, .3, .3]))
+        params.update()
         self.assertTrue(renderer.stale)
         seconds = renderer.update()
         self.assertFalse(renderer.stale)
@@ -126,12 +145,12 @@ class FirstHitRendererTest(unittest.TestCase):
         # measured: 2e-8 between the updated and the rebuilt state, 1.2e-2 between the states of the two poses
         self.assertLess(float((renderer.state.values - fresh.state.values).abs().sum()) / scale, 1e-5)      # the edit is the rebuild
         self.assertGreater(float((before - fresh.state.values).abs().sum()) / scale, 1e-3)                  # and it moved light
-        a, _ = renderer.image(16, 5, adapter=moved_adapter)                     # the camera of the scene at the new pose
+        a, _ = renderer.image(16, 5)
         b, _ = fresh.image(16, 5)
         self.assertLess(float((a - b).abs().mean() / b.mean()), 1e-3)
 
     def test_the_image_holds_every_order_once(self):
-        scene, adapter, car, ops, spatial, net, local = self.parts(generator=NoGlobal)
+        scene, adapter, car, ops, spatial, net, local = self.parts(generator=no_global)
         renderer = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS)
         renderer.update()
         image, info = renderer.image(256, 11)
@@ -141,7 +160,11 @@ class FirstHitRendererTest(unittest.TestCase):
         self.assertLess(abs(low.mean() / direct.mean() - 1), .02)                # the camera: emitters and direct light
         self.assertLess(abs(float(info["H"].mean()) / (three - direct).mean() - 1), .03)     # the state: orders 2 and 3
         self.assertLess(abs(float(image.mean()) / three.mean() - 1), .02)
-        # the source state from traced packets in place of the links that leave the light (measured: -0.8 %)
+        # the source state from the links that leave the light, and from traced packets (measured: -0.8 %)
+        links = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, source="relation")
+        links.update()
+        self.assertTrue(links.coupling.has_sources)
+        self.assertLess(abs(float(links.state.values.sum() / renderer.state.values.sum()) - 1), .03)
         with self.assertRaises(ValueError):                                     # a traced source needs its packet counts
             FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, source="traced")
         traced = FirstHitRenderer(adapter, car, ops, spatial, net, local, links=LINKS, source="traced", launches=4, packets=1 << 20, seed=9)

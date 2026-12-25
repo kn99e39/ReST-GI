@@ -102,18 +102,21 @@ class MaterialReadoutTest(unittest.TestCase):
         patch, bins, q, _ = car.address(torch.full((n,), surface, dtype=torch.long, device="cuda"), p, w)
         return patch, bins, q, p
 
-    def test_rows_one_block_for_the_second_group_of_the_shared_face(self):
+    def test_rows_of_the_second_group_where_it_occurs_and_beside_it(self):
         car, r = self.car, self.readout
-        on_a = int((car.patch_surface == 0).sum())
+        held = self.spatial.groups[1][0]
         self.assertEqual([g for g, _ in r.extra], [1])
-        self.assertEqual(len(r.extra[0][1]), on_a)                  # the whole face, not only the patches that hold it
-        self.assertEqual(r.rows, car.NP + on_a)
+        rows = r.extra[0][1]
+        self.assertTrue(bool(torch.isin(held, rows).all()))
+        self.assertLess(len(held), len(rows))                       # the neighbours, with which the assembly joins them
+        self.assertLess(len(rows), int((car.patch_surface == 0).sum()))
+        self.assertEqual(r.rows, car.NP + len(rows))
         self.assertTrue(bool((r.primary == 0).all()))
         patch = torch.arange(car.NP, device="cuda")
         one = torch.ones_like(patch)
         row = r.extra_row(patch, one)
-        self.assertTrue(bool((row[car.patch_surface == 0] >= car.NP).all()))
-        self.assertTrue(bool((row[car.patch_surface == 1] == -1).all()))     # surface b never holds group 1
+        self.assertTrue(bool((row[rows] >= car.NP).all()))
+        self.assertTrue(bool((row[~torch.isin(patch, rows)] == -1).all()))   # and all of surface b, which never holds group 1
         self.assertTrue(bool((r.extra_row(patch, torch.zeros_like(patch)) == -1).all()))
         self.assertEqual(self.state.values.shape[0], r.rows * car.NB * 25 * 121)
 

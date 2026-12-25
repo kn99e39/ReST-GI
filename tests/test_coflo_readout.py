@@ -2,7 +2,7 @@
 import numpy as np
 import torch
 
-from coflo.transport.readout import assemble_values
+from coflo.transport.readout import FlatJoins, assemble_values, joined_patches
 
 SIZES = (5, 5, 11, 11)
 
@@ -16,6 +16,8 @@ class _Carrier:
         for _, nu, nv in faces:
             self.face_base.append(self.face_base[-1] + nu * nv)
         self.NP, self.nz, self.nphi, self.NB = self.face_base[-1], nz, nphi, nz * nphi
+        self.device = torch.device("cpu")
+        self.patch_face = torch.repeat_interleave(torch.arange(len(faces)), torch.tensor([nu * nv for _, nu, nv in faces]))
 
 
 def _hat_moments(n, g, x=np.linspace(0, 1, 4001)):
@@ -106,6 +108,43 @@ def test_row_subset_equals_full_field_on_whole_faces():
     assemble_values(full, car, SIZES)
     assemble_values(rows, car, SIZES, patches=patches)
     assert torch.allclose(rows, full.view(car.NP, -1, 3)[patches].reshape(-1, 3))
+
+
+def test_rows_of_some_patches_and_their_neighbours_end_as_on_the_whole_face():
+    car = _Carrier([("rect", 5, 4), ("sphere", 6, 4)], nz=2, nphi=4)
+    g = torch.Generator().manual_seed(6)
+    for sizes, bins in (((5, 5, 11, 11), car.NB), ((5, 5), 1)):                       # with and without direction
+        per = bins * int(np.prod(sizes))
+        full = torch.rand(car.NP * per, 3, generator=g, dtype=torch.float64)
+        whole = assemble_values(full.clone(), car, sizes, poles=True).view(car.NP, per, 3)
+        # on the rect face inside, at a corner, and two whose neighbours overlap; on the sphere at the wrap of u, inside, at a pole
+        for held, rows in (([7], 9), ([0], 4), ([7, 14], 9 + 6 - 2), ([20 + 6], 9), ([20 + 13], 9), ([20 + 1], 12)):
+            held = torch.tensor(held)
+            patches = joined_patches(car, held)
+            some = full.view(car.NP, per, 3)[patches].reshape(-1, 3).clone()
+            assemble_values(some, car, sizes, patches=patches, poles=True)
+            at = torch.searchsorted(patches, held)
+            assert torch.equal(patches[at], held)
+            assert len(patches) == rows, (held, patches)
+            assert torch.allclose(some.view(len(patches), per, 3)[at], whole[held], rtol=0, atol=1e-13)
+        # a patch without its neighbours keeps its nodes: nothing of the face is joined with it
+        one = full.view(car.NP, per, 3)[7].clone()
+        kept = assemble_values(one.clone(), car, sizes, patches=torch.tensor([7]), directions=False)
+        assert torch.equal(kept, one)
+
+
+def test_joins_of_a_state_without_direction_in_one_step():
+    car = _Carrier([("rect", 5, 4), ("sphere", 6, 4), ("rect", 1, 3)], nz=2, nphi=4)
+    g = torch.Generator().manual_seed(9)
+    every, some = torch.arange(car.NP), joined_patches(car, torch.tensor([7, 20 + 13]))
+    blocks = [(0, every), (car.NP, some)]
+    v = torch.rand((car.NP + len(some)) * 25, 3, generator=g, dtype=torch.float64)
+    for poles in (False, True):
+        want = torch.cat([assemble_values(v[a * 25:(a + len(p)) * 25].clone(), car, (5, 5), patches=p, poles=poles) for a, p in blocks])
+        got = v.clone()
+        FlatJoins(car, blocks, 5, 5).apply(got, poles)
+        assert torch.allclose(got, want, rtol=0, atol=1e-14)
+        assert not torch.allclose(got, v)
 
 
 def test_surface_normal_is_one_direction_for_every_sector():

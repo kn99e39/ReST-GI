@@ -1,0 +1,43 @@
+{
+ "worklog": "docs/worklogs/148_WORKLOG_STATE_BUILD_COST_AND_WHAT_AN_EDIT_LEAVES.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/",
+ "sources": "results/coflo148/final/ and results/coflo145/first_hit_dev/ (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-14.2 % of each scene's image mean",
+ "files": {
+  "01_state_build_after_an_edit_before_and_after_wl148.png": {
+   "sha256": "24bc913382fb4714a5bcfcdf1a629e5cbaf0f92fc360a2d00eaba974fa8ef33e",
+   "bytes": 41005
+  },
+  "02_stages_of_the_state_build_before_and_after_wl148.png": {
+   "sha256": "f0eab730a18fe7b776cae9e280f607bd879ebb537f6090f981102f00fb6941be",
+   "bytes": 69288
+  },
+  "03_five_scenes_start_pose_path_traced_vs_wl146h_vs_wl148_with_error_maps.png": {
+   "sha256": "525635d76ee2ee4f6b095ce9dd496d9dbd5c78affa213a9ed43199a5c4b1b172",
+   "bytes": 2244350
+  },
+  "04_five_scenes_after_an_edit_path_traced_vs_updated_state_with_error_maps.png": {
+   "sha256": "5369416e24bcb97a7c649a4fc9ddc4b8c4b788d8ff4b1d63af5458eed5900ce0",
+   "bytes": 1802102
+  },
+  "index.html": {
+   "sha256": "5af8532c11bd8b5eaa4b809d6235df780ec961873ca93e9be19f259fbc4ef1fe",
+   "bytes": 13662
+  },
+  "index.pdf": {
+   "sha256": "ca675e991f70f9eadb256e6fddcfa25a0f2b3215ed33b1e53081315c6adf5bd7",
+   "bytes": 3817560
+  },
+  "numbers.json": {
+   "sha256": "5ce0eeec9321beffe31a93f92bdadfbb4d686dddd92f39e6394f171c87ccf9ad",
+   "bytes": 38750
+  },
+  "summary.json": {
+   "sha256": "75328aee74cedcd8bb66ba224065649b61d3643d41f92334b0cc194b4344ae5d",
+   "bytes": 5968
+  }
+ }
+}

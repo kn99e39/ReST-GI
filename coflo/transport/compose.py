@@ -37,7 +37,8 @@ The learned E holds every event sequence of its orders (e_3 and on), among them 
 events. So with a generator c holds the chains of one event, and the reader's records chains of at most two (three and
 more come out of E through C G): made with events=GLOBAL_CHAIN. Without a generator nothing else holds a chain, and
 the records may be of any length. The reader never reads a chain surface, so a domain operator there is applied to the
-states that are coupled on, not in the last response.
+states that are coupled on, not in the last response; with split states the last coupling brings no light there, and the
+read state is made without these surfaces (SplitResponse.readout(unread=)).
 
 Diagnostic arm (not production): explicit repeated composition b_(k+1) = S C b_k up to D - 1.
 
@@ -46,6 +47,15 @@ With a StateLayout (coflo.transport.layout) every patch has its own lattices; th
 blocks of the layout. Domain operators (media, dielectrics) work on the reference lattices of their boundary patches: a
 layout keeps these patches on them (StateLayout.from_groups fixed=), and a layout that does not is refused. States with
 domains stay on the device.
+
+A generator starts from the source state s, or, when it says so (its attribute ``start`` is "E1"), from the explicit first
+flight: E = generator(geometry, E1). E holds the same orders in both cases. With chains, E1 there holds the chains' light c,
+as the states that are coupled on do. Such a generator reads the state's direction on every patch: dense states or a layout.
+
+states (coflo.transport.split_states.SplitResponse; coflo_total, explicit_total): the direction is kept only on the
+patches whose response uses it; a diffuse patch holds its flux per spatial node alone. The steps are the same. The
+response object holds the operators and the spatial weights (the arguments of these names are then not used) and
+belongs to the surfaces, not to their poses, so one object serves every edit. read is then its readout().
 """
 
 import contextlib
@@ -53,7 +63,7 @@ import time
 
 import torch
 
-from ..physical.interop import release_device_memory
+from ..physical.interop import make_room, release_device_memory
 from ..physical.tracing import Incidence, depart, incidence, intersect
 from .coupling import BoundaryRays, _capture, couple, couple_stream, divide_field, encode_incidence, new_generator, source_state
 from .field import FunctionalField
@@ -61,6 +71,14 @@ from .operator import apply_response
 
 
 GLOBAL_CHAIN = 2                    # events of the longest chain a reader takes from records beside a learned Global state
+
+
+def _start(generator):
+    """The incident state a Global generator starts from: "s" or "E1" (see the module text)."""
+    start = getattr(generator, "start", "s")
+    if start not in ("s", "E1"):
+        raise ValueError(f"a generator starts from s or from E1, not from {start!r}")
+    return start
 
 
 def _domains(medium):
@@ -90,20 +108,29 @@ def _outgoing(carrier, layout, host):
 
 
 def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20, layout=None,
-            coupling=None, into=None):
+            coupling=None, into=None, over=False, states=None, unread=None):
     """E = C outgoing; the rays reaching ray-interface domain boundaries are also kept (incident.boundary). Domain
     exits kept as rays (outgoing.exits) are traced as they are, in place of their boundary rows of the outgoing
     state, which are excluded from the sampled coupling.
 
     coupling: an object with apply(outgoing) -> incident that stands for C of this pose without tracing
     (coflo.transport.link_coupling.LinkCoupling); launches, packets and seed are then not used.
-    into: an incident state to add E to (dense states) in place of a new one."""
+    into: an incident state to add E to (dense states) in place of a new one; over: E takes the place of what it holds.
+    states: the SplitResponse of split states; packets are drawn from the dense form of the outgoing state.
+    unread: [NP] bool, patches on which E is not used (a coupling object may leave them out)."""
     if coupling is not None:
         if layout is not None:
             raise NotImplementedError("a coupling object on a state layout")
         if _ray_specs(medium) or getattr(outgoing, "exits", None) is not None:
             raise NotImplementedError("a coupling object with ray-interface domains or exit rays")
-        return coupling.apply(outgoing) if into is None else coupling.apply(outgoing, into)
+        return coupling.apply(outgoing, *(() if into is None else (into,)), **({} if unread is None else dict(unread=unread)),
+                              **({} if not over else dict(over=True)))
+    if over:
+        into.values.zero_()
+    if states is not None:
+        if _ray_specs(medium):
+            raise NotImplementedError("split states with ray-interface domains")
+        outgoing, into = outgoing.dense(), states.incident() if into is None else into
     incident = _incident(carrier, layout) if into is None else into
     if into is not None:
         into.values.mul_(launches)                  # the sum over the launches is divided as a whole below
@@ -145,14 +172,32 @@ def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, ch
     return incident
 
 
-def _source(adapter, carrier, packets, launches, seed, medium=None, layout=None):
+def _source(adapter, carrier, packets, launches, seed, medium=None, layout=None, field=None):
     specs = _ray_specs(medium)
-    return source_state(adapter, carrier, _incident(carrier, layout), packets, launches, seed,
+    return source_state(adapter, carrier, _incident(carrier, layout) if field is None else field, packets, launches, seed,
                         BoundaryRays(specs) if specs else None)
 
 
+def _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, learned, source=None, unread=None):
+    """The source state of a composition as one state: from ``source`` (see coflo_total), from the coupling object when it
+    holds the emitting surfaces, else from traced packets. learned: a generator reads it (a split state then keeps the bin
+    moments). unread: patches whose rows are left out of the responses."""
+    field = None if states is None else states.incident(moments=learned)
+    if source is not None:
+        return source(adapter, _incident(carrier, None) if field is None else field, unread=unread)
+    if coupling is not None and getattr(coupling, "has_sources", False):
+        return coupling.source() if field is None else coupling.source(field)
+    return _source(adapter, carrier, packets, launches, seed, medium, None, field)
+
+
+def _directed(state):
+    """The part of a state that domain operators work on: a split state's rows with direction (a domain's boundary keeps
+    them), any other state itself."""
+    return state.full if hasattr(state, "split") else state
+
+
 def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed, layout=None, read=None,
-             seen=True, part=None, skip=(), out=None):
+             seen=True, part=None, skip=(), out=None, states=None, sparse=False):
     """Intrinsic responses of every domain: surface groups through their operators, domain boundaries through their
     domain operators. read: the response as a read state (see the module text); the domain operators' outgoing states
     are the same in both forms.
@@ -160,9 +205,14 @@ def _respond(incident, operators, spatial, medium, adapter, launches, packets, s
     continues delta events follows itself (_continued adds them). Both are passed to the domain operators that take
     them (response_options); the others apply their whole response. skip: boundary surfaces whose domain operator is
     left out (no incidence there, or nobody reads it). out: an outgoing state to add the responses to in place of a new
-    one (not with read)."""
-    out = apply_response(incident, operators, spatial, out, layout=layout) if read is None else read.respond(incident, operators)
-    target = out if read is None else out.base
+    one (not with read). states: the SplitResponse of split states; sparse: its patches without light are left out."""
+    if read is not None:
+        out = read.respond(incident, operators)
+    elif states is not None:
+        out = states.respond(incident, out, sparse)
+    else:
+        out = apply_response(incident, operators, spatial, out, layout=layout)
+    incident, target = _directed(incident), _directed(out) if read is None else out.base
     for k, dom in enumerate(_domains(medium)):
         if dom.spec in skip:
             continue
@@ -182,7 +232,7 @@ def _continued(incident, out, medium, adapter, launches, packets, seed):
     same draws: the sum is the whole response _respond(incident, ..., seed)."""
     for k, dom in enumerate(_domains(medium)):
         if getattr(dom, "continued", ()) and hasattr(dom, "response_options"):
-            dom(incident, out, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k,
+            dom(_directed(incident), _directed(out), adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k,
                 **dom.response_options(part="continued"))
     return out
 
@@ -190,9 +240,12 @@ def _continued(incident, out, medium, adapter, launches, packets, seed):
 class _Chains:
     """What the chains (DeltaChains, or None) change in a composition (see the module text)."""
 
-    def __init__(self, chains, carrier, medium, learned):
+    def __init__(self, chains, carrier, medium, learned, read=None):
         self.on = chains is not None and not chains.empty
-        self.chains, self.skip = chains, ()
+        self.chains, self.skip, self.rows, self.unread = chains, (), None, None
+        unread = getattr(read, "unread", None)                  # patches the read state was made without
+        if unread is not None and (not self.on or bool((unread & ~chains.surfaces[carrier.patch_surface]).any())):
+            raise ValueError("the read state is made without surfaces that are no chain surfaces here")
         if not self.on:
             return
         if chains.revision != carrier.pose_revision:
@@ -200,7 +253,8 @@ class _Chains:
         if learned and chains.events > GLOBAL_CHAIN:
             raise ValueError(f"beside a learned Global state the chains must be made with events={GLOBAL_CHAIN}")
         self.events = 1 if learned else None
-        self.rows = torch.nonzero(chains.surfaces[carrier.patch_surface])[:, 0]
+        self.unread = chains.surfaces[carrier.patch_surface]
+        self.rows = torch.nonzero(self.unread)[:, 0]
         self.skip = tuple(int(s) for s in torch.nonzero(chains.surfaces)[:, 0])
         read = [d.spec for d in _domains(medium) if d.spec not in self.skip]       # boundaries read from the state
         self.state_read = None
@@ -214,6 +268,10 @@ class _Chains:
         """The incident state without its rows on the chain surfaces (put back on leaving)."""
         if not self.on:
             yield incident
+            return
+        if hasattr(incident, "without"):
+            with incident.without(self.unread):
+                yield incident
             return
         view = incident.values.view(incident.carrier.NP, -1, 3)
         held = view[self.rows].clone()
@@ -253,12 +311,11 @@ def _sync():
     return time.time()
 
 
-def _trim(limit=1 << 30):
-    """Give the device memory torch holds without using it back when it is more than `limit` bytes: a generator pass
-    leaves GBs in torch's cache, and the next states and Dr.Jit then do not fit the card (the build drops to shared
-    memory and takes ten times as long). A small scene never reaches the limit, so its builds are not slowed."""
-    if torch.cuda.memory_reserved() - torch.cuda.memory_allocated() > limit:
-        release_device_memory()
+def _trim(wanted=3 << 30):
+    """Give the device memory torch holds without using it back when the device has less than ``wanted`` bytes left: a
+    generator pass leaves GBs in torch's cache, and the next states and Dr.Jit then do not fit the card (the build
+    drops to shared memory and takes ten times as long)."""
+    make_room(wanted)
 
 
 def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, packets, seed, generator=None,
@@ -268,7 +325,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     A dense outgoing (5, 11) state is 2.32 MB per patch (about 3 GB for 1,300 patches), so at most two stay resident;
     the Single-flight state waits on the host while the Global part is built. Returns the timings.
 
-    arms: optional {name: generator} of further generators evaluated on the same source state and coupling seed as
+    arms: optional {name: generator} of further generators evaluated on the same states and coupling seed as
     the production generator (for example its untrained scale-only arm); each emits learned_<name>.
 
     coupling: C of this pose as an object (see _couple); without it every coupling is traced. A coupling object that
@@ -294,15 +351,19 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     Rd = R if read is None else (lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets,
                                                        seed + 7 * k, layout, read))
     q = R(s, 1)
-    s_host = None
-    if generator is not None:               # s waits on the host until the generator needs it
-        s_host = s.blocks("cpu")
+    begin = {}                              # {start: the state} that the generators start from, on the host until then
+    starts = set() if generator is None else {_start(g) for g in (generator, *(arms or {}).values())}
+    if generator is not None:
+        if "s" in starts:
+            begin["s"] = s.blocks("cpu")
         del s
     t2 = _sync(); t["response_q"] = t2 - t1
     if emit_q or medium is not None:
         emit("q", q)                       # the camera reads q on domain boundaries (L1 at x1, L2 at x2)
     E1 = C(q, 101)
     del q
+    if "E1" in starts:
+        begin["E1"] = E1.blocks("cpu")
     t3 = _sync(); t["couple_E1"] = t3 - t2
     if read is not None:                    # the read state first: it is dropped before the outgoing one is built
         emit("single", Rd(E1, 2))
@@ -319,10 +380,13 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     host, single_exits = single.blocks("cpu"), getattr(single, "exits", None)
     del single
     from ..training.global_training import global_incident
-    s = _incident(carrier, layout, s_host)
-    E = global_incident(generator, geometry, s)
-    del s
-    release_device_memory()                 # the generator pass leaves GBs reserved in torch's cache; Dr.Jit needs them
+
+    def learn(model):
+        E = global_incident(model, geometry, _incident(carrier, layout, begin[_start(model)]))
+        release_device_memory()             # the generator pass leaves GBs reserved in torch's cache; Dr.Jit needs them
+        return E
+
+    E = learn(generator)
     t5 = _sync(); t["generator"] = t5 - t4
     SE = R(E, 3)
     del E
@@ -336,10 +400,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     del learned
     for name, other in (arms or {}).items():
         ta = _sync()
-        s = _incident(carrier, layout, s_host)
-        E = global_incident(other, geometry, s)
-        del s
-        release_device_memory()
+        E = learn(other)
         SE = R(E, 3)
         del E
         incident = C(SE, 303)
@@ -349,7 +410,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
         t[f"arm_{name}"] = _sync() - ta
         emit(f"learned_{name}", out)
         del out
-    del s_host
+    begin.clear()
     t7 = _sync()
     single = _outgoing(carrier, layout, host)
     if single_exits is not None:
@@ -364,8 +425,16 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
     return t
 
 
+def _check_states(states, read, carrier):
+    if states is not None:
+        if states.carrier is not carrier:
+            raise ValueError("the split responses belong to another carrier")
+        if read is not None and getattr(read, "response", None) is not states:
+            raise ValueError("with split states the read response is states.readout()")
+
+
 def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed, generator, geometry, medium=None,
-                coupling=None, emit_q=None, read=None, step=None, continued=False, chains=None):
+                coupling=None, emit_q=None, read=None, step=None, continued=False, chains=None, states=None, source=None):
     """The remaining outgoing state R = single + global as one state, for a reader of the sum (the camera's H): the
     production path of the module text, which couples G once,
 
@@ -375,7 +444,8 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     in place of five and three. The steps are taken in the order E, q, E + E1, q + G, C (q + G) = E1 + C G, R, each
     added to the state that is there: beside s, only one incident and one outgoing state are held (a state of 1,300
     patches takes 2 to 4 GB). Dense states on the device (no state layout); domains on the state interface only.
-    Without a generator (None) the Global part is absent: R = S E1, the Single-flight state.
+    Without a generator (None) the Global part is absent: R = S E1, the Single-flight state. A generator that starts from E1
+    (see the module text) is asked after the first coupling; one more incident state is then held beside E1.
     emit_q(q): called with q where a reader needs it (the camera reads q on domain boundaries).
     read: a MaterialReadout; R is then the read state (its last response is the read response, at no further cost).
     step(name): called after every finished step with its kind (a caller's progress report; it may raise to stop).
@@ -383,12 +453,19 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     medium_through: the crossing of a medium without scattering). The q given to emit_q and R then hold, on the
     domain boundaries, only the terms that reader takes from the state; the states that are coupled hold all terms.
     chains: the scene's DeltaChains at the current poses, for a reader that reads them (see the module text).
+    states: a SplitResponse, for states that keep the direction only where a response uses it (see the module text).
+    source: a function (adapter, incident, unread) that adds the source state to an incident state
+    (coflo.transport.direct_source.DirectSource.add); without it s comes from the coupling object or from packets.
     Returns (R, seconds per kind of step)."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
+    _check_states(states, read, carrier)
     from ..training.global_training import global_incident
+    late = generator is not None and _start(generator) == "E1"
+    if late and states is not None:
+        raise NotImplementedError("a generator that starts from E1 on split states, which keep no direction on diffuse patches")
     part = "read" if continued and _splits(medium) else None
-    chain = _Chains(chains, carrier, medium, generator is not None)
+    chain = _Chains(chains, carrier, medium, generator is not None, read)
     t = dict(source=0., response=0., coupling=0., generator=0.)
     clock = [_sync()]
 
@@ -400,16 +477,13 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
             step(name)
             clock[0] = _sync()
 
-    if coupling is not None and getattr(coupling, "has_sources", False):
-        s = coupling.source()
-    else:
-        s = _source(adapter, carrier, packets, launches, seed, medium, None)
+    s = _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, generator is not None, source, chain.rows)
     lap("source")
-    S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, **kw)
-    C = lambda x, k, into=None: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling, into=into)
+    S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, states=states, **kw)
+    C = lambda x, k, into=None, **kw: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling, into=into, states=states, **kw)
     incident = None
-    if generator is not None:
-        incident = global_incident(generator, geometry, s)      # E
+    if generator is not None and not late:
+        incident = (global_incident if states is None else states.global_incident)(generator, geometry, s)      # E
         _trim(); lap("generator")
     with chain.off(s):
         out = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip)    # q
@@ -418,13 +492,18 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     incident = C(out, 101, incident); lap("coupling")           # E1 + E, or E1 alone
     if generator is not None:
         chain.add(incident)
+        if late:
+            E = global_incident(generator, geometry, incident)
+            incident.values.add_(E.values.to(incident.values.dtype))
+            del E
+            _trim(); lap("generator")
         S(incident, 3, seen=False, out=out); lap("response")    # q + G
-        incident.values.zero_()
-        C(out, 303, incident); lap("coupling")                  # C (q + G) = E1 + C G
+        C(out, 303, incident, over=True, unread=None if states is None else chain.unread); lap("coupling")       # C (q + G) = E1 + C G
     del out
     chain.add_read(incident)
     _trim()
-    R = _respond(incident, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read, part=part, skip=chain.skip)
+    R = _respond(incident, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read, part=part, skip=chain.skip,
+                 states=states)
     lap("response")
     return R, t
 
@@ -432,26 +511,27 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
 def _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed, skip=()):
     """q = S s. With part="read" the reader's q (emit_q) is taken before the terms it continues itself are added."""
     if emit_q is None:
-        return S(s, 1, seen=False, skip=skip)
-    q = S(s, 1, part=part, skip=skip)
+        return S(s, 1, seen=False, skip=skip, sparse=True)
+    q = S(s, 1, part=part, skip=skip, sparse=True)
     emit_q(q)
     return q if part is None else _continued(s, q, medium, adapter, launches, packets, seed)
 
 
 def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, packets, seed, medium=None, coupling=None,
-                   emit_q=None, read=None, step=None, continued=False, chains=None):
+                   emit_q=None, read=None, step=None, continued=False, chains=None, states=None, source=None):
     """Diagnostic arm (not production) as one state for a reader of the sum: the orders b_2 + ... + b_orders of
     explicit_orders, b_2 = S E1 and b_(k+1) = S C b_k, summed on the incident side,
 
         R = S (E1 + C b_2 + ... + C b_(orders - 1))
 
     so the last response is applied once (read: as the read state). Dense states on the device; domains on the state
-    interface only. step, continued, chains: as in coflo_total; a chain, however long, counts as one order. Returns (R,
-    seconds per kind of step)."""
+    interface only. step, continued, chains, states, source: as in coflo_total; a chain, however long, counts as one order.
+    Returns (R, seconds per kind of step)."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
+    _check_states(states, read, carrier)
     part = "read" if continued and _splits(medium) else None
-    chain = _Chains(chains, carrier, medium, False)
+    chain = _Chains(chains, carrier, medium, False, read)
     t = dict(source=0., response=0., coupling=0.)
     clock = [_sync()]
 
@@ -463,13 +543,10 @@ def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, pa
             step(name)
             clock[0] = _sync()
 
-    if coupling is not None and getattr(coupling, "has_sources", False):
-        s = coupling.source()
-    else:
-        s = _source(adapter, carrier, packets, launches, seed, medium, None)
+    s = _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, False, source, chain.rows)
     lap("source")
-    S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, **kw)
-    C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling)
+    S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, states=states, **kw)
+    C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling, states=states)
     with chain.off(s):
         q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip); lap("response")
     del s
@@ -488,7 +565,8 @@ def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, pa
         total.values.add_(incident.values.to(total.values.dtype))
         _trim()
     chain.add_read(total)
-    R = _respond(total, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read, part=part, skip=chain.skip)
+    R = _respond(total, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read, part=part, skip=chain.skip,
+                 states=states)
     lap("response")
     return R, t
 

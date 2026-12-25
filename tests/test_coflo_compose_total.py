@@ -1,5 +1,6 @@
 """The single-state compositions (coflo.transport.compose): coflo_total, R = S (E1 + C G), equals the sum of the parts
-that coflo_response returns one by one; explicit_total equals the sum of the explicit orders."""
+that coflo_response returns one by one, whatever state the generator starts from; explicit_total equals the sum of the
+explicit orders."""
 import math
 import unittest
 from types import SimpleNamespace
@@ -15,8 +16,10 @@ from coflo.transport.compose import coflo_response, coflo_total, explicit_orders
 from coflo.transport.field import FunctionalField
 from coflo.transport.link_coupling import scene_coupling
 from coflo.transport.material_readout import MaterialReadout
-from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, rotation_operators
+from coflo.transport.operator import AngularCompiler, DiffuseResponse, SpatialWeights, apply_response, rotation_operators
 from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
+from coflo.transport.split_states import SplitResponse
+from coflo.training.global_training import global_incident
 
 
 def pose(scale, shift, turn=np.eye(3)):
@@ -54,6 +57,26 @@ class SingleStateComposition(unittest.TestCase):
         self.assertLess(float((got - expected).abs().sum() / expected.abs().sum()), 1e-5)
         torch.testing.assert_close(got, expected, rtol=0, atol=1e-5 * float(expected.abs().max()))
         self.assertEqual(set(seconds), {"source", "response", "coupling", "generator"})
+        # a generator that starts from E1 = C S s in place of s: asked for its E after the first coupling
+        late = PersistentGenerator(token=32, rounds=2, K=4).to("cuda").eval()
+        late.load_state_dict(net.state_dict())
+        late.start = "E1"
+        asked = {}
+        coflo_response(adapter, car, ops, spatial, lambda name, field: asked.__setitem__(name, field.values.double().cpu()),
+                       **dict(kw, generator=late, arms={"from_s": net}))
+        torch.testing.assert_close(asked["learned_from_s"], parts["learned"], rtol=0, atol=1e-6 * float(parts["learned"].abs().max()))
+        E1 = coupling.apply(apply_response(coupling.source(), ops, spatial))
+        learned = apply_response(coupling.apply(apply_response(global_incident(late, geometry, E1), ops, spatial)), ops, spatial)
+        torch.testing.assert_close(asked["learned"], learned.values.double().cpu(), rtol=0, atol=1e-5 * float(learned.values.abs().max()))
+        self.assertGreater(float((asked["learned"] - parts["learned"]).abs().sum() / parts["learned"].abs().sum()), .1)
+        total, _ = coflo_total(adapter, car, ops, spatial, **dict(kw, generator=late))
+        expected = asked["single"] + asked["learned"] + asked["explicit"]
+        self.assertLess(float((total.values.double().cpu() - expected).abs().sum() / expected.abs().sum()), 1e-5)
+        with self.assertRaises(NotImplementedError):            # it reads the direction on every patch
+            coflo_total(adapter, car, ops, spatial, states=SplitResponse(car, ops, spatial), **dict(kw, generator=late))
+        late.start = "E2"
+        with self.assertRaises(ValueError):
+            coflo_total(adapter, car, ops, spatial, **dict(kw, generator=late))
 
     def test_the_explicit_total_equals_the_sum_of_the_explicit_orders(self):
         spec = lambda name, kind, m, size: SurfaceSpec(name, kind, tuple(float(v) for v in m.reshape(-1)), size)

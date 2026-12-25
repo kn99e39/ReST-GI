@@ -121,6 +121,65 @@ class ExposureTest(unittest.TestCase):
         self.assertGreater(int(ends(plain).sum()), 0)                         # the gap's own light, without the exposure
         self.assertEqual(int(ends(rel).sum()), 0)
 
+    def equal(self, a, b):
+        """Two exposures of the same poses: the same covered points and shares."""
+        self.assertTrue(torch.equal(a.partial, b.partial) and torch.equal(a.hidden, b.hidden) and torch.equal(a.e, b.e))
+        torch.testing.assert_close(a.exposed, b.exposed, rtol=0, atol=1e-12)
+        self.assertTrue(torch.equal(a.involved, b.involved))
+        for made in (lambda x: x.mass(7), lambda x: x.pushed(7, 5), lambda x: x.operator(7, 5), lambda x: x.cell_means(0, 7), lambda x: x.cell_means(2, 5)):
+            torch.testing.assert_close(made(a), made(b), rtol=0, atol=1e-6)
+
+    def test_an_update_samples_what_a_move_can_cover_and_equals_a_new_exposure(self):
+        car, adapter = room(0.0)
+        ex = Exposure(car, surface_cover(adapter))
+        shares = ex.mass(7), ex.operator(7, 5), ex.cell_means(2, 5)               # kept for the patches that stay as they are
+        asked, sample = [], ex._sample
+        ex._sample = lambda patches, G: (asked.append(patches), sample(patches, G))[1]
+        for lift, shift, turn in ((.0, (-.1, .1), .3), (.005, (.3, -.3), .7), (.5, (.3, -.3), .7), (.0, (-.2, .1), .3)):
+            cube = pose(HALF, (*shift, HALF + lift), about_z(turn))
+            car.set_pose("cube", torch.as_tensor(cube, dtype=DT, device=car.device))
+            adapter.scene = mi.load_dict({"type": "scene",
+                                          "floor": {"type": "rectangle", "to_world": mi.ScalarTransform4f(pose(1., (0., 0., 0.)).tolist())},
+                                          "cube": {"type": "cube", "to_world": mi.ScalarTransform4f(cube.tolist())}})
+            asked.clear()
+            self.assertTrue(ex.update())
+            some = torch.unique(torch.cat(asked))
+            self.assertFalse(bool((car.patch_surface[some] == car.index["ceiling"]).any()))     # out of the cube's reach
+            self.assertLess(int((car.patch_surface[some] == car.index["floor"]).sum()), 16)
+            self.equal(ex, Exposure(car, surface_cover(adapter)))
+        self.assertFalse(ex.update())
+
+    def test_samples_in_a_kernel_equal_those_on_tensors(self):
+        for lift in (0.0, 0.005):
+            car, adapter = room(lift)
+            cover = surface_cover(adapter)
+            kernel, tensors = Exposure(car, cover), Exposure(car, lambda *a: cover(*a))
+            self.assertIsNotNone(kernel._charts)
+            self.assertIsNone(tensors._charts)
+            self.equal(kernel, tensors)
+
+    def test_a_shape_that_is_no_surface_of_the_carrier_covers_where_it_is_reported(self):
+        car, adapter = room(0.0)
+        plate = lambda x: pose(.25, (x, -.6, .004), FLIP)
+        cube = pose(HALF, (-.2, .1, HALF), TURN)
+
+        def at(x):
+            adapter.scene = mi.load_dict({"type": "scene",
+                                          "floor": {"type": "rectangle", "to_world": mi.ScalarTransform4f(pose(1., (0., 0., 0.)).tolist())},
+                                          "cube": {"type": "cube", "to_world": mi.ScalarTransform4f(cube.tolist())},
+                                          "plate": {"type": "rectangle", "to_world": mi.ScalarTransform4f(plate(x).tolist())}})
+        at(-.6)
+        ex = Exposure(car, surface_cover(adapter))
+        floor = car.patch_surface == car.index["floor"]
+        covered = lambda e: float(((1 - e.exposed[floor]) * car.patch_area[floor]).sum())
+        self.assertAlmostEqual(covered(ex), (2 * HALF) ** 2 + .25, delta=.01)
+        at(.6)
+        self.assertFalse(ex.update())                                             # no surface of the carrier has moved
+        ex.disturb("rect", plate(-.6))
+        ex.disturb("rect", plate(.6))
+        self.assertTrue(ex.update())
+        self.equal(ex, Exposure(car, surface_cover(adapter)))
+
     def test_the_exposure_follows_a_rigid_edit(self):
         car, adapter = room(0.0)
         ex = Exposure(car, surface_cover(adapter))

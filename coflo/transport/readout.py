@@ -303,56 +303,178 @@ def _assemble_mesh(v, carrier, sizes, row_of, reconstruct=False, budget=1 << 28)
         start = stop
 
 
-def _join_pole(row, nz, nphi, sizes, north):
-    """Moments on the row of spatial nodes that collapses to a pole of a sphere face, [nu, NB, ns0, NA, 3] (after the
-    joins along u and of the direction bins) -> the joined moments (see the module text)."""
+_TURNS = {}                       # what _pole_turns gives, by its arguments
+
+
+def _pole_turns(K, M, north, device):
+    """For poles (north: a tuple of bools): sigma [poles, K, 1, 1, frequencies, 1], what the shift of the K nodes along u does to
+    the frequencies of M nodes along phi, and the weights of the nodes' mean, conj(sigma) / sum |sigma|^2."""
+    key = (K, M, north, str(device))
+    if key not in _TURNS:
+        DT = torch.float64
+        sign = torch.tensor([-1. if n else 1. for n in north], dtype=DT, device=device)[:, None]
+        t = torch.arange(K, dtype=DT, device=device) * (M / K) * sign       # node k at u = k / K reads F at its local phi index m as F(m + t_k)
+        j, f = torch.floor(t)[..., None], (t - torch.floor(t))[..., None]
+        omega = 2 * math.pi * torch.arange(M // 2 + 1, dtype=DT, device=device) / M
+        one = torch.ones_like(omega)
+        sigma = torch.polar(one.expand(len(north), K, -1), omega * j) * ((1 - f) + f * torch.polar(one, omega))
+        sigma = sigma.view(len(north), K, 1, 1, -1, 1)
+        _TURNS[key] = sigma, sigma.conj() / (sigma.abs() ** 2).sum(1, keepdim=True)
+    return _TURNS[key]
+
+
+def _join_poles(rows, nz, nphi, sizes, north):
+    """Moments on rows of spatial nodes that collapse to a pole of a sphere face, [poles, nu, NB, ns0, NA, 3] (after the joins
+    along u and of the direction bins) -> the joined moments (see the module text). north: a bool for every pole."""
     ns0, _, na0, na1 = sizes
-    nu = row.shape[0]
+    P, nu = rows.shape[:2]
     K, M = nu * (ns0 - 1), nphi * (na1 - 1)                 # distinct nodes along u and along phi
-    x = row.reshape(nu, nz, nphi, ns0, na0, na1, 3).to(torch.float64)
+    x = rows.reshape(P, nu, nz, nphi, ns0, na0, na1, 3).to(torch.float64)
     # full-hat moments of the distinct nodes: a shared node holds half of its hat's moment on each side
-    d = x[:, :, :, :ns0 - 1, :, :na1 - 1].clone()
-    d[:, :, :, 0] *= 2
-    d[:, :, :, :, :, 0] *= 2
-    d = d.permute(0, 3, 1, 4, 2, 5, 6).reshape(K, nz, na0, M, 3)
-    # node k at u = k / K reads F at its local phi index m as F(m + t_k)
-    t = torch.arange(K, dtype=torch.float64, device=row.device) * (M / K) * (-1.0 if north else 1.0)
-    j, f = torch.floor(t), t - torch.floor(t)
-    omega = 2 * math.pi * torch.arange(M // 2 + 1, dtype=torch.float64, device=row.device) / M
-    sigma = torch.polar(torch.ones_like(omega)[None], omega[None] * j[:, None]) \
-        * ((1 - f)[:, None] + f[:, None] * torch.polar(torch.ones_like(omega), omega)[None])       # [K, frequencies]
-    sigma = sigma.view(K, 1, 1, -1, 1)
-    D = torch.fft.rfft(d, dim=3)
-    F = (sigma.conj() * D).sum(0, keepdim=True) / (sigma.abs() ** 2).sum(0, keepdim=True)
-    d = torch.fft.irfft(sigma * F, n=M, dim=3)
-    d = d.reshape(nu, ns0 - 1, nz, na0, nphi, na1 - 1, 3).permute(0, 2, 4, 1, 3, 5, 6).clone()
-    d[:, :, :, 0] *= .5
-    d[:, :, :, :, :, 0] *= .5
-    x[:, :, :, :ns0 - 1, :, :na1 - 1] = d
-    x[:, :, :, :ns0 - 1, :, na1 - 1] = x[:, :, :, :ns0 - 1, :, 0].roll(-1, dims=2)
-    x[:, :, :, ns0 - 1] = x[:, :, :, 0].roll(-1, dims=0)
-    return x.reshape(row.shape).to(row.dtype)
+    shares = x.new_ones((ns0 - 1, 1, na1 - 1, 1))
+    shares[0] *= 2
+    shares[:, :, 0] *= 2
+    d = (x[:, :, :, :, :ns0 - 1, :, :na1 - 1] * shares).permute(0, 1, 4, 2, 5, 3, 6, 7).reshape(P, K, nz, na0, M, 3)
+    sigma, mean = _pole_turns(K, M, tuple(north), rows.device)
+    F = (mean * torch.fft.rfft(d, dim=4)).sum(1, keepdim=True)
+    d = torch.fft.irfft(sigma * F, n=M, dim=4)
+    x[:, :, :, :, :ns0 - 1, :, :na1 - 1] = d.view(P, nu, ns0 - 1, nz, na0, nphi, na1 - 1, 3).permute(0, 1, 3, 5, 2, 4, 6, 7) / shares
+    x[:, :, :, :, :ns0 - 1, :, na1 - 1] = x[:, :, :, :, :ns0 - 1, :, 0].roll(-1, dims=3)
+    x[:, :, :, :, ns0 - 1] = x[:, :, :, :, 0].roll(-1, dims=1)
+    return x.view(rows.shape).to(rows.dtype)
 
 
-def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct=False, poles=False):
+def _mean_pole(row):
+    """``_join_poles`` for a state without direction, [nu, 1, ns0, 1, 3]: one function of the direction that is constant,
+    so the nearest set is the mean over the distinct nodes along u."""
+    full = row[:, :, :-1].to(torch.float64).clone()                          # node ns0 - 1 is node 0 of the next patch
+    full[:, :, 0] *= 2                                                       # half of its hat's moment on each side
+    row[:] = full.mean((0, 2), keepdim=True).to(row.dtype)
+    row[:, :, 0] *= .5
+    row[:, :, -1] *= .5
+
+
+_SHARES = {}                      # what _direction_shares gives, by its arguments
+
+
+def _direction_shares(nz, nphi, na1, dtype, device):
+    """The shares by which join_directions deals out what it has joined: between the rings (the lower one's, the upper one's:
+    by their projected solid angles) and along phi at the normal (by the nodes' measures)."""
+    key = (nz, nphi, na1, dtype, str(device))
+    if key not in _SHARES:
+        ring = 2 * torch.arange(nz, dtype=dtype, device=device) + 1
+        lower = (ring[:-1] / (ring[:-1] + ring[1:])).view(1, -1, 1, 1, 1, 1)
+        share = torch.ones(na1, dtype=dtype, device=device)
+        share[0] = share[-1] = .5
+        _SHARES[key] = lower, 1 - lower, (share / (nphi * (na1 - 1))).view(1, 1, 1, na1, 1)
+    return _SHARES[key]
+
+
+def join_directions(blk):
+    """In place on moments [patches, rings, sectors, spatial nodes, na0, na1, 3]: the nodes on shared edges of the
+    direction bins of an address, and the surface normal, as one degree of freedom (see the module text)."""
+    nz, nphi, na0, na1 = blk.shape[1], blk.shape[2], blk.shape[4], blk.shape[5]
+    left, right = blk[..., na1 - 1, :], blk[..., 0, :]                    # sectors wrap in phi
+    s = (left + right.roll(-1, dims=2)) * 0.5
+    left.copy_(s)
+    right.copy_(s.roll(1, dims=2))
+    del s
+    w, rest, share = _direction_shares(nz, nphi, na1, blk.dtype, blk.device)
+    if nz > 1:
+        top, bottom = blk[:, :, :, :, na0 - 1], blk[:, :, :, :, 0]
+        s = top[:, :-1] + bottom[:, 1:]
+        top[:, :-1] = s * w
+        bottom[:, 1:] = s * rest
+        del s
+    normal = blk[:, nz - 1, :, :, na0 - 1]                                # [patches, sectors, spatial, na1, 3]
+    normal.copy_(normal.sum((1, 3), keepdim=True) * share)
+
+
+def joined_patches(carrier, patches):
+    """[n] (sorted) these patches and all whose nodes the assembled readout joins with theirs: on a grid face the eight
+    around each (u wraps on a sphere face) and beside a pole of a sphere face its whole row of patches; a mesh face as a
+    whole. With the rows of all of them, the nodes of the given patches are joined as on whole faces."""
+    held = torch.zeros(carrier.NP, dtype=torch.bool, device=carrier.device)
+    held[patches] = True
+    out = torch.zeros_like(held)
+    for f in torch.unique(carrier.patch_face[patches]).tolist():
+        _i, kind, _o, _eu, _ev, nu, nv = carrier._faces[f]
+        rows = slice(carrier.face_base[f], carrier.face_base[f + 1])
+        if kind == "mesh":
+            out[rows] = True
+            continue
+        on = held[rows].view(nv, nu).clone()
+        if kind == "sphere":
+            for pole in (0, nv - 1):
+                on[pole] |= on[pole].any()
+        wide = on.clone()
+        if kind == "sphere":
+            wide |= on.roll(1, 1) | on.roll(-1, 1)
+        else:
+            wide[:, 1:] |= on[:, :-1]
+            wide[:, :-1] |= on[:, 1:]
+        on = wide.clone()
+        wide[1:] |= on[:-1]
+        wide[:-1] |= on[1:]
+        out[rows] = wide.reshape(-1)
+    return torch.nonzero(out)[:, 0]
+
+
+def _present(carrier, patches):
+    """The faces of a state that has rows for these patches alone: ({face: its first row} of the whole faces, whose rows
+    lie together in the face's order; {face: [nv, nu] the row of every patch, -1 without one} of the other grid faces)."""
+    index = {p: k for k, p in enumerate(patches.tolist())}
+    whole, some = {}, {}
+    for f in sorted({int(f) for f in carrier.patch_face[patches].tolist()}):
+        b0, b1 = carrier.face_base[f], carrier.face_base[f + 1]
+        rows = [index.get(p, -1) for p in range(b0, b1)]
+        if rows[0] >= 0 and all(r == rows[0] + k for k, r in enumerate(rows)):
+            whole[f] = rows[0]
+        elif carrier._faces[f][1] != "mesh":
+            nu, nv = carrier._faces[f][5:7]
+            some[f] = torch.tensor(rows, dtype=torch.long, device=patches.device).view(nv, nu)
+    return whole, some
+
+
+def _join_some(v, grid, wraps):
+    """The joins between the patches of a grid face that have rows in v [rows, NB, ns0, ns1, NA, 3]; grid: _present()."""
+    nv, nu = grid.shape
+    if nu > 1:
+        ia = torch.arange(nu if wraps else nu - 1, device=grid.device)
+        a, b = grid[:, ia], grid[:, (ia + 1) % nu]
+        both = (a >= 0) & (b >= 0)
+        a, b = a[both], b[both]
+        s = (v[a, :, -1] + v[b, :, 0]) * 0.5
+        v[a, :, -1] = s
+        v[b, :, 0] = s
+    if nv > 1:
+        a, b = grid[:-1], grid[1:]
+        both = (a >= 0) & (b >= 0)
+        a, b = a[both], b[both]
+        s = (v[a, :, :, -1] + v[b, :, :, 0]) * 0.5
+        v[a, :, :, -1] = s
+        v[b, :, :, 0] = s
+
+
+def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct=False, poles=False, directions=True, present=None):
     """In place on the moments of an outgoing state: values [n_patches * NB * per, 3] for all carrier patches, or for
-    the given patches (sorted, whole faces; faces only partly present are left as they are). Returns values.
+    the given patches (sorted). Returns values. On a face of which only some patches have rows, the ones that have are
+    joined with each other (joined_patches: which rows a patch needs to end as on the whole face); a mesh face that is
+    only partly there is left as it is.
     ``reconstruct`` adds the edge reconstruction of mesh faces, ``poles`` the join at the poles of sphere faces (see
-    the module text)."""
-    ns0, ns1, na0, na1 = sizes
-    NB, NA = carrier.NB, na0 * na1
+    the module text). directions=False: the joins between patches alone (the joins between the direction bins act on
+    each patch by itself and commute with them, so they can be part of a response, coflo.transport.split_states).
+    sizes (ns0, ns1): a state without direction, values [n_patches * ns0 * ns1, 3]. present: _present(carrier, patches), for a
+    caller that keeps it."""
+    plain = len(sizes) == 2
+    ns0, ns1, na0, na1 = (*sizes, 1, 1) if plain else sizes
+    NB, NA = 1 if plain else carrier.NB, na0 * na1
     n_rows = carrier.NP if patches is None else len(patches)
     v = values.view(n_rows, NB, ns0, ns1, NA, 3)
     if patches is None:
-        first = {f: carrier.face_base[f] for f in range(len(carrier._faces))}
+        first, some = {f: carrier.face_base[f] for f in range(len(carrier._faces))}, {}
     else:
-        index = {int(p): k for k, p in enumerate(patches.tolist())}
-        first = {}
-        for f in range(len(carrier._faces)):
-            b0, b1 = carrier.face_base[f], carrier.face_base[f + 1]
-            k0 = index.get(b0)
-            if k0 is not None and all(index.get(p) == k0 + p - b0 for p in range(b0, b1)):
-                first[f] = k0
+        first, some = _present(carrier, patches) if present is None else present
     if any(carrier._faces[f][1] == "mesh" for f in first):
         lookup = torch.full((carrier.NP,), -1, dtype=torch.long, device=values.device)
         for f, k0 in first.items():
@@ -367,11 +489,14 @@ def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct
         face = v[k0:k0 + nu * nv].view(nv, nu, NB, ns0, ns1, NA, 3)   # equal patch areas within a face
         if nu > 1:
             left, right = face[:, :, :, ns0 - 1], face[:, :, :, 0]
-            ia = torch.arange(nu if kind == "sphere" else nu - 1, device=values.device)
-            ib = (ia + 1) % nu
-            s = (left[:, ia] + right[:, ib]) * 0.5
-            left[:, ia] = s
-            right[:, ib] = s
+            if kind == "sphere":
+                s = (left + right.roll(-1, 1)) * 0.5
+                left.copy_(s)
+                right.copy_(s.roll(1, 1))
+            else:
+                s = (left[:, :-1] + right[:, 1:]) * 0.5
+                left[:, :-1] = s
+                right[:, 1:] = s
             del s
         if nv > 1:
             top, bottom = face[:, :, :, :, ns1 - 1], face[:, :, :, :, 0]
@@ -379,35 +504,111 @@ def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct
             top[:-1] = s
             bottom[1:] = s
             del s
-    a = values.view(n_rows, carrier.nz, carrier.nphi, ns0 * ns1, na0, na1, 3)
-    om = torch.tensor([2 * r + 1 for r in range(carrier.nz)], dtype=values.dtype, device=values.device)
-    w = (om[:-1] / (om[:-1] + om[1:])).view(1, -1, 1, 1, 1, 1)       # ring projected solid angles
-    share = torch.ones(na1, dtype=values.dtype, device=values.device)    # node measures along phi on the normal's edge
-    share[0] = share[-1] = .5
-    share = (share / (carrier.nphi * (na1 - 1))).view(1, 1, 1, na1, 1)
-    for p0 in range(0, n_rows, chunk):
-        blk = a[p0:p0 + chunk]
-        left, right = blk[..., na1 - 1, :], blk[..., 0, :]                # sectors wrap in phi
-        s = (left + right.roll(-1, dims=2)) * 0.5
-        left.copy_(s)
-        right.copy_(s.roll(1, dims=2))
-        del s
-        if carrier.nz > 1:
-            top, bottom = blk[:, :, :, :, na0 - 1], blk[:, :, :, :, 0]
-            s = top[:, :-1] + bottom[:, 1:]
-            top[:, :-1] = s * w
-            bottom[:, 1:] = s * (1 - w)
-            del s
-        normal = blk[:, carrier.nz - 1, :, :, na0 - 1]                    # [patches, sectors, spatial, na1, 3]
-        normal.copy_(normal.sum((1, 3), keepdim=True) * share)
-    for f, k0 in first.items() if poles else ():                         # after the joins above
+    for f, grid in some.items():
+        _join_some(v, grid, carrier._faces[f][1] == "sphere")
+    if directions and not plain:
+        a = values.view(n_rows, carrier.nz, carrier.nphi, ns0 * ns1, na0, na1, 3)
+        for p0 in range(0, n_rows, chunk):
+            join_directions(a[p0:p0 + chunk])
+    rings = []                                                           # per face: rows of the patches around a pole, its node row
+    for f, k0 in first.items() if poles else ():
         _i, kind, _o, _eu, _ev, nu, nv = carrier._faces[f]
         if kind == "sphere":
-            face = v[k0:k0 + nu * nv].view(nv, nu, NB, ns0, ns1, NA, 3)
-            face[0, :, :, :, 0] = _join_pole(face[0, :, :, :, 0], carrier.nz, carrier.nphi, sizes, north=False)
-            face[nv - 1, :, :, :, ns1 - 1] = _join_pole(face[nv - 1, :, :, :, ns1 - 1], carrier.nz, carrier.nphi, sizes,
-                                                        north=True)
+            rings.append([(slice(k0, k0 + nu), 0), (slice(k0 + (nv - 1) * nu, k0 + nv * nu), ns1 - 1)])
+    for f, grid in some.items() if poles else ():
+        if carrier._faces[f][1] == "sphere":
+            rings.append([(grid[r], n) for r, n in ((0, 0), (len(grid) - 1, ns1 - 1)) if bool((grid[r] >= 0).all())])
+    for ring in rings:                                                   # after the joins above
+        if plain:
+            for rows, n in ring:
+                part = v[rows, :, :, n]
+                _mean_pole(part)
+                v[rows, :, :, n] = part
+        elif ring:
+            joined = _join_poles(torch.stack([v[rows, :, :, n] for rows, n in ring]), carrier.nz, carrier.nphi, sizes, [n > 0 for _, n in ring])
+            for part, (rows, n) in zip(joined, ring):
+                v[rows, :, :, n] = part
     return values
+
+
+class FlatJoins:
+    """What assemble_values does to a state without direction, for all of its faces in one step: the nodes that are joined, found
+    once for the rows of a state (they hold no pose)."""
+
+    def __init__(self, carrier, blocks, ns0, ns1):
+        """blocks: [(first row, patches)] of the state; a block is joined with itself only."""
+        dev = carrier.device
+        per = ns0 * ns1
+        first, second = ([], []), ([], [])                                   # along u and along v
+        rings, edges, groups, count = [], ([], []), [], 0
+        i, j = torch.arange(ns0, device=dev), torch.arange(ns1, device=dev)
+
+        def pair(axis, a, b, end, start):
+            both = (a >= 0) & (b >= 0)
+            first[axis].append((a[both][:, None] * per + end).reshape(-1))
+            second[axis].append((b[both][:, None] * per + start).reshape(-1))
+        for row, patches in blocks:
+            whole, some = _present(carrier, patches)
+            mesh = {f: k0 for f, k0 in whole.items() if carrier._faces[f][1] == "mesh"}
+            if mesh:                                                         # as _assemble_mesh
+                if ns0 != ns1:
+                    raise ValueError("Mesh faces need a spatial lattice with equal node counts on both axes")
+                table = node_correspondence(carrier, ns0)
+                lookup = torch.full((carrier.NP,), -1, dtype=torch.long, device=dev)
+                for f, k0 in mesh.items():
+                    b0, b1 = carrier.face_base[f], carrier.face_base[f + 1]
+                    lookup[b0:b1] = torch.arange(row + k0, row + k0 + b1 - b0, device=dev)
+                for axis, (patch, node, inner, gain, loss) in enumerate(table["open"]):
+                    k = torch.nonzero(lookup[patch] >= 0)[:, 0]
+                    at = lookup[patch[k]] * per
+                    edges[axis].append((at + node[k], at + inner[k], gain[k][:, None], loss[k][:, None]))
+                group, measure, at = table["group"], table["measure"], lookup[table["patch"]]
+                if len(group):
+                    size = int(group.max()) + 1
+                    apart = torch.zeros(size, dtype=torch.bool, device=dev).index_fill_(0, group[at < 0], True)
+                    k = torch.nonzero(~apart[group])[:, 0]                   # groups with every member present
+                    total = torch.zeros(size, dtype=measure.dtype, device=dev).index_add_(0, group[k], measure[k])[group[k]]
+                    share = torch.where(total > 0, measure[k] / total.clamp_min(1e-300), torch.zeros_like(total))
+                    groups.append((at[k] * per + table["node"][k], group[k] + count, share[:, None]))
+                    count += size
+            for f, grid in [*whole.items(), *some.items()]:
+                _i, kind, _o, _eu, _ev, nu, nv = carrier._faces[f]
+                if kind == "mesh":
+                    continue
+                if not torch.is_tensor(grid):
+                    grid = torch.arange(grid, grid + nu * nv, device=dev).view(nv, nu)
+                grid = torch.where(grid >= 0, grid + row, grid)
+                if nu > 1:
+                    pair(0, *((grid, grid.roll(-1, 1)) if kind == "sphere" else (grid[:, :-1], grid[:, 1:])), (ns0 - 1) * ns1 + j, j)
+                if nv > 1:
+                    pair(1, grid[:-1], grid[1:], i * ns1 + ns1 - 1, i * ns1)
+                if kind == "sphere":
+                    rings += [grid[r][:, None] * per + i * ns1 + n for r, n in ((0, 0), (nv - 1, ns1 - 1)) if bool((grid[r] >= 0).all())]
+        together = lambda parts: tuple(torch.cat(p) for p in zip(*parts))
+        self.pairs = [(torch.cat(a), torch.cat(b)) for a, b in zip(first, second) if a]
+        self.rings = rings
+        self.edges = [together(e) for e in edges if e]                       # of mesh faces: (node, the next one inwards, gain, loss)
+        self.groups, self.count = together(groups) if groups else None, count          # (node, its group, its share of the group)
+
+    def apply(self, values, poles=False, reconstruct=False):
+        """In place on values [rows * ns0 * ns1, 3]. poles, reconstruct: as for assemble_values."""
+        double = torch.float64
+        for at, inner, gain, loss in self.edges if reconstruct else ():
+            old = values[at].to(double)
+            new = old * gain - values[inner].to(double) * loss
+            values[at] = torch.where(new * old < 0, torch.zeros_like(new), new).to(values.dtype)
+        if self.groups is not None:
+            at, group, share = self.groups
+            total = torch.zeros((self.count, 3), dtype=double, device=values.device).index_add_(0, group, values[at].to(double))
+            values[at] = (total[group] * share).to(values.dtype)
+        for a, b in self.pairs:
+            s = (values[a] + values[b]) * 0.5
+            values[a] = s
+            values[b] = s
+        for at in self.rings if poles else ():
+            ring = values[at][:, None, :, None]                              # [nu, 1, ns0, 1, 3]
+            _mean_pole(ring)
+            values[at] = ring[:, 0, :, 0]
 
 
 def assembled(field):
