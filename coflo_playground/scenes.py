@@ -187,10 +187,11 @@ class Scene:
     def default_config(self):
         return copy.deepcopy(self._default)
 
-    def transport_camera(self, view, spp, seed, batch):
-        """The camera pass of one frame; view: the viewport camera (camera.PinholeRays)."""
+    def transport_camera(self, view, spp, seed, batch, **options):
+        """The camera pass of one frame; view: the viewport camera (camera.PinholeRays). options: further arguments
+        of TransportCamera (medium_through)."""
         from coflo.rendering.transport_camera import TransportCamera
-        return TransportCamera(self.fx, self.car, spp, seed, batch=batch)
+        return TransportCamera(self.fx, self.car, spp, seed, batch=batch, **options)
 
     def set_resolution(self, resolution):
         self.resolution = int(resolution)
@@ -577,7 +578,7 @@ class GlassScene(Scene):
                                                light=[float(v) for v in config["light0"]["pos"]], tag="playground")
         self.scene_builds += 1
 
-    def transport_camera(self, view, spp, seed, batch):
+    def transport_camera(self, view, spp, seed, batch, **options):
         from .glass_camera import GlassCamera
         light = self.fx.ctx.cfg["lights"][0]
         return GlassCamera(self.fx, self.car, spp, seed, batch, view,

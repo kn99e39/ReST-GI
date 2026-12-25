@@ -129,14 +129,35 @@ def _source(adapter, carrier, packets, launches, seed, medium=None, layout=None)
                         BoundaryRays(specs) if specs else None)
 
 
-def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed, layout=None, read=None):
+def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed, layout=None, read=None,
+             seen=True, part=None):
     """Intrinsic responses of every domain: surface groups through their operators, domain boundaries through their
     domain operators. read: the response as a read state (see the module text); the domain operators' outgoing states
-    are the same in both forms."""
+    are the same in both forms.
+    seen=False: the result is only coupled on, never read at a point. part="read": without the terms a reader that
+    continues delta events follows itself (_continued adds them). Both are passed to the domain operators that take
+    them (response_options); the others apply their whole response."""
     out = apply_response(incident, operators, spatial, layout=layout) if read is None else read.respond(incident, operators)
     target = out if read is None else out.base
     for k, dom in enumerate(_domains(medium)):
-        dom(incident, target, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k)
+        options = getattr(dom, "response_options", None)
+        dom(incident, target, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k,
+            **({} if options is None else options(seen=seen, part=part)))
+    return out
+
+
+def _splits(medium):
+    """True if a domain operator has terms that a reader continues itself (delta events of the domain)."""
+    return any(getattr(d, "continued", ()) and hasattr(d, "response_options") for d in _domains(medium))
+
+
+def _continued(incident, out, medium, adapter, launches, packets, seed):
+    """Adds to ``out`` = _respond(incident, ..., seed, part="read") the terms that were left to the reader, from the
+    same draws: the sum is the whole response _respond(incident, ..., seed)."""
+    for k, dom in enumerate(_domains(medium)):
+        if getattr(dom, "continued", ()) and hasattr(dom, "response_options"):
+            dom(incident, out, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k,
+                **dom.response_options(part="continued"))
     return out
 
 
@@ -271,7 +292,7 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
 
 
 def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed, generator, geometry, medium=None,
-                coupling=None, emit_q=None, read=None, step=None):
+                coupling=None, emit_q=None, read=None, step=None, continued=False):
     """The remaining outgoing state R = single + global as one state, for a reader of the sum (the camera's H): the
     production path of the module text, which couples G once,
 
@@ -283,10 +304,14 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     emit_q(q): called with q where a reader needs it (the camera reads q on domain boundaries).
     read: a MaterialReadout; R is then the read state (its last response is the read response, at no further cost).
     step(name): called after every finished step with its kind (a caller's progress report; it may raise to stop).
+    continued=True: for a reader that continues the delta events of the domains itself (the first-hit camera with
+    medium_through: the crossing of a medium without scattering). The q given to emit_q and R then hold, on the
+    domain boundaries, only the terms that reader takes from the state; the states that are coupled hold all terms.
     Returns (R, seconds per kind of step)."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
     from ..training.global_training import global_incident
+    part = "read" if continued and _splits(medium) else None
     t = dict(source=0., response=0., coupling=0., generator=0.)
     clock = [_sync()]
 
@@ -303,14 +328,13 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     else:
         s = _source(adapter, carrier, packets, launches, seed, medium, None)
     lap("source")
-    S = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None)
+    S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, **kw)
     C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling)
-    q = S(s, 1); lap("response")
-    if emit_q is not None:
-        emit_q(q)
+    q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7); lap("response")
     E1 = C(q, 101); lap("coupling")
     del q
-    last = lambda x: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read)
+    last = lambda x: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read,
+                              part=part)
     if generator is None:
         del s
         R = last(E1); lap("response")
@@ -319,7 +343,7 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     del s
     _trim(); lap("generator")
     G.values.add_(E1.values.to(G.values.dtype))                 # E1 + E
-    G = S(G, 3); lap("response")
+    G = S(G, 3, seen=False); lap("response")
     incident = C(G, 303); lap("coupling")
     del G
     incident.values.add_(E1.values.to(incident.values.dtype))   # E1 + C G
@@ -329,17 +353,27 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     return R, t
 
 
+def _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed):
+    """q = S s. With part="read" the reader's q (emit_q) is taken before the terms it continues itself are added."""
+    if emit_q is None:
+        return S(s, 1, seen=False)
+    q = S(s, 1, part=part)
+    emit_q(q)
+    return q if part is None else _continued(s, q, medium, adapter, launches, packets, seed)
+
+
 def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, packets, seed, medium=None, coupling=None,
-                   emit_q=None, read=None, step=None):
+                   emit_q=None, read=None, step=None, continued=False):
     """Diagnostic arm (not production) as one state for a reader of the sum: the orders b_2 + ... + b_orders of
     explicit_orders, b_2 = S E1 and b_(k+1) = S C b_k, summed on the incident side,
 
         R = S (E1 + C b_2 + ... + C b_(orders - 1))
 
     so the last response is applied once (read: as the read state). Dense states on the device; domains on the state
-    interface only. step: as in coflo_total. Returns (R, seconds per kind of step)."""
+    interface only. step, continued: as in coflo_total. Returns (R, seconds per kind of step)."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
+    part = "read" if continued and _splits(medium) else None
     t = dict(source=0., response=0., coupling=0.)
     clock = [_sync()]
 
@@ -356,24 +390,23 @@ def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, pa
     else:
         s = _source(adapter, carrier, packets, launches, seed, medium, None)
     lap("source")
-    S = lambda x, k: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None)
+    S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, **kw)
     C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling)
-    q = S(s, 1); lap("response")
+    q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7); lap("response")
     del s
-    if emit_q is not None:
-        emit_q(q)
     total = C(q, 101); lap("coupling")
     del q
     incident = total
     for k in range(2, orders):
-        b = S(incident, 1000 * k + 1); lap("response")           # b_k
+        b = S(incident, 1000 * k + 1, seen=False); lap("response")           # b_k
         if incident is not total:
             del incident
         incident = C(b, 1000 * k); lap("coupling")               # C b_k
         del b
         total.values.add_(incident.values.to(total.values.dtype))
         _trim()
-    R = _respond(total, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read); lap("response")
+    R = _respond(total, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read, part=part)
+    lap("response")
     return R, t
 
 

@@ -1,0 +1,239 @@
+{
+ "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md (section 18)",
+ "status": "development measurements of 2026-12-25, no frozen protocol; figures only (no HTML / PDF yet)",
+ "where": "local RTX 5080, canonical coflo/ and coflo_playground/ of the working tree on top of 41740cdb4e42d312d9292172ca781b658adb6d31 (the changes of section 18 uncommitted when the figures were made), Playground backend only (no browser); 256 x 256, 64 camera samples, default cameras, start poses",
+ "reference": "the fixtures' own path tracer (experiments/ecro86 pt86 through fx.ctx.render), 4,096 samples a pixel, total = e1 + e2 + h; ref_run.py",
+ "checkpoints": [
+  "results/coflo139/phase_c/sss_operators.pt",
+  "results/coflo139/phase_c/sss_generator.pt",
+  "results/coflo139/phase_c/near_operators.pt",
+  "results/coflo139/phase_c/near_generator.pt",
+  "results/coflo139a/atom_v2/atom_kernel.pt"
+ ],
+ "source_folder (gitignored)": "results/coflo145/first_hit_dev/medium_noise_and_link_coupling",
+ "numbers": {
+  "one_medium_application_2^20_atoms_seed_to_seed_noise_percent (med_noise3.log, earlier run for the WL139D form)": {
+   "WL139D form": {
+    "address total": 7.22,
+    "spatial node of an address": 12.36,
+    "angular node": 7.66,
+    "node": 13.02
+   },
+   "expected exit, 1 exit per atom": {
+    "address total": 0.57,
+    "spatial node of an address": 9.3,
+    "angular node": 1.32,
+    "node": 9.83,
+    "seconds": 0.53
+   },
+   "expected exit, 4 exits": {
+    "address total": 0.29,
+    "spatial node of an address": 4.71,
+    "angular node": 0.66,
+    "node": 4.98,
+    "seconds": 0.72
+   },
+   "expected exit, 16 exits": {
+    "address total": 0.17,
+    "spatial node of an address": 2.36,
+    "angular node": 0.35,
+    "node": 2.49,
+    "seconds": 1.86
+   }
+  },
+  "float32_accumulators_address_total_difference_from_fewer_exits_percent": {
+   "128 exits per 2^20 atoms": 0.95,
+   "512": 7.88,
+   "after float64 accumulators (128)": 0.21
+  },
+  "float16_heads (half_check.py)": {
+   "seconds per application, 1 / 4 / 16 exits, float32": [
+    0.5,
+    0.76,
+    1.88
+   ],
+   "float16": [
+    0.43,
+    0.56,
+    1.18
+   ],
+   "patch totals difference percent": 0.0988
+  },
+  "sss_sphere_state_part_noise_percent_draft_traced_coupling_ballistic_in_state (med_probe1.log)": {
+   "WL139D form": 9.01,
+   "1 exit": 6.0,
+   "4 exits": 3.93,
+   "16 exits": 3.03,
+   "16 exits without ballistic": 2.41,
+   "1 exit without ballistic": 5.27
+  },
+  "sss_noise_of_one_build_percent_of_region_mean_total_image_link_coupling_camera_side_crossing (med_probe3.log, 3 seeds)": {
+   "sphere": {
+    "1 exit": 5.27,
+    "4 exits": 2.72,
+    "4 exits float16": 2.71,
+    "16 exits": 1.5
+   },
+   "wall": 0.03
+  },
+  "against_path_traced_reference_percent (ref_cmp_sss_fin.txt, ref_cmp_near3.txt; seed 100)": {
+   "sss draft 41740cdb (build 3.4 s)": {
+    "frame rms": 5.13,
+    "frame mean": -1.84,
+    "sphere rms": 8.12,
+    "sphere mean": -2.14,
+    "wall rms": 1.5,
+    "wall mean": -1.22
+   },
+   "sss phase_d 41740cdb (build 188 s)": {
+    "frame rms": 2.57,
+    "frame mean": -1.97,
+    "sphere rms": 5.63,
+    "sphere mean": -4.58,
+    "wall rms": 1.32,
+    "wall mean": -1.19
+   },
+   "sss draft this section (build 6.2 s)": {
+    "frame rms": 2.69,
+    "frame mean": -2.03,
+    "sphere rms": 5.79,
+    "sphere mean": -4.1,
+    "wall rms": 1.47,
+    "wall mean": -1.34
+   },
+   "near traced coupling": {
+    "frame mean": -1.42,
+    "settled pixels rms": 8.14,
+    "settled pixels mean": 0.99
+   },
+   "near links, rectangles do not block": {
+    "frame mean": 15.47,
+    "settled pixels rms": 35.37,
+    "settled pixels mean": 18.43
+   },
+   "near links, every rectangle blocks": {
+    "frame mean": -1.61,
+    "settled pixels rms": 7.46,
+    "settled pixels mean": 0.81
+   }
+  },
+  "playground_draft_builds_256x256_three_seeds (fin_runs.log)": {
+   "near (links, 1,306 patches)": {
+    "build seconds": [
+     5.22,
+     3.62,
+     3.54
+    ],
+    "link relation seconds (first build)": 1.82,
+    "noise of one build percent": 0.27
+   },
+   "sss (links, 1,274 patches)": {
+    "build seconds": [
+     8.77,
+     6.12,
+     6.22
+    ],
+    "link relation seconds (first build)": 2.63,
+    "noise of one build percent": 0.23
+   },
+   "area (links, 608 patches)": {
+    "build seconds": [
+     1.83,
+     0.83,
+     0.84
+    ],
+    "link relation seconds (first build)": 0.84,
+    "noise of one build percent": 0.1
+   },
+   "cushion (traced, mesh carrier, 285 patches)": {
+    "build seconds": [
+     2.14,
+     1.92,
+     1.93
+    ],
+    "noise of one build percent": 1.43
+   },
+   "glass with the first-hit readout (traced, ray-interface domain, 608 patches)": {
+    "build seconds": [
+     2.37,
+     2.07,
+     2.1
+    ],
+    "noise of one build percent": 0.74
+   },
+   "near with traced coupling, for comparison (2 seeds)": {
+    "build seconds": [
+     2.13,
+     2.69
+    ],
+    "noise of one build percent": 2.62
+   }
+  },
+  "reference_seconds_4096_samples": {
+   "sss": 60.0,
+   "near": 30.7
+  }
+ },
+ "figures": {
+  "01_sss_draft_and_phase_d_images_vs_path_traced_reference_with_error_maps.png": {
+   "shows": "sss room, total image (camera part + state part) against the path-traced reference (4,096 samples a pixel): draft and phase_d (128 x draft) of commit 41740cdb, draft of this section; bottom row: absolute error, one scale (white = 10 % of the reference's 99.5th percentile)",
+   "sources": [
+    "ref_sss.npz",
+    "sss_A.npz",
+    "sss_C.npz",
+    "fin_sss_draft.npz"
+   ],
+   "script": "ref_cmp.py",
+   "sha256": "139a2ee9d0ab7255e740317e8aa38a6c782de8e6e09f447d6227a940118bc987",
+   "sources_sha256": {
+    "ref_sss.npz": "0b0b32724d58580609ed37067e582a671df7252447a1c86886e7aabb6bb30403",
+    "sss_A.npz": "7242dd16d8abc017c4b648689bd49c742b21fe5c62ab2d5659931206dfd6c7c6",
+    "sss_C.npz": "9e0e4fd25cf8d8f0ab61c48837333622013bf28ad4fa68b2fb1b92240f9543d7",
+    "fin_sss_draft.npz": "f2a210a854c62181ecff0755a68a687479de730ef32a58e2042f57af4073ae6f"
+   }
+  },
+  "02_near_link_coupling_with_and_without_blocking_rectangles_vs_path_traced_reference.png": {
+   "shows": "near-mirror room, total image against the path-traced reference: traced coupling, link coupling without the standing panel as a blocker (the defect), link coupling with every rectangle as a blocker; same error scale",
+   "sources": [
+    "ref_near.npz",
+    "run_near_draft_traced.npz",
+    "run_near_draft_links.npz",
+    "fin_near_draft.npz"
+   ],
+   "script": "ref_cmp.py",
+   "sha256": "da3360f3699e8e100d0ba5e868760a939016b6cd79ff96abd6d2a9a63c7e0bf6",
+   "sources_sha256": {
+    "ref_near.npz": "4a92a24c28c2c1e660bb30532b6a63f5c1e8b0e2c99c3182949f75a2a540b321",
+    "run_near_draft_traced.npz": "8cc703e06651816107ee17836358fe11e6a1d291f6a52def8040b397e8821b52",
+    "run_near_draft_links.npz": "b7c857b38c324a5708f457fc53491da7266461344602aa76bb21b6ac44c35b9f",
+    "fin_near_draft.npz": "41e1d88d846a9ca8e9c1f3ceca43b2491a74180b5a1ec70efcaa3bb8f74b1dba"
+   }
+  },
+  "03_sss_sphere_state_part_by_exits_per_atom_traced_coupling_state_side_ballistic.png": {
+   "shows": "sss sphere crop, state part at draft with the traced coupling and the ballistic term still in the state: WL139D form (old), expected exit with 1, 4 and 16 exits per atom, 16 exits without the ballistic term; last tile: medium preset of commit 41740cdb",
+   "sources": [
+    "med_probe1.npz",
+    "sss_A.npz"
+   ],
+   "script": "med_panel.py",
+   "sha256": "7acc9e9a095f31a12d6799a1f6d6e2d980d92589ee6b04b1955b68f28f46e450",
+   "sources_sha256": {
+    "med_probe1.npz": "74c8f9997d9e6748fb47a109368d48cd500ce31ad63bfd86bc7709ce2407347c",
+    "sss_A.npz": "7242dd16d8abc017c4b648689bd49c742b21fe5c62ab2d5659931206dfd6c7c6"
+   }
+  },
+  "04_sss_sphere_total_and_seed_difference_with_camera_side_crossing_traced_coupling.png": {
+   "shows": "sss sphere crop, total image with the camera-side crossing (traced coupling): 4 and 16 exits per atom, float32 and float16 heads; bottom row: seed 100 minus seed 200, times 8 around mid grey; last column: medium preset of commit 41740cdb",
+   "sources": [
+    "med_probe2.npz",
+    "sss_A.npz"
+   ],
+   "script": "med_panel2.py",
+   "sha256": "5dce6797b75090fc4cf041a76d562f1a751b5c343ce1ee49a99ab78648a22341",
+   "sources_sha256": {
+    "med_probe2.npz": "568b35af89f2a5d745e6a0fca41034e23bb9672b0c01246ab8ac684b8c405ede",
+    "sss_A.npz": "7242dd16d8abc017c4b648689bd49c742b21fe5c62ab2d5659931206dfd6c7c6"
+   }
+  }
+ }
+}

@@ -328,9 +328,17 @@ class AtomScatterKernel(nn.Module):
 
     def patch_logp(self, fa, table):
         """[n, m, 3] log exit patch distribution of each atom over all m boundary patches."""
-        n, m = len(fa), len(table)
-        y = self.patch(self.pair_features(fa[:, None].expand(n, m, 9), table[None].expand(n, m, 12)))
-        return torch.log_softmax(y, dim=1)
+        # the first layer straight from the atoms: every pair feature but the distance is linear in the atom's
+        # features with a matrix of the patch, so W pair_features(atom, patch) + b is one product per atom and patch
+        # (the same numbers as self.patch(self.pair_features(...)), without the n x m x 16 features)
+        c, frame = table[:, 0:3], table[:, 3:12].view(len(table), 3, 3)                  # rows t, b, n
+        W, b = self.patch[0].weight, self.patch[0].bias
+        local = lambda k: W[:, k:k + 3] @ frame                                          # [m, h, 3]
+        G = torch.cat([local(0), local(7), local(4)], -1)                                # atom features: x, normal, w
+        const = b + c @ W[:, 10:13].T + table[:, 9:12] @ W[:, 13:16].T - (local(0) @ c[:, :, None])[..., 0]
+        h = (fa @ G.reshape(-1, 9).T).view(len(fa), len(table), -1) + const
+        h = h + torch.cdist(fa[:, 0:3], c)[..., None] * W[:, 3]
+        return torch.log_softmax(self.patch[1:](h), dim=1)
 
     def bin_logp(self, pf):
         """pf [n, 16] pair features of the exit patch -> [n, 3, nb] log exit bin distribution."""
@@ -392,13 +400,36 @@ class AtomMediumOperator:
     decision 2). Both terms are sampled from the same atoms of the incident state (callable as the medium term of
     apply_response). Deposits go to the outgoing nodes directly (lattice coefficients, no extra stencil)."""
 
-    def __init__(self, carrier, spec_index, kernel, to_object, sigma_t, chunk=65536, address_product=False):
+    # the terms that are delta events: a ray crosses the domain without scattering and keeps its direction. A reader
+    # that continues delta events itself (the first-hit camera, medium_through) takes only the other terms from the
+    # state on this boundary (response_options)
+    continued = ("ballistic",)
+
+    def __init__(self, carrier, spec_index, kernel, to_object, sigma_t, chunk=65536, address_product=False,
+                 expected_exit=False, exit_samples=1, half=False):
         """address_product (product-form kernels only): instead of one sampled exit node per atom, each atom adds its
         weight and its expected exit spatial and angular distributions to its sampled exit address; after all launches
         each address deposits totals x spatial marginal x angular marginal, all mixed over the atoms (the per-address
         product form; a per-atom product mixed over atoms builds a within-address correlation the physical response
-        does not have, WL139A Stage 2)."""
+        does not have, WL139A Stage 2).
+        expected_exit (with address_product): the total of an exit address is no longer the sum of the atoms that
+        happened to sample it. Every atom adds its whole exit-patch distribution to the patch totals (the kernel
+        gives it for all patches at once), and its whole bin distribution to the bin shares of its sampled patch;
+        an address deposits patch total x bin share x spatial marginal x angular marginal. The expectation over the
+        exit patch is exact and the one over the bin is taken per atom, so the count of atoms per exit address no
+        longer shows as noise between neighbouring addresses (at 2^20 atoms about 230 per address on the WL101
+        sphere). The bin share is a ratio of two sums over the same atoms: consistent, not unbiased at small counts.
+        Bins of a patch that no atom sampled have no node distributions; their share goes to the patch's other bins.
+        exit_samples (with address_product): exit patches drawn per atom. The kernel's exit-patch head is evaluated
+        for all patches of every atom and is most of an atom's cost; the bin and node heads run once per drawn exit
+        patch, so several exits per atom lower the noise of the node distributions inside the addresses at a small
+        cost (each exit carries 1 / exit_samples of the atom's weight).
+        half (with address_product, on a CUDA device): the kernel's exit heads run in float16 (their logits; the
+        distributions are normalised in float32, so every atom still deposits its whole scattered albedo)."""
+        self.half = bool(half) and bool(address_product) and torch.device(carrier.device).type == "cuda"
         self.address_product = bool(address_product)
+        self.expected_exit = bool(expected_exit) and self.address_product
+        self.exit_samples = max(1, int(exit_samples)) if self.address_product else 1
         self.car, self.spec = carrier, spec_index
         # one extinction, or one per channel (a tensor that broadcasts against path lengths [n, 1])
         self.sigma = (torch.as_tensor(sigma_t, dtype=DT, device=carrier.device) if isinstance(sigma_t, (list, tuple))
@@ -440,11 +471,29 @@ class AtomMediumOperator:
             f = fa[c0:c0 + self.chunk]
             n = len(f)
             wgt = flux[c0:c0 + self.chunk].to(torch.float32) * k.albedo(f) / launches          # [n, 3]
-            lp = k.patch_logp(f, self.table)                                                   # [n, m, 3]
-            pbar = lp.exp().mean(-1)
-            j = torch.multinomial(pbar, 1, generator=gen)[:, 0]
+            with torch.autocast("cuda", dtype=torch.float16, enabled=self.half and acc is not None):
+                lp = k.patch_logp(f, self.table)                                               # [n, m, 3]
+            lp = lp.float()
+            p = lp.exp()
+            if acc is not None and "P" in acc:
+                acc["P"] += (p * wgt[:, None, :]).sum(0)                                       # float32 sum of one chunk
+            pbar = p.mean(-1)
             pick = lambda logp, pb, idx: (logp.gather(-1, idx[:, None, None].expand(n, 3, 1))[..., 0].exp()
                                           / pb.gather(-1, idx[:, None])[..., 0:1].clamp_min(1e-30))
+            F = k.config.get("spatial_fine", 0)
+            if acc is not None and not F and not k.config.get("angular_given_spatial"):
+                K = acc["K"]                                                                   # exits per atom
+                jj = torch.multinomial(pbar, K, replacement=True, generator=gen)               # [n, K]
+                ratio = p.gather(1, jj[:, :, None].expand(n, K, 3)) / pbar.gather(1, jj)[..., None].clamp_min(1e-30)
+                wgt, jj = (wgt[:, None, :] * ratio / K).reshape(-1, 3), jj.reshape(-1)
+                del lp, p, pbar, ratio
+                rows_ = 4 * self.chunk                                                         # the heads, per exit
+                for r0 in range(0, n * K, rows_):
+                    r = torch.arange(r0, min(r0 + rows_, n * K), device=f.device)
+                    self._accumulate(f[r // K], jj[r], wgt[r], acc, gen)
+                del f, jj, wgt
+                continue
+            j = torch.multinomial(pbar, 1, generator=gen)[:, 0]
             wgt = wgt * pick(lp.permute(0, 2, 1), pbar, j)
             tab = self.table[j]
             pf = k.pair_features(f, tab)
@@ -453,7 +502,6 @@ class AtomMediumOperator:
             bsel = torch.multinomial(bbar, 1, generator=gen)[:, 0]
             wgt = wgt * pick(lb, bbar, bsel)
             wb = self.bin_dir[bsel]
-            F = k.config.get("spatial_fine", 0)
             if F:
                 ls = k.spatial_logp(pf, wb)                                                    # [n, 3, F * F]
                 sbar = ls.exp().mean(1)
@@ -472,13 +520,6 @@ class AtomMediumOperator:
                 la = k.angular_logp(pf, wb, uv, tab)
             else:
                 ls, la = k.node_logp(pf, wb)
-                if acc is not None:
-                    a = j * NB + bsel                                                          # local exit address
-                    acc["T"].index_add_(0, a, wgt)
-                    acc["S"].index_add_(0, a, wgt[..., None] * ls.exp())
-                    acc["A"].index_add_(0, a, wgt[..., None] * la.exp())
-                    del f, lp, pbar, j, tab, pf, lb, bbar, bsel, wb, ls, la, wgt, a
-                    continue
                 sbar = ls.exp().mean(1)
                 t = torch.multinomial(sbar, 1, generator=gen)[:, 0]
             abar = la.exp().mean(1)
@@ -493,15 +534,55 @@ class AtomMediumOperator:
                 ov.index_add_(0, cell * per + t * 121 + u, wgt.to(ov.dtype))
             del f, lp, pbar, j, tab, pf, lb, bbar, bsel, wb, ls, la, sbar, abar, t, u, cell, wgt
 
-    def __call__(self, incident, out, *, adapter, launches, packets, seed, terms=("scattered", "ballistic")):
+    def _accumulate(self, f, j, wgt, acc, gen):
+        """The bin and node heads of atoms f that leave through patches j with weights wgt [n, 3]: sample the exit
+        bin, add the weight and the expected spatial and angular node distributions to the exit address."""
+        k, NB, n = self.kernel, self.car.NB, len(f)
+        pf = k.pair_features(f, self.table[j])
+        with torch.autocast("cuda", dtype=torch.float16, enabled=self.half):
+            pb = k.bin_logp(pf)
+        pb = pb.float().exp()                                                                  # [n, 3, NB]
+        # each call adds into float32 buffers of its own and those go to the float64 accumulators: a float32 slot that
+        # has taken millions of terms drops the small ones (bin shares off by 8 % at 2^29 exits, 2026-12-25)
+        part = lambda key: torch.zeros(acc[key].shape, dtype=torch.float32, device=acc[key].device)
+        if "B" in acc:
+            acc["B"] += part("B").index_add_(0, j, pb.permute(0, 2, 1) * wgt[:, None, :])
+        bbar = pb.mean(1)
+        bsel = torch.multinomial(bbar, 1, generator=gen)[:, 0]
+        wgt = wgt * (pb.gather(-1, bsel[:, None, None].expand(n, 3, 1))[..., 0]
+                     / bbar.gather(-1, bsel[:, None]).clamp_min(1e-30))
+        with torch.autocast("cuda", dtype=torch.float16, enabled=self.half):
+            ls, la = k.node_logp(pf, self.bin_dir[bsel])
+        ls, la = ls.float(), la.float()
+        a = j * NB + bsel                                                                      # local exit address
+        acc["T"] += part("T").index_add_(0, a, wgt)
+        acc["S"] += part("S").index_add_(0, a, wgt[..., None] * ls.exp())
+        acc["A"] += part("A").index_add_(0, a, wgt[..., None] * la.exp())
+
+    def response_options(self, seen=True, part=None):
+        """Call options of one application inside a composition (coflo.transport.compose).
+        seen=False: the outgoing state is only carried on by the coupling, never read at a point; the exits of an
+        address are then summed by its receivers and one exit per atom is enough.
+        part: "read", the terms a reader that continues delta events takes from the state; "continued", the terms
+        that reader continues itself (they still belong to the state that is coupled); None, all terms. The two
+        parts of one seed are drawn from the same atoms and add up to the whole application."""
+        terms = ("scattered", "ballistic")
+        if part is not None:
+            terms = tuple(t for t in terms if (t in self.continued) == (part == "continued"))
+        return dict(terms=terms, exits=None if seen else 1)
+
+    def __call__(self, incident, out, *, adapter, launches, packets, seed, terms=("scattered", "ballistic"), exits=None):
+        """exits: exit patches per atom of this application (default: exit_samples)."""
         assert out.rows(self.patches)[2].sizes == (5, 5, 11, 11)
         car = self.car
         local = incident.compact(self.patches)
         gen = torch.Generator(device=car.device).manual_seed(int(seed))
         gen_s = torch.Generator(device=car.device).manual_seed(int(seed) * 7919 + 17)
         acc = self.new_accumulator() if self.address_product and "scattered" in terms else None
+        if acc is not None and exits is not None:
+            acc["K"] = max(1, int(exits))
         for _ in range(launches):
-            patch, bins, q, flux = local.draw(packets, gen)
+            patch, bins, q, flux = local.draw(packets, gen, stratified=self.expected_exit and not local.streamed)
             if len(patch) == 0:
                 break
             patch = self.patches[patch]
@@ -521,18 +602,29 @@ class AtomMediumOperator:
 
     def new_accumulator(self):
         assert "angular_given_spatial" not in self.kernel.config or not self.kernel.config["angular_given_spatial"]
-        z = lambda *s: torch.zeros(s, dtype=torch.float32, device=self.car.device)
-        return dict(T=z(self.A, 3), S=z(self.A, 3, 25), A=z(self.A, 3, 121))
+        z = lambda *s: torch.zeros(s, dtype=torch.float64, device=self.car.device)
+        acc = dict(T=z(self.A, 3), S=z(self.A, 3, 25), A=z(self.A, 3, 121))
+        if self.expected_exit:
+            acc.update(P=z(len(self.patches), 3), B=z(len(self.patches), self.car.NB, 3))
+        acc["K"] = self.exit_samples                                                           # exits per atom
+        return acc
 
     def flush(self, acc, out):
-        """Deposit totals x spatial marginal x angular marginal per exit address: S[t] A[u] / T."""
+        """Deposit totals x spatial marginal x angular marginal per exit address: S[t] A[u] / T; with expected_exit
+        the total is the patch total x the bin share in place of T."""
         view, rows, lattice = out.rows(self.patches)
         NB, per = self.car.NB, lattice.per
         cells = (rows[:, None] * NB + torch.arange(NB, device=self.car.device)).reshape(-1)
         ov = view.reshape(-1, per, 3)
+        T = torch.where(acc["T"] > 0, acc["T"], torch.ones_like(acc["T"]))                     # no atom: S = A = 0
+        scale = 1 / T                                                                          # total / T^2 per address
+        if "P" in acc:
+            share = acc["B"] * (acc["T"].view(-1, NB, 3) > 0)
+            total = acc["P"][:, None, :] * share / share.sum(1, keepdim=True).clamp_min(1e-30)
+            scale = total.reshape(-1, 3) / (T * T)
         for c0 in range(0, self.A, 512):
             sl = slice(c0, c0 + 512)
-            v = acc["S"][sl, :, :, None] * acc["A"][sl, :, None, :] / acc["T"][sl, :, None, None].clamp_min(1e-30)
+            v = acc["S"][sl, :, :, None] * acc["A"][sl, :, None, :] * scale[sl, :, None, None]
             ov.index_add_(0, cells[sl], v.permute(0, 2, 3, 1).reshape(-1, per, 3).to(ov.dtype))
 
 
@@ -544,12 +636,20 @@ def medium_operator(carrier, spec_index, kernel, to_object, sigma_t, **kw):
     distributions there, so the exit profile within an address follows the atoms that reach it. The address-level
     kernel of WL139 (MediumOperator) writes every exit address as a total times a profile mixed from the address's own
     features alone, independent of its neighbours; its within-address spatial profile steps at every patch boundary
-    (WL139D attribution). It stays available for its own kernels."""
+    (WL139D attribution). It stays available for its own kernels.
+
+    Defaults of the atom operator since WL145 (2026-12-25, the noise of one application at 2^20 atoms on the WL101
+    sphere): expected_exit (address totals 7.2 % -> 0.6 %), exit_samples=16 where the result is read at a point and
+    1 where it is only coupled on (node noise 9.8 % -> 2.5 %), and half (the exit heads in float16; patch totals
+    differ by 0.1 %, an application with 16 exits takes 1.2 s in place of 1.9 s)."""
     if type(kernel).__name__ == "NodeScatterKernel":
         from .medium_nodes import NodeMediumOperator
         return NodeMediumOperator(carrier, spec_index, kernel, to_object, sigma_t, **kw)
     if type(kernel).__name__ == "AtomScatterKernel":
         kw.setdefault("address_product", True)
+        kw.setdefault("expected_exit", True)
+        kw.setdefault("exit_samples", 16)
+        kw.setdefault("half", True)
         kw.setdefault("chunk", 16384)
         return AtomMediumOperator(carrier, spec_index, kernel, to_object, sigma_t, **kw)
     return MediumOperator(carrier, spec_index, kernel, to_object, sigma_t, **kw)

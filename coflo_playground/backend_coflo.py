@@ -14,7 +14,10 @@ medium operator, then the state the viewport reads, T = single + explicit + lear
   first     as one state, coflo.transport.compose.coflo_total:
             s -> q = S s -> E1 = C q -> E = generator(geometry, s) -> G = S (E1 + E) -> T = S (E1 + C G)
             The last response is the read response of coflo.transport.material_readout: the camera reads T at the
-            surface point itself, so the material group and scale of that point are applied at the read
+            surface point itself, so the material group and scale of that point are applied at the read.
+            C comes from the link relation of the carrier where the build can use it (`coupling`, _linked: analytic
+            surfaces, no ray-interface domain), else from traced packets. With a medium kernel the camera follows the
+            unscattered crossing of the medium itself and reads the scattered term alone on its boundary (_through)
   second    coflo.transport.compose.coflo_response, summed as its states arrive:
             s -> q = S s -> E1 = C q -> single = S E1 -> E = generator(geometry, s) -> learned = S C S E -> explicit = S C single
             (also the first-hit readout of a scene with a ray-interface domain, which coflo_total does not hold)
@@ -35,6 +38,8 @@ from .camera import PinholeRays
 from .engine import Aborted
 
 OUTGOING_PER_BIN = 5 * 5 * 11 * 11      # hat nodes of an outgoing (5, 11) state per (patch, bin)
+# the link relation of the coupling C (coflo.transport.links.LinkRelation; the "level 1" settings of WL145)
+LINKS = dict(eps=1., max_level=6, vis_level=1, r0=1, eps_r=4., max_r=1)
 
 
 class SubsetField:
@@ -77,11 +82,17 @@ class ZeroOnPatches:
 
 class CofloBackend:
     def __init__(self, scene="near", resolution=256, checkpoints=None, edit_mode="inplace", state_memory="auto",
-                 generator=True, components=True, partition="atlas", readout=None):
+                 generator=True, components=True, partition="atlas", readout=None, coupling=None):
+        """coupling: how the state build applies C. "links": from the link relation of the carrier (closed form, no
+        sampling noise; kept between builds and brought up to date after edits); "traced": packets traced off the
+        outgoing state. Default: links where the build can use them (see _linked), else traced."""
         if state_memory not in ("auto", "device", "host"):
             raise ValueError(state_memory)
         if readout not in (None, "first", "second"):
             raise ValueError(readout)
+        if coupling not in (None, "links", "traced"):
+            raise ValueError(coupling)
+        self.coupling, self.link, self._link_revision = coupling, None, None
         self.scene = scenes.make(scene, resolution, edit_mode, partition)      # sets the Mitsuba variant
         self.readout = readout or self.scene.readout
         import torch
@@ -97,6 +108,7 @@ class CofloBackend:
         self.q_rows = self.s_rows = self.q_patches = None       # q and Single-flight rows on the medium boundary
         self.last_mode = None
         self._describe = dict(self.scene.describe(), edit_mode=self.scene.edit_mode, readout=self.readout,
+                              coupling="links" if self._linked() else "traced",
                               components=None if self.comp is None else self.comp["files"],
                               patches=int(self.scene.car.NP), patch_surfaces=self._patch_surfaces(),
                               state_bytes=int(self._field_bytes()))
@@ -194,9 +206,48 @@ class CofloBackend:
     # ------------------------------------------------------------------------------------------ frames
     def trace(self, spp, seed):
         t0 = self._sync()
-        cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16))
+        cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16),
+                                          **(dict(medium_through=True) if self._through() else {}))
         base, samples = cam.trace_first() if self.readout == "first" else cam.trace()
         return dict(cam=cam, base=base, samples=samples), dict(camera_trace=_ms(self._sync() - t0))
+
+    def _linked(self):
+        """Whether the state build takes C from the link relation: the first-hit build as one state (coflo_total /
+        explicit_total, which take a coupling object) on a carrier of analytic surfaces (the link relation's kinds)
+        without a ray-interface domain."""
+        comp = self.comp or {}
+        able = (self.readout == "first" and comp.get("boundary_net") is None
+                and all(s.kind in ("rect", "box", "sphere") for s in self.scene.car.specs))
+        if self.coupling == "links" and not able:
+            raise ValueError("the link coupling needs the first-hit readout on a carrier of rectangles, boxes and "
+                             "spheres without a ray-interface domain")
+        return able and self.coupling != "traced"
+
+    def _link_coupling(self, t, progress):
+        """The link coupling of the current carrier at its current poses (built once, then updated after edits)."""
+        car, fx = self.scene.car, self.scene.fx
+        t0 = self._sync()
+        if self.link is None or self.link.car is not car:
+            from coflo.physical.interop import release_device_memory
+            from coflo.physical.response_sampling import scene_lobes
+            from coflo.transport.link_coupling import scene_coupling
+            progress("link relation")
+            self.link = None
+            release_device_memory()
+            self.link = scene_coupling(fx, car, source=False, lobes=scene_lobes(fx, car), **LINKS)
+            t["link_relation"] = _ms(self._sync() - t0)
+        elif self._link_revision != car.pose_revision:
+            progress("link relation update")
+            self.link.update()
+            t["link_update"] = _ms(self._sync() - t0)
+        self._link_revision = car.pose_revision
+        return self.link
+
+    def _through(self):
+        """First-hit readout of a scene with a medium: the camera crosses the medium without scattering itself, and
+        the states it reads on the boundary hold the scattered term alone (coflo_total(continued=True))."""
+        comp = self.comp or {}
+        return self.readout == "first" and comp.get("kernel") is not None and comp.get("boundary_net") is None
 
     def shade(self, sample):
         from coflo.transport.field import FunctionalField
@@ -250,6 +301,9 @@ class CofloBackend:
         torch = self.torch
         dev = self.scene.car.device
         t = {}
+        if self._linked():                  # before the memory plan below: the relation stays on the device
+            with torch.no_grad():
+                self._link_coupling(t, progress)
         field = self._field_bytes()
         # one accumulated state and up to two states inside coflo_response, plus the temporaries of a launch
         need = 3 * field + int(1.5e9) + 400 * int(settings.packets)
@@ -434,7 +488,8 @@ class CofloBackend:
                 kept["q"] = q.values.view(car.NP, -1, 3)[q_patches].reshape(-1, 3).clone()
 
         common = dict(launches=settings.launches, packets=settings.packets, seed=seed + 50, medium=medium, emit_q=emit_q,
-                      read=read, step=lambda name: check(f"state {name}"))
+                      read=read, step=lambda name: check(f"state {name}"), continued=self._through(),
+                      coupling=self.link if self._linked() else None)
         if gen is None and orders > 2:
             R, timing = explicit_total(fx, car, ops, spatial, orders=orders, **common)
         else:

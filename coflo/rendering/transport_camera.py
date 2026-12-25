@@ -30,6 +30,14 @@ EMIT. A response with both delta and non-delta components is read as a whole at 
 state's angular resolution) and is not continued. On a medium boundary the state is read at the hit for every order
 (q there for n = 1), as in the paragraph above.
 
+Crossing a medium without scattering (TransportCamera(medium_through=True)). The unscattered crossing keeps the
+ray's direction: it is the delta term of the medium's response. With medium_through the camera continues it like any
+other delta event, with the transmittance exp(-sigma_t x length) as its weight, and what lies behind the medium is
+read at the next hit; an emitter seen through it is EMIT. The read on the boundary must then come from states that
+hold the scattered term alone there (coflo.transport.compose: coflo_total / explicit_total with continued=True, and
+the q they hand out), so that the crossing is counted once. Without it (the default) the boundary's state holds both
+terms and the crossing is read at the state's angular resolution.
+
 Narrow lobes (trace_first(min_lobe=...)). The outgoing state of a surface whose reflection lobe is narrower than the
 state resolves holds a blurred reflection. A hit whose lobe (coflo.physical.response_sampling.lobe_half_angles) is
 narrower than min_lobe is treated as the delta case with two differences that keep the ownership above: the direct
@@ -91,15 +99,19 @@ def pixel_count(resolution):
 class TransportCamera:
     """Buffers are [pixels, 3] in the adapter's pixel order (row-major: pixel = y * width + x)."""
 
-    def __init__(self, adapter, carrier, spp, seed, batch=4, medium_excursion=False, connect=False):
+    def __init__(self, adapter, carrier, spp, seed, batch=4, medium_excursion=False, connect=False,
+                 medium_through=False):
         """connect: excursions through the walked medium and through rough dielectrics find the emitters by connections
-        from every event inside them instead of by chance (same mean, far less noise at small emitters)."""
+        from every event inside them instead of by chance (same mean, far less noise at small emitters).
+        medium_through: the first-hit pass continues the unscattered crossing of the medium itself (see the module
+        text); the states read on the boundary must then hold the scattered term alone."""
         self.a, self.car, self.spp, self.seed, self.batch = adapter, carrier, spp, seed, batch
         self.res = adapter.resolution
         self.pixels = pixel_count(adapter.resolution)
         self.medium = medium_spec_index(adapter)
         self.diel = dielectric_specs(adapter)
         self.walked = medium_excursion and self.medium is not None
+        self.through = bool(medium_through) and self.medium is not None
         rough = [d.get("alpha", 0.) for d in (getattr(adapter, "dielectrics", None) or [])]
         self.connect_glass = connect and bool(rough) and min(rough) > 0
         self.connect_medium = connect and self.walked and self.a.medium.get("boundary") is adapter.scene
@@ -281,7 +293,8 @@ class TransportCamera:
             self._sum(out["L1"], lit, beta * value * f, pixel)
             # read records (records is None: a sample of the camera's own part alone)
             read = (lit_at & ~narrow) | on_medium
-            go = mirror | narrow | on_diel
+            through = on_medium if self.through else mi.Bool(False)
+            go = mirror | narrow | on_diel | through
             toward = si.to_world(si.wi)
             # everything read below comes out of the one kernel that also holds the sums of _sum
             dr.schedule(go, on_medium)
@@ -310,8 +323,19 @@ class TransportCamera:
             u1, u2 = gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32())
             wo, _, w, sampled = response.sample(wi, u1, u2, mirror | narrow)
             sampled &= mirror | narrow
-            count = mirror | on_diel
+            count = mirror | on_diel | through
             nxt = si.spawn_ray(si.to_world(wo))
+            if self.through:
+                # straight through the medium to where the ray leaves it (as the ballistic term of the medium
+                # operator: the next hit from just inside the boundary must be the boundary again)
+                step = float(a.medium.get("offset", 1e-4))
+                inner = a.scene.ray_intersect(mi.Ray3f(si.p + ray.d * step, ray.d), through)
+                left = through & inner.is_valid() & dr.eq(a.shape_index(inner), self.medium)
+                sigma = a.medium["sigma"]
+                sigma = mi.Color3f(*[float(s) for s in sigma]) if isinstance(sigma, (list, tuple)) else mi.Color3f(float(sigma))
+                nxt = mi.Ray3f(dr.select(left, inner.p + ray.d * step, nxt.o), dr.select(left, ray.d, nxt.d))
+                w = dr.select(left, dr.exp(-sigma * (inner.t + step)), w)
+                sampled |= left
             if self.diel:
                 pe, we, bw, left = dielectric_walk(a, si, ray.d, gen, on_diel, mode=mi.TransportMode.Radiance, index=index)
                 left &= on_diel

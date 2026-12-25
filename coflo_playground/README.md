@@ -19,6 +19,7 @@ numbers are for looking at behaviour, not for a worklog.
 | State build after a sphere move, in place against rebuild | `near` and `sss`: the differences shrink with the budget as sampling noise does, and the image means agree within 0.1 %. Not run for `area` |
 | Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels (with the second-hit readout, before the first-hit readout became the default) |
 | First-hit readout (the default; `--readout`) | Backend only, outside the browser: `near`, `sss`, `area`, `cushion` and, with `--readout first`, `glass`; one draft state build each at the start pose, 256², 64 samples per pixel. The image mean differs from the second-hit readout by −1.4 % (`sss`) to +0.1 % (`area`). `sss` also with the `medium` and `phase_d` budgets. Not checked: the browser, edits, refine rounds, and accuracy against a path-traced reference |
+| Link coupling and the camera-side medium crossing (defaults of the first-hit readout; `--coupling`) | Backend only, outside the browser: draft state builds of all five scenes at the start pose, three seeds each. `sss` and `near` against path-traced references (4,096 samples per pixel): image mean −2.0 % and −1.6 %. Not checked: edits (the relation's update through the backend), the browser, refine rounds |
 | `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: one draft state build at the A_SPH configuration and one after a rebuild with the sphere and light moved inside the trained range (about 2.5 s per build, 7 to 9 GB peak); the direct, state and total images are finite. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft`, and accuracy against a path-traced reference |
 
 | `cushion`, both partitions | In-place editing against rebuild for a move and a turn: same object ids and patch indices, direct image within 2e-8 relative L2. State built at the start pose (`draft`, `medium`) and at one moved pose (`draft`): the mean of the n ≥ 3 part is 0.989 to 0.995 of a path-traced reference with the same path length. Browser with the grid partition: drag, turn, state rebuild |
@@ -175,8 +176,14 @@ The image is the sum of two parts.
   R = S (E1 + C G), built as a read state (`MaterialReadout`): the lattice
   holds the light without the material pattern, and the read applies the
   material and the texture of the read point, so textures stay sharp. With
-  `sss` the medium boundary adds its n = 1 term from the state. In `cushion`
+  `sss` the medium boundary adds its n = 1 term from the state, and the
+  camera itself follows the light that crosses the sphere without scattering
+  (the state read on the sphere holds the scattered light only). In `cushion`
   the state is the sum of the explicit path orders (`explicit_total`).
+  In `near`, `sss` and `area` the coupling C of the build comes from the link
+  relation of the carrier, which has no sampling noise and is kept between
+  builds; `--coupling traced` traces it instead, as `cushion` and `glass`
+  always do.
 
 `--readout second` gives the earlier order instead: the camera also traces the
 second bounce (n = 2) and reads the state at the second hit, where it is
@@ -219,7 +226,10 @@ orientation only:
 | scene update of a box or sphere move | about 15 ms |
 | camera trace, 2 samples per pixel | about 30 ms |
 | state read | about 25 ms |
-| state build | 2.1 to 3.6 s |
+| state build | 3.5 to 3.6 s; the first one 5.2 s, with 1.8 s for the link relation |
+
+Other scenes, same budget: `sss` 6.1 to 6.2 s (the medium takes most of it),
+`area` 0.8 s, `cushion` 1.9 s, `glass --readout first` 2.1 s.
 
 ## Controls
 
@@ -247,6 +257,7 @@ says why.
 | `--preset` | `draft` | state budget: `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22 |
 | `--partition` | `atlas` | `cushion` only: `atlas` or `grid` |
 | `--readout` | `first`; `second` for `glass` | where the camera reads the state: at the first hit, or at the second hit after its own second bounce |
+| `--coupling` | `links` where the build can use them | how a state build applies the coupling C: `links` takes it from the link relation of the carrier (first-hit readout on rectangles, boxes and spheres: `near`, `sss`, `area`), `traced` traces packets off the outgoing state |
 | `--patch-view` | `off` | patch view at the start: `off`, `edges` or `colors` |
 | `--resolution` | 256 | viewport side in pixels (32 to 1024) |
 | `--edit-mode` | `inplace` | `inplace` edits the Mitsuba scene and moves the carrier; `rebuild` makes a new adapter per edit, as Phase D does |
@@ -308,18 +319,23 @@ image pixel wide, so a higher resolution gives finer lines.
   2.3 MB per row. The read state of the first-hit readout has one row per
   patch and one more for every further material on a face: 1,698 rows for the
   1,306 patches of `near`, about 3.9 GB. A build needs more than that for a
-  short time. Another job on the same GPU may leave too little;
-  `--state-memory host` lowers the peak at the cost of copies.
-- **The first-hit readout shows the state as it is.** At the `draft` budget
-  the state's sampling noise is visible as slow patterns: blotches on walls
-  (the traced coupling) and, in `sss`, petal-like patterns on the sphere that
-  meet at the pole of its patch grid (the sampled medium application, 2^20
-  atoms). They change with the seed and fade with the budget: `medium` removes
-  them in `sss` (state build 49 s instead of 3.4 s on the RTX 5080). Refine
-  rounds average them out over time. Independent of the budget, a wall can
-  show faint rays around the point straight in front of the camera (below
-  1 % RMS in `sss`): the state is not exactly constant over the outgoing
-  direction on a diffuse surface. The second-hit readout hides both.
+  short time. The link relation stays on the device as well, about 2.5 GB at
+  1,300 patches; from the second build on the resident state then waits on
+  the host while a build runs. Another job on the same GPU may leave too
+  little; `--state-memory host` lowers the peak at the cost of copies.
+- **The first-hit readout shows the state as it is.** With the traced coupling
+  (`cushion`, `glass`, `--coupling traced`) the state's sampling noise is
+  visible at the `draft` budget as slow blotches on walls; they change with
+  the seed and fade with the budget and with refine rounds. With the link
+  coupling a draft image of `near`, `sss` or `area` differs between seeds by
+  0.1 to 0.3 % of its mean. In `sss` a faint star stays at the pole of the
+  sphere's patch grid. Independent of the budget, a wall can show faint rays
+  around the point straight in front of the camera (below 1 % RMS in `sss`):
+  the state is not exactly constant over the outgoing direction on a diffuse
+  surface. The second-hit readout hides these.
+- **Differences from a path-traced image that no budget removes.** In `sss`
+  the sphere is about 4 % darker and the walls about 1.3 % darker than the
+  reference; in `near` the bright region beside the front box differs most.
 - **Isolated bright pixels in `near` with `--readout second`.** They belong to
   the direct part, not to the state: the second-bounce term L2, where the
   second hit lies on the

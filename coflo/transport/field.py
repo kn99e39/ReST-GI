@@ -413,10 +413,13 @@ class FunctionalField:
         each window). Works for device and host-resident fields; the batches come in address order."""
         return _stream(self, count, generator, batch)
 
-    def draw(self, count, generator, cell_chunk=4096):
+    def draw(self, count, generator, cell_chunk=4096, stratified=False):
         """The distribution of sample() (node probability proportional to its clamped RGB-summed moment) drawn in two
         levels, cell then node within the cell, so no per-node table of the whole state is built. Memory is bounded by
-        the chunks; the random stream differs from sample(). Cells are numbered class by class."""
+        the chunks; the random stream differs from sample(). Cells are numbered class by class.
+        stratified: one jittered draw per equal step of the cumulative mass, at both levels, so the number of draws of
+        a cell and of a node differs from its expectation by less than one (same expectation as independent draws,
+        without their counting noise). Not for streamed states."""
         if self.streamed:
             drawn = list(self.stream(count, generator))
             if not drawn:
@@ -443,6 +446,8 @@ class FunctionalField:
         cdf = torch.cumsum(cell_mass, 0)
         cdf = cdf / cdf[-1]
         u = torch.rand(count, generator=generator, dtype=torch.float64, device=device)
+        if stratified:
+            u = (torch.arange(count, dtype=torch.float64, device=device) + u) / count
         cell = torch.searchsorted(cdf, u).clamp(max=cells - 1)
         cell = torch.where(cell_mass[cell] > 0, cell, torch.searchsorted(cdf, cdf.new_full((1,), 1.)).clamp(max=cells - 1))
         node = torch.empty(count, dtype=torch.long, device=device)
@@ -465,7 +470,11 @@ class FunctionalField:
                 rows = torch.arange(m, device=device)
                 flat = (c / c[:, -1:] + rows[:, None]).reshape(-1)                     # rows stacked into one sorted table
                 row = torch.repeat_interleave(rows, cc)
-                r = torch.rand(len(row), generator=generator, dtype=torch.float64, device=device) + row
+                r = torch.rand(len(row), generator=generator, dtype=torch.float64, device=device)
+                if stratified:                                                         # the draws of a cell: equal steps
+                    start = torch.cumsum(cc, 0) - cc
+                    r = (torch.arange(len(row), device=device) - start[row] + r) / cc[row]
+                r = r + row
                 j = torch.searchsorted(flat, r).clamp(max=m * per - 1) - row * per
                 j = j.clamp(0, per - 1)
                 j = torch.where(mass[row, j] > 0, j, mass.argmax(1)[row])

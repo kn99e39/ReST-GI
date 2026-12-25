@@ -116,10 +116,14 @@ class LinkCoupling:
             raise NotImplementedError("charts with per-node masses")
         cells = car.NP * car.NB
         measure = (car.patch_area[:, None] * car.bin_projected[None]).reshape(cells).float()
-        volume = outgoing._node_volume.float().view(1, S * S, A * A, 1)
-        node = outgoing.values.view(cells, S * S, A * A, 3) / (volume * measure[:, None, None, None])   # radiance at the nodes
+        # radiance at a node = value / (node volume * cell measure); the two factors are applied to what is read, so
+        # that no second copy of the state is held
+        per_node = 1 / outgoing._node_volume.float().view(S * S, A * A)
+        per_cell = 1 / measure
+        values = outgoing.values.view(cells, S * S, A * A, 3)
         coarse = [l for l in range(8) if (1 << l) < S - 1]                       # cells wider than the node spacing
-        table = {l: torch.einsum("cs,qsax->qcax", cell_means(l, S, car.device).view(-1, S * S), node) for l in coarse}
+        table = {l: torch.einsum("csa,qsax->qcax", cell_means(l, S, car.device).view(-1, S * S, 1) * per_node[None], values)
+                    * per_cell[:, None, None, None] for l in coarse}
         out = torch.empty((len(r_col), 3), dtype=torch.float32, device=car.device)
         pair = lambda v: torch.stack((1 - v, v), -1)
         for c0 in range(0, len(r_col), chunk):
@@ -148,8 +152,10 @@ class LinkCoupling:
                 ws = (pair(fs[:, 0])[:, :, None] * pair(fs[:, 1])[:, None, :]).reshape(-1, 4)
                 js = ((ls[:, 0, None] + torch.tensor([0, 0, 1, 1], device=xs.device)) * S
                       + ls[:, 1, None] + torch.tensor([0, 1, 0, 1], device=xs.device))          # [n, 4] spatial nodes
-                got = node[col[m, None, None], js[:, :, None], ia[m][:, None, :]]                 # [n, 4, 4, 3]
-                value[m] = (got * (ws[:, :, None] * wa[m][:, None, :])[..., None]).sum((1, 2))
+                at = (js[:, :, None], ia[m][:, None, :])
+                got = values[(col[m, None, None],) + at]                                          # [n, 4, 4, 3]
+                weight = ws[:, :, None] * wa[m][:, None, :] * per_node[at] * per_cell[col[m], None, None]
+                value[m] = (got * weight[..., None]).sum((1, 2))
             out[sl_] = value
         return out
 
@@ -217,8 +223,12 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     (coflo.physical.response_sampling.lobe_half_angles; 0 for a delta response). A lobe narrower than a direction bin
     keeps the angular detail of the light that arrives, so the sender elements of the links that leave such a surface,
     and of the light's links that arrive on it, are split further (LinkRelation lobe_s, lobe_r): by the lobe's solid
-    angle as a fraction of a bin, not below lobe_floor. None: every surface counts as a bin or wider."""
+    angle as a fraction of a bin, not below lobe_floor. None: every surface counts as a bin or wider.
+    Every rectangle of the carrier blocks (the relation's ``free``), unless settings name the blocking rectangles: a
+    rectangle that stands in the scene hides what is behind it, and one that closes the scene hides nothing, at no
+    measured cost (WL101 near-mirror room, 2026-12-25: its standing panel left out made the image 15 % too bright)."""
     from .links_kernels import KernelLinkRelation
+    settings.setdefault("free", [s.shape_id for s in carrier.specs if s.kind == "rect"])
     lights = list(getattr(adapter, "emitters", ()))
     unit = lambda spec: torch.linalg.inv(torch.as_tensor(spec.to_world, dtype=torch.float64, device=carrier.device).reshape(4, 4))
     lobe = None

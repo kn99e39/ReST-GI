@@ -113,7 +113,7 @@ class NodeMediumOperator(AtomMediumOperator):
     """M = M_scat (the node kernel, a matrix product) + M_ball (sampled atoms, as in AtomMediumOperator)."""
 
     @torch.no_grad()
-    def __call__(self, incident, out, *, adapter, launches, packets, seed, terms=("scattered", "ballistic")):
+    def __call__(self, incident, out, *, adapter, launches, packets, seed, terms=("scattered", "ballistic"), exits=None):
         view, rows, lattice = incident.rows(self.patches)
         o, rows_out, lattice_out = out.rows(self.patches)
         assert lattice.sizes[0] == S_IN and lattice_out.sizes == (S_OUT, S_OUT, ANG, ANG)
