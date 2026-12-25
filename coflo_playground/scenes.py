@@ -502,6 +502,12 @@ class AreaScene(Scene):
         self.fx = self.scenes_b.AreaConfig(config["light0"]["pos"], config["object"]["pos"], self.resolution,
                                            tag="playground")
         self.scene_builds += 2          # AreaConfig loads the scene twice (adapter scene and the reference context)
+        # The fixture's response calls the scene's Mitsuba BSDFs without stating the density of their sampling; the
+        # canonical response makes the same calls and states it (eval_pdf), which lets the first-hit camera share the
+        # light's reflection on the glossy floor between its two estimates (TransportCamera, "direct light").
+        from coflo.physical.mesh_scene import BsdfResponse
+        fx = self.fx
+        fx.bind = lambda si, active: BsdfResponse(si, fx.mi)
         self._params = None
 
 

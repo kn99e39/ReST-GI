@@ -1,0 +1,24 @@
+{
+ "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md, section 22",
+ "date": "2026-12-25",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/ (first-hit readout); base commit dfac6311 plus the change of section 22",
+ "protocol": "development measurements, no frozen protocol; draft states (seed 100), 256 x 256, 64 camera samples as four cameras of 16 that share one sample sequence",
+ "reference": "Mitsuba path integrator: area 65,536 spp; cushion max_depth 9, 32,768 spp; glass from the Playground's view, max_depth 17, 16,384 spp. near and sss: the fixture's path tracer, six interactions, 4,096 spp",
+ "error_scale": "absolute difference from the path-traced image, 0 to 14.2 % of each scene's image mean (0.03 in the cushion room): {\"area\": 0.1937, \"cushion\": 0.03, \"near\": 0.2348, \"sss\": 0.5424, \"glass\": 0.1203}",
+ "sources": "results/coflo145/first_hit_dev/camera_direct_light/ (not tracked): fig22.py, own_part_noise.py / .json / .log, pg_run.py, draft npz and logs; images before: results/coflo145/first_hit_dev/contact_exposure/",
+ "files": {
+  "01_five_scenes_draft_path_traced_vs_camera_before_vs_camera_now_with_error_maps.png": {
+   "sha256": "f12251f564eaf4171f05ad0e54deb371437b1eed8e05373071cb01b1f5b4b4a6",
+   "bytes": 1039360
+  },
+  "02_crops_light_reflection_on_the_glossy_floor_cushion_shadow_glossy_box_side_before_vs_now.png": {
+   "sha256": "c4fd0b7eafd04a400e72e399ab47eb19c4ee2bd40fb2ee53162306c75c077879",
+   "bytes": 135644
+  },
+  "numbers.json": {
+   "sha256": "633e3bb1cd6f2201ebb62f3628f86a290cb53b78815f6e276db0fc638ccddb5e",
+   "bytes": 12199
+  }
+ }
+}

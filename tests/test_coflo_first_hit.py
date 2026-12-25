@@ -142,6 +142,43 @@ class FirstHitReadout(unittest.TestCase):
         _, plain = cam.trace_first(min_lobe=None)
         self.assertTrue(bool((plain["surface"] == floor).all()))
 
+    def own_part(self, adapter, car, spp, seed, stratified=True, shared=True, sequence=None, batch=16):
+        cam = TransportCamera(adapter, car, spp, seed=seed, batch=batch, sequence=sequence)
+        cam.stratified_light, cam.shared_light = stratified, shared
+        base, _ = cam.trace_first()
+        return (base["EMIT"] + base["L1"]).mean(-1).cpu().numpy()
+
+    def test_stratified_light_samples_keep_the_direct_light_and_lower_its_noise(self):
+        scene = room(DIFFUSE)
+        adapter = MeshSceneAdapter(scene, .5)
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        reference = passes(scene, 2, 4096).mean(-1)
+        noise = lambda image: float(np.sqrt(((image - reference) ** 2).mean()) / reference.mean())
+        plain, even = (self.own_part(adapter, car, 64, 11, stratified=s) for s in (False, True))
+        self.assertLess(abs(even.mean() / reference.mean() - 1), .003)
+        self.assertLess(noise(even), .4 * noise(plain))
+        # four cameras of 16 samples that share the sequences are as good as one camera of 64; independent ones
+        # are not
+        parts = lambda shared: sum(self.own_part(adapter, car, 16, 20 + k, sequence=(5, 16 * k) if shared else None) for k in range(4)) / 4
+        self.assertLess(noise(parts(True)), 1.5 * noise(even))
+        self.assertGreater(noise(parts(False)), 1.5 * noise(parts(True)))
+
+    def test_a_narrow_lobe_shares_the_emitter_with_its_continuation(self):
+        scene = room(gloss(.05))
+        adapter = MeshSceneAdapter(scene, .5)
+        car = SurfaceCarrier(adapter.specs, device="cuda")
+        reference = passes(scene, 3, 4096).mean(-1)
+        alone, shared = (self.own_part(adapter, car, 4096, 3, shared=s) for s in (False, True))
+        self.assertLess(abs(shared.mean() / alone.mean() - 1), .005)             # the same expectation
+        self.assertLess(abs(shared.mean() / reference.mean() - 1), .01)
+        noise = lambda image: float(np.sqrt(((image - shared) ** 2).mean()) / shared.mean())
+        few = {s: self.own_part(adapter, car, 64, 11, shared=s) for s in (False, True)}
+        self.assertLess(noise(few[True]), .9 * noise(few[False]))
+        # without stratified numbers the next-event estimate alone is far noisier than the shared one
+        loose = {s: self.own_part(adapter, car, 64, 11, stratified=False, shared=s) for s in (False, True)}
+        self.assertLess(noise(loose[True]), .7 * noise(loose[False]))
+        self.assertLess(noise(few[True]), .5 * noise(loose[True]))
+
 
 class SecondHitDeltaLight(unittest.TestCase):
     """The second-hit camera owns the paths of up to two scattering events before the light (EMIT, L1, L2). Where one

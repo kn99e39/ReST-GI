@@ -206,10 +206,13 @@ class CofloBackend:
         return out.reshape(res, res).cpu().numpy()
 
     # ------------------------------------------------------------------------------------------ frames
-    def trace(self, spp, seed):
+    sequenced = True        # trace() takes sequence=(key, samples so far): frames that are added up share one key
+
+    def trace(self, spp, seed, sequence=None):
         t0 = self._sync()
         cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16),
-                                          **(dict(medium_through=True) if self._through() else {}))
+                                          **(dict(medium_through=True) if self._through() else {}),
+                                          **(dict(sequence=sequence) if sequence is not None else {}))
         base, samples = cam.trace_first() if self.readout == "first" else cam.trace()
         return dict(cam=cam, base=base, samples=samples), dict(camera_trace=_ms(self._sync() - t0))
 

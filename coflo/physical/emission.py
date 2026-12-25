@@ -51,12 +51,16 @@ def emit(adapter, count, gen):
     return Packets(origin, direction, flux)
 
 
-def direct_light(adapter, si, gen, active):
+def direct_light(adapter, si, gen, active, sample=None, density=False):
     """Next-event estimate of the radiance arriving at si from the sources, visibility included.
 
     Returns (world direction toward the source, value, active), where value multiplies f(w_cam, w_light) cos to give
     the direct scattered radiance: emitted radiance / solid-angle pdf for area emitters, I / d^2 times the light
     count for point lights (one light picked uniformly).
+    sample: the two numbers in [0, 1) that pick the point on an area emitter (default: drawn from gen), so that a
+    caller can stratify them over the samples of a pixel.
+    density=True: a fourth value, the density per solid angle with which the direction was drawn (area emitters;
+    0 for point lights, whose direction has no density).
     """
     spots = adapter.spots
     if spots:
@@ -76,7 +80,9 @@ def direct_light(adapter, si, gen, active):
         ray = mi.Ray3f(si.p + si.n * RAY_EPSILON * dr.sign(dr.dot(si.n, w)), w)
         ray.maxt = dist * (1 - 1e-4)
         active &= ~adapter.scene.ray_test(ray, active)
-        return w, dr.select(active, value, 0.), active
-    ds, value = adapter.scene.sample_emitter_direction(si, mi.Point2f(gen.next_float32(), gen.next_float32()), True, active)
+        return (w, dr.select(active, value, 0.), active) + ((mi.Float(0),) if density else ())
+    if sample is None:
+        sample = mi.Point2f(gen.next_float32(), gen.next_float32())
+    ds, value = adapter.scene.sample_emitter_direction(si, sample, True, active)
     active = active & (ds.pdf > 0)
-    return ds.d, dr.select(active, mi.Color3f(value), 0.), active
+    return (ds.d, dr.select(active, mi.Color3f(value), 0.), active) + ((dr.select(active, ds.pdf, 0.),) if density else ())

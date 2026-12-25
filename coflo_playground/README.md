@@ -333,6 +333,15 @@ image pixel wide, so a higher resolution gives finer lines.
   1,300 patches; from the second build on the resident state then waits on
   the host while a build runs. Another job on the same GPU may leave too
   little; `--state-memory host` lowers the peak at the cost of copies.
+- **Grain of the camera's own part.** Emitters and direct light (n = 1) are
+  the camera's estimate and carry its sampling noise: at 64 samples about
+  10 % of that part's mean in `area` (the light's reflection on the glossy
+  floor), 1.3 % in `cushion`, 2.4 % in `near`, 0.5 % in `sss`. The frames that
+  are added to one image share stratified sample sequences for the point on
+  an area light and for the direction of a narrow reflection lobe, and on the
+  glossy floor of `area` the light's reflection is shared between the
+  next-event estimate and the lobe's own sample. The state's part has no such
+  grain with the link coupling.
 - **The first-hit readout shows the state as it is.** With the traced coupling
   (`glass`, `--coupling traced`) the state's sampling noise is visible at the
   `draft` budget as slow blotches on walls and on small patches (the shaded

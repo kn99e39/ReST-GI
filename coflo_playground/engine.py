@@ -22,7 +22,9 @@ A backend (backend_coflo.CofloBackend, backend_mock.MockBackend) provides:
   ids()                 uint8 [res, res]: index of the movable object seen by each pixel (255: none)
   patches()             int32 [res, res]: index of the carrier patch seen by each pixel (-1: none); asked for only
                         while a patch view is on
-  trace(spp, seed)      -> (sample, {stage: ms})           camera-side pass, keeps the records the state is read at
+  trace(spp, seed)      -> (sample, {stage: ms})           camera-side pass, keeps the records the state is read at.
+                        A backend with ``sequenced = True`` also takes sequence=(key, samples so far): the frames
+                        that are added to one image share stratified sample sequences
   shade(sample)         -> (direct [res, res, 3], state or None, {stage: ms}); direct is the camera-side physical
                         part (emitters and n = 1; with the second-hit readout also n = 2). state is what was read
                         from the resident state: [res, res, 3] when all of it is of the orders the state owns
@@ -219,6 +221,7 @@ class Engine:
         self.state_budget = None
         self.build_seed = 139100
         self.frame_seed = 1
+        self._sequence = 1
         self.frame_index = 0
         self.last_edit = 0.0            # clock time the last scene edit was applied
         self.rejected = None
@@ -424,7 +427,10 @@ class Engine:
         self._doing = "frame"
         self._set_status("frame", kind)
         self.frame_seed += 1
-        sample, t_trace = self.backend.trace(spp, self.frame_seed)
+        if self.spp == 0:
+            self._sequence = self.frame_seed        # the frames added to one image share stratified sample sequences
+        more = dict(sequence=(self._sequence, self.spp)) if getattr(self.backend, "sequenced", False) else {}
+        sample, t_trace = self.backend.trace(spp, self.frame_seed, **more)
         direct, state, t_shade = self.backend.shade(sample)
         state = _orders(state)
         self._sample = (sample, spp)

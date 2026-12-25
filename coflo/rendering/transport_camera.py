@@ -46,6 +46,16 @@ continuation is not counted (the next-event estimate at the hit already holds it
 the physical response at the hit. The default min_lobe is one direction bin of the carrier (2 pi / nphi: what a bin
 of the state can tell apart; owner decision of 2026-12-25); min_lobe=None continues delta responses only.
 
+The camera's direct light (L1) in the first-hit pass. Two measures against its sampling noise, neither changes its
+expectation. (1) The two numbers that pick the point on an area emitter at the first hit follow a (0, 2)-sequence
+over the samples of a pixel (index: the sample's number within the camera's spp; scrambled per pixel and seed), so
+the samples of a pixel cover the emitter evenly instead of independently. (2) At a narrow lobe the next-event
+estimate alone is noisy where the lobe points at an area emitter: when the response states the density of its own
+sampling (``eval_pdf``), the scene's sources are area emitters only and there is no environment emitter, the
+next-event estimate and the continuation, which is drawn from the lobe anyway, share the emitter's light by the
+balance heuristic (multiple importance sampling); the emitter met by the continuation is then counted in L1 with
+its share. Without such a density the next-event estimate holds it alone, as stated above.
+
 Second-hit readout. For every camera sample, with x1 the first hit and x2 the hit of a direction sampled from the
 physical response at x1 (throughput W1 = f cos / pdf):
 
@@ -100,12 +110,17 @@ class TransportCamera:
     """Buffers are [pixels, 3] in the adapter's pixel order (row-major: pixel = y * width + x)."""
 
     def __init__(self, adapter, carrier, spp, seed, batch=4, medium_excursion=False, connect=False,
-                 medium_through=False):
+                 medium_through=False, sequence=None):
         """connect: excursions through the walked medium and through rough dielectrics find the emitters by connections
         from every event inside them instead of by chance (same mean, far less noise at small emitters).
         medium_through: the first-hit pass continues the unscattered crossing of the medium itself (see the module
-        text); the states read on the boundary must then hold the scattered term alone."""
+        text); the states read on the boundary must then hold the scattered term alone.
+        sequence: (key, first) for the stratified numbers of the first-hit pass (module text, "direct light"): this
+        camera's samples are the points first, first + 1, ... of the sequences that ``key`` scrambles. A caller that
+        adds up the images of several cameras gives all of them one key and the number of samples taken so far, so
+        that the samples of all of them together cover the emitter evenly. Default: (seed, 0)."""
         self.a, self.car, self.spp, self.seed, self.batch = adapter, carrier, spp, seed, batch
+        self.sequence = (int(seed), 0) if sequence is None else (int(sequence[0]), int(sequence[1]))
         self.res = adapter.resolution
         self.pixels = pixel_count(adapter.resolution)
         self.medium = medium_spec_index(adapter)
@@ -118,6 +133,10 @@ class TransportCamera:
         if connect and self.walked and not self.connect_medium:
             raise ValueError("connect needs a medium that is walked in the adapter's own scene")
         self.environment = adapter.scene.environment() is not None
+        # see "The camera's direct light" in the module text
+        self.shared_light = not adapter.spots and not self.environment
+        self.stratified_light = True
+        self._lane_order = None                         # the order of the adapter's rays, see _light_samples
         self._sums = {}                                 # per-pixel sums of the running first-hit batch, see _sum
 
     def _carrier_hit(self, si, active, direction):
@@ -253,20 +272,45 @@ class TransportCamera:
             a.reseed(self.seed * 100003 + done + 13)
             ray, pixel = a.rays(self.seed * 7919 + done, b)
             gen = rng(dr.width(pixel), self.seed * 104729 + done + 1)
-            self._batch_first(ray, pixel, gen, out, records if done < reads else None, max_delta, lobe)
+            self._batch_first(ray, pixel, gen, out, records if done < reads else None, max_delta, lobe, first=done)
             done += b
             if each is not None and records:
                 each(self._samples(records, reads))
                 records.clear()
         return {k: v / self.spp for k, v in out.items()}, self._samples(records, reads)
 
-    def _batch_first(self, ray, pixel, gen, out, records, max_delta, lobe=None):
+    def _light_samples(self, pixel, first):
+        """The numbers that pick the emitter point at the first hit of every lane, and those that draw the direction
+        of a continuation there: for each of the two, points first, first + 1, ... of a (0, 2)-sequence for the
+        samples of a pixel, scrambled per pixel and seed. None when the adapter's rays come in neither of the two
+        known orders (then the caller draws them independently)."""
+        lanes = dr.width(pixel)
+        per = lanes // self.pixels
+        if not self.stratified_light or per * self.pixels != lanes:
+            return None
+        lane = dr.arange(mi.UInt32, lanes)
+        if self._lane_order is None:                    # a pixel's samples side by side, or one sample of every pixel
+            self._lane_order = ("pixel" if bool(dr.all(dr.eq(pixel, lane // per))) else         # after the other
+                                "sample" if bool(dr.all(dr.eq(pixel, lane % self.pixels))) else "")
+        if not self._lane_order:
+            return None
+        key, start = self.sequence
+        index = (lane % per if self._lane_order == "pixel" else lane // self.pixels) + dr.opaque(mi.UInt32, first + start)
+        pair = []
+        for k in (97, 389):                             # one scrambled sequence for the emitter, one for the lobe
+            s1, s2 = mi.sample_tea_32(dr.opaque(mi.UInt32, (key * 2654435761 + k) & 0xffffffff), pixel)
+            pair.append(mi.Point2f(mi.radical_inverse_2(index, s1), mi.sobol_2(index, s2)))
+        return pair
+
+    def _batch_first(self, ray, pixel, gen, out, records, max_delta, lobe=None, first=0):
         a = self.a
         ray = mi.Ray3f(ray)
         beta, active = mi.Color3f(1.), mi.Bool(True)
         count = mi.Bool(True)                   # an emitter met here is the camera's: no non-delta event came before
         ones = lambda count: torch.ones(count, 3, dtype=torch.float64, device="cuda")
-        for depth in range(max_delta + 1):
+        picks = self._light_samples(pixel, first)
+        share = None                            # (lanes, density, origin) of a narrow-lobe continuation that shares
+        for depth in range(max_delta + 1):      # the emitter's light with the next-event estimate at its origin
             si = a.scene.ray_intersect(ray, active)
             if self.environment:
                 em = si.emitter(a.scene, active)
@@ -275,6 +319,14 @@ class TransportCamera:
                 em = si.emitter(a.scene, active & si.is_valid())
                 seen = active & count & si.is_valid() & dr.neq(em, None)
             self._sum(out["EMIT"], seen, beta * dr.select(seen, em.eval(si, seen), 0.), pixel)
+            if share is not None:
+                part, drawn, origin = share
+                met = active & part & si.is_valid() & dr.neq(em, None)
+                at = dr.zeros(mi.Interaction3f, dr.width(pixel))
+                at.p = origin
+                other = a.scene.pdf_emitter_direction(at, mi.DirectionSample3f(a.scene, si, at), met)
+                self._sum(out["L1"], met, beta * dr.select(met, em.eval(si, met), 0.) * (drawn / dr.maximum(drawn + other, 1e-30)), pixel)
+                share = None
             index, ok = self._carrier_hit(si, active, ray.d)
             on_diel = ok & among(index, self.diel) if self.diel else mi.Bool(False)
             on_medium = ok & dr.eq(index, self.medium) if self.medium is not None else mi.Bool(False)
@@ -288,8 +340,14 @@ class TransportCamera:
             wi = dr.select(surface, si.wi, mi.Vector3f(0, 0, 1))
             # direct scattering at every hit that is not a delta event
             lit_at = surface & ~mirror
-            wl, value, lit = direct_light(a, si, gen, lit_at)
-            f = response.eval(wi, si.to_local(wl), lit & (si.to_local(wl).z > 1e-7))
+            wl, value, lit, drawn = direct_light(a, si, gen, lit_at, sample=picks[0] if picks and depth == 0 else None, density=True)
+            towards = lit & (si.to_local(wl).z > 1e-7)
+            own_density = getattr(response, "eval_pdf", None) if lobe is not None and self.shared_light else None
+            if own_density is None:
+                f = response.eval(wi, si.to_local(wl), towards)
+            else:
+                f, other = own_density(wi, si.to_local(wl), towards)
+                f = f * dr.select(narrow, drawn / dr.maximum(drawn + other, 1e-30), 1.)
             self._sum(out["L1"], lit, beta * value * f, pixel)
             # read records (records is None: a sample of the camera's own part alone)
             read = (lit_at & ~narrow) | on_medium
@@ -321,9 +379,14 @@ class TransportCamera:
                 self._flush()
                 return
             u1, u2 = gen.next_float32(), mi.Point2f(gen.next_float32(), gen.next_float32())
-            wo, _, w, sampled = response.sample(wi, u1, u2, mirror | narrow)
+            if picks and depth == 0:
+                u2 = picks[1]
+            wo, drawn, w, sampled = response.sample(wi, u1, u2, mirror | narrow)
             sampled &= mirror | narrow
             count = mirror | on_diel | through
+            if own_density is not None:
+                share = (narrow & sampled, drawn, si.p)
+                dr.schedule(*share)
             nxt = si.spawn_ray(si.to_world(wo))
             if self.through:
                 # straight through the medium to where the ray leaves it (as the ballistic term of the medium

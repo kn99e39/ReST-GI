@@ -1,0 +1,371 @@
+{
+ "error_scale": {
+  "share_of_image_mean": 0.14189125009817902,
+  "per_scene": {
+   "area": 0.19374771906216287,
+   "cushion": 0.029999999999999995,
+   "near": 0.23482304232912832,
+   "sss": 0.5423796202416126,
+   "glass": 0.12025287848587245
+  }
+ },
+ "unit": "total image (64 camera samples, draft state) against the path-traced reference: rms in % of the frame mean / mean in %; settled = pixels whose reference is within 10 % of its 3 x 3 median",
+ "scenes": {
+  "area": {
+   "before": {
+    "frame_rms_pct": 16.658351127035782,
+    "frame_mean_pct": 0.1945496893447556,
+    "settled_rms_pct": 14.290553171048975,
+    "settled_mean_pct": 0.13254298701014824
+   },
+   "now": {
+    "frame_rms_pct": 8.77793068234078,
+    "frame_mean_pct": 0.1636844441497701,
+    "settled_rms_pct": 8.462390855253695,
+    "settled_mean_pct": 0.1613535904818854
+   },
+   "settled_share_pct": 93.90869140625,
+   "image_mean": 1.3654662914598519
+  },
+  "cushion": {
+   "before": {
+    "frame_rms_pct": 1.9463909103945738,
+    "frame_mean_pct": -0.6998497540739907,
+    "settled_rms_pct": 1.9368672394072277,
+    "settled_mean_pct": -0.7037940088054173
+   },
+   "now": {
+    "frame_rms_pct": 1.2311215899876022,
+    "frame_mean_pct": -0.695791728158662,
+    "settled_rms_pct": 1.215408598660998,
+    "settled_mean_pct": -0.6998432495368798
+   },
+   "settled_share_pct": 99.90386962890625,
+   "image_mean": 0.21142952774918858
+  },
+  "near": {
+   "before": {
+    "frame_rms_pct": 64.1296510501434,
+    "frame_mean_pct": -1.6063443077587527,
+    "settled_rms_pct": 7.45843035874514,
+    "settled_mean_pct": 0.8136667730037027
+   },
+   "now": {
+    "frame_rms_pct": 64.10882783803426,
+    "frame_mean_pct": -1.5951880923291102,
+    "settled_rms_pct": 7.268632752318502,
+    "settled_mean_pct": 0.8256581055731346
+   },
+   "settled_share_pct": 98.23455810546875,
+   "image_mean": 1.654950831475844
+  },
+  "sss": {
+   "before": {
+    "frame_rms_pct": 2.564531079361846,
+    "frame_mean_pct": -1.9563699550046796,
+    "settled_rms_pct": 2.5618950355139214,
+    "settled_mean_pct": -1.9564019574989266
+   },
+   "now": {
+    "frame_rms_pct": 2.564522501875007,
+    "frame_mean_pct": -1.9563461223692065,
+    "settled_rms_pct": 2.5618864460987543,
+    "settled_mean_pct": -1.9563781178337403
+   },
+   "settled_share_pct": 99.932861328125,
+   "image_mean": 3.82250223228228
+  },
+  "glass": {
+   "before": {
+    "frame_rms_pct": 14.605599823343269,
+    "frame_mean_pct": -0.404099205933339,
+    "settled_rms_pct": 13.887241895475592,
+    "settled_mean_pct": -0.3702633668234687
+   },
+   "now": {
+    "frame_rms_pct": 14.484056469774732,
+    "frame_mean_pct": -0.39183114669506974,
+    "settled_rms_pct": 13.878605161506135,
+    "settled_mean_pct": -0.36675202530312484
+   },
+   "settled_share_pct": 95.93505859375,
+   "image_mean": 0.847500310291619
+  }
+ },
+ "own_part_noise": {
+  "area": {
+   "own_part_mean": 1.2504446009703485,
+   "mean_of_4096_samples_before": 1.250453680160808,
+   "rms_between_the_two_4096_sample_means_pct": 3.2321776662353754,
+   "rows": {
+    "before: independent numbers, next-event estimate alone, frames of 16": {
+     "rms_error_pct_of_mean": [
+      18.338210320789546,
+      17.831011711536746,
+      18.50447855611411
+     ],
+     "ms_for_64_samples": 31.34009998757392
+    },
+    "stratified numbers, next-event estimate alone, frames of 16": {
+     "rms_error_pct_of_mean": [
+      13.147889920342138,
+      13.13455166239175,
+      12.064802314172208
+     ],
+     "ms_for_64_samples": 33.34389999508858
+    },
+    "independent numbers, emitter shared with the continuation, frames of 16": {
+     "rms_error_pct_of_mean": [
+      12.843771111775517,
+      13.154406537032362,
+      12.32875898678303
+     ],
+     "ms_for_64_samples": 32.57409999787342
+    },
+    "adopted: stratified, shared, frames of 16 with one sequence": {
+     "rms_error_pct_of_mean": [
+      9.854114318683594,
+      10.379849438695937,
+      9.46400262968458
+     ],
+     "ms_for_64_samples": 35.18439999606926
+    },
+    "adopted estimator, frames of 16, each its own sequence": {
+     "rms_error_pct_of_mean": [
+      10.1088431219682,
+      10.598902167538105,
+      9.787402105266814
+     ],
+     "ms_for_64_samples": 35.30089999549091
+    },
+    "before, frames of 2": {
+     "rms_error_pct_of_mean": [
+      18.109947555907393,
+      17.925831241724065,
+      18.162878352842327
+     ],
+     "ms_for_64_samples": 224.0181999950437
+    },
+    "adopted, frames of 2 with one sequence": {
+     "rms_error_pct_of_mean": [
+      10.495878401264662,
+      9.833023261338603,
+      10.399187348637021
+     ],
+     "ms_for_64_samples": 256.64639999740757
+    }
+   }
+  },
+  "cushion": {
+   "own_part_mean": 0.11672001663414834,
+   "mean_of_4096_samples_before": 0.11671823421923867,
+   "rms_between_the_two_4096_sample_means_pct": 0.42889579632025226,
+   "rows": {
+    "before: independent numbers, next-event estimate alone, frames of 16": {
+     "rms_error_pct_of_mean": [
+      3.00167419062761,
+      2.9550976092257644,
+      3.025814428707378
+     ],
+     "ms_for_64_samples": 19.448899998678826
+    },
+    "stratified numbers, next-event estimate alone, frames of 16": {
+     "rms_error_pct_of_mean": [
+      1.570179262680524,
+      1.5333945866106466,
+      1.5766392358695873
+     ],
+     "ms_for_64_samples": 21.670299989636987
+    },
+    "independent numbers, emitter shared with the continuation, frames of 16": {
+     "rms_error_pct_of_mean": [
+      3.00167419062761,
+      2.9550976092257644,
+      3.025814428707378
+     ],
+     "ms_for_64_samples": 19.13780000177212
+    },
+    "adopted: stratified, shared, frames of 16 with one sequence": {
+     "rms_error_pct_of_mean": [
+      1.2654821607356128,
+      1.220955752838375,
+      1.251525616233213
+     ],
+     "ms_for_64_samples": 21.92250000371132
+    },
+    "adopted estimator, frames of 16, each its own sequence": {
+     "rms_error_pct_of_mean": [
+      1.570179262680524,
+      1.5333945866106466,
+      1.5766392358695873
+     ],
+     "ms_for_64_samples": 21.962700004223734
+    },
+    "before, frames of 2": {
+     "rms_error_pct_of_mean": [
+      3.0263230931199376,
+      2.9966597971497526,
+      3.073137555790441
+     ],
+     "ms_for_64_samples": 134.8983999923803
+    },
+    "adopted, frames of 2 with one sequence": {
+     "rms_error_pct_of_mean": [
+      1.3375359343280333,
+      1.3492294611741313,
+      1.456417439618905
+     ],
+     "ms_for_64_samples": 154.7782000125153
+    }
+   }
+  },
+  "near": {
+   "own_part_mean": 0.9203618649676434,
+   "mean_of_4096_samples_before": 0.92034590219665,
+   "rms_between_the_two_4096_sample_means_pct": 0.7183302447287822,
+   "rows": {
+    "before: independent numbers, next-event estimate alone, frames of 16": {
+     "rms_error_pct_of_mean": [
+      3.4177132426324994,
+      3.484280302302034,
+      3.4704066865840257
+     ],
+     "ms_for_64_samples": 227.68830000131857
+    },
+    "stratified numbers, next-event estimate alone, frames of 16": {
+     "rms_error_pct_of_mean": [
+      2.7578232209300233,
+      2.7521975780227206,
+      2.761801234330349
+     ],
+     "ms_for_64_samples": 170.70610000519082
+    },
+    "independent numbers, emitter shared with the continuation, frames of 16": {
+     "rms_error_pct_of_mean": [
+      3.4177132426324994,
+      3.484280302302034,
+      3.4704066865840257
+     ],
+     "ms_for_64_samples": 167.41359999286942
+    },
+    "adopted: stratified, shared, frames of 16 with one sequence": {
+     "rms_error_pct_of_mean": [
+      2.433949239541149,
+      2.404615628926694,
+      2.4406843320986877
+     ],
+     "ms_for_64_samples": 128.99879999167752
+    },
+    "adopted estimator, frames of 16, each its own sequence": {
+     "rms_error_pct_of_mean": [
+      2.7578232209300233,
+      2.7521975780227206,
+      2.761801234330349
+     ],
+     "ms_for_64_samples": 140.05760000145528
+    },
+    "before, frames of 2": {
+     "rms_error_pct_of_mean": [
+      3.3492708402554165,
+      3.4155544211072386,
+      3.499982286017388
+     ],
+     "ms_for_64_samples": 1078.3480999962194
+    },
+    "adopted, frames of 2 with one sequence": {
+     "rms_error_pct_of_mean": [
+      2.3599564131510955,
+      2.3709523866691433,
+      2.504067969999578
+     ],
+     "ms_for_64_samples": 1019.7539999935543
+    }
+   }
+  },
+  "sss": {
+   "own_part_mean": 2.389246103577572,
+   "mean_of_4096_samples_before": 2.3892400264097726,
+   "rms_between_the_two_4096_sample_means_pct": 0.13554774335668726,
+   "rows": {
+    "before: independent numbers, next-event estimate alone, frames of 16": {
+     "rms_error_pct_of_mean": [
+      0.531104237674507,
+      0.5125487100865112,
+      0.4937500305302778
+     ],
+     "ms_for_64_samples": 89.37049999076407
+    },
+    "stratified numbers, next-event estimate alone, frames of 16": {
+     "rms_error_pct_of_mean": [
+      0.531104237674507,
+      0.5125487100865112,
+      0.4937500305302778
+     ],
+     "ms_for_64_samples": 90.62730000005104
+    },
+    "independent numbers, emitter shared with the continuation, frames of 16": {
+     "rms_error_pct_of_mean": [
+      0.531104237674507,
+      0.5125487100865112,
+      0.4937500305302778
+     ],
+     "ms_for_64_samples": 88.63449998898432
+    },
+    "adopted: stratified, shared, frames of 16 with one sequence": {
+     "rms_error_pct_of_mean": [
+      0.531104237674507,
+      0.5125487100865112,
+      0.4937500305302778
+     ],
+     "ms_for_64_samples": 91.81659999012481
+    },
+    "adopted estimator, frames of 16, each its own sequence": {
+     "rms_error_pct_of_mean": [
+      0.531104237674507,
+      0.5125487100865112,
+      0.4937500305302778
+     ],
+     "ms_for_64_samples": 90.9587000060128
+    },
+    "before, frames of 2": {
+     "rms_error_pct_of_mean": [
+      0.582039466577601,
+      0.5214304139211484,
+      0.5672170648413507
+     ],
+     "ms_for_64_samples": 651.8080000096234
+    },
+    "adopted, frames of 2 with one sequence": {
+     "rms_error_pct_of_mean": [
+      0.582039466577601,
+      0.5214304139211484,
+      0.5672170648413507
+     ],
+     "ms_for_64_samples": 679.3125999975018
+    }
+   }
+  }
+ },
+ "stage_times": {
+  "area": [
+   "seed 100 build 1.52 s  trace 51 ms / 16 spp  read 40 ms {'exposure': 89, 'link_relation': 523, 'spatial_weights': 56, 'relations': 111, 'state_source': 118, 'state_response': 407, 'state_coupling': 180}",
+   "memory: torch reserved 6.23 GB, device free 8.09 GB"
+  ],
+  "cushion": [
+   "seed 100 build 4.30 s  trace 6 ms / 16 spp  read 335 ms {'exposure': 98, 'link_relation': 3104, 'state_source': 152, 'state_response': 525, 'state_coupling': 374, 'state_assemble': 129, 'state_finalize': 132}",
+   "memory: torch reserved 4.46 GB, device free 9.93 GB"
+  ],
+  "near": [
+   "seed 100 build 4.74 s  trace 219 ms / 16 spp  read 53 ms {'exposure': 104, 'link_relation': 1709, 'spatial_weights': 120, 'relations': 202, 'patch_geometry': 61, 'state_source': 133, 'state_response': 940, 'state_coupling': 704, 'state_generator': 196, 'state_assemble': 284, 'state_finalize': 285}",
+   "memory: torch reserved 10.58 GB, device free 3.03 GB"
+  ],
+  "sss": [
+   "seed 100 build 7.43 s  trace 90 ms / 16 spp  read 62 ms {'exposure': 90, 'link_relation': 1644, 'spatial_weights': 112, 'relations': 204, 'patch_geometry': 60, 'state_source': 134, 'state_response': 3809, 'state_coupling': 629, 'state_generator': 163, 'state_assemble': 323, 'state_finalize': 323}",
+   "memory: torch reserved 10.55 GB, device free 3.13 GB"
+  ],
+  "glass": [
+   "seed 100 build 2.46 s  trace 615 ms / 16 spp  read 38 ms {'spatial_weights': 153, 'relations': 129, 'state_source': 160, 'state_response_q': 357, 'state_couple_E1': 131, 'state_response_single': 426, 'state_generator': 234, 'state_response_E': 123, 'state_couple_response_learned': 287, 'state_couple_response_explicit': 357}",
+   "memory: torch reserved 4.96 GB, device free 9.11 GB"
+  ]
+ }
+}
