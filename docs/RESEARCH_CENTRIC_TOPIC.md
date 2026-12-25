@@ -1,6 +1,6 @@
 # Research topic — Dynamic learned global illumination with CoFLO
 
-The objective is physically credible, high-fidelity learned global illumination after geometry edits, reusing valid learned response and transport state while updating invalid dependencies at favorable quality-matched lifecycle cost. Stationary receivers can change even when their own geometry does not.
+The objective is physically credible, high-fidelity learned global illumination after geometry edits, reusing valid learned response and transport state while updating invalid dependencies at favorable quality-matched lifecycle cost. Stationary receivers can change even when their own geometry does not. The central question at present: after a geometry edit, can the valid factors of the learned transport representation be kept while only the needed ones are renewed? Recomputing the whole state faster does not answer it.
 
 CoFLO separates reusable intrinsic response from editable free-space coupling. The intended contribution requires joint evidence of complex transport fidelity (including sharp interreflection), correct dynamic response and practical economics. Neither a local scattering surrogate, frozen weights, nor a cache alone establishes this contribution.
 

@@ -1,0 +1,140 @@
+{
+ "status": "confirmatory runs of a frozen protocol; not adopted",
+ "worklog": "docs/worklogs/149_WORKLOG_SELECTIVE_UPDATE_OF_THE_GLOBAL_FACTORS.md",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "figures": [
+  "01_error_of_the_selective_update_beside_the_error_of_the_generator.png",
+  "02_tolerance_share_made_again_and_deviation.png",
+  "03_what_changes_the_tokens.png",
+  "04_physically_changed_transport_and_renewed_factors.png",
+  "05_long_sequences_of_edits.png",
+  "06_state_build_all_factors_new_vs_selective_update.png",
+  "07_after_an_edit_path_traced_vs_all_new_vs_selective_with_error_maps.png",
+  "08_after_an_edit_controls_against_all_factors_new.png"
+ ],
+ "verdicts": {
+  "V1": {
+   "value": {
+    "near": {
+     "renewed": 0,
+     "same_bits": true,
+     "E": 5.5843209167960595e-08
+    },
+    "sss": {
+     "renewed": 0,
+     "same_bits": true,
+     "E": 6.188918888483386e-08
+    },
+    "area": {
+     "renewed": 0,
+     "same_bits": true,
+     "E": 5.532673696961865e-08
+    },
+    "glass": {
+     "renewed": 0,
+     "same_bits": true,
+     "E": 6.067567426271125e-08
+    }
+   },
+   "supported": true
+  },
+  "V2": {
+   "value": {
+    "near": {
+     "median": 0.07618683001531393,
+     "max": 0.16156202143950996
+    },
+    "sss": {
+     "median": 0.07025117739403454,
+     "max": 0.141287284144427
+    },
+    "area": {
+     "median": 0.11759868421052631,
+     "max": 0.15625
+    },
+    "glass": {
+     "median": 0.09539473684210525,
+     "max": 0.20559210526315788
+    }
+   },
+   "supported": true
+  },
+  "V3": {
+   "value": {
+    "near": {
+     "J": 0.00034884833544160707,
+     "SE": 0.003772054460801337
+    },
+    "sss": {
+     "J": 0.0008203023145139738,
+     "SE": 0.0055261844784464335
+    },
+    "area": {
+     "J": 0.00028559438559801073,
+     "SE": 0.0026036476541797626
+    },
+    "glass": {
+     "J": 0.0005680259346651741,
+     "SE": 0.004993820919604759
+    }
+   },
+   "supported": true
+  },
+  "V4": {
+   "value": {
+    "near": {
+     "SE": 0.000516028588749648,
+     "J": 8.500836461422696e-05,
+     "image": 3.512913055603306e-05
+    },
+    "sss": {
+     "SE": 0.0019700335489815646,
+     "J": 0.0005135377973196579,
+     "image": -0.012746887398523477
+    },
+    "area": {
+     "SE": 0.0005619457186252161,
+     "J": 0.00014448996034434943,
+     "image": -7.613071160150753e-06
+    },
+    "glass": {
+     "SE": 0.0006770856004361045,
+     "J": 0.000371317487789926,
+     "image": -0.00028435312578523053
+    }
+   },
+   "supported": true
+  },
+  "V5": {
+   "value": {
+    "near": {
+     "walk": 0.0004649609716458023,
+     "slide": 0.00030199936046536975
+    },
+    "sss": {
+     "walk": 0.0011660965839313767,
+     "slide": 0.001002659005180107
+    },
+    "area": {
+     "walk": 0.0003294745766025094,
+     "slide": 0.0003073423998361446
+    },
+    "glass": {
+     "walk": 0.0005493193320626665,
+     "slide": 0.0010929159547097306
+    }
+   },
+   "supported": true
+  },
+  "V6": {
+   "value": {
+    "near": 0.021872929048610858,
+    "sss": 0.05653484482196734,
+    "area": -0.0013983661103443717,
+    "glass": 0.003383837595305315
+   },
+   "supported": false
+  }
+ }
+}

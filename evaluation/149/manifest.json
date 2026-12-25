@@ -1,0 +1,100 @@
+{
+ "worklog": "docs/worklogs/149_WORKLOG_SELECTIVE_UPDATE_OF_THE_GLOBAL_FACTORS.md",
+ "status": "confirmatory runs of a frozen protocol",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/, freeze commit f1050458",
+ "sources": "results/coflo149/final/ (not tracked); references and poses results/coflo148/final/ (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-3 % of each scene's image mean; differences between arms +-0.3 %",
+ "raw": {
+  "cost_area_kept_1.json": "bbd96ada11901266da4b1bf1b50a23aa0da7eed607633f3b01c24f48c49ae4b7",
+  "cost_area_kept_4.json": "acd9f1d1d476b7874ed547eb5408fbc349ba6578778e94275abf9493fb831f5f",
+  "cost_area_new_2.json": "8f87859127c42ee4ec97eeb5cab4dff76446f5de8f31029f3370d7d729386cc8",
+  "cost_area_new_3.json": "7fec7c340a9429f0e7c90fcbbd7d5ee40bbdfd1900a09dd9dfaff281faf7fc22",
+  "cost_glass_kept_1.json": "2ae51e1b8c8f9e3f056fcf8477e879f235fc1439ad7260b9781c458832e714a5",
+  "cost_glass_kept_4.json": "7e03b78b10b6d981b4585e2a0a80bb549128153aa0b9d7cf610ffa7b348036e7",
+  "cost_glass_new_2.json": "443fd187dd9da91533d4ae761ab330ce79d9b6b95641205cb749a339aaf00764",
+  "cost_glass_new_3.json": "b9b339c4d2133bcb6ff4da8974dbb9b49935348866aadf9c3809ebd6af95e576",
+  "cost_near_kept_1.json": "bc7bae30b70847f5c7e16e4f7f9c6d7a2e7562c43145e9c328db6ed0f27818bc",
+  "cost_near_kept_4.json": "f68324bbe9f6868b8ff0a1161b8337dccda54c9cff973bca213260d60f88126c",
+  "cost_near_new_2.json": "53a44f87591c9436a6563b987620159f2ac70ccbc4a00be4f3d3fad0f0262209",
+  "cost_near_new_3.json": "ccafd9bef5ca2a6ef45bdee2ddcb9bc497fa946a9fc06a4b3fc05cecbd63ab5c",
+  "cost_sss_kept_1.json": "34b43068b3932b6e352d6ea78c69a8de4a3e66db4051968d83b56ddee3458c00",
+  "cost_sss_kept_4.json": "80c8ba4130232e14a66f0e903f6ac10988fbc34cb7b8e6b951cbdb782b821ad8",
+  "cost_sss_new_2.json": "2542d8eb46773af7ccf7e0562335be605f870bf52ed4007c52c994f4aa5df00a",
+  "cost_sss_new_3.json": "0135f712cc12dcf91ab69748523c24d480f038b5f629d7e75081bc413f4dae2c",
+  "dependency_area.json": "a410557fc08ffb13e5eed17fe7da251117a72c1ee3d98046eb30ac51fc0d1dda",
+  "dependency_glass.json": "7dcf3848b153fcd89fb27e201916b4a4cf9b5c840e81ba9649247c83c8784f63",
+  "dependency_near.json": "2fc401255d6c2ae97adc499b5543d4685fae12d9230de66bf52cfd6f30a1dcfc",
+  "dependency_sss.json": "91452fb586ed61d721e8cfbe4ef64650796e6b06ad8168175d086a28041f5cb5",
+  "done.txt": "ae57e881295c9308c56c6ace830e8b192853b50d4b3bedb7ac0e2c155aad5e70",
+  "exact_area.json": "37ed6f26d9de206d61439a1761cfdac57261f2c7a7f34621f61876e110eabaf6",
+  "exact_glass.json": "6e34873e8bd707fc57fdaabb124166febc7f46dab09303c9bf3a630f3fee299b",
+  "exact_near.json": "3b16955c1f5f994dc282bcb8b5da162e4f2c5610913d9ad5a35f6f7e2098db4c",
+  "exact_sss.json": "b928d57b82e95ea6d0da5c840cd06281797d6c1f8a64bb521670558e1ad76e03",
+  "images_area.npz": "4c30a8cbe3f4a7f7313f63a5f79e32caa6bdc5348b2d5bbacb4e6ae47f0da9eb",
+  "images_glass.npz": "b2dc6036802e9fc7c992d1abc1034ee10f0ef5244697e9d9ebd8099fc2ab0a45",
+  "images_near.npz": "1f1922893c5d4b88ecfb78b793c3db85a519c871926134a2269a38a6053ced77",
+  "images_sss.npz": "4c16c0aae500f3ca2d6c1aa407f4e5cfe06280d8205bb18e828e0e0330434c53",
+  "reuse_area.json": "c02feab4290fbddbd0f2bffd6bc98077fe66afdace703623dd01ba6aa31edad7",
+  "reuse_glass.json": "6c4b7e0bf93d04e7a2d3ee7565b36557e69cd91155b33d8095581a5d08b6f611",
+  "reuse_near.json": "5bbcfbfd5560fb68f2471024842d9c362406d6f005cb3266314a5ba2b06c219f",
+  "reuse_sss.json": "6cfffe84b782f410b60569013746d19b8e7ccef32f497554567156bbe2b0b7a2",
+  "sequence_area.json": "4a283c6292297f8ae48167ae2962ff4957e73f1000a917ddc80b92bdb4f9aa72",
+  "sequence_glass.json": "73521f5bbe6302646f8461c56d297737bacffac21756363a8c9b387ac405e7ba",
+  "sequence_near.json": "817ea3c484823886e571f715d0bf108708f2425bdeaf2a50bbb467d5418252f0",
+  "sequence_sss.json": "6a5cadd44391a78daaee5a0898336030e61a8723779e2ac6cc2ea569d2100a91",
+  "started.txt": "9a72e64029223a56d7b56ce186c2ce27a4ebbabe51ddc96c453946503d0ddda2",
+  "values_done.txt": "cb9efe834211f0316993a6020f6568324dfbe282282ef62b7f911090a308b9cc"
+ },
+ "files": {
+  "01_error_of_the_selective_update_beside_the_error_of_the_generator.png": {
+   "sha256": "5eff2e6bd208f0dec72631a9f4f8638b8adbd0e961e15d2c6cd6987cc0d01502",
+   "bytes": 65480
+  },
+  "02_tolerance_share_made_again_and_deviation.png": {
+   "sha256": "f80f1f07cb8d3e4fb2fb1ab01a8c052cea6a7c06794b69aafef6c09b0dbda982",
+   "bytes": 95556
+  },
+  "03_what_changes_the_tokens.png": {
+   "sha256": "ae8ff0a919064d4c1212b3a5b34891f6bb327722364d4238b6273e0ca529d757",
+   "bytes": 74713
+  },
+  "04_physically_changed_transport_and_renewed_factors.png": {
+   "sha256": "80ddef39ddb491fbd0dc107c9913f49aa0936b145a8abe4fce944f965e5c1b4c",
+   "bytes": 55256
+  },
+  "05_long_sequences_of_edits.png": {
+   "sha256": "cd8b9ae716c82663b17e6a97d48258bdbc632c7751040ff811fd31ef8681d657",
+   "bytes": 139506
+  },
+  "06_state_build_all_factors_new_vs_selective_update.png": {
+   "sha256": "3c9bea9c94d9afa02f4a50a1a16f05feb0f3190e30d2b60c3445a0c1dbbc3aea",
+   "bytes": 77676
+  },
+  "07_after_an_edit_path_traced_vs_all_new_vs_selective_with_error_maps.png": {
+   "sha256": "bb07a4694577973125f2e8a52bb409543348fff3d8136ca6b113794cda3670de",
+   "bytes": 2038402
+  },
+  "08_after_an_edit_controls_against_all_factors_new.png": {
+   "sha256": "6b8a6ee94bf857ddb15c83b4ed71203daa372c70eeb93c77455c833d758b9a95",
+   "bytes": 757113
+  },
+  "index.html": {
+   "sha256": "4e30384eaefc4cea9a988cfe00636bcb77230a522a67c0201881e565eee24c77",
+   "bytes": 13033
+  },
+  "index.pdf": {
+   "sha256": "ea1ed22f135810d168ccde76a9851708c32cf45e02f30eecef3b5d375cd5bf91",
+   "bytes": 3191407
+  },
+  "numbers.json": {
+   "sha256": "1968312eee4ea456603d77de9b0b6660c8d824a0b70c5405accf74a407914be2",
+   "bytes": 76045
+  },
+  "summary.json": {
+   "sha256": "44e80c1b77cce2c9608e7da7f2f5cd44a7d42d001bd3fb29293e9ffee5e280dc",
+   "bytes": 3250
+  }
+ }
+}
