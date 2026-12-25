@@ -102,13 +102,15 @@ class TestLayoutDomains(unittest.TestCase):
         return out
 
     def test_reference_lattices_everywhere_equal_the_dense_states(self):
-        """Equal up to what the dense states differ by when they are built twice (the order of the sums on the device is not
-        fixed, and the sampled steps after it follow)."""
-        dense, again, full = self.states(None), self.states(None), self.states(self.full)
+        """Equal up to rounding: it moves a few of the sampled steps, so the patches differ by noise that averages out over
+        seeds (experiments/coflo144/layout_bias.py). The scale is the distance to another seed. Builds with one seed came to
+        0.33 (b_2) and 0.63 (b_3) of it at most; the total flux of such builds differs by about 1e-4."""
+        dense, full, other = self.states(None), self.states(self.full), self.states(None, seed=900)
         far = lambda x, name: float((dense[name] - x[name]).norm() / dense[name].norm())
-        self.assertLess(far(full, "q"), 1e-6)
-        for name in ("single", "b3"):
-            self.assertLess(far(full, name), 3 * far(again, name) + 1e-3, name)
+        self.assertLess(far(full, "q"), 1e-6, "q")
+        for name, part in (("single", .5), ("b3", .8)):
+            self.assertLess(far(full, name), part * far(other, name), name)
+            self.assertLess(abs(float(full[name].sum() / dense[name].sum()) - 1), 5e-4, f"{name}, total flux")
 
     def test_fewer_nodes_on_the_walls_keep_the_flux(self):
         dense, small, other = self.states(None), self.states(self.small), self.states(None, seed=900)

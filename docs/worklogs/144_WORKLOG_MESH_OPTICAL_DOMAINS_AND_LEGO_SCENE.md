@@ -542,3 +542,129 @@ halves differ by 100 % in blocks).
 
 Cost: the atlas carrier took 2 h 7 min to build (five builds side by side), the kernel 4,750 s (843 s on the grid), one training record 2,000 s, of
 which 1,500 s are the form factors (4,096 rays a patch); on the grid a record took about 350 s. The time is not attributed further.
+
+### 4.8 The trained Global generator on separate faces: training, memory, first rendered result (development, chains I to L)
+
+**Repeat spread of the layout test (chain J, vislab70).** Four dense and four layout builds of the small scene of `tests/test_coflo_layout_domains.py`:
+b_2 differs by 6e-4 to 1.3e-3 between two dense builds and by 4e-4 to 1.9e-3 between a dense and a layout build. The 1.080e-3 of 4.5 lies inside
+the spread between dense builds; the merge is not needed to explain it. The test's limit was not changed.
+
+**Training** (`dev_e2`: 8,693 patches, state layout, 4 records of 16 launches, floor 0.5, clip 1, 20,000 steps, 3,657 s, one seed). No collapse.
+Validation record at the last step: flux 0.926 / 0.971 / 0.949, loss 85.7, relative L2 of the bins 0.79, which holds the noise of the record as well.
+
+**Memory.** The learned state ran out of memory twice on the RTX 3090, and two changes of the package removed it:
+
+- *Exit rays of the glass* (chain I). An atom gives an exit at every internal hit, and the rays were thinned only after the last chunk; about 126 M rays
+  were held. `ExitRays.bound` thins to 4 x the budget whenever more than 8 x are held while rays are added. It keeps the mean and adds
+  sampling noise (`test_exit_rays_bounded_while_they_are_added_keep_the_mean`).
+- *Boundary rows of a state* (chain K, 4.47 GiB). `FunctionalField.compact` copied the rows of a domain. Consecutive rows are now read in place;
+  the result is for reading only (`test_compact_rows_are_read_in_place_where_they_are_consecutive`).
+
+With both, each half of the learned arm runs through: production states 1,440 s and 1,407 s, torch peak 18.41 GB.
+
+**Image against the path-traced reference** (256 x 256, 12,632 pixels on the model, two halves of 32 camera samples a pixel, reference 2 x 2,048
+samples; eps is the block metric of `stats_b.debiased` over the two halves, with its bootstrap standard error; `lego_run.py score`):
+
+| camera image | eps | se | flux R / G / B |
+| --- | --- | --- | --- |
+| learned, production composition (trained Global generator) | 0.026 | 0.011 | 0.973 / 1.025 / 1.012 |
+| learned local responses, explicit orders | 0.030 | 0.011 | 0.958 / 1.026 / 1.012 |
+| physical control, explicit orders | 0.046 | 0.007 | 0.939 / 1.020 / 1.012 |
+| control: light-traced states | 0.059 | 0.014 | 0.945 / 1.016 / 1.011 |
+| camera part alone (EMIT + L1 + L2), no state | 0.251 | 0.015 | 0.699 / 0.934 / 1.005 |
+
+| production composition by part | pixels | eps | se | flux R / G / B |
+| --- | --- | --- | --- | --- |
+| sand | 3,121 | 0.013 | 0.010 | 0.971 / 0.990 / 0.997 |
+| yellow (medium) | 5,057 | 0.024 | 0.013 | 0.972 / 1.047 / 1.149 |
+| yellow_solid | 348 | 0.069 | 0.010 | 0.946 / 1.029 / 0.966 |
+| gray_open | 497 | 0.036 | 0.023 | 0.957 / 0.985 / 0.993 |
+| glass_clear | 104 | 0.000 | 0.086 | 0.882 / 1.034 / 1.006 |
+
+Observations.
+
+1. The arms are not ranked by these numbers. The light-traced control, which holds no learned part, has the largest eps, with two launches of 2 M
+   packets a state; the states' own noise is part of every row. Orders 3 and up alone, production against light-traced: eps 0.16, se 0.11.
+2. The Global part is a small share of this image: orders 3 and up carry about 10 % of the image flux. An image error of 0.026 says little about
+   the generator's own error.
+3. The blue of the yellow medium is 14 to 15 % too bright in every arm, and 13.8 % too bright in the camera part alone. It comes from the camera's
+   own paths or from the reference, not from a state and not from training. Not attributed.
+4. The glass part cannot be judged: red / green / blue 1.01 / 1.20 / 1.22 in one half and 0.75 / 0.87 / 0.79 in the other.
+
+Limits: development run, no frozen protocol, one scene pose, one view, one training seed; the second-hit camera order (`trace()`), not the first-hit order that
+became the default in 41740cdb. Data: `results/coflo144/dev_e2` on vislab70, copy of the states' images and `lego_compare.png` in the same folder of the main checkout.
+
+### 4.9 Wrong single-precision sums on the RTX 5080: cause (measurement, 2026-12-25)
+
+Owner request: reproduce the loss of the single-precision scatter-add reported in worklog 147 (section 30, item 2). It is reproduced, and it is
+the same fault as item 1 of section 2.4. **Correction to that item:** the doubling does not belong to Dr.Jit 0.4.6 on every card. Neither
+RTX 3090 shows it.
+
+**Cause.** `JitFlag.AtomicReduceLocal` of Dr.Jit is on by default. For float32 adds alone it calls a generated function, `reduce_add_f32`,
+that adds up the lanes of a warp before the write to memory. In a kernel that traces rays this gives wrong sums on the local RTX 5080
+(driver 610.88, Windows). The text of the function is the same on the RTX 3090 (driver 550.54.15, Linux), where every sum is right. Card, driver
+and system are not separated, and which instruction behaves differently was not examined.
+
+Sum divided by the exact sum, 2^20 lanes, Cornell box, RTX 5080 (`experiments/coflo144/scatter_reduce_probe.py`, 3 draws):
+
+| lanes a cell | float32, switch on | float32, switch off | float64 and uint32, switch on |
+| --- | --- | --- | --- |
+| 4 | 2.000 | 1.000 | 1.000 |
+| 16 | 2.000 | 1.000 | 1.000 |
+| 256 | 1.50 | 1.000 | 1.000 |
+| 65,536 | 0.08 to 0.09 | 1.000 | 1.000 |
+
+Float32 is also exact with the switch on when the values are evaluated (`dr.eval`) before the scatter, so that the scatter runs in a kernel
+without ray tracing. Evaluating only the output buffer does not help. The number of depths, a mask, the kind of loop and the length of the
+kernel play no part.
+
+**Mitsuba's film** has the same fault. Relative RMSE of one `mi.render` call on the RTX 5080 (256 x 256, path depth 6, reference 3,200 samples):
+
+| samples in the call | box, switch on | box, switch off | gaussian, switch on | gaussian, switch off |
+| --- | --- | --- | --- | --- |
+| 1 | 1.263 | 1.263 | 0.855 | 0.812 |
+| 16 | 0.320 | 0.320 | 0.464 | 0.195 |
+| 32 | 0.207 | 0.207 | 0.456 | 0.135 |
+| 64 | 0.365 | 0.157 | 0.342 | 0.098 |
+| 1,024 | 0.515 | 0.045 | 0.225 | 0.026 |
+
+With the switch off the numbers equal those of the RTX 3090. Up to 32 samples a call and with a box filter, colour and weight are both exactly
+doubled and the image is right. This is the "Mitsuba 3.5.1 finding" of worklog 145A (section 12). Mitsuba's light tracer, whose film is not divided
+by a weight, comes out 1.91 to 1.96 times too bright on the RTX 5080. With the switch off it equals the RTX 3090.
+
+**Code of this repository.** `TransportCamera` adds in double precision or in torch. `coflo/rendering/film.py` evaluates its values first; run on the
+RTX 5080 its pixels agree with sums taken in numpy within 1.6e-7. `image()` of `experiments/coflo145/first_hit_limits.py` does neither: on the RTX
+5080 its images are exactly 2 times too bright, and equal within 3.3e-6 after division by the mean, so relative errors between them are unaffected.
+Older experiment scripts that were run on the RTX 5080 were not examined one by one. No switch is set in the package. Raw outputs:
+`results/coflo144/dev_scatter/`.
+
+### 4.10 The rule of the layout test (2026-12-25)
+
+**Failure.** On the candidate for the merge (36d7040d with the change of this worktree) 33 of 34 test files passed on vislab70.
+`test_reference_lattices_everywhere_equal_the_dense_states` of `tests/test_coflo_layout_domains.py` failed on b_2: distance 1.797e-3 against a limit
+of 1.256e-3. The same program had passed on d726a727; 36d7040d changes only comments in `coflo/` and `coflo_playground/` (compared by syntax tree).
+It is the check that already failed once in 4.5.
+
+**Cause: the rule.** The limit was 3 x the distance of one pair of dense builds + 1e-3, and that distance is itself a matter of chance: 5e-6 to
+1.5e-3 over 20 pairs. The limit therefore lay anywhere between 1.0e-3 and 5.5e-3. `layout_repeat.py 5` applies the rule to every choice of three
+builds, one process for each version of the code:
+
+| third build | with the change of this worktree | without it |
+| --- | --- | --- |
+| a layout build | fails in 20 of 100 | fails in 2 of 100 |
+| a dense build (no layout anywhere) | fails in 2 of 60 | fails in 0 of 60 |
+
+The choices of one process share their builds, so 20 against 2 does not compare the two versions. `layout_bias.py 8` does, with 8 seeds each:
+
+- *The change has no part in it.* `ExitRays.bound` was called 1,584 times in this scene and never thinned. The distance of b_2 between a dense and a
+  layout build of one seed is 9.6e-4 on average with the change (3.6e-4 to 2.3e-3) and 1.05e-3 without it (3.5e-4 to 1.8e-3).
+- *Noise, not an error of the layout.* The mean of the 8 differences is 4.2e-4 for b_2 and 1.6e-3 for b_3; noise alone gives 4.0e-4 and 1.25e-3.
+  Without the change: 3.1e-4 and 1.4e-3 against 4.1e-4 and 1.3e-3. Total flux, layout minus dense: -1.6e-5 +- 1.6e-5 (b_2), -5.7e-5 +- 3.4e-5 (b_3).
+  An error below about 4e-4 (b_2) or 1.5e-3 (b_3) of the patch flux would not have been seen.
+
+**New rule**, chosen from these spreads and that of chain J (4.8), before the checks below. The scale is the distance to a build with another seed,
+which is stable (6.3e-3 to 9.0e-3): b_2 below 0.5 and b_3 below 0.8 of it, and new, the total flux of both within 5e-4. The limit of b_2 is now 3.9e-3 to
+4.0e-3, inside the range it had by chance; that of b_3 is 6.2e-3 to 7.3e-3 (before 6.2e-3 to 1.6e-2).
+
+**Checks.** Nine repeats in three processes: all pass, largest values 1.74e-3 (b_2), 5.1e-3 (b_3), 1.8e-4 (total flux). A layout build whose wall
+reflectance is wrong by 0.3 % or by 0.1 % is rejected: its total flux in b_2 is off by 5.4e-3 and 1.9e-3.
