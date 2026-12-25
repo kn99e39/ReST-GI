@@ -612,3 +612,9 @@ tracer: `experiments/ecro_opt128/render128.py` sets `D01_LOOP_RECORD=0`, and `ex
 switches `LoopRecord` off, because with recorded loops the film of `mi.render` came out wrong on this card (its note of
 2026-12-04; by its description the fault of item 1, which I have not shown). The measurements of item 4 stand. Whether
 the loop works for `area` with loop recording on was not tried.
+
+## Addendum 2 (2026-12-25): which reference the fault touches
+
+Item 1 above says that the reference of `cushion` is about 0.6 % too bright. The references were rendered again with the
+switch off: only the `max_depth` 2 reference of that room is ([WL146D](146D_WORKLOG_LINK_COUPLING_ON_MESH_SURFACES.md),
+addendum 2). The `max_depth` 9 one, `area` and `glass` are right within 0.03 %.

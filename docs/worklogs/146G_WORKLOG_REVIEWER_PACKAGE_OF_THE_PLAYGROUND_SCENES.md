@@ -19,3 +19,7 @@ their `numbers.json`; built by `experiments/coflo145/report145_playground_scenes
 (`report145_playground_scenes.py --evaluation evaluation --out evaluation/146G`). Figures and numbers are the same. New
 in the text: the record numbers, the line that the commits are pushed, and the note that the reference of `cushion` is
 about 0.6 % too bright ([WL146D](146D_WORKLOG_LINK_COUPLING_ON_MESH_SURFACES.md), addendum).
+
+**Built a third time (2026-12-25).** The note on the reference of `cushion` was wrong: the reference of the whole image is
+right, and only the one of its direct light was 0.56 % too bright ([WL146D](146D_WORKLOG_LINK_COUPLING_ON_MESH_SURFACES.md),
+addendum 2). The page now says so and names the table it touches. Nothing else on the page is changed.

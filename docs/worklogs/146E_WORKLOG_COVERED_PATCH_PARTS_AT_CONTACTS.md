@@ -160,3 +160,21 @@ checkpoint is used by the cushion room.
 
 The reference of the cushion room used here is about 0.6 % too bright as a whole; estimate and effect on the numbers:
 [WL146D](146D_WORKLOG_LINK_COUPLING_ON_MESH_SURFACES.md), addendum.
+
+## Addendum 2 (2026-12-25): the table of item 4 against the references rendered again
+
+The addendum above is withdrawn: of the two references of this room only the `max_depth` 2 one was too bright
+([WL146D](146D_WORKLOG_LINK_COUPLING_ON_MESH_SURFACES.md), addendum 2). It enters the state part, so item 4 becomes, in the same unit:
+
+| build | floor within 25 px of the cube (2,813 px) | floor within 8 px (786 px) | cube | cushion | floor | frame |
+|---|---|---|---|---|---|---|
+| link coupling, section 20 | 4.44 / -3.13 | 5.48 / -3.95 | 1.27 / -1.01 | 2.15 / -1.48 | 1.90 / -1.17 | 1.43 / -0.98 |
+| link coupling, covered parts left out | 2.19 / -1.59 | 2.53 / -1.68 | 0.72 / -0.64 | 1.90 / -1.09 | 1.05 / -0.78 | 0.97 / -0.67 |
+| traced coupling, 128 x draft | 2.45 / -1.49 | 3.62 / -2.27 | 0.95 / -0.50 | 1.42 / -0.46 | 0.99 / -0.49 | 0.87 / -0.42 |
+| traced coupling, draft | 2.27 / -1.18 | 3.39 / -1.98 | 1.12 / -0.45 | 4.91 / -1.59 | 1.02 / -0.44 | 1.56 / -0.52 |
+
+Seeds 200 and 300 of the new build: 2.16 / -1.61 and 2.24 / -1.68 on the floor within 25 px, 0.95 / -0.65 and
+0.99 / -0.70 on the frame. The gain over section 20 stays. Compared with the traced coupling at 128 x draft, the state of
+the link coupling at draft has the smaller rms error beside the cube and on the cube, and the larger one on the cushion
+and over the frame (0.97 against 0.87 %; as reported 0.99 against 0.98 %). On the floor within 8 pixels of the cube the
+state is 1.7 % of the frame mean low, not 1.3 %.

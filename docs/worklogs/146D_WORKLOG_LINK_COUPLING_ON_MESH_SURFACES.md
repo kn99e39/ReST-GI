@@ -153,3 +153,54 @@ No reference was rendered again, so the factor of `cushion` and the soundness of
 a new render. The estimate was made on the CPU from images saved earlier
 (`results/coflo145/first_hit_dev/reference_check/estimate_from_saved_images.py` and `.log`, not tracked). The tables of this
 record, WL146E, WL146F and WL146G keep the stored reference.
+
+## Addendum 2 (2026-12-25): the references rendered again; the estimate of the addendum above is withdrawn
+
+The owner approved new renders of the four references on 2026-12-25. Local RTX 5080, Mitsuba 3.5.1, Dr.Jit 0.4.6;
+`results/coflo145/first_hit_dev/reference_check/render_again.py` (not tracked). Scene, sensor, integrator, seeds, sample
+count and calls of 256 samples are those of the stored images; only `dr.JitFlag.AtomicReduceLocal` is off. The branch
+moved from 36d7040d to 6ea257aa during the runs; those commits touch neither the scenes nor Mitsuba. Tables:
+`compare_again.py`, `.log` and `.json` in the same folder; with the stored references the script gives the numbers of
+`evaluation/146D/numbers.json` and `evaluation/146E/numbers.json` again.
+
+| reference | samples | new / stored, image mean | by tenths of the pixels by brightness | rms difference, % of the mean |
+|---|---|---|---|---|
+| `cushion`, `max_depth` 2 | 16,384 | 0.99438 | 0.99373 to 0.99482 | 1.112 |
+| `cushion`, `max_depth` 9 | 32,768 | 0.99974 | 0.99901 to 1.00070 | 0.331 |
+| `area` | 65,536 | 1.00000 | 1.00000 to 1.00000 | 0.001 |
+| `glass` | 16,384 | 1.00000 | 1.00000 to 1.00000 | 0.000 |
+
+- `cushion`, `max_depth` 2: 0.56 % too bright, as estimated. The camera's own part of the CoFLO image is 1.00003 of
+  the new image (0.99441 of the stored one; 4,096 samples).
+- `cushion`, `max_depth` 9: right within 0.03 %. My reading that one factor holds for both references of this room was
+  wrong, and with it the right-hand column of the table in the addendum above. Why the fault shows in the one image and
+  not in the other was not examined.
+- `area` and `glass`: the stored images are right; their numbers stand.
+
+The total image is compared with the `max_depth` 9 reference alone, so its numbers hold nearly as reported. The state
+part is compared with the difference of the two references, which was 0.64 % too small. So every build of this room is
+further below the reference in the state part than reported, by about 0.3 points of the frame mean:
+
+| `cushion`, frame, rms / mean in % of the frame mean, seed 100 | as reported | against the new references |
+|---|---|---|
+| total image, draft, camera of section 22 | 1.23 / -0.70 | 1.16 / -0.67 |
+| total image, draft, camera of section 21 | 1.95 / -0.70 | 1.90 / -0.67 |
+| total image, traced coupling at 128 x draft, same camera | 1.89 / -0.45 | 1.86 / -0.42 |
+| state part, link coupling of section 20 | 1.39 / -0.69 | 1.43 / -0.98 |
+| state part, link coupling, covered parts left out (section 21, the default) | 0.99 / -0.38 | 0.97 / -0.67 |
+| state part, traced coupling, 128 x draft | 0.98 / -0.14 | 0.87 / -0.42 |
+| state part, traced coupling, draft | 1.63 / -0.24 | 1.56 / -0.52 |
+
+Statements of section 20 that change with it (the unit there is the mean of the region):
+- Item 2, frame mean of the state part at the `low` budget: -2.40 % before (from the ratio of the two state references),
+  -0.95 % after; reported were -1.77 % and -0.32 %.
+- Item 5, state error on the cushion, rms: traced draft 4.12 to 4.72 %, traced 128 x 1.29 %, link coupling 1.90 to
+  1.97 %. In the frame mean of the state part the link-coupled state is 2.1 to 2.2 % below the reference, the traced one
+  at 128 x draft 0.9 % (reported: 1.5 to 1.6 % and 0.3 %). The traced build holds the same eight path orders as the
+  reference; where its 0.9 % come from was not examined.
+- Item 6, floor within 25 pixels of the cube: traced 128 x 1.89 / -1.15, link coupling 3.42 / -2.41, with visibility
+  elements to level 2 2.13 / -1.49.
+
+Not rendered again: the two references of the edited room (`edit_links.npz`, 8,192 samples in calls of 256; item 5 here and
+item 5 of section 21). Their numbers compare total images with a `max_depth` 9 reference. Figures, `numbers.json` and the
+tables of this record, WL146E, WL146F and WL146G keep the stored references; WL146E carries its table against the new ones.

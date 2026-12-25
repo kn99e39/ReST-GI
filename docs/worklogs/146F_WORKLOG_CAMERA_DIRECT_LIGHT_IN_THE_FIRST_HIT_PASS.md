@@ -118,3 +118,10 @@ module pass, and the modules `first_hit_renderer` (3), `playground` (17), `mediu
 
 The reference of `cushion` in item 4 is about 0.6 % too bright as a whole; estimate and effect on the numbers:
 [WL146D](146D_WORKLOG_LINK_COUPLING_ON_MESH_SURFACES.md), addendum. The noise table of item 3 does not use a Mitsuba reference.
+
+## Addendum 2 (2026-12-25): item 4 against the references rendered again
+
+The addendum above is withdrawn: the reference that item 4 uses for `cushion` (`max_depth` 9) is right within 0.03 %
+([WL146D](146D_WORKLOG_LINK_COUPLING_ON_MESH_SURFACES.md), addendum 2). Its row against the new image: frame 1.90 / -0.67 before and
+1.16 / -0.67 now, settled pixels 1.89 / -0.68 and 1.15 / -0.67. The rows of `area` and `glass` were checked the same way
+and do not change; those of `near` and `sss` do not use Mitsuba's film.

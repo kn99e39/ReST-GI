@@ -93,6 +93,10 @@ def main():
         figures.append(f"<h2>WL{folder} (section {number}). {title}</h2><p>{lead}</p>")
         if folder == "146E":
             figures.append(contact)
+            figures.append("<p>The table takes the light of two and more interactions from two references, and the one of the direct light alone "
+                           "was 0.56 % too bright. Against the corrected one every build is about 0.3 points lower in the mean, and the last "
+                           "column reads 0.97 / -0.67 for the draft with the covered parts left out and 0.87 / -0.42 for the traced coupling at "
+                           "128 x draft. The whole table: addendum 2 of WL146E.</p>")
         figures += [f"<figure><img src='../{folder}/{n}'><figcaption><b>{folder}/{n}</b></figcaption></figure>" for n in names]
     es = cam["error_scale"]
     h = ["<!doctype html><html><head><meta charset='utf-8'><title>WL146A to WL146F: first-hit Canonical CoFLO on the Playground scenes</title>",
@@ -116,8 +120,8 @@ def main():
          "<h2 class='front'>The five scenes after section 22</h2>", scenes,
          f"<p>The error maps of the overview figure use one scale: {100 * es['share_of_image_mean']:.1f} % of each scene's image mean "
          f"({es['per_scene']['cushion']:.2f} in the cushion room). Settled pixels: those whose reference value is within 10 % of its 3 x 3 "
-         "median, which leaves out isolated bright pixels of a reference that has not converged. The reference of <code>cushion</code> is about "
-         "0.6 % too bright as a whole (estimate, addendum of WL146D); the numbers here keep it as it is.</p>",
+         "median, which leaves out isolated bright pixels of a reference that has not converged. The three Mitsuba references were rendered again "
+         "on 2026-12-25 and stand (image means within 0.03 %).</p>",
          "<h2 class='front'>What is left to see in the draft images</h2><ul>"
          "<li><code>area</code>: the light's reflection on the glossy floor is still grainy at 64 samples. It is the tail of a narrow "
          "lobe; the mirror image of the light lies below the frame.</li>"
