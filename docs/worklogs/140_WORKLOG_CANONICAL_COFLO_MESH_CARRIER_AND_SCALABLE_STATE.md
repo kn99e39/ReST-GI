@@ -2195,3 +2195,71 @@ of softplus factors, up to eleven of them over its four rounds.
 The late death of item 5 (a gradient spike after hundreds of steps) was not reproduced for either class in the unforced runs, so nothing is known
 about L there. LR3 and BMW27 were not trained with L. On BMW27 the zero-target cells were not the main carrier (5.18), so this result does not
 predict BMW27. Scripts and outputs: `results/coflo140/dev/collapse/work/persistent_generator/`.
+
+### 5.27 BMW27: what the collapse depends on (development trainings, 2026-12-25; no result of the batch)
+
+Owner orders: find the cause of the BMW27 collapse; check with a denoised target how much the target's noise contributes; check training on the
+legacy (grid) patch partition. All runs: `GlobalGenerator` on the grid carrier (17,400 patches), Eq. 20 loss, lr 1e-3, 363 stored records of 4 launches or
+one denoised target, LabServer69 (RTX 3090). A run is called collapsed when its output reaches zero and stays there to the end.
+
+**Noise of the target, original setting (floor 0.05, clip 10), 3,000 steps.** The denoised target is made from two independent halves
+(`denoise.py`); the noisy arm puts the packet noise of 4 launches back on the same target.
+
+| seed | denoised target | same target with noise |
+| --- | --- | --- |
+| default | survives; output near zero after spikes at 2,080 to 2,170, recovers; final flux 0.12 / 0.08 / 0.07 | collapsed at about 650 |
+| 1404001 | collapsed at 2,355 | collapsed at 2,350 |
+| 1404002 | collapsed at 1,973 | collapsed at 2,440 |
+
+Two earlier runs on the noisy records, default seed, 2,200 steps: targets stored in half precision collapsed at about 2,190, in full precision it survived at
+flux 0.03 / 0.02 / 0.02.
+
+**Floor and clip.** "Largest gradient": norm before clipping, after step 200.
+
+| setting | target | seed | steps | outcome | largest gradient | final flux R / G / B |
+| --- | --- | --- | --- | --- | --- | --- |
+| floor 0.5, clip 1 | noisy records | default | 6,000 | no collapse | 2.4e3 | 0.51 / 0.19 / 0.18 |
+| floor 0.5, clip 1 | noisy records | 1404001 | 6,000 | no collapse | 6.9e2 | 0.68 / 0.36 / 0.36 |
+| floor 0.5 alone (clip 10) | noisy records | default | 3,000 | no collapse | 4.1e3 | 0.26 / 0.14 / 0.12 |
+| floor 0.5 alone | denoised | 1404001 | 3,000 | no collapse | 4.2e4 | 0.31 / 0.17 / 0.15 |
+| floor 0.5 alone | denoised | 1404002 | 3,000 | **collapsed at 2,957** | 7.5e3 | 0 |
+| clip 1 alone (floor 0.05) | noisy records | default | 3,000 | no collapse | 6.3e5 | 0.16 / 0.09 / 0.07 |
+| clip 1 alone | denoised | 1404001 | 3,000 | no collapse | 1.0e5 | 0.29 / 0.13 / 0.11 |
+| clip 1 alone | denoised | 1404002 | 3,000 | no collapse | 6.3e2 | 0.23 / 0.12 / 0.10 |
+
+The collapse of floor 0.5 alone: gradient 279 at step 2,942 (output 1.3 x the target of that batch), 0.0017 x at the next step, below 1e-10 x
+at step 2,957. The median gradient of that run is 0.11.
+
+**What the stable setting learns.** Output over target by the target's brightness (multiples of the mean patch), floor 0.5 with clip 1, two seeds:
+
+| brightness of the patch | patches | share of the light | default seed | seed 1404001 |
+| --- | --- | --- | --- | --- |
+| below 0.01 | 8,755 | 0.000 | 12.0 | 23.5 |
+| 0.01 to 0.1 | 2,894 | 0.007 | 1.27 | 1.14 |
+| 0.1 to 0.3 | 1,804 | 0.019 | 0.83 | 0.87 |
+| 0.3 to 1 | 1,881 | 0.062 | 0.71 | 0.79 |
+| 1 to 3 | 1,274 | 0.128 | 0.77 | 0.91 |
+| 3 and up | 792 | 0.784 | 0.24 | 0.43 |
+
+The flux per patch of the two seeds differs by 1.23 (relative L2) on the same target.
+
+**Observations.**
+
+1. Noise in the target is not needed for the collapse: 2 of 3 noise-free runs collapse. With noise 3 of 3 do; three seeds do not show whether noise
+   raises the rate.
+2. At the original setting 5 of 6 paired runs collapse. With clip 1 none of five runs does (three with floor 0.05, two with floor 0.5). With floor
+   0.5 and clip 10 one of three does.
+3. A floor of 0.5 alone makes large gradients rarer (norm above 1 in 1 to 2 % of the steps, against 16 to 33 % at floor 0.05 with clip 1), not absent. One
+   spike of 279 was enough for a collapse under clip 10.
+4. The stable setting keeps the training alive and does not learn BMW27: the brightest 5 % of the patches carry 78 % of the light and
+   stay at 0.24 and 0.43 of the target.
+
+**Reading (mine).** The runs fit the late death of 5.17: a rare gradient spike moves the weights so far that the output goes to zero, and zero
+output is absorbing for this architecture. Clip acts on the size of that one step, the floor on how often spikes come. The clip is then the setting that matters
+for the late collapse. This is an attribution from few runs, not a proof.
+
+**Limits.** At most three seeds a setting; runs of 3,000 steps say nothing about later steps, and the one collapse under floor 0.5 came 43 steps
+before the end. The stable setting was not run on the denoised target. The patches that cause the spikes were not identified (patch area
+does not correlate with the gradient, 0.016). `GlobalGenerator` only; `PersistentGenerator` was not trained on BMW27. The generator's sender part was
+evaluated in checkpointed pieces in the later runs (`train3.py`): gradient equal to 1.3e-8, peak memory 9.77 to 4.37 GB; `coflo/` does not have it.
+Data and scripts: `~/rest_coflo140/dev/bmw_collapse/` on LabServer69, copy in `results/coflo140/dev/collapse/work/bmw27/`.
