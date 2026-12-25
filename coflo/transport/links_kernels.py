@@ -343,12 +343,16 @@ class KernelLinkRelation(LinkRelation):
             near[:, meshes[0]] = any_mesh
         tau = torch.ones(n, dtype=DT, device=dev)
         pl, pb = torch.nonzero(near, as_tuple=True)
+        blocked = self._covered(c)                               # segments that start or end on a covered point
         if len(pl):
-            hits = self._run(self._k_hits, table, _u(pl), _u(pb)).view(n, S)
-            tau = 1 - (hits > 0).to(DT).mean(1)
+            hits = self._run(self._k_hits, table, _u(pl), _u(pb)).view(n, S) > 0
+            blocked = hits if blocked is None else blocked | hits
+        if blocked is not None:
+            tau = 1 - blocked.to(DT).mean(1)
         oh_s, oh_r = as_ / (r2 + as_ / math.pi), ar / (r2 + ar / math.pi)
         part = (tau > 0) & (tau < 1)
-        can_s, can_r = sl < self.vis_level, rl < self.vis_level
+        deep_s, deep_r = self._vis_levels(c)
+        can_s, can_r = sl < deep_s, rl < deep_r
         vs = part & can_s & ((oh_s >= oh_r) | ~can_r)
         vr = part & can_r & ~vs
         kids, kown = [], []

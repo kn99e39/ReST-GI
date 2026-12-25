@@ -224,8 +224,13 @@ class LinkRelation:
 
     def __init__(self, car, eps=1., max_level=6, vis_level=2, r0=1, eps_r=4., max_r=2, segments=4, curve=2,
                  chunk=1 << 19, keys=False, tables=None, free=(), fixed=(), ordered=True, angles=False, senders=None,
-                 receivers=None, lobe_s=None, lobe_r=None, min_level=0, occluder=None):
+                 receivers=None, lobe_s=None, lobe_r=None, min_level=0, occluder=None, exposure=None, cover_level=1):
         """free: shape ids of the carrier's free-standing rectangles (they block, like the objects).
+        exposure: the Exposure of the carrier's surfaces (coflo.transport.exposure; it may be that of a carrier whose
+        patches are the first patches of car). A segment of the visibility test that starts or ends on a covered
+        point counts as blocked: the covered part of a patch neither sends nor receives. The receiver element of a
+        partially blocked link on a patch with a covered part may be split cover_level levels beyond vis_level: beside
+        a resting object the light that arrives changes within a patch.
         occluder: segment test against the scene (coflo.physical.tracing.segment_occluder); with it the carrier's mesh
         surfaces block.
         senders, receivers: shape ids that restrict the relation to links leaving those surfaces / arriving on those
@@ -254,13 +259,15 @@ class LinkRelation:
         self.surf = car.patch_surface
         self.area = car.patch_area.to(DT)
         self.planar = torch.tensor([f[1] == "rect" for f in car._faces], device=dev)[car.patch_face]
-        self.tab = tables or Elements(car, max(max_level, vis_level))
+        self.tab = tables or Elements(car, max(max_level, vis_level + (int(cover_level) if exposure is not None else 0)))
         self.table_seconds = time.perf_counter() - t0
         g = (torch.arange(segments, dtype=DT, device=dev) + .5) / segments
         fu, fv = (v.reshape(-1) for v in torch.meshgrid(g, g, indexing="ij"))
         perm = torch.tensor([(7 * q + 3) % (segments * segments) for q in range(segments * segments)], device=dev)
         bil = lambda u, v: torch.stack(((1 - u) * (1 - v), (1 - u) * v, u * (1 - v), u * v), -1)   # corner order of Elements
         self.Wr, self.Ws = bil(fu, fv), bil(fu[perm], fv[perm])
+        self.exposure, self._at_r, self._at_s = exposure, (fu, fv), (fu[perm], fv[perm])
+        self.cover_level = int(cover_level) if exposure is not None else 0
         self.ring = torch.tensor([0, 1, 3, 2], device=dev)                       # the four corners in cyclic order
         # blockers: the analytic objects of the carrier, its free-standing rectangles, fixed geometry outside it
         self.blockers = [(s.kind, i) for i, s in enumerate(car.specs) if s.kind in ("sphere", "box")]
@@ -355,6 +362,39 @@ class LinkRelation:
     def _corners(self, p, l, i, j, span=1):
         s = self.surf[p]
         return torch.einsum("nij,nkj->nki", self.R[s], self.tab.corner[self.tab.corners(p, l, i, j, span)]) + self.t[s][:, None]
+
+    def _covered(self, c):
+        """[n, segments] bool: the segments of the candidates c that start or end on a covered point; None without
+        an exposure or when no candidate touches a patch with a covered part."""
+        ex = self.exposure
+        if ex is None:
+            return None
+        ex.update()
+        rp, rl, ri, rj, sp, sl, si, sj = c
+        P = len(ex.involved)
+        touched = lambda p: ex.involved[p.clamp_max(P - 1)] & (p < P)
+        m = torch.nonzero(touched(rp) | touched(sp))[:, 0]
+        if not len(m):
+            return None
+
+        def side(p, l, i, j, at):
+            scale = torch.pow(torch.tensor(.5, dtype=DT, device=p.device), l[m].to(DT))[:, None]
+            u, v = (i[m][:, None] + at[0][None]) * scale, (j[m][:, None] + at[1][None]) * scale
+            return ex.covered(p[m][:, None].expand_as(u), u, v)
+
+        out = torch.zeros((c.shape[1], len(self._at_r[0])), dtype=torch.bool, device=c.device)
+        out[m] = side(rp, rl, ri, rj, self._at_r) | side(sp, sl, si, sj, self._at_s)
+        return out
+
+    def _vis_levels(self, c):
+        """The levels up to which the sender and the receiver of a partially blocked candidate may be split."""
+        if not self.cover_level:
+            return self.vis_level, self.vis_level
+        ex = self.exposure
+        ex.update()
+        P = len(ex.involved)
+        touched = ex.involved[c[0].clamp_max(P - 1)] & (c[0] < P)
+        return self.vis_level, self.vis_level + self.cover_level * touched.long()
 
     # ------------------------------------------------------------------------------------------------ geometry leaves
     def _decide(self, c):
@@ -479,6 +519,7 @@ class LinkRelation:
         near = near & (rs[:, None] != self.block_surface[None]) & (ss[:, None] != self.block_surface[None])
         tau = torch.ones(len(rp), dtype=DT, device=x.device)
         m = torch.nonzero(near.any(1))[:, 0]
+        covered = self._covered(c)
         if len(m):
             xs = torch.einsum("qk,nkc->nqc", self.Wr, rc[m])
             ds = torch.einsum("qk,nkc->nqc", self.Ws, sc[m]) - xs
@@ -487,10 +528,17 @@ class LinkRelation:
                 q = torch.nonzero(near[m, b])[:, 0]
                 if len(q):
                     vis[q] &= ~segment_hits(kind, self.inv[b], xs[q], ds[q])
+            if covered is not None:
+                vis &= ~covered[m]
             tau[m] = vis.to(DT).mean(1)
+        if covered is not None:
+            rest = torch.ones(len(rp), dtype=torch.bool, device=x.device)
+            rest[m] = False
+            tau = torch.where(rest, 1 - covered.to(DT).mean(1), tau)
         oh_s, oh_r = as_ / (r2 + as_ / math.pi), ar / (r2 + ar / math.pi)
         part = (tau > 0) & (tau < 1)
-        can_s, can_r = sl < self.vis_level, rl < self.vis_level
+        deep_s, deep_r = self._vis_levels(c)
+        can_s, can_r = sl < deep_s, rl < deep_r
         vs = part & can_s & ((oh_s >= oh_r) | ~can_r)
         vr = part & can_r & ~vs
         k = torch.nonzero(~(vs | vr) & (tau > 0))[:, 0]
@@ -608,6 +656,8 @@ class LinkRelation:
         t0 = time.perf_counter()
         self.times = {}
         dev = self.car.device
+        if self.exposure is not None:
+            self.exposure.update()
         R0, t0_ = self.R, self.t
         self._pose()
         moved = ((self.R != R0).flatten(1).any(1) | (self.t != t0_).any(1))             # per surface

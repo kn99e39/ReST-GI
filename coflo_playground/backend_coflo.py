@@ -40,6 +40,8 @@ from .engine import Aborted
 OUTGOING_PER_BIN = 5 * 5 * 11 * 11      # hat nodes of an outgoing (5, 11) state per (patch, bin)
 # the link relation of the coupling C (coflo.transport.links.LinkRelation; the "level 1" settings of WL145)
 LINKS = dict(eps=1., max_level=6, vis_level=1, r0=1, eps_r=4., max_r=1)
+# with the link coupling: leave the parts of patches that objects rest on out of the states (coflo.transport.exposure)
+EXPOSURE = True
 
 
 class SubsetField:
@@ -229,11 +231,21 @@ class CofloBackend:
         if self.link is None or self.link.car is not car:
             from coflo.physical.interop import release_device_memory
             from coflo.physical.response_sampling import scene_lobes
+            from coflo.physical.tracing import surface_cover
+            from coflo.transport.exposure import Exposure
             from coflo.transport.link_coupling import scene_coupling
             progress("link relation")
             self.link = None
             release_device_memory()
-            self.link = scene_coupling(fx, car, source=False, lobes=scene_lobes(fx, car), **LINKS)
+            # the parts of the surfaces that objects rest on take no flux and send none (domain boundaries keep
+            # their own operators' conventions and are left out)
+            skip = None
+            if (self.comp or {}).get("kernel") is not None:
+                skip = car.patch_surface == self.scene.medium_parts()[0]
+            t1 = self._sync()
+            exposure = Exposure(car, surface_cover(fx), skip=skip) if EXPOSURE else None
+            t["exposure"] = _ms(self._sync() - t1)
+            self.link = scene_coupling(fx, car, source=False, lobes=scene_lobes(fx, car), exposure=exposure, **LINKS)
             t["link_relation"] = _ms(self._sync() - t0)
         elif self._link_revision != car.pose_revision:
             progress("link relation update")
@@ -349,7 +361,10 @@ class CofloBackend:
         # the edge reconstruction is asked for only where it is used: branches without the WL141 readout lack the option
         poles = dict(poles=True) if self.scene.pole_join else {}
         if read is not None:
-            read.field(new).assemble(reconstruct=self.scene.reconstruct, **poles)
+            field = read.field(new)
+            if self._linked() and self.link.exposure is not None:
+                field.expose(self.link.exposure)
+            field.assemble(reconstruct=self.scene.reconstruct, **poles)
         else:
             assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}), **poles)
         if q_rows is not None:

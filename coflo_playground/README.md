@@ -19,7 +19,7 @@ numbers are for looking at behaviour, not for a worklog.
 | State build after a sphere move, in place against rebuild | `near` and `sss`: the differences shrink with the budget as sampling noise does, and the image means agree within 0.1 %. Not run for `area` |
 | Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels (with the second-hit readout, before the first-hit readout became the default) |
 | First-hit readout (the default; `--readout`) | Backend only, outside the browser: `near`, `sss`, `area`, `cushion` and, with `--readout first`, `glass`; one draft state build each at the start pose, 256², 64 samples per pixel. The image mean differs from the second-hit readout by −1.4 % (`sss`) to +0.1 % (`area`). `sss` also with the `medium` and `phase_d` budgets. Not checked: the browser, edits, refine rounds, and accuracy against a path-traced reference |
-| Link coupling and the camera-side medium crossing (defaults of the first-hit readout; `--coupling`) | Backend only, outside the browser: draft state builds of all five scenes at the start pose, three seeds each. `sss` and `near` against path-traced references (4,096 samples per pixel): image mean −2.0 % and −1.6 %. `cushion` (mesh surfaces in the relation) against a path-traced reference with the same path length (8 interactions, 32,768 samples per pixel): image mean −1.0 %; the same after one edit through the backend (cushion moved, cube turned; the relation is updated, not rebuilt): −0.9 %. Not checked: edits of the other scenes through the backend, the browser, refine rounds |
+| Link coupling and the camera-side medium crossing (defaults of the first-hit readout; `--coupling`) | Backend only, outside the browser: draft state builds of all five scenes at the start pose, three seeds each. `sss` and `near` against path-traced references (4,096 samples per pixel): image mean −2.0 % and −1.6 %. `cushion` (mesh surfaces in the relation) against a path-traced reference with the same path length (8 interactions, 32,768 samples per pixel): image mean −0.7 %; the same after one edit through the backend (cushion moved, cube turned; the relation and the cover mask are updated, not rebuilt): −0.6 %, and the state equals that of a backend made at the edited pose. Not checked: edits of the other scenes through the backend, the browser, refine rounds |
 | `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: one draft state build at the A_SPH configuration and one after a rebuild with the sphere and light moved inside the trained range (about 2.5 s per build, 7 to 9 GB peak); the direct, state and total images are finite. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft`, and accuracy against a path-traced reference |
 
 | `cushion`, both partitions | In-place editing against rebuild for a move and a turn: same object ids and patch indices, direct image within 2e-8 relative L2. State built at the start pose (`draft`, `medium`) and at one moved pose (`draft`): the mean of the n ≥ 3 part is 0.989 to 0.995 of a path-traced reference with the same path length. Browser with the grid partition: drag, turn, state rebuild |
@@ -156,7 +156,10 @@ external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cu
   test against the scene (`coflo.physical.tracing.segment_occluder`), run when
   the relation is built or updated; no ray is traced while a state is built.
   The first build takes about 3 s longer for the relation; after an edit the
-  relation is updated in about 0.6 s.
+  relation is updated in 0.2 to 0.7 s.
+- The part of a patch that another surface covers at close range (the floor
+  under the cube, the cube's base) is left out of the link coupling and of the
+  read: `coflo.transport.exposure`. The cube floats 1 cm above the floor.
 - The state is read with the edge reconstruction that WL141 and WL141A report
   for these partitions. The other scenes use the canonical assembled readout.
 - The overlap rule uses the bounding boxes of the cushion and the cube, so it
@@ -232,10 +235,10 @@ orientation only:
 | scene update of a box or sphere move | about 15 ms |
 | camera trace, 2 samples per pixel | about 30 ms |
 | state read | about 25 ms |
-| state build | 3.5 to 3.6 s; the first one 5.2 s, with 1.8 s for the link relation |
+| state build | 3.9 to 4.1 s; the first one about 4.7 s, with 1.7 s for the link relation |
 
-Other scenes, same budget: `sss` 6.1 to 6.2 s (the medium takes most of it),
-`area` 0.8 s, `cushion` 1.3 s (the first one 4.5 s, with 3.0 s for the link
+Other scenes, same budget: `sss` 6.1 to 6.3 s (the medium takes most of it),
+`area` 0.8 s, `cushion` 0.9 s (the first one 4.3 s, with 3.1 s for the link
 relation), `glass --readout first` 2.1 s.
 
 ## Controls
@@ -338,11 +341,20 @@ image pixel wide, so a higher resolution gives finer lines.
   `sss` or `area` differs between seeds by 0.1 to 0.3 % of its mean, one of
   `cushion` by 0.05 %. Two builds of a traced scene with the same seed are
   not identical either (`cushion --coupling traced`: 0.5 % of the mean).
-- **The link coupling is a little dark.** One coupling step of the link
-  relation passes on 0.997 of what the traced coupling does (`cushion`,
-  measured on the first response), so a state of eight path orders is about
-  1.2 % below the traced one and the image about 0.6 %. Finer visibility
-  elements bring the step to 0.9986 at 2.2 times the entries; the default
+- **Parts of a patch under a resting object.** With the link coupling a
+  build leaves out the part of a patch that another surface covers at close
+  range (the floor under a box, the base of the cube): that part neither
+  sends nor receives, and the read beside it is not pulled down by it. The
+  test is one ray along the surface normal over a short distance, or the
+  closed form of an analytic sphere or box that touches the surface; it runs
+  when the relation is built or updated. A mesh that stands on a surface
+  without a gap is not recognised, and the traced coupling (`glass`,
+  `--coupling traced`) does not use the mask.
+- **The link coupling is a little dark.** In `cushion` the draft image is
+  0.7 % below the path-traced reference in the mean (the traced coupling at
+  128 times the draft budget: 0.5 %), and the floor within 8 pixels of the
+  cube about 1.3 % of the image mean. Finer visibility elements
+  (`LINKS["vis_level"] = 2`) lower both a little at more entries; the default
   keeps the coarser setting.
 - **Poles of an analytic sphere.** The nodes on the edge of the patch grid
   that collapses to a pole are read apart, one value per meridian, except in

@@ -1,0 +1,460 @@
+{
+ "cushion_room": {
+  "reference": {
+   "integrator": "Mitsuba path, max_depth 9 (8 interactions) and max_depth 2 (direct)",
+   "spp": 32768,
+   "mean_d9": 0.21142952774918858
+  },
+  "unit": "state part (two and more interactions) against the reference's, rms / mean in % of the frame mean of the reference",
+  "pixels": {
+   "floor_within_25_px_of_the_cube": 2813,
+   "floor_within_8_px_of_the_cube": 786,
+   "cube": 11352,
+   "cushion": 3773,
+   "floor": 16667,
+   "frame": 65536
+  },
+  "rows": {
+   "links_before:100": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 4.225240962362828,
+     "mean_pct": -2.760373572146577
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 5.2427772693615475,
+     "mean_pct": -3.61303990016646
+    },
+    "cube": {
+     "rms_pct": 1.3101922701826312,
+     "mean_pct": -0.864453222926129
+    },
+    "cushion": {
+     "rms_pct": 2.196715497870041,
+     "mean_pct": -1.2679673873444892
+    },
+    "floor": {
+     "rms_pct": 1.8107476276836332,
+     "mean_pct": -0.7794791103270285
+    },
+    "frame": {
+     "rms_pct": 1.387672727965695,
+     "mean_pct": -0.6910603888279222
+    }
+   },
+   "links_before:200": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 4.158343645052216,
+     "mean_pct": -2.760357904142268
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 5.156332636704688,
+     "mean_pct": -3.596451020544797
+    },
+    "cube": {
+     "rms_pct": 1.254492700221146,
+     "mean_pct": -0.7966851190487229
+    },
+    "cushion": {
+     "rms_pct": 2.144666225901154,
+     "mean_pct": -1.1803130382251454
+    },
+    "floor": {
+     "rms_pct": 1.7898047106525956,
+     "mean_pct": -0.7937023736316124
+    },
+    "frame": {
+     "rms_pct": 1.3626013756735376,
+     "mean_pct": -0.6698360776091198
+    }
+   },
+   "links_covered_parts_left_out:100": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 2.068178944745585,
+     "mean_pct": -1.2226568770058672
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 2.4252616232032826,
+     "mean_pct": -1.3401966183773508
+    },
+    "cube": {
+     "rms_pct": 0.8449179556040229,
+     "mean_pct": -0.4939526468347681
+    },
+    "cushion": {
+     "rms_pct": 1.974266299926468,
+     "mean_pct": -0.8772919981112413
+    },
+    "floor": {
+     "rms_pct": 1.058141066419344,
+     "mean_pct": -0.3919673515086708
+    },
+    "frame": {
+     "rms_pct": 0.9937906421306714,
+     "mean_pct": -0.3847698036946611
+    }
+   },
+   "links_covered_parts_left_out:200": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 2.042639444185863,
+     "mean_pct": -1.2420488848909814
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 2.4004548889593744,
+     "mean_pct": -1.3553452607894123
+    },
+    "cube": {
+     "rms_pct": 0.8039305245046787,
+     "mean_pct": -0.42611263011947387
+    },
+    "cushion": {
+     "rms_pct": 1.9391766469895901,
+     "mean_pct": -0.7906513660453841
+    },
+    "floor": {
+     "rms_pct": 1.0551542325907497,
+     "mean_pct": -0.40952874640269754
+    },
+    "frame": {
+     "rms_pct": 0.9813159417525634,
+     "mean_pct": -0.3651603317344938
+    }
+   },
+   "links_covered_parts_left_out:300": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 2.114169715717542,
+     "mean_pct": -1.3050745042411205
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 2.468909171957986,
+     "mean_pct": -1.4377584164197856
+    },
+    "cube": {
+     "rms_pct": 0.8564056978003606,
+     "mean_pct": -0.5168171970052613
+    },
+    "cushion": {
+     "rms_pct": 1.9873823358265614,
+     "mean_pct": -0.9126486624942343
+    },
+    "floor": {
+     "rms_pct": 1.0782133043190216,
+     "mean_pct": -0.42784138511250275
+    },
+    "frame": {
+     "rms_pct": 1.0068217729894948,
+     "mean_pct": -0.4116170979427907
+    }
+   },
+   "links_covered_parts_left_out_vis_level_2_earlier_variant:100": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 1.967446091273798,
+     "mean_pct": -1.059117018005305
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 2.3313285558600674,
+     "mean_pct": -1.1751089656017957
+    },
+    "cube": {
+     "rms_pct": 0.7323475876877885,
+     "mean_pct": -0.3314018932507818
+    },
+    "cushion": {
+     "rms_pct": 1.831078866011732,
+     "mean_pct": -0.5304915916272773
+    },
+    "floor": {
+     "rms_pct": 1.0058397578714482,
+     "mean_pct": -0.2393188880960389
+    },
+    "frame": {
+     "rms_pct": 0.9327811931121569,
+     "mean_pct": -0.23119618994235083
+    }
+   },
+   "traced_128x:100": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 2.336873736624629,
+     "mean_pct": -1.1174884955411422
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 3.4430884874771,
+     "mean_pct": -1.929663496069415
+    },
+    "cube": {
+     "rms_pct": 1.0725244003234202,
+     "mean_pct": -0.35715028746800526
+    },
+    "cushion": {
+     "rms_pct": 1.6575220236432628,
+     "mean_pct": -0.249640945251173
+    },
+    "floor": {
+     "rms_pct": 1.0993543563807766,
+     "mean_pct": -0.0991854453205354
+    },
+    "frame": {
+     "rms_pct": 0.9833884070664045,
+     "mean_pct": -0.1357923355613849
+    }
+   },
+   "traced_draft:100": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 2.184622453618103,
+     "mean_pct": -0.8130392433039096
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 3.232894296487374,
+     "mean_pct": -1.6356733154803922
+    },
+    "cube": {
+     "rms_pct": 1.2476857502716499,
+     "mean_pct": -0.30083893875222467
+    },
+    "cushion": {
+     "rms_pct": 5.018719584376469,
+     "mean_pct": -1.3756750641936035
+    },
+    "floor": {
+     "rms_pct": 1.137175534096802,
+     "mean_pct": -0.05462315701960954
+    },
+    "frame": {
+     "rms_pct": 1.6258617866217395,
+     "mean_pct": -0.23590458298361577
+    }
+   },
+   "traced_draft:200": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 2.4206528996035996,
+     "mean_pct": -1.3683372609650606
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 3.4947572348297142,
+     "mean_pct": -2.186801179244114
+    },
+    "cube": {
+     "rms_pct": 1.304411362645478,
+     "mean_pct": -0.08921037660425075
+    },
+    "cushion": {
+     "rms_pct": 5.280579788942206,
+     "mean_pct": -0.10617301233690642
+    },
+    "floor": {
+     "rms_pct": 1.2097995045034247,
+     "mean_pct": -0.20339974927494694
+    },
+    "frame": {
+     "rms_pct": 1.6993732985253145,
+     "mean_pct": -0.07160362960719423
+    }
+   },
+   "traced_draft:300": {
+    "floor_within_25_px_of_the_cube": {
+     "rms_pct": 2.5734162920015615,
+     "mean_pct": -1.4662055178709072
+    },
+    "floor_within_8_px_of_the_cube": {
+     "rms_pct": 3.7392933545302034,
+     "mean_pct": -2.485494232335925
+    },
+    "cube": {
+     "rms_pct": 1.2393059613730801,
+     "mean_pct": -0.19506378533956048
+    },
+    "cushion": {
+     "rms_pct": 4.525663717071031,
+     "mean_pct": -0.7358449572395971
+    },
+    "floor": {
+     "rms_pct": 1.256575521309972,
+     "mean_pct": -0.31631651191369986
+    },
+    "frame": {
+     "rms_pct": 1.5670252082991478,
+     "mean_pct": -0.19643879751815324
+    }
+   }
+  }
+ },
+ "other_scenes": {
+  "unit": "total image against the path-traced reference on settled pixels (reference within 10 % of its 3 x 3 median), rms in % of the region mean / mean in %",
+  "reference": "Mitsuba, six interactions for sss (section 18), near as in section 18",
+  "sss": {
+   "image_mean": 3.82250223228228,
+   "frame": {
+    "pixels": 65487,
+    "before": {
+     "rms_pct": 2.6679856894879213,
+     "mean_pct": -2.0255150546306666
+    },
+    "covered_parts_left_out": {
+     "rms_pct": 2.561970726156227,
+     "mean_pct": -1.9562682581050983
+    },
+    "change_rms_pct": 0.45767711310379655
+   },
+   "floor_and_box_at_the_box_base": {
+    "pixels": 1117,
+    "before": {
+     "rms_pct": 12.5657801806369,
+     "mean_pct": -8.60651517922305
+    },
+    "covered_parts_left_out": {
+     "rms_pct": 6.918934953984775,
+     "mean_pct": -4.138441053855368
+    },
+    "change_rms_pct": 7.328213513968714
+   },
+   "floor_front": {
+    "pixels": 2780,
+    "before": {
+     "rms_pct": 4.512881619319567,
+     "mean_pct": -3.7338219819047835
+    },
+    "covered_parts_left_out": {
+     "rms_pct": 4.6340168102367665,
+     "mean_pct": -3.9139683335862707
+    },
+    "change_rms_pct": 0.5707845999473471
+   },
+   "sphere": {
+    "pixels": 6073,
+    "before": {
+     "rms_pct": 5.8275563169490505,
+     "mean_pct": -4.106867450387297
+    },
+    "covered_parts_left_out": {
+     "rms_pct": 5.940248284017051,
+     "mean_pct": -4.137679110050874
+    },
+    "change_rms_pct": 0.9149701167947317
+   },
+   "floor_under_the_sphere": {
+    "pixels": 1338,
+    "before": {
+     "rms_pct": 8.066625507106549,
+     "mean_pct": -0.28556916845899893
+    },
+    "covered_parts_left_out": {
+     "rms_pct": 8.065879490585063,
+     "mean_pct": 0.03360240467973341
+    },
+    "change_rms_pct": 2.0361248724008316
+   }
+  },
+  "near": {
+   "image_mean": 1.654950831475844,
+   "frame": {
+    "pixels": 64355,
+    "before": {
+     "rms_pct": 7.458606596786371,
+     "mean_pct": 0.8122850947922977
+    },
+    "covered_parts_left_out": {
+     "rms_pct": 7.458397266711144,
+     "mean_pct": 0.813799947711269
+    },
+    "change_rms_pct": 0.004675997143928405
+   },
+   "floor_band": {
+    "pixels": 7879,
+    "before": {
+     "rms_pct": 6.542885406609704,
+     "mean_pct": 0.10021207233872342
+    },
+    "covered_parts_left_out": {
+     "rms_pct": 6.542809002735164,
+     "mean_pct": 0.10172077919552436
+    },
+    "change_rms_pct": 0.005345362244340679
+   }
+  }
+ },
+ "error_scale": {
+  "cushion_room": 0.03,
+  "subsurface_room": 0.5423796202416126,
+  "rule": "the same share (14.2 %) of each scene's image mean"
+ },
+ "edited_cushion_room": {
+  "reference_spp": 8192,
+  "before": {
+   "total_rms_pct_of_frame_mean": 2.253775930262843,
+   "total_mean_pct": -0.8564448657269254
+  },
+  "covered_parts_updated": {
+   "total_rms_pct_of_frame_mean": 2.07190895042005,
+   "total_mean_pct": -0.592030983373824
+  },
+  "log": [
+   "edited build 1.12 s {'link_update': 235, 'state_source': 141, 'state_response': 499, 'state_coupling': 196, 'state_finalize': 35}",
+   "partial patches before [169, 174, 175, 176, 180, 181, 182] after [169, 174, 175, 176, 180, 181, 182] hidden [82, 83, 84, 85]",
+   "entries after update 769562 fresh 769562",
+   "state after update vs fresh backend: rms 0.0000 % of mean, max 0.0000 %",
+   "before the exposure  vs reference of the edited scene: rms 2.25 % mean -0.86 %",
+   "with the exposure    vs reference of the edited scene: rms 2.07 % mean -0.59 %"
+  ]
+ },
+ "stage_times": {
+  "near:before": [
+   "seed 100 build 4.96 s  trace 212 ms / 16 spp  read 53 ms {'link_relation': 1654, 'spatial_weights': 121, 'relations': 201, 'patch_geometry': 62, 'state_source': 131, 'state_response': 1079, 'state_coupling': 822, 'state_generator': 128, 'state_assemble': 381, 'state_finalize': 382}",
+   "seed 200 build 3.92 s  trace 37 ms / 16 spp  read 53 ms {'state_to_host': 381, 'spatial_weights': 87, 'relations': 145, 'patch_geometry': 57, 'state_source': 76, 'state_response': 1073, 'state_coupling': 1197, 'state_generator': 227, 'state_assemble': 290, 'state_finalize': 291}",
+   "memory: torch reserved 10.68 GB, device free 2.98 GB",
+   "noise of one build, whole image: 0.30 % of the mean"
+  ],
+  "near:exposure": [
+   "seed 100 build 5.64 s  trace 211 ms / 16 spp  read 53 ms {'exposure': 106, 'link_relation': 2620, 'spatial_weights': 118, 'relations': 200, 'patch_geometry': 61, 'state_source': 144, 'state_response': 938, 'state_coupling': 687, 'state_generator': 200, 'state_assemble': 285, 'state_finalize': 286}",
+   "seed 200 build 4.12 s  trace 36 ms / 16 spp  read 52 ms {'state_to_host': 373, 'spatial_weights': 87, 'relations': 145, 'patch_geometry': 56, 'state_response': 875, 'state_coupling': 1542, 'state_generator': 370, 'state_assemble': 247, 'state_finalize': 247}",
+   "memory: torch reserved 10.59 GB, device free 3.1 GB",
+   "noise of one build, whole image: 0.30 % of the mean"
+  ],
+  "area:before": [
+   "seed 100 build 1.48 s  trace 41 ms / 16 spp  read 38 ms {'link_relation': 519, 'spatial_weights': 55, 'relations': 67, 'state_source': 116, 'state_response': 412, 'state_coupling': 193}",
+   "seed 200 build 0.84 s  trace 8 ms / 16 spp  read 37 ms {'relations': 60, 'state_source': 57, 'state_response': 396, 'state_coupling': 179}",
+   "memory: torch reserved 6.22 GB, device free 8.14 GB",
+   "noise of one build, whole image: 0.11 % of the mean"
+  ],
+  "area:exposure": [
+   "seed 100 build 1.50 s  trace 42 ms / 16 spp  read 38 ms {'exposure': 84, 'link_relation': 548, 'spatial_weights': 57, 'relations': 69, 'state_source': 119, 'state_response': 404, 'state_coupling': 182}",
+   "seed 200 build 0.84 s  trace 8 ms / 16 spp  read 38 ms {'relations': 60, 'state_source': 55, 'state_response': 386, 'state_coupling': 181}",
+   "memory: torch reserved 6.31 GB, device free 8.05 GB",
+   "noise of one build, whole image: 0.11 % of the mean"
+  ],
+  "sss:before": [
+   "seed 100 build 7.82 s  trace 90 ms / 16 spp  read 63 ms {'link_relation': 1601, 'spatial_weights': 110, 'relations': 203, 'patch_geometry': 62, 'state_source': 133, 'state_response': 3914, 'state_coupling': 935, 'state_generator': 182, 'state_assemble': 326, 'state_finalize': 327}",
+   "seed 200 build 6.33 s  trace 21 ms / 16 spp  read 64 ms {'state_to_host': 353, 'spatial_weights': 77, 'relations': 146, 'patch_geometry': 56, 'state_source': 77, 'state_response': 3965, 'state_coupling': 847, 'state_generator': 185, 'state_assemble': 267, 'state_finalize': 268}",
+   "memory: torch reserved 10.53 GB, device free 3.15 GB",
+   "noise of one build, whole image: 0.24 % of the mean"
+  ],
+  "sss:exposure": [
+   "seed 100 build 8.31 s  trace 89 ms / 16 spp  read 62 ms {'exposure': 90, 'link_relation': 2522, 'spatial_weights': 110, 'relations': 200, 'patch_geometry': 61, 'state_source': 133, 'state_response': 3807, 'state_coupling': 633, 'state_generator': 169, 'state_assemble': 325, 'state_finalize': 325}",
+   "seed 200 build 6.08 s  trace 21 ms / 16 spp  read 63 ms {'state_to_host': 353, 'spatial_weights': 76, 'relations': 144, 'patch_geometry': 57, 'state_source': 76, 'state_response': 3990, 'state_coupling': 572, 'state_generator': 186, 'state_assemble': 265, 'state_finalize': 266}",
+   "memory: torch reserved 10.57 GB, device free 3.11 GB",
+   "noise of one build, whole image: 0.22 % of the mean"
+  ],
+  "cushion:before": [
+   "seed 100 build 4.50 s  trace 5 ms / 16 spp  read 335 ms {'link_relation': 3025, 'state_source': 159, 'state_response': 541, 'state_coupling': 632, 'state_assemble': 127, 'state_finalize': 130}",
+   "seed 200 build 1.25 s  trace 5 ms / 16 spp  read 338 ms {'state_source': 147, 'state_response': 512, 'state_coupling': 539}",
+   "memory: torch reserved 4.41 GB, device free 9.97 GB",
+   "noise of one build, whole image: 0.05 % of the mean"
+  ],
+  "cushion:exposure": [
+   "seed 100 build 4.31 s  trace 6 ms / 16 spp  read 334 ms {'exposure': 108, 'link_relation': 3114, 'state_source': 153, 'state_response': 525, 'state_coupling': 371, 'state_assemble': 124, 'state_finalize': 127}",
+   "seed 200 build 0.89 s  trace 5 ms / 16 spp  read 335 ms {'state_source': 147, 'state_response': 497, 'state_coupling': 187}",
+   "memory: torch reserved 4.43 GB, device free 9.95 GB",
+   "noise of one build, whole image: 0.05 % of the mean"
+  ]
+ },
+ "covered_patches": [
+  "near patches 1306 partial 13 hidden 1 update 17 ms",
+  "   r0           rect   patches  256 exposed share 0.9800 partial 9 hidden 1",
+  "   sph          sphere patches   72 exposed share 0.9938 partial 4 hidden 0",
+  "area patches 608 partial 0 hidden 0 update 6 ms",
+  "sss patches 1274 partial 10 hidden 0 update 17 ms",
+  "   r0           rect   patches  256 exposed share 0.9920 partial 6 hidden 0",
+  "   sph          sphere patches   72 exposed share 0.9938 partial 4 hidden 0",
+  "cushion patches 285 partial 7 hidden 4 update 58 ms",
+  "   cube         mesh   patches   24 exposed share 0.8333 partial 0 hidden 4",
+  "   floor        rect   patches   36 exposed share 0.9456 partial 7 hidden 0"
+ ]
+}

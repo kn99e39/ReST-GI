@@ -28,6 +28,11 @@ generator); nothing replaces its spatial and angular lattices.
 The state stays on the device between images: any number of images (views, resolutions, sample counts) read it, and
 an edit rebuilds it without tracing a ray when the scene's emitters are all in the relation.
 
+Where an object rests on a surface, the covered part of the surface is left out of the relation and of the states
+(coflo.transport.exposure, ``exposure``): the surface beside the object would otherwise be read, and would send,
+too dark over one node spacing. Finding the covered parts is the one place where this entry point asks the scene's
+ray test: a short ray per sample point of the patches, at the constructor and after an edit.
+
 Limits. Those of coflo_total (dense states, domains on the state interface only) and of the link relation (analytic
 carrier surfaces). Emitters the relation does not hold (meshes, textured radiance, the environment) make the source
 state a traced one (source="traced"). A scene with a medium boundary (adapter.medium) is refused: the camera reads
@@ -64,7 +69,8 @@ def relation_holds_emitters(adapter):
 
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
-                 coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True):
+                 coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
+                 exposure=True):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors
@@ -76,7 +82,9 @@ class FirstHitRenderer:
         source: "relation" (the source state from the links that leave the emitters) or "traced" (from packets traced
         off the emitters); default: "relation" when the relation holds every emitter of the scene.
         coupling: a link coupling of this carrier at its current poses, ordered for the generator, in place of
-        links, lobes and source.
+        links, lobes and source (and of exposure: the coupling's own is used).
+        exposure: leave the covered parts of the patches out (see the module text); it needs the read state
+        (material) and an adapter with a Mitsuba scene, and is skipped without them.
         medium: domain operators on the state interface. launches, packets, seed: the draws of a traced source and
         of the domain operators; they must be given for those, and nothing else is sampled.
         material: the state is the read state (coflo.transport.material_readout: group and scale of the read point
@@ -95,7 +103,13 @@ class FirstHitRenderer:
                 raise ValueError("the link relation does not hold every emitter of this scene")
             if isinstance(lobes, str):
                 lobes = scene_lobes(adapter, carrier)
-            coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=True, lobes=lobes, **(links or {}))
+            cover = None
+            if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
+                from ..physical.tracing import surface_cover
+                from ..transport.exposure import Exposure
+                cover = Exposure(carrier, surface_cover(adapter), skip=self.read.primary < 0)     # not on domain boundaries
+            coupling = scene_coupling(adapter, carrier, source=source == "relation", ordered=True, lobes=lobes, exposure=cover,
+                                      **(links or {}))
         self.coupling = coupling
         sampled = medium is not None or not getattr(coupling, "has_sources", False)
         if sampled and (launches is None or packets is None):
@@ -123,6 +137,8 @@ class FirstHitRenderer:
                                  geometry=(self.local, self.coupling.rel), medium=self.medium, coupling=self.coupling,
                                  read=self.read)
         t2 = _sync()
+        if self.read is not None and getattr(self.coupling, "exposure", None) is not None:
+            R.expose(self.coupling.exposure)
         assembled(R)
         self.state, self._state_revision = R, self.carrier.pose_revision
         self.seconds = dict(update=t1 - t0, **seconds, assemble=_sync() - t2)

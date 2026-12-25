@@ -1,0 +1,32 @@
+{
+ "worklog": "docs/worklogs/145_WORKLOG_GLOBAL_FACTOR_REUSE_GENERATOR_AND_RELATION_REDESIGN.md, section 21",
+ "date": "2026-12-25",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/ (first-hit readout, link coupling); base commit 12c5c371 plus the change of section 21",
+ "protocol": "development measurements, no frozen protocol; draft budget, 256 x 256, 64 camera samples; cushion room seeds 100 / 200 / 300, other scenes seed 100",
+ "reference": "Mitsuba path integrator on each fixture's scene and sensor: cushion room max_depth 9 (8 interactions, 32,768 spp) and max_depth 2; edited cushion room 8,192 spp; subsurface room six interactions (section 18)",
+ "error_scale": "absolute difference from the path-traced image: 0 to 0.03 in the cushion room (image mean 0.21) and 0 to 0.54 in the subsurface room (image mean 3.82), the same share of the image mean",
+ "sources": "results/coflo145/first_hit_dev/contact_exposure/ (not tracked): fig21.py, npz images, logs; references in results/coflo145/first_hit_dev/mesh_link_coupling/ and medium_noise_and_link_coupling/",
+ "files": {
+  "01_cushion_room_floor_at_the_cube_base_path_traced_vs_link_coupling_before_vs_covered_parts_left_out_vs_traced_128x.png": {
+   "sha256": "440b10fa7384449c64270607944a37a889db11c230591e02c04c988599f8ac1f",
+   "bytes": 382175
+  },
+  "02_cushion_room_whole_frame_path_traced_vs_link_coupling_before_vs_covered_parts_left_out_vs_traced_128x_with_error_maps.png": {
+   "sha256": "65129144693bd79b494a553b7783594d7de4a3c388e2f5e1113ea31bfb097035",
+   "bytes": 568043
+  },
+  "03_subsurface_sphere_room_box_standing_on_the_floor_path_traced_vs_link_coupling_before_vs_covered_parts_left_out.png": {
+   "sha256": "f372e119c2132652abd0eed0b26bb462b271082f1977988a7f450a5511b380c8",
+   "bytes": 273014
+  },
+  "04_cushion_room_after_moving_the_cushion_and_turning_the_cube_before_vs_covered_parts_updated.png": {
+   "sha256": "04329624cbd11ad1af239ad3fa10706141b90bbac11b589aeebca73bb3879d0b",
+   "bytes": 465842
+  },
+  "numbers.json": {
+   "sha256": "475f7cd6a9c74048eee757ab3cfe5c8562f713b9abbc2e042cbf214ef8355b15",
+   "bytes": 16543
+  }
+ }
+}

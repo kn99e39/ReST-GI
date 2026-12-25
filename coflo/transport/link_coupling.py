@@ -29,6 +29,12 @@ cell's flux over the nodes, is taken under the chart's area density (``chart_cel
 Mesh surfaces: ``scene_coupling`` gives the relation the scene's segment test, so meshes block (see
 ``coflo.transport.links``).
 
+Covered parts of a patch (``exposure``, coflo.transport.exposure): where an object rests on a surface, the links
+already carry the blocking (the segments that start or end under the object are blocked), so the sender's radiance
+must be that of the exposed part of its cell, and the flux of a receiver cell lands on its exposed part. Without the
+exposure the sender's radiance is the state's lumped value, which is lowered a second time by the covered share of
+the hats, and the flux is spread under the object.
+
 Limits of this version: the outgoing radiance is taken at one direction per link, so a receiver element that is large
 as seen from the sender does not resolve a narrow outgoing lobe; domain boundaries with ray interfaces and exit rays
 are not handled.
@@ -68,7 +74,15 @@ def cell_means(level, n, device):
 
 def chart_cell_means(carrier, level, n, sub=32):
     """As cell_means under the area density of each patch's chart: [NP, 4^level, n, n]. Along u the mean of a hat
-    over a cell is weighted by the chart density (carrier.chart_density); a cell without area takes the plain mean."""
+    over a cell is weighted by the chart density (carrier.chart_density); a cell without area takes the plain mean.
+    Kept on the carrier: the charts do not change with the poses."""
+    cache = carrier.__dict__.setdefault("_chart_cell_means", {})
+    if (level, n, sub) not in cache:
+        cache[(level, n, sub)] = _chart_cell_means(carrier, level, n, sub)
+    return cache[(level, n, sub)]
+
+
+def _chart_cell_means(carrier, level, n, sub):
     m, P, dev = 1 << level, int(carrier.NP), carrier.device
     K = m * sub
     u = (torch.arange(K, dtype=torch.float64, device=dev) + .5) / K
@@ -99,10 +113,13 @@ def node_mass_ratio(carrier, n):
 class LinkCoupling:
     """C of one carrier pose from a link relation with angle data; follows the relation through its updates."""
 
-    def __init__(self, relation, carrier=None, emitters=None, source=None):
+    def __init__(self, relation, carrier=None, emitters=None, source=None, exposure=None, incident_nodes=7):
         """carrier: the transport carrier, when the relation's carrier holds emitting surfaces after its surfaces.
         source: a second relation whose links leave the emitting surfaces (default: the relation itself).
-        emitters: {shape id of an emitting surface of the source relation's carrier: emitted RGB radiance}."""
+        emitters: {shape id of an emitting surface of the source relation's carrier: emitted RGB radiance}.
+        exposure: the Exposure of the transport carrier (see the module text); incident_nodes: the spatial nodes of
+        the incident states the outgoing states are responses to (the exposure's shares depend on it)."""
+        self.exposure, self.incident_nodes = exposure, int(incident_nodes)
         for r in (relation, source):
             if r is not None and not getattr(r, "angles", False):
                 raise ValueError("the relation must be built with angles=True")
@@ -135,6 +152,8 @@ class LinkCoupling:
         the relations up to date. Returns the relations' update reports."""
         car = self.car
         reports = []
+        if self.exposure is not None:
+            self.exposure.update()
         for rel in {id(r): r for r in (self.rel, self.src)}.values():
             if rel.car is not car:
                 for i, spec in enumerate(car.specs):
@@ -143,6 +162,14 @@ class LinkCoupling:
             reports.append(rel.update())
         return reports
 
+    def _exposed(self):
+        """The exposure, when any patch of the carrier has a covered part (brought up to the carrier's poses)."""
+        ex = self.exposure
+        if ex is None:
+            return None
+        ex.update()
+        return ex if len(ex.partial) else None
+
     def radiance(self, outgoing, chunk=1 << 20, entries=None):
         """Outgoing radiance of every entry's sender element towards its receiver, [entries, 3]."""
         rel, car = self.rel, self.car
@@ -150,6 +177,7 @@ class LinkCoupling:
         r_col, r_wy, r_ang = take(rel.col), take(rel.wy), take(rel.ang)
         S, A = outgoing.lattice.sizes[0], outgoing.lattice.sizes[2]
         ratio = node_mass_ratio(car, S)                                          # weighted charts: [NP, S] along u
+        ex = self._exposed()
         cells = car.NP * car.NB
         measure = (car.patch_area[:, None] * car.bin_projected[None]).reshape(cells).float()
         # radiance at a node = value / (node volume * cell measure); the two factors are applied to what is read, so
@@ -167,6 +195,23 @@ class LinkCoupling:
             table = {l: torch.einsum("pcs,sa,pbsax->pbcax", chart_cell_means(car, l, S).view(car.NP, -1, S * S) * spread,
                                      per_node, by_patch).reshape(cells, -1, A * A, 3) * per_cell[:, None, None, None]
                      for l in coarse}
+        if ratio is not None:
+            ratio = ratio[:, :, None].expand(car.NP, S, S).reshape(car.NP, S * S)                   # per node
+        bare = None
+        if ex is not None:
+            # patches with a covered part: the moments of the exposed part of each node (a copy of those rows), and
+            # their mean over the exposed part of each cell
+            pp = ex.partial
+            bare = ex.normalise(values.view(car.NP, car.NB, S * S, A * A, 3)[pp], self.incident_nodes, S, patches=pp)
+            spread = 1 if ratio is None else ratio[pp][:, None, :]
+            for l in coarse:
+                view = table[l].view(car.NP, car.NB, -1, A * A, 3)
+                R = ex.cell_means(l, S) * spread
+                for c0 in range(0, len(pp), 16):
+                    sl_ = slice(c0, c0 + 16)
+                    view[pp[sl_]] = torch.einsum("pcs,sa,pbsax->pbcax", R[sl_], per_node, bare[sl_]) \
+                        * per_cell.view(car.NP, car.NB)[pp[sl_]][:, :, None, None, None]
+            bare = bare.view(len(pp) * car.NB, S * S, A * A, 3)
         out = torch.empty((len(r_col), 3), dtype=torch.float32, device=car.device)
         pair = lambda v: torch.stack((1 - v, v), -1)
         for c0 in range(0, len(r_col), chunk):
@@ -197,9 +242,14 @@ class LinkCoupling:
                       + ls[:, 1, None] + torch.tensor([0, 1, 0, 1], device=xs.device))          # [n, 4] spatial nodes
                 at = (js[:, :, None], ia[m][:, None, :])
                 got = values[(col[m, None, None],) + at]                                          # [n, 4, 4, 3]
+                if bare is not None:                                             # senders on patches with a covered part
+                    own = ex.row[torch.div(col[m], car.NB, rounding_mode="floor")]
+                    k = torch.nonzero(own >= 0)[:, 0]
+                    if len(k):
+                        got[k] = bare[((own[k] * car.NB + col[m][k] % car.NB)[:, None, None], js[k][:, :, None], ia[m][k][:, None, :])]
                 weight = ws[:, :, None] * wa[m][:, None, :] * per_node[at] * per_cell[col[m], None, None]
                 if ratio is not None:
-                    weight = weight * ratio[torch.div(col[m], car.NB, rounding_mode="floor")[:, None], js // S][:, :, None]
+                    weight = weight * ratio[torch.div(col[m], car.NB, rounding_mode="floor")[:, None], js][:, :, None]
                 value[m] = (got * weight[..., None]).sum((1, 2))
             out[sl_] = value
         return out
@@ -232,40 +282,50 @@ class LinkCoupling:
         S, A = incident.lattice.sizes[0], incident.lattice.sizes[2]
         cells, NB = car.NP * car.NB, car.NB
         flux = (car.patch_area[rel.row // NB] * car.bin_projected[rel.row % NB]).float()[:, None] * rel.coef[:, None] * L
-        level, ri, rj = rel.cell >> 16, (rel.cell >> 8) & 255, rel.cell & 255
-        levels = torch.unique(level).tolist()
-        base, count = {}, 0
-        for l in levels:
-            base[l], count = count, count + (1 << (2 * l))
-        offset = torch.zeros(max(levels) + 1, dtype=torch.long, device=car.device)
-        for l in levels:
-            offset[l] = base[l]
-        cid = offset[level.long()] + (ri.long() << level.long()) + rj.long()
-        part = torch.zeros((cells * count * A * A, 3), dtype=torch.float32, device=car.device)       # per receiver cell
-        step = torch.arange(A * A, device=car.device)
-        for c0 in range(0, len(flux), chunk):
-            sl_ = slice(c0, c0 + chunk)
-            ang = rel.ang[sl_].double()
-            wz = hat_means((ang[:, 0] - ang[:, 1]).clamp(0, 1), (ang[:, 0] + ang[:, 1]).clamp(0, 1), A)
-            wp = hat_means((ang[:, 2] - ang[:, 3]).clamp(0, 1), (ang[:, 2] + ang[:, 3]).clamp(0, 1), A)
-            w = (wz[:, :, None] * wp[:, None, :]).reshape(-1, A * A).float()
-            at = ((rel.row[sl_] * count + cid[sl_]) * (A * A))[:, None] + step[None]
-            part.index_add_(0, at.reshape(-1), (w[:, :, None] * flux[sl_][:, None, :]).reshape(-1, 3))
-        part = part.view(cells, count, A * A, 3)
-        out = incident.values.view(cells, S * S, A * A, 3)
+        level, ri, rj = (rel.cell >> 16).long(), ((rel.cell >> 8) & 255).long(), (rel.cell & 255).long()
+        out = incident.values.view(car.NP, NB, S * S, A * A, 3)
         weighted = getattr(car, "node_mass", lambda size: None)(S) is not None
-        for l in levels:                                                         # cells -> the spatial nodes they cover
-            block = part[:, base[l]:base[l] + (1 << (2 * l))]
+        ex = self._exposed()
+        step = torch.arange(A * A, device=car.device)
+        patch_of = rel.row // NB
+        for l in torch.unique(level).tolist():
+            # the flux per receiver cell of this level, on the patches that have such cells; then cells -> the spatial
+            # nodes they cover
+            sel = torch.nonzero(level == l)[:, 0]
+            here = torch.zeros(car.NP, dtype=torch.bool, device=car.device)
+            here[patch_of[sel]] = True
+            pl = torch.nonzero(here)[:, 0]
+            local = torch.cumsum(here, 0) - 1
+            C = 1 << (2 * l)
+            part = torch.zeros((len(pl) * NB * C * A * A, 3), dtype=torch.float32, device=car.device)
+            for c0 in range(0, len(sel), chunk):
+                k = sel[c0:c0 + chunk]
+                ang = rel.ang[k].double()
+                wz = hat_means((ang[:, 0] - ang[:, 1]).clamp(0, 1), (ang[:, 0] + ang[:, 1]).clamp(0, 1), A)
+                wp = hat_means((ang[:, 2] - ang[:, 3]).clamp(0, 1), (ang[:, 2] + ang[:, 3]).clamp(0, 1), A)
+                w = (wz[:, :, None] * wp[:, None, :]).reshape(-1, A * A).float()
+                cell = (local[patch_of[k]] * NB + rel.row[k] % NB) * C + (ri[k] << l) + rj[k]
+                part.index_add_(0, ((cell * (A * A))[:, None] + step[None]).reshape(-1), (w[:, :, None] * flux[k][:, None, :]).reshape(-1, 3))
+            part = part.view(len(pl), NB, C, A * A, 3)
             if weighted:
-                R = chart_cell_means(car, l, S).view(car.NP, -1, S * S)
-                out += torch.einsum("pcs,pbcax->pbsax", R, block.reshape(car.NP, NB, -1, A * A, 3)).reshape(out.shape).to(out.dtype)
+                R = chart_cell_means(car, l, S).view(car.NP, -1, S * S)[pl]
             else:
-                R = cell_means(l, S, car.device).view(-1, S * S)
-                out += torch.einsum("cs,qcax->qsax", R, block).to(out.dtype)
+                R = cell_means(l, S, car.device).view(1, -1, S * S).expand(len(pl), -1, -1)
+            if ex is not None:                                                   # a covered part takes no flux
+                row = ex.row[pl]
+                on = torch.nonzero(row >= 0)[:, 0]
+                if len(on):
+                    R = R.clone()
+                    R[on] = ex.cell_means(l, S)[row[on]]
+            for c0 in range(0, len(pl), 64):
+                sl_ = slice(c0, c0 + 64)
+                out[pl[sl_]] += torch.einsum("pcs,pbcax->pbsax", R[sl_], part[sl_]).to(out.dtype)
+            del part
         return incident
 
 
-def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, lobe_floor=.25, **settings):
+def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, lobe_floor=.25, exposure=None,
+                   **settings):
     """The link coupling of an adapter's scene: the relation among the carrier's surfaces, with the scene's emitting
     surfaces (adapter.emitters) as fixed blockers, and, with ``source``, a second relation of the links that leave the
     emitting surfaces, which gives the source state. settings: the relation's parameters (eps, max_level, ...).
@@ -277,7 +337,8 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     angle as a fraction of a bin, not below lobe_floor. None: every surface counts as a bin or wider.
     Every rectangle of the carrier blocks (the relation's ``free``), unless settings name the blocking rectangles: a
     rectangle that stands in the scene hides what is behind it, and one that closes the scene hides nothing, at no
-    measured cost (WL101 near-mirror room, 2026-12-25: its standing panel left out made the image 15 % too bright)."""
+    measured cost (WL101 near-mirror room, 2026-12-25: its standing panel left out made the image 15 % too bright).
+    exposure: the carrier's Exposure (coflo.transport.exposure), for the covered parts of its patches."""
     from .links_kernels import KernelLinkRelation
     settings.setdefault("free", [s.shape_id for s in carrier.specs if s.kind == "rect"])
     if any(s.kind == "mesh" for s in carrier.specs):                            # meshes block through the scene's test
@@ -289,10 +350,11 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     if lobes is not None:
         lobe = torch.as_tensor(lobes, dtype=torch.float64, device=carrier.device) / (math.pi / carrier.nphi)
         lobe = (lobe.clamp(max=1.) ** 2).clamp_min(lobe_floor)
+    settings = dict(settings, exposure=exposure)
     relation = KernelLinkRelation(carrier, angles=True, ordered=ordered, fixed=[(s.kind, unit(s)) for s, _ in lights],
                                   lobe_s=lobe, **settings)
     if not (source and lights):
-        return LinkCoupling(relation)
+        return LinkCoupling(relation, exposure=exposure)
     full = SurfaceCarrier(list(carrier.specs) + [s for s, _ in lights], device=carrier.device)
     for i, spec in enumerate(carrier.specs):                                    # the carrier may have been edited already
         if not torch.equal(carrier._matrices[i][0], full._matrices[i][0]):
@@ -301,4 +363,4 @@ def scene_coupling(adapter, carrier, *, source=True, ordered=False, lobes=None, 
     leaving = KernelLinkRelation(full, angles=True, ordered=False, senders=[s.shape_id for s, _ in lights],
                                  receivers=[s.shape_id for s in carrier.specs],
                                  lobe_r=None if lobe is None else torch.cat((lobe, wide)), **settings)
-    return LinkCoupling(relation, source=leaving, emitters={s.shape_id: rgb for s, rgb in lights})
+    return LinkCoupling(relation, source=leaving, emitters={s.shape_id: rgb for s, rgb in lights}, exposure=exposure)

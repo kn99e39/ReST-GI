@@ -241,6 +241,23 @@ class MaterialField:
         measure = car.patch_area[patch] * car.bin_projected[bins]
         return (density / measure[:, None]).to(self._values.dtype)
 
+    def expose(self, exposure):
+        """In place: the moments divided by the exposed shares of their nodes (coflo.transport.exposure), on the
+        rows of surface responses, so that the read beside a resting object is the radiance of the exposed surface.
+        For a state whose incident flux lies on the exposed parts (the link coupling with the same exposure). Before
+        ``assemble``. Returns the field."""
+        if self._values is None:
+            raise NotImplementedError("The exposure is not defined for states on a StateLayout")
+        car, readout = self.carrier, self.readout
+        S = self.base.lattice.sizes[0]
+        v = self._values.view(readout.rows, car.NB, S * S, -1, 3)
+        exposure.normalise(v[:car.NP], readout.s_in, S, keep=readout.primary >= 0)
+        first = car.NP
+        for _, patches in readout.extra:
+            exposure.normalise(v[first:first + len(patches)], readout.s_in, S, patches=patches)
+            first += len(patches)
+        return self
+
     def assemble(self, reconstruct=False, poles=False):
         """The assembled readout moments in place (coflo.transport.readout.assemble_values): the patches' own rows
         as any dense outgoing state, every further block over its faces. Returns the field."""
