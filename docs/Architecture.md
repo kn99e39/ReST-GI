@@ -37,7 +37,7 @@ What the default execution order (`coflo.rendering.first_hit.FirstHitRenderer`, 
 | angular operators with the spatial weights, read response and joins between patches (`coflo.transport.split_states`) | materials and surfaces | kept |
 | response of a medium or a dielectric object from boundary to boundary (`coflo.transport.medium_factor`, `domain_factor`) | the object | kept |
 | points at which the light of the sources is asked (`coflo.transport.direct_source`) | surfaces | kept, asked again |
-| link relation of the coupling: visibility, form factors, bins (`coflo.transport.links_kernels`, `link_coupling`) | pairs of patches | links of a moved surface are made again, links that it blocks or blocked are asked again, all others keep their entries; the result is that of a build from nothing. The generator takes its form factors and patch geometry from the same relation |
+| link relation of the coupling: visibility, form factors, bins (`coflo.transport.links_kernels`, `link_coupling`) | pairs of patches | links between surfaces that have not made the same motion are made again, links that a moved surface blocks or blocked are asked again, all others keep their entries, also those within an object that moved as one body; the result is that of a build from nothing. The generator takes its form factors and patch geometry from the same relation |
 | covered parts of patches (`coflo.transport.exposure`) | pairs of surfaces | sampled again near a moved surface |
 | ray records of light through chain surfaces (`coflo.transport.delta_chains`) | the poses | traced again |
 | source, incident, outgoing and read states | everything | composed again; no radiance value is carried over |

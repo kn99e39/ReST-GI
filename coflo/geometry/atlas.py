@@ -1723,7 +1723,7 @@ class AtlasChart(MeshChart):
         """(patch, u, v) -> (rest-frame point, piece, a, b)."""
         device = patch.device
         g = patch % self.G
-        a = self.p_amin[g] + u.clamp(0, 1) * (self.p_amax[g] - self.p_amin[g])
+        a = self._at(g, u)
         if self.x_key is None or not len(g):
             a, b, piece = self._place_sweep(g, a, v)
         else:

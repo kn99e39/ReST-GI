@@ -472,6 +472,26 @@ class Addressing(unittest.TestCase):
                 self.assertTrue(bool((ba == bins).all()), msg=name)
                 self.assertLess(float((qa - q).abs().max()), 1e-7, msg=name)
 
+    def test_the_ends_of_a_chart_lie_on_the_mesh(self):
+        """A patch may end in a row of vertices on one line, exactly or but for rounding, and the sweep parameter of that line can round
+        beyond them: the points at u = 0 and u = 1 are those the points inside tend to."""
+        rng = np.random.default_rng(5)
+        V, F, _, _ = sheet(1, 1.0)
+        apart = np.concatenate([V * s + o for s, o in zip(rng.uniform(.2, .4, (60, 1)), np.stack((np.arange(60) * 1., rng.uniform(0, 1, 60), rng.uniform(0, 1, 60)), 1))])
+        squares = (apart, np.concatenate([F + 4 * k for k in range(60)]))
+        beyond = 0
+        for name, (mesh, size) in dict(cases(), squares=(squares, .5)).items():
+            chart = carrier(mesh, size).mesh_chart("s")
+            for table in (True, False):                                 # by the tables of the sections, by the sweep
+                chart.x_key = chart.x_key if table else None
+                beyond += int((chart.p_amin + (chart.p_amax - chart.p_amin) > chart.p_amax).sum())
+                patch = torch.arange(chart.G).repeat_interleave(5)
+                v = torch.linspace(0, 1, 5, dtype=DT).repeat(chart.G)
+                for end, inside in ((0., 1e-8), (1., 1 - 1e-8)):
+                    x, near = (chart.points(patch, torch.full_like(v, u), v)[0] for u in (end, inside))
+                    self.assertLess(float((x - near).abs().max()), 2e-4 * size, msg=name)
+        self.assertGreater(beyond, 0)                                   # the case is there
+
     def test_strips_of_the_sweep_parameter_give_the_sweep_over_all_pieces(self):
         for name, (mesh, size) in cases().items():
             car = carrier(mesh, size, pose(0.7, (0.4, -1.1, 0.3)))

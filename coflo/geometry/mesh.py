@@ -188,9 +188,9 @@ def _section(ab, a, top=None):
     """
     a0, b0, a1, b1, a2, b2 = ab.unbind(-1)
     tiny = 1e-300
-    long_edge = b0 + (b2 - b0) * ((a - a0) / (a2 - a0).clamp_min(tiny))
-    short = torch.where(a < a1, b0 + (b1 - b0) * ((a - a0) / (a1 - a0).clamp_min(tiny)),
-                        b1 + (b2 - b1) * ((a - a1) / (a2 - a1).clamp_min(tiny)))
+    along = lambda x, w: x / torch.where(w > 0, w, torch.ones_like(w))      # an edge that lies on a line of constant a ends where it starts
+    long_edge = b0 + (b2 - b0) * along(a - a0, a2 - a0)
+    short = torch.where(a < a1, b0 + (b1 - b0) * along(a - a0, a1 - a0), b1 + (b2 - b1) * along(a - a1, a2 - a1))
     lo, hi = torch.minimum(long_edge, short), torch.maximum(long_edge, short)
     if top is None:
         inside = (a >= a0) & (a <= a2)
@@ -388,11 +388,16 @@ class MeshChart:
                     idx = self.b_piece[idx]
                 yield r, idx, ar[None] < cnt[r][:, None], ar
 
+    def _at(self, g, u):
+        """The sweep parameter a at the share u of the way through the patches g, their ends taken a billionth inside: a patch may end in a
+        row of vertices that lie on one line but for rounding, where the line through the outermost meets that vertex alone, or nothing."""
+        return self.p_amin[g] + u.clamp(1e-9, 1 - 1e-9) * (self.p_amax[g] - self.p_amin[g])
+
     def _table(self):
         """Area below a at uniform nodes of every patch: starts the inverse sweep."""
         g = torch.arange(self.G, device=self.device).repeat_interleave(_TABLE + 1)
         f = torch.arange(_TABLE + 1, dtype=DT, device=self.device).repeat(self.G) / _TABLE
-        a = self.p_amin[g] + (self.p_amax[g] - self.p_amin[g]) * f
+        a = self._at(g, f)
         out = torch.zeros(len(g), dtype=DT, device=self.device)
         for r, idx, live, _ in self._batches(g):
             _, _, _, below = _section(self.t_ab[idx], a[r][:, None])
@@ -596,7 +601,7 @@ class MeshChart:
             return torch.ones(len(patch), dtype=DT, device=patch.device)
         g = patch % self.G
         span = self.p_amax[g] - self.p_amin[g]
-        return self._slope(g, self.p_amin[g] + u.clamp(0, 1) * span) * span / self.patch_area[g]
+        return self._slope(g, self._at(g, u)) * span / self.patch_area[g]
 
     def uniform_u(self, patch, r):
         """Chart coordinate u of an area-uniform draw r in [0, 1] (the identity for the area chart)."""
@@ -618,7 +623,7 @@ class MeshChart:
                 mass = (hat.sum(1) / n).expand(self.G, size).clone()
             else:
                 g = torch.arange(self.G, device=self.device).repeat_interleave(n + 1)
-                a = self.p_amin[g] + edges.repeat(self.G) * (self.p_amax[g] - self.p_amin[g])
+                a = self._at(g, edges.repeat(self.G))
                 below, _ = self._below(g, a)
                 below = below.view(self.G, n + 1)
                 below[:, 0], below[:, -1] = 0, self.patch_area
@@ -648,7 +653,7 @@ class MeshChart:
         g = patch % self.G
         back = patch >= self.G
         if self.chart == "linear":
-            a = self.p_amin[g] + u.clamp(0, 1) * (self.p_amax[g] - self.p_amin[g])
+            a = self._at(g, u)
         else:
             a = self._sweep(g, u.clamp(0, 1) * self.patch_area[g])
         x = torch.zeros((len(patch), 3), dtype=DT, device=device)
