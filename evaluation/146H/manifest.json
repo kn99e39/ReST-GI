@@ -1,0 +1,43 @@
+{
+ "worklog": "docs/worklogs/146H_WORKLOG_RAY_RECORDS_OF_LIGHT_THROUGH_DELTA_EVENTS.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-25",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/",
+ "sources": "results/coflo145/first_hit_dev/ray_level_chain_records/ (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-14.2 % of each scene's image mean",
+ "files": {
+  "01_five_playground_scenes_path_traced_vs_before_vs_ray_records_with_error_maps.png": {
+   "sha256": "f0a608b64dd46b5725d36a6e8c70ff7587ba04ca28322da38861248ea3ff84ba",
+   "bytes": 2146346
+  },
+  "02_crop_glass_caustic_under_the_sphere_state_vs_second_hit_vs_ray_records.png": {
+   "sha256": "52bffc3d25d67acba8f1011c45f43d06cb130eb9cc94af266bf4459c5b442713",
+   "bytes": 104773
+  },
+  "03_crop_near_wall_lit_by_the_near_mirror_panel_former_reference_vs_state_vs_ray_records.png": {
+   "sha256": "84dc67d2438448933ae4c9ffb541116e4b28fdd7b7b8ea7e46c1d0867bbfcc76",
+   "bytes": 131846
+  },
+  "04_fixture_room_mirror_glass_and_glossy_senders_state_vs_ray_records_with_error_maps.png": {
+   "sha256": "39bb3156921c6bf89aa17c869bea05c82a7f8f6fef36467ab5caf20a2f687151",
+   "bytes": 2440637
+  },
+  "index.html": {
+   "sha256": "f4bec7957115135c309c0ad83967126fb5363c3cf745a9edcd7d34c709959b3b",
+   "bytes": 8639
+  },
+  "index.pdf": {
+   "sha256": "de5dd819d235ed1b27f6283c76aa47b5827b936103a3b4924a5fca40f3acc9af",
+   "bytes": 4110200
+  },
+  "numbers.json": {
+   "sha256": "b99c78f7cde8b9b1b02b77da282ff8b81e4097895c3d2aed10355991503b7a1f",
+   "bytes": 18231
+  },
+  "summary.json": {
+   "sha256": "0b6a2dcace22f4dd0e67a75873e118461675b2e6e25a185d0e0152dfa7447937",
+   "bytes": 5444
+  }
+ }
+}

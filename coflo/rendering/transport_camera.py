@@ -47,14 +47,28 @@ the physical response at the hit. The default min_lobe is one direction bin of t
 of the state can tell apart; owner decision of 2026-12-25); min_lobe=None continues delta responses only.
 
 The camera's direct light (L1) in the first-hit pass. Two measures against its sampling noise, neither changes its
-expectation. (1) The two numbers that pick the point on an area emitter at the first hit follow a (0, 2)-sequence
-over the samples of a pixel (index: the sample's number within the camera's spp; scrambled per pixel and seed), so
-the samples of a pixel cover the emitter evenly instead of independently. (2) At a narrow lobe the next-event
+expectation. (1) The two numbers that pick the point on an area emitter at the first hit, or at the first hit after
+ideal delta events, follow a (0, 2)-sequence over the samples of a pixel (index: the sample's number within the
+camera's spp; scrambled per pixel and seed), so the samples of a pixel cover the emitter evenly instead of
+independently. The choices between reflection and refraction where a path enters a dielectric object and where it
+first meets the boundary from inside follow another such sequence. (2) At a narrow lobe the next-event
 estimate alone is noisy where the lobe points at an area emitter: when the response states the density of its own
 sampling (``eval_pdf``), the scene's sources are area emitters only and there is no environment emitter, the
 next-event estimate and the continuation, which is drawn from the lobe anyway, share the emitter's light by the
 balance heuristic (multiple importance sampling); the emitter met by the continuation is then counted in L1 with
 its share. Without such a density the next-event estimate holds it alone, as stated above.
+
+Source light that comes through delta events (TransportCamera(chains=), coflo.transport.delta_chains). The camera
+continues its path at delta events and narrow lobes; the light of a source takes the same events on its way to y (the
+caustic under a glass object, the light a mirror throws on a wall). Without ``chains`` that light is part of the state,
+at the resolution of the state's lattice. With it, the camera reads it from the chains' records as direct light of the
+source seen through delta events, so it is of the order n = 1 and part of L1:
+
+  L1    T [ q(y, w) + sum over the arrivals through a chain ]                        (n = 1)  camera (LOW)
+
+and the state must hold neither (coflo.transport.compose: coflo_total / explicit_total with the same ``chains``). The
+surfaces at which this pass continues are then those of the chains (one set on both sides); the medium boundary, where
+every order is read from the state, takes the chains' light from the state too.
 
 Second-hit readout. For every camera sample, with x1 the first hit and x2 the hit of a direction sampled from the
 physical response at x1 (throughput W1 = f cos / pdf):
@@ -93,9 +107,9 @@ import torch
 
 from ..physical.carrier_address import carrier_address
 from ..physical.emission import direct_light
-from ..physical.interop import compact, gather_all, index_torch, rng, to_torch3, to_torch_rgb
+from ..physical.interop import compact, gather_all, index_torch, rng, to_dr3, to_torch3, to_torch_rgb
 from ..physical.response_sampling import scene_lobes
-from ..physical.tracing import among, dielectric_specs, dielectric_walk, facing, medium_spec_index, medium_walk
+from ..physical.tracing import absorption, among, dielectric_specs, dielectric_walk, facing, medium_spec_index, medium_walk
 
 CHUNK = 1 << 20
 
@@ -115,7 +129,7 @@ class TransportCamera:
     kernel_address = True
 
     def __init__(self, adapter, carrier, spp, seed, batch=4, medium_excursion=False, connect=False,
-                 medium_through=False, sequence=None, material=None):
+                 medium_through=False, sequence=None, material=None, chains=None):
         """connect: excursions through the walked medium and through rough dielectrics find the emitters by connections
         from every event inside them instead of by chance (same mean, far less noise at small emitters).
         medium_through: the first-hit pass continues the unscattered crossing of the medium itself (see the module
@@ -128,9 +142,12 @@ class TransportCamera:
         scene's spatial weights at a surface interaction (also settable as the attribute ``material``). The first-hit
         pass then keeps the material of every read point in its records, and a read state (MaterialField) takes it
         from there; without it the read state finds the material of each record again from the record's address,
-        which costs the inverse chart map and one more ray a record."""
+        which costs the inverse chart map and one more ray a record.
+        chains: the DeltaChains of the scene at its current poses (see the module text); the first-hit pass alone
+        uses them, with states composed with the same chains."""
         self.a, self.car, self.spp, self.seed, self.batch = adapter, carrier, spp, seed, batch
         self.material = material
+        self.chains = None if chains is None or chains.empty else chains
         # the first-hit pass addresses its read points on analytic surfaces inside its kernel (carrier_address); the
         # records then hold (patch, bin, q) and read() asks the carrier only for the points on mesh surfaces
         self.address = carrier_address(carrier, self.kernel_address == "double") if self.kernel_address else None
@@ -270,7 +287,8 @@ class TransportCamera:
         max_delta events), plus the read records at y in the format of trace()'s x2 records, so read(samples, field)
         gives H = T B(y, w) for any outgoing state and read(samples, q, medium_only=True) the medium's n = 1.
         min_lobe (radians, or "bin" for one direction bin of the carrier, the default): also continue the path at
-        hits whose reflection lobe is narrower (see the module text); None: delta responses only.
+        hits whose reflection lobe is narrower (see the module text); None: delta responses only. Not used with
+        ``chains``: the path is then continued at their surfaces.
         reads: the number of samples a pixel that get a read record (default: all). The state is smooth where the
         camera's direct light is not, so the camera's own part can take more samples than the read: H is then the mean
         over the first ``reads`` samples of each pixel, EMIT and L1 over all of them (every sample is an estimate of
@@ -295,12 +313,17 @@ class TransportCamera:
         samples), called as they come; the records are then not kept and the returned samples are empty."""
         a, n = self.a, self.pixels
         reads = self.spp if reads is None else max(1, min(int(reads), self.spp))
-        lobe = None
-        if min_lobe is not None:
+        lobe, narrow = None, None
+        if self.chains is not None:                             # one set of surfaces for the camera and the chains
+            if self.chains.revision != self.car.pose_revision:
+                raise RuntimeError("the chains belong to other poses of the carrier: trace() them again")
+            narrow = self.chains.surfaces.to(torch.int32)
+            narrow[self.diel] = 0                               # a dielectric boundary is continued by its own walk
+        elif min_lobe is not None:
             limit = 2 * math.pi / self.car.nphi if isinstance(min_lobe, str) else float(min_lobe)
             narrow = (scene_lobes(a, self.car) < limit).to(torch.int32)
-            if bool(narrow.any()):                              # no surface of the scene has such a lobe: nothing to mark
-                lobe = mi.UInt32(mi.Int32(torch.cat((narrow, narrow.new_zeros(1)))))
+        if narrow is not None and bool(narrow.any()):           # no surface of the scene has such a lobe: nothing to mark
+            lobe = mi.UInt32(mi.Int32(torch.cat((narrow, narrow.new_zeros(1)))))
         out = {k: torch.zeros(n, 3, dtype=torch.float64, device="cuda") for k in ("EMIT", "L1", "medium_first", "open")}
         records = []
         done = 0
@@ -311,17 +334,58 @@ class TransportCamera:
             a.reseed(self.seed * 100003 + done + 13)
             ray, pixel = a.rays(self.seed * 7919 + done, b)
             gen = rng(dr.width(pixel), self.seed * 104729 + done + 1)
+            held = len(records)
             self._batch_first(ray, pixel, gen, out, records if done < reads else None, max_delta, lobe, first=done)
+            if self.chains is not None:
+                self._chain_light_open(records[held:], out, self.spp / reads)
             done += b
             if each is not None and records:
                 each(self._samples(records, reads))
                 records.clear()
         return {k: v / self.spp for k, v in out.items()}, self._samples(records, reads)
 
+    def _chain_light(self, si, wi, response, address, active, number, beta, buffer, pixel):
+        """The source's light that comes to the read points (active) through delta chains, scattered towards the
+        camera: the chains' irradiance at the address, with a direction of arrival drawn by ``number``."""
+        known, patch, _, q = address
+        E, w, has = self.chains.look_up(patch, q[0], q[1], number, active & known)
+        w = si.to_local(w)
+        has &= w.z > 1e-3
+        f = response.eval(wi, dr.select(has, w, mi.Vector3f(0, 0, 1)), has)          # f times the arrival's cosine,
+        self._sum(buffer, has, beta * E * f / dr.maximum(w.z, 1e-3), pixel)          # which the irradiance holds already
+
+    def _chain_light_open(self, records, out, share):
+        """_chain_light at the read points the kernel could not address (mesh surfaces): from the read records of a
+        batch, whose addresses are asked from the carrier here and kept. share: camera samples a read record."""
+        a, car = self.a, self.car
+        for surface, point, direction, weight, pixel, on_medium, prim, _, address in records:
+            rows = torch.nonzero(~on_medium if address is None else ~on_medium & ~address[0])[:, 0]
+            if not len(rows):
+                continue
+            surface, point, direction, prim = (x[rows] for x in (surface, point, direction, prim))
+            patch, bins, q, _ = car.address(surface, point, direction, prim)
+            if address is not None:
+                address[0][rows], address[1][rows], address[2][rows], address[3][rows] = True, patch, bins, q
+            on = torch.nonzero(self.chains.level[patch] >= 0)[:, 0] if len(self.chains) else rows[:0]
+            if not len(on):
+                continue
+            rows, point, direction, patch, q = (x[on] for x in (rows, point, direction, patch, q))
+            si = a.scene.ray_intersect(mi.Ray3f(to_dr3(point + direction * 1e-3, mi.Point3f), to_dr3(-direction)))
+            index = a.shape_index(si)
+            si = facing(a, si, index, to_dr3(-direction))
+            ok = si.is_valid() & dr.eq(index, mi.UInt32(mi.Int32(surface[on].to(torch.int32)))) & (si.wi.z > 1e-6)
+            at = (ok, mi.UInt32(mi.Int32(patch.to(torch.int32))), None, [mi.Float(q[:, k].float().contiguous()) for k in range(2)])
+            gen = rng(len(rows), self.seed * 32452843 + 11)
+            wi = dr.select(ok, si.wi, mi.Vector3f(0, 0, 1))
+            self._chain_light(si, wi, a.bind(si, ok), at, ok, gen.next_float32(), to_dr3(weight[rows] * share, mi.Color3f),
+                              out["L1"], mi.UInt32(mi.Int32(pixel[rows].to(torch.int32))))
+            self._flush()
+
     def _light_samples(self, pixel, first):
-        """The numbers that pick the emitter point at the first hit of every lane, and those that draw the direction
-        of a continuation there: for each of the two, points first, first + 1, ... of a (0, 2)-sequence for the
-        samples of a pixel, scrambled per pixel and seed. None when the adapter's rays come in neither of the two
+        """The numbers that pick the emitter point at the first hit of every lane, those that draw the direction of a
+        continuation there and, with dielectric objects, those that choose between reflection and refraction at the
+        first two events on such an object: for each of them, points first, first + 1, ... of a (0, 2)-sequence for
+        the samples of a pixel, scrambled per pixel and seed. None when the adapter's rays come in neither of the two
         known orders (then the caller draws them independently)."""
         lanes = dr.width(pixel)
         per = lanes // self.pixels
@@ -336,7 +400,7 @@ class TransportCamera:
         key, start = self.sequence
         index = (lane % per if self._lane_order == "pixel" else lane // self.pixels) + dr.opaque(mi.UInt32, first + start)
         pair = []
-        for k in (97, 389):                             # one scrambled sequence for the emitter, one for the lobe
+        for k in (97, 389) + ((769,) if self.diel else ()):     # one scrambled sequence for each
             s1, s2 = mi.sample_tea_32(dr.opaque(mi.UInt32, (key * 2654435761 + k) & 0xffffffff), pixel)
             pair.append(mi.Point2f(mi.radical_inverse_2(index, s1), mi.sobol_2(index, s2)))
         return pair
@@ -351,8 +415,8 @@ class TransportCamera:
         switched Dr.Jit's loop recording off (responses that leave the kernel, such as a network evaluated in
         torch): the loop would then run as one kernel a depth again."""
         known = self.car.__dict__.get("_first_hit_responses")
-        if not self.depth_loop or self.diel or max_delta < 1 or known is None:
-            return False                                # the walk through a dielectric object runs its own rounds
+        if not self.depth_loop or max_delta < 1 or known is None:
+            return False
         return known["depths"] > 1 and dr.flag(dr.JitFlag.LoopRecord)
 
     def _batch_loop(self, ray, pixel, gen, out, records, max_delta, lobe, first):
@@ -363,8 +427,10 @@ class TransportCamera:
         lane inside the loop (a lane has one read point, two when it crosses the medium) and taken out once after
         it; the counts of medium and open lanes are sums of the kernel like EMIT and L1; the stratified numbers of
         the first depth are selected by the depth, with the random stream left where the depth-by-depth pass leaves
-        it. Every lane draws the numbers it drew before. A lane with more read points than slots: the batch is run
-        again with one slot more (kept with the carrier)."""
+        it. Every lane draws the numbers it drew before, but in a scene with dielectric objects: there the events on
+        the boundary, from outside and from inside, are steps of this loop, by the rules of dielectric_walk (the
+        excursion counts as one depth, however many events it has inside). A lane with more read points than slots:
+        the batch is run again with one slot more (kept with the carrier)."""
         store = self.car.__dict__
         slots = 0 if records is None else store.get("_first_hit_slots", 2 if self.through else 1)
         start = mi.UInt64(gen.state)
@@ -393,9 +459,13 @@ class TransportCamera:
         beta, active, count = mi.Color3f(1.), mi.Bool(True), mi.Bool(True)
         depth, taken = mi.UInt32(0), mi.UInt32(0)
         part, part_drawn, part_origin = mi.Bool(False), mi.Float(0.), mi.Point3f(0.)
+        within, events = mi.UInt32(0), mi.UInt32(0)     # the dielectric object the path is inside of (index + 1), its events there
+        if self.diel:
+            many = getattr(a, "dielectrics", None)
+            rounds = int((many[0] if many else a.dielectric).get("max_internal", 32))
         # only what the body changes: a state the body leaves alone makes Dr.Jit record the body a second time
         state = lambda: ((o, d, beta, active, count, depth, gen.state) + ((taken,) if slots else ())
-                         + ((part, part_drawn, part_origin) if shares else ()))
+                         + ((part, part_drawn, part_origin) if shares else ()) + ((within, events) if self.diel else ()))
         loop = mi.Loop("first-hit depths", state)
         while loop(active):
             ray = mi.Ray3f(o, d)
@@ -416,8 +486,13 @@ class TransportCamera:
                 self._sum(out["L1"], met, beta * dr.select(met, em.eval(si, met), 0.)
                           * (part_drawn / dr.maximum(part_drawn + other, 1e-30)), pixel)
             index, ok = self._carrier_hit(si, active, d)
+            on_diel = inside = mi.Bool(False)
+            if self.diel:                               # the boundary from outside, and from inside on the way through
+                inside = active & dr.neq(within, 0) & si.is_valid() & dr.eq(within, index + 1)
+                on_diel = inside | (dr.eq(within, 0) & ok & among(index, self.diel))
+                ok &= dr.eq(within, 0)                  # another object inside this one is not its boundary: the path ends
             on_medium = ok & dr.eq(index, self.medium) if self.medium is not None else mi.Bool(False)
-            surface = ok & ~on_medium
+            surface = ok & ~on_medium & ~on_diel
             response = a.bind(si, surface)
             delta = getattr(response, "delta", None)
             mirror = surface & delta(surface) if delta is not None else mi.Bool(False)
@@ -427,10 +502,10 @@ class TransportCamera:
             wi = dr.select(surface, si.wi, mi.Vector3f(0, 0, 1))
             lit_at = surface & ~mirror
             sample = None
-            if picks and not a.spots:                   # the stratified numbers at the first depth, drawn ones after
+            if picks and not a.spots:                   # the stratified numbers at the first hit off ideal delta events
                 before = mi.UInt64(gen.state)
                 fresh = mi.Point2f(gen.next_float32(), gen.next_float32())
-                sample = mi.Point2f(dr.select(opening, picks[0], fresh))
+                sample = mi.Point2f(dr.select(count, picks[0], fresh))
                 gen.state = mi.UInt64(dr.select(opening, before, gen.state))
             wl, value, lit, drawn = direct_light(a, si, gen, lit_at, sample=sample, density=True)
             towards = lit & (si.to_local(wl).z > 1e-7)
@@ -443,8 +518,11 @@ class TransportCamera:
             self._sum(out["L1"], lit, beta * value * f, pixel)
             read = (lit_at & ~narrow) | on_medium
             through = on_medium if self.through else mi.Bool(False)
-            go = mirror | narrow | through
+            go = mirror | narrow | through | (on_diel & ~inside)
             toward = si.to_world(si.wi)
+            address = self.address(index, si.p, toward, read) if self.address is not None and (slots or self.chains is not None) else None
+            if self.chains is not None and address is not None:
+                self._chain_light(si, wi, response, address, read & ~on_medium, gen.next_float32(), beta, out["L1"], pixel)
             self._sum(out["medium_first"], on_medium, mi.Color3f(1.), pixel)
             self._sum(out["open"], go & dr.eq(depth, max_delta), mi.Color3f(1.), pixel)
             if slots:
@@ -455,8 +533,8 @@ class TransportCamera:
                 for name, v in (("point", si.p), ("direction", toward), ("weight", beta)):
                     for c in range(3):
                         put(name + str(c), v[c], where, write)
-                if self.address is not None:
-                    known, patch, bins, q = self.address(index, si.p, toward, read)
+                if address is not None:
+                    known, patch, bins, q = address
                     put("known", mi.Int32(dr.select(known, 1, 0)), where, write)
                     put("patch", mi.Int32(patch), where, write)
                     put("bin", mi.Int32(bins), where, write)
@@ -478,9 +556,26 @@ class TransportCamera:
                 nxt = si.spawn_ray(si.to_world(wo))
             else:
                 w, sampled, nxt = mi.Color3f(1.), mi.Bool(False), ray
-            count = mirror | through
+            count = mirror | through | on_diel
             if shares:
                 part, part_drawn, part_origin = narrow & sampled, mi.Float(drawn), mi.Point3f(si.p)
+            if self.diel:
+                if picks:                               # reflection or refraction: on entering, then at the first event inside
+                    u1 = dr.select(on_diel & opening, picks[2].x, u1)
+                    u1 = dr.select(inside & dr.eq(events, 1) & dr.eq(depth, 1), picks[2].y, u1)
+                bs, share = si.bsdf().sample(mi.BSDFContext(mi.TransportMode.Radiance), si, u1, u2, on_diel)
+                share = mi.Color3f(share)
+                sigma = absorption(a, index)
+                if sigma is not None:                   # the way inside an absorbing object
+                    share = dr.select(inside, share * dr.exp(-sigma * si.t), share)
+                on = on_diel & dr.all(dr.isfinite(share)) & (dr.max(share) > 0)
+                way = si.spawn_ray(si.to_world(bs.wo))
+                stays = on & ~(dr.dot(way.d, si.n) > 0) & (events + 1 < rounds)
+                on &= stays | (dr.dot(way.d, si.n) > 0)
+                nxt = mi.Ray3f(dr.select(on, way.o, nxt.o), dr.select(on, way.d, nxt.d))
+                w = dr.select(on, share, w)
+                sampled |= on
+                within, events = dr.select(stays, index + 1, mi.UInt32(0)), dr.select(stays, events + 1, mi.UInt32(0))
             if self.through:
                 step = float(a.medium.get("offset", 1e-4))
                 inner = a.scene.ray_intersect(mi.Ray3f(si.p + d * step, d), through)
@@ -492,8 +587,8 @@ class TransportCamera:
                 sampled |= left
             beta = mi.Color3f(dr.select(sampled, beta * w, beta))
             o, d = mi.Point3f(nxt.o), mi.Vector3f(nxt.d)
-            active = sampled & (depth < max_delta)
-            depth = depth + 1
+            active = sampled & (inside | (depth < max_delta))
+            depth = depth + dr.select(inside, mi.UInt32(0), mi.UInt32(1))
         if not slots:
             self._flush()
             return True
@@ -563,7 +658,10 @@ class TransportCamera:
             wi = dr.select(surface, si.wi, mi.Vector3f(0, 0, 1))
             # direct scattering at every hit that is not a delta event
             lit_at = surface & ~mirror
-            wl, value, lit, drawn = direct_light(a, si, gen, lit_at, sample=picks[0] if picks and depth == 0 else None, density=True)
+            sample = picks[0] if picks and not a.spots else None
+            if sample is not None and depth:            # the stratified numbers at the first hit off ideal delta events
+                sample = mi.Point2f(dr.select(count, sample, mi.Point2f(gen.next_float32(), gen.next_float32())))
+            wl, value, lit, drawn = direct_light(a, si, gen, lit_at, sample=sample, density=True)
             towards = lit & (si.to_local(wl).z > 1e-7)
             own_density = getattr(response, "eval_pdf", None) if lobe is not None and self.shared_light else None
             if own_density is None:
@@ -577,13 +675,16 @@ class TransportCamera:
             through = on_medium if self.through else mi.Bool(False)
             go = mirror | narrow | on_diel | through
             toward = si.to_world(si.wi)
+            address = self.address(index, si.p, toward, read) if self.address is not None and (records is not None or self.chains is not None) else None
+            if self.chains is not None and address is not None:
+                self._chain_light(si, wi, response, address, read & ~on_medium, gen.next_float32(), beta, out["L1"], pixel)
             # everything read below comes out of the one kernel that also holds the sums of _sum
             dr.schedule(go, on_medium)
             mat = adr = None
             if records is not None:
                 dr.schedule(index, si.p, toward, beta, si.prim_index)
-                if self.address is not None:
-                    known, patch, bins, q = self.address(index, si.p, toward, read)
+                if address is not None:
+                    known, patch, bins, q = address
                     adr = (known, patch, bins, *q)
                     dr.schedule(*adr)
                 if self.material is not None:

@@ -35,10 +35,10 @@ def main(argv=None):
                     help="where the emitted states are summed during a build")
     ap.add_argument("--readout", default=None, choices=["first", "second"],
                     help="where the camera reads the state: first hit (the default readout of CoFLO) or second hit "
-                         "(the earlier readout; the default of the glass scene, whose camera pass estimates it)")
+                         "(the earlier readout, kept for comparison)")
     ap.add_argument("--coupling", default=None, choices=["links", "traced"],
                     help="the coupling C of a state build: from the link relation of the carrier (no sampling noise; "
-                         "the default where the build can use it: first-hit readout, analytic surfaces) or traced")
+                         "the default with the first-hit readout) or traced")
     ap.add_argument("--no-generator", action="store_true", help="Single-flight state only (no Global generator)")
     ap.add_argument("--no-auto-update", action="store_true", help="build the state only on request")
     ap.add_argument("--host", default="127.0.0.1")

@@ -189,9 +189,9 @@ class Scene:
     def default_config(self):
         return copy.deepcopy(self._default)
 
-    def transport_camera(self, view, spp, seed, batch, **options):
-        """The camera pass of one frame; view: the viewport camera (camera.PinholeRays). options: further arguments
-        of TransportCamera (medium_through)."""
+    def transport_camera(self, view, spp, seed, batch, readout="first", **options):
+        """The camera pass of one frame; view: the viewport camera (camera.PinholeRays). readout: where the state will
+        be read (see ``readout`` above). options: further arguments of TransportCamera (medium_through, chains)."""
         from coflo.rendering.transport_camera import TransportCamera
         return TransportCamera(self.fx, self.car, spp, seed, batch=batch, **options)
 
@@ -581,12 +581,11 @@ class GlassScene(Scene):
     moved to A_SPH's position). The sphere is a dielectric domain: the backend composes with the WL130B boundary net
     (DielectricOperator, LearnK, max_internal_hits 16, as WL139 Phase D I5 / I6). Edits rebuild the scene: the
     dielectric room adapter bakes the light position into its kernels.
-    Its camera pass (glass_camera.GlassCamera) estimates the integrals of the second-hit readout, so that readout
-    is this scene's default: at the first hit the caustic would be read from the state at the floor, at the
-    resolution of the state's lattice."""
+    First-hit readout: the camera continues through the glass and takes the light that the glass throws on the room
+    (the caustic) from ray records (coflo.transport.delta_chains); the state holds the further bounces. The second-hit
+    readout has a camera pass of its own (glass_camera.GlassCamera), which finds the caustic by rays towards the glass."""
     family = "glass"
     up = "y"
-    readout = "second"
     RADIUS, LIGHT_RADIUS = 0.30, 0.15
     BOUNDARY_SEED, MAX_INTERNAL_HITS = 13001, 16        # WL139 Phase D protocol "dielectric"
     CAMERA = dict(origin=[0.0, 1.15, 3.3], target=[0.0, 0.45, -0.2], fov_deg=46.0)    # WL130A / D01 view V0
@@ -652,20 +651,25 @@ class GlassScene(Scene):
                                                light=[float(v) for v in config["light0"]["pos"]], tag="playground")
         self.scene_builds += 1
 
-    def transport_camera(self, view, spp, seed, batch, **options):
+    def transport_camera(self, view, spp, seed, batch, readout="first", **options):
+        if readout == "first":
+            return super().transport_camera(view, spp, seed, batch, readout, **options)
         from .glass_camera import GlassCamera
         light = self.fx.ctx.cfg["lights"][0]
         return GlassCamera(self.fx, self.car, spp, seed, batch, view,
                            light=dict(center=light["pos"], radius=self.LIGHT_RADIUS, radiance=light["L"]),
                            glass=dict(center=self.fx.sphere_center, radius=self.fx.sphere_radius))
 
-    def dielectric(self, net):
-        """The glass sphere's DielectricOperator for the current scene and carrier (WL139 Phase D I5 / I6)."""
+    def dielectric(self, net, interface="rays"):
+        """The glass sphere's DielectricOperator for the current scene and carrier (WL139 Phase D I5 / I6). interface:
+        how it meets the room, "rays" (the light that reaches the glass and leaves it stays rays: traced coupling) or
+        "state" (both on the boundary's lattices: the one state of the first-hit readout, link coupling)."""
         from coflo.materials.dielectric import LearnK
         from coflo.transport.domain import DielectricOperator
         dom, rig = self.fx.dielectric_domain()
         spec = [s.shape_id for s in self.fx.specs].index("object")
-        return DielectricOperator(self.car, spec, dom, rig, LearnK(dom, net), max_internal_hits=self.MAX_INTERNAL_HITS)
+        return DielectricOperator(self.car, spec, dom, rig, LearnK(dom, net), max_internal_hits=self.MAX_INTERNAL_HITS,
+                                  interface=interface)
 
     def glass_patches(self):
         return self.car.patch_surface == self.car.index["object"]

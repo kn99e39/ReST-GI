@@ -2,10 +2,13 @@
 
 Per camera frame (TransportCamera, unchanged), by the readout in force (`readout`, default: the scene's):
   first     trace   EMIT, L1 (emitters and the physical n = 1) and the read records at the first hit whose response
-                    is not a delta distribution (TransportCamera.trace_first, the default readout of CoFLO)
+                    is not a delta distribution (TransportCamera.trace_first, the default readout of CoFLO). In a
+                    scene with delta events (glass, a mirror, a lobe narrower than a direction bin) L1 also holds the
+                    source's light that comes through them, from ray records traced once after every edit
+                    (_delta_chains)
             read    the resident outgoing state at those records (n >= 2)
-  second    trace   EMIT, L1, L2 (physical n = 1, 2) and the x2 query records (glass scene, whose default this is:
-                    the same integrals through glass_camera.GlassCamera)
+  second    trace   EMIT, L1, L2 (physical n = 1, 2) and the x2 query records (glass scene: the same integrals through
+                    glass_camera.GlassCamera)
             read    the resident outgoing state at those records (n >= 3)
 
 Per state build (the Phase D configuration rebuild, unchanged): spatial weights, patch relations and patch geometry,
@@ -15,12 +18,12 @@ medium operator, then the state the viewport reads, T = single + explicit + lear
             s -> q = S s -> E1 = C q -> E = generator(geometry, s) -> G = S (E1 + E) -> T = S (E1 + C G)
             The last response is the read response of coflo.transport.material_readout: the camera reads T at the
             surface point itself, so the material group and scale of that point are applied at the read.
-            C comes from the link relation of the carrier where the build can use it (`coupling`, _linked: no
-            ray-interface domain), else from traced packets. With a medium kernel the camera follows the
-            unscattered crossing of the medium itself and reads the scattered term alone on its boundary (_through)
+            C comes from the link relation of the carrier (`coupling`, _linked), else from traced packets. With a
+            medium kernel the camera follows the unscattered crossing of the medium itself and reads the scattered
+            term alone on its boundary (_through). The glass takes and gives its light on the boundary's lattices
+            (state interface); the source's light through delta events is left to the camera (_delta_chains)
   second    coflo.transport.compose.coflo_response, summed as its states arrive:
             s -> q = S s -> E1 = C q -> single = S E1 -> E = generator(geometry, s) -> learned = S C S E -> explicit = S C single
-            (also the first-hit readout of a scene with a ray-interface domain, which coflo_total does not hold)
 
 With a medium the rows of q on the medium boundary are kept as well. A scene without a trained generator (cushion)
 has T = b_2 + b_3 + ... instead: every order explicitly from the one before it (first: explicit_total, summed on the
@@ -98,6 +101,7 @@ class CofloBackend:
         if coupling not in (None, "links", "traced"):
             raise ValueError(coupling)
         self.coupling, self.link, self._link_revision = coupling, None, None
+        self.chains, self._edits, self._chains_of = None, 0, None
         self.scene = scenes.make(scene, resolution, edit_mode, partition)      # sets the Mitsuba variant
         self.readout = readout or self.scene.readout
         import torch
@@ -154,6 +158,7 @@ class CofloBackend:
 
     def apply_scene(self, config):
         t = self.scene.apply(config)
+        self._edits += 1
         self._attach()
         if self.read is not None:           # the resident read state is read through the current scene and carrier
             self.read.carrier, self.read.group_scale = self.scene.car, self.scene.group_scale()
@@ -212,14 +217,48 @@ class CofloBackend:
     sequenced = True        # trace() takes sequence=(key, samples so far): frames that are added up share one key
 
     def trace(self, spp, seed, sequence=None):
+        t = {}
+        chains = self._delta_chains(t)
         t0 = self._sync()
-        cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16),
+        cam = self.scene.transport_camera(self.cam, spp, seed, min(spp, 16), readout=self.readout,
                                           **(dict(medium_through=True) if self._through() else {}),
-                                          **(dict(sequence=sequence) if sequence is not None else {}))
+                                          **(dict(sequence=sequence) if sequence is not None else {}),
+                                          **(dict(chains=chains) if chains is not None else {}))
         if self.readout == "first" and HIT_MATERIAL:
             cam.material = self._hit_material()
-        base, samples = cam.trace_first() if self.readout == "first" else cam.trace()
-        return dict(cam=cam, base=base, samples=samples), dict(camera_trace=_ms(self._sync() - t0))
+        if self.readout == "first":
+            # the pass runs as one recorded loop, also where the fixture's own code (the area and the glass room) has
+            # switched Dr.Jit's loop recording off for its tracers: the responses of these scenes stay in the kernel
+            import drjit as dr
+            with dr.scoped_set_flag(dr.JitFlag.LoopRecord, True):
+                base, samples = cam.trace_first()
+        else:
+            base, samples = cam.trace()
+        t["camera_trace"] = _ms(self._sync() - t0)
+        return dict(cam=cam, base=base, samples=samples), t
+
+    def _delta_chains(self, t):
+        """First-hit readout: the source's light through the scene's delta events at the current configuration
+        (coflo.transport.delta_chains), read by the camera and left out of the state (coflo_total, chains=). Traced
+        once after every edit, of an object or of a light. None in a scene without such events."""
+        if self.readout != "first":
+            return None
+        from coflo.transport.compose import GLOBAL_CHAIN
+        from coflo.transport.delta_chains import DeltaChains
+        fx, car = self.scene.fx, self.scene.car
+        of = (fx, car, self._edits)
+        if self._chains_of is not None and all(a is b for a, b in zip(self._chains_of[:2], of[:2])) and self._chains_of[2] == self._edits:
+            return self.chains
+        t0 = self._sync()
+        if self._chains_of is None or self._chains_of[0] is not fx or self._chains_of[1] is not car:
+            learned = (self.comp or {}).get("generator") is not None
+            chains = DeltaChains(fx, car, **(dict(events=GLOBAL_CHAIN) if learned else {}))
+            self.chains = None if chains.empty else chains
+        if self.chains is not None:
+            self.chains.trace()
+            t["delta_chains"] = _ms(self._sync() - t0)
+        self._chains_of = of
+        return self.chains
 
     def _hit_material(self):
         """The scene's material function for the camera's hits (scenes.Scene.hit_material), made once per fixture."""
@@ -230,13 +269,11 @@ class CofloBackend:
 
     def _linked(self):
         """Whether the state build takes C from the link relation: the first-hit build as one state (coflo_total /
-        explicit_total, which take a coupling object) on a carrier without a ray-interface domain (analytic surfaces
-        and meshes; meshes block through the scene's segment test)."""
-        comp = self.comp or {}
-        able = (self.readout == "first" and comp.get("boundary_net") is None
-                and all(s.kind in ("rect", "box", "sphere", "mesh") for s in self.scene.car.specs))
+        explicit_total, which take a coupling object) on a carrier of analytic surfaces and meshes (which block
+        through the scene's segment test)."""
+        able = self.readout == "first" and all(s.kind in ("rect", "box", "sphere", "mesh") for s in self.scene.car.specs)
         if self.coupling == "links" and not able:
-            raise ValueError("the link coupling needs the first-hit readout on a carrier without a ray-interface domain")
+            raise ValueError("the link coupling needs the first-hit readout on a carrier of analytic surfaces and meshes")
         return able and self.coupling != "traced"
 
     def _link_coupling(self, t, progress):
@@ -254,9 +291,11 @@ class CofloBackend:
             release_device_memory()
             # the parts of the surfaces that objects rest on take no flux and send none (domain boundaries keep
             # their own operators' conventions and are left out)
-            skip = None
-            if (self.comp or {}).get("kernel") is not None:
+            skip, comp = None, self.comp or {}
+            if comp.get("kernel") is not None:
                 skip = car.patch_surface == self.scene.medium_parts()[0]
+            elif comp.get("boundary_net") is not None:
+                skip = self.scene.glass_patches()
             t1 = self._sync()
             exposure = Exposure(car, surface_cover(fx), skip=skip) if EXPOSURE else None
             t["exposure"] = _ms(self._sync() - t1)
@@ -330,6 +369,7 @@ class CofloBackend:
         if self._linked():                  # before the memory plan below: the relation stays on the device
             with torch.no_grad():
                 self._link_coupling(t, progress)
+        self._delta_chains(t)
         field = self._field_bytes()
         # one accumulated state and up to two states inside coflo_response, plus the temporaries of a launch
         need = 3 * field + int(1.5e9) + 400 * int(settings.packets)
@@ -437,7 +477,8 @@ class CofloBackend:
             t1 = t2
         geo, gen = None, comp["generator"]
         if comp.get("boundary_net") is not None:
-            medium = sc.dielectric(comp["boundary_net"])   # glass: the camera reads the glass boundary as a surface
+            # glass: its light on the boundary's lattices for the one state of the first-hit readout, as rays else
+            medium = sc.dielectric(comp["boundary_net"], "state" if self.readout == "first" else "rays")
             if gen is not None:
                 gen = ZeroOnPatches(gen, sc.glass_patches())
             t2 = self._sync()
@@ -455,14 +496,11 @@ class CofloBackend:
         # no generator: T = b_2 .. b_orders, physically. The second-hit camera reads b_k as path order n = k + 1, the
         # first-hit camera as n = k, so the first-hit state holds one order more for the same orders in the image.
         orders = comp.get("explicit_orders") or 0
-        read = None
         if self.readout == "first":
             from coflo.transport.material_readout import MaterialReadout
             read = MaterialReadout(car, spatial)
-            domains = medium if isinstance(medium, (list, tuple)) else ([] if medium is None else [medium])
-            if not any(getattr(d, "interface", "state") == "rays" for d in domains):
-                return self._compose_total(settings, seed, mode, check, t, spatial, gen, geo, medium, q_patches,
-                                           orders + 1 if orders > 2 else orders, read)
+            return self._compose_total(settings, seed, mode, check, t, spatial, gen, geo, medium, q_patches,
+                                       orders + 1 if orders > 2 else orders, read)
         last = "explicit" if gen is not None else f"order {orders + 1}" if orders > 2 else "single"
         acc = {"T": None, "q": None, "s": None, "ms": 0.0}
         rows = lambda field: field.values.view(car.NP, -1, 3)[q_patches].reshape(-1, 3).clone()
@@ -490,8 +528,7 @@ class CofloBackend:
 
         progress("source")
         timing = coflo_response(fx, car, ops, spatial, emit, launches=settings.launches, packets=settings.packets,
-                                seed=seed + 50, generator=gen, geometry=geo, medium=medium,
-                                **({} if read is None else dict(read=read)))
+                                seed=seed + 50, generator=gen, geometry=geo, medium=medium)
         for k, v in timing.items():
             t[f"state_{k}"] = _ms(v)
         if orders > 2:
@@ -507,7 +544,7 @@ class CofloBackend:
                 del field_k
             t["state_orders"] = _ms(self._sync() - t0)
         t["state_accumulate"] = round(acc["ms"], 2)
-        return acc["T"], acc["q"], (None if read is not None else acc["s"]), q_patches, read
+        return acc["T"], acc["q"], acc["s"], q_patches, None
 
     def _compose_total(self, settings, seed, mode, check, t, spatial, gen, geo, medium, q_patches, orders, read):
         """The state of the first-hit readout as one read state (coflo_total; explicit_total without a generator)."""
@@ -522,7 +559,7 @@ class CofloBackend:
 
         common = dict(launches=settings.launches, packets=settings.packets, seed=seed + 50, medium=medium, emit_q=emit_q,
                       read=read, step=lambda name: check(f"state {name}"), continued=self._through(),
-                      coupling=self.link if self._linked() else None)
+                      coupling=self.link if self._linked() else None, chains=self._delta_chains(t))
         if gen is None and orders > 2:
             R, timing = explicit_total(fx, car, ops, spatial, orders=orders, **common)
         else:

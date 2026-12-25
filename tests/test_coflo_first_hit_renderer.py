@@ -84,7 +84,8 @@ class FirstHitRendererTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             renderer.image(4, 7)
         seconds = renderer.update()
-        self.assertEqual(set(seconds), {"update", "source", "response", "coupling", "generator", "assemble"})
+        self.assertEqual(set(seconds), {"update", "chains", "source", "response", "coupling", "generator", "assemble"})
+        self.assertIsNone(renderer.chains)                                      # a room without delta events
         image, info = renderer.image(8, 7, reads=2)
         # the same calls by hand
         coupling = scene_coupling(adapter, car, ordered=True, **LINKS)

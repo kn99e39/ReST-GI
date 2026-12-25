@@ -20,13 +20,19 @@ A FirstHitRenderer holds what the order needs for one scene and runs it:
   image()                 the camera-side first-hit pass (TransportCamera.trace_first: EMIT and L1, hits with a delta
                           response continued physically) and the read of R at its records: image = EMIT + L1 + H
 
+In a scene with delta events (a mirror, a dielectric object, a lobe narrower than a direction bin) the source's light
+that comes through them is kept as ray records (coflo.transport.delta_chains, ``chains``): traced with every state,
+read by the camera as direct light, and left out of the state's source.
+
 Ownership of the light paths is that of the camera's first-hit readout (see transport_camera): emitters seen
-directly or through a delta chain and the direct scattering at the read point belong to the camera, every order from
-n = 2 on to the state. The state is the production composition (Single-flight and Global states with the learned
-generator); nothing replaces its spatial and angular lattices.
+directly or through a delta chain and the direct scattering at the read point, of light that comes straight from the
+source or through a delta chain, belong to the camera, every order from n = 2 on to the state. The state is the
+production composition (Single-flight and Global states with the learned generator); nothing replaces its spatial and
+angular lattices.
 
 The state stays on the device between images: any number of images (views, resolutions, sample counts) read it, and
-an edit rebuilds it without tracing a ray when the scene's emitters are all in the relation.
+an edit rebuilds it without tracing a ray when the scene's emitters are all in the relation and it has no delta
+events.
 
 Where an object rests on a surface, the covered part of the surface is left out of the relation and of the states
 (coflo.transport.exposure, ``exposure``): the surface beside the object would otherwise be read, and would send,
@@ -34,7 +40,7 @@ too dark over one node spacing. Finding the covered parts is the one place where
 ray test: a short ray per sample point of the patches, at the constructor and after an edit.
 
 Limits. Those of coflo_total (dense states, domains on the state interface only) and of the link relation (analytic
-carrier surfaces). Emitters the relation does not hold (meshes, textured radiance, the environment) make the source
+surfaces and meshes). Emitters the relation does not hold (meshes, textured radiance, the environment) make the source
 state a traced one (source="traced"). A scene with a medium boundary (adapter.medium) is refused: the camera reads
 the order n = 1 there from the state q, which this entry point does not keep.
 """
@@ -44,7 +50,8 @@ import time
 import torch
 
 from ..physical.response_sampling import scene_lobes
-from ..transport.compose import coflo_total
+from ..transport.compose import GLOBAL_CHAIN, coflo_total
+from ..transport.delta_chains import DeltaChains
 from ..transport.link_coupling import scene_coupling
 from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
@@ -70,7 +77,7 @@ def relation_holds_emitters(adapter):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True):
+                 exposure=True, chains=True):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors
@@ -89,11 +96,21 @@ class FirstHitRenderer:
         of the domain operators; they must be given for those, and nothing else is sampled.
         material: the state is the read state (coflo.transport.material_readout: group and scale of the read point
         applied at the read); False keeps the composition's outgoing state, which holds the material pattern of a
-        surface at the resolution of its spatial lattice."""
+        surface at the resolution of its spatial lattice.
+        chains: ray records of the source's light through delta events (see the module text), where the scene has such
+        events: True, a dict of DeltaChains settings (count, threshold, ..), or False (that light is then part of
+        the state, at the resolution of its lattice)."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
         self.read = MaterialReadout(carrier, spatial) if material else None
         self.operators = rotation_operators(operators, carrier) if rotation else operators
         self.generator, self.local, self.medium = generator, local, medium
+        self.chains = None
+        if chains is not False and getattr(adapter, "scene", None) is not None:
+            settings = dict(events=GLOBAL_CHAIN) if generator is not None else {}
+            self.chains = DeltaChains(adapter, carrier, **dict(settings, seed=seed, **(chains if isinstance(chains, dict) else {})))
+            if self.chains.empty:
+                self.chains = None
+        self._with_chains = False                       # whether the held state leaves the chains' light to the camera
         if coupling is None:
             if source is None:
                 source = "relation" if relation_holds_emitters(adapter) else "traced"
@@ -125,29 +142,32 @@ class FirstHitRenderer:
 
     def update(self):
         """Bring the relation to the carrier's current poses (when they changed) and rebuild the state. Returns the
-        seconds per kind of step: update (relation), source, response, coupling, generator, assemble."""
+        seconds per kind of step: update (relation), chains, source, response, coupling, generator, assemble."""
         t0 = _sync()
         if self._relation_revision != self.carrier.pose_revision:
             self.coupling.update()
             self._relation_revision = self.carrier.pose_revision
         t1 = _sync()
+        if self.chains is not None:                     # also after an edit of a light, which the poses do not show
+            self.chains.trace()
+        tc = _sync()
         self.state = None
         R, seconds = coflo_total(self.adapter, self.carrier, self.operators, self.spatial, launches=self.launches,
                                  packets=self.packets, seed=self.seed, generator=self.generator,
                                  geometry=(self.local, self.coupling.rel), medium=self.medium, coupling=self.coupling,
-                                 read=self.read)
+                                 read=self.read, chains=self.chains)
         t2 = _sync()
         if self.read is not None and getattr(self.coupling, "exposure", None) is not None:
             R.expose(self.coupling.exposure)
         assembled(R)
-        self.state, self._state_revision = R, self.carrier.pose_revision
-        self.seconds = dict(update=t1 - t0, **seconds, assemble=_sync() - t2)
+        self.state, self._state_revision, self._with_chains = R, self.carrier.pose_revision, self.chains is not None
+        self.seconds = dict(update=t1 - t0, chains=tc - t1, **seconds, assemble=_sync() - t2)
         return self.seconds
 
-    def hold(self, state):
+    def hold(self, state, chains=False):
         """Hold an outgoing state built by other means (a diagnostic composition), with its readout moments in place,
-        for image()."""
-        self.state, self._state_revision = state, self.carrier.pose_revision
+        for image(). chains: whether that state was composed with this renderer's chains (``self.chains``)."""
+        self.state, self._state_revision, self._with_chains = state, self.carrier.pose_revision, bool(chains) and self.chains is not None
 
     def image(self, spp, seed, *, adapter=None, reads=None, batch=None, max_delta=8, min_lobe="bin"):
         """One image of the held state: ([pixels, 3] float64 on the device, in the adapter's pixel order; its parts
@@ -165,7 +185,10 @@ class FirstHitRenderer:
         # the material at the camera's hits, where the group_scale function of the spatial weights offers it
         scale = getattr(self.spatial, "group_scale", None)
         material = getattr(getattr(scale, "__self__", scale), "at_hit", None) if self.read is not None else None
-        camera = TransportCamera(adapter, self.carrier, spp, seed, batch=batch, material=material)
+        if self._with_chains and self.chains.revision != self.carrier.pose_revision:
+            self.chains.trace()                         # a state from before an edit: the camera's part is up to date
+        camera = TransportCamera(adapter, self.carrier, spp, seed, batch=batch, material=material,
+                                 chains=self.chains if self._with_chains else None)
         t0 = _sync()
         base, records = camera.trace_first(max_delta=max_delta, min_lobe=min_lobe, reads=reads)
         t1 = _sync()

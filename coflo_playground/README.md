@@ -18,31 +18,25 @@ numbers are for looking at behaviour, not for a worklog.
 | In-place editing against a full rebuild (`--selfcheck`) | Yes for `near`, `sss` and `area`: same object ids, same direct image (relative L2 below 2e-7), same patch centres and normals |
 | State build after a sphere move, in place against rebuild | `near` and `sss`: the differences shrink with the budget as sampling noise does, and the image means agree within 0.1 %. Not run for `area` |
 | Browser on a CoFLO scene | `near`: sphere drag, state rebuild, the three channels (with the second-hit readout, before the first-hit readout became the default) |
-| First-hit readout (the default; `--readout`) | Backend only, outside the browser: `near`, `sss`, `area`, `cushion` and, with `--readout first`, `glass`; one draft state build each at the start pose, 256², 64 samples per pixel. The image mean differs from the second-hit readout by −1.4 % (`sss`) to +0.1 % (`area`). `sss` also with the `medium` and `phase_d` budgets. Not checked: the browser, edits, refine rounds, and accuracy against a path-traced reference |
-| Link coupling and the camera-side medium crossing (defaults of the first-hit readout; `--coupling`) | Backend only, outside the browser: draft state builds of all five scenes at the start pose, three seeds each. `sss` and `near` against path-traced references (4,096 samples per pixel): image mean −2.0 % and −1.6 %. `cushion` (mesh surfaces in the relation) against a path-traced reference with the same path length (8 interactions, 32,768 samples per pixel): image mean −0.7 %; the same after one edit through the backend (cushion moved, cube turned; the relation and the cover mask are updated, not rebuilt): −0.6 %, and the state equals that of a backend made at the edited pose. Not checked: edits of the other scenes through the backend, the browser, refine rounds |
-| `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: one draft state build at the A_SPH configuration and one after a rebuild with the sphere and light moved inside the trained range (about 2.5 s per build, 7 to 9 GB peak); the direct, state and total images are finite. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft`, and accuracy against a path-traced reference |
-
+| First-hit readout, link coupling and ray records (the defaults) | Backend only, outside the browser: a draft state build of each of the five scenes at the start pose, 256², 64 samples per pixel, against a path-traced reference; rms / mean of the difference in % of the image mean: `glass` 13.4 / +0.4 (1.7 / +0.5 without the 0.9 % of the pixels that show the lamp or the sphere), `near` 2.8 / −1.4, `area` 8.8 / +0.1 (the grain of the lamp's reflection), `sss` 2.6 / −2.0, `cushion` 1.2 / −0.7. `cushion` also after one edit through the backend (cushion moved, cube turned; the relation and the cover mask are updated, not rebuilt): the state equals that of a backend made at the edited pose. Not checked: the browser, edits of the other scenes through the backend, refine rounds |
+| `glass` with the `train_glass.py` components (generator selected at step 18,000 of 20,000) | Backend only, outside the browser: state builds at the A_SPH configuration (accuracy in the row above) and, with `--readout second`, one after a rebuild with the sphere and light moved inside the trained range: finite images. Server start and one fetch of the viewport page, without a state build. Not checked: the browser, a state build from the server, budgets above `draft` |
 | `cushion`, both partitions | In-place editing against rebuild for a move and a turn: same object ids and patch indices, direct image within 2e-8 relative L2. State built at the start pose (`draft`, `medium`) and at one moved pose (`draft`): the mean of the n ≥ 3 part is 0.989 to 0.995 of a path-traced reference with the same path length. Browser with the grid partition: drag, turn, state rebuild |
 | Patch view | Patch lookup on every CoFLO scene: the pixels of each movable object show only patches of that object. Browser on `cushion`: borders, colours, index under the pointer, colours after a drag |
 
-One draft state build of `area` ran and gave finite images; it was not compared
-with a reference. Not checked: the `host` memory mode, and refine rounds on a
-CoFLO scene.
+Not checked: the `host` memory mode, and refine rounds on a CoFLO scene.
 
-The camera pass of `glass` is `glass_camera.py`, not the plain
-`TransportCamera`. Light that reaches the floor through the glass is followed
-from the lamp and splatted into the image, and reflection and transmission at
-the glass are both followed. The plain pass finds that light only by chance, so
-white pixels kept appearing around the caustic while the image accumulated.
-Both passes have the same mean within the sampling error (n <= 2 image, the
-default and one moved configuration); a 4 spp frame at 256² took 148 ms instead
-of 106 ms on the RTX 5080. It assumes one glass sphere, one sphere light and
-otherwise diffuse surfaces.
+In `glass`, `near` and `area` the light of the lamp also reaches surfaces
+through glass, a mirror-like panel or a glossy floor. The first-hit camera
+takes that light from ray records (`coflo.transport.delta_chains`): traced once
+after every edit (0.04 to 0.07 s, 0.2 to 0.4 s the first time), smoothed where
+its detail does not stand out of the sampling noise, and read as direct light.
+The caustic under the glass sphere is therefore as sharp as its rays; what
+bounces on from it is in the state.
 
-`glass` keeps the second-hit readout as its default, because that is the
-readout `glass_camera.py` implements. `--readout first` runs it with the plain
-first-hit pass: the light through the glass is then read from the state on the
-floor, and the caustic has only the resolution of the state's lattice.
+With `--readout second` the camera pass of `glass` is `glass_camera.py`: light
+that reaches the floor through the glass is followed from the lamp and splatted
+into the image, and reflection and transmission at the glass are both followed.
+It assumes one glass sphere, one sphere light and otherwise diffuse surfaces.
 
 A state build is not bit-repeatable: two builds of one scene with one seed
 differ by about the sampling noise of the budget. The cause was not looked
@@ -155,7 +149,7 @@ external/8dna26/.venv-cu128/Scripts/python.exe -u -m coflo_playground --scene cu
   of analytic shapes. The two meshes hide what is behind them through a segment
   test against the scene (`coflo.physical.tracing.segment_occluder`), run when
   the relation is built or updated; no ray is traced while a state is built.
-  The first build takes about 3 s longer for the relation; after an edit the
+  The first build takes about 0.5 s longer for the relation; after an edit the
   relation is updated in 0.2 to 0.7 s.
 - The part of a patch that another surface covers at close range (the floor
   under the cube, the cube's base) is left out of the link coupling and of the
@@ -179,7 +173,9 @@ The image is the sum of two parts.
 - **Direct part**: what `TransportCamera` traces for the current geometry at
   every frame: the emitters the camera sees and the first bounce (n = 1), a
   next-event estimate at the first hit. A mirror, a glass boundary or a lobe
-  narrower than one direction bin is followed to the next surface first.
+  narrower than one direction bin is followed to the next surface first. The
+  light of the source that comes to the first hit through such surfaces is
+  added from the ray records.
 - **State part**: the resident CoFLO state read at that hit, one read a
   sample: every order from n = 2 on. The state is `coflo_total`,
   R = S (E1 + C G), built as a read state (`MaterialReadout`): the lattice
@@ -189,10 +185,10 @@ The image is the sum of two parts.
   camera itself follows the light that crosses the sphere without scattering
   (the state read on the sphere holds the scattered light only). In `cushion`
   the state is the sum of the explicit path orders (`explicit_total`).
-  In `near`, `sss`, `area` and `cushion` the coupling C of the build comes
-  from the link relation of the carrier, which has no sampling noise and is
-  kept between builds; `--coupling traced` traces it instead, as `glass`
-  always does.
+  The coupling C of the build comes from the link relation of the carrier,
+  which has no sampling noise and is kept between builds; `--coupling traced`
+  traces it instead. In `glass` the glass sphere takes and gives its light on
+  the lattices of its boundary.
 
 `--readout second` gives the earlier order instead: the camera also traces the
 second bounce (n = 2) and reads the state at the second hit, where it is
@@ -227,19 +223,21 @@ compilation whenever a kernel is new. The first two frames after start, and the
 first one or two edits of each kind, each compile for about two seconds on an
 RTX 5080; later frames and edits reuse the kernels.
 
-One run on an RTX 5080 (`near`, 256², in-place editing, draft budget), for
-orientation only:
+Local runs on an RTX 5080 (256², draft budget, builds without an edit between
+them), for orientation only. `near`:
 
 | Step | Time |
 |---|---|
 | scene update of a box or sphere move | about 15 ms |
-| camera trace, 2 samples per pixel | about 30 ms |
-| state read | about 25 ms |
-| state build | 3.9 to 4.1 s; the first one about 4.7 s, with 1.7 s for the link relation |
+| camera trace, 16 samples per pixel | 21 ms |
+| state read of the same samples | 9 ms |
+| state build | 2.7 s; the first one 4.6 s, with 1.7 s for the link relation and 0.4 s for the ray records |
 
-Other scenes, same budget: `sss` 6.1 to 6.3 s (the medium takes most of it),
-`area` 0.8 s, `cushion` 0.8 s (the first one 1.8 s, with 0.6 s for the link
-relation), `glass --readout first` 2.1 s.
+Other scenes, camera trace + state read of 16 samples and state build (the
+first one in brackets): `sss` 10 + 11 ms, 5.4 s (6.7 s; the medium takes most of
+it), `glass` 9 + 6 ms, 1.7 s (2.7 s), `area` 10 + 6 ms, 0.8 s (1.7 s), `cushion`
+6 + 32 ms, 0.8 s (1.6 s). A build after an edit also updates the link relation
+and traces the ray records again.
 
 ## Controls
 
@@ -266,8 +264,8 @@ says why.
 |---|---|---|
 | `--preset` | `draft` | state budget: `draft` 1 × 2^20, `low` 2 × 2^21, `medium` 8 × 2^22, `phase_d` 32 × 2^22 |
 | `--partition` | `atlas` | `cushion` only: `atlas` or `grid` |
-| `--readout` | `first`; `second` for `glass` | where the camera reads the state: at the first hit, or at the second hit after its own second bounce |
-| `--coupling` | `links` where the build can use them | how a state build applies the coupling C: `links` takes it from the link relation of the carrier (first-hit readout without a ray-interface domain: `near`, `sss`, `area`, `cushion`), `traced` traces packets off the outgoing state |
+| `--readout` | `first` | where the camera reads the state: at the first hit, or at the second hit after its own second bounce |
+| `--coupling` | `links` with the first-hit readout | how a state build applies the coupling C: `links` takes it from the link relation of the carrier, `traced` traces packets off the outgoing state |
 | `--patch-view` | `off` | patch view at the start: `off`, `edges` or `colors` |
 | `--resolution` | 256 | viewport side in pixels (32 to 1024) |
 | `--edit-mode` | `inplace` | `inplace` edits the Mitsuba scene and moves the carrier; `rebuild` makes a new adapter per edit, as Phase D does |
@@ -285,11 +283,11 @@ can be changed in the panel while it runs.
 | Channel | Content |
 |---|---|
 | total | everything |
-| LOW only | the camera's part: emitters seen directly and path order n = 1 (with `--readout second` also n = 2) |
+| LOW only | the camera's part: emitters seen directly and path order n = 1, the light through glass and mirrors (the caustic) included; bounces are counted off the glass and mirrors (with `--readout second` also n = 2) |
 | HIGH only | the state's part: path orders n ≥ 2 (with `--readout second` n ≥ 3) |
 
-In `near`, `area` and `cushion` LOW is the direct part and HIGH is the state
-part. In `sss` the medium boundary is read from the state for every order, so
+In all scenes but `sss` LOW is the direct part and HIGH is the state part. In
+`sss` the medium boundary is read from the state for every order, so
 LOW also takes the state's `q` reading there (n = 1 at a first hit). With
 `--readout second` the split is the one of Phase D `camera_bands`, and LOW
 takes the `q` reading at the second hit (n = 2) and the `single` reading at a
@@ -342,13 +340,14 @@ image pixel wide, so a higher resolution gives finer lines.
   glossy floor of `area` the light's reflection is shared between the
   next-event estimate and the lobe's own sample. The state's part has no such
   grain with the link coupling.
-- **The first-hit readout shows the state as it is.** With the traced coupling
-  (`glass`, `--coupling traced`) the state's sampling noise is visible at the
-  `draft` budget as slow blotches on walls and on small patches (the shaded
-  side of the cushion); they change with the seed and fade with the budget
-  and with refine rounds. With the link coupling a draft image of `near`,
-  `sss` or `area` differs between seeds by 0.1 to 0.3 % of its mean, one of
-  `cushion` by 0.05 %. Two builds of a traced scene with the same seed are
+- **The first-hit readout shows the state as it is.** With `--coupling traced`
+  the state's sampling noise is visible at the `draft` budget as slow blotches
+  on walls and on small patches (the shaded side of the cushion); they change
+  with the seed and fade with the budget and with refine rounds. In `glass`
+  the response of the glass sphere is still a sampled one: faint streaks on
+  the back wall, and two builds differ by 0.9 % of the image mean. With the
+  link coupling a draft image of `near`, `sss` or `area` differs between seeds
+  by 0.01 to 0.3 % of its mean, one of `cushion` by 0.05 %. Two builds of a traced scene with the same seed are
   not identical either (`cushion --coupling traced`: 0.5 % of the mean).
 - **Parts of a patch under a resting object.** With the link coupling a
   build leaves out the part of a patch that another surface covers at close
@@ -357,8 +356,8 @@ image pixel wide, so a higher resolution gives finer lines.
   test is one ray along the surface normal over a short distance, or the
   closed form of an analytic sphere or box that touches the surface; it runs
   when the relation is built or updated. A mesh that stands on a surface
-  without a gap is not recognised, and the traced coupling (`glass`,
-  `--coupling traced`) does not use the mask.
+  without a gap is not recognised, and `--coupling traced` does not use the
+  mask.
 - **The link coupling is a little dark.** In `cushion` the draft image is
   0.7 % below the path-traced reference in the mean (the traced coupling at
   128 times the draft budget: 0.5 %), and the floor within 8 pixels of the

@@ -13,7 +13,7 @@ Production path for one configuration (camera independent):
 R = single + global is the remaining outgoing state read by the camera's H buffer. The Global outgoing state is
 returned as its two parts, explicit = S C single (b_3, explicit composition of the learned responses) and
 learned = S C S E (the learned Global contribution), so the learned higher-order contribution is measured on its
-own; production couples G once (coflo_total: R = S (E1 + C G) as one state).
+own; production couples q and G together (coflo_total: R = S (E1 + C G) = S C (q + G) as one state).
 
 read (coflo.transport.material_readout.MaterialReadout): the states a composition hands to a reader are then read
 states: their last response applies no material pattern on the lattice, the reader applies group and scale at its
@@ -24,6 +24,21 @@ S stands for the intrinsic responses of all domains: the surface groups' operato
 operators on their boundaries (`medium`: one operator or a list), such as the medium operator M
 (coflo.transport.medium) or the dielectric domain D (coflo.transport.domain).
 
+chains (coflo.transport.delta_chains.DeltaChains; coflo_total, explicit_total): for a first-hit reader that takes the
+source's light through delta events (glass, mirrors, narrow lobes) from ray records. A path source -> chain surface ->
+.. -> y is then of the order n = 1 at y and the reader's; the states hold what follows it:
+
+  q   = S s        without the source's light on the chain surfaces
+  G   = S (E1 + c + E)      c: the chains' arrivals, projected on the incident lattice
+  R   = S (E1 + C G)        c is not in it: the reader has it. Only on the boundary of a domain that is read from the
+                            state (a medium), where every order comes from the state, c is added here as well
+
+The learned E holds every event sequence of its orders (e_3 and on), among them the light through chains of two and more
+events. So with a generator c holds the chains of one event, and the reader's records chains of at most two (three and
+more come out of E through C G): made with events=GLOBAL_CHAIN. Without a generator nothing else holds a chain, and
+the records may be of any length. The reader never reads a chain surface, so a domain operator there is applied to the
+states that are coupled on, not in the last response.
+
 Diagnostic arm (not production): explicit repeated composition b_(k+1) = S C b_k up to D - 1.
 
 State lattices: without a layout every state is dense, (7, 7) incident and (5, 11) outgoing nodes on every patch.
@@ -33,6 +48,7 @@ layout keeps these patches on them (StateLayout.from_groups fixed=), and a layou
 domains stay on the device.
 """
 
+import contextlib
 import time
 
 import torch
@@ -42,6 +58,9 @@ from ..physical.tracing import Incidence, depart, incidence, intersect
 from .coupling import BoundaryRays, _capture, couple, couple_stream, divide_field, encode_incidence, new_generator, source_state
 from .field import FunctionalField
 from .operator import apply_response
+
+
+GLOBAL_CHAIN = 2                    # events of the longest chain a reader takes from records beside a learned Global state
 
 
 def _domains(medium):
@@ -71,20 +90,23 @@ def _outgoing(carrier, layout, host):
 
 
 def _couple(adapter, carrier, outgoing, launches, packets, seed, medium=None, chunk=1 << 20, layout=None,
-            coupling=None):
+            coupling=None, into=None):
     """E = C outgoing; the rays reaching ray-interface domain boundaries are also kept (incident.boundary). Domain
     exits kept as rays (outgoing.exits) are traced as they are, in place of their boundary rows of the outgoing
     state, which are excluded from the sampled coupling.
 
     coupling: an object with apply(outgoing) -> incident that stands for C of this pose without tracing
-    (coflo.transport.link_coupling.LinkCoupling); launches, packets and seed are then not used."""
+    (coflo.transport.link_coupling.LinkCoupling); launches, packets and seed are then not used.
+    into: an incident state to add E to (dense states) in place of a new one."""
     if coupling is not None:
         if layout is not None:
             raise NotImplementedError("a coupling object on a state layout")
         if _ray_specs(medium) or getattr(outgoing, "exits", None) is not None:
             raise NotImplementedError("a coupling object with ray-interface domains or exit rays")
-        return coupling.apply(outgoing)
-    incident = _incident(carrier, layout)
+        return coupling.apply(outgoing) if into is None else coupling.apply(outgoing, into)
+    incident = _incident(carrier, layout) if into is None else into
+    if into is not None:
+        into.values.mul_(launches)                  # the sum over the launches is divided as a whole below
     specs = _ray_specs(medium)
     capture = BoundaryRays(specs) if specs else None
     exits = getattr(outgoing, "exits", None)
@@ -130,16 +152,20 @@ def _source(adapter, carrier, packets, launches, seed, medium=None, layout=None)
 
 
 def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed, layout=None, read=None,
-             seen=True, part=None):
+             seen=True, part=None, skip=(), out=None):
     """Intrinsic responses of every domain: surface groups through their operators, domain boundaries through their
     domain operators. read: the response as a read state (see the module text); the domain operators' outgoing states
     are the same in both forms.
     seen=False: the result is only coupled on, never read at a point. part="read": without the terms a reader that
     continues delta events follows itself (_continued adds them). Both are passed to the domain operators that take
-    them (response_options); the others apply their whole response."""
-    out = apply_response(incident, operators, spatial, layout=layout) if read is None else read.respond(incident, operators)
+    them (response_options); the others apply their whole response. skip: boundary surfaces whose domain operator is
+    left out (no incidence there, or nobody reads it). out: an outgoing state to add the responses to in place of a new
+    one (not with read)."""
+    out = apply_response(incident, operators, spatial, out, layout=layout) if read is None else read.respond(incident, operators)
     target = out if read is None else out.base
     for k, dom in enumerate(_domains(medium)):
+        if dom.spec in skip:
+            continue
         options = getattr(dom, "response_options", None)
         dom(incident, target, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k,
             **({} if options is None else options(seen=seen, part=part)))
@@ -159,6 +185,53 @@ def _continued(incident, out, medium, adapter, launches, packets, seed):
             dom(incident, out, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k,
                 **dom.response_options(part="continued"))
     return out
+
+
+class _Chains:
+    """What the chains (DeltaChains, or None) change in a composition (see the module text)."""
+
+    def __init__(self, chains, carrier, medium, learned):
+        self.on = chains is not None and not chains.empty
+        self.chains, self.skip = chains, ()
+        if not self.on:
+            return
+        if chains.revision != carrier.pose_revision:
+            raise RuntimeError("the chains belong to other poses of the carrier: trace() them again")
+        if learned and chains.events > GLOBAL_CHAIN:
+            raise ValueError(f"beside a learned Global state the chains must be made with events={GLOBAL_CHAIN}")
+        self.events = 1 if learned else None
+        self.rows = torch.nonzero(chains.surfaces[carrier.patch_surface])[:, 0]
+        self.skip = tuple(int(s) for s in torch.nonzero(chains.surfaces)[:, 0])
+        read = [d.spec for d in _domains(medium) if d.spec not in self.skip]       # boundaries read from the state
+        self.state_read = None
+        if read:
+            self.state_read = torch.zeros(carrier.NP, dtype=torch.bool, device=carrier.device)
+            for s in read:
+                self.state_read |= carrier.patch_surface == s
+
+    @contextlib.contextmanager
+    def off(self, incident):
+        """The incident state without its rows on the chain surfaces (put back on leaving)."""
+        if not self.on:
+            yield incident
+            return
+        view = incident.values.view(incident.carrier.NP, -1, 3)
+        held = view[self.rows].clone()
+        view[self.rows] = 0
+        try:
+            yield incident
+        finally:
+            view[self.rows] = held
+
+    def add(self, incident):
+        """incident += c, what the chains bring to the states that are coupled on."""
+        if self.on:
+            self.chains.incident(incident, events=self.events)
+
+    def add_read(self, incident):
+        """incident += c on the boundaries that are read from the state."""
+        if self.on and self.state_read is not None:
+            self.chains.incident(incident, patches=self.state_read)
 
 
 def _check_layout(carrier, layout, medium):
@@ -292,14 +365,16 @@ def coflo_response(adapter, carrier, operators, spatial, emit, *, launches, pack
 
 
 def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed, generator, geometry, medium=None,
-                coupling=None, emit_q=None, read=None, step=None, continued=False):
+                coupling=None, emit_q=None, read=None, step=None, continued=False, chains=None):
     """The remaining outgoing state R = single + global as one state, for a reader of the sum (the camera's H): the
     production path of the module text, which couples G once,
 
         q = S s,   E1 = C q,   E = generator(geometry, s),   G = S (E1 + E),   R = S (E1 + C G)
 
     S and C are linear, so R is single + explicit + learned of coflo_response, with three responses and two couplings
-    in place of five and three. Dense states on the device (no state layout); domains on the state interface only.
+    in place of five and three. The steps are taken in the order E, q, E + E1, q + G, C (q + G) = E1 + C G, R, each
+    added to the state that is there: beside s, only one incident and one outgoing state are held (a state of 1,300
+    patches takes 2 to 4 GB). Dense states on the device (no state layout); domains on the state interface only.
     Without a generator (None) the Global part is absent: R = S E1, the Single-flight state.
     emit_q(q): called with q where a reader needs it (the camera reads q on domain boundaries).
     read: a MaterialReadout; R is then the read state (its last response is the read response, at no further cost).
@@ -307,11 +382,13 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     continued=True: for a reader that continues the delta events of the domains itself (the first-hit camera with
     medium_through: the crossing of a medium without scattering). The q given to emit_q and R then hold, on the
     domain boundaries, only the terms that reader takes from the state; the states that are coupled hold all terms.
+    chains: the scene's DeltaChains at the current poses, for a reader that reads them (see the module text).
     Returns (R, seconds per kind of step)."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
     from ..training.global_training import global_incident
     part = "read" if continued and _splits(medium) else None
+    chain = _Chains(chains, carrier, medium, generator is not None)
     t = dict(source=0., response=0., coupling=0., generator=0.)
     clock = [_sync()]
 
@@ -329,51 +406,52 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
         s = _source(adapter, carrier, packets, launches, seed, medium, None)
     lap("source")
     S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, **kw)
-    C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling)
-    q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7); lap("response")
-    E1 = C(q, 101); lap("coupling")
-    del q
-    last = lambda x: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read,
-                              part=part)
-    if generator is None:
-        del s
-        R = last(E1); lap("response")
-        return R, t
-    G = global_incident(generator, geometry, s)
+    C = lambda x, k, into=None: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling, into=into)
+    incident = None
+    if generator is not None:
+        incident = global_incident(generator, geometry, s)      # E
+        _trim(); lap("generator")
+    with chain.off(s):
+        out = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip)    # q
     del s
-    _trim(); lap("generator")
-    G.values.add_(E1.values.to(G.values.dtype))                 # E1 + E
-    G = S(G, 3, seen=False); lap("response")
-    incident = C(G, 303); lap("coupling")
-    del G
-    incident.values.add_(E1.values.to(incident.values.dtype))   # E1 + C G
-    del E1
+    lap("response")
+    incident = C(out, 101, incident); lap("coupling")           # E1 + E, or E1 alone
+    if generator is not None:
+        chain.add(incident)
+        S(incident, 3, seen=False, out=out); lap("response")    # q + G
+        incident.values.zero_()
+        C(out, 303, incident); lap("coupling")                  # C (q + G) = E1 + C G
+    del out
+    chain.add_read(incident)
     _trim()
-    R = last(incident); lap("response")
+    R = _respond(incident, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read, part=part, skip=chain.skip)
+    lap("response")
     return R, t
 
 
-def _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed):
+def _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed, skip=()):
     """q = S s. With part="read" the reader's q (emit_q) is taken before the terms it continues itself are added."""
     if emit_q is None:
-        return S(s, 1, seen=False)
-    q = S(s, 1, part=part)
+        return S(s, 1, seen=False, skip=skip)
+    q = S(s, 1, part=part, skip=skip)
     emit_q(q)
     return q if part is None else _continued(s, q, medium, adapter, launches, packets, seed)
 
 
 def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, packets, seed, medium=None, coupling=None,
-                   emit_q=None, read=None, step=None, continued=False):
+                   emit_q=None, read=None, step=None, continued=False, chains=None):
     """Diagnostic arm (not production) as one state for a reader of the sum: the orders b_2 + ... + b_orders of
     explicit_orders, b_2 = S E1 and b_(k+1) = S C b_k, summed on the incident side,
 
         R = S (E1 + C b_2 + ... + C b_(orders - 1))
 
     so the last response is applied once (read: as the read state). Dense states on the device; domains on the state
-    interface only. step, continued: as in coflo_total. Returns (R, seconds per kind of step)."""
+    interface only. step, continued, chains: as in coflo_total; a chain, however long, counts as one order. Returns (R,
+    seconds per kind of step)."""
     if _ray_specs(medium):
         raise NotImplementedError("the single-state composition with ray-interface domains")
     part = "read" if continued and _splits(medium) else None
+    chain = _Chains(chains, carrier, medium, False)
     t = dict(source=0., response=0., coupling=0.)
     clock = [_sync()]
 
@@ -392,11 +470,15 @@ def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, pa
     lap("source")
     S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, **kw)
     C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling)
-    q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7); lap("response")
+    with chain.off(s):
+        q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip); lap("response")
     del s
     total = C(q, 101); lap("coupling")
     del q
     incident = total
+    if chain.on and orders > 2:                                  # e_2 as the states that are coupled on see it
+        incident = total.like([total.values.clone()])
+        chain.add(incident)
     for k in range(2, orders):
         b = S(incident, 1000 * k + 1, seen=False); lap("response")           # b_k
         if incident is not total:
@@ -405,7 +487,8 @@ def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, pa
         del b
         total.values.add_(incident.values.to(total.values.dtype))
         _trim()
-    R = _respond(total, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read, part=part)
+    chain.add_read(total)
+    R = _respond(total, operators, spatial, medium, adapter, launches, packets, seed + 7 * 4, None, read, part=part, skip=chain.skip)
     lap("response")
     return R, t
 
