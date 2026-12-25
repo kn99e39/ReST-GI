@@ -8,6 +8,7 @@
 #define __global__
 #define __forceinline__ inline
 struct { unsigned x; } blockIdx, blockDim, threadIdx;
+struct float4 { float x, y, z, w; };
 template <class T> T atomicAdd(T *, T);
 template <class T> T atomicMin(T *, T);
 int __popc(unsigned), __ffs(int), __float_as_int(float);

@@ -437,9 +437,14 @@ class DeltaChains:
         if split is not None and field.moments is None and field.nodes[0] == NODES and field.dtype == torch.float32 and events in (None, 1):
             onto = (self._onto[0] if events else self._onto.sum(0))[split.flat_patches]
             field.flat.add_(onto if patches is None else onto * patches[split.flat_patches][:, None, None])
-            if field.full is not None:
+            landing = field.landing(self.patches)                                 # (no chain ends on a chain surface)
+            light, plan = (None, None) if landing is None else landing
+            if field.full is not None or landing is not None:
                 self.program.project(len(self._kept["patch"]), self.program.struct("Records", **self._kept), self.carrier.NP, self.carrier.NB, *field.nodes,
-                                     events or self.events, patches, split.slots, field.full.values)
+                                     events or self.events, patches, split.slots, len(split.full_patches), None if field.full is None else field.full.values,
+                                     None if plan is None else plan.row, light)
+            if landing is not None:
+                field.take(landing)
             return field
         rec = self.records
         keep = torch.ones(len(rec["patch"]), dtype=torch.bool, device=rec["patch"].device)

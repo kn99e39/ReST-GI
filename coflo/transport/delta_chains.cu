@@ -242,16 +242,20 @@ KERNEL thin(unsigned n, Arrivals a, int step, Records r) {
     f[0] = step * a.red[k]; f[1] = step * a.green[k]; f[2] = step * a.blue[k];
 }
 
-// The records onto the full patches of a split incident state: values [full patches, NB, S^2, A^2, 3]; row: of a full patch -1 - its row, of a
-// flat one a number from 0 on. events: of the longest chain that counts; only [NP]: the patches that count (null: all).
-KERNEL project(unsigned n, Records r, int NP, int NB, int S, int A, int events, const bool *only, const int *row, float *values) {
+// The records onto the patches of a split incident state that are not flat. row: of a flat patch a number from 0 on, -1 - k for the k-th of the others: first
+// ``wholes`` full ones, values [.., NB, S^2, A^2, 3], then lobed ones, whose light goes to apart [.., NB, A^2, S^2, 3], row lands[k - wholes] (-1: left out).
+// events: of the longest chain that counts; only [NP]: the patches that count (null: all).
+KERNEL project(unsigned n, Records r, int NP, int NB, int S, int A, int events, const bool *only, const int *row, int wholes, float *values, const int *lands, float *apart) {
     LANE(n);
     const int p = r.patch[lane];
     if (p >= NP || r.events[lane] > events || row[p] >= 0 || (only && !only[p])) return;
+    const int other = -1 - row[p], land = other < wholes ? -1 : lands ? lands[other - wholes] : -1;
+    if (other >= wholes && land < 0) return;
+    const int along = land < 0 ? A * A : 1, across = land < 0 ? 1 : S * S;                      // one node, one direction further
     const float *q = r.place + size_t(lane) * 4, *f = r.flux + size_t(lane) * 3;
     const Between u(between(q[0], 0.f, 1.f) * (S - 1), S), v(between(q[1], 0.f, 1.f) * (S - 1), S), z(between(q[2], 0.f, 1.f) * (A - 1), A), t(between(q[3], 0.f, 1.f) * (A - 1), A);
-    float *cell = values + (size_t(-1 - row[p]) * NB + r.bin[lane]) * (S * S * A * A) * 3;
+    float *cell = (land < 0 ? values + size_t(other) * NB * (S * S * A * A) * 3 : apart + size_t(land) * NB * (S * S * A * A) * 3) + size_t(r.bin[lane]) * (S * S * A * A) * 3;
     for (int k = 0; k < 4; ++k) for (int l = 0; l < 4; ++l)
-        give(cell + (((u.k + (k >> 1)) * S + v.k + (k & 1)) * (A * A) + (z.k + (l >> 1)) * A + t.k + (l & 1)) * 3,
+        give(cell + (((u.k + (k >> 1)) * S + v.k + (k & 1)) * along + ((z.k + (l >> 1)) * A + t.k + (l & 1)) * across) * 3,
              u.weight(k >> 1) * v.weight(k & 1) * z.weight(l >> 1) * t.weight(l & 1), f);
 }

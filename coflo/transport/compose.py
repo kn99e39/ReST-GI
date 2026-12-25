@@ -57,8 +57,8 @@ device: c is not needed before, and recording the kernel that follows the rays t
 now has the first response and the first coupling to do. An edit of a light does not show in the poses; after one the caller sets
 their ``revision`` to None.
 
-states (coflo.transport.split_states.SplitResponse; coflo_total, explicit_total): the direction is kept only on the
-patches whose response uses it; a diffuse patch holds its flux per spatial node alone. The steps are the same. The
+states (coflo.transport.split_states.SplitResponse; coflo_total, explicit_total): the direction is kept only as far as
+a patch's response uses it; a diffuse patch holds its flux per spatial node alone, a glossy one some tens of numbers. The steps are the same. The
 response object holds the operators and the spatial weights (the arguments of these names are then not used) and
 belongs to the surfaces, not to their poses, so one object serves every edit. read is then its readout().
 """
@@ -203,7 +203,7 @@ def _directed(state):
 
 
 def _respond(incident, operators, spatial, medium, adapter, launches, packets, seed, layout=None, read=None,
-             seen=True, part=None, skip=(), out=None, states=None, sparse=False):
+             seen=True, part=None, skip=(), out=None, states=None):
     """Intrinsic responses of every domain: surface groups through their operators, domain boundaries through their
     domain operators. read: the response as a read state (see the module text); the domain operators' outgoing states
     are the same in both forms.
@@ -211,11 +211,11 @@ def _respond(incident, operators, spatial, medium, adapter, launches, packets, s
     continues delta events follows itself (_continued adds them). Both are passed to the domain operators that take
     them (response_options); the others apply their whole response. skip: boundary surfaces whose domain operator is
     left out (no incidence there, or nobody reads it). out: an outgoing state to add the responses to in place of a new
-    one (not with read). states: the SplitResponse of split states; sparse: its patches without light are left out."""
+    one (not with read). states: the SplitResponse of split states."""
     if read is not None:
         out = read.respond(incident, operators)
     elif states is not None:
-        out = states.respond(incident, out, sparse)
+        out = states.respond(incident, out)
     else:
         out = apply_response(incident, operators, spatial, out, layout=layout)
     incident, target = _directed(incident), _directed(out) if read is None else out.base
@@ -516,8 +516,8 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
 def _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed, skip=()):
     """q = S s. With part="read" the reader's q (emit_q) is taken before the terms it continues itself are added."""
     if emit_q is None:
-        return S(s, 1, seen=False, skip=skip, sparse=True)
-    q = S(s, 1, part=part, skip=skip, sparse=True)
+        return S(s, 1, seen=False, skip=skip)
+    q = S(s, 1, part=part, skip=skip)
     emit_q(q)
     return q if part is None else _continued(s, q, medium, adapter, launches, packets, seed)
 

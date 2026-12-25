@@ -23,6 +23,7 @@ from coflo.transport.delta_chains import DeltaChains, chain_surfaces
 from coflo.transport.domain import DielectricOperator
 from coflo.transport.field import FunctionalField
 from coflo.transport.link_coupling import scene_coupling
+from coflo.transport.lobes import Columns
 from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, SpatialWeights
 from coflo.transport.readout import assembled
@@ -161,6 +162,14 @@ class Records(unittest.TestCase):
                 self.assertLess(off(flat, truth), .8 * off(thinned, truth))
             if patches is not None:
                 self.assertEqual(float(flat[~patches[split.flat_patches]].abs().max()), 0.)
+            # .. and brings it to the numbers of a lobe, here one for every direction node, on the wall; the floor is a chain surface, where no chain ends
+            back = torch.nonzero(car.patch_surface == car.index["back"])[:, 0]
+            nodes_ = Columns.uniform(car.nz, car.nphi, 11, 7)
+            nodes_.E = torch.eye(car.NB * 49, device="cuda")
+            lobes = chains.incident(SplitField(StateSplit(car, split.flat, [(nodes_, back)]), 7, 7), events, patches)
+            torch.testing.assert_close(lobes.flat, part.flat, rtol=0, atol=5e-6 * float(part.flat.max()))
+            want = part.full.values.view(-1, car.NB, 49, 49, 3)[split.row[back]].transpose(2, 3).reshape(-1, car.NB * 49, 49, 3)
+            torch.testing.assert_close(lobes.held[0], want, rtol=0, atol=5e-6 * float(want.max()))
 
     def test_records_of_other_poses_are_refused_or_traced_again_and_chains_too_long_refused(self):
         adapter, car = setup(room(floor=MIRROR))

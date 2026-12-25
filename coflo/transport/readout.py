@@ -594,7 +594,8 @@ class FlatJoins:
         self.groups, self.count = together(groups) if groups else None, count          # (node, its group, its share of the group)
 
     def apply(self, values, poles=False, reconstruct=False):
-        """In place on values [rows * ns0 * ns1, 3]. poles, reconstruct: as for assemble_values."""
+        """In place on values [rows * ns0 * ns1, 3], or as many numbers a node as there are, but then without the options. poles, reconstruct: as for
+        assemble_values."""
         double = torch.float64
         for at, inner, gain, loss in self.edges if reconstruct else ():
             old = values[at].to(double)
@@ -602,7 +603,7 @@ class FlatJoins:
             values[at] = torch.where(new * old < 0, torch.zeros_like(new), new).to(values.dtype)
         if self.groups is not None:
             at, group, share = self.groups
-            total = torch.zeros((self.count, 3), dtype=double, device=values.device).index_add_(0, group, values[at].to(double))
+            total = torch.zeros((self.count, values.shape[1]), dtype=double, device=values.device).index_add_(0, group, values[at].to(double))
             values[at] = (total[group] * share).to(values.dtype)
         for a, b in self.pairs:
             s = (values[a] + values[b]) * 0.5

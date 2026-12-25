@@ -512,10 +512,10 @@ class CofloBackend:
         # the edge reconstruction is asked for only where it is used: branches without the WL141 readout lack the option
         poles = dict(poles=True) if self.scene.pole_join else {}
         if read is not None:
-            field = read.field(new)
+            field = new if hasattr(new, "assemble") else read.field(new)
             if self._linked() and self.link.exposure is not None:
                 field.expose(self.link.exposure)
-            field.assemble(reconstruct=self.scene.reconstruct, **poles)
+            new = field.assemble(reconstruct=self.scene.reconstruct, **poles).values
         else:
             assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}), **poles)
         if q_rows is not None:
@@ -542,7 +542,7 @@ class CofloBackend:
     def _compose(self, settings, seed, round_index, mode, abort, progress, stages):
         """The Phase D configuration rebuild and the composition for the current scene. Returns (T, q rows and
         Single-flight rows on the medium boundary or None, medium patches or None, the MaterialReadout of T or None);
-        T is on the device (mode 'device') or on the host."""
+        T is on the device (mode 'device'; a read state as its response left it, not assembled) or on the host."""
         from coflo.training import global_training as GT
         from coflo.transport.compose import coflo_response
         from coflo.transport.generator import PatchGeometry
@@ -658,7 +658,7 @@ class CofloBackend:
         else:
             R, timing = coflo_total(fx, car, None, None, generator=gen, geometry=geo, **common)
         stages.take(timing, "state_")
-        return (R.values if mode == "device" else R.values.cpu()), boundary.get("q"), None, q_patches, read
+        return (R if mode == "device" else R.values.cpu()), boundary.get("q"), None, q_patches, read
 
     def _frame_of(self, car):
         """Centre and half extent of the patch centres (experiments/coflo139/phase_c.frame_of); used only when the

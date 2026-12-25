@@ -445,9 +445,14 @@ class LinkCoupling:
             top = int(code.amax()) >> 16 if len(code) else 0
             cells = torch.zeros((len(split.flat_patches) * _first_cell(top + 1), 3), dtype=torch.float32, device=car.device)
             self._spread(cells.index_add_(0, split.row[rp[k]] * _first_cell(top + 1) + _cell_number(code[k]), flux[k]), incident, top)
-        k = torch.nonzero(~flat)[:, 0]
+        lobed = ~flat & (split.slots[rp] < -len(split.full_patches))
+        k = torch.nonzero(~flat & ~lobed)[:, 0]
         if len(k):
             self._deposit(emitted[k], entries[k], incident.full, chunk, rel)
+        k = torch.nonzero(lobed)[:, 0]
+        if len(k):
+            with incident.by_direction() as field:
+                self._deposit(emitted[k], entries[k], field, chunk, rel)
         if incident.moments is not None:                                         # flux and first moments of the entries
             w = torch.stack((torch.ones(len(code), device=car.device), *_cell_centre(code).unbind(1), ang[:, 0], ang[:, 2]), 1)
             at = row[:, None].long() * 5 + torch.arange(5, device=car.device)

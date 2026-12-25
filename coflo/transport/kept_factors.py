@@ -28,7 +28,8 @@ The incident Global state is put together from the factors, kept and new alike, 
   u = c m(s),   g = sum over the patches of Q u,   z = P g,   E = modes (a z)
 
 because the latent g joins every receiver with every sender: a change of the light on one patch reaches E everywhere. Of the factors a the flat patches of a
-split state (coflo.transport.split_states) need the sum over the bins alone.
+split state (coflo.transport.split_states) need the sum over the bins alone. On the others the modes are the direction nodes of a full patch, or what the numbers of
+a lobed one make of them.
 """
 
 import numpy as np
@@ -37,7 +38,7 @@ import torch.nn.functional as Fn
 
 from ..physical.cuda_kernel import on_host, upload
 from .generator import GlobalGenerator
-from .split_states import INCIDENT, SplitField
+from .split_states import INCIDENT, Modes, SplitField
 
 AXES = slice(3, 9)                  # of a patch's features: its normal and its tangent (PatchGeometry)
 
@@ -65,9 +66,9 @@ class KeptFactors:
         self.c = new(self.P, 3, self.K, self.NB * 5)
         self.Q, self.receive = new(self.P, 3, model.RHO, self.K), new(self.P, 3, self.K, model.RHO)
         self.flat = new(len(self.split.flat_patches), 3, self.R, self.K)                             # a, summed over the bins
-        self.full = new(len(self.split.full_patches), self.NB, 3, self.R, self.K)
-        modes = model.modes().detach()                                                              # [R, s^2 a^2]
-        self.modes, self.along = modes, modes.view(self.R, model.s ** 2, model.a ** 2).sum(-1)
+        self.directed = torch.cat((self.split.full_patches, self.split.lobed_patches))
+        self.full = new(len(self.directed), self.NB, 3, self.R, self.K)                              # a on these
+        self.modes = Modes(self.split, model)
         self.change = new(self.P)                               # how far every patch is from where its c and a were made (see follow)
         self.geometry, self.renewed = None, None
 
@@ -92,7 +93,7 @@ class KeptFactors:
             old = ~hold.cpu().numpy()                                                               # (waits for the device)
         self.geometry, self.renewed = geometry, int(old.sum())
         scale, zero = torch.exp(self.model.log_scale), getattr(self.model, "zero_patches", None)
-        for whole, of in ((self.split.flat_patches, self.flat), (self.split.full_patches, self.full)):
+        for whole, of in ((self.split.flat_patches, self.flat), (self.directed, self.full)):
             rows = np.flatnonzero(old[on_host(whole)])
             for first in range(0, len(rows), self.chunk):
                 at = upload(rows[first:first + self.chunk], torch.long)
@@ -131,10 +132,6 @@ class KeptFactors:
         g = torch.matmul(self.Q, u).sum(0, keepdim=True)                                            # [1, 3, RHO, 1]
         z = torch.matmul(self.receive, g)                                                           # [P, 3, K, 1]
         E = SplitField.unset(self.split, INCIDENT)
-        flat, full = self.split.flat_patches, self.split.full_patches
-        E.flat.copy_(torch.matmul(torch.matmul(self.flat, z[flat])[..., 0], self.along).mT)
-        for first in range(0, len(full), self.chunk):
-            rows = slice(first, first + self.chunk)
-            coef = torch.matmul(self.full[rows], z[full[rows]][:, None])[..., 0]                    # [n, NB, 3, R]
-            E.full.values.view(len(full), self.NB, -1, 3)[rows] = torch.einsum("pbcr,rn->pbnc", coef, self.modes)
+        self.modes.flat(E, slice(None), torch.matmul(self.flat, z[self.split.flat_patches])[..., 0])
+        self.modes.directed(E, torch.matmul(self.full, z[self.directed][:, None])[..., 0])          # [n, NB, 3, R]
         return E

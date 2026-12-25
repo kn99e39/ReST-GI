@@ -11,8 +11,11 @@ struct Light {                              // at every point of the patches, ra
 
 struct State {
     int NB, S, A;                           // direction bins; spatial and angular nodes along an axis
-    const int *row;                         // of a patch: from 0 on the row of a flat one, -1 - the row of a full one
+    const int *row;                         // of a patch: from 0 on the row of a flat one; -1 - k for the k-th of the others, first ``wholes`` full ones, then the lobed ones
+    int wholes;
+    const int *lands;                       // of a lobed one: its row in ``apart``, or -1
     float *flat, *full;                     // [flat patches, S^2, 3], [full patches, NB, S^2, A^2, 3] (null: there are none)
+    float *apart;                           // [.., NB, A^2, S^2, 3]: light on its way to the numbers of the lobed patches (SplitField.landing)
     float *moments;                         // [NP, NB, 5, 3]: flux and its first moments of u, v, zz, pp (null: not kept)
 };
 
@@ -42,16 +45,17 @@ KERNEL flat(unsigned n, Light l, State s) {
     for (int c = 0; c < 3; ++c) to[c] += sum[c];
 }
 
-// Every point: onto the bin moments of its patch, and on a full patch onto the nodes of the state. Rays that follow each other often go the
+// Every point: onto the bin moments of its patch, and where the direction counts onto the direction nodes. Rays that follow each other often go the
 // same way: their parts are added up as long as they stay in one bin, and in one cell of its nodes.
 KERNEL lay(unsigned n, Light l, State s) {
     LANE(n);
-    const int cells = l.side * l.side, cell = lane % cells, p = patch_of(l, lane / cells), row = s.row[p];
-    const bool full = row < 0;
+    const int cells = l.side * l.side, cell = lane % cells, p = patch_of(l, lane / cells), other = -1 - s.row[p], SS = s.S * s.S, AA = s.A * s.A;
+    const int lands = other >= s.wholes && s.lands ? s.lands[other - s.wholes] : -1, along = lands < 0 ? AA : 1, across = lands < 0 ? 1 : SS;      // one node, one direction further
+    const bool full = lands >= 0 || (other >= 0 && other < s.wholes);
     if (!full && !s.moments) return;
     const float u = (cell / l.side + .5f) / l.side, v = (cell % l.side + .5f) / l.side;
     const Between x(u * (s.S - 1), s.S), y(v * (s.S - 1), s.S);
-    float *state = full ? s.full + size_t(-1 - row) * s.NB * (s.S * s.S * s.A * s.A) * 3 : nullptr;
+    float *state = !full ? nullptr : (lands < 0 ? s.full + size_t(other) * s.NB * (SS * AA) * 3 : s.apart + size_t(lands) * s.NB * (SS * AA) * 3);
     int bin = -1, corner = -1;                                          // of the parts at hand
     float sum[3][3], near[4][3];                                        // flux, zz and pp times flux; at the four direction nodes
     for (int r = 0; r <= l.rays; ++r) {
@@ -62,7 +66,7 @@ KERNEL lay(unsigned n, Light l, State s) {
         const int next = any ? l.bin[at] : -1, node = any ? z.k * s.A + t.k : -1;
         if (full && corner >= 0 && (next != bin || node != corner))
             for (int k = 0; k < 4; ++k) for (int c = 0; c < 4; ++c)
-                give(state + ((size_t(bin) * s.S * s.S + (x.k + (k >> 1)) * s.S + y.k + (k & 1)) * (s.A * s.A) + corner + (c >> 1) * s.A + (c & 1)) * 3,
+                give(state + (size_t(bin) * (SS * AA) + ((x.k + (k >> 1)) * s.S + y.k + (k & 1)) * along + (corner + (c >> 1) * s.A + (c & 1)) * across) * 3,
                      x.weight(k >> 1) * y.weight(k & 1), near[c]);
         if (s.moments && bin >= 0 && next != bin) {
             float *to = s.moments + (size_t(p) * s.NB + bin) * 15;

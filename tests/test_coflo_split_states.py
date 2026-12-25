@@ -1,4 +1,4 @@
-"""States that keep the direction only where a response uses it (coflo.transport.split_states) and the coupling kernel on
+"""States that keep the direction only as far as a response uses it (coflo.transport.split_states) and the coupling kernel on
 them (coflo.transport.coupling_kernel): every step, and the composition as a whole, against the dense states."""
 import math
 import unittest
@@ -17,11 +17,11 @@ from coflo.transport.field import FunctionalField
 from coflo.transport.generator import GlobalGenerator
 from coflo.transport.link_coupling import LinkCoupling, scene_coupling
 from coflo.transport.links_kernels import KernelLinkRelation
+from coflo.transport.lobes import Columns, Mirror, node_shares
 from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, SpatialWeights, apply_response, rotation_operators
 from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
-from coflo.transport.split_states import (INCIDENT, OUTGOING, ReducedOperator, SpectralOperator, SplitField, SplitResponse,
-                                          node_shares, pieces, plan)
+from coflo.transport.split_states import INCIDENT, OUTGOING, SplitField, SplitResponse, StateSplit, run
 from tests.test_coflo_exposure import room as resting_room
 from tests.test_coflo_links import CFG, CUBE, FLIP, mesh_carrier, pose
 
@@ -69,42 +69,12 @@ def reading_points(car, n, seed=3):
     return ((draw(n) * car.NP).long(), (draw(n) * car.NB).long(), draw(n, 4))
 
 
-def spread_of(state, nodes, dense):
-    """A dense state's values as a split state's: (flux per node of the flat patches, values of the full ones)."""
-    split, car = state.split, state.carrier
-    view = dense.values.view(car.NP, car.NB, nodes[0] ** 2, nodes[1] ** 2, 3)
-    return view[split.flat_patches].sum((1, 3)), view[split.full_patches].reshape(-1, 3)
-
-
-class PlanTest(unittest.TestCase):
-    def test_pieces_cover_every_place_once(self):
-        rows = torch.cat((torch.arange(5, 40), torch.tensor([90, 60, 61, 3]), torch.arange(100, 109)))
-        other = torch.cat((torch.arange(0, 20), torch.arange(30, 45), torch.arange(13)))
-        seen = torch.zeros(len(rows), dtype=torch.long)
-        kinds = set()
-        for k, a, b in pieces(rows, other, size=16, shortest=8):
-            k_, a_, b_ = (torch.arange(200)[x] if isinstance(x, slice) else x for x in (k, a, b))
-            self.assertLessEqual(len(k_), 16)
-            self.assertTrue(torch.equal(rows[k_], a_) and torch.equal(other[k_], b_))
-            seen[k_] += 1
-            kinds.add(type(k))
-        self.assertTrue(bool((seen == 1).all()))
-        self.assertEqual(kinds, {slice, torch.Tensor})
-        self.assertEqual(pieces(rows[:0], other[:0]), [])
-
-    def test_a_plan_writes_the_first_piece_of_a_row_and_adds_the_later_ones(self):
-        first, second = torch.arange(0, 12), torch.cat((torch.arange(8, 20), torch.tensor([25, 2])))
-        jobs, clear = plan([("a", first, first), ("b", second, torch.arange(len(second)))], 30, "cpu")
-        x = {"a": torch.arange(12.) + 1, "b": torch.arange(14.) + 100}
-        y = torch.full((30,), -7.)
-        for rows in clear:
-            y[rows] = 0
-        for key, rows, places, fresh in jobs:
-            y[rows] = x[key][places] if fresh else y[rows] + x[key][places]
-        want = torch.zeros(30).index_add_(0, first, x["a"]).index_add_(0, second, x["b"])
-        self.assertTrue(torch.equal(y, want))
-        self.assertIn(True, [fresh for *_, fresh in jobs])
-        self.assertIn(False, [fresh for *_, fresh in jobs])
+def spread_of(split, dense):
+    """The rows of a dense incident state in a split one: (flux per node of the flat patches, values of the full ones, numbers of every part)."""
+    car = split.carrier
+    view = dense.values.view(car.NP, car.NB, 49, 49, 3)
+    numbers = lambda part: part.op.encode(view[part.patches].transpose(2, 3).reshape(len(part), car.NB * 49, 49, 3))
+    return view[split.flat_patches].sum((1, 3)), view[split.full_patches].reshape(-1, 3), [numbers(part) for part in split.parts]
 
 
 @unittest.skipUnless(torch.cuda.is_available(), "the kernels run on the GPU")
@@ -119,7 +89,8 @@ class SplitStatesTest(unittest.TestCase):
         lobe = AngularCompiler(car.nz, car.nphi, 7, 11).compile([glossy], 256, seed=1)
         cls.ops = rotation_operators({0: diffuse(car, RHO[0]), 1: lobe, 2: diffuse(car, RHO[2])}, car)
         cls.spatial = SpatialWeights(car, 7, 5, materials(car), per_node=64, seed=2, stratified=True)
-        cls.exact = SplitResponse(car, cls.ops, cls.spatial, reduce=1e-9)       # leaves nothing out
+        cls.exact = SplitResponse(car, cls.ops, cls.spatial, reduce=1e-9)       # leaves nothing out: the lobe as a mirror
+        cls.short = SplitResponse(car, cls.ops, cls.spatial, reduce=.1)         # the lobe by its columns; that of 256 samples a node is noisy
         cls.adapter = SimpleNamespace(emitters=[(spec("panel", "rect", pose(.3, (0., 0., 1.9), FLIP), .6), (3., 2., 1.))])
         cls.coupling = scene_coupling(cls.adapter, car, ordered=True, **LINKS)
 
@@ -130,104 +101,150 @@ class SplitStatesTest(unittest.TestCase):
         x.values = torch.rand(x.values.shape, generator=g, device="cuda") ** 3
         return x
 
-    def split_state(self, response, nodes, dense):
-        out = SplitField(response.split, *nodes)
-        flat, full = spread_of(out, nodes, dense)
-        out.flat[:], out.full.values[:] = flat, full
+    def split_state(self, response, dense):
+        """A dense incident state on the patches of a split response."""
+        out = response.incident()
+        flat, full, held = spread_of(response.split, dense)
+        out.flat[:] = flat
+        if out.full is not None:
+            out.full.values[:] = full
+        for a, b in zip(out.held, held):
+            a[:] = b
         return out
 
-    def close(self, state, nodes, dense, rtol):
-        flat, full = spread_of(state, nodes, dense)
-        torch.testing.assert_close(state.flat, flat, rtol=0, atol=rtol * float(flat.max()) if len(flat) else 0)
-        if state.full is not None:
-            torch.testing.assert_close(state.full.values, full, rtol=0, atol=rtol * float(full.max()))
+    def outgoing(self, split, seed=11):
+        """An outgoing split state of random values."""
+        out = SplitField(split, *OUTGOING)
+        out.values[:] = torch.rand(out.values.shape, generator=torch.Generator(device="cuda").manual_seed(seed), device="cuda") ** 3
+        return out
 
-    def test_the_patches_with_a_directed_group_keep_the_direction(self):
+    def close(self, state, dense, rtol):
+        """An incident split state against a dense one."""
+        flat, full, held = spread_of(state.split, dense)
+        near = lambda a, b: torch.testing.assert_close(a, b, rtol=0, atol=rtol * float(b.abs().max())) if b.numel() else None
+        near(state.flat, flat)
+        if state.full is not None:
+            near(state.full.values, full)
+        for a, b in zip(state.held, held):
+            near(a, b)
+
+    def test_the_patches_with_a_directed_group_hold_its_numbers(self):
         car, r = self.car, self.exact
         self.assertEqual(set(r.albedo), {0, 2})
         torch.testing.assert_close(r.albedo[0], torch.tensor(RHO[0], dtype=DT, device="cuda"), rtol=1e-5, atol=0)
-        full = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
-        full[r.split.full_patches] = True
+        lobed = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+        lobed[r.split.lobed_patches] = True
         floor, ceiling = (car.patch_surface == car.index[k] for k in ("floor", "ceiling"))
-        self.assertTrue(bool(full[floor].all()))
-        self.assertFalse(bool(full[~floor & ~ceiling].any()))
+        self.assertTrue(bool(lobed[floor].all()))
+        self.assertFalse(bool(lobed[~floor & ~ceiling].any()))
         held = self.spatial.groups[1][0]
         held = held[ceiling[held]]                                              # the glossy piece of the ceiling
         self.assertGreater(len(held), 0)
-        self.assertTrue(bool(full[held].all()))
-        self.assertLess(int(full[ceiling].sum()), int(ceiling.sum()))           # with its neighbours, not the whole face
+        self.assertTrue(bool(lobed[held].all()))
+        self.assertLess(int(lobed[ceiling].sum()), int(ceiling.sum()))          # with its neighbours, not the whole face
+        self.assertTrue(torch.equal(r.split.flat, ~lobed))
+        self.assertEqual(len(r.split.full_patches), 0)                          # no boundary of a domain here
+        lobe, flux = r.split.parts
+        self.assertTrue(torch.equal(torch.sort(lobe.patches)[0], torch.nonzero(lobed)[:, 0]))
+        self.assertTrue(torch.equal(torch.sort(flux.patches)[0], torch.nonzero(lobed & ceiling)[:, 0]))      # diffuse groups share these patches
+        self.assertEqual(flux.op.numbers, 1)
         # nothing of the light on a state is lost by it
         x = self.state(INCIDENT)
-        s = self.split_state(r, INCIDENT, x)
-        torch.testing.assert_close(s.total(), x.values.sum(0), rtol=1e-4, atol=0)
+        everywhere = torch.arange(car.NP, device="cuda")
+        want = x.values.view(car.NP, car.NB, 49, 49, 3).sum((1, 3))
+        torch.testing.assert_close(self.split_state(r, x).marginal(everywhere), want, rtol=1e-4, atol=0)
+        with self.assertRaises(ValueError):                                     # columns do not tell the flux
+            self.split_state(self.short, x).marginal(everywhere)
+        some = torch.nonzero(~floor)[:, 0]
+        torch.testing.assert_close(self.split_state(self.short, x).marginal(some), want[some], rtol=1e-4, atol=0)
+
+    def test_rows_that_count_up_are_a_slice(self):
+        self.assertEqual(run([4, 5, 6]), slice(4, 7))
+        self.assertEqual(run([4, 6, 7]).tolist(), [4, 6, 7])
+        self.assertEqual(run([]).tolist(), [])
 
     def test_packets_land_as_on_a_dense_state(self):
         car, r = self.car, self.exact
         g = torch.Generator(device="cuda").manual_seed(5)
         patch, bins, q = reading_points(car, 20000)
         flux = torch.rand((len(patch), 3), generator=g, device="cuda")
-        dense, split = FunctionalField(car, *INCIDENT), r.incident(moments=True)
-        dense.add(patch, bins, q, flux)
-        split.add(patch, bins, q, flux)
-        self.close(split, INCIDENT, dense, 1e-5)
+        for r in (self.exact, self.short):
+            dense, split = FunctionalField(car, *INCIDENT), r.incident(moments=True)
+            dense.add(patch, bins, q, flux)
+            split.add(patch, bins, q, flux)
+            self.close(split, dense, 1e-5)
         net = PersistentGenerator(token=32, rounds=2, K=4).to("cuda").eval()
         torch.testing.assert_close(split.moments.view(car.NP, car.NB, 5, 3), net.moments(dense.values, car.NP, car.NB), rtol=0, atol=1e-4)
-        self.assertTrue(torch.equal(split.lit(), torch.isin(r.split.full_patches, patch)))
+
+    def test_light_gathered_by_direction_lands_as_packets_do(self):
+        """SplitField.landing and take: the way of the kernels, against add()."""
+        car = self.car
+        patch, bins, q = reading_points(car, 20000)
+        flux = torch.rand((len(patch), 3), device="cuda")
+        for r in (self.exact, self.short):
+            split, want = r.split, r.incident()
+            keep = split.slots[patch] < 0
+            want.add(patch[keep], bins[keep], q[keep], flux[keep])
+            for skip in (None, split.lobed_patches[::3]):
+                got = r.incident()
+                light, plan = got.landing(skip)
+                field = FunctionalField(car, *INCIDENT)
+                field.add(patch[keep], bins[keep], q[keep], flux[keep])
+                view = field.values.view(car.NP, car.NB, 49, 49, 3)[split.lobed_patches].transpose(2, 3).reshape(-1, car.NB * 49, 49, 3)
+                self.assertEqual(plan.count, len(split.lobed_patches) - (0 if skip is None else len(skip)))
+                light[plan.row[plan.row >= 0].long()] = view[plan.row >= 0]
+                got.take((light, plan))
+                for part, a, b in zip(split.parts, got.held, want.held):
+                    b = b if skip is None else b * ~torch.isin(part.patches, skip)[:, None, None, None]
+                    torch.testing.assert_close(a, b, rtol=0, atol=1e-5 * float(b.abs().max()))
+            self.assertIsNone(r.incident().landing(split.lobed_patches))
 
     def test_responses_equal_those_on_dense_states(self):
         r, x = self.exact, self.state(INCIDENT)
-        self.assertIsInstance(r.operators[1], SpectralOperator)                 # every direction kept
-        s = self.split_state(r, INCIDENT, x)
-        want = apply_response(x, self.ops, self.spatial)
+        self.assertIsInstance(r.operators[1], Mirror)                           # every direction kept
+        s = self.split_state(r, x)
+        want = apply_response(x, self.ops, self.spatial).values
         out = r.respond(s)                                                      # a new state is written
-        self.close(out, OUTGOING, want, 2e-5)
-        given = self.split_state(r, OUTGOING, self.state(OUTGOING, 7))          # a given one is added to
+        torch.testing.assert_close(out.dense().values, want, rtol=0, atol=2e-5 * float(want.abs().max()))        # (a diffuse patch sends the same in every direction)
+        given = self.outgoing(r.split, 7)                                       # a given one is added to
         before = given.values.clone()
         r.respond(s, given)
         torch.testing.assert_close(given.values, before + out.values, rtol=0, atol=2e-5 * float(given.values.abs().max()))
-        # a diffuse patch sends the same radiance in every direction
-        torch.testing.assert_close(out.dense().values, want.values, rtol=0, atol=2e-5 * float(want.values.abs().max()))
 
-    def test_patches_without_light_and_hidden_ones_are_left_out(self):
-        car, r = self.car, self.exact
+    def test_hidden_patches_are_left_out(self):
+        car = self.car
+        for r in (self.exact, self.short):
+            x = self.state(INCIDENT)
+            s = self.split_state(r, x)
+            hidden = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+            hidden[::2] = True
+            with s.without(hidden):
+                got = r.respond(s)
+            self.assertIsNone(s.hidden)
+            self.assertTrue(torch.equal(got.dark, hidden))                      # known to hold nothing there: the coupling leaves them out
+            x.values.view(car.NP, -1, 3)[hidden] = 0
+            want = r.respond(self.split_state(r, x))
+            self.assertIsNone(want.dark)
+            torch.testing.assert_close(got.values, want.values, rtol=0, atol=1e-6 * float(want.values.abs().max()))
+            a, b = self.coupling.apply(got), self.coupling.apply(want)
+            torch.testing.assert_close(a.values, b.values, rtol=0, atol=2e-5 * float(b.values.abs().max()))
+            self.assertIsNone(r.respond(self.split_state(r, x), got).dark)      # with more light in it that is not so any more
+
+    def test_a_lobe_by_its_columns_is_within_the_tolerance(self):
         x = self.state(INCIDENT)
-        view = x.values.view(car.NP, -1, 3)
-        dark = r.split.full_patches[::3]
-        view[dark] = 0
-        s = self.split_state(r, INCIDENT, x)
-        want = r.respond(s)
-        got = r.respond(s, sparse=True)
-        torch.testing.assert_close(got.values, want.values, rtol=0, atol=1e-6 * float(want.values.abs().max()))
-        hidden = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
-        hidden[::2] = True
-        with s.without(hidden):
-            got = r.respond(s)
-        self.assertIsNone(s.hidden)
-        view[hidden] = 0
-        want = r.respond(self.split_state(r, INCIDENT, x))
-        torch.testing.assert_close(got.values, want.values, rtol=0, atol=1e-6 * float(want.values.abs().max()))
-
-    def test_an_operator_by_its_singular_directions_is_within_the_tolerance(self):
-        car, x, tolerance = self.car, self.state(INCIDENT), .1                  # the lobe of 256 samples a node is noisy
-        reduced = SplitResponse(car, self.ops, self.spatial, reduce=tolerance)
-        op = reduced.operators[1]
-        self.assertIsInstance(op, ReducedOperator)
-        self.assertLess(op.encode.shape[1], 392)
-        m_out = node_shares(car.nz, car.nphi, 11).view(car.nz, 1, -1).expand(-1, car.nphi, -1).reshape(-1)
-        m_in = node_shares(car.nz, car.nphi, 7).view(car.nz, 1, -1).expand(-1, car.nphi, -1).reshape(-1)
-        error = op.decode.double() @ op.encode.double().T - self.ops[1].dense().double()
-        rho = (self.ops[1].dense().double().sum(1) @ m_in).max()
-        size = torch.linalg.matrix_norm(error * m_in.sqrt() / m_out.sqrt()[:, None], 2)
-        self.assertLess(float(size.max()), tolerance * math.sqrt(3) * float(rho))   # one basis for the three channels
-        self.assertGreater(float(size.max()), .1 * tolerance * float(rho))
-        got, want = (r.respond(self.split_state(r, INCIDENT, x)).full.values for r in (reduced, self.exact))
-        self.assertLess(float((got - want).norm() / want.norm()), tolerance)
+        self.assertIsInstance(self.short.operators[1], Columns)
+        self.assertLess(self.short.operators[1].numbers, 392)
+        got, want = (r.respond(self.split_state(r, x)).dense().values for r in (self.short, self.exact))
+        self.assertLess(float((got - want).norm() / want.norm()), .1)
+        self.assertLess(sum(self.short.split.sizes(*INCIDENT)), .3 * sum(self.exact.split.sizes(*INCIDENT)))
 
     def test_the_global_state_equals_the_dense_one(self):
-        car, r = self.car, self.exact
+        car = self.car
         torch.manual_seed(3)
-        dense, split = self.coupling.source(), self.coupling.source(r.incident(moments=True))
-        self.close(split, INCIDENT, dense, 1e-5)
+        dense = self.coupling.source()
+        sources = [(r, self.coupling.source(r.incident(moments=True))) for r in (self.exact, self.short)]
+        for _, split in sources:
+            self.close(split, dense, 1e-5)
         features = torch.rand((car.NP, 16), device="cuda")
         F, _ = self.coupling.form_factors()
         geometry = self.coupling.patch_geometry(features, ((0., 0., 1.), 1.))
@@ -237,34 +254,33 @@ class SplitStatesTest(unittest.TestCase):
             net = net.to("cuda").eval()
             want = global_incident(net, geo, dense)
             self.assertGreater(float(want.values.abs().sum()), 0.)
-            self.close(r.global_incident(net, geo, split), INCIDENT, want, 1e-4)
+            for r, split in sources:
+                self.close(r.global_incident(net, geo, split), want, 1e-4)
             net.zero_patches = car.patch_surface == car.index["ball"]           # patches on which E is taken as zero
             E = r.global_incident(net, geo, split)
             self.assertEqual(float(E.marginal(torch.nonzero(net.zero_patches)[:, 0]).abs().max()), 0.)
             self.assertGreater(float(E.values.abs().sum()), 0.)
 
     def test_the_coupling_kernel_equals_the_tensor_path(self):
-        def check(C, split, seed=11):
-            car, out = C.car, SplitField(split, *OUTGOING)
-            g = torch.Generator(device="cuda").manual_seed(seed)
-            out.values[:] = torch.rand(out.values.shape, generator=g, device="cuda") ** 3
+        def check(C, split, rtol=2e-5):
+            car, out = C.car, self.outgoing(split)
             want = C.apply(out.dense())
             got = C.apply(out)
-            self.close(got, INCIDENT, want, 2e-5)
+            self.close(got, want, rtol)
             unread = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
-            unread[split.full_patches[::2]] = True
-            unread[split.flat_patches[::3]] = True
+            for kind in (split.full_patches[::2], split.flat_patches[::3], split.lobed_patches[::2]):
+                unread[kind] = True
             some = C.apply(out, unread=unread)
-            read = torch.nonzero(~unread)[:, 0]
-            torch.testing.assert_close(some.marginal(read), got.marginal(read), rtol=0, atol=2e-5 * float(want.values.max()) * 49)
-            self.assertEqual(float(some.marginal(torch.nonzero(unread)[:, 0]).abs().max()), 0.)
+            want.values.view(car.NP, -1, 3)[unread] = 0
+            self.close(some, want, rtol)
             given = SplitField(split, *INCIDENT)
             given.values.fill_(.5)
             C.apply(out, given)                                                 # added to what is there ..
             torch.testing.assert_close(given.values, got.values + .5, rtol=1e-5, atol=1e-5 * float(got.values.max()))
             C.apply(out, given, over=True)                                      # .. or in its place
             torch.testing.assert_close(given.values, got.values, rtol=0, atol=1e-5 * float(got.values.max()))
-        check(self.coupling, self.exact.split)
+        check(self.coupling, self.short.split)
+        check(self.coupling, self.exact.split, 1e-4)                            # sums over thousands of nodes
         # a covered part (an object at rest on the floor), and a mesh with weighted charts
         car = resting_room(0.)
         cover = Exposure(car)
@@ -272,16 +288,24 @@ class SplitStatesTest(unittest.TestCase):
         relation = KernelLinkRelation(car, angles=True, ordered=False, exposure=cover, **CFG)
         for kinds in (("ceiling",), ("floor", "cube"), ()):                     # which surfaces keep the direction
             check(LinkCoupling(relation, exposure=cover), self.split_of(car, kinds))
+        check(LinkCoupling(relation, exposure=cover), self.split_of(car, ("cube",), ("floor", "ceiling")), 1e-4)
         car = mesh_carrier()
         for kinds in (("ball",), ("floor",)):
             check(LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG)), self.split_of(car, kinds))
+        check(LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG)), self.split_of(car, (), ("ball", "floor")), 1e-4)
 
-    def split_of(self, car, directed):
-        from coflo.transport.split_states import StateSplit
-        flat = torch.ones(car.NP, dtype=torch.bool, device=car.device)
-        for name in directed:
-            flat[car.patch_surface == car.index[name]] = False
-        return StateSplit(car, flat)
+    def split_of(self, car, directed, lobed=()):
+        """directed: surfaces of full patches; lobed: the first by the columns of the glossy lobe, and as a mirror on some of its patches; the second as a mirror, with
+        another mirror or a diffuse part beside it."""
+        on = lambda name: car.patch_surface == car.index[name]
+        flat, parts = torch.ones(car.NP, dtype=torch.bool, device=car.device), []
+        for name in (*directed, *lobed):
+            flat[on(name)] = False
+        if lobed:
+            columns, mirror = self.short.operators[1], self.exact.operators[1]
+            first, second = (torch.nonzero(on(name))[:, 0] for name in lobed)
+            parts = [(columns, first), (mirror, torch.cat((first[::3], second))), (mirror, second[1::2]), (Columns.uniform(car.nz, car.nphi, 11, 7), second[::2])]
+        return StateSplit(car, flat, parts)
 
     def test_a_coupling_without_entries_leaves_the_state_or_clears_it(self):
         alone = SurfaceCarrier(self.car.specs[:1], device="cuda")               # one flat surface sees nothing
@@ -299,7 +323,7 @@ class SplitStatesTest(unittest.TestCase):
     def test_the_read_state_equals_the_dense_one(self):
         car, r = self.car, self.exact
         x = self.state(INCIDENT)
-        s = self.split_state(r, INCIDENT, x)
+        s = self.split_state(r, x)
         patch, bins, q = reading_points(car, 40000)
         for poles in (False, True):
             dense = MaterialReadout(car, self.spatial).respond(x, self.ops).assemble(poles=poles)
@@ -307,6 +331,15 @@ class SplitStatesTest(unittest.TestCase):
             want, got = dense.radiance(patch, bins, q), split.radiance(patch, bins, q)
             torch.testing.assert_close(got, want, rtol=1e-3, atol=2e-5 * float(want.max()))
         self.assertLess(split.nbytes(), .6 * dense.nbytes())
+        # a covered part acts on the numbers of a lobe as on the nodes that they send, and the nodes are there without an assembly
+        cover = SimpleNamespace(normalise=lambda v, s_in, s_out, patches=None, keep=None: v.mul_(1 + torch.arange(25, device="cuda").view(-1, 1, 1) / 25) if len(v) else v)
+        for short in (r, self.short):
+            state, late = short.readout().respond(self.split_state(short, x)).expose(cover), short.readout().respond(self.split_state(short, x))
+            self.assertIsNotNone(late.numbers)
+            late.values                                                         # (they are written)
+            self.assertIsNone(late.numbers)
+            a, b = (f.assemble().radiance(patch, bins, q) for f in (state, late.expose(cover)))
+            torch.testing.assert_close(a, b, rtol=0, atol=1e-5 * float(b.max()))
         # without the rows of a surface that the reader never reads
         floor = car.patch_surface == car.index["floor"]
         part = r.readout(floor).respond(s).assemble(poles=True)

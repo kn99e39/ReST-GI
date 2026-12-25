@@ -14,6 +14,7 @@ from coflo.physical.mesh_scene import MeshSceneAdapter
 from coflo.transport.coupling import source_state
 from coflo.transport.direct_source import DirectSource
 from coflo.transport.field import FunctionalField
+from coflo.transport.lobes import Columns
 from coflo.transport.split_states import SplitField, StateSplit
 
 DT = torch.float64
@@ -179,6 +180,17 @@ class DirectSourceTest(unittest.TestCase):
         same(rows(b, off_duty), rows(one, off_duty))
         rest = split.full_patches[9:]
         same(rows(b, rest), rows(a, rest))
+        # on lobed patches the light is brought to the numbers: here one for every direction node, in another part some sums of them
+        nodes_, sums = Columns.uniform(car.nz, car.nphi, 11, 7), Columns.uniform(car.nz, car.nphi, 11, 7)
+        nodes_.E, sums.E = torch.eye(car.NB * 49, device="cuda"), torch.rand((car.NB * 49, 5), device="cuda")
+        lobes = StateSplit(car, split.flat, [(nodes_, split.full_patches), (sums, split.full_patches[4:])])
+        c = DirectSource(car, rays=16).add(adapter, SplitField(lobes, 7, 7, moments=True), unread=off_duty)
+        same(c.flat, b.flat)
+        same(c.moments, b.moments)
+        want = b.full.values.view(-1, car.NB, 49, 49, 3).transpose(2, 3).reshape(-1, car.NB * 49, 49, 3).clone()
+        want[split.row[off_duty]] = 0                                               # nobody reads them
+        same(c.held[0], want)
+        same(c.held[1], sums.encode(want[4:]))
 
     def test_an_edit_changes_only_what_it_does_to_the_light(self):
         adapter, car = room()

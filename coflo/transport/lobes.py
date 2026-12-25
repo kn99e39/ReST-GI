@@ -1,0 +1,366 @@
+"""The directions that a response tells apart: what a state has to hold at a node for it, and what it sends.
+
+At every spatial node an incident state has a value for each of the direction nodes (64 bins x 49). The response there, a product
+with an operator K [outgoing x incident direction nodes], does not use them all. Its largest singular directions in the L2 norm of
+radiance are what it tells apart: one for a diffuse response, some tens to some hundreds for a glossy lobe, nearly all for a mirror.
+So a state holds, for a patch with such a response, the numbers E^T x at each spatial node, E the operator's incident directions,
+in place of x itself (coflo.transport.split_states). Every step between two states then works on these few numbers:
+
+  light that arrives    is brought to them where it lands (``encode``), or straight from a few modes (``from_modes``)
+  the response          weights the spatial nodes by the material (``Weigh``) and is done: the numbers stay what they are
+  what it sends         is computed when somebody reads the state by direction, and only then
+
+Two forms of an operator:
+
+  Columns   K = D E^T, with the singular values below ``tolerance`` x albedo left out. K commutes with a turn about the normal by whole
+            azimuth sectors, so a column belongs to one azimuth frequency and what it sends into one sector says what it sends into
+            all of them. A diffuse response is one column (``uniform``): the flux
+  Mirror    an operator that tells nearly all directions apart, because its lobe is narrower than a direction bin. A state holds the
+            direction nodes themselves. An outgoing direction gets its light from a few tens of incident nodes around the mirror
+            direction and, below that, from a smooth rest of a few columns with the same tolerance
+
+and two ways to read what it sends:
+
+  ``table``     all outgoing direction nodes at once, for a camera, which asks for many directions of a point
+  ``near``      one direction at a time: the lists of the numbers that a cell of directions takes light from, tens to hundreds of them. The entries
+                of a link relation ask for some percent of the directions of the outgoing lattice (coflo.transport.coupling_kernel). ``arranged``
+                puts the numbers of a state in the order in which such a reader goes through them
+
+What is left out below the tolerance is the sampling error of the compiled operator: against an independent half of the samples,
+the glossy floor of the Playground's near room has an error of 0.94 % with 52 directions and of 1.60 % with all of them, its rough
+metal 0.705 % with 327 and 0.701 % with all (WL148).
+
+The kernels are CUDA C++ (lobes.cu, coflo.physical.cuda_kernel). Nothing here holds a pose."""
+
+import math
+from pathlib import Path
+
+import torch
+
+from ..physical.cuda_kernel import Program
+from .operator import RotationOperator
+from .readout import join_directions
+
+DT = torch.float64
+
+
+def node_shares(nz, nphi, nodes, device="cuda"):
+    """[nz * nodes^2] (float64): projected solid angle of the direction nodes of one azimuth sector, as a share of the
+    hemisphere's (all sectors together sum to one); the pattern m of a diffuse response."""
+    axis = torch.full((nodes,), 1 / (nodes - 1), dtype=DT, device=device)
+    axis[0] *= .5
+    axis[-1] *= .5
+    ring = torch.arange(nz, dtype=DT, device=device)
+    share = (((ring + 1) / nz) ** 2 - (ring / nz) ** 2) / nphi
+    return (share[:, None] * (axis[:, None] * axis[None, :]).reshape(-1)[None]).reshape(-1)
+
+
+def program(nphi):
+    return Program(Path(__file__).with_suffix(".cu"), NPHI=int(nphi))
+
+
+class Weigh:
+    """target[to[k], i, r] = sum_c matrix[k, r, c] source[of[k], i, c] for every number i of a node: a matrix on the spatial nodes (or cells) of a
+    patch, the same for all its numbers. matrix [jobs, rows, cols], or [jobs, 3, rows, cols] with one a colour; of, to: rows of the two states, a slice or
+    indices (None: all). Source [.., numbers, cols, 3], target [.., numbers, rows, 3].
+
+    With the colours innermost this is one product a patch, [numbers, cols x 3] x [cols x 3, rows x 3]: the state stays where it lies."""
+
+    def __init__(self, matrix, of=None, to=None):
+        self.jobs, self.rows, cols = len(matrix), matrix.shape[-2], matrix.shape[-1]
+        self.matrix, self.of, self.to = matrix.float(), of, to
+        self.product = torch.zeros((self.jobs, cols, 3, self.rows, 3), dtype=torch.float32, device=matrix.device)
+        for c in range(3):
+            self.product[:, :, c, :, c] = (matrix if matrix.dim() == 3 else matrix[:, c]).mT
+        self.product = self.product.view(self.jobs, cols * 3, self.rows * 3)
+
+    def some(self, places, of=None, to=None):
+        """The jobs at these places (a slice or indices), with other rows of the states."""
+        out = object.__new__(Weigh)
+        out.matrix, out.product, out.of, out.to, out.rows = self.matrix[places], self.product[places], of, to, self.rows
+        out.jobs = len(out.product)
+        return out
+
+    def __call__(self, source, target, add=False):
+        x = source if self.of is None else source[self.of]
+        x = x.view(self.jobs, x.shape[1], -1)
+        if self.to is None or isinstance(self.to, slice):
+            y = (target if self.to is None else target[self.to]).view(self.jobs, x.shape[1], -1)
+            y.baddbmm_(x, self.product) if add else torch.bmm(x, self.product, out=y)
+        else:
+            y = torch.bmm(x, self.product).view(self.jobs, x.shape[1], self.rows, 3)
+            target.index_add_(0, self.to, y) if add else target.index_copy_(0, self.to, y)
+        return target
+
+
+def _spectrum(operator, tolerance):
+    """(B [colours, frequencies, outgoing, incident nodes] (complex128): a RotationOperator per azimuth frequency in L2 coordinates of the radiance, one colour
+    where a tenth of the tolerance does not tell the three apart; the measures m of the outgoing and of the incident nodes; its albedo)."""
+    nz, nphi = operator.nz, operator.nphi
+    m_out, m_in = (node_shares(nz, nphi, round(math.sqrt(n // (nz * nphi))), operator.device) for n in operator.shape[1:])
+    B = operator.spectrum.to(torch.complex128)
+    rho = float(((B[:, 0].real.sum(1) * m_in).sum(1) / m_in.sum()).max())
+    B = B * m_in.sqrt() / m_out.sqrt()[:, None]
+    apart = B - B.mean(0)
+    if float(torch.linalg.eigvalsh(apart.mH @ apart).max().clamp_min(0).sqrt()) <= .1 * tolerance * rho:                      # (the largest singular value)
+        B = B.mean(0, keepdim=True)
+    return B, m_out, m_in, rho
+
+
+def _columns(B, m_out, m_in, nz, nphi, least):
+    """The singular directions of B (_spectrum) with values above ``least``: (E [incident nodes, R], what they send into the sector at azimuth 0
+    [colours, nz A^2, R], the frequency of every column, its partner). A direction of a frequency between 0 and nphi / 2 is two real
+    columns that follow each other, cosine (partner 1) and sine (partner -1); else it is one (partner 0). One basis for all colours."""
+    size, V = torch.linalg.eigh((B.mH @ B).sum(0) / len(B))
+    keep = size.clamp_min(0).sqrt() > least                                     # [frequencies, nz ai]
+    sector, encode, sent, frequency, partner = torch.arange(nphi, dtype=DT, device=B.device), [], [], [], []
+    for m in range(len(keep)):
+        v, pair = V[m][:, keep[m]], 0 < 2 * m < nphi
+        turn = torch.exp(-2j * math.pi * m * sector / nphi)
+        e = ((v.conj() / m_in.sqrt()[:, None]).view(nz, 1, len(m_in) // nz, v.shape[1]) * turn.view(1, nphi, 1, 1)).reshape(nphi * len(m_in), v.shape[1])
+        d = (B[:, m] @ v) * m_out.sqrt()[:, None] * ((1 + pair) / nphi)
+        encode.append(torch.stack((e.real, e.imag), -1).flatten(1) if pair else e.real)
+        sent.append(torch.stack((d.real, -d.imag), -1).flatten(2) if pair else d.real)
+        frequency += [m] * encode[-1].shape[1]
+        partner += [1, -1] * v.shape[1] if pair else [0] * v.shape[1]
+    return torch.cat(encode, 1), torch.cat(sent, 2), frequency, partner
+
+
+class Columns:
+    """K = D E^T by the largest singular directions of the operator (see the module text). ``numbers``: how many there are."""
+
+    def __init__(self, operator, tolerance):
+        """operator: a RotationOperator; tolerance: of the albedo."""
+        B, m_out, m_in, rho = _spectrum(operator, tolerance)
+        self._set(operator.nz, operator.nphi, *_columns(B, m_out, m_in, operator.nz, operator.nphi, tolerance * rho), m_out)
+
+    def _set(self, nz, nphi, encode, sent, frequency, partner, m_out):
+        self.nz, self.nphi, self.run, self.E = nz, nphi, program(nphi), encode.float().contiguous()
+        self._sent, self.frequency, self.partner, self.m_out, self._ready, self._near = sent, frequency, partner, m_out, {}, None         # _sent [colours, nz A^2, R]
+
+    @classmethod
+    def uniform(cls, nz, nphi, outgoing, incident, device="cuda"):
+        """The diffuse response of albedo one on lattices with these many direction nodes along an axis: one number, the flux."""
+        out, m = object.__new__(cls), node_shares(nz, nphi, outgoing, device)
+        out._set(nz, nphi, torch.ones((nz * nphi * incident ** 2, 1), device=device), m.view(1, -1, 1), [0], [0], m)
+        return out
+
+    @property
+    def numbers(self):
+        return self.E.shape[1]
+
+    def encode(self, x):
+        """[patches, direction nodes, rows, 3] -> [patches, numbers, rows, 3]."""
+        n, N, rows, _ = x.shape
+        return torch.bmm(self.E.T.expand(n, -1, -1), x.reshape(n, N, rows * 3)).view(n, -1, rows, 3)
+
+    def add(self, x, z):
+        """z [patches, numbers, rows, 3] (one piece of memory) += encode(x)."""
+        n, N, rows, _ = x.shape
+        z.view(n, -1, rows * 3).baddbmm_(self.E.T.expand(n, -1, -1), x.reshape(n, N, rows * 3))
+
+    def onto(self, modes):
+        """What the numbers of the states B_r of direction bin b are, B_r = modes[r], modes [K, S^2, A^2]: a table for from_modes()."""
+        K, nodes, inner = modes.shape
+        NB = self.nz * self.nphi
+        E = self.E.view(NB, inner, -1).transpose(1, 2).reshape(-1, inner)                       # [NB R, A^2]
+        T = (E @ modes.float().permute(2, 0, 1).reshape(inner, -1)).view(NB, -1, K, nodes)       # [NB, R, K, S^2]
+        return T.transpose(1, 2).reshape(NB * K, -1)
+
+    def from_modes(self, coefficients, table):
+        """The numbers of the state sum_r coefficients[p, b, c, r] B_r: coefficients [patches, NB, 3, K], table: onto(the modes) ->
+        [patches, numbers, S^2, 3]."""
+        n, NB, _, K = coefficients.shape
+        return (coefficients.float().transpose(1, 2).reshape(n * 3, NB * K) @ table).view(n, 3, self.numbers, -1).permute(0, 2, 3, 1)
+
+    def _whole(self, sent):
+        """[colours, outgoing nodes, R]: what the columns send into all sectors."""
+        frequency, partner = (torch.tensor(v, dtype=DT, device=sent.device) for v in (self.frequency, self.partner))
+        angle = 2 * math.pi * torch.arange(self.nphi, dtype=DT, device=sent.device)[:, None] * frequency / self.nphi       # [nphi, R]
+        other = sent[..., torch.arange(len(partner), device=sent.device) + partner.long()]
+        rings = lambda v: v.view(len(v), self.nz, 1, -1, v.shape[-1])
+        return (rings(sent) * torch.cos(angle)[:, None] + rings(other) * (partner * torch.sin(angle))[:, None]).flatten(1, 3)
+
+    def dense(self):
+        """[3, outgoing, incident nodes]: the operator that the columns hold."""
+        return (self._whole(self._sent) @ self.E.to(DT).T).expand(3, -1, -1)
+
+    def joined(self):
+        """The operator followed by the readout's joins between direction bins (coflo.transport.readout.join_directions). They treat all sectors
+        alike, so its columns are again what one sector says."""
+        out = object.__new__(Columns)
+        out.__dict__.update(self.__dict__, _ready={}, _near=None)
+        D = self._whole(self._sent).expand(3, -1, -1)
+        a = round(math.sqrt(D.shape[1] // (self.nz * self.nphi)))
+        v = D.permute(2, 1, 0).reshape(-1, self.nz, self.nphi, 1, a, a, 3).contiguous()
+        for n in range(0, len(v), 256):
+            join_directions(v[n:n + 256])
+        out._sent = v[:, :, 0].reshape(len(v), -1, 3).permute(2, 1, 0)[:len(self._sent)]
+        return out
+
+    def table(self, held, values, add=False, radiance=False):
+        """The outgoing direction nodes: held [n, numbers, rows, 3] -> values [n, NB, rows, A^2, 3], their flux or (radiance) the radiance there of one unit of
+        area; add: onto what is there."""
+        if radiance not in self._ready:
+            sent = (self._sent / (math.pi * self.m_out)[:, None] if radiance else self._sent).expand(3, -1, -1)
+            a = round(math.sqrt(sent.shape[1] // self.nz))
+            width, first = -(-a * a * 3 // 32) * 32, [sum(f < m for f in self.frequency) for m in range(self.nphi // 2 + 2)]
+            lines = torch.zeros((self.numbers, self.nz, width), dtype=torch.float32, device=sent.device)
+            lines[:, :, :a * a * 3] = sent.permute(2, 1, 0).reshape(self.numbers, self.nz, -1)
+            self._ready[radiance] = self.run.struct("Columns", sent=lines, first=torch.tensor(first, dtype=torch.int32, device=sent.device), R=self.numbers, nz=self.nz, A=a), width
+        data, width = self._ready[radiance]
+        self.run.decode(len(held) * held.shape[2] * self.nz * width, data.set(rows=held.shape[2], add=int(add)), held, values)
+        return values
+
+    # ------------------------------------------------------------------------------------------------ one direction at a time
+    @property
+    def near(self):
+        """As Mirror.near: every cell of directions takes light from all columns."""
+        if self._near is None:
+            corner, C = _corners(self.nz, round(math.sqrt(len(self.m_out) // self.nz)), self.E.device), self.numbers
+            share = (self._sent / (math.pi * self.m_out)[:, None])[:, corner].permute(1, 3, 0, 2).reshape(len(corner) * C, len(self._sent), 4)
+            index = lambda v: torch.as_tensor(v, dtype=torch.int32, device=self.E.device)
+            self._near = dict(first=torch.arange(len(corner) + 1, dtype=torch.int32, device=self.E.device) * C, of=index(range(C)).repeat(len(corner)), share=share.float().contiguous(),
+                              colours=len(self._sent), nodes=0, columns=C, frequency=index(self.frequency), partner=index(self.partner), length=C)
+        return self._near
+
+    @property
+    def stride(self):
+        """How many numbers arranged() gives for a place."""
+        return self.nphi * self.numbers
+
+    def arranged(self, weigh, held, out):
+        """As Mirror.arranged; returns the numbers at the places as a state holds them, [jobs, numbers, places, 3]."""
+        near, n, places, C = self.near, weigh.jobs, weigh.rows, self.numbers
+        low = weigh(held, torch.empty((n, C, places, 3), dtype=torch.float32, device=held.device))
+        self.run.turns(n * places * self.nphi * C, near["frequency"], near["partner"], C, places, low, 0, out.shape[2], out)
+        return low
+
+
+def _corners(nz, a, device):
+    """[cells, 4]: the outgoing nodes of the sector at azimuth 0 around every cell of directions, nz (a - 1)^2 cells."""
+    i, j = (k.reshape(-1) for k in torch.meshgrid(*(torch.arange(a - 1, device=device),) * 2, indexing="ij"))
+    return (torch.arange(nz, device=device)[:, None, None] * a * a + (i * a + j)[None, :, None] + torch.tensor([0, 1, a, a + 1], device=device)).view(-1, 4)
+
+
+class Mirror:
+    """An operator whose lobe is narrower than a direction bin (see the module text). ``numbers``: the incident direction nodes."""
+
+    def __init__(self, operator, tolerance):
+        self.rotation, self.nz, self.nphi, self.numbers = operator, operator.nz, operator.nphi, operator.shape[2]
+        self.run, self._near = program(operator.nphi), None
+        self.tolerance = float(tolerance)
+
+    def encode(self, x):
+        return x
+
+    def add(self, x, z):
+        z += x
+
+    def onto(self, modes):
+        """As Columns.onto."""
+        return modes.float()
+
+    def from_modes(self, coefficients, table):
+        """As Columns.from_modes."""
+        (n, NB, _, K), (_, nodes, inner) = coefficients.shape, table.shape
+        out = coefficients.float().reshape(-1, K) @ table.mT.reshape(K, -1)                       # [n NB 3, A^2 S^2]
+        return out.view(n * NB, 3, -1).mT.reshape(n, NB * inner, nodes, 3)
+
+    def dense(self):
+        return self.rotation.dense()
+
+    def joined(self):
+        """As Columns.joined."""
+        K = self.rotation.dense()
+        a = round(math.sqrt(K.shape[1] // (self.nz * self.nphi)))
+        v = K.permute(2, 1, 0).reshape(K.shape[2], self.nz, self.nphi, 1, a, a, 3).contiguous()
+        for n in range(0, len(v), 256):
+            join_directions(v[n:n + 256])
+        return Mirror(RotationOperator(v.view(K.shape[2], K.shape[1], 3).permute(2, 1, 0).contiguous(), self.nz, self.nphi), self.tolerance)
+
+    def table(self, held, values, add=False):
+        """As Columns.table, 64 patches at a time."""
+        NB, rows = self.nz * self.nphi, held.shape[2]
+        out = values.view(len(held), NB, rows, -1, 3)
+        for n in range(0, len(held), 64):
+            x = held[n:n + 64]                                                                  # [n, incident nodes, rows, 3]
+            y = torch.stack([self.rotation.apply(c, x[..., c].mT) for c in range(3)], -1)        # [n, rows, outgoing nodes, 3]
+            y = y.view(len(x), rows, NB, -1, 3).transpose(1, 2)
+            out[n:n + 64] = out[n:n + 64] + y if add else y
+        return values
+
+    # ------------------------------------------------------------------------------------------------ one direction at a time
+    @property
+    def near(self):
+        """What a reader of single directions needs, made when one asks: a dict of
+          first [nz (A - 1)^2 + 1], of [..]   per cell of outgoing directions in the sector at azimuth 0 the numbers it takes light from: an incident
+                                            node (its place in the first sector) | how many sectors further << 16; from ``numbers`` on the columns of
+                                            the rest
+          share [.., colours, 4]            the radiance that a unit of each gives at the four nodes around the cell, for a unit of area
+          nodes, columns                     how many numbers of the two kinds a state has for a reader
+          rest, frequency, partner           the columns of the rest (_columns): E [incident nodes, columns], and how they turn (kernel ``turns``)."""
+        if self._near is None:
+            self._near = self._made()
+        return self._near
+
+    def _made(self):
+        operator, nz, nphi = self.rotation, self.nz, self.nphi
+        B, m_out, m_in, rho = _spectrum(operator, self.tolerance)
+        least, dev = self.tolerance * rho, B.device
+        ai = B.shape[3] // nz
+        back = (-torch.arange(nphi, device=dev)) % nphi                          # by ko - ki <-> by the sectors that the incident node is further
+        M = torch.fft.irfft(B, n=nphi, dim=1)[:, back].permute(0, 2, 1, 3)       # [colours, nz ao, nphi, nz ai]
+        size, corner = M.abs().amax(0), _corners(nz, round(math.sqrt(B.shape[2] // nz)), dev)
+        best = None
+        for cut in (.004, .002, .001, .0005, .00025, 0.):                        # what counts as near, as a share of the largest value: the shortest sum
+            on = size > cut * float(size.max())
+            rest = _columns(torch.fft.rfft(torch.where(on, 0., M)[:, :, back], dim=2).permute(0, 2, 1, 3), m_out, m_in, nz, nphi, least)
+            held = on[corner].any(1)                                            # [cells, nphi, nz ai]
+            length = float(held.sum((1, 2)).double().mean()) + rest[0].shape[1]
+            if best is not None and length >= best[0]:
+                break
+            best = length, on, held, rest
+        length, on, held, (E, sent, frequency, partner) = best
+        cell, further, node = torch.nonzero(held, as_tuple=True)
+        radiance = 1 / (math.pi * m_out)
+        weight = (m_out.sqrt()[:, None] / m_in.sqrt())                           # from the L2 coordinates back to the values of the nodes
+        at = corner[cell]                                                        # [n, 4]
+        share = torch.where(on[at, further[:, None], node[:, None]], M[:, at, further[:, None], node[:, None]], 0.) * (weight[at, node[:, None]] * radiance[at])
+        code = (torch.div(node, ai, rounding_mode="floor") * nphi * ai + node % ai) | (further << 16)
+        C = E.shape[1]
+        if C:                                                                    # the columns of the rest follow the nodes of every cell
+            cells = torch.arange(len(corner), device=dev)
+            cell = torch.cat((cell, cells.repeat_interleave(C)))
+            code = torch.cat((code, self.numbers + torch.arange(C, device=dev).repeat(len(corner))))
+            share = torch.cat((share, (sent * radiance[:, None])[:, corner].permute(0, 1, 3, 2).reshape(len(sent), -1, 4)), 1)
+            order = torch.argsort(cell, stable=True)
+            cell, code, share = cell[order], code[order], share[:, order]
+        index = lambda v: torch.as_tensor(v, dtype=torch.int32, device=dev)
+        first = torch.cat((cell.new_zeros(1), torch.cumsum(torch.bincount(cell, minlength=len(corner)), 0)))
+        return dict(first=first.int(), of=code.int(), share=share.permute(1, 0, 2).float().contiguous(), colours=len(share), nodes=self.numbers, columns=C,
+                    rest=E.float().contiguous(), frequency=index(frequency), partner=index(partner), length=length)
+
+    @property
+    def stride(self):
+        """How many numbers arranged() gives for a place."""
+        return self.numbers + self.nphi * self.near["columns"]
+
+    def arranged(self, weigh, held, out):
+        """held [.., numbers, S^2, 3] for a reader of single directions: out [jobs, places, stride, 4]. weigh: a Weigh from the spatial nodes to the
+        places that are read, one matrix for all colours, its jobs onto the rows of ``out`` in their order."""
+        near, n, places, some = self.near, weigh.jobs, weigh.rows, held if weigh.of is None else held[weigh.of]
+        C = near["columns"]
+        self.run.arrange(n * places * self.numbers, weigh.matrix.contiguous(), places, weigh.matrix.shape[-1], some.contiguous(), self.numbers, out.shape[2], out)
+        if C:
+            low = torch.bmm(near["rest"].T.expand(n, -1, -1), some.reshape(n, self.numbers, -1)).view(n, C, -1, 3)
+            low = weigh.some(slice(None))(low, torch.empty((n, C, places, 3), dtype=torch.float32, device=held.device))
+            self.run.turns(n * places * self.nphi * C, near["frequency"], near["partner"], C, places, low, self.numbers, out.shape[2], out)
+        return out
+
+
+def lobe(operator, tolerance, most=800):
+    """A RotationOperator in the form that costs less: as Columns where up to ``most`` of them hold it, else as a Mirror. Around 750 numbers the products on
+    a patch cost the same in both forms (a lobe cos^200; WL148B); a link entry reads the fewer numbers the narrower the lobe is as a mirror, and the more as columns."""
+    columns = Columns(operator, tolerance)
+    return columns if 0 < columns.numbers <= most else Mirror(operator, tolerance)

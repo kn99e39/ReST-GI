@@ -72,10 +72,11 @@ class KeptFactorsTest(unittest.TestCase):
         scale = float(want.values.abs().max())
         self.assertGreater(scale, 0.)
         torch.testing.assert_close(got.flat, want.flat, rtol=0, atol=rtol * float(want.flat.abs().max()))
-        torch.testing.assert_close(got.full.values, want.full.values, rtol=0, atol=rtol * float(want.full.values.abs().max()))
+        for a, b in zip(got.held, want.held):
+            torch.testing.assert_close(a, b, rtol=0, atol=rtol * float(b.abs().max()))
 
     def test_the_first_state_is_the_generator_s(self):
-        self.assertGreater(len(self.states.split.full_patches), 0)
+        self.assertGreater(len(self.states.split.lobed_patches), 0)
         want = self.states.global_incident(self.net, self.geometry(), self.source)
         kept = KeptFactors(self.net, self.states, chunk=100)
         self.close(self.states.global_incident(kept, self.geometry(), self.source), want)
