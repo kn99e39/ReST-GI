@@ -135,3 +135,8 @@ where it has changed.
 
 That the state changes everywhere is true at the last digit and says little. What an edit really changes is one tenth of the direct light, a fifth of the link entries and, beyond one per cent, one tenth of what the patches send (in `area` near a half). The full recomposition is therefore a choice, not a necessity. In these small rooms it is a cheap one: the parts
 that a selection could leave out exactly cost 3 to 14 ms, most of it in the paths through mirrors and narrow lobes and, in `sss`, in the medium's answer to the direct light.
+
+## Addendum, 2026-12-26: tests
+
+All 45 test files, 350 tests, and the 8 functions of `test_coflo_readout` pass at `e9ccc8ab` (`results/coflo149b/logs/tests_1/`). Two tests were repaired with the freeze commit: one of `test_coflo_delta_chains.py` compared the maps of the chains as a whole
+buffer, whose part behind the last grid is never written or read, so that its outcome depended on what had run before (found by the parallel session on this PC); in `test_coflo_kept_factors.py` the allowance for rounding is 3e-5 of the largest value instead of 2e-5.
