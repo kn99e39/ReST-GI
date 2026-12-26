@@ -38,13 +38,14 @@ struct Sums {
     int *left;                      // [1]: set where a record's address was left to the carrier
 };
 
-struct Records {                    // one row for every (pixel, sample below reads); patch NONE: the sample left no record
+struct Records {                    // one row a record, in the order in which the lanes get to them: a lane takes the next row from the counter
+    int *count;                     // [1]: the rows that are taken
     long long *surface, *prim, *pixel, *patch, *bin, *group;
     float *point, *direction, *weight, *scale;
     double *q;
 };
 
-enum { NONE = -1, LEFT = -2 };      // Records.patch: no record; a record whose address the kernel could not give
+enum { LEFT = -2 };                 // Records.patch of a record whose address the kernel could not give
 enum { SAMPLES = 4096, DEPTHS = 64 };       // bounds of the loops of a lane
 
 struct Pair { float x, y; };
@@ -123,8 +124,6 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
         const int number = view.first + k;                  // of the sample, among those of its pixel
         const unsigned id = pixel * unsigned(view.spp) + unsigned(number), index = unsigned(view.index + number);
         const bool recorded = number < view.reads;
-        const size_t slot = size_t(pixel) * size_t(view.reads) + size_t(number);
-        if (recorded) records.patch[slot] = NONE;
         // the ray through a point of the pixel (a box filter), from the near distance on
         const Pair place = point(index, pixel, view.key, 0);
         const real fx = (real(pixel % unsigned(view.width)) + place.x) / view.width, fy = (real(pixel / unsigned(view.width)) + place.y) / view.height;
@@ -173,6 +172,7 @@ KERNEL first_hit(unsigned n, Scene scene, MeshCharts charts, View view, Glints g
             // the read point: its record, and the light that the chains bring there
             if (!narrow && recorded) {
                 atlas::Address a;
+                const size_t slot = size_t(atomicAdd(records.count, 1));
                 const bool known = atlas::located(charts, x.surface, x.prim, atlas::D3{x.p.x, x.p.y, x.p.z}, atlas::D3{back.x, back.y, back.z}, a);
                 records.surface[slot] = x.surface, records.prim[slot] = x.prim, records.pixel[slot] = pixel;
                 put(records.point + 3 * slot, x.p), put(records.direction + 3 * slot, back);

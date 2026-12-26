@@ -40,11 +40,13 @@ The records. A sample below ``reads`` that reaches a read point leaves one recor
 throughput), pixel, the material group and scale of the point (``material``), and the carrier's address (patch, bin, q), found in the kernel that traces
 (coflo.geometry.mesh_address: meshes in atlas charts with tables, and rectangles). A hit that the kernel cannot address (a triangle that lies in no chart, a
 mesh with another partition) is addressed by the carrier after the pass and gets its chains' light from a second kernel. The records are returned as rows of
-tensors in the format of TransportCamera.trace_first; the integers and q are int64 and float64 as there, points, directions, weights and scales float32.
+tensors in the format of TransportCamera.trace_first; the integers and q are int64 and float64 as there, points, directions, weights and scales float32. A lane
+takes the row of a record from a counter on the device, so the rows are in the order in which the lanes got there: the records of a pass are the same set at
+every run, their order is not (a sum over them, as read() makes, differs by its rounding).
 
-Waiting for the device: once in trace_first, where the records are gathered into rows (their number must be known on the host: torch.nonzero). Nothing is
-recorded or compiled per frame, and a new KernelCamera costs no work on the device: what belongs to the adapter (the lens), to the material groups and to the
-program is kept with them.
+Waiting for the device: once in trace_first, where the number of the records is read from the counter (the host must know it: the rows are tensors of that
+length). Nothing is recorded or compiled per frame, and a new KernelCamera costs no work on the device: what belongs to the adapter (the lens), to the material
+groups and to the program is kept with them.
 
 Limits: those of the scene for kernels (scene_kernel.supported), a carrier with at least one mesh in an atlas chart with tables, a sensor that is a pinhole
 camera (measured against the sensor's own rays, once an adapter: a moved sensor needs a new adapter), no point lights, no medium boundary, and material
@@ -66,7 +68,7 @@ from ..physical.scene_kernel import supported as scene_supported
 SOURCE = Path(__file__).with_suffix(".cu")
 LAUNCH = 1 << 20                # samples of one launch, at most (a launch must not hold the device long; a sample with its address takes about 20 ns)
 CHUNK = 1 << 20                 # records that a state is asked for at once
-NONE, LEFT = -1, -2             # kernel_camera.cu: a slot without a record; a record whose address is left to the carrier
+LEFT = -2                       # kernel_camera.cu: the patch of a record whose address is left to the carrier
 DT = torch.float64
 
 
@@ -198,18 +200,18 @@ class KernelCamera:
         self.scene.follow()
         zeros = lambda: torch.zeros((n, 3), dtype=DT, device="cuda")
         out = dict(EMIT=zeros(), L1=zeros(), medium_first=zeros(), open=zeros())
-        left = torch.zeros(1, dtype=torch.int32, device="cuda")
-        groups, slots = _groups(self.material), n * reads
-        empty = lambda *shape, dtype=torch.float32: torch.empty(shape, dtype=dtype, device="cuda") if slots else None
-        rec = dict({k: empty(slots, dtype=torch.int64) for k in ("surface", "prim", "pixel", "patch", "bin")}, group=empty(slots, dtype=torch.int64) if groups is not None else None,
-                   point=empty(slots, 3), direction=empty(slots, 3), weight=empty(slots, 3), scale=empty(slots, 3) if groups is not None else None, q=empty(slots, 4, dtype=DT))
+        left, count = (torch.zeros(1, dtype=torch.int32, device="cuda") for _ in range(2))
+        groups, rows = _groups(self.material), n * reads                         # a sample leaves one record at most
+        empty = lambda *shape, dtype=torch.float32: torch.empty(shape, dtype=dtype, device="cuda") if rows else None
+        rec = dict({k: empty(rows, dtype=torch.int64) for k in ("surface", "prim", "pixel", "patch", "bin")}, group=empty(rows, dtype=torch.int64) if groups is not None else None,
+                   point=empty(rows, 3), direction=empty(rows, 3), weight=empty(rows, 3), scale=empty(rows, 3) if groups is not None else None, q=empty(rows, 4, dtype=DT))
         tables = _maps(chains)
         glints = program.struct("Glints", **({k: tables[k] for k in ("has", "offset", "cells", "n", "irradiance", "way")} if tables else dict.fromkeys(("has", "offset", "cells", "n", "irradiance", "way"))),
                                 picks=chains.picks if tables else 1)
         view = program.struct("View", lens=_lens(self.a), narrow=self._narrow(min_lobe), group=groups, width=self.width, height=self.height, offset=0, first=0, per=0, spp=self.spp, reads=reads,
                               depths=int(max_delta), index=self.sequence[1], seed=(self.seed * 7919 + 104729) & 0xffffffff, key=self.sequence[0] & 0xffffffff, share=self.spp / reads if reads else 0.)
         sums = program.struct("Sums", emit=out["EMIT"], direct=out["L1"], open=out["open"], left=left)
-        records = program.struct("Records", **rec)
+        records = program.struct("Records", count=count, **rec)
         given, charts, run = self.scene.given(program), mesh_address(car).given_to(program), ray_kernel(program, "first_hit")
         done = 0
         while done < self.spp:
@@ -219,25 +221,25 @@ class KernelCamera:
                 view.set(offset=offset)
                 run(min(LAUNCH, n - offset), given, charts, view, glints, sums, records)
             done += per
-        samples = self._gather(rec, reads, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, sums, records, rows) if tables else None)
+        samples = self._gather(rec, reads, count, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, sums, records, rows) if tables else None)
         return {k: v / self.spp for k, v in out.items()}, samples
 
-    def _gather(self, rec, reads, left, late):
-        """The records of a pass as rows (the format of TransportCamera.trace_first), from their slots. Waits for the device. A record that the kernel could not
-        address gets its address from the carrier, and its chains' light from ``late``(rows, the records as the kernel's structure)."""
+    def _gather(self, rec, reads, count, left, late):
+        """The records of a pass (the format of TransportCamera.trace_first): the rows that the kernel filled. Waits for the device. A record that the kernel could
+        not address gets its address from the carrier, and its chains' light from ``late``(rows, the records as the kernel's structure)."""
         nothing = dict(surface=None, point=None, direction=None, weight=None, pixel=None)
         self.left = 0
         if not reads:
             return dict(nothing, on_medium=None, prim=None, count=reads, material=None, address=None, x1=dict(nothing))
-        rows = torch.nonzero(rec["patch"] != NONE)[:, 0]                        # here the number of records must be known on the host
-        rec = {k: None if v is None else v[rows] for k, v in rec.items()}
+        rows = int(count)                                                       # here the number of records must be known on the host
+        rec = {k: None if v is None else v[:rows] for k, v in rec.items()}
         if int(left):
             rest = torch.nonzero(rec["patch"] == LEFT)[:, 0]
             self.left = len(rest)
             patch, bins, q, _ = self.car.address(rec["surface"][rest], rec["point"][rest].to(DT), rec["direction"][rest].to(DT), rec["prim"][rest])
             rec["patch"][rest], rec["bin"][rest], rec["q"][rest] = patch, bins, q.to(DT)
-            late(rest.contiguous(), self.program.struct("Records", **rec))
-        yes, no = torch.ones(len(rows), dtype=torch.bool, device="cuda"), torch.zeros(len(rows), dtype=torch.bool, device="cuda")
+            late(rest.contiguous(), self.program.struct("Records", count=count, **rec))
+        yes, no = torch.ones(rows, dtype=torch.bool, device="cuda"), torch.zeros(rows, dtype=torch.bool, device="cuda")
         return dict(surface=rec["surface"], point=rec["point"], direction=rec["direction"], weight=rec["weight"], pixel=rec["pixel"], on_medium=no, prim=rec["prim"], count=reads,
                     material=None if rec["group"] is None else (rec["group"], rec["scale"]), address=(yes, rec["patch"], rec["bin"], rec["q"]), x1=dict(nothing))
 
