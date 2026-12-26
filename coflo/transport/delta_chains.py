@@ -259,11 +259,16 @@ class DeltaChains:
         if self._pieces() is not None:
             p, n = self._on_pieces(mi.Int32(row).torch(), u.torch(), v.torch())
             return to_dr3(p, mi.Point3f), to_dr3(n), 1.
-        patch = self.patches[mi.Int32(row).torch().long()]
+        p, n, density = self._by_charts(mi.Int32(row).torch(), u.torch(), v.torch())
+        return to_dr3(p, mi.Point3f), to_dr3(n), _float(density)
+
+    def _by_charts(self, row, u, v):
+        """World point, normal ([n, 3] each) and the chart's area density [n] at (chain patch ``row``, u, v), tensors, by the carrier's own charts."""
+        patch = self.patches[row.long()]
         q = torch.full((len(patch), 4), .5, dtype=DT, device=patch.device)
-        q[:, 0], q[:, 1] = u.torch(), v.torch()
+        q[:, 0], q[:, 1] = u, v
         p, n, _ = self.carrier.rays(patch, torch.zeros_like(patch), q)
-        return to_dr3(p, mi.Point3f), to_dr3(n), _float(self.carrier.chart_density(patch, q))
+        return p, n, self.carrier.chart_density(patch, q)
 
     def _pilot(self, seed):
         """[chain patches] the light that arrives on them from the sources, asked at PILOT points each: a mean irradiance."""
@@ -442,9 +447,13 @@ class DeltaChains:
         """Start points by the carrier's own charts (_points), for a walk whose chain patches are not held as pieces: the members point, normal ([n, 3]) and
         density ([n], or None for 1) of its Walk. row, index: Dr.Jit, the chain patch of every lane and its number among the start points of that patch."""
         x = self._numbers(row, index, dims, seed)
-        p, n, density = self._points(row, x[0], x[1])
-        three = lambda v: torch.stack([mi.Float(v[k]).torch() for k in range(3)], -1).contiguous()
-        return dict(point=three(p), normal=three(n), density=None if isinstance(density, float) else density.torch().contiguous())
+        if self.points is not None:                             # the carrier's points of flat and round surfaces, a recorded kernel
+            three = lambda v: torch.stack([v[k].torch() for k in range(3)], -1).contiguous()
+            p, n = self.points(row, x[0], x[1])
+            return dict(point=three(p), normal=three(n), density=None)
+        dr.eval(row, x[0], x[1])                                # charts of mesh surfaces: in torch, and the tensors go to the walk as they are
+        p, n, density = self._by_charts(mi.Int32(row).torch(), x[0].torch(), x[1].torch())
+        return dict(point=p.float().contiguous(), normal=n.float().contiguous(), density=density.float().contiguous())
 
     def _piloted(self, seed):
         """_pilot on the kernel scene (delta_chains.cu, ``pilot``)."""
