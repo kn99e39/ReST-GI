@@ -33,8 +33,10 @@ do: the point of the pixel that the ray goes through, the point on the emitters 
 sample_emitter_direction does), and the direction drawn from the material at the first hit. ``sequence`` continues them over several cameras, as in
 TransportCamera. Every other number is tracer::uniform(pixel x spp + sample, the decision, seed).
 
-One lane is one pixel: it takes the samples of its pixel in turn and adds its sums to the buffers once, so a buffer does not depend on the order in which the
-lanes run. A launch takes LAUNCH samples at most.
+One lane is one sample, the lanes of a pixel side by side; a launch takes LAUNCH samples at most. A lane adds what it found to the sums of its pixel atomically:
+float terms in double sums, so the order of the lanes shows in the last bits at most. (A lane a pixel that takes its samples in turn is no good: the time of a
+launch is that of its slowest lane, and a few read points take the sweep of the carrier's address over all pieces of their patch, 13 of 250,651 in the Dining
+Room, 0.4 ms each; side by side they cost 5 ms a launch, in turn 5 ms a sample of the pixel. WL150B.)
 
 The records. A sample below ``reads`` that reaches a read point leaves one record: surface, primitive, point, direction (towards the camera), weight (the
 throughput), pixel, the material group and scale of the point (``material``), and the carrier's address (patch, bin, q), found in the kernel that traces
@@ -66,7 +68,7 @@ from ..physical.scene_kernel import Unsupported
 from ..physical.scene_kernel import supported as scene_supported
 
 SOURCE = Path(__file__).with_suffix(".cu")
-LAUNCH = 1 << 20                # samples of one launch, at most (a launch must not hold the device long; a sample with its address takes about 20 ns)
+LAUNCH = 1 << 22                # samples of one launch, at most (a launch must not hold the device long: 16 samples of 512 x 512 pixels take 17 ms in the Dining Room)
 CHUNK = 1 << 20                 # records that a state is asked for at once
 LEFT = -2                       # kernel_camera.cu: the patch of a record whose address is left to the carrier
 DT = torch.float64
@@ -151,7 +153,7 @@ class KernelCamera:
     def __init__(self, adapter, carrier, spp, seed, *, scene, batch=None, material=None, chains=None, sequence=None):
         """As TransportCamera(adapter, carrier, spp, seed, batch=, material=, chains=, sequence=), with the scene for kernels.
         scene: the KernelScene of this carrier (coflo.physical.scene_kernel), of this adapter or of another adapter of the same Mitsuba scene (another view).
-        batch: samples a pixel in one launch, at most (default: as many as LAUNCH allows).
+        batch: samples a pixel in one launch, at most (default: all of them; a launch takes LAUNCH samples at most whatever it is).
         material: the group_scale function of the scene's spatial weights at a hit (MaterialGroups.at_hit); its tables are read, it is not called. None: the
         records hold no material and a read state finds it from the addresses.
         chains: the DeltaChains of the scene at its current poses; the states that are read must be composed with the same chains.
@@ -168,7 +170,7 @@ class KernelCamera:
         self.res = adapter.resolution
         self.pixels = pixel_count(adapter.resolution)
         self.width, self.height = (int(adapter.resolution[0]), int(adapter.resolution[1])) if isinstance(adapter.resolution, (tuple, list)) else (int(adapter.resolution),) * 2
-        self.batch = max(1, min(int(batch) if batch else self.spp, max(1, LAUNCH // self.pixels)))
+        self.batch = max(1, min(int(batch) if batch else self.spp, LAUNCH))
         self.program = Program(SOURCE)
         self.left = 0                                   # records of the last pass whose address the carrier gave
 
@@ -217,9 +219,10 @@ class KernelCamera:
         while done < self.spp:
             per = min(self.batch, self.spp - done)
             view.set(first=done, per=per)
-            for offset in range(0, n, LAUNCH):
+            step = max(1, LAUNCH // per)                                        # pixels of a launch
+            for offset in range(0, n, step):
                 view.set(offset=offset)
-                run(min(LAUNCH, n - offset), given, charts, view, glints, sums, records)
+                run(min(step, n - offset) * per, given, charts, view, glints, sums, records)
             done += per
         samples = self._gather(rec, reads, count, left, lambda rows, records: ray_kernel(program, "late_glints")(len(rows), given, view, glints, sums, records, rows) if tables else None)
         return {k: v / self.spp for k, v in out.items()}, samples
