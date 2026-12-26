@@ -1,0 +1,201 @@
+{
+ "status": "development measurements, no frozen protocol",
+ "worklog": "docs/worklogs/148C_WORKLOG_THE_RESPONSE_OF_A_MEDIUM_ON_THE_NUMBERS_IT_TELLS_APART.md",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "figures": [
+  "01_state_build_after_an_edit_before_vs_wl148c.png",
+  "02_stages_of_the_state_build_before_vs_wl148c.png",
+  "03_one_application_of_the_medium_before_vs_wl148c.png",
+  "04_sss_and_glass_start_pose_path_traced_vs_before_vs_wl148c_with_error_maps.png",
+  "05_sss_and_glass_after_an_edit_path_traced_vs_before_vs_wl148c_with_error_maps.png",
+  "06_ball_of_medium_enlarged_path_traced_vs_before_vs_wl148c.png"
+ ],
+ "build_after_an_edit_ms": {
+  "near": {
+   "wl149b": 40.2,
+   "wl148c": 41.0
+  },
+  "sss": {
+   "wl149b": 41.8,
+   "wl148c": 22.1
+  },
+  "area": {
+   "wl149b": 21.4,
+   "wl148c": 22.1
+  },
+  "glass": {
+   "wl149b": 23.1,
+   "wl148c": 21.3
+  },
+  "cushion": {
+   "wl149b": 13.2,
+   "wl148c": 13.2
+  }
+ },
+ "medium": {
+  "wl149b": {
+   "steps": {
+    "light to first collisions": 3.36,
+    "first to last collisions (learned)": 0.03,
+    "last collisions to light": 1.73,
+    "light that crosses": 1.94
+   },
+   "a_build": 19.16,
+   "factor_mb": 392.0,
+   "crossing_mb": 144.0
+  },
+  "wl148c": {
+   "steps": {
+    "light to first collisions": 0.3270000161137432,
+    "first to last collisions (learned)": 0.034500000765547156,
+    "last collisions to light": 0.15430001076310873,
+    "light that crosses": 0.19260001135990024
+   },
+   "a_build": 1.8493999959900975,
+   "factor_mb": 251.507436,
+   "crossing_mb": 42.402556,
+   "beside": {
+    "to its numbers": 2.2642000403720886,
+    "directions for the camera": 2.246899966849014
+   },
+   "sizes": {
+    "patches": 72,
+    "numbers": [
+     66,
+     58
+    ],
+    "across": [
+     1024,
+     2304
+    ],
+    "parts": [
+     127,
+     120
+    ],
+    "lattice": 991,
+    "entries": 3593691
+   }
+  }
+ },
+ "images": {
+  "sss": {
+   "wl149b": {
+    "rms_pct": 2.527294441677413,
+    "mean_pct": -2.002768814876655,
+    "rms_without_largest_1pct": 2.4247583481786563
+   },
+   "wl148c": {
+    "rms_pct": 2.53259606496385,
+    "mean_pct": -2.011902050381077,
+    "rms_without_largest_1pct": 2.4294704300100567
+   },
+   "between": {
+    "rms_pct": 0.09390312519717568,
+    "mean_pct": -0.009319891382613793,
+    "largest_pixel_pct": 1.6184070299747362
+   }
+  },
+  "glass": {
+   "wl149b": {
+    "rms_pct": 13.429812011539548,
+    "mean_pct": -0.39724142287406145,
+    "rms_without_largest_1pct": 0.7303243293712776
+   },
+   "wl148c": {
+    "rms_pct": 13.429417201462153,
+    "mean_pct": -0.39630719773542544,
+    "rms_without_largest_1pct": 0.7283302950612518
+   },
+   "between": {
+    "rms_pct": 0.04535652335767852,
+    "mean_pct": 0.0009379510688075801,
+    "largest_pixel_pct": 1.2435582797241638
+   }
+  }
+ },
+ "edited": {
+  "sss": {
+   "wl149b": {
+    "rms_pct": 2.3996668449756458,
+    "mean_pct": -1.7731893452686605,
+    "rms_without_largest_1pct": 2.262400443992953
+   },
+   "wl148c": {
+    "rms_pct": 2.3997793508212095,
+    "mean_pct": -1.7716480035572384,
+    "rms_without_largest_1pct": 2.263451614547527
+   },
+   "between": {
+    "rms_pct": 0.11744924440675762,
+    "mean_pct": 0.0015691659956668233,
+    "largest_pixel_pct": 1.6091710352823354
+   }
+  },
+  "glass": {
+   "wl149b": {
+    "rms_pct": 13.725936106217816,
+    "mean_pct": -0.4894823458447384,
+    "rms_without_largest_1pct": 0.723734662366446
+   },
+   "wl148c": {
+    "rms_pct": 13.726645288832524,
+    "mean_pct": -0.4910694920873965,
+    "rms_without_largest_1pct": 0.7249295216199472
+   },
+   "between": {
+    "rms_pct": 0.037541691632638874,
+    "mean_pct": -0.001594953257276993,
+    "largest_pixel_pct": 0.8276823964301466
+   }
+  }
+ },
+ "points": {
+  "near": {
+   "between": {
+    "rms_pct": 3.4918108817410445e-05,
+    "mean_pct": -4.5810163355874894e-07
+   }
+  },
+  "sss": {
+   "between": {
+    "rms_pct": 0.15134257367530182,
+    "mean_pct": -0.007303710671240489
+   },
+   "wl149b against the fine one, surfaces": {
+    "rms_pct": 0.09921699668009684,
+    "mean_pct": -0.0037507496922344744
+   },
+   "wl149b against the fine one, boundary of the medium": {
+    "rms_pct": 0.059099305043429376,
+    "mean_pct": 0.012114298205936088
+   },
+   "wl148c against the fine one, surfaces": {
+    "rms_pct": 0.12075252363618168,
+    "mean_pct": -0.01061425289287829
+   },
+   "wl148c against the fine one, boundary of the medium": {
+    "rms_pct": 0.18120854294539238,
+    "mean_pct": -0.01078520744987606
+   }
+  },
+  "area": {
+   "between": {
+    "rms_pct": 2.7682135081610174e-05,
+    "mean_pct": 7.741313534934163e-07
+   }
+  },
+  "glass": {
+   "between": {
+    "rms_pct": 0.15603516440094906,
+    "mean_pct": 0.003815361200390756
+   }
+  },
+  "cushion": {
+   "between": {
+    "rms_pct": 1.4930877484986791e-05,
+    "mean_pct": 2.1977775852248655e-06
+   }
+  }
+ }
+}

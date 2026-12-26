@@ -1,0 +1,51 @@
+{
+ "worklog": "docs/worklogs/148C_WORKLOG_THE_RESPONSE_OF_A_MEDIUM_ON_THE_NUMBERS_IT_TELLS_APART.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/: commit 081a2cf0; before: commit 5ff5e564",
+ "sources": "results/coflo148c/final/, results/coflo148b/logs/, results/coflo148/final/ and results/coflo145/first_hit_dev/ (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-14.2 % of each scene's image mean; between the codes a tenth of that",
+ "files": {
+  "01_state_build_after_an_edit_before_vs_wl148c.png": {
+   "sha256": "6cedb0f56f5c9054eb17803b78470967e7a3dd5d5b028d52a7100ba8f41b647c",
+   "bytes": 41085
+  },
+  "02_stages_of_the_state_build_before_vs_wl148c.png": {
+   "sha256": "ace614f179a8e7700d505ac91440f4f002873be15102c0ad7b5acbfbc2b41f29",
+   "bytes": 92697
+  },
+  "03_one_application_of_the_medium_before_vs_wl148c.png": {
+   "sha256": "802c09ff914482dfb93eec717637afc09fad08135b93c2cc8c9a675a2242785c",
+   "bytes": 28685
+  },
+  "04_sss_and_glass_start_pose_path_traced_vs_before_vs_wl148c_with_error_maps.png": {
+   "sha256": "90917b0a3f33fc2a474ca42a1690038a2150896ea3d35aefe1c9cb4d76f13e20",
+   "bytes": 784327
+  },
+  "05_sss_and_glass_after_an_edit_path_traced_vs_before_vs_wl148c_with_error_maps.png": {
+   "sha256": "0296eeb3ec199d7d308cd8fdba021e45302f19c04398086be7bb2c4bd3eb56f3",
+   "bytes": 795066
+  },
+  "06_ball_of_medium_enlarged_path_traced_vs_before_vs_wl148c.png": {
+   "sha256": "750e18c036b7c85aae5cd5e79cd10217b6779589d17c329d5eebabc6e741a69d",
+   "bytes": 184978
+  },
+  "index.html": {
+   "sha256": "31e8ac1fce45faf4ebfa68608bf794e5c7d85134c653816972edd8dbb0625722",
+   "bytes": 10230
+  },
+  "index.pdf": {
+   "sha256": "f9fba63a419cb8ec9ec0e36a84ee25ace6ede220bb0927182b737f5d89ad1975",
+   "bytes": 1784369
+  },
+  "numbers.json": {
+   "sha256": "97214d07ab83b516e2d7e98ff200a717ea7ef035364e673ca7e6008100fa0a47",
+   "bytes": 14112
+  },
+  "summary.json": {
+   "sha256": "e8cb90f359e79e05b9168b58664814330fdda336a65c0e33353f6497e9020d78",
+   "bytes": 5020
+  }
+ }
+}

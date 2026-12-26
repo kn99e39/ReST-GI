@@ -28,8 +28,8 @@ A split state holds these numbers on the boundary of a medium in place of its di
 (coflo.transport.lobes). ``directions`` and ``parts`` say what may be left out.
 
 Light that crosses the medium without a collision keeps its direction. It is a part of the state for itself: direction nodes (lobes.Nodes), and a matrix of paths
-between them (coflo.transport.state_matrix). Its lattices have wider intervals than those of the functional states: the paths are drawn, and with the same number of
-paths wider hats hold more of them. Against a converged matrix they are nearer than the states' own lattices, in a thick and in a thin medium (WL148C).
+between them (coflo.transport.state_matrix). Its lattices have wider intervals than those of the functional states. The paths are drawn, and their noise is what
+the choice of lattice adds to: with a third of the paths the wider hats err as much as the states' own ones (WL148C).
 
 The form holds for isotropic scattering (a medium that prefers directions would need the direction at the collisions as
 well) and for a kernel in product form. ``ScatterFactor.left`` is what the fit leaves of the kernel, atom by atom.
