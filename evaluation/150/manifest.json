@@ -1,0 +1,51 @@
+{
+ "worklog": "docs/worklogs/150_WORKLOG_THE_DINING_ROOM_WHILE_ITS_PARTS_MOVE.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/: commit 11802e31, with ten uncommitted files of worklog 140A (results/coflo150/overlay_sha256.txt)",
+ "sources": "results/coflo150/ (not tracked)",
+ "error_scale": "CoFLO - path traced, mean over RGB, +-25 % of each frame's image mean",
+ "files": {
+  "01_three_frames_coflo_vs_path_traced_with_error_maps.png": {
+   "sha256": "f19fda34ce1e09de312638562c6c0c567f7cad69e2bc38b272a7ac0446873809",
+   "bytes": 3087383
+  },
+  "02_frame_time_by_stage_while_objects_move.png": {
+   "sha256": "144617b479fe3c8cd16a899246745eed06cb00c8b96b203e1bac6401ded4bac7",
+   "bytes": 74691
+  },
+  "03_frame_time_of_every_frame.png": {
+   "sha256": "6695cdf5c7fee5cc87b94e1926e1785768b6f9e041c90352fbeac18b57084893",
+   "bytes": 41575
+  },
+  "04_error_by_samples_coflo_vs_path_tracer.png": {
+   "sha256": "917a5d0794ab7b9b36edff22e8ded230aa3811e645f01ce56294a1235c76b88c",
+   "bytes": 104844
+  },
+  "05_training_error_on_unseen_placements.png": {
+   "sha256": "328ed8a4c23b5bd947753aa605b637d8db42a3d5f61d2b8b464ceaec056f9de4",
+   "bytes": 62584
+  },
+  "06_motion_coflo_beside_path_traced.gif": {
+   "sha256": "6b17e60cf583d0cdad439f3cdef8f423f335bff86cdf1e8eb7ae1c578ba69f3f",
+   "bytes": 10508257
+  },
+  "index.html": {
+   "sha256": "011c4b557e6acf8adc9c79b5d8d5687e7e64297c93a5c32ac69d228a833c2869",
+   "bytes": 8384
+  },
+  "index.pdf": {
+   "sha256": "9ad778f75fde9b735ce90b3c3ab348314f87bd997f5501fe8d692e86c78758e4",
+   "bytes": 3762089
+  },
+  "numbers.json": {
+   "sha256": "6c33491a3ab7e384a2db8c4516d7e04c8919ac2a139678beb0acac910512d425",
+   "bytes": 47745
+  },
+  "summary.json": {
+   "sha256": "64292d9a115bb705c691891fc15413c3c4bfd392082623c18771ac9de1bcd7fc",
+   "bytes": 1894
+  }
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "status": "development measurements, no frozen protocol",
+ "worklog": "docs/worklogs/150_WORKLOG_THE_DINING_ROOM_WHILE_ITS_PARTS_MOVE.md",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "figures": [
+  "01_three_frames_coflo_vs_path_traced_with_error_maps.png",
+  "02_frame_time_by_stage_while_objects_move.png",
+  "03_frame_time_of_every_frame.png",
+  "04_error_by_samples_coflo_vs_path_tracer.png",
+  "05_training_error_on_unseen_placements.png",
+  "06_motion_coflo_beside_path_traced.gif"
+ ],
+ "frame_ms": {
+  "all_512_1": {
+   "edit": 21.37084999981198,
+   "build": 1219.8416500000349,
+   "image": 319.04934999988654,
+   "total": 1560.6086000000232,
+   "path_traced": 18.209899999874324
+  },
+  "one_512_1": {
+   "edit": 7.341150000002017,
+   "build": 1168.1693500001984,
+   "image": 317.5167999997939,
+   "total": 1496.3528499999939,
+   "path_traced": 18.080850000160353
+  },
+  "all_1024_1": {
+   "edit": 7.569999999986976,
+   "build": 1220.7409999998617,
+   "image": 342.71704999991925,
+   "total": 1568.363200000249,
+   "path_traced": 21.645349999971586
+  },
+  "all_512_16": {
+   "edit": 7.487550000178089,
+   "build": 1210.1494000000912,
+   "image": 424.9638500000401,
+   "total": 1642.5133499999447,
+   "path_traced": 35.90154999983497
+  },
+  "all_512_1_exact": {
+   "edit": 11.773550000270916,
+   "build": 1224.2702499997904,
+   "image": 318.3624499999951,
+   "total": 1556.399749999855,
+   "path_traced": 18.031699999710327
+  }
+ },
+ "frames": {
+  "whole": {
+   "pixels": 25.37546723475289,
+   "blocks": 6.837033488534502,
+   "light": -0.20636065459937458
+  },
+  "state": {
+   "pixels": 59.52450838535782,
+   "blocks": 26.913574221339154,
+   "light": -2.551776634861752
+  },
+  "kept_against_new": {
+   "pixels": 0.03403127621835584,
+   "blocks": 0.01836534553981184,
+   "light": 0.0012423402005246054
+  }
+ }
+}

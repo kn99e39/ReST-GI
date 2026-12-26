@@ -168,7 +168,7 @@ def training_chart(n, out):
         ax.annotate(f"{text}: {y[-1]:.1f} %", (c[-1]["step"], y[-1]), xytext=(8, -4), textcoords="offset points", fontsize=11, color="#191919")
     still = 100 * float(np.mean(n["training"]["still"]))
     ax.axhline(still, color="#444444", linestyle="--", linewidth=1.4)
-    ax.text(60, still * 1.07, f"the light of another placement in its place: {still:.1f} % per patch", fontsize=11, color="#444444")
+    ax.text(2300, still * .84, f"the light of another placement in its place: {still:.1f} % per patch", fontsize=11, color="#444444")
     ax.set_yscale("log")
     ax.set_xlim(0, 1.36 * c[-1]["step"])
     ax.set_xlabel("training step", color="#444444")
