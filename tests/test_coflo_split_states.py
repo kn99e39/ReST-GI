@@ -3,6 +3,7 @@ them (coflo.transport.coupling_kernel): every step, and the composition as a who
 import math
 import unittest
 from types import SimpleNamespace
+from unittest import mock
 
 import mitsuba as mi
 import torch
@@ -201,6 +202,36 @@ class SplitStatesTest(unittest.TestCase):
                     torch.testing.assert_close(a, b, rtol=0, atol=1e-5 * float(b.abs().max()))
             self.assertIsNone(r.incident().landing(split.lobed_patches))
 
+    def test_light_at_most_direction_nodes_is_taken_by_dense_products_once_it_was_seen(self):
+        """The product over the lit nodes alone is three to four times slower than the dense one where every node is lit: take() goes by the share of lit nodes that
+        the take before of the same Landing found (the first one waits for its own), and gives the same numbers either way."""
+        car, r = self.car, self.short
+        split, nodes = r.split, car.NB * 49
+        g = torch.Generator(device="cuda").manual_seed(9)
+        draw = lambda *size: torch.rand(size, generator=g, device="cuda")
+        self.assertTrue(all(isinstance(part.op, Columns) for part in split.parts))
+        plan = r.incident().landing()[1]
+        self.assertIs(r.incident().landing()[1], plan)                          # (kept by the split: what a take finds is there for the next)
+        plan.lit = type(plan.lit)()
+        sparse, calls = [], []
+        way = Columns.add_lit
+        for share in (1., .05, .05, 1., 1.):                                    # of the direction nodes that hold light
+            got = r.incident()
+            light, same = got.landing()
+            self.assertIs(same, plan)
+            light.copy_(draw(plan.count, nodes, 49, 3) * (draw(plan.count, nodes, 1, 1) < share))
+            with mock.patch.object(Columns, "add_lit", autospec=True, side_effect=way) as lit:
+                got.take((light, plan))
+            sparse.append(lit.call_count > 0)
+            calls.append(lit.call_count)
+            for k, places, rows in plan.jobs:
+                want = torch.zeros_like(got.held[k])
+                want[places] = split.parts[k].op.encode(light[rows])
+                torch.testing.assert_close(got.held[k], want, rtol=0, atol=1e-5 * float(want.abs().max()))
+        self.assertEqual(sparse, [False, False, True, True, False])            # all lit: dense at once; then every take as the light of the one before asks
+        self.assertEqual(max(calls), len(plan.jobs))
+        self.assertEqual(plan.lit.waited, 1)
+
     def test_responses_equal_those_on_dense_states(self):
         r, x = self.exact, self.state(INCIDENT)
         self.assertIsInstance(r.operators[1], Mirror)                           # every direction kept
@@ -277,6 +308,32 @@ class SplitStatesTest(unittest.TestCase):
             a, b = self.coupling.apply(got), self.coupling.apply(want)
             torch.testing.assert_close(a.values, b.values, rtol=0, atol=2e-5 * float(b.values.abs().max()))
             self.assertIsNone(r.respond(self.split_state(r, x), got).dark)      # with more light in it that is not so any more
+
+    def test_a_state_hidden_on_every_lobed_patch_is_coupled_like_the_dense_one(self):
+        """What the first response of a composition gives where every lobed patch is a chain surface (compose: they are hidden for it): no lobed patch sends,
+        and the coupling has no operator to read."""
+        car, C = self.car, self.coupling
+        for r in (self.exact, self.short):
+            split = r.split
+            hidden = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+            hidden[split.lobed_patches] = True
+            s = self.split_state(r, self.state(INCIDENT))
+            with s.without(hidden):
+                out = r.respond(s)
+            self.assertTrue(bool(out.dark[split.lobed_patches].all()))
+            want = C.apply(out.dense())
+            self.assertGreater(float(want.values.abs().max()), 0.)
+            got = C.apply(out)
+            self.close(got, want, 2e-5)                                         # (measured 1.6e-6)
+            unread = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+            unread[split.flat_patches[::3]] = unread[split.lobed_patches[::2]] = True
+            given = SplitField(split, *INCIDENT)
+            given.values.fill_(.5)
+            C.apply(out, given, unread=unread, over=True)                       # in place of what is there, with patches that nobody reads
+            want.values.view(car.NP, -1, 3)[unread] = 0
+            self.close(given, want, 2e-5)
+            out.dark = None                                                     # the same state, not known to be dark: the lobed patches send their zeros
+            torch.testing.assert_close(C.apply(out).values, got.values, rtol=0, atol=1e-6 * float(got.values.abs().max()))
 
     def test_a_lobe_by_its_columns_is_within_the_tolerance(self):
         x = self.state(INCIDENT)

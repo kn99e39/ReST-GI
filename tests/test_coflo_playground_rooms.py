@@ -48,7 +48,8 @@ class TestMaterialOfASurface(unittest.TestCase):
 @unittest.skipUnless(CUDA, "needs a GPU")
 class TestUpdatedState(unittest.TestCase):
     EDITS = dict(near=dict(boxB=(-.1, .0, .3, 20.), sphere=(.1, .05, 0.), light0=(-.1, 0., .1)),
-                 cushion=dict(cushion=(.1, 0., 0., 25.), cube=(-.1, .1, 0., 30.)))
+                 cushion=dict(cushion=(.1, 0., 0., 25.), cube=(-.1, .1, 0., 30.)),
+                 area=dict(object=(.08, .05, -.05), light0=(-.05, 0., .05)))
 
     def run_room(self, name, tolerance, factors="new"):
         """The state after an edit against the one built from nothing. factors: what the updated build does with the generator's factors."""
@@ -83,6 +84,10 @@ class TestUpdatedState(unittest.TestCase):
 
     def test_a_room_with_meshes(self):
         self.run_room("cushion", 1e-4)
+
+    def test_a_room_whose_lobed_patches_are_all_chain_surfaces(self):
+        """The area-light room: the first response of a build leaves the chain surfaces out, and no lobed patch is left that sends to the first coupling."""
+        self.run_room("area", 1e-4)
 
     def test_kept_factors_of_the_generator(self):
         self.run_room("near", 5e-3, "kept")

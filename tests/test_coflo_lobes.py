@@ -8,7 +8,8 @@ import torch
 
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
-from coflo.transport.lobes import Columns, Mirror, Nodes, Senders, Weigh, lit_nodes, lobe, node_shares, sector_waves
+from coflo.transport import lobes
+from coflo.transport.lobes import Columns, LitShare, Mirror, Nodes, Senders, Weigh, lit_nodes, lit_step, lobe, node_shares, sector_waves
 from coflo.transport.operator import AngularCompiler, RotationOperator
 from coflo.transport.readout import join_directions
 
@@ -171,6 +172,48 @@ class LobesTest(unittest.TestCase):
             want[places] += some.encode(x[rows])
             some.add_lit(x, lit, rows, z, places)
             self.assertLess(off(z, want), 1e-6)                                 # 0: the sum goes over the nodes in the order of the dense product's
+
+    def test_a_launch_of_the_lit_node_product_is_bounded_by_what_its_lanes_multiply(self):
+        """A lane fills the numbers up to whole tiles of 32, so that is what the bound of a launch has to count; and the launches of one call give what one launch gives."""
+        nodes = NB * AI * AI
+        for numbers in (1, 13, 32, 33, 40, 64, 65, 95, 300):
+            for values in (75, 147):
+                step, patch = lit_step(numbers, values, nodes), -(-numbers // 32) * 32 * values * nodes      # (what the lanes of one patch multiply where every node is lit)
+                self.assertGreater(step, 1)
+                self.assertLessEqual(step * patch, lobes.LIT_PRODUCTS)
+                self.assertGreater((step + 1) * patch, lobes.LIT_PRODUCTS)
+        self.assertEqual(lit_step(3200, 147, 1 << 20), 1)                       # (a patch is not split)
+        op, flux = self.columns, Columns.uniform(NZ, NPHI, AO, AI)
+        x = self.draw(7, nodes, 49, 3) * (self.draw(7, nodes, 1, 1) < .1)
+        lit, bound = lit_nodes(op.run, x), lobes.LIT_PRODUCTS
+        try:
+            for some, rows, places in ((op, slice(0, 7), slice(1, 8)), (op, torch.tensor([4, 1, 5, 0, 6], device="cuda"), torch.tensor([0, 6, 2, 7, 3], device="cuda")), (flux, slice(0, 7), slice(1, 8))):
+                got = []
+                for patches in (7, 2, 1):                                       # patches a launch
+                    lobes.LIT_PRODUCTS = patches * -(-some.numbers // 32) * 32 * 147 * nodes
+                    self.assertEqual(lit_step(some.numbers, 147, nodes), patches)
+                    z = torch.zeros((8, some.numbers, 49, 3), device="cuda")
+                    some.add_lit(x, lit, rows, z, places)
+                    got.append(z)
+                want = torch.zeros_like(got[0])
+                want[places] += some.encode(x[rows])
+                self.assertLess(off(got[0], want), 1e-6)                        # (measured 0)
+                self.assertTrue(torch.equal(got[0], got[1]) and torch.equal(got[0], got[2]))
+        finally:
+            lobes.LIT_PRODUCTS = bound
+
+    def test_the_share_of_lit_nodes_is_that_of_the_look_before_and_only_the_first_look_waits(self):
+        nodes, share = NB * AI * AI, LitShare()
+        self.assertIsNone(share.last)
+        seen = []
+        for lit in (.5, .02, 1., 0., .1):
+            x = self.draw(3, nodes, 49, 3) * (self.draw(3, nodes, 1, 1) < lit)
+            place, order = lit_nodes(self.columns.run, x, lambda place: seen.append((share(place), int((x != 0).flatten(2).any(2).sum()) / (3 * nodes))) or seen[-1][0] <= .25)
+            self.assertEqual(order is None, seen[-1][0] > .25)
+        went_by, was = zip(*seen)
+        self.assertEqual(went_by[0], was[0])                                    # the first look waits for its own count ..
+        self.assertEqual(went_by[1:], was[:-1])                                 # .. every later one goes by the look before
+        self.assertEqual(share.waited, 1)
 
     def test_the_uniform_column_is_the_diffuse_response(self):
         op = Columns.uniform(NZ, NPHI, AO, AI)

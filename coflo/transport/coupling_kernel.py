@@ -131,8 +131,8 @@ class _Leaving:
                 self.size += len(on) * size
                 self.parts.append((part, k, run(on), upload(part.at[on], torch.long), part.at[on], on))
                 self.direct.append(direct)
-        self.data, self.senders, self.of = dict(holds=None, part=None, stride=None, begins=None, line=None), None, None
-        if held:
+        self.data, self.senders, self.of = dict(holds=None, part=None, stride=None, begins=None, line=None), None, (np.zeros(0, np.int64), np.zeros(0, np.int64))
+        if held:                                                                # (none where the state is dark on every lobed patch: no row, no part, no operator)
             held = np.concatenate(held, 1)
             held = held[:, np.argsort(held[0], kind="stable")]
             self.data = dict(holds=index(np.concatenate(([0], np.cumsum(np.bincount(held[0], minlength=len(lobed)))))), part=index(held[1]), begins=upload(held[2], torch.int64), line=index(held[3]),

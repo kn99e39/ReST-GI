@@ -108,9 +108,14 @@ def _from_modes(op, coefficients, table, out=None):
     return state if out is None else out.copy_(state)
 
 
-def lit_nodes(run, light):
+LIT_SHARE = .25                             # the share of lit direction nodes up to which a product over these alone takes less time than the dense one (see LitShare)
+LIT_PRODUCTS = 1 << 35                      # what one launch of the product over the lit nodes multiplies at most (see lit_step)
+
+
+def lit_nodes(run, light, wanted=None):
     """Which direction nodes of light that has landed by direction hold anything: light [rows, direction nodes, ..] (float32, one piece of memory) -> (place, order), both
-    [rows, nodes] int32 on the device: place counts the lit nodes of a row up to each node, order lists them. Nothing is read from the device. For Columns.add_lit.
+    [rows, nodes] int32 on the device: place counts the lit nodes of a row up to each node, order lists them. wanted: a function of place that says whether the
+    list is of use (LitShare); order is None where it says no. Nothing is read from the device here. For Columns.add_lit.
 
     Light lands in a buffer of all direction nodes of every receiving patch, and a patch sees the sources, or a caustic, in few of them (Dining Room: 3 to 4 % of the
     nodes hold anything, of one patch at most 1,955 of 3,136; WL150B). One pass over the buffer finds them; the products that follow go over these alone."""
@@ -119,9 +124,48 @@ def lit_nodes(run, light):
     flags = torch.zeros(rows * nodes, dtype=torch.int32, device=light.device)
     run.lit(rows * nodes * (-(-values // 16)), light, values, flags)
     place = torch.cumsum(flags.view(rows, nodes), 1, dtype=torch.int32).contiguous()
+    if wanted is not None and not wanted(place):
+        return place, None
     order = torch.empty(rows * nodes, dtype=torch.int32, device=light.device)
     run.line_up(rows * nodes, flags, place, nodes, order)
     return place, order
+
+
+def lit_step(numbers, values, nodes):
+    """How many patches one launch of the product over the lit nodes (Columns.add_lit) takes at most. A lane of it fills up the numbers to whole tiles of 32 (lobes.cu,
+    TILE), so where every node is lit a launch multiplies patches x tiles x 32 x values x nodes: LIT_PRODUCTS of them take some 20 ms on an RTX 5080 (1.7 G products a
+    ms with one tile, 2.6 with ten; WL150B). A kernel that holds the device for longer makes the display wait."""
+    return max(1, LIT_PRODUCTS // (-(-numbers // 32) * 32 * values * nodes))
+
+
+class LitShare:
+    """The share of the direction nodes of a landing buffer that held light, for the choice between the two ways to bring it to the numbers of Columns.
+
+    The product over the lit nodes alone (Columns.add_lit) takes a quarter of the dense product's time where 8 % of the nodes are lit, and three to four times as long
+    where all are (512 patches: 4.4 against 1.1 ms with up to 32 numbers, 29 against 9.5 ms with 300; even near a quarter to a third, hence LIT_SHARE). The count
+    that decides is on the device, and one who reads it waits for all the work that was sent before. So a buffer is taken by what the last look at light of the
+    same kind found (the one before of the same Landing: the light of a source or of the chains on the same patches, a frame earlier), which the device has told
+    since; only the first look waits. Both ways give the same numbers but for rounding, so a choice that is a frame late costs time and nothing else."""
+
+    def __init__(self):
+        self.last, self.waited = None, 0            # the share that the look before found; how often a look waited for the device
+        self._told, self._there, self._nodes = None, None, 1
+
+    def __call__(self, place):
+        """place: of lit_nodes, for the light at hand. Returns the share to go by."""
+        count, nodes = place[:, -1].sum(dtype=torch.int64).view(1), max(place.numel(), 1)
+        if self._there is not None:
+            self._there.synchronize()                                           # (until the device has come to that count, not to what was sent after it)
+            self.last = int(self._told[0]) / self._nodes
+        if self.last is None:
+            self.last, self.waited = int(count) / nodes, self.waited + 1
+            return self.last
+        if self._told is None:
+            self._told = torch.empty(1, dtype=torch.int64).pin_memory()
+        self._told.copy_(count, non_blocking=True)
+        self._there, self._nodes = torch.cuda.Event(), nodes
+        self._there.record()
+        return self.last
 
 
 def _arrange(run, weigh, numbers, out, start=0):
@@ -303,12 +347,16 @@ class Columns:
     def add_lit(self, light, lit, rows, z, places):
         """z[places] += encode(light[rows]), from the lit direction nodes alone: light [.., direction nodes, rows of a patch, 3] with lit = lit_nodes(run, light); rows,
         places: a slice or indices, as many of the one as of the other; z [.., numbers, rows of a patch, 3], one piece of memory. The sum goes over the nodes in their
-        order, as the dense product's does. The cost goes with the lit nodes: 256 patches with 300 numbers take 4.6 ms as dense products (``add``); here 0.6 ms for
-        finding the lit nodes and 0.5 ms where half of the patches are lit at 8 % of their nodes, 8.9 ms where at all of them. A launch lasts at least as long as
-        its longest list: a patch with 2,000 lit nodes holds it for 0.3 ms.
+        order, as the dense product's does. The cost goes with the lit nodes: 512 patches with 300 numbers take 9.5 ms as dense products (``add``); here 1.5 ms for
+        finding the lit nodes and 2.1 ms where 8 % of the nodes are lit, 29 ms where all are: the caller chooses (LitShare). A launch lasts at least as long as
+        its longest list: a patch with 2,000 lit nodes holds it for 0.3 ms; and no longer than lit_step allows.
 
-        Dining Room, the light of the sources and of the caustic chains on its lobed patches: the source and response stages of a frame 52 -> 35 ms, 15 -> 11 with the
-        small patches flat; WL150B."""
+        A number is summed up node after node in single precision. Where the light is the same at very many nodes, as a one-number operator (``uniform``) sums it
+        up, the rounding of every step goes the same way: 2.2e-5 of the sum over all 3,136 nodes of light that is equal at each (the dense product: 1.1e-5), 8e-7
+        where the light varies. Light at more than LIT_SHARE of the nodes goes the dense way.
+
+        Dining Room, the light of the sources and of the caustic chains on its lobed patches: the source and response stages of a frame 53.7 -> 33.4 ms, 14.6 -> 10.7
+        with the small patches flat; WL150B."""
         if self._lit is None:
             wide = torch.zeros((len(self.E), -(-self.numbers // 32) * 32), dtype=torch.float32, device=self.E.device)      # (lobes.cu: TILE numbers a lane)
             wide[:, :self.numbers] = self.E
@@ -317,7 +365,7 @@ class Columns:
         (of, first_of), (to, first_to), values = index(rows), index(places), light[0, 0].numel()
         jobs = len(range(*rows.indices(len(light)))) if isinstance(rows, slice) else len(rows)
         data = self._lit.set(light=light, place=lit[0], order=lit[1], values=values, target=z, add=1)
-        width, step = -(-values // 32) * 32, max(1, (1 << 36) // (self.numbers * values * len(self.E)))       # (a launch stays below some 35 ms where every node is lit: 2 G products a ms)
+        width, step = -(-values // 32) * 32, lit_step(self.numbers, values, len(self.E))
         for first in range(0, jobs, step):
             some = min(step, jobs - first)
             data.set(of=None if of is None else of[first:first + some], to=None if to is None else to[first:first + some], first_of=first_of + first, first_to=first_to + first)

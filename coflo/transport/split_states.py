@@ -53,7 +53,7 @@ from ..physical.cuda_kernel import on_host, upload
 from .field import FunctionalField, PatchLattices, _node_volume
 from .lattice import HatLattice
 from .link_coupling import hat_stencil, node_mass_ratio
-from .lobes import Columns, Mirror, Senders, Weigh, lit_nodes, lobe, node_shares
+from .lobes import LIT_SHARE, Columns, LitShare, Mirror, Senders, Weigh, lit_nodes, lobe, node_shares
 from .material_readout import MaterialReadout, plain_weights, read_rows
 from .operator import RotationOperator
 from .readout import FlatJoins, _present, assemble_values, join_at_poles, join_directions
@@ -153,10 +153,12 @@ class Part:
 
 class Landing:
     """Where light that arrives by direction on the lobed patches is gathered before it is brought to the numbers: ``row`` [lobed patches] (int32, -1:
-    left out) in a buffer of ``count`` rows; ``jobs``: (part, its rows, rows of the buffer)."""
+    left out) in a buffer of ``count`` rows; ``jobs``: (part, its rows, rows of the buffer). ``lit``: how much of the buffer held light when SplitField.take
+    last looked (coflo.transport.lobes.LitShare)."""
 
     def __init__(self, split, skip, some=None):
         """skip: patches (indices) that are left out. some: the only ones that take light."""
+        self.lit = LitShare()
         takes = np.ones(len(split.lobed_patches), dtype=bool)
         if skip is not None and len(takes):
             takes[np.isin(on_host(split.lobed_patches), on_host(skip))] = False
@@ -346,16 +348,20 @@ class SplitField:
 
     def take(self, landing):
         """Brings the light of landing() to the numbers. The products with the incident directions of Columns go over the direction nodes that hold anything
-        (coflo.transport.lobes.lit_nodes): a few percent of them where the light comes from sources or from caustic chains."""
+        (coflo.transport.lobes.lit_nodes), a few percent of them where the light comes from sources or from caustic chains; and over all of them, as dense
+        products, where more than LIT_SHARE of the nodes were lit when the Landing's light was last looked at (LitShare: the first take of a Landing waits for
+        the device to count them, a later one goes by the take before)."""
         light, plan = landing
-        lit, sparse = None, light.dtype == torch.float32 and light.is_contiguous() and self.values.dtype == torch.float32
+        lit, single = None, light.dtype == torch.float32 and light.is_contiguous() and self.values.dtype == torch.float32
         for k, places, rows in plan.jobs:
             op, z = self.split.parts[k].op, self.held[k]
-            if sparse and hasattr(op, "add_lit") and len(op.E) == light.shape[1]:
+            if single and hasattr(op, "add_lit") and len(op.E) == light.shape[1]:
                 if lit is None:
-                    lit = lit_nodes(op.run, light)
-                op.add_lit(light, lit, rows, z, places)
-            elif isinstance(places, slice):
+                    lit = lit_nodes(op.run, light, lambda place: plan.lit(place) <= LIT_SHARE)
+                if lit[1] is not None:
+                    op.add_lit(light, lit, rows, z, places)
+                    continue
+            if isinstance(places, slice):
                 op.add(light[rows], z[places])
             else:
                 z.index_add_(0, places, op.encode(light[rows]))
