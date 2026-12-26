@@ -281,7 +281,7 @@ class KernelLinkRelation(LinkRelation):
             run.find(self.rows, self._patches, L, moves.given, movers, self.boxes, None if self.exposure is None else self.exposure.stamp, seen)
             maybe = int(tally[TALLY.index("maybe")])                                # (waits for the device: a lane of confirm for every leaf that is open)
             for first in range(0, maybe, SHARE):
-                run.sift(min(maybe - first, SHARE), *given, self.shapes.given, L, moves.given, movers, first)
+                run.sift(min(maybe - first, SHARE), *given, self.shapes.given, self._meshes, L, moves.given, movers, first)
                 if self._confirm is not None and self.seen is not None:
                     self._confirm(min(maybe - first, SHARE), *given, self.shapes.given, L, moves.given, movers, first)
             run.lose(self.count, L)

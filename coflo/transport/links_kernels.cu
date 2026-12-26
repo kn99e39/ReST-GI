@@ -703,8 +703,9 @@ KERNEL find(unsigned n, Patches P, Links l, Moves e, Movers m, const real *boxes
 // the leaf was split for its visibility, or if a shape of closed form of another body meets other segments than before the edit. A mesh of another body: the
 // leaf is evaluated again if one of its segments meets the mesh's box before or after the edit; but a leaf between surfaces that stand, of which it is known
 // what its segments met when they were last traced (Links.seen), stays open, and ``confirm`` asks the meshes themselves (with Rules.within a leaf within a
-// body that moved as well). Without a ray: sift decides what needs none, so that the kernel with the rays holds nothing but them
-KERNEL sift(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, Movers M, int first) {
+// body that moved as well). Without a ray: sift decides what needs none, so that the kernel with the rays holds nothing but them. The meshes are asked first,
+// those with the largest boxes first: in a room whose walls are a mesh their box holds every leaf within a body that moved, and the first look decides it
+KERNEL sift(unsigned n, Patches P, Rules R, Shapes B, Meshes G, Links l, Moves e, Movers M, int first) {
     LANE(n);
     if (int(first + lane) >= l.tally[MAYBE]) return;
     const int leaf = l.maybe[first + lane];
@@ -715,34 +716,38 @@ KERNEL sift(unsigned n, Patches P, Rules R, Shapes B, Links l, Moves e, Movers M
     const Pair pq = pair(P, rp, place(a), sp, place(b));
     const Bound x = bound(P, pq.r, pq.er, pq.at_r), y = bound(P, pq.s, pq.es, pq.at_s);
     const real wide = most(reach(pq.er, x), reach(pq.es, y));              // all segments lie within this of the one between the centres
+    const bool later = kept && (!body || R.within);                         // ``confirm`` asks the meshes
     int state = KEEP;
-    bool maybe = false;
+    bool maybe = false, made = false;
+    if (!(b & SPLIT)) {
+        Segments traced;
+        for (int j = 0; j < G.count && !state && !(later && maybe); ++j) {
+            const int k = G.large[j];
+            if (e.by[k] == body) continue;
+            for (int now = 1; now >= 0 && !state; --now) {
+                const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
+                if (apart(m, MESH, x, y) || !passing(m, pq.er.x, pq.es.x, wide)) continue;
+                maybe = true;
+                if (later) break;
+                if (!made) segments(P, R, pq, traced), made = true;
+                if (crossing(R, m, traced)) state = ANEW;
+            }
+        }
+        count(l, BY_BOX, state == ANEW);
+    }
     for (int k = 0; k < B.count && !state; ++k) {
-        if (e.by[k] == body) continue;
         const int kind = B.kind[k];
+        if (e.by[k] == body || (kind == MESH && !(b & SPLIT))) continue;
         unsigned met[2] = {0, 0};
         for (int now = 0; now < 2 && !state; ++now) {
             const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
             if (apart(m, kind, x, y)) continue;
             if (b & SPLIT) state = ANEW;
-            else if (kind == MESH) maybe |= passing(m, pq.er.x, pq.es.x, wide);
             else met[now] = stopped(P, R, kind, m, pq);
         }
         if (met[0] != met[1]) state = ANEW;
     }
-    if (!state && maybe) {
-        if (kept && (!body || R.within)) return;
-        Segments traced;
-        segments(P, R, pq, traced);
-        for (int k = 0; k < B.count && !state; ++k) {
-            if (e.by[k] == body || B.kind[k] != MESH) continue;
-            for (int now = 0; now < 2 && !state; ++now) {
-                const real *m = now ? B.into + 12 * k : e.before + 12 * (body * B.count + k);
-                if (!apart(m, MESH, x, y) && passing(m, pq.er.x, pq.es.x, wide) && crossing(R, m, traced)) state = ANEW;
-            }
-        }
-        count(l, BY_BOX, state == ANEW);
-    }
+    if (!state && maybe && later) return;
     count(l, OTHER, state == ANEW);
     l.state[leaf] = state;
     if (state) l.todo[atomicAdd(l.tally + AGAIN, 1)] = leaf;
