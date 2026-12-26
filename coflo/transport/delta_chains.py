@@ -169,9 +169,8 @@ class DeltaChains:
                 for j, step in enumerate(_lattice(dims))]
 
     def _pieces(self):
-        """The triangles that the chain patches consist of, for start points that are even in area without a chart's map: None, or (rows of the pieces and where each
-        begins and ends in the area of its patch, as row + share; corners [n, 3, 3] and normal [n, 3] in the rest frames; the surface of every chain patch; first and
-        last piece of every chain patch). None where a chain patch is not on a mesh whose chart keeps its pieces patch by patch."""
+        """The triangles that the chain patches consist of, for start points that are even in area without a chart's map: None, or the kernel's Pieces
+        (delta_chains.cu). None where a chain patch is not on a mesh whose chart keeps its pieces patch by patch."""
         if not hasattr(self, "_piece_tables"):
             car, dev, parts = self.carrier, self.carrier.device, []
             surface, local = car.patch_surface[self.patches], self.patches - torch.tensor(car.face_base, device=dev)[car.patch_face[self.patches]]
@@ -196,30 +195,28 @@ class DeltaChains:
                 area = torch.where(whole[row] > 0, area, torch.ones_like(area))                           # a patch without area: its pieces alike
                 whole = torch.zeros(len(self.patches), dtype=DT, device=dev).index_add_(0, row, area)
                 run = torch.cumsum(area, 0)
-                before = run - area - (run - area)[first][row]
-                begin, end = row + before / whole[row], row + (before + area) / whole[row]
+                end = (run - (run - area)[first][row]) / whole[row]
                 last = first + count - 1
-                end[last[count > 0]] = (torch.arange(len(count), device=dev)[count > 0] + 1).to(DT)       # the last piece of a patch ends where the patch does
+                end[last[count > 0]] = 1.                                                               # the last piece of a patch ends where the patch does
                 if bool((count > 0).all()):
-                    self._piece_tables = (begin, end, corners, normal, surface, first, last)
+                    ints = lambda x: x.to(torch.int32).contiguous()
+                    self._piece_surfaces = torch.unique(surface).tolist()
+                    self._piece_tables = self.program.struct("Pieces", first=ints(first), last=ints(last), surface=ints(surface), end=end.float().contiguous(), corners=corners.float().contiguous(),
+                                                             normal=normal.float().contiguous(), pose=None)
         return self._piece_tables
 
     def _on_pieces(self, row, u, v):
-        """World point and normal of start points that are even in area on the chain patches ``row`` (torch): u picks the triangle of the patch by its share of the area,
-        and what is left of u, with v, the place in it."""
-        begin, end, corners, normal, surface, first, last = self._pieces()
-        car = self.carrier
-        if getattr(self, "_piece_poses", (None,))[0] != car.pose_revision:
-            poses = torch.zeros((len(car.specs), 4, 4), dtype=DT, device=car.device)
-            for i in torch.unique(surface).tolist():
-                poses[i] = car._rest(i)[1]
-            self._piece_poses = car.pose_revision, poses
-        target = row.to(DT) + u.to(DT).clamp(0, 1 - 1e-12)
-        k = torch.minimum(torch.maximum(torch.searchsorted(end, target, right=True), first[row]), last[row])
-        share = ((target - begin[k]) / (end[k] - begin[k]).clamp_min(1e-300)).clamp(0, 1).sqrt()
-        x = corners[k, 0] * (1 - share)[:, None] + corners[k, 1] * (v.to(DT) * share)[:, None] + corners[k, 2] * ((1 - v.to(DT)) * share)[:, None]
-        pose = self._piece_poses[1][surface[row]]
-        return torch.einsum("nij,nj->ni", pose[:, :3, :3], x) + pose[:, :3, 3], torch.einsum("nij,nj->ni", pose[:, :3, :3], normal[k])
+        """World point and normal ([n, 3] each) of start points that are even in area on the chain patches ``row`` (int32), from the numbers u, v."""
+        pieces, car = self._pieces(), self.carrier
+        if getattr(self, "_piece_poses", None) != car.pose_revision:
+            poses = torch.zeros((len(car.specs), 4, 4), dtype=DT)
+            for i in self._piece_surfaces:
+                poses[i] = car._rest(i)[1].cpu()
+            pieces.set(pose=poses[:, :3].float().contiguous().to(car.device, non_blocking=True))
+            self._piece_poses = car.pose_revision
+        point, normal = (torch.empty((len(row), 3), dtype=torch.float32, device=car.device) for _ in range(2))
+        self.program.starts(len(row), pieces, row.contiguous(), u.contiguous(), v.contiguous(), point, normal)
+        return point, normal
 
     def _points(self, row, u, v):
         """Inside a kernel: world point and normal at (chain patch ``row``, u, v), and the area density of the chart there
@@ -229,8 +226,8 @@ class DeltaChains:
             return (*self.points(row, u, v), 1.)
         dr.eval(row, u, v)                                      # charts of mesh surfaces: in torch
         if self._pieces() is not None:
-            p, n = self._on_pieces(mi.Int32(row).torch().long(), u.torch(), v.torch())
-            return to_dr3(p.float(), mi.Point3f), to_dr3(n.float()), 1.
+            p, n = self._on_pieces(mi.Int32(row).torch(), u.torch(), v.torch())
+            return to_dr3(p, mi.Point3f), to_dr3(n), 1.
         patch = self.patches[mi.Int32(row).torch().long()]
         q = torch.full((len(patch), 4), .5, dtype=DT, device=patch.device)
         q[:, 0], q[:, 1] = u.torch(), v.torch()

@@ -21,7 +21,7 @@ from coflo.transport.lobes import Columns, Mirror, node_shares
 from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, SpatialWeights, apply_response, rotation_operators
 from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
-from coflo.transport.split_states import INCIDENT, OUTGOING, SplitField, SplitResponse, StateSplit, run
+from coflo.transport.split_states import INCIDENT, OUTGOING, SplitField, SplitResponse, StateSplit, mean_albedo, run, smallest_patches
 from tests.test_coflo_exposure import room as resting_room
 from tests.test_coflo_links import CFG, CUBE, FLIP, mesh_carrier, pose
 
@@ -210,6 +210,52 @@ class SplitStatesTest(unittest.TestCase):
         before = given.values.clone()
         r.respond(s, given)
         torch.testing.assert_close(given.values, before + out.values, rtol=0, atol=2e-5 * float(given.values.abs().max()))
+
+    def test_small_patches_can_hold_the_flux_alone_and_answer_with_the_mean_albedo(self):
+        """The economy that is off by default: on the patches named ``small`` a glossy group answers like a diffuse one of its mean albedo; elsewhere nothing changes."""
+        car = self.car
+        self.assertEqual(self.exact.plain, {})
+        floor = car.patch_surface == car.index["floor"]
+        small = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+        small[torch.nonzero(floor)[::2, 0]] = True                              # every second patch of the glossy floor
+        r = SplitResponse(car, self.ops, self.spatial, reduce=1e-9, small=small)
+        rho = mean_albedo(self.ops[1])
+        self.assertGreater(float(rho.min()), .5)                                # .8 less what the lobe loses below the surface
+        self.assertLess(float(rho.max()), .8)
+        torch.testing.assert_close(r.plain[1][0].cpu(), rho.cpu())
+        self.assertTrue(torch.equal(r.plain[1][1], small))
+        lobed = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+        lobed[r.split.lobed_patches] = True
+        self.assertTrue(bool(r.split.flat[small].all()))
+        self.assertTrue(bool(lobed[floor & ~small].all()))
+        # a response whose group 1 is diffuse with that albedo everywhere says what the small patches send; the response without the economy, what the others send
+        even = SplitResponse(car, rotation_operators({0: diffuse(car, RHO[0]), 1: diffuse(car, tuple(rho.tolist())), 2: diffuse(car, RHO[2])}, car), self.spatial, reduce=1e-9)
+        x = self.state(INCIDENT)
+        rows = lambda field: field.dense().values.view(car.NP, -1, 3)
+        got, plain, whole = (rows(k.respond(self.split_state(k, x))) for k in (r, even, self.exact))
+        top = float(whole.abs().max())
+        torch.testing.assert_close(got[small], plain[small], rtol=0, atol=2e-5 * top)
+        torch.testing.assert_close(got[~small], whole[~small], rtol=0, atol=2e-5 * top)
+        self.assertGreater(float((got[small] - whole[small]).abs().max()), .01 * top)          # (it is another response there)
+        # and the read state
+        patch, bins, q = reading_points(car, 20000)
+        read = lambda k: k.readout().respond(self.split_state(k, x)).assemble().radiance(patch, bins, q)
+        got, plain, whole = read(r), read(even), read(self.exact)
+        on = small[patch]
+        inner = on & (q[:, :2] > .26).all(1) & (q[:, :2] < .74).all(1)          # (between the inner nodes: those on a patch's edge are joined with a neighbour's, of another kind here)
+        torch.testing.assert_close(got[inner], plain[inner], rtol=1e-3, atol=2e-5 * float(whole.max()))
+        off = ~floor[patch]
+        torch.testing.assert_close(got[off], whole[off], rtol=1e-3, atol=2e-5 * float(whole.max()))
+
+    def test_the_smallest_patches_hold_no_more_than_their_share_of_the_area(self):
+        car = self.car
+        area = car.patch_area.double()
+        for share in (0., .05, .3, 1.):
+            small = smallest_patches(car, share)
+            self.assertLessEqual(float(area[small].sum()), share * float(area.sum()) * (1 + 1e-12))
+            if not bool(small.all()):                                           # the next one would be too much, and none of the others is smaller than one of these
+                self.assertGreater(float(area[small].sum() + area[~small].min()), share * float(area.sum()))
+                self.assertTrue(not bool(small.any()) or float(area[small].max()) <= float(area[~small].min()))
 
     def test_hidden_patches_are_left_out(self):
         car = self.car

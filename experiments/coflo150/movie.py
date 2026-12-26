@@ -23,11 +23,12 @@ def main():
     ap.add_argument("--spp", type=int, default=64)
     ap.add_argument("--reference", type=int, default=1024)
     ap.add_argument("--tolerance", type=float, default=.1, help="of the kept factors of the Global generator; 0: all are made anew")
+    ap.add_argument("--small", type=float, default=None, help="the share of the area whose smallest patches keep the flux alone (FirstHitRenderer, small)")
     a = ap.parse_args()
     model, meta = load(a.generator)
     P, got, t0 = meta["settings"], dict(ours=[], camera=[], traced=[], traced_one=[], v=[]), time.time()
     room = dining.Room(*a.size, P["patch_size"], P["budget"], log=lambda s: None).compile()
-    renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9)
+    renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9, small=a.small)
     shape = lambda x: x.float().cpu().numpy().reshape(a.size[1], a.size[0], 3).astype(np.float16)
     for k in range(a.first, min(a.first + a.count, a.frames)):
         v = path_of(k, a.frames)

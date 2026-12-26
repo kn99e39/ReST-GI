@@ -242,6 +242,33 @@ KERNEL thin(unsigned n, Arrivals a, int step, Records r) {
     f[0] = step * a.red[k]; f[1] = step * a.green[k]; f[2] = step * a.blue[k];
 }
 
+// Start points that are even in area on the chain patches, from the triangles that the patches consist of (DeltaChains._pieces): u picks the triangle of the
+// patch by its share of the area, and what is left of u, with v, the place in it. Point and normal in the world.
+struct Pieces {
+    const int *first, *last, *surface;      // of a chain patch: its first and its last triangle, its surface
+    const float *end;                       // of a triangle: where its share of the patch's area ends, from 0 to 1 along the triangles of the patch
+    const float *corners, *normal;          // [triangles, 3, 3], [triangles, 3], in the rest frames
+    const float *pose;                      // [surfaces, 3, 4]: from the rest frames to the world
+};
+KERNEL starts(unsigned n, Pieces t, const int *row, const float *u, const float *v, float *point, float *normal) {
+    LANE(n);
+    const int r = row[lane];
+    int lo = t.first[r], hi = t.last[r];
+    const float at = between(u[lane], 0.f, 1.f);
+    for (int step = 0; lo < hi && step < 32; ++step) {                  // the first triangle whose share ends beyond u
+        const int mid = (lo + hi) >> 1;
+        if (t.end[mid] > at) hi = mid; else lo = mid + 1;
+    }
+    const float begin = lo > t.first[r] ? t.end[lo - 1] : 0.f, share = sqrt(between((at - begin) / most(t.end[lo] - begin, 1e-30f), 0.f, 1.f)), w = between(v[lane], 0.f, 1.f);
+    const float *c = t.corners + size_t(lo) * 9, *m = t.pose + size_t(t.surface[r]) * 12, *g = t.normal + size_t(lo) * 3, k[3] = {1 - share, w * share, (1 - w) * share};
+    float x[3];
+    for (int a = 0; a < 3; ++a) x[a] = k[0] * c[a] + k[1] * c[3 + a] + k[2] * c[6 + a];
+    for (int a = 0; a < 3; ++a) {
+        point[size_t(lane) * 3 + a] = m[4 * a] * x[0] + m[4 * a + 1] * x[1] + m[4 * a + 2] * x[2] + m[4 * a + 3];
+        normal[size_t(lane) * 3 + a] = m[4 * a] * g[0] + m[4 * a + 1] * g[1] + m[4 * a + 2] * g[2];
+    }
+}
+
 // The records onto the patches of a split incident state that are not flat. row: of a flat patch a number from 0 on, -1 - k for the k-th of the others: first
 // ``wholes`` full ones, values [.., NB, S^2, A^2, 3], then lobed ones, whose light goes to apart [.., NB, A^2, S^2, 3], row lands[k - wholes] (-1: left out).
 // events: of the longest chain that counts; only [NP]: the patches that count (null: all). values null: the full ones are left out (a second call for other lobed ones).

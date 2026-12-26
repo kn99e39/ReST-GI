@@ -47,6 +47,10 @@ surfaces and meshes). A scene with a medium boundary (adapter.medium) is refused
 from the state q, which this entry point does not keep.
 """
 
+import math
+
+import torch
+
 from ..physical.response_sampling import scene_lobes
 from ..physical.stages import Stages
 from ..transport.compose import GLOBAL_CHAIN, coflo_total
@@ -57,7 +61,7 @@ from ..transport.link_coupling import scene_coupling
 from ..transport.material_readout import MaterialReadout
 from ..transport.operator import rotation_operators
 from ..transport.readout import assembled
-from ..transport.split_states import SplitResponse
+from ..transport.split_states import SplitResponse, smallest_patches
 from .transport_camera import TransportCamera, pixel_count
 
 SAMPLES = 1 << 24               # camera samples of one kernel pass, at most
@@ -73,7 +77,7 @@ def relation_holds_emitters(adapter):
 class FirstHitRenderer:
     def __init__(self, adapter, carrier, operators, spatial, generator, local, *, links=None, lobes="measured", source=None,
                  coupling=None, rotation=True, medium=None, launches=None, packets=None, seed=0, material=True,
-                 exposure=True, chains=True, split=None, factors=.1, rays=16):
+                 exposure=True, chains=True, split=None, factors=.1, rays=16, small=None):
         """operators, spatial: the surface responses S = K x W. rotation: K is applied in its rotation form
         (coflo.transport.operator.rotation_operators; for responses that are invariant under a turn about the normal).
         generator, local: the Global generator and the pose-free inputs of its factors: the response features [NP, 16] of the patches and the frame of the
@@ -102,14 +106,20 @@ class FirstHitRenderer:
         events: True, a dict of DeltaChains settings (count, threshold, ..), or False (that light is then part of
         the state, at the resolution of its lattice).
         split: states that keep the direction only where a response uses it (default: where they can be used: with
-        rotation and material, and a generator that starts from s); False: dense states."""
+        rotation and material, and a generator that starts from s); False: dense states.
+        small: an economy that is off by default (split states): the smallest patches that together hold this share of the area of all patches keep the flux
+        alone, whatever their response (coflo.transport.split_states.SplitResponse, small), and the links of a surface whose patches all do are no finer
+        than those of a diffuse one. The camera and the chains go on as the responses themselves say."""
         self.adapter, self.carrier, self.spatial = adapter, carrier, spatial
         self.generator, self.local, self.medium = generator, local, medium
         able = rotation and material and getattr(generator, "start", "s") == "s"
         if split and not able:
             raise ValueError("split states need responses in rotation form, the read state and a generator that starts from s")
         self.operators = rotation_operators(operators, carrier) if rotation else operators
-        self.states = SplitResponse(carrier, self.operators, spatial, domains=medium if isinstance(medium, (list, tuple)) else (medium,)) if able and split is not False else None
+        self.states = None
+        if able and split is not False:
+            self.states = SplitResponse(carrier, self.operators, spatial, domains=medium if isinstance(medium, (list, tuple)) else (medium,),
+                                        small=None if small is None else smallest_patches(carrier, small))
         self.chains = None
         if chains is not False and getattr(adapter, "scene", None) is not None:
             settings = dict(events=GLOBAL_CHAIN) if generator is not None else {}
@@ -132,6 +142,10 @@ class FirstHitRenderer:
                 raise ValueError("the link relation does not hold every emitter of this scene")
             if isinstance(lobes, str):
                 lobes = scene_lobes(adapter, carrier)
+                if small is not None and self.states is not None:           # a surface whose states hold no direction anywhere passes none on
+                    keeps = torch.zeros(len(carrier.specs), dtype=torch.bool, device=carrier.device)
+                    keeps[carrier.patch_surface[torch.cat((self.states.split.full_patches, self.states.split.lobed_patches))]] = True
+                    lobes = torch.where(keeps, lobes, torch.full_like(lobes, math.inf))
             cover = None
             if exposure and self.read is not None and getattr(adapter, "scene", None) is not None:
                 from ..transport.exposure import scene_exposure

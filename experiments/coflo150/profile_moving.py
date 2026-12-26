@@ -47,7 +47,7 @@ def main():
         from coflo.transport.generator import GlobalGenerator
         torch.manual_seed(1)
         model = GlobalGenerator().to("cuda").eval()
-    renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9)
+    renderer = room.renderer(model, links=P["links"], rays=P["rays"], factors=a.tolerance or 1e-9, small=P["small"])
     path, told, follow = mi.load_dict(dict(type="path", max_depth=8, rr_depth=100)), {}, renderer.coupling.update
 
     def update(*more):                                                  # what the relation says of its update

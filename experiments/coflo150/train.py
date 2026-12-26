@@ -16,7 +16,7 @@ from coflo.training import global_training as GT
 from coflo.transport.generator import GlobalGenerator
 
 DEFAULTS = dict(patch_size=.8, budget=None, depth=8, seed=1500, steps=6000, steps_per_record=8, lr=1e-3, lr_final=1e-5, warmup=300, clip=10., floor=.05, bright=.95, turns=8,
-                octaves=10, by_place=True, check_every=500, held_out=8, links=dict(eps=2., max_level=4, vis_level=0, r0=0, eps_r=4., max_r=1), rays=16)
+                octaves=10, by_place=True, check_every=500, held_out=8, links=dict(eps=2., max_level=4, vis_level=0, r0=0, eps_r=4., max_r=1), rays=16, small=None)
 
 
 def errors(model, record, room):

@@ -398,25 +398,44 @@ class SplitField:
         return out
 
 
+def mean_albedo(operator):
+    """[3] (float64): the share of the flux of an even incident state that an operator sends on: the rho of diffuse_albedo, of any operator."""
+    nz, nphi = operator.nz, operator.nphi
+    m_in = node_shares(nz, nphi, round(math.sqrt(operator.shape[2] // (nz * nphi))), operator.device)
+    return (operator.spectrum.to(torch.complex128)[:, 0].real.sum(1) * m_in).sum(1) / m_in.sum()
+
+
+def smallest_patches(carrier, share):
+    """[NP] bool: the smallest patches of a carrier that together hold at most ``share`` of the area of all its patches."""
+    area = carrier.patch_area.to(DT)
+    order = torch.argsort(area, stable=True)
+    out = torch.zeros(carrier.NP, dtype=torch.bool, device=carrier.device)
+    out[order[torch.cumsum(area[order], 0) <= float(share) * area.sum()]] = True
+    return out
+
+
 class SplitResponse:
     """The surface responses of a carrier on split states (see the module text). It holds no pose."""
 
-    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=()):
+    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=(), small=None):
         """operators: {group: compiled K, or its RotationOperator}; the responses are taken as invariant under a turn
         about the normal. spatial: the SpatialWeights of the composition; groups < 0 are domain boundaries. tolerance, reduce: what may be
         left out of a diffuse response and of the others (see the module text). domains: the domain operators of the composition. The boundary of one with
-        ``forms`` (coflo.transport.medium_factor.CompiledMedium) holds the numbers of these; the other boundaries keep the direction."""
+        ``forms`` (coflo.transport.medium_factor.CompiledMedium) holds the numbers of these; the other boundaries keep the direction.
+        small: [NP] bool (smallest_patches), an economy that is off by default: on these patches a response that is not diffuse answers like a diffuse one of its
+        mean albedo, so that they hold the flux alone. The light they pass on keeps its amount and loses its direction; a rule by the patches' share of
+        the area, not by what they are made of. Not an exact marginal: whoever turns it on says how much of the area it covers."""
         car = self.carrier = carrier
         self.domains = [d for d in domains if getattr(d, "forms", ())]
         self.spatial, self.tolerance = spatial, float(tolerance)
         used = [g for g in spatial.groups if g >= 0]
-        self.albedo, self.operators = {}, {}                                    # the diffuse groups; the others (coflo.transport.lobes)
+        self.albedo, self.plain, rotation = {}, {}, {}                          # the diffuse groups; the small patches of the others, (mean albedo, patches)
         for g in used:
             K = operators[g]
             K = K if isinstance(K, RotationOperator) else RotationOperator(K, car.nz, car.nphi)
             rho = diffuse_albedo(K, self.tolerance)
             if rho is None:
-                self.operators[g] = lobe(K, float(reduce))
+                rotation[g] = K
             else:
                 self.albedo[g] = rho.to(car.device)
         # the patches that need the flux, and those that need a group's numbers: for their response, or for a row of the read state
@@ -424,9 +443,15 @@ class SplitResponse:
         needs = {g: primary == g for g in used}
         for g, patches in [*further, *((g, spatial.groups[g][0]) for g in used)]:
             needs[g][patches] = True
+        for g, K in rotation.items() if small is not None else ():
+            few = needs[g] & small
+            if bool(few.any()):
+                self.plain[g] = (mean_albedo(K).to(car.device), few)
+                needs[g] = needs[g] & ~few
+        self.operators = {g: lobe(K, float(reduce)) for g, K in rotation.items() if bool(needs[g].any())}       # the groups with a lobe (coflo.transport.lobes)
         none = torch.zeros(car.NP, dtype=torch.bool, device=car.device)
         lobed = torch.stack([none, *(needs[g] for g in self.operators)]).any(0)
-        flux = lobed & torch.stack([none, *(needs[g] for g in self.albedo)]).any(0)
+        flux = lobed & torch.stack([none, *(needs[g] for g in self.albedo), *(few for _, few in self.plain.values())]).any(0)
         listed = lambda mask: torch.nonzero(mask)[:, 0]
         parts = [(op, listed(needs[g])) for g, op in self.operators.items()]
         if bool(flux.any()):
@@ -442,6 +467,10 @@ class SplitResponse:
         for g, rho in self.albedo.items():
             patches, W = spatial.groups[g]                                      # (every patch of a diffuse group is among them)
             diffuse.index_add_(0, row[patches], W * rho.float()[None, :, None, None])
+        for g, (rho, few) in self.plain.items():
+            patches, W = spatial.groups[g]
+            on = few[patches]
+            diffuse.index_add_(0, row[patches[on]], W[on] * rho.float()[None, :, None, None])
         self.matrix, self._responds, self._weighs = diffuse[:len(split.flat_patches)], [], []
         for part, g in zip(split.parts[:surfaces], [*self.operators, None]):
             if g is None:
@@ -626,6 +655,8 @@ class SplitReadout(MaterialReadout):
         row_group = torch.cat((self.primary, torch.div(self._keys, car.NP, rounding_mode="floor")))
         diffuse = torch.tensor(sorted(response.albedo), dtype=torch.long, device=dev)
         flat = torch.isin(row_group, diffuse)
+        for g, (_, few) in response.plain.items():                              # the small patches of a group with a lobe: read like a diffuse one
+            flat |= (row_group == g) & few[self.row_patch]
         held = torch.ones_like(flat) if self.unread is None else ~self.unread[self.row_patch]
         rows = lambda mask: torch.nonzero(mask & held)[:, 0]
         # the rows with direction: those that a domain operator writes, then group after group; in a group the patches' own rows are first. Then those of the media
@@ -633,7 +664,7 @@ class SplitReadout(MaterialReadout):
         boundary, own = rows(row_group < 0), torch.zeros(car.NP, dtype=torch.bool, device=dev)
         own[split.full_patches] = True
         media = [boundary[torch.isin(self.row_patch[boundary], d.patches)] for d in response.domains]
-        self.flat_rows, by_group = rows(flat), [boundary[own[self.row_patch[boundary]]], *(rows(row_group == g) for g in response.operators), *media]
+        self.flat_rows, by_group = rows(flat), [boundary[own[self.row_patch[boundary]]], *(rows((row_group == g) & ~flat) for g in response.operators), *media]
         self.full_rows = torch.cat(by_group)
         self.slot = torch.full((len(row_group),), NOBODY, dtype=torch.long, device=dev)
         self.slot[self.flat_rows] = torch.arange(len(self.flat_rows), device=dev)
@@ -644,7 +675,7 @@ class SplitReadout(MaterialReadout):
         self.lattice = HatLattice(self.S, self.A)
         self.plain = plain_weights(INCIDENT[0], self.S, dev)
         self.scale = torch.zeros((len(self.flat_rows), 3), dtype=torch.float32, device=dev)      # albedo of the flat rows
-        for g, rho in response.albedo.items():
+        for g, rho in [*response.albedo.items(), *((g, rho) for g, (rho, _) in response.plain.items())]:
             self.scale[row_group[self.flat_rows] == g] = rho.float()
         # the blocks of the assembly: (first row, patches); which nodes are joined holds no pose
         further = lambda g: [patches if self.unread is None else patches[~self.unread[patches]] for h, patches in self.extra if h == g]
