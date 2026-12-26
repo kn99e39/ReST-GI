@@ -8,7 +8,7 @@ import torch
 
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
-from coflo.transport.lobes import Columns, Mirror, Nodes, Senders, Weigh, lobe, node_shares, sector_waves
+from coflo.transport.lobes import Columns, Mirror, Nodes, Senders, Weigh, lit_nodes, lobe, node_shares, sector_waves
 from coflo.transport.operator import AngularCompiler, RotationOperator
 from coflo.transport.readout import join_directions
 
@@ -151,6 +151,26 @@ class LobesTest(unittest.TestCase):
             want = z + op.encode(x)
             op.add(x, z)
             self.assertLess(off(z, want), 1e-6)
+
+    def test_light_that_fills_few_direction_nodes_is_added_from_those_alone(self):
+        op, flux = self.columns, Columns.uniform(NZ, NPHI, AO, AI)
+        x = torch.zeros((6, NB * AI * AI, 49, 3), device="cuda")
+        for row, share in ((0, .02), (1, .3), (3, 1.), (4, .001), (5, .05)):                        # (a patch that got nothing; one that is lit throughout)
+            on = torch.nonzero(self.draw(NB * AI * AI) < share)[:, 0]
+            x[row, on] = torch.where(self.draw(len(on), 49, 3) < .2, self.draw(len(on), 49, 3), 0.)   # (and few places of a lit node)
+        x[5, 77, 48, 2] = 3.                                                    # (one value in the last places of a node)
+        place, order = lit = lit_nodes(op.run, x)
+        want = (x != 0).flatten(2).any(2)
+        torch.testing.assert_close(place[:, -1].long(), want.sum(1))
+        for row in range(len(x)):
+            self.assertEqual(order.view(len(x), -1)[row, :int(want[row].sum())].tolist(), torch.nonzero(want[row])[:, 0].tolist())
+        for some, rows, places in ((op, slice(0, 6), slice(1, 7)), (op, torch.tensor([4, 1, 5], device="cuda"), torch.tensor([0, 6, 2], device="cuda")),
+                                   (op, slice(2, 5), torch.tensor([5, 0, 3], device="cuda")), (flux, slice(0, 6), slice(1, 7))):
+            z = self.draw(8, some.numbers, 49, 3)
+            want = z.clone()
+            want[places] += some.encode(x[rows])
+            some.add_lit(x, lit, rows, z, places)
+            self.assertLess(off(z, want), 1e-6)                                 # 0: the sum goes over the nodes in the order of the dense product's
 
     def test_the_uniform_column_is_the_diffuse_response(self):
         op = Columns.uniform(NZ, NPHI, AO, AI)

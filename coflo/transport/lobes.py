@@ -108,6 +108,22 @@ def _from_modes(op, coefficients, table, out=None):
     return state if out is None else out.copy_(state)
 
 
+def lit_nodes(run, light):
+    """Which direction nodes of light that has landed by direction hold anything: light [rows, direction nodes, ..] (float32, one piece of memory) -> (place, order), both
+    [rows, nodes] int32 on the device: place counts the lit nodes of a row up to each node, order lists them. Nothing is read from the device. For Columns.add_lit.
+
+    Light lands in a buffer of all direction nodes of every receiving patch, and a patch sees the sources, or a caustic, in few of them (Dining Room: 3 to 4 % of the
+    nodes hold anything, of one patch at most 1,955 of 3,136; WL150B). One pass over the buffer finds them; the products that follow go over these alone."""
+    rows, nodes = light.shape[:2]
+    values = light[0, 0].numel()
+    flags = torch.zeros(rows * nodes, dtype=torch.int32, device=light.device)
+    run.lit(rows * nodes * (-(-values // 16)), light, values, flags)
+    place = torch.cumsum(flags.view(rows, nodes), 1, dtype=torch.int32).contiguous()
+    order = torch.empty(rows * nodes, dtype=torch.int32, device=light.device)
+    run.line_up(rows * nodes, flags, place, nodes, order)
+    return place, order
+
+
 def _arrange(run, weigh, numbers, out, start=0):
     """numbers [jobs, many, S^2, 3] at the places of ``weigh``, onto the numbers of out (see arranged) from ``start`` on."""
     run.arrange(weigh.jobs * weigh.rows * numbers.shape[1], weigh.matrix.contiguous(), weigh.rows, weigh.matrix.shape[-1], numbers.contiguous(), numbers.shape[1], start, out.shape[2], out)
@@ -253,7 +269,7 @@ class Columns:
     def _set(self, nz, nphi, encode, sent, frequency, partner, m_out):
         self.nz, self.nphi, self.run, self.E = nz, nphi, program(nphi), encode.float().contiguous()
         self._sent, self.frequency, self.partner, self.m_out, self._ready, self._near = sent, frequency, partner, m_out, {}, None         # _sent [colours, nz A^2, R]
-        self._waves, self._modal = None, None
+        self._waves, self._modal, self._lit = None, None, None
 
     @classmethod
     def uniform(cls, nz, nphi, outgoing, incident, device="cuda"):
@@ -283,6 +299,30 @@ class Columns:
         """z [patches, numbers, rows, 3] (one piece of memory) += encode(x)."""
         n, N, rows, _ = x.shape
         z.view(n, -1, rows * 3).baddbmm_(self.E.T.expand(n, -1, -1), x.reshape(n, N, rows * 3))
+
+    def add_lit(self, light, lit, rows, z, places):
+        """z[places] += encode(light[rows]), from the lit direction nodes alone: light [.., direction nodes, rows of a patch, 3] with lit = lit_nodes(run, light); rows,
+        places: a slice or indices, as many of the one as of the other; z [.., numbers, rows of a patch, 3], one piece of memory. The sum goes over the nodes in their
+        order, as the dense product's does. The cost goes with the lit nodes: 256 patches with 300 numbers take 4.6 ms as dense products (``add``); here 0.6 ms for
+        finding the lit nodes and 0.5 ms where half of the patches are lit at 8 % of their nodes, 8.9 ms where at all of them. A launch lasts at least as long as
+        its longest list: a patch with 2,000 lit nodes holds it for 0.3 ms.
+
+        Dining Room, the light of the sources and of the caustic chains on its lobed patches: the source and response stages of a frame 52 -> 35 ms, 15 -> 11 with the
+        small patches flat; WL150B."""
+        if self._lit is None:
+            wide = torch.zeros((len(self.E), -(-self.numbers // 32) * 32), dtype=torch.float32, device=self.E.device)      # (lobes.cu: TILE numbers a lane)
+            wide[:, :self.numbers] = self.E
+            self._lit = self.run.struct("Lit", columns=wide, R=self.numbers, width=wide.shape[1], nodes=len(self.E))
+        index = lambda x: (None, x.start or 0) if isinstance(x, slice) else (x.to(torch.int32).contiguous(), 0)
+        (of, first_of), (to, first_to), values = index(rows), index(places), light[0, 0].numel()
+        jobs = len(range(*rows.indices(len(light)))) if isinstance(rows, slice) else len(rows)
+        data = self._lit.set(light=light, place=lit[0], order=lit[1], values=values, target=z, add=1)
+        width, step = -(-values // 32) * 32, max(1, (1 << 37) // (self.numbers * values * len(self.E)))       # (a launch stays below some 35 ms where every node is lit)
+        for first in range(0, jobs, step):
+            some = min(step, jobs - first)
+            data.set(of=None if of is None else of[first:first + some], to=None if to is None else to[first:first + some], first_of=first_of + first, first_to=first_to + first)
+            self.run.gather_lit(some * (-(-self.numbers // 32)) * width, data)
+        data.set(light=None, place=None, order=None, target=None, of=None, to=None)
 
     @property
     def waves(self):
@@ -364,7 +404,7 @@ class Columns:
         """The operator followed by the readout's joins between direction bins (coflo.transport.readout.join_directions). They treat all sectors
         alike, so its columns are again what one sector says."""
         out = object.__new__(Columns)
-        out.__dict__.update(self.__dict__, _ready={}, _near=None)
+        out.__dict__.update(self.__dict__, _ready={}, _near=None, _lit=None)
         D = self._whole(self._sent).expand(3, -1, -1)
         a = round(math.sqrt(D.shape[1] // (self.nz * self.nphi)))
         v = D.permute(2, 1, 0).reshape(-1, self.nz, self.nphi, 1, a, a, 3).contiguous()

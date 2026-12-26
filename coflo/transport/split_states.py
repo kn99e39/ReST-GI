@@ -53,7 +53,7 @@ from ..physical.cuda_kernel import on_host, upload
 from .field import FunctionalField, PatchLattices, _node_volume
 from .lattice import HatLattice
 from .link_coupling import hat_stencil, node_mass_ratio
-from .lobes import Columns, Mirror, Senders, Weigh, lobe, node_shares
+from .lobes import Columns, Mirror, Senders, Weigh, lit_nodes, lobe, node_shares
 from .material_readout import MaterialReadout, plain_weights, read_rows
 from .operator import RotationOperator
 from .readout import FlatJoins, _present, assemble_values, join_at_poles, join_directions
@@ -345,10 +345,17 @@ class SplitField:
         return torch.zeros((plan.count, self.carrier.NB * a * a, s * s, 3), dtype=torch.float32, device=self.values.device), plan
 
     def take(self, landing):
+        """Brings the light of landing() to the numbers. The products with the incident directions of Columns go over the direction nodes that hold anything
+        (coflo.transport.lobes.lit_nodes): a few percent of them where the light comes from sources or from caustic chains."""
         light, plan = landing
+        lit, sparse = None, light.dtype == torch.float32 and light.is_contiguous() and self.values.dtype == torch.float32
         for k, places, rows in plan.jobs:
             op, z = self.split.parts[k].op, self.held[k]
-            if isinstance(places, slice):
+            if sparse and hasattr(op, "add_lit") and len(op.E) == light.shape[1]:
+                if lit is None:
+                    lit = lit_nodes(op.run, light)
+                op.add_lit(light, lit, rows, z, places)
+            elif isinstance(places, slice):
                 op.add(light[rows], z[places])
             else:
                 z.index_add_(0, places, op.encode(light[rows]))

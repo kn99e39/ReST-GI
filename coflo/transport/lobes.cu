@@ -28,6 +28,71 @@ KERNEL arrange(unsigned n, const float *matrix, int rows, int cols, const float 
     ((float4 *)target)[(size_t(job) * rows + row) * stride + start + number] = {sum[0], sum[1], sum[2], 0};
 }
 
+// Light that has landed by direction, [rows, nodes, values] (a row a patch, its direction nodes, what each holds for the spatial nodes and colours), is zero at most
+// direction nodes: a patch sees a source or a caustic in few of them. lit: which nodes hold anything (flags [rows, nodes], zeros before), a lane 16 values of a node.
+KERNEL lit(unsigned n, const float *light, int values, int *flags) {
+    LANE(n);
+    const int tiles = (values + 15) / 16, node = lane / tiles, first = lane % tiles * 16;
+    const float *x = light + size_t(node) * values;
+    bool any = false;
+    for (int k = first; k < least(first + 16, values); ++k) any |= x[k] != 0;
+    if (any) flags[node] = 1;
+}
+
+// .. and these nodes of every row one after the other (order [rows, nodes]): place [rows, nodes] counts the lit ones up to each node, so its last one of a row is how many there are.
+KERNEL line_up(unsigned n, const int *flags, const int *place, int nodes, int *order) {
+    LANE(n);
+    if (flags[lane]) order[size_t(lane / nodes) * nodes + place[lane] - 1] = lane % nodes;
+}
+
+struct Lit {
+    const float *light;                     // [rows, nodes, values]
+    const int *place, *order;               // see line_up
+    int nodes, values;
+    const float *columns;                   // [nodes, width]: the incident directions of an operator (E), every row filled up with zeros to whole TILEs
+    int R, width;
+    const int *of, *to;                     // of every job: its row of the light, and of the target (null: first_of, first_to and the following)
+    int first_of, first_to;
+    float *target;                          // [.., R, values]
+    int add;                                // onto what the target holds, or in its place
+};
+
+// The numbers of that light: target[to, k] (+)= sum over the lit nodes d of columns[d, k] light[of, d], in the order of the nodes. A lane is one value of TILE numbers
+// of a job: it goes through the list of the job's lit nodes once, and what it reads of the light serves all its numbers. The lanes of a warp read what lies next to
+// each other (32 values of a node), and the same columns, four with one read (a read costs as much as some ten products: 1.4 -> 2.8 G products a ms where a patch is lit at 8 % of its nodes).
+constexpr int TILE = 32;
+KERNEL gather_lit(unsigned n, Lit l) {
+    LANE(n);
+    const int span = (l.values + 31) / 32 * 32, v = lane % span;
+    if (v >= l.values) return;
+    const unsigned rest = lane / span;
+    const int tiles = l.width / TILE, first = rest % tiles * TILE, job = rest / tiles, some = least(TILE, l.R - first);
+    const size_t row = l.of ? l.of[job] : l.first_of + job;
+    const int count = l.place[row * l.nodes + l.nodes - 1];
+    if (!count && l.add) return;
+    const int *order = l.order + row * l.nodes;
+    const float *x = l.light + row * l.nodes * l.values + v, *columns = l.columns + first;
+    float sum[TILE];
+    #pragma unroll
+    for (int k = 0; k < TILE; ++k) sum[k] = 0;
+    for (int j = 0; j < count; ++j) {
+        const int d = order[j];
+        const float a = x[size_t(d) * l.values];
+        const float4 *e = (const float4 *)(columns + size_t(d) * l.width);
+        #pragma unroll
+        for (int k = 0; k < TILE / 4; ++k) {
+            const float4 c = e[k];
+            sum[4 * k] += c.x * a;
+            sum[4 * k + 1] += c.y * a;
+            sum[4 * k + 2] += c.z * a;
+            sum[4 * k + 3] += c.w * a;
+        }
+    }
+    float *at = l.target + (size_t(l.to ? l.to[job] : l.first_to + job) * l.R + first) * l.values + v;
+    #pragma unroll
+    for (int k = 0; k < TILE; ++k) if (k < some) at[size_t(k) * l.values] = l.add ? at[size_t(k) * l.values] + sum[k] : sum[k];
+}
+
 struct Reads {                              // directions at points of patches, and the numbers of a state that they are read from
     const int *row, *bin;                   // of every read: the row of its patch in the state (< 0: none), the direction's bin
     const float *q;                         // [n, 4]: the place on the patch and in the bin
