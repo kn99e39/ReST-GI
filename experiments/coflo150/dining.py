@@ -34,7 +34,7 @@ from coflo.transport.generator import response_features                 # noqa: 
 from coflo.transport.operator import AngularCompiler, RotationOperator, SpatialWeights   # noqa: E402
 
 FOLDER = Path(os.environ.get("COFLO150_SCENE", Path.home() / "ReST-GI-Datasets/external/original/dnr_repo/repo/scenes/dining-room"))
-KEPT = Path(__file__).resolve().parents[2] / "results" / "coflo150" / "responses"
+KEPT = Path(os.environ.get("COFLO150_RESPONSES", Path(__file__).resolve().parents[2] / "results" / "coflo150" / "responses"))        # the compiled responses, kept
 REST = (.5, .4, .6, .7, .2)                                             # the placement of the release's config.json (its first two numbers but one are the walls' colour)
 
 
