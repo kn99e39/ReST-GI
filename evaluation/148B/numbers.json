@@ -1,0 +1,897 @@
+{
+ "unit": "ms; a state build at the draft budget for the 256 x 256 viewport after a rigid edit: median over two runs of twelve edits less the first three, both codes on the same GPU in turn, the same edits for both",
+ "builds": {
+  "near": {
+   "wl149a": {
+    "patches": 1306,
+    "edits": 18,
+    "edit_median": 66.15250000322703,
+    "quartiles": [
+     65.34002498665359,
+     67.66072499885922
+    ],
+    "runs": [
+     66.1553000099957,
+     66.09589999425225
+    ],
+    "no_edit": 51.476749998982996,
+    "first": 2260.8347999921534,
+    "groups": {
+     "relation of the coupling": 4.67,
+     "light through glass and mirrors": 12.469999999999999,
+     "source state": 2.355,
+     "surface, medium and glass responses": 22.14,
+     "coupling": 13.45,
+     "generator and its inputs": 6.870000000000001,
+     "rest": 4.19750000322702
+    },
+    "peak_gb": 3.8599905967712402,
+    "reserved_gb": 5.484375,
+    "seeds": [
+     148301,
+     148302
+    ]
+   },
+   "wl148b": {
+    "patches": 1306,
+    "edits": 18,
+    "edit_median": 41.79144998488482,
+    "quartiles": [
+     38.28605001035612,
+     42.598850013746414
+    ],
+    "runs": [
+     41.84239997994155,
+     41.740499989828095
+    ],
+    "no_edit": 23.20579999650363,
+    "first": 3043.6885499948403,
+    "groups": {
+     "relation of the coupling": 4.895,
+     "light through glass and mirrors": 12.629999999999999,
+     "source state": 3.0149999999999997,
+     "surface, medium and glass responses": 2.79,
+     "coupling": 11.235,
+     "generator and its inputs": 4.890000000000001,
+     "rest": 2.3364499848848226
+    },
+    "peak_gb": 2.2984418869018555,
+    "reserved_gb": 3.48046875,
+    "seeds": [
+     148301,
+     148302
+    ]
+   }
+  },
+  "sss": {
+   "wl149a": {
+    "patches": 1274,
+    "edits": 18,
+    "edit_median": 42.7985500136856,
+    "quartiles": [
+     40.83839998929761,
+     44.7226500036777
+    ],
+    "runs": [
+     42.52400001860224,
+     44.00369999348186
+    ],
+    "no_edit": 39.462500004447065,
+    "first": 9803.983150006388,
+    "groups": {
+     "relation of the coupling": 4.74,
+     "light through glass and mirrors": 0.0,
+     "source state": 1.35,
+     "surface, medium and glass responses": 20.66,
+     "coupling": 5.055,
+     "generator and its inputs": 4.65,
+     "rest": 6.343550013685601
+    },
+    "peak_gb": 2.264354705810547,
+    "reserved_gb": 2.87890625,
+    "seeds": [
+     148301,
+     148302
+    ]
+   },
+   "wl148b": {
+    "patches": 1274,
+    "edits": 18,
+    "edit_median": 44.22929999418557,
+    "quartiles": [
+     42.1928750074585,
+     44.737174997862894
+    ],
+    "runs": [
+     44.43670000182465,
+     44.032299978425726
+    ],
+    "no_edit": 37.274150003213435,
+    "first": 9807.662599996547,
+    "groups": {
+     "relation of the coupling": 4.865,
+     "light through glass and mirrors": 0.0,
+     "source state": 1.34,
+     "surface, medium and glass responses": 20.48,
+     "coupling": 5.5,
+     "generator and its inputs": 4.74,
+     "rest": 7.304299994185563
+    },
+    "peak_gb": 2.2637643814086914,
+    "reserved_gb": 2.87890625,
+    "seeds": [
+     148301,
+     148302
+    ]
+   }
+  },
+  "area": {
+   "wl149a": {
+    "patches": 608,
+    "edits": 18,
+    "edit_median": 31.882800001767464,
+    "quartiles": [
+     31.291624982259236,
+     33.25222499552183
+    ],
+    "runs": [
+     31.414099998073652,
+     33.30519999144599
+    ],
+    "no_edit": 20.120099987252615,
+    "first": 1115.1989500212949,
+    "groups": {
+     "relation of the coupling": 2.245,
+     "light through glass and mirrors": 7.355,
+     "source state": 2.02,
+     "surface, medium and glass responses": 11.51,
+     "coupling": 3.6,
+     "generator and its inputs": 3.995,
+     "rest": 1.157800001767459
+    },
+    "peak_gb": 1.9158835411071777,
+    "reserved_gb": 2.32421875,
+    "seeds": [
+     148301,
+     148302
+    ]
+   },
+   "wl148b": {
+    "patches": 608,
+    "edits": 18,
+    "edit_median": 22.66585001780186,
+    "quartiles": [
+     22.14570000069216,
+     23.508699996455107
+    ],
+    "runs": [
+     22.458899999037385,
+     23.378499987302348
+    ],
+    "no_edit": 13.39215000916738,
+    "first": 1586.6682500054594,
+    "groups": {
+     "relation of the coupling": 2.065,
+     "light through glass and mirrors": 7.3,
+     "source state": 1.75,
+     "surface, medium and glass responses": 1.465,
+     "coupling": 4.24,
+     "generator and its inputs": 4.715,
+     "rest": 1.1308500178018583
+    },
+    "peak_gb": 1.5007390975952148,
+    "reserved_gb": 1.8828125,
+    "seeds": [
+     148301,
+     148302
+    ]
+   }
+  },
+  "glass": {
+   "wl149a": {
+    "patches": 608,
+    "edits": 18,
+    "edit_median": 27.575050000450574,
+    "quartiles": [
+     24.84112500678748,
+     28.694925014860928
+    ],
+    "runs": [
+     26.2706000066828,
+     27.782000019215047
+    ],
+    "no_edit": 7.398450004984625,
+    "first": 3535.221250000177,
+    "groups": {
+     "relation of the coupling": 1.775,
+     "light through glass and mirrors": 13.085,
+     "source state": 1.93,
+     "surface, medium and glass responses": 3.2,
+     "coupling": 1.15,
+     "generator and its inputs": 2.8949999999999996,
+     "rest": 3.5400500004505737
+    },
+    "peak_gb": 0.9472408294677734,
+    "reserved_gb": 1.3125,
+    "seeds": [
+     148301,
+     148302
+    ]
+   },
+   "wl148b": {
+    "patches": 608,
+    "edits": 18,
+    "edit_median": 25.25999999488704,
+    "quartiles": [
+     24.228174988820683,
+     28.083274999517016
+    ],
+    "runs": [
+     25.11619997676462,
+     26.792099990416318
+    ],
+    "no_edit": 9.779550018720329,
+    "first": 3691.0095999919577,
+    "groups": {
+     "relation of the coupling": 1.76,
+     "light through glass and mirrors": 12.975,
+     "source state": 1.995,
+     "surface, medium and glass responses": 2.665,
+     "coupling": 1.145,
+     "generator and its inputs": 2.98,
+     "rest": 1.7399999948870395
+    },
+    "peak_gb": 0.9467496871948242,
+    "reserved_gb": 1.310546875,
+    "seeds": [
+     148301,
+     148302
+    ]
+   }
+  },
+  "cushion": {
+   "wl149a": {
+    "patches": 285,
+    "edits": 18,
+    "edit_median": 13.214849997893907,
+    "quartiles": [
+     10.371850017691031,
+     14.547899998433422
+    ],
+    "runs": [
+     13.12389998929575,
+     13.305800006492063
+    ],
+    "no_edit": 7.637199989403598,
+    "first": 1024.2681499948958,
+    "groups": {
+     "relation of the coupling": 5.78,
+     "light through glass and mirrors": 0.0,
+     "source state": 1.815,
+     "surface, medium and glass responses": 0.55,
+     "coupling": 3.005,
+     "generator and its inputs": 0.0,
+     "rest": 2.064849997893905
+    },
+    "peak_gb": 0.5993509292602539,
+    "reserved_gb": 0.884765625,
+    "seeds": [
+     148301,
+     148302
+    ]
+   },
+   "wl148b": {
+    "patches": 285,
+    "edits": 18,
+    "edit_median": 13.581999999587424,
+    "quartiles": [
+     11.043375001463573,
+     14.000050010508858
+    ],
+    "runs": [
+     13.603700004750863,
+     13.441599992802367
+    ],
+    "no_edit": 5.292149988235906,
+    "first": 1027.76830001676,
+    "groups": {
+     "relation of the coupling": 5.625,
+     "light through glass and mirrors": 0.0,
+     "source state": 1.7349999999999999,
+     "surface, medium and glass responses": 0.595,
+     "coupling": 3.76,
+     "generator and its inputs": 0.0,
+     "rest": 1.8669999995874242
+    },
+    "peak_gb": 0.5992517471313477,
+    "reserved_gb": 0.8828125,
+    "seeds": [
+     148301,
+     148302
+    ]
+   }
+  }
+ },
+ "busy": {
+  "near": {
+   "wl149a": {
+    "scene": "near",
+    "wall_ms": 66.80560001404956,
+    "returned_ms": 66.80000000051223,
+    "device_works_ms": 53.79019016666666,
+    "with_profiler_ms": 68.67536666666668,
+    "launches": 658.5,
+    "waits": 5.166666666666667
+   },
+   "wl148b": {
+    "scene": "near",
+    "wall_ms": 41.362799995113164,
+    "returned_ms": 41.35789998690598,
+    "device_works_ms": 26.926774666666663,
+    "with_profiler_ms": 44.12921666666667,
+    "launches": 643.6666666666666,
+    "waits": 4.166666666666667
+   }
+  },
+  "sss": {
+   "wl149a": {
+    "scene": "sss",
+    "wall_ms": 43.408900004578754,
+    "returned_ms": 43.38920000009239,
+    "device_works_ms": 38.08169783333334,
+    "with_profiler_ms": 45.48141666666667,
+    "launches": 566.3333333333334,
+    "waits": 5.333333333333333
+   },
+   "wl148b": {
+    "scene": "sss",
+    "wall_ms": 44.95520002092235,
+    "returned_ms": 44.94350001914427,
+    "device_works_ms": 39.02899633333333,
+    "with_profiler_ms": 45.25718333333334,
+    "launches": 566.3333333333334,
+    "waits": 4.333333333333333
+   }
+  },
+  "area": {
+   "wl149a": {
+    "scene": "area",
+    "wall_ms": 32.558999984757975,
+    "returned_ms": 32.545499998377636,
+    "device_works_ms": 22.199638999999998,
+    "with_profiler_ms": 34.8242,
+    "launches": 451.0,
+    "waits": 5.5
+   },
+   "wl148b": {
+    "scene": "area",
+    "wall_ms": 22.808600013377145,
+    "returned_ms": 22.79590000398457,
+    "device_works_ms": 13.674222499999999,
+    "with_profiler_ms": 26.14905,
+    "launches": 430.0,
+    "waits": 4.5
+   }
+  },
+  "glass": {
+   "wl149a": {
+    "scene": "glass",
+    "wall_ms": 27.970600000116974,
+    "returned_ms": 27.966100024059415,
+    "device_works_ms": 10.848415,
+    "with_profiler_ms": 30.373799999999996,
+    "launches": 433.0,
+    "waits": 5.5
+   },
+   "wl148b": {
+    "scene": "glass",
+    "wall_ms": 28.17539998795837,
+    "returned_ms": 28.164099989226088,
+    "device_works_ms": 11.2374485,
+    "with_profiler_ms": 27.2733,
+    "launches": 430.0,
+    "waits": 4.5
+   }
+  },
+  "cushion": {
+   "wl149a": {
+    "scene": "cushion",
+    "wall_ms": 13.602999999420717,
+    "returned_ms": 13.598899997305125,
+    "device_works_ms": 1.480563,
+    "with_profiler_ms": 16.1325,
+    "launches": 267.5,
+    "waits": 3.75
+   },
+   "wl148b": {
+    "scene": "cushion",
+    "wall_ms": 14.034599997103214,
+    "returned_ms": 14.030700025614351,
+    "device_works_ms": 1.39946625,
+    "with_profiler_ms": 16.162475,
+    "launches": 274.5,
+    "waits": 3.75
+   }
+  }
+ },
+ "frames": {
+  "near": {
+   "wl149a": {
+    "camera": 16.065,
+    "read": 4.175000000000001,
+    "frame": 20.336100002168678,
+    "first": 359.7375999961514
+   },
+   "wl148b": {
+    "camera": 15.96,
+    "read": 4.2,
+    "frame": 20.290899992687628,
+    "first": 357.6619000232313
+   }
+  },
+  "sss": {
+   "wl149a": {
+    "camera": 10.435,
+    "read": 8.135,
+    "frame": 18.6396000062814,
+    "first": 282.70459998748265
+   },
+   "wl148b": {
+    "camera": 10.39,
+    "read": 8.0,
+    "frame": 18.278450006619096,
+    "first": 274.61809999658726
+   }
+  },
+  "area": {
+   "wl149a": {
+    "camera": 9.73,
+    "read": 2.98,
+    "frame": 12.953050012583844,
+    "first": 14.343000017106533
+   },
+   "wl148b": {
+    "camera": 12.57,
+    "read": 3.13,
+    "frame": 15.76434999878984,
+    "first": 286.475300003076
+   }
+  },
+  "glass": {
+   "wl149a": {
+    "camera": 9.34,
+    "read": 3.04,
+    "frame": 12.603049995959736,
+    "first": 273.4987000003457
+   },
+   "wl148b": {
+    "camera": 9.379999999999999,
+    "read": 2.87,
+    "frame": 12.506649989518337,
+    "first": 13.145300006726757
+   }
+  },
+  "cushion": {
+   "wl149a": {
+    "camera": 6.04,
+    "read": 25.33,
+    "frame": 31.954449994373135,
+    "first": 30.716300010681152
+   },
+   "wl148b": {
+    "camera": 6.105,
+    "read": 26.71,
+    "frame": 33.29049998137634,
+    "first": 30.85000001010485
+   }
+  }
+ },
+ "points": {
+  "near": {
+   "start": {
+    "rms": 4.1666723483432394e-05,
+    "mean": -3.0936396506567978e-06
+   },
+   "edit 1": {
+    "rms": 4.2531143730591275e-05,
+    "mean": -3.2504212858802835e-06
+   },
+   "edit 2": {
+    "rms": 4.253188320001036e-05,
+    "mean": -3.2521717736007966e-06
+   },
+   "edit 3": {
+    "rms": 4.254054048948895e-05,
+    "mean": -3.282379819039166e-06
+   }
+  },
+  "sss": {
+   "start": {
+    "rms": 3.7046115572444484e-07,
+    "mean": -6.352547147576796e-10
+   },
+   "edit 1": {
+    "rms": 3.5828781372606915e-07,
+    "mean": -4.145729939572066e-09
+   },
+   "edit 2": {
+    "rms": 3.501932558969097e-07,
+    "mean": -4.068109090724482e-10
+   },
+   "edit 3": {
+    "rms": 3.4628265720106884e-07,
+    "mean": 2.5389561044581438e-09
+   }
+  },
+  "area": {
+   "start": {
+    "rms": 0.0001261276184711084,
+    "mean": -1.6768812395251083e-05
+   },
+   "edit 1": {
+    "rms": 0.0001232340480579705,
+    "mean": -1.7756636168421995e-05
+   },
+   "edit 2": {
+    "rms": 0.00012593804852845412,
+    "mean": -1.7034876868300575e-05
+   },
+   "edit 3": {
+    "rms": 0.00012924945581568038,
+    "mean": -1.62630877539071e-05
+   }
+  },
+  "glass": {
+   "start": {
+    "rms": 3.014231069634849e-07,
+    "mean": -3.8364687767376746e-09
+   },
+   "edit 1": {
+    "rms": 2.968671030740746e-07,
+    "mean": -3.890488678734224e-09
+   },
+   "edit 2": {
+    "rms": 2.9682848077863195e-07,
+    "mean": 1.1856021348863011e-09
+   },
+   "edit 3": {
+    "rms": 2.9947142903384295e-07,
+    "mean": -1.2794834893574908e-08
+   }
+  },
+  "cushion": {
+   "start": {
+    "rms": 1.4600279003788968e-07,
+    "mean": -5.6253930585981275e-09
+   },
+   "edit 1": {
+    "rms": 1.3429850830676557e-07,
+    "mean": -4.531835229189277e-09
+   },
+   "edit 2": {
+    "rms": 1.2828093573251328e-07,
+    "mean": -1.184079593787684e-08
+   },
+   "edit 3": {
+    "rms": 1.299127733184485e-07,
+    "mean": 1.0983544348968746e-08
+   }
+  }
+ },
+ "held": {
+  "near": {
+   "flat": 948,
+   "full": 0,
+   "lobed": 358,
+   "columns": [
+    [
+     256,
+     47
+    ],
+    [
+     72,
+     318
+    ]
+   ],
+   "mirrors": [
+    [
+     30,
+     3136
+    ]
+   ],
+   "lists": [
+    48.34
+   ],
+   "now_mb": {
+    "flat": 0.557424,
+    "columns": 20.537664,
+    "mirror": 55.31904,
+    "full": 0.0
+   },
+   "before_mb": {
+    "flat": 0.557424,
+    "columns": 604.821504,
+    "mirror": 55.31904,
+    "full": 0.0
+   },
+   "outgoing_now_mb": 38.986799999999995,
+   "outgoing_before_mb": 831.99
+  },
+  "sss": {
+   "flat": 1202,
+   "full": 72,
+   "lobed": 0,
+   "columns": [],
+   "mirrors": [],
+   "lists": [],
+   "now_mb": {
+    "flat": 0.706776,
+    "columns": 0,
+    "mirror": 0,
+    "full": 132.765696
+   },
+   "before_mb": {
+    "flat": 0.706776,
+    "columns": 0.0,
+    "mirror": 0.0,
+    "full": 132.765696
+   },
+   "outgoing_now_mb": 167.631,
+   "outgoing_before_mb": 167.631
+  },
+  "area": {
+   "flat": 464,
+   "full": 0,
+   "lobed": 144,
+   "columns": [],
+   "mirrors": [
+    [
+     144,
+     3136
+    ]
+   ],
+   "lists": [
+    96.715
+   ],
+   "now_mb": {
+    "flat": 0.272832,
+    "columns": 0,
+    "mirror": 265.531392,
+    "full": 0.0
+   },
+   "before_mb": {
+    "flat": 0.272832,
+    "columns": 0.0,
+    "mirror": 265.531392,
+    "full": 0.0
+   },
+   "outgoing_now_mb": 135.6144,
+   "outgoing_before_mb": 334.68
+  },
+  "glass": {
+   "flat": 576,
+   "full": 32,
+   "lobed": 0,
+   "columns": [],
+   "mirrors": [],
+   "lists": [],
+   "now_mb": {
+    "flat": 0.338688,
+    "columns": 0,
+    "mirror": 0,
+    "full": 59.006976
+   },
+   "before_mb": {
+    "flat": 0.338688,
+    "columns": 0.0,
+    "mirror": 0.0,
+    "full": 59.006976
+   },
+   "outgoing_now_mb": 74.5152,
+   "outgoing_before_mb": 74.5152
+  },
+  "cushion": {
+   "flat": 285,
+   "full": 0,
+   "lobed": 0,
+   "columns": [],
+   "mirrors": [],
+   "lists": [],
+   "now_mb": {
+    "flat": 0.16758,
+    "columns": 0,
+    "mirror": 0,
+    "full": 0.0
+   },
+   "before_mb": {
+    "flat": 0.16758,
+    "columns": 0.0,
+    "mirror": 0.0,
+    "full": 0.0
+   },
+   "outgoing_now_mb": 0.0855,
+   "outgoing_before_mb": 0.0855
+  }
+ },
+ "images": {
+  "near": {
+   "wl149a": {
+    "rms_pct": 2.7914937178347325,
+    "mean_pct": -1.3975118860047822,
+    "rms_without_largest_1pct": 2.425225706307878
+   },
+   "wl148b": {
+    "rms_pct": 2.7914371458191702,
+    "mean_pct": -1.397595610394786,
+    "rms_without_largest_1pct": 2.425167415328759
+   },
+   "wl148b_against_before": {
+    "rms_pct": 0.0034192967141918893,
+    "mean_pct": -8.491103176521866e-05,
+    "largest_pixel_pct": 0.027217989988993
+   }
+  },
+  "sss": {
+   "wl149a": {
+    "rms_pct": 2.527294646276446,
+    "mean_pct": -2.0027691842677022,
+    "rms_without_largest_1pct": 2.424758536353091
+   },
+   "wl148b": {
+    "rms_pct": 2.527294247915092,
+    "mean_pct": -2.0027685269524524,
+    "rms_without_largest_1pct": 2.4247581643743823
+   },
+   "wl148b_against_before": {
+    "rms_pct": 7.4086553886338325e-06,
+    "mean_pct": 6.70748800405507e-07,
+    "largest_pixel_pct": 7.849807620166896e-05
+   }
+  },
+  "area": {
+   "wl149a": {
+    "rms_pct": 8.75810863528786,
+    "mean_pct": -0.027020073068217795,
+    "rms_without_largest_1pct": 0.8610333531811788
+   },
+   "wl148b": {
+    "rms_pct": 8.758110066803173,
+    "mean_pct": -0.027236192003567954,
+    "rms_without_largest_1pct": 0.8610494931072337
+   },
+   "wl148b_against_before": {
+    "rms_pct": 0.0005546130905292199,
+    "mean_pct": -0.00021617734662718568,
+    "largest_pixel_pct": 0.0021005666022404887
+   }
+  },
+  "glass": {
+   "wl149a": {
+    "rms_pct": 13.42981201248092,
+    "mean_pct": -0.3972409247609394,
+    "rms_without_largest_1pct": 0.7303239822815413
+   },
+   "wl148b": {
+    "rms_pct": 13.429812057388084,
+    "mean_pct": -0.3972412236918008,
+    "rms_without_largest_1pct": 0.7303241172040998
+   },
+   "wl148b_against_before": {
+    "rms_pct": 4.27874792410434e-06,
+    "mean_pct": -3.001230729588013e-07,
+    "largest_pixel_pct": 3.942415794420933e-05
+   }
+  },
+  "cushion": {
+   "wl149a": {
+    "rms_pct": 1.2368355942455547,
+    "mean_pct": -0.7092897544207949,
+    "rms_without_largest_1pct": 1.0166205211620087
+   },
+   "wl148b": {
+    "rms_pct": 1.2368350317422236,
+    "mean_pct": -0.709288654638121,
+    "rms_without_largest_1pct": 1.016619842114677
+   },
+   "wl148b_against_before": {
+    "rms_pct": 3.767595359796696e-06,
+    "mean_pct": 1.1076390441254277e-06,
+    "largest_pixel_pct": 3.0758698369711486e-05
+   }
+  }
+ },
+ "edited": {
+  "near": {
+   "wl149a": {
+    "rms_pct": 2.905284186348811,
+    "mean_pct": -1.2118624202665704,
+    "rms_without_largest_1pct": 2.484111449972327
+   },
+   "wl148b": {
+    "rms_pct": 2.903194099247441,
+    "mean_pct": -1.2107345523598172,
+    "rms_without_largest_1pct": 2.482063806210027
+   },
+   "wl148b_against_before": {
+    "rms_pct": 0.009285185985600979,
+    "mean_pct": 0.0011417037858852401,
+    "largest_pixel_pct": 0.0521244663010524
+   }
+  },
+  "sss": {
+   "wl149a": {
+    "rms_pct": 2.3996672380161947,
+    "mean_pct": -1.7731900494164,
+    "rms_without_largest_1pct": 2.262400772005486
+   },
+   "wl148b": {
+    "rms_pct": 2.3996662767881705,
+    "mean_pct": -1.773189015092589,
+    "rms_without_largest_1pct": 2.2623998987432796
+   },
+   "wl148b_against_before": {
+    "rms_pct": 8.688501053620295e-06,
+    "mean_pct": 1.052995420955751e-06,
+    "largest_pixel_pct": 0.0001392155920258751
+   }
+  },
+  "area": {
+   "wl149a": {
+    "rms_pct": 10.38615429303829,
+    "mean_pct": 0.028405098794517955,
+    "rms_without_largest_1pct": 1.136139043329957
+   },
+   "wl148b": {
+    "rms_pct": 10.386155157309519,
+    "mean_pct": 0.028189873347661744,
+    "rms_without_largest_1pct": 1.1361540798313643
+   },
+   "wl148b_against_before": {
+    "rms_pct": 0.000668688766298555,
+    "mean_pct": -0.00021516432921592698,
+    "largest_pixel_pct": 0.0029072845558574143
+   }
+  },
+  "glass": {
+   "wl149a": {
+    "rms_pct": 13.725936106211652,
+    "mean_pct": -0.4894823201056381,
+    "rms_without_largest_1pct": 0.7237347335245957
+   },
+   "wl148b": {
+    "rms_pct": 13.72593610642285,
+    "mean_pct": -0.48948230629594897,
+    "rms_without_largest_1pct": 0.7237346768404596
+   },
+   "wl148b_against_before": {
+    "rms_pct": 3.955433690339069e-06,
+    "mean_pct": 1.3877617581915516e-08,
+    "largest_pixel_pct": 4.305936173562555e-05
+   }
+  },
+  "cushion": {
+   "wl149a": {
+    "rms_pct": 1.1934615904069572,
+    "mean_pct": -0.6252554620159028,
+    "rms_without_largest_1pct": 0.928145962840374
+   },
+   "wl148b": {
+    "rms_pct": 1.1934614441933917,
+    "mean_pct": -0.6252552228593325,
+    "rms_without_largest_1pct": 0.9281457739383348
+   },
+   "wl148b_against_before": {
+    "rms_pct": 3.624093656543591e-06,
+    "mean_pct": 2.406613181177013e-07,
+    "largest_pixel_pct": 2.9200892815820574e-05
+   }
+  }
+ },
+ "reference": {
+  "glass": "Mitsuba path tracer, 16,384 samples",
+  "near": "path tracer of six interactions, 8,192 samples; the light through the near-mirror panel from unsmoothed ray records",
+  "area": "Mitsuba path tracer, 65,536 samples",
+  "sss": "fixture path tracer, six interactions, 4,096 samples",
+  "cushion": "Mitsuba path tracer, eight interactions, 32,768 samples"
+ }
+}

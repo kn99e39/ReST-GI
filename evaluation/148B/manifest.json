@@ -1,0 +1,47 @@
+{
+ "worklog": "docs/worklogs/148B_WORKLOG_STATES_THAT_HOLD_THE_NUMBERS_OF_A_LOBE.md",
+ "status": "development, no frozen protocol",
+ "date": "2026-12-26",
+ "machine": "local RTX 5080",
+ "code": "canonical coflo/ and coflo_playground/: commit 55fb0daf; before: commit 4c1a0cc1",
+ "sources": "results/coflo148b/final/, results/coflo148/final/ and results/coflo145/first_hit_dev/ (not tracked)",
+ "error_scale": "image - reference, mean over RGB, +-14.2 % of each scene's image mean; between the codes a tenth of that",
+ "files": {
+  "01_state_build_after_an_edit_before_vs_wl148b.png": {
+   "sha256": "f80fbcbb77d7ba28badd98892fd1daefb7912317e5f1b1882baff98524f38a01",
+   "bytes": 43024
+  },
+  "02_stages_of_the_state_build_before_vs_wl148b.png": {
+   "sha256": "58f96281e53beaab9aba473b3476179a32b1c015368297a562a6a1ddee9e3466",
+   "bytes": 95163
+  },
+  "03_size_of_a_state_by_kind_of_patch.png": {
+   "sha256": "dd49e8c100b9c6dd3c927447b649303a280ff0a06b51b01d76d2204cc76497f2",
+   "bytes": 51286
+  },
+  "04_five_rooms_start_pose_path_traced_vs_before_vs_wl148b_with_error_maps.png": {
+   "sha256": "2fc45a41cff63bbb445d8056c9ece8635fcd98fc9c22d17080b632738350edee",
+   "bytes": 1793141
+  },
+  "05_five_rooms_after_an_edit_path_traced_vs_before_vs_wl148b_with_error_maps.png": {
+   "sha256": "0eecbb6f17a56a384eaddc597ff88688b8ce052641ca4659ca579277eaaba929",
+   "bytes": 1801090
+  },
+  "index.html": {
+   "sha256": "733801520526bf7328b8496e9967c1645effe3f938b4ddedbfa8e9b57a53cf35",
+   "bytes": 9127
+  },
+  "index.pdf": {
+   "sha256": "867882f8b381b73d47a5667f650d75fcb4fea197b635e42357b22e80a2154b74",
+   "bytes": 3344903
+  },
+  "numbers.json": {
+   "sha256": "85d0978f8c5bb65853154aaac035d64104e51b8cc92f2f5cd5112a55f8674315",
+   "bytes": 21264
+  },
+  "summary.json": {
+   "sha256": "46b31884f4a936a4131d1e6c6916a4635e60d04e4415a0e0b37d3a7ae7b0c631",
+   "bytes": 7716
+  }
+ }
+}
