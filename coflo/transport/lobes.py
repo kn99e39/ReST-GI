@@ -317,7 +317,7 @@ class Columns:
         (of, first_of), (to, first_to), values = index(rows), index(places), light[0, 0].numel()
         jobs = len(range(*rows.indices(len(light)))) if isinstance(rows, slice) else len(rows)
         data = self._lit.set(light=light, place=lit[0], order=lit[1], values=values, target=z, add=1)
-        width, step = -(-values // 32) * 32, max(1, (1 << 37) // (self.numbers * values * len(self.E)))       # (a launch stays below some 35 ms where every node is lit)
+        width, step = -(-values // 32) * 32, max(1, (1 << 36) // (self.numbers * values * len(self.E)))       # (a launch stays below some 35 ms where every node is lit: 2 G products a ms)
         for first in range(0, jobs, step):
             some = min(step, jobs - first)
             data.set(of=None if of is None else of[first:first + some], to=None if to is None else to[first:first + some], first_of=first_of + first, first_to=first_to + first)
