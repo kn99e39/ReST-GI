@@ -8,7 +8,7 @@ nodes of the two states:
   a path      starts at a node of the incident lattice (point and direction drawn from the node's hats) and comes out in one
               place, with what it carries there
   its entries ``ends`` of the 16 nodes of the outgoing lattice around that place, drawn in proportion to the hats' weights
-  applied     out[end] += share * in[start]: a product with a matrix in compressed rows
+  applied     out[end] += share * in[start]: a kernel goes through the outgoing nodes that have entries (state_matrix.cu)
 
 The choices are free of bias: the expectation of the matrix is the map. Every node of the incident state has the same
 number of paths (or every second, .. node, where a boundary has more nodes than ``most`` entries allow), so no part of the
@@ -19,11 +19,11 @@ Used for dielectric objects (coflo.transport.domain_factor) and for the light th
 (coflo.transport.medium_factor).
 """
 
-import warnings
+from pathlib import Path
 
 import torch
 
-from ..physical.cuda_kernel import run_of
+from ..physical.cuda_kernel import Program, run_of
 from .delta_chains import _lattice
 
 DT = torch.float64
@@ -49,15 +49,19 @@ class StateMatrix:
     """A map from the incident to the outgoing state of an object's patches, in drawn entries (see the module text)."""
 
     @torch.no_grad()
-    def __init__(self, car, patches, follow, *, each=2., ends=2, most=1 << 25, least=0., seed=1, chunk=1 << 19):
+    def __init__(self, car, patches, follow, *, each=2., ends=2, most=1 << 25, least=0., seed=1, chunk=1 << 19, nodes=(INCIDENT, OUTGOING), by_direction=False):
         """follow(point, travel, number, gen) -> (which [m], (patch, bins, q) [m], flux [m, 3]): of world rays that arrive at the
         boundary with one unit of flux the ones that come out again, where, and what they carry; number: one in [0, 1) for each
         ray, for a choice among its exits. each: paths for a node of the incident state; ends: entries of a path (a power of
         two); most: entries in all. least: a path that carries less goes on with a probability in proportion to what it carries,
-        and then carries this much."""
-        self.car, self.patches = car, patches
+        and then carries this much. nodes: (spatial, angular) nodes of the two states. by_direction: the order of a patch's nodes in both. Those of the
+        functional states (False): bin, spatial node, direction node; of the numbers of a split state (coflo.transport.lobes.Nodes): bin, direction node, spatial node."""
+        self.car, self.patches, self.run = car, patches, Program(Path(__file__).with_suffix(".cu"))
         P, dev = len(patches), car.device
-        (S, A), (So, Ao) = INCIDENT, OUTGOING
+        (S, A), (So, Ao) = nodes
+
+        def place(cell, spot, angle, spots, angles):
+            return (cell * angles + angle) * spots + spot if by_direction else (cell * spots + spot) * angles + angle
         nodes = P * car.NB * S * S * A * A
         n = max(1, min(int(round(each * nodes)), int(most) // ends))
         self.nodes, self.paths, self.ends = nodes, n, int(ends)
@@ -76,49 +80,49 @@ class StateMatrix:
             q = torch.stack([_around(d, size, number[:, i]) for i, (d, size) in enumerate(zip(digits, (S, S, A, A)))], 1)
             point, _, away = car.rays(self.patches[cell // car.NB], cell % car.NB, q)
             which, (patch, bins, q), flux = follow(point, -away, number[:, 5].clone(), gen)
-            number = torch.rand(q.shape, dtype=q.dtype, device=dev, generator=gen)
+            number = torch.rand((len(k), 5), dtype=q.dtype, device=dev, generator=gen)[which]       # drawn for all, so that a path's numbers do not hang on the fate of others
             end = torch.empty((len(which), ends), dtype=torch.long, device=dev)
             for j in range(ends):                           # up or down in each of the four, at evenly spaced thresholds
-                up = torch.remainder(number + j * torch.tensor([1, 3, 5, 7], device=dev) / ends, 1.)
+                up = torch.remainder(number[:, :4] + j * torch.tensor([1, 3, 5, 7], device=dev) / ends, 1.)
                 near = torch.minimum(torch.floor(q.clamp(0, 1) * (size - 1) + up).long(), size - 1)
-                end[:, j] = ((((row[patch] * car.NB + bins) * So + near[:, 0]) * So + near[:, 1]) * Ao + near[:, 2]) * Ao + near[:, 3]
+                end[:, j] = place(row[patch] * car.NB + bins, near[:, 0] * So + near[:, 1], near[:, 2] * Ao + near[:, 3], So * So, Ao * Ao)
             keep = flux.amax(1) > 0
             if least:
                 chance = (flux.mean(1) / least).clamp_max(1.)
-                keep &= torch.rand(len(flux), dtype=flux.dtype, device=dev, generator=gen) < chance
+                keep &= number[:, 4] < chance
                 flux = flux / chance.clamp_min(1e-300)[:, None]
-            starts.append(at[which[keep]])
+            starts.append(place(cell, node // (A * A), node % (A * A), S * S, A * A)[which[keep]])
             exits.append(end[keep])
             shares.append(flux[keep].float())
         start, end, share = torch.cat(starts), torch.cat(exits), torch.cat(shares) * (nodes / n / ends)
         del starts, exits, shares
         if bool((share[:, :1] - share).abs().max() <= 1e-6 * share.max()):          # the same in all channels
             share = share[:, :1]
-        rows = P * car.NB * So * So * Ao * Ao
         end, order = torch.sort(end.reshape(-1), stable=True)
         path = torch.div(order, ends, rounding_mode="floor")
-        first = torch.cat((torch.zeros(1, dtype=torch.long, device=dev), torch.cumsum(torch.bincount(end, minlength=rows), 0))).int()
-        column = start[path].int()
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")                 # torch calls its compressed rows a beta feature
-            self.matrix = [torch.sparse_csr_tensor(first, column, share[path, c].contiguous(), size=(rows, nodes))      # of all channels, or one each
-                           for c in range(share.shape[1])]
+        ended, count = torch.unique_consecutive(end, return_counts=True)                # the outgoing nodes that have entries
+        self.row, self.first = ended.int(), torch.cat((count.new_zeros(1), torch.cumsum(count, 0))).int()
+        self.column, self.share = start[path].int(), share[path].contiguous()           # share [entries, 1 or 3]: of all channels, or one each
+
+    @property
+    def entries(self):
+        return len(self.column)
 
     def nbytes(self):
-        shared = (self.matrix[0].crow_indices(), self.matrix[0].col_indices())
-        return sum(v.numel() * v.element_size() for v in (*shared, *(m.values() for m in self.matrix)))
+        return sum(v.numel() * v.element_size() for v in (self.row, self.first, self.column, self.share))
+
+    @torch.no_grad()
+    def add(self, x, y):
+        """y += the map of x, on the nodes of the patches in their order: x [incident nodes, 3], y [outgoing nodes, 3], single precision."""
+        self.run.gather(len(self.row), self.row, self.first, self.column, self.share, self.share.shape[1], x, y)
+        return y
 
     @torch.no_grad()
     def __call__(self, incident, out):
         """out += the map of incident, on the patches' rows of two states."""
         x, (y, own) = patch_rows(incident, self.patches)[0].reshape(-1, 3).float(), patch_rows(out, self.patches)
         whole = own and y.dtype == torch.float32                                    # the state's own memory: add to it in place
-        to = y.view(-1, 3) if whole else torch.zeros((y.numel() // 3, 3), device=y.device)
-        if len(self.matrix) == 1:
-            to.addmm_(self.matrix[0], x)
-        else:
-            for c, m in enumerate(self.matrix):
-                to[:, c] += (m @ x[:, c:c + 1])[:, 0]
+        to = self.add(x, y.view(-1, 3) if whole else torch.zeros((y.numel() // 3, 3), device=y.device))
         if not whole:
             view, rows, _ = out.rows(self.patches)
             view[rows] += to.view(len(rows), *view.shape[1:]).to(view.dtype)

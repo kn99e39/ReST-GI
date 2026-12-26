@@ -24,7 +24,7 @@ struct Coupling {
     const float *table;                     // radiance x area in the wide cells [.., NB, wide_cells, A^2, 3]
     const float *numbers, *share;           // fours of floats. share: what a number gives at the corners of a cell of directions, colour after colour (lobes: near)
     const int *first, *of;                  // the numbers that such a cell takes light from: of[first[cell]] ..
-    const int *lobes;                       // [operators, 6]: where its lists begin in ``first``, ``of`` and ``share``; its colours; its numbers: direction nodes, columns
+    const int *lobes;                       // [operators, 7]: where its lists begin in ``first``, ``of`` and ``share``; its colours; its numbers: direction nodes, columns; nodes of a bin
     int many;                               // receiving cells of a flat patch
     const int *base, *span;                 // of the k-th of the others: its first cell, and its cells per direction bin
     int inner;                              // incident direction nodes (NB Ai^2)
@@ -48,14 +48,14 @@ FN float hat_mean(float lo, float hi, int k) {
 // The light that one part of a lobed patch sends in one direction from one place, for a unit of area: z, p where the direction lies in its bin. The
 // lists are those of the sector at azimuth 0; in another one the numbers are taken from as many sectors further.
 FN void glance(const Coupling &c, int part, int bin, const Between &z, const Between &p, bool wide, int place, const float *x, float *L) {
-    const int *m = c.lobes + 6 * c.part[part], ring = bin / c.NPHI, sector = bin % c.NPHI, nodes = m[4], columns = m[5], ai = c.Ai * c.Ai;
+    const int *m = c.lobes + 7 * c.part[part], ring = bin / c.NPHI, sector = bin % c.NPHI, nodes = m[4], columns = m[5], inner = m[6];
     const int stride = nodes + c.NPHI * columns, *first = c.first + m[0] + (ring * (c.A - 1) + z.k) * (c.A - 1) + p.k, *of = c.of + m[1];
     const float4 *share = (const float4 *)c.share + m[2], *held = (const float4 *)c.numbers + c.begins[part] + size_t(place) * stride;
     const float w[4] = {z.weight(0) * p.weight(0), z.weight(0) * p.weight(1), z.weight(1) * p.weight(0), z.weight(1) * p.weight(1)};
     const bool coloured = m[3] == 3;
     for (int k = first[0], last = first[1]; k < last; ++k) {
         const int node = of[k] & 0xffff, turned = (of[k] >> 16) + sector, turn = turned < c.NPHI ? turned : turned - c.NPHI;
-        const float4 *at = held + node + turn * (node < nodes ? ai : columns), a = share[coloured ? 3 * k : k];
+        const float4 *at = held + node + turn * (node < nodes ? inner : columns), a = share[coloured ? 3 * k : k];
         float r, g, b;
         if (wide) { const float4 s = at[0]; r = s.x; g = s.y; b = s.z; }
         else {

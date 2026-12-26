@@ -22,7 +22,8 @@ stay outgoing states.
 
 S stands for the intrinsic responses of all domains: the surface groups' operators and, where present, the domain
 operators on their boundaries (`medium`: one operator or a list), such as the medium operator M
-(coflo.transport.medium) or the dielectric domain D (coflo.transport.domain).
+(coflo.transport.medium) or the dielectric domain D (coflo.transport.domain). Split states made with a medium's compiled response
+(coflo.transport.medium_factor) hold its numbers on its boundary, and it works on these.
 
 chains (coflo.transport.delta_chains.DeltaChains; coflo_total, explicit_total): for a first-hit reader that takes the
 source's light through delta events (glass, mirrors, narrow lobes) from ray records. A path source -> chain surface ->
@@ -218,13 +219,15 @@ def _respond(incident, operators, spatial, medium, adapter, launches, packets, s
         out = states.respond(incident, out)
     else:
         out = apply_response(incident, operators, spatial, out, layout=layout)
-    incident, target = _directed(incident), _directed(out) if read is None else out.base
     for k, dom in enumerate(_domains(medium)):
         if dom.spec in skip:
             continue
         options = getattr(dom, "response_options", None)
-        dom(incident, target, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k,
-            **({} if options is None else options(seen=seen, part=part)))
+        options = {} if options is None else options(seen=seen, part=part)
+        if states is not None and states.holds(dom):
+            dom.respond(incident, out, **options)
+        else:
+            dom(_directed(incident), _directed(out) if read is None else out.base, adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k, **options)
     return out
 
 
@@ -233,13 +236,16 @@ def _splits(medium):
     return any(getattr(d, "continued", ()) and hasattr(d, "response_options") for d in _domains(medium))
 
 
-def _continued(incident, out, medium, adapter, launches, packets, seed):
+def _continued(incident, out, medium, adapter, launches, packets, seed, states=None):
     """Adds to ``out`` = _respond(incident, ..., seed, part="read") the terms that were left to the reader, from the
     same draws: the sum is the whole response _respond(incident, ..., seed)."""
     for k, dom in enumerate(_domains(medium)):
         if getattr(dom, "continued", ()) and hasattr(dom, "response_options"):
-            dom(_directed(incident), _directed(out), adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k,
-                **dom.response_options(part="continued"))
+            options = dom.response_options(part="continued")
+            if states is not None and states.holds(dom):
+                dom.respond(incident, out, **options)
+            else:
+                dom(_directed(incident), _directed(out), adapter=adapter, launches=launches, packets=packets, seed=seed + 31 * k, **options)
     return out
 
 
@@ -488,7 +494,7 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
         incident = (global_incident if states is None else states.global_incident)(generator, geometry, s)      # E
         _trim(); lap("generator")
     with chain.off(s):
-        out = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip)    # q
+        out = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip, states)    # q
     received = getattr(s, "received", None)
     del s
     lap("response")
@@ -513,13 +519,13 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
     return R, t
 
 
-def _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed, skip=()):
+def _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed, skip=(), states=None):
     """q = S s. With part="read" the reader's q (emit_q) is taken before the terms it continues itself are added."""
     if emit_q is None:
         return S(s, 1, seen=False, skip=skip)
     q = S(s, 1, part=part, skip=skip)
     emit_q(q)
-    return q if part is None else _continued(s, q, medium, adapter, launches, packets, seed)
+    return q if part is None else _continued(s, q, medium, adapter, launches, packets, seed, states)
 
 
 def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, packets, seed, medium=None, coupling=None,
@@ -550,7 +556,7 @@ def explicit_total(adapter, carrier, operators, spatial, *, orders, launches, pa
     S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, states=states, **kw)
     C = lambda x, k: _couple(adapter, carrier, x, launches, packets, seed + k, medium, coupling=coupling, states=states)
     with chain.off(s):
-        q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip); lap("response")
+        q = _first_response(S, s, emit_q, part, medium, adapter, launches, packets, seed + 7, chain.skip, states); lap("response")
     received = getattr(s, "received", None)
     del s
     total = C(q, 101); lap("coupling")

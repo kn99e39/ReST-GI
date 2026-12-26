@@ -88,7 +88,7 @@ class _Leaving:
                 self.size += len(on) * size
                 self.parts.append((part, k, run(on), upload(part.at[on], torch.long)))
                 near.append(m)
-                about.append([*lists, m["colours"], m["nodes"], m["columns"]])
+                about.append([*lists, m["colours"], m["nodes"], m["columns"], m["inner"]])
                 lists += len(m["first"]), len(m["of"]), len(m["share"]) * m["colours"]
         self.data = dict(holds=None, part=None, begins=None, line=None, lobes=None, first=None, of=None, share=None)
         if near:

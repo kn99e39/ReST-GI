@@ -105,7 +105,7 @@ class FirstHitRenderer:
         if split and not able:
             raise ValueError("split states need responses in rotation form, the read state and a generator that starts from s")
         self.operators = rotation_operators(operators, carrier) if rotation else operators
-        self.states = SplitResponse(carrier, self.operators, spatial) if able and split is not False else None
+        self.states = SplitResponse(carrier, self.operators, spatial, domains=medium if isinstance(medium, (list, tuple)) else (medium,)) if able and split is not False else None
         self.chains = None
         if chains is not False and getattr(adapter, "scene", None) is not None:
             settings = dict(events=GLOBAL_CHAIN) if generator is not None else {}

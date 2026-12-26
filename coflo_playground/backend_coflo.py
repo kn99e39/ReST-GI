@@ -63,9 +63,11 @@ class SubsetField:
     """Rows of an outgoing state on a subset of patches, read like a FunctionalField (reads elsewhere give zero)."""
 
     def __init__(self, like, patches, rows):
+        """like: an outgoing state of these lattices, or the readout of a read state."""
         import torch
+        from coflo.transport.field import _node_volume
         car = like.carrier
-        self.carrier, self.lattice, self._node_volume = car, like.lattice, like._node_volume
+        self.carrier, self.lattice, self._node_volume = car, like.lattice, _node_volume(like.lattice, rows.device)
         self.values = rows
         self.row = torch.full((car.NP,), -1, dtype=torch.long, device=rows.device)
         self.row[patches] = torch.arange(len(patches), device=rows.device)
@@ -173,7 +175,6 @@ class CofloBackend:
         kept = self._kept
         if kept is None or kept["car"] is not car or kept["per_node"] != per_node:
             with self.torch.no_grad():
-                states = SplitResponse(car, comp["operators"], SpatialWeights(car, 7, 5, scale, per_node=per_node, seed=2))
                 medium = None if kept is None or kept["car"] is not car else kept["medium"]
                 if medium is None and comp["kernel"] is not None:
                     progress("medium response")
@@ -182,6 +183,7 @@ class CofloBackend:
                     from coflo.transport.domain_factor import CompiledDomain
                     progress("glass response")
                     medium = CompiledDomain(self.scene.dielectric(comp["boundary_net"], "state"))
+                states = SplitResponse(car, comp["operators"], SpatialWeights(car, 7, 5, scale, per_node=per_node, seed=2), domains=(medium,))
                 unread = chain_surfaces(self.scene.fx, car)[car.patch_surface]     # the camera continues its paths there
                 kept = dict(car=car, per_node=per_node, states=states, read=states.readout(unread), features=None, medium=medium)
                 if comp["generator"] is not None:
@@ -418,8 +420,7 @@ class CofloBackend:
             state = image(high)
             if self.q_rows is not None and first:
                 # medium boundary: a read on it takes every order from the state, so n = 1 is the medium's q there
-                like = T if self.read is None else T.base
-                low = cam.read(samples, SubsetField(like, self.q_patches, self.q_rows), medium_only=True)
+                low = cam.read(samples, SubsetField(T if self.read is None else self.read, self.q_patches, self.q_rows), medium_only=True)
                 state = np.stack([image(low), image(high)])
             elif self.q_rows is not None:
                 # medium boundary (transport_camera docstring; the bands of Phase D camera_bands): L2 reads q at x2
@@ -518,7 +519,7 @@ class CofloBackend:
             new = field.assemble(reconstruct=self.scene.reconstruct, **poles).values
         else:
             assemble_values(new, car, (5, 5, 11, 11), **(dict(reconstruct=True) if self.scene.reconstruct else {}), **poles)
-        if q_rows is not None:
+        if q_rows is not None and read is None:             # (else _compose_total has done it)
             assemble_values(q_rows, car, (5, 5, 11, 11), patches=q_patches, **poles)
         if s_rows is not None:
             assemble_values(s_rows, car, (5, 5, 11, 11), patches=q_patches, **poles)
@@ -640,14 +641,17 @@ class CofloBackend:
         split states. kept: _surfaces(). The source state takes the round's number in place of the seed: a new build for
         an edited scene asks the same points of the emitters, a further round of the running mean others."""
         from coflo.transport.compose import coflo_total, explicit_total
+        from coflo.transport.readout import assemble_values
         fx, car = self.scene.fx, self.scene.car
-        states, read, boundary, points = kept["states"], kept["read"], {}, self._source_points()
+        states, read, boundary, points, poles = kept["states"], kept["read"], {}, self._source_points(), bool(self.scene.pole_join)
         gen = self._with_kept_factors(kept, gen)
 
-        def emit_q(q):
-            if q_patches is not None:
+        def emit_q(q):                          # the reader's q on the medium's boundary: the light that the medium scatters, assembled
+            if q_patches is not None and states.holds(medium):
+                boundary["q"] = read.boundary(q, medium, poles)
+            elif q_patches is not None:
                 view, rows, _ = q.rows(q_patches)
-                boundary["q"] = view[rows].reshape(-1, 3)
+                boundary["q"] = assemble_values(view[rows].reshape(-1, 3), car, (5, 5, 11, 11), patches=q_patches, **(dict(poles=True) if poles else {}))
 
         common = dict(launches=settings.launches, packets=settings.packets, seed=seed + 50, medium=medium, emit_q=emit_q,
                       read=read, step=lambda name: check(f"state {name}"), continued=self._through(),

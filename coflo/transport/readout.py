@@ -513,15 +513,25 @@ def assemble_values(values, carrier, sizes, patches=None, chunk=256, reconstruct
         a = values.view(n_rows, carrier.nz, carrier.nphi, ns0 * ns1, na0, na1, 3)
         for p0 in range(0, n_rows, chunk):
             join_directions(a[p0:p0 + chunk])
-    rings = []                                                           # per face: rows of the patches around a pole, its node row
-    for f, k0 in first.items() if poles else ():
+    if poles:
+        join_at_poles(values, carrier, sizes, (first, some))             # after the joins above
+    return values
+
+
+def join_at_poles(values, carrier, sizes, present):
+    """In place, the joins of assemble_values at the poles of sphere faces alone, on values that are joined otherwise. present: _present() of their rows."""
+    plain = len(sizes) == 2
+    ns0, ns1, na0, na1 = (*sizes, 1, 1) if plain else sizes
+    v = values.view(-1, 1 if plain else carrier.NB, ns0, ns1, na0 * na1, 3)
+    rings, (first, some) = [], present                                   # per face: rows of the patches around a pole, its node row
+    for f, k0 in first.items():
         _i, kind, _o, _eu, _ev, nu, nv = carrier._faces[f]
         if kind == "sphere":
             rings.append([(slice(k0, k0 + nu), 0), (slice(k0 + (nv - 1) * nu, k0 + nv * nu), ns1 - 1)])
-    for f, grid in some.items() if poles else ():
+    for f, grid in some.items():
         if carrier._faces[f][1] == "sphere":
             rings.append([(grid[r], n) for r, n in ((0, 0), (len(grid) - 1, ns1 - 1)) if bool((grid[r] >= 0).all())])
-    for ring in rings:                                                   # after the joins above
+    for ring in rings:
         if plain:
             for rows, n in ring:
                 part = v[rows, :, :, n]

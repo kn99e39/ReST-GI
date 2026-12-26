@@ -11,7 +11,9 @@ needs as many numbers per spatial node (coflo.transport.lobes). A split state ho
   lobed patches   (a surface with a response that depends on direction) the numbers of that response's operator: s^2 spatial nodes x
                   numbers x RGB, one such part for every operator whose response the patch has or is read with; and the marginal
                   where a diffuse response shares the patch
-  full patches    (the boundaries of media and dielectrics, whose operators work on them) the functional state as everywhere else:
+                  The boundary of a medium is of this kind too: the numbers of the light that the medium tells apart, and the light that crosses it
+                  on direction nodes of its own (coflo.transport.medium_factor), where the medium's response is made for that (its ``forms``)
+  full patches    (the boundaries of the other domains, whose operators work on direction nodes) the functional state as everywhere else:
                   NB x s^2 x a^2 nodes x RGB, a FunctionalField on these patches
 
 The marginal is exact, not a reduced basis: hats and direction bins sum to one, so the flux of a flat patch and the
@@ -32,7 +34,7 @@ Everything here belongs to the surfaces themselves: which patches are flat, the 
 spatial weights, the operators of the read. No pose enters, so a rigid edit reuses all of it; an edit changes the
 coupling C (coflo.transport.link_coupling) and the states.
 
-  SplitResponse(carrier, operators, spatial)      the surface responses S on split states
+  SplitResponse(carrier, operators, spatial, domains)      the surface responses S on split states
     .incident(), .outgoing()                      empty split states
     .respond(x, out)                              out += S x
     .global_incident(generator, geometry, s)      the learned incident Global state E on split states
@@ -54,7 +56,7 @@ from .link_coupling import hat_stencil, node_mass_ratio
 from .lobes import Columns, Mirror, Weigh, lobe, node_shares
 from .material_readout import MaterialReadout, plain_weights, read_rows
 from .operator import RotationOperator
-from .readout import FlatJoins, _present, assemble_values, join_directions
+from .readout import FlatJoins, _present, assemble_values, join_at_poles, join_directions
 
 DT = torch.float64
 INCIDENT, OUTGOING = (7, 7), (5, 11)                # spatial and angular nodes of the states
@@ -144,6 +146,10 @@ class Part:
     def __len__(self):
         return len(self.at)
 
+    def numbers(self, angular):
+        """How many a node of a state with these angular nodes has: an outgoing or an incident one."""
+        return self.op.leaving if angular == OUTGOING[1] else self.op.numbers
+
 
 class Landing:
     """Where light that arrives by direction on the lobed patches is gathered before it is brought to the numbers: ``row`` [lobed patches] (int32, -1:
@@ -187,12 +193,13 @@ class StateSplit:
         self.parts = [Part(op, None, np.sort(row[on_host(patches)])) for op, patches in lobes]
         for part in self.parts:
             part.patches = upload(order[part.at], torch.long)
+        self.place = {id(part.op): k for k, part in enumerate(self.parts)}
         self._lattices, self._sorted, self._landings = {}, WeakTensorKeyDictionary(), {}
 
     def sizes(self, spatial, angular):
         """The value rows of a state: of the flat patches, of the full ones, of every part of the lobed ones."""
         s = spatial ** 2
-        return len(self.flat_patches) * s, len(self.full_patches) * self.carrier.NB * s * angular ** 2, *(len(p) * p.op.numbers * s for p in self.parts)
+        return len(self.flat_patches) * s, len(self.full_patches) * self.carrier.NB * s * angular ** 2, *(len(p) * p.numbers(angular) * s for p in self.parts)
 
     def lattices(self, spatial, angular, lobed=False):
         """The lattices of the full (or the lobed) patches of states with these nodes."""
@@ -254,7 +261,7 @@ class SplitField:
         flat, full, *held = self.values.split(sizes)
         self.flat = flat.view(-1, s, 3)
         self.full = PatchField(split.carrier, split.full_patches, *self.nodes, values=full, lattices=split.lattices(*self.nodes)) if len(full) else None
-        self.held = [v.view(len(p), p.op.numbers, s, 3) for v, p in zip(held, split.parts)]
+        self.held = [v.view(len(p), p.numbers(self.nodes[1]), s, 3) for v, p in zip(held, split.parts)]
         self.hidden = None                          # [NP] bool: the patches that without() leaves out
         self.dark = None                            # [NP] bool: patches on which the state is known to hold nothing
         car = split.carrier
@@ -263,6 +270,10 @@ class SplitField:
     @property
     def dtype(self):
         return self.values.dtype
+
+    def of(self, op):
+        """The numbers that this state holds for the operator of one of its parts, [patches, numbers, s^2, 3]."""
+        return self.held[self.split.place[id(op)]]
 
     def like(self, values):
         return SplitField(self.split, *self.nodes, values=values[0])
@@ -387,12 +398,13 @@ class SplitField:
 class SplitResponse:
     """The surface responses of a carrier on split states (see the module text). It holds no pose."""
 
-    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01):
+    def __init__(self, carrier, operators, spatial, *, tolerance=.02, reduce=.01, domains=()):
         """operators: {group: compiled K, or its RotationOperator}; the responses are taken as invariant under a turn
-        about the normal. spatial: the SpatialWeights of the composition; groups < 0 are domain boundaries, which keep
-        the direction (their operators work on it). tolerance, reduce: what may be left out of a diffuse response and of the others
-        (see the module text)."""
+        about the normal. spatial: the SpatialWeights of the composition; groups < 0 are domain boundaries. tolerance, reduce: what may be
+        left out of a diffuse response and of the others (see the module text). domains: the domain operators of the composition. The boundary of one with
+        ``forms`` (coflo.transport.medium_factor.CompiledMedium) holds the numbers of these; the other boundaries keep the direction."""
         car = self.carrier = carrier
+        self.domains = [d for d in domains if getattr(d, "forms", ())]
         self.spatial, self.tolerance = spatial, float(tolerance)
         used = [g for g in spatial.groups if g >= 0]
         self.albedo, self.operators = {}, {}                                    # the diffuse groups; the others (coflo.transport.lobes)
@@ -416,9 +428,11 @@ class SplitResponse:
         parts = [(op, listed(needs[g])) for g, op in self.operators.items()]
         if bool(flux.any()):
             parts.append((Columns.uniform(car.nz, car.nphi, OUTGOING[1], INCIDENT[1], car.device), listed(flux)))
+        surfaces = len(parts)                                                   # (behind them the parts of the domains, to which no surface responds)
+        parts += [(form, d.patches) for d in self.domains for form in d.forms]
         self.split = split = StateSplit(car, (primary >= 0) & ~lobed, parts)
         # flat patches, and the flux of lobed ones: spatial weights times albedo, summed over the groups of the patch: one matrix per patch and channel
-        some = torch.cat((split.flat_patches, *(p.patches for p in split.parts[len(self.operators):])))
+        some = torch.cat((split.flat_patches, *(p.patches for p in split.parts[len(self.operators):surfaces])))
         diffuse = torch.zeros((len(some), 3, OUTGOING[0] ** 2, INCIDENT[0] ** 2), dtype=torch.float32, device=car.device)
         row = torch.full((car.NP,), -1, dtype=torch.long, device=car.device)
         row[some] = torch.arange(len(some), device=car.device)
@@ -426,7 +440,7 @@ class SplitResponse:
             patches, W = spatial.groups[g]                                      # (every patch of a diffuse group is among them)
             diffuse.index_add_(0, row[patches], W * rho.float()[None, :, None, None])
         self.matrix, self._responds, self._weighs = diffuse[:len(split.flat_patches)], [], []
-        for part, g in zip(split.parts, [*self.operators, None]):
+        for part, g in zip(split.parts[:surfaces], [*self.operators, None]):
             if g is None:
                 which, W = np.arange(len(part)), diffuse[len(split.flat_patches):]
             else:                                                               # a patch that is only read with the group does not respond with it
@@ -436,7 +450,14 @@ class SplitResponse:
                 which = row[on_host(part.patches)]
             self._responds.append(which >= 0)
             self._weighs.append(Weigh(W[run(which[which >= 0])]))
+        for part in split.parts[surfaces:]:
+            self._responds.append(np.zeros(len(part), dtype=bool))
+            self._weighs.append(None)
         self._whole, self._without = self._steps(None), WeakTensorKeyDictionary()
+
+    def holds(self, domain):
+        """Whether the states hold the numbers of this domain operator, which then works on them (its ``respond``)."""
+        return any(d is domain for d in self.domains)
 
     def _steps(self, hidden):
         """For every part of a state whose rows on the patches ``hidden`` ([NP] bool, or None) are left out: (its Weigh, the rows without a response), either None
@@ -448,7 +469,8 @@ class SplitResponse:
             steps.append((weigh.some(run(np.cumsum(responds)[rows] - 1), run(rows), run(rows)) if len(rows) else None, run(rest) if len(rest) else None))
         dark = None if hidden is None else hidden.clone()
         if dark is not None:
-            dark[self.split.full_patches] = False                               # (there the operators of the domains write)
+            for patches in (self.split.full_patches, *(d.patches for d in self.domains)):
+                dark[patches] = False                                           # (there the operators of the domains write)
         return steps, dark
 
     def _responses(self, hidden):
@@ -565,10 +587,11 @@ def _coefficients(model, geometry, moments):
 
 class _Lobe:
     """The rows of one group with a lobe in a read state: ``part`` of the incident state, the ``weigh`` from there to the rows, the operator of the
-    read, the ``first`` row and the patches."""
+    read, the ``first`` row and the patches. On the boundary of a medium no ``weigh``: its operator writes the numbers, those of the light it scatters and those of
+    ``across``, the light that crosses it."""
 
-    def __init__(self, part, op, weigh, first, patches, own, joins, present):
-        self.part, self.op, self.weigh, self.first, self.patches, self.own, self.joins, self.present = part, op, weigh, first, patches, own, joins, present
+    def __init__(self, part, op, weigh, first, patches, own, joins, present, across=None):
+        self.part, self.op, self.weigh, self.first, self.patches, self.own, self.joins, self.present, self.across = part, op, weigh, first, patches, own, joins, present, across
 
     def __len__(self):
         return len(self.patches)
@@ -602,8 +625,12 @@ class SplitReadout(MaterialReadout):
         flat = torch.isin(row_group, diffuse)
         held = torch.ones_like(flat) if self.unread is None else ~self.unread[self.row_patch]
         rows = lambda mask: torch.nonzero(mask & held)[:, 0]
-        # the rows with direction: those that a domain operator writes, then group after group; in a group the patches' own rows are first
-        self.flat_rows, by_group = rows(flat), [rows(row_group < 0), *(rows(row_group == g) for g in response.operators)]
+        # the rows with direction: those that a domain operator writes, then group after group; in a group the patches' own rows are first. Then those of the media
+        # whose numbers the states hold
+        boundary, own = rows(row_group < 0), torch.zeros(car.NP, dtype=torch.bool, device=dev)
+        own[split.full_patches] = True
+        media = [boundary[torch.isin(self.row_patch[boundary], d.patches)] for d in response.domains]
+        self.flat_rows, by_group = rows(flat), [boundary[own[self.row_patch[boundary]]], *(rows(row_group == g) for g in response.operators), *media]
         self.full_rows = torch.cat(by_group)
         self.slot = torch.full((len(row_group),), NOBODY, dtype=torch.long, device=dev)
         self.slot[self.flat_rows] = torch.arange(len(self.flat_rows), device=dev)
@@ -637,11 +664,17 @@ class SplitReadout(MaterialReadout):
                 two = [b for b in ((0, patches[:own]), (own, patches[own:])) if len(b[1])]
                 self.lobes.append(_Lobe(k, op.joined(), weigh, first, patches, own, FlatJoins(car, two, self.S, self.S), [_present(car, p) for p in (patches[:own], patches[own:])]))
                 first += len(some)
+        for some, domain in zip(media, response.domains):
+            if len(some):
+                patches, (form, across) = self.row_patch[some], domain.forms
+                self.lobes.append(_Lobe(split.place[id(form)], form.joined(), None, first, patches, len(some), FlatJoins(car, [(0, patches)], self.S, self.S), [_present(car, patches), None], across))
+                first += len(some)
 
     def respond(self, incident, operators=None):
         dev, per = self.carrier.device, self.S ** 2
-        out = SplitReadField(self, torch.empty((len(self.flat_rows) * per + len(self.full_rows) * self.per, 3), dtype=torch.float32, device=dev),
-                             [lobe.weigh(incident.held[lobe.part], torch.empty((len(lobe), lobe.op.numbers, per, 3), dtype=torch.float32, device=dev)) for lobe in self.lobes])
+        numbers = [torch.zeros((len(lobe), lobe.op.leaving, per, 3), dtype=torch.float32, device=dev) if lobe.weigh is None                 # (a domain operator adds to it)
+                   else lobe.weigh(incident.held[lobe.part], torch.empty((len(lobe), lobe.op.leaving, per, 3), dtype=torch.float32, device=dev)) for lobe in self.lobes]
+        out = SplitReadField(self, torch.empty((len(self.flat_rows) * per + len(self.full_rows) * self.per, 3), dtype=torch.float32, device=dev), numbers)
         out.flat[:] = torch.einsum("oi,pic->poc", self.plain, incident.marginal(self.flat_patch)) * self.scale[:, None, :]
         if out.base is not None:
             out.base.values.zero_()
@@ -649,6 +682,23 @@ class SplitReadout(MaterialReadout):
 
     def field(self, values):
         return SplitReadField(self, values)
+
+    def boundary(self, state, domain, poles=False):
+        """[patches x NB s^2 a^2, 3]: the light that an outgoing state says a medium scatters, as the direction nodes of an assembled read state on its boundary, for a reader
+        that takes an order from there. domain: the medium's operator, one whose numbers the states hold."""
+        lobe = next(k for k in self.lobes if k.across is domain.forms[1])
+        nodes = torch.empty((len(lobe), self.carrier.NB, self.S ** 2, self.A ** 2, 3), dtype=torch.float32, device=self.carrier.device)
+        return self._assembled(lobe, state.of(domain.forms[0]), nodes, poles).view(-1, 3)
+
+    def _assembled(self, lobe, z, nodes, poles):
+        """The direction nodes of a lobe from its numbers, with the joins between patches: they are the same for every number."""
+        n, numbers = z.shape[:2]
+        v = z.transpose(1, 2).reshape(n * self.S ** 2, numbers * 3)
+        lobe.joins.apply(v)
+        lobe.op.table(v.view(n, self.S ** 2, numbers, 3).transpose(1, 2).contiguous(), nodes)
+        for first, patches, present in lobe.blocks if poles and lobe.joins.rings else ():         # (the join at a pole turns the directions: it needs their nodes)
+            join_at_poles(nodes[first:first + len(patches)], self.carrier, (self.S, self.S, self.A, self.A), present)
+        return nodes
 
     def nbytes(self):
         return (len(self.flat_rows) * self.S ** 2 + len(self.full_rows) * self.per) * 3 * 4
@@ -668,7 +718,7 @@ class SplitReadField:
         flat, domain, _ = values.split((len(r.flat_rows) * r.S ** 2, len(r.domain) * r.per, len(values) - len(r.flat_rows) * r.S ** 2 - len(r.domain) * r.per))
         self.flat, self.full = flat.view(-1, r.S ** 2, 3), values[len(flat):]
         self.base = PatchField(self.carrier, r.domain, r.S, r.A, values=domain, lattices=r.own) if len(domain) else None
-        self._nodes = None
+        self._nodes, self._across = None, {}
 
     @property
     def values(self):
@@ -680,12 +730,27 @@ class SplitReadField:
         r = self.readout
         return self.full[lobe.first * r.per:(lobe.first + len(lobe)) * r.per].view(-1, self.carrier.NB, r.S ** 2, r.A ** 2, 3)
 
+    def of(self, op):
+        """The numbers of a medium's form (CompiledMedium.forms), for its operator to add to."""
+        for k, lobe in enumerate(self.readout.lobes):
+            if lobe.across is op:
+                if k not in self._across:
+                    self._across[k] = torch.zeros((len(lobe), op.leaving, self.readout.S ** 2, 3), dtype=torch.float32, device=self.carrier.device)
+                return self._across[k]
+            if lobe.weigh is None and lobe.part == self.readout.response.split.place[id(op)]:
+                return self.numbers[k]
+        raise KeyError("no rows of this read state belong to that medium")
+
     def _write(self):
         """The direction nodes of the lobes, where they are not there yet."""
-        for lobe, z in zip(self.readout.lobes, self.numbers or ()):
-            if z is not None:
-                lobe.op.table(z, self._rows(lobe))
-        self.numbers = None
+        for k, (lobe, z) in enumerate(zip(self.readout.lobes, self.numbers or ())):
+            nodes = self._rows(lobe)
+            lobe.op.table(z, nodes)
+            if k in self._across:
+                lobe.across.table(self._across[k], nodes, add=True)
+                car, a = self.carrier, self.readout.A
+                join_directions(nodes.view(-1, car.nz, car.nphi, self.readout.S ** 2, a, a, 3))
+        self.numbers, self._across = None, {}
 
     def blocks(self, device=None, copy=False):
         return [self.values if device is None else self.values.detach().to(device, copy=copy)]
@@ -717,17 +782,13 @@ class SplitReadField:
             for part in self.base.values.view(-1, car.nz, car.nphi, r.S ** 2, r.A, r.A, 3).split(256):
                 join_directions(part)
             assemble_values(self.base.values, car, sizes, patches=r.domain, reconstruct=reconstruct, poles=poles, directions=False, present=r.present)
+        if self._across or (reconstruct and any(lobe.joins.edges for lobe in r.lobes)):          # (the reconstruction cuts single values off: it needs the direction nodes)
+            self._write()
         for k, lobe in enumerate(r.lobes):
-            z, nodes = None if self.numbers is None else self.numbers[k], self._rows(lobe)
-            # the join at a pole turns the directions and the reconstruction cuts single values off: they need the direction nodes
-            if z is not None and not (poles and lobe.joins.rings) and not (reconstruct and lobe.joins.edges):
-                n, numbers = z.shape[:2]
-                v = z.transpose(1, 2).reshape(n * r.S ** 2, numbers * 3)
-                lobe.joins.apply(v)
-                lobe.op.table(v.view(n, r.S ** 2, numbers, 3).transpose(1, 2).contiguous(), nodes)
+            nodes = self._rows(lobe)
+            if self.numbers is not None:
+                r._assembled(lobe, self.numbers[k], nodes, poles)
                 continue
-            if z is not None:
-                lobe.op.table(z, nodes)
             for first, patches, present in lobe.blocks:
                 assemble_values(nodes[first:first + len(patches)].reshape(-1, 3), car, sizes, patches=patches, reconstruct=reconstruct, poles=poles, directions=False, present=present)
         self.numbers = None

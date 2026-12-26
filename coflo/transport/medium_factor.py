@@ -14,28 +14,42 @@ The two outer steps are geometry. Along a ray that enters the medium the first c
 exp(-sigma t), and the radiance that leaves along a ray is the integral of the last collisions times exp(-sigma t). The
 collisions are kept on a lattice in the medium with about a mean free path between nodes. What is learned is the matrix
 between the nodes of the lattice, one per colour channel, fitted by least squares to the kernel (AtomScatterKernel): to the
-flux of every exit address per spatial and per angular node, for atoms all over the boundary. A state with 2,401 nodes per
-address passes through a thousand numbers per channel without losing its directions, the radiance that leaves is continuous
+flux of every exit address per spatial and per angular node, for atoms all over the boundary. The radiance that leaves is continuous
 across the borders of the patches, and nothing is drawn at random when a state is applied.
+
+What the outer steps make of the light, a medium does not see in full either. Where in the medium light collides first says little about the direction it came from,
+so at a node of the boundary some tens of numbers, the largest singular directions of the whole response in the L2 norm of radiance, say all of the incident
+light that the medium tells apart; as many say the directions of what it sends. And of all the light on a patch the medium tells some hundred parts apart. So
+the outer steps are kept as products of small matrices, from numbers to numbers:
+
+    numbers at the nodes of a patch -> its parts -> first collisions -> last collisions -> parts -> numbers
+
+A split state holds these numbers on the boundary of a medium in place of its direction nodes (coflo.transport.split_states), as it does on a glossy patch
+(coflo.transport.lobes). ``directions`` and ``parts`` say what may be left out.
+
+Light that crosses the medium without a collision keeps its direction. It is a part of the state for itself: direction nodes (lobes.Nodes), and a matrix of paths
+between them (coflo.transport.state_matrix). Its lattices have wider intervals than those of the functional states: the paths are drawn, and with the same number of
+paths wider hats hold more of them. Against a converged matrix they are nearer than the states' own lattices, in a thick and in a thin medium (WL148C).
 
 The form holds for isotropic scattering (a medium that prefers directions would need the direction at the collisions as
 well) and for a kernel in product form. ``ScatterFactor.left`` is what the fit leaves of the kernel, atom by atom.
 
 CompiledMedium puts the factor behind the interface of the sampled operator; the composition (coflo.transport.compose)
-takes it as it is.
+takes it as it is, on functional states as on split ones.
 """
 
-import warnings
+import math
 
 import torch
 
 from ..physical.interop import index_torch, to_dr3, to_torch3
 from ..physical.tracing import EPS
+from .lobes import Columns, Nodes, node_shares
 from .medium import atom_features
 from .state_matrix import StateMatrix, patch_rows
 
 DT = torch.float64
-INCIDENT, OUTGOING = (7, 7), (5, 11)            # (spatial, angular) nodes of the states a medium works on
+INCIDENT, OUTGOING = (7, 7), (5, 11)            # (spatial, angular) nodes of the functional states a medium works on
 
 
 def _hats(t, size):
@@ -122,18 +136,6 @@ class CollisionLattice:
         self.row[used] = torch.arange(len(used), device=used.device)
         self.count = len(used)
 
-    def compressed(self, table, rows, transposed=False):
-        """A table as compressed rows [rows, nodes in use], or transposed, one per channel."""
-        at, node, weights = table[0], self.row[table[1]], table[2]
-        shape = (rows, self.count)
-        if transposed:
-            order = torch.argsort(node, stable=True)
-            at, node, weights, shape = node[order], at[order], weights[order], shape[::-1]
-        start = torch.cat([torch.zeros(1, dtype=torch.long, device=at.device), torch.cumsum(torch.bincount(at, minlength=shape[0]), 0)])
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")                                         # torch calls its compressed rows a beta feature
-            return [torch.sparse_csr_tensor(start.int(), node.int(), w.contiguous(), size=shape) for w in weights.unbind(1)]
-
     def dense(self, table, first, rows, channel):
         """Rows first .. first + rows of a table as a full matrix over the nodes in use."""
         a, b = torch.searchsorted(table[0], torch.tensor([first, first + rows], device=table[0].device)).tolist()
@@ -186,16 +188,89 @@ class TooThick(ValueError):
     pass
 
 
+def _root(x):
+    """The square root of a symmetric matrix without negative eigenvalues."""
+    size, V = torch.linalg.eigh(x)
+    return (V * size.clamp_min(0).sqrt()) @ V.T
+
+
+def _parts(A, least, block=96, rounds=2):
+    """[P, n, R]: for each of the matrices A [P, m, n] its orthonormal right singular directions, those with values above ``least`` first, R the largest number of
+    these. By subspace iteration on ``block`` directions, or more where all of them are above."""
+    gen, top = torch.Generator(device=A.device).manual_seed(1), min(A.shape[1:])
+
+    def level(x):                                                                   # orthonormal columns; those without a value of their own come out small
+        for _ in range(2):
+            x = x / torch.linalg.vector_norm(x, dim=1, keepdim=True).clamp_min(1e-30)
+            G = x.mT.double() @ x.double()
+            G.diagonal(dim1=1, dim2=2).add_(1e-11 * G.shape[1])
+            x = torch.linalg.solve_triangular(torch.linalg.cholesky(G), x.mT.double(), upper=False).mT.float()
+        return x
+    while True:
+        k = min(block, top)
+        x = level(torch.randn((len(A), A.shape[2], k), device=A.device, generator=gen))
+        for _ in range(rounds):
+            x = level(A.mT @ level(A @ x))
+        y = A @ x
+        size, V = torch.linalg.eigh((y.mT.double() @ y.double()).cpu())              # (many small ones: faster on the host)
+        many = max(1, int((size.clamp_min(0).sqrt() > least).sum(1).max()))
+        if many < k or k == top:
+            return x @ V.flip(2)[:, :, :many].float().to(A.device)
+        block *= 2
+
+
+def _by_frequency(D, spread, m_out, nz, nphi, least):
+    """The directions of light that leaves, for lobes.Columns. D [NB A^2, K]: orthonormal in the L2 norm of radiance; m_out [nz A^2]: the measures of the nodes of a sector
+    (node_shares); spread [K, K]: the root of the covariance of the light's coefficients in the directions D. The covariance is taken as the mean over all turns by whole
+    azimuth sectors, so a direction belongs to one azimuth frequency. Kept are those with a deviation above ``least`` of the largest. -> (what the columns send into the
+    sector at azimuth 0 [1, nz A^2, R], the frequency of every column, its partner, [R, K]: the numbers of the columns from the coefficients)."""
+    nodes = len(D) // (nz * nphi)
+    waves = torch.fft.fft(D.view(nz, nphi, nodes, -1).transpose(1, 2).reshape(nz * nodes, nphi, -1).to(torch.complex128), dim=1)       # [nz A^2, frequency, K]
+    found = []
+    for m in range(nphi // 2 + 1):
+        wave = waves[:, m] if 0 < 2 * m < nphi else waves[:, m].real                 # (no phase at the frequencies that have no partner)
+        found.append((wave, wave @ spread.to(wave.dtype)))
+        found[-1] += torch.linalg.eigh(found[-1][1].mH @ found[-1][1])
+    top, sent, tell, frequency, partner = max(float(size[-1]) for _, _, size, _ in found), [], [], [], []
+    for m, (wave, seen, size, V) in enumerate(found):
+        keep, pair = (size > least ** 2 * top).nonzero()[:, 0].flip(0), 0 < 2 * m < nphi
+        if not len(keep):
+            continue
+        U, scale = seen @ V[:, keep] / size[keep].sqrt(), math.sqrt((1 + pair) / nphi)
+        u, t = U * m_out.sqrt()[:, None] * scale, (U.mH @ wave) * scale
+        sent.append(torch.stack((u.real, -u.imag), -1).flatten(1) if pair else u)
+        tell.append(torch.stack((t.real, t.imag), 1).flatten(0, 1) if pair else t)
+        frequency += [m] * sent[-1].shape[1]
+        partner += [1, -1] * len(keep) if pair else [0] * len(keep)
+    return torch.cat(sent, 1)[None], frequency, partner, torch.cat(tell)
+
+
+class Scattered(Columns):
+    """The light that a medium scatters, as a part of a split state: at a node of the boundary the numbers of the incident light that the medium tells apart (E),
+    and those that say the directions of the light it sends. From the ones to the others leads the ScatterFactor."""
+
+    def __init__(self, nz, nphi, arriving, sent, frequency, partner, m_out):
+        self._set(nz, nphi, arriving, sent, frequency, partner, m_out)
+
+    def flux(self):
+        """[numbers going out]: the flux that a unit of each sends, over all directions."""
+        return self._whole(self._sent).sum((0, 1))
+
+    def dense(self):
+        raise TypeError("the light that leaves a medium at a point is not that which arrives there")
+
+
 class ScatterFactor:
     """The scattered response of a medium asset (see the module text)."""
 
     @torch.no_grad()
     def __init__(self, operator, lengths, *, spacing=1., cells=24, inward=(12, 24), outward=(9, 16), per_address=4,
-                 ridge=1e-5, seed=1):
+                 ridge=1e-5, seed=1, directions=.005, parts=.001):
         """operator: an AtomMediumOperator with a product-form kernel; lengths(point, travel) -> path of world rays through
         the medium. spacing: of the lattice, in mean free paths; cells: the most cells along the asset's longest side
         (beyond it the medium is too thick for this form and an error is raised). inward, outward: elevations and azimuths of the rays at every spatial node. per_address: atoms per boundary
-        address the matrix is fitted on."""
+        address the matrix is fitted on. directions: the numbers of a node leave out what changes less than this share of what the first of them does; parts: those of a patch
+        what is below this share of the whole response (its largest singular value)."""
         car, kernel, table = operator.car, operator.kernel, operator.table
         dev, NB, P = car.device, car.NB, len(operator.patches)
         self.patches, self.NB = operator.patches, NB
@@ -234,22 +309,21 @@ class ScatterFactor:
         atoms = L.table(lambda row: tuple(v[row] for v in atoms), n)
         L.use(enter, leave, atoms)
         C, D = len(sigma), lattices[1].count
-        self.enter, self.leave = L.compressed(enter, rows_in, transposed=True), L.compressed(leave, rows_out)
         # ---- states to and from the directions of the rays; the measure of the outgoing nodes
         ns, na = OUTGOING[0] ** 2, OUTGOING[1] ** 2
-        self.angle_in = lattices[0].weights(INCIDENT[1]).float()                    # [NB 49, rays inward]
+        angle_in = lattices[0].weights(INCIDENT[1])                                 # [NB 49, rays inward]
         volume = lambda n: torch.tensor([.5] + [1.] * (n - 2) + [.5], dtype=DT, device=dev) / (n - 1)
         i, j = _pairs(OUTGOING[1])
         measure = (volume(OUTGOING[1])[i] * volume(OUTGOING[1])[j]).repeat(NB) * car.bin_projected.to(DT).repeat_interleave(na)
-        self.angle_out = (lattices[1].weights(OUTGOING[1]) * measure[:, None]).float()      # [NB 121, D]
+        angle_out = (lattices[1].weights(OUTGOING[1]) * measure[:, None]).float()   # [NB 121, D]
         i, j = _pairs(OUTGOING[0])
         mass = getattr(car, "node_mass", lambda size: None)(OUTGOING[0])            # of the u hats, in a chart that is not uniform
         mass = volume(OUTGOING[0]).expand(P, -1) if mass is None else mass[self.patches].to(DT)
-        self.area = (car.patch_area[self.patches].to(DT)[:, None] * mass[:, i] * volume(OUTGOING[0])[j]).float()     # [P, 25]
+        area = (car.patch_area[self.patches].to(DT)[:, None] * mass[:, i] * volume(OUTGOING[0])[j]).float()          # [P, 25]
         # ---- least squares: leave . matrix . enter = kernel
         V = [L.dense(atoms, 0, n, c) for c in range(C)]
         logp = torch.cat([kernel.patch_logp(f, table).exp() * kernel.albedo(f)[:, None] for f in features.split(16384)])     # [n, P, 3]
-        by_bin = self.angle_out.view(NB, na, D).sum(1)                              # [NB, D]
+        by_bin = angle_out.view(NB, na, D).sum(1)                                   # [NB, D]
         # every marginal node counts by the square of its flux over that of an even distribution
         ws, wa = float(OUTGOING[0]), float(OUTGOING[1])
         gram = torch.zeros(C, L.count, L.count, dtype=DT, device=dev)
@@ -260,9 +334,9 @@ class ScatterFactor:
             for c in range(C):
                 d = L.dense(leave, j * ns * D, ns * D, c)
                 used = torch.nonzero(d.sum(0) > 0)[:, 0]
-                d = d[:, used].view(ns, D, -1) * self.area[j][:, None, None]
+                d = d[:, used].view(ns, D, -1) * area[j][:, None, None]
                 xs = torch.einsum("bd,sdy->bsy", by_bin, d).flatten(0, 1) * ws
-                xa = (self.angle_out @ d.sum(0)) * wa
+                xa = (angle_out @ d.sum(0)) * wa
                 gram[c][used[:, None], used] += (xs.T @ xs + xa.T @ xa).double()
                 leaves.append((used, xs, xa))
             for a in range(0, n, chunk):
@@ -293,39 +367,89 @@ class ScatterFactor:
             matrix.append(m.float())
         self.left = (max(left, 0.) / size) ** .5                                    # atom by atom, over all exit nodes
         self.matrix = torch.stack(matrix)                                           # [3, nodes, nodes]
+        self._to_numbers(car, enter, leave, angle_in, angle_out.to(DT), area.to(DT), float(directions), float(parts))
         # what the lattices lose or add on the way, taken back for an even illumination of the whole boundary
         even = (car.patch_area[self.patches].to(DT)[:, None] * car.bin_projected.to(DT)).float()             # [P, NB]
         v = volume(INCIDENT[0]), volume(INCIDENT[1])
-        nodes = (torch.outer(v[0], v[0]).reshape(-1, 1) * torch.outer(v[1], v[1]).reshape(1, -1)).float()
-        out = (self.radiance((even[:, :, None, None] * nodes)[..., None].expand(-1, -1, -1, -1, 3)) * self.area[:, :, None, None]
-               * self.angle_out.sum(0)[:, None]).sum((0, 1, 2), dtype=DT)
+        nodes = (torch.outer(v[1], v[1]).reshape(-1, 1) * torch.outer(v[0], v[0]).reshape(1, -1)).float()
+        arriving = self.form.encode((even[:, :, None, None] * nodes).flatten(1, 2)[..., None].expand(-1, -1, -1, 3))
+        out = torch.einsum("pksc,k->c", self.apply(arriving, torch.zeros((P, self.form.leaving, ns, 3), device=dev)).to(DT), self.form.flux())
         true = torch.einsum("a,ac->c", even.view(-1)[address].to(DT) / per_address, logp.sum(1, dtype=DT))
         self.matrix *= (true / out).float()[:, None, None]
 
+    def _to_numbers(self, car, enter, leave, angle_in, angle_out, area, directions, parts):
+        """The numbers of a node, coming in and going out (``form``, a Scattered), and both outer steps as products between them and the lattice:
+          gather [P, parts, numbers x 49], first [N, P x parts], last [P x parts, N], spread [P, numbers x 25, parts], one of each for a channel of sigma.
+        All in the L2 norm of radiance, where a node counts by its area and its projected solid angle. That says which numbers matter; what is applied are the tables of the rays."""
+        L, P, N, dev = self.lattice, len(self.patches), self.lattice.count, area.device
+        inner, outer = INCIDENT[0] ** 2, OUTGOING[0] ** 2
+        everywhere = lambda m: m.view(car.nz, 1, -1).expand(-1, car.nphi, -1).reshape(-1)               # from the nodes of a sector to those of all
+        m_in, m_out = everywhere(node_shares(car.nz, car.nphi, INCIDENT[1], dev)), node_shares(car.nz, car.nphi, OUTGOING[1], dev)
+        axis = torch.tensor([.5] + [1.] * (INCIDENT[0] - 2) + [.5], dtype=DT, device=dev) / (INCIDENT[0] - 1)
+        spot = car.patch_area[self.patches].to(DT)[:, None] * torch.outer(axis, axis).reshape(1, -1)                    # [P, 49]
+        (Qi, Ri), (Qo, Ro) = torch.linalg.qr(angle_in * m_in.sqrt()[:, None]), torch.linalg.qr(angle_out / everywhere(m_out).sqrt()[:, None])
+
+        def block(table, R, nodes, weight, p, c):                                   # [spatial nodes, orthonormal directions, N] of a patch
+            rows = nodes * R.shape[1]
+            return torch.einsum("kd,sdn->skn", R.float(), L.dense(table, p * rows, rows, c).view(nodes, -1, N)) * weight[p].float().sqrt()[:, None, None]
+        coming = lambda p, c: block(enter, Ri, inner, spot, p, c)
+        going = lambda p, c: block(leave, Ro, outer, area, p, c)
+        gram = lambda of, c: sum((x.T @ x).to(DT) for x in (of(p, c).reshape(-1, N) for p in range(P)))
+        M, C = self.matrix.to(DT), enter[2].shape[1]
+        ahead, behind, whole = [], [], 0.                       # per channel the roots of: what the first collisions cause outside, what white light makes of the last ones
+        for c in range(C):
+            of = M[c::C]                                        # (the colours that share this channel)
+            H, Z = gram(going, c), gram(coming, c)
+            ahead.append(_root((of.mT @ H @ of).mean(0)))
+            behind.append(_root((of @ Z @ of.mT).mean(0)))
+            whole = max(whole, float(torch.linalg.eigvalsh(ahead[-1] @ Z @ ahead[-1])[-1].sqrt()))
+        spread = lambda of, by: sum(torch.einsum("skn,sln->kl", x, x).to(DT) for x in (of(p, c) @ by[c].float() for c in range(C) for p in range(P)))
+        size, V = torch.linalg.eigh(spread(coming, ahead))
+        V = V[:, size > directions ** 2 * size[-1]].flip(1)
+        sent, frequency, partner, tell = _by_frequency(Qo, _root(spread(going, behind)), m_out, car.nz, car.nphi, directions)
+        self.form = Scattered(car.nz, car.nphi, (Qi @ V) / m_in.sqrt()[:, None], sent, frequency, partner, m_out)
+        K, T = self.form.numbers, self.form.leaving
+        some = max(1, (1 << 28) // (N * max(inner * K, outer * T)))                 # patches at a time
+        ga, fi, la, sp = ([[] for _ in range(C)] for _ in range(4))
+        for c in range(C):
+            for ps in torch.arange(P).split(some):
+                A = torch.stack([torch.einsum("kl,skn->nsl", V.float(), coming(p, c)).reshape(N, -1) for p in ps.tolist()])                # [.., N, 49 K]
+                v = _parts(ahead[c].float() @ A, parts * whole)
+                fi[c].append(A @ v)
+                ga[c].append(v.view(len(ps), inner, K, -1) / spot[ps].float().sqrt()[:, :, None, None])
+                A = torch.stack([torch.einsum("lk,skn->nsl", tell.float(), going(p, c)).reshape(N, -1) for p in ps.tolist()])               # [.., N, 25 T]
+                u = _parts(behind[c].float() @ A, parts * whole)
+                la[c].append(A @ u)
+                sp[c].append(u.view(len(ps), outer, T, -1) * area[ps].float().sqrt()[:, :, None, None])
+
+        def together(v, order):                                                     # as many parts for every patch and channel
+            most = max(x.shape[-1] for of in v for x in of)
+            return [order(torch.cat([torch.nn.functional.pad(x, (0, most - x.shape[-1])) for x in of])).contiguous() for of in v]
+        self.gather = together(ga, lambda x: x.permute(0, 3, 2, 1).flatten(2))
+        self.first = together(fi, lambda x: x.permute(1, 0, 2).flatten(1))
+        self.last = together(la, lambda x: x.permute(0, 2, 1).flatten(0, 1))
+        self.spread = together(sp, lambda x: x.permute(0, 2, 1, 3).flatten(1, 2))
+
     def nbytes(self):
-        t = [self.matrix, self.angle_in, self.angle_out, self.area]
-        t += [v for d in self.enter + self.leave for v in (d.crow_indices(), d.col_indices(), d.values())]
-        return sum(v.numel() * v.element_size() for v in t)
+        return sum(v.numel() * v.element_size() for v in (self.matrix, self.form.E, *self.gather, *self.first, *self.last, *self.spread))
 
     @staticmethod
     def _each(tables, x):
-        """The tables on [n, 3] values: one table for all channels, or one for each"""
-        return tables[0] @ x if len(tables) == 1 else torch.stack([(d @ x[:, c:c + 1])[:, 0] for c, d in enumerate(tables)], -1)
+        """The tables on [.., n, 3] values: one table for all channels, or one for each"""
+        return tables[0] @ x if len(tables) == 1 else torch.cat([d @ x[..., c:c + 1] for c, d in enumerate(tables)], -1)
 
-    def radiance(self, incident):
-        """The incident rows [P, NB, 2401, 3] -> radiance that leaves at the spatial nodes in the directions of the rays
-        [P, 25, D, 3]."""
-        P, NB = len(self.patches), self.NB
-        x = incident.reshape(P, NB, INCIDENT[0] ** 2, INCIDENT[1] ** 2, 3)
-        x = torch.einsum("pbnac,bad->pndc", x, self.angle_in.view(NB, INCIDENT[1] ** 2, -1)).reshape(-1, 3)
-        z = torch.bmm(self.matrix, self._each(self.enter, x).T[..., None])[..., 0].T.contiguous()
-        return self._each(self.leave, z).view(P, OUTGOING[0] ** 2, -1, 3).clamp_min_(0)
-
-    def apply(self, incident, out):
-        """out (rows of the patches [P, NB, 3025, 3]) += the scattered response to the incident rows [P, NB, 2401, 3]."""
-        y = self.radiance(incident) * self.area[:, :, None, None]
-        y = torch.einsum("psdc,ad->psca", y, self.angle_out)                        # [P, 25, 3, NB 121]
-        out.view(len(y), self.NB, OUTGOING[0] ** 2, -1, 3).add_(y.view(len(y), OUTGOING[0] ** 2, 3, self.NB, -1).permute(0, 3, 1, 4, 2))
+    def apply(self, arriving, leaving):
+        """leaving [P, numbers going out, 25, 3] += the scattered response to arriving [P, numbers coming in, 49, 3]."""
+        P = len(self.patches)
+        z = self._each(self.first, self._each(self.gather, arriving.reshape(P, -1, 3)).reshape(-1, 3))
+        z = torch.bmm(self.matrix, z.T[..., None])[..., 0].T
+        z = self._each(self.last, z).view(P, -1, 3)
+        to = leaving.view(P, -1, 3)
+        if len(self.spread) == 1:
+            to.baddbmm_(self.spread[0], z)
+        else:
+            to += self._each(self.spread, z)
+        return leaving
 
 
 def compiled_medium(operator, adapter, **options):
@@ -342,17 +466,19 @@ def compiled_medium(operator, adapter, **options):
 class CompiledMedium:
     """M = M_scat + M_ball of a medium asset: M_scat from its factor, M_ball as a matrix of its paths
     (coflo.transport.state_matrix). Takes the place of an AtomMediumOperator in a composition on states, in every pose of
-    the object.
+    the object. ``forms``: the parts that a split state has on the boundary (coflo.transport.split_states), one for each term.
 
     The light that crosses without a collision goes straight on from every node of the incident state. Of a medium many mean free
     paths thick most of it arrives with nothing: a path that brings less than ``faint`` of its light across is kept with a
     probability in proportion to that, and then stands for the ones left out."""
 
-    def __init__(self, operator, adapter, *, faint=.02, seed=1, **options):
+    def __init__(self, operator, adapter, *, faint=.02, paths=2., nodes=(4, 6), seed=1, **options):
         """operator: the AtomMediumOperator of the asset in the pose the adapter's scene has now (the paths through the
-        medium are ray queries). options: of ScatterFactor."""
+        medium are ray queries). paths: for a node of the light that arrives; nodes: the direction nodes along an axis of a bin for the light that crosses, coming in
+        and going out (lobes.Nodes). options: of ScatterFactor."""
         self.operator = operator
-        self.car, self.spec, self.patches = operator.car, operator.spec, operator.patches
+        car = self.car = operator.car
+        self.spec, self.patches = operator.spec, operator.patches
         self.continued, self.response_options = operator.continued, operator.response_options
         self.scatter = ScatterFactor(operator, lambda point, travel: self._across(adapter, point, travel)[1], seed=seed, **options)
 
@@ -363,7 +489,10 @@ class CompiledMedium:
             patch, bins, q, _ = self.car.address(torch.full_like(on, self.spec), to_torch3(si.p)[on], travel[on], prim)
             flux = torch.exp(-torch.as_tensor(operator.sigma, dtype=DT, device=on.device) * length[on, None])
             return on, (patch, bins, q), flux.expand(-1, 3)
-        self.crossing = StateMatrix(self.car, self.patches, straight, each=2., ends=1, least=faint, most=1 << 26, seed=seed)
+        across = Nodes(car.nz, car.nphi, *nodes, incident=INCIDENT[1], outgoing=OUTGOING[1], device=car.device)
+        self.crossing = StateMatrix(car, self.patches, straight, each=paths, ends=1, least=faint, most=1 << 26, seed=seed,
+                                    nodes=((INCIDENT[0], across.coming), (OUTGOING[0], across.going)), by_direction=True)
+        self.forms = self.scatter.form, across
 
     def _across(self, adapter, point, travel):
         """(where world rays from the medium's boundary through it meet the boundary again, the way there: 0 where they do not)."""
@@ -378,17 +507,29 @@ class CompiledMedium:
         return self.scatter.nbytes() + self.crossing.nbytes()
 
     @torch.no_grad()
-    def __call__(self, incident, out, *, terms=("scattered", "ballistic"), **_):
-        """The interface of AtomMediumOperator (whose packets, seed and exits per atom have no part here)."""
+    def respond(self, incident, out, *, terms=("scattered", "ballistic"), **_):
+        """out += the response to incident, on two split states that hold this medium's numbers: ``of`` gives them for a form. An outgoing or a read state."""
+        scattered, across = self.forms
         if "scattered" in terms:
-            x, (y, own) = patch_rows(incident, self.patches)[0].float(), patch_rows(out, self.patches)
-            if own and y.dtype == torch.float32:
-                self.scatter.apply(x, y)
-            else:
-                part = torch.zeros(y.shape, device=y.device)
-                self.scatter.apply(x, part)
-                view, rows, _ = out.rows(self.patches)
-                view[rows] += part.to(view.dtype)
+            self.scatter.apply(incident.of(scattered), out.of(scattered))
         if "ballistic" in terms:
-            self.crossing(incident, out)
+            self.crossing.add(incident.of(across).view(-1, 3), out.of(across).view(-1, 3))
+        return out
+
+    @torch.no_grad()
+    def __call__(self, incident, out, *, terms=("scattered", "ballistic"), **_):
+        """The interface of AtomMediumOperator, on functional states (whose packets, seed and exits per atom have no part here)."""
+        P, NB, (S, A), (So, Ao) = len(self.patches), self.car.NB, INCIDENT, OUTGOING
+        x, (y, own) = patch_rows(incident, self.patches)[0].float(), patch_rows(out, self.patches)
+        light = x.reshape(P, NB, S * S, A * A, 3).transpose(2, 3).reshape(P, NB * A * A, S * S, 3)
+        whole = own and y.dtype == torch.float32                                    # the state's own memory: add to it in place
+        to = (y if whole else torch.zeros(y.shape, device=y.device)).view(P, NB, So * So, Ao * Ao, 3)
+        for form, term, respond in zip(self.forms, ("scattered", "ballistic"), (self.scatter.apply, lambda a, b: self.crossing.add(a.reshape(-1, 3), b.view(-1, 3)))):
+            if term in terms:
+                z = torch.zeros((P, form.leaving, So * So, 3), device=y.device)
+                respond(form.encode(light), z)
+                form.table(z, to, add=True)
+        if not whole:
+            view, rows, _ = out.rows(self.patches)
+            view[rows] += to.view(y.shape).to(view.dtype)
         return out

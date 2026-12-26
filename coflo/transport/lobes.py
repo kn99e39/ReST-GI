@@ -10,7 +10,7 @@ in place of x itself (coflo.transport.split_states). Every step between two stat
   the response          weights the spatial nodes by the material (``Weigh``) and is done: the numbers stay what they are
   what it sends         is computed when somebody reads the state by direction, and only then
 
-Two forms of an operator:
+Two forms of an operator, and a third for light that no surface response touches:
 
   Columns   K = D E^T, with the singular values below ``tolerance`` x albedo left out. K commutes with a turn about the normal by whole
             azimuth sectors, so a column belongs to one azimuth frequency and what it sends into one sector says what it sends into
@@ -18,8 +18,12 @@ Two forms of an operator:
   Mirror    an operator that tells nearly all directions apart, because its lobe is narrower than a direction bin. A state holds the
             direction nodes themselves. An outgoing direction gets its light from a few tens of incident nodes around the mirror
             direction and, below that, from a smooth rest of a few columns with the same tolerance
+  Nodes     light that keeps its direction on its way through an object and leaves at another place: direction nodes, on lattices of their own
 
-and two ways to read what it sends:
+The numbers of an incident state (``numbers`` of them) and those of an outgoing one (``leaving``) are the same for the response of a surface, which only weights
+them. A medium leads from the ones to others (coflo.transport.medium_factor), and there may be more of the one kind than of the other.
+
+There are two ways to read what an operator sends:
 
   ``table``     all outgoing direction nodes at once, for a camera, which asks for many directions of a point
   ``near``      one direction at a time: the lists of the numbers that a cell of directions takes light from, tens to hundreds of them. The entries
@@ -57,6 +61,20 @@ def node_shares(nz, nphi, nodes, device="cuda"):
 
 def program(nphi):
     return Program(Path(__file__).with_suffix(".cu"), NPHI=int(nphi))
+
+
+def _from_modes(coefficients, table):
+    """The direction nodes of the state sum_r coefficients[p, b, c, r] B_r: coefficients [patches, NB, 3, K], table [K, S^2, nodes of a bin] -> [patches, NB x these, S^2, 3]."""
+    (n, NB, _, K), (_, nodes, inner) = coefficients.shape, table.shape
+    out = coefficients.float().reshape(-1, K) @ table.mT.reshape(K, -1)                           # [n NB 3, inner S^2]
+    return out.view(n * NB, 3, -1).mT.reshape(n, NB * inner, nodes, 3)
+
+
+def _arrange(form, weigh, held, out):
+    """The direction nodes that ``held`` has at the places of ``weigh``, in the order of arranged()."""
+    some = held if weigh.of is None else held[weigh.of]
+    form.run.arrange(weigh.jobs * weigh.rows * form.leaving, weigh.matrix.contiguous(), weigh.rows, weigh.matrix.shape[-1], some.contiguous(), form.leaving, out.shape[2], out)
+    return some
 
 
 class Weigh:
@@ -149,6 +167,10 @@ class Columns:
     def numbers(self):
         return self.E.shape[1]
 
+    @property
+    def leaving(self):
+        return self._sent.shape[2]
+
     def encode(self, x):
         """[patches, direction nodes, rows, 3] -> [patches, numbers, rows, 3]."""
         n, N, rows, _ = x.shape
@@ -205,9 +227,9 @@ class Columns:
             sent = (self._sent / (math.pi * self.m_out)[:, None] if radiance else self._sent).expand(3, -1, -1)
             a = round(math.sqrt(sent.shape[1] // self.nz))
             width, first = -(-a * a * 3 // 32) * 32, [sum(f < m for f in self.frequency) for m in range(self.nphi // 2 + 2)]
-            lines = torch.zeros((self.numbers, self.nz, width), dtype=torch.float32, device=sent.device)
-            lines[:, :, :a * a * 3] = sent.permute(2, 1, 0).reshape(self.numbers, self.nz, -1)
-            self._ready[radiance] = self.run.struct("Columns", sent=lines, first=torch.tensor(first, dtype=torch.int32, device=sent.device), R=self.numbers, nz=self.nz, A=a), width
+            lines = torch.zeros((self.leaving, self.nz, width), dtype=torch.float32, device=sent.device)
+            lines[:, :, :a * a * 3] = sent.permute(2, 1, 0).reshape(self.leaving, self.nz, -1)
+            self._ready[radiance] = self.run.struct("Columns", sent=lines, first=torch.tensor(first, dtype=torch.int32, device=sent.device), R=self.leaving, nz=self.nz, A=a), width
         data, width = self._ready[radiance]
         self.run.decode(len(held) * held.shape[2] * self.nz * width, data.set(rows=held.shape[2], add=int(add)), held, values)
         return values
@@ -217,21 +239,21 @@ class Columns:
     def near(self):
         """As Mirror.near: every cell of directions takes light from all columns."""
         if self._near is None:
-            corner, C = _corners(self.nz, round(math.sqrt(len(self.m_out) // self.nz)), self.E.device), self.numbers
+            corner, C = _corners(self.nz, round(math.sqrt(len(self.m_out) // self.nz)), self.E.device), self.leaving
             share = (self._sent / (math.pi * self.m_out)[:, None])[:, corner].permute(1, 3, 0, 2).reshape(len(corner) * C, len(self._sent), 4)
             index = lambda v: torch.as_tensor(v, dtype=torch.int32, device=self.E.device)
             self._near = dict(first=torch.arange(len(corner) + 1, dtype=torch.int32, device=self.E.device) * C, of=index(range(C)).repeat(len(corner)), share=share.float().contiguous(),
-                              colours=len(self._sent), nodes=0, columns=C, frequency=index(self.frequency), partner=index(self.partner), length=C)
+                              colours=len(self._sent), nodes=0, columns=C, inner=0, frequency=index(self.frequency), partner=index(self.partner), length=C)
         return self._near
 
     @property
     def stride(self):
         """How many numbers arranged() gives for a place."""
-        return self.nphi * self.numbers
+        return self.nphi * self.leaving
 
     def arranged(self, weigh, held, out):
         """As Mirror.arranged; returns the numbers at the places as a state holds them, [jobs, numbers, places, 3]."""
-        near, n, places, C = self.near, weigh.jobs, weigh.rows, self.numbers
+        near, n, places, C = self.near, weigh.jobs, weigh.rows, self.leaving
         low = weigh(held, torch.empty((n, C, places, 3), dtype=torch.float32, device=held.device))
         self.run.turns(n * places * self.nphi * C, near["frequency"], near["partner"], C, places, low, 0, out.shape[2], out)
         return low
@@ -248,7 +270,7 @@ class Mirror:
 
     def __init__(self, operator, tolerance):
         self.rotation, self.nz, self.nphi, self.numbers = operator, operator.nz, operator.nphi, operator.shape[2]
-        self.run, self._near = program(operator.nphi), None
+        self.run, self._near, self.leaving = program(operator.nphi), None, self.numbers
         self.tolerance = float(tolerance)
 
     def encode(self, x):
@@ -263,9 +285,7 @@ class Mirror:
 
     def from_modes(self, coefficients, table):
         """As Columns.from_modes."""
-        (n, NB, _, K), (_, nodes, inner) = coefficients.shape, table.shape
-        out = coefficients.float().reshape(-1, K) @ table.mT.reshape(K, -1)                       # [n NB 3, A^2 S^2]
-        return out.view(n * NB, 3, -1).mT.reshape(n, NB * inner, nodes, 3)
+        return _from_modes(coefficients, table)
 
     def dense(self):
         return self.rotation.dense()
@@ -299,6 +319,7 @@ class Mirror:
                                             the rest
           share [.., colours, 4]            the radiance that a unit of each gives at the four nodes around the cell, for a unit of area
           nodes, columns                     how many numbers of the two kinds a state has for a reader
+          inner                              how many of the nodes lie in one direction bin
           rest, frequency, partner           the columns of the rest (_columns): E [incident nodes, columns], and how they turn (kernel ``turns``)."""
         if self._near is None:
             self._near = self._made()
@@ -338,7 +359,7 @@ class Mirror:
             cell, code, share = cell[order], code[order], share[:, order]
         index = lambda v: torch.as_tensor(v, dtype=torch.int32, device=dev)
         first = torch.cat((cell.new_zeros(1), torch.cumsum(torch.bincount(cell, minlength=len(corner)), 0)))
-        return dict(first=first.int(), of=code.int(), share=share.permute(1, 0, 2).float().contiguous(), colours=len(share), nodes=self.numbers, columns=C,
+        return dict(first=first.int(), of=code.int(), share=share.permute(1, 0, 2).float().contiguous(), colours=len(share), nodes=self.numbers, columns=C, inner=ai,
                     rest=E.float().contiguous(), frequency=index(frequency), partner=index(partner), length=length)
 
     @property
@@ -349,13 +370,82 @@ class Mirror:
     def arranged(self, weigh, held, out):
         """held [.., numbers, S^2, 3] for a reader of single directions: out [jobs, places, stride, 4]. weigh: a Weigh from the spatial nodes to the
         places that are read, one matrix for all colours, its jobs onto the rows of ``out`` in their order."""
-        near, n, places, some = self.near, weigh.jobs, weigh.rows, held if weigh.of is None else held[weigh.of]
+        near, n, places, some = self.near, weigh.jobs, weigh.rows, _arrange(self, weigh, held, out)
         C = near["columns"]
-        self.run.arrange(n * places * self.numbers, weigh.matrix.contiguous(), places, weigh.matrix.shape[-1], some.contiguous(), self.numbers, out.shape[2], out)
         if C:
             low = torch.bmm(near["rest"].T.expand(n, -1, -1), some.reshape(n, self.numbers, -1)).view(n, C, -1, 3)
             low = weigh.some(slice(None))(low, torch.empty((n, C, places, 3), dtype=torch.float32, device=held.device))
             self.run.turns(n * places * self.nphi * C, near["frequency"], near["partner"], C, places, low, self.numbers, out.shape[2], out)
+        return out
+
+
+class Nodes:
+    """Light that keeps its direction (see the module text): ``coming`` direction nodes along an axis of a bin for the light that arrives, ``going`` for the light that leaves.
+    Their intervals are made of whole intervals of the functional states' lattices. So a hat here is a sum of the hats there: what a state holds is brought here without an
+    error, and between the nodes the light that leaves is the linear function that its hats say."""
+
+    def __init__(self, nz, nphi, coming=4, going=6, incident=7, outgoing=11, device="cuda"):
+        if (incident - 1) % (coming - 1) or (outgoing - 1) % (going - 1):
+            raise ValueError("the intervals of these lattices are not made of whole intervals of the states' lattices")
+        self.nz, self.nphi, self.run, self._near = nz, nphi, program(nphi), None
+        self.coming, self.going, self.outgoing = int(coming), int(going), int(outgoing)
+        self.numbers, self.leaving = nz * nphi * coming ** 2, nz * nphi * going ** 2
+        hats = lambda wide, fine: (1 - (torch.arange(fine, dtype=DT, device=device) * (wide - 1) / (fine - 1) - torch.arange(wide, dtype=DT, device=device)[:, None]).abs()).clamp_min(0)
+        square = lambda h: torch.einsum("ia,jb->ijab", h, h).reshape(len(h) ** 2, -1)
+        self.narrow = square(hats(coming, incident)).float()                                          # [coming^2, A^2]: a wide hat as a sum of the narrow ones
+        inner = lambda nodes: node_shares(1, 1, nodes, device)                                       # the measures of the nodes of a bin
+        self.between = (square(hats(going, outgoing)) / inner(going)[:, None] * inner(outgoing)).float()      # [going^2, A^2]: the narrow nodes' share of a wide one
+
+    def encode(self, x):
+        """[patches, direction nodes, rows, 3] -> [patches, numbers, rows, 3]."""
+        n, _, rows, _ = x.shape
+        many = n * self.nz * self.nphi
+        return torch.bmm(self.narrow.expand(many, -1, -1), x.reshape(many, -1, rows * 3)).view(n, -1, rows, 3)
+
+    def add(self, x, z):
+        z += self.encode(x)
+
+    def onto(self, modes):
+        """As Columns.onto."""
+        return modes.float() @ self.narrow.T
+
+    def from_modes(self, coefficients, table):
+        """As Columns.from_modes."""
+        return _from_modes(coefficients, table)
+
+    def table(self, held, values, add=False):
+        """As Columns.table."""
+        n, _, rows, _ = held.shape
+        out, y = values.view(n, self.nz * self.nphi, rows, -1, 3), held.view(n, self.nz * self.nphi, -1, rows, 3)
+        part = torch.einsum("ja,nbjsc->nbsac", self.between, y)
+        out.add_(part) if add else out.copy_(part)
+        return values
+
+    @property
+    def near(self):
+        """As Mirror.near: a cell of directions lies between four nodes."""
+        if self._near is None:
+            k, step, dev = self.going, (self.outgoing - 1) // (self.going - 1), self.between.device
+            i, j = (v.reshape(-1) for v in torch.meshgrid(*(torch.arange(self.outgoing - 1, device=dev),) * 2, indexing="ij"))
+            up = torch.tensor([[0, 0], [0, 1], [1, 0], [1, 1]], device=dev)                          # the four corners of a cell, and the nodes around it
+            at = lambda v, u: ((v[:, None] + u) / step - (v // step)[:, None]).to(DT)                 # [cells, 4] where the corners lie between the two nodes
+            weight = lambda v, u, w: torch.where(w[None, :, None] > 0, at(v, u)[:, None], 1 - at(v, u)[:, None])
+            share = weight(i, up[:, 0], up[:, 0]) * weight(j, up[:, 1], up[:, 1])                    # [cells, 4 nodes, 4 corners]
+            node = (i // step)[:, None] * k + (j // step)[:, None] + up[:, 0] * k + up[:, 1]          # [cells, 4]
+            ring = torch.arange(self.nz, device=dev)[:, None, None]
+            per = math.pi * node_shares(self.nz, self.nphi, k, dev).view(self.nz, -1)[:, node]       # [rings, cells, 4]
+            first = torch.arange(self.nz * len(i) + 1, dtype=torch.int32, device=dev) * 4
+            self._near = dict(first=first, of=(ring * self.nphi * k * k + node).reshape(-1).int(), share=(share / per[..., None]).float().reshape(-1, 1, 4), colours=1,
+                              nodes=self.leaving, columns=0, inner=k * k, length=4)
+        return self._near
+
+    @property
+    def stride(self):
+        return self.leaving
+
+    def arranged(self, weigh, held, out):
+        """As Mirror.arranged."""
+        _arrange(self, weigh, held, out)
         return out
 
 
