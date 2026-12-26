@@ -12,6 +12,7 @@ mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from coflo.training.global_training import global_incident
 from coflo.transport.compose import coflo_total, explicit_total
+from coflo.transport.coupling_kernel import entry_rows
 from coflo.transport.exposure import Exposure
 from coflo.transport.field import FunctionalField
 from coflo.transport.generator import GlobalGenerator
@@ -22,6 +23,7 @@ from coflo.transport.material_readout import MaterialReadout
 from coflo.transport.operator import AngularCompiler, SpatialWeights, apply_response, rotation_operators
 from coflo.transport.persistent_generator import LocalGeometry, PersistentGenerator
 from coflo.transport.split_states import INCIDENT, OUTGOING, SplitField, SplitResponse, StateSplit, mean_albedo, run, smallest_patches
+from tests.test_coflo_exposure import HALF, TURN, set_pose
 from tests.test_coflo_exposure import room as resting_room
 from tests.test_coflo_links import CFG, CUBE, FLIP, mesh_carrier, pose
 
@@ -339,6 +341,50 @@ class SplitStatesTest(unittest.TestCase):
         for kinds in (("ball",), ("floor",)):
             check(LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG)), self.split_of(car, kinds))
         check(LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG)), self.split_of(car, (), ("ball", "floor")), 1e-4)
+
+    def test_entries_listed_by_their_sender_give_what_they_give_where_they_lie(self):
+        """The entries that read the numbers of a lobed sender are done sender after sender, by lanes of their own."""
+        car = mesh_carrier()
+        C = LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, **CFG))
+        out = self.outgoing(self.split_of(car, (), ("ball", "floor")))
+        got = C.apply(out)
+        kernel = C._kernel
+        order, listed = kernel._ordered(C.rel, entry_rows(C.rel))
+        listed = int(listed)
+        self.assertTrue(0 < listed < len(order))
+        self.assertEqual(len(torch.unique(order[:listed])), listed)
+        kernel._ordered = lambda rel, rows: None                                # every entry where it lies
+        plain = C.apply(out)
+        del kernel._ordered
+        torch.testing.assert_close(got.values, plain.values, rtol=0, atol=2e-6 * float(plain.values.max()))     # the same sums in another order (measured 3e-7)
+
+    def test_what_a_cover_needs_follows_an_object_that_moves(self):
+        """The places of the entries are kept from one pose to the next while no patch has a covered part for the first time, and the matrices of the covered parts are
+        written for the patches that have one now: at every pose the kernel gives what the tensor path gives there."""
+        car = resting_room(0.)
+        cover = Exposure(car)
+        C = LinkCoupling(KernelLinkRelation(car, angles=True, ordered=False, exposure=cover, **CFG), exposure=cover)
+        splits = [self.split_of(car, ("cube",), ("floor", "ceiling")), self.split_of(car, ("floor",)), self.split_of(car, ())]
+        unread = torch.zeros(car.NP, dtype=torch.bool, device="cuda")
+        unread[::5] = True
+        for split, rtol in zip(splits, (1e-4, 2e-5, 2e-5)):
+            out, kernel, layouts, exposed = self.outgoing(split), None, [], 0
+            for lift, shift in ((0., (-.2, .1)), (0., (-.15, .12)), (0., (.3, -.3)), (.5, (.3, -.3)), (0., (-.2, .1)), (0., (.3, -.3))):
+                set_pose(car, "cube", pose(HALF, (*shift, HALF + lift), TURN))
+                C.update()
+                want = C.apply(out.dense())
+                self.close(C.apply(out), want, rtol)
+                want.values.view(car.NP, -1, 3)[unread] = 0
+                self.close(C.apply(out, unread=unread), want, rtol)
+                kernel = kernel or C._kernel
+                self.assertIs(C._kernel, kernel)
+                layouts.append(kernel.layouts)
+                exposed += sum(int((kept["read"]["reads"] == 2).sum()) for kept in kernel._left.values())
+            self.assertEqual(layouts[-1], layouts[2])                           # lifted off the floor, and back where it has been: the places stay
+            if len(split.flat_patches) < car.NP:                                # onto patches that had no covered part: where they keep the direction they get the finer cells
+                self.assertGreater(layouts[2], layouts[0])
+            if split.parts:                                                     # mirrors with a covered part were among the senders: read as the exposed part of their nodes
+                self.assertGreater(exposed, 0)
 
     def split_of(self, car, directed, lobed=()):
         """directed: surfaces of full patches; lobed: the first by the columns of the glossy lobe, and as a mirror on some of its patches; the second as a mirror, with

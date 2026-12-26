@@ -14,7 +14,9 @@ Two forms of an operator, and a third for light that no surface response touches
 
   Columns   K = D E^T, with the singular values below ``tolerance`` x albedo left out. K commutes with a turn about the normal by whole
             azimuth sectors, so a column belongs to one azimuth frequency and what it sends into one sector says what it sends into
-            all of them. A diffuse response is one column (``uniform``): the flux
+            all of them. A diffuse response is one column (``uniform``): the flux. The incident side has the same form: a column is a wave of its
+            frequency over the sectors (``waves``), so light that is given sector after sector comes to the numbers by a product over the sectors
+            and one small product for every frequency (``sector_waves``, ``from_waves``; the coefficients of modes likewise, ``from_modes``)
   Mirror    an operator that tells nearly all directions apart, because its lobe is narrower than a direction bin. A state holds the
             direction nodes themselves. An outgoing direction gets its light from a few tens of incident nodes around the mirror
             direction and, below that, from a smooth rest of a few columns with the same tolerance
@@ -39,6 +41,7 @@ The kernels are CUDA C++ (lobes.cu, coflo.physical.cuda_kernel). Nothing here ho
 
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import torch
@@ -65,11 +68,44 @@ def program(nphi):
     return Program(Path(__file__).with_suffix(".cu"), NPHI=int(nphi))
 
 
-def _from_modes(coefficients, table):
-    """The direction nodes of the state sum_r coefficients[p, b, c, r] B_r: coefficients [patches, NB, 3, K], table [K, S^2, nodes of a bin] -> [patches, NB x these, S^2, 3]."""
+_WAVES = {}
+
+
+def sector_waves(nphi, device="cuda"):
+    """[2 (nphi / 2 + 1), nphi] (float32): cosine and sine of every azimuth frequency at the sectors: what brings values of the sectors to their waves in azimuth,
+    row 2 m the cosine of the frequency m and row 2 m + 1 its sine."""
+    if (nphi, str(device)) not in _WAVES:
+        angle = 2 * math.pi * torch.arange(nphi // 2 + 1, dtype=DT, device=device)[:, None] * torch.arange(nphi, dtype=DT, device=device) / nphi
+        _WAVES[nphi, str(device)] = torch.stack((torch.cos(angle), torch.sin(angle)), 1).view(-1, nphi).float().contiguous()
+    return _WAVES[nphi, str(device)]
+
+
+def _colour_blocks(table):
+    """[3 K, nodes of a bin x S^2 x 3]: the table of _from_modes [K, S^2, nodes of a bin] once for every colour, with the colours innermost as a state holds them."""
+    K, nodes, inner = table.shape
+    blocks = torch.zeros((3, K, inner, nodes, 3), dtype=torch.float32, device=table.device)
+    for c in range(3):
+        blocks[c, ..., c] = table.float().mT
+    return blocks.view(3 * K, -1)
+
+
+def _from_modes(op, coefficients, table, out=None):
+    """The direction nodes of the state sum_r coefficients[p, b, c, r] B_r: coefficients [patches, NB, 3, K], table [K, S^2, nodes of a bin] -> [patches, NB x these, S^2, 3],
+    written into ``out`` where that is given.
+
+    One product [patches NB, 3 K] x [3 K, nodes of a bin x S^2 x 3] writes the state as it lies. Two thirds of the right factor are zeros, the colours that a coefficient
+    does not belong to; the state of the Dining Room's mirrors is 1.3 GB, and writing it once costs less than a product a third of the size whose result is then
+    turned and copied (13.7 ms -> 2.3 ms a frame for 688 patches, and 2.5 GB less in use meanwhile; WL150B)."""
     (n, NB, _, K), (_, nodes, inner) = coefficients.shape, table.shape
-    out = coefficients.float().reshape(-1, K) @ table.mT.reshape(K, -1)                           # [n NB 3, inner S^2]
-    return out.view(n * NB, 3, -1).mT.reshape(n, NB * inner, nodes, 3)
+    kept = getattr(op, "_blocks", None)
+    if kept is None or kept[0] is not table:
+        kept = op._blocks = table, _colour_blocks(table)
+    left = coefficients.float().reshape(n * NB, 3 * K)
+    if out is not None and out.dtype == torch.float32 and out.is_contiguous():
+        torch.mm(left, kept[1], out=out.view(n * NB, -1))
+        return out
+    state = (left @ kept[1]).view(n, NB * inner, nodes, 3)
+    return state if out is None else out.copy_(state)
 
 
 def _arrange(run, weigh, numbers, out, start=0):
@@ -108,20 +144,56 @@ class Weigh:
 
     With the colours innermost this is one product a patch, [numbers, cols x 3] x [cols x 3, rows x 3]: the state stays where it lies."""
 
-    def __init__(self, matrix, of=None, to=None):
-        self.jobs, self.rows, cols = len(matrix), matrix.shape[-2], matrix.shape[-1]
+    def __init__(self, matrix, of=None, to=None, covers=False):
+        """covers: some of the matrices will be others for a while (``other``); the given ones are kept."""
+        self.jobs, self.rows = len(matrix), matrix.shape[-2]
         self.matrix, self.of, self.to = matrix.float(), of, to
-        self.product = torch.zeros((self.jobs, cols, 3, self.rows, 3), dtype=torch.float32, device=matrix.device)
+        self._own, self._other, self._ending, self.edits = (self.matrix, np.zeros(0, np.int64), None, 0) if covers else (None, None, None, 0)
+        if covers:
+            self.matrix = self.matrix.contiguous().clone()
+        self.product = self._product(self.matrix)
+
+    @staticmethod
+    def _product(matrix):
+        """[jobs, cols x 3, rows x 3]: the matrices on nodes with the colours innermost."""
+        jobs, rows, cols = len(matrix), matrix.shape[-2], matrix.shape[-1]
+        product = torch.zeros((jobs, cols, 3, rows, 3), dtype=torch.float32, device=matrix.device)
         for c in range(3):
-            self.product[:, :, c, :, c] = (matrix if matrix.dim() == 3 else matrix[:, c]).mT
-        self.product = self.product.view(self.jobs, cols * 3, self.rows * 3)
+            product[:, :, c, :, c] = (matrix if matrix.dim() == 3 else matrix[:, c]).mT
+        return product.view(jobs, cols * 3, rows * 3)
 
     def some(self, places, of=None, to=None):
-        """The jobs at these places (a slice or indices), with other rows of the states."""
+        """The jobs at these places (a slice or indices), with other rows of the states. Those at a slice are the same memory: what ``other`` writes there is theirs too."""
         out = object.__new__(Weigh)
         out.matrix, out.product, out.of, out.to, out.rows = self.matrix[places], self.product[places], of, to, self.rows
-        out.jobs = len(out.product)
+        out.jobs, out._own, out._other, out._ending, out.edits = len(out.product), None, None, None, 0
         return out
+
+    def ending(self, last):
+        """[jobs, cols x 3, last x 3]: the product (see the class) of the last so many rows of the matrices alone; one that was made with ``covers`` keeps it until
+        ``other`` writes matrices."""
+        if self._own is None:
+            return self._product(self.matrix[..., self.rows - last:, :])
+        if self._ending is None or self._ending[0] != last:
+            self._ending = last, self._product(self.matrix[..., self.rows - last:, :])
+        return self._ending[1]
+
+    def other(self, jobs, matrices, kept=()):
+        """From now on the jobs ``jobs`` (indices on the host) have these matrices [len(jobs), .., rows, cols], the jobs ``kept`` the ones that an earlier call gave
+        them, and every other job its own again. For matrices that hold the covered part of a patch (coflo.transport.exposure): after an edit they are written
+        for the patches whose covered part is another one, and the rest stays. Of a Weigh that was made with ``covers``."""
+        named = np.union1d(jobs, kept).astype(np.int64)
+        back = np.setdiff1d(self._other, named)
+        self._other = named
+        if not len(jobs) and not len(back):
+            return
+        index = lambda rows: torch.as_tensor(rows, dtype=torch.long).to(self.matrix.device, non_blocking=True)
+        at, new = index(np.concatenate((jobs, back))), self._own[index(back)]
+        if len(jobs):
+            new = torch.cat((matrices.float(), new))
+        self.matrix[at] = new
+        self.product[at] = self._product(new)
+        self._ending, self.edits = None, self.edits + 1                         # edits: how often matrices were written
 
     def __call__(self, source, target, add=False):
         x = source if self.of is None else source[self.of]
@@ -130,8 +202,10 @@ class Weigh:
             y = (target if self.to is None else target[self.to]).view(self.jobs, x.shape[1], -1)
             y.baddbmm_(x, self.product) if add else torch.bmm(x, self.product, out=y)
         else:
-            y = torch.bmm(x, self.product).view(self.jobs, x.shape[1], self.rows, 3)
-            target.index_add_(0, self.to, y) if add else target.index_copy_(0, self.to, y)
+            step = max(1, (1 << 26) // (x.shape[1] * self.rows * 3))            # products of 256 MB at a time (that of the Dining Room's mirrors is 0.9 GB as a whole)
+            for k in range(0, self.jobs, step):
+                y = torch.bmm(x[k:k + step], self.product[k:k + step]).view(-1, x.shape[1], self.rows, 3)
+                target.index_add_(0, self.to[k:k + step], y) if add else target.index_copy_(0, self.to[k:k + step], y)
         return target
 
 
@@ -179,6 +253,7 @@ class Columns:
     def _set(self, nz, nphi, encode, sent, frequency, partner, m_out):
         self.nz, self.nphi, self.run, self.E = nz, nphi, program(nphi), encode.float().contiguous()
         self._sent, self.frequency, self.partner, self.m_out, self._ready, self._near = sent, frequency, partner, m_out, {}, None         # _sent [colours, nz A^2, R]
+        self._waves, self._modal = None, None
 
     @classmethod
     def uniform(cls, nz, nphi, outgoing, incident, device="cuda"):
@@ -209,19 +284,69 @@ class Columns:
         n, N, rows, _ = x.shape
         z.view(n, -1, rows * 3).baddbmm_(self.E.T.expand(n, -1, -1), x.reshape(n, N, rows * 3))
 
+    @property
+    def waves(self):
+        """The incident directions by azimuth frequency, where every column is a wave of one frequency (the columns of an operator that commutes with a turn about the
+        normal; measured on E, else None): (M [nphi / 2 + 1, most columns of a frequency, 2 nz x nodes of a bin], [numbers]: the row of every column in M). A column of
+        the frequency m is a cos(m phi) + b sin(m phi) over the sectors, a and b on the nodes of a ring: its row of M holds a, then b. So the product with E, numbers x
+        all direction nodes for every patch, becomes one small product for every frequency once the light is brought to its waves (sector_waves, from_waves):
+        an eighth of the multiplications with 16 sectors."""
+        if self._waves is None:
+            nz, nphi, R, dev = self.nz, self.nphi, self.numbers, self.E.device
+            self._waves = False
+            if len(self.frequency) == R and not len(self.E) % (nz * nphi):
+                E, frequency = self.E.to(DT).view(nz, nphi, -1, R), torch.tensor(self.frequency, dtype=torch.long, device=dev)
+                angle = 2 * math.pi * torch.arange(nphi, dtype=DT, device=dev)[:, None] * frequency / nphi               # [nphi, R]
+                norm = torch.where((frequency > 0) & (2 * frequency < nphi), 2., 1.).to(DT) / nphi
+                a, b = ((E * wave(angle)[None, :, None, :]).sum(1) * norm for wave in (torch.cos, torch.sin))            # [nz, nodes, R]
+                back = a[:, None] * torch.cos(angle)[None, :, None, :] + b[:, None] * torch.sin(angle)[None, :, None, :]
+                if float((back - E).abs().max()) <= 1e-5 * float(E.abs().max()):                                       # (single precision: 1e-7)
+                    count = torch.bincount(frequency, minlength=nphi // 2 + 1)
+                    place = torch.arange(R, device=dev) - (torch.cumsum(count, 0) - count)[frequency]                   # (the columns of a frequency follow each other)
+                    M = torch.zeros((nphi // 2 + 1, int(count.max()), 2, nz * E.shape[2], ), dtype=torch.float32, device=dev)
+                    M[frequency, place, 0], M[frequency, place, 1] = a.reshape(-1, R).T.float(), b.reshape(-1, R).T.float()
+                    self._waves = M.flatten(2), (frequency * int(count.max()) + place).contiguous()
+        return self._waves or None
+
+    def from_waves(self, light, jobs=None):
+        """The numbers of light that is given by its waves in azimuth: light [nphi / 2 + 1, 2 nz x nodes of a bin, patches, values] (sector_waves times the light sector after
+        sector, ring within sector) -> [patches, numbers, values]. jobs: for some of the patches (a slice or indices)."""
+        M, row = self.waves
+        if jobs is not None:
+            light = light[:, :, jobs]
+        n, values = light.shape[2:]
+        return torch.bmm(M, light.reshape(len(M), M.shape[2], n * values)).view(-1, n, values)[row].transpose(0, 1).contiguous()
+
     def onto(self, modes):
         """What the numbers of the states B_r of direction bin b are, B_r = modes[r], modes [K, S^2, A^2]: a table for from_modes()."""
         K, nodes, inner = modes.shape
         NB = self.nz * self.nphi
         E = self.E.view(NB, inner, -1).transpose(1, 2).reshape(-1, inner)                       # [NB R, A^2]
         T = (E @ modes.float().permute(2, 0, 1).reshape(inner, -1)).view(NB, -1, K, nodes)       # [NB, R, K, S^2]
-        return T.transpose(1, 2).reshape(NB * K, -1)
+        table = T.transpose(1, 2).reshape(NB * K, -1)
+        if self.waves is not None and inner * NB == len(self.E):
+            M, row = self.waves
+            most = M.shape[1]
+            M = M.view(len(M), most, 2, self.nz, inner)                                          # [frequencies, columns, cosine | sine, rings, A^2]
+            self._modal = table, torch.einsum("mjtra,ksa->mtrkjs", M, modes.float()).reshape(len(M), 2 * self.nz * K, -1).contiguous(), row // most, row % most
+        return table
 
-    def from_modes(self, coefficients, table):
+    def from_modes(self, coefficients, table, out=None):
         """The numbers of the state sum_r coefficients[p, b, c, r] B_r: coefficients [patches, NB, 3, K], table: onto(the modes) ->
-        [patches, numbers, S^2, 3]."""
+        [patches, numbers, S^2, 3], written into ``out`` where that is given.
+
+        Where the columns are waves in azimuth (``waves``), the coefficients are brought to their waves over the sectors first, and a column takes those of its
+        frequency alone: a product for every frequency in place of one with all bins for all columns, a fifth of the multiplications (Dining Room, 1,614 patches:
+        5.1 -> 3.2 ms a frame; WL150B)."""
         n, NB, _, K = coefficients.shape
-        return (coefficients.float().transpose(1, 2).reshape(n * 3, NB * K) @ table).view(n, 3, self.numbers, -1).permute(0, 2, 3, 1)
+        if self._modal is None or self._modal[0] is not table:
+            state = (coefficients.float().transpose(1, 2).reshape(n * 3, NB * K) @ table).view(n, 3, self.numbers, -1).permute(0, 2, 3, 1)
+            return state if out is None else out.copy_(state)
+        _, waves, frequency, place = self._modal
+        x = coefficients.float().reshape(n, self.nz, self.nphi, 3 * K).transpose(2, 3).reshape(-1, self.nphi) @ sector_waves(self.nphi, table.device).T
+        x = x.view(n, self.nz, 3, K, len(waves), 2).permute(4, 0, 2, 5, 1, 3).reshape(len(waves), n * 3, -1)          # [frequencies, patches x 3, cosine | sine x rings x K]
+        state = torch.bmm(x, waves).view(len(waves), n, 3, -1, table.shape[1] // self.numbers)[frequency, :, :, place].permute(1, 0, 3, 2)
+        return state.contiguous() if out is None else out.copy_(state)
 
     def _whole(self, sent):
         """[colours, outgoing nodes, R]: what the columns send into all sectors."""
@@ -278,11 +403,16 @@ class Columns:
         """How many numbers arranged() gives for a place."""
         return self.leaving
 
-    def arranged(self, weigh, held, out):
-        """As Mirror.arranged; returns the numbers at the places as a state holds them, [jobs, numbers, places, 3]."""
-        low = weigh(held, torch.empty((weigh.jobs, self.leaving, weigh.rows, 3), dtype=torch.float32, device=held.device))
-        out[..., :3] = low.permute(0, 2, 1, 3)
-        return low
+    def arranged(self, weigh, held, out, last=None):
+        """As Mirror.arranged; returns the numbers at the places as a state holds them, [jobs, numbers, places, 3]: at all places, or (last) at the last so many alone,
+        which is what ``table`` asks for; ``out`` is then written by the kernel that writes a mirror's, in one pass."""
+        if last is None:
+            low = weigh(held, torch.empty((weigh.jobs, self.leaving, weigh.rows, 3), dtype=torch.float32, device=held.device))
+            out[..., :3] = low.permute(0, 2, 1, 3)
+            return low
+        some = held if weigh.of is None else held[weigh.of]
+        _arrange(self.run, weigh, some, out)
+        return torch.bmm(some.reshape(weigh.jobs, self.leaving, -1), weigh.ending(last)).view(weigh.jobs, self.leaving, last, 3)
 
 
 def _no_nodes(cells, device):
@@ -318,9 +448,9 @@ class Mirror:
         """As Columns.onto."""
         return modes.float()
 
-    def from_modes(self, coefficients, table):
+    def from_modes(self, coefficients, table, out=None):
         """As Columns.from_modes."""
-        return _from_modes(coefficients, table)
+        return _from_modes(self, coefficients, table, out)
 
     def dense(self):
         return self.rotation.dense()
@@ -408,6 +538,18 @@ class Mirror:
             _arrange(self.run, weigh, self.rest(some), out, self.numbers)
         return out
 
+    def beside(self, weigh, held, out, first):
+        """For a reader that takes the numbers at the nodes from the state itself, where it lies: what it needs besides. out [jobs, places, stride, 4] as arranged() gives
+        it, for the places of ``weigh`` from ``first`` on alone (the cells that are wider than the node spacing); returns the rows of the state [jobs, numbers, S^2, 3] and
+        the numbers of the columns at the nodes [jobs, columns, S^2, 3] (rest; None without columns)."""
+        some, rest = held if weigh.of is None else held[weigh.of], None
+        wide = SimpleNamespace(jobs=weigh.jobs, rows=weigh.rows - first, matrix=weigh.matrix[:, first:])
+        _arrange(self.run, wide, some, out)
+        if self.near["columns"]:
+            rest = self.rest(some)
+            _arrange(self.run, wide, rest, out, self.numbers)
+        return some, rest
+
 
 class Nodes:
     """Light that keeps its direction (see the module text): ``coming`` direction nodes along an axis of a bin for the light that arrives, ``going`` for the light that leaves.
@@ -439,9 +581,9 @@ class Nodes:
         """As Columns.onto."""
         return modes.float() @ self.narrow.T
 
-    def from_modes(self, coefficients, table):
+    def from_modes(self, coefficients, table, out=None):
         """As Columns.from_modes."""
-        return _from_modes(coefficients, table)
+        return _from_modes(self, coefficients, table, out)
 
     def table(self, held, values, add=False):
         """As Columns.table."""

@@ -14,15 +14,22 @@ entry (48 bytes), reads the few nodes of the outgoing state it needs and adds to
 
 A lobed patch holds the numbers of its response in place of directions (coflo.transport.lobes). As a sender, what it sends towards the receiver is the sum
 over the numbers that the direction takes light from, some tens to some hundreds (``near``). Most entries leave a cell wider than the node spacing, and a patch
-has few of these: what Columns send from them is written down for all direction nodes before (``table``), and an entry reads four of those. As a receiver the
-patch first takes the light on its cells by direction, in a buffer whose order is that of the product with the operator's directions, and that product brings it
-to the numbers.
+has few of these: what Columns send from them is written down for all direction nodes before (``table``), and an entry reads four of those. At the nodes the
+numbers of Columns are laid out place after place for the reader (``arranged``); those of a Mirror, which are direction nodes, are read in the state where it lies,
+four nodes of a number next to each other (the copy for the reader was 1 GB for the 688 mirrors of the Dining Room). As a receiver the patch first takes the
+light on its cells by direction, and a product brings it to the numbers. Where the operator's columns are waves in azimuth, the light lies sector after sector, a
+product over the sectors gives its waves, and the columns take those of their frequency (``_layout``; 12.0 ms -> 2.2 + 2 ms for the 1,614 such patches there).
+
+The entries lie where the relation's updates put them. Those that go through the numbers of a lobed sender take most of the time, and less than half of it when the
+lanes beside them read the same sender: they are listed sender after sender whenever the relation has changed (a counting sort in two launches) and done by lanes of
+their own; the other entries are done where they lie (Dining Room, 10 M entries, 1.4 to 1.8 M of this kind: 12.3 and 20.0 ms for the two couplings of a build as the
+entries lie, 7.6 and 8.2 with these last and by sender; WL150B).
 
 Before the entries the outgoing state is brought to this form, after them the flux on the cells goes to the spatial nodes that
 the cells cover. Both are one matrix a patch on its spatial nodes or cells, the same for every direction or number (kernel ``mix``;
 Weigh for the lobed patches). The matrices hold what belongs to the surfaces (areas, node volumes, the hats' means over cells) and to
-the covered parts of patches (coflo.transport.exposure). They are made when one of these changes, that is once for all couplings of a
-build (``_tables``, ``_leaving``).
+the covered parts of patches (coflo.transport.exposure). Those of the surfaces are made once. After a change of the exposure the
+matrices of the patches whose covered part is another one are written, and nothing else (``_tables``, ``_cover``, ``_leaving``).
 
 The kernels are CUDA C++ (coupling_kernel.cu, coflo.physical.cuda_kernel). The dense states' path of LinkCoupling computes the
 same on tensors and is what the tests compare with.
@@ -35,7 +42,7 @@ import torch
 
 from ..physical.cuda_kernel import Program, on_host, upload
 from .link_coupling import _first_cell, cell_means, chart_cell_means, node_mass_ratio
-from .lobes import Columns, Mirror, Senders, Weigh
+from .lobes import Columns, Mirror, Senders, Weigh, sector_waves
 from .split_states import NOBODY, flat_radiance, run
 
 
@@ -65,33 +72,61 @@ class _Mix:
         self.kernel(self.lanes, self.data.set(source=source, target=target, add=int(add)))
         self.data.set(source=None, target=None)                     # (a state is large: it must not be held)
 
+    def of(self, matrix):
+        """The same with other matrices of this size."""
+        self.data.set(matrix=matrix.float().contiguous())
+        return self
+
+
+class _Covered(_Mix):
+    """A _Mix from the cells of patches to their nodes: it holds the surfaces' own matrices ``own`` [1 or patches, rows, cells] and, for the patches that have a
+    covered part now, those of the exposed part (``cover``). patches: on the host."""
+
+    def __init__(self, program, own, patches, cells, **how):
+        self.own, self.patches, self.cells, self.covered = own.float().contiguous(), patches, cells, False
+        self.which = np.zeros(len(patches), np.int32) if len(self.own) == 1 else np.arange(len(patches), dtype=np.int32)
+        super().__init__(program, self.own, len(patches), **how)
+
+    def cover(self, jobs, matrices):
+        """jobs: which of the patches have a covered part now (their places here, on the host); matrices [len(jobs), rows, cells] of theirs."""
+        if len(jobs) or self.covered:
+            which = self.which.copy()
+            which[jobs] = len(self.own) + np.arange(len(jobs))
+            self.data.set(matrix=torch.cat((self.own, matrices.float())).contiguous() if len(jobs) else self.own, which=upload(which, torch.int32))
+            self.covered = len(jobs) > 0
+
 
 class _Leaving:
     """How the lobed patches send, without those on which the state holds nothing (``dark``, [NP] bool or None): the parts of the state that are read, the lists of
     their operators (``senders``, None without any), and where the numbers of every patch lie. It holds no pose and nothing of a cover."""
 
-    def __init__(self, split, dark, places, program):
-        """places: nodes and cells of a patch that are read, the wide cells last."""
+    def __init__(self, split, dark, places, wide, program):
+        """places: nodes and cells of a patch that are read, the ``wide`` cells last. Of the parts whose numbers are direction nodes (Mirror) the wide cells alone are
+        written down for the reader: at the nodes it reads the state where it lies (``direct``)."""
         lobed, index = on_host(split.lobed_patches), lambda x: upload(x, torch.int32)
         lit = np.ones(len(lobed), dtype=bool) if dark is None else ~on_host(dark)[lobed]
         self.sends = split.slots if dark is None else torch.where(dark, NOBODY, split.slots).to(torch.int32)
-        self.parts, self.size, self.lines, held = [], 0, 0, []                  # parts: (part, its number, its rows, their lobed patches)
+        self.parts, self.size, self.lines, held = [], 0, 0, []                  # parts: (part, its number, its rows, their lobed patches on the device and on the host, the rows on the host)
+        self.direct = []                                                        # of every one of ``parts``: whether its numbers at the nodes are read in the state
         for k, part in enumerate(split.parts):
             on = np.flatnonzero(lit[part.at])
             if len(on):
-                size, line = places * part.op.stride, np.full(len(on), -1)
+                direct, line = isinstance(part.op, Mirror), np.full(len(on), -1)
+                size = (wide if direct else places) * part.op.stride
                 if isinstance(part.op, Columns):
                     line = self.lines + np.arange(len(on))
                     self.lines += len(on)
-                held.append(np.stack((part.at[on], np.full(len(on), len(self.parts)), self.size + np.arange(len(on)) * size, line, np.full(len(on), part.op.stride))))
+                held.append(np.stack((part.at[on], np.full(len(on), len(self.parts)), self.size + np.arange(len(on)) * size, line, np.full(len(on), part.op.stride), np.arange(len(on)))))
                 self.size += len(on) * size
-                self.parts.append((part, k, run(on), upload(part.at[on], torch.long)))
-        self.data, self.senders = dict(holds=None, part=None, stride=None, begins=None, line=None), None
+                self.parts.append((part, k, run(on), upload(part.at[on], torch.long), part.at[on], on))
+                self.direct.append(direct)
+        self.data, self.senders, self.of = dict(holds=None, part=None, stride=None, begins=None, line=None), None, None
         if held:
             held = np.concatenate(held, 1)
             held = held[:, np.argsort(held[0], kind="stable")]
             self.data = dict(holds=index(np.concatenate(([0], np.cumsum(np.bincount(held[0], minlength=len(lobed)))))), part=index(held[1]), begins=upload(held[2], torch.int64), line=index(held[3]),
                              stride=index(held[4]))
+            self.of = held[1], held[5]                                          # of every row of these: which of ``parts``, and which of its jobs
             self.senders = Senders([part.op for part, *_ in self.parts], program).data
 
 
@@ -120,7 +155,13 @@ class SplitCoupling:
                                         projected=car.bin_projected.float(), levels=len(self.levels), wide_cells=self.wide,
                                         at_angle=(axis(A)[:, None] * axis(A)[None]).contiguous(), at_place=self.place, inner=car.NB * incident[1] ** 2)
         self.nobody = self.program.struct("Senders", **dict.fromkeys(("lobes", "first", "of", "share", "sends", "waves", "circle")), sectors=car.nphi, A=A)       # (no lobed patch)
-        self._kept, self._spread, self._left, self._steps = {}, {}, {}, {}
+        tabled = np.ones(len(lobed), dtype=bool)                                                     # the lobed patches whose parts all have a table of the wide cells
+        for part in split.parts:
+            if not isinstance(part.op, Columns):
+                tabled[part.at] = False
+        self.data.set(slots=self.slots, tabled=upload(tabled, torch.int32), order=None, listed=None, at_lobe=self.lobe_place.float().contiguous(), each=int(len(self.lobe_place) > 1))
+        self._kept, self._spread, self._left, self._order, self._now, self._flat_sent = {}, {}, {}, None, None, None
+        self._others, self.layouts = np.concatenate((on_host(full), on_host(lobed))), 0              # layouts: how often the places of the entries were laid out
 
     def _means(self, levels, n):
         """[1 or NP, cells, n^2]: the means of the hats over the cells of these levels."""
@@ -136,132 +177,222 @@ class SplitCoupling:
 
     # ------------------------------------------------------------------------------------------------ what a cover makes of it
     def _tables(self, rel, ex, unread):
-        """What a coupling needs besides the states, for the present covered parts of patches (ex) and the patches that receive nothing
-        (unread): the steps before and after the entries, and where the entries land."""
-        version, kept = (None if ex is None else ex.version), self._kept.get(id(unread))
-        if kept is None or kept["of"][0] is not rel or kept["of"][1] is not unread or kept["version"] != version:
-            sent = next((k["sent"] for k in self._kept.values() if k["version"] == version), None)
-            self._kept = {k: v for k, v in self._kept.items() if v["version"] == version}
-            self._kept[id(unread)] = kept = dict(of=(rel, unread), version=version, sent=self._sent(ex) if sent is None else sent)
-            kept.update(self._received(rel, ex, unread))
-        return kept
+        """(where the entries land and the steps after them, the steps before them), for the present covered parts of patches (ex) and the patches that receive
+        nothing (unread).
 
-    def _leaving(self, sent, dark):
+        Where the entries land (``_layout``) depends on the patches that have cells of the finer levels, those with a covered part. It is made when a patch has such
+        a part that had none since the layout was made, and stays while patches lose theirs: a patch without a covered part takes its light on the first cells of the
+        finer layout just as well, with its own matrix. The matrices of the covered parts (``_cover``) are written after every change of the exposure, on the patches
+        that have one. In a room where an object moves the exposure changes at every build, and nearly all patches are as they were (Dining Room: 10.0 ms a frame
+        for making all of this anew, 4.6 ms this way, 2.8 of them the exposure's own means and operator; WL150B)."""
+        version = None if ex is None else ex.version
+        if self._now is None or self._now["ex"] is not ex or self._now["version"] != version:
+            since = getattr(ex, "stamp", None)                                                      # of every patch: the version that its covered part is from
+            self._now = dict(ex=ex, version=version, sent=self._sent(ex), exposed={}, since=None if since is None else since.cpu().numpy())
+        kept, levels = self._kept.get(id(unread)), (max(rel.r0, rel.max_r, rel.vis_level), rel.cover_level)
+        fine = np.zeros(len(self._others), bool) if ex is None or not rel.cover_level else ex.counts[self._others] > 0
+        if kept is not None and (kept["of"][0] is not rel or kept["of"][1] is not unread or kept["levels"] != levels):
+            kept = None
+        stale = kept is not None and int(kept["fine"].sum()) > 2 * int(fine.sum()) + 64            # (many more with the finer cells than need them)
+        if kept is None or stale or (fine & ~kept["fine"]).any():
+            if len(self._kept) > 8:
+                self._kept.clear()
+            kept = self._kept[id(unread)] = self._layout(rel, unread, levels, fine if kept is None or stale else fine | kept["fine"])
+            self.layouts += 1
+        if kept["cover"] is not self._now:
+            self._cover(kept, ex, self._other_than(kept["cover"]))
+            kept["cover"] = self._now
+        return kept, self._now["sent"]
+
+    def _other_than(self, before):
+        """patches (on the host) -> which of them have another covered part now than at ``before``, an earlier state of ``_now`` (None: any of them may)."""
+        now = self._now
+        if before is None or before["ex"] is not now["ex"] or now["since"] is None:
+            return lambda patches: np.ones(len(patches), bool)
+        return lambda patches: now["since"][patches] > before["version"]
+
+    def _leaving(self, dark):
         """(_Leaving for the patches on which the state is known to hold nothing, the Weigh of every part of the state from its nodes to the places
-        that are read)."""
+        that are read). The Weighs hold the surfaces' own matrices, and those of the exposed part on the patches that have a covered part now."""
         kept = self._left.get(id(dark))
-        if kept is None or kept[0] is not dark:
-            kept = self._left[id(dark)] = (dark, _Leaving(self.split, dark, self.lobe_sent.shape[1], self.program))
-        out, (matrix, which) = kept[1], sent["lobed"]
-        if self._steps.get("of") is not matrix:
-            self._steps = dict(of=matrix)
-        if id(dark) not in self._steps:
-            self._steps[id(dark)] = [Weigh(matrix.expand(len(at), -1, -1) if which is None else matrix[which[at]], of=of) for _, _, of, at in out.parts]
-        return out, self._steps[id(dark)]
+        if kept is None or kept["dark"] is not dark:
+            if len(self._left) > 8:
+                self._left.clear()
+            out = _Leaving(self.split, dark, self.lobe_sent.shape[1], self.wide, self.program)
+            weighs = [Weigh(self.lobe_sent.expand(len(at), -1, -1) if len(self.lobe_sent) == 1 else self.lobe_sent[at], of=of, covers=True) for _, _, of, at, *_ in out.parts]
+            kept = self._left[id(dark)] = dict(dark=dark, out=out, weighs=weighs, cover=None, read=None)
+        if kept["cover"] is not self._now:
+            (at, matrices), other, lobed = self._now["sent"]["lobed"], self._other_than(kept["cover"]), on_host(self.split.lobed_patches)
+            place = np.full(len(lobed), -1)
+            place[at] = np.arange(len(at))
+            kept["read"] = None
+            for (*_, patches, _), weigh in zip(kept["out"].parts, kept["weighs"]):
+                new = other(lobed[patches])
+                if new.any():
+                    on = place[patches] >= 0
+                    jobs = np.flatnonzero(on & new)
+                    weigh.other(jobs, matrices[upload(place[patches[jobs]], torch.long)] if len(jobs) else None, np.flatnonzero(on & ~new))
+            kept["cover"] = self._now
+        return kept["out"], kept["weighs"], kept
+
+    def _direct(self, kept, outgoing):
+        """For the parts of the state that the kernel reads where they lie (_Leaving.direct), with the present covered parts: a dict of
+          reads, lies, rests   of every sending row, as the kernel takes them (coupling_kernel.cu); rests counted from the first row of all such parts
+          bare                 of every part its jobs with a covered part and the Weigh that makes the exposed part of their nodes, or None; exposed: the floats of all these
+          rest                 the floats of the numbers of the columns of all such parts.
+        Made when the covered parts have changed, or the state lies elsewhere in its memory."""
+        out, S2 = kept["out"], self.nodes_out[0] ** 2
+        lies = tuple(outgoing.held[k].data_ptr() - outgoing.values.data_ptr() for _, k, *_ in out.parts)
+        if kept["read"] is None or kept["read"]["of"] != lies:
+            rows = len(out.of[0])
+            reads, where, rests, bare, exposed, rest = np.zeros(rows, np.int32), np.zeros(rows, np.int64), np.zeros(rows, np.int64), [], 0, 0
+            made = kept.setdefault("bare", {})                                  # of a part: (the state of its matrices, its jobs with a covered part, the Weigh of their nodes)
+            for i, ((part, k, _, _, _, on), weigh, direct) in enumerate(zip(out.parts, kept["weighs"], out.direct)):
+                bare.append(None)
+                if direct:
+                    mine = np.flatnonzero(out.of[0] == i)
+                    job, size = out.of[1][mine], part.op.numbers * S2 * 3
+                    reads[mine], where[mine], rests[mine] = 1, lies[i] // 4 + on[job] * size, rest + job * part.op.near["columns"] * S2 * 3
+                    rest += len(on) * part.op.near["columns"] * S2 * 3
+                    covered = np.asarray(weigh._other)
+                    if len(covered):
+                        place = np.full(len(on), -1)
+                        place[covered] = np.arange(len(covered))
+                        some = place[job] >= 0
+                        reads[mine[some]], where[mine[some]] = 2, exposed + place[job[some]] * size
+                        if i not in made or made[i][0] != weigh.edits:
+                            made[i] = weigh.edits, upload(covered, torch.long), Weigh(weigh.matrix[upload(covered, torch.long), :S2])
+                        bare[-1] = *made[i][1:], exposed
+                        exposed += len(covered) * size
+            kept["read"] = dict(of=lies, reads=upload(reads, torch.int32), lies=upload(where, torch.int64), rests=upload(rests, torch.int64), bare=bare, exposed=exposed, rest=rest)
+        return kept["read"]
 
     def _parts(self, ex, patches):
-        """Rows among these patches of the ones with a covered part, and their rows in the exposure."""
+        """Rows among these patches of the ones with a covered part (on the host, and on the device), and their rows in the exposure."""
         rows = ex.rows[on_host(patches)]
         on = np.flatnonzero(rows >= 0)
-        return upload(on, torch.long), upload(rows[on], torch.long)
+        return on, upload(on, torch.long), upload(rows[on], torch.long)
 
     def _sent(self, ex):
         """The steps before the entries. On a patch with a covered part the state is first that of the exposed part of its nodes
-        (Exposure.operator), and a cell's mean is taken over its exposed part."""
+        (Exposure.operator), and a cell's mean is taken over its exposed part. Of the lobed patches: the ones with such a part (on the host) and their matrices."""
         car, S, A, split = self.coupling.car, self.nodes_out[0], self.nodes_out[1], self.split
         n, m, dev = len(split.flat_patches), len(split.full_patches), car.device
         flat, full, which, own, bare = self.flat_sent, self.full_sent, None, torch.full((m,), -1, dtype=torch.int32, device=dev), None
-        lobed, whose = self.lobe_sent, None if len(self.lobe_sent) == 1 else torch.arange(len(split.lobed_patches), device=dev)
+        lobed = np.zeros(0, np.int64), None
         if ex is not None:
             exposed = ex.operator(self.nodes_in[0], S)
             means = torch.cat([ex.cell_means(l, S) for l in self.levels], 1)
-            at, row = self._parts(ex, split.flat_patches)
+            _, at, row = self._parts(ex, split.flat_patches)
             if len(at):
                 nodes = self.per[at][:, :, None] * exposed[row]
                 flat = flat.clone()
                 flat[at] = torch.cat((nodes, means[row] @ nodes), 1)
-            at, row = self._parts(ex, split.full_patches)
+            _, at, row = self._parts(ex, split.full_patches)
             if len(at):
                 which = torch.zeros(m, dtype=torch.int32, device=dev) if len(full) == 1 else torch.arange(m, dtype=torch.int32, device=dev)
                 own[at] = torch.arange(len(at), dtype=torch.int32, device=dev)
                 which[at] = len(full) + own[at]
                 full = torch.cat((full, (means[row] * self.place[at][:, None]) @ exposed[row]))
                 bare = _Mix(self.program, exposed[row], len(at), car.NB, A * A * 3, of=at), len(at)
-            at, row = self._parts(ex, split.lobed_patches)
+            on, at, row = self._parts(ex, split.lobed_patches)
             if len(at):
                 nodes = self._own(self.lobe_place, at)[:, :, None] * exposed[row]
-                whose = torch.zeros(len(split.lobed_patches), dtype=torch.long, device=dev) if whose is None else whose
-                whose[at] = len(lobed) + torch.arange(len(at), device=dev)
-                lobed = torch.cat((lobed, torch.cat((nodes, means[row] @ nodes), 1)))
-        return dict(flat=_Mix(self.program, flat, n, 1, 3) if n else None, full=_Mix(self.program, full, m, car.NB, A * A * 3, which=which) if m else None,
-                    own=own, bare=bare, lobed=(lobed, whose))
+                lobed = on, torch.cat((nodes, means[row] @ nodes), 1)
+        if n and self._flat_sent is None:
+            self._flat_sent = _Mix(self.program, self.flat_sent, n, 1, 3)
+        return dict(flat=self._flat_sent.of(flat) if n else None, full=_Mix(self.program, full, m, car.NB, A * A * 3, which=which) if m else None, own=own, bare=bare, lobed=lobed)
 
-    def _received(self, rel, ex, unread):
-        """Where the entries land and the steps after them. Cells are counted per patch (per direction bin of a full patch, per direction node of a
-        lobed one), level after level; patches with a covered part have elements of finer levels (LinkRelation, cover_level). A covered part takes
-        no flux. Unread patches receive nothing."""
-        car, NB, dev, split = self.coupling.car, self.coupling.car.NB, self.coupling.car.device, self.split
-        S, A = self.nodes_in
-        low = max(rel.r0, rel.max_r, rel.vis_level)
-        few, many = _first_cell(low + 1), _first_cell(low + rel.cover_level + 1)
+    def _layout(self, rel, unread, levels, fine):
+        """Where the entries land and the steps after them, with the surfaces' own matrices. Cells are counted per patch (per direction bin of a full patch, per
+        direction node of a lobed one), level after level; the patches ``fine`` (of the full ones, then the lobed ones; on the host) have elements of finer levels
+        (LinkRelation, cover_level). Unread patches receive nothing.
+
+        The lobed patches take their light in groups: the patches of one part of the state that have the same number of cells (a patch that is in several parts
+        goes with the first). Where the columns of the part's operator are waves in azimuth (Columns.waves), the light of a group lies sector after sector, [sector,
+        ring, node of a bin, patch, cell, 3]: one product over the sectors gives its waves, and the columns take those of their frequency (``from_waves``). Else it
+        lies patch after patch, [patch, direction node, cell, 3], as the product with the operator's directions takes it."""
+        car, NB, split, (S, A) = self.coupling.car, self.coupling.car.NB, self.split, self.nodes_in
+        low, cover_level = levels
+        few, many = _first_cell(low + 1), _first_cell(low + cover_level + 1)
         if many not in self._spread:
-            self._spread[many] = self._means(range(low + rel.cover_level + 1), S).mT                 # [1 or NP, S^2, many]
+            self._spread[many] = self._means(range(low + cover_level + 1), S).mT                     # [1 or NP, S^2, many]
         spread = self._spread[many]
-        exposed = None if ex is None else torch.cat([ex.cell_means(l, S) for l in range(low + rel.cover_level + 1)], 1).mT
-        cover = np.full(car.NP, -1, np.int32) if ex is None else ex.rows
-
-        def matrices(patches, cells):
-            """(matrices, which) of these patches (on the host): the charts' own, then those of the patches with a covered part."""
-            own, rows = self._own(spread, upload(patches, torch.long) if len(spread) > 1 else None)[:, :, :cells], cover[patches]
-            which, on = np.zeros(len(patches), np.int32) if len(own) == 1 else np.arange(len(patches), dtype=np.int32), np.flatnonzero(rows >= 0)
-            if len(on):
-                which[on] = len(own) + np.arange(len(on))
-                own = torch.cat((own, exposed[upload(rows[on], torch.long)][:, :, :cells]))
-            return dict(matrix=own, which=upload(which, torch.int32))
-
-        out = dict(takes=self.slots if unread is None else torch.where(unread, NOBODY, self.slots).to(torch.int32), many=many, flat=None, full=[], base=None, span=None, idle=[], lobed=[])
+        own = lambda patches, cells: self._own(spread, upload(patches, torch.long) if len(spread) > 1 else None)[:, :, :cells]
+        out = dict(of=(rel, unread), levels=levels, fine=fine, cover=None, takes=self.slots if unread is None else torch.where(unread, NOBODY, self.slots).to(torch.int32), many=many,
+                   flat=None, full=[], base=None, span=None, idle=[], lobed=[], lands=None, strides=None)
         flat, full, lobed = (on_host(k) for k in (split.flat_patches, split.full_patches, split.lobed_patches))
         if len(flat):
-            out["flat"] = _Mix(self.program, jobs=len(flat), bins=1, numbers=3, **matrices(flat, many))
-        others = np.concatenate((full, lobed))
-        fine = np.zeros(len(others), bool) if ex is None or not rel.cover_level else ex.counts[others] > 0
-        takes = np.ones(len(others), bool) if unread is None else ~on_host(unread)[others]
-        base, m = np.zeros(len(others), np.int32), len(full)
-
-        def places(rows, first):
-            """The cells of these patches (their numbers among the others), [(rows of the patches with ``cells`` cells, cells, first cell)]; the next one."""
-            groups = []
-            for some, cells in ((rows[~fine[rows]], few), (rows[fine[rows]], many)):
-                if len(some):
-                    groups.append((some, cells, first))
-                    base[some] = first + np.arange(len(some)) * cells
-                    first += len(some) * cells
-            return groups, first
-        groups, cells = places(np.flatnonzero(takes[:m]), 0)
-        for rows, size, first in groups:
-            out["full"].append((first * NB * A * A * 3, _Mix(self.program, jobs=len(rows), bins=NB, numbers=A * A * 3, to=upload(rows, torch.int32), **matrices(full[rows], size))))
-        out["numbers"] = cells * NB * A * A * 3
+            out["flat"] = _Covered(self.program, own(flat, many), flat, many, bins=1, numbers=3)
+        m, inner = len(full), NB * A * A
+        takes = np.ones(m + len(lobed), bool) if unread is None else ~on_host(unread)[self._others]
+        base, first = np.zeros(m, np.int32), 0
+        for some, cells in ((~fine[:m], few), (fine[:m], many)):
+            rows = np.flatnonzero(takes[:m] & some)
+            if len(rows):
+                base[rows] = (first + np.arange(len(rows)) * cells) * NB                             # (cells of the direction bins)
+                out["full"].append((first * inner * 3, _Covered(self.program, own(full[rows], cells), full[rows], cells, bins=NB, numbers=A * A * 3, to=upload(rows, torch.int32))))
+                first += len(rows) * cells
+        out["numbers"] = first * inner * 3
         idle = np.flatnonzero(~takes[:m])
         if len(idle):
             out["idle"].append((None, run(idle)))
-        base[:m] *= NB                                                                               # (cells of the direction bins)
-        groups, cells = places(m + np.flatnonzero(takes[m:]), 0)
-        out["lobed_numbers"] = cells * NB * A * A * 3
-        for k, part in enumerate(split.parts):                                                       # (part, where its patches lie, how many, cells, their rows there, the step)
-            for rows, size, first in groups:
-                here = np.full(len(others), -1)
+        if m:
+            out.update(span=upload(np.where(fine[:m], many, few), torch.int32), base=upload(base, torch.int32))
+        home = np.full(len(lobed), -1)
+        for k in reversed(range(len(split.parts))):
+            home[split.parts[k].at] = k
+        lands, strides, first = np.zeros(len(lobed), np.int64), np.zeros(len(lobed), np.int32), 0
+        for k, part in enumerate(split.parts):
+            waves = isinstance(part.op, Columns) and len(part.op.E) == inner and part.op.waves is not None
+            for some, cells in ((~fine[m:], few), (fine[m:], many)):
+                rows = np.flatnonzero(takes[m:] & some & (home == k))
+                if not len(rows):
+                    continue
+                if waves:
+                    lands[rows], strides[rows] = first + np.arange(len(rows)) * cells * 3, -len(rows) * cells * 3
+                else:
+                    lands[rows], strides[rows] = first + np.arange(len(rows)) * inner * cells * 3, cells * 3
+                here, steps = np.full(len(lobed), -1), []
                 here[rows] = np.arange(len(rows))
-                on = np.flatnonzero(here[m + part.at] >= 0)
-                if len(on):
-                    there, whose = here[m + part.at[on]], matrices(lobed[part.at[on]], size)
-                    direct = isinstance(part.op, Mirror)                                             # its numbers are the direction nodes
-                    out["lobed"].append((k, first * NB * A * A * 3, len(rows), size, None if direct else run(there), Weigh(whose["matrix"][whose["which"].long()], of=run(there) if direct else None, to=run(on))))
+                for j, other in enumerate(split.parts):
+                    on = np.flatnonzero(here[other.at] >= 0)
+                    if len(on):
+                        there, patches = here[other.at[on]], lobed[other.at[on]]
+                        whole = len(on) == len(rows) and (there == np.arange(len(rows))).all()
+                        steps.append(dict(part=j, there=None if whole else run(there), patches=patches, weigh=Weigh(own(patches, cells).expand(len(on), -1, -1), to=run(on), covers=True),
+                                          waves=waves and isinstance(other.op, Columns) and len(other.op.E) == inner and other.op.waves is not None))
+                out["lobed"].append(dict(first=first, count=len(rows), cells=cells, waves=waves, steps=steps))
+                first += len(rows) * inner * cells * 3
             idle = np.flatnonzero(~takes[m + part.at])
             if len(idle):
                 out["idle"].append((k, run(idle)))
-        if len(others):
-            out.update(span=upload(np.where(fine, many, few), torch.int32), base=upload(base, torch.int32))
+        out["lobed_numbers"] = first
+        if len(lobed):
+            out.update(lands=upload(lands, torch.int64), strides=upload(strides, torch.int32))
         return out
+
+    def _cover(self, kept, ex, other):
+        """Brings the steps after the entries of a layout to the present covered parts: the matrices of the patches that have another covered part than before are written
+        (other: patches -> which of them), and those of the patches that have none any more are the surface's own again. A covered part takes no flux."""
+        rows, (low, cover_level), S = (None if ex is None else ex.rows), kept["levels"], self.nodes_in[0]
+
+        def matrices(patches, cells, some=None):
+            """(which of these patches have a covered part, their matrices [.., S^2, cells]); some: of these alone, the matrices."""
+            on = np.zeros(0, np.int64) if rows is None else np.flatnonzero(rows[patches] >= 0 if some is None else (rows[patches] >= 0) & some)
+            if not len(on):
+                return on, None
+            if kept["levels"] not in self._now["exposed"]:
+                self._now["exposed"][kept["levels"]] = torch.cat([ex.cell_means(l, S) for l in range(low + cover_level + 1)], 1).mT
+            return on, self._now["exposed"][kept["levels"]][upload(rows[patches[on]], torch.long)][:, :, :cells]
+        for step in ([] if kept["flat"] is None else [kept["flat"]]) + [step for _, step in kept["full"]]:
+            if other(step.patches).any():
+                step.cover(*matrices(step.patches, step.cells))
+        for group in kept["lobed"]:
+            for step in group["steps"]:
+                new = other(step["patches"])
+                if new.any():
+                    step["weigh"].other(*matrices(step["patches"], group["cells"], new), np.flatnonzero((rows[step["patches"]] >= 0) & ~new) if rows is not None else ())
 
     # ------------------------------------------------------------------------------------------------ the coupling
     def apply(self, outgoing, incident, unread=None, over=False):
@@ -274,11 +405,11 @@ class SplitCoupling:
             if over:
                 incident.values.zero_()
             return incident
-        t, (S, A), inner = self._tables(rel, ex, unread), self.nodes_out, NB * self.nodes_in[1] ** 2
-        sent, n, m = t["sent"], len(split.flat_patches), len(split.full_patches)
+        (t, sent), (S, A), inner = self._tables(rel, ex, unread), self.nodes_out, NB * self.nodes_in[1] ** 2
+        n, m, nphi = len(split.flat_patches), len(split.full_patches), C.car.nphi
         new, zeros = (lambda *size: make(size, dtype=torch.float32, device=dev) for make in (torch.empty, torch.zeros))
-        flat = wide = bare = onto_flat = onto_full = onto_lobed = None
-        leaving, senders = dict(sends=split.slots, holds=None, part=None, stride=None, begins=None, line=None, numbers=None, table=None), None
+        flat = wide = bare = onto_flat = onto_full = onto_lobed = more = None
+        leaving, senders = dict(sends=split.slots, **dict.fromkeys(("holds", "part", "stride", "begins", "line", "numbers", "table", "reads", "lies", "rests", "state", "exposed", "rest"))), None
         if n:
             flat, onto_flat = new(n, S * S + self.wide, 3), zeros(n, t["many"], 3)
             sent["flat"](outgoing.flat, flat)
@@ -290,37 +421,93 @@ class SplitCoupling:
                 bare = new(count, NB, S * S, A * A, 3)
                 step(outgoing.full.values, bare)
         if split.parts:
-            more, senders = self._lobes(sent, outgoing)
+            more, senders = self._lobes(outgoing)
             leaving.update(more)
             onto_lobed = zeros(t["lobed_numbers"])
         self.data.set(rows=rows, inside=int(rel.car is C.car), takes=t["takes"], flat=flat, wide=wide, values=outgoing.full.values if m else None, bare=bare,
-                      own=sent["own"], many=t["many"], base=t["base"], span=t["span"], onto_flat=onto_flat, onto_full=onto_full, onto_lobed=onto_lobed, **leaving)
+                      own=sent["own"], many=t["many"], base=t["base"], span=t["span"], lands=t["lands"], strides=t["strides"], onto_flat=onto_flat, onto_full=onto_full, onto_lobed=onto_lobed,
+                      order=None, listed=None, **leaving)
+        order = self._ordered(rel, rows) if senders is not None else None
+        if order is not None:
+            self.data.set(order=order[0], listed=order[1])
         self.program.apply(len(rows), self.data, self.nobody if senders is None else senders)
-        self.data.set(rows=None, flat=None, wide=None, values=None, bare=None, onto_flat=None, onto_full=None, onto_lobed=None, numbers=None, table=None)
-        del flat, wide, bare, leaving
+        if order is not None:
+            self.program.apply_listed(len(rows), self.data, senders)
+        self.data.set(rows=None, flat=None, wide=None, values=None, bare=None, onto_flat=None, onto_full=None, onto_lobed=None, numbers=None, table=None, state=None, exposed=None, rest=None,
+                      order=None, listed=None)
+        del flat, wide, bare, leaving, more                                     # (what the senders hold for the entries is GBs: the steps below work in that memory)
         if n:
             t["flat"](onto_flat, incident.flat, add=not over)
         for first, step in t["full"]:
             step(onto_full[first:], incident.full.values, add=not over)
-        for k, first, count, cells, some, weigh in t["lobed"]:
-            light = onto_lobed[first:first + count * inner * cells * 3].view(count, inner, cells, 3)
-            weigh(light if some is None else split.parts[k].op.encode(light[some]), incident.held[k], add=not over)
+        for group in t["lobed"]:
+            count, cells = group["count"], group["cells"]
+            light = onto_lobed[group["first"]:group["first"] + count * inner * cells * 3]
+            if group["waves"]:
+                waves = (sector_waves(nphi, dev) @ light.view(nphi, -1)).view(nphi // 2 + 1, -1, count, cells * 3)
+                by_sector = light.view(nphi, NB // nphi, inner // NB, count, cells, 3)
+            else:
+                light = light.view(count, inner, cells, 3)
+            for step in group["steps"]:
+                op, there = split.parts[step["part"]].op, step["there"]
+                if step["waves"]:
+                    x = op.from_waves(waves, there).view(-1, op.numbers, cells, 3)
+                else:
+                    if group["waves"]:
+                        x = (by_sector if there is None else by_sector[:, :, :, there]).permute(3, 1, 0, 2, 4, 5).reshape(-1, inner, cells, 3)
+                    else:
+                        x = light if there is None else light[there]
+                    x = x if isinstance(op, Mirror) else op.encode(x)
+                step["weigh"](x, incident.held[step["part"]], add=not over)
+            light = waves = by_sector = x = None
         for k, some in t["idle"] if over else ():
             (incident.full.values.view(m, -1) if k is None else incident.held[k])[some] = 0
         return incident
 
-    def _lobes(self, sent, outgoing):
+    def _ordered(self, rel, rows):
+        """(the entries that read the numbers of a lobed sender, sender after sender; how many they are [1]), on the device, for the present entries of a relation
+        that numbers their states (``version``); None for another one. Made when the entries have changed: two launches over them (kernels ``tally`` and ``sort``).
+        The kernels' data hold the entries."""
+        state = getattr(rel, "version", None), len(rows)
+        if state[0] is None:
+            return None
+        if self._order is None or self._order[0] is not rel or self._order[1] != state:
+            n = len(self.split.lobed_patches)
+            count = torch.zeros(n + 1, dtype=torch.int32, device=rows.device)
+            self.program.tally(len(rows), self.data, count)
+            first = torch.cumsum(count, 0, dtype=torch.int32) - count                               # the last one: how many there are
+            order = torch.empty(len(rows), dtype=torch.int32, device=rows.device)
+            self.program.sort(len(rows), self.data, first.clone(), order)
+            self._order = rel, state, order, first[n:]
+        return self._order[2:]
+
+    def _lobes(self, outgoing):
         """What the kernel reads of the lobed patches: the numbers of their parts at the places that are read, and what those with few numbers send from the wide
         cells; and the lists of their operators."""
-        out, weighs = self._leaving(sent, outgoing.dark)
-        places, A, NB, first, line = self.lobe_sent.shape[1], self.nodes_out[1], self.coupling.car.NB, 0, 0
+        out, weighs, kept = self._leaving(outgoing.dark)
+        places, A, NB, first, line, last = self.lobe_sent.shape[1], self.nodes_out[1], self.coupling.car.NB, 0, 0, 0
         new = lambda *size: torch.empty(size, dtype=torch.float32, device=self.coupling.car.device)
-        numbers, table = new(out.size * 4), new(out.lines, NB, self.wide, A * A, 3)
-        for (part, k, *_), weigh in zip(out.parts, weighs):
-            size, n = weigh.jobs * places * part.op.stride * 4, weigh.jobs
-            held = part.op.arranged(weigh, outgoing.held[k], numbers[first:first + size].view(n, places, part.op.stride, 4))
+        numbers, table, read = new(out.size * 4), new(out.lines, NB, self.wide, A * A, 3), self._direct(kept, outgoing)
+        exposed, rest = new(read["exposed"]), new(read["rest"])
+        for (part, k, *_), weigh, direct, bare in zip(out.parts, weighs, out.direct, read["bare"]):
+            n = weigh.jobs
+            if direct:
+                size = n * self.wide * part.op.stride * 4
+                some, columns = part.op.beside(weigh, outgoing.held[k], numbers[first:first + size].view(n, self.wide, part.op.stride, 4), places - self.wide)
+                beside = None if columns is None else rest[last:last + columns.numel()].view(columns.shape).copy_(columns)
+                if bare is not None:                                            # the exposed part of the nodes, of the state and of the columns' numbers
+                    jobs, expose, begin = bare
+                    expose(some[jobs], exposed[begin:begin + len(jobs) * some[0].numel()].view(len(jobs), *some.shape[1:]))
+                    if beside is not None:
+                        beside[jobs] = expose(columns[jobs], torch.empty_like(columns[jobs]))
+                last += 0 if columns is None else columns.numel()
+            else:
+                size = n * places * part.op.stride * 4
+                if isinstance(part.op, Columns):
+                    held = part.op.arranged(weigh, outgoing.held[k], numbers[first:first + size].view(n, places, part.op.stride, 4), self.wide)
+                    part.op.table(held, table[line:line + n], radiance=True)
+                    line += n
+                else:
+                    part.op.arranged(weigh, outgoing.held[k], numbers[first:first + size].view(n, places, part.op.stride, 4))
             first += size
-            if isinstance(part.op, Columns):
-                part.op.table(held[:, :, places - self.wide:].contiguous(), table[line:line + n], radiance=True)
-                line += n
-        return dict(out.data, sends=out.sends, numbers=numbers, table=table), out.senders
+        return dict(out.data, sends=out.sends, numbers=numbers, table=table, reads=read["reads"], lies=read["lies"], rests=read["rests"], state=outgoing.values, exposed=exposed, rest=rest), out.senders

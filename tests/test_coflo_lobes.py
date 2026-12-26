@@ -8,7 +8,7 @@ import torch
 
 mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb")
 
-from coflo.transport.lobes import Columns, Mirror, Nodes, Senders, Weigh, lobe, node_shares
+from coflo.transport.lobes import Columns, Mirror, Nodes, Senders, Weigh, lobe, node_shares, sector_waves
 from coflo.transport.operator import AngularCompiler, RotationOperator
 from coflo.transport.readout import join_directions
 
@@ -107,6 +107,43 @@ class LobesTest(unittest.TestCase):
         for op in (self.columns, self.near, Columns.uniform(NZ, NPHI, AO, AI)):
             self.assertLess(off(op.from_modes(coefficients, op.onto(modes)), op.encode(state)), 2e-6)
 
+    def test_numbers_from_modes_are_written_where_the_state_lies(self):
+        modes, coefficients = self.draw(6, 49, AI * AI), self.draw(5, NB, 3, 6)
+        state = torch.einsum("pbcr,rsa->pbasc", coefficients, modes).reshape(5, NB * AI * AI, 49, 3)
+        for op in (self.columns, self.near, Nodes(NZ, NPHI, incident=AI, outgoing=AO)):
+            table, want = op.onto(modes), op.encode(state)
+            for kind in (torch.float32, torch.float64):
+                out = torch.full(want.shape, 7., dtype=kind, device="cuda")
+                self.assertIs(op.from_modes(coefficients, table, out=out), out)
+                self.assertLess(off(out, want), 2e-6)                               # (measured 5e-7)
+            self.assertLess(off(op.from_modes(coefficients[1:3], table), want[1:3]), 2e-6)
+
+    def test_columns_of_a_turning_operator_are_waves_in_azimuth_and_light_by_its_waves_gives_their_numbers(self):
+        """The light sector after sector, ring within sector, as a coupling lets it land: the product with the waves of the sectors, then one with the columns of every
+        frequency, in place of the product with all direction nodes. Against that product in double precision: in single precision it is itself off by 1.2e-6 and
+        2.3e-6 on the first two of these operators."""
+        nodes, cells, waves = AI * AI, 5, sector_waves(NPHI)
+        for op in (self.columns, Columns(self.tinted, .3), Columns.uniform(NZ, NPHI, AO, AI)):
+            M, row = op.waves
+            self.assertEqual((len(M), M.shape[2], len(row)), (NPHI // 2 + 1, 2 * NZ * nodes, op.numbers))
+            light = self.draw(NPHI, NZ, nodes, 6, cells * 3)                                         # [sector, ring, node, patch, values]
+            by_bin = light.permute(3, 1, 0, 2, 4).reshape(6, NB * nodes, cells, 3)
+            want = torch.einsum("ir,pivc->prvc", op.E.double(), by_bin.double())
+            got = op.from_waves((waves @ light.view(NPHI, -1)).view(len(M), -1, 6, cells * 3))
+            self.assertLess(off(got.view(6, op.numbers, cells, 3), want), 1e-6)                     # (measured 3.1e-7)
+            some = torch.tensor([4, 1], device="cuda")
+            got = op.from_waves((waves @ light.view(NPHI, -1)).view(len(M), -1, 6, cells * 3), some)
+            self.assertLess(off(got.view(2, op.numbers, cells, 3), want[some]), 1e-6)
+
+    def test_columns_that_are_no_waves_say_so(self):
+        op = Columns.uniform(NZ, NPHI, AO, AI)
+        other = object.__new__(Columns)
+        other._set(NZ, NPHI, self.draw(NB * AI * AI, 3), op._sent.expand(-1, -1, 3), [0, 1, 1], [0, 1, -1], op.m_out)
+        self.assertIsNone(other.waves)
+        modes, coefficients = self.draw(6, 49, AI * AI), self.draw(2, NB, 3, 6)
+        state = torch.einsum("pbcr,rsa->pbasc", coefficients, modes).reshape(2, NB * AI * AI, 49, 3)
+        self.assertLess(off(other.from_modes(coefficients, other.onto(modes)), other.encode(state)), 2e-6)
+
     def test_light_is_added_to_numbers_that_are_there(self):
         x = self.draw(3, NB * AI * AI, 49, 3)
         for op in (self.columns, self.near):
@@ -138,6 +175,34 @@ class LobesTest(unittest.TestCase):
                 torch.testing.assert_close(both[to], y[to] + want[to], rtol=1e-5, atol=1e-5)
             part = Weigh(W).some(slice(1, 3))(x[3:].contiguous(), torch.empty((2, 6, shape[-2], 3), device="cuda"))
             torch.testing.assert_close(part, torch.stack([product(1, 3), product(2, 4)]), rtol=1e-5, atol=1e-5)
+
+    def test_weigh_takes_other_matrices_for_some_jobs_and_gives_the_own_ones_back(self):
+        """What the covered parts of patches need: after an edit the matrices of those patches are written, and the ones of the edit before are the surface's own again."""
+        import numpy as np
+        for shape in ((5, 30, 25), (5, 3, 25, 49)):
+            W, x = self.draw(*shape), self.draw(5, 6, shape[-1], 3)
+            given = W.clone()
+            weigh = Weigh(W, covers=True)
+            part = weigh.some(slice(1, 4))                                                           # (the same memory)
+            apply = lambda w, v: torch.einsum("jcrk,jikc->jirc" if w.dim() == 4 else "jrk,jikc->jirc", w, v)
+            now = W.clone()
+            for jobs, kept in (([1, 3], []), ([0, 4], [3]), ([3], [0]), ([], []), ([2], [])):       # kept: they have what an earlier call gave them
+                new, before = self.draw(len(jobs), *shape[1:]), now
+                now = W.clone()
+                now[jobs], now[kept] = new, before[kept]
+                weigh.other(np.array(jobs, dtype=np.int64), new, np.array(kept, dtype=np.int64))
+                torch.testing.assert_close(weigh(x, torch.empty((5, 6, shape[-2], 3), device="cuda")), apply(now, x), rtol=1e-5, atol=1e-5)
+                torch.testing.assert_close(part(x[1:4].contiguous(), torch.empty((3, 6, shape[-2], 3), device="cuda")), apply(now[1:4], x[1:4]), rtol=1e-5, atol=1e-5)
+            torch.testing.assert_close(W, given, rtol=0, atol=0)                                     # the given matrices stay
+
+    def test_columns_arranged_by_the_kernel_are_those_of_the_product(self):
+        op, places, wide = self.columns, 30, 5
+        W, held = self.draw(6, places, 25), self.draw(6, op.numbers, 25, 3)
+        for weigh in (Weigh(W), Weigh(W, covers=True), Weigh(W[:3], of=slice(2, 5))):
+            a, b = (torch.full((weigh.jobs, places, op.stride, 4), 7., device="cuda") for _ in range(2))
+            whole, last = op.arranged(weigh, held, a), op.arranged(weigh, held, b, wide)
+            torch.testing.assert_close(b[..., :3], a[..., :3], rtol=1e-5, atol=1e-6)
+            torch.testing.assert_close(last, whole[:, :, places - wide:], rtol=1e-5, atol=1e-6)
 
     def test_a_reader_of_one_direction_gets_what_is_sent_there(self):
         """Random places and directions through the lists of the operators (Senders, kernel read), several operators in one state, against the operators' outgoing nodes."""

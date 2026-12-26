@@ -24,10 +24,24 @@ struct Coupling {
     const float *table;                     // radiance x area in the wide cells [.., NB, wide_cells, A^2, 3]
     const float *numbers;                   // fours of floats
     int many;                               // receiving cells of a flat patch
-    const int *base, *span;                 // of the k-th of the others: its first cell, and its cells per direction bin
+    const int *base, *span;                 // of the k-th full one: its first cell, and its cells per direction bin
     int inner;                              // incident direction nodes (NB Ai^2)
     float *onto_flat, *onto_full;           // flux on the receivers' cells [.., 3], [.., Ai^2, 3]
-    float *onto_lobed;                      // .. [inner, cells, 3] for a patch
+    float *onto_lobed;                      // .. of the lobed ones: for every direction node its cells [.., 3]
+    const long long *lands;                 // of the k-th lobed one: where its light begins there ..
+    const int *strides;                     // .. and how far its direction nodes are apart (floats). Below zero: the bins lie sector after sector, ring within sector
+    const int *slots;                       // per patch, as ``sends`` where every patch sends
+    const int *tabled;                      // lobed ones [n]: whether all parts of the patch have a row in ``table``
+    // Where a reader finds the numbers of the k-th part (see ``holds``) at the nodes. reads[k] 0: in ``numbers``, as in the wide cells. 1: in ``state``, an outgoing state as it
+    // lies [numbers, S^2, 3], from lies[k] on; the weights of the nodes (at_lobe) are then the reader's to apply. 2: in ``exposed``, the same of the exposed part of the nodes,
+    // weights included. With 1 and 2 ``numbers`` holds the wide cells alone, and the numbers of the columns that an operator of direction nodes has besides (Mirror.rest)
+    // lie in ``rest`` [columns, S^2, 3] from rests[k] on.
+    const int *reads;
+    const long long *lies, *rests;
+    const float *state, *exposed, *rest;
+    const float *at_lobe;                   // 1 / volume of the nodes of the lobed patches [1 or n, S^2]
+    int each;                               // .. whether every patch has its own
+    const int *order, *listed;              // the entries that read the numbers of their sender, sender after sender, and how many they are [1]; null: every entry in its place
 };
 
 struct Cell {
@@ -43,14 +57,39 @@ FN float hat_mean(float lo, float hi, int k) {
     return ((b0 - a0) * (1 + .5f * (a0 + b0)) + (b1 - a1) * (1 - .5f * (a1 + b1))) / most(hi - lo, 1e-30f);
 }
 
-KERNEL apply(unsigned n, Coupling c, Senders l) {
+// The lobed sender (its number among the lobed patches) of an entry that reads the numbers of its sender: all entries of a lobed sender but those that leave a wide cell of a
+// patch whose parts all have a table. -1: another entry. Such an entry goes through tens to hundreds of numbers; beside lanes that read the same sender it finds them in the
+// cache, and a warp of them does not wait for lanes that have nothing to read.
+FN int reader(const Coupling &c, const int *entry) {
+    const int rp = entry[0] / c.NB, sp = entry[1] / c.NB;
+    if (!c.inside && (rp >= c.NP || sp >= c.NP)) return -1;
+    const int from = c.slots[sp], lobed = -1 - from - c.wholes;
+    if (from >= 0 || lobed < 0) return -1;
+    return (entry[3] >> 16) < c.levels && c.tabled[lobed] ? -1 : lobed;
+}
+
+// A counting sort of these entries by their sender: how many every lobed patch has; then, with the first place of each (next), the entries in their places.
+KERNEL tally(unsigned n, Coupling c, int *count) {
     LANE(n);
-    const int *entry = c.rows + size_t(lane) * 12;
+    const int k = reader(c, c.rows + size_t(lane) * 12);
+    if (k >= 0) atomicAdd(count + k, 1);
+}
+
+KERNEL sort(unsigned n, Coupling c, int *next, int *order) {
+    LANE(n);
+    const int k = reader(c, c.rows + size_t(lane) * 12);
+    if (k >= 0) order[atomicAdd(next + k, 1)] = lane;
+}
+
+// What one entry adds. listed: it is one of ``order``, which the lanes that go through the entries in their places leave out.
+FN void couple(const Coupling &c, const Senders &l, unsigned number, bool listed) {
+    const int *entry = c.rows + size_t(number) * 12;
     const float *shape = (const float *)entry + 5;                      // coef, zz, hz, pp, hp, zs, ps
     const int row = entry[0], col = entry[1], rp = row / c.NB, sp = col / c.NB, rb = row - rp * c.NB, sb = col - sp * c.NB;
     if (!c.inside && (rp >= c.NP || sp >= c.NP)) return;
     const int to = c.takes[rp], from = c.sends[sp];
     if (to == NOBODY || from == NOBODY) return;
+    if (c.order && !listed && reader(c, entry) >= 0) return;
 
     // the radiance of the sender's cell towards the receiver
     float L[3] = {0, 0, 0};
@@ -71,8 +110,22 @@ KERNEL apply(unsigned n, Coupling c, Senders l) {
             const float x[4] = {u.weight(0) * v.weight(0), u.weight(0) * v.weight(1), u.weight(1) * v.weight(0), u.weight(1) * v.weight(1)};
             for (int k = c.holds[lobed]; k < c.holds[lobed + 1]; ++k) {
                 if (!wide || c.line[k] < 0) {
-                    const int stride = c.stride[k];
-                    const float4 *held = (const float4 *)c.numbers + c.begins[k] + size_t(wide ? SS + s.number : u.k * c.S + v.k) * stride;
+                    const int stride = c.stride[k], reads = c.reads[k], node = u.k * c.S + v.k;
+                    if (reads && !wide) {                                       // from the state where it lies: four nodes of every number, next to each other
+                        const float *state = (reads == 1 ? c.state : c.exposed) + c.lies[k] + node * 3, *rest = c.rest + c.rests[k] + node * 3;
+                        const int nodes = l.lobes[9 * c.part[k] + 6];
+                        float w[4] = {x[0], x[1], x[2], x[3]};
+                        if (reads == 1) {
+                            const float *per = c.at_lobe + (c.each ? size_t(lobed) * SS : 0) + node;
+                            w[0] *= per[0]; w[1] *= per[1]; w[2] *= per[c.S]; w[3] *= per[c.S + 1];
+                        }
+                        glance(l, c.part[k], sb, z, p, [&](int number, float *y) {
+                            const float *a = number < nodes ? state + size_t(number) * SS * 3 : rest + size_t(number - nodes) * SS * 3, *d = a + c.S * 3;
+                            for (int j = 0; j < 3; ++j) y[j] = w[0] * a[j] + w[1] * a[3 + j] + w[2] * d[j] + w[3] * d[3 + j];
+                        }, L);
+                        continue;
+                    }
+                    const float4 *held = (const float4 *)c.numbers + c.begins[k] + size_t(wide ? (reads ? 0 : SS) + s.number : node) * stride;
                     glance(l, c.part[k], sb, z, p, [&](int number, float *y) {
                         const float4 *at = held + number, a = at[0];
                         if (wide) { y[0] = a.x; y[1] = a.y; y[2] = a.z; return; }
@@ -109,17 +162,31 @@ KERNEL apply(unsigned n, Coupling c, Senders l) {
     // onto the receiver's cell and, where the direction counts, onto the nodes that the footprint's box touches
     const Cell r(entry[2]);
     if (to >= 0) return give(c.onto_flat + (size_t(to) * c.many + r.number) * 3, 1, L);
-    const int slot = -1 - to, span = c.span[slot], inner = c.Ai * c.Ai;
-    const bool lobed = slot >= c.wholes;
-    float *cell = lobed ? c.onto_lobed + (size_t(c.base[slot]) * c.inner + size_t(rb * inner) * span + r.number) * 3
-                        : c.onto_full + (size_t(c.base[slot]) + size_t(rb) * span + r.number) * inner * 3;
-    const int step = lobed ? span * 3 : 3, top = c.Ai - 1;                      // from one direction node to the next
+    const int slot = -1 - to, inner = c.Ai * c.Ai, top = c.Ai - 1;
+    float *cell;
+    int step = 3;                                                               // from one direction node to the next
+    if (slot >= c.wholes) {
+        const int stride = c.strides[slot - c.wholes], rings = c.NB / c.NPHI;
+        step = stride < 0 ? -stride : stride;
+        cell = c.onto_lobed + c.lands[slot - c.wholes] + size_t(stride < 0 ? rb % c.NPHI * rings + rb / c.NPHI : rb) * inner * step + r.number * 3;
+    } else cell = c.onto_full + (size_t(c.base[slot]) + size_t(rb) * c.span[slot] + r.number) * inner * 3;
     const float z0 = between(shape[1] - shape[2], 0.f, 1.f) * top, z1 = between(shape[1] + shape[2], 0.f, 1.f) * top;
     const float p0 = between(shape[3] - shape[4], 0.f, 1.f) * top, p1 = between(shape[3] + shape[4], 0.f, 1.f) * top;
     for (int i = int(z0); i <= least(int(ceilf(z1)), top); ++i) {
         const float w = hat_mean(z0, z1, i);
         for (int j = int(p0); j <= least(int(ceilf(p1)), top); ++j) give(cell + size_t(i * c.Ai + j) * step, w * hat_mean(p0, p1, j), L);
     }
+}
+
+KERNEL apply(unsigned n, Coupling c, Senders l) {
+    LANE(n);
+    couple(c, l, lane, false);
+}
+
+// The entries of ``order``: n is a bound of their number
+KERNEL apply_listed(unsigned n, Coupling c, Senders l) {
+    LANE(n);
+    if (int(lane) < c.listed[0]) couple(c, l, c.order[lane], true);
 }
 
 struct Mix {

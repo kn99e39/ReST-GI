@@ -591,7 +591,7 @@ class Modes:
             rows = slice(first, min(first + chunk, full))
             E.full.values.view(full, coef.shape[1], -1, 3)[rows] = torch.einsum("pbcr,rn->pbnc", coef[rows], self.modes.to(coef.dtype)).to(E.dtype)
         for part, z, onto, rows in zip(self.split.parts, E.held, self.onto, self.rows):
-            z.copy_(part.op.from_modes(coef[rows], onto))
+            part.op.from_modes(coef[rows], onto, out=z)
 
 
 def _coefficients(model, geometry, moments):
