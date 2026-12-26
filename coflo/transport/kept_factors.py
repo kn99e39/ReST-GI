@@ -44,8 +44,10 @@ AXES = slice(3, 9)                  # of a patch's features: its normal and its 
 
 
 def keeps_factors(model):
-    """Whether KeptFactors can hold this generator's factors: the GlobalGenerator itself, or a wrapper that hands its parts on."""
-    return isinstance(getattr(model, "_g", model), GlobalGenerator)
+    """Whether KeptFactors can hold this generator's factors: the GlobalGenerator itself, or a wrapper that hands its parts on. Not where they are functions
+    of more than the token and the directions of the bins: with ``sight``, what a patch sees in each bin changes also where its own token does not."""
+    g = getattr(model, "_g", model)
+    return isinstance(g, GlobalGenerator) and not getattr(g, "sight", 0)
 
 
 class KeptFactors:

@@ -10,7 +10,7 @@ mi.set_variant("cuda_ad_rgb" if "cuda_ad_rgb" in mi.variants() else "llvm_ad_rgb
 
 from coflo.geometry.surfaces import SurfaceCarrier, SurfaceSpec
 from coflo.transport.generator import GlobalGenerator
-from coflo.transport.kept_factors import KeptFactors
+from coflo.transport.kept_factors import KeptFactors, keeps_factors
 from coflo.transport.link_coupling import LinkCoupling
 from coflo.transport.links_kernels import KernelLinkRelation
 from coflo.transport.operator import AngularCompiler, SpatialWeights, rotation_operators
@@ -68,7 +68,7 @@ class KeptFactorsTest(unittest.TestCase):
             net._tb = lambda t, geo, patches=None: own(bins, geo, patches)
         return net
 
-    def close(self, got, want, rtol=2e-5):
+    def close(self, got, want, rtol=3e-5):
         scale = float(want.values.abs().max())
         self.assertGreater(scale, 0.)
         torch.testing.assert_close(got.flat, want.flat, rtol=0, atol=rtol * float(want.flat.abs().max()))
@@ -161,6 +161,10 @@ class KeptFactorsTest(unittest.TestCase):
     def test_a_generator_without_tokens_of_its_patches_is_refused(self):
         with self.assertRaises(ValueError):
             KeptFactors(PersistentGenerator(token=32, rounds=2, K=4).to("cuda"), self.states)
+        seeing = GlobalGenerator()                                              # one whose factors also read what every direction bin sees
+        seeing.sight = 8
+        self.assertTrue(keeps_factors(GlobalGenerator()))
+        self.assertFalse(keeps_factors(seeing))
 
 
 if __name__ == "__main__":

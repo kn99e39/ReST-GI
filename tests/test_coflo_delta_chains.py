@@ -180,10 +180,16 @@ class Records(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             TransportCamera(adapter, car, 1, 0, chains=chains).trace_first()
         from coflo.transport.compose import _Chains
-        old = chains.tables["irradiance"].clone()
+
+        def maps():                                         # of the patches that have one; the rest of the buffer is never written, nor read
+            t = chains.tables
+            return torch.cat([t["irradiance"][o:o + (n + 1) ** 2] for has, o, n in zip(*(t[k].tolist() for k in ("has", "offset", "n"))) if has])
+        old = maps()
         self.assertTrue(_Chains(chains, car, None, False).trace(None))      # a composition brings them up to date
         self.assertEqual(chains.revision, car.pose_revision)
-        self.assertGreater(float((chains.tables["irradiance"] - old).abs().max()), 0.)
+        new = maps()
+        self.assertTrue(bool(torch.isfinite(new).all()))
+        self.assertFalse(torch.equal(new, old))
         self.assertFalse(_Chains(chains, car, None, False).trace(None))
         with self.assertRaises(ValueError):                 # longer chains are in the learned Global state already
             _Chains(chains, car, None, True)
