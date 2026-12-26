@@ -55,6 +55,17 @@ def entry_rows(rel):
     return torch.cat((whole, torch.cat((rel.coef[:, None], rel.ang), 1).contiguous().view(torch.int32)), 1)
 
 
+def _stamps(ex):
+    """Of every patch the version of an Exposure (ex.version) that its covered part is from, on the host; None where the exposure does not tell. Its own array on the host
+    is taken where it is there: reading ``stamp`` from the device waits for all the work that was sent before, and the device then stands still while the matrices of the
+    cover are prepared."""
+    since = getattr(ex, "_since", None)
+    if isinstance(since, np.ndarray):
+        return since.copy()
+    since = getattr(ex, "stamp", None)
+    return None if since is None else since.cpu().numpy()
+
+
 class _Mix:
     """target[to[k], b, r] = sum_c matrix[which[k], r, c] source[of[k], b, c], for every number a node or cell holds. matrix [m, rows,
     cols]; which: per job, -1 for zeros (None: one matrix for all, or job k takes matrix k where there are ``jobs`` of them); of, to:
@@ -187,8 +198,7 @@ class SplitCoupling:
         for making all of this anew, 4.6 ms this way, 2.8 of them the exposure's own means and operator; WL150B)."""
         version = None if ex is None else ex.version
         if self._now is None or self._now["ex"] is not ex or self._now["version"] != version:
-            since = getattr(ex, "stamp", None)                                                      # of every patch: the version that its covered part is from
-            self._now = dict(ex=ex, version=version, sent=self._sent(ex), exposed={}, since=None if since is None else since.cpu().numpy())
+            self._now = dict(ex=ex, version=version, sent=self._sent(ex), exposed={}, since=_stamps(ex))
         kept, levels = self._kept.get(id(unread)), (max(rel.r0, rel.max_r, rel.vis_level), rel.cover_level)
         fine = np.zeros(len(self._others), bool) if ex is None or not rel.cover_level else ex.counts[self._others] > 0
         if kept is not None and (kept["of"][0] is not rel or kept["of"][1] is not unread or kept["levels"] != levels):

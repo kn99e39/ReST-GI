@@ -485,6 +485,9 @@ def coflo_total(adapter, carrier, operators, spatial, *, launches, packets, seed
             step(name)
             t.start()
 
+    if states is not None and hasattr(generator, "ahead"):      # what it has to read from the device is asked before the device has other work (KeptFactors)
+        generator.ahead(geometry)
+        t.lap("generator")
     s = _source_of(adapter, carrier, packets, launches, seed, medium, coupling, states, generator is not None, source, chain.rows)
     lap("source")
     S = lambda x, k, **kw: _respond(x, operators, spatial, medium, adapter, launches, packets, seed + 7 * k, None, states=states, **kw)

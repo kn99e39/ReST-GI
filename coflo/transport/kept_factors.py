@@ -30,6 +30,11 @@ The incident Global state is put together from the factors, kept and new alike, 
 because the latent g joins every receiver with every sender: a change of the light on one patch reaches E everywhere. Of the factors a the flat patches of a
 split state (coflo.transport.split_states) need the sum over the bins alone. On the others the modes are the direction nodes of a full patch, or what the numbers of
 a lobed one make of them.
+
+Which factors no longer hold is the one thing here that the host has to read from the device. A read in the middle of a build waits for everything that was sent before
+it, and the device then has nothing to do while the host prepares what follows. So a build asks early (``ahead``): the tokens are made and the answer is sent to the
+host's memory before the source state is on its way, and when the factors are wanted the host waits for that answer alone (Dining Room, with the same for the stamps
+of the cover in coflo.transport.coupling_kernel: generator and coupling 62.0 -> 60.4 ms a frame, 21.9 -> 20.6 with the small patches flat; WL150B).
 """
 
 import numpy as np
@@ -72,27 +77,51 @@ class KeptFactors:
         self.full = new(len(self.directed), self.NB, 3, self.R, self.K)                              # a on these
         self.modes = Modes(self.split, model)
         self.change = new(self.P)                               # how far every patch is from where its c and a were made (see follow)
-        self.geometry, self.renewed = None, None
+        self.geometry, self.renewed, self._asked = None, None, None
+        on_device = torch.device(car.device).type == "cuda"
+        self._told = torch.empty(self.P, dtype=torch.bool).pin_memory() if on_device else None      # where the device writes which factors hold
 
     # ------------------------------------------------------------------------------------------------ the factors
+    @torch.no_grad()
+    def ahead(self, geometry):
+        """Asks the device which factors hold at this geometry, for a follow() that comes when other work has been sent to the device: it then waits for this
+        answer alone (see the module text). Nothing of the factors changes here."""
+        if geometry is self.geometry or (self._asked is not None and self._asked["geometry"] is geometry):
+            return self
+        token, axes = self.model.tokens(geometry), geometry.x[:, AXES]
+        asked = self._asked = dict(geometry=geometry, token=token, axes=axes, change=None, hold=None, there=None)
+        if self.geometry is not None:
+            change = torch.linalg.vector_norm(token - self.token, dim=1) / torch.linalg.vector_norm(self.token, dim=1)
+            turn = torch.linalg.vector_norm((axes - self.axes).view(self.P, 2, 3), dim=2).amax(1)
+            change = torch.maximum(change, turn)
+            hold = asked["hold"] = change <= self.tolerance
+            asked["change"] = torch.where(hold, change, torch.zeros_like(change))
+            if self._told is not None and hold.is_cuda:
+                self._told.copy_(hold, non_blocking=True)
+                asked["there"] = torch.cuda.Event()
+                asked["there"].record()
+        return self
+
     @torch.no_grad()
     def follow(self, geometry):
         """Brings the factors to this geometry (PatchGeometry): makes those again that do not hold there."""
         if geometry is self.geometry:
             self.renewed = 0
             return self
-        m, token, axes = self.model, self.model.tokens(geometry), geometry.x[:, AXES]
+        self.ahead(geometry)
+        asked, self._asked = self._asked, None
+        m, token, axes = self.model, asked["token"], asked["axes"]
         self.Q = Fn.softplus(m.head_Q(token)).view(self.P, 3, m.RHO, self.K)
         self.receive = Fn.softplus(m.head_P(token)).view(self.P, 3, self.K, m.RHO)
-        if self.geometry is None:
+        if asked["hold"] is None:
             old = np.ones(self.P, dtype=bool)
         else:
-            change = torch.linalg.vector_norm(token - self.token, dim=1) / torch.linalg.vector_norm(self.token, dim=1)
-            turn = torch.linalg.vector_norm((axes - self.axes).view(self.P, 2, 3), dim=2).amax(1)
-            change = torch.maximum(change, turn)
-            hold = change <= self.tolerance
-            self.change = torch.where(hold, change, torch.zeros_like(change))
-            old = ~hold.cpu().numpy()                                                               # (waits for the device)
+            self.change = asked["change"]
+            if asked["there"] is None:
+                old = ~asked["hold"].cpu().numpy()
+            else:
+                asked["there"].synchronize()                                                        # (waits until the device has come to the answer, not for what was sent after it)
+                old = ~self._told.numpy()
         self.geometry, self.renewed = geometry, int(old.sum())
         scale, zero = torch.exp(self.model.log_scale), getattr(self.model, "zero_patches", None)
         for whole, of in ((self.split.flat_patches, self.flat), (self.directed, self.full)):
