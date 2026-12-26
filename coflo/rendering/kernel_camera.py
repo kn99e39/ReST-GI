@@ -2,7 +2,8 @@
 
 TransportCamera (transport_camera.py) runs the camera-side pass of the first-hit readout through Mitsuba, in kernels that Dr.Jit records in Python at every
 launch: 40 ms of a frame of the Dining Room for 512 x 512 pixels with one sample each, of which the rays and the materials are a fraction of a millisecond
-(WL150A, WL150B). KernelCamera is the same pass as one kernel in CUDA C++ (kernel_camera.cu), compiled once: nothing of Mitsuba or Dr.Jit runs in a frame.
+(WL150A, WL150B). KernelCamera is the same pass as one kernel in CUDA C++ (kernel_camera.cu), compiled once: nothing of Mitsuba or Dr.Jit runs in a frame. There
+the pass takes 7 ms, of which 5 ms are the carrier's address of 13 read points (see "One lane" below), and 19 ms for 16 samples a pixel (TransportCamera: 49 ms).
 
     ok, why = supported(adapter, carrier, material)             # the gate; False: keep TransportCamera
     scene = KernelScene(adapter, carrier, loose=movers)         # once (coflo.physical.scene_kernel); scene.follow() after an edit of the poses
@@ -34,9 +35,9 @@ sample_emitter_direction does), and the direction drawn from the material at the
 TransportCamera. Every other number is tracer::uniform(pixel x spp + sample, the decision, seed).
 
 One lane is one sample, the lanes of a pixel side by side; a launch takes LAUNCH samples at most. A lane adds what it found to the sums of its pixel atomically:
-float terms in double sums, so the order of the lanes shows in the last bits at most. (A lane a pixel that takes its samples in turn is no good: the time of a
-launch is that of its slowest lane, and a few read points take the sweep of the carrier's address over all pieces of their patch, 13 of 250,651 in the Dining
-Room, 0.4 ms each; side by side they cost 5 ms a launch, in turn 5 ms a sample of the pixel. WL150B.)
+float terms in double sums, so the order of the lanes shows in the last bits at most. (Not one lane a pixel that takes its samples in turn: the time of a launch
+is that of its slowest lane, and the carrier's address of a few read points sweeps all pieces of their patch, 13 of 250,651 points in the Dining Room, up to
+4.7 ms for one of them. Side by side they cost a launch the time of one, in turn their sum: 110 ms for 16 samples a pixel, against 19 ms. WL150B.)
 
 The records. A sample below ``reads`` that reaches a read point leaves one record: surface, primitive, point, direction (towards the camera), weight (the
 throughput), pixel, the material group and scale of the point (``material``), and the carrier's address (patch, bin, q), found in the kernel that traces
@@ -68,7 +69,7 @@ from ..physical.scene_kernel import Unsupported
 from ..physical.scene_kernel import supported as scene_supported
 
 SOURCE = Path(__file__).with_suffix(".cu")
-LAUNCH = 1 << 22                # samples of one launch, at most (a launch must not hold the device long: 16 samples of 512 x 512 pixels take 17 ms in the Dining Room)
+LAUNCH = 1 << 22                # samples of one launch, at most (a launch must not hold the device long: 16 samples of 512 x 512 pixels take 19 ms in the Dining Room)
 CHUNK = 1 << 20                 # records that a state is asked for at once
 LEFT = -2                       # kernel_camera.cu: the patch of a record whose address is left to the carrier
 DT = torch.float64
