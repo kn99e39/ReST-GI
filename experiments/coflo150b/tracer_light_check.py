@@ -7,7 +7,8 @@
                 flux per receiving patch and the maps' irradiance read at 4 x 4 points a patch (relative L2 against the noise between seeds of the former way), the
                 flux through more events by the surface that receives it, the pilot
     times       trace() and add() both ways, awaited as a whole (medians), and their steps awaited one by one; incident(); device memory
-    walk        the kernels' walk taken apart: the start points with their light alone, the chains without the address of the arrivals, all of it
+    walk        the kernels' walk taken apart: the start points with their light alone, the chains without the address of the arrivals, all of it; and the address
+                of the arrivals step by step (finding them, bringing those of a triangle together, the launch that addresses them)
     moving      add() and trace() both ways after every edit of the moving room, each awaited, with their steps: what an edit of the poses costs them
     frame       frames of the moving room as profile_moving.py runs them (edit, state build, image, each awaited), with and without the kernel scene
 
@@ -293,11 +294,28 @@ if "walk" in parts:
     chains.events = events
     charts, settle, DC.mesh_address, chains._settle = DC.mesh_address, chains._settle, (lambda carrier: None), (lambda rec: None)
     W["without the address of the arrivals"] = timed(walk)
+    bare = walk()                                                       # the arrivals wait for their address: patch -1
     DC.mesh_address, chains._settle = charts, settle
+    fast, run, steps_ = MA.mesh_address(car), chains.program, collections.defaultdict(list)
+    for k in range(12):
+        rec = {name: v.clone() for name, v in bare.items()}
+        left = torch.zeros(1, dtype=torch.int32, device=car.device)
+        wait(); t = [time.perf_counter()]
+        rows = torch.nonzero(rec["patch"] == -1)[:, 0]; wait(); t.append(time.perf_counter())
+        rows = rows[torch.argsort((rec["bin"][rows].long() << 32) | rec["pp"][rows].view(torch.int32).long())]; wait(); t.append(time.perf_counter())
+        run.settle(len(rows), fast.given_to(run), rows, run.struct("Ends", NP=car.NP, left=left, **rec)); wait(); t.append(time.perf_counter())
+        many = int(left); t.append(time.perf_counter())
+        if k >= 3:
+            for name, a, b in (("the arrivals found", 0, 1), ("brought together by triangle", 1, 2), ("the launch that addresses them", 2, 3), ("the count of those it left read back", 3, 4)):
+                steps_[name].append(1e3 * (t[b] - t[a]))
+    W["address"] = {name: float(np.median(v)) for name, v in steps_.items()}
+    W["left to the carrier"] = many
+    del bare
     rec = walk()
     W["arrivals"] = int((rec["patch"] < car.NP).sum())
     del rec
-    print(f"[walk] the kernels' walk of {chains.count:,} start points with {W['arrivals']:,} arrivals, ms: " + "; ".join(f"{k} {v:.2f}" for k, v in W.items() if k != "arrivals"))
+    print(f"[walk] the kernels' walk of {chains.count:,} start points with {W['arrivals']:,} arrivals, ms: " + "; ".join(f"{k} {v:.2f}" for k, v in W.items() if isinstance(v, float))
+          + "; the address step by step, each awaited: " + ", ".join(f"{k} {v:.2f}" for k, v in W["address"].items()) + f"; left to the carrier's charts {many}")
     said["walk"] = W
     sys.stdout.flush()
 
