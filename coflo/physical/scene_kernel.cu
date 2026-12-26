@@ -70,7 +70,8 @@ KERNEL direct(unsigned n, Scene scene, const float *o, const float *d, int sampl
 }
 
 // the first hit of the rays from o along d and its address on the carrier, in one launch: patch (-1: no carrier surface was met; -2: one whose
-// address is left to SurfaceCarrier.address_by_charts), direction bin, q [n, 4], cosine, and of every hit the carrier's surface and its triangle
+// address is left to SurfaceCarrier.address_by_charts: a surface that is neither a mesh with a chart of tables nor a rectangle), direction bin, q [n, 4],
+// cosine, and of every hit the carrier's surface and its triangle
 KERNEL addressed(unsigned n, Scene scene, MeshCharts charts, const float *o, const float *d, long long *patch, long long *bin, double *q, double *cosine, int *surface_prim) {
     LANE(n);
     const vec from = read3(o + 3 * size_t(lane)), way = read3(d + 3 * size_t(lane));
@@ -82,7 +83,7 @@ KERNEL addressed(unsigned n, Scene scene, MeshCharts charts, const float *o, con
     if (x.surface < 0) return;
     atlas::Address a;
     patch[lane] = -2;
-    if (!atlas::address(charts, x.surface, x.prim, atlas::D3{x.p.x, x.p.y, x.p.z}, atlas::D3{-way.x, -way.y, -way.z}, a)) return;
+    if (!atlas::located(charts, x.surface, x.prim, atlas::D3{x.p.x, x.p.y, x.p.z}, atlas::D3{-way.x, -way.y, -way.z}, a)) return;
     patch[lane] = a.patch, bin[lane] = a.bin, cosine[lane] = a.cosine;
     for (int k = 0; k < 4; ++k) q[4 * size_t(lane) + k] = a.q[k];
 }

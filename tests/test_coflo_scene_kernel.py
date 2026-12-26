@@ -621,18 +621,54 @@ class SceneKernelTest(unittest.TestCase):
         self.assertGreater(int(on.sum()), n // 2)
         expected = car.address(which[on, 4].long(), where[on, 1:4].double(), -d[on].double(), which[on, 1].long())
         answered = patch[on] >= 0
-        print("address", int(on.sum()), int((~answered).sum()), int((patch[on] == -2).sum()))
-        # every hit on a mesh with a chart is answered where the ray is traced; the rectangle, which has no chart of that kind, is left to the carrier and says so
-        left = which[on, 5] & sk.QUAD != 0
-        self.assertGreater(int(left.sum()), 1000)
-        self.assertTrue(torch.equal(answered, ~left))
-        self.assertTrue(bool((patch[on][left] == -2).all()))
-        rest = car.address_by_charts(which[on, 4].long()[left], where[on, 1:4].double()[left], -d[on].double()[left], which[on, 1].long()[left])
-        self.assertTrue(torch.equal(rest[0], expected[0][left]))                                        # (and the carrier knows it by the surface, the point and the triangle 0 alone)
-        self.assertTrue(torch.equal(patch[on][answered], expected[0][answered]))
-        self.assertTrue(torch.equal(bins[on][answered], expected[1][answered]))
-        torch.testing.assert_close(q[on][answered], expected[2][answered], rtol=0, atol=1e-12)
-        torch.testing.assert_close(cosine[on][answered], expected[3][answered], rtol=0, atol=1e-12)
+        flat = which[on, 5] & sk.QUAD != 0
+        print("address", int(on.sum()), int((~answered).sum()), int(flat.sum()))
+        # every hit is answered where the ray is traced: on the meshes by their charts, on the rectangle (which the carrier addresses by a grid) by its own rule
+        self.assertGreater(int(flat.sum()), 1000)
+        self.assertTrue(bool(answered.all()))
+        self.assertTrue(torch.equal(patch[on], expected[0]))
+        self.assertTrue(torch.equal(bins[on], expected[1]))
+        torch.testing.assert_close(q[on][~flat], expected[2][~flat], rtol=0, atol=1e-12)
+        torch.testing.assert_close(q[on][flat], expected[2][flat], rtol=0, atol=1e-9)                    # (the carrier's sums and the kernel's are rounded apart: measured 1e-13)
+        torch.testing.assert_close(cosine[on], expected[3], rtol=0, atol=1e-12)
+
+    def test_the_carrier_s_rectangles_are_addressed_by_a_kernel_as_by_the_carrier(self):
+        """atlas::rectangle against SurfaceCarrier.address_by_charts: rectangles that are stretched and turned, one of them with a back, before and after edits."""
+        from coflo.geometry.mesh_address import mesh_address
+        from coflo.geometry.surfaces import SurfaceSpec
+        from tests.test_coflo_mesh_carrier import cube, rigid
+        stretched = lambda pose, sx, sy: np.asarray(pose, np.float64) @ np.diag([sx, sy, 1., 1.])
+        tilted = lambda pose: np.array([[1., 0, 0, 0], [0, .8, -.6, 0], [0, .6, .8, 0], [0, 0, 0, 1]]) @ np.asarray(pose, np.float64)
+        car = SurfaceCarrier([SurfaceSpec("floor", "rect", stretched(rigid(.4, (.2, -.1, 0.)), 2.3, .7), .5), SurfaceSpec("screen", "rect", stretched(tilted(rigid(-1.1, (.5, .4, 1.))), .6, 1.9), .3, None, True),
+                              SurfaceSpec("cube", "mesh", rigid(1.1, (.5, .4, .3)), .2, cube(.2))], device="cuda")
+        fast, n = mesh_address(car), 60000
+        gen = torch.Generator(device="cuda").manual_seed(4)
+        rand = lambda *shape: torch.rand(shape, generator=gen, device="cuda", dtype=torch.float64)
+        zero = torch.zeros(n, dtype=torch.long, device="cuda")
+        for step in (None, ("screen", stretched(rigid(.7, (-.3, .2, .5)), .6, 1.9)), ("floor", stretched(tilted(rigid(2.1, (0., .3, -.2))), 2.3, .7))):
+            if step is not None:
+                car.set_pose(*step)
+            surface = (rand(n) < .5).long()
+            local = torch.cat((2 * rand(n, 2) - 1, torch.zeros((n, 1), dtype=torch.float64, device="cuda")), 1)       # points of the rectangle in its own frame
+            world = torch.stack([car.world[i][0] for i in (0, 1)]).cuda()[surface]
+            point = (world[:, :3, :3] @ local[..., None])[..., 0] + world[:, :3, 3]
+            away = torch.nn.functional.normalize(torch.randn((n, 3), generator=gen, device="cuda", dtype=torch.float64), dim=1)        # from either side
+            patch, bins, q, cosine, done = fast.located(surface, point, away, zero)
+            expected = car.address_by_charts(surface, point, away, zero)
+            self.assertTrue(bool(done.all()))
+            same = (patch == expected[0]) & (bins == expected[1])
+            print("rectangles", int((~same).sum()), float((q - expected[2])[same].abs().max()), float((cosine - expected[3]).abs().max()))
+            self.assertLess(int((~same).sum()), 5)                                                      # (a point on the line between two patches or two bins)
+            torch.testing.assert_close(q[same], expected[2][same], rtol=0, atol=1e-9)                    # measured 1e-13
+            torch.testing.assert_close(cosine, expected[3], rtol=0, atol=1e-12)
+            back = patch[surface == 1] >= car.face_base[car._surface_faces[1][1]]
+            self.assertGreater(int(back.sum()), n // 8)                                                 # both sides of the screen were asked
+            self.assertGreater(int((~back).sum()), n // 8)
+            self.assertGreater(len(torch.unique(patch)), 40)
+        # the call of a MeshAddress itself leaves rectangles to the carrier, as it did
+        again = car.address(surface, point, away, zero)
+        self.assertEqual(fast.answered, 0)
+        self.assertTrue(all(torch.equal(x, y) for x, y in zip(again, expected)))
 
     # ------------------------------------------------------------------------------------------------ numbers
     def test_the_random_numbers_are_functions_of_lane_dimension_and_seed(self):

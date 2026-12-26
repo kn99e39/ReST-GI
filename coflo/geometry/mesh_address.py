@@ -10,7 +10,9 @@ chart, and the surfaces that are no meshes with an atlas chart.
 
 The same work is a function for other kernels (mesh_address.cuh, ``atlas::address``): one that traces a ray can address its hit where it stands,
 without a second launch over records of the hits. ``MeshAddress.given_to(program)`` is the charts for such a program; what its function does not
-answer (it says so) is the caller's to hand to ``SurfaceCarrier.address_by_charts``.
+answer (it says so) is the caller's to hand to ``SurfaceCarrier.address_by_charts``. For such kernels the carrier's rectangles are there as well
+(``atlas::rectangle``, and ``atlas::located`` for either): ``MeshAddress.located`` is that function for records of hits. The call of a MeshAddress
+itself leaves rectangles to the carrier, as it did.
 """
 
 from pathlib import Path
@@ -21,6 +23,7 @@ from ..physical.cuda_kernel import Program
 from .atlas import AtlasChart
 
 DT = torch.float64
+FLATS = 15              # mesh_address.cuh, R_IS ..: the numbers of a rectangle
 BASES = ("HAS", "TRI", "SPLIT", "CHART", "F", "F_N", "PATCH", "Y", "Y_N", "YP", "PIECE", "XA", "XA_N", "X", "X_N", "XB", "K", "P", "PIECES", "G", "SMOOTH", "TWO", "TRIANGLES", "FIRST")
 # the tables of a chart by the kind of thing that their rows are, and how many numbers a row has
 TABLES = dict(TRI=(("s_off", 1), ("s_cnt", 1)), SPLIT=(("tri_x", 9), ("tri_ab", 6), ("tri_chart", 1)), CHART=(("c_lo", 2), ("c_cell", 2), ("c_n", 2)), F=(("f_key", 1), ("f_patch", 1)),
@@ -71,7 +74,13 @@ class MeshAddress:
                      y_cnt=torch.long, y_piece=torch.long, x_key=torch.long, x_pos=torch.long, p_off=torch.long, p_cnt=torch.long, t_tri=torch.long, p_swap=torch.bool, x_ok=torch.bool)
         tables = {name: torch.cat([torch.zeros((1, x[0].shape[1]), dtype=x[0].dtype, device=dev), *(y.to(dev) for y in x)])[1 if sum(map(len, x)) else 0:].to(kinds.get(name, DT)).contiguous()
                   for name, x in parts.items()}                 # (a table without rows keeps one, so that it has a place)
-        self._members = dict(base=base.to(dev).contiguous(), nz=int(carrier.nz), nphi=int(carrier.nphi), **tables)
+        flat = torch.zeros((len(carrier.specs), FLATS), dtype=DT)
+        self.flats = [i for i, spec in enumerate(carrier.specs) if spec.kind == "rect"]
+        for i in self.flats:
+            faces = carrier._surface_faces[i]                   # its front, and its back if it has two sides
+            _, _, o, eu, ev, nu, nv = carrier._faces[faces[0]]
+            flat[i] = torch.tensor([1., len(faces) > 1, nu, nv, carrier.face_base[faces[0]], carrier.face_base[faces[-1]], *o.tolist(), *eu.tolist(), *ev.tolist()], dtype=DT)
+        self._members = dict(base=base.to(dev).contiguous(), flat=flat.to(dev).contiguous(), nz=int(carrier.nz), nphi=int(carrier.nphi), **tables)
         self.given, self._given = self.program.struct("MeshCharts", pose=None, **self._members), {}
         self._rest = torch.stack([carrier._charts[i][1].cpu() for i in self.surfaces])                   # from the rest frames to the frames that the poses move
         self._revision, self.answered = None, 0
@@ -91,6 +100,8 @@ class MeshAddress:
             pose = torch.zeros((len(car.specs), 2, 4, 4), dtype=DT)
             pose[self.surfaces, 0] = torch.stack([car.world[i][0] for i in self.surfaces]) @ self._rest
             pose[self.surfaces, 1] = torch.linalg.inv(pose[self.surfaces, 0])
+            for i in self.flats:
+                pose[i, 0], pose[i, 1] = car.world[i]
             pose = pose[:, :, :3].contiguous().to(car.device, non_blocking=True)
             for given in (self.given, *self._given.values()):
                 given.set(pose=pose)
@@ -107,6 +118,17 @@ class MeshAddress:
         if len(rows):
             patch[rows], bins[rows], q[rows], cosine[rows] = car.address_by_charts(surface[rows], point[rows], direction[rows], prim[rows])
         return patch, bins, q, cosine
+
+
+    def located(self, surface, point, direction, prim):
+        """The addresses of hits, the carrier's rectangles among them, by the kernel alone: (patch, bins, q, cosine, done); where ``done`` is False the hit is
+        left to ``SurfaceCarrier.address_by_charts`` and the other values mean nothing."""
+        n, dev = len(surface), surface.device
+        self._pose()
+        patch, bins = (torch.empty(n, dtype=torch.long, device=dev) for _ in range(2))
+        q, cosine, done = torch.empty((n, 4), dtype=DT, device=dev), torch.empty(n, dtype=DT, device=dev), torch.zeros(n, dtype=torch.bool, device=dev)
+        self.program.locate(n, self.given, surface.to(torch.int32).contiguous(), prim.to(torch.int32).contiguous(), point.to(DT).contiguous(), direction.to(DT).contiguous(), patch, bins, q, cosine, done)
+        return patch, bins, q, cosine, done
 
 
 def mesh_address(carrier):

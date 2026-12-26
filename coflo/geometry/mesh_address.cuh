@@ -5,6 +5,8 @@
 //     atlas::Address a;                                                   // in a kernel that has the hit of a ray: MeshAddress.given_to(program) is its MeshCharts
 //     if (atlas::address(charts, surface, prim, atlas::D3{p.x, p.y, p.z}, atlas::D3{w.x, w.y, w.z}, a)) .. a.patch, a.bin, a.q, a.cosine
 //
+// ``atlas::rectangle`` is the same for the carrier's rectangles, whose patches are the cells of a grid, and ``atlas::located`` asks the one and then the other: a
+// kernel that traces rays through a room of meshes and rectangles then has the address of every hit.
 // Everything but ``MeshCharts`` lives in the namespace ``atlas``.
 #pragma once
 #include "../physical/kernel.cuh"
@@ -15,6 +17,7 @@ struct MeshCharts {
     const long long *s_off, *s_cnt, *tri_chart, *c_n, *f_key, *f_patch, *p_off, *p_cnt, *x_off, *x_cnt, *y_key, *y_off, *y_cnt, *y_piece, *t_tri, *x_key, *x_pos;
     const double *tri_x, *tri_ab, *c_lo, *c_cell, *p_amin, *p_amax, *t_ab, *t_rho, *t_normal, *t_tangent, *t_geo, *t_da, *x_a, *x_T0, *x_T1, *x_B0, *x_B1;
     const bool *p_swap, *x_ok;
+    const double *flat;                 // [surfaces, FLATS]: the carrier's rectangles
     int nz, nphi;
 };
 
@@ -204,5 +207,38 @@ FN bool address(const MeshCharts &C, int surface, int prim, D3 point, D3 w, Addr
     out.cosine = z;
     return true;
 }
+
+enum { R_IS, R_TWO, R_NU, R_NV, R_FRONT, R_BACK, R_O, R_EU = R_O + 3, R_EV = R_EU + 3, FLATS = R_EV + 3 };      // mesh_address.FLATS: whether the surface is a rectangle, has two sides, its
+                                                                                                                // patches along its edges, the first patch of its front and of its back, a corner and the edges from it
+
+// The address of a point on a rectangle of the carrier: SurfaceCarrier.locate and direction_coords for a surface of the kind "rect", in their arithmetic. point: of the
+// world; w: the unit direction away from the surface. false: the surface is no rectangle.
+FN bool rectangle(const MeshCharts &C, int surface, D3 point, D3 w, Address &out) {
+    const double *R = C.flat + size_t(surface) * FLATS;
+    if (!(R[R_IS] > 0)) return false;
+    const double *m = C.pose + size_t(surface) * 24;                    // of a rectangle: from its own frame to the world, and back
+    const D3 q = carried(m + 12, point), o = at3(R + R_O), eu = at3(R + R_EU), ev = at3(R + R_EV), up = cross(eu, ev);
+    D3 nw = turned_back(m + 12, (1 / most(norm(up), 1e-30)) * up);      // (a normal goes to the world by the inverse, transposed)
+    nw = (1 / most(norm(nw), 1e-30)) * nw;
+    const bool back = R[R_TWO] > 0 && dot(w, nw) < 0;
+    const double u = between(dot(q - o, eu) / dot(eu, eu), 0., 1 - 1e-12), v = between(dot(q - o, ev) / dot(ev, ev), 0., 1 - 1e-12);
+    const long long nu = (long long)R[R_NU], nv = (long long)R[R_NV], iu = (long long)floor(u * nu), iv = (long long)floor(v * nv);
+    if (back) nw = -1. * nw;
+    D3 tw = turned(m, (1 / most(norm(eu), 1e-30)) * eu);
+    tw = tw - dot(tw, nw) * nw;
+    tw = (1 / most(norm(tw), 1e-30)) * tw;
+    const D3 bw = cross(nw, tw);
+    const double pi = 3.14159265358979323846, z = between(dot(w, nw), 0., 1.), turn = (atan2(dot(w, bw), dot(w, tw)) + pi) / (2 * pi);
+    const long long ring = between((long long)floor(z * C.nz), 0LL, (long long)C.nz - 1), sector = between((long long)floor(turn * C.nphi), 0LL, (long long)C.nphi - 1);
+    const double z0 = double(ring) / C.nz, z1 = double(ring + 1) / C.nz;
+    out.q[0] = u * nu - iu, out.q[1] = v * nv - iv, out.q[2] = between((z * z - z0 * z0) / (z1 * z1 - z0 * z0), 0., 1.), out.q[3] = between(turn * C.nphi - sector, 0., 1.);
+    out.patch = (long long)R[back ? R_BACK : R_FRONT] + iu + nu * iv;
+    out.bin = ring * C.nphi + sector;
+    out.cosine = z;
+    return true;
+}
+
+// the address of a hit on any surface of the carrier that this file knows: a mesh with a chart of tables (prim: its triangle), or a rectangle
+FN bool located(const MeshCharts &C, int surface, int prim, D3 point, D3 w, Address &out) { return address(C, surface, prim, point, w, out) || rectangle(C, surface, point, w, out); }
 
 }   // namespace atlas
